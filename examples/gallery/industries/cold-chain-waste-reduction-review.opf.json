@@ -1,280 +1,241 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Cold Chain Waste Reduction Review",
-  "description": "Cold Chain Waste Reduction Review is a fictional OPF example for retail grocery teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
-  "filename": "cold-chain-waste-reduction-review",
-  "language": "en-CA",
+  "description": "A fictional 9-slide deck for Greenbasket Markets (Retail grocery) in the gazette theme. It names the theme and a layout per slide and sets no other design key.",
+  "language": "en-US",
   "audience": [
-    "board",
-    {
-      "id": "executive",
-      "attentionBudgetMinutes": 20,
-      "technicalFluency": "high",
-      "decisionPower": "decision-maker",
-      "recommendedNarratives": [
-        "business-review"
-      ],
-      "recommendedTones": [
-        "conversational"
-      ]
-    }
+    "board"
   ],
-  "purpose": {
-    "id": "educate",
-    "outcome": "Cut shrink across produce and prepared foods without hurting freshness",
-    "successCriteria": [
-      "The audience can state the decision in one sentence.",
-      "The owner and next checkpoint are explicit."
-    ]
-  },
-  "tone": {
-    "id": "conversational",
-    "voiceCues": [
-      "Make the decision visible.",
-      "Use concrete operating language."
-    ],
-    "avoid": [
-      "Do not bury the ask.",
-      "Do not over-explain obvious context."
-    ]
-  },
-  "narrative": "business-review",
-  "design": {
-    "theme": "gazette",
-    "colorScheme": {
-      "id": "boost",
-      "primary": "#8C4107",
-      "secondary": "#AB1036",
-      "accent": "#6B27D5",
-      "background": "#FFFFFF",
-      "text": "#0F172A",
-      "dark1": "#0F172A",
-      "dark2": "#334155",
-      "light1": "#FFFFFF",
-      "light2": "#F8FAFC"
-    },
-    "fontScheme": {
-      "id": "aptos",
-      "heading": "Aptos Display",
-      "body": "Aptos",
-      "code": "Consolas"
-    },
-    "dimensions": "4:3",
-    "background": "#F8FAFC",
-    "titleAlignment": "end",
-    "contentBox": false,
-    "imageFit": "cover",
-    "listBullet": "character"
-  },
-  "slides": [
-    {
-      "id": "s1",
-      "section": "Opening",
-      "layout": "cover",
-      "tag": "Retail grocery",
-      "title": "Cold Chain Waste Reduction Review",
-      "subtitle": "Greenbasket Markets Retail grocery",
-      "notes": "Open by naming the decision: Cut shrink across produce and prepared foods without hurting freshness."
-    },
-    {
-      "id": "s2",
-      "section": "Context",
-      "layout": "text",
-      "title": "Why This Matters",
-      "text": [
-        "Greenbasket Markets should focus the next cycle on ",
-        {
-          "text": "cut shrink across produce and prepared foods without hurting freshness",
-          "bold": true,
-          "color": "#8C4107"
-        },
-        " while making the operating tradeoffs clear to retail grocery stakeholders."
-      ]
-    },
-    {
-      "id": "s3",
-      "section": "Evidence",
-      "layout": "chart",
-      "title": "Signal Trend",
-      "type": "chart",
-      "chart": {
-        "type": "100pct-stacked-column",
-        "data": {
-          "columns": [
-            "Quarter",
-            "Current",
-            "Baseline"
-          ],
-          "rows": [
-            [
-              "Q1",
-              14,
-              11
-            ],
-            [
-              "Q2",
-              18,
-              13
-            ],
-            [
-              "Q3",
-              21,
-              15
-            ],
-            [
-              "Q4",
-              25,
-              17
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "s4",
-      "section": "Options",
-      "layout": "table-beside",
-      "title": "Decision Options",
-      "table": {
-        "columns": [
-          "Workstream",
-          "Owner",
-          "Status",
-          "Decision"
-        ],
-        "rows": [
-          [
-            "Retail grocery",
-            "Program lead",
-            "At risk",
-            "Continue"
-          ],
-          [
-            "Data and reporting",
-            "Analytics",
-            "On track",
-            "Tighten metric definitions"
-          ],
-          [
-            "Field adoption",
-            "Operations",
-            "Watch",
-            "Add weekly office hours"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "s5",
-      "section": "Plan",
-      "layout": "timeline",
-      "title": "Execution Timeline",
-      "type": "timeline",
-      "timeline": {
-        "name": "Retail grocery execution path",
-        "description": "Major milestones for Greenbasket Markets.",
-        "events": [
-          {
-            "when": "Jul",
-            "what": "Baseline",
-            "description": "Confirm current state, owners, and constraints."
-          },
-          {
-            "when": "Aug",
-            "what": "Pilot",
-            "description": "Run a narrow pilot with visible success criteria."
-          },
-          {
-            "when": "Sep",
-            "what": "Scale",
-            "description": "Expand the approach after risk review."
-          },
-          {
-            "when": "Oct",
-            "what": "Embed",
-            "description": "Move reporting and routines into steady-state operations."
-          }
-        ]
-      }
-    },
-    {
-      "id": "s6",
-      "section": "Close",
-      "layout": "list",
-      "title": "The Ask",
-      "bullets": [
-        {
-          "text": "Approve the next milestone for cut shrink across produce and prepared foods without hurting freshness.",
-          "level": 0
-        },
-        {
-          "text": "Assign an executive sponsor and one accountable owner.",
-          "level": 0
-        },
-        {
-          "text": "Review progress in the next operating meeting.",
-          "level": 0
-        }
-      ]
-    }
-  ],
+  "purpose": "educate",
+  "tone": "conversational",
   "organization": {
     "id": "greenbasket-markets",
     "name": "Greenbasket Markets",
-    "legalName": "Greenbasket Markets, Inc.",
-    "logo": "asset:brand-logo",
-    "domain": "greenbasket-markets.example",
-    "email": "hello@greenbasket-markets.example",
-    "phone": "+15551000002",
-    "tagline": "Cut shrink across produce and prepared foods without hurting freshness",
-    "role": "primary",
-    "socials": {
-      "github": "@greenbasket-markets",
-      "mastodon": "https://mastodon.example/greenbasket-markets"
-    }
+    "domain": "greenbasket-markets.example"
   },
-  "speaker": {
-    "id": "speaker",
-    "name": "Priya Raman",
-    "title": "Director of Strategy",
-    "organization": "greenbasket-markets",
-    "bio": "Leads retail grocery planning for Greenbasket Markets.",
-    "socials": {
-      "github": "@greenbasket-markets-speaker"
-    }
-  },
-  "author": "OPF Example Generator",
   "takeaway": "Cut shrink across produce and prepared foods without hurting freshness",
-  "duration": 30,
-  "tags": [
-    "industries",
-    "retail-grocery",
-    "educate",
-    "conversational",
-    "medium"
-  ],
-  "assets": {
-    "brand-logo": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAEP0lEQVR42u3dP0scWxjAYa1TbLmNpkiKgQULq4TT5TsEtlNY8gEkIBPhVHbW2iRIyhR2Fmm3F674ASaVAVOdKlWqvXcuqwTBjRvm7I47zwNvPzBnfszf3bU1AAAAAAAAAAAAAAAAAAAAAAAAeLpiSC9iSIcxpHEM6WrOuYwhncWQdnJvZ1WUO1VRnlVFeVkV5dWcM66K8rAqyhf2OHAbv/cxpElDcxFD2soQvq2qKC+qopw0NO/teRC/JuN3O99jSJsNxm+zKsrvDcZPBEH8/r/snWSaLw0G8EuG+N2Oy2HoaAAPMwawno0G4reRMX71HFoJ0M0AjjMH8G0DAXybOYBjKwG6GcCrzAF810AA32UO4JWVAAIogIAACuBy9PqD/V5/8E+vP/jV6w8mxjzh+TVdy/sCKIB/Ct/L6WJx4JhVnHptvxRAAXwogOJnVj6CAiiAD132OkBMF2ZfAAXQ2Z9xFiiAAjgNoAcepjMPRgRQAO8H0IFhOjMCKIDOAI0zQAEUQPcAjXuAAugpsAPDeAq8lABeZg7gqIEAjjIH8NJ7gMZ08z3As8wBfNNAAN9kDuCZL0GM6eaXIDsZ4/ejqe2sivJHxgDutGV/+BbY+BZ48RG8yBTAvQYDuJcpfhdrQHfVf2A0/Q+PJuP3sentrIryY8Pxq/9jZMsKABHcrP/Do4nL3ibP/B44E2zicrj+j5FNex74PYQb9c/Y16+vzDmjJh54zPlgZDR9RWaeqX9ef8OeBgAAAAAAAAAAAAAA4O/1+oPXvf7gQ68/+NTrDz6bTsyn6T5/7Qigy/EbikHnZ+hIWJCqKNerohxWRXlUFeVJpjmuivKgKspXf7udMaRXMaSDGNJxDOkk0xzFkIYxpPUlnvkJgPnsTHAx8dutivIm868s35/zqiifzxG+5zGk88y/Vn1/bmJIu0sI4AcHvpnOB4XKG7+9BYfv9/n2mAhO4/dtwfHL8kOujwyge37m7p6gSuWL3/YS43d3JviIAJ4vMX63s73AADrwzd0oVb4AnrYggJNZ9wSn9/wmLZhTZ4DGGeBqBfC6JQE8mBHAg5YE8No9QOMe4GoFcNKSOZ4RwOOWBHDiKbDxFFgAc8zJjACedC2A3gM03gMUwE4HcM2XIL4EQQC7HEBAAAUQEEABBARQAAEBFEBAAAUQEEABBARQAAEBFEBAAAUQEEABBARQAEEABVAAQQAFUABBAAVQAEEABVAAQQAFUABBAAUQEEABBARQAIEnGcCfLQng0YwAHrUkgD+tGFitAI5bEsDhjAAOWxLAsRUDqxXAUQvid1MV5fqMAK7HkG5aEMCRFQOrF8GvSw7g7p+2MYa0u+T4fbVSYDUD+GyJEdx77HbGkPaWFb8Y0jMrBVb/cni8gAcj11VRnlZFuT3vNsaQtmNIp/9djl7nfuBR3/Nz2QsAAAAAAAAAAAAAAACQ279hcav1VqN2aAAAAABJRU5ErkJggg==",
-      "alt": "Greenbasket Markets logo",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
-    },
-    "demo-video": {
-      "src": "./media/greenbasket-markets-demo.mp4",
-      "title": "Retail grocery walkthrough",
-      "mediaType": "video/mp4"
-    },
-    "metric-data": {
-      "src": "./data/cold-chain-waste-reduction-review.csv",
-      "mediaType": "text/csv",
-      "title": "Cold Chain Waste Reduction Review data"
-    }
+  "design": {
+    "theme": "gazette"
   },
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover",
+      "title": "Cold Chain Waste Reduction Review",
+      "subtitle": "Greenbasket Markets, autumn planning round",
+      "notes": "Open by naming the decision: cut shrink across produce and prepared foods without hurting freshness."
+    },
+    {
+      "id": "agenda",
+      "layout": "agenda",
+      "title": "What we will cover",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "The evidence",
+              "description": "Numbers from the first phase."
+            },
+            {
+              "text": "The options",
+              "description": "The plan we recommend."
+            },
+            {
+              "text": "The next steps",
+              "description": "Who does what."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "message",
+      "layout": "statement",
+      "title": "Everything here serves one aim: cut shrink across produce and prepared foods without hurting freshness."
+    },
+    {
+      "id": "numbers",
+      "layout": "numbers",
+      "title": "Three numbers from the pilot",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "2.0x",
+            "label": "Return on phase one"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "4",
+            "label": "Open risks",
+            "description": "Down from 11"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "32%",
+            "label": "Shorter cycle time",
+            "description": "Against last year"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chart",
+      "layout": "chart",
+      "title": "The pilot group pulled away",
+      "blocks": [
+        {
+          "region": "body",
+          "chart": {
+            "type": "line-with-markers",
+            "data": {
+              "columns": [
+                "Week",
+                "Other sites",
+                "Pilot group"
+              ],
+              "rows": [
+                [
+                  "1",
+                  58,
+                  58
+                ],
+                [
+                  "2",
+                  59,
+                  62
+                ],
+                [
+                  "3",
+                  60,
+                  66
+                ],
+                [
+                  "4",
+                  58,
+                  70
+                ],
+                [
+                  "5",
+                  59,
+                  74
+                ],
+                [
+                  "6",
+                  60,
+                  78
+                ],
+                [
+                  "7",
+                  58,
+                  82
+                ],
+                [
+                  "8",
+                  59,
+                  86
+                ]
+              ]
+            },
+            "highlight": {
+              "series": [
+                "Pilot group"
+              ]
+            },
+            "alt": "Two lines over eight weeks. The other sites stay level; the pilot group starts at the same value and rises every week."
+          }
+        }
+      ]
+    },
+    {
+      "id": "part-two",
+      "layout": "section",
+      "title": "The options",
+      "subtitle": "Part two: the choices in front of us"
+    },
+    {
+      "id": "pillars",
+      "layout": "pillars",
+      "title": "What the plan rests on",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "Shared data",
+              "description": "One definition for every measure.",
+              "icon": "lucide:database"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Trained teams",
+              "description": "Two people per role, everywhere.",
+              "icon": "lucide:graduation-cap"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Clear guardrails",
+              "description": "Limits agreed before the rollout starts.",
+              "icon": "lucide:shield-check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dates",
+      "layout": "timeline",
+      "title": "The next twelve months",
+      "blocks": [
+        {
+          "timeline": {
+            "events": [
+              {
+                "when": "Q1",
+                "what": "Baseline and pilot"
+              },
+              {
+                "when": "Q2",
+                "what": "Review and decision"
+              },
+              {
+                "when": "Q3",
+                "what": "Rollout to all sites"
+              },
+              {
+                "when": "Q4",
+                "what": "Handover to operations"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "Say yes to phase one",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "The first review is six weeks after approval.\nhello@greenbasket-markets.example"
+        }
+      ]
+    }
+  ],
   "extensions": {
     "example": {
       "folder": "industries",
-      "density": "medium",
       "scenario": "cold-chain-waste-reduction-review",
       "generatedBy": "scripts/generate-example-suite.mjs"
     }
@@ -282,125 +243,6 @@
   "catalogs": {
     "default": {
       "source": "https://www.pptx.gallery",
-      "narratives": {
-        "business-review": {
-          "name": "Business Review",
-          "summary": "Full-loop review of recent activities to identify achievements, address challenges, and plan improvements. Goes deeper than a status update — closer to a customer-facing or partner-facing relationship review.",
-          "audienceFit": [
-            "customers",
-            "partners",
-            "stakeholders",
-            "leadership"
-          ],
-          "duration": {
-            "min": 30,
-            "max": 90
-          },
-          "tags": [
-            "customer-relationship",
-            "review",
-            "operations"
-          ],
-          "beats": [
-            {
-              "id": "logo",
-              "name": "Logo",
-              "description": "Cover slide with logos and the review period. Establishes brand identity and signals the level of formality the rest of the deck will hold to.",
-              "layout": "cover",
-              "instructions": "Identity & representation",
-              "type": "text"
-            },
-            {
-              "id": "opening",
-              "name": "Opening",
-              "description": "Frame the meeting context and the goals for the next hour. What you'll cover, what decisions you want, what you don't intend to relitigate.",
-              "instructions": "Meeting context & goals",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "review",
-              "name": "Review",
-              "description": "Outline the recent activities in scope: launches, projects, programs. Just enough scope-setting that the rest of the deck has shared vocabulary.",
-              "instructions": "Outline recent activities",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "successes",
-              "name": "Successes",
-              "description": "Recognize the achievements in the review window. Lead with outcomes the audience cares about, not effort. Specific moves earn more credibility than aggregate progress.",
-              "instructions": "Recognize achievements",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "challenges",
-              "name": "Challenges",
-              "description": "Address the problems faced honestly. What didn't work, what's still hard. Naming challenges in front of the audience earns more trust than letting them ask.",
-              "instructions": "Address problems faced",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "solutions",
-              "name": "Solutions",
-              "description": "Discuss the fixes already implemented. Pair each with the result it produced, or, if it's still in flight, with the leading indicator you're watching.",
-              "instructions": "Discuss implemented fixes",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "outcome",
-              "name": "Outcome",
-              "description": "Display the results achieved across the review window. Let the data carry the slide; supporting commentary should explain context, not inflate the numbers.",
-              "instructions": "Display results achieved",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "insights",
-              "name": "Insights",
-              "description": "Highlight the key learnings. What was confirmed, what surprised you, what the audience should take away. Insights are the slides people quote in follow-on meetings.",
-              "instructions": "Highlight key learnings",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "future-strategy",
-              "name": "Future Strategy",
-              "description": "Define the next steps and the strategic direction that follows from the review. Specific enough to sequence; flexible enough to adapt.",
-              "instructions": "Define next steps",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "feedback",
-              "name": "Feedback",
-              "description": "Capture audience thoughts. Two or three explicit prompts where you want input or alignment. The strength of a relationship review is in the conversation it provokes.",
-              "instructions": "Capture audience thoughts",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "next-review",
-              "name": "Next Review",
-              "description": "Plan for follow-up: when the next review happens, what evidence you'll bring, what decisions are deferred until then. Continuity is the point of the cadence.",
-              "instructions": "Plan for follow-up",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "closing",
-              "name": "Closing",
-              "description": "Recap and express optimism about the path forward. Close with the next concrete step and the people responsible for it.",
-              "layout": "closing",
-              "instructions": "Recap and express optimism",
-              "type": "text"
-            }
-          ]
-        }
-      },
       "audiences": {
         "board": {
           "name": "Board of Directors",
@@ -426,28 +268,6 @@
             "governance",
             "oversight",
             "leadership"
-          ]
-        },
-        "executive": {
-          "name": "Executive",
-          "summary": "C-suite and senior leadership focused on strategic decisions, ROI, and big-picture outcomes. Highly time-constrained.",
-          "description": "C-suite and senior leaders deciding on strategy, ROI, and big-picture outcomes with very little time. Lead with the conclusion and keep to one insight per slide; set the key numbers in bold type and use as few bullet points as possible. Keep chart density low and the deck to 10-15 slides at most.",
-          "seniority": "c-suite",
-          "technicalFluency": "medium",
-          "decisionPower": "decision-maker",
-          "attentionBudgetMinutes": 30,
-          "recommendedNarratives": [
-            "pyramid-principle",
-            "situation-complication-resolution"
-          ],
-          "recommendedTones": [
-            "formal",
-            "authoritative",
-            "persuasive"
-          ],
-          "tags": [
-            "leadership",
-            "decision-making"
           ]
         }
       },
@@ -565,86 +385,6 @@
           ]
         }
       },
-      "colorSchemes": {
-        "boost": {
-          "name": "Boost",
-          "accent1": "#B43000",
-          "accent2": "#2D8AF5",
-          "accent3": "#2E35C9",
-          "accent4": "#689C2B",
-          "accent5": "#625C68",
-          "accent6": "#F042BB",
-          "dark1": "#2D2E36",
-          "dark2": "#343642",
-          "followedHyperlink": "#2E35C9",
-          "hyperlink": "#B43000",
-          "light1": "#F7F7FA",
-          "light2": "#E8E9F0",
-          "summary": "High-energy digital accents for demos and launch moments.",
-          "description": "A vivid blue-red digital palette with bright chart accents. Best for product stories that need strong on-screen presence.",
-          "tags": [
-            "digital",
-            "bold",
-            "high-energy",
-            "modern",
-            "technical"
-          ]
-        },
-        "gazette": {
-          "name": "Gazette",
-          "accent1": "#A04436",
-          "accent2": "#AE7F3A",
-          "accent3": "#695340",
-          "accent4": "#7C8B6D",
-          "accent5": "#875F48",
-          "accent6": "#A28169",
-          "dark1": "#44372E",
-          "dark2": "#283721",
-          "followedHyperlink": "#695340",
-          "hyperlink": "#A04436",
-          "light1": "#F6EFE2",
-          "light2": "#EDE0C8",
-          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
-          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
-          "tags": [
-            "editorial",
-            "warm",
-            "classic",
-            "narrative",
-            "print"
-          ]
-        }
-      },
-      "fontSchemes": {
-        "aptos": {
-          "name": "Aptos",
-          "app": "powerpoint",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Aptos Display",
-          "minor": "Aptos",
-          "textSample": "Modern clean design",
-          "type": "sans-serif",
-          "description": "Aptos is a sans serif OPF font scheme for Latin presentations, using Aptos Display for headings with Aptos for body text."
-        },
-        "lora-figtree": {
-          "name": "Lora and Figtree",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Lora",
-          "minor": "Figtree",
-          "textSample": "A story worth telling",
-          "type": "serif",
-          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
-          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
-          "tags": [
-            "latin",
-            "serif-heading",
-            "sans-body",
-            "warm"
-          ]
-        }
-      },
       "layouts": {
         "cover": {
           "name": "Cover",
@@ -680,11 +420,11 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           }
         },
-        "text": {
-          "name": "Text",
-          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+        "agenda": {
+          "name": "Agenda",
+          "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
           "direction": "column",
           "regions": [
@@ -694,18 +434,85 @@
             {
               "name": "body",
               "accepts": [
-                "text",
                 "list",
-                "quote",
-                "code",
-                "group"
+                "text"
               ],
-              "flow": "auto"
+              "flow": "column",
+              "arrangement": "numbered",
+              "anchor": "middle"
             }
           ],
-          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
+          "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/agenda.svg"
+          }
+        },
+        "statement": {
+          "name": "Statement",
+          "summary": "One message, large and alone.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "quote",
+                "metric"
+              ],
+              "max": 1
+            }
+          ],
+          "description": "Give one important assertion room to stand alone. Keep supporting detail on a following slide.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
+          }
+        },
+        "numbers": {
+          "name": "Numbers",
+          "summary": "Three or four bare numbers in one row under the heading and its rule.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start"
+          },
+          "direction": "column",
+          "overflowRegion": "body",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "metric",
+                "group"
+              ],
+              "role": "supporting",
+              "flow": "row",
+              "max": 4,
+              "anchor": "top"
+            }
+          ],
+          "description": "Show a few numbers plainly: a short accent rule, the heading, and one row of numerals with their labels, with no cards. Use three or four numbers that are read together.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/numbers.svg"
           }
         },
         "chart": {
@@ -743,46 +550,62 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
           }
         },
-        "table-beside": {
-          "name": "Table beside",
-          "summary": "A table with commentary beside it.",
+        "section": {
+          "name": "Section",
+          "summary": "A divider between parts: the section title and an optional subtitle.",
           "tags": [
-            "Visuals"
+            "Openers and closers"
           ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "accent1"
+          },
           "direction": "column",
+          "regions": [
+            {
+              "name": "title",
+              "size": 1,
+              "anchor": "bottom",
+              "rule": true
+            }
+          ],
+          "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
+          }
+        },
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
+          "direction": "column",
+          "anchor": "middle",
           "regions": [
             {
               "name": "title"
             },
             {
-              "direction": "row",
-              "regions": [
-                {
-                  "name": "body",
-                  "size": 3,
-                  "accepts": [
-                    "table"
-                  ],
-                  "max": 1
-                },
-                {
-                  "name": "aside",
-                  "size": 2,
-                  "accepts": [
-                    "text",
-                    "list",
-                    "metric",
-                    "quote"
-                  ],
-                  "role": "supporting",
-                  "flow": "column"
-                }
-              ]
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "metric",
+                "image",
+                "group"
+              ],
+              "flow": "grid"
             }
           ],
-          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
           }
         },
         "timeline": {
@@ -830,30 +653,111 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
           }
         },
-        "list": {
-          "name": "List",
-          "summary": "Bulleted or numbered points; one long list flows into columns.",
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
           "direction": "column",
+          "anchor": "bottom",
           "regions": [
             {
-              "name": "title"
+              "name": "title",
+              "rule": true
             },
             {
               "name": "body",
+              "size": "auto",
               "accepts": [
-                "list",
                 "text",
-                "group"
+                "list",
+                "image"
               ],
+              "role": "supporting",
               "flow": "auto"
             }
           ],
-          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          }
+        }
+      },
+      "colorSchemes": {
+        "gazette": {
+          "name": "Gazette",
+          "accent1": "#A04436",
+          "accent2": "#AE7F3A",
+          "accent3": "#695340",
+          "accent4": "#7C8B6D",
+          "accent5": "#875F48",
+          "accent6": "#A28169",
+          "dark1": "#44372E",
+          "dark2": "#283721",
+          "followedHyperlink": "#695340",
+          "hyperlink": "#A04436",
+          "light1": "#F6EFE2",
+          "light2": "#EDE0C8",
+          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
+          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
+          "tags": [
+            "editorial",
+            "warm",
+            "classic",
+            "narrative",
+            "print"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "lora-figtree": {
+          "name": "Lora and Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Lora",
+          "minor": "Figtree",
+          "textSample": "A story worth telling",
+          "type": "serif",
+          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
+          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
+          "tags": [
+            "latin",
+            "serif-heading",
+            "sans-body",
+            "warm"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "database": "M3 5A9 3 0 1 0 21 5A9 3 0 1 0 3 5ZM3 5V19A9 3 0 0 0 21 19V5M3 12A9 3 0 0 0 21 12",
+            "graduation-cap": "M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0zM22 10v6M6 12.5V16a6 3 0 0 0 12 0v-3.5",
+            "shield-check": "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1zM9 12l2 2 4-4"
           }
         }
       }

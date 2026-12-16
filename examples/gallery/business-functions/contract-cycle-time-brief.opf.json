@@ -1,302 +1,237 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Contract Cycle Time Brief",
-  "description": "Contract Cycle Time Brief is a fictional OPF example for legal operations teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
-  "filename": "contract-cycle-time-brief",
+  "description": "A fictional 9-slide deck for Juniper Legal (Legal operations) in the gazette theme. It names the theme and a layout per slide and sets no other design key.",
   "language": "en-US",
   "audience": [
-    "academic",
-    {
-      "id": "customer",
-      "attentionBudgetMinutes": 32,
-      "technicalFluency": "low",
-      "decisionPower": "decision-maker",
-      "recommendedNarratives": [
-        "rags-to-riches"
-      ],
-      "recommendedTones": [
-        "inspirational"
-      ]
-    }
+    "academic"
   ],
-  "purpose": {
-    "id": "pitch",
-    "outcome": "Shorten commercial contract review while managing risk",
-    "successCriteria": [
-      "The audience can state the decision in one sentence.",
-      "The owner and next checkpoint are explicit."
-    ]
-  },
+  "purpose": "pitch",
   "tone": {
     "id": "inspirational",
     "voiceCues": [
       "Make the decision visible.",
       "Use concrete operating language."
-    ],
-    "avoid": [
-      "Do not bury the ask.",
-      "Do not over-explain obvious context."
     ]
   },
-  "narrative": "rags-to-riches",
-  "design": {
-    "theme": "studio",
-    "colorScheme": {
-      "id": "cool-horizon",
-      "primary": "#545659",
-      "secondary": "#784D05",
-      "accent": "#0B6258",
-      "background": "#FFFFFF",
-      "text": "#0F172A",
-      "dark1": "#0F172A",
-      "dark2": "#334155",
-      "light1": "#FFFFFF",
-      "light2": "#F8FAFC"
-    },
-    "fontScheme": {
-      "id": "calibri",
-      "heading": "Aptos Display",
-      "body": "Aptos",
-      "code": "Consolas"
-    },
-    "dimensions": "4:3",
-    "background": "light1",
-    "titleAlignment": "end",
-    "contentBox": false,
-    "imageFit": "cover",
-    "listBullet": "character"
-  },
-  "slides": [
-    {
-      "id": "s1",
-      "section": "Opening",
-      "layout": "cover",
-      "tag": "Legal operations",
-      "title": "Contract Cycle Time Brief",
-      "subtitle": "Juniper Legal Legal operations",
-      "notes": "Open by naming the decision: Shorten commercial contract review while managing risk."
-    },
-    {
-      "id": "s2",
-      "section": "Context",
-      "layout": "text",
-      "title": "Why This Matters",
-      "text": [
-        "Juniper Legal should focus the next cycle on ",
-        {
-          "text": "shorten commercial contract review while managing risk",
-          "bold": true,
-          "color": "#545659"
-        },
-        " while making the operating tradeoffs clear to legal operations stakeholders."
-      ]
-    },
-    {
-      "id": "s3",
-      "section": "Evidence",
-      "layout": "chart",
-      "title": "Signal Trend",
-      "type": "chart",
-      "chart": {
-        "type": "box-and-whisker",
-        "data": {
-          "columns": [
-            "Quarter",
-            "Current",
-            "Baseline"
-          ],
-          "rows": [
-            [
-              "Q1",
-              27,
-              24
-            ],
-            [
-              "Q2",
-              31,
-              26
-            ],
-            [
-              "Q3",
-              34,
-              28
-            ],
-            [
-              "Q4",
-              38,
-              30
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "s4",
-      "section": "Options",
-      "layout": "table-beside",
-      "title": "Decision Options",
-      "table": {
-        "columns": [
-          "Workstream",
-          "Owner",
-          "Status",
-          "Decision"
-        ],
-        "rows": [
-          [
-            "Legal operations",
-            "Program lead",
-            "At risk",
-            "Continue"
-          ],
-          [
-            "Data and reporting",
-            "Analytics",
-            "On track",
-            "Tighten metric definitions"
-          ],
-          [
-            "Field adoption",
-            "Operations",
-            "Watch",
-            "Add weekly office hours"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "s5",
-      "section": "Plan",
-      "layout": "timeline",
-      "title": "Execution Timeline",
-      "type": "timeline",
-      "timeline": {
-        "name": "Legal operations execution path",
-        "description": "Major milestones for Juniper Legal.",
-        "events": [
-          {
-            "when": "Jul",
-            "what": "Baseline",
-            "description": "Confirm current state, owners, and constraints."
-          },
-          {
-            "when": "Aug",
-            "what": "Pilot",
-            "description": "Run a narrow pilot with visible success criteria."
-          },
-          {
-            "when": "Sep",
-            "what": "Scale",
-            "description": "Expand the approach after risk review."
-          },
-          {
-            "when": "Oct",
-            "what": "Embed",
-            "description": "Move reporting and routines into steady-state operations."
-          }
-        ]
-      }
-    },
-    {
-      "id": "s6",
-      "section": "Close",
-      "layout": "list",
-      "title": "The Ask",
-      "bullets": [
-        {
-          "text": "Approve the next milestone for shorten commercial contract review while managing risk.",
-          "level": 0
-        },
-        {
-          "text": "Assign an executive sponsor and one accountable owner.",
-          "level": 0
-        },
-        {
-          "text": "Review progress in the next operating meeting.",
-          "level": 0
-        }
-      ]
-    }
-  ],
   "organization": {
     "id": "juniper-legal",
     "name": "Juniper Legal",
-    "legalName": "Juniper Legal, Inc.",
-    "logo": {
-      "full": {
-        "onLight": "asset:brand-logo",
-        "onDark": "asset:brand-logo-light"
-      },
-      "icon": "asset:brand-icon",
-      "wordmark": "asset:brand-logo"
-    },
-    "domain": "juniper-legal.example",
-    "email": "hello@juniper-legal.example",
-    "phone": "+15551000032",
-    "tagline": "Shorten commercial contract review while managing risk",
-    "role": "primary",
-    "socials": {
-      "github": "@juniper-legal",
-      "mastodon": "https://mastodon.example/juniper-legal"
-    }
+    "domain": "juniper-legal.example"
   },
-  "speaker": {
-    "id": "speaker",
-    "name": "Priya Raman",
-    "title": "Director of Strategy",
-    "organization": "juniper-legal",
-    "bio": "Leads legal operations planning for Juniper Legal.",
-    "socials": {
-      "github": "@juniper-legal-speaker"
-    }
-  },
-  "author": [
-    "OPF Example Generator",
-    "Open Presentation"
-  ],
   "takeaway": "Shorten commercial contract review while managing risk",
-  "duration": 15,
-  "tags": [
-    "business-functions",
-    "legal-operations",
-    "pitch",
-    "inspirational",
-    "medium"
-  ],
-  "assets": {
-    "brand-logo": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAEP0lEQVR42u3dP0scWxjAYa1TbLmNpkiKgQULq4TT5TsEtlNY8gEkIBPhVHbW2iRIyhR2Fmm3F674ASaVAVOdKlWqvXcuqwTBjRvm7I47zwNvPzBnfszf3bU1AAAAAAAAAAAAAAAAAAAAAAAAeLpiSC9iSIcxpHEM6WrOuYwhncWQdnJvZ1WUO1VRnlVFeVkV5dWcM66K8rAqyhf2OHAbv/cxpElDcxFD2soQvq2qKC+qopw0NO/teRC/JuN3O99jSJsNxm+zKsrvDcZPBEH8/r/snWSaLw0G8EuG+N2Oy2HoaAAPMwawno0G4reRMX71HFoJ0M0AjjMH8G0DAXybOYBjKwG6GcCrzAF810AA32UO4JWVAAIogIAACuBy9PqD/V5/8E+vP/jV6w8mxjzh+TVdy/sCKIB/Ct/L6WJx4JhVnHptvxRAAXwogOJnVj6CAiiAD132OkBMF2ZfAAXQ2Z9xFiiAAjgNoAcepjMPRgRQAO8H0IFhOjMCKIDOAI0zQAEUQPcAjXuAAugpsAPDeAq8lABeZg7gqIEAjjIH8NJ7gMZ08z3As8wBfNNAAN9kDuCZL0GM6eaXIDsZ4/ejqe2sivJHxgDutGV/+BbY+BZ48RG8yBTAvQYDuJcpfhdrQHfVf2A0/Q+PJuP3sentrIryY8Pxq/9jZMsKABHcrP/Do4nL3ibP/B44E2zicrj+j5FNex74PYQb9c/Y16+vzDmjJh54zPlgZDR9RWaeqX9ef8OeBgAAAAAAAAAAAAAA4O/1+oPXvf7gQ68/+NTrDz6bTsyn6T5/7Qigy/EbikHnZ+hIWJCqKNerohxWRXlUFeVJpjmuivKgKspXf7udMaRXMaSDGNJxDOkk0xzFkIYxpPUlnvkJgPnsTHAx8dutivIm868s35/zqiifzxG+5zGk88y/Vn1/bmJIu0sI4AcHvpnOB4XKG7+9BYfv9/n2mAhO4/dtwfHL8kOujwyge37m7p6gSuWL3/YS43d3JviIAJ4vMX63s73AADrwzd0oVb4AnrYggJNZ9wSn9/wmLZhTZ4DGGeBqBfC6JQE8mBHAg5YE8No9QOMe4GoFcNKSOZ4RwOOWBHDiKbDxFFgAc8zJjACedC2A3gM03gMUwE4HcM2XIL4EQQC7HEBAAAUQEEABBARQAAEBFEBAAAUQEEABBARQAAEBFEBAAAUQEEABBARQAEEABVAAQQAFUABBAAVQAEEABVAAQQAFUABBAAUQEEABBARQAIEnGcCfLQng0YwAHrUkgD+tGFitAI5bEsDhjAAOWxLAsRUDqxXAUQvid1MV5fqMAK7HkG5aEMCRFQOrF8GvSw7g7p+2MYa0u+T4fbVSYDUD+GyJEdx77HbGkPaWFb8Y0jMrBVb/cni8gAcj11VRnlZFuT3vNsaQtmNIp/9djl7nfuBR3/Nz2QsAAAAAAAAAAAAAAACQ279hcav1VqN2aAAAAABJRU5ErkJggg==",
-      "alt": "Juniper Legal logo",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
-    },
-    "brand-logo-light": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAADwklEQVR42u3doU4cWxzHcdD3FaCi1RUodNNXIMFBssHUbZogsDgkAdMEjcAhaiq2mqSEF6iiSXmAKtTvhuS04iZsWe45O8PM55McV+h/dma+md1hd1dWAAAAAAAAAAAAAAAAAAAAAAAA4OVK8jrJYZJZkpsF13WSiyQ7S5hzp/xf18+Yc1a28bU9DvyOysfUc5XkbYMZ35bfXctHex7Er2b8fvuRZL3ijOvld9YmgjDyp72tnFec87zhnJ4Ow0gDeJi21irMuNZ4xkNHAowzgLPGcdmqMONW4xlnjgQYZwBvGsdlr8KMe41nvHEkgAAKICCAAtjZ/thP8i3JfeBluy/H8r4ACuDftvFNOVhgiB6O7TcCKICPbaP4MfgICqAAPva0F8ZgXwAF0NUfrgIFUADL9rnhwVjcC6AA/nf7YDQEUABdAeIKUAAF0GuAeA1QAN0FhnHo3V3g68YbPKkw46TxjNf+DhBGdvVXTryLxhv9rsKM7xrPeOGdINA2fn19J8hOw42+qzjnXcM5d3q0P7wXmKHo/3uBy0l31egBmFaccdpoxqsVYLzKlw3V/r6NTw3m/FR5xh8tvrwJeHkRXK/0vRt3Na/8HrkSrPF0+LzmlzYBwwjhWvkI+r0F16TGDY8Fb4xMnjHnVo3vKQEAAAAAAAAAAAAAAGDMkrxPcpzkS5Kv1ijWl7LP3zsDGHP8PojB6NcHZ8LyTrjVJNtJjpKcNlonSQ6SbP6POTfL7zhpOOdReSxWO7zyEwDrqyvB5Zxwu0l+LvnDES+TvFpgxlflZ5bp4THZ7WB/HDvxrbKOFartyTbt8BNivz8lgiV+3zucc7rkfeI1P+vPa4Iq1e5E2+jBx2RfPmHOyx7MubHE/eLEt/4spWp3op315LsCNv/yml8fnLkCtFwBDiuAtz2Jy8GcGQ96MuOt1wAtrwEOK4B9cTJnxpO+DOkusOUusAC2cDpnxtOxBdDfAVr+DlAARx3AFe8E8U4QBHDMAQQEUAABARRAQAAFEBBAAQQEUAABARRAQAAFEBBAAQQEUAABARRAQAAFEARQAAUQBFAABRAEUAAFEARQAAUQBFAABRAEUAABARRAQAAFEHiRAfzVk7YczZnxqCcz/nLEwLACOOtJXLbnzLjdkxlnjhgYVgAnPQjLzySrc2ZcLf+maxNHDAwvgp87DsvuE2bc7XjGz44UGGYA/+kwgtMF5px2Fb+Hx8iRAsN/Ojxbwo2R2yRnSTaeMeNG+dnb1jc8ymPhaS8AAAAAAAAAAAAAAABAU/8Cwo3aTs+i/mAAAAAASUVORK5CYII=",
-      "alt": "Juniper Legal light logo",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
-    },
-    "brand-icon": {
-      "src": "data:image/png;base64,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",
-      "alt": "Juniper Legal icon",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
-    },
-    "demo-video": {
-      "src": "./media/juniper-legal-demo.mp4",
-      "title": "Legal operations walkthrough",
-      "mediaType": "video/mp4"
-    },
-    "metric-data": {
-      "src": "./data/contract-cycle-time-brief.csv",
-      "mediaType": "text/csv",
-      "title": "Contract Cycle Time Brief data"
-    }
+  "design": {
+    "theme": "gazette"
   },
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover",
+      "title": "Contract Cycle Time Brief",
+      "subtitle": "Juniper Legal, autumn planning round",
+      "notes": "Open by naming the decision: shorten commercial contract review while managing risk."
+    },
+    {
+      "id": "agenda",
+      "layout": "agenda",
+      "title": "Today",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "The evidence",
+              "description": "Numbers from the first phase."
+            },
+            {
+              "text": "The options",
+              "description": "The plan we recommend."
+            },
+            {
+              "text": "The next steps",
+              "description": "Who does what."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "message",
+      "layout": "statement",
+      "title": "Everything here serves one aim: shorten commercial contract review while managing risk."
+    },
+    {
+      "id": "numbers",
+      "layout": "numbers",
+      "title": "The first phase in three numbers",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "35%",
+            "label": "Shorter cycle time",
+            "description": "Against last year"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "78%",
+            "label": "Weekly targets met"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "80",
+            "label": "Satisfaction score",
+            "description": "Up from 68"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chart",
+      "layout": "chart-beside",
+      "title": "The pilot group pulled away",
+      "blocks": [
+        {
+          "chart": {
+            "type": "line-with-markers",
+            "data": {
+              "columns": [
+                "Week",
+                "Other sites",
+                "Pilot group"
+              ],
+              "rows": [
+                [
+                  "1",
+                  52,
+                  52
+                ],
+                [
+                  "2",
+                  53,
+                  56
+                ],
+                [
+                  "3",
+                  54,
+                  60
+                ],
+                [
+                  "4",
+                  52,
+                  64
+                ],
+                [
+                  "5",
+                  53,
+                  68
+                ],
+                [
+                  "6",
+                  54,
+                  72
+                ],
+                [
+                  "7",
+                  52,
+                  76
+                ],
+                [
+                  "8",
+                  53,
+                  80
+                ]
+              ]
+            },
+            "highlight": {
+              "series": [
+                "Pilot group"
+              ]
+            },
+            "alt": "Two lines over eight weeks. The other sites stay level; the pilot group starts at the same value and rises every week."
+          }
+        },
+        {
+          "text": "Both groups started level. The pilot group is still climbing."
+        }
+      ],
+      "notes": "Say the title, then point at the highlighted marks."
+    },
+    {
+      "id": "part-two",
+      "layout": "section",
+      "title": "The options",
+      "subtitle": "Part two: the choices in front of us"
+    },
+    {
+      "id": "pillars",
+      "layout": "pillars",
+      "title": "What the plan rests on",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "Shared data",
+              "description": "One definition for every measure.",
+              "icon": "lucide:database"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Trained teams",
+              "description": "Two people per role, everywhere.",
+              "icon": "lucide:graduation-cap"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Clear guardrails",
+              "description": "Limits agreed before the rollout starts.",
+              "icon": "lucide:shield-check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "loop",
+      "layout": "cycle",
+      "title": "How each round feeds the next",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            "Plan the round",
+            "Run the pilot",
+            "Measure the result",
+            "Adjust the plan"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "Say yes to phase one",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "We return with results in ninety days.\nhello@juniper-legal.example"
+        }
+      ]
+    }
+  ],
   "extensions": {
     "example": {
       "folder": "business-functions",
-      "density": "medium",
       "scenario": "contract-cycle-time-brief",
       "generatedBy": "scripts/generate-example-suite.mjs"
     }
@@ -304,86 +239,6 @@
   "catalogs": {
     "default": {
       "source": "https://www.pptx.gallery",
-      "narratives": {
-        "rags-to-riches": {
-          "name": "Rags to Riches",
-          "summary": "Underdog journey from initial failure to eventual success. Pulls on resilience, grit, and perseverance — useful for founder stories, brand stories, and any deck where the audience needs to feel the cost behind the win.",
-          "audienceFit": [
-            "general-audience",
-            "customers",
-            "press",
-            "candidates"
-          ],
-          "duration": {
-            "min": 5,
-            "max": 20
-          },
-          "tags": [
-            "storytelling",
-            "founder",
-            "brand",
-            "inspirational"
-          ],
-          "beats": [
-            {
-              "id": "origin",
-              "name": "Origin",
-              "description": "Start at the bottom. Describe the humble beginning, the constraint, the moment before anything had been built. Concrete details — a place, a year, a feeling — earn the audience's investment in what follows.",
-              "instructions": "Humble beginning",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "inspiration",
-              "name": "Inspiration",
-              "description": "Show the moment the protagonist found their calling. A conversation, a customer, a problem they couldn't unsee. The inspiration is the engine that pushes the rest of the story uphill.",
-              "instructions": "Discover true calling",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "opportunity",
-              "name": "Opportunity",
-              "description": "Reveal the chance the protagonist took. Why this and not something safer? Make the choice visible — opportunities only count when there was something else they passed up to grab them.",
-              "instructions": "Spot golden chance",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "adversity",
-              "name": "Adversity",
-              "description": "Walk through the hardest stretch. Concrete failures, near-misses, moments of doubt. Resist the temptation to skip past the pain — the audience trusts the win more when the loss was real.",
-              "instructions": "Face hardest struggles",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "overcoming",
-              "name": "Overcoming",
-              "description": "Show how the obstacles got beaten. What changed, what was learned, what hard call was made. The transition from 'rags' to 'riches' should feel earned, not granted.",
-              "instructions": "Surmount tough obstacles",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "impactful-change",
-              "name": "Impactful Change",
-              "description": "Describe the moment the world tipped. The customer who said yes, the product that broke through, the metric that turned. One concrete transformation lands harder than a montage.",
-              "instructions": "Alter the status quo",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "lasting-legacy",
-              "name": "Lasting Legacy",
-              "description": "Close on what the journey means for those who come next. The lesson, the people changed, the work that endures. Leave the audience with a takeaway that outlives the story.",
-              "layout": "closing",
-              "instructions": "Create enduring effect",
-              "type": "text"
-            }
-          ]
-        }
-      },
       "audiences": {
         "academic": {
           "name": "Academic",
@@ -405,29 +260,6 @@
             "research",
             "education",
             "analytical"
-          ]
-        },
-        "customer": {
-          "name": "Customer",
-          "summary": "End customers receiving product demos, onboarding presentations, or business reviews.",
-          "description": "Customers receiving product demos, onboarding, or business reviews. Speak in their language, focus on the value they realize, keep visuals simple, and use strong product screenshots. Keep chart density low; 10-20 slides.",
-          "seniority": "mixed",
-          "technicalFluency": "mixed",
-          "decisionPower": "decision-maker",
-          "attentionBudgetMinutes": 30,
-          "recommendedNarratives": [
-            "heros-journey",
-            "problem-solution"
-          ],
-          "recommendedTones": [
-            "casual",
-            "persuasive",
-            "conversational"
-          ],
-          "tags": [
-            "external",
-            "customer",
-            "product"
           ]
         }
       },
@@ -495,12 +327,12 @@
         }
       },
       "themes": {
-        "studio": {
-          "name": "Studio",
-          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
-          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
-          "colorScheme": "studio",
-          "fontScheme": "figtree",
+        "gazette": {
+          "name": "Gazette",
+          "summary": "An editorial theme: paper cream, deep moss, a serif heading and one brick accent.",
+          "description": "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print.",
+          "colorScheme": "gazette",
+          "fontScheme": "lora-figtree",
           "background": {
             "type": "theme",
             "slot": "light1"
@@ -509,22 +341,22 @@
           "variants": [
             {
               "id": "light",
-              "name": "Off-white",
+              "name": "Paper",
               "variant": "light1"
             },
             {
-              "id": "sand",
-              "name": "Sand",
+              "id": "cream",
+              "name": "Cream",
               "variant": "light2"
             },
             {
               "id": "accent",
-              "name": "Sea green",
+              "name": "Brick",
               "variant": "accent1"
             },
             {
-              "id": "ink",
-              "name": "Ink",
+              "id": "moss",
+              "name": "Moss",
               "variant": {
                 "background": "dark2",
                 "accents": [
@@ -539,91 +371,10 @@
             }
           ],
           "tags": [
-            "default",
-            "modern",
-            "calm",
+            "editorial",
+            "serif",
+            "warm",
             "light"
-          ]
-        }
-      },
-      "colorSchemes": {
-        "cool-horizon": {
-          "name": "Cool Horizon",
-          "accent1": "#36567E",
-          "accent2": "#1E9B95",
-          "accent3": "#1D5075",
-          "accent4": "#35A069",
-          "accent5": "#14705F",
-          "accent6": "#4D96BF",
-          "dark1": "#293038",
-          "dark2": "#233657",
-          "followedHyperlink": "#1D5075",
-          "hyperlink": "#36567E",
-          "light1": "#F5F7FA",
-          "light2": "#E3EBF0",
-          "summary": "Cool blue-green palette tuned for professional business decks.",
-          "description": "A balanced cool-toned scheme with deep navy, business blues, and teal accents. It works well across strategy, finance, and technical narratives.",
-          "tags": [
-            "professional",
-            "trustworthy",
-            "calm",
-            "technical",
-            "versatile"
-          ]
-        },
-        "studio": {
-          "name": "Studio",
-          "accent1": "#046B56",
-          "accent2": "#579970",
-          "accent3": "#2D535A",
-          "accent4": "#9B8970",
-          "accent5": "#5E6D76",
-          "accent6": "#7193A1",
-          "dark1": "#29343C",
-          "dark2": "#1B3948",
-          "followedHyperlink": "#2D535A",
-          "hyperlink": "#046B56",
-          "light1": "#F8F5EF",
-          "light2": "#ECE6DA",
-          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
-          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
-          "tags": [
-            "calm",
-            "neutral",
-            "professional",
-            "versatile",
-            "understated"
-          ]
-        }
-      },
-      "fontSchemes": {
-        "calibri": {
-          "name": "Calibri",
-          "app": "powerpoint",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Calibri",
-          "minor": "Calibri",
-          "textSample": "Smooth professional look",
-          "type": "sans-serif",
-          "description": "Calibri is a sans serif OPF font scheme for Latin presentations, using Calibri for both headings and body text."
-        },
-        "figtree": {
-          "name": "Figtree",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Figtree",
-          "minor": "Figtree",
-          "textSample": "One family, clear hierarchy",
-          "type": "sans-serif",
-          "summary": "Figtree for both headings and body text.",
-          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
-          "tags": [
-            "latin",
-            "one-family",
-            "sans-heading",
-            "sans-body",
-            "geometric"
           ]
         }
       },
@@ -662,11 +413,11 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           }
         },
-        "text": {
-          "name": "Text",
-          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+        "agenda": {
+          "name": "Agenda",
+          "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
           "direction": "column",
           "regions": [
@@ -676,58 +427,90 @@
             {
               "name": "body",
               "accepts": [
-                "text",
                 "list",
-                "quote",
-                "code",
-                "group"
-              ],
-              "flow": "auto"
-            }
-          ],
-          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
-          }
-        },
-        "chart": {
-          "name": "Chart",
-          "summary": "One to six charts, with an optional note.",
-          "tags": [
-            "Visuals"
-          ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "name": "body",
-              "accepts": [
-                "chart",
-                "group",
-                "diagram"
-              ],
-              "flow": "grid"
-            },
-            {
-              "name": "aside",
-              "size": "auto",
-              "accepts": [
                 "text"
               ],
-              "role": "supporting",
+              "flow": "column",
+              "arrangement": "numbered",
+              "anchor": "middle"
+            }
+          ],
+          "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/agenda.svg"
+          }
+        },
+        "statement": {
+          "name": "Statement",
+          "summary": "One message, large and alone.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "quote",
+                "metric"
+              ],
               "max": 1
             }
           ],
-          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "description": "Give one important assertion room to stand alone. Keep supporting detail on a following slide.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
           }
         },
-        "table-beside": {
-          "name": "Table beside",
-          "summary": "A table with commentary beside it.",
+        "numbers": {
+          "name": "Numbers",
+          "summary": "Three or four bare numbers in one row under the heading and its rule.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start"
+          },
+          "direction": "column",
+          "overflowRegion": "body",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "metric",
+                "group"
+              ],
+              "role": "supporting",
+              "flow": "row",
+              "max": 4,
+              "anchor": "top"
+            }
+          ],
+          "description": "Show a few numbers plainly: a short accent rule, the heading, and one row of numerals with their labels, with no cards. Use three or four numbers that are read together.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/numbers.svg"
+          }
+        },
+        "chart-beside": {
+          "name": "Chart beside",
+          "summary": "A chart with the takeaway beside it.",
           "tags": [
             "Visuals"
           ],
@@ -743,7 +526,8 @@
                   "name": "body",
                   "size": 3,
                   "accepts": [
-                    "table"
+                    "chart",
+                    "diagram"
                   ],
                   "max": 1
                 },
@@ -754,71 +538,58 @@
                     "text",
                     "list",
                     "metric",
-                    "quote"
+                    "quote",
+                    "chart"
                   ],
                   "role": "supporting",
-                  "flow": "column"
+                  "flow": "column",
+                  "anchor": "middle"
                 }
               ]
             }
           ],
-          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
+          "description": "Pair a chart with an explanation of its result. Keep the text focused on the pattern or decision supported by the data.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
           }
         },
-        "timeline": {
-          "name": "Timeline",
-          "summary": "Dated events or a roadmap along one axis, with optional notes.",
+        "section": {
+          "name": "Section",
+          "summary": "A divider between parts: the section title and an optional subtitle.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "accent1"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title",
+              "size": 1,
+              "anchor": "bottom",
+              "rule": true
+            }
+          ],
+          "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
+          }
+        },
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
           "tags": [
             "Groups of items"
           ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
           "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "name": "lead",
-              "size": "auto",
-              "accepts": [
-                "text"
-              ],
-              "role": "supporting",
-              "max": 1
-            },
-            {
-              "name": "body",
-              "accepts": [
-                "timeline",
-                "diagram"
-              ],
-              "flow": "column"
-            },
-            {
-              "name": "aside",
-              "size": "auto",
-              "accepts": [
-                "text",
-                "list",
-                "metric"
-              ],
-              "role": "supporting",
-              "flow": "auto"
-            }
-          ],
-          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
-          }
-        },
-        "list": {
-          "name": "List",
-          "summary": "Bulleted or numbered points; one long list flows into columns.",
-          "tags": [
-            "Text"
-          ],
-          "direction": "column",
+          "anchor": "middle",
           "regions": [
             {
               "name": "title"
@@ -826,16 +597,153 @@
             {
               "name": "body",
               "accepts": [
-                "list",
                 "text",
+                "list",
+                "metric",
+                "image",
                 "group"
               ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
+          }
+        },
+        "cycle": {
+          "name": "Cycle",
+          "summary": "Steps that repeat, as a loop of nodes with arrows beside the title.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "titlePosition": "start"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list"
+              ],
+              "max": 1,
+              "arrangement": "cycle"
+            }
+          ],
+          "description": "Show 2 to 8 steps that repeat, where the last leads back to the first (a review loop, a product lifecycle, a feedback cycle). Write one short list entry per step, in order; the first is drawn at the top and the rest clockwise, with an arrow from each to the next.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/cycle.svg"
+          }
+        },
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
+          "direction": "column",
+          "anchor": "bottom",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "image"
+              ],
+              "role": "supporting",
               "flow": "auto"
             }
           ],
-          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          }
+        }
+      },
+      "colorSchemes": {
+        "gazette": {
+          "name": "Gazette",
+          "accent1": "#A04436",
+          "accent2": "#AE7F3A",
+          "accent3": "#695340",
+          "accent4": "#7C8B6D",
+          "accent5": "#875F48",
+          "accent6": "#A28169",
+          "dark1": "#44372E",
+          "dark2": "#283721",
+          "followedHyperlink": "#695340",
+          "hyperlink": "#A04436",
+          "light1": "#F6EFE2",
+          "light2": "#EDE0C8",
+          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
+          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
+          "tags": [
+            "editorial",
+            "warm",
+            "classic",
+            "narrative",
+            "print"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "lora-figtree": {
+          "name": "Lora and Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Lora",
+          "minor": "Figtree",
+          "textSample": "A story worth telling",
+          "type": "serif",
+          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
+          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
+          "tags": [
+            "latin",
+            "serif-heading",
+            "sans-body",
+            "warm"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "database": "M3 5A9 3 0 1 0 21 5A9 3 0 1 0 3 5ZM3 5V19A9 3 0 0 0 21 19V5M3 12A9 3 0 0 0 21 12",
+            "graduation-cap": "M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0zM22 10v6M6 12.5V16a6 3 0 0 0 12 0v-3.5",
+            "shield-check": "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1zM9 12l2 2 4-4"
           }
         }
       }

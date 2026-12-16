@@ -1,0 +1,883 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Campus Energy Action Brief",
+  "description": "Campus Energy Action Brief is a fictional OPF example for higher education teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
+  "filename": "campus-energy-action-brief",
+  "language": "en-US",
+  "audience": [
+    "customer",
+    {
+      "id": "internal-team",
+      "attentionBudgetMinutes": 34,
+      "technicalFluency": "low",
+      "decisionPower": "advisory",
+      "recommendedNarratives": [
+        "business-review"
+      ],
+      "recommendedTones": [
+        "formal"
+      ]
+    }
+  ],
+  "purpose": {
+    "id": "report",
+    "outcome": "Reduce campus energy use without disrupting instruction",
+    "successCriteria": [
+      "The audience can state the decision in one sentence.",
+      "The owner and next checkpoint are explicit."
+    ]
+  },
+  "tone": {
+    "id": "formal",
+    "voiceCues": [
+      "Make the decision visible.",
+      "Use concrete operating language."
+    ],
+    "avoid": [
+      "Do not bury the ask.",
+      "Do not over-explain obvious context."
+    ]
+  },
+  "narrative": "business-review",
+  "design": {
+    "theme": "studio",
+    "colorScheme": {
+      "id": "pastel-red",
+      "primary": "#6B27D5",
+      "secondary": "#035B8C",
+      "accent": "#334155",
+      "background": "#FFFFFF",
+      "text": "#0F172A",
+      "dark1": "#0F172A",
+      "dark2": "#334155",
+      "light1": "#FFFFFF",
+      "light2": "#F8FAFC"
+    },
+    "fontScheme": {
+      "id": "skeena",
+      "heading": "Aptos Display",
+      "body": "Aptos",
+      "code": "Consolas"
+    },
+    "dimensions": "letter",
+    "background": {
+      "type": "solid",
+      "color": "#FFFFFF",
+      "opacity": 1
+    },
+    "titleAlignment": "center",
+    "contentBox": false,
+    "imageFit": "cover",
+    "listBullet": "character"
+  },
+  "slides": [
+    {
+      "id": "s1",
+      "section": "Opening",
+      "layout": "cover",
+      "tag": "Higher education",
+      "title": "Campus Energy Action Brief",
+      "subtitle": "Lakeside University Higher education",
+      "notes": "Open by naming the decision: Reduce campus energy use without disrupting instruction."
+    },
+    {
+      "id": "s2",
+      "section": "Context",
+      "layout": "text",
+      "title": "Why This Matters",
+      "text": [
+        "Lakeside University should focus the next cycle on ",
+        {
+          "text": "reduce campus energy use without disrupting instruction",
+          "bold": true,
+          "color": "#6B27D5"
+        },
+        " while making the operating tradeoffs clear to higher education stakeholders."
+      ]
+    },
+    {
+      "id": "s3",
+      "section": "Evidence",
+      "layout": "chart",
+      "title": "Signal Trend",
+      "type": "chart",
+      "chart": {
+        "type": "waterfall",
+        "data": {
+          "columns": [
+            "Quarter",
+            "Current"
+          ],
+          "rows": [
+            [
+              "Q1",
+              13
+            ],
+            [
+              "Q2",
+              17
+            ],
+            [
+              "Q3",
+              20
+            ],
+            [
+              "Q4",
+              24
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "s4",
+      "section": "Options",
+      "layout": "table-beside",
+      "title": "Decision Options",
+      "table": {
+        "columns": [
+          "Workstream",
+          "Owner",
+          "Status",
+          "Decision"
+        ],
+        "rows": [
+          [
+            "Higher education",
+            "Program lead",
+            "Watch",
+            "Continue"
+          ],
+          [
+            "Data and reporting",
+            "Analytics",
+            "At risk",
+            "Tighten metric definitions"
+          ],
+          [
+            "Field adoption",
+            "Operations",
+            "On track",
+            "Add weekly office hours"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "s5",
+      "section": "Plan",
+      "layout": "timeline",
+      "title": "Execution Timeline",
+      "type": "timeline",
+      "timeline": {
+        "name": "Higher education execution path",
+        "description": "Major milestones for Lakeside University.",
+        "events": [
+          {
+            "when": "Sep",
+            "what": "Baseline",
+            "description": "Confirm current state, owners, and constraints."
+          },
+          {
+            "when": "Oct",
+            "what": "Pilot",
+            "description": "Run a narrow pilot with visible success criteria."
+          },
+          {
+            "when": "May",
+            "what": "Scale",
+            "description": "Expand the approach after risk review."
+          },
+          {
+            "when": "Jun",
+            "what": "Embed",
+            "description": "Move reporting and routines into steady-state operations."
+          }
+        ]
+      }
+    },
+    {
+      "id": "s6",
+      "section": "Close",
+      "layout": "list",
+      "title": "The Ask",
+      "bullets": [
+        {
+          "text": "Approve the next milestone for reduce campus energy use without disrupting instruction.",
+          "level": 0
+        },
+        {
+          "text": "Assign an executive sponsor and one accountable owner.",
+          "level": 0
+        },
+        {
+          "text": "Review progress in the next operating meeting.",
+          "level": 0
+        }
+      ]
+    }
+  ],
+  "organization": {
+    "id": "lakeside-university",
+    "name": "Lakeside University",
+    "legalName": "Lakeside University",
+    "logo": {
+      "full": {
+        "onLight": "asset:brand-logo",
+        "onDark": "asset:brand-logo-light"
+      },
+      "icon": "asset:brand-icon",
+      "wordmark": "asset:brand-logo"
+    },
+    "domain": "lakeside-university.example",
+    "email": "hello@lakeside-university.example",
+    "phone": "+15551000052",
+    "tagline": "Reduce campus energy use without disrupting instruction",
+    "role": "primary",
+    "socials": {
+      "github": "@lakeside-university",
+      "mastodon": "https://mastodon.example/lakeside-university"
+    }
+  },
+  "speaker": {
+    "id": "speaker",
+    "name": "Priya Raman",
+    "title": "Director of Strategy",
+    "organization": "lakeside-university",
+    "bio": "Leads higher education planning for Lakeside University.",
+    "socials": {
+      "github": "@lakeside-university-speaker"
+    }
+  },
+  "author": [
+    "OPF Example Generator",
+    "Open Presentation"
+  ],
+  "takeaway": "Reduce campus energy use without disrupting instruction",
+  "duration": 30,
+  "tags": [
+    "education",
+    "higher-education",
+    "report",
+    "formal",
+    "medium"
+  ],
+  "assets": {
+    "brand-logo": {
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAEM0lEQVR42u3dvUocURiAYS0Hiy23UYukW7CwStrAuYMJbKew5AKWgGBaO2vTJEjKFHaBSbu9EPEGUhkw5RRWqTYZGAMJSNifM+fEeR74eteZeZn/2dgAAAAAAAAAAAAAAADgEarKYlKVxawqi7uqLOYR56Yqi/OqLPb914HU4duqyuJz5Og9NFNLAEgZwFTxu59DSwFIddg7Tzy3VVlsWhpA1wGcZRDAZsaWBtB1AO8yCeDpKr+jDuGgDuGiDuGqDuF6wZnVIZzUITyxRkC/AjjPZN4uGb69OoTLOoT5mua1tQIEMPsA1iHs1CF8W2P8RBAE8L8J4McI8bsfh8MggHkGsA5hO2L8mjmxdoAA5hrAl5EDOLN2gADmGsBXkQN4be0AARRAQAAFMI3BcHQ0GI6+DIajH4PhaG7Mfzw/2nX5SAAF8F/he9quLDYc8xinWbefCqAAPhRA8TOPPoICKIAPHfbaQEwf5kgABdDen7EXKIAC2AbQBQ/TmwsjAiiAfwfQhmF6MwIogPYAjT1AARRA5wCNc4AC6CqwDcO4CiyADwRwEjmAV+4DNMZ9gLkG8EXkAF54EsQYT4Lk/ELU7xEDeOBZYGM8C5xzAKeR4nfpNRnQA4/go0jv1hy/5hsje9YMEMAu52zZ39DuCa7jcLj5xsiOtQL6E8CbTAL4ZtXf0l4YmbS3yCwyzev1t60N0L8AnmcSwGeWBtB1APcziN8nSwJIFcFpwvh9rcpi11IAUkbwsCqL2673/MQPyCWCm1VZjKuyOG1uS4k0Z80FD+f8AAAAAAAAemwwHD0fDEfHg+Ho/WA4+mB6Me/bZf7cFkCf4zcWg97P2JbAH5pbaNpbac4i3q5z2t4StJlwz08AzAd7gtyHb7e9ebrLm7Wbm8MPEwTw2IZv2jm29YvfbvvYXKpH9qYdB9A5P/P7nKACCOCnDF7asN9hAG345vcogHN+Obyy69weoLEH2DPNy0Lbl4Yu+qLR5uWkL9YQwDeZBPDGOUDjHGB/wrfTviZ+1VfNN6+rn64QwLNcXt3vKrBxFbgf8dtrPxC0zg8OvVsygG/7FsAN9wEa9wEmDeBlpE9OTgVw4T1BT4J4EoQO43cQ8YPj3wUQyDmAFxEDOF/0wogAAl0G8CpyACcCCOQawOvIAXwlgIAACiAggAIICKAAAgIogIAACiAggAIICKAAAgIogIAACiAggAIICKAAAksFcBY5gC8FEMg1gCeRA7gtgECuAXwSMX4fF/17BBDoOoKvI8Sv+cbIjgACfYtg842RvWX+DgEEUh4On7QXRq4XnKv29foHq/wNVVmcZhLAO2sE0KmqLMaZBHBmaQBdB3CzKovbDAI4sTSAFBE8TBy/z5YCkDKC01Txq8piyxIAUkdwvyqL81+HozexL3g05/wc9gIAAAAAAAAAAAAAAADE9hOUcKQ4nli9egAAAABJRU5ErkJggg==",
+      "alt": "Lakeside University logo",
+      "mediaType": "image/png",
+      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
+    },
+    "brand-logo-light": {
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAD3UlEQVR42u3dr04dSwDHcdB9BUC0GoGqJn2FJjhICKbupAmiFock1DRBV+AqaiqoJinhBa7iJvAAKNSv3WRacZPm5hzO7Azs55OM7mxnz5c9+++srAAAAAAAAAAAAAAAAPAMJdlPcpHkPnXdJDlLsuV/HWgdvhdJvqaNmRUAWgawVfx+27MKQKuvva3dJlm1GsDYAbxIH3asBjB2AO87CeDxI7djN8l5kqsk13OO4Y/AUZKX9giYVgB78XHB+W8muVziPN7bK0AAuw9gkvUk/1aYiwiCAHYfwM8V5+PrMAhgnwFMslZ5Pkf2DhDAXgP4tvJ8LuwdIIC9BvCg8nyu7R0ggAIICKAANlujwyQ/kjwEnraHsi8fCqAA/t82vio7CzxHw779SgAF8G/bKH48+wgKoAD+7WsvTMGhAAqgoz8cBQqgAJbtc8GDqXgQQAHsdV2gOh80AXQEiCNAARRA5wBxDlAAXQWGaXAVeIEA1v4tkyv3AcIzPvp74gHcrjyfc0+CQN34eRJkwQCWud9VnM+uZ4Fh6TwLvMQAzirN5dJrMmACnnIAy/w/LXkew2+MbNozQADHdPqIbZgt6evw8Bsj6/YKmE4AbzoJ4IclbMt2uTp8MOcYXq+/Zm+A6QXwrJMAvrYawNgB3Oogfl+sBNAqgrOG8fsnyYZVAFpGcC/J7dhHfuIH9BLB1SQ7SY6H21IqjdPhgodzfgAAAAAAABOW5E2SkyTfknw3JjG+lTV/4xPAlOP3TgwmP975JPDfMLwut9KcVrxd57jcErTa8MhPAIzvjgT5HYWNcvP0mIabw/cabOuJD75RxolPv/htlMfmWpmNvL3O+Rl/zgkqgAB+6eClDVsjbq8PvvFnKIBzfj04cwRoOAKcXoDWyktD533R6PBy0u0l/PsfOgngjXOAhnOA0wnfenlN/GPdPeYcWrna2wVXgQ1XgacRv83yA0HL9GnBuXycWgBX3AdouA+waQAve7maOtUArngSxJMgNInfbsWG3Akg0HMAzyt3ZHvO+QggMFoAryp3ZF8AgV4DeF25IwcCCAigAAICKICAAAogIIACCAigAAICKICAAAogIIACCAigAAICKICAAAogsFAALyp35K0AAr0G8KhyR9YEEOg1gC8rNuTzAvMRQGDUCL6v0I/hN0bWBRCYWgSH3xjZXHAeAgg0+zp8VC6MXM85rsrr9XcfOYfjTvp3b48Axo7wTicBvLAawNgBXE1y20EA960G0CKCe43j99UqAC0jOGsVvyQvrADQOoJbSc5+fR29qX3Bo1z48bUXAAAAAAAAAAAAAAAAoKqfPHDaTlXmhUYAAAAASUVORK5CYII=",
+      "alt": "Lakeside University light logo",
+      "mediaType": "image/png",
+      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
+    },
+    "brand-icon": {
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAFjklEQVR42u2dPYgcZRjHp9wpbSwWYrNlOuEKmy0sUtjJVIOoxMZCBQOLhRBJtYXNgd1i5SIWbuEVA5qgh3JhBWMifoDmTFDXXDw98FCzcojOK8/6rhwHevP5fs3vD/96Z5/nN+/n874TRQghhBBCLSlL4mGWxKMsiadZEs+zJF5kSbzMkjjPklh13LmOxULHZqpjNfQ96WmWxDP95xSu5KWOYepL0vtZEo+zJD4geY37QMe272Lie/rhaNLNdBkS655LTf2CxBj3wnrXkCXxhERY98RG4gd6xEoC3LDkYmAq+Rs0+c52CRsmks8I3+2ZwkabzT5vvh8twaANAOjzPRoTMNrHkybn+QTUT6dNrPDR7/s9HujVAWBMEL33uM7GDmv7Yewd9Hn7aQVKA8CCT0ALRIz8cVoGgBkBC86zMgBQxhVgeVmZAk4CFqaHRQAYEahgPSoCwJRABespu37sEp4KgLG1/yvnz6jbW5vq3t1bSuW5alr5X3+qX7/9XH31xiWSr/cGnJkBzC+eU0eH+8qUfvnmU7X9zFlmAgUAyE28+SaTv9bh7rXO7wsUAaD1B5Fm35Y+mzzXaQicAGDV51vSj9ffqfXs7z75gNp59kF1tYS3nxoAwHG3MeArqt/u3Kz0zB+98LD66c2J+mNnp5J/3npdffLSowCwAsCi7u3tln7eL8aPV078SX/9ygUA8AmA+fMPNZb8tW22BABQEoC9115uHADpDgDAEwCO3t9uHACxrYEhAJQA4PJj97eSfLHMDgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgaAB2AMCPzaDf37vcCgBSWQQAHgDw3auXGk++VBaxHewJAB88fbZxAKS8DAA8Kgn7+MVHGku+lJd1viRMTuxYKwr9/stKzywtgXQHVcYEUlQilUVSXkZRaBKvjmvZ0g8fvlX7+WV2UMacCzhhOatnSzc2n+BgiG0AxHJWz7T2r2WdPyDqDAByUFPO6plM/tvpfQDgCgBry1k9Oa4lJ3ZkhN6kZcAnfX7Xm32nAcAAgAEAAwAGAAwAGADcsEwdZQopU8nGp6d3bq6mvjauqwGAUyyLRbJoZPLiKpO3lwHAKTaZ/ONX2AGAI82+LZm6zNIrAExvu0qfb0uyRQ4A+k4eKZ6ocjOHFGtI0YYUb1T5bRnw2ZIUyXQegCZv45IyrtL3F+7tWi1X6zQAUijZdPFl2ZYAACwCUOcSxv+ydAcA4AEAckiijcMXMiYAAA8AkGNSbR3BKjM7AABLAFwFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgNABkM+ntJF8KSphM8iT7WD5kFLTAEhlEQB4AoB8Sq1pAMreyQMAlkvC5KOKNm/jAgAHikKlJajTHUhlUdV7+OTEjr2q0BwATg4My3ygWYpK6l6/Kse1rN1fePcWANi2nNWzpdtbm84AkHcZApMXV611dLivrpw/Y+L/5UUAWHYZADmoafIKO0n+/OI5U/9vWQSABcfD/7nMUo5rtXKtbZ6v+nxp9g29+WsvigAwB4BgPS8CwJRABetpEQBGBCpYj4oAMCRQwXoYFVHXZwKBehkVVZbEMwIWnGdlAEgJWHBOozLKkviAoAXjg6issiQeE7hgPK4CQL/r+wKBWHLYj6qIVqCjb/8xAHrsDXhtyV0vqiNmBB0a+f8PBBOC6Z0nUZNilzCwXb8KAAwYD3jT7w+iNpQl8QYLRG4v+EiOojalIaAlcPPNbzf5J7oDxgQO9fmtNfvMDjo22q+4TkCXYKfJTyMXpFcMx+wdGFvbH9de4WsJhL5+OGYK7Yzwx5U3dix1DTPKy+qVcekYppHP0oWmI11yPtf915Iu498mfaljMtcxGhUu4EQIIYQQqqC/AaYq0r/XnYkVAAAAAElFTkSuQmCC",
+      "alt": "Lakeside University icon",
+      "mediaType": "image/png",
+      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
+    },
+    "demo-video": {
+      "src": "./media/lakeside-university-demo.mp4",
+      "title": "Higher education walkthrough",
+      "mediaType": "video/mp4"
+    },
+    "metric-data": {
+      "src": "./data/campus-energy-action-brief.csv",
+      "mediaType": "text/csv",
+      "title": "Campus Energy Action Brief data"
+    }
+  },
+  "extensions": {
+    "example": {
+      "folder": "education",
+      "density": "medium",
+      "scenario": "campus-energy-action-brief",
+      "generatedBy": "scripts/generate-example-suite.mjs"
+    }
+  },
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "narratives": {
+        "business-review": {
+          "name": "Business Review",
+          "summary": "Full-loop review of recent activities to identify achievements, address challenges, and plan improvements. Goes deeper than a status update — closer to a customer-facing or partner-facing relationship review.",
+          "audienceFit": [
+            "customers",
+            "partners",
+            "stakeholders",
+            "leadership"
+          ],
+          "duration": {
+            "min": 30,
+            "max": 90
+          },
+          "tags": [
+            "customer-relationship",
+            "review",
+            "operations"
+          ],
+          "beats": [
+            {
+              "id": "logo",
+              "name": "Logo",
+              "description": "Cover slide with logos and the review period. Establishes brand identity and signals the level of formality the rest of the deck will hold to.",
+              "layout": "cover",
+              "instructions": "Identity & representation",
+              "type": "text"
+            },
+            {
+              "id": "opening",
+              "name": "Opening",
+              "description": "Frame the meeting context and the goals for the next hour. What you'll cover, what decisions you want, what you don't intend to relitigate.",
+              "instructions": "Meeting context & goals",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "review",
+              "name": "Review",
+              "description": "Outline the recent activities in scope: launches, projects, programs. Just enough scope-setting that the rest of the deck has shared vocabulary.",
+              "instructions": "Outline recent activities",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "successes",
+              "name": "Successes",
+              "description": "Recognize the achievements in the review window. Lead with outcomes the audience cares about, not effort. Specific moves earn more credibility than aggregate progress.",
+              "instructions": "Recognize achievements",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "challenges",
+              "name": "Challenges",
+              "description": "Address the problems faced honestly. What didn't work, what's still hard. Naming challenges in front of the audience earns more trust than letting them ask.",
+              "instructions": "Address problems faced",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "solutions",
+              "name": "Solutions",
+              "description": "Discuss the fixes already implemented. Pair each with the result it produced, or, if it's still in flight, with the leading indicator you're watching.",
+              "instructions": "Discuss implemented fixes",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "outcome",
+              "name": "Outcome",
+              "description": "Display the results achieved across the review window. Let the data carry the slide; supporting commentary should explain context, not inflate the numbers.",
+              "instructions": "Display results achieved",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "insights",
+              "name": "Insights",
+              "description": "Highlight the key learnings. What was confirmed, what surprised you, what the audience should take away. Insights are the slides people quote in follow-on meetings.",
+              "instructions": "Highlight key learnings",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "future-strategy",
+              "name": "Future Strategy",
+              "description": "Define the next steps and the strategic direction that follows from the review. Specific enough to sequence; flexible enough to adapt.",
+              "instructions": "Define next steps",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "feedback",
+              "name": "Feedback",
+              "description": "Capture audience thoughts. Two or three explicit prompts where you want input or alignment. The strength of a relationship review is in the conversation it provokes.",
+              "instructions": "Capture audience thoughts",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "next-review",
+              "name": "Next Review",
+              "description": "Plan for follow-up: when the next review happens, what evidence you'll bring, what decisions are deferred until then. Continuity is the point of the cadence.",
+              "instructions": "Plan for follow-up",
+              "type": "text",
+              "layout": "text"
+            },
+            {
+              "id": "closing",
+              "name": "Closing",
+              "description": "Recap and express optimism about the path forward. Close with the next concrete step and the people responsible for it.",
+              "layout": "closing",
+              "instructions": "Recap and express optimism",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "audiences": {
+        "customer": {
+          "name": "Customer",
+          "summary": "End customers receiving product demos, onboarding presentations, or business reviews.",
+          "description": "Customers receiving product demos, onboarding, or business reviews. Speak in their language, focus on the value they realize, keep visuals simple, and use strong product screenshots. Keep chart density low; 10-20 slides.",
+          "seniority": "mixed",
+          "technicalFluency": "mixed",
+          "decisionPower": "decision-maker",
+          "attentionBudgetMinutes": 30,
+          "recommendedNarratives": [
+            "heros-journey",
+            "problem-solution"
+          ],
+          "recommendedTones": [
+            "casual",
+            "persuasive",
+            "conversational"
+          ],
+          "tags": [
+            "external",
+            "customer",
+            "product"
+          ]
+        },
+        "internal-team": {
+          "name": "Internal Team",
+          "summary": "Company employees across functions receiving operational updates, project status, or training content.",
+          "description": "Employees across functions receiving operational updates, project status, or training. Make next steps, owners, and progress visible, and state action items explicitly. Moderate chart density; 10-20 slides.",
+          "seniority": "mixed",
+          "technicalFluency": "medium",
+          "decisionPower": "informational",
+          "attentionBudgetMinutes": 30,
+          "recommendedNarratives": [
+            "what-so-what-now-what",
+            "situation-complication-resolution"
+          ],
+          "recommendedTones": [
+            "casual",
+            "conversational",
+            "authoritative"
+          ],
+          "tags": [
+            "internal",
+            "operations",
+            "team"
+          ]
+        }
+      },
+      "purposes": {
+        "report": {
+          "name": "Report",
+          "summary": "Summarize performance, progress, or findings with enough context to interpret results.",
+          "description": "Use for business reviews, project updates, research summaries, and recurring operating cadences. Prioritize the metric, the movement, the reason, and the implication.",
+          "outcome": "The audience understands what happened, why it happened, and what it means.",
+          "successCriteria": [
+            "Key metrics are easy to scan",
+            "Variance and drivers are explained",
+            "Implications are explicit"
+          ],
+          "recommendedNarratives": [
+            "qbr",
+            "business-review",
+            "status-update",
+            "survey-analysis"
+          ],
+          "recommendedTones": [
+            "formal",
+            "technical"
+          ],
+          "tags": [
+            "performance",
+            "progress",
+            "findings"
+          ]
+        }
+      },
+      "tones": {
+        "formal": {
+          "name": "Formal",
+          "summary": "Polished, restrained voice for board, investor, and regulator audiences.",
+          "description": "Authoritative without being cold. Use third-person constructions, full sentences, and concrete numbers. Avoid hedges and humor that depend on shared in-jokes; rely on clarity and precision to land.",
+          "voiceCues": [
+            "Use third person and the corporate 'we' sparingly.",
+            "Lead with the recommendation, then evidence.",
+            "Quote concrete numbers; avoid round-tripping ranges.",
+            "Prefer full sentences to bullet fragments on key claims."
+          ],
+          "avoid": [
+            "Slang, idioms, or in-jokes.",
+            "Hedging language ('maybe', 'sort of', 'I think').",
+            "Marketing superlatives ('world-class', 'best-in-class').",
+            "Excessive emoji or exclamation points."
+          ],
+          "samplePhrases": [
+            "Q4 revenue grew 18% year over year, led by enterprise expansion.",
+            "We recommend approving the Series B raise at $30M.",
+            "Net retention was 124%; gross retention was 96%."
+          ],
+          "recommendedNarratives": [
+            "board-meeting",
+            "qbr",
+            "scqa",
+            "strategic-narrative"
+          ],
+          "tags": [
+            "business",
+            "executive",
+            "formal"
+          ]
+        }
+      },
+      "themes": {
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
+          "background": {
+            "type": "theme",
+            "slot": "light1"
+          },
+          "dimensions": "widescreen",
+          "variants": [
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": "light1"
+            },
+            {
+              "id": "sand",
+              "name": "Sand",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Sea green",
+              "variant": "accent1"
+            },
+            {
+              "id": "ink",
+              "name": "Ink",
+              "variant": {
+                "background": "dark2",
+                "accents": [
+                  "accent2",
+                  "accent1",
+                  "accent6",
+                  "accent4",
+                  "accent5",
+                  "accent3"
+                ]
+              }
+            }
+          ],
+          "tags": [
+            "default",
+            "modern",
+            "calm",
+            "light"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "pastel-red": {
+          "name": "Pastel Red",
+          "accent1": "#B14947",
+          "accent2": "#D6706A",
+          "accent3": "#236A8C",
+          "accent4": "#B48365",
+          "accent5": "#115E64",
+          "accent6": "#7E9199",
+          "dark1": "#3A2D2D",
+          "dark2": "#003D42",
+          "followedHyperlink": "#236A8C",
+          "hyperlink": "#B14947",
+          "light1": "#FDF6F5",
+          "light2": "#F8E7E6",
+          "summary": "Rose and soft red with blue accents for approachable consumer stories.",
+          "description": "A soft red scheme led by a deeper rose that carries text and section grounds, with the soft red as its second accent, blush neutrals, blue support and a deep teal ground, suited to friendly, human-centered decks.",
+          "tags": [
+            "warm",
+            "friendly",
+            "soft",
+            "approachable",
+            "human"
+          ]
+        },
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
+          "tags": [
+            "calm",
+            "neutral",
+            "professional",
+            "versatile",
+            "understated"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "skeena": {
+          "name": "Skeena",
+          "app": "powerpoint",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Skeena Display",
+          "minor": "Skeena",
+          "textSample": "Balanced contemporary style",
+          "type": "sans-serif",
+          "description": "Skeena is a sans serif OPF font scheme for Latin presentations, using Skeena Display for headings with Skeena for body text."
+        },
+        "figtree": {
+          "name": "Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Figtree",
+          "minor": "Figtree",
+          "textSample": "One family, clear hierarchy",
+          "type": "sans-serif",
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "tags": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ]
+        }
+      },
+      "layouts": {
+        "cover": {
+          "name": "Cover",
+          "summary": "The opening slide: title, subtitle and an optional picture.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "brand"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "anchor": "bottom",
+              "rule": true
+            },
+            {
+              "name": "media",
+              "accepts": [
+                "image",
+                "video"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "Open a presentation with its subject and a short introduction. Add a picture when it helps establish the context.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
+          }
+        },
+        "text": {
+          "name": "Text",
+          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+          "tags": [
+            "Text"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "quote",
+                "code",
+                "group"
+              ],
+              "flow": "auto"
+            }
+          ],
+          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
+          }
+        },
+        "chart": {
+          "name": "Chart",
+          "summary": "One to six charts, with an optional note.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "chart",
+                "group",
+                "diagram"
+              ],
+              "flow": "grid"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+          }
+        },
+        "table-beside": {
+          "name": "Table beside",
+          "summary": "A table with commentary beside it.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "body",
+                  "size": 3,
+                  "accepts": [
+                    "table"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "aside",
+                  "size": 2,
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "quote"
+                  ],
+                  "role": "supporting",
+                  "flow": "column"
+                }
+              ]
+            }
+          ],
+          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
+          }
+        },
+        "timeline": {
+          "name": "Timeline",
+          "summary": "Dated events or a roadmap along one axis, with optional notes.",
+          "tags": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "lead",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "timeline",
+                "diagram"
+              ],
+              "flow": "column"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "metric"
+              ],
+              "role": "supporting",
+              "flow": "auto"
+            }
+          ],
+          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+          }
+        },
+        "list": {
+          "name": "List",
+          "summary": "Bulleted or numbered points; one long list flows into columns.",
+          "tags": [
+            "Text"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list",
+                "text",
+                "group"
+              ],
+              "flow": "auto"
+            }
+          ],
+          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+          }
+        }
+      }
+    }
+  }
+}

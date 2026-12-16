@@ -593,10 +593,10 @@ describe("the bundled sources", () => {
 		// translations and embed are documented there) with FR-06, 14,616 over the limit above. The table color scale, bands with the bullet
 		// chart, the gauge and the key renames each document a new part of the format too, so the limit comes back to the 3% headroom,
 		// rounded up to 1,000 bytes: 1,542,000.
-		// Reviewed for LH-200 on 2026-12-12 (vetoable): 1,542,426 exact bytes, 426 over the limit above. The four-level region limit and
-		// four new layout records are documented in the layout guide and skill. The limit comes back to the 3% headroom, rounded up to
-		// 1,000 bytes: 1,589,000.
-		assert.ok(bytes < 1_589_000, `${bytes} bytes of documentation`);
+		// Reviewed for FR-21 (#1613, sized blocks at their region's anchor) on 2026-12-16 (vetoable, release operator): 1,547,581 exact bytes on the branch head ff5f7f792 (CI), over 1,542,000;
+		// main already sits within 0.21% of that limit. FR-21 (#1613, sized blocks at their region's anchor) documents a new part of the format, so the limit comes back to the 3% headroom over
+		// the head's bytes, rounded up to 1,000 bytes: 1,595,000.
+		assert.ok(bytes < 1_595_000, `${bytes} bytes of documentation`);
 	});
 });
 

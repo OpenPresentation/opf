@@ -1,303 +1,268 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Field Enablement Certification",
-  "description": "Field Enablement Certification is a fictional OPF example for training and enablement teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
-  "filename": "field-enablement-certification",
-  "language": "en-GB",
+  "description": "A fictional 10-slide deck for NimbleOps (Training and enablement) in the studio theme. It names the theme and a layout per slide and sets no other design key.",
+  "language": "en-US",
   "audience": [
-    "regulatory",
-    {
-      "id": "all-hands",
-      "attentionBudgetMinutes": 27,
-      "technicalFluency": "medium",
-      "decisionPower": "informational",
-      "recommendedNarratives": [
-        "underdog-victory"
-      ],
-      "recommendedTones": [
-        "formal"
-      ]
-    }
+    "regulatory"
   ],
-  "purpose": {
-    "id": "align",
-    "outcome": "Certify sellers on the new value narrative before launch",
-    "successCriteria": [
-      "The audience can state the decision in one sentence.",
-      "The owner and next checkpoint are explicit."
-    ]
-  },
-  "tone": {
-    "id": "formal",
-    "voiceCues": [
-      "Make the decision visible.",
-      "Use concrete operating language."
-    ],
-    "avoid": [
-      "Do not bury the ask.",
-      "Do not over-explain obvious context."
-    ]
-  },
-  "narrative": "underdog-victory",
-  "design": {
-    "theme": "gazette",
-    "colorScheme": {
-      "id": "burnt-orange",
-      "primary": "#784D05",
-      "secondary": "#0B6258",
-      "accent": "#0F172A",
-      "background": "#FFFFFF",
-      "text": "#0F172A",
-      "dark1": "#0F172A",
-      "dark2": "#334155",
-      "light1": "#FFFFFF",
-      "light2": "#F8FAFC"
-    },
-    "fontScheme": {
-      "id": "pt-serif",
-      "heading": "Aptos Display",
-      "body": "Aptos",
-      "code": "Consolas"
-    },
-    "dimensions": {
-      "preset": "16:10",
-      "widthInches": 13.333,
-      "heightInches": 8.333
-    },
-    "background": {
-      "type": "gradient",
-      "gradient": {
-        "angle": 35,
-        "stops": [
-          {
-            "color": "#FEF5E7",
-            "position": 0
-          },
-          {
-            "color": "#E8EDFB",
-            "position": 1
-          }
-        ]
-      },
-      "opacity": 0.94
-    },
-    "titleAlignment": "start",
-    "contentBox": true,
-    "imageFit": "contain",
-    "listBullet": "image"
-  },
-  "slides": [
-    {
-      "id": "s1",
-      "section": "Opening",
-      "layout": "cover",
-      "tag": "Training and enablement",
-      "title": "Field Enablement Certification",
-      "subtitle": "NimbleOps Training and enablement",
-      "notes": "Open by naming the decision: Certify sellers on the new value narrative before launch."
-    },
-    {
-      "id": "s2",
-      "section": "Context",
-      "layout": "text",
-      "title": "Why This Matters",
-      "text": [
-        "NimbleOps should focus the next cycle on ",
-        {
-          "text": "certify sellers on the new value narrative before launch",
-          "bold": true,
-          "color": "#784D05"
-        },
-        " while making the operating tradeoffs clear to training and enablement stakeholders."
-      ]
-    },
-    {
-      "id": "s3",
-      "section": "Evidence",
-      "layout": "chart",
-      "title": "Signal Trend",
-      "type": "chart",
-      "chart": {
-        "type": "scatter",
-        "data": {
-          "columns": [
-            "Quarter",
-            "Current",
-            "Baseline"
-          ],
-          "rows": [
-            [
-              "Q1",
-              23,
-              20
-            ],
-            [
-              "Q2",
-              27,
-              22
-            ],
-            [
-              "Q3",
-              30,
-              24
-            ],
-            [
-              "Q4",
-              34,
-              26
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "s4",
-      "section": "Options",
-      "layout": "table-beside",
-      "title": "Decision Options",
-      "table": {
-        "columns": [
-          "Workstream",
-          "Owner",
-          "Status",
-          "Decision"
-        ],
-        "rows": [
-          [
-            "Training and enablement",
-            "Program lead",
-            "On track",
-            "Continue"
-          ],
-          [
-            "Data and reporting",
-            "Analytics",
-            "Watch",
-            "Tighten metric definitions"
-          ],
-          [
-            "Field adoption",
-            "Operations",
-            "At risk",
-            "Add weekly office hours"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "s5",
-      "section": "Plan",
-      "layout": "timeline",
-      "title": "Execution Timeline",
-      "type": "timeline",
-      "timeline": {
-        "name": "Training and enablement execution path",
-        "description": "Major milestones for NimbleOps.",
-        "events": [
-          {
-            "when": "Aug",
-            "what": "Baseline",
-            "description": "Confirm current state, owners, and constraints."
-          },
-          {
-            "when": "Sep",
-            "what": "Pilot",
-            "description": "Run a narrow pilot with visible success criteria."
-          },
-          {
-            "when": "Oct",
-            "what": "Scale",
-            "description": "Expand the approach after risk review."
-          },
-          {
-            "when": "May",
-            "what": "Embed",
-            "description": "Move reporting and routines into steady-state operations."
-          }
-        ]
-      }
-    },
-    {
-      "id": "s6",
-      "section": "Close",
-      "layout": "list",
-      "title": "The Ask",
-      "bullets": [
-        {
-          "text": "Approve the next milestone for certify sellers on the new value narrative before launch.",
-          "level": 0
-        },
-        {
-          "text": "Assign an executive sponsor and one accountable owner.",
-          "level": 0
-        },
-        {
-          "text": "Review progress in the next operating meeting.",
-          "level": 0
-        }
-      ]
-    }
-  ],
+  "purpose": "align",
+  "tone": "formal",
   "organization": {
     "id": "nimbleops",
     "name": "NimbleOps",
-    "legalName": "NimbleOps, Inc.",
-    "logo": "asset:brand-logo",
-    "domain": "nimbleops.example",
-    "email": "hello@nimbleops.example",
-    "phone": "+15551000045",
-    "tagline": "Certify sellers on the new value narrative before launch",
-    "role": "primary",
-    "socials": {
-      "mastodon": "@nimbleops",
-      "x": "https://x.example/nimbleops"
-    }
+    "domain": "nimbleops.example"
   },
-  "speaker": {
-    "id": "speaker",
-    "name": "Maya Chen",
-    "title": "Program Sponsor",
-    "organization": "nimbleops",
-    "bio": "Leads training and enablement planning for NimbleOps.",
-    "socials": {
-      "mastodon": "@nimbleops-speaker"
-    }
+  "takeaway": "Certify sellers on the new value narrative before launch",
+  "design": {
+    "theme": "studio"
   },
-  "author": "OPF Example Generator",
-  "takeaway": [
-    "Certify sellers on the new value narrative before launch",
-    "The next decision and owner should be visible on the final slide."
-  ],
-  "duration": 20,
-  "tags": [
-    "business-functions",
-    "training-and-enablement",
-    "align",
-    "formal",
-    "medium"
-  ],
-  "assets": {
-    "brand-logo": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAESklEQVR42u3dP2vbaBzA8YRnzODRS5tB3QwdPCXrvYeCNxnCLdrMQSBZu3l2lhZz8CwdumXI6k1D4UrfQCYf5F5Apk6+GnThKMSJk0h6an0+8JtjIumL/jyy9/YAAAAAAAAAAAAAAACgFVmZD7Myn2dlvszKfFXj3GZlvvjxd07814EU4jepOXr3zVVW5ge2ANBW/MYtxe8ugrYC0Eb89rMyv2k5gCuXw0AbARwlEL/1LGwN6JBQxCwU8X0o4iIU8duW8zUU8XMoYv7MAE4TCeCtPQK6E78/QhFXLzRfQhHfPjGAF4kEcGWvAPF76vwdivhaAIHUL3tXNc0nAQRSDuD7GgO4nlcCCKQawEXNAXwngECqAfxWcwB/F0BAAAUQEEABvE+vPzjt9Qd/9fqD773+YGXMLzzfq335VAAF8KHwval2FgeO2cVZ79tvBFAA7wug+Jmdj6AACuB9l70OENOFORVAAXT2Z5wFCqAAVgH0wMN05sGIAArgzwF0YJjOjAAKoDNA4wxQAAXQPUDjHqAAegrswDCeArcSwK81B/BEAJ0FGpPqOsDPNQfwNwH0JogRv1TfBMlrjN8/234e7wJ7F9h4F7jpCH6pKYATAQRSD+Db6jc8XjJ+H57yWQQQaCOCr9e/4fESl71POfP7XwBnAgi0FcJX66+xXy9f2XJOtn3gcU8AzxMJ4NLeADQqK/OjRAI4tzWANiJ4mUAAh7YE0EYAD7Myv24xfhNbAWg7gk2fCd5kZT723wdSCeFR9WBkVi2RqWOmWZmPsjLf9x8HAAAAAAB4Yb3+4LjXH5z1+oOPvf7gT9OJ+Vht82NHAF2O30gMOj8jR0JD1ks+qqUf0xqXl8yqJSxHT/2coYhHoYjnoYizUMSLmmYaijgKRdxvKX7HDn5TjTPBBuI3rhb9NrnIeL2o+XCL8B2GIl7W/G3VP89NKOK4hQCeOfBNNWcKVW/8Ji2+Ynb9mAhW8btuOH7P+iLXZwbQPT9zd09QpeqL3zCBLxm4fEQAL1uM338zbDCADnxzN0pVXwDniXzV1NED9/xWCczcGaBxBrhbAVwmEsDzDQE8TySAywYD6B6gcQ+wgQCuEpnZhgDOEglgkz+M7imw8RS4QwG82BDAi64F0DpAYx2gAHY6gHveBPEmCALY5QACAiiAgAAKICCAAggIoAACAiiAgAAKICCAAggIoAACAiiAgAAKICCAAggCKIACCAIogAIIAiiAAggCKIACCAIogAIIAiiAgAAKICCAAgj8kgG8TSSA0w0BnCYSwFt7DOxWABeJBHC0IYCjRAK4sMfAbgXwJIH43WRlvr8hgPuhiDcJBPDEHgO7F8GrlgM4fugzhiKOW47flT0FdjOABy1GcPLYzxmKOGkrfqGIB/YU2P3L4UUDD0aWWZnPszIfbvsZQxGHoYjzH5ejy7ofeKzv+bnsBQAAAAAAAAAAAAAAAKjbv3iXi1YGiUvIAAAAAElFTkSuQmCC",
-      "alt": "NimbleOps logo",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover",
+      "title": "Field Enablement Certification",
+      "subtitle": "NimbleOps, year-end review",
+      "notes": "Open by naming the decision: certify sellers on the new value narrative before launch."
     },
-    "demo-video": {
-      "src": "./media/nimbleops-demo.mp4",
-      "title": "Training and enablement walkthrough",
-      "mediaType": "video/mp4"
+    {
+      "id": "agenda",
+      "layout": "agenda",
+      "title": "In the next twenty minutes",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "The problem",
+              "description": "What the data shows."
+            },
+            {
+              "text": "The approach",
+              "description": "How we fix it."
+            },
+            {
+              "text": "The ask",
+              "description": "One decision today."
+            }
+          ]
+        }
+      ]
     },
-    "metric-data": {
-      "src": "./data/field-enablement-certification.csv",
-      "mediaType": "text/csv",
-      "title": "Field Enablement Certification data"
+    {
+      "id": "scorecard",
+      "layout": "scorecard",
+      "title": "The scorecard after one quarter",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "36",
+            "label": "Days to the first result",
+            "description": "Target met"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "39%",
+            "label": "Less rework",
+            "description": "Ahead of target"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "3.5",
+            "label": "Days saved per case",
+            "description": "Close to target"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chart",
+      "layout": "chart-beside",
+      "title": "Unplanned work is shrinking",
+      "blocks": [
+        {
+          "chart": {
+            "type": "stacked-column",
+            "data": {
+              "columns": [
+                "Quarter",
+                "Planned work",
+                "Unplanned work"
+              ],
+              "rows": [
+                [
+                  "Q1",
+                  60,
+                  34
+                ],
+                [
+                  "Q2",
+                  61,
+                  27
+                ],
+                [
+                  "Q3",
+                  60,
+                  20
+                ],
+                [
+                  "Q4",
+                  61,
+                  13
+                ]
+              ]
+            },
+            "highlight": {
+              "series": [
+                "Unplanned work"
+              ]
+            },
+            "alt": "Stacked columns for four quarters. Planned work stays level and unplanned work shrinks in every quarter."
+          }
+        },
+        {
+          "text": "Unplanned work fell every quarter. That is time handed back to the teams."
+        }
+      ],
+      "notes": "Say the title, then point at the highlighted marks."
+    },
+    {
+      "id": "questions",
+      "layout": "faq",
+      "title": "Three fair questions",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "Does this add work?",
+              "description": "Ten minutes a week."
+            }
+          ]
+        },
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "Who sees the numbers?",
+              "description": "Everyone, on one page."
+            }
+          ]
+        },
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "Can a site opt out?",
+              "description": "Yes, after the first review."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-two",
+      "layout": "section",
+      "title": "The approach",
+      "subtitle": "Part two: how we fix it"
+    },
+    {
+      "id": "pillars",
+      "layout": "pillars",
+      "title": "Three changes we propose",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "One measure",
+              "description": "Every team tracks the same number.",
+              "icon": "lucide:target"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "One owner",
+              "description": "Each decision has one accountable lead.",
+              "icon": "lucide:users"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "One rhythm",
+              "description": "A short review, every week.",
+              "icon": "lucide:calendar-check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "layout": "quote",
+      "title": "In their words",
+      "blocks": [
+        {
+          "region": "body",
+          "quote": {
+            "text": "Give us one owner and one measure, and we will do the rest.",
+            "attribution": "Frontline team, kickoff workshop"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dates",
+      "layout": "timeline",
+      "title": "Four dates to full rollout",
+      "blocks": [
+        {
+          "timeline": {
+            "events": [
+              {
+                "when": "March",
+                "what": "Pilot starts"
+              },
+              {
+                "when": "June",
+                "what": "First review"
+              },
+              {
+                "when": "September",
+                "what": "Rollout begins"
+              },
+              {
+                "when": "December",
+                "what": "All sites live"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "Back the plan through autumn",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "Two sites are ready to begin next month.\nhello@nimbleops.example"
+        }
+      ]
     }
-  },
+  ],
   "extensions": {
     "example": {
       "folder": "business-functions",
-      "density": "medium",
       "scenario": "field-enablement-certification",
       "generatedBy": "scripts/generate-example-suite.mjs"
     }
@@ -305,93 +270,6 @@
   "catalogs": {
     "default": {
       "source": "https://www.pptx.gallery",
-      "narratives": {
-        "underdog-victory": {
-          "name": "Underdog Victory",
-          "summary": "Story arc of someone or something overlooked who triumphs in the end. Useful for founder narratives, brand stories, and team-building decks where the lesson is about resilience and unexpected wins.",
-          "audienceFit": [
-            "general-audience",
-            "internal-teams",
-            "candidates"
-          ],
-          "duration": {
-            "min": 5,
-            "max": 20
-          },
-          "tags": [
-            "storytelling",
-            "inspirational",
-            "founder",
-            "team"
-          ],
-          "beats": [
-            {
-              "id": "origin",
-              "name": "Origin",
-              "description": "Establish the opening scene: who the underdog is and the world that overlooked them. Specific details make the rest of the journey feel real.",
-              "instructions": "Establish opening scene",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "struggles",
-              "name": "Struggles",
-              "description": "Highlight the early setbacks. What didn't work, who said no, where the path closed up. The audience needs to feel the doubt before they can feel the win.",
-              "instructions": "Highlight initial setbacks",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "determination",
-              "name": "Determination",
-              "description": "Showcase the enduring passion that kept the underdog going. What they refused to give up on, and why. Determination, in this beat, is the only resource the underdog has.",
-              "instructions": "Showcase enduring passion",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "crisis",
-              "name": "Crisis",
-              "description": "Identify the lowest point of the journey. The moment the dream nearly ended. Don't soften — the contrast with the triumph ahead depends on the depth of this slide.",
-              "instructions": "Identify lowest point",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "resolve",
-              "name": "Resolve",
-              "description": "Articulate the choice the underdog made to keep going. The strong will, the small bet, the borrowed faith. Resolve is where the protagonist becomes someone the audience roots for.",
-              "instructions": "Articulate strong will",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "breakthrough",
-              "name": "Breakthrough",
-              "description": "Show the reward of perseverance: the customer who said yes, the door that opened, the fortune that turned. The breakthrough should feel earned, not granted.",
-              "instructions": "Reward of perseverance",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "triumph",
-              "name": "Triumph",
-              "description": "Reveal the ultimate success. Concrete outcomes, named milestones. The triumph is the audience's emotional payoff — let it land.",
-              "instructions": "Reveal ultimate success",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "legacy",
-              "name": "Legacy",
-              "description": "Share the lasting impact. What the underdog's victory makes possible for those who come after. The legacy beat is what turns a story into a lesson.",
-              "layout": "closing",
-              "instructions": "Share long-lasting impact",
-              "type": "text"
-            }
-          ]
-        }
-      },
       "audiences": {
         "regulatory": {
           "name": "Regulatory / Compliance",
@@ -414,32 +292,6 @@
             "external",
             "compliance",
             "policy"
-          ]
-        },
-        "all-hands": {
-          "name": "All Hands",
-          "summary": "The full company — mixed roles, mixed seniority, looking for context, signal, and inclusion.",
-          "description": "An all-hands audience spans the whole company. Frame the period in terms anyone can grasp: what we did, what mattered, and what's next. Highlight people and teams; surface successes and challenges; close on a forward-looking note. Avoid lapsing into function-specific jargon.",
-          "seniority": "mixed",
-          "technicalFluency": "mixed",
-          "decisionPower": "informational",
-          "attentionBudgetMinutes": 60,
-          "recommendedNarratives": [
-            "company-intro",
-            "weekly-progress",
-            "qbr",
-            "rags-to-riches",
-            "heros-journey",
-            "what-so-what-now-what"
-          ],
-          "recommendedTones": [
-            "casual",
-            "inspirational",
-            "conversational"
-          ],
-          "tags": [
-            "internal",
-            "company-wide"
           ]
         }
       },
@@ -506,12 +358,12 @@
         }
       },
       "themes": {
-        "gazette": {
-          "name": "Gazette",
-          "summary": "An editorial theme: paper cream, deep moss, a serif heading and one brick accent.",
-          "description": "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print.",
-          "colorScheme": "gazette",
-          "fontScheme": "lora-figtree",
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
           "background": {
             "type": "theme",
             "slot": "light1"
@@ -520,22 +372,22 @@
           "variants": [
             {
               "id": "light",
-              "name": "Paper",
+              "name": "Off-white",
               "variant": "light1"
             },
             {
-              "id": "cream",
-              "name": "Cream",
+              "id": "sand",
+              "name": "Sand",
               "variant": "light2"
             },
             {
               "id": "accent",
-              "name": "Brick",
+              "name": "Sea green",
               "variant": "accent1"
             },
             {
-              "id": "moss",
-              "name": "Moss",
+              "id": "ink",
+              "name": "Ink",
               "variant": {
                 "background": "dark2",
                 "accents": [
@@ -550,90 +402,10 @@
             }
           ],
           "tags": [
-            "editorial",
-            "serif",
-            "warm",
+            "default",
+            "modern",
+            "calm",
             "light"
-          ]
-        }
-      },
-      "colorSchemes": {
-        "burnt-orange": {
-          "name": "Burnt Orange",
-          "accent1": "#A64600",
-          "accent2": "#BA841C",
-          "accent3": "#26506E",
-          "accent4": "#9B8E5D",
-          "accent5": "#B63230",
-          "accent6": "#918A85",
-          "dark1": "#372E29",
-          "dark2": "#49301F",
-          "followedHyperlink": "#26506E",
-          "hyperlink": "#A64600",
-          "light1": "#FBF6F1",
-          "light2": "#F5E8DB",
-          "summary": "Warm orange and red accents for energetic commercial decks.",
-          "description": "A warm palette built around a deep burnt orange, with amber, navy, sand and red support on cream neutrals and a deep brown ground. It feels active without losing structure.",
-          "tags": [
-            "warm",
-            "energetic",
-            "approachable",
-            "commercial",
-            "attention-grabbing"
-          ]
-        },
-        "gazette": {
-          "name": "Gazette",
-          "accent1": "#A04436",
-          "accent2": "#AE7F3A",
-          "accent3": "#695340",
-          "accent4": "#7C8B6D",
-          "accent5": "#875F48",
-          "accent6": "#A28169",
-          "dark1": "#44372E",
-          "dark2": "#283721",
-          "followedHyperlink": "#695340",
-          "hyperlink": "#A04436",
-          "light1": "#F6EFE2",
-          "light2": "#EDE0C8",
-          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
-          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
-          "tags": [
-            "editorial",
-            "warm",
-            "classic",
-            "narrative",
-            "print"
-          ]
-        }
-      },
-      "fontSchemes": {
-        "pt-serif": {
-          "name": "PT Serif",
-          "app": "google-slides",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "PT Serif",
-          "minor": "PT Serif",
-          "textSample": "Elegant and timeless",
-          "type": "serif",
-          "description": "PT Serif is a serif OPF font scheme for Latin presentations, using PT Serif for both headings and body text."
-        },
-        "lora-figtree": {
-          "name": "Lora and Figtree",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Lora",
-          "minor": "Figtree",
-          "textSample": "A story worth telling",
-          "type": "serif",
-          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
-          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
-          "tags": [
-            "latin",
-            "serif-heading",
-            "sans-body",
-            "warm"
           ]
         }
       },
@@ -672,11 +444,11 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           }
         },
-        "text": {
-          "name": "Text",
-          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+        "agenda": {
+          "name": "Agenda",
+          "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
           "direction": "column",
           "regions": [
@@ -686,58 +458,54 @@
             {
               "name": "body",
               "accepts": [
-                "text",
                 "list",
-                "quote",
-                "code",
-                "group"
-              ],
-              "flow": "auto"
-            }
-          ],
-          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
-          }
-        },
-        "chart": {
-          "name": "Chart",
-          "summary": "One to six charts, with an optional note.",
-          "tags": [
-            "Visuals"
-          ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "name": "body",
-              "accepts": [
-                "chart",
-                "group",
-                "diagram"
-              ],
-              "flow": "grid"
-            },
-            {
-              "name": "aside",
-              "size": "auto",
-              "accepts": [
                 "text"
               ],
-              "role": "supporting",
-              "max": 1
+              "flow": "column",
+              "arrangement": "numbered",
+              "anchor": "middle"
             }
           ],
-          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/agenda.svg"
           }
         },
-        "table-beside": {
-          "name": "Table beside",
-          "summary": "A table with commentary beside it.",
+        "scorecard": {
+          "name": "Scorecard",
+          "summary": "Headline measures with their targets and status.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "contentBox": true
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "metric",
+                "text",
+                "list",
+                "group"
+              ],
+              "flow": "grid",
+              "metrics": "tile"
+            }
+          ],
+          "description": "Summarize performance across comparable measures. State the criteria consistently so the audience can assess the result.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/scorecard.svg"
+          }
+        },
+        "chart-beside": {
+          "name": "Chart beside",
+          "summary": "A chart with the takeaway beside it.",
           "tags": [
             "Visuals"
           ],
@@ -753,7 +521,8 @@
                   "name": "body",
                   "size": 3,
                   "accepts": [
-                    "table"
+                    "chart",
+                    "diagram"
                   ],
                   "max": 1
                 },
@@ -764,17 +533,137 @@
                     "text",
                     "list",
                     "metric",
-                    "quote"
+                    "quote",
+                    "chart"
                   ],
                   "role": "supporting",
-                  "flow": "column"
+                  "flow": "column",
+                  "anchor": "middle"
                 }
               ]
             }
           ],
-          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
+          "description": "Pair a chart with an explanation of its result. Keep the text focused on the pattern or decision supported by the data.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
+          }
+        },
+        "faq": {
+          "name": "FAQ",
+          "summary": "Questions with their answers.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": false,
+            "listBullet": "none"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list",
+                "text",
+                "group"
+              ],
+              "flow": "column"
+            }
+          ],
+          "description": "Answer the questions an audience is likely to ask. Pair each question with a direct answer and group related questions together.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/faq.svg"
+          }
+        },
+        "section": {
+          "name": "Section",
+          "summary": "A divider between parts: the section title and an optional subtitle.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "accent1"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title",
+              "size": 1,
+              "anchor": "bottom",
+              "rule": true
+            }
+          ],
+          "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
+          }
+        },
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "metric",
+                "image",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
+          }
+        },
+        "quote": {
+          "name": "Quote",
+          "summary": "One or more quotations with attribution and photo.",
+          "tags": [
+            "Text"
+          ],
+          "design": {
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "quote",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Highlight a quotation and its source. Use the attribution to explain who said it and why their perspective matters.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/quote.svg"
           }
         },
         "timeline": {
@@ -822,30 +711,112 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
           }
         },
-        "list": {
-          "name": "List",
-          "summary": "Bulleted or numbered points; one long list flows into columns.",
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
           "direction": "column",
+          "anchor": "bottom",
           "regions": [
             {
-              "name": "title"
+              "name": "title",
+              "rule": true
             },
             {
               "name": "body",
+              "size": "auto",
               "accepts": [
-                "list",
                 "text",
-                "group"
+                "list",
+                "image"
               ],
+              "role": "supporting",
               "flow": "auto"
             }
           ],
-          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          }
+        }
+      },
+      "colorSchemes": {
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
+          "tags": [
+            "calm",
+            "neutral",
+            "professional",
+            "versatile",
+            "understated"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "figtree": {
+          "name": "Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Figtree",
+          "minor": "Figtree",
+          "textSample": "One family, clear hierarchy",
+          "type": "sans-serif",
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "tags": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "calendar-check": "M8 2v3M16 2v3M5 3H19A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3ZM3 9h18M9 15l2 2 4-4",
+            "target": "M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12ZM6 12A6 6 0 1 0 18 12A6 6 0 1 0 6 12ZM10 12A2 2 0 1 0 14 12A2 2 0 1 0 10 12Z",
+            "users": "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87M5 7A4 4 0 1 0 13 7A4 4 0 1 0 5 7Z"
           }
         }
       }

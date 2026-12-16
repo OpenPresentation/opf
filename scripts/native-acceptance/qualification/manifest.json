@@ -337,7 +337,7 @@
     },
     {
       "id": "compliance-readiness-review",
-      "source": "examples/gallery/business-functions/compliance-readiness-review.opf.json"
+      "source": "packages/integration/fixtures/corpus-0.37/gallery/business-functions/compliance-readiness-review.opf.json"
     },
     {
       "id": "chart-point-overlays",

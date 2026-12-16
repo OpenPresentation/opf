@@ -1,498 +1,220 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Photo Essay Portfolio",
-  "description": "Photo Essay Portfolio is a fictional OPF example for portfolio teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
-  "filename": "photo-essay-portfolio",
-  "language": "en-GB",
+  "description": "A fictional 9-slide deck for Urban Lens Collective (Portfolio) in the night theme. It names the theme and a layout per slide and sets no other design key.",
+  "language": "en-US",
   "audience": [
-    "all-hands",
-    {
-      "id": "engineering-team",
-      "attentionBudgetMinutes": 25,
-      "technicalFluency": "medium",
-      "decisionPower": "advisory",
-      "recommendedNarratives": [
-        "vision-roadmap"
-      ],
-      "recommendedTones": [
-        "technical"
-      ]
-    }
+    "all-hands"
   ],
-  "purpose": {
-    "id": "report",
-    "outcome": "Tell a coherent civic story through image-heavy slides",
-    "successCriteria": [
-      "The audience can state the decision in one sentence.",
-      "The owner and next checkpoint are explicit."
-    ]
-  },
-  "tone": {
-    "id": "technical",
-    "voiceCues": [
-      "Make the decision visible.",
-      "Use concrete operating language."
-    ],
-    "avoid": [
-      "Do not bury the ask.",
-      "Do not over-explain obvious context."
-    ]
-  },
-  "narrative": "photo-essay-portfolio-arc",
-  "design": {
-    "theme": "gazette",
-    "colorScheme": {
-      "id": "vibes",
-      "primary": "#7AB7A6",
-      "secondary": "#D6A078",
-      "accent": "#E297A9",
-      "background": "#0F172A",
-      "text": "#F8FAFC",
-      "dark1": "#0F172A",
-      "dark2": "#334155",
-      "light1": "#FFFFFF",
-      "light2": "#F8FAFC"
-    },
-    "fontScheme": {
-      "id": "century-schoolbook",
-      "heading": "Aptos Display",
-      "body": "Aptos",
-      "code": "Consolas"
-    },
-    "dimensions": "16:9",
-    "background": "dark1",
-    "titleAlignment": "center",
-    "contentBox": false,
-    "imageFit": "contain",
-    "listBullet": "image"
-  },
-  "slides": [
-    {
-      "id": "s1",
-      "section": "Opening",
-      "layout": "cover",
-      "tag": "Portfolio",
-      "title": "Photo Essay Portfolio",
-      "subtitle": "Urban Lens Collective Portfolio",
-      "notes": "Open by naming the decision: Tell a coherent civic story through image-heavy slides."
-    },
-    {
-      "id": "s2",
-      "section": "Context",
-      "layout": "text",
-      "title": "Why This Matters",
-      "text": [
-        "Urban Lens Collective should focus the next cycle on ",
-        {
-          "text": "tell a coherent civic story through image-heavy slides",
-          "bold": true,
-          "color": "#7AB7A6"
-        },
-        " while making the operating tradeoffs clear to portfolio stakeholders."
-      ]
-    },
-    {
-      "id": "s3",
-      "section": "Evidence",
-      "layout": "chart",
-      "title": "Signal Trend",
-      "type": "chart",
-      "chart": {
-        "type": "radar",
-        "data": {
-          "columns": [
-            "Quarter",
-            "Current",
-            "Baseline"
-          ],
-          "rows": [
-            [
-              "Q1",
-              24,
-              21
-            ],
-            [
-              "Q2",
-              28,
-              23
-            ],
-            [
-              "Q3",
-              31,
-              25
-            ],
-            [
-              "Q4",
-              35,
-              27
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "s4",
-      "section": "Options",
-      "layout": "table-beside",
-      "title": "Decision Options",
-      "table": {
-        "columns": [
-          "Workstream",
-          "Owner",
-          "Status",
-          "Decision"
-        ],
-        "rows": [
-          [
-            "Portfolio",
-            "Program lead",
-            "Watch",
-            "Continue"
-          ],
-          [
-            "Data and reporting",
-            "Analytics",
-            "At risk",
-            "Tighten metric definitions"
-          ],
-          [
-            "Field adoption",
-            "Operations",
-            "On track",
-            "Add weekly office hours"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "s5",
-      "section": "Plan",
-      "layout": "timeline",
-      "title": "Execution Timeline",
-      "type": "timeline",
-      "timeline": {
-        "name": "Portfolio execution path",
-        "description": "Major milestones for Urban Lens Collective.",
-        "events": [
-          {
-            "when": "Jun",
-            "what": "Baseline",
-            "description": "Confirm current state, owners, and constraints."
-          },
-          {
-            "when": "Jul",
-            "what": "Pilot",
-            "description": "Run a narrow pilot with visible success criteria."
-          },
-          {
-            "when": "Aug",
-            "what": "Scale",
-            "description": "Expand the approach after risk review."
-          },
-          {
-            "when": "Sep",
-            "what": "Embed",
-            "description": "Move reporting and routines into steady-state operations."
-          }
-        ]
-      }
-    },
-    {
-      "id": "s98-regions",
-      "section": "Operating model",
-      "title": "Operating Model",
-      "blocks": [
-        {
-          "region": "top:start",
-          "metric": {
-            "value": "$4.8M",
-            "label": "Primary signal",
-            "description": "Tell a coherent civic story through image-heavy slides",
-            "trend": "flat"
-          }
-        },
-        {
-          "region": "top:center+end",
-          "text": [
-            "Urban Lens Collective should focus the next cycle on ",
-            {
-              "text": "tell a coherent civic story through image-heavy slides",
-              "bold": true,
-              "color": "#7AB7A6"
-            },
-            " while making the operating tradeoffs clear to portfolio stakeholders."
-          ]
-        },
-        {
-          "region": "middle+bottom:start",
-          "quote": {
-            "text": "The path is workable if we keep the metric simple and the decision owner visible.",
-            "attribution": "Portfolio working group",
-            "source": "Stakeholder interview"
-          }
-        },
-        {
-          "region": "middle+bottom:center+end",
-          "table": {
-            "columns": [
-              "Workstream",
-              "Owner",
-              "Status",
-              "Decision"
-            ],
-            "rows": [
-              [
-                "Portfolio",
-                "Program lead",
-                "Watch",
-                "Continue"
-              ],
-              [
-                "Data and reporting",
-                "Analytics",
-                "At risk",
-                "Tighten metric definitions"
-              ],
-              [
-                "Field adoption",
-                "Operations",
-                "On track",
-                "Add weekly office hours"
-              ]
-            ]
-          }
-        }
-      ],
-      "notes": "Use this slide to slow the conversation down around ownership and operating rhythm."
-    },
-    {
-      "id": "s98-blocks",
-      "section": "Evidence",
-      "layout": "chart-beside",
-      "title": "Evidence Pack",
-      "blocks": [
-        {
-          "chart": {
-            "type": "waterfall",
-            "data": {
-              "columns": [
-                "Quarter",
-                "Current"
-              ],
-              "rows": [
-                [
-                  "Q1",
-                  16
-                ],
-                [
-                  "Q2",
-                  20
-                ],
-                [
-                  "Q3",
-                  23
-                ],
-                [
-                  "Q4",
-                  27
-                ]
-              ]
-            }
-          }
-        },
-        {
-          "quote": {
-            "text": "Teams already know where the friction is; the deck makes the sequence of choices explicit.",
-            "attribution": "Program sponsor",
-            "source": "Planning interview"
-          }
-        },
-        {
-          "metric": {
-            "value": 2.4,
-            "unit": "x",
-            "delta": "+0.3x",
-            "trend": "up",
-            "label": "Illustrative result"
-          }
-        }
-      ]
-    },
-    {
-      "id": "s98-video",
-      "section": "Context",
-      "layout": "image-beside",
-      "title": "Demo Moment",
-      "type": "video",
-      "video": {
-        "src": "asset:demo-video",
-        "title": "Portfolio walkthrough",
-        "description": "Short clip demonstrating the proposed portfolio workflow."
-      }
-    },
-    {
-      "id": "s98-code",
-      "section": "Appendix",
-      "layout": "code",
-      "title": "Decision Rule",
-      "code": {
-        "source": "const score = urgency * confidence;\nif (score >= threshold) {\n  routeToSponsor(workstream);\n} else {\n  keepInWeeklyReview(workstream);\n}",
-        "language": "ts",
-        "filename": "photo-essay-portfolio-rule.ts"
-      },
-      "hidden": false
-    },
-    {
-      "id": "s10",
-      "section": "Close",
-      "layout": "list",
-      "title": "Decision and Follow Through",
-      "items": [
-        [
-          "Commit to ",
-          {
-            "text": "tell a coherent civic story through image-heavy slides",
-            "bold": true
-          }
-        ],
-        {
-          "text": "Name the sponsor and operating owner.",
-          "description": "Keep one person accountable for momentum."
-        },
-        {
-          "text": "Publish the progress rhythm.",
-          "description": "Use the same metric definitions every week."
-        },
-        {
-          "text": "Return with proof.",
-          "description": "Bring customer, employee, resident, or learner evidence into the next review."
-        }
-      ]
-    }
-  ],
+  "purpose": "report",
+  "tone": "technical",
   "organization": {
     "id": "urban-lens-collective",
     "name": "Urban Lens Collective",
-    "legalName": "Urban Lens Collective, Inc.",
-    "logo": "asset:brand-logo",
-    "domain": "urban-lens-collective.example",
-    "email": "hello@urban-lens-collective.example",
-    "phone": "+15551000097",
-    "tagline": "Tell a coherent civic story through image-heavy slides",
-    "role": "primary",
-    "socials": {
-      "tiktok": "@urban-lens-collective",
-      "bluesky": "https://bluesky.example/urban-lens-collective"
-    }
+    "domain": "urban-lens-collective.example"
   },
-  "speaker": {
-    "id": "speaker",
-    "name": "Priya Raman",
-    "title": "Director of Strategy",
-    "organization": "urban-lens-collective",
-    "bio": "Leads portfolio planning for Urban Lens Collective.",
-    "socials": {
-      "tiktok": "@urban-lens-collective-speaker"
-    }
-  },
-  "author": "OPF Example Generator",
   "takeaway": "Tell a coherent civic story through image-heavy slides",
-  "duration": 30,
-  "tags": [
-    "design-and-media",
-    "portfolio",
-    "report",
-    "technical",
-    "dense"
-  ],
-  "assets": {
-    "brand-logo": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAEO0lEQVR42u3dPUscWxzAYa2nOOU2miLpFiystM13ELZTWKwHCThoa2etTYJMaWFnkXZ74YpfIJUB/QAyRaq92ctcuTcgl305c87NPA/8axfPzI952ZldWwMAAAAAAAAAAAAAAIAkmrrYburiqqmLx6YuphHnpamLyc+/M/ZfB3KI31Hk6L01X5u6KKwAkCp+B4ni9xpBqwCkiN96UxdPiQM4dToMpAjgKIP4zWZiNaBHQlW+D1V5FqpyEqryYc65D1V5E6pyf8kAnmcSwBdbBPQnfp9CVU5XNHehKrcWDOBlJgGc2ipA/Bad76EqNwUQyP20dxpprgUQyDmAZxEDOJsNAQRyDeAkcgD3BBDINYAPkQN4KICAAAogIIAC+OZ6DIbHYTD8IwyGP8JgODXmfzw/2m35WAAF8L/C96HdWOw45nec2bb9QQAF8K0Aip/57SMogAL41mmvHcT0YY4FUAAd/RlHgQIogG0A3fAwvbkxIoAC+GsA7RimNyOAAugI0DgCFEABdA3QuAYogO4C2zGMu8BJAngfOYBjAXQUaEyu3wO8iRzAjwLoSRAjfrk+CbIfMX7P834ezwJ7Fth4FrjrCN5FCuCRAAK5B3Cr/Q2PVcbv8yKfRQCBFBHcnP2GxypOexc58vtHAC8EEEgVwo3Za+xnX1+Zc8bz3vB4I4CnmQTw0dYAdKqpi51MAnhlNYAUEbzNIIDbVgJIEcB3TV18Sxi/I6sApI5g10eCT01dHPjvA7mEcKe9MXLRfkUmxpw3dTFq6mLdfxwAAAAAAGDFwmC4GwbDkzAYfgmDYW16MV/aNd+1B9Dn+I3EoPczsifw7zBU5U6oytNQlRehKi8jzXmoylGoyvVE8du185t2HAnyV/jehaq8jfy26l/nKVTlQYIAntjxTTsn9n7xm8XvW8fxW+pFrksG0DU/83pNUAEE8DZh/P6e7Q4DaMc3r6MArvlNM5irDgPoCNA4AsxBUxcbTV3sNXVxOOeMm7r4uIIAnmYSwMcOA+gaoHENMHH4Npu6uF7BG1Wel3mdVHu3N4cAdvnD6O4CG3eBE8Zvq6mL7yt+tdTnBQN42bcArvkeoPE9wKQBvMvlxaJ9DeCaJ0E8CUKS+O1HfMHoswACOQfwJvJblue6MSKAQJcBvI8cwLEAArkG8CFyAA8FEBBAAQQEUAABARRAQAAFEBBAAQQEUAABARRAQAAFEBBAAQQEUAABARRAYKEATiIHcE8AgVwDeBY5gBsCCOQawPcR43c97+cRQKDrCH6KEL/Zb4xsCiDQtwjOfmNka5HPIYBAytPhs/bGyMOcc9++Xn9/mc8QqvI8kwC+2CKAToWqHGUSwInVALoO4HqoyqcMAji2GkCKCB4kjt9XqwCkjOBRqviFqiysAJA6gtuhKq9+no4+xr7hMbvm57QXAAAAAAAAAAAAAAAAILY/AXxP30SVI2NuAAAAAElFTkSuQmCC",
-      "alt": "Urban Lens Collective logo",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
-    },
-    "demo-video": {
-      "src": "./media/urban-lens-collective-demo.mp4",
-      "title": "Portfolio walkthrough",
-      "mediaType": "video/mp4"
-    },
-    "metric-data": {
-      "src": "./data/photo-essay-portfolio.csv",
-      "mediaType": "text/csv",
-      "title": "Photo Essay Portfolio data"
-    }
+  "design": {
+    "theme": "night"
   },
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover",
+      "title": "Photo Essay Portfolio",
+      "subtitle": "Urban Lens Collective, midyear review",
+      "notes": "Open by naming the decision: tell a coherent civic story through image-heavy slides."
+    },
+    {
+      "id": "agenda",
+      "layout": "agenda",
+      "title": "In the next twenty minutes",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "Last quarter",
+              "description": "What the numbers say."
+            },
+            {
+              "text": "This quarter",
+              "description": "The work ahead."
+            },
+            {
+              "text": "Your call",
+              "description": "One decision."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scorecard",
+      "layout": "scorecard",
+      "title": "The scorecard after one quarter",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "$1.3M",
+            "label": "Savings found so far",
+            "description": "Ahead of target"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "2,489",
+            "label": "Cases handled in the pilot",
+            "description": "Close to target"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "93%",
+            "label": "Adoption after sixty days",
+            "description": "Target met"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chart",
+      "layout": "chart-beside",
+      "title": "One step causes half the delay",
+      "blocks": [
+        {
+          "chart": {
+            "type": "bar",
+            "data": {
+              "columns": [
+                "Step",
+                "Share of waiting time"
+              ],
+              "rows": [
+                [
+                  "Handoffs",
+                  47
+                ],
+                [
+                  "Approvals",
+                  24
+                ],
+                [
+                  "Rework",
+                  20
+                ],
+                [
+                  "Other",
+                  9
+                ]
+              ]
+            },
+            "highlight": {
+              "categories": [
+                "Handoffs"
+              ]
+            },
+            "alt": "Bars for four steps by share of waiting time. Handoffs are about half; approvals, rework and other steps share the rest."
+          }
+        },
+        {
+          "text": "Handoffs cause about half of all waiting. Fix them first."
+        }
+      ],
+      "notes": "Say the title, then point at the highlighted marks."
+    },
+    {
+      "id": "part-two",
+      "layout": "section",
+      "title": "This quarter",
+      "subtitle": "Part two: the work ahead"
+    },
+    {
+      "id": "pillars",
+      "layout": "pillars",
+      "title": "What the plan rests on",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "Shared data",
+              "description": "One definition for every measure.",
+              "icon": "lucide:database"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Trained teams",
+              "description": "Two people per role, everywhere.",
+              "icon": "lucide:graduation-cap"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Clear guardrails",
+              "description": "Limits agreed before the rollout starts.",
+              "icon": "lucide:shield-check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "layout": "quote",
+      "title": "A voice from the pilot",
+      "blocks": [
+        {
+          "region": "body",
+          "quote": {
+            "text": "For the first time, the weekly review ends with a decision.",
+            "attribution": "Steering group member"
+          }
+        }
+      ]
+    },
+    {
+      "id": "stages",
+      "layout": "chevrons",
+      "title": "From request to answer in three stages",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            "Log",
+            "Answer",
+            "Close"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "Let us start with two sites",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "Two sites are ready to begin next month.\nhello@urban-lens-collective.example"
+        }
+      ]
+    }
+  ],
   "extensions": {
     "example": {
       "folder": "design-and-media",
-      "density": "dense",
       "scenario": "photo-essay-portfolio",
       "generatedBy": "scripts/generate-example-suite.mjs"
     }
   },
   "catalogs": {
-    "custom": {
-      "narratives": {
-        "photo-essay-portfolio-arc": {
-          "name": "Portfolio Decision Arc",
-          "summary": "A custom arc for Urban Lens Collective.",
-          "description": "Photo Essay Portfolio uses a compact evidence-to-decision arc for Urban Lens Collective.",
-          "beats": [
-            {
-              "id": "context",
-              "name": "Context",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "evidence",
-              "name": "Evidence",
-              "type": "chart",
-              "layout": "chart"
-            },
-            {
-              "id": "decision",
-              "name": "Decision",
-              "type": "list",
-              "layout": "list"
-            }
-          ]
-        }
-      },
-      "themes": {
-        "urban-lens-collective-theme": {
-          "name": "Urban Lens Collective Working Theme",
-          "colorScheme": "vibes",
-          "fontScheme": "century-schoolbook",
-          "background": {
-            "type": "theme",
-            "slot": "dark1"
-          },
-          "tags": [
-            "portfolio",
-            "example"
-          ]
-        }
-      },
-      "colorSchemes": {
-        "urban-lens-collective-signal": {
-          "name": "Urban Lens Collective Signal Palette",
-          "accent1": "#047857",
-          "accent2": "#B45309",
-          "accent3": "#BE123C",
-          "accent4": "#6D28D9",
-          "accent5": "#0369A1",
-          "accent6": "#334155",
-          "dark1": "#0F172A",
-          "dark2": "#334155",
-          "light1": "#FFFFFF",
-          "light2": "#F8FAFC",
-          "hyperlink": "#2563EB",
-          "followedHyperlink": "#7C3AED"
-        }
-      }
-    },
     "default": {
       "source": "https://www.pptx.gallery",
       "audiences": {
@@ -520,31 +242,6 @@
           "tags": [
             "internal",
             "company-wide"
-          ]
-        },
-        "engineering-team": {
-          "name": "Engineering Team",
-          "summary": "Practitioners building the system; they want depth, mechanism, and tradeoffs.",
-          "description": "Engineers tune out generalities and tune in to specifics. Show benchmarks with conditions, architecture diagrams with constraints, and tradeoffs you actually considered. Internal jargon is fine — assume the room shares it. Leave room for questions; engineering audiences engage best when they can poke at the proposal.",
-          "seniority": "ic",
-          "technicalFluency": "high",
-          "decisionPower": "advisory",
-          "attentionBudgetMinutes": 45,
-          "recommendedNarratives": [
-            "status-update",
-            "challenge-resolution",
-            "innovation",
-            "weekly-progress"
-          ],
-          "recommendedTones": [
-            "technical",
-            "casual",
-            "conversational"
-          ],
-          "tags": [
-            "internal",
-            "engineering",
-            "practitioner"
           ]
         }
       },
@@ -612,134 +309,63 @@
         }
       },
       "themes": {
-        "gazette": {
-          "name": "Gazette",
-          "summary": "An editorial theme: paper cream, deep moss, a serif heading and one brick accent.",
-          "description": "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print.",
-          "colorScheme": "gazette",
-          "fontScheme": "lora-figtree",
+        "night": {
+          "name": "Night",
+          "summary": "A dark theme: warm charcoal, off-white text and one citron accent used as a line.",
+          "description": "Charcoal slides with off-white text in Red Hat Display and Red Hat Text, a one-step-lighter panel for the cover, quote and closing, and one citron accent for rules, numerals and the highlighted value. One light stone slide can break the run.",
+          "colorScheme": "night",
+          "fontScheme": "redhat",
           "background": {
             "type": "theme",
-            "slot": "light1"
+            "slot": "dark1"
           },
           "dimensions": "widescreen",
           "variants": [
             {
-              "id": "light",
-              "name": "Paper",
-              "variant": "light1"
+              "id": "dark",
+              "name": "Charcoal",
+              "variant": "dark1"
             },
             {
-              "id": "cream",
-              "name": "Cream",
-              "variant": "light2"
+              "id": "panel",
+              "name": "Panel",
+              "variant": "dark2"
             },
             {
-              "id": "accent",
-              "name": "Brick",
-              "variant": "accent1"
-            },
-            {
-              "id": "moss",
-              "name": "Moss",
+              "id": "light-break",
+              "name": "Light break",
               "variant": {
-                "background": "dark2",
+                "background": "light2",
                 "accents": [
-                  "accent2",
-                  "accent1",
                   "accent6",
                   "accent4",
+                  "accent2",
+                  "accent3",
                   "accent5",
-                  "accent3"
+                  "accent1"
+                ]
+              }
+            },
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": {
+                "background": "light1",
+                "accents": [
+                  "accent6",
+                  "accent4",
+                  "accent2",
+                  "accent3",
+                  "accent5",
+                  "accent1"
                 ]
               }
             }
           ],
           "tags": [
-            "editorial",
-            "serif",
-            "warm",
-            "light"
-          ]
-        }
-      },
-      "colorSchemes": {
-        "vibes": {
-          "name": "Vibes",
-          "accent1": "#4720CF",
-          "accent2": "#739B24",
-          "accent3": "#982AC8",
-          "accent4": "#D17816",
-          "accent5": "#6B6861",
-          "accent6": "#21A279",
-          "dark1": "#302E37",
-          "dark2": "#383449",
-          "followedHyperlink": "#982AC8",
-          "hyperlink": "#4720CF",
-          "light1": "#F8F7FA",
-          "light2": "#EBE9F1",
-          "summary": "Expressive purple, green, and orange accents for creative decks.",
-          "description": "A vibrant mixed-accent scheme for presentations that need personality, motion, and visual variety.",
-          "tags": [
-            "creative",
-            "playful",
-            "vibrant",
-            "expressive",
-            "distinctive"
-          ]
-        },
-        "gazette": {
-          "name": "Gazette",
-          "accent1": "#A04436",
-          "accent2": "#AE7F3A",
-          "accent3": "#695340",
-          "accent4": "#7C8B6D",
-          "accent5": "#875F48",
-          "accent6": "#A28169",
-          "dark1": "#44372E",
-          "dark2": "#283721",
-          "followedHyperlink": "#695340",
-          "hyperlink": "#A04436",
-          "light1": "#F6EFE2",
-          "light2": "#EDE0C8",
-          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
-          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
-          "tags": [
-            "editorial",
-            "warm",
-            "classic",
-            "narrative",
-            "print"
-          ]
-        }
-      },
-      "fontSchemes": {
-        "century-schoolbook": {
-          "name": "Century Schoolbook",
-          "app": "powerpoint",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Century Schoolbook",
-          "minor": "Century Schoolbook",
-          "textSample": "Traditional learning style",
-          "type": "serif",
-          "description": "Century Schoolbook is a serif OPF font scheme for Latin presentations, using Century Schoolbook for both headings and body text."
-        },
-        "lora-figtree": {
-          "name": "Lora and Figtree",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Lora",
-          "minor": "Figtree",
-          "textSample": "A story worth telling",
-          "type": "serif",
-          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
-          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
-          "tags": [
-            "latin",
-            "serif-heading",
-            "sans-body",
-            "warm"
+            "dark",
+            "technical",
+            "product"
           ]
         }
       },
@@ -778,11 +404,11 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           }
         },
-        "text": {
-          "name": "Text",
-          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+        "agenda": {
+          "name": "Agenda",
+          "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
           "direction": "column",
           "regions": [
@@ -792,140 +418,49 @@
             {
               "name": "body",
               "accepts": [
+                "list",
+                "text"
+              ],
+              "flow": "column",
+              "arrangement": "numbered",
+              "anchor": "middle"
+            }
+          ],
+          "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/agenda.svg"
+          }
+        },
+        "scorecard": {
+          "name": "Scorecard",
+          "summary": "Headline measures with their targets and status.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "contentBox": true
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "metric",
                 "text",
                 "list",
-                "quote",
-                "code",
                 "group"
               ],
-              "flow": "auto"
+              "flow": "grid",
+              "metrics": "tile"
             }
           ],
-          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
+          "description": "Summarize performance across comparable measures. State the criteria consistently so the audience can assess the result.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
-          }
-        },
-        "chart": {
-          "name": "Chart",
-          "summary": "One to six charts, with an optional note.",
-          "tags": [
-            "Visuals"
-          ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "name": "body",
-              "accepts": [
-                "chart",
-                "group",
-                "diagram"
-              ],
-              "flow": "grid"
-            },
-            {
-              "name": "aside",
-              "size": "auto",
-              "accepts": [
-                "text"
-              ],
-              "role": "supporting",
-              "max": 1
-            }
-          ],
-          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
-          }
-        },
-        "table-beside": {
-          "name": "Table beside",
-          "summary": "A table with commentary beside it.",
-          "tags": [
-            "Visuals"
-          ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "direction": "row",
-              "regions": [
-                {
-                  "name": "body",
-                  "size": 3,
-                  "accepts": [
-                    "table"
-                  ],
-                  "max": 1
-                },
-                {
-                  "name": "aside",
-                  "size": 2,
-                  "accepts": [
-                    "text",
-                    "list",
-                    "metric",
-                    "quote"
-                  ],
-                  "role": "supporting",
-                  "flow": "column"
-                }
-              ]
-            }
-          ],
-          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
-          }
-        },
-        "timeline": {
-          "name": "Timeline",
-          "summary": "Dated events or a roadmap along one axis, with optional notes.",
-          "tags": [
-            "Groups of items"
-          ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "name": "lead",
-              "size": "auto",
-              "accepts": [
-                "text"
-              ],
-              "role": "supporting",
-              "max": 1
-            },
-            {
-              "name": "body",
-              "accepts": [
-                "timeline",
-                "diagram"
-              ],
-              "flow": "column"
-            },
-            {
-              "name": "aside",
-              "size": "auto",
-              "accepts": [
-                "text",
-                "list",
-                "metric"
-              ],
-              "role": "supporting",
-              "flow": "auto"
-            }
-          ],
-          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/scorecard.svg"
           }
         },
         "chart-beside": {
@@ -973,100 +508,99 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
           }
         },
-        "image-beside": {
-          "name": "Image beside",
-          "summary": "A picture or video beside text.",
+        "section": {
+          "name": "Section",
+          "summary": "A divider between parts: the section title and an optional subtitle.",
           "tags": [
-            "Visuals"
+            "Openers and closers"
           ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "direction": "row",
-              "regions": [
-                {
-                  "name": "media",
-                  "accepts": [
-                    "image",
-                    "video",
-                    "diagram"
-                  ],
-                  "role": "media",
-                  "max": 1,
-                  "anchor": "middle"
-                },
-                {
-                  "name": "body",
-                  "accepts": [
-                    "text",
-                    "list",
-                    "metric",
-                    "quote",
-                    "group"
-                  ],
-                  "flow": "auto",
-                  "anchor": "middle"
-                }
-              ]
-            }
-          ],
-          "description": "Explain a visual alongside its supporting text. Use the text to direct attention to the meaningful parts of the image.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/image-beside.svg"
-          },
           "design": {
-            "imageFit": "contain"
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "accent1"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title",
+              "size": 1,
+              "anchor": "bottom",
+              "rule": true
+            }
+          ],
+          "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
           }
         },
-        "code": {
-          "name": "Code",
-          "summary": "Source code with the explanation beside it.",
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
           "tags": [
-            "Visuals"
+            "Groups of items"
           ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
           "direction": "column",
+          "anchor": "middle",
           "regions": [
             {
               "name": "title"
             },
             {
-              "direction": "row",
-              "regions": [
-                {
-                  "name": "body",
-                  "size": 3,
-                  "accepts": [
-                    "code"
-                  ],
-                  "flow": "column"
-                },
-                {
-                  "name": "aside",
-                  "size": 2,
-                  "accepts": [
-                    "text",
-                    "list"
-                  ],
-                  "role": "supporting",
-                  "flow": "column",
-                  "anchor": "middle"
-                }
-              ]
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "metric",
+                "image",
+                "group"
+              ],
+              "flow": "grid"
             }
           ],
-          "description": "Show a code example or technical excerpt. Keep the excerpt focused and use the title or caption to explain its purpose.",
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/code.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
           }
         },
-        "list": {
-          "name": "List",
-          "summary": "Bulleted or numbered points; one long list flows into columns.",
+        "quote": {
+          "name": "Quote",
+          "summary": "One or more quotations with attribution and photo.",
           "tags": [
             "Text"
+          ],
+          "design": {
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "quote",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Highlight a quotation and its source. Use the attribution to explain who said it and why their perspective matters.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/quote.svg"
+          }
+        },
+        "chevrons": {
+          "name": "Chevrons",
+          "summary": "Stages in order, as a row of chevrons.",
+          "tags": [
+            "Groups of items"
           ],
           "direction": "column",
           "regions": [
@@ -1076,16 +610,122 @@
             {
               "name": "body",
               "accepts": [
-                "list",
-                "text",
-                "group"
+                "list"
               ],
+              "max": 1,
+              "arrangement": "chevrons"
+            }
+          ],
+          "description": "Show 1 to 8 stages that follow one another, each leading into the next. Write one short list entry per stage, in order; a word or two reads best inside a chevron.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chevrons.svg"
+          }
+        },
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
+          "direction": "column",
+          "anchor": "bottom",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "image"
+              ],
+              "role": "supporting",
               "flow": "auto"
             }
           ],
-          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          }
+        }
+      },
+      "colorSchemes": {
+        "night": {
+          "name": "Night",
+          "accent1": "#D2C829",
+          "accent2": "#8F8F4A",
+          "accent3": "#BBB5AB",
+          "accent4": "#908B83",
+          "accent5": "#ACB49C",
+          "accent6": "#595C14",
+          "dark1": "#1D1B18",
+          "dark2": "#35312B",
+          "followedHyperlink": "#BBB5AB",
+          "hyperlink": "#D2C829",
+          "light1": "#F2EEE7",
+          "light2": "#D8D1C4",
+          "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
+          "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
+          "tags": [
+            "dark",
+            "focused",
+            "modern",
+            "calm",
+            "low-light"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "redhat": {
+          "name": "Red Hat Display and Red Hat Text",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Red Hat Display",
+          "minor": "Red Hat Text",
+          "textSample": "One family, two sizes",
+          "type": "sans-serif",
+          "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
+          "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
+          "tags": [
+            "latin",
+            "sans-heading",
+            "sans-body",
+            "one-family"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "database": "M3 5A9 3 0 1 0 21 5A9 3 0 1 0 3 5ZM3 5V19A9 3 0 0 0 21 19V5M3 12A9 3 0 0 0 21 12",
+            "graduation-cap": "M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0zM22 10v6M6 12.5V16a6 3 0 0 0 12 0v-3.5",
+            "shield-check": "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1zM9 12l2 2 4-4"
           }
         }
       }

@@ -16,8 +16,13 @@ const DECK_NAME = /^[a-z][a-z0-9-]*$/;
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 const refuse = (message, details) => fail("content-action-refused", message, details);
 
-/** What an `icon` can mark: a first-level list entry (`item`), a metric (`metric`) or a group of blocks (`group`). */
-export const ICON_TARGETS = Object.freeze(["item", "metric", "group"]);
+/**
+ * What an `icon` can mark: a first-level list entry (`item`), a metric (`metric`), a group of blocks (`group`) or, FR-16, a slide (`slide`:
+ * the mark at the top of its heading group).
+ */
+export const ICON_TARGETS = Object.freeze(["item", "metric", "group", "slide"]);
+/** FR-16: the selections that are a slide's heading group, whose mark is the slide's `icon`. */
+const HEADINGS = new Set(["title", "subtitle", "tag", "icon"]);
 
 // --- finding the target ---------------------------------------------------------------------------------------------------------
 
@@ -36,6 +41,8 @@ function targetAt(presentation, parts, length) {
   const explicit = before === "blocks" && INDEX.test(last ?? "");
   if (value.metric !== undefined && !Array.isArray(value.blocks) && (explicit || parts[length] === "metric")) return { target: "metric", path: [...at, "metric"].join(".") };
   if (explicit && Array.isArray(value.blocks) && length === parts.length) return { target: "group", path: at.join(".") };
+  // FR-16: the slide itself, or its tag, title or subtitle: the slide's heading mark.
+  if (length === 2 && (length === parts.length || (parts.length === 3 && HEADINGS.has(parts[2])))) return { target: "slide", path: at.join(".") };
   return undefined;
 }
 
@@ -134,7 +141,7 @@ function describe(found, extra) {
 
 function requireFound(presentation, path) {
   const found = readIcon(presentation, path);
-  if (!found) throw refuse("Choose a list entry, a metric or a group to give it an icon.", { path });
+  if (!found) throw refuse("Choose a list entry, a metric, a group or a slide's heading to give it an icon.", { path });
   return found;
 }
 

@@ -1,0 +1,365 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Slide kinds: metrics",
+  "description": "Slide-kind gallery for metrics: four treatments of the same figures: tiles, bare numbers under one rule, numbers beside their heading, and one number alone. Every slide names a layout and no other design key except mirror; each slide's notes name its treatment. The subject, Kestrel Row Roasters, is invented.",
+  "language": "en-US",
+  "design": {
+    "theme": "studio"
+  },
+  "slides": [
+    {
+      "id": "tiles",
+      "layout": "metrics",
+      "title": "The year in three numbers",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "41,200",
+            "label": "Bags roasted",
+            "description": "Up from 33,900"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "64",
+            "label": "Wholesale customers",
+            "description": "Eleven joined this year"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "9",
+            "label": "Origins on the shelf",
+            "description": "Two of them new"
+          }
+        }
+      ],
+      "notes": "Treatment 1 of 4: a board of tiles (metrics)."
+    },
+    {
+      "id": "bare",
+      "layout": "numbers",
+      "title": "The year in three numbers",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "41,200",
+            "label": "Bags roasted",
+            "description": "Up from 33,900"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "64",
+            "label": "Wholesale customers",
+            "description": "Eleven joined this year"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "9",
+            "label": "Origins on the shelf",
+            "description": "Two of them new"
+          }
+        }
+      ],
+      "notes": "Treatment 2 of 4: bare numbers in one row under the heading and its rule (numbers)."
+    },
+    {
+      "id": "beside",
+      "layout": "metrics-beside",
+      "title": "A good year on Kestrel Row",
+      "subtitle": "Three numbers from the roast log.",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "41,200",
+            "label": "Bags roasted"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "64",
+            "label": "Wholesale customers"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "9",
+            "label": "Origins on the shelf"
+          }
+        }
+      ],
+      "notes": "Treatment 3 of 4: the heading and a line of context in a start column, the numbers beside it (metrics-beside)."
+    },
+    {
+      "id": "one",
+      "layout": "statement",
+      "title": "Bags roasted this year",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "41,200",
+            "label": "Up from 33,900 a year ago"
+          }
+        }
+      ],
+      "notes": "Treatment 4 of 4: one number alone (statement with a metric): a lone figure draws very large."
+    }
+  ],
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "layouts": {
+        "metrics": {
+          "name": "Metrics",
+          "summary": "One to six headline numbers, with an optional note.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "contentAlignment": "center"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "metric",
+                "group"
+              ],
+              "flow": "grid",
+              "anchor": "middle"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Highlight a small set of important numbers. Give each number a label and the context needed to interpret it.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/metrics.svg"
+          }
+        },
+        "numbers": {
+          "name": "Numbers",
+          "summary": "Three or four bare numbers in one row under the heading and its rule.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start"
+          },
+          "direction": "column",
+          "overflowRegion": "body",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "metric",
+                "group"
+              ],
+              "role": "supporting",
+              "flow": "row",
+              "max": 4,
+              "anchor": "top"
+            }
+          ],
+          "description": "Show a few numbers plainly: a short accent rule, the heading, and one row of numerals with their labels, with no cards. Use three or four numbers that are read together.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/numbers.svg"
+          }
+        },
+        "metrics-beside": {
+          "name": "Metrics beside",
+          "summary": "A heading and one line in a start column, with two to four numbers beside it.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "size": 3,
+              "anchor": "middle"
+            },
+            {
+              "name": "body",
+              "size": 5,
+              "accepts": [
+                "metric",
+                "group"
+              ],
+              "flow": "column",
+              "anchor": "middle"
+            }
+          ],
+          "description": "Say what the numbers mean in a start column and set the numbers beside it, one under another at the same start edge. Use two to four numbers, each with a label.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/metrics-beside.svg"
+          }
+        },
+        "statement": {
+          "name": "Statement",
+          "summary": "One message, large and alone.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "quote",
+                "metric"
+              ],
+              "max": 1
+            }
+          ],
+          "description": "Give one important assertion room to stand alone. Keep supporting detail on a following slide.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
+          }
+        }
+      },
+      "themes": {
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
+          "background": {
+            "type": "theme",
+            "slot": "light1"
+          },
+          "dimensions": "widescreen",
+          "variants": [
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": "light1"
+            },
+            {
+              "id": "sand",
+              "name": "Sand",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Sea green",
+              "variant": "accent1"
+            },
+            {
+              "id": "ink",
+              "name": "Ink",
+              "variant": {
+                "background": "dark2",
+                "accents": [
+                  "accent2",
+                  "accent1",
+                  "accent6",
+                  "accent4",
+                  "accent5",
+                  "accent3"
+                ]
+              }
+            }
+          ],
+          "tags": [
+            "default",
+            "modern",
+            "calm",
+            "light"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
+          "tags": [
+            "calm",
+            "neutral",
+            "professional",
+            "versatile",
+            "understated"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "figtree": {
+          "name": "Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Figtree",
+          "minor": "Figtree",
+          "textSample": "One family, clear hierarchy",
+          "type": "sans-serif",
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "tags": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ]
+        }
+      }
+    }
+  }
+}

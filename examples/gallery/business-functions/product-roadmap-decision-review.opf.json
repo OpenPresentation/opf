@@ -1,513 +1,223 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Product Roadmap Decision Review",
-  "description": "Product Roadmap Decision Review is a fictional OPF example for product teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
-  "filename": "product-roadmap-decision-review",
-  "language": "en-AU",
+  "description": "A fictional 9-slide deck for LatticeLane (Product) in the studio theme. It names the theme and a layout per slide and sets no other design key.",
+  "language": "en-US",
   "audience": [
-    "media",
-    {
-      "id": "technical",
-      "attentionBudgetMinutes": 27,
-      "technicalFluency": "mixed",
-      "decisionPower": "informational",
-      "recommendedNarratives": [
-        "product-launch"
-      ],
-      "recommendedTones": [
-        "technical"
-      ]
-    }
+    "media"
   ],
-  "purpose": {
-    "id": "align",
-    "outcome": "Decide which roadmap bets move into the second half build window",
-    "successCriteria": [
-      "The audience can state the decision in one sentence.",
-      "The owner and next checkpoint are explicit."
-    ]
+  "purpose": "align",
+  "tone": "technical",
+  "organization": {
+    "id": "latticelane",
+    "name": "LatticeLane",
+    "domain": "latticelane.example"
   },
-  "tone": {
-    "id": "technical",
-    "voiceCues": [
-      "Make the decision visible.",
-      "Use concrete operating language."
-    ],
-    "avoid": [
-      "Do not bury the ask.",
-      "Do not over-explain obvious context."
-    ]
-  },
-  "narrative": "product-roadmap-decision-review-arc",
+  "takeaway": "Decide which roadmap bets move into the second half build window",
   "design": {
-    "theme": "night",
-    "colorScheme": {
-      "id": "vibes",
-      "primary": "#AB1036",
-      "secondary": "#6B27D5",
-      "accent": "#035B8C",
-      "background": "#FFFFFF",
-      "text": "#0F172A",
-      "dark1": "#0F172A",
-      "dark2": "#334155",
-      "light1": "#FFFFFF",
-      "light2": "#F8FAFC"
-    },
-    "fontScheme": {
-      "id": "lucida-sans",
-      "heading": "Aptos Display",
-      "body": "Aptos",
-      "code": "Consolas"
-    },
-    "dimensions": {
-      "preset": "16:10",
-      "widthInches": 13.333,
-      "heightInches": 8.333
-    },
-    "background": {
-      "type": "theme",
-      "slot": "light2"
-    },
-    "titleAlignment": "start",
-    "contentBox": true,
-    "imageFit": "contain",
-    "listBullet": "image"
+    "theme": "studio"
   },
   "slides": [
     {
-      "id": "s1",
-      "section": "Opening",
+      "id": "cover",
       "layout": "cover",
-      "tag": "Product",
       "title": "Product Roadmap Decision Review",
-      "subtitle": "LatticeLane Product",
-      "notes": "Open by naming the decision: Decide which roadmap bets move into the second half build window."
+      "subtitle": "LatticeLane, year-end review",
+      "notes": "Open by naming the decision: decide which roadmap bets move into the second half build window."
     },
     {
-      "id": "s2",
-      "section": "Context",
-      "layout": "text",
-      "title": "Why This Matters",
-      "text": [
-        "LatticeLane should focus the next cycle on ",
+      "id": "agenda",
+      "layout": "agenda",
+      "title": "Three parts",
+      "blocks": [
         {
-          "text": "decide which roadmap bets move into the second half build window",
-          "bold": true,
-          "color": "#AB1036"
-        },
-        " while making the operating tradeoffs clear to product stakeholders."
+          "region": "body",
+          "items": [
+            {
+              "text": "The problem",
+              "description": "What the data shows."
+            },
+            {
+              "text": "The approach",
+              "description": "How we fix it."
+            },
+            {
+              "text": "The ask",
+              "description": "One decision today."
+            }
+          ]
+        }
       ]
     },
     {
-      "id": "s3",
-      "section": "Evidence",
-      "layout": "chart",
-      "title": "Signal Trend",
-      "type": "chart",
-      "chart": {
-        "type": "100pct-stacked-area",
-        "data": {
-          "columns": [
-            "Quarter",
-            "Current",
-            "Baseline"
-          ],
-          "rows": [
-            [
-              "Q1",
-              22,
-              19
-            ],
-            [
-              "Q2",
-              26,
-              21
-            ],
-            [
-              "Q3",
-              29,
-              23
-            ],
-            [
-              "Q4",
-              33,
-              25
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "s4",
-      "section": "Options",
-      "layout": "table-beside",
-      "title": "Decision Options",
-      "table": {
-        "columns": [
-          "Workstream",
-          "Owner",
-          "Status",
-          "Decision"
-        ],
-        "rows": [
-          [
-            "Product",
-            "Program lead",
-            "On track",
-            "Continue"
-          ],
-          [
-            "Data and reporting",
-            "Analytics",
-            "Watch",
-            "Tighten metric definitions"
-          ],
-          [
-            "Field adoption",
-            "Operations",
-            "At risk",
-            "Add weekly office hours"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "s5",
-      "section": "Plan",
-      "layout": "timeline",
-      "title": "Execution Timeline",
-      "type": "timeline",
-      "timeline": {
-        "name": "Product execution path",
-        "description": "Major milestones for LatticeLane.",
-        "events": [
-          {
-            "when": "Aug",
-            "what": "Baseline",
-            "description": "Confirm current state, owners, and constraints."
-          },
-          {
-            "when": "Sep",
-            "what": "Pilot",
-            "description": "Run a narrow pilot with visible success criteria."
-          },
-          {
-            "when": "Oct",
-            "what": "Scale",
-            "description": "Expand the approach after risk review."
-          },
-          {
-            "when": "May",
-            "what": "Embed",
-            "description": "Move reporting and routines into steady-state operations."
-          }
-        ]
-      }
-    },
-    {
-      "id": "s28-regions",
-      "section": "Operating model",
-      "title": "Operating Model",
+      "id": "measures",
+      "layout": "metrics",
+      "title": "The pilot paid for itself",
       "blocks": [
         {
-          "region": "top:start",
+          "region": "body",
           "metric": {
-            "value": "2.4x",
-            "label": "Primary signal",
-            "description": "Decide which roadmap bets move into the second half build window",
-            "trend": "up"
+            "value": "3.7",
+            "label": "Days saved per case"
           }
         },
         {
-          "region": "top:center+end",
-          "text": [
-            "LatticeLane should focus the next cycle on ",
-            {
-              "text": "decide which roadmap bets move into the second half build window",
-              "bold": true,
-              "color": "#AB1036"
-            },
-            " while making the operating tradeoffs clear to product stakeholders."
-          ]
-        },
-        {
-          "region": "middle+bottom:start",
-          "quote": {
-            "text": "The path is workable if we keep the metric simple and the decision owner visible.",
-            "attribution": "Product working group",
-            "source": "Stakeholder interview"
+          "region": "body",
+          "metric": {
+            "value": "1.6x",
+            "label": "Return on phase one"
           }
         },
         {
-          "region": "middle+bottom:center+end",
-          "table": {
-            "columns": [
-              "Workstream",
-              "Owner",
-              "Status",
-              "Decision"
-            ],
-            "rows": [
-              [
-                "Product",
-                "Program lead",
-                "On track",
-                "Continue"
-              ],
-              [
-                "Data and reporting",
-                "Analytics",
-                "Watch",
-                "Tighten metric definitions"
-              ],
-              [
-                "Field adoption",
-                "Operations",
-                "At risk",
-                "Add weekly office hours"
-              ]
-            ]
+          "region": "body",
+          "metric": {
+            "value": "4",
+            "label": "Open risks",
+            "description": "Down from 12"
           }
         }
-      ],
-      "notes": "Use this slide to slow the conversation down around ownership and operating rhythm."
+      ]
     },
     {
-      "id": "s28-blocks",
-      "section": "Evidence",
+      "id": "chart",
       "layout": "chart-beside",
-      "title": "Evidence Pack",
+      "title": "Unplanned work is shrinking",
       "blocks": [
         {
           "chart": {
-            "type": "filled-radar",
+            "type": "stacked-column",
             "data": {
               "columns": [
                 "Quarter",
-                "Current",
-                "Baseline"
+                "Planned work",
+                "Unplanned work"
               ],
               "rows": [
                 [
                   "Q1",
-                  14,
-                  11
+                  66,
+                  34
                 ],
                 [
                   "Q2",
-                  18,
-                  13
+                  67,
+                  27
                 ],
                 [
                   "Q3",
-                  21,
-                  15
+                  66,
+                  20
                 ],
                 [
                   "Q4",
-                  25,
-                  17
+                  67,
+                  13
                 ]
               ]
+            },
+            "highlight": {
+              "series": [
+                "Unplanned work"
+              ]
+            },
+            "alt": "Stacked columns for four quarters. Planned work stays level and unplanned work shrinks in every quarter."
+          }
+        },
+        {
+          "text": "Unplanned work fell every quarter. That is time handed back to the teams."
+        }
+      ],
+      "notes": "Say the title, then point at the highlighted marks."
+    },
+    {
+      "id": "part-two",
+      "layout": "section",
+      "title": "The approach",
+      "subtitle": "Part two: how we fix it"
+    },
+    {
+      "id": "pillars",
+      "layout": "pillars",
+      "title": "What the plan rests on",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "Shared data",
+              "description": "One definition for every measure.",
+              "icon": "lucide:database"
             }
-          }
+          ]
         },
         {
+          "items": [
+            {
+              "text": "Trained teams",
+              "description": "Two people per role, everywhere.",
+              "icon": "lucide:graduation-cap"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Clear guardrails",
+              "description": "Limits agreed before the rollout starts.",
+              "icon": "lucide:shield-check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "layout": "quote",
+      "title": "In their words",
+      "blocks": [
+        {
+          "region": "body",
           "quote": {
-            "text": "Teams already know where the friction is; the deck makes the sequence of choices explicit.",
-            "attribution": "Program sponsor",
-            "source": "Planning interview"
-          }
-        },
-        {
-          "metric": {
-            "value": 42,
-            "unit": "pts",
-            "delta": "+6 pts",
-            "trend": "up",
-            "label": "Illustrative result"
+            "text": "Give us one owner and one measure, and we will do the rest.",
+            "attribution": "Frontline team, kickoff workshop"
           }
         }
       ]
     },
     {
-      "id": "s28-video",
-      "section": "Context",
-      "layout": "image-beside",
-      "title": "Demo Moment",
-      "type": "video",
-      "video": {
-        "src": "asset:demo-video",
-        "title": "Product walkthrough",
-        "description": "Short clip demonstrating the proposed product workflow."
-      }
+      "id": "stages",
+      "layout": "chevrons",
+      "title": "From request to answer in three stages",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            "Log",
+            "Answer",
+            "Close"
+          ]
+        }
+      ]
     },
     {
-      "id": "s28-code",
-      "section": "Appendix",
-      "layout": "code",
-      "title": "Decision Rule",
-      "code": {
-        "source": "const score = urgency * confidence;\nif (score >= threshold) {\n  routeToSponsor(workstream);\n} else {\n  keepInWeeklyReview(workstream);\n}",
-        "language": "ts",
-        "filename": "product-roadmap-decision-review-rule.ts"
-      },
-      "hidden": true
-    },
-    {
-      "id": "s10",
-      "section": "Close",
-      "layout": "list",
-      "title": "Decision and Follow Through",
-      "items": [
-        [
-          "Commit to ",
-          {
-            "text": "decide which roadmap bets move into the second half build window",
-            "bold": true
-          }
-        ],
+      "id": "closing",
+      "layout": "closing",
+      "title": "Back the plan through autumn",
+      "blocks": [
         {
-          "text": "Name the sponsor and operating owner.",
-          "description": "Keep one person accountable for momentum."
-        },
-        {
-          "text": "Publish the progress rhythm.",
-          "description": "Use the same metric definitions every week."
-        },
-        {
-          "text": "Return with proof.",
-          "description": "Bring customer, employee, resident, or learner evidence into the next review."
+          "region": "body",
+          "text": "A named owner can start on Monday.\nhello@latticelane.example"
         }
       ]
     }
   ],
-  "organization": {
-    "id": "latticelane",
-    "name": "LatticeLane",
-    "legalName": "LatticeLane, Inc.",
-    "logo": "asset:brand-logo",
-    "domain": "latticelane.example",
-    "email": "hello@latticelane.example",
-    "phone": "+15551000027",
-    "tagline": "Decide which roadmap bets move into the second half build window",
-    "role": "primary",
-    "socials": {
-      "tiktok": "@latticelane",
-      "bluesky": "https://bluesky.example/latticelane"
-    }
-  },
-  "speaker": {
-    "id": "speaker",
-    "name": "Priya Raman",
-    "title": "Director of Strategy",
-    "organization": "latticelane",
-    "bio": "Leads product planning for LatticeLane.",
-    "socials": {
-      "tiktok": "@latticelane-speaker"
-    }
-  },
-  "author": "OPF Example Generator",
-  "takeaway": [
-    "Decide which roadmap bets move into the second half build window",
-    "The next decision and owner should be visible on the final slide."
-  ],
-  "duration": 10,
-  "tags": [
-    "business-functions",
-    "product",
-    "align",
-    "technical",
-    "dense"
-  ],
-  "assets": {
-    "brand-logo": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAELklEQVR42u3dsWobSRzA4YQtU6hUY6eYdAIXqZI272BwNwHhZjtjMPhadalzjUMIbOPC3RXXqtvCcEIvcFUC8QOkSqW7gcWEAxFk72jnst8H/9rC2v2xq5VmnjwBAAAAAAAAAAAAAACAQYQ2vgxt/Bja+Dm0cZNxvoU2Lv/9O3P/daCE+J1ljt62+TO08Zl3ABgqfm8Hit99BL0LwBDxexra+HXgAG7cDgNDBPCkgPilWXo3YESquglV3SyqullWdbPecVZV3dxUdRMfGcB3hQTwmyMCxhO/86puNj3NbVU3Rw8M4O+FBHDjqADxe+h8qermUACB0m97N5nmWgCBkgO4yBjANAcCCJQawGXmAB4LIFBqANeZA3gqgIAACiAggAK4zWQ6u5hMZ39NprPvk+lsY8z/eL53x/KFAArgz8L3ojtYnDjmV5x0bL8QQAHcFkDxM798BAVQALfd9jpBzBjmQgAF0NWfcRUogALYBdADDzOaByMCKID/DaATw4xmBFAAXQEaV4ACKIA+AzQ+AxRAT4GdGMZT4EECuMocwLkAugo0ptTvAd5kDuAbAfRLECN+pf4SJGaM392ur8dvgf0W2Pgt8L4jeJspgGcCCJQewKNuD48+43f1kNcigMAQETxMe3j0cdv7kCu/HwL4XgCBoUJ4kJaxT19f2XHmuz7w2BLA3woJ4GdHA7BXoY2vCgngR+8GMEQE/ygggC+9E8AQAXwe2vj3gPE78y4AQ0dw31eCX0Mb3/rvA6WE8FX3YOR99xWZHPMutPEktPGp/zgAAAAAAEDPJtPZ68l0djmZzj5MprNPZhTzoXvPXzsDGHP8TsRg9HPiTGCsV34CYD65EmSMAbx04ptuLp0RjC2APvMz958JOiMYWwCd+OZ+nBG4AjSuANm/0MaD0Mbj0MbTHWce2vhmX68zLb7aLcK668KtabHXA58BGp8B8mP4DkMbr3tYUeUu53JSabn9btn9xy7dn5b/PywkgJ4CG0+BB4zfUWjjl56XlrrKEL+rnjduShtBHRUSQd8DNL4HOFAAb0tfWLS78suxdedtQbfCfgnilyDsOX4x4wKjdz0G8C7jBu7RkQDjDOBN5lWWH/1gpHvgsck4N44EGGcAV5kDOO8hgPPMAVw5EmCcAVxnDuBpDwE8zRzAtSMBBFAAAQEUQEAABRAQQAEEBFAAAQEUQEAABRAQQAEEBFAAAQEUQEAABRAoMIDLzAE87iGAx5kDuHQkwDgDuMgcwEfvv5H28MgcwIUjAcYZwJAxftd9vc5uD49cAQyOBBhvBM8zxC/tMdLbpkNpA6NuD4++43fuCAAR7DOCaY+R3jcbShsYpT08xA/IdTu86B6MrHecVbe8fvb9NdIeHmkZ+7SSc3qCu+Ms02d+bnsBAAAAAAAAAAAAAAAAAAAAAAAA6Mk/VjRGytlh4GQAAAAASUVORK5CYII=",
-      "alt": "LatticeLane logo",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
-    },
-    "demo-video": {
-      "src": "./media/latticelane-demo.mp4",
-      "title": "Product walkthrough",
-      "mediaType": "video/mp4"
-    },
-    "metric-data": {
-      "src": "./data/product-roadmap-decision-review.csv",
-      "mediaType": "text/csv",
-      "title": "Product Roadmap Decision Review data"
-    }
-  },
   "extensions": {
     "example": {
       "folder": "business-functions",
-      "density": "dense",
       "scenario": "product-roadmap-decision-review",
       "generatedBy": "scripts/generate-example-suite.mjs"
     }
   },
   "catalogs": {
-    "custom": {
-      "narratives": {
-        "product-roadmap-decision-review-arc": {
-          "name": "Product Decision Arc",
-          "summary": "A custom arc for LatticeLane.",
-          "description": "Product Roadmap Decision Review uses a compact evidence-to-decision arc for LatticeLane.",
-          "beats": [
-            {
-              "id": "context",
-              "name": "Context",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "evidence",
-              "name": "Evidence",
-              "type": "chart",
-              "layout": "chart"
-            },
-            {
-              "id": "decision",
-              "name": "Decision",
-              "type": "list",
-              "layout": "list"
-            }
-          ]
-        }
-      },
-      "themes": {
-        "latticelane-theme": {
-          "name": "LatticeLane Working Theme",
-          "colorScheme": "vibes",
-          "fontScheme": "lucida-sans",
-          "background": {
-            "type": "theme",
-            "slot": "light1"
-          },
-          "tags": [
-            "product",
-            "example"
-          ]
-        }
-      },
-      "colorSchemes": {
-        "latticelane-signal": {
-          "name": "LatticeLane Signal Palette",
-          "accent1": "#BE123C",
-          "accent2": "#6D28D9",
-          "accent3": "#0369A1",
-          "accent4": "#334155",
-          "accent5": "#F8FAFC",
-          "accent6": "#E2E8F0",
-          "dark1": "#0F172A",
-          "dark2": "#334155",
-          "light1": "#FFFFFF",
-          "light2": "#F8FAFC",
-          "hyperlink": "#2563EB",
-          "followedHyperlink": "#7C3AED"
-        }
-      }
-    },
     "default": {
       "source": "https://www.pptx.gallery",
       "audiences": {
@@ -531,29 +241,6 @@
             "external",
             "press",
             "analyst"
-          ]
-        },
-        "technical": {
-          "name": "Technical",
-          "summary": "Engineers, data scientists, and technical specialists requiring precision, methodology details, and system-level understanding.",
-          "description": "Engineers, data scientists, and technical specialists who expect precision, methodology, and system-level understanding. Show the methodology and cite data sources, prefer technical diagrams to metaphors, and do not shy away from dense information. Chart density can be high; 20-40 slides is normal.",
-          "seniority": "ic",
-          "technicalFluency": "high",
-          "decisionPower": "advisory",
-          "attentionBudgetMinutes": 45,
-          "recommendedNarratives": [
-            "data-story",
-            "situation-complication-resolution"
-          ],
-          "recommendedTones": [
-            "technical",
-            "authoritative",
-            "conversational"
-          ],
-          "tags": [
-            "internal",
-            "technical",
-            "practitioner"
           ]
         }
       },
@@ -620,143 +307,54 @@
         }
       },
       "themes": {
-        "night": {
-          "name": "Night",
-          "summary": "A dark theme: warm charcoal, off-white text and one citron accent used as a line.",
-          "description": "Charcoal slides with off-white text in Red Hat Display and Red Hat Text, a one-step-lighter panel for the cover, quote and closing, and one citron accent for rules, numerals and the highlighted value. One light stone slide can break the run.",
-          "colorScheme": "night",
-          "fontScheme": "redhat",
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
           "background": {
             "type": "theme",
-            "slot": "dark1"
+            "slot": "light1"
           },
           "dimensions": "widescreen",
           "variants": [
             {
-              "id": "dark",
-              "name": "Charcoal",
-              "variant": "dark1"
-            },
-            {
-              "id": "panel",
-              "name": "Panel",
-              "variant": "dark2"
-            },
-            {
-              "id": "light-break",
-              "name": "Light break",
-              "variant": {
-                "background": "light2",
-                "accents": [
-                  "accent6",
-                  "accent4",
-                  "accent2",
-                  "accent3",
-                  "accent5",
-                  "accent1"
-                ]
-              }
-            },
-            {
               "id": "light",
               "name": "Off-white",
+              "variant": "light1"
+            },
+            {
+              "id": "sand",
+              "name": "Sand",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Sea green",
+              "variant": "accent1"
+            },
+            {
+              "id": "ink",
+              "name": "Ink",
               "variant": {
-                "background": "light1",
+                "background": "dark2",
                 "accents": [
+                  "accent2",
+                  "accent1",
                   "accent6",
                   "accent4",
-                  "accent2",
-                  "accent3",
                   "accent5",
-                  "accent1"
+                  "accent3"
                 ]
               }
             }
           ],
           "tags": [
-            "dark",
-            "technical",
-            "product"
-          ]
-        }
-      },
-      "colorSchemes": {
-        "vibes": {
-          "name": "Vibes",
-          "accent1": "#4720CF",
-          "accent2": "#739B24",
-          "accent3": "#982AC8",
-          "accent4": "#D17816",
-          "accent5": "#6B6861",
-          "accent6": "#21A279",
-          "dark1": "#302E37",
-          "dark2": "#383449",
-          "followedHyperlink": "#982AC8",
-          "hyperlink": "#4720CF",
-          "light1": "#F8F7FA",
-          "light2": "#EBE9F1",
-          "summary": "Expressive purple, green, and orange accents for creative decks.",
-          "description": "A vibrant mixed-accent scheme for presentations that need personality, motion, and visual variety.",
-          "tags": [
-            "creative",
-            "playful",
-            "vibrant",
-            "expressive",
-            "distinctive"
-          ]
-        },
-        "night": {
-          "name": "Night",
-          "accent1": "#D2C829",
-          "accent2": "#8F8F4A",
-          "accent3": "#BBB5AB",
-          "accent4": "#908B83",
-          "accent5": "#ACB49C",
-          "accent6": "#595C14",
-          "dark1": "#1D1B18",
-          "dark2": "#35312B",
-          "followedHyperlink": "#BBB5AB",
-          "hyperlink": "#D2C829",
-          "light1": "#F2EEE7",
-          "light2": "#D8D1C4",
-          "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
-          "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
-          "tags": [
-            "dark",
-            "focused",
+            "default",
             "modern",
             "calm",
-            "low-light"
-          ]
-        }
-      },
-      "fontSchemes": {
-        "lucida-sans": {
-          "name": "Lucida Sans",
-          "app": "powerpoint",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Lucida Sans",
-          "minor": "Lucida Sans",
-          "textSample": "Friendly clear text",
-          "type": "sans-serif",
-          "description": "Lucida Sans is a sans serif OPF font scheme for Latin presentations, using Lucida Sans for both headings and body text."
-        },
-        "redhat": {
-          "name": "Red Hat Display and Red Hat Text",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Red Hat Display",
-          "minor": "Red Hat Text",
-          "textSample": "One family, two sizes",
-          "type": "sans-serif",
-          "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
-          "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
-          "tags": [
-            "latin",
-            "sans-heading",
-            "sans-body",
-            "one-family"
+            "light"
           ]
         }
       },
@@ -795,11 +393,11 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           }
         },
-        "text": {
-          "name": "Text",
-          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+        "agenda": {
+          "name": "Agenda",
+          "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
           "direction": "column",
           "regions": [
@@ -809,140 +407,56 @@
             {
               "name": "body",
               "accepts": [
-                "text",
                 "list",
-                "quote",
-                "code",
+                "text"
+              ],
+              "flow": "column",
+              "arrangement": "numbered",
+              "anchor": "middle"
+            }
+          ],
+          "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/agenda.svg"
+          }
+        },
+        "metrics": {
+          "name": "Metrics",
+          "summary": "One to six headline numbers, with an optional note.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "contentAlignment": "center"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "metric",
                 "group"
               ],
-              "flow": "auto"
-            }
-          ],
-          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
-          }
-        },
-        "chart": {
-          "name": "Chart",
-          "summary": "One to six charts, with an optional note.",
-          "tags": [
-            "Visuals"
-          ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "name": "body",
-              "accepts": [
-                "chart",
-                "group",
-                "diagram"
-              ],
-              "flow": "grid"
-            },
-            {
-              "name": "aside",
-              "size": "auto",
-              "accepts": [
-                "text"
-              ],
-              "role": "supporting",
-              "max": 1
-            }
-          ],
-          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
-          }
-        },
-        "table-beside": {
-          "name": "Table beside",
-          "summary": "A table with commentary beside it.",
-          "tags": [
-            "Visuals"
-          ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "direction": "row",
-              "regions": [
-                {
-                  "name": "body",
-                  "size": 3,
-                  "accepts": [
-                    "table"
-                  ],
-                  "max": 1
-                },
-                {
-                  "name": "aside",
-                  "size": 2,
-                  "accepts": [
-                    "text",
-                    "list",
-                    "metric",
-                    "quote"
-                  ],
-                  "role": "supporting",
-                  "flow": "column"
-                }
-              ]
-            }
-          ],
-          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
-          }
-        },
-        "timeline": {
-          "name": "Timeline",
-          "summary": "Dated events or a roadmap along one axis, with optional notes.",
-          "tags": [
-            "Groups of items"
-          ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "name": "lead",
-              "size": "auto",
-              "accepts": [
-                "text"
-              ],
-              "role": "supporting",
-              "max": 1
-            },
-            {
-              "name": "body",
-              "accepts": [
-                "timeline",
-                "diagram"
-              ],
-              "flow": "column"
+              "flow": "grid",
+              "anchor": "middle"
             },
             {
               "name": "aside",
               "size": "auto",
               "accepts": [
                 "text",
-                "list",
-                "metric"
+                "list"
               ],
               "role": "supporting",
-              "flow": "auto"
+              "max": 1
             }
           ],
-          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
+          "description": "Highlight a small set of important numbers. Give each number a label and the context needed to interpret it.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/metrics.svg"
           }
         },
         "chart-beside": {
@@ -990,100 +504,99 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
           }
         },
-        "image-beside": {
-          "name": "Image beside",
-          "summary": "A picture or video beside text.",
+        "section": {
+          "name": "Section",
+          "summary": "A divider between parts: the section title and an optional subtitle.",
           "tags": [
-            "Visuals"
+            "Openers and closers"
           ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "direction": "row",
-              "regions": [
-                {
-                  "name": "media",
-                  "accepts": [
-                    "image",
-                    "video",
-                    "diagram"
-                  ],
-                  "role": "media",
-                  "max": 1,
-                  "anchor": "middle"
-                },
-                {
-                  "name": "body",
-                  "accepts": [
-                    "text",
-                    "list",
-                    "metric",
-                    "quote",
-                    "group"
-                  ],
-                  "flow": "auto",
-                  "anchor": "middle"
-                }
-              ]
-            }
-          ],
-          "description": "Explain a visual alongside its supporting text. Use the text to direct attention to the meaningful parts of the image.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/image-beside.svg"
-          },
           "design": {
-            "imageFit": "contain"
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "accent1"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title",
+              "size": 1,
+              "anchor": "bottom",
+              "rule": true
+            }
+          ],
+          "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
           }
         },
-        "code": {
-          "name": "Code",
-          "summary": "Source code with the explanation beside it.",
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
           "tags": [
-            "Visuals"
+            "Groups of items"
           ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
           "direction": "column",
+          "anchor": "middle",
           "regions": [
             {
               "name": "title"
             },
             {
-              "direction": "row",
-              "regions": [
-                {
-                  "name": "body",
-                  "size": 3,
-                  "accepts": [
-                    "code"
-                  ],
-                  "flow": "column"
-                },
-                {
-                  "name": "aside",
-                  "size": 2,
-                  "accepts": [
-                    "text",
-                    "list"
-                  ],
-                  "role": "supporting",
-                  "flow": "column",
-                  "anchor": "middle"
-                }
-              ]
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "metric",
+                "image",
+                "group"
+              ],
+              "flow": "grid"
             }
           ],
-          "description": "Show a code example or technical excerpt. Keep the excerpt focused and use the title or caption to explain its purpose.",
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/code.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
           }
         },
-        "list": {
-          "name": "List",
-          "summary": "Bulleted or numbered points; one long list flows into columns.",
+        "quote": {
+          "name": "Quote",
+          "summary": "One or more quotations with attribution and photo.",
           "tags": [
             "Text"
+          ],
+          "design": {
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "quote",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Highlight a quotation and its source. Use the attribution to explain who said it and why their perspective matters.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/quote.svg"
+          }
+        },
+        "chevrons": {
+          "name": "Chevrons",
+          "summary": "Stages in order, as a row of chevrons.",
+          "tags": [
+            "Groups of items"
           ],
           "direction": "column",
           "regions": [
@@ -1093,16 +606,123 @@
             {
               "name": "body",
               "accepts": [
-                "list",
-                "text",
-                "group"
+                "list"
               ],
+              "max": 1,
+              "arrangement": "chevrons"
+            }
+          ],
+          "description": "Show 1 to 8 stages that follow one another, each leading into the next. Write one short list entry per stage, in order; a word or two reads best inside a chevron.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chevrons.svg"
+          }
+        },
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
+          "direction": "column",
+          "anchor": "bottom",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "image"
+              ],
+              "role": "supporting",
               "flow": "auto"
             }
           ],
-          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          }
+        }
+      },
+      "colorSchemes": {
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
+          "tags": [
+            "calm",
+            "neutral",
+            "professional",
+            "versatile",
+            "understated"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "figtree": {
+          "name": "Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Figtree",
+          "minor": "Figtree",
+          "textSample": "One family, clear hierarchy",
+          "type": "sans-serif",
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "tags": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "database": "M3 5A9 3 0 1 0 21 5A9 3 0 1 0 3 5ZM3 5V19A9 3 0 0 0 21 19V5M3 12A9 3 0 0 0 21 12",
+            "graduation-cap": "M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0zM22 10v6M6 12.5V16a6 3 0 0 0 12 0v-3.5",
+            "shield-check": "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1zM9 12l2 2 4-4"
           }
         }
       }

@@ -1,184 +1,214 @@
 {
+  "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "STEM Lab Funding Proposal",
-  "language": "en-AU",
+  "description": "A fictional 8-slide deck for Prairie Ridge High School (K-12 education) in the studio theme. It names the theme and a layout per slide and sets no other design key.",
+  "language": "en-US",
   "audience": [
     "candidates"
   ],
   "purpose": "plan",
   "tone": "conversational",
-  "narrative": "business-narrative",
+  "organization": {
+    "id": "prairie-ridge-high-school",
+    "name": "Prairie Ridge High School",
+    "domain": "prairie-ridge-high-school.example"
+  },
+  "takeaway": "Secure funding for hands-on robotics and chemistry labs",
   "design": {
-    "theme": "night",
-    "colorScheme": "luxury",
-    "fontScheme": "segoe-ui-light",
-    "dimensions": "16:10",
-    "background": "light1",
-    "titleAlignment": "start",
-    "contentBox": true,
-    "imageFit": "contain",
-    "listBullet": "character"
+    "theme": "studio"
   },
   "slides": [
     {
-      "id": "s1",
-      "section": "Opening",
+      "id": "cover",
       "layout": "cover",
-      "tag": "K-12 education",
       "title": "STEM Lab Funding Proposal",
-      "subtitle": "Prairie Ridge High School K-12 education",
-      "notes": "Open by naming the decision: Secure funding for hands-on robotics and chemistry labs."
+      "subtitle": "Prairie Ridge High School, year-end review",
+      "notes": "Open by naming the decision: secure funding for hands-on robotics and chemistry labs."
     },
     {
-      "id": "s2",
-      "section": "Context",
-      "layout": "text",
-      "title": "Why This Matters",
-      "text": [
-        "Prairie Ridge High School should focus the next cycle on ",
+      "id": "measures",
+      "layout": "metrics",
+      "title": "The pilot paid for itself",
+      "blocks": [
         {
-          "text": "secure funding for hands-on robotics and chemistry labs",
-          "bold": true,
-          "color": "#AB1036"
+          "region": "body",
+          "metric": {
+            "value": "18%",
+            "label": "Lower cost per case"
+          }
         },
-        " while making the operating tradeoffs clear to k-12 education stakeholders."
-      ]
-    },
-    {
-      "id": "s3",
-      "section": "Evidence",
-      "layout": "chart",
-      "title": "Signal Trend",
-      "type": "chart",
-      "chart": {
-        "type": "treemap",
-        "data": {
-          "columns": [
-            "Quarter",
-            "Current"
-          ],
-          "rows": [
-            [
-              "Q1",
-              12
-            ],
-            [
-              "Q2",
-              16
-            ],
-            [
-              "Q3",
-              19
-            ],
-            [
-              "Q4",
-              23
-            ]
-          ]
+        {
+          "region": "body",
+          "metric": {
+            "value": "29",
+            "label": "Bottlenecks removed"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "$1.9M",
+            "label": "Savings found so far"
+          }
         }
-      }
+      ]
     },
     {
-      "id": "s4",
-      "section": "Next",
-      "layout": "list",
-      "title": "Next Steps",
-      "items": [
-        "Agree on the owner for k-12 education.",
-        "Confirm the reporting cadence.",
-        "Return with the first progress readout."
-      ]
-    }
-  ],
-  "catalogs": {
-    "default": {
-      "source": "https://www.pptx.gallery",
-      "narratives": {
-        "business-narrative": {
-          "name": "Business Narrative",
-          "summary": "Tell a business strategy or solution as a story: setting, challenge, tension, hero, plan, outcome. Useful for internal alignment decks, town halls, and any audience that responds better to story shape than to bullet lists.",
-          "audienceFit": [
-            "internal-teams",
-            "leadership",
-            "cross-functional-partners"
-          ],
-          "duration": {
-            "min": 10,
-            "max": 30
-          },
-          "tags": [
-            "management",
-            "storytelling",
-            "internal",
-            "strategy"
-          ],
-          "beats": [
-            {
-              "id": "introduction",
-              "name": "Introduction",
-              "description": "Engage the audience and set expectations for the next twenty minutes. Tell them you're going to tell them a story — and then start telling it. Avoid a separate agenda slide; the introduction is the first scene.",
-              "instructions": "Engage and set expectations",
-              "type": "text",
-              "layout": "text"
+      "id": "chart",
+      "layout": "chart-beside",
+      "title": "Unplanned work is shrinking",
+      "blocks": [
+        {
+          "chart": {
+            "type": "stacked-column",
+            "data": {
+              "columns": [
+                "Quarter",
+                "Planned work",
+                "Unplanned work"
+              ],
+              "rows": [
+                [
+                  "Q1",
+                  63,
+                  34
+                ],
+                [
+                  "Q2",
+                  64,
+                  27
+                ],
+                [
+                  "Q3",
+                  63,
+                  20
+                ],
+                [
+                  "Q4",
+                  64,
+                  13
+                ]
+              ]
             },
-            {
-              "id": "setting",
-              "name": "Setting",
-              "description": "Establish the world the story takes place in: the team, the market, the moment. Just enough context that the challenge will feel meaningful when it arrives.",
-              "instructions": "Establish the environment",
-              "type": "text",
-              "layout": "text"
+            "highlight": {
+              "series": [
+                "Unplanned work"
+              ]
             },
+            "alt": "Stacked columns for four quarters. Planned work stays level and unplanned work shrinks in every quarter."
+          }
+        },
+        {
+          "text": "Unplanned work fell every quarter. That is time handed back to the teams."
+        }
+      ],
+      "notes": "Say the title, then point at the highlighted marks."
+    },
+    {
+      "id": "part-two",
+      "layout": "section",
+      "title": "The approach",
+      "subtitle": "Part two: how we fix it"
+    },
+    {
+      "id": "pillars",
+      "layout": "pillars",
+      "title": "Where the gains come from",
+      "blocks": [
+        {
+          "items": [
             {
-              "id": "challenge",
-              "name": "Challenge",
-              "description": "Identify the issue at hand. Concrete, specific, attributable. The challenge is the inciting incident — the thing that pulled the rest of the story into motion.",
-              "instructions": "Identify the issue at hand",
-              "type": "text",
-              "layout": "text"
-            },
+              "text": "Faster answers",
+              "description": "Requests answered in days, not weeks.",
+              "icon": "lucide:timer"
+            }
+          ]
+        },
+        {
+          "items": [
             {
-              "id": "tension",
-              "name": "Tension",
-              "description": "Raise the stakes. What happens if the challenge isn't met? Quantify the cost, name the people affected, surface the trade-offs that make the choice hard. Tension is what makes the audience lean in.",
-              "instructions": "Emphasize the stakes",
-              "type": "text",
-              "layout": "text"
-            },
+              "text": "Lower cost",
+              "description": "Less rework and fewer repeat visits.",
+              "icon": "lucide:coins"
+            }
+          ]
+        },
+        {
+          "items": [
             {
-              "id": "solution",
-              "name": "Solution",
-              "description": "Reveal the strategy or hero of the story. Lead with what changes for the audience or customer when the solution is in place. This is the turn from problem to promise.",
-              "instructions": "Present the hero/strategy",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "implementation",
-              "name": "Implementation",
-              "description": "Describe the path to success. Phases, owners, milestones, key bets. Show the audience that the solution has weight behind it — not just intent.",
-              "instructions": "Describe the path to success",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "recap",
-              "name": "Recap",
-              "description": "Bring the audience back to the surface with a clear summary of what was said and decided. Echo the language from the opening so the story feels closed.",
-              "instructions": "Review key points and insights",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "conclusion",
-              "name": "Conclusion",
-              "description": "Reinforce the key message and the call to action. End on the line you most want repeated in tomorrow's hallway conversations.",
-              "layout": "closing",
-              "instructions": "Reinforce takeaways and call to action",
-              "type": "text"
+              "text": "More trust",
+              "description": "People see what happens to their request.",
+              "icon": "lucide:handshake"
             }
           ]
         }
-      },
+      ]
+    },
+    {
+      "id": "voice",
+      "layout": "quote",
+      "title": "In their words",
+      "blocks": [
+        {
+          "region": "body",
+          "quote": {
+            "text": "Give us one owner and one measure, and we will do the rest.",
+            "attribution": "Frontline team, kickoff workshop"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dates",
+      "layout": "timeline",
+      "title": "Four dates to full rollout",
+      "blocks": [
+        {
+          "timeline": {
+            "events": [
+              {
+                "when": "March",
+                "what": "Pilot starts"
+              },
+              {
+                "when": "June",
+                "what": "First review"
+              },
+              {
+                "when": "September",
+                "what": "Rollout begins"
+              },
+              {
+                "when": "December",
+                "what": "All sites live"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "Back the plan through autumn",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "A named owner can start on Monday.\nhello@prairie-ridge-high-school.example"
+        }
+      ]
+    }
+  ],
+  "extensions": {
+    "example": {
+      "folder": "education",
+      "scenario": "stem-lab-funding-proposal",
+      "generatedBy": "scripts/generate-example-suite.mjs"
+    }
+  },
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
       "audiences": {
         "candidates": {
           "name": "Candidates",
@@ -269,143 +299,54 @@
         }
       },
       "themes": {
-        "night": {
-          "name": "Night",
-          "summary": "A dark theme: warm charcoal, off-white text and one citron accent used as a line.",
-          "description": "Charcoal slides with off-white text in Red Hat Display and Red Hat Text, a one-step-lighter panel for the cover, quote and closing, and one citron accent for rules, numerals and the highlighted value. One light stone slide can break the run.",
-          "colorScheme": "night",
-          "fontScheme": "redhat",
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
           "background": {
             "type": "theme",
-            "slot": "dark1"
+            "slot": "light1"
           },
           "dimensions": "widescreen",
           "variants": [
             {
-              "id": "dark",
-              "name": "Charcoal",
-              "variant": "dark1"
-            },
-            {
-              "id": "panel",
-              "name": "Panel",
-              "variant": "dark2"
-            },
-            {
-              "id": "light-break",
-              "name": "Light break",
-              "variant": {
-                "background": "light2",
-                "accents": [
-                  "accent6",
-                  "accent4",
-                  "accent2",
-                  "accent3",
-                  "accent5",
-                  "accent1"
-                ]
-              }
-            },
-            {
               "id": "light",
               "name": "Off-white",
+              "variant": "light1"
+            },
+            {
+              "id": "sand",
+              "name": "Sand",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Sea green",
+              "variant": "accent1"
+            },
+            {
+              "id": "ink",
+              "name": "Ink",
               "variant": {
-                "background": "light1",
+                "background": "dark2",
                 "accents": [
+                  "accent2",
+                  "accent1",
                   "accent6",
                   "accent4",
-                  "accent2",
-                  "accent3",
                   "accent5",
-                  "accent1"
+                  "accent3"
                 ]
               }
             }
           ],
           "tags": [
-            "dark",
-            "technical",
-            "product"
-          ]
-        }
-      },
-      "colorSchemes": {
-        "luxury": {
-          "name": "Luxury",
-          "accent1": "#7B661D",
-          "accent2": "#D1724D",
-          "accent3": "#922138",
-          "accent4": "#649492",
-          "accent5": "#2C584E",
-          "accent6": "#72909E",
-          "dark1": "#322E29",
-          "dark2": "#203B35",
-          "followedHyperlink": "#922138",
-          "hyperlink": "#7B661D",
-          "light1": "#F9F6F2",
-          "light2": "#EEE8DF",
-          "summary": "Muted metallic and deep tones for premium, high-stakes decks.",
-          "description": "A restrained luxury palette with gold, terracotta, dark green, and blue-gray support for premium narratives.",
-          "tags": [
-            "luxury",
-            "premium",
-            "sophisticated",
-            "grounded",
-            "exclusive"
-          ]
-        },
-        "night": {
-          "name": "Night",
-          "accent1": "#D2C829",
-          "accent2": "#8F8F4A",
-          "accent3": "#BBB5AB",
-          "accent4": "#908B83",
-          "accent5": "#ACB49C",
-          "accent6": "#595C14",
-          "dark1": "#1D1B18",
-          "dark2": "#35312B",
-          "followedHyperlink": "#BBB5AB",
-          "hyperlink": "#D2C829",
-          "light1": "#F2EEE7",
-          "light2": "#D8D1C4",
-          "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
-          "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
-          "tags": [
-            "dark",
-            "focused",
+            "default",
             "modern",
             "calm",
-            "low-light"
-          ]
-        }
-      },
-      "fontSchemes": {
-        "segoe-ui-light": {
-          "name": "Segoe UI Light",
-          "app": "powerpoint",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Segoe UI Semilight",
-          "minor": "Segoe UI Light",
-          "textSample": "Clean airy look",
-          "type": "sans-serif",
-          "description": "Segoe UI Light is a sans serif OPF font scheme for Latin presentations, using Segoe UI Semilight for headings with Segoe UI Light for body text."
-        },
-        "redhat": {
-          "name": "Red Hat Display and Red Hat Text",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Red Hat Display",
-          "minor": "Red Hat Text",
-          "textSample": "One family, two sizes",
-          "type": "sans-serif",
-          "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
-          "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
-          "tags": [
-            "latin",
-            "sans-heading",
-            "sans-body",
-            "one-family"
+            "light"
           ]
         }
       },
@@ -444,12 +385,15 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           }
         },
-        "text": {
-          "name": "Text",
-          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+        "metrics": {
+          "name": "Metrics",
+          "summary": "One to six headline numbers, with an optional note.",
           "tags": [
-            "Text"
+            "Numbers"
           ],
+          "design": {
+            "contentAlignment": "center"
+          },
           "direction": "column",
           "regions": [
             {
@@ -458,23 +402,31 @@
             {
               "name": "body",
               "accepts": [
-                "text",
-                "list",
-                "quote",
-                "code",
+                "metric",
                 "group"
               ],
-              "flow": "auto"
+              "flow": "grid",
+              "anchor": "middle"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list"
+              ],
+              "role": "supporting",
+              "max": 1
             }
           ],
-          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
+          "description": "Highlight a small set of important numbers. Give each number a label and the context needed to interpret it.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/metrics.svg"
           }
         },
-        "chart": {
-          "name": "Chart",
-          "summary": "One to six charts, with an optional note.",
+        "chart-beside": {
+          "name": "Chart beside",
+          "summary": "A chart with the takeaway beside it.",
           "tags": [
             "Visuals"
           ],
@@ -484,36 +436,76 @@
               "name": "title"
             },
             {
-              "name": "body",
-              "accepts": [
-                "chart",
-                "group",
-                "diagram"
-              ],
-              "flow": "grid"
-            },
-            {
-              "name": "aside",
-              "size": "auto",
-              "accepts": [
-                "text"
-              ],
-              "role": "supporting",
-              "max": 1
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "body",
+                  "size": 3,
+                  "accepts": [
+                    "chart",
+                    "diagram"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "aside",
+                  "size": 2,
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "quote",
+                    "chart"
+                  ],
+                  "role": "supporting",
+                  "flow": "column",
+                  "anchor": "middle"
+                }
+              ]
             }
           ],
-          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "description": "Pair a chart with an explanation of its result. Keep the text focused on the pattern or decision supported by the data.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
           }
         },
-        "list": {
-          "name": "List",
-          "summary": "Bulleted or numbered points; one long list flows into columns.",
+        "section": {
+          "name": "Section",
+          "summary": "A divider between parts: the section title and an optional subtitle.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "accent1"
+          },
           "direction": "column",
+          "regions": [
+            {
+              "name": "title",
+              "size": 1,
+              "anchor": "bottom",
+              "rule": true
+            }
+          ],
+          "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
+          }
+        },
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
+          "direction": "column",
+          "anchor": "middle",
           "regions": [
             {
               "name": "title"
@@ -521,16 +513,201 @@
             {
               "name": "body",
               "accepts": [
-                "list",
                 "text",
+                "list",
+                "metric",
+                "image",
                 "group"
               ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
+          }
+        },
+        "quote": {
+          "name": "Quote",
+          "summary": "One or more quotations with attribution and photo.",
+          "tags": [
+            "Text"
+          ],
+          "design": {
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "quote",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Highlight a quotation and its source. Use the attribution to explain who said it and why their perspective matters.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/quote.svg"
+          }
+        },
+        "timeline": {
+          "name": "Timeline",
+          "summary": "Dated events or a roadmap along one axis, with optional notes.",
+          "tags": [
+            "Groups of items"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "lead",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "timeline",
+                "diagram"
+              ],
+              "flow": "column"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "metric"
+              ],
+              "role": "supporting",
               "flow": "auto"
             }
           ],
-          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+          }
+        },
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
+          "direction": "column",
+          "anchor": "bottom",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "image"
+              ],
+              "role": "supporting",
+              "flow": "auto"
+            }
+          ],
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          }
+        }
+      },
+      "colorSchemes": {
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
+          "tags": [
+            "calm",
+            "neutral",
+            "professional",
+            "versatile",
+            "understated"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "figtree": {
+          "name": "Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Figtree",
+          "minor": "Figtree",
+          "textSample": "One family, clear hierarchy",
+          "type": "sans-serif",
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "tags": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "coins": "M13.744 17.736a6 6 0 1 1-7.48-7.48M15 6h1v4M6.134 14.768l.866-.5 2 3.464M10 8A6 6 0 1 0 22 8A6 6 0 1 0 10 8Z",
+            "handshake": "M11 17l2 2a1 1 0 1 0 3-3M14 14l2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4M21 3l1 11h-2M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3M3 4h8",
+            "timer": "M10 2L14 2M12 14L15 11M4 14A8 8 0 1 0 20 14A8 8 0 1 0 4 14Z"
           }
         }
       }

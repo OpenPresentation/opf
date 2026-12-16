@@ -1,288 +1,247 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Research Grant Pitch",
-  "description": "Research Grant Pitch is a fictional OPF example for research teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
-  "filename": "research-grant-pitch",
-  "language": "en-AU",
+  "description": "A fictional 10-slide deck for Center for Urban Oceans (Research) in the night theme. It names the theme and a layout per slide and sets no other design key.",
+  "language": "en-US",
   "audience": [
-    "general-public",
-    {
-      "id": "media",
-      "attentionBudgetMinutes": 19,
-      "technicalFluency": "mixed",
-      "decisionPower": "advisory",
-      "recommendedNarratives": [
-        "change-story"
-      ],
-      "recommendedTones": [
-        "technical"
-      ]
-    }
+    "general-public"
   ],
-  "purpose": {
-    "id": "decide",
-    "outcome": "Win support for a cross-disciplinary coastal resilience study",
-    "successCriteria": [
-      "The audience can state the decision in one sentence.",
-      "The owner and next checkpoint are explicit."
-    ]
-  },
-  "tone": {
-    "id": "technical",
-    "voiceCues": [
-      "Make the decision visible.",
-      "Use concrete operating language."
-    ],
-    "avoid": [
-      "Do not bury the ask.",
-      "Do not over-explain obvious context."
-    ]
-  },
-  "narrative": "change-story",
-  "design": {
-    "theme": "night",
-    "colorScheme": {
-      "id": "vibes",
-      "primary": "#545556",
-      "secondary": "#545659",
-      "accent": "#784D05",
-      "background": "#FFFFFF",
-      "text": "#0F172A",
-      "dark1": "#0F172A",
-      "dark2": "#334155",
-      "light1": "#FFFFFF",
-      "light2": "#F8FAFC"
-    },
-    "fontScheme": {
-      "id": "times-new-roman",
-      "heading": "Aptos Display",
-      "body": "Aptos",
-      "code": "Consolas"
-    },
-    "dimensions": "16:9",
-    "background": {
-      "type": "pattern",
-      "pattern": {
-        "preset": "wdUpDiag",
-        "foregroundColor": "#CBD5E1",
-        "backgroundColor": "#FFFFFF"
-      },
-      "opacity": 0.18
-    },
-    "titleAlignment": "center",
-    "contentBox": false,
-    "imageFit": "contain",
-    "listBullet": "image"
-  },
-  "slides": [
-    {
-      "id": "s1",
-      "section": "Opening",
-      "layout": "cover",
-      "tag": "Research",
-      "title": "Research Grant Pitch",
-      "subtitle": "Center for Urban Oceans Research",
-      "notes": "Open by naming the decision: Win support for a cross-disciplinary coastal resilience study."
-    },
-    {
-      "id": "s2",
-      "section": "Context",
-      "layout": "text",
-      "title": "Why This Matters",
-      "text": [
-        "Center for Urban Oceans should focus the next cycle on ",
-        {
-          "text": "win support for a cross-disciplinary coastal resilience study",
-          "bold": true,
-          "color": "#545556"
-        },
-        " while making the operating tradeoffs clear to research stakeholders."
-      ]
-    },
-    {
-      "id": "s3",
-      "section": "Evidence",
-      "layout": "chart",
-      "title": "Signal Trend",
-      "type": "chart",
-      "chart": {
-        "type": "100pct-stacked-bar",
-        "data": {
-          "columns": [
-            "Quarter",
-            "Current",
-            "Baseline"
-          ],
-          "rows": [
-            [
-              "Q1",
-              16,
-              13
-            ],
-            [
-              "Q2",
-              20,
-              15
-            ],
-            [
-              "Q3",
-              23,
-              17
-            ],
-            [
-              "Q4",
-              27,
-              19
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "s4",
-      "section": "Options",
-      "layout": "table-beside",
-      "title": "Decision Options",
-      "table": {
-        "columns": [
-          "Workstream",
-          "Owner",
-          "Status",
-          "Decision"
-        ],
-        "rows": [
-          [
-            "Research",
-            "Program lead",
-            "Watch",
-            "Continue"
-          ],
-          [
-            "Data and reporting",
-            "Analytics",
-            "At risk",
-            "Tighten metric definitions"
-          ],
-          [
-            "Field adoption",
-            "Operations",
-            "On track",
-            "Add weekly office hours"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "s5",
-      "section": "Plan",
-      "layout": "timeline",
-      "title": "Execution Timeline",
-      "type": "timeline",
-      "timeline": {
-        "name": "Research execution path",
-        "description": "Major milestones for Center for Urban Oceans.",
-        "events": [
-          {
-            "when": "Jun",
-            "what": "Baseline",
-            "description": "Confirm current state, owners, and constraints."
-          },
-          {
-            "when": "Jul",
-            "what": "Pilot",
-            "description": "Run a narrow pilot with visible success criteria."
-          },
-          {
-            "when": "Aug",
-            "what": "Scale",
-            "description": "Expand the approach after risk review."
-          },
-          {
-            "when": "Sep",
-            "what": "Embed",
-            "description": "Move reporting and routines into steady-state operations."
-          }
-        ]
-      }
-    },
-    {
-      "id": "s6",
-      "section": "Close",
-      "layout": "list",
-      "title": "The Ask",
-      "bullets": [
-        {
-          "text": "Approve the next milestone for win support for a cross-disciplinary coastal resilience study.",
-          "level": 0
-        },
-        {
-          "text": "Assign an executive sponsor and one accountable owner.",
-          "level": 0
-        },
-        {
-          "text": "Review progress in the next operating meeting.",
-          "level": 0
-        }
-      ]
-    }
-  ],
+  "purpose": "decide",
+  "tone": "technical",
   "organization": {
     "id": "center-for-urban-oceans",
     "name": "Center for Urban Oceans",
-    "legalName": "Center for Urban Oceans",
-    "logo": "asset:brand-logo",
-    "domain": "center-for-urban-oceans.example",
-    "email": "hello@center-for-urban-oceans.example",
-    "phone": "+15551000055",
-    "tagline": "Win support for a cross-disciplinary coastal resilience study",
-    "role": "primary",
-    "socials": {
-      "mastodon": "@center-for-urban-oceans",
-      "x": "https://x.example/center-for-urban-oceans"
-    }
+    "domain": "center-for-urban-oceans.example"
   },
-  "speaker": {
-    "id": "speaker",
-    "name": "Maya Chen",
-    "title": "Program Sponsor",
-    "organization": "center-for-urban-oceans",
-    "bio": "Leads research planning for Center for Urban Oceans.",
-    "socials": {
-      "mastodon": "@center-for-urban-oceans-speaker"
-    }
-  },
-  "author": "OPF Example Generator",
   "takeaway": "Win support for a cross-disciplinary coastal resilience study",
-  "duration": 15,
-  "tags": [
-    "education",
-    "research",
-    "decide",
-    "technical",
-    "medium"
-  ],
-  "assets": {
-    "brand-logo": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAEO0lEQVR42u3dPUscWxzAYa2nOOU2miLpFiystM13ELZTWKwHCThoa2etTYJMaWFnkXZ74YpfIJUB/QAyRaq92ctcuTcgl305c87NPA/8axfPzI952ZldWwMAAAAAAAAAAAAAAIAkmrrYburiqqmLx6YuphHnpamLyc+/M/ZfB3KI31Hk6L01X5u6KKwAkCp+B4ni9xpBqwCkiN96UxdPiQM4dToMpAjgKIP4zWZiNaBHQlW+D1V5FqpyEqryYc65D1V5E6pyf8kAnmcSwBdbBPQnfp9CVU5XNHehKrcWDOBlJgGc2ipA/Bad76EqNwUQyP20dxpprgUQyDmAZxEDOJsNAQRyDeAkcgD3BBDINYAPkQN4KICAAAogIIAC+OZ6DIbHYTD8IwyGP8JgODXmfzw/2m35WAAF8L/C96HdWOw45nec2bb9QQAF8K0Aip/57SMogAL41mmvHcT0YY4FUAAd/RlHgQIogG0A3fAwvbkxIoAC+GsA7RimNyOAAugI0DgCFEABdA3QuAYogO4C2zGMu8BJAngfOYBjAXQUaEyu3wO8iRzAjwLoSRAjfrk+CbIfMX7P834ezwJ7Fth4FrjrCN5FCuCRAAK5B3Cr/Q2PVcbv8yKfRQCBFBHcnP2GxypOexc58vtHAC8EEEgVwo3Za+xnX1+Zc8bz3vB4I4CnmQTw0dYAdKqpi51MAnhlNYAUEbzNIIDbVgJIEcB3TV18Sxi/I6sApI5g10eCT01dHPjvA7mEcKe9MXLRfkUmxpw3dTFq6mLdfxwAAAAAAGDFwmC4GwbDkzAYfgmDYW16MV/aNd+1B9Dn+I3EoPczsifw7zBU5U6oytNQlRehKi8jzXmoylGoyvVE8du185t2HAnyV/jehaq8jfy26l/nKVTlQYIAntjxTTsn9n7xm8XvW8fxW+pFrksG0DU/83pNUAEE8DZh/P6e7Q4DaMc3r6MArvlNM5irDgPoCNA4AsxBUxcbTV3sNXVxOOeMm7r4uIIAnmYSwMcOA+gaoHENMHH4Npu6uF7BG1Wel3mdVHu3N4cAdvnD6O4CG3eBE8Zvq6mL7yt+tdTnBQN42bcArvkeoPE9wKQBvMvlxaJ9DeCaJ0E8CUKS+O1HfMHoswACOQfwJvJblue6MSKAQJcBvI8cwLEAArkG8CFyAA8FEBBAAQQEUAABARRAQAAFEBBAAQQEUAABARRAQAAFEBBAAQQEUAABARRAYKEATiIHcE8AgVwDeBY5gBsCCOQawPcR43c97+cRQKDrCH6KEL/Zb4xsCiDQtwjOfmNka5HPIYBAytPhs/bGyMOcc9++Xn9/mc8QqvI8kwC+2CKAToWqHGUSwInVALoO4HqoyqcMAji2GkCKCB4kjt9XqwCkjOBRqviFqiysAJA6gtuhKq9+no4+xr7hMbvm57QXAAAAAAAAAAAAAAAAILY/AXxP30SVI2NuAAAAAElFTkSuQmCC",
-      "alt": "Center for Urban Oceans logo",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
-    },
-    "demo-video": {
-      "src": "./media/center-for-urban-oceans-demo.mp4",
-      "title": "Research walkthrough",
-      "mediaType": "video/mp4"
-    },
-    "metric-data": {
-      "src": "./data/research-grant-pitch.csv",
-      "mediaType": "text/csv",
-      "title": "Research Grant Pitch data"
-    }
+  "design": {
+    "theme": "night"
   },
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover",
+      "title": "Research Grant Pitch",
+      "subtitle": "Center for Urban Oceans, midyear review",
+      "notes": "Open by naming the decision: win support for a cross-disciplinary coastal resilience study."
+    },
+    {
+      "id": "agenda",
+      "layout": "agenda",
+      "title": "Three parts",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "Last quarter",
+              "description": "What the numbers say."
+            },
+            {
+              "text": "This quarter",
+              "description": "The work ahead."
+            },
+            {
+              "text": "Your call",
+              "description": "One decision."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "measures",
+      "layout": "metrics",
+      "title": "The pilot paid for itself",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "77%",
+            "label": "Weekly targets met"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "91",
+            "label": "Satisfaction score",
+            "description": "Up from 79"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "95%",
+            "label": "Records complete"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chart",
+      "layout": "chart-beside",
+      "title": "One step causes half the delay",
+      "blocks": [
+        {
+          "chart": {
+            "type": "bar",
+            "data": {
+              "columns": [
+                "Step",
+                "Share of waiting time"
+              ],
+              "rows": [
+                [
+                  "Handoffs",
+                  53
+                ],
+                [
+                  "Approvals",
+                  24
+                ],
+                [
+                  "Rework",
+                  14
+                ],
+                [
+                  "Other",
+                  9
+                ]
+              ]
+            },
+            "highlight": {
+              "categories": [
+                "Handoffs"
+              ]
+            },
+            "alt": "Bars for four steps by share of waiting time. Handoffs are about half; approvals, rework and other steps share the rest."
+          }
+        },
+        {
+          "text": "Handoffs cause about half of all waiting. Fix them first."
+        }
+      ],
+      "notes": "Say the title, then point at the highlighted marks."
+    },
+    {
+      "id": "table",
+      "layout": "table",
+      "title": "Three options, one recommendation",
+      "blocks": [
+        {
+          "region": "body",
+          "table": {
+            "columns": [
+              "Option",
+              "Cost",
+              "First result"
+            ],
+            "rows": [
+              [
+                "Hold the current course",
+                "Lowest",
+                "None"
+              ],
+              [
+                "Pilot at two sites",
+                "Moderate",
+                "One quarter"
+              ],
+              [
+                "Roll out everywhere",
+                "Highest",
+                "Three quarters"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "part-two",
+      "layout": "section",
+      "title": "This quarter",
+      "subtitle": "Part two: the work ahead"
+    },
+    {
+      "id": "pillars",
+      "layout": "pillars",
+      "title": "Three changes we propose",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "One measure",
+              "description": "Every team tracks the same number.",
+              "icon": "lucide:target"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "One owner",
+              "description": "Each decision has one accountable lead.",
+              "icon": "lucide:users"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "One rhythm",
+              "description": "A short review, every week.",
+              "icon": "lucide:calendar-check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "layout": "quote",
+      "title": "A voice from the pilot",
+      "blocks": [
+        {
+          "region": "body",
+          "quote": {
+            "text": "For the first time, the weekly review ends with a decision.",
+            "attribution": "Steering group member"
+          }
+        }
+      ]
+    },
+    {
+      "id": "stages",
+      "layout": "chevrons",
+      "title": "From request to answer in three stages",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            "Log",
+            "Answer",
+            "Close"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "Let us start with two sites",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "A named owner can start on Monday.\nhello@center-for-urban-oceans.example"
+        }
+      ]
+    }
+  ],
   "extensions": {
     "example": {
       "folder": "education",
-      "density": "medium",
       "scenario": "research-grant-pitch",
       "generatedBy": "scripts/generate-example-suite.mjs"
     }
@@ -290,70 +249,6 @@
   "catalogs": {
     "default": {
       "source": "https://www.pptx.gallery",
-      "narratives": {
-        "change-story": {
-          "name": "Change Story",
-          "summary": "A change management narrative that addresses the emotional and rational objections employees face when asked to change.",
-          "description": "A change management narrative that addresses the emotional and rational objections people face when asked to change. Establish the burning platform, explain why the timing is urgent, show the chosen path and the alternatives it was chosen over, make the stakes concrete for the organization, the team, and individuals, and close on a shared vision in which the audience is the protagonist. The tone is motivational and empathetic: it acknowledges that change is hard while building conviction. Best for organizational change, transformation announcements, restructuring communications, and all-hands meetings; typical decks run 8-15 slides.",
-          "audienceFit": [
-            "employees",
-            "team-leads",
-            "cross-functional-teams"
-          ],
-          "duration": {
-            "min": 15,
-            "max": 45
-          },
-          "tags": [
-            "change-management",
-            "transformation",
-            "internal",
-            "alignment"
-          ],
-          "beats": [
-            {
-              "id": "why-change",
-              "name": "Why Change",
-              "description": "Acknowledge the current state and the external or internal forces requiring change. Don't skip the burning platform.",
-              "instructions": "Explain why the current state cannot continue.",
-              "type": "text",
-              "layout": "two-column"
-            },
-            {
-              "id": "why-now",
-              "name": "Why Now",
-              "description": "Explain the urgency. What changes if we wait? What window is closing?",
-              "instructions": "Make the timing urgent and concrete.",
-              "type": "metric",
-              "layout": "metrics"
-            },
-            {
-              "id": "why-this-way",
-              "name": "Why This Way",
-              "description": "Show that alternatives were considered. Build trust by demonstrating thoughtful decision-making.",
-              "instructions": "Describe the proposed path and why it fits.",
-              "type": "timeline",
-              "layout": "timeline"
-            },
-            {
-              "id": "whats-at-stake",
-              "name": "What's at Stake",
-              "description": "Make consequences concrete for the organization, the team, and individuals. Avoid abstract language.",
-              "instructions": "Show the risks and rewards attached to the choice.",
-              "type": "text",
-              "layout": "two-column"
-            },
-            {
-              "id": "how-we-win-together",
-              "name": "How We Win Together",
-              "description": "Paint a shared vision of success. Make the audience the protagonist of the new story.",
-              "instructions": "Close with shared ownership and first commitments.",
-              "type": "text",
-              "layout": "list"
-            }
-          ]
-        }
-      },
       "audiences": {
         "general-public": {
           "name": "General Public",
@@ -376,28 +271,6 @@
             "public",
             "education",
             "accessible"
-          ]
-        },
-        "media": {
-          "name": "Media & Press",
-          "summary": "Journalists, analysts, and media professionals seeking newsworthy insights and quotable statistics.",
-          "description": "Journalists, analysts, and media professionals looking for newsworthy insight and quotable statistics. Make headline numbers prominent, attribute every figure clearly, design for print, and add embargo notes when needed. Moderate chart density; 8-12 slides in press-kit format.",
-          "seniority": "mixed",
-          "technicalFluency": "medium",
-          "decisionPower": "informational",
-          "attentionBudgetMinutes": 20,
-          "recommendedNarratives": [
-            "what-so-what-now-what",
-            "pyramid-principle"
-          ],
-          "recommendedTones": [
-            "authoritative",
-            "formal"
-          ],
-          "tags": [
-            "external",
-            "press",
-            "analyst"
           ]
         }
       },
@@ -525,86 +398,6 @@
           ]
         }
       },
-      "colorSchemes": {
-        "vibes": {
-          "name": "Vibes",
-          "accent1": "#4720CF",
-          "accent2": "#739B24",
-          "accent3": "#982AC8",
-          "accent4": "#D17816",
-          "accent5": "#6B6861",
-          "accent6": "#21A279",
-          "dark1": "#302E37",
-          "dark2": "#383449",
-          "followedHyperlink": "#982AC8",
-          "hyperlink": "#4720CF",
-          "light1": "#F8F7FA",
-          "light2": "#EBE9F1",
-          "summary": "Expressive purple, green, and orange accents for creative decks.",
-          "description": "A vibrant mixed-accent scheme for presentations that need personality, motion, and visual variety.",
-          "tags": [
-            "creative",
-            "playful",
-            "vibrant",
-            "expressive",
-            "distinctive"
-          ]
-        },
-        "night": {
-          "name": "Night",
-          "accent1": "#D2C829",
-          "accent2": "#8F8F4A",
-          "accent3": "#BBB5AB",
-          "accent4": "#908B83",
-          "accent5": "#ACB49C",
-          "accent6": "#595C14",
-          "dark1": "#1D1B18",
-          "dark2": "#35312B",
-          "followedHyperlink": "#BBB5AB",
-          "hyperlink": "#D2C829",
-          "light1": "#F2EEE7",
-          "light2": "#D8D1C4",
-          "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
-          "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
-          "tags": [
-            "dark",
-            "focused",
-            "modern",
-            "calm",
-            "low-light"
-          ]
-        }
-      },
-      "fontSchemes": {
-        "times-new-roman": {
-          "name": "Times New Roman",
-          "app": "powerpoint",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Times New Roman",
-          "minor": "Times New Roman",
-          "textSample": "Classic newspaper look",
-          "type": "serif",
-          "description": "Times New Roman is a serif OPF font scheme for Latin presentations, using Times New Roman for both headings and body text."
-        },
-        "redhat": {
-          "name": "Red Hat Display and Red Hat Text",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Red Hat Display",
-          "minor": "Red Hat Text",
-          "textSample": "One family, two sizes",
-          "type": "sans-serif",
-          "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
-          "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
-          "tags": [
-            "latin",
-            "sans-heading",
-            "sans-body",
-            "one-family"
-          ]
-        }
-      },
       "layouts": {
         "cover": {
           "name": "Cover",
@@ -640,11 +433,11 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           }
         },
-        "text": {
-          "name": "Text",
-          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+        "agenda": {
+          "name": "Agenda",
+          "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
           "direction": "column",
           "regions": [
@@ -654,26 +447,28 @@
             {
               "name": "body",
               "accepts": [
-                "text",
                 "list",
-                "quote",
-                "code",
-                "group"
+                "text"
               ],
-              "flow": "auto"
+              "flow": "column",
+              "arrangement": "numbered",
+              "anchor": "middle"
             }
           ],
-          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
+          "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/agenda.svg"
           }
         },
-        "chart": {
-          "name": "Chart",
-          "summary": "One to six charts, with an optional note.",
+        "metrics": {
+          "name": "Metrics",
+          "summary": "One to six headline numbers, with an optional note.",
           "tags": [
-            "Visuals"
+            "Numbers"
           ],
+          "design": {
+            "contentAlignment": "center"
+          },
           "direction": "column",
           "regions": [
             {
@@ -682,30 +477,31 @@
             {
               "name": "body",
               "accepts": [
-                "chart",
-                "group",
-                "diagram"
+                "metric",
+                "group"
               ],
-              "flow": "grid"
+              "flow": "grid",
+              "anchor": "middle"
             },
             {
               "name": "aside",
               "size": "auto",
               "accepts": [
-                "text"
+                "text",
+                "list"
               ],
               "role": "supporting",
               "max": 1
             }
           ],
-          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "description": "Highlight a small set of important numbers. Give each number a label and the context needed to interpret it.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/metrics.svg"
           }
         },
-        "table-beside": {
-          "name": "Table beside",
-          "summary": "A table with commentary beside it.",
+        "chart-beside": {
+          "name": "Chart beside",
+          "summary": "A chart with the takeaway beside it.",
           "tags": [
             "Visuals"
           ],
@@ -721,7 +517,8 @@
                   "name": "body",
                   "size": 3,
                   "accepts": [
-                    "table"
+                    "chart",
+                    "diagram"
                   ],
                   "max": 1
                 },
@@ -732,22 +529,145 @@
                     "text",
                     "list",
                     "metric",
-                    "quote"
+                    "quote",
+                    "chart"
                   ],
                   "role": "supporting",
-                  "flow": "column"
+                  "flow": "column",
+                  "anchor": "middle"
                 }
               ]
             }
           ],
-          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
+          "description": "Pair a chart with an explanation of its result. Keep the text focused on the pattern or decision supported by the data.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
           }
         },
-        "timeline": {
-          "name": "Timeline",
-          "summary": "Dated events or a roadmap along one axis, with optional notes.",
+        "table": {
+          "name": "Table",
+          "summary": "A table across the slide, with an optional note.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "table"
+              ],
+              "flow": "column"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Present structured data that benefits from precise comparison. Use clear row and column headings and concise cell content.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/table.svg"
+          }
+        },
+        "section": {
+          "name": "Section",
+          "summary": "A divider between parts: the section title and an optional subtitle.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "accent1"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title",
+              "size": 1,
+              "anchor": "bottom",
+              "rule": true
+            }
+          ],
+          "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
+          }
+        },
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "metric",
+                "image",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
+          }
+        },
+        "quote": {
+          "name": "Quote",
+          "summary": "One or more quotations with attribution and photo.",
+          "tags": [
+            "Text"
+          ],
+          "design": {
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "quote",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Highlight a quotation and its source. Use the attribution to explain who said it and why their perspective matters.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/quote.svg"
+          }
+        },
+        "chevrons": {
+          "name": "Chevrons",
+          "summary": "Stages in order, as a row of chevrons.",
           "tags": [
             "Groups of items"
           ],
@@ -757,63 +677,124 @@
               "name": "title"
             },
             {
-              "name": "lead",
-              "size": "auto",
-              "accepts": [
-                "text"
-              ],
-              "role": "supporting",
-              "max": 1
-            },
-            {
               "name": "body",
               "accepts": [
-                "timeline",
-                "diagram"
+                "list"
               ],
-              "flow": "column"
-            },
-            {
-              "name": "aside",
-              "size": "auto",
-              "accepts": [
-                "text",
-                "list",
-                "metric"
-              ],
-              "role": "supporting",
-              "flow": "auto"
+              "max": 1,
+              "arrangement": "chevrons"
             }
           ],
-          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
+          "description": "Show 1 to 8 stages that follow one another, each leading into the next. Write one short list entry per stage, in order; a word or two reads best inside a chevron.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chevrons.svg"
           }
         },
-        "list": {
-          "name": "List",
-          "summary": "Bulleted or numbered points; one long list flows into columns.",
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
           "direction": "column",
+          "anchor": "bottom",
           "regions": [
             {
-              "name": "title"
+              "name": "title",
+              "rule": true
             },
             {
               "name": "body",
+              "size": "auto",
               "accepts": [
-                "list",
                 "text",
-                "group"
+                "list",
+                "image"
               ],
+              "role": "supporting",
               "flow": "auto"
             }
           ],
-          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          }
+        }
+      },
+      "colorSchemes": {
+        "night": {
+          "name": "Night",
+          "accent1": "#D2C829",
+          "accent2": "#8F8F4A",
+          "accent3": "#BBB5AB",
+          "accent4": "#908B83",
+          "accent5": "#ACB49C",
+          "accent6": "#595C14",
+          "dark1": "#1D1B18",
+          "dark2": "#35312B",
+          "followedHyperlink": "#BBB5AB",
+          "hyperlink": "#D2C829",
+          "light1": "#F2EEE7",
+          "light2": "#D8D1C4",
+          "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
+          "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
+          "tags": [
+            "dark",
+            "focused",
+            "modern",
+            "calm",
+            "low-light"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "redhat": {
+          "name": "Red Hat Display and Red Hat Text",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Red Hat Display",
+          "minor": "Red Hat Text",
+          "textSample": "One family, two sizes",
+          "type": "sans-serif",
+          "summary": "The Red Hat family: a display cut for headings and a text cut for body.",
+          "description": "Red Hat Display has tighter spacing for large sizes, and Red Hat Text is spaced and drawn for reading at body size.",
+          "tags": [
+            "latin",
+            "sans-heading",
+            "sans-body",
+            "one-family"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "calendar-check": "M8 2v3M16 2v3M5 3H19A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3ZM3 9h18M9 15l2 2 4-4",
+            "target": "M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12ZM6 12A6 6 0 1 0 18 12A6 6 0 1 0 6 12ZM10 12A2 2 0 1 0 14 12A2 2 0 1 0 10 12Z",
+            "users": "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87M5 7A4 4 0 1 0 13 7A4 4 0 1 0 5 7Z"
           }
         }
       }

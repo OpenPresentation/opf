@@ -1,275 +1,263 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Vaccination Outreach Briefing",
-  "description": "Vaccination Outreach Briefing is a fictional OPF example for public health teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
-  "filename": "vaccination-outreach-briefing",
-  "language": "en-GB",
+  "description": "A fictional 10-slide deck for County Health Alliance (Public health) in the gazette theme. It names the theme and a layout per slide and sets no other design key.",
+  "language": "en-US",
   "audience": [
-    "all-hands",
-    {
-      "id": "engineering-team",
-      "attentionBudgetMinutes": 29,
-      "technicalFluency": "medium",
-      "decisionPower": "decision-maker",
-      "recommendedNarratives": [
-        "golden-circle"
-      ],
-      "recommendedTones": [
-        "conversational"
-      ]
-    }
+    "all-hands"
   ],
-  "purpose": {
-    "id": "educate",
-    "outcome": "Increase booster uptake in neighborhoods with low access",
-    "successCriteria": [
-      "The audience can state the decision in one sentence.",
-      "The owner and next checkpoint are explicit."
-    ]
-  },
-  "tone": {
-    "id": "conversational",
-    "voiceCues": [
-      "Make the decision visible.",
-      "Use concrete operating language."
-    ],
-    "avoid": [
-      "Do not bury the ask.",
-      "Do not over-explain obvious context."
-    ]
-  },
-  "narrative": "golden-circle",
-  "design": {
-    "theme": "gazette",
-    "colorScheme": {
-      "id": "luxury",
-      "primary": "#7EB3CF",
-      "secondary": "#A7ADB6",
-      "accent": "#F8FAFC",
-      "background": "#0F172A",
-      "text": "#F8FAFC",
-      "dark1": "#0F172A",
-      "dark2": "#334155",
-      "light1": "#FFFFFF",
-      "light2": "#F8FAFC"
-    },
-    "fontScheme": {
-      "id": "poppins",
-      "heading": "Aptos Display",
-      "body": "Aptos",
-      "code": "Consolas"
-    },
-    "dimensions": "a4",
-    "background": "dark1",
-    "titleAlignment": "end",
-    "contentBox": false,
-    "imageFit": "contain",
-    "listBullet": "image"
-  },
-  "slides": [
-    {
-      "id": "s1",
-      "section": "Opening",
-      "layout": "cover",
-      "tag": "Public health",
-      "title": "Vaccination Outreach Briefing",
-      "subtitle": "County Health Alliance Public health",
-      "notes": "Open by naming the decision: Increase booster uptake in neighborhoods with low access."
-    },
-    {
-      "id": "s2",
-      "section": "Context",
-      "layout": "text",
-      "title": "Why This Matters",
-      "text": [
-        "County Health Alliance should focus the next cycle on ",
-        {
-          "text": "increase booster uptake in neighborhoods with low access",
-          "bold": true,
-          "color": "#7EB3CF"
-        },
-        " while making the operating tradeoffs clear to public health stakeholders."
-      ]
-    },
-    {
-      "id": "s3",
-      "section": "Evidence",
-      "layout": "chart",
-      "title": "Signal Trend",
-      "type": "chart",
-      "chart": {
-        "type": "histogram",
-        "data": {
-          "columns": [
-            "Quarter",
-            "Current"
-          ],
-          "rows": [
-            [
-              "Q1",
-              26
-            ],
-            [
-              "Q2",
-              30
-            ],
-            [
-              "Q3",
-              33
-            ],
-            [
-              "Q4",
-              37
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "s4",
-      "section": "Options",
-      "layout": "table-beside",
-      "title": "Decision Options",
-      "table": {
-        "columns": [
-          "Workstream",
-          "Owner",
-          "Status",
-          "Decision"
-        ],
-        "rows": [
-          [
-            "Public health",
-            "Program lead",
-            "At risk",
-            "Continue"
-          ],
-          [
-            "Data and reporting",
-            "Analytics",
-            "On track",
-            "Tighten metric definitions"
-          ],
-          [
-            "Field adoption",
-            "Operations",
-            "Watch",
-            "Add weekly office hours"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "s5",
-      "section": "Plan",
-      "layout": "timeline",
-      "title": "Execution Timeline",
-      "type": "timeline",
-      "timeline": {
-        "name": "Public health execution path",
-        "description": "Major milestones for County Health Alliance.",
-        "events": [
-          {
-            "when": "Oct",
-            "what": "Baseline",
-            "description": "Confirm current state, owners, and constraints."
-          },
-          {
-            "when": "May",
-            "what": "Pilot",
-            "description": "Run a narrow pilot with visible success criteria."
-          },
-          {
-            "when": "Jun",
-            "what": "Scale",
-            "description": "Expand the approach after risk review."
-          },
-          {
-            "when": "Jul",
-            "what": "Embed",
-            "description": "Move reporting and routines into steady-state operations."
-          }
-        ]
-      }
-    },
-    {
-      "id": "s6",
-      "section": "Close",
-      "layout": "list",
-      "title": "The Ask",
-      "bullets": [
-        {
-          "text": "Approve the next milestone for increase booster uptake in neighborhoods with low access.",
-          "level": 0
-        },
-        {
-          "text": "Assign an executive sponsor and one accountable owner.",
-          "level": 0
-        },
-        {
-          "text": "Review progress in the next operating meeting.",
-          "level": 0
-        }
-      ]
-    }
-  ],
+  "purpose": "educate",
+  "tone": "conversational",
   "organization": {
     "id": "county-health-alliance",
     "name": "County Health Alliance",
-    "legalName": "County Health Alliance",
-    "logo": "asset:brand-logo",
-    "domain": "county-health-alliance.example",
-    "email": "hello@county-health-alliance.example",
-    "phone": "+15551000065",
-    "tagline": "Increase booster uptake in neighborhoods with low access",
-    "role": "primary",
-    "socials": {
-      "mastodon": "@county-health-alliance",
-      "x": "https://x.example/county-health-alliance"
-    }
+    "domain": "county-health-alliance.example"
   },
-  "speaker": {
-    "id": "speaker",
-    "name": "Maya Chen",
-    "title": "Program Sponsor",
-    "organization": "county-health-alliance",
-    "bio": "Leads public health planning for County Health Alliance.",
-    "socials": {
-      "mastodon": "@county-health-alliance-speaker"
-    }
-  },
-  "author": "OPF Example Generator",
   "takeaway": "Increase booster uptake in neighborhoods with low access",
-  "duration": 23,
-  "tags": [
-    "government",
-    "public-health",
-    "educate",
-    "conversational",
-    "medium"
-  ],
-  "assets": {
-    "brand-logo": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAEMElEQVR42u3dsWobSRzA4aTZ5gqVauwrnE7gIlW2DfsKBncOCD+AMRicVl3qpHEIKV24u+KmVG9xQs2WVyUQP0CqVLoMLCYERJC9o53LfB/8awtr98euVpp58gQAAAAAAAAAAAAAAAAGUYX2eRXaD1VoP1WhXSecr1Vo59//ztR/HcghfmeJo7dp/q5C+4d3ABgqfq8Git99BL0LwBDxe1qF9svAAVy7HQaGCOBxBvGLM/duQEGaenHQ1ItZUy/mTb1YbTnLpl7cNPXi5JEBfJNJAL86IqCc+J039WLd09w29eLwgQF8l0kA144KEL+HzuemXuwLIJD7be860VwLIJBzAGcJAxhnTwCBXAM4TxzAIwEEcg3gKnEATwUQEEABBARQADcZjScXo/Hkn9F48m00nqyN+R/Pt+5YvhBAAfxV+J51B4sTx/yOE4/tZwIogJsCKH7mt4+gAArgptteJ4gpYS4EUABd/RlXgQIogF0APfAwxTwYEUAB/DmATgxTzAigALoCNK4ABVAAfQZofAYogJ4COzGMp8CDBHCZOIBTAXQVaEyu3wO8SRzAlwLolyBG/HL9JchJwvjdbft6/BbYb4GN3wLvOoK3iQJ4JoBA7gE87Pbw6DN+Vw95LQIIDBHB/biHRx+3vQ+58vshgG8FEBgqhHtxGfv49ZUtZ7rtA48NAXydSQA/ORqAnapC+yKTAH7wbgBDRPCvDAL43DsBDBHAP6vQ/jtg/M68C8DQEdz1leCXKrSv/PeBXEL4onsw8rb7ikyKeVOF9rgK7VP/cQAAAAAAgJ6NxpN6NJ5cjsaT96Px5KMpYt5373ntDKDk+B2LQfFz7Eyg1Cs/ATAfXQlSYgAvnfimm0tnBKUF0Gd+5v4zQWcEpQXQiW/uxxmBK0DjCpDdq0K7V4X2qArt6ZYzrUL7clevMy6+2i3Cuu3CrXGx1z2fARqfAfJj+Par0F73sKLKXcrlpOJy+92y+49duj8u/7+fSQA9BTaeAg8Yv8MqtJ97XlrqKkH8rnreuCluBHWYSQR9D9D4HuBAAbzNfWHR7sovxdadtxndCvsliF+CsOP4nSRcYPSuxwDeJdzA/cSRAGUG8CbxKsuPfjDSPfBYJ5wbRwKUGcBl4gBOewjgNHEAl44EKDOAq8QBPO0hgKeJA7hyJIAACiAggAIICKAAAgIogIAACiAggAIICKAAAgIogIAACiAggAIICKAAAhkGcJ44gEc9BPAocQDnjgQoM4CzxAF89P4bcQ+PxAGcORKgzAAeJIzfdV+vs9vDI1UADxwJUG4EzxPEL+4x0tumQ3EDo24Pj77jd+4IABHsM4Jxj5HeNxuKGxjFPTzED0h1OzzrHoystpxlt7x+8v014h4ecRn7uJJzfIK75czjZ35uewEAAAAAAAAAAAAAAAAAAAAAAADoyX+o6lY8pER03gAAAABJRU5ErkJggg==",
-      "alt": "County Health Alliance logo",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
-    },
-    "demo-video": {
-      "src": "./media/county-health-alliance-demo.mp4",
-      "title": "Public health walkthrough",
-      "mediaType": "video/mp4"
-    },
-    "metric-data": {
-      "src": "./data/vaccination-outreach-briefing.csv",
-      "mediaType": "text/csv",
-      "title": "Vaccination Outreach Briefing data"
-    }
+  "design": {
+    "theme": "gazette"
   },
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover",
+      "title": "Vaccination Outreach Briefing",
+      "subtitle": "County Health Alliance, second-half plan",
+      "notes": "Open by naming the decision: increase booster uptake in neighborhoods with low access."
+    },
+    {
+      "id": "agenda",
+      "layout": "agenda",
+      "title": "In the next twenty minutes",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "The situation",
+              "description": "The figures so far."
+            },
+            {
+              "text": "The plan",
+              "description": "What changes, and when."
+            },
+            {
+              "text": "The decision",
+              "description": "What we ask of you."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scorecard",
+      "layout": "scorecard",
+      "title": "The scorecard after one quarter",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "$1.3M",
+            "label": "Savings found so far",
+            "description": "Close to target"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "2,905",
+            "label": "Cases handled in the pilot",
+            "description": "Target met"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "80%",
+            "label": "Adoption after sixty days",
+            "description": "Ahead of target"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chart",
+      "layout": "chart-beside",
+      "title": "Results passed the plan in April",
+      "blocks": [
+        {
+          "chart": {
+            "type": "line",
+            "data": {
+              "columns": [
+                "Month",
+                "Plan",
+                "Actual"
+              ],
+              "rows": [
+                [
+                  "Jan",
+                  55,
+                  46
+                ],
+                [
+                  "Feb",
+                  59,
+                  53
+                ],
+                [
+                  "Mar",
+                  63,
+                  61
+                ],
+                [
+                  "Apr",
+                  67,
+                  70
+                ],
+                [
+                  "May",
+                  71,
+                  78
+                ],
+                [
+                  "Jun",
+                  75,
+                  86
+                ]
+              ]
+            },
+            "highlight": {
+              "series": [
+                "Actual"
+              ]
+            },
+            "alt": "Two lines from January to June, plan and actual. Actual starts below plan, crosses it in April and ends well above it in June."
+          }
+        },
+        {
+          "text": "A slow start, then three straight months above plan."
+        }
+      ],
+      "notes": "Say the title, then point at the highlighted marks."
+    },
+    {
+      "id": "comparison",
+      "layout": "comparison",
+      "title": "Two ways to start",
+      "blocks": [
+        {
+          "region": "first",
+          "text": "Two sites\nLow cost, a clean baseline, one quarter."
+        },
+        {
+          "region": "second",
+          "text": "Every site\nWider reach, harder to compare, three quarters."
+        },
+        {
+          "region": "aside",
+          "text": "We recommend two sites first."
+        }
+      ]
+    },
+    {
+      "id": "part-two",
+      "layout": "section",
+      "title": "The plan",
+      "subtitle": "Part two: what we will do"
+    },
+    {
+      "id": "pillars",
+      "layout": "pillars",
+      "title": "Three changes we propose",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "One measure",
+              "description": "Every team tracks the same number.",
+              "icon": "lucide:target"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "One owner",
+              "description": "Each decision has one accountable lead.",
+              "icon": "lucide:users"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "One rhythm",
+              "description": "A short review, every week.",
+              "icon": "lucide:calendar-check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "layout": "quote",
+      "title": "What we heard",
+      "blocks": [
+        {
+          "region": "body",
+          "quote": {
+            "text": "The new routine takes ten minutes, and it saves me most of a morning.",
+            "attribution": "Team supervisor, first pilot site"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dates",
+      "layout": "timeline",
+      "title": "The next twelve months",
+      "blocks": [
+        {
+          "timeline": {
+            "events": [
+              {
+                "when": "Q1",
+                "what": "Baseline and pilot"
+              },
+              {
+                "when": "Q2",
+                "what": "Review and decision"
+              },
+              {
+                "when": "Q3",
+                "what": "Rollout to all sites"
+              },
+              {
+                "when": "Q4",
+                "what": "Handover to operations"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "Name one owner this week",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "Two sites are ready to begin next month.\nhello@county-health-alliance.example"
+        }
+      ]
+    }
+  ],
   "extensions": {
     "example": {
       "folder": "government",
-      "density": "medium",
       "scenario": "vaccination-outreach-briefing",
       "generatedBy": "scripts/generate-example-suite.mjs"
     }
@@ -277,56 +265,6 @@
   "catalogs": {
     "default": {
       "source": "https://www.pptx.gallery",
-      "narratives": {
-        "golden-circle": {
-          "name": "Golden Circle (Why / How / What)",
-          "summary": "Simon Sinek's keynote arc: lead with belief, follow with method, finish with proof. Best for brand stories, mission-driven keynotes, and any deck where the audience needs to feel why before they can evaluate what.",
-          "audienceFit": [
-            "customers",
-            "employees",
-            "general-audience",
-            "press"
-          ],
-          "duration": {
-            "min": 10,
-            "max": 30
-          },
-          "tags": [
-            "keynote",
-            "brand",
-            "mission",
-            "sinek"
-          ],
-          "beats": [
-            {
-              "id": "why",
-              "name": "Why",
-              "description": "Open with the belief or purpose that animates the work. Why does this exist, and why should anyone care beyond commerce? State it plainly and emotionally — the why is meant to be felt before it is understood."
-            },
-            {
-              "id": "how",
-              "name": "How",
-              "description": "Translate the belief into the principles that guide how you operate. The values, decisions, and trade-offs that make your approach distinctive. The 'how' is what people who share your why recognize as familiar."
-            },
-            {
-              "id": "what",
-              "name": "What",
-              "description": "Show the products, services, or outputs that the why and how produce. Concrete examples, not abstractions. The what is the artifact of the belief — proof that the why is more than rhetoric."
-            },
-            {
-              "id": "proof",
-              "name": "Proof",
-              "description": "Demonstrate the impact in lives, customers, or outcomes. Stories beat statistics here; specific people and moments earn the audience's belief better than aggregate numbers. End with proof that what you do works because of why you do it."
-            },
-            {
-              "id": "invitation",
-              "name": "Invitation",
-              "description": "Close by inviting the audience to share the belief — to buy, build, join, or evangelize. The strongest invitations don't argue; they assume alignment and offer a way in.",
-              "layout": "statement"
-            }
-          ]
-        }
-      },
       "audiences": {
         "all-hands": {
           "name": "All Hands",
@@ -352,31 +290,6 @@
           "tags": [
             "internal",
             "company-wide"
-          ]
-        },
-        "engineering-team": {
-          "name": "Engineering Team",
-          "summary": "Practitioners building the system; they want depth, mechanism, and tradeoffs.",
-          "description": "Engineers tune out generalities and tune in to specifics. Show benchmarks with conditions, architecture diagrams with constraints, and tradeoffs you actually considered. Internal jargon is fine — assume the room shares it. Leave room for questions; engineering audiences engage best when they can poke at the proposal.",
-          "seniority": "ic",
-          "technicalFluency": "high",
-          "decisionPower": "advisory",
-          "attentionBudgetMinutes": 45,
-          "recommendedNarratives": [
-            "status-update",
-            "challenge-resolution",
-            "innovation",
-            "weekly-progress"
-          ],
-          "recommendedTones": [
-            "technical",
-            "casual",
-            "conversational"
-          ],
-          "tags": [
-            "internal",
-            "engineering",
-            "practitioner"
           ]
         }
       },
@@ -494,86 +407,6 @@
           ]
         }
       },
-      "colorSchemes": {
-        "luxury": {
-          "name": "Luxury",
-          "accent1": "#7B661D",
-          "accent2": "#D1724D",
-          "accent3": "#922138",
-          "accent4": "#649492",
-          "accent5": "#2C584E",
-          "accent6": "#72909E",
-          "dark1": "#322E29",
-          "dark2": "#203B35",
-          "followedHyperlink": "#922138",
-          "hyperlink": "#7B661D",
-          "light1": "#F9F6F2",
-          "light2": "#EEE8DF",
-          "summary": "Muted metallic and deep tones for premium, high-stakes decks.",
-          "description": "A restrained luxury palette with gold, terracotta, dark green, and blue-gray support for premium narratives.",
-          "tags": [
-            "luxury",
-            "premium",
-            "sophisticated",
-            "grounded",
-            "exclusive"
-          ]
-        },
-        "gazette": {
-          "name": "Gazette",
-          "accent1": "#A04436",
-          "accent2": "#AE7F3A",
-          "accent3": "#695340",
-          "accent4": "#7C8B6D",
-          "accent5": "#875F48",
-          "accent6": "#A28169",
-          "dark1": "#44372E",
-          "dark2": "#283721",
-          "followedHyperlink": "#695340",
-          "hyperlink": "#A04436",
-          "light1": "#F6EFE2",
-          "light2": "#EDE0C8",
-          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
-          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
-          "tags": [
-            "editorial",
-            "warm",
-            "classic",
-            "narrative",
-            "print"
-          ]
-        }
-      },
-      "fontSchemes": {
-        "poppins": {
-          "name": "Poppins",
-          "app": "google-slides",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Poppins",
-          "minor": "Poppins",
-          "textSample": "Clean and readable",
-          "type": "sans-serif",
-          "description": "Poppins is a sans serif OPF font scheme for Latin presentations, using Poppins for both headings and body text."
-        },
-        "lora-figtree": {
-          "name": "Lora and Figtree",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Lora",
-          "minor": "Figtree",
-          "textSample": "A story worth telling",
-          "type": "serif",
-          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
-          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
-          "tags": [
-            "latin",
-            "serif-heading",
-            "sans-body",
-            "warm"
-          ]
-        }
-      },
       "layouts": {
         "cover": {
           "name": "Cover",
@@ -609,11 +442,11 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           }
         },
-        "text": {
-          "name": "Text",
-          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+        "agenda": {
+          "name": "Agenda",
+          "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
           "direction": "column",
           "regions": [
@@ -623,58 +456,54 @@
             {
               "name": "body",
               "accepts": [
-                "text",
                 "list",
-                "quote",
-                "code",
-                "group"
-              ],
-              "flow": "auto"
-            }
-          ],
-          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
-          }
-        },
-        "chart": {
-          "name": "Chart",
-          "summary": "One to six charts, with an optional note.",
-          "tags": [
-            "Visuals"
-          ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "name": "body",
-              "accepts": [
-                "chart",
-                "group",
-                "diagram"
-              ],
-              "flow": "grid"
-            },
-            {
-              "name": "aside",
-              "size": "auto",
-              "accepts": [
                 "text"
               ],
-              "role": "supporting",
-              "max": 1
+              "flow": "column",
+              "arrangement": "numbered",
+              "anchor": "middle"
             }
           ],
-          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/agenda.svg"
           }
         },
-        "table-beside": {
-          "name": "Table beside",
-          "summary": "A table with commentary beside it.",
+        "scorecard": {
+          "name": "Scorecard",
+          "summary": "Headline measures with their targets and status.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "contentBox": true
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "metric",
+                "text",
+                "list",
+                "group"
+              ],
+              "flow": "grid",
+              "metrics": "tile"
+            }
+          ],
+          "description": "Summarize performance across comparable measures. State the criteria consistently so the audience can assess the result.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/scorecard.svg"
+          }
+        },
+        "chart-beside": {
+          "name": "Chart beside",
+          "summary": "A chart with the takeaway beside it.",
           "tags": [
             "Visuals"
           ],
@@ -690,7 +519,8 @@
                   "name": "body",
                   "size": 3,
                   "accepts": [
-                    "table"
+                    "chart",
+                    "diagram"
                   ],
                   "max": 1
                 },
@@ -701,17 +531,170 @@
                     "text",
                     "list",
                     "metric",
-                    "quote"
+                    "quote",
+                    "chart"
                   ],
                   "role": "supporting",
-                  "flow": "column"
+                  "flow": "column",
+                  "anchor": "middle"
                 }
               ]
             }
           ],
-          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
+          "description": "Pair a chart with an explanation of its result. Keep the text focused on the pattern or decision supported by the data.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
+          }
+        },
+        "comparison": {
+          "name": "Comparison",
+          "summary": "Two options side by side (before and after, pros and cons, us and them), with an optional verdict.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": false
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "size": "auto",
+              "regions": [
+                {
+                  "name": "first",
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "image",
+                    "chart",
+                    "table",
+                    "group",
+                    "diagram"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "second",
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "image",
+                    "chart",
+                    "table",
+                    "group",
+                    "diagram"
+                  ],
+                  "max": 1
+                }
+              ]
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Compare alternatives using parallel information. Keep the same criteria and level of detail for every option.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/comparison.svg"
+          }
+        },
+        "section": {
+          "name": "Section",
+          "summary": "A divider between parts: the section title and an optional subtitle.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "accent1"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title",
+              "size": 1,
+              "anchor": "bottom",
+              "rule": true
+            }
+          ],
+          "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
+          }
+        },
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "metric",
+                "image",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
+          }
+        },
+        "quote": {
+          "name": "Quote",
+          "summary": "One or more quotations with attribution and photo.",
+          "tags": [
+            "Text"
+          ],
+          "design": {
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "quote",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Highlight a quotation and its source. Use the attribution to explain who said it and why their perspective matters.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/quote.svg"
           }
         },
         "timeline": {
@@ -759,30 +742,111 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
           }
         },
-        "list": {
-          "name": "List",
-          "summary": "Bulleted or numbered points; one long list flows into columns.",
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
           "direction": "column",
+          "anchor": "bottom",
           "regions": [
             {
-              "name": "title"
+              "name": "title",
+              "rule": true
             },
             {
               "name": "body",
+              "size": "auto",
               "accepts": [
-                "list",
                 "text",
-                "group"
+                "list",
+                "image"
               ],
+              "role": "supporting",
               "flow": "auto"
             }
           ],
-          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          }
+        }
+      },
+      "colorSchemes": {
+        "gazette": {
+          "name": "Gazette",
+          "accent1": "#A04436",
+          "accent2": "#AE7F3A",
+          "accent3": "#695340",
+          "accent4": "#7C8B6D",
+          "accent5": "#875F48",
+          "accent6": "#A28169",
+          "dark1": "#44372E",
+          "dark2": "#283721",
+          "followedHyperlink": "#695340",
+          "hyperlink": "#A04436",
+          "light1": "#F6EFE2",
+          "light2": "#EDE0C8",
+          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
+          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
+          "tags": [
+            "editorial",
+            "warm",
+            "classic",
+            "narrative",
+            "print"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "lora-figtree": {
+          "name": "Lora and Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Lora",
+          "minor": "Figtree",
+          "textSample": "A story worth telling",
+          "type": "serif",
+          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
+          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
+          "tags": [
+            "latin",
+            "serif-heading",
+            "sans-body",
+            "warm"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "calendar-check": "M8 2v3M16 2v3M5 3H19A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3ZM3 9h18M9 15l2 2 4-4",
+            "target": "M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12ZM6 12A6 6 0 1 0 18 12A6 6 0 1 0 6 12ZM10 12A2 2 0 1 0 14 12A2 2 0 1 0 10 12Z",
+            "users": "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87M5 7A4 4 0 1 0 13 7A4 4 0 1 0 5 7Z"
           }
         }
       }

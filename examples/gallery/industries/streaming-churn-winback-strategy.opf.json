@@ -1,296 +1,246 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Streaming Churn Winback Strategy",
-  "description": "Streaming Churn Winback Strategy is a fictional OPF example for media and entertainment teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
-  "filename": "streaming-churn-winback-strategy",
-  "language": "en-GB",
+  "description": "A fictional 10-slide deck for Signalhouse Media (Media and entertainment) in the gazette theme. It names the theme and a layout per slide and sets no other design key.",
+  "language": "en-US",
   "audience": [
-    "engineering-team",
-    {
-      "id": "investor",
-      "attentionBudgetMinutes": 23,
-      "technicalFluency": "medium",
-      "decisionPower": "decision-maker",
-      "recommendedNarratives": [
-        "change-story"
-      ],
-      "recommendedTones": [
-        "persuasive"
-      ]
-    }
+    "engineering-team"
   ],
-  "purpose": {
-    "id": "pitch",
-    "outcome": "Reverse premium subscriber churn with better lifecycle moments",
-    "successCriteria": [
-      "The audience can state the decision in one sentence.",
-      "The owner and next checkpoint are explicit."
-    ]
-  },
-  "tone": {
-    "id": "persuasive",
-    "voiceCues": [
-      "Make the decision visible.",
-      "Use concrete operating language."
-    ],
-    "avoid": [
-      "Do not bury the ask.",
-      "Do not over-explain obvious context."
-    ]
-  },
-  "narrative": "change-story",
-  "design": {
-    "theme": "gazette",
-    "colorScheme": {
-      "id": "corporate-blue",
-      "primary": "#035B8C",
-      "secondary": "#334155",
-      "accent": "#545556",
-      "background": "#FFFFFF",
-      "text": "#0F172A",
-      "dark1": "#0F172A",
-      "dark2": "#334155",
-      "light1": "#FFFFFF",
-      "light2": "#F8FAFC"
-    },
-    "fontScheme": {
-      "id": "consolas",
-      "heading": "Aptos Display",
-      "body": "Aptos",
-      "code": "Consolas"
-    },
-    "dimensions": "a4",
-    "background": {
-      "type": "gradient",
-      "gradient": {
-        "angle": 35,
-        "stops": [
-          {
-            "color": "#E6F0F6",
-            "position": 0
-          },
-          {
-            "color": "#FCFDFE",
-            "position": 1
-          }
-        ]
-      },
-      "opacity": 0.94
-    },
-    "titleAlignment": "end",
-    "contentBox": false,
-    "imageFit": "contain",
-    "listBullet": "image"
-  },
-  "slides": [
-    {
-      "id": "s1",
-      "section": "Opening",
-      "layout": "cover",
-      "tag": "Media and entertainment",
-      "title": "Streaming Churn Winback Strategy",
-      "subtitle": "Signalhouse Media Media and entertainment",
-      "notes": "Open by naming the decision: Reverse premium subscriber churn with better lifecycle moments."
-    },
-    {
-      "id": "s2",
-      "section": "Context",
-      "layout": "text",
-      "title": "Why This Matters",
-      "text": [
-        "Signalhouse Media should focus the next cycle on ",
-        {
-          "text": "reverse premium subscriber churn with better lifecycle moments",
-          "bold": true,
-          "color": "#035B8C"
-        },
-        " while making the operating tradeoffs clear to media and entertainment stakeholders."
-      ]
-    },
-    {
-      "id": "s3",
-      "section": "Evidence",
-      "layout": "chart",
-      "title": "Signal Trend",
-      "type": "chart",
-      "chart": {
-        "type": "box-and-whisker",
-        "data": {
-          "columns": [
-            "Quarter",
-            "Current",
-            "Baseline"
-          ],
-          "rows": [
-            [
-              "Q1",
-              17,
-              14
-            ],
-            [
-              "Q2",
-              21,
-              16
-            ],
-            [
-              "Q3",
-              24,
-              18
-            ],
-            [
-              "Q4",
-              28,
-              20
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "s4",
-      "section": "Options",
-      "layout": "table-beside",
-      "title": "Decision Options",
-      "table": {
-        "columns": [
-          "Workstream",
-          "Owner",
-          "Status",
-          "Decision"
-        ],
-        "rows": [
-          [
-            "Media and entertainment",
-            "Program lead",
-            "At risk",
-            "Continue"
-          ],
-          [
-            "Data and reporting",
-            "Analytics",
-            "On track",
-            "Tighten metric definitions"
-          ],
-          [
-            "Field adoption",
-            "Operations",
-            "Watch",
-            "Add weekly office hours"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "s5",
-      "section": "Plan",
-      "layout": "timeline",
-      "title": "Execution Timeline",
-      "type": "timeline",
-      "timeline": {
-        "name": "Media and entertainment execution path",
-        "description": "Major milestones for Signalhouse Media.",
-        "events": [
-          {
-            "when": "Oct",
-            "what": "Baseline",
-            "description": "Confirm current state, owners, and constraints."
-          },
-          {
-            "when": "May",
-            "what": "Pilot",
-            "description": "Run a narrow pilot with visible success criteria."
-          },
-          {
-            "when": "Jun",
-            "what": "Scale",
-            "description": "Expand the approach after risk review."
-          },
-          {
-            "when": "Jul",
-            "what": "Embed",
-            "description": "Move reporting and routines into steady-state operations."
-          }
-        ]
-      }
-    },
-    {
-      "id": "s6",
-      "section": "Close",
-      "layout": "list",
-      "title": "The Ask",
-      "bullets": [
-        {
-          "text": "Approve the next milestone for reverse premium subscriber churn with better lifecycle moments.",
-          "level": 0
-        },
-        {
-          "text": "Assign an executive sponsor and one accountable owner.",
-          "level": 0
-        },
-        {
-          "text": "Review progress in the next operating meeting.",
-          "level": 0
-        }
-      ]
-    }
-  ],
+  "purpose": "pitch",
+  "tone": "persuasive",
   "organization": {
     "id": "signalhouse-media",
     "name": "Signalhouse Media",
-    "legalName": "Signalhouse Media, Inc.",
-    "logo": "asset:brand-logo",
-    "domain": "signalhouse-media.example",
-    "email": "hello@signalhouse-media.example",
-    "phone": "+15551000005",
-    "tagline": "Reverse premium subscriber churn with better lifecycle moments",
-    "role": "primary",
-    "socials": {
-      "mastodon": "@signalhouse-media",
-      "x": "https://x.example/signalhouse-media"
-    }
+    "domain": "signalhouse-media.example"
   },
-  "speaker": {
-    "id": "speaker",
-    "name": "Maya Chen",
-    "title": "Program Sponsor",
-    "organization": "signalhouse-media",
-    "bio": "Leads media and entertainment planning for Signalhouse Media.",
-    "socials": {
-      "mastodon": "@signalhouse-media-speaker"
-    }
-  },
-  "author": "OPF Example Generator",
   "takeaway": "Reverse premium subscriber churn with better lifecycle moments",
-  "duration": 15,
-  "tags": [
-    "industries",
-    "media-and-entertainment",
-    "pitch",
-    "persuasive",
-    "medium"
-  ],
-  "assets": {
-    "brand-logo": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAEIklEQVR42u3dP2vcZhzAcWfR0uHGW3wdku3AQ6Y+q3negsHbBQ6/AGMwOOttmZPFIWT04C1DNd7uhx63aOyUQPwCOmW6VkUObcC0Z+s5KdHnA79dIOmL/mtvDwAAAAAAAAAAAAAAAAAAAAAAAL5fMaSnMaRFDGkZQ1pvOasY0nUMaZZ7OYuymhVldV2U1aooq/WWsyzKalGU1VNrHLiL31kMadPS3MSQDjKE76Aoq5uirDYtzZk1D+LXZvzu5lMMadJi/CZFWX1qMX4iCOL392nvJtNctRjAqwzxuxunwzDQAC4yBrCe/Rbit58xfvUsbAkwzAAuMwfwqIUAHmUO4NKWAMMM4DpzAE9aCOBJ5gCubQkggAIICKAAdmM0np6PxtPfRuPpl9F4ujHmO54vzbZ8LoAC+F/he9ZsLHYc8yNOvW0/E0ABvC+A4md++AgKoADed9prBzFDmHMBFEBHf8ZRoAAKYBNANzzMYG6MCKAAfhtAO4YZzAigADoCNI4ABVAAXQM0rgEKoLvAdgzjLnAnAVxlDuC8hQDOMwdw5TlAY4b5HOB15gAethDAw8wBvPYmiDHDfBNkljF+t20tZ1FWtxkDOOvL+vAusPEu8O4jeJMpgKctBvA0U/xu9oDhqn9g1PzDo834Xba9nEVZXbYcv/ofIwe2ABDBSf0PjzZOe9s88rvnSLCN0+H6HyMTax74Zwj368/Y14+vbDnzNm54bHljZN48IrPN1J/X37emAQAAAAAAAAAAAAAAeLjReBpG4+nFaDx9OxpP35tBzNtmnQd7AEOO37EYDH6O7Qn8SwzplxjSyxjS6xjSm0zzKoZ0HEN60uGRnwCY944EuQvfzzGkD5m/Vv3tfI4hvegggBd2fNPMhb1f/Or4/b7j+GX5kOv/DKBrfubrNUEFEMAPHcbvbp7vMIB2fPN1FMA1v00P5p0jQOMIcGDqj4U2Hw3d9kOj9cdJD1sI4MueBPCja4DGNcDhhG/SfCb+sZ+arz9Xf/qIAL7uSQA37gIbd4GHEb+D5gdBbf5w6PKBAXwztADueQ7QeA6w0wDeZPrl5KkAbn0k6E0Qb4Kww/jNMv5w/FYAgT4H8DpjADfb3hgRQGCXAVxlDuBcAIG+BnCdOYAnAggIoAACAiiAgAAKICCAAggIoAACAiiAgAAKICCAAggIoAACAiiAgAAKIPCgAC4zB/BIAIG+BnCROYD7Agj0NYBPM8bvatvlEUBg1xE8yxC/+h8jEwEEhhbB+h8jBw9ZDgEEujwdXjQ3RtZbzqr5vP7sMcsQQ3rVkwD+YYsAdiqGdNyTAC6tDWDXAXwSQ/rcgwDOrQ2giwi+6Dh+v1oLQJcRPO0qfjGkn6wBoOsIPo8hvfvrdPRj7hse9TU/p70AAAAAAAAAAAAAAAAAuf0J4Vajwh4pZBcAAAAASUVORK5CYII=",
-      "alt": "Signalhouse Media logo",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
-    },
-    "demo-video": {
-      "src": "./media/signalhouse-media-demo.mp4",
-      "title": "Media and entertainment walkthrough",
-      "mediaType": "video/mp4"
-    },
-    "metric-data": {
-      "src": "./data/streaming-churn-winback-strategy.csv",
-      "mediaType": "text/csv",
-      "title": "Streaming Churn Winback Strategy data"
-    }
+  "design": {
+    "theme": "gazette"
   },
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover",
+      "title": "Streaming Churn Winback Strategy",
+      "subtitle": "Signalhouse Media, second-half plan",
+      "notes": "Open by naming the decision: reverse premium subscriber churn with better lifecycle moments."
+    },
+    {
+      "id": "agenda",
+      "layout": "agenda",
+      "title": "In the next twenty minutes",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "The situation",
+              "description": "The figures so far."
+            },
+            {
+              "text": "The plan",
+              "description": "What changes, and when."
+            },
+            {
+              "text": "The decision",
+              "description": "What we ask of you."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scorecard",
+      "layout": "scorecard",
+      "title": "The scorecard after one quarter",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "95%",
+            "label": "Records complete",
+            "description": "Close to target"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "12",
+            "label": "Sites in the pilot",
+            "description": "Target met"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "27%",
+            "label": "Lower cost per case",
+            "description": "Ahead of target"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chart",
+      "layout": "chart-beside",
+      "title": "Results passed the plan in April",
+      "blocks": [
+        {
+          "chart": {
+            "type": "line",
+            "data": {
+              "columns": [
+                "Month",
+                "Plan",
+                "Actual"
+              ],
+              "rows": [
+                [
+                  "Jan",
+                  55,
+                  46
+                ],
+                [
+                  "Feb",
+                  59,
+                  53
+                ],
+                [
+                  "Mar",
+                  63,
+                  61
+                ],
+                [
+                  "Apr",
+                  67,
+                  70
+                ],
+                [
+                  "May",
+                  71,
+                  78
+                ],
+                [
+                  "Jun",
+                  75,
+                  86
+                ]
+              ]
+            },
+            "highlight": {
+              "series": [
+                "Actual"
+              ]
+            },
+            "alt": "Two lines from January to June, plan and actual. Actual starts below plan, crosses it in April and ends well above it in June."
+          }
+        },
+        {
+          "text": "A slow start, then three straight months above plan."
+        }
+      ],
+      "notes": "Say the title, then point at the highlighted marks."
+    },
+    {
+      "id": "matrix",
+      "layout": "matrix",
+      "title": "Where each request belongs",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            "Urgent and simple",
+            "Urgent and complex",
+            "Routine and simple",
+            "Routine and complex"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part-two",
+      "layout": "section",
+      "title": "The plan",
+      "subtitle": "Part two: what we will do"
+    },
+    {
+      "id": "pillars",
+      "layout": "pillars",
+      "title": "Three changes we propose",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "One measure",
+              "description": "Every team tracks the same number.",
+              "icon": "lucide:target"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "One owner",
+              "description": "Each decision has one accountable lead.",
+              "icon": "lucide:users"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "One rhythm",
+              "description": "A short review, every week.",
+              "icon": "lucide:calendar-check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "layout": "quote",
+      "title": "What we heard",
+      "blocks": [
+        {
+          "region": "body",
+          "quote": {
+            "text": "The new routine takes ten minutes, and it saves me most of a morning.",
+            "attribution": "Team supervisor, first pilot site"
+          }
+        }
+      ]
+    },
+    {
+      "id": "steps",
+      "layout": "vertical-process",
+      "title": "How a decision is made",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            "The site proposes",
+            "The owner decides",
+            "The group reviews"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "Name one owner this week",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "Two sites are ready to begin next month.\nhello@signalhouse-media.example"
+        }
+      ]
+    }
+  ],
   "extensions": {
     "example": {
       "folder": "industries",
-      "density": "medium",
       "scenario": "streaming-churn-winback-strategy",
       "generatedBy": "scripts/generate-example-suite.mjs"
     }
@@ -298,70 +248,6 @@
   "catalogs": {
     "default": {
       "source": "https://www.pptx.gallery",
-      "narratives": {
-        "change-story": {
-          "name": "Change Story",
-          "summary": "A change management narrative that addresses the emotional and rational objections employees face when asked to change.",
-          "description": "A change management narrative that addresses the emotional and rational objections people face when asked to change. Establish the burning platform, explain why the timing is urgent, show the chosen path and the alternatives it was chosen over, make the stakes concrete for the organization, the team, and individuals, and close on a shared vision in which the audience is the protagonist. The tone is motivational and empathetic: it acknowledges that change is hard while building conviction. Best for organizational change, transformation announcements, restructuring communications, and all-hands meetings; typical decks run 8-15 slides.",
-          "audienceFit": [
-            "employees",
-            "team-leads",
-            "cross-functional-teams"
-          ],
-          "duration": {
-            "min": 15,
-            "max": 45
-          },
-          "tags": [
-            "change-management",
-            "transformation",
-            "internal",
-            "alignment"
-          ],
-          "beats": [
-            {
-              "id": "why-change",
-              "name": "Why Change",
-              "description": "Acknowledge the current state and the external or internal forces requiring change. Don't skip the burning platform.",
-              "instructions": "Explain why the current state cannot continue.",
-              "type": "text",
-              "layout": "two-column"
-            },
-            {
-              "id": "why-now",
-              "name": "Why Now",
-              "description": "Explain the urgency. What changes if we wait? What window is closing?",
-              "instructions": "Make the timing urgent and concrete.",
-              "type": "metric",
-              "layout": "metrics"
-            },
-            {
-              "id": "why-this-way",
-              "name": "Why This Way",
-              "description": "Show that alternatives were considered. Build trust by demonstrating thoughtful decision-making.",
-              "instructions": "Describe the proposed path and why it fits.",
-              "type": "timeline",
-              "layout": "timeline"
-            },
-            {
-              "id": "whats-at-stake",
-              "name": "What's at Stake",
-              "description": "Make consequences concrete for the organization, the team, and individuals. Avoid abstract language.",
-              "instructions": "Show the risks and rewards attached to the choice.",
-              "type": "text",
-              "layout": "two-column"
-            },
-            {
-              "id": "how-we-win-together",
-              "name": "How We Win Together",
-              "description": "Paint a shared vision of success. Make the audience the protagonist of the new story.",
-              "instructions": "Close with shared ownership and first commitments.",
-              "type": "text",
-              "layout": "list"
-            }
-          ]
-        }
-      },
       "audiences": {
         "engineering-team": {
           "name": "Engineering Team",
@@ -386,29 +272,6 @@
             "internal",
             "engineering",
             "practitioner"
-          ]
-        },
-        "investor": {
-          "name": "Investor",
-          "summary": "Angel investors, VCs, or institutional investors evaluating financial viability, market opportunity, and team.",
-          "description": "Angel, venture, and institutional investors judging financial viability, market opportunity, and the team. Lead with traction, size the market (TAM, SAM, SOM), make the moat and differentiation explicit, and show financial projections with their assumptions stated. Moderate chart density; 12-20 slides.",
-          "seniority": "mixed",
-          "technicalFluency": "medium",
-          "decisionPower": "decision-maker",
-          "attentionBudgetMinutes": 30,
-          "recommendedNarratives": [
-            "heros-journey",
-            "problem-solution"
-          ],
-          "recommendedTones": [
-            "persuasive",
-            "authoritative",
-            "inspirational"
-          ],
-          "tags": [
-            "external",
-            "capital",
-            "fundraising"
           ]
         }
       },
@@ -528,87 +391,6 @@
           ]
         }
       },
-      "colorSchemes": {
-        "corporate-blue": {
-          "name": "Corporate Blue",
-          "accent1": "#4441A1",
-          "accent2": "#1591E3",
-          "accent3": "#3A3DAE",
-          "accent4": "#808D9D",
-          "accent5": "#4C6B89",
-          "accent6": "#7788E1",
-          "dark1": "#2C2E3A",
-          "dark2": "#28345E",
-          "followedHyperlink": "#3A3DAE",
-          "hyperlink": "#4441A1",
-          "light1": "#F5F7FB",
-          "light2": "#E7EBF4",
-          "summary": "Deep royal blue and bright azure for conservative business contexts.",
-          "description": "A corporate blue scheme led by a deep royal blue that carries text and section grounds, with a bright azure second accent, steel and slate support, pale blue neutrals and a navy ground.",
-          "tags": [
-            "corporate",
-            "stable",
-            "trustworthy",
-            "conservative",
-            "professional"
-          ]
-        },
-        "gazette": {
-          "name": "Gazette",
-          "accent1": "#A04436",
-          "accent2": "#AE7F3A",
-          "accent3": "#695340",
-          "accent4": "#7C8B6D",
-          "accent5": "#875F48",
-          "accent6": "#A28169",
-          "dark1": "#44372E",
-          "dark2": "#283721",
-          "followedHyperlink": "#695340",
-          "hyperlink": "#A04436",
-          "light1": "#F6EFE2",
-          "light2": "#EDE0C8",
-          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
-          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
-          "tags": [
-            "editorial",
-            "warm",
-            "classic",
-            "narrative",
-            "print"
-          ]
-        }
-      },
-      "fontSchemes": {
-        "consolas": {
-          "name": "Consolas",
-          "app": "powerpoint",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Consolas",
-          "minor": "Consolas",
-          "code": "Consolas",
-          "textSample": "Code block view",
-          "type": "monospace",
-          "description": "Consolas is a monospace OPF font scheme for Latin presentations, using Consolas for both headings and body text."
-        },
-        "lora-figtree": {
-          "name": "Lora and Figtree",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Lora",
-          "minor": "Figtree",
-          "textSample": "A story worth telling",
-          "type": "serif",
-          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
-          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
-          "tags": [
-            "latin",
-            "serif-heading",
-            "sans-body",
-            "warm"
-          ]
-        }
-      },
       "layouts": {
         "cover": {
           "name": "Cover",
@@ -644,11 +426,11 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           }
         },
-        "text": {
-          "name": "Text",
-          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+        "agenda": {
+          "name": "Agenda",
+          "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
           "direction": "column",
           "regions": [
@@ -658,58 +440,54 @@
             {
               "name": "body",
               "accepts": [
-                "text",
                 "list",
-                "quote",
-                "code",
-                "group"
-              ],
-              "flow": "auto"
-            }
-          ],
-          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
-          }
-        },
-        "chart": {
-          "name": "Chart",
-          "summary": "One to six charts, with an optional note.",
-          "tags": [
-            "Visuals"
-          ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "name": "body",
-              "accepts": [
-                "chart",
-                "group",
-                "diagram"
-              ],
-              "flow": "grid"
-            },
-            {
-              "name": "aside",
-              "size": "auto",
-              "accepts": [
                 "text"
               ],
-              "role": "supporting",
-              "max": 1
+              "flow": "column",
+              "arrangement": "numbered",
+              "anchor": "middle"
             }
           ],
-          "description": "Give a chart enough space to show its evidence. Use the title to state the conclusion and labels to explain the measures.",
+          "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/agenda.svg"
           }
         },
-        "table-beside": {
-          "name": "Table beside",
-          "summary": "A table with commentary beside it.",
+        "scorecard": {
+          "name": "Scorecard",
+          "summary": "Headline measures with their targets and status.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "contentBox": true
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "metric",
+                "text",
+                "list",
+                "group"
+              ],
+              "flow": "grid",
+              "metrics": "tile"
+            }
+          ],
+          "description": "Summarize performance across comparable measures. State the criteria consistently so the audience can assess the result.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/scorecard.svg"
+          }
+        },
+        "chart-beside": {
+          "name": "Chart beside",
+          "summary": "A chart with the takeaway beside it.",
           "tags": [
             "Visuals"
           ],
@@ -725,7 +503,8 @@
                   "name": "body",
                   "size": 3,
                   "accepts": [
-                    "table"
+                    "chart",
+                    "diagram"
                   ],
                   "max": 1
                 },
@@ -736,70 +515,146 @@
                     "text",
                     "list",
                     "metric",
-                    "quote"
+                    "quote",
+                    "chart"
                   ],
                   "role": "supporting",
-                  "flow": "column"
+                  "flow": "column",
+                  "anchor": "middle"
                 }
               ]
             }
           ],
-          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
+          "description": "Pair a chart with an explanation of its result. Keep the text focused on the pattern or decision supported by the data.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
           }
         },
-        "timeline": {
-          "name": "Timeline",
-          "summary": "Dated events or a roadmap along one axis, with optional notes.",
+        "matrix": {
+          "name": "Matrix",
+          "summary": "Four parts of a whole, as the quadrants of a square beside the title.",
           "tags": [
             "Groups of items"
           ],
+          "design": {
+            "titlePosition": "start"
+          },
           "direction": "column",
           "regions": [
             {
               "name": "title"
             },
             {
-              "name": "lead",
-              "size": "auto",
+              "name": "body",
               "accepts": [
-                "text"
+                "list"
               ],
-              "role": "supporting",
-              "max": 1
+              "max": 1,
+              "arrangement": "matrix"
+            }
+          ],
+          "description": "Show four parts that together make a whole, or the four cases of two choices, as a 2 x 2 matrix. Write four short list entries, in the order top left, top right, bottom left, bottom right; another count is drawn as a grid of cards.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/matrix.svg"
+          }
+        },
+        "section": {
+          "name": "Section",
+          "summary": "A divider between parts: the section title and an optional subtitle.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "accent1"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title",
+              "size": 1,
+              "anchor": "bottom",
+              "rule": true
+            }
+          ],
+          "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
+          }
+        },
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
             },
             {
               "name": "body",
               "accepts": [
-                "timeline",
-                "diagram"
-              ],
-              "flow": "column"
-            },
-            {
-              "name": "aside",
-              "size": "auto",
-              "accepts": [
                 "text",
                 "list",
-                "metric"
+                "metric",
+                "image",
+                "group"
               ],
-              "role": "supporting",
-              "flow": "auto"
+              "flow": "grid"
             }
           ],
-          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
           }
         },
-        "list": {
-          "name": "List",
-          "summary": "Bulleted or numbered points; one long list flows into columns.",
+        "quote": {
+          "name": "Quote",
+          "summary": "One or more quotations with attribution and photo.",
           "tags": [
             "Text"
           ],
+          "design": {
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "quote",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Highlight a quotation and its source. Use the attribution to explain who said it and why their perspective matters.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/quote.svg"
+          }
+        },
+        "vertical-process": {
+          "name": "Vertical process",
+          "summary": "Steps in order, as boxes joined by arrows in a column beside the title.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "titlePosition": "start"
+          },
           "direction": "column",
           "regions": [
             {
@@ -808,16 +663,122 @@
             {
               "name": "body",
               "accepts": [
-                "list",
-                "text",
-                "group"
+                "list"
               ],
+              "max": 1,
+              "arrangement": "vertical-process"
+            }
+          ],
+          "description": "Show 1 to 8 steps that follow one another from top to bottom, each a box with an arrow to the next, beside the title. Write one short list entry per step, in order.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/vertical-process.svg"
+          }
+        },
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
+          "direction": "column",
+          "anchor": "bottom",
+          "regions": [
+            {
+              "name": "title",
+              "rule": true
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "image"
+              ],
+              "role": "supporting",
               "flow": "auto"
             }
           ],
-          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          }
+        }
+      },
+      "colorSchemes": {
+        "gazette": {
+          "name": "Gazette",
+          "accent1": "#A04436",
+          "accent2": "#AE7F3A",
+          "accent3": "#695340",
+          "accent4": "#7C8B6D",
+          "accent5": "#875F48",
+          "accent6": "#A28169",
+          "dark1": "#44372E",
+          "dark2": "#283721",
+          "followedHyperlink": "#695340",
+          "hyperlink": "#A04436",
+          "light1": "#F6EFE2",
+          "light2": "#EDE0C8",
+          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
+          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
+          "tags": [
+            "editorial",
+            "warm",
+            "classic",
+            "narrative",
+            "print"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "lora-figtree": {
+          "name": "Lora and Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Lora",
+          "minor": "Figtree",
+          "textSample": "A story worth telling",
+          "type": "serif",
+          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
+          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
+          "tags": [
+            "latin",
+            "serif-heading",
+            "sans-body",
+            "warm"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
+          ],
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "calendar-check": "M8 2v3M16 2v3M5 3H19A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3ZM3 9h18M9 15l2 2 4-4",
+            "target": "M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12ZM6 12A6 6 0 1 0 18 12A6 6 0 1 0 6 12ZM10 12A2 2 0 1 0 14 12A2 2 0 1 0 10 12Z",
+            "users": "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87M5 7A4 4 0 1 0 13 7A4 4 0 1 0 5 7Z"
           }
         }
       }

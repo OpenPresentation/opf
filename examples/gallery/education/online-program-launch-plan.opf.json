@@ -1,296 +1,367 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Online Program Launch Plan",
-  "description": "Online Program Launch Plan is a fictional OPF example for higher education teams. It demonstrates a realistic presentation structure with catalog-backed design and content payloads.",
-  "filename": "online-program-launch-plan",
-  "language": "en-GB",
+  "description": "A fictional 12-slide deck for Western Coast College (Higher education) in the gazette theme. It names the theme and a layout per slide and sets no other design key.",
+  "language": "en-US",
   "audience": [
-    "engineering-team",
-    {
-      "id": "investor",
-      "attentionBudgetMinutes": 35,
-      "technicalFluency": "medium",
-      "decisionPower": "decision-maker",
-      "recommendedNarratives": [
-        "capacity-planning"
-      ],
-      "recommendedTones": [
-        "inspirational"
-      ]
-    }
+    "engineering-team"
   ],
-  "purpose": {
-    "id": "sell",
-    "outcome": "Launch a flexible certificate program for working adults",
-    "successCriteria": [
-      "The audience can state the decision in one sentence.",
-      "The owner and next checkpoint are explicit."
-    ]
-  },
-  "tone": {
-    "id": "inspirational",
-    "voiceCues": [
-      "Make the decision visible.",
-      "Use concrete operating language."
-    ],
-    "avoid": [
-      "Do not bury the ask.",
-      "Do not over-explain obvious context."
-    ]
-  },
-  "narrative": "capacity-planning",
-  "design": {
-    "theme": "gazette",
-    "colorScheme": {
-      "id": "slate-gray",
-      "primary": "#035B8C",
-      "secondary": "#334155",
-      "accent": "#545556",
-      "background": "#FFFFFF",
-      "text": "#0F172A",
-      "dark1": "#0F172A",
-      "dark2": "#334155",
-      "light1": "#FFFFFF",
-      "light2": "#F8FAFC"
-    },
-    "fontScheme": {
-      "id": "tahoma",
-      "heading": "Aptos Display",
-      "body": "Aptos",
-      "code": "Consolas"
-    },
-    "dimensions": "a4",
-    "background": {
-      "type": "gradient",
-      "gradient": {
-        "angle": 35,
-        "stops": [
-          {
-            "color": "#E6F0F6",
-            "position": 0
-          },
-          {
-            "color": "#FCFDFE",
-            "position": 1
-          }
-        ]
-      },
-      "opacity": 0.94
-    },
-    "titleAlignment": "end",
-    "contentBox": false,
-    "imageFit": "contain",
-    "listBullet": "image"
-  },
-  "slides": [
-    {
-      "id": "s1",
-      "section": "Opening",
-      "layout": "cover",
-      "tag": "Higher education",
-      "title": "Online Program Launch Plan",
-      "subtitle": "Western Coast College Higher education",
-      "notes": "Open by naming the decision: Launch a flexible certificate program for working adults."
-    },
-    {
-      "id": "s2",
-      "section": "Context",
-      "layout": "text",
-      "title": "Why This Matters",
-      "text": [
-        "Western Coast College should focus the next cycle on ",
-        {
-          "text": "launch a flexible certificate program for working adults",
-          "bold": true,
-          "color": "#035B8C"
-        },
-        " while making the operating tradeoffs clear to higher education stakeholders."
-      ]
-    },
-    {
-      "id": "s3",
-      "section": "Evidence",
-      "layout": "chart",
-      "title": "Signal Trend",
-      "type": "chart",
-      "chart": {
-        "type": "world",
-        "data": {
-          "columns": [
-            "Quarter",
-            "Current",
-            "Baseline"
-          ],
-          "rows": [
-            [
-              "Q1",
-              14,
-              11
-            ],
-            [
-              "Q2",
-              18,
-              13
-            ],
-            [
-              "Q3",
-              21,
-              15
-            ],
-            [
-              "Q4",
-              25,
-              17
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "s4",
-      "section": "Options",
-      "layout": "table-beside",
-      "title": "Decision Options",
-      "table": {
-        "columns": [
-          "Workstream",
-          "Owner",
-          "Status",
-          "Decision"
-        ],
-        "rows": [
-          [
-            "Higher education",
-            "Program lead",
-            "At risk",
-            "Continue"
-          ],
-          [
-            "Data and reporting",
-            "Analytics",
-            "On track",
-            "Tighten metric definitions"
-          ],
-          [
-            "Field adoption",
-            "Operations",
-            "Watch",
-            "Add weekly office hours"
-          ]
-        ]
-      }
-    },
-    {
-      "id": "s5",
-      "section": "Plan",
-      "layout": "timeline",
-      "title": "Execution Timeline",
-      "type": "timeline",
-      "timeline": {
-        "name": "Higher education execution path",
-        "description": "Major milestones for Western Coast College.",
-        "events": [
-          {
-            "when": "Oct",
-            "what": "Baseline",
-            "description": "Confirm current state, owners, and constraints."
-          },
-          {
-            "when": "May",
-            "what": "Pilot",
-            "description": "Run a narrow pilot with visible success criteria."
-          },
-          {
-            "when": "Jun",
-            "what": "Scale",
-            "description": "Expand the approach after risk review."
-          },
-          {
-            "when": "Jul",
-            "what": "Embed",
-            "description": "Move reporting and routines into steady-state operations."
-          }
-        ]
-      }
-    },
-    {
-      "id": "s6",
-      "section": "Close",
-      "layout": "list",
-      "title": "The Ask",
-      "bullets": [
-        {
-          "text": "Approve the next milestone for launch a flexible certificate program for working adults.",
-          "level": 0
-        },
-        {
-          "text": "Assign an executive sponsor and one accountable owner.",
-          "level": 0
-        },
-        {
-          "text": "Review progress in the next operating meeting.",
-          "level": 0
-        }
-      ]
-    }
-  ],
+  "purpose": "sell",
+  "tone": "inspirational",
   "organization": {
     "id": "western-coast-college",
     "name": "Western Coast College",
-    "legalName": "Western Coast College",
-    "logo": "asset:brand-logo",
-    "domain": "western-coast-college.example",
-    "email": "hello@western-coast-college.example",
-    "phone": "+15551000053",
-    "tagline": "Launch a flexible certificate program for working adults",
-    "role": "primary",
-    "socials": {
-      "instagram": "@western-coast-college",
-      "threads": "https://threads.example/western-coast-college"
-    }
+    "domain": "western-coast-college.example"
   },
-  "speaker": {
-    "id": "speaker",
-    "name": "Samira Okafor",
-    "title": "Chief of Staff",
-    "organization": "western-coast-college",
-    "bio": "Leads higher education planning for Western Coast College.",
-    "socials": {
-      "instagram": "@western-coast-college-speaker"
-    }
-  },
-  "author": "OPF Example Generator",
   "takeaway": "Launch a flexible certificate program for working adults",
-  "duration": 20,
-  "tags": [
-    "education",
-    "higher-education",
-    "sell",
-    "inspirational",
-    "medium"
-  ],
-  "assets": {
-    "brand-logo": {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABgCAYAAABsS6soAAAEPklEQVR42u3dsWoUWxzAYdNMY7HlNmqh3YJFqpxWzisEtjOw5AGCEIhtutSxUYJlCjsLp9ze4YY0p7SKkDxAKqu9d2BuuAhZs9c5u+PM98G/NuCZH7Mzu+c8egQAAAAAAAAAAAAAAEAPxVDNYqjmMVS3MVSLjHMVQ3UWQ7W96t9YlGm7KNNZUaarokyLjHNblGn+z78zszKg3+F7HEP1JXP07puDFeJ3kDl6982XokyPrRToZwA3Fb9/Z+8B8dvbUPzuImilQD8/9i42PNcxVFtL4rdVlOl6wwFc+DgM/QvgvAMBrGe6JIDTDsSvnrkVA/0K4G1HAniyJIAnHQngrRUD/QrgoiPzbkkA33UkgAsrBgRQAAEBFEBAAAUQEEABBARQAAEBFEBAAAXwfxmNJ4ej8eSv0XjyYzSeLIz5g+dHs5YPBVAAfxW+F81iceGYPk69tl8IoADeF0DxM72PoAAK4H0fe10gZghzKIAC6O7PuAsUQAFsAuiFhxnMixEBFMCfA+jCMIMZARRAd4DGHaAACqBngMYzQAH0FtiFYbwFFkDfAzTG3Z8A+iWIMX4JIoB+C2yM3wILoN1gAAEUQOBPDuDpkgCeCiCQI4BXHQng2yUBfNuRAF5ZMdCvAJ51JIA7SwK405EAnlkx0K8Abncgfp9/9XcWZfrcgQBuWzHQvwgebDB+32Konj0ggM+KMn3bYPwOrBTobwT3Yqiu133n95D4/RTBdd8JXhdl2rNCoP8R3IqhmsZQndRfS8k0p/ULj2XP/B4Qwp3mxchp8xWZHHNSlGlalGnLygAAAAAAAGjZaDwJo/HkaDSefBiNJx/NIOZD838eXAEMOX5TMRj8TF0JDPXOTwDMR3eCDDGARy5808yRK4KhBdAzP3P3TNAVwdAC6MI3d+OKwB2gcQfI+hVlelKUabco0/6KMyvK9Gpdf2cM1asYqlkM1f6KsxtD9cQzQOMZIP8N39OiTOct7Khyk3M7qWY7r5sWdqc5j6F62pEAegtsvAXeYPxeFmX63vLWUu8zxO99y1t0fY+hetmRCPoeoPE9wA0F8GvXNxbNuJHr1w59FPZLEL8EYc3xe51xg9GbFgN4k3Gz1tdWAgwzgJ8y77L82y9GmhceOXer/mQlwDADeJE5gLMWAjjLHMALKwGGGcDLzAHcbyGA+5kDeGklgAAKICCAAggIoAACAiiAgAAKICCAAggIoAACAiiAgAAKICCAAggIoAACHQzgPHMAd1sI4G7mAM6tBBhmAI8zB/C3z9+oz/DIHMBjKwGGGcDnGeN33tbf2ZzhkSuAz60EGG4E32SIX33GSGuHDtUHGDVneLQdvzdWAIhgmxGszxhp/bCh+gCj+gwP8QNyfRw+bl6MXK44F832+tnP16jP8Ki3sa93cq7f4K448/qZn4+9AAAAAAAAAAAAAAAAAAAAAAAAALTkbxB9ux6xpas9AAAAAElFTkSuQmCC",
-      "alt": "Western Coast College logo",
-      "mediaType": "image/png",
-      "description": "Original abstract demonstration artwork for this fictional organization. MIT licensed with OpenPresentation/opf; generated by scripts/gallery-artwork.mjs (v3). No fonts or external images are used."
-    },
-    "demo-video": {
-      "src": "./media/western-coast-college-demo.mp4",
-      "title": "Higher education walkthrough",
-      "mediaType": "video/mp4"
-    },
-    "metric-data": {
-      "src": "./data/online-program-launch-plan.csv",
-      "mediaType": "text/csv",
-      "title": "Online Program Launch Plan data"
-    }
+  "design": {
+    "theme": "gazette"
   },
+  "slides": [
+    {
+      "id": "cover",
+      "layout": "cover",
+      "title": "Online Program Launch Plan",
+      "subtitle": "Western Coast College, second-half plan",
+      "notes": "Open by naming the decision: launch a flexible certificate program for working adults."
+    },
+    {
+      "id": "agenda",
+      "layout": "agenda",
+      "title": "In the next twenty minutes",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            {
+              "text": "The situation",
+              "description": "The figures so far."
+            },
+            {
+              "text": "The plan",
+              "description": "What changes, and when."
+            },
+            {
+              "text": "The decision",
+              "description": "What we ask of you."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scorecard",
+      "layout": "scorecard",
+      "title": "The scorecard after one quarter",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "98%",
+            "label": "Records complete",
+            "description": "Close to target"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "24",
+            "label": "Sites in the pilot",
+            "description": "Target met"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "24%",
+            "label": "Lower cost per case",
+            "description": "Ahead of target"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chart",
+      "layout": "chart-beside",
+      "title": "Results passed the plan in April",
+      "blocks": [
+        {
+          "chart": {
+            "type": "line",
+            "data": {
+              "columns": [
+                "Month",
+                "Plan",
+                "Actual"
+              ],
+              "rows": [
+                [
+                  "Jan",
+                  55,
+                  46
+                ],
+                [
+                  "Feb",
+                  59,
+                  53
+                ],
+                [
+                  "Mar",
+                  63,
+                  61
+                ],
+                [
+                  "Apr",
+                  67,
+                  70
+                ],
+                [
+                  "May",
+                  71,
+                  78
+                ],
+                [
+                  "Jun",
+                  75,
+                  86
+                ]
+              ]
+            },
+            "highlight": {
+              "series": [
+                "Actual"
+              ]
+            },
+            "alt": "Two lines from January to June, plan and actual. Actual starts below plan, crosses it in April and ends well above it in June."
+          }
+        },
+        {
+          "text": "A slow start, then three straight months above plan."
+        }
+      ],
+      "notes": "Say the title, then point at the highlighted marks."
+    },
+    {
+      "id": "table",
+      "layout": "table",
+      "title": "What each site gets",
+      "blocks": [
+        {
+          "region": "body",
+          "table": {
+            "columns": [
+              "Site",
+              "Starts",
+              "Support"
+            ],
+            "rows": [
+              [
+                "North",
+                "March",
+                "Two coaches"
+              ],
+              [
+                "Harbor",
+                "April",
+                "One coach"
+              ],
+              [
+                "Central",
+                "June",
+                "Shared team"
+              ],
+              [
+                "Valley",
+                "September",
+                "Shared team"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "part-two",
+      "layout": "section",
+      "title": "The plan",
+      "subtitle": "Part two: what we will do"
+    },
+    {
+      "id": "pillars",
+      "layout": "pillars",
+      "title": "What each team commits to",
+      "blocks": [
+        {
+          "items": [
+            {
+              "text": "Commit time",
+              "description": "A lead and one hour a week.",
+              "icon": "lucide:flag"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Share numbers",
+              "description": "Report them, even when they dip.",
+              "icon": "lucide:eye"
+            }
+          ]
+        },
+        {
+          "items": [
+            {
+              "text": "Improve weekly",
+              "description": "Change one thing after every review.",
+              "icon": "lucide:repeat"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "layout": "quote",
+      "title": "What we heard",
+      "blocks": [
+        {
+          "region": "body",
+          "quote": {
+            "text": "The new routine takes ten minutes, and it saves me most of a morning.",
+            "attribution": "Team supervisor, first pilot site"
+          }
+        }
+      ]
+    },
+    {
+      "id": "loop",
+      "layout": "cycle",
+      "title": "The weekly rhythm",
+      "blocks": [
+        {
+          "region": "body",
+          "items": [
+            "Collect the number",
+            "Review it together",
+            "Agree one change",
+            "Try it for a week"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "results",
+      "layout": "metrics-beside",
+      "title": "Early results",
+      "subtitle": "From the first two sites.",
+      "blocks": [
+        {
+          "region": "body",
+          "metric": {
+            "value": "7.3",
+            "label": "Days saved per case"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "3.2x",
+            "label": "Return on phase one"
+          }
+        },
+        {
+          "region": "body",
+          "metric": {
+            "value": "5",
+            "label": "Open risks"
+          }
+        }
+      ]
+    },
+    {
+      "id": "second-chart",
+      "layout": "chart",
+      "title": "The pilot group pulled away",
+      "blocks": [
+        {
+          "region": "body",
+          "chart": {
+            "type": "line-with-markers",
+            "data": {
+              "columns": [
+                "Week",
+                "Other sites",
+                "Pilot group"
+              ],
+              "rows": [
+                [
+                  "1",
+                  55,
+                  55
+                ],
+                [
+                  "2",
+                  56,
+                  59
+                ],
+                [
+                  "3",
+                  57,
+                  63
+                ],
+                [
+                  "4",
+                  55,
+                  67
+                ],
+                [
+                  "5",
+                  56,
+                  71
+                ],
+                [
+                  "6",
+                  57,
+                  75
+                ],
+                [
+                  "7",
+                  55,
+                  79
+                ],
+                [
+                  "8",
+                  56,
+                  83
+                ]
+              ]
+            },
+            "highlight": {
+              "series": [
+                "Pilot group"
+              ]
+            },
+            "alt": "Two lines over eight weeks. The other sites stay level; the pilot group starts at the same value and rises every week."
+          }
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "layout": "closing",
+      "title": "Name one owner this week",
+      "blocks": [
+        {
+          "region": "body",
+          "text": "Two sites are ready to begin next month.\nhello@western-coast-college.example"
+        }
+      ]
+    }
+  ],
   "extensions": {
     "example": {
       "folder": "education",
-      "density": "medium",
       "scenario": "online-program-launch-plan",
       "generatedBy": "scripts/generate-example-suite.mjs"
     }
@@ -298,94 +369,6 @@
   "catalogs": {
     "default": {
       "source": "https://www.pptx.gallery",
-      "narratives": {
-        "capacity-planning": {
-          "name": "Capacity Planning",
-          "summary": "Workforce and operational capacity-planning arc: kickoff, urgency, current state, projection, tactics, implementation, revision, conclusion. For decks where leadership must decide whether the organization has enough resources to meet upcoming demand.",
-          "audienceFit": [
-            "leadership",
-            "operations",
-            "hr-partners",
-            "finance"
-          ],
-          "duration": {
-            "min": 20,
-            "max": 45
-          },
-          "tags": [
-            "workforce",
-            "operations",
-            "planning",
-            "resource-management"
-          ],
-          "beats": [
-            {
-              "id": "kickoff",
-              "name": "Kickoff",
-              "description": "Introduce what the planning exercise covers and the decision you need from the audience. Frame the time horizon and the resources in scope so the rest of the deck stays bounded.",
-              "layout": "cover",
-              "instructions": "Introduce the topic",
-              "type": "text"
-            },
-            {
-              "id": "urgency",
-              "name": "Urgency",
-              "description": "Show why this is the right moment to plan capacity. Pipeline shifts, hiring freezes, operational stress signals. Urgency turns capacity from an annual ritual into a decision the audience leans into.",
-              "instructions": "Show needs",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "situation",
-              "name": "Situation",
-              "description": "Highlight the current resource picture: people, tools, infrastructure, vendor capacity. Show utilization, not just headcount. The audience should know where slack and stress live today.",
-              "instructions": "Highlight current resources",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "projection",
-              "name": "Projection",
-              "description": "Predict future demand under your base case and a sensitivity case. Tie demand to specific drivers — pipeline, launches, seasonality — so the audience can challenge the assumptions, not just the totals.",
-              "instructions": "Predict future demands",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "tactics",
-              "name": "Tactics",
-              "description": "Suggest the strategies for closing any gap: hiring, automation, outsourcing, prioritization. Each tactic should map to a specific demand driver and a defensible cost.",
-              "instructions": "Suggest coping strategies",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "implementation",
-              "name": "Implementation",
-              "description": "Discuss how the plan gets deployed. Sequencing, owners, dependencies, lead times. Capacity decisions slip the most when the rollout isn't planned with the same rigor as the sizing.",
-              "instructions": "Discuss deployment plans",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "revision",
-              "name": "Revision",
-              "description": "Define the leading indicators that would trigger a re-plan, and the cadence of review. Capacity plans age fast; show the audience how the plan stays alive.",
-              "instructions": "Evaluate and adjust",
-              "type": "text",
-              "layout": "text"
-            },
-            {
-              "id": "conclusion",
-              "name": "Conclusion",
-              "description": "Wrap up with the specific recommendations and the decisions you need today. End with the next checkpoint and what evidence will be on the table at it.",
-              "layout": "closing",
-              "instructions": "Wrap-up & recommendations",
-              "type": "text"
-            }
-          ]
-        }
-      },
       "audiences": {
         "engineering-team": {
           "name": "Engineering Team",
@@ -410,29 +393,6 @@
             "internal",
             "engineering",
             "practitioner"
-          ]
-        },
-        "investor": {
-          "name": "Investor",
-          "summary": "Angel investors, VCs, or institutional investors evaluating financial viability, market opportunity, and team.",
-          "description": "Angel, venture, and institutional investors judging financial viability, market opportunity, and the team. Lead with traction, size the market (TAM, SAM, SOM), make the moat and differentiation explicit, and show financial projections with their assumptions stated. Moderate chart density; 12-20 slides.",
-          "seniority": "mixed",
-          "technicalFluency": "medium",
-          "decisionPower": "decision-maker",
-          "attentionBudgetMinutes": 30,
-          "recommendedNarratives": [
-            "heros-journey",
-            "problem-solution"
-          ],
-          "recommendedTones": [
-            "persuasive",
-            "authoritative",
-            "inspirational"
-          ],
-          "tags": [
-            "external",
-            "capital",
-            "fundraising"
           ]
         }
       },
@@ -550,86 +510,6 @@
           ]
         }
       },
-      "colorSchemes": {
-        "slate-gray": {
-          "name": "Slate Gray",
-          "accent1": "#566875",
-          "accent2": "#7990A0",
-          "accent3": "#454F58",
-          "accent4": "#8C8781",
-          "accent5": "#525C64",
-          "accent6": "#7E90A6",
-          "dark1": "#2A2F34",
-          "dark2": "#2A3843",
-          "followedHyperlink": "#454F58",
-          "hyperlink": "#566875",
-          "light1": "#F5F7FA",
-          "light2": "#E6ECF0",
-          "summary": "Slate grays and soft near-black text for understated executive communication.",
-          "description": "The catalog's neutral scheme: slate grays with a trace of blue, one warm gray for relief, soft near-black text and a deep slate ground. Use it when the content should feel calm, mature, and analytical, or when color should come only from pictures.",
-          "tags": [
-            "neutral",
-            "minimal",
-            "mature",
-            "analytical",
-            "restrained"
-          ]
-        },
-        "gazette": {
-          "name": "Gazette",
-          "accent1": "#A04436",
-          "accent2": "#AE7F3A",
-          "accent3": "#695340",
-          "accent4": "#7C8B6D",
-          "accent5": "#875F48",
-          "accent6": "#A28169",
-          "dark1": "#44372E",
-          "dark2": "#283721",
-          "followedHyperlink": "#695340",
-          "hyperlink": "#A04436",
-          "light1": "#F6EFE2",
-          "light2": "#EDE0C8",
-          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
-          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
-          "tags": [
-            "editorial",
-            "warm",
-            "classic",
-            "narrative",
-            "print"
-          ]
-        }
-      },
-      "fontSchemes": {
-        "tahoma": {
-          "name": "Tahoma",
-          "app": "powerpoint",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Tahoma",
-          "minor": "Tahoma",
-          "textSample": "Clear screen text",
-          "type": "sans-serif",
-          "description": "Tahoma is a sans serif OPF font scheme for Latin presentations, using Tahoma for both headings and body text."
-        },
-        "lora-figtree": {
-          "name": "Lora and Figtree",
-          "scriptGroup": "latin",
-          "languages": [],
-          "major": "Lora",
-          "minor": "Figtree",
-          "textSample": "A story worth telling",
-          "type": "serif",
-          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
-          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
-          "tags": [
-            "latin",
-            "serif-heading",
-            "sans-body",
-            "warm"
-          ]
-        }
-      },
       "layouts": {
         "cover": {
           "name": "Cover",
@@ -665,11 +545,11 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           }
         },
-        "text": {
-          "name": "Text",
-          "summary": "Prose. Several blocks sit side by side when short and stack when long.",
+        "agenda": {
+          "name": "Agenda",
+          "summary": "What the talk covers: the parts, as one list that flows into columns when long.",
           "tags": [
-            "Text"
+            "Openers and closers"
           ],
           "direction": "column",
           "regions": [
@@ -679,18 +559,276 @@
             {
               "name": "body",
               "accepts": [
-                "text",
                 "list",
-                "quote",
-                "code",
-                "group"
+                "text"
               ],
-              "flow": "auto"
+              "flow": "column",
+              "arrangement": "numbered",
+              "anchor": "middle"
             }
           ],
-          "description": "Explain one idea in continuous prose. Use paragraphs or flowing blocks for detail that needs to be read in sequence.",
+          "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/text.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/agenda.svg"
+          }
+        },
+        "scorecard": {
+          "name": "Scorecard",
+          "summary": "Headline measures with their targets and status.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "contentBox": true
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "metric",
+                "text",
+                "list",
+                "group"
+              ],
+              "flow": "grid",
+              "metrics": "tile"
+            }
+          ],
+          "description": "Summarize performance across comparable measures. State the criteria consistently so the audience can assess the result.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/scorecard.svg"
+          }
+        },
+        "chart-beside": {
+          "name": "Chart beside",
+          "summary": "A chart with the takeaway beside it.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "body",
+                  "size": 3,
+                  "accepts": [
+                    "chart",
+                    "diagram"
+                  ],
+                  "max": 1
+                },
+                {
+                  "name": "aside",
+                  "size": 2,
+                  "accepts": [
+                    "text",
+                    "list",
+                    "metric",
+                    "quote",
+                    "chart"
+                  ],
+                  "role": "supporting",
+                  "flow": "column",
+                  "anchor": "middle"
+                }
+              ]
+            }
+          ],
+          "description": "Pair a chart with an explanation of its result. Keep the text focused on the pattern or decision supported by the data.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/chart-beside.svg"
+          }
+        },
+        "table": {
+          "name": "Table",
+          "summary": "A table across the slide, with an optional note.",
+          "tags": [
+            "Visuals"
+          ],
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "table"
+              ],
+              "flow": "column"
+            },
+            {
+              "name": "aside",
+              "size": "auto",
+              "accepts": [
+                "text"
+              ],
+              "role": "supporting",
+              "max": 1
+            }
+          ],
+          "description": "Present structured data that benefits from precise comparison. Use clear row and column headings and concise cell content.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/table.svg"
+          }
+        },
+        "section": {
+          "name": "Section",
+          "summary": "A divider between parts: the section title and an optional subtitle.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "variant": "accent1"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title",
+              "size": 1,
+              "anchor": "bottom",
+              "rule": true
+            }
+          ],
+          "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
+          }
+        },
+        "pillars": {
+          "name": "Pillars",
+          "summary": "Related ideas arranged in equal columns.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "contentBox": true,
+            "listBullet": "none"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "text",
+                "list",
+                "metric",
+                "image",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Show the main themes or principles behind an idea. Give each item a short heading and a comparable amount of detail.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/pillars.svg"
+          }
+        },
+        "quote": {
+          "name": "Quote",
+          "summary": "One or more quotations with attribution and photo.",
+          "tags": [
+            "Text"
+          ],
+          "design": {
+            "variant": "surface"
+          },
+          "direction": "column",
+          "anchor": "middle",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "quote",
+                "group"
+              ],
+              "flow": "grid"
+            }
+          ],
+          "description": "Highlight a quotation and its source. Use the attribution to explain who said it and why their perspective matters.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/quote.svg"
+          }
+        },
+        "cycle": {
+          "name": "Cycle",
+          "summary": "Steps that repeat, as a loop of nodes with arrows beside the title.",
+          "tags": [
+            "Groups of items"
+          ],
+          "design": {
+            "titlePosition": "start"
+          },
+          "direction": "column",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "accepts": [
+                "list"
+              ],
+              "max": 1,
+              "arrangement": "cycle"
+            }
+          ],
+          "description": "Show 2 to 8 steps that repeat, where the last leads back to the first (a review loop, a product lifecycle, a feedback cycle). Write one short list entry per step, in order; the first is drawn at the top and the rest clockwise, with an arrow from each to the next.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/cycle.svg"
+          }
+        },
+        "metrics-beside": {
+          "name": "Metrics beside",
+          "summary": "A heading and one line in a start column, with two to four numbers beside it.",
+          "tags": [
+            "Numbers"
+          ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "size": 3,
+              "anchor": "middle"
+            },
+            {
+              "name": "body",
+              "size": 5,
+              "accepts": [
+                "metric",
+                "group"
+              ],
+              "flow": "column",
+              "anchor": "middle"
+            }
+          ],
+          "description": "Say what the numbers mean in a start column and set the numbers beside it, one under another at the same start edge. Use two to four numbers, each with a label.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/metrics-beside.svg"
           }
         },
         "chart": {
@@ -728,117 +866,111 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/chart.svg"
           }
         },
-        "table-beside": {
-          "name": "Table beside",
-          "summary": "A table with commentary beside it.",
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
           "tags": [
-            "Visuals"
+            "Openers and closers"
           ],
+          "design": {
+            "titleAlignment": "start",
+            "contentAlignment": "start",
+            "imageFit": "contain",
+            "variant": "brand"
+          },
           "direction": "column",
+          "anchor": "bottom",
           "regions": [
             {
-              "name": "title"
-            },
-            {
-              "direction": "row",
-              "regions": [
-                {
-                  "name": "body",
-                  "size": 3,
-                  "accepts": [
-                    "table"
-                  ],
-                  "max": 1
-                },
-                {
-                  "name": "aside",
-                  "size": 2,
-                  "accepts": [
-                    "text",
-                    "list",
-                    "metric",
-                    "quote"
-                  ],
-                  "role": "supporting",
-                  "flow": "column"
-                }
-              ]
-            }
-          ],
-          "description": "Place a table beside its interpretation. Use the supporting text to explain the conclusion without repeating every cell.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/table-beside.svg"
-          }
-        },
-        "timeline": {
-          "name": "Timeline",
-          "summary": "Dated events or a roadmap along one axis, with optional notes.",
-          "tags": [
-            "Groups of items"
-          ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "name": "lead",
-              "size": "auto",
-              "accepts": [
-                "text"
-              ],
-              "role": "supporting",
-              "max": 1
+              "name": "title",
+              "rule": true
             },
             {
               "name": "body",
-              "accepts": [
-                "timeline",
-                "diagram"
-              ],
-              "flow": "column"
-            },
-            {
-              "name": "aside",
               "size": "auto",
               "accepts": [
                 "text",
                 "list",
-                "metric"
+                "image"
               ],
               "role": "supporting",
               "flow": "auto"
             }
           ],
-          "description": "Show events or milestones in chronological order. Label each item with a date or stage and a concise description.",
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/timeline.svg"
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
           }
-        },
-        "list": {
-          "name": "List",
-          "summary": "Bulleted or numbered points; one long list flows into columns.",
+        }
+      },
+      "colorSchemes": {
+        "gazette": {
+          "name": "Gazette",
+          "accent1": "#A04436",
+          "accent2": "#AE7F3A",
+          "accent3": "#695340",
+          "accent4": "#7C8B6D",
+          "accent5": "#875F48",
+          "accent6": "#A28169",
+          "dark1": "#44372E",
+          "dark2": "#283721",
+          "followedHyperlink": "#695340",
+          "hyperlink": "#A04436",
+          "light1": "#F6EFE2",
+          "light2": "#EDE0C8",
+          "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
+          "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
           "tags": [
-            "Text"
+            "editorial",
+            "warm",
+            "classic",
+            "narrative",
+            "print"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "lora-figtree": {
+          "name": "Lora and Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Lora",
+          "minor": "Figtree",
+          "textSample": "A story worth telling",
+          "type": "serif",
+          "summary": "A calligraphic serif heading over a friendly geometric sans body.",
+          "description": "Lora gives headings a brushed, book-like warmth, and Figtree keeps body copy open and modern.",
+          "tags": [
+            "latin",
+            "serif-heading",
+            "sans-body",
+            "warm"
+          ]
+        }
+      },
+      "iconSets": {
+        "lucide": {
+          "name": "Lucide",
+          "summary": "Clean, consistent outline icons on a 24 px grid with 2 px strokes; the default set.",
+          "version": "1.72.0",
+          "package": "lucide-static",
+          "homepage": "https://lucide.dev",
+          "license": "ISC",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+          "viewBox": [
+            0,
+            0,
+            24,
+            24
           ],
-          "direction": "column",
-          "regions": [
-            {
-              "name": "title"
-            },
-            {
-              "name": "body",
-              "accepts": [
-                "list",
-                "text",
-                "group"
-              ],
-              "flow": "auto"
-            }
-          ],
-          "description": "Present several related points in a clear sequence. Use bullets for independent points or numbered items for an ordered list.",
-          "preview": {
-            "vectorSrc": "https://www.pptx.gallery/layout-previews/list.svg"
+          "style": "stroke",
+          "strokeWidth": 2,
+          "strokeLinecap": "round",
+          "strokeLinejoin": "round",
+          "icons": {
+            "eye": "M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0M9 12A3 3 0 1 0 15 12A3 3 0 1 0 9 12Z",
+            "flag": "M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528",
+            "repeat": "M17 2l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3"
           }
         }
       }

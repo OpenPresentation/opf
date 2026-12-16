@@ -159,7 +159,9 @@ function analyze(engine: SchemaEngine, rootId: string, union: ErrorObject): Anal
 	if (top.length > 1 && (keyword === "format" || keyword === "required") && singles.every((error) => error?.keyword === keyword)) {
 		const values = singles.map((error) => JSON.stringify(keyword === "format" ? error?.params.format : error?.params.missingProperty).replace(/^"|"$/g, keyword === "format" ? '"' : "'"));
 		const message = keyword === "format" ? `must match format ${named(values)}` : `must have required property ${named(values)}`;
-		return { union, span, replacement: [{ ...singles[0], message, alternatives: summary(top) } as UnionError] };
+		// The schema nodes of the first form, as the chosen errors below carry them, so the finding names the same definition in every runtime.
+		const first = singles[0]!;
+		return { union, span, replacement: [{ ...first, parentSchema: original(first.parentSchema), schema: original(first.schema), message, alternatives: summary(top) } as UnionError] };
 	}
 	const chosen = top.flatMap((result) => result.errors).map((error, index) => {
 		const mapped = { ...error, parentSchema: original(error.parentSchema), schema: original(error.schema) } as UnionError;
