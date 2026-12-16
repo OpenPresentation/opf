@@ -5843,7 +5843,7 @@
           "type": "number",
           "minimum": 0,
           "maximum": 0.2,
-          "description": "The space between the heading group (tag, title, subtitle) and the body under it, as a fraction of the canvas short edge, from 0 (the body directly under the headings) to 0.2. Default: the slide's gap. It applies on a slide and in a layout record's composition. Where it moves nothing it is reported as opf/heading-gap-ignored: in a group, beside a title set at the start (design.titlePosition 'start'), on a slide without a tag, title or subtitle or without a body, and on a layout whose heading rows also hold other regions."
+          "description": "The space between the heading group (tag, title, subtitle) and the body under it, as a fraction of the canvas short edge, from 0 (the body directly under the headings) to 0.2. Default: the slide's gap. It applies on a slide and in a layout record's composition. Where it moves nothing it is reported as opf/heading-gap-ignored: in a group, beside a title set at the start (design.titlePosition 'start'), on a slide without a tag, title or subtitle or without a body, and on a layout whose heading rows also hold other regions or that has no title region."
         },
         "weights": {
           "type": "array",

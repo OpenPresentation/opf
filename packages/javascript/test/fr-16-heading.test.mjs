@@ -37,6 +37,16 @@ test('a number padding and four equal sides compose as no padding at the default
   }
 });
 
+test('a headingGap of 1/30, the default gap, composes exactly as no headingGap', () => {
+  const gap = { headingGap: 1 / 30 };
+  assert.deepEqual(boxes(compose({ ...base, composition: gap })), boxes(compose(base)), 'an automatic slide');
+  const record = layout('text');
+  assert.deepEqual(boxes(compose({ ...base, composition: gap }, { layout: record })), boxes(compose(base, { layout: record })), 'a layout record (text)');
+  // Both places do read the key: a wider gap moves the body down.
+  assert.ok(top(compose({ ...base, composition: { headingGap: 0.1 } })) > top(compose(base)));
+  assert.ok(top(compose({ ...base, composition: { headingGap: 0.1 } }, { layout: record })) > top(compose(base, { layout: record })));
+});
+
 test('each side moves its own edge', () => {
   const plain = compose(base);
   const left = compose({ ...base, composition: { padding: { start: 0.02 } } });

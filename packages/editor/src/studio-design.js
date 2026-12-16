@@ -199,7 +199,7 @@ export function createStudioDesign(container, { dom, ui, studio, catalogs, desig
       single.addEventListener("click", () => write({ ...current, padding: padding.top ?? padding.start }, "Padding set to one value"));
       body.append(single);
     } else {
-      body.append(numberField("Padding", padding, { min: 0, max: 0.4, step: 0.01, name: "padding", help: "Share of the container's shorter side (0 to 0.4)", onCommit: (value) => write({ ...current, padding: value }, `Padding set to ${value ?? "none"}`) }));
+      body.append(numberField("Padding", padding, { min: 0, max: 0.2, step: 0.01, name: "padding", help: "Share of the container's shorter side (0 to 0.2)", onCommit: (value) => write({ ...current, padding: value }, `Padding set to ${value ?? "none"}`) }));
       const sides = dom.button(`${p}-action`, { text: "Padding per side", attributes: { "data-field": "padding-sides" } });
       sides.addEventListener("click", () => {
         const value = Math.min(0.2, padding ?? (node.kind === "slide" ? 0.08 : 0));
