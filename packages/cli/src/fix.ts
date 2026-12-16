@@ -14,12 +14,12 @@ import { type Host, type Report, destinationOf, envelope, failOnOf, inputFact, p
 
 export const spec: CommandSpec = {
 	name: "fix",
-	usage: ["opf fix <input|-> [output|-] [-i | --check] [--audits] [--from <format>] [--to <format>] [--force] [--fail-on <level>] [--format <json|text>]"],
+	usage: ["opf fix <input|-> [output|-] [-i | --check] [--audits] [--legacy] [--from <format>] [--to <format>] [--force] [--fail-on <level>] [--format <json|text>]"],
 	summary: "Apply the safe fixes of a deck's findings until none is left.",
 	operands: ["<input> (a deck, or - for stdin)"],
 	positional: [1, 2],
 	values: ["from", "to", "fail-on", "format"],
-	flags: ["in-place", "check", "force", "audits"],
+	flags: ["in-place", "check", "force", "audits", "legacy"],
 	help: `Validates the deck as opf validate does and applies each finding's fix that is marked safe, then validates again, since an
 error in the deck's own keys hides the later checks; it stops when no safe fix is left (at most 10 rounds). A safe fix loses no
 content and writes valid OPF: use-max-1, remove:listColumns, rename-layout, rename-region, use-current-record on a stale
@@ -27,7 +27,10 @@ copy of a built-in layout, ... The fixes bring the deck to the 0.35 form and the
 how a slide draws (rename-layout from agenda-split, use-current-record, remove:contentDirection, cells-to-layout-blocks)
 says so (changesDrawing), and the text report marks it "changes the drawing". By default only the checks that repair the
 document apply their fixes (format, references, policy, layout); --audits applies the audits' safe fixes too (accessibility,
-content), and without it the report lists them in audits. A fix that is not marked safe (such as a new text color) is never
+content), and without it the report lists them in audits. --legacy says the deck was written for OPF 0.37 or earlier: the fix then
+keeps each slide's 0.37 design values (contentAlignment, contentBox, imageFit, listBullet, listStyle, mirror) where a layout record
+would now beat the deck or the theme, by writing them on the slide. It runs without the flag when the deck still carries a key 0.38
+removed or renamed; a deck written for 0.38 looks the same as a 0.37 one otherwise. A fix that is not marked safe (such as a new text color) is never
 applied, and a fix you write
 yourself (set the language, write alt text) is never counted: its finding stays in the report, with its fixes, for you to
 choose. The deck goes to stdout, the output, or back to the input with -i (an input with nothing to fix is not rewritten). It
@@ -120,13 +123,13 @@ export async function run(args: string[], _host: Host): Promise<void> {
 	await ensureIcons(source.value, { catalogs: CLI_CATALOGS, ...(iconRoot ? { readSource: iconSourceReader(iconRoot) } : {}) });
 	// The fixes do not need measured text; once they are applied, the remaining findings are checked with the fonts opf convert draws with
 	// (as opf validate does) when @openpresentation/opf-render is installed, and any safe fix that measuring reveals is applied too.
-	const audits = options.audits === true;
-	let result = fix(source.value, { catalogs: CLI_CATALOGS, audits });
+	const audits = options.audits === true, legacy = options.legacy === true;
+	let result = fix(source.value, { catalogs: CLI_CATALOGS, audits, legacy });
 	if (result.stopped === "stable") {
 		const measuring = await measuringFonts(result.document, { reporter: new Reporter(), flags: true, catalogs: CLI_CATALOGS, reportInvalidDocument: true });
 		try {
 			if (measuring.fonts) {
-				const measured = fix(result.document, { catalogs: CLI_CATALOGS, fonts: measuring.fonts, audits });
+				const measured = fix(result.document, { catalogs: CLI_CATALOGS, fonts: measuring.fonts, audits, legacy });
 				result = { ...measured, applied: [...result.applied, ...measured.applied.map((entry) => ({ ...entry, round: entry.round + result.rounds }))], rounds: result.rounds + measured.rounds };
 			}
 		} finally {

@@ -8,6 +8,7 @@
 // fixed. A fix that is not marked safe, and a `focus` fix, is never applied; its finding stays in `findings`. Each applied fix says
 // whether it can change how a slide draws (`changesDrawing`): `fix` brings a deck to the 0.35 form, and the 0.35 engine draws it. The input
 // is never changed.
+import { legacyMarkers, legacyPrecedence } from "./design-precedence.js";
 import type { Finding, FindingFix, JsonPatchOperation } from "./generated/types/finding.js";
 import { OPFPatchError, applyPatch, documentHash, parsePointer } from "./patch.js";
 import type { Presentation } from "./types.js";
@@ -32,13 +33,19 @@ export interface FixOptions extends ValidateOptions {
 	 * migration repairs the document and never restyles its content. The findings are reported either way.
 	 */
 	audits?: boolean;
+	/**
+	 * OPF 0.38: treat the deck as written for 0.37 or earlier, so the legacy fix keeps its shared design values where the 0.38 order
+	 * (slide, layout record, deck, theme) would let a layout record beat them (design-precedence.ts). Without it the legacy fix runs only
+	 * when the deck still carries a key 0.38 removed or renamed: a deck written for 0.38 cannot be told from a 0.37 one otherwise.
+	 */
+	legacy?: boolean;
 }
 
 /** Whether `fix` applies a finding's safe fixes: a repair check's always, any other with `audits`. */
 const fixesInScope = (finding: Pick<Finding, "category">, audits = false): boolean => audits || (FIX_REPAIR_CATEGORIES as readonly string[]).includes(finding.category);
 
 /** The rules whose findings `fix` lists in `manual`: a decision the migration could not make offline. */
-export const MANUAL_RULES: readonly string[] = Object.freeze(["opf/title-position-unresolved"]);
+export const MANUAL_RULES: readonly string[] = Object.freeze(["opf/title-position-unresolved", "opf/design-precedence"]);
 
 /** One decision `fix` left for a person (FixResult.manual). */
 export interface ManualStep {
@@ -176,13 +183,23 @@ const isEmptyObject = (value: unknown) => value !== null && typeof value === "ob
  * icon sets the deck names first (`ensureIcons`), so a renamed icon is reported with its fix.
  */
 export function fix(document: unknown, options: FixOptions = {}): FixResult {
-	const { maxRounds = DEFAULT_FIX_ROUNDS, audits = false, ...validateOptions } = options;
+	const { maxRounds = DEFAULT_FIX_ROUNDS, audits = false, legacy = false, ...validateOptions } = options;
 	if (!Number.isInteger(maxRounds) || maxRounds < 1) throw new TypeError("fix: maxRounds must be a positive integer.");
 	const validator = createValidator();
 	let working = structuredClone(document);
 	const applied: AppliedFix[] = [];
 	const seen = new Set([documentHash(working)]);
 	let rounds = 0;
+	// OPF 0.38: the legacy fix of the design order, once, on the deck as written, before any key moves (round 1, opf/design-precedence).
+	if (legacy || legacyMarkers(working)) {
+		const { operations } = legacyPrecedence(working, validateOptions.catalogs !== undefined ? { catalogs: validateOptions.catalogs } : {});
+		if (operations.length) {
+			working = applyPatch(working, operations);
+			applied.push({ round: 1, ruleId: "opf/design-precedence", path: "", fix: "keep-design-keys", title: `Keep the 0.37 design values the layout records would now override on ${new Set(operations.map((operation) => operation.path.split("/")[2])).size} slide(s)`, changesDrawing: false, patch: operations });
+			rounds = 1;
+			seen.add(documentHash(working));
+		}
+	}
 	for (;;) {
 		const report = validator.validate(working, validateOptions);
 		const pending = candidates(report.findings, audits);

@@ -103,6 +103,8 @@ const GOLDEN = {
   "variable-overflow-lines": ["Variable `headline` takes 3 lines on slide 2, over its `maxLines` of 1.", "shorten the value, draw it in a wider place, or raise `maxLines` if the slide has the room."],
   "opener-style-ignored": ["The title on slide 1 takes `design.title`: `design.opener` styles only an opener (a slide whose layout record says `opener: true`, such as a cover, section, statement or closing).", "move its keys into `design.title` and `design.subtitle` to style this slide, or remove it."],
   "title-position-unresolved-layout": ["Layout `acme:grid` on slide 1 does not resolve, so whether the title keeps the position `top` is unknown.", "if that layout sets another position and the title should stay as it was, add `{\"design\":{\"title\":{\"position\":\"top\"}}}` to the slide."],
+  "design-precedence-layout": ["Layout `acme:grid` on slide 1 does not resolve, so whether the deck's `contentBox` still reach the slide is unknown.", "if that layout sets them itself and the slide should look as it did, write the deck's values in the slide's design."],
+  "design-precedence-theme": ["Theme `acme:legacy` on slide 1 does not resolve, so whether it set `contentBox` is unknown.", "if it did and the slide should look as it did, write the theme's values in the slide's design."],
   "title-position-unresolved-theme": ["Theme `acme:legacy` on slide 1 does not resolve, so whether it set the title position `top` is unknown.", "if it did and the title should stay as it was, add `{\"design\":{\"title\":{\"position\":\"top\"}}}` to the slide."],
   "centered-body": ["A centered list on slide 1 runs 6 lines (275 characters); each line starts at a different place, which is harder to read.", "set `contentAlignment: \"start\"` in the slide's design, or cut it to a line or two."],
   "tight-spacing-gap": ["Two blocks on slide 1 are 0.08 in apart, closer than 0.25 in, so they read as one crowded block.", "raise `composition.gap`, use fewer blocks or nested groups, or split the slide."],
@@ -122,11 +124,11 @@ const firstOf = (name) => {
 	return { finding: hand.finding, document: hand.document };
 };
 
-test('every case of the corpus triggers its rule, and every one of the 135 rules has a case', () => {
+test('every case of the corpus triggers its rule, and every one of the 136 rules has a case', () => {
 	for (const testCase of CASES) assert.ok(casesFindings(testCase).length > 0, `${testCase.name} does not trigger ${testCase.rule}`);
 	const covered = new Set(describeAll().map((entry) => entry.rule));
 	assert.deepEqual(RULE_IDS.filter((id) => !covered.has(id)), []);
-	assert.equal(RULE_IDS.length, 135);
+	assert.equal(RULE_IDS.length, 136);
 });
 
 test('the text tables have an entry for every rule of the registry and none for a rule that does not exist', () => {

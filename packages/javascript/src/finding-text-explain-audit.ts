@@ -198,6 +198,11 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { design: { title: { position: "top" } }, catalogs: { acme: { source: "https://example.com/acme" } }, slides: [{ layout: "acme:grid", title: "Revenue", items: ["North", "South"] }] },
     { design: { title: { position: "top" } }, catalogs: { acme: { source: "https://example.com/acme" } }, slides: [{ layout: "acme:grid", title: "Revenue", items: ["North", "South"], design: { title: { position: "top" } } }] },
   ),
+  "opf/design-precedence": ex(
+    "Read the layout (or the theme) if you can, and register its catalog so it resolves. If it sets one of these keys itself and the slide should keep the deck's value, write that value on the slide.",
+    { design: { contentBox: true }, catalogs: { acme: { source: "https://example.com/acme" } }, slides: [{ layout: "acme:grid", title: "Revenue", items: ["North", "South"] }] },
+    { design: { contentBox: true }, catalogs: { acme: { source: "https://example.com/acme" } }, slides: [{ layout: "acme:grid", title: "Revenue", items: ["North", "South"], design: { contentBox: true } }] },
+  ),
   "opf/centered-body": ex(
     "Align paragraphs and lists to the start edge (`contentAlignment: \"start\"`), and keep centering for titles, numbers and one- or two-line statements.",
     { title: "Why now", items: LONG_ITEMS.slice(0, 3), design: { contentAlignment: "center" } },

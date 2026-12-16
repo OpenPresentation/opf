@@ -6,6 +6,9 @@
   "tags": [
     "Groups of items"
   ],
+  "design": {
+    "listBullet": "none"
+  },
   "direction": "column",
   "regions": [
     {

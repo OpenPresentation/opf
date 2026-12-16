@@ -58,11 +58,11 @@
           "tags": [
             "Openers and closers"
           ],
-          "opener": true,
           "design": {
             "title": {
               "rule": "above"
             },
+            "contentAlignment": "start",
             "variant": "surface"
           },
           "direction": "column",
@@ -85,7 +85,8 @@
           "description": "Give one important assertion room to stand alone. Keep supporting detail on a following slide.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
-          }
+          },
+          "opener": true
         },
         "hero": {
           "name": "Hero",

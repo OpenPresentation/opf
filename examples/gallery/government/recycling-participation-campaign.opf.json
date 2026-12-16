@@ -347,11 +347,11 @@
           "tags": [
             "Openers and closers"
           ],
-          "opener": true,
           "design": {
             "title": {
               "rule": "above"
             },
+            "contentAlignment": "start",
             "variant": "brand"
           },
           "direction": "row",
@@ -374,7 +374,8 @@
           "description": "Open a presentation with its subject and a short introduction. Add a picture when it helps establish the context.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
-          }
+          },
+          "opener": true
         },
         "statement": {
           "name": "Statement",
@@ -382,11 +383,11 @@
           "tags": [
             "Openers and closers"
           ],
-          "opener": true,
           "design": {
             "title": {
               "rule": "above"
             },
+            "contentAlignment": "start",
             "variant": "surface"
           },
           "direction": "column",
@@ -409,7 +410,8 @@
           "description": "Give one important assertion room to stand alone. Keep supporting detail on a following slide.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
-          }
+          },
+          "opener": true
         },
         "numbers": {
           "name": "Numbers",
@@ -497,11 +499,11 @@
           "tags": [
             "Openers and closers"
           ],
-          "opener": true,
           "design": {
             "title": {
               "rule": "above"
             },
+            "contentAlignment": "start",
             "variant": "accent1"
           },
           "direction": "column",
@@ -515,7 +517,8 @@
           "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
-          }
+          },
+          "opener": true
         },
         "pillars": {
           "name": "Pillars",
@@ -524,7 +527,8 @@
             "Groups of items"
           ],
           "design": {
-            "contentBox": true
+            "contentBox": true,
+            "listBullet": "none"
           },
           "direction": "column",
           "anchor": "middle",
@@ -580,11 +584,11 @@
           "tags": [
             "Openers and closers"
           ],
-          "opener": true,
           "design": {
             "title": {
               "rule": "above"
             },
+            "contentAlignment": "start",
             "imageFit": "contain",
             "variant": "brand"
           },
@@ -609,7 +613,8 @@
           "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
-          }
+          },
+          "opener": true
         }
       },
       "colorSchemes": {

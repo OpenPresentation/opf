@@ -357,11 +357,11 @@
           "tags": [
             "Openers and closers"
           ],
-          "opener": true,
           "design": {
             "title": {
               "rule": "above"
             },
+            "contentAlignment": "start",
             "mirror": true,
             "variant": "brand"
           },
@@ -387,7 +387,8 @@
           "description": "Open a presentation with a picture that fills one side of the slide to its edges and the title standing in the middle of the solid side. Without a picture the title takes the whole slide.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover-split.svg"
-          }
+          },
+          "opener": true
         },
         "statement": {
           "name": "Statement",
@@ -395,11 +396,11 @@
           "tags": [
             "Openers and closers"
           ],
-          "opener": true,
           "design": {
             "title": {
               "rule": "above"
             },
+            "contentAlignment": "start",
             "variant": "surface"
           },
           "direction": "column",
@@ -422,7 +423,8 @@
           "description": "Give one important assertion room to stand alone. Keep supporting detail on a following slide.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
-          }
+          },
+          "opener": true
         },
         "section-picture": {
           "name": "Section picture",
@@ -430,11 +432,11 @@
           "tags": [
             "Openers and closers"
           ],
-          "opener": true,
           "design": {
             "title": {
               "rule": "above"
             },
+            "contentAlignment": "start",
             "variant": "accent1"
           },
           "direction": "row",
@@ -459,7 +461,8 @@
           "description": "Introduce the next part of a presentation with a picture that sets its subject. The title sits low at the start edge, as on a section slide, and the picture fills the other side to the slide edges.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/section-picture.svg"
-          }
+          },
+          "opener": true
         },
         "timeline": {
           "name": "Timeline",
@@ -742,7 +745,8 @@
             "Groups of items"
           ],
           "design": {
-            "contentBox": true
+            "contentBox": true,
+            "listBullet": "none"
           },
           "direction": "column",
           "anchor": "middle",
@@ -821,11 +825,11 @@
           "tags": [
             "Openers and closers"
           ],
-          "opener": true,
           "design": {
             "title": {
               "rule": "above"
             },
+            "contentAlignment": "start",
             "imageFit": "contain",
             "variant": "brand"
           },
@@ -850,7 +854,8 @@
           "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
-          }
+          },
+          "opener": true
         }
       },
       "themes": {

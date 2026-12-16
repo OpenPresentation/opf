@@ -514,6 +514,15 @@ const titlePositionUnresolved: RuleText = (finding) => {
   return undefined;
 };
 
+const designPrecedence: RuleText = (finding) => {
+  const keys = measuredText(finding, "keys");
+  if (keys === undefined) return undefined;
+  const layout = measuredText(finding, "layout"), theme = measuredText(finding, "theme");
+  if (layout !== undefined) return { message: `Layout ${code(layout)}${onSlide(finding)} does not resolve, so whether the deck's ${code(keys)} still reach the slide is unknown.`, next: "if that layout sets them itself and the slide should look as it did, write the deck's values in the slide's design." };
+  if (theme !== undefined) return { message: `Theme ${code(theme)}${onSlide(finding)} does not resolve, so whether it set ${code(keys)} is unknown.`, next: "if it did and the slide should look as it did, write the theme's values in the slide's design." };
+  return undefined;
+};
+
 const centeredBody: RuleText = (finding) => {
   const lines = measuredNumber(finding, "lines");
   const characters = measuredNumber(finding, "characters");
@@ -921,6 +930,7 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/text-shrunk": textShrunk,
   "opf/opener-style-ignored": openerStyleIgnored,
   "opf/title-position-unresolved": titlePositionUnresolved,
+  "opf/design-precedence": designPrecedence,
   "opf/variable-overflow": variableOverflow,
   "opf/centered-body": centeredBody,
   "opf/tight-spacing": tightSpacing,

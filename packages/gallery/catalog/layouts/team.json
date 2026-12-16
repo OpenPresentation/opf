@@ -7,6 +7,7 @@
     "Mixed"
   ],
   "design": {
+    "listBullet": "none",
     "contentBox": true
   },
   "direction": "column",

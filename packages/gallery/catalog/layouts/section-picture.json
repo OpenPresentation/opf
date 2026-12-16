@@ -6,11 +6,11 @@
   "tags": [
     "Openers and closers"
   ],
-  "opener": true,
   "design": {
     "title": {
       "rule": "above"
     },
+    "contentAlignment": "start",
     "variant": "accent1"
   },
   "direction": "row",
@@ -35,5 +35,6 @@
   "description": "Introduce the next part of a presentation with a picture that sets its subject. The title sits low at the start edge, as on a section slide, and the picture fills the other side to the slide edges.",
   "preview": {
     "vectorSrc": "https://www.pptx.gallery/layout-previews/section-picture.svg"
-  }
+  },
+  "opener": true
 }

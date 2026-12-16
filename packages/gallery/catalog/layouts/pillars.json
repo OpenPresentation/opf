@@ -7,7 +7,8 @@
     "Groups of items"
   ],
   "design": {
-    "contentBox": true
+    "contentBox": true,
+    "listBullet": "none"
   },
   "direction": "column",
   "anchor": "middle",

@@ -623,6 +623,17 @@ export const titlePositionUnresolvedRule = rule(
 		approximations: "Two shapes. A slide with a layout that does not resolve, while the deck or its resolved theme sets `design.title.position` and the slide sets none (`measured.layout`, `position`). A slide whose theme does not resolve, while its layout record sets a position and neither the deck nor the slide does (`measured.theme`, `position`: the value that differs from the record's, the only one that could have drawn differently). Info, not a warning: the unresolved reference is already a warning (opf/unresolved-reference); this finding adds what it means for the title and what to write.",
 	},
 );
+export const designPrecedenceRule = rule(
+	'design-precedence',
+	'layout',
+	'info',
+	"A slide's layout or theme does not resolve, so whether the deck's or theme's shared design keys (contentAlignment, contentBox, imageFit, listBullet, listStyle, mirror) still reach it is unknown.",
+	"From OPF 0.38 every shared design key resolves slide, layout record, deck, theme; until 0.37 the deck and the theme beat the layout record. `opf fix` (as a legacy fix: a deck that still carries a key 0.38 removed or renamed, or `--legacy`) keeps a 0.37 deck's values on the slides whose layout record sets another by writing them on the slide, but only where it can read the layout and the theme. This finding names each slide it cannot decide and the JSON that keeps its 0.37 drawing, so the choice stays visible.",
+	{
+		standard: "OPF 0.38 design order (docs/layout-templates.md#design-keys, docs/migrations/0.38.md): the old order slide, deck, theme, layout record against the new order slide, layout record, deck, theme.",
+		approximations: "Two shapes, as opf/title-position-unresolved. A slide whose layout does not resolve while the deck or its resolved theme sets one of the keys and the slide does not (`measured.layout`, `keys`: the values to keep). A slide whose theme does not resolve while its layout record sets a key the deck and the slide do not (`measured.theme`, `keys`: the record's values, which a theme value would have beaten until 0.37). Info, not a warning: the unresolved reference is already a warning (opf/unresolved-reference).",
+	},
+);
 export const centeredBodyRule = rule(
 	'centered-body',
 	'layout',
@@ -778,6 +789,7 @@ const implementedRules: ValidationRuleInfo[] = [
 	textShrunkRule,
 	openerStyleIgnoredRule,
 	titlePositionUnresolvedRule,
+	designPrecedenceRule,
 	centeredBodyRule,
 	tightSpacingRule,
 	layoutMonotonyRule,

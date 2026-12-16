@@ -498,3 +498,64 @@ test('design.tag.chip resolves as one value on the one cascade, and the schema t
   assert.equal(report({ shape: "flowChartTerminator", fill: "accent1", color: "light1" }).schemaValid, true);
   for (const chip of [{ size: 40 }, { shape: 'none' }, 'none']) assert.equal(report(chip).schemaValid, false, JSON.stringify(chip));
 });
+
+// Codex's ruling, applied to every shared design key (coordinator, 2026-12-16): a 0.37 deck must not silently lose an explicit choice
+// when the 0.38 order lets a layout record beat the deck or the theme. The legacy fix writes the old value on the slide.
+const legacyFix = (document, options = {}) => fix(document, { catalogs: [gallery], legacy: true, ...options });
+const slideOn = (layout, extra = {}) => ({ layout, title: 'Revenue', items: ['North', 'South', 'East'], ...extra });
+
+test('the legacy fix keeps a 0.37 deck value on the slides whose record now beats it, and runs only for a 0.37 deck', () => {
+  // contentAlignment (FR-17: align): metrics centers, numbers and metrics-beside start.
+  const aligned = legacyFix(deck([slideOn('metrics'), slideOn('numbers'), slideOn('metrics-beside'), slideOn('text')], { design: { contentAlignment: 'start' } }));
+  assert.deepEqual(aligned.document.slides.map((slide) => slide.design), [{ contentAlignment: 'start' }, undefined, undefined, undefined]);
+  const centered = legacyFix(deck([slideOn('metrics'), slideOn('numbers'), slideOn('metrics-beside')], { design: { contentAlignment: 'center' } }));
+  assert.deepEqual(centered.document.slides.map((slide) => slide.design), [undefined, { contentAlignment: 'center' }, { contentAlignment: 'center' }]);
+  assert.equal(centered.applied[0].ruleId, 'opf/design-precedence');
+  stable(centered);
+  assert.deepEqual(legacyFix(centered.document).applied, []);
+  // imageFit: image-beside sets contain, so a deck contain needs nothing and a deck cover is kept.
+  const picture = (fit) => legacyFix(deck([slideOn('image-beside', { items: undefined, image: 'data:image/png;base64,AAAA' })], { design: { imageFit: fit } }));
+  assert.equal(picture('contain').document.slides[0].design, undefined);
+  assert.deepEqual(picture('cover').document.slides[0].design, { imageFit: 'cover' });
+  // listBullet over pillars (the record's own none): the deck's character is kept on the slide.
+  const bullets = legacyFix(deck([slideOn('pillars'), slideOn('faq')], { design: { listBullet: 'character' } }));
+  assert.deepEqual(bullets.document.slides.map((slide) => slide.design), [{ listBullet: 'character' }, { listBullet: 'character' }]);
+  stable(bullets);
+  // contentBox over scorecard (a record's own true) and listStyle over list-beside (rows).
+  const boxes = legacyFix(deck([slideOn('scorecard'), slideOn('list-beside')], { design: { contentBox: false, listStyle: 'stack' } }));
+  assert.deepEqual(boxes.document.slides.map((slide) => slide.design), [{ contentBox: false }, { listStyle: 'stack' }]);
+  // A slide's own value is kept; a slide with a design gets the key added beside its own.
+  const own = legacyFix(deck([slideOn('numbers', { design: { contentAlignment: 'end' } }), slideOn('numbers', { design: { contentBox: true } })], { design: { contentAlignment: 'center' } }));
+  assert.deepEqual(own.document.slides.map((slide) => slide.design), [{ contentAlignment: 'end' }, { contentBox: true, contentAlignment: 'center' }]);
+  stable(own);
+  // An embedded theme's value beat the record in 0.37; the deck's beat the theme.
+  const themedDeck = (design) => deck([slideOn('scorecard')], { design: { theme: 'custom:legacy', ...design }, catalogs: { custom: { themes: { legacy: { name: 'Legacy', design: { contentBox: false } } } } } });
+  assert.deepEqual(legacyFix(themedDeck({})).document.slides[0].design, { contentBox: false });
+  assert.equal(legacyFix(themedDeck({ contentBox: true })).document.slides[0].design, undefined);
+  // The gate: a 0.38 deck (no removed key, no --legacy) is not touched; a removed 0.37 key opens it without the flag.
+  const plain = deck([slideOn('numbers')], { design: { contentAlignment: 'center' } });
+  assert.equal(fix(plain, { catalogs: [gallery] }).document.slides[0].design, undefined);
+  const marked = fix(deck([slideOn('numbers')], { design: { contentAlignment: 'center', titleAlignment: 'center' } }), { catalogs: [gallery] });
+  assert.deepEqual(marked.document.slides[0].design, { contentAlignment: 'center' });
+  assert.deepEqual(marked.document.design.title, { align: 'center' });
+  stable(marked);
+});
+
+test('opf/design-precedence: a layout or theme that does not resolve is listed with the JSON to add, never guessed', () => {
+  const external = { acme: { source: 'https://example.com/acme' } };
+  const layout = legacyFix(deck([slideOn('acme:grid')], { design: { contentBox: true, imageFit: 'cover' }, catalogs: external }));
+  assert.equal(layout.document.slides[0].design, undefined);
+  const step = layout.manual.find((entry) => entry.ruleId === 'opf/design-precedence');
+  assert.deepEqual([step.path, step.layout, step.patch], ['/slides/0/layout', 'acme:grid', [{ op: 'add', path: '/slides/0/design', value: { contentBox: true, imageFit: 'cover' } }]]);
+  assert.match(step.help, /add \{"design":\{"contentBox":true,"imageFit":"cover"\}\} to this slide/);
+  const [finding] = validate(layout.document, { catalogs: [gallery], only: ['opf/design-precedence'] }).findings;
+  assert.equal(finding.severity, 'info');
+  assert.equal(finding.fixes[0].safe, false);
+  stable(layout);
+  const theme = legacyFix(deck([slideOn('scorecard')], { design: { theme: 'acme:legacy' }, catalogs: external }));
+  assert.equal(theme.document.slides[0].design, undefined);
+  assert.deepEqual(theme.manual.filter((entry) => entry.ruleId === 'opf/design-precedence').map((entry) => [entry.path, entry.theme]), [['/design/theme', 'acme:legacy']]);
+  stable(theme);
+  // Resolved: nothing to report.
+  assert.deepEqual(validate(deck([slideOn('scorecard')], { design: { contentBox: false } }), { catalogs: [gallery], only: ['opf/design-precedence'] }).findings, []);
+});

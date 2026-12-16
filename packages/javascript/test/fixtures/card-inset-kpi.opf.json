@@ -770,11 +770,11 @@
           "tags": [
             "Openers and closers"
           ],
-          "opener": true,
           "design": {
             "title": {
               "rule": "above"
             },
+            "contentAlignment": "start",
             "variant": "brand"
           },
           "direction": "row",
@@ -797,7 +797,8 @@
           "description": "Open a presentation with its subject and a short introduction. Add a picture when it helps establish the context.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
-          }
+          },
+          "opener": true
         },
         "text": {
           "name": "Text",

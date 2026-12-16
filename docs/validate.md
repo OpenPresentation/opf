@@ -327,6 +327,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/text-shrunk`](#opftext-shrunk) | Layout | info | composition | Text is fitted far below its role's starting size (under 70%). |
 | [`opf/opener-style-ignored`](#opfopener-style-ignored) | Layout | info | composition | A slide sets its own `design.opener` but is no opener, so its title and subtitle take `design.title` and `design.subtitle`. |
 | [`opf/title-position-unresolved`](#opftitle-position-unresolved) | Layout | info | structure | A slide's layout or theme does not resolve, so whether it keeps the deck's or theme's `design.title.position` is unknown. |
+| [`opf/design-precedence`](#opfdesign-precedence) | Layout | info | structure | A slide's layout or theme does not resolve, so whether the deck's or theme's shared design keys (contentAlignment, contentBox, imageFit, listBullet, listStyle, mirror) still reach it is unknown. |
 | [`opf/centered-body`](#opfcentered-body) | Layout | info | composition | A paragraph or list of more than 2 lines or 120 characters is centered. |
 | [`opf/tight-spacing`](#opftight-spacing) | Layout | info | composition | Blocks are closer than 0.25 in to each other or 0.5 in to the slide edge. |
 | [`opf/layout-monotony`](#opflayout-monotony) | Layout | info | structure | 4 or more content slides in a row use the same layout record. |
@@ -1173,6 +1174,16 @@ Default severity: **info**. Cost: structure. A slide's layout or theme does not 
 **Basis.** OPF 0.38 title keys (docs/layout-templates.md, docs/migrations): the old order slide, deck, theme, layout record against the new order slide, layout record, deck, theme.
 
 **Approximations.** Two shapes. A slide with a layout that does not resolve, while the deck or its resolved theme sets `design.title.position` and the slide sets none (`measured.layout`, `position`). A slide whose theme does not resolve, while its layout record sets a position and neither the deck nor the slide does (`measured.theme`, `position`: the value that differs from the record's, the only one that could have drawn differently). Info, not a warning: the unresolved reference is already a warning (opf/unresolved-reference); this finding adds what it means for the title and what to write.
+
+### `opf/design-precedence`
+
+Default severity: **info**. Cost: structure. A slide's layout or theme does not resolve, so whether the deck's or theme's shared design keys (contentAlignment, contentBox, imageFit, listBullet, listStyle, mirror) still reach it is unknown.
+
+**Why.** From OPF 0.38 every shared design key resolves slide, layout record, deck, theme; until 0.37 the deck and the theme beat the layout record. `opf fix` (as a legacy fix: a deck that still carries a key 0.38 removed or renamed, or `--legacy`) keeps a 0.37 deck's values on the slides whose layout record sets another by writing them on the slide, but only where it can read the layout and the theme. This finding names each slide it cannot decide and the JSON that keeps its 0.37 drawing, so the choice stays visible.
+
+**Basis.** OPF 0.38 design order (docs/layout-templates.md#design-keys, docs/migrations/0.38.md): the old order slide, deck, theme, layout record against the new order slide, layout record, deck, theme.
+
+**Approximations.** Two shapes, as opf/title-position-unresolved. A slide whose layout does not resolve while the deck or its resolved theme sets one of the keys and the slide does not (`measured.layout`, `keys`: the values to keep). A slide whose theme does not resolve while its layout record sets a key the deck and the slide do not (`measured.theme`, `keys`: the record's values, which a theme value would have beaten until 0.37). Info, not a warning: the unresolved reference is already a warning (opf/unresolved-reference).
 
 ### `opf/centered-body`
 

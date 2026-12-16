@@ -6,6 +6,9 @@
   "tags": [
     "Openers and closers"
   ],
+  "design": {
+    "contentAlignment": "start"
+  },
   "direction": "row",
   "regions": [
     {

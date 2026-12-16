@@ -13,6 +13,7 @@ import type { RuleSlide, ValidationRule } from './rule-context.js';
 import { plainText, pointerOfDotted } from './rule-content.js';
 import { type Rec, rec } from './rule-design.js';
 import { unresolvedPosition } from './title-keys.js';
+import { precedenceJson, slidePrecedence } from './design-precedence.js';
 import {
 	CENTERED_BODY_CHARACTERS,
 	CENTERED_BODY_LINES,
@@ -27,6 +28,7 @@ import {
 	openerStyleIgnoredRule,
 	tightSpacingRule,
 	titlePositionUnresolvedRule,
+	designPrecedenceRule,
 } from './validation-rule-info.js';
 
 /**
@@ -364,4 +366,36 @@ const layoutMonotony: ValidationRule = {
 };
 
 /** In report order: text-shrunk, display-title-ignored, centered-body, tight-spacing, layout-monotony. */
-export const layoutFindingRules: ValidationRule[] = [textShrunk, openerStyleIgnored, titlePositionUnresolved, centeredBody, tightSpacing, layoutMonotony];
+/** OPF 0.38: a slide whose shared design keys the order cannot decide offline (design-precedence.ts slidePrecedence). */
+const designPrecedence: ValidationRule = {
+	info: designPrecedenceRule,
+	run(context) {
+		for (const slide of context.slides) {
+			const found = slidePrecedence(context.document, slide.index, context.options.catalogs ? { catalogs: context.options.catalogs } : {});
+			if (!found || !('unresolved' in found)) continue;
+			const { kind, reference, keys } = found.unresolved, names = Object.keys(keys).join(', '), add = precedenceJson(keys);
+			const operations = slide.slide.design !== undefined ? Object.entries(keys).map(([key, value]) => ({ op: 'add' as const, path: `${slide.path}/design/${key}`, value })) : [{ op: 'add' as const, path: `${slide.path}/design`, value: keys }];
+			const fixes = [{ id: 'keep-design-keys', title: `Keep ${names} on this slide`, kind: 'patch' as const, safe: false, patch: operations }];
+			if (kind === 'layout')
+				context.report(designPrecedenceRule, {
+					path: `${slide.path}/layout`,
+					slide,
+					message: `Slide ${slide.index + 1}'s layout "${reference}" does not resolve, so whether ${names} of the deck or theme still reach it is unknown: from OPF 0.38 a layout record's value beats the deck's and the theme's.`,
+					help: `If "${reference}" sets ${names} itself and the slide should keep the deck's (as until OPF 0.37), add ${add} to this slide; otherwise nothing is needed.`,
+					measured: { layout: reference, keys: names },
+					fixes,
+				});
+			else
+				context.report(designPrecedenceRule, {
+					path: slide.slide.design !== undefined && rec(slide.slide.design).theme !== undefined ? `${slide.path}/design/theme` : '/design/theme',
+					slide,
+					message: `Slide ${slide.index + 1}'s theme "${reference}" does not resolve, so whether it set ${names} is unknown: until OPF 0.37 a theme's value beat the layout record's; from 0.38 the record wins.`,
+					help: `If theme "${reference}" sets ${names} and the slide should keep the theme's values, write them in this slide's design (the record's now: ${add}); otherwise nothing is needed.`,
+					measured: { theme: reference, keys: names },
+					fixes,
+				});
+		}
+	},
+};
+
+export const layoutFindingRules: ValidationRule[] = [textShrunk, openerStyleIgnored, titlePositionUnresolved, designPrecedence, centeredBody, tightSpacing, layoutMonotony];

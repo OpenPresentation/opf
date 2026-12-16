@@ -475,8 +475,9 @@ OPF 0.38: every shared design key resolves in one order, per key and per field o
 reads a slide, its layout and its master. The keys are `contentAlignment`, `contentBox`, `imageFit`, `listBullet`, `listStyle`,
 `mirror` (a theme sets no `mirror`) and the style objects `title`, `subtitle`, `tag` and `opener`. A value a level does not allow
 is skipped, so the next level answers. Until 0.37 the deck and the theme beat the layout record for the flat keys; a deck that relied on
-that now writes the value on the slide, and the gallery records no longer restate a default (a deck's `contentBox` or
-`listBullet` reaches `comparison`, `process`, `faq`, `dashboard`, `team` and `pillars` as before).
+that now writes the value on the slide (`opf fix` does it for a 0.37 deck: see the migration note), and the gallery records no longer
+restate an engine default (`imageFit: "cover"`, `contentBox: false`), so a deck's value still reaches `cover-split`, `section-picture`,
+`agenda-beside`, `comparison`, `process` and `dashboard`.
 
 `design.title`, `design.subtitle` and `design.opener` (OPF 0.38) are the style objects of the slide's headings. `title` and
 `subtitle` style every slide's title and subtitle. `opener.title` and `opener.subtitle` style only an opener and win there. An

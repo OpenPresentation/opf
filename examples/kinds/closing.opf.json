@@ -49,11 +49,11 @@
           "tags": [
             "Openers and closers"
           ],
-          "opener": true,
           "design": {
             "title": {
               "rule": "above"
             },
+            "contentAlignment": "start",
             "imageFit": "contain",
             "variant": "brand"
           },
@@ -78,7 +78,8 @@
           "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
-          }
+          },
+          "opener": true
         }
       },
       "themes": {

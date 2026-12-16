@@ -16,7 +16,8 @@
  * besides moving the deck's value, it writes design.title.position with the deck's old value on each slide whose layout record (resolved
  * as the engine resolves it: the document's catalogs, then the registered ones) sets another position, when the slide sets none of its
  * own. A slide whose layout agrees or sets nothing gets nothing. A slide whose layout does not resolve is left alone, and the fix's
- * title names it with the JSON to add (deckPositionOverrides).
+ * title names it with the JSON to add (positionOverrides). An embedded theme's titlePosition is kept the same way from the old effective
+ * value (slide, deck, theme, record), and opf/title-position-unresolved reports a slide whose layout or theme does not resolve.
  * FR-19's `titleSize` and FR-18's flat `titleRule` never shipped in a release and have no rewrite. Internal module.
  */
 import type { JsonPatchOperation } from "./generated/types/finding.js";
@@ -94,7 +95,7 @@ const recordPosition = (record: unknown): unknown => designPosition(isRecord(rec
 const slidePosition = (slide: unknown): unknown => designPosition(isRecord(slide) ? slide.design : undefined);
 
 /** The theme a slide draws with: its own design.theme, else the deck's, resolved as the engine resolves it. */
-function slideTheme(document: unknown, slide: unknown, options: CatalogOptions): ReturnType<typeof resolveReference> {
+export function slideTheme(document: unknown, slide: unknown, options: CatalogOptions = {}): ReturnType<typeof resolveReference> {
   const deck = isRecord(document) && isRecord(document.design) ? document.design : {}, own = isRecord(slide) && isRecord(slide.design) ? slide.design : {};
   const reference = own.theme ?? deck.theme;
   if (typeof reference !== "string") return undefined;

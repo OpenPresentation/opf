@@ -30,9 +30,9 @@ const png = (width, height) => {
 test('every rule has a stable id, a category, a cost, a rationale and an entry in docs/validate.md', () => {
 	const doc = readFileSync(new URL('../../../docs/validate.md', import.meta.url), 'utf8');
 	// OPF 0.19 (RR-79) added the template rules (layout-template, layout-region) and the binding warnings (region-unknown,
-	// region-kind, region-full, layout-unplaced); LH-60 added chart-series-dropped, and FR-20 chart-color-unresolved; FR-19 added display-title-ignored, renamed opener-style-ignored by the OPF 0.38 title keys, which added title-position-unresolved; FR-13 text-option-unsupported-payload, run-weight-bold,
+	// region-kind, region-full, layout-unplaced); LH-60 added chart-series-dropped, and FR-20 chart-color-unresolved; FR-19 added display-title-ignored, renamed opener-style-ignored by the OPF 0.38 title keys, which added title-position-unresolved and design-precedence; FR-13 text-option-unsupported-payload, run-weight-bold,
 	// text-option-ignored and tag-size-raised. FR-21 added block-size-clamped, FR-16 heading-gap-ignored.
-	assert.equal(validationRules.length, 135);
+	assert.equal(validationRules.length, 136);
 	const seen = new Set();
 	for (const info of validationRules) {
 		assert.match(info.id, /^opf\/[a-z][a-z0-9-]*$/);
@@ -50,10 +50,10 @@ test('every rule has a stable id, a category, a cost, a rationale and an entry i
 	// RR-89 added opf/chart-colors-adjusted, renamed opf/chart-color-contrast in FR-20 (an objective accessibility rule), and FR-20 split off opf/chart-color-unresolved (content). The objective rules are the 22 that remain (21 here, plus opf/variable-unfilled, which is a format rule) and FA-02's
 	// opf/unused-beat and FA-29's opf/language-tag; the four taste rules are gone. DD-27 added two info findings on a deck's rhythm
 	// (opf/background-monotony, opf/many-words), measured against 200 designed decks. The rest of these categories are the engine's data, highlight, variable
-	// and narrative warnings. FR-19 added opf/display-title-ignored (layout; opf/opener-style-ignored since the title keys, which added opf/title-position-unresolved), FR-13 its typography warnings (opf/run-weight-bold, opf/text-option-ignored, opf/tag-size-raised),
+	// and narrative warnings. FR-19 added opf/display-title-ignored (layout; opf/opener-style-ignored since the title keys, which added opf/title-position-unresolved and opf/design-precedence), FR-13 its typography warnings (opf/run-weight-bold, opf/text-option-ignored, opf/tag-size-raised),
 	// FR-16 opf/heading-gap-ignored.
 	const engineWarnings = ['opf/arrangement-adapted', 'opf/block-size-clamped', 'opf/chart-option-adapted', 'opf/chart-value-not-numeric', 'opf/data-cell-type', 'opf/chart-mapping-adapted', 'opf/chart-highlight-adapted', 'opf/chart-series-dropped', 'opf/text-option-ignored', 'opf/run-weight-bold', 'opf/tag-size-raised', 'opf/table-color-scale-no-data', 'opf/table-color-scale-range', 'opf/chart-bands-order', 'opf/chart-bands-unsupported', 'opf/metric-gauge-range', 'opf/metric-gauge-value', 'opf/metric-data-stale', 'opf/metric-data-aggregate', 'opf/metric-data-empty', 'opf/metric-data-delta', 'opf/metric-unit-repeated', 'opf/embed-credentials', 'opf/datasource-credentials', 'opf/dataset-stale', 'opf/code-highlight-out-of-range', 'opf/code-highlight-range-reversed', 'opf/variable-builtin-missing', 'opf/variable-group-omitted', 'opf/duration-outside-narrative', 'opf/narrative-duration-range'];
-	assert.equal(validationRules.filter((info) => ['accessibility', 'layout', 'content'].includes(info.category) && !engineWarnings.includes(info.id)).length, 45);
+	assert.equal(validationRules.filter((info) => ['accessibility', 'layout', 'content'].includes(info.category) && !engineWarnings.includes(info.id)).length, 46);
 	assert.equal(findValidationRule('variable-unfilled').category, 'format');
 	for (const gone of ['font-family-count', 'slide-word-count', 'title-position', 'small-cell', 'unfilled-variable', 'invalid-document', 'catalog-reference', 'deprecated-catalog-id', 'catalog-source'])
 		assert.equal(findValidationRule(gone), undefined, gone);
