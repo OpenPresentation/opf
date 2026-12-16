@@ -23,6 +23,9 @@
 // FR-17 re-pinned the two catalog exports (the standing 0.38.0 reseal yes, lead 2026-12-16, vetoable by the owner): the layout tags store a
 // record's current key form (`align`), so only eleven ppt/tags/opfLayout*.xml parts differ, in their stored record hash (compared part by
 // part with the export of origin/main bf894c8a7: metrics 4697d116..., rtl 8faf0fcb...); the exports without a catalog and the SVGs are unchanged.
+// Title keys re-pinned the two catalog exports (opf#1690, 2026-12-16, the standing 0.38.0 reseal yes, lead, vetoable by the owner): the gallery
+// layout records carry the title keys, so only the 17 ppt/tags/opfLayout*.xml parts differ, each only in its stored record hash (compared part by
+// part with the export of origin/main a743b20b7: metrics 66a0c25b..., rtl 6bb7b9b0...); the exports without a catalog and the SVGs are unchanged.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {gallery} from '@openpresentation/gallery';
@@ -31,10 +34,10 @@ import {toPptx} from '../dist/index.js';
 import {metricsDeck} from './helpers/metrics-deck.mjs';
 
 const BEFORE = {
-  'metrics.pptx': '66a0c25bc0694b79861f9b22e1f30c2c65e6584c1cd81e79988288b3e05dbf33',
+  'metrics.pptx': '360193b8beabcf3a2dceec870947da53a680823ed9d11b33c79cff7064ad7eaf',
   'metrics.pptx-default': '3eb378e8f7c6ecb0bb08d4c5d7227612085f8c8cd9e534aea4d27c303ccd0222',
   'metrics.svg': 'c01d7d6eaaefa1e9108b55bba39bf3db6b5091d70ba6ac9ff03467c024caa1da',
-  'rtl.pptx': '6bb7b9b044c9fab83d98ddb9d0c38f44699bdd5dc208149d97899e29b68e568e',
+  'rtl.pptx': 'ad7d973a7c2c1d6b964fe96fb9f1db2ecfccda8b35d54094ef8b53a54bf5b67e',
   'rtl.pptx-default': '5e7b5cb011a359507550b9966521f2ad35b660e6eaa2261a2cae5e2ac63036a1',
   'rtl.svg': 'e1a9bb3661acee3a1fb673227de1792f5ae31b86ce29a5f399470a4398b9bacb',
 };

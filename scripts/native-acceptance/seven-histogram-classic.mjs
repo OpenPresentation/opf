@@ -68,7 +68,9 @@ export const HISTOGRAM_SELECTION=Object.freeze({slideIndex:2,seriesIndex:1,point
 // Previous: {bytes:235890,sha256:'41b07513f9bb9c9f1d6f547da5b70dbd38a85716bda583333aa3d3f40167091d'}.
 // FR-17 align (2026-12-16; the standing 0.38.0 reseal yes, vetoable by the owner): the layout tags store a record's current key form (`align`). Part-by-part comparison with the export of origin/main bf894c8a7 (which reproduces the previous pin): only eleven ppt/tags/opfLayout*.xml parts differ, in their stored record hash; no slide, layout, chart, media, theme or document part differs.
 // Previous: {bytes:235894,sha256:'5137d47b1351a12fc82e4e2495d3e2949e2736565863fd839f24819215f7a3f0'}.
-export const HISTOGRAM_SOURCE_ARCHIVE=Object.freeze({bytes:235893,sha256:'604083c0f4fd950d2b0d3e1d5bddbe391687793056dff1277e12366923dbb474'});
+// Title keys (opf#1690, 2026-12-16; the standing 0.38.0 reseal yes, lead, vetoable by the owner): the gallery layout records carry the title keys. Part-by-part comparison with the export of origin/main a743b20b7 (which reproduces the previous pin): only 17 ppt/tags/opfLayout*.xml parts differ, each only in its stored record hash (decoded); no slide, layout, chart, media, theme or document part differs.
+// Previous: {bytes:235893,sha256:'604083c0f4fd950d2b0d3e1d5bddbe391687793056dff1277e12366923dbb474'}.
+export const HISTOGRAM_SOURCE_ARCHIVE=Object.freeze({bytes:235886,sha256:'365918eb2e11afbad8dd5078678fefe61b84b46838da1d8ecf7414ecfb3d7841'});
 export const HISTOGRAM_SOURCE_ARCHIVE_BEFORE_RR105_PICTURE=Object.freeze({bytes:184592,sha256:'04c92723efe8485678dc087ab88506486542aee860ad7bc4db11005600ab55fb'});
 const keys=(value,names)=>assert.deepEqual(Object.keys(value).sort(),[...names].sort());
 const modelHash=value=>digest(Buffer.from(JSON.stringify(value)));
