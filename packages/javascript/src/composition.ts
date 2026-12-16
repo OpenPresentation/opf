@@ -34,7 +34,7 @@ import {intrinsicImageAspect,intrinsicImageSize} from './image-aspect.js';
 import {embedAspect} from './embed.js';
 import {itemAlignment,resolveDesignHints,type DesignAlignment,type ResolvedDesignHints} from './design-hints.js';
 import {visualReadingOrder} from './reading-order.js';
-import {isLayoutTemplate,layoutTemplate,regionDiagram,regionListColumns,regionSequence,singleBlockRegion,titleBesideTemplate,withRegionRules,TITLE_BESIDE_SHARE,type LayoutTemplate,type LayoutRegion,type RegionAnchor,type RegionFlow,type RegionKind,type RegionRole} from './layout-template.js';
+import {anchoredRegions,isLayoutTemplate,layoutTemplate,regionDiagram,regionListColumns,regionSequence,singleBlockRegion,titleBesideTemplate,withRegionRules,TITLE_BESIDE_SHARE,type LayoutTemplate,type LayoutRegion,type RegionAnchor,type RegionFlow,type RegionKind,type RegionRole} from './layout-template.js';
 import {bindRegions,rootNodes,type BoundBlock} from './bind-regions.js';
 import {cellBlocks,cellsInReadingOrder,isGridCell,type CellBlock} from './grid-cells.js';
 import {featuredCells,type FeaturedCells} from './featured-cards.js';
@@ -44,9 +44,9 @@ import {METRIC_TREND_ARROW_GAP,METRIC_TREND_ARROW_SIZE,type MetricSentiment} fro
 export {visualReadingOrder,type ReadingBox} from './reading-order.js';
 /** The pixel size and aspect (width / height) of an embedded picture (a data URI, or an `asset:<id>` that names one), the reading composeSlide uses, for engines that place host-resolved pictures. */
 export {intrinsicImageAspect,intrinsicImageSize} from './image-aspect.js';
-import {BLOCK_SIZE_KEY,blockSize,fixedBlockHeight,fixedBlockWidth,fixesBlockHeight,sizedAnchor,sizedBox,sizesBothSides,type BlockSize} from './block-size.js';
+import {BLOCK_SIZE_KEY,blockSize,fixedBlockHeight,fixedBlockWidth,fixesBlockHeight,sizedBox,sizesBothSides,type BlockSize,type BlockSizeAnchor} from './block-size.js';
 /** FR-21: the key of an image or shape block's own size in its cell, and its reading (schema BlockSize). */
-export {BLOCK_SIZE_KEY,blockSize,sizedAnchor,sizedBox,type BlockSize,type BlockSizeAnchor,type BlockSizeClamp} from './block-size.js';
+export {BLOCK_SIZE_KEY,blockSize,sizedBlockOffset,sizedBox,type BlockSize,type BlockSizeAnchor,type BlockSizeClamp} from './block-size.js';
 /** The HSL gradient stops of an SVG picture in sRGB (opf#1438), shared by the PPTX export and the renderer's PNG path. */
 export {hslStopColor,stopDeclarationList,stopElementAttributes,stopOpacityValue,stopStylesheet,svgHslStopsToSrgb,type StopColorReader} from './svg-stop-colors.js';
 import {paragraphDirection,paragraphDirectionAt,physicalAlignment,type PhysicalAlignment,type TextDirection} from './direction.js';
@@ -8637,10 +8637,15 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   };
   // Whether the block's size fixes its height in any column (so a stack measures it instead of stretching it).
   const sizeFixesHeight = (node: Pending): boolean => { const size = sizeOf(node); return size !== undefined && fixesBlockHeight(size, sizedAspect(node)); };
+  // Where a sized block sits in its cell (block-size.ts sizedBlockOffset): down it at the anchor of the layout region it is placed in when
+  // the region, a split around it or its record sets one (placeRegion fills regionAnchors), else centered; across it centered, as no key
+  // gives a horizontal anchor yet. When FR-15 lands, its anchor.x and anchor.y feed this anchor and nothing else changes.
+  const regionAnchors = new WeakMap<Pending, RegionAnchor>(), anchoredNames = recordTemplate ? anchoredRegions(layout) : new Set<string>();
+  const sizedAnchorOf = (node: Pending): BlockSizeAnchor => { const y = regionAnchors.get(node); return y ? { y } : {}; };
   // The box a sized block is drawn in inside its cell, and a finding for a pixel dimension larger than the cell (drawn at the cell's).
   // A side the size leaves out follows the frame's known proportions; a size on both sides is the frame (unless the block sets aspectRatio).
-  const sizedIn = (node: Pending, size: BlockSize, cell: LayoutBox, anchor: RegionAnchor): LayoutBox => {
-    const { box, clamped } = sizedBox(size, cell, scale, anchor, sizesBothSides(size) ? undefined : sizedAspect(node));
+  const sizedIn = (node: Pending, size: BlockSize, cell: LayoutBox): LayoutBox => {
+    const { box, clamped } = sizedBox(size, cell, scale, sizedAnchorOf(node), sizesBothSides(size) ? undefined : sizedAspect(node), rtl);
     for (const clamp of clamped) diagnostics.push({ code: 'block-size-clamped', path: `${node.hostPath ?? node.path}.${BLOCK_SIZE_KEY}`, message: `The block's ${clamp.dimension} of ${clamp.requestedPx} px is more than its cell's ${clamp.cellPx} px (reference pixels), so it is drawn at the cell's ${clamp.dimension}.` });
     return roundBox(box);
   };
@@ -8962,7 +8967,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const drawnArea = (node: Pending, cell: LayoutBox, settings: Composition, stretch: boolean): number => {
     // FR-21: a sized block draws in its sized box.
     const size = sizeOf(node);
-    if (size) cell = sizedBox(size, cell, scale, 'top', sizesBothSides(size) ? undefined : sizedAspect(node)).box;
+    if (size) cell = sizedBox(size, cell, scale, {}, sizesBothSides(size) ? undefined : sizedAspect(node)).box;
     const frame = (aspect: number) => { const box = containedBox(cell, aspect, 'top'); return box.width * box.height; };
     if (node.field === 'image') { const aspect = wholePictureAspect(node); return aspect ? frame(aspect) : cell.width * cell.height; }
     if (node.field === 'video') return frame(VIDEO_ASPECT);
@@ -9562,12 +9567,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // SH-02: a shape block in its cell (shape-block.ts composeShape): the frame at the preset's aspect (or the block's aspectRatio), placed by the
   // region's anchor, and its text fitted in the text rectangle less the insets by the measured fonts, from the body size down to the
   // readability floor and never below it (a text that does not fit there overflows with a finding).
-  // FR-21: a sized shape is framed in its sized box, centered in the cell.
+  // FR-21: a sized shape is framed in its sized box, placed in the cell by sizedAnchorOf.
   const placeShape = (node: Pending, cell: LayoutBox, settings: Composition, anchor: RegionAnchor): void => {
     const host = node.host ?? {}, hostPath = node.hostPath ?? node.path, textPath = `${hostPath}.text`, size = sizeOf(node);
-    // FR-21: a sized shape keeps the anchor an unsized one has (the top of its cell unless the cell is centered), in its sized box too.
-    // A size on both sides is the frame: its proportions replace the preset's (the block's own aspectRatio still wins in composeShape).
-    if (size) { anchor = sizedAnchor(size, anchor); cell = sizedIn(node, size, cell, anchor); }
+    // FR-21: a sized shape sits in its cell where its region's anchor puts content, else in the middle (sizedAnchorOf), and its frame
+    // takes the same place in its sized box. A size on both sides is the frame: its proportions replace the preset's (the block's own
+    // aspectRatio still wins in composeShape).
+    if (size) { anchor = sizedAnchorOf(node).y ?? 'middle'; cell = sizedIn(node, size, cell); }
     const frameAspect = size && sizesBothSides(size) && cell.height > 0 ? cell.width / cell.height : undefined;
     const shape = composeShape(host, roundBox(cell), { scale, anchorY: anchor === 'bottom' ? 'bottom' : anchor === 'top' ? 'top' : 'middle', ...(frameAspect ? { aspect: frameAspect } : {}) });
     const text = fitShapeText(shape, host.text, textPath, settings.minFontSizePx, diagnostics);
@@ -9670,11 +9676,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     let caption = captionOf(node, box);
     if (caption) box = caption.mediaBox;
     else if (captionReserve.has(node)) box = { ...box, height: Math.max(scale, box.height - captionReserve.get(node)!) };
-    // FR-21: a sized picture is drawn at its size across the middle of its media box (the cell inside its card's inset and caption band),
-    // down it where an unsized picture sits (sizedAnchor: the top unless the cell is centered or the size gives a height fraction).
+    // FR-21: a sized picture is drawn at its size in its media box (the cell inside its card's inset and caption band), where its
+    // region's anchor puts content, else in the middle (sizedAnchorOf); a picture shown whole sits at the same place in its sized box.
     const ownSize = node.field === 'image' ? sizeOf(node) : undefined;
-    const sizedDown = ownSize ? sizedAnchor(ownSize, anchor) : anchor;
-    if (ownSize) box = sizedIn(node, ownSize, box, sizedDown);
+    const sizedDown = ownSize ? sizedAnchorOf(node).y ?? 'middle' : anchor;
+    if (ownSize) box = sizedIn(node, ownSize, box);
     // LH-50: a paragraph's eyebrow takes a band at the top of its box; it is placed over the text's final box at the end (placeEyebrows).
     const brow = node.eyebrow ? eyebrowBand(node.eyebrow, box.width, proseMeasure(node, box.width).size) : 0;
     if (brow) box = { ...box, y: box.y + brow, height: Math.max(scale, box.height - brow) };
@@ -11474,6 +11480,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     };
     const placeRegion = (region: LayoutRegion, units: Pending[], area: LayoutBox, lone?: CardPlacement): NonNullable<ComposedRegion['arrangement']> => {
       regionTag = region.name === BELOW ? undefined : region.name;
+      // FR-21: a sized block placed in a region that sets an anchor follows it (sizedAnchorOf).
+      if (anchoredNames.has(region.name)) for (const unit of units) regionAnchors.set(unit, region.anchor);
       // A region squeezed to nothing (auto rows took the content box) still gets a drawable cell; its content overflows.
       const cell = { ...area, width: Math.max(scale, area.width), height: Math.max(scale, area.height) };
       templateCell = true;

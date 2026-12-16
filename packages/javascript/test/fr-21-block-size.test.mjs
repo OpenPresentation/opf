@@ -1,11 +1,12 @@
-// FR-21: `size` on picture and shape blocks. A sized block is drawn at its size, centered across its cell and down it where a block
-// without a size sits (its middle for a `height` fraction); a side left out follows the block's known proportions, and both sides are
+// FR-21: `size` on picture and shape blocks. A sized block is drawn at its size where its layout region's anchor puts content (top,
+// middle or bottom down the cell, centered across it) and centered where the region sets no anchor; a side left out follows the
+// block's known proportions, and both sides are
 // the frame unless the block sets aspectRatio. In a column a size that fixes the block's height (or in an automatic row its width)
 // gives the rest of the room to the blocks beside it; a pixel size larger than the cell is drawn at the cell's size with
 // opf/block-size-clamped. A block without `size` composes as before.
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { BLOCK_SIZE_KEY, blockSize, composeSlide, sizedAnchor, sizedBox } from '../dist/composition.js';
+import { BLOCK_SIZE_KEY, blockSize, composeSlide, sizedBlockOffset, sizedBox } from '../dist/composition.js';
 import { validate } from '../dist/index.js';
 
 const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
@@ -25,19 +26,31 @@ describe('FR-21: the key and its reading', () => {
 		assert.equal(blockSize({ size: { width: 2 } }), undefined);
 		assert.equal(blockSize({}), undefined);
 	});
-	test('sizedBox centers the size across the cell, keeps the anchor down it, and clamps a pixel size larger than the cell', () => {
+	test('sizedBlockOffset follows the anchor along each direction it gives and centers the other', () => {
+		const cell = { width: 400, height: 300 }, size = { width: 100, height: 100 };
+		assert.deepEqual(sizedBlockOffset(cell, size), { x: 150, y: 100 }, 'no anchor: centered both ways');
+		assert.deepEqual(sizedBlockOffset(cell, size, { y: 'top' }), { x: 150, y: 0 });
+		assert.deepEqual(sizedBlockOffset(cell, size, { y: 'middle' }), { x: 150, y: 100 });
+		assert.deepEqual(sizedBlockOffset(cell, size, { y: 'bottom' }), { x: 150, y: 200 });
+		// The horizontal direction no key gives yet (FR-15's anchor.x will): start and end, mirrored for right-to-left.
+		assert.deepEqual(sizedBlockOffset(cell, size, { x: 'start' }), { x: 0, y: 100 });
+		assert.deepEqual(sizedBlockOffset(cell, size, { x: 'end' }), { x: 300, y: 100 });
+		assert.deepEqual(sizedBlockOffset(cell, size, { x: 'start' }, true), { x: 300, y: 100 });
+		assert.deepEqual(sizedBlockOffset(cell, size, { x: 'center', y: 'bottom' }), { x: 150, y: 200 });
+	});
+	test('sizedBox places the size by the anchor, centered without one, and clamps a pixel size larger than the cell', () => {
 		const cell = { x: 100, y: 50, width: 400, height: 300 };
 		assert.deepEqual(sizedBox({ widthPx: 150 }, cell, 1), { box: { x: 225, y: 50, width: 150, height: 300 }, clamped: [] });
-		// A side left out follows known proportions, and the box keeps the top of the cell unless the cell is centered.
-		assert.deepEqual(sizedBox({ widthPx: 150 }, cell, 1, 'top', 1).box, { x: 225, y: 50, width: 150, height: 150 });
-		assert.deepEqual(sizedBox({ widthPx: 150 }, cell, 1, 'middle', 1).box, { x: 225, y: 125, width: 150, height: 150 });
-		assert.deepEqual(sizedBox({ widthPx: 150 }, cell, 1, 'bottom', 1).box, { x: 225, y: 200, width: 150, height: 150 });
+		// A side left out follows known proportions; the box sits where the anchor says, in the middle without one.
+		assert.deepEqual(sizedBox({ widthPx: 150 }, cell, 1, {}, 1).box, { x: 225, y: 125, width: 150, height: 150 });
+		assert.deepEqual(sizedBox({ widthPx: 150 }, cell, 1, { y: 'top' }, 1).box, { x: 225, y: 50, width: 150, height: 150 });
+		assert.deepEqual(sizedBox({ widthPx: 150 }, cell, 1, { y: 'middle' }, 1).box, { x: 225, y: 125, width: 150, height: 150 });
+		assert.deepEqual(sizedBox({ widthPx: 150 }, cell, 1, { y: 'bottom' }, 1).box, { x: 225, y: 200, width: 150, height: 150 });
 		// Proportions that do not fit keep the box inside the cell.
-		assert.deepEqual(sizedBox({ widthPx: 400 }, cell, 1, 'top', 1).box, { x: 150, y: 50, width: 300, height: 300 });
-		// A height fraction is a share of the cell: the rest is split above and below, whatever the anchor.
+		assert.deepEqual(sizedBox({ widthPx: 400 }, cell, 1, { y: 'top' }, 1).box, { x: 150, y: 50, width: 300, height: 300 });
+		// A height fraction follows the anchor as any other size does.
 		assert.deepEqual(sizedBox({ width: 0.5, height: 0.5 }, cell, 1).box, { x: 200, y: 125, width: 200, height: 150 });
-		assert.equal(sizedAnchor({ height: 0.5 }, 'top'), 'middle');
-		assert.equal(sizedAnchor({ heightPx: 90 }, 'top'), 'top');
+		assert.deepEqual(sizedBox({ width: 0.5, height: 0.5 }, cell, 1, { y: 'top' }).box, { x: 200, y: 50, width: 200, height: 150 });
 		const big = sizedBox({ widthPx: 900 }, cell, 2);
 		assert.equal(big.box.width, 400);
 		assert.deepEqual(big.clamped, [{ dimension: 'width', requestedPx: 900, cellPx: 200 }]);
@@ -94,18 +107,61 @@ describe('FR-21: composition', () => {
 		near(picture.image.box.height, 120, 'height');
 		assert.equal(picture.image.shape.preset, 'ellipse');
 	});
-	test('a sized block keeps the top line of the text beside it, and sits in the middle of a centered row', () => {
-		const top = compose({ title: 'The app', blocks: [{ image: { src: png, alt: 'The app' }, fit: 'contain', aspectRatio: 16 / 9, size: { width: 0.5 }, caption: 'The site list' }, { text: 'Surveyors log each count on a phone, offline, and the app uploads it when the boat is back in range.' }] });
-		const picture = item(top, 'slides.0.blocks.0.image'), text = item(top, 'slides.0.blocks.1.text');
-		near(picture.image.box.y, text.box.y, "the picture starts at the text's top line", 1);
-		// A height fraction is a share of the cell, so the block sits in its middle.
+	test('without a region anchor a sized block is centered in its cell, whatever its size gives', () => {
+		const top = compose({ title: 'The app', blocks: [{ image: { src: png, alt: 'The app' }, fit: 'contain', aspectRatio: 16 / 9, size: { width: 0.5 } }, { text: 'Surveyors log each count on a phone, offline, and the app uploads it when the boat is back in range.' }] });
+		const picture = item(top, 'slides.0.blocks.0.image');
+		near(picture.image.box.y + picture.image.box.height / 2, picture.box.y + picture.box.height / 2, 'the middle of its cell', 1);
+		near(picture.image.box.x + picture.image.box.width / 2, picture.box.x + picture.box.width / 2, 'the center of its cell', 1);
+		// A height fraction is placed the same way.
 		const share = compose({ title: 'Steps', blocks: [{ composition: { mode: 'column' }, blocks: [{ shape: 'rightArrow', size: { width: 0.6, height: 0.5 } }, { text: 'Under the arrow.' }] }, { text: 'Beside' }] });
 		const arrow = item(share, 'slides.0.blocks.0.blocks.0.shape');
 		near(arrow.shape.box.y + arrow.shape.box.height / 2, arrow.box.y + arrow.box.height / 2, 'middle of its cell', 1);
-		// An automatic row of a badge and a paragraph is centered: the badge sits on the paragraph's middle.
+		// An automatic row of a badge and a paragraph: the badge sits on the paragraph's middle.
 		const row = compose({ title: 'Certified', blocks: [{ shape: 'star5', size: { widthPx: 140 }, text: '42' }, { text: "Forty-two sites passed the season's audit, eight more than last year. Each one has a full set of spring and autumn counts." }] });
 		const badge = item(row, 'slides.0.blocks.0.shape').shape.box, words = item(row, 'slides.0.blocks.1.text').box;
 		near(badge.y + badge.height / 2, words.y + words.height / 2, 'badge and paragraph share a middle', 2);
+	});
+	describe("a sized block follows its region's anchor", () => {
+		// A layout record of a media region beside a text region; only the media region's anchor changes between the cases.
+		const record = (anchor) => ({ id: 'media-beside', name: 'Media beside text', direction: 'column', regions: [{ name: 'title' }, { direction: 'row', regions: [{ name: 'media', accepts: ['image', 'shape'], max: 1, ...(anchor ? { anchor } : {}) }, { name: 'body', accepts: ['text'], max: 1 }] }] });
+		const words = { text: 'Surveyors count every nest from the boat in spring and autumn. The counts go into the site list the same evening, and the season report compares each site with the year before.' };
+		const picture = { image: { src: png, alt: 'Survey site' }, aspectRatio: 1.5 };
+		const composeIn = (anchor, block, options = {}) => composeSlide({ title: 'Survey site', blocks: [block, words] }, { width: 1280, height: 720, layout: record(anchor), ...options });
+		const media = (composed) => composed.regions.find((region) => region.name === 'media').box;
+		const cases = { top: (cell, box) => box.y - cell.y, middle: (cell, box) => box.y + box.height / 2 - (cell.y + cell.height / 2), bottom: (cell, box) => box.y + box.height - (cell.y + cell.height) };
+		for (const anchor of ['top', 'middle', 'bottom']) {
+			test(`a picture in a region anchored ${anchor}`, () => {
+				const composed = composeIn(anchor, { ...picture, size: { width: 0.5 } });
+				const cell = media(composed), drawn = item(composed, 'slides.0.blocks.0.image').image.box;
+				near(drawn.width, cell.width / 2, 'half the cell');
+				near(cases[anchor](cell, drawn), 0, `at the ${anchor}`, 1);
+				near(drawn.x + drawn.width / 2, cell.x + cell.width / 2, 'centered across', 1);
+			});
+			test(`a shape in a region anchored ${anchor}`, () => {
+				const composed = composeIn(anchor, { shape: 'rightArrow', size: { widthPx: 200 }, text: 'Next' });
+				const cell = media(composed), drawn = item(composed, 'slides.0.blocks.0.shape').shape.box;
+				near(drawn.width, 200, 'width');
+				near(cases[anchor](cell, drawn), 0, `at the ${anchor}`, 1);
+			});
+		}
+		test('a region with no anchor centers it both ways; the anchor of the record or a split counts as the region\'s', () => {
+			const composed = composeIn(undefined, { ...picture, size: { width: 0.5 } });
+			const cell = media(composed), drawn = item(composed, 'slides.0.blocks.0.image').image.box;
+			near(cases.middle(cell, drawn), 0, 'in the middle', 1);
+			const inherited = composeSlide({ title: 'Survey site', blocks: [{ ...picture, size: { width: 0.5 } }, words] }, { width: 1280, height: 720, layout: { ...record(undefined), anchor: 'bottom' } });
+			near(cases.bottom(media(inherited), item(inherited, 'slides.0.blocks.0.image').image.box), 0, "at the record's bottom", 1);
+		});
+		test('in a right-to-left deck the block stays centered across, as no key gives a horizontal anchor yet', () => {
+			const composed = composeIn('top', { ...picture, size: { width: 0.5 } }, { direction: 'rtl' });
+			const cell = media(composed), drawn = item(composed, 'slides.0.blocks.0.image').image.box;
+			near(drawn.x + drawn.width / 2, cell.x + cell.width / 2, 'centered across', 1);
+		});
+		test('without a size the picture fills its cell as before, whatever the anchor', () => {
+			for (const anchor of ['top', 'bottom', undefined]) {
+				const composed = composeIn(anchor, picture), plain = item(composed, 'slides.0.blocks.0.image');
+				assert.deepEqual(plain.box, media(composed), String(anchor));
+			}
+		});
 	});
 	test("a one-sided size on a picture of unknown proportions keeps the cell's height, with its caption at the cell's foot", () => {
 		// A file core cannot read (not a data: URL) and no aspectRatio: the frame is 150 px wide and as tall as the cell.

@@ -1,5 +1,5 @@
 // FR-21: a sized picture or shape block exports its geometry only: the native picture and the native shape sit at core's sized frame,
-// centered in the block's cell. An unchanged picture reads back with its size from its OPF_IMAGE_V1 tag, and an unchanged shape block
+// where the block's region anchor puts it in its cell (centered without one). An unchanged picture reads back with its size from its OPF_IMAGE_V1 tag, and an unchanged shape block
 // from the slide's content topology; a deck without a size exports and imports exactly as before.
 import assert from 'node:assert/strict';
 import {unzipSync} from 'fflate';
@@ -47,6 +47,37 @@ const entries = unzipSync(bytes);
   const shape = composed.items.find(item => item.path === 'slides.1.blocks.0.blocks.0.shape').shape.box;
   const frame = frameOf(dec.decode(entries['ppt/slides/slide2.xml']), 'OPF shape slides.1.blocks.0.blocks.0.shape');
   for (const [key, value] of Object.entries({x: shape.x, y: shape.y, w: shape.width, h: shape.height})) assert.ok(Math.abs(frame[key] - emu(value)) <= 9525, `shape ${key}`);
+}
+
+// A sized picture and a sized shape in a region anchored top, middle, bottom and with no anchor: the native frames are core's.
+{
+  const layout = anchor => ({name: 'Media beside text', direction: 'column', regions: [{name: 'title'}, {direction: 'row', regions: [{name: 'media', accepts: ['image', 'shape'], max: 1, ...(anchor ? {anchor} : {})}, {name: 'body', accepts: ['text'], max: 1}]}]});
+  const anchors = ['top', 'middle', 'bottom', undefined];
+  const words = {text: 'Surveyors count every nest from the boat in spring and autumn. The counts go into the site list the same evening.'};
+  const anchored = {
+    $schema: 'https://openpresentation.org/schema/opf/v1', name: 'Anchored sizes', language: 'en-US',
+    catalogs: {custom: {layouts: Object.fromEntries(anchors.map(anchor => [`media-${anchor ?? 'none'}`, layout(anchor)]))}},
+    slides: anchors.flatMap(anchor => [
+      {title: 'Survey site', layout: `media-${anchor ?? 'none'}`, blocks: [{image: {src: png, alt: 'Survey site'}, aspectRatio: 1.5, size: {width: 0.5}}, words]},
+      {title: 'Next step', layout: `media-${anchor ?? 'none'}`, blocks: [{shape: 'rightArrow', size: {widthPx: 200}, text: 'Next'}, words]},
+    ]),
+  };
+  assert.deepEqual(errorsOf(anchored), []);
+  const files = unzipSync(await toPptx(anchored));
+  const tops = [];
+  for (const [index, slide] of anchored.slides.entries()) {
+    const composed = composeSlide(slide, {presentation: anchored, slideIndex: index, layout: anchored.catalogs.custom.layouts[slide.layout]});
+    const picture = slide.blocks[0].image !== undefined;
+    const item = composed.items.find(entry => entry.path === `slides.${index}.blocks.0.${picture ? 'image' : 'shape'}`);
+    const box = picture ? item.image.box : item.shape.box;
+    const xml = dec.decode(files[`ppt/slides/slide${index + 1}.xml`]);
+    const frame = frameOf(xml, picture ? /name="(OPF image \d+)"/.exec(xml)[1] : `OPF shape slides.${index}.blocks.0.shape`);
+    for (const [key, value] of Object.entries({x: box.x, y: box.y, w: box.width, h: box.height})) assert.ok(Math.abs(frame[key] - emu(value)) <= 9525, `slide ${index + 1} ${key}`);
+    if (picture) tops.push(frame.y);
+  }
+  // Top, middle, bottom: the picture moves down; with no anchor it is in the middle.
+  assert.ok(tops[0] < tops[1] && tops[1] < tops[2], `tops ${tops}`);
+  assert.ok(Math.abs(tops[3] - tops[1]) <= 9525, 'no anchor: the middle');
 }
 
 // Import: both blocks read back with their sizes.

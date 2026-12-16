@@ -390,7 +390,7 @@ With `structure: 'match'`, the layout id, composition and slide hints are alread
 
 ## Block size (FR-21)
 
-An image or shape block's `size` (core `docs/shapes.md`, "Sizing a block") exports its geometry only: the native picture or shape is written at core's sized frame, centered in the block's cell, and nothing else in PowerPoint knows the size. It reads back where the provenance identifies the block:
+An image or shape block's `size` (core `docs/shapes.md`, "Sizing a block") exports its geometry only: the native picture or shape is written at core's sized frame, where the block's region anchor puts it in its cell (centered without one), and nothing else in PowerPoint knows the size. It reads back where the provenance identifies the block:
 
 - A picture: `size` is one of the image block's own fields (`IMAGE_TREATMENT_KEYS` in `src/image-provenance.js`), stored in its `OPF_IMAGE_V1` tag (and in `OPF_IMAGE_PLACEHOLDER_V1` for an unavailable picture) and restored while the picture keeps the geometry, blip fill and effects it was exported with. A moved or resized picture reads back as drawn, without a size.
 - A shape block: the slide's content record stores `size` on the shape leaf, restored onto the shape block that the leaf's box matches while the slide's arrangement is unchanged (the structure hash above). The native shape keeps the preset's proportions, so import adds no `aspectRatio`.

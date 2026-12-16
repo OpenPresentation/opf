@@ -478,7 +478,7 @@ Small pictures in groups were steered with group padding at its maximum or with 
 
 Acceptance:
 
-- `size: { width, height, widthPx, heightPx }` on picture and shape blocks (the names `OverlayAnchor` uses): fractions of the cell or reference px. Composition keeps the rest of the cell empty and centers the block across it; down the cell the block keeps the anchor a block without a size has. Whichever of FR-15 and FR-21 lands second makes `place` (FR-15) move a sized block on the cross axis.
+- `size: { width, height, widthPx, heightPx }` on picture and shape blocks (the names `OverlayAnchor` uses): fractions of the cell or reference px. Composition keeps the rest of the cell empty and draws the block where its layout region's `anchor` puts content (top, middle or bottom, centered across the cell), centered both ways where the region sets none. The position is one function (`sizedBlockOffset`), so a two-direction anchor feeds it later without other changes.
 - PowerPoint: the picture or shape is exported at its sized frame. The importer reads `size` back while the block is unchanged: a picture from its image tag, a shape block from the slide's content record.
 
 Progress log:

@@ -1,7 +1,7 @@
 /**
  * FR-21: the size of an image or shape block in its cell (schema `BlockSize`, the payload key BLOCK_SIZE_KEY). A block with a size is
- * drawn at that size, centered across the cell composition gives it and at the cell's top (in its middle when the cell is
- * center-aligned or the size gives a `height` fraction), and the rest of the cell stays empty; in a column or an automatic row
+ * drawn at that size where its region's anchor puts content (sizedBlockOffset; centered where the region sets none), and the rest of
+ * the cell stays empty; in a column or an automatic row
  * a size that fixes the block's height or width also sets the room the block asks for, so the blocks beside it share the rest
  * (composition.ts). Without the key nothing here runs, so a deck without it composes exactly as before.
  *
@@ -41,16 +41,26 @@ function requested(size: BlockSize, cell: { width: number; height: number }, sca
 /** A dimension a pixel size asked for beyond its cell: what was asked and what the cell holds (reference px). */
 export interface BlockSizeClamp { dimension: 'width' | 'height'; requestedPx: number; cellPx: number }
 
-/** Where a sized block sits down its cell. */
-export type BlockSizeAnchor = 'top' | 'middle' | 'bottom';
+/**
+ * Where a sized block sits in its cell, one value per direction: `x` across the cell (`start` is the edge a line of the deck's
+ * direction starts on) and `y` down it. A direction left out is centered. Today a layout region's `anchor` (top, middle or bottom)
+ * gives `y` when the region, a split around it or its record sets one; nothing gives `x` yet.
+ */
+export interface BlockSizeAnchor { x?: 'start' | 'center' | 'end'; y?: 'top' | 'middle' | 'bottom' }
 
 /**
- * Where a sized block sits down its cell: in the middle when its size gives a `height` fraction (a share of the cell, so the rest is
- * split above and below), otherwise where the cell places an unsized block (`anchor`: its top unless the cell or row is center- or
- * bottom-aligned), so a sized block beside text keeps the text's top line.
+ * The offset of a sized block of `size` from the top-left corner of its `cell` (both canvas px): along a direction its anchor gives it
+ * goes to the start, center or end of the cell (top, middle or bottom down it), and in a direction the anchor leaves out it is centered.
+ * `rtl` mirrors `start` and `end` across the cell. This is the one place a sized block's position is decided: when FR-15 lands,
+ * its anchor.x and anchor.y feed this function.
  */
-export function sizedAnchor(size: BlockSize, anchor: BlockSizeAnchor = 'top'): BlockSizeAnchor {
-  return size.height !== undefined ? 'middle' : anchor;
+export function sizedBlockOffset(cell: { width: number; height: number }, size: { width: number; height: number }, anchor: BlockSizeAnchor = {}, rtl = false): { x: number; y: number } {
+  const spareX = Math.max(0, cell.width - size.width), spareY = Math.max(0, cell.height - size.height);
+  const start = anchor.x === 'start' ? !rtl : anchor.x === 'end' ? rtl : undefined;
+  return {
+    x: start === undefined ? spareX / 2 : start ? 0 : spareX,
+    y: anchor.y === 'top' ? 0 : anchor.y === 'bottom' ? spareY : spareY / 2,
+  };
 }
 
 /** Whether a size gives both sides (a width and a height, each as a fraction or in pixels): the sized box is then the block's frame. */
@@ -59,12 +69,11 @@ export function sizesBothSides(size: BlockSize): boolean {
 }
 
 /**
- * The box a sized block is drawn in inside `cell`: the size's width and height, each at most the cell's, centered across the cell and
- * placed down it by sizedAnchor. A side the size leaves out follows the frame's known proportions `aspect` (width / height: the block's
+ * The box a sized block is drawn in inside `cell`: the size's width and height, each at most the cell's, placed by sizedBlockOffset. A side the size leaves out follows the frame's known proportions `aspect` (width / height: the block's
  * aspectRatio, a round picture's 1, a preset's, a contained picture's own), kept inside the cell; with no known proportions it is the
  * cell's. `clamped` lists a pixel dimension larger than the cell, drawn at the cell's.
  */
-export function sizedBox(size: BlockSize, cell: Box, scale: number, anchor: BlockSizeAnchor = 'top', aspect?: number): { box: Box; clamped: BlockSizeClamp[] } {
+export function sizedBox(size: BlockSize, cell: Box, scale: number, anchor: BlockSizeAnchor = {}, aspect?: number, rtl = false): { box: Box; clamped: BlockSizeClamp[] } {
   const asked = requested(size, cell, scale), clamped: BlockSizeClamp[] = [];
   const fit = (dimension: 'width' | 'height'): number => {
     const want = asked[dimension], room = cell[dimension];
@@ -78,9 +87,8 @@ export function sizedBox(size: BlockSize, cell: Box, scale: number, anchor: Bloc
     if (asked.width !== undefined) { height = Math.min(cell.height, width / aspect); width = height * aspect; }
     else { width = Math.min(cell.width, height * aspect); height = width / aspect; }
   }
-  const spare = cell.height - height, down = sizedAnchor(size, anchor);
-  const y = cell.y + (down === 'top' ? 0 : down === 'bottom' ? spare : spare / 2);
-  return { box: { x: cell.x + (cell.width - width) / 2, y, width, height }, clamped };
+  const offset = sizedBlockOffset(cell, { width, height }, anchor, rtl);
+  return { box: { x: cell.x + offset.x, y: cell.y + offset.y, width, height }, clamped };
 }
 
 /**
