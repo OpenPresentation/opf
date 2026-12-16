@@ -56,6 +56,19 @@ const CLASSIC = {svgRasterizer: async () => { throw Object.assign(new Error('no 
 // classic part and the chartex and style parts can be compared whichever way each was serialized.
 const norm = (xml) => xml.replace(/<a:(srgbClr|schemeClr)((?:\s[^>]*?)?)><\/a:\1>/g, '<a:$1$2/>');
 const COLOR = '(<a:(?:srgbClr|schemeClr)\\b[^>]*?/>|<a:(?:srgbClr|schemeClr)\\b[^>]*?>[\\s\\S]*?</a:(?:srgbClr|schemeClr)>)';
+// DD-31: a chartex part writes its text in literal sRGB and its fills and lines as the theme slot after the slide's color map (dk1, lt1,
+// dk2, lt2), where the classic part names the mapped value (tx1 with a luminance transform). `slotted` is a classic element in the chartex
+// form; `near` says a classic element resolves (through the exported theme and the master's map) to within one step per channel of a literal.
+const MAPPED_DEFAULT = {bg1: 'lt1', tx1: 'dk1', bg2: 'lt2', tx2: 'dk2'};
+const slotted = (element, parts) => {
+  const map = {...MAPPED_DEFAULT, ...clrMapOf(strFromU8(parts['ppt/slideMasters/slideMaster1.xml']))};
+  return element.replace(/<a:schemeClr val="(bg1|tx1|bg2|tx2)"/, (_, value) => `<a:schemeClr val="${map[value]}"`);
+};
+const near = (element, literal, parts) => {
+  const {hex} = colorsInXml(element, themeColorsOf(strFromU8(parts['ppt/theme/theme1.xml'])), clrMapOf(strFromU8(parts['ppt/slideMasters/slideMaster1.xml'])))[0];
+  const target = /<a:srgbClr val="(\w{6})"\/>/.exec(literal)?.[1];
+  return Boolean(target) && [0, 2, 4].every((i) => Math.abs(parseInt(hex.slice(i, i + 2), 16) - parseInt(target.slice(i, i + 2), 16)) <= 1);
+};
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const attribute = (xml, name) => xml.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1];
 const points = (block) => [...block.matchAll(/<cx:pt idx="(\d+)">([^<]*)<\/cx:pt>/g)].map(([, idx, value]) => [Number(idx), value]);
@@ -72,6 +85,7 @@ const expectedLayout = {
   'box-and-whisker': {layoutIds: ['boxWhisker', 'boxWhisker'], dimension: 'val', requires: 'cx1', layoutPr: /<cx:layoutPr><cx:visibility meanLine="0" meanMarker="1" nonoutliers="0" outliers="1"\/><cx:statistics quartileMethod="exclusive"\/><\/cx:layoutPr>/, axes: 2},
   // LH-107: a waterfall labels every bar with its signed value by default (a total unsigned) and drops its value axis.
   waterfall: {layoutIds: ['waterfall'], dimension: 'val', requires: 'cx1', layoutPr: /<cx:layoutPr><cx:visibility connectorLines="1"\/><\/cx:layoutPr>/, axes: 2, dataLabels: /<cx:dataLabels pos="outEnd"><cx:numFmt formatCode="&quot;\+&quot;General;&quot;−&quot;General;General" sourceLinked="0"\/>/},
+  // DD-31: a funnel's labels have one color (the series cx:txPr and the style part), no point labels.
   funnel: {layoutIds: ['funnel'], dimension: 'val', requires: 'cx2', layoutPr: null, axes: 2, dataLabels: /<cx:dataLabels pos="ctr"><cx:txPr>[\s\S]*?<\/cx:txPr><cx:visibility seriesName="0" categoryName="0" value="1"\/><\/cx:dataLabels>/},
   world: {layoutIds: ['regionMap'], dimension: 'colorVal', requires: 'cx4', layoutPr: /<cx:layoutPr><cx:geography cultureLanguage="en-US" cultureRegion="US" attribution="Powered by Bing"\/><\/cx:layoutPr>/, axes: 0},
 };
@@ -229,11 +243,14 @@ for (const id of chartexIds) {
   }
   // Colours and text follow the classic chart: series fill, per-point fills for treemap tiles and waterfall signs, label colour and font.
   // RR-96: a colour that is a scheme colour is a schemeClr in both parts (accent for a series, tx1 with a luminance transform for a label), so the
-  // chartex part carries the very element the classic part does.
-  const classicSeriesColor = classic.match(new RegExp(`<c:ser>[\\s\\S]*?<c:spPr><a:solidFill>${COLOR}`))[1];
-  const labelColor = classic.match(new RegExp(`<c:txPr>[\\s\\S]*?<a:solidFill>${COLOR}`))[1];
+  // chartex part carries the very element the classic part does. DD-31: in its chartex form (`slotted`), and its text as the literal it stands for.
+  const classicSeriesColor = slotted(classic.match(new RegExp(`<c:ser>[\\s\\S]*?<c:spPr><a:solidFill>${COLOR}`))[1], parts);
+  const classicLabelColor = classic.match(new RegExp(`<c:txPr>[\\s\\S]*?<a:solidFill>${COLOR}`))[1];
+  // The chartex text colour is the chart space's own txPr (the last in the part).
+  const labelColor = [...cx.matchAll(new RegExp(`<cx:txPr>[\\s\\S]*?<a:solidFill>${COLOR}`, 'g'))].at(-1)[1];
+  assert.ok(near(classicLabelColor, labelColor, parts), `${id}: the chartex label colour ${labelColor} is the classic one (${classicLabelColor})`);
   // Box whiskers, medians and mean markers are drawn with the series line, in the label colour; other constructs have no series line.
-  const seriesLine = id === 'box-and-whisker' ? `<a:ln w="9525"><a:solidFill>${labelColor}</a:solidFill></a:ln>` : '';
+  const seriesLine = id === 'box-and-whisker' ? `<a:ln w="9525"><a:solidFill>${slotted(classicLabelColor, parts)}</a:solidFill></a:ln>` : '';
   // LH-125: a waterfall's series line is its connector line (1 pt, dashed, in the axis line color: PowerPoint draws the connectors with it,
   // native check 2026-11-03) and each of its bars (a data point with its own fill) carries no outline.
   if (id === 'waterfall') assert.ok(new RegExp(`<cx:spPr><a:solidFill>${COLOR}</a:solidFill><a:ln w="12700" cap="flat"><a:solidFill>${COLOR}</a:solidFill><a:prstDash val="dash"/></a:ln></cx:spPr>`).exec(owner[2])?.[1] === classicSeriesColor, `${id}: series colour is the classic first series colour, then the dashed connector line`);
@@ -253,7 +270,7 @@ for (const id of chartexIds) {
   const face = classic.match(/<a:latin typeface="([^"]+)"/)[1];
   // Every text element (chart space, each axis, data labels, legend) carries the same explicit label colour, font and size (FF-62, RR-90: the preview's 15 pt on the default slide).
   const textProperties = `<cx:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1500"><a:solidFill>${labelColor}</a:solidFill><a:latin typeface="${face}"/><a:ea typeface="${face}"/><a:cs typeface="${face}"/></a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></cx:txPr>`;
-  // LH-56: the labels inside treemap tiles and funnel bars take a colour per fill (test/chart-fallbacks.mjs); every other text element
+  // LH-56: the labels inside treemap tiles take a colour per fill and a funnel's one colour for its bars (DD-31); every other text element
   // keeps the deck's label colour.
   // LH-107: a waterfall's default labels sit outside its bars in the full text color, as the preview draws value labels.
   const inside = id === 'treemap' || id === 'funnel' || id === 'waterfall';
@@ -272,20 +289,21 @@ for (const id of chartexIds) {
   assert.match(style, /^<\?xml [^>]*\?><cs:chartStyle xmlns:cs="http:\/\/schemas.microsoft.com\/office\/drawing\/2012\/chartStyle" xmlns:a="[^"]+" id="201">/);
   const entries = [...style.matchAll(/<cs:(\w+)\b/g)].map((match) => match[1]).filter((name) => !['chartStyle', 'lnRef', 'fillRef', 'effectRef', 'fontRef', 'spPr', 'defRPr', 'styleClr'].includes(name));
   assert.deepEqual(entries, ['axisTitle', 'categoryAxis', 'chartArea', 'dataLabel', 'dataLabelCallout', 'dataPoint', 'dataPoint3D', 'dataPointLine', 'dataPointMarker', 'dataPointMarkerLayout', 'dataPointWireframe', 'dataTable', 'downBar', 'dropLine', 'errorBar', 'floor', 'gridlineMajor', 'gridlineMinor', 'hiLoLine', 'leaderLine', 'legend', 'plotArea', 'plotArea3D', 'seriesAxis', 'seriesLine', 'title', 'trendline', 'trendlineLabel', 'upBar', 'valueAxis', 'wall'], 'CT_ChartStyle entries in schema order');
+  // DD-31: the data-label entries carry the chart's own label colour (its series cx:dataLabels text; PowerPoint takes waterfall, histogram,
+  // Pareto and funnel label colours from the style part), every other entry the deck's label colour, never the theme's tx1.
+  const dataLabelColor = cx.match(/<cx:dataLabels\b[^>]*>(?:<cx:numFmt [^>]*\/>)?<cx:txPr>[\s\S]*?<a:defRPr [^>]*><a:solidFill>(<a:srgbClr val="\w+"\/>)<\/a:solidFill>/)?.[1] ?? labelColor;
   for (const [, name, body] of style.matchAll(/<cs:(\w+)(?: mods="[^"]*")?>(<cs:lnRef[\s\S]*?)<\/cs:\1>/g)) {
-    // The style part's text references carry the deck's label colour (PowerPoint applies them to chartex labels), never the theme's tx1.
-    assert.match(body, new RegExp(`^<cs:lnRef idx="\\d+"/><cs:fillRef idx="\\d+">(?:<cs:styleClr val="auto"/>)?</cs:fillRef><cs:effectRef idx="\\d+"/><cs:fontRef idx="minor">${escapeRegExp(labelColor)}</cs:fontRef>`), `style entry ${name}`);
-    if (body.includes('<cs:defRPr')) assert.match(body, new RegExp(`<cs:defRPr sz="\\d+" kern="1200"><a:solidFill>${escapeRegExp(labelColor)}</a:solidFill><a:latin typeface="${face}"/><a:ea typeface="${face}"/><a:cs typeface="${face}"/></cs:defRPr>`), `style text ${name}`);
+    const text = name === 'dataLabel' || name === 'dataLabelCallout' ? dataLabelColor : labelColor;
+    assert.match(body, new RegExp(`^<cs:lnRef idx="\\d+"/><cs:fillRef idx="\\d+">(?:<cs:styleClr val="auto"/>)?</cs:fillRef><cs:effectRef idx="\\d+"/><cs:fontRef idx="minor">${escapeRegExp(text)}</cs:fontRef>`), `style entry ${name}`);
+    if (body.includes('<cs:defRPr')) assert.match(body, new RegExp(`<cs:defRPr sz="\\d+" kern="1200"><a:solidFill>${escapeRegExp(text)}</a:solidFill><a:latin typeface="${face}"/><a:ea typeface="${face}"/><a:cs typeface="${face}"/></cs:defRPr>`), `style text ${name}`);
   }
-  // The deck's label colour is the only text colour the style part carries (never the theme's plain tx1, unless the label colour is that).
-  for (const [, body] of style.matchAll(/<cs:fontRef idx="minor">([\s\S]*?)<\/cs:fontRef>/g)) assert.equal(body, labelColor, `${id}: the style part's text colour is the deck's label colour`);
   const colors = part('ppt/charts/colors1.xml');
   assert.equal(XMLValidator.validate(colors), true);
   assert.match(colors, /<cs:colorStyle [^>]*meth="cycle" id="10">(<a:schemeClr val="accent[1-6]"\/>){6}(<cs:variation\/>|<cs:variation>[\s\S]*?<\/cs:variation>){9}<\/cs:colorStyle>$/);
 
   // Diagnostics: only the map reports its missing geography cache.
-  assert.deepEqual(diagnostics.map((diagnostic) => diagnostic.code), id === 'world' ? ['chart-map-geodata'] : id === 'funnel' ? ['export-lossy'] : [], `${id}: diagnostics`);
-  if (id === 'funnel') assert.equal(diagnostics[0].feature, 'funnel-label-color');
+  // DD-31: a funnel of one color has a label color that reads on it, so it reports nothing.
+  assert.deepEqual(diagnostics.map((diagnostic) => diagnostic.code), id === 'world' ? ['chart-map-geodata'] : [], `${id}: diagnostics`);
   if (id === 'world') assert.match(diagnostics[0].message, /online map service.*draws nothing/);
   checks++;
 }
@@ -331,7 +349,7 @@ for (const [type, data, expectedType = type] of [
 {
   const {bytes, diagnostics} = await exportDeck([{title: 'funnel', chart: {type: 'funnel', data: singleData}}]);
   assert.deepEqual(diagnostics.filter(diagnostic => diagnostic.code === 'chart-data-adapted').map((diagnostic) => diagnostic.adaptation), ['row-numbers']);
-  assert.deepEqual(diagnostics.filter(diagnostic => diagnostic.code === 'export-lossy').map(diagnostic => diagnostic.feature), ['funnel-label-color']);
+  assert.deepEqual(diagnostics.filter(diagnostic => diagnostic.code === 'export-lossy').map(diagnostic => diagnostic.feature), []);
   assert.deepEqual(await importedChart(bytes), {type: 'funnel', data: singleData});
 }
 // Several charts in one deck: numbered parts, distinct uniqueIds, each frame wrapped, and the whole export deterministic.
@@ -558,17 +576,19 @@ const classicNumbers = (xml, tag) => [...xml.matchAll(new RegExp(`<c:${tag}>([\\
   const lightParts = unzipSync(await toPptx(lightDeck, {chartex: 'native', ...CLASSIC}));
   const darkColors = colorsOf(dark.parts, norm(dark.part('ppt/charts/chartEx1.xml')), norm(dark.part('ppt/charts/style1.xml')));
   const lightColors = colorsOf(lightParts, norm(strFromU8(lightParts['ppt/charts/chartEx1.xml'])), norm(strFromU8(lightParts['ppt/charts/style1.xml'])));
-  for (const [name, colors] of [['light', lightColors], ['dark', darkColors]]) {
+  // DD-31: the chartex text is the literal label colour; the box series line (no text) names the theme text slot after the map (dk1 or lt1).
+  for (const [name, colors, parts] of [['light', lightColors, lightParts], ['dark', darkColors, dark.parts]]) {
     assert.equal(colors.text.length, 1, `${name}: one label colour`);
     assert.deepEqual(colors.style, colors.text, `${name}: the style text colour is the label colour`);
-    assert.equal(colors.line, colors.text[0], `${name}: the box series line is the label colour`);
-    assert.equal(colors.resolved[0].role, 'tx1', `${name}: the label colour is a theme text colour`);
+    assert.equal(colors.resolved[0].role, undefined, `${name}: the label colour is literal`);
+    assert.match(colors.line, /^<a:schemeClr val="(?:dk1|lt1)">/, `${name}: the box series line is the theme text slot`);
+    assert.ok(near(colors.line, colors.text[0], parts), `${name}: the box series line is the label colour`);
   }
   const luminance = (hex) => [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16)).reduce((sum, v, i) => sum + v * [0.299, 0.587, 0.114][i], 0);
   assert.ok(luminance(lightColors.resolved[0].hex) < 128, `light surface: dark labels (${lightColors.resolved[0].hex})`);
   assert.ok(luminance(darkColors.resolved[0].hex) > 128, `dark surface: light labels (${darkColors.resolved[0].hex})`);
   const classicLight = norm(strFromU8(lightParts['ppt/charts/chart1.xml'])).match(new RegExp(`<c:txPr>[\\s\\S]*?<a:solidFill>${COLOR}`))[1];
-  assert.equal(lightColors.text[0], classicLight, 'the chartex label colour is the classic chart label colour');
+  assert.ok(near(classicLight, lightColors.text[0], lightParts), 'the chartex label colour is the classic chart label colour');
   checks++;
 }
 

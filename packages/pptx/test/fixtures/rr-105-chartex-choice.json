@@ -2,7 +2,7 @@
   "source": {
     "commit": "4748ce45c",
     "date": "2026-11-12",
-    "note": "RR-105: what PowerPoint reads of every chartex chart (the mc:Choice with its drawing id and chartEx relationship id masked, the chartEx part, its relationships, style and color parts and the embedded workbook; test/helpers/chartex-identity.mjs) and a digest of the import (JSON of fromPptx), for toPptx(deck, {catalogs: [gallery], imageResolver}) of two qualification decks, recorded on codex/rr-105-keynote-fixes at 4748ce45c, before the default mc:Fallback changed from a classic chart to a picture of OPF's own preview (2026-11-12, supervisor decision for the owner, vetoable). The change keeps every value; a later change that moves one is reviewed like any other pin. RR-105 (#1290), 2026-11-12, chart workbook properties: only the workbook digests moved (docProps/core.xml creator and lastModifiedBy name the deck author, else OPF; docProps/app.xml Application OPF); the mc:Choice, chartEx, relationship, style and color digests and the import digest are unchanged. The previous workbook digests are kept per deck as rr105WorkbookPropertiesPrevious. RR-105 (#1290), 2026-11-12, default alt text: only the mc:Choice digests moved, because each chart frame without an authored alt now carries a generated descr (verified by removing the descr attributes: every slide, chartEx, relationship, style, color and workbook part is otherwise byte-identical to ed9f0f909, apart from a quote photo's generated descr on layout-harvest slide 10); the import digest is unchanged. The previous Choice digests are kept per deck as rr105DefaultAltPrevious. OPF 0.35 step 8 (one region key for the 3 x 3 cells), 2026-11-20: only the chart-type-sampler import digest moved, because the deck and its import write a slide's cells as blocks that name them with `region` instead of slide keys (verified: putting each such slide's blocks back as the 0.34 cell keys, in place and in block order, gives the previous digest exactly); every mc:Choice, chartEx, relationship, style, color and workbook digest is unchanged. The previous import digest is kept as step8ImportPrevious. OPF 0.35 examples rewrite (#1393), 2026-11-20: the chart-type-sampler deck no longer places its first slide's three blocks in the cells start, center and end (the owner approved the redrawn example sheets), so the slide composes them itself and the two chartex frames on it sit lower. Verified on the exported slide XML with ids masked: in each of the two moved mc:Choice elements the only difference is the frame's a:off y (1404747 to 2527363 EMU); a:off x, a:ext and everything else are identical, the other three charts' mc:Choice digests are unchanged, and every chartEx, relationship, style, color and workbook digest is unchanged. The import digest moved because the deck gained a language and lost the three region names. The previous values are kept as examplesRewriteChoicePrevious and examplesRewriteImportPrevious. DD-07b (studio is the engine default theme), 2026-12-05: re-pinned to the measured values for the decks that draw on the engine default (chart-type-sampler: 0.part, 0.style, 0.workbook, 1.part, 1.style, 1.workbook, 2.part, 2.style, 2.workbook, 3.part, 3.style, 3.workbook, 4.part, 4.style, 4.workbook; layout-harvest: 0.part, 0.style, 0.workbook, 1.part, 1.style, 1.workbook, 2.part, 2.style, 2.workbook; every mc:Choice digest and both import digests are unchanged): neither deck names a theme, so their chartEx, style and workbook parts carry the engine default's colors and font (studio's and Figtree) in place of the former navy default and Aptos. The previous values are kept per deck as dd07bPrevious."
+    "note": "RR-105: what PowerPoint reads of every chartex chart (the mc:Choice with its drawing id and chartEx relationship id masked, the chartEx part, its relationships, style and color parts and the embedded workbook; test/helpers/chartex-identity.mjs) and a digest of the import (JSON of fromPptx), for toPptx(deck, {catalogs: [gallery], imageResolver}) of two qualification decks, recorded on codex/rr-105-keynote-fixes at 4748ce45c, before the default mc:Fallback changed from a classic chart to a picture of OPF's own preview (2026-11-12, supervisor decision for the owner, vetoable). The change keeps every value; a later change that moves one is reviewed like any other pin. RR-105 (#1290), 2026-11-12, chart workbook properties: only the workbook digests moved (docProps/core.xml creator and lastModifiedBy name the deck author, else OPF; docProps/app.xml Application OPF); the mc:Choice, chartEx, relationship, style and color digests and the import digest are unchanged. The previous workbook digests are kept per deck as rr105WorkbookPropertiesPrevious. RR-105 (#1290), 2026-11-12, default alt text: only the mc:Choice digests moved, because each chart frame without an authored alt now carries a generated descr (verified by removing the descr attributes: every slide, chartEx, relationship, style, color and workbook part is otherwise byte-identical to ed9f0f909, apart from a quote photo's generated descr on layout-harvest slide 10); the import digest is unchanged. The previous Choice digests are kept per deck as rr105DefaultAltPrevious. OPF 0.35 step 8 (one region key for the 3 x 3 cells), 2026-11-20: only the chart-type-sampler import digest moved, because the deck and its import write a slide's cells as blocks that name them with `region` instead of slide keys (verified: putting each such slide's blocks back as the 0.34 cell keys, in place and in block order, gives the previous digest exactly); every mc:Choice, chartEx, relationship, style, color and workbook digest is unchanged. The previous import digest is kept as step8ImportPrevious. OPF 0.35 examples rewrite (#1393), 2026-11-20: the chart-type-sampler deck no longer places its first slide's three blocks in the cells start, center and end (the owner approved the redrawn example sheets), so the slide composes them itself and the two chartex frames on it sit lower. Verified on the exported slide XML with ids masked: in each of the two moved mc:Choice elements the only difference is the frame's a:off y (1404747 to 2527363 EMU); a:off x, a:ext and everything else are identical, the other three charts' mc:Choice digests are unchanged, and every chartEx, relationship, style, color and workbook digest is unchanged. The import digest moved because the deck gained a language and lost the three region names. The previous values are kept as examplesRewriteChoicePrevious and examplesRewriteImportPrevious. DD-07b (studio is the engine default theme), 2026-12-05: re-pinned to the measured values for the decks that draw on the engine default (chart-type-sampler: 0.part, 0.style, 0.workbook, 1.part, 1.style, 1.workbook, 2.part, 2.style, 2.workbook, 3.part, 3.style, 3.workbook, 4.part, 4.style, 4.workbook; layout-harvest: 0.part, 0.style, 0.workbook, 1.part, 1.style, 1.workbook, 2.part, 2.style, 2.workbook; every mc:Choice digest and both import digests are unchanged): neither deck names a theme, so their chartEx, style and workbook parts carry the engine default's colors and font (studio's and Figtree) in place of the former navy default and Aptos. The previous values are kept per deck as dd07bPrevious. DD-31 (opf#1628), 2026-12-05, chartex label colors: a chartex part writes its text in literal sRGB, its scheme fills and lines as the theme slot after the slide's color map (dk1, lt1, dk2, lt2), the style part carries each chart's data-label color, and a funnel writes the one label color that makes PowerPoint draw core funnelLabelColor on each bar; only the chartEx part digests (and the style digests, whose text and chart area moved) of the decks' charts moved; the mc:Choice, relationship, color and workbook digests are unchanged. The previous values are kept per deck as dd31Previous."
   },
   "decks": {
     "chart-type-sampler": {
@@ -15,9 +15,9 @@
           "name": "OPF chart 1",
           "chartEx": "ppt/charts/chartEx1.xml",
           "choice": "e7e9f36513457dcbc27ccecc9198833f699df509807ac80800e2ae84a9b1cdc5",
-          "part": "92cf43c1cd5b66e69a98bafb7f9818d4f131a5351b69bd5055a960213ee766d1",
+          "part": "4034a4fa483f23c06ad9aa316b6fd333afc2358aee80bf7942bc35e441a0fee1",
           "rels": "8822138c7e59389dce3272dcf261c29d337d343db5f9e3f28d195d7b619b4cb8",
-          "style": "e33847f4478495a3201054181ffe764c0429e57c8a61ce1a1a7c5f73ad54d89a",
+          "style": "ae61c1d8b6e255ca26a3b055d4e56ef604b68614b4c6190315bb3da8d9bb6a87",
           "colors": "ae1a81fe6471e4856b80027711aa07a3423535ea21fec40557b2cfb8bdf02d1c",
           "workbook": "b028ad88a086ee3b7738c521ac1b2aaaaa575388028872b3311011f06975050a"
         },
@@ -26,9 +26,9 @@
           "name": "OPF chart 2",
           "chartEx": "ppt/charts/chartEx2.xml",
           "choice": "b71993a3367f8f91af89799efd0d15262be5868bfa7f6f6c20ff0f05a9564525",
-          "part": "7f85a0fe2644f39ead92a408f58811d105bb19632bfa7bc2a864193bf22e02a4",
+          "part": "f2a682861ca001a5eef6e86658b945ad896f922cb6ebde838e392ee05f1355ab",
           "rels": "355831de6ab1bfc4cb3927fcfce28632ad1f381c6c23d9b15a4d5238015c4bf6",
-          "style": "e33847f4478495a3201054181ffe764c0429e57c8a61ce1a1a7c5f73ad54d89a",
+          "style": "ae61c1d8b6e255ca26a3b055d4e56ef604b68614b4c6190315bb3da8d9bb6a87",
           "colors": "ae1a81fe6471e4856b80027711aa07a3423535ea21fec40557b2cfb8bdf02d1c",
           "workbook": "cf3708b9b18d72547d729b2e3dfaacbd956abe43a031fbaa2f44945892746f9e"
         },
@@ -37,9 +37,9 @@
           "name": "OPF chart 4",
           "chartEx": "ppt/charts/chartEx3.xml",
           "choice": "8f33f23068165c8948fd52ab7aef982c5e347db6fc6bd14edff24508217ac3a1",
-          "part": "61c2eed6bb3fe6b174447591c405e9122acbf3a2cf27af10d0887e4c543ed194",
+          "part": "6283735dd2753956a761d7752437cc4bc22b6bf9abaf942077bdc3acf0066f99",
           "rels": "e970f9afe94b8d722d9a5938f19258d4ebabf2a50477bba1a128fee178e124a8",
-          "style": "e33847f4478495a3201054181ffe764c0429e57c8a61ce1a1a7c5f73ad54d89a",
+          "style": "ae61c1d8b6e255ca26a3b055d4e56ef604b68614b4c6190315bb3da8d9bb6a87",
           "colors": "ae1a81fe6471e4856b80027711aa07a3423535ea21fec40557b2cfb8bdf02d1c",
           "workbook": "de2eb598b2e338a88e3e32522bb3ff6f58efb45fd4a98bf40c1879cd38f07eb9"
         },
@@ -48,9 +48,9 @@
           "name": "OPF chart 5",
           "chartEx": "ppt/charts/chartEx4.xml",
           "choice": "b799e81fca305549d06e618d98ae1df621da1aa7fad1fcf0bc53ad59e233463e",
-          "part": "027637894fc761b6371e25019da7c0e260d6dd61a025106f2cd9e2bc3d1b34de",
+          "part": "ef4c7da64a4371b63ba0dc3b48177cfd6009dcab76e1a915199bb359f5416238",
           "rels": "b0a8f05635a61f5f9e2008df54b56919679873ad5d85e052eaa6c506c3162c84",
-          "style": "e33847f4478495a3201054181ffe764c0429e57c8a61ce1a1a7c5f73ad54d89a",
+          "style": "ff9e082e90bace82f0f6e06f2225683395e29dd31c929d72688264a7d1b48fd9",
           "colors": "ae1a81fe6471e4856b80027711aa07a3423535ea21fec40557b2cfb8bdf02d1c",
           "workbook": "2bea6995383b2f6ee3609dee5b9157bb9663114a00e54a612ce9393159c234c3"
         },
@@ -59,9 +59,9 @@
           "name": "OPF chart 6",
           "chartEx": "ppt/charts/chartEx5.xml",
           "choice": "7f60822d11456fe0e7382d4e99264a45ac1bef1a6eaeee2329cc26c90419e74d",
-          "part": "0b6f10d4ba75107cbc2ea97439d8fd859984caeb4c86262313507591c1cebe6a",
+          "part": "6dfa21b0411aac9c36ab77b9982af4deb0355d58489a756780b076a42acd64b9",
           "rels": "eb888023663559d6dbb555f26986c90c36d36547ca09e9345c19fcc4a1869361",
-          "style": "e33847f4478495a3201054181ffe764c0429e57c8a61ce1a1a7c5f73ad54d89a",
+          "style": "ae61c1d8b6e255ca26a3b055d4e56ef604b68614b4c6190315bb3da8d9bb6a87",
           "colors": "ae1a81fe6471e4856b80027711aa07a3423535ea21fec40557b2cfb8bdf02d1c",
           "workbook": "78bf38f529efb4967be27553cae6e6f6d9eddb246f37b2e2015af49a0ec59547"
         }
@@ -150,7 +150,34 @@
             "workbook": "14ff31967809dcfc0981fc09bae44bcfaa82275877b7e785b3232f33c22c76de"
           }
         ]
-      }
+      },
+      "dd31Previous": [
+        {
+          "chartEx": "ppt/charts/chartEx1.xml",
+          "part": "92cf43c1cd5b66e69a98bafb7f9818d4f131a5351b69bd5055a960213ee766d1",
+          "style": "e33847f4478495a3201054181ffe764c0429e57c8a61ce1a1a7c5f73ad54d89a"
+        },
+        {
+          "chartEx": "ppt/charts/chartEx2.xml",
+          "part": "7f85a0fe2644f39ead92a408f58811d105bb19632bfa7bc2a864193bf22e02a4",
+          "style": "e33847f4478495a3201054181ffe764c0429e57c8a61ce1a1a7c5f73ad54d89a"
+        },
+        {
+          "chartEx": "ppt/charts/chartEx3.xml",
+          "part": "61c2eed6bb3fe6b174447591c405e9122acbf3a2cf27af10d0887e4c543ed194",
+          "style": "e33847f4478495a3201054181ffe764c0429e57c8a61ce1a1a7c5f73ad54d89a"
+        },
+        {
+          "chartEx": "ppt/charts/chartEx4.xml",
+          "part": "027637894fc761b6371e25019da7c0e260d6dd61a025106f2cd9e2bc3d1b34de",
+          "style": "e33847f4478495a3201054181ffe764c0429e57c8a61ce1a1a7c5f73ad54d89a"
+        },
+        {
+          "chartEx": "ppt/charts/chartEx5.xml",
+          "part": "0b6f10d4ba75107cbc2ea97439d8fd859984caeb4c86262313507591c1cebe6a",
+          "style": "e33847f4478495a3201054181ffe764c0429e57c8a61ce1a1a7c5f73ad54d89a"
+        }
+      ]
     },
     "layout-harvest": {
       "source": "scripts/native-acceptance/qualification/decks/layout-harvest.opf.json",
@@ -161,9 +188,9 @@
           "name": "OPF chart 1",
           "chartEx": "ppt/charts/chartEx1.xml",
           "choice": "0894f2030fc1d50aefb463681eccd2198561f0bb355a2f5165d0713eb4e6e9d8",
-          "part": "454700e0291e4e005c458f865cf6614fc40b079e9d5aea3c92845f313cc1f75b",
+          "part": "e52ba59f54caa226bd2752239433e901366e4373f9c0367222c87a3f85250932",
           "rels": "8822138c7e59389dce3272dcf261c29d337d343db5f9e3f28d195d7b619b4cb8",
-          "style": "b1e357f3a2023069f3a48ac35060529874842d30a78535fbfedb8f1e851ef2b0",
+          "style": "473f79f4c910b0726f2ec12c3e5aebe2e72b4f65b0d90d71a688b17377b6c5e1",
           "colors": "ae1a81fe6471e4856b80027711aa07a3423535ea21fec40557b2cfb8bdf02d1c",
           "workbook": "62c25cf2b9522721866fa8cd2b4e3ba3dc13e09264dedf243c1cb71106aed493"
         },
@@ -172,9 +199,9 @@
           "name": "OPF chart 2",
           "chartEx": "ppt/charts/chartEx2.xml",
           "choice": "8244e995948e74d7f8178aecd76a4f7490ded57c1ca63effa1958f704c232b24",
-          "part": "a5068bb2f0aaeed7d7fdb3ff4fd74787c2acdb7745739b75965ed5cbaee56401",
+          "part": "ff5e5ffa0671d637ceeb00417f7e2b93708ea5468c45bcb76ebc016c0cc5985f",
           "rels": "355831de6ab1bfc4cb3927fcfce28632ad1f381c6c23d9b15a4d5238015c4bf6",
-          "style": "b1e357f3a2023069f3a48ac35060529874842d30a78535fbfedb8f1e851ef2b0",
+          "style": "473f79f4c910b0726f2ec12c3e5aebe2e72b4f65b0d90d71a688b17377b6c5e1",
           "colors": "ae1a81fe6471e4856b80027711aa07a3423535ea21fec40557b2cfb8bdf02d1c",
           "workbook": "6ceb88b396c75b3e55c1563488ebe8f966c64177c14e9da558c0541813168855"
         },
@@ -183,9 +210,9 @@
           "name": "OPF chart 3",
           "chartEx": "ppt/charts/chartEx3.xml",
           "choice": "3b312773e74b20ef36456a548f49bd183349dcae9547a5ae2c41414c931043ee",
-          "part": "9f6cb4a541dcbd9c70c13c68a17d99034d8f311df9c548e3d176e2466807494d",
+          "part": "c6a5e9d86988a7d10784e4a06ee533f54268f0d788961b8893bf44251c89e0d5",
           "rels": "9061ea53a8cf0305553d234418f0752b913fe613008ec80d97eb52b3e169f6eb",
-          "style": "b1e357f3a2023069f3a48ac35060529874842d30a78535fbfedb8f1e851ef2b0",
+          "style": "473f79f4c910b0726f2ec12c3e5aebe2e72b4f65b0d90d71a688b17377b6c5e1",
           "colors": "ae1a81fe6471e4856b80027711aa07a3423535ea21fec40557b2cfb8bdf02d1c",
           "workbook": "0a0b1c51ae5acb4a35befa256556c6dbbff414f8f29f9ffb896130d471b9e19a"
         }
@@ -237,7 +264,24 @@
             "workbook": "4e3d070dddd89f79da2ee9cbca1de62e8b98352b0ee01d25b6ceef2c6d149b48"
           }
         ]
-      }
+      },
+      "dd31Previous": [
+        {
+          "chartEx": "ppt/charts/chartEx1.xml",
+          "part": "454700e0291e4e005c458f865cf6614fc40b079e9d5aea3c92845f313cc1f75b",
+          "style": "b1e357f3a2023069f3a48ac35060529874842d30a78535fbfedb8f1e851ef2b0"
+        },
+        {
+          "chartEx": "ppt/charts/chartEx2.xml",
+          "part": "a5068bb2f0aaeed7d7fdb3ff4fd74787c2acdb7745739b75965ed5cbaee56401",
+          "style": "b1e357f3a2023069f3a48ac35060529874842d30a78535fbfedb8f1e851ef2b0"
+        },
+        {
+          "chartEx": "ppt/charts/chartEx3.xml",
+          "part": "9f6cb4a541dcbd9c70c13c68a17d99034d8f311df9c548e3d176e2466807494d",
+          "style": "b1e357f3a2023069f3a48ac35060529874842d30a78535fbfedb8f1e851ef2b0"
+        }
+      ]
     }
   }
 }
