@@ -1021,7 +1021,7 @@
         "id": {
           "$ref": "#/$defs/CatalogReference",
           "description": "Font-scheme reference (a bare id or 'name:id') resolved as the base; field overrides on the surrounding FontScheme object take precedence over the resolved scheme.",
-          "examples": ["aptos", "tenorite", "seaford", "noto-sans", "modern-sans", "classic-serif"]
+          "examples": ["aptos", "tenorite", "seaford", "noto-sans", "figtree", "lora-figtree"]
         },
         "major": {
           "type": "string",
