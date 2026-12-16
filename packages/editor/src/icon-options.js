@@ -68,7 +68,7 @@ export function iconTargetForSelection(presentation, selectedPath) {
 
 /**
  * The icon state of the target a path points at (a selection works, see `iconTargetForSelection`):
- * `{ target, path, icon, scalar, nested }`. `path` is the entry, the metric's own path or the group block; `icon` is the value written
+ * `{ target, path, icon, chip?, scalar, nested }`. `path` is the entry, the metric's own path or the group block; `icon` is the value written
  * (undefined when there is none); `scalar` is true when the entry is a bare string or run array or the metric a bare value (setting an
  * icon then makes it an object); `nested` is true for an entry below the first level, which icons never mark. Undefined when the path
  * has no icon of its own.
@@ -82,8 +82,8 @@ export function readIcon(presentation, path) {
     target: found.target,
     path: found.path,
     icon: object && typeof value.icon === "string" ? value.icon : undefined,
-    // FR-12: the target's own chip (its shape, fill, glyph color and size, or "none"), as written; undefined when it has none.
-    chip: object && (isObject(value.chip) || value.chip === "none") ? structuredClone(value.chip) : undefined,
+    // FR-12: the target's own chip (its shape, fill, glyph color and size, or "none"), as written; the key is left out when it has none.
+    ...(object && (isObject(value.chip) || value.chip === "none") ? { chip: structuredClone(value.chip) } : {}),
     scalar: !object,
     nested: found.target === "item" && object && Number(value.level) > 0,
   };
