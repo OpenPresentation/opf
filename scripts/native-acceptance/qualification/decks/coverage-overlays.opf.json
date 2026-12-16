@@ -516,7 +516,7 @@
           "text": "Draft for review\nNot for circulation",
           "fontWeight": 600,
           "caps": "all",
-          "tracking": 0.08,
+          "letterSpacing": 0.08,
           "lineSpacing": 1.2,
           "paragraphSpacing": 0.4
         }

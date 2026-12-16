@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {
-  composeSlide, EYEBROW_MAX_SIZE, EYEBROW_MIN_SIZE, EYEBROW_TAG_SIZE, EYEBROW_TRACKING, eyebrowSize, eyebrowCaps, eyebrowLabel, fitList, isLabelText, LIST_ROWS_GAP, LIST_ROWS_SPREAD, measureText, styledText,
-  textWidthMeasurer, trackingWidth,
+  composeSlide, EYEBROW_MAX_SIZE, EYEBROW_MIN_SIZE, EYEBROW_TAG_SIZE, EYEBROW_LETTER_SPACING, eyebrowSize, eyebrowCaps, eyebrowLabel, fitList, isLabelText, LIST_ROWS_GAP, LIST_ROWS_SPREAD, measureText, styledText,
+  textWidthMeasurer, letterSpacingWidth,
 } from '../dist/composition.js';
 import {validate} from '../dist/index.js';
 
@@ -15,7 +15,7 @@ const LABELED = [
 const listOf = composed => composed.items.find(item => item.field === 'items');
 const style = {fontFamily: 'sans-serif', fontWeight: 400};
 
-test('LH-32: an eyebrow is measured as drawn, in capitals with its tracking after every character', () => {
+test('LH-32: an eyebrow is measured as drawn, in capitals with its letterSpacing after every character', () => {
   assert.equal(eyebrowCaps('Compliance'), true);
   assert.equal(eyebrowCaps('Ελλάδα'), true);
   // No case (Arabic, CJK) or capitals that change the length (ß) keep the text as written.
@@ -25,9 +25,9 @@ test('LH-32: an eyebrow is measured as drawn, in capitals with its tracking afte
   assert.equal(eyebrowCaps('2026'), false);
   assert.equal(styledText('Signal', {caps: true}), 'SIGNAL');
   // Between characters: none after the last one.
-  assert.equal(trackingWidth('Signal', 16, {tracking: EYEBROW_TRACKING}), 5 * 16 * EYEBROW_TRACKING);
-  const eyebrow = textWidthMeasurer({...style, caps: true, tracking: EYEBROW_TRACKING});
-  assert.equal(eyebrow('Signal', 16), measureText('SIGNAL', 16) + 5 * 16 * EYEBROW_TRACKING);
+  assert.equal(letterSpacingWidth('Signal', 16, {letterSpacing: EYEBROW_LETTER_SPACING}), 5 * 16 * EYEBROW_LETTER_SPACING);
+  const eyebrow = textWidthMeasurer({...style, caps: true, letterSpacing: EYEBROW_LETTER_SPACING});
+  assert.equal(eyebrow('Signal', 16), measureText('SIGNAL', 16) + 5 * 16 * EYEBROW_LETTER_SPACING);
   // A host measurement is asked for the capitals.
   const asked = [];
   const host = textWidthMeasurer({...style, caps: true}, {measure: (text, size) => { asked.push(text); return text.length * size / 2; }});
@@ -35,17 +35,17 @@ test('LH-32: an eyebrow is measured as drawn, in capitals with its tracking afte
   assert.deepEqual(asked, ['INPUTS']);
 });
 
-test('LH-32: the slide tag is an eyebrow: bold, capitals and tracking where its script has case', () => {
+test('LH-32: the slide tag is an eyebrow: bold, capitals and letterSpacing where its script has case', () => {
   const tagOf = composed => composed.items.find(item => item.field === 'tag');
   const latin = tagOf(composeSlide({tag: 'Compliance', title: 'Readiness review'}));
   assert.equal(latin.textStyle.caps, true);
-  assert.equal(latin.textStyle.tracking, EYEBROW_TRACKING);
+  assert.equal(latin.textStyle.letterSpacing, EYEBROW_LETTER_SPACING);
   assert.equal(latin.textStyle.fontWeight, 700);
   assert.equal(latin.text.fontSize, EYEBROW_TAG_SIZE);
   assert.equal(latin.value, 'Compliance', 'the document keeps the text as written');
   const arabic = tagOf(composeSlide({tag: 'مراجعة ربع سنوية', title: 'نتائج التجربة'}, {presentation: {language: 'ar', slides: []}}));
   assert.equal(arabic.textStyle.caps, undefined);
-  assert.equal(arabic.textStyle.tracking, undefined);
+  assert.equal(arabic.textStyle.letterSpacing, undefined);
   assert.equal(arabic.textStyle.fontWeight, 700);
 });
 

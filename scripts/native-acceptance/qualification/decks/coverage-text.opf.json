@@ -516,7 +516,7 @@
           "fontSize": 15,
           "fontWeight": 500,
           "color": "textSecondary",
-          "tracking": 0,
+          "letterSpacing": 0,
           "caps": "none"
         }
       },
@@ -536,7 +536,7 @@
             {
               "text": "tracked label",
               "caps": "all",
-              "tracking": 0.12
+              "letterSpacing": 0.12
             },
             ", ",
             {
@@ -546,7 +546,7 @@
             ", ",
             {
               "text": "tight",
-              "tracking": -0.03
+              "letterSpacing": -0.03
             },
             " and ",
             {
@@ -561,7 +561,7 @@
           "lineSpacing": 1.3,
           "paragraphSpacing": 0.6,
           "fontWeight": 300,
-          "tracking": 0.01,
+          "letterSpacing": 0.01,
           "caps": "none"
         },
         {
@@ -571,7 +571,7 @@
             "East region"
           ],
           "caps": "small",
-          "tracking": 0.06,
+          "letterSpacing": 0.06,
           "fontWeight": 600
         }
       ]

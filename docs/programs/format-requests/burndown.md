@@ -18,7 +18,7 @@ Every item also meets the definition of done in the README; the acceptance colum
 | FR-10 | CR 15: translations and localized date names | [Below](#fr-10-translations-and-localized-date-names-cr-15) | done |
 | FR-11 | What a validator says about a key it does not know | [Below](#fr-11-what-a-validator-says-about-a-key-it-does-not-know) | done |
 | FR-12 | F4: Markers and icon chips; icons on shapes; numbering per level | [Below](#fr-12-markers-and-icon-chips-f4) | in-progress |
-| FR-13 | F5: Typography keys (tracking, caps, weight, line and paragraph spacing) and the eyebrow style `design.tag` | [Below](#fr-13-typography-keys-and-the-eyebrow-style-f5) | in-progress |
+| FR-13 | F5: Typography keys (letter spacing, caps, weight, line and paragraph spacing) and the eyebrow style `design.tag` | [Below](#fr-13-typography-keys-and-the-eyebrow-style-f5) | in-progress |
 | FR-14 | F1: A surface on any block, group or layout region; renames `emphasis` and `design.contentBox` to `surface` | [Below](#fr-14-a-surface-on-any-block-group-or-region-f1) | in-progress |
 | FR-15 | F11: Block anchor, cross-axis alignment and distribution (`composition.align`, `composition.distribute`, `place`, shared tracks); spans and stagger in phase 2 | [Below](#fr-15-block-anchor-alignment-and-distribution-f11) | todo |
 | FR-16 | F19: Heading placement: per-side `composition.padding`, `composition.headingGap`, a mark in the heading group | [Below](#fr-16-heading-placement-f19) | todo |
@@ -373,8 +373,8 @@ Tracked capitals, light and semibold weights and loose or tight leading are the 
 
 Acceptance:
 
-- On `TextRun` and as block defaults: `fontWeight` (100 to 900), `tracking` (em), `caps: all | small | none`; on text blocks, shape blocks and overlays: `lineSpacing` (multiple) and `paragraphSpacing`.
-- `design.tag: { fontSize, fontWeight, color, tracking, caps }` (a run's keys; `fontSize` in points) styles the eyebrow; its `chip` is added by whichever of FR-12 and FR-13 merges second.
+- On `TextRun` and as block defaults: `fontWeight` (100 to 900), `letterSpacing` (em), `caps: all | small | none`; on text blocks, shape blocks and overlays: `lineSpacing` (multiple) and `paragraphSpacing`.
+- `design.tag: { fontSize, fontWeight, color, letterSpacing, caps }` (a run's keys; `fontSize` in points) styles the eyebrow; its `chip` is added by whichever of FR-12 and FR-13 merges second.
 - `fontWeight` draws the nearest face the pack has and reports a substitution (decisions.md), so the pack's new cuts (design defaults DD-03) work with no further change.
 - PowerPoint: `spc` and `cap` on every run; `a:lnSpc` and `a:spcBef` on a shape's and an overlay's text (a text block's lines are placed one by one); a weight other than regular or bold is written as the face name where one exists (for example "Roboto Light"), else reported as `export-lossy`; the importer reads them back.
 - Neutral by default: a deck without the keys draws exactly as before; the themes of the design defaults program decide any default look.
@@ -382,7 +382,8 @@ Acceptance:
 
 Progress log:
 
-- 2026-12-05: built in opf#1635 (in review). The five keys on runs and as block defaults, `design.tag` resolved per field with `fontSize` in points, the warnings `run-weight-bold`, `text-option-ignored` and `tag-size-raised`, the preview's `font-weight-substituted` and the export's `export-lossy`. The picture review's fixes (a light title writes `b="0"`, small capitals in PNG, a shape block's `a:spcBef`, the trailing tracking in the fit, the example in Raleway and Source Sans 3 with their Light, Medium and Semibold faces) and the schema review's (the rename to `fontWeight`, the tag size unit, tracking dropped on joined scripts and stacked text, `cap` and `spc` at every run site including table cells) are in. The chip waits for FR-12.
+- 2026-12-05: built in opf#1635 (in review). The five keys on runs and as block defaults, `design.tag` resolved per field with `fontSize` in points, the warnings `run-weight-bold`, `text-option-ignored` and `tag-size-raised`, the preview's `font-weight-substituted` and the export's `export-lossy`. The picture review's fixes (a light title writes `b="0"`, small capitals in PNG, a shape block's `a:spcBef`, the trailing letter spacing in the fit, the example in Raleway and Source Sans 3 with their Light, Medium and Semibold faces) and the schema review's (the rename to `fontWeight`, the tag size unit, letter spacing dropped on joined scripts and stacked text, `cap` and `spc` at every run site including table cells) are in. The chip waits for FR-12.
+- 2026-12-16: the letter spacing key is `letterSpacing` (definition `LetterSpacing`), renamed from the working name before merge with no alias and no `opf fix` rule (no release carried it); decided by Codex on the owner's delegation, "per the recommendations, with letterSpacing" ([decisions](decisions.md)). FR-13 lands through the title-keys pull request opf#1690.
 
 ## FR-14: a surface on any block, group or region (F1)
 

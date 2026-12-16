@@ -11,7 +11,7 @@
         {
           "text": "Variable",
           "caps": "all",
-          "tracking": 0.1,
+          "letterSpacing": 0.1,
           "fontWeight": 600
         }
       ]
@@ -24,7 +24,7 @@
         {
           "text": "Reference",
           "caps": "all",
-          "tracking": 0.1,
+          "letterSpacing": 0.1,
           "fontWeight": 600
         }
       ]
@@ -36,7 +36,7 @@
         {
           "text": "Tag",
           "caps": "all",
-          "tracking": 0.1,
+          "letterSpacing": 0.1,
           "fontWeight": 600
         }
       ],
@@ -44,7 +44,7 @@
         {
           "text": "Heading",
           "caps": "all",
-          "tracking": 0.1,
+          "letterSpacing": 0.1,
           "fontWeight": 600
         }
       ],
@@ -52,7 +52,7 @@
         {
           "text": "Standfirst",
           "caps": "all",
-          "tracking": 0.1,
+          "letterSpacing": 0.1,
           "fontWeight": 600
         }
       ],
@@ -60,7 +60,7 @@
         {
           "text": "Text",
           "caps": "all",
-          "tracking": 0.1,
+          "letterSpacing": 0.1,
           "fontWeight": 600
         },
         " and ",
@@ -78,7 +78,7 @@
             {
               "text": "Block",
               "caps": "all",
-              "tracking": 0.1,
+              "letterSpacing": 0.1,
               "fontWeight": 600
             },
             " with a ",
@@ -88,7 +88,7 @@
                 {
                   "text": "Footnote",
                   "caps": "all",
-                  "tracking": 0.1,
+                  "letterSpacing": 0.1,
                   "fontWeight": 600
                 }
               ]
@@ -101,7 +101,7 @@
               {
                 "text": "Item",
                 "caps": "all",
-                "tracking": 0.1,
+                "letterSpacing": 0.1,
                 "fontWeight": 600
               }
             ],
@@ -110,7 +110,7 @@
                 {
                   "text": "Entry",
                   "caps": "all",
-                  "tracking": 0.1,
+                  "letterSpacing": 0.1,
                   "fontWeight": 600
                 }
               ],
@@ -118,7 +118,7 @@
                 {
                   "text": "Description",
                   "caps": "all",
-                  "tracking": 0.1,
+                  "letterSpacing": 0.1,
                   "fontWeight": 600
                 }
               ]
@@ -131,7 +131,7 @@
               {
                 "text": "Bullet",
                 "caps": "all",
-                "tracking": 0.1,
+                "letterSpacing": 0.1,
                 "fontWeight": 600
               }
             ],
@@ -147,7 +147,7 @@
           {
             "text": "Quote",
             "caps": "all",
-            "tracking": 0.1,
+            "letterSpacing": 0.1,
             "fontWeight": 600
           },
           " of the season"
@@ -165,7 +165,7 @@
                 {
                   "text": "Header",
                   "caps": "all",
-                  "tracking": 0.1,
+                  "letterSpacing": 0.1,
                   "fontWeight": 600
                 }
               ],
@@ -177,7 +177,7 @@
                   {
                     "text": "Cell",
                     "caps": "all",
-                    "tracking": 0.1,
+                    "letterSpacing": 0.1,
                     "fontWeight": 600
                   }
                 ],
@@ -193,7 +193,7 @@
             {
               "text": "Caption",
               "caps": "all",
-              "tracking": 0.1,
+              "letterSpacing": 0.1,
               "fontWeight": 600
             }
           ]

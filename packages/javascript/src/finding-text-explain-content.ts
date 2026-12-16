@@ -69,8 +69,8 @@ export const CONTENT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Results", text: [{ text: "Up 12%", fontWeight: 300 }] },
   ),
   "opf/text-option-ignored": ex(
-    "Remove a text option that has nothing to act on: the text keys of an overlay shape without text, a slide's `design.tag` on a slide without a tag, or `tracking` on stacked text or on a joining script such as Arabic.",
-    { title: "Welcome", text: [{ text: "مرحبا بكم", tracking: 0.12 }] },
+    "Remove a text option that has nothing to act on: the text keys of an overlay shape without text, a slide's `design.tag` on a slide without a tag, or `letterSpacing` on stacked text or on a joining script such as Arabic.",
+    { title: "Welcome", text: [{ text: "مرحبا بكم", letterSpacing: 0.12 }] },
     { title: "Welcome", text: [{ text: "مرحبا بكم" }] },
   ),
   "opf/tag-size-raised": ex(

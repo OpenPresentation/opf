@@ -1,4 +1,4 @@
-// FR-13: the renderer draws the typography keys as core lays them out: small capitals at 0.8 of the size in a tspan, tracking as letter
+// FR-13: the renderer draws the typography keys as core lays them out: small capitals at 0.8 of the size in a tspan, letterSpacing as letter
 // spacing, the lines of a spaced text at their own positions, design.tag's color on the slide tag, and a weight the loaded faces do not
 // hold drawn with the nearest face and reported once per deck, family and weight.
 import assert from 'node:assert/strict';
@@ -22,9 +22,9 @@ const textAt = (svg, path) => [...svg.matchAll(/<(text)\b([^>]*)>/g)].filter(([,
   assert.match(svg, />QUARTERLY REVIE(?:<tspan letter-spacing="0">)?W</);
 }
 
-// design.tag: color, weight, no capitals, no tracking.
+// design.tag: color, weight, no capitals, no letterSpacing.
 {
-  const design = {colorScheme: 'cool-horizon', fontScheme: 'aptos', background: white, tag: {color: '#5A6472', fontWeight: 400, caps: 'none', tracking: 0, fontSize: 13.5}};
+  const design = {colorScheme: 'cool-horizon', fontScheme: 'aptos', background: white, tag: {color: '#5A6472', fontWeight: 400, caps: 'none', letterSpacing: 0, fontSize: 13.5}};
   const svg = render({design, slides: [{tag: 'Quarterly review', title: 'A title'}]});
   const [[, , attrs]] = textAt(svg, 'slides.0.tag');
   assert.match(attrs, /fill="#5A6472"/i);
@@ -44,9 +44,9 @@ const textAt = (svg, path) => [...svg.matchAll(/<(text)\b([^>]*)>/g)].filter(([,
   for (const [, small] of tspans) assert.ok(Math.abs(Number(small) - size * 0.8) < 0.02);
 }
 
-// Tracking: letter spacing in em of the size.
+// Letter spacing: letter spacing in em of the size.
 {
-  const svg = render({design: {fontScheme: 'aptos', background: white}, slides: [{title: 'T', text: [{text: 'Tracked label', tracking: 0.12}]}]});
+  const svg = render({design: {fontScheme: 'aptos', background: white}, slides: [{title: 'T', text: [{text: 'Tracked label', letterSpacing: 0.12}]}]});
   // A line of one run carries it on its text element, a run among others on its tspan.
   const tspan = svg.match(/<(?:text|tspan) data-opf-text-end="13" data-opf-text-start="0"[^>]*font-size="([\d.]+)"[^>]*letter-spacing="([\d.]+)"/);
   assert.ok(tspan, 'the run carries letter spacing');
@@ -120,9 +120,9 @@ const textAt = (svg, path) => [...svg.matchAll(/<(text)\b([^>]*)>/g)].filter(([,
   assert.ok(whole.some(text => text.includes('NORTH COAST')), "a variable used whole keeps its runs' capitals");
 }
 
-// Author tracking is kept on a line break and on an arrow (only a joining script drops it): every line of both texts carries letter spacing.
+// Author letterSpacing is kept on a line break and on an arrow (only a joining script drops it): every line of both texts carries letter spacing.
 {
-  const svg = render({design: {background: white}, slides: [{title: 'T', blocks: [{text: 'OVERVIEW\nSecond paragraph', tracking: 0.12}, {text: 'PLAN → BUILD', tracking: 0.12}]}]});
+  const svg = render({design: {background: white}, slides: [{title: 'T', blocks: [{text: 'OVERVIEW\nSecond paragraph', letterSpacing: 0.12}, {text: 'PLAN → BUILD', letterSpacing: 0.12}]}]});
   const elements = [...svg.matchAll(/<text\b[^>]*>(?:(?!<\/text>)[\s\S])*?<\/text>/g)].map(([element]) => element);
   for (const line of ['OVERVIEW', 'Second paragraph', 'PLAN → BUILD']) {
     const drawn = elements.filter(element => element.replace(/<[^>]*>/g, '').includes(line));
@@ -134,4 +134,4 @@ const textAt = (svg, path) => [...svg.matchAll(/<(text)\b([^>]*)>/g)].filter(([,
   }
 }
 
-console.log('FR-13: small capitals, tracking, spacing, design.tag and weight substitution draw as core lays them out.');
+console.log('FR-13: small capitals, letterSpacing, spacing, design.tag and weight substitution draw as core lays them out.');

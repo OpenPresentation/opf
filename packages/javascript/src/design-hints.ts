@@ -47,7 +47,7 @@ export interface DesignHints {
   mirror?: boolean;
   /**
    * FR-13: the look of the slide tag (design.tag), each field resolved on its own (resolveTagStyle). Absent when no level sets any field, so
-   * the engine default applies (EYEBROW_TAG_SIZE, weight 700, the primary, capitals tracked EYEBROW_TRACKING where the script has case).
+   * the engine default applies (EYEBROW_TAG_SIZE, weight 700, the primary, capitals tracked EYEBROW_LETTER_SPACING where the script has case).
    */
   tag?: TagStyle;
 }
@@ -61,12 +61,12 @@ export interface TagStyle {
   /** A ColorRef the engines resolve against the slide's scheme. */
   color?: unknown;
   /** Letter spacing in em. */
-  tracking?: number;
+  letterSpacing?: number;
   /** Capitals: all, small or none. */
   caps?: 'all' | 'small' | 'none';
 }
 /** FR-13: the fields of design.tag. */
-export const TAG_STYLE_KEYS = ['fontSize', 'fontWeight', 'color', 'tracking', 'caps'] as const;
+export const TAG_STYLE_KEYS = ['fontSize', 'fontWeight', 'color', 'letterSpacing', 'caps'] as const;
 const tagValue = (key: typeof TAG_STYLE_KEYS[number], value: unknown): boolean => key === 'caps' ? value === 'all' || value === 'small' || value === 'none'
   : key === 'color' ? (typeof value === 'string' && value !== '') || (!!value && typeof value === 'object' && !Array.isArray(value))
   : key === 'fontWeight' ? Number.isInteger(value) && (value as number) >= 100 && (value as number) <= 900 && (value as number) % 100 === 0

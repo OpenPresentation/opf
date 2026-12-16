@@ -1,6 +1,6 @@
 // RR-105 (opf#1291) with LH-188/LH-189: a one-line display title (twice the body size or more) tracks -1.5% in the preview, and the
-// Title placeholder it is bound to writes that tracking as spc (hundredths of a point), so PowerPoint draws the same line. A wrapped title
-// takes the display tracking only at the 1.0 em display pitch; every line of it keeps the tracking in whatever form it is written
+// Title placeholder it is bound to writes that letterSpacing as spc (hundredths of a point), so PowerPoint draws the same line. A wrapped title
+// takes the display letter spacing only at the 1.0 em display pitch; every line of it keeps the letter spacing in whatever form it is written
 // (soft wrap, fixed lines or measured line boxes).
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -20,7 +20,7 @@ async function exported(deck, index, extra = {}) {
   return {titles: titleShapes(bytes, 0), diagnostics};
 }
 
-// 1. One line: the bound Title placeholder carries the display tracking, -1.5% of the run size, in both body modes.
+// 1. One line: the bound Title placeholder carries the display letterSpacing, -1.5% of the run size, in both body modes.
 const composition = read('../../../scripts/native-acceptance/qualification/decks/coverage-composition.opf.json');
 for (const bodyText of [undefined, 'native']) {
   const {titles, diagnostics} = await exported(composition, 9, bodyText ? {bodyText} : {});
@@ -29,19 +29,19 @@ for (const bodyText of [undefined, 'native']) {
   assert.match(titles[0], /<a:bodyPr\b[^>]*\bwrap="none"/, 'one line');
   const written = runs(titles[0]).filter(run => run.sz);
   assert.ok(written.length > 0);
-  for (const run of written) assert.equal(Number(run.spc), Math.round(-0.015 * run.sz), 'the display tracking as spc');
+  for (const run of written) assert.equal(Number(run.spc), Math.round(-0.015 * run.sz), 'the display letterSpacing as spc');
   assert.ok(!diagnostics.some(item => item.code === 'native-body-fallback' && /title/.test(item.message)), 'the title does not fall back');
 }
 
-// 2. Two lines at the display pitch (1.0 em) with the tracking: whatever form the title takes, every run of every line keeps the
-// tracking. (Today no single-spaced native title keeps that pitch, so this title keeps its measured line boxes; see
+// 2. Two lines at the display pitch (1.0 em) with the letterSpacing: whatever form the title takes, every run of every line keeps the
+// letterSpacing. (Today no single-spaced native title keeps that pitch, so this title keeps its measured line boxes; see
 // rr-105-native-title-wrap.mjs.)
 const sampler = read('../../../examples/technical/layout-sampler.opf.json');
 {
   const {titles} = await exported(sampler, 0);
   const written = titles.flatMap(title => runs(title).filter(item => item.sz));
   assert.ok(written.length >= 2, 'both lines written');
-  for (const run of written) assert.equal(Number(run.spc), Math.round(-0.015 * run.sz), 'every line keeps the display tracking');
+  for (const run of written) assert.equal(Number(run.spc), Math.round(-0.015 * run.sz), 'every line keeps the display letterSpacing');
 }
 
-console.log('RR-105 title tracking passed: a one-line display title is the Title placeholder with the display tracking; every line of a two-line display title keeps the tracking.');
+console.log('RR-105 title letterSpacing passed: a one-line display title is the Title placeholder with the display letterSpacing; every line of a two-line display title keeps the letterSpacing.');

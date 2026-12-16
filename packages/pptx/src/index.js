@@ -4736,7 +4736,7 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
       const rawColor = run.color !== undefined && run.color !== '' ? exportColor(run.color, context, baseColor) : baseColor;
       const color = nativeColor(run.color !== undefined && run.color !== '' ? run.color : textReference, rawColor, context, defaultText), transparency = rawColor.length === 8 ? (1 - parseInt(rawColor.slice(6), 16) / 255) * 100 : 0;
       const runOptions = {
-        // FR-13: a run's capitals and tracking (core's fragment style) as cap and spc, as every other text path writes them.
+        // FR-13: a run's capitals and letterSpacing (core's fragment style) as cap and spc, as every other text path writes them.
         ...nativeFontOptions(runStyle),...eyebrowOptions(runStyle, fragment?.nominalSize ?? fragment?.fontSize ?? fit.fontSize),fontSize:fragment ? fragment.fontSize * .75 : fit.fontSize * .75,
         underline:run.underline ? {style:'sng',color:linkColor(run,color,context)} : undefined,strike:run.strikethrough ? 'sngStrike' : undefined,
         color:linkColor(run,color,context),transparency,baseline:fragment?.baselineShift ? -fragment.baselineShift / fragment.fontSize * 2000 : undefined,
@@ -4932,7 +4932,7 @@ function nativeTitleCandidate(item) {
   const sizeOf = fragment => fragment.nominalSize ?? fragment.fontSize;
   const look = fragment => {
     const font = nativeFontOptions(fragment.style);
-    return `${font.fontFace}|${font.bold === true}|${font.italic === true}|${sizeOf(fragment)}|${fragment.style.lang ?? ''}|${fragment.style.caps ? 1 : 0}|${fragment.style.tracking ?? 0}`;
+    return `${font.fontFace}|${font.bold === true}|${font.italic === true}|${sizeOf(fragment)}|${fragment.style.lang ?? ''}|${fragment.style.caps ? 1 : 0}|${fragment.style.letterSpacing ?? 0}`;
   };
   const measured = runs.map((run, index) => fragments.filter(fragment => fragment.runIndex === index));
   if (measured.some((list, index) => !list.length ? runs[index].text.length > 0 : list.some(fragment => look(fragment) !== look(list[0])))) return {reject: 'mixed-fonts'};
@@ -5518,7 +5518,7 @@ function addMetricPayload(slide,value,layout,context,path,options,presentation) 
   // LH-57: when the value takes the text color, it is written as the slide's own text color (a scheme color where the text is one).
   const textHex=`#${normalizeHex(context.colors.text)}`,valueHex=metricValueColor(`#${normalizeHex(context.colors.accent)}`,backdrop,textHex).toUpperCase();
   const valueColor=valueHex===textHex.toUpperCase()?context.textColor:valueHex.slice(1);
-  // LH-135: a label drawn as the metric's eyebrow is written in the eyebrow's color (eyebrowColor), capitals and tracking as the tag's.
+  // LH-135: a label drawn as the metric's eyebrow is written in the eyebrow's color (eyebrowColor), capitals and letterSpacing as the tag's.
   const partColor=part=>trendMark&&(part.role==='trend'||part.role==='delta')?trendMark.color.slice(1):part.role==='value'||part.role==='unit'&&layout.arrangement==='inline-unit'?valueColor:layout.eyebrow&&part.role==='label'?pptxColor(eyebrowColor(context)):context.textColor;
   for (const [partIndex,part] of layout.parts.entries()) {
     const invalid=/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uD800-\uDFFF\uFFFE\uFFFF]/u.exec(part.text);
@@ -6001,13 +6001,13 @@ function langOptions(context, tag) {
   return lang ? {lang} : {};
 }
 
-// LH-32: an eyebrow (core's style.caps and style.tracking: the slide tag, a label core sets as one) is written as PowerPoint draws
-// one, the authored text with cap="all" and the tracking as spc (points), so it stays editable as written and import reads its words.
-// FR-13: the same for the author's typography keys: caps "all" is cap="all", "small" cap="small" (core's style.smallCaps), and tracking
-// (em, negative allowed) is spc in points. Tracking 0 writes nothing (PowerPoint's default).
+// LH-32: an eyebrow (core's style.caps and style.letterSpacing: the slide tag, a label core sets as one) is written as PowerPoint draws
+// one, the authored text with cap="all" and the letterSpacing as spc (points), so it stays editable as written and import reads its words.
+// FR-13: the same for the author's typography keys: caps "all" is cap="all", "small" cap="small" (core's style.smallCaps), and letterSpacing
+// (em, negative allowed) is spc in points. Letter spacing 0 writes nothing (PowerPoint's default).
 function eyebrowOptions(style, fontSize) {
   const caps = style?.caps ? 'all' : style?.smallCaps ? 'small' : undefined;
-  return caps || style?.tracking ? {...(caps ? {caps} : {}), ...(style.tracking ? {charSpacing: Math.round(style.tracking * fontSize * .75 * 100) / 100} : {})} : {};
+  return caps || style?.letterSpacing ? {...(caps ? {caps} : {}), ...(style.letterSpacing ? {charSpacing: Math.round(style.letterSpacing * fontSize * .75 * 100) / 100} : {})} : {};
 }
 
 // FR-13: a weight the author asked for (a composed style's requestedWeight, at any depth of the slide's geometry: its items, their rich
@@ -6038,13 +6038,13 @@ function reportWeightLoss(geometry, context, options) {
   visit(geometry.overlayShapes, 0);
 }
 
-// FR-13: a shape text run's own weight, tracking and caps over the text's style (the block's or overlay's defaults, core's textStyle).
+// FR-13: a shape text run's own weight, letterSpacing and caps over the text's style (the block's or overlay's defaults, core's textStyle).
 function runTypography(run, style, fontSize) {
-  const caps = run.caps, weighted = Number.isInteger(run.fontWeight), tracked = typeof run.tracking === 'number';
+  const caps = run.caps, weighted = Number.isInteger(run.fontWeight), tracked = typeof run.letterSpacing === 'number';
   if (!weighted && caps === undefined && !tracked) return {};
   const own = {...style, ...(weighted ? {requestedWeight: run.fontWeight, fontWeight: run.fontWeight} : {}),
     ...(typeof run.fontFamily === 'string' ? {fontFamily: run.fontFamily} : {}),
-    ...(caps !== undefined ? {caps: caps === 'all', smallCaps: caps === 'small'} : {}), ...(tracked ? {tracking: run.tracking} : {})};
+    ...(caps !== undefined ? {caps: caps === 'all', smallCaps: caps === 'small'} : {}), ...(tracked ? {letterSpacing: run.letterSpacing} : {})};
   const font = nativeFontOptions(own);
   return {...(weighted ? {fontFace: font.fontFace, bold: font.bold} : {}), ...(caps === 'none' ? {caps: 'none'} : {}), ...eyebrowOptions(own, fontSize)};
 }
