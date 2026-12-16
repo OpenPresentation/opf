@@ -35,7 +35,9 @@
           },
           "opacity": 0.8,
           "text": "New",
-          "anchor": { "y": "middle" },
+          "anchor": {
+            "y": "middle"
+          },
           "layer": "front",
           "alt": "New badge"
         },
@@ -83,7 +85,9 @@
             "heightPx": 56
           },
           "fill": "light2",
-          "anchor": { "y": "top" }
+          "anchor": {
+            "y": "top"
+          }
         },
         {
           "shape": "wedgeRectCallout",
@@ -96,7 +100,9 @@
             "heightPx": 56
           },
           "fill": "light2",
-          "anchor": { "y": "bottom" }
+          "anchor": {
+            "y": "bottom"
+          }
         },
         {
           "shape": "roundRect",
@@ -392,7 +398,9 @@
             "left": 20,
             "top": 4
           },
-          "anchor": { "y": "top" },
+          "anchor": {
+            "y": "top"
+          },
           "textDirection": "horizontal",
           "text": "Padded"
         },

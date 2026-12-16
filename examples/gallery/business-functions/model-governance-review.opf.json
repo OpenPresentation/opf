@@ -815,7 +815,9 @@
           "regions": [
             {
               "name": "title",
-              "anchor": { "y": "bottom" },
+              "anchor": {
+                "y": "bottom"
+              },
               "rule": true
             },
             {
@@ -1053,7 +1055,9 @@
                   ],
                   "role": "supporting",
                   "flow": "column",
-                  "anchor": { "y": "middle" }
+                  "anchor": {
+                    "y": "middle"
+                  }
                 }
               ]
             }

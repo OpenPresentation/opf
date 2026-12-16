@@ -21,7 +21,9 @@
         "group"
       ],
       "flow": "grid",
-      "anchor": { "y": "middle" }
+      "anchor": {
+        "y": "middle"
+      }
     },
     {
       "name": "aside",

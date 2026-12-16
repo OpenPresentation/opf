@@ -10,7 +10,9 @@
     "variant": "surface"
   },
   "direction": "column",
-  "anchor": { "y": "middle" },
+  "anchor": {
+    "y": "middle"
+  },
   "regions": [
     {
       "name": "title"

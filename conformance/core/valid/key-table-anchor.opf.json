@@ -12,7 +12,9 @@
             {
               "value": "x",
               "style": {
-                "anchor": { "y": "bottom" }
+                "anchor": {
+                  "y": "bottom"
+                }
               }
             },
             "y"

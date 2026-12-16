@@ -13,7 +13,9 @@
     "variant": "brand"
   },
   "direction": "column",
-  "anchor": { "y": "bottom" },
+  "anchor": {
+    "y": "bottom"
+  },
   "regions": [
     {
       "name": "title",

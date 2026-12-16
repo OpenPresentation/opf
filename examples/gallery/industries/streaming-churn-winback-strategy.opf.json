@@ -644,7 +644,9 @@
           "regions": [
             {
               "name": "title",
-              "anchor": { "y": "bottom" },
+              "anchor": {
+                "y": "bottom"
+              },
               "rule": true
             },
             {

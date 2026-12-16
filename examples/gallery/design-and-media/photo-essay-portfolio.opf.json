@@ -791,7 +791,9 @@
           "regions": [
             {
               "name": "title",
-              "anchor": { "y": "bottom" },
+              "anchor": {
+                "y": "bottom"
+              },
               "rule": true
             },
             {
@@ -995,7 +997,9 @@
                   ],
                   "role": "supporting",
                   "flow": "column",
-                  "anchor": { "y": "middle" }
+                  "anchor": {
+                    "y": "middle"
+                  }
                 }
               ]
             }
@@ -1028,7 +1032,9 @@
                   ],
                   "role": "media",
                   "max": 1,
-                  "anchor": { "y": "middle" }
+                  "anchor": {
+                    "y": "middle"
+                  }
                 },
                 {
                   "name": "body",
@@ -1040,7 +1046,9 @@
                     "group"
                   ],
                   "flow": "auto",
-                  "anchor": { "y": "middle" }
+                  "anchor": {
+                    "y": "middle"
+                  }
                 }
               ]
             }
@@ -1084,7 +1092,9 @@
                   ],
                   "role": "supporting",
                   "flow": "column",
-                  "anchor": { "y": "middle" }
+                  "anchor": {
+                    "y": "middle"
+                  }
                 }
               ]
             }

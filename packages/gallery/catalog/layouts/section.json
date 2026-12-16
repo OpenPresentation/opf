@@ -16,7 +16,9 @@
     {
       "name": "title",
       "size": 1,
-      "anchor": { "y": "bottom" },
+      "anchor": {
+        "y": "bottom"
+      },
       "rule": true
     }
   ],

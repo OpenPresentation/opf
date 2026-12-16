@@ -70,7 +70,9 @@
             },
             {
               "direction": "row",
-              "anchor": { "y": "middle" },
+              "anchor": {
+                "y": "middle"
+              },
               "regions": [
                 {
                   "name": "body",

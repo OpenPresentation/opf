@@ -20,7 +20,9 @@
       ],
       "role": "media",
       "flow": "grid",
-      "anchor": { "y": "middle" },
+      "anchor": {
+        "y": "middle"
+      },
       "max": 12
     }
   ],
