@@ -670,7 +670,18 @@ const chartColorContext = (design: ResolvedDesign) => ({
 function chartBackdrop(slide: RuleSlide, payloadPath: string, compose: boolean): { fill: string; backdrop?: BackdropSample; card: boolean } {
 	const background = slide.design.colors.background;
 	const item = compose ? slide.composition?.items.find((entry) => (entry.field === 'chart' || entry.type === 'chart') && [payloadPath, `${payloadPath}/chart`].includes(pointerOfDotted(entry.path))) : undefined;
-	if (item?.frameBox) {
+	// FR-14: a chart on a block's, group's or region's own surface stands on that surface (core blockSurfaceLayers, as the engines draw it):
+	// its fill, every color of a gradient or translucent fill over what is behind it; a picture surface is unmeasurable; a surface with no fill
+	// leaves the slide below. Its frameBox is the surface's own frame, not a card.
+	const surfaces = slide.composition?.blockSurfaces;
+	if (item?.blockSurface !== undefined && surfaces?.length) {
+		const design = slide.design;
+		const layer = blockSurfaceLayers(design.colorScheme, resolveColorRoles(design.colorScheme, { variant: design.variant, background: design.colors.background }), surfaces, design.variables)[item.blockSurface];
+		const fill = layer?.on?.fill ?? background;
+		if (layer?.backdrop === 'unmeasurable') return { fill, card: true };
+		if (layer?.backdrop) return { fill, backdrop: { colors: layer.backdrop, unknown: false }, card: true };
+	}
+	if (item?.frameBox && item.blockSurface === undefined) {
 		const card = slide.design.neutrals.card.hex;
 		return { fill: card, backdrop: { colors: [card], unknown: false }, card: true };
 	}
