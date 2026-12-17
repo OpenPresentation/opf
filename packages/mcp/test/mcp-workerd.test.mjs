@@ -78,7 +78,11 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// 1,373,175 gzip bytes locally (no MCP source changed). It carries FR-14's surface schema, presets and paint and FR-15's anchor
 	// placement, grid row packing, verticalAlign and context-aware fix. All three fit under the larger ceilings, FR-14's 8,278,000 and
 	// 5,291,000 and the shared 1,381,000, which stay; FR-15's 8,268,000 and 5,282,000 are dropped.
-	assert.ok(lean.bytes < 8_278_000, `${lean.bytes} unminified bytes`);
+	// FR-12 re-measured on 2026-12-17 (vetoable) after the merge with origin/main 700958b93 (#1712 bubble, connected scatter and step line
+	// charts; #1716; #1714): 8,282,790 unminified / 5,308,544 minified / 1,401,605 gzip bytes on the merged tree (8,276,668 before it, so
+	// +6,122 from #1712's chart types; no MCP source changed). Only the unminified size is over main's 8,278,000, so only it comes back to
+	// 3% above the merged tree, rounded up to 1,000 bytes: 8,532,000. The minified 5,464,000 and gzip 1,424,000 ceilings hold.
+	assert.ok(lean.bytes < 8_532_000, `${lean.bytes} unminified bytes`);
 	const production = await bundleWorker("mcp-worker-lean.mjs", { minify: true });
 	assert.deepEqual(retainedData(production), [], "production also excludes every data source");
 	const compressed = gzipSync(production.text, { level: 9 }).length;

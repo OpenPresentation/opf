@@ -1,18 +1,18 @@
 {
-  "description": "FA-21: gzip budget (bytes) of each catalog-free core entry, bundled by scripts/check-catalog-free.mjs (esbuild, browser ESM, minified, gzip level 9). The budget is the measured size plus 3% headroom; the content entries (examples, docs, repo-readme) have none. No entry carries catalog data: the pptx.gallery catalog is @openpresentation/gallery (RR-78). `measured` is the size when it was last updated. FR-12 (2026-12-17, vetoable): after the merge with origin/main 5d9f9d15e (FR-15, #1711), composition, convert, format, ids, pagination, patch, precompiled, schema, schema-engine-ajv, schema-engine-precompiled, schemas, validator carry FR-12's icon chips, number chips, styled bullets, icons on shapes and ground-aware chip colors on top of FR-15's anchors and #1711's five named scheme colors, and were over main's budgets; only those 12 were re-measured on the merged tree and set to their measured size plus 3%, rounded up to 1,000 bytes.",
+  "description": "FA-21: gzip budget (bytes) of each catalog-free core entry, bundled by scripts/check-catalog-free.mjs (esbuild, browser ESM, minified, gzip level 9). The budget is the measured size plus 3% headroom; the content entries (examples, docs, repo-readme) have none. No entry carries catalog data: the pptx.gallery catalog is @openpresentation/gallery (RR-78). `measured` is the size when it was last updated. FR-12 (2026-12-17, vetoable): after the merge with origin/main 5d9f9d15e (FR-15, #1711), composition, convert, format, ids, pagination, patch, precompiled, schema, schema-engine-ajv, schema-engine-precompiled, schemas, validator carry FR-12's icon chips, number chips, styled bullets, icons on shapes and ground-aware chip colors on top of FR-15's anchors and #1711's five named scheme colors, and were over main's budgets; only those 12 were re-measured on the merged tree and set to their measured size plus 3%, rounded up to 1,000 bytes. Re-measured on 2026-12-17 (vetoable) after the merge with origin/main 700958b93 (#1712 bubble, connected scatter and step line charts; #1716; #1714): deck, markdown, source, yaml carry #1712's relationship chart types on top of FR-12 and were over their budgets; only those 4 were set to their measured size plus 3%, rounded up to 1,000 bytes.",
   "entries": {
     "browser": 748368,
     "composition": 371000,
     "convert": 651000,
     "data": 23207,
-    "deck": 669068,
+    "deck": 690000,
     "diagram-engine-eager": 294825,
     "diagram-engine-lazy": 11669,
     "diff": 6251,
     "font-policy": 16292,
     "format": 91000,
     "ids": 634000,
-    "markdown": 664920,
+    "markdown": 686000,
     "pagination": 637000,
     "patch": 632000,
     "precompiled": 255000,
@@ -24,12 +24,12 @@
     "shape-engine-eager": 39068,
     "shape-engine-lazy": 141,
     "shape-geometry": 36545,
-    "source": 253577,
+    "source": 262000,
     "spec-files": 625,
     "symbol-font-encodings": 26562,
     "types": 21,
     "validator": 631000,
-    "yaml": 648567
+    "yaml": 669000
   },
   "measured": {
     "browser": {
@@ -49,8 +49,8 @@
       "gzip": 22531
     },
     "deck": {
-      "minified": 1975227,
-      "gzip": 649580
+      "minified": 2035878,
+      "gzip": 669437
     },
     "diagram-engine-eager": {
       "minified": 759883,
@@ -85,8 +85,8 @@
       "gzip": 615085
     },
     "markdown": {
-      "minified": 1963638,
-      "gzip": 645553
+      "minified": 2024289,
+      "gzip": 665093
     },
     "pagination": {
       "minified": 1875310,
@@ -137,8 +137,8 @@
       "gzip": 35480
     },
     "source": {
-      "minified": 830261,
-      "gzip": 246191
+      "minified": 857642,
+      "gzip": 253811
     },
     "spec-files": {
       "minified": 5164,
@@ -157,8 +157,8 @@
       "gzip": 612023
     },
     "yaml": {
-      "minified": 1917591,
-      "gzip": 629676
+      "minified": 1978242,
+      "gzip": 649154
     }
   }
 }
