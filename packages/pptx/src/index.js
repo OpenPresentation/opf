@@ -4017,7 +4017,9 @@ function exportDiagramPalette(item, context) {
     text: `#${normalizeHex(context.colors.text)}`, mutedText: `#${normalizeHex(context.colors.mutedText)}`, colorScheme: scheme,
     context: {accents: context.roles?.map?.accents, roles: context.roles, variables: context.variables},
     dark: scheme.dark1 ?? ENGINE_DEFAULT_COLOR_SCHEME.dark1, light: scheme.light1 ?? ENGINE_DEFAULT_COLOR_SCHEME.light1,
-    fonts: {body: context.fonts.body, code: context.fonts.code ?? context.fonts.body}
+    fonts: {body: context.fonts.body, code: context.fonts.code ?? context.fonts.body},
+    // OPF 0.38: a highlighted diagram's drawing names the highlight and muted colors (core diagram-highlight.ts), which the palette carries.
+    ...(item.diagram?.highlight ? {highlight: item.diagram.highlight} : {})
   });
 }
 

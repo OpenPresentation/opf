@@ -327,6 +327,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/timeline-period-short`](#opftimeline-period-short) | Layout | warning | composition | A timeline period is too short to read. |
 | [`opf/shape-off-slide`](#opfshape-off-slide) | Layout | warning | composition | A shape or image callout lies wholly outside the slide. |
 | [`opf/block-size-clamped`](#opfblock-size-clamped) | Layout | warning | composition | A block's size does not fit its cell. |
+| [`opf/diagram-highlight-adapted`](#opfdiagram-highlight-adapted) | Layout | warning | composition | A diagram highlight is drawn other than written. |
 | [`opf/furniture-wraps`](#opffurniture-wraps) | Layout | warning | composition | A header or footer zone wraps onto more than 2 lines. |
 | [`opf/font-outside-scheme`](#opffont-outside-scheme) | Layout | warning | structure | Text uses a font family that is not in the deck's font scheme. |
 | [`opf/image-resolution`](#opfimage-resolution) | Layout | warning | composition | An image has too few pixels for the size it is shown at. |
@@ -1166,6 +1167,12 @@ Default severity: **warning**. Cost: composition. A shape or image callout lies 
 Default severity: **warning**. Cost: composition. A block's size does not fit its cell.
 
 **Why.** An image or shape block's `size` in pixels (`widthPx`, `heightPx`) does not fit the cell composition gives the block: it is larger than the cell, or the block's proportions would carry the other side past the cell. The block is drawn at the largest size that fits; nothing overflows, so a strict composition (`overflow: "error"`) does not refuse the slide.
+
+### `opf/diagram-highlight-adapted`
+
+Default severity: **warning**. Cost: composition. A diagram highlight is drawn other than written.
+
+**Why.** `diagram.highlight` draws the nodes, links and sets it names in the highlight color and the rest of the diagram muted. A diagram of a family that takes no highlight (anything but a Mermaid flowchart or graph, a DOT graph, a sankey or a venn diagram, and any PlantUML diagram) is drawn without it, reported at `highlight`; a node, set or link the diagram does not have highlights nothing, reported at its entry. Every engine draws it so.
 
 ### `opf/furniture-wraps`
 

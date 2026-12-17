@@ -4457,8 +4457,57 @@
           "type": "string",
           "description": "Text alternative that says what the diagram shows. Exported as the description of the native shape group or picture. Without it, engines derive one from the diagram's labels.",
           "examples": ["Ideas move from brief to approval; approved work is built, rejected work returns to the brief."]
+        },
+        "highlight": {
+          "$ref": "#/$defs/DiagramHighlight",
+          "description": "Optional emphasis, the diagram form of chart.highlight: the nodes, links and sets that carry the message are drawn in the highlight color and every other node, link and set in the muted color, so the story stands out from its context. Absent keeps today's drawing exactly. Supported on Mermaid flowcharts and graphs (nodes and their connectors), DOT graphs, sankey diagrams (nodes and flow bands; an alluvial flow is written as a sankey) and venn diagrams (sets). Any other family, and a PlantUML diagram, is drawn without it and reports 'diagram-highlight-adapted'. Drawn alike in the preview, the PPTX picture and the native PPTX shapes; PPTX import restores it from OPF provenance."
         }
       }
+    },
+    "DiagramHighlight": {
+      "type": "object",
+      "additionalProperties": false,
+      "anyOf": [{ "required": ["nodes"] }, { "required": ["links"] }],
+      "description": "Which nodes, links and sets a diagram emphasizes, and optionally in which colors. A highlighted node takes the highlight color as its fill and outline, a highlighted connector or flow band as its line or fill; every other node, connector, band and set takes the muted color. Node labels keep 4.5:1 on their fill (the slide's text color, else the scheme's light or dark text). Mermaid style and classDef fill and stroke colors give way to the highlight. Group boxes (subgraphs, clusters) and connector labels keep their colors. Empty lists highlight nothing: every part is muted. A name or link that matches nothing in the diagram highlights nothing and reports 'diagram-highlight-adapted' (a warning) at its entry.",
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true,
+          "description": "Nodes to highlight, each by its id (the Mermaid id, the DOT node name, the sankey node name, the venn set id) or by its label text as drawn (every node with that label). In a venn diagram these name sets; an overlap is not a set.",
+          "examples": [["Plan", "Ship"], ["Grid"]]
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              { "type": "string", "pattern": "^.+->.+$", "description": "A link written \"from->to\", each end a node id or label." },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["from", "to"],
+                "properties": {
+                  "from": { "type": "string", "minLength": 1, "description": "The node the link starts at: an id or label." },
+                  "to": { "type": "string", "minLength": 1, "description": "The node the link ends at: an id or label." }
+                }
+              }
+            ]
+          },
+          "description": "Links to highlight: a flowchart's or graph's connectors and a sankey's flow bands, each as { \"from\", \"to\" } or the string \"from->to\". Every link between the two nodes is highlighted. A link written the other way matches a connector drawn the other way when none runs as written (an undirected graph, a DOT edge with dir=back). A venn diagram has no links.",
+          "examples": [["Solar->Grid", { "from": "Grid", "to": "Homes" }]]
+        },
+        "color": {
+          "$ref": "#/$defs/ColorRef",
+          "description": "The color of the highlighted parts, drawn as written, alpha included. Absent, or a value that cannot be resolved: the scheme's 'highlight' named color (Accent 1 unless the scheme names another), kept at 3:1 against what the diagram stands on, as chart.highlight draws it.",
+          "examples": ["highlight", "#C2410C"]
+        },
+        "mutedColor": {
+          "$ref": "#/$defs/ColorRef",
+          "description": "The color of every part that is not highlighted, drawn as written, alpha included. Absent, or a value that cannot be resolved: the scheme's own 'muted' named color when it sets one, else the muted default: what the diagram stands on mixed 30% of the way towards the text color (at least 1.6:1 against it), as chart.highlight draws it.",
+          "examples": ["muted", "#C4C0BC"]
+        }
+      },
+      "examples": [{ "nodes": ["Ship"], "links": ["Build->Ship"] }, { "links": [{ "from": "Solar", "to": "Grid" }], "color": "accent2" }, { "nodes": ["A"], "mutedColor": "#D4D4D4" }]
     },
     "Timeline": {
       "description": "Timeline content. An array is shorthand for { \"events\": value }; object form carries optional name and description metadata.",
