@@ -32,7 +32,7 @@
       "bad": "#B91C1C",
       "neutral": "textSecondary",
       "highlight": "accent1",
-      "muted": "#94A3B8",
+      "muted": "#64748B",
       "primary": "#0F4C81",
       "secondary": "#C2410C",
       "accent": "#15803D",
@@ -1062,7 +1062,7 @@
         "rows": [
           [
             "good",
-            "accent2",
+            "Slot accent2",
             {
               "value": "",
               "style": {
@@ -1072,7 +1072,7 @@
           ],
           [
             "bad",
-            "accent4",
+            "Slot accent4",
             {
               "value": "",
               "style": {
@@ -1082,7 +1082,7 @@
           ],
           [
             "neutral",
-            "accent5",
+            "Slot accent5",
             {
               "value": "",
               "style": {
@@ -1092,7 +1092,7 @@
           ],
           [
             "highlight",
-            "accent6",
+            "Slot accent6",
             {
               "value": "",
               "style": {
@@ -1102,7 +1102,7 @@
           ],
           [
             "muted",
-            "dark1",
+            "Slot dark1",
             {
               "value": "",
               "style": {
@@ -1135,7 +1135,7 @@
         "rows": [
           [
             "good",
-            "dark2",
+            "Slot dark2",
             {
               "value": "",
               "style": {
@@ -1145,7 +1145,7 @@
           ],
           [
             "bad",
-            "light1",
+            "Slot light1",
             {
               "value": "",
               "style": {
@@ -1155,7 +1155,7 @@
           ],
           [
             "neutral",
-            "light2",
+            "Slot light2",
             {
               "value": "",
               "style": {
@@ -1165,7 +1165,7 @@
           ],
           [
             "highlight",
-            "hyperlink",
+            "Slot hyperlink",
             {
               "value": "",
               "style": {
@@ -1175,7 +1175,7 @@
           ],
           [
             "muted",
-            "followedHyperlink",
+            "Slot followedHyperlink",
             {
               "value": "",
               "style": {
@@ -1208,7 +1208,7 @@
         "rows": [
           [
             "good",
-            "primary",
+            "Role primary",
             {
               "value": "",
               "style": {
@@ -1218,7 +1218,7 @@
           ],
           [
             "bad",
-            "secondary",
+            "Role secondary",
             {
               "value": "",
               "style": {
@@ -1228,7 +1228,7 @@
           ],
           [
             "neutral",
-            "accent",
+            "Role accent",
             {
               "value": "",
               "style": {
@@ -1238,7 +1238,7 @@
           ],
           [
             "highlight",
-            "background",
+            "Role background",
             {
               "value": "",
               "style": {
@@ -1248,7 +1248,7 @@
           ],
           [
             "muted",
-            "surface",
+            "Role surface",
             {
               "value": "",
               "style": {
@@ -1281,7 +1281,7 @@
         "rows": [
           [
             "good",
-            "surfaceAlt",
+            "Role surfaceAlt",
             {
               "value": "",
               "style": {
@@ -1291,7 +1291,7 @@
           ],
           [
             "bad",
-            "text",
+            "Role text",
             {
               "value": "",
               "style": {
@@ -1301,7 +1301,7 @@
           ],
           [
             "neutral",
-            "accent2",
+            "Slot accent2",
             {
               "value": "",
               "style": {
@@ -1311,7 +1311,7 @@
           ],
           [
             "highlight",
-            "accent4",
+            "Slot accent4",
             {
               "value": "",
               "style": {
@@ -1321,7 +1321,7 @@
           ],
           [
             "muted",
-            "accent5",
+            "Slot accent5",
             {
               "value": "",
               "style": {
