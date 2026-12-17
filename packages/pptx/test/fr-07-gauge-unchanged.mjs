@@ -31,6 +31,11 @@
 // Re-pinned after merging main's FR-17, DD-45 and DD-47 into FR-15 (2026-12-16): the layout records carry both FR-17's align and FR-15's
 // { y: ... } anchors, so 22 ppt/tags/opfLayout*.xml parts of each catalog export differ from main's, in their stored record hash only
 // (compared part by part with the export of origin/main 306272bd4: metrics 66a0c25b..., rtl 6bb7b9b0...); the rest are unchanged.
+// LH-200 re-pinned the two catalog exports (2026-12-17; the owner's standing re-record yes of 2026-12-08 for re-records that move only because
+// gallery layout records changed): the gallery's four new layouts (Cover top, Cover middle, Chart under title, Section centered) are
+// registered in every catalog export, the other layouts renumber (byte-identical by name; the slides keep their layouts by name), and Cover
+// split and Section picture write ctrTitle over a subTitle placeholder (compared part by part with the export of origin/main c43d5bab6:
+// metrics 06f593d4..., rtl da15434f...); the exports without a catalog and the SVGs are unchanged.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {gallery} from '@openpresentation/gallery';
@@ -39,10 +44,10 @@ import {toPptx} from '../dist/index.js';
 import {metricsDeck} from './helpers/metrics-deck.mjs';
 
 const BEFORE = {
-  'metrics.pptx': '06f593d46badeff167051dfd3b1642ea98f95e50cb42b2cc1fbe881112e38cab',
+  'metrics.pptx': 'b596fdc63230a5080e6bd1d5f5e85725a8647122b8b3f7002d051dcb9e82547b',
   'metrics.pptx-default': '3eb378e8f7c6ecb0bb08d4c5d7227612085f8c8cd9e534aea4d27c303ccd0222',
   'metrics.svg': 'c01d7d6eaaefa1e9108b55bba39bf3db6b5091d70ba6ac9ff03467c024caa1da',
-  'rtl.pptx': 'da15434f46aa4d03a0e8d463bffca2f452fcceee89e785ce77b5f5c6760bebb0',
+  'rtl.pptx': 'c16d8c55ded8f967c900079df008828aa4f09a5a310f51669ff0f911aead473e',
   'rtl.pptx-default': '5e7b5cb011a359507550b9966521f2ad35b660e6eaa2261a2cae5e2ac63036a1',
   'rtl.svg': 'e1a9bb3661acee3a1fb673227de1792f5ae31b86ce29a5f399470a4398b9bacb',
 };
