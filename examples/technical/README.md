@@ -19,6 +19,8 @@ The relative image paths these fixtures name (`./assets/logo.svg`, `./assets/cov
 - Asset shorthand and object forms.
 - Inline and asset-backed chart data.
 - Chart emphasis: `chart.highlight` ([`chart-highlight.opf.json`](./chart-highlight.opf.json)).
+- Relationship charts: `bubble`, `scatter-lines-with-markers` (a connected scatter) and `scatter-lines` (a step line), with `highlight.labels` naming the highlighted points ([`relationship-charts.opf.json`](./relationship-charts.opf.json)).
+- Error bars and stack offsets: a lollipop (`scatter` with X error bars back to zero), dots with error bars (`line-with-markers` with plus and minus columns), a stream (`stacked-area` on a `mapping.offset`) and floating bars (`stacked-bar` on an offset) ([`error-bars-and-offset.opf.json`](./error-bars-and-offset.opf.json)).
 - Chart series colors: the deck palette, `chart.colors` by position (a color-scheme slot or a hex color, on a column chart and on a pie) and `highlight` winning over it ([`chart-colors.opf.json`](./chart-colors.opf.json)).
 - Styled tables: `bold` on a cell style (a bold cell keeps its number `format`), a rich cell in a numeric column, and a `padding` object ([`table-cell-types.opf.json`](./table-cell-types.opf.json)).
 - Color variants: `design.variant`, per slide, `appearance` on a picture background, and the neutrals that follow ([`color-variants.opf.json`](./color-variants.opf.json), from core 0.23.0).

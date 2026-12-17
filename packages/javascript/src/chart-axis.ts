@@ -8,6 +8,7 @@ import { chartNumber, resolveChartData, type ResolvedChartData } from './chart-d
 import { chartDrawPlan } from './chart-fallback.js';
 import {chartReferences} from './chart-references.js';
 import {chartBandMaximum} from './chart-bands.js';
+import {chartErrorBarExtents} from './chart-error-bars.js';
 
 /** The ticks of an automatic value axis: `ticks` runs from `min` to `max` in steps of `step`. */
 export interface ChartScale {
@@ -260,6 +261,9 @@ const CATEGORY_CHARTS: Readonly<Record<string, CategoryChartSpec>> = {
 /**
  * Plotted extents per series point. Bars stack positive and negative values separately; lines and areas accumulate the signed sum.
  * 100% groupings divide by the category's sum of absolute values first. Throws a RangeError when a total leaves the finite range.
+ * 0.38: `base` (core resolveChartData `offset.values`, a stacked chart's `mapping.offset`) is the invisible first layer of a stack: each
+ * category's stack starts from it, as the native chart stacks every series on its unfilled first series (a bar's positive base when the
+ * offset is positive, its negative base otherwise). A null base is 0.
  */
 export function stackCategoryValues(
   series: readonly { values: readonly (number | null)[] }[],
@@ -267,15 +271,17 @@ export function stackCategoryValues(
   kind: string,
   grouping: string,
   path = 'chart',
+  base?: readonly (number | null)[],
 ): ({ value: number; from: number; to: number } | null)[][] {
   const percent = grouping === 'percentStacked';
   const stacked = grouping === 'stacked' || percent;
   const fail = (aggregate: string) => new RangeError(`Cannot render ${path}: ${aggregate} exceeds the finite numeric range. Rescale the chart values before rendering.`);
   const totals = Array.from({ length: count }, (_, i) => series.reduce((sum, entry) => sum + Math.abs(entry.values[i] ?? 0), 0));
   if (percent && totals.some((total) => !Number.isFinite(total))) throw fail('percentage total');
-  const positive = new Array<number>(count).fill(0);
-  const negative = new Array<number>(count).fill(0);
-  const running = new Array<number>(count).fill(0);
+  const lift = (i: number) => (base && stacked && !percent && Number.isFinite(base[i] ?? NaN) ? base[i]! : 0);
+  const positive = Array.from({ length: count }, (_, i) => Math.max(0, lift(i)));
+  const negative = Array.from({ length: count }, (_, i) => Math.min(0, lift(i)));
+  const running = Array.from({ length: count }, (_, i) => lift(i));
   return series.map((entry) =>
     entry.values.map((raw, i) => {
       // A gap is no point (RR-105): a line breaks there and an unstacked area ends at its neighbors. A stacked area keeps the gap's
@@ -381,7 +387,7 @@ export function chartValueAxis(chart: unknown, resolved: ResolvedChartData, geom
   const percent = spec.grouping === 'percentStacked';
   let stacks: ReturnType<typeof stackCategoryValues>;
   try {
-    stacks = stackCategoryValues(series, resolved.rows.length, spec.kind, spec.grouping);
+    stacks = stackCategoryValues(series, resolved.rows.length, spec.kind, spec.grouping, 'chart', resolved.offset?.values);
   } catch {
     return undefined;
   }
@@ -391,7 +397,9 @@ export function chartValueAxis(chart: unknown, resolved: ResolvedChartData, geom
   // FR-07: the last band's end extends the axis, as a reference does; a bullet chart's axis holds its targets too. A bullet plots one series.
   const bandEnd = chartBandMaximum(chart);
   const targets = id === 'bullet' ? (resolved.target?.values ?? []).filter((value): value is number => value !== null) : [];
-  const include = [...geometry.include ?? [], ...chartReferences(chart).filter(ref=>ref.axis==='value').map(ref=>ref.value), ...(bandEnd !== undefined ? [bandEnd] : []), ...targets].filter(Number.isFinite);
+  // 0.38: the axis holds the ends of the error bars, so no bar is cut at the plot's edge.
+  const errorEnds = chartErrorBarExtents(resolved.errorBars, (bar, row) => chartNumber(resolved.rows[row]?.[bar.series + 1]), 'y');
+  const include = [...geometry.include ?? [], ...chartReferences(chart).filter(ref=>ref.axis==='value').map(ref=>ref.value), ...(bandEnd !== undefined ? [bandEnd] : []), ...targets, ...errorEnds].filter(Number.isFinite);
   const bounds = [...extents, ...anchor, ...include];
   const dataMin = bounds.length ? Math.min(...bounds) : 0;
   const dataMax = bounds.length ? Math.max(...bounds) : 1;

@@ -64,6 +64,10 @@ const expected = {
   pie: {element: 'pieChart', seriesCount: 1},
   doughnut: {element: 'doughnutChart', seriesCount: 1},
   scatter: {element: 'scatterChart', seriesCount: 2, symbol: 'circle'},
+  // 0.38: the connected scatter (c:scatterStyle lineMarker, a visible series line) and the bubble chart (mapping.size defaults to the last column).
+  'scatter-lines': {element: 'scatterChart', seriesCount: 2, symbol: 'none'},
+  'scatter-lines-with-markers': {element: 'scatterChart', seriesCount: 2, symbol: 'circle'},
+  bubble: {element: 'bubbleChart', seriesCount: 1},
   radar: {element: 'radarChart', radarStyle: 'standard', symbol: 'none'},
   'radar-with-markers': {element: 'radarChart', radarStyle: 'marker', symbol: 'circle'},
   'filled-radar': {element: 'radarChart', radarStyle: 'filled'},
@@ -138,13 +142,15 @@ for (const record of keptRecords) {
     continue;
   }
   assert.equal(openxml.composition, 'single', record.id);
-  assert.equal(nativeElement[spec.pptx], openxml.element, `${record.id}: chart element`);
+  // 0.38: a bubble chart is an XY chart (spec.pptx scatter) written as c:bubbleChart.
+  assert.equal(spec.bubble ? 'bubbleChart' : nativeElement[spec.pptx], openxml.element, `${record.id}: chart element`);
   if (spec.pptx === 'bar') assert.equal(spec.barDir, openxml.barDir, `${record.id}: barDir`);
   else assert.equal(openxml.barDir, undefined, `${record.id}: only bar charts have barDir`);
   if (spec.family === 'category' && spec.pptx !== 'radar') assert.equal(spec.grouping, openxml.grouping ?? 'standard', `${record.id}: grouping (an absent catalog grouping is standard)`);
   else assert.equal(openxml.grouping, undefined, `${record.id}: no grouping`);
   assert.equal(spec.radarStyle, openxml.radarStyle, `${record.id}: radarStyle`);
-  assert.equal(spec.family === 'xy' ? 'marker' : undefined, openxml.scatterStyle, `${record.id}: scatterStyle`);
+  assert.equal(spec.family === 'xy' && !spec.bubble ? (spec.lines ? 'lineMarker' : 'marker') : undefined, openxml.scatterStyle, `${record.id}: scatterStyle`);
+  if (spec.lines) assert.equal(spec.markers, openxml.marker === true, `${record.id}: connected scatter markers`);
   if (spec.pptx === 'line') assert.equal(spec.markers, openxml.marker === true, `${record.id}: marker`);
   if (spec.pptx === 'radar') assert.equal(spec.markers, openxml.radarStyle === 'marker', `${record.id}: radar markers`);
   // The exported part states the same construct.
@@ -155,7 +161,9 @@ for (const record of keptRecords) {
   if (spec.pptx !== 'radar' && spec.family === 'category') assert.equal(got.grouping, openxml.grouping ?? 'standard', `${record.id}: exported grouping`);
   assert.equal(got.radarStyle, openxml.radarStyle, `${record.id}: exported radarStyle`);
   assert.equal(xml.match(/<c:scatterStyle val="([^"]*)"\/>/)?.[1], openxml.scatterStyle, `${record.id}: exported scatterStyle`);
-  if (spec.pptx === 'scatter') assert.ok(got.series.every((ser) => /<c:spPr>[\s\S]*?<a:ln[^>]*>\s*<a:noFill\/>/.test(ser)), 'scatter markers are drawn without a connecting line');
+  if (spec.pptx === 'scatter' && !spec.lines) assert.ok(got.series.every((ser) => /<c:spPr>[\s\S]*?<a:ln[^>]*>\s*<a:noFill\/>/.test(ser)), 'scatter markers are drawn without a connecting line');
+  if (spec.lines) assert.ok(got.series.every((ser) => /<c:spPr><a:solidFill>[\s\S]*?<\/a:solidFill><a:ln w="25400" cap="rnd"><a:solidFill>/.test(ser)), `${record.id}: the points are joined by a 2 pt line`);
+  if (spec.bubble) assert.match(xml, /<c:bubbleScale val="55"\/><c:showNegBubbles val="0"\/><c:sizeRepresents val="area"\/><c:axId /, `${record.id}: the chart designer's bubble scale`);
   if (spec.pptx === 'line' || spec.pptx === 'radar') {
     const expectMarkers = openxml.marker === true || openxml.radarStyle === 'marker';
     assert.ok(got.symbols.every((symbol) => (symbol !== 'none') === expectMarkers), `${record.id}: exported marker symbols ${got.symbols}`);

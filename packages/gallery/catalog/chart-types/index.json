@@ -3,7 +3,7 @@
   "kind": "chart-types",
   "version": "1",
   "description": "Catalog of chart types available in the pptx.gallery catalog, reduced to the chart types OPF supports natively in its preview and PPTX export, plus the column-and-line combo. Each entry is a lightweight summary; full chart-type records live in the per-id JSON files alongside this index.",
-  "contentSha256": "e0f9ac80d112d9561dae1149991379c7bddffca7d0de3dbbf473a4c71b9caab8",
+  "contentSha256": "7e1fc46275c7d1f2453a31d8998bef83a82b1dedcac9150e8e238ce950ab3d09",
   "records": [
     {
       "id": "100pct-stacked-area",
@@ -40,6 +40,12 @@
       "name": "Box & Whisker",
       "group": "Other",
       "file": "box-and-whisker.json"
+    },
+    {
+      "id": "bubble",
+      "name": "Bubble",
+      "group": "XY (Scatter)",
+      "file": "bubble.json"
     },
     {
       "id": "bullet",
@@ -124,6 +130,18 @@
       "name": "Scatter",
       "group": "XY (Scatter)",
       "file": "scatter.json"
+    },
+    {
+      "id": "scatter-lines",
+      "name": "Scatter with Straight Lines",
+      "group": "XY (Scatter)",
+      "file": "scatter-lines.json"
+    },
+    {
+      "id": "scatter-lines-with-markers",
+      "name": "Scatter with Straight Lines and Markers",
+      "group": "XY (Scatter)",
+      "file": "scatter-lines-with-markers.json"
     },
     {
       "id": "stacked-area",
