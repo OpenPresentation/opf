@@ -21,7 +21,7 @@ assert.equal(engineDefaults.chartType, ENGINE_DEFAULT_CHART_TYPES[0], "the rende
 // Every id resolves to itself and its renderer construct matches the OOXML mapping.
 const kindByElement = {
   barChart: "bar", lineChart: "line", areaChart: "area", pieChart: "pie", doughnutChart: "doughnut",
-  scatterChart: "scatter", radarChart: "radar", treemapChart: "treemap", histogramChart: "histogram",
+  scatterChart: "scatter", bubbleChart: "scatter", radarChart: "radar", treemapChart: "treemap", histogramChart: "histogram",
   boxWhiskerChart: "box", waterfallChart: "waterfall", funnelChart: "funnel", mapChart: "map"
 };
 const grouping = { standard: "standard", clustered: "clustered", stacked: "stacked", percentStacked: "percentStacked" };

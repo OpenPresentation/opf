@@ -16,6 +16,12 @@ export interface ChartOptionTarget {
   kind: ChartOptionKind;
   /** Stacked and 100% stacked columns, bars, lines and areas: their data labels have no outside-end position. */
   stacked?: boolean;
+  /** XY charts whose points are joined in row order (scatter-lines, scatter-lines-with-markers). */
+  lines?: boolean;
+  /** False: an XY chart that draws no marker at its points (scatter-lines). Undefined: a marker at each point (scatter; a bubble's marker is its bubble). */
+  markers?: boolean;
+  /** Bubble charts: each point is a bubble sized by `mapping.size` (core resolveChartData `size`). */
+  bubble?: boolean;
 }
 export type ChartLegendPosition = 'none' | 'top' | 'bottom' | 'left' | 'right';
 export type ChartLabelContent = 'category' | 'value' | 'percent';
@@ -23,7 +29,7 @@ export type ChartLabelPosition = 'center' | 'inside-end' | 'inside-base' | 'outs
 
 export interface ChartOptionDiagnostic {
   code: 'chart-option-adapted';
-  /** The option that was adapted: `axisTitles.category`, `axisTitles.value`, `axisTitles.secondary`, `legend`, `dataLabels`, `dataLabels.content`, `dataLabels.position`, `dataLabels.separator`, `line`, `secondaryAxis`, `highlight.series`, `highlight.categories` or `colorBy`. */
+  /** The option that was adapted: `axisTitles.category`, `axisTitles.value`, `axisTitles.secondary`, `legend`, `dataLabels`, `dataLabels.content`, `dataLabels.position`, `dataLabels.separator`, `line`, `secondaryAxis`, `highlight.series`, `highlight.categories`, `highlight.labels` or `colorBy`. */
   option: string;
   reason: 'unsupported-type' | 'unsupported-content' | 'unsupported-position';
   message: string;
@@ -45,6 +51,12 @@ export interface ResolvedChartHighlight {
   series: string[];
   /** Category (row label) names whose marks take the accent color. */
   categories: string[];
+  /**
+   * 0.38: `highlight.labels: true` on a scatter, bubble or scatter-lines chart: only the highlighted marks carry data labels, drawn in
+   * the highlight color (the chart designer's way of naming the points a story is about). With no `dataLabels` the labels show the
+   * category (a bubble's or connected point's name, a plain scatter's X value) at the type's default position.
+   */
+  labels?: boolean;
 }
 
 export interface ResolvedChartOptions {
@@ -103,10 +115,11 @@ const categoryKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'are
 const valueKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'area', 'scatter', 'histogram', 'pareto', 'box', 'waterfall', 'combo']);
 const legendKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'area', 'pie', 'doughnut', 'scatter', 'radar', 'box', 'combo']);
 
-// FA-14: columns, bars, lines (a category highlight marks its points), pie and doughnut slices take category highlights; columns, bars,
+// FA-14: columns, bars, lines (a category highlight marks its points), scatter points, pie and doughnut slices take category highlights; columns, bars,
 // lines, areas, scatter and radar take series highlights. The chartex constructs take neither (docs/chart-options.md).
 const highlightSeriesKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'area', 'scatter', 'radar']);
-const highlightCategoryKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'pie', 'doughnut']);
+// 0.38: a scatter's categories are its point names (the category column): a category highlight colors those points.
+const highlightCategoryKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'pie', 'doughnut', 'scatter']);
 
 function labelSupport(target: ChartOptionTarget): ChartOptionSupport['dataLabels'] {
   const none: ChartOptionSupport['dataLabels'] = {supported: true, content: VALUE_CATEGORY, positions: NONE, defaultPosition: null, defaultOn: false};
@@ -161,6 +174,10 @@ const KEPT: Readonly<Record<string, ChartOptionTarget>> = {
   pie: {kind: 'pie'},
   doughnut: {kind: 'doughnut'},
   scatter: {kind: 'scatter'},
+  // 0.38: Zack's connected scatter, step line and lollipop are c:scatterChart lineMarker and line; the bubble is a c:bubbleChart.
+  'scatter-lines': {kind: 'scatter', lines: true, markers: false},
+  'scatter-lines-with-markers': {kind: 'scatter', lines: true, markers: true},
+  bubble: {kind: 'scatter', bubble: true},
   radar: {kind: 'radar'},
   'radar-with-markers': {kind: 'radar'},
   'filled-radar': {kind: 'radar'},
@@ -286,6 +303,13 @@ export function resolveChartOptions(chart: unknown, target?: ChartOptionTarget):
         const alternative = part === 'series' ? (support.highlight.categories ? ' (name categories instead)' : '') : (support.highlight.series ? ' (name series instead)' : '');
         adapt(`highlight.${part}`, 'unsupported-type', `A '${kind}' chart cannot highlight ${part}${alternative}; the highlighted ${part} are ignored.`);
       } else kept[part] = requested;
+    }
+    if (chart.highlight.labels === true) {
+      if (kind !== 'scatter' && support) adapt('highlight.labels', 'unsupported-type', `A '${kind}' chart cannot label only its highlighted marks; highlight.labels is ignored.`);
+      else if (kept.series.length || kept.categories.length) {
+        kept.labels = true;
+        result.dataLabels ??= {content: ['category'], position: support?.dataLabels.defaultPosition ?? null, separator: DEFAULT_CHART_LABEL_SEPARATOR};
+      }
     }
     if (kept.series.length || kept.categories.length) result.highlight = kept;
     // FR-20: a highlight that names nothing (empty lists switch emphasis off) draws neither of its colors.

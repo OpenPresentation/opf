@@ -86,7 +86,7 @@ Data labels stay readable: a label inside a mark takes the text color that contr
 | stacked and 100% stacked column, bar | yes | yes | the same, per segment |
 | line, stacked line, with markers | yes | yes | a series' line and markers; a category highlight draws a marker on each series at that category (on a line without markers, only there) |
 | area, stacked area, 100% stacked area | yes | no | the series' area |
-| scatter | yes | no | the series' markers (a scatter point label is not a category) |
+| scatter, bubble, scatter-lines, scatter-lines-with-markers | yes | yes | the series' markers, bubbles or line; a category highlight (0.38) colors the named points, whose names are the category column, in every series: an accent marker or bubble, with the rest muted. `highlight.labels: true` labels only the highlighted points, with their name in the highlight color (in PowerPoint, per-point labels that stay editable) |
 | radar, with markers, filled | yes | no | the series' line (or fill) and markers |
 | pie, doughnut | no | yes | the slice of each named category (a pie plots one series, so a series name is meaningless); **every other slice takes the one muted neutral**, so the unhighlighted slices look alike and a legend cannot tell them apart (name the slices with `dataLabels` `category`, or leave `highlight` out, or write `"highlight": { "categories": [] }`, which also turns off a highlight the title would derive, to keep every slice its own palette color) |
 | histogram, pareto, waterfall, funnel, treemap, box and whisker, world, combo | no | no | not supported: dropped with `chart-option-adapted` |
@@ -297,6 +297,7 @@ Every reference participates in its own axis's automatic nice bounds, zero ancho
 | line, stacked line, with markers | category, value | yes | category, value | above, below, left, right, center (above) |
 | area, stacked area, 100% stacked area | category, value | yes | category, value | none: the label sits in the area at each category |
 | scatter | category (X), value (Y) | yes | category (X value), value (Y) | above, below, left, right, center (above) |
+| bubble, scatter-lines, scatter-lines-with-markers | category (X), value (Y) | yes | category (the point's name, from the category column), value (Y) | above, below, left, right, center (above) |
 | pie | none | yes | category, value, percent | center, inside-end, outside-end (outside-end) |
 | doughnut | none | yes | category, value, percent | none: labels sit in the ring |
 | radar, with markers, filled | none | yes | category, value | none |
