@@ -75,6 +75,7 @@ import {placeLogos, importLogo, importLogoPlaceholders, logoName, LOGO_TAG} from
 import {nativeBackgroundFill, nativeImageBackgroundFill, nativePatternPreset, readBackgroundColor} from './background.js';
 import {importBackground, readSlideTheme} from './background-import.js';
 import {chartHighlightPlan, applyChartHighlight} from './chart-highlight.js';
+import {applyBubbleOpacity, applyPointNameLabels} from './chart-xy.js';
 import {joinPointSeries, splitPointSeries, writePointSeriesWorkbook} from './chart-point-series.js';
 import {orderChartSeries} from './chart-order.js';
 import {lineXml, linkShapeBlocks, shapeBlockRecord, writeShapeBlocks} from './shape-blocks.js';
@@ -2189,7 +2190,9 @@ function chartFromRelationship(entries, slidePath, relationships, relId, report,
   const cachePath = (index, role) => `${relationship.path}#c:ser[${index}]/${role}`;
   // RR-54: each series' number format code (c:numCache or c:numLit formatCode); core maps the codes it can back to column formats.
   const valueCodes = series.map(entry => cacheFormatCode(entry?.["c:val"] ?? entry?.["c:yVal"]));
-  const xCode = chartNode.type === 'scatter' ? cacheFormatCode(series[0]?.["c:xVal"]) : undefined;
+  // 0.38: a connected scatter and a bubble chart are XY charts too (an X column, then the Y series).
+  const xyChart = ['scatter', 'scatter-lines', 'scatter-lines-with-markers', 'bubble'].includes(chartNode.type);
+  const xCode = xyChart ? cacheFormatCode(series[0]?.["c:xVal"]) : undefined;
   // RR-35: axis titles, legend position and data labels read back into the chart's option fields.
   // LH-81: what an export of the header row left in the part: a caption title or a top legend at a manual position.
   const nativeLegend = doc["c:chartSpace"]?.["c:chart"]?.["c:legend"];
@@ -2203,7 +2206,7 @@ function chartFromRelationship(entries, slidePath, relationships, relId, report,
     // LH-108, LH-109: a chart whose value list or series names were drawn as tagged shapes (`marked`) has no legend by default.
     const stacked = {'stacked-column': 'bar', '100pct-stacked-column': 'bar', 'stacked-area': 'area', '100pct-stacked-area': 'area'}[chartNode.type];
     const direct = marked || ((!nativeLegend || stacked !== undefined) && directLabelDefaults(chartNode.node, stacked ?? (String(chartNode.type).includes('line') ? 'line' : chartNode.type)));
-    const {options, notes} = chartOptionsFromClassic(doc["c:chartSpace"], {layer: {header: headerCaption || headerLegend, headerLegend, radarLegend, direct},chartNode: chartNode.node, target: chartTargetFor(chartNode.type), seriesCount: series.length, circular: chartNode.type === 'pie' || chartNode.type === 'doughnut', scatter: chartNode.type === 'scatter', seriesFormats: valueCodes,
+    const {options, notes} = chartOptionsFromClassic(doc["c:chartSpace"], {layer: {header: headerCaption || headerLegend, headerLegend, radarLegend, direct},chartNode: chartNode.node, target: chartTargetFor(chartNode.type), seriesCount: series.length, circular: chartNode.type === 'pie' || chartNode.type === 'doughnut', scatter: xyChart, seriesFormats: valueCodes,
       ...(combo ? {combo: {lineNode: combo.lines[0]?.node, secondaryValueAxis: secondaryValueAxisOf(plotArea, combo)}} : {})});
     for (const note of notes) report?.(note);
     // FR-20: a one-series column or bar chart colored by category (c:varyColors with a c:dPt per bar).
@@ -2219,7 +2222,7 @@ function chartFromRelationship(entries, slidePath, relationships, relId, report,
     // It imports as `false`; settleDefaultLabels (after the whole deck is read) drops the `false` where the next export would draw no labels without it.
     return read && !marked && !direct && read.dataLabels === undefined && DEFAULT_LABEL_TYPES.has(read.type) && !showsNativeLabels(plotArea) ? {...read, dataLabels: false} : read;
   };
-  if (chartNode.type === 'scatter') return withOptions(scatterFromSeries(entries, relationship.path, series, budget, cachePath, {codes: valueCodes, xCode, report}));
+  if (xyChart) return withOptions(scatterFromSeries(entries, relationship.path, series, budget, cachePath, {codes: valueCodes, xCode, report, type: chartNode.type}));
   const labels = cachedValues(series[0]?.["c:cat"], cachePath(0, 'c:cat'), budget);
   const names = series.map((entry, index) => firstCachedValue(entry?.["c:tx"], cachePath(index, 'c:tx'), budget) ?? `Series ${index + 1}`);
   if(mixed||coalesced)for(let index=1;index<series.length;index++){
@@ -2348,7 +2351,7 @@ function strictCacheValue(budget) {
 // Scatter charts share X values (c:xVal) across Y series (c:yVal). OPF keeps
 // them category-major: [point label, X, Y1, Y2, ...]; native charts carry no
 // point labels, so points are numbered.
-function scatterFromSeries(entries, chartPart, series, budget, cachePath, {codes = [], xCode, report} = {}) {
+function scatterFromSeries(entries, chartPart, series, budget, cachePath, {codes = [], xCode, report, type = 'scatter'} = {}) {
   // The same cache helpers as every other chart: bounded, indexed by c:pt@idx, with gaps kept as null (never plotted as 0).
   const xRole = series[0]?.["c:xVal"];
   const xs = cachedValues(xRole, cachePath(0, "c:xVal"), budget, strictCacheValue(budget));
@@ -2359,10 +2362,31 @@ function scatterFromSeries(entries, chartPart, series, budget, cachePath, {codes
   if (rowCount * (series.length + 2) > MAX_CHART_CACHE_CELLS) {
     throw new OPFPptxError('invalid-chart-cache', 'Chart cache exceeds the 1,000,000-cell import limit; reduce its rows or series before importing.', {path: chartPart});
   }
+  // 0.38: a bubble chart's sizes (c:bubbleSize of its first series) are its last column, which core reads as mapping.size.
+  const sizeRole = type === 'bubble' ? series[0]?.["c:bubbleSize"] : undefined;
+  const sizes = sizeRole === undefined ? undefined : cachedValues(sizeRole, cachePath(0, "c:bubbleSize"), budget, strictCacheValue(budget));
+  // 0.38: a point named in its label (the static text an export of a bubble or connected scatter writes, src/chart-xy.js) keeps its name.
+  const pointNames = type === 'scatter' ? new Map() : xyPointNames(series);
   const rows = [];
   // A chart without c:xVal plots against 1..n natively; a c:xVal gap stays a gap.
-  for (let index = 0; index < rowCount; index += 1) rows.push([String(index + 1), xRole === undefined ? index + 1 : xs[index] ?? null, ...values.map((row) => row[index] ?? null)]);
-  return { type: "scatter", data: { columns: formattedColumns(["Point", readChartCategoryHeading(entries, chartPart) ?? "X", ...names], [undefined, xCode, ...codes], report), rows } };
+  for (let index = 0; index < rowCount; index += 1) rows.push([pointNames.get(index) ?? String(index + 1), xRole === undefined ? index + 1 : xs[index] ?? null, ...values.map((row) => row[index] ?? null), ...(sizes ? [sizes[index] ?? null] : [])]);
+  return { type, data: { columns: formattedColumns(["Point", readChartCategoryHeading(entries, chartPart) ?? "X", ...names, ...(sizes ? ["Size"] : [])], [undefined, xCode, ...codes, ...(sizes ? [cacheFormatCode(sizeRole)] : [])], report), rows } };
+}
+
+// The names of the points of a bubble chart or connected scatter: the text of each point label that shows its category name
+// (c:dLbl with c:showCatName 1 and a c:tx c:rich run), by point index, from the first series that names the point.
+function xyPointNames(series) {
+  const names = new Map();
+  for (const ser of series) {
+    for (const label of asArray(ser?.["c:dLbls"]?.["c:dLbl"])) {
+      const show = label?.["c:showCatName"]?.val;
+      if (show !== '1' && show !== 1 && show !== 'true') continue;
+      const index = Number(label?.["c:idx"]?.val);
+      const text = asArray(label?.["c:tx"]?.["c:rich"]?.["a:p"]).flatMap(paragraph => asArray(paragraph?.["a:r"]).map(run => run?.["a:t"])).map(value => typeof value === 'object' ? value?.['#text'] ?? '' : value ?? '').join('');
+      if (Number.isSafeInteger(index) && index >= 0 && text && !names.has(index)) names.set(index, String(text));
+    }
+  }
+  return names;
 }
 
 // A chartex part (cx:chartSpace): the series layoutIds name the kept OPF chart
@@ -4410,7 +4434,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     ...(xAxisGroups ? {xAxis: GROUPED_LABEL_CODE} : {}),
     labels: !chartOptions?.dataLabels?.content?.includes('percent'), scatter: chartData.type === 'scatter'};
   context.chartHeadings.set(objectName,{heading:chartData.type === 'scatter' ? undefined : chartData.heading,labelColor,markLabelColor,labelBackground,spec:chartData.spec,textSize,
-    options:chartOptions,kind:chartTargetFor(chart.type)?.kind,pointCount:chartData.pointCount,numberFormats});
+    options:chartOptions,kind:chartTargetFor(chart.type)?.kind,pointCount:chartData.pointCount,numberFormats,...(chartData.xy?{xy:{...chartData.xy,values:chartData.series.slice(1).map(entry=>entry.values.map(chartNumber))}}:{})});
   // Synthetic row-number categories are a native adaptation, not an authored
   // data column. Full provenance restores the source form only on unchanged caches.
   // A signed Pareto combo imports its actual sorted/derived data; restoring the source data would erase its cumulative series.
@@ -4708,7 +4732,8 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
       hole: row => normalizeHex(chartSeriesLabelColor(panelFill, `#${(highlight?.pointFills(0) ?? palette)[row % (highlight?.pointFills(0) ?? palette).length]}`))}} : undefined;
   if (marks) addChartMarks(slide, layer, 'under', marks);
   if (bands || targetSeries) slide.addChart(bandTypes([{type: chartData.type, data: targetSeries ? [...chartData.series, targetSeries] : chartData.series, options: Object.fromEntries(Object.entries({barDir: chartData.barDir, barGrouping: chartData.barGrouping, lineDataSymbol: chartOptionsXml.lineDataSymbol}).filter(([, value]) => value !== undefined))}]), bandOptions(chartOptionsXml));
-  else slide.addChart(chartData.type, chartData.series, chartOptionsXml);
+  // 0.38: a bubble chart is generated as PptxGenJS's bubble type from the same scatter data, with each Y series' sizes.
+  else slide.addChart(chartData.spec.bubble ? 'bubble' : chartData.type, chartData.series, chartOptionsXml);
   if (marks) addChartMarks(slide, layer, 'over', marks);
   addReferenceOverlays(slide,referenceLines,{key:objectName,tags:context.referenceTags,context:{...context},color:labelColor,labelColor:markLabelColor,font:context.fonts.body,size:textSize/100,surface:normalizeHex(panelFill).slice(0,6)});
 }
@@ -6209,7 +6234,8 @@ function toPptxChartData(chart, chartexMode = 'auto', presentation, path = 'char
   // LH-60: core's draw plan: the construct both engines draw (a map over categories that are not places as columns, a pie of several
   // series as a doughnut of rings, a box per series, a scatter by position) and the data as drawn.
   const slideIndex = /^slides\.(\d+)\./.exec(path)?.[1];
-  const plan = chartDrawPlan(source, resolvedData, {language: quoteLanguage(presentation, slideIndex === undefined ? undefined : Number(slideIndex))});
+  const language = quoteLanguage(presentation, slideIndex === undefined ? undefined : Number(slideIndex));
+  const plan = chartDrawPlan(source, resolvedData, {language});
   const data = {columns: plan.columns, rows: plan.rows};
   const columnCodes = (plan.formats ?? []).map(excelCode);
   const diagnostics = resolvedData.diagnostics.filter((entry) => entry.severity === 'warning' && entry.code !== 'chart-value-not-numeric');
@@ -6337,7 +6363,13 @@ function toPptxChartData(chart, chartexMode = 'auto', presentation, path = 'char
   const formats = spec.family === 'xy' ? {series: codes.slice(1), x: codes[0]} : {series: codes};
   const plottedSeries = spec.family === 'xy' ? series.slice(1) : series;
   formats.groups = formats.series.map((code, index) => code === undefined && groupsThousands(plottedSeries[index].values.map(chartNumber)));
-  return withFormats({...mapped, series, hasCategories: true, adaptations, notNumeric}, formats);
+  // 0.38: a bubble chart's sizes (core's mapping.size column) go with every Y series, as c:bubbleSize; without a size column every
+  // bubble is drawn at one size (1, so the largest bubble takes the bubble scale), as the preview draws them.
+  const sizes = spec.bubble ? data.rows.map((_, row) => resolvedData.size ? resolvedData.size.values[row] ?? null : 1) : undefined;
+  if (sizes) series = series.map((entry, index) => index === 0 ? entry : {...entry, sizes});
+  // 0.38: a bubble or connected scatter names its points (the category column) in its labels; src/chart-xy.js writes them as text.
+  const xy = spec.bubble || spec.lines ? {names: labels, formats: (plan.formats ?? []).slice(plan.hasX ? 2 : 1), language, ...(sizes ? {sizes} : {})} : undefined;
+  return withFormats({...mapped, series, hasCategories: true, adaptations, notNumeric, ...(spec.bubble && resolvedData.size ? {size: resolvedData.size} : {}), ...(xy ? {xy} : {})}, formats);
 }
 
 /** Core's combo plan; a core without one draws every series as columns except the last, a line on the primary axis (the preview's rule). */
@@ -6779,12 +6811,17 @@ async function normalizePptxZip(raw, context) {
       // Normalize only our generated chart text styles; point/series fills stay intact.
       entries[chartPart]=encodeText(decodeText(entries[chartPart]).replace(/<c:txPr>[\s\S]*?<\/c:txPr>/g,properties=>properties.replace(/<a:solidFill>[\s\S]*?<\/a:solidFill>/g,()=>`<a:solidFill><a:srgbClr val="${labelColor}"/></a:solidFill>`)));
       entries[chartPart]=encodeText(applyChartTextSize(decodeText(entries[chartPart]),textSize));
+      // 0.38: a bubble chart's fills at the chart designer's opacity, after the highlight and theme colors (src/chart-xy.js).
+      if(spec?.bubble)entries[chartPart]=encodeText(applyBubbleOpacity(decodeText(entries[chartPart]),highlight));
       // RR-35: data labels last, so their own text colors (contrast inside a mark) are not normalized away.
       const {options:chartOptions,kind:optionKind,pointCount}=context.chartHeadings.get(name);
       // LH-92: a pie drawn as nested rings (LH-60) labels inside its rings, as a doughnut does: no c:dLblPos (a doughnut has none) and the
       // color that contrasts with each slice, as the preview draws them.
       const ringed=optionKind==='pie'&&/<c:doughnutChart>/.test(decodeText(entries[chartPart]));
-      if(chartOptions?.dataLabels)entries[chartPart]=encodeText(applyDataLabels(decodeText(entries[chartPart]),{resolved:ringed?{...chartOptions,dataLabels:{...chartOptions.dataLabels,position:null}}:chartOptions,kind:ringed?'doughnut':optionKind,palette:context.chartPalettes.get(name),labelColor:markLabelColor,background:labelBackground,font:context.chartFonts.get(name)?.body??'Arial',textSize,pointCount,highlight}));
+      // 0.38: a bubble chart's or connected scatter's labels name their points (src/chart-xy.js); every other chart keeps applyDataLabels.
+      const {xy}=context.chartHeadings.get(name);
+      if(xy&&chartOptions?.dataLabels)entries[chartPart]=encodeText(applyPointNameLabels(decodeText(entries[chartPart]),{...xy,labels:chartOptions.dataLabels,labelColor:markLabelColor,size:textSize,font:context.chartFonts.get(name)?.body??'Arial',plan:highlight,highlightOnly:chartOptions.highlight?.labels===true,...(spec?.bubble?{sizes:xy.sizes}:{})}));
+      else if(chartOptions?.dataLabels)entries[chartPart]=encodeText(applyDataLabels(decodeText(entries[chartPart]),{resolved:ringed?{...chartOptions,dataLabels:{...chartOptions.dataLabels,position:null}}:chartOptions,kind:ringed?'doughnut':optionKind,palette:context.chartPalettes.get(name),labelColor:markLabelColor,background:labelBackground,font:context.chartFonts.get(name)?.body??'Arial',textSize,pointCount,highlight}));
       // LH-109: the segment values that do not fit their segments are hidden, point by point.
       const {stackValues}=context.chartHeadings.get(name);
       if(stackValues&&chartOptions?.dataLabels)entries[chartPart]=encodeText(applyStackValueDeletes(decodeText(entries[chartPart]),stackValues));

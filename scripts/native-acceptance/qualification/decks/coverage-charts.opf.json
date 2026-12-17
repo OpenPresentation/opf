@@ -1797,6 +1797,147 @@
           "Margin"
         ]
       }
+    },
+    {
+      "id": "relationship-types",
+      "title": "Bubble, connected scatter and step line",
+      "blocks": [
+        {
+          "chart": {
+            "type": "bubble",
+            "data": {
+              "columns": [
+                "Line",
+                "Markdown",
+                "Margin",
+                "Sales"
+              ],
+              "rows": [
+                [
+                  "Mugs",
+                  0.06,
+                  0.38,
+                  30
+                ],
+                [
+                  "Rugs",
+                  0.12,
+                  0.22,
+                  18
+                ],
+                [
+                  "Lamps",
+                  0.18,
+                  0.05,
+                  26
+                ],
+                [
+                  "Desks",
+                  0.24,
+                  -0.04,
+                  12
+                ]
+              ]
+            },
+            "mapping": {
+              "x": "Markdown",
+              "series": [
+                "Margin"
+              ],
+              "size": "Sales"
+            },
+            "highlight": {
+              "categories": [
+                "Desks"
+              ],
+              "labels": true
+            }
+          }
+        },
+        {
+          "chart": {
+            "type": "scatter-lines-with-markers",
+            "data": {
+              "columns": [
+                "Year",
+                "Sales",
+                "Profit"
+              ],
+              "rows": [
+                [
+                  "2021",
+                  40,
+                  4
+                ],
+                [
+                  "2022",
+                  52,
+                  6
+                ],
+                [
+                  "2023",
+                  61,
+                  9
+                ]
+              ]
+            },
+            "highlight": {
+              "categories": [
+                "2023"
+              ]
+            },
+            "dataLabels": {
+              "content": [
+                "category"
+              ]
+            }
+          }
+        },
+        {
+          "chart": {
+            "type": "scatter-lines",
+            "data": {
+              "columns": [
+                "Point",
+                "Month",
+                "Price"
+              ],
+              "rows": [
+                [
+                  "a",
+                  1,
+                  40
+                ],
+                [
+                  "b",
+                  4,
+                  40
+                ],
+                [
+                  "c",
+                  4,
+                  44
+                ],
+                [
+                  "d",
+                  9,
+                  44
+                ],
+                [
+                  "e",
+                  9,
+                  47
+                ],
+                [
+                  "f",
+                  12,
+                  47
+                ]
+              ]
+            }
+          }
+        }
+      ]
     }
   ]
 }

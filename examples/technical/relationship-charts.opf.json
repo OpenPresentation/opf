@@ -1,0 +1,503 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Relationship charts: bubble and connected scatter",
+  "description": "Lookalike sample for the 0.38 chart types. Kestrel Row Housewares and every number here are invented.",
+  "language": "en-US",
+  "slides": [
+    {
+      "id": "bubble",
+      "title": "Do deeper markdowns cost us margin?",
+      "blocks": [
+        {
+          "chart": {
+            "type": "bubble",
+            "data": {
+              "columns": [
+                "Product line",
+                {
+                  "name": "Average markdown",
+                  "format": "0%"
+                },
+                {
+                  "name": "Margin",
+                  "format": "0%"
+                },
+                {
+                  "name": "Sales",
+                  "format": "$#,##0"
+                }
+              ],
+              "rows": [
+                [
+                  "Kettles",
+                  0.08,
+                  0.41,
+                  42000
+                ],
+                [
+                  "Mugs",
+                  0.05,
+                  0.43,
+                  21000
+                ],
+                [
+                  "Teapots",
+                  0.17,
+                  0.34,
+                  56000
+                ],
+                [
+                  "Trays",
+                  0.06,
+                  0.24,
+                  80000
+                ],
+                [
+                  "Coasters",
+                  0.08,
+                  0.26,
+                  19000
+                ],
+                [
+                  "Napkins",
+                  0.05,
+                  0.11,
+                  96000
+                ],
+                [
+                  "Bowls",
+                  0.12,
+                  0.15,
+                  106000
+                ],
+                [
+                  "Plates",
+                  0.16,
+                  0.12,
+                  131000
+                ],
+                [
+                  "Glasses",
+                  0.21,
+                  0.09,
+                  114000
+                ],
+                [
+                  "Candles",
+                  0.31,
+                  0.0,
+                  101000
+                ],
+                [
+                  "Vases",
+                  0.4,
+                  0.12,
+                  112000
+                ],
+                [
+                  "Linens",
+                  0.05,
+                  -0.06,
+                  23000
+                ],
+                [
+                  "Chairs",
+                  0.17,
+                  -0.01,
+                  46000
+                ],
+                [
+                  "Tables",
+                  0.25,
+                  -0.07,
+                  82000
+                ]
+              ]
+            },
+            "mapping": {
+              "x": "Average markdown",
+              "series": [
+                "Margin"
+              ],
+              "size": "Sales"
+            },
+            "axisTitles": {
+              "category": "Average markdown",
+              "value": "Margin"
+            },
+            "highlight": {
+              "categories": [
+                "Linens",
+                "Chairs",
+                "Tables"
+              ],
+              "labels": true
+            },
+            "alt": "Margin against average markdown for 14 product lines, bubble size is sales. Linens, chairs and tables lose money and are marked down well above average.",
+            "dataLabels": {
+              "content": [
+                "category"
+              ],
+              "position": "right"
+            }
+          }
+        },
+        {
+          "chart": {
+            "type": "bubble",
+            "data": {
+              "columns": [
+                "Product line",
+                {
+                  "name": "Sales",
+                  "format": "$#,##0"
+                },
+                {
+                  "name": "Margin",
+                  "format": "0%"
+                },
+                {
+                  "name": "Average markdown",
+                  "format": "0%"
+                }
+              ],
+              "rows": [
+                [
+                  "Kettles",
+                  12000,
+                  0.41,
+                  0.09
+                ],
+                [
+                  "Mugs",
+                  72000,
+                  0.45,
+                  0.04
+                ],
+                [
+                  "Teapots",
+                  179000,
+                  0.36,
+                  0.19
+                ],
+                [
+                  "Trays",
+                  9000,
+                  0.31,
+                  0.04
+                ],
+                [
+                  "Coasters",
+                  29000,
+                  0.24,
+                  0.11
+                ],
+                [
+                  "Napkins",
+                  101000,
+                  0.14,
+                  0.1
+                ],
+                [
+                  "Bowls",
+                  140000,
+                  0.15,
+                  0.12
+                ],
+                [
+                  "Plates",
+                  202000,
+                  0.16,
+                  0.14
+                ],
+                [
+                  "Glasses",
+                  200000,
+                  0.02,
+                  0.19
+                ],
+                [
+                  "Candles",
+                  271000,
+                  0.11,
+                  0.31
+                ],
+                [
+                  "Vases",
+                  380000,
+                  0.09,
+                  0.39
+                ],
+                [
+                  "Linens",
+                  41000,
+                  -0.07,
+                  0.09
+                ],
+                [
+                  "Chairs",
+                  125000,
+                  -0.01,
+                  0.17
+                ],
+                [
+                  "Tables",
+                  229000,
+                  -0.08,
+                  0.24
+                ]
+              ]
+            },
+            "axisTitles": {
+              "category": "Sales",
+              "value": "Margin"
+            },
+            "highlight": {
+              "categories": [
+                "Linens",
+                "Chairs",
+                "Tables"
+              ],
+              "labels": true
+            },
+            "alt": "Margin against sales for 14 product lines, bubble size is the average markdown.",
+            "dataLabels": {
+              "content": [
+                "category"
+              ],
+              "position": "right"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "connected",
+      "title": "Is profit keeping pace as sales grow?",
+      "blocks": [
+        {
+          "chart": {
+            "type": "scatter-lines-with-markers",
+            "data": {
+              "columns": [
+                "Year",
+                {
+                  "name": "Sales",
+                  "format": "$#,##0"
+                },
+                {
+                  "name": "Profit",
+                  "format": "$#,##0"
+                }
+              ],
+              "rows": [
+                [
+                  "2019",
+                  410000,
+                  38000
+                ],
+                [
+                  "2020",
+                  455000,
+                  47000
+                ],
+                [
+                  "2021",
+                  560000,
+                  61000
+                ],
+                [
+                  "2022",
+                  690000,
+                  74000
+                ]
+              ]
+            },
+            "axisTitles": {
+              "category": "Sales",
+              "value": "Profit"
+            },
+            "highlight": {
+              "categories": [
+                "2022"
+              ]
+            },
+            "dataLabels": {
+              "content": [
+                "category"
+              ],
+              "position": "above"
+            },
+            "alt": "Profit against sales by year, joined in order. Both rise from 2019 to 2022."
+          }
+        },
+        {
+          "chart": {
+            "type": "scatter-lines-with-markers",
+            "data": {
+              "columns": [
+                "Quarter",
+                {
+                  "name": "Sales per quarter",
+                  "format": "$#,##0"
+                },
+                {
+                  "name": "Profit per quarter",
+                  "format": "$#,##0"
+                }
+              ],
+              "rows": [
+                [
+                  "Q1 2019",
+                  52000,
+                  6000
+                ],
+                [
+                  "Q2 2019",
+                  72000,
+                  7800
+                ],
+                [
+                  "Q3 2019",
+                  90000,
+                  8300
+                ],
+                [
+                  "Q4 2019",
+                  136000,
+                  22900
+                ],
+                [
+                  "Q1 2020",
+                  56000,
+                  7400
+                ],
+                [
+                  "Q2 2020",
+                  92000,
+                  9900
+                ],
+                [
+                  "Q3 2020",
+                  109000,
+                  14900
+                ],
+                [
+                  "Q4 2020",
+                  144000,
+                  19000
+                ],
+                [
+                  "Q1 2021",
+                  73000,
+                  8500
+                ],
+                [
+                  "Q2 2021",
+                  97000,
+                  11100
+                ],
+                [
+                  "Q3 2021",
+                  129000,
+                  16100
+                ],
+                [
+                  "Q4 2021",
+                  169000,
+                  20800
+                ],
+                [
+                  "Q1 2022",
+                  77000,
+                  10000
+                ],
+                [
+                  "Q2 2022",
+                  127000,
+                  13300
+                ],
+                [
+                  "Q3 2022",
+                  146000,
+                  13700
+                ],
+                [
+                  "Q4 2022",
+                  189000,
+                  27300
+                ]
+              ]
+            },
+            "axisTitles": {
+              "category": "Sales per quarter",
+              "value": "Profit per quarter"
+            },
+            "highlight": {
+              "categories": [
+                "Q4 2022"
+              ],
+              "labels": true
+            },
+            "alt": "Profit against sales per quarter, joined in time order."
+          }
+        }
+      ]
+    },
+    {
+      "id": "step",
+      "title": "Prices step up once a year",
+      "blocks": [
+        {
+          "region": "body",
+          "chart": {
+            "type": "scatter-lines",
+            "data": {
+              "columns": [
+                "Point",
+                "Month",
+                {
+                  "name": "List price",
+                  "format": "$0"
+                }
+              ],
+              "rows": [
+                [
+                  "Jan",
+                  1,
+                  40
+                ],
+                [
+                  "",
+                  4,
+                  40
+                ],
+                [
+                  "Apr",
+                  4,
+                  44
+                ],
+                [
+                  "",
+                  9,
+                  44
+                ],
+                [
+                  "Sep",
+                  9,
+                  47
+                ],
+                [
+                  "",
+                  12,
+                  47
+                ]
+              ]
+            },
+            "alt": "List price steps from $40 to $44 in April and to $47 in September."
+          }
+        }
+      ]
+    }
+  ]
+}
