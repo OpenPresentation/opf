@@ -329,6 +329,20 @@ const pptx = await toPptx(template, { variables: { client: 'Globex', revenue: 12
 
 A template exports with each unfilled variable's `example` and reports `variable-example-used` through `onDiagnostic` (a built-in variable such as `{{speaker.name}}` is read from the document's own `speaker`, `organization` and `name`; one with no source value exports as nothing and reports `variable-builtin-missing`); a normal deck with an unfilled required variable throws `OPFPptxError` with code `unfilled-variables`, and a value of the wrong kind throws `invalid-variables`. A template plus values exports the same bytes as the equivalent hand-written deck (`test/template-variables.mjs`). The package stores the resolved deck, not the template form: `fromPptx` returns the filled deck. Decks without content variables are untouched. See [templates and variables](https://github.com/OpenPresentation/opf/blob/main/docs/templates-and-variables.md).
 
+## OpenDocument presentations (`fromOdp`)
+
+`fromOdp(bytes, { onDiagnostic })` imports an OpenDocument presentation (`.odp`, or an `.otp` template), the format LibreOffice Impress and other editors save, as a valid OPF document. It reads the package itself in plain JavaScript (no LibreOffice, no Node-only API), so it runs in Node, browsers and edge runtimes, and it applies the same ZIP and XML limits as PPTX import (DTDs are refused).
+
+What it maps:
+
+- `presentation:class` title and subtitle frames to the slide's `title` and `subtitle`; the slide number, date, header and footer frames are page furniture and are left out.
+- Text frames and text in shapes to `list` blocks (bullets and numbers with their `level`; adjacent one-line lists join) or `text` blocks, each run with its bold, italic, underline, strikethrough, color, size, font, superscript, subscript and web link, taken from its span, paragraph and frame style chain.
+- Tables to `table` blocks (header rows become `columns`), pictures (PNG, JPEG, GIF, WebP, SVG, BMP) to `image` blocks with their alt text, and embedded charts to `chart` blocks with their data table (ODF's bar class is a column chart unless `chart:vertical`; stacked and percent stacking, markers and axis titles carry over; the chart title becomes its `alt`).
+- Shapes with a preset outline and a fill or line to overlay `shapes` (position, rotation, fill, line, text); shapes with no fill or line are text.
+- Speaker notes (without the notes page's slide number), solid slide or master backgrounds, hidden slides, the slide size, and the title, author, description and language from `meta.xml`.
+
+Diagrams keep their drawing: on a slide with lines or connectors, every text frame that is not a placeholder and every shape is an overlay shape where it was (with the frame's fill and outline), in the order the file stacks them. A straight connector glued to the middle of a side of two of them is an OPF `connector` between them (it follows them when they move); a bent or curved connector is an open `path` along the route it was drawn on, a loose line a `line` shape, each with its arrowheads; a connector's own text is a small text box beside its middle. Polylines, polygons and paths are `path` shapes. On other slides, blocks follow reading order (top to bottom, then left to right) and composition places them; the source positions of their text, tables, pictures and charts are not kept, and text has no horizontal alignment in overlay shapes. `onDiagnostic` reports what is left out: dimension lines and lines with no ends (`odp-line-skipped`), custom shapes drawn from formulas (`odp-custom-shape-skipped`, their text is kept), embedded objects that are not charts (`odp-object-skipped`), pictures in other formats such as WMF, EMF or SVM (`odp-picture-skipped`), charts OPF cannot draw (`odp-chart-skipped`) and charts that mix series types (`odp-chart-combo-flattened`). A file that is not a readable presentation throws `OPFPptxError` with code `invalid-odp`. The reader is adapted from officeParser (MIT); see [DEPENDENCY-NOTES.md](DEPENDENCY-NOTES.md#officeparser-fromodp).
+
 ## Runtime Policy
 
 The package runtime must stay local and deterministic:
