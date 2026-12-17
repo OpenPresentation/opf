@@ -148,6 +148,11 @@ export const FORMAT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Revenue", chart: { type: "column", data: { columns: ["Quarter", "Revenue"], rows: [["Q1", 12]] }, mapping: { series: ["Profit"] } } },
     { title: "Revenue", chart: { type: "column", data: { columns: ["Quarter", "Revenue"], rows: [["Q1", 12]] }, mapping: { series: ["Revenue"] } } },
   ),
+  "opf/chart-stock-series": ex(
+    "Give the stock chart four value columns, open, high, low and close in that order, or name them in `mapping.series`.",
+    { title: "Price", chart: { type: "stock", data: { columns: ["Week", "Open", "Close"], rows: [["W1", 10, 12]] } } },
+    { title: "Price", chart: { type: "stock", data: { columns: ["Week", "Open", "High", "Low", "Close"], rows: [["W1", 10, 13, 9, 12]] } } },
+  ),
   "opf/chart-reference-axis-unavailable": ex(
     "Use axis value, or add an actual secondary line series to a combo chart before using a secondary reference.",
     { title: "Revenue", chart: {...CHART, referenceLines: [{value: 20, axis: "secondary"}]} },

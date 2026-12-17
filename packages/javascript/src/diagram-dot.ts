@@ -24,6 +24,8 @@ export interface DotTranslation {
   /** Mermaid flowchart source pele lays out with its layered layout. */
   mermaid: string;
   directed: boolean;
+  /** The pele node id of each drawn DOT node, by its DOT name (a name pele cannot take as an id is renamed `n0`, `n1`, ...). */
+  ids: Readonly<Record<string, string>>;
 }
 
 /** The DOT layout engines: `dot` is the one OPF draws (pele's layered layout); the rest are refused. */
@@ -537,7 +539,9 @@ function translate(source: string, maxEdges: number): DotTranslation {
     out.push(`  ${idOf(from)} ${link}${label ? `|"${quoted(label)}"|` : ''} ${idOf(to)}`);
   }
   out.push(...styles);
-  return { mermaid: out.join('\n'), directed: graph.directed };
+  const drawn: Record<string, string> = {};
+  for (const [name, id] of ids) if (!hidden.has(name)) drawn[name] = id;
+  return { mermaid: out.join('\n'), directed: graph.directed, ids: drawn };
 }
 
 const translations = new Map<string, DotTranslation | DotIssue>();
