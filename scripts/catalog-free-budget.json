@@ -1,56 +1,56 @@
 {
-  "description": "FA-21: gzip budget (bytes) of each catalog-free core entry, bundled by scripts/check-catalog-free.mjs (esbuild, browser ESM, minified, gzip level 9). The budget is the measured size plus 3% headroom; the content entries (examples, docs, repo-readme) have none. No entry carries catalog data: the pptx.gallery catalog is @openpresentation/gallery (RR-78). `measured` is the size when it was last updated. FR-12 (2026-12-17, vetoable): after the merge with origin/main 5d9f9d15e (FR-15, #1711), composition, convert, format, ids, pagination, patch, precompiled, schema, schema-engine-ajv, schema-engine-precompiled, schemas, validator carry FR-12's icon chips, number chips, styled bullets, icons on shapes and ground-aware chip colors on top of FR-15's anchors and #1711's five named scheme colors, and were over main's budgets; only those 12 were re-measured on the merged tree and set to their measured size plus 3%, rounded up to 1,000 bytes. Re-measured on 2026-12-17 (vetoable) after the merge with origin/main 700958b93 (#1712 bubble, connected scatter and step line charts; #1716; #1714): deck, markdown, source, yaml carry #1712's relationship chart types on top of FR-12 and were over their budgets; only those 4 were set to their measured size plus 3%, rounded up to 1,000 bytes.",
+  "description": "FA-21: gzip budget (bytes) of each catalog-free core entry, bundled by scripts/check-catalog-free.mjs (esbuild, browser ESM, minified, gzip level 9). The budget is the measured size plus 3% headroom; the content entries (examples, docs, repo-readme) have none. No entry carries catalog data: the pptx.gallery catalog is @openpresentation/gallery (RR-78). `measured` is the size when it was last updated. FR-12 (#1626, 2026-12-17, vetoable): after the merge with origin/main c52f4785d (#1711 named colors, #1712 relationship charts, #1715 error bars and stack offsets, #1718 stock and sunburst, #1720 diagram.highlight, #1721 diagram families, FR-15, DD-46), browser, format, precompiled, schema, schema-engine-precompiled, schemas carry FR-12's icon chips, number chips, styled bullets, icons on shapes and ground-aware chip colors on top of those and were over main's budgets; only those 6 were re-measured on the merged tree and set to their measured size plus 3%, rounded up to 1,000 bytes.",
   "entries": {
-    "browser": 748368,
-    "composition": 371000,
-    "convert": 651000,
-    "data": 23207,
-    "deck": 690000,
+    "browser": 780000,
+    "composition": 370609,
+    "convert": 650466,
+    "data": 24934,
+    "deck": 689618,
     "diagram-engine-eager": 294825,
     "diagram-engine-lazy": 11669,
     "diff": 6251,
     "font-policy": 16292,
-    "format": 91000,
-    "ids": 634000,
-    "markdown": 686000,
-    "pagination": 637000,
-    "patch": 632000,
-    "precompiled": 255000,
-    "schema": 122000,
-    "schema-engine-ajv": 163000,
-    "schema-engine-precompiled": 255000,
-    "schemas": 117000,
+    "format": 95000,
+    "ids": 633256,
+    "markdown": 685214,
+    "pagination": 636117,
+    "patch": 630765,
+    "precompiled": 261000,
+    "schema": 126000,
+    "schema-engine-ajv": 161661,
+    "schema-engine-precompiled": 261000,
+    "schemas": 121000,
     "shape-catalog": 3784,
     "shape-engine-eager": 39068,
     "shape-engine-lazy": 141,
     "shape-geometry": 36545,
-    "source": 262000,
+    "source": 261338,
     "spec-files": 625,
     "symbol-font-encodings": 26562,
     "types": 21,
-    "validator": 631000,
-    "yaml": 669000
+    "validator": 630060,
+    "yaml": 668970
   },
   "measured": {
     "browser": {
-      "minified": 2227636,
-      "gzip": 726570
+      "minified": 2323755,
+      "gzip": 757002
     },
     "composition": {
-      "minified": 1010232,
-      "gzip": 359995
+      "minified": 981418,
+      "gzip": 359814
     },
     "convert": {
-      "minified": 1915710,
-      "gzip": 631664
+      "minified": 1858227,
+      "gzip": 631520
     },
     "data": {
       "minified": 66899,
-      "gzip": 22531
+      "gzip": 24207
     },
     "deck": {
-      "minified": 2035878,
-      "gzip": 669437
+      "minified": 1975227,
+      "gzip": 669532
     },
     "diagram-engine-eager": {
       "minified": 759883,
@@ -77,48 +77,48 @@
       "gzip": 15817
     },
     "format": {
-      "minified": 311595,
-      "gzip": 88208
+      "minified": 324012,
+      "gzip": 91789
     },
     "ids": {
-      "minified": 1867908,
-      "gzip": 615085
+      "minified": 1810439,
+      "gzip": 614811
     },
     "markdown": {
-      "minified": 2024289,
-      "gzip": 665093
+      "minified": 1963638,
+      "gzip": 665256
     },
     "pagination": {
-      "minified": 1875310,
-      "gzip": 617879
+      "minified": 1817831,
+      "gzip": 617589
     },
     "patch": {
-      "minified": 1863169,
-      "gzip": 612652
+      "minified": 1805700,
+      "gzip": 612393
     },
     "precompiled": {
-      "minified": 1580596,
-      "gzip": 246777
+      "minified": 1609666,
+      "gzip": 252509
     },
     "repo-readme": {
       "minified": 19039,
       "gzip": 6837
     },
     "schema": {
-      "minified": 426170,
-      "gzip": 117780
+      "minified": 438587,
+      "gzip": 121414
     },
     "schema-engine-ajv": {
-      "minified": 563209,
-      "gzip": 157350
+      "minified": 545389,
+      "gzip": 156952
     },
     "schema-engine-precompiled": {
-      "minified": 1580643,
-      "gzip": 246796
+      "minified": 1609713,
+      "gzip": 252537
     },
     "schemas": {
-      "minified": 414216,
-      "gzip": 113206
+      "minified": 426633,
+      "gzip": 116785
     },
     "shape-catalog": {
       "minified": 12018,
@@ -137,8 +137,8 @@
       "gzip": 35480
     },
     "source": {
-      "minified": 857642,
-      "gzip": 253811
+      "minified": 830261,
+      "gzip": 253726
     },
     "spec-files": {
       "minified": 5164,
@@ -153,12 +153,12 @@
       "gzip": 20
     },
     "validator": {
-      "minified": 1860933,
-      "gzip": 612023
+      "minified": 1803467,
+      "gzip": 611708
     },
     "yaml": {
-      "minified": 1978242,
-      "gzip": 649154
+      "minified": 1917591,
+      "gzip": 649485
     }
   }
 }

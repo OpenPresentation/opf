@@ -393,6 +393,15 @@ const timelinePeriodShort: RuleText = () => ({
   next: "give the timeline more room, or make its shortest period longer.",
 });
 
+// OPF 0.38: a diagram highlight drawn other than written.
+const diagramHighlightAdapted: RuleText = (finding) => {
+  const family = /takes no highlight/.test(finding.message);
+  return {
+    message: family ? "This kind of diagram takes no highlight, so it is drawn without one." : "The highlight names a part the diagram does not have, so that entry highlights nothing.",
+    next: family ? "remove the highlight, or draw the diagram as a flowchart, graph, sankey or venn diagram." : "name a node or set by its id or label, and a link by its two ends, or remove the entry.",
+  };
+};
+
 // SH-09: a pyramid or matrix drawn as cards or as a list (SH-18: a cycle as a list).
 const arrangementAdapted: RuleText = (finding) => {
   const cards = /needs four entries/.test(finding.message);
@@ -838,6 +847,7 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/icon-chip-adapted": iconChipAdapted,
   "opf/heading-gap-ignored": headingGapIgnored,
   "opf/arrangement-adapted": arrangementAdapted,
+  "opf/diagram-highlight-adapted": diagramHighlightAdapted,
   "opf/chart-label-collision": chartLabelCollision,
   "opf/shape-off-slide": shapeOffSlide,
   "opf/block-size-clamped": blockSizeClamped,

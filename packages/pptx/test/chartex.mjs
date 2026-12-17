@@ -30,7 +30,7 @@ const categoryData = {columns: ['Region', 'Value'], rows: [['North', 42], ['Sout
 const boxData = {columns: ['Team', 'Cycle', 'Review'], rows: [['Alpha', 5, 7], ['Alpha', 8, 4], ['Beta', 12, 9], ['Beta', 3, 2], ['Beta', 6, 8]]};
 const singleData = {columns: ['Sample'], rows: [[3], [5], [8], [13], [5.5], [9]]};
 const chartexIds = Object.keys(CHART_TYPES).filter((id) => CHART_TYPES[id].family === 'chartex');
-assert.deepEqual(chartexIds, ['treemap', 'histogram', 'pareto', 'box-and-whisker', 'waterfall', 'funnel', 'world']);
+assert.deepEqual(chartexIds, ['treemap', 'sunburst', 'histogram', 'pareto', 'box-and-whisker', 'waterfall', 'funnel', 'world']);
 // LH-60: a map plots places; over other categories (North, South) it is drawn as clustered columns.
 const mapData = {columns: ['Country', 'Value'], rows: [['Germany', 42], ['France', 31], ['Spain', -8], ['Italy', 19]]};
 // RR-105: valid native aggregation control; the exact negative case is retained in histogram-negative-category.mjs.
@@ -81,6 +81,8 @@ let checks = 0;
 // Each chartex id: parts, relationships, content types, the alternate-content frame and the cx:chartSpace structure.
 const expectedLayout = {
   treemap: {layoutIds: ['treemap'], dimension: 'size', requires: 'cx1', layoutPr: /<cx:layoutPr><cx:parentLabelLayout val="none"\/><\/cx:layoutPr>/, axes: 0, dataLabels: /<cx:dataLabels pos="ctr"><cx:txPr>[\s\S]*?<\/cx:txPr><cx:visibility seriesName="0" categoryName="1" value="0"\/>(?:<cx:dataLabel idx="\d+"><cx:txPr><a:bodyPr\/><a:lstStyle\/><a:p><a:pPr><a:defRPr [^>]*>(?:(?!<\/a:pPr>)[\s\S])*<\/a:pPr><a:fld [^>]*type="CATEGORYNAME">[\s\S]*?<\/a:fld><a:endParaRPr lang="en-US"\/><\/a:p><\/cx:txPr><\/cx:dataLabel>)+<\/cx:dataLabels>/},
+  // 0.38: a sunburst over one level is one ring, labeled like a treemap.
+  sunburst: {layoutIds: ['sunburst'], dimension: 'size', requires: 'cx1', layoutPr: null, axes: 0, dataLabels: /<cx:dataLabels pos="ctr"><cx:txPr>[\s\S]*?<\/cx:txPr><cx:visibility seriesName="0" categoryName="1" value="0"\/>(?:<cx:dataLabel idx="\d+"><cx:txPr><a:bodyPr\/><a:lstStyle\/><a:p><a:pPr><a:defRPr [^>]*>(?:(?!<\/a:pPr>)[\s\S])*<\/a:pPr><a:fld [^>]*type="CATEGORYNAME">[\s\S]*?<\/a:fld><a:endParaRPr lang="en-US"\/><\/a:p><\/cx:txPr><\/cx:dataLabel>)+<\/cx:dataLabels>/},
   histogram: {layoutIds: ['clusteredColumn'], dimension: 'val', requires: 'cx1', layoutPr: /<cx:layoutPr><cx:aggregation\/><\/cx:layoutPr>/, axes: 2},
   pareto: {layoutIds: ['clusteredColumn', 'paretoLine'], dimension: 'val', requires: 'cx1', layoutPr: /<cx:layoutPr><cx:aggregation\/><\/cx:layoutPr>/, axes: 3},
   'box-and-whisker': {layoutIds: ['boxWhisker', 'boxWhisker'], dimension: 'val', requires: 'cx1', layoutPr: /<cx:layoutPr><cx:visibility meanLine="0" meanMarker="1" nonoutliers="0" outliers="1"\/><cx:statistics quartileMethod="exclusive"\/><\/cx:layoutPr>/, axes: 2},
@@ -255,9 +257,16 @@ for (const id of chartexIds) {
   // LH-125: a waterfall's series line is its connector line (1 pt, dashed, in the axis line color: PowerPoint draws the connectors with it,
   // native check 2026-11-03) and each of its bars (a data point with its own fill) carries no outline.
   if (id === 'waterfall') assert.ok(new RegExp(`<cx:spPr><a:solidFill>${COLOR}</a:solidFill><a:ln w="12700" cap="flat"><a:solidFill>${COLOR}</a:solidFill><a:prstDash val="dash"/></a:ln></cx:spPr>`).exec(owner[2])?.[1] === classicSeriesColor, `${id}: series colour is the classic first series colour, then the dashed connector line`);
+  // 0.38: a sunburst's series line and each of its segments carry the white 1 pt separator (the chart's background color).
+  else if (id === 'sunburst') assert.match(owner[2], new RegExp(`<cx:spPr><a:solidFill>${escapeRegExp(classicSeriesColor)}</a:solidFill><a:ln w="12700"><a:solidFill>${COLOR}</a:solidFill></a:ln></cx:spPr>`), `${id}: series color is the classic first series color, then the separator line`);
   else assert.ok(owner[2].includes(`<cx:spPr><a:solidFill>${classicSeriesColor}</a:solidFill>${seriesLine}</cx:spPr>`), `${id}: series color is the classic first series color`);
-  const pointFills = [...owner[2].matchAll(new RegExp(`<cx:dataPt idx="(\\d+)"><cx:spPr><a:solidFill>${COLOR}</a:solidFill>${id === 'waterfall' ? '<a:ln><a:noFill/></a:ln>' : ''}</cx:spPr></cx:dataPt>`, 'g'))].map(([, idx, color]) => [Number(idx), color]);
-  if (id === 'treemap') {
+  const separator = id === 'sunburst' ? owner[2].match(/<a:ln w="12700">[\s\S]*?<\/a:ln>/)[0] : '';
+  const pointFills = [...owner[2].matchAll(new RegExp(`<cx:dataPt idx="(\\d+)"><cx:spPr><a:solidFill>${COLOR}</a:solidFill>${id === 'waterfall' ? '<a:ln><a:noFill/></a:ln>' : escapeRegExp(separator)}</cx:spPr></cx:dataPt>`, 'g'))].map(([, idx, color]) => [Number(idx), color]);
+  if (id === 'sunburst') {
+    // One ring: each top-level segment takes the next palette color, the first the classic series color.
+    assert.equal(pointFills.length, data.rows.length, 'one segment colour per category');
+    assert.equal(new Set(pointFills.map(([, color]) => color)).size, data.rows.length, 'distinct segment colours');
+  } else if (id === 'treemap') {
     assert.equal(pointFills.length, data.rows.length, 'one tile colour per category');
     assert.equal(new Set(pointFills.map(([, color]) => color)).size, data.rows.length, 'distinct tile colours');
     assert.equal(pointFills[0][1], classicSeriesColor);
@@ -274,7 +283,7 @@ for (const id of chartexIds) {
   // LH-56: the labels inside treemap tiles take a colour per fill and a funnel's one colour for its bars (DD-31); every other text element
   // keeps the deck's label colour.
   // LH-107: a waterfall's default labels sit outside its bars in the full text color, as the preview draws value labels.
-  const inside = id === 'treemap' || id === 'funnel' || id === 'waterfall';
+  const inside = id === 'treemap' || id === 'sunburst' || id === 'funnel' || id === 'waterfall';
   const textBlocks = [...(inside ? cx.replace(/<cx:dataLabels\b[\s\S]*?<\/cx:dataLabels>/g, '') : cx).matchAll(/<cx:txPr>[\s\S]*?<\/cx:txPr>/g)].map((match) => match[0]);
   assert.ok(textBlocks.every((block) => block === textProperties), `${id}: every cx:txPr is the deck's label colour and font`);
   assert.equal(textBlocks.length, 1 + want.axes + (want.dataLabels && !inside ? 1 : 0) + (id === 'box-and-whisker' ? 1 : 0), `${id}: txPr on the chart space, each axis, data labels and legend`);
@@ -311,7 +320,7 @@ for (const id of chartexIds) {
 
 // ---------------------------------------------------------------------------
 // Catalog agreement: the layoutIds follow the core catalog's Open XML mapping (element, extension), in the table and in the part.
-const layoutByElement = {treemapChart: 'treemap', histogramChart: 'clusteredColumn', boxWhiskerChart: 'boxWhisker', waterfallChart: 'waterfall', funnelChart: 'funnel', mapChart: 'regionMap'};
+const layoutByElement = {treemapChart: 'treemap', sunburstChart: 'sunburst', histogramChart: 'clusteredColumn', boxWhiskerChart: 'boxWhisker', waterfallChart: 'waterfall', funnelChart: 'funnel', mapChart: 'regionMap'};
 const extensionRecords = chartTypeRecords.filter((record) => !record.deprecation && record.mappings?.openxml?.composition === 'extension');
 assert.deepEqual(extensionRecords.map((record) => record.id).sort(), [...chartexIds].sort(), 'the chartex family is exactly the catalog extension records');
 for (const record of extensionRecords) {
@@ -328,7 +337,8 @@ for (const record of extensionRecords) {
   if (spec.owner) assert.deepEqual(layoutIds, [spec.owner, spec.layoutId], `${record.id}: exported owner and owned series`);
   checks++;
 }
-assert.equal(chartTypeFromChartex(['sunburst']), null, 'sunburst has no OPF record');
+assert.equal(chartTypeFromChartex(['sunburst']), 'sunburst');
+assert.equal(chartTypeFromChartex(['futureLayout']), null, 'a layout with no OPF record');
 assert.equal(chartTypeFromChartex(['clusteredColumn']), 'histogram');
 assert.equal(chartTypeFromChartex(['clusteredColumn', 'paretoLine']), 'pareto');
 
@@ -405,18 +415,18 @@ function repack(parts, edits) {
   const textFallback = (slide) => slide.replace(/<mc:Fallback>[\s\S]*?<\/mc:Fallback>/, '<mc:Fallback><p:sp><p:nvSpPr><p:cNvPr id="9" name="Chart 1"/><p:cNvSpPr><a:spLocks noTextEdit="1"/></p:cNvSpPr><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="548640" y="1404747"/><a:ext cx="11094720" cy="4904613"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US"/><a:t>This chart isn\'t available in your version of PowerPoint.</a:t></a:r></a:p></p:txBody></p:sp></mc:Fallback>');
   const powerpointShape = repack(parts, {'ppt/slides/slide1.xml': textFallback});
   assert.deepEqual(await importedChart(powerpointShape), {type: 'treemap', data: categoryData}, 'the choice is read even with a text fallback');
-  const sunburst = repack(parts, {'ppt/charts/chartEx1.xml': (xml) => xml.replace('layoutId="treemap"', 'layoutId="sunburst"')});
+  const unknown = repack(parts, {'ppt/charts/chartEx1.xml': (xml) => xml.replace('layoutId="treemap"', 'layoutId="futureLayout"')});
   // opf#1431: the classic frame is a small column chart without labels, which reads as `dataLabels: false` (without it, the next export would label it).
-  assert.deepEqual(await importedChart(sunburst), {type: 'column', data: categoryData, dataLabels: false}, 'an unknown layout falls back to the classic chart frame');
-  const sunburstText = repack(parts, {'ppt/charts/chartEx1.xml': (xml) => xml.replace('layoutId="treemap"', 'layoutId="sunburst"'), 'ppt/slides/slide1.xml': textFallback});
-  const slide = (await fromPptx(sunburstText)).slides[0];
+  assert.deepEqual(await importedChart(unknown), {type: 'column', data: categoryData, dataLabels: false}, 'an unknown layout falls back to the classic chart frame');
+  const unknownText = repack(parts, {'ppt/charts/chartEx1.xml': (xml) => xml.replace('layoutId="treemap"', 'layoutId="futureLayout"'), 'ppt/slides/slide1.xml': textFallback});
+  const slide = (await fromPptx(unknownText)).slides[0];
   const texts = JSON.stringify(slide);
   assert.ok(texts.includes('PowerPoint chart: OPF chart 1'), `an unknown layout with a text fallback keeps a chart placeholder: ${texts.slice(0, 300)}`);
   // RR-105: the default form's picture fallback is never read: an unknown layout keeps a chart placeholder there too.
   const pictureForm = (await exportDeck([{title: 'treemap', chart: {type: 'treemap', data: categoryData}}])).parts;
   assert.deepEqual(await importedChart(zipSync(pictureForm)), {type: 'treemap', data: categoryData}, 'the default form imports the choice');
-  const sunburstPicture = JSON.stringify((await fromPptx(repack(pictureForm, {'ppt/charts/chartEx1.xml': (xml) => xml.replace('layoutId="treemap"', 'layoutId="sunburst"')}))).slides[0]);
-  assert.ok(sunburstPicture.includes('PowerPoint chart: OPF chart 1') && !sunburstPicture.includes('"image"'), `an unknown layout with a picture fallback keeps a chart placeholder: ${sunburstPicture.slice(0, 300)}`);
+  const unknownPicture = JSON.stringify((await fromPptx(repack(pictureForm, {'ppt/charts/chartEx1.xml': (xml) => xml.replace('layoutId="treemap"', 'layoutId="futureLayout"')}))).slides[0]);
+  assert.ok(unknownPicture.includes('PowerPoint chart: OPF chart 1') && !unknownPicture.includes('"image"'), `an unknown layout with a picture fallback keeps a chart placeholder: ${unknownPicture.slice(0, 300)}`);
   for (const [label, edit, code] of [
     ['duplicate point', (xml) => xml.replace('<cx:pt idx="1">31</cx:pt>', '<cx:pt idx="0">31</cx:pt>'), 'invalid-chart-cache'],
     ['non-numeric value', (xml) => xml.replace('<cx:pt idx="1">31</cx:pt>', '<cx:pt idx="1">thirty</cx:pt>'), 'invalid-chart-cache'],

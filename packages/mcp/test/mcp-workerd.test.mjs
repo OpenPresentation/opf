@@ -78,11 +78,12 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// 1,373,175 gzip bytes locally (no MCP source changed). It carries FR-14's surface schema, presets and paint and FR-15's anchor
 	// placement, grid row packing, verticalAlign and context-aware fix. All three fit under the larger ceilings, FR-14's 8,278,000 and
 	// 5,291,000 and the shared 1,381,000, which stay; FR-15's 8,268,000 and 5,282,000 are dropped.
-	// FR-12 re-measured on 2026-12-17 (vetoable) after the merge with origin/main 700958b93 (#1712 bubble, connected scatter and step line
-	// charts; #1716; #1714): 8,282,790 unminified / 5,308,544 minified / 1,401,605 gzip bytes on the merged tree (8,276,668 before it, so
-	// +6,122 from #1712's chart types; no MCP source changed). Only the unminified size is over main's 8,278,000, so only it comes back to
-	// 3% above the merged tree, rounded up to 1,000 bytes: 8,532,000. The minified 5,464,000 and gzip 1,424,000 ceilings hold.
-	assert.ok(lean.bytes < 8_532_000, `${lean.bytes} unminified bytes`);
+	// The chord, pack, arc and tile map diagram families (#1721) with diagram.highlight, measured on 2026-12-17 (vetoable): the lean Worker
+	// measures 8,288,666 unminified / 5,304,182 minified / 1,402,508 gzip bytes on the branch, against 8,249,010 / 5,282,441 / 1,394,233 on
+	// origin/main 71d25e43d (no MCP source changed). The growth is the four families' layout code in core, which the Worker's validate and
+	// convert tools load with the diagram module. Both byte ceilings come back to 3% above the branch, rounded up to 1,000 bytes: 8,538,000
+	// and 5,464,000. The gzip size fits under 1,424,000, which stays.
+	assert.ok(lean.bytes < 8_538_000, `${lean.bytes} unminified bytes`);
 	const production = await bundleWorker("mcp-worker-lean.mjs", { minify: true });
 	assert.deepEqual(retainedData(production), [], "production also excludes every data source");
 	const compressed = gzipSync(production.text, { level: 9 }).length;
@@ -93,10 +94,7 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// this branch: it is no longer a 3% headroom, so the release assembly must re-measure it. The unminified and gzip ceilings keep
 	// their 3% policy. RR-111's viewer size cut (above) replaces that ceiling with one at 3% again.
 	// FR-10 (above) set it to 5,115,000 and FR-14 (above) to 5,291,000 (2026-12-16); FR-15's 5,282,000 is dropped in the merge with FR-14.
-	// FR-12 (icon chips, numbering per level, ground-aware chip colors), measured on 2026-12-17 (vetoable) after the merge with origin/main
-	// 5d9f9d15e (FR-15, #1711): 8,276,668 unminified / 5,303,963 minified / 1,400,736 gzip bytes on the merged tree (no MCP source changed).
-	// Only the minified size is over main's ceiling (FR-15's anchors, #1711's named colors and FR-12's chips together), so only it comes
-	// back to 3% above the merged tree, rounded up to 1,000 bytes: 5,464,000. The unminified and gzip ceilings hold.
+	// The diagram families (#1721, above) set it to 5,464,000.
 	assert.ok(production.bytes < 5_464_000, `${production.bytes} minified bytes`);
 	// LH-194 to LH-199 (the layout-sweep fixes, opf#1425), measured on 2026-11-24: core's composition engine grew by the sweep's rules, and
 	// the lean Worker went from 7,489,056 / 4,765,387 / 1,253,969 bytes on origin/main af413076e to 7,533,524 / 4,787,568 / 1,261,424 on

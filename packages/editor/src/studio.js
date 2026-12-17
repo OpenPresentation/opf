@@ -21,6 +21,7 @@ import { createStudioDesign } from "./studio-design.js";
 import { createContentBlock } from "./blocks.js";
 import { addSlide, setHidden } from "./slides.js";
 import { blockConversionTargets, convertBlock } from "./block-convert.js";
+import { isSessionSnapshot } from "./session-snapshots.js";
 import { listSwitchOptions, switchDimension } from "./switches.js";
 import { groupLayoutChoices } from "./layout-templates.js";
 import { buildLayoutDiagram } from "./layout-diagram.js";
@@ -774,12 +775,21 @@ export function createStudio(ctx) {
   s.redo = () => { if (s.editingText() && !canvas.commit()) return false; ctx.pane?.getText(); return adapter.redo() ? (announce("Redone"), true) : false; };
   s.afterGesture = () => paint();
 
-  // Convert to: the primary block's targets.
+  // Convert to: the primary block's targets. DD-46: the command list asks once per kind on every paint; the targets of one block are worked
+  // out once per version of the document (the session's snapshot, which never changes) and the same catalogs.
+  let conversions = { deck: null, path: "", catalogs: [], targets: [] };
+  const conversionTargets = (path) => {
+    const deck = session.snapshot().presentation;
+    const catalogs = ctx.catalogs();
+    const same = isSessionSnapshot(deck) && conversions.deck === deck && conversions.path === path && conversions.catalogs.length === catalogs.length && conversions.catalogs.every((catalog, index) => catalog === catalogs[index]);
+    if (!same) conversions = { deck, path, catalogs: [...catalogs], targets: blockConversionTargets(deck, path, { catalogs }) };
+    return conversions.targets;
+  };
   s.canConvert = (kind) => {
     const node = s.primaryNode();
     if (!node || selection.items.length !== 1 || !(node.kind === "block" || node.kind === "implicit")) return "Select one block to convert it.";
     if (node.type === kind) return `This is already ${kind}.`;
-    const target = blockConversionTargets(ui.presentation, dottedPath(node.path), { catalogs: ctx.catalogs() }).find((entry) => entry.kind === kind);
+    const target = conversionTargets(dottedPath(node.path)).find((entry) => entry.kind === kind);
     if (!target) return `This cannot become ${kind}.`;
     return target.available ? true : target.reason ?? `This cannot become ${kind}.`;
   };
