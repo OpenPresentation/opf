@@ -1280,8 +1280,8 @@ _No named properties._
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `nodes` | no | `array<string>` | Nodes to highlight, each by its id (the Mermaid id, the DOT node name, the sankey node name, the venn set id) or by its label text as drawn (every node with that label). In a venn diagram these name sets; an overlap i... |
-| `links` | no | `array<anyOf:string / object>` | Links to highlight: a flowchart's or graph's connectors and a sankey's flow bands, each as { "from", "to" } or the string "from->to". Every link between the two nodes is highlighted. A link written the other way match... |
+| `nodes` | no | `array<string>` | Nodes to highlight, each by its id (the Mermaid id, the DOT node name, the sankey node name, the venn set id, the chord group, circle, arc node or tile name) or by its label text as drawn (every node with that label).... |
+| `links` | no | `array<anyOf:string / object>` | Links to highlight: a flowchart's or graph's connectors, a sankey's flow bands, a chord diagram's ribbons and an arc diagram's arcs, each as { "from", "to" } or the string "from->to". Every link between the two nodes... |
 | `color` | no | `ref:ColorRef` | The color of the highlighted parts, drawn as written, alpha included. Absent, or a value that cannot be resolved: the scheme's 'highlight' named color (Accent 1 unless the scheme names another), kept at 3:1 against wh... |
 | `mutedColor` | no | `ref:ColorRef` | The color of every part that is not highlighted, drawn as written, alpha included. Absent, or a value that cannot be resolved: the scheme's own 'muted' named color when it sets one, else the muted default: what the di... |
 

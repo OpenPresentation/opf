@@ -4444,7 +4444,7 @@
         "source": {
           "type": "string",
           "minLength": 1,
-          "description": "The diagram source. With syntax 'mermaid' (the default) it is Mermaid 12.1 text whose first line names the diagram type (flowchart, sequenceDiagram, classDiagram, stateDiagram-v2, erDiagram, gantt, pie, mindmap, timeline, journey, quadrantChart, xychart, sankey, gitGraph, C4Context, block, architecture-beta, kanban, packet, radar-beta, treemap, venn-beta, ishikawa, requirementDiagram and the other built-in families; ZenUML is not supported). Mermaid themes, colors in themeVariables and click callbacks are ignored: the deck's design decides the colors and fonts. With syntax 'dot' it is one Graphviz DOT graph (graph or digraph), laid out in layers as Graphviz's dot engine does: rankdir, node shapes, edge styles, arrowheads, labels and subgraph cluster_* groups are drawn; colors, fonts, sizes and positions are the deck's; a graph whose layout attribute names another engine (neato, fdp, sfdp, circo, twopi, osage, patchwork) is not drawn. With syntax 'plantuml' it is one PlantUML diagram from @startuml (or @startmindmap, @startgantt) to its @end line: sequence, class, state, activity (the current syntax), use case, component and deployment diagrams, mind maps and gantt charts are drawn as the Mermaid family of the same kind; other PlantUML diagrams, the legacy activity syntax and the preprocessor are not drawn, and skinparam, themes and colors are ignored.",
+          "description": "The diagram source. With syntax 'mermaid' (the default) it is Mermaid 12.1 text whose first line names the diagram type (flowchart, sequenceDiagram, classDiagram, stateDiagram-v2, erDiagram, gantt, pie, mindmap, timeline, journey, quadrantChart, xychart, sankey, gitGraph, C4Context, block, architecture-beta, kanban, packet, radar-beta, treemap, venn-beta, ishikawa, requirementDiagram and the other built-in families; ZenUML is not supported). Four more families are read and laid out by OPF itself, named on the first line: chord-beta (rows source,target,value), pack-beta (circle packing: quoted names, nested by indent, leaves with ': value'), arc-beta (an optional 'nodes A, B, C' line, then rows source,target[,value]) and tilemap-beta (rows label,column,row[,value] on a grid, shaded by value when values are given). Mermaid themes, colors in themeVariables and click callbacks are ignored: the deck's design decides the colors and fonts. With syntax 'dot' it is one Graphviz DOT graph (graph or digraph), laid out in layers as Graphviz's dot engine does: rankdir, node shapes, edge styles, arrowheads, labels and subgraph cluster_* groups are drawn; colors, fonts, sizes and positions are the deck's; a graph whose layout attribute names another engine (neato, fdp, sfdp, circo, twopi, osage, patchwork) is not drawn. With syntax 'plantuml' it is one PlantUML diagram from @startuml (or @startmindmap, @startgantt) to its @end line: sequence, class, state, activity (the current syntax), use case, component and deployment diagrams, mind maps and gantt charts are drawn as the Mermaid family of the same kind; other PlantUML diagrams, the legacy activity syntax and the preprocessor are not drawn, and skinparam, themes and colors are ignored.",
           "examples": ["flowchart LR\n  A[Idea] --> B[Prototype] --> C[Launch]", "mindmap\n  root((Strategy))\n    Growth\n    Efficiency\n    People", "digraph {\n  rankdir=LR\n  Idea -> Prototype -> Launch\n}", "@startuml\nAlice -> Bob : hello\n@enduml"]
         },
         "syntax": {
@@ -4460,7 +4460,7 @@
         },
         "highlight": {
           "$ref": "#/$defs/DiagramHighlight",
-          "description": "Optional emphasis, the diagram form of chart.highlight: the nodes, links and sets that carry the message are drawn in the highlight color and every other node, link and set in the muted color, so the story stands out from its context. Absent keeps today's drawing exactly. Supported on Mermaid flowcharts and graphs (nodes and their connectors), DOT graphs, sankey diagrams (nodes and flow bands; an alluvial flow is written as a sankey) and venn diagrams (sets). Any other family, and a PlantUML diagram, is drawn without it and reports 'diagram-highlight-adapted'. Drawn alike in the preview, the PPTX picture and the native PPTX shapes; PPTX import restores it from OPF provenance."
+          "description": "Optional emphasis, the diagram form of chart.highlight: the nodes, links and sets that carry the message are drawn in the highlight color and every other node, link and set in the muted color, so the story stands out from its context. Absent keeps today's drawing exactly. Supported on Mermaid flowcharts and graphs (nodes and their connectors), DOT graphs, sankey diagrams (nodes and flow bands; an alluvial flow is written as a sankey), venn diagrams (sets), and OPF's chord (groups and ribbons), circle packing (circles), arc (nodes and arcs) and tile map (tiles) diagrams. Any other family, and a PlantUML diagram, is drawn without it and reports 'diagram-highlight-adapted'. Drawn alike in the preview, the PPTX picture and the native PPTX shapes; PPTX import restores it from OPF provenance."
         }
       }
     },
@@ -4474,7 +4474,7 @@
           "type": "array",
           "items": { "type": "string", "minLength": 1 },
           "uniqueItems": true,
-          "description": "Nodes to highlight, each by its id (the Mermaid id, the DOT node name, the sankey node name, the venn set id) or by its label text as drawn (every node with that label). In a venn diagram these name sets; an overlap is not a set.",
+          "description": "Nodes to highlight, each by its id (the Mermaid id, the DOT node name, the sankey node name, the venn set id, the chord group, circle, arc node or tile name) or by its label text as drawn (every node with that label). In a venn diagram these name sets; an overlap is not a set.",
           "examples": [["Plan", "Ship"], ["Grid"]]
         },
         "links": {
@@ -4493,7 +4493,7 @@
               }
             ]
           },
-          "description": "Links to highlight: a flowchart's or graph's connectors and a sankey's flow bands, each as { \"from\", \"to\" } or the string \"from->to\". Every link between the two nodes is highlighted. A link written the other way matches a connector drawn the other way when none runs as written (an undirected graph, a DOT edge with dir=back). A venn diagram has no links.",
+          "description": "Links to highlight: a flowchart's or graph's connectors, a sankey's flow bands, a chord diagram's ribbons and an arc diagram's arcs, each as { \"from\", \"to\" } or the string \"from->to\". Every link between the two nodes is highlighted. A link written the other way matches a connector drawn the other way when none runs as written (an undirected graph, a DOT edge with dir=back). A venn diagram, a circle packing and a tile map have no links.",
           "examples": [["Solar->Grid", { "from": "Grid", "to": "Homes" }]]
         },
         "color": {

@@ -149,7 +149,7 @@ const near = (actual, expected, label, tolerance = 0.01) => assert.ok(Math.abs(a
 // diagrams: "picture" opts out; a family that has not passed, and a drawing with no native form, stay pictures and say why.
 const FLOW = {source: 'flowchart LR\n  A[Request] --> B{Approved?}\n  B -->|yes| C[Build]\n  B -->|no| D[Revise]\n  D --> A', alt: 'A request is approved or revised.'};
 const deck = {name: 'Native diagrams', slides: [{title: 'Review', diagram: FLOW}, {diagram: 'info'}, {diagram: 'flowchart LR\n  A[שלום] --> B[עולם]'}]};
-assert.equal(DIAGRAM_SHAPE_FAMILIES.length, 32);
+assert.equal(DIAGRAM_SHAPE_FAMILIES.length, 36);
 for (const family of ['flowchart', 'sequence', 'class', 'state', 'er', 'gantt', 'pie', 'mindmap', 'sankey', 'wardley', 'agentflow']) assert.ok(DIAGRAM_SHAPE_FAMILIES.includes(family), family);
 assert.ok(!DIAGRAM_SHAPE_FAMILIES.includes('info'));
 await assert.rejects(toPptx(deck, {...FIXED, diagrams: 'native'}), error => error.code === 'invalid-diagrams-option');

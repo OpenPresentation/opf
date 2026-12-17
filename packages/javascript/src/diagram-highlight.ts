@@ -1,6 +1,7 @@
 // OPF 0.38: diagram emphasis (`diagram.highlight`), the diagram form of `chart.highlight`. The nodes, links and sets a diagram names are
 // drawn in the highlight color and every other node, link and set in the muted color, so the story parts of a flowchart, a network, a
-// sankey (or alluvial) flow or a venn stand out as a highlighted chart's marks do.
+// sankey (or alluvial) flow, a venn, or one of OPF's own chord, circle packing, arc and tile map diagrams stand out as a highlighted
+// chart's marks do.
 //
 // Core owns the whole decision, so the preview, the PPTX picture and the native PPTX shapes show the same drawing:
 // - `markDiagramHighlight` resolves the names against the parsed diagram and rewrites pele's drawing so each marked element takes one of
@@ -10,8 +11,14 @@
 // A diagram without `highlight` is never touched.
 import { chartHighlightColors, namedColorReference, normalizeHexColor, resolveChartColors, textColorForFill, type ChartColorContext } from './color.js';
 
-/** The pele diagram types (ComposedDiagram.type) that take a highlight: a Mermaid flowchart or graph (and a DOT graph, drawn as one), sankey, venn. */
-export const DIAGRAM_HIGHLIGHT_FAMILIES: readonly string[] = Object.freeze(['flowchart', 'sankey', 'venn']);
+/**
+ * The diagram types (ComposedDiagram.type) that take a highlight: a Mermaid flowchart or graph (and a DOT graph, drawn as one), sankey,
+ * venn, and OPF's own families (diagram-families.ts): chord, pack, arc and tilemap.
+ */
+export const DIAGRAM_HIGHLIGHT_FAMILIES: readonly string[] = Object.freeze(['flowchart', 'sankey', 'venn', 'chord', 'pack', 'arc', 'tilemap']);
+
+/** OPF's own families, whose drawing (not a pele parse) names their parts. */
+const OWN_FAMILIES: Readonly<Record<string, { noun: string; links: boolean }>> = { chord: { noun: 'group', links: true }, arc: { noun: 'node', links: true }, pack: { noun: 'circle', links: false }, tilemap: { noun: 'tile', links: false } };
 
 /** The CSS variables a marked drawing names: the highlighted elements' fill and text, and the muted elements' fill and text. */
 export const DIAGRAM_HIGHLIGHT_TOKENS = Object.freeze({ accent: '--opf-highlight', accentText: '--opf-highlight-text', muted: '--opf-muted', mutedText: '--opf-muted-text' });
@@ -82,6 +89,21 @@ function modelOf(type: string, parsed: unknown, svg: string): Model | undefined 
       .flatMap(link => typeof link.source?.id === 'string' && typeof link.target?.id === 'string' ? [{ id: `${link.source.id}->${link.target.id}`, from: link.source.id, to: link.target.id }] : []);
     return { nodes, links, noun: 'node' };
   }
+  const own = Object.hasOwn(OWN_FAMILIES, type) ? OWN_FAMILIES[type]! : undefined;
+  if (own) {
+    // OPF's families draw each part as a group with its name as data-id, and each link with its two ends (diagram-families.ts).
+    const seen = new Set<string>(), nodes: Part[] = [];
+    for (const [, id] of svg.matchAll(/<g class="pele-node(?=[\s"])[^"]*" data-id="([^"]*)"/g)) {
+      const name = decodeXml(id!);
+      if (!seen.has(name)) { seen.add(name); nodes.push({ id: name }); }
+    }
+    const links: Link[] = [];
+    for (const [tag] of svg.matchAll(/<path class="pele-(?:chord-ribbon|arc-link)"[^>]*>/g)) {
+      const attribute = (name: string) => decodeXml(new RegExp(`\\s${name}="([^"]*)"`).exec(tag!)?.[1] ?? '');
+      links.push({ id: attribute('data-id'), from: attribute('data-from'), to: attribute('data-to') });
+    }
+    return { nodes, links: own.links ? links : undefined, noun: own.noun };
+  }
   if (type === 'venn') {
     const nodes = (Array.isArray(record.subsets) ? record.subsets as { sets?: unknown; label?: unknown }[] : [])
       .flatMap(subset => Array.isArray(subset.sets) && subset.sets.length === 1 && typeof subset.sets[0] === 'string' ? [{ id: subset.sets[0], ...(typeof subset.label === 'string' ? { label: plain(subset.label) } : {}) }] : []);
@@ -90,7 +112,7 @@ function modelOf(type: string, parsed: unknown, svg: string): Model | undefined 
   return undefined;
 }
 
-const FAMILY_NAMES: Readonly<Record<string, string>> = { flowchart: 'flowchart', sankey: 'sankey diagram', venn: 'venn diagram' };
+const FAMILY_NAMES: Readonly<Record<string, string>> = { flowchart: 'flowchart', sankey: 'sankey diagram', venn: 'venn diagram', chord: 'chord diagram', pack: 'circle packing', arc: 'arc diagram', tilemap: 'tile map' };
 
 /**
  * Resolve a diagram's `highlight` against its drawing and mark it: the pele SVG with every node, link and set of a highlightable family
@@ -103,7 +125,7 @@ export function markDiagramHighlight(svg: string, type: string, parsed: unknown,
   const model = options.syntax === 'plantuml' ? undefined : modelOf(type, parsed, svg);
   if (!model) {
     const kind = options.syntax === 'plantuml' ? `A PlantUML ${type} diagram` : `A ${type} diagram`;
-    issues.push({ path: 'highlight', message: `${kind} takes no highlight, so it is drawn without one; highlight works on Mermaid flowcharts and graphs, DOT graphs, sankey and venn diagrams.` });
+    issues.push({ path: 'highlight', message: `${kind} takes no highlight, so it is drawn without one; highlight works on Mermaid flowcharts and graphs, DOT graphs, sankey, venn, chord, circle packing, arc and tile map diagrams.` });
     return { svg, marked: false, issues };
   }
   const ids = options.ids ?? {};
@@ -130,7 +152,7 @@ export function markDiagramHighlight(svg: string, type: string, parsed: unknown,
   const linkEntries = Array.isArray(highlight.links) ? highlight.links : [];
   linkEntries.forEach((entry, index) => {
     if (!model.links) {
-      issues.push({ path: `highlight.links.${index}`, message: `highlight names a link, and a ${FAMILY_NAMES[type]} has none (its sets are named in highlight.nodes); it highlights nothing` });
+      issues.push({ path: `highlight.links.${index}`, message: `highlight names a link, and a ${FAMILY_NAMES[type]} has none (its ${model.noun}s are named in highlight.nodes); it highlights nothing` });
       return;
     }
     const ends = diagramHighlightLink(entry);
@@ -211,6 +233,7 @@ function recolorInside(markup: string, kind: 'node' | 'edge', on: boolean): stri
 
 function markSvg(svg: string, type: string, nodes: Set<string>, links: Set<string>): string {
   const { accent, muted } = DIAGRAM_HIGHLIGHT_TOKENS;
+  if (Object.hasOwn(OWN_FAMILIES, type)) return markOwnFamily(svg, nodes, links);
   if (type === 'flowchart') {
     let out = '', at = 0;
     const groups = /<g class="(pele-node|pele-edge)(?=[\s"])[^"]*" data-id="([^"]*)"[^>]*>/g;
@@ -232,6 +255,34 @@ function markSvg(svg: string, type: string, nodes: Set<string>, links: Set<strin
     // A sankey band's fill is its gradient between the two node colors (url(#...) with a solid fallback): it becomes one solid color.
     const solid = part === 'link' ? tag.replace(/\sfill="url\([^)]*\)\s*([^"]*)"/, (_, fallback: string) => ` fill="${fallback}"`) : tag;
     return type === 'venn' ? recolorTag(solid, color, color) : recolorTag(solid, color, undefined);
+  });
+}
+
+/**
+ * Mark a drawing of OPF's own families: each part (a chord group, a circle, an arc node, a tile) and its text, each link (a chord ribbon's
+ * fill, an arc's stroke), and a circle packing's group label drawn in its group's color. The circle behind a whole packing keeps its
+ * surface unless it is named, as a drawing's background would.
+ */
+function markOwnFamily(svg: string, nodes: Set<string>, links: Set<string>): string {
+  const { accent, muted } = DIAGRAM_HIGHLIGHT_TOKENS;
+  let out = '', at = 0;
+  const groups = /<g class="(pele-node|pele-label)(?=[\s"])([^"]*)" data-id="([^"]*)"[^>]*>/g;
+  for (let match = groups.exec(svg); match; match = groups.exec(svg)) {
+    const end = elementEnd(svg, match.index, 'g');
+    if (end < 0) break;
+    const id = decodeXml(match[3]!), on = nodes.has(id), markup = svg.slice(match.index, end);
+    let marked = markup;
+    if (match[1] === 'pele-node') marked = !on && /\bpele-pack-root\b/.test(match[2]!) ? markup : recolorInside(markup, 'node', on);
+    // A label drawn in its part's series color follows the part: the highlight color, or the drawing's muted text.
+    else marked = markup.replace(/<text\b[^>]*\sfill="var\(--pele-series-[^"]*"[^>]*>/g, tag => on ? recolorTag(tag, accent, undefined) : tag.replace(/\sfill="[^"]*"/, ' fill="var(--_m)"'));
+    out += svg.slice(at, match.index) + marked;
+    at = end;
+    groups.lastIndex = end;
+  }
+  out += svg.slice(at);
+  return out.replace(/<path class="pele-(chord-ribbon|arc-link)"[^>]*>/g, (tag, part: string) => {
+    const color = links.has(decodeXml(/\sdata-id="([^"]*)"/.exec(tag)?.[1] ?? '')) ? accent : muted;
+    return part === 'chord-ribbon' ? recolorTag(tag, color, undefined) : recolorTag(tag, undefined, color);
   });
 }
 
