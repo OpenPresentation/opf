@@ -603,6 +603,8 @@ describe("the bundled sources", () => {
 		// bytes on the branch head fb802872e (CI), over 1,595,000; main at 542396f8e was under it. FR-15 documents a new part of the format
 		// (dynamic-composition.md about +7,600, the 0.38 migration +3,900, the schema reference +2,900, validate.md +2,500, the opf-layout
 		// skill +2,300), so the limit comes back to the 3% headroom over the head's bytes, rounded up to 1,000 bytes: 1,646,000.
+		// Re-checked for the icon chips (FR-12) on 2026-12-17 after the merge with origin/main 5d9f9d15e (FR-15, #1711): 1,616,498 exact bytes,
+		// under the limit, which stays.
 		assert.ok(bytes < 1_646_000, `${bytes} bytes of documentation`);
 	});
 });

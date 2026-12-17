@@ -119,6 +119,19 @@ const captionUnsupportedPayload: RuleText = (finding) => {
   };
 };
 
+const chipUnsupportedPayload: RuleText = (finding) => {
+  const type = text(params(finding).type) ?? match(finding.message, /; this payload is '(.+?)'/)?.[1];
+  return {
+    message: `${code("chip")} styles the icon chips of a list, a metric or a group; this block is ${type ? kindPhrase(type) : "none of them"}.`,
+    next: `remove ${code("chip")}, or put it on the list, metric or group whose icons it styles (a shape's icon takes ${code("iconColor")}).`,
+  };
+};
+
+const chipUnused: RuleText = () => ({
+  message: `This ${code("chip")} styles no icon: nothing under it has an ${code("icon")}.`,
+  next: `add ${code("icon")} to the entries, the metric or the group it should style, or remove the chip.`,
+});
+
 const imageOptionUnsupportedPayload: RuleText = (finding) => {
   const field = text(params(finding).field) ?? match(finding.message, /^(\w+) is only valid on an image (?:payload|or shape block)/)?.[1];
   const type = text(params(finding).type) ?? match(finding.message, /; this payload is '(.+?)'/)?.[1];
@@ -882,6 +895,7 @@ export const FORMAT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/cite-unsupported-location": citeUnsupportedLocation,
   "opf/caption-unsupported-payload": captionUnsupportedPayload,
   "opf/image-option-unsupported-payload": imageOptionUnsupportedPayload,
+  "opf/chip-unsupported-payload": chipUnsupportedPayload,
   "opf/image-placement-invalid": imagePlacementInvalid,
   "opf/align-unsupported-payload": alignUnsupportedPayload,
   "opf/run-align-ignored": runAlignIgnored,
@@ -928,6 +942,7 @@ export const FORMAT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/catalog-record-not-in-source": catalogRecordNotInSource,
   "opf/unused-reference": unusedReference,
   "opf/unused-dataset": unusedDataset,
+  "opf/chip-unused": chipUnused,
   "opf/icon-unknown": iconUnknown,
   "opf/icon-invalid": iconInvalid,
   "opf/unknown-beat": unknownBeat,

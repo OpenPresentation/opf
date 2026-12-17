@@ -159,7 +159,8 @@ for (const style of ['arabic', 'roman-upper', 'roman-lower', 'alpha-upper', 'alp
     if (style.startsWith('roman') || value <= 3999) assert.equal(nativeFormat(type, value), listNumbers([{text: 'x', start: value}], {style, suffix})[0].text, `${type} ${value}`);
   }
 }
-assert.equal(schemeNumbering('arabicPlain'), undefined);
+// FR-12: DrawingML's plain arabic scheme (no period) is OPF's `suffix: 'none'`; the other plain schemes have no OPF style.
+assert.deepEqual(schemeNumbering('arabicPlain'), {style: 'arabic', suffix: 'none'});
 assert.equal(schemeNumbering('hebrew2Minus'), undefined);
 
 // ---- importing a native list (no OPF tags): PowerPoint's own counting, unknown schemes, mixed lists -------------------
@@ -198,7 +199,11 @@ const para = (text, {level = 0, auto, bullet = 'char'} = {}) => `<a:p><a:pPr mar
 }
 {
   // Unknown schemes and mixed lists say so instead of guessing.
-  const unknown = await nativeDeck([para('a', {auto: {type: 'arabicPlain'}}), para('b', {auto: {type: 'arabicPlain'}})].join(''));
+  // FR-12: arabicPlain is OPF's `suffix: 'none'`, so it imports as itself; a Hebrew scheme has no OPF style and adapts.
+  const plain = await nativeDeck([para('a', {auto: {type: 'arabicPlain'}}), para('b', {auto: {type: 'arabicPlain'}})].join(''));
+  assert.deepEqual(plain.block.numbering, {suffix: 'none'});
+  assert.deepEqual(plain.diagnostics.filter(d => /numbering/.test(d.code)), []);
+  const unknown = await nativeDeck([para('a', {auto: {type: 'hebrew2Minus'}}), para('b', {auto: {type: 'hebrew2Minus'}})].join(''));
   assert.equal(unknown.block.numbering, 'arabic');
   assert.deepEqual(unknown.diagnostics.filter(d => /numbering/.test(d.code)).map(d => d.code), ['numbering-scheme-adapted']);
   const mixed = await nativeDeck([para('a', {auto: {type: 'arabicPeriod'}}), para('b'), para('c', {auto: {type: 'arabicPeriod'}})].join(''));

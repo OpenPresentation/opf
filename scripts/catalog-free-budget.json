@@ -1,7 +1,7 @@
 {
-  "description": "FA-21: gzip budget (bytes) of each catalog-free core entry, bundled by scripts/check-catalog-free.mjs (esbuild, browser ESM, minified, gzip level 9). The budget is the measured size plus 3% headroom; the content entries (examples, docs, repo-readme) have none. No entry carries catalog data: the pptx.gallery catalog is @openpresentation/gallery (RR-78). `measured` is the size when it was last updated.",
+  "description": "FA-21: gzip budget (bytes) of each catalog-free core entry, bundled by scripts/check-catalog-free.mjs (esbuild, browser ESM, minified, gzip level 9). The budget is the measured size plus 3% headroom; the content entries (examples, docs, repo-readme) have none. No entry carries catalog data: the pptx.gallery catalog is @openpresentation/gallery (RR-78). `measured` is the size when it was last updated. FR-12 (#1626, 2026-12-17, vetoable): after the merge with origin/main c52f4785d (#1711 named colors, #1712 relationship charts, #1715 error bars and stack offsets, #1718 stock and sunburst, #1720 diagram.highlight, #1721 diagram families, FR-15, DD-46), browser, format, precompiled, schema, schema-engine-precompiled, schemas carry FR-12's icon chips, number chips, styled bullets, icons on shapes and ground-aware chip colors on top of those and were over main's budgets; only those 6 were re-measured on the merged tree and set to their measured size plus 3%, rounded up to 1,000 bytes.",
   "entries": {
-    "browser": 748368,
+    "browser": 780000,
     "composition": 370609,
     "convert": 650466,
     "data": 24934,
@@ -10,16 +10,16 @@
     "diagram-engine-lazy": 11669,
     "diff": 6251,
     "font-policy": 16292,
-    "format": 89544,
+    "format": 95000,
     "ids": 633256,
     "markdown": 685214,
     "pagination": 636117,
     "patch": 630765,
-    "precompiled": 247206,
-    "schema": 119879,
+    "precompiled": 261000,
+    "schema": 126000,
     "schema-engine-ajv": 161661,
-    "schema-engine-precompiled": 247247,
-    "schemas": 115188,
+    "schema-engine-precompiled": 261000,
+    "schemas": 121000,
     "shape-catalog": 3784,
     "shape-engine-eager": 39068,
     "shape-engine-lazy": 141,
@@ -33,8 +33,8 @@
   },
   "measured": {
     "browser": {
-      "minified": 2227636,
-      "gzip": 726570
+      "minified": 2323755,
+      "gzip": 757002
     },
     "composition": {
       "minified": 981418,
@@ -77,8 +77,8 @@
       "gzip": 15817
     },
     "format": {
-      "minified": 295646,
-      "gzip": 86935
+      "minified": 324012,
+      "gzip": 91789
     },
     "ids": {
       "minified": 1810439,
@@ -97,28 +97,28 @@
       "gzip": 612393
     },
     "precompiled": {
-      "minified": 1514055,
-      "gzip": 240005
+      "minified": 1609666,
+      "gzip": 252509
     },
     "repo-readme": {
       "minified": 19039,
       "gzip": 6837
     },
     "schema": {
-      "minified": 408649,
-      "gzip": 116387
+      "minified": 438587,
+      "gzip": 121414
     },
     "schema-engine-ajv": {
       "minified": 545389,
       "gzip": 156952
     },
     "schema-engine-precompiled": {
-      "minified": 1514102,
-      "gzip": 240045
+      "minified": 1609713,
+      "gzip": 252537
     },
     "schemas": {
-      "minified": 396695,
-      "gzip": 111833
+      "minified": 426633,
+      "gzip": 116785
     },
     "shape-catalog": {
       "minified": 12018,
