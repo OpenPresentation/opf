@@ -548,14 +548,14 @@ test('writtenFor 0.37 keeps a deck value on the slides whose record now beats it
   // A 0.38 deck (no 0.37 key, no writtenFor, or writtenFor 0.38): untouched, and told once per key and value.
   const plain = deck([slideOn('numbers'), slideOn('metrics-beside')], { design: { align: 'center' } });
   for (const options of [{}, { writtenFor: '0.38' }]) assert.deepEqual(fix(plain, { catalogs: [gallery], ...options }).document, plain);
+  // One info finding per deck key and record, listing its slides: two records here, so two.
   const findings = validate(plain, { catalogs: [gallery], only: ['opf/design-precedence'] }).findings;
-  assert.equal(findings.length, 1);
-  assert.equal(findings[0].path, '/design/align');
-  assert.equal(findings[0].severity, 'info');
-  assert.equal(findings[0].message, "The deck's design.align \"center\" does not reach slides 1 and 2: their layouts `numbers` (\"start\") and `metrics-beside` (\"start\") set it. Since OPF 0.38 a layout record beats the deck and the theme.");
+  assert.equal(findings.length, 2);
+  assert.deepEqual(findings.map((entry) => [entry.path, entry.severity]), [['/design/align', 'info'], ['/design/align', 'info']]);
+  assert.equal(findings[0].message, "Layout `numbers` sets its own design.align (\"start\"), so the deck's design.align \"center\" does not reach slide 1. Write design.align on the slide to change it there.");
   assert.match(findings[0].help, /opf fix --written-for 0\.37/);
   assert.doesNotMatch(findings[0].message, /until/);
-  assert.deepEqual(findings[0].fixes.map((entry) => [entry.id, entry.safe, entry.changesDrawing, entry.patch]), [['keep-design-keys', false, true, [{ op: 'add', path: '/slides/0/design', value: { align: 'center' } }, { op: 'add', path: '/slides/1/design', value: { align: 'center' } }]]]);
+  assert.deepEqual(findings.map((finding) => finding.fixes.map((entry) => [entry.id, entry.safe, entry.changesDrawing, entry.patch])), [[['keep-design-keys', false, true, [{ op: 'add', path: '/slides/0/design', value: { align: 'center' } }]]], [['keep-design-keys', false, true, [{ op: 'add', path: '/slides/1/design', value: { align: 'center' } }]]]]);
   // A key only 0.37 wrote opens the gate without the flag.
   const marked = fix(deck([slideOn('numbers')], { design: { align: 'center', titleAlignment: 'center' } }), { catalogs: [gallery] });
   assert.deepEqual(marked.document.slides[0].design, { align: 'center' });

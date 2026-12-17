@@ -12,7 +12,7 @@ import {
 import type { RuleSlide, ValidationRule } from './rule-context.js';
 import { plainText, pointerOfDotted } from './rule-content.js';
 import { type Rec, rec } from './rule-design.js';
-import { type DesignOverride, designPrecedence as precedence, keepOperations } from './design-precedence.js';
+import { type DesignOverride, designPrecedence as precedence, keepOperations, LEGACY_PRECEDENCE_KEYS } from './design-precedence.js';
 import {
 	CENTERED_BODY_CHARACTERS,
 	CENTERED_BODY_LINES,
@@ -329,7 +329,10 @@ const layoutMonotony: ValidationRule = {
 };
 
 /** In report order: text-shrunk, display-title-ignored, centered-body, tight-spacing, layout-monotony. */
-/** OPF 0.38: a deck's or theme's design value that a layout record now overrides on some slides (design-precedence.ts), once per key and value. */
+/**
+ * OPF 0.38: a deck's or theme's design value that a layout record overrides on some slides (design-precedence.ts): one finding per key,
+ * value and record, listing its slides.
+ */
 const designPrecedence: ValidationRule = {
 	info: designPrecedenceRule,
 	run(context) {
@@ -340,27 +343,28 @@ const designPrecedence: ValidationRule = {
 		const slideOf = (index: number) => context.slides.find((entry) => entry.index === index);
 		const groups = new Map<string, DesignOverride[]>();
 		for (const entry of overrides) {
-			const id = JSON.stringify([entry.key, entry.from, entry.theme ?? '', entry.value]);
+			const id = JSON.stringify([entry.key, entry.from, entry.theme ?? '', entry.value, entry.layout]);
 			groups.set(id, [...(groups.get(id) ?? []), entry]);
 		}
 		const list = (items: readonly string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
 		const deckDesign = rec(rec(context.document).design);
 		for (const group of groups.values()) {
-			const { key, value, from, theme } = group[0]!, name = `design.${key}`, shown = JSON.stringify(value);
-			const slides = group.map((entry) => entry.slide), layouts = [...new Map(group.map((entry) => [entry.layout, entry.record])).entries()];
+			const { key, value, from, theme, layout, record } = group[0]!, name = `design.${key}`, shown = JSON.stringify(value);
+			const slides = group.map((entry) => entry.slide);
 			const where = slides.length === 1 ? `slide ${slides[0]! + 1}` : `slides ${list(slides.map((index) => String(index + 1)))}`;
-			const records = layouts.length === 1 ? `${slides.length === 1 ? 'its' : 'their'} layout \`${layouts[0]![0]}\` sets ${JSON.stringify(layouts[0]![1])}` : `their layouts ${list(layouts.map(([id, own]) => `\`${id}\` (${JSON.stringify(own)})`))} set it`;
-			const owner = from === 'deck' ? `The deck's ${name} ${shown}` : `Theme \`${theme}\`'s ${name} ${shown}`;
+			const owner = from === 'deck' ? `the deck's ${name} ${shown}` : `theme \`${theme}\`'s ${name} ${shown}`;
 			const flat = key === 'title.align' ? 'titleAlignment' : key === 'title.position' ? 'titlePosition' : undefined;
-			const path = from === 'theme' ? '/design/theme' : flat && deckDesign[flat] !== undefined ? `/design/${flat}` : `/design/${key.replace('.', '/')}`;
-			const patch = group.flatMap((entry) => keepOperations(context.document, entry.slide, { [entry.key]: entry.value }));
+			const path = from === 'theme' ? '/design/theme' : flat && deckDesign[flat] !== undefined ? `/design/${flat}` : `/design/${key.replaceAll('.', '/')}`;
+			const patch = group.flatMap((entry) => keepOperations(context.document, entry.slide, entry.keep));
 			const first = slideOf(slides[0]!);
+			// A 0.37 deck's value of a key whose winner 0.38 changed is kept by `opf fix --written-for 0.37`; the other keys are 0.38's.
+			const legacy = LEGACY_PRECEDENCE_KEYS.includes(key) ? ' A deck written for OPF 0.37 or earlier keeps every such value with `opf fix --written-for 0.37`.' : '';
 			context.report(designPrecedenceRule, {
 				path,
 				...(first ? { slide: first } : {}),
-				message: `${owner} does not reach ${where}: ${records}. Since OPF 0.38 a layout record beats the deck and the theme.`,
-				help: `To keep it there, write it on ${where} (the fix does). A deck written for OPF 0.37 or earlier keeps every such value with \`opf fix --written-for 0.37\`. To take the layout's value, nothing is needed.`,
-				measured: { key, from, slides: slides.map((index) => String(index + 1)).join(', '), layouts: layouts.map(([id]) => id).join(', ') },
+				message: `Layout \`${layout}\` sets its own ${name} (${JSON.stringify(record)}), so ${owner} does not reach ${where}. Write ${name} on ${slides.length === 1 ? 'the slide' : 'a slide'} to change it there.`,
+				help: `A layout record beats the deck and the theme (slide, layout record, deck, theme). The fix writes ${shown} on ${where}.${legacy} To take the layout's value, nothing is needed.`,
+				measured: { key, from, slides: slides.map((index) => String(index + 1)).join(', '), layouts: layout },
 				fixes: [{ id: 'keep-design-keys', title: `Write ${name} ${shown} on ${where}`, kind: 'patch' as const, safe: false, changesDrawing: true, patch }],
 			});
 		}

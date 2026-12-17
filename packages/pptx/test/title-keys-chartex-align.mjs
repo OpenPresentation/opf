@@ -4,7 +4,7 @@
 // align "start" would draw start. contentAlignment is a key only 0.37 wrote, so plain `opf fix` keeps the 0.37 drawing as
 // `opf fix --written-for 0.37` does (keep-design-keys: the deck's value written on those slides), and renames the deck's key to align. A
 // deck that already says align (the 0.38 spelling) is a 0.38 deck: `opf fix` leaves the new order, and validation reports the deck's align
-// once (opf/design-precedence, info). The fixture is read, never changed.
+// once per record that beats it (opf/design-precedence, info), listing that record's slides. The fixture is read, never changed.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gallery} from '@openpresentation/gallery';
@@ -54,16 +54,19 @@ assert.deepEqual(plainOld.document, kept.document);
 assert.deepEqual(keeps(plainOld).map(entry => entry.path), startPaths);
 assert.deepEqual(fix(plainOld.document, options).applied, []);
 
-// The 0.38 spelling (align "center"): plain `opf fix` leaves the new order, so those records draw start, and says so once (info).
+// The 0.38 spelling (align "center"): plain `opf fix` leaves the new order, so those records draw start, and says so once per record (info).
 const current = deck({fontScheme: 'calibri', align: 'center'});
 const left = fix(current, options);
 assert.deepEqual(keeps(left), []);
 assert.deepEqual(left.document.slides.map(slide => slide.design), current.slides.map(() => undefined));
 assert.deepEqual(drawn(left.document), ['center', ...aligned.map(id => gallery.layouts[id].design.align)]);
 const findings = validate(left.document, {catalogs: [gallery], only: ['opf/design-precedence']}).findings;
-assert.equal(findings.length, 1);
-assert.deepEqual([findings[0].path, findings[0].severity], ['/design/align', 'info']);
-assert.deepEqual(findings[0].fixes.map(entry => [entry.id, entry.safe, entry.changesDrawing]), [['keep-design-keys', false, true]]);
+const beaten = [...new Set(startPaths.map(entry => left.document.slides[Number(entry.split('/')[2])].layout))];
+assert.deepEqual(findings.map(finding => finding.measured.layouts).sort(), [...beaten].sort());
+for (const finding of findings) {
+  assert.deepEqual([finding.path, finding.severity], ['/design/align', 'info']);
+  assert.deepEqual(finding.fixes.map(entry => [entry.id, entry.safe, entry.changesDrawing]), [['keep-design-keys', false, true]]);
+}
 // A second run changes nothing either.
 const leftAgain = fix(left.document, options);
 assert.deepEqual(leftAgain.document, left.document);

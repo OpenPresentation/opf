@@ -156,8 +156,8 @@ for (const [name, svg, raster, aspect] of [['wide', wide, widePng, 2], ['tall', 
   const [finding, ...more] = validate(deck, {catalogs, only: ['opf/design-precedence']}).findings;
   assert.deepEqual(more, []);
   assert.deepEqual([finding.severity, finding.path], ['info', '/design/imageFit']);
-  assert.match(finding.message, /design\.imageFit "contain" does not reach slide 1: its layout `image` sets "auto"/);
-  assert.match(finding.help, /write it on slide 1/);
+  assert.equal(finding.message, 'Layout `image` sets its own design.imageFit ("auto"), so the deck\'s design.imageFit "contain" does not reach slide 1. Write design.imageFit on the slide to change it there.');
+  assert.match(finding.help, /The fix writes "contain" on slide 1/);
   assert.deepEqual(finding.fixes.map(item => [item.id, item.safe, item.patch]), [['keep-design-keys', false, [{op: 'add', path: '/slides/0/design', value: {imageFit: 'contain'}}]]]);
   checked++;
 }

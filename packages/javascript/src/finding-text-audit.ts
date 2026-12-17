@@ -6,6 +6,7 @@
  * prefers the structured data and reads the sentence with an anchored expression only for what has no other home; when the sentence is not the
  * expected shape it returns core's message kept (American spelling), never a guess.
  */
+import { LEGACY_PRECEDENCE_KEYS } from "./design-precedence.js";
 import type { Finding } from "./generated/types/finding.js";
 import { type RuleText, cap, code, isRecord, } from "./finding-text-util.js";
 import {
@@ -505,13 +506,15 @@ const openerStyleIgnored: RuleText = (finding) => ({
 
 // OPF 0.38: a deck's or theme's design value that layout records now override, or a slide the 0.37 keep step cannot decide.
 const designPrecedence: RuleText = (finding) => {
-  const key = measuredText(finding, "key"), slides = measuredText(finding, "slides"), layouts = measuredText(finding, "layouts");
-  if (key === undefined || slides === undefined || layouts === undefined) return undefined;
+  const key = measuredText(finding, "key"), slides = measuredText(finding, "slides"), layout = measuredText(finding, "layouts");
+  if (key === undefined || slides === undefined || layout === undefined) return undefined;
   const and = (items: readonly string[]) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
-  const owner = measuredText(finding, "from") === "theme" ? "The theme's" : "The deck's", many = slides.includes(","), ids = layouts.split(", ");
+  const owner = measuredText(finding, "from") === "theme" ? "the theme's" : "the deck's", many = slides.includes(",");
+  // One finding per key and record (rules-layout-findings.ts); a 0.37 deck keeps the keys whose winner 0.38 changed with --written-for 0.37.
+  const legacy = LEGACY_PRECEDENCE_KEYS.includes(key) ? `; for a deck written for OPF 0.37, run ${code("opf fix --written-for 0.37")}` : "";
   return {
-    message: `${owner} ${code(`design.${key}`)} does not reach slide${many ? "s" : ""} ${and(slides.split(", "))}: ${many ? "their" : "its"} layout${ids.length > 1 ? "s" : ""} ${and(ids.map((id) => code(id)))} set${ids.length > 1 || many ? "" : "s"} it, and a layout beats the deck since OPF 0.38.`,
-    next: `write it on those slides to keep it there, or leave it to take the layout's value; for a deck written for OPF 0.37, run ${code("opf fix --written-for 0.37")}.`,
+    message: `Layout ${code(layout)} sets its own ${code(`design.${key}`)}, so ${owner} does not reach slide${many ? "s" : ""} ${and(slides.split(", "))}.`,
+    next: `write it on ${many ? "a slide" : "the slide"} to change it there, or leave it to take the layout's value${legacy}.`,
   };
 };
 

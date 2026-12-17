@@ -8,7 +8,7 @@
 // fixed. A fix that is not marked safe, and a `focus` fix, is never applied; its finding stays in `findings`. Each applied fix says
 // whether it can change how a slide draws (`changesDrawing`): `fix` brings a deck to the 0.35 form, and the 0.35 engine draws it. The input
 // is never changed.
-import { designPrecedence, keepOperations, keepsLegacyOrder, precedenceJson, type UnresolvedDesign } from "./design-precedence.js";
+import { designPrecedence, keepOperations, keepsLegacyOrder, LEGACY_PRECEDENCE_KEYS, precedenceJson, type UnresolvedDesign } from "./design-precedence.js";
 import type { Finding, FindingFix, JsonPatchOperation } from "./generated/types/finding.js";
 import { OPFPatchError, applyPatch, documentHash, parsePointer } from "./patch.js";
 import type { Presentation } from "./types.js";
@@ -196,13 +196,15 @@ export function fix(document: unknown, options: FixOptions = {}): FixResult {
 	// OPF 0.38: a deck written for 0.37 keeps its deck and theme design values where a layout record now sets the key (design-precedence.ts),
 	// once, on the deck as written, before any key moves: one applied fix per kept value (round 1, opf/design-precedence).
 	if (keepsLegacyOrder(working, writtenFor)) {
-		const { overrides, unresolved } = designPrecedence(working, validateOptions.catalogs !== undefined ? { catalogs: validateOptions.catalogs } : {});
-		manual = manualSteps(working, unresolved);
+		const found = designPrecedence(working, validateOptions.catalogs !== undefined ? { catalogs: validateOptions.catalogs } : {});
+		manual = manualSteps(working, found.unresolved);
+		// Only the keys whose winner 0.38 changed against 0.37 (LEGACY_PRECEDENCE_KEYS); validation reports the others.
+		const overrides = found.overrides.filter((item) => LEGACY_PRECEDENCE_KEYS.includes(item.key));
 		for (const entry of overrides) {
-			const patch = keepOperations(working, entry.slide, { [entry.key]: entry.value });
+			const patch = keepOperations(working, entry.slide, entry.keep);
 			working = applyPatch(working, patch);
 			const from = entry.from === "deck" ? "the deck's" : `theme "${entry.theme}"'s`;
-			applied.push({ round: 1, ruleId: "opf/design-precedence", path: `/slides/${entry.slide}/design/${entry.key.replace(".", "/")}`, fix: "keep-design-keys", title: `Keep ${from} design.${entry.key} ${JSON.stringify(entry.value)} on slide ${entry.slide + 1} (its layout "${entry.layout}" sets ${JSON.stringify(entry.record)})`, changesDrawing: true, patch });
+			applied.push({ round: 1, ruleId: "opf/design-precedence", path: `/slides/${entry.slide}/design/${entry.key.replaceAll(".", "/")}`, fix: "keep-design-keys", title: `Keep ${from} design.${entry.key} ${JSON.stringify(entry.value)} on slide ${entry.slide + 1} (its layout "${entry.layout}" sets ${JSON.stringify(entry.record)})`, changesDrawing: true, patch });
 		}
 		if (overrides.length) {
 			rounds = 1;
