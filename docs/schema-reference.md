@@ -1268,6 +1268,22 @@ _No named properties._
 | `source` | yes | `string` | The diagram source. With syntax 'mermaid' (the default) it is Mermaid 12.1 text whose first line names the diagram type (flowchart, sequenceDiagram, classDiagram, stateDiagram-v2, erDiagram, gantt, pie, mindmap, timel... |
 | `syntax` | no | `enum:mermaid \| dot \| plantuml` | The language of 'source': 'mermaid' (Mermaid 12.1, the default), 'dot' (Graphviz DOT, drawn with the layered layout) or 'plantuml' (PlantUML, drawn as the Mermaid family of the same kind). OPF reads all three itself;... |
 | `alt` | no | `string` | Text alternative that says what the diagram shows. Exported as the description of the native shape group or picture. Without it, engines derive one from the diagram's labels. |
+| `highlight` | no | `ref:DiagramHighlight` | Optional emphasis, the diagram form of chart.highlight: the nodes, links and sets that carry the message are drawn in the highlight color and every other node, link and set in the muted color, so the story stands out... |
+
+
+### DiagramHighlight
+
+- Type: `object`
+- Required fields: none
+- Purpose: Which nodes, links and sets a diagram emphasizes, and optionally in which colors. A highlighted node takes the highlight color as its fill and outline, a highlighted connector or flow band as its line or fill; every other node, connector, band and set takes the muted color. Node labels keep 4.5:1 on their fill (the slide's text color, else the scheme's light or dark text). Mermaid style and classDef fill and stroke colors give way to the highlight. Group boxes (subgraphs, clusters) and connec...
+- Conditional requirement: `nodes` or `links`
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `nodes` | no | `array<string>` | Nodes to highlight, each by its id (the Mermaid id, the DOT node name, the sankey node name, the venn set id, the chord group, circle, arc node or tile name) or by its label text as drawn (every node with that label).... |
+| `links` | no | `array<anyOf:string / object>` | Links to highlight: a flowchart's or graph's connectors, a sankey's flow bands, a chord diagram's ribbons and an arc diagram's arcs, each as { "from", "to" } or the string "from->to". Every link between the two nodes... |
+| `color` | no | `ref:ColorRef` | The color of the highlighted parts, drawn as written, alpha included. Absent, or a value that cannot be resolved: the scheme's 'highlight' named color (Accent 1 unless the scheme names another), kept at 3:1 against wh... |
+| `mutedColor` | no | `ref:ColorRef` | The color of every part that is not highlighted, drawn as written, alpha included. Absent, or a value that cannot be resolved: the scheme's own 'muted' named color when it sets one, else the muted default: what the di... |
 
 
 ### Timeline
@@ -1438,7 +1454,7 @@ _No named properties._
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `type` | yes | `enum:100pct-stacked-area \| 100pct-stacked-bar \| 100pct-stacked-column \| area \| bar \| box-and-whisker \| bullet \| column \| combo \| doughnut \| filled-radar \| funnel \| histogram \| line \| line-with-markers \| pareto \| pie \| radar \| radar-with-markers \| scatter \| stacked-area \| stacked-bar \| stacked-column \| stacked-line \| stacked-line-with-markers \| treemap \| waterfall \| world` | Chart type, an engine vocabulary validated directly (no catalog lookup): the chart types OPF supports natively in its preview and PPTX export, plus 'combo' (clustered columns with line series, see 'line' and 'secondar... |
+| `type` | yes | `enum:100pct-stacked-area \| 100pct-stacked-bar \| 100pct-stacked-column \| area \| bar \| box-and-whisker \| bubble \| bullet \| column \| combo \| doughnut \| filled-radar \| funnel \| histogram \| line \| line-with-markers \| pareto \| pie \| radar \| radar-with-markers \| scatter \| scatter-lines \| scatter-lines-with-markers \| stacked-area \| stacked-bar \| stacked-column \| stacked-line \| stacked-line-with-markers \| stock \| sunburst \| treemap \| waterfall \| world` | Chart type, an engine vocabulary validated directly (no catalog lookup): the chart types OPF supports natively in its preview and PPTX export, plus 'combo' (clustered columns with line series, see 'line' and 'secondar... |
 | `data` | yes | `oneOf:ref:ChartData / ref:DatasetRef` | Chart data. Inline data uses a tabular columns/rows shape; renderers convert rows to chart series internally. A DatasetRef ({ "dataset": "<id>" }) plots a top-level dataset instead. Data from a spreadsheet or file is... |
 | `mapping` | no | `ref:ChartMapping` | Optional series mapping by column name: which column is the category, which is the X column of a scatter chart, and which columns are plotted, in order. Absent keeps the positional rule (first column the category, the... |
 | `lineSeries` | no | `array<string>` | Combo charts only (type 'combo'): the plotted series, by column name, that are drawn as lines with markers; every other plotted series is drawn as clustered columns. Absent: the last plotted series is the line. A comb... |
@@ -1453,6 +1469,34 @@ _No named properties._
 | `colorBy` | no | `enum:series \| category` | What one color stands for. 'series' (the default for every type that has series): each series takes one color, every mark of it alike. 'category': a column or bar chart of one series colors each category's bar with it... |
 | `colorContrast` | no | `enum:as-written \| adjust` | What the engines do with an authored color ('colors', 'highlight.color') that has under 3:1 contrast against what the chart stands on: the card it sits in, else the slide background under it. 'as-written' (the default... |
 | `highlight` | no | `ref:ChartHighlight` | Optional emphasis: the series and/or categories that carry the message. The engines draw the highlighted marks in the deck's primary (accent) color and every other mark in a muted neutral derived from the theme (a lig... |
+| `errorBars` | no | `array<ref:ChartErrorBars>` | Optional error bars: a line from each point of a series to an amount above and below it (or, on an XY chart, to its left and right), drawn under the series' marks. Use them for a margin of error or a range, and, with... |
+
+
+### ChartErrorBars
+
+- Type: `object`
+- Required fields: none
+- Purpose: The error bars of one series: how far each bar reaches on its plus side (up, or right on an XY chart's X direction) and its minus side, and how it is drawn. At least one of 'plus' and 'minus' is given; an absent 'minus' is the same as 'plus', so { "plus": 2 } draws two units either way. To draw one side only, set the other to 0.
+- Conditional requirement: `plus` or `minus`
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `series` | no | `string` | The plotted series (value column, by name) the bars belong to. Default: the first plotted series. A name that is not a column is a 'chart-mapping-unknown-column' error; a column that is not plotted as a series draws n... |
+| `direction` | no | `enum:y \| x` | 'y': the bars run along the value axis (up and down on a column or line chart, left and right on a bar chart, up and down on an XY chart). 'x': on an XY chart (scatter, scatter-lines, scatter-lines-with-markers, bubbl... |
+| `plus` | no | `ref:ChartErrorAmount` | How far each bar reaches on the plus side. Absent: no plus bar (0). |
+| `minus` | no | `ref:ChartErrorAmount` | How far each bar reaches on the minus side. Absent: the same amount as 'plus'. |
+| `endCap` | no | `boolean` | True draws a short cap across each end of a bar (the classic error bar); false draws the bare line (a lollipop's stick). |
+| `color` | no | `ref:ColorRef` | The color of the bars. Absent: the chart's muted gray (on a light chart, the text color at 33.5% lightness, written to PowerPoint as the theme's text color with that lightness, so a theme change recolors it), or the h... |
+| `width` | no | `number` | The line width of the bars, in points. |
+
+
+### ChartErrorAmount
+
+- Type: `oneOf:number / object / object`
+- Required fields: none
+- Purpose: How far an error bar reaches from its point: a fixed amount in the axis' units, a percent of each point's value (of its X value for a bar in the X direction), or each row's amount from a data column. The column named in { "column": ... } is not plotted as a series (it is left out of the default series; naming it in 'mapping.series' drops it there with a 'chart-mapping-adapted' warning). A name that is not a column is a 'chart-mapping-unknown-column' error; a cell that is not a number draws no...
+
+_No named properties._
 
 
 ### ChartAxisTitles
@@ -1478,9 +1522,10 @@ _No named properties._
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `series` | no | `array<string>` | Series (value columns) to highlight: all marks of each named series. A name that is not a column is a 'chart-highlight-unknown-name' error; a column that is not plotted as a series (the category or X column, or one ma... |
-| `categories` | no | `array<string>` | Categories (row labels) to highlight: the marks of each named category (a column or bar of every series, a line's points, a pie or doughnut slice). A label no row has is a 'chart-highlight-unknown-name' error. |
+| `categories` | no | `array<string>` | Categories (row labels) to highlight: the marks of each named category (a column or bar of every series, a line's points, a scatter point or bubble, a pie or doughnut slice). A label no row has is a 'chart-highlight-u... |
 | `color` | no | `ref:ColorRef` | The color of the highlighted marks, drawn as written (see the chart's 'colorContrast'), alpha included. Absent, or a value that cannot be resolved (opf/chart-color-unresolved): the deck's primary color, kept at 3:1 ag... |
 | `mutedColor` | no | `ref:ColorRef` | The color of every mark that is not highlighted, drawn as written, alpha included; under 1.6:1 against what the chart stands on, the validator warns (opf/chart-color-contrast). Absent, or a value that cannot be resolv... |
+| `labels` | no | `boolean` | Scatter, scatter-lines and bubble charts: true labels the highlighted marks, and only those, in the highlight color, as a chart that names the points its story is about. 'dataLabels' still sets the content, position a... |
 
 
 ### ChartDataLabels
@@ -1824,8 +1869,11 @@ _No named properties._
 | --- | --- | --- | --- |
 | `category` | no | `string` | The label (category) column. Default: the first column. |
 | `x` | no | `string` | The X column of an XY (scatter) chart. Default: the second column (the first, when the category is the second column), and only when there are three or more columns: with two, the second column is the one series, plot... |
-| `series` | no | `array<string>` | The plotted columns, in order. Default: every column that is not the category or the X column (or, on a bullet chart, the target column). |
+| `series` | no | `array<string>` | The plotted columns, in order. Default: every column that is not the category or the X column (or, on a bullet chart, the target column; on a bubble chart, the size column; on a stacked chart, the offset column), nor... |
 | `target` | no | `string` | Bullet charts: the column that holds each category's target, drawn as a tick across the bar. An unknown name is a 'chart-mapping-unknown-column' error. On other chart types it is ignored with a 'chart-mapping-adapted'... |
+| `size` | no | `string` | Bubble charts: the column that holds each point's size, drawn as the bubble's area. Default: the last column when the chart has four or more columns (point name, X, Y and size); with fewer, every bubble is drawn at on... |
+| `offset` | no | `string` | Stacked area, stacked column and stacked bar charts: the column that lifts the stack. It is the first layer of the stack and is drawn invisible (no fill, no line, no label, no legend entry, no highlight, and it takes... |
+| `levels` | no | `array<string>` | Sunburst charts: the hierarchy columns below the category column, in order from the inner rings outwards. The category column is the innermost ring and each level one ring further out; a row whose cell is empty at a l... |
 
 
 ### ChartDataCell

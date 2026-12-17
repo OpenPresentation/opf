@@ -4444,7 +4444,7 @@
         "source": {
           "type": "string",
           "minLength": 1,
-          "description": "The diagram source. With syntax 'mermaid' (the default) it is Mermaid 12.1 text whose first line names the diagram type (flowchart, sequenceDiagram, classDiagram, stateDiagram-v2, erDiagram, gantt, pie, mindmap, timeline, journey, quadrantChart, xychart, sankey, gitGraph, C4Context, block, architecture-beta, kanban, packet, radar-beta, treemap, venn-beta, ishikawa, requirementDiagram and the other built-in families; ZenUML is not supported). Mermaid themes, colors in themeVariables and click callbacks are ignored: the deck's design decides the colors and fonts. With syntax 'dot' it is one Graphviz DOT graph (graph or digraph), laid out in layers as Graphviz's dot engine does: rankdir, node shapes, edge styles, arrowheads, labels and subgraph cluster_* groups are drawn; colors, fonts, sizes and positions are the deck's; a graph whose layout attribute names another engine (neato, fdp, sfdp, circo, twopi, osage, patchwork) is not drawn. With syntax 'plantuml' it is one PlantUML diagram from @startuml (or @startmindmap, @startgantt) to its @end line: sequence, class, state, activity (the current syntax), use case, component and deployment diagrams, mind maps and gantt charts are drawn as the Mermaid family of the same kind; other PlantUML diagrams, the legacy activity syntax and the preprocessor are not drawn, and skinparam, themes and colors are ignored.",
+          "description": "The diagram source. With syntax 'mermaid' (the default) it is Mermaid 12.1 text whose first line names the diagram type (flowchart, sequenceDiagram, classDiagram, stateDiagram-v2, erDiagram, gantt, pie, mindmap, timeline, journey, quadrantChart, xychart, sankey, gitGraph, C4Context, block, architecture-beta, kanban, packet, radar-beta, treemap, venn-beta, ishikawa, requirementDiagram and the other built-in families; ZenUML is not supported). Four more families are read and laid out by OPF itself, named on the first line: chord-beta (rows source,target,value), pack-beta (circle packing: quoted names, nested by indent, leaves with ': value'), arc-beta (an optional 'nodes A, B, C' line, then rows source,target[,value]) and tilemap-beta (rows label,column,row[,value] on a grid, shaded by value when values are given). Mermaid themes, colors in themeVariables and click callbacks are ignored: the deck's design decides the colors and fonts. With syntax 'dot' it is one Graphviz DOT graph (graph or digraph), laid out in layers as Graphviz's dot engine does: rankdir, node shapes, edge styles, arrowheads, labels and subgraph cluster_* groups are drawn; colors, fonts, sizes and positions are the deck's; a graph whose layout attribute names another engine (neato, fdp, sfdp, circo, twopi, osage, patchwork) is not drawn. With syntax 'plantuml' it is one PlantUML diagram from @startuml (or @startmindmap, @startgantt) to its @end line: sequence, class, state, activity (the current syntax), use case, component and deployment diagrams, mind maps and gantt charts are drawn as the Mermaid family of the same kind; other PlantUML diagrams, the legacy activity syntax and the preprocessor are not drawn, and skinparam, themes and colors are ignored.",
           "examples": ["flowchart LR\n  A[Idea] --> B[Prototype] --> C[Launch]", "mindmap\n  root((Strategy))\n    Growth\n    Efficiency\n    People", "digraph {\n  rankdir=LR\n  Idea -> Prototype -> Launch\n}", "@startuml\nAlice -> Bob : hello\n@enduml"]
         },
         "syntax": {
@@ -4457,8 +4457,57 @@
           "type": "string",
           "description": "Text alternative that says what the diagram shows. Exported as the description of the native shape group or picture. Without it, engines derive one from the diagram's labels.",
           "examples": ["Ideas move from brief to approval; approved work is built, rejected work returns to the brief."]
+        },
+        "highlight": {
+          "$ref": "#/$defs/DiagramHighlight",
+          "description": "Optional emphasis, the diagram form of chart.highlight: the nodes, links and sets that carry the message are drawn in the highlight color and every other node, link and set in the muted color, so the story stands out from its context. Absent keeps today's drawing exactly. Supported on Mermaid flowcharts and graphs (nodes and their connectors), DOT graphs, sankey diagrams (nodes and flow bands; an alluvial flow is written as a sankey), venn diagrams (sets), and OPF's chord (groups and ribbons), circle packing (circles), arc (nodes and arcs) and tile map (tiles) diagrams. Any other family, and a PlantUML diagram, is drawn without it and reports 'diagram-highlight-adapted'. Drawn alike in the preview, the PPTX picture and the native PPTX shapes; PPTX import restores it from OPF provenance."
         }
       }
+    },
+    "DiagramHighlight": {
+      "type": "object",
+      "additionalProperties": false,
+      "anyOf": [{ "required": ["nodes"] }, { "required": ["links"] }],
+      "description": "Which nodes, links and sets a diagram emphasizes, and optionally in which colors. A highlighted node takes the highlight color as its fill and outline, a highlighted connector or flow band as its line or fill; every other node, connector, band and set takes the muted color. Node labels keep 4.5:1 on their fill (the slide's text color, else the scheme's light or dark text). Mermaid style and classDef fill and stroke colors give way to the highlight. Group boxes (subgraphs, clusters) and connector labels keep their colors. Empty lists highlight nothing: every part is muted. A name or link that matches nothing in the diagram highlights nothing and reports 'diagram-highlight-adapted' (a warning) at its entry.",
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true,
+          "description": "Nodes to highlight, each by its id (the Mermaid id, the DOT node name, the sankey node name, the venn set id, the chord group, circle, arc node or tile name) or by its label text as drawn (every node with that label). In a venn diagram these name sets; an overlap is not a set.",
+          "examples": [["Plan", "Ship"], ["Grid"]]
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              { "type": "string", "pattern": "^.+->.+$", "description": "A link written \"from->to\", each end a node id or label." },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["from", "to"],
+                "properties": {
+                  "from": { "type": "string", "minLength": 1, "description": "The node the link starts at: an id or label." },
+                  "to": { "type": "string", "minLength": 1, "description": "The node the link ends at: an id or label." }
+                }
+              }
+            ]
+          },
+          "description": "Links to highlight: a flowchart's or graph's connectors, a sankey's flow bands, a chord diagram's ribbons and an arc diagram's arcs, each as { \"from\", \"to\" } or the string \"from->to\". Every link between the two nodes is highlighted. A link written the other way matches a connector drawn the other way when none runs as written (an undirected graph, a DOT edge with dir=back). A venn diagram, a circle packing and a tile map have no links.",
+          "examples": [["Solar->Grid", { "from": "Grid", "to": "Homes" }]]
+        },
+        "color": {
+          "$ref": "#/$defs/ColorRef",
+          "description": "The color of the highlighted parts, drawn as written, alpha included. Absent, or a value that cannot be resolved: the scheme's 'highlight' named color (Accent 1 unless the scheme names another), kept at 3:1 against what the diagram stands on, as chart.highlight draws it.",
+          "examples": ["highlight", "#C2410C"]
+        },
+        "mutedColor": {
+          "$ref": "#/$defs/ColorRef",
+          "description": "The color of every part that is not highlighted, drawn as written, alpha included. Absent, or a value that cannot be resolved: the scheme's own 'muted' named color when it sets one, else the muted default: what the diagram stands on mixed 30% of the way towards the text color (at least 1.6:1 against it), as chart.highlight draws it.",
+          "examples": ["muted", "#C4C0BC"]
+        }
+      },
+      "examples": [{ "nodes": ["Ship"], "links": ["Build->Ship"] }, { "links": [{ "from": "Solar", "to": "Grid" }], "color": "accent2" }, { "nodes": ["A"], "mutedColor": "#D4D4D4" }]
     },
     "Timeline": {
       "description": "Timeline content. An array is shorthand for { \"events\": value }; object form carries optional name and description metadata.",
@@ -4972,8 +5021,8 @@
       "properties": {
         "type": {
           "type": "string",
-          "enum": ["100pct-stacked-area", "100pct-stacked-bar", "100pct-stacked-column", "area", "bar", "box-and-whisker", "bullet", "column", "combo", "doughnut", "filled-radar", "funnel", "histogram", "line", "line-with-markers", "pareto", "pie", "radar", "radar-with-markers", "scatter", "stacked-area", "stacked-bar", "stacked-column", "stacked-line", "stacked-line-with-markers", "treemap", "waterfall", "world"],
-          "description": "Chart type, an engine vocabulary validated directly (no catalog lookup): the chart types OPF supports natively in its preview and PPTX export, plus 'combo' (clustered columns with line series, see 'line' and 'secondaryAxis') and 'bullet' (one thin horizontal bar per category against its target tick, over the chart's bands; see 'mapping.target' and 'bands'). Each engine maps a type to its own chart model; labels and picker groups are catalog display metadata.",
+          "enum": ["100pct-stacked-area", "100pct-stacked-bar", "100pct-stacked-column", "area", "bar", "box-and-whisker", "bubble", "bullet", "column", "combo", "doughnut", "filled-radar", "funnel", "histogram", "line", "line-with-markers", "pareto", "pie", "radar", "radar-with-markers", "scatter", "scatter-lines", "scatter-lines-with-markers", "stacked-area", "stacked-bar", "stacked-column", "stacked-line", "stacked-line-with-markers", "stock", "sunburst", "treemap", "waterfall", "world"],
+          "description": "Chart type, an engine vocabulary validated directly (no catalog lookup): the chart types OPF supports natively in its preview and PPTX export, plus 'combo' (clustered columns with line series, see 'line' and 'secondaryAxis') and 'bullet' (one thin horizontal bar per category against its target tick, over the chart's bands; see 'mapping.target' and 'bands'); 'scatter-lines' and 'scatter-lines-with-markers' (an XY chart whose points are joined in row order, for a connected scatter or a step line) and 'bubble' (an XY chart whose points are bubbles sized by 'mapping.size'); 'stock' (open-high-low-close candlesticks: one period per row, its four value columns open, high, low and close in that order) and 'sunburst' (concentric rings of a hierarchy, innermost level at the center: the category column and the level columns after it, see 'mapping.levels', with one value column, as a treemap). Each engine maps a type to its own chart model; labels and picker groups are catalog display metadata.",
           "examples": ["column", "bar", "line", "pie", "doughnut", "area", "scatter", "radar", "waterfall", "funnel", "treemap", "stacked-column", "combo"]
         },
         "data": {
@@ -5060,9 +5109,82 @@
         },
         "highlight": {
           "$ref": "#/$defs/ChartHighlight",
-          "description": "Optional emphasis: the series and/or categories that carry the message. The engines draw the highlighted marks in the deck's primary (accent) color and every other mark in a muted neutral derived from the theme (a light gray on a light chart panel, a dim gray on a dark one), unless 'color' and 'mutedColor' name them. A mark is highlighted when its series OR its category is named. Absent keeps today's colors exactly. Supported on column, bar and line charts (series and categories; on a line a category highlight marks that category's points), pie and doughnut charts (categories, one per slice), and area, scatter and radar charts (series); the histogram, pareto, waterfall, funnel, treemap, box-and-whisker, world and combo constructs drop the option with a 'chart-option-adapted' diagnostic, as does a part the type cannot highlight. A name that matches no column or row label is a 'chart-highlight-unknown-name' error."
+          "description": "Optional emphasis: the series and/or categories that carry the message. The engines draw the highlighted marks in the deck's primary (accent) color and every other mark in a muted neutral derived from the theme (a light gray on a light chart panel, a dim gray on a dark one), unless 'color' and 'mutedColor' name them. A mark is highlighted when its series OR its category is named. Absent keeps today's colors exactly. Supported on column, bar and line charts (series and categories; on a line a category highlight marks that category's points), pie and doughnut charts (categories, one per slice), scatter, scatter-lines and bubble charts (series and categories; a category is a point's row), stock charts (categories: the highlighted periods keep their up or down color and the others take the muted color; the PowerPoint export cannot color single up or down bars and keeps their up and down colors with a 'chart-option-adapted' warning), sunburst charts (categories: a branch or leaf label at any level; the named segments and everything below them take the highlight color, the rest the muted color), and area and radar charts (series); the histogram, pareto, waterfall, funnel, treemap, box-and-whisker, world and combo constructs drop the option with a 'chart-option-adapted' diagnostic, as does a part the type cannot highlight. A name that matches no column or row label is a 'chart-highlight-unknown-name' error."
+        },
+        "errorBars": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ChartErrorBars" },
+          "minItems": 1,
+          "maxItems": 8,
+          "description": "Optional error bars: a line from each point of a series to an amount above and below it (or, on an XY chart, to its left and right), drawn under the series' marks. Use them for a margin of error or a range, and, with { \"direction\": \"x\", \"plus\": 0, \"minus\": { \"percent\": 100 }, \"endCap\": false } on a scatter chart, for the stick of a lollipop (dot plot) that runs from each point to zero. Supported on the column, bar, line, line-with-markers, scatter, scatter-lines, scatter-lines-with-markers and bubble types; on any other type the list is ignored with a 'chart-option-adapted' warning. One entry per series and direction: a second entry for the same series and direction is ignored with a 'chart-mapping-adapted' warning. The PowerPoint export writes native error bars (c:errBars), which stay editable there.",
+          "examples": [[{ "plus": { "column": "Margin" } }], [{ "direction": "x", "plus": 0, "minus": { "percent": 100 }, "endCap": false }]]
         }
       }
+    },
+    "ChartErrorBars": {
+      "type": "object",
+      "additionalProperties": false,
+      "anyOf": [{ "required": ["plus"] }, { "required": ["minus"] }],
+      "description": "The error bars of one series: how far each bar reaches on its plus side (up, or right on an XY chart's X direction) and its minus side, and how it is drawn. At least one of 'plus' and 'minus' is given; an absent 'minus' is the same as 'plus', so { \"plus\": 2 } draws two units either way. To draw one side only, set the other to 0.",
+      "properties": {
+        "series": {
+          "type": "string",
+          "description": "The plotted series (value column, by name) the bars belong to. Default: the first plotted series. A name that is not a column is a 'chart-mapping-unknown-column' error; a column that is not plotted as a series draws no bars and is a 'chart-mapping-adapted' warning.",
+          "examples": ["Score"]
+        },
+        "direction": {
+          "type": "string",
+          "enum": ["y", "x"],
+          "default": "y",
+          "description": "'y': the bars run along the value axis (up and down on a column or line chart, left and right on a bar chart, up and down on an XY chart). 'x': on an XY chart (scatter, scatter-lines, scatter-lines-with-markers, bubble), the bars run along the X axis, right (plus) and left (minus) of each point; on any other type it is drawn as 'y' with a 'chart-option-adapted' warning."
+        },
+        "plus": {
+          "$ref": "#/$defs/ChartErrorAmount",
+          "description": "How far each bar reaches on the plus side. Absent: no plus bar (0)."
+        },
+        "minus": {
+          "$ref": "#/$defs/ChartErrorAmount",
+          "description": "How far each bar reaches on the minus side. Absent: the same amount as 'plus'."
+        },
+        "endCap": {
+          "type": "boolean",
+          "default": true,
+          "description": "True draws a short cap across each end of a bar (the classic error bar); false draws the bare line (a lollipop's stick)."
+        },
+        "color": {
+          "$ref": "#/$defs/ColorRef",
+          "description": "The color of the bars. Absent: the chart's muted gray (on a light chart, the text color at 33.5% lightness, written to PowerPoint as the theme's text color with that lightness, so a theme change recolors it), or the highlight color when 'chart.highlight' names the series, or 'highlight.mutedColor' when the chart's highlight sets one.",
+          "examples": ["accent2", "#8C8C8C"]
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 20,
+          "default": 1.5,
+          "description": "The line width of the bars, in points.",
+          "examples": [2.5]
+        }
+      },
+      "examples": [{ "plus": { "column": "Margin" }, "width": 2.5 }, { "series": "Share", "direction": "x", "plus": 0, "minus": { "percent": 100 }, "endCap": false }]
+    },
+    "ChartErrorAmount": {
+      "description": "How far an error bar reaches from its point: a fixed amount in the axis' units, a percent of each point's value (of its X value for a bar in the X direction), or each row's amount from a data column. The column named in { \"column\": ... } is not plotted as a series (it is left out of the default series; naming it in 'mapping.series' drops it there with a 'chart-mapping-adapted' warning). A name that is not a column is a 'chart-mapping-unknown-column' error; a cell that is not a number draws no bar on that side in its row.",
+      "oneOf": [
+        { "type": "number", "minimum": 0, "description": "A fixed amount, in the units of the axis the bar runs along." },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["percent"],
+          "properties": { "percent": { "type": "number", "minimum": 0, "description": "A percent of each point's value (100 reaches zero)." } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["column"],
+          "properties": { "column": { "type": "string", "description": "The data column (by name) that holds each row's amount." } }
+        }
+      ],
+      "examples": [2, { "percent": 100 }, { "column": "Margin" }]
     },
     "ChartAxisTitles": {
       "type": "object",
@@ -5103,7 +5225,7 @@
           "type": "array",
           "items": { "type": "string" },
           "uniqueItems": true,
-          "description": "Categories (row labels) to highlight: the marks of each named category (a column or bar of every series, a line's points, a pie or doughnut slice). A label no row has is a 'chart-highlight-unknown-name' error.",
+          "description": "Categories (row labels) to highlight: the marks of each named category (a column or bar of every series, a line's points, a scatter point or bubble, a pie or doughnut slice). A label no row has is a 'chart-highlight-unknown-name' error.",
           "examples": [["Q3"]]
         },
         "color": {
@@ -5115,6 +5237,11 @@
           "$ref": "#/$defs/ColorRef",
           "description": "The color of every mark that is not highlighted, drawn as written, alpha included; under 1.6:1 against what the chart stands on, the validator warns (opf/chart-color-contrast). Absent, or a value that cannot be resolved (opf/chart-color-unresolved): a neutral the engines mix from the background and the text color (at least 1.6:1 against what the chart stands on).",
           "examples": ["#C4C0BC", "light2"]
+        },
+        "labels": {
+          "type": "boolean",
+          "description": "Scatter, scatter-lines and bubble charts: true labels the highlighted marks, and only those, in the highlight color, as a chart that names the points its story is about. 'dataLabels' still sets the content, position and separator; with no 'dataLabels' a label shows the category (a bubble's or connected point's name, a plain scatter's X value) at the type's default position. On other chart types it is ignored with a 'chart-option-adapted' warning. Default: false.",
+          "examples": [true]
         }
       },
       "examples": [{ "series": ["Revenue"] }, { "categories": ["Q3"] }, { "categories": ["2026"], "color": "accent2", "mutedColor": "#C4C0BC" }]
@@ -5678,13 +5805,31 @@
           "type": "array",
           "items": { "type": "string" },
           "minItems": 1,
-          "description": "The plotted columns, in order. Default: every column that is not the category or the X column (or, on a bullet chart, the target column).",
+          "description": "The plotted columns, in order. Default: every column that is not the category or the X column (or, on a bullet chart, the target column; on a bubble chart, the size column; on a stacked chart, the offset column), nor the amount column of an error bar.",
           "examples": [["Revenue", "Costs"]]
         },
         "target": {
           "type": "string",
           "description": "Bullet charts: the column that holds each category's target, drawn as a tick across the bar. An unknown name is a 'chart-mapping-unknown-column' error. On other chart types it is ignored with a 'chart-mapping-adapted' warning.",
           "examples": ["Target"]
+        },
+        "size": {
+          "type": "string",
+          "description": "Bubble charts: the column that holds each point's size, drawn as the bubble's area. Default: the last column when the chart has four or more columns (point name, X, Y and size); with fewer, every bubble is drawn at one size. An unknown name is a 'chart-mapping-unknown-column' error. On other chart types it is ignored with a 'chart-mapping-adapted' warning.",
+          "examples": ["Population"]
+        },
+        "offset": {
+          "type": "string",
+          "description": "Stacked area, stacked column and stacked bar charts: the column that lifts the stack. It is the first layer of the stack and is drawn invisible (no fill, no line, no label, no legend entry, no highlight, and it takes no palette color, so the first visible series keeps the first color), so every other series stands on it: the base of a stream or ridgeline, the gap under a floating bar. The PowerPoint export writes it as a real, unfilled series, so Edit Data shows it. An unknown name is a 'chart-mapping-unknown-column' error. It is left out of the default series. On other chart types (the 100% stacked types among them) it is ignored with a 'chart-mapping-adapted' warning.",
+          "examples": ["Base"]
+        },
+        "levels": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "Sunburst charts: the hierarchy columns below the category column, in order from the inner rings outwards. The category column is the innermost ring and each level one ring further out; a row whose cell is empty at a level ends its branch at the ring before. Default: the columns that directly follow the category column and hold text (a declared 'text' column, or one whose filled cells are all text that is not a number). The levels are not series: the value column is the first remaining column that is not all text (or the first of 'series'), and the inferred levels never take the last column. An unknown name is a 'chart-mapping-unknown-column' error. On other chart types it is ignored with a 'chart-mapping-adapted' warning.",
+          "examples": [["Product line"]]
         }
       },
       "examples": [{ "category": "Quarter", "series": ["Costs", "Revenue"] }, { "category": "Region", "x": "Spend", "series": ["Revenue"] }]

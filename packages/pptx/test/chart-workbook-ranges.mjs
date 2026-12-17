@@ -95,9 +95,11 @@ const months=['Jan','Feb','Mar','Apr','May','Jun'];
 const multi={columns:['Month','North','South','West'],rows:months.map((m,i)=>[m,10+i*3,i===2?null:14+((i*5)%9),5+i])};
 const single={columns:['Region','Revenue'],rows:[['Americas',42],['EMEA',31],['APAC',24],['LatAm',11]]};
 const xy={columns:['X','Y'],rows:[[1,2],[2,4],[3,5],[4,9],[5,11]]};
+// 0.38: a stock chart takes exactly its four value columns.
+const ohlc={columns:['Week','Open','High','Low','Close'],rows:[['W1',20,24,18,23],['W2',23,25,19,20],['W3',20,27,19,26]]};
 for(const type of Object.keys(CHART_TYPES)){
  const spec=CHART_TYPES[type];
- const datasets=spec.family==='xy'?[xy]:spec.family==='circular'||spec.series===1?[single]:[single,multi];
+ const datasets=spec.stock?[ohlc]:spec.family==='xy'?[xy]:spec.family==='circular'||spec.series===1?[single]:[single,multi];
  for(const data of datasets){
   const bytes=await toPptx({slides:[{title:type,chart:{type,data}}]});
   const entries=unzipSync(bytes),books=Object.keys(entries).filter(name=>/^ppt\/embeddings\/.*\.xlsx$/.test(name));

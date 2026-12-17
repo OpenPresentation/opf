@@ -116,16 +116,20 @@ export type {WatermarkTextLayout, WatermarkTextOptions} from './watermark.js';
 export {PATTERN_PRESETS, PATTERN_PRESET_ALIASES, PATTERN_TILE_SIZE, patternBitmap, patternRuns, resolvePatternPreset} from './pattern-fills.js';
 import {CAPTIONABLE_FIELDS,CITATION_MARKER_RAISE,CITATION_MARKER_SCALE,FOOTNOTE_MAX_RATIO,annotationText,layoutCaption,runInHeading,layoutFootnotes,slideCitations,type ComposedCaption,type ComposedFootnotes,type RichText} from './annotations.js';
 export {CAPTIONABLE_FIELDS,CAPTION_FONT_RATIO,CAPTION_MAX_RATIO,CITATION_MARKER_RAISE,CITATION_MARKER_SCALE,FOOTNOTE_MAX_RATIO,RUN_IN_HEADING_CHARS,annotationText,captionSettings,citationMarkerText,collectCitations,layoutCaption,layoutFootnotes,referencesSlide,runInHeading,slideCitations,walkCitationRuns} from './annotations.js';
-import {layoutDiagram,type ComposedDiagram,type DiagramIssue,type DiagramMeasure} from './diagram.js';
+import {highlightDiagram,layoutDiagram,type ComposedDiagram,type DiagramIssue,type DiagramMeasure} from './diagram.js';
+import type {DiagramHighlight} from './diagram-highlight.js';
+import {OPF_DIAGRAM_FAMILIES} from './diagram-family-names.js';
 import {composeShape,composeStroke,edgeSquaredMask,isPresetShape,isShapeBlock,shapeTextAlignment,presetAspect,presetMask,sketchStroke,stackedText,PICTURE_STROKE_WIDTH,SHAPE_BLOCK_KEYS,type ComposedShape,type ComposedStroke} from './shape-block.js';
 import {chartPointGeometry} from './chart-point-anchors.js';
 import {composeOverlayShapes,hasOverlayShapes,outsideCanvas,representableBox,type ComposedOverlayEntry,type ComposedOverlayShape} from './overlay-shapes.js';
 import {ICON_VIEWBOX,documentIcons,iconColors,markColor,parseIconReference,placeIconCommands,resolveIcon,type IconPaint,type IconPart,type ResolvedIcon} from './icons.js';
 export {ICON_CHIP_TINT,ICON_MIN_CONTRAST,ICON_VIEWBOX,documentIcons,embedIcons,ensureIcons,iconColors,iconFromSvg,iconPathCommands,iconPathData,iconsPending,nearIconNames,parseIconReference,placeIconCommands,resolveIcon,type IconCommand,type IconOptions,type IconPaint,type IconPart,type IconReference,type IconResolution,type IconSetIcon,type IconSetLoader,type IconSetRecord,type ResolvedIcon} from './icons.js';
-export {DIAGRAM_BORDER_MIN_CONTRAST,DIAGRAM_LINE_MIN_CONTRAST,DIAGRAM_MAX_EDGES,DIAGRAM_SHAPE_FAMILIES,DIAGRAM_SECONDARY_FLOOR,DIAGRAM_SOURCE_LIMIT,DIAGRAM_SURFACE_ALT_MIX,DIAGRAM_SURFACE_MIX,DIAGRAM_SYNTAXES,checkDiagram,diagramPalette,diagramPayload,diagramsPending,ensureDiagrams,layoutDiagram,paintDiagram,paintDiagramGroup} from './diagram.js';
+export {DIAGRAM_BORDER_MIN_CONTRAST,DIAGRAM_LINE_MIN_CONTRAST,DIAGRAM_MAX_EDGES,DIAGRAM_SHAPE_FAMILIES,DIAGRAM_SECONDARY_FLOOR,DIAGRAM_SOURCE_LIMIT,DIAGRAM_SURFACE_ALT_MIX,DIAGRAM_SURFACE_MIX,DIAGRAM_SYNTAXES,checkDiagram,diagramPalette,diagramPayload,diagramsPending,ensureDiagrams,highlightDiagram,layoutDiagram,paintDiagram,paintDiagramGroup} from './diagram.js';
+export {DIAGRAM_HIGHLIGHT_FAMILIES,DIAGRAM_HIGHLIGHT_TOKENS,diagramHighlightColors,diagramHighlightLink,diagramHighlightOf,markDiagramHighlight,type DiagramHighlight,type DiagramHighlightColors,type DiagramHighlightIssue} from './diagram-highlight.js';
 export type {ComposedDiagram,DiagramIssue,DiagramLayoutOptions,DiagramMeasure,DiagramPalette,DiagramPaletteInput,DiagramPayload,DiagramSyntax} from './diagram.js';
 export {DOT_LAYOUT_ENGINES,DOT_SHAPES,dotToMermaid,type DotIssue,type DotTranslation} from './diagram-dot.js';
 export {PLANTUML_DIAGRAMS,plantumlToMermaid} from './diagram.js';
+export {OPF_DIAGRAM_FAMILIES} from './diagram-family-names.js';
 export type {PlantumlDiagram,PlantumlIssue,PlantumlTranslation} from './diagram-plantuml.js';
 export type {AnnotatedRun,AnnotationFitter,AnnotationLayoutOptions,Caption,CaptionAlignment,CaptionObject,CaptionPosition,CaptionSettings,CitationMarker,CitationNote,ComposedCaption,ComposedFootnoteEntry,ComposedFootnotes,DeckCitations,FootnoteLayoutOptions,Reference,ReferencesSlideOptions,RichText,SlideCitations} from './annotations.js';
 /** Portable layout geometry. No fonts, DOM, renderer, or network dependencies. */
@@ -225,8 +229,11 @@ export interface LayoutDiagnostic {
    * overflow: a strict composition still composes it; a hidden shape is exempt, and a rotated one is judged by the circle through its corners).
    * FR-21: `block-size-clamped` for an image or shape block whose `size` in pixels does not fit its cell, drawn at the largest size that fits
    * (advice, not an overflow: a strict composition does not refuse the slide).
+   * OPF 0.38: `diagram-highlight-adapted` for a `diagram.highlight` drawn other than written: a family that takes no highlight (at
+   * `highlight`, the diagram drawn without one), or a node, set or link the diagram does not have (at its entry, which highlights nothing).
+   * Advice, not an overflow.
    */
-  code: "shape-anchor-missing" | "text-overflow" | "small-cell" | "unresolved-content" | "unsupported-image-treatment" | "numbering-adapted" | "region-unknown" | "region-kind" | "region-full" | "layout-unplaced" | "emphasis-ignored" | "icon-dropped" | "arrangement-adapted" | "chart-label-collision" | "timeline-period-short" | "shape-off-slide" | "chart-band-labels-in-legend" | "metric-gauge-dropped" | "surface-ignored" | "block-size-clamped" | "heading-gap-ignored" | "anchor-ignored" | "distribute-ignored" | "tracks-ignored";
+  code: "shape-anchor-missing" | "text-overflow" | "small-cell" | "unresolved-content" | "unsupported-image-treatment" | "numbering-adapted" | "region-unknown" | "region-kind" | "region-full" | "layout-unplaced" | "emphasis-ignored" | "icon-dropped" | "arrangement-adapted" | "chart-label-collision" | "timeline-period-short" | "shape-off-slide" | "chart-band-labels-in-legend" | "metric-gauge-dropped" | "surface-ignored" | "block-size-clamped" | "heading-gap-ignored" | "anchor-ignored" | "distribute-ignored" | "tracks-ignored" | "diagram-highlight-adapted";
   path: string;
   message: string;
   /**
@@ -532,6 +539,11 @@ export interface ComposedChart {
 export interface ComposedDiagramItem extends Partial<ComposedDiagram> {
   box: LayoutBox;
   issue?: DiagramIssue;
+  /**
+   * OPF 0.38: the authored `diagram.highlight` of a family that takes one; `svg` is then marked for it (diagram-highlight.ts). Engines pass
+   * it to diagramPalette, whose palette carries the highlight and muted colors the marked drawing names.
+   */
+  highlight?: DiagramHighlight;
 }
 export interface ComposedItem {
   path: string;
@@ -9963,14 +9975,17 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const floor = snapFontSizeUp((settings.minFontSizePx ?? 16) * scale), nominal = Math.max(floor, Math.min(capOf(settings), snapFontSizeDown(DIAGRAM_NOMINAL_SIZE * scale * ARRANGEMENT_GROWTH)));
     const measure = diagramMeasure(options.textMeasurement, options.fontFamilies?.body ?? 'sans-serif', options.fontFamilies?.code ?? FALLBACK_CODE_FAMILY);
     try {
-      const laid = layoutDiagram(node.value, { width: box.width, height: box.height, nominal, floor, measure, idPrefix: `opf-${node.path.replace(/[^\w-]+/g, '-')}`, grid: { down: snapFontSizeDown, up: snapFontSizeUp } });
+      // OPF 0.38: the highlight marks the drawing's nodes, links and sets (highlightDiagram); its findings are at their entries.
+      const highlighted = highlightDiagram(node.value, layoutDiagram(node.value, { width: box.width, height: box.height, nominal, floor, measure, idPrefix: `opf-${node.path.replace(/[^\w-]+/g, '-')}`, grid: { down: snapFontSizeDown, up: snapFontSizeUp } }));
+      for (const issue of highlighted.issues) diagnostics.push({ code: 'diagram-highlight-adapted', path: `${node.path}.${issue.path}`, message: issue.message });
+      const laid = highlighted.diagram;
       const width = laid.width * laid.scale, height = laid.height * laid.scale;
       // LH-185: a flowchart or state diagram that does not fit at the floor is tried in the other main direction first.
       const turn = laid.direction;
       if (turn?.turned) diagnostics.push({ code: 'arrangement-adapted', path: node.path, message: `The ${laid.type === 'state' ? 'state diagram' : 'flowchart'} is drawn ${directionName(turn.to)} because ${directionName(turn.from)} does not fit at the readability floor.` });
-      if (laid.overflow) diagnostics.push({ code: 'text-overflow', path: node.path, message: `The diagram does not fit its block at the readability floor${turn ? ` in either direction (${directionName(turn.from)} and ${directionName(turn.to)} were tried)` : ''}, so it is drawn smaller; give it a slide or region of its own, split it into smaller diagrams${turn ? '' : ', or draw it the other way (flowchart LR or TB, direction LR in a state diagram)'}.` });
+      if (laid.overflow) diagnostics.push({ code: 'text-overflow', path: node.path, message: `The diagram does not fit its block at the readability floor${turn ? ` in either direction (${directionName(turn.from)} and ${directionName(turn.to)} were tried)` : ''}, so it is drawn smaller; give it a slide or region of its own, split it into smaller diagrams${turn || (OPF_DIAGRAM_FAMILIES as readonly string[]).includes(laid.type) ? '' : ', or draw it the other way (flowchart LR or TB, direction LR in a state diagram)'}.` });
       // A diagram is a figure: centered in its block unless the region anchors it to the bottom.
-      return { ...laid, box: roundBox({ x: box.x + (box.width - width) / 2, y: box.y + anchoredOffset(box.height - height, anchor === 'bottom' ? 'bottom' : 'middle'), width, height }) };
+      return { ...laid, ...(highlighted.highlight ? { highlight: highlighted.highlight } : {}), box: roundBox({ x: box.x + (box.width - width) / 2, y: box.y + anchoredOffset(box.height - height, anchor === 'bottom' ? 'bottom' : 'middle'), width, height }) };
     } catch (error) {
       const issue: DiagramIssue = (error as { diagramIssue?: DiagramIssue }).diagramIssue ?? { code: 'diagram-syntax', message: error instanceof Error ? error.message : String(error) };
       const where = issue.line !== undefined ? ` (line ${issue.line}, column ${issue.column})` : '';
@@ -14466,7 +14481,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   for (const item of items) if (item.metricLayout?.gaugeDropped) diagnostics.push({code: 'metric-gauge-dropped', path: item.path, message: `The metric's region cannot hold a gauge ${METRIC_GAUGE_MIN_WIDTH_PX} reference pixels wide with its text at the readability floor, so it is drawn as a plain metric. Give it a larger region to draw the gauge.`});
   const strictPaths = new Set(items.filter(item => item.composition.overflow === "error").map(item => item.path));
   const failures = diagnostics.filter(diagnostic => {
-    if(diagnostic.code==='chart-label-collision'||diagnostic.code==='timeline-period-short'||diagnostic.code==='shape-off-slide'||diagnostic.code==='chart-band-labels-in-legend'||diagnostic.code==='metric-gauge-dropped'||diagnostic.code==='block-size-clamped')return false;
+    if(diagnostic.code==='chart-label-collision'||diagnostic.code==='timeline-period-short'||diagnostic.code==='shape-off-slide'||diagnostic.code==='chart-band-labels-in-legend'||diagnostic.code==='metric-gauge-dropped'||diagnostic.code==='block-size-clamped'||diagnostic.code==='diagram-highlight-adapted')return false;
     if(composition.overflow==='error')return true;
     let path = diagnostic.path;
     while (path) {
@@ -14651,6 +14666,11 @@ export {placeBandLabels,placeBandLabelsBeside,bandLabelColor,BAND_LABEL_PADDING,
 export type {ChartBandLabel,ChartLayerBandLabels} from './chart-band-labels.js';
 export type {ChartPlotGeometry,SiblingPlotChart} from './chart-plot.js';
 export {chartNumericAxes} from './chart-numeric-axes.js';
+export {CHART_CONNECTED_MARKER_SIZE,chartBubbleRadii,CHART_BUBBLE_SCALE,CHART_BUBBLE_OPACITY,CHART_BUBBLE_MUTED_OPACITY,CHART_BUBBLE_MAX_SHARE} from './chart-bubble.js';
+export {CHART_ERROR_BAR_TYPES,CHART_OFFSET_TYPES,CHART_ERROR_BAR_WIDTH,CHART_ERROR_BAR_CAP,CHART_ERROR_BAR_MUTED_LUMINANCE,chartErrorBarsSupported,chartOffsetSupported,chartErrorAmount,chartErrorAmountColumn,chartErrorAmountIsZero,chartErrorBarLengths,chartErrorBarDirection,chartErrorBarExtents,chartErrorBarColor} from './chart-error-bars.js';
+export {CHART_SUNBURST_HOLE,CHART_SUNBURST_TINT_STEP,CHART_SUNBURST_TINT_MAX,CHART_STOCK_GAP_WIDTH,CHART_STOCK_WICK_WIDTH,chartSunburstPlan,chartSunburstHighlight,chartSunburstTint,chartSunburstColors} from './chart-sunburst.js';
+export type {ChartSunburstNode,ChartSunburstPlan} from './chart-sunburst.js';
+export type {ChartErrorAmount,ResolvedChartErrorBars} from './chart-error-bars.js';
 export type {ChartNumericAxes} from './chart-numeric-axes.js';
 export {chartHistogram,histogramBins,paretoPlan,scottBinCount,histogramEdgeDecimals,histogramEdgeFormat,histogramEdgeText,HISTOGRAM_LABEL_SLOT,HISTOGRAM_MIN_BINS} from './chart-histogram.js';
 export type {ChartLayerHistogram,HistogramBin} from './chart-histogram.js';

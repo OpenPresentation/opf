@@ -14,3 +14,13 @@ export const plantumlReader = (): typeof plantumlToMermaid | undefined => plantu
 
 /** Load the PlantUML reader: already loaded here. */
 export const loadPlantumlReader = async (): Promise<boolean> => true;
+
+// OPF's own diagram families (chord, pack, arc, tilemap), loaded with core here.
+import { drawFamily, readFamily } from './diagram-families.js';
+
+/** OPF's family reader and layout, or undefined while they load (never, in this build). */
+export const familyEngine = (): { readFamily: typeof readFamily; drawFamily: typeof drawFamily } | undefined => ENGINE;
+const ENGINE = { readFamily, drawFamily };
+
+/** Load OPF's families: already loaded here. */
+export const loadFamilyEngine = async (): Promise<boolean> => true;

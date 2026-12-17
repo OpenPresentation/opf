@@ -2016,6 +2016,8 @@ export function slideDiagramPalette(item, bound) {
     context: { accents: design.roles.map.accents, roles: design.colors, variables: design.variables },
     dark: design.colorScheme.dark1 ?? ENGINE_DEFAULT_COLOR_SCHEME.dark1, light: design.colorScheme.light1 ?? ENGINE_DEFAULT_COLOR_SCHEME.light1,
     fonts: { body: design.fonts.body, code: design.fonts.code ?? design.fonts.body },
+    // OPF 0.38: a highlighted diagram's drawing names the highlight and muted colors (core diagram-highlight.ts), which the palette carries.
+    ...(item.diagram?.highlight ? { highlight: item.diagram.highlight } : {}),
   });
 }
 function renderDiagram(item, box, bound, options) {
