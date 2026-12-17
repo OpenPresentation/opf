@@ -100,7 +100,11 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// headroom over the head's bytes, rounded up to 1,000 bytes: 1,381,000. The unminified and minified ceilings are unchanged.
 	// FR-14 (above) fits under it on 2026-12-16 (1,358,111 gzip bytes), so it stays.
 	// FR-15 merged with FR-14 (above) fits under it on 2026-12-16 (1,373,175 gzip bytes), so it stays.
-	assert.ok(compressed < 1_381_000, `${compressed} gzip bytes`);
+	// FR-15 merged with origin/main 74bcfd02e (#1711 named colors, #1674 fromOdp), measured on 2026-12-17 (vetoable, release operator):
+	// CI on the head e755e54c4 measures 1,382,312 gzip bytes, over 1,381,000 (1,373,175 before this merge, so +9,137 with main's named
+	// colors: ColorRef names in the schema and their resolution). No MCP source changed. The gzip ceiling comes back to the 3% headroom
+	// over the head's bytes, rounded up to 1,000 bytes: 1,424,000. The unminified and minified ceilings still hold.
+	assert.ok(compressed < 1_424_000, `${compressed} gzip bytes`);
 });
 
 describe("the MCP server in workerd", { skip: !available && "the workerd package has no binary for this platform" }, () => {
