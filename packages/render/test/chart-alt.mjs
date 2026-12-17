@@ -9,12 +9,15 @@ const data = { columns: ['Quarter', 'North', 'South'], rows: [['Q1', 10, 5], ['Q
 const deck = (chart, extra = {}) => ({ design: { fontScheme: 'roboto' }, slides: [{ title: 'Chart', chart: { type: 'column', data, ...chart }, ...extra }] });
 const alt = 'North leads South in every quarter; both peak in Q2 at 20 and 8 ("North" in blue).';
 
+// 0.38: a stock chart needs its four value columns (open, high, low, close).
+const stockData = { columns: ['Week', 'Open', 'High', 'Low', 'Close'], rows: [['W1', 20, 24, 18, 23], ['W2', 23, 25, 19, 20], ['W3', 20, 27, 19, 26]] };
 for (const type of Object.keys(CHART_TYPES)) {
-  const plain = toSvg(deck({ type }), 1);
-  const labelled = toSvg(deck({ type, alt }), 1);
+  const own = type === 'stock' ? { data: stockData } : {};
+  const plain = toSvg(deck({ type, ...own }), 1);
+  const labelled = toSvg(deck({ type, alt, ...own }), 1);
   assert.match(labelled, /<g aria-label="North leads South in every quarter; both peak in Q2 at 20 and 8 \(&quot;North&quot; in blue\)\." role="img">/, `${type}: labelled group`);
   assert.equal(labelled.split('role="img"').length - 1, plain.split('role="img"').length, `${type}: exactly one new role=img group`);
-  const decorative = toSvg(deck({ type, alt: '' }), 1);
+  const decorative = toSvg(deck({ type, alt: '', ...own }), 1);
   assert.match(decorative, /<g aria-hidden="true">/, `${type}: decorative chart is aria-hidden`);
   assert.doesNotMatch(decorative, /aria-label="[^"]*North/, `${type}: no label on a decorative chart`);
 }

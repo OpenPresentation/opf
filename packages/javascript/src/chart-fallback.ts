@@ -34,7 +34,7 @@ export interface ChartDrawPlan {
 }
 
 /** The constructs that plot one value series (the first); a lone value column is binned or plotted against row numbers instead. */
-const ONE_SERIES: ReadonlySet<ChartOptionKind> = new Set(['pie', 'treemap', 'histogram', 'pareto', 'waterfall', 'funnel', 'map']);
+const ONE_SERIES: ReadonlySet<ChartOptionKind> = new Set(['pie', 'treemap', 'sunburst', 'histogram', 'pareto', 'waterfall', 'funnel', 'map']);
 
 /** The catalog type id of a chart, lower-cased (`donut` is the doughnut). */
 function typeId(chart: unknown): string {
@@ -177,6 +177,8 @@ export function chartDrawPlan(chart: unknown, resolved: Extract<ResolvedChartDat
   }
   // FR-07: a bullet chart plots one measure series (its target is not a series); the others are named.
   if (((kind && ONE_SERIES.has(kind)) || authored === 'bullet') && categorized && columns.length > 2) dropped.push(...columns.slice(2));
+  // 0.38: a stock chart plots four series (open, high, low, close); the others are named.
+  if (kind === 'stock' && categorized && columns.length > 5) dropped.push(...columns.slice(5));
   return { type, kind: kind ?? 'bar', ...(fallback ? { fallback } : {}), columns, hasX, formats, types: sources.map(index => resolved.types[index]), rows, sources, dropped };
 }
 
@@ -197,6 +199,7 @@ export function chartDrawDiagnostics(chart: unknown, resolved: ResolvedChartData
   const type = typeId(chart);
   const message = plan.fallback === 'scatter-by-position'
     ? `the X column ${quoted(plan.dropped)} of this scatter chart holds no numbers, so its series are plotted against the category position (1, 2, 3, ...) and that column is not drawn; give the X column numbers, or use a line or column chart`
+    : type === 'stock' ? `a stock chart plots four series (open, high, low and close), so ${quoted(plan.dropped)} ${plan.dropped.length === 1 ? 'is' : 'are'} not drawn; map the four with mapping.series`
     : `a '${type}' chart plots one series, so ${quoted(plan.dropped)} ${plan.dropped.length === 1 ? 'is' : 'are'} not drawn; use a chart type that plots several series (column, bar, line) or one chart per series`;
   return [{ code: 'chart-series-dropped', severity: 'warning', path: `${path}/type`, message }];
 }

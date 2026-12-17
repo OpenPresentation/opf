@@ -33,7 +33,7 @@ test('every rule has a stable id, a category, a cost, a rationale and an entry i
 	// region-kind, region-full, layout-unplaced); LH-60 added chart-series-dropped, and FR-20 chart-color-unresolved.
 	// FR-21 added block-size-clamped; FR-16 added heading-gap-ignored; FR-14 added surface-ignored; FR-15 added anchor-ignored,
 	// distribute-ignored and tracks-ignored; FR-17 added align-unsupported-payload, run-align-ignored and run-align-conflict.
-	assert.equal(validationRules.length, 136);
+	assert.equal(validationRules.length, 137);
 	const seen = new Set();
 	for (const info of validationRules) {
 		assert.match(info.id, /^opf\/[a-z][a-z0-9-]*$/);

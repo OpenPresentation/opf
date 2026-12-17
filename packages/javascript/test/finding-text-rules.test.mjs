@@ -40,6 +40,7 @@ const GOLDEN = {
   "dataset-field-unknown": ["`regon` is not a column of `sales`. Columns: region, revenue.", "did you mean `region`?"],
   "data-column-duplicate": ["Two columns are named `region`. Series and mappings address columns by name.", "rename the second one (for example `region-2`)."],
   "chart-mapping-unknown-column": ["The chart mapping names column `Profit`, which the data does not have. Columns: Q, R, S.", "pick one of `Q`, `R` or `S`."],
+  "chart-stock-series": ["A stock chart needs four value columns, open, high, low and close in that order, so no candlestick is drawn.", "add the missing columns, or name the four in `mapping.series`."],
   "number-format-invalid": ["`%` is not a number format OPF can read. It needs a numeric part of '#' and '0' characters.", "write a format such as `0.0`, `#,##0`, `0%` or `$#,##0.00`."],
   "variable-unknown-builtin": ["`{{deck.nmae}}` is not a built-in variable.", "did you mean `deck.name`?"],
   "chart-highlight-unknown-name-series": ["`highlight: \"Foo\"` matches no series. Available: Q, Rev.", "pick one of `Q` or `Rev`."],
@@ -118,11 +119,11 @@ const firstOf = (name) => {
 	return { finding: hand.finding, document: hand.document };
 };
 
-test('every case of the corpus triggers its rule, and every one of the 136 rules has a case', () => {
+test('every case of the corpus triggers its rule, and every one of the 137 rules has a case', () => {
 	for (const testCase of CASES) assert.ok(casesFindings(testCase).length > 0, `${testCase.name} does not trigger ${testCase.rule}`);
 	const covered = new Set(describeAll().map((entry) => entry.rule));
 	assert.deepEqual(RULE_IDS.filter((id) => !covered.has(id)), []);
-	assert.equal(RULE_IDS.length, 136);
+	assert.equal(RULE_IDS.length, 137);
 });
 
 test('the text tables have an entry for every rule of the registry and none for a rule that does not exist', () => {

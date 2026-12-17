@@ -32,7 +32,7 @@ export interface Dataset extends DataProvenance { title?: string; description?: 
 /** Chart data (or, as `{ dataset, fields }`, a table) taken from a top-level dataset. */
 export interface DatasetRef { dataset: string; fields?: string[] }
 /** `chart.mapping`: the category, X and series columns by name (after any `fields` selection). */
-export interface ChartMapping { category?: string; x?: string; series?: string[]; target?: string; size?: string; offset?: string }
+export interface ChartMapping { category?: string; x?: string; series?: string[]; target?: string; size?: string; offset?: string; levels?: string[] }
 /** One series of a combo chart: drawn as a clustered column or as a line with markers, against the primary (left) or secondary (right) value axis. */
 export interface ChartComboSeries { role: 'bar' | 'line'; axis: 'primary' | 'secondary' }
 
@@ -62,6 +62,7 @@ export type DataDiagnosticCode =
   | 'chart-highlight-adapted'
   | 'chart-option-adapted'
   | 'chart-series-dropped'
+  | 'chart-stock-series'
   | 'chart-reference-axis-unavailable'
   | 'chart-reference-unsupported-type'
   | 'chart-bands-order'
@@ -139,6 +140,12 @@ export type ResolvedChartData =
       offset?: { column: string; format?: string; values: (number | null)[] };
       /** 0.38: the error bars of the plotted series (`chart.errorBars`), resolved per row; absent when the chart draws none. */
       errorBars?: ResolvedChartErrorBars[];
+      /**
+       * Sunburst charts only (0.38): the hierarchy below the category column (`mapping.levels`, default the text columns that follow it),
+       * from the inner rings outwards: each level's column name and its cells as authored, one per row. Like a bubble's size column the
+       * levels are not series: `columns` and `rows` hold the category (the innermost ring) and the value column only.
+       */
+      levels?: { columns: string[]; values: DataCellValue[][] };
       diagnostics: DataDiagnostic[];
     }
   | {
@@ -828,6 +835,36 @@ export function resolveChartData(chart: unknown, document?: unknown, options: Da
     else if (found !== undefined && found === category) diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `the offset column ${JSON.stringify(names[found])} is also the category column; the stack is not lifted` });
     else offset = found;
   }
+  // 0.38: a sunburst's hierarchy columns below the category (mapping.levels; default the text columns that directly follow it). On any other
+  // chart type mapping.levels is ignored with a warning.
+  const sunburst = record(chart) && chartOptionTarget(chart.type)?.kind === 'sunburst';
+  // A column whose filled cells are all text (and not numbers written as text): a sunburst level, never its value column.
+  const textColumn = (column: number): boolean => {
+    if (types[column] !== undefined) return types[column] === 'text';
+    const sourceIndex = selected ? selected[column]! : column;
+    let filled = 0;
+    for (const row of rows) {
+      const cell = Array.isArray(row) && sourceIndex < row.length ? row[sourceIndex] : null;
+      if (cell === null || cell === undefined || cell === '') continue;
+      if (typeof cell !== 'string' || chartNumber(cell) !== null || numberVariable(document, cell)) return false;
+      filled += 1;
+    }
+    return filled > 0;
+  };
+  const levelColumns: number[] = [];
+  if (mapping?.levels !== undefined) {
+    const path = at(mappingPath, 'levels');
+    if (!sunburst) diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `a '${String(record(chart) ? chart.type : '')}' chart draws no hierarchy; mapping.levels is ignored (only a sunburst chart has levels)` });
+    else if (Array.isArray(mapping.levels)) mapping.levels.forEach((name: unknown, index: number) => {
+      const found = known(name, at(path, index));
+      if (found === undefined) return;
+      if (found === category || levelColumns.includes(found)) diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path: at(path, index), message: `level ${JSON.stringify(name)} is ${found === category ? 'the category column, the innermost ring already' : 'listed twice; it is one ring'}` });
+      else levelColumns.push(found);
+    });
+  } else if (sunburst) {
+    // The value column stays: the inferred levels never take the last column.
+    for (let column = category + 1; column < names.length - 1 && textColumn(column); column += 1) levelColumns.push(column);
+  }
   // 0.38: the columns that hold error bar amounts ({ column }) are not plotted. They are read only on a chart type that draws error bars.
   const errorEntries = record(chart) && Array.isArray(chart.errorBars) && chartErrorBarsSupported(chart.type) ? chart.errorBars : [];
   const amountColumns = new Map<number, string>();
@@ -875,13 +912,19 @@ export function resolveChartData(chart: unknown, document?: unknown, options: Da
         diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `series ${JSON.stringify(name)} holds error bar amounts; it is not plotted as a series` });
         return;
       }
+      if (levelColumns.includes(found)) {
+        diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `series ${JSON.stringify(name)} is a level of the hierarchy; it is drawn as a ring, not as a series` });
+        return;
+      }
       if (series.includes(found)) {
         diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `series ${JSON.stringify(name)} is listed twice; it is plotted once` });
         return;
       }
       series.push(found);
     });
-  } else series = names.map((_, index) => index).filter(index => index !== category && index !== x && index !== target && index !== size && index !== offset && !amountColumns.has(index));
+  } else series = names.map((_, index) => index).filter(index => index !== category && index !== x && index !== target && index !== size && index !== offset && !amountColumns.has(index) && !levelColumns.includes(index)
+    // A sunburst's text columns that mapping.levels leaves out are not its value column either.
+    && !(sunburst && textColumn(index)));
   // An X column needs at least one series beside it; otherwise it is plotted as the series against row numbers.
   if (x !== undefined && !series.length) {
     diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path: at(mappingPath, mapping?.x !== undefined ? 'x' : 'series'), message: `no series is left beside the X column ${JSON.stringify(names[x])}; it is plotted as the series against row numbers` });
@@ -930,6 +973,11 @@ export function resolveChartData(chart: unknown, document?: unknown, options: Da
       ...primaryLines.map(() => ({ role: 'line' as const, axis: 'primary' as const })),
       ...secondaryLines.map(() => ({ role: 'line' as const, axis: 'secondary' as const })),
     ];
+  }
+  // 0.38: a stock chart draws one candlestick per period from four value columns, open, high, low and close in that order.
+  if (record(chart) && chartOptionTarget(chart.type)?.kind === 'stock' && series.length < 4) {
+    const mapped = Array.isArray(mapping?.series);
+    diagnostics.push({ code: 'chart-stock-series', severity: 'error', path: mapped ? at(mappingPath, 'series') : columnsPath, message: `a stock chart needs four value columns, open, high, low and close in that order; this chart ${mapped ? 'maps' : 'has'} ${series.length}${series.length ? ` (${series.map(index => JSON.stringify(names[index])).join(', ')})` : ''}, so no candlestick is drawn` });
   }
   // An explicit reference is never dropped silently: a type without one value axis for every series is an error that names the property.
   if (record(chart) && Array.isArray(chart.referenceLines) && chart.referenceLines.length > 0 && typeof chart.type === 'string' && !CHART_REFERENCE_TYPES.has(chart.type))
@@ -999,6 +1047,14 @@ export function resolveChartData(chart: unknown, document?: unknown, options: Da
   if (highlight) {
     const plotted = order.slice(order.length - series.length).map(index => names[index]!);
     const labels = lone ? undefined : new Set(out.map(row => (row[0] === null || row[0] === undefined ? '' : String(row[0]))));
+    // 0.38: a sunburst's categories are the labels of every ring.
+    if (labels) for (const column of levelColumns) {
+      const sourceIndex = selected ? selected[column]! : column;
+      for (const row of rows) {
+        const cell = Array.isArray(row) && sourceIndex < row.length ? row[sourceIndex] : null;
+        if (cell !== null && cell !== undefined && cell !== '') labels.add(String(cell));
+      }
+    }
     const listed = (value: unknown): unknown[] => Array.isArray(value) ? value : [];
     const highlightPath = at(base, 'highlight');
     listed(highlight.series).forEach((name, index) => {
@@ -1030,6 +1086,13 @@ export function resolveChartData(chart: unknown, document?: unknown, options: Da
     ...(datasetId !== undefined ? { dataset: datasetId } : {}),
     ...(combo ? { combo } : {}),
     ...(target !== undefined && targetValues ? { target: { column: names[target]!, ...(formats[target] !== undefined ? { format: formats[target] } : {}), values: targetValues } } : {}),
+    ...(levelColumns.length ? { levels: { columns: levelColumns.map(index => names[index]!), values: levelColumns.map(column => {
+      const sourceIndex = selected ? selected[column]! : column;
+      return rows.map(row => {
+        const cell = Array.isArray(row) && sourceIndex < row.length ? row[sourceIndex] : null;
+        return (cell === undefined ? null : cell) as DataCellValue;
+      });
+    }) } } : {}),
     ...(size !== undefined && sizeValues ? { size: { column: names[size]!, ...(formats[size] !== undefined ? { format: formats[size] } : {}), values: sizeValues } } : {}),
     ...(offset !== undefined && offsetValues ? { offset: { column: names[offset]!, ...(formats[offset] !== undefined ? { format: formats[offset] } : {}), values: offsetValues } } : {}),
     ...(errorBars.length ? { errorBars } : {}),

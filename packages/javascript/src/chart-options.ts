@@ -11,7 +11,8 @@ import {formatNumber, formatPercentNumber, numberingSystemOf, plainLanguageTag} 
 
 /** The chart constructs the engines draw. Every catalog chart type id resolves to one (see `chartOptionTarget`). */
 /** `combo` (FA-15) draws clustered columns and line series in one plot, the lines optionally on a secondary value axis. */
-export type ChartOptionKind = 'bar' | 'line' | 'area' | 'pie' | 'doughnut' | 'scatter' | 'radar' | 'treemap' | 'histogram' | 'pareto' | 'box' | 'waterfall' | 'funnel' | 'map' | 'combo';
+/** 0.38: `stock` draws open-high-low-close candlesticks (a c:stockChart); `sunburst` the rings of a hierarchy (a chartex sunburst). */
+export type ChartOptionKind = 'bar' | 'line' | 'area' | 'pie' | 'doughnut' | 'scatter' | 'radar' | 'treemap' | 'histogram' | 'pareto' | 'box' | 'waterfall' | 'funnel' | 'map' | 'combo' | 'stock' | 'sunburst';
 export interface ChartOptionTarget {
   kind: ChartOptionKind;
   /** Stacked and 100% stacked columns, bars, lines and areas: their data labels have no outside-end position. */
@@ -122,15 +123,17 @@ const VALUE_CATEGORY: readonly ChartLabelContent[] = ['category', 'value'];
 const ALL_CONTENT: readonly ChartLabelContent[] = ['category', 'value', 'percent'];
 
 const COMBO_POSITIONS: readonly ChartLabelPosition[] = ['center', 'inside-end', 'inside-base', 'outside-end', 'above', 'below', 'left', 'right'];
-const categoryKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'area', 'scatter', 'histogram', 'pareto', 'box', 'waterfall', 'funnel', 'combo']);
-const valueKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'area', 'scatter', 'histogram', 'pareto', 'box', 'waterfall', 'combo']);
-const legendKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'area', 'pie', 'doughnut', 'scatter', 'radar', 'box', 'combo']);
+const categoryKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'area', 'scatter', 'histogram', 'pareto', 'box', 'waterfall', 'funnel', 'combo', 'stock']);
+const valueKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'area', 'scatter', 'histogram', 'pareto', 'box', 'waterfall', 'combo', 'stock']);
+// 0.38: a stock chart takes a legend option, but shows none by default (its four series are one candlestick each period).
+const legendKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'area', 'pie', 'doughnut', 'scatter', 'radar', 'box', 'combo', 'stock']);
 
 // FA-14: columns, bars, lines (a category highlight marks its points), scatter points, pie and doughnut slices take category highlights; columns, bars,
 // lines, areas, scatter and radar take series highlights. The chartex constructs take neither (docs/chart-options.md).
 const highlightSeriesKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'area', 'scatter', 'radar']);
 // 0.38: a scatter's categories are its point names (the category column): a category highlight colors those points.
-const highlightCategoryKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'pie', 'doughnut', 'scatter']);
+// 0.38: a stock chart's categories are its periods; a sunburst's are the labels of its branches and leaves, at any level.
+const highlightCategoryKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'pie', 'doughnut', 'scatter', 'stock', 'sunburst']);
 
 function labelSupport(target: ChartOptionTarget): ChartOptionSupport['dataLabels'] {
   const none: ChartOptionSupport['dataLabels'] = {supported: true, content: VALUE_CATEGORY, positions: NONE, defaultPosition: null, defaultOn: false};
@@ -146,7 +149,9 @@ function labelSupport(target: ChartOptionTarget): ChartOptionSupport['dataLabels
     case 'doughnut': return {...none, content: ALL_CONTENT};
     // The funnel labels its bars with values and the treemap its tiles with category names by default.
     case 'funnel':
-    case 'treemap': return {...none, defaultOn: true};
+    case 'treemap':
+    // 0.38: a sunburst names its segments as a treemap names its tiles.
+    case 'sunburst': return {...none, defaultOn: true};
     case 'area':
     case 'radar': return none;
     case 'histogram':
@@ -195,6 +200,9 @@ const KEPT: Readonly<Record<string, ChartOptionTarget>> = {
   'radar-with-markers': {kind: 'radar'},
   'filled-radar': {kind: 'radar'},
   treemap: {kind: 'treemap'},
+  // 0.38: open-high-low-close candlesticks (c:stockChart) and the rings of a hierarchy (chartex sunburst).
+  stock: {kind: 'stock'},
+  sunburst: {kind: 'sunburst'},
   histogram: {kind: 'histogram'},
   pareto: {kind: 'pareto'},
   'box-and-whisker': {kind: 'box'},
@@ -332,14 +340,14 @@ export function resolveChartOptions(chart: unknown, target?: ChartOptionTarget):
 
   // FR-20: a color per category, on the column and bar charts that are not stacked. The highlight wins over it (the engines draw
   // highlighted marks in the highlight color and the rest muted), which is reported.
-  const byCategory = kind === 'pie' || kind === 'doughnut' || kind === 'funnel' || kind === 'treemap';
+  const byCategory = kind === 'pie' || kind === 'doughnut' || kind === 'funnel' || kind === 'treemap' || kind === 'sunburst';
   if (chart.colorBy === 'category') {
     if (support && !support.colorBy) adapt('colorBy', 'unsupported-type', `A '${kind}'${target?.stacked ? ' stacked' : ''} chart cannot color its marks by category${byCategory ? ' (it already does)' : ''}; colorBy is ignored and each series keeps one color.`);
     else {
       result.colorBy = 'category';
       if (result.highlight) adapt('colorBy', 'unsupported-content', 'The highlight wins over colorBy: highlighted marks take the highlight color and the rest the muted color, so the colors by category are not drawn.');
     }
-  } else if (chart.colorBy === 'series' && byCategory) adapt('colorBy', 'unsupported-type', `A '${kind}' chart colors its ${kind === 'funnel' ? 'stages' : kind === 'treemap' ? 'rectangles' : 'slices'} by category; colorBy 'series' is ignored.`);
+  } else if (chart.colorBy === 'series' && byCategory) adapt('colorBy', 'unsupported-type', `A '${kind}' chart colors its ${kind === 'funnel' ? 'stages' : kind === 'treemap' ? 'rectangles' : kind === 'sunburst' ? 'segments' : 'slices'} by category; colorBy 'series' is ignored.`);
 
   // 0.38: error bars, on the types that draw them; a bar in the X direction only on an XY chart.
   if (Array.isArray(chart.errorBars) && chart.errorBars.length) {
@@ -402,7 +410,7 @@ export function chartHighlightMarks(
 }
 
 /** LH-106: the chart kinds PowerPoint draws with its second chart engine (chartex), whose numbers it draws in Latin digits. */
-const CHARTEX_KINDS: ReadonlySet<ChartOptionKind> = new Set(['waterfall', 'histogram', 'pareto', 'box', 'funnel', 'treemap']);
+const CHARTEX_KINDS: ReadonlySet<ChartOptionKind> = new Set(['waterfall', 'histogram', 'pareto', 'box', 'funnel', 'treemap', 'sunburst']);
 
 /**
  * LH-106 (vetoable): the language a chart's numbers are drawn in. A chartex chart (waterfall, histogram, pareto, box and whisker,
