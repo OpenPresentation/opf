@@ -543,7 +543,8 @@ test('native labels carry explicit legible paint/body font on light and dark bac
       run = parser.parse(h)['c:ser']['c:dLbls']['c:dLbl']['c:tx']['c:rich']['a:p']['a:r']['a:rPr'];
     assert.ok(run['a:solidFill']);
     assert.ok(run['a:latin']?.typeface);
-    assert.equal(run['a:latin'].typeface, run['a:ea'].typeface);
+    // The East Asian slot repeats the latin face, or names its theme slot where the latin face is the theme's (+mn-lt, +mn-ea).
+    assert.equal(run['a:ea'].typeface, run['a:latin'].typeface.replace(/^(\+m[jn]-)lt$/, '$1ea'));
     if (background === '#101820') assert.notEqual(run['a:solidFill']?.['a:srgbClr']?.val, '000000');
   }
 });
