@@ -5,14 +5,14 @@
     "composition": 370609,
     "convert": 650466,
     "data": 24934,
-    "deck": 669068,
+    "deck": 689618,
     "diagram-engine-eager": 294825,
     "diagram-engine-lazy": 11669,
     "diff": 6251,
     "font-policy": 16292,
     "format": 89544,
     "ids": 633256,
-    "markdown": 664920,
+    "markdown": 685214,
     "pagination": 636117,
     "patch": 630765,
     "precompiled": 247206,
@@ -24,12 +24,12 @@
     "shape-engine-eager": 39068,
     "shape-engine-lazy": 141,
     "shape-geometry": 36545,
-    "source": 253577,
+    "source": 261338,
     "spec-files": 625,
     "symbol-font-encodings": 26562,
     "types": 21,
     "validator": 630060,
-    "yaml": 648567
+    "yaml": 668970
   },
   "measured": {
     "browser": {
@@ -50,7 +50,7 @@
     },
     "deck": {
       "minified": 1975227,
-      "gzip": 649580
+      "gzip": 669532
     },
     "diagram-engine-eager": {
       "minified": 759883,
@@ -86,7 +86,7 @@
     },
     "markdown": {
       "minified": 1963638,
-      "gzip": 645553
+      "gzip": 665256
     },
     "pagination": {
       "minified": 1817831,
@@ -138,7 +138,7 @@
     },
     "source": {
       "minified": 830261,
-      "gzip": 246191
+      "gzip": 253726
     },
     "spec-files": {
       "minified": 5164,
@@ -158,7 +158,7 @@
     },
     "yaml": {
       "minified": 1917591,
-      "gzip": 629676
+      "gzip": 649485
     }
   }
 }
