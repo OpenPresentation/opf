@@ -1,6 +1,6 @@
 import {nativeBodyReader, joinNativeParagraphs} from './body-text-import.js';
 import {addNativeBody, nativeBodyDefaults, nativeTitleAutofit, nativeTitleEndMarks, nativeTitleWrapBox, planNativeBody} from './native-body.js';
-import {autoNumScheme, deriveListNumbering, withDisplayedNumbers} from './numbered-list.js';
+import {attachNumberChipTags, autoNumScheme, deriveListNumbering, importNumberChips, restoreNumberChips, withDisplayedNumbers} from './numbered-list.js';
 import {applyNumeralShapes, stripNumeralShape} from './numeral-shapes.js';
 import {isFaceStyleSuffix} from './font-weights.js';
 import {importTableFrames} from './table-import.js';
@@ -17,7 +17,7 @@ import {readChartCategoryHeading,writeChartCategoryHeading,writeChartWorkbookFor
 import {applyChartNumberFormats,chartNumber,groupsThousands,excelCode,formattedColumns,inlineChartData,inlineTableData,isDatasetRef,numericRanges,resolveChartData} from './chart-data.js';
 import {attachDataProvenance,chartDataRecord,chartEvidence,readDataTag,readDatasetsTag,readDatasourcesTag,recordedSeriesCodes,restoreChartData,restoreTableData,seriesCodesFromRecord,tableDataRecord,tableCellEvidence,tableEnvironmentEvidence} from './data-provenance.js';
 import {CHARTEX_FALLBACK,resolveChartType,chartTypeFromNative,applyChartConstruct,comboFromNative,NATIVE_CHART_ELEMENTS} from './chart-types.js';
-import {paragraphDirection, paragraphDirectionAt, paretoPlan} from '@openpresentation/opf/composition';
+import {paragraphDirection, paragraphDirectionAt, paretoPlan, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartHighlightColors as coreChartHighlightColors} from '@openpresentation/opf/composition';
 import {attachChartexFallbacks,attachChartexParts,chartexFallbackName,chartFromChartex,CHARTEX_GRAPHIC_DATA_URI,funnelLabel} from './chartex.js';
 import {chartRegionSvg} from './preview-region.js';
 import {applyDoughnutRings,applyRingLabels,chartDrawPlan,chartFallbackAdaptation} from './chart-fallback.js';
@@ -31,7 +31,7 @@ import {assertReferenceExportBudget,referenceChartTypes,applyReferenceSeries,rea
 import {addSteps,addStepMarks,attachStepTags,importStepShapes,restoreStepNumbers,stepFrames} from './step-badges.js';
 import {addArrangements,attachArrangementTags,attachSmartArt,attachSmartArtFallbacks,exportPaint,importArrangementShapes,importSmartArt,importSmartArtFallbacks,restoreArrangementEntries,restoreArrangementPaint,smartArtBleed,smartArtRegionSvg,smartArtSlideSvg,writeArrangementAdjustments} from './smart-art.js';
 import {importSmartArtShapes} from './smart-art-import.js';
-import {addIcons,attachIconTags,importIconShapes,restoreIcons} from './icons.js';
+import {addIcons,attachIconTags,groupShapeIcons,iconChipLevels,iconColor,importIconShapes,isShapeIconGroup,restoreIcons} from './icons.js';
 import {addTitleRule,attachTitleRuleTags,importTitleRules} from './title-rule.js';
 import {attachCodeTags, attachTextTags, codeManifest, importCodeGroups, nativeShapeParagraphs, nativeTextShapes} from './code-provenance.js';
 import {attachMetricTags,metricManifest,importMetricGroups} from './metric-provenance.js';
@@ -75,6 +75,9 @@ import {placeLogos, importLogo, importLogoPlaceholders, logoName, LOGO_TAG} from
 import {nativeBackgroundFill, nativeImageBackgroundFill, nativePatternPreset, readBackgroundColor} from './background.js';
 import {importBackground, readSlideTheme} from './background-import.js';
 import {chartHighlightPlan, applyChartHighlight} from './chart-highlight.js';
+import {applyBubbleOpacity, applyPointNameLabels} from './chart-xy.js';
+import {applyStockConstruct} from './chart-stock.js';
+import {applyChartErrorBars, applyChartOffset, designerErrorColor, readNativeErrorBars, readNativeOffset} from './chart-error-bars.js';
 import {joinPointSeries, splitPointSeries, writePointSeriesWorkbook} from './chart-point-series.js';
 import {orderChartSeries} from './chart-order.js';
 import {lineXml, linkShapeBlocks, shapeBlockRecord, writeShapeBlocks} from './shape-blocks.js';
@@ -93,6 +96,7 @@ import {
   chartCircleSquare, chartNumberLanguage, chartPlotInset, horizontalBarPlot, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, languageInEffect, quoteLanguage, resolveChartColors, resolveReference, resolveScriptFonts, resolveTextStyle, shapeTextColor, textColorForFill, textWidthMeasurer, timelineMarkerShapes, timelineTextColor, tokenizeCode, tableHighlightColor, tableHeaderColor, TABLE_CELL_PADDING, chartWaterfallColors, hairlineColor
 } from "@openpresentation/opf/composition";
 import { chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_GAP_WIDTH, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX } from "@openpresentation/opf/composition";
+import { chartErrorBarColor, chartErrorBarsSupported, chartOffsetSupported } from "@openpresentation/opf/composition";
 import { bandPlan, bandChartType, bandAxisOptions, applyChartBands, applyBulletTarget, readNativeBands } from "./chart-bands.js";
 import { colorContext, resolveColorRefValue, resolveExportColor, resolveVariableColors } from "./color-ref.js";
 import PptxGenJS from "../vendor/pptxgenjs/pptxgen.es.js";
@@ -386,6 +390,8 @@ export async function toPptx(input, options = {}) {
   context.smartArtTags = new Map();
   context.arrangementTags = new Map();
   context.iconTags = new Map();
+  // FR-12: the number chips of numbered lists (numbering[].chip), tagged for the import.
+  context.numberChipTags = new Map();
   // LH-130: the accent rule core sets above a cover's or section's title (src/title-rule.js).
   context.titleRuleTags = new Map();
   context.quoteTags = new Map();
@@ -488,6 +494,8 @@ export async function toPptx(input, options = {}) {
   context.surfaceSchemeColors = [];
   // SH-02: the native parts of each shape block, by object name (src/shape-blocks.js), written into the finished slide parts.
   context.shapeBlocks = new Map();
+  // FR-12: the shapes (by path) written with an icon, grouped with its glyph in the finished slide part.
+  context.shapeIconGroups = new Set();
   // opf#1415: text boxes whose whole text is one link (a footer social line), by object name: the link is the shape's click link.
   context.linkedTextShapes = new Map();
   context.shapeSchemeColors = new Map();
@@ -777,6 +785,7 @@ export async function fromPptx(input, options = {}) {
   applyNativeImageFits(imported, furnitureContexts, restoredGroups, options);
   // LH-14: each tagged icon's reference goes back on the entry, metric or group it marked (src/icons.js).
   restoreIcons(imported, new Map(furnitureContexts.flatMap(context => [...(context.iconReferences ?? [])])));
+  restoreNumberChips(imported, furnitureContexts.flatMap(context => context.numberChipRecords ?? []));
   // An org chart's assistants and a Venn's overlap label, kept on their nodes' tags (src/smart-art.js).
   restoreArrangementEntries(imported, new Map(furnitureContexts.flatMap(context => [...(context.arrangementEntries ?? [])])));
   // OPF 0.35: a list drawn on native arrangement nodes comes back without the node text color the export wrote on its runs.
@@ -1386,6 +1395,9 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
   // LH-14: an icon's chip, glyph and picture are the drawing of its `icon`, not content; the references go back on the document.
   const iconShapes=importIconShapes([...shapes,...(nativeContext.pictures??[])],relationships,entries);
   nativeContext.iconReferences=iconShapes.references;
+  // FR-12: a number's chip (OPF_NUMBER_CHIP_V1) is the drawing of its level's numbering[].chip, not content.
+  const numberChips=importNumberChips(shapes,relationships,entries);
+  nativeContext.numberChipRecords=numberChips.records;
   // LH-130: a cover's or section's title rule is its layout's drawing, not content.
   const titleRules=importTitleRules(shapes,relationships,entries);
   const quotes=importQuoteGroups(shapes,paragraphs,relationships,entries,diagnostic=>options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}.quote`}),nativeContext.pictures,
@@ -1472,6 +1484,7 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
     if (stepShapes.consumed.has(shape)) { roles.set(shapeKeys.get(shape), 'step-badge'); continue; }
     if (arrangementShapes.has(shape)) { roles.set(shapeKeys.get(shape), 'arrangement'); continue; }
     if (iconShapes.consumed.has(shape)) { roles.set(shapeKeys.get(shape), 'icon'); continue; }
+    if (numberChips.consumed.has(shape)) { roles.set(shapeKeys.get(shape), 'number-chip'); continue; }
     if (titleRules.has(shape)) { roles.set(shapeKeys.get(shape), 'title-rule'); continue; }
     if (code.consumed.has(shape)||metric.consumed.has(shape)||cards.has(shape)||media.consumed.has(shape)||headings.consumed.has(shape)||plainText.consumed.has(shape)||timelines.consumed.has(shape)||quotes.consumed.has(shape)) continue;
     // RR-81: a placeholder with no text (no runs, or only empty paragraphs) is PowerPoint's prompt ("Click to add text" on a slide
@@ -1528,7 +1541,7 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
     const index = shapes.indexOf(member), drawnMember = drawnShapes.get(index);
     return !drawnMember || shapeRole(drawnMember, {hasText: (paragraphs[index] ?? []).some(paragraph => paragraph.text)}) === 'text';
   }) || asArray(group?.['p:grpSp']).some(groupAtRisk);
-  if (asArray(tree?.['p:grpSp']).some(group => !isImagePlaceholderGroup(group) && !isEmbedCardGroup(group) && !intactDiagramGroups.has(group) && groupAtRisk(group))) options.onDiagnostic?.({code:'grouped-text-reflow',path:`slides.${slideIndex}`,message:'Grouped native text and pictures are retained, but group transforms and unsupported group members are not reconstructed; review the reflowed OPF.'});
+  if (asArray(tree?.['p:grpSp']).some(group => !isImagePlaceholderGroup(group) && !isEmbedCardGroup(group) && !isShapeIconGroup(group) && !intactDiagramGroups.has(group) && groupAtRisk(group))) options.onDiagnostic?.({code:'grouped-text-reflow',path:`slides.${slideIndex}`,message:'Grouped native text and pictures are retained, but group transforms and unsupported group members are not reconstructed; review the reflowed OPF.'});
   const frames = asArray(tree?.["p:graphicFrame"]);
   // RR-35: what a chart's axis titles, legend and data labels cannot express in OPF is reported on the chart's path.
   const chartReport = label => diagnostic => options.onDiagnostic?.({code: 'chart-option-adapted', ...diagnostic, path: `slides.${slideIndex}.${label}.${diagnostic.option}`});
@@ -2189,7 +2202,9 @@ function chartFromRelationship(entries, slidePath, relationships, relId, report,
   const cachePath = (index, role) => `${relationship.path}#c:ser[${index}]/${role}`;
   // RR-54: each series' number format code (c:numCache or c:numLit formatCode); core maps the codes it can back to column formats.
   const valueCodes = series.map(entry => cacheFormatCode(entry?.["c:val"] ?? entry?.["c:yVal"]));
-  const xCode = chartNode.type === 'scatter' ? cacheFormatCode(series[0]?.["c:xVal"]) : undefined;
+  // 0.38: a connected scatter and a bubble chart are XY charts too (an X column, then the Y series).
+  const xyChart = ['scatter', 'scatter-lines', 'scatter-lines-with-markers', 'bubble'].includes(chartNode.type);
+  const xCode = xyChart ? cacheFormatCode(series[0]?.["c:xVal"]) : undefined;
   // RR-35: axis titles, legend position and data labels read back into the chart's option fields.
   // LH-81: what an export of the header row left in the part: a caption title or a top legend at a manual position.
   const nativeLegend = doc["c:chartSpace"]?.["c:chart"]?.["c:legend"];
@@ -2203,7 +2218,7 @@ function chartFromRelationship(entries, slidePath, relationships, relId, report,
     // LH-108, LH-109: a chart whose value list or series names were drawn as tagged shapes (`marked`) has no legend by default.
     const stacked = {'stacked-column': 'bar', '100pct-stacked-column': 'bar', 'stacked-area': 'area', '100pct-stacked-area': 'area'}[chartNode.type];
     const direct = marked || ((!nativeLegend || stacked !== undefined) && directLabelDefaults(chartNode.node, stacked ?? (String(chartNode.type).includes('line') ? 'line' : chartNode.type)));
-    const {options, notes} = chartOptionsFromClassic(doc["c:chartSpace"], {layer: {header: headerCaption || headerLegend, headerLegend, radarLegend, direct},chartNode: chartNode.node, target: chartTargetFor(chartNode.type), seriesCount: series.length, circular: chartNode.type === 'pie' || chartNode.type === 'doughnut', scatter: chartNode.type === 'scatter', seriesFormats: valueCodes,
+    const {options, notes} = chartOptionsFromClassic(doc["c:chartSpace"], {layer: {header: headerCaption || headerLegend, headerLegend, radarLegend, direct},chartNode: chartNode.node, target: chartTargetFor(chartNode.type), seriesCount: series.length, circular: chartNode.type === 'pie' || chartNode.type === 'doughnut', scatter: xyChart, seriesFormats: valueCodes,
       ...(combo ? {combo: {lineNode: combo.lines[0]?.node, secondaryValueAxis: secondaryValueAxisOf(plotArea, combo)}} : {})});
     for (const note of notes) report?.(note);
     // FR-20: a one-series column or bar chart colored by category (c:varyColors with a c:dPt per bar).
@@ -2219,7 +2234,10 @@ function chartFromRelationship(entries, slidePath, relationships, relId, report,
     // It imports as `false`; settleDefaultLabels (after the whole deck is read) drops the `false` where the next export would draw no labels without it.
     return read && !marked && !direct && read.dataLabels === undefined && DEFAULT_LABEL_TYPES.has(read.type) && !showsNativeLabels(plotArea) ? {...read, dataLabels: false} : read;
   };
-  if (chartNode.type === 'scatter') return withOptions(scatterFromSeries(entries, relationship.path, series, budget, cachePath, {codes: valueCodes, xCode, report}));
+  if (xyChart) {
+    const read = withOptions(scatterFromSeries(entries, relationship.path, series, budget, cachePath, {codes: valueCodes, xCode, report, type: chartNode.type}));
+    return read ? withNativeErrorBarsAndOffset(read, series, {xy: true, report}) : read;
+  }
   const labels = cachedValues(series[0]?.["c:cat"], cachePath(0, 'c:cat'), budget);
   const names = series.map((entry, index) => firstCachedValue(entry?.["c:tx"], cachePath(index, 'c:tx'), budget) ?? `Series ${index + 1}`);
   if(mixed||coalesced)for(let index=1;index<series.length;index++){
@@ -2261,7 +2279,62 @@ function chartFromRelationship(entries, slidePath, relationships, relId, report,
     },
     ...(comboSeries ? comboFields(comboSeries, names, report) : {})
   });
-  return read ? withNativeBands(read, banded, report) : read;
+  const extended = read && !comboSeries ? withNativeErrorBarsAndOffset(read, series, {xy: false, group: chartNode.node, legend: nativeLegend, report}) : read;
+  return extended ? withNativeBands(extended, banded, report) : extended;
+}
+
+/**
+ * 0.38: chart.errorBars and mapping.offset as the part holds them (src/chart-error-bars.js). The offset is the first series of a stacked
+ * group with no fill, no line and a deleted legend entry. Each series' c:errBars become an entry: a fixed or percentage amount as written,
+ * custom lengths as a column of the data (one per side when the sides differ), named after the series. A recorded chart whose caches are
+ * unchanged is restored from its record instead.
+ */
+function withNativeErrorBarsAndOffset(chart, series, {xy, group, legend, report}) {
+  let next = chart;
+  const first = xy ? 2 : 1;
+  const names = next.data.columns.map((column) => dataColumnName(column));
+  let offsetName;
+  if (!xy && chartOffsetSupported(next.type)) {
+    offsetName = readNativeOffset(group, legend, names.slice(first));
+    if (offsetName !== undefined) next = {...next, mapping: {...(next.mapping ?? {}), offset: offsetName}};
+  }
+  if (!chartErrorBarsSupported(next.type) || !series.some((ser) => ser?.['c:errBars'] !== undefined)) return next;
+  const columns = [...next.data.columns], rows = next.data.rows.map((row) => [...row]);
+  const taken = new Set(names);
+  // A bubble chart's size is its last column (core's default), so the error columns go before it.
+  const insertAt = next.type === 'bubble' && columns.length > first + series.length ? columns.length - 1 : columns.length;
+  const added = [];
+  const unique = (base) => { let name = base, n = 2; while (taken.has(name)) name = `${base} (${n++})`; taken.add(name); return name; };
+  const column = (label, values) => { const name = unique(label); added.push({name, values}); return {column: name}; };
+  const entries = [];
+  series.forEach((ser, index) => {
+    const name = names[first + index];
+    if (name === undefined || name === offsetName) return;
+    for (const {entry, columns: amounts, type} of readNativeErrorBars(ser, {xy, report})) {
+      let plus = entry.plus, minus = entry.minus;
+      if (amounts.plus || amounts.minus) {
+        const same = amounts.plus && amounts.minus && amounts.plus.length === amounts.minus.length && amounts.plus.every((value, row) => value === amounts.minus[row]);
+        if (amounts.plus && amounts.minus && !same) { plus = column(`${name} error plus`, amounts.plus); minus = column(`${name} error minus`, amounts.minus); }
+        else {
+          const amount = column(`${name} error`, amounts.plus ?? amounts.minus);
+          if (type === 'both') plus = amount;
+          else if (type === 'plus') { plus = amount; minus = 0; }
+          else { plus = 0; minus = amount; }
+        }
+      }
+      const defaultSeries = names.slice(first).find((candidate) => candidate !== offsetName);
+      entries.push({...(name !== defaultSeries ? {series: name} : {}), ...(entry.direction ? {direction: entry.direction} : {}), ...(plus !== undefined ? {plus} : {}), ...(minus !== undefined ? {minus} : {}),
+        ...(entry.endCap === false ? {endCap: false} : {}), ...(entry.width !== undefined ? {width: entry.width} : {}), ...(entry.color !== undefined ? {color: entry.color} : {})});
+    }
+  });
+  if (!entries.length) return next;
+  if (entries.length > 8) report?.({option: 'errorBars', message: `The chart has ${entries.length} native error bar sets; OPF keeps 8, so the first 8 are imported.`});
+  if (added.length) {
+    columns.splice(insertAt, 0, ...added.map((entry) => entry.name));
+    rows.forEach((row, index) => row.splice(insertAt, 0, ...added.map((entry) => entry.values[index] ?? null)));
+    next = {...next, data: {...next.data, columns, rows}};
+  }
+  return {...next, errorBars: entries.slice(0, 8)};
 }
 
 // FR-07: the bands and a bullet chart's target as the part now holds them (readNativeBands): a horizontal bar chart with a target scatter is a
@@ -2348,7 +2421,7 @@ function strictCacheValue(budget) {
 // Scatter charts share X values (c:xVal) across Y series (c:yVal). OPF keeps
 // them category-major: [point label, X, Y1, Y2, ...]; native charts carry no
 // point labels, so points are numbered.
-function scatterFromSeries(entries, chartPart, series, budget, cachePath, {codes = [], xCode, report} = {}) {
+function scatterFromSeries(entries, chartPart, series, budget, cachePath, {codes = [], xCode, report, type = 'scatter'} = {}) {
   // The same cache helpers as every other chart: bounded, indexed by c:pt@idx, with gaps kept as null (never plotted as 0).
   const xRole = series[0]?.["c:xVal"];
   const xs = cachedValues(xRole, cachePath(0, "c:xVal"), budget, strictCacheValue(budget));
@@ -2359,10 +2432,31 @@ function scatterFromSeries(entries, chartPart, series, budget, cachePath, {codes
   if (rowCount * (series.length + 2) > MAX_CHART_CACHE_CELLS) {
     throw new OPFPptxError('invalid-chart-cache', 'Chart cache exceeds the 1,000,000-cell import limit; reduce its rows or series before importing.', {path: chartPart});
   }
+  // 0.38: a bubble chart's sizes (c:bubbleSize of its first series) are its last column, which core reads as mapping.size.
+  const sizeRole = type === 'bubble' ? series[0]?.["c:bubbleSize"] : undefined;
+  const sizes = sizeRole === undefined ? undefined : cachedValues(sizeRole, cachePath(0, "c:bubbleSize"), budget, strictCacheValue(budget));
+  // 0.38: a point named in its label (the static text an export of a bubble or connected scatter writes, src/chart-xy.js) keeps its name.
+  const pointNames = type === 'scatter' ? new Map() : xyPointNames(series);
   const rows = [];
   // A chart without c:xVal plots against 1..n natively; a c:xVal gap stays a gap.
-  for (let index = 0; index < rowCount; index += 1) rows.push([String(index + 1), xRole === undefined ? index + 1 : xs[index] ?? null, ...values.map((row) => row[index] ?? null)]);
-  return { type: "scatter", data: { columns: formattedColumns(["Point", readChartCategoryHeading(entries, chartPart) ?? "X", ...names], [undefined, xCode, ...codes], report), rows } };
+  for (let index = 0; index < rowCount; index += 1) rows.push([pointNames.get(index) ?? String(index + 1), xRole === undefined ? index + 1 : xs[index] ?? null, ...values.map((row) => row[index] ?? null), ...(sizes ? [sizes[index] ?? null] : [])]);
+  return { type, data: { columns: formattedColumns(["Point", readChartCategoryHeading(entries, chartPart) ?? "X", ...names, ...(sizes ? ["Size"] : [])], [undefined, xCode, ...codes, ...(sizes ? [cacheFormatCode(sizeRole)] : [])], report), rows } };
+}
+
+// The names of the points of a bubble chart or connected scatter: the text of each point label that shows its category name
+// (c:dLbl with c:showCatName 1 and a c:tx c:rich run), by point index, from the first series that names the point.
+function xyPointNames(series) {
+  const names = new Map();
+  for (const ser of series) {
+    for (const label of asArray(ser?.["c:dLbls"]?.["c:dLbl"])) {
+      const show = label?.["c:showCatName"]?.val;
+      if (show !== '1' && show !== 1 && show !== 'true') continue;
+      const index = Number(label?.["c:idx"]?.val);
+      const text = asArray(label?.["c:tx"]?.["c:rich"]?.["a:p"]).flatMap(paragraph => asArray(paragraph?.["a:r"]).map(run => run?.["a:t"])).map(value => typeof value === 'object' ? value?.['#text'] ?? '' : value ?? '').join('');
+      if (Number.isSafeInteger(index) && index >= 0 && text && !names.has(index)) names.set(index, String(text));
+    }
+  }
+  return names;
 }
 
 // A chartex part (cx:chartSpace): the series layoutIds name the kept OPF chart
@@ -2374,6 +2468,8 @@ function chartexFromRelationship(entries, relationships, relId, report) {
   const doc = parseRequiredXml(entries, relationship.path);
   return chartFromChartex(doc, {
     heading: readChartCategoryHeading(entries, relationship.path),
+    // 0.38: a sunburst's level columns, named in the workbook's header row (the category column's name first).
+    levelHeading: (level) => readChartCategoryHeading(entries, relationship.path, level),
     limits: {points: MAX_CHART_CACHE_POINTS, cells: MAX_CHART_CACHE_CELLS},
     path: relationship.path,
     report,
@@ -2838,6 +2934,14 @@ function pptxColor(value) {
   return /^(?:tx[12]|bg[12]|accent[1-6])$/.test(value) ? value : normalizeHex(value);
 }
 
+// FR-12: a core IconPaint (a list marker's or a chip's color) as DrawingML color XML: the theme slot it names where the theme holds it
+// (with core's luminance transform), else the literal color (iconColor of src/icons.js).
+function paintXml(paint, context) {
+  const value = iconColor(paint, context);
+  if (typeof value === 'string') return solidColorXml(value);
+  return `<a:schemeClr val="${value.baseColor}">${value.lumMod !== undefined ? `<a:lumMod val="${Math.round(value.lumMod * 1000)}"/>` : ''}${value.lumOff !== undefined ? `<a:lumOff val="${Math.round(value.lumOff * 1000)}"/>` : ''}</a:schemeClr>`;
+}
+
 // Deck-level background for the slide master, so slides added in PowerPoint match. The vendored layout already uses bg1, so a theme
 // background on another slot (dark themes, light2, accents) changes the master, and so does a fixed background (LH-139): a hex color, a
 // gradient or a pattern is the same native fill the slides write (a slide's own background still overrides it), and a picture is a picture
@@ -3067,8 +3171,20 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   await addWatermark(slide, presentation, opfSlide, slideIndex, slideContext, context, options, geometry.surface !== undefined);
   // Cover and section slides: the deck logo core composed at the top-left of the free area, after the watermark and before content.
   if (geometry.logo) await addLogo(slide, presentation, geometry.logo, slideIndex, slideContext, context, options);
+  // LH-14: a multicolor icon is an SVG picture with its PNG fallback, contained in the chip's square at the SVG's own aspect, as an SVG image block is.
+  const iconPicture = async (icon, box, name) => {
+    const aspect = icon.picture.width / icon.picture.height, w = aspect >= 1 ? box.w : box.h * aspect, h = aspect >= 1 ? box.w / aspect : box.h;
+    const area = {x: box.x + (box.w - w) / 2, y: box.y + (box.h - h) / 2, w, h}, outcome = {box: area};
+    const resolved = await resolveSvgImage(encodeText(icon.picture.svg), options, icon.path, outcome);
+    if (!resolved) return false;
+    if (outcome.svg) context.svgPictures.set(name, outcome.svg);
+    slide.addImage({...resolved, objectName: name, ...area, altText: ''});
+    return true;
+  };
+  // FR-12: an icon's tag carries the chips of its levels as authored (iconChipLevels) for the import.
+  const withChips = icon => { const chips = iconChipLevels(authoredSlide, slideIndex, icon.path); return chips ? {...icon, chips} : icon; };
   // SH-04: the back layer of the overlay, after the background, watermark and logo and before every content shape, as the preview draws it.
-  addOverlayShapes(slide, geometry, slideIndex, slideContext, context, 'back');
+  await addOverlayShapes(slide, geometry, slideIndex, slideContext, context, 'back', iconPicture);
   const emphasisContext = geometry.emphasis ? emphasisExportContext(slideContext, emphasisSurface(slideContext.colorScheme, slideContext.roles)) : undefined;
   let emphasisDrawn = false, previousFrame;
   // FR-14: the authored surfaces of blocks, groups and regions (core geometry.blockSurfaces, outer first), each drawn under the first item on
@@ -3256,7 +3372,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     } else if (item.field === "text" && typeof item.value === "string") {
       slide.addText(item.text.lines.join("\n"), {...textBoxOptions(region, itemContext, item.text.fontSize * 0.75),...nativeFontOptions(item.textStyle),...eyebrowOptions(item.textStyle, item.text.fontSize),...(item.eyebrow ? {color: pptxColor(eyebrowColor(itemContext))} : {}),align:physicalAlignment(item.alignment, item.text.directions?.[0])});
     } else if (item.field === "shape" && item.shape) {
-      addShapeItem(slide, item, slideIndex, itemContext, context);
+      await addShapeItem(slide, item, slideIndex, itemContext, context, iconPicture, withChips);
     } else if (item.field === "image" && item.image) {
       await drawImage(item, itemContext);
     } else if (item.field === "diagram") {
@@ -3279,17 +3395,8 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
       if (names.length === 1) context.placeholderBindings.set(names[0], {slide: slideIndex, region: boundRegion.name, object: item.field === 'image' ? 'picture' : item.field});
     }
   }
-  // LH-14: core's icons on their chips, over the cards and surfaces they sit on (src/icons.js). A multicolor icon is an SVG picture with its
-  // PNG fallback, contained in the chip's square at the SVG's own aspect, as an SVG image block is.
-  await addIcons(slide, geometry.icons, slideContext, context.iconTags, async (icon, box, name) => {
-    const aspect = icon.picture.width / icon.picture.height, w = aspect >= 1 ? box.w : box.h * aspect, h = aspect >= 1 ? box.w / aspect : box.h;
-    const area = {x: box.x + (box.w - w) / 2, y: box.y + (box.h - h) / 2, w, h}, outcome = {box: area};
-    const resolved = await resolveSvgImage(encodeText(icon.picture.svg), options, icon.path, outcome);
-    if (!resolved) return false;
-    if (outcome.svg) context.svgPictures.set(name, outcome.svg);
-    slide.addImage({...resolved, objectName: name, ...area, altText: ''});
-    return true;
-  });
+  // LH-14: core's icons on their chips, over the cards and surfaces they sit on (src/icons.js).
+  await addIcons(slide, geometry.icons?.map(withChips), slideContext, context.iconTags, iconPicture);
   // RR-34: the footnote area core reserved above the footer band (rule plus one tagged text box per listed line).
   addFootnotes(slide, geometry.footnotes, slideIndex, slideContext, exportHelpers, (code, message) => new OPFPptxError(code, message, {path: `slides.${slideIndex}`}), opfSlide);
   // Core composes furniture above all content and opf-render paints it last, so
@@ -3297,7 +3404,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   // every content item, and an overlapping footer stays visible over content.
   await addFurniture(slide,presentation,authoredSlide,geometry.furniture,slideContext,options,slideIndex);
   // SH-04: the slide's overlay (core geometry.overlayShapes) over everything else, in array order, as the preview draws it.
-  addOverlayShapes(slide, geometry, slideIndex, slideContext, context, 'front');
+  await addOverlayShapes(slide, geometry, slideIndex, slideContext, context, 'front', iconPicture);
   // RR-105: each chartex chart's fallback picture, cut from this slide's preview (drawn once, shared with the SmartArt fallbacks). It is
   // added after every other object, so no other object's id moves; attachChartexParts puts it in the chart's mc:Fallback.
   for (const [name, chart] of [...context.chartex].slice(chartexBefore))
@@ -3326,7 +3433,7 @@ async function addBlockSurface(slide, presentation, entry, surfaceContext, slide
   }
   for (const item of entry.items) {
     if (item.field === 'shape') {
-      const name = addShapeItem(slide, item, slideIndex, slideContext, context);
+      const name = await addShapeItem(slide, item, slideIndex, slideContext, context);
       context.surfaceTags.set(name, {v: 1, path, role: item.path.endsWith('.scrim') ? 'scrim' : 'frame'});
       continue;
     }
@@ -3567,6 +3674,13 @@ async function addMeasuredList(slide,fit,context,path,bulletImage,presentation,s
   }
   let lineNumber=0;
   for(const entry of fit.listEntries){
+    // FR-12: a number's chip (core entry.numberChip, numbering[].chip): a native preset shape behind the paragraph's auto-number, named and
+    // tagged for the import, which reads it back as the level's chip.
+    if(entry.numberChip){
+      const chip=entry.numberChip,name=`OPF number chip ${path} ${entry.index}`,radius=chip.diameter/2;
+      slide.addShape(chip.shape??'ellipse',{x:(chip.cx-radius)/96,y:(chip.cy-radius)/96,w:chip.diameter/96,h:chip.diameter/96,fill:{color:iconColor(chip.colors.chip,context)},line:{type:'none'},objectName:name});
+      context.numberChipTags?.set(name,{v:1,path:`${path}.${entry.index}`,level:entry.level,chip:entry.marker.number?.chip??{}});
+    }
     const addLines=(text,box,color,native,withBullet)=>{
       text.richLines.forEach((line,index)=>{
         // design.listBullet: none (entry.marker.none): the first line has no marker, no inset and no hanging indent (a:buNone); core
@@ -3589,8 +3703,11 @@ async function addMeasuredList(slide,fit,context,path,bulletImage,presentation,s
         const fragmentPlan=planNativeTextFragments(line,{rtl:lineDirection==='rtl',originX:box.x+(lineAlign==='right'?box.width-line.width:lineAlign==='center'?(box.width-line.width)/2:0),measurement:options.textMeasurement,profile:language=>context.nativeFragmentProfile(language,context.slideIndex)});
         context.nativeTextFragments.remember(context.slideIndex,objectName,fragmentPlan);
         const number=first?entry.marker.number:undefined;
+        // FR-12: a level's numbering color without a chip, as written, on the entry's first line (its a:buClr holds the resolved color).
+        if(number&&number.color!==undefined&&!entry.numberChip)context.numberChipTags?.set(objectName,{v:1,path:`${path}.${entry.index}`,level:entry.level,color:number.color});
         context.nativeLatinSlots.remember(context.slideIndex,objectName,line.fragments.map(fragment=>({text:fragment.text,source:fragment.run.text,start:fragment.start,end:fragment.end,style:fragment.style,sourceRun:fragment.runIndex,marker:fragment.kind==='marker'})),path);
-        if(first&&!markerless)context.listMarkers.set(objectName,{fontFamily:bulletFontFamily(entry.marker,options),fontSize:entry.marker.fontSize*.75,color:pptxColor(context.textColor),picture:number?false:picture});
+        // FR-12: a marker's own color (core entry.marker.paint: design.listBullet's color, a level's numbering color, a number chip's digit color).
+        if(first&&!markerless)context.listMarkers.set(objectName,{fontFamily:bulletFontFamily(entry.marker,options),fontSize:entry.marker.fontSize*.75,color:pptxColor(context.textColor),...(entry.marker.paint?{colorXml:paintXml(entry.marker.paint,context)}:{}),picture:number?false:picture});
         const paragraph=first&&!markerless?{bullet:number?{type:'number',style:autoNumScheme(number.style,number.suffix),startAt:number.value,indent:entry.marker.indent*.75}:{characterCode:entry.marker.text.codePointAt(0).toString(16).padStart(4,'0'),indent:entry.marker.indent*.75},indentLevel:level}:{bullet:false,...(keepLevels?{indentLevel:level}:{})};
         const runs=richLineRuns(line,color,native,context,path);
         if(!runs.length)runs.push({text:'',options:{}});
@@ -3736,7 +3853,7 @@ function shapePalette(context) {
 // core's fitted size, centered, with the text color that reads on the drawn fill; writeShapeBlocks then writes core's geometry, fill,
 // line, style and text body. The style's derived colors (a darker accent line, a lighter fill) are written as theme colors with
 // a:lumMod and a:lumOff, as the authored ones are.
-function addShapeItem(slide, item, slideIndex, context, deck) {
+async function addShapeItem(slide, item, slideIndex, context, deck, addPicture, withChips = icon => icon) {
   const shape = item.shape, name = `OPF shape ${item.path}`, palette = shapePalette(context);
   const paint = shapePaint(context);
   // The slide's table is built again with its context, so the shape's derived colors are kept apart and merged when the part is written.
@@ -3811,16 +3928,24 @@ function addShapeItem(slide, item, slideIndex, context, deck) {
   slide.addText(runs.length ? runs : '', {x: box.x / 96, y: box.y / 96, w: box.width / 96, h: box.height / 96, objectName: name, ...base, align: aligned ? alignOf(0).align : 'center', valign: 'middle', margin: 0, paraSpaceAfter: 0, paraSpaceBefore: 0,
     ...(lineHeight ? {lineSpacing: Math.round(lineHeight * 100) / 100} : {}), fit: 'none'});
   deck.shapeBlocks.set(name, {...shapeBlockRecord(shape, paint, palette), ...(shape.link ? (slideLinkNumber(shape.link, context) !== undefined ? {slide: slideLinkNumber(shape.link, context)} : /^slide:/.test(shape.link) ? {} : {link: shape.link}) : {})});
+  // FR-12: the shape's icon (core item.shapeIcon): its glyph shapes (or picture) right after the shape, grouped with it in the finished part
+  // (groupShapeIcons); the tag also carries the shape's iconColor and its padding as written (null: none), since the text body's insets
+  // hold the room core made for the glyph, which import must not read as the author's padding.
+  if (item.shapeIcon) {
+    const iconColorValue = item.payload?.iconColor;
+    await addIcons(slide, [{...withChips(item.shapeIcon), ...(iconColorValue !== undefined ? {iconColor: iconColorValue} : {}), shapePadding: item.payload?.padding ?? null}], context, deck.iconTags, addPicture);
+    deck.shapeIconGroups.add(item.path);
+  }
   return name;
 }
 
 // SH-04: one layer of the slide's overlay. An overlay shape is a shape block item (core ComposedOverlayShape), written as one: `OPF shape slides.N.shapes.I`.
 // A connector (core ComposedConnector) is a placeholder line named `OPF connector slides.N.shapes.I` that writeConnectors replaces by its
 // p:cxnSp in the finished slide part, glued to the native shapes at its ends (src/connectors.js).
-function addOverlayShapes(slide, geometry, slideIndex, context, deck, layer) {
+async function addOverlayShapes(slide, geometry, slideIndex, context, deck, layer, addPicture) {
   // The back layer (overlay shapes with layer back) goes before the content shapes in the shape tree; the front layer and every connector after.
   for (const entry of (geometry.overlayShapes ?? []).filter(entry => (entry.kind === 'shape' && entry.layer === 'back' ? 'back' : 'front') === layer)) {
-    if (entry.kind === 'shape') { addShapeItem(slide, entry, slideIndex, context, deck); continue; }
+    if (entry.kind === 'shape') { await addShapeItem(slide, entry, slideIndex, context, deck, addPicture); continue; }
     if (!entry.paths?.length) continue;
     const name = connectorName(entry.path), paint = shapePaint(context), palette = shapePalette(context);
     const table = deck.slideSchemeColors?.[slideIndex]?.table;
@@ -3933,7 +4058,9 @@ function exportDiagramPalette(item, context) {
     text: `#${normalizeHex(context.colors.text)}`, mutedText: `#${normalizeHex(context.colors.mutedText)}`, colorScheme: scheme,
     context: {accents: context.roles?.map?.accents, roles: context.roles, variables: context.variables},
     dark: scheme.dark1 ?? ENGINE_DEFAULT_COLOR_SCHEME.dark1, light: scheme.light1 ?? ENGINE_DEFAULT_COLOR_SCHEME.light1,
-    fonts: {body: context.fonts.body, code: context.fonts.code ?? context.fonts.body}
+    fonts: {body: context.fonts.body, code: context.fonts.code ?? context.fonts.body},
+    // OPF 0.38: a highlighted diagram's drawing names the highlight and muted colors (core diagram-highlight.ts), which the palette carries.
+    ...(item.diagram?.highlight ? {highlight: item.diagram.highlight} : {})
   });
 }
 
@@ -4410,7 +4537,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     ...(xAxisGroups ? {xAxis: GROUPED_LABEL_CODE} : {}),
     labels: !chartOptions?.dataLabels?.content?.includes('percent'), scatter: chartData.type === 'scatter'};
   context.chartHeadings.set(objectName,{heading:chartData.type === 'scatter' ? undefined : chartData.heading,labelColor,markLabelColor,labelBackground,spec:chartData.spec,textSize,
-    options:chartOptions,kind:chartTargetFor(chart.type)?.kind,pointCount:chartData.pointCount,numberFormats});
+    options:chartOptions,kind:chartTargetFor(chart.type)?.kind,pointCount:chartData.pointCount,numberFormats,...(chartData.levelHeadings?{levelHeadings:chartData.levelHeadings}:{}),...(chartData.xy?{xy:{...chartData.xy,values:chartData.series.slice(1).map(entry=>entry.values.map(chartNumber))}}:{})});
   // Synthetic row-number categories are a native adaptation, not an authored
   // data column. Full provenance restores the source form only on unchanged caches.
   // A signed Pareto combo imports its actual sorted/derived data; restoring the source data would erase its cumulative series.
@@ -4466,12 +4593,48 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   const highlightColorRef = typeof chart.highlight?.color === 'string' ? chart.highlight.color.trim() : undefined;
   // FR-20: a column or bar chart of one series colored by category (chart.colorBy): one color per bar, c:varyColors with a c:dPt each, and no derived emphasis.
   const colorByCategory = chartOptions.colorBy === 'category' && !chartData.chartex && !chartData.combo && chartData.type === 'bar' && chartData.series.length === 1;
-  const highlight = chartData.chartex ? undefined : chartHighlightPlan({options: chartOptions, data: chartData.resolved, kind: chartTargetFor(chart.type)?.kind, panelFill, labelColor: markLabelColor, primary: `#${context.colors.accent}`, ...(bandMuted && !highlightAuthored.mutedColor ? {muted: bandMuted} : {}), authored: highlightAuthored,
-    schemeFor: hex => highlightAuthored.color ? (highlightColorRef && /^[A-Za-z]/.test(highlightColorRef) && normalizeHex(hex) === normalizeHex(highlightAuthored.color) ? schemeColorValue(highlightColorRef, hex, context) : undefined) : schemeColorValue('primary', hex, context)})
-    ?? (colorByCategory ? undefined : chartFocusPlan({layer, data: chartData.resolved, kind: chartTargetFor(chart.type)?.kind, panelFill, labelColor: markLabelColor, strong: strongPalette}) ?? chartEmphasisPlan({layer, data: chartData.resolved, panelFill, palette, strong: strongPalette, schemes: paletteSchemes}));
+  // 0.38: a stock chart's up and down bars have one fill each (CT_UpDownBars has no c:dPt), so its category highlight is the preview's
+  // alone: the export keeps the up and down colors and says so.
+  const stockChart = chartData.spec.stock === true;
+  if (stockChart && chartOptions.highlight) options.onDiagnostic?.({code: 'chart-option-adapted', option: 'highlight', reason: 'unsupported-type', path: `${path}.highlight`, message: "A stock chart's up and down bars have one color each in PowerPoint, so its highlighted periods are drawn only in the preview; the exported chart keeps the up and down colors for every period."});
+  const highlightPlan = chartData.chartex || stockChart ? undefined : chartHighlightPlan({options: chartOptions, data: chartData.resolved, kind: chartTargetFor(chart.type)?.kind, panelFill, labelColor: markLabelColor, primary: `#${context.colors.accent}`, ...(bandMuted && !highlightAuthored.mutedColor ? {muted: bandMuted} : {}), authored: highlightAuthored,
+    schemeFor: hex => highlightAuthored.color ? (highlightColorRef && /^[A-Za-z]/.test(highlightColorRef) && normalizeHex(hex) === normalizeHex(highlightAuthored.color) ? schemeColorValue(highlightColorRef, hex, context) : undefined) : schemeColorValue('primary', hex, context)});
+  const highlight = highlightPlan
+    ?? (colorByCategory || stockChart ? undefined : chartFocusPlan({layer, data: chartData.resolved, kind: chartTargetFor(chart.type)?.kind, panelFill, labelColor: markLabelColor, strong: strongPalette}) ?? chartEmphasisPlan({layer, data: chartData.resolved, panelFill, palette, strong: strongPalette, schemes: paletteSchemes}));
   if (colorByCategory && !highlight) context.chartHeadings.get(objectName).colorBy = 'category';
   context.chartPalettes.set(objectName,highlight ? highlight.seriesFills : palette);
   if (highlight) context.chartHeadings.get(objectName).highlight = highlight;
+  // 0.38: chart.errorBars (src/chart-error-bars.js), each entry's color: as written (a theme color stays one); else, with an authored
+  // highlight, the accent for a highlighted series and the muted color for the rest; else core's chartErrorBarColor, the chart designer's
+  // gray (the theme's text color with lumMod 33508 and lumOff 66492) on a light chart, as the preview draws them.
+  if (chartData.errorBars) {
+    const literal = (hex) => { const value = normalizeHex(hex); return value.length === 8 ? `<a:srgbClr val="${value.slice(0, 6)}"><a:alpha val="${Math.round(parseInt(value.slice(6), 16) / 255 * 100000)}"/></a:srgbClr>` : `<a:srgbClr val="${value.slice(0, 6)}"/>`; };
+    const colors = chartData.errorBars.map((bar) => {
+      if (bar.color !== undefined) {
+        const hex = resolveChartColors([bar.color], context.colorScheme, colorContext)[0];
+        if (hex) {
+          const reference = typeof bar.color === 'string' && /^[A-Za-z]/.test(bar.color.trim()) && normalizeHex(hex).length === 6 ? schemeColorValue(bar.color.trim(), hex, context) : undefined;
+          return reference ? `<a:schemeClr val="${reference}"/>` : literal(hex);
+        }
+      }
+      if (highlightPlan) return highlightPlan.seriesColor(bar.series).xml;
+      const gray = chartErrorBarColor(panelFill, `#${context.colors.text}`);
+      const slot = gray.designer ? schemeColorValue('text', `#${normalizeHex(context.colors.text).slice(0, 6)}`, context) : undefined;
+      return slot ? designerErrorColor(slot) : literal(gray.hex);
+    });
+    context.chartHeadings.get(objectName).errorBars = {bars: chartData.errorBars, xy: chartData.spec.family === 'xy', colors};
+  }
+  if (chartData.offset) context.chartHeadings.get(objectName).offset = true;
+  // 0.38: a stock chart's up bars, down bars and wicks (src/chart-stock.js): the named colors good, bad and muted, each a theme color
+  // where the name points at a scheme slot, as the preview draws them.
+  if (stockChart) {
+    const fillOf = (name, fallback) => {
+      const hex = exportColor(name, context, fallback).slice(0, 6);
+      const reference = schemeColorValue(name, `#${hex}`, context);
+      return reference ? `<a:schemeClr val="${reference}"/>` : `<a:srgbClr val="${hex}"/>`;
+    };
+    Object.assign(context.chartHeadings.get(objectName), {stock: {up: fillOf('good', palette[0]), down: fillOf('bad', palette[1 % palette.length]), wick: fillOf('muted', labelColor)}, paletteSchemes: undefined, paletteAlphas: undefined});
+  }
   // LH-105: each series named at its line end in its color (the highlight's, else full strength) made legible as text, as the preview does.
   if (layer?.endLabels) {
     const fills = highlight ? highlight.seriesFills : strongPalette;
@@ -4488,7 +4651,18 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     const waterfall = chartLayout?.layer?.waterfall;
     const waterfallInfo = waterfall ? {...waterfall, connector: axisLineColor, caption: chartLayout.layer.header?.caption?.text, colors: waterfall.colors
       ? Object.fromEntries(Object.entries(chartWaterfallColors(panelFill, `#${strongPalette[0]}`, `#${markLabelColor}`, context.colorScheme?.dark2, {labeled: waterfall.labels})).map(([role, color]) => [role, normalizeHex(color)])) : undefined} : undefined;
-    context.chartex.set(objectName, {path, frame: region, spec: chartData.chartex, series, hasCategories: chartData.hasCategories, fill, labelColor, markLabelColor, markLabelBackground: normalizeHex(`#${context.colors.background}`), gridColor, font: context.fonts.body, palette, textSize, options: chartOptions, ...(histogram ? {histogram} : {}), ...(chartLayout?.layer?.numericAxes ? {numericAxes: chartLayout.layer.numericAxes} : {}), ...(numberFormats ? {formats: numberFormats.series, groups: numberFormats.groups} : {}), ...(waterfallInfo ? {waterfall: waterfallInfo, rtl: context.direction === 'rtl'} : {}), ...(chartData.chartex?.layoutId === 'funnel' && funnelPointColorCount(chart) > 1 ? {funnelColors: funnelPointColorCount(chart)} : {})});
+    // 0.38: a sunburst's segments (core chartSunburstPlan) and their fills: a tint of the branch's palette color, or with a highlight the
+    // accent for the named segments and the muted color for the rest (core chartSunburstColors), as the preview draws them.
+    const sunburst = chartData.chartex.layoutId === 'sunburst' ? (() => {
+      const levels = chartData.levels ?? [series[0]?.labels ?? []];
+      const plan = chartSunburstPlan(levels[0], levels.slice(1), (series[0]?.values ?? []).map(chartNumber));
+      const names = chartOptions.highlight?.categories ?? [];
+      const marked = chartSunburstHighlight(plan, names);
+      const surface = `#${normalizeHex(panelFill).slice(0, 6)}`;
+      const colors = marked ? coreChartHighlightColors(surface, `#${context.colors.accent}`, `#${markLabelColor}`, highlightAuthored) : undefined;
+      return {levels, plan, fills: chartSunburstColors(plan, palette, surface, marked ? {marked, accent: colors.accent, muted: colors.muted} : undefined).map((hex) => hex.slice(1))};
+    })() : undefined;
+    context.chartex.set(objectName, {path, frame: region, spec: chartData.chartex, series, hasCategories: chartData.hasCategories, ...(sunburst ? {sunburst} : {}), fill, labelColor, markLabelColor, markLabelBackground: normalizeHex(`#${context.colors.background}`), gridColor, font: context.fonts.body, palette, textSize, options: chartOptions, ...(histogram ? {histogram} : {}), ...(chartLayout?.layer?.numericAxes ? {numericAxes: chartLayout.layer.numericAxes} : {}), ...(numberFormats ? {formats: numberFormats.series, groups: numberFormats.groups} : {}), ...(waterfallInfo ? {waterfall: waterfallInfo, rtl: context.direction === 'rtl'} : {}), ...(chartData.chartex?.layoutId === 'funnel' && funnelPointColorCount(chart) > 1 ? {funnelColors: funnelPointColorCount(chart)} : {})});
     // DD-31 (opf#1628): PowerPoint draws a funnel label white on a dark bar and dark on a light one, whatever the file writes (chartex.js
     // funnelLabel); a stage on which that label reads under 4.5:1 (only a color the deck writes) is reported (funnel-label-contrast, info), as the preview does.
     if (chartData.chartex.layoutId === 'funnel' && !chartOptions.dataLabelsOff) {
@@ -4576,7 +4750,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     h: region.h,
     // LH-105: a line chart that names its series at the line ends and a pie that names its slices draw no legend.
     // LH-108, LH-109: nor does a pie with its value list, or a stacked chart that names its series beside the last column.
-    showLegend: !chartData.paretoCombo && !layer?.endLabels && !(layer?.slices && !chartOptions.dataLabels) && !layer?.valueList && !layer?.stack?.names && (circular || chartData.series.length > (chartData.type === 'scatter' ? 2 : 1)),
+    showLegend: !chartData.paretoCombo && !chartData.spec.stock && !layer?.endLabels && !(layer?.slices && !chartOptions.dataLabels) && !layer?.valueList && !layer?.stack?.names && (circular || chartData.series.length > (chartData.type === 'scatter' ? 2 : 1)),
     ...classicChartOptions(chartOptions, {labelColor, font: context.fonts.body, textSize}),
     showTitle: false,
     chartColors,
@@ -4708,7 +4882,8 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
       hole: row => normalizeHex(chartSeriesLabelColor(panelFill, `#${(highlight?.pointFills(0) ?? palette)[row % (highlight?.pointFills(0) ?? palette).length]}`))}} : undefined;
   if (marks) addChartMarks(slide, layer, 'under', marks);
   if (bands || targetSeries) slide.addChart(bandTypes([{type: chartData.type, data: targetSeries ? [...chartData.series, targetSeries] : chartData.series, options: Object.fromEntries(Object.entries({barDir: chartData.barDir, barGrouping: chartData.barGrouping, lineDataSymbol: chartOptionsXml.lineDataSymbol}).filter(([, value]) => value !== undefined))}]), bandOptions(chartOptionsXml));
-  else slide.addChart(chartData.type, chartData.series, chartOptionsXml);
+  // 0.38: a bubble chart is generated as PptxGenJS's bubble type from the same scatter data, with each Y series' sizes.
+  else slide.addChart(chartData.spec.bubble ? 'bubble' : chartData.type, chartData.levels ? chartData.series.map((entry) => ({...entry, labels: [...chartData.levels].reverse()})) : chartData.series, chartOptionsXml);
   if (marks) addChartMarks(slide, layer, 'over', marks);
   addReferenceOverlays(slide,referenceLines,{key:objectName,tags:context.referenceTags,context:{...context},color:labelColor,labelColor:markLabelColor,font:context.fonts.body,size:textSize/100,surface:normalizeHex(panelFill).slice(0,6)});
 }
@@ -6209,7 +6384,8 @@ function toPptxChartData(chart, chartexMode = 'auto', presentation, path = 'char
   // LH-60: core's draw plan: the construct both engines draw (a map over categories that are not places as columns, a pie of several
   // series as a doughnut of rings, a box per series, a scatter by position) and the data as drawn.
   const slideIndex = /^slides\.(\d+)\./.exec(path)?.[1];
-  const plan = chartDrawPlan(source, resolvedData, {language: quoteLanguage(presentation, slideIndex === undefined ? undefined : Number(slideIndex))});
+  const language = quoteLanguage(presentation, slideIndex === undefined ? undefined : Number(slideIndex));
+  const plan = chartDrawPlan(source, resolvedData, {language});
   const data = {columns: plan.columns, rows: plan.rows};
   const columnCodes = (plan.formats ?? []).map(excelCode);
   const diagnostics = resolvedData.diagnostics.filter((entry) => entry.severity === 'warning' && entry.code !== 'chart-value-not-numeric');
@@ -6320,6 +6496,8 @@ function toPptxChartData(chart, chartexMode = 'auto', presentation, path = 'char
     series = series.slice(0, plotted);
     codes = codes.slice(0, plotted);
   }
+  // 0.38: a stock chart draws its candles from four series (core reports chart-stock-series when it has fewer).
+  if (spec.stock && series.length < 4) return unplottable('stock-series', 'The stock chart needs open, high, low and close columns.', `The stock chart has ${series.length} value ${series.length === 1 ? 'column' : 'columns'}; a candlestick needs four, open, high, low and close in that order.`);
   // Only the exported cells count. Core reports a cell at its authored column, which is its resolved position (1 for the
   // first series) unless a mapping reorders the columns; a series that a pie or a single-series construct drops is not counted.
   const position = (entry) => {
@@ -6333,11 +6511,28 @@ function toPptxChartData(chart, chartexMode = 'auto', presentation, path = 'char
     codes = [undefined, ...codes];
     if (plan.fallback !== 'scatter-by-position') adaptations.push({adaptation: "row-numbers", message: `The scatter chart has no X column (a point label column and one value column), so its ${data.rows.length} values are plotted against their row numbers.`});
   }
+  // 0.38: mapping.offset (core resolveChartData offset, stacked column, bar and area only) is written as a series after the plotted ones,
+  // which the finished part moves to the bottom of the stack with no fill, line, labels or legend entry (src/chart-error-bars.js).
+  const offset = resolvedData.offset && spec.family !== 'xy' && (spec.pptx === 'bar' || spec.pptx === 'area') ? resolvedData.offset : undefined;
+  if (offset) {
+    series = [...series, {name: offset.column, labels, values: offset.values}];
+    codes = [...codes, offset.format === undefined ? undefined : excelCode(offset.format)];
+  }
   // A scatter chart's first series is its X values (PptxGenJS writes one c:ser per Y series, each with c:xVal).
   const formats = spec.family === 'xy' ? {series: codes.slice(1), x: codes[0]} : {series: codes};
   const plottedSeries = spec.family === 'xy' ? series.slice(1) : series;
   formats.groups = formats.series.map((code, index) => code === undefined && groupsThousands(plottedSeries[index].values.map(chartNumber)));
-  return withFormats({...mapped, series, hasCategories: true, adaptations, notNumeric}, formats);
+  // 0.38: a bubble chart's sizes (core's mapping.size column) go with every Y series, as c:bubbleSize; without a size column every
+  // bubble is drawn at one size (1, so the largest bubble takes the bubble scale), as the preview draws them.
+  const sizes = spec.bubble ? data.rows.map((_, row) => resolvedData.size ? resolvedData.size.values[row] ?? null : 1) : undefined;
+  if (sizes) series = series.map((entry, index) => index === 0 ? entry : {...entry, sizes});
+  // 0.38: a bubble or connected scatter names its points (the category column) in its labels; src/chart-xy.js writes them as text.
+  const xy = spec.bubble || spec.lines ? {names: labels, formats: (plan.formats ?? []).slice(plan.hasX ? 2 : 1), language, ...(sizes ? {sizes} : {})} : undefined;
+  // 0.38: a sunburst's hierarchy (the category column, then mapping.levels outwards), one array of cell texts per level, '' for an empty cell.
+  // The workbook writes them as its first columns (PptxGenJS multi-level categories, leaf level first) and the chartex part as one cx:strDim.
+  const levels = chartex?.levels ? [labels, ...(resolvedData.levels?.values ?? []).map((cells) => cells.map((cell) => cell === null || cell === undefined ? '' : stringifyText(cell)))] : undefined;
+  return withFormats({...mapped, series, hasCategories: true, adaptations, notNumeric, ...(spec.bubble && resolvedData.size ? {size: resolvedData.size} : {}), ...(xy ? {xy} : {}), ...(levels && levels.length > 1 ? {levels, levelHeadings: [data.columns[0], ...resolvedData.levels.columns]} : {}),
+    ...(offset ? {offset: true} : {}), ...(resolvedData.errorBars?.length && !chartex && !plan.fallback ? {errorBars: resolvedData.errorBars} : {})}, formats);
 }
 
 /** Core's combo plan; a core without one draws every series as columns except the last, a line on the primary axis (the preview's rule). */
@@ -6737,6 +6932,7 @@ async function normalizePptxZip(raw, context) {
   attachArrangementTags(entries,context.arrangementTags,context.smartArtTags);
   try{attachSmartArt(entries,context.smartArt);}catch(error){throw new OPFPptxError('packaging-failed',`SmartArt parts could not be attached: ${errorMessage(error)}`);}
   attachIconTags(entries,context.iconTags);
+  attachNumberChipTags(entries,context.numberChipTags);
   attachTitleRuleTags(entries,context.titleRuleTags);
   attachQuoteTags(entries,context.quoteTags);
   attachAnnotationTags(entries,context);
@@ -6757,10 +6953,16 @@ async function normalizePptxZip(raw, context) {
       const id=frame.match(/<c:chart\b[^>]*\br:id="([^"]+)"/)?.[1],chartPart=relationships.get(id)?.path;
       if(!chartPart)throw new OPFPptxError('packaging-failed','Generated chart relationship is missing.');
       const {heading,labelColor,markLabelColor,labelBackground,spec,textSize,layerLayout}=context.chartHeadings.get(name);
-      if(heading!==undefined)writeChartCategoryHeading(entries,chartPart,heading);
+      // 0.38: a sunburst's level columns are named in the workbook's header row too (the category column's name in A1, each level's after it).
+      const {levelHeadings}=context.chartHeadings.get(name);
+      if(levelHeadings)levelHeadings.forEach((text,level)=>writeChartCategoryHeading(entries,chartPart,text,level));
+      else if(heading!==undefined)writeChartCategoryHeading(entries,chartPart,heading);
       // LH-81: the header caption, legend and plot area at the positions core gave them.
       if(layerLayout)entries[chartPart]=encodeText(applyChartLayerLayout(decodeText(entries[chartPart]),layerLayout));
       entries[chartPart]=encodeText(omitEmptyNumberPoints(applyDoughnutRings(applyChartConstruct(decodeText(entries[chartPart]),spec),context.chartHeadings.get(name).rings)));
+      // 0.38: a stock chart's line group becomes its c:stockChart (src/chart-stock.js).
+      const {stock}=context.chartHeadings.get(name);
+      if(stock)entries[chartPart]=encodeText(applyStockConstruct(decodeText(entries[chartPart]),stock));
       const highlight=context.chartHeadings.get(name).highlight;
       if(highlight){
         try{entries[chartPart]=encodeText(applyChartHighlight(decodeText(entries[chartPart]),highlight));}
@@ -6779,12 +6981,17 @@ async function normalizePptxZip(raw, context) {
       // Normalize only our generated chart text styles; point/series fills stay intact.
       entries[chartPart]=encodeText(decodeText(entries[chartPart]).replace(/<c:txPr>[\s\S]*?<\/c:txPr>/g,properties=>properties.replace(/<a:solidFill>[\s\S]*?<\/a:solidFill>/g,()=>`<a:solidFill><a:srgbClr val="${labelColor}"/></a:solidFill>`)));
       entries[chartPart]=encodeText(applyChartTextSize(decodeText(entries[chartPart]),textSize));
+      // 0.38: a bubble chart's fills at the chart designer's opacity, after the highlight and theme colors (src/chart-xy.js).
+      if(spec?.bubble)entries[chartPart]=encodeText(applyBubbleOpacity(decodeText(entries[chartPart]),highlight));
       // RR-35: data labels last, so their own text colors (contrast inside a mark) are not normalized away.
       const {options:chartOptions,kind:optionKind,pointCount}=context.chartHeadings.get(name);
       // LH-92: a pie drawn as nested rings (LH-60) labels inside its rings, as a doughnut does: no c:dLblPos (a doughnut has none) and the
       // color that contrasts with each slice, as the preview draws them.
       const ringed=optionKind==='pie'&&/<c:doughnutChart>/.test(decodeText(entries[chartPart]));
-      if(chartOptions?.dataLabels)entries[chartPart]=encodeText(applyDataLabels(decodeText(entries[chartPart]),{resolved:ringed?{...chartOptions,dataLabels:{...chartOptions.dataLabels,position:null}}:chartOptions,kind:ringed?'doughnut':optionKind,palette:context.chartPalettes.get(name),labelColor:markLabelColor,background:labelBackground,font:context.chartFonts.get(name)?.body??'Arial',textSize,pointCount,highlight}));
+      // 0.38: a bubble chart's or connected scatter's labels name their points (src/chart-xy.js); every other chart keeps applyDataLabels.
+      const {xy}=context.chartHeadings.get(name);
+      if(xy&&chartOptions?.dataLabels)entries[chartPart]=encodeText(applyPointNameLabels(decodeText(entries[chartPart]),{...xy,labels:chartOptions.dataLabels,labelColor:markLabelColor,size:textSize,font:context.chartFonts.get(name)?.body??'Arial',plan:highlight,highlightOnly:chartOptions.highlight?.labels===true,...(spec?.bubble?{sizes:xy.sizes}:{})}));
+      else if(chartOptions?.dataLabels)entries[chartPart]=encodeText(applyDataLabels(decodeText(entries[chartPart]),{resolved:ringed?{...chartOptions,dataLabels:{...chartOptions.dataLabels,position:null}}:chartOptions,kind:ringed?'doughnut':optionKind,palette:context.chartPalettes.get(name),labelColor:markLabelColor,background:labelBackground,font:context.chartFonts.get(name)?.body??'Arial',textSize,pointCount,highlight}));
       // LH-109: the segment values that do not fit their segments are hidden, point by point.
       const {stackValues}=context.chartHeadings.get(name);
       if(stackValues&&chartOptions?.dataLabels)entries[chartPart]=encodeText(applyStackValueDeletes(decodeText(entries[chartPart]),stackValues));
@@ -6808,6 +7015,10 @@ async function normalizePptxZip(raw, context) {
         try{writeChartWorkbookFormats(entries,chartPart,numericRanges(decodeText(entries[chartPart]),numberFormats));}
         catch(error){throw new OPFPptxError('packaging-failed',`Chart workbook number formats could not be written: ${errorMessage(error)}`);}
       }
+      // 0.38: the error bars and the offset layer, after every other rewrite of the series by position (src/chart-error-bars.js).
+      const {errorBars,offset}=context.chartHeadings.get(name);
+      if(errorBars)entries[chartPart]=encodeText(applyChartErrorBars(decodeText(entries[chartPart]),errorBars));
+      if(offset)entries[chartPart]=encodeText(applyChartOffset(decodeText(entries[chartPart]),{labels:Boolean(chartOptions?.dataLabels)}));
     }
   }
   // A helper's label is written in its slide's language (the script-font plan's; en-US without one).
@@ -7347,8 +7558,9 @@ function normalizePartBytes(path, bytes, context, renameMaps, entries, imageMeta
         const family=marker.fontFamily.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[char]));
         // RR-33: an auto-number takes the measured size, color and family like a character bullet, and startAt only when it is not 1.
         const autoNumber=/<a:buSzPct val="100000"\/><a:buFont typeface="\+mj-lt"\/><a:buAutoNum type="([A-Za-z]+)" startAt="(\d+)"\/>/;
-        if(autoNumber.test(shape))return shape.replace(autoNumber,(_,type,startAt)=>`<a:buClr>${solidColorXml(marker.color)}</a:buClr><a:buSzPts val="${Math.round(marker.fontSize*100)}"/><a:buFont typeface="${family}"/><a:buAutoNum type="${type}"${startAt==='1'?'':` startAt="${startAt}"`}/>`);
-        return shape.replace(/<a:buSzPct val="100000"\/>/g,`<a:buClr>${solidColorXml(marker.color)}</a:buClr><a:buSzPts val="${Math.round(marker.fontSize*100)}"/><a:buFont typeface="${family}"/>`);
+        const color=marker.colorXml??solidColorXml(marker.color);
+        if(autoNumber.test(shape))return shape.replace(autoNumber,(_,type,startAt)=>`<a:buClr>${color}</a:buClr><a:buSzPts val="${Math.round(marker.fontSize*100)}"/><a:buFont typeface="${family}"/><a:buAutoNum type="${type}"${startAt==='1'?'':` startAt="${startAt}"`}/>`);
+        return shape.replace(/<a:buSzPct val="100000"\/>/g,`<a:buClr>${color}</a:buClr><a:buSzPts val="${Math.round(marker.fontSize*100)}"/><a:buFont typeface="${family}"/>`);
       });
       // PptxGenJS gives shapes no alternative text. An unavailable image's panel
       // carries the accessible name the preview gives its group.
@@ -7365,6 +7577,7 @@ function normalizePartBytes(path, bytes, context, renameMaps, entries, imageMeta
       });
       xml=groupImagePlaceholders(xml,context.imagePlaceholderGroups,name=>describe(context.imagePlaceholders.get(name)));
       xml=groupEmbedCards(xml,context.embedCards,name=>describe(context.embedCards.get(name)));
+      xml=groupShapeIcons(xml,context.shapeIconGroups);
       // PptxGenJS 4.0.1 emitted pPr before each rich run (pptxgenjs-plus writes
       // one). OOXML allows one pPr, before all runs. Paragraph options belong
       // to the first run.

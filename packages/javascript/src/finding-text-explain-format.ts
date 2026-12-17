@@ -53,6 +53,11 @@ export const FORMAT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Revenue", chart: CHART, fit: "cover" },
     { title: "Revenue", image: IMG("team"), fit: "cover" },
   ),
+  "opf/chip-unsupported-payload": ex(
+    "Put the chip on the list, metric or group whose icons it styles, or remove it. A shape's icon has no chip; its color is `iconColor`.",
+    { title: "Plan", blocks: [{ text: "Launch in March", chip: { shape: "roundRect" } }] },
+    { title: "Plan", blocks: [{ items: ["Launch in March", "Grow in April"], chip: { shape: "roundRect" } }] },
+  ),
   "opf/align-unsupported-payload": ex(
     "Put `align` on a text, quote, metric, shape or group block, or remove it: a list keeps its bullets at the start edge, so centered lines are written as one-line text blocks in a group with `align`.",
     { title: "Plan", blocks: [{ items: ["Scope", "Budget"], align: "center" }] },
@@ -147,6 +152,11 @@ export const FORMAT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     "Name a column the chart data has in `mapping`. The message lists them.",
     { title: "Revenue", chart: { type: "column", data: { columns: ["Quarter", "Revenue"], rows: [["Q1", 12]] }, mapping: { series: ["Profit"] } } },
     { title: "Revenue", chart: { type: "column", data: { columns: ["Quarter", "Revenue"], rows: [["Q1", 12]] }, mapping: { series: ["Revenue"] } } },
+  ),
+  "opf/chart-stock-series": ex(
+    "Give the stock chart four value columns, open, high, low and close in that order, or name them in `mapping.series`.",
+    { title: "Price", chart: { type: "stock", data: { columns: ["Week", "Open", "Close"], rows: [["W1", 10, 12]] } } },
+    { title: "Price", chart: { type: "stock", data: { columns: ["Week", "Open", "High", "Low", "Close"], rows: [["W1", 10, 13, 9, 12]] } } },
   ),
   "opf/chart-reference-axis-unavailable": ex(
     "Use axis value, or add an actual secondary line series to a combo chart before using a secondary reference.",

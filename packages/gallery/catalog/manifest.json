@@ -19,11 +19,11 @@
     },
     "chart-types": {
       "mode": "mirror",
-      "records": 28,
-      "contentSha256": "e0f9ac80d112d9561dae1149991379c7bddffca7d0de3dbbf473a4c71b9caab8",
+      "records": 33,
+      "contentSha256": "fdadc47bcb98bf37667cc8a21f34646a9338eee5acac4445b0b885e650568ae9",
       "gallery": {
-        "records": 28,
-        "contentSha256": "e0f9ac80d112d9561dae1149991379c7bddffca7d0de3dbbf473a4c71b9caab8"
+        "records": 33,
+        "contentSha256": "fdadc47bcb98bf37667cc8a21f34646a9338eee5acac4445b0b885e650568ae9"
       }
     },
     "color-schemes": {

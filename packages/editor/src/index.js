@@ -8,6 +8,7 @@ import { composeSlide } from "@openpresentation/opf/composition";
 import { catalogKinds, resolveSlideContext, stats } from "@openpresentation/opf";
 import { checkFormat, errorFindings } from "./checks.js";
 import { forkEditedRecords, forkNotice, listCatalogRecords, mergeCatalogs } from "./catalogs.js";
+import { recordSessionSnapshot } from "./session-snapshots.js";
 
 export {
   REFERENCE_FINDING_CODES,
@@ -302,7 +303,8 @@ export function createEditorSession(input, options = {}) {
       return redoStack.length > 0;
     },
     snapshot() {
-      return snapshotCache ??= freezeSnapshot({
+      if (snapshotCache) return snapshotCache;
+      snapshotCache = freezeSnapshot({
         presentation: clone(presentation),
         validation: clone(validation),
         canUndo: undoStack.length > 0,
@@ -310,6 +312,8 @@ export function createEditorSession(input, options = {}) {
         undoDepth: undoStack.length,
         redoDepth: redoStack.length
       });
+      recordSessionSnapshot(snapshotCache.presentation);
+      return snapshotCache;
     },
     subscribe(listener) {
       if (typeof listener !== "function") {

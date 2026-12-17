@@ -32,7 +32,7 @@ The Reader cases cover what a tool can decide from the document alone, with no c
   a citation, a dataset, an `asset:` reference and a `name:id` catalog prefix each resolve inside the document; groups
   nest at most 32 levels and do not mix child blocks with leaf content.
 - **Embedded layout records:** a custom layout record in `catalogs` has a region list the layout rules accept: no reserved
-  region name, a size above 0 and up to 100 (or `auto`), region lists nested at most four levels (the record's own list is level 1). A tool reports such a record
+  region name, a size above 0 and up to 100 (or `auto`), regions nested at most three levels. A tool reports such a record
   as an invalid document, never fails while reading it.
 - **Extensions:** `extensions` is an object wherever it appears; tool data written next to OPF fields instead of under
   `extensions` is an error; what is inside `extensions` is opaque, so field names and ids in it are never validated or
@@ -67,8 +67,8 @@ keyword or the documented rule the expectation rests on, so an implementer can c
 `errorAt` is the JSON Pointer of the expected error. A tool that reports error paths should report one at or inside it;
 the report counts how many do, but a different path never fails a case, because tools may point at a different node
 for the same mistake. A group in the manifest adds every technical example deck (`examples/technical/*.opf.json`) as a
-valid case, so the decks CI already validates are part of the suite. In December 2026 the suite has 223 cases: 53 valid
-core documents, 67 technical examples and 103 invalid documents.
+valid case, so the decks CI already validates are part of the suite. In December 2026 the suite has 237 cases: 54 valid
+core documents, 73 technical examples and 110 invalid documents.
 
 ## Run it
 

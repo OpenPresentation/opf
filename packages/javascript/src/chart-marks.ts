@@ -477,7 +477,8 @@ function segments(chart: Record<string, unknown>, data: ResolvedChartData, axis:
   const kind = STACKED[typeOf(chart)]!, percent = typeOf(chart).startsWith('100pct'), horizontal = isHorizontal(chart), rows = data.rows.length;
   const series = data.columns.slice(1).map((_, j) => ({values: data.rows.map(row => chartNumber(row[j + 1]))}));
   let stacks: ReturnType<typeof stackCategoryValues>;
-  try { stacks = stackCategoryValues(series, rows, kind, percent ? 'percentStacked' : 'stacked'); } catch { return undefined; }
+  // 0.38: a stack lifted by mapping.offset stands on it (the invisible first layer).
+  try { stacks = stackCategoryValues(series, rows, kind, percent ? 'percentStacked' : 'stacked', 'chart', data.offset?.values); } catch { return undefined; }
   const along = (value: number) => (Math.min(axis.max, Math.max(axis.min, value)) - axis.min) / (axis.max - axis.min);
   const at = horizontal ? (value: number) => plot.x + along(value) * plot.width : (value: number) => plot.y + (1 - along(value)) * plot.height;
   const spaced = kind === 'area' && edge && rows >= 2;

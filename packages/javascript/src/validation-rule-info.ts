@@ -54,6 +54,7 @@ const formatRules: ValidationRuleInfo[] = [
 	rule('slide-link-unknown', 'format', 'error', 'A link names a slide the document does not have.', 'A `slide:<id>` link jumps to the slide with that `id`; an id no slide has leaves the link with nowhere to go in the preview, in PDF and in PowerPoint. A slide with no `id` cannot be linked to; `assignIds` gives every slide one.', { standard: SCHEMA }),
 	rule('caption-unsupported-payload', 'format', 'error', 'A caption is on a payload that cannot carry one.', 'A caption belongs to exactly one image, chart, table, video or diagram; a group, text or code block has no place to draw it.', { standard: SCHEMA }),
 	rule('image-option-unsupported-payload', 'format', 'error', 'An image option is on a payload that is not an image.', '`fit`, `focus`, the image treatments (`shape`, `adjust`, `stroke`, `opacity`, `recolor`, `overlay`, `aspectRatio`), `size`, `placement` and `portrait` describe how a picture is drawn; a group, text or chart block has no picture for them to apply to. A shape block takes `shape`, `adjust`, `stroke`, `opacity`, `aspectRatio` and `size` too.', { standard: SCHEMA }),
+	rule('chip-unsupported-payload', 'format', 'error', 'An icon chip is on a block that draws no icon chips.', 'Only a list, a metric or a group draws icon chips; a shape\'s icon has none (its color is `iconColor`).', { standard: SCHEMA }),
 	rule('align-unsupported-payload', 'format', 'error', 'An align option is on a block that has no text alignment.', '`align` sets the horizontal alignment of the text of a text, quote, metric or shape block, and on a group it is the default for the group\'s blocks. A list and bullets keep their bullets at the start edge (they ignore an inherited align too), and a picture, chart, table or code block has no paragraph to align.', { standard: SCHEMA }),
 	rule('shape-option-unsupported-payload', 'format', 'error', 'A shape option is on a payload that is not a shape block.', '`fill`, `style`, `rotate`, `flip`, `anchor`, `padding`, `textDirection`, `alt`, `decorative`, `hidden`, `link` and the effects (`shadow`, `innerShadow`, `glow`, `softEdge`, `reflection`, `blur`) describe how a shape block is drawn; a text, chart or image block, or a group, has no shape for them to apply to.', { standard: SCHEMA }),
 	rule('shape-adjust-unknown', 'format', 'warning', 'An adjust value names a guide the preset does not have.', 'Each preset has its own adjust handles (DrawingML\'s avLst guides: `adj`, `adj1`, `adj2`, ...); a name the preset does not have changes nothing, and a custom `path` has none. The preset\'s default is drawn.', { standard: 'ECMA-376 Part 1, 20.1.10.56 (ST_ShapeType) and presetShapeDefinitions.xml' }),
@@ -71,6 +72,7 @@ const formatRules: ValidationRuleInfo[] = [
 	rule('dataset-field-unknown', 'format', 'error', 'A table asks a dataset for a column it does not have.', 'The column cannot be shown when the dataset has no column of that name.', { standard: SCHEMA }),
 	rule('data-column-duplicate', 'format', 'error', 'A dataset or table has two columns with the same name.', 'Series, mappings and fields address columns by name, so a repeated name makes them ambiguous.', { standard: SCHEMA }),
 	rule('chart-mapping-unknown-column', 'format', 'error', 'A chart mapping names a column the data does not have.', 'The series cannot be built from a column that is not there.', { standard: SCHEMA }),
+	rule('chart-stock-series', 'format', 'error', 'A stock chart has fewer than four value columns.', 'A stock chart draws one candlestick per period from four value columns, open, high, low and close in that order; with fewer, no candlestick can be drawn.', { standard: SCHEMA }),
 	rule('chart-reference-axis-unavailable', 'format', 'error', 'A reference names a value axis the chart does not have.', 'Secondary references require an actual secondary line series on a combo chart.', {standard: SCHEMA}),
 	rule('chart-reference-unsupported-type', 'format', 'error', 'A chart has reference lines but its type has no single value axis to draw them on.', 'An explicit reference line is never dropped silently, so a chart type that cannot draw it is an error. Column, bar, line, line-with-markers, area and combo charts draw references; the stacked, 100% stacked and every other type do not.', {standard: SCHEMA}),
 	rule('number-format-invalid', 'format', 'error', 'A number format cannot be read.', 'A format code that no engine can parse is drawn as the plain number or fails to export.', { standard: 'Excel number format codes, as far as OPF supports them' }),
@@ -163,6 +165,7 @@ const referenceRules: ValidationRuleInfo[] = [
 	),
 	rule('undeclared-catalog', 'format', 'error', 'A reference names a catalog group the document does not declare.', 'The prefix of a `name:id` reference names the group of `catalogs` it resolves in. A prefix with no group can never resolve, whatever the host registers, so it is a format error: engines reject the document at their format check instead of drawing a fallback.', { standard: SCHEMA }),
 	rule('unused-reference', 'references', 'warning', 'A reference is never cited.', 'A listed reference that no run cites is not drawn anywhere.', { standard: SCHEMA }),
+	rule('chip-unused', 'references', 'warning', 'A list\'s or group\'s chip has no icon under it.', 'With no `icon` under it, the `chip` of a list, metric block or group styles nothing.', { standard: SCHEMA }),
 	rule('unused-dataset', 'references', 'warning', 'A dataset is never used.', 'A dataset no chart or table references is not drawn anywhere.', { standard: SCHEMA }),
 	rule('icon-unknown', 'references', 'warning', 'An icon names a set or an icon that does not exist.', 'An `icon` is "<set>:<name>" (a set the document embeds or a registered catalog defines, such as lucide and tabler of the gallery), a name of the `icons` of the deck, or an SVG source. One that resolves nowhere is not drawn: the entry, metric or group keeps its text and has no chip.', { standard: SCHEMA, approximations: 'A set a host registers as a loader is checked once it is loaded (ensureIcons): the CLI, the MCP and the Node file API load the sets a deck names before they validate it; the synchronous validate alone checks only the set ids and the sets the document embeds. Suggestions are the nearest names of the set (or of the icons of the deck).' }),
 	rule('icon-invalid', 'references', 'warning', 'The SVG of an icon cannot be drawn as an icon.', 'The SVG of an icon is read, never run: a script, an event handler, an external reference (an href or url() that is not a fragment) or a raster image makes it unusable, as does SVG text that is not well formed or has no size. It is not drawn.', { standard: SCHEMA }),
@@ -433,7 +436,15 @@ export const iconDroppedRule = rule(
 	'layout',
 	'warning',
 	'An icon is not drawn.',
-	'An icon is decoration: it never costs text its size. When the chips would set any block smaller than the slide sets it without them, the slide is drawn without its icons, and an icon on something icons do not mark (a nested or numbered list entry) is not drawn either. The text is always drawn.',
+	'An icon is decoration: where the slide is tight its chips shrink, down to the floor chip (0.9 of a line of its text), at a cost of at most one step of the type scale. Past that the slide is drawn without its icons, and an icon on something icons do not mark (a nested or numbered list entry) is not drawn either. The text is always drawn.',
+	{ cost: 'composition' },
+);
+export const iconChipAdaptedRule = rule(
+	'icon-chip-adapted',
+	'layout',
+	'info',
+	'An icon chip is drawn otherwise than written.',
+	"A chip's `size` shrinks where the slide has no room; a fill, glyph color or `iconColor` not in the deck is drawn in its default; a multicolor icon draws without a chip. The icon is drawn.",
 	{ cost: 'composition' },
 );
 export const headingGapIgnoredRule = rule(
@@ -450,6 +461,14 @@ export const arrangementAdaptedRule = rule(
 	'info',
 	'A diagram arrangement (a pyramid, matrix, cycle, row of chevrons, process, tree or Venn) is drawn another way.',
 	"A region whose `arrangement` is `pyramid`, `inverted-pyramid`, `matrix`, `cycle`, `chevrons`, `process`, `vertical-process`, `org-chart`, `hierarchy` or `venn` draws a list of one level of short entries as that diagram (docs/smartart.md). A matrix needs exactly four entries for its quadrants; with another count its entries are drawn as a grid of cards. A list the arrangement does not draw (nested entries, descriptions, icons, numbering, too many entries), or whose entries fit neither PowerPoint's design nor OPF's at the list's size, is drawn as a list.",
+	{ cost: 'composition' },
+);
+export const diagramHighlightAdaptedRule = rule(
+	'diagram-highlight-adapted',
+	'layout',
+	'warning',
+	'A diagram highlight is drawn other than written.',
+	"`diagram.highlight` draws the nodes, links and sets it names in the highlight color and the rest of the diagram muted. A diagram of a family that takes no highlight (anything but a Mermaid flowchart or graph, a DOT graph, a sankey, venn, chord, circle packing, arc or tile map diagram, and any PlantUML diagram) is drawn without it, reported at `highlight`; a node, set or link the diagram does not have highlights nothing, reported at its entry. Every engine draws it so.",
 	{ cost: 'composition' },
 );
 export const shapeOffSlideRule = rule(
@@ -737,12 +756,14 @@ const implementedRules: ValidationRuleInfo[] = [
 	regionFullRule,
 	unplacedRule,
 	iconDroppedRule,
+	iconChipAdaptedRule,
 	headingGapIgnoredRule,
 	arrangementAdaptedRule,
 	chartLabelCollisionRule,
 	timelinePeriodShortRule,
 	shapeOffSlideRule,
 	blockSizeClampedRule,
+	diagramHighlightAdaptedRule,
 	furnitureWrapsRule,
 	outsideRule,
 	resolutionRule,

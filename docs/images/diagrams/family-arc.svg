@@ -1,0 +1,98 @@
+<svg aria-label="family-arc" aria-roledescription="slide" height="720" lang="en-US" role="group" viewBox="0 0 1280 720" width="1280" xml:lang="en-US" xmlns="http://www.w3.org/2000/svg">
+<style>@font-face{font-family:"Figtree";font-weight:400;font-style:normal;src:url("data:font/ttf;base64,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/7UAAQAOAAQAAAACABwAFgABAAIABAASAAEACwAAAAcAB//2AAj/9gAJ//YACv/2AAv/9gAS//YAFv/2AAAACgB+AAMAAQQJAAAAqADIAAMAAQQJAAEADgC6AAMAAQQJAAIADgCsAAMAAQQJAAMANAB4AAMAAQQJAAQAHgBaAAMAAQQJAAUAGgBAAAMAAQQJAAYAHgAiAAMAAQQJAQAADAAWAAMAAQQJARYADAAKAAMAAQQJARcACgAAAFIAbwBtAGEAbgBJAHQAYQBsAGkAYwBXAGUAaQBnAGgAdABGAGkAZwB0AHIAZQBlAC0AUgBlAGcAdQBsAGEAcgBWAGUAcgBzAGkAbwBuACAAMgAuADAAMAAyAEYAaQBnAHQAcgBlAGUAIABSAGUAZwB1AGwAYQByADIALgAwADAAMgA7AE4ATwBOAEUAOwBGAGkAZwB0AHIAZQBlAC0AUgBlAGcAdQBsAGEAcgBSAGUAZwB1AGwAYQByAEYAaQBnAHQAcgBlAGUAQwBvAHAAeQByAGkAZwBoAHQAIAAyADAAMgAyACAAVABoAGUAIABGAGkAZwB0AHIAZQBlACAAUAByAG8AagBlAGMAdAAgAEEAdQB0AGgAbwByAHMAIAAoAGgAdAB0AHAAcwA6AC8ALwBnAGkAdABoAHUAYgAuAGMAbwBtAC8AZQByAGkAawBkAGsAZQBuAG4AZQBkAHkALwBmAGkAZwB0AHIAZQBlACkAAA==")}</style><metadata>Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+</metadata>
+<rect aria-hidden="true" fill="#F8F5EF" height="720" opacity="1" width="1280" x="0" y="0"/>
+<g aria-label="Arc diagram: Plan, Design, Build, Test, Launch" data-opf-diagram="arc" role="img"><g transform="translate(236.5 129) scale(3)" font-family="Figtree, sans-serif" font-size="16" fill="#29343C"><g transform="translate(22.94,115.01)"><g><path data-id="Plan-&gt;Launch" data-from="Plan" data-to="Launch" d="M0,0A105.76,105.76 0 0 1 211.52,0" fill="none" stroke="#046B56" stroke-opacity="0.7" stroke-width="2.5"></path><path data-id="Design-&gt;Build" data-from="Design" data-to="Build" d="M53.55,0A28.14,28.14 0 0 1 109.82,0" fill="none" stroke="#579970" stroke-opacity="0.7" stroke-width="2.5"></path><path data-id="Plan-&gt;Design" data-from="Plan" data-to="Design" d="M0,0A26.78,26.78 0 0 1 53.55,0" fill="none" stroke="#046B56" stroke-opacity="0.7" stroke-width="2.5"></path><path data-id="Build-&gt;Test" data-from="Build" data-to="Test" d="M109.82,0A23.35,23.35 0 0 1 156.52,0" fill="none" stroke="#2D535A" stroke-opacity="0.7" stroke-width="2.5"></path></g><g><g data-id="Plan"><circle cx="0" cy="0" r="7.27" fill="#046B56"/></g><g data-id="Design"><circle cx="53.55" cy="0" r="7.27" fill="#579970"/></g><g data-id="Build"><circle cx="109.82" cy="0" r="8" fill="#2D535A"/></g><g data-id="Test"><circle cx="156.52" cy="0" r="7.27" fill="#9B8970"/></g><g data-id="Launch"><circle cx="211.52" cy="0" r="6.31" fill="#5E6D76"/></g></g><g><g data-id="Plan"><text x="0" y="26.8" text-anchor="middle">Plan</text></g><g data-id="Design"><text x="53.55" y="26.8" text-anchor="middle">Design</text></g><g data-id="Build"><text x="109.82" y="26.8" text-anchor="middle">Build</text></g><g data-id="Test"><text x="156.52" y="26.8" text-anchor="middle">Test</text></g><g data-id="Launch"><text x="211.52" y="26.8" text-anchor="middle">Launch</text></g></g></g></g></g>
+</svg>

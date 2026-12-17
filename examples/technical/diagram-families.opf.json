@@ -1,0 +1,186 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Diagram families",
+  "description": "Technical fixture for OPF's own diagram families, which OPF lays out itself because PowerPoint has no native chart for them: a chord diagram of code reviews between teams, a circle packing of a cloud budget, an arc diagram of calls between services and a tile map of sign-ups by state. Every number is made up.",
+  "filename": "diagram-families",
+  "language": "en-US",
+  "design": {
+    "theme": "studio",
+    "colorScheme": "steel-blue",
+    "fontScheme": "aptos"
+  },
+  "slides": [
+    {
+      "id": "chord",
+      "title": "Platform reviews the most code from other teams",
+      "diagram": {
+        "source": "chord-beta\nPlatform,Web,38\nPlatform,Mobile,24\nPlatform,Data,19\nWeb,Mobile,16\nWeb,Payments,12\nData,Search,14\nPayments,Platform,21\nSearch,Web,9\nMobile,Payments,7",
+        "alt": "A chord diagram of code reviews between six teams: Platform shares the widest ribbons, with Web (38 reviews), Mobile (24) and Payments (21)."
+      }
+    },
+    {
+      "id": "pack",
+      "title": "Compute takes half of the cloud budget",
+      "diagram": "pack-beta\n\"Compute\"\n  \"Web servers\": 42\n  \"Batch jobs\": 18\n  \"Build agents\": 9\n\"Storage\"\n  \"Objects\": 21\n  \"Backups\": 8\n  \"Logs\": 6\n\"Network\"\n  \"CDN\": 12\n  \"Egress\": 7\n\"Other\"\n  \"Support\": 5\n  \"DNS\": 2"
+    },
+    {
+      "id": "arc",
+      "title": "Every order passes through the gateway and auth",
+      "diagram": "arc-beta\nnodes Gateway, Auth, Catalog, Cart, Orders, Payments, Email\nGateway,Auth,40\nGateway,Catalog,32\nGateway,Cart,18\nCart,Orders,15\nAuth,Orders,12\nOrders,Payments,14\nOrders,Email,10\nPayments,Email,6\nCatalog,Cart,8"
+    },
+    {
+      "id": "tilemap",
+      "title": "California and Washington bring most new sign-ups",
+      "diagram": {
+        "source": "tilemap-beta\nAK,1,1,4\nWA,2,2,61\nID,3,2,8\nMT,4,2,5\nOR,2,3,27\nNV,3,3,14\nWY,4,3,3\nCA,2,4,96\nUT,3,4,19\nCO,4,4,33\nAZ,3,5,22\nNM,4,5,7\nHI,1,6,6",
+        "alt": "A tile map of new sign-ups in thirteen western states: California has the most (96), then Washington (61) and Colorado (33)."
+      }
+    }
+  ],
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "themes": {
+        "studio": {
+          "name": "Studio",
+          "summary": "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+          "description": "Warm off-white content slides, a deep ink cover and closing, a sea-green section slide and a sand statement slide, set in Figtree. Quiet enough for any subject; the color scheme and the font scheme can be swapped without changing the rhythm.",
+          "colorScheme": "studio",
+          "fontScheme": "figtree",
+          "background": {
+            "type": "theme",
+            "slot": "light1"
+          },
+          "dimensions": "widescreen",
+          "variants": [
+            {
+              "id": "light",
+              "name": "Off-white",
+              "variant": "light1"
+            },
+            {
+              "id": "sand",
+              "name": "Sand",
+              "variant": "light2"
+            },
+            {
+              "id": "accent",
+              "name": "Sea green",
+              "variant": "accent1"
+            },
+            {
+              "id": "ink",
+              "name": "Ink",
+              "variant": {
+                "background": "dark2",
+                "accents": [
+                  "accent2",
+                  "accent1",
+                  "accent6",
+                  "accent4",
+                  "accent5",
+                  "accent3"
+                ]
+              }
+            }
+          ],
+          "tags": [
+            "default",
+            "modern",
+            "calm",
+            "light"
+          ]
+        }
+      },
+      "colorSchemes": {
+        "steel-blue": {
+          "name": "Steel Blue",
+          "accent1": "#4C5D8B",
+          "accent2": "#5690C2",
+          "accent3": "#224E89",
+          "accent4": "#5198A4",
+          "accent5": "#596982",
+          "accent6": "#948797",
+          "dark1": "#2C2F3A",
+          "dark2": "#2B3651",
+          "followedHyperlink": "#224E89",
+          "hyperlink": "#4C5D8B",
+          "light1": "#F6F7FB",
+          "light2": "#E7EAF4",
+          "good": "#2E7D4F",
+          "bad": "#B3261E",
+          "neutral": "accent6",
+          "highlight": "accent1",
+          "summary": "Cool steel blues for credible, data-forward presentations.",
+          "description": "A steel-blue palette that combines credibility, precision, and calm. Useful for analysis-heavy decks.",
+          "tags": [
+            "calm",
+            "precise",
+            "measured",
+            "professional",
+            "analytical"
+          ]
+        },
+        "studio": {
+          "name": "Studio",
+          "accent1": "#046B56",
+          "accent2": "#579970",
+          "accent3": "#2D535A",
+          "accent4": "#9B8970",
+          "accent5": "#5E6D76",
+          "accent6": "#7193A1",
+          "dark1": "#29343C",
+          "dark2": "#1B3948",
+          "followedHyperlink": "#2D535A",
+          "hyperlink": "#046B56",
+          "light1": "#F8F5EF",
+          "light2": "#ECE6DA",
+          "good": "accent2",
+          "bad": "#B3261E",
+          "neutral": "accent5",
+          "highlight": "accent1",
+          "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
+          "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
+          "tags": [
+            "calm",
+            "neutral",
+            "professional",
+            "versatile",
+            "understated"
+          ]
+        }
+      },
+      "fontSchemes": {
+        "aptos": {
+          "name": "Aptos",
+          "app": "powerpoint",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Aptos Display",
+          "minor": "Aptos",
+          "textSample": "Modern clean design",
+          "type": "sans-serif",
+          "description": "Aptos is a sans serif OPF font scheme for Latin presentations, using Aptos Display for headings with Aptos for body text."
+        },
+        "figtree": {
+          "name": "Figtree",
+          "scriptGroup": "latin",
+          "languages": [],
+          "major": "Figtree",
+          "minor": "Figtree",
+          "textSample": "One family, clear hierarchy",
+          "type": "sans-serif",
+          "summary": "Figtree for both headings and body text.",
+          "description": "Figtree is a friendly geometric sans with a large x-height; one family keeps hierarchy to size and weight.",
+          "tags": [
+            "latin",
+            "one-family",
+            "sans-heading",
+            "sans-body",
+            "geometric"
+          ]
+        }
+      }
+    }
+  }
+}

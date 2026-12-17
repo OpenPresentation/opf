@@ -1797,6 +1797,391 @@
           "Margin"
         ]
       }
+    },
+    {
+      "id": "relationship-types",
+      "title": "Bubble, connected scatter and step line",
+      "blocks": [
+        {
+          "chart": {
+            "type": "bubble",
+            "data": {
+              "columns": [
+                "Line",
+                "Markdown",
+                "Margin",
+                "Sales"
+              ],
+              "rows": [
+                [
+                  "Mugs",
+                  0.06,
+                  0.38,
+                  30
+                ],
+                [
+                  "Rugs",
+                  0.12,
+                  0.22,
+                  18
+                ],
+                [
+                  "Lamps",
+                  0.18,
+                  0.05,
+                  26
+                ],
+                [
+                  "Desks",
+                  0.24,
+                  -0.04,
+                  12
+                ]
+              ]
+            },
+            "mapping": {
+              "x": "Markdown",
+              "series": [
+                "Margin"
+              ],
+              "size": "Sales"
+            },
+            "highlight": {
+              "categories": [
+                "Desks"
+              ],
+              "labels": true
+            }
+          }
+        },
+        {
+          "chart": {
+            "type": "scatter-lines-with-markers",
+            "data": {
+              "columns": [
+                "Year",
+                "Sales",
+                "Profit"
+              ],
+              "rows": [
+                [
+                  "2021",
+                  40,
+                  4
+                ],
+                [
+                  "2022",
+                  52,
+                  6
+                ],
+                [
+                  "2023",
+                  61,
+                  9
+                ]
+              ]
+            },
+            "highlight": {
+              "categories": [
+                "2023"
+              ]
+            },
+            "dataLabels": {
+              "content": [
+                "category"
+              ]
+            }
+          }
+        },
+        {
+          "chart": {
+            "type": "scatter-lines",
+            "data": {
+              "columns": [
+                "Point",
+                "Month",
+                "Price"
+              ],
+              "rows": [
+                [
+                  "a",
+                  1,
+                  40
+                ],
+                [
+                  "b",
+                  4,
+                  40
+                ],
+                [
+                  "c",
+                  4,
+                  44
+                ],
+                [
+                  "d",
+                  9,
+                  44
+                ],
+                [
+                  "e",
+                  9,
+                  47
+                ],
+                [
+                  "f",
+                  12,
+                  47
+                ]
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "error-bars-offset",
+      "title": "Error bars and stack offsets",
+      "blocks": [
+        {
+          "chart": {
+            "type": "scatter",
+            "data": {
+              "columns": [
+                "Point",
+                "Reach",
+                "Rank",
+                "Spread"
+              ],
+              "rows": [
+                [
+                  "North",
+                  40,
+                  3,
+                  2
+                ],
+                [
+                  "South",
+                  25,
+                  2,
+                  1.5
+                ],
+                [
+                  "West",
+                  60,
+                  1,
+                  3
+                ]
+              ]
+            },
+            "mapping": {
+              "x": "Reach",
+              "series": [
+                "Rank"
+              ]
+            },
+            "errorBars": [
+              {
+                "series": "Rank",
+                "direction": "x",
+                "plus": 0,
+                "minus": {
+                  "percent": 100
+                },
+                "endCap": false
+              },
+              {
+                "direction": "y",
+                "plus": {
+                  "column": "Spread"
+                },
+                "minus": 0.5,
+                "color": "accent2",
+                "width": 2.5
+              }
+            ]
+          }
+        },
+        {
+          "chart": {
+            "type": "column",
+            "data": {
+              "columns": [
+                "Quarter",
+                "Sales",
+                "Shortfall"
+              ],
+              "rows": [
+                [
+                  "Q1",
+                  120,
+                  8
+                ],
+                [
+                  "Q2",
+                  90,
+                  12
+                ],
+                [
+                  "Q3",
+                  140,
+                  5
+                ]
+              ]
+            },
+            "errorBars": [
+              {
+                "plus": {
+                  "percent": 10
+                },
+                "minus": {
+                  "column": "Shortfall"
+                },
+                "endCap": true
+              }
+            ]
+          }
+        },
+        {
+          "chart": {
+            "type": "stacked-bar",
+            "data": {
+              "columns": [
+                "Phase",
+                "Start",
+                "Weeks"
+              ],
+              "rows": [
+                [
+                  "Plan",
+                  0,
+                  3
+                ],
+                [
+                  "Build",
+                  3,
+                  5
+                ],
+                [
+                  "Test",
+                  8,
+                  2
+                ]
+              ]
+            },
+            "mapping": {
+              "offset": "Start",
+              "series": [
+                "Weeks"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "stock-and-sunburst",
+      "title": "Stock and sunburst",
+      "blocks": [
+        {
+          "chart": {
+            "type": "stock",
+            "data": {
+              "columns": [
+                "Day",
+                "Open",
+                "High",
+                "Low",
+                "Close"
+              ],
+              "rows": [
+                [
+                  "Mon",
+                  12,
+                  15,
+                  11,
+                  14
+                ],
+                [
+                  "Tue",
+                  14,
+                  16,
+                  12,
+                  13
+                ],
+                [
+                  "Wed",
+                  13,
+                  17,
+                  12,
+                  16
+                ],
+                [
+                  "Thu",
+                  16,
+                  18,
+                  14,
+                  15
+                ]
+              ]
+            },
+            "highlight": {
+              "categories": [
+                "Wed"
+              ]
+            }
+          }
+        },
+        {
+          "chart": {
+            "type": "sunburst",
+            "data": {
+              "columns": [
+                "Area",
+                "Team",
+                "Hours"
+              ],
+              "rows": [
+                [
+                  "Build",
+                  "Web",
+                  30
+                ],
+                [
+                  "Build",
+                  "Mobile",
+                  20
+                ],
+                [
+                  "Test",
+                  "Web",
+                  15
+                ],
+                [
+                  "Test",
+                  "Data",
+                  10
+                ],
+                [
+                  "Docs",
+                  null,
+                  8
+                ]
+              ]
+            },
+            "mapping": {
+              "levels": [
+                "Team"
+              ]
+            },
+            "highlight": {
+              "categories": [
+                "Web"
+              ]
+            }
+          }
+        }
+      ]
     }
   ]
 }

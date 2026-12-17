@@ -391,7 +391,7 @@ function blockTarget(composition: SlideComposition, blockPath: string): BlockTar
 }
 
 /** What composition gives an overlay shape item besides its geometry: the fitted text (in `shape.textBox`), its style and the composition settings. */
-export type OverlayShapeItemFields = Pick<ComposedItem, 'text' | 'textStyle' | 'composition'> & Partial<Pick<ComposedItem, 'alignment'>>;
+export type OverlayShapeItemFields = Pick<ComposedItem, 'text' | 'textStyle' | 'composition' | 'shapeIcon'> & Partial<Pick<ComposedItem, 'alignment'>>;
 
 /**
  * The overlay of a slide (`SlideComposition.overlayShapes`), placed on its final composition: overlay shapes by fractions of the slide or

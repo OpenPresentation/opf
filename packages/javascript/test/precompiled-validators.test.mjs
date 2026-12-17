@@ -125,7 +125,13 @@ describe('the precompiled schema engine', () => {
 		// the chunk is 1,012,264 bytes (1,924,752 before).
 		// FR-14 raised the bound from 1.1 MB on 2026-12-16 (vetoable): after the merge with origin/main ffa628e64 the surface schema
 		// (SurfaceStyle, BoxPadding, the region surface and their checks) takes the chunk to 1,106,410 bytes, so the bound is its size plus 3%.
-		assert.ok(source.length < 1_139_603, `the precompiled chunk is ${source.length} bytes; it should be minified`);
+		// 0.38 raised the bound from 1,139,603 on 2026-12-17 (vetoable): with chart.errorBars and mapping.offset the chunk is 1,143,799 bytes,
+		// so the bound is its size plus 3%. The stock and sunburst chart types and mapping.levels take it to 1,144,604 bytes, still within it.
+		// FR-12 raised the bound on 2026-12-17 (vetoable): after the merge with origin/main c52f4785d (FR-15's anchors, #1711's named colors,
+		// #1712's relationship charts, #1715's error bars and stack offsets, #1718's stock and sunburst, #1720's diagram.highlight, #1721's
+		// diagram families) the chip schema (IconChip, NumberChip, the shape's icon and iconColor and their checks) on top of them takes the
+		// chunk to 1,193,140 bytes, over main's 1,178,113, so the bound is its size plus 3%, rounded up to 1,000 bytes.
+		assert.ok(source.length < 1_229_000, `the precompiled chunk is ${source.length} bytes; it should be minified`);
 		assert.ok(!source.includes('Open-source JSON format for describing PowerPoint'), 'the chunk embeds a copy of the presentation schema');
 	});
 });

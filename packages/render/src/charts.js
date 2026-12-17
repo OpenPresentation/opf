@@ -4,7 +4,7 @@
 // The table below is carried here so the preview stays synchronous and self-contained; test/chart-catalog.mjs checks it
 // against core's CHART_TYPES. Each type renders the construct PowerPoint shows for the exported chart; any other value
 // returns null so the caller keeps its legacy single-series preview.
-import { chartAxisFraction as axisFraction, chartAxisScale as composedScale, chartBarGeometry, chartBarSeriesOffset, chartDrawPlan, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, histogramBins, paretoPlan, scottBinCount, chartWaterfallColors, waterfallLabelText, markLabelColor, funnelLabelColor, funnelLabelContrastDiagnostic, funnelStepColors, chartEmphasisColors, chartSeriesLabelColor, chartContextColors, chartFocusContextColors, chartSeriesStrokes, chartHighlightColors, chartHighlightAuthored, chartColorsAsWritten, funnelPointColorCount, categoryLabelLines, categoryLabelWidth, chartHighlightMarks, chartLayerDataLabels, chartNumber, chartValueAxisHidden, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette as coreChartSeriesPalette, chartTextSize, CHART_MAX_INTERVALS, chartIntervalsFor, formatDataNumber, groupNumber, groupsAxisTicks, groupsDataRange, groupsThousands, maxIntervalsFor, niceScale, stackCategoryValues, waterfallSteps, numberFormatError, resolveChartData, resolveTextStyle, textColorForFill, textWidthMeasurer, formatNumber, formatPercentNumber, chartNumberLanguage, chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_BAR_SHARE, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX, hairlineColor } from "@openpresentation/opf/composition";
+import { CHART_ERROR_BAR_CAP, CHART_STOCK_GAP_WIDTH, CHART_STOCK_WICK_WIDTH, CHART_SUNBURST_HOLE, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartErrorBarColor, chartErrorBarExtents, resolveChartColors, CHART_CONNECTED_MARKER_SIZE, chartBubbleRadii, CHART_BUBBLE_OPACITY, CHART_BUBBLE_MUTED_OPACITY, chartAxisFraction as axisFraction, chartAxisScale as composedScale, chartBarGeometry, chartBarSeriesOffset, chartDrawPlan, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, histogramBins, paretoPlan, scottBinCount, chartWaterfallColors, waterfallLabelText, markLabelColor, funnelLabelColor, funnelLabelContrastDiagnostic, funnelStepColors, chartEmphasisColors, chartSeriesLabelColor, chartContextColors, chartFocusContextColors, chartSeriesStrokes, chartHighlightColors, chartHighlightAuthored, chartColorsAsWritten, funnelPointColorCount, categoryLabelLines, categoryLabelWidth, chartHighlightMarks, chartLayerDataLabels, chartNumber, chartValueAxisHidden, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette as coreChartSeriesPalette, chartTextSize, CHART_MAX_INTERVALS, chartIntervalsFor, formatDataNumber, groupNumber, groupsAxisTicks, groupsDataRange, groupsThousands, maxIntervalsFor, niceScale, stackCategoryValues, waterfallSteps, numberFormatError, resolveChartData, resolveTextStyle, textColorForFill, textWidthMeasurer, formatNumber, formatPercentNumber, chartNumberLanguage, chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_BAR_SHARE, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX, hairlineColor } from "@openpresentation/opf/composition";
 import { PRESET_DASHES } from "./shapes.js";
 import { drawAxisTitles, drawBarLabel, drawCenteredLabel, drawPointLabel, drawSliceLabel, labelFill, labelString, outsideLabelReserve, reportOptionDiagnostics, reserveAxisTitles, resolveOptions } from "./chart-options.js";
 
@@ -25,11 +25,13 @@ export function chartSeriesPalette(surface, colorScheme, colors, context, { soft
 // highlight has no `c.highlight`, and every color below is the palette color it always was.
 function highlightFor(c, resolved, spec, data) {
   if (!resolved.highlight) return undefined;
-  const marks = chartHighlightMarks(resolved.highlight, { columns: data.columns, hasX: spec.kind === "scatter" && data.hasX, rows: data.rows });
+  // 0.38: a sunburst's highlight names segments on any ring (core chartSunburstHighlight), not only the category column's.
+  const sunburst = spec.kind === "sunburst" && resolved.highlight.categories?.length ? { series: [false], categories: data.rows.map(() => false), names: resolved.highlight.categories } : undefined;
+  const marks = sunburst ?? chartHighlightMarks(resolved.highlight, { columns: data.columns, hasX: spec.kind === "scatter" && data.hasX, rows: data.rows });
   if (!marks) return undefined;
   // FR-20: highlight.color and highlight.mutedColor, as written (the accent at 3:1 with colorContrast: adjust).
   const authored = chartHighlightAuthored(c.item.value, c.bound.design.colorScheme, c.colorContext);
-  return { ...marks, ...chartHighlightColors(c.surface, c.bound.design.colors.primary, c.labelColor, authored), ...(authored.mutedColor ? { authoredMuted: true } : {}) };
+  return { ...marks, ...chartHighlightColors(c.surface, c.bound.design.colors.primary, c.labelColor, authored), ...(authored.mutedColor ? { authoredMuted: true } : {}), ...(resolved.highlight.labels ? { labels: true } : {}) };
 }
 
 // FR-07 (supervisor, 2026-11-26): in a chart with bands, the muted marks of a highlight take the neutral at 1.5:1 from the chart's strongest
@@ -147,9 +149,17 @@ export const CHART_TYPES = Object.freeze({
   pie: { kind: "pie" },
   doughnut: { kind: "doughnut" },
   scatter: { kind: "scatter" },
+  // 0.38: points joined in row order (a connected scatter, a step line, a slope), with or without markers, and bubbles sized by mapping.size.
+  "scatter-lines": { kind: "scatter", lines: true, markers: false },
+  "scatter-lines-with-markers": { kind: "scatter", lines: true, markers: true },
+  bubble: { kind: "scatter", bubble: true },
   radar: radar("standard"),
   "radar-with-markers": radar("marker"),
   "filled-radar": radar("filled"),
+  // 0.38: open-high-low-close candlesticks (a c:stockChart: its four series are lines without ink, drawn as high-low lines and up/down bars).
+  stock: { kind: "line", grouping: "standard", markers: false, stock: true },
+  // 0.38: concentric rings of a hierarchy (a chartex sunburst), the category column innermost and mapping.levels outwards.
+  sunburst: { kind: "sunburst" },
   treemap: { kind: "treemap" },
   histogram: { kind: "histogram" },
   pareto: { kind: "pareto" },
@@ -179,6 +189,7 @@ const RENDERERS = {
   radar: renderRadarChart,
   // Chartex constructs (opf-pptx writes them as cx:chartSpace parts, FF-22b).
   treemap: renderTreemapChart,
+  sunburst: renderSunburstChart,
   histogram: renderHistogramChart,
   pareto: renderHistogramChart,
   box: renderBoxWhiskerChart,
@@ -191,7 +202,7 @@ const RENDERERS = {
 
 // Chartex constructs also accept a lone value column (the exporter plots it
 // against row numbers, or bins it for histogram and pareto).
-const CHARTEX_KINDS = new Set(["treemap", "histogram", "pareto", "box", "waterfall", "funnel", "map"]);
+const CHARTEX_KINDS = new Set(["treemap", "sunburst", "histogram", "pareto", "box", "waterfall", "funnel", "map"]);
 
 /**
  * Render a chart of a known type. Returns null when the type is outside CHART_TYPES, has
@@ -222,7 +233,10 @@ export function renderCatalogChart(item, box, bound, options, svg) {
   // FA-14: a highlight changes colors only (no space is reserved), so it is resolved whether or not an option is active.
   // FR-20: a column or bar chart of one series colored by category (chart.colorBy) keeps the colors its author chose: no derived emphasis.
   c.colorBy = resolved.colorBy === "category" && spec.kind === "bar" && c.columns.length === 2;
-  c.highlight = bandHighlight(c, highlightFor(c, resolved, spec, data)) ?? (c.colorBy ? undefined : focusFor(c, layer, spec) ?? emphasisFor(c, layer));
+  const authoredHighlight = bandHighlight(c, highlightFor(c, resolved, spec, data));
+  c.highlight = authoredHighlight ?? (c.colorBy ? undefined : focusFor(c, layer, spec) ?? emphasisFor(c, layer));
+  // 0.38: error bars take the authored highlight's colors (core chartErrorBarColor otherwise); a derived emphasis leaves them muted.
+  c.errorHighlight = authoredHighlight;
   // LH-03, LH-142: no value axis (a small chart's labels or a horizontal stacked bar chart's segment values carry the values): core decides it.
   c.valueAxisHidden = chartValueAxisHidden(layer);
   c.ringNames = layer?.rings;
@@ -309,7 +323,7 @@ export function chartData(item, bound) {
   const language = bound?.scriptFonts?.profile?.bcp47;
   const plan = chartDrawPlan(chart, resolved, { language: typeof language === "string" ? language : undefined });
   const formats = plan.formats.map((format) => typeof format === "string" && format !== "" && !numberFormatError(format) ? format : undefined);
-  return { type: plan.type, fallback: plan.fallback, columns: plan.columns, hasX: plan.hasX, rows: plan.rows, formats, trace: tracePaths(item, bound, { ...resolved, columns: plan.columns, regrouped: plan.columns.length !== resolved.columns.length }), ...(resolved.combo ? { combo: resolved.combo } : {}), ...(resolved.target ? { target: resolved.target } : {}) };
+  return { type: plan.type, fallback: plan.fallback, columns: plan.columns, hasX: plan.hasX, rows: plan.rows, formats, trace: tracePaths(item, bound, { ...resolved, columns: plan.columns, regrouped: plan.columns.length !== resolved.columns.length }), ...(resolved.combo ? { combo: resolved.combo } : {}), ...(resolved.target ? { target: resolved.target } : {}), ...(resolved.size ? { size: resolved.size } : {}), ...(resolved.offset ? { offset: resolved.offset } : {}), ...(resolved.errorBars ? { errorBars: resolved.errorBars } : {}), ...(resolved.levels ? { levels: resolved.levels } : {}) };
 }
 
 // The authored object at a composed path ("slides.0.blocks.1.chart"), or undefined.
@@ -337,18 +351,19 @@ export function isDatasetTable(item, bound) {
 
 // Where a mark's trace path points. A dataset-backed chart has no `data.rows` or `data.columns` of its own, so every part reports
 // the chart's authored path; a chart with `mapping` (or a combo chart, whose column series come before its lines) reports the
-// authored column index of each plotted column (the resolved order is category, X, then the mapped series).
+// authored column index of each plotted column (the resolved order is category, X, then the mapped series). 0.38: a sunburst's level
+// columns are not plotted columns, so its value column is mapped back past them too.
 function tracePaths(item, bound, resolved) {
   if (isDatasetChart(item, bound)) return { collapse: true };
   const authored = authoredAt(bound?.presentation, item.path);
   const authoredData = authored && typeof authored === "object" ? authored.data : undefined;
-  if (!authored || typeof authored !== "object" || (!authored.mapping && !resolved.combo && !resolved.regrouped) || !Array.isArray(authoredData?.columns)) return null;
+  if (!authored || typeof authored !== "object" || (!authored.mapping && !resolved.combo && !resolved.regrouped && !resolved.levels) || !Array.isArray(authoredData?.columns)) return null;
   const names = authoredData.columns.map((column) => column !== null && typeof column === "object" ? column.name : column);
   const columnMap = resolved.columns.map((name, index) => { const found = names.indexOf(name); return found < 0 ? index : found; });
   return columnMap.every((column, index) => column === index) ? null : { columnMap };
 }
 
-function chartContext(item, box, bound, options, svg, { rows, columns, formats, trace, combo, hasX = false, target }, layer) {
+function chartContext(item, box, bound, options, svg, { rows, columns, formats, trace, combo, hasX = false, target, size, offset, errorBars, levels }, layer) {
   const u = Math.min(bound.design.dimensions.width, bound.design.dimensions.height) / 720;
   const composition = bound.composition ?? bound.geometry.composition ?? {};
   // RR-90: core's chart text size (20 px, shrunk only for a small box, never below minFontSizePx), the size core's value-axis density assumes.
@@ -380,7 +395,7 @@ const neutrals = bound.design.roles.neutrals;
     return path.replace(/^(.*\.data\.(?:columns\.|rows\.\d+\.))(\d+)$/, (whole, head, column) => `${head}${trace.columnMap[Number(column)] ?? column}`);
   };
   const c = {
-    item, box, bound, options, svg, rows, columns, formats, combo, hasX, target, children, u, fontPx, surface, labelColor, chartTextColor, chartTextNeutral,
+    item, box, bound, options, svg, rows, columns, formats, combo, hasX, target, size, offset, errorBars, levels, children, u, fontPx, surface, labelColor, chartTextColor, chartTextNeutral,
     path: item.path,
     tracePath,
     pt: u * 4 / 3,
@@ -547,8 +562,9 @@ function legendSource(c, spec) {
   switch (spec.kind) {
     case "pie":
     case "doughnut": return c.rows.map((row, i) => ({ name: c.label(row[0]), color: sliceColor(c, i), path: `${c.path}.data.rows.${i}.0` }));
-    case "scatter": return fromSeries(scatterSeries(c.rows, c.columns, c.formats, c.hasX).series, "marker");
-    case "line": return [...bandLegendEntries(c), ...fromSeries(c.series(), "line", spec.markers)];
+    case "scatter": return fromSeries(scatterSeries(c.rows, c.columns, c.formats, c.hasX).series, spec.lines ? "line" : "marker", spec.lines && spec.markers);
+    // 0.38: a stock chart's series are drawn as wicks and bodies, not as lines: its legend names them beside a wick-colored key.
+    case "line": return spec.stock ? c.series().map((s) => ({ name: s.name, color: stockColors(c).wick, path: `${c.path}.data.columns.${s.column}`, key: "line" })) : [...bandLegendEntries(c), ...fromSeries(c.series(), "line", spec.markers)];
     case "radar": return fromSeries(c.series(), spec.style === "filled" ? undefined : "line", spec.markers);
     case "box": return fromSeries(c.columns.length === 1 ? [{ name: c.label(c.columns[0]), column: 0, index: 0 }] : c.series());
     // FR-20: a chart colored by category names its categories, as PowerPoint's legend of a series with c:varyColors does.
@@ -888,13 +904,17 @@ function renderCategoryChart(c, spec) {
   // c:catAx orientation maxMin), which also puts the value axis at the right. Bar charts keep their vertical category axis.
   const rtl = c.bound.geometry?.direction === "rtl" && !horizontal;
   const categorySlot = (i) => rtl ? count - 1 - i : i;
-  const stacks = stackCategoryValues(series, count, spec.kind, spec.grouping, c.path);
+  // 0.38: a stack lifted by mapping.offset stands on its invisible first layer (core resolveChartData offset), which is not drawn.
+  const stacks = stackCategoryValues(series, count, spec.kind, spec.grouping, c.path, c.offset?.values);
   // Bar/column lengths and filled areas encode magnitude and must include zero even for near-equal
   // values. Lines retain their existing automatic domain; stacked extents retain totals.
   const stackedGrouping = spec.grouping === "stacked" || percent;
-  const extents = stacks.flat().filter(Boolean).flatMap((point) => spec.kind === "line" || !stackedGrouping ? [point.to] : [point.from, point.to]);
+  // 0.38: the ends of the error bars too, as core's composed value axis holds them.
+  const extents = [...stacks.flat().filter(Boolean).flatMap((point) => spec.kind === "line" || !stackedGrouping ? [point.to] : [point.from, point.to]),
+    ...chartErrorBarExtents(c.errorBars, (bar, row) => series[bar.series]?.values[row] ?? null, "y")];
   const dataMin = extents.length ? Math.min(...extents, ...((spec.kind === "bar" || spec.kind === "area") ? [0] : [])) : 0, dataMax = extents.length ? Math.max(...extents, ...((spec.kind === "bar" || spec.kind === "area") ? [0] : [])) : 1;
-  const legendWidth = seriesLegend(c, series, spec.kind === "line" ? "line" : undefined, spec.markers);
+  // 0.38: a stock chart draws no legend unless chart.legend asks for one (placeLegend).
+  const legendWidth = spec.stock ? 0 : seriesLegend(c, series, spec.kind === "line" ? "line" : undefined, spec.markers);
   // LH-03: a small chart without its value axis draws no tick labels and no gridlines; its labels carry the values. The plot keeps a
   // line above the tallest column (or point) for its label, and a horizontal bar chart the widest label's room beyond the longest bar.
   const hidden = c.valueAxisHidden === true;
@@ -983,6 +1003,7 @@ function renderCategoryChart(c, spec) {
   }
   const band = (horizontal ? plot.height : plot.width) / count;
   if (spec.kind === "bar") drawBars(c, spec, series, stacks, { plot, band, at, horizontal, scale, categorySlot, rowTop });
+  else if (spec.stock) drawCandles(c, series, { plot, band, at, categorySlot });
   else if (spec.kind === "line") drawLines(c, spec, series, stacks, { plot, band, at, categorySlot });
   else drawAreas(c, series, stacks, { plot, band, at, crossing, categorySlot, edge: labelPlot !== undefined && labelPlot !== plot });
   // The value axis line goes with its tick labels (LH-03); the category axis line stays, at zero.
@@ -993,6 +1014,66 @@ function renderCategoryChart(c, spec) {
     const valueAxisX = rtl ? plot.x + plot.width : plot.x;
     if (!hidden) axisLine(c, valueAxisX, plot.y, valueAxisX, plot.y + plot.height);
     axisLine(c, plot.x, crossing, plot.x + plot.width, crossing);
+  }
+}
+
+// 0.38: a stock chart's colors: the up bars in the named color `good`, the down bars in `bad`, the wicks in `muted` (each as the color scheme
+// sets it, as the PPTX export writes them: a:schemeClr where the name points at a slot).
+function stockColors(c) {
+  const ref = (name, fallback) => String(c.resolveColorRef(name, fallback) ?? fallback).slice(0, 7).toUpperCase();
+  return { up: ref("good", c.colors[0]), down: ref("bad", c.colors[1 % c.colors.length]), wick: ref("muted", c.chartTextColor) };
+}
+
+// 0.38: the stock chart's candlesticks. Each period's wick runs from its low to its high (c:hiLowLines, CHART_STOCK_WICK_WIDTH pt in the
+// muted color) and its body from its open to its close (c:upDownBars at gap width CHART_STOCK_GAP_WIDTH): an up bar (close at or above
+// open) in `good`, a down bar in `bad`. With a highlight, the named periods keep their colors and every other body takes the muted color.
+function drawCandles(c, series, { plot, band, at, categorySlot }) {
+  const colors = stockColors(c);
+  const [open, high, low, close] = series;
+  const bodyWidth = band / (1 + CHART_STOCK_GAP_WIDTH / 100);
+  c.rows.forEach((_, i) => {
+    const mid = plot.x + (categorySlot(i) + 0.5) * band;
+    const h = high?.values[i] ?? null, l = low?.values[i] ?? null, o = open?.values[i] ?? null, k = close?.values[i] ?? null;
+    if (h !== null && l !== null) c.mark("line", { x1: mid, y1: at(h), x2: mid, y2: at(l), stroke: colors.wick, "stroke-width": CHART_STOCK_WICK_WIDTH * c.pt }, `${c.path}.data.rows.${i}.${high.column}`);
+    if (o === null || k === null) return;
+    const dimmed = c.highlight && !c.highlight.categories[i];
+    const fill = dimmed ? c.highlight.muted : k >= o ? colors.up : colors.down;
+    const top = at(Math.max(o, k)), bottom = at(Math.min(o, k));
+    c.mark("rect", { x: mid - bodyWidth / 2, y: top, width: bodyWidth, height: Math.max(c.pt, bottom - top), fill }, `${c.path}.data.rows.${i}.${close.column}`);
+  });
+}
+
+// 0.38: chart.errorBars (core resolveChartData errorBars). Each side is a line from the point's value to the value plus or minus its
+// length, with round ends, and an end cap: a tick across the bar's end as long as the point's marker (or CHART_ERROR_BAR_CAP pt). The
+// color: as written; else, with an authored highlight, the accent for a highlighted series and the muted color for the rest; else core's
+// chartErrorBarColor (the chart designer's gray on a light chart). The PPTX export writes the same bars as c:errBars.
+function errorBarColor(c, bar, j) {
+  if (bar.color !== undefined) {
+    const authored = resolveChartColors([bar.color], c.bound.design.colorScheme, c.colorContext)[0];
+    if (authored) return authored;
+  }
+  if (c.errorHighlight) return c.errorHighlight.series[j] ? c.errorHighlight.accents?.[j] ?? c.errorHighlight.accent : c.errorHighlight.muted;
+  return chartErrorBarColor(c.surface, c.bound.design.colors.text).hex;
+}
+
+/** Draws series `j`'s error bars in `direction`: `value(row)` is the value a bar starts from, `place(row, value)` its point on the plot. */
+function drawErrorBars(c, j, { value, place, cap = CHART_ERROR_BAR_CAP * c.pt, direction = "y" }) {
+  for (const bar of c.errorBars ?? []) {
+    if (bar.series !== j || bar.direction !== direction) continue;
+    const stroke = errorBarColor(c, bar, j), width = bar.width * c.pt, path = `${c.path}.errorBars.${bar.index}`;
+    for (let row = 0; row < bar.plusValues.length; row++) {
+      const start = value(row);
+      if (start === null || start === undefined || !Number.isFinite(start)) continue;
+      for (const [length, sign] of [[bar.plusValues[row], 1], [bar.minusValues[row], -1]]) {
+        if (length === null || length === undefined || !(length > 0)) continue;
+        const [x1, y1] = place(row, start), [x2, y2] = place(row, start + sign * length);
+        c.mark("line", { x1, y1, x2, y2, stroke, "stroke-width": width, "stroke-linecap": "round" }, path);
+        const span = Math.hypot(x2 - x1, y2 - y1);
+        if (!bar.endCap || !(span > 0)) continue;
+        const nx = -(y2 - y1) / span * cap / 2, ny = (x2 - x1) / span * cap / 2;
+        c.mark("line", { x1: x2 - nx, y1: y2 - ny, x2: x2 + nx, y2: y2 + ny, stroke, "stroke-width": width, "stroke-linecap": "round" }, path);
+      }
+    }
   }
 }
 
@@ -1023,6 +1104,12 @@ function drawBars(c, spec, series, stacks, { plot, band, at, horizontal, scale, 
       if (c.dataLabels && c.stackValues?.[j]?.[i] !== false) labels.push({ rect, direction: horizontal ? (point.to >= point.from ? "right" : "left") : (point.to >= point.from ? "up" : "down"), path, color, text: labelString(c, { category: c.rows[i][0] === null || c.rows[i][0] === undefined ? "" : String(c.rows[i][0]), value: s.values[i], format: s.format, group: s.group }) });
     });
   });
+  // 0.38: error bars over the bars (PowerPoint draws them over the series' fill), from the middle of each bar's end.
+  if (c.errorBars) series.forEach((s, j) => {
+    const slot = chartBarSeriesOffset(geometry, j, series.length, !horizontal && rtl(c));
+    const middle = (i) => horizontal ? rowTop(i) + geometry.offset + slot + geometry.width / 2 : plot.x + categorySlot(i) * band + geometry.offset + slot + geometry.width / 2;
+    drawErrorBars(c, j, { value: (i) => stacks[j][i]?.to ?? null, place: (i, v) => horizontal ? [at(v), middle(i)] : [middle(i), at(v)] });
+  });
   // RR-35: data labels sit on top of every bar.
   for (const label of labels) drawBarLabel(c, label.text, label.rect, label.direction, label.path, label.color);
 }
@@ -1041,6 +1128,8 @@ function drawLines(c, spec, series, stacks, { plot, band, at, categorySlot = (i)
       run.push([plot.x + (categorySlot(i) + 0.5) * band, at(point.to)]);
     });
     flush();
+    // 0.38: error bars over the line and under its markers; the end cap as wide as a marker.
+    if (c.errorBars) drawErrorBars(c, j, { value: (i) => stacks[j][i]?.to ?? null, place: (i, v) => [plot.x + (categorySlot(i) + 0.5) * band, at(v)], cap: spec.markers ? radius * 2 : undefined });
     // FA-14: with a highlight each point takes its own color, and a line without markers marks the highlighted categories' points.
     if (spec.markers || c.highlight?.categories.some(Boolean)) stacks[j].forEach((point, i) => {
       if (!point || (!spec.markers && !c.highlight.categories[i])) return;
@@ -1468,15 +1557,20 @@ export function scatterSeries(rows, columns, formats = [], hasX = columns.length
   return { series, xs };
 }
 
-function renderScatterChart(c) {
+function renderScatterChart(c, spec = {}) {
   const { box, pad, fontPx } = c;
   const { series } = scatterSeries(c.rows, c.columns, c.formats, c.hasX);
   const yFormat = series[0]?.format, xFormat = c.hasX ? c.formats[1] : undefined;
   const points = series.flatMap((s) => s.points);
   const xs = points.map((p) => p.x), ys = points.map((p) => p.y);
+  // 0.38: the scales hold the ends of the error bars, as core's composed axes do.
+  const pointValue = (bar, row) => chartNumber(c.rows[row]?.[(c.hasX ? 2 : 1) + bar.series]);
+  const xStart = (bar, row) => pointValue(bar, row) === null ? null : (c.hasX ? chartNumber(c.rows[row]?.[1]) : row + 1);
+  ys.push(...chartErrorBarExtents(c.errorBars, pointValue, "y"));
+  xs.push(...chartErrorBarExtents(c.errorBars, xStart, "x"));
   // LH-153: both value axes group their thousands (no format, whole numbers, one of four digits); the X axis only over a span of 1000 or more, so a column of years never reads "1,990".
   const yGroup = dataGroup(c, yFormat, ys, { zeroBased: false }), xGroup = c.hasX ? dataGroup(c, xFormat, xs, { zeroBased: false, minRange: 1000 }) : undefined;
-  const legendWidth = seriesLegend(c, series, "marker");
+  const legendWidth = seriesLegend(c, series, spec.lines ? "line" : "marker", spec.lines && spec.markers);
   const top = box.y + pad + c.lineHeight / 2, bottom = box.y + box.height - pad - c.lineHeight;
   const height = Math.max(1, bottom - top);
   const yScale = composedScale(c.numericAxes?.value) ?? niceScale(ys.length ? Math.min(...ys) : 0, ys.length ? Math.max(...ys) : 1, chartIntervalsFor(height, c.lineHeight * 1.2, c.u));
@@ -1504,13 +1598,57 @@ function renderScatterChart(c) {
   const yCross = yAt(Math.min(yScale.max, Math.max(yScale.min, 0))), xCross = xAt(Math.min(xScale.max, Math.max(xScale.min, 0)));
   axisLine(c, xCross, plot.y, xCross, plot.y + plot.height);
   axisLine(c, plot.x, yCross, plot.x + plot.width, yCross);
+  // 0.38: a bubble chart's bubbles (core chartBubbleRadii: the export's bubbleScale over this plot), drawn largest first so a small bubble
+  // stays visible over a large one, as PowerPoint orders them within a series.
+  const radii = spec.bubble ? chartBubbleRadii(c.size?.values, c.rows.length, plot.width, plot.height) : undefined;
+  // 0.38: a connected scatter's points are the chart designer's 12 pt circles (c:marker size 12 in the export); a plain scatter keeps 6 pt.
+  const markerRadius = (spec.lines ? CHART_CONNECTED_MARKER_SIZE / 2 : 3) * c.pt;
   for (let j = 0; j < series.length; j++) {
     const s = series[j], color = seriesColor(c, j);
-    for (const point of s.points) c.mark("circle", { cx: xAt(point.x), cy: yAt(point.y), r: 3 * c.pt, fill: color, stroke: color, "stroke-width": 0.75 * c.pt }, `${c.path}.data.rows.${point.row}.${s.column}`);
+    // 0.38: scatter-lines join the points in row order; a row without a point breaks the line, as PowerPoint draws a gap.
+    if (spec.lines) {
+      const runs = [];
+      let run = [];
+      const byRow = new Map(s.points.map((point) => [point.row, point]));
+      for (let row = 0; row < c.rows.length; row++) {
+        const point = byRow.get(row);
+        if (point) run.push([xAt(point.x), yAt(point.y)]);
+        else if (run.length) { runs.push(run); run = []; }
+      }
+      if (run.length) runs.push(run);
+      for (const line of runs) if (line.length > 1) c.mark("polyline", { points: line.map(([x, y]) => `${c.num(x)},${c.num(y)}`).join(" "), fill: "none", stroke: color, "stroke-width": 2 * c.pt, "stroke-linejoin": "round", "stroke-linecap": "round" }, `${c.path}.data.columns.${s.column}`);
+    }
+    // 0.38: error bars under the markers and bubbles; the end cap as wide as a marker.
+    if (c.errorBars) for (const direction of ["y", "x"]) drawErrorBars(c, j, {
+      direction, value: (row) => direction === "y" ? pointValue({ series: j }, row) : xStart({ series: j }, row),
+      place: (row, v) => direction === "y" ? [xAt(xStart({ series: j }, row)), yAt(v)] : [xAt(v), yAt(pointValue({ series: j }, row))],
+      cap: radii ? undefined : markerRadius * 2
+    });
+    const points = radii ? [...s.points].sort((a, b) => (radii[b.row] ?? 0) - (radii[a.row] ?? 0)) : s.points;
+    for (const point of points) {
+      const fill = markColor(c, j, point.row), path = `${c.path}.data.rows.${point.row}.${s.column}`;
+      if (radii) {
+        if (radii[point.row] === null) continue;
+        const muted = c.highlight && !(c.highlight.series[j] || c.highlight.categories[point.row]);
+        c.mark("circle", { cx: xAt(point.x), cy: yAt(point.y), r: radii[point.row], fill, "fill-opacity": muted ? CHART_BUBBLE_MUTED_OPACITY : CHART_BUBBLE_OPACITY }, path);
+      } else if (!spec.lines || spec.markers || (c.highlight?.categories[point.row] && !c.highlight.series[j])) {
+        // A line without markers shows a marker only at a highlighted point, as a line chart does.
+        c.mark("circle", { cx: xAt(point.x), cy: yAt(point.y), r: markerRadius, fill, stroke: fill, "stroke-width": 0.75 * c.pt }, path);
+      }
+    }
   }
-  // RR-35: a scatter label shows the Y value, and the X value as its category.
-  if (c.dataLabels) series.forEach((s) => {
-    for (const point of s.points) drawPointLabel(c, labelString(c, { category: formatChartValue(point.x, xFormat, c.language), value: point.y, format: s.format, group: c.group(s.column) }), [xAt(point.x), yAt(point.y)], `${c.path}.data.rows.${point.row}.${s.column}`);
+  // RR-35: a scatter label shows the Y value, and the X value as its category. 0.38: a bubble or scatter-lines label names its point (the
+  // category column) as its category, as the chart designer labels the points it tells the story with.
+  // 0.38: a bubble's or connected point's label takes its highlight color when the point is highlighted (the chart designer's named
+  // story points); highlight.labels labels only those points.
+  if (c.dataLabels) series.forEach((s, j) => {
+    for (const point of s.points) {
+      if (radii && radii[point.row] === null) continue;
+      const highlighted = c.highlight && (c.highlight.series[j] || c.highlight.categories[point.row]);
+      if (c.highlight?.labels && !highlighted) continue;
+      const category = spec.bubble || spec.lines ? c.label(c.rows[point.row]?.[0]) : formatChartValue(point.x, xFormat, c.language);
+      drawPointLabel(c, labelString(c, { category, value: point.y, format: s.format, group: c.group(s.column) }), [xAt(point.x), yAt(point.y)], `${c.path}.data.rows.${point.row}.${s.column}`, undefined, radii ? radii[point.row] : markerRadius, highlighted && (spec.bubble || spec.lines) ? markColor(c, j, point.row) : undefined);
+    }
   });
 }
 
@@ -1870,6 +2008,48 @@ function renderTreemapChart(c) {
     if (!c.dataLabelsOff && rect.width >= fontPx * 2 && rect.height >= c.lineHeight) {
       insideText(c, c.dataLabels ? labelString(c, { category: categories[i], value: values[i], format, group: c.group(column) }) : categories[i], { x: rect.x + fontPx * 0.25, y: rect.y + rect.height - c.lineHeight - fontPx * 0.2, width: rect.width - fontPx * 0.5, height: c.lineHeight }, `${c.path}.data.rows.${i}.0`, c.colors[i % c.colors.length], "left");
     }
+  });
+}
+
+// 0.38: a sunburst (core chartSunburstPlan): one ring per level, the category column innermost, around a small hole; each segment's angle is in
+// proportion to the summed values below it, clockwise from twelve o'clock. A top-level branch takes palette color i and its segments a tint
+// of it (core chartSunburstColors); with a highlight, the named segments and those inside them take the accent, the rest the muted color.
+// Segments are separated by 1 pt surface-colored outlines; a segment's name is drawn on it when it fits, as on a treemap's tiles.
+function renderSunburstChart(c) {
+  const { box, pad, fontPx } = c;
+  // A lone value column is one ring over the row numbers, as the export plots it.
+  const { column, values, categories } = chartexValues(c.rows, c.columns);
+  const plan = chartSunburstPlan(categories, c.levels?.values ?? [], values);
+  const area = { x: box.x + pad, y: box.y + pad, width: Math.max(1, box.width - 2 * pad), height: Math.max(1, box.height - 2 * pad) };
+  if (!(plan.total > 0)) {
+    c.text("No positive chart values", area, c.path);
+    return;
+  }
+  if (!Number.isFinite(plan.total)) throw chartAggregateError(c.path, "segment total");
+  const cx = area.x + area.width / 2, cy = area.y + area.height / 2, radius = Math.min(area.width, area.height) / 2;
+  const hole = radius * CHART_SUNBURST_HOLE, ring = (radius - hole) / plan.depth;
+  const marked = c.highlight?.names ? chartSunburstHighlight(plan, c.highlight.names) : undefined;
+  const fills = chartSunburstColors(plan, c.colors, c.surface, marked ? { marked, accent: c.highlight.accent, muted: c.highlight.muted } : undefined);
+  plan.nodes.forEach((node, index) => {
+    if (!(node.end > node.start)) return;
+    const inner = hole + node.level * ring, outer = inner + ring;
+    const start = node.start * 2 * Math.PI - Math.PI / 2, end = node.end * 2 * Math.PI - Math.PI / 2;
+    const row = node.rows[0], path = `${c.path}.data.rows.${row}.${node.level === 0 ? 0 : column}`;
+    const d = node.end - node.start >= 1 - 1e-9
+      ? `${circlePath(c, cx, cy, outer)} ${circlePath(c, cx, cy, inner)}`
+      : slicePath(c, cx, cy, outer, inner, start, end);
+    c.mark("path", { d, fill: fills[index], "fill-rule": "evenodd", stroke: c.outlineColor, "stroke-width": c.pt }, path);
+    if (c.dataLabelsOff) return;
+    // The name, level, at the middle of the segment when it fits there: across the segment a level line has the ring's depth where the
+    // segment runs up and down (at 3 and 9 o'clock) and its chord where it runs across (at 12 and 6), and a mix of the two between.
+    const mid = (start + end) / 2, middle = inner + ring / 2;
+    const chord = 2 * middle * Math.sin(Math.min((end - start) / 2, Math.PI / 2));
+    const across = Math.abs(Math.cos(mid)), along = Math.abs(Math.sin(mid));
+    const text = c.dataLabels ? labelString(c, { category: node.name, value: node.value, format: c.formats[column], group: c.group(column) }) : node.name;
+    const textWidth = c.width(text), width = textWidth + fontPx * 0.2;
+    if (textWidth > 0.85 * (across * ring + along * chord) || c.lineHeight > 0.85 * (along * ring + across * chord)) return;
+    const [x, y] = polar(cx, cy, middle, mid);
+    insideText(c, text, { x: x - width / 2, y: y - c.lineHeight / 2, width, height: c.lineHeight }, path, fills[index]);
   });
 }
 

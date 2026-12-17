@@ -10,6 +10,7 @@ import { documentHash, resolveIdPointer, toIdPointer } from "@openpresentation/o
 import { parsePointer } from "@openpresentation/opf/patch";
 import { createGesture } from "./studio-kit/gesture.js";
 import { dropTarget, slideScene } from "./slide-scene.js";
+import { isSessionSnapshot } from "./session-snapshots.js";
 import {
   copyScene,
   prepareSceneDelete,
@@ -24,6 +25,7 @@ import {
   prepareSceneTrackResize,
   prepareSceneUngroup,
   prepareSceneWeights,
+  preparedValidation,
 } from "./slide-edits.js";
 
 const COMMANDS = {
@@ -127,7 +129,9 @@ export function createSlideAdapter(session, options = {}) {
     const label = message ?? prepared.label;
     applying = true;
     try {
-      session.applyPatch(prepared.patches, { source: "studio", label, command: prepared.command, selection: before, rejectInvalid: true }, { expectHash: documentHash(prepared.base) });
+      // DD-46: the document the change was prepared and checked as; the session checks only when it differs.
+      const checked = preparedValidation(prepared.presentation);
+      session.applyPatch(prepared.patches, { source: "studio", label, command: prepared.command, selection: before, rejectInvalid: true }, { expectHash: documentHash(prepared.base), ...(checked ? { validated: checked } : {}) });
     } catch (error) {
       const reason = error?.code === "patch-hash-mismatch" ? "The document changed while this edit was prepared. Nothing was changed; try again." : error?.message ?? String(error);
       return refused(reason, prepared.command);
@@ -193,6 +197,13 @@ export function createSlideAdapter(session, options = {}) {
   };
 
   const slideKeyAt = (doc, index) => toIdPointer(doc, `/slides/${index}`);
+  // DD-46: the slide keys of one version of the document (the session's snapshot, which never changes), worked out once: the Studio
+  // counts and lists the slides several times per edit, and each key reads the ids of the whole deck.
+  let slideKeys = { doc: null, keys: [] };
+  const slideKeysOf = (doc) => {
+    if (slideKeys.doc !== doc || !isSessionSnapshot(doc)) slideKeys = { doc, keys: (doc.slides ?? []).map((_, index) => slideKeyAt(doc, index)) };
+    return slideKeys.keys;
+  };
   const isSlideKey = (key) => typeof key === "string" && !key.includes("#") && parsePointer(key).length === 2 && parsePointer(key)[0] === "slides";
   const slideOf = (key) => { try { return Number(parsePointer(resolveIdPointer(document(), key))[1]); } catch { return -1; } };
 
@@ -216,7 +227,7 @@ export function createSlideAdapter(session, options = {}) {
       },
       first: () => scene().slideKey,
       siblings(key) {
-        if (isSlideKey(key)) { const doc = document(); return doc.slides.map((_, at) => slideKeyAt(doc, at)); }
+        if (isSlideKey(key)) return [...slideKeysOf(document())];
         const s = scene(), node = s.node(key);
         return node?.parent ? s.children(node.parent).filter((child) => child.kind !== "part").map((child) => child.key) : [key];
       },
@@ -237,8 +248,8 @@ export function createSlideAdapter(session, options = {}) {
     scene,
     /** The slides of the deck, for the filmstrip: `{ key, path, index, label, hidden }`. */
     slides() {
-      const doc = document();
-      return (doc.slides ?? []).map((slide, index) => ({ key: slideKeyAt(doc, index), path: `/slides/${index}`, index, label: `Slide ${index + 1}${typeof slide.layout === "string" ? ` · ${slide.layout}` : ""}`, hidden: slide.hidden === true }));
+      const doc = document(), keys = slideKeysOf(doc);
+      return (doc.slides ?? []).map((slide, index) => ({ key: keys[index], path: `/slides/${index}`, index, label: `Slide ${index + 1}${typeof slide.layout === "string" ? ` · ${slide.layout}` : ""}`, hidden: slide.hidden === true }));
     },
     /** The current slide's nodes as the kit's layers and overlay read them. */
     nodes: () => scene().nodes.map(({ key, path, kind, parent, depth, label, findings }) => ({ key, path, kind, parent, depth, label, findings })),

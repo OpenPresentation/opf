@@ -33,7 +33,7 @@ import { ruleInfo } from './validation-rules.js';
 import { chartShapeHelp, chartShapePatch, FOREIGN_CHART_KEYS } from './chart-shape.js';
 import { splitPointer } from './rule-content.js';
 import { droppedCopyOperations, staleCopyCause, staleCopyFix, staleCopyUsers, staleLayoutCopy } from './stale-records.js';
-import { documentIcons, iconIssue } from './icons.js';
+import { documentIcons, iconIssue, unusedChips } from './icons.js';
 import type { Finding, FindingSeverity, FindingSuggestion } from './generated/types/finding.js';
 import { OPF_CORE_VERSION } from './generated/version.js';
 import { renamedKeyAt } from './renamed-keys.js';
@@ -570,6 +570,7 @@ const HELP: Record<string, string> = {
 	'chart-bands-unsupported': 'Use a bar, column, line, area or bullet chart for bands, or remove the bands.',
 	'metric-gauge-range': "Write the gauge's max above its min, and keep the value, the target and each band's to between them. A value outside the range still prints its real number; its arc stops at the end.",
 	'metric-gauge-value': 'Give the metric a number value (a number, or a data link that computes one), or remove the gauge.',
+	'chart-stock-series': 'Give the stock chart four value columns, open, high, low and close in that order (or name them in mapping.series), or choose another chart type.',
 	'chart-series-dropped': 'The chart type plots one series. Use a chart type that plots every series (column, bar, line), or one chart per series.',
 	'chart-highlight-adapted': 'The highlight is adapted by every engine. Name a series or category the chart type can emphasize, or remove the entry.',
 	'table-color-scale-no-data': 'Name columns that hold numbers, or remove the color scale. A cell is shaded only when its value is a finite number.',
@@ -606,6 +607,7 @@ function semanticHelp(issue: ValidationIssue): string {
 	if (params.code === 'shape-option-unsupported-payload' && field === 'alt' && params.type === 'image') return 'A picture\'s alt text goes inside its image object: { "image": { "src": "...", "alt": "..." } }.';
 	if (params.code === 'shape-option-unsupported-payload' && field) return `Remove ${quoted}, or draw this as a shape: a shape block ({ "shape": ... } with no "image") or an overlay shape in the slide's "shapes".`;
 	if (params.code === 'number-format-invalid') return "Write a pattern with a numeric part, such as \"0%\", \"0.0\", \"#,##0\" or \"$#,##0.00\", optionally followed by a negative and a zero section after \";\" (\"+0%;-0%\", \"0;(0);0\"; at most three, each with a numeric part). A negative section prints no minus of its own. There is no text section, color or condition. Text in quotes is printed as it is (\"0\\\"m\\\"\" in JSON prints 12m); to print a quote mark itself, put a backslash before it (\"0.0\\\\\\\"\" in JSON prints 12.0\"). opf fix escapes a quote that is not closed.";
+	if (params.code === 'chip-unsupported-payload') return 'Remove "chip", or put it on the list, metric or group whose icons it styles; a shape\'s icon has no chip (its color is "iconColor").';
 	if (params.code === 'align-unsupported-payload') return 'Remove "align", or put it on a text, quote, metric, shape or group block. A list and bullets keep their bullets at the start edge: to center a short list of lines, write them as one-line text blocks in a group with "align" (one text block of several lines draws its first line as a lead line).';
 	if (params.code === 'run-align-ignored' && params.container === 'table cell') return 'Align a table cell with style.align on the cell (or on its column); a run\'s align does not apply in a table.';
 	if (params.code === 'run-align-ignored') return 'Remove the run\'s "align", or move the text into the text of a text block, a shape block or an overlay shape; a quote takes "align" on the quote block itself.';
@@ -726,10 +728,11 @@ function collapseAuthoringShapes(document: unknown, findings: Finding[]): void {
 	// An option on the wrong kind of block. The schema states the rule (ContentPayload dependentSchemas) so that any JSON Schema tool
 	// knows it; here the format check has already reported it at the option itself, with what to do, so the raw copy goes.
 	// FR-21: `size` beside `placement` or `portrait` is the `not` of the size's dependent schema, reported at the size.
-	const OPTION_RULES = ['opf/image-option-unsupported-payload', 'opf/shape-option-unsupported-payload', 'opf/caption-unsupported-payload', 'opf/image-placement-invalid', 'opf/align-unsupported-payload'];
-	// The raw copy is a missing kind key at the block ('image', 'shape' or 'path', a captionable payload, or a block that takes 'align'), or the `not` of "a shape with
+	const OPTION_RULES = ['opf/image-option-unsupported-payload', 'opf/shape-option-unsupported-payload', 'opf/caption-unsupported-payload', 'opf/image-placement-invalid', 'opf/chip-unsupported-payload', 'opf/align-unsupported-payload'];
+	// The raw copy is a missing kind key at the block ('image', 'shape' or 'path', a captionable payload, FR-12's list, metric or group of a
+	// `chip`, or a block that takes 'align'), or the `not` of "a shape with
 	// no image". After the union errors are reduced nothing in a finding names the definition it came from, so the wording is the test.
-	const optionDefinition = (entry: Finding): boolean => (entry.validation?.keyword === 'required' && /^must have required property '(?:image|shape|path|chart|table|video|embed|diagram|text|metric|quote|blocks)'/.test(entry.message)) || (entry.validation?.keyword === 'not' && entry.message === 'must NOT be valid') || ((entry.validation?.keyword === 'anyOf' || entry.validation?.keyword === 'oneOf') && /must match a schema in anyOf|must match exactly one schema/.test(entry.message));
+	const optionDefinition = (entry: Finding): boolean => (entry.validation?.keyword === 'required' && /^must have required property '(?:image|shape|path|chart|table|video|embed|diagram|items|bullets|text|metric|quote|blocks)'/.test(entry.message)) || (entry.validation?.keyword === 'not' && entry.message === 'must NOT be valid') || ((entry.validation?.keyword === 'anyOf' || entry.validation?.keyword === 'oneOf') && /must match a schema in anyOf|must match exactly one schema/.test(entry.message));
 	for (let index = findings.length - 1; index >= 0; index--) {
 		const entry = findings[index];
 		if (!schema(entry) || !optionDefinition(entry)) continue;
@@ -1195,6 +1198,17 @@ export function referenceFindings(document: unknown, engine: SchemaCheckResult, 
 			}),
 		);
 	}
+	// FR-12: a list's, metric block's or group's chip with no icon under it styles nothing.
+	for (const path of unusedChips(document))
+		findings.push(
+			finding('opf/chip-unused', {
+				path: pointerPath(path.split('.')),
+				message: 'This chip styles no icon: nothing under it has an icon.',
+				help: 'Add an icon to the entries, the metric or the group the chip should style, or remove the chip.',
+				definition: `${schemas.presentation.$id}#/$defs/IconChip`,
+				lookup: ['opf', 'schema', 'presentation', '/$defs/IconChip'],
+			}),
+		);
 	return findings;
 }
 

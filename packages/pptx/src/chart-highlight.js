@@ -78,7 +78,7 @@ function recolorSeries(ser, color) {
 }
 
 const barPoint = (row, color) => `<c:dPt><c:idx val="${row}"/><c:invertIfNegative val="0"/><c:bubble3D val="0"/><c:spPr>${fill(color)}<a:effectLst/></c:spPr></c:dPt>`;
-const linePoint = (row, color) => `<c:dPt><c:idx val="${row}"/><c:marker><c:symbol val="circle"/><c:size val="6"/><c:spPr>${fill(color)}<a:ln w="9525" cap="flat">${fill(color)}<a:prstDash val="solid"/><a:round/></a:ln><a:effectLst/></c:spPr></c:marker><c:bubble3D val="0"/></c:dPt>`;
+const linePoint = (row, color, size = 6) => `<c:dPt><c:idx val="${row}"/><c:marker><c:symbol val="circle"/><c:size val="${size}"/><c:spPr>${fill(color)}<a:ln w="9525" cap="flat">${fill(color)}<a:prstDash val="solid"/><a:round/></a:ln><a:effectLst/></c:spPr></c:marker><c:bubble3D val="0"/></c:dPt>`;
 
 /**
  * Rewrite the series of a generated classic chart for the highlight plan (see the module comment). `xml` is the chart part text.
@@ -87,6 +87,8 @@ const linePoint = (row, color) => `<c:dPt><c:idx val="${row}"/><c:marker><c:symb
  */
 export function applyChartHighlight(xml, plan) {
   const {kind, marks, accent, muted} = plan;
+  // 0.38: a bubble chart and a connected scatter (src/chart-xy.js) take a category highlight point by point, as a column chart does.
+  const bubble = /<c:bubbleChart>/.test(xml), connected = /<c:scatterStyle val="lineMarker"\/>/.test(xml);
   let seriesIndex = 0;
   return xml.replace(/<c:ser>[\s\S]*?<\/c:ser>/g, ser => {
     const index = seriesIndex++;
@@ -104,11 +106,17 @@ export function applyChartHighlight(xml, plan) {
     if (kind === 'bar' && marks.categories.some(Boolean)) {
       const points = marks.categories.flatMap((_, row) => plan.markColor(index, row) === plan.seriesColor(index) ? [] : [barPoint(row, plan.markColor(index, row))]).join('');
       if (points) out = out.replace(/<c:dLbls>|<c:cat>/, anchor => `${points}${anchor}`);
-    } else if (kind === 'line' && marks.categories.some(Boolean)) {
+    } else if (kind === 'scatter' && bubble && marks.categories.some(Boolean)) {
+      // CT_BubbleSer: idx, order, tx, spPr, invertIfNegative, dPt*, dLbls, trendline, errBars, xVal ...
+      const points = marks.categories.flatMap((_, row) => plan.markColor(index, row) === plan.seriesColor(index) ? [] : [barPoint(row, plan.markColor(index, row))]).join('');
+      if (points) out = out.replace(/<c:dLbls>|<c:trendline>|<c:errBars>|<c:xVal>/, anchor => `${points}${anchor}`);
+    } else if ((kind === 'line' || kind === 'scatter') && marks.categories.some(Boolean)) {
       // A line shows a marker at every highlighted category: on a line with markers only where the series color is not already the
       // accent, on a line without markers (symbol none) at every highlighted point.
       const hasMarkers = !/<c:marker>\s*<c:symbol val="none"\/>/.test(out);
-      const points = marks.categories.flatMap((highlighted, row) => highlighted && (!hasMarkers || plan.markColor(index, row) !== plan.seriesColor(index)) ? [linePoint(row, plan.markColor(index, row))] : []).join('');
+      // A scatter point keeps its series' marker size; a connected scatter's highlighted point is the chart designer's 12 pt circle.
+      const size = kind === 'scatter' ? (connected && !hasMarkers ? 12 : Number(/<c:marker>[\s\S]*?<c:size val="(\d+)"\/>/.exec(out)?.[1] ?? 6)) : 6;
+      const points = marks.categories.flatMap((highlighted, row) => highlighted && (!hasMarkers || plan.markColor(index, row) !== plan.seriesColor(index)) ? [linePoint(row, plan.markColor(index, row), size)] : []).join('');
       if (points) {
         // CT_LineSer: marker, dPt, dLbls, trendline, errBars, cat. The generator writes c:dLbls before c:marker; it moves behind the points.
         const labels = /<c:dLbls>[\s\S]*?<\/c:dLbls>/.exec(out);
