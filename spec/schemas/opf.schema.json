@@ -88,7 +88,7 @@
         "executive",
         "Biology Students and Wildlife Enthusiasts",
         ["executive"],
-        ["board", "c-suite"],
+        ["board", "investor"],
         { "id": "executive", "attentionBudgetMinutes": 20 },
         ["Series B investors", "acme:board"],
         [
@@ -526,7 +526,7 @@
         "direction": {
           "type": "string",
           "enum": ["ltr", "rtl"],
-          "description": "Base text direction for the language. When omitted, engines derive it from the script: Arabic (Arab), Hebrew (Hebr), Syriac (Syrc), Thaana (Thaa), N'Ko (Nkoo), Adlam (Adlm), Samaritan (Samr), Mandaic (Mand) and Hanifi Rohingya (Rohg) are right-to-left; every other script is left-to-right. The engine language vocabulary (spec/reference/engine-vocabularies.json) states it for the tags it knows. A right-to-left deck mirrors its layout, and one rule says what follows it. Layout words and layout coordinates are logical: 'start' and 'end' in alignments, header and footer zones, the cells blocks name with 'region', image placement, overlay bands and shape anchors, the order of side-by-side blocks and columns, and an overlay shape's 'x' all run from the edge the deck starts on. Coordinates and sides that name pixels of a picture or parts of a plot are physical in every language: ImageFocus, ImageCallout 'x', a chart's 'legend' and data label 'position', and the 'left' and 'right' of table cell borders and paddings and of a shape's padding."
+          "description": "Base text direction for the language. When omitted, engines derive it from the script: Arabic (Arab), Hebrew (Hebr), Syriac (Syrc), Thaana (Thaa), N'Ko (Nkoo), Adlam (Adlm), Samaritan (Samr), Mandaic (Mand) and Hanifi Rohingya (Rohg) are right-to-left; every other script is left-to-right. The engine language vocabulary (spec/reference/engine-vocabularies.json) states it for the tags it knows. A right-to-left deck mirrors its layout, and one rule says what follows it. Layout words and layout coordinates are logical: 'start' and 'end' in alignments, header and footer zones, the cells blocks name with 'region', image placement, overlay bands and shape anchors, the order of side-by-side blocks and columns, the 'start' and 'end' of a composition's padding, and an overlay shape's 'x' all run from the edge the deck starts on. Coordinates and sides that name pixels of a picture or parts of a plot are physical in every language: ImageFocus, ImageCallout 'x', a chart's 'legend' and data label 'position', and the 'left' and 'right' of table cell borders and paddings and of a shape's padding."
         },
         "script": {
           "type": "string",
@@ -769,8 +769,8 @@
       "properties": {
         "theme": {
           "$ref": "#/$defs/CatalogReference",
-          "description": "Theme for the deck: a themes reference, a bare id ('minimal') or 'name:id' ('acme:brand'). The theme supplies the default color scheme, font scheme, background and dimensions; design.colorScheme, design.fontScheme, design.background and design.dimensions override it field by field. A reference that resolves nowhere is the warning opf/unresolved-reference and engines use the engine default theme.",
-          "examples": ["minimal", "classic", "bold", "acme:brand"]
+          "description": "Theme for the deck: a themes reference, a bare id ('studio') or 'name:id' ('acme:brand'). The theme supplies the default color scheme, font scheme, background and dimensions; design.colorScheme, design.fontScheme, design.background and design.dimensions override it field by field. A reference that resolves nowhere is the warning opf/unresolved-reference and engines use the engine default theme.",
+          "examples": ["studio", "night", "gazette", "acme:brand"]
         },
         "colorScheme": {
           "oneOf": [
@@ -870,14 +870,16 @@
           "enum": ["top", "start"],
           "description": "Where the heading group (tag, title and subtitle) sits on a slide with body content. 'top' (the default) stacks it above the body. 'start' sets it beside the body, in a column of two fifths of the content width (the body takes the other three fifths, a gap apart) on the reading side: the left in a left-to-right deck, the right in a right-to-left deck; design.mirror swaps the side. The group is centered down the column at its role size, aligned by titleAlignment. On a layout, the rows that hold only headings give way and the title column runs down beside the layout's body regions, which keep their own arrangement; a 'subtitle' region joins the title's group, and a layout without a title region gets the column for the slide's title. Content no region takes sits below them, across the slide. A layout whose title already shares a row with a body region keeps its own placement. On a slide without a layout the automatic composition fills the free area beside the column. A slide without body content (a cover), a slide whose blocks name cells of its grid ('region': start, center, end, top, middle, bottom: they name its columns themselves) and a portrait canvas (taller than wide) keep the title on top. Header and footer zones, placed pictures and footnotes keep their places: the column lies between them. A slide that gives up its layout for the automatic grid to set its text larger (the layout's recomposition) puts its title on top, taking the column's width for its body. Effective value: the slide's design, then the deck's design, then the theme's design.titlePosition, then the layout record's design.titlePosition, then 'top'. PPTX export: a layout record that sets 'start' (and every layout of a deck or theme that sets it) gets a slide layout with its title placeholder beside the body; a slide that sets it on another layout keeps its title's own position on that slide."
         },
-        "contentAlignment": {
+        "align": {
           "type": "string",
           "enum": ["start", "center", "end"],
-          "description": "Default horizontal alignment for body/content regions in resolved layouts. Effective value: the slide's design, then the deck's design, then the theme's design.contentAlignment, then the layout record's design.contentAlignment, then the engine default. The tag follows titleAlignment (and so does a subtitle in the title area, as on a cover) unless the slide's own design sets contentAlignment. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge."
+          "description": "Default horizontal alignment of the body text: text blocks, quotes and metrics (not the title, which follows titleAlignment). The nearest 'align' wins: a run's (for its paragraph), then the block's, then its group's (the innermost first), then this. Effective value of this key: the slide's design, then the slide's layout record's design.align, then the deck's design, then the theme's design.align, then the engine default: 'start' for text and quotes; a metric is centered, or start-aligned beside other blocks. A list keeps its bullets at the start edge, and a shape's text stays centered unless the shape sets 'align'. The tag follows titleAlignment (and so does a subtitle in the title area, as on a cover) unless the slide's own design sets 'align'. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge. OPF 0.38 renamed it from contentAlignment.",
+          "examples": ["start", "center", "end"]
         },
-        "contentBox": {
-          "type": "boolean",
-          "description": "Whether body/content regions are rendered inside a visible card or surface. Effective value: the slide's design, then the deck's design, then the theme's design.contentBox, then the layout record's design.contentBox, then the engine default."
+        "surface": {
+          "type": "string",
+          "enum": ["card", "none"],
+          "description": "The surface the body blocks are drawn on: 'card' draws each body block on a card in the scheme's card neutral with its border and a small corner radius, its content inset from the card's edges; 'none' draws them on the slide. A block's, a group's or a layout region's own `surface` replaces it there. Effective value: the slide's design, then the deck's design, then the theme's design.surface, then the layout record's design.surface, then 'none'."
         },
         "imageFit": {
           "type": "string",
@@ -914,7 +916,7 @@
         "id": {
           "$ref": "#/$defs/CatalogReference",
           "description": "Color-scheme reference (a bare id or 'name:id') resolved as the base; slot and role overrides on the surrounding ColorScheme object take precedence over the resolved scheme.",
-          "examples": ["cool-horizon", "boost", "burnt-orange", "ocean-depth", "corporate-blue"]
+          "examples": ["studio", "night", "gazette", "cool-horizon", "corporate-blue"]
         },
         "accent1": {
           "$ref": "#/$defs/HexColor",
@@ -1021,7 +1023,7 @@
         "id": {
           "$ref": "#/$defs/CatalogReference",
           "description": "Font-scheme reference (a bare id or 'name:id') resolved as the base; field overrides on the surrounding FontScheme object take precedence over the resolved scheme.",
-          "examples": ["aptos", "tenorite", "seaford", "noto-sans", "modern-sans", "classic-serif"]
+          "examples": ["aptos", "tenorite", "seaford", "noto-sans", "figtree", "lora-figtree"]
         },
         "major": {
           "type": "string",
@@ -1483,7 +1485,7 @@
     },
     "NumberFormat": {
       "type": "string",
-      "description": "Number display pattern, shared by NumberVariable.format, data column formats (DataColumn.format) and table cell formats (StyledTableCell.format). An optional literal prefix, a numeric part of '#', '0', ',' and '.', and an optional literal suffix. '0' pads digits, '#' is optional, ',' groups thousands, digits after '.' fix the decimals ('0' required, '#' optional), and a '%' in the prefix or suffix multiplies the value by 100. English separators only. A format is one to three ';'-separated sections, positive;negative;zero, each such a pattern: with two, the second formats negative numbers, with three the third formats zero. A negative section formats the absolute value and prints no minus of its own, so '+0%;-0%' shows +12% and -5%. More than three sections, an empty section or a section without a numeric part is a 'number-format-invalid' error; there is no text section, color or condition. A format applies only to number values; strings, booleans, null and rich runs display unchanged. A column or cell format that is not a valid pattern is a 'number-format-invalid' error. The PPTX export writes it as the equivalent Excel number format code.",
+      "description": "Number display pattern, shared by NumberVariable.format, data column formats (DataColumn.format) and table cell formats (StyledTableCell.format). An optional literal prefix, a numeric part of '#', '0', ',' and '.', and an optional literal suffix. '0' pads digits, '#' is optional, ',' groups thousands, digits after '.' fix the decimals ('0' required, '#' optional), and a '%' in the prefix or suffix multiplies the value by 100. Literal text may be quoted, as in Excel: text inside double quotes ('$#,##0\"m\"' shows $12m) and one character after a backslash ('0\\k' shows 12k) print as themselves without the quotes or the backslash, and a quoted or escaped '%', '#', '0', ',', '.' or ';' is text (it does not scale, read as a placeholder or start a section). A quote that is not closed or a backslash at the end is a 'number-format-invalid' error. English separators only. A format is one to three ';'-separated sections, positive;negative;zero, each such a pattern: with two, the second formats negative numbers, with three the third formats zero. A negative section formats the absolute value and prints no minus of its own, so '+0%;-0%' shows +12% and -5%. More than three sections, an empty section or a section without a numeric part is a 'number-format-invalid' error; there is no text section, color or condition. A format applies only to number values; strings, booleans, null and rich runs display unchanged. A column or cell format that is not a valid pattern is a 'number-format-invalid' error. The PPTX export writes it as the equivalent Excel number format code.",
       "examples": [
         "#,##0",
         "0.0",
@@ -1491,7 +1493,8 @@
         "0.#%",
         "0%",
         "#,##0.0M",
-        "#,##0 units"
+        "#,##0 units",
+        "$#,##0\"m\""
       ]
     },
     "DateVariable": {
@@ -2408,6 +2411,102 @@
         }
       ]
     },
+    "Surface": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": ["card", "emphasis", "none"],
+          "description": "A preset surface. 'card': a card in the scheme's card neutral with its border and a small corner radius, as design.surface 'card' draws every body block; where the design already draws cards it changes nothing visible but keeps the block out of the automatic emphasis rules. 'emphasis': the slide's emphasis surface, a contrasting card from the deck's own scheme slots with every text color on it at 4.5:1 or more. A slide has one: a layout region of surface 'emphasis' takes it first, then the first block or group in reading order, and any other is drawn without it (composition diagnostic emphasis-ignored). 'none': no surface here: no card even where the design draws cards, and no automatic surface; the blocks of a group or region of 'none' take no cards either, unless one has a surface of its own."
+        },
+        {
+          "$ref": "#/$defs/SurfaceStyle"
+        }
+      ],
+      "description": "The surface a block, a group or a layout region is drawn on: a preset ('card', 'emphasis', 'none') or a SurfaceStyle. The surface fills the block's cell behind its content (this changes when a block can be placed and sized in its cell: such a block's surface will hug the block), and the content is inset by the surface's padding. Text on it takes its colors from the surface, and the contrast check measures the text against it. A block with a surface is out of the automatic emphasis rules (the foot band, the pill and the featured card of docs/dynamic-composition.md). PPTX export writes the surface as a native shape (a picture surface as a native picture under its scrim) behind the block's editable text.",
+      "examples": ["card", "emphasis", "none", { "fill": "light2", "stroke": { "color": "dark1", "width": 1 }, "shape": "roundRect", "adjust": { "adj": 0.06 }, "padding": 24 }, { "preset": "card", "shadow": "soft" }, { "variant": "accent2" }, { "image": { "src": "asset:harbor", "alt": "Harbor at dawn" }, "overlay": { "color": "dark1", "opacity": 0.45 } }]
+    },
+    "SurfaceStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "dependentSchemas": {
+        "fit": { "required": ["image"] },
+        "focus": { "required": ["image"] },
+        "overlay": { "required": ["image"] }
+      },
+      "description": "A surface of the author's, from its preset or from nothing: its frame in the shape block's vocabulary (shape, adjust, fill, stroke, opacity, shadow), the room between its edges and the content (padding), the color variant its text follows (variant) and a picture to fill it (image, with fit, focus and overlay as on an image block, without callouts or recolor). Without a fill the surface takes its preset's or its variant's fill, else none, so a surface with only a stroke or a shadow draws just that; with neither fill, variant, preset nor image its text keeps the slide's colors. Its content is inset from the frame's box, not from the shape's text rectangle, so text on a shape that is not a box (an ellipse, a star) can reach past the outline: give such a shape room with padding.",
+      "properties": {
+        "preset": {
+          "type": "string",
+          "enum": ["card"],
+          "description": "The surface this one starts from: 'card' is the card design.surface 'card' draws (the card neutral's fill, its border, the card's corner radius and inset); every other key of the SurfaceStyle replaces what it names. The card neutral has no ColorRef name of its own, so this is the way to a card with one thing changed."
+        },
+        "shape": {
+          "$ref": "#/$defs/ShapePreset",
+          "description": "The shape of the surface's frame (a DrawingML preset geometry), as on a shape block. Default roundRect with the card's corner radius when no adjust is given."
+        },
+        "adjust": {
+          "$ref": "#/$defs/ShapeAdjust",
+          "description": "The adjust handles of the surface's shape, as on a shape block; checked against that shape (roundRect by default).",
+          "examples": [{ "adj": 0.06 }]
+        },
+        "fill": {
+          "$ref": "#/$defs/ShapeFill",
+          "description": "'none', a ColorRef, { gradient } or { pattern }. Default: the preset's fill, else the variant's background color, else none."
+        },
+        "stroke": {
+          "$ref": "#/$defs/Stroke",
+          "description": "A line along the surface's outline. Default none."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "The fill's opacity (a:alpha), as on a shape block. Default 1. Text colors and the contrast check read a translucent fill blended over what is behind it: the fill of the surface it lies on (a block's surface in a group's or a region's), else the slide's background. Without a fill (none of its own, the preset's or the variant's, or fill 'none') it changes nothing (finding opf/surface-ignored)."
+        },
+        "shadow": {
+          "$ref": "#/$defs/Shadow",
+          "description": "Outer shadow of the surface."
+        },
+        "padding": {
+          "$ref": "#/$defs/BoxPadding",
+          "description": "The room between the surface's edges and the content. Default the card's inset (24 px at most, less in a small cell). 0 lets the content reach the edges."
+        },
+        "variant": {
+          "oneOf": [
+            { "$ref": "#/$defs/ColorVariantSlot" },
+            { "$ref": "#/$defs/ColorVariant" }
+          ],
+          "description": "The color variant of the deck's scheme the content on the surface is drawn in, as a slide's design.variant: a slot ('accent1', 'dark1', ...) or the ColorVariant object. The surface's fill defaults to the variant's background, and text, secondary text and accents take the variant's roles, so text on an accent tile turns light where the accent is dark. With a fill of its own or the preset's (preset 'card'), the text keeps the variant's colors on that fill: a dark variant's light text on the light card neutral is unreadable, and opf/text-contrast reports it."
+        },
+        "image": {
+          "allOf": [
+            { "$ref": "#/$defs/ImagePayload" },
+            { "not": { "type": "object", "required": ["callouts"] } }
+          ],
+          "description": "A picture that fills the surface behind the content (a picture tile), clipped to the surface's shape and drawn above its fill: a source string or { src, alt, ... } without callouts. Text on it follows the overlay's color (a light text on a dark scrim); without a whole-frame overlay the fill's (else the variant's or the slide's), and the contrast check measures it on the fill only with fit 'contain', where the fill shows around the picture."
+        },
+        "fit": {
+          "type": "string",
+          "enum": ["cover", "contain", "stretch"],
+          "description": "How the picture fills the surface, as on an image block but without 'auto'. Default 'cover'."
+        },
+        "focus": {
+          "$ref": "#/$defs/ImageFocus",
+          "description": "The point of the picture kept in view when 'cover' crops it."
+        },
+        "overlay": {
+          "$ref": "#/$defs/Overlay",
+          "description": "A scrim over the picture, beneath the content, so text on the picture stays readable: { color, opacity } over the whole frame, or a band along one edge (edge, size). Text colors are chosen on the scrim's color, and the contrast check measures them on the scrim over white and over black (the worst cases of the picture). A band along an edge needs a rectangular surface (shape 'rect'); on any other shape it is not drawn (composition diagnostic unsupported-image-treatment)."
+        }
+      },
+      "examples": [
+        { "fill": "light2", "stroke": { "color": "dark1", "width": 1 }, "shape": "roundRect", "adjust": { "adj": 0.06 }, "padding": 24 },
+        { "preset": "card", "shadow": "soft", "padding": { "top": 16, "bottom": 16, "start": 24, "end": 24 } },
+        { "variant": "accent2" },
+        { "image": { "src": "asset:harbor", "alt": "Harbor at dawn" }, "overlay": { "color": "dark1", "opacity": 0.45 } }
+      ]
+    },
     "ShapePadding": {
       "anyOf": [
         {
@@ -2421,6 +2520,37 @@
         }
       ],
       "description": "Text insets inside the shape's text rectangle (a:bodyPr lIns, tIns, rIns, bIns), in reference pixels at a 720-pixel short edge: one number for every side or { top, right, bottom, left }. Default 9.6 left and right, 4.8 top and bottom, PowerPoint's 0.1 and 0.05 inch."
+    },
+    "BoxPadding": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200,
+          "description": "The same room on every side."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "top": { "type": "number", "minimum": 0, "maximum": 200 },
+            "bottom": { "type": "number", "minimum": 0, "maximum": 200 },
+            "start": { "type": "number", "minimum": 0, "maximum": 200, "description": "The side a line of the deck's text starts on: the left in a left-to-right deck, the right in a right-to-left deck." },
+            "end": { "type": "number", "minimum": 0, "maximum": 200, "description": "The side opposite start." }
+          },
+          "description": "The room per side. A side left out keeps the inset it would have without padding: the card's (the default inset of a surface), as a side left out of a composition's padding keeps the slide's or the group's."
+        }
+      ],
+      "description": "The room between a surface's edges and its content, in reference pixels at a 720-pixel short edge (unlike composition.padding, a fraction of the container's short edge): one number for every side, or { top, bottom, start, end } with logical sides that mirror in a right-to-left deck.",
+      "examples": [24, { "top": 16, "bottom": 16, "start": 32, "end": 24 }]
+    },
+    "ShapeAdjust": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][A-Za-z0-9]*$" },
+      "additionalProperties": { "type": "number" },
+      "description": "A preset's adjust handles (a:avLst), named as DrawingML's guides (adj, adj1, adj2 ... and hexagon's vf): fractions of the shape's shorter side or of its size as the preset defines them, degrees for an angle, never DrawingML's 100000ths or 60000ths. An unknown name or a value out of the preset's range is a validation finding (opf/shape-adjust-unknown, opf/shape-adjust-range) and the preset's default is drawn.",
+      "examples": [{ "adj": 0.25 }, { "adj1": 0.5, "adj2": 0.35 }]
     },
     "Shadow": {
       "anyOf": [
@@ -2813,9 +2943,7 @@
           "description": "Custom geometry instead of a preset (a:custGeom), as on a shape block."
         },
         "adjust": {
-          "type": "object",
-          "propertyNames": { "pattern": "^[a-z][A-Za-z0-9]*$" },
-          "additionalProperties": { "type": "number" },
+          "$ref": "#/$defs/ShapeAdjust",
           "description": "The preset's adjust handles (a:avLst) in OPF units, as on a shape block. On a connector, the adjust values of its connector preset (adj1 of an elbow or a curve between sites on one axis, a fraction of the frame's width), which replace the automatic route's, so a route made in PowerPoint is kept exactly.",
           "examples": [{ "adj": 0.25 }]
         },
@@ -2880,6 +3008,12 @@
         "text": {
           "$ref": "#/$defs/ContentPayload/properties/text",
           "description": "Text inside the shape's text rectangle (a string or TextRun[]), fitted by OPF's measured fonts from the body size down to the readability floor and never below it."
+        },
+        "align": {
+          "type": "string",
+          "enum": ["start", "center", "end"],
+          "description": "Horizontal alignment of the text in the text rectangle less the padding (a:pPr algn). Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge. A run's 'align' wins over it for its paragraph. It takes no design.align. Default center.",
+          "examples": ["start", "center", "end"]
         },
         "anchor": {
           "type": "string",
@@ -3151,6 +3285,18 @@
           "description": "Small slide-level label or badge. A v2 layout renders this before the title in its title heading group; tag is not a separate layout area. Engines draw it as an eyebrow: 22 reference pixels, bold, in the primary color (the text color where that is under 4.5:1 on the background) and, where its script has case, in capitals with 0.08 em of letter spacing (PowerPoint: cap=all and spc on the authored text). Use a string for plain text or TextRun[] for inline rich text (a colored word, bold, a link, a citation or footnote marker); the heading keeps its size and fitting rules either way, and run colors resolve like body text.",
           "examples": ["Intro", "Confidential", "Appendix"]
         },
+        "icon": {
+          "anyOf": [
+            { "$ref": "#/$defs/IconReference" },
+            {
+              "type": "string",
+              "pattern": "^var:organization(\\.[A-Za-z0-9_-]+)?\\.logo(\\.(full|stacked|icon|wordmark))?$",
+              "description": "An organization's SVG logo, its onLight or onDark file chosen for the slide's background: 'var:organization.logo.icon', 'var:organization.<id>.logo.icon'."
+            }
+          ],
+          "description": "A mark at the top of the heading group, before the tag or title: an icon, an SVG, or the organization's logo ('var:organization.logo.icon'). It has no chip. It is always drawn, so it takes its room from the body. A one-color mark draws in the primary color. It needs a tag, title or subtitle (opf/icon-dropped). See docs/icons.md.",
+          "examples": ["lucide:compass", "var:organization.logo.icon", "asset:brand-mark"]
+        },
         "text": {
           "oneOf": [
             { "type": "string" },
@@ -3279,12 +3425,58 @@
       "required": ["image"]
     },
     "ImageOrShapeBlockOption": {
-      "description": "An option of image blocks and shape blocks (aspectRatio, adjust, stroke, opacity): the block must hold an 'image', a 'shape' or a 'path'.",
+      "description": "An option of image blocks and shape blocks (aspectRatio, adjust, stroke, opacity, size): the block must hold an 'image', a 'shape' or a 'path'.",
       "anyOf": [{ "required": ["image"] }, { "required": ["shape"] }, { "required": ["path"] }]
+    },
+    "TextAlignBlockOption": {
+      "description": "An option of text, quote, metric, shape and group blocks (align): the block must hold 'text', a 'quote', a 'metric' or 'blocks' (a group), or be a shape block (a 'shape' with no 'image', or a 'path'). A list and a block of bullets keep their bullets at the start edge, so they take no 'align'; a picture, chart, table, code block, video, embed or diagram has no text of its own to align.",
+      "anyOf": [{ "required": ["text"] }, { "required": ["quote"] }, { "required": ["metric"] }, { "required": ["blocks"] }, { "$ref": "#/$defs/ShapeBlockOption" }]
     },
     "ShapeBlockOption": {
       "description": "An option of shape blocks only (fill, style, rotate, flip, the text frame, accessibility, link and the six effects): the block must be a shape block, which is a 'shape' with no 'image', or a 'path'.",
       "anyOf": [{ "required": ["shape"], "not": { "required": ["image"] } }, { "required": ["path"] }]
+    },
+    "BlockSize": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "description": "The size of an image or shape block in its cell, when it should be smaller than the cell. Give each side one way: 'width' and 'height' are fractions of the cell (inside any card inset and caption band); 'widthPx' and 'heightPx' are reference pixels at a 720-pixel short edge. Both sides: the box is the block's frame, unless the block sets aspectRatio. One side: the other follows the block's proportions (its aspectRatio, a round picture's, a shape preset's, or a contained picture's own when its file is embedded). A picture with none of these (a file by path or URL, or a cover fit) keeps the cell's other side. The block is centered across its cell and sits at its region's 'anchor' down it (default 'top'). A pixel size that does not fit the cell is drawn at the largest size that fits (opf/block-size-clamped). Not with placement or portrait.",
+      "properties": {
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "The block's width as a fraction of its cell's width, up to 1. For a width in pixels use 'widthPx'; not both."
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "The block's height as a fraction of its cell's height, up to 1. For a height in pixels use 'heightPx'; not both."
+        },
+        "widthPx": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1280,
+          "description": "The block's width in reference pixels at a 720-pixel short edge, whatever size its cell has. Instead of 'width'."
+        },
+        "heightPx": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1280,
+          "description": "The block's height in reference pixels at a 720-pixel short edge. Instead of 'height'."
+        }
+      },
+      "allOf": [
+        { "not": { "required": ["width", "widthPx"] } },
+        { "not": { "required": ["height", "heightPx"] } }
+      ],
+      "examples": [
+        { "widthPx": 150 },
+        { "width": 0.6 },
+        { "widthPx": 320, "heightPx": 180 },
+        { "height": 0.5 }
+      ]
     },
     "ContentPayload": {
       "type": "object",
@@ -3292,6 +3484,9 @@
       "additionalProperties": false,
       "$comment": "dependentSchemas states in the schema what the format check also reports with a located message: which options belong to which kind of block. packages/javascript/test/payload-option-parity.test.mjs keeps the two in step.",
       "dependentSchemas": {
+        "align": {
+          "$ref": "#/$defs/TextAlignBlockOption"
+        },
         "fit": {
           "$ref": "#/$defs/ImageBlockOption"
         },
@@ -3321,6 +3516,12 @@
         },
         "opacity": {
           "$ref": "#/$defs/ImageOrShapeBlockOption"
+        },
+        "size": {
+          "allOf": [
+            { "$ref": "#/$defs/ImageOrShapeBlockOption" },
+            { "not": { "anyOf": [{ "required": ["placement"] }, { "required": ["portrait"] }] } }
+          ]
         },
         "fill": {
           "$ref": "#/$defs/ShapeBlockOption"
@@ -3519,6 +3720,11 @@
           "maximum": 10,
           "description": "Image payloads only. Width-to-height ratio of the frame: the frame becomes the largest centered box with this ratio inside the block's region, for example 2.39 for a cinematic letterbox or 0.5 for a phone-shaped frame. shape 'circle' always uses 1."
         },
+        "size": {
+          "$ref": "#/$defs/BlockSize",
+          "description": "Shape and image blocks. The block's size in its cell, as fractions of the cell or reference pixels, when it should be smaller than the cell. Without it the block takes the frame its cell gives it. See BlockSize.",
+          "examples": [{ "widthPx": 150 }, { "width": 0.6 }]
+        },
         "shape": {
           "$ref": "#/$defs/ShapePreset",
           "description": "The preset geometry. Without 'image' it makes the block a shape block: the preset drawn at the block's own fitted size with 'fill', 'stroke' and 'style', and 'text' inside its text rectangle. On an image block it is the frame's mask, exported as the picture's native preset geometry (a:prstGeom); 0.33 renamed rectangle, rounded and circle to rect, roundRect and ellipse, and every other preset is a mask too. 'ellipse' makes an image frame square. Default rect.",
@@ -3551,6 +3757,12 @@
           "type": "string",
           "enum": ["horizontal", "vertical", "both"],
           "description": "Shape blocks only. Mirror the geometry (a:xfrm flipH, flipV). The text is not mirrored."
+        },
+        "align": {
+          "type": "string",
+          "enum": ["start", "center", "end"],
+          "description": "Text, quote, metric, shape and group blocks only. Horizontal alignment of this block's text. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge. The nearest 'align' wins: a run's 'align' wins over it for its paragraph, a block's wins over its groups' and over design.align, and a group's is the default for the text, quote and metric blocks inside it (an inner group's wins over an outer one's). On a slide, set design.align. A metric aligns its value, label and change together. A shape block's text is centered unless the shape itself sets 'align' (it takes no group's or design's), and is aligned inside its text rectangle less the 'padding'. A list and a block of bullets take no 'align' and keep their bullets at the start edge, also inside a group that sets one.",
+          "examples": ["start", "center", "end"]
         },
         "anchor": {
           "type": "string",
@@ -3613,13 +3825,7 @@
           "description": "Shape blocks only. Blur of the whole shape (a:blur), radius in reference pixels at a 720-pixel short edge."
         },
         "adjust": {
-          "type": "object",
-          "propertyNames": {
-            "pattern": "^[a-z][A-Za-z0-9]*$"
-          },
-          "additionalProperties": {
-            "type": "number"
-          },
+          "$ref": "#/$defs/ShapeAdjust",
           "description": "Shape and image blocks. The preset's adjust handles (a:avLst), named as DrawingML's guides (adj, adj1, adj2 ... and hexagon's vf): fractions of the shape's shorter side or of its size as the preset defines them, degrees for an angle, never DrawingML's 100000ths or 60000ths. roundRect's adj is the corner radius as a fraction of the shorter side (0.16667 by default, 0 to 0.5). An unknown name or a value out of the preset's range is a validation finding (opf/shape-adjust-unknown, opf/shape-adjust-range) and the preset's default is drawn.",
           "examples": [
             {
@@ -3772,10 +3978,10 @@
           "$ref": "#/$defs/Composition",
           "description": "Arrangement within this group. Only minFontSizePx, maxFontSizePx and overflow inherit from the parent; strict overflow cannot be weakened."
         },
-        "emphasis": {
-          "type": "boolean",
-          "description": "true draws this block or group on the slide's emphasis surface: a contrasting card in its cell (a dark card on a light slide, an accent card on a dark one), from the deck's own scheme slots, with every text color on it at 4.5:1 or more against its fill. A slide has one emphasis surface: the first block or group with emphasis: true in reading order takes it, and any other is drawn without it (composition diagnostic emphasis-ignored). Without any, a slide's short last text block (60 characters or fewer) after longer blocks is drawn as a band at the foot of the body, and one of 30 or fewer after a lone long text as a pill right under that text; neither is drawn where it would cost another block its fitted size. Without any either, the second card of a before-and-after or problem-and-solution pair, or the one tier of a set marked recommended or most popular, takes the surface and the other cards of the pair or set are drawn on plain cards (read from the blocks' labels and short texts, never from ids). false keeps a block out of those automatic rules.",
-          "examples": [true, false]
+        "surface": {
+          "$ref": "#/$defs/Surface",
+          "description": "The surface this block or group is drawn on, in its cell and behind its content, which is inset by the surface's padding: 'card', 'emphasis', 'none' or a SurfaceStyle. It replaces the design's surface (design.surface) for this block or group, and any value keeps it out of the automatic emphasis rules. Not drawn on a shape block, a placed block or inside the emphasis surface (finding opf/surface-ignored).",
+          "examples": ["emphasis", "card", "none", { "variant": "accent1", "padding": 24 }]
         },
         "icon": {
           "$ref": "#/$defs/IconReference",
@@ -4550,6 +4756,12 @@
               "type": "boolean",
               "description": "Whether the run is rendered as subscript."
             },
+            "align": {
+              "type": "string",
+              "enum": ["start", "center", "end"],
+              "description": "Horizontal alignment of the paragraph this run is in, for mixed alignment in one text (a quote centered over an attribution at the end edge). A paragraph is the text between two line breaks; it takes the 'align' of the first run in it that sets one, so set it on the first run of the paragraph; a different 'align' on a later run of the same paragraph is ignored (opf/run-align-conflict). Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge. Supported in the text of a text block, a shape block and an overlay shape; elsewhere (a list entry, a title or subtitle, a caption, a table cell, a quote) it is ignored (opf/run-align-ignored): set a quote's 'align' on the quote block, and a table cell's with style.align.",
+              "examples": ["start", "center", "end"]
+            },
             "cite": {
               "oneOf": [
                 { "type": "string", "minLength": 1 },
@@ -4790,12 +5002,25 @@
           "items": { "$ref": "#/$defs/ColorRef" },
           "minItems": 1,
           "maxItems": 24,
-          "description": "Optional series colors, by position: entry i replaces palette color i, the color of series i (the i-th plotted value column), of slice or category i on a pie, doughnut, treemap or funnel chart, and of the i-th color a histogram, pareto, waterfall or box-and-whisker chart draws with. An entry is any ColorRef: a hex color, a color-scheme slot or role ('accent3', 'secondary') or a 'var:<id>' color variable; a scheme name keeps following the deck if its scheme changes, and is written to PowerPoint as a theme color. Positions past the last entry keep the deck palette (accent1 to accent6, then their tints). A color is kept at 3:1 contrast against the chart panel (a lighter or darker shade is used when it falls short) and 'chart.highlight' wins over it: highlighted marks take the primary color and the rest the muted neutral. A color that cannot be resolved falls back to the palette color for its position. Absent keeps the deck palette exactly.",
-          "examples": [["accent3", "#7B241C"]]
+          "description": "Optional series colors, by position: entry i replaces palette color i, the color of series i (the i-th plotted value column), of slice or category i on a pie, doughnut, treemap or funnel chart, and of the i-th color a histogram, pareto, waterfall or box-and-whisker chart draws with. An entry is any ColorRef: a hex color, a color-scheme slot or role ('accent3', 'secondary') or a 'var:<id>' color variable; a scheme name keeps following the deck if its scheme changes, and is written to PowerPoint as a theme color. Positions past the last entry keep the deck palette (accent1 to accent6, then their tints), except on a funnel, which draws in one color. On a funnel with two or more entries, bar i takes entry i and the bars past the last entry take the first; with one entry, every bar takes it. An authored color is drawn as written, whatever its contrast (see 'colorContrast'). The palette colors of the positions it does not list keep 3:1. 'chart.highlight' wins over it: highlighted marks take the highlight color and the rest the muted color. A color that cannot be resolved falls back to the palette color for its position (opf/chart-color-unresolved). Alpha is kept: a color with alpha 00 ('#FFFFFF00') draws an invisible series (an offset series of a stacked chart, for example). Absent keeps the deck palette exactly.",
+          "examples": [["accent3", "#7B241C"], ["#E3AFA7", "#E3AFA7", "#E3AFA7", "accent2"]]
+        },
+        "colorBy": {
+          "type": "string",
+          "enum": ["series", "category"],
+          "description": "What one color stands for. 'series' (the default for every type that has series): each series takes one color, every mark of it alike. 'category': a column or bar chart of one series colors each category's bar with its own color, entry i of 'colors' (then the deck palette) for category i, as a pie colors its slices. Supported on the column and bar types (not stacked) with one plotted series; on any other type it is ignored with a 'chart-option-adapted' warning, and on a chart with more series the series keep one color each, with the same warning. 'highlight' wins over it: with a highlight, the highlighted marks take the highlight color and the rest the muted color (a 'chart-option-adapted' warning). Pie, doughnut, funnel and treemap charts always color by category; 'series' on them is ignored with a 'chart-option-adapted' warning.",
+          "examples": ["category"]
+        },
+        "colorContrast": {
+          "type": "string",
+          "enum": ["as-written", "adjust"],
+          "default": "as-written",
+          "description": "What the engines do with an authored color ('colors', 'highlight.color') that has under 3:1 contrast against what the chart stands on: the card it sits in, else the slide background under it. 'as-written' (the default): draw it as written; the validator warns (opf/chart-color-contrast). 'adjust': draw it lighter or darker, to at least 3:1 against the card, else the slide's background color (on a gradient, the one color the slide's variant or scheme names), and apart from the other series; the validator reports the written color only where the chart stands on more than one color (a gradient, or a back-layer shape under it), where that one shade may stay under 3:1 in places. A color with alpha and 'highlight.mutedColor' are never adjusted. The colors the engines pick (the deck palette, the default highlight) always keep 3:1.",
+          "examples": ["adjust"]
         },
         "highlight": {
           "$ref": "#/$defs/ChartHighlight",
-          "description": "Optional emphasis: the series and/or categories that carry the message. The engines draw the highlighted marks in the deck's primary (accent) color and every other mark in a muted neutral derived from the theme (a light gray on a light chart panel, a dim gray on a dark one); there is no color field. A mark is highlighted when its series OR its category is named. Absent keeps today's colors exactly. Supported on column, bar and line charts (series and categories; on a line a category highlight marks that category's points), pie and doughnut charts (categories, one per slice), and area, scatter and radar charts (series); the histogram, pareto, waterfall, funnel, treemap, box-and-whisker, world and combo constructs drop the option with a 'chart-option-adapted' diagnostic, as does a part the type cannot highlight. A name that matches no column or row label is a 'chart-highlight-unknown-name' error."
+          "description": "Optional emphasis: the series and/or categories that carry the message. The engines draw the highlighted marks in the deck's primary (accent) color and every other mark in a muted neutral derived from the theme (a light gray on a light chart panel, a dim gray on a dark one), unless 'color' and 'mutedColor' name them. A mark is highlighted when its series OR its category is named. Absent keeps today's colors exactly. Supported on column, bar and line charts (series and categories; on a line a category highlight marks that category's points), pie and doughnut charts (categories, one per slice), and area, scatter and radar charts (series); the histogram, pareto, waterfall, funnel, treemap, box-and-whisker, world and combo constructs drop the option with a 'chart-option-adapted' diagnostic, as does a part the type cannot highlight. A name that matches no column or row label is a 'chart-highlight-unknown-name' error."
         }
       }
     },
@@ -4824,8 +5049,8 @@
     "ChartHighlight": {
       "type": "object",
       "additionalProperties": false,
-      "minProperties": 1,
-      "description": "Which series and categories a chart emphasizes. Present, it is the only source of emphasis: engines then derive none from the slide's texts. Empty lists (for example { \"categories\": [] }) highlight nothing, which switches derived emphasis off as table.highlight { \"rows\": [] } does. Names are matched exactly: series by data column name (after any 'fields' selection; a series is a plotted value column), categories by row label (the first column, or mapping.category), as text. A category label shared by several rows highlights each of them.",
+      "anyOf": [{ "required": ["series"] }, { "required": ["categories"] }],
+      "description": "Which series and categories a chart emphasizes, and optionally in which colors. Present, it is the only source of emphasis: engines then derive none from the slide's texts. Empty lists (for example { \"categories\": [] }) highlight nothing, which switches derived emphasis off as table.highlight { \"rows\": [] } does. Names are matched exactly: series by data column name (after any 'fields' selection; a series is a plotted value column), categories by row label (the first column, or mapping.category), as text. A category label shared by several rows highlights each of them.",
       "properties": {
         "series": {
           "type": "array",
@@ -4840,9 +5065,19 @@
           "uniqueItems": true,
           "description": "Categories (row labels) to highlight: the marks of each named category (a column or bar of every series, a line's points, a pie or doughnut slice). A label no row has is a 'chart-highlight-unknown-name' error.",
           "examples": [["Q3"]]
+        },
+        "color": {
+          "$ref": "#/$defs/ColorRef",
+          "description": "The color of the highlighted marks, drawn as written (see the chart's 'colorContrast'), alpha included. Absent, or a value that cannot be resolved (opf/chart-color-unresolved): the deck's primary color, kept at 3:1 against what the chart stands on.",
+          "examples": ["accent2", "#C2410C"]
+        },
+        "mutedColor": {
+          "$ref": "#/$defs/ColorRef",
+          "description": "The color of every mark that is not highlighted, drawn as written, alpha included; under 1.6:1 against what the chart stands on, the validator warns (opf/chart-color-contrast). Absent, or a value that cannot be resolved (opf/chart-color-unresolved): a neutral the engines mix from the background and the text color (at least 1.6:1 against what the chart stands on).",
+          "examples": ["#C4C0BC", "light2"]
         }
       },
-      "examples": [{ "series": ["Revenue"] }, { "categories": ["Q3"] }]
+      "examples": [{ "series": ["Revenue"] }, { "categories": ["Q3"] }, { "categories": ["2026"], "color": "accent2", "mutedColor": "#C4C0BC" }]
     },
     "ChartDataLabels": {
       "type": "object",
@@ -5601,6 +5836,39 @@
       },
       "description": "Text insets in reference pixels. Defaults: top 8, right 10, bottom 4, left 10."
     },
+    "CompositionPadding": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "top": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.2,
+          "description": "The inset above. On a slide it places the headings, and half of it sets where the header band sits."
+        },
+        "bottom": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.2,
+          "description": "The inset below. On a slide it ends the body, and half of it sets where the footer band sits."
+        },
+        "start": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.2,
+          "description": "The inset on the side the deck starts on: the left in a left-to-right deck, the right in a right-to-left one. On a slide it bounds the headings, the body and the header and footer zones."
+        },
+        "end": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.2,
+          "description": "The inset on the side the deck ends on: the right in a left-to-right deck, the left in a right-to-left one."
+        }
+      },
+      "description": "One inset per side, as a fraction of the container short edge (TableCellPadding and ShapePadding are reference pixels). The sides are logical: start and end follow the deck's direction, as a layout's regions and columns do. A side left out keeps the inset it would have without this key: the layout record's, else the default (0.08 on a slide, 0 in a group). In a group the sides inset its blocks. A side at 0 is a choice: the blocks run to that edge, and opf/tight-spacing does not report it.",
+      "examples": [{ "top": 0.05, "start": 0.07, "bottom": 0.06, "end": 0.07 }, { "top": 0.05, "bottom": 0 }]
+    },
     "TableCellBorder": {
       "$ref": "#/$defs/Line",
       "description": "One explicit cell border: a Line, or 'none' to remove this edge. Defaults: the table's rule color (the scheme's border neutral), 1 reference pixel and 'solid'."
@@ -5661,7 +5929,7 @@
         {
           "default": {
             "source": "https://www.pptx.gallery",
-            "themes": { "minimal": { "name": "Minimal", "colorScheme": "cool-horizon", "fontScheme": "aptos" } }
+            "themes": { "studio": { "name": "Studio", "colorScheme": "studio", "fontScheme": "figtree" } }
           },
           "acme": {
             "source": "pkg:@acme/opf-catalog",
@@ -5713,14 +5981,15 @@
         },
         "iconSets": {
           "$ref": "#/$defs/CatalogRecords",
-          "description": "Icon-set records keyed by set id, each with the fields of https://openpresentation.org/schema/opf-icon-set/v1, holding only the icons the document uses (no licenseText or tags). Referenced from an icon as \"<set>:<name>\"."
+          "description": "Icon-set records keyed by set id, each with the fields of https://openpresentation.org/schema/opf-icon-set/v1, holding only the icons the document uses (no licenseText or tags). Referenced from an icon as \"<set>:<name>\". The set ids `var` and `asset` are reserved.",
+          "propertyNames": { "not": { "enum": ["var", "asset"] } }
         }
       }
     },
     "IconReference": {
       "type": "string",
-      "pattern": "^(?:[a-z][a-z0-9-]*:[a-z0-9][a-z0-9-]*|[a-z][a-z0-9-]*|(?:asset:|https://|data:|\\./|\\.\\./)\\S+)$",
-      "description": "An icon: \"<set>:<name>\" names an icon of a set (\"lucide:truck\", \"tabler:rocket\"; the gallery bundles Lucide and Tabler outline), a bare name names one of the deck's `icons`, and an SVG source (\"asset:<id>\", \"./icon.svg\", an HTTPS URL or a data:image/svg+xml URI) names an SVG file, as pictures accept. A one-color icon draws in the accent and exports as a native, theme-colored PowerPoint shape; a multicolor SVG draws as a picture with its own colors. Unknown names are opf/icon-unknown, unusable SVG opf/icon-invalid.",
+      "pattern": "^(?:(?!(?:var|asset):)[a-z][a-z0-9-]*:[a-z0-9][a-z0-9-]*|[a-z][a-z0-9-]*|(?:asset:|https://|data:|\\./|\\.\\./)\\S+)$",
+      "description": "An icon: \"<set>:<name>\" names an icon of a set (\"lucide:truck\", \"tabler:rocket\"; the gallery bundles Lucide and Tabler outline), a bare name names one of the deck's `icons`, and an SVG source (\"asset:<id>\", \"./icon.svg\", an HTTPS URL or a data:image/svg+xml URI) names an SVG file, as pictures accept. A one-color icon draws in the primary color and exports as a native, theme-colored PowerPoint shape; a multicolor SVG draws as a picture with its own colors. Unknown names are opf/icon-unknown, unusable SVG opf/icon-invalid. The set ids `var` and `asset` are reserved.",
       "examples": ["lucide:truck", "tabler:rocket", "brand-mark", "asset:partner-logo"]
     },
     "Icons": {
@@ -5750,7 +6019,7 @@
       "type": "string",
       "pattern": "^(?:[a-z][a-z0-9-]*:)?[a-z][a-z0-9-]*$",
       "description": "A content reference: a bare id ('two-column') or 'name:id' ('acme:hero'), where the prefix names a group of 'catalogs'. URLs and 'pkg:' strings are not references; a named catalog group replaces them. See Catalogs for the resolution order.",
-      "examples": ["two-column", "acme:hero", "default:minimal", "custom:q4-special"]
+      "examples": ["two-column", "acme:hero", "default:studio", "custom:q4-special"]
     },
     "LanguageTag": {
       "type": "string",
@@ -5761,7 +6030,7 @@
     "Composition": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Automatic slide and content-group arrangement. Nested content groups arrange their children independently, inheriting only minFontSizePx, maxFontSizePx and overflow. Blocks placed in cells (ContentPayload.region on a slide without a layout) retain their positions. A layout defines its grid as one ordered list of regions; its composition supports gap, padding, minFontSizePx, maxFontSizePx and overflow rather than mode, columns or weights.",
+      "description": "Automatic slide and content-group arrangement. Nested content groups arrange their children independently, inheriting only minFontSizePx, maxFontSizePx and overflow. Blocks placed in cells (ContentPayload.region on a slide without a layout) retain their positions. A layout defines its grid as one ordered list of regions; its composition supports gap, padding, headingGap, minFontSizePx, maxFontSizePx and overflow rather than mode, columns or weights.",
       "properties": {
         "mode": {
           "type": "string",
@@ -5786,10 +6055,18 @@
           "description": "Space between cells as a fraction of the container short edge (canvas at slide root). Default 0.03333333333333333."
         },
         "padding": {
+          "anyOf": [
+            { "type": "number", "minimum": 0, "maximum": 0.2 },
+            { "$ref": "#/$defs/CompositionPadding" }
+          ],
+          "description": "Inset as a fraction of the container short edge: one number for every side, or { top, bottom, start, end } (CompositionPadding). Default 0.08 on a slide, 0 inside a group.",
+          "examples": [0.08, { "top": 0.05, "bottom": 0 }]
+        },
+        "headingGap": {
           "type": "number",
           "minimum": 0,
           "maximum": 0.2,
-          "description": "Inset as a fraction of the container short edge. Default 0.08 on a slide, 0 inside a group."
+          "description": "The space between the heading group (tag, title, subtitle) and the body under it, as a fraction of the canvas short edge, from 0 (the body directly under the headings) to 0.2. Default: the slide's gap. It applies on a slide and in a layout record's composition. Where it moves nothing it is reported as opf/heading-gap-ignored: in a group, beside a title set at the start (design.titlePosition 'start'), on a slide without a tag, title or subtitle or without a body, and on a layout whose heading rows also hold other regions or that has no title region."
         },
         "weights": {
           "type": "array",

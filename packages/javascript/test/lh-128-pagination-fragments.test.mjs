@@ -7,7 +7,7 @@ import { paginate } from '../dist/index.js';
 
 const sentence = 'Customers told us onboarding took too long, so we rebuilt it around three steps, measured every one of them and removed the two that nobody needed; the flow now takes four minutes instead of twenty.';
 const events = (count) => ({ timeline: { events: Array.from({ length: count }, (_, index) => ({ when: `Q${index + 1}`, what: `Milestone ${index + 1} with a longer description` })) } });
-const deck = (blocks) => ({ catalogs: { custom: { layouts: { timeline: gallery.layouts.timeline } } }, slides: [{ layout: 'timeline', title: 'Timeline: a longer title that may need a second line on the slide', blocks, design: { contentBox: true } }] });
+const deck = (blocks) => ({ catalogs: { custom: { layouts: { timeline: gallery.layouts.timeline } } }, slides: [{ layout: 'timeline', title: 'Timeline: a longer title that may need a second line on the slide', blocks, design: { surface: 'card' } }] });
 const texts = (presentation) => presentation.slides.flatMap((slide) => (slide.blocks ?? []).filter((block) => typeof block.text === 'string').map((block) => block.text));
 
 describe('LH-128 pagination fragments', () => {

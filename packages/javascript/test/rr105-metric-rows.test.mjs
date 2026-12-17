@@ -40,7 +40,7 @@ test('four metrics in two rows are spaced evenly (finding 03)', () => {
 });
 
 test('metrics on cards and a single row keep their cells', () => {
-  const carded = metrics(deck(finding03, { background: 'light1', contentBox: true }));
+  const carded = metrics(deck(finding03, { background: 'light1', surface: 'card' }));
   assert.ok(carded.every((item) => item.frameBox), 'drawn on cards');
   const row = metrics(deck(finding03.slice(0, 2)));
   assert.equal(new Set(row.map((item) => item.box.y)).size, 1);

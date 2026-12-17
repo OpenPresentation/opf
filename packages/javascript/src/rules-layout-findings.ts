@@ -155,7 +155,7 @@ const centeredBody: ValidationRule = {
 				path: pointerOfDotted(item.path),
 				slide,
 				message: `A centered ${item.field === 'text' ? 'paragraph' : 'list'} of ${lines} line${lines === 1 ? '' : 's'} (${characters} characters); every line starts at a different place, which is harder to read.${others}`,
-				help: 'Align body text to the start (contentAlignment "start" on the slide or block design), or shorten it to a statement of one or two lines.',
+				help: 'Align body text to the start (align "start" on the block, its group or the slide design), or shorten it to a statement of one or two lines.',
 				measured: { lines, characters, maximumLines: CENTERED_BODY_LINES, maximumCharacters: CENTERED_BODY_CHARACTERS, blocks: count },
 			});
 		}
@@ -201,10 +201,15 @@ const tightSpacing: ValidationRule = {
 				.map((item) => ({ path: blockPath(item), box: item.frameBox ?? item.image?.box ?? item.box, exempt: (item.region !== undefined && bled.has(item.region)) || item.image?.placement !== undefined }));
 			for (const group of composition.groups) spaced.push({ path: group.path, box: group.box, exempt: false });
 			let margin: { entry: Spaced; distance: number } | undefined;
+			// FR-16: a padding of 0 is a choice: a side the slide sets to 0 (the number 0 sets all four) is an edge its blocks are meant to reach,
+			// and its margin is not measured. `start` and `end` follow the slide's direction.
+			const padding = composition.composition.padding, rtl = composition.direction === 'rtl';
+			const logical = { top: 'top', bottom: 'bottom', left: rtl ? 'end' : 'start', right: rtl ? 'start' : 'end' } as const;
+			const open = (side: 'top' | 'right' | 'bottom' | 'left') => padding === 0 || (typeof padding === 'object' && padding !== null && padding[logical[side]] === 0);
 			for (const entry of spaced) {
 				if (entry.exempt) continue;
 				const { x, y, width, height } = entry.box;
-				const distance = Math.min(x, y, composition.width - x - width, composition.height - y - height);
+				const distance = Math.min(open('left') ? Infinity : x, open('top') ? Infinity : y, open('right') ? Infinity : composition.width - x - width, open('bottom') ? Infinity : composition.height - y - height);
 				if (distance < marginLimit - 0.01 && (!margin || distance < margin.distance)) margin = { entry, distance };
 			}
 			let gap: { a: Spaced; b: Spaced; distance: number } | undefined;
@@ -238,7 +243,7 @@ const tightSpacing: ValidationRule = {
 					path: pointerOfDotted(margin.entry.path),
 					slide,
 					message: `A block is ${inches(margin.distance)} in from the slide edge; at least ${TIGHT_MARGIN_INCHES} in keeps content clear of the edge, where projectors and screens crop.`,
-					help: 'Raise composition.padding or the design contentBox inset; for a picture meant to reach the edge, place it on the edge (placement) or use a bleed region.',
+					help: 'Raise composition.padding or a surface padding; for a picture meant to reach the edge, place it on the edge (placement) or use a bleed region.',
 					measured: { marginInches: inches(margin.distance), minimumMarginInches: TIGHT_MARGIN_INCHES },
 				});
 		}

@@ -646,6 +646,54 @@
           }
         }
       ]
+    },
+    {
+      "id": "block-sizes",
+      "title": "Sizes: a 150 px round picture, an arrow at 0.6 by 0.5 of its cell, a 90 px badge",
+      "blocks": [
+        {
+          "composition": {
+            "mode": "column"
+          },
+          "blocks": [
+            {
+              "image": {
+                "src": "asset:photo",
+                "alt": "The harbor cranes in a circle"
+              },
+              "shape": "ellipse",
+              "size": {
+                "widthPx": 150
+              }
+            },
+            {
+              "text": "The cranes work three shifts a day."
+            }
+          ]
+        },
+        {
+          "composition": {
+            "mode": "column"
+          },
+          "blocks": [
+            {
+              "shape": "rightArrow",
+              "size": {
+                "width": 0.6,
+                "height": 0.5
+              },
+              "text": "Next berth"
+            },
+            {
+              "shape": "roundRect",
+              "size": {
+                "heightPx": 90
+              },
+              "text": "Cleared"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

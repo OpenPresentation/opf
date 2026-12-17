@@ -1,5 +1,5 @@
 import {sourceRunStyles, validateSourceRunStyles, restoreSourceRunStyles} from './source-run-styles.js';
-import {gridCells, isGridCell} from '@openpresentation/opf/composition';
+import {BLOCK_SIZE_KEY, gridCells, isGridCell} from '@openpresentation/opf/composition';
 // Content topology (spec-gap closure P1): the structure of a slide's content
 // survives a PPTX round trip through the OPF_SLIDE_V1 record.
 //
@@ -21,10 +21,15 @@ import {gridCells, isGridCell} from '@openpresentation/opf/composition';
 //            | {form: 'blocks', blocks: Node[]}
 //            | {form: 'regions', regions: {[key]: Node}}   // 0.34 and earlier: key = a slide key that named a cell (`top:start`);
 //                                                             // import rebuilds it as blocks whose `region` names the cell (OPF 0.35)
-//   Node     = {t: 'group', id?, ext?, comp?, typed?, pin?, in?, emph?, blocks: Node[]}
-//            | {t: 'leaf', k, id?, ext?, typed?, pin?, in?, emph?, bullets?, box?, lines?, wrap?}   // box = [x, y, w, h] reference px, 1 decimal
+//   Node     = {t: 'group', id?, ext?, comp?, typed?, pin?, in?, surf?, al?, blocks: Node[]}
+//            | {t: 'leaf', k, id?, ext?, typed?, pin?, in?, surf?, al?, bullets?, box?, lines?, wrap?, size?}   // box = [x, y, w, h] reference px, 1 decimal
 //   pin = the block's authored `region` (a layout region pin, OPF 0.19 and RR-81, or a cell of the slide grid, OPF 0.35), restored onto the block
-//   emph = the block's or group's authored `emphasis` (true or false, LH-06), restored onto it
+//   surf = the block's or group's authored `surface` (FR-14, OPF 0.38: a preset name or a SurfaceStyle), restored onto it; a 0.37 file's
+//          `emph` (its `emphasis`, LH-06) is read as the surface it became (true `emphasis`, false `none`)
+//   al  = the authored `align` (start, center or end, FR-17) of a group or of a text, quote or metric block, restored onto it. The native
+//         paragraphs hold only the resolved alignment, which cannot tell a block's own align from its group's or the design's. A shape
+//         block's align is read back from its paragraphs (shape-import.js) and is not stored here.
+//   size = a shape leaf's authored size (FR-21, the payload key BLOCK_SIZE_KEY), restored onto it; a picture's size is in its OPF_IMAGE_V1 tag
 //   in  = the template region a root block was drawn in (RR-81): where its shapes are, for editors and diagnostics; never restored
 //   typed = true when the authored block spelled out its `type`
 //   bullets = true when the authored list block used the `bullets` key (import names every list `items`), also under `type: 'text'`
@@ -73,6 +78,8 @@ const REGION_NAME = /^[a-z][a-z0-9-]{0,63}$/;
 // A block's `region`: a template region name, or (OPF 0.35) a cell of the slide grid.
 const pinOf = value => typeof value === 'string' && (REGION_NAME.test(value) || isGridCell(value));
 
+// FR-17: the values of a block's or group's `align`.
+const ALIGNS = Object.freeze(['start', 'center', 'end']);
 const kindOfField = field => field === 'items' || field === 'bullets' ? 'list' : field;
 const isGroup = block => object(block) && (block.type === 'group' || (block.type === undefined && Array.isArray(block.blocks)));
 const round1 = value => Math.round(value * 10) / 10;
@@ -299,7 +306,8 @@ export function contentTopology(slide, items, slideIndex, report = () => {}) {
     if (object(block.extensions)) node.ext = clone(block.extensions);
     if (typeof block.type === 'string') node.typed = true;
     if (pinOf(block.region)) node.pin = block.region;
-    if (typeof block.emphasis === 'boolean') node.emph = block.emphasis;
+    if (typeof block.surface === 'string' || object(block.surface)) node.surf = clone(block.surface);
+    if (ALIGNS.includes(block.align) && (isGroup(block) || ['text', 'quote', 'metric'].includes(blockKind(block)))) node.al = block.align;
     if (regionOf.has(path)) node.in = regionOf.get(path);
     return node;
   };
@@ -320,6 +328,7 @@ export function contentTopology(slide, items, slideIndex, report = () => {}) {
     if (box) leaf.box = box;
     if (block.bullets !== undefined && block.items === undefined && ['list', 'text'].includes(kind)) leaf.bullets = true;
     if ((kind === 'list' || leaf.bullets) && block.columns !== undefined) leaf.columns = block.columns;
+    if (kind === 'shape' && validSize(block[BLOCK_SIZE_KEY])) leaf.size = clone(block[BLOCK_SIZE_KEY]);
     if (kind === 'text') { const styles = sourceRunStyles(block.text); if (styles) leaf.sourceStyles = styles; }
     if (kind === 'text' && wrapped.has(`${path}.text`)) Object.assign(leaf, wrapped.get(`${path}.text`));
     return leaf;
@@ -506,6 +515,9 @@ export function validateListRuns(value) {
 // ---------------------------------------------------------------------------
 // Import: validation
 
+// FR-21: a block size as the schema writes it (one to four positive numbers; fractions at most 1, pixels at most 1280).
+const SIZE_LIMITS = Object.freeze({width: 1, height: 1, widthPx: 1280, heightPx: 1280});
+const validSize = value => object(value) && Object.keys(value).length > 0 && Object.entries(value).every(([key, number]) => Object.hasOwn(SIZE_LIMITS, key) && typeof number === 'number' && Number.isFinite(number) && number > 0 && number <= SIZE_LIMITS[key]);
 const validBox = value => value === undefined || (Array.isArray(value) && value.length === 4 && value.every(number => typeof number === 'number' && Number.isFinite(number) && Math.abs(number) < 1e7));
 const validId = value => value === undefined || (typeof value === 'string' && value.length <= MAX_ID_LENGTH);
 const validLines = value => value === undefined || (Number.isSafeInteger(value) && value >= 2 && value <= MAX_WRAPPED_LINES);
@@ -527,6 +539,9 @@ const validField = value => { if (value?.sourceStyles !== undefined) validateSou
 export const rootFields = topology => topology.fields ?? [{field: topology.field, box: topology.box, lines: topology.lines, wrap: topology.wrap, sourceStyles: topology.sourceStyles}];
 
 /** Throws when `value` is not a well-formed topology record. Returns it otherwise. */
+// A node's surface: its `surf`, else a 0.37 record's `emph` as the surface OPF 0.38 renamed it to.
+const surfaceOf = node => node.surf !== undefined ? clone(node.surf) : node.emph === true ? 'emphasis' : node.emph === false ? 'none' : undefined;
+
 export function validateTopology(value) {
   if (!object(value)) throw Error('Invalid content topology.');
   let nodes = 0;
@@ -538,6 +553,8 @@ export function validateTopology(value) {
     if (item.typed !== undefined && item.typed !== true) throw Error('Invalid content node type flag.');
     if ((item.pin !== undefined && !pinOf(item.pin)) || (item.in !== undefined && !REGION_NAME.test(item.in ?? ''))) throw Error('Invalid content node region.');
     if (item.emph !== undefined && typeof item.emph !== 'boolean') throw Error('Invalid content node emphasis.');
+    if (item.surf !== undefined && typeof item.surf !== 'string' && !object(item.surf)) throw Error('Invalid content node surface.');
+    if (item.al !== undefined && (!ALIGNS.includes(item.al) || !(item.t === 'group' || ['text', 'quote', 'metric'].includes(item.k)))) throw Error('Invalid content node alignment.');
     if (item.columns !== undefined && (item.t !== 'leaf' || !(item.k === 'list' || (item.k === 'text' && item.bullets === true)) || ![1, 2, 3, 'auto'].includes(item.columns))) throw Error('Invalid list columns.');
     if (item.t === 'group') {
       if (depth >= MAX_GROUP_DEPTH) throw Error(`Content groups nest deeper than ${MAX_GROUP_DEPTH} levels.`);
@@ -553,6 +570,7 @@ export function validateTopology(value) {
     if (item.bullets !== undefined && (item.bullets !== true || !['list', 'text'].includes(item.k))) throw Error('Invalid bullets flag.');
     if (item.sourceStyles !== undefined) validateSourceRunStyles(item.sourceStyles);
     if (!validWrapOf(item)) throw Error('Invalid wrapped line record.');
+    if (item.size !== undefined && (item.k !== 'shape' || !validSize(item.size))) throw Error('Invalid shape size.');
   };
   switch (value.form) {
     case 'root': {
@@ -683,8 +701,11 @@ export function rebuildContent(topology, blocks, bounds, placed, intactStyles = 
     if (leaf.node.id !== undefined) { payload.id = leaf.node.id; ids.push(leaf.node.id); }
     if (leaf.node.ext !== undefined) payload.extensions = clone(leaf.node.ext);
     if (leaf.node.pin !== undefined) payload.region = leaf.node.pin;
-    if (leaf.node.emph !== undefined) payload.emphasis = leaf.node.emph;
+    const leafSurface = surfaceOf(leaf.node);
+    if (leafSurface !== undefined) payload.surface = leafSurface;
+    if (leaf.node.al !== undefined && (payload.text !== undefined || payload.quote !== undefined || payload.metric !== undefined)) payload.align = leaf.node.al;
     if (leaf.node.columns !== undefined && (payload.items || payload.bullets)) payload.columns = leaf.node.columns;
+    if (leaf.node.size !== undefined && (typeof payload.shape === 'string' || payload.path !== undefined) && payload.image === undefined) payload[BLOCK_SIZE_KEY] = clone(leaf.node.size);
     return payload;
   };
   const build = item => {
@@ -699,7 +720,9 @@ export function rebuildContent(topology, blocks, bounds, placed, intactStyles = 
     if (item.ext !== undefined) group.extensions = clone(item.ext);
     if (item.comp !== undefined) group.composition = clone(item.comp);
     if (item.pin !== undefined) group.region = item.pin;
-    if (item.emph !== undefined) group.emphasis = item.emph;
+    const groupSurface = surfaceOf(item);
+    if (groupSurface !== undefined) group.surface = groupSurface;
+    if (item.al !== undefined) group.align = item.al;
     group.blocks = children;
     return group;
   };

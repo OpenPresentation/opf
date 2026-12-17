@@ -74,7 +74,7 @@ try {
     await page.waitForFunction(() => document.querySelector('#host .opf-review-pill')?.dataset.state === 'valid', undefined, { timeout: 20000 });
     const valid = await ev(() => window.ed.sourcePane.editor.api.getValue());
     const setText = (text) => ev((value) => { window.ed.sourcePane.editor.api.replace(0, window.ed.sourcePane.editor.api.getValue().length, value); window.ed.sourcePane.getText(); }, text);
-    const broken = valid.replace('"fontScheme": "roboto"', '"fontScheme": "roboto",\n    "contentAlignment": "left"');
+    const broken = valid.replace('"fontScheme": "roboto"', '"fontScheme": "roboto",\n    "align": "left"');
     assert.notEqual(broken, valid, 'the fixture text has the design block');
     await setText(broken);
     const source = await ev(() => ({ inSync: window.ed.inSync, status: window.ed.sourceState?.status }));

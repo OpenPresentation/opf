@@ -8,7 +8,7 @@ import { composeSlide } from '../dist/composition.js';
 const svg = (width, height) => `data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="#3f8a55"/></svg>`).toString('base64')}`;
 const { layouts } = gallery;
 // Since the layout harvest two-column draws bottom-anchored cards; these tests read the top-anchored plain form it had.
-const plain = (id) => ({ ...layouts[id], anchor: 'top', design: { ...layouts[id].design, contentBox: false } });
+const plain = (id) => ({ ...layouts[id], anchor: 'top', design: { ...layouts[id].design, surface: 'none' } });
 const body = 'Keep a named owner from intake through the final decision. The owner collects the evidence, explains exceptions, and records what happens next.';
 const near = (a, b, message) => assert.ok(Math.abs(a - b) <= 0.51, `${message ?? ''} ${a} vs ${b}`);
 const columns = (anchor) => ({ name: 'Columns', direction: 'column', regions: [{ name: 'title' }, { direction: 'row', regions: ['first', 'second'].map((name) => ({ name, accepts: ['text', 'image', 'video'], role: 'primary', max: 1, ...(anchor ? { anchor } : {}) })) }], design: { imageFit: 'contain' } });

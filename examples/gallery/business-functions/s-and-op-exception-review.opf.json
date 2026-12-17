@@ -388,7 +388,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start",
+            "align": "start",
             "variant": "brand"
           },
           "direction": "row",
@@ -421,7 +421,7 @@
             "Numbers"
           ],
           "design": {
-            "contentBox": true
+            "surface": "card"
           },
           "direction": "column",
           "anchor": "middle",
@@ -499,7 +499,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start",
+            "align": "start",
             "variant": "accent1"
           },
           "direction": "column",
@@ -523,7 +523,7 @@
             "Groups of items"
           ],
           "design": {
-            "contentBox": true,
+            "surface": "card",
             "listBullet": "none"
           },
           "direction": "column",
@@ -586,7 +586,7 @@
             "Groups of items"
           ],
           "design": {
-            "contentBox": false
+            "surface": "none"
           },
           "direction": "column",
           "regions": [
@@ -620,7 +620,7 @@
           ],
           "design": {
             "titleAlignment": "start",
-            "contentAlignment": "start",
+            "align": "start",
             "imageFit": "contain",
             "variant": "brand"
           },

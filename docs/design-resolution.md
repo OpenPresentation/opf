@@ -26,7 +26,7 @@ For every design field independently, the most specific source wins:
 3. **Resolved theme** — defaults carried by the theme record (`colorScheme`, `fontScheme`, `background`, `dimensions`)
 4. **Engine defaults** — [`spec/reference/engine-defaults.json`](../spec/reference/engine-defaults.json), compiled into core as `ENGINE_DEFAULT_THEME`, `ENGINE_DEFAULT_COLOR_SCHEME` and `ENGINE_DEFAULT_FONT_SCHEME`
 
-Resolution is **per field**, not per object. A slide that sets only `design.contentAlignment` inherits everything else from the deck design; a deck that sets only `design.colorScheme` keeps the theme's font scheme and background.
+Resolution is **per field**, not per object. A slide that sets only `design.align` inherits everything else from the deck design; a deck that sets only `design.colorScheme` keeps the theme's font scheme and background.
 
 Two field-level rules complete the picture:
 
@@ -355,9 +355,9 @@ The 2026-09-30 spec coverage audit found that the deck logo, `organization.logo`
 
 An OPF layout record (`opf-layout/v2`) is one ordered list of `regions`, declared once, in reading order, with a `direction` (`row` or `column`) and splits for two dimensions. A region has a `name`, a relative `size` and rules: accepted content kinds, role, flow, capacity and optional bleed. `layoutContent(record)` and `layoutStructure(record)` summarize those regions for hosts; `composeSlide()` reports their binding and boxes in `geometry.regions`. A slide without `layout` uses no record (automatic composition). [Layout templates](layout-templates.md) documents the binding and flow rules.
 
-The effective `design` value of each key comes from the slide, then the deck, then the resolved theme, then the layout record, then the engine default. This includes `titleAlignment`, `titlePosition`, `contentAlignment`, `contentBox`, `imageFit`, `listBullet`, `listStyle` and `mirror`. `titlePosition: "start"` (OPF 0.35) sets the heading group beside the body, in a column of two fifths of the content width on the reading side ([layout templates](layout-templates.md#design-keys)). `resolveDesignHints()` reports the supplying level, and `SlideComposition.design` holds the merged result. A layout's regions determine placement; `design.mirror` reverses its tracks, while the slide's own `composition` arranges the first primary flowing region. A top-level image block may still carry its own `placement` band. A layout sits on any slide background; it does not opt into a picture.
+The effective `design` value of each key comes from the slide, then the deck, then the resolved theme, then the layout record, then the engine default. This includes `titleAlignment`, `titlePosition`, `align`, `surface`, `imageFit`, `listBullet`, `listStyle` and `mirror`. `titlePosition: "start"` (OPF 0.35) sets the heading group beside the body, in a column of two fifths of the content width on the reading side ([layout templates](layout-templates.md#design-keys)). `resolveDesignHints()` reports the supplying level, and `SlideComposition.design` holds the merged result. A layout's regions determine placement; `design.mirror` reverses its tracks, while the slide's own `composition` arranges the first primary flowing region. A top-level image block may still carry its own `placement` band. A layout sits on any slide background; it does not opt into a picture.
 
-The `tag` (eyebrow) follows `titleAlignment` on every slide, and is start-aligned when none resolves, like the title, so a layout that centers its content does not center the tag over a start-aligned title. The `subtitle` joins them whenever it sits in the title area (a cover, or a layout with no `subtitle` region of its own), so the heading group shares one alignment axis; a layout with a separate `subtitle` region keeps it on `contentAlignment`. Only the slide's own `design.contentAlignment` keeps the tag and that subtitle on content alignment, preserving the 2026-10-06 authoring decision.
+The `tag` (eyebrow) follows `titleAlignment` on every slide, and is start-aligned when none resolves, like the title, so a layout that centers its content does not center the tag over a start-aligned title. The `subtitle` joins them whenever it sits in the title area (a cover, or a layout with no `subtitle` region of its own), so the heading group shares one alignment axis; a layout with a separate `subtitle` region keeps it on `align`. Only the slide's own `design.align` keeps the tag and that subtitle on content alignment, preserving the 2026-10-06 authoring decision.
 
 ### Logos live on the organization (RR-71, OPF 0.18)
 
@@ -411,7 +411,7 @@ OPF 0.35 removed `design.contentDirection` from the deck, slide, theme and layou
 
 The slide's `composition.mode` also chooses how a lone list with icons is drawn (a list that can be LH-165's [icon cards](icons.md#icon-cards-lh-165)): where the root arrangement resolves to `column`, or the list's layout region is arranged as a column (the slide's own `composition.mode` in the first primary flowing region it arranges), the list stays ruled rows with each entry's chip at the start of its row (the end in a right-to-left deck), at the size the rows have without icons; `row`, `grid`, `auto` and no mode draw the icon cards. A layout region's own `flow` is no direction for this choice, so a layout's lone list keeps its cards unless the slide sets `composition.mode: "column"`.
 
-### `titleAlignment` and `contentAlignment` in right-to-left decks
+### `titleAlignment` and `align` in right-to-left decks
 
 > **Decision, 2026-10-01 (RR-05, supervisor decision, vetoable).** Alignment is logical. `start` is the start edge and `end` the end edge of each paragraph (the values were `left` and `right` before 0.34): in a deck whose language is written right to left, an Arabic or Hebrew paragraph with the default (or authored) `start` is drawn against the right edge, with its bullets, indents and table cells to match, while an English paragraph in the same deck keeps the left edge. `center` is unchanged and a left-to-right deck is unchanged. `item.alignment` reports the effective value (slide design, then deck design, then the start edge) in the engine's words, `left` for `start` and `right` for `end`; `placement.lines[i].alignment` and the exported `algn` carry the physical edge. A right-to-left deck that wants a paragraph at its end edge sets `end`. See [Layout direction](programs/font-fidelity-everywhere/script-font-model.md#layout-direction-rr-05).
 
@@ -461,7 +461,7 @@ are one block of the body: the label is bound to no region and takes no cell; it
 `EYEBROW_MAX_SIZE` 24 reference px, and always under the paragraph's size: one step of the type scale under a paragraph of 20 px or less, never
 under the floor), `EYEBROW_GAP` (half a gap) over
 the paragraph, at the paragraph's x, width and alignment, and is listed before it (`ComposedItem.eyebrow`). On a card the eyebrow carries
-its paragraph's `frameBox`, and engines draw that card once, under the eyebrow. Blocks with a caption, an `emphasis` of their own, or on
+its paragraph's `frameBox`, and engines draw that card once, under the eyebrow. Blocks with a caption, a `surface` of their own, or on
 a slide that pins a block to a region, are composed as written; a labeled paragraph is never LH-06's band or pill. The rule is guarded
 (`eyebrow`): the paragraphs keep at least the size they have with the label as a block of its own.
 
@@ -480,4 +480,4 @@ layout with a `steps` or `numbered` region (LH-07 draws step badges on its lists
 
 ## What is *not* part of this chain
 
-Beyond the color references above, content payloads carry no design controls in v1 — `position`, `fontSize` overrides at payload level, and the like were deliberately kept out while the content model stabilizes (see [`content-item-design-overrides.md`](./content-item-design-overrides.md); styled table cells and rich-text runs carry the only per-content styling, and their color fields take the reference forms above). The design system, plus layout hints (`titleAlignment`, `titlePosition`, `contentBox`, ...) and dynamic composition, is the styling surface of an OPF document.
+Beyond the color references above, content payloads carry no design controls in v1 — `position`, `fontSize` overrides at payload level, and the like were deliberately kept out while the content model stabilizes (see [`content-item-design-overrides.md`](./content-item-design-overrides.md); styled table cells and rich-text runs carry the only per-content styling, and their color fields take the reference forms above). The design system, plus layout hints (`titleAlignment`, `titlePosition`, `surface`, ...) and dynamic composition, is the styling surface of an OPF document.

@@ -11,8 +11,8 @@ const asset = name => `data:image/png;base64,${name}`;
 // One value per key that the engine default does not already produce, plus an opposing value to override with.
 const KEYS = {
   titleAlignment: ['center', 'end'],
-  contentAlignment: ['center', 'end'],
-  contentBox: [true, false],
+  align: ['center', 'end'],
+  surface: ['card', 'none'],
   imageFit: ['contain', 'stretch'],
   listBullet: ['image', 'character'],
   mirror: [true, false],
@@ -26,7 +26,8 @@ test('the shared key list; the helper is an engine name on the composition entry
   assert.equal(root.resolveDesignHints, undefined);
 });
 
-for (const [key, [layoutValue, otherValue]] of Object.entries(KEYS)) {
+// align (FR-17) resolves slide > layout record > deck > theme; it has its own tests below.
+for (const [key, [layoutValue, otherValue]] of Object.entries(KEYS).filter(([key]) => key !== 'align')) {
   test(`${key}: layout only, deck over layout, slide over deck`, () => {
     const record = layout('l')({[key]: layoutValue});
     const slide = {title: 'T', text: 'Body', layout: 'l'};
@@ -59,24 +60,58 @@ for (const [key, [layoutValue, otherValue]] of Object.entries(KEYS)) {
   });
 }
 
+// FR-17 (Codex, 2026-12-16, on the owner's delegation): every design field resolves slide > layout record > deck > theme, and
+// design.align follows exactly that order.
+test('align: the slide over the layout record', () => {
+  const record = layout('l')({align: 'center'});
+  const slide = {title: 'T', text: 'Body', layout: 'l', design: {align: 'end'}};
+  const hints = resolveDesignHints({slide, layout: record, presentation: {design: {align: 'start'}}, theme: {design: {align: 'start'}}, slideIndex: 2});
+  assert.deepEqual([hints.align, hints.sources.align, hints.paths.align], ['end', 'slide', 'slides.2.design.align']);
+  assert.equal(composeSlide(slide, {layout: record, presentation: {design: {align: 'start'}}}).design.align, 'end');
+});
+
+test('align: the layout record over the deck', () => {
+  const record = layout('l')({align: 'center'});
+  const slide = {title: 'T', text: 'Body', layout: 'l'};
+  const hints = resolveDesignHints({slide, layout: record, presentation: {design: {align: 'end'}}, slideIndex: 2});
+  assert.deepEqual([hints.align, hints.sources.align, hints.paths.align], ['center', 'layout', 'slides.2.layout']);
+  // A host that resolves the deck value itself gets the same answer.
+  assert.equal(resolveDesignHints({slide, layout: record, deck: {align: 'end'}}).align, 'center');
+  const composed = composeSlide(slide, {layout: record, presentation: {design: {align: 'end'}}});
+  assert.equal(composed.design.align, 'center');
+  assert.equal(alignments(composed).text, 'center');
+  // Without the layout record's align the deck's answers.
+  assert.equal(resolveDesignHints({slide, layout: layout('plain')({}), presentation: {design: {align: 'end'}}}).align, 'end');
+});
+
+test('align: the deck over the theme', () => {
+  const slide = {title: 'T', text: 'Body'};
+  const hints = resolveDesignHints({slide, presentation: {design: {align: 'end'}}, theme: {design: {align: 'center'}}});
+  assert.deepEqual([hints.align, hints.sources.align], ['end', 'deck']);
+  const themed = resolveDesignHints({slide, presentation: {design: {}}, theme: {design: {align: 'center'}}});
+  assert.deepEqual([themed.align, themed.sources.align], ['center', 'theme']);
+  // The layout record is above the theme too.
+  assert.equal(resolveDesignHints({slide, layout: layout('l')({align: 'end'}), theme: {design: {align: 'center'}}}).align, 'end');
+});
+
 test('a value the schema does not allow is skipped so the next level answers', () => {
-  const hints = resolveDesignHints({slide: {design: {contentAlignment: 'justify', contentBox: 'yes'}}, presentation: {design: {contentAlignment: 'middle'}}, layout: layout('l')({contentAlignment: 'center', contentBox: true})});
-  assert.equal(hints.contentAlignment, 'center');
-  assert.equal(hints.sources.contentAlignment, 'layout');
-  assert.equal(hints.contentBox, true);
+  const hints = resolveDesignHints({slide: {design: {align: 'justify', surface: 'yes'}}, presentation: {design: {align: 'middle'}}, layout: layout('l')({align: 'center', surface: 'card'})});
+  assert.equal(hints.align, 'center');
+  assert.equal(hints.sources.align, 'layout');
+  assert.equal(hints.surface, 'card');
 });
 
 test('host-resolved deck values rank with the deck design, below the slide and above the layout', () => {
-  const record = layout('l')({titleAlignment: 'center', contentAlignment: 'center', contentBox: true});
-  const hints = resolveDesignHints({slide: {design: {contentAlignment: 'start'}}, layout: record, deck: {titleAlignment: 'end', contentAlignment: 'end'}});
-  assert.deepEqual([hints.titleAlignment, hints.contentAlignment, hints.contentBox], ['end', 'start', true]);
-  assert.deepEqual(hints.sources, {titleAlignment: 'deck', contentAlignment: 'slide', contentBox: 'layout'});
+  const record = layout('l')({titleAlignment: 'center', align: 'center', surface: 'card'});
+  const hints = resolveDesignHints({slide: {design: {align: 'start'}}, layout: record, deck: {titleAlignment: 'end', align: 'end'}});
+  assert.deepEqual([hints.titleAlignment, hints.align, hints.surface], ['end', 'start', 'card']);
+  assert.deepEqual(hints.sources, {titleAlignment: 'deck', align: 'slide', surface: 'layout'});
 });
 
 const alignments = result => Object.fromEntries(result.items.map(item => [item.field, item.alignment]));
 
-test('layout titleAlignment and contentAlignment align title and content; the deck and the slide override them per key', () => {
-  const record = layout('centered')({titleAlignment: 'center', contentAlignment: 'end'});
+test('layout titleAlignment and align align title and content; the deck and the slide override them per key', () => {
+  const record = layout('centered')({titleAlignment: 'center', align: 'end'});
   const slide = {title: 'Title', text: 'Body', layout: 'centered'};
   assert.deepEqual(alignments(composeSlide(slide, {layout: record})), {title: 'center', text: 'right'});
   // Without a layout record the engine default (left) applies.
@@ -86,26 +121,26 @@ test('layout titleAlignment and contentAlignment align title and content; the de
   // A host that resolves the deck value itself gets the same answer.
   assert.deepEqual(alignments(composeSlide(slide, {layout: record, titleAlignment: 'start'})), {title: 'left', text: 'right'});
   // The slide's design wins over the deck and the layout.
-  assert.deepEqual(alignments(composeSlide({...slide, design: {contentAlignment: 'start'}}, {layout: record, presentation: {design: {contentAlignment: 'center'}}})), {title: 'center', text: 'left'});
+  assert.deepEqual(alignments(composeSlide({...slide, design: {align: 'start'}}, {layout: record, presentation: {design: {align: 'center'}}})), {title: 'center', text: 'left'});
 });
 
 test('a cover keeps tag, title and subtitle together under the layout titleAlignment', () => {
-  const record = {id: 'title-subtitle', design: {titleAlignment: 'center', contentAlignment: 'end'}, regions: [{name: 'title', size: 1}]};
+  const record = {id: 'title-subtitle', design: {titleAlignment: 'center', align: 'end'}, regions: [{name: 'title', size: 1}]};
   const cover = {tag: 'Tag', title: 'Cover', subtitle: 'Sub', layout: 'title-subtitle'};
   assert.deepEqual(alignments(composeSlide(cover, {layout: record})), {tag: 'center', title: 'center', subtitle: 'center'});
-  // Only the slide's own contentAlignment splits the group.
-  assert.deepEqual(alignments(composeSlide({...cover, design: {contentAlignment: 'start'}}, {layout: record})), {tag: 'left', title: 'center', subtitle: 'left'});
+  // Only the slide's own align splits the group.
+  assert.deepEqual(alignments(composeSlide({...cover, design: {align: 'start'}}, {layout: record})), {tag: 'left', title: 'center', subtitle: 'left'});
 });
 
-test('layout contentBox draws body cards unless the deck or the slide says otherwise', () => {
-  const record = layout('cards')({contentBox: true});
+test('layout surface card draws body cards unless the deck or the slide says otherwise', () => {
+  const record = layout('cards')({surface: 'card'});
   const slide = {title: 'Cards', blocks: [{text: 'a'}, {text: 'b'}]};
   const frames = result => result.items.filter(item => item.frameBox).length;
   assert.equal(frames(composeSlide(slide, {layout: record})), 2);
   assert.equal(frames(composeSlide(slide, {})), 0);
-  assert.equal(frames(composeSlide(slide, {layout: record, presentation: {design: {contentBox: false}}})), 0);
-  assert.equal(frames(composeSlide({...slide, design: {contentBox: false}}, {layout: record})), 0);
-  assert.equal(frames(composeSlide({...slide, design: {contentBox: true}}, {layout: layout('flat')({contentBox: false})})), 2);
+  assert.equal(frames(composeSlide(slide, {layout: record, presentation: {design: {surface: 'none'}}})), 0);
+  assert.equal(frames(composeSlide({...slide, design: {surface: 'none'}}, {layout: record})), 0);
+  assert.equal(frames(composeSlide({...slide, design: {surface: 'card'}}, {layout: layout('flat')({surface: 'none'})})), 2);
 });
 
 test('layout listBullet image attaches the organization icon logo, and reports an unresolved logo at the layout reference', () => {

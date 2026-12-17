@@ -53,6 +53,21 @@ export const FORMAT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Revenue", chart: CHART, fit: "cover" },
     { title: "Revenue", image: IMG("team"), fit: "cover" },
   ),
+  "opf/align-unsupported-payload": ex(
+    "Put `align` on a text, quote, metric, shape or group block, or remove it: a list keeps its bullets at the start edge, so centered lines are written as one-line text blocks in a group with `align`.",
+    { title: "Plan", blocks: [{ items: ["Scope", "Budget"], align: "center" }] },
+    { title: "Plan", blocks: [{ align: "center", blocks: [{ text: "Scope" }, { text: "Budget" }] }] },
+  ),
+  "opf/run-align-ignored": ex(
+    "A run's `align` only aligns its paragraph in the text of a text block, a shape block or an overlay shape. Remove it, or align a table cell with `style.align`.",
+    { title: "Plan", items: [[{ text: "Scope", align: "center" }]] },
+    { title: "Plan", blocks: [{ text: [{ text: "Scope", align: "center" }] }] },
+  ),
+  "opf/run-align-conflict": ex(
+    "A paragraph takes the `align` of its first aligned run; set it there and drop it from the later runs.",
+    { title: "Plan", blocks: [{ text: [{ text: "Fast ", align: "center" }, { text: "and calm", align: "end" }] }] },
+    { title: "Plan", blocks: [{ text: [{ text: "Fast ", align: "center" }, "and calm"] }] },
+  ),
   "opf/shape-option-unsupported-payload": ex(
     "Remove the shape option, or make the block a shape block with `shape` (a preset such as roundRect) or `path`. Options such as `fill`, `style` and `rotate` describe how a shape is drawn.",
     { title: "Plan", blocks: [{ text: "Launch", fill: "accent2" }] },
@@ -67,6 +82,11 @@ export const FORMAT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     "Set the adjust value inside its handle's range: roundRect's corner `adj` runs from 0 to 0.5 of the shorter side.",
     { title: "Plan", blocks: [{ shape: "roundRect", adjust: { adj: 0.8 } }] },
     { title: "Plan", blocks: [{ shape: "roundRect", adjust: { adj: 0.5 } }] },
+  ),
+  "opf/surface-ignored": ex(
+    "Write a surface only where it is drawn: not inside the emphasis surface, on a shape block or on a placed picture.",
+    { title: "Plan", blocks: [{ text: "Pricing" }, { surface: "emphasis", blocks: [{ text: "Pilot", surface: { fill: "light2" } }] }] },
+    { title: "Plan", blocks: [{ text: "Pricing" }, { surface: "emphasis", blocks: [{ text: "Pilot" }] }] },
   ),
   "opf/shape-link-hidden": ex(
     "Show the shape, or drop its link: a hidden shape cannot be clicked.",
