@@ -112,7 +112,7 @@ export function chartPointGeometry(chart: unknown, composed: ComposedChart, refe
     const series = plan.columns.slice(1).map((_, index) => ({ values: plan.rows.map(row => chartNumber(row[index + 1])) }));
     let stacks: ReturnType<typeof stackCategoryValues>;
     try {
-        stacks = stackCategoryValues(series, plan.rows.length, kind, grouping);
+        stacks = stackCategoryValues(series, plan.rows.length, kind, grouping, 'chart', selected.data.offset?.values);
     }
     catch (error) {
         if (error instanceof RangeError)

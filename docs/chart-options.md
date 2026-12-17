@@ -286,6 +286,42 @@ Every reference participates in its own axis's automatic nice bounds, zero ancho
 
 **Import.** `fromPptx` consumes the tagged `OPF_CHART_MARK_V1` shapes (they are the chart's defaults, not content) and reads the chart they belong to as having no legend option; a waterfall's signed labels (a `"+"` number format) and a stacked chart's center value labels import as no `dataLabels`; a native waterfall without labels imports as `dataLabels: false` (labels too wide to fit draw the same).
 
+## Error bars and stack offsets: `errorBars`, `mapping.offset`
+
+0.38 adds the two chart designer constructs that stand on a native PowerPoint chart: error bars (a lollipop, dots with error bars) and an invisible first layer of a stack (a stream, floating bars).
+
+```json
+{ "chart": { "type": "line-with-markers",
+  "data": { "columns": ["Store", "Wait", "Longer", "Shorter"], "rows": [["North", 6.5, 2, 1.5], ["South", 9, 3.5, 2]] },
+  "errorBars": [{ "plus": { "column": "Longer" }, "minus": { "column": "Shorter" }, "width": 2.5 }] } }
+```
+
+**`errorBars`** is a list of one to eight sets. Each set:
+
+| Field | Values | Absent means |
+| --- | --- | --- |
+| `series` | a plotted series' column name | the first plotted series |
+| `direction` | `y` (along the value axis), `x` (along an XY chart's X axis) | `y` |
+| `plus`, `minus` | a number (a fixed amount), `{ "percent": n }` (n% of the point's magnitude) or `{ "column": "Name" }` (each row's amount from that column) | `minus` is `plus`; set the other side to `0` for one side. At least one of the two is required |
+| `endCap` | `true`, `false` | `true` (a tick across each end) |
+| `color` | a color reference | the chart designer's gray (the text color with `lumMod` 33508, `lumOff` 66492) on a light chart, the highlight's muted neutral on a dark one; with an authored `highlight`, the accent for a highlighted series and the muted color for the rest |
+| `width` | points, more than 0 and at most 20 | 1.5 |
+
+- **Where.** `column`, `bar`, `line`, `line-with-markers` and the XY types (`scatter`, `scatter-lines`, `scatter-lines-with-markers`, `bubble`). On any other type the sets are ignored (`chart-option-adapted` at `errorBars`); `direction: "x"` on a type without an X value axis is drawn along the value axis (`chart-option-adapted` at `errorBars.<n>.direction`). A series that does not exist is `chart-mapping-unknown-column`, one that is not plotted `chart-mapping-adapted`; a second set for the same series and direction is ignored with a warning.
+- **Amount columns** are not plotted: a column an amount names is left out of the default series, as the size column of a bubble chart is. A row whose series value or amount is empty draws no bar on that side.
+- **Axes.** Core's composed axes (the value axis of a column, bar or line chart, both axes of an XY chart) hold every bar's ends, so no bar is cut at the plot's edge.
+- **Lollipop.** A scatter of values against positions with `{ "direction": "x", "plus": 0, "minus": { "percent": 100 }, "endCap": false }`: each point's stick runs back to x = 0.
+- **Preview.** Each side is a line with round ends from the point's value, with a tick across its end as wide as the point's marker (6 pt on a column or bar). On a line or XY chart the bars sit under the markers; on a column or bar chart over the bars (PowerPoint draws error bars over the series fill).
+- **PPTX.** A `c:errBars` in the series' `c:ser`, before its data. A column, bar or line series writes no `c:errDir` (one set, along the value axis); a scatter or bubble series writes `c:errDir` and takes one set per direction. A fixed amount on both sides or one is `c:errValType fixedVal` with `c:errBarType both`, `plus` or `minus`; a percentage `percentage`; anything else (a column, two sides that differ) `cust` with each side's lengths in a `c:numLit`, the designer's form. The line is `a:ln w` = width x 12700 EMU, `cap="rnd"`, solid and round-joined, in a theme color where the color is one (the designer gray as `tx1` with `lumMod`/`lumOff`). `c:noEndCap` is the inverse of `endCap`.
+- **Import.** In `full` provenance mode the data record restores the sets as authored (while the part still has error bars). Without a record each `c:errBars` is read back: a fixed or percentage amount as written, custom lengths as a data column named after the series (`"<series> error"`, or `"<series> error plus"` and `"<series> error minus"` when the sides differ), `c:noEndCap`, the width, and an sRGB or accent color. A standard error or deviation amount (`stdErr`, `stdDev`), which PowerPoint computes from the data, has no OPF form: it is reported and not imported. Another theme color is reported and dropped.
+
+**`mapping.offset`** names a column that lifts a stacked chart's layers: `stacked-column`, `stacked-bar` and `stacked-area` stand every visible layer on it. It is not plotted as a series, has no fill, line, legend entry or data labels, is not highlighted and takes no palette color. A 100% stacked chart has no offset, and other types ignore it (`chart-mapping-adapted`); an unknown column is `chart-mapping-unknown-column`. A Gantt-like floating bar is `{ "type": "stacked-bar", "mapping": { "offset": "Start", "series": ["Weeks"] } }`; a stream is a stacked area whose offset centers it.
+
+- **Preview.** The offset is not drawn; the stack starts at its value.
+- **PPTX.** The offset is a real series of the stack, first in the part (`c:idx` and `c:order` 0, every other series one up), with `<c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>`, no data labels (a deleted `c:dLbls` when the chart has labels) and its legend entry deleted (`c:legendEntry` with `c:delete`). Edit Data shows it as a column of the workbook.
+- **Import.** The record restores the mapping; without one, the first series of a stacked group with no fill, no line and a deleted legend entry (or no legend) is read back as `mapping.offset`.
+- **Not in this change.** The designer's thin white outline between stacked area layers: OPF has no option for a stacked area's layer outline, and the default is unchanged.
+
 ## What each chart type supports (axis titles, legend, data labels)
 
 `chartOptionSupport(target)` in `@openpresentation/opf/composition` returns this table; the validator, the preview, the exporter and the importer all follow it. An option a type cannot show is **adapted** (dropped, or reset to the default) and reported as a `chart-option-adapted` diagnostic by the validator (a warning), the renderer and the exporter (`onDiagnostic`). It is never silently lost and never fails the render.

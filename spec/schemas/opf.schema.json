@@ -5061,8 +5061,81 @@
         "highlight": {
           "$ref": "#/$defs/ChartHighlight",
           "description": "Optional emphasis: the series and/or categories that carry the message. The engines draw the highlighted marks in the deck's primary (accent) color and every other mark in a muted neutral derived from the theme (a light gray on a light chart panel, a dim gray on a dark one), unless 'color' and 'mutedColor' name them. A mark is highlighted when its series OR its category is named. Absent keeps today's colors exactly. Supported on column, bar and line charts (series and categories; on a line a category highlight marks that category's points), pie and doughnut charts (categories, one per slice), scatter, scatter-lines and bubble charts (series and categories; a category is a point's row), and area and radar charts (series); the histogram, pareto, waterfall, funnel, treemap, box-and-whisker, world and combo constructs drop the option with a 'chart-option-adapted' diagnostic, as does a part the type cannot highlight. A name that matches no column or row label is a 'chart-highlight-unknown-name' error."
+        },
+        "errorBars": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ChartErrorBars" },
+          "minItems": 1,
+          "maxItems": 8,
+          "description": "Optional error bars: a line from each point of a series to an amount above and below it (or, on an XY chart, to its left and right), drawn under the series' marks. Use them for a margin of error or a range, and, with { \"direction\": \"x\", \"plus\": 0, \"minus\": { \"percent\": 100 }, \"endCap\": false } on a scatter chart, for the stick of a lollipop (dot plot) that runs from each point to zero. Supported on the column, bar, line, line-with-markers, scatter, scatter-lines, scatter-lines-with-markers and bubble types; on any other type the list is ignored with a 'chart-option-adapted' warning. One entry per series and direction: a second entry for the same series and direction is ignored with a 'chart-mapping-adapted' warning. The PowerPoint export writes native error bars (c:errBars), which stay editable there.",
+          "examples": [[{ "plus": { "column": "Margin" } }], [{ "direction": "x", "plus": 0, "minus": { "percent": 100 }, "endCap": false }]]
         }
       }
+    },
+    "ChartErrorBars": {
+      "type": "object",
+      "additionalProperties": false,
+      "anyOf": [{ "required": ["plus"] }, { "required": ["minus"] }],
+      "description": "The error bars of one series: how far each bar reaches on its plus side (up, or right on an XY chart's X direction) and its minus side, and how it is drawn. At least one of 'plus' and 'minus' is given; an absent 'minus' is the same as 'plus', so { \"plus\": 2 } draws two units either way. To draw one side only, set the other to 0.",
+      "properties": {
+        "series": {
+          "type": "string",
+          "description": "The plotted series (value column, by name) the bars belong to. Default: the first plotted series. A name that is not a column is a 'chart-mapping-unknown-column' error; a column that is not plotted as a series draws no bars and is a 'chart-mapping-adapted' warning.",
+          "examples": ["Score"]
+        },
+        "direction": {
+          "type": "string",
+          "enum": ["y", "x"],
+          "default": "y",
+          "description": "'y': the bars run along the value axis (up and down on a column or line chart, left and right on a bar chart, up and down on an XY chart). 'x': on an XY chart (scatter, scatter-lines, scatter-lines-with-markers, bubble), the bars run along the X axis, right (plus) and left (minus) of each point; on any other type it is drawn as 'y' with a 'chart-option-adapted' warning."
+        },
+        "plus": {
+          "$ref": "#/$defs/ChartErrorAmount",
+          "description": "How far each bar reaches on the plus side. Absent: no plus bar (0)."
+        },
+        "minus": {
+          "$ref": "#/$defs/ChartErrorAmount",
+          "description": "How far each bar reaches on the minus side. Absent: the same amount as 'plus'."
+        },
+        "endCap": {
+          "type": "boolean",
+          "default": true,
+          "description": "True draws a short cap across each end of a bar (the classic error bar); false draws the bare line (a lollipop's stick)."
+        },
+        "color": {
+          "$ref": "#/$defs/ColorRef",
+          "description": "The color of the bars. Absent: the chart's muted gray (on a light chart, the text color at 33.5% lightness, written to PowerPoint as the theme's text color with that lightness, so a theme change recolors it), or the highlight color when 'chart.highlight' names the series, or 'highlight.mutedColor' when the chart's highlight sets one.",
+          "examples": ["accent2", "#8C8C8C"]
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 20,
+          "default": 1.5,
+          "description": "The line width of the bars, in points.",
+          "examples": [2.5]
+        }
+      },
+      "examples": [{ "plus": { "column": "Margin" }, "width": 2.5 }, { "series": "Share", "direction": "x", "plus": 0, "minus": { "percent": 100 }, "endCap": false }]
+    },
+    "ChartErrorAmount": {
+      "description": "How far an error bar reaches from its point: a fixed amount in the axis' units, a percent of each point's value (of its X value for a bar in the X direction), or each row's amount from a data column. The column named in { \"column\": ... } is not plotted as a series (it is left out of the default series; naming it in 'mapping.series' drops it there with a 'chart-mapping-adapted' warning). A name that is not a column is a 'chart-mapping-unknown-column' error; a cell that is not a number draws no bar on that side in its row.",
+      "oneOf": [
+        { "type": "number", "minimum": 0, "description": "A fixed amount, in the units of the axis the bar runs along." },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["percent"],
+          "properties": { "percent": { "type": "number", "minimum": 0, "description": "A percent of each point's value (100 reaches zero)." } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["column"],
+          "properties": { "column": { "type": "string", "description": "The data column (by name) that holds each row's amount." } }
+        }
+      ],
+      "examples": [2, { "percent": 100 }, { "column": "Margin" }]
     },
     "ChartAxisTitles": {
       "type": "object",
@@ -5683,7 +5756,7 @@
           "type": "array",
           "items": { "type": "string" },
           "minItems": 1,
-          "description": "The plotted columns, in order. Default: every column that is not the category or the X column (or, on a bullet chart, the target column).",
+          "description": "The plotted columns, in order. Default: every column that is not the category or the X column (or, on a bullet chart, the target column; on a bubble chart, the size column; on a stacked chart, the offset column), nor the amount column of an error bar.",
           "examples": [["Revenue", "Costs"]]
         },
         "target": {
@@ -5695,6 +5768,11 @@
           "type": "string",
           "description": "Bubble charts: the column that holds each point's size, drawn as the bubble's area. Default: the last column when the chart has four or more columns (point name, X, Y and size); with fewer, every bubble is drawn at one size. An unknown name is a 'chart-mapping-unknown-column' error. On other chart types it is ignored with a 'chart-mapping-adapted' warning.",
           "examples": ["Population"]
+        },
+        "offset": {
+          "type": "string",
+          "description": "Stacked area, stacked column and stacked bar charts: the column that lifts the stack. It is the first layer of the stack and is drawn invisible (no fill, no line, no label, no legend entry, no highlight, and it takes no palette color, so the first visible series keeps the first color), so every other series stands on it: the base of a stream or ridgeline, the gap under a floating bar. The PowerPoint export writes it as a real, unfilled series, so Edit Data shows it. An unknown name is a 'chart-mapping-unknown-column' error. It is left out of the default series. On other chart types (the 100% stacked types among them) it is ignored with a 'chart-mapping-adapted' warning.",
+          "examples": ["Base"]
         }
       },
       "examples": [{ "category": "Quarter", "series": ["Costs", "Revenue"] }, { "category": "Region", "x": "Spend", "series": ["Revenue"] }]

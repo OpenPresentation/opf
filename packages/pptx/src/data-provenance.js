@@ -304,10 +304,13 @@ export function chartDataRecord(chart, datasets, {rowNumbers = false, fallback =
   // A scatter series caches only its X/Y coordinates. Its authored point names and first-column heading need the data tag.
   // FR-07: a chart with bands, and a bullet chart, record them as authored (the 0.37 form; no older importer is served).
   const banded = Array.isArray(chart?.bands) || chart?.type === 'bullet';
-  if (!XY_TYPES.has(chart?.type) && !rowNumbers && !fallback && !banded && !chartUsesDataFields(chart) && !object(chart?.highlight)) return undefined;
+  // 0.38: error bars and an offset record their authored form (an amount column and the offset column are data the caches hold only as
+  // literal lengths or as a hidden series).
+  const extras = Array.isArray(chart?.errorBars) || chart?.mapping?.offset !== undefined;
+  if (!XY_TYPES.has(chart?.type) && !rowNumbers && !fallback && !banded && !extras && !chartUsesDataFields(chart) && !object(chart?.highlight)) return undefined;
   const dataset = isDatasetRef(chart.data) ? datasetHash(datasets, chart.data.dataset) : undefined;
   return {v: 1, kind: 'chart', data: clone(chart.data), ...(chart.mapping !== undefined ? {mapping: clone(chart.mapping)} : {}), ...(object(chart.highlight) ? {highlight: clone(chart.highlight)} : {}), ...(dataset ? {dataset} : {}),
-    ...(chart.type === 'bullet' ? {type: 'bullet'} : {}), ...(Array.isArray(chart.bands) ? {bands: clone(chart.bands)} : {})};
+    ...(chart.type === 'bullet' ? {type: 'bullet'} : {}), ...(Array.isArray(chart.bands) ? {bands: clone(chart.bands)} : {}), ...(Array.isArray(chart.errorBars) ? {errorBars: clone(chart.errorBars)} : {})};
 }
 
 /**
@@ -530,6 +533,7 @@ export function readDataTag(entries, frame, relationships) {
   if (record.kind === 'chart' && (!object(record.data) || !Array.isArray(record.evidence) || !record.evidence.every(item => typeof item === 'string'))) throw Error('Invalid chart data record.');
   if (record.kind === 'chart' && record.dataset !== undefined && typeof record.dataset !== 'string') throw Error('Invalid chart data record.');
   if (record.kind === 'chart' && record.highlight !== undefined && !object(record.highlight)) throw Error('Invalid chart data record.');
+  if (record.kind === 'chart' && record.errorBars !== undefined && !(Array.isArray(record.errorBars) && record.errorBars.every(object))) throw Error('Invalid chart data record.');
   if (record.kind === 'table' && !(object(record.table) || (Array.isArray(record.headers) && Array.isArray(record.cells)))) throw Error('Invalid table data record.');
   // Inline table entries are [column, header, text] and [row, column, value, format, text]; their indices are array
   // indices (non-negative integers), never a key such as "__proto__" or "length".
@@ -569,10 +573,13 @@ export function restoreChartData(chart, record, evidence, {datasets, datasources
     report({code: 'chart-dataset-unavailable', message: `The chart referenced dataset '${record.data.dataset}', but this package's dataset of that id holds other data than at export (a slide pasted from another deck); the chart imports its values inline.`});
     return chart;
   }
-  const {mapping: _mapping, highlight: _highlight, bands: _bands, ...rest} = chart;
+  const {mapping: _mapping, highlight: _highlight, bands: _bands, errorBars: nativeErrorBars, ...rest} = chart;
   // FR-07: the authored bands and bullet type come back with the data they were drawn over.
   const restored = {...rest, ...(record.type === 'bullet' ? {type: 'bullet'} : {}), data: clone(record.data), ...(record.mapping !== undefined ? {mapping: clone(record.mapping)} : {}), ...(record.highlight !== undefined ? {highlight: clone(record.highlight)} : {}),
-    ...(Array.isArray(record.bands) ? {bands: clone(record.bands)} : {})};
+    ...(Array.isArray(record.bands) ? {bands: clone(record.bands)} : {}),
+    // 0.38: the recorded error bars while the part still has error bars (removed in PowerPoint, they stay removed); a chart recorded
+    // without them keeps the ones the part now holds.
+    ...(Array.isArray(record.errorBars) ? (nativeErrorBars !== undefined ? {errorBars: clone(record.errorBars)} : {}) : nativeErrorBars !== undefined ? {errorBars: nativeErrorBars} : {})};
   // 0.38: highlight.labels without dataLabels labels the highlighted points by name; the labels that export wrote read back as that
   // default ({content: ['category']}), which the restored highlight already says.
   if (restored.highlight?.labels === true && restored.dataLabels && typeof restored.dataLabels === 'object' && Object.keys(restored.dataLabels).length === 1
