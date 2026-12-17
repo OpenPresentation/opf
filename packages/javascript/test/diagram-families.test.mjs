@@ -79,7 +79,7 @@ test('the drawing is in pele\'s SVG dialect: CSS variables, node and label class
   const chord = lay(SOURCES.chord).svg;
   assert.equal(count(chord, /class="pele-node pele-chord-group"/g), 4, 'one arc per group');
   assert.equal(count(chord, /class="pele-chord-ribbon"/g), 5, 'one ribbon per pair');
-  assert.match(chord, /data-id="Alpha-&gt;Beta" d="M[^"]+Q0,0 [^"]+Z" fill="var\(--pele-series-1\)"/, 'a ribbon in its source\'s series color, through the center');
+  assert.match(chord, /data-id="Alpha-&gt;Beta" data-from="Alpha" data-to="Beta" d="M[^"]+Q0,0 [^"]+Z" fill="var\(--pele-series-1\)"/, 'a ribbon in its source\'s series color, through the center');
   assert.equal(count(lay('chord-beta\nA,B,2\nB,A,3').svg, /class="pele-chord-ribbon"/g), 1, 'both directions of a pair are one ribbon');
   const pack = lay(SOURCES.pack).svg;
   assert.equal(count(pack, /pele-pack-leaf/g), 5);

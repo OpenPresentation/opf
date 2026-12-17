@@ -72,3 +72,18 @@ function partColors(svg) {
 }
 
 console.log('diagram highlight: ok');
+
+// OPF's own families: chord ribbons and arc links take the highlight fill and stroke, the rest the muted color, and nothing is left as a variable.
+{
+  const draw = (source, highlight) => diagramGroup(toSvg(deck([{ title: 'Own', diagram: { source, highlight } }]), 1));
+  const chord = draw('chord-beta\nAlpha,Beta,12\nAlpha,Gamma,8\nBeta,Gamma,5', { nodes: ['Alpha'], links: ['Alpha->Beta'] });
+  assert.ok(!chord.includes('var(--'), 'chord: no variable left');
+  const ribbon = id => /\sfill="([^"]*)"/.exec(new RegExp(`<path data-id="${id}"[^>]*>`).exec(chord)[0])[1];
+  assert.notEqual(ribbon('Alpha-&gt;Beta'), ribbon('Beta-&gt;Gamma'));
+  assert.equal(ribbon('Alpha-&gt;Gamma'), ribbon('Beta-&gt;Gamma'), 'ribbons not named are muted');
+  const arc = draw('arc-beta\nNorth,East,3\nEast,South,2\nSouth,West,4', { links: ['North->East'] });
+  assert.ok(!arc.includes('var(--'), 'arc: no variable left');
+  const link = id => /\sstroke="([^"]*)"/.exec(new RegExp(`<path data-id="${id}"[^>]*>`).exec(arc)[0])[1];
+  assert.notEqual(link('North-&gt;East'), link('East-&gt;South'));
+  assert.equal(link('East-&gt;South'), link('South-&gt;West'));
+}

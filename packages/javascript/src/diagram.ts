@@ -626,18 +626,22 @@ function splitTopLevel(value: string, separator: string): string[] {
   return parts;
 }
 
-/** Replace every var() in a CSS value, innermost first; an unknown variable takes its fallback. */
+/**
+ * Replace every var() in a CSS value, innermost first; an unknown variable takes its fallback. color-mix() and contrast-color() of
+ * plain colors resolve as they appear, so a var() whose fallback nests them (a highlighted tile's text) resolves too.
+ */
 function substitute(value: string, variables: Record<string, string>): string {
   let previous: string;
   let current = value;
   do {
     previous = current;
     current = current.replace(/var\(\s*(--[\w-]+)\s*(?:,([^()]*(?:\([^()]*\)[^()]*)*))?\)/g, (_, name: string, fallback?: string) => variables[name] ?? (fallback ?? '').trim());
-  } while (current !== previous && current.includes('var('));
-  return current.replace(/color-mix\(\s*in\s+srgb\s*,\s*(#[\da-f]{3,8})\s+([\d.]+)%\s*,\s*(#[\da-f]{3,8})\s*\)/gi, (_, a: string, share: string, b: string) => {
-    const from = normalizeHexColor(a), to = normalizeHexColor(b);
-    return from && to ? mix(from, to, Number(share) / 100) : a;
-  }).replace(/contrast-color\(\s*(#[\da-f]{3,8})\s*\)/gi, (_, fill: string) => contrastText(fill, variables));
+    current = current.replace(/color-mix\(\s*in\s+srgb\s*,\s*(#[\da-f]{3,8})\s+([\d.]+)%\s*,\s*(#[\da-f]{3,8})\s*\)/gi, (_, a: string, share: string, b: string) => {
+      const from = normalizeHexColor(a), to = normalizeHexColor(b);
+      return from && to ? mix(from, to, Number(share) / 100) : a;
+    }).replace(/contrast-color\(\s*(#[\da-f]{3,8})\s*\)/gi, (_, fill: string) => contrastText(fill, variables));
+  } while (current !== previous && /var\(|color-mix\(|contrast-color\(/.test(current));
+  return current;
 }
 
 /**

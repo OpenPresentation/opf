@@ -304,7 +304,7 @@ function drawChord(model: ChordModel, measure: FamilyMeasure): FamilyDrawing {
   const ribbons = model.links.map(link => {
     const { source: [s0, s1], target: [t0, t1] } = ends.get(link)!;
     const d = `M${at(inner, s0)}${arc(inner, s0, s1)}Q0,0 ${at(inner, t0)}${arc(inner, t0, t1)}Q0,0 ${at(inner, s0)}Z`;
-    return `<path class="pele-chord-ribbon" data-id="${escapeText(`${link.source}->${link.target}`)}" d="${d}" fill="${SERIES(index.get(link.source)!)}" fill-opacity="0.62"><title>${escapeText(`${link.source} – ${link.target}: ${link.value}`)}</title></path>`;
+    return `<path class="pele-chord-ribbon" data-id="${escapeText(`${link.source}->${link.target}`)}" data-from="${escapeText(link.source)}" data-to="${escapeText(link.target)}" d="${d}" fill="${SERIES(index.get(link.source)!)}" fill-opacity="0.62"><title>${escapeText(`${link.source} – ${link.target}: ${link.value}`)}</title></path>`;
   });
   canvas.parts.push(`<g class="pele-chord-ribbons">${ribbons.join('')}</g>`);
   const groups: string[] = [], labels: string[] = [];
@@ -362,7 +362,7 @@ function drawArc(model: ArcModel, measure: FamilyMeasure, maxWidth: number): Fam
     // A link from a node to itself is a small loop above it.
     const d = reach ? `M${n(left)},0A${n(r)},${n(r)} 0 0 1 ${n(right)},0` : `M${n(a - 6)},0A6,6 0 1 1 ${n(a + 6)},0`;
     if (!reach) canvas.add(a - 6 - width, -12 - width, 12 + 2 * width, 12 + width);
-    return `<path class="pele-arc-link" data-id="${escapeText(`${link.source}->${link.target}`)}" d="${d}" fill="none" stroke="${SERIES(index.get(link.source)!)}" stroke-opacity="0.7" stroke-width="${n(width)}"><title>${escapeText(`${link.source} – ${link.target}${model.weighted ? `: ${link.value}` : ''}`)}</title></path>`;
+    return `<path class="pele-arc-link" data-id="${escapeText(`${link.source}->${link.target}`)}" data-from="${escapeText(link.source)}" data-to="${escapeText(link.target)}" d="${d}" fill="none" stroke="${SERIES(index.get(link.source)!)}" stroke-opacity="0.7" stroke-width="${n(width)}"><title>${escapeText(`${link.source} – ${link.target}${model.weighted ? `: ${link.value}` : ''}`)}</title></path>`;
   });
   canvas.parts.push(`<g class="pele-arc-links">${paths.join('')}</g>`);
   const largest = Math.max(...radii);
@@ -538,7 +538,7 @@ function drawPack(model: PackModel, measure: FamilyMeasure): FamilyDrawing {
     const id = escapeText(placed.node.name);
     if (placed.children.length) {
       const fill = placed.depth === 0 ? 'var(--_s)' : SERIES(placed.color);
-      circles.push(`<g class="pele-node pele-pack-group" data-id="${id}"><circle cx="${n(placed.x)}" cy="${n(placed.y)}" r="${n(placed.r)}" fill="${fill}"${placed.depth === 0 ? '' : ' fill-opacity="0.12"'}/></g>`);
+      circles.push(`<g class="pele-node pele-pack-group${placed.depth === 0 ? ' pele-pack-root' : ''}" data-id="${id}"><circle cx="${n(placed.x)}" cy="${n(placed.y)}" r="${n(placed.r)}" fill="${fill}"${placed.depth === 0 ? '' : ' fill-opacity="0.12"'}/></g>`);
       const width = measure(placed.node.name, placed.depth <= 1 ? LABEL : SMALL, placed.depth <= 1);
       if (placed.depth === 0) {
         // The drawn root: its label above it.
