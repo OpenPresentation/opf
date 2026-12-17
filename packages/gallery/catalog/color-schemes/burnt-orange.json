@@ -14,6 +14,10 @@
   "hyperlink": "#A64600",
   "light1": "#FBF6F1",
   "light2": "#F5E8DB",
+  "good": "#2E7D4F",
+  "bad": "accent5",
+  "neutral": "accent6",
+  "highlight": "accent1",
   "summary": "Warm orange and red accents for energetic commercial decks.",
   "description": "A warm palette built around a deep burnt orange, with amber, navy, sand and red support on cream neutrals and a deep brown ground. It feels active without losing structure.",
   "tags": [

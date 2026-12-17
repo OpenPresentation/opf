@@ -246,7 +246,7 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: Color palette used by the design system. Every slot and role is a hex color ('#RGB', '#RRGGBB' or '#RRGGBBAA'); a color-scheme name or a 'var:<id>' reference is not valid here, because those resolve through the scheme. The slot fields (accent1-accent6, dark1, dark2, light1, light2, hyperlink, followedHyperlink) mirror color-scheme.schema.json (https://openpresentation.org/schema/opf-color-scheme/v1) so library records and inline OPF overrides are interchangeable on those fields. Two parallel...
+- Purpose: Color palette used by the design system. Every slot and role is a hex color ('#RGB', '#RRGGBB' or '#RRGGBBAA'); a color-scheme name or a 'var:<id>' reference is not valid here, because those resolve through the scheme. The five named colors (good, bad, neutral, highlight, muted) are the exception: each is a hex color or the name of a slot or role (NamedColorValue). The slot fields (accent1-accent6, dark1, dark2, light1, light2, hyperlink, followedHyperlink) mirror color-scheme.schema.json (ht...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
@@ -271,6 +271,20 @@ _No named properties._
 | `surface` | no | `ref:HexColor` | Abstract role: color for elevated surfaces such as cards and panels (hex). Overrides the default of light2 (dark2 on a dark slide). |
 | `text` | no | `ref:HexColor` | Abstract role: primary body text color (hex). Overrides dark1 on a light slide only; a dark slide always uses light1. |
 | `textSecondary` | no | `ref:HexColor` | Abstract role: secondary or muted text color used for captions and supporting copy (hex). Overrides the default of dark2 (light2 on a dark slide). |
+| `good` | no | `ref:NamedColorValue` | Named color for good news (a gain, a target met): a hex color, or the slot or role it takes. Default: accent5. |
+| `bad` | no | `ref:NamedColorValue` | Named color for bad news (a loss, a missed target, a risk): a hex color, or the slot or role it takes. Default: accent4. |
+| `neutral` | no | `ref:NamedColorValue` | Named color for news that is neither good nor bad (no change, on plan): a hex color, or the slot or role it takes. Default: accent6. |
+| `highlight` | no | `ref:NamedColorValue` | Named color for the one thing to look at (a highlighted bar, a callout): a hex color, or the slot or role it takes. Default: accent1. |
+| `muted` | no | `ref:NamedColorValue` | Named color for context that steps back (the bars around a highlight): a hex color, or the slot or role it takes. Default: color-map aware, the slide background mixed 30% of the way towards the text color (tx1), so a... |
+
+
+### NamedColorValue
+
+- Type: `anyOf:ref:HexColor / enum:accent1 | accent2 | accent3 | accent4 | accent5 | accent6 | dark1 | dark2 | light1 | light2 | hyperlink | followedHyperlink | primary | secondary | accent | background | surface | surfaceAlt | text | textSecondary`
+- Required fields: none
+- Purpose: The value of a named color (ColorScheme.good, bad, neutral, highlight, muted): a hex color, or the name of a color-scheme slot or role it takes. A slot or role resolves through the same scheme and color map as a ColorRef that names it; another named color and a 'var:' reference are not allowed.
+
+_No named properties._
 
 
 ### FontScheme
@@ -355,7 +369,7 @@ _No named properties._
 
 ### ColorRef
 
-- Type: `anyOf:ref:HexColor / enum:accent1 | accent2 | accent3 | accent4 | accent5 | accent6 | dark1 | dark2 | light1 | light2 | hyperlink | followedHyperlink | primary | secondary | accent | background | surface | surfaceAlt | text | textSecondary / string / ref:ColorTransform`
+- Type: `anyOf:ref:HexColor / enum:accent1 | accent2 | accent3 | accent4 | accent5 | accent6 | dark1 | dark2 | light1 | light2 | hyperlink | followedHyperlink | primary | secondary | accent | background | surface | surfaceAlt | text | textSecondary | good | bad | neutral | highlight | muted / string / ref:ColorTransform`
 - Required fields: none
 - Purpose: A color value or reference, enforced on shape fills and strokes, image strokes, styled table cell fill and text colors, cell border colors, solid background colors, gradient stop colors and pattern foreground and background colors. Four forms: - Literal hex: '#RGB', '#RRGGBB', or '#RRGGBBAA'. - Color-scheme name, resolved through the effective color scheme after design resolution: an OOXML slot ('accent1'-'accent6', 'dark1', 'dark2', 'light1', 'light2', 'hyperlink', 'followedHyperlink') or an...
 
@@ -1517,9 +1531,9 @@ _No named properties._
 
 ### SchemeColorName
 
-- Type: `enum:accent1 | accent2 | accent3 | accent4 | accent5 | accent6 | dark1 | dark2 | light1 | light2 | primary | secondary | accent | background | surface | surfaceAlt | text | textSecondary`
+- Type: `enum:accent1 | accent2 | accent3 | accent4 | accent5 | accent6 | dark1 | dark2 | light1 | light2 | primary | secondary | accent | background | surface | surfaceAlt | text | textSecondary | good | bad | neutral | highlight | muted`
 - Required fields: none
-- Purpose: A color of the effective color scheme, by slot or role, resolved as ColorRef resolves the same names (the hyperlink slots are left out). No hex and no variable: what names it follows the deck's colors.
+- Purpose: A color of the effective color scheme, by slot, role or named color (good, bad, neutral, highlight, muted), resolved as ColorRef resolves the same names (the hyperlink slots are left out). No hex and no variable: what names it follows the deck's colors.
 
 _No named properties._
 

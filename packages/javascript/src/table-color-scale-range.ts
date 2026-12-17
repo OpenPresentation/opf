@@ -5,8 +5,8 @@
  */
 import { tableRows } from './table.js';
 
-/** The color-scheme names a scale may use: the slots and roles of ColorRef, without the hyperlink colors (schema `SchemeColorName`). */
-export const SCHEME_COLOR_NAMES = ['accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'dark1', 'dark2', 'light1', 'light2', 'primary', 'secondary', 'accent', 'background', 'surface', 'surfaceAlt', 'text', 'textSecondary'] as const;
+/** The color-scheme names a scale may use: the slots, roles and named colors of ColorRef, without the hyperlink colors (schema `SchemeColorName`). */
+export const SCHEME_COLOR_NAMES = ['accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'dark1', 'dark2', 'light1', 'light2', 'primary', 'secondary', 'accent', 'background', 'surface', 'surfaceAlt', 'text', 'textSecondary', 'good', 'bad', 'neutral', 'highlight', 'muted'] as const;
 export type SchemeColorName = typeof SCHEME_COLOR_NAMES[number];
 
 /** The authored scale (schema `TableColorScale`). */

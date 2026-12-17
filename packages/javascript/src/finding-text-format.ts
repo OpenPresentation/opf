@@ -535,8 +535,8 @@ const variableReferenceUnknown: RuleText = (finding, _context, helpers) => {
   };
 };
 
-// The names a run `color` may take besides a hex color and a `var:` reference (the color scheme's slots and roles).
-const SCHEME_COLORS = ["accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "dark1", "dark2", "light1", "light2", "hyperlink", "followedHyperlink", "primary", "secondary", "accent", "background", "surface", "surfaceAlt", "text", "textSecondary"];
+// The names a run `color` may take besides a hex color and a `var:` reference (the color scheme's slots, roles and named colors).
+const SCHEME_COLORS = ["accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "dark1", "dark2", "light1", "light2", "hyperlink", "followedHyperlink", "primary", "secondary", "accent", "background", "surface", "surfaceAlt", "text", "textSecondary", "good", "bad", "neutral", "highlight", "muted"];
 
 const runColorUnrecognized: RuleText = (finding, _context, helpers) => {
   const value = text(params(finding).color) ?? match(finding.message, /^run color '(.+?)' is not/)?.[1] ?? text(helpers.valueAt(helpers.segments));
