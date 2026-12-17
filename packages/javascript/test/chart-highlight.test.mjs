@@ -23,6 +23,9 @@ describe("support table", () => {
     assert.deepEqual(support("radar"), { series: true, categories: false });
     assert.deepEqual(support("pie"), { series: false, categories: true });
     assert.deepEqual(support("doughnut"), { series: false, categories: true });
+    // 0.38: a stock chart highlights periods (in the preview only); a sunburst highlights named segments, at any level.
+    assert.deepEqual(support("stock"), { series: false, categories: true });
+    assert.deepEqual(support("sunburst"), { series: false, categories: true });
     for (const kind of ["histogram", "pareto", "waterfall", "funnel", "treemap", "box", "map"]) assert.deepEqual(support(kind), { series: false, categories: false }, kind);
   });
 });

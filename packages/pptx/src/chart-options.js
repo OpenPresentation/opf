@@ -185,7 +185,8 @@ export function chartOptionsFromClassic(chartSpace, {chartNode, target, seriesCo
   }
   if (Object.keys(axisTitles).length) out.axisTitles = axisTitles;
 
-  const defaultLegend = circular || seriesCount > 1;
+  // 0.38: a stock chart shows no legend unless chart.legend asks for one.
+  const defaultLegend = (circular || seriesCount > 1) && target?.kind !== 'stock';
   // LH-81: a column, bar, line, area or combo chart of two to four series shows its legend in the header row by default. A chart an export
   // laid the header row out for (`layer.header`: a caption title or a top legend at a manual position) imports its legend, the header one
   // or the side one it fell back to, as no option; any other such chart records the legend it has, which is then not the default.
@@ -332,7 +333,7 @@ export function chartOptionsFromChartex(space, {type, seriesCount}) {
 
   const series = asArray(chart?.['cx:plotArea']?.['cx:plotAreaRegion']?.['cx:series']).find(entry => entry?.ownerIdx === undefined);
   const labels = series?.['cx:dataLabels'];
-  const defaultContent = type === 'treemap' ? ['category'] : type === 'funnel' ? ['value'] : undefined;
+  const defaultContent = type === 'treemap' || type === 'sunburst' ? ['category'] : type === 'funnel' ? ['value'] : undefined;
   // LH-107: a waterfall's signed values (a "+" format, core waterfallSignedFormat; a format with `;` sections is the column's own, which
   // carries its signs) are its default labels, not an option.
   const signed = type === 'waterfall' && /^"\+"|;/.test(String(stripNumeralShape(labels?.['cx:numFmt']?.formatCode) ?? ''));

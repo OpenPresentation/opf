@@ -10,9 +10,9 @@ const AXIS=resolvePresentation({slides:[{chart:{type:'column',data:{columns:['A'
 // for such a value is reached only with validation off. The documents here name no gallery record, so no catalog is registered.
 // FA-15: combo (clustered columns with line series) is a classic construct too: one barChart and one lineChart per value axis.
 // FR-07: bullet (bands, a thin measure bar and a target tick per row) is its own construct (test/fr-07-bands-bullet.mjs).
-const CLASSIC=['bullet','combo','column','stacked-column','100pct-stacked-column','bar','stacked-bar','100pct-stacked-bar','line','line-with-markers','stacked-line','stacked-line-with-markers','area','stacked-area','100pct-stacked-area','pie','doughnut','scatter','scatter-lines','scatter-lines-with-markers','bubble','radar','radar-with-markers','filled-radar'];
-const CHARTEX=['treemap','histogram','pareto','box-and-whisker','waterfall','funnel','world'];
-assert.deepEqual(Object.keys(CHART_TYPES).sort(),[...CLASSIC,...CHARTEX].sort(),'31 kept chart type ids');
+const CLASSIC=['bullet','combo','column','stacked-column','100pct-stacked-column','bar','stacked-bar','100pct-stacked-bar','line','line-with-markers','stacked-line','stacked-line-with-markers','area','stacked-area','100pct-stacked-area','pie','doughnut','scatter','scatter-lines','scatter-lines-with-markers','bubble','stock','radar','radar-with-markers','filled-radar'];
+const CHARTEX=['treemap','sunburst','histogram','pareto','box-and-whisker','waterfall','funnel','world'];
+assert.deepEqual(Object.keys(CHART_TYPES).sort(),[...CLASSIC,...CHARTEX].sort(),'33 kept chart type ids');
 for(const id of Object.keys(CHART_TYPES))assert.equal(resolveChartType(id),id);
 assert.equal(resolveChartType('donut'),null,'OPF 0.15 removed the donut alias: only doughnut is a chart type');
 assert.equal(resolveChartType(' Stacked-Column '),'stacked-column');
@@ -32,8 +32,10 @@ const palette=chartSeriesPalette(bound.design.backgroundColor??bound.design.colo
 let checks=0;
 
 // Every classic id takes the chart-type renderer, never the legacy single-series fallback.
+// 0.38: a stock chart needs its four value columns (open, high, low, close).
+const stockData={columns:['Week','Open','High','Low','Close'],rows:[['W1',20,24,18,23],['W2',23,25,19,20],['W3',20,27,19,26]]};
 for(const id of CLASSIC){
-  const svg=render(id);
+  const svg=render(id,id==='stock'?stockData:categoryData);
   assert.match(svg,new RegExp(`data-opf-chart="${id}"`),`${id}: chart-type renderer`);
   assert.ok(elements(svg,'text').length>0,`${id}: labels are real text`);
   for(const a of elements(svg,'text'))assert.ok(a['font-family'].startsWith(bound.design.fonts.body),`${id}: body font`);

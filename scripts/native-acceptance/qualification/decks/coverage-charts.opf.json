@@ -2078,6 +2078,110 @@
           }
         }
       ]
+    },
+    {
+      "id": "stock-and-sunburst",
+      "title": "Stock and sunburst",
+      "blocks": [
+        {
+          "chart": {
+            "type": "stock",
+            "data": {
+              "columns": [
+                "Day",
+                "Open",
+                "High",
+                "Low",
+                "Close"
+              ],
+              "rows": [
+                [
+                  "Mon",
+                  12,
+                  15,
+                  11,
+                  14
+                ],
+                [
+                  "Tue",
+                  14,
+                  16,
+                  12,
+                  13
+                ],
+                [
+                  "Wed",
+                  13,
+                  17,
+                  12,
+                  16
+                ],
+                [
+                  "Thu",
+                  16,
+                  18,
+                  14,
+                  15
+                ]
+              ]
+            },
+            "highlight": {
+              "categories": [
+                "Wed"
+              ]
+            }
+          }
+        },
+        {
+          "chart": {
+            "type": "sunburst",
+            "data": {
+              "columns": [
+                "Area",
+                "Team",
+                "Hours"
+              ],
+              "rows": [
+                [
+                  "Build",
+                  "Web",
+                  30
+                ],
+                [
+                  "Build",
+                  "Mobile",
+                  20
+                ],
+                [
+                  "Test",
+                  "Web",
+                  15
+                ],
+                [
+                  "Test",
+                  "Data",
+                  10
+                ],
+                [
+                  "Docs",
+                  null,
+                  8
+                ]
+              ]
+            },
+            "mapping": {
+              "levels": [
+                "Team"
+              ]
+            },
+            "highlight": {
+              "categories": [
+                "Web"
+              ]
+            }
+          }
+        }
+      ]
     }
   ]
 }

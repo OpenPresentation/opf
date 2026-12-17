@@ -256,6 +256,8 @@ const CATEGORY_CHARTS: Readonly<Record<string, CategoryChartSpec>> = {
   '100pct-stacked-area': area('percentStacked'),
   // FR-07: a bullet chart's value axis is a horizontal bar chart's, over its measure, its targets and its bands.
   bullet: bar(true, 'clustered'),
+  // 0.38: a stock chart's value axis is a line chart's over its four series (open, high, low, close), without zero.
+  stock: line('standard'),
 };
 
 /**
@@ -382,7 +384,7 @@ export function chartValueAxis(chart: unknown, resolved: ResolvedChartData, geom
   if (!spec || !resolved.ok) return undefined;
   const { scale, width, height } = geometry;
   if (![width, height, scale].every(Number.isFinite) || width <= 0 || height <= 0 || scale <= 0) return undefined;
-  const series = resolved.columns.slice(1, id === 'bullet' ? 2 : undefined).map((_, offset) => ({ values: resolved.rows.map((row) => chartNumber(row[offset + 1])) }));
+  const series = resolved.columns.slice(1, id === 'bullet' ? 2 : id === 'stock' ? 5 : undefined).map((_, offset) => ({ values: resolved.rows.map((row) => chartNumber(row[offset + 1])) }));
   if (!series.length || !resolved.rows.length) return undefined;
   const percent = spec.grouping === 'percentStacked';
   let stacks: ReturnType<typeof stackCategoryValues>;
