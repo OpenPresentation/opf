@@ -1964,6 +1964,8 @@ const sidesBox = (outer: LayoutBox, own: Partial<SurfaceInsets>, fallback: Layou
 }));
 /** FR-14: `surface: none` (and `emphasis: false` before 0.38) and any surface but the emphasis surface keep a block out of the automatic emphasis rules. */
 const surfaceOptOut = (host: Record<string, unknown>): boolean => host.surface !== undefined && host.surface !== 'emphasis';
+/** DD-47: a picture on a card or a SurfaceStyle of its own takes the automatic picture track unbled, on its surface. */
+const trackSurface = (host: Record<string, unknown>): boolean => host.surface === 'card' || (host.surface !== null && typeof host.surface === 'object' && !Array.isArray(host.surface));
 /** LH-06: the text size of an automatic pill (a label), in reference pixels; the foot band asks for the prose size. */
 export const EMPHASIS_PILL_SIZE = 20;
 /** LH-06: the largest share of the body's height an automatic foot band or pill takes; a taller one is not drawn. */
@@ -7261,7 +7263,7 @@ function chartRecomposition(input: unknown, options: ComposeSlideOptions, result
 /**
  * LH-80, LH-49, automatic composition (no layout record, no promoted regions, no column count or weights of the slide's own):
  *  - LH-80: the slide's one picture block among other blocks (no placement of its own, no `contain` or `stretch` fit by the block or the
- *    design, no frame shape, no size of its own) takes a full-height track at the slide edge, cover-cropped (LH-84 focus) and bled: the start side when it is
+ *    design, no frame shape, no size and no emphasis surface of its own) takes a full-height track at the slide edge, cover-cropped (LH-84 focus) and bled: the start side when it is
  *    the first block, the end side otherwise (the top or bottom of a portrait canvas). The headings and the other blocks compose beside it
  *    in the slide's own mode. The track is 50, 45, 40 or 35% of the slide, of those whose crop keeps at least half of the picture's
  *    width or height (MEDIA_TRACK_MIN_KEPT): a wide picture takes a wide track or none. A track is a frame the engine chooses for the
@@ -7287,8 +7289,9 @@ function automaticTracks(input: unknown, options: ComposeSlideOptions, base: Sli
   const physical = (edge: ImageEdge): ImageEdge => base.direction === 'rtl' && (edge === 'left' || edge === 'right') ? (edge === 'left' ? 'right' : 'left') : edge;
   if (pictures.length === 1 && !leaf('video').length && !leaf('embed').length) {
     const index = pictures[0]!, host = record(blocks[index]), fit = (IMAGE_FITS as readonly unknown[]).includes(host.fit) ? host.fit : base.design.imageFit;
-    // FR-21: a sized picture keeps its size in its cell; it takes no track.
-    if (fit === 'contain' || fit === 'stretch' || host.aspectRatio !== undefined || blockSize(host) !== undefined || (host.shape !== undefined && host.shape !== 'rect' && host.shape !== 'roundRect')) return base;
+    // FR-21: a sized picture keeps its size in its cell; it takes no track. DD-47: one on the emphasis surface takes none either; one on a
+    // card or a SurfaceStyle of its own takes the track unbled (trackSurface).
+    if (fit === 'contain' || fit === 'stretch' || host.aspectRatio !== undefined || blockSize(host) !== undefined || host.surface === 'emphasis' || (host.shape !== undefined && host.shape !== 'rect' && host.shape !== 'roundRect')) return base;
     const edge: ImageEdge = landscape ? (index === 0 ? 'left' : 'right') : (index === 0 ? 'top' : 'bottom');
     const aspect = intrinsicImageAspect(host.image, record(options.presentation).assets);
     const kept = (size: number) => { const frame = landscape ? size * base.width / base.height : base.width / (size * base.height); return aspect ? Math.min(frame / aspect, aspect / frame) : 1; };
@@ -7745,17 +7748,17 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // whether or not the rule that draws it is on: it keeps its list size (fillLoneBlock grows a plain lone list past it), so the drawing's
   // guard compares like with like.
   const drawnLoneLists = new Set<string>();
-  // DD-45 with LH-137: whether check tiles may draw this list: the one predicate checkTiles and the lone list's growth (fillLoneBlock) share. It
+  // DD-45 with LH-137: whether check tiles may draw this list: the one predicate checkTiles and the lone list's growth (tileGrowth) share. It
   // holds when the slide is set apart on a dark surface of its own (its `design` sets a variant or background, and the
   // slide is dark; a deck that is dark throughout draws its lists as lists), the list has no marker of the design's own (`listBullet`), no
   // layout master and no surface, is a `bullets` or `items` list without numbering, a badge list, a step process or icons, and holds CHECK_TILE_MIN
   // to CHECK_TILE_MAX entries of one level without descriptions, each at most CHECK_TILE_MAX_CHARACTERS. It returns the entries, or undefined.
   // Whether the rule `check-tiles` is on is checkTiles' own question: the lone list's growth asks it whether or not the rule is on, as it does
   // for drawnLoneLists, so the guard's slide without the drawing rules (NO_DRAWING) sizes the list as the slide with the tiles does.
-  // Whether the tiles then fit is tileGrid's: a list the tiles may not draw keeps no size for them and grows as a list on any other slide does.
-  const checkTileList = (field: string, path: string, numbering: unknown, value: unknown, carded: boolean): ListValue[] | undefined => {
+  // Whether the tiles then fit is tileGrid's (see tileGrowth).
+  const checkTileList = (field: string, path: string, numbering: unknown, value: unknown): ListValue[] | undefined => {
     const own = record(slide.design);
-    if (options.darkBackground !== true || (own.variant === undefined && own.background === undefined) || listBullet !== undefined || (options as Record<symbol, unknown>)[LAYOUT_MASTER] === true || surface || carded) return undefined;
+    if (options.darkBackground !== true || (own.variant === undefined && own.background === undefined) || listBullet !== undefined || (options as Record<symbol, unknown>)[LAYOUT_MASTER] === true || surface) return undefined;
     if ((field !== 'bullets' && field !== 'items') || numbering !== undefined || isStepProcess(path) || badgeLists.has(path) || (field === 'items' && iconList(value, undefined))) return undefined;
     const values = Array.isArray(value) ? value as ListValue[] : [];
     const texts = values.map(entry => { const object = record(entry); return object.description !== undefined || (object.level ?? 0) !== 0 ? undefined : flatten(typeof entry === 'object' && !Array.isArray(entry) ? object.text : entry).trim(); });
@@ -7777,7 +7780,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const textWidth = tileWidth - 2 * pad - diameter - between;
       if (textWidth < 4 * size || tileHeight < diameter + 2 * pad) return undefined;
       const chips: NonNullable<ComposedSteps['chips']> = [], badges: ComposedStepBadge[] = [], fits: ComposedListColumn[] = [];
-      let lines = 0;
+      let lines = 0, total = 0;
       for (let index = 0; index < count; index++) {
         const row = Math.floor(index / columns), column = index % columns, inRow = Math.min(columns, count - row * columns);
         // A short last row is centered under the full rows.
@@ -7793,13 +7796,14 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         const own = fitList([values[index]!], box, size, size, entryOptions);
         if (own.overflow || own.fontSize < size - FONT_GRID_EPSILON || height > tileHeight - 2 * pad) return undefined;
         lines = Math.max(lines, ...own.listEntries.map(entry => entry.text.richLines.length));
+        total += own.listEntries.reduce((sum, entry) => sum + entry.text.richLines.length, 0);
         const text: ListFit = { ...own, listEntries: own.listEntries.map(entry => ({ ...entry, index, textPath, descriptionPath: `${path}.${index}.description` })) };
         chips.push({ path: textPath, box: { x, y, width: tileWidth, height: tileHeight }, radius: CARD_RADIUS * scale });
         fits.push({ box, start: index, end: index + 1, text });
         const cx = rtl ? x + tileWidth - pad - diameter / 2 : x + pad + diameter / 2, cy = y + tileHeight / 2;
         badges.push({ path: textPath, cx, cy, radius: diameter / 2, label: '', fontSize: size, baseline: cy + size * .35, check: checkMarkPoints(cx, cy, diameter) });
       }
-      return { chips, badges, fits, lines, height: rows * tileHeight + gap * (rows - 1) };
+      return { chips, badges, fits, lines, total, height: rows * tileHeight + gap * (rows - 1) };
     };
     let best: NonNullable<ReturnType<typeof tryShape>> | undefined;
     for (const columns of shapes) {
@@ -8084,7 +8088,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const spans = !automatic || (edge !== 'left' && edge !== 'right') || titleBeside(edge === 'left' ? area.left + band : area.left, edge === 'left' ? area.right : region.x);
     if (!spans) headingSpan ??= { left: area.left, right: area.right };
     if (edge === 'left') area.left += band; else if (edge === 'right') area.right = region.x; else if (edge === 'top') area.top += band; else area.bottom = region.y;
-    const placement: ComposedPlacement = { edge, size, inset: !automatic && record(value).inset === true, path: `${node.hostPath}.placement`, ...(automatic ? { automatic: true as const } : {}) };
+    const placement: ComposedPlacement = { edge, size, inset: automatic ? trackSurface(node.host) : record(value).inset === true, path: `${node.hostPath}.placement`, ...(automatic ? { automatic: true as const } : {}) };
     placed.push({ ...node, placement, region });
     if (!spans) underHeadings.push(placed[placed.length - 1]!);
   });
@@ -8207,8 +8211,29 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   for (const entry of underHeadings) entry.region = { ...entry.region, y: round(y), height: Math.max(scale, entry.region.y + entry.region.height - round(y)) };
   // Placed images follow the headings and precede the flowed body. A caption sits inside the band (inside the slide
   // padding for an inset placement), and the frame takes the rest of it.
+  const trackSurfaces: { item: ComposedItem; box: LayoutBox; surface: Record<string, unknown> }[] = [];
   for (const entry of placed) {
     const { host, hostPath, region, placement } = entry;
+    if (placement.automatic && placement.inset) {
+      // DD-47: a picture on a surface of its own takes the track's half unbled: the surface hugs the picture (contained at its own
+      // proportions) and its caption, inset as a card (or by its padding), in the middle of the half's content box (FR-14 Q7).
+      const content = { x: region.x + pad.left, y: region.y + pad.top, width: Math.max(scale, region.width - (pad.left + pad.right)), height: Math.max(scale, region.height - (pad.top + pad.bottom)) };
+      const side = Math.min(CARD_INSET * scale, Math.max(12 * scale, Math.min(content.width, content.height) / 16), content.width / 4, content.height / 4);
+      const ins = withSides(typeof host.surface === 'object' ? surfaceInsets(record(host.surface).padding, scale, rtl) ?? {} : {}, { top: Math.min(side, content.height / 10), bottom: Math.min(side, content.height / 10), left: side, right: side });
+      const captionOf = (box: LayoutBox) => host.caption === undefined ? undefined : layoutCaption(host.caption, roundBox(box), `${hostPath}.caption`, { ...annotationOptions, nameDetail: true });
+      const inner = insetBox(content, ins), probe = captionOf(inner), media = probe?.mediaBox ?? inner, band = inner.height - media.height;
+      const frame = composeImage(host, hostPath, media, media, { ...imageContext(undefined, 'top'), diagnostics: [] }).box;
+      const hug = { width: frame.width, height: Math.min(inner.height, frame.height + band) };
+      const box = roundBox({ x: inner.x + (inner.width - hug.width) / 2, y: inner.y + (inner.height - hug.height) / 2, ...hug }), caption = captionOf(box);
+      if (caption) diagnostics.push(...caption.diagnostics);
+      const image = composeImage(host, hostPath, box, caption?.mediaBox ?? box, imageContext(undefined, 'middle'));
+      const frameBox = roundBox({ x: box.x - ins.left, y: box.y - ins.top, width: box.width + ins.left + ins.right, height: box.height + ins.top + ins.bottom });
+      const item: ComposedItem = { path: `${hostPath}.image`, field: 'image', type: host.type ?? 'image', value: host.image, payload: imagePayload(host), box, image, frameBox,
+        textStyle: styleFor('image', `${hostPath}.image`), composition, alignment: alignmentFor('image'), ...(caption ? { caption } : {}) };
+      items.push(item);
+      if (typeof host.surface === 'object') trackSurfaces.push({ item, box: frameBox, surface: record(host.surface) });
+      continue;
+    }
     let frameArea: LayoutBox = placement.inset ? { x: region.x + pad.left, y: region.y + pad.top, width: Math.max(scale, region.width - (pad.left + pad.right)), height: Math.max(scale, region.height - (pad.top + pad.bottom)) } : { ...region };
     const caption = host.caption !== undefined && entry.block !== undefined ? layoutCaption(host.caption, roundBox(frameArea), `${hostPath}.caption`, { ...annotationOptions, nameDetail: true }) : undefined;
     if (caption) { frameArea = caption.mediaBox; diagnostics.push(...caption.diagnostics); }
@@ -8640,6 +8665,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     blockSurfaces[at]!.box = { x, y, width: Math.max(own.x + own.width, box.x + box.width) - x, height: Math.max(own.y + own.height, box.y + box.height) - y };
     return at;
   };
+  for (const { item, box, surface } of trackSurfaces) item.blockSurface = surfaceEntry(item.path.slice(0, -'.image'.length), box, surfaceStyle(surface));
   // LH-131: a featured set's cell (featured or not) in a design with cards is inset as its blocks' own cards were (the smallest card
   // inset, 12 px), so one card around the cell never leaves a block less room than its own card did; any other carded group, payloadBox's.
   const featuredCell = (node: Pending): boolean => node.cardCell === true || (featuredPath !== undefined && node.emphasis === featuredPath);
@@ -10507,12 +10533,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     try { lone = fillLoneBlock(node, cell, settings, cards); } finally { avatarQuotes.delete(node); }
     return measureQuote(node, payloadBox(cell, cards), settings).photo?.focus ? cell : lone;
   };
-  // DD-45: whether the lone list `node`, at `size` in `cell`, is drawn as check tiles (checkTiles), which keep that size: check tiles may draw it
-  // (checkTileList) and its tiles fit at the size (tileGrid). A list they may not draw, or whose entries do not fit their tiles, is drawn as a
-  // list and grows as a lone list on any other slide does.
-  const tilesKeepSize = (node: Pending, size: number, cell: LayoutBox): boolean => {
-    const values = checkTileList(node.field, node.path, node.payload.numbering, node.value, node.emphasis !== undefined && node.emphasis === chosenEmphasis);
-    return values !== undefined && tileGrid(node.field, node.path, values, size, cell) !== undefined;
+  // DD-45: the size check tiles may grow to with a lone list. A list check tiles draw (checkTileList, and its tiles fit at `base`, the size they
+  // had before: tileGrid) lets the tiles grow with the list while they draw in no more text lines in total than at `base`; this returns that test
+  // for a size, or undefined when the tiles do not draw the list (it then grows as a list does on any slide).
+  const tileGrowth = (node: Pending, base: number, cell: LayoutBox): ((size: number) => boolean) | undefined => {
+    const values = node.emphasis !== undefined && node.emphasis === chosenEmphasis ? undefined : checkTileList(node.field, node.path, node.payload.numbering, node.value);
+    const own = values && tileGrid(node.field, node.path, values, base, cell);
+    return values && own ? size => (tileGrid(node.field, node.path, values, size, cell)?.total ?? Infinity) <= own.total : undefined;
   };
   const fillLoneBlock = (node: Pending, cell: LayoutBox, settings: Composition, cards: boolean): LayoutBox | undefined => {
     // Decided once: the block is then placed in the cell this returns.
@@ -10618,8 +10645,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // GRID_GROW), while it fits at the step, fills at most LONE_TARGET of the cell and every entry stays on one line: two short points no
       // longer sit at list size in an empty body beside the display size of the same words written as one text. A list that is or may be
       // drawn keeps its drawing and its size: ruled rows or entries with descriptions (LH-133), badges, icons, a region's arrangement, or
-      // check tiles (tilesKeepSize: only a list whose tiles fit, DD-45).
-      if (node.field !== 'text' && !ruled && !(Array.isArray(node.value) && node.value.some(entry => (node.payload.numbering === undefined && resolvedIcon(record(entry).icon) !== undefined) || record(entry).description !== undefined)) && !badgeLists.has(node.path) && !drawnLoneLists.has(node.path) && chosen !== undefined && !tilesKeepSize(node, chosen, inner) && best < LONE_FILL * inner.height) {
+      // check tiles, which grow with the list while their text takes no more lines than at the list size (tileGrowth, DD-45).
+      if (node.field !== 'text' && !ruled && !(Array.isArray(node.value) && node.value.some(entry => (node.payload.numbering === undefined && resolvedIcon(record(entry).icon) !== undefined) || record(entry).description !== undefined)) && !badgeLists.has(node.path) && !drawnLoneLists.has(node.path) && chosen !== undefined && best < LONE_FILL * inner.height) {
         const lines = (size: number) => fitLines(fitContent(node.field, node.value, contentText(node.field, node.value) ?? '', { ...inner, width: proseMeasure(node, inner.width).width }, size, floor, node.path, node.payload.numbering));
         // The cap by the list's first-level entries (SPARSE_LIST_DISPLAY): one to three up to the compact display size, four or five a step
         // of the type scale lower, six or more none past the list display size.
@@ -10628,10 +10655,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         // Every entry stays on one line (a list that wraps at the larger size, or already wraps, keeps today's size).
         const oneLine = Array.isArray(node.value) ? node.value.length : 0;
         let size = chosen, further: number | undefined;
+        const tilesAllow = tileGrowth(node, chosen, inner);
         for (;;) {
           if (lines(size) > oneLine) break;
           const step = scaleAbove(size, settings.minFontSizePx ?? 16);
-          if (step <= display + 1e-9 || step > sparseCap * scale + 1e-9 || step > capOf(settings) + FONT_GRID_EPSILON) break;
+          if (step <= display + 1e-9 || step > sparseCap * scale + 1e-9 || step > capOf(settings) + FONT_GRID_EPSILON || (tilesAllow && !tilesAllow(step))) break;
           proseGrowth.set(node, step);
           const height = plainNeed(), measure = proseMeasure(node, inner.width);
           const fit = fitContent(node.field, node.value, contentText(node.field, node.value) ?? '', { ...inner, width: measure.width }, step, floor, node.path, node.payload.numbering);
@@ -13344,12 +13372,15 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const body = items.filter(item => !headings.has(item.field));
     const item = body.length === 1 ? body[0]! : undefined;
     if (!item || item.listColumns || item.caption || item.frameBox || !item.text || !('listEntries' in item.text)) return undefined;
-    const values = checkTileList(item.field, item.path, item.payload.numbering, item.value, false);
+    const values = checkTileList(item.field, item.path, item.payload.numbering, item.value);
     if (!values) return undefined;
-    const fit = item.text as ListFit, size = fit.fontSize;
+    // DD-45: the tiles take the size the list has grown to (tileGrowth stopped its growth where the tiles would take more lines), else the size
+    // they had, the list's display size: check tiles grow with the slide only while their text takes no more lines than at that size.
+    const fit = item.text as ListFit;
     const area = (useTemplate && item.region !== undefined ? templateRegions.find(region => region.name === item.region)?.box : undefined) ?? contentBox;
-    const best = tileGrid(item.field, item.path, values, size, area);
-    if (!best) return undefined;
+    const base = Math.min(fit.fontSize, LONE_DISPLAY_SIZES.list * scale), own = tileGrid(item.field, item.path, values, base, area);
+    if (!own) return undefined;
+    const grown = fit.fontSize > base + 1e-6 ? tileGrid(item.field, item.path, values, fit.fontSize, area) : undefined, size = grown && grown.total <= own.total ? fit.fontSize : base, best = size === base ? own : grown!;
     const { chips, badges, fits } = best;
     fire('check-tiles');
     item.listColumns = fits;
