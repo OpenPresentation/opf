@@ -8,8 +8,8 @@ import { composeSlide } from '../dist/composition.js';
 
 const PICTURE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 const layout = (direction, mediaFirst, size) => {
-  const media = { name: 'media', size, accepts: ['image'], anchor: 'bottom', max: 1 };
-  const title = { name: 'title', size: Math.round((1 - size) * 100) / 100, anchor: 'top' };
+  const media = { name: 'media', size, accepts: ['image'], anchor: { y: 'bottom' }, max: 1 };
+  const title = { name: 'title', size: Math.round((1 - size) * 100) / 100, anchor: { y: 'top' } };
   return { direction, regions: mediaFirst ? [media, title] : [title, media], design: { titleAlignment: 'center', imageFit: 'contain' } };
 };
 const slide = { title: 'Harbor lights guide the late ferry home', blocks: [{ image: PICTURE }] };

@@ -474,7 +474,9 @@
           "regions": [
             {
               "name": "title",
-              "anchor": "bottom",
+              "anchor": {
+                "y": "bottom"
+              },
               "rule": true
             },
             {
@@ -512,7 +514,9 @@
               ],
               "flow": "column",
               "arrangement": "numbered",
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             }
           ],
           "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
@@ -530,7 +534,9 @@
             "surface": "card"
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": {
+            "y": "middle"
+          },
           "regions": [
             {
               "name": "title"
@@ -587,7 +593,9 @@
                   ],
                   "role": "supporting",
                   "flow": "column",
-                  "anchor": "middle"
+                  "anchor": {
+                    "y": "middle"
+                  }
                 }
               ]
             }
@@ -641,7 +649,9 @@
             {
               "name": "title",
               "size": 1,
-              "anchor": "bottom",
+              "anchor": {
+                "y": "bottom"
+              },
               "rule": true
             }
           ],
@@ -661,7 +671,9 @@
             "listBullet": "none"
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": {
+            "y": "middle"
+          },
           "regions": [
             {
               "name": "title"
@@ -693,7 +705,9 @@
             "variant": "surface"
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": {
+            "y": "middle"
+          },
           "regions": [
             {
               "name": "title"
@@ -756,7 +770,9 @@
             {
               "name": "title",
               "size": 3,
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             },
             {
               "name": "body",
@@ -766,7 +782,9 @@
                 "group"
               ],
               "flow": "column",
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             }
           ],
           "description": "Say what the numbers mean in a start column and set the numbers beside it, one under another at the same start edge. Use two to four numbers, each with a label.",
@@ -822,7 +840,9 @@
             "variant": "brand"
           },
           "direction": "column",
-          "anchor": "bottom",
+          "anchor": {
+            "y": "bottom"
+          },
           "regions": [
             {
               "name": "title",

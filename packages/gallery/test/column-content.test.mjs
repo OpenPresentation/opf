@@ -71,6 +71,6 @@ test('media regions that were centered keep their look: image-beside and logos a
   for (const [id, name] of [['image-beside', 'media'], ['logos', 'body']]) {
     const region = id === 'logos' ? gallery.layouts[id].regions[1] : gallery.layouts[id].regions[1].regions.find((entry) => entry.name === name);
     assert.equal(region.name, name);
-    assert.equal(region.anchor, 'middle', id);
+    assert.deepEqual(region.anchor, { y: 'middle' }, id);
   }
 });

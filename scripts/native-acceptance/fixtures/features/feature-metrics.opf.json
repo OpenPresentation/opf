@@ -72,7 +72,7 @@
               ],
               "role": "primary",
               "flow": "grid",
-              "anchor": "middle"
+              "anchor": { "y": "middle" }
             },
             {
               "name": "note",

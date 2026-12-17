@@ -20,9 +20,17 @@
 // catalog and the SVGs are unchanged.
 // DD-07b re-pinned the two `.pptx-default` digests (the exports without a catalog): `studio` resolves nowhere there, so they draw on the
 // engine defaults, which are studio's drawing fields now. The four drawn with the gallery registered are unchanged.
+// FR-15 anchor re-pinned the same two: the 16 layout records that wrote a string anchor now write { y: ... }, so their
+// ppt/tags/opfLayout<n>.xml parts (the record and its hash) differ and no other part does; the rest are unchanged. Re-pinned again after
+// merging main into FR-15 (2026-12-16): DD-09's six new records wrote string anchors too and are { y: ... } now. Re-pinned once more after
+// merging main's FR-14 into FR-15 (2026-12-16): the layout records carry both FR-14's design.surface and FR-15's { y: ... } anchors, so
+// their opfLayout tag parts differ from either side's pin.
 // FR-17 re-pinned the two catalog exports (the standing 0.38.0 reseal yes, lead 2026-12-16, vetoable by the owner): the layout tags store a
 // record's current key form (`align`), so only eleven ppt/tags/opfLayout*.xml parts differ, in their stored record hash (compared part by
 // part with the export of origin/main bf894c8a7: metrics 4697d116..., rtl 8faf0fcb...); the exports without a catalog and the SVGs are unchanged.
+// Re-pinned after merging main's FR-17, DD-45 and DD-47 into FR-15 (2026-12-16): the layout records carry both FR-17's align and FR-15's
+// { y: ... } anchors, so 22 ppt/tags/opfLayout*.xml parts of each catalog export differ from main's, in their stored record hash only
+// (compared part by part with the export of origin/main 306272bd4: metrics 66a0c25b..., rtl 6bb7b9b0...); the rest are unchanged.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {gallery} from '@openpresentation/gallery';
@@ -31,10 +39,10 @@ import {toPptx} from '../dist/index.js';
 import {metricsDeck} from './helpers/metrics-deck.mjs';
 
 const BEFORE = {
-  'metrics.pptx': '66a0c25bc0694b79861f9b22e1f30c2c65e6584c1cd81e79988288b3e05dbf33',
+  'metrics.pptx': '06f593d46badeff167051dfd3b1642ea98f95e50cb42b2cc1fbe881112e38cab',
   'metrics.pptx-default': '3eb378e8f7c6ecb0bb08d4c5d7227612085f8c8cd9e534aea4d27c303ccd0222',
   'metrics.svg': 'c01d7d6eaaefa1e9108b55bba39bf3db6b5091d70ba6ac9ff03467c024caa1da',
-  'rtl.pptx': '6bb7b9b044c9fab83d98ddb9d0c38f44699bdd5dc208149d97899e29b68e568e',
+  'rtl.pptx': 'da15434f46aa4d03a0e8d463bffca2f452fcceee89e785ce77b5f5c6760bebb0',
   'rtl.pptx-default': '5e7b5cb011a359507550b9966521f2ad35b660e6eaa2261a2cae5e2ac63036a1',
   'rtl.svg': 'e1a9bb3661acee3a1fb673227de1792f5ae31b86ce29a5f399470a4398b9bacb',
 };

@@ -173,7 +173,7 @@ assert.equal(three.blocks, undefined);
 const cm = (value, edge) => round(value / 2.54 / edge);
 const [draft, review, polyline, connector, label, bent, loose, ...rest] = three.shapes;
 assert.deepEqual(rest, []);
-assert.deepEqual(draft, {id: 'odp-3-a', x: cm(1, 10), y: cm(5, 5.625), width: cm(4, 10), height: cm(2, 5.625), shape: 'rect', fill: '#CCD6FF', stroke: {color: '#000000'}, text: 'Draft', anchor: 'top'});
+assert.deepEqual(draft, {id: 'odp-3-a', x: cm(1, 10), y: cm(5, 5.625), width: cm(4, 10), height: cm(2, 5.625), shape: 'rect', fill: '#CCD6FF', stroke: {color: '#000000'}, text: 'Draft', verticalAlign: 'top'});
 assert.equal(review.id, 'odp-3-b');
 assert.deepEqual(polyline.path, {d: 'M0 0 L2000 0 L2000 2000', viewBox: '0 0 2000 2000'});
 assert.deepEqual([polyline.fill, polyline.stroke], ['none', {color: '#3465A4', end: {type: 'triangle'}}]);

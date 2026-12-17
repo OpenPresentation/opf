@@ -171,16 +171,16 @@ describe('the template rules (opf/layout-template, opf/layout-region)', () => {
   test('anchor is inherited from the record and from a split by body regions only, and a region keeps its own', () => {
     const template = layoutTemplate({
       name: 'x',
-      anchor: 'middle',
+      anchor: { y: 'middle' },
       regions: [
         { name: 'title' },
         { name: 'a', accepts: ['text'] },
-        { direction: 'row', anchor: 'bottom', regions: [{ name: 'b', accepts: ['text'] }, { name: 'c', accepts: ['text'], anchor: 'top' }] },
+        { direction: 'row', anchor: { y: 'bottom' }, regions: [{ name: 'b', accepts: ['text'] }, { name: 'c', accepts: ['text'], anchor: { y: 'top' } }] },
       ],
     });
     assert.deepEqual(template.regions.map((region) => [region.name, region.anchor]), [['a', 'middle'], ['b', 'bottom'], ['c', 'top']]);
     assert.equal('anchor' in template.areas[0], false, 'a heading region has no anchor');
-    assert.deepEqual(layoutStructure({ name: 'x', anchor: 'middle', regions: [{ name: 'title' }, { name: 'a', accepts: ['text'] }] }), 'title, a (auto: text)');
+    assert.deepEqual(layoutStructure({ name: 'x', anchor: { y: 'middle' }, regions: [{ name: 'title' }, { name: 'a', accepts: ['text'] }] }), 'title, a (auto: text)');
   });
 
   test('the sizes: siblings share their parent in proportion, the cuts of different rows align, auto stays auto', () => {

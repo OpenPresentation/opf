@@ -572,6 +572,24 @@ const numberingStartIgnored: RuleText = (_finding, _context, helpers) => {
   };
 };
 
+// FR-15: an anchor, distribute or tracks that has no effect where it is written; each names the key that would work.
+const anchorIgnored: RuleText = (finding) => {
+  const which = params(finding).case;
+  if (which === "placement") return { message: `${code("anchor")} has no effect on a picture with ${code("placement")}, which bleeds it to a slide edge outside the cells.`, next: `remove ${code("placement")} to place the picture in its cell, or remove ${code("anchor")}.` };
+  // Found by composition (anchor.x on a block that keeps its cell's width, anchor.y on one that fills its height, a shape whose box fills its
+  // cell, a block that shares a region): the message names the block, its first sentence says what is ignored and the rest what to do.
+  const [first, ...rest] = finding.message.split(/(?<=\.) /u);
+  const next = rest.join(" ");
+  return { message: first ?? finding.message, next: next ? `${next.charAt(0).toLowerCase()}${next.slice(1)}` : `remove the anchor, or give the block a cell of its own.` };
+};
+const distributeIgnored: RuleText = (finding) => params(finding).case === "weights"
+  ? { message: `${code("distribute")} has no effect in a column with ${code("weights")}: the weights set the heights.`, next: `remove ${code("weights")} to let ${code("distribute")} place the height left over, or remove ${code("distribute")}.` }
+  : { message: `${code("distribute")} has no effect in a grid of several rows and columns: the grid keeps its cells.`, next: `use ${code("mode: column")} or ${code("mode: row")} to distribute the blocks, or remove ${code("distribute")}.` };
+const tracksIgnored: RuleText = () => ({
+  message: `${code("tracks: shared")} has no effect without child groups: it lines up the blocks of groups side by side.`,
+  next: `put each card's blocks in a group (a block with ${code("blocks")}), or remove ${code("tracks")}.`,
+});
+
 const slideSizeOutOfRange: RuleText = (finding) => {
   const { widthInches, heightInches } = params(finding);
   const size = typeof widthInches === "number" && typeof heightInches === "number" ? `A ${widthInches}×${heightInches} in slide` : "This slide size";
@@ -890,6 +908,9 @@ export const FORMAT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/variable-unfilled": variableUnfilled,
   "opf/run-color-unrecognized": runColorUnrecognized,
   "opf/numbering-start-ignored": numberingStartIgnored,
+  "opf/anchor-ignored": anchorIgnored,
+  "opf/distribute-ignored": distributeIgnored,
+  "opf/tracks-ignored": tracksIgnored,
   "opf/slide-size-out-of-range": slideSizeOutOfRange,
   "opf/undeclared-catalog": undeclaredCatalog,
   "opf/asset-reference": assetReference,

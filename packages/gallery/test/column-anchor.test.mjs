@@ -23,8 +23,8 @@ const CASES = {
 
 for (const [id, columns] of [['two-column', 2], ['three-column', 3]]) {
   test(`${id}: the record anchors its columns in the middle, not at the foot`, () => {
-    assert.equal(gallery.layouts[id].anchor, 'middle');
-    for (const region of gallery.layouts[id].regions.flatMap((entry) => entry.regions ?? [])) assert.ok(!region.anchor || region.anchor === 'middle', region.name);
+    assert.deepEqual(gallery.layouts[id].anchor, { y: 'middle' });
+    for (const region of gallery.layouts[id].regions.flatMap((entry) => entry.regions ?? [])) assert.ok(!region.anchor || region.anchor.y === 'middle', region.name);
   });
   for (const [name, blocks] of Object.entries(CASES)) {
     test(`${id}: ${name} sits in the middle of its box, none at the foot`, () => {
