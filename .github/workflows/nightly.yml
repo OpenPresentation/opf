@@ -670,7 +670,7 @@ jobs:
   # runner exits 0 whatever it finds (its summary is the job summary, its results the artifact), continue-on-error keeps an
   # infrastructure fault from failing the run or a release, and the report ignores it. Promotion is `--fail-on-defect` here and
   # dropping continue-on-error and the ignore. The release gate passes libreoffice: false: a report-only leg cannot stop a release,
-  # so the gate skips its 45 minutes and its LibreOffice download. The scheduled run (which has no inputs), a dispatch and full-ci
+  # so the gate skips its time and its LibreOffice download. The scheduled run (which has no inputs), a dispatch and full-ci
   # (both default to true) still run it. The comparison is with true on purpose: a missing input is null, and null == false.
   libreoffice:
     name: LibreOffice qualification (experimental)
@@ -678,7 +678,11 @@ jobs:
     runs-on: ubuntu-24.04
     container: mcr.microsoft.com/playwright:v1.65.0-noble@sha256:6e3fb709361521eb27161606e6da6d2674e5e89fa16516cb37d6fdd91372273d
     continue-on-error: true
-    timeout-minutes: 45
+    # 60 minutes (was 45; 2026-12-17). The 2026-12-15 nightly passed in 41.5 minutes (build 15.9, LibreOffice 23.9); the
+    # 2026-12-16 nightly and a full-ci run of opf#1705 hit 45 with the build at 22-23 minutes, and the rerun passed in 35. The same
+    # 88 decks took about 1.46 times as long to build in CI, but the export timed locally at both commits was not slower, so the
+    # cause is runner variance, not the engine. 60 keeps the measured worst case (build 23 + LibreOffice 24) with room.
+    timeout-minutes: 60
     env:
       OPF_LIBREOFFICE_IMAGE: mcr.microsoft.com/playwright:v1.65.0-noble@sha256:6e3fb709361521eb27161606e6da6d2674e5e89fa16516cb37d6fdd91372273d
     defaults:
