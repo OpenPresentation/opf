@@ -76,6 +76,7 @@ import {nativeBackgroundFill, nativeImageBackgroundFill, nativePatternPreset, re
 import {importBackground, readSlideTheme} from './background-import.js';
 import {chartHighlightPlan, applyChartHighlight} from './chart-highlight.js';
 import {applyBubbleOpacity, applyPointNameLabels} from './chart-xy.js';
+import {applyChartErrorBars, applyChartOffset, designerErrorColor, readNativeErrorBars, readNativeOffset} from './chart-error-bars.js';
 import {joinPointSeries, splitPointSeries, writePointSeriesWorkbook} from './chart-point-series.js';
 import {orderChartSeries} from './chart-order.js';
 import {lineXml, linkShapeBlocks, shapeBlockRecord, writeShapeBlocks} from './shape-blocks.js';
@@ -94,6 +95,7 @@ import {
   chartCircleSquare, chartNumberLanguage, chartPlotInset, horizontalBarPlot, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, languageInEffect, quoteLanguage, resolveChartColors, resolveReference, resolveScriptFonts, resolveTextStyle, shapeTextColor, textColorForFill, textWidthMeasurer, timelineMarkerShapes, timelineTextColor, tokenizeCode, tableHighlightColor, tableHeaderColor, TABLE_CELL_PADDING, chartWaterfallColors, hairlineColor
 } from "@openpresentation/opf/composition";
 import { chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_GAP_WIDTH, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX } from "@openpresentation/opf/composition";
+import { chartErrorBarColor, chartErrorBarsSupported, chartOffsetSupported } from "@openpresentation/opf/composition";
 import { bandPlan, bandChartType, bandAxisOptions, applyChartBands, applyBulletTarget, readNativeBands } from "./chart-bands.js";
 import { colorContext, resolveColorRefValue, resolveExportColor, resolveVariableColors } from "./color-ref.js";
 import PptxGenJS from "../vendor/pptxgenjs/pptxgen.es.js";
@@ -2222,7 +2224,10 @@ function chartFromRelationship(entries, slidePath, relationships, relId, report,
     // It imports as `false`; settleDefaultLabels (after the whole deck is read) drops the `false` where the next export would draw no labels without it.
     return read && !marked && !direct && read.dataLabels === undefined && DEFAULT_LABEL_TYPES.has(read.type) && !showsNativeLabels(plotArea) ? {...read, dataLabels: false} : read;
   };
-  if (xyChart) return withOptions(scatterFromSeries(entries, relationship.path, series, budget, cachePath, {codes: valueCodes, xCode, report, type: chartNode.type}));
+  if (xyChart) {
+    const read = withOptions(scatterFromSeries(entries, relationship.path, series, budget, cachePath, {codes: valueCodes, xCode, report, type: chartNode.type}));
+    return read ? withNativeErrorBarsAndOffset(read, series, {xy: true, report}) : read;
+  }
   const labels = cachedValues(series[0]?.["c:cat"], cachePath(0, 'c:cat'), budget);
   const names = series.map((entry, index) => firstCachedValue(entry?.["c:tx"], cachePath(index, 'c:tx'), budget) ?? `Series ${index + 1}`);
   if(mixed||coalesced)for(let index=1;index<series.length;index++){
@@ -2264,7 +2269,62 @@ function chartFromRelationship(entries, slidePath, relationships, relId, report,
     },
     ...(comboSeries ? comboFields(comboSeries, names, report) : {})
   });
-  return read ? withNativeBands(read, banded, report) : read;
+  const extended = read && !comboSeries ? withNativeErrorBarsAndOffset(read, series, {xy: false, group: chartNode.node, legend: nativeLegend, report}) : read;
+  return extended ? withNativeBands(extended, banded, report) : extended;
+}
+
+/**
+ * 0.38: chart.errorBars and mapping.offset as the part holds them (src/chart-error-bars.js). The offset is the first series of a stacked
+ * group with no fill, no line and a deleted legend entry. Each series' c:errBars become an entry: a fixed or percentage amount as written,
+ * custom lengths as a column of the data (one per side when the sides differ), named after the series. A recorded chart whose caches are
+ * unchanged is restored from its record instead.
+ */
+function withNativeErrorBarsAndOffset(chart, series, {xy, group, legend, report}) {
+  let next = chart;
+  const first = xy ? 2 : 1;
+  const names = next.data.columns.map((column) => dataColumnName(column));
+  let offsetName;
+  if (!xy && chartOffsetSupported(next.type)) {
+    offsetName = readNativeOffset(group, legend, names.slice(first));
+    if (offsetName !== undefined) next = {...next, mapping: {...(next.mapping ?? {}), offset: offsetName}};
+  }
+  if (!chartErrorBarsSupported(next.type) || !series.some((ser) => ser?.['c:errBars'] !== undefined)) return next;
+  const columns = [...next.data.columns], rows = next.data.rows.map((row) => [...row]);
+  const taken = new Set(names);
+  // A bubble chart's size is its last column (core's default), so the error columns go before it.
+  const insertAt = next.type === 'bubble' && columns.length > first + series.length ? columns.length - 1 : columns.length;
+  const added = [];
+  const unique = (base) => { let name = base, n = 2; while (taken.has(name)) name = `${base} (${n++})`; taken.add(name); return name; };
+  const column = (label, values) => { const name = unique(label); added.push({name, values}); return {column: name}; };
+  const entries = [];
+  series.forEach((ser, index) => {
+    const name = names[first + index];
+    if (name === undefined || name === offsetName) return;
+    for (const {entry, columns: amounts, type} of readNativeErrorBars(ser, {xy, report})) {
+      let plus = entry.plus, minus = entry.minus;
+      if (amounts.plus || amounts.minus) {
+        const same = amounts.plus && amounts.minus && amounts.plus.length === amounts.minus.length && amounts.plus.every((value, row) => value === amounts.minus[row]);
+        if (amounts.plus && amounts.minus && !same) { plus = column(`${name} error plus`, amounts.plus); minus = column(`${name} error minus`, amounts.minus); }
+        else {
+          const amount = column(`${name} error`, amounts.plus ?? amounts.minus);
+          if (type === 'both') plus = amount;
+          else if (type === 'plus') { plus = amount; minus = 0; }
+          else { plus = 0; minus = amount; }
+        }
+      }
+      const defaultSeries = names.slice(first).find((candidate) => candidate !== offsetName);
+      entries.push({...(name !== defaultSeries ? {series: name} : {}), ...(entry.direction ? {direction: entry.direction} : {}), ...(plus !== undefined ? {plus} : {}), ...(minus !== undefined ? {minus} : {}),
+        ...(entry.endCap === false ? {endCap: false} : {}), ...(entry.width !== undefined ? {width: entry.width} : {}), ...(entry.color !== undefined ? {color: entry.color} : {})});
+    }
+  });
+  if (!entries.length) return next;
+  if (entries.length > 8) report?.({option: 'errorBars', message: `The chart has ${entries.length} native error bar sets; OPF keeps 8, so the first 8 are imported.`});
+  if (added.length) {
+    columns.splice(insertAt, 0, ...added.map((entry) => entry.name));
+    rows.forEach((row, index) => row.splice(insertAt, 0, ...added.map((entry) => entry.values[index] ?? null)));
+    next = {...next, data: {...next.data, columns, rows}};
+  }
+  return {...next, errorBars: entries.slice(0, 8)};
 }
 
 // FR-07: the bands and a bullet chart's target as the part now holds them (readNativeBands): a horizontal bar chart with a target scatter is a
@@ -4490,12 +4550,34 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   const highlightColorRef = typeof chart.highlight?.color === 'string' ? chart.highlight.color.trim() : undefined;
   // FR-20: a column or bar chart of one series colored by category (chart.colorBy): one color per bar, c:varyColors with a c:dPt each, and no derived emphasis.
   const colorByCategory = chartOptions.colorBy === 'category' && !chartData.chartex && !chartData.combo && chartData.type === 'bar' && chartData.series.length === 1;
-  const highlight = chartData.chartex ? undefined : chartHighlightPlan({options: chartOptions, data: chartData.resolved, kind: chartTargetFor(chart.type)?.kind, panelFill, labelColor: markLabelColor, primary: `#${context.colors.accent}`, ...(bandMuted && !highlightAuthored.mutedColor ? {muted: bandMuted} : {}), authored: highlightAuthored,
-    schemeFor: hex => highlightAuthored.color ? (highlightColorRef && /^[A-Za-z]/.test(highlightColorRef) && normalizeHex(hex) === normalizeHex(highlightAuthored.color) ? schemeColorValue(highlightColorRef, hex, context) : undefined) : schemeColorValue('primary', hex, context)})
+  const highlightPlan = chartData.chartex ? undefined : chartHighlightPlan({options: chartOptions, data: chartData.resolved, kind: chartTargetFor(chart.type)?.kind, panelFill, labelColor: markLabelColor, primary: `#${context.colors.accent}`, ...(bandMuted && !highlightAuthored.mutedColor ? {muted: bandMuted} : {}), authored: highlightAuthored,
+    schemeFor: hex => highlightAuthored.color ? (highlightColorRef && /^[A-Za-z]/.test(highlightColorRef) && normalizeHex(hex) === normalizeHex(highlightAuthored.color) ? schemeColorValue(highlightColorRef, hex, context) : undefined) : schemeColorValue('primary', hex, context)});
+  const highlight = highlightPlan
     ?? (colorByCategory ? undefined : chartFocusPlan({layer, data: chartData.resolved, kind: chartTargetFor(chart.type)?.kind, panelFill, labelColor: markLabelColor, strong: strongPalette}) ?? chartEmphasisPlan({layer, data: chartData.resolved, panelFill, palette, strong: strongPalette, schemes: paletteSchemes}));
   if (colorByCategory && !highlight) context.chartHeadings.get(objectName).colorBy = 'category';
   context.chartPalettes.set(objectName,highlight ? highlight.seriesFills : palette);
   if (highlight) context.chartHeadings.get(objectName).highlight = highlight;
+  // 0.38: chart.errorBars (src/chart-error-bars.js), each entry's color: as written (a theme color stays one); else, with an authored
+  // highlight, the accent for a highlighted series and the muted color for the rest; else core's chartErrorBarColor, the chart designer's
+  // gray (the theme's text color with lumMod 33508 and lumOff 66492) on a light chart, as the preview draws them.
+  if (chartData.errorBars) {
+    const literal = (hex) => { const value = normalizeHex(hex); return value.length === 8 ? `<a:srgbClr val="${value.slice(0, 6)}"><a:alpha val="${Math.round(parseInt(value.slice(6), 16) / 255 * 100000)}"/></a:srgbClr>` : `<a:srgbClr val="${value.slice(0, 6)}"/>`; };
+    const colors = chartData.errorBars.map((bar) => {
+      if (bar.color !== undefined) {
+        const hex = resolveChartColors([bar.color], context.colorScheme, colorContext)[0];
+        if (hex) {
+          const reference = typeof bar.color === 'string' && /^[A-Za-z]/.test(bar.color.trim()) && normalizeHex(hex).length === 6 ? schemeColorValue(bar.color.trim(), hex, context) : undefined;
+          return reference ? `<a:schemeClr val="${reference}"/>` : literal(hex);
+        }
+      }
+      if (highlightPlan) return highlightPlan.seriesColor(bar.series).xml;
+      const gray = chartErrorBarColor(panelFill, `#${context.colors.text}`);
+      const slot = gray.designer ? schemeColorValue('text', `#${normalizeHex(context.colors.text).slice(0, 6)}`, context) : undefined;
+      return slot ? designerErrorColor(slot) : literal(gray.hex);
+    });
+    context.chartHeadings.get(objectName).errorBars = {bars: chartData.errorBars, xy: chartData.spec.family === 'xy', colors};
+  }
+  if (chartData.offset) context.chartHeadings.get(objectName).offset = true;
   // LH-105: each series named at its line end in its color (the highlight's, else full strength) made legible as text, as the preview does.
   if (layer?.endLabels) {
     const fills = highlight ? highlight.seriesFills : strongPalette;
@@ -6359,6 +6441,13 @@ function toPptxChartData(chart, chartexMode = 'auto', presentation, path = 'char
     codes = [undefined, ...codes];
     if (plan.fallback !== 'scatter-by-position') adaptations.push({adaptation: "row-numbers", message: `The scatter chart has no X column (a point label column and one value column), so its ${data.rows.length} values are plotted against their row numbers.`});
   }
+  // 0.38: mapping.offset (core resolveChartData offset, stacked column, bar and area only) is written as a series after the plotted ones,
+  // which the finished part moves to the bottom of the stack with no fill, line, labels or legend entry (src/chart-error-bars.js).
+  const offset = resolvedData.offset && spec.family !== 'xy' && (spec.pptx === 'bar' || spec.pptx === 'area') ? resolvedData.offset : undefined;
+  if (offset) {
+    series = [...series, {name: offset.column, labels, values: offset.values}];
+    codes = [...codes, offset.format === undefined ? undefined : excelCode(offset.format)];
+  }
   // A scatter chart's first series is its X values (PptxGenJS writes one c:ser per Y series, each with c:xVal).
   const formats = spec.family === 'xy' ? {series: codes.slice(1), x: codes[0]} : {series: codes};
   const plottedSeries = spec.family === 'xy' ? series.slice(1) : series;
@@ -6369,7 +6458,8 @@ function toPptxChartData(chart, chartexMode = 'auto', presentation, path = 'char
   if (sizes) series = series.map((entry, index) => index === 0 ? entry : {...entry, sizes});
   // 0.38: a bubble or connected scatter names its points (the category column) in its labels; src/chart-xy.js writes them as text.
   const xy = spec.bubble || spec.lines ? {names: labels, formats: (plan.formats ?? []).slice(plan.hasX ? 2 : 1), language, ...(sizes ? {sizes} : {})} : undefined;
-  return withFormats({...mapped, series, hasCategories: true, adaptations, notNumeric, ...(spec.bubble && resolvedData.size ? {size: resolvedData.size} : {}), ...(xy ? {xy} : {})}, formats);
+  return withFormats({...mapped, series, hasCategories: true, adaptations, notNumeric, ...(spec.bubble && resolvedData.size ? {size: resolvedData.size} : {}), ...(xy ? {xy} : {}),
+    ...(offset ? {offset: true} : {}), ...(resolvedData.errorBars?.length && !chartex && !plan.fallback ? {errorBars: resolvedData.errorBars} : {})}, formats);
 }
 
 /** Core's combo plan; a core without one draws every series as columns except the last, a line on the primary axis (the preview's rule). */
@@ -6845,6 +6935,10 @@ async function normalizePptxZip(raw, context) {
         try{writeChartWorkbookFormats(entries,chartPart,numericRanges(decodeText(entries[chartPart]),numberFormats));}
         catch(error){throw new OPFPptxError('packaging-failed',`Chart workbook number formats could not be written: ${errorMessage(error)}`);}
       }
+      // 0.38: the error bars and the offset layer, after every other rewrite of the series by position (src/chart-error-bars.js).
+      const {errorBars,offset}=context.chartHeadings.get(name);
+      if(errorBars)entries[chartPart]=encodeText(applyChartErrorBars(decodeText(entries[chartPart]),errorBars));
+      if(offset)entries[chartPart]=encodeText(applyChartOffset(decodeText(entries[chartPart]),{labels:Boolean(chartOptions?.dataLabels)}));
     }
   }
   // A helper's label is written in its slide's language (the script-font plan's; en-US without one).

@@ -4,22 +4,22 @@
     "browser": 748368,
     "composition": 359807,
     "convert": 631187,
-    "data": 23207,
+    "data": 24934,
     "deck": 669068,
     "diagram-engine-eager": 294825,
     "diagram-engine-lazy": 11669,
     "diff": 6251,
     "font-policy": 16292,
-    "format": 85976,
+    "format": 89544,
     "ids": 613827,
     "markdown": 664920,
     "pagination": 616970,
     "patch": 611543,
     "precompiled": 239166,
-    "schema": 116174,
+    "schema": 119879,
     "schema-engine-ajv": 156735,
     "schema-engine-precompiled": 239198,
-    "schemas": 111350,
+    "schemas": 115188,
     "shape-catalog": 3784,
     "shape-engine-eager": 39068,
     "shape-engine-lazy": 141,
@@ -46,7 +46,7 @@
     },
     "data": {
       "minified": 66899,
-      "gzip": 22531
+      "gzip": 24207
     },
     "deck": {
       "minified": 1975227,
@@ -78,7 +78,7 @@
     },
     "format": {
       "minified": 295646,
-      "gzip": 83471
+      "gzip": 86935
     },
     "ids": {
       "minified": 1810439,
@@ -106,7 +106,7 @@
     },
     "schema": {
       "minified": 408649,
-      "gzip": 112790
+      "gzip": 116387
     },
     "schema-engine-ajv": {
       "minified": 545389,
@@ -118,7 +118,7 @@
     },
     "schemas": {
       "minified": 396695,
-      "gzip": 108106
+      "gzip": 111833
     },
     "shape-catalog": {
       "minified": 12018,

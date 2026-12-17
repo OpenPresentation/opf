@@ -22,6 +22,10 @@ export interface ChartOptionTarget {
   markers?: boolean;
   /** Bubble charts: each point is a bubble sized by `mapping.size` (core resolveChartData `size`). */
   bubble?: boolean;
+  /** 0.38: the 100% stacked columns, bars and areas (their stack has no base for `mapping.offset`). */
+  percent?: boolean;
+  /** 0.38: the bullet chart (a bar chart's options, but no error bars). */
+  bullet?: boolean;
 }
 export type ChartLegendPosition = 'none' | 'top' | 'bottom' | 'left' | 'right';
 export type ChartLabelContent = 'category' | 'value' | 'percent';
@@ -29,7 +33,7 @@ export type ChartLabelPosition = 'center' | 'inside-end' | 'inside-base' | 'outs
 
 export interface ChartOptionDiagnostic {
   code: 'chart-option-adapted';
-  /** The option that was adapted: `axisTitles.category`, `axisTitles.value`, `axisTitles.secondary`, `legend`, `dataLabels`, `dataLabels.content`, `dataLabels.position`, `dataLabels.separator`, `line`, `secondaryAxis`, `highlight.series`, `highlight.categories`, `highlight.labels` or `colorBy`. */
+  /** The option that was adapted: `axisTitles.category`, `axisTitles.value`, `axisTitles.secondary`, `legend`, `dataLabels`, `dataLabels.content`, `dataLabels.position`, `dataLabels.separator`, `line`, `secondaryAxis`, `highlight.series`, `highlight.categories`, `highlight.labels`, `colorBy`, `errorBars` or `errorBars.<n>.direction`. */
   option: string;
   reason: 'unsupported-type' | 'unsupported-content' | 'unsupported-position';
   message: string;
@@ -90,6 +94,13 @@ export interface ChartOptionSupport {
   highlight: {series: boolean; categories: boolean};
   /** FR-20: `chart.colorBy: category` (a color per category of a one-series column or bar chart, not stacked). */
   colorBy: boolean;
+  /**
+   * 0.38: `chart.errorBars` (clustered columns and bars, lines that are not stacked, and the XY types); `x`: bars in the X direction too
+   * (the XY types only).
+   */
+  errorBars: {supported: boolean; x: boolean};
+  /** 0.38: `chart.mapping.offset` (stacked columns, bars and areas, not 100% stacked). */
+  offset: boolean;
   dataLabels: {
     supported: boolean;
     content: readonly ChartLabelContent[];
@@ -152,6 +163,8 @@ export function chartOptionSupport(target: ChartOptionTarget): ChartOptionSuppor
     legend: legendKinds.has(target.kind),
     highlight: {series: highlightSeriesKinds.has(target.kind), categories: highlightCategoryKinds.has(target.kind)},
     colorBy: target.kind === 'bar' && !target.stacked,
+    errorBars: {supported: target.kind === 'scatter' || ((target.kind === 'bar' || target.kind === 'line') && !target.stacked && !target.bullet), x: target.kind === 'scatter'},
+    offset: (target.kind === 'bar' || target.kind === 'area') && target.stacked === true && !target.percent,
     dataLabels: labelSupport(target),
   };
 }
@@ -160,17 +173,17 @@ export function chartOptionSupport(target: ChartOptionTarget): ChartOptionSuppor
 const KEPT: Readonly<Record<string, ChartOptionTarget>> = {
   column: {kind: 'bar'},
   'stacked-column': {kind: 'bar', stacked: true},
-  '100pct-stacked-column': {kind: 'bar', stacked: true},
+  '100pct-stacked-column': {kind: 'bar', stacked: true, percent: true},
   bar: {kind: 'bar'},
   'stacked-bar': {kind: 'bar', stacked: true},
-  '100pct-stacked-bar': {kind: 'bar', stacked: true},
+  '100pct-stacked-bar': {kind: 'bar', stacked: true, percent: true},
   line: {kind: 'line'},
   'line-with-markers': {kind: 'line'},
   'stacked-line': {kind: 'line', stacked: true},
   'stacked-line-with-markers': {kind: 'line', stacked: true},
   area: {kind: 'area'},
   'stacked-area': {kind: 'area', stacked: true},
-  '100pct-stacked-area': {kind: 'area', stacked: true},
+  '100pct-stacked-area': {kind: 'area', stacked: true, percent: true},
   pie: {kind: 'pie'},
   doughnut: {kind: 'doughnut'},
   scatter: {kind: 'scatter'},
@@ -190,7 +203,7 @@ const KEPT: Readonly<Record<string, ChartOptionTarget>> = {
   world: {kind: 'map'},
   combo: {kind: 'combo'},
   // FR-07: a bullet chart is a horizontal bar chart of one series (its target tick and bands are drawn with it): a bar's options.
-  bullet: {kind: 'bar'},
+  bullet: {kind: 'bar', bullet: true},
 };
 
 /** The option target for a catalog chart type id; undefined for an id outside the catalog. */
@@ -327,6 +340,14 @@ export function resolveChartOptions(chart: unknown, target?: ChartOptionTarget):
       if (result.highlight) adapt('colorBy', 'unsupported-content', 'The highlight wins over colorBy: highlighted marks take the highlight color and the rest the muted color, so the colors by category are not drawn.');
     }
   } else if (chart.colorBy === 'series' && byCategory) adapt('colorBy', 'unsupported-type', `A '${kind}' chart colors its ${kind === 'funnel' ? 'stages' : kind === 'treemap' ? 'rectangles' : 'slices'} by category; colorBy 'series' is ignored.`);
+
+  // 0.38: error bars, on the types that draw them; a bar in the X direction only on an XY chart.
+  if (Array.isArray(chart.errorBars) && chart.errorBars.length) {
+    if (support && !support.errorBars.supported) adapt('errorBars', 'unsupported-type', `A '${kind}'${target?.stacked ? ' stacked' : ''} chart draws no error bars (only column, bar, line, line-with-markers and the XY types do); errorBars is ignored.`);
+    else if (support && !support.errorBars.x) chart.errorBars.forEach((entry, index) => {
+      if (record(entry) && entry.direction === 'x') adapt(`errorBars.${index}.direction`, 'unsupported-type', `A '${kind}' chart has no X value axis; its error bars are drawn along the value axis ('y').`);
+    });
+  }
 
   result.active = result.legend !== undefined || result.dataLabels !== undefined || result.dataLabelsOff === true || result.axisTitles.category !== undefined || result.axisTitles.value !== undefined || result.axisTitles.secondary !== undefined;
   return result;
