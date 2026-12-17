@@ -337,6 +337,11 @@ const chartMappingUnknownColumn: RuleText = (finding) => {
   };
 };
 
+const chartStockSeries: RuleText = (finding) => finding.message.startsWith("a stock chart needs four value columns") ? {
+  message: "A stock chart needs four value columns, open, high, low and close in that order, so no candlestick is drawn.",
+  next: "add the missing columns, or name the four in `mapping.series`.",
+} : undefined;
+
 const chartReferenceAxisUnavailable: RuleText = () => ({
   message: "This reference uses a secondary value axis that the chart does not have.",
   next: "use the value axis, or put a line series on a combo chart's secondary axis.",
@@ -896,6 +901,7 @@ export const FORMAT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/dataset-field-unknown": datasetFieldUnknown,
   "opf/data-column-duplicate": dataColumnDuplicate,
   "opf/chart-mapping-unknown-column": chartMappingUnknownColumn,
+  "opf/chart-stock-series": chartStockSeries,
   "opf/chart-reference-axis-unavailable": chartReferenceAxisUnavailable,
   "opf/chart-reference-unsupported-type": chartReferenceUnsupportedType,
   "opf/number-format-invalid": numberFormatInvalid,

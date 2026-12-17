@@ -29,6 +29,8 @@
     "stacked-column",
     "stacked-line",
     "stacked-line-with-markers",
+    "stock",
+    "sunburst",
     "treemap",
     "waterfall",
     "world"

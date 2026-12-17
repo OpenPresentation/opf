@@ -89,6 +89,8 @@ Data labels stay readable: a label inside a mark takes the text color that contr
 | scatter, bubble, scatter-lines, scatter-lines-with-markers | yes | yes | the series' markers, bubbles or line; a category highlight (0.38) colors the named points, whose names are the category column, in every series: an accent marker or bubble, with the rest muted. `highlight.labels: true` labels only the highlighted points, with their name in the highlight color (in PowerPoint, per-point labels that stay editable) |
 | radar, with markers, filled | yes | no | the series' line (or fill) and markers |
 | pie, doughnut | no | yes | the slice of each named category (a pie plots one series, so a series name is meaningless); **every other slice takes the one muted neutral**, so the unhighlighted slices look alike and a legend cannot tell them apart (name the slices with `dataLabels` `category`, or leave `highlight` out, or write `"highlight": { "categories": [] }`, which also turns off a highlight the title would derive, to keep every slice its own palette color) |
+| stock | no | yes | a period's candle (0.38): the named periods keep their up and down colors and every other candle is muted, **in the preview only**; PowerPoint's up and down bars have one color each, so the export keeps them for every period and reports `chart-option-adapted` |
+| sunburst | no | yes | the named segments, at any level, and every segment inside them take the accent; every other segment is muted (0.38). A name that appears under several branches (a product sold in every region) marks each of its segments |
 | histogram, pareto, waterfall, funnel, treemap, box and whisker, world, combo | no | no | not supported: dropped with `chart-option-adapted` |
 
 The Office 2016 (chartex) constructs are left out on purpose. Their marks take their colors from the construct's chart style, and a per-point color (`cx:dataPt`) would need native verification this change does not have; the waterfall also already colors its marks by increase, decrease and total. They draw and export as before.
@@ -322,6 +324,36 @@ Every reference participates in its own axis's automatic nice bounds, zero ancho
 - **Import.** The record restores the mapping; without one, the first series of a stacked group with no fill, no line and a deleted legend entry (or no legend) is read back as `mapping.offset`.
 - **Not in this change.** The designer's thin white outline between stacked area layers: OPF has no option for a stacked area's layer outline, and the default is unchanged.
 
+## Stock and sunburst charts: `stock`, `sunburst`, `mapping.levels`
+
+0.38 adds the two remaining chart types PowerPoint draws natively from a table: candlesticks and rings.
+
+```json
+{ "chart": { "type": "stock",
+  "data": { "columns": ["Week", "Open", "High", "Low", "Close"], "rows": [["W1", 41.2, 43.8, 40.6, 43.1], ["W2", 43.1, 44.0, 41.9, 42.4]] } } }
+```
+
+**`stock`** (open-high-low-close). The category column is the period; the next four columns, or the four `mapping.series` names, are open, high, low and close, in that order. Fewer than four is an error (`opf/chart-stock-series`); more are not plotted (`chart-series-dropped`).
+
+- **Preview.** Each period is a wick from low to high (1 pt, the muted neutral) and a body from open to close, `good` when close is at or above open and `bad` when it is below (the color scheme's named colors), on a category axis with the value axis of a line chart, whose automatic bounds hold every low and high. Bodies fill 1/1.7 of their slot (gap width 70). No legend by default; data labels and error bars are not drawn (`chart-option-adapted`); `bands` are ignored with a warning (`chart-bands-unsupported`) and `referenceLines` are an error (`chart-reference-unsupported-type`).
+- **PPTX.** A `c:stockChart`: four `c:ser` with no line (`a:ln` `a:noFill`) and no markers, then the group's `c:dLbls`, `c:hiLowLines` (1 pt in the muted color) and `c:upDownBars` (`c:gapWidth` 70, `c:upBars` and `c:downBars` filled with no outline), then the two `c:axId`, in CT_StockChart order. A named color that points at a color-scheme slot is written as that slot (`a:schemeClr val="accent5"` for the default `good`), so re-theming in PowerPoint recolors the candles; a hex color is an `a:srgbClr`.
+- **Highlight.** In the preview only: PowerPoint has one color for every up bar and one for every down bar, so the export keeps them and reports `chart-option-adapted`. The data record keeps the highlight, so a round trip restores it.
+- **Import.** `c:stockChart` reads as `stock` with its period and four value columns, with or without the data record.
+
+```json
+{ "chart": { "type": "sunburst",
+  "data": { "columns": ["Region", "Product", "Sales"], "rows": [["North", "Bikes", 40], ["North", "Helmets", 20], ["South", "Bikes", 30], ["West", null, 25]] } } }
+```
+
+**`sunburst`**. The category column is the innermost ring; each level column is the next ring out; the value column (the first plotted series) sizes the outermost segment of each row, and a segment's angle is the sum of the values inside it.
+
+- **`mapping.levels`** names the level columns, inner to outer. By default they are the text columns that directly follow the category, never the last column. An unknown name is `chart-mapping-unknown-column` (an error); on any other chart type `mapping.levels` is ignored (`chart-mapping-adapted`). A level column is not a series, and a text column `mapping.levels` leaves out is not the value column either.
+- **Rows.** An empty cell ends that row's path (the row's value goes to the last segment it names); a row with an empty category is not drawn; a value at or below zero takes no angle. Segments keep the data order, clockwise from twelve o'clock.
+- **Colors.** Top-level branch `i` takes palette color `i` (`chart.colors` too); each deeper ring mixes its branch's color toward the slide's surface (28% per ring, at most 70%). With a highlight, the named segments and their children take the accent and the rest the muted color.
+- **Preview.** A small hole in the center (12% of the radius), segments separated by 1 pt lines in the surface color, and each segment's name drawn level at its middle where the segment can hold it (`dataLabels: false` removes the names; `dataLabels` `content` adds the value).
+- **PPTX.** A chartex `cx:series layoutId="sunburst"`: the category range spans the ring columns, with one `cx:lvl` per ring, leaf first, and no point for an empty cell; the value column follows. Each segment is a `cx:dataPt` with its fill and the 1 pt separator (leaves by row, then the inner segments in the order the plan lists them; this numbering is not yet checked in PowerPoint). The fallback for apps without chartex is a picture of the preview.
+- **Import.** `layoutId="sunburst"` reads as `sunburst`; each `cx:lvl` comes back as a column, named from the workbook heading over it.
+
 ## What each chart type supports (axis titles, legend, data labels)
 
 `chartOptionSupport(target)` in `@openpresentation/opf/composition` returns this table; the validator, the preview, the exporter and the importer all follow it. An option a type cannot show is **adapted** (dropped, or reset to the default) and reported as a `chart-option-adapted` diagnostic by the validator (a warning), the renderer and the exporter (`onDiagnostic`). It is never silently lost and never fails the render.
@@ -341,6 +373,8 @@ Every reference participates in its own axis's automatic nice bounds, zero ancho
 | waterfall | category, value | none | category, value | center, inside-end, inside-base, outside-end (outside-end) |
 | funnel | category | none | category, value | none (center) |
 | treemap | none | none | category, value | none (center) |
+| sunburst | none | none | category, value | none (center; a segment's name is drawn when it fits the segment) |
+| stock | category, value | yes (default none) | none: dropped with `chart-option-adapted` | none |
 | box and whisker | category, value | yes | none | none |
 | combo (`combo`) | category, value, secondary | yes | category, value | columns: center, inside-end, inside-base, outside-end (outside-end); lines: above, below, left, right, center (above) |
 | world (region map) | none | none | none | none |
@@ -386,7 +420,7 @@ The preview (opf-render) and the PPTX export (opf-pptx) both read `resolveChartO
 
 - **Preview.** A legend, and the axis titles, are carved from the chart box before the plot is laid out: the legend at its edge, then the titles next to the axes. Only a chart that uses a field changes; a chart without them draws the same SVG as before. A vertical axis title is rotated 270 degrees, as PowerPoint draws it.
 - **PPTX, classic charts** (column, bar, line, area, pie, doughnut, scatter, radar): `c:catAx/c:title` and `c:valAx/c:title` (rich text, `c:overlay val="0"`), `c:legend/c:legendPos` (`t`, `b`, `l`, `r`; no `c:legend` for `none`) and a `c:dLbls` per series with `c:dLblPos`, `c:showVal`, `c:showCatName`, `c:showPercent` and an explicit `c:separator`, number format `General` (RR-54: the series column format, as `toExcelNumberFormat` writes it, when its `DataColumn` has one; see [chart-table-data.md](chart-table-data.md)).
-- **PPTX, chartex** (histogram, pareto, waterfall, funnel, treemap, box and whisker): `cx:axis/cx:title`, `cx:legend pos`, and `cx:dataLabels pos` with `cx:visibility` and `cx:separator`. Their fallback for apps without chartex support is a picture of the preview, which draws the options as the preview does; when that picture cannot be drawn, the classic fallback chart carries the same classic options.
+- **PPTX, chartex** (histogram, pareto, waterfall, funnel, treemap, sunburst, box and whisker): `cx:axis/cx:title`, `cx:legend pos`, and `cx:dataLabels pos` with `cx:visibility` and `cx:separator`. Their fallback for apps without chartex support is a picture of the preview, which draws the options as the preview does; when that picture cannot be drawn, the classic fallback chart carries the same classic options.
 - **Highlight (FA-14), preview.** A highlighted mark is filled with the accent color, every other mark with the muted color; series keep their order (the highlighted one is not moved on top), as PowerPoint draws them. A chart without a highlight never calls the highlight code.
 - **Highlight (FA-14), PPTX.** Series colors go into `c:ser/c:spPr` (and `c:marker/c:spPr` on line, scatter and radar series); a per-point color is a `c:dPt` with `c:idx`: `c:dPt/c:spPr` on a column or bar, a circular `c:dPt/c:marker` on a line, the slice fill on a pie or doughnut. The accent is `a:schemeClr val="accent1"` when the deck theme holds the primary exactly (so re-theming in PowerPoint recolors it) and an `a:srgbClr` literal when the contrast adjustment moved it; the muted color is always an `a:srgbClr` literal, because a mix of two theme colors is not one scheme color with `lumMod`/`lumOff`. Data labels inside a mark are written per point where the mark colors differ. Chartex constructs are unchanged.
 - **Import.** `fromPptx` reads the same parts back into `axisTitles`, `legend` and `dataLabels`. A legend equal to the default for that chart (right for multi-series, pie and doughnut; none otherwise) is not recorded, so decks that never set the field import unchanged. Anything the three fields cannot express (per-series label overrides, number formats, rich-text titles, manual layouts) is reported with a diagnostic and not invented. The highlight is not inferred from the colors (a native chart's fills do not say which names were highlighted, and a hand-colored chart must not turn into a highlight): in `full` provenance mode the exporter records the authored `highlight` in the chart's `OPF_DATA_V1` data record, and `fromPptx` restores it while the chart's cached data is unchanged. With `provenance: false` or `'references-only'`, or after the data was edited in PowerPoint (`chart-data-provenance-changed`), the chart imports without a highlight and keeps the colors it shows.
