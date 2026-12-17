@@ -1,0 +1,21 @@
+{
+  "deck": "technical/diagram-highlight.opf.json",
+  "entries": {
+    "technical/diagram-highlight.opf.json#0": {
+      "sha256": "f82f8384d53769c12dda70ea7f75908e09bd430d9c37dadcb9e96a8c48556cea",
+      "bytes": 6810
+    },
+    "technical/diagram-highlight.opf.json#1": {
+      "sha256": "f9946de6f61e3f08bb38a8fe926655673a0713239630a17799ba26af1f56bd73",
+      "bytes": 7792
+    },
+    "technical/diagram-highlight.opf.json#2": {
+      "sha256": "e3756b47a9be297e20bc39c400fe817304a8e64732dc65ce2c38724d9eff8959",
+      "bytes": 8623
+    },
+    "technical/diagram-highlight.opf.json#3": {
+      "sha256": "bf6223ef34610931742bd4badd83ff9cfc3e0708a946bfc42570d8d5ccd32765",
+      "bytes": 8065
+    }
+  }
+}
