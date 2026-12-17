@@ -221,6 +221,14 @@
       "basis": "opf.schema.json#/$defs/TableColorScale"
     },
     {
+      "id": "core.valid.named-colors",
+      "file": "core/valid/named-colors.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A color scheme sets the named colors good (a hex), bad (a slot), neutral (a role) and highlight (a slot), and leaves muted to its default; text runs and chart colors name all five.",
+      "basis": "opf.schema.json#/$defs/ColorScheme; opf.schema.json#/$defs/NamedColorValue; opf.schema.json#/$defs/ColorRef"
+    },
+    {
       "id": "core.valid.embed",
       "file": "core/valid/embed.opf.json",
       "levels": ["reader", "writer"],
@@ -835,6 +843,14 @@
       "expect": { "valid": false, "errorAt": "/slides/0/table/colorScale/columns/0" },
       "description": "A color scale names a column the table does not have.",
       "basis": "docs/validate.md, rule opf/table-color-scale-unknown-column"
+    },
+    {
+      "id": "core.invalid.named-color-names-a-name",
+      "file": "core/invalid/named-color-names-a-name.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/design/colorScheme/good" },
+      "description": "A color scheme sets the named color good to another named color (bad); a named color is a hex color or a slot or role, so it always resolves in one step.",
+      "basis": "opf.schema.json#/$defs/NamedColorValue"
     },
     {
       "id": "core.invalid.table-color-scale-no-columns",

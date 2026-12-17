@@ -9,7 +9,7 @@
 // engine-derived chrome colors stay literal sRGB.
 
 import {readBackgroundColor} from './background.js';
-import {colorTransform} from '@openpresentation/opf/composition';
+import {colorTransform, isNamedColor, namedColorReference} from '@openpresentation/opf/composition';
 
 /** OPF slot -> clrScheme child element, in CT_ColorScheme order. */
 export const THEME_SLOTS = Object.freeze([
@@ -123,6 +123,12 @@ export function schemeColorValue(reference, hex, context, {vendor = false} = {})
   // in PowerPoint must not partially recolor it, even where a value coincides.
   if (typeof reference !== 'string' || context.schemeOverride) return undefined;
   const name = reference.trim();
+  // OPF 0.38: PowerPoint has no named colors. A named color that takes a slot or role is written as that slot's theme color (the same
+  // test as the slot itself); one that is a hex color, and muted's derived default, stay literal sRGB.
+  if (isNamedColor(name)) {
+    const target = namedColorReference(name, context.colorScheme ?? {});
+    return target && !target.startsWith('#') ? schemeColorValue(target, hex, context, {vendor}) : undefined;
+  }
   const resolved = sixDigitHex(hex);
   const deck = context.themeColors;
   if (!resolved || !deck) return undefined;

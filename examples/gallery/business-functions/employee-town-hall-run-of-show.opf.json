@@ -738,6 +738,10 @@
           "hyperlink": "#D2C829",
           "light1": "#F2EEE7",
           "light2": "#D8D1C4",
+          "good": "#6CC28A",
+          "bad": "#F07A6A",
+          "neutral": "accent4",
+          "highlight": "accent1",
           "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
           "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
           "tags": [
