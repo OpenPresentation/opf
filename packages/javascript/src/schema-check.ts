@@ -20,6 +20,7 @@ import { entryId, isRecord, pathFor, visitContentPayloads, visitPayloadItems } f
 import { gridCellSpan, isGridCell, nearestGridCell } from "./grid-cells.js";
 import {rowCells, tableGrid} from "./table.js";
 import { numberingFindings } from "./numbering.js";
+import { blockPlaceFindings } from "./block-place-checks.js";
 import { schemaEngine } from "#schema-engine";
 import { schemas, type SchemaName } from "./schemas.js";
 import { bestMatchErrors, collapseRepeats, type UnionError } from "./union-errors.js";
@@ -859,6 +860,7 @@ const schemeColorNames = new Set([
   "accent1", "accent2", "accent3", "accent4", "accent5", "accent6",
   "dark1", "dark2", "light1", "light2", "hyperlink", "followedHyperlink",
   "primary", "secondary", "accent", "background", "surface", "text", "textSecondary",
+  "good", "bad", "neutral", "highlight", "muted",
 ]);
 
 // Visit exactly the schema's ColorRef positions. A key-name walk would also
@@ -1087,6 +1089,12 @@ function presentationReferenceWarnings(value: unknown, catalogs: readonly Catalo
     };
     numberingWarnings(slide, slidePath);
     visitContentPayloads(slide, slidePath, numberingWarnings);
+    // FR-15: a distribute, tracks or place that has no effect where it is written (the key that would work is in the message).
+    const placeWarnings = (payload: Record<string, unknown>, path: string): void => {
+      for (const finding of blockPlaceFindings(payload)) issues.push(semanticIssue(finding.keys.reduce(pathFor, path), finding.message, { ...finding.params, code: finding.code }));
+    };
+    placeWarnings(slide, slidePath);
+    visitContentPayloads(slide, slidePath, placeWarnings);
     // FR-16: a heading gap where nothing stands under a heading group: in a group, and beside a title placed at the start.
     const titlePosition = (isRecord(slide.design) ? slide.design.titlePosition : undefined) ?? (isRecord(value.design) ? value.design.titlePosition : undefined);
     if (isRecord(slide.composition) && slide.composition.headingGap !== undefined && titlePosition === "start")

@@ -1,0 +1,52 @@
+{
+  "name": "0.37 record",
+  "catalogs": {
+    "custom": {
+      "layouts": {
+        "low": {
+          "name": "Low",
+          "anchor": "bottom",
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "direction": "row",
+              "regions": [
+                {
+                  "name": "left"
+                },
+                {
+                  "name": "right"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "slides": [
+    {
+      "title": "A layout record anchored at the foot",
+      "layout": "low",
+      "blocks": [
+        {
+          "region": "left",
+          "text": "Two short lines."
+        },
+        {
+          "region": "right",
+          "items": [
+            "Plan",
+            "Ship",
+            "Measure",
+            "Learn",
+            "Repeat",
+            "Share"
+          ]
+        }
+      ]
+    }
+  ]
+}

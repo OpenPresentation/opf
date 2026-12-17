@@ -25,11 +25,13 @@ function tx(bytes,action){const file='ppt/charts/chart1.xml',select=xml=>{const 
 const before=tx(input,text=>text.replace(/>[ \t\r\n]+</gu,'><')),edited=mutate(tx(before,()=>'<c:tx><c:v>Actual edited</c:v></c:tx>'),'docProps/core.xml',text=>once(text,'<cp:revision>1</cp:revision>','<cp:revision>2</cp:revision>'));
 const typeEvidence=()=>({chart:{observedType:'System.Int32',observedRawValue:'-4111',numericValue:-4111},count:{observedType:'System.Int32',observedRawValue:'3',numericValue:3},series:Array.from({length:3},(_,i)=>({index:i+1,typeObservation:{observedType:'System.Int32',observedRawValue:'4',numericValue:4}}))});
 const wire=e=>Buffer.from(e.stages.map(row=>JSON.stringify(row)).join('\n')+'\n');
+// FR-15 (2026-12-16): FR-15 converted the gallery layout records' anchors to { y }, which changes only the record hash in the OPF_LAYOUT_V1 tags:
+// the reference export moved from 137416 B (25d40205...) to 137413 B (ce5f720f...) and differs from the previous input only in 22 ppt/tags/opfLayout*.xml parts, each only in its record hash field (compared part by part with the export of origin/main 306272bd4, which reproduces the previous input); helper series names unchanged. Stage 19 of the worker admits it; the PowerPoint measurement follows.
 // The current export of the reference deck IS the archive PowerPoint was measured with (REFERENCE_NAME_INPUT, retained as
 // test-fixtures/reference-name/reference-native-lines.pptx; its PowerPoint run is recorded under test-fixtures/reference-name/measurement
 // and checked by reference-name-measurement.test.mjs). Any export change fails here: re-measure in PowerPoint and re-seal with
 // scripts/native-acceptance/reference-name-reseal.mjs (see its header) instead of widening this assertion.
-const CURRENT_EXPORT=Object.freeze({bytes:137416,sha256:'25d40205d0b635f1e89fb92ceaece9db2467dc6adfd9317668e3148b17d1ac73'});
+const CURRENT_EXPORT=Object.freeze({bytes:137413,sha256:'ce5f720f5e873ef7a8cbb1071717e5e22b3a352f09e8688b55f571b3abeeb4d3'});
 let current;
 function currentFixture(){current??=(async()=>{
  const deck=structuredClone(source),renderOptions={catalogs:[gallery]},fonts=await loadFonts({pack:'office',substitutionPolicy:'visual',scripts:'auto',presentation:deck,renderOptions});await fonts.ensure(deck,{renderOptions});

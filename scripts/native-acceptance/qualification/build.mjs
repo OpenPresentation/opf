@@ -7,6 +7,11 @@
 // Writes <out>/pptx/<deck>[~<variant>].pptx, <out>/preview/<deck>/slide-<n>.png (1280 x 720 reference size) and <out>/build.json
 // (checkout revision, package version, Node, per-deck source and PPTX hashes and every finding the export reported). The native
 // runners (run-powerpoint-windows.ps1, and the Mac and LibreOffice streams) read build.json; nothing generated is committed.
+//
+// A deck of the frozen 0.37 corpus (packages/integration/fixtures/corpus-0.37) is historical input: its file stays byte for byte as
+// written, and it is exported as a user upgrading would, after `opf fix` (the safe fixes only) into <out>/fixed/<deck>.opf.json.
+// build.json names that file as the deck's `input` (beside its `source`), and every reader that exports or renders the deck again
+// (the LibreOffice control PDF) reads `input`.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -39,6 +44,28 @@ export function pptxName(deck, variant) {
 
 const sha256 = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 
+/** The frozen 0.37 corpus: historical decks, exported after the safe fixes (opf fix) and never rewritten. */
+export const HISTORICAL_CORPUS = 'packages/integration/fixtures/corpus-0.37/';
+export const isHistorical = (source) => source.replaceAll('\\', '/').startsWith(HISTORICAL_CORPUS);
+
+/**
+ * The file to export for a manifest deck: its source, or for a historical deck the source after `opf fix` (safe fixes only), written to
+ * <out>/fixed/<deck>.opf.json. Returns { input, fixes } (fixes: the fixes applied, as `rule:fix`), or { error } when fixing failed.
+ */
+export function exportInput(deck, out) {
+  const source = path.join(root, deck.source);
+  if (!isHistorical(deck.source)) return { input: source };
+  const input = path.join(out, 'fixed', `${deck.id}.opf.json`);
+  mkdirSync(path.dirname(input), { recursive: true });
+  let stdout;
+  try {
+    stdout = execFileSync(process.execPath, [cli, 'fix', source, input, '--force'], { cwd: root, encoding: 'utf8', maxBuffer: 64 << 20 });
+  } catch (error) {
+    return { error: String(error.stdout || error.stderr || error.message).slice(0, 2000) };
+  }
+  return { input, fixes: (JSON.parse(stdout).fix?.applied ?? []).map((entry) => `${entry.ruleId}:${entry.fix}`) };
+}
+
 function convert(args) {
   try {
     return { ok: true, report: JSON.parse(execFileSync(process.execPath, [cli, 'convert', ...args, '--force'], { cwd: root, encoding: 'utf8', maxBuffer: 64 << 20 })) };
@@ -65,13 +92,15 @@ function main() {
     const assetDir = path.dirname(source);
     const previewDir = path.join(out, 'preview', deck.id);
     mkdirSync(previewDir, { recursive: true });
-    const preview = convert([source, path.join(previewDir, 'slide-{n}.png'), '--scale', '1', '--asset-dir', assetDir]);
+    const upgraded = exportInput(deck, out);
+    const input = upgraded.input ?? source;
+    const preview = upgraded.error ? { ok: false, report: { error: `opf fix failed: ${upgraded.error}` } } : convert([input, path.join(previewDir, 'slide-{n}.png'), '--scale', '1', '--asset-dir', assetDir]);
     const previews = readdirSync(previewDir).filter((name) => /^slide-\d+\.png$/.test(name)).length;
-    const record = { id: deck.id, source: deck.source, sourceSha256: sha256(source), previewOk: preview.ok, previewSlides: previews, previewFindings: findingsOf(preview.report), variants: [] };
+    const record = { id: deck.id, source: deck.source, sourceSha256: sha256(source), ...(upgraded.input && upgraded.input !== source ? { input: path.relative(out, upgraded.input).replaceAll('\\', '/'), fixes: upgraded.fixes } : {}), previewOk: preview.ok, previewSlides: previews, previewFindings: findingsOf(preview.report), variants: [] };
     if (!preview.ok) record.previewError = preview.report.error ?? preview.report;
     for (const variant of deck.variants ?? [{ name: 'default', flags: [] }]) {
       const file = path.join(out, 'pptx', pptxName(deck, variant));
-      const result = convert([source, file, '--asset-dir', assetDir, ...(variant.flags ?? [])]);
+      const result = upgraded.error ? preview : convert([input, file, '--asset-dir', assetDir, ...(variant.flags ?? [])]);
       record.variants.push({ name: variant.name, flags: variant.flags ?? [], pptx: path.relative(out, file).replaceAll('\\', '/'), ok: result.ok, sha256: result.ok ? sha256(file) : undefined, findings: findingsOf(result.report), ...(result.ok ? {} : { error: result.report.error ?? result.report }) });
     }
     decks.push(record);

@@ -20,6 +20,49 @@ const defaultRoleSlots: Record<string, string> = {
   textSecondary: 'dark2',
 };
 
+/**
+ * The five named colors of a color scheme (OPF 0.38): flat keys beside the twelve slots that name what a color means rather than where it
+ * sits. Each is a hex color or a reference to a slot or a color role ({@link NamedColorValue}); a scheme that leaves one out takes the
+ * default of {@link NAMED_COLOR_DEFAULTS}. Content names them like any color-scheme name (`"good"` in a chart's `colors`, a shape fill or a
+ * text run), and they resolve through the effective scheme, so re-theming the deck changes them.
+ */
+export const NAMED_COLORS = ['good', 'bad', 'neutral', 'highlight', 'muted'] as const;
+export type NamedColor = typeof NAMED_COLORS[number];
+const namedColorSet = new Set<string>(NAMED_COLORS);
+
+/** Whether `value` is one of the five {@link NAMED_COLORS}. */
+export function isNamedColor(value: unknown): value is NamedColor {
+  return typeof value === 'string' && namedColorSet.has(value);
+}
+
+/**
+ * The slot a named color takes when its scheme leaves it out: bad is Accent 4, good Accent 5, neutral Accent 6 and highlight Accent 1, as
+ * the scheme orders them (not the variant's accent order). `muted` has no slot: its default is color-map aware, the slide background mixed
+ * {@link CHART_HIGHLIGHT_MUTED_MIX} of the way towards the text role (tx1 through the color map), so it is a quiet gray on a light slide and a
+ * dim one on a dark slide, the same muted color a chart highlight draws by default ({@link chartHighlightColors}).
+ */
+export const NAMED_COLOR_DEFAULTS: Readonly<Record<Exclude<NamedColor, 'muted'>, string>> = Object.freeze({
+  bad: 'accent4',
+  good: 'accent5',
+  neutral: 'accent6',
+  highlight: 'accent1',
+});
+
+/**
+ * What a named color stands for in `colorScheme`: the scheme's own value when it is a hex color or a slot or role name, else the default
+ * slot ({@link NAMED_COLOR_DEFAULTS}). Undefined for `muted` without a value of its own (its default is derived, see {@link resolveColorRef})
+ * and for a name that is not a named color. A value naming another named color is ignored, so a scheme can never loop.
+ */
+export function namedColorReference(name: unknown, colorScheme: Record<string, unknown> = {}): string | undefined {
+  if (!isNamedColor(name)) return undefined;
+  const own = colorScheme[name];
+  if (typeof own === 'string') {
+    const value = own.trim();
+    if (/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(value) || schemeColorSlots.has(value) || schemeColorRoles.has(value)) return value;
+  }
+  return name === 'muted' ? undefined : NAMED_COLOR_DEFAULTS[name];
+}
+
 /** Normalize a literal hex color to uppercase #RRGGBB. */
 export function normalizeHexColor(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
@@ -112,6 +155,15 @@ export function resolveColorRef(reference: unknown, options: ResolveColorRefOpti
   }
 
   if (schemeColorSlots.has(reference)) return schemeSlot(colorScheme, reference, fallback);
+
+  if (isNamedColor(reference)) {
+    const target = namedColorReference(reference, colorScheme);
+    if (target !== undefined) return resolveColorRef(target, options);
+    // muted's default: the background mixed towards the text role, both through the color map (the roles), as a chart highlight's muted color.
+    const background = resolveColorRef('background', { colorScheme, roles, variables, fallback: '#FFFFFF' });
+    const text = resolveColorRef('text', { colorScheme, roles, variables, fallback: textColorForFill(background, '#000000') });
+    return chartHighlightColors(background, '#000000', text).muted;
+  }
 
   return fallback;
 }

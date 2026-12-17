@@ -15,10 +15,11 @@ export const IMAGE_BACKGROUND_FITS = Object.freeze(["cover", "contain", "stretch
 export const TEXT_PLACEMENTS = Object.freeze(["top-start", "top-center", "middle-start", "middle-center", "bottom-start", "bottom-center", "panel"]);
 /** Image sources the background string shorthand accepts (the schema's ImageSource). */
 export const IMAGE_SOURCE = /^(?:asset:|https:\/\/|data:|\.\/|\.\.\/)/;
-/** Scheme slots and roles a ColorRef may name (the schema's ColorRef enum), besides hex colors and `var:<id>`. */
+/** Scheme slots, roles and named colors a ColorRef may name (the schema's ColorRef enum), besides hex colors and `var:<id>`. */
 export const COLOR_NAMES = Object.freeze([
   "accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "dark1", "dark2", "light1", "light2", "hyperlink", "followedHyperlink",
   "primary", "secondary", "accent", "background", "surface", "surfaceAlt", "text", "textSecondary",
+  "good", "bad", "neutral", "highlight", "muted",
 ]);
 /**
  * The 54 DrawingML preset patterns (ECMA-376 ST_PresetPatternVal) by family. PPTX export writes them as

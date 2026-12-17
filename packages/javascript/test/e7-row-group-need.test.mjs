@@ -9,8 +9,8 @@ import {resolveSlideContext} from '../dist/index.js';
 
 const picture = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEUlEQVQImWPQiOrRiOphgFAAHAYEOXYctK0AAAAASUVORK5CYII=';
 const layout = {name: 'Quote over a byline', direction: 'column', regions: [
-  {name: 'body', size: 1, anchor: 'middle', accepts: ['quote']},
-  {direction: 'row', size: 'auto', regions: [{name: 'spacer', size: 3, empty: 'keep'}, {name: 'byline', size: 1, anchor: 'middle'}]},
+  {name: 'body', size: 1, anchor: {y: 'middle'}, accepts: ['quote']},
+  {direction: 'row', size: 'auto', regions: [{name: 'spacer', size: 3, empty: 'keep'}, {name: 'byline', size: 1, anchor: {y: 'middle'}}]},
 ]};
 const quote = {region: 'body', quote: {text: 'Good tools disappear into the work they make possible.'}};
 const compose = (byline) => {

@@ -113,8 +113,9 @@ export function qualificationSelection(buildDir, { tier = "release", manifest = 
         pptx: path.join(buildDir, variant.pptx),
         previews,
         qualification: { deck: id, variant: name, sha256: variant.sha256, revision: build.revision },
-        // The deck itself, so the control can measure OPF's own PDF of it.
-        source: path.join(root, deck.source),
+        // The deck itself, so the control can measure OPF's own PDF of it: the file the build exported (`input`, a historical
+        // 0.37 deck after opf fix; see qualification/build.mjs), else the source.
+        source: deck.input ? path.join(buildDir, deck.input) : path.join(root, deck.source),
         assetDir: path.dirname(path.join(root, deck.source)),
       });
     }

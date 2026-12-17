@@ -16,6 +16,22 @@ import { listSwitchOptions } from "./switches.js";
 import { dottedPath } from "./studio-canvas.js";
 
 const MODES = [["auto", "Auto", "Layers"], ["grid", "Grid", "Table"], ["row", "Row", "Columns2"], ["column", "Column", "Rows2"]];
+// FR-15: a container's anchor (its two directions), distribution and shared tracks (Composition keys; "auto" writes no key). Each field is
+// [label, key, direction of `anchor` or undefined, values].
+const PLACEMENT_FIELDS = [
+  ["Across", "anchor", "x", [["auto", "Auto"], ["stretch", "Stretch"], ["start", "Start"], ["center", "Center"], ["end", "End"]]],
+  ["Up and down", "anchor", "y", [["auto", "Auto"], ["stretch", "Stretch"], ["top", "Top"], ["middle", "Middle"], ["bottom", "Bottom"]]],
+  ["Distribute", "distribute", undefined, [["auto", "Auto"], ["between", "Between"]]],
+  ["Tracks", "tracks", undefined, [["auto", "Own"], ["shared", "Shared"]]],
+];
+/** FR-15: `composition` with one field of PLACEMENT_FIELDS set to `value` ("auto" removes it; an anchor with no direction left goes). */
+function withPlacement(composition, key, direction, value) {
+  if (!direction) return { ...composition, [key]: value === "auto" ? undefined : value };
+  const anchor = { ...(composition.anchor ?? {}) };
+  if (value === "auto") delete anchor[direction];
+  else anchor[direction] = value;
+  return { ...composition, anchor: Object.keys(anchor).length ? anchor : undefined };
+}
 // Which existing sections each selection shows (STUDIO-SPEC 8), in order.
 const ARRANGEMENTS = {
   deck: ["look", "variant", "background", "header-footer", "brand", "info"],
@@ -209,6 +225,18 @@ export function createStudioDesign(container, { dom, ui, studio, catalogs, desig
     }
     // FR-16: the space between a slide's headings and its body; groups have no heading group.
     if (node.kind === "slide") body.append(numberField("Heading gap", current.headingGap, { min: 0, max: 0.2, step: 0.01, name: "headingGap", help: "Space between the headings and the body, a share of the slide's shorter side (0 to 0.2; empty uses the gap)", onCommit: (value) => write({ ...current, headingGap: value }, `Heading gap set to ${value ?? "auto"}`) }));
+    for (const [label, key, direction, values] of PLACEMENT_FIELDS) {
+      const chosen = (direction ? current[key]?.[direction] : current[key]) ?? "auto", group = el("div", `${p}-segmented`, { role: "group", "aria-label": label });
+      const field = direction ? `${key}-${direction}` : key;
+      for (const [value, text] of values) {
+        const button = dom.button(`${p}-segment`, { text, pressed: value === chosen, attributes: { "data-field": `${field}-${value}` } });
+        button.addEventListener("click", () => { if (value !== chosen) write(withPlacement(current, key, direction, value), `${label} set to ${text}`); });
+        group.append(button);
+      }
+      const wrap = el("div", `${p}-field`);
+      wrap.append(el("span", `${p}-field-label`, { text: label }), group);
+      body.append(wrap);
+    }
     // Track weights exist in Row, Column and Grid; Auto has none to set.
     if (mode !== "auto" && container.tracks?.length >= 2) {
       const weights = el("div", `${p}-weights`, { role: "group", "aria-label": "Track weights" });
