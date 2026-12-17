@@ -137,9 +137,9 @@ export function slidePrecedence(document: unknown, index: number, options: Catal
     if (open.length) return { unresolved: { slide: index, kind: "theme", reference: themeReference, keys: Object.fromEntries(open.map((key) => [key, resolvedValue(recordOnly, key)])) } };
   }
   const overrides: DesignOverride[] = [];
-  const sources = above.sources as Record<string, unknown>, paths = above.paths as Record<string, string>;
+  const sources = above.sources as Record<string, unknown>, paths = above.paths as Record<string, string>, layoutId = slide.layout;
   const push = (key: string, value: unknown, from: "deck" | "theme", recordValue: unknown, keep: Record<string, unknown> = { [key]: value }) =>
-    overrides.push({ slide: index, key, value, from, ...(from === "theme" ? { theme: String(themeReference) } : {}), layout: slide.layout, record: recordValue, keep });
+    overrides.push({ slide: index, key, value, from, ...(from === "theme" ? { theme: String(themeReference) } : {}), layout: layoutId, record: recordValue, keep });
   for (const field of RESOLVED_FIELDS) {
     // A chip resolves as one value: its source and path are the chip's.
     const chip = field.startsWith("tag.chip.") ? "tag.chip" : field, from = sources[chip], value = resolvedValue(above, field);
@@ -184,7 +184,10 @@ export function keepOperations(document: unknown, index: number, keys: Record<st
   for (const [key, value] of Object.entries(keys)) {
     const segments = key.split("."), last = segments.pop()!;
     let level = nested;
-    for (const segment of segments) level = (isRecord(level[segment]) ? level[segment] : (level[segment] = {})) as Record<string, unknown>;
+    for (const segment of segments) {
+      if (!isRecord(level[segment])) level[segment] = {};
+      level = level[segment] as Record<string, unknown>;
+    }
     level[last] = value;
   }
   if (!design) return [{ op: "add", path: pointerOf(at), value: nested }];
