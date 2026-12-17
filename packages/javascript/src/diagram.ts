@@ -12,6 +12,7 @@ import { dotToMermaid } from './diagram-dot.js';
 import { DIAGRAM_MAX_EDGES, DIAGRAM_SOURCE_LIMIT, DIAGRAM_TRANSLATED_LIMIT } from './diagram-limits.js';
 import type { PlantumlIssue, PlantumlTranslation } from './diagram-plantuml.js';
 import { chartColorForFill, chartPaletteForFill, chartSeriesPalette, colorContrast, normalizeHexColor, textColorForFill, type ChartColorContext } from './color.js';
+import { DIAGRAM_HIGHLIGHT_TOKENS, diagramHighlightColors, diagramHighlightOf, markDiagramHighlight, type DiagramHighlight, type DiagramHighlightColors, type DiagramHighlightIssue } from './diagram-highlight.js';
 
 /**
  * The syntaxes a diagram's `source` can be written in: Mermaid; Graphviz DOT (SH-12), which OPF reads itself and pele lays out with its
@@ -52,7 +53,7 @@ export function diagramPayload(value: unknown): DiagramPayload | undefined {
  * The Mermaid source pele draws for a diagram payload: a Mermaid source as written, a DOT or PlantUML source as the Mermaid OPF's reader
  * makes of it, with the name of the kind for the derived alt text. A DOT or PlantUML source's issue keeps its position in that source.
  */
-function peleSource(payload: DiagramPayload): { ok: true; source: string; translated: boolean; from?: 'DOT' | 'PlantUML'; name?: string } | { ok: false; issue: DiagramIssue } {
+function peleSource(payload: DiagramPayload): { ok: true; source: string; translated: boolean; from?: 'DOT' | 'PlantUML'; name?: string; ids?: Readonly<Record<string, string>> } | { ok: false; issue: DiagramIssue } {
   if (payload.syntax === 'mermaid') return { ok: true, source: payload.source, translated: false };
   if (payload.source.length > DIAGRAM_SOURCE_LIMIT) return { ok: false, issue: { code: 'diagram-limit', message: `The diagram source is longer than ${DIAGRAM_SOURCE_LIMIT} characters.` } };
   if (payload.syntax === 'plantuml') {
@@ -62,7 +63,7 @@ function peleSource(payload: DiagramPayload): { ok: true; source: string; transl
     return result.ok ? { ok: true, source: result.translation.mermaid, translated: true, from: 'PlantUML', name: PLANTUML_NAMES[result.translation.diagram] } : { ok: false, issue: result.issue };
   }
   const result = dotToMermaid(payload.source, { maxEdges: DIAGRAM_MAX_EDGES });
-  return result.ok ? { ok: true, source: result.translation.mermaid, translated: true, from: 'DOT', name: 'graph' } : { ok: false, issue: result.issue };
+  return result.ok ? { ok: true, source: result.translation.mermaid, translated: true, from: 'DOT', name: 'graph', ids: result.translation.ids } : { ok: false, issue: result.issue };
 }
 
 /**
@@ -407,6 +408,24 @@ export function layoutDiagram(value: unknown, options: DiagramLayoutOptions): Co
   return { ...written, direction: { from: turned.from, to: turned.to, turned: false } };
 }
 
+/**
+ * OPF 0.38: a laid-out diagram with its `highlight` drawn (diagram-highlight.ts): the drawing with its nodes, links and sets marked for the
+ * highlight and muted colors, the authored highlight the engines pass to diagramPalette, and the findings (paths below the diagram value).
+ * A diagram without a highlight comes back as it is, with no findings.
+ */
+export function highlightDiagram(value: unknown, diagram: ComposedDiagram): { diagram: ComposedDiagram; highlight?: DiagramHighlight; issues: DiagramHighlightIssue[] } {
+  const highlight = diagramHighlightOf(value);
+  const payload = diagramPayload(value);
+  if (!highlight || !payload) return { diagram, issues: [] };
+  const pele = peleSource(payload);
+  if (!pele.ok) return { diagram, issues: [] };
+  // A diagram turned to its other direction (LH-185) keeps its ids, so the written source parses to the parts drawn.
+  let parsed: unknown;
+  try { parsed = parseMermaid(pele.source, { limit: peleLimit(pele.translated), maxEdges: DIAGRAM_MAX_EDGES }); } catch { parsed = undefined; }
+  const marked = markDiagramHighlight(diagram.svg, diagram.type, parsed, highlight, { ...(pele.ids ? { ids: pele.ids } : {}), syntax: payload.syntax });
+  return marked.marked ? { diagram: { ...diagram, svg: marked.svg }, highlight, issues: marked.issues } : { diagram, issues: marked.issues };
+}
+
 const OTHER_DIRECTION: Readonly<Record<string, string>> = { LR: 'TB', TB: 'LR', TD: 'LR', RL: 'BT', BT: 'RL' };
 const FLOWCHART_HEADER = /^([ \t]*(?:flowchart(?:-elk)?|graph))([ \t]+(?:LR|RL|TB|TD|BT))?(?=[ \t]*(?:;|\r?\n|$))/m;
 const STATE_HEADER = /^[ \t]*stateDiagram(?:-v2)?[ \t]*(?:;|\r?\n|$)/m;
@@ -496,6 +515,8 @@ export interface DiagramPalette {
   critical: string;
   fontFamily: string;
   monoFamily: string;
+  /** OPF 0.38: the colors of a highlighted diagram (diagram.highlight), when the item has one. */
+  highlight?: DiagramHighlightColors;
 }
 
 export interface DiagramPaletteInput {
@@ -511,6 +532,8 @@ export interface DiagramPaletteInput {
   dark?: string;
   light?: string;
   fonts: { body: string; code: string };
+  /** OPF 0.38: the diagram's authored highlight (ComposedDiagramItem.highlight), whose colors the palette then carries. */
+  highlight?: DiagramHighlight;
 }
 
 const hexChannels = (hex: string): [number, number, number] => [1, 3, 5].map(offset => Number.parseInt(hex.slice(offset, offset + 2), 16)) as [number, number, number];
@@ -549,16 +572,18 @@ export function diagramPalette(input: DiagramPaletteInput): DiagramPalette {
   const mutedPreferred = normalizeHexColor(input.mutedText) ?? mix(text, surface, .7);
   const muted = (colorContrast(mutedPreferred, surface) ?? 0) >= 4.5 ? mutedPreferred : mixFor(text, surface, .7, 4.5);
   const dark = normalizeHexColor(input.dark) ?? '#1F1F1F', light = normalizeHexColor(input.light) ?? '#FFFFFF';
+  const textOnLight = (colorContrast(dark, '#FFFFFF') ?? 0) >= 7 ? dark : '#000000', textOnDark = (colorContrast(light, '#000000') ?? 0) >= 7 ? light : '#FFFFFF';
+  const highlight = input.highlight ? diagramHighlightColors({ surface, text, highlight: input.highlight, ...(input.colorScheme ? { colorScheme: input.colorScheme } : {}), ...(input.context ? { context: input.context } : {}), textOnLight, textOnDark }) : undefined;
   return {
     background: surface, text, muted,
     line: mixFor(text, surface, .6, DIAGRAM_LINE_MIN_CONTRAST),
     surface: nodeFill, surfaceAlt: groupFill,
     border: mixFor(accent, surface, .45, DIAGRAM_BORDER_MIN_CONTRAST),
     accent, series,
-    textOnLight: (colorContrast(dark, '#FFFFFF') ?? 0) >= 7 ? dark : '#000000',
-    textOnDark: (colorContrast(light, '#000000') ?? 0) >= 7 ? light : '#FFFFFF',
+    textOnLight, textOnDark,
     critical: chartColorForFill(surface, '#D64545'),
     fontFamily: input.fonts.body, monoFamily: input.fonts.code,
+    ...(highlight ? { highlight } : {}),
   };
 }
 
@@ -572,6 +597,7 @@ function tokensOf(palette: DiagramPalette): Record<string, string> {
     '--pele-radius': '6px', '--pele-title-weight': 'bold', '--pele-heading-weight': 'bold', '--pele-bold-weight': 'bold',
   };
   palette.series.forEach((color, index) => { tokens[`--pele-series-${index + 1}`] = color; });
+  if (palette.highlight) for (const [key, name] of Object.entries(DIAGRAM_HIGHLIGHT_TOKENS)) tokens[name] = palette.highlight[key as keyof DiagramHighlightColors];
   return tokens;
 }
 

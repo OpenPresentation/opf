@@ -34,6 +34,9 @@ export const CHART_TYPES = Object.freeze({
   radar: category('radar', { radarStyle: 'standard', markers: false }),
   'radar-with-markers': category('radar', { radarStyle: 'marker', markers: true }),
   'filled-radar': category('radar', { radarStyle: 'filled', markers: false }),
+  // 0.38: open-high-low-close candlesticks. Written as a line chart of the four series and rewritten into a c:stockChart with
+  // high-low lines and up/down bars (src/chart-stock.js).
+  stock: category('line', { grouping: 'standard', markers: false, stock: true }),
   // FA-15: clustered columns (a c:barChart on the primary axes) with line series with markers (a c:lineChart per value axis;
   // the secondary one crosses at the right on a deleted second c:catAx). Core's resolveChartData says which series is which.
   combo: { family: 'combo', pptx: 'bar', barDir: 'col', grouping: 'clustered', markers: true },
@@ -45,6 +48,8 @@ export const CHART_TYPES = Object.freeze({
   // slide's mc:Choice names, so older readers take the classic fallback.
   // `series` is the number of value columns the construct plots.
   treemap: chartex('treemap', { requires: 'cx1', dimension: 'size', series: 1 }),
+  // 0.38: concentric rings of a hierarchy: the category column and mapping.levels as the levels of one cx:strDim (src/chartex.js).
+  sunburst: chartex('sunburst', { requires: 'cx1', dimension: 'size', series: 1, levels: true }),
   histogram: chartex('clusteredColumn', { requires: 'cx1', binning: true, series: 1, axes: true }),
   pareto: chartex('paretoLine', { requires: 'cx1', binning: true, owner: 'clusteredColumn', series: 1, axes: true }),
   'box-and-whisker': chartex('boxWhisker', { requires: 'cx1', series: Infinity, axes: true }),
@@ -78,7 +83,7 @@ export const CHARTEX_NAMESPACES = Object.freeze({
 });
 
 // cx:series layoutIds of a chartex part (an owned paretoLine marks the Office
-// Pareto chart) -> kept OPF id, for import; null for sunburst and unknown layouts.
+// Pareto chart) -> kept OPF id, for import; null for unknown layouts.
 export function chartTypeFromChartex(layoutIds) {
   const ids = new Set(layoutIds);
   if (ids.has('paretoLine')) return 'pareto';
@@ -137,6 +142,9 @@ export function chartTypeFromNative(element, node) {
     }
     case 'bubbleChart':
       return 'bubble';
+    // 0.38: open-high-low-close candlesticks (four series; a high-low-close or volume chart is read as its series, src/index.js).
+    case 'stockChart':
+      return 'stock';
     case 'radarChart': {
       const style = attr('radarStyle');
       if (style === 'filled') return 'filled-radar';
@@ -169,7 +177,7 @@ export function comboFromNative(plotArea) {
 
 export const NATIVE_CHART_ELEMENTS = Object.freeze([
   'barChart', 'bar3DChart', 'lineChart', 'line3DChart', 'pieChart', 'pie3DChart', 'ofPieChart',
-  'doughnutChart', 'areaChart', 'area3DChart', 'scatterChart', 'radarChart', 'bubbleChart',
+  'doughnutChart', 'areaChart', 'area3DChart', 'scatterChart', 'radarChart', 'bubbleChart', 'stockChart',
 ]);
 
 function asArray(value) {

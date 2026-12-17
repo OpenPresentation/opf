@@ -701,8 +701,10 @@ function authoredChartColors(chart: Rec, at: string): { entry: unknown; path: st
 	];
 }
 
-const chartSkip = /(histogram|box|pareto|waterfall|world|map)/;
-const perCategory = /(pie|doughnut|treemap|funnel)/;
+// 0.38: a stock chart's four series are drawn as up and down bars in the good and bad colors, not in the palette.
+const chartSkip = /(histogram|box|pareto|waterfall|world|map|stock)/;
+// 0.38: a sunburst takes one palette color per top-level branch (its distinct categories).
+const perCategory = /(pie|doughnut|treemap|funnel|sunburst)/;
 // LH-161: only a circle has a last slice beside the first.
 const circular = /(pie|doughnut)/;
 
@@ -720,7 +722,7 @@ const chartRules: ValidationRule[] = [
 					const type = String(chart.type ?? '').toLowerCase();
 					if (chartSkip.test(type)) continue;
 					const slices = perCategory.test(type);
-					const count = slices ? data.rows.length : data.columns.length - 1;
+					const count = slices ? (type === 'sunburst' ? new Set(data.rows.map((row) => String(row[0] ?? ''))).size : data.rows.length) : data.columns.length - 1;
 					if (count < 2) continue;
 					// LH-105: a chart has no panel; its series stand on the slide background, softened as the engines draw them. FR-14: on a surface
 					// of its own (or its group's or region's), on the surface's fill.
@@ -753,7 +755,7 @@ const chartRules: ValidationRule[] = [
 					const cycles = count > palette.length;
 					if (!pairs.length && !cycles) continue;
 					pairs.sort((x, y) => x.difference - y.difference);
-					const names = slices ? data.rows.map((row: unknown[]) => String(row?.[0] ?? '')) : data.columns.slice(1).map(String);
+					const names = slices ? (type === 'sunburst' ? [...new Set(data.rows.map((row: unknown[]) => String(row?.[0] ?? '')))] : data.rows.map((row: unknown[]) => String(row?.[0] ?? ''))) : data.columns.slice(1).map(String);
 					const describe = (p: (typeof pairs)[number]) => `${JSON.stringify(names[p.a] ?? `#${p.a + 1}`)} and ${JSON.stringify(names[p.b] ?? `#${p.b + 1}`)} (${p.model}, difference ${p.difference.toFixed(1)})`;
 					context.report(chartColorRule, {
 						path: `${payload.path === slide.path ? slide.path : payload.path}/chart`,
