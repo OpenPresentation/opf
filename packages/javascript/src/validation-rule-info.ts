@@ -453,6 +453,14 @@ export const arrangementAdaptedRule = rule(
 	"A region whose `arrangement` is `pyramid`, `inverted-pyramid`, `matrix`, `cycle`, `chevrons`, `process`, `vertical-process`, `org-chart`, `hierarchy` or `venn` draws a list of one level of short entries as that diagram (docs/smartart.md). A matrix needs exactly four entries for its quadrants; with another count its entries are drawn as a grid of cards. A list the arrangement does not draw (nested entries, descriptions, icons, numbering, too many entries), or whose entries fit neither PowerPoint's design nor OPF's at the list's size, is drawn as a list.",
 	{ cost: 'composition' },
 );
+export const diagramHighlightAdaptedRule = rule(
+	'diagram-highlight-adapted',
+	'layout',
+	'warning',
+	'A diagram highlight is drawn other than written.',
+	"`diagram.highlight` draws the nodes, links and sets it names in the highlight color and the rest of the diagram muted. A diagram of a family that takes no highlight (anything but a Mermaid flowchart or graph, a DOT graph, a sankey or a venn diagram, and any PlantUML diagram) is drawn without it, reported at `highlight`; a node, set or link the diagram does not have highlights nothing, reported at its entry. Every engine draws it so.",
+	{ cost: 'composition' },
+);
 export const shapeOffSlideRule = rule(
 	'shape-off-slide',
 	'layout',
@@ -744,6 +752,7 @@ const implementedRules: ValidationRuleInfo[] = [
 	timelinePeriodShortRule,
 	shapeOffSlideRule,
 	blockSizeClampedRule,
+	diagramHighlightAdaptedRule,
 	furnitureWrapsRule,
 	outsideRule,
 	resolutionRule,
