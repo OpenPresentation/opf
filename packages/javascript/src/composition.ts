@@ -117,6 +117,7 @@ export {PATTERN_PRESETS, PATTERN_PRESET_ALIASES, PATTERN_TILE_SIZE, patternBitma
 import {CAPTIONABLE_FIELDS,CITATION_MARKER_RAISE,CITATION_MARKER_SCALE,FOOTNOTE_MAX_RATIO,annotationText,layoutCaption,runInHeading,layoutFootnotes,slideCitations,type ComposedCaption,type ComposedFootnotes,type RichText} from './annotations.js';
 export {CAPTIONABLE_FIELDS,CAPTION_FONT_RATIO,CAPTION_MAX_RATIO,CITATION_MARKER_RAISE,CITATION_MARKER_SCALE,FOOTNOTE_MAX_RATIO,RUN_IN_HEADING_CHARS,annotationText,captionSettings,citationMarkerText,collectCitations,layoutCaption,layoutFootnotes,referencesSlide,runInHeading,slideCitations,walkCitationRuns} from './annotations.js';
 import {layoutDiagram,type ComposedDiagram,type DiagramIssue,type DiagramMeasure} from './diagram.js';
+import {OPF_DIAGRAM_FAMILIES} from './diagram-family-names.js';
 import {composeShape,composeStroke,edgeSquaredMask,isPresetShape,isShapeBlock,shapeTextAlignment,presetAspect,presetMask,sketchStroke,stackedText,PICTURE_STROKE_WIDTH,SHAPE_BLOCK_KEYS,type ComposedShape,type ComposedStroke} from './shape-block.js';
 import {chartPointGeometry} from './chart-point-anchors.js';
 import {composeOverlayShapes,hasOverlayShapes,outsideCanvas,representableBox,type ComposedOverlayEntry,type ComposedOverlayShape} from './overlay-shapes.js';
@@ -126,6 +127,7 @@ export {DIAGRAM_BORDER_MIN_CONTRAST,DIAGRAM_LINE_MIN_CONTRAST,DIAGRAM_MAX_EDGES,
 export type {ComposedDiagram,DiagramIssue,DiagramLayoutOptions,DiagramMeasure,DiagramPalette,DiagramPaletteInput,DiagramPayload,DiagramSyntax} from './diagram.js';
 export {DOT_LAYOUT_ENGINES,DOT_SHAPES,dotToMermaid,type DotIssue,type DotTranslation} from './diagram-dot.js';
 export {PLANTUML_DIAGRAMS,plantumlToMermaid} from './diagram.js';
+export {OPF_DIAGRAM_FAMILIES} from './diagram-family-names.js';
 export type {PlantumlDiagram,PlantumlIssue,PlantumlTranslation} from './diagram-plantuml.js';
 export type {AnnotatedRun,AnnotationFitter,AnnotationLayoutOptions,Caption,CaptionAlignment,CaptionObject,CaptionPosition,CaptionSettings,CitationMarker,CitationNote,ComposedCaption,ComposedFootnoteEntry,ComposedFootnotes,DeckCitations,FootnoteLayoutOptions,Reference,ReferencesSlideOptions,RichText,SlideCitations} from './annotations.js';
 /** Portable layout geometry. No fonts, DOM, renderer, or network dependencies. */
@@ -9968,7 +9970,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // LH-185: a flowchart or state diagram that does not fit at the floor is tried in the other main direction first.
       const turn = laid.direction;
       if (turn?.turned) diagnostics.push({ code: 'arrangement-adapted', path: node.path, message: `The ${laid.type === 'state' ? 'state diagram' : 'flowchart'} is drawn ${directionName(turn.to)} because ${directionName(turn.from)} does not fit at the readability floor.` });
-      if (laid.overflow) diagnostics.push({ code: 'text-overflow', path: node.path, message: `The diagram does not fit its block at the readability floor${turn ? ` in either direction (${directionName(turn.from)} and ${directionName(turn.to)} were tried)` : ''}, so it is drawn smaller; give it a slide or region of its own, split it into smaller diagrams${turn ? '' : ', or draw it the other way (flowchart LR or TB, direction LR in a state diagram)'}.` });
+      if (laid.overflow) diagnostics.push({ code: 'text-overflow', path: node.path, message: `The diagram does not fit its block at the readability floor${turn ? ` in either direction (${directionName(turn.from)} and ${directionName(turn.to)} were tried)` : ''}, so it is drawn smaller; give it a slide or region of its own, split it into smaller diagrams${turn || (OPF_DIAGRAM_FAMILIES as readonly string[]).includes(laid.type) ? '' : ', or draw it the other way (flowchart LR or TB, direction LR in a state diagram)'}.` });
       // A diagram is a figure: centered in its block unless the region anchors it to the bottom.
       return { ...laid, box: roundBox({ x: box.x + (box.width - width) / 2, y: box.y + anchoredOffset(box.height - height, anchor === 'bottom' ? 'bottom' : 'middle'), width, height }) };
     } catch (error) {

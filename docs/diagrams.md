@@ -196,6 +196,75 @@ journey
 
 For the full syntax of each family, read the [Mermaid documentation](https://mermaid.js.org/intro/); pele follows it, but draws with its own layout (see [The engine](#the-engine)).
 
+## Chord, circle packing, arc and tile map
+
+Four families have no Mermaid syntax and no native PowerPoint chart, so OPF reads and lays them out itself and draws them in pele's dialect: they size, style, export and import exactly as the Mermaid families do. Name the family on the first line (with or without `-beta`); blank lines and `%%` comments are skipped. Each is drawn in the deck's scheme accents, in order, and its body font, with text colors that follow the slide (dark backgrounds included). A runnable deck with one slide per family is [examples/technical/diagram-families.opf.json](../examples/technical/diagram-families.opf.json).
+
+| Family | First line | Shows | Rows |
+| --- | --- | --- | --- |
+| Chord | `chord-beta` | Flows between groups around a circle | `source,target,value`: a ribbon between the two groups, as wide as the value at each end |
+| Circle packing | `pack-beta` | A hierarchy sized by value | `"Name"` opens a group; an indented `"Name": value` is a leaf in it (quotes are optional; up to 16 levels) |
+| Arc | `arc-beta` | Links between items on a line | An optional `nodes A, B, C` line fixes the order; then `source,target` or `source,target,value` (a value sets the arc's width) |
+| Tile map | `tilemap-beta` | Places as equal tiles on a grid (a tile grid map or cartogram) | `label,column,row` or `label,column,row,value`; columns and rows count from 1, and values shade the tiles |
+
+A row is comma-separated; a name with a comma is written in double quotes (`"Smith, J",Ops,4`). Rows that name the same pair again add to it.
+
+````text
+chord-beta
+Design,Engineering,18
+Engineering,Support,9
+Support,Design,6
+Sales,Engineering,11
+Sales,Support,4
+````
+
+![A chord diagram: four groups around a circle, with ribbons between them; the widest joins Design and Engineering.](images/diagrams/family-chord.svg)
+
+````text
+pack-beta
+"Product"
+  "Search": 14
+  "Editor": 22
+  "Sharing": 9
+"Platform"
+  "Storage": 12
+  "Billing": 6
+````
+
+![A circle packing: two groups, Product and Platform, each a light circle holding solid circles sized by value; Editor is the largest.](images/diagrams/family-pack.svg)
+
+````text
+arc-beta
+nodes Plan, Design, Build, Test, Launch
+Plan,Design
+Design,Build
+Build,Test
+Test,Build
+Plan,Launch
+````
+
+![An arc diagram: five steps on a line from Plan to Launch, joined by arcs above the line; the longest arc joins Plan and Launch.](images/diagrams/family-arc.svg)
+
+````text
+tilemap-beta
+North,2,1,12
+West,1,2,30
+Center,2,2,45
+East,3,2,18
+South,2,3,7
+````
+
+![A tile map: five tiles in a plus shape, each with its name and value; Center is the darkest.](images/diagrams/family-tilemap.svg)
+
+What each family draws:
+
+- **Chord.** Each group is an arc of the ring, as long as its total, in the order the rows first name it, clockwise from the top. A ribbon takes the color of the group its row starts at; a row whose source and target are the same group is a ribbon that returns to that group.
+- **Circle packing.** A leaf's area is its value, a group's circle holds its children, and the top-level groups take the scheme accents in order. A leaf's name and value are drawn inside it where they fit; the alt text names every circle either way. A single top-level group is drawn as the outer circle with its name above it.
+- **Arc.** Items sit on one line in the order of the `nodes` line, or the order the rows first name them, and each link is a half circle above the line, colored by its source. With values the arcs are as thick as their values; without, they are all one width. A dot's size is the item's total.
+- **Tile map.** Every tile is the same size and sits at its column and row. Without values the tiles are neutral; with values they are shades of the first accent, lighter to darker by value, and the value is written under the label as it was written in the source.
+
+A malformed row is a finding at its line and column (`The diagram cannot be drawn (line 4, column 16): The value is a number: "lots".`), and so is a value of 0 or less in a chord or circle packing, or two tiles in one cell. A family draws at most 500 items and 500 links, and a tile map's columns and rows run from 1 to 100.
+
 ## Graphviz DOT
 
 A [DOT](https://graphviz.org/doc/info/lang.html) graph (`graph` or `digraph`) is a diagram with `syntax: "dot"`. OPF reads the DOT language itself and gives the graph to pele's layered layout, the one that draws a Mermaid flowchart, so a DOT diagram is laid out in ranks as Graphviz's `dot` engine lays it out, sized, styled and exported exactly as a flowchart is. No Graphviz code ships or runs (Graphviz is EPL-2.0), and the drawing is pele's, so it does not match the pixels of a Graphviz rendering.
@@ -479,6 +548,8 @@ A diagram family is written as shapes only after PowerPoint's drawing of it has 
 | Git graph | yes | Use case | yes |
 | C4 | yes | Swimlane | yes |
 | Block | yes | Agent flow | yes |
+
+Chord, circle packing, arc and tile map are written as shapes too. They were compared with the preview through LibreOffice (`soffice --headless --convert-to pdf`, then `pdftoppm`), not yet through PowerPoint 365: on a light and a dark design, the rings, ribbons, circles, arcs and tiles match the preview to antialiasing, and labels sit 1 to 3 pixels lower, as they do in LibreOffice for every family.
 
 A DOT diagram is drawn as a flowchart, and a PlantUML diagram as its Mermaid family, so each is written as shapes as that family is. The list is core's `DIAGRAM_SHAPE_FAMILIES` (from `@openpresentation/opf/composition`). A diagram stays the picture, with the info finding `pptx/diagram-shapes-unavailable` naming its family and the reason, when:
 
