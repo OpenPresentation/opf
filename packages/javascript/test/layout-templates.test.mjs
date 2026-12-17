@@ -15,9 +15,9 @@ const base = { name: 'Probe', regions: [{ name: 'title' }, { name: 'body', accep
 const two = { name: 'Two', regions: [{ name: 'title' }, { direction: 'row', regions: [{ name: 'a', accepts: ['text'], max: 1 }, { name: 'b', accepts: ['text'] }] }] };
 const regionsOf = (...regions) => ({ ...base, regions });
 
-describe('the 44 built-in templates (design section 6)', () => {
-  test('there are 44, in six groups, and every one has a title area', () => {
-    assert.equal(Object.keys(layouts).length, 44);
+describe('the 48 built-in templates (design section 6)', () => {
+  test('there are 48, in six groups, and every one has a title area', () => {
+    assert.equal(Object.keys(layouts).length, 48);
     assert.deepEqual([...new Set(Object.values(layouts).map((record) => record.tags[0]))], ['Openers and closers', 'Text', 'Groups of items', 'Numbers', 'Visuals', 'Mixed']);
     for (const [id, record] of Object.entries(layouts)) assert.ok(JSON.stringify(record.regions).includes('"title"'), id);
   });
@@ -74,12 +74,15 @@ describe('the template rules (opf/layout-template, opf/layout-region)', () => {
     assert.deepEqual(issues({ ...base, direction: 'row', regions: [{ direction: 'column', regions: [{ name: 'a', size: 'auto' }, { name: 'b' }] }, { name: 'c' }] }), []);
   });
 
-  test('splits nest three levels at most, and the grid they compile to has at most 12 rows and columns', () => {
+  test('splits nest four levels at most, and the grid they compile to has at most 12 rows and columns', () => {
     const split = (direction, ...regions) => ({ direction, regions });
     const level3 = split('row', { name: 'a', accepts: ['text'] }, split('column', { name: 'b', accepts: ['text'] }, { name: 'c', accepts: ['text'] }));
     assert.deepEqual(issues({ ...base, regions: [{ name: 'title' }, level3] }), []);
+    // LH-200: a fourth level (a split inside a split inside a split of the record's list) is allowed.
     const level4 = split('row', { name: 'a', accepts: ['text'] }, split('column', { name: 'b', accepts: ['text'] }, split('row', { name: 'c', accepts: ['text'] }, { name: 'd', accepts: ['text'] })));
-    assert.deepEqual(issues({ ...base, regions: [{ name: 'title' }, level4] }), ['layout-template /regions/1/regions/1/regions/1/regions']);
+    assert.deepEqual(issues({ ...base, regions: [{ name: 'title' }, level4] }), []);
+    const level5 = split('row', { name: 'a', accepts: ['text'] }, split('column', { name: 'b', accepts: ['text'] }, split('row', { name: 'c', accepts: ['text'] }, split('column', { name: 'd', accepts: ['text'] }, { name: 'e', accepts: ['text'] }))));
+    assert.deepEqual(issues({ ...base, regions: [{ name: 'title' }, level5] }), ['layout-template /regions/1/regions/1/regions/1/regions/1/regions']);
     const names = (count, prefix) => Array.from({ length: count }, (_, index) => ({ name: `${prefix}${index}`, accepts: ['text'] }));
     assert.deepEqual(issues({ ...base, direction: 'row', regions: names(12, 'c') }), []);
     // 12 rows, each with its own cut in the other axis: 12 x 12 is allowed, 13 columns are not.
@@ -212,7 +215,7 @@ describe('the template rules (opf/layout-template, opf/layout-region)', () => {
 });
 
 describe('no migration path from the 0.18 ids (owner decision, 2026-10-10)', () => {
-  // The 0.19 catalog: the 44 templates under the default catalog's source, so a removed 0.18 id resolves nowhere.
+  // The 0.19 catalog: the 48 templates under the default catalog's source, so a removed 0.18 id resolves nowhere.
   const gallery2 = { source: 'https://www.pptx.gallery', layouts };
 
   test('a former id such as list-2x is an unknown layout: opf/unresolved-reference, automatic composition', async () => {

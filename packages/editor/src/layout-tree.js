@@ -198,7 +198,7 @@ export function splitRegion(record, path, axis) {
     list.splice(index + 1, 0, orderEntry(fresh));
     return result(next, [[...listPath, index + 1]], record);
   }
-  if (listLevel(listPath) + 1 > LAYOUT_MAX_DEPTH) refuse(`Regions nest at most ${LAYOUT_MAX_DEPTH} levels deep.`, "layout-depth");
+  if (listLevel(listPath) + 1 > LAYOUT_MAX_DEPTH) refuse(`Region lists nest at most ${LAYOUT_MAX_DEPTH} levels (the record's own list is level 1).`, "layout-depth");
   const size = effectiveSize(node, direction);
   const wrapper = { direction: axis, regions: [node, fresh] };
   if (size !== 1) wrapper.size = size;
@@ -266,7 +266,7 @@ export function wrapNodes(record, paths, axis) {
   const listPath = ordered[0].slice(0, -1), list = listAt(next, listPath), direction = listDirection(next, listPath);
   const entries = ordered.map((path) => nodeAt(next, path));
   if (entries.some((entry) => !entry)) refuse("Choose a region to wrap.");
-  if (listLevel(listPath) + 1 + Math.max(...entries.map(height)) > LAYOUT_MAX_DEPTH) refuse(`Regions nest at most ${LAYOUT_MAX_DEPTH} levels deep.`, "layout-depth");
+  if (listLevel(listPath) + 1 + Math.max(...entries.map(height)) > LAYOUT_MAX_DEPTH) refuse(`Region lists nest at most ${LAYOUT_MAX_DEPTH} levels (the record's own list is level 1).`, "layout-depth");
   const sizes = entries.map((entry) => effectiveSize(entry, direction));
   const numeric = sizes.filter((size) => typeof size === "number");
   const size = numeric.length ? Math.round(numeric.reduce((sum, value) => sum + value, 0) * 1000) / 1000 : "auto";
@@ -417,7 +417,7 @@ export function moveNodes(record, paths, targetListPath, index) {
   if (!target) refuse("Choose a list to move into.");
   if (paths.some((path) => isPrefix(path, targetListPath))) refuse("A split cannot move into itself.");
   const level = listLevel(targetListPath);
-  if (moved.some((entry) => level + height(entry) > LAYOUT_MAX_DEPTH)) refuse(`Regions nest at most ${LAYOUT_MAX_DEPTH} levels deep.`, "layout-depth");
+  if (moved.some((entry) => level + height(entry) > LAYOUT_MAX_DEPTH)) refuse(`Region lists nest at most ${LAYOUT_MAX_DEPTH} levels (the record's own list is level 1).`, "layout-depth");
   const targetSplit = targetListPath.length ? nodeAt(next, targetListPath) : undefined;
   const incoming = moved.filter((entry) => !target.includes(entry)).length;
   if (target.length + incoming > LAYOUT_MAX_ENTRIES) refuse(`A list holds at most ${LAYOUT_MAX_ENTRIES} regions and splits.`, "layout-entries");
@@ -536,7 +536,8 @@ export function setProperty(record, path, key, value) {
   if (key === "direction" && value === "row") stripAutoInRows(next);
   const holder = listAt(next, path.slice(0, -1));
   replaceEntry(holder, path[path.length - 1], node);
-  return result(next, [path], key === "direction" ? record : undefined);
+  // A new size or direction can move a cut off the others and add rows or columns to the compiled grid.
+  return result(next, [path], key === "direction" || key === "size" ? record : undefined);
 }
 
 /** Set (or with `undefined`, remove) a property of the record itself: `id`, `name`, `summary`, `direction`, `anchor`, `overflowRegion`. */
@@ -616,7 +617,7 @@ export function setPairSizes(record, listPath, index, a, b) {
   writeSize(list[index + 1], round3(b), direction);
   list[index] = orderEntry(list[index]);
   list[index + 1] = orderEntry(list[index + 1]);
-  return result(next, null);
+  return result(next, null, record);
 }
 
 /** Make siblings `index` and `index + 1` equal. With other siblings they keep their joint size; alone they become 1 : 1. */

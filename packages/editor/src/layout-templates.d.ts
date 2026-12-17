@@ -18,7 +18,7 @@ export declare const LAYOUT_ANCHORS: readonly ("top" | "middle" | "bottom")[];
 export interface LayoutAnchor { x?: "start" | "center" | "end" | "stretch"; y?: "top" | "middle" | "bottom" | "stretch" }
 export declare function isLayoutAnchor(value: unknown): value is LayoutAnchor;
 export declare function withAnchorY(anchor: LayoutAnchor | undefined, y: "top" | "middle" | "bottom" | "stretch" | undefined): LayoutAnchor | undefined;
-/** Region lists nest at most this deep: the record's own list is level 1, a split's list level 2, a split inside it level 3. */
+/** Region lists nest at most this deep: the record's own list is level 1, a split's list level 2, a split inside it level 3, and one more inside that level 4. */
 export declare const LAYOUT_MAX_DEPTH: number;
 /** A list of regions (the record's, or a split's) holds at most this many entries. */
 export declare const LAYOUT_MAX_ENTRIES: number;

@@ -46,8 +46,8 @@ export function groupLayoutChoices(choices) {
   return groups;
 }
 
-/** Region lists nest at most this deep: the record's own list is level 1, a split's list level 2, a split inside it level 3. */
-export const LAYOUT_MAX_DEPTH = 3;
+/** Region lists nest at most this deep: the record's own list is level 1, a split's list level 2, a split inside it level 3, and one more inside that level 4. */
+export const LAYOUT_MAX_DEPTH = 4;
 /** A list of regions (the record's, or a split's) holds at most this many entries. */
 export const LAYOUT_MAX_ENTRIES = 12;
 export const LAYOUT_DIRECTIONS = Object.freeze(["row", "column"]);
@@ -116,7 +116,7 @@ export function layoutFromRegions({ id, name, summary, direction = "column", anc
       if (split) {
         if (!LAYOUT_DIRECTIONS.includes(entry.direction)) throw fail("layout-direction", "Choose row or column for each split.");
         if (entry.anchor !== undefined && !isLayoutAnchor(entry.anchor)) throw fail("layout-anchor", "An anchor is { x, y }: x start, center, end or stretch; y top, middle, bottom or stretch.");
-        if (depth >= LAYOUT_MAX_DEPTH) throw fail("layout-depth", `Regions nest at most ${LAYOUT_MAX_DEPTH} levels deep.`);
+        if (depth >= LAYOUT_MAX_DEPTH) throw fail("layout-depth", `Region lists nest at most ${LAYOUT_MAX_DEPTH} levels (the record's own list is level 1).`);
         return { direction: entry.direction, ...size, ...(entry.anchor ? { anchor: { ...entry.anchor } } : {}), regions: walk(entry.regions, entry.direction, depth + 1) };
       }
       if (typeof entry.name !== "string" || !NAME.test(entry.name)) throw fail("layout-area", `Invalid region name: ${entry.name}.`);

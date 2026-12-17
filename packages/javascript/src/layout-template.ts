@@ -66,8 +66,8 @@ export const RESERVED_REGION_NAMES = ['title', 'subtitle', 'tag', 'auto', 'start
 export const MAX_TEMPLATE_TRACKS = 12;
 /** A list of regions (the record's, or a split's) holds at most this many entries. */
 export const MAX_REGION_ENTRIES = 12;
-/** Region lists nest at most this deep: the record's own list is level 1, a split's list level 2, a split inside it level 3. */
-export const MAX_REGION_DEPTH = 3;
+/** Region lists nest at most this deep: the record's own list is level 1, a split's list level 2, a split inside it level 3, and one more inside that level 4. */
+export const MAX_REGION_DEPTH = 4;
 /** A region holds at most this many blocks on one slide. */
 export const MAX_REGION_BLOCKS = 12;
 
@@ -323,7 +323,7 @@ function parse(layout: unknown): Parsed {
         const inner = directionOf(`${at}/direction`, entry.direction, 'column');
         if (entry.direction === undefined) add('layout-template', `${at}/direction`, 'a split needs a direction, "row" or "column"');
         anchorCheck(`${at}/anchor`, entry.anchor);
-        if (depth >= MAX_REGION_DEPTH) { add('layout-template', `${at}/regions`, `regions nest at most ${MAX_REGION_DEPTH} levels deep (the record's list is level 1); this split would be level ${depth + 1}`); return; }
+        if (depth >= MAX_REGION_DEPTH) { add('layout-template', `${at}/regions`, `region lists nest at most ${MAX_REGION_DEPTH} levels: the record's own list is level 1, so splits nest at most ${MAX_REGION_DEPTH - 1} deep; this split would be level ${depth + 1}`); return; }
         out.push({ kind: 'split', direction: inner, size, children: walk(entry.regions, `${at}/regions`, depth + 1, inner, inheritAnchor(entry.anchor, inherited)) });
         return;
       }

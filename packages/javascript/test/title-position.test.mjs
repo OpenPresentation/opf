@@ -25,7 +25,7 @@ test('the gallery cycle, matrix and vertical-process are column records that set
     assert.ok(record.regions.every((region) => region.size === undefined), `${id}: no sizes`);
   }
   assert.equal(gallery.layouts['agenda-split'], undefined, 'agenda-split is removed');
-  assert.equal(Object.keys(gallery.layouts).length, 44);
+  assert.equal(Object.keys(gallery.layouts).length, 48);
 });
 
 test('titleBesideTemplate: the title row gives way to a title column of two fifths; the 0.34 row record compiles the same', () => {
