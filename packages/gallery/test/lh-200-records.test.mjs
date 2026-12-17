@@ -46,8 +46,8 @@ test('cover-top and cover-middle: the cover with its headings at the top or in t
   for (const [id, anchor] of [['cover-top', 'top'], ['cover-middle', 'middle']]) {
     const record = gallery.layouts[id];
     // The same record as cover, but for the title's anchor.
-    assert.deepEqual({ ...record.regions[0], anchor: 'bottom' }, cover.regions[0], `${id}: the cover's title region but for its anchor`);
-    assert.equal(record.regions[0].anchor, anchor);
+    assert.deepEqual({ ...record.regions[0], anchor: { y: 'bottom' } }, cover.regions[0], `${id}: the cover's title region but for its anchor`);
+    assert.deepEqual(record.regions[0].anchor, { y: anchor });
     assert.deepEqual(record.regions.slice(1), cover.regions.slice(1), `${id}: the cover's picture region`);
     assert.deepEqual(record.design, cover.design, `${id}: the cover's design`);
     for (const blocks of [[], [picture]]) {

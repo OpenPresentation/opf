@@ -51,7 +51,21 @@ export const LAYOUT_MAX_DEPTH = 4;
 /** A list of regions (the record's, or a split's) holds at most this many entries. */
 export const LAYOUT_MAX_ENTRIES = 12;
 export const LAYOUT_DIRECTIONS = Object.freeze(["row", "column"]);
+/** FR-15: the up-and-down places a layout editor offers for `anchor.y` (`stretch`, which reads as top in a region, is accepted too). */
 export const LAYOUT_ANCHORS = Object.freeze(["top", "middle", "bottom"]);
+const ANCHOR_X = ["start", "center", "end", "stretch"], ANCHOR_Y = ["top", "middle", "bottom", "stretch"];
+/** FR-15: whether `value` is an anchor `{ x?, y? }` with at least one direction. */
+export function isLayoutAnchor(value) {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
+  const keys = Object.keys(value);
+  return keys.length > 0 && keys.every((key) => (key === "x" && ANCHOR_X.includes(value.x)) || (key === "y" && ANCHOR_Y.includes(value.y)));
+}
+/** FR-15: `anchor` with its up-and-down place set to `y` (undefined removes it); undefined when no direction is left. */
+export function withAnchorY(anchor, y) {
+  const next = { ...(anchor ?? {}) };
+  if (y === undefined) delete next.y; else next.y = y;
+  return Object.keys(next).length ? next : undefined;
+}
 const HEADINGS = new Set(["title", "subtitle"]);
 
 const validSize = (size) => size === "auto" || (typeof size === "number" && Number.isFinite(size) && size > 0 && size <= 100);
@@ -71,7 +85,7 @@ function regionRules(entry, name) {
     out.max = entry.max;
   }
   if (entry.bleed !== undefined) { if (typeof entry.bleed !== "boolean") throw fail("layout-region", `Bleed for ${name} is true or false.`); out.bleed = entry.bleed; }
-  if (entry.anchor !== undefined) { if (!LAYOUT_ANCHORS.includes(entry.anchor)) throw fail("layout-region", `Choose a valid anchor for ${name}.`); out.anchor = entry.anchor; }
+  if (entry.anchor !== undefined) { if (!isLayoutAnchor(entry.anchor)) throw fail("layout-region", `Choose a valid anchor for ${name}.`); out.anchor = { ...entry.anchor }; }
   if (entry.empty !== undefined) { if (entry.empty !== "collapse" && entry.empty !== "keep") throw fail("layout-region", `Empty for ${name} is collapse or keep.`); out.empty = entry.empty; }
   return out;
 }
@@ -87,7 +101,7 @@ export function layoutFromRegions({ id, name, summary, direction = "column", anc
   if (!NAME.test(id)) throw fail("layout-id", "Choose a kebab-case layout id.");
   if (typeof name !== "string" || !name.trim()) throw fail("layout-name", "Name the custom layout.");
   if (!LAYOUT_DIRECTIONS.includes(direction)) throw fail("layout-direction", "Choose row or column for the direction.");
-  if (anchor !== undefined && !LAYOUT_ANCHORS.includes(anchor)) throw fail("layout-anchor", "Choose top, middle or bottom for the anchor.");
+  if (anchor !== undefined && !isLayoutAnchor(anchor)) throw fail("layout-anchor", "An anchor is { x, y }: x start, center, end or stretch; y top, middle, bottom or stretch.");
   const names = new Set();
   let body = 0;
   const walk = (list, parent, depth) => {
@@ -101,9 +115,9 @@ export function layoutFromRegions({ id, name, summary, direction = "column", anc
       const size = entry.size === undefined ? {} : { size: entry.size };
       if (split) {
         if (!LAYOUT_DIRECTIONS.includes(entry.direction)) throw fail("layout-direction", "Choose row or column for each split.");
-        if (entry.anchor !== undefined && !LAYOUT_ANCHORS.includes(entry.anchor)) throw fail("layout-anchor", "Choose top, middle or bottom for the anchor.");
+        if (entry.anchor !== undefined && !isLayoutAnchor(entry.anchor)) throw fail("layout-anchor", "An anchor is { x, y }: x start, center, end or stretch; y top, middle, bottom or stretch.");
         if (depth >= LAYOUT_MAX_DEPTH) throw fail("layout-depth", `Region lists nest at most ${LAYOUT_MAX_DEPTH} levels (the record's own list is level 1).`);
-        return { direction: entry.direction, ...size, ...(entry.anchor ? { anchor: entry.anchor } : {}), regions: walk(entry.regions, entry.direction, depth + 1) };
+        return { direction: entry.direction, ...size, ...(entry.anchor ? { anchor: { ...entry.anchor } } : {}), regions: walk(entry.regions, entry.direction, depth + 1) };
       }
       if (typeof entry.name !== "string" || !NAME.test(entry.name)) throw fail("layout-area", `Invalid region name: ${entry.name}.`);
       if (RESERVED.has(entry.name) && !HEADINGS.has(entry.name)) throw fail("layout-area", `Invalid region name: ${entry.name} is reserved.`);
@@ -125,7 +139,7 @@ export function layoutFromRegions({ id, name, summary, direction = "column", anc
   const record = { name: name.trim() };
   if (summary?.trim()) record.summary = summary.trim();
   record.direction = direction;
-  if (anchor) record.anchor = anchor;
+  if (anchor) record.anchor = { ...anchor };
   record.regions = list;
   if (overflowRegion !== undefined) record.overflowRegion = overflowRegion;
   return { id, record };

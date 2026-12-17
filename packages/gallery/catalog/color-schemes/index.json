@@ -3,7 +3,7 @@
   "kind": "color-schemes",
   "version": "1",
   "description": "Catalog of color schemes available in the openpresentation.org catalog. Each entry is a lightweight summary; full color-scheme records live in the per-id JSON files alongside this index.",
-  "contentSha256": "90cfeb3d3a6d23a496805dc12dde94f0570b832109693ba39cfa1221dbe5747f",
+  "contentSha256": "563eb4b05013fb45dd240b1544edff0b40f2d5c1433c8ee8b7920a034d2f83c9",
   "records": [
     {
       "id": "bold-red",

@@ -37,7 +37,9 @@
       ],
       "role": "supporting",
       "flow": "column",
-      "anchor": "middle"
+      "anchor": {
+        "y": "middle"
+      }
     }
   ],
   "description": "Set the title over the chart only, and give the takeaway a column of its own that runs the full height of the slide. Use it when the supporting text, numbers or a second chart need more room than `chart-beside` leaves under its title.",

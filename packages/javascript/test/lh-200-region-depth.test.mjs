@@ -13,7 +13,7 @@ const fourLevels = {
   regions: [
     { name: 'title' },
     { direction: 'row', regions: [
-      { name: 'lead', size: 2, accepts: ['text'], max: 1, anchor: 'middle' },
+      { name: 'lead', size: 2, accepts: ['text'], max: 1, anchor: { y: 'middle' } },
       { direction: 'column', size: 3, regions: [
         { name: 'wide', accepts: ['metric', 'text'], max: 1 },
         { direction: 'row', regions: [

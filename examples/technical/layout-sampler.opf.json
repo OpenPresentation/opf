@@ -1707,7 +1707,9 @@
           "regions": [
             {
               "name": "title",
-              "anchor": "bottom",
+              "anchor": {
+                "y": "bottom"
+              },
               "rule": true
             },
             {
@@ -1742,7 +1744,9 @@
             {
               "name": "title",
               "size": 1,
-              "anchor": "bottom",
+              "anchor": {
+                "y": "bottom"
+              },
               "rule": true
             }
           ],
@@ -1770,7 +1774,9 @@
               ],
               "flow": "column",
               "arrangement": "numbered",
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             }
           ],
           "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
@@ -1790,7 +1796,9 @@
             "variant": "surface"
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": {
+            "y": "middle"
+          },
           "regions": [
             {
               "name": "title",
@@ -1825,7 +1833,9 @@
             "variant": "brand"
           },
           "direction": "column",
-          "anchor": "bottom",
+          "anchor": {
+            "y": "bottom"
+          },
           "regions": [
             {
               "name": "title",
@@ -1912,7 +1922,9 @@
             "variant": "surface"
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": {
+            "y": "middle"
+          },
           "regions": [
             {
               "name": "title"
@@ -1943,7 +1955,9 @@
             "surface": "card"
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": {
+            "y": "middle"
+          },
           "regions": [
             {
               "name": "title"
@@ -2008,7 +2022,9 @@
             "surface": "card"
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": {
+            "y": "middle"
+          },
           "regions": [
             {
               "name": "title"
@@ -2092,7 +2108,9 @@
             "listBullet": "none"
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": {
+            "y": "middle"
+          },
           "regions": [
             {
               "name": "title"
@@ -2306,7 +2324,9 @@
                 "group"
               ],
               "flow": "grid",
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             },
             {
               "name": "aside",
@@ -2334,7 +2354,9 @@
             "surface": "card"
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": {
+            "y": "middle"
+          },
           "regions": [
             {
               "name": "title"
@@ -2410,7 +2432,9 @@
                   ],
                   "role": "media",
                   "max": 1,
-                  "anchor": "middle"
+                  "anchor": {
+                    "y": "middle"
+                  }
                 },
                 {
                   "name": "body",
@@ -2422,7 +2446,9 @@
                     "group"
                   ],
                   "flow": "auto",
-                  "anchor": "middle"
+                  "anchor": {
+                    "y": "middle"
+                  }
                 }
               ]
             }
@@ -2532,7 +2558,9 @@
                   ],
                   "role": "supporting",
                   "flow": "column",
-                  "anchor": "middle"
+                  "anchor": {
+                    "y": "middle"
+                  }
                 }
               ]
             }
@@ -2648,7 +2676,9 @@
                   ],
                   "role": "supporting",
                   "flow": "column",
-                  "anchor": "middle"
+                  "anchor": {
+                    "y": "middle"
+                  }
                 }
               ]
             }
@@ -2763,7 +2793,9 @@
             "surface": "card"
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": {
+            "y": "middle"
+          },
           "regions": [
             {
               "name": "title"
@@ -2805,7 +2837,9 @@
               ],
               "role": "media",
               "flow": "grid",
-              "anchor": "middle",
+              "anchor": {
+                "y": "middle"
+              },
               "max": 12
             }
           ],
@@ -3069,7 +3103,9 @@
             {
               "name": "title",
               "size": 5,
-              "anchor": "middle",
+              "anchor": {
+                "y": "middle"
+              },
               "rule": true
             },
             {
@@ -3106,7 +3142,9 @@
             {
               "name": "title",
               "size": 3,
-              "anchor": "bottom",
+              "anchor": {
+                "y": "bottom"
+              },
               "rule": true
             },
             {
@@ -3154,7 +3192,9 @@
                   ],
                   "flow": "column",
                   "arrangement": "numbered",
-                  "anchor": "middle"
+                  "anchor": {
+                    "y": "middle"
+                  }
                 }
               ]
             },
@@ -3191,7 +3231,9 @@
             {
               "name": "title",
               "size": 3,
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             },
             {
               "name": "body",
@@ -3202,7 +3244,9 @@
                 "group"
               ],
               "flow": "column",
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             }
           ],
           "description": "Set the heading and its one-line subtitle in the middle of a start column and the points beside it as ruled rows. Use it for a few parallel points, each a short label with a description, when the heading is short.",
@@ -3225,7 +3269,9 @@
             {
               "name": "title",
               "size": 3,
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             },
             {
               "name": "body",
@@ -3235,7 +3281,9 @@
                 "group"
               ],
               "flow": "column",
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             }
           ],
           "description": "Say what the numbers mean in a start column and set the numbers beside it, one under another at the same start edge. Use two to four numbers, each with a label.",
@@ -3269,7 +3317,9 @@
               "role": "supporting",
               "flow": "row",
               "max": 4,
-              "anchor": "top"
+              "anchor": {
+                "y": "top"
+              }
             }
           ],
           "description": "Show a few numbers plainly: a short accent rule, the heading, and one row of numerals with their labels, with no cards. Use three or four numbers that are read together.",
@@ -3292,7 +3342,9 @@
           "regions": [
             {
               "name": "title",
-              "anchor": "top",
+              "anchor": {
+                "y": "top"
+              },
               "rule": true
             },
             {
@@ -3326,7 +3378,9 @@
           "regions": [
             {
               "name": "title",
-              "anchor": "middle",
+              "anchor": {
+                "y": "middle"
+              },
               "rule": true
             },
             {
@@ -3361,7 +3415,9 @@
             {
               "name": "title",
               "size": 1,
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             }
           ],
           "description": "Introduce the next part of a presentation with its title standing alone in the middle of the slide, with no rule. Use it for a short section title, when the break itself is the message.",
@@ -3406,7 +3462,9 @@
               ],
               "role": "supporting",
               "flow": "column",
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             }
           ],
           "description": "Set the title over the chart only, and give the takeaway a column of its own that runs the full height of the slide. Use it when the supporting text, numbers or a second chart need more room than `chart-beside` leaves under its title.",

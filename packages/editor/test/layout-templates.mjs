@@ -40,8 +40,8 @@ assert.ok(brokenRecord.findings.some(finding => finding.path.startsWith("/catalo
 const input = { id: layout.id, name: layout.record.name };
 const body = { name: "main", accepts: ["text"] };
 // Reading order is the list; anchor, an omitted accepts and a column direction are record-level defaults.
-const quick = layoutFromRegions({ ...input, direction: "row", anchor: "middle", regions: [{ name: "first" }, { name: "second", size: 3 }] });
-assert.deepEqual(quick.record, { name: "Review grid", direction: "row", anchor: "middle", regions: [{ name: "first" }, { name: "second", size: 3 }] });
+const quick = layoutFromRegions({ ...input, direction: "row", anchor: { y: "middle" }, regions: [{ name: "first" }, { name: "second", size: 3 }] });
+assert.deepEqual(quick.record, { name: "Review grid", direction: "row", anchor: { y: "middle" }, regions: [{ name: "first" }, { name: "second", size: 3 }] });
 assert.equal(layoutFromRegions({ ...input, regions: [{ name: "title" }, body] }).record.direction, "column");
 assert.deepEqual(layoutFromRegions({ ...input, regions: [{ name: "title", size: 1 }, body, { name: "foot", size: "auto" }] }).record.regions.map((entry) => entry.size), [1, undefined, "auto"]);
 assert.throws(() => layoutFromRegions({ ...input, regions: [{ name: "main" }, { name: "main" }] }), /unique/);

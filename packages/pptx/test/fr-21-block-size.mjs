@@ -51,7 +51,7 @@ const entries = unzipSync(bytes);
 
 // A sized picture and a sized shape in a region anchored top, middle, bottom and with no anchor: the native frames are core's.
 {
-  const layout = anchor => ({name: 'Media beside text', direction: 'column', regions: [{name: 'title'}, {direction: 'row', regions: [{name: 'media', accepts: ['image', 'shape'], max: 1, ...(anchor ? {anchor} : {})}, {name: 'body', accepts: ['text'], max: 1}]}]});
+  const layout = anchor => ({name: 'Media beside text', direction: 'column', regions: [{name: 'title'}, {direction: 'row', regions: [{name: 'media', accepts: ['image', 'shape'], max: 1, ...(anchor ? {anchor: {y: anchor}} : {})}, {name: 'body', accepts: ['text'], max: 1}]}]});
   const anchors = ['top', 'middle', 'bottom', undefined];
   const words = {text: 'Surveyors count every nest from the boat in spring and autumn. The counts go into the site list the same evening.'};
   const anchored = {

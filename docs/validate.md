@@ -274,6 +274,9 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/run-align-ignored`](#opfrun-align-ignored) | Format | warning | structure | A run sets align where no paragraph is aligned by a run. |
 | [`opf/run-align-conflict`](#opfrun-align-conflict) | Format | warning | structure | Two runs of one paragraph set different align values. |
 | [`opf/numbering-start-ignored`](#opfnumbering-start-ignored) | Format | warning | structure | A list entry sets `start` where nothing is numbered. |
+| [`opf/anchor-ignored`](#opfanchor-ignored) | Format | warning | structure | A block sets `anchor` where it has no effect. |
+| [`opf/distribute-ignored`](#opfdistribute-ignored) | Format | warning | structure | A composition sets `distribute` where it has no effect. |
+| [`opf/tracks-ignored`](#opftracks-ignored) | Format | warning | structure | A composition sets `tracks: shared` without child groups. |
 | [`opf/slide-size-out-of-range`](#opfslide-size-out-of-range) | Format | warning | structure | The slide size is outside PowerPoint's 1 to 56 inch range. |
 | [`opf/undeclared-catalog`](#opfundeclared-catalog) | Format | error | structure | A reference names a catalog group the document does not declare. |
 | [`opf/asset-reference`](#opfasset-reference) | References | error | structure | An `asset:` reference names an asset that is not in the registry. |
@@ -697,6 +700,30 @@ Default severity: **warning**. Cost: structure. Two runs of one paragraph set di
 Default severity: **warning**. Cost: structure. A list entry sets `start` where nothing is numbered.
 
 **Why.** A start value only restarts an auto-number; without `numbering` on the payload it has no effect.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/anchor-ignored`
+
+Default severity: **warning**. Cost: structure. A block sets `anchor` where it has no effect.
+
+**Why.** A picture with `placement` bleeds to a slide edge outside the cells, so the `anchor` that places a block in its cell has nothing to move. Composition also reports an `anchor` on a shape block whose box fills its cell (no size or aspectRatio smaller than the cell), which has no room to move: its text goes up and down by `verticalAlign`. It also reports an anchor it cannot honor: an `anchor.x` on a block that keeps the whole width of its cell (text, a list, a table, a chart, a group; the message names it), an `anchor.y` on a block that takes the whole height of its cell (a chart), and an anchor on a block that shares a layout region with others, which the anchor of the region places together. The document is valid; the key is reported so it is not left in by mistake.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/distribute-ignored`
+
+Default severity: **warning**. Cost: structure. A composition sets `distribute` where it has no effect.
+
+**Why.** A column with `weights` takes its heights from the weights, and a grid of several rows and columns keeps its cells, so `distribute` places nothing there. Composition also reports a column whose blocks take the room they are given (a chart, a video, a covering picture) or need more than it. The document is valid; the key is reported so it is not left in by mistake.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/tracks-ignored`
+
+Default severity: **warning**. Cost: structure. A composition sets `tracks: shared` without child groups.
+
+**Why.** Shared tracks line up the blocks of groups that sit side by side; a container without child groups has nothing to line up, and composition reports groups of which no two of two or more blocks share a row. The document is valid; the key is reported so it is not left in by mistake.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 

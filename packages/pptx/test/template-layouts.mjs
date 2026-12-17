@@ -9,7 +9,7 @@ import {isDeepStrictEqual} from 'node:util';
 import {unzipSync, zipSync} from 'fflate';
 import {XMLParser} from 'fast-xml-parser';
 import {resolveSlideContext, validate} from '@openpresentation/opf';
-import {composeLayoutAreas, composeSlide, layoutTemplate} from '@openpresentation/opf/composition';
+import {anchorY, composeLayoutAreas, composeSlide, layoutTemplate} from '@openpresentation/opf/composition';
 import {defaultCatalog, toPptx, fromPptx} from './helpers/default-catalog.mjs';
 
 const dec = new TextDecoder(), enc = new TextEncoder();
@@ -71,7 +71,7 @@ const placeholders = xml => [...xml.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map(([s
 // LH-200: an opener (the title region first, placed by an explicit anchor, every other entry a media region) gets PowerPoint's
 // centered title over a subtitle, anchored as its title region; every other layout one title placeholder.
 const OPENER_ANCHOR = {top: 't', middle: 'ctr', bottom: 'b'};
-const openerAnchor = record => { const [first, ...rest] = record.regions; return first?.name === 'title' && OPENER_ANCHOR[first.anchor] && rest.every(entry => entry.role === 'media') ? OPENER_ANCHOR[first.anchor] : undefined; };
+const openerAnchor = record => { const [first, ...rest] = record.regions, anchor = OPENER_ANCHOR[anchorY(first?.anchor)]; return first?.name === 'title' && anchor && rest.every(entry => entry.role === 'media') ? anchor : undefined; };
 // The placeholder kind of a region and its index: a base per kind plus the region's position among that kind's regions.
 const kindOf = region => {
   // A diagram never binds to a placeholder, so it does not change the kind.

@@ -367,7 +367,9 @@
           "regions": [
             {
               "name": "title",
-              "anchor": "bottom",
+              "anchor": {
+                "y": "bottom"
+              },
               "rule": true
             },
             {
@@ -396,7 +398,9 @@
             "surface": "card"
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": {
+            "y": "middle"
+          },
           "regions": [
             {
               "name": "title"
@@ -453,7 +457,9 @@
                   ],
                   "role": "supporting",
                   "flow": "column",
-                  "anchor": "middle"
+                  "anchor": {
+                    "y": "middle"
+                  }
                 }
               ]
             }
@@ -479,7 +485,9 @@
             {
               "name": "title",
               "size": 1,
-              "anchor": "bottom",
+              "anchor": {
+                "y": "bottom"
+              },
               "rule": true
             }
           ],
@@ -499,7 +507,9 @@
             "listBullet": "none"
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": {
+            "y": "middle"
+          },
           "regions": [
             {
               "name": "title"
@@ -531,7 +541,9 @@
             "variant": "surface"
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": {
+            "y": "middle"
+          },
           "regions": [
             {
               "name": "title"
@@ -609,7 +621,9 @@
             "variant": "brand"
           },
           "direction": "column",
-          "anchor": "bottom",
+          "anchor": {
+            "y": "bottom"
+          },
           "regions": [
             {
               "name": "title",
@@ -648,6 +662,10 @@
           "hyperlink": "#046B56",
           "light1": "#F8F5EF",
           "light2": "#ECE6DA",
+          "good": "accent2",
+          "bad": "#B3261E",
+          "neutral": "accent5",
+          "highlight": "accent1",
           "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
           "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
           "tags": [

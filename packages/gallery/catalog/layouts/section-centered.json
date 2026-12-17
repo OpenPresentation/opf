@@ -16,7 +16,9 @@
     {
       "name": "title",
       "size": 1,
-      "anchor": "middle"
+      "anchor": {
+        "y": "middle"
+      }
     }
   ],
   "description": "Introduce the next part of a presentation with its title standing alone in the middle of the slide, with no rule. Use it for a short section title, when the break itself is the message.",

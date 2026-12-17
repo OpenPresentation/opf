@@ -6,7 +6,7 @@ import {resolvePresentation, toSvg} from './catalog-harness.mjs';
 const card = name => ({name, accepts: ['metric', 'text'], max: 1});
 // Level 1: the record's column. Level 2: a row (lead beside the cards). Level 3: a column of cards. Level 4: a pair side by side.
 const board = {name: 'Card board', direction: 'column', regions: [{name: 'title'}, {direction: 'row', regions: [
-  {name: 'lead', size: 2, accepts: ['text'], max: 1, anchor: 'middle'},
+  {name: 'lead', size: 2, accepts: ['text'], max: 1, anchor: {y: 'middle'}},
   {direction: 'column', size: 3, regions: [card('wide'), {direction: 'row', regions: [card('left'), card('right')]}]},
 ]}]};
 const deeper = structuredClone(board);

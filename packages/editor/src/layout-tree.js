@@ -6,7 +6,7 @@
 // depth and entry limits of core, and a split left with one child collapses into it. Geometry (`layoutBoxes`) places the same tree
 // in a unit box for the canvas. No DOM, no network.
 import { layoutTemplateIssues } from "@openpresentation/opf/composition";
-import { LAYOUT_ANCHORS, LAYOUT_DIRECTIONS, LAYOUT_MAX_DEPTH, LAYOUT_MAX_ENTRIES, LAYOUT_REGION_KINDS } from "./layout-templates.js";
+import { isLayoutAnchor, LAYOUT_DIRECTIONS, LAYOUT_MAX_DEPTH, LAYOUT_MAX_ENTRIES, LAYOUT_REGION_KINDS } from "./layout-templates.js";
 
 export class LayoutOperationError extends Error {
   constructor(message, code = "layout-operation") {
@@ -151,21 +151,22 @@ const countIn = (list) => Array.isArray(list) ? list.length : 0;
 
 // --- anchor: written once on the record or a split, inherited by the regions under it -------------------------------------
 
-/** The anchor a node inherits (never its own): `{ value, from }`, `from` being "split", "layout" or "default" (top, when nothing sets one). */
+/** The up-and-down place (`anchor.y`) a node inherits (never its own): `{ value, from }`, `from` being "split", "layout" or "default" (top, when nothing sets one). */
 export function inheritedAnchor(record, path) {
-  let value = record.anchor, from = value === undefined ? "default" : "layout";
+  let value = record.anchor?.y, from = value === undefined ? "default" : "layout";
   let list = record.regions;
   for (const index of path.slice(0, -1)) {
     const split = list?.[index];
     if (!isSplit(split)) break;
-    if (split.anchor !== undefined) { value = split.anchor; from = "split"; }
+    if (split.anchor?.y !== undefined) { value = split.anchor.y; from = "split"; }
     list = split.regions;
   }
   return { value, from };
 }
 function pushAnchor(split, children) {
   if (split.anchor === undefined) return;
-  for (const child of children) if (!isHeading(child) && child.anchor === undefined) child.anchor = split.anchor;
+  // Each direction separately: a child keeps the direction it sets and takes the split's other one.
+  for (const child of children) if (!isHeading(child)) child.anchor = { ...split.anchor, ...(child.anchor ?? {}) };
 }
 
 // --- structure edits ------------------------------------------------------------------------------------------------------
@@ -469,7 +470,6 @@ export function moveIntoSibling(record, path, delta) {
 const REGION_ENUMS = {
   role: ["primary", "media", "supporting"],
   flow: ["auto", "grid", "row", "column"],
-  anchor: LAYOUT_ANCHORS,
   empty: ["collapse", "keep"],
 };
 export const parseSize = (value) => {
@@ -512,8 +512,8 @@ export function setProperty(record, path, key, value) {
     node.direction = value;
   } else if (key === "anchor") {
     if (isHeading(node)) refuse("A heading region does not take an anchor.");
-    if (value !== undefined && !LAYOUT_ANCHORS.includes(value)) refuse("Choose top, middle or bottom.");
-    if (value === undefined) delete node.anchor; else node.anchor = value;
+    if (value !== undefined && !isLayoutAnchor(value)) refuse("An anchor is { x, y }: x start, center, end or stretch; y top, middle, bottom or stretch.");
+    if (value === undefined) delete node.anchor; else node.anchor = { ...value };
   } else if (split || isHeading(node)) {
     refuse(split ? "A split has a direction, a size and an anchor." : `${node.name} is a heading region and takes only a size.`);
   } else if (key === "accepts") {
@@ -548,8 +548,8 @@ export function setLayoutProperty(record, key, value) {
     next.direction = value;
     if (value === "row") stripAutoInRows(next);
   } else if (key === "anchor") {
-    if (value !== undefined && !LAYOUT_ANCHORS.includes(value)) refuse("Choose top, middle or bottom.");
-    if (value === undefined) delete next.anchor; else next.anchor = value;
+    if (value !== undefined && !isLayoutAnchor(value)) refuse("An anchor is { x, y }: x start, center, end or stretch; y top, middle, bottom or stretch.");
+    if (value === undefined) delete next.anchor; else next.anchor = { ...value };
   } else if (key === "id" || key === "name" || key === "summary" || key === "overflowRegion") {
     if (value === undefined || value === "") { if (key === "id" || key === "name") next[key] = ""; else delete next[key]; } else next[key] = String(value);
   } else if (key === "design") {

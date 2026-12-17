@@ -15,7 +15,9 @@
   "regions": [
     {
       "name": "title",
-      "anchor": "top",
+      "anchor": {
+        "y": "top"
+      },
       "rule": true
     },
     {

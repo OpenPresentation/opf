@@ -107,7 +107,7 @@ A fitted size well under the "Starts at" column is the budget talking. When it i
 
 ## Resizing tracks
 
-For a v2 region, `anchor: "middle"` or `"bottom"` positions a compact measured content envelope inside the region;
+For a v2 region, `anchor: { "y": "middle" }` or `{ "y": "bottom" }` positions a compact measured content envelope inside the region;
 it does not move the named region or change a pin's meaning. The measured-content implementation includes plain
 and list text and uncaptioned quote/metric leaves. Quote attribution/photo stays next to the quotation, and metric
 value/metadata stays together. A grid row shares an origin based on its tallest measured content; retain the

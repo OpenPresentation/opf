@@ -33,7 +33,7 @@
 // `layout`: Change Layout to it from a template removes the stored layout, with `layout-changed`. A block read from a placeholder of a region gets a `region` pin when plain binding would put it
 // elsewhere; content that document provenance restored is never pinned.
 
-import {composeLayoutAreas, composeSlide, isLayoutTemplate, layoutTemplate, bindRegions, regionAccepts, renamedLayout, renamedLayoutTitlePosition} from '@openpresentation/opf/composition';
+import {anchorY, composeLayoutAreas, composeSlide, isLayoutTemplate, layoutTemplate, bindRegions, regionAccepts, renamedLayout, renamedLayoutTitlePosition} from '@openpresentation/opf/composition';
 import {validateCatalogRecord, catalogRecords, resolveReference} from '@openpresentation/opf';
 import {gallery} from '@openpresentation/gallery';
 import {decodeTextTag, encodeTextTag} from './code-provenance.js';
@@ -70,14 +70,15 @@ const TITLE_ANCHOR = {top: 't', middle: 'ctr', bottom: 'b'};
 
 /**
  * The anchor of PowerPoint's centered title when a record is an opener, else undefined. An opener is decided by the record's
- * shape, not its id (LH-200): its first entry is the title region, placed by an explicit `anchor`, and every other entry is a
+ * shape, not its id (LH-200): its first entry is the title region, placed by an explicit `anchor.y` (FR-15), and every other entry is a
  * media region, so the title region carries the slide's whole text, title over subtitle (the gallery's covers and sections, with or
  * without a picture). The title sits at the region's anchor: top `t`, middle `ctr`, bottom `b`.
  */
 function centeredTitle(record) {
   const [first, ...rest] = Array.isArray(record?.regions) ? record.regions : [];
-  if (first?.name !== 'title' || !TITLE_ANCHOR[first.anchor]) return undefined;
-  return rest.every(entry => entry?.name && entry.role === 'media') ? TITLE_ANCHOR[first.anchor] : undefined;
+  const anchor = TITLE_ANCHOR[anchorY(first?.anchor)];
+  if (first?.name !== 'title' || !anchor) return undefined;
+  return rest.every(entry => entry?.name && entry.role === 'media') ? anchor : undefined;
 }
 
 /**

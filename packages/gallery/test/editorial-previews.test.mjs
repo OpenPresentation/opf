@@ -72,12 +72,12 @@ test('FAQ and process teach their intent; team does not show portraits', () => {
 });
 
 test('only compact presentation intents opt into vertical centering', () => {
-  for (const id of ['metrics', 'quote', 'image-beside']) assert.ok(bodyRegions(gallery.layouts[id]).some(([, region]) => region.anchor === 'middle'));
+  for (const id of ['metrics', 'quote', 'image-beside']) assert.ok(bodyRegions(gallery.layouts[id]).some(([, region]) => region.anchor?.y === 'middle'));
   for (const id of ['chart', 'table', 'dashboard', 'list', 'faq']) {
-    assert.ok(bodyRegions(gallery.layouts[id]).every(([, region]) => !region.anchor || region.anchor === 'top'), id);
+    assert.ok(bodyRegions(gallery.layouts[id]).every(([, region]) => !region.anchor || region.anchor?.y === 'top'), id);
   }
   // The column, pillars and team layouts draw full-height cards and set a column's content in the middle of its card, never at the card's foot (0.35.1).
   for (const id of ['two-column', 'three-column', 'pillars', 'team']) {
-    assert.ok(gallery.layouts[id].design?.surface === 'card' && bodyRegions(gallery.layouts[id]).every(([, region]) => region.anchor === 'middle'), id);
+    assert.ok(gallery.layouts[id].design?.surface === 'card' && bodyRegions(gallery.layouts[id]).every(([, region]) => region.anchor?.y === 'middle'), id);
   }
 });

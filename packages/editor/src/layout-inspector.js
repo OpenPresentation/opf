@@ -4,7 +4,7 @@
 // model, so it is validated by core and undoable like a drag on the canvas. CE-18: the panel is the studio kit's inspector frame (one
 // section per selection kind) with the kit's field builders.
 import { createLayoutModel } from "./layout-model.js";
-import { LAYOUT_ANCHORS, LAYOUT_REGION_FLOWS, LAYOUT_REGION_KINDS, LAYOUT_REGION_ROLES } from "./layout-templates.js";
+import { LAYOUT_ANCHORS, withAnchorY, LAYOUT_REGION_FLOWS, LAYOUT_REGION_KINDS, LAYOUT_REGION_ROLES } from "./layout-templates.js";
 import { effectiveSize, inheritedAnchor, isHeading, isSplit, listAt, parseSize } from "./layout-tree.js";
 import { KIND_ICONS, createDom, handleGlobalShortcut, nextId } from "./layout-editor-ui.js";
 import { createFields, createInspectorFrame } from "./studio-kit/inspector.js";
@@ -107,7 +107,9 @@ export function createLayoutInspector(container, options = {}) {
     return holder;
   }
 
-  function anchorField(path, inherited, current, onChange, stack = false) {
+  // FR-15: the field edits the anchor's up-and-down place (`anchor.y`) and keeps its other direction.
+  function anchorField(path, inherited, anchor, write, stack = false) {
+    const current = anchor?.y === "stretch" ? "top" : anchor?.y, onChange = (value) => write(withAnchorY(anchor, value));
     const names = { top: "Top", middle: "Middle", bottom: "Bottom" };
     const shown = inherited ? `Inherited · ${names[inherited.value ?? "top"].toLowerCase()}${inherited.from === "default" ? " (default)" : inherited.from === "split" ? " (from the split)" : " (from the layout)"}` : "None · top";
     const input = select([["", shown], ...LAYOUT_ANCHORS.map((value) => [value, names[value]])], current ?? "", { onChange: (value) => onChange(value || undefined), name: "anchor" });

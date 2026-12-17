@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import { compareStructure, containment, inkOutside, missingWords, runExtent, shapeForRun, sourceBleeds, verdict } from "./checks.mjs";
 import { corpusCases, LIBREOFFICE_CASES, qualificationSelection, selectCases, sharedFixtureCases } from "./corpus.mjs";
 import { decksForTier, sourceDecks } from "../native-acceptance/qualification/tiers.mjs";
+import { isHistorical } from "../native-acceptance/qualification/build.mjs";
 import { fileIdentity } from "../native-acceptance/apps/impress/from-libreoffice.mjs";
 import { pinnedImage } from "./image.mjs";
 import { readPptx, slideWords, tokenize } from "./pptx-model.mjs";
@@ -187,6 +188,7 @@ function fakeBuild(failing = []) {
   const decks = manifest.decks.map((deck) => ({
     id: deck.id,
     source: deck.source,
+    ...(isHistorical(deck.source) ? { input: `fixed/${deck.id}.opf.json` } : {}),
     variants: (deck.variants ?? [{ name: "default" }]).map((variant) => ({ name: variant.name, ok: !failing.includes(`${deck.id}~${variant.name}`), pptx: `pptx/${variant.name === "default" ? deck.id : `${deck.id}~${variant.name}`}.pptx`, sha256: "0".repeat(64) })),
   }));
   writeFileSync(path.join(dir, "build.json"), JSON.stringify({ revision: "abc", decks }));
@@ -216,6 +218,22 @@ test("a tier selects exactly the decks and variants decksForTier names, in the t
     assert.deepEqual(smoke.sources, ["native-fragments"], "named sources are reported, not resolved");
     assert.ok(qualificationSelection(dir, { tier: "full" }).sources.includes("examples"));
     assert.throws(() => qualificationSelection(dir, { tier: "nightly" }), /unknown tier/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("a historical 0.37 deck's control PDF reads the file the build exported after opf fix, never its frozen source", () => {
+  const dir = fakeBuild();
+  try {
+    const historical = manifest.decks.filter((deck) => isHistorical(deck.source));
+    assert.ok(historical.length > 0, "the manifest has a deck of the frozen 0.37 corpus");
+    const cases = qualificationSelection(dir, { tier: "full" }).cases;
+    for (const deck of historical) {
+      const entry = cases.find((item) => item.qualification.deck === deck.id);
+      assert.equal(entry.source, path.join(dir, "fixed", `${deck.id}.opf.json`), deck.id);
+      assert.equal(entry.assetDir, path.dirname(path.join(root, deck.source)), `${deck.id}: assets still resolve beside the frozen source`);
+    }
+    const current = cases.find((item) => !isHistorical(manifest.decks.find((deck) => deck.id === item.qualification.deck).source));
+    assert.equal(current.source, path.join(root, manifest.decks.find((deck) => deck.id === current.qualification.deck).source));
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

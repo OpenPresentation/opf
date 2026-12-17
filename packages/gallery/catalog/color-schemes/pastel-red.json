@@ -14,6 +14,10 @@
   "hyperlink": "#B14947",
   "light1": "#FDF6F5",
   "light2": "#F8E7E6",
+  "good": "#2E7D4F",
+  "bad": "accent2",
+  "neutral": "accent6",
+  "highlight": "accent1",
   "summary": "Rose and soft red with blue accents for approachable consumer stories.",
   "description": "A soft red scheme led by a deeper rose that carries text and section grounds, with the soft red as its second accent, blush neutrals, blue support and a deep teal ground, suited to friendly, human-centered decks.",
   "tags": [
