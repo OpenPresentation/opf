@@ -908,7 +908,7 @@
     "ColorScheme": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Color palette used by the design system. Every slot and role is a hex color ('#RGB', '#RRGGBB' or '#RRGGBBAA'); a color-scheme name or a 'var:<id>' reference is not valid here, because those resolve through the scheme. The slot fields (accent1-accent6, dark1, dark2, light1, light2, hyperlink, followedHyperlink) mirror color-scheme.schema.json (https://openpresentation.org/schema/opf-color-scheme/v1) so library records and inline OPF overrides are interchangeable on those fields.\n\nTwo parallel models are supported and may be mixed:\n- OOXML slots - the 12-slot PowerPoint theme model that round-trips directly to OOXML. Use these for full control over the palette as PowerPoint sees it.\n- Abstract roles (primary, secondary, accent, background, surface, text, textSecondary) - OPF-specific semantic aliases the engine maps onto the OOXML slots. Convenient for inline overrides without thinking in slot numbers; not part of the catalog record schema.\n\nIn design.colorScheme, 'id' resolves a colorSchemes record as the base; slot and role overrides on the same object take precedence over the resolved scheme. The string form of design.colorScheme is equivalent to setting only 'id'.",
+      "description": "Color palette used by the design system. Every slot and role is a hex color ('#RGB', '#RRGGBB' or '#RRGGBBAA'); a color-scheme name or a 'var:<id>' reference is not valid here, because those resolve through the scheme. The five named colors (good, bad, neutral, highlight, muted) are the exception: each is a hex color or the name of a slot or role (NamedColorValue). The slot fields (accent1-accent6, dark1, dark2, light1, light2, hyperlink, followedHyperlink) mirror color-scheme.schema.json (https://openpresentation.org/schema/opf-color-scheme/v1) so library records and inline OPF overrides are interchangeable on those fields.\n\nTwo parallel models are supported and may be mixed:\n- OOXML slots - the 12-slot PowerPoint theme model that round-trips directly to OOXML. Use these for full control over the palette as PowerPoint sees it.\n- Abstract roles (primary, secondary, accent, background, surface, text, textSecondary) - OPF-specific semantic aliases the engine maps onto the OOXML slots. Convenient for inline overrides without thinking in slot numbers; not part of the catalog record schema.\n\nBeside both, five optional named colors say what a color means: good, bad, neutral, highlight and muted. They are flat keys of the scheme (and of color-scheme records), each a hex color or a slot or role name; a scheme that leaves one out takes its default (bad Accent 4, good Accent 5, neutral Accent 6, highlight Accent 1, and muted the slide background mixed 30% of the way towards the text color, through the color map so it follows a dark slide). Content names them like any ColorRef name ('good' in chart.colors, a shape fill, a text run). PowerPoint has no named colors: PPTX export writes the color each one resolves to, a theme color where it names a slot.\n\nIn design.colorScheme, 'id' resolves a colorSchemes record as the base; slot and role overrides on the same object take precedence over the resolved scheme. The string form of design.colorScheme is equivalent to setting only 'id'.",
       "properties": {
         "name": {
           "type": "string",
@@ -1015,8 +1015,44 @@
           "$ref": "#/$defs/HexColor",
           "description": "Abstract role: secondary or muted text color used for captions and supporting copy (hex). Overrides the default of dark2 (light2 on a dark slide).",
           "examples": ["#475569", "#94A3B8"]
+        },
+        "good": {
+          "$ref": "#/$defs/NamedColorValue",
+          "description": "Named color for good news (a gain, a target met): a hex color, or the slot or role it takes. Default: accent5.",
+          "examples": ["accent5", "#2E7D32"]
+        },
+        "bad": {
+          "$ref": "#/$defs/NamedColorValue",
+          "description": "Named color for bad news (a loss, a missed target, a risk): a hex color, or the slot or role it takes. Default: accent4.",
+          "examples": ["accent4", "#B3261E"]
+        },
+        "neutral": {
+          "$ref": "#/$defs/NamedColorValue",
+          "description": "Named color for news that is neither good nor bad (no change, on plan): a hex color, or the slot or role it takes. Default: accent6.",
+          "examples": ["accent6", "#6B7280"]
+        },
+        "highlight": {
+          "$ref": "#/$defs/NamedColorValue",
+          "description": "Named color for the one thing to look at (a highlighted bar, a callout): a hex color, or the slot or role it takes. Default: accent1.",
+          "examples": ["accent1", "#D97706"]
+        },
+        "muted": {
+          "$ref": "#/$defs/NamedColorValue",
+          "description": "Named color for context that steps back (the bars around a highlight): a hex color, or the slot or role it takes. Default: color-map aware, the slide background mixed 30% of the way towards the text color (tx1), so a light slide gets a light gray and a dark slide a dim one. A hex value is the same on every slide; name a role such as 'textSecondary' to keep it following the map.",
+          "examples": ["textSecondary", "#C9CED6"]
         }
       }
+    },
+    "NamedColorValue": {
+      "description": "The value of a named color (ColorScheme.good, bad, neutral, highlight, muted): a hex color, or the name of a color-scheme slot or role it takes. A slot or role resolves through the same scheme and color map as a ColorRef that names it; another named color and a 'var:' reference are not allowed.",
+      "anyOf": [
+        { "$ref": "#/$defs/HexColor" },
+        {
+          "type": "string",
+          "enum": ["accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "dark1", "dark2", "light1", "light2", "hyperlink", "followedHyperlink", "primary", "secondary", "accent", "background", "surface", "surfaceAlt", "text", "textSecondary"]
+        }
+      ],
+      "examples": ["accent5", "textSecondary", "#2E7D32"]
     },
     "FontScheme": {
       "type": "object",
@@ -1162,7 +1198,7 @@
         },
         {
           "type": "string",
-          "enum": ["accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "dark1", "dark2", "light1", "light2", "hyperlink", "followedHyperlink", "primary", "secondary", "accent", "background", "surface", "surfaceAlt", "text", "textSecondary"]
+          "enum": ["accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "dark1", "dark2", "light1", "light2", "hyperlink", "followedHyperlink", "primary", "secondary", "accent", "background", "surface", "surfaceAlt", "text", "textSecondary", "good", "bad", "neutral", "highlight", "muted"]
         },
         {
           "type": "string",
@@ -1172,7 +1208,7 @@
           "$ref": "#/$defs/ColorTransform"
         }
       ],
-      "description": "A color value or reference, enforced on shape fills and strokes, image strokes, styled table cell fill and text colors, cell border colors, solid background colors, gradient stop colors and pattern foreground and background colors. Four forms:\n- Literal hex: '#RGB', '#RRGGBB', or '#RRGGBBAA'.\n- Color-scheme name, resolved through the effective color scheme after design resolution: an OOXML slot ('accent1'-'accent6', 'dark1', 'dark2', 'light1', 'light2', 'hyperlink', 'followedHyperlink') or an abstract role ('primary', 'secondary', 'accent', 'background', 'surface', 'surfaceAlt', 'text', 'textSecondary'). Roles resolve through the same role-to-slot mapping engines already apply to color schemes. 'surfaceAlt' has no slot: it is the alternate surface of banded table rows, derived from 'surface' and 'text' (the surface mixed a tenth of the way towards the text color, further when needed, so it always differs visibly from 'surface' and keeps 4.5:1 text contrast; core surfaceAltColor).\n- Variable reference: 'var:<id>' into the top-level variables map.\n- Lighter or darker: { \"color\": <ColorRef>, \"lighten\": 0..1 } or { \"color\": <ColorRef>, \"darken\": 0..1 }, PowerPoint's \"Lighter 40%\" and \"Darker 25%\": the color's HSL luminance moved that share of the way to white (lighten) or to black (darken). Core resolves it (resolveColorRef); PPTX export writes the base color (a scheme color where it is one) with a:lumMod and a:lumOff.\n\nNames keep content theme-portable: re-theming the deck updates every named reference, where a literal hex stays frozen. Unknown 'var:' ids produce a validation warning, never an error, and engines fall back to their default text color. TextRun.color documents the same three forms but remains an open string so imported decks with unrecognized run colors stay valid; validators warn there instead of erroring.",
+      "description": "A color value or reference, enforced on shape fills and strokes, image strokes, styled table cell fill and text colors, cell border colors, solid background colors, gradient stop colors and pattern foreground and background colors. Four forms:\n- Literal hex: '#RGB', '#RRGGBB', or '#RRGGBBAA'.\n- Color-scheme name, resolved through the effective color scheme after design resolution: an OOXML slot ('accent1'-'accent6', 'dark1', 'dark2', 'light1', 'light2', 'hyperlink', 'followedHyperlink') or an abstract role ('primary', 'secondary', 'accent', 'background', 'surface', 'surfaceAlt', 'text', 'textSecondary'). Roles resolve through the same role-to-slot mapping engines already apply to color schemes. 'surfaceAlt' has no slot: it is the alternate surface of banded table rows, derived from 'surface' and 'text' (the surface mixed a tenth of the way towards the text color, further when needed, so it always differs visibly from 'surface' and keeps 4.5:1 text contrast; core surfaceAltColor). Or one of the scheme's five named colors ('good', 'bad', 'neutral', 'highlight', 'muted'; ColorScheme.good and the four after it), which name what a color means: each resolves to the scheme's own value for it, else its default (bad Accent 4, good Accent 5, neutral Accent 6, highlight Accent 1, and muted the slide background mixed 30% of the way towards the text color through the color map).\n- Variable reference: 'var:<id>' into the top-level variables map.\n- Lighter or darker: { \"color\": <ColorRef>, \"lighten\": 0..1 } or { \"color\": <ColorRef>, \"darken\": 0..1 }, PowerPoint's \"Lighter 40%\" and \"Darker 25%\": the color's HSL luminance moved that share of the way to white (lighten) or to black (darken). Core resolves it (resolveColorRef); PPTX export writes the base color (a scheme color where it is one) with a:lumMod and a:lumOff.\n\nNames keep content theme-portable: re-theming the deck updates every named reference, where a literal hex stays frozen. Unknown 'var:' ids produce a validation warning, never an error, and engines fall back to their default text color. TextRun.color documents the same three forms but remains an open string so imported decks with unrecognized run colors stay valid; validators warn there instead of erroring.",
       "examples": [
         "#0F4C81",
         "accent2",
@@ -3026,10 +3062,10 @@
           "description": "Horizontal alignment of the text in the text rectangle less the padding (a:pPr algn). Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge. A run's 'align' wins over it for its paragraph. It takes no design.align. Default center.",
           "examples": ["start", "center", "end"]
         },
-        "anchor": {
+        "verticalAlign": {
           "type": "string",
           "enum": ["top", "middle", "bottom"],
-          "description": "Vertical placement of the text in the text rectangle (a:bodyPr anchor). Default middle."
+          "description": "Where the text sits up and down in the text rectangle: top, middle or bottom (a:bodyPr anchor t, ctr, b). Default 'middle'. align lines up its lines side to side."
         },
         "padding": {
           "$ref": "#/$defs/ShapePadding",
@@ -3464,7 +3500,7 @@
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
-      "description": "The size of an image or shape block in its cell, when it should be smaller than the cell. Give each side one way: 'width' and 'height' are fractions of the cell (inside any card inset and caption band); 'widthPx' and 'heightPx' are reference pixels at a 720-pixel short edge. Both sides: the box is the block's frame, unless the block sets aspectRatio. One side: the other follows the block's proportions (its aspectRatio, a round picture's, a shape preset's, or a contained picture's own when its file is embedded). A picture with none of these (a file by path or URL, or a cover fit) keeps the cell's other side. The block is centered across its cell and sits at its region's 'anchor' down it (default 'top'). A pixel size that does not fit the cell is drawn at the largest size that fits (opf/block-size-clamped). Not with placement or portrait.",
+      "description": "The size of an image or shape block in its cell, when it should be smaller than the cell. Give each side one way: 'width' and 'height' are fractions of the cell (inside any card inset and caption band); 'widthPx' and 'heightPx' are reference pixels at a 720-pixel short edge. Both sides: the box is the block's frame, unless the block sets aspectRatio. One side: the other follows the block's proportions (its aspectRatio, a round picture's, a shape preset's, or a contained picture's own when its file is embedded). A picture with none of these (a file by path or URL, or a cover fit) keeps the cell's other side. The block is centered across its cell and sits at its region's anchor y down it (default top); the block's own anchor, or the region's anchor x, places it instead, one direction at a time. A pixel size that does not fit the cell is drawn at the largest size that fits (opf/block-size-clamped). Not with placement or portrait.",
       "properties": {
         "width": {
           "type": "number",
@@ -3559,13 +3595,13 @@
         "flip": {
           "$ref": "#/$defs/ShapeBlockOption"
         },
-        "anchor": {
-          "$ref": "#/$defs/ShapeBlockOption"
-        },
         "padding": {
           "$ref": "#/$defs/ShapeBlockOption"
         },
         "textDirection": {
+          "$ref": "#/$defs/ShapeBlockOption"
+        },
+        "verticalAlign": {
           "$ref": "#/$defs/ShapeBlockOption"
         },
         "alt": {
@@ -3798,9 +3834,13 @@
           "examples": ["start", "center", "end"]
         },
         "anchor": {
+          "$ref": "#/$defs/Anchor",
+          "description": "Where this block or group sits in its cell, in two named directions: x side to side and y up and down. Overrides its container's composition.anchor for this block. y top, middle or bottom moves the block, at the height it draws, to that part of its cell where the cell is taller than the block (a cell of a row or a grid, a pinned cell, a column with weights, the only block of a layout region); x start, center or end moves a picture or a shape of fixed proportions to that part of its cell where the cell is wider than its frame. Text keeps the whole width of its cell: its alignment lines up its lines. stretch fills the cell in that direction. The block's place never changes its text size. On a slide with a layout, y places the only block of a region instead of the region's anchor (stretch is the region's top); in a region of several blocks the region's anchor places them together. A shape block is placed in its cell like a picture (a shape of fixed proportions moves in both directions; a shape whose box fills its cell does not move, the warning opf/anchor-ignored); its text is placed in the shape by verticalAlign. Not the picture key placement, which bleeds a picture to a slide edge. See docs/dynamic-composition.md."
+        },
+        "verticalAlign": {
           "type": "string",
           "enum": ["top", "middle", "bottom"],
-          "description": "Shape blocks only. Vertical placement of the text in the text rectangle (a:bodyPr anchor t, ctr, b). Default middle."
+          "description": "Shape blocks only. Where the text sits up and down in the shape's text rectangle: top, middle or bottom (a:bodyPr anchor t, ctr, b). Default 'middle'. align lines up its lines side to side; anchor places the shape itself in its cell."
         },
         "padding": {
           "$ref": "#/$defs/ShapePadding",
@@ -3886,7 +3926,7 @@
         },
         "placement": {
           "$ref": "#/$defs/ImagePlacement",
-          "description": "Image payloads only, and only on a top-level block (slides.N.blocks.I), at most one per edge. Bleeds the image to one slide edge; the headings and the other blocks compose in the rest of the slide."
+          "description": "Image payloads only, and only on a top-level block (slides.N.blocks.I), at most one per edge. Bleeds the image to one slide edge; the headings and the other blocks compose in the rest of the slide. To move a block within its cell, use anchor."
         },
         "portrait": {
           "type": "string",
@@ -5323,8 +5363,8 @@
     },
     "SchemeColorName": {
       "type": "string",
-      "enum": ["accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "dark1", "dark2", "light1", "light2", "primary", "secondary", "accent", "background", "surface", "surfaceAlt", "text", "textSecondary"],
-      "description": "A color of the effective color scheme, by slot or role, resolved as ColorRef resolves the same names (the hyperlink slots are left out). No hex and no variable: what names it follows the deck's colors."
+      "enum": ["accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "dark1", "dark2", "light1", "light2", "primary", "secondary", "accent", "background", "surface", "surfaceAlt", "text", "textSecondary", "good", "bad", "neutral", "highlight", "muted"],
+      "description": "A color of the effective color scheme, by slot, role or named color (good, bad, neutral, highlight, muted), resolved as ColorRef resolves the same names (the hyperlink slots are left out). No hex and no variable: what names it follows the deck's colors."
     },
     "ChartData": {
       "type": "object",
@@ -5861,14 +5901,10 @@
           ],
           "description": "Horizontal text alignment inside the cell. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge."
         },
-        "anchor": {
+        "verticalAlign": {
           "type": "string",
-          "enum": [
-            "top",
-            "middle",
-            "bottom"
-          ],
-          "description": "Vertical alignment inside the padded cell box."
+          "enum": ["top", "middle", "bottom"],
+          "description": "Where the text sits up and down in the padded cell box: top, middle or bottom (a:tcPr anchor t, ctr, b). Default 'middle'. The cell's align lines up its lines side to side."
         },
         "padding": {
           "$ref": "#/$defs/TableCellPadding"
@@ -6194,7 +6230,7 @@
     "Composition": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Automatic slide and content-group arrangement. Nested content groups arrange their children independently, inheriting only minFontSizePx, maxFontSizePx and overflow. Blocks placed in cells (ContentPayload.region on a slide without a layout) retain their positions. A layout defines its grid as one ordered list of regions; its composition supports gap, padding, headingGap, minFontSizePx, maxFontSizePx and overflow rather than mode, columns or weights.",
+      "description": "Automatic slide and content-group arrangement. Nested content groups arrange their children independently, inheriting only minFontSizePx, maxFontSizePx and overflow (not mode, columns, weights, anchor, distribute or tracks). Blocks placed in cells (ContentPayload.region on a slide without a layout) retain their positions. A layout defines its grid as one ordered list of regions; its composition supports gap, padding, headingGap, minFontSizePx, maxFontSizePx and overflow rather than mode, columns, weights, anchor, distribute or tracks (the record, its splits and its regions take anchor themselves).",
       "properties": {
         "mode": {
           "type": "string",
@@ -6262,8 +6298,53 @@
             "error"
           ],
           "description": "warn returns diagnostics for content that does not fit; error rejects layout. Content is never silently removed. Default warn."
+        },
+        "anchor": {
+          "$ref": "#/$defs/Anchor",
+          "description": "Where the blocks of this container sit, in two named directions: x side to side and y up and down, the same in every mode. Along the direction the blocks follow one another (y in a column, x in a single row) it places them together: they take the room they need and the room left over goes after them (top, start), on both sides (middle, center) or before them (bottom, end); stretch keeps the automatic sizes. Across that direction (x in a column, y in a row or a grid, both in a grid of several rows and columns) it places each block in its own cell, as a block's own anchor does, which wins for that block. In a grid of several rows and columns an explicit y top, middle or bottom also moves the rows together: each row takes the height its blocks need, the gap stays between rows and the room left over goes after the rows (top), on both sides (middle) or before them (bottom). A grid that fills its space, or one without an explicit y, does not change, and the type size stays. In a single row a picture or shape of fixed proportions takes only the width its height allows and text takes the rest, so x places the row only when no block is text. A lone block is placed in its cell and keeps the size it has without the key. Not inherited by nested groups. Omitted: the automatic placement (short blocks in full-height cells sit in the middle). See docs/dynamic-composition.md."
+        },
+        "distribute": {
+          "$ref": "#/$defs/BlockDistribute",
+          "description": "between: the room the blocks of this container do not need along the direction they follow one another (down a column, across a single row) goes equally between them, added to the container's gap, which stays the minimum. In a column without weights the blocks take the heights they need. A column with weights, a grid of several rows and columns, and a column whose blocks take the room they are given (a chart, a video, a picture that covers its cell) or need more than it keep the automatic sizes. Wins over the anchor in that direction. Not inherited by nested groups. Omitted: the automatic sizes, or the anchor's. See docs/dynamic-composition.md."
+        },
+        "tracks": {
+          "$ref": "#/$defs/BlockTracks",
+          "description": "shared: the child groups of this container that sit side by side in one row line up their blocks, each group's n-th block starting at the same height (the tallest n-th block sets the track). Needs child groups (blocks that hold blocks). Not inherited by nested groups. Omitted: each group stacks its blocks by itself. See docs/dynamic-composition.md."
         }
       }
+    },
+    "Anchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "description": "Where something sits in the room it has, in two named directions that read the same in every mode: x side to side and y up and down. On a block or a group: the block in its cell. On a composition: the container's blocks. On a layout record, a split or a body region: the content of the regions. The text inside a box that holds it (a shape, an overlay shape, a table cell) is placed by that box's verticalAlign (up and down) and align (side to side), not by anchor.",
+      "properties": {
+        "x": {
+          "type": "string",
+          "enum": ["start", "center", "end", "stretch"],
+          "description": "Side to side. start and end are logical: the edge a line of the deck starts on and the opposite edge (mirrored right to left). stretch fills the room. Omitted: the automatic place."
+        },
+        "y": {
+          "type": "string",
+          "enum": ["top", "middle", "bottom", "stretch"],
+          "description": "Up and down: top, middle or bottom of the room, or stretch to fill it. Omitted: the automatic place."
+        }
+      },
+      "examples": [{ "y": "bottom" }, { "x": "end" }, { "x": "center", "y": "middle" }]
+    },
+    "BlockDistribute": {
+      "type": "string",
+      "enum": [
+        "between"
+      ],
+      "description": "between: the room the blocks of a container do not need along the direction they follow one another goes equally between them, added to the container's gap, which stays the minimum."
+    },
+    "BlockTracks": {
+      "type": "string",
+      "enum": [
+        "shared"
+      ],
+      "description": "How sibling groups share their rows: shared lines up their n-th blocks across a row."
     }
   }
 }

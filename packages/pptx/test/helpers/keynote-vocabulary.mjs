@@ -14,10 +14,15 @@ export function historicalKeynoteVocabulary(document) {
     for (const row of table.rows) assert.equal(row.length, 2);
     for (const cell of [...table.columns, ...table.rows.flat()]) {
       assert.equal(cell.style.align, 'start');
-      cell.style.align = 'left'; cells++;
+      cells++;
+      // FR-15: a cell's text place is verticalAlign; the sealed fingerprints hold 0.37's style.anchor, right after align.
+      assert.equal(cell.style.verticalAlign, 'top');
+      assert.equal('anchor' in cell.style, false);
+      const { verticalAlign, ...style } = cell.style;
+      cell.style = Object.fromEntries(Object.entries(style).flatMap(([key, value]) => key === 'align' ? [['align', 'left'], ['anchor', verticalAlign]] : [[key, value]]));
     }
   }
-  assert.equal(cells, 12, 'Only twelve known typed cell alignments change; two footer keys make fourteen slots');
+  assert.equal(cells, 12, 'Only twelve known typed cell alignments and their twelve anchors change; two footer keys make twenty-six slots');
   assert.equal(JSON.stringify(document), original, 'The actual current import remains unchanged');
   return historical;
 }

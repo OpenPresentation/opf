@@ -13,8 +13,8 @@ const labeled = (text, description) => ({ items: [{ text, description }] });
 
 for (const id of ['pillars', 'team']) {
   test(`${id}: the record anchors its cards' content in the middle, not at the foot`, () => {
-    assert.equal(gallery.layouts[id].anchor, 'middle');
-    for (const region of gallery.layouts[id].regions) assert.ok(!region.anchor || region.anchor === 'middle', region.name ?? 'split');
+    assert.deepEqual(gallery.layouts[id].anchor, { y: 'middle' });
+    for (const region of gallery.layouts[id].regions) assert.ok(!region.anchor || region.anchor.y === 'middle', region.name ?? 'split');
   });
   test(`${id}: a row of labeled cards shares one line and stands in the middle of the cards`, () => {
     const result = compose(id, { title: 'Owners', blocks: [labeled('Ana Ruiz', 'Pilot lead'), labeled('Sam Lee', 'Product lead\nTurns participant feedback into product changes.'), labeled('Kai Moreau', 'Analytics lead')] });

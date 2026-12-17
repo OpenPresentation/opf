@@ -28,14 +28,14 @@
     "originalDocumentSHA256": "12c6d491457dcaa47aef03fa79b658c17c8e61e9c29888129cec3579011c8e61",
     "cacheSHA256": "8eecfe7c084ec4e855753a0a2b34f360fcf4e8103c9b767cbe6c536f006b3be0",
     "fontOverlay": "explicit Roboto for permissive native measurement; authored slides/catalogs unchanged",
-    "candidateSHA256": "b499c91e0b7fc78035e8b457e26b347b091a9f7dc6af1dbbc56f6fa219af3e57"
+    "candidateSHA256": "8549bf8d744c28f6f93ed1296d1ba4f694b5b0d3058f697a7b3f7a91fc0d2188"
   },
   "feature-quote": {
     "origin": "qualified exact gallery-site example",
     "originalDocumentSHA256": "dfdcf8420bc0d0da59a55a780d42b7639392957ee34ef60b53f4244a5aea58bb",
     "cacheSHA256": "8eecfe7c084ec4e855753a0a2b34f360fcf4e8103c9b767cbe6c536f006b3be0",
     "fontOverlay": "explicit Roboto for permissive native measurement; authored slides/catalogs unchanged",
-    "candidateSHA256": "dd8dc4f105cc024149de1f901c09626a16754d92b78a1e5b1f4103d3970782ad"
+    "candidateSHA256": "d1e1e4d532633b41a5022af2ebe97d825393768ba784c1746fe5ac5ff4bef6f1"
   },
   "feature-list": {
     "origin": "qualified exact gallery-site example",

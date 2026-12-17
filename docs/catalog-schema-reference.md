@@ -150,7 +150,7 @@ OPF documents usually reference these records with string ids such as `design.th
 - Schema id: `https://openpresentation.org/schema/opf-color-scheme/v1`
 - Type: `object`
 - Required fields: `$schema`, `id`, `name`
-- Purpose: Schema for color-scheme records. Each scheme is a named palette with the twelve PowerPoint color slots (six accents, two darks, two lights, plus hyperlink and followed-hyperlink), suitable for being mapped directly into OOXML theme XML. Documents reference a scheme from design.colorScheme (or design.colorScheme.id) and from a theme's colorScheme; slot overrides on design.colorScheme take precedence over the resolved scheme. The slot fields here mirror the inline-override fields on the in-docu...
+- Purpose: Schema for color-scheme records. Each scheme is a named palette with the twelve PowerPoint color slots (six accents, two darks, two lights, plus hyperlink and followed-hyperlink), suitable for being mapped directly into OOXML theme XML, and five optional named colors beside them (good, bad, neutral, highlight, muted) that say what a color means. A named color is a hex color or the slot or role it takes; one the record leaves out takes its default (bad accent4, good accent5, neutral accent6, h...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
@@ -171,6 +171,11 @@ OPF documents usually reference these records with string ids such as `design.th
 | `light2` | no | `ref:HexColor` | Light 2 color (hex). Secondary light surface; OOXML lt2. |
 | `hyperlink` | no | `ref:HexColor` | Hyperlink color (hex). OOXML hlink. |
 | `followedHyperlink` | no | `ref:HexColor` | Followed-hyperlink color (hex). OOXML folHlink. |
+| `good` | no | `ref:NamedColorValue` | Named color for good news: a hex color, or the slot or role it takes. Default: accent5. |
+| `bad` | no | `ref:NamedColorValue` | Named color for bad news: a hex color, or the slot or role it takes. Default: accent4. |
+| `neutral` | no | `ref:NamedColorValue` | Named color for news that is neither good nor bad: a hex color, or the slot or role it takes. Default: accent6. |
+| `highlight` | no | `ref:NamedColorValue` | Named color for the one thing to look at: a hex color, or the slot or role it takes. Default: accent1. |
+| `muted` | no | `ref:NamedColorValue` | Named color for context that steps back: a hex color, or the slot or role it takes. Default: color-map aware, the slide background mixed 30% of the way towards the text color (tx1). A hex value is the same on every sl... |
 | `tags` | no | `array<string>` | Free-form labels for filtering and search. |
 | `preview` | no | `object` | Visual previews of the record, used by picker UIs and inline rendering. All sub-fields are optional; engines fall back gracefully when previews aren't available. |
 
@@ -181,6 +186,14 @@ OPF documents usually reference these records with string ids such as `design.th
 - Type: `string`
 - Required fields: none
 - Purpose: Hex color: '#RGB', '#RRGGBB' or '#RRGGBBAA'. The same definition as HexColor in opf.schema.json.
+
+_No named properties._
+
+#### NamedColorValue
+
+- Type: `anyOf:ref:HexColor / enum:accent1 | accent2 | accent3 | accent4 | accent5 | accent6 | dark1 | dark2 | light1 | light2 | hyperlink | followedHyperlink | primary | secondary | accent | background | surface | surfaceAlt | text | textSecondary`
+- Required fields: none
+- Purpose: The value of a named color (good, bad, neutral, highlight, muted): a hex color, or the name of a color-scheme slot or role it takes. The same definition as NamedColorValue in opf.schema.json.
 
 _No named properties._
 
@@ -312,7 +325,7 @@ _No named properties._
 | `description` | no | `string` | Longer prose describing the layout structure and ideal use cases. |
 | `design` | no | `ref:DesignHints` | The layout's design defaults, with the same keys and values as the deck's design and a slide's design (a slide overrides exactly what its layout sets, by the same name). An absent key means the layout has no opinion.... |
 | `direction` | no | `enum:row \| column` | How the record's 'regions' are laid out: 'row' places them side by side from the start edge in reading order (left to right; right to left in a right-to-left deck); 'column' stacks them top to bottom. Default 'column'. |
-| `anchor` | no | `enum:top \| middle \| bottom` | Vertical position of the content of every body region when it is shorter than the region. A split's 'anchor' replaces it for the regions under that split, and a region's own 'anchor' replaces both. Only 'anchor' is in... |
+| `anchor` | no | `ref:Anchor` | Where the content of every body region sits when it is smaller than the region: y up and down (top, middle, bottom; stretch is top), x side to side (start, center, end; stretch is the automatic place), in the words of... |
 | `regions` | yes | `array<ref:RegionEntry>` | The record's regions in reading order: 1 to 12 entries, each a region ({ name, size?, ...rules }) or a split ({ direction, regions, size?, anchor? }). Every region is declared once, here, with its content rules; a blo... |
 | `overflowRegion` | no | `string` | The region where content that no region accepts goes, whatever its 'accepts', while it has room; content beyond every region's room is drawn there too, with the warning opf/layout-unplaced. Omitted: the first primary... |
 | `tags` | no | `array<string>` | Free-form labels for filtering and search. |
@@ -347,7 +360,7 @@ _No named properties._
 | --- | --- | --- | --- |
 | `name` | yes | `enum:title \| subtitle` | 'title' or 'subtitle'. |
 | `size` | no | `ref:RegionSize` |  |
-| `anchor` | no | `enum:top \| middle \| bottom` | Vertical position of the heading group in its area when the area is sized (a number): 'middle' (default) centers it, 'bottom' sets it at the foot of the area, as a cover or section sets its display title low, 'top' at... |
+| `anchor` | no | `object` | Where the heading group sits in its area when the area is sized (a number), y up and down; side to side its lines follow design.titleAlignment: 'middle' (default) centers it, 'bottom' sets it at the foot of the area,... |
 | `rule` | no | `boolean` | 'title' only: draw a short accent rule (80 by 5 px at a 720 px short edge) half a gap above the title, at the title's start edge, on a slide with a title and no tag; a tag is the group's eyebrow and takes the rule's p... |
 
 #### Split
@@ -361,7 +374,7 @@ _No named properties._
 | `direction` | yes | `enum:row \| column` | How the split's 'regions' are laid out: 'row' side by side, 'column' stacked. |
 | `regions` | yes | `array<ref:RegionEntry>` | The split's regions in reading order: 1 to 12 regions and splits. |
 | `size` | no | `ref:RegionSize` |  |
-| `anchor` | no | `enum:top \| middle \| bottom` | Vertical position of the content of every body region under this split, unless the region sets its own. The heading regions 'title' and 'subtitle' never inherit it. |
+| `anchor` | no | `ref:Anchor` | Where the content of every body region under this split sits, as the record's anchor, unless the region sets its own. Each direction is inherited by itself: a region that sets only y keeps the x of the split or the re... |
 
 #### Region
 
@@ -380,7 +393,7 @@ _No named properties._
 | `bleed` | no | `boolean` | The region's outer edges that lie on the content box's edge extend to the slide edge, as a placed image does. A bled region is never drawn as a card and takes no surface. Default false. |
 | `metrics` | no | `enum:stack \| tile` | How a metric block in the region is laid out. 'stack' (default): value, unit, label and the rest as one block at the region's anchor and content alignment. 'tile': the metric fills its cell (its card when the layout d... |
 | `arrangement` | no | `enum:steps \| numbered \| pyramid \| inverted-pyramid \| matrix \| cycle \| chevrons \| process \| vertical-process \| org-chart \| hierarchy \| venn` | What the region draws its content as. 'steps' and 'numbered' draw a sequence; the other values draw a lone list of one level as a diagram (docs/smartart.md). Absent: the region's content draws as any other. 'steps': t... |
-| `anchor` | no | `enum:top \| middle \| bottom` | Vertical position of the region's content when it is shorter than the region. Replaces the 'anchor' of the record and of the splits around it. Default: the nearest of those that sets one, else 'top'. A picture shown w... |
+| `anchor` | no | `ref:Anchor` | Where the region's content sits when it is smaller than the region: y up and down when it is shorter, x side to side for a picture shown whole (fit 'contain') and a video, whose 16:9 frame is the largest that fits the... |
 | `surface` | no | `ref:Surface` | The surface the region is drawn on: its whole cell, behind its content, which is inset by the surface's padding, as a block's surface. 'card' one card for the whole region, 'emphasis' the slide's emphasis surface (a r... |
 | `empty` | no | `enum:collapse \| keep` | What the region does on a slide that gives it no content: 'collapse' (default) joins its cells to a neighboring area that shares the full length of one of its edges and is not itself empty; 'keep' leaves the space. |
 

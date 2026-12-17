@@ -92,7 +92,9 @@
               ],
               "flow": "column",
               "arrangement": "numbered",
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             }
           ],
           "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
@@ -128,7 +130,9 @@
                   ],
                   "flow": "column",
                   "arrangement": "numbered",
-                  "anchor": "middle"
+                  "anchor": {
+                    "y": "middle"
+                  }
                 }
               ]
             },

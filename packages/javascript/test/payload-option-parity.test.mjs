@@ -1,6 +1,8 @@
 // The schema states which options belong to which kind of block (ContentPayload dependentSchemas), so any JSON Schema tool knows what
 // the format check knows. This keeps the two in step: for every such option on every kind of block, the schema alone and `validate`
-// agree, and a misplaced option is one finding at the option that says where it belongs, never a raw copy beside it.
+// agree, and a misplaced option is one finding at the option that says where it belongs, never a raw copy beside it. FR-15: `anchor` is
+// no longer a shape-only option: every block takes it and it places the block in its cell (a shape block too); the shape-only
+// `verticalAlign` places a shape's text (decision C, 2026-12-16).
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
@@ -12,7 +14,7 @@ const ajv=new Ajv2020({allErrors:true,strict:false,allowUnionTypes:true});addFor
 const payloadValid=ajv.getSchema(`${schema.$id}#/$defs/ContentPayload`);
 const image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 const samples={align:'center',fit:'cover',focus:{x:.5,y:.5},recolor:'grayscale',overlay:{color:'#000000',opacity:.4},placement:{edge:'top'},portrait:'avatar',aspectRatio:1.5,adjust:{adj:.3},stroke:{width:2},opacity:.5,
- fill:'accent1',style:'subtle',rotate:10,flip:'horizontal',anchor:'top',padding:8,textDirection:'vertical',alt:'A shape',decorative:true,hidden:true,link:'https://example.com',shadow:'soft',innerShadow:{blur:4},glow:{radius:4},softEdge:4,reflection:{size:.3},blur:4,
+ fill:'accent1',style:'subtle',rotate:10,flip:'horizontal',verticalAlign:'top',padding:8,textDirection:'vertical',alt:'A shape',decorative:true,hidden:true,link:'https://example.com',shadow:'soft',innerShadow:{blur:4},glow:{radius:4},softEdge:4,reflection:{size:.3},blur:4,
  path:'M0 0 L10 0 L10 10 Z',caption:'A caption',size:{widthPx:150},iconColor:'accent1',chip:{shape:'roundRect'}};
 // FR-12: an option that needs another key beside it (iconColor needs the icon it colors) is tried with that key.
 const companions={iconColor:{icon:'lucide:clock'}};

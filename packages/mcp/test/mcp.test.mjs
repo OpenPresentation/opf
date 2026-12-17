@@ -599,10 +599,12 @@ describe("the bundled sources", () => {
 		// Reviewed for the surfaces (FR-14) on 2026-12-16 after the merge with origin/main 255147cec: 1,566,521 exact bytes, under the limit
 		// above, which stays (FR-14's earlier raise to 1,599,000 is dropped).
 		// Re-checked after the merge with origin/main ffa628e64 (FR-20): 1,575,336 exact bytes, under the limit, which stays.
-		// Reviewed for the icon chips (FR-12) on 2026-12-16 (vetoable) after the merge with origin/main 306272bd4 (DD-47): 1,598,050 exact
-		// bytes, over the limit above. FR-12 documents a new part of the format (icon chips and design.chip in docs/icons.md, number chips and
-		// numbering per level, styled bullets, icons on shapes, the slide mark's chip, three findings in docs/validate.md and the schema
-		// reference), so the limit comes back to the 3% headroom, rounded up to 1,000 bytes: 1,646,000.
+		// Reviewed for FR-15 (#1693, anchors in two directions and the block anchor) on 2026-12-16 (vetoable, release operator): 1,597,410 exact
+		// bytes on the branch head fb802872e (CI), over 1,595,000; main at 542396f8e was under it. FR-15 documents a new part of the format
+		// (dynamic-composition.md about +7,600, the 0.38 migration +3,900, the schema reference +2,900, validate.md +2,500, the opf-layout
+		// skill +2,300), so the limit comes back to the 3% headroom over the head's bytes, rounded up to 1,000 bytes: 1,646,000.
+		// Re-checked for the icon chips (FR-12) on 2026-12-17 after the merge with origin/main 5d9f9d15e (FR-15, #1711): 1,616,498 exact bytes,
+		// under the limit, which stays.
 		assert.ok(bytes < 1_646_000, `${bytes} bytes of documentation`);
 	});
 });

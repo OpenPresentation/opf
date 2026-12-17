@@ -14,6 +14,10 @@
   "hyperlink": "#8E6400",
   "light1": "#FAF7EF",
   "light2": "#F2EBD4",
+  "good": "#2E7D4F",
+  "bad": "accent5",
+  "neutral": "#8B877F",
+  "highlight": "accent1",
   "summary": "Old gold and bright gold with teal and slate for optimistic, high-visibility decks.",
   "description": "A warm gold palette in two voices: a deep old gold that carries text and section grounds, and a bright gold for lines, numerals and dark grounds, balanced by slate, teal and raspberry. It is expressive, optimistic, and useful for bright public-facing stories.",
   "tags": [

@@ -30,8 +30,31 @@ export type RegionRole = typeof REGION_ROLES[number];
 /** How several blocks share a region, in the words of `composition.mode` (OPF 0.35: `none` is `max: 1`, singleBlockRegion). */
 export const REGION_FLOWS = ['auto', 'grid', 'row', 'column'] as const;
 export type RegionFlow = typeof REGION_FLOWS[number];
+/** FR-15 (anchor): the up-and-down place of a region's content, `anchor.y` (`stretch` reads as `top`). */
 export const REGION_ANCHORS = ['top', 'middle', 'bottom'] as const;
 export type RegionAnchor = typeof REGION_ANCHORS[number];
+/** FR-15 (anchor): the side-to-side place of a region's pictures shown whole and videos, `anchor.x` (logical; `stretch` is the automatic middle). */
+export const REGION_ANCHORS_X = ['start', 'center', 'end'] as const;
+export type RegionAnchorX = typeof REGION_ANCHORS_X[number];
+/** FR-15 (anchor): the values an `anchor` object takes (schema Anchor). Text up and down inside a box is `verticalAlign` (0.38). */
+export const ANCHOR_X_VALUES = ['start', 'center', 'end', 'stretch'] as const;
+export const ANCHOR_Y_VALUES = ['top', 'middle', 'bottom', 'stretch'] as const;
+/** The anchor's y as a region reads it: top, middle or bottom (`stretch` is the top); undefined without one. */
+export const anchorY = (value: unknown): RegionAnchor | undefined => {
+  const y = record(value).y;
+  return y === 'stretch' ? 'top' : (REGION_ANCHORS as readonly unknown[]).includes(y) ? y as RegionAnchor : undefined;
+};
+/** The anchor's x as a region reads it: start, center or end; undefined without one (and for `stretch`, the automatic place). */
+export const anchorX = (value: unknown): RegionAnchorX | undefined => {
+  const x = record(value).x;
+  return (REGION_ANCHORS_X as readonly unknown[]).includes(x) ? x as RegionAnchorX : undefined;
+};
+/** An inherited anchor: each direction by itself. */
+interface InheritedAnchor { y?: RegionAnchor; x?: RegionAnchorX }
+const inheritAnchor = (value: unknown, outer: InheritedAnchor | undefined): InheritedAnchor | undefined => {
+  const y = anchorY(value) ?? outer?.y, x = anchorX(value) ?? outer?.x;
+  return y === undefined && x === undefined ? undefined : { ...(y !== undefined ? { y } : {}), ...(x !== undefined ? { x } : {}) };
+};
 /** The two heading regions. They hold the slide's headings, take a `size` and an `anchor` (the `title` also a `rule`), and have no content rules. */
 export const HEADING_AREAS = ['title', 'subtitle'] as const;
 /**
@@ -70,7 +93,10 @@ export interface LayoutRegion {
    * column of them), SH-21 `org-chart` and `hierarchy` (a tree) and `venn` (overlapping sets). Absent: the region's content draws as any other.
    */
   arrangement?: RegionArrangement;
+  /** `anchor.y`: where content shorter than the region sits. */
   anchor: RegionAnchor;
+  /** FR-15 (anchor): `anchor.x`, where a picture shown whole or a video sits side to side; absent: the middle. */
+  anchorX?: RegionAnchorX;
   empty: 'collapse' | 'keep';
   /**
    * FR-14: the region's own surface (opf.schema.json Surface), drawn over its whole cell behind its content: a preset (`card`, `emphasis`,
@@ -168,8 +194,11 @@ export function isLayoutTemplate(layout: unknown): boolean {
   return Object.hasOwn(record(layout), 'regions');
 }
 
-/** The region of `name` with every default applied; `value` is its entry in a `regions` list, `inherited` the `anchor` of the record or split it sits in. */
-export function layoutRegion(name: string, value: unknown, inherited?: RegionAnchor): LayoutRegion {
+/**
+ * The region of `name` with every default applied; `value` is its entry in a `regions` list, `inherited` the `anchor` of the record or
+ * split it sits in (each direction by itself).
+ */
+export function layoutRegion(name: string, value: unknown, inherited?: InheritedAnchor): LayoutRegion {
   const entry = record(value);
   // No `accepts` means every body content kind and `group`.
   const accepts = Array.isArray(entry.accepts) ? [...new Set(entry.accepts.filter((kind): kind is RegionKind => (REGION_KINDS as readonly unknown[]).includes(kind)))] : [...REGION_KINDS];
@@ -184,7 +213,8 @@ export function layoutRegion(name: string, value: unknown, inherited?: RegionAnc
     bleed: entry.bleed === true,
     ...(entry.metrics === 'tile' ? { metrics: 'tile' as const } : {}),
     ...(isRegionArrangement(entry.arrangement) ? { arrangement: entry.arrangement } : {}),
-    anchor: (REGION_ANCHORS as readonly unknown[]).includes(entry.anchor) ? entry.anchor as RegionAnchor : inherited ?? 'top',
+    anchor: anchorY(entry.anchor) ?? inherited?.y ?? 'top',
+    ...(anchorX(entry.anchor) ?? inherited?.x ? { anchorX: (anchorX(entry.anchor) ?? inherited?.x)! } : {}),
     empty: entry.empty === 'keep' ? 'keep' : 'collapse',
     ...(entry.bleed !== true && (['card', 'emphasis', 'none'].includes(entry.surface as string) || (entry.surface !== null && typeof entry.surface === 'object' && !Array.isArray(entry.surface))) ? { surface: entry.surface } : {}),
   };
@@ -195,7 +225,6 @@ export const regionSequence = (region: Pick<LayoutRegion, 'arrangement'>): Seque
 /** The diagram a region draws its lone list as (its `arrangement` when that is not a sequence). */
 export const regionDiagram = (region: Pick<LayoutRegion, 'arrangement'>): Arrangement | undefined => isArrangement(region.arrangement) ? region.arrangement : undefined;
 
-const anchorOf = (value: unknown): RegionAnchor | undefined => (REGION_ANCHORS as readonly unknown[]).includes(value) ? value as RegionAnchor : undefined;
 const isSplitEntry = (entry: Record<string, unknown>) => entry.name === undefined && (entry.regions !== undefined || entry.direction !== undefined);
 
 /** A region of the record in reading order, as `layoutEntries` lists it. */
@@ -213,7 +242,7 @@ export interface LayoutEntry {
  */
 export function layoutEntries(layout: unknown): LayoutEntry[] {
   const value = record(layout), out: LayoutEntry[] = [], seen = new Set<string>();
-  const walk = (list: unknown, inherited: RegionAnchor | undefined, depth: number) => {
+  const walk = (list: unknown, inherited: InheritedAnchor | undefined, depth: number) => {
     if (!Array.isArray(list) || depth > MAX_REGION_DEPTH) return;
     for (const raw of list) {
       const entry = record(raw);
@@ -221,10 +250,10 @@ export function layoutEntries(layout: unknown): LayoutEntry[] {
         if (seen.has(entry.name)) continue;
         seen.add(entry.name);
         out.push(headingNames.has(entry.name) ? { name: entry.name, heading: true } : { name: entry.name, heading: false, region: layoutRegion(entry.name, entry, inherited) });
-      } else if (isSplitEntry(entry)) walk(entry.regions, anchorOf(entry.anchor) ?? inherited, depth + 1);
+      } else if (isSplitEntry(entry)) walk(entry.regions, inheritAnchor(entry.anchor, inherited), depth + 1);
     }
   };
-  walk(value.regions, anchorOf(value.anchor), 1);
+  walk(value.regions, inheritAnchor(value.anchor, undefined), 1);
   return out;
 }
 
@@ -259,11 +288,18 @@ function parse(layout: unknown): Parsed {
     add('layout-template', path, `direction is "row" or "column", not ${JSON.stringify(raw)}`);
     return fallback;
   };
-  const anchorCheck = (path: string, raw: unknown) => {
-    if (raw !== undefined && anchorOf(raw) === undefined) add('layout-template', path, `anchor is one of ${REGION_ANCHORS.join(', ')}, not ${JSON.stringify(raw)}`);
+  // FR-15: an anchor is an object of two named directions, { x?, y? }; a heading region's takes y only (top, middle or bottom).
+  const anchorCheck = (path: string, raw: unknown, heading = false) => {
+    if (raw === undefined) return;
+    const ys = heading ? REGION_ANCHORS : ANCHOR_Y_VALUES, keys = heading ? ['y'] : ['x', 'y'];
+    const words = heading ? `{ "y": ${ys.map(value => `"${value}"`).join(' | ')} }` : `{ "x"?: ${ANCHOR_X_VALUES.map(value => `"${value}"`).join(' | ')}, "y"?: ${ys.map(value => `"${value}"`).join(' | ')} }`;
+    const value = record(raw);
+    if (raw === null || typeof raw !== 'object' || Array.isArray(raw) || !Object.keys(value).length || Object.keys(value).some(key => !keys.includes(key))
+      || (value.y !== undefined && !(ys as readonly unknown[]).includes(value.y)) || (value.x !== undefined && !(ANCHOR_X_VALUES as readonly unknown[]).includes(value.x)))
+      add('layout-template', path, `anchor is ${words}, not ${JSON.stringify(raw)}`);
   };
 
-  const walk = (list: unknown, path: string, depth: number, direction: 'row' | 'column', inherited: RegionAnchor | undefined): Node[] => {
+  const walk = (list: unknown, path: string, depth: number, direction: 'row' | 'column', inherited: InheritedAnchor | undefined): Node[] => {
     if (!Array.isArray(list) || !list.length || list.length > MAX_REGION_ENTRIES) {
       add('layout-template', path, `regions is a list of 1 to ${MAX_REGION_ENTRIES} regions and splits${Array.isArray(list) ? `; this one has ${list.length}` : ''}`);
       return [];
@@ -288,7 +324,7 @@ function parse(layout: unknown): Parsed {
         if (entry.direction === undefined) add('layout-template', `${at}/direction`, 'a split needs a direction, "row" or "column"');
         anchorCheck(`${at}/anchor`, entry.anchor);
         if (depth >= MAX_REGION_DEPTH) { add('layout-template', `${at}/regions`, `regions nest at most ${MAX_REGION_DEPTH} levels deep (the record's list is level 1); this split would be level ${depth + 1}`); return; }
-        out.push({ kind: 'split', direction: inner, size, children: walk(entry.regions, `${at}/regions`, depth + 1, inner, anchorOf(entry.anchor) ?? inherited) });
+        out.push({ kind: 'split', direction: inner, size, children: walk(entry.regions, `${at}/regions`, depth + 1, inner, inheritAnchor(entry.anchor, inherited)) });
         return;
       }
       const name = entry.name as string;
@@ -298,9 +334,9 @@ function parse(layout: unknown): Parsed {
         // LH-130: a heading region takes a size, an anchor for its group and (the title) a rule; content rules belong on a body region.
         const own = name === 'title' ? ['name', 'size', 'anchor', 'rule'] : ['name', 'size', 'anchor'];
         for (const key of Object.keys(entry)) if (!own.includes(key)) add('layout-region', `${at}/${key}`, `'${name}' is a heading region and takes only ${name === 'title' ? 'a size, an anchor and a rule' : 'a size and an anchor'}; '${key}' belongs on a body region`);
-        anchorCheck(`${at}/anchor`, entry.anchor);
+        anchorCheck(`${at}/anchor`, entry.anchor, true);
         if (entry.rule !== undefined && typeof entry.rule !== 'boolean') add('layout-region', `${at}/rule`, `rule is true or false, not ${JSON.stringify(entry.rule)}`);
-        const anchor = anchorOf(entry.anchor);
+        const anchor = anchorY(entry.anchor);
         if (anchor) headingAnchors[name as 'title' | 'subtitle'] = anchor;
         if (name === 'title' && entry.rule === true) titleRule = true;
       } else {
@@ -319,7 +355,7 @@ function parse(layout: unknown): Parsed {
   if (!Array.isArray(value.regions)) { add('layout-template', '/regions', `a template needs a regions list of 1 to ${MAX_REGION_ENTRIES} regions and splits`); return { issues }; }
   const direction = directionOf('/direction', value.direction, 'column');
   anchorCheck('/anchor', value.anchor);
-  const children = walk(value.regions, '/regions', 1, direction, anchorOf(value.anchor));
+  const children = walk(value.regions, '/regions', 1, direction, inheritAnchor(value.anchor, undefined));
   if (names.has('subtitle') && !names.has('title')) add('layout-region', '/regions', "a 'subtitle' region needs a 'title' region");
   if (value.overflowRegion !== undefined && !regions.some(entry => entry.name === value.overflowRegion)) add('layout-region', '/overflowRegion', `overflowRegion ${JSON.stringify(value.overflowRegion)} is not a region of this layout`);
   if (issues.length) return { issues };
@@ -342,7 +378,7 @@ function parse(layout: unknown): Parsed {
   } } };
   order(children);
   // A column of nothing but auto entries has no numeric track to hold the leftover height: the record's anchor places the stack.
-  const stackAnchor = anchorOf(value.anchor);
+  const stackAnchor = anchorY(value.anchor);
   const stack = direction === 'column' && children.length > 0 && children.every(node => node.size === 'auto') && stackAnchor !== undefined && stackAnchor !== 'top' ? stackAnchor : undefined;
   const overflowRegion = typeof value.overflowRegion === 'string' ? value.overflowRegion : regions.find(entry => entry.role === 'primary' && !singleBlockRegion(entry))?.name;
   return {

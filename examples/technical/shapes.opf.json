@@ -311,7 +311,7 @@
         {
           "text": "Anchored at the top with 16 px insets",
           "shape": "rect",
-          "anchor": "top",
+          "verticalAlign": "top",
           "padding": 16
         },
         {
@@ -330,7 +330,7 @@
             }
           ],
           "shape": "rect",
-          "anchor": "bottom",
+          "verticalAlign": "bottom",
           "padding": {
             "top": 4,
             "right": 24,

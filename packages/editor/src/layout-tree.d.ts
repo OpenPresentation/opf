@@ -7,7 +7,7 @@ export interface LayoutRecord {
   name?: string;
   summary?: string;
   direction?: "row" | "column";
-  anchor?: "top" | "middle" | "bottom";
+  anchor?: import("./layout-templates.js").LayoutAnchor;
   regions: (LayoutRegionEntry | LayoutSplitEntry)[];
   overflowRegion?: string;
   design?: Record<string, unknown>;
@@ -46,7 +46,7 @@ export declare function pathOfName(record: LayoutRecord, name: string): LayoutPa
 /** The size an entry has: its own, else `auto` for a heading in a column, else 1. */
 export declare function effectiveSize(entry: LayoutNode, direction: "row" | "column"): number | "auto";
 export declare function parseSize(value: unknown): number | "auto" | undefined;
-/** The anchor a node inherits from a split above it or the record (never its own). */
+/** The up-and-down place (`anchor.y`) a node inherits from a split above it or the record (never its own). */
 export declare function inheritedAnchor(record: LayoutRecord, path: readonly number[]): { value: "top" | "middle" | "bottom" | undefined; from: "split" | "layout" | "default" };
 
 /** Split the region at `path` along `axis`; the original keeps its name and rules, the new region is `region-N`. */
