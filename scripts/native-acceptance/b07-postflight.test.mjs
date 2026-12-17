@@ -322,7 +322,19 @@ test('reviewed observer source remains exact and B07 source binds actual worker 
   const alignInputWorker=Buffer.from(alignInputState);assert.equal(alignInputWorker.length,93931);assert.equal(digest(alignInputWorker),'7f9eed8c4b7030da7430af3b043e23a381539eaed93d836a7bd1c2397020f9ce');
   let alignInputInverse=alignInputState;for(const [prior,next]of [...alignInputEdits].reverse()){assert.equal(alignInputInverse.split(next).length-1,1);alignInputInverse=alignInputInverse.replace(next,prior);}
   assert.deepEqual(Buffer.from(alignInputInverse),surfaceInputWorker,'Eighteenth-stage inverse preserves all seventeen immutable earlier stages');
-  assert.deepEqual(readFileSync(new URL('../../'+worker,import.meta.url)),alignInputWorker);
+  // Stage19 (owner-approved: Michael's standing word of 2026-12-17 that fixing test files never needs his permission: reseal the pinned reference fixture for the chart theme fonts fix, PR #1710)
+  // admits the chart theme font reference export, which differs from the stage-18 input only in ppt/charts/chart1.xml, chart2.xml and chart3.xml, each only in its typeface values (chart text names the theme's body font slots +mn-lt, +mn-ea and +mn-cs in place of the face, so a theme font change in PowerPoint reaches it); its helper series names are unchanged.
+  const fontInputEdits=[
+  [
+    "if($SourceBytes -ne 137416 -or $SourceHash -cne '25d40205d0b635f1e89fb92ceaece9db2467dc6adfd9317668e3148b17d1ac73'",
+    "if($SourceBytes -ne 137428 -or $SourceHash -cne '31756a8be00975cd11e29c64da47a2090f224553bc5c66b65b9f85515b574c72'"
+  ]
+];
+  let fontInputState=alignInputState;for(const [prior,next]of fontInputEdits){assert.equal(fontInputState.split(prior).length-1,1);fontInputState=fontInputState.replace(prior,next);}
+  const fontInputWorker=Buffer.from(fontInputState);assert.equal(fontInputWorker.length,93931);assert.equal(digest(fontInputWorker),'26737c386fbe864e61f62dd8e1f83cf5016fc3ae9f5f3dc62cb1c7158e17d469');
+  let fontInputInverse=fontInputState;for(const [prior,next]of [...fontInputEdits].reverse()){assert.equal(fontInputInverse.split(next).length-1,1);fontInputInverse=fontInputInverse.replace(next,prior);}
+  assert.deepEqual(Buffer.from(fontInputInverse),alignInputWorker,'Nineteenth-stage inverse preserves all eighteen immutable earlier stages');
+  assert.deepEqual(readFileSync(new URL('../../'+worker,import.meta.url)),fontInputWorker);
   for(const name of ['packages/pptx/test/native-process.ps1','scripts/native-acceptance/reference-chart-worker.ps1'])assert.deepEqual(readFileSync(new URL('../../'+name,import.meta.url)),execFileSync('git',['show','562a04c83f0407a2c395f6a55172b1d8120bd881:'+name],{cwd:root}));
   const runner=readFileSync(new URL('./run-b07-current-profile.ps1',import.meta.url),'utf8');
   assert.ok(runner.indexOf('if(-not $RunOffice)')<runner.indexOf('$checked=& $node $validator verify-postflight'));

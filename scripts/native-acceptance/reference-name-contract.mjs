@@ -13,7 +13,7 @@ import {OWNED_POSTFLIGHT_POLICY} from './owned-postflight.mjs';
 export const REFERENCE_NAME_PROFILE='reference-line-one-series-name-edit-v1';
 export const REFERENCE_NAME_POLICY=Object.freeze({policy:'reference-name-exact-one-global-zero-after-completed-owned-quit-v1',...OWNED_POSTFLIGHT_POLICY});
 export const REFERENCE_NAME_CASE='reference-native-lines';
-export const REFERENCE_NAME_INPUT=Object.freeze({bytes:137416,sha256:'25d40205d0b635f1e89fb92ceaece9db2467dc6adfd9317668e3148b17d1ac73'});
+export const REFERENCE_NAME_INPUT=Object.freeze({bytes:137428,sha256:'31756a8be00975cd11e29c64da47a2090f224553bc5c66b65b9f85515b574c72'});
 export const REFERENCE_NAME_ACTION=Object.freeze({op:'set-chart-series-name',slideIndex:1,chartName:'OPF chart 1',seriesIndex:1,expectedName:'Actual',newName:'Actual edited'});
 export const referenceNamePlan=()=>[{...REFERENCE_NAME_ACTION}];
 // DD-07a (stage 16, owner-approved 2026-12-04): the witness deck names theme studio (minimal was removed), 2392 B.
