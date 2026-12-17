@@ -151,7 +151,8 @@ function overlayShape(item, size, { inPlace = false } = {}) {
   const kept = item.paragraphs.filter((paragraph) => paragraphText(paragraph).trim());
   if (kept.length) {
     out.text = joinParagraphs(kept);
-    if (item.anchor) out.anchor = item.anchor;
+    // OPF 0.38: the text sits up and down in its shape by verticalAlign (anchor places objects).
+    if (item.anchor) out.verticalAlign = item.anchor;
   } else if (!inPlace) {
     // Behind the slide's content: a panel, band or mark the text sits on.
     out.layer = 'back';
@@ -220,7 +221,7 @@ function connectorLabel(line, size) {
   return {
     x: round((cx - width / 2) / size.width), y: round((cy - height / 2) / size.height),
     width: round(width / size.width), height: round(height / size.height),
-    shape: 'rect', fill: 'none', stroke: 'none', text: joinParagraphs(kept), anchor: 'middle',
+    shape: 'rect', fill: 'none', stroke: 'none', text: joinParagraphs(kept), verticalAlign: 'middle',
   };
 }
 
