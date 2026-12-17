@@ -17,7 +17,7 @@ const ASIDES = {
   quote: { quote: { text: 'We can now see where participants need help.', attribution: 'Pilot lead' } },
 };
 
-test('chart-beside: the aside region is anchored in the middle', () => assert.equal(aside('chart-beside').anchor, 'middle'));
+test('chart-beside: the aside region is anchored in the middle', () => assert.deepEqual(aside('chart-beside').anchor, { y: 'middle' }));
 for (const [kind, block] of Object.entries(ASIDES)) {
   test(`chart-beside: a ${kind} aside stands level with the middle of the chart's column`, () => {
     const result = compose('chart-beside', { title: 'The largest gain came in week four', blocks: [chart, block] });
@@ -29,7 +29,7 @@ for (const [kind, block] of Object.entries(ASIDES)) {
   });
 }
 
-test('code: the aside region is anchored in the middle', () => assert.equal(aside('code').anchor, 'middle'));
+test('code: the aside region is anchored in the middle', () => assert.deepEqual(aside('code').anchor, { y: 'middle' }));
 test('code: a short aside stands level with the middle of a short snippet', () => {
   const result = compose('code', { title: 'Keep the implementation easy to inspect', blocks: [{ code: { language: 'javascript', source: 'const total = items.reduce((sum, item) => sum + item.value, 0);\nconsole.log(total);' } }, ASIDES.text] });
   const code = result.items.find((item) => item.field === 'code'), text = result.items.find((item) => item.path === 'slides.0.blocks.1.text');
@@ -38,7 +38,7 @@ test('code: a short aside stands level with the middle of a short snippet', () =
 });
 
 // C09: an agenda's columns stand in the middle of the body as one block, as a short agenda does; the first column is the longer.
-test('agenda: the body region is anchored in the middle', () => assert.equal(gallery.layouts.agenda.regions.find((region) => region.name === 'body').anchor, 'middle'));
+test('agenda: the body region is anchored in the middle', () => assert.deepEqual(gallery.layouts.agenda.regions.find((region) => region.name === 'body').anchor, { y: 'middle' }));
 for (const count of [7, 10]) {
   test(`agenda: ${count} entries in columns stand in the middle of the body, the first column the longer`, () => {
     const names = ['Welcome', 'Problem', 'Pilot design', 'Evidence', 'Team B', 'Options', 'Risks', 'Costs', 'Decision', 'Questions'];

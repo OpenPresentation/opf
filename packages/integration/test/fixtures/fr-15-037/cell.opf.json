@@ -1,0 +1,39 @@
+{
+  "name": "0.37 cell",
+  "slides": [
+    {
+      "title": "A table cell with its text at the top",
+      "table": {
+        "columns": [
+          "Team",
+          "Status"
+        ],
+        "rows": [
+          [
+            {
+              "value": "Design and research",
+              "rowSpan": 2,
+              "style": {
+                "anchor": "top"
+              }
+            },
+            "Ready"
+          ],
+          [
+            null,
+            "In review"
+          ],
+          [
+            "Build",
+            {
+              "value": "Late",
+              "style": {
+                "anchor": "bottom"
+              }
+            }
+          ]
+        ]
+      }
+    }
+  ]
+}

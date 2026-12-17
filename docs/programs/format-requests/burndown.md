@@ -20,7 +20,7 @@ Every item also meets the definition of done in the README; the acceptance colum
 | FR-12 | F4: Markers and icon chips; icons on shapes; numbering per level | [Below](#fr-12-markers-and-icon-chips-f4) | in-progress |
 | FR-13 | F5: Typography keys (tracking, caps, weight, line and paragraph spacing) and the eyebrow style `design.tag` | [Below](#fr-13-typography-keys-and-the-eyebrow-style-f5) | in-progress |
 | FR-14 | F1: A surface on any block, group or layout region; renames `emphasis` and `design.contentBox` to `surface` | [Below](#fr-14-a-surface-on-any-block-group-or-region-f1) | in-progress |
-| FR-15 | F11: Block anchor, cross-axis alignment and distribution (`composition.align`, `composition.distribute`, `anchor`, shared tracks); spans and stagger in phase 2 | [Below](#fr-15-block-anchor-alignment-and-distribution-f11) | todo |
+| FR-15 | F11: One `anchor: { x, y }` for placement (compositions, blocks, shapes, layout records), `verticalAlign` for text in shapes, overlays and cells, `composition.distribute: between`, `composition.tracks: shared`; spans and stagger in phase 2 | [Below](#fr-15-block-anchor-alignment-and-distribution-f11) | in-progress |
 | FR-16 | F19: Heading placement: per-side `composition.padding`, `composition.headingGap`, a mark in the heading group | [Below](#fr-16-heading-placement-f19) | in-progress |
 | FR-17 | F2: Horizontal text alignment on blocks, shape blocks and overlays | [Below](#fr-17-horizontal-text-alignment-f2) | in-progress |
 | FR-18 | F6: Rules under the heading and between blocks (`HeadingRegion.rule` boolean becomes an enum or object, `design.titleRule`, `rule` on a block). Breaking | [Below](#fr-18-rules-under-the-heading-and-between-blocks-f6) | in-progress |
@@ -401,14 +401,19 @@ Progress log:
 
 Content centered beside a picture, entries spread over the height, and tracks shared across a row of groups were all done by measuring and padding.
 
-Acceptance:
+Acceptance (option C, decisions.md, 2026-12-16):
 
-- `composition.align: stretch | start | center | end` (cross axis) and `composition.distribute: start | center | end | between` (main axis) on a slide, group or layout `Composition`.
-- `anchor: { x, y }` on a block overrides them in its own cell; `composition.tracks: shared` lines up the rows of sibling groups.
-- Geometry only: no PowerPoint change; the importer needs none.
+- `anchor: { x: start | center | end | stretch, y: top | middle | bottom | stretch }` places objects: on a slide or group `Composition` (its blocks; along their direction together, across it each in its own cell), on a block or group (in its own cell, a shape block like a picture), on a layout record, split and region (inherited one direction at a time); a heading region keeps `anchor: { y }`. `composition.distribute: between` and `composition.tracks: shared` as before.
+- `verticalAlign: top | middle | bottom` places text up and down in a shape block, an overlay shape and a table cell's `style` (`a:bodyPr`/`a:tcPr` `anchor`); `align` is text side to side (FR-17). `TextAnchor` and the `k-anchor` rename go.
+- `opf fix` rewrites a 0.37 string `anchor` by context (`verticalAlign` on a shape, overlay or cell; `{ y }` on a record, split or region), drawing the same in SVG and PPTX, idempotent; the importers write `verticalAlign`.
+- An explicit grid `y` top, middle or bottom moves the rows together (content height, the grid's gap, leftover on the other side); unanchored grids do not change; the anchor never changes the slide's type size.
+- `validate` warns where a key has no effect (`opf/anchor-ignored`, including an anchor on a shape whose box fills its cell; `opf/distribute-ignored`, `opf/tracks-ignored`), each naming the key that would work.
 - Phase 2 (0.39.0, same item): grid `span: { columns, rows }` and `composition.stagger`.
 
 Progress log:
+
+- 2026-12-04: opf#1609 open. The keys `composition.place`, a block `place`, `composition.distribute` and `composition.tracks: shared` (`$defs/BlockPlace`, `BlockDistribute`, `BlockTracks`), the example deck `block-place-distribute`, the coverage slides `block-place` and `block-distribute`, and the three warnings (127 rules). The schema review's ten findings are applied: the names stay, layouts take none of the keys (decisions, 0.38.0).
+- 2026-12-16: option C on `codex/fr-15-anchor` (Codex's decisions on the owner's delegation, decisions.md): one `anchor` for placement, `verticalAlign` for text, the context-aware `opf fix`, grid rows moved together and `opf/anchor-ignored` for a shape that fills its cell. The pull request carries opf#1609's commits and supersedes it.
 
 ## FR-16: heading placement (F19)
 
