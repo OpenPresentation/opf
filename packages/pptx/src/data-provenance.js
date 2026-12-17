@@ -296,12 +296,15 @@ const datasetHash = (datasets, id) => own(datasets, id) ? hash(canonical(dataset
 // row-numbers. Binned histogram fallbacks do not opt in: their native values are
 // counts, so restoring raw samples would give the imported column chart other data.
 /** Authored chart data whose source form the native cache alone cannot preserve. */
+// 0.38: a connected scatter and a bubble chart cache only coordinates (and sizes) too; their point names come back from the record.
+const XY_TYPES = new Set(['scatter', 'scatter-lines', 'scatter-lines-with-markers', 'bubble']);
+
 export function chartDataRecord(chart, datasets, {rowNumbers = false, fallback = false} = {}) {
   // LH-60: a chart drawn as core's fallback (a box per series writes its rows as one group) records its authored data, so import restores it.
   // A scatter series caches only its X/Y coordinates. Its authored point names and first-column heading need the data tag.
   // FR-07: a chart with bands, and a bullet chart, record them as authored (the 0.37 form; no older importer is served).
   const banded = Array.isArray(chart?.bands) || chart?.type === 'bullet';
-  if (chart?.type !== 'scatter' && !rowNumbers && !fallback && !banded && !chartUsesDataFields(chart) && !object(chart?.highlight)) return undefined;
+  if (!XY_TYPES.has(chart?.type) && !rowNumbers && !fallback && !banded && !chartUsesDataFields(chart) && !object(chart?.highlight)) return undefined;
   const dataset = isDatasetRef(chart.data) ? datasetHash(datasets, chart.data.dataset) : undefined;
   return {v: 1, kind: 'chart', data: clone(chart.data), ...(chart.mapping !== undefined ? {mapping: clone(chart.mapping)} : {}), ...(object(chart.highlight) ? {highlight: clone(chart.highlight)} : {}), ...(dataset ? {dataset} : {}),
     ...(chart.type === 'bullet' ? {type: 'bullet'} : {}), ...(Array.isArray(chart.bands) ? {bands: clone(chart.bands)} : {})};
@@ -570,6 +573,10 @@ export function restoreChartData(chart, record, evidence, {datasets, datasources
   // FR-07: the authored bands and bullet type come back with the data they were drawn over.
   const restored = {...rest, ...(record.type === 'bullet' ? {type: 'bullet'} : {}), data: clone(record.data), ...(record.mapping !== undefined ? {mapping: clone(record.mapping)} : {}), ...(record.highlight !== undefined ? {highlight: clone(record.highlight)} : {}),
     ...(Array.isArray(record.bands) ? {bands: clone(record.bands)} : {})};
+  // 0.38: highlight.labels without dataLabels labels the highlighted points by name; the labels that export wrote read back as that
+  // default ({content: ['category']}), which the restored highlight already says.
+  if (restored.highlight?.labels === true && restored.dataLabels && typeof restored.dataLabels === 'object' && Object.keys(restored.dataLabels).length === 1
+    && Array.isArray(restored.dataLabels.content) && restored.dataLabels.content.length === 1 && restored.dataLabels.content[0] === 'category') delete restored.dataLabels;
   if (!validWith({chart: restored}, isDatasetRef(record.data) ? datasets : undefined, datasources)) {
     report({code: 'invalid-data-provenance', message: 'The chart data recorded at export does not form a valid chart; the chart imports the values it shows.'});
     return chart;

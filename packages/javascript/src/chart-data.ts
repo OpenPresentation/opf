@@ -31,7 +31,7 @@ export interface Dataset extends DataProvenance { title?: string; description?: 
 /** Chart data (or, as `{ dataset, fields }`, a table) taken from a top-level dataset. */
 export interface DatasetRef { dataset: string; fields?: string[] }
 /** `chart.mapping`: the category, X and series columns by name (after any `fields` selection). */
-export interface ChartMapping { category?: string; x?: string; series?: string[]; target?: string }
+export interface ChartMapping { category?: string; x?: string; series?: string[]; target?: string; size?: string }
 /** One series of a combo chart: drawn as a clustered column or as a line with markers, against the primary (left) or secondary (right) value axis. */
 export interface ChartComboSeries { role: 'bar' | 'line'; axis: 'primary' | 'secondary' }
 
@@ -124,6 +124,12 @@ export type ResolvedChartData =
        * in that row). The target is not a series: `columns` and `rows` hold the category and the plotted series only.
        */
       target?: { column: string; format?: string; values: (number | null)[] };
+      /**
+       * Bubble charts only (0.38): the size column `mapping.size` names (default: the last column of four or more), with its number format and
+       * each row's size (null: no bubble in that row). Like a bullet's target it is not a series: `columns` and `rows` hold the point names,
+       * the X column and the plotted series only. Absent: every bubble is drawn at one size.
+       */
+      size?: { column: string; format?: string; values: (number | null)[] };
       diagnostics: DataDiagnostic[];
     }
   | {
@@ -791,6 +797,19 @@ export function resolveChartData(chart: unknown, document?: unknown, options: Da
     else if (found !== undefined && found === category) diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `the target column ${JSON.stringify(names[found])} is also the category column; no target is drawn` });
     else target = found;
   }
+  // 0.38: a bubble chart's size column (mapping.size; default the last column of four or more); on any other chart type it is ignored with a warning.
+  const bubble = record(chart) && chartOptionTarget(chart.type)?.bubble === true;
+  let size: number | undefined;
+  if (mapping?.size !== undefined) {
+    const path = at(mappingPath, 'size');
+    const found = known(mapping.size, path);
+    if (found !== undefined && !bubble) diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `a '${String(record(chart) ? chart.type : '')}' chart draws no bubbles; mapping.size is ignored (only a bubble chart sizes its points)` });
+    else if (found !== undefined && (found === category || found === x)) diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `the size column ${JSON.stringify(names[found])} is also the ${found === category ? 'category' : 'X'} column; every bubble is drawn at one size` });
+    else size = found;
+  } else if (bubble && !Array.isArray(mapping?.series) && names.length >= 4) {
+    const last = names.length - 1;
+    if (last !== category && last !== x) size = last;
+  }
   let series: number[];
   if (Array.isArray(mapping?.series)) {
     series = [];
@@ -806,13 +825,17 @@ export function resolveChartData(chart: unknown, document?: unknown, options: Da
         diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `series ${JSON.stringify(name)} is the target column; it is drawn as the target tick, not as a series` });
         return;
       }
+      if (found === size) {
+        diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `series ${JSON.stringify(name)} is the size column; it sizes the bubbles, not plotted as a series` });
+        return;
+      }
       if (series.includes(found)) {
         diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `series ${JSON.stringify(name)} is listed twice; it is plotted once` });
         return;
       }
       series.push(found);
     });
-  } else series = names.map((_, index) => index).filter(index => index !== category && index !== x && index !== target);
+  } else series = names.map((_, index) => index).filter(index => index !== category && index !== x && index !== target && index !== size);
   // An X column needs at least one series beside it; otherwise it is plotted as the series against row numbers.
   if (x !== undefined && !series.length) {
     diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path: at(mappingPath, mapping?.x !== undefined ? 'x' : 'series'), message: `no series is left beside the X column ${JSON.stringify(names[x])}; it is plotted as the series against row numbers` });
@@ -897,6 +920,19 @@ export function resolveChartData(chart: unknown, document?: unknown, options: Da
       return number;
     });
   }
+  // 0.38: the bubble sizes, read as numbers like the series (a cell that is not a number is a gap and a warning: no bubble in that row).
+  let sizeValues: (number | null)[] | undefined;
+  if (size !== undefined) {
+    const sourceIndex = selected ? selected[size]! : size;
+    sizeValues = rows.map((row, rowIndex) => {
+      const cell = Array.isArray(row) && sourceIndex < row.length ? row[sourceIndex] : null;
+      const number = chartNumber(cell);
+      if (number === null && cell !== null && cell !== undefined && cell !== '' && !numberVariable(document, cell)) {
+        diagnostics.push({ code: 'chart-value-not-numeric', severity: 'warning', path: at(rowsPath, rowIndex, sourceIndex), message: `chart value ${JSON.stringify(cell)} is not a number; it is plotted as a gap. Write numbers as plain decimals (12, -3.5, 1e6) and put units, currency and percent in the column format` });
+      }
+      return number;
+    });
+  }
   // FA-14: chart.highlight names plotted series (columns) and category labels (row label values).
   const highlight = record(chart) && record(chart.highlight) ? chart.highlight : undefined;
   if (highlight) {
@@ -933,6 +969,7 @@ export function resolveChartData(chart: unknown, document?: unknown, options: Da
     ...(datasetId !== undefined ? { dataset: datasetId } : {}),
     ...(combo ? { combo } : {}),
     ...(target !== undefined && targetValues ? { target: { column: names[target]!, ...(formats[target] !== undefined ? { format: formats[target] } : {}), values: targetValues } } : {}),
+    ...(size !== undefined && sizeValues ? { size: { column: names[size]!, ...(formats[size] !== undefined ? { format: formats[size] } : {}), values: sizeValues } } : {}),
     diagnostics,
   };
 }

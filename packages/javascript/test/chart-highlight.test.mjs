@@ -19,7 +19,7 @@ describe("support table", () => {
     assert.deepEqual(support("bar", true), { series: true, categories: true });
     assert.deepEqual(support("line"), { series: true, categories: true });
     assert.deepEqual(support("area"), { series: true, categories: false });
-    assert.deepEqual(support("scatter"), { series: true, categories: false });
+    assert.deepEqual(support("scatter"), { series: true, categories: true });
     assert.deepEqual(support("radar"), { series: true, categories: false });
     assert.deepEqual(support("pie"), { series: false, categories: true });
     assert.deepEqual(support("doughnut"), { series: false, categories: true });
