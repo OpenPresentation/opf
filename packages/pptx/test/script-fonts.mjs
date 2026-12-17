@@ -119,9 +119,12 @@ for (const expected of cases) {
   }
   assert.deepEqual(partsMatching(xml, /^ppt\/notesSlides\/notesSlide\d+\.xml$/).filter(part => /<a:(?:ea|cs)\s+typeface="[^+"]/.test(part)), [], `${expected.id} notes runs name no ea/cs`);
   if (own) {
-    // Chart text (whose latin/ea/cs FF-08 sets to the body font) takes the body script font.
+    // Chart text (whose latin/ea/cs FF-08 sets to the body font) names the theme's body slot, so it takes the body script font the
+    // theme's minor font names (asserted above) and follows a later theme font change.
     const chart = partsMatching(xml, /^ppt\/charts\/chart\d+\.xml$/).join('');
-    assert.match(chart, new RegExp(`<a:${slot} typeface="${own.body}"/>`), `${expected.id} chart ${slot}`);
+    assert.equal(minor[slot], own.body, `${expected.id} theme body ${slot}`);
+    assert.match(chart, new RegExp(`<a:${slot} typeface="\\+mn-${slot}"/>`), `${expected.id} chart ${slot}`);
+    assert.doesNotMatch(chart, new RegExp(`<a:${slot} typeface="(?!\\+mn-${slot}")`), `${expected.id} chart ${slot} names no face`);
   }
 
   // Direction: core's paragraphDirection() decides every slide and notes
