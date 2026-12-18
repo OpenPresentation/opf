@@ -8185,16 +8185,17 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // OPF 0.38: the rules design.title and design.subtitle name (design.opener's first on an opener): 'none', undefined or the normalized rule.
   const titleRuleSpec = normalizeTitleRule(hints.title?.rule), subtitleRuleSpec = normalizeTitleRule(hints.subtitle?.rule);
   /**
-   * The rules a heading group draws. A title rule from the layout record is LH-130's guarded rule `title-rule` (the 0.37 title region's rule):
-   * it draws only where `layoutRule` holds (the headings are the slide's message); every other rule draws wherever its object applies.
+   * The rules a heading group draws. A title or subtitle rule from the layout record is LH-130's guarded rule `title-rule` (the 0.37 title
+   * region's rule): it draws only where `layoutRule` holds (the headings are the slide's message); a rule from the slide, the deck or the
+   * theme draws wherever its object applies.
    */
   const headingRules = (layoutRule: () => boolean): HeadingRules => {
     const rules: HeadingRules = {};
-    if (titleRuleSpec && titleRuleSpec !== 'none') {
-      if (hints.sources['title.rule'] !== 'layout') rules.title = { spec: titleRuleSpec, guarded: false };
-      else if (layoutRule() && ruleOn('title-rule')) rules.title = { spec: titleRuleSpec, guarded: true };
+    for (const [field, spec] of [['title', titleRuleSpec], ['subtitle', subtitleRuleSpec]] as const) {
+      if (!spec || spec === 'none') continue;
+      if (hints.sources[`${field}.rule`] !== 'layout') rules[field] = { spec, guarded: false };
+      else if (layoutRule() && ruleOn('title-rule')) rules[field] = { spec, guarded: true };
     }
-    if (subtitleRuleSpec && subtitleRuleSpec !== 'none') rules.subtitle = { spec: subtitleRuleSpec, guarded: false };
     return rules;
   };
   // FR-16: the slide's mark (`slide.icon`) at the top of the heading group that holds its first heading, by the group's item list: part of

@@ -31,6 +31,22 @@ const slideOn = (layout) => layout === 'numbers'
 const hairline = { position: 'below', length: 'full', thickness: 1 };
 
 describe("a layout record's title rule is a default", () => {
+  test("a record's subtitle rule is guarded as its title rule is: it draws only on a heading-only slide", () => {
+    const layouts = { r: { name: 'R', design: { title: { rule: 'above' }, subtitle: { rule: 'below' } }, regions: [{ name: 'title' }, { name: 'body' }] } };
+    const on = (slide, design) => compose({ catalogs: { custom: { layouts } }, ...(design ? { design } : {}), slides: [{ layout: 'custom:r', title: 'Annual review', subtitle: 'What we shipped', ...slide }] });
+    const alone = on({}), body = on({ blocks: [{ text: 'Orders rose twelve percent on the year.' }] });
+    assert.deepEqual([!!alone.titleRule, !!alone.subtitleRule], [true, true], 'headings alone: both rules');
+    assert.deepEqual([!!body.titleRule, !!body.subtitleRule], [false, false], 'with a body: neither');
+    // A subtitle rule from the slide, the deck or the theme is not guarded: it draws on the slide with a body.
+    assert.ok(on({ blocks: [{ text: 'Body.' }], design: { subtitle: { rule: 'below' } } }).subtitleRule, 'the slide');
+    assert.ok(on({ blocks: [{ text: 'Body.' }] }, { subtitle: { rule: 'below' } }).subtitleRule, 'the deck');
+    const themed = { ...structuredClone(gallery.themes.studio), id: 'ruled', design: { subtitle: { rule: 'below' } } };
+    const theme = compose({ catalogs: { custom: { layouts, themes: { ruled: themed } } }, design: { theme: 'custom:ruled' }, slides: [{ layout: 'custom:r', title: 'Annual review', subtitle: 'What we shipped', blocks: [{ text: 'Body.' }] }] });
+    assert.deepEqual([theme.design.sources['subtitle.rule'], !!theme.subtitleRule], ['theme', true], 'the theme');
+    // The title rule is as before: guarded from the record, drawn from the deck.
+    assert.ok(on({ blocks: [{ text: 'Body.' }] }, { title: { rule: 'above' } }).titleRule, 'the deck title rule');
+  });
+
   test('the nine gallery records that set one: the record draws it when nobody else writes a rule', () => {
     assert.deepEqual([...RECORD_DEFAULT_FIELDS], ['rule']);
     for (const layout of RULED) {

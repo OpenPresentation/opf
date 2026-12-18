@@ -542,8 +542,8 @@ above the heading's first line or under its last line, at its start edge, in its
 rule above the title. A rule set by a layout record is a default: a rule the slide, the deck or the theme writes replaces it
 (`design.opener.title.rule` on an opener, and `"none"`, which removes the bar), the one exception to the record beating the deck
 and the theme; the subtitle's rule alike. So a deck has one rule: a deck-wide `below` or full hairline lands on the covers and
-sections too, and a deck that wants the bar there keeps it with `design.opener.title.rule: "above"`. A record's rule is drawn only
-where the headings are the slide's message (the guarded rule `title-rule`, as LH-130's was); a rule set by the slide, the deck or the
+sections too, and a deck that wants the bar there keeps it with `design.opener.title.rule: "above"`. A record's rule, title or
+subtitle, is drawn only where the headings are the slide's message (the guarded rule `title-rule`, as LH-130's was); a rule set by the slide, the deck or the
 theme is drawn on every slide its object reaches. A rule below with `length: "full"` divides the heading from the body: with a
 subtitle in the title's group it stands under the subtitle; a bar of any set length stays between the title and the subtitle. A
 subtitle rule below draws first, then the full title rule under it; a line between title and subtitle is the subtitle's rule

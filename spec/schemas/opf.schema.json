@@ -5227,7 +5227,7 @@
         },
         "rule": {
           "$ref": "#/$defs/TitleRule",
-          "description": "A short bar drawn with the subtitle: 'above' or 'below' it, 'none' (removes a rule a farther level asks for), or the object form with its measures. A rule above never draws over a tag, which stands in its place. A layout record's rule ranks last: a rule the slide, the deck or the theme writes replaces it. Unlike a record's title rule, a record's subtitle rule draws on every slide of its layout that shows a subtitle, with a body or without. With a full title rule below, the subtitle's rule below draws first and the title's under it."
+          "description": "A short bar drawn with the subtitle: 'above' or 'below' it, 'none' (removes a rule a farther level asks for), or the object form with its measures. A rule above never draws over a tag, which stands in its place. A layout record's rule ranks last: a rule the slide, the deck or the theme writes replaces it. A record's subtitle rule draws only on a slide whose primary regions hold no block (its headings stand alone), as the record's title rule does; a rule from the slide, the deck or the theme draws on every slide with a subtitle. With a full title rule below, the subtitle's rule below draws first and the title's under it."
         }
       },
       "examples": [{ "fontSize": 20, "color": "textSecondary" }, { "caps": "small", "letterSpacing": 0.06 }]
