@@ -12,7 +12,7 @@
 //                                           a rule of the plugin directory's validation (README, license, icon, file kinds and sizes)
 //                                           or of OpenAI's plugin submission (field limits, URLs, icons, 5 + 3 review cases)
 //   node scripts/claude-plugin.mjs pack [out.zip]   write the ZIP to upload at platform.openai.com/plugins (default
-//                                           dist/opf-chatgpt-plugin.zip): plugin.json, mcp.json, skills/ and assets/ only
+//                                           dist/opf-chatgpt-plugin.zip): plugin.json, mcp.json, skills/ and the icon as assets/icon.png
 //
 // `pnpm check:claude-plugin` runs the check; `scripts/release.mjs prepare` sets the plugin's version with the packages'.
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -27,7 +27,14 @@ export const MANIFEST = `${PLUGIN_DIR}/.claude-plugin/plugin.json`;
 export const OPENAI_MANIFEST = `${PLUGIN_DIR}/plugin.json`;
 export const OPENAI_MCP = `${PLUGIN_DIR}/mcp.json`;
 /** What goes into the ChatGPT ZIP: the portable components only (no Claude manifests, README or license needed there). */
-export const OPENAI_PACKAGE = ['plugin.json', 'mcp.json', 'skills', 'assets'];
+export const OPENAI_PACKAGE = ['plugin.json', 'mcp.json', 'skills'];
+/**
+ * Files the ZIP carries under another path: the one icon lives at .claude-plugin/icon.png for Claude, and OpenAI's guide puts
+ * icons under ./assets/, which is where plugin.json's logo and composerIcon point. ZIP path -> path in the plugin folder.
+ */
+export const OPENAI_RENAMED = { 'assets/icon.png': '.claude-plugin/icon.png' };
+/** The file in the plugin folder that a ZIP path comes from. */
+const packedSource = (rel) => OPENAI_RENAMED[rel] ?? rel;
 export const MARKETPLACE = '.claude-plugin/marketplace.json';
 /** Skills that exist only in the plugin. */
 export const PLUGIN_ONLY_SKILLS = ['opf-show'];
@@ -50,6 +57,16 @@ export function listFiles(dir, base = dir, out = []) {
     else out.push({ rel });
   }
   return out;
+}
+
+/**
+ * The files of a source skill that go into the plugin: all but its `scripts/` folder. Claude's directory takes scripts and other
+ * programs only from Verified organizations, so the plugin carries a skill's instructions, references and assets, and a skill that
+ * has a helper script says where to get it (skills/opf-inspect).
+ */
+export const PLUGIN_EXCLUDED = /^scripts\//u;
+export function skillFiles(dir) {
+  return listFiles(dir).filter(({ rel }) => !PLUGIN_EXCLUDED.test(rel));
 }
 
 /** The names of the source skills: the folders of skills/ that hold a SKILL.md. */
@@ -105,7 +122,7 @@ export function sync(root = REPOSITORY_ROOT) {
     const from = path.join(root, 'skills', name);
     const to = path.join(target, name);
     rmSync(to, { recursive: true, force: true });
-    for (const { rel, link } of listFiles(from)) {
+    for (const { rel, link } of skillFiles(from)) {
       if (link) throw new Error(`skills/${name}/${rel} is a link; the plugin needs real files`);
       mkdirSync(path.dirname(path.join(to, rel)), { recursive: true });
       writeFileSync(path.join(to, rel), readFileSync(path.join(from, rel)));
@@ -142,7 +159,7 @@ export function check(root = REPOSITORY_ROOT) {
       problems.push(`${PLUGIN_DIR}/skills/${name} is missing: run node scripts/claude-plugin.mjs sync`);
       continue;
     }
-    const source = listFiles(path.join(root, 'skills', name));
+    const source = skillFiles(path.join(root, 'skills', name));
     const copy = listFiles(path.join(skillsDir, name));
     const sourceSet = new Set(source.map((file) => file.rel));
     const copySet = new Set(copy.map((file) => file.rel));
@@ -294,10 +311,12 @@ export function checkOpenAI(manifest, mcp, { pluginRoot, version }) {
       problems.push(`${where}: interface.${key} must be a ./ path in the plugin`);
       continue;
     }
-    const file = path.join(pluginRoot, rel);
+    const source = packedSource(rel.slice(2));
+    const file = path.join(pluginRoot, source);
     if (!file.startsWith(pluginRoot + path.sep)) problems.push(`${where}: interface.${key} leaves the plugin`);
+    else if (!OPENAI_PACKAGE.some((part) => source === part || source.startsWith(`${part}/`)) && !(rel.slice(2) in OPENAI_RENAMED)) problems.push(`${where}: interface.${key} ${rel} is not in the ZIP`);
     else {
-      const problem = iconProblem(file, `${PLUGIN_DIR}/${rel.slice(2)}`);
+      const problem = iconProblem(file, `${PLUGIN_DIR}/${source}`);
       if (problem) problems.push(`${where}: interface.${key}: ${problem}`);
     }
   }
@@ -338,13 +357,16 @@ const crc32 = (bytes) => {
 /** The ChatGPT ZIP as bytes: OPENAI_PACKAGE's files, deflated, in a fixed order with a fixed date, so the same tree gives the same ZIP. */
 export function packOpenAI(root = REPOSITORY_ROOT) {
   const pluginRoot = path.join(root, PLUGIN_DIR);
-  const files = listFiles(pluginRoot).filter(({ rel }) => OPENAI_PACKAGE.some((part) => rel === part || rel.startsWith(`${part}/`)));
+  const files = [
+    ...listFiles(pluginRoot).filter(({ rel }) => OPENAI_PACKAGE.some((part) => rel === part || rel.startsWith(`${part}/`))),
+    ...Object.keys(OPENAI_RENAMED).map((rel) => ({ rel })),
+  ].sort((a, b) => a.rel.localeCompare(b.rel));
   const locals = [];
   const centrals = [];
   let offset = 0;
   for (const { rel, link } of files) {
     if (link) throw new Error(`${PLUGIN_DIR}/${rel} is a link`);
-    const data = readFileSync(path.join(pluginRoot, rel));
+    const data = readFileSync(path.join(pluginRoot, packedSource(rel)));
     const packed = deflateRawSync(data, { level: 9 });
     const name = Buffer.from(rel, 'utf8');
     const crc = crc32(data);

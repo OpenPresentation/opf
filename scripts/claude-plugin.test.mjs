@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -62,7 +62,7 @@ test('the ChatGPT manifest flags fields over OpenAI\'s limits and a missing revi
   assert.match(problems, /has headers/);
 });
 
-test('pack writes a ZIP of plugin.json, mcp.json, skills/ and assets/ whose entries read back', () => {
+test('pack writes a ZIP of plugin.json, mcp.json, skills/ and the icon whose entries read back', () => {
   const { bytes, files } = packOpenAI(REPOSITORY_ROOT);
   assert.ok(files.includes('plugin.json') && files.includes('mcp.json') && files.includes('assets/icon.png'));
   assert.ok(files.some((file) => file.startsWith('skills/opf-show/')));
@@ -79,4 +79,19 @@ test('pack writes a ZIP of plugin.json, mcp.json, skills/ and assets/ whose entr
   assert.deepEqual([...entries.keys()], files);
   assert.deepEqual(JSON.parse(entries.get('mcp.json').toString('utf8')), JSON.parse(readFileSync(path.join(REPOSITORY_ROOT, OPENAI_MCP), 'utf8')));
   assert.deepEqual(packOpenAI(REPOSITORY_ROOT).bytes, bytes, 'the same tree gives the same ZIP');
+});
+
+test("a skill's scripts/ folder stays out of the plugin (Claude's directory takes programs only from Verified organizations)", () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'opf-plugin-'));
+  try {
+    for (const part of ['skills', 'plugins', '.claude-plugin', 'packages/mcp/package.json']) cpSync(path.join(REPOSITORY_ROOT, part), path.join(dir, part), { recursive: true });
+    assert.ok(existsSync(path.join(dir, 'skills/opf-inspect/scripts/opf-inspect.mjs')), 'the source skill keeps its helper');
+    sync(dir);
+    assert.ok(!existsSync(path.join(dir, 'plugins/opf/skills/opf-inspect/scripts')), 'the copy has no scripts/');
+    assert.deepEqual(check(dir), []);
+    cpSync(path.join(dir, 'skills/opf-inspect/scripts'), path.join(dir, 'plugins/opf/skills/opf-inspect/scripts'), { recursive: true });
+    assert.match(check(dir).join('\n'), /opf-inspect\/scripts\/opf-inspect\.mjs is not in skills\/opf-inspect/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
