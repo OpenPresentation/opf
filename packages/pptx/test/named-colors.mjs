@@ -23,7 +23,7 @@ const colors = imported => imported.slides[0].text.filter(run => typeof run === 
 assert.equal(validate(deck(scheme), {only: ['format']}).valid, true);
 
 // Defaults: good and bad are the engine's green and red for the slide's ground (#FAFAFA here: the light pair), written as literals;
-// neutral is the secondary text color and highlight accent1, written as their theme slots.
+// neutral is the secondary text color and highlight the primary role (accent1 here), written as their theme slots.
 const defaults = await toPptx(deck(scheme), EXPORT);
 let xml = slideXml(defaults);
 assert.equal(runFill(xml, 'good'), '15803D');
@@ -60,6 +60,20 @@ console.log('Named color checks passed: theme slots and hex values in the export
   const bytes = await toPptx(embedded, {...EXPORT, onDiagnostic: diagnostic => diagnostics.push(diagnostic)});
   assert.equal(runFill(slideXml(bytes), 'good'), '15803D', 'the ignored value takes the default green');
   assert.deepEqual(diagnostics.filter(diagnostic => diagnostic.code === 'named-color-ignored').map(({severity, path, name, value}) => ({severity, path, name, value})), [{severity: 'warning', path: 'design.colorScheme', name: 'good', value: 'bad'}]);
+}
+
+// A record with two ignored named colors reports both, once each over two slides (they share the record's path), and a strict export
+// does not refuse it: the warning is not an unresolved reference.
+{
+  const deck = {name: 'Two ignored', catalogs: {custom: {colorSchemes: {brand: {name: 'Brand', ...scheme, good: 'bad', muted: 'var:quiet'}}}}, design: {colorScheme: 'brand'}, slides: [{title: 'One'}, {title: 'Two'}]};
+  for (const strictReferences of [false, true]) {
+    const diagnostics = [];
+    await toPptx(structuredClone(deck), {...EXPORT, strictReferences, onDiagnostic: diagnostic => diagnostics.push(diagnostic)});
+    assert.deepEqual(diagnostics.filter(diagnostic => diagnostic.code === 'named-color-ignored').map(({path, name, value}) => ({path, name, value})), [
+      {path: 'design.colorScheme', name: 'good', value: 'bad'},
+      {path: 'design.colorScheme', name: 'muted', value: 'var:quiet'},
+    ], `two warnings, strictReferences: ${strictReferences}`);
+  }
 }
 
 // 0.38: chart.highlight starts from the scheme's highlight (written as its slot) and the other marks take the scheme's own muted.

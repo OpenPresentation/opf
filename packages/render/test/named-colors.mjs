@@ -4,7 +4,7 @@ import {resolvePresentation, toSvg} from './catalog-harness.mjs'; // FA-23: regi
 
 // Named colors (good, bad, neutral, highlight, muted) in the preview: text runs and chart colors resolve through the effective color scheme,
 // with the defaults: good and bad the engine's green and red for the slide's ground, neutral the secondary text color (textSecondary),
-// highlight accent1 and muted a faint tint of the text color through the color map. 'bad' is also a hex
+// highlight the primary role (accent1 here) and muted a faint tint of the text color through the color map. 'bad' is also a hex
 // shorthand (#BAD); it is drawn as the scheme's bad color, never as #BBAADD.
 const scheme = {accent1: '#112233', accent2: '#224466', accent3: '#336699', accent4: '#AA2200', accent5: '#118833', accent6: '#777777', dark1: '#101010', dark2: '#303030', light1: '#FAFAFA', light2: '#E0E0E0'};
 const runs = ['good', 'bad', 'neutral', 'highlight', 'muted'].map(color => ({text: `${color} `, color}));
@@ -54,4 +54,17 @@ console.log('Named color preview checks passed: runs and chart colors, scheme va
   const background = resolvePresentation(document).slides[1].design.colors.background;
   const text = resolvePresentation(document).slides[1].design.colors.text;
   assert.ok(fills(toSvg(document, 2)).has(tableHighlightColor(background, '#336699', text)), 'the table tint mixes toward the scheme highlight');
+}
+
+// The default highlight is the primary role, so a variant that reorders the accents highlights in its own primary (here accent3), as a
+// scheme that names that slot does, and never in the scheme's accent1.
+{
+  const variant = {background: 'light2', accents: ['accent3', 'accent2', 'accent1', 'accent4', 'accent5', 'accent6']};
+  const chartDeck = colorScheme => ({name: 'Variant', design: {colorScheme, fontScheme: 'aptos', variant}, slides: [
+    {title: 'Chart', chart: {type: 'column', data: {columns: ['Quarter', 'North', 'South'], rows: [['Q1', 3, 2], ['Q2', 4, 1]]}, highlight: {series: ['North']}}},
+  ]});
+  const byDefault = toSvg(chartDeck(scheme), 1);
+  assert.equal(byDefault, toSvg(chartDeck({...scheme, highlight: 'accent3'}), 1), 'the default highlight is the variant primary');
+  assert.equal(byDefault, toSvg(chartDeck({...scheme, highlight: 'primary'}), 1));
+  assert.notEqual(byDefault, toSvg(chartDeck({...scheme, highlight: 'accent1'}), 1), 'accent1 is not the primary on this variant');
 }

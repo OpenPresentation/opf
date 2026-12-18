@@ -3568,10 +3568,11 @@ function exportSlideContext(presentation, slideIndex, baseContext, options) {
   const layoutVariant = core.resolved.layoutVariant;
   const effective = { ...presentation, design: { ...presentation.design, ...(layoutVariant ? {variant: layoutVariant, background: undefined} : {}), ...slide.design } };
   const resolved = resolvePresentationContext(effective, options, core);
-  // A reference that matched no record is reported once per place it is written.
+  // A diagnostic is reported once per place it is written (and per named color: a record's ignored named colors share its path).
   for (const diagnostic of core.diagnostics) {
-    if (baseContext.reportedReferences?.has(diagnostic.path)) continue;
-    baseContext.reportedReferences?.add(diagnostic.path);
+    const key = `${diagnostic.code}:${diagnostic.path}:${diagnostic.name ?? ''}`;
+    if (baseContext.reportedReferences?.has(key)) continue;
+    baseContext.reportedReferences?.add(key);
     options.onDiagnostic?.(diagnostic);
   }
   if (Math.abs(resolved.dimensions.widthInches - baseContext.dimensions.widthInches) > 1e-6

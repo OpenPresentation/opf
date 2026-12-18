@@ -1038,12 +1038,12 @@
         },
         "neutral": {
           "$ref": "#/$defs/NamedColorValue",
-          "description": "Named color for a value that is neither good nor bad, such as an unchanged metric or a baseline series: a hex color, or the slot or role it takes. Legible as text. Defaults to the secondary text color (textSecondary), so it follows the color map and the theme. A neutral metric sentiment draws in it. It is not a de-emphasis gray: use muted for quiet fills.",
+          "description": "Named color for a value that is neither good nor bad, such as an unchanged metric or a baseline series: a hex color, or the slot or role it takes. Default: textSecondary, the secondary text color, which is legible as text and follows the slide. A neutral metric sentiment draws in it, kept at 4.5:1 against the slide background; elsewhere a value the scheme sets is drawn as written. Not a de-emphasis gray: use muted for quiet fills.",
           "examples": ["textSecondary", "#6B7280"]
         },
         "highlight": {
           "$ref": "#/$defs/NamedColorValue",
-          "description": "Named color for the one thing to look at (a callout, a word to stress): a hex color, or the slot or role it takes. Default: accent1. chart.highlight, diagram.highlight and a table's highlighted rows draw their emphasis in it unless they name a color of their own.",
+          "description": "Named color for the one thing to look at (a callout, a word to stress): a hex color, or the slot or role it takes. Default: primary, the slide's primary color (accent1 unless the slide's variant reorders the accents). chart.highlight, diagram.highlight and a table's highlighted rows draw their emphasis in it unless they name a color of their own.",
           "examples": ["accent1", "#D97706"]
         },
         "muted": {
@@ -1059,7 +1059,7 @@
         { "$ref": "#/$defs/HexColor" },
         { "$ref": "#/$defs/SlotOrRoleName" }
       ],
-      "examples": ["accent5", "textSecondary", "#2E7D32"]
+      "examples": ["accent2", "textSecondary", "#15803D"]
     },
     "SlotOrRoleName": {
       "type": "string",
@@ -4431,7 +4431,7 @@
         },
         "attribution": {
           "type": "string",
-          "description": "Person or organization credited for the quote. Drawn after the quote text, in the muted text color.",
+          "description": "Person or organization credited for the quote. Drawn after the quote text, in the secondary text color (textSecondary).",
           "examples": ["Priya Raman", "Acme Corp"]
         },
         "role": {
@@ -4632,7 +4632,7 @@
         },
         "color": {
           "$ref": "#/$defs/ColorRef",
-          "description": "The color of the highlighted parts, drawn as written, alpha included. Absent, or a value that cannot be resolved: the scheme's 'highlight' named color (accent1 unless the scheme names another), kept at 3:1 against what the diagram stands on, as chart.highlight draws it.",
+          "description": "The color of the highlighted parts, drawn as written, alpha included. Absent, or a value that cannot be resolved: the scheme's 'highlight' named color (the primary color unless the scheme names another), kept at 3:1 against what the diagram stands on, as chart.highlight draws it.",
           "examples": ["highlight", "#C2410C"]
         },
         "mutedColor": {
@@ -5716,7 +5716,7 @@
         },
         "color": {
           "$ref": "#/$defs/ColorRef",
-          "description": "The color of the highlighted marks, drawn as written (see the chart's 'colorContrast'), alpha included. Absent, or a value that cannot be resolved (opf/chart-color-unresolved): the color scheme's 'highlight' named color (accent1 unless the scheme names another), kept at 3:1 against what the chart stands on.",
+          "description": "The color of the highlighted marks, drawn as written (see the chart's 'colorContrast'), alpha included. Absent, or a value that cannot be resolved (opf/chart-color-unresolved): the color scheme's 'highlight' named color (the primary color unless the scheme names another), kept at 3:1 against what the chart stands on.",
           "examples": ["accent2", "#C2410C"]
         },
         "mutedColor": {
@@ -5840,7 +5840,7 @@
         "highlight": {
           "type": "object",
           "additionalProperties": false,
-          "description": "Optional emphasis: the body rows that carry the message, named by their first-column (key) text exactly as 'chart.highlight' names categories, as text; a key shared by several rows highlights each of them. The engines draw a highlighted row on an accent tint of the table surface (15% of the color scheme's 'highlight' named color, accent1 unless the scheme names another, mixed less where the cell text would fall under 4.5:1); a cell with its own 'style.fill' keeps it. Absent, the engines highlight the rows the slide's other texts name (its title, a sentence, a list entry, a quote or a chart's alt) when they agree on some rows but not all; an empty 'rows' list turns that off. PPTX export writes the tint as each cell's fill and import restores the list. A name no row has is a 'table-highlight-unknown-name' error.",
+          "description": "Optional emphasis: the body rows that carry the message, named by their first-column (key) text exactly as 'chart.highlight' names categories, as text; a key shared by several rows highlights each of them. The engines draw a highlighted row on an accent tint of the table surface (15% of the color scheme's 'highlight' named color, the primary color unless the scheme names another, mixed less where the cell text would fall under 4.5:1); a cell with its own 'style.fill' keeps it. Absent, the engines highlight the rows the slide's other texts name (its title, a sentence, a list entry, a quote or a chart's alt) when they agree on some rows but not all; an empty 'rows' list turns that off. PPTX export writes the tint as each cell's fill and import restores the list. A name no row has is a 'table-highlight-unknown-name' error.",
           "required": ["rows"],
           "properties": {
             "rows": {

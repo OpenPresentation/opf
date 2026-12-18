@@ -6,14 +6,14 @@ import { colorSchemes } from './support/catalog.mjs';
 
 // The five named colors of a color scheme (decision 2 of the chart designer review, Dec 16 2026): flat keys beside the twelve slots, each a hex
 // color or the name of a slot or role. Defaults (the post-merge review of opf#1711, 2026-12-17): good and bad the engine's metric-trend green
-// and red on the slide background, neutral NEUTRAL_DEFAULT, highlight accent1 and muted a fill gray of the text color through the color map.
+// and red on the slide background, neutral NEUTRAL_DEFAULT, highlight the primary role and muted a fill gray of the text color through the color map.
 const scheme = { accent1: '#112233', accent2: '#224466', accent3: '#336699', accent4: '#AA2200', accent5: '#118833', accent6: '#777777', dark1: '#101010', dark2: '#303030', light1: '#FAFAFA', light2: '#E0E0E0' };
 const resolve = (name, colorScheme = scheme, extra = {}) => resolveColorRef(name, { colorScheme, fallback: '#ABCDEF', ...extra });
 const deck = (colorScheme, color = 'good') => ({ name: 'Named colors', design: { colorScheme }, slides: [{ title: 'Named', text: [{ text: 'Up 12%', color }] }] });
 
 test('the five names and their defaults', () => {
   assert.deepEqual([...NAMED_COLORS], ['good', 'bad', 'neutral', 'highlight', 'muted']);
-  assert.deepEqual({ ...NAMED_COLOR_DEFAULTS }, { good: 'derived', bad: 'derived', neutral: NEUTRAL_DEFAULT, highlight: 'accent1', muted: 'derived' });
+  assert.deepEqual({ ...NAMED_COLOR_DEFAULTS }, { good: 'derived', bad: 'derived', neutral: NEUTRAL_DEFAULT, highlight: 'primary', muted: 'derived' });
   assert.equal(resolve('good'), '#15803D', 'the light green on a light slide');
   assert.equal(resolve('bad'), '#B91C1C', 'the light red on a light slide');
   assert.equal(resolve('neutral'), NEUTRAL_DEFAULT === 'textSecondary' ? '#303030' : resolve('neutral'), 'neutral is the secondary text color');
@@ -73,7 +73,7 @@ test('a name never resolves through another name or a variable, so it cannot loo
     assert.equal(ownNamedColor('good', { good: value }), undefined, value);
     assert.equal(namedColorReference('good', { good: value }), undefined, value);
     assert.equal(resolve('good', { ...scheme, good: value }), '#15803D', value);
-    assert.equal(namedColorReference('highlight', { highlight: value }), 'accent1', value);
+    assert.equal(namedColorReference('highlight', { highlight: value }), 'primary', value);
     assert.deepEqual(invalidNamedColors({ ...scheme, good: value }), [{ name: 'good', value }], value);
   }
   assert.equal(namedColorReference('muted', { muted: 'good' }), undefined);

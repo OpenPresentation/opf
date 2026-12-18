@@ -23,7 +23,7 @@
         { "$ref": "#/$defs/HexColor" },
         { "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/SlotOrRoleName" }
       ],
-      "examples": ["accent5", "textSecondary", "#2E7D32"]
+      "examples": ["accent2", "textSecondary", "#15803D"]
     }
   },
   "properties": {
@@ -166,27 +166,27 @@
     },
     "good": {
       "$ref": "#/$defs/NamedColorValue",
-      "description": "Named color for good news: a hex color, or the slot or role it takes. A positive metric sentiment draws in it. Default: the engine's green, the color a positive metric trend draws (#15803D on a light background, #4ADE80 on a dark one, kept at 4.5:1 against it).",
+      "description": "Named color for good news (a gain, a target met): a hex color, or the slot or role it takes. A positive metric sentiment draws in it. Default: the engine's green, the color a positive metric trend draws: #15803D on a light background and #4ADE80 on a dark one, made lighter or darker where needed to keep 4.5:1 against the slide background.",
       "examples": ["#15803D", "accent2"]
     },
     "bad": {
       "$ref": "#/$defs/NamedColorValue",
-      "description": "Named color for bad news: a hex color, or the slot or role it takes. A negative metric sentiment draws in it. Default: the engine's red, the color a negative metric trend draws (#B91C1C on a light background, #F87171 on a dark one, kept at 4.5:1 against it).",
+      "description": "Named color for bad news (a loss, a missed target, a risk): a hex color, or the slot or role it takes. A negative metric sentiment draws in it. Default: the engine's red, the color a negative metric trend draws: #B91C1C on a light background and #F87171 on a dark one, made lighter or darker where needed to keep 4.5:1 against the slide background.",
       "examples": ["#B91C1C", "accent4"]
     },
     "neutral": {
       "$ref": "#/$defs/NamedColorValue",
-      "description": "Named color for a value that is neither good nor bad, such as an unchanged metric or a baseline series: a hex color, or the slot or role it takes. Legible as text. Defaults to the secondary text color (textSecondary), so it follows the color map and the theme. A neutral metric sentiment draws in it. It is not a de-emphasis gray: use muted for quiet fills.",
+      "description": "Named color for a value that is neither good nor bad, such as an unchanged metric or a baseline series: a hex color, or the slot or role it takes. Default: textSecondary, the secondary text color, which is legible as text and follows the slide. A neutral metric sentiment draws in it, kept at 4.5:1 against the slide background; elsewhere a value the scheme sets is drawn as written. Not a de-emphasis gray: use muted for quiet fills.",
       "examples": ["textSecondary", "#6B7280"]
     },
     "highlight": {
       "$ref": "#/$defs/NamedColorValue",
-      "description": "Named color for the one thing to look at: a hex color, or the slot or role it takes. Default: accent1. Chart, diagram and table highlights draw their emphasis in it unless they name a color of their own.",
+      "description": "Named color for the one thing to look at (a callout, a word to stress): a hex color, or the slot or role it takes. Default: primary, the slide's primary color (accent1 unless the slide's variant reorders the accents). chart.highlight, diagram.highlight and a table's highlighted rows draw their emphasis in it unless they name a color of their own.",
       "examples": ["accent1", "#D97706"]
     },
     "muted": {
       "$ref": "#/$defs/NamedColorValue",
-      "description": "Named color for context that steps back, as a fill: a hex color, or the slot or role it takes. Default: a gray made from the slide, light on a light slide and dim on a dark one (the background mixed 30% of the way towards the text color, further where needed to stand 1.6:1 against the background). A fill, too faint for text; secondary text is textSecondary. Chart and diagram highlights draw the marks they do not highlight in a muted the scheme sets. A hex value is the same on every slide; a role such as 'textSecondary' follows the slide.",
+      "description": "Named color for context that steps back, as a fill (the bars around a highlighted one, a quiet band): a hex color, or the slot or role it takes. Default: a gray made from the slide, light on a light slide and dim on a dark one: the slide background mixed 30% of the way towards the slide's text color, and further where needed to stand at least 1.6:1 against the background. That is a fill, too faint for text; secondary text is textSecondary. chart.highlight and diagram.highlight draw the marks they do not highlight in the scheme's own muted when it sets one (as written, like an authored mutedColor), else in this default made from what the chart or diagram stands on. A hex value is the same on every slide; name a role such as 'textSecondary' to keep it following the slide.",
       "examples": ["#C9CED6", "light2"]
     },
     "tags": {

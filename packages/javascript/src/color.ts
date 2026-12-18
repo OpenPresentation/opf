@@ -71,7 +71,7 @@ export const NEUTRAL_DEFAULT: 'textSecondary' | 'derived' = 'textSecondary';
  * slide's background and text colors (both read through the color map, so it follows a dark slide):
  * - `good` and `bad`: the engine's sentiment green and red on the slide background ({@link sentimentColor}), the colors a metric trend draws.
  * - `neutral`: {@link NEUTRAL_DEFAULT}.
- * - `highlight`: accent1, as the scheme orders its accents (not the variant's accent order).
+ * - `highlight`: the `primary` role, the slide's primary color (accent1 unless the slide's variant reorders the accents).
  * - `muted`: the background mixed {@link CHART_HIGHLIGHT_MUTED_MIX} of the way towards the text color, further until it reaches
  *   {@link CHART_HIGHLIGHT_MUTED_MIN_CONTRAST} (about 1.6:1) against the background: a fill gray for the marks around a highlight, too faint
  *   for text (the same muted color a chart highlight draws by default, {@link chartHighlightColors}).
@@ -80,7 +80,7 @@ export const NAMED_COLOR_DEFAULTS: Readonly<Record<NamedColor, string>> = Object
   good: 'derived',
   bad: 'derived',
   neutral: NEUTRAL_DEFAULT,
-  highlight: 'accent1',
+  highlight: 'primary',
   muted: 'derived',
 });
 
@@ -1560,7 +1560,7 @@ export function chartHighlightAuthored(chart: unknown, colorScheme: Record<strin
 
 /**
  * OPF 0.38: the scheme's colors for a highlight (chart.highlight, a table's highlighted rows and, through diagramHighlightColors, a
- * diagram's): `highlight` is the scheme's highlight named color (accent1 unless the scheme names another), and `muted` its own muted
+ * diagram's): `highlight` is the scheme's highlight named color (the primary color unless the scheme names another), and `muted` its own muted
  * named color when it sets one, drawn as written like an authored mutedColor; without one, chartHighlightColors mixes the muted color
  * from the surface. Both resolve as chart colors do (`context`: the slide's roles, variables and accent order).
  */
