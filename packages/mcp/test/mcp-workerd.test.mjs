@@ -89,12 +89,17 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	//   #1712, #1715, #1718, #1720 (main 71d25e43d): 1,394,233 (+11,921), 8,249,010 / 5,282,441;
 	//   #1721 (diagram families, above): 1,402,508 (+8,275), 8,288,666 / 5,304,182, which set 8,538,000 and 5,464,000;
 	//   FR-12 #1626 (icon chips; DD-46 #1700 and #1713 add no core code): 1,421,438 (+18,930), 8,389,856 / 5,375,617;
-	//   LH-200 #1668: 1,421,810 (+372), 8,392,694 / 5,378,440; main a1969ceeb measures 1,422,109, 8,394,305 / 5,380,051;
-	//   the title keys (#1690: the style objects, the one design cascade, the title rule, opf/design-precedence):
-	//   1,448,000 (+25,891), 8,597,471 / 5,521,504.
-	// The merged tree is over all three of main's ceilings, so all three come back to 3% above it, rounded up to 1,000 bytes:
-	// 8,856,000, 5,688,000 and 1,492,000. The gzip ceiling's +68,000 over 1,424,000 is the +65,688 of growth listed above plus 3% of it,
-	// rounded up.
+	//   LH-200 #1668: 1,421,810 (+372), 8,392,694 / 5,378,440, measured on a head before its last one;
+	//   LH-200's last head d85e70744 and its squash a1969ceeb on main (the same tree, git diff empty): 1,422,109 (+299), 8,394,305 /
+	//   5,380,051, so the 299 bytes are LH-200's last commits after the 1,421,810 measurement, not a commit of main;
+	//   the title keys (#1690: the style objects, the one design cascade, the title rule, opf/design-precedence), main 23e930a90:
+	//   1,448,000 (+25,891), 8,597,471 / 5,521,504 (re-measured on 2026-12-17 on a clean build of 23e930a90: the same three figures);
+	//   the block rules (FR-18 #1617, BlockRule, SlideComposition.blockRules, opf/rule-not-drawn), merged with main 23e930a90:
+	//   1,450,450 (+2,450), 8,614,121 (+16,650) / 5,532,922 (+11,418).
+	// The title keys' merged tree was over all three of main's earlier ceilings, so all three came back to 3% above it, rounded up to
+	// 1,000 bytes: 8,856,000, 5,688,000 and 1,492,000. The gzip ceiling's +68,000 over 1,424,000 is the +65,688 of growth from 1,382,312
+	// to 1,448,000 listed above plus 3% of it, rounded up. The block rules (2026-12-17) fit under all three, which stay: the growth
+	// listed from 1,382,312 is +68,138 (to 1,450,450), 41,550 bytes under 1,492,000.
 	assert.ok(lean.bytes < 8_856_000, `${lean.bytes} unminified bytes`);
 	const production = await bundleWorker("mcp-worker-lean.mjs", { minify: true });
 	assert.deepEqual(retainedData(production), [], "production also excludes every data source");
