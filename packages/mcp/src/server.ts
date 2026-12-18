@@ -557,7 +557,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 		{
 			title: "Start here: a guided path into OPF",
 			description:
-				"Begin here. Given the goal you are working on (for example \"a board update with a revenue chart\", \"fix the validation errors in my deck\", \"change a theme\"), returns a short ordered path: which documentation pages and skill to read, two or three relevant example decks, layout and theme suggestions from the default catalog, and the validate step (validate_deck with failOn \"warning\"). With no goal it returns the general learning path. Everything it names is a resource URI or a tool you can call next.",
+				"A learning path for OPF. Given the goal you are working on (for example \"a board update with a revenue chart\", \"fix the validation errors in my deck\", \"change a theme\"), returns a short ordered path: which documentation pages and skill to read, two or three relevant example decks, layout and theme suggestions from the default catalog, and the validate step (validate_deck with failOn \"warning\"). With no goal it returns the general learning path. Each step names a resource URI or a tool of this server.",
 			inputSchema: { goal: z.string().optional().describe("What you are trying to do, in your own words. Omit for the general path.") },
 			outputSchema: {
 				goal: z.string().nullable(),
@@ -601,7 +601,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 		"get_schema",
 		{
 			title: "Get an OPF JSON Schema",
-			description: `Return a schema, or part of one, like \`opf schema\`. name is a schema (${SCHEMA_NAMES.join(", ")}; default presentation) or a $defs name such as Chart, Slide, Design. pointer is a JSON Pointer into the schema (/properties/slides) or a $defs name. $refs stay as written (look them up in $defs). A whole schema names the @openpresentation/opf release it came from in its $comment. The whole presentation schema is large: ask for a $defs name or a pointer.`,
+			description: `Return a schema, or part of one, like \`opf schema\`. name is a schema (${SCHEMA_NAMES.join(", ")}; default presentation) or a $defs name such as Chart, Slide, Design. pointer is a JSON Pointer into the schema (/properties/slides) or a $defs name. $refs stay as written (look them up in $defs). A whole schema names the @openpresentation/opf release it came from in its $comment. The whole presentation schema is large; a $defs name or a pointer returns one part.`,
 			inputSchema: { name: z.string().optional().describe("A schema name, or a $defs name (Chart). Default presentation."), pointer: z.string().optional().describe("A JSON Pointer into the schema, or a $defs name.") },
 			outputSchema: { name: z.string(), pointer: z.string(), id: z.string().optional(), schema: z.unknown(), opfVersion: z.string().optional() },
 			annotations: { ...READ_ONLY, title: "Get an OPF JSON Schema" },
@@ -669,7 +669,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 		"search_icons",
 		{
 			title: "Search the icon sets",
-			description: `Find icons for an \`icon\` field (a list entry, a metric, a group or a shape) ${searchIconsSets}. Matches the icon name and the source package's keywords (every word must match; a name match ranks first). Each result's \`icon\` is the value to write, such as "lucide:truck". Never invent a name: an unknown one is the finding opf/icon-unknown. A deck can also define its own SVG once in its top-level \`icons\` map and name it by its bare key.`,
+			description: `Find icons for an \`icon\` field (a list entry, a metric, a group or a shape) ${searchIconsSets}. Matches the icon name and the source package's keywords (every word must match; a name match ranks first). Each result's \`icon\` is the value to write, such as "lucide:truck". A name that is not in a set is reported as the finding opf/icon-unknown. A deck can also define its own SVG once in its top-level \`icons\` map and name it by its bare key.`,
 			inputSchema: {
 				query: z.string().describe('Words to match, such as "delivery truck" or "security".'),
 				set: z.string().optional().describe(setNames.length ? `Only this set: ${setNames.join(" or ")}.` : "Only this set (this server registers none)."),
@@ -724,7 +724,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 		"search_shapes",
 		{
 			title: "Search the preset shapes",
-			description: `Find the preset for a shape block's \`shape\` (\`{ "shape": "chevron", "text": "Plan" }\`) among the 187 DrawingML presets, grouped as PowerPoint's Insert > Shapes gallery (${shapeGroups.join(", ")}). Matches the DrawingML name (rightArrow) and common words (speech bubble, cylinder, cog; every word must match, a name match ranks first); an empty query browses. Each result's \`shape\` is the value to write; \`adjust\` lists its adjust values (the yellow handles in PowerPoint) with their defaults and ranges at a square frame, as fractions of the shape or degrees, to write as \`"adjust": { "adj1": 0.4 }\`; \`svg\` is a small drawing at the default frame (\`aspect\`, width over height). Never guess a preset name: an unknown one is an opf/schema error.`,
+			description: `Find the preset for a shape block's \`shape\` (\`{ "shape": "chevron", "text": "Plan" }\`) among the 187 DrawingML presets, grouped as PowerPoint's Insert > Shapes gallery (${shapeGroups.join(", ")}). Matches the DrawingML name (rightArrow) and common words (speech bubble, cylinder, cog; every word must match, a name match ranks first); an empty query browses. Each result's \`shape\` is the value to write; \`adjust\` lists its adjust values (the yellow handles in PowerPoint) with their defaults and ranges at a square frame, as fractions of the shape or degrees, to write as \`"adjust": { "adj1": 0.4 }\`; \`svg\` is a small drawing at the default frame (\`aspect\`, width over height). A name that is not a preset is reported as an opf/schema error.`,
 			inputSchema: {
 				query: z.string().optional().describe('Words to match, such as "speech bubble", "arrow", "flowchart decision" or "wedgeRectCallout". Empty browses the gallery in order.'),
 				category: z.enum(shapeGroups).optional().describe(`Only this gallery group: ${shapeGroups.join(", ")}.`),
@@ -835,7 +835,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 		"list_examples",
 		{
 			title: "List the example decks",
-			description: "List the bundled example decks (valid OPF, from small to a tour of every feature) with their slug, name, category and resource URI. Read one with the resource opf://examples/<slug> or get_catalog_record { kind: \"examples\", id }.",
+			description: "List the bundled example decks (valid OPF, from small to a tour of every feature) with their slug, name, category and resource URI. Each one is also the resource opf://examples/<slug> and the catalog record { kind: \"examples\", id }.",
 			inputSchema: { category: z.string().optional().describe("Only this folder of examples/ (technical, markdown, gallery, ...)."), query: z.string().optional().describe("Words that must match the slug, name or category.") },
 			outputSchema: { total: z.number(), categories: z.array(z.string()), examples: z.array(z.object({ slug: z.string(), name: z.string().nullable(), category: z.string(), slides: z.number().nullable(), uri: z.string() })) },
 			annotations: { ...READ_ONLY, title: "List the example decks" },
@@ -900,8 +900,8 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 			{
 				title: "Show a deck in the OPF viewer",
 				description: processDecks
-					? "Show the user a deck. In a client that supports MCP Apps (such as Claude on web, desktop and iOS) it opens the OPF viewer in the conversation: the slides (Preview), the deck's text (Source), or both side by side, and the user can edit it there. Their edits come back to you as context: continue from that version. Also checks the deck as validate_deck does and returns its name, slide titles and findings as text, so a client without MCP Apps still gets an answer. A new call for the same deck (the same id, or with no id the same name) replaces the viewer that already shows it: the older one grays out and stops taking changes. Pass session to choose: the key a viewer reported to replace that viewer, or a new key of your own to keep both. Where the client can save files the viewer exports PowerPoint, PDF and PNG; otherwise the opf CLI does (opf convert deck.opf.json deck.pptx)."
-					: "Show the user a deck. In a client that supports MCP Apps (such as Claude on web, desktop and iOS) it opens the OPF viewer in the conversation: the slides (Preview), the deck's text (Source), or both side by side, and the user can edit it there. The viewer checks the deck on the user's machine and sends you its findings, and the user's edits, as context: fix the findings and continue from the user's version. This server does no deck work itself, so a client without MCP Apps gets no check. A new call for the same deck (the same id, or with no id the same name) replaces the viewer that already shows it: the older one grays out and stops taking changes. Pass session to choose: the key a viewer reported to replace that viewer, or a new key of your own to keep both. Where the client can save files the viewer exports PowerPoint, PDF and PNG; otherwise the opf CLI does (opf convert deck.opf.json deck.pptx).",
+					? "Show the user a deck. In a client that supports MCP Apps (such as Claude on web, desktop and iOS) it opens the OPF viewer in the conversation: the slides (Preview), the deck's text (Source), or both side by side, and the user can edit it there. The user's edits are returned to the conversation as context. Also checks the deck as validate_deck does and returns its name, slide titles and findings as text, so a client without MCP Apps still gets an answer. A new call for the same deck (the same id, or with no id the same name) replaces the viewer that already shows it: the older one grays out and stops taking changes. Pass session to choose: the key a viewer reported to replace that viewer, or a new key of your own to keep both. Where the client can save files the viewer exports PowerPoint, PDF and PNG; otherwise the opf CLI does (opf convert deck.opf.json deck.pptx)."
+					: "Show the user a deck. In a client that supports MCP Apps (such as Claude on web, desktop and iOS) it opens the OPF viewer in the conversation: the slides (Preview), the deck's text (Source), or both side by side, and the user can edit it there. The viewer checks the deck on the user's machine and returns its findings and the user's edits to the conversation as context. This server does no deck work itself, so a client without MCP Apps gets no check. A new call for the same deck (the same id, or with no id the same name) replaces the viewer that already shows it: the older one grays out and stops taking changes. Pass session to choose: the key a viewer reported to replace that viewer, or a new key of your own to keep both. Where the client can save files the viewer exports PowerPoint, PDF and PNG; otherwise the opf CLI does (opf convert deck.opf.json deck.pptx).",
 				inputSchema: {
 					document: documentSchema,
 					format: formatSchema.optional().describe("The form of the document text. Default: JSON for an object or text that starts with { or [."),
@@ -1035,7 +1035,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 				"read_font_file",
 				{
 					title: "Read a font file for the OPF viewer",
-					description: `Used by the OPF viewer only (it cannot fetch): a piece of a font file the renderer's font manifest names, at most ${FONT_CHUNK / 1024} KiB, base64. Do not call it yourself.`,
+					description: `Used by the OPF viewer only (it cannot fetch): a piece of a font file the renderer's font manifest names, at most ${FONT_CHUNK / 1024} KiB, base64.`,
 					inputSchema: {
 						file: z.string().min(1).max(200).describe("A path from the renderer's font manifest: embedded/..., fonts/... or script-fonts/...."),
 						offset: z.number().int().min(0).optional().describe("Where the piece starts, in bytes. Default 0."),
@@ -1069,7 +1069,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 				"read_icons",
 				{
 					title: "Read icons for the OPF viewer",
-					description: `Used by the OPF viewer only (it cannot fetch): the path data of up to ${ICON_BATCH} icons of one icon set (${setNames.join(", ")}), and with index the set's index (every icon name, its viewBox, style, license and copyright). Do not call it yourself: search_icons finds icons.`,
+					description: `Used by the OPF viewer only (it cannot fetch): the path data of up to ${ICON_BATCH} icons of one icon set (${setNames.join(", ")}), and with index the set's index (every icon name, its viewBox, style, license and copyright).`,
 					inputSchema: {
 						set: z.string().min(1).max(40).describe(`The icon set: ${setNames.join(" or ")}.`),
 						names: z.array(z.string().max(100)).max(ICON_BATCH).describe(`Up to ${ICON_BATCH} icon names of the set.`),
@@ -1124,7 +1124,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 			"read_example_files",
 			{
 				title: "Read example images for the OPF viewer",
-				description: `Used by the OPF viewer only (it cannot fetch): the image files the bundled example decks name by a relative path (./assets/logo.svg), up to ${EXAMPLE_FILE_BATCH} a call, as base64 data URIs. Only the files the examples ship; any other path is reported missing. Do not call it yourself.`,
+				description: `Used by the OPF viewer only (it cannot fetch): the image files the bundled example decks name by a relative path (./assets/logo.svg), up to ${EXAMPLE_FILE_BATCH} a call, as base64 data URIs. Only the files the examples ship; any other path is reported missing.`,
 				inputSchema: { names: z.array(z.string().max(200)).max(EXAMPLE_FILE_BATCH).describe(`Up to ${EXAMPLE_FILE_BATCH} paths as a deck names them (./assets/logo.svg).`) },
 				outputSchema: { files: z.record(z.string(), z.string()), missing: z.array(z.string()) },
 				annotations: { ...READ_ONLY, title: "Read example images for the OPF viewer" },
