@@ -18,17 +18,17 @@ const issue = source => {
 };
 
 export const SOURCES = {
-  chord: 'chord-beta\nAlpha,Beta,12\nAlpha,Gamma,8\nBeta,Gamma,5\nGamma,Delta,4\nDelta,Alpha,3',
-  pack: 'pack-beta\n"Fruit"\n  "Apples": 30\n  "Pears": 12\n"Vegetables"\n  "Leeks": 9\n  "Roots"\n    "Carrots": 6\n    "Beets": 3',
-  arc: 'arc-beta\nnodes North, East, South, West\nNorth,South,5\nEast,West,2\nNorth,East,1\nSouth,West',
-  tilemap: 'tilemap-beta\nNW,1,1,10\nNE,2,1,40\nSW,1,2,-5\nSE,2,2,25.5',
+  chord: 'chord\nAlpha,Beta,12\nAlpha,Gamma,8\nBeta,Gamma,5\nGamma,Delta,4\nDelta,Alpha,3',
+  circlepack: 'circlepack\n"Fruit"\n  "Apples": 30\n  "Pears": 12\n"Vegetables"\n  "Leeks": 9\n  "Roots"\n    "Carrots": 6\n    "Beets": 3',
+  arc: 'arc\nnodes North, East, South, West\nNorth,South,5\nEast,West,2\nNorth,East,1\nSouth,West',
+  tilemap: 'tilemap\nNW,1,1,10\nNE,2,1,40\nSW,1,2,-5\nSE,2,2,25.5',
 };
 const count = (svg, pattern) => (svg.match(pattern) ?? []).length;
 const luminance = hex => [1, 3, 5].map(at => Number.parseInt(hex.slice(at, at + 2), 16) / 255).map(c => c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4).reduce((sum, c, at) => sum + c * [0.2126, 0.7152, 0.0722][at], 0);
 const contrast = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
 test('four OPF families, named on the first line with or without -beta, drawn as shapes in PowerPoint', () => {
-  assert.deepEqual([...OPF_DIAGRAM_FAMILIES], ['chord', 'pack', 'arc', 'tilemap']);
+  assert.deepEqual([...OPF_DIAGRAM_FAMILIES], ['chord', 'circlepack', 'arc', 'tilemap']);
   for (const [family, source] of Object.entries(SOURCES)) {
     assert.deepEqual(checkDiagram(source), {ok: true, type: family}, family);
     assert.deepEqual(checkDiagram(source.replace(`${family}-beta`, family)), {ok: true, type: family}, `${family} without -beta`);
@@ -43,27 +43,27 @@ test('four OPF families, named on the first line with or without -beta, drawn as
 });
 
 test('malformed sources are findings with their line and column', () => {
-  assert.deepEqual(issue('chord-beta\nA,B'), {code: 'diagram-syntax', message: 'A row is written source,target,value.', line: 2, column: 1});
-  assert.deepEqual(issue('chord-beta\nA,B,many'), {code: 'diagram-syntax', message: 'The value is a number: "many".', line: 2, column: 5});
-  assert.deepEqual(issue('chord-beta\nA,B,0'), {code: 'diagram-syntax', message: 'The value is a number above 0: "0".', line: 2, column: 5});
-  assert.deepEqual(issue('chord-beta\n"A,B,3'), {code: 'diagram-syntax', message: 'A quoted field is not closed with ".', line: 2, column: 1});
-  assert.deepEqual(issue('chord-beta\n,B,3'), {code: 'diagram-syntax', message: 'The source has no name.', line: 2, column: 1});
-  assert.equal(issue('chord-beta').message, 'The chord diagram has no rows; write source,target,value on each line.');
-  assert.deepEqual(issue('arc-beta\nA,B\nnodes A, B'), {code: 'diagram-syntax', message: 'The nodes line comes first, before any link, and once.', line: 3, column: 1});
-  assert.deepEqual(issue('arc-beta\nnodes A, B, A'), {code: 'diagram-syntax', message: 'The node "A" is listed twice.', line: 2, column: 13});
-  assert.deepEqual(issue('pack-beta\n"Group": 4\n  "Leaf": 2'), {code: 'diagram-syntax', message: '"Group" has a value, so it cannot hold circles; give the value to the circles inside it.', line: 3, column: 1});
-  assert.deepEqual(issue('pack-beta\n"Group"\n"Other": 3'), {code: 'diagram-syntax', message: '"Group" has neither a value nor indented circles inside it.', line: 2, column: 1});
-  assert.deepEqual(issue('pack-beta\n"Leaf" 3'), {code: 'diagram-syntax', message: 'Write a value after a colon: "Leaf": 12.', line: 2, column: 8});
-  assert.deepEqual(issue('tilemap-beta\nA,1,1\nB,1,1'), {code: 'diagram-syntax', message: 'The tile "B" is on the cell of "A" (column 1, row 1).', line: 3, column: 3});
-  assert.deepEqual(issue('tilemap-beta\nA,1.5,1'), {code: 'diagram-syntax', message: 'The column is a whole number from 1 to 100: "1.5".', line: 2, column: 3});
-  assert.deepEqual(issue('tilemap-beta\nA,1,101'), {code: 'diagram-syntax', message: 'The row is a whole number from 1 to 100: "101".', line: 2, column: 5});
-  assert.equal(issue('tilemap-beta\nA,1').message, 'A tile is written label,column,row or label,column,row,value.');
+  assert.deepEqual(issue('chord\nA,B'), {code: 'diagram-syntax', message: 'A row is written source,target,value.', line: 2, column: 1});
+  assert.deepEqual(issue('chord\nA,B,many'), {code: 'diagram-syntax', message: 'The value is a number: "many".', line: 2, column: 5});
+  assert.deepEqual(issue('chord\nA,B,0'), {code: 'diagram-syntax', message: 'The value is a number above 0: "0".', line: 2, column: 5});
+  assert.deepEqual(issue('chord\n"A,B,3'), {code: 'diagram-syntax', message: 'A quoted field is not closed with ".', line: 2, column: 1});
+  assert.deepEqual(issue('chord\n,B,3'), {code: 'diagram-syntax', message: 'The source has no name.', line: 2, column: 1});
+  assert.equal(issue('chord').message, 'The chord diagram has no rows; write source,target,value on each line.');
+  assert.deepEqual(issue('arc\nA,B\nnodes A, B'), {code: 'diagram-syntax', message: 'The nodes line comes first, before any link, and once.', line: 3, column: 1});
+  assert.deepEqual(issue('arc\nnodes A, B, A'), {code: 'diagram-syntax', message: 'The node "A" is listed twice.', line: 2, column: 13});
+  assert.deepEqual(issue('circlepack\n"Group": 4\n  "Leaf": 2'), {code: 'diagram-syntax', message: '"Group" has a value, so it cannot hold circles; give the value to the circles inside it.', line: 3, column: 1});
+  assert.deepEqual(issue('circlepack\n"Group"\n"Other": 3'), {code: 'diagram-syntax', message: '"Group" has neither a value nor indented circles inside it.', line: 2, column: 1});
+  assert.deepEqual(issue('circlepack\n"Leaf" 3'), {code: 'diagram-syntax', message: 'Write a value after a colon: "Leaf": 12.', line: 2, column: 8});
+  assert.deepEqual(issue('tilemap\nA,1,1\nB,1,1'), {code: 'diagram-syntax', message: 'The tile "B" is on the cell of "A" (column 1, row 1).', line: 3, column: 3});
+  assert.deepEqual(issue('tilemap\nA,1.5,1'), {code: 'diagram-syntax', message: 'The column is a whole number from 1 to 100: "1.5".', line: 2, column: 3});
+  assert.deepEqual(issue('tilemap\nA,1,101'), {code: 'diagram-syntax', message: 'The row is a whole number from 1 to 100: "101".', line: 2, column: 5});
+  assert.equal(issue('tilemap\nA,1').message, 'A tile is written label,column,row or label,column,row,value.');
   // Limits: a slide holds one readable drawing.
   const rows = Array.from({length: 501}, (_, index) => `n${index},m${index},1`).join('\n');
-  assert.equal(issue(`chord-beta\n${rows}`).code, 'diagram-limit');
-  assert.equal(issue(`tilemap-beta\n${Array.from({length: 501}, (_, index) => `t${index},${1 + index % 100},${1 + Math.floor(index / 100)}`).join('\n')}`).code, 'diagram-limit');
-  assert.equal(issue(`pack-beta\n${Array.from({length: 17}, (_, depth) => `${'  '.repeat(depth)}"L${depth}"`).join('\n')}: 1`).code, 'diagram-limit');
-  assert.equal(issue(`chord-beta\n${'A,B,1\n'.repeat(4000)}`).code, 'diagram-limit');
+  assert.equal(issue(`chord\n${rows}`).code, 'diagram-limit');
+  assert.equal(issue(`tilemap\n${Array.from({length: 501}, (_, index) => `t${index},${1 + index % 100},${1 + Math.floor(index / 100)}`).join('\n')}`).code, 'diagram-limit');
+  assert.equal(issue(`circlepack\n${Array.from({length: 17}, (_, depth) => `${'  '.repeat(depth)}"L${depth}"`).join('\n')}: 1`).code, 'diagram-limit');
+  assert.equal(issue(`chord\n${'A,B,1\n'.repeat(4000)}`).code, 'diagram-limit');
 });
 
 test('the drawing is in pele\'s SVG dialect: CSS variables, node and label classes, the root aliases', () => {
@@ -80,10 +80,10 @@ test('the drawing is in pele\'s SVG dialect: CSS variables, node and label class
   assert.equal(count(chord, /class="pele-node pele-chord-group"/g), 4, 'one arc per group');
   assert.equal(count(chord, /class="pele-chord-ribbon"/g), 5, 'one ribbon per pair');
   assert.match(chord, /data-id="Alpha-&gt;Beta" data-from="Alpha" data-to="Beta" d="M[^"]+Q0,0 [^"]+Z" fill="var\(--pele-series-1\)"/, 'a ribbon in its source\'s series color, through the center');
-  assert.equal(count(lay('chord-beta\nA,B,2\nB,A,3').svg, /class="pele-chord-ribbon"/g), 1, 'both directions of a pair are one ribbon');
-  const pack = lay(SOURCES.pack).svg;
-  assert.equal(count(pack, /pele-pack-leaf/g), 5);
-  assert.equal(count(pack, /pele-pack-group/g), 3, 'Fruit, Vegetables and Roots');
+  assert.equal(count(lay('chord\nA,B,2\nB,A,3').svg, /class="pele-chord-ribbon"/g), 1, 'both directions of a pair are one ribbon');
+  const pack = lay(SOURCES.circlepack).svg;
+  assert.equal(count(pack, /pele-circlepack-leaf/g), 5);
+  assert.equal(count(pack, /pele-circlepack-group/g), 3, 'Fruit, Vegetables and Roots');
   assert.match(pack, /fill="contrast-color\(var\(--pele-series-1\)\)">Apples<\/text>/, 'a leaf label in the text color its fill needs');
   const arc = lay(SOURCES.arc).svg;
   assert.deepEqual([...arc.matchAll(/class="pele-node pele-arc-node" data-id="([^"]+)"/g)].map(match => match[1]), ['North', 'East', 'South', 'West'], 'the nodes line orders the nodes');
@@ -92,12 +92,12 @@ test('the drawing is in pele\'s SVG dialect: CSS variables, node and label class
   assert.match(tiles, /data-id="NE"><rect [^>]*fill="color-mix\(in srgb, var\(--pele-series-1\) 100%, var\(--_bg\)\)"/, 'the highest value is the full series color');
   assert.match(tiles, /data-id="SW"><rect [^>]*fill="color-mix\(in srgb, var\(--pele-series-1\) 12%, var\(--_bg\)\)"/, 'the lowest the faintest shade');
   assert.match(tiles, />25\.5<\/text>/, 'the value as written');
-  assert.match(lay('tilemap-beta\nA,1,1').svg, /fill="var\(--_s\)" stroke="var\(--_b\)"/, 'without values, tiles are the node fill');
+  assert.match(lay('tilemap\nA,1,1').svg, /fill="var\(--_s\)" stroke="var\(--_b\)"/, 'without values, tiles are the node fill');
 });
 
 test('circle packing: siblings never overlap and every circle sits inside its group', () => {
   const leaves = Array.from({length: 24}, (_, index) => `    "L${index}": ${1 + (index * 7) % 13}`).join('\n');
-  const source = `pack-beta\n"Root"\n  "A"\n${leaves}\n  "B"\n    "x": 40\n    "y": 2\n  "C": 9`;
+  const source = `circlepack\n"Root"\n  "A"\n${leaves}\n  "B"\n    "x": 40\n    "y": 2\n  "C": 9`;
   const svg = lay(source).svg;
   const circles = [...svg.matchAll(/data-id="([^"]+)"><circle cx="([-\d.]+)" cy="([-\d.]+)" r="([\d.]+)"/g)].map(([, id, x, y, r]) => ({id, x: +x, y: +y, r: +r}));
   assert.equal(circles.length, 1 + 3 + 24 + 2);
@@ -123,7 +123,7 @@ test('the painter resolves contrast-color and color-mix, so the drawing is plain
       assert.match(painted, /font-family="Inter, sans-serif"/);
     }
     // A leaf's text keeps 4.5:1 on its fill.
-    const painted = paintDiagram(lay(SOURCES.pack), palette, {width: 800, height: 400});
+    const painted = paintDiagram(lay(SOURCES.circlepack), palette, {width: 800, height: 400});
     const leaf = /<circle [^>]*fill="(#[\dA-F]{6})"\/><text [^>]*fill="(#[\dA-F]{6})">Apples/i.exec(painted);
     assert.ok(leaf, 'the Apples leaf and its label');
     assert.ok(contrast(leaf[1], leaf[2]) >= 4.5, `${leaf[2]} on ${leaf[1]}`);
@@ -138,26 +138,26 @@ test('composition draws each family with a derived alt, and validate reports a m
     assert.equal(item.diagram.issue, undefined);
   }
   assert.equal(lay(SOURCES.chord).alt, 'Chord diagram: Alpha, Beta, Gamma, Delta');
-  assert.equal(lay(SOURCES.pack).alt, 'Circle packing: Fruit, Apples, Pears, Vegetables, Leeks, Roots, Carrots, Beets');
+  assert.equal(lay(SOURCES.circlepack).alt, 'Circle packing: Fruit, Apples, Pears, Vegetables, Leeks, Roots, Carrots, Beets');
   assert.equal(lay(SOURCES.arc).alt, 'Arc diagram: North, East, South, West');
   assert.equal(lay(SOURCES.tilemap).alt, 'Tile map: NW, NE, SW, SE');
   assert.equal(lay({source: SOURCES.chord, alt: 'Alpha leads.'}).alt, 'Alpha leads.');
   const report = validate(deck(Object.values(SOURCES).map((source, index) => ({title: `Slide ${index + 1}`, diagram: source}))));
   assert.equal(report.schemaValid, true);
   assert.deepEqual(report.findings.filter(finding => finding.severity !== 'info'), []);
-  const broken = validate(deck([{title: 'Tiles', diagram: 'tilemap-beta\nA,1,1\nB,x,1'}]));
+  const broken = validate(deck([{title: 'Tiles', diagram: 'tilemap\nA,1,1\nB,x,1'}]));
   assert.ok(broken.findings.some(finding => finding.path === '/slides/0/diagram' && /line 3, column 3\): The column is a number: "x"/.test(finding.message)), JSON.stringify(broken.findings));
 });
 
 test('a tile map too large for the floor is drawn smaller with a text-overflow that does not suggest a direction', () => {
   const tiles = Array.from({length: 120}, (_, index) => `Region ${index},${1 + index % 30},${1 + Math.floor(index / 30)},${index}`).join('\n');
-  const composed = composeSlide({title: 'Too many', diagram: `tilemap-beta\n${tiles}`}, {width: 1280, height: 720});
+  const composed = composeSlide({title: 'Too many', diagram: `tilemap\n${tiles}`}, {width: 1280, height: 720});
   const overflow = composed.diagnostics.find(entry => entry.code === 'text-overflow' && /diagram/.test(entry.path));
   assert.ok(overflow, JSON.stringify(composed.diagnostics));
   assert.doesNotMatch(overflow.message, /flowchart LR/);
   // A circle packing keeps its size and drops the labels that do not fit: the alt text still names every circle.
   const leaves = Array.from({length: 120}, (_, index) => `  "Item ${index}": ${1 + index % 9}`).join('\n');
-  const packed = lay(`pack-beta\n"All"\n${leaves}`);
+  const packed = lay(`circlepack\n"All"\n${leaves}`);
   assert.equal(packed.overflow, undefined);
   assert.ok(count(packed.svg, />Item \d+<\/text>/g) < 120);
   assert.match(packed.alt, /^Circle packing: All, Item 0, Item 1,/);
@@ -167,7 +167,7 @@ test('Markdown: a ```mermaid fence holds an OPF family and writes back unchanged
   const presentation = deck([{title: 'Teams', diagram: SOURCES.chord}, {title: 'Tiles', diagram: {source: SOURCES.tilemap, alt: 'Four regions.'}}]);
   const {markdown, report} = toMarkdown(presentation);
   assert.equal(report.lossless, true);
-  assert.ok(markdown.includes('```mermaid\nchord-beta\nAlpha,Beta,12'));
+  assert.ok(markdown.includes('```mermaid\nchord\nAlpha,Beta,12'));
   const back = fromMarkdown(markdown);
   assert.equal(back.presentation.slides[0].diagram, SOURCES.chord);
   assert.deepEqual(back.presentation.slides[1].diagram, {source: SOURCES.tilemap, alt: 'Four regions.'});
@@ -175,7 +175,7 @@ test('Markdown: a ```mermaid fence holds an OPF family and writes back unchanged
 
 test('the example deck draws every family without a finding', () => {
   const example = JSON.parse(readFileSync(new URL('../../../examples/technical/diagram-families.opf.json', import.meta.url), 'utf8'));
-  assert.deepEqual(example.slides.map(slide => checkDiagram(slide.diagram).type), ['chord', 'pack', 'arc', 'tilemap']);
+  assert.deepEqual(example.slides.map(slide => checkDiagram(slide.diagram).type), ['chord', 'circlepack', 'arc', 'tilemap']);
   const report = validate(example);
   assert.deepEqual(report.findings.filter(finding => finding.severity !== 'info'), []);
 });

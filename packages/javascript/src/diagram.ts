@@ -103,7 +103,7 @@ export const DIAGRAM_SECONDARY_FLOOR = 0.75;
  * `diagrams: "shapes"`: each passed its comparison of PowerPoint's drawing with the preview (docs/diagrams.md#exports). Every other type
  * stays a picture there and reports the info finding `diagram-shapes-unavailable`.
  */
-export const DIAGRAM_SHAPE_FAMILIES: readonly string[] = Object.freeze(['agentflow', 'arc', 'architecture', 'block', 'c4', 'chord', 'class', 'cynefin', 'er', 'eventmodeling', 'flowchart', 'gantt', 'gitGraph', 'ishikawa', 'journey', 'kanban', 'mindmap', 'pack', 'packet', 'pie', 'quadrantChart', 'radar', 'railroad', 'requirement', 'sankey', 'sequence', 'state', 'swimlane', 'tilemap', 'timeline', 'treeView', 'treemap', 'usecase', 'venn', 'wardley', 'xychart']);
+export const DIAGRAM_SHAPE_FAMILIES: readonly string[] = Object.freeze(['agentflow', 'arc', 'architecture', 'block', 'c4', 'chord', 'circlepack', 'class', 'cynefin', 'er', 'eventmodeling', 'flowchart', 'gantt', 'gitGraph', 'ishikawa', 'journey', 'kanban', 'mindmap', 'packet', 'pie', 'quadrantChart', 'radar', 'railroad', 'requirement', 'sankey', 'sequence', 'state', 'swimlane', 'tilemap', 'timeline', 'treeView', 'treemap', 'usecase', 'venn', 'wardley', 'xychart']);
 
 /** The diagram's own size limits, below pele's defaults: a slide holds one readable drawing, not a document (diagram-limits.ts). */
 export { DIAGRAM_MAX_EDGES, DIAGRAM_SOURCE_LIMIT };
@@ -139,7 +139,7 @@ export function checkDiagram(value: unknown): { ok: true; type: string } | { ok:
   if (!payload || !payload.source.trim()) return { ok: false, issue: { code: 'diagram-empty', message: 'The diagram has no source.' } };
   const pele = peleSource(payload);
   if (!pele.ok) return pele;
-  // OPF's own families (chord, pack, arc, tilemap): read by OPF, not pele.
+  // OPF's own families (chord, circlepack, arc, tilemap): read by OPF, not pele.
   const family = pele.translated ? undefined : opfFamilyOf(pele.source);
   if (family) return checkFamily(family, pele.source);
   const unloaded = unloadedType(pele.source);
@@ -322,7 +322,7 @@ function decodeXml(text: string): string {
 }
 
 // pele's diagram types (its registry), as a reader would name them.
-const TYPE_NAMES: Readonly<Record<string, string>> = { chord: 'Chord diagram', pack: 'Circle packing', arc: 'Arc diagram', tilemap: 'Tile map', graph: 'Graph', activity: 'Activity diagram', component: 'Component diagram', agentflow: 'Agent flow', architecture: 'Architecture diagram', block: 'Block diagram', c4: 'C4 diagram', class: 'Class diagram', cynefin: 'Cynefin diagram', er: 'Entity relationship diagram', eventmodeling: 'Event model', flowchart: 'Flowchart', gantt: 'Gantt chart', gitGraph: 'Git graph', info: 'Diagram', ishikawa: 'Ishikawa diagram', journey: 'User journey', kanban: 'Kanban board', mindmap: 'Mind map', packet: 'Packet diagram', pie: 'Pie chart', quadrantChart: 'Quadrant chart', radar: 'Radar chart', railroad: 'Railroad diagram', requirement: 'Requirement diagram', sankey: 'Sankey diagram', sequence: 'Sequence diagram', state: 'State diagram', swimlane: 'Swimlane diagram', timeline: 'Timeline', treeView: 'Tree view', treemap: 'Treemap', usecase: 'Use case diagram', venn: 'Venn diagram', wardley: 'Wardley map', xychart: 'XY chart' };
+const TYPE_NAMES: Readonly<Record<string, string>> = { chord: 'Chord diagram', circlepack: 'Circle packing', arc: 'Arc diagram', tilemap: 'Tile map', graph: 'Graph', activity: 'Activity diagram', component: 'Component diagram', agentflow: 'Agent flow', architecture: 'Architecture diagram', block: 'Block diagram', c4: 'C4 diagram', class: 'Class diagram', cynefin: 'Cynefin diagram', er: 'Entity relationship diagram', eventmodeling: 'Event model', flowchart: 'Flowchart', gantt: 'Gantt chart', gitGraph: 'Git graph', info: 'Diagram', ishikawa: 'Ishikawa diagram', journey: 'User journey', kanban: 'Kanban board', mindmap: 'Mind map', packet: 'Packet diagram', pie: 'Pie chart', quadrantChart: 'Quadrant chart', radar: 'Radar chart', railroad: 'Railroad diagram', requirement: 'Requirement diagram', sankey: 'Sankey diagram', sequence: 'Sequence diagram', state: 'State diagram', swimlane: 'Swimlane diagram', timeline: 'Timeline', treeView: 'Tree view', treemap: 'Treemap', usecase: 'Use case diagram', venn: 'Venn diagram', wardley: 'Wardley map', xychart: 'XY chart' };
 
 /** The default text alternative of a drawing: its kind, then its labels (an OPF family's own list, else the drawing's), at most 400 characters. */
 function derivedAlt(type: string, svg: string, names?: string[]): string {

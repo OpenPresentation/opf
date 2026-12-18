@@ -484,7 +484,15 @@ export const diagramHighlightAdaptedRule = rule(
 	'layout',
 	'warning',
 	'A diagram highlight is drawn other than written.',
-	"`diagram.highlight` draws the nodes, links and sets it names in the highlight color and the rest of the diagram muted. A diagram of a family that takes no highlight (anything but a Mermaid flowchart or graph, a DOT graph, a sankey, venn, chord, circle packing, arc or tile map diagram, and any PlantUML diagram) is drawn without it, reported at `highlight`; a node, set or link the diagram does not have highlights nothing, reported at its entry. Every engine draws it so.",
+	"`diagram.highlight` draws the nodes, links and sets it names in the highlight color and the rest of the diagram muted. A diagram of a family that takes no highlight (anything but a Mermaid flowchart or graph, a DOT graph, a sankey, venn, chord, circle packing, arc or tile map diagram, and any PlantUML diagram) is drawn without it, reported at `highlight`; a link in a family without links (a venn, a circle packing, a tile map) highlights nothing, reported at its entry. Every engine draws it so. A name the diagram does not have is the error `opf/diagram-highlight-unknown-name`.",
+	{ cost: 'composition' },
+);
+export const diagramHighlightUnknownNameRule = rule(
+	'diagram-highlight-unknown-name',
+	'references',
+	'error',
+	'A diagram highlight names a node, set or link the diagram does not have.',
+	"`diagram.highlight` emphasizes parts by name, as `chart.highlight` does marks: a node or set by its id, else by its label as drawn (an id wins over a label), and a link by its two ends. A name that matches no part, or a link the diagram does not draw, highlights nothing, which is nearly always a typo or a renamed node; reported at its entry, as `opf/chart-highlight-unknown-name` is for a chart. Finding it needs the diagram parsed and drawn, so it runs with the composition rules. A highlight that names nothing the diagram has is drawn as if there were none.",
 	{ cost: 'composition' },
 );
 export const shapeOffSlideRule = rule(
@@ -804,6 +812,7 @@ const implementedRules: ValidationRuleInfo[] = [
 	shapeOffSlideRule,
 	blockSizeClampedRule,
 	diagramHighlightAdaptedRule,
+	diagramHighlightUnknownNameRule,
 	furnitureWrapsRule,
 	outsideRule,
 	resolutionRule,

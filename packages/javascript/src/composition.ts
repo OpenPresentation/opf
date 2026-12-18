@@ -234,13 +234,14 @@ export interface LayoutDiagnostic {
    * FR-21: `block-size-clamped` for an image or shape block whose `size` in pixels does not fit its cell, drawn at the largest size that fits
    * (advice, not an overflow: a strict composition does not refuse the slide).
    * OPF 0.38: `diagram-highlight-adapted` for a `diagram.highlight` drawn other than written: a family that takes no highlight (at
-   * `highlight`, the diagram drawn without one), or a node, set or link the diagram does not have (at its entry, which highlights nothing).
-   * Advice, not an overflow.
+   * `highlight`, the diagram drawn without one), or a link on a family without links (at its entry, which highlights nothing); and
+   * `diagram-highlight-unknown-name` for a node, set or link the diagram does not have (at its entry, which highlights nothing; the
+   * validator's error, as chart.highlight's unknown name is). Neither is an overflow.
    * FR-18: `rule-not-drawn` for a rule the author asked for on this slide that draws nothing: the slide's own design.title.rule (or
    * design.opener.title.rule) on a slide without a title, or 'above' on a slide whose tag stands there, and a block's `rule` on a block
    * composition placed nowhere.
    */
-  code: "shape-anchor-missing" | "text-overflow" | "small-cell" | "unresolved-content" | "unsupported-image-treatment" | "numbering-adapted" | "region-unknown" | "region-kind" | "region-full" | "layout-unplaced" | "emphasis-ignored" | "icon-dropped" | "icon-chip-adapted" | "arrangement-adapted" | "chart-label-collision" | "timeline-period-short" | "shape-off-slide" | "chart-band-labels-in-legend" | "metric-gauge-dropped" | "surface-ignored" | "block-size-clamped" | "heading-gap-ignored" | "anchor-ignored" | "distribute-ignored" | "tracks-ignored" | "diagram-highlight-adapted" | "rule-not-drawn";
+  code: "shape-anchor-missing" | "text-overflow" | "small-cell" | "unresolved-content" | "unsupported-image-treatment" | "numbering-adapted" | "region-unknown" | "region-kind" | "region-full" | "layout-unplaced" | "emphasis-ignored" | "icon-dropped" | "icon-chip-adapted" | "arrangement-adapted" | "chart-label-collision" | "timeline-period-short" | "shape-off-slide" | "chart-band-labels-in-legend" | "metric-gauge-dropped" | "surface-ignored" | "block-size-clamped" | "heading-gap-ignored" | "anchor-ignored" | "distribute-ignored" | "tracks-ignored" | "diagram-highlight-adapted" | "diagram-highlight-unknown-name" | "rule-not-drawn";
   path: string;
   message: string;
   /**
@@ -10667,7 +10668,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     try {
       // OPF 0.38: the highlight marks the drawing's nodes, links and sets (highlightDiagram); its findings are at their entries.
       const highlighted = highlightDiagram(node.value, layoutDiagram(node.value, { width: box.width, height: box.height, nominal, floor, measure, idPrefix: `opf-${node.path.replace(/[^\w-]+/g, '-')}`, grid: { down: snapFontSizeDown, up: snapFontSizeUp } }));
-      for (const issue of highlighted.issues) diagnostics.push({ code: 'diagram-highlight-adapted', path: `${node.path}.${issue.path}`, message: issue.message });
+      for (const issue of highlighted.issues) diagnostics.push({ code: issue.code, path: `${node.path}.${issue.path}`, message: issue.message });
       const laid = highlighted.diagram;
       const width = laid.width * laid.scale, height = laid.height * laid.scale;
       // LH-185: a flowchart or state diagram that does not fit at the floor is tried in the other main direction first.
@@ -15234,7 +15235,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   for (const item of items) if (item.metricLayout?.gaugeDropped) diagnostics.push({code: 'metric-gauge-dropped', path: item.path, message: `The metric's region cannot hold a gauge ${METRIC_GAUGE_MIN_WIDTH_PX} reference pixels wide with its text at the readability floor, so it is drawn as a plain metric. Give it a larger region to draw the gauge.`});
   const strictPaths = new Set(items.filter(item => item.composition.overflow === "error").map(item => item.path));
   const failures = diagnostics.filter(diagnostic => {
-    if(diagnostic.code==='chart-label-collision'||diagnostic.code==='timeline-period-short'||diagnostic.code==='shape-off-slide'||diagnostic.code==='chart-band-labels-in-legend'||diagnostic.code==='metric-gauge-dropped'||diagnostic.code==='block-size-clamped'||diagnostic.code==='diagram-highlight-adapted')return false;
+    if(diagnostic.code==='chart-label-collision'||diagnostic.code==='timeline-period-short'||diagnostic.code==='shape-off-slide'||diagnostic.code==='chart-band-labels-in-legend'||diagnostic.code==='metric-gauge-dropped'||diagnostic.code==='block-size-clamped'||diagnostic.code==='diagram-highlight-adapted'||diagnostic.code==='diagram-highlight-unknown-name')return false;
     if(composition.overflow==='error')return true;
     let path = diagnostic.path;
     while (path) {

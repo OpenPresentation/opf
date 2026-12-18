@@ -7,7 +7,7 @@ import { layoutRegionNames, renamedRegion } from './stale-records.js';
 import { plainText, pointerOfDotted, runsOf, slidePayloads, type TextValue } from './rule-content.js';
 import { type Rec, rec } from './rule-design.js';
 import { resolveNarrative, unreferencedBeats } from './narrative-plan.js';
-import { ruleInfo, MAX_FURNITURE_LINES, emptySlideRule, emptyTextRule, furnitureWrapsRule, layoutFailedRule, minFontRule, outsideRule, overflowRule, placeholderRule, regionFullRule, regionKindRule, regionUnknownRule, resolutionRule, unplacedRule, unresolvedRule, unusedBeatRule, iconDroppedRule, ruleNotDrawnRule, iconChipAdaptedRule, headingGapIgnoredRule, arrangementAdaptedRule, chartLabelCollisionRule, timelinePeriodShortRule, shapeOffSlideRule, blockSizeClampedRule, diagramHighlightAdaptedRule } from './validation-rule-info.js';
+import { ruleInfo, MAX_FURNITURE_LINES, emptySlideRule, emptyTextRule, furnitureWrapsRule, layoutFailedRule, minFontRule, outsideRule, overflowRule, placeholderRule, regionFullRule, regionKindRule, regionUnknownRule, resolutionRule, unplacedRule, unresolvedRule, unusedBeatRule, iconDroppedRule, ruleNotDrawnRule, iconChipAdaptedRule, headingGapIgnoredRule, arrangementAdaptedRule, chartLabelCollisionRule, timelinePeriodShortRule, shapeOffSlideRule, blockSizeClampedRule, diagramHighlightAdaptedRule, diagramHighlightUnknownNameRule } from './validation-rule-info.js';
 
 const PX_TO_PT = 0.75;
 const round = (value: number, places = 1) => Math.round(value * 10 ** places) / 10 ** places;
@@ -47,7 +47,7 @@ const layoutRules: ValidationRule[] = [
 		info: overflowRule,
 		// Format validates anchor identities in schema-check without composition. Geometry may add
 		// the same located finding during an enabled layout audit, but must not trigger one.
-		also: [unresolvedRule, layoutFailedRule, minFontRule, regionUnknownRule, regionKindRule, regionFullRule, unplacedRule, iconDroppedRule, ruleNotDrawnRule, iconChipAdaptedRule, headingGapIgnoredRule, arrangementAdaptedRule, chartLabelCollisionRule, timelinePeriodShortRule, shapeOffSlideRule, blockSizeClampedRule, diagramHighlightAdaptedRule],
+		also: [unresolvedRule, layoutFailedRule, minFontRule, regionUnknownRule, regionKindRule, regionFullRule, unplacedRule, iconDroppedRule, ruleNotDrawnRule, iconChipAdaptedRule, headingGapIgnoredRule, arrangementAdaptedRule, chartLabelCollisionRule, timelinePeriodShortRule, shapeOffSlideRule, blockSizeClampedRule, diagramHighlightAdaptedRule, diagramHighlightUnknownNameRule],
 		run(context) {
 			// Diagnostics about deck-level settings (header, footer, design) repeat on every slide; report each once.
 			const deckLevel = new Set<string>();
@@ -85,9 +85,12 @@ const layoutRules: ValidationRule[] = [
 					// SH-09: a pyramid or matrix drawn as cards or as a list (SH-18: a cycle as a list).
 					else if (diagnostic.code === 'arrangement-adapted')
 						context.report(arrangementAdaptedRule, { path, slide, message: diagnostic.message, help: /four entries/.test(diagnostic.message) ? 'Write four entries for the quadrants, or choose another layout for this many.' : 'Shorten the entries, write one level without descriptions, or choose another layout.' });
-					// OPF 0.38: a diagram highlight on a family that takes none, or naming a part the diagram does not have.
+					// OPF 0.38: a diagram highlight on a family that takes none, or a link on a family without links.
 					else if (diagnostic.code === 'diagram-highlight-adapted')
-						context.report(diagramHighlightAdaptedRule, { path, slide, message: diagnostic.message, help: /takes no highlight/.test(diagnostic.message) ? 'Remove the highlight, or draw the diagram as a flowchart, graph, sankey or venn diagram.' : "Name a node or set by its id or label as the diagram draws it, and a link by its two ends ('A->B' or { from, to }), or remove the entry." });
+						context.report(diagramHighlightAdaptedRule, { path, slide, message: diagnostic.message, help: /takes no highlight/.test(diagnostic.message) ? 'Remove the highlight, or draw the diagram as a flowchart, graph, sankey, venn, chord, circle packing, arc or tile map diagram.' : 'Name the parts in highlight.nodes, or remove the entry.' });
+					// OPF 0.38: a diagram highlight naming a node, set or link the diagram does not have (an error, as chart.highlight's unknown name is).
+					else if (diagnostic.code === 'diagram-highlight-unknown-name')
+						context.report(diagramHighlightUnknownNameRule, { path, slide, message: diagnostic.message, help: "Name a node or set by its id or label as the diagram draws it, and a link by its two ends ('A->B' or { from, to }), or remove the entry." });
 					// An overlay shape or image callout with no part on the slide: advice, never an overflow.
 					else if (diagnostic.code === 'shape-off-slide')
 						context.report(shapeOffSlideRule, { path, slide, message: diagnostic.message, help: 'Write the position as fractions (0.2 for 20%), move the shape so part of it is on the slide, or remove it. A shape may hang over an edge; only one with nothing on the slide is reported.' });

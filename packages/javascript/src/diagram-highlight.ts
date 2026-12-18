@@ -13,12 +13,12 @@ import { chartHighlightColors, namedColorReference, normalizeHexColor, resolveCh
 
 /**
  * The diagram types (ComposedDiagram.type) that take a highlight: a Mermaid flowchart or graph (and a DOT graph, drawn as one), sankey,
- * venn, and OPF's own families (diagram-families.ts): chord, pack, arc and tilemap.
+ * venn, and OPF's own families (diagram-families.ts): chord, circlepack, arc and tilemap.
  */
-export const DIAGRAM_HIGHLIGHT_FAMILIES: readonly string[] = Object.freeze(['flowchart', 'sankey', 'venn', 'chord', 'pack', 'arc', 'tilemap']);
+export const DIAGRAM_HIGHLIGHT_FAMILIES: readonly string[] = Object.freeze(['flowchart', 'sankey', 'venn', 'chord', 'circlepack', 'arc', 'tilemap']);
 
 /** OPF's own families, whose drawing (not a pele parse) names their parts. */
-const OWN_FAMILIES: Readonly<Record<string, { noun: string; links: boolean }>> = { chord: { noun: 'group', links: true }, arc: { noun: 'node', links: true }, pack: { noun: 'circle', links: false }, tilemap: { noun: 'tile', links: false } };
+const OWN_FAMILIES: Readonly<Record<string, { noun: string; links: boolean }>> = { chord: { noun: 'group', links: true }, arc: { noun: 'node', links: true }, circlepack: { noun: 'circle', links: false }, tilemap: { noun: 'tile', links: false } };
 
 /** The CSS variables a marked drawing names: the highlighted elements' fill and text, and the muted elements' fill and text. */
 export const DIAGRAM_HIGHLIGHT_TOKENS = Object.freeze({ accent: '--opf-highlight', accentText: '--opf-highlight-text', muted: '--opf-muted', mutedText: '--opf-muted-text' });
@@ -31,8 +31,13 @@ export interface DiagramHighlight {
   mutedColor?: unknown;
 }
 
-/** What a highlight finding says: its dotted path below the diagram value (`highlight.nodes.0`) and its message. */
+/**
+ * What a highlight finding says: its code, its dotted path below the diagram value (`highlight.nodes.0`) and its message. A name or link
+ * the diagram does not have is `diagram-highlight-unknown-name` (an error, as chart.highlight's unknown name is); a highlight on a family
+ * that takes none, and a link on a family without links, is `diagram-highlight-adapted` (a warning).
+ */
 export interface DiagramHighlightIssue {
+  code: 'diagram-highlight-unknown-name' | 'diagram-highlight-adapted';
   path: string;
   message: string;
 }
@@ -112,25 +117,26 @@ function modelOf(type: string, parsed: unknown, svg: string): Model | undefined 
   return undefined;
 }
 
-const FAMILY_NAMES: Readonly<Record<string, string>> = { flowchart: 'flowchart', sankey: 'sankey diagram', venn: 'venn diagram', chord: 'chord diagram', pack: 'circle packing', arc: 'arc diagram', tilemap: 'tile map' };
+const FAMILY_NAMES: Readonly<Record<string, string>> = { flowchart: 'flowchart', sankey: 'sankey diagram', venn: 'venn diagram', chord: 'chord diagram', circlepack: 'circle packing', arc: 'arc diagram', tilemap: 'tile map' };
 
 /**
  * Resolve a diagram's `highlight` against its drawing and mark it: the pele SVG with every node, link and set of a highlightable family
  * colored by DIAGRAM_HIGHLIGHT_TOKENS (highlighted or muted), and the findings. `parsed` is pele's parse of the drawn source, `type` its
  * diagram type, `ids` the pele id of each node by the name the author wrote (a DOT graph's renamed nodes). A family without a highlight
- * returns the drawing unmarked with one finding at `highlight`; a name or link that matches nothing is a finding at its entry. Pure.
+ * returns the drawing unmarked with one finding at `highlight`; a name or link that matches nothing is a finding at its entry; a highlight
+ * that names nothing the diagram has returns the drawing unmarked. Pure.
  */
 export function markDiagramHighlight(svg: string, type: string, parsed: unknown, highlight: DiagramHighlight, options: { ids?: Readonly<Record<string, string>>; syntax?: string } = {}): { svg: string; marked: boolean; issues: DiagramHighlightIssue[] } {
   const issues: DiagramHighlightIssue[] = [];
   const model = options.syntax === 'plantuml' ? undefined : modelOf(type, parsed, svg);
   if (!model) {
     const kind = options.syntax === 'plantuml' ? `A PlantUML ${type} diagram` : `A ${type} diagram`;
-    issues.push({ path: 'highlight', message: `${kind} takes no highlight, so it is drawn without one; highlight works on Mermaid flowcharts and graphs, DOT graphs, sankey, venn, chord, circle packing, arc and tile map diagrams.` });
+    issues.push({ code: 'diagram-highlight-adapted', path: 'highlight', message: `${kind} takes no highlight, so it is drawn without one; highlight works on Mermaid flowcharts and graphs, DOT graphs, sankey, venn, chord, circle packing, arc and tile map diagrams.` });
     return { svg, marked: false, issues };
   }
   const ids = options.ids ?? {};
   const byId = new Set(model.nodes.map(node => node.id));
-  // A name is a node id (a DOT graph's own name included), else the label of every node that carries it.
+  // A name is a node id (a DOT graph's own name included), else the label of every node that carries it: an id wins over a label.
   const resolve = (name: string): string[] => {
     const trimmed = name.trim();
     const id = Object.hasOwn(ids, trimmed) ? ids[trimmed]! : trimmed;
@@ -145,14 +151,14 @@ export function markDiagramHighlight(svg: string, type: string, parsed: unknown,
     if (!found.length) {
       const known = model.nodes.map(node => node.label && node.label !== node.id ? `${node.id} (${node.label})` : node.id);
       const shown = known.slice(0, 12).join(', ');
-      issues.push({ path: `highlight.nodes.${index}`, message: `highlight names ${model.noun} ${JSON.stringify(name)}, which the ${FAMILY_NAMES[type]} does not have as an id or label${shown ? `; its ${model.noun}s are ${shown}${known.length > 12 ? ', ...' : ''}` : ''}; it highlights nothing` });
+      issues.push({ code: 'diagram-highlight-unknown-name', path: `highlight.nodes.${index}`, message: `highlight names ${model.noun} ${JSON.stringify(name)}, which the ${FAMILY_NAMES[type]} does not have as an id or label${shown ? `; its ${model.noun}s are ${shown}${known.length > 12 ? ', ...' : ''}` : ''}; it highlights nothing` });
     }
     for (const id of found) nodes.add(id);
   });
   const linkEntries = Array.isArray(highlight.links) ? highlight.links : [];
   linkEntries.forEach((entry, index) => {
     if (!model.links) {
-      issues.push({ path: `highlight.links.${index}`, message: `highlight names a link, and a ${FAMILY_NAMES[type]} has none (its ${model.noun}s are named in highlight.nodes); it highlights nothing` });
+      issues.push({ code: 'diagram-highlight-adapted', path: `highlight.links.${index}`, message: `highlight names a link, and a ${FAMILY_NAMES[type]} has none (its ${model.noun}s are named in highlight.nodes); it highlights nothing` });
       return;
     }
     const ends = diagramHighlightLink(entry);
@@ -163,10 +169,13 @@ export function markDiagramHighlight(svg: string, type: string, parsed: unknown,
     const found = from.length && to.length ? (matching(from, to).length ? matching(from, to) : matching(to, from)) : [];
     if (!found.length) {
       const written = ends ? `${ends.from}->${ends.to}` : JSON.stringify(entry);
-      issues.push({ path: `highlight.links.${index}`, message: `highlight names link ${JSON.stringify(written)}, which the ${FAMILY_NAMES[type]} does not draw${ends && (!from.length || !to.length) ? ` (it has no ${model.noun} ${JSON.stringify(!from.length ? ends.from : ends.to)})` : ''}; it highlights nothing` });
+      issues.push({ code: 'diagram-highlight-unknown-name', path: `highlight.links.${index}`, message: `highlight names link ${JSON.stringify(written)}, which the ${FAMILY_NAMES[type]} does not draw${ends && (!from.length || !to.length) ? ` (it has no ${model.noun} ${JSON.stringify(!from.length ? ends.from : ends.to)})` : ''}; it highlights nothing` });
     }
     for (const link of found) links.add(link.id);
   });
+  // A highlight that names nothing the diagram has (empty lists, or only names it does not have) draws as if there were none, as
+  // chart.highlight does (chartHighlightMarks): nothing is muted.
+  if (!nodes.size && !links.size) return { svg, marked: false, issues };
   return { svg: markSvg(svg, type, nodes, links), marked: true, issues };
 }
 
@@ -272,7 +281,7 @@ function markOwnFamily(svg: string, nodes: Set<string>, links: Set<string>): str
     if (end < 0) break;
     const id = decodeXml(match[3]!), on = nodes.has(id), markup = svg.slice(match.index, end);
     let marked = markup;
-    if (match[1] === 'pele-node') marked = !on && /\bpele-pack-root\b/.test(match[2]!) ? markup : recolorInside(markup, 'node', on);
+    if (match[1] === 'pele-node') marked = !on && /\bpele-circlepack-root\b/.test(match[2]!) ? markup : recolorInside(markup, 'node', on);
     // A label drawn in its part's series color follows the part: the highlight color, or the drawing's muted text.
     else marked = markup.replace(/<text\b[^>]*\sfill="var\(--pele-series-[^"]*"[^>]*>/g, tag => on ? recolorTag(tag, accent, undefined) : tag.replace(/\sfill="[^"]*"/, ' fill="var(--_m)"'));
     out += svg.slice(at, match.index) + marked;
