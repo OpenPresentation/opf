@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "opf": {
+      "type": "http",
+      "url": "https://openpresentation.org/mcp"
+    }
+  }
+}

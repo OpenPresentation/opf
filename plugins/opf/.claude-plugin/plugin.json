@@ -1,0 +1,16 @@
+{
+  "name": "opf",
+  "version": "0.37.1",
+  "displayName": "OpenPresentation (OPF)",
+  "description": "Write, check and show slide decks in the Open Presentation Format. Opens a deck in the OPF viewer in the conversation, with the slides, the source and PowerPoint, PDF and PNG export.",
+  "author": { "name": "OpenPresentation", "url": "https://www.openpresentation.org" },
+  "homepage": "https://www.openpresentation.org",
+  "repository": "https://github.com/OpenPresentation/opf",
+  "license": "MIT",
+  "keywords": ["presentations", "slides", "pptx", "powerpoint", "opf", "decks"],
+  "icon": "./assets/icon.png",
+  "documentationUrl": "https://www.openpresentation.org/docs/mcp/claude",
+  "supportUrl": "https://github.com/OpenPresentation/opf/issues",
+  "privacyPolicyUrl": "https://www.openpresentation.org/privacy",
+  "termsOfServiceUrl": "https://www.openpresentation.org/terms"
+}
