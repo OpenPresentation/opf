@@ -20,6 +20,7 @@ import { entryId, isRecord, pathFor, visitContentPayloads, visitPayloadItems } f
 import { gridCellSpan, isGridCell, nearestGridCell } from "./grid-cells.js";
 import {rowCells, tableGrid} from "./table.js";
 import { numberingFindings } from "./numbering.js";
+import { blockPlaceFindings } from "./block-place-checks.js";
 import { schemaEngine } from "#schema-engine";
 import { schemas, type SchemaName } from "./schemas.js";
 import { bestMatchErrors, collapseRepeats, type UnionError } from "./union-errors.js";
@@ -449,6 +450,8 @@ function validateContentPayload(
   if (hasOwn(value, "caption") && !captionableKinds.has(resolvedKind)) issues.push(captionIssue(`this payload is '${resolvedKind}'`, { type: resolvedKind }));
   if (resolvedKind !== "image") imageOptionIssues(`this payload is '${resolvedKind}'`, { type: resolvedKind }, resolvedKind === "shape" ? shapeImageFields : undefined);
   if (resolvedKind !== "shape") shapeOptionIssues(`this payload is '${resolvedKind}'`, { type: resolvedKind });
+  // FR-12: `chip` styles the icon chips of a list, a metric or a group (a group's blocks are checked above); nothing else draws one.
+  if (hasOwn(value, "chip") && !options.slideRoot && !hasOwn(value, "items") && !hasOwn(value, "bullets") && !hasOwn(value, "metric")) issues.push(semanticIssue(pathFor(path, "chip"), `chip is only valid on a list, a metric or a group; this payload is '${resolvedKind}'`, { code: "chip-unsupported-payload", field: "chip", type: resolvedKind }));
   // SH-02: adjust names and ranges of the preset (an image's mask too), and a link on a hidden shape.
   if (resolvedKind === "shape" || resolvedKind === "image")
     for (const issue of shapeIssues(value, (...keys) => keys.reduce((at, key) => pathFor(at, key), path))) issues.push(semanticIssue(issue.path, issue.message, { code: issue.code, ...issue.params }));
@@ -871,6 +874,7 @@ const schemeColorNames = new Set([
   "accent1", "accent2", "accent3", "accent4", "accent5", "accent6",
   "dark1", "dark2", "light1", "light2", "hyperlink", "followedHyperlink",
   "primary", "secondary", "accent", "background", "surface", "text", "textSecondary",
+  "good", "bad", "neutral", "highlight", "muted",
 ]);
 
 // Visit exactly the schema's ColorRef positions. A key-name walk would also
@@ -1099,6 +1103,12 @@ function presentationReferenceWarnings(value: unknown, catalogs: readonly Catalo
     };
     numberingWarnings(slide, slidePath);
     visitContentPayloads(slide, slidePath, numberingWarnings);
+    // FR-15: a distribute, tracks or place that has no effect where it is written (the key that would work is in the message).
+    const placeWarnings = (payload: Record<string, unknown>, path: string): void => {
+      for (const finding of blockPlaceFindings(payload)) issues.push(semanticIssue(finding.keys.reduce(pathFor, path), finding.message, { ...finding.params, code: finding.code }));
+    };
+    placeWarnings(slide, slidePath);
+    visitContentPayloads(slide, slidePath, placeWarnings);
     // FR-16: a heading gap where nothing stands under a heading group: in a group, and beside a title placed at the start.
     const titlePosition = (isRecord(slide.design) ? slide.design.titlePosition : undefined) ?? (isRecord(value.design) ? value.design.titlePosition : undefined);
     if (isRecord(slide.composition) && slide.composition.headingGap !== undefined && titlePosition === "start")

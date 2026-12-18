@@ -370,8 +370,9 @@ export function createCanvasEditor(container, options = {}) {
       svg.removeAttribute("aria-roledescription");
       svg.removeAttribute("aria-labelledby");
     }
-    // Only the slide on show is bound (CE-20): a long deck is not composed slide by slide for one draw.
-    const geometry = resolvePresentation(presentation, drawOptions(), { slides: [slideIndex] }).slides[
+    // Only the slide on show is bound (CE-20): a long deck is not composed slide by slide for one draw. DD-46: `toSvg` above validated this
+    // very document with the same catalogs (it throws on a document the renderer refuses), so its geometry is not validated a second time.
+    const geometry = resolvePresentation(presentation, drawOptions({ validate: false }), { slides: [slideIndex] }).slides[
       slideIndex
     ].geometry;
     const candidates = readOnly ? [] : [...svg.querySelectorAll("[data-opf-path]")];

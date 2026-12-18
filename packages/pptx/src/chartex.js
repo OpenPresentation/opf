@@ -134,11 +134,11 @@ function dataLabels(spec, text, options, code, points = '') {
   const labels = options?.dataLabels;
   if (labels) {
     const has = part => labels.content.includes(part) ? 1 : 0;
-    const position = labels.position === null ? (spec.layoutId === 'treemap' || spec.layoutId === 'funnel' ? 'ctr' : undefined) : CX_POSITION[labels.position];
+    const position = labels.position === null ? (spec.layoutId === 'treemap' || spec.layoutId === 'sunburst' || spec.layoutId === 'funnel' ? 'ctr' : undefined) : CX_POSITION[labels.position];
     // CT_DataLabels: numFmt precedes spPr and txPr.
     return `<cx:dataLabels${position ? ` pos="${position}"` : ''}>${has('value') ? labelFormat(spec, code) : ''}${text}<cx:visibility seriesName="0" categoryName="${has('category')}" value="${has('value')}"/><cx:separator>${escapeXml(labels.separator)}</cx:separator>${points}</cx:dataLabels>`;
   }
-  if (spec.layoutId === 'treemap') return `<cx:dataLabels pos="ctr">${text}<cx:visibility seriesName="0" categoryName="1" value="0"/>${points}</cx:dataLabels>`;
+  if (spec.layoutId === 'treemap' || spec.layoutId === 'sunburst') return `<cx:dataLabels pos="ctr">${text}<cx:visibility seriesName="0" categoryName="1" value="0"/>${points}</cx:dataLabels>`;
   if (spec.layoutId === 'funnel') return `<cx:dataLabels pos="ctr">${labelFormat(spec, code)}${text}<cx:visibility seriesName="0" categoryName="0" value="1"/>${points}</cx:dataLabels>`;
   return '';
 }
@@ -179,7 +179,7 @@ export function funnelLabel(values, color, {palette, markLabelBackground, funnel
  */
 // DD-41: authored value labels outside the marks of a waterfall, histogram or Pareto chart take the full text color, the color the preview
 // draws a data label in (render chart-options labelFill), not the muted chart-text neutral of the axes and legends.
-const outsideDataLabels = (spec, options) => Boolean(options?.dataLabels) && !options?.dataLabelsOff && spec.layoutId !== 'treemap' && spec.layoutId !== 'funnel' &&
+const outsideDataLabels = (spec, options) => Boolean(options?.dataLabels) && !options?.dataLabelsOff && spec.layoutId !== 'treemap' && spec.layoutId !== 'sunburst' && spec.layoutId !== 'funnel' &&
   !['center', 'inside-end', 'inside-base'].includes(options.dataLabels.position);
 
 export function chartexLabelColor({spec, series, labelColor, markLabelColor, markLabelBackground, palette, options, waterfall, funnelColors = 0}) {
@@ -258,13 +258,34 @@ function axes(spec, gridColor, text, titles = {}, run = {}, code, hiddenValue = 
 // (the deck's text #29343C) drew yellow or red (pptx3 pass). The treemap keeps its tiles' cx:txPr. So a funnel writes one
 // label color (chartexLabelColor, in the style part and in the series cx:txPr), chosen so that what PowerPoint draws on every bar is core's
 // funnelLabelColor, the color the preview draws there.
-function insideLabels(spec, entry, color, {palette, markLabelColor, markLabelBackground, font, textSize, funnelColors, options}) {
-  if (!markLabelColor || (spec.layoutId !== 'treemap' && spec.layoutId !== 'funnel')) return undefined;
+function insideLabels(spec, entry, color, {palette, markLabelColor, markLabelBackground, font, textSize, funnelColors, options, sunburst}) {
+  if (!markLabelColor || (spec.layoutId !== 'treemap' && spec.layoutId !== 'funnel' && spec.layoutId !== 'sunburst')) return undefined;
+  if (spec.layoutId === 'sunburst') {
+    const field = pointLabelField(options?.dataLabels?.content ?? ['category']);
+    const points = sunburstPoints(sunburst, entry.values.length)
+      .map(({idx, fill}) => `<cx:dataLabel idx="${idx}">${pointTextProperties(insideLabelColor(fill, markLabelColor, markLabelBackground), font, textSize, field)}</cx:dataLabel>`).join('');
+    return {text: undefined, points};
+  }
   if (spec.layoutId === 'funnel') return {text: textProperties(funnelLabel(entry.values, color, {palette, markLabelColor, markLabelBackground, funnelColors}).color, font, textSize)};
   const field = pointLabelField(options?.dataLabels?.content ?? ['category']);
   const points = chartexPointColors(spec.layoutId, entry.values, palette)
     .map((fill, row) => fill ? `<cx:dataLabel idx="${row}">${pointTextProperties(insideLabelColor(fill, markLabelColor, markLabelBackground), font, textSize, field)}</cx:dataLabel>` : '').join('');
   return {text: undefined, points};
+}
+
+// 0.38: a sunburst's points and their fills (index.js: core chartSunburstPlan and chartSunburstColors, RRGGBB). A leaf is the point of each row
+// it sums (idx = the row); a segment with segments outside it is a point after the rows, numbered in the plan's order (parents before their
+// children, in the order the rows first name them): idx = row count + its place among those segments.
+function sunburstPoints(sunburst, rows) {
+  if (!sunburst) return [];
+  const points = [];
+  let parent = 0;
+  sunburst.plan.nodes.forEach((node, index) => {
+    const fill = sunburst.fills[index];
+    if (node.leaf) for (const row of node.rows) points.push({idx: row, fill});
+    else points.push({idx: rows + parent++, fill});
+  });
+  return points.sort((a, b) => a.idx - b.idx);
 }
 
 // The text field a point label's cx:txPr names: the first part the label shows, in PowerPoint's order (series name, category name,
@@ -308,7 +329,7 @@ function chartexCaption(caption, {labelColor, font, textSize, rtl}) {
     `<a:p><a:pPr algn="${rtl ? 'r' : 'l'}"><a:defRPr ${props}>${fill}</a:defRPr></a:pPr><a:r><a:rPr lang="en-US" ${props}>${fill}</a:rPr><a:t>${escapeXml(caption)}</a:t></a:r></a:p></cx:rich></cx:tx></cx:title>`;
 }
 
-export function chartexPartXml({spec, series, hasCategories, number, workbookRelId, fill, labelColor, markLabelColor, markLabelBackground, gridColor, font, palette, textSize, options, formats = [], groups = [], waterfall, rtl = false, histogram, numericAxes, funnelColors = 0}) {
+export function chartexPartXml({spec, series, hasCategories, number, workbookRelId, fill, labelColor, markLabelColor, markLabelBackground, gridColor, font, palette, textSize, options, formats = [], groups = [], waterfall, rtl = false, histogram, numericAxes, funnelColors = 0, sunburst}) {
   // LH-107: core's waterfall layer applies to the native waterfall only.
   if (spec.layoutId !== 'waterfall') waterfall = undefined;
   // LH-153: the number format of each series' value labels and of the value axis, where the author wrote none: `#,##0` for a series that groups
@@ -322,12 +343,17 @@ export function chartexPartXml({spec, series, hasCategories, number, workbookRel
     : formats[0] ?? (groupsDataRange(extents, {zeroBased: spec.layoutId !== 'boxWhisker'}) ? GROUPED_LABEL_CODE : undefined);
   const rows = series[0].labels.length;
   const range = (letter) => `Sheet1!$${letter}$2:$${letter}$${rows + 1}`;
-  const categories = hasCategories
-    ? `<cx:strDim type="cat"><cx:f>${range('A')}</cx:f><cx:lvl ptCount="${rows}">${series[0].labels.map((label, index) => `<cx:pt idx="${index}">${escapeXml(label)}</cx:pt>`).join('')}</cx:lvl></cx:strDim>`
-    : '';
+  // 0.38: a sunburst's levels are the workbook's first columns (the category column in A, each level after it) and one cx:strDim over all
+  // of them, its cx:lvl elements from the leaf level (the last column) to the root; an empty cell has no cx:pt.
+  const levels = sunburst?.levels?.length > 1 ? sunburst.levels : undefined;
+  const valueOffset = levels ? levels.length : 1;
+  const levelXml = (labels) => `<cx:lvl ptCount="${rows}">${labels.map((label, index) => label === '' && levels ? '' : `<cx:pt idx="${index}">${escapeXml(label)}</cx:pt>`).join('')}</cx:lvl>`;
+  const categories = !hasCategories ? ''
+    : levels ? `<cx:strDim type="cat"><cx:f>Sheet1!$A$2:$${columnLetters(levels.length)}$${rows + 1}</cx:f>${[...levels].reverse().map(levelXml).join('')}</cx:strDim>`
+    : `<cx:strDim type="cat"><cx:f>${range('A')}</cx:f><cx:lvl ptCount="${rows}">${series[0].labels.map((label, index) => `<cx:pt idx="${index}">${escapeXml(label)}</cx:pt>`).join('')}</cx:lvl></cx:strDim>`;
   const data = series.map((entry, index) => {
     const points = entry.values.map((value, row) => value === null || !Number.isFinite(value) ? '' : `<cx:pt idx="${row}">${numberText(value)}</cx:pt>`).join('');
-    return `<cx:data id="${index}">${categories}<cx:numDim type="${spec.dimension}"><cx:f>${range(columnLetters(index + 2))}</cx:f><cx:lvl ptCount="${rows}" formatCode="${escapeXml(formats[index] ?? 'General')}">${points}</cx:lvl></cx:numDim></cx:data>`;
+    return `<cx:data id="${index}">${categories}<cx:numDim type="${spec.dimension}"><cx:f>${range(columnLetters(index + 1 + valueOffset))}</cx:f><cx:lvl ptCount="${rows}" formatCode="${escapeXml(formats[index] ?? 'General')}">${points}</cx:lvl></cx:numDim></cx:data>`;
   }).join('');
   const text = textProperties(labelColor, font, textSize);
   // DD-41: authored value labels outside the marks are drawn in the full text color, as the preview draws them.
@@ -336,14 +362,18 @@ export function chartexPartXml({spec, series, hasCategories, number, workbookRel
   // fill) carry no outline. PowerPoint styles the connectors with the series' line (native check 2026-11-03: its dash and width, and the line's
   // color when the bars have no outline of their own; the style part's line entries change nothing).
   const connectors = spec.layoutId === 'waterfall' && waterfall !== undefined;
+  // 0.38: a sunburst's segments are separated by 1 pt lines in the slide's background color, as the preview draws them.
+  const separator = spec.layoutId === 'sunburst' ? `<a:ln w="12700">${solidFill(markLabelBackground ?? 'FFFFFF')}</a:ln>` : '';
   const plotted = series.map((entry, index) => {
     const color = palette[index % palette.length];
-    const letter = columnLetters(index + 2);
-    const pointFills = chartexPointColors(spec.layoutId, entry.values, palette, waterfall, funnelColors)
-      .map((pointColor, row) => pointColor ? `<cx:dataPt idx="${row}"><cx:spPr>${solidFill(pointColor)}${connectors ? '<a:ln><a:noFill/></a:ln>' : ''}</cx:spPr></cx:dataPt>` : '').join('');
+    const letter = columnLetters(index + 1 + valueOffset);
+    const pointFills = spec.layoutId === 'sunburst'
+      ? sunburstPoints(sunburst, entry.values.length).map(({idx, fill: pointColor}) => `<cx:dataPt idx="${idx}"><cx:spPr>${solidFill(pointColor)}${separator}</cx:spPr></cx:dataPt>`).join('')
+      : chartexPointColors(spec.layoutId, entry.values, palette, waterfall, funnelColors)
+        .map((pointColor, row) => pointColor ? `<cx:dataPt idx="${row}"><cx:spPr>${solidFill(pointColor)}${connectors ? '<a:ln><a:noFill/></a:ln>' : ''}</cx:spPr></cx:dataPt>` : '').join('');
     // Box whiskers, median lines and mean markers are drawn with the series line; without one PowerPoint used black (native check 2026-09-30).
-    const line = spec.layoutId === 'boxWhisker' ? `<a:ln w="9525">${solidFill(labelColor)}</a:ln>` : connectors ? connectorLine(waterfall.connector ?? gridColor) : '';
-    const inside = insideLabels(spec, entry, color, {palette, markLabelColor, markLabelBackground, font, textSize, options, funnelColors});
+    const line = spec.layoutId === 'boxWhisker' ? `<a:ln w="9525">${solidFill(labelColor)}</a:ln>` : connectors ? connectorLine(waterfall.connector ?? gridColor) : separator;
+    const inside = insideLabels(spec, entry, color, {palette, markLabelColor, markLabelBackground, font, textSize, options, funnelColors, sunburst});
     return `<cx:series layoutId="${spec.owner ?? spec.layoutId}" uniqueId="${seriesUniqueId(number, index)}">` +
       `<cx:tx><cx:txData><cx:f>Sheet1!$${letter}$1</cx:f><cx:v>${escapeXml(entry.name)}</cx:v></cx:txData></cx:tx>` +
       `<cx:spPr>${solidFill(color)}${line}</cx:spPr>${pointFills}${waterfall?.labels && !options?.dataLabels && !options?.dataLabelsOff ? waterfallLabels(waterfall, entry, {labelColor: markLabelColor ?? labelColor, font, textSize, code: labelCodes[index]}) : dataLabels(spec, inside?.text ?? labelText, options, labelCodes[index], inside?.points)}<cx:dataId val="${index}"/>${layoutProperties(spec, entry, hasCategories, histogram)}` +
@@ -566,7 +596,7 @@ const scalar = value => typeof value === 'string' ? value : value && typeof valu
  * heading recovered from the workbook, `limits` the cache bounds
  * ({points, cells}) and `invalid(message, path)` throws the import error.
  */
-export function chartFromChartex(doc, {heading, limits, invalid, path, report}) {
+export function chartFromChartex(doc, {heading, levelHeading, limits, invalid, path, report}) {
   const space = doc?.['cx:chartSpace'];
   const region = space?.['cx:chart']?.['cx:plotArea']?.['cx:plotAreaRegion'];
   const allSeries = asArray(region?.['cx:series']);
@@ -582,8 +612,8 @@ export function chartFromChartex(doc, {heading, limits, invalid, path, report}) 
     return value;
   };
   let cells = 0, repaired = false;
-  const level = (dimension, location, numeric) => {
-    const lvl = asArray(dimension?.['cx:lvl'])[0];
+  const level = (dimension, location, numeric, which = 0) => {
+    const lvl = asArray(dimension?.['cx:lvl'])[which];
     if (!lvl) return [];
     const count = lvl.ptCount === undefined ? undefined : integer(lvl.ptCount, limits.points, `${location}/cx:lvl@ptCount`);
     const points = asArray(lvl['cx:pt']);
@@ -610,14 +640,21 @@ export function chartFromChartex(doc, {heading, limits, invalid, path, report}) 
     for (const [index, value] of indexed) result[index] = value;
     return result;
   };
-  let labels = null;
+  let labels = null, levels = null;
   const names = [], values = [], codes = [];
   plotted.forEach((series, index) => {
     const data = dataById.get(String(series['cx:dataId'].val));
     if (!data) invalid('series data is missing', `${path}#cx:series[${index}]/cx:dataId`);
     const location = `${path}#cx:data[@id="${series['cx:dataId'].val}"]`;
     const categories = asArray(data['cx:strDim']).find(dimension => dimension?.type === 'cat');
-    if (categories && !labels) labels = level(categories, `${location}/cx:strDim`, false);
+    if (categories && !labels) {
+      // 0.38: a sunburst's cx:strDim holds one cx:lvl per level, the leaf level first: the root is the category column and the others its
+      // level columns (mapping.levels), from the inner rings outwards.
+      const count = type === 'sunburst' ? asArray(categories['cx:lvl']).length : 1;
+      const read = Array.from({length: count}, (_, which) => level(categories, `${location}/cx:strDim`, false, which)).reverse();
+      labels = read[0];
+      if (read.length > 1) levels = read.slice(1);
+    }
     const numeric = asArray(data['cx:numDim'])[0];
     values.push(numeric ? level(numeric, `${location}/cx:numDim`, true) : []);
     // RR-54: the series' number format code (cx:lvl formatCode); core maps the codes it can back to column formats.
@@ -636,6 +673,8 @@ export function chartFromChartex(doc, {heading, limits, invalid, path, report}) 
   for (const note of notes) report?.(note);
   if (!labels) return {type, data: {columns: formattedColumns([names[0]], [codes[0]], report), rows: values[0].slice(0, rowCount).map((value, index) => [values[0][index] ?? null])}, ...options};
   const rows = [];
-  for (let index = 0; index < rowCount; index += 1) rows.push([labels[index] ?? null, ...values.map(row => row[index] ?? null)]);
-  return {type, data: {columns: formattedColumns([heading ?? 'Category', ...names], [undefined, ...codes], report), rows}, ...options};
+  for (let index = 0; index < rowCount; index += 1) rows.push([labels[index] ?? null, ...(levels ?? []).map(cells => cells[index] ?? null), ...values.map(row => row[index] ?? null)]);
+  const levelNames = (levels ?? []).map((_, which) => levelHeading?.(which + 1) ?? `Level ${which + 2}`);
+  const first = levels ? levelHeading?.(0) ?? heading : heading;
+  return {type, data: {columns: formattedColumns([first ?? 'Category', ...levelNames, ...names], [undefined, ...levelNames.map(() => undefined), ...codes], report), rows}, ...options};
 }

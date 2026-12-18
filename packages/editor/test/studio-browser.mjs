@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 import { startStudioPage, studioDeck } from './support/studio-page.mjs';
 import {checkTrackPointers} from './support/track-pointer-check.mjs';
 
@@ -11,7 +12,8 @@ import {checkTrackPointers} from './support/track-pointer-check.mjs';
 const checks = [];
 const mark = (name) => checks.push(name);
 const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
-const app = await startStudioPage();
+// DD-46: the bundle counts the Studio's conversion-target work (test/support/counted-block-convert.mjs, section 18).
+const app = await startStudioPage({ bundle: { exactAliases: { './block-convert.js': fileURLToPath(new URL('./support/counted-block-convert.mjs', import.meta.url)) } } });
 const { page, errors } = app;
 const ev = (fn, arg) => page.evaluate(fn, arg);
 const keys = () => ev(() => window.ed.selection.map((entry) => entry.key));
@@ -636,6 +638,61 @@ try {
     assert.equal(await ev(() => window.ed.slideIndex), 0);
   }
   mark('14: axe finds no serious or critical violation with a slide, a block, the Insert menu, the context menu, the shortcut sheet, the source split and Review; the keyboard alone selects, moves, groups, duplicates, deletes and edits, with live announcements');
+
+  // ---- 18. DD-46: work kept per version of the document ------------------------------------------------------------------------------
+  // The Studio's "Convert to" answers and the Design panel's "Place blocks in cells" choices are worked out once per version of the
+  // document (the session's snapshot) and follow every edit, undo and catalog change.
+  {
+    const deck = { name: 'Versions', language: 'en-US', design: { theme: 'studio', fontScheme: 'roboto' }, slides: [
+      { id: 'two', title: 'Two blocks', blocks: [{ id: 'first', text: 'First block of text' }, { id: 'second', text: 'Second block of text' }] },
+      { id: 'three', title: 'Three blocks', blocks: [{ id: 'a', text: 'One' }, { id: 'b', text: 'Two' }, { id: 'c', text: 'Three' }] },
+    ] };
+    await mount({}, deck);
+    await clickAt(await center('/slides/@two/blocks/@first'));
+    assert.deepEqual(await keys(), ['/slides/@two/blocks/@first']);
+    const answers = () => ev(() => Object.fromEntries(window.ed.commands.list().filter((command) => command.id.startsWith('studio.convert.')).map((command) => [command.id, command.enabled ? true : command.reason])));
+    const calls = () => ev(() => globalThis.opfConversionTargetCalls ?? 0);
+    const original = await answers();
+    assert.equal(original['studio.convert.list'], true, 'a text block converts to a list');
+    let before = await calls();
+    assert.deepEqual(await answers(), original);
+    assert.deepEqual(await answers(), original);
+    assert.equal(await calls(), before, 'one version: the answers are worked out once, not once per kind or per ask');
+    // An edit that changes the answers: the block becomes a list.
+    await ev(() => window.ed.session.applyPatch([{ op: 'replace', path: '/slides/0/blocks/0', value: { id: 'first', items: ['First point', 'Second point'] } }]));
+    await settle();
+    if ((await keys())[0] !== '/slides/@two/blocks/@first') await clickAt(await center('/slides/@two/blocks/@first'));
+    const edited = await answers();
+    assert.equal(edited['studio.convert.list'], 'This is already list.', 'after the edit the answers are the new block\'s');
+    assert.notDeepEqual(edited, original);
+    await ev(() => window.ed.session.undo());
+    await settle();
+    if ((await keys())[0] !== '/slides/@two/blocks/@first') await clickAt(await center('/slides/@two/blocks/@first'));
+    assert.deepEqual(await answers(), original, 'undo brings the first answers back');
+    before = await calls();
+    await ev(() => window.ed.session.setCatalogs([...window.ed.session.catalogs, { source: 'https://example.test/dd-46', themes: {} }]));
+    await settle();
+    if ((await keys())[0] !== '/slides/@two/blocks/@first') await clickAt(await center('/slides/@two/blocks/@first'));
+    assert.deepEqual(await answers(), original, 'another catalog list: the same answers');
+    assert.ok((await calls()) > before, 'another catalog list: worked out again');
+
+    // The Design panel's cell layouts for the slide on show.
+    const cellChoices = () => ev(() => [...(document.querySelector('select[id*="region-layout"]')?.options ?? [])].map((option) => option.textContent));
+    await page.waitForFunction(() => document.querySelector('select[id*="region-layout"]')?.options.length > 1);
+    const twoBlocks = await cellChoices();
+    assert.ok(twoBlocks.includes('Side by side'), `two blocks: ${twoBlocks.join(', ')}`);
+    await ev(() => window.ed.session.applyPatch([{ op: 'add', path: '/slides/0/blocks/2', value: { id: 'third', text: 'Third block of text' } }]));
+    await page.waitForFunction(() => [...(document.querySelector('select[id*="region-layout"]')?.options ?? [])].some((option) => option.textContent === 'Three columns'));
+    const threeBlocks = await cellChoices();
+    assert.ok(!threeBlocks.includes('Side by side'), 'three blocks: the three-block layouts');
+    await ev(() => window.ed.session.undo());
+    await page.waitForFunction(() => [...(document.querySelector('select[id*="region-layout"]')?.options ?? [])].some((option) => option.textContent === 'Side by side'));
+    assert.deepEqual(await cellChoices(), twoBlocks, 'undo: the two-block layouts again');
+    await ev(() => window.ed.setSlide(1));
+    await page.waitForFunction(() => [...(document.querySelector('select[id*="region-layout"]')?.options ?? [])].some((option) => option.textContent === 'Three columns'));
+    assert.deepEqual(await cellChoices(), threeBlocks, 'another slide of the same version: its own layouts');
+  }
+  mark('18: the Convert to answers and the cell layouts are worked out once per version and follow edits, undo, catalog changes and the slide');
 
   // ---- 17. read-only ---------------------------------------------------------------------------------------------------------------------------
   {

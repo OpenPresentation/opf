@@ -49,8 +49,8 @@ test('the rule never costs a body its room: a section with blocks below its grid
 });
 
 test('a heading region takes an anchor; a rule on any region is refused (OPF 0.38: design.title.rule), anything else is still a body rule', () => {
-  assert.deepEqual(layoutTemplateIssues({ regions: [{ name: 'title', anchor: 'bottom' }] }), []);
-  assert.deepEqual(layoutTemplateIssues({ regions: [{ name: 'title', anchor: 'bottom', rule: true }] }).map((issue) => issue.path), ['/regions/0/rule']);
+  assert.deepEqual(layoutTemplateIssues({ regions: [{ name: 'title', anchor: { y: 'bottom' } }] }), []);
+  assert.deepEqual(layoutTemplateIssues({ regions: [{ name: 'title', anchor: { y: 'bottom' }, rule: true }] }).map((issue) => issue.path), ['/regions/0/rule']);
   const issues = layoutTemplateIssues({ regions: [{ name: 'title', anchor: 'low', rule: 'yes' }, { name: 'subtitle', rule: true, accepts: ['text'] }] });
   assert.deepEqual(issues.map((issue) => issue.path).sort(), ['/regions/0/anchor', '/regions/0/rule', '/regions/1/accepts', '/regions/1/rule']);
 });

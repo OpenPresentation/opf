@@ -65,6 +65,11 @@ assert.equal(chartexValues(wide.chartex)[0].length, 1000);
 // The same silent drop applied to every chart type with one data column.
 const types = new Set([...CORE_CHART_TYPES, 'column', 'bar', 'line', 'area', 'pie', 'doughnut', 'scatter', 'radar']);
 for (const type of types) {
+  // 0.38: a stock chart needs its four value columns; one column is an error (opf/chart-stock-series), never a silent drop.
+  if (type === 'stock') {
+    await assert.rejects(exported(type, {columns: ['Value'], rows: [[3], [5], [8]]}), {code: 'invalid-opf'}, 'stock: one column is rejected');
+    continue;
+  }
   const result = await exported(type, {columns: ['Value'], rows: [[3], [5], [8]]});
   assert.ok(result.frame, `${type}: the slide has a graphic frame`);
   const spec = resolveChartType(type).spec;

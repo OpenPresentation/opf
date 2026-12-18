@@ -732,14 +732,14 @@
         {
           "shape": "rect",
           "fill": "light2",
-          "anchor": "top",
+          "verticalAlign": "top",
           "padding": 12,
           "text": "Top, 12 px padding"
         },
         {
           "shape": "rect",
           "fill": "light2",
-          "anchor": "middle",
+          "verticalAlign": "middle",
           "padding": {
             "top": 4,
             "right": 24,
@@ -751,7 +751,7 @@
         {
           "shape": "rect",
           "fill": "light2",
-          "anchor": "bottom",
+          "verticalAlign": "bottom",
           "text": [
             "Bottom, with ",
             {

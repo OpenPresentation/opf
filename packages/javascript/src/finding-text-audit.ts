@@ -353,11 +353,17 @@ const regionKind: RuleText = (finding) => {
 const iconDropped: RuleText = (finding) => {
   const room = /no room for its chip/.test(finding.message);
   return {
-    message: room ? "An icon is not drawn: its chip would set the slide's text smaller." : "An icon is not drawn: icons mark first-level entries of an unnumbered list, metrics and groups.",
+    message: room ? "An icon is not drawn: even its smallest chip would set the slide's text more than one step smaller." : "An icon is not drawn: icons mark first-level entries of an unnumbered list, metrics and groups.",
     next: room ? "shorten the text or give the slide more room, or remove the icon." : "move the icon to an entry, metric or group it can mark, or remove it.",
   };
 };
 
+const iconChipAdapted: RuleText = (finding) => {
+  const size = match(finding.message, /drawn (\d+(?:\.\d+)?) px, not (\d+(?:\.\d+)?) px/);
+  if (size) return { message: `An icon chip is drawn ${size[1]} px, not the ${size[2]} px it asks for: the slide has no room for it at that size.`, next: "give the block more room, or remove the chip's size to let it follow the text." };
+  if (/multicolor/.test(finding.message)) return { message: "A multicolor icon is drawn in its own colors without a chip, so its chip's shape, fill and color are not drawn.", next: "use a one-color icon to draw it on a chip, or remove the chip's shape and colors." };
+  return { message: "An icon's color is not a color of this deck, so the default color is drawn.", next: "use a scheme color (accent1 to accent6, dark1, light1) or a hex color, or remove it." };
+};
 // FR-16: a heading gap that moves nothing.
 const headingGapIgnored: RuleText = (finding) => ({
   message: /group/.test(finding.message) ? "A group's heading gap is ignored: only a slide sets its body under a heading group."
@@ -387,6 +393,15 @@ const timelinePeriodShort: RuleText = () => ({
   message: "A timeline period is too short to read: its duration gives it less room than its marker.",
   next: "give the timeline more room, or make its shortest period longer.",
 });
+
+// OPF 0.38: a diagram highlight drawn other than written.
+const diagramHighlightAdapted: RuleText = (finding) => {
+  const family = /takes no highlight/.test(finding.message);
+  return {
+    message: family ? "This kind of diagram takes no highlight, so it is drawn without one." : "The highlight names a part the diagram does not have, so that entry highlights nothing.",
+    next: family ? "remove the highlight, or draw the diagram as a flowchart, graph, sankey or venn diagram." : "name a node or set by its id or label, and a link by its two ends, or remove the entry.",
+  };
+};
 
 // SH-09: a pyramid or matrix drawn as cards or as a list (SH-18: a cycle as a list).
 const arrangementAdapted: RuleText = (finding) => {
@@ -879,8 +894,10 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/region-kind": regionKind,
   "opf/region-full": regionFull,
   "opf/icon-dropped": iconDropped,
+  "opf/icon-chip-adapted": iconChipAdapted,
   "opf/heading-gap-ignored": headingGapIgnored,
   "opf/arrangement-adapted": arrangementAdapted,
+  "opf/diagram-highlight-adapted": diagramHighlightAdapted,
   "opf/chart-label-collision": chartLabelCollision,
   "opf/shape-off-slide": shapeOffSlide,
   "opf/block-size-clamped": blockSizeClamped,

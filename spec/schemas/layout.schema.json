@@ -76,13 +76,8 @@
       ]
     },
     "anchor": {
-      "type": "string",
-      "enum": [
-        "top",
-        "middle",
-        "bottom"
-      ],
-      "description": "Vertical position of the content of every body region when it is shorter than the region. A split's 'anchor' replaces it for the regions under that split, and a region's own 'anchor' replaces both. Only 'anchor' is inherited, and only by body regions: the heading regions 'title' and 'subtitle' never take it (they set their own, HeadingRegion.anchor), and the other region rules stay per region. One exception places the whole slide: when the record is a column and every entry of its 'regions' list is sized 'auto' (heading regions included), the record has no numeric row to hold the leftover height, so its 'anchor' places the whole stack, title and subtitle included, in the content box's leftover height: 'middle' centers it, 'bottom' sits it at the foot, 'top' (default) starts it at the top as before. A record with any numeric entry, a row record and an anchor on a split keep the rule above. Default 'top'."
+      "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/Anchor",
+      "description": "Where the content of every body region sits when it is smaller than the region: y up and down (top, middle, bottom; stretch is top), x side to side (start, center, end; stretch is the automatic place), in the words of a block's anchor. y places the content when it is shorter than the region; x places a picture shown whole and a video, whose frames are narrower than the region, and text keeps the region's width (design.align lines up its lines). A split's 'anchor' replaces it for the regions under that split, and a region's own 'anchor' replaces both. Only 'anchor' is inherited, and only by body regions: the heading regions 'title' and 'subtitle' never take it (they set their own, HeadingRegion.anchor), and the other region rules stay per region. One exception places the whole slide: when the record is a column and every entry of its 'regions' list is sized 'auto' (heading regions included), the record has no numeric row to hold the leftover height, so its anchor's y places the whole stack, title and subtitle included, in the content box's leftover height: 'middle' centers it, 'bottom' sits it at the foot, 'top' (default) starts it at the top as before. A record with any numeric entry, a row record and an anchor on a split keep the rule above. Default { \"y\": \"top\" }; x has no default, the automatic place."
     },
     "regions": {
       "type": "array",
@@ -91,7 +86,7 @@
       "items": {
         "$ref": "#/$defs/RegionEntry"
       },
-      "description": "The record's regions in reading order: 1 to 12 entries, each a region ({ name, size?, ...rules }) or a split ({ direction, regions, size?, anchor? }). Every region is declared once, here, with its content rules; a block can target a body region with 'region': '<name>'. Names are unique across the whole record. 'size' is a number above 0 and up to 100 (default 1) that siblings share in proportion, separated by the gap; 'auto' is the height the content needs, allowed only in a column. 'title' and 'subtitle' are heading regions that take only a size (default auto in a column, 1 in a row), an anchor and (the 'title') a rule: 'title' holds the slide's heading group (tag, title and subtitle, stacked) and a 'subtitle' region takes the subtitle out of it, and a 'subtitle' needs a 'title'. A record with no 'title' region gets an implicit auto row on top for a slide that has headings. Splits nest at most three levels (the record's own list is level 1). Rules the schema cannot express (a reserved or repeated name, a 'subtitle' without a 'title', 'auto' outside a column, nesting too deep, more than 12 rows or columns once compiled) are the validate findings opf/layout-template and opf/layout-region.",
+      "description": "The record's regions in reading order: 1 to 12 entries, each a region ({ name, size?, ...rules }) or a split ({ direction, regions, size?, anchor? }). Every region is declared once, here, with its content rules; a block can target a body region with 'region': '<name>'. Names are unique across the whole record. 'size' is a number above 0 and up to 100 (default 1) that siblings share in proportion, separated by the gap; 'auto' is the height the content needs, allowed only in a column. 'title' and 'subtitle' are heading regions that take only a size (default auto in a column, 1 in a row), an anchor and (the 'title') a rule: 'title' holds the slide's heading group (tag, title and subtitle, stacked) and a 'subtitle' region takes the subtitle out of it, and a 'subtitle' needs a 'title'. A record with no 'title' region gets an implicit auto row on top for a slide that has headings. Region lists nest at most four levels: the record's own list is level 1, so splits nest at most three deep. Rules the schema cannot express (a reserved or repeated name, a 'subtitle' without a 'title', 'auto' outside a column, nesting too deep, more than 12 rows or columns once compiled) are the validate findings opf/layout-template and opf/layout-region.",
       "examples": [
         [
           {
@@ -252,13 +247,18 @@
           "$ref": "#/$defs/RegionSize"
         },
         "anchor": {
-          "type": "string",
-          "enum": [
-            "top",
-            "middle",
-            "bottom"
-          ],
-          "description": "Vertical position of the heading group in its area when the area is sized (a number): 'middle' (default) centers it, 'bottom' sets it at the foot of the area, as a cover or section sets its display title low, 'top' at the top. An 'auto' area is as tall as the group, so the anchor changes nothing there. A heading region never inherits the 'anchor' of the record or a split."
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "y": {
+              "type": "string",
+              "enum": ["top", "middle", "bottom"],
+              "description": "The top, middle or bottom of the area."
+            }
+          },
+          "examples": [{ "y": "bottom" }],
+          "description": "Where the heading group sits in its area when the area is sized (a number), y up and down; side to side its lines follow design.title.align: 'middle' (default) centers it, 'bottom' sets it at the foot of the area, as a cover or section sets its display title low, 'top' at the top. An 'auto' area is as tall as the group, so the anchor changes nothing there. A heading region never inherits the 'anchor' of the record or a split."
         }
       }
     },
@@ -269,7 +269,7 @@
         "direction",
         "regions"
       ],
-      "description": "A split nests a list of regions the other way inside one cell of its parent: a row of regions inside a column, or a column inside a row. It has no name; its regions are declared in reading order like the record's own. Splits nest at most three levels (the record's own list is level 1).",
+      "description": "A split nests a list of regions the other way inside one cell of its parent: a row of regions inside a column, or a column inside a row. It has no name; its regions are declared in reading order like the record's own. Region lists nest at most four levels: the record's own list is level 1, so splits nest at most three deep.",
       "properties": {
         "direction": {
           "type": "string",
@@ -292,13 +292,8 @@
           "$ref": "#/$defs/RegionSize"
         },
         "anchor": {
-          "type": "string",
-          "enum": [
-            "top",
-            "middle",
-            "bottom"
-          ],
-          "description": "Vertical position of the content of every body region under this split, unless the region sets its own. The heading regions 'title' and 'subtitle' never inherit it."
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/Anchor",
+          "description": "Where the content of every body region under this split sits, as the record's anchor, unless the region sets its own. Each direction is inherited by itself: a region that sets only y keeps the x of the split or the record. The heading regions 'title' and 'subtitle' never inherit it."
         }
       }
     },
@@ -419,13 +414,8 @@
           "description": "What the region draws its content as. 'steps' and 'numbered' draw a sequence; the other values draw a lone list of one level as a diagram (docs/smartart.md). Absent: the region's content draws as any other.\n\n'steps': two or more text or list blocks are the steps, each under a numbered badge (an accent circle with its numeral; a one-entry numbered list gives the badge its number and draws as a heading over its description) on one connector line through the badge centers; a lone list's entries are the steps, each beside its badge on a connector down the badge column; a lone list of 2 to 8 entries of one level, each of one or two words and at most 24 characters, without numbering, descriptions or icons, draws as Basic Process instead (the 'process' drawing below) where it holds every entry at the size the steps would have or larger. 'numbered' (an agenda, ordered by nature): every list of two or more entries of one level draws its entries beside badges, numbered or not; an unnumbered list is counted in arabic, continuing from the region's previous unnumbered list, as drawing only (the document keeps no numbering). Steps keep the text size they have without the badges: a slide whose blocks would get smaller draws them as before.\n\nThe diagrams draw in the first design that holds every entry at one size, the list's role size or larger (up to 1.5 times), never smaller: PowerPoint's own geometry (Basic Pyramid: 1 to 8 entries as stacked levels, the first at the apex; Basic Matrix: exactly four entries as the quadrants of a centered square over a diamond; Basic Cycle: 1 to 8 entries as circles on a ring, the first at the top and the rest clockwise, with an arrow from each to the next, in a frame of the cycle's own proportion centered in the region), which the PPTX export writes as live SmartArt where PowerPoint lays it out as the preview draws it; else OPF's own design (a stepped pyramid with each entry beside its level, four quadrants filling the region, or rounded rectangles on a ring filling the region with an arrow from each to the next). 'inverted-pyramid' is the pyramid upside down: the widest level first and the tip at the bottom, the entries still in their authored top-to-bottom order; it exports as editable native shapes. A matrix of other than four entries draws a grid of cards. 'chevrons' (Basic Chevron Process: 1 to 8 entries as a row of chevrons), 'process' (Basic Process: a row of boxes with arrows between them) and 'vertical-process' (Vertical Process: a column of boxes with arrows between them), in PowerPoint's geometry where it holds the entries, else OPF's own row or column filling the region. Nodes are filled in the primary color with a 1.5 pt outline in the background color (cards in the card neutral). A cycle's arrows are the primary lightened 40%. A list with nested entries, descriptions, icons or numbering, more than 8 levels or steps, or one no design holds, draws as a list; opf/arrangement-adapted (info) reports the cards and the lists. 'org-chart' and 'hierarchy' take a list whose entry levels form one tree (one root at the first level, each child one level below its parent); a skipped level or a second root keeps the authored list, reported by opf/arrangement-adapted. 'venn' draws 1 to 7 flat sets. These arrangements never draw the list smaller than its own size; whether PowerPoint can edit the result as native shapes and text is decided separately."
         },
         "anchor": {
-          "type": "string",
-          "enum": [
-            "top",
-            "middle",
-            "bottom"
-          ],
-          "description": "Vertical position of the region's content when it is shorter than the region. Replaces the 'anchor' of the record and of the splits around it. Default: the nearest of those that sets one, else 'top'. A picture shown whole (fit 'contain') and a video, whose 16:9 frame is the largest that fits the cell, sit at the anchor inside the cell, and so does an image or shape block smaller than its cell by its own 'size'."
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/Anchor",
+          "description": "Where the region's content sits when it is smaller than the region: y up and down when it is shorter, x side to side for a picture shown whole (fit 'contain') and a video, whose 16:9 frame is the largest that fits the cell, and for an image or shape block smaller than its cell by its own 'size'. Text keeps the region's width. Each direction replaces the same direction of the record's and the splits' anchors. Default: the nearest of those that sets it, else y top and the automatic x (a picture or video in the middle of the cell). The only block of the region can place itself with its own anchor."
         },
         "surface": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/Surface",
@@ -489,13 +479,12 @@
           "description": "Default fit of the slide's image blocks: 'cover' fills the frame and crops around focus, 'contain' shows the whole picture, 'stretch' scales it to the frame, 'auto' covers when the crop keeps at least 85% of the picture and contains otherwise."
         },
         "listBullet": {
-          "type": "string",
-          "enum": [
-            "character",
-            "image",
-            "none"
-          ],
-          "description": "Marker style of lists: 'character' draws the glyph, 'image' draws the deck's icon logo as a picture bullet, 'none' draws no marker and no hanging indent (label-and-description lists)."
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/ListBullet",
+          "description": "Marker style of lists, a type or the object form of opf.schema.json's ListBullet (character, color, size): 'character' draws the glyph, 'image' draws the deck's icon logo as a picture bullet, 'none' draws no marker and no hanging indent (label-and-description lists)."
+        },
+        "chip": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/IconChip",
+          "description": "As design.chip of a deck: the default icon chip of the slides using this layout, field by field below the slide's design.chip and above the deck's and the theme's."
         },
         "listStyle": {
           "type": "string",

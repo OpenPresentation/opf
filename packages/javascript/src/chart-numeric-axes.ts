@@ -3,6 +3,7 @@ import {CHART_MAX_INTERVALS, chartIntervalsFor, chartTextSize, niceScale, waterf
 import {chartNumber, type ResolvedChartData} from './chart-data.js';
 import {chartOptionTarget, resolveChartOptions} from './chart-options.js';
 import {groupsDataRange} from './number-grouping.js';
+import {chartErrorBarExtents} from './chart-error-bars.js';
 import {valueLabel, type ChartLayer, type ChartLayerGeometry} from './chart-layer.js';
 
 export interface ChartNumericAxes {
@@ -47,6 +48,15 @@ export function chartNumericAxes(chart: unknown, data: ResolvedChartData, geomet
       if (target.kind === 'scatter') xValues.push(x as number);
     }
   });
+  // 0.38: both axes hold the ends of the error bars (a lollipop's stick reaches zero), so no bar is cut at the plot's edge.
+  if (target.kind === 'scatter' && data.errorBars?.length) {
+    const point = (bar: {series: number}, row: number) => {
+      const y = chartNumber(data.rows[row]?.[first + bar.series]), x = data.hasX ? chartNumber(data.rows[row]?.[1]) : row + 1;
+      return y === null || x === null ? null : {x, y};
+    };
+    yValues.push(...chartErrorBarExtents(data.errorBars, (bar, row) => point(bar, row)?.y ?? null, 'y'));
+    xValues.push(...chartErrorBarExtents(data.errorBars, (bar, row) => point(bar, row)?.x ?? null, 'x'));
+  }
   const length = Math.max(1, height - 2 * pad - 1.5 * lineHeight);
   const value = axis(yValues, length, lineHeight * 1.2, scale);
   if (!finiteAxis(value)) return undefined;

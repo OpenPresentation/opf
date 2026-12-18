@@ -287,7 +287,9 @@
               ],
               "role": "primary",
               "flow": "grid",
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             },
             {
               "name": "aside",
@@ -331,7 +333,9 @@
               ],
               "role": "primary",
               "flow": "grid",
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             },
             {
               "name": "note",

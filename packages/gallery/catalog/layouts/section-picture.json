@@ -18,7 +18,9 @@
     {
       "name": "title",
       "size": 3,
-      "anchor": "bottom"
+      "anchor": {
+        "y": "bottom"
+      }
     },
     {
       "name": "media",

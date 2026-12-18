@@ -387,7 +387,9 @@
           "regions": [
             {
               "name": "title",
-              "anchor": "bottom"
+              "anchor": {
+                "y": "bottom"
+              }
             },
             {
               "name": "media",
@@ -425,7 +427,9 @@
               ],
               "flow": "column",
               "arrangement": "numbered",
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             }
           ],
           "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
@@ -447,7 +451,9 @@
             "variant": "surface"
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": {
+            "y": "middle"
+          },
           "regions": [
             {
               "name": "title"
@@ -496,7 +502,9 @@
               "role": "supporting",
               "flow": "row",
               "max": 4,
-              "anchor": "top"
+              "anchor": {
+                "y": "top"
+              }
             }
           ],
           "description": "Show a few numbers plainly: a short accent rule, the heading, and one row of numerals with their labels, with no cards. Use three or four numbers that are read together.",
@@ -539,7 +547,9 @@
                   ],
                   "role": "supporting",
                   "flow": "column",
-                  "anchor": "middle"
+                  "anchor": {
+                    "y": "middle"
+                  }
                 }
               ]
             }
@@ -567,7 +577,9 @@
             {
               "name": "title",
               "size": 1,
-              "anchor": "bottom"
+              "anchor": {
+                "y": "bottom"
+              }
             }
           ],
           "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
@@ -587,7 +599,9 @@
             "listBullet": "none"
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": {
+            "y": "middle"
+          },
           "regions": [
             {
               "name": "title"
@@ -669,7 +683,9 @@
             "variant": "brand"
           },
           "direction": "column",
-          "anchor": "bottom",
+          "anchor": {
+            "y": "bottom"
+          },
           "regions": [
             {
               "name": "title"
@@ -708,6 +724,10 @@
           "hyperlink": "#046B56",
           "light1": "#F8F5EF",
           "light2": "#ECE6DA",
+          "good": "accent2",
+          "bad": "#B3261E",
+          "neutral": "accent5",
+          "highlight": "accent1",
           "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
           "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
           "tags": [

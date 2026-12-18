@@ -1,4 +1,4 @@
-// V3: a custom layout record that cannot be composed (a reserved region name, a size outside 0 to 100, regions nested four deep, and the
+// V3: a custom layout record that cannot be composed (a reserved region name, a size outside 0 to 100, region lists nested five deep, and the
 // other malformed shapes) is a finding with a path and a clear message in every report, never an exception out of validate or the renderer's
 // boundary. The embedded record is the document's own, so it is refused by the format check of the renderer as well.
 import assert from 'node:assert/strict';
@@ -18,7 +18,7 @@ describe('an invalid custom layout record is a finding with a path and a message
     ['a size above 100', [{ name: 'title' }, { ...body, size: 150 }], 'opf/layout-template', '/catalogs/custom/layouts/probe/regions/1/size', /size is a number above 0 and up to 100, or "auto"; not 150/],
     ['a size of 0', [{ name: 'title' }, { ...body, size: 0 }], 'opf/layout-template', '/catalogs/custom/layouts/probe/regions/1/size', /not 0/],
     ['a negative size', [{ name: 'title', size: -1 }, body], 'opf/layout-template', '/catalogs/custom/layouts/probe/regions/0/size', /not -1/],
-    ['a fourth nesting level', [{ name: 'title' }, ...nest(4)], 'opf/layout-template', '/catalogs/custom/layouts/probe/regions/1/regions/0/regions/0/regions', /regions nest at most 3 levels deep/],
+    ['a fifth nesting level', [{ name: 'title' }, ...nest(4)], 'opf/layout-template', '/catalogs/custom/layouts/probe/regions/1/regions/0/regions/0/regions/0/regions', /region lists nest at most 4 levels/],
     ['a name used twice', [{ name: 'title' }, body, body], 'opf/layout-region', '/catalogs/custom/layouts/probe/regions/2/name', /./],
     ['an empty region list', [], null, '/catalogs/custom/layouts/probe/regions', /./],
   ];
@@ -35,8 +35,8 @@ describe('an invalid custom layout record is a finding with a path and a message
     });
   }
 
-  test('a valid record has no finding, three levels deep included', () => {
-    const report = validate(deckWith([{ name: 'title' }, ...nest(2)]));
+  test('a valid record has no finding, four levels deep included', () => {
+    const report = validate(deckWith([{ name: 'title' }, ...nest(3)]));
     assert.deepEqual(errors(report), []);
   });
 

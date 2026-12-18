@@ -243,6 +243,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/slide-link-unknown`](#opfslide-link-unknown) | Format | error | structure | A link names a slide the document does not have. |
 | [`opf/caption-unsupported-payload`](#opfcaption-unsupported-payload) | Format | error | structure | A caption is on a payload that cannot carry one. |
 | [`opf/image-option-unsupported-payload`](#opfimage-option-unsupported-payload) | Format | error | structure | An image option is on a payload that is not an image. |
+| [`opf/chip-unsupported-payload`](#opfchip-unsupported-payload) | Format | error | structure | An icon chip is on a block that draws no icon chips. |
 | [`opf/text-option-unsupported-payload`](#opftext-option-unsupported-payload) | Format | error | structure | A typography option is on a payload that has no text. |
 | [`opf/align-unsupported-payload`](#opfalign-unsupported-payload) | Format | error | structure | An align option is on a block that has no text alignment. |
 | [`opf/shape-option-unsupported-payload`](#opfshape-option-unsupported-payload) | Format | error | structure | A shape option is on a payload that is not a shape block. |
@@ -261,6 +262,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/dataset-field-unknown`](#opfdataset-field-unknown) | Format | error | structure | A table asks a dataset for a column it does not have. |
 | [`opf/data-column-duplicate`](#opfdata-column-duplicate) | Format | error | structure | A dataset or table has two columns with the same name. |
 | [`opf/chart-mapping-unknown-column`](#opfchart-mapping-unknown-column) | Format | error | structure | A chart mapping names a column the data does not have. |
+| [`opf/chart-stock-series`](#opfchart-stock-series) | Format | error | structure | A stock chart has fewer than four value columns. |
 | [`opf/chart-reference-axis-unavailable`](#opfchart-reference-axis-unavailable) | Format | error | structure | A reference names a value axis the chart does not have. |
 | [`opf/chart-reference-unsupported-type`](#opfchart-reference-unsupported-type) | Format | error | structure | A chart has reference lines but its type has no single value axis to draw them on. |
 | [`opf/number-format-invalid`](#opfnumber-format-invalid) | Format | error | structure | A number format cannot be read. |
@@ -275,6 +277,9 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/run-align-ignored`](#opfrun-align-ignored) | Format | warning | structure | A run sets align where no paragraph is aligned by a run. |
 | [`opf/run-align-conflict`](#opfrun-align-conflict) | Format | warning | structure | Two runs of one paragraph set different align values. |
 | [`opf/numbering-start-ignored`](#opfnumbering-start-ignored) | Format | warning | structure | A list entry sets `start` where nothing is numbered. |
+| [`opf/anchor-ignored`](#opfanchor-ignored) | Format | warning | structure | A block sets `anchor` where it has no effect. |
+| [`opf/distribute-ignored`](#opfdistribute-ignored) | Format | warning | structure | A composition sets `distribute` where it has no effect. |
+| [`opf/tracks-ignored`](#opftracks-ignored) | Format | warning | structure | A composition sets `tracks: shared` without child groups. |
 | [`opf/slide-size-out-of-range`](#opfslide-size-out-of-range) | Format | warning | structure | The slide size is outside PowerPoint's 1 to 56 inch range. |
 | [`opf/undeclared-catalog`](#opfundeclared-catalog) | Format | error | structure | A reference names a catalog group the document does not declare. |
 | [`opf/asset-reference`](#opfasset-reference) | References | error | structure | An `asset:` reference names an asset that is not in the registry. |
@@ -285,6 +290,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/unresolved-reference`](#opfunresolved-reference) | References | warning | structure | A content reference resolves nowhere. |
 | [`opf/catalog-record-not-in-source`](#opfcatalog-record-not-in-source) | References | warning | structure | A record embedded under a catalog group is not in that catalog. |
 | [`opf/unused-reference`](#opfunused-reference) | References | warning | structure | A reference is never cited. |
+| [`opf/chip-unused`](#opfchip-unused) | References | warning | structure | A list's or group's chip has no icon under it. |
 | [`opf/unused-dataset`](#opfunused-dataset) | References | warning | structure | A dataset is never used. |
 | [`opf/icon-unknown`](#opficon-unknown) | References | warning | structure | An icon names a set or an icon that does not exist. |
 | [`opf/icon-invalid`](#opficon-invalid) | References | warning | structure | The SVG of an icon cannot be drawn as an icon. |
@@ -319,12 +325,14 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/region-full`](#opfregion-full) | Layout | warning | composition | A block is pinned to a region that is already full. |
 | [`opf/layout-unplaced`](#opflayout-unplaced) | Layout | warning | composition | No region of the layout has room for a block. |
 | [`opf/icon-dropped`](#opficon-dropped) | Layout | warning | composition | An icon is not drawn. |
+| [`opf/icon-chip-adapted`](#opficon-chip-adapted) | Layout | info | composition | An icon chip is drawn otherwise than written. |
 | [`opf/heading-gap-ignored`](#opfheading-gap-ignored) | Layout | warning | composition | A composition.headingGap moves nothing. |
 | [`opf/arrangement-adapted`](#opfarrangement-adapted) | Layout | info | composition | A diagram arrangement (a pyramid, matrix, cycle, row of chevrons, process, tree or Venn) is drawn another way. |
 | [`opf/chart-label-collision`](#opfchart-label-collision) | Layout | warning | composition | A reference label meets another label, a data line or a mark at both ends of its line. |
 | [`opf/timeline-period-short`](#opftimeline-period-short) | Layout | warning | composition | A timeline period is too short to read. |
 | [`opf/shape-off-slide`](#opfshape-off-slide) | Layout | warning | composition | A shape or image callout lies wholly outside the slide. |
 | [`opf/block-size-clamped`](#opfblock-size-clamped) | Layout | warning | composition | A block's size does not fit its cell. |
+| [`opf/diagram-highlight-adapted`](#opfdiagram-highlight-adapted) | Layout | warning | composition | A diagram highlight is drawn other than written. |
 | [`opf/furniture-wraps`](#opffurniture-wraps) | Layout | warning | composition | A header or footer zone wraps onto more than 2 lines. |
 | [`opf/font-outside-scheme`](#opffont-outside-scheme) | Layout | warning | structure | Text uses a font family that is not in the deck's font scheme. |
 | [`opf/image-resolution`](#opfimage-resolution) | Layout | warning | composition | An image has too few pixels for the size it is shown at. |
@@ -451,6 +459,14 @@ Default severity: **error**. Cost: structure. A caption is on a payload that can
 Default severity: **error**. Cost: structure. An image option is on a payload that is not an image.
 
 **Why.** `fit`, `focus`, the image treatments (`shape`, `adjust`, `stroke`, `opacity`, `recolor`, `overlay`, `aspectRatio`), `size`, `placement` and `portrait` describe how a picture is drawn; a group, text or chart block has no picture for them to apply to. A shape block takes `shape`, `adjust`, `stroke`, `opacity`, `aspectRatio` and `size` too.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/chip-unsupported-payload`
+
+Default severity: **error**. Cost: structure. An icon chip is on a block that draws no icon chips.
+
+**Why.** Only a list, a metric or a group draws icon chips; a shape's icon has none (its color is `iconColor`).
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -602,6 +618,14 @@ Default severity: **error**. Cost: structure. A chart mapping names a column the
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
+### `opf/chart-stock-series`
+
+Default severity: **error**. Cost: structure. A stock chart has fewer than four value columns.
+
+**Why.** A stock chart draws one candlestick per period from four value columns, open, high, low and close in that order; with fewer, no candlestick can be drawn.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
 ### `opf/chart-reference-axis-unavailable`
 
 Default severity: **error**. Cost: structure. A reference names a value axis the chart does not have.
@@ -714,6 +738,30 @@ Default severity: **warning**. Cost: structure. A list entry sets `start` where 
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
+### `opf/anchor-ignored`
+
+Default severity: **warning**. Cost: structure. A block sets `anchor` where it has no effect.
+
+**Why.** A picture with `placement` bleeds to a slide edge outside the cells, so the `anchor` that places a block in its cell has nothing to move. Composition also reports an `anchor` on a shape block whose box fills its cell (no size or aspectRatio smaller than the cell), which has no room to move: its text goes up and down by `verticalAlign`. It also reports an anchor it cannot honor: an `anchor.x` on a block that keeps the whole width of its cell (text, a list, a table, a chart, a group; the message names it), an `anchor.y` on a block that takes the whole height of its cell (a chart), and an anchor on a block that shares a layout region with others, which the anchor of the region places together. The document is valid; the key is reported so it is not left in by mistake.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/distribute-ignored`
+
+Default severity: **warning**. Cost: structure. A composition sets `distribute` where it has no effect.
+
+**Why.** A column with `weights` takes its heights from the weights, and a grid of several rows and columns keeps its cells, so `distribute` places nothing there. Composition also reports a column whose blocks take the room they are given (a chart, a video, a covering picture) or need more than it. The document is valid; the key is reported so it is not left in by mistake.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/tracks-ignored`
+
+Default severity: **warning**. Cost: structure. A composition sets `tracks: shared` without child groups.
+
+**Why.** Shared tracks line up the blocks of groups that sit side by side; a container without child groups has nothing to line up, and composition reports groups of which no two of two or more blocks share a row. The document is valid; the key is reported so it is not left in by mistake.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
 ### `opf/slide-size-out-of-range`
 
 Default severity: **warning**. Cost: structure. The slide size is outside PowerPoint's 1 to 56 inch range.
@@ -765,7 +813,7 @@ Default severity: **error**. Cost: structure. An embedded or registered catalog 
 
 Default severity: **error**. Cost: structure. A layout template's region list is malformed.
 
-**Why.** A layout is one ordered list of regions, nested through splits for two dimensions. Engines cannot compose a list that is not 1 to 12 entries, an entry that is neither a region nor a split, a direction or size that is not valid, an "auto" size anywhere but in a column, splits nested more than three levels deep (the record's own list is level 1), or regions that compile to a grid larger than 12 x 12. composeSlide refuses such a record, so a slide that names it composes automatically.
+**Why.** A layout is one ordered list of regions, nested through splits for two dimensions. Engines cannot compose a list that is not 1 to 12 entries, an entry that is neither a region nor a split, a direction or size that is not valid, an "auto" size anywhere but in a column, lists nested too deep, or regions that compile to a grid larger than 12 x 12. Region lists nest at most four levels: the record's own list is level 1, so splits nest at most three deep. composeSlide refuses such a record, so a slide that names it composes automatically.
 
 **Basis.** spec/schemas/layout.schema.json and the region list rules (docs/layout-templates.md)
 
@@ -804,6 +852,14 @@ Default severity: **warning**. Cost: structure. A record embedded under a catalo
 Default severity: **warning**. Cost: structure. A reference is never cited.
 
 **Why.** A listed reference that no run cites is not drawn anywhere.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/chip-unused`
+
+Default severity: **warning**. Cost: structure. A list's or group's chip has no icon under it.
+
+**Why.** With no `icon` under it, the `chip` of a list, metric block or group styles nothing.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -1116,7 +1172,13 @@ Default severity: **warning**. Cost: composition. No region of the layout has ro
 
 Default severity: **warning**. Cost: composition. An icon is not drawn.
 
-**Why.** An icon is decoration: it never costs text its size. When the chips would set any block smaller than the slide sets it without them, the slide is drawn without its icons, and an icon on something icons do not mark (a nested or numbered list entry) is not drawn either. The text is always drawn.
+**Why.** An icon is decoration: where the slide is tight its chips shrink, down to the floor chip (0.9 of a line of its text), at a cost of at most one step of the type scale. Past that the slide is drawn without its icons, and an icon on something icons do not mark (a nested or numbered list entry) is not drawn either. The text is always drawn.
+
+### `opf/icon-chip-adapted`
+
+Default severity: **info**. Cost: composition. An icon chip is drawn otherwise than written.
+
+**Why.** A chip's `size` shrinks where the slide has no room; a fill, glyph color or `iconColor` not in the deck is drawn in its default; a multicolor icon draws without a chip. The icon is drawn.
 
 ### `opf/heading-gap-ignored`
 
@@ -1153,6 +1215,12 @@ Default severity: **warning**. Cost: composition. A shape or image callout lies 
 Default severity: **warning**. Cost: composition. A block's size does not fit its cell.
 
 **Why.** An image or shape block's `size` in pixels (`widthPx`, `heightPx`) does not fit the cell composition gives the block: it is larger than the cell, or the block's proportions would carry the other side past the cell. The block is drawn at the largest size that fits; nothing overflows, so a strict composition (`overflow: "error"`) does not refuse the slide.
+
+### `opf/diagram-highlight-adapted`
+
+Default severity: **warning**. Cost: composition. A diagram highlight is drawn other than written.
+
+**Why.** `diagram.highlight` draws the nodes, links and sets it names in the highlight color and the rest of the diagram muted. A diagram of a family that takes no highlight (anything but a Mermaid flowchart or graph, a DOT graph, a sankey, venn, chord, circle packing, arc or tile map diagram, and any PlantUML diagram) is drawn without it, reported at `highlight`; a node, set or link the diagram does not have highlights nothing, reported at its entry. Every engine draws it so.
 
 ### `opf/furniture-wraps`
 

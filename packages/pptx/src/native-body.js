@@ -91,6 +91,10 @@ function planOne(item, geometry, automatic, reject, textMeasurement, collectMeas
     const entries = item.text?.listEntries;
     // LH-07: entries drawn beside step badges sit at core's measured lines, which native paragraphs (PowerPoint's own wrap) cannot promise.
     if (entries?.some(entry => entry.badge)) { reject('step-badges'); return undefined; }
+    // FR-12: a styled marker (listBullet's character, color or size, a level's color, a number's chip) is written by the measured list,
+    // which writes its color, size and chip; the native body writes the plain bullet or number in the text color.
+    if (entries?.some(entry => entry.numberChip || entry.marker?.paint || entry.marker?.fontSize !== entry.text?.fontSize ||
+      (item.payload?.numbering === undefined && entry.marker?.text !== '•'))) { reject('unsupported-list'); return undefined; }
     if (item.bulletImage || !entries?.length || entries.some(entry => entry.level !== 0 || entry.description || entry.marker?.none) ||
       item.value.some(entry => entry && !Array.isArray(entry) && typeof entry === 'object' && Object.keys(entry).some(key => key !== 'text' && key !== 'level'))) {
       reject('unsupported-list'); return undefined;

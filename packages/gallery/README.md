@@ -135,7 +135,7 @@ slides compose automatically, unless the deck embeds the old record.
 A layout record lays its content out with `direction` and an ordered `regions` list. `direction` (`"row"` or `"column"`,
 default `"column"`) says whether the list runs side by side or top to bottom. Each entry is a **region** (`name`, an
 optional `size`, and the rules `accepts`, `role`, `flow`, `max`, `bleed`, `anchor`, `empty`) or a **split**
-(`direction`, `regions`, an optional `size`) that nests another list, up to three levels. `size` is a weight (default 1):
+(`direction`, `regions`, an optional `size`) that nests another list, up to four levels of lists (the record's own list is level 1). `size` is a weight (default 1):
 siblings share their parent's length in proportion; `"auto"` is the height the content needs and is allowed only in a
 column. `title` and `subtitle` are the heading regions and take only `size`. An `anchor` on the record or on a split
 applies to every region under it unless the region sets its own, and an omitted `accepts` means every content kind.
@@ -224,6 +224,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the checks, the version rule and the 
 
 ### Editorial layout defaults
 
-Compact quote, headline-metric and image-side explanation regions opt into `anchor: "middle"`. Long text, lists and analytical views retain top alignment. A pin still selects a named region; its anchor governs content placement within that region. Centering needs a core engine that measures the content kind; older engines may keep unsupported kinds at the top. Explicit deck and slide design continues to override catalog defaults.
+Compact quote, headline-metric and image-side explanation regions opt into `anchor: { "y": "middle" }`. Long text, lists and analytical views retain top alignment. A pin still selects a named region; its anchor governs content placement within that region. Centering needs a core engine that measures the content kind; older engines may keep unsupported kinds at the top. Explicit deck and slide design continues to override catalog defaults.
 
 The sample slides in `scripts/editorial-previews.mjs` use invented content (one subject for every layout) and are separate from the unchanged filled/empty stability fixtures. A sample names its layout and sets nothing else, so the preview shows what the layout and the theme give; FAQ samples pair questions with answers, and process samples show ordered actions. The photographs are small copies of pictures of `packages/photos`, written to `scripts/sample-photos/` by `node scripts/build-sample-photos.mjs` and committed.

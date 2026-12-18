@@ -322,19 +322,31 @@ test('reviewed observer source remains exact and B07 source binds actual worker 
   const alignInputWorker=Buffer.from(alignInputState);assert.equal(alignInputWorker.length,93931);assert.equal(digest(alignInputWorker),'7f9eed8c4b7030da7430af3b043e23a381539eaed93d836a7bd1c2397020f9ce');
   let alignInputInverse=alignInputState;for(const [prior,next]of [...alignInputEdits].reverse()){assert.equal(alignInputInverse.split(next).length-1,1);alignInputInverse=alignInputInverse.replace(next,prior);}
   assert.deepEqual(Buffer.from(alignInputInverse),surfaceInputWorker,'Eighteenth-stage inverse preserves all seventeen immutable earlier stages');
-  // Stage19 (owner-approved: the standing 0.38.0 reseal yes, relayed by the lead on 2026-12-16: reseal the pinned reference fixture for the title keys, opf#1690)
-  // admits the title-keys reference export, which differs from the stage-18 input only in the seventeen ppt/tags/opfLayout*.xml parts of agenda-beside, closing, comparison, cover, cover-split, cycle, dashboard, faq, list-beside, matrix, metrics-beside, numbers, process, section, section-picture, statement and vertical-process, each only in its OPF_LAYOUT_V1 record hash (the gallery layout records carry the title keys); its helper series names (Target 80, Floor -10) are unchanged. Nothing else in the worker changes.
-  const titleKeysInputEdits=[
+  // Stage19 (the release operator's order at FR-15's merge turn, 2026-12-16, under the standing 0.38.0 reseal yes, vetoable by the owner: reseal the pinned reference fixture for FR-15, anchors)
+  // admits the anchor reference export, which differs from the stage-18 input only in the 22 ppt/tags/opfLayout*.xml parts of agenda, agenda-beside, chart-beside, closing, code, cover, cover-split, image-beside, list-beside, logos, metrics, metrics-beside, numbers, pillars, quote, scorecard, section, section-picture, statement, team, three-column and two-column, each only in its OPF_LAYOUT_V1 record hash (FR-15 converted the gallery layout records' anchors to { y }); its helper series names (Target 80, Floor -10) are unchanged. Nothing else in the worker changes.
+  const anchorInputEdits=[
   [
     "if($SourceBytes -ne 137416 -or $SourceHash -cne '25d40205d0b635f1e89fb92ceaece9db2467dc6adfd9317668e3148b17d1ac73'",
-    "if($SourceBytes -ne 137409 -or $SourceHash -cne 'e4a946ce149412cff93005b4674ab6d468fbb155d9c8f4e308f06b6a3ed959fd'"
+    "if($SourceBytes -ne 137413 -or $SourceHash -cne 'ce5f720f5e873ef7a8cbb1071717e5e22b3a352f09e8688b55f571b3abeeb4d3'"
   ]
 ];
-  let titleKeysInputState=alignInputState;for(const [prior,next]of titleKeysInputEdits){assert.equal(titleKeysInputState.split(prior).length-1,1);titleKeysInputState=titleKeysInputState.replace(prior,next);}
-  const titleKeysInputWorker=Buffer.from(titleKeysInputState);assert.equal(titleKeysInputWorker.length,93931);assert.equal(digest(titleKeysInputWorker),'3b8b4992e507396b5c57567cd53105762a6b7cbdf1ebcc6aa8b895fc56e03879');
-  let titleKeysInputInverse=titleKeysInputState;for(const [prior,next]of [...titleKeysInputEdits].reverse()){assert.equal(titleKeysInputInverse.split(next).length-1,1);titleKeysInputInverse=titleKeysInputInverse.replace(next,prior);}
-  assert.deepEqual(Buffer.from(titleKeysInputInverse),alignInputWorker,'Nineteenth-stage inverse preserves all eighteen immutable earlier stages');
-  assert.deepEqual(readFileSync(new URL('../../'+worker,import.meta.url)),titleKeysInputWorker);
+  let anchorInputState=alignInputState;for(const [prior,next]of anchorInputEdits){assert.equal(anchorInputState.split(prior).length-1,1);anchorInputState=anchorInputState.replace(prior,next);}
+  const anchorInputWorker=Buffer.from(anchorInputState);assert.equal(anchorInputWorker.length,93931);assert.equal(digest(anchorInputWorker),'accfcdf2c2cbe792b2583572f7aad253f76d7a1bffebb71ffe3a825fe3f3830b');
+  let anchorInputInverse=anchorInputState;for(const [prior,next]of [...anchorInputEdits].reverse()){assert.equal(anchorInputInverse.split(next).length-1,1);anchorInputInverse=anchorInputInverse.replace(next,prior);}
+  assert.deepEqual(Buffer.from(anchorInputInverse),alignInputWorker,'Nineteenth-stage inverse preserves all eighteen immutable earlier stages');
+  // Stage20 (the release operator's order for LH-200's reseal, 2026-12-17, under the owner's standing re-record yes of 2026-12-08 for re-records that move only because gallery layout records changed: reseal the pinned reference fixture for LH-200, four new layout records)
+  // admits the LH-200 reference export, which differs from the stage-19 input only in the gallery's slide layouts: the four new layouts (Cover top, Cover middle, Chart under title, Section centered) with their relationships and OPF_LAYOUT_V1 tags, their registration (eight content-type overrides, four sldLayoutId entries and four master relationships), the renumbering of the 44 other layouts and their tags (the three slides keep their layouts by name), and the Cover split and Section picture layouts, whose title is PowerPoint's centered title over a subtitle placeholder (LH-200's opener rule for a record whose title region is placed by anchor.y beside media only); chart parts unchanged, compared part by part with the export of origin/main c43d5bab6, which reproduces the stage-19 input; its helper series names (Target 80, Floor -10) are unchanged. Nothing else in the worker changes.
+  const layoutInputEdits=[
+  [
+    "if($SourceBytes -ne 137413 -or $SourceHash -cne 'ce5f720f5e873ef7a8cbb1071717e5e22b3a352f09e8688b55f571b3abeeb4d3'",
+    "if($SourceBytes -ne 146424 -or $SourceHash -cne '89807fcd698a879aa109d713da02b9c484a856096368ff5167529a80ea66d084'"
+  ]
+];
+  let layoutInputState=anchorInputState;for(const [prior,next]of layoutInputEdits){assert.equal(layoutInputState.split(prior).length-1,1);layoutInputState=layoutInputState.replace(prior,next);}
+  const layoutInputWorker=Buffer.from(layoutInputState);assert.equal(layoutInputWorker.length,93931);assert.equal(digest(layoutInputWorker),'5f8f0f1c6bca6dbaad1a86bbf16eddf748311ac2b60eafac8c4b71df39db8b50');
+  let layoutInputInverse=layoutInputState;for(const [prior,next]of [...layoutInputEdits].reverse()){assert.equal(layoutInputInverse.split(next).length-1,1);layoutInputInverse=layoutInputInverse.replace(next,prior);}
+  assert.deepEqual(Buffer.from(layoutInputInverse),anchorInputWorker,'Twentieth-stage inverse preserves all nineteen immutable earlier stages');
+  assert.deepEqual(readFileSync(new URL('../../'+worker,import.meta.url)),layoutInputWorker);
   for(const name of ['packages/pptx/test/native-process.ps1','scripts/native-acceptance/reference-chart-worker.ps1'])assert.deepEqual(readFileSync(new URL('../../'+name,import.meta.url)),execFileSync('git',['show','562a04c83f0407a2c395f6a55172b1d8120bd881:'+name],{cwd:root}));
   const runner=readFileSync(new URL('./run-b07-current-profile.ps1',import.meta.url),'utf8');
   assert.ok(runner.indexOf('if(-not $RunOffice)')<runner.indexOf('$checked=& $node $validator verify-postflight'));

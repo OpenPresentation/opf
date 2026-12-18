@@ -37,17 +37,20 @@ const plotExtent = (svg) => {
 };
 
 // 1. Decks without the fields are byte-identical to the same chart with inert option values.
+// 0.38: a stock chart needs its four value columns (open, high, low, close).
+const stockData = { columns: ['Week', 'Open', 'High', 'Low', 'Close'], rows: [['W1', 20, 24, 18, 23], ['W2', 23, 25, 19, 20], ['W3', 20, 27, 19, 26]] };
 for (const id of Object.keys(CHART_TYPES)) {
-  const plain = toSvg(deck({ type: id }), 1, { trace: true });
-  assert.equal(toSvg(deck({ type: id, axisTitles: {} }), 1, { trace: true }), plain, `${id}: empty axisTitles change nothing`);
+  const own = id === 'stock' ? { data: stockData } : {};
+  const plain = toSvg(deck({ type: id, ...own }), 1, { trace: true });
+  assert.equal(toSvg(deck({ type: id, ...own, axisTitles: {} }), 1, { trace: true }), plain, `${id}: empty axisTitles change nothing`);
   // dataLabels false is inert except where a construct labels its marks by default (funnel, treemap), asserted below, and on the LH-03
   // small charts, which label their values by default (the deck sets it on those types here: a chart without it is compared).
-  const unset = toSvg({ ...deck({ type: id }), slides: [{ title: 'Chart', chart: { type: id, data } }] }, 1, { trace: true });
-  if (!['funnel', 'treemap', ...SMALL_TYPES].includes(id)) assert.equal(unset, plain, `${id}: dataLabels false changes nothing`);
+  const unset = toSvg({ ...deck({ type: id }), slides: [{ title: 'Chart', chart: { type: id, data: own.data ?? data } }] }, 1, { trace: true });
+  if (!['funnel', 'treemap', 'sunburst', ...SMALL_TYPES].includes(id)) assert.equal(unset, plain, `${id}: dataLabels false changes nothing`);
   assert.doesNotMatch(plain, /axisTitles|dataLabels/, `${id}: no option paths in a plain chart`);
 }
-// ... and a funnel or treemap keeps its default labels unless dataLabels says otherwise.
-for (const type of ['funnel', 'treemap']) {
+// ... and a funnel, treemap or sunburst keeps its default labels unless dataLabels says otherwise.
+for (const type of ['funnel', 'treemap', 'sunburst']) {
   const plain = render({ type });
   const none = render({ type, dataLabels: false });
   const withValues = render({ type, dataLabels: { content: ['value'] } });

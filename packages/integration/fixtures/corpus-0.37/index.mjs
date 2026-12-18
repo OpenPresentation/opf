@@ -7,7 +7,7 @@
 //
 // OPF 0.38: the files are historical input, and every consumer reads a deck as a user upgrading would, after the safe fixes of
 // `opf fix` (core's `fix`, the repair checks only, with the catalogs the CLI registers). That one path moves the renamed keys
-// (move-to-title, the rename table), refreshes the stale embedded copies of gallery records (use-current-record) and keeps the
+// (move-to-title, the rename table), writes FR-15's 0.37 anchor strings { y } (embedded layout records included), refreshes the stale embedded copies of gallery records (use-current-record) and keeps the
 // 0.37 drawing where the title-keys decision changed the order (decisions.md, "Title keys": one order for every design key, slide >
 // layout record > deck > theme; keep-design-keys writes the deck's value on the slides whose record now sets the key, for a deck that
 // carries a key only 0.37 wrote, the marker-only rule). A deck read without the fixes draws in the new order:

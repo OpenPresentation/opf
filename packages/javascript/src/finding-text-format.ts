@@ -119,6 +119,19 @@ const captionUnsupportedPayload: RuleText = (finding) => {
   };
 };
 
+const chipUnsupportedPayload: RuleText = (finding) => {
+  const type = text(params(finding).type) ?? match(finding.message, /; this payload is '(.+?)'/)?.[1];
+  return {
+    message: `${code("chip")} styles the icon chips of a list, a metric or a group; this block is ${type ? kindPhrase(type) : "none of them"}.`,
+    next: `remove ${code("chip")}, or put it on the list, metric or group whose icons it styles (a shape's icon takes ${code("iconColor")}).`,
+  };
+};
+
+const chipUnused: RuleText = () => ({
+  message: `This ${code("chip")} styles no icon: nothing under it has an ${code("icon")}.`,
+  next: `add ${code("icon")} to the entries, the metric or the group it should style, or remove the chip.`,
+});
+
 const imageOptionUnsupportedPayload: RuleText = (finding) => {
   const field = text(params(finding).field) ?? match(finding.message, /^(\w+) is only valid on an image (?:payload|or shape block)/)?.[1];
   const type = text(params(finding).type) ?? match(finding.message, /; this payload is '(.+?)'/)?.[1];
@@ -348,6 +361,11 @@ const chartMappingUnknownColumn: RuleText = (finding) => {
   };
 };
 
+const chartStockSeries: RuleText = (finding) => finding.message.startsWith("a stock chart needs four value columns") ? {
+  message: "A stock chart needs four value columns, open, high, low and close in that order, so no candlestick is drawn.",
+  next: "add the missing columns, or name the four in `mapping.series`.",
+} : undefined;
+
 const chartReferenceAxisUnavailable: RuleText = () => ({
   message: "This reference uses a secondary value axis that the chart does not have.",
   next: "use the value axis, or put a line series on a combo chart's secondary axis.",
@@ -546,8 +564,8 @@ const variableReferenceUnknown: RuleText = (finding, _context, helpers) => {
   };
 };
 
-// The names a run `color` may take besides a hex color and a `var:` reference (the color scheme's slots and roles).
-const SCHEME_COLORS = ["accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "dark1", "dark2", "light1", "light2", "hyperlink", "followedHyperlink", "primary", "secondary", "accent", "background", "surface", "surfaceAlt", "text", "textSecondary"];
+// The names a run `color` may take besides a hex color and a `var:` reference (the color scheme's slots, roles and named colors).
+const SCHEME_COLORS = ["accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "dark1", "dark2", "light1", "light2", "hyperlink", "followedHyperlink", "primary", "secondary", "accent", "background", "surface", "surfaceAlt", "text", "textSecondary", "good", "bad", "neutral", "highlight", "muted"];
 
 const runColorUnrecognized: RuleText = (finding, _context, helpers) => {
   const value = text(params(finding).color) ?? match(finding.message, /^run color '(.+?)' is not/)?.[1] ?? text(helpers.valueAt(helpers.segments));
@@ -582,6 +600,24 @@ const numberingStartIgnored: RuleText = (_finding, _context, helpers) => {
     next: `add ${code("numbering")} to the list, or remove ${code("start")}.`,
   };
 };
+
+// FR-15: an anchor, distribute or tracks that has no effect where it is written; each names the key that would work.
+const anchorIgnored: RuleText = (finding) => {
+  const which = params(finding).case;
+  if (which === "placement") return { message: `${code("anchor")} has no effect on a picture with ${code("placement")}, which bleeds it to a slide edge outside the cells.`, next: `remove ${code("placement")} to place the picture in its cell, or remove ${code("anchor")}.` };
+  // Found by composition (anchor.x on a block that keeps its cell's width, anchor.y on one that fills its height, a shape whose box fills its
+  // cell, a block that shares a region): the message names the block, its first sentence says what is ignored and the rest what to do.
+  const [first, ...rest] = finding.message.split(/(?<=\.) /u);
+  const next = rest.join(" ");
+  return { message: first ?? finding.message, next: next ? `${next.charAt(0).toLowerCase()}${next.slice(1)}` : `remove the anchor, or give the block a cell of its own.` };
+};
+const distributeIgnored: RuleText = (finding) => params(finding).case === "weights"
+  ? { message: `${code("distribute")} has no effect in a column with ${code("weights")}: the weights set the heights.`, next: `remove ${code("weights")} to let ${code("distribute")} place the height left over, or remove ${code("distribute")}.` }
+  : { message: `${code("distribute")} has no effect in a grid of several rows and columns: the grid keeps its cells.`, next: `use ${code("mode: column")} or ${code("mode: row")} to distribute the blocks, or remove ${code("distribute")}.` };
+const tracksIgnored: RuleText = () => ({
+  message: `${code("tracks: shared")} has no effect without child groups: it lines up the blocks of groups side by side.`,
+  next: `put each card's blocks in a group (a block with ${code("blocks")}), or remove ${code("tracks")}.`,
+});
 
 const slideSizeOutOfRange: RuleText = (finding) => {
   const { widthInches, heightInches } = params(finding);
@@ -870,6 +906,7 @@ export const FORMAT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/cite-unsupported-location": citeUnsupportedLocation,
   "opf/caption-unsupported-payload": captionUnsupportedPayload,
   "opf/image-option-unsupported-payload": imageOptionUnsupportedPayload,
+  "opf/chip-unsupported-payload": chipUnsupportedPayload,
   "opf/image-placement-invalid": imagePlacementInvalid,
   "opf/align-unsupported-payload": alignUnsupportedPayload,
   "opf/run-align-ignored": runAlignIgnored,
@@ -890,6 +927,7 @@ export const FORMAT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/dataset-field-unknown": datasetFieldUnknown,
   "opf/data-column-duplicate": dataColumnDuplicate,
   "opf/chart-mapping-unknown-column": chartMappingUnknownColumn,
+  "opf/chart-stock-series": chartStockSeries,
   "opf/chart-reference-axis-unavailable": chartReferenceAxisUnavailable,
   "opf/chart-reference-unsupported-type": chartReferenceUnsupportedType,
   "opf/number-format-invalid": numberFormatInvalid,
@@ -902,6 +940,9 @@ export const FORMAT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/variable-unfilled": variableUnfilled,
   "opf/run-color-unrecognized": runColorUnrecognized,
   "opf/numbering-start-ignored": numberingStartIgnored,
+  "opf/anchor-ignored": anchorIgnored,
+  "opf/distribute-ignored": distributeIgnored,
+  "opf/tracks-ignored": tracksIgnored,
   "opf/slide-size-out-of-range": slideSizeOutOfRange,
   "opf/undeclared-catalog": undeclaredCatalog,
   "opf/asset-reference": assetReference,
@@ -913,6 +954,7 @@ export const FORMAT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/catalog-record-not-in-source": catalogRecordNotInSource,
   "opf/unused-reference": unusedReference,
   "opf/unused-dataset": unusedDataset,
+  "opf/chip-unused": chipUnused,
   "opf/icon-unknown": iconUnknown,
   "opf/icon-invalid": iconInvalid,
   "opf/unknown-beat": unknownBeat,

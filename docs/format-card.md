@@ -42,7 +42,7 @@ Payload notes: chart (never the Chart.js `categories`/`series`/`labels`/`dataset
 Every content color field (`TextRun.color`, table cell `style.fill` / `style.color`, cell border `color`) accepts four forms:
 
 - Literal hex: `"#0F172A"`, `"#B42318CC"`.
-- A color-scheme name, resolved through the effective scheme: slots `accent1`–`accent6`, `dark1`, `dark2`, `light1`, `light2`, `hyperlink`, `followedHyperlink`, or roles `primary`, `secondary`, `accent`, `background`, `surface`, `surfaceAlt`, `text`, `textSecondary`.
+- A color-scheme name, resolved through the effective scheme: slots `accent1`–`accent6`, `dark1`, `dark2`, `light1`, `light2`, `hyperlink`, `followedHyperlink`, or roles `primary`, `secondary`, `accent`, `background`, `surface`, `surfaceAlt`, `text`, `textSecondary`, or the named colors `good`, `bad`, `neutral`, `highlight`, `muted` (a scheme sets each to a hex or a slot or role; defaults `accent5`, `accent4`, `accent6`, `accent1`, and for `muted` a quiet tint of the text color through the color map).
 - A color made lighter or darker: `{ "color": "accent1", "lighten": 0.4 }` or `{ "color": "#1E40AF", "darken": 0.25 }`.
 - A variable reference `var:<id>` into the top-level map: `"variables": { "risk": "#B42318" }` (or `{ "type": "color", "value": "#B42318", "description": "..." }`).
 

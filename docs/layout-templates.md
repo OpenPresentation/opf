@@ -10,7 +10,7 @@ A layout record (`https://openpresentation.org/schema/opf-layout/v2`) is an ordi
 and a deck's own layouts are records of this one schema; a custom layout is embedded under `catalogs.custom.layouts` (or
 a named catalog group) and referenced by id like any other. This page is the reference for what core implements.
 
-> The 44 built-in templates come from the matching `@openpresentation/gallery` package. Core and Gallery 5 use the region
+> The 48 built-in templates come from the matching `@openpresentation/gallery` package. Core and Gallery 5 use the region
 > lists documented below; Gallery 4 and earlier used a grid of area names (`areas`). Use coordinated core and Gallery
 > versions. V1 layout records, including `placeholders` and placeholder groups, remain unsupported; there are no aliases or
 > migration API.
@@ -25,7 +25,7 @@ A story on the left and the evidence beside it, a third of the width:
   "id": "story-and-evidence",
   "name": "Story and evidence",
   "direction": "row",
-  "anchor": "middle",
+  "anchor": { "y": "middle" },
   "regions": [
     { "name": "main",  "size": 2, "accepts": ["text"] },
     { "name": "aside", "size": 1, "accepts": ["metric"] }
@@ -34,7 +34,7 @@ A story on the left and the evidence beside it, a third of the width:
 ```
 
 Read it left to right, because the record's `direction` is `row`: `main` first, then `aside`, and `main` is twice as wide.
-`anchor: "middle"` is written once and applies to both regions. A block targets a region by name (`"region": "aside"`),
+`anchor: { "y": "middle" }` is written once and applies to both regions. A block targets a region by name (`"region": "aside"`),
 and a slide's blocks otherwise bind to regions by kind, role and the order of the list.
 
 A layout with a title and a row of two regions, the most common shape of the built-ins, nests one split:
@@ -53,7 +53,7 @@ A layout with a title and a row of two regions, the most common shape of the bui
 ```
 
 The record's `direction` is omitted, so it is `column`: the title on top, then one entry, a split whose own `direction` is
-`row`. A split has no name; it is a place to put regions the other way. Splits nest up to three levels, so a record can
+`row`. A split has no name; it is a place to put regions the other way. Region lists nest at most four levels: the record's own list is level 1, so splits nest at most three deep. A record can
 describe any layout made of full-width and full-height cuts (a guillotine partition), which is every built-in layout.
 
 `hero` nests the other way, with sizes: a row of a text column (the title, the lead and the body) and a
@@ -78,7 +78,7 @@ picture two thirds as wide, bled to the slide's edges. A heading region may sit 
 | --- | --- |
 | `direction` | `row` (side by side, left to right in reading order) or `column` (stacked, top to bottom). Default `column`. |
 | `regions` | 1 to 12 entries in reading order, each a region or a split. |
-| `anchor` | Vertical position of the content of every body region under the record (or split) that does not set its own. Inherited by body regions only, never by `title` or `subtitle`. Exception: on a column record whose entries are all `auto`, it places the whole stack (see Choosing an anchor). |
+| `anchor` | Where the content of every body region under the record (or split) that does not set its own sits: `{ "x": start | center | end | stretch, "y": top | middle | bottom | stretch }` (OPF 0.38; `opf fix` rewrites the former string `"middle"` as `{ "y": "middle" }`). `y` places the content up and down (`stretch` reads as `top`); `x` places a picture shown whole, a video and an embed side to side. Each direction is inherited on its own, by body regions only, never by `title` or `subtitle`. Exception: on a column record whose entries are all `auto`, it places the whole stack (see Choosing an anchor). |
 | `overflowRegion` | Where content no region accepts goes. Omitted: the first `primary` region that is not a single-block region (`max: 1`). |
 | `design` | The layout's design defaults (below). |
 | `composition` | Only `gap`, `padding`, `minFontSizePx` and `overflow`, with their 0.18 meaning. |
@@ -124,7 +124,7 @@ lists the 0.34 names of the built-ins.
 | `bleed` | boolean: outer edges on the content box reach the slide edge; never a card | `false` |
 | `metrics` | `stack` (value, unit, label and the rest as one block at the anchor) or `tile` (LH-68: each metric fills its cell, label first as an eyebrow, description, delta and trend at the cell's foot, start-aligned; SCO-1: the value asks for 0.4 of the cell's height between 76 and 228 px and stands in the middle of the room between the label and the row's tallest foot, so the values of a row share one line and no tile has an empty middle; the gallery `scorecard` uses it) | `stack` |
 | `arrangement` | What the region draws its content as. A sequence: `steps` or `numbered` (LH-07: the region lists the steps of a sequence, drawn under numbered badges joined by a connector, see [Step sequences](#step-sequences-lh-07); the gallery `process` uses `steps`, `agenda` uses `numbered`). A diagram of the region's lone list of one level: `pyramid`, `inverted-pyramid`, `matrix`, `cycle`, `chevrons`, `process`, `vertical-process`, `org-chart`, `hierarchy` or `venn` (SH-09, SH-18: `pyramid`, `matrix` and `cycle` draw as PowerPoint's Basic Pyramid, Basic Matrix or Basic Cycle geometry, exported as live SmartArt where PowerPoint draws it as the preview does, or as OPF's own design of the arrangement where PowerPoint's does not hold the entries; a matrix of other than four entries draws cards; see [Pyramids, matrices and live SmartArt](smartart.md); the gallery `pyramid`, `matrix` and `cycle` use them; SH-24: `inverted-pyramid` is the pyramid upside down, the widest level first and the tip at the bottom, the entries in their authored top-to-bottom order, exported as editable native shapes until a live SmartArt domain is measured (the gallery `inverted-pyramid`); SH-17: `chevrons` draws the list as PowerPoint's Basic Chevron Process, `process` as its Basic Process (boxes with arrows) and `vertical-process` as its Vertical Process, or OPF's own rows or columns of them, used by the gallery `chevrons` and `vertical-process` layouts (and by `process` for a short list of its `steps` region); SH-21: `org-chart` and `hierarchy` preserve a single-root tree through list-entry `level` (an org chart also places an entry with `assistant: true` beside the line below its manager), and `venn` holds one to seven flat set labels (and a last entry with `overlap: true` that labels their common overlap); malformed trees or labels that do not fit keep the complete list with a finding). One value per region: a region is a sequence or a diagram, never both | none |
-| `anchor` | `top`, `middle`, `bottom` | inherited from the nearest split or the record, else `top` |
+| `anchor` | `{ "x"?: start, center, end, stretch; "y"?: top, middle, bottom, stretch }` | each direction inherited from the nearest split or the record, else `y` `top` and `x` the middle |
 | `empty` | `collapse`, `keep` | `collapse` |
 
 A region that accepts `video` also accepts `embed` (FR-08): core states the implication once (`IMPLIED_REGION_KINDS`, read through `kindAccepted`, which `regionAccepts`, the validator and the editor use), so no default layout lists `embed`. A record may list `embed` itself.
@@ -142,15 +142,14 @@ anchor never moves the title: it stays in its own heading region. Anchoring does
 
 #### Display headings (LH-130)
 
-A heading region takes its own `anchor`, which places the heading group (tag, title and subtitle) in a sized area: `middle`
+A heading region takes its own `anchor: { "y" }`, which places the heading group (tag, title and subtitle) in a sized area: `middle`
 (the default) centers it, `bottom` sets it at the foot of the area and `top` at its top. An `auto` area is as tall as the
-group, so its anchor changes nothing. The `title` region also takes `rule: true`: a slide whose headings are its message
-(no primary region holds a block and nothing sits below the grid) and that has a title but no tag draws a short
-accent rule, 80 by 5 px at a 720 px short edge, half a gap above the title at its start edge (the right in a right-to-left
+group, so its anchor changes nothing. A record's `design.title.rule: "above"` (OPF 0.38; 0.37 wrote `rule: true` on the title
+region) draws the title's accent rule: a slide whose headings are its message (no primary region holds a block and nothing sits
+below the grid) and that has a title but no tag draws a short accent rule, 80 by 5 px at a 720 px short edge, half a gap above the title at its start edge (the right in a right-to-left
 title). A tag is the group's eyebrow and takes the rule's place. Both engines fill it in the tag's color: the primary, or the
 text color where the primary is under 4.5:1 on the slide (`SlideComposition.titleRule`; the PPTX export writes a native
-rectangle tagged `OPF_TITLE_RULE_V1`, which import consumes as the layout's drawing). OPF 0.38: the rule is the record's
-`design.title.rule: "above"`, the 0.37 title region's `rule: true`. The gallery `cover` and `section` use
+rectangle tagged `OPF_TITLE_RULE_V1`, which import consumes as the layout's drawing). The gallery `cover` and `section` use
 both, at the start edge (the default alignment), so a display title sits low at the start edge as Claude
 Design sets it, with the section's tag ("Part 1") as its eyebrow.
 
@@ -158,7 +157,7 @@ Over a picture background the group goes where the measured picture is calm unde
 [text on a picture](image-treatments.md#text-on-a-picture)); in a run that measured nothing, a `bottom` group is centered as
 before LH-130, keeping its start alignment, rule and eyebrow. Plain and variant backgrounds keep the low anchor.
 
-LH-155: the gallery `closing` takes the same treatment as a stacked record: its all-`auto` column has `anchor: "bottom"`, so the stack (the title
+LH-155: the gallery `closing` takes the same treatment as a stacked record: its all-`auto` column has `anchor: { "y": "bottom" }`, so the stack (the title
 under the accent rule, then the contact lines) stands at the foot of the content box at the start edge, as Claude Design sets a closing. The
 rule rides on the title (the record's `design.title.rule`) and is a guarded rule (`title-rule`): where the stack has no room to spare, so that the rule
 would set the contact lines smaller, the slide has no rule. Over a picture background the low stack is placed by the same scores as a
@@ -181,7 +180,7 @@ the whole stack, headings included, in the content box's leftover height: `middl
 the title alone.
 
 ```json
-{ "id": "closing", "direction": "column", "anchor": "middle",
+{ "id": "closing", "direction": "column", "anchor": { "y": "middle" },
   "regions": [ { "name": "title" }, { "name": "body", "size": "auto", "accepts": ["text", "list", "image"], "flow": "auto" } ] }
 ```
 
@@ -235,7 +234,7 @@ block's own, or `auto` that resolves to contain: LH-104, the `image` layout's de
 anchor down the cell, so a landscape picture beside text starts on the text's first line instead of floating in the middle of
 a tall cell. A video draws in a 16:9 frame, the largest that fits its cell, placed the same way. A frame the block shapes with
 `aspectRatio` or a circle stays centered, and `cover` and `stretch` fill the cell. `image-beside` and `logos` write
-`anchor: "middle"` on their media regions to keep their centered look.
+`anchor: { "y": "middle" }` on their media regions to keep their centered look. A region's `anchor.x` places such a picture, a video or an embed side to side (`start`, `center`, `end`; without it the picture is centered).
 
 ### Second treatments (DD-09)
 
@@ -243,16 +242,32 @@ Six gallery records give a second way to draw a slide the catalog already had. T
 
 | Record | What it is | How the record says it |
 | --- | --- | --- |
-| `cover-split` | A picture that fills one side to the slide edges; the title in the middle of the solid side | A row of `title` (size 5, `anchor: "middle"`, `rule: true`) and a bled `media` region (size 4), drawn mirrored (`design.mirror`) on the `brand` variant, so the picture is at the start |
-| `section-picture` | A section divider with a picture beside its low title | A row of `title` (size 3, `anchor: "bottom"`, `rule: true`) and a bled `media` region (size 2) on `accent1`, as `section` sets its title |
+| `cover-split` | A picture that fills one side to the slide edges; the title in the middle of the solid side | A row of `title` (size 5, `anchor: { "y": "middle" }`) with `design.title.rule: "above"` and a bled `media` region (size 4), drawn mirrored (`design.mirror`) on the `brand` variant, so the picture is at the start |
+| `section-picture` | A section divider with a picture beside its low title | A row of `title` (size 3, `anchor: { "y": "bottom" }`) with `design.title.rule: "above"` and a bled `media` region (size 2) on `accent1`, as `section` sets its title |
 | `agenda-beside` | A short numbered agenda on a plain side, a picture on the other | A row of a column split (size 3: `title` over a `numbered` `body`, middle-anchored) and a bled `media` region (size 2) |
-| `list-beside` | The heading and its one line in the middle of a start column; the list as ruled rows beside it | A row of `title` (size 3) and `body` (size 5, `flow: "column"`, `anchor: "middle"`) with `design.listStyle: "rows"`: a title column of three eighths, narrower than `titlePosition: "start"` gives (two fifths) |
+| `list-beside` | The heading and its one line in the middle of a start column; the list as ruled rows beside it | A row of `title` (size 3) and `body` (size 5, `flow: "column"`, `anchor: { "y": "middle" }`) with `design.listStyle: "rows"`: a title column of three eighths, narrower than `title.position: "start"` gives (two fifths) |
 | `metrics-beside` | The same start column beside two to four numbers, one under another | The same row with a `body` that accepts metrics and stacks them (`flow: "column"`) |
-| `numbers` | Three or four bare numerals in one row under the heading and its accent rule | A column of `title` (`rule: true`) and a `supporting` `body` (`flow: "row"`, `max: 4`, the record's `overflowRegion`): the numerals support the heading, so the heading keeps its rule |
+| `numbers` | Three or four bare numerals in one row under the heading and its accent rule | A column of `title` (with `design.title.rule: "above"`) and a `supporting` `body` (`flow: "row"`, `max: 4`, the record's `overflowRegion`): the numerals support the heading, so the heading keeps its rule |
 
 In the three picture records the picture region collapses on a slide without a picture and the text takes the whole slide. A row of
 three numbers does not fit a column of five eighths at the metric size without breaking a figure of five or more characters, which
 is why `metrics-beside` stacks its numbers; use `numbers` or `metrics` for a row.
+
+### Heading placement records (LH-200)
+
+Four gallery records place the headings where designed decks often put them. They are records only, made from the keys above:
+
+| Record | What it is | How the record says it |
+| --- | --- | --- |
+| `section-centered` | A section divider with its title (and tag or subtitle) centered in the middle of the slide, with no rule | One `title` region (size 1, `anchor: { "y": "middle" }`, no rule) with `design.title.align` and `design.align` `center` on `accent1` |
+| `cover-top` | The cover with its title and subtitle at the top of the slide | `cover` with `anchor: { "y": "top" }` on its `title` region: the rule above the title, an optional bled picture beside it |
+| `cover-middle` | The cover with its title and subtitle in the middle of the slide | `cover` with `anchor: { "y": "middle" }` on its `title` region |
+| `chart-under-title` | The title over the chart's column only, with the takeaway in a column of its own beside both | A row of a column split (size 3: `title` over a `body` that holds one chart or diagram) and an `aside` (size 2, `supporting`, `flow: "column"`, `anchor: { "y": "middle" }`), the regions of `chart-beside` |
+
+`section-centered` is the one display layout that centers its title: the break itself is the message, as on a statement.
+`cover`, `cover-top` and `cover-middle` differ only in the `anchor` of the `title` region, so a deck can move its cover's headings
+without changing anything else; without a picture the title takes the whole slide in each. `chart-under-title` gives the
+supporting column the full height of the slide, where `chart-beside` sets it under a title that spans both columns.
 
 ### Validation
 
@@ -260,7 +275,7 @@ The schema checks types, enums and ranges; an embedded record that fails it is `
 
 | Rule | Severity | Raised for |
 | --- | --- | --- |
-| `opf/layout-template` | error | A `regions` list that is not 1 to 12 entries; an entry that is neither a region nor a split; a bad `direction` or `size`; `auto` outside a column; splits nested more than three levels (the record's own list is level 1); regions that compile to a grid over 12 x 12. |
+| `opf/layout-template` | error | A `regions` list that is not 1 to 12 entries; an entry that is neither a region nor a split; a bad `direction` or `size`; `auto` outside a column; lists nested too deep; regions that compile to a grid over 12 x 12. Region lists nest at most four levels: the record's own list is level 1, so splits nest at most three deep. |
 | `opf/layout-region` | error | A name used twice; a reserved region name; a heading region with content rules; a `subtitle` without a `title`; a region that accepts no kind; an `overflowRegion` that is not a body region. |
 
 A size outside 0 to 100 (or `"auto"`) is reported by `opf/layout-template` at the exact path of the size (`/catalogs/custom/layouts/x/regions/1/size`), in place of the schema's union error one level up. `opf validate` reports every one of these as a finding and exits 1; `opf convert` and the renderer's `toSvg` refuse a document whose embedded layout record has one (`invalid-document` and `invalid-opf`, with the same findings) instead of failing in composition. `composeSlide` itself refuses such a record (`OPFLayoutTemplateError`). `layoutTemplate(record)` parses, checks and compiles a record
@@ -779,4 +794,4 @@ reaches the slide edge as on a slide; `false` gives its cell inside the content 
 0.19 breaks layouts: there is no migration path. A layout id of the 0.18 default catalog that 0.19 does not have is an
 unknown layout like any other (`opf/unresolved-reference`: the slide composes automatically and a strict export fails).
 Six 0.18 ids are also 0.19 built-ins and resolve to them: `agenda`, `comparison`, `dashboard`, `faq`, `timeline` and
-`two-column`. The release notes list the built-ins (44 since DD-09).
+`two-column`. The release notes list the built-ins (48 since LH-200).

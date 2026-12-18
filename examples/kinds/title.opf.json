@@ -70,7 +70,9 @@
             {
               "name": "title",
               "size": 5,
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             },
             {
               "name": "media",
@@ -107,7 +109,9 @@
           "regions": [
             {
               "name": "title",
-              "anchor": "bottom"
+              "anchor": {
+                "y": "bottom"
+              }
             },
             {
               "name": "media",

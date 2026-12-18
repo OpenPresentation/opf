@@ -15,10 +15,11 @@ const subtitle = (result) => result.items.find((item) => item.field === 'subtitl
 const list = { items: ['North grew twelve percent this year', 'South grew nine percent this year', 'East held its share all year'] };
 const deck = (slides, extra = {}) => ({ name: 'Title keys', language: 'en-US', ...extra, slides });
 const layout = (id, design) => ({ ...gallery.layouts[id], design: { ...gallery.layouts[id].design, ...design } });
-const OPENERS = ['cover', 'cover-split', 'section', 'section-picture', 'closing', 'statement'];
+// LH-200 added cover-top, cover-middle and section-centered, openers too.
+const OPENERS = ['cover', 'cover-top', 'cover-middle', 'cover-split', 'section', 'section-centered', 'section-picture', 'closing', 'statement'];
 const compose = (slide, options = {}) => composeSlide(slide, { slideIndex: 0, ...(slide.layout && gallery.layouts[slide.layout] ? { layout: gallery.layouts[slide.layout] } : {}), ...options });
 
-test('an opener is declared by its layout record: the six gallery openers say opener: true, every other gallery record does not', () => {
+test('an opener is declared by its layout record: the nine gallery openers say opener: true, every other gallery record does not', () => {
   const declared = Object.entries(gallery.layouts).filter(([, record]) => record.opener === true).map(([id]) => id).sort();
   assert.deepEqual(declared, [...OPENERS].sort());
   for (const id of OPENERS) assert.equal(isOpenerLayout(gallery.layouts[id]), true, id);

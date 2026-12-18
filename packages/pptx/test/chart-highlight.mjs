@@ -138,7 +138,8 @@ for (const type of ['pie', 'doughnut']) {
   assert.deepEqual(points(s).map(point => [point.idx, point.fill]), [[0, ACCENT]], 'South: Q1 only');
 }
 
-// 7. Area, scatter and radar: series colours (scatter and radar markers too); a category highlight is dropped with a diagnostic.
+// 7. Area, scatter and radar: series colours (scatter and radar markers too); a category highlight is dropped with a diagnostic, except on a
+// scatter (0.38), whose categories are its point names: the named point takes an accent marker in the muted series.
 for (const [type, source] of [['area', data], ['scatter', scatterData], ['radar', data], ['filled-radar', data]]) {
   const {classic, diagnostics} = await exportDeck({type, data: source, highlight: {series: [source.columns.at(-1)], categories: [source.rows[1][0]]}});
   const all = seriesOf(classic);
@@ -146,6 +147,11 @@ for (const [type, source] of [['area', data], ['scatter', scatterData], ['radar'
   for (const other of all.slice(0, -1)) assert.match(seriesFill(other), /^<a:srgbClr/, `${type}: the others are muted`);
   assert.equal(points(all.at(-1)).length, 0, `${type}: no per-point fills`);
   if (type !== 'area') assert.match(all.at(-1).match(/<c:marker>[\s\S]*?<\/c:marker>/)[0], /<a:schemeClr val="accent1"\/>/, `${type}: the marker follows the series`);
+  if (type === 'scatter') {
+    assert.deepEqual(diagnostics.filter(d => d.code === 'chart-option-adapted').map(d => d.option), [], 'scatter: categories are supported');
+    for (const other of all.slice(0, -1)) assert.deepEqual(points(other).map(point => [point.idx, point.fill]), [[1, ACCENT]], 'scatter: the named point is the accent in a muted series');
+    continue;
+  }
   assert.deepEqual(diagnostics.filter(d => d.code === 'chart-option-adapted').map(d => d.option), ['highlight.categories'], `${type}: categories are not supported`);
 }
 

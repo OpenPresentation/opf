@@ -27,6 +27,13 @@ function drawn(deck) {
 	return { cards: blocks.map((item) => Boolean(item.frameBox)), fit: picture?.image?.fit };
 }
 
+/** FR-15's region anchor, a value change the rename table does not make: a 0.37 "bottom" is { y: "bottom" } (opf fix: use-anchor-y). */
+function anchorsY(value, inRegions = false) {
+	if (Array.isArray(value)) return value.map((item) => anchorsY(item, inRegions));
+	if (!value || typeof value !== "object") return value;
+	return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, inRegions && key === "anchor" && typeof child === "string" ? { y: child } : anchorsY(child, key === "regions")]));
+}
+
 test("a 0.37 corpus deck read without the safe fixes is refused, and with only the renames draws in the new order", () => {
 	const raw = rawFrozenDeck(file);
 	assert.equal(raw.design.surface, "card");
@@ -37,8 +44,9 @@ test("a 0.37 corpus deck read without the safe fixes is refused, and with only t
 	const report = validate(raw, { catalogs });
 	assert.equal(report.valid, false);
 	assert.ok(report.findings.some((finding) => finding.severity === "error" && finding.path === "/design/titleAlignment"));
-	// With only the renamed keys moved (the rename table, as the PowerPoint importer reads a stored record), the embedded records win.
-	const renamed = drawn(renameRecordKeys(raw));
+	// With only the renamed keys moved (the rename table, as the PowerPoint importer reads a stored record) and FR-15's region anchors
+	// written { y }, the embedded records win.
+	const renamed = drawn(anchorsY(renameRecordKeys(raw)));
 	assert.equal(renamed.cards.length, 3);
 	assert.ok(!renamed.cards.some(Boolean), "the embedded dashboard's surface none beats the deck's card: no cards");
 	assert.equal(renamed.fit, "contain", "the embedded image's imageFit auto beats the deck's cover: the picture is contained");

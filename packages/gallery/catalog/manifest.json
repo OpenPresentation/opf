@@ -19,20 +19,20 @@
     },
     "chart-types": {
       "mode": "mirror",
-      "records": 28,
-      "contentSha256": "e0f9ac80d112d9561dae1149991379c7bddffca7d0de3dbbf473a4c71b9caab8",
+      "records": 33,
+      "contentSha256": "fdadc47bcb98bf37667cc8a21f34646a9338eee5acac4445b0b885e650568ae9",
       "gallery": {
-        "records": 28,
-        "contentSha256": "e0f9ac80d112d9561dae1149991379c7bddffca7d0de3dbbf473a4c71b9caab8"
+        "records": 33,
+        "contentSha256": "fdadc47bcb98bf37667cc8a21f34646a9338eee5acac4445b0b885e650568ae9"
       }
     },
     "color-schemes": {
       "mode": "mirror",
       "records": 16,
-      "contentSha256": "90cfeb3d3a6d23a496805dc12dde94f0570b832109693ba39cfa1221dbe5747f",
+      "contentSha256": "563eb4b05013fb45dd240b1544edff0b40f2d5c1433c8ee8b7920a034d2f83c9",
       "gallery": {
         "records": 16,
-        "contentSha256": "90cfeb3d3a6d23a496805dc12dde94f0570b832109693ba39cfa1221dbe5747f"
+        "contentSha256": "563eb4b05013fb45dd240b1544edff0b40f2d5c1433c8ee8b7920a034d2f83c9"
       }
     },
     "font-schemes": {
@@ -64,11 +64,11 @@
     },
     "layouts": {
       "mode": "mirror",
-      "records": 44,
-      "contentSha256": "b234ce6c3eda7337038ce3489ee49004fdbd3f0d33770ff33527ef40fed946db",
+      "records": 48,
+      "contentSha256": "9c68cdfd6221e36f60bd6a283c256211edb0190cbaa242e011f0429468633928",
       "gallery": {
-        "records": 44,
-        "contentSha256": "b234ce6c3eda7337038ce3489ee49004fdbd3f0d33770ff33527ef40fed946db"
+        "records": 48,
+        "contentSha256": "9c68cdfd6221e36f60bd6a283c256211edb0190cbaa242e011f0429468633928"
       }
     },
     "narratives": {

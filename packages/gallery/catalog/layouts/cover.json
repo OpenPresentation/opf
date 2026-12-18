@@ -17,7 +17,9 @@
   "regions": [
     {
       "name": "title",
-      "anchor": "bottom"
+      "anchor": {
+        "y": "bottom"
+      }
     },
     {
       "name": "media",

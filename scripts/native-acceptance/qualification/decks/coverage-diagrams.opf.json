@@ -235,6 +235,28 @@
           ]
         }
       ]
+    },
+    {
+      "id": "diagram-highlight",
+      "title": "A highlighted path: one node, a link as text, a link as from and to, authored colors",
+      "diagram": {
+        "syntax": "mermaid",
+        "source": "flowchart LR\n  Intake --> Triage\n  Triage --> Expedite[Expedite]\n  Triage --> Queue\n  Expedite --> Done\n  Queue --> Done",
+        "highlight": {
+          "nodes": [
+            "Expedite"
+          ],
+          "links": [
+            "Triage->Expedite",
+            {
+              "from": "Expedite",
+              "to": "Done"
+            }
+          ],
+          "color": "accent2",
+          "mutedColor": "#C8C8C8"
+        }
+      }
     }
   ]
 }

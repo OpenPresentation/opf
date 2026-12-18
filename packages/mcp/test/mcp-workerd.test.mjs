@@ -53,6 +53,11 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// 1,299,800 gzip bytes on the branch (no MCP source changed): 0.25% over the minified ceiling above, 0.39% under the unminified one and
 	// 200 bytes under the gzip one. All three come back to the 3% headroom policy, rounded up to 1,000 bytes: 7,994,000, 5,115,000 and
 	// 1,339,000.
+	// FR-15 (#1693, anchor { x, y } with explicit placement in grid cells), measured on 2026-12-16 (vetoable, release operator's FR-21
+	// rule above): CI on the branch head c41d5ca6e measures 8,026,245 unminified bytes, over 7,994,000; main 5ba65e8fb already sits 0.35%
+	// under it (7,966,266 locally). The growth is FR-15's own code (no MCP source changed): composition.ts +13.2 KB minified, the
+	// precompiled validators +7.3 KB, the schemas +6.8 KB, the fix help +2.8 KB, rule texts +1.8 KB. Both byte ceilings come back to the
+	// 3% headroom over the branch, rounded up to 1,000 bytes: 8,268,000 and 5,282,000 (minified 5,127,759 locally, over 5,115,000).
 	// FR-14 (surface on any block, group or layout region), measured on 2026-12-05 (vetoable): core's composition gains the surface
 	// presets, padding and paint, and the validator the surface rules and their texts, and the lean Worker measures 7,955,063
 	// unminified / 5,082,554 minified / 1,343,660 gzip bytes on the branch (no MCP source changed): 0.35% over the gzip ceiling above,
@@ -69,6 +74,15 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// up to 1,000 bytes: 8,278,000 and 5,291,000. The gzip size fits under main's 1,381,000, which stays (FR-14's earlier raise is dropped).
 	// Re-checked on 2026-12-16 after the merge with origin/main ffa628e64 (FR-20; its ceilings are main's above): 8,058,915 / 5,151,818 /
 	// 1,362,315 bytes, under all three ceilings, which stay.
+	// FR-15 merged with main's FR-14 (2026-12-16, vetoable): the lean Worker measures 8,114,433 unminified / 5,189,519 minified /
+	// 1,373,175 gzip bytes locally (no MCP source changed). It carries FR-14's surface schema, presets and paint and FR-15's anchor
+	// placement, grid row packing, verticalAlign and context-aware fix. All three fit under the larger ceilings, FR-14's 8,278,000 and
+	// 5,291,000 and the shared 1,381,000, which stay; FR-15's 8,268,000 and 5,282,000 are dropped.
+	// The chord, pack, arc and tile map diagram families (#1721) with diagram.highlight, measured on 2026-12-17 (vetoable): the lean Worker
+	// measures 8,288,666 unminified / 5,304,182 minified / 1,402,508 gzip bytes on the branch, against 8,249,010 / 5,282,441 / 1,394,233 on
+	// origin/main 71d25e43d (no MCP source changed). The growth is the four families' layout code in core, which the Worker's validate and
+	// convert tools load with the diagram module. Both byte ceilings come back to 3% above the branch, rounded up to 1,000 bytes: 8,538,000
+	// and 5,464,000. The gzip size fits under 1,424,000, which stays.
 	// The title keys (opf#1690), re-measured on 2026-12-16 (vetoable) after the merge with origin/main a743b20b7 (FR-17): 8,290,889 /
 	// 5,316,010 / 1,396,572 bytes (no MCP source changed), over all three of main's ceilings, so all three come back to 3% above the
 	// branch, rounded up to 1,000 bytes: 8,540,000, 5,476,000 and 1,439,000.
@@ -82,6 +96,8 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// tool descriptions) brings it to 5,563,948. 5,565,000 is 3.1% above the reviewed 5,397,634, 0.12% above the base and 0.02% above
 	// this branch: it is no longer a 3% headroom, so the release assembly must re-measure it. The unminified and gzip ceilings keep
 	// their 3% policy. RR-111's viewer size cut (above) replaces that ceiling with one at 3% again.
+	// FR-10 (above) set it to 5,115,000 and FR-14 (above) to 5,291,000 (2026-12-16); FR-15's 5,282,000 is dropped in the merge with FR-14.
+	// The diagram families (#1721, above) set it to 5,464,000.
 	// FR-10 (above) set it to 5,115,000 and FR-14 (above) to 5,291,000 (2026-12-16).
 	// The title keys (opf#1690) set it to 5,476,000 on 2026-12-16 (see the unminified ceiling above).
 	assert.ok(production.bytes < 5_476_000, `${production.bytes} minified bytes`);
@@ -94,6 +110,11 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// 1,339,000; main already sits within 0.07% of that ceiling. The growth is FR-21 (#1613, sized blocks at their region's anchor)'s own engine code, so the ceiling comes back to the 3%
 	// headroom over the head's bytes, rounded up to 1,000 bytes: 1,381,000. The unminified and minified ceilings are unchanged.
 	// FR-14 (above) fits under it on 2026-12-16 (1,358,111 gzip bytes), so it stays.
+	// FR-15 merged with FR-14 (above) fits under it on 2026-12-16 (1,373,175 gzip bytes), so it stays.
+	// FR-15 merged with origin/main 74bcfd02e (#1711 named colors, #1674 fromOdp), measured on 2026-12-17 (vetoable, release operator):
+	// CI on the head e755e54c4 measures 1,382,312 gzip bytes, over 1,381,000 (1,373,175 before this merge, so +9,137 with main's named
+	// colors: ColorRef names in the schema and their resolution). No MCP source changed. The gzip ceiling comes back to the 3% headroom
+	// over the head's bytes, rounded up to 1,000 bytes: 1,424,000. The unminified and minified ceilings still hold.
 	// The title keys (opf#1690) set it to 1,439,000 on 2026-12-16 (see the unminified ceiling above).
 	assert.ok(compressed < 1_439_000, `${compressed} gzip bytes`);
 });

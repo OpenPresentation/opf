@@ -11,9 +11,19 @@ import { localizeDigits } from './numerals.js';
 export const NUMBERING_STYLES = ['arabic', 'roman-upper', 'roman-lower', 'alpha-upper', 'alpha-lower'] as const;
 export type NumberingStyleName = typeof NUMBERING_STYLES[number];
 
-/** `period` draws `1.`, `paren` draws `1)` and `paren-both` draws `(1)`. */
-export const NUMBERING_SUFFIXES = ['period', 'paren', 'paren-both'] as const;
+/** `period` draws `1.`, `paren` draws `1)`, `paren-both` draws `(1)` and `none` (FR-12) the bare number `1`. */
+export const NUMBERING_SUFFIXES = ['period', 'paren', 'paren-both', 'none'] as const;
 export type NumberingSuffix = typeof NUMBERING_SUFFIXES[number];
+
+/** FR-12: a chip drawn behind a level's numbers (a badge; `numbering[].chip`). Every field is optional; composition resolves the colors. Not an icon chip: no size, no `none`. */
+export interface NumberChip {
+  /** A ShapePreset name. Default `ellipse`. */
+  shape?: string;
+  /** A ColorRef: the chip's fill. */
+  fill?: unknown;
+  /** A ColorRef: the number's color on the chip. */
+  color?: unknown;
+}
 
 /** Object form of one level's numbering. Every field is optional. */
 export interface Numbering {
@@ -23,19 +33,33 @@ export interface Numbering {
   start?: number;
   /** Default `period`. */
   suffix?: NumberingSuffix;
+  /** FR-12: a ColorRef, the number's color. */
+  color?: unknown;
+  /** FR-12: a chip behind the number. */
+  chip?: NumberChip;
 }
+
+/** FR-12: an array entry that leaves its level unnumbered (its entries draw the list's bullets). */
+export const NUMBERING_NONE = 'none';
 
 /**
  * The `numbering` field: one style name, one {@link Numbering} object (both apply to every level) or an array with
- * one entry per list level (index = level; the last entry repeats for deeper levels).
+ * one entry per list level (index = level; the last entry repeats for deeper levels). FR-12: an array entry `none`
+ * leaves its level unnumbered.
  */
-export type NumberingInput = NumberingStyleName | Numbering | readonly (NumberingStyleName | Numbering)[];
+export type NumberingInput = NumberingStyleName | Numbering | readonly (NumberingStyleName | Numbering | typeof NUMBERING_NONE)[];
 
-/** One level's numbering with every default applied. */
+/** One level's numbering with every default applied. FR-12: `none` marks a level left unnumbered (an array entry `none`). */
 export interface ResolvedNumbering {
   style: NumberingStyleName;
   start: number;
   suffix: NumberingSuffix;
+  /** FR-12: the authored ColorRef of the number. */
+  color?: unknown;
+  /** FR-12: the chip behind the number. */
+  chip?: NumberChip;
+  /** FR-12: the level is not numbered. */
+  none?: true;
 }
 
 /** Largest value a native auto-number can start at (`a:buAutoNum@startAt`, ST_TextStartAt). */
@@ -49,17 +73,19 @@ const styleSet: ReadonlySet<string> = new Set(NUMBERING_STYLES);
 const suffixSet: ReadonlySet<string> = new Set(NUMBERING_SUFFIXES);
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 
-function resolveEntry(entry: unknown, label: string): ResolvedNumbering {
+function resolveEntry(entry: unknown, label: string, array = false): ResolvedNumbering {
+  if (array && entry === NUMBERING_NONE) return { style: 'arabic', start: 1, suffix: 'period', none: true };
   if (typeof entry === 'string') {
     if (!styleSet.has(entry)) throw new RangeError(`${label} must be one of ${NUMBERING_STYLES.join(', ')}.`);
     return { style: entry as NumberingStyleName, start: 1, suffix: 'period' };
   }
   if (!isObject(entry)) throw new TypeError(`${label} must be a style name or a numbering object.`);
-  const { style = 'arabic', start = 1, suffix = 'period' } = entry;
+  const { style = 'arabic', start = 1, suffix = 'period', color, chip } = entry;
   if (typeof style !== 'string' || !styleSet.has(style)) throw new RangeError(`${label}.style must be one of ${NUMBERING_STYLES.join(', ')}.`);
   if (typeof suffix !== 'string' || !suffixSet.has(suffix)) throw new RangeError(`${label}.suffix must be one of ${NUMBERING_SUFFIXES.join(', ')}.`);
   if (typeof start !== 'number' || !Number.isInteger(start) || start < 1 || start > MAX_NUMBERING_VALUE) throw new RangeError(`${label}.start must be an integer from 1 to ${MAX_NUMBERING_VALUE}.`);
-  return { style: style as NumberingStyleName, start, suffix: suffix as NumberingSuffix };
+  if (chip !== undefined && !isObject(chip)) throw new TypeError(`${label}.chip must be an object.`);
+  return { style: style as NumberingStyleName, start, suffix: suffix as NumberingSuffix, ...(color !== undefined ? { color } : {}), ...(chip !== undefined ? { chip: chip as NumberChip } : {}) };
 }
 
 /**
@@ -69,7 +95,7 @@ function resolveEntry(entry: unknown, label: string): ResolvedNumbering {
 export function resolveNumbering(input: NumberingInput): ResolvedNumbering[] {
   if (Array.isArray(input)) {
     if (!input.length || input.length > MAX_NUMBERING_LEVELS) throw new RangeError(`numbering must list from 1 to ${MAX_NUMBERING_LEVELS} levels.`);
-    return input.map((entry, index) => resolveEntry(entry, `numbering[${index}]`));
+    return input.map((entry, index) => resolveEntry(entry, `numbering[${index}]`, true));
   }
   return [resolveEntry(input, 'numbering')];
 }
@@ -110,7 +136,7 @@ export function formatListNumber(value: number, style: NumberingStyleName = 'ara
   if (!styleSet.has(style)) throw new RangeError(`Unknown numbering style '${String(style)}'.`);
   if (!suffixSet.has(suffix)) throw new RangeError(`Unknown numbering suffix '${String(suffix)}'.`);
   const bare = bareNumber(value, style) ?? String(value);
-  return suffix === 'period' ? `${bare}.` : suffix === 'paren' ? `${bare})` : `(${bare})`;
+  return suffix === 'none' ? bare : suffix === 'period' ? `${bare}.` : suffix === 'paren' ? `${bare})` : `(${bare})`;
 }
 
 /**
@@ -135,17 +161,25 @@ export interface ListNumber {
   suffix: NumberingSuffix;
   /** The drawn marker, for example `iv.`. */
   text: string;
-  /** Why the drawn style differs from the authored one: Roman numerals stop at 3999. */
-  adapted?: 'roman-range';
+  /**
+   * Why the drawn number differs from the authored one: Roman numerals stop at 3999 (`roman-range`), or FR-12's `suffix: none` on a
+   * roman or alphabetic level, which PowerPoint has no plain scheme for, is drawn with a period (`plain-suffix`).
+   */
+  adapted?: 'roman-range' | 'plain-suffix';
+  /** FR-12: the level's authored ColorRef for the number. */
+  color?: unknown;
+  /** FR-12: the level's chip behind the number. */
+  chip?: NumberChip;
 }
 
 /**
  * The numbers of a list, counted as PowerPoint counts them: consecutive entries of one level count up from that
  * level's `start`; an entry of a shallower level restarts every deeper level; deeper entries between two entries of
  * one level do not interrupt it. An object item's own `start` (an integer from 1 to 32767) restarts the count at that
- * entry. Items are read for their `level` and `start` only.
+ * entry. Items are read for their `level` and `start` only. FR-12: an entry at a level left unnumbered (`none`) has no number
+ * (`undefined`); it still restarts the deeper levels.
  */
-export function listNumbers(items: readonly unknown[], numbering: NumberingInput): ListNumber[] {
+export function listNumbers(items: readonly unknown[], numbering: NumberingInput): (ListNumber | undefined)[] {
   const levels = resolveNumbering(numbering);
   const counters: (number | undefined)[] = [];
   return items.map((item, index) => {
@@ -154,14 +188,18 @@ export function listNumbers(items: readonly unknown[], numbering: NumberingInput
     if (typeof level !== 'number' || !Number.isInteger(level) || level < 0) throw new RangeError('List levels must be nonnegative integers.');
     const own = object?.start;
     if (own !== undefined && (typeof own !== 'number' || !Number.isInteger(own) || own < 1 || own > MAX_NUMBERING_VALUE)) throw new RangeError(`A list item start must be an integer from 1 to ${MAX_NUMBERING_VALUE}.`);
-    const { style: authored, start, suffix } = numberingAtLevel(levels, level);
+    const { style: authored, start, suffix: written, color, chip, none } = numberingAtLevel(levels, level);
+    if (none) { counters.length = level; return undefined; }
     const previous = counters[level];
     const value = (own as number | undefined) ?? (previous === undefined ? start : previous + 1);
     counters[level] = value;
     counters.length = level + 1;
-    const adapted = !numberingStyleDraws(authored, value);
-    const style = adapted ? 'arabic' : authored;
-    return { index, level, value, style, suffix, text: formatListNumber(value, style, suffix), ...(adapted ? { adapted: 'roman-range' as const } : {}) };
+    const ranged = !numberingStyleDraws(authored, value);
+    const style = ranged ? 'arabic' : authored;
+    // FR-12: PowerPoint has a plain auto-number (no suffix) for arabic numbers only (arabicPlain).
+    const plain = written === 'none' && style !== 'arabic', suffix = plain ? 'period' : written;
+    const adapted = ranged ? 'roman-range' as const : plain ? 'plain-suffix' as const : undefined;
+    return { index, level, value, style, suffix, text: formatListNumber(value, style, suffix), ...(adapted ? { adapted } : {}), ...(color !== undefined ? { color } : {}), ...(chip !== undefined ? { chip } : {}) };
   });
 }
 
@@ -173,9 +211,11 @@ export function sliceNumberedItems<T>(items: readonly T[], numbering: NumberingI
   const whole = listNumbers(items, numbering);
   const result: T[] = items.slice(from, to);
   for (let index = 0; index < result.length; index++) {
-    const wanted = whole[from + index]!.value;
+    const wanted = whole[from + index]?.value;
+    // FR-12: an unnumbered entry (a level left `none`) carries no number.
+    if (wanted === undefined) continue;
     // Entries after an override count on from it, so the running count is read again for each entry.
-    if (listNumbers(result.slice(0, index + 1), numbering)[index]!.value === wanted) continue;
+    if (listNumbers(result.slice(0, index + 1), numbering)[index]?.value === wanted) continue;
     // A text-only entry (string or runs) becomes the object form to carry the number.
     const item = result[index];
     const object = isObject(item) ? item : { text: item };
@@ -205,9 +245,9 @@ export function numberingFindings(payload: Record<string, unknown>): { errors: N
       errors.push({ key: 'numbering', message: "numbering applies to 'items' or 'bullets'; this payload has neither", params: {} });
     } else {
       for (const key of lists) {
-        let numbers: ListNumber[];
+        let numbers: (ListNumber | undefined)[];
         try { numbers = listNumbers(payload[key] as unknown[], payload.numbering as NumberingInput); } catch { continue; }
-        const largest = numbers.reduce((max, number) => Math.max(max, number.value), 0);
+        const largest = numbers.reduce((max, number) => Math.max(max, number?.value ?? 0), 0);
         if (largest > MAX_NUMBERING_VALUE) errors.push({ key, message: `numbering counts up to ${largest}, past the native limit of ${MAX_NUMBERING_VALUE}`, params: { largest, limit: MAX_NUMBERING_VALUE } });
       }
     }

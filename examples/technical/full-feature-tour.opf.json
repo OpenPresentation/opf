@@ -462,7 +462,9 @@
           "regions": [
             {
               "name": "title",
-              "anchor": "bottom"
+              "anchor": {
+                "y": "bottom"
+              }
             },
             {
               "name": "media",
@@ -544,7 +546,9 @@
                   ],
                   "role": "supporting",
                   "flow": "column",
-                  "anchor": "middle"
+                  "anchor": {
+                    "y": "middle"
+                  }
                 }
               ]
             }

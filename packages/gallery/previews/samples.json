@@ -17,12 +17,25 @@
         "shore-in-fog"
       ]
     },
+    "cover-top": {
+      "photos": [
+        "storm-over-meadow"
+      ]
+    },
+    "cover-middle": {
+      "photos": [
+        "harbor-town-aerial"
+      ]
+    },
     "cover-split": {
       "photos": [
         "kelp-coast-aerial"
       ]
     },
     "section": {
+      "photos": []
+    },
+    "section-centered": {
       "photos": []
     },
     "section-picture": {
@@ -137,6 +150,9 @@
       "photos": []
     },
     "chart-beside": {
+      "photos": []
+    },
+    "chart-under-title": {
       "photos": []
     },
     "table": {

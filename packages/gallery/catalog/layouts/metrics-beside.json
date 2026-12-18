@@ -14,7 +14,9 @@
     {
       "name": "title",
       "size": 3,
-      "anchor": "middle"
+      "anchor": {
+        "y": "middle"
+      }
     },
     {
       "name": "body",
@@ -24,7 +26,9 @@
         "group"
       ],
       "flow": "column",
-      "anchor": "middle"
+      "anchor": {
+        "y": "middle"
+      }
     }
   ],
   "description": "Say what the numbers mean in a start column and set the numbers beside it, one under another at the same start edge. Use two to four numbers, each with a label.",

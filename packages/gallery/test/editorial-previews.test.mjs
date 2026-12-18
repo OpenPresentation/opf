@@ -33,7 +33,7 @@ test('an unknown ground is refused', () => {
 
 test('every layout with a picture region shows a photograph of the photo set, with its alt text and focal point', () => {
   const media = Object.entries(gallery.layouts).filter(([, record]) => bodyRegions(record).some(([, region]) => region.role === 'media' && region.accepts?.[0] === 'image')).map(([id]) => id);
-  assert.deepEqual(media.filter(id => id !== 'logos').sort(), ['agenda-beside', 'cover', 'cover-split', 'gallery', 'hero', 'image', 'image-beside', 'section-picture']);
+  assert.deepEqual(media.filter(id => id !== 'logos').sort(), ['agenda-beside', 'cover', 'cover-middle', 'cover-split', 'cover-top', 'gallery', 'hero', 'image', 'image-beside', 'section-picture']);
   for (const id of media.filter(id => id !== 'logos')) {
     const photos = samplePhotos(id);
     assert.ok(photos.length >= 1, `${id} shows a photograph`);
@@ -72,12 +72,12 @@ test('FAQ and process teach their intent; team does not show portraits', () => {
 });
 
 test('only compact presentation intents opt into vertical centering', () => {
-  for (const id of ['metrics', 'quote', 'image-beside']) assert.ok(bodyRegions(gallery.layouts[id]).some(([, region]) => region.anchor === 'middle'));
+  for (const id of ['metrics', 'quote', 'image-beside']) assert.ok(bodyRegions(gallery.layouts[id]).some(([, region]) => region.anchor?.y === 'middle'));
   for (const id of ['chart', 'table', 'dashboard', 'list', 'faq']) {
-    assert.ok(bodyRegions(gallery.layouts[id]).every(([, region]) => !region.anchor || region.anchor === 'top'), id);
+    assert.ok(bodyRegions(gallery.layouts[id]).every(([, region]) => !region.anchor || region.anchor?.y === 'top'), id);
   }
   // The column, pillars and team layouts draw full-height cards and set a column's content in the middle of its card, never at the card's foot (0.35.1).
   for (const id of ['two-column', 'three-column', 'pillars', 'team']) {
-    assert.ok(gallery.layouts[id].design?.surface === 'card' && bodyRegions(gallery.layouts[id]).every(([, region]) => region.anchor === 'middle'), id);
+    assert.ok(gallery.layouts[id].design?.surface === 'card' && bodyRegions(gallery.layouts[id]).every(([, region]) => region.anchor?.y === 'middle'), id);
   }
 });

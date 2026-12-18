@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { composeSlide } from '../dist/composition.js';
 
-const record = { id: 'code', name: 'Code', direction: 'column', regions: [{ name: 'title' }, { direction: 'row', regions: [{ name: 'body', size: 3, accepts: ['code'], flow: 'column' }, { name: 'aside', size: 2, accepts: ['text', 'list'], role: 'supporting', flow: 'column', anchor: 'middle' }] }] };
+const record = { id: 'code', name: 'Code', direction: 'column', regions: [{ name: 'title' }, { direction: 'row', regions: [{ name: 'body', size: 3, accepts: ['code'], flow: 'column' }, { name: 'aside', size: 2, accepts: ['text', 'list'], role: 'supporting', flow: 'column', anchor: { y: 'middle' } }] }] };
 const code = { code: { language: 'javascript', source: 'const total = sum(items);\nconsole.log(total);' } };
 const body = (result) => result.items.find((item) => item.field === 'code').codeLayout.parts.find((part) => part.role === 'body').fit.fontSize;
 

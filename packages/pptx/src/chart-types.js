@@ -4,6 +4,7 @@
 // OPF supports (packages/gallery/catalog/chart-types, OpenPresentation/opf#121). The mapping is carried
 // here so the exporter stays self-contained. Every id maps to the exact Office construct (OPF 0.15: chart.type is a
 // schema enum, so there is no other id).
+import {applyXyConstruct} from './chart-xy.js';
 
 const category = (pptx, extra = {}) => ({ family: 'category', pptx, ...extra });
 
@@ -24,9 +25,18 @@ export const CHART_TYPES = Object.freeze({
   pie: { family: 'circular', pptx: 'pie' },
   doughnut: { family: 'circular', pptx: 'doughnut' },
   scatter: { family: 'xy', pptx: 'scatter' },
+  // 0.38: a connected scatter (c:scatterStyle lineMarker: the points joined in row order by a 2 pt round line, with or without the
+  // chart designer's 12 pt circles) and a bubble chart (c:bubbleChart, its bubble size column in the workbook, src/chart-xy.js). Both
+  // are written as scatter data (an X column and Y series) until the part is generated.
+  'scatter-lines': { family: 'xy', pptx: 'scatter', lines: true, markers: false },
+  'scatter-lines-with-markers': { family: 'xy', pptx: 'scatter', lines: true, markers: true },
+  bubble: { family: 'xy', pptx: 'scatter', bubble: true },
   radar: category('radar', { radarStyle: 'standard', markers: false }),
   'radar-with-markers': category('radar', { radarStyle: 'marker', markers: true }),
   'filled-radar': category('radar', { radarStyle: 'filled', markers: false }),
+  // 0.38: open-high-low-close candlesticks. Written as a line chart of the four series and rewritten into a c:stockChart with
+  // high-low lines and up/down bars (src/chart-stock.js).
+  stock: category('line', { grouping: 'standard', markers: false, stock: true }),
   // FA-15: clustered columns (a c:barChart on the primary axes) with line series with markers (a c:lineChart per value axis;
   // the secondary one crosses at the right on a deleted second c:catAx). Core's resolveChartData says which series is which.
   combo: { family: 'combo', pptx: 'bar', barDir: 'col', grouping: 'clustered', markers: true },
@@ -38,6 +48,8 @@ export const CHART_TYPES = Object.freeze({
   // slide's mc:Choice names, so older readers take the classic fallback.
   // `series` is the number of value columns the construct plots.
   treemap: chartex('treemap', { requires: 'cx1', dimension: 'size', series: 1 }),
+  // 0.38: concentric rings of a hierarchy: the category column and mapping.levels as the levels of one cx:strDim (src/chartex.js).
+  sunburst: chartex('sunburst', { requires: 'cx1', dimension: 'size', series: 1, levels: true }),
   histogram: chartex('clusteredColumn', { requires: 'cx1', binning: true, series: 1, axes: true }),
   pareto: chartex('paretoLine', { requires: 'cx1', binning: true, owner: 'clusteredColumn', series: 1, axes: true }),
   'box-and-whisker': chartex('boxWhisker', { requires: 'cx1', series: Infinity, axes: true }),
@@ -71,7 +83,7 @@ export const CHARTEX_NAMESPACES = Object.freeze({
 });
 
 // cx:series layoutIds of a chartex part (an owned paretoLine marks the Office
-// Pareto chart) -> kept OPF id, for import; null for sunburst and unknown layouts.
+// Pareto chart) -> kept OPF id, for import; null for unknown layouts.
 export function chartTypeFromChartex(layoutIds) {
   const ids = new Set(layoutIds);
   if (ids.has('paretoLine')) return 'pareto';
@@ -117,8 +129,22 @@ export function chartTypeFromNative(element, node) {
       return 'pie';
     case 'doughnutChart':
       return 'doughnut';
-    case 'scatterChart':
-      return 'scatter';
+    case 'scatterChart': {
+      // 0.38: a scatter whose points are joined (c:scatterStyle line or lineMarker, with a visible series line) is a connected scatter;
+      // a style that joins nothing (a:ln noFill, as PptxGenJS writes a plain scatter) stays a scatter.
+      const style = attr('scatterStyle');
+      const joined = (style === 'line' || style === 'lineMarker') && series.some((ser) => {
+        const line = ser?.['c:spPr']?.['a:ln'];
+        return line !== undefined && line?.['a:noFill'] === undefined;
+      });
+      if (!joined) return 'scatter';
+      return markers ? 'scatter-lines-with-markers' : 'scatter-lines';
+    }
+    case 'bubbleChart':
+      return 'bubble';
+    // 0.38: open-high-low-close candlesticks (four series; a high-low-close or volume chart is read as its series, src/index.js).
+    case 'stockChart':
+      return 'stock';
     case 'radarChart': {
       const style = attr('radarStyle');
       if (style === 'filled') return 'filled-radar';
@@ -151,7 +177,7 @@ export function comboFromNative(plotArea) {
 
 export const NATIVE_CHART_ELEMENTS = Object.freeze([
   'barChart', 'bar3DChart', 'lineChart', 'line3DChart', 'pieChart', 'pie3DChart', 'ofPieChart',
-  'doughnutChart', 'areaChart', 'area3DChart', 'scatterChart', 'radarChart',
+  'doughnutChart', 'areaChart', 'area3DChart', 'scatterChart', 'radarChart', 'bubbleChart', 'stockChart',
 ]);
 
 function asArray(value) {
@@ -163,7 +189,8 @@ function asArray(value) {
 export function applyChartConstruct(xml, spec) {
   if (spec?.family === 'combo') return applyComboConstruct(xml);
   // ScatterWithMarkers: the core catalog records scatterStyle "marker" (markers, no connecting line). PptxGenJS writes lineMarker and relies on the series line being noFill.
-  if (spec?.family === 'xy') return xml.replace(/<c:scatterStyle val="[^"]*"\/>/, '<c:scatterStyle val="marker"/>');
+  // 0.38: a connected scatter keeps lineMarker with its line, a bubble chart gets its scale (src/chart-xy.js).
+  if (spec?.family === 'xy') return applyXyConstruct(xml, spec);
   if (!spec || spec.family !== 'category') return xml;
   const element = { bar: 'barChart', line: 'lineChart', area: 'areaChart', radar: 'radarChart' }[spec.pptx];
   if (!element || element === 'radarChart') return xml;

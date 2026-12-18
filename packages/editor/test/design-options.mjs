@@ -68,7 +68,12 @@ const svg = (presentation, slideIndex = 0) => toSvg(presentation, slideIndex + 1
     // A field that names a definition (position: TitlePosition) follows it.
     return property.$ref ? schemas.presentation.$defs[property.$ref.split("/").at(-1)] : property;
   };
-  for (const option of DESIGN_OPTIONS.filter((entry) => entry.type === "enum")) assert.deepEqual([...option.values], fieldSchema(option.id).enum, `${option.id} values follow the schema`);
+  // A property that references a definition (FR-12: ListBullet, a type or a styling object) offers the values of its string branch.
+  const enumOf = (property) => {
+    const resolved = property.$ref ? schemas.presentation.$defs[property.$ref.split("/").pop()] : property;
+    return resolved.enum ?? resolved.oneOf?.find((branch) => branch.enum)?.enum;
+  };
+  for (const option of DESIGN_OPTIONS.filter((entry) => entry.type === "enum")) assert.deepEqual([...option.values], enumOf(fieldSchema(option.id)), `${option.id} values follow the schema`);
   // FR-19: the size options' keywords and their largest number are the schema's.
   for (const size of DESIGN_OPTIONS.filter((entry) => entry.type === "size")) {
     assert.deepEqual([...size.values], fieldSchema(size.id).oneOf[0].enum, size.id);
