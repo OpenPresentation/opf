@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // The OPF plugin for Claude (plugins/opf/, listed by .claude-plugin/marketplace.json at the repository root): the hosted OPF
 // connector (.mcp.json), the skill opf-show (only here) and copies of the six skills of skills/, which stays the one source.
-// A plugin's folder is all that is installed, so the copies are real files, never links.
+// A plugin's folder is all that is installed, so the copies are real files, never links. The same folder is the plugin for
+// Grok Build: .cursor-plugin/plugin.json and mcp.json beside Claude's files, listed by .cursor-plugin/marketplace.json.
 //
 //   node scripts/claude-plugin.mjs sync     copy skills/<name>/ into plugins/opf/skills/<name>/ and set the plugin's version
 //                                           to the shared package version
@@ -17,6 +18,12 @@ export const REPOSITORY_ROOT = path.resolve(path.dirname(fileURLToPath(import.me
 export const PLUGIN_DIR = 'plugins/opf';
 export const MANIFEST = `${PLUGIN_DIR}/.claude-plugin/plugin.json`;
 export const MARKETPLACE = '.claude-plugin/marketplace.json';
+/** The same plugin for Grok Build (the former Cursor marketplace): its own manifest and MCP file beside Claude's, same skills. */
+export const BUILD_MANIFEST = `${PLUGIN_DIR}/.cursor-plugin/plugin.json`;
+export const BUILD_MCP = `${PLUGIN_DIR}/mcp.json`;
+export const BUILD_MARKETPLACE = '.cursor-plugin/marketplace.json';
+/** Every manifest that carries the packages' version. */
+export const MANIFESTS = [MANIFEST, BUILD_MANIFEST];
 /** Skills that exist only in the plugin. */
 export const PLUGIN_ONLY_SKILLS = ['opf-show'];
 /** The package whose version the plugin carries (all seven share one). */
@@ -100,8 +107,10 @@ export function sync(root = REPOSITORY_ROOT) {
     }
   }
   const version = JSON.parse(readFileSync(path.join(root, VERSION_SOURCE), 'utf8')).version;
-  const manifest = path.join(root, MANIFEST);
-  writeFileSync(manifest, setManifestVersion(readFileSync(manifest, 'utf8'), version));
+  for (const rel of MANIFESTS) {
+    const file = path.join(root, rel);
+    if (existsSync(file)) writeFileSync(file, setManifestVersion(readFileSync(file, 'utf8'), version));
+  }
   return { skills: names, version };
 }
 
@@ -200,6 +209,28 @@ export function check(root = REPOSITORY_ROOT) {
     for (const key of ['icon', 'documentationUrl', 'supportUrl', 'privacyPolicyUrl', 'termsOfServiceUrl']) {
       if (entry && key in entry) problems.push(`${MARKETPLACE}: ${key} belongs in ${MANIFEST}, not in the marketplace entry`);
     }
+  }
+
+  // The Grok Build manifest, MCP file and marketplace: the same plugin, name, version and server as Claude's.
+  const build = json(BUILD_MANIFEST);
+  if (build && manifest) {
+    for (const key of ['name', 'version', 'license']) if (build[key] !== manifest[key]) problems.push(`${BUILD_MANIFEST}: ${key} ${JSON.stringify(build[key])} is not ${MANIFEST}'s ${JSON.stringify(manifest[key])}: run node scripts/claude-plugin.mjs sync`);
+    if (!build.description) problems.push(`${BUILD_MANIFEST}: description is missing`);
+    const logo = build.logo ?? '';
+    if (!logo || logo.startsWith('/') || logo.split('/').includes('..') || !existsSync(path.join(pluginRoot, logo))) problems.push(`${BUILD_MANIFEST}: logo ${JSON.stringify(logo)} is not a relative path to a file in the plugin`);
+  }
+  const buildMcp = json(BUILD_MCP);
+  if (buildMcp && mcp) {
+    const urls = (servers) => Object.entries(servers ?? {}).map(([name, server]) => `${name} ${server.url}`).sort().join(', ');
+    if (urls(buildMcp.mcpServers) !== urls(mcp.mcpServers)) problems.push(`${BUILD_MCP} names ${urls(buildMcp.mcpServers) || 'no server'}, not ${PLUGIN_DIR}/.mcp.json's ${urls(mcp.mcpServers)}`);
+    for (const [name, server] of Object.entries(buildMcp.mcpServers ?? {})) if (server.command || server.headers) problems.push(`${BUILD_MCP}: ${name} must be a remote server with no command and no headers`);
+  }
+  const buildMarketplace = json(BUILD_MARKETPLACE);
+  if (buildMarketplace) {
+    if (!buildMarketplace.name || !buildMarketplace.owner?.name) problems.push(`${BUILD_MARKETPLACE}: name and owner.name are required`);
+    const entry = (buildMarketplace.plugins ?? []).find((plugin) => plugin.name === build?.name);
+    if (!entry) problems.push(`${BUILD_MARKETPLACE} does not list the plugin ${build?.name}`);
+    else if (path.posix.normalize(entry.source ?? '') !== PLUGIN_DIR) problems.push(`${BUILD_MARKETPLACE}: source of ${entry.name} is ${entry.source}, not ./${PLUGIN_DIR}`);
   }
 
   // README, license and the files the directory accepts.

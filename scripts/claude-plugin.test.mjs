@@ -33,13 +33,17 @@ test('frontMatter and readmeWords', () => {
 test('a skill edited in skills/ but not synced fails, and sync repairs it', () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'opf-plugin-'));
   try {
-    for (const part of ['skills', 'plugins', '.claude-plugin', 'packages/mcp/package.json']) cpSync(path.join(REPOSITORY_ROOT, part), path.join(dir, part), { recursive: true });
+    for (const part of ['skills', 'plugins', '.claude-plugin', '.cursor-plugin', 'packages/mcp/package.json']) cpSync(path.join(REPOSITORY_ROOT, part), path.join(dir, part), { recursive: true });
     writeFileSync(path.join(dir, 'skills/opf-author/SKILL.md'), '---\nname: opf-author\ndescription: changed\n---\n# Changed\n');
     assert.match(check(dir).join('\n'), /opf-author\/SKILL\.md differs from skills/);
     sync(dir);
     assert.deepEqual(check(dir), []);
     writeFileSync(path.join(dir, 'packages/mcp/package.json'), '{ "version": "9.9.9" }\n');
     assert.match(check(dir).join('\n'), /not the packages' 9\.9\.9/);
+    sync(dir);
+    assert.deepEqual(check(dir), []);
+    writeFileSync(path.join(dir, 'plugins/opf/mcp.json'), '{ "mcpServers": { "opf": { "url": "https://example.org/mcp" } } }\n');
+    assert.match(check(dir).join('\n'), /mcp\.json names opf https:\/\/example\.org\/mcp/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
