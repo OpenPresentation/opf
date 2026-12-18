@@ -21,6 +21,9 @@ import { fold, foldEverything, foldGutterExtension, foldLevel, foldRecursively, 
 import { hangingIndent } from './source-wrap.js';
 import { colorSchemeExtension } from './source-color-scheme.js';
 import {languageDataFor,markdownBackspace,markdownEnter,markdownFolding,markdownTab,markdownToggleComment,markdownWrapSelection,yamlEnter} from './source-editing.js';
+// The most options the completion popup renders before the author types a prefix. Every key of the largest object in the schema must
+// fit, or the keys past it are out of reach (test/completion-option-limit.mjs); raise it, or rank the popup, when the schema grows.
+const COMPLETION_OPTION_LIMIT = 100;
 const external = Annotation.define();
 const hoverField = StateEffect.define();
 const activeField = StateField.define({ create: () => null, update: (value, tr) => tr.effects.reduce((value2, effect) => effect.is(hoverField) ? effect.value : value2, value) });
@@ -402,7 +405,7 @@ function mountJsonCodeEditor(parent, options) {
   const smart = options.smartListEnter !== false;
   const newlineCommand = (target) => (languageName === "json" ? smart && nextStringItem(target) : languageName === "yaml" ? yamlEnter(target, { lists: smart }) : markdownEnter(target, { lists: smart }));
   const tabCommandFor = (target) => (languageName === "markdown" && markdownTab(target)) || tabCommand(target);
-  const completionExtension = options.completions ? [autocompletion({ override: [completionSource], defaultKeymap: false, icons: false, maxRenderedOptions: 60, interactionDelay: 0, activateOnTypingDelay: 0 }), completionKeys(km, () => optionsModule !== null, (text, position) => optionsModule?.tokenFor(formatOf(languageName), text, position), (target, forward) => optionsModule?.snippetStep(target, forward, { say }), { newline: (target) => newlineCommand(target) || insertNewlineAndIndent(target), tab: (target) => tabCommandFor(target) })] : null;
+  const completionExtension = options.completions ? [autocompletion({ override: [completionSource], defaultKeymap: false, icons: false, maxRenderedOptions: COMPLETION_OPTION_LIMIT, interactionDelay: 0, activateOnTypingDelay: 0 }), completionKeys(km, () => optionsModule !== null, (text, position) => optionsModule?.tokenFor(formatOf(languageName), text, position), (target, forward) => optionsModule?.snippetStep(target, forward, { say }), { newline: (target) => newlineCommand(target) || insertNewlineAndIndent(target), tab: (target) => tabCommandFor(target) })] : null;
   // Format the document: the host's command (the source pane formats every language) or, standalone, the JSON formatter.
   const runFormat = () => { if (options.onFormat) options.onFormat(); else api.format(); return true; };
 
@@ -829,5 +832,6 @@ function mountJsonCodeEditor(parent, options) {
   };
 }
 export {
+  COMPLETION_OPTION_LIMIT,
   mountJsonCodeEditor
 };
