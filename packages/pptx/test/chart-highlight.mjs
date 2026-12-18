@@ -54,7 +54,7 @@ for (const type of ['waterfall', 'funnel', 'treemap', 'histogram', 'pareto', 'bo
   const plain = await exportDeck({type, data});
   const asked = await exportDeck({type, data, highlight: {series: ['North'], categories: ['Q2']}});
   assert.deepEqual(asked.parts, plain.parts, `${type}: chart parts are untouched by a highlight`);
-  assert.deepEqual(asked.diagnostics.filter(d => d.code === 'chart-option-adapted').map(d => d.option).sort(), ['highlight.categories', 'highlight.series'], `${type}: both parts reported`);
+  assert.deepEqual(asked.diagnostics.filter(d => d.code === 'chart-option-adapted').map(d => d.option).sort(), type === 'world' ? ['highlight.series'] : ['highlight.categories', 'highlight.series'], `${type}: ${type === 'world' ? 'the series part reported (0.38: a drawn map highlights categories; this one is drawn as columns and takes none)' : 'both parts reported'}`);
 }
 // A highlight that names nothing the chart plots (the category column is not a series) is no highlight: the chart exports as before.
 for (const type of ['column', 'line', 'area', 'scatter', 'radar']) {

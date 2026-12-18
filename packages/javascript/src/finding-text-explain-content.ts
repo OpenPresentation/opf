@@ -58,6 +58,11 @@ export const CONTENT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Revenue", chart: { type: "column", alt: "Revenue", data: { columns: COLUMNS, rows: ROWS }, mapping: { x: "Costs" } } },
     { title: "Revenue", chart: { type: "column", alt: "Revenue", data: { columns: COLUMNS, rows: ROWS } } },
   ),
+  "opf/chart-map-unknown-place": ex(
+    "Name a region of the map the chart draws (a US state or a country), or remove the row. A place that is not on the map is not drawn.",
+    { title: "Sales", chart: { type: "world", alt: "Sales", data: { columns: ["Place", "Sales"], rows: [["Germany", 58], ["France", 44], ["Paris", 9]] } } },
+    { title: "Sales", chart: { type: "world", alt: "Sales", data: { columns: ["Place", "Sales"], rows: [["Germany", 58], ["France", 44], ["Spain", 9]] } } },
+  ),
   "opf/chart-series-dropped": ex(
     "Use a chart type that plots every series (column, bar, line), or draw one chart per series. A one-series type draws only the first.",
     { title: "Revenue", chart: { type: "treemap", alt: "Revenue", data: { columns: COLUMNS, rows: ROWS } } },

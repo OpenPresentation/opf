@@ -56,6 +56,8 @@ export async function generateChartModes({consumer,output,engines}={}){
     // RR-105: chartex charts write no classic part, so a classic chart's part number is read from its slide, never assumed from its position.
     const classicNumber=index=>{const found=[...fflate.strFromU8(parts['ppt/slides/_rels/slide'+(index+1)+'.xml.rels']).matchAll(/Type="[^"]*\/relationships\/chart" Target="\.\.\/charts\/chart(\d+)\.xml"/g)];assert.equal(found.length,1,id+': one classic chart on slide '+(index+1));return Number(found[0][1]);};
     const maps=deck.slides.filter((slide,index)=>slide.chart.type==='world'&&plans[index].type==='world').length;
+    // 0.38: by default ('auto') a map of countries or US states is one group of native shapes with no chart part; its tag restores the chart.
+    const shapeMap=index=>mode==='auto'&&deck.slides[index].chart.type==='world'&&plans[index].type==='world'&&Boolean(core.chartMapMatch(deck.slides[index].chart.data.rows.map(row=>row[0]),deck.language));
     // RR-105: category aggregation cannot paint signed values; keep every row in classic columns in every mode.
     const negativeHistograms=new Set(deck.slides.map(({chart},index)=>chart.type==='histogram'&&plans[index].columns.length>1&&plans[index].rows.some(row=>row.slice(1).some(value=>typeof value==='number'&&value<0))?index:null).filter(index=>index!==null));
     const signedParetos=new Set(deck.slides.map(({chart},index)=>mode!=='fallback'&&plans[index].type==='pareto'&&plans[index].columns.length===2&&plans[index].rows.some(row=>typeof row[1]==='number'&&row[1]<0)?index:null).filter(index=>index!==null));
@@ -89,6 +91,11 @@ export async function generateChartModes({consumer,output,engines}={}){
       // RR-105: a native box chart or map has no classic part (its mc:Fallback is the preview's picture); its workbook holds the same values.
       if(box&&mode!=='fallback')assertNativeBoxData(parts,plotted,contracts,id);
       else if(world&&plans[index].type==='world'&&mode==='native')assertNativePictureFallback(parts,index+1,plotted,contracts,id);
+      else if(shapeMap(index)){
+        const xml=fflate.strFromU8(parts['ppt/slides/slide'+(index+1)+'.xml']);
+        assert.equal([...xml.matchAll(/<p:grpSp><p:nvGrpSpPr><p:cNvPr id="\d+" name="OPF map chart \d+"/g)].length,1,id+': one group of map shapes on slide '+(index+1));
+        assert.ok(!/relationships\/chart"/.test(fflate.strFromU8(parts['ppt/slides/_rels/slide'+(index+1)+'.xml.rels'])),id+': a map of shapes has no chart part');
+      }
       else assertClassicChartData(parts,classicNumber(index),plotted,contracts,id);
       if(negativeHistogram){
         assert.equal(imported.slides[index].chart.type,'column',id+': signed categorical histogram imports its actual column representation');
@@ -103,8 +110,9 @@ export async function generateChartModes({consumer,output,engines}={}){
         assert.ok(diagnostics.some(issue=>issue.code==='chart-data-adapted'&&issue.adaptation==='chart-fallback'&&issue.path==='slides.'+index+'.chart'),id+': explicit current column fallback diagnostic');
       }
       if(world&&plans[index].type==='world'){
-        assert.equal(imported.slides[index].chart.type,mode==='native'?'world':'column',id+': map/native versus classic fallback import');
-        assert.ok(diagnostics.some(issue=>mode==='native'?issue.code==='chart-map-geodata':issue.code==='chart-data-adapted'&&issue.adaptation==='chartex-fallback'),id+': map mode diagnostic');
+        assert.equal(imported.slides[index].chart.type,mode==='native'||shapeMap(index)?'world':'column',id+': map/native or shapes versus classic fallback import');
+        if(shapeMap(index))assert.ok(!diagnostics.some(issue=>issue.path==='slides.'+index+'.chart'&&(issue.code==='chart-map-geodata'||issue.code==='chart-map-shapes-unavailable'||issue.adaptation==='chartex-fallback')),id+': a map of shapes reports no fallback');
+        else assert.ok(diagnostics.some(issue=>mode==='native'?issue.code==='chart-map-geodata':issue.code==='chart-data-adapted'&&issue.adaptation==='chartex-fallback'),id+': map mode diagnostic');
       }
     }
     cases.push({id,mode,chart:name,input:archive,archiveSha256:record.sha256,approvedFallbackSha256:mode==='fallback'?chartFixture.entries[name].sha256:null,chartExParts:chartExParts.length,slideCount:deck.slides.length,automaticControlEligible:deck.slides.length>=1&&deck.slides.length<=3&&shapeCounts.every(count=>count<=30),xmlShapeCounts:shapeCounts,roundTripEqual:isDeepStrictEqual(imported,deck),diagnostics,importedChartTypes:imported.slides.map(slide=>slide.chart?.type),nativeAcceptance:'pending'});

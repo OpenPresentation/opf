@@ -13,7 +13,7 @@ import {readFileSync} from 'node:fs';
 import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
 import {XMLValidator} from 'fast-xml-parser';
 import {catalogDisplay} from '@openpresentation/gallery';
-import {ENGINE_DEFAULT_COLOR_SCHEME, chartDrawPlan, resolveChartData} from '@openpresentation/opf/composition';
+import {ENGINE_DEFAULT_COLOR_SCHEME, chartDrawPlan, chartMapPlan, resolveChartData} from '@openpresentation/opf/composition';
 import {fromPptx, toPptx} from './helpers/default-catalog.mjs';
 import {colorsInXml, themeColorsOf, clrMapOf} from './helpers/scheme-colors.mjs';
 import {packageIntegrity} from './helpers/package-integrity.mjs';
@@ -32,7 +32,9 @@ const singleData = {columns: ['Sample'], rows: [[3], [5], [8], [13], [5.5], [9]]
 const chartexIds = Object.keys(CHART_TYPES).filter((id) => CHART_TYPES[id].family === 'chartex');
 assert.deepEqual(chartexIds, ['treemap', 'sunburst', 'histogram', 'pareto', 'box-and-whisker', 'waterfall', 'funnel', 'world']);
 // LH-60: a map plots places; over other categories (North, South) it is drawn as clustered columns.
-const mapData = {columns: ['Country', 'Value'], rows: [['Germany', 42], ['France', 31], ['Spain', -8], ['Italy', 19]]};
+// 0.38: countries and US states are drawn as the bundled map, written as shapes (test/chart-map.mjs); places of neither map
+// (provinces) are still PowerPoint's own map chart, which this file covers.
+const mapData = {columns: ['Province', 'Value'], rows: [['Ontario', 42], ['Quebec', 31], ['Alberta', -8], ['Manitoba', 19]]};
 // RR-105: valid native aggregation control; the exact negative case is retained in histogram-negative-category.mjs.
 const histogramData = {...categoryData, rows: categoryData.rows.map(([label, value]) => [label, Math.abs(value)])};
 // Native aggregation controls use supported nonnegative categories; signed Pareto has its own strict combo controls.
@@ -536,6 +538,9 @@ const classicNumbers = (xml, tag) => [...xml.matchAll(new RegExp(`<c:${tag}>([\\
     // LH-60: a world chart over places is a map; over other categories (North, South) every mode draws it as clustered columns.
     const maps = deck.slides.filter((slide) => slide.chart.type === 'world' && chartDrawPlan(slide.chart, resolveChartData(slide.chart)).type === 'world').length;
     const mapColumns = deck.slides.filter((slide) => slide.chart.type === 'world').length - maps;
+    // 0.38: a map of countries or US states is written as the shapes of the bundled map by default ('auto'): no chart part and no
+    // fallback notice. 'fallback' keeps its clustered columns and 'native' PowerPoint's own map chart.
+    const shapeMaps = deck.slides.filter((slide) => slide.chart.type === 'world' && chartDrawPlan(slide.chart, resolveChartData(slide.chart)).type === 'world' && chartMapPlan(slide.chart.data.rows.map((row) => row[0]))).length;
     // LH-175: a Pareto chart of several series is core's pareto-as-columns fallback, clustered columns in every mode.
     const multiPareto = deck.slides.filter(slide => slide.chart.type === 'pareto' && slide.chart.data.columns.length > 2).length;
     // RR-105: these fixture rows remain unchanged; negative categorical histograms now keep their reviewed classic bytes in every mode.
@@ -553,13 +558,15 @@ const classicNumbers = (xml, tag) => [...xml.matchAll(new RegExp(`<c:${tag}>([\\
     if (maps === 0) assert.deepEqual(digest(auto.bytes), digest(native.bytes), `${name}: auto equals native without a map`);
     else {
       assert.notEqual(digest(auto.bytes), digest(native.bytes), `${name}: the map differs between auto and native`);
-      assert.deepEqual(auto.diagnostics.filter((d) => d.endsWith('/chartex-fallback')).length, maps + negativeHistograms, `${name} (auto): map and negative histogram report fallback`);
+      assert.deepEqual(auto.diagnostics.filter((d) => d.endsWith('/chartex-fallback')).length, maps - shapeMaps + negativeHistograms, `${name} (auto): map and negative histogram report fallback`);
+      assert.equal(auto.slides.filter((slide) => /<p:grpSp><p:nvGrpSpPr><p:cNvPr id="\d+" name="OPF map chart \d+"/.test(slide)).length, shapeMaps, `${name} (auto): each map of countries or states is one group of shapes`);
       assert.ok(!auto.diagnostics.includes('chart-map-geodata') && native.diagnostics.includes('chart-map-geodata'), `${name}: geodata notice only when the map is native`);
     }
-    assert.equal(auto.diagnostics.filter(d => d.endsWith('/chartex-fallback')).length, maps + negativeHistograms, `${name}: every unsupported construct or data domain reports fallback`);
+    assert.equal(auto.diagnostics.filter(d => d.endsWith('/chartex-fallback')).length, maps - shapeMaps + negativeHistograms, `${name}: every unsupported construct or data domain reports fallback`);
     assert.equal(native.diagnostics.filter(d => d.endsWith('/chart-fallback')).length >= multiPareto, true, `${name}: a Pareto chart of several series reports its column fallback`);
     assert.ok(!auto.diagnostics.includes('chart-data-adapted/series-dropped'), `${name}: no Pareto series are dropped`);
-    if (maps === deck.slides.length) assert.deepEqual(digest(auto.bytes), fixture.entries[name].sha256, `${name} (auto): a map-only deck keeps the reviewed fallback bytes`);
+    if (shapeMaps) assert.notEqual(digest(auto.bytes), fixture.entries[name].sha256, `${name} (auto): the map is shapes, not the fallback's column chart`);
+    else if (maps === deck.slides.length) assert.deepEqual(digest(auto.bytes), fixture.entries[name].sha256, `${name} (auto): a map-only deck keeps the reviewed fallback bytes`);
     else assert.ok(auto.diagnostics.every((d) => d !== 'chart-data-adapted/histogram-binned'), `${name} (auto): histograms bin natively`);
   }
   await assert.rejects(toPptx({slides: [{title: 't', chart: {type: 'treemap', data: categoryData}}]}, {chartex: 'maybe'}), (error) => error.code === 'invalid-chartex-mode' && error.details?.path === 'options.chartex');

@@ -144,11 +144,11 @@ const legendKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'area'
 // lines, areas, scatter and radar take series highlights. The chartex constructs take neither (docs/chart-options.md).
 const highlightSeriesKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'area', 'scatter', 'radar']);
 // 0.38: the kinds whose labels are one per mark in both engines, so `dataLabels.marks` can label some of them.
-const labelMarksKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'area', 'pie', 'doughnut', 'scatter', 'radar']);
+const labelMarksKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'area', 'pie', 'doughnut', 'scatter', 'radar', 'map']);
 // 0.38: a scatter's categories are its point names (the category column): a category highlight colors those points.
 // 0.38: a sunburst's categories are the labels of its branches and leaves, at any level. A stock chart takes no highlight: PowerPoint's up
 // and down bars have one color each, so neither engine mutes its periods.
-const highlightCategoryKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'pie', 'doughnut', 'scatter', 'sunburst']);
+const highlightCategoryKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'pie', 'doughnut', 'scatter', 'sunburst', 'map']);
 
 function labelSupport(target: ChartOptionTarget): ChartOptionSupport['dataLabels'] {
   const none: ChartOptionSupport['dataLabels'] = {supported: true, content: VALUE_CATEGORY, positions: NONE, defaultPosition: null, defaultOn: false};
@@ -168,7 +168,9 @@ function labelSupport(target: ChartOptionTarget): ChartOptionSupport['dataLabels
     // 0.38: a sunburst names its segments as a treemap names its tiles.
     case 'sunburst': return {...none, defaultOn: true};
     case 'area':
-    case 'radar': return none;
+    case 'radar':
+    // 0.38: a map labels a region at its label point, where the label fits.
+    case 'map': return none;
     case 'histogram':
     case 'pareto':
     case 'waterfall': return {...none, positions: END_POSITIONS, defaultPosition: 'outside-end'};

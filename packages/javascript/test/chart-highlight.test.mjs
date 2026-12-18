@@ -26,7 +26,9 @@ describe("support table", () => {
     // 0.38: a stock chart takes no highlight (PowerPoint's up and down bars have one color each); a sunburst highlights named segments, at any level.
     assert.deepEqual(support("stock"), { series: false, categories: false });
     assert.deepEqual(support("sunburst"), { series: false, categories: true });
-    for (const kind of ["histogram", "pareto", "waterfall", "funnel", "treemap", "box", "map"]) assert.deepEqual(support(kind), { series: false, categories: false }, kind);
+    for (const kind of ["histogram", "pareto", "waterfall", "funnel", "treemap", "box"]) assert.deepEqual(support(kind), { series: false, categories: false }, kind);
+    // 0.38: a map highlights its regions by category.
+    assert.deepEqual(support("map"), { series: false, categories: true });
   });
 });
 

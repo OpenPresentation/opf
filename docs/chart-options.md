@@ -114,7 +114,8 @@ Data labels stay readable: a label inside a mark takes the text color that contr
 | pie, doughnut | no | yes | the slice of each named category (a pie plots one series, so a series name is meaningless); **every other slice takes the one muted neutral**, so the unhighlighted slices look alike and a legend cannot tell them apart (name the slices with `dataLabels` `category`, or leave `highlight` out, or write `"highlight": { "categories": [] }`, which also turns off a highlight the title would derive, to keep every slice its own palette color) |
 | stock | no | no | none (0.38): PowerPoint's up and down bars have one color each, so neither engine mutes a period; the highlight is dropped with `chart-option-adapted` |
 | sunburst | no | yes | the named segments, at any level, and every segment inside them take the accent; every other segment is muted (0.38). A name that appears under several branches (a product sold in every region) marks each of its segments |
-| histogram, pareto, waterfall, funnel, treemap, box and whisker, world, combo | no | no | not supported: dropped with `chart-option-adapted` |
+| world | no | yes | on a [drawn map](#shaded-maps-world) (0.38) the named states or countries take the accent, `highlight.related` ones the related color and every other region with a value the muted neutral; the value scale is not drawn. A `world` chart drawn as columns or tiles highlights nothing (`chart-highlight-adapted`) |
+| histogram, pareto, waterfall, funnel, treemap, box and whisker, combo | no | no | not supported: dropped with `chart-option-adapted` |
 
 The Office 2016 (chartex) constructs are left out on purpose. Their marks take their colors from the construct's chart style, and a per-point color (`cx:dataPt`) would need native verification this change does not have; the waterfall also already colors its marks by increase, decrease and total. They draw and export as before.
 
@@ -399,7 +400,7 @@ Every reference participates in its own axis's automatic nice bounds, zero ancho
 | stock | category, value | yes (default none) | none: dropped with `chart-option-adapted` | none |
 | box and whisker | category, value | yes | none | none |
 | combo (`combo`) | category, value, secondary | yes | category, value | columns: center, inside-end, inside-base, outside-end (outside-end); lines: above, below, left, right, center (above) |
-| world (region map) | none | none | none | none |
+| world (region map) | none | none | category, value (on a [drawn map](#shaded-maps-world), at the region's label point where the text fits; `dataLabels.marks` chooses the regions) | none |
 
 A chart type outside the catalog is never adapted.
 
@@ -473,12 +474,38 @@ The preview and PPTX share the draw plan below. These are representation adaptat
 | Source and data | Shared drawing | Data treatment | Validation diagnostic |
 | --- | --- | --- | --- |
 | World map whose labels are mostly non-places, such as Q1–Q4 | Clustered columns (`map-as-columns`) | Every numeric series and data order retained | No dedicated adaptation warning |
+| World map whose labels are mostly US states, or mostly countries | The map itself, shaded by value ([shaded maps](#shaded-maps-world)) | First numeric series; a row that is not on the map is not drawn | `opf/chart-map-unknown-place` per row that is not on the map |
+| World map whose labels are places of no bundled map, such as Canadian provinces | One tile per row, in data order | First numeric series | `opf/chart-highlight-adapted` when it has a `highlight` |
 | Pareto with at least two numeric series | Clustered columns (`pareto-as-columns`), without a cumulative curve | Every series and category retained in data order | `opf/chart-mapping-adapted` |
 | Box-and-whisker with one value per unique category | One distribution per series (`box-per-series`) | All numeric observations retained; categories become a shared group named after the category column | No dedicated adaptation warning |
 | Pie or doughnut with at least two numeric series | One concentric doughnut ring per series (`nested-rings`), first series innermost | Every series/category/value retained | No dedicated adaptation warning |
 | Scatter with a nonnumeric X column | Numeric series against category positions 1, 2, … (`scatter-by-position`) | Numeric series retained; the unusable X column is omitted from the drawing | `opf/chart-series-dropped` names the omitted X column |
 
 Other one-series constructs can leave additional series out and report `opf/chart-series-dropped`; this differs from an all-series-preserving adaptation. A multi-series pie becoming nested rings is not a claim that its second series was lost.
+
+## Shaded maps (`world`)
+
+Since 0.38 a `world` chart draws a real map when its row labels name the regions of one of the two bundled maps:
+
+```json
+{ "type": "chart", "chart": { "type": "world", "highlight": { "categories": ["Texas"] },
+  "data": { "columns": ["State", "Sales"], "rows": [["Texas", 310], ["California", 280], ["NY", 190]] } } }
+```
+
+| Map | A row label matches | Projection |
+| --- | --- | --- |
+| US states (50 states, the District of Columbia) | the state's English name in any case, or its upper-case postal code (`TX`) | Albers USA, with Alaska and Hawaii as insets |
+| Countries (176 of them, without Antarctica) | the country's name in the deck language or one of 21 common languages (CLDR), its upper-case ISO 3166 two-letter code (`DE`), or a common short name (`USA`, `UK`, `Russia`) | Equal Earth |
+
+Core's `chartMapMatch(labels, language)` (on `@openpresentation/opf` and `/composition`) makes the choice and both engines follow it: a map is drawn when at least half of the labels with text are regions of that map, the US map when more labels are states than countries (so `Georgia` beside `Texas` is the state), and the countries win a tie. `chartMapPlan(labels, language)` and `chartMapRegionPath(region, scale, dx, dy)` on `/composition` add the outlines for a host that draws the map itself.
+
+**What is drawn.** Every region of the map. A region with a value is shaded from a 15% tint to the full color of the first series by its value, between the lowest and the highest value in the data, and a five-step scale with those two numbers sits under the map. A region without a row takes a quiet neutral. With an authored `highlight`, the named regions take the highlight color, `highlight.related` regions the related color, and every other region with a value the muted neutral; the scale is left out, because the color no longer encodes the value. `dataLabels` write the category, the value or both at each region's label point where the text fits inside the plot, and `dataLabels.marks` chooses the regions. A map plots one series: the first.
+
+**A row that is not on the map** (a misspelled name, a city, a territory the outline data leaves out) is not drawn and is the warning `opf/chart-map-unknown-place` at its label. A `world` chart with places of no bundled map (Canadian provinces, Australian states) keeps the tiles of earlier releases, in data order; those tiles take no `highlight` or `dataLabels`.
+
+**PowerPoint.** By default the map is one group of native freeform shapes named `OPF map chart N`: each region and each label can be selected, recolored and moved, and it opens the same offline and in every app. It is not a chart object, so PowerPoint's chart tools and data sheet do not apply; the data lives in the OPF source, and the group's tag carries the authored chart, so an unchanged file imports as the same `world` chart. An edited or untagged group imports as its shapes. Colors are written as literal RGB values of the deck's scheme at export. `toPptx(deck, { chartex: "native" })` writes PowerPoint's own map chart instead (it needs PowerPoint's online map service, see the opf-pptx README), and `"fallback"` the clustered column chart.
+
+**Outline data.** The outlines are built from [us-atlas](https://github.com/topojson/us-atlas) 3.0.1 (US Census Bureau cartographic boundaries, 1:10,000,000) and [world-atlas](https://github.com/topojson/world-atlas) 2.0.2 (Natural Earth, 1:110,000,000), both public-domain data in ISC-licensed packages, by `scripts/build-map-geometry.mjs`; they add about 27 KB (gzip) to `/composition` and the renderers. Borders follow Natural Earth's de facto boundaries and are no statement by OPF.
 
 ## Multi-series Pareto adaptation
 

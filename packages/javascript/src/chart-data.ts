@@ -62,6 +62,7 @@ export type DataDiagnosticCode =
   | 'chart-highlight-adapted'
   | 'chart-option-adapted'
   | 'chart-series-dropped'
+  | 'chart-map-unknown-place'
   | 'chart-stock-series'
   | 'chart-reference-axis-unavailable'
   | 'chart-reference-unsupported-type'

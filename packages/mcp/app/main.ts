@@ -1004,7 +1004,7 @@ function refuseFilePath(src: string): undefined {
 	throw new Error(`The viewer reads no file a deck names (${src.length > 80 ? `${src.slice(0, 79)}…` : src}); only images in the deck itself and the bundled examples' own images are exported`);
 }
 /** The exporter's notes worth showing to a person; the rest are layout bookkeeping. */
-const PPTX_NOTES = new Set(["unresolved-asset", "content-placeholder", "chart-data-unplottable", "chart-data-adapted", "chart-map-geodata", "svg-sanitized", "svg-image-rasterized", "watermark-not-exported", "unresolved-reference", "media-provenance-omitted", "variable-example-used"]);
+const PPTX_NOTES = new Set(["unresolved-asset", "content-placeholder", "chart-data-unplottable", "chart-data-adapted", "chart-map-geodata", "chart-map-shapes-unavailable", "svg-sanitized", "svg-image-rasterized", "watermark-not-exported", "unresolved-reference", "media-provenance-omitted", "variable-example-used"]);
 
 /** PNG and the raster parts of a PDF, with the slide handed to the image decoder as a data: URL (the sandbox allows no blob: image). */
 const converters = {

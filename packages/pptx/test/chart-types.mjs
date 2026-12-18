@@ -201,7 +201,8 @@ for (const type of ['pie', 'doughnut']) {
 const chartexTypes = Object.keys(CHART_TYPES).filter((id) => CHART_TYPES[id].family === 'chartex');
 for (const type of chartexTypes) {
   // LH-60: the map plots places (over quarters it is drawn as columns), and a box-and-whisker category holds several values.
-  const single = {columns: categoryData.columns.slice(0, 2), rows: categoryData.rows.map((row, index) => [type === 'world' ? ['DE', 'FR', 'ES'][index] : row[0], row[1]])};
+  // 0.38: provinces, since countries and US states are drawn as the bundled map and written as shapes (test/chart-map.mjs).
+  const single = {columns: categoryData.columns.slice(0, 2), rows: categoryData.rows.map((row, index) => [type === 'world' ? ['Ontario', 'Quebec', 'Alberta'][index] : row[0], row[1]])};
   const {diagnostics, xml, chartex, slide} = await diagnosticsFor(type, type === 'box-and-whisker' ? {...categoryData, rows: [...categoryData.rows, ...categoryData.rows]} : single);
   const unconfirmed = Boolean(resolveChartType(type).spec.unconfirmed);
   assert.deepEqual(diagnostics.map((diagnostic) => diagnostic.adaptation), unconfirmed ? ['chartex-fallback'] : [], `${type}: ${unconfirmed ? 'fallback reported' : 'no adaptation for its own data shape'}`);
