@@ -102,14 +102,23 @@ export const TAG_STYLE_KEYS = ['fontSize', 'fontWeight', 'color', 'letterSpacing
 export const STYLE_OBJECTS = ['title', 'subtitle', 'tag', 'opener.title', 'opener.subtitle'] as const;
 export type StyleObject = typeof STYLE_OBJECTS[number];
 /**
- * OPF 0.38: the fields of design.title and design.subtitle that never reach an opener. On an opener design.opener.title.fontSize (and
- * design.opener.subtitle.fontSize) or the engine's own opener size sets the size: a supporting slide's title size is not an opener's.
- * Every other field flows from design.title (design.subtitle) to an opener unless design.opener.title (design.opener.subtitle) sets it on
- * the same level or a nearer one: OPENER_FLOW_FIELDS.
+ * OPF 0.38: the fields of design.title and design.subtitle that never reach an opener, at any level (the slide's own, the layout record's,
+ * the deck's, the theme's). On an opener design.opener.title.fontSize (and design.opener.subtitle.fontSize) or the engine's own opener size
+ * sets the size: a supporting slide's title size is not an opener's. The color likewise: an opener stands on a ground of its own (a dark
+ * cover, a colored section), so it keeps the text color of that ground unless design.opener.title.color (design.opener.subtitle.color) sets
+ * one; a supporting slide's title color can vanish there (a primary title on a primary section). Every other field flows from design.title
+ * (design.subtitle) to an opener unless design.opener.title (design.opener.subtitle) sets it on the same level or a nearer one:
+ * OPENER_FLOW_FIELDS.
  */
-export const OPENER_OWN_FIELDS = ['fontSize'] as const;
+export const OPENER_OWN_FIELDS = ['fontSize', 'color'] as const;
 /** OPF 0.38: the fields that flow from design.title and design.subtitle to an opener's title and subtitle. */
-export const OPENER_FLOW_FIELDS = ['fontWeight', 'color', 'letterSpacing', 'caps', 'align', 'rule'] as const;
+export const OPENER_FLOW_FIELDS = ['fontWeight', 'letterSpacing', 'caps', 'align', 'rule'] as const;
+/**
+ * OPF 0.38 (FR-18): the fields of a layout record's design.title and design.subtitle (and design.opener's) that are a default: any value the
+ * author writes on the slide, the deck or the theme replaces the record's, so a deck has one rule and a record's accent bar gives way to it
+ * ("none" removes it). The one exception to "the layout record beats the deck and the theme"; every other field keeps that order.
+ */
+export const RECORD_DEFAULT_FIELDS = ['rule'] as const;
 /**
  * OPF 0.38: whether a layout is an opener's: its record says `opener: true`. An opener is a slide whose title is its message (a cover, a
  * section, a statement, a closing). The gallery's opener records say it, a copy keeps it, and a deck's own record joins by setting it.
@@ -259,8 +268,8 @@ const object = (value: unknown): Record<string, unknown> => value && typeof valu
  * for the plain keys; the gallery records now set only the values that are their layout's choice.
  *
  * On an opener (`opener`) each level's design.opener.title field comes before its design.title field (design.opener.subtitle before
- * design.subtitle), so a slide's own title.color beats a deck's opener.title.color; fontSize (OPENER_OWN_FIELDS) is read from
- * design.opener only.
+ * design.subtitle), so a slide's own title.fontWeight beats a deck's opener.title.fontWeight; fontSize and color (OPENER_OWN_FIELDS) are read
+ * from design.opener only. A layout record's rule (RECORD_DEFAULT_FIELDS) is read last, after the theme's: it is a default.
  *
  * Composition, the renderer, the PPTX exporter and the audit all take their values from here (`SlideComposition.design`), so they cannot
  * disagree.
@@ -304,12 +313,15 @@ export function resolveDesignHints(options: ResolveDesignHintsOptions = {}): Res
     { design: theme, source: 'theme', at: () => themePath },
   ];
   const styleAt = (design: Record<string, unknown>, owner: StyleObject) => owner.startsWith('opener.') ? object(object(design.opener)[owner.slice(7)]) : object(design[owner]);
+  // FR-18: a layout record's rule is a default (RECORD_DEFAULT_FIELDS): the record's level is read after the theme's.
+  const defaultLevels = [...levels.filter(level => level.source !== 'layout'), ...levels.filter(level => level.source === 'layout')];
   const resolveStyle = (target: 'title' | 'subtitle' | 'tag', keys: readonly string[], owners: readonly StyleObject[]) => {
     const style: Record<string, unknown> = {};
     for (const key of keys) {
-      // An opener's size is its own (OPENER_OWN_FIELDS): design.title.fontSize does not reach it.
+      // An opener's size and color are its own (OPENER_OWN_FIELDS): design.title.fontSize and design.title.color do not reach it.
       const from = owners.length > 1 && (OPENER_OWN_FIELDS as readonly string[]).includes(key) ? owners.slice(0, 1) : owners;
-      search: for (const level of levels) for (const owner of from) {
+      const order = (RECORD_DEFAULT_FIELDS as readonly string[]).includes(key) ? defaultLevels : levels;
+      search: for (const level of order) for (const owner of from) {
         const value = styleAt(level.design, owner)[key];
         if (value === undefined || !styleValueAllowed(owner, key, value)) continue;
         style[key] = value;

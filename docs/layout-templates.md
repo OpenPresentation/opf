@@ -145,7 +145,7 @@ anchor never moves the title: it stays in its own heading region. Anchoring does
 A heading region takes its own `anchor: { "y" }`, which places the heading group (tag, title and subtitle) in a sized area: `middle`
 (the default) centers it, `bottom` sets it at the foot of the area and `top` at its top. An `auto` area is as tall as the
 group, so its anchor changes nothing. A record's `design.title.rule: "above"` (OPF 0.38; 0.37 wrote `rule: true` on the title
-region) draws the title's accent rule: a slide whose headings are its message (no primary region holds a block and nothing sits
+region; a default, which a rule of the slide, the deck or the theme replaces) draws the title's accent rule: a slide whose headings are its message (no primary region holds a block and nothing sits
 below the grid) and that has a title but no tag draws a short accent rule, 80 by 5 px at a 720 px short edge, half a gap above the title at its start edge (the right in a right-to-left
 title). A tag is the group's eyebrow and takes the rule's place. Both engines fill it in the tag's color: the primary, or the
 text color where the primary is under 4.5:1 on the slide (`SlideComposition.titleRule`; the PPTX export writes a native
@@ -527,9 +527,11 @@ content on another layout is not an opener. The fields:
 | `rule` | `above`, `below`, `none`, or `{ position, length, thickness, color, gap }` | A short rule above or under the heading (FR-18); one value, replaced whole by a nearer level |
 
 On an opener each level is read `opener.title` first, then `title`, before the next level, so a layout record's `opener.title.align`
-beats a deck's `title.align` on that layout, and a slide's own `title` beats everything for that slide. `fontSize` is the
-exception: `design.title.fontSize` never reaches an opener, whose size comes from `opener.title.fontSize` or the engine's display
-growth. `fontWeight`, `color`, `letterSpacing`, `caps`, `align` and `rule` flow from `title` to openers. `design.opener.title`
+beats a deck's `title.align` on that layout, and a slide's own `title` beats everything for that slide. `fontSize` and `color` are the
+exceptions: `design.title.fontSize` and `design.title.color` never reach an opener (not even from the slide's own `design.title`),
+whose size comes from `opener.title.fontSize` or the engine's display growth and whose color from `opener.title.color` or the text
+color of its ground (a deck's primary title would vanish on a primary section). `fontWeight`, `letterSpacing`, `caps`, `align` and
+`rule` flow from `title` to openers; `design.subtitle` alike. `design.opener.title`
 takes no `position` (the schema refuses it): `design.title.position` arranges every slide. `SlideComposition.design.title` and
 `.subtitle` hold the merged result, and `resolveDesignHints()` names the level and path of each field (`sources['title.align']`,
 `paths['title.fontSize']`).
@@ -537,8 +539,15 @@ takes no `position` (the schema refuses it): `design.title.position` arranges ev
 A title rule is the short accent rule LH-130 drew above a cover's or section's title: 80 by 5 px at a 720 px short edge (`length` and
 `thickness` in reference pixels, `length: "full"` the heading's width), half a gap (or `gap`, a fraction of the slide's short edge)
 above the heading's first line or under its last line, at its start edge, in its `color` or the tag's color. A tag takes the place of a
-rule above the title. A rule set by a layout record is drawn only where the headings are the slide's message (the guarded rule
-`title-rule`, as LH-130's was); a rule set by the slide, the deck or the theme is drawn on every slide its object reaches.
+rule above the title. A rule set by a layout record is a default: a rule the slide, the deck or the theme writes replaces it
+(`design.opener.title.rule` on an opener, and `"none"`, which removes the bar), the one exception to the record beating the deck
+and the theme; the subtitle's rule alike. So a deck has one rule: a deck-wide `below` or full hairline lands on the covers and
+sections too, and a deck that wants the bar there keeps it with `design.opener.title.rule: "above"`. A record's rule is drawn only
+where the headings are the slide's message (the guarded rule `title-rule`, as LH-130's was); a rule set by the slide, the deck or the
+theme is drawn on every slide its object reaches. A rule below with `length: "full"` divides the heading from the body: with a
+subtitle in the title's group it stands under the subtitle; a bar of any set length stays between the title and the subtitle. A
+subtitle rule below draws first, then the full title rule under it; a line between title and subtitle is the subtitle's rule
+`above`.
 
 The 0.37 keys moved: `titleAlignment` is `title.align`, `titlePosition` is `title.position`, and a layout's title region
 `rule: true` is the record's `design.title.rule: "above"`. `opf fix` moves each of them (the fix `move-to-title`); an embedded copy

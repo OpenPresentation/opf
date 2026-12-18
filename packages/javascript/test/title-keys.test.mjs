@@ -1,7 +1,8 @@
 // OPF 0.38 title keys (opf#1690): design.title and design.subtitle style every slide's title and subtitle; design.opener.{title, subtitle}
 // styles an opener's (a slide whose layout record says opener: true) and wins there. Every design key and every field of a style object
-// resolves on its own in one order: the slide, the layout record, the deck, the theme. design.title.fontSize never reaches an opener; the
-// other fields flow (OPENER_FLOW_FIELDS). FR-18's title rule is a field of the style objects. The released flat keys titleAlignment and
+// resolves on its own in one order: the slide, the layout record, the deck, the theme (a record's rule is a default, read last).
+// design.title.fontSize and design.title.color never reach an opener; the other fields flow (OPENER_FLOW_FIELDS). FR-18's title rule is a
+// field of the style objects (title-rule-default-opener-color.test.mjs has the record rule, the full rule and the opener color). The released flat keys titleAlignment and
 // titlePosition, and the 0.37 title region's boolean rule, are gone: `opf fix` moves them, and running it twice changes nothing more.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -51,7 +52,7 @@ test('a custom layout record with opener: true takes design.opener', () => {
 });
 
 test('no bleed: design.title.fontSize never reaches an opener; design.opener.title.fontSize sizes every opener and no supporting slide', () => {
-  assert.deepEqual([...OPENER_OWN_FIELDS], ['fontSize']);
+  assert.deepEqual([...OPENER_OWN_FIELDS], ['fontSize', 'color']);
   const small = { design: { title: { fontSize: 28 } } };
   for (const id of OPENERS) assert.equal(title(compose({ layout: id, title: 'Revenue grew in every region' }, { presentation: small })).requestedSize, undefined, id);
   assert.equal(title(compose({ layout: 'text', title: 'Revenue grew', blocks: [list] }, { presentation: small })).requestedSize?.size, 28);
@@ -70,9 +71,9 @@ test('the subtitle: design.opener.subtitle on openers, design.subtitle elsewhere
 });
 
 test('every other field flows from design.title (design.subtitle) to an opener unless design.opener sets it', () => {
-  assert.deepEqual([...OPENER_FLOW_FIELDS], ['fontWeight', 'color', 'letterSpacing', 'caps', 'align', 'rule']);
-  const values = { fontWeight: 300, color: 'accent2', letterSpacing: 0.04, caps: 'small', align: 'center', rule: 'below' };
-  const others = { fontWeight: 600, color: 'accent3', letterSpacing: -0.02, caps: 'all', align: 'end', rule: 'none' };
+  assert.deepEqual([...OPENER_FLOW_FIELDS], ['fontWeight', 'letterSpacing', 'caps', 'align', 'rule']);
+  const values = { fontWeight: 300, letterSpacing: 0.04, caps: 'small', align: 'center', rule: 'below' };
+  const others = { fontWeight: 600, letterSpacing: -0.02, caps: 'all', align: 'end', rule: 'none' };
   const opener = { opener: true, regions: [{ name: 'title' }] };
   for (const field of OPENER_FLOW_FIELDS) {
     const flows = resolveDesignHints({ presentation: { design: { title: { [field]: values[field] }, subtitle: { [field]: values[field] } } }, layout: opener, slideIndex: 0 });
@@ -108,8 +109,8 @@ test('one cascade per field: the slide, the layout record, the deck, the theme',
   assert.equal(slideOver.paths['title.align'], 'slides.0.design.title.align');
   assert.equal(slideOver.surface, 'none');
   // On an opener the levels keep their order: a slide's design.title field beats a deck's design.opener.title field.
-  const own = at({ presentation: { design: { opener: { title: { color: 'accent4' } } } }, layout: { opener: true, regions: [] }, slide: { design: { title: { color: 'accent5' } } } });
-  assert.equal(own.title.color, 'accent5');
+  const own = at({ presentation: { design: { opener: { title: { fontWeight: 300 } } } }, layout: { opener: true, regions: [] }, slide: { design: { title: { fontWeight: 800 } } } });
+  assert.equal(own.title.fontWeight, 800);
 });
 
 test('a layout record and a slide override a field: the record beats the deck, the slide beats the record', () => {
