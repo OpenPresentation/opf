@@ -785,6 +785,7 @@ function renderResolvedSlide(resolved, slideIndex, options) {
     renderSteps(bound, options),
     renderArrangements(bound, options),
     renderTitleRule(bound, options),
+    renderBlockRules(bound, options),
     renderTagChip(bound, options),
     ...renderSlideContent(bound, width, height, options),
     renderIcons(bound, options),
@@ -1173,6 +1174,15 @@ function renderTitleRule(bound, options) {
     const fill = rule.color === undefined ? tagFill(bound.design) : resolveColorRef(rule.color, bound, tagFill(bound.design));
     return tag('rect', {...HIDDEN, x: stableNumber(rule.box.x), y: stableNumber(rule.box.y), width: stableNumber(rule.box.width), height: stableNumber(rule.box.height), fill, ...(options.trace ? {'data-opf-title-rule': rule.path} : {})});
   }).join("\n");
+}
+// FR-18: the hairlines core sets before or after the blocks that ask for one (geometry.blockRules), filled boxes in the rule's own color or
+// the scheme's border neutral (the color of list rows' rules), as the PPTX export draws them as native lines. With trace each names its
+// block in data-opf-block-rule.
+function renderBlockRules(bound, options) {
+  const rules = bound.geometry.blockRules;
+  if (!rules?.length) return '';
+  const border = bound.design.roles.neutrals.border.hex;
+  return rules.map(rule => tag('rect', {...HIDDEN, x: stableNumber(rule.box.x), y: stableNumber(rule.box.y), width: stableNumber(rule.box.width), height: stableNumber(rule.box.height), fill: rule.color === undefined ? border : resolveColorRef(rule.color, bound, border), ...(options.trace ? {'data-opf-block-rule': rule.path} : {})})).join("\n");
 }
 // OPF 0.38 (F5): the chip behind the slide tag (geometry.tagChip): core's outline of its preset, filled as tagChipColors says. With trace it
 // names the tag in data-opf-tag-chip, as a title rule names its title: it is the heading's drawing, not content.

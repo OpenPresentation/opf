@@ -1,7 +1,8 @@
 /**
  * FR-18 in the title keys (OPF 0.38): the rule a title or a subtitle takes, `design.title.rule`, `design.opener.title.rule` and
  * `design.subtitle.rule`: 'above', 'below', 'none' or `{ position, length, thickness, color, gap }`. These read a value the schema allows
- * into one normalized form and reject anything else, so the design resolution and composition agree on what a value means.
+ * into one normalized form and reject anything else, so the design resolution and composition agree on what a value means. FR-18: a block's
+ * rule (`ContentPayload.rule`, BlockRule) is 'above', 'below' or `{ position, thickness, color }`, with the title rule's bounds.
  */
 
 /** Where a rule stands: before the text ('above') or after it ('below'). */
@@ -20,7 +21,16 @@ export interface TitleRuleSpec {
   gap?: number;
 }
 
-/** The schema's bounds. */
+/** A block's rule as composition reads it (FR-18). */
+export interface BlockRuleSpec {
+  position: RulePosition;
+  /** Reference pixels (at a 720 px short edge); absent, composition's LIST_RULE_WIDTH (the hairline between list rows). */
+  thickness?: number;
+  /** A ColorRef; absent, the scheme's border neutral. */
+  color?: unknown;
+}
+
+/** The schema's bounds (BlockRule takes TitleRule's thickness bound). */
 export const RULE_BOUNDS = Object.freeze({ length: 1280, thickness: 20, gap: 0.2 });
 const RULE_KEYS = ['position', 'length', 'thickness', 'color', 'gap'];
 
@@ -56,3 +66,18 @@ export function normalizeTitleRule(value: unknown): TitleRuleSpec | 'none' | und
 
 /** Whether a value is a rule the schema allows ('above', 'below', 'none' or the object form). */
 export const isTitleRule = (value: unknown): boolean => normalizeTitleRule(value) !== undefined;
+
+const BLOCK_RULE_KEYS = ['position', 'thickness', 'color'];
+
+/** A block rule's value, normalized; undefined for a value the schema does not allow (absent included). */
+export function normalizeBlockRule(value: unknown): BlockRuleSpec | undefined {
+  const position = positionOf(value);
+  if (position) return { position };
+  const entry = object(value);
+  if (!entry) return undefined;
+  const at = positionOf(entry.position);
+  if (!at || Object.keys(entry).some(key => !BLOCK_RULE_KEYS.includes(key))) return undefined;
+  if (entry.thickness !== undefined && !measure(entry.thickness, 0, RULE_BOUNDS.thickness, true)) return undefined;
+  if (entry.color !== undefined && !colorLike(entry.color)) return undefined;
+  return { position: at, ...(entry.thickness !== undefined ? { thickness: entry.thickness as number } : {}), ...(entry.color !== undefined ? { color: entry.color } : {}) };
+}

@@ -447,6 +447,14 @@ export const iconDroppedRule = rule(
 	'An icon is decoration: where the slide is tight its chips shrink, down to the floor chip (0.9 of a line of its text), at a cost of at most one step of the type scale. Past that the slide is drawn without its icons, and an icon on something icons do not mark (a nested or numbered list entry) is not drawn either. The text is always drawn.',
 	{ cost: 'composition' },
 );
+export const ruleNotDrawnRule = rule(
+	'rule-not-drawn',
+	'layout',
+	'info',
+	'A rule the slide asks for is not drawn.',
+	"A slide's own `design.title.rule` (or `design.opener.title.rule`) draws with its title, so on a slide without a title it draws nothing, and a rule above the title gives way to the slide's tag, which stands in its place. A block's `rule` draws beside the block, so a block that is not drawn on the slide takes its rule with it. A layout record's, the deck's or the theme's title rule is a default and is not reported on a slide that does not take it.",
+	{ cost: 'composition' },
+);
 export const iconChipAdaptedRule = rule(
 	'icon-chip-adapted',
 	'layout',
@@ -787,6 +795,7 @@ const implementedRules: ValidationRuleInfo[] = [
 	regionFullRule,
 	unplacedRule,
 	iconDroppedRule,
+	ruleNotDrawnRule,
 	iconChipAdaptedRule,
 	headingGapIgnoredRule,
 	arrangementAdaptedRule,

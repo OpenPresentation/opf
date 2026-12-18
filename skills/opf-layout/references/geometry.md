@@ -134,3 +134,7 @@ starts at 28 reference pixels (21 points; the subtitle too, a table keeps 25, a 
 list columns; it keeps numbering, nesting and every source entry. Rich-run `fontSize` is expressed in points:
 an explicit 24-point run starts at 24 points, independently of the unspecified-list starting size.
 When it fits, that size is preserved; dense content can still shrink under the shared fitting and floor rules, after the arrangements that keep text larger (columns, the automatic grid).
+
+## Title and block rules
+
+`geometry.titleRule` and `geometry.subtitleRule` are `{ path, box, position, color? }`, the rule a slide draws with its title (`design.title.rule`, or `design.opener.title.rule` on an opener) or its subtitle (`design.subtitle.rule`). `geometry.blockRules` lists `{ path, box, position, color? }` for each block or group whose `rule` is `above` or `below`: a hairline as wide as the block's cell, centered in the gap toward its neighbor (half a gap at most); it moves no block. A box's height is the rule's thickness; draw it in `color` or, when absent, the tag's color (title and subtitle) or the scheme's border neutral (block).

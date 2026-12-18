@@ -33,7 +33,7 @@ import {chartDrawPlan} from './chart-fallback.js';
 import {intrinsicImageAspect,intrinsicImageSize} from './image-aspect.js';
 import {embedAspect} from './embed.js';
 import {designChipLevels,isOpenerLayout,itemAlignment,listBulletStyle,resolveDesignHints,type DesignAlignment,type DesignSurface,type ResolvedDesignHints,type TitleStyle} from './design-hints.js';
-import {normalizeTitleRule,type RulePosition,type TitleRuleSpec} from './title-rule.js';
+import {normalizeBlockRule,normalizeTitleRule,type BlockRuleSpec,type RulePosition,type TitleRuleSpec} from './title-rule.js';
 import {visualReadingOrder} from './reading-order.js';
 import {isLayoutTemplate,layoutTemplate,regionDiagram,regionListColumns,regionSequence,singleBlockRegion,titleBesideTemplate,withRegionRules,TITLE_BESIDE_SHARE,type LayoutTemplate,type LayoutRegion,type RegionAnchor,type RegionAnchorX,type RegionFlow,type RegionKind,type RegionRole} from './layout-template.js';
 import {bindRegions,rootNodes,type BoundBlock} from './bind-regions.js';
@@ -236,8 +236,11 @@ export interface LayoutDiagnostic {
    * OPF 0.38: `diagram-highlight-adapted` for a `diagram.highlight` drawn other than written: a family that takes no highlight (at
    * `highlight`, the diagram drawn without one), or a node, set or link the diagram does not have (at its entry, which highlights nothing).
    * Advice, not an overflow.
+   * FR-18: `rule-not-drawn` for a rule the author asked for on this slide that draws nothing: the slide's own design.title.rule (or
+   * design.opener.title.rule) on a slide without a title, or 'above' on a slide whose tag stands there, and a block's `rule` on a block
+   * composition placed nowhere.
    */
-  code: "shape-anchor-missing" | "text-overflow" | "small-cell" | "unresolved-content" | "unsupported-image-treatment" | "numbering-adapted" | "region-unknown" | "region-kind" | "region-full" | "layout-unplaced" | "emphasis-ignored" | "icon-dropped" | "icon-chip-adapted" | "arrangement-adapted" | "chart-label-collision" | "timeline-period-short" | "shape-off-slide" | "chart-band-labels-in-legend" | "metric-gauge-dropped" | "surface-ignored" | "block-size-clamped" | "heading-gap-ignored" | "anchor-ignored" | "distribute-ignored" | "tracks-ignored" | "diagram-highlight-adapted";
+  code: "shape-anchor-missing" | "text-overflow" | "small-cell" | "unresolved-content" | "unsupported-image-treatment" | "numbering-adapted" | "region-unknown" | "region-kind" | "region-full" | "layout-unplaced" | "emphasis-ignored" | "icon-dropped" | "icon-chip-adapted" | "arrangement-adapted" | "chart-label-collision" | "timeline-period-short" | "shape-off-slide" | "chart-band-labels-in-legend" | "metric-gauge-dropped" | "surface-ignored" | "block-size-clamped" | "heading-gap-ignored" | "anchor-ignored" | "distribute-ignored" | "tracks-ignored" | "diagram-highlight-adapted" | "rule-not-drawn";
   path: string;
   message: string;
   /**
@@ -1155,6 +1158,8 @@ export interface ListBulletImage { source: unknown; path: string }
 export interface ComposedGroup { path: string; box: LayoutBox; contentBox: LayoutBox; composition: Composition }
 /** LH-130, FR-18: a rule drawn with a slide's title or subtitle (SlideComposition.titleRule, subtitleRule). */
 export interface ComposedTitleRule { path: string; box: LayoutBox; position: RulePosition; color?: unknown }
+/** FR-18: the hairline a block or group draws before or after itself (SlideComposition.blockRules); `path` is the block's. */
+export interface ComposedBlockRule { path: string; box: LayoutBox; position: RulePosition; color?: unknown }
 /**
  * OPF 0.38 (F5): the chip behind the slide tag (design.tag.chip; SlideComposition.tagChip): `box` around the tag's text and its inset
  * (TAG_CHIP_INSET), `shape` its preset, `outline` the preset's filled path at `box` (core presetMask, drawn as is by the preview), and
@@ -1295,6 +1300,14 @@ export interface SlideComposition {
   titleRule?: ComposedTitleRule;
   /** OPF 0.38: the rule drawn with the subtitle (design.subtitle.rule), measured and colored as titleRule; `path` is the subtitle's. */
   subtitleRule?: ComposedTitleRule;
+  /**
+   * FR-18: the hairlines of the blocks and groups that set `rule`, in reading order: `box` is the filled rule in canvas pixels, as wide as
+   * the block's cell (its column, never narrower than the block) and as thick as the rule (LIST_RULE_WIDTH unless it sets one), centered in
+   * the space between the block and its neighbor before (`above`) or after it (`below`), never farther than half the slide's gap from the
+   * block. `color`: the rule's own ColorRef, absent for the default (the scheme's border neutral, as list rows draw). Absent when no block
+   * sets one.
+   */
+  blockRules?: ComposedBlockRule[];
   /** OPF 0.38 (F5): the chip behind the slide tag (design.tag.chip), under its text; absent without a chip or a tag. */
   tagChip?: ComposedTagChip;
   /**
@@ -6443,10 +6456,89 @@ export function composeSlide(input: unknown, options: ComposeSlideOptions = {}):
   const own = record(input);
   if (Object.keys(own).some(isGridCell)) input = Object.fromEntries(Object.entries(own).filter(([key]) => !isGridCell(key)));
   const cells = cellComposition(input, options);
-  if (!cells) return composeGrid(input, options);
-  const result = composeGrid(cells.slide, options);
-  rewritePaths(result, cells.path, authoredObjects(input));
+  const result = cells ? composeGrid(cells.slide, options) : composeGrid(input, options);
+  if (cells) rewritePaths(result, cells.path, authoredObjects(input));
+  addBlockRules(input, result, options);
   return result;
+}
+/**
+ * FR-18: the hairlines of the blocks and groups that set `rule` (SlideComposition.blockRules), read from the slide's final geometry: as wide
+ * as the room the block has across (blockLane: its column in its parent's flow, else its region or the content box up to its neighbors
+ * beside it), never narrower than the block itself, so a paragraph set to a reading measure (WI-4) or a fitted text box does not shorten
+ * its rule; LIST_RULE_WIDTH reference pixels thick unless the rule sets its thickness, centered in the space between the block and the
+ * nearest item before it (`above`) or after it (`below`) that overlaps it across, never farther from the block than half the slide's gap
+ * (half the gap where nothing is there). It takes no room: composition already leaves the gap between blocks. When the rule below one
+ * block and the rule above the next fall in the same place, only the later block's is kept.
+ */
+function addBlockRules(input: unknown, result: SlideComposition, options: ComposeSlideOptions): void {
+  const wanted: { path: string; spec: BlockRuleSpec }[] = [];
+  const walk = (blocks: unknown, at: string, depth: number) => {
+    if (!Array.isArray(blocks) || depth > 32) return;
+    blocks.forEach((block, index) => {
+      const own = record(block), blockPath = `${at}.blocks.${index}`, spec = normalizeBlockRule(own.rule);
+      if (spec) wanted.push({ path: blockPath, spec });
+      if (Array.isArray(own.blocks)) walk(own.blocks, blockPath, depth + 1);
+    });
+  };
+  walk(record(input).blocks, `slides.${options.slideIndex ?? 0}`, 0);
+  delete result.blockRules;
+  if (!wanted.length) return;
+  const short = Math.min(result.width, result.height), scale = short / 720, gap = (result.composition.gap ?? 1 / 30) * short;
+  const under = (item: ComposedItem, blockPath: string) => item.path === blockPath || item.path.startsWith(`${blockPath}.`);
+  const rules: ComposedBlockRule[] = [];
+  for (const { path: blockPath, spec } of wanted) {
+    const group = result.groups.find(entry => entry.path === blockPath);
+    const boxes = group ? [group.box] : result.items.filter(item => under(item, blockPath)).map(item => item.frameBox ?? item.box);
+    // A block composition placed nowhere (hidden, or moved to another page) draws no rule; the author asked for one, so it is reported.
+    if (!boxes.length) { result.diagnostics.push({ code: 'rule-not-drawn', path: `${blockPath}.rule`, message: "The block's rule is not drawn: the block is not drawn on this slide." }); continue; }
+    const top = Math.min(...boxes.map(box => box.y)), bottom = Math.max(...boxes.map(box => box.y + box.height));
+    const [left, right] = blockLane(result, blockPath, Math.min(...boxes.map(box => box.x)), Math.max(...boxes.map(box => box.x + box.width)), top, bottom, gap);
+    const others = result.items.filter(item => !under(item, blockPath)).map(item => item.frameBox ?? item.box).filter(box => Math.min(right, box.x + box.width) - Math.max(left, box.x) > 1);
+    const thickness = (spec.thickness ?? LIST_RULE_WIDTH) * scale;
+    let center: number;
+    if (spec.position === 'above') {
+      const before = Math.max(-Infinity, ...others.filter(box => box.y + box.height <= top + .5).map(box => box.y + box.height));
+      center = top - Math.min(gap, Math.max(0, before === -Infinity ? gap : top - before)) / 2;
+    } else {
+      const after = Math.min(Infinity, ...others.filter(box => box.y >= bottom - .5).map(box => box.y));
+      center = bottom + Math.min(gap, Math.max(0, after === Infinity ? gap : after - bottom)) / 2;
+    }
+    const rule: ComposedBlockRule = { path: blockPath, box: roundBox({ x: left, y: center - thickness / 2, width: right - left, height: thickness }), position: spec.position, ...(spec.color !== undefined ? { color: spec.color } : {}) };
+    // The rule below one block and the rule above the next that fall in the same place (one gap, one width, one center line) draw once:
+    // the later block's, which is the one drawn on top. A wide gap keeps both, each half a gap from its own block.
+    const meets = rules.findIndex(other => Math.abs(other.box.x - rule.box.x) < .5 && Math.abs(other.box.width - rule.box.width) < .5
+      && Math.abs(other.box.y + other.box.height / 2 - (rule.box.y + rule.box.height / 2)) < .5);
+    if (meets >= 0) rules.splice(meets, 1);
+    rules.push(rule);
+  }
+  if (rules.length) result.blockRules = rules;
+}
+/**
+ * FR-18: the room a block has across, from `from` to `to` (its own extent) widened to its cell: the column tracks of its parent's flow
+ * (SlideComposition.flows) that it lies in; where its parent has no flow (a layout region), its region's box, or the content box, up to
+ * the gap before the nearest block beside it. A paragraph set to its reading measure (WI-4) or a text box fitted to its lines is
+ * narrower than its cell; its rule still spans the cell, as rules between list rows span the list.
+ */
+function blockLane(result: SlideComposition, blockPath: string, from: number, to: number, top: number, bottom: number, gap: number): [number, number] {
+  const parent = blockPath.replace(/\.blocks\.\d+$/, '');
+  const flow = result.flows.find(entry => entry.path === parent);
+  if (flow) {
+    const tracks = flow.columns.map(track => [flow.box.x + track.offset, flow.box.x + track.offset + track.size] as const).filter(([start, end]) => Math.min(end, to) - Math.max(start, from) > .5);
+    if (tracks.length) return [Math.min(from, ...tracks.map(([start]) => start)), Math.max(to, ...tracks.map(([, end]) => end))];
+  }
+  const under = (path: string) => path === blockPath || path.startsWith(`${blockPath}.`);
+  const own = result.items.filter(item => under(item.path));
+  const region = own.find(item => item.region !== undefined)?.region;
+  const area = result.regions?.find(entry => entry.name === region)?.box ?? result.groups.find(entry => entry.path === parent)?.box ?? result.contentBox;
+  let start = Math.min(from, area.x), end = Math.max(to, area.x + area.width);
+  for (const item of result.items) {
+    if (under(item.path) || !item.path.startsWith(`${parent}.blocks.`)) continue;
+    const box = item.frameBox ?? item.box;
+    if (Math.min(bottom, box.y + box.height) - Math.max(top, box.y) <= .5) continue;
+    if (box.x + box.width <= from + .5) start = Math.max(start, Math.min(from, box.x + box.width + gap));
+    else if (box.x >= to - .5) end = Math.min(end, Math.max(to, box.x - gap));
+  }
+  return [start, end];
 }
 /**
  * FR-15 (anchor): the text sizes of a slide composed without its anchors, by item path (ANCHOR_SIZES). A block an anchor places up or
@@ -15239,6 +15331,14 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     }
     return { path: entry.path, ...(entry.region !== undefined ? { region: entry.region } : {}), ...nested, box, surface: style, items: drawn };
   });
+  // FR-18: the slide's own title rule (design.title.rule, or design.opener.title.rule on an opener) that draws nothing is reported with its
+  // reason (opf/rule-not-drawn); a layout record's, the deck's or the theme's rule is a default that a slide without a title, or with a tag
+  // where a rule above would stand, simply does not take.
+  if (hints.sources['title.rule'] === 'slide' && titleRuleSpec && titleRuleSpec !== 'none' && !titleRule) {
+    const reason = annotationText(slide.title).trim() === '' ? 'the slide has no title'
+      : titleRuleSpec.position === 'above' && annotationText(slide.tag).trim() !== '' ? "the slide's tag stands where a rule above the title would" : undefined;
+    if (reason) diagnostics.push({ code: 'rule-not-drawn', path: hints.paths['title.rule'] ?? `${path}.design.title.rule`, message: `The slide's title rule is not drawn: ${reason}.` });
+  }
   const composed: SlideComposition = { width, height, contentBox, items, groups, flows, ...(useTemplate ? { regions: templateRegions, headingAreas } : {}), diagnostics, composition, design: hints, ...(furniture?{furniture}:{}), ...(backgroundImage?{backgroundImage}:{}), ...(logo?{logo}:{}), ...(rtl?{direction:'rtl' as const}:{}), ...(footnotes?{footnotes}:{}), ...(surface?{emphasis:surface}:{}), ...(composedSurfaces.length?{blockSurfaces:composedSurfaces}:{}), ...(steps.length?{steps}:{}),...(arrangements.length?{arrangements}:{}), ...(icons.length?{icons}:{}), ...(titleRule?{titleRule}:{}), ...(subtitleRule?{subtitleRule}:{}), ...(tagChip?{tagChip}:{}), ...(pictureText&&useTemplate?{pictureText}:{}), ...(explanation?{explanation}:{}) };
   // LH-155 with LH-158: the low stack's text ink scored at the foot (where it is), the middle and the top of the content box; a stack that
   // reads better elsewhere (choosePictureText, the foot first) is composed again there.
@@ -15361,5 +15461,5 @@ export { bindRegions, blockKind, placedImageBlocks, regionAccepts, regionRoleRan
 export { cellBlocks, cellsInReadingOrder, gridCells, isGridCell, type CellBlock, type GridCell } from './grid-cells.js';
 export { allocateRows, gridFlowShape, LIST_WHOLE_ENTRIES, listColumnBreaks, listGridShape, shareHeights, type FlowShape, type RowDemand } from './template-geometry.js';
 export { THEME_DESIGN_KEYS } from './design-hints.js';
-export { isTitleRule, normalizeTitleRule, RULE_BOUNDS, type RulePosition, type TitleRuleSpec } from './title-rule.js';
+export { isTitleRule, normalizeBlockRule, normalizeTitleRule, RULE_BOUNDS, type BlockRuleSpec, type RulePosition, type TitleRuleSpec } from './title-rule.js';
 export { FEATURED_LABEL_MAX_CHARACTERS, FEATURED_LABEL_MAX_WORDS, FEATURED_MARK_MAX_CHARACTERS, FEATURED_MAX_CELLS, featuredCells, type FeaturedCells, type FeaturedKind } from './featured-cards.js';

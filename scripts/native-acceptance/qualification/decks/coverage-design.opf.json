@@ -1461,6 +1461,57 @@
           "align": "center"
         }
       }
+    },
+    {
+      "title": "Rules between stacked notes",
+      "composition": {
+        "mode": "column"
+      },
+      "blocks": [
+        {
+          "text": "The pilot ran in four regions for six weeks.",
+          "rule": "below"
+        },
+        {
+          "text": "Support tickets fell in three of the four regions.",
+          "rule": {
+            "position": "below",
+            "thickness": 2,
+            "color": "accent1"
+          }
+        },
+        {
+          "text": "The fourth region changed its intake form mid-pilot."
+        }
+      ]
+    },
+    {
+      "title": "A rule above a group",
+      "composition": {
+        "mode": "column"
+      },
+      "blocks": [
+        {
+          "text": "Two teams own the rollout."
+        },
+        {
+          "blocks": [
+            {
+              "text": "Platform: the intake service."
+            },
+            {
+              "text": "Operations: training and support."
+            }
+          ],
+          "rule": "above"
+        },
+        {
+          "text": "Both report weekly to the steering group.",
+          "rule": {
+            "position": "above"
+          }
+        }
+      ]
     }
   ]
 }

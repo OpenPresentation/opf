@@ -149,6 +149,7 @@ export const CASES = [
 	{ name: 'icon-chip-adapted', rule: 'opf/icon-chip-adapted', input: deck([{ title: 'T', items: [{ text: 'Rated first by teams', icon: 'brand:star' }, { text: 'Ships every day', icon: 'brand:star' }, { text: 'Answers within an hour', icon: 'brand:star' }], design: { chip: { size: 400 } } }], { catalogs: { custom: { iconSets: { brand: iconSet } } } }) },
 	{ name: 'chip-unused', rule: 'opf/chip-unused', input: deck([{ title: 'T', blocks: [{ items: ['a', 'b'], chip: { shape: 'roundRect' } }] }]) },
 	{ name: 'heading-gap-ignored', rule: 'opf/heading-gap-ignored', input: deck([{ blocks: [{ text: 'a' }, { text: 'b' }], composition: { headingGap: 0.02 } }]) },
+	{ name: 'rule-not-drawn', rule: 'opf/rule-not-drawn', input: deck([{ title: 'Delivery', tag: 'Part 2', text: 'Three regions go live in March.', design: { title: { rule: 'above' } } }]) },
 	{ name: 'icon-dropped', rule: 'opf/icon-dropped', input: deck([{ title: 'T', items: [{ text: 'a', icon: 'brand:star' }, { text: 'b' }], numbering: 'arabic' }], { catalogs: { custom: { iconSets: { brand: iconSet } } } }) },
 	{ name: 'shape-off-slide', rule: 'opf/shape-off-slide', input: deck([{ title: 'T', text: 'Body', shapes: [{ shape: 'rect', text: 'Draft', x: 70, y: 10, width: 0.2, height: 0.1 }] }]) },
 	{ name: 'block-size-clamped', rule: 'opf/block-size-clamped', input: deck([{ title: 'T', blocks: [{ shape: 'rightArrow', size: { widthPx: 1200 }, text: 'Ship' }, { text: 'Body' }] }]) },

@@ -1250,6 +1250,7 @@ _No named properties._
 | `icon` | no | `ref:IconReference` | On a group: an icon drawn on a chip at the top of the group, before its heading, as a card of features or topics draws one. Where the slide is tight the chips are drawn smaller, down to the floor chip, at a cost of at... |
 | `chip` | no | `ref:IconChip` | How the icon chips inside this list, metric or group are drawn (shape, fill, glyph color, size): on a list the default for its entries' chips, on a group for its own chip and the chips inside it. Only beside `items`,... |
 | `iconColor` | no | `ref:ColorRef` | Shape blocks only, with `icon`: the color of the glyph drawn in the shape. Default: the shape's text color (the style's, or the slide's text or background color where that does not read on the fill). |
+| `rule` | no | `ref:BlockRule` | A rule in the gap before ('above') or after ('below') this block or group, as wide as the block's cell: a separator between stacked blocks, such as notes or sections. On a block in a row it spans that block's column o... |
 
 
 ### Quote
@@ -1555,6 +1556,15 @@ _No named properties._
 - Type: `oneOf:enum:above | below | none / object`
 - Required fields: none
 - Purpose: A short bar drawn with a title or subtitle (OPF 0.38, from FR-18): 'above' or 'below' the text, 'none' to remove a rule a farther level asks for, or the object form. The default bar is 80 by 5 reference pixels (at a 720 px short edge), half a gap from the text, at its start edge, in the tag's color (the primary, or the text color where the primary is under 4.5:1 on the slide). A rule is one value: the nearest level that sets it replaces a farther level's rule whole; its measures are not merge...
+
+_No named properties._
+
+
+### BlockRule
+
+- Type: `oneOf:enum:above | below / object`
+- Required fields: none
+- Purpose: A horizontal rule (a 1-pixel hairline by default) drawn with a block (OPF 0.38): 'above' draws it in the gap before the block, 'below' in the gap after it, centered in the space composition leaves between the block and its neighbor, as wide as the block's cell. It takes no room of its own, so it has no length (it is always the cell's width) and no gap (it is always centered in the gap that is there). With no neighbor on that side it draws half a gap from the block; when the rule below one blo...
 
 _No named properties._
 

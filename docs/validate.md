@@ -325,6 +325,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/region-full`](#opfregion-full) | Layout | warning | composition | A block is pinned to a region that is already full. |
 | [`opf/layout-unplaced`](#opflayout-unplaced) | Layout | warning | composition | No region of the layout has room for a block. |
 | [`opf/icon-dropped`](#opficon-dropped) | Layout | warning | composition | An icon is not drawn. |
+| [`opf/rule-not-drawn`](#opfrule-not-drawn) | Layout | info | composition | A rule the slide asks for is not drawn. |
 | [`opf/icon-chip-adapted`](#opficon-chip-adapted) | Layout | info | composition | An icon chip is drawn otherwise than written. |
 | [`opf/heading-gap-ignored`](#opfheading-gap-ignored) | Layout | warning | composition | A composition.headingGap moves nothing. |
 | [`opf/arrangement-adapted`](#opfarrangement-adapted) | Layout | info | composition | A diagram arrangement (a pyramid, matrix, cycle, row of chevrons, process, tree or Venn) is drawn another way. |
@@ -1173,6 +1174,12 @@ Default severity: **warning**. Cost: composition. No region of the layout has ro
 Default severity: **warning**. Cost: composition. An icon is not drawn.
 
 **Why.** An icon is decoration: where the slide is tight its chips shrink, down to the floor chip (0.9 of a line of its text), at a cost of at most one step of the type scale. Past that the slide is drawn without its icons, and an icon on something icons do not mark (a nested or numbered list entry) is not drawn either. The text is always drawn.
+
+### `opf/rule-not-drawn`
+
+Default severity: **info**. Cost: composition. A rule the slide asks for is not drawn.
+
+**Why.** A slide's own `design.title.rule` (or `design.opener.title.rule`) draws with its title, so on a slide without a title it draws nothing, and a rule above the title gives way to the slide's tag, which stands in its place. A block's `rule` draws beside the block, so a block that is not drawn on the slide takes its rule with it. A layout record's, the deck's or the theme's title rule is a default and is not reported on a slide that does not take it.
 
 ### `opf/icon-chip-adapted`
 

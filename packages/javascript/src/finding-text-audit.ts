@@ -358,6 +358,13 @@ const iconDropped: RuleText = (finding) => {
   };
 };
 
+// FR-18: a rule the slide asks for that draws nothing.
+const ruleNotDrawn: RuleText = (finding) => {
+  if (/no title/.test(finding.message)) return { message: "The slide's title rule is not drawn: the slide has no title.", next: `give the slide a title, or remove its ${code("design.title.rule")}.` };
+  if (/tag/.test(finding.message)) return { message: "The slide's title rule is not drawn: its tag stands where a rule above the title would.", next: `put the rule below the title (${code("rule: below")}), or remove the tag or the rule.` };
+  return { message: "A block's rule is not drawn: the block is not drawn on this slide.", next: `remove the block's ${code("rule")}, or keep the block on the slide.` };
+};
+
 const iconChipAdapted: RuleText = (finding) => {
   const size = match(finding.message, /drawn (\d+(?:\.\d+)?) px, not (\d+(?:\.\d+)?) px/);
   if (size) return { message: `An icon chip is drawn ${size[1]} px, not the ${size[2]} px it asks for: the slide has no room for it at that size.`, next: "give the block more room, or remove the chip's size to let it follow the text." };
@@ -894,6 +901,7 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/region-kind": regionKind,
   "opf/region-full": regionFull,
   "opf/icon-dropped": iconDropped,
+  "opf/rule-not-drawn": ruleNotDrawn,
   "opf/icon-chip-adapted": iconChipAdapted,
   "opf/heading-gap-ignored": headingGapIgnored,
   "opf/arrangement-adapted": arrangementAdapted,

@@ -7,7 +7,7 @@ import { layoutRegionNames, renamedRegion } from './stale-records.js';
 import { plainText, pointerOfDotted, runsOf, slidePayloads, type TextValue } from './rule-content.js';
 import { type Rec, rec } from './rule-design.js';
 import { resolveNarrative, unreferencedBeats } from './narrative-plan.js';
-import { ruleInfo, MAX_FURNITURE_LINES, emptySlideRule, emptyTextRule, furnitureWrapsRule, layoutFailedRule, minFontRule, outsideRule, overflowRule, placeholderRule, regionFullRule, regionKindRule, regionUnknownRule, resolutionRule, unplacedRule, unresolvedRule, unusedBeatRule, iconDroppedRule, iconChipAdaptedRule, headingGapIgnoredRule, arrangementAdaptedRule, chartLabelCollisionRule, timelinePeriodShortRule, shapeOffSlideRule, blockSizeClampedRule, diagramHighlightAdaptedRule } from './validation-rule-info.js';
+import { ruleInfo, MAX_FURNITURE_LINES, emptySlideRule, emptyTextRule, furnitureWrapsRule, layoutFailedRule, minFontRule, outsideRule, overflowRule, placeholderRule, regionFullRule, regionKindRule, regionUnknownRule, resolutionRule, unplacedRule, unresolvedRule, unusedBeatRule, iconDroppedRule, ruleNotDrawnRule, iconChipAdaptedRule, headingGapIgnoredRule, arrangementAdaptedRule, chartLabelCollisionRule, timelinePeriodShortRule, shapeOffSlideRule, blockSizeClampedRule, diagramHighlightAdaptedRule } from './validation-rule-info.js';
 
 const PX_TO_PT = 0.75;
 const round = (value: number, places = 1) => Math.round(value * 10 ** places) / 10 ** places;
@@ -47,7 +47,7 @@ const layoutRules: ValidationRule[] = [
 		info: overflowRule,
 		// Format validates anchor identities in schema-check without composition. Geometry may add
 		// the same located finding during an enabled layout audit, but must not trigger one.
-		also: [unresolvedRule, layoutFailedRule, minFontRule, regionUnknownRule, regionKindRule, regionFullRule, unplacedRule, iconDroppedRule, iconChipAdaptedRule, headingGapIgnoredRule, arrangementAdaptedRule, chartLabelCollisionRule, timelinePeriodShortRule, shapeOffSlideRule, blockSizeClampedRule, diagramHighlightAdaptedRule],
+		also: [unresolvedRule, layoutFailedRule, minFontRule, regionUnknownRule, regionKindRule, regionFullRule, unplacedRule, iconDroppedRule, ruleNotDrawnRule, iconChipAdaptedRule, headingGapIgnoredRule, arrangementAdaptedRule, chartLabelCollisionRule, timelinePeriodShortRule, shapeOffSlideRule, blockSizeClampedRule, diagramHighlightAdaptedRule],
 		run(context) {
 			// Diagnostics about deck-level settings (header, footer, design) repeat on every slide; report each once.
 			const deckLevel = new Set<string>();
@@ -73,6 +73,9 @@ const layoutRules: ValidationRule[] = [
 					// LH-14: an icon the slide does not draw (no room even on the floor chip, or nothing it can mark).
 					else if (diagnostic.code === 'icon-dropped')
 						context.report(iconDroppedRule, { path, slide, message: diagnostic.message, help: 'Give the block more room where the message says what bounds it (a larger share in `composition.weights`, a larger region, fewer blocks beside it), use fewer or shorter entries, or remove the icon: chips are drawn only where the text keeps its size. An icon draws on the first-level entries of an unnumbered list, on a metric and on a group.' });
+					// FR-18: a rule the slide asks for that draws nothing (no title, a tag in its place, a block not drawn).
+					else if (diagnostic.code === 'rule-not-drawn')
+						context.report(ruleNotDrawnRule, { path, slide, message: diagnostic.message, help: /no title/.test(diagnostic.message) ? 'Give the slide a title, or remove its design.title.rule.' : /tag/.test(diagnostic.message) ? "Put the rule below the title (rule 'below'), remove the tag, or remove the slide's design.title.rule." : "Remove the block's rule, or keep the block on the slide." });
 					// FR-12: a chip drawn otherwise than written (its size smaller, a color that does not resolve, a multicolor icon).
 					else if (diagnostic.code === 'icon-chip-adapted')
 						context.report(iconChipAdaptedRule, { path, slide, message: diagnostic.message, help: /px, not/.test(diagnostic.message) ? 'Give the block more room (fewer blocks beside it, a larger region or share), or remove the chip\'s size to let it follow the text.' : /multicolor/.test(diagnostic.message) ? 'Use a one-color icon to draw it on a chip, or remove the chip\'s shape and colors.' : 'Use a scheme color (accent1 to accent6, dark1, light1), a hex color, or remove the color.' });

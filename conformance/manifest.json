@@ -1277,6 +1277,22 @@
       "basis": "opf.schema.json#/$defs/TitleRule"
     },
     {
+      "id": "core.invalid.key-design-title-rule-unknown-key",
+      "file": "core/invalid/key-design-title-rule-unknown-key.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/design/title/rule" },
+      "description": "A title rule object takes position, length, thickness, color and gap only; its length is `length`, so a `width` (a line's thickness elsewhere) is refused, not misread.",
+      "basis": "opf.schema.json#/$defs/TitleRule/oneOf/1/additionalProperties"
+    },
+    {
+      "id": "core.invalid.block-rule-none",
+      "file": "core/invalid/block-rule-none.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/rule" },
+      "description": "A block rule is \"above\", \"below\" or an object; \"none\" is a title rule only.",
+      "basis": "opf.schema.json#/$defs/BlockRule"
+    },
+    {
       "id": "core.invalid.key-text-run-font-size-over-maximum",
       "file": "core/invalid/key-text-run-font-size-over-maximum.opf.json",
       "levels": ["reader"],
@@ -1411,6 +1427,14 @@
       "expect": { "valid": true },
       "description": "Typography keys: a run, block and overlay fontWeight (100 to 900 in steps of 100), letterSpacing (em), caps (all, small, none), lineSpacing and paragraphSpacing on text, and the eyebrow style design.tag.",
       "basis": "opf.schema.json#/$defs/TextRun/properties/fontWeight"
+    },
+    {
+      "id": "core.valid.rules",
+      "file": "core/valid/rules.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "Block and title rules: block and group rules in both forms, a deck title rule in the object form, a slide's 'none', and a custom layout record whose design.title.rule asks for a rule below the title, replaced by the slide's full-width rule above it.",
+      "basis": "opf.schema.json#/$defs/BlockRule; opf.schema.json#/$defs/ContentPayload/properties/rule; opf.schema.json#/$defs/TitleRule"
     },
     {
       "id": "core.invalid.key-typography-weight-step",

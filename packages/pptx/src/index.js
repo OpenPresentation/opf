@@ -32,7 +32,7 @@ import {addSteps,addStepMarks,attachStepTags,importStepShapes,restoreStepNumbers
 import {addArrangements,attachArrangementTags,attachSmartArt,attachSmartArtFallbacks,exportPaint,importArrangementShapes,importSmartArt,importSmartArtFallbacks,restoreArrangementEntries,restoreArrangementPaint,smartArtBleed,smartArtRegionSvg,smartArtSlideSvg,writeArrangementAdjustments} from './smart-art.js';
 import {importSmartArtShapes} from './smart-art-import.js';
 import {addIcons,attachIconTags,groupShapeIcons,iconChipLevels,iconColor,importIconShapes,isShapeIconGroup,restoreIcons} from './icons.js';
-import {addTagChip,addTitleRule,attachTitleRuleTags,importTitleRules} from './title-rule.js';
+import {addBlockRules,addTagChip,addTitleRule,attachBlockRuleTags,attachTitleRuleTags,importBlockRules,importTitleRules} from './title-rule.js';
 import {attachCodeTags, attachTextTags, codeManifest, importCodeGroups, nativeShapeParagraphs, nativeTextShapes} from './code-provenance.js';
 import {attachMetricTags,metricManifest,importMetricGroups} from './metric-provenance.js';
 import {attachCardTags,importCardFrames} from './card-provenance.js';
@@ -394,6 +394,8 @@ export async function toPptx(input, options = {}) {
   context.numberChipTags = new Map();
   // LH-130: the accent rule core sets above a cover's or section's title (src/title-rule.js).
   context.titleRuleTags = new Map();
+  // FR-18: the native lines of block rules (src/title-rule.js).
+  context.blockRuleTags = new Map();
   context.quoteTags = new Map();
   context.quotePhotos = new Map();
   context.furnitureTags = new Map();
@@ -1406,6 +1408,8 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
   nativeContext.numberChipRecords=numberChips.records;
   // LH-130: a cover's or section's title rule is its layout's drawing, not content.
   const titleRules=importTitleRules(shapes,relationships,entries);
+  // FR-18: a block's rule is its block's drawing, not content; the block's `rule` returns with the slide's content record.
+  const blockRules=importBlockRules(shapes,relationships,entries);
   const quotes=importQuoteGroups(shapes,paragraphs,relationships,entries,diagnostic=>options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}.quote`}),nativeContext.pictures,
     picture=>importPicture(entries,picture,slidePath,relationships,diagnostic=>{
       // The recorded crop is re-derived from the circular frame of the quote photo.
@@ -1492,6 +1496,7 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
     if (iconShapes.consumed.has(shape)) { roles.set(shapeKeys.get(shape), 'icon'); continue; }
     if (numberChips.consumed.has(shape)) { roles.set(shapeKeys.get(shape), 'number-chip'); continue; }
     if (titleRules.has(shape)) { roles.set(shapeKeys.get(shape), 'title-rule'); continue; }
+    if (blockRules.has(shape)) { roles.set(shapeKeys.get(shape), 'block-rule'); continue; }
     if (code.consumed.has(shape)||metric.consumed.has(shape)||cards.has(shape)||media.consumed.has(shape)||headings.consumed.has(shape)||plainText.consumed.has(shape)||timelines.consumed.has(shape)||quotes.consumed.has(shape)) continue;
     // RR-81: a placeholder with no text (no runs, or only empty paragraphs) is PowerPoint's prompt ("Click to add text" on a slide
     // added from a layout), not content. A picture, chart or table in a placeholder is a p:pic or p:graphicFrame, read below.
@@ -3297,6 +3302,9 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   addTitleRule(slide, geometry.subtitleRule, ruleColor(geometry.subtitleRule?.color, tagColor(slideContext)), context.titleRuleTags);
   // OPF 0.38 (F5): the tag's chip under its text (src/title-rule.js).
   addTagChip(slide, geometry.tagChip, tagChipColors(slideContext)?.fill, context.titleRuleTags);
+  // FR-18: the blocks' rules as native lines, in their own color or the scheme's border neutral, as list rows' rules.
+  const ruleBorder = normalizeHex(slideContext.roles?.neutrals?.border?.hex ?? `#${slideContext.colors.border}`);
+  addBlockRules(slide, geometry.blockRules, rule => ruleColor(rule.color, ruleBorder), context.blockRuleTags);
   for (const [itemIndex, item] of geometry.items.entries()) {
     // RR-81: the lone picture, chart or table of a single-block region (`max: 1`, OPF 0.35; `flow: none` before) binds to that region's placeholder on the slide layout. A captioned
     // object or one drawn on a card stays a free shape: Change Layout would move it away from its caption or card.
@@ -7077,6 +7085,7 @@ async function normalizePptxZip(raw, context) {
   attachIconTags(entries,context.iconTags);
   attachNumberChipTags(entries,context.numberChipTags);
   attachTitleRuleTags(entries,context.titleRuleTags);
+  attachBlockRuleTags(entries,context.blockRuleTags);
   attachQuoteTags(entries,context.quoteTags);
   attachAnnotationTags(entries,context);
   attachFurnitureFields(entries,context.furnitureFields);

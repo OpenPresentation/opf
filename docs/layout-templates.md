@@ -153,6 +153,21 @@ rectangle tagged `OPF_TITLE_RULE_V1`, which import consumes as the layout's draw
 both, at the start edge (the default alignment), so a display title sits low at the start edge as Claude
 Design sets it, with the section's tag ("Part 1") as its eyebrow.
 
+#### Block rules (FR-18, OPF 0.38)
+
+A block or group takes `rule` (`BlockRule`): `"above"`, `"below"` or `{ "position", "thickness", "color" }` (`thickness` above 0, at
+most 20 reference pixels). It is a horizontal rule, a 1-pixel hairline by default, in the gap before or after the block, so it separates
+stacked blocks. On a block in a row it spans that block's column only; set it on the row's group to span the whole row. There is no
+`"none"`: a block without `rule` has no rule. With no neighbor on that side it draws half a gap from the block; when the rule below one block and the rule above the next fall in the same place, only the later block's rule is drawn. It has no `length`, because it is always as wide as the block's
+cell (`SlideComposition.blockRules`), and no `gap`, because it is always centered between the block and its nearest neighbor on that side
+(half a gap at most). It defaults to `LIST_RULE_WIDTH` (1 reference px) in the scheme's border neutral, as the rows of
+`listStyle: "rows"`. The rule lives in the gap the composition already keeps, so it moves no block. A block that composition places
+nowhere on the slide draws no rule, and validation reports `opf/rule-not-drawn` (info), as it does for a slide's own
+`design.title.rule` that draws nothing (a slide without a title, or `"above"` where the slide's tag stands; a deck's, a theme's or a
+layout record's rule is a default and is not reported). The preview draws a block rule as a rectangle
+and the PPTX export as a native line (`OPF block rule <path>`, tagged `OPF_BLOCK_RULE_V1`), which import consumes; the key returns from
+the document record.
+
 Over a picture background the group goes where the measured picture is calm under its text (LH-158, see
 [text on a picture](image-treatments.md#text-on-a-picture)); in a run that measured nothing, a `bottom` group is centered as
 before LH-130, keeping its start alignment, rule and eyebrow. Plain and variant backgrounds keep the low anchor.

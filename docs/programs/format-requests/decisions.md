@@ -427,6 +427,16 @@ The calls of opf#1613. Each was taken as the schema review of opf#1613 (Fable 5.
 | A long title beside the body | No new rule: it follows the fit rules of any title (shrinks to the floor, then `opf/text-overflow`). `opf/text-shrunk` for auto-sized headings stays out of #1690 | Lead, 2026-12-16 |
 | The title rule's keys | `length` (reference pixels or `"full"`) and `thickness`, no `width`, as FR-18 (#1617) has them. A rule is one value: the nearest level that sets it replaces a farther level's rule whole; its measures are not merged | Release operator, 2026-12-16, vetoable; Fable review of opf#1690 |
 
+### FR-18: block rules (opf#1617)
+
+The title rule is in the title keys above. These rows are the block rule's, from the schema review of opf#1617 (2026-12-04). Each is vetoable.
+
+| Subject | Call | Who |
+| --- | --- | --- |
+| The block rule's object form | `rule` on a block or group is `above`, `below` or `{ position, thickness, color }` (`$defs/BlockRule`), with the title rule's thickness bound. No `length` (always the cell's width), no `gap` (always centered in the gap that is there) and no `"none"` (a block rule inherits nothing) | Schema review (question 6), taken by the supervisor on the owner's delegation; he can overrule |
+| The block rule in PowerPoint | A native line tagged `OPF_BLOCK_RULE_V1`; import consumes the line and restores the block's `rule` | Supervisor, 2026-12-04, on the owner's delegation; he can overrule |
+| Rules that are not drawn | An info finding, `opf/rule-not-drawn`: a slide's own `design.title.rule` (or `design.opener.title.rule`) on a slide with no title, or `above` where the slide's tag stands, and a block rule on a block composition places nowhere. A deck's, theme's or layout record's title rule is a default and is not reported | Schema review of opf#1617, carried onto the title keys' names in the refresh on main 23e930a90; release operator, 2026-12-17, on the owner's delegation (not the owner's sign-off) |
+
 ### FR-17: one align
 
 | Subject | Call | Who |
