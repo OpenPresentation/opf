@@ -1786,8 +1786,8 @@ _No named properties._
 | `dataset` | no | `ref:DatasetId` | Id of a top-level dataset that supplies this table's headers, rows and column formats. Excludes 'rows' and 'columns'. An unknown id is a 'dataset-unknown' error. |
 | `fields` | no | `ref:DatasetFields` | Dataset tables only: the dataset columns to show, by name and in order. Absent shows every column. An unknown name is a 'dataset-field-unknown' error. |
 | `alt` | no | `string` | Text alternative for the table: what it shows (the point and the key numbers), not 'a table'. The preview exposes it as the table's accessible name (role group with aria-label; the cells stay readable) and the PowerPo... |
-| `rowHeight` | no | `number` | The height of every row, the header row included, in reference pixels (the unit of a cell's padding). Absent: a row is as tall as its text needs, and at least the default row. A row whose text and padding need more th... |
-| `columnWidth` | no | `oneOf:number / array<oneOf:number / null>` | The width of the columns in reference pixels: one number for every column, or a list with one entry per column in order, where null (or a missing entry at the end) leaves that column to be sized from its content. Abse... |
+| `rowHeight` | no | `number` | Height of every row in reference pixels. A row whose text needs more is taller. |
+| `columnWidth` | no | `oneOf:number / array<oneOf:number / null>` | Column width in reference pixels: one number for every column, or one entry per column (null: sized from content). When every column has a width the table is as wide as their total. |
 | `highlight` | no | `object` | Optional emphasis: the body rows that carry the message, named by their first-column (key) text exactly as 'chart.highlight' names categories, as text; a key shared by several rows highlights each of them. The engines... |
 | `colorScale` | no | `ref:TableColorScale` | Shades the number cells of the named columns by value, between scheme colors. Engines compute each cell's fill; the text color follows it for contrast. |
 
