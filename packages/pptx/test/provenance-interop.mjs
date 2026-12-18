@@ -71,11 +71,13 @@ try {
   // The deck keeps to the vocabulary both readers share. design.align is not in it: 0.11.6 knows the 0.37 name contentAlignment, and
   // since FR-17 the tag stores the current name align (decisions.md, "The name stored in PowerPoint files", on the owner's rule of
   // 2026-11-25: no compatibility layer for older importers), so 0.11.6 drops a tag that carries it, as it does one with
-  // titlePosition, imageFit or surface. fr-17-text-align.mjs covers align with this build.
+  // titlePosition, imageFit or surface. fr-17-text-align.mjs covers align with this build. design.title (0.38, title keys) is in the same
+  // place: 0.11.6 knows the 0.37 name titleAlignment and drops a slide tag whose design carries title, so the deck sets no title
+  // alignment; the title-keys tests cover design.title with this build.
   const deck = {name: 'Interop', filename: 'interop-deck', extensions: {'x-vendor': {a: 1}}, tone: 'formal', purpose: 'inform',
     organization: {id: 'acme', name: 'Acme', logo: png}, assets: {spare: png},
     design: {fontScheme: 'arial', logo: 'var:organization.acme.logo'},
-    slides: [{id: 'one', layout: 'cover', title: 'One', subtitle: 'Two', section: 'Intro', extensions: {'x-s': true}, design: {logo: false, title: { align: 'center' }}},
+    slides: [{id: 'one', layout: 'cover', title: 'One', subtitle: 'Two', section: 'Intro', extensions: {'x-s': true}, design: {logo: false}},
       {title: 'Two', section: 'Intro', blocks: [{type: 'group', id: 'g', blocks: [{type: 'text', text: 'a'}, {type: 'text', text: 'b'}]}]}]};
   const bytes = await toPptx(deck, {timestamp: '2026-01-01T00:00:00Z', seed: 1});
   const entries = unzipSync(bytes);
@@ -86,7 +88,7 @@ try {
   assert.deepEqual(Object.keys(document.supplement.design), ['logo']); assert.equal(document.supplement.design.logo, 'var:organization.acme.logo', 'the deck logo reference is stored');
   assert.deepEqual(Object.keys(document.supplement.metadata).sort(), ['extensions', 'filename']);
   assert.equal(document.design.logo, undefined); assert.equal(document.metadata.filename, undefined);
-  assert.deepEqual(Object.keys(slide.supplement), ['design']); assert.equal(slide.supplement.design.logo, false, 'the slide logo is stored'); assert.equal(slide.design.logo, undefined);
+  assert.deepEqual(Object.keys(slide.supplement), ['design']); assert.equal(slide.supplement.design.logo, false, 'the slide logo is stored'); assert.equal(slide.design?.logo, undefined, 'the slide logo is not in the plain design (the slide has no other design key)');
 
   // The published importer keeps known provenance; v2 cover has no v1 alias and is reported once.
   const issues = [];
@@ -100,7 +102,7 @@ try {
   assert.equal(old.tone, 'formal'); assert.equal(old.purpose, 'inform');
   assert.deepEqual(old.organization, {id: 'acme', name: 'Acme', logo: png});
   assert.equal(old.design.fontScheme, 'arial');
-  assert.deepEqual(old.slides.map(item => [item.id, item.layout, item.design?.title?.align]), [['one', undefined, 'center'], [undefined, undefined, undefined]]);
+  assert.deepEqual(old.slides.map(item => [item.id, item.layout, item.design?.title?.align]), [['one', undefined, undefined], [undefined, undefined, undefined]]);
   assert.equal(old.filename, undefined); assert.equal(old.design.logo, undefined); assert.equal(old.slides[1].blocks[0].type, 'text', 'older importers keep flat blocks');
 
   // This build restores everything.
