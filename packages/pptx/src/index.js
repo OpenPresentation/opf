@@ -4720,7 +4720,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     context.chartHeadings.get(objectName).errorBars = {bars: chartData.errorBars, xy: chartData.spec.family === 'xy', colors};
   }
   if (chartData.offset) context.chartHeadings.get(objectName).offset = true;
-  // 0.38: a stock chart's up bars, down bars and wicks (src/chart-stock.js): the named colors good, bad and muted, each a theme color
+  // 0.38: a stock chart's up bars, down bars and wicks (src/chart-stock.js): the named colors positive, negative and muted, each a theme color
   // where the name points at a scheme slot, as the preview draws them.
   if (stockChart) {
     const fillOf = (name, fallback) => {
@@ -4728,7 +4728,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
       const reference = schemeColorValue(name, `#${hex}`, context);
       return reference ? `<a:schemeClr val="${reference}"/>` : `<a:srgbClr val="${hex}"/>`;
     };
-    Object.assign(context.chartHeadings.get(objectName), {stock: {up: fillOf('good', palette[0]), down: fillOf('bad', palette[1 % palette.length]), wick: fillOf('muted', labelColor)}, paletteSchemes: undefined, paletteAlphas: undefined});
+    Object.assign(context.chartHeadings.get(objectName), {stock: {up: fillOf('positive', palette[0]), down: fillOf('negative', palette[1 % palette.length]), wick: fillOf('muted', labelColor)}, paletteSchemes: undefined, paletteAlphas: undefined});
   }
   // LH-105: each series named at its line end in its color (the highlight's, else full strength) made legible as text, as the preview does.
   if (layer?.endLabels) {

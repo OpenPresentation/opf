@@ -2,7 +2,7 @@
 // examples/technical/stock-and-sunburst.opf.json (invented data).
 //
 // Asserts the native constructs: c:stockChart with four unlined, unmarked series, then the group's data labels, hiLowLines (1 pt, muted),
-// upDownBars (gap width 70, up bars in the `good` slot and down bars in the `bad` slot as scheme colors) in CT_StockChart order; a
+// upDownBars (gap width 70, up bars in the `positive` slot and down bars in the `negative` slot as scheme colors) in CT_StockChart order; a
 // chartex cx:series layoutId="sunburst" with one cx:lvl per ring (leaf first) and one colored cx:dataPt per segment. A stock chart's
 // highlight is preview-only (chart-option-adapted). The round trip restores type, data, mapping and highlight from the data record,
 // and a native-only file (no record) imports as the same types with the same columns.
@@ -46,8 +46,8 @@ for (const [index, xml] of classic.entries()) {
   const order = [...stock.replace(/<c:ser>[\s\S]*?<\/c:ser>/g, '<c:ser/>').replace(/<c:(dLbls|hiLowLines|upDownBars)>[\s\S]*?<\/c:\1>/g, '<c:$1/>').matchAll(/<c:(\w+)\b/g)].map(match => match[1]);
   assert.deepEqual(order, ['ser', 'ser', 'ser', 'ser', 'dLbls', 'hiLowLines', 'upDownBars', 'axId', 'axId'], `stock ${index}: CT_StockChart order`);
   assert.match(stock, /<c:hiLowLines><c:spPr><a:ln w="12700"[^>]*><a:solidFill><a:srgbClr val="[0-9A-F]{6}"\/><\/a:solidFill>/, `stock ${index}: 1 pt high-low lines in the muted color`);
-  assert.match(stock, /<c:upDownBars><c:gapWidth val="70"\/><c:upBars><c:spPr><a:solidFill><a:schemeClr val="accent5"\/><\/a:solidFill><a:ln><a:noFill\/><\/a:ln>/, `stock ${index}: up bars in good (Accent 5)`);
-  assert.match(stock, /<c:downBars><c:spPr><a:solidFill><a:schemeClr val="accent4"\/><\/a:solidFill><a:ln><a:noFill\/><\/a:ln>/, `stock ${index}: down bars in bad (Accent 4)`);
+  assert.match(stock, /<c:upDownBars><c:gapWidth val="70"\/><c:upBars><c:spPr><a:solidFill><a:schemeClr val="accent5"\/><\/a:solidFill><a:ln><a:noFill\/><\/a:ln>/, `stock ${index}: up bars in positive (Accent 5)`);
+  assert.match(stock, /<c:downBars><c:spPr><a:solidFill><a:schemeClr val="accent4"\/><\/a:solidFill><a:ln><a:noFill\/><\/a:ln>/, `stock ${index}: down bars in negative (Accent 4)`);
   assert.doesNotMatch(xml, /<c:legend>/, `stock ${index}: no legend by default`);
 }
 // The highlight on the second stock chart is drawn only in the preview, and says so.

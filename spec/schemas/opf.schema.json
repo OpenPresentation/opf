@@ -918,7 +918,7 @@
     "ColorScheme": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Color palette used by the design system. Every slot and role is a hex color ('#RGB', '#RRGGBB' or '#RRGGBBAA'); a color-scheme name or a 'var:<id>' reference is not valid here, because those resolve through the scheme. The five named colors (good, bad, neutral, highlight, muted) are the exception: each is a hex color or the name of a slot or role (NamedColorValue). The slot fields (accent1-accent6, dark1, dark2, light1, light2, hyperlink, followedHyperlink) mirror color-scheme.schema.json (https://openpresentation.org/schema/opf-color-scheme/v1) so library records and inline OPF overrides are interchangeable on those fields.\n\nTwo parallel models are supported and may be mixed:\n- OOXML slots - the 12-slot PowerPoint theme model that round-trips directly to OOXML. Use these for full control over the palette as PowerPoint sees it.\n- Abstract roles (primary, secondary, accent, background, surface, text, textSecondary) - OPF-specific semantic aliases the engine maps onto the OOXML slots. Convenient for inline overrides without thinking in slot numbers; not part of the catalog record schema.\n\nBeside both, five optional named colors say what a color means: good, bad, neutral, highlight and muted. They are flat keys of the scheme (and of color-scheme records), each a hex color or a slot or role name; a scheme that leaves one out takes its default (bad Accent 4, good Accent 5, neutral Accent 6, highlight Accent 1, and muted the slide background mixed 30% of the way towards the text color, through the color map so it follows a dark slide). Content names them like any ColorRef name ('good' in chart.colors, a shape fill, a text run). PowerPoint has no named colors: PPTX export writes the color each one resolves to, a theme color where it names a slot.\n\nIn design.colorScheme, 'id' resolves a colorSchemes record as the base; slot and role overrides on the same object take precedence over the resolved scheme. The string form of design.colorScheme is equivalent to setting only 'id'.",
+      "description": "Color palette used by the design system. Every slot and role is a hex color ('#RGB', '#RRGGBB' or '#RRGGBBAA'); a color-scheme name or a 'var:<id>' reference is not valid here, because those resolve through the scheme. The five named colors (positive, negative, neutral, highlight, muted) are the exception: each is a hex color or the name of a slot or role (NamedColorValue). The slot fields (accent1-accent6, dark1, dark2, light1, light2, hyperlink, followedHyperlink) mirror color-scheme.schema.json (https://openpresentation.org/schema/opf-color-scheme/v1) so library records and inline OPF overrides are interchangeable on those fields.\n\nTwo parallel models are supported and may be mixed:\n- OOXML slots - the 12-slot PowerPoint theme model that round-trips directly to OOXML. Use these for full control over the palette as PowerPoint sees it.\n- Abstract roles (primary, secondary, accent, background, surface, text, textSecondary) - OPF-specific semantic aliases the engine maps onto the OOXML slots. Convenient for inline overrides without thinking in slot numbers; not part of the catalog record schema.\n\nBeside both, five optional named colors say what a color means: good, bad, neutral, highlight and muted. They are flat keys of the scheme (and of color-scheme records), each a hex color or a slot or role name; a scheme that leaves one out takes its default (bad Accent 4, good Accent 5, neutral Accent 6, highlight Accent 1, and muted the slide background mixed 30% of the way towards the text color, through the color map so it follows a dark slide). Content names them like any ColorRef name ('good' in chart.colors, a shape fill, a text run). PowerPoint has no named colors: PPTX export writes the color each one resolves to, a theme color where it names a slot.\n\nIn design.colorScheme, 'id' resolves a colorSchemes record as the base; slot and role overrides on the same object take precedence over the resolved scheme. The string form of design.colorScheme is equivalent to setting only 'id'.",
       "properties": {
         "name": {
           "type": "string",
@@ -1026,12 +1026,12 @@
           "description": "Abstract role: secondary or muted text color used for captions and supporting copy (hex). Overrides the default of dark2 (light2 on a dark slide).",
           "examples": ["#475569", "#94A3B8"]
         },
-        "good": {
+        "positive": {
           "$ref": "#/$defs/NamedColorValue",
           "description": "Named color for good news (a gain, a target met): a hex color, or the slot or role it takes. Default: accent5.",
           "examples": ["accent5", "#2E7D32"]
         },
-        "bad": {
+        "negative": {
           "$ref": "#/$defs/NamedColorValue",
           "description": "Named color for bad news (a loss, a missed target, a risk): a hex color, or the slot or role it takes. Default: accent4.",
           "examples": ["accent4", "#B3261E"]
@@ -1054,7 +1054,7 @@
       }
     },
     "NamedColorValue": {
-      "description": "The value of a named color (ColorScheme.good, bad, neutral, highlight, muted): a hex color, or the name of a color-scheme slot or role it takes. A slot or role resolves through the same scheme and color map as a ColorRef that names it; another named color and a 'var:' reference are not allowed.",
+      "description": "The value of a named color (ColorScheme.positive, negative, neutral, highlight, muted): a hex color, or the name of a color-scheme slot or role it takes. A slot or role resolves through the same scheme and color map as a ColorRef that names it; another named color and a 'var:' reference are not allowed.",
       "anyOf": [
         { "$ref": "#/$defs/HexColor" },
         {
@@ -1208,7 +1208,7 @@
         },
         {
           "type": "string",
-          "enum": ["accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "dark1", "dark2", "light1", "light2", "hyperlink", "followedHyperlink", "primary", "secondary", "accent", "background", "surface", "surfaceAlt", "text", "textSecondary", "good", "bad", "neutral", "highlight", "muted"]
+          "enum": ["accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "dark1", "dark2", "light1", "light2", "hyperlink", "followedHyperlink", "primary", "secondary", "accent", "background", "surface", "surfaceAlt", "text", "textSecondary", "positive", "negative", "neutral", "highlight", "muted"]
         },
         {
           "type": "string",
@@ -5881,8 +5881,8 @@
     },
     "SchemeColorName": {
       "type": "string",
-      "enum": ["accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "dark1", "dark2", "light1", "light2", "primary", "secondary", "accent", "background", "surface", "surfaceAlt", "text", "textSecondary", "good", "bad", "neutral", "highlight", "muted"],
-      "description": "A color of the effective color scheme, by slot, role or named color (good, bad, neutral, highlight, muted), resolved as ColorRef resolves the same names (the hyperlink slots are left out). No hex and no variable: what names it follows the deck's colors."
+      "enum": ["accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "dark1", "dark2", "light1", "light2", "primary", "secondary", "accent", "background", "surface", "surfaceAlt", "text", "textSecondary", "positive", "negative", "neutral", "highlight", "muted"],
+      "description": "A color of the effective color scheme, by slot, role or named color (positive, negative, neutral, highlight, muted), resolved as ColorRef resolves the same names (the hyperlink slots are left out). No hex and no variable: what names it follows the deck's colors."
     },
     "ChartData": {
       "type": "object",

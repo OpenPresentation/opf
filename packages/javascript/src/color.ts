@@ -23,10 +23,10 @@ const defaultRoleSlots: Record<string, string> = {
 /**
  * The five named colors of a color scheme (OPF 0.38): flat keys beside the twelve slots that name what a color means rather than where it
  * sits. Each is a hex color or a reference to a slot or a color role ({@link NamedColorValue}); a scheme that leaves one out takes the
- * default of {@link NAMED_COLOR_DEFAULTS}. Content names them like any color-scheme name (`"good"` in a chart's `colors`, a shape fill or a
+ * default of {@link NAMED_COLOR_DEFAULTS}. Content names them like any color-scheme name (`"positive"` in a chart's `colors`, a shape fill or a
  * text run), and they resolve through the effective scheme, so re-theming the deck changes them.
  */
-export const NAMED_COLORS = ['good', 'bad', 'neutral', 'highlight', 'muted'] as const;
+export const NAMED_COLORS = ['positive', 'negative', 'neutral', 'highlight', 'muted'] as const;
 export type NamedColor = typeof NAMED_COLORS[number];
 const namedColorSet = new Set<string>(NAMED_COLORS);
 
@@ -36,14 +36,14 @@ export function isNamedColor(value: unknown): value is NamedColor {
 }
 
 /**
- * The slot a named color takes when its scheme leaves it out: bad is Accent 4, good Accent 5, neutral Accent 6 and highlight Accent 1, as
+ * The slot a named color takes when its scheme leaves it out: negative is Accent 4, positive Accent 5, neutral Accent 6 and highlight Accent 1, as
  * the scheme orders them (not the variant's accent order). `muted` has no slot: its default is color-map aware, the slide background mixed
  * {@link CHART_HIGHLIGHT_MUTED_MIX} of the way towards the text role (tx1 through the color map), so it is a quiet gray on a light slide and a
  * dim one on a dark slide, the same muted color a chart highlight draws by default ({@link chartHighlightColors}).
  */
 export const NAMED_COLOR_DEFAULTS: Readonly<Record<Exclude<NamedColor, 'muted'>, string>> = Object.freeze({
-  bad: 'accent4',
-  good: 'accent5',
+  negative: 'accent4',
+  positive: 'accent5',
   neutral: 'accent6',
   highlight: 'accent1',
 });

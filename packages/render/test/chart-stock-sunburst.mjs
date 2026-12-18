@@ -3,7 +3,7 @@ import { chartHighlightColors } from '@openpresentation/opf/composition';
 import { resolvePresentation, toSvg } from '../dist/svg.js';
 
 // 0.38: the stock (open-high-low-close) and sunburst chart types in the preview. A stock chart draws a wick from low to high and a
-// body from open to close for each period: up periods (close at or above open) in the scheme's `good` color, down periods in `bad`.
+// body from open to close for each period: up periods (close at or above open) in the scheme's `positive` color, down periods in `negative`.
 // A sunburst draws one ring per level, the first level innermost, each segment's angle in proportion to the values under it.
 
 const attributesOf = (text) => Object.fromEntries([...text.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
@@ -17,7 +17,7 @@ const upper = (color) => String(color).toUpperCase();
 
 const prices = { columns: ['Week', 'Open', 'High', 'Low', 'Close'], rows: [['W1', 20, 24, 18, 23], ['W2', 23, 25, 19, 20], ['W3', 20, 27, 19, 26], ['W4', 26, 28, 22, 24]] };
 
-// 1. Stock: one wick and one body per period, up bodies good and down bodies bad, no legend by default.
+// 1. Stock: one wick and one body per period, up bodies positive and down bodies negative, no legend by default.
 {
   const chart = { type: 'stock', data: prices };
   const svg = render(chart);
@@ -27,13 +27,13 @@ const prices = { columns: ['Week', 'Open', 'High', 'Low', 'Close'], rows: [['W1'
   const wicks = traced(svg, 'line', /^slides\.0\.chart\.data\.rows\.\d+\.2$/).concat(traced(svg, 'path', /^slides\.0\.chart\.data\.rows\.\d+\.2$/));
   assert.equal(wicks.length, 4, 'one wick per period, traced to its high cell');
   const design = designOf(chart);
-  const good = upper(design.colors.good ?? ''), bad = upper(design.colors.bad ?? '');
+  const good = upper(design.colors.positive ?? ''), bad = upper(design.colors.negative ?? '');
   const fills = bodies.map((body) => upper(body.fill));
   assert.equal(fills[0], fills[2], 'the two up periods share a color');
   assert.equal(fills[1], fills[3], 'the two down periods share a color');
   assert.notEqual(fills[0], fills[1], 'up and down differ');
-  if (good) assert.equal(fills[0], good, 'up bodies are the good color');
-  if (bad) assert.equal(fills[1], bad, 'down bodies are the bad color');
+  if (good) assert.equal(fills[0], good, 'up bodies are the positive color');
+  if (bad) assert.equal(fills[1], bad, 'down bodies are the negative color');
   // A body spans open to close: W3 (20 to 26) is twice as tall as W1 (20 to 23).
   const height = (index) => Number(bodies[index].height);
   assert.ok(Math.abs(height(2) / height(0) - 2) < 0.02, `bodies span open to close (${height(2)} vs ${height(0)})`);
