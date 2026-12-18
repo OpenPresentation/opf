@@ -4686,6 +4686,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   // FR-20: highlight.color and highlight.mutedColor, as written (the accent at 3:1 with colorContrast: adjust); a scheme name stays a theme color.
   const highlightAuthored = chartHighlightAuthored(chart, context.colorScheme, colorContext);
   const highlightColorRef = typeof chart.highlight?.color === 'string' ? chart.highlight.color.trim() : undefined;
+  const relatedColorRef = typeof chart.highlight?.relatedColor === 'string' ? chart.highlight.relatedColor.trim() : highlightAuthored.relatedColor ? 'related' : undefined;
   // FR-20: a column or bar chart of one series colored by category (chart.colorBy): one color per bar, c:varyColors with a c:dPt each, and no derived emphasis.
   const colorByCategory = chartOptions.colorBy === 'category' && !chartData.chartex && !chartData.combo && chartData.type === 'bar' && chartData.series.length === 1;
   // 0.38: a stock chart's up and down bars have one fill each (CT_UpDownBars has no c:dPt), so its category highlight is the preview's
@@ -4693,7 +4694,9 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   const stockChart = chartData.spec.stock === true;
   if (stockChart && chartOptions.highlight) options.onDiagnostic?.({code: 'chart-option-adapted', option: 'highlight', reason: 'unsupported-type', path: `${path}.highlight`, message: "A stock chart's up and down bars have one color each in PowerPoint, so its highlighted periods are drawn only in the preview; the exported chart keeps the up and down colors for every period."});
   const highlightPlan = chartData.chartex || stockChart ? undefined : chartHighlightPlan({options: chartOptions, data: chartData.resolved, kind: chartTargetFor(chart.type)?.kind, panelFill, labelColor: markLabelColor, primary: `#${context.colors.accent}`, ...(bandMuted && !highlightAuthored.mutedColor ? {muted: bandMuted} : {}), authored: highlightAuthored,
-    schemeFor: hex => highlightAuthored.color ? (highlightColorRef && /^[A-Za-z]/.test(highlightColorRef) && normalizeHex(hex) === normalizeHex(highlightAuthored.color) ? schemeColorValue(highlightColorRef, hex, context) : undefined) : schemeColorValue('primary', hex, context)});
+    schemeFor: hex => highlightAuthored.color ? (highlightColorRef && /^[A-Za-z]/.test(highlightColorRef) && normalizeHex(hex) === normalizeHex(highlightAuthored.color) ? schemeColorValue(highlightColorRef, hex, context) : undefined) : schemeColorValue('primary', hex, context),
+    // 0.38: the related color as a theme color when highlight.relatedColor, or the scheme's own `related`, names a slot or role.
+    relatedSchemeFor: hex => relatedColorRef && /^[A-Za-z]/.test(relatedColorRef) && normalizeHex(hex) === normalizeHex(highlightAuthored.relatedColor) ? schemeColorValue(relatedColorRef, hex, context) : undefined});
   const highlight = highlightPlan
     ?? (colorByCategory || stockChart ? undefined : chartFocusPlan({layer, data: chartData.resolved, kind: chartTargetFor(chart.type)?.kind, panelFill, labelColor: markLabelColor, strong: strongPalette}) ?? chartEmphasisPlan({layer, data: chartData.resolved, panelFill, palette, strong: strongPalette, schemes: paletteSchemes}));
   if (colorByCategory && !highlight) context.chartHeadings.get(objectName).colorBy = 'category';

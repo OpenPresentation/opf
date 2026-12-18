@@ -72,6 +72,24 @@ FR-20: `highlight.color` and `highlight.mutedColor` (any `ColorRef`) name the tw
 { "highlight": { "categories": ["2026"], "color": "accent2", "mutedColor": "#C4C0BC" } }
 ```
 
+### The related tier: `highlight.related`
+
+A story often has three tiers: the one mark it is about, the marks that belong with it, and context. `highlight.related` names the second tier, by series name or category label alike:
+
+```json
+{ "highlight": { "categories": ["Tables"], "related": ["Bookcases", "Supplies"], "color": "negative" } }
+```
+
+| Tier | Named by | Color | Override |
+| --- | --- | --- | --- |
+| Story | `highlight.series`, `highlight.categories` | the primary color | `highlight.color` |
+| Related | `highlight.related` | the highlight color mixed halfway towards the background | `highlight.relatedColor`, or the scheme's `related` named color |
+| Context | every other mark | the muted neutral | `highlight.mutedColor` |
+
+The default related color is a step of the chart's own highlight color, so a chart whose story color is `negative` gets a lighter (on a dark slide, dimmer) step of that color, in any color scheme. A highlight color too pale to step down (the mix falls under 1.6:1 against the background) takes a neutral stronger than the muted color instead. A deck that wants one fixed related color sets it once in the scheme (`"colorScheme": { "related": "dark2" }`); one chart overrides it with `"relatedColor"`. A scheme or authored related color that names a slot is written to PowerPoint as a theme color; the derived default is a literal color.
+
+A name that is also highlighted stays highlighted. A related name that is neither a plotted series nor a row label is a `chart-highlight-unknown-name` error. `related` needs a highlighted series or category to be second to; without one it is dropped with a `chart-option-adapted` warning. It is drawn wherever the chart type takes a highlight, except the stock chart and the sunburst, which draw two colors only (same warning). On a line chart a related category draws a marker in the related color at that category, as a highlighted category does in the highlight color. The diagram highlight has no related tier yet.
+
 Data labels stay readable: a label inside a mark takes the text color that contrasts with that mark's own color (core `textColorForFill`), so a label on a muted bar contrasts with the muted fill, as one on an accent bar does with the accent. Labels outside marks keep the chart text color. The legend shows each series in the color its marks have: accent for a highlighted series, muted otherwise. (A multi-series chart that highlights only categories mutes every series alike, so its legend keys look the same; name the series too when the legend matters.)
 
 **Validation.** A name that matches no data column (`series`) or no row label (`categories`) is a `chart-highlight-unknown-name` **error**, found by `resolveChartData` like `chart-mapping-unknown-column`. A series name that is a column but not plotted as a series (the category or X column, or a column `mapping.series` leaves out) is a `chart-highlight-adapted` warning and highlights nothing. A part the chart type cannot highlight is dropped with a `chart-option-adapted` diagnostic (option `highlight.series` or `highlight.categories`). `highlight` must name at least one series or category, and each list has no duplicates.

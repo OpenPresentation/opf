@@ -250,7 +250,15 @@ function desired(chart, change, support, choices, current, document, parts) {
         next[part] = listed;
       }
       // FR-20: the highlight's own colors are kept (or set: a ColorRef string; null or "" removes it) while the names change.
-      if (Object.keys(next).length) for (const key of ["color", "mutedColor"]) {
+      // 0.38: the related names are kept (or set: a list of names; null or an empty list removes them) while the highlight has names.
+      if (Object.keys(next).length) {
+        const related = Object.hasOwn(change.highlight, "related") ? change.highlight.related : chart?.highlight?.related;
+        if (related !== null && related !== undefined) {
+          if (!Array.isArray(related) || related.some((entry) => typeof entry !== "string")) throw fail("invalid-chart-option", "Highlight related must be a list of names.", { part: "related" });
+          if (related.length) next.related = names(related);
+        }
+      }
+      if (Object.keys(next).length) for (const key of ["color", "mutedColor", "relatedColor"]) {
         const requested = Object.hasOwn(change.highlight, key) ? change.highlight[key] : chart?.highlight?.[key];
         if (requested === null || requested === undefined || (typeof requested === "string" && !requested.trim())) continue;
         if (typeof requested !== "string") throw fail("invalid-chart-option", `Highlight ${key} must be a color.`, { part: key });
@@ -302,7 +310,7 @@ function paletteOf(document, parts) {
  * removes it), `decorative: true` writes the empty alt (and wins over `alt`), `decorative: false` removes an empty alt; `axisTitles` entries are strings (empty removes a title),
  * `legend` is `"default"` (remove the field), `"none"`, `"top"`, `"bottom"`, `"left"` or `"right"`, and `dataLabels` is
  * `true`, `false` (or `null`, which removes the field), or `{ content?, position?, separator? }` merged over the current labels, and
- * `highlight` is `null` (remove the field) or `{ series?, categories?, color?, mutedColor? }` (FR-20: the two colors are kept unless the change
+ * `highlight` is `null` (remove the field) or `{ series?, categories?, related?, color?, mutedColor?, relatedColor? }` (FR-20: the colors and the related names are kept unless the change
  * names them; `null` removes one): each list replaces that part (an empty list removes it, a name the
  * chart does not have is refused) and the other part is kept. On a combo chart (FA-15), `lineSeries` lists the series drawn as lines and
  * `secondaryAxis` the lines on the secondary value axis, by name; at least one series stays columns and at least one is a line, `line`

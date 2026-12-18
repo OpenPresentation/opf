@@ -3,7 +3,7 @@ import {unzipSync} from 'fflate';
 import {toPptx, fromPptx} from '../dist/index.js';
 import {validate} from '@openpresentation/opf';
 
-// Named colors (positive, negative, neutral, highlight, muted) in the PPTX export: PowerPoint has no field for the name, so the export writes the color
+// Named colors (positive, negative, neutral, highlight, related, muted) in the PPTX export: PowerPoint has no field for the name, so the export writes the color
 // it resolves to, as the theme slot (a:schemeClr) when the name points at a slot and as srgbClr otherwise. The editable round trip restores a
 // text run's name while it still resolves to the run's color.
 const dec = new TextDecoder();

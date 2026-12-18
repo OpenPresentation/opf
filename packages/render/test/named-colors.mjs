@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import {validate} from '@openpresentation/opf';
 import {toSvg} from './catalog-harness.mjs'; // FA-23: registers the gallery snapshot (the documents name gallery records)
 
-// Named colors (positive, negative, neutral, highlight, muted) in the preview: text runs and chart colors resolve through the effective color scheme,
+// Named colors (positive, negative, neutral, highlight, related, muted) in the preview: text runs and chart colors resolve through the effective color scheme,
 // with the defaults accent5, accent4, accent6, accent1 and muted as a tint of the text color through the color map. 'negative' is also a hex
 // shorthand (#BAD); it is drawn as the scheme's negative color, never as #BBAADD.
 const scheme = {accent1: '#112233', accent2: '#224466', accent3: '#336699', accent4: '#AA2200', accent5: '#118833', accent6: '#777777', dark1: '#101010', dark2: '#303030', light1: '#FAFAFA', light2: '#E0E0E0'};
-const runs = ['positive', 'negative', 'neutral', 'highlight', 'muted'].map(color => ({text: `${color} `, color}));
+const runs = ['positive', 'negative', 'neutral', 'highlight', 'related', 'muted'].map(color => ({text: `${color} `, color}));
 const deck = (colorScheme, design = {}) => ({name: 'Named colors', design: {colorScheme, fontScheme: 'aptos', ...design}, slides: [
   {title: 'Named colors', subtitle: 'Runs', text: runs},
   {title: 'Chart', chart: {type: 'column', data: {columns: ['Quarter', 'Up', 'Down', 'Flat'], rows: [['Q1', 3, 2, 1], ['Q2', 4, 1, 1]]}, colors: ['positive', 'negative', 'neutral']}},

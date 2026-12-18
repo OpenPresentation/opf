@@ -7,8 +7,8 @@ const SCHEME_SLOTS = new Set([
 
 const ROLE_KEYS = new Set([
   "primary", "secondary", "accent", "background", "surface", "surfaceAlt", "text", "textSecondary",
-  // OPF 0.38: the color scheme's five named colors.
-  "positive", "negative", "neutral", "highlight", "muted",
+  // OPF 0.38: the color scheme's named colors.
+  "positive", "negative", "neutral", "highlight", "related", "muted",
 ]);
 
 /** Whether a toolbar-authored text color matches documented ColorRef / TextRun forms. */

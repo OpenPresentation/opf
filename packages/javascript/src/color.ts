@@ -21,16 +21,16 @@ const defaultRoleSlots: Record<string, string> = {
 };
 
 /**
- * The five named colors of a color scheme (OPF 0.38): flat keys beside the twelve slots that name what a color means rather than where it
+ * The named colors of a color scheme (OPF 0.38): flat keys beside the twelve slots that name what a color means rather than where it
  * sits. Each is a hex color or a reference to a slot or a color role ({@link NamedColorValue}); a scheme that leaves one out takes the
  * default of {@link NAMED_COLOR_DEFAULTS}. Content names them like any color-scheme name (`"positive"` in a chart's `colors`, a shape fill or a
  * text run), and they resolve through the effective scheme, so re-theming the deck changes them.
  */
-export const NAMED_COLORS = ['positive', 'negative', 'neutral', 'highlight', 'muted'] as const;
+export const NAMED_COLORS = ['positive', 'negative', 'neutral', 'highlight', 'related', 'muted'] as const;
 export type NamedColor = typeof NAMED_COLORS[number];
 const namedColorSet = new Set<string>(NAMED_COLORS);
 
-/** Whether `value` is one of the five {@link NAMED_COLORS}. */
+/** Whether `value` is one of the {@link NAMED_COLORS}. */
 export function isNamedColor(value: unknown): value is NamedColor {
   return typeof value === 'string' && namedColorSet.has(value);
 }
@@ -39,9 +39,11 @@ export function isNamedColor(value: unknown): value is NamedColor {
  * The slot a named color takes when its scheme leaves it out: negative is Accent 4, positive Accent 5, neutral Accent 6 and highlight Accent 1, as
  * the scheme orders them (not the variant's accent order). `muted` has no slot: its default is color-map aware, the slide background mixed
  * {@link CHART_HIGHLIGHT_MUTED_MIX} of the way towards the text role (tx1 through the color map), so it is a quiet gray on a light slide and a
- * dim one on a dark slide, the same muted color a chart highlight draws by default ({@link chartHighlightColors}).
+ * dim one on a dark slide, the same muted color a chart highlight draws by default ({@link chartHighlightColors}). `related` has no slot
+ * either: its default is the `highlight` color mixed {@link CHART_HIGHLIGHT_RELATED_MIX} of the way towards the slide background
+ * ({@link chartRelatedColor}), the second tier a chart highlight draws for the marks `highlight.related` names.
  */
-export const NAMED_COLOR_DEFAULTS: Readonly<Record<Exclude<NamedColor, 'muted'>, string>> = Object.freeze({
+export const NAMED_COLOR_DEFAULTS: Readonly<Record<Exclude<NamedColor, 'muted' | 'related'>, string>> = Object.freeze({
   negative: 'accent4',
   positive: 'accent5',
   neutral: 'accent6',
@@ -50,7 +52,7 @@ export const NAMED_COLOR_DEFAULTS: Readonly<Record<Exclude<NamedColor, 'muted'>,
 
 /**
  * What a named color stands for in `colorScheme`: the scheme's own value when it is a hex color or a slot or role name, else the default
- * slot ({@link NAMED_COLOR_DEFAULTS}). Undefined for `muted` without a value of its own (its default is derived, see {@link resolveColorRef})
+ * slot ({@link NAMED_COLOR_DEFAULTS}). Undefined for `muted` and `related` without a value of their own (their defaults are derived, see {@link resolveColorRef})
  * and for a name that is not a named color. A value naming another named color is ignored, so a scheme can never loop.
  */
 export function namedColorReference(name: unknown, colorScheme: Record<string, unknown> = {}): string | undefined {
@@ -60,7 +62,7 @@ export function namedColorReference(name: unknown, colorScheme: Record<string, u
     const value = own.trim();
     if (/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(value) || schemeColorSlots.has(value) || schemeColorRoles.has(value)) return value;
   }
-  return name === 'muted' ? undefined : NAMED_COLOR_DEFAULTS[name];
+  return name === 'muted' || name === 'related' ? undefined : NAMED_COLOR_DEFAULTS[name];
 }
 
 /** Normalize a literal hex color to uppercase #RRGGBB. */
@@ -161,7 +163,10 @@ export function resolveColorRef(reference: unknown, options: ResolveColorRefOpti
     if (target !== undefined) return resolveColorRef(target, options);
     // muted's default: the background mixed towards the text role, both through the color map (the roles), as a chart highlight's muted color.
     const background = resolveColorRef('background', { colorScheme, roles, variables, fallback: '#FFFFFF' });
+    // related's default: the highlight color mixed towards the background, as a chart highlight's related color.
     const text = resolveColorRef('text', { colorScheme, roles, variables, fallback: textColorForFill(background, '#000000') });
+    // related's default: the highlight color mixed towards the background, as a chart highlight's related color.
+    if (reference === 'related') return chartRelatedColor(background, resolveColorRef('highlight', { colorScheme, roles, variables, fallback: '#000000' }), text);
     return chartHighlightColors(background, '#000000', text).muted;
   }
 
@@ -1488,11 +1493,37 @@ export function chartColorsAsWritten(chart: unknown): boolean {
  * FR-20: a chart's authored highlight colors, resolved like `chart.colors` entries (#RRGGBB; undefined for one that is absent or does not
  * resolve), and whether the accent is adjusted to 3:1 (`colorContrast: adjust`). Pass the result to {@link chartHighlightColors}.
  */
-export function chartHighlightAuthored(chart: unknown, colorScheme: Record<string, unknown> = {}, context: ChartColorContext = {}): { color?: string; mutedColor?: string; adjust: boolean } {
+export function chartHighlightAuthored(chart: unknown, colorScheme: Record<string, unknown> = {}, context: ChartColorContext = {}): { color?: string; mutedColor?: string; relatedColor?: string; adjust: boolean } {
   const highlight = chart !== null && typeof chart === 'object' ? (chart as { highlight?: unknown }).highlight : undefined;
-  const record = highlight !== null && typeof highlight === 'object' && !Array.isArray(highlight) ? highlight as { color?: unknown; mutedColor?: unknown } : {};
-  const [color, mutedColor] = resolveChartColors([record.color ?? null, record.mutedColor ?? null], colorScheme, context);
-  return { ...(color ? { color } : {}), ...(mutedColor ? { mutedColor } : {}), adjust: !chartColorsAsWritten(chart) };
+  const record = highlight !== null && typeof highlight === 'object' && !Array.isArray(highlight) ? highlight as { color?: unknown; mutedColor?: unknown; relatedColor?: unknown } : {};
+  // The related color: `highlight.relatedColor`, else the scheme's own `related` named color when it sets one (else it is derived from
+  // the chart's highlight color, see chartHighlightColors).
+  const related = record.relatedColor ?? (namedColorReference('related', colorScheme) !== undefined ? 'related' : null);
+  const [color, mutedColor, relatedColor] = resolveChartColors([record.color ?? null, record.mutedColor ?? null, related], colorScheme, context);
+  return { ...(color ? { color } : {}), ...(mutedColor ? { mutedColor } : {}), ...(relatedColor ? { relatedColor } : {}), adjust: !chartColorsAsWritten(chart) };
+}
+
+/** Share of the surface mixed into the highlight color to make the related color of a highlighted chart (`highlight.related`). */
+export const CHART_HIGHLIGHT_RELATED_MIX = 0.5;
+
+/** Share of the text color mixed into the surface for the related color of a chart whose highlight color is too pale to step down. */
+export const CHART_HIGHLIGHT_RELATED_NEUTRAL_MIX = 0.55;
+
+/**
+ * The default color of the marks `highlight.related` names: the chart's highlight color mixed {@link CHART_HIGHLIGHT_RELATED_MIX} of the
+ * way towards the surface, so it is a lighter step of the story color on a light slide and a dimmer one on a dark slide, whatever the
+ * color scheme. A pale highlight color has no lighter step that still shows: when the mix falls below
+ * {@link CHART_HIGHLIGHT_MUTED_MIN_CONTRAST} against the surface, the related color is a neutral instead, the surface mixed
+ * {@link CHART_HIGHLIGHT_RELATED_NEUTRAL_MIX} of the way towards the text color (stronger than the muted color, which mixes
+ * {@link CHART_HIGHLIGHT_MUTED_MIX}). Alpha is ignored. `text` defaults to the surface's own best contrast partner.
+ */
+export function chartRelatedColor(surface: string, accent: string, text?: string): string {
+  const fill = normalizeHexColor(surface) ?? '#FFFFFF';
+  const from = opaqueChannels(normalizeHexColor(String(accent).trim().slice(0, 7)) ?? '#000000')!, to = opaqueChannels(fill)!;
+  const related = mixChannels(from, to, CHART_HIGHLIGHT_RELATED_MIX);
+  if ((colorContrast(related, fill) ?? Infinity) >= CHART_HIGHLIGHT_MUTED_MIN_CONTRAST) return related;
+  const ink = normalizeHexColor(text) ?? textColorForFill(fill, '#000000');
+  return mixChannels(to, opaqueChannels(ink)!, CHART_HIGHLIGHT_RELATED_NEUTRAL_MIX);
 }
 
 // --------------------------------------------------------------- chart highlight (FA-14)
@@ -1640,22 +1671,27 @@ function chartContextFloor(from: readonly number[], to: readonly number[], fill:
  * FR-20: `authored` carries the resolved `highlight.color` and `highlight.mutedColor` (#RRGGBB, or #RRGGBBAA with alpha, which is kept as
  * a `chart.colors` entry keeps it). An authored accent is returned as written unless `adjust` (the chart's `colorContrast: adjust`) asks
  * for 3:1, and a translucent one is never shaded; an authored muted color is always returned as written.
+ *
+ * 0.38: `related` is the color of the marks `highlight.related` names: `authored.relatedColor` as written (`highlight.relatedColor`, or
+ * the scheme's own `related` named color), else {@link chartRelatedColor} of the accent, so a chart whose story color is `negative`
+ * takes a lighter step of that color.
  */
-export function chartHighlightColors(surface: string, primary: string, text: string, authored: { color?: string; mutedColor?: string; adjust?: boolean } = {}): { accent: string; muted: string } {
+export function chartHighlightColors(surface: string, primary: string, text: string, authored: { color?: string; mutedColor?: string; relatedColor?: string; adjust?: boolean } = {}): { accent: string; muted: string; related: string } {
   const fill = normalizeHexColor(surface) ?? '#FFFFFF';
   const asWritten = (value: unknown) => (typeof value === 'string' && /^#[0-9a-f]{8}$/i.test(value.trim()) ? value.trim().toUpperCase() : normalizeHexColor(value));
   const written = asWritten(authored.color);
   const accent = written && (!authored.adjust || written.length === 9) ? written : chartColorForFill(fill, written ?? normalizeHexColor(primary) ?? '#000000');
-  const mutedWritten = asWritten(authored.mutedColor);
-  if (mutedWritten) return { accent, muted: mutedWritten };
   const ink = normalizeHexColor(text) ?? textColorForFill(fill, '#000000');
+  const related = asWritten(authored.relatedColor) ?? chartRelatedColor(fill, accent, ink);
+  const mutedWritten = asWritten(authored.mutedColor);
+  if (mutedWritten) return { accent, muted: mutedWritten, related };
   const from = opaqueChannels(fill)!, to = opaqueChannels(ink)!;
   let muted = mixChannels(from, to, CHART_HIGHLIGHT_MUTED_MIX);
   for (let amount = CHART_HIGHLIGHT_MUTED_MIX; (colorContrast(muted, fill) ?? Infinity) < CHART_HIGHLIGHT_MUTED_MIN_CONTRAST && amount < 1; ) {
     amount = Math.min(1, amount + 0.02);
     muted = mixChannels(from, to, amount);
   }
-  return { accent, muted };
+  return { accent, muted, related };
 }
 
 /** LH-03: smallest contrast every mark of an emphasized small chart keeps against its backdrop: a bar is a graphical object (WCAG 1.4.11, 3:1). */

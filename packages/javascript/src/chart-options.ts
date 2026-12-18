@@ -34,7 +34,7 @@ export type ChartLabelPosition = 'center' | 'inside-end' | 'inside-base' | 'outs
 
 export interface ChartOptionDiagnostic {
   code: 'chart-option-adapted';
-  /** The option that was adapted: `axisTitles.category`, `axisTitles.value`, `axisTitles.secondary`, `legend`, `dataLabels`, `dataLabels.content`, `dataLabels.position`, `dataLabels.separator`, `line`, `secondaryAxis`, `highlight.series`, `highlight.categories`, `highlight.labels`, `colorBy`, `errorBars` or `errorBars.<n>.direction`. */
+  /** The option that was adapted: `axisTitles.category`, `axisTitles.value`, `axisTitles.secondary`, `legend`, `dataLabels`, `dataLabels.content`, `dataLabels.position`, `dataLabels.separator`, `line`, `secondaryAxis`, `highlight.series`, `highlight.categories`, `highlight.labels`, `highlight.related`, `colorBy`, `errorBars` or `errorBars.<n>.direction`. */
   option: string;
   reason: 'unsupported-type' | 'unsupported-content' | 'unsupported-position';
   message: string;
@@ -62,6 +62,11 @@ export interface ResolvedChartHighlight {
    * category (a bubble's or connected point's name, a plain scatter's X value) at the type's default position.
    */
   labels?: boolean;
+  /**
+   * 0.38: `highlight.related`: the series and category names whose marks take the related color, the second tier of a story (the
+   * peers of the highlighted mark). A name that is also highlighted is highlighted. Absent when the chart names none or cannot draw them.
+   */
+  related?: string[];
 }
 
 export interface ResolvedChartOptions {
@@ -332,6 +337,14 @@ export function resolveChartOptions(chart: unknown, target?: ChartOptionTarget):
         result.dataLabels ??= {content: ['category'], position: support?.dataLabels.defaultPosition ?? null, separator: DEFAULT_CHART_LABEL_SEPARATOR};
       }
     }
+    // 0.38: the related tier needs a highlight to be second to. A stock chart and a sunburst draw two colors only.
+    const related = names(chart.highlight.related);
+    if (related.length) {
+      if (!(kept.series.length || kept.categories.length)) adapt('highlight.related', 'unsupported-content', 'The highlight names no series or category, so there is nothing for the related marks to be second to; highlight.related is ignored.');
+      else if (kind === 'stock' || kind === 'sunburst') adapt('highlight.related', 'unsupported-type', `A '${kind}' chart draws highlighted and muted marks only; highlight.related is ignored.`);
+      else kept.related = related;
+    } else if (chart.highlight.relatedColor !== undefined && (kept.series.length || kept.categories.length))
+      adapt('highlight.relatedColor', 'unsupported-content', 'The highlight names no related series or category, so its related color is not drawn.');
     if (kept.series.length || kept.categories.length) result.highlight = kept;
     // FR-20: a highlight that names nothing (empty lists switch emphasis off) draws neither of its colors.
     else if (!names(chart.highlight.series).length && !names(chart.highlight.categories).length && (chart.highlight.color !== undefined || chart.highlight.mutedColor !== undefined))
@@ -386,6 +399,10 @@ export interface ChartHighlightMarks {
   series: boolean[];
   /** One flag per data row: the marks of that category are highlighted. */
   categories: boolean[];
+  /** 0.38: one flag per plotted series: `highlight.related` names it and it is not highlighted. Absent when nothing is related. */
+  relatedSeries?: boolean[];
+  /** 0.38: one flag per data row: `highlight.related` names its category and the category is not highlighted. Absent when nothing is related. */
+  relatedCategories?: boolean[];
 }
 
 /**
@@ -396,6 +413,9 @@ export interface ChartHighlightMarks {
  * matches `""`), every row that carries the label. Returns undefined when there is no highlight or it names nothing the chart plots (a
  * name that matches no column or label is the `chart-highlight-unknown-name` validation error), so the engines then draw the chart as if
  * it had none.
+ *
+ * 0.38: `highlight.related` names series and categories alike. A mark that is not highlighted takes the related color when
+ * `relatedSeries[s] || relatedCategories[i]`; a highlighted name is never related.
  */
 export function chartHighlightMarks(
   highlight: ResolvedChartHighlight | undefined,
@@ -406,7 +426,11 @@ export function chartHighlightMarks(
   const series = data.columns.slice(first).map(name => highlight.series.includes(name));
   const label = (cell: unknown): string => cell === null || cell === undefined ? '' : String(cell);
   const categories = data.columns.length > 1 ? data.rows.map(row => highlight.categories.includes(label(row[0]))) : data.rows.map(() => false);
-  return series.some(Boolean) || categories.some(Boolean) ? {series, categories} : undefined;
+  if (!(series.some(Boolean) || categories.some(Boolean))) return undefined;
+  const related = highlight.related ?? [];
+  const relatedSeries = data.columns.slice(first).map((name, index) => !series[index] && related.includes(name));
+  const relatedCategories = data.columns.length > 1 ? data.rows.map((row, index) => !categories[index] && related.includes(label(row[0]))) : data.rows.map(() => false);
+  return relatedSeries.some(Boolean) || relatedCategories.some(Boolean) ? {series, categories, relatedSeries, relatedCategories} : {series, categories};
 }
 
 /** LH-106: the chart kinds PowerPoint draws with its second chart engine (chartex), whose numbers it draws in Latin digits. */

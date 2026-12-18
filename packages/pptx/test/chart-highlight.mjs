@@ -229,4 +229,26 @@ for (const [type, source, highlight] of [['column', data, {series: ['North']}], 
   assert.ok(diagnostics.some(d => d.code === 'chart-data-provenance-changed' && /highlight/.test(d.message)), JSON.stringify(diagnostics.map(d => d.code)));
 }
 
-console.log('Chart highlight passed: series and point fills, accent1 scheme colour, muted literal, schema order, label contrast, unsupported constructs, preview parity, provenance round trip.');
+// 0.38: the related tier. A related category is a c:dPt in the related color, a related series takes it as its series color; the derived
+// default is a literal that matches core, and a scheme or authored related color that names a slot is written as that theme color.
+{
+  const one = {columns: ['Quarter', 'North'], rows: data.rows.map(row => row.slice(0, 2))};
+  const result = await exportDeck({type: 'column', data: one, highlight: {categories: ['Q1'], related: ['Q2']}});
+  const {panel} = previewColors({type: 'column', data: one, highlight: {categories: ['Q1'], related: ['Q2']}});
+  const colors = chartHighlightColors(panel, DEFAULT_ACCENT, textColorForFill(panel, TEXT));
+  const literal = hex => `<a:srgbClr val="${hex.replace(/^#/, '')}"/>`;
+  const [ser] = seriesOf(result.classic);
+  assert.equal(seriesFill(ser), literal(colors.muted));
+  assert.deepEqual(points(ser).map(point => [point.idx, point.fill]), [[0, ACCENT], [1, literal(colors.related)]]);
+  parser.parse(result.classic);
+  const bySeries = await exportDeck({type: 'column', data, highlight: {series: ['North'], related: ['South']}});
+  assert.deepEqual(seriesOf(bySeries.classic).map(seriesFill), [ACCENT, literal(colors.related)]);
+  const themed = await exportDeck({type: 'column', data: one, highlight: {categories: ['Q1'], related: ['Q2'], relatedColor: 'accent3'}});
+  assert.equal(points(seriesOf(themed.classic)[0])[1].fill, '<a:schemeClr val="accent3"/>');
+  const pie = await exportDeck({type: 'pie', data: pieData, highlight: {categories: ['EMEA'], related: ['APAC']}});
+  assert.deepEqual(points(seriesOf(pie.classic)[0]).map(point => point.fill), [ACCENT, literal(colors.related), literal(colors.muted)]);
+  const plain = await exportDeck({type: 'column', data: one, highlight: {categories: ['Q1']}});
+  assert.deepEqual(points(seriesOf(plain.classic)[0]).map(point => point.idx), [0], 'no related names, no related points');
+}
+
+console.log('Chart highlight passed: series and point fills, accent1 scheme colour, muted literal, schema order, label contrast, unsupported constructs, preview parity, provenance round trip, related tier.');

@@ -4,7 +4,7 @@ import { validate } from '../dist/index.js';
 import { NAMED_COLORS, NAMED_COLOR_DEFAULTS, namedColorReference, resolveColorRef, chartHighlightColors } from '../dist/composition.js';
 import { colorSchemes } from './support/catalog.mjs';
 
-// The five named colors of a color scheme (decision 2 of the chart designer review, Dec 16 2026): flat keys beside the twelve slots, each a hex
+// The named colors of a color scheme (decision 2 of the chart designer review, Dec 16 2026): flat keys beside the twelve slots, each a hex
 // color or the name of a slot or role, with defaults positive accent5, negative accent4, neutral accent6, highlight accent1 and muted a tint of the text
 // color through the color map.
 const scheme = { accent1: '#112233', accent2: '#224466', accent3: '#336699', accent4: '#AA2200', accent5: '#118833', accent6: '#777777', dark1: '#101010', dark2: '#303030', light1: '#FAFAFA', light2: '#E0E0E0' };
@@ -12,7 +12,7 @@ const resolve = (name, colorScheme = scheme, extra = {}) => resolveColorRef(name
 const deck = (colorScheme, color = 'positive') => ({ name: 'Named colors', design: { colorScheme }, slides: [{ title: 'Named', text: [{ text: 'Up 12%', color }] }] });
 
 test('the five names and their defaults', () => {
-  assert.deepEqual([...NAMED_COLORS], ['positive', 'negative', 'neutral', 'highlight', 'muted']);
+  assert.deepEqual([...NAMED_COLORS], ['positive', 'negative', 'neutral', 'highlight', 'related', 'muted']);
   assert.deepEqual({ ...NAMED_COLOR_DEFAULTS }, { negative: 'accent4', positive: 'accent5', neutral: 'accent6', highlight: 'accent1' });
   assert.equal(resolve('positive'), '#118833');
   assert.equal(resolve('negative'), '#AA2200');

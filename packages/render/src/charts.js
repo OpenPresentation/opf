@@ -114,17 +114,22 @@ function drawHeader(c, spec, header) {
 
 /** The color of series `j` as a whole (a line, an area, a legend key): the accent when highlighted, else muted. */
 function seriesColor(c, j) {
-  return c.highlight ? (c.highlight.series[j] ? c.highlight.accents?.[j] ?? c.highlight.accent : c.highlight.mutedSeries?.[j] ?? c.highlight.muted) : c.colors[j % c.colors.length];
+  return c.highlight ? (c.highlight.series[j] ? c.highlight.accents?.[j] ?? c.highlight.accent : c.highlight.relatedSeries?.[j] ? c.highlight.related : c.highlight.mutedSeries?.[j] ?? c.highlight.muted) : c.colors[j % c.colors.length];
+}
+
+/** 0.38: whether the mark of series `j` at row `i` is on the related tier (`highlight.related` names its series or category and it is not highlighted). */
+function relatedMark(c, j, i) {
+  return Boolean(c.highlight && !(c.highlight.series[j] || c.highlight.categories[i]) && (c.highlight.relatedSeries?.[j] || c.highlight.relatedCategories?.[i]));
 }
 
 /** The color of the mark of series `j` at row `i`: highlighted when its series or its category is named. FR-20: `colorBy: category` takes the color of row `i`. */
 function markColor(c, j, i) {
-  return c.highlight ? (c.highlight.series[j] || c.highlight.categories[i] ? c.highlight.accents?.[j] ?? c.highlight.accent : c.highlight.mutedSeries?.[j] ?? c.highlight.muted) : c.colors[(c.colorBy ? i : j) % c.colors.length];
+  return c.highlight ? (c.highlight.series[j] || c.highlight.categories[i] ? c.highlight.accents?.[j] ?? c.highlight.accent : relatedMark(c, j, i) ? c.highlight.related : c.highlight.mutedSeries?.[j] ?? c.highlight.muted) : c.colors[(c.colorBy ? i : j) % c.colors.length];
 }
 
 /** The color of the pie or doughnut slice of row `i`. LH-161: core's slice palette, which moves a last slice that reads as the first off it. */
 function sliceColor(c, i) {
-  return c.highlight ? (c.highlight.categories[i] ? c.highlight.sliceAccents?.[i] ?? c.highlight.accent : c.highlight.sliceMuted?.[i] ?? c.highlight.muted) : c.sliceColors[i % c.sliceColors.length];
+  return c.highlight ? (c.highlight.categories[i] ? c.highlight.sliceAccents?.[i] ?? c.highlight.accent : c.highlight.relatedCategories?.[i] ? c.highlight.related : c.highlight.sliceMuted?.[i] ?? c.highlight.muted) : c.sliceColors[i % c.sliceColors.length];
 }
 
 const bar = (dir, grouping) => ({ kind: "bar", dir, grouping });
@@ -1131,8 +1136,8 @@ function drawLines(c, spec, series, stacks, { plot, band, at, categorySlot = (i)
     // 0.38: error bars over the line and under its markers; the end cap as wide as a marker.
     if (c.errorBars) drawErrorBars(c, j, { value: (i) => stacks[j][i]?.to ?? null, place: (i, v) => [plot.x + (categorySlot(i) + 0.5) * band, at(v)], cap: spec.markers ? radius * 2 : undefined });
     // FA-14: with a highlight each point takes its own color, and a line without markers marks the highlighted categories' points.
-    if (spec.markers || c.highlight?.categories.some(Boolean)) stacks[j].forEach((point, i) => {
-      if (!point || (!spec.markers && !c.highlight.categories[i])) return;
+    if (spec.markers || c.highlight?.categories.some(Boolean) || c.highlight?.relatedCategories?.some(Boolean)) stacks[j].forEach((point, i) => {
+      if (!point || (!spec.markers && !c.highlight.categories[i] && !c.highlight.relatedCategories?.[i])) return;
       const fill = markColor(c, j, i);
       c.mark("circle", { cx: plot.x + (categorySlot(i) + 0.5) * band, cy: at(point.to), r: radius, fill, stroke: fill, "stroke-width": 0.75 * c.pt }, `${c.path}.data.rows.${i}.${s.column}`);
     });
@@ -1629,9 +1634,9 @@ function renderScatterChart(c, spec = {}) {
       const fill = markColor(c, j, point.row), path = `${c.path}.data.rows.${point.row}.${s.column}`;
       if (radii) {
         if (radii[point.row] === null) continue;
-        const muted = c.highlight && !(c.highlight.series[j] || c.highlight.categories[point.row]);
+        const muted = c.highlight && !(c.highlight.series[j] || c.highlight.categories[point.row]) && !relatedMark(c, j, point.row);
         c.mark("circle", { cx: xAt(point.x), cy: yAt(point.y), r: radii[point.row], fill, "fill-opacity": muted ? CHART_BUBBLE_MUTED_OPACITY : CHART_BUBBLE_OPACITY }, path);
-      } else if (!spec.lines || spec.markers || (c.highlight?.categories[point.row] && !c.highlight.series[j])) {
+      } else if (!spec.lines || spec.markers || ((c.highlight?.categories[point.row] || c.highlight?.relatedCategories?.[point.row]) && !c.highlight.series[j])) {
         // A line without markers shows a marker only at a highlighted point, as a line chart does.
         c.mark("circle", { cx: xAt(point.x), cy: yAt(point.y), r: markerRadius, fill, stroke: fill, "stroke-width": 0.75 * c.pt }, path);
       }

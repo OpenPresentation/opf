@@ -1070,6 +1070,11 @@ export function resolveChartData(chart: unknown, document?: unknown, options: Da
       const shown = labels ? [...labels].slice(0, 12).map(entry => JSON.stringify(entry)).join(', ') : '';
       diagnostics.push({ code: 'chart-highlight-unknown-name', severity: 'error', path: at(highlightPath, 'categories', index), message: `highlight names category ${JSON.stringify(name)}, which no row of the chart data has as its label${shown ? `; the labels are ${shown}${labels!.size > 12 ? ', ...' : ''}` : ''}` });
     });
+    // 0.38: a related name is a plotted series or a category label.
+    listed(highlight.related).forEach((name, index) => {
+      if (typeof name === 'string' && (plotted.includes(name) || labels?.has(name))) return;
+      diagnostics.push({ code: 'chart-highlight-unknown-name', severity: 'error', path: at(highlightPath, 'related', index), message: `highlight.related names ${JSON.stringify(name)}, which is neither a plotted series nor the label of a row of the chart data` });
+    });
   }
   // FR-20: one color per category belongs to a chart of one series; with more, each series keeps its color (the engines ignore colorBy).
   if (record(chart) && chart.colorBy === 'category' && series.length > 1 && chartOptionTarget(chart.type)?.kind === 'bar' && !chartOptionTarget(chart.type)?.stacked) {
