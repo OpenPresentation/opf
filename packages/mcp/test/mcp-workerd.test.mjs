@@ -83,11 +83,18 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// origin/main 71d25e43d (no MCP source changed). The growth is the four families' layout code in core, which the Worker's validate and
 	// convert tools load with the diagram module. Both byte ceilings come back to 3% above the branch, rounded up to 1,000 bytes: 8,538,000
 	// and 5,464,000. The gzip size fits under 1,424,000, which stays.
-	// 2026-12-17 (vetoable): origin/main a1969ceeb (with FR-12 #1626's icon chips and LH-200 #1668 on top of the diagram families above)
-	// measures 8,394,305 / 5,380,051 / 1,422,109 bytes. The title keys (#1690), merged with it, add the style objects, the one design
-	// cascade, the title rule and opf/design-precedence to core, and the lean Worker measures 8,597,471 unminified / 5,521,504 minified /
-	// 1,448,000 gzip bytes (no MCP source changed), over all three of main's ceilings, so all three come back to 3% above the merged tree,
-	// rounded up to 1,000 bytes: 8,856,000, 5,688,000 and 1,492,000.
+	// 2026-12-17 (vetoable), the title keys (#1690) merged with origin/main a1969ceeb. The growth since main's ceilings were set, in
+	// gzip bytes (unminified / minified where measured; no MCP source changed in any of them):
+	//   FR-15 head e755e54c4 (with #1711): 1,382,312, which set the gzip ceiling 1,424,000;
+	//   #1712, #1715, #1718, #1720 (main 71d25e43d): 1,394,233 (+11,921), 8,249,010 / 5,282,441;
+	//   #1721 (diagram families, above): 1,402,508 (+8,275), 8,288,666 / 5,304,182, which set 8,538,000 and 5,464,000;
+	//   FR-12 #1626 (icon chips; DD-46 #1700 and #1713 add no core code): 1,421,438 (+18,930), 8,389,856 / 5,375,617;
+	//   LH-200 #1668: 1,421,810 (+372), 8,392,694 / 5,378,440; main a1969ceeb measures 1,422,109, 8,394,305 / 5,380,051;
+	//   the title keys (#1690: the style objects, the one design cascade, the title rule, opf/design-precedence):
+	//   1,448,000 (+25,891), 8,597,471 / 5,521,504.
+	// The merged tree is over all three of main's ceilings, so all three come back to 3% above it, rounded up to 1,000 bytes:
+	// 8,856,000, 5,688,000 and 1,492,000. The gzip ceiling's +68,000 over 1,424,000 is the +65,688 of growth listed above plus 3% of it,
+	// rounded up.
 	assert.ok(lean.bytes < 8_856_000, `${lean.bytes} unminified bytes`);
 	const production = await bundleWorker("mcp-worker-lean.mjs", { minify: true });
 	assert.deepEqual(retainedData(production), [], "production also excludes every data source");
