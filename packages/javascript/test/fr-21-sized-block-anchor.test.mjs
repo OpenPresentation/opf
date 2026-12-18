@@ -1,5 +1,5 @@
 // FR-21 with FR-15: where a sized picture or shape block sits in its cell. It follows its own anchor, else its container's
-// composition.anchor, else its layout region's anchor, and with no anchor anywhere it sits where the engine places the other blocks
+// composition.anchor, else its layout region's anchor (x and y), and with no anchor anywhere it sits where the engine places the other blocks
 // of its row: at the top of a row whose blocks start at the top, in the middle of an automatic row that centers short text.
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
@@ -40,6 +40,28 @@ describe('a sized block follows its container\'s composition.anchor', () => {
 		const image = boxOf(item(composed, 'slides.0.blocks.0.blocks.0.image')), group = composed.groups.find((entry) => entry.path === 'slides.0.blocks.0').contentBox;
 		near(image.x + image.width, group.x + group.width, 'right edges');
 		assert.deepEqual(composed.diagnostics.filter((entry) => entry.code === 'anchor-ignored'), []);
+	});
+});
+
+describe('a sized block follows its layout region\'s anchor in both directions', () => {
+	const layout = (anchor) => ({ name: 'Media beside text', direction: 'column', regions: [{ name: 'title' }, { direction: 'row', regions: [{ name: 'media', accepts: ['image', 'shape'], max: 1, ...(anchor ? { anchor } : {}) }, { name: 'body', accepts: ['text'], max: 1 }] }] });
+	const placed = (anchor) => {
+		const record = layout(anchor);
+		const deck = { $schema: 'https://openpresentation.org/schema/opf/v1', name: 'Regions', language: 'en-US', catalogs: { custom: { layouts: { media: record } } }, slides: [{ title: 'Survey site', layout: 'media', blocks: [picture({ size: { widthPx: 150 } }), { text: 'Surveyors count every nest from the boat in spring and autumn. The counts go into the site list the same evening.' }] }] };
+		const composed = composeSlide(deck.slides[0], { presentation: deck, slideIndex: 0, layout: record });
+		return { image: boxOf(item(composed, 'slides.0.blocks.0.image')), region: composed.regions.find((entry) => entry.name === 'media').box };
+	};
+	test('a region anchored x start or end moves the sized picture to that side of its region; none centers it', () => {
+		const start = placed({ x: 'start' }), end = placed({ x: 'end' }), none = placed();
+		near(start.image.x, start.region.x, 'start: left edges');
+		near(end.image.x + end.image.width, end.region.x + end.region.width, 'end: right edges');
+		near(none.image.x + none.image.width / 2, none.region.x + none.region.width / 2, 'no anchor: centered');
+	});
+	test('the block\'s own anchor x wins over its region\'s', () => {
+		const record = layout({ x: 'end' });
+		const deck = { $schema: 'https://openpresentation.org/schema/opf/v1', name: 'Regions', language: 'en-US', catalogs: { custom: { layouts: { media: record } } }, slides: [{ title: 'Survey site', layout: 'media', blocks: [picture({ size: { widthPx: 150 }, anchor: { x: 'start' } }), { text: 'Surveyors count every nest from the boat in spring and autumn. The counts go into the site list the same evening.' }] }] };
+		const composed = composeSlide(deck.slides[0], { presentation: deck, slideIndex: 0, layout: record });
+		near(boxOf(item(composed, 'slides.0.blocks.0.image')).x, composed.regions.find((entry) => entry.name === 'media').box.x, 'own start');
 	});
 });
 

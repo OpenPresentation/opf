@@ -9769,13 +9769,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const sizeFixesHeight = (node: Pending): boolean => { const size = sizeOf(node); return size !== undefined && fixesBlockHeight(size, sizedAspect(node)); };
   // Where a sized block sits in its cell (block-size.ts sizedBlockOffset), as every other block is placed (FR-15): by the block's own
   // anchor.x and anchor.y, else its container's composition.anchor (placeAcross fills containerAnchors while it places the block), else
-  // down it at the anchor of the layout region it is placed in (placeRegion fills regionAnchors), else down it where the engine places
+  // the anchor of the layout region it is placed in, x and y (placeRegion fills regionAnchors), else down it where the engine places
   // the other blocks of that cell (`placed`: the top, or the middle of a row whose short blocks it centers) and centered across it.
-  const regionAnchors = new WeakMap<Pending, RegionAnchor>(), containerAnchors = new WeakMap<Pending, BlockSizeAnchor>();
+  const regionAnchors = new WeakMap<Pending, BlockSizeAnchor>(), containerAnchors = new WeakMap<Pending, BlockSizeAnchor>();
   const sizedAnchorOf = (node: Pending, placed: RegionAnchor = 'top'): BlockSizeAnchor => {
-    const ownX = node.anchor?.x, ownY = node.anchor?.y, container = containerAnchors.get(node);
-    const x = ownX === 'start' || ownX === 'center' || ownX === 'end' ? ownX : container?.x;
-    const y = ownY === 'top' || ownY === 'middle' || ownY === 'bottom' ? ownY : container?.y ?? regionAnchors.get(node) ?? placed;
+    const ownX = node.anchor?.x, ownY = node.anchor?.y, container = containerAnchors.get(node), region = regionAnchors.get(node);
+    const x = ownX === 'start' || ownX === 'center' || ownX === 'end' ? ownX : container?.x ?? region?.x;
+    const y = ownY === 'top' || ownY === 'middle' || ownY === 'bottom' ? ownY : container?.y ?? region?.y ?? placed;
     return { ...(x ? { x } : {}), y };
   };
   // The box a sized block is drawn in inside its cell, and a finding for a pixel dimension larger than the cell (drawn at the cell's).
@@ -12985,8 +12985,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       if (placed) region = { ...region, anchor: placed === 'bottom' ? 'bottom' : placed === 'middle' ? 'middle' : 'top' };
       if (own?.x !== undefined) { const { anchorX: _region, ...rest } = region; region = own.x === 'stretch' ? rest : { ...rest, anchorX: own.x }; }
       regionAnchorX = region.anchorX;
-      // FR-21: a sized block placed in a region sits at the region's anchor down its cell when the region sets one (sizedAnchorOf).
-      for (const unit of units) regionAnchors.set(unit, region.anchor);
+      // FR-21: a sized block placed in a region sits at the region's anchor in its cell, x and y, where the region sets one (sizedAnchorOf).
+      for (const unit of units) regionAnchors.set(unit, { ...(region.anchor ? { y: region.anchor } : {}), ...(region.anchorX ? { x: region.anchorX } : {}) });
       // A region squeezed to nothing (auto rows took the content box) still gets a drawable cell; its content overflows.
       const cell = { ...area, width: Math.max(scale, area.width), height: Math.max(scale, area.height) };
       templateCell = true;

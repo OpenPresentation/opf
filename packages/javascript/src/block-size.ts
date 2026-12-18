@@ -44,7 +44,8 @@ export interface BlockSizeClamp { dimension: 'width' | 'height'; requestedPx: nu
 /**
  * Where a sized block sits in its cell, one value per direction: `x` across the cell (`start` is the edge a line of the deck's
  * direction starts on) and `y` down it. Left out, `x` is centered and `y` is the top. composition.ts (sizedAnchorOf) gives the block's
- * own anchor, else its container's composition.anchor, else its layout region's, else the place the engine gives the cell's other blocks.
+ * own anchor, else its container's composition.anchor, else its layout region's (x and y), else the place the engine gives the cell's
+ * other blocks.
  */
 export interface BlockSizeAnchor { x?: 'start' | 'center' | 'end'; y?: 'top' | 'middle' | 'bottom' }
 
