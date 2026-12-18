@@ -79,8 +79,8 @@ export const LEG_PLAN = Object.freeze({
   integration: { full: [["tests", 1]], contract: [["tests", 1]] },
   // DD-10: the photographs and their manifest; nothing depends on the package yet, so it runs only when it changed.
   photos: { full: [["tests", 1]], contract: [["tests", 1]] },
-  render: { full: [["tests", 4], ["browser", 1]], contract: [["tests", 3]] },
-  pptx: { full: [["tests", 6], ["browser", 1]], contract: [["tests", 5]] },
+  render: { full: [["tests", 5], ["browser", 1]], contract: [["tests", 4]] },
+  pptx: { full: [["tests", 8], ["browser", 1]], contract: [["tests", 7]] },
   editor: { full: [["tests", 2], ["playground", 4], ["browser", 4]], contract: [["tests", 2]] },
 });
 
