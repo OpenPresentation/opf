@@ -106,17 +106,32 @@ describe('opf/rule-not-drawn', () => {
   });
 
   // The 0.38 merge (main's design.title.rule): a slide's own title rule that draws nothing is reported, where the slide has no title or
-  // its tag stands where a rule above would; a deck's or a layout record's rule is a default and is not reported.
-  test('validate reports a slide\'s own title rule that draws nothing as an info at that rule, and a drawn rule is not reported', () => {
-    const [untitled, ...rest] = findings({ slides: [{ text: 'Three regions go live in March.', design: { title: { rule: 'below' } } }] });
+  // its tag stands where a rule above would; a deck's, a theme's or a layout record's rule is a default and is not reported.
+  const slideText = 'Three regions go live in March.';
+  test('a slide\'s own title rule on a slide without a title is reported as an info at that rule', () => {
+    const [untitled, ...rest] = findings({ slides: [{ text: slideText, design: { title: { rule: 'below' } } }] });
     assert.deepEqual([untitled?.severity, untitled?.path, rest.length], ['info', '/slides/0/design/title/rule', 0]);
     assert.match(untitled.message, /no title/);
-    const [tagged, ...others] = findings({ slides: [{ title: 'Delivery', tag: 'Part 2', text: 'Three regions go live in March.', design: { title: { rule: 'above' } } }] });
-    assert.deepEqual([tagged?.path, others.length], ['/slides/0/design/title/rule', 0]);
+  });
+  test('a slide\'s own opener title rule on an opener without a title is reported at design.opener.title.rule', () => {
+    const [untitled, ...rest] = findings({ slides: [{ layout: 'cover', text: slideText, design: { opener: { title: { rule: 'below' } } } }] });
+    assert.deepEqual([untitled?.severity, untitled?.path, rest.length], ['info', '/slides/0/design/opener/title/rule', 0]);
+    assert.match(untitled.message, /no title/);
+  });
+  test('a slide\'s own rule above the title under the slide\'s tag is reported; below it draws and is not', () => {
+    const [tagged, ...others] = findings({ slides: [{ title: 'Delivery', tag: 'Part 2', text: slideText, design: { title: { rule: 'above' } } }] });
+    assert.deepEqual([tagged?.severity, tagged?.path, others.length], ['info', '/slides/0/design/title/rule', 0]);
     assert.match(tagged.message, /tag/);
-    assert.deepEqual(findings({ slides: [{ title: 'Delivery', tag: 'Part 2', text: 'Three regions go live in March.', design: { title: { rule: 'below' } } }] }), []);
-    assert.deepEqual(findings({ design: { title: { rule: 'above' } }, slides: [{ title: 'Delivery', tag: 'Part 2', text: 'Three regions go live in March.' }, { text: 'No title here.' }] }), []);
+    assert.deepEqual(findings({ slides: [{ title: 'Delivery', tag: 'Part 2', text: slideText, design: { title: { rule: 'below' } } }] }), []);
     assert.deepEqual(findings({ slides: [{ title: 'Notes', blocks: notes.map((note) => ({ ...note, rule: 'below' })) }] }), []);
+  });
+  test('a deck\'s, a theme\'s or a layout record\'s title rule is a default and is not reported', () => {
+    const slides = [{ title: 'Delivery', tag: 'Part 2', text: slideText }, { text: 'No title here.' }];
+    assert.deepEqual(findings({ design: { title: { rule: 'above' } }, slides }), [], 'the deck');
+    const themed = { design: { theme: 'custom:ruled' }, catalogs: { custom: { themes: { ruled: { name: 'Ruled', design: { title: { rule: 'above' } } } } } }, slides };
+    assert.deepEqual(findings(themed), [], 'the theme');
+    // The gallery's section record sets design.title.rule 'above'.
+    assert.deepEqual(findings({ slides: [{ layout: 'section', title: 'Part two', tag: 'Part 2' }, { layout: 'section', text: 'No title here.' }] }), [], 'the layout record');
   });
 });
 
