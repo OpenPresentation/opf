@@ -271,6 +271,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/table-highlight-unknown-name`](#opftable-highlight-unknown-name) | Format | error | structure | A table highlight names a row the table does not have. |
 | [`opf/table-color-scale-unknown-column`](#opftable-color-scale-unknown-column) | Format | error | structure | A table color scale names a column the table does not have. |
 | [`opf/chart-highlight-unknown-name`](#opfchart-highlight-unknown-name) | Format | error | structure | A chart highlight names a series or category the chart does not have. |
+| [`opf/diagram-highlight-unknown-name`](#opfdiagram-highlight-unknown-name) | Format | error | structure | A diagram highlight names a node, set or link the diagram does not have. |
 | [`opf/variable-format`](#opfvariable-format) | Format | error | structure | A variable cannot be formatted. |
 | [`opf/variable-unfilled`](#opfvariable-unfilled) | Format | error | structure | A required template variable has no value. |
 | [`opf/run-color-unrecognized`](#opfrun-color-unrecognized) | Format | warning | structure | A text run color is none of the documented forms. |
@@ -302,7 +303,6 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/variable-translation-duplicate`](#opfvariable-translation-duplicate) | References | warning | structure | Two translations of a variable have the same language tag. |
 | [`opf/variable-translation-unused`](#opfvariable-translation-unused) | References | warning | structure | A translation of a variable is never drawn. |
 | [`opf/variable-reference-unknown`](#opfvariable-reference-unknown) | References | warning | structure | A `var:` color names a variable that is not declared. |
-| [`opf/diagram-highlight-unknown-name`](#opfdiagram-highlight-unknown-name) | References | error | composition | A diagram highlight names a node, set or link the diagram does not have. |
 | [`opf/contract`](#opfcontract) | Policy | error | structure | A field is outside the values a host policy allows. |
 | [`opf/text-contrast`](#opftext-contrast) | Accessibility | warning | composition | Text color has too little contrast against the background it sits on. |
 | [`opf/text-on-image`](#opftext-on-image) | Accessibility | info | composition | Text sits on a background picture: a note when core draws its automatic scrim behind it, a warning when the text is too faint over every color the picture can show, otherwise its contrast cannot be guaranteed. |
@@ -692,6 +692,14 @@ Default severity: **error**. Cost: structure. A chart highlight names a series o
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
+### `opf/diagram-highlight-unknown-name`
+
+Default severity: **error**. Cost: structure. A diagram highlight names a node, set or link the diagram does not have.
+
+**Why.** `diagram.highlight` emphasizes parts by name, as `chart.highlight` does marks: a node or set by its id, else by its label as drawn (an id wins over a label), and a link by its two ends. A name that matches no part, or a link the diagram does not draw, highlights nothing, which is nearly always a typo or a renamed node; reported at its entry, as `opf/chart-highlight-unknown-name` is for a chart. The check reads the diagram's ids and labels as the engines draw them, without a slide layout. A highlight that names nothing the diagram has is drawn as if there were none.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
 ### `opf/variable-format`
 
 Default severity: **error**. Cost: structure. A variable cannot be formatted.
@@ -958,12 +966,6 @@ Default severity: **warning**. Cost: structure. A `var:` color names a variable 
 **Why.** An undeclared color variable falls back to a default color.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
-
-### `opf/diagram-highlight-unknown-name`
-
-Default severity: **error**. Cost: composition. A diagram highlight names a node, set or link the diagram does not have.
-
-**Why.** `diagram.highlight` emphasizes parts by name, as `chart.highlight` does marks: a node or set by its id, else by its label as drawn (an id wins over a label), and a link by its two ends. A name that matches no part, or a link the diagram does not draw, highlights nothing, which is nearly always a typo or a renamed node; reported at its entry, as `opf/chart-highlight-unknown-name` is for a chart. Finding it needs the diagram parsed and drawn, so it runs with the composition rules. A highlight that names nothing the diagram has is drawn as if there were none.
 
 
 ## Policy rules

@@ -410,15 +410,6 @@ const diagramHighlightAdapted: RuleText = (finding) => {
   };
 };
 
-// OPF 0.38: a diagram highlight naming a node, set or link the diagram does not have.
-const diagramHighlightUnknownName: RuleText = (finding) => {
-  const link = /^highlight names link /.test(finding.message);
-  return {
-    message: link ? "The highlight names a link the diagram does not draw, so that entry highlights nothing." : "The highlight names a part the diagram does not have as an id or label, so that entry highlights nothing.",
-    next: "name a node or set by its id or label as the diagram draws it, and a link by its two ends, or remove the entry.",
-  };
-};
-
 // SH-09: a pyramid or matrix drawn as cards or as a list (SH-18: a cycle as a list).
 const arrangementAdapted: RuleText = (finding) => {
   const cards = /needs four entries/.test(finding.message);
@@ -915,7 +906,6 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/heading-gap-ignored": headingGapIgnored,
   "opf/arrangement-adapted": arrangementAdapted,
   "opf/diagram-highlight-adapted": diagramHighlightAdapted,
-  "opf/diagram-highlight-unknown-name": diagramHighlightUnknownName,
   "opf/chart-label-collision": chartLabelCollision,
   "opf/shape-off-slide": shapeOffSlide,
   "opf/block-size-clamped": blockSizeClamped,

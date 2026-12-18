@@ -389,6 +389,15 @@ const numberFormatInvalid: RuleText = (finding, _context, helpers) => {
   };
 };
 
+// OPF 0.38: a diagram highlight naming a node, set or link the diagram does not have.
+const diagramHighlightUnknownName: RuleText = (finding) => {
+  const link = /^highlight names link /.test(finding.message);
+  return {
+    message: link ? "The highlight names a link the diagram does not draw, so that entry highlights nothing." : "The highlight names a part the diagram does not have as an id or label, so that entry highlights nothing.",
+    next: "name a node or set by its id or label as the diagram draws it, and a link by its two ends, or remove the entry.",
+  };
+};
+
 const chartHighlightUnknownName: RuleText = (finding) => {
   const series = match(finding.message, /^highlight names series ("(?:[^"\\]|\\.)*"), which the chart data does not have as a column; use one of (.+)$/);
   if (series) {
@@ -934,6 +943,7 @@ export const FORMAT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/variable-invalid-value": variableInvalidValue,
   "opf/variable-unknown-builtin": variableUnknownBuiltin,
   "opf/chart-highlight-unknown-name": chartHighlightUnknownName,
+  "opf/diagram-highlight-unknown-name": diagramHighlightUnknownName,
   "opf/table-highlight-unknown-name": tableHighlightUnknownName,
   "opf/table-color-scale-unknown-column": tableColorScaleUnknownColumn,
   "opf/variable-format": variableFormat,

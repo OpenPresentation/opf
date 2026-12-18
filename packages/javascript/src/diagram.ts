@@ -426,6 +426,26 @@ export function highlightDiagram(value: unknown, diagram: ComposedDiagram): { di
   return marked.marked ? { diagram: { ...diagram, svg: marked.svg }, highlight, issues: marked.issues } : { diagram, issues: marked.issues };
 }
 
+/** A fixed text measure for the name check below: names do not depend on the fonts, so the check never asks the host for one. */
+const namesMeasure: DiagramMeasure = (text, fontSize) => text.length * fontSize * 0.55;
+
+/**
+ * OPF 0.38: the entries of a diagram's `highlight` that name a node, set or link the diagram does not have
+ * (`diagram-highlight-unknown-name`, paths below the diagram value), for the format check: the error is found as
+ * chart.highlight's unknown name is, without a slide layout or the host's fonts. The diagram is drawn once at a fixed size with a
+ * fixed measure, so names are matched against the ids and labels the engines draw. A diagram that cannot be drawn (or whose engine a
+ * browser has not loaded yet) gives none: its own finding says why.
+ */
+export function diagramHighlightNameIssues(value: unknown): DiagramHighlightIssue[] {
+  if (!diagramHighlightOf(value) || !checkDiagram(value).ok) return [];
+  const payload = diagramPayload(value)!;
+  const pele = peleSource(payload);
+  if (!pele.ok) return [];
+  let drawn: Drawn;
+  try { drawn = draw(pele.source, 1280, { measure: namesMeasure, idPrefix: 'opf-names' }, peleLimit(pele.translated)); } catch { return []; }
+  return highlightDiagram(value, drawn as unknown as ComposedDiagram).issues.filter(issue => issue.code === 'diagram-highlight-unknown-name');
+}
+
 const OTHER_DIRECTION: Readonly<Record<string, string>> = { LR: 'TB', TB: 'LR', TD: 'LR', RL: 'BT', BT: 'RL' };
 const FLOWCHART_HEADER = /^([ \t]*(?:flowchart(?:-elk)?|graph))([ \t]+(?:LR|RL|TB|TD|BT))?(?=[ \t]*(?:;|\r?\n|$))/m;
 const STATE_HEADER = /^[ \t]*stateDiagram(?:-v2)?[ \t]*(?:;|\r?\n|$)/m;

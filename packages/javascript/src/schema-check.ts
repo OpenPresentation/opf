@@ -16,6 +16,7 @@ import { isShapeBlock, shapeIssues, SHAPE_BLOCK_KEYS } from "./shape-block.js";
 import { BLOCK_SIZE_KEY } from "./block-size.js";
 import { PositionRangeError, connectorAdjustPreset, isOverlayConnector, overlayIssues, representablePositionBox } from "./overlay-shapes.js";
 import { codeHighlightLines } from "./code-highlight.js";
+import { diagramHighlightNameIssues } from "./diagram.js";
 import { entryId, isRecord, pathFor, visitContentPayloads, visitPayloadItems } from "./content-walk.js";
 import { gridCellSpan, isGridCell, nearestGridCell } from "./grid-cells.js";
 import {rowCells, tableGrid} from "./table.js";
@@ -819,7 +820,7 @@ function chartTypeWarnings(
 }
 
 // RR-54: chart and table data. Errors: dataset-unknown, dataset-field-unknown, datasource-unknown (FR-04), data-column-duplicate,
-// chart-mapping-unknown-column, chart-highlight-unknown-name (FA-14), number-format-invalid. Warnings: datasource-credentials and dataset-stale (FR-04), chart-value-not-numeric (not for
+// chart-mapping-unknown-column, chart-highlight-unknown-name (FA-14), diagram-highlight-unknown-name (0.38), number-format-invalid. Warnings: datasource-credentials and dataset-stale (FR-04), chart-value-not-numeric (not for
 // null, "" or a 'var:<id>' cell whose variable is a number), chart-mapping-adapted, chart-highlight-adapted, chart-series-dropped (LH-60),
 // chart-option-adapted (FR-20: colorBy on a chart of several series).
 function dataIssues(value: unknown, asOf?: string): { errors: ValidationIssue[]; warnings: ValidationIssue[] } {
@@ -848,6 +849,11 @@ function dataIssues(value: unknown, asOf?: string): { errors: ValidationIssue[];
       add(chartDrawDiagnostics(node.chart, resolved, pathFor(path, "chart"), { language: typeof value.language === "string" ? value.language : undefined }));
     }
     if (isRecord(node.table)) add(resolveTableData(node.table, value, { path: pathFor(path, "table") }).diagnostics);
+    // OPF 0.38: a diagram highlight that names a node, set or link the diagram does not have (an error, as chart.highlight's is).
+    if (node.diagram !== undefined) {
+      const at = pathFor(path, "diagram");
+      add(diagramHighlightNameIssues(node.diagram).map(issue => ({ code: issue.code as DataDiagnostic["code"], severity: "error" as const, path: issue.path.split(".").reduce(pathFor, at), message: issue.message })));
+    }
     // FR-06: a metric linked to data: its dataset and fields (errors), its aggregate, empty rows, change and stale literals (warnings).
     if (isRecord(node.metric)) add(resolveMetric(node.metric, value, { path: pathFor(path, "metric"), ...(typeof value.language === "string" ? { language: value.language } : {}) }).diagnostics);
   };

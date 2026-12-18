@@ -151,7 +151,9 @@ test('validate reports an unknown name as the error opf/diagram-highlight-unknow
   const finding = report.findings.find(entry => entry.ruleId === 'opf/diagram-highlight-unknown-name');
   assert.ok(finding, JSON.stringify(report.findings.map(entry => entry.ruleId)));
   assert.equal(finding.severity, 'error');
-  assert.equal(finding.category, 'references');
+  assert.equal(finding.category, 'format');
+  // Found by the format check, without a slide layout, as chart.highlight's unknown name is.
+  assert.deepEqual(validateDeck(deck([{ title: 'Flow', diagram: { source: FLOW, highlight: { nodes: ['Launch'] } } }]), { only: ['format'] }).findings.map(entry => entry.ruleId), ['opf/diagram-highlight-unknown-name']);
   assert.equal(finding.path, '/slides/0/diagram/highlight/nodes/0');
   assert.equal(report.valid, false);
   // A family that takes no highlight, and a link on a venn, stay the warning opf/diagram-highlight-adapted.
