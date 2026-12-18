@@ -5,8 +5,11 @@
 //    lands on the cover as well.
 // 2. With a subtitle, a title rule below with length "full" stands under the whole heading (after the subtitle); a bar of any set length
 //    stays under the title.
-// 3. design.title.color does not reach an opener, as design.title.fontSize does not: an opener keeps the color of its ground unless
-//    design.opener.title.color sets one.
+// 3. The deck's and the theme's design.title.color do not reach an opener, as their design.title.fontSize does not: an opener keeps the
+//    color of its ground unless design.opener.title.color sets one.
+// The lead's rule of 2026-12-18: a slide's own design.title (and design.subtitle) applies on that opener slide, for color and fontSize
+// both; only the deck's and the theme's stop at openers. On an opener: the slide's own value, then design.opener.title of the deck or the
+// theme, then the engine default. A layout record's design.title belongs to its layout, so it reaches its openers too.
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { gallery } from '@openpresentation/gallery';
@@ -133,7 +136,7 @@ describe('a full title rule below and a subtitle', () => {
   });
 });
 
-describe('design.title.color does not reach an opener', () => {
+describe("the deck's and the theme's design.title.color and fontSize do not reach an opener; the slide's own do", () => {
   test('color is an opener field of its own, beside fontSize; the other fields still flow', () => {
     assert.deepEqual([...OPENER_OWN_FIELDS], ['fontSize', 'color']);
     assert.deepEqual([...OPENER_FLOW_FIELDS], ['fontWeight', 'letterSpacing', 'caps', 'align', 'rule']);
@@ -157,16 +160,16 @@ describe('design.title.color does not reach an opener', () => {
     assert.equal(compose({ design: own, slides }, OPENERS.length).design.title.color, 'primary');
   });
 
-  test("at every level, as fontSize: not from the slide's own design.title, the layout record's or the theme's", () => {
+  test("not from the deck's or the theme's design.title, as fontSize; the same level's design.opener.title answers", () => {
     const opener = { opener: true, regions: [{ name: 'title' }] };
     const levels = {
-      slide: { slide: { design: { title: { color: 'accent5' } } } },
-      layout: { layout: { ...opener, design: { title: { color: 'accent5' } } } },
       theme: { theme: { design: { title: { color: 'accent5' } } } },
       deck: { presentation: { design: { title: { color: 'accent5' } } } },
+      host: { deck: { title: { color: 'accent5' } } },
     };
     for (const [level, options] of Object.entries(levels)) {
       assert.equal(resolveDesignHints({ layout: opener, ...options, slideIndex: 0 }).title?.color, undefined, level);
+      if (level === 'host') continue;
       // The same level's design.opener.title.color answers.
       const key = Object.keys(options)[0], value = structuredClone(options[key]);
       value.design.opener = { title: { color: 'accent6' } };
@@ -175,5 +178,43 @@ describe('design.title.color does not reach an opener', () => {
     // A slide's own design.opener.title.color beats a deck's.
     assert.equal(resolveDesignHints({ layout: opener, presentation: { design: { opener: { title: { color: 'accent4' } } } }, slide: { design: { opener: { title: { color: 'accent3' } } } } }).title.color, 'accent3');
     // The preview and the PPTX export draw what composition resolves (render test/title-keys.mjs, pptx test/title-rule-openers.mjs).
+  });
+
+  test("a slide's own design.title and design.subtitle color and fontSize apply on its cover and its section", () => {
+    const deck = { theme: 'studio', title: { color: 'primary', fontSize: 30 }, subtitle: { color: 'accent2', fontSize: 16 }, opener: { title: { color: 'light1', fontSize: 60 }, subtitle: { color: 'light2', fontSize: 24 } } };
+    const own = { title: { color: 'accent3', fontSize: 48 }, subtitle: { color: 'accent4', fontSize: 20 } };
+    const slides = [
+      { layout: 'cover', title: 'Annual review', subtitle: 'What we shipped', design: own },
+      { layout: 'section', title: 'Part two', subtitle: 'The races', design: own },
+      { layout: 'cover', title: 'Annual review', subtitle: 'What we shipped' },
+      { title: 'Revenue grew', subtitle: 'By region', items: ['North', 'South'], design: own },
+    ];
+    for (const index of [0, 1]) {
+      const { design } = compose({ design: deck, slides }, index);
+      // The slide's own value beats design.opener.title of the deck.
+      assert.deepEqual([design.title.color, design.title.fontSize, design.subtitle.color, design.subtitle.fontSize], ['accent3', 48, 'accent4', 20], slides[index].layout);
+      assert.deepEqual([design.paths['title.color'], design.paths['title.fontSize'], design.paths['subtitle.fontSize']],
+        [`slides.${index}.design.title.color`, `slides.${index}.design.title.fontSize`, `slides.${index}.design.subtitle.fontSize`]);
+    }
+    // The composed title is drawn at the slide's size.
+    assert.equal(item(compose({ design: deck, slides }, 0), 'title').requestedSize?.size, 48);
+    // Without its own value the opener takes design.opener of the deck, never the deck's design.title.
+    const plain = compose({ design: deck, slides }, 2).design;
+    assert.deepEqual([plain.title.color, plain.title.fontSize, plain.subtitle.color, plain.subtitle.fontSize], ['light1', 60, 'light2', 24]);
+    const bare = compose({ design: { theme: 'studio', title: { color: 'primary', fontSize: 30 } }, slides }, 2).design;
+    assert.deepEqual([bare.title?.color, bare.title?.fontSize], [undefined, undefined]);
+    // Content slides are unchanged: the slide's own value, else the deck's design.title.
+    assert.deepEqual([compose({ design: deck, slides }, 3).design.title.color, compose({ design: deck, slides: [{ title: 'T', items: ['a'] }] }, 0).design.title.color], ['accent3', 'primary']);
+    // On the slide's own level design.opener.title still comes before design.title.
+    const both = compose({ design: deck, slides: [{ layout: 'cover', title: 'T', design: { ...own, opener: { title: { color: 'accent6' } } } }] }, 0).design;
+    assert.deepEqual([both.title.color, both.title.fontSize], ['accent6', 48]);
+  });
+
+  test("a layout record's design.title color and fontSize reach its openers (they belong to that layout)", () => {
+    const opener = { opener: true, regions: [{ name: 'title' }], design: { title: { color: 'accent5', fontSize: 52 } } };
+    const result = resolveDesignHints({ layout: opener, presentation: { design: { title: { color: 'primary', fontSize: 30 } } }, slideIndex: 0 });
+    assert.deepEqual([result.title.color, result.title.fontSize, result.sources['title.color']], ['accent5', 52, 'layout']);
+    // The slide's own value beats it.
+    assert.equal(resolveDesignHints({ layout: opener, slide: { design: { title: { color: 'accent1' } } }, slideIndex: 0 }).title.color, 'accent1');
   });
 });

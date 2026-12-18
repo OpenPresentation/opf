@@ -54,7 +54,7 @@
     },
     "opener": {
       "type": "boolean",
-      "description": "OPF 0.38: true when the layout's slides are openers: slides whose title is their message, such as a cover, a section, a statement or a closing. Their title and subtitle take the deck's design.opener before design.title and design.subtitle, and design.title.fontSize and design.title.color do not reach them. Absent or false: a supporting layout, even for a slide without body content. The gallery's cover, cover-split, section, section-picture, closing and statement set it; a copy keeps it, and a deck's own record joins by setting it.",
+      "description": "OPF 0.38: true when the layout's slides are openers: slides whose title is their message, such as a cover, a section, a statement or a closing. Their title and subtitle take the deck's design.opener before design.title and design.subtitle, and the deck's and the theme's design.title.fontSize and design.title.color do not reach them (a slide's own and this record's do). Absent or false: a supporting layout, even for a slide without body content. The gallery's cover, cover-split, section, section-picture, closing and statement set it; a copy keeps it, and a deck's own record joins by setting it.",
       "examples": [
         true
       ]

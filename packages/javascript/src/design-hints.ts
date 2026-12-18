@@ -102,13 +102,13 @@ export const TAG_STYLE_KEYS = ['fontSize', 'fontWeight', 'color', 'letterSpacing
 export const STYLE_OBJECTS = ['title', 'subtitle', 'tag', 'opener.title', 'opener.subtitle'] as const;
 export type StyleObject = typeof STYLE_OBJECTS[number];
 /**
- * OPF 0.38: the fields of design.title and design.subtitle that never reach an opener, at any level (the slide's own, the layout record's,
- * the deck's, the theme's). On an opener design.opener.title.fontSize (and design.opener.subtitle.fontSize) or the engine's own opener size
- * sets the size: a supporting slide's title size is not an opener's. The color likewise: an opener stands on a ground of its own (a dark
- * cover, a colored section), so it keeps the text color of that ground unless design.opener.title.color (design.opener.subtitle.color) sets
- * one; a supporting slide's title color can vanish there (a primary title on a primary section). Every other field flows from design.title
- * (design.subtitle) to an opener unless design.opener.title (design.opener.subtitle) sets it on the same level or a nearer one:
- * OPENER_FLOW_FIELDS.
+ * OPF 0.38: the fields of the deck's and the theme's design.title and design.subtitle that do not reach an opener. Those levels describe the
+ * supporting slides: their title size is not an opener's, and their color can vanish on an opener's own ground (a primary title on a primary
+ * section, a dark title on a dark cover). On an opener design.opener.title.fontSize and .color (design.opener.subtitle's) set them there, else
+ * the engine's opener size and the text color of the opener's ground. A value written for the opener itself does reach it: the slide's own
+ * design.title (and design.subtitle), and its layout record's, which belongs to that layout only. Every other field flows from design.title
+ * (design.subtitle) to an opener on every level unless design.opener.title (design.opener.subtitle) sets it on the same level or a nearer
+ * one: OPENER_FLOW_FIELDS.
  */
 export const OPENER_OWN_FIELDS = ['fontSize', 'color'] as const;
 /** OPF 0.38: the fields that flow from design.title and design.subtitle to an opener's title and subtitle. */
@@ -269,7 +269,7 @@ const object = (value: unknown): Record<string, unknown> => value && typeof valu
  *
  * On an opener (`opener`) each level's design.opener.title field comes before its design.title field (design.opener.subtitle before
  * design.subtitle), so a slide's own title.fontWeight beats a deck's opener.title.fontWeight; fontSize and color (OPENER_OWN_FIELDS) are read
- * from design.opener only. A layout record's rule (RECORD_DEFAULT_FIELDS) is read last, after the theme's: it is a default.
+ * from design.opener only on the deck's and the theme's level: the slide's own design.title and its layout record's apply on the opener. A layout record's rule (RECORD_DEFAULT_FIELDS) is read last, after the theme's: it is a default.
  *
  * Composition, the renderer, the PPTX exporter and the audit all take their values from here (`SlideComposition.design`), so they cannot
  * disagree.
@@ -318,10 +318,11 @@ export function resolveDesignHints(options: ResolveDesignHintsOptions = {}): Res
   const resolveStyle = (target: 'title' | 'subtitle' | 'tag', keys: readonly string[], owners: readonly StyleObject[]) => {
     const style: Record<string, unknown> = {};
     for (const key of keys) {
-      // An opener's size and color are its own (OPENER_OWN_FIELDS): design.title.fontSize and design.title.color do not reach it.
-      const from = owners.length > 1 && (OPENER_OWN_FIELDS as readonly string[]).includes(key) ? owners.slice(0, 1) : owners;
+      // An opener's size and color are its own (OPENER_OWN_FIELDS): the deck's and the theme's design.title.fontSize and .color do not
+      // reach it; the slide's own and its layout record's do.
+      const own = owners.length > 1 && (OPENER_OWN_FIELDS as readonly string[]).includes(key);
       const order = (RECORD_DEFAULT_FIELDS as readonly string[]).includes(key) ? defaultLevels : levels;
-      search: for (const level of order) for (const owner of from) {
+      search: for (const level of order) for (const owner of own && (level.source === 'deck' || level.source === 'theme') ? owners.slice(0, 1) : owners) {
         const value = styleAt(level.design, owner)[key];
         if (value === undefined || !styleValueAllowed(owner, key, value)) continue;
         style[key] = value;

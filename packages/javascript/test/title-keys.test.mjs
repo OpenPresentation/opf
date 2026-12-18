@@ -1,7 +1,7 @@
 // OPF 0.38 title keys (opf#1690): design.title and design.subtitle style every slide's title and subtitle; design.opener.{title, subtitle}
 // styles an opener's (a slide whose layout record says opener: true) and wins there. Every design key and every field of a style object
 // resolves on its own in one order: the slide, the layout record, the deck, the theme (a record's rule is a default, read last).
-// design.title.fontSize and design.title.color never reach an opener; the other fields flow (OPENER_FLOW_FIELDS). FR-18's title rule is a
+// The deck's and the theme's design.title.fontSize and .color never reach an opener (the slide's own do); the other fields flow (OPENER_FLOW_FIELDS). FR-18's title rule is a
 // field of the style objects (title-rule-default-opener-color.test.mjs has the record rule, the full rule and the opener color). The released flat keys titleAlignment and
 // titlePosition, and the 0.37 title region's boolean rule, are gone: `opf fix` moves them, and running it twice changes nothing more.
 import assert from 'node:assert/strict';
@@ -51,7 +51,7 @@ test('a custom layout record with opener: true takes design.opener', () => {
   assert.equal(title(composeSlide({ layout: 'custom:lead', title: 'Part two' }, { layout: plain, presentation, slideIndex: 0 })).requestedSize, undefined);
 });
 
-test('no bleed: design.title.fontSize never reaches an opener; design.opener.title.fontSize sizes every opener and no supporting slide', () => {
+test("no bleed: the deck's design.title.fontSize never reaches an opener; design.opener.title.fontSize sizes every opener and no supporting slide", () => {
   assert.deepEqual([...OPENER_OWN_FIELDS], ['fontSize', 'color']);
   const small = { design: { title: { fontSize: 28 } } };
   for (const id of OPENERS) assert.equal(title(compose({ layout: id, title: 'Revenue grew in every region' }, { presentation: small })).requestedSize, undefined, id);
@@ -59,8 +59,9 @@ test('no bleed: design.title.fontSize never reaches an opener; design.opener.tit
   const large = { design: { title: { fontSize: 28 }, opener: { title: { fontSize: 72 } } } };
   for (const id of OPENERS) assert.equal(title(compose({ layout: id, title: 'Revenue grew in every region' }, { presentation: large })).requestedSize?.size, 72, id);
   for (const id of ['text', 'two-column', 'chart']) assert.equal(title(compose({ layout: id, title: 'Revenue grew in every region', blocks: [list] }, { presentation: large })).requestedSize?.size, 28, id);
-  // Not even from a nearer level: a slide's own design.title.fontSize does not size its opener title.
-  assert.equal(title(compose({ layout: 'cover', title: 'Annual review', design: { title: { fontSize: 30 } } })).requestedSize, undefined);
+  // A slide's own design.title.fontSize does size its opener title (2026-12-18), over the deck's design.opener.title.fontSize.
+  assert.equal(title(compose({ layout: 'cover', title: 'Annual review', design: { title: { fontSize: 30 } } })).requestedSize?.size, 30);
+  assert.equal(title(compose({ layout: 'cover', title: 'Annual review', design: { title: { fontSize: 30 } } }, { presentation: large })).requestedSize?.size, 30);
 });
 
 test('the subtitle: design.opener.subtitle on openers, design.subtitle elsewhere, and its size does not bleed either', () => {
@@ -68,6 +69,8 @@ test('the subtitle: design.opener.subtitle on openers, design.subtitle elsewhere
   assert.equal(subtitle(compose({ layout: 'cover', title: 'Annual review', subtitle: 'What we shipped' }, { presentation })).requestedSize?.size, 28);
   assert.equal(subtitle(compose({ layout: 'text', title: 'Revenue', subtitle: 'By region', blocks: [list] }, { presentation })).requestedSize?.size, 18);
   assert.equal(subtitle(compose({ layout: 'cover', title: 'Annual review', subtitle: 'What we shipped' }, { presentation: { design: { subtitle: { fontSize: 18 } } } })).requestedSize, undefined);
+  // The slide's own design.subtitle.fontSize sizes its opener subtitle.
+  assert.equal(subtitle(compose({ layout: 'cover', title: 'Annual review', subtitle: 'What we shipped', design: { subtitle: { fontSize: 22 } } }, { presentation })).requestedSize?.size, 22);
 });
 
 test('every other field flows from design.title (design.subtitle) to an opener unless design.opener sets it', () => {

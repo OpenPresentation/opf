@@ -528,7 +528,7 @@ content on another layout is not an opener. The fields:
 
 On an opener each level is read `opener.title` first, then `title`, before the next level, so a layout record's `opener.title.align`
 beats a deck's `title.align` on that layout, and a slide's own `title` beats everything for that slide. `fontSize` and `color` are the
-exceptions: `design.title.fontSize` and `design.title.color` never reach an opener (not even from the slide's own `design.title`),
+exceptions: the deck's and the theme's `design.title.fontSize` and `design.title.color` never reach an opener (the slide's own `design.title` does, before the deck's `design.opener.title`),
 whose size comes from `opener.title.fontSize` or the engine's display growth and whose color from `opener.title.color` or the text
 color of its ground (a deck's primary title would vanish on a primary section). `fontWeight`, `letterSpacing`, `caps`, `align` and
 `rule` flow from `title` to openers; `design.subtitle` alike. `design.opener.title`
