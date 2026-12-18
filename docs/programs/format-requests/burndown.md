@@ -469,6 +469,7 @@ Acceptance:
 Progress log:
 
 - 2026-12-16: the title rule moves to opf#1690 (draft) as the `rule` field of `design.title`, `design.subtitle` and `design.opener` (no flat `titleRule`; the title region's `rule` is removed, `true` moved to the record's `design.title.rule: "above"`); the block rules and `opf/rule-not-drawn` stay in opf#1617, which lands after opf#1690. The reconcile is in the PR.
+- 2026-12-17: opf#1617 refreshed on main 23e930a90 (the title keys, opf#1690): it now adds only the block rule (`ContentPayload.rule`, `$defs/BlockRule`), its native line in PowerPoint, the editor's Rule menu and `opf/rule-not-drawn`, which also reports a slide's own `design.title.rule` that cannot draw. The reference export is unchanged (stage 21).
 
 ## FR-19: display titles keep their asked size (F3)
 
