@@ -33,12 +33,17 @@ const plain = (runs) => runs.every((run) => Object.keys(run).length === 1);
 const textValue = (runs) => (plain(runs) ? runs.map((run) => run.text).join('') : runs);
 const paragraphText = (paragraph) => paragraph.runs.map((run) => run.text).join('');
 
-/** Paragraphs as one text value, paragraphs joined by line breaks. */
-function joinParagraphs(paragraphs) {
+/**
+ * Paragraphs as one text value, paragraphs joined by line breaks. With aligns (one per paragraph) and the text's own
+ * align, a paragraph aligned otherwise carries its align on its first run, as OPF takes mixed alignment.
+ */
+function joinParagraphs(paragraphs, aligns, textAlign = 'center') {
   const runs = [];
   paragraphs.forEach((paragraph, i) => {
     if (i > 0) runs.push({ text: '\n' });
-    runs.push(...paragraph.runs.map(textRun));
+    const own = paragraph.runs.map(textRun);
+    if (aligns && aligns[i] !== textAlign && own.length) own[0].align = aligns[i];
+    runs.push(...own);
   });
   const merged = [];
   for (const run of runs) {
@@ -136,6 +141,21 @@ function strokeOf(stroke, size, arrows = {}) {
   return out;
 }
 
+/**
+ * Where a paragraph sits across its frame or shape, as OPF aligns text (start, center or end): its own alignment, else
+ * where the text area sits, else start, the OpenDocument default. Justified text is drawn from the start edge.
+ */
+function paragraphAlign(paragraph, item) {
+  const align = paragraph.align ?? item.textAlign ?? 'start';
+  return align === 'justify' ? 'start' : align;
+}
+/** The value most of the list holds, the earliest on a tie. */
+function mostCommon(values) {
+  const counts = new Map();
+  for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
+  return [...counts].reduce((best, entry) => (entry[1] > best[1] ? entry : best))[0];
+}
+
 /** A filled or outlined shape as an overlay shape, in fractions of the slide. */
 function overlayShape(item, size, { inPlace = false } = {}) {
   if (!item.box || !size.width || !size.height) return undefined;
@@ -150,7 +170,10 @@ function overlayShape(item, size, { inPlace = false } = {}) {
   if (item.box.rotation) out.rotate = item.box.rotation > 180 ? round(item.box.rotation - 360) : item.box.rotation;
   const kept = item.paragraphs.filter((paragraph) => paragraphText(paragraph).trim());
   if (kept.length) {
-    out.text = joinParagraphs(kept);
+    const aligns = kept.map((paragraph) => paragraphAlign(paragraph, item));
+    const align = mostCommon(aligns);
+    out.text = joinParagraphs(kept, aligns, align);
+    if (align !== 'center') out.align = align;
     // OPF 0.38: the text sits up and down in its shape by verticalAlign (anchor places objects).
     if (item.anchor) out.verticalAlign = item.anchor;
   } else if (!inPlace) {
