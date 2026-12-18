@@ -91,3 +91,17 @@ test("a nested opener key names its full path, and a custom record's opener.titl
   // The fix writes it into the slide's own design.opener.title, beside the slide's caps.
   assert.deepEqual(found[0].fixes[0].patch, [{ op: 'add', path: '/slides/0/design/opener/title/rule', value: 'above' }]);
 });
+
+test("FR-12's design.chip: a record's chip field beats the deck's; a field the record leaves out still reaches the slide", () => {
+  const catalogs = { custom: { layouts: { pills: { name: 'Pills', design: { chip: { shape: 'roundRect' } }, regions: [{ name: 'title' }, { name: 'body' }] } } } };
+  const slide = { layout: 'custom:pills', title: 'Steps', items: [{ text: 'Plan', icon: 'lucide:clock' }] };
+  const found = findings({ catalogs, design: { chip: { shape: 'ellipse', fill: 'accent2' } }, slides: [slide] });
+  assert.deepEqual(found.map((entry) => entry.path), ['/design/chip']);
+  assert.match(found[0].message, /^Layout `custom:pills` sets its own design\.chip/);
+  assert.deepEqual(found[0].fixes.map((fix) => [fix.id, fix.safe, fix.patch]), [['keep-design-keys', false, [{ op: 'add', path: '/slides/0/design', value: { chip: { shape: 'ellipse', fill: 'accent2' } } }]]]);
+  // Only fields the record leaves out: nothing is lost, no finding; nor when the slide sets its own chip.
+  assert.deepEqual(findings({ catalogs, design: { chip: { fill: 'accent2' } }, slides: [slide] }), []);
+  assert.deepEqual(findings({ catalogs, design: { chip: { shape: 'ellipse' } }, slides: [{ ...slide, design: { chip: { shape: 'rect' } } }] }), []);
+  // "none" on either side loses the whole chip.
+  assert.equal(findings({ catalogs, design: { chip: 'none' }, slides: [slide] }).length, 1);
+});
