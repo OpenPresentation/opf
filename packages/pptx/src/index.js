@@ -75,7 +75,7 @@ import {placeLogos, importLogo, importLogoPlaceholders, logoName, LOGO_TAG} from
 import {nativeBackgroundFill, nativeImageBackgroundFill, nativePatternPreset, readBackgroundColor} from './background.js';
 import {importBackground, readSlideTheme} from './background-import.js';
 import {chartHighlightPlan, applyChartHighlight} from './chart-highlight.js';
-import {applyBubbleOpacity, applyPointNameLabels} from './chart-xy.js';
+import {applyBubbleOpacity, applyPointNameLabels, deleteUnmarkedLabels} from './chart-xy.js';
 import {applyStockConstruct} from './chart-stock.js';
 import {applyChartErrorBars, applyChartOffset, designerErrorColor, readNativeErrorBars, readNativeOffset} from './chart-error-bars.js';
 import {joinPointSeries, splitPointSeries, writePointSeriesWorkbook} from './chart-point-series.js';
@@ -2233,7 +2233,7 @@ function chartFromRelationship(entries, slidePath, relationships, relId, report,
   // RR-54: each series' number format code (c:numCache or c:numLit formatCode); core maps the codes it can back to column formats.
   const valueCodes = series.map(entry => cacheFormatCode(entry?.["c:val"] ?? entry?.["c:yVal"]));
   // 0.38: a connected scatter and a bubble chart are XY charts too (an X column, then the Y series).
-  const xyChart = ['scatter', 'scatter-lines', 'scatter-lines-with-markers', 'bubble'].includes(chartNode.type);
+  const xyChart = ['scatter', 'scatter-straight-lines', 'scatter-straight-lines-with-markers', 'bubble'].includes(chartNode.type);
   const xCode = xyChart ? cacheFormatCode(series[0]?.["c:xVal"]) : undefined;
   // RR-35: axis titles, legend position and data labels read back into the chart's option fields.
   // LH-81: what an export of the header row left in the part: a caption title or a top legend at a manual position.
@@ -2266,7 +2266,7 @@ function chartFromRelationship(entries, slidePath, relationships, relId, report,
   };
   if (xyChart) {
     const read = withOptions(scatterFromSeries(entries, relationship.path, series, budget, cachePath, {codes: valueCodes, xCode, report, type: chartNode.type}));
-    return read ? withNativeErrorBarsAndOffset(read, series, {xy: true, report}) : read;
+    return read ? withNativeErrorBarsAndOffset(read, series, {xy: true, scale: referenceContext?.scale ?? 1, report}) : read;
   }
   const labels = cachedValues(series[0]?.["c:cat"], cachePath(0, 'c:cat'), budget);
   const names = series.map((entry, index) => firstCachedValue(entry?.["c:tx"], cachePath(index, 'c:tx'), budget) ?? `Series ${index + 1}`);
@@ -2309,7 +2309,7 @@ function chartFromRelationship(entries, slidePath, relationships, relId, report,
     },
     ...(comboSeries ? comboFields(comboSeries, names, report) : {})
   });
-  const extended = read && !comboSeries ? withNativeErrorBarsAndOffset(read, series, {xy: false, group: chartNode.node, legend: nativeLegend, report}) : read;
+  const extended = read && !comboSeries ? withNativeErrorBarsAndOffset(read, series, {xy: false, group: chartNode.node, legend: nativeLegend, scale: referenceContext?.scale ?? 1, report}) : read;
   return extended ? withNativeBands(extended, banded, report) : extended;
 }
 
@@ -2319,7 +2319,7 @@ function chartFromRelationship(entries, slidePath, relationships, relId, report,
  * custom lengths as a column of the data (one per side when the sides differ), named after the series. A recorded chart whose caches are
  * unchanged is restored from its record instead.
  */
-function withNativeErrorBarsAndOffset(chart, series, {xy, group, legend, report}) {
+function withNativeErrorBarsAndOffset(chart, series, {xy, group, legend, scale = 1, report}) {
   let next = chart;
   const first = xy ? 2 : 1;
   const names = next.data.columns.map((column) => dataColumnName(column));
@@ -2340,7 +2340,7 @@ function withNativeErrorBarsAndOffset(chart, series, {xy, group, legend, report}
   series.forEach((ser, index) => {
     const name = names[first + index];
     if (name === undefined || name === offsetName) return;
-    for (const {entry, columns: amounts, type} of readNativeErrorBars(ser, {xy, report})) {
+    for (const {entry, columns: amounts, type} of readNativeErrorBars(ser, {xy, scale, report})) {
       let plus = entry.plus, minus = entry.minus;
       if (amounts.plus || amounts.minus) {
         const same = amounts.plus && amounts.minus && amounts.plus.length === amounts.minus.length && amounts.plus.every((value, row) => value === amounts.minus[row]);
@@ -2353,8 +2353,8 @@ function withNativeErrorBarsAndOffset(chart, series, {xy, group, legend, report}
         }
       }
       const defaultSeries = names.slice(first).find((candidate) => candidate !== offsetName);
-      entries.push({...(name !== defaultSeries ? {series: name} : {}), ...(entry.direction ? {direction: entry.direction} : {}), ...(plus !== undefined ? {plus} : {}), ...(minus !== undefined ? {minus} : {}),
-        ...(entry.endCap === false ? {endCap: false} : {}), ...(entry.width !== undefined ? {width: entry.width} : {}), ...(entry.color !== undefined ? {color: entry.color} : {})});
+      entries.push({...(name !== defaultSeries ? {series: name} : {}), ...(entry.axis ? {axis: entry.axis} : {}), ...(plus !== undefined ? {plus} : {}), ...(minus !== undefined ? {minus} : {}),
+        ...(entry.endCap === false ? {endCap: false} : {}), ...(entry.stroke !== undefined ? {stroke: entry.stroke} : {})});
     }
   });
   if (!entries.length) return next;
@@ -4689,10 +4689,9 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   const relatedColorRef = typeof chart.highlight?.relatedColor === 'string' ? chart.highlight.relatedColor.trim() : highlightAuthored.relatedColor ? 'related' : undefined;
   // FR-20: a column or bar chart of one series colored by category (chart.colorBy): one color per bar, c:varyColors with a c:dPt each, and no derived emphasis.
   const colorByCategory = chartOptions.colorBy === 'category' && !chartData.chartex && !chartData.combo && chartData.type === 'bar' && chartData.series.length === 1;
-  // 0.38: a stock chart's up and down bars have one fill each (CT_UpDownBars has no c:dPt), so its category highlight is the preview's
-  // alone: the export keeps the up and down colors and says so.
+  // 0.38: a stock chart's up and down bars have one fill each (CT_UpDownBars has no c:dPt), so it takes no highlight in either engine
+  // (core drops it with chart-option-adapted) and no derived emphasis.
   const stockChart = chartData.spec.stock === true;
-  if (stockChart && chartOptions.highlight) options.onDiagnostic?.({code: 'chart-option-adapted', option: 'highlight', reason: 'unsupported-type', path: `${path}.highlight`, message: "A stock chart's up and down bars have one color each in PowerPoint, so its highlighted periods are drawn only in the preview; the exported chart keeps the up and down colors for every period."});
   const highlightPlan = chartData.chartex || stockChart ? undefined : chartHighlightPlan({options: chartOptions, data: chartData.resolved, kind: chartTargetFor(chart.type)?.kind, panelFill, labelColor: markLabelColor, primary: `#${context.colors.accent}`, ...(bandMuted && !highlightAuthored.mutedColor ? {muted: bandMuted} : {}), authored: highlightAuthored,
     schemeFor: hex => highlightAuthored.color ? (highlightColorRef && /^[A-Za-z]/.test(highlightColorRef) && normalizeHex(hex) === normalizeHex(highlightAuthored.color) ? schemeColorValue(highlightColorRef, hex, context) : undefined) : schemeColorValue('primary', hex, context),
     // 0.38: the related color as a theme color when highlight.relatedColor, or the scheme's own `related`, names a slot or role.
@@ -4702,16 +4701,19 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   if (colorByCategory && !highlight) context.chartHeadings.get(objectName).colorBy = 'category';
   context.chartPalettes.set(objectName,highlight ? highlight.seriesFills : palette);
   if (highlight) context.chartHeadings.get(objectName).highlight = highlight;
-  // 0.38: chart.errorBars (src/chart-error-bars.js), each entry's color: as written (a theme color stays one); else, with an authored
+  // 0.38: dataLabels.marks 'highlighted' follows the authored highlight only (then `highlight` is that plan), as the preview does.
+  if (highlightPlan) context.chartHeadings.get(objectName).authoredHighlight = true;
+  // 0.38: chart.errorBars (src/chart-error-bars.js), each entry's stroke color: as written (a theme color stays one); else, with an authored
   // highlight, the accent for a highlighted series and the muted color for the rest; else core's chartErrorBarColor, the chart designer's
   // gray (the theme's text color with lumMod 33508 and lumOff 66492) on a light chart, as the preview draws them.
   if (chartData.errorBars) {
     const literal = (hex) => { const value = normalizeHex(hex); return value.length === 8 ? `<a:srgbClr val="${value.slice(0, 6)}"><a:alpha val="${Math.round(parseInt(value.slice(6), 16) / 255 * 100000)}"/></a:srgbClr>` : `<a:srgbClr val="${value.slice(0, 6)}"/>`; };
     const colors = chartData.errorBars.map((bar) => {
-      if (bar.color !== undefined) {
-        const hex = resolveChartColors([bar.color], context.colorScheme, colorContext)[0];
+      const authored = bar.stroke.color;
+      if (authored !== undefined) {
+        const hex = resolveChartColors([authored], context.colorScheme, colorContext)[0];
         if (hex) {
-          const reference = typeof bar.color === 'string' && /^[A-Za-z]/.test(bar.color.trim()) && normalizeHex(hex).length === 6 ? schemeColorValue(bar.color.trim(), hex, context) : undefined;
+          const reference = typeof authored === 'string' && /^[A-Za-z]/.test(authored.trim()) && normalizeHex(hex).length === 6 ? schemeColorValue(authored.trim(), hex, context) : undefined;
           return reference ? `<a:schemeClr val="${reference}"/>` : literal(hex);
         }
       }
@@ -4720,7 +4722,9 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
       const slot = gray.designer ? schemeColorValue('text', `#${normalizeHex(context.colors.text).slice(0, 6)}`, context) : undefined;
       return slot ? designerErrorColor(slot) : literal(gray.hex);
     });
-    context.chartHeadings.get(objectName).errorBars = {bars: chartData.errorBars, xy: chartData.spec.family === 'xy', colors};
+    // The stroke width is in reference pixels: the slide's scale (short edge in pixels over 720) turns it into slide pixels, as a reference line's.
+    const scale = Math.min(context.dimensions.widthInches, context.dimensions.heightInches) * 96 / 720;
+    context.chartHeadings.get(objectName).errorBars = {bars: chartData.errorBars, xy: chartData.spec.family === 'xy', colors, scale};
   }
   if (chartData.offset) context.chartHeadings.get(objectName).offset = true;
   // 0.38: a stock chart's up bars, down bars and wicks (src/chart-stock.js): the named colors positive, negative and muted, each a theme color
@@ -7145,8 +7149,10 @@ async function normalizePptxZip(raw, context) {
       const ringed=optionKind==='pie'&&/<c:doughnutChart>/.test(decodeText(entries[chartPart]));
       // 0.38: a bubble chart's or connected scatter's labels name their points (src/chart-xy.js); every other chart keeps applyDataLabels.
       const {xy}=context.chartHeadings.get(name);
-      if(xy&&chartOptions?.dataLabels)entries[chartPart]=encodeText(applyPointNameLabels(decodeText(entries[chartPart]),{...xy,labels:chartOptions.dataLabels,labelColor:markLabelColor,size:textSize,font:context.chartFonts.get(name)?.body??'Arial',plan:highlight,highlightOnly:chartOptions.highlight?.labels===true,...(spec?.bubble?{sizes:xy.sizes}:{})}));
+      if(xy&&chartOptions?.dataLabels)entries[chartPart]=encodeText(applyPointNameLabels(decodeText(entries[chartPart]),{...xy,labels:chartOptions.dataLabels,labelColor:markLabelColor,size:textSize,font:context.chartFonts.get(name)?.body??'Arial',plan:highlight,highlightOnly:chartOptions.dataLabels.marks==='highlighted'&&context.chartHeadings.get(name).authoredHighlight===true,...(spec?.bubble?{sizes:xy.sizes}:{})}));
       else if(chartOptions?.dataLabels)entries[chartPart]=encodeText(applyDataLabels(decodeText(entries[chartPart]),{resolved:ringed?{...chartOptions,dataLabels:{...chartOptions.dataLabels,position:null}}:chartOptions,kind:ringed?'doughnut':optionKind,palette:context.chartPalettes.get(name),labelColor:markLabelColor,background:labelBackground,font:context.chartFonts.get(name)?.body??'Arial',textSize,pointCount,highlight}));
+      // 0.38: a plain scatter's dataLabels.marks 'highlighted': the labels of the points the highlight does not name are deleted (src/chart-xy.js).
+      if(!xy&&chartOptions?.dataLabels?.marks==='highlighted'&&context.chartHeadings.get(name).authoredHighlight===true)entries[chartPart]=encodeText(deleteUnmarkedLabels(decodeText(entries[chartPart]),{plan:highlight,points:pointCount}));
       // LH-109: the segment values that do not fit their segments are hidden, point by point.
       const {stackValues}=context.chartHeadings.get(name);
       if(stackValues&&chartOptions?.dataLabels)entries[chartPart]=encodeText(applyStackValueDeletes(decodeText(entries[chartPart]),stackValues));

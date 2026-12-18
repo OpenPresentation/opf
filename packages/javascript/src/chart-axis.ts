@@ -400,7 +400,7 @@ export function chartValueAxis(chart: unknown, resolved: ResolvedChartData, geom
   const bandEnd = chartBandMaximum(chart);
   const targets = id === 'bullet' ? (resolved.target?.values ?? []).filter((value): value is number => value !== null) : [];
   // 0.38: the axis holds the ends of the error bars, so no bar is cut at the plot's edge.
-  const errorEnds = chartErrorBarExtents(resolved.errorBars, (bar, row) => chartNumber(resolved.rows[row]?.[bar.series + 1]), 'y');
+  const errorEnds = chartErrorBarExtents(resolved.errorBars, (bar, row) => chartNumber(resolved.rows[row]?.[bar.series + 1]), 'value');
   const include = [...geometry.include ?? [], ...chartReferences(chart).filter(ref=>ref.axis==='value').map(ref=>ref.value), ...(bandEnd !== undefined ? [bandEnd] : []), ...targets, ...errorEnds].filter(Number.isFinite);
   const bounds = [...extents, ...anchor, ...include];
   const dataMin = bounds.length ? Math.min(...bounds) : 0;

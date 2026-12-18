@@ -297,7 +297,7 @@ const datasetHash = (datasets, id) => own(datasets, id) ? hash(canonical(dataset
 // counts, so restoring raw samples would give the imported column chart other data.
 /** Authored chart data whose source form the native cache alone cannot preserve. */
 // 0.38: a connected scatter and a bubble chart cache only coordinates (and sizes) too; their point names come back from the record.
-const XY_TYPES = new Set(['scatter', 'scatter-lines', 'scatter-lines-with-markers', 'bubble']);
+const XY_TYPES = new Set(['scatter', 'scatter-straight-lines', 'scatter-straight-lines-with-markers', 'bubble']);
 
 export function chartDataRecord(chart, datasets, {rowNumbers = false, fallback = false} = {}) {
   // LH-60: a chart drawn as core's fallback (a box per series writes its rows as one group) records its authored data, so import restores it.
@@ -310,7 +310,9 @@ export function chartDataRecord(chart, datasets, {rowNumbers = false, fallback =
   if (!XY_TYPES.has(chart?.type) && !rowNumbers && !fallback && !banded && !extras && !chartUsesDataFields(chart) && !object(chart?.highlight)) return undefined;
   const dataset = isDatasetRef(chart.data) ? datasetHash(datasets, chart.data.dataset) : undefined;
   return {v: 1, kind: 'chart', data: clone(chart.data), ...(chart.mapping !== undefined ? {mapping: clone(chart.mapping)} : {}), ...(object(chart.highlight) ? {highlight: clone(chart.highlight)} : {}), ...(dataset ? {dataset} : {}),
-    ...(chart.type === 'bullet' ? {type: 'bullet'} : {}), ...(Array.isArray(chart.bands) ? {bands: clone(chart.bands)} : {}), ...(Array.isArray(chart.errorBars) ? {errorBars: clone(chart.errorBars)} : {})};
+    ...(chart.type === 'bullet' ? {type: 'bullet'} : {}), ...(Array.isArray(chart.bands) ? {bands: clone(chart.bands)} : {}), ...(Array.isArray(chart.errorBars) ? {errorBars: clone(chart.errorBars)} : {}),
+    // 0.38: dataLabels.marks 'highlighted' (the labels the native part holds are those of the highlighted points only).
+    ...(object(chart.dataLabels) && chart.dataLabels.marks === 'highlighted' ? {labelMarks: 'highlighted'} : {})};
 }
 
 /**
@@ -534,6 +536,7 @@ export function readDataTag(entries, frame, relationships) {
   if (record.kind === 'chart' && record.dataset !== undefined && typeof record.dataset !== 'string') throw Error('Invalid chart data record.');
   if (record.kind === 'chart' && record.highlight !== undefined && !object(record.highlight)) throw Error('Invalid chart data record.');
   if (record.kind === 'chart' && record.errorBars !== undefined && !(Array.isArray(record.errorBars) && record.errorBars.every(object))) throw Error('Invalid chart data record.');
+  if (record.kind === 'chart' && record.labelMarks !== undefined && record.labelMarks !== 'highlighted') throw Error('Invalid chart data record.');
   if (record.kind === 'table' && !(object(record.table) || (Array.isArray(record.headers) && Array.isArray(record.cells)))) throw Error('Invalid table data record.');
   // Inline table entries are [column, header, text] and [row, column, value, format, text]; their indices are array
   // indices (non-negative integers), never a key such as "__proto__" or "length".
@@ -580,10 +583,8 @@ export function restoreChartData(chart, record, evidence, {datasets, datasources
     // 0.38: the recorded error bars while the part still has error bars (removed in PowerPoint, they stay removed); a chart recorded
     // without them keeps the ones the part now holds.
     ...(Array.isArray(record.errorBars) ? (nativeErrorBars !== undefined ? {errorBars: clone(record.errorBars)} : {}) : nativeErrorBars !== undefined ? {errorBars: nativeErrorBars} : {})};
-  // 0.38: highlight.labels without dataLabels labels the highlighted points by name; the labels that export wrote read back as that
-  // default ({content: ['category']}), which the restored highlight already says.
-  if (restored.highlight?.labels === true && restored.dataLabels && typeof restored.dataLabels === 'object' && Object.keys(restored.dataLabels).length === 1
-    && Array.isArray(restored.dataLabels.content) && restored.dataLabels.content.length === 1 && restored.dataLabels.content[0] === 'category') delete restored.dataLabels;
+  // 0.38: dataLabels.marks 'highlighted' comes back while the part still has labels (removed in PowerPoint, they stay removed).
+  if (record.labelMarks === 'highlighted' && restored.dataLabels !== undefined && restored.dataLabels !== false) restored.dataLabels = {...(object(restored.dataLabels) ? restored.dataLabels : {}), marks: 'highlighted'};
   if (!validWith({chart: restored}, isDatasetRef(record.data) ? datasets : undefined, datasources)) {
     report({code: 'invalid-data-provenance', message: 'The chart data recorded at export does not form a valid chart; the chart imports the values it shows.'});
     return chart;
