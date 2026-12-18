@@ -9,9 +9,17 @@ export function deckAppUri(html) {
   return `ui://opf/deck/${createHash("sha256").update(html).digest("hex").slice(0, 12)}`;
 }
 
+// server.ts's DECK_APP_CONTENT_META, copied (this runs at build time, before dist exists); app-resource-frame.test.mjs compares it
+// with the live server result, so the two cannot drift.
+const DECK_APP_CONTENT_META = {
+  ui:{prefersBorder:false,preferredDisplayMode:"fullscreen",csp:{connectDomains:[],resourceDomains:[]}},
+  "openai/widgetDomain":"https://openpresentation.org",
+  "openai/widgetDescription":"The OPF viewer is showing the deck: slides (Preview), its OPF source, or both. The user can edit it here and export PowerPoint, PDF and PNG where the device saves files. Do not repeat the deck's content; say in a line or two what it covers.",
+};
+
 // Match server.ts's actual resource result for the viewer. Tests compare this with the live server result.
 export function appResourceMessage(html, id = Number.MAX_SAFE_INTEGER) {
-  return {jsonrpc:"2.0",id,result:{contents:[{uri:deckAppUri(html),mimeType:"text/html;profile=mcp-app",text:html,_meta:{ui:{prefersBorder:false,preferredDisplayMode:"fullscreen"}}}]}};
+  return {jsonrpc:"2.0",id,result:{contents:[{uri:deckAppUri(html),mimeType:"text/html;profile=mcp-app",text:html,_meta:DECK_APP_CONTENT_META}]}};
 }
 
 export function appResourceFrame(html, id) {
