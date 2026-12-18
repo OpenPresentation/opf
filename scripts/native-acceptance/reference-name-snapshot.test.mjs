@@ -29,11 +29,13 @@ const wire=e=>Buffer.from(e.stages.map(row=>JSON.stringify(row)).join('\n')+'\n'
 // the reference export moved from 137416 B (25d40205...) to 137413 B (ce5f720f...) and differs from the previous input only in 22 ppt/tags/opfLayout*.xml parts, each only in its record hash field (compared part by part with the export of origin/main 306272bd4, which reproduces the previous input); helper series names unchanged. Stage 19 of the worker admits it; the PowerPoint measurement follows.
 // LH-200 (2026-12-17): four new gallery layout records (cover-top, cover-middle, section-centered, chart-under-title) and the opener rule (Cover split and Section picture write PowerPoint's centered title over a subtitle placeholder):
 // the reference export moved from 137413 B (ce5f720f...) to 146424 B (89807fcd...): four added layouts with their relationships and tags, their registration, the renumbering of the other 44 layouts and their tags, and the two opener layouts; chart parts and slides unchanged (compared part by part with the export of origin/main c43d5bab6, which reproduces the previous input); helper series names unchanged. Stage 20 of the worker admits it; the PowerPoint measurement follows.
+// Title keys (opf#1690, 2026-12-17): the gallery layout records carry the title keys (design.title replaces titleAlignment, titlePosition and the title region's rule; the opener flag; design.surface and imageFit removed from six records), which changes only the record hash in the OPF_LAYOUT_V1 tags:
+// the reference export moved from 146424 B (89807fcd...) to 146431 B (bafa90d0...) and differs from the previous input only in 20 ppt/tags/opfLayout*.xml parts, each only in its record hash field (compared part by part with the export of origin/main a1969ceeb, which reproduces the previous input); helper series names unchanged. Stage 21 of the worker admits it; the PowerPoint measurement follows.
 // The current export of the reference deck IS the archive PowerPoint was measured with (REFERENCE_NAME_INPUT, retained as
 // test-fixtures/reference-name/reference-native-lines.pptx; its PowerPoint run is recorded under test-fixtures/reference-name/measurement
 // and checked by reference-name-measurement.test.mjs). Any export change fails here: re-measure in PowerPoint and re-seal with
 // scripts/native-acceptance/reference-name-reseal.mjs (see its header) instead of widening this assertion.
-const CURRENT_EXPORT=Object.freeze({bytes:146424,sha256:'89807fcd698a879aa109d713da02b9c484a856096368ff5167529a80ea66d084'});
+const CURRENT_EXPORT=Object.freeze({bytes:146431,sha256:'bafa90d0c7bc77246cdd3eb78580e2dec66ec8a0b1888602168aea97dc807d9a'});
 let current;
 function currentFixture(){current??=(async()=>{
  const deck=structuredClone(source),renderOptions={catalogs:[gallery]},fonts=await loadFonts({pack:'office',substitutionPolicy:'visual',scripts:'auto',presentation:deck,renderOptions});await fonts.ensure(deck,{renderOptions});
