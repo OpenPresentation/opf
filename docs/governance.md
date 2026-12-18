@@ -52,7 +52,7 @@ as it is go straight to a pull request ([CONTRIBUTING.md](../CONTRIBUTING.md)).
 
 ## Versioning and stability
 
-- **One version.** The seven packages share one semantic version. Before 1.0 a minor release may break
+- **One version.** The eight packages share one semantic version. Before 1.0 a minor release may break
   documents or APIs and a patch release never does. Every breaking change is in the changelog, with a migration note when
   documents must change.
 - **Schema lines.** A schema `$id` such as `https://openpresentation.org/schema/opf/v1` names a line, not a release;

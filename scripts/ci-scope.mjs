@@ -38,7 +38,7 @@ import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-/** The seven published packages, the private integration package and the photographs (DD-10, private until its first publish), in dependency order (also the output order). */
+/** The eight published packages (the photographs, DD-10, the eighth) and the private integration package, in dependency order (also the output order). */
 export const PACKAGES = [
   { id: "gallery", dir: "packages/gallery", name: "@openpresentation/gallery" },
   { id: "core", dir: "packages/javascript", name: "@openpresentation/opf" },

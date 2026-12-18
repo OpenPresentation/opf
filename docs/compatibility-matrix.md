@@ -7,8 +7,8 @@ shipped.
 
 Core, renderer, PPTX, editor, CLI, Gallery and MCP use one shared release.
 `node scripts/registry-plan.mjs` prints the six-package consumer set (excluding
-MCP) with each registry `gitHead`; the [release workflow](release-process.md)
-verifies all seven packages. Retain the exact installed versions and lockfile.
+MCP and the photographs) with each registry `gitHead`; the [release workflow](release-process.md)
+verifies all eight packages. Retain the exact installed versions and lockfile.
 The 2026-11-08 registry and quickstart receipts
 record the genuine 0.33.0 set at release commit 26fd4de9. Earlier observations
 retain their historical identities; source support below is separate from

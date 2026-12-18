@@ -20,9 +20,9 @@
 //     it is never true or deep there, and a legacy `link-workspace-packages` in .npmrc is not true or deep either;
 //   - a `link:` between members in a pnpm-lock.yaml importer is declared by that importer's manifest and obeys the same
 //     edge rules.
-// Transitional state (until all seven packages are members, MR-23): the one registry specifier that exists today,
+// Transitional state (until all eight packages are members, MR-23): the one registry specifier that exists today,
 // `@openpresentation/cli` depending on `@openpresentation/opf` as `^X.Y.Z`, is accepted while a pnpm-workspace.yaml
-// override maps it to `workspace:*`. Once all seven are members the override is no longer accepted.
+// override maps it to `workspace:*`. Once all eight are members the override is no longer accepted.
 //
 // Usage: node scripts/check-workspace-graph.mjs [root]
 import { existsSync, readFileSync } from 'node:fs';

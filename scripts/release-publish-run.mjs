@@ -30,7 +30,7 @@ export function main(argv = process.argv.slice(2), env = process.env, log = cons
   const result = judgePublishRun(jobs);
   const list = (entries) => entries.map(({ name, conclusion }) => `${name} (${conclusion})`).join(', ');
   const lines = [];
-  if (result.published) lines.push('The npm publication is complete: all seven packages are published and verified, and the GitHub release exists.');
+  if (result.published) lines.push('The npm publication is complete: all eight packages are published and verified, and the GitHub release exists.');
   else lines.push(`::error title=Release::the publish run is not green: ${list(result.failed)}`);
   if (result.assetsMissing.length) lines.push(`::warning title=Release assets missing::the MCP bundle assets were not attached: ${list(result.assetsMissing)}. The packages are live; re-run the failed job of the publish run, which attaches only the missing files.`);
   for (const line of lines) log(line);

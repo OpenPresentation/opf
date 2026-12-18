@@ -30,6 +30,7 @@ function target() {
       devDependencies: { [N.render]: 'workspace:*' },
       peerDependencies: { [N.render]: 'workspace:^' },
     }),
+    member('photos', { name: N.photos, version: '0.26.0' }),
     member('editor', {
       name: N.editor,
       version: '0.26.0',
@@ -141,7 +142,7 @@ test('today: two members, cli -> opf as a registry range with the pnpm override,
   assert.deepEqual(run(members), [`${N.cli}: dependencies ${N.javascript} is the registry specifier ^0.25.0; a workspace package is workspace:^`]);
 });
 
-test('the override is no longer accepted once all seven are members', () => {
+test('the override is no longer accepted once all eight are members', () => {
   const members = target();
   get(members, 'cli').dependencies[N.javascript] = '^0.26.0';
   const overrides = { [`${N.cli}>${N.javascript}`]: 'workspace:*' };

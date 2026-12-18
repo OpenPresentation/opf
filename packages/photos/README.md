@@ -7,8 +7,9 @@ long side (quality 70, sRGB, no metadata). `photos.manifest.json` describes each
 whether it has calm space for a title, focal points for a landscape, portrait and square cut, alt text, and where it came from
 (source page, original file, author, license, the page that shows the license, the date it was checked, and any crop).
 
-The package is part of the OpenPresentation/opf workspace. It is not on npm yet (see "Publishing" below); inside the
-workspace, depend on it with `"@openpresentation/photos": "workspace:*"`.
+The package is part of the OpenPresentation/opf workspace and is released with the other OPF packages at their shared version
+(see "Publishing" below): `npm install @openpresentation/photos`. Inside the workspace, depend on it with
+`"@openpresentation/photos": "workspace:*"`.
 
 ## Using a photograph in a deck
 
@@ -58,6 +59,13 @@ its source, author, evidence page or check date.
 
 ## Publishing
 
-The package is `private` until its name exists on npm with the trusted publisher of `npm-publish.yml` (a one-time owner step,
-as for `@openpresentation/mcp`; see `docs/programs/design-defaults/burndown.md`, DD-10). Then it joins the shared version and the
-release lists like the other packages.
+The package is the eighth of the shared-version set (DD-10p): it carries the version of the other seven, the release workflow
+(`scripts/release.mjs`, `.github/workflows/npm-publish.yml`) packs, smoke-tests, publishes with provenance and verifies it with
+them, last in the publish order (it depends on no package and no package depends on it), and its changelog is
+`packages/photos/CHANGELOG.md`, assembled from `changes/` fragments that name `photos`. The tarball holds the pictures, the
+manifest, the entry files, `README.md`, `LICENSE` and `LICENSES.md` (the `files` list of `package.json`).
+
+Its first publish needs a one-time owner step, as `@openpresentation/mcp` did: npm cannot hold a trusted publisher for a name
+that does not exist, so the owner publishes a placeholder of the name and then adds the trusted publisher of `npm-publish.yml`
+(`docs/programs/monorepo/owner-steps.md`, O1c). The change that lists the package for release does not merge before the
+placeholder exists.

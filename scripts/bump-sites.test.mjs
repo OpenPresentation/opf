@@ -32,7 +32,7 @@ const manifest = {
   devDependencies: { '@openpresentation/cli': '0.25.0', '@openpresentation/opf-editor': '0.25.3', '@openpresentation/opf-pptx': '0.25.0', typescript: '7.0.0' },
 };
 
-test('the script knows the seven packages of the workspace and no others', () => {
+test('the script knows the eight packages of the workspace and no others', () => {
   assert.deepEqual([...NAMES].sort(), PUBLISHED.map(({ name }) => name).sort());
 });
 

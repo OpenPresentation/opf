@@ -68,7 +68,7 @@ PPTX paragraph editing is opt-in. By default, measured text normally uses one bo
 
 ## Establish the rendering inputs
 
-Use matching versions of `@openpresentation/opf`, `opf-render`, and `opf-pptx` (all seven monorepo packages, including MCP, are released together at one version). The repository's preview tarballs can contain APIs absent from published packages. Determine the actual installed exports before using them.
+Use matching versions of `@openpresentation/opf`, `opf-render`, and `opf-pptx` (all eight monorepo packages, including MCP and the photographs, are released together at one version). The repository's preview tarballs can contain APIs absent from published packages. Determine the actual installed exports before using them.
 
 Resolve design, dimensions, catalog records, assets, and required font faces. Pass the catalogs the host registered (`{ catalogs }`) to every engine, or embed the records first (`embed`); nothing fetches a catalog, and a strict export fails on a reference that resolves nowhere. SVG accepts embedded raster data or an explicit host image resolver; PPTX has a separate resolver contract and may require different handling. Resolve only the resources needed for the user's task. Do not treat a resource URL as authorization to upload the deck elsewhere.
 

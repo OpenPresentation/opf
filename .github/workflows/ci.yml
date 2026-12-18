@@ -409,7 +409,7 @@ jobs:
 
       # --- pack-shape ---------------------------------------------------------------------------------------------------------
 
-      - name: Pack dry run of the seven published packages
+      - name: Pack dry run of the eight published packages
         if: ${{ matrix.job == 'pack-shape' }}
         run: pnpm --filter './packages/**' --filter '!@openpresentation/integration' exec npm pack --dry-run --ignore-scripts --cache "$RUNNER_TEMP/npm-cache"
 
