@@ -6,6 +6,8 @@ license: MIT
 
 # Preview and export OPF
 
+**In a conversation with the OPF connector.** When the OPF MCP server is connected, the OPF viewer is the preview and the export: call `show_deck` with the validated deck, and the user exports PowerPoint, PDF, SVG or PNG from the viewer's Export menu on their own device. Point them to that menu in one line rather than describing the commands below. The limits of an editable PPTX in the next section still apply, so state them when the user asks for an editable file. Where the viewer cannot save files, give the deck as a `.opf.json` file and the `opf convert` command.
+
 Start with a validated OPF document and the output formats the user requested. A deck that is not valid OPF is refused (`invalid-document`); when it was written for an earlier OPF release, run `opf fix deck.opf.json -i` (the safe fixes of renamed and removed keys and of stale embedded layouts), then `opf validate deck.opf.json`. Preserve OPF as the editable source. Read [rendering and conversion](references/rendering.md) for the concrete local APIs and environment boundaries.
 
 ## Know the PPTX limits before you promise "editable"

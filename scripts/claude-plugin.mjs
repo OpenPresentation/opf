@@ -1,0 +1,239 @@
+#!/usr/bin/env node
+// The OPF plugin for Claude (plugins/opf/, listed by .claude-plugin/marketplace.json at the repository root): the hosted OPF
+// connector (.mcp.json), the skill opf-show (only here) and copies of the six skills of skills/, which stays the one source.
+// A plugin's folder is all that is installed, so the copies are real files, never links.
+//
+//   node scripts/claude-plugin.mjs sync     copy skills/<name>/ into plugins/opf/skills/<name>/ and set the plugin's version
+//                                           to the shared package version
+//   node scripts/claude-plugin.mjs check    fail when a copy differs from skills/, the version is behind, or the plugin breaks
+//                                           a rule of the plugin directory's validation (README, license, icon, file kinds and sizes)
+//
+// `pnpm check:claude-plugin` runs the check; `scripts/release.mjs prepare` sets the plugin's version with the packages'.
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+export const REPOSITORY_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const PLUGIN_DIR = 'plugins/opf';
+export const MANIFEST = `${PLUGIN_DIR}/.claude-plugin/plugin.json`;
+export const MARKETPLACE = '.claude-plugin/marketplace.json';
+/** Skills that exist only in the plugin. */
+export const PLUGIN_ONLY_SKILLS = ['opf-show'];
+/** The package whose version the plugin carries (all seven share one). */
+export const VERSION_SOURCE = 'packages/mcp/package.json';
+
+const NAME = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
+const MAX_TEXT_BYTES = 256 * 1024;
+const MAX_FILES = 512;
+const IMAGE = /\.(png|jpe?g|gif|webp|svg)$/i;
+const SYSTEM_FILES = new Set(['.DS_Store', 'Thumbs.db', 'desktop.ini', '__MACOSX']);
+
+/** Every file below `dir`, as paths relative to it with forward slashes, sorted. Links are reported, not followed. */
+export function listFiles(dir, base = dir, out = []) {
+  for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    const full = path.join(dir, entry.name);
+    const rel = path.relative(base, full).split(path.sep).join('/');
+    if (entry.isSymbolicLink()) out.push({ rel, link: true });
+    else if (entry.isDirectory()) listFiles(full, base, out);
+    else out.push({ rel });
+  }
+  return out;
+}
+
+/** The names of the source skills: the folders of skills/ that hold a SKILL.md. */
+export function sourceSkills(root) {
+  return readdirSync(path.join(root, 'skills'), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && existsSync(path.join(root, 'skills', entry.name, 'SKILL.md')))
+    .map((entry) => entry.name)
+    .sort();
+}
+
+/** `text` (plugin.json) with its top-level version replaced; the rest of the file is untouched. */
+export function setManifestVersion(text, version) {
+  const pattern = /^(\s{2}"version":\s*)"[^"]*"/m;
+  if (!pattern.test(text)) throw new Error(`${MANIFEST} has no top-level "version"`);
+  return text.replace(pattern, `$1"${version}"`);
+}
+
+/** Width and height of a PNG, or null when `bytes` is not a complete PNG header. */
+export function pngSize(bytes) {
+  const signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  if (bytes.length < 24 || signature.some((byte, index) => bytes[index] !== byte)) return null;
+  return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
+}
+
+/** The front matter of a SKILL.md as { name, description }, or null. Only plain `key: value` lines are read. */
+export function frontMatter(text) {
+  const match = /^---\n([\s\S]*?)\n---\n/.exec(text);
+  if (!match) return null;
+  const fields = {};
+  for (const line of match[1].split('\n')) {
+    const field = /^([a-z-]+):\s*(.*)$/.exec(line);
+    if (field) fields[field[1]] = field[2].replace(/^"(.*)"$/, '$1');
+  }
+  return fields;
+}
+
+/** Words of a README outside fenced code blocks (the directory counts these, at least 40). */
+export function readmeWords(text) {
+  return text
+    .replace(/```[\s\S]*?```/g, ' ')
+    .split(/\s+/)
+    .filter((word) => /[A-Za-z0-9]/.test(word)).length;
+}
+
+export function sync(root = REPOSITORY_ROOT) {
+  const target = path.join(root, PLUGIN_DIR, 'skills');
+  mkdirSync(target, { recursive: true });
+  const names = sourceSkills(root);
+  for (const entry of readdirSync(target, { withFileTypes: true })) {
+    if (entry.isDirectory() && !names.includes(entry.name) && !PLUGIN_ONLY_SKILLS.includes(entry.name)) rmSync(path.join(target, entry.name), { recursive: true });
+  }
+  for (const name of names) {
+    const from = path.join(root, 'skills', name);
+    const to = path.join(target, name);
+    rmSync(to, { recursive: true, force: true });
+    for (const { rel, link } of listFiles(from)) {
+      if (link) throw new Error(`skills/${name}/${rel} is a link; the plugin needs real files`);
+      mkdirSync(path.dirname(path.join(to, rel)), { recursive: true });
+      writeFileSync(path.join(to, rel), readFileSync(path.join(from, rel)));
+    }
+  }
+  const version = JSON.parse(readFileSync(path.join(root, VERSION_SOURCE), 'utf8')).version;
+  const manifest = path.join(root, MANIFEST);
+  writeFileSync(manifest, setManifestVersion(readFileSync(manifest, 'utf8'), version));
+  return { skills: names, version };
+}
+
+/** Problems with the plugin, as strings; empty when it passes. */
+export function check(root = REPOSITORY_ROOT) {
+  const problems = [];
+  const pluginRoot = path.join(root, PLUGIN_DIR);
+  const read = (rel) => readFileSync(path.join(root, rel), 'utf8');
+  const json = (rel) => {
+    try {
+      return JSON.parse(read(rel));
+    } catch (error) {
+      problems.push(`${rel}: ${error.message}`);
+      return null;
+    }
+  };
+
+  // The copies of skills/.
+  const names = sourceSkills(root);
+  const skillsDir = path.join(pluginRoot, 'skills');
+  const present = existsSync(skillsDir) ? readdirSync(skillsDir).sort() : [];
+  for (const name of names) {
+    if (!present.includes(name)) {
+      problems.push(`${PLUGIN_DIR}/skills/${name} is missing: run node scripts/claude-plugin.mjs sync`);
+      continue;
+    }
+    const source = listFiles(path.join(root, 'skills', name));
+    const copy = listFiles(path.join(skillsDir, name));
+    const sourceSet = new Set(source.map((file) => file.rel));
+    const copySet = new Set(copy.map((file) => file.rel));
+    for (const { rel } of source) {
+      if (!copySet.has(rel)) problems.push(`${PLUGIN_DIR}/skills/${name}/${rel} is missing: run node scripts/claude-plugin.mjs sync`);
+      else if (!readFileSync(path.join(root, 'skills', name, rel)).equals(readFileSync(path.join(skillsDir, name, rel)))) {
+        problems.push(`${PLUGIN_DIR}/skills/${name}/${rel} differs from skills/${name}/${rel}: edit skills/, then run node scripts/claude-plugin.mjs sync`);
+      }
+    }
+    for (const { rel } of copy) if (!sourceSet.has(rel)) problems.push(`${PLUGIN_DIR}/skills/${name}/${rel} is not in skills/${name}: run node scripts/claude-plugin.mjs sync`);
+  }
+  for (const name of present) {
+    if (!names.includes(name) && !PLUGIN_ONLY_SKILLS.includes(name)) problems.push(`${PLUGIN_DIR}/skills/${name} is neither in skills/ nor a plugin-only skill`);
+  }
+  for (const name of [...names, ...PLUGIN_ONLY_SKILLS]) {
+    const file = path.join(skillsDir, name, 'SKILL.md');
+    if (!existsSync(file)) {
+      problems.push(`${PLUGIN_DIR}/skills/${name}/SKILL.md is missing`);
+      continue;
+    }
+    const fields = frontMatter(readFileSync(file, 'utf8'));
+    if (!fields) problems.push(`${PLUGIN_DIR}/skills/${name}/SKILL.md has no front matter`);
+    else {
+      if (fields.name !== name) problems.push(`${PLUGIN_DIR}/skills/${name}/SKILL.md: name is ${JSON.stringify(fields.name)}, not ${name}`);
+      if (!fields.description) problems.push(`${PLUGIN_DIR}/skills/${name}/SKILL.md has no description`);
+    }
+  }
+
+  // The manifest.
+  const manifest = json(MANIFEST);
+  if (manifest) {
+    if (!NAME.test(manifest.name ?? '')) problems.push(`${MANIFEST}: name ${JSON.stringify(manifest.name)} is not lowercase letters, digits and hyphens`);
+    for (const key of ['description', 'version', 'author', 'license', 'privacyPolicyUrl', 'icon']) if (!manifest[key]) problems.push(`${MANIFEST}: ${key} is missing`);
+    const version = JSON.parse(read(VERSION_SOURCE)).version;
+    if (manifest.version !== version) problems.push(`${MANIFEST}: version ${manifest.version} is not the packages' ${version}: run node scripts/claude-plugin.mjs sync`);
+    for (const key of ['homepage', 'documentationUrl', 'supportUrl', 'privacyPolicyUrl', 'termsOfServiceUrl']) {
+      if (manifest[key] !== undefined && !/^https:\/\//.test(manifest[key])) problems.push(`${MANIFEST}: ${key} is not an https:// URL`);
+    }
+    if (manifest.icon) {
+      const icon = path.join(pluginRoot, manifest.icon);
+      if (!icon.startsWith(pluginRoot + path.sep) || !existsSync(icon)) problems.push(`${MANIFEST}: icon ${manifest.icon} is not a file in the plugin`);
+      else {
+        const size = pngSize(readFileSync(icon));
+        if (!size) problems.push(`${MANIFEST}: icon ${manifest.icon} is not a PNG`);
+        else if (size.width !== size.height || size.width < 512) problems.push(`${MANIFEST}: icon is ${size.width}x${size.height}; it must be square and at least 512 px`);
+      }
+    }
+  }
+
+  // The connector.
+  const mcp = json(`${PLUGIN_DIR}/.mcp.json`);
+  if (mcp) {
+    const servers = Object.entries(mcp.mcpServers ?? {});
+    if (!servers.length) problems.push(`${PLUGIN_DIR}/.mcp.json names no server`);
+    for (const [name, server] of servers) {
+      if (!['http', 'sse', 'ws'].includes(server.type)) problems.push(`${PLUGIN_DIR}/.mcp.json: ${name} has type ${JSON.stringify(server.type)}; a remote server is http`);
+      if (!/^(https|wss):\/\//.test(server.url ?? '')) problems.push(`${PLUGIN_DIR}/.mcp.json: ${name} url is not https://`);
+      if (server.command || server.headers) problems.push(`${PLUGIN_DIR}/.mcp.json: ${name} must be a remote server with no command and no headers`);
+    }
+  }
+
+  // The marketplace at the repository root.
+  const marketplace = json(MARKETPLACE);
+  if (marketplace) {
+    if (!marketplace.name || !marketplace.owner?.name) problems.push(`${MARKETPLACE}: name and owner.name are required`);
+    const entry = (marketplace.plugins ?? []).find((plugin) => plugin.name === manifest?.name);
+    if (!entry) problems.push(`${MARKETPLACE} does not list the plugin ${manifest?.name}`);
+    else if (path.posix.normalize(entry.source ?? '') !== PLUGIN_DIR) problems.push(`${MARKETPLACE}: source of ${entry.name} is ${entry.source}, not ./${PLUGIN_DIR}`);
+    for (const key of ['icon', 'documentationUrl', 'supportUrl', 'privacyPolicyUrl', 'termsOfServiceUrl']) {
+      if (entry && key in entry) problems.push(`${MARKETPLACE}: ${key} belongs in ${MANIFEST}, not in the marketplace entry`);
+    }
+  }
+
+  // README, license and the files the directory accepts.
+  const readme = path.join(pluginRoot, 'README.md');
+  if (!existsSync(readme)) problems.push(`${PLUGIN_DIR}/README.md is missing`);
+  else if (readmeWords(readFileSync(readme, 'utf8')) < 40) problems.push(`${PLUGIN_DIR}/README.md has fewer than 40 words outside code blocks`);
+  if (!existsSync(path.join(pluginRoot, 'LICENSE'))) problems.push(`${PLUGIN_DIR}/LICENSE is missing`);
+  if (existsSync(path.join(pluginRoot, 'bin'))) problems.push(`${PLUGIN_DIR}/bin/ stops the plugin from installing in chat`);
+  const files = listFiles(pluginRoot);
+  if (files.length > MAX_FILES) problems.push(`${PLUGIN_DIR} has ${files.length} files; the directory holds more than ${MAX_FILES} for a reviewer`);
+  for (const { rel, link } of files) {
+    const full = path.join(pluginRoot, rel);
+    if (link) problems.push(`${PLUGIN_DIR}/${rel} is a link; commit a real file`);
+    else if (rel.split('/').some((part) => SYSTEM_FILES.has(part))) problems.push(`${PLUGIN_DIR}/${rel} is a system file`);
+    else if (!IMAGE.test(rel) && lstatSync(full).size > MAX_TEXT_BYTES) problems.push(`${PLUGIN_DIR}/${rel} is over 256 KiB`);
+    else if (/\.(zip|pdf|ico|mcpb|dxt|exe)$/i.test(rel)) problems.push(`${PLUGIN_DIR}/${rel} is a binary the directory holds for a reviewer`);
+  }
+  return problems;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const [command] = process.argv.slice(2);
+  if (command === 'sync') {
+    const result = sync();
+    console.log(`plugin: ${result.skills.length} skills copied, version ${result.version}`);
+  } else if (command === 'check') {
+    const problems = check();
+    if (problems.length) {
+      console.error(`check:claude-plugin: ${problems.length} problem(s)\n  - ${problems.join('\n  - ')}`);
+      process.exit(1);
+    }
+    console.log(`check:claude-plugin: ${PLUGIN_DIR} matches skills/ and passes the directory's file rules`);
+  } else {
+    console.error('usage: node scripts/claude-plugin.mjs sync|check');
+    process.exit(2);
+  }
+}
