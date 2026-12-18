@@ -1,6 +1,7 @@
 // The names of OPF's own diagram families (diagram-families.ts), apart from their reader and layout: core tells a source of one of them
 // from a Mermaid source by its first line without loading the families, which a browser loads on demand. These are OPF families, not
-// Mermaid diagrams: no Mermaid diagram (Mermaid 12.1's detectors, and pele's) starts with any of the four names.
+// Mermaid diagrams. Mermaid 12.1 has no diagram type with one of the four names. The name must be alone on the line, so
+// `architecture-beta` is not read as `arc`.
 
 /** The four families, as ComposedDiagram.type names them. */
 export const OPF_DIAGRAM_FAMILIES = ['chord', 'circlepack', 'arc', 'tilemap'] as const;
