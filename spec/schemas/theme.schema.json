@@ -99,7 +99,7 @@
     "design": {
       "type": "object",
       "additionalProperties": false,
-      "description": "The theme's design defaults (OPF 0.19), so a house style such as boxed content or centered titles is set once: the keys and values of the deck's design for title, subtitle, tag, opener, align, surface, imageFit, listBullet and listStyle. Per key, and per field of a style object, the slide's design wins, then the layout record's design, then the deck's design, then this, then the engine default (OPF 0.38: one order for every key; a layout record's title and subtitle rule is a default that this replaces). This design.title.color and design.title.fontSize do not reach an opener; design.opener sets them there.",
+      "description": "The theme's design defaults (OPF 0.19), so a house style such as boxed content or centered titles is set once: the keys and values of the deck's design for title, subtitle, tag, opener, align, surface, imageFit, listBullet and listStyle. Per key, and per field of a style object, the slide's design wins, then the layout record's design, then the deck's design, then this, then the engine default (OPF 0.38: one order for every key, except that a layout record's title and subtitle rule ranks after this theme's). On an opener this theme's design.title and design.subtitle fontSize and color are not used; its design.opener sets them there.",
       "properties": {
         "title": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TitleStyle",

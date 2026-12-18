@@ -54,14 +54,14 @@
     },
     "opener": {
       "type": "boolean",
-      "description": "OPF 0.38: true when the layout's slides are openers: slides whose title is their message, such as a cover, a section, a statement or a closing. Their title and subtitle take the deck's design.opener before design.title and design.subtitle, and the deck's and the theme's design.title.fontSize and design.title.color do not reach them (a slide's own and this record's do). Absent or false: a supporting layout, even for a slide without body content. The gallery's cover, cover-split, section, section-picture, closing and statement set it; a copy keeps it, and a deck's own record joins by setting it.",
+      "description": "OPF 0.38: true when the layout's slides are openers: slides whose title is their message, such as a cover, a section, a statement or a closing. On them each level's design.opener comes before its design.title and design.subtitle, and the deck's and the theme's design.title and design.subtitle fontSize and color do not reach them (a slide's own and this record's do). Absent or false: a supporting layout, even for a slide without body content. The gallery's cover, cover-split, section, section-picture, closing and statement set it; a copy keeps it, and a deck's own record joins by setting it.",
       "examples": [
         true
       ]
     },
     "design": {
       "$ref": "#/$defs/DesignHints",
-      "description": "The layout's design defaults, with the same keys and values as the deck's design and a slide's design (a slide overrides exactly what its layout sets, by the same name). An absent key means the layout has no opinion. Per key, and per field of a style object, the slide's design wins, then this record's design, then the deck's design, then the resolved theme's design, then the engine default (OPF 0.38: one order for every key, as PowerPoint's slide layout beats its master). One exception: this record's design.title.rule and design.subtitle.rule (and design.opener's) are defaults, read after the theme's, so a rule the slide, the deck or the theme writes replaces them. Composition, the renderer and the PPTX exporter all read the one result."
+      "description": "The layout's design defaults, with the same keys and values as the deck's design and a slide's design (a slide overrides exactly what its layout sets, by the same name). An absent key means the layout has no opinion. Per key, and per field of a style object, the slide's design wins, then this record's design, then the deck's design, then the resolved theme's design, then the engine default (OPF 0.38: one order for every key, as PowerPoint's slide layout beats its master). One exception: this record's title and subtitle rule (design.title.rule, design.subtitle.rule and design.opener's) ranks last, after the theme's: a rule the slide, the deck or the theme writes replaces it, and 'none' removes it. Composition, the renderer and the PPTX exporter all read the one result."
     },
     "direction": {
       "type": "string",
@@ -77,7 +77,7 @@
     },
     "anchor": {
       "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/Anchor",
-      "description": "Where the content of every body region sits when it is smaller than the region: y up and down (top, middle, bottom; stretch is top), x side to side (start, center, end; stretch is the automatic place), in the words of a block's anchor. y places the content when it is shorter than the region, except short text: a text body that grows (a body of paragraphs and lists, or one quote, code panel, metric or table, that fills under half of its room at its role sizes) is centered in the space under the headings whatever this anchor, a split's or a region's says, and only a block's own anchor moves it; x places a picture shown whole and a video, whose frames are narrower than the region, and text keeps the region's width (design.align lines up its lines). A split's 'anchor' replaces it for the regions under that split, and a region's own 'anchor' replaces both. Only 'anchor' is inherited, and only by body regions: the heading regions 'title' and 'subtitle' never take it (they set their own, HeadingRegion.anchor), and the other region rules stay per region. One exception places the whole slide: when the record is a column and every entry of its 'regions' list is sized 'auto' (heading regions included), the record has no numeric row to hold the leftover height, so its anchor's y places the whole stack, title and subtitle included, in the content box's leftover height: 'middle' centers it, 'bottom' sits it at the foot, 'top' (default) starts it at the top as before. A record with any numeric entry, a row record and an anchor on a split keep the rule above. Default { \"y\": \"top\" } (a short text body that grows is centered, as above); x has no default, the automatic place."
+      "description": "Where the content of every body region sits when it is smaller than the region: y up and down (top, middle, bottom; stretch is top), x side to side (start, center, end; stretch is the automatic place), in the words of a block's anchor. y places the content when it is shorter than the region, except a short body: one that fills under half of its room at its role sizes grows and is centered in the space under the headings, whatever this anchor, a split's or a region's says; only the one block of a region moves it, by its own anchor; x places a picture shown whole and a video, whose frames are narrower than the region, and text keeps the region's width (design.align lines up its lines). A split's 'anchor' replaces it for the regions under that split, and a region's own 'anchor' replaces both. Only 'anchor' is inherited, and only by body regions: the heading regions 'title' and 'subtitle' never take it (they set their own, HeadingRegion.anchor), and the other region rules stay per region. One exception places the whole slide: when the record is a column and every entry of its 'regions' list is sized 'auto' (heading regions included), the record has no numeric row to hold the leftover height, so its anchor's y places the whole stack, title and subtitle included, in the content box's leftover height: 'middle' centers it, 'bottom' sits it at the foot, 'top' (default) starts it at the top as before. A record with any numeric entry, a row record and an anchor on a split keep the rule above. Default { \"y\": \"top\" } (a short body is centered, as above); x has no default, the automatic place."
     },
     "regions": {
       "type": "array",
@@ -415,7 +415,7 @@
         },
         "anchor": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/Anchor",
-          "description": "Where the region's content sits when it is smaller than the region: y up and down when it is shorter, x side to side for a picture shown whole (fit 'contain') and a video, whose 16:9 frame is the largest that fits the cell, and for an image or shape block smaller than its cell by its own 'size'. Text keeps the region's width. Each direction replaces the same direction of the record's and the splits' anchors. Default: the nearest of those that sets it, else y top and the automatic x (a picture or video in the middle of the cell). A short text body that grows is centered whatever this anchor or the record's and the splits' say. The only block of the region can place itself with its own anchor, short text included."
+          "description": "Where the region's content sits when it is smaller than the region: y up and down when it is shorter, x side to side for a picture shown whole (fit 'contain') and a video, whose 16:9 frame is the largest that fits the cell, and for an image or shape block smaller than its cell by its own 'size'. Text keeps the region's width. Each direction replaces the same direction of the record's and the splits' anchors. Default: the nearest of those that sets it, else y top and the automatic x (a picture or video in the middle of the cell). A short body (one that fills under half of its room at its role sizes) grows and is centered whatever this anchor or the record's and the splits' say; the only block of the region can still place itself with its own anchor."
         },
         "surface": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/Surface",
@@ -441,15 +441,15 @@
       "properties": {
         "title": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TitleStyle",
-          "description": "As design.title of a deck, for the slides that use this layout: the title's size, weight, color, letter spacing, capitals, alignment, position and rule, each field on its own. A layout record ranks after the slide and before the deck, except its rule, a default that a rule of the slide, the deck or the theme replaces."
+          "description": "As design.title of a deck, for the slides that use this layout: the title's size, weight, color, letter spacing, capitals, alignment, position and rule, each field on its own. A layout record ranks after the slide and before the deck, except its rule, which ranks last: a rule of the slide, the deck or the theme replaces it."
         },
         "opener": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/OpenerStyle",
-          "description": "As design.opener of a deck, for the slides that use this layout when the record says opener: true: the opener's title and subtitle, each field on its own. A layout record ranks after the slide and before the deck. On a record that is no opener it has no effect."
+          "description": "As design.opener of a deck, for the slides that use this layout when the record says opener: true: the opener's title and subtitle, each field on its own. A layout record ranks after the slide and before the deck, except its rule, which a rule of the slide, the deck or the theme replaces. On a record that is no opener it has no effect."
         },
         "subtitle": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/SubtitleStyle",
-          "description": "As design.subtitle of a deck, for the slides that use this layout: the subtitle's size, weight, color, letter spacing, capitals, alignment and rule."
+          "description": "As design.subtitle of a deck, for the slides that use this layout: the subtitle's size, weight, color, letter spacing, capitals, alignment and rule. Its rule ranks last, as the title's does."
         },
         "align": {
           "type": "string",

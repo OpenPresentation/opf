@@ -1488,12 +1488,12 @@ _No named properties._
 | --- | --- | --- | --- |
 | `fontSize` | no | `oneOf:enum:auto / number` | The title's size in points, as a run's fontSize, or 'auto' (the default): the engine's size: the role size, a content title stepped down to keep one line, a title that stands alone (an opener's, or any slide's without... |
 | `fontWeight` | no | `ref:FontWeight` | The title's weight (engine default 700). |
-| `color` | no | `ref:ColorRef` | The title's color, drawn as given (engine default: the slide's text color). The deck's and the theme's do not reach an opener, which keeps the text color of its own ground (a dark cover, a colored section) unless desi... |
+| `color` | no | `ref:ColorRef` | The title's color, drawn as given (engine default: the slide's text color). On an opener the deck's and the theme's design.title.color are not used: the title keeps the text color of the opener's ground (a dark cover,... |
 | `letterSpacing` | no | `ref:LetterSpacing` | The title's letter spacing in em (engine default: the engine's own, none for most text). PowerPoint: spc on the title's runs. |
 | `caps` | no | `ref:TextCaps` | The title's capitals (engine default 'none'). PowerPoint: cap on the title's runs. |
 | `align` | no | `enum:start \| center \| end` | Horizontal alignment of the title. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' the opposite edge. The tag follows it, and so does th... |
 | `position` | no | `ref:TitlePosition` | Arranges the heading group (tag, title and subtitle) beside the body ('start') or above it ('top', the default) on a slide with body content; for text alignment use align. It moves the whole group and is not an anchor... |
-| `rule` | no | `ref:TitleRule` | A short bar drawn with the title: 'above' or 'below' it, 'none' (removes a rule a farther level asks for), or the object form with its measures. A rule above never draws over a tag, which stands in its place. A rule f... |
+| `rule` | no | `ref:TitleRule` | A short bar drawn with the title: 'above' or 'below' it, 'none' (removes a rule a farther level asks for), or the object form with its measures. A rule above never draws over a tag, which stands in its place. A layout... |
 
 
 ### OpenerTitleStyle
@@ -1506,7 +1506,7 @@ _No named properties._
 | --- | --- | --- | --- |
 | `fontSize` | no | `oneOf:enum:auto / number` | An opener title's size in points, as a run's fontSize, or 'auto' (the default): the engine's opener size, grown by the type scale while it keeps its line count. The deck's and the theme's design.title.fontSize do not... |
 | `fontWeight` | no | `ref:FontWeight` | An opener title's weight (engine default 700). |
-| `color` | no | `ref:ColorRef` | An opener title's color, drawn as given (engine default: the text color of the opener's ground). The deck's and the theme's design.title.color do not reach it: like the size, an opener's color is its own, though the s... |
+| `color` | no | `ref:ColorRef` | An opener title's color, drawn as given (engine default: the text color of the opener's ground). The deck's and the theme's design.title.color do not reach an opener. A slide's own design.title.color (and its layout r... |
 | `letterSpacing` | no | `ref:LetterSpacing` | An opener title's letter spacing in em (engine default: the engine's own, none for most text). PowerPoint: spc on the title's runs. |
 | `caps` | no | `ref:TextCaps` | An opener title's capitals (engine default 'none'). PowerPoint: cap on the title's runs. |
 | `align` | no | `enum:start \| center \| end` | Horizontal alignment of an opener's title; default design.title.align, then 'start'. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' the... |
@@ -1526,12 +1526,12 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: The title and subtitle of an opener (design.opener; OPF 0.38). Each takes design.title's keys without position, which an opener does not take: it arranges no body beside its headings. Each field resolves on its own over the slide, the layout record, the deck and the theme, nearest first, and on each level design.opener's field comes before design.title's (design.subtitle's). fontSize and color are read from design.opener only on the deck's and the theme's level; the slide's own design.title (...
+- Purpose: The title and subtitle of an opener (design.opener; OPF 0.38). Each takes design.title's keys without position, which an opener does not take: it arranges no body beside its headings. Each field resolves on its own over the slide, the layout record, the deck and the theme, nearest first, and on each level design.opener's field comes before design.title's (design.subtitle's). For fontSize and color the deck and the theme are read from design.opener alone (their design.title and design.subtitle...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `title` | no | `ref:OpenerTitleStyle` | An opener's title: fontSize, fontWeight, color, letterSpacing, caps, align and rule. Its size and color are its own (default 'auto': the opener's grown size, and the text color of its ground): the deck's and the theme... |
-| `subtitle` | no | `ref:SubtitleStyle` | An opener's subtitle: the fields of design.subtitle. Its size and color are its own (default 'auto', and the secondary text color of its ground): the deck's and the theme's design.subtitle do not set them, the slide's... |
+| `title` | no | `ref:OpenerTitleStyle` | An opener's title: fontSize, fontWeight, color, letterSpacing, caps, align and rule. Its size defaults to 'auto' (the opener's grown size) and its color to the text color of its ground: the deck's and the theme's desi... |
+| `subtitle` | no | `ref:SubtitleStyle` | An opener's subtitle: the fields of design.subtitle. Its size defaults to 'auto' (grown with the title) and its color to the secondary text color of its ground: the deck's and the theme's design.subtitle set neither,... |
 
 
 ### SubtitleStyle
@@ -1544,7 +1544,7 @@ _No named properties._
 | --- | --- | --- | --- |
 | `fontSize` | no | `oneOf:enum:auto / number` | The subtitle's size in points, as a run's fontSize, or 'auto' (the default): the engine's size, the body's role size, grown with the title on an opener. A requested size is honored: the heading box grows to hold it on... |
 | `fontWeight` | no | `ref:FontWeight` | The subtitle's weight (engine default 400). |
-| `color` | no | `ref:ColorRef` | The subtitle's color, drawn as given (engine default: the slide's secondary text color). The deck's and the theme's design.subtitle.color do not reach an opener, which keeps the secondary text color of its own ground... |
+| `color` | no | `ref:ColorRef` | The subtitle's color, drawn as given (engine default: the slide's secondary text color). On an opener the deck's and the theme's design.subtitle.color are not used: the subtitle keeps the secondary text color of the o... |
 | `letterSpacing` | no | `ref:LetterSpacing` | The subtitle's letter spacing in em (engine default: the engine's own, none for most text). PowerPoint: spc on the subtitle's runs. |
 | `caps` | no | `ref:TextCaps` | The subtitle's capitals (engine default 'none'). PowerPoint: cap on the subtitle's runs. |
 | `align` | no | `enum:start \| center \| end` | Horizontal alignment of the subtitle. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' the opposite edge. Default: the title's alignment... |
