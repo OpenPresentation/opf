@@ -8,10 +8,12 @@
   ],
   "design": {
     "imageFit": "contain",
-    "contentBox": true
+    "surface": "card"
   },
   "direction": "column",
-  "anchor": "middle",
+  "anchor": {
+    "y": "middle"
+  },
   "regions": [
     {
       "name": "title"

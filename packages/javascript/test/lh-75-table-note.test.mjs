@@ -78,7 +78,7 @@ describe('LH-75: a short table beside its note', () => {
   test('a slide with another block, an emphasis or a composition of its own keeps its arrangement', () => {
     for (const input of [
       slide([plans(3), { text: note }, { text: 'A third block.' }]),
-      slide([plans(3), { text: note, emphasis: true }]),
+      slide([plans(3), { text: note, surface: 'emphasis' }]),
       slide([plans(3), { text: note }], { composition: { mode: 'column' } }),
     ]) {
       const result = composeSlide(input, { layout: layouts.table });
@@ -134,7 +134,7 @@ describe('LH-05: the rows of a grid of short texts hug', () => {
   });
 
   test('a grid in a card design hugs too, with the cards as tall as their text', () => {
-    const result = composeSlide({ title: 'Why teams switch', blocks: texts(6) }, { contentBox: true });
+    const result = composeSlide({ title: 'Why teams switch', blocks: texts(6) }, { surface: 'card' });
     assert.deepEqual(findings(result), []);
     assert.equal(rows(result).length, 2);
   });

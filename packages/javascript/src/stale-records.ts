@@ -19,6 +19,7 @@ import { documentHash } from './document-hash.js';
 import type { FindingFix, JsonPatchOperation } from './generated/types/finding.js';
 import { validateAgainstSchema } from './schema-check.js';
 import { schemas } from './schemas.js';
+import { titleKeysMoved } from './title-keys.js';
 
 type Rec = Record<string, unknown>;
 const isRec = (value: unknown): value is Rec => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -110,22 +111,10 @@ export interface StaleLayoutCopy {
   /** For a layout OPF 0.35 removed (`flow`, `vertical-flow`, `agenda-split`): the layout that replaced it and the title position its slides need. */
   renamed?: { id: string; current?: Rec; titlePosition?: 'start' };
   /**
-   * FR-18: '0.38' for a copy that a 0.35 to 0.37 release wrote, which fails only because OPF 0.38 replaced the title region's boolean
-   * `rule` (true is 'above', false 'none'); absent for a copy from before 0.35.
+   * OPF 0.38: '0.38' for a copy that a 0.35 to 0.37 release wrote, which fails only because 0.38 moved the flat title keys into
+   * design.title and the title region's rule into design.title.rule (title-keys.ts); absent for a copy from before 0.35.
    */
   release?: '0.38';
-}
-
-/** FR-18: a layout record with each heading region's boolean `rule` written as OPF 0.38 writes it (true 'above', false 'none'); undefined when it has none. */
-export function ruleBooleansRewritten(record: unknown): Rec | undefined {
-  let found = false;
-  const walk = (regions: unknown): unknown => Array.isArray(regions) ? regions.map((region) => {
-    if (!isRec(region)) return region;
-    if (typeof region.rule === 'boolean') { found = true; return { ...region, rule: region.rule ? 'above' : 'none' }; }
-    return Array.isArray(region.regions) ? { ...region, regions: walk(region.regions) } : region;
-  }) : regions;
-  const next = isRec(record) ? { ...record, regions: walk(record.regions) } : undefined;
-  return found ? next : undefined;
 }
 
 /**
@@ -140,8 +129,8 @@ export function staleLayoutCopy(document: unknown, group: string, id: string, op
   const registered = rec(registeredCatalog(catalogGroupSource(document, group, options), options)?.layouts);
   const base = { group, id, path: pointer(['catalogs', group, 'layouts', id]) };
   if (isRec(registered[id])) {
-    const rewritten = ruleBooleansRewritten(record);
-    return { ...base, current: embeddedCopy(registered[id]), ...(rewritten && !layoutRecordIssues(id, rewritten).length ? { release: '0.38' as const } : {}) };
+    const moved = titleKeysMoved(record);
+    return { ...base, current: embeddedCopy(registered[id]), ...(moved && !layoutRecordIssues(id, moved).length ? { release: '0.38' as const } : {}) };
   }
   const next = renamedLayout('layouts', id);
   if (next === undefined) return undefined;
@@ -151,10 +140,10 @@ export function staleLayoutCopy(document: unknown, group: string, id: string, op
 
 /** What a stale copy is and how to fix it, as the start of a finding's help. */
 export function staleCopyCause(copy: StaleLayoutCopy): string {
-  if (copy.release === '0.38') return `catalogs.${copy.group}.layouts.${copy.id} is a copy of the built-in layout '${copy.id}' from before OPF 0.38; 0.38 writes the title region's rule as "above", "below" or "none" (true was "above"), so the copy fails the 0.38 layout schema. The fix use-current-record (\`opf fix -i\` and \`opf embed -i\` apply it) replaces it with the current record, which draws the slides as before.`;
-  const head =`catalogs.${copy.group}.layouts.${copy.id} is a copy of the built-in layout '${copy.id}' from before OPF 0.35${copy.renamed ? `, which 0.35 removed (use '${copy.renamed.id}')` : ''}; 0.35 changed the keys of the built-in records, so the copy fails the 0.35 layout schema.`;
+  if (copy.release === '0.38') return `catalogs.${copy.group}.layouts.${copy.id} is a copy of the built-in layout '${copy.id}' from before OPF 0.38; 0.38 moved the flat title keys into design.title, the title region's rule into design.title.rule and declared the opener records with opener: true, so the copy fails the 0.38 layout schema. The fix use-current-record (\`opf fix -i\` and \`opf embed -i\` apply it) replaces it with the current record.`;
+  const head = `catalogs.${copy.group}.layouts.${copy.id} is a copy of the built-in layout '${copy.id}' from before OPF 0.35${copy.renamed ? `, which 0.35 removed (use '${copy.renamed.id}')` : ''}; 0.35 changed the keys of the built-in records, so the copy fails the 0.35 layout schema.`;
   const mirror = `catalogs.${copy.group} mirrors the built-in records (keep a customized layout in catalogs.custom), and the 0.35 engine draws the slides, which may look different.`;
-  if (copy.renamed) return `${head} The fix rename-layout (\`opf fix -i\` and \`opf embed -i\` apply it) moves its slides to '${copy.renamed.id}'${copy.renamed.titlePosition ? ` with design.titlePosition "${copy.renamed.titlePosition}"` : ''} and drops the copy; ${mirror}`;
+  if (copy.renamed) return `${head} The fix rename-layout (\`opf fix -i\` and \`opf embed -i\` apply it) moves its slides to '${copy.renamed.id}'${copy.renamed.titlePosition ? ` with design.title.position "${copy.renamed.titlePosition}"` : ''} and drops the copy; ${mirror}`;
   return `${head} The fix use-current-record (\`opf fix -i\` and \`opf embed -i\` apply it) replaces it with the current record and renames the region pins of its slides; ${mirror}`;
 }
 
@@ -188,12 +177,21 @@ function pinOperations(document: unknown, index: number, layout: string, before:
   return ops;
 }
 
-/** The operation that sets slide `index`'s design.titlePosition, unless the slide sets one. */
+/** The operations that set slide `index`'s design.title.position, unless the slide sets one. */
 export function titlePositionOperations(document: unknown, index: number, position: 'start' | undefined): JsonPatchOperation[] {
   if (position === undefined) return [];
-  const design = slideAt(document, index).design;
-  if (isRec(design) && design.titlePosition !== undefined) return [];
-  return isRec(design) ? [{ op: 'add', path: pointer(['slides', index, 'design', 'titlePosition']), value: position }] : [{ op: 'add', path: pointer(['slides', index, 'design']), value: { titlePosition: position } }];
+  return designTitleFieldOperations(['slides', index], slideAt(document, index).design, 'position', position);
+}
+
+/**
+ * OPF 0.38: the operations that set a field of design.title in the `design` (absent included) of the object at `owner` (a slide, the deck, a
+ * record), unless it sets that field already: the object design.title, or design itself, is created where it is missing.
+ */
+export function designTitleFieldOperations(owner: (string | number)[], design: unknown, key: string, value: unknown, object: 'title' = 'title'): JsonPatchOperation[] {
+  if (!isRec(design)) return [{ op: 'add', path: pointer([...owner, 'design']), value: { [object]: { [key]: value } } }];
+  const style = design[object];
+  if (isRec(style)) return style[key] !== undefined ? [] : [{ op: 'add', path: pointer([...owner, 'design', object, key]), value }];
+  return [{ op: 'add', path: pointer([...owner, 'design', object]), value: { [key]: value } }];
 }
 
 /**
@@ -232,10 +230,10 @@ export function staleCopyPatch(document: unknown, copy: StaleLayoutCopy, options
 }
 
 /** Whether replacing the copy with `target` changes the record its slides draw on (always, for a copy that fails the schema). */
-// FR-18: a copy whose only stale keys are the title region's boolean rule is compared in the 0.38 form, which draws the same.
+// OPF 0.38: a copy whose only stale keys are the title keys is compared in the 0.38 form.
 const recordChanged = (document: unknown, copy: StaleLayoutCopy, target: unknown): boolean => {
   const own = embeddedLayouts(document, copy.group)[copy.id];
-  return !isRec(target) || documentHash((copy.release === '0.38' ? ruleBooleansRewritten(own) : undefined) ?? own) !== documentHash(target);
+  return !isRec(target) || documentHash((copy.release === '0.38' ? titleKeysMoved(own) : undefined) ?? own) !== documentHash(target);
 };
 
 /** The record a stale copy's slides draw on after its fix: the current record, or the layout that replaced a removed one. */

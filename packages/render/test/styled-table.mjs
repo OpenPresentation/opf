@@ -4,7 +4,7 @@ import {composeSlide, layoutTable} from '@openpresentation/opf/composition';
 
 const table = {rows: [
   [{value: ['Styled ', {text: 'red', color: '#ff0000'}], colSpan: 2, rowSpan: 2, style: {
-    fill:'#12345680', color:'#00ff00', align:'end', anchor:'bottom',
+    fill:'#12345680', color:'#00ff00', align:'end', verticalAlign:'bottom',
     padding:{left:30, right:20, top:12, bottom:6},
     borders:{top:{color:'#fedcba80', width:4, dash:'dash'}, right:{color:'#aa00aa', width:2, dash:'dot'}, bottom:{color:'#000000', width:0}}
   }}, null, 'C'], [null, null, 'D'], ['E', 'F', {value:'Scalar', style:{align:'center', color:'#123456'}}]
@@ -40,7 +40,7 @@ for (const rich of [false,true]) {
   for (const anchor of ['top','middle','bottom']) {
     const value = rich ? [{text:'Align',bold:true}] : 'Align';
     const aligned = toSvg({design:{theme:'studio',fontScheme:'roboto'},slides:[{table:{rows:[
-      [{value,rowSpan:2,style:{anchor}},'B'],[null,'C']
+      [{value,rowSpan:2,style:{verticalAlign:anchor}},'B'],[null,'C']
     ]}}]}, 1);
     const match = rich ? aligned.match(/<text([^>]*)><tspan[^>]*>Align<\/tspan><\/text>/) : aligned.match(/<text([^>]*)>Align<\/text>/);
     assert.ok(match);

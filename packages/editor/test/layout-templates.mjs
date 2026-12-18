@@ -40,8 +40,8 @@ assert.ok(brokenRecord.findings.some(finding => finding.path.startsWith("/catalo
 const input = { id: layout.id, name: layout.record.name };
 const body = { name: "main", accepts: ["text"] };
 // Reading order is the list; anchor, an omitted accepts and a column direction are record-level defaults.
-const quick = layoutFromRegions({ ...input, direction: "row", anchor: "middle", regions: [{ name: "first" }, { name: "second", size: 3 }] });
-assert.deepEqual(quick.record, { name: "Review grid", direction: "row", anchor: "middle", regions: [{ name: "first" }, { name: "second", size: 3 }] });
+const quick = layoutFromRegions({ ...input, direction: "row", anchor: { y: "middle" }, regions: [{ name: "first" }, { name: "second", size: 3 }] });
+assert.deepEqual(quick.record, { name: "Review grid", direction: "row", anchor: { y: "middle" }, regions: [{ name: "first" }, { name: "second", size: 3 }] });
 assert.equal(layoutFromRegions({ ...input, regions: [{ name: "title" }, body] }).record.direction, "column");
 assert.deepEqual(layoutFromRegions({ ...input, regions: [{ name: "title", size: 1 }, body, { name: "foot", size: "auto" }] }).record.regions.map((entry) => entry.size), [1, undefined, "auto"]);
 assert.throws(() => layoutFromRegions({ ...input, regions: [{ name: "main" }, { name: "main" }] }), /unique/);
@@ -63,10 +63,10 @@ assert.throws(() => layoutFromRegions({ ...input, regions: [{ name: "main", acce
 assert.throws(() => layoutFromRegions({ ...input, regions: [{ name: "main", accepts: ["text"], role: "invalid" }] }), /valid role/);
 assert.throws(() => layoutFromRegions({ ...input, regions: [{ name: "main", accepts: ["text"], flow: "none" }] }), /valid flow/);
 assert.throws(() => layoutFromRegions({ ...input, regions: [body], overflowRegion: "title" }), /not a content region/);
-// Splits nest two deep inside the record's own list (three levels of lists); a third split is too deep.
+// Splits nest three deep inside the record's own list (four levels of lists); a fourth split is too deep.
 const nest = (levels) => levels === 0 ? [{ name: "leaf", accepts: ["text"] }] : [{ direction: levels % 2 ? "row" : "column", regions: nest(levels - 1) }];
-assert.equal(layoutFromRegions({ ...input, regions: nest(2) }).record.regions[0].regions[0].regions[0].name, "leaf");
-assert.throws(() => layoutFromRegions({ ...input, regions: nest(3) }), /at most 3 levels/);
+assert.equal(layoutFromRegions({ ...input, regions: nest(3) }).record.regions[0].regions[0].regions[0].regions[0].name, "leaf");
+assert.throws(() => layoutFromRegions({ ...input, regions: nest(4) }), /at most 4 levels/);
 
 // The widest list: twelve rows of twelve regions (a 12 by 12 grid compiled).
 const largest = layoutFromRegions({ id: "largest-grid", name: "Largest", regions: Array.from({ length: 12 }, (_, y) => ({ direction: "row", regions: Array.from({ length: 12 }, (_, x) => ({ name: `cell-${y}-${x}`, accepts: ["text"], role: "primary", flow: "grid" })) })) });

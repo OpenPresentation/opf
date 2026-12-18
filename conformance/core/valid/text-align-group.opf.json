@@ -1,0 +1,1 @@
+{"name":"Text alignment in a group","language":"en-US","design":{"align":"center"},"slides":[{"title":"Plan","blocks":[{"align":"start","blocks":[{"text":"Start-aligned by its group"},{"metric":{"value":"12","label":"Sites"}},{"items":["Bullets stay at the start edge"]}]},{"quote":{"text":"One page for the whole plan.","attribution":"Pilot team"},"align":"end"}]}]}

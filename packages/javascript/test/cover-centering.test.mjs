@@ -111,14 +111,14 @@ test('missing subtitle and tag leave no reserved gap', () => {
 
 test('explicit heading alignment survives centering', () => {
   const slide = {title: 'Aligned cover', subtitle: 'Aligned subtitle'};
-  const result = composeSlide(slide, {layout: titleSubtitle, titleAlignment: 'center', contentAlignment: 'end', textMeasurement: measurement});
+  const result = composeSlide(slide, {layout: titleSubtitle, presentation: {design: {title: {align: 'center'}}}, align: 'end', textMeasurement: measurement});
   assert.equal(byField(result, 'title').alignment, 'center');
-  // The cover has no content region, so the subtitle joins the title's alignment rather than the host contentAlignment.
+  // The cover has no content region, so the subtitle joins the title's alignment rather than the host align.
   assert.equal(byField(result, 'subtitle').alignment, 'center');
   assert.equal(byField(result, 'title').text.placement.alignment, 'center');
   assert.equal(byField(result, 'subtitle').text.placement.alignment, 'center');
-  // A slide that sets its own contentAlignment keeps the explicit split.
-  const split = composeSlide({...slide, design: {titleAlignment: 'center', contentAlignment: 'end'}}, {layout: titleSubtitle, textMeasurement: measurement});
+  // A slide that sets its own align keeps the explicit split.
+  const split = composeSlide({...slide, design: {title: { align: 'center' }, align: 'end'}}, {layout: titleSubtitle, textMeasurement: measurement});
   assert.equal(byField(split, 'title').alignment, 'center');
   assert.equal(byField(split, 'subtitle').alignment, 'right');
   assert.equal(byField(split, 'subtitle').text.placement.alignment, 'right');

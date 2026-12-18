@@ -21,46 +21,46 @@
       "pattern": "^[a-z][a-z0-9-]*$",
       "description": "The theme's id in its catalog, lowercase kebab-case. Required in a published record file; a document references the record by it (a bare id, or 'name:id' for a named group) and embeds it keyed by it, without this field.",
       "examples": [
-        "minimal",
-        "classic",
-        "bold"
+        "studio",
+        "night",
+        "gazette"
       ]
     },
     "name": {
       "type": "string",
       "description": "Human-readable theme name shown in pickers.",
       "examples": [
-        "Minimal",
-        "Classic",
-        "Bold"
+        "Studio",
+        "Night",
+        "Gazette"
       ]
     },
     "summary": {
       "type": "string",
       "description": "One-sentence positioning of the theme — when to reach for it.",
       "examples": [
-        "A clean, minimalist theme for professional, straightforward presentations.",
-        "A vibrant, high-energy theme with bold colors for presentations that need to stand out."
+        "The default: a calm, modern theme on warm off-white with deep ink and one sea-green accent.",
+        "A dark theme: warm charcoal, off-white text and one citron accent used as a line."
       ]
     },
     "description": {
       "type": "string",
       "description": "Longer prose describing what the theme looks and feels like and the kinds of decks it suits.",
       "examples": [
-        "A clean, minimalistic theme with a focus on simplicity and readability. Ideal for professional, straightforward presentations."
+        "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print."
       ]
     },
     "colorScheme": {
       "type": "string",
       "pattern": "^(?:[a-z][a-z0-9-]*:)?[a-z][a-z0-9-]*$",
       "description": "The theme's default color scheme: a reference (a bare id or 'name:id') resolved like design.colorScheme, but in the theme's own catalogs group first.",
-      "examples": ["cool-horizon", "boost", "burnt-orange"]
+      "examples": ["studio", "night", "gazette"]
     },
     "fontScheme": {
       "type": "string",
       "pattern": "^(?:[a-z][a-z0-9-]*:)?[a-z][a-z0-9-]*$",
       "description": "The theme's default font scheme: a reference (a bare id or 'name:id') resolved like design.fontScheme, but in the theme's own catalogs group first.",
-      "examples": ["aptos", "tenorite", "seaford", "impact"]
+      "examples": ["figtree", "redhat", "lora-figtree", "aptos"]
     },
     "background": {
       "$ref": "#/$defs/ThemeBackground"
@@ -99,37 +99,36 @@
     "design": {
       "type": "object",
       "additionalProperties": false,
-      "description": "The theme's design defaults (OPF 0.19), so a house style such as boxed content or centered titles is set once: the keys and values of the deck's design for titleAlignment, titlePosition, contentAlignment, contentBox, imageFit, listBullet, listStyle and titleRule. Per key the slide's design wins, then the deck's design, then this, then the layout record's design, then the engine default.",
+      "description": "The theme's design defaults (OPF 0.19), so a house style such as boxed content or centered titles is set once: the keys and values of the deck's design for title, subtitle, tag, opener, align, surface, imageFit, listBullet and listStyle. Per key, and per field of a style object, the slide's design wins, then the layout record's design, then the deck's design, then this, then the engine default (OPF 0.38: one order for every key).",
       "properties": {
-        "titleAlignment": {
+        "title": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TitleStyle",
+          "description": "As design.title of a deck, for every slide of a deck that uses this theme: the title's size, weight, color, letter spacing, capitals, alignment, position and rule, each field on its own. A layout record ranks after the slide and before the deck."
+        },
+        "opener": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/OpenerStyle",
+          "description": "As design.opener of a deck, for every slide of a deck that uses this theme whose layout record says opener: true: the opener's title and subtitle, each field on its own."
+        },
+        "subtitle": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/SubtitleStyle",
+          "description": "As design.subtitle of a deck, for every slide of a deck that uses this theme: the subtitle's size, weight, color, letter spacing, capitals, alignment and rule."
+        },
+        "align": {
           "type": "string",
           "enum": [
             "start",
             "center",
             "end"
           ],
-          "description": "As design.titleAlignment of a deck."
+          "description": "As design.align of a deck: the default horizontal alignment of the body text (not the title)."
         },
-        "titlePosition": {
+        "surface": {
           "type": "string",
           "enum": [
-            "top",
-            "start"
+            "card",
+            "none"
           ],
-          "description": "As design.titlePosition of a deck."
-        },
-        "contentAlignment": {
-          "type": "string",
-          "enum": [
-            "start",
-            "center",
-            "end"
-          ],
-          "description": "As design.contentAlignment of a deck."
-        },
-        "contentBox": {
-          "type": "boolean",
-          "description": "As design.contentBox of a deck."
+          "description": "As design.surface of a deck: 'card' or 'none'."
         },
         "imageFit": {
           "type": "string",
@@ -142,28 +141,27 @@
           "description": "As design.imageFit of a deck."
         },
         "listBullet": {
-          "type": "string",
-          "enum": [
-            "character",
-            "image",
-            "none"
-          ],
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/ListBullet",
           "description": "As design.listBullet of a deck."
+        },
+        "chip": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/IconChip",
+          "description": "As design.chip of a deck, field by field and the farthest level: below the slide's, the layout record's and the deck's design.chip."
         },
         "listStyle": {
           "type": "string",
           "enum": ["stack", "rows"],
           "description": "As design.listStyle of a deck."
         },
-        "titleRule": {
-          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TitleRule",
-          "description": "As design.titleRule of a deck: the rule drawn with the title of every slide, a house style's title rule."
+        "tag": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TagStyle",
+          "description": "As design.tag of a deck: the look of the slide tag (fontSize, fontWeight, color, letterSpacing, caps, chip), each field on its own."
         }
       },
       "examples": [
         {
-          "contentBox": true,
-          "titleAlignment": "start"
+          "surface": "card",
+          "title": { "align": "start" }
         }
       ]
     },
@@ -175,12 +173,12 @@
       "description": "Free-form labels for filtering and search.",
       "examples": [
         [
-          "minimal",
-          "professional"
+          "modern",
+          "light"
         ],
         [
-          "bold",
-          "high-impact"
+          "dark",
+          "technical"
         ]
       ]
     },
@@ -193,7 +191,7 @@
           "format": "uri",
           "description": "Main preview image (PNG/JPG). Used as the primary visual in picker UIs and previews of the record.",
           "examples": [
-            "https://www.pptx.gallery/themes/minimal.png"
+            "https://www.pptx.gallery/themes/studio.png"
           ]
         },
         "thumbnailSrc": {
@@ -201,7 +199,7 @@
           "format": "uri",
           "description": "Smaller thumbnail preview suited to dense grid views.",
           "examples": [
-            "https://www.pptx.gallery/themes/minimal.thumbnail.png"
+            "https://www.pptx.gallery/themes/studio.thumbnail.png"
           ]
         },
         "vectorSrc": {
@@ -209,7 +207,7 @@
           "format": "uri",
           "description": "SVG / vector preview for crisp scaling at any size.",
           "examples": [
-            "https://www.pptx.gallery/themes/minimal.svg"
+            "https://www.pptx.gallery/themes/studio.svg"
           ]
         }
       }

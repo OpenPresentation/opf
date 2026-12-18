@@ -9,11 +9,11 @@ const fonts = await loadFonts();
 const heading = 'Scale the pilot to four teams in January.';
 const body = 'A paragraph of body text that is long enough to wrap onto a second and a third line inside its text box, so that every wrapped line ends in a space that hangs at the wrap.';
 const deck = {design: {fontScheme: 'roboto'}, slides: [
-  {layout: 'statement', title: heading, design: {titleAlignment: 'end'}},
-  {layout: 'statement', title: heading, design: {titleAlignment: 'center'}},
-  {layout: 'statement', title: heading, design: {titleAlignment: 'start'}},
-  {title: 'Right-aligned body', design: {titleAlignment: 'end', contentAlignment: 'end'}, blocks: [{text: body}]},
-  {layout: 'statement', title: ['Scale the ', {text: 'pilot', bold: true}, ' to four teams in January.'], design: {titleAlignment: 'end'}},
+  {layout: 'statement', title: heading, design: {title: { align: 'end' }}},
+  {layout: 'statement', title: heading, design: {title: { align: 'center' }}},
+  {layout: 'statement', title: heading, design: {title: { align: 'start' }}},
+  {title: 'Right-aligned body', design: {title: { align: 'end' }, align: 'end'}, blocks: [{text: body}]},
+  {layout: 'statement', title: ['Scale the ', {text: 'pilot', bold: true}, ' to four teams in January.'], design: {title: { align: 'end' }}},
 ]};
 const attrs = node => Object.fromEntries([...node.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, name, value]) => [name, value]));
 const lineNodes = (svg, path) => [...svg.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)].map(([, raw, text]) => ({...attrs(raw), text})).filter(node => node['data-opf-path'] === path);
@@ -91,8 +91,8 @@ let cases = 0;
   const hebrew = 'פסקה של טקסט גוף שהיא ארוכה מספיק כדי לגלוש לשורה שנייה ושלישית בתוך תיבת הטקסט שלה, כך שכל שורה עוטפת מסתיימת ברווח.';
   const rtlDeck = {language: 'he', design: {fontScheme: 'roboto'}, slides: [
     {title: 'ימין', blocks: [{text: hebrew}]},
-    {title: 'מרכז', design: {contentAlignment: 'center'}, blocks: [{text: hebrew}]},
-    {title: 'שמאל', design: {contentAlignment: 'end'}, blocks: [{text: hebrew}]},
+    {title: 'מרכז', design: {align: 'center'}, blocks: [{text: hebrew}]},
+    {title: 'שמאל', design: {align: 'end'}, blocks: [{text: hebrew}]},
   ]};
   await fonts.ensure(rtlDeck);
   const resolved = resolvePresentation(rtlDeck, {fonts});
@@ -115,7 +115,7 @@ let cases = 0;
 
 // Right-to-left text in a left-to-right deck is set left to right: its whitespace hangs on the right, as in English.
 {
-  const mixed = {language: 'en', design: {fontScheme: 'roboto'}, slides: [{title: 'Hebrew', design: {contentAlignment: 'end'}, blocks: [{text: 'פסקה של טקסט גוף שהיא ארוכה מספיק כדי לגלוש לשורה שנייה ושלישית בתוך תיבת הטקסט שלה, כך שכל שורה עוטפת מסתיימת ברווח.'}]}]};
+  const mixed = {language: 'en', design: {fontScheme: 'roboto'}, slides: [{title: 'Hebrew', design: {align: 'end'}, blocks: [{text: 'פסקה של טקסט גוף שהיא ארוכה מספיק כדי לגלוש לשורה שנייה ושלישית בתוך תיבת הטקסט שלה, כך שכל שורה עוטפת מסתיימת ברווח.'}]}]};
   await fonts.ensure(mixed);
   const item = resolvePresentation(mixed, {fonts}).slides[0].geometry.items.find(entry => entry.path === 'slides.0.blocks.0.text'), placed = item.text.placement.lines;
   const [first] = lineNodes(toSvg(mixed, 1, {fonts, trace: true}), 'slides.0.blocks.0.text');

@@ -35,12 +35,13 @@ test('finding 5: a reference diagnostic names the authored entry when an earlier
   assert.deepEqual(chartReferenceSources({ type: 'pie', referenceLines: [{ value: 3 }] }), []);
 });
 
-test('finding 7: a combo chart without reference lines has no composed axis or pinned plot, as in v0.33.0; with one it has both', () => {
+// FR-20 (P7): every combo has composed axes, which the export writes; only one with reference lines has a pinned plot.
+test('finding 7: a combo chart without reference lines has composed axes and no pinned plot; with one it has both', () => {
   const combo = { type: 'combo', data: { columns: ['Quarter', 'Revenue', { name: 'Margin', format: '0%' }], rows: [['Q1', 120, 0.31], ['Q2', 135, 0.34], ['Q3', 150, 0.36]] }, lineSeries: ['Margin'], secondaryAxis: ['Margin'] };
   const chartOf = (chart) => composeSlide({ title: 'Revenue and margin', chart }).items.find((item) => item.field === 'chart').chart;
   const plain = chartOf(combo);
-  assert.equal(plain?.valueAxis, undefined);
-  assert.equal(plain?.secondaryValueAxis, undefined);
+  assert.deepEqual(plain?.valueAxis, { min: 0, max: 200, majorUnit: 50 });
+  assert.ok(plain?.secondaryValueAxis && plain.secondaryValueAxis.max <= 1);
   assert.equal(plain?.layer?.plot, undefined);
   const referenced = chartOf({ ...combo, referenceLines: [{ value: 140, label: 'Target' }] });
   assert.ok(referenced.valueAxis && referenced.secondaryValueAxis && referenced.layer.plot && referenced.layer.references);

@@ -1,4 +1,4 @@
-import { colorTransform, readableSchemeColor, CHART_SERIES_MIN_LIGHTNESS_STEP, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, emphasisSurface, normalizeHexColor, resolveChartColors, tableHeaderColor } from './color.js';
+import { blockSurfaceLayers, colorTransform, readableSchemeColor, CHART_SERIES_MIN_LIGHTNESS_STEP, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, type EmphasisSurface, emphasisSurface, normalizeHexColor, resolveChartColors, resolveColorRoles, tableHeaderColor, CHART_HIGHLIGHT_MUTED_MIN_CONTRAST, chartColorsAsWritten } from './color.js';
 import { type ComposedOverlayShape, type LayoutBox, textInkBox } from './composition.js';
 import { metricValueColor } from './metric-trend.js';
 import type { ResolvedDesign } from './rule-design.js';
@@ -36,7 +36,7 @@ import {
 	visionModels,
 	worstContrast,
 } from './rule-design.js';
-import { altRule, chartAltRule, chartColorRule, chartColorsRule, contrastRule, duplicateTitleRule, languageRule, linkRule, missingTitleRule, onImageRule, poorAltRule, readingOrderRule } from './validation-rule-info.js';
+import { altRule, chartAltRule, chartColorRule, chartColorsRule, chartColorUnresolvedRule, contrastRule, duplicateTitleRule, languageRule, linkRule, missingTitleRule, onImageRule, poorAltRule, readingOrderRule } from './validation-rule-info.js';
 
 // ----------------------------------------------------------------- contrast
 
@@ -87,8 +87,8 @@ function slideBackdrop(context: RuleSlide, box?: { x: number; y: number; width: 
  * DD-26: where a text's backdrop comes from. A source answers for the text's ink box with the colors under it, or `undefined` when it
  * does not apply there; `undefined` from every source never happens (the slide source always answers). Sources are tried in order,
  * the first answer wins: the emphasis surface, the card fill, a back-layer shape, the slide.
- * FR-14's `surface` on a block plugs in here as one more source (before the back-layer shape source, after the card), without
- * touching the rest of collectSamples.
+ * FR-14: an item on a block, group or region `surface` has the surface as its first source (its fill; a picture with no whole-frame
+ * scrim is unmeasurable), then the back-layer shapes and the slide; the emphasis and card sources do not apply to it.
  */
 type BackdropSource = (box: LayoutBox | undefined) => BackdropSample | undefined;
 /** The result of a source that knows the backdrop cannot be measured (a picture under the text): the sample is dropped, nothing is reported. */
@@ -163,6 +163,24 @@ function backLayerSource(context: RuleSlide, under: BackdropSource): BackdropSou
 	};
 }
 
+/** FR-14: the design of the content on a surface: the surface's roles, its fill (the color its text reads worst on) as the background. */
+const designOnSurface = (design: ResolvedDesign, on: EmphasisSurface): ResolvedDesign => ({ ...design, colors: { ...design.colors, background: on.fill, surface: on.roles.surface, text: on.roles.text, mutedText: on.roles.textSecondary, primary: on.roles.primary, secondary: on.roles.secondary, accent: on.roles.accent } });
+
+/**
+ * FR-14: the design a chart payload (`payloadPath`, a pointer) is drawn in: on a block's, group's or region's own surface the surface's
+ * (core blockSurfaceLayers, as the engines draw it: the series and the chart colors stand on its fill), else the slide's.
+ */
+function chartDesign(slide: RuleSlide, payloadPath: string): ResolvedDesign {
+	const composition = slide.composition, design = slide.design;
+	if (!composition?.blockSurfaces?.length) return design;
+	const at = `${payloadPath.replace(/^\//, '').split('/').join('.')}.chart`;
+	const item = composition.items.find((entry) => entry.path === at || (entry.field === 'chart' && entry.path.startsWith(`${at}.`)));
+	const entry = item?.blockSurface !== undefined ? composition.blockSurfaces[item.blockSurface] : undefined;
+	if (!entry) return design;
+	const on = blockSurfaceLayers(design.colorScheme, resolveColorRoles(design.colorScheme, { variant: design.variant, background: design.colors.background }), composition.blockSurfaces, design.variables)[item!.blockSurface!]!.on;
+	return on ? designOnSurface(design, on) : design;
+}
+
 function collectSamples(context: RuleSlide): TextSample[] {
 	const measurement = context.measurement;
 	const { design, composition } = context;
@@ -174,14 +192,29 @@ function collectSamples(context: RuleSlide): TextSample[] {
 	const emphasis = composition.emphasis ? emphasisSurface(design.colorScheme, { dark: design.dark, map: design.map, background: design.colors.background }) : undefined;
 	const surfaceDesign: ResolvedDesign | undefined = emphasis ? { ...design, colors: { ...design.colors, background: emphasis.fill, surface: emphasis.roles.surface, text: emphasis.roles.text, mutedText: emphasis.roles.textSecondary, primary: emphasis.roles.primary, secondary: emphasis.roles.secondary, accent: emphasis.roles.accent } } : undefined;
 	const emphasisBackdrop: BackdropSample | undefined = emphasis ? { colors: [emphasis.fill], unknown: false } : undefined;
+	// FR-14 (study V1): text on an authored block, group or region surface is judged in the surface's roles (core blockSurfaceColors, as the
+	// engines draw it) on every color it may sit on (core blockSurfaceBackdrop: a translucent fill blended over the slide or over the surface
+	// it lies on, every stop of a gradient, a picture's scrim over white and over black, a contained picture's fill; core blockSurfaceLayers
+	// reads them in their stack); a surface with no fill leaves what is behind it (the outer surface, else the slide),
+	// and a picture with no whole-frame scrim that covers its fill (or a fill that does not resolve) is an unmeasurable backdrop (DD-26's
+	// UNMEASURABLE: its samples are dropped).
+	const surfaceRoles = composition.blockSurfaces?.length ? resolveColorRoles(design.colorScheme, { variant: design.variant, background: design.colors.background }) : undefined;
+	// A surface on another is read over that one (core blockSurfaceLayers).
+	const blockSurfaces = (surfaceRoles ? blockSurfaceLayers(design.colorScheme, surfaceRoles, composition.blockSurfaces ?? [], design.variables) : []).map(({ on, backdrop: colors }) => {
+		const backdrop = colors === 'unmeasurable' ? UNMEASURABLE : colors ? ({ colors, unknown: false } as BackdropSample) : undefined;
+		return { design: on ? designOnSurface(design, on) : design, backdrop };
+	});
 	const scale = Math.min(design.dimensions.width, design.dimensions.height) / 720;
 	const panels = backLayerSource(context, (box) => slideBackdrop(context, box));
 	for (const item of composition.items) {
 		// LH-06: an item on the emphasis surface is drawn in the surface's roles on its fill.
-		const itemDesign = item.emphasis && surfaceDesign ? surfaceDesign : design;
+		const onSurface = item.blockSurface !== undefined ? blockSurfaces[item.blockSurface] : undefined;
+		const itemDesign = onSurface ? onSurface.design : item.emphasis && surfaceDesign ? surfaceDesign : design;
 		if (['chart', 'image', 'video', 'embed', 'code'].includes(item.field) || item.type === 'chart' || item.type === 'image' || item.type === 'video' || item.type === 'embed' || item.type === 'code') continue;
 		// DD-26: one list of backdrop sources (see BackdropSource); an unmeasurable backdrop (a picture panel) drops the item's samples.
-		const sources: BackdropSource[] = [() => (item.emphasis ? emphasisBackdrop : undefined), () => (item.frameBox ? surface : undefined), panels];
+		// FR-14: an item on an authored surface is judged on the surface's fill or, with none, on what is behind it (its frameBox is the
+		// surface's own frame, not a card).
+		const sources: BackdropSource[] = onSurface ? [() => onSurface.backdrop, panels] : [() => (item.emphasis ? emphasisBackdrop : undefined), () => (item.frameBox ? surface : undefined), panels];
 		const backdrop = resolveBackdrop(sources, textInkBox(item, measurement));
 		if (!backdrop) continue;
 		const itemPath = pointerOfDotted(item.path);
@@ -193,7 +226,7 @@ function collectSamples(context: RuleSlide): TextSample[] {
 			const grid = tableGrid(item.value, item.path);
 			// DD-23: a header cell is drawn on the ground mixed toward the text (core tableHeaderColor), a body cell with no fill of its own on
 			// the ground itself: the card's fill in a card, else the slide (or surface) backdrop.
-			const header = tableHeaderColor(item.frameBox && !item.emphasis ? design.neutrals.card.hex : itemDesign.colors.background, itemDesign.colors.text);
+			const header = tableHeaderColor(!onSurface && item.frameBox && !item.emphasis ? design.neutrals.card.hex : itemDesign.colors.background, itemDesign.colors.text);
 			for (const row of grid.rows)
 				for (const cell of row) {
 					const fillRef = resolveTextColor(cell.style.fill, itemDesign, '');
@@ -218,7 +251,7 @@ function collectSamples(context: RuleSlide): TextSample[] {
 		const layoutOf = item.quoteLayout ?? item.metricLayout ?? item.timelineLayout;
 		// LH-151: a metric value (and a unit on its line) is judged in the color the engines draw it in: metricValueColor of the primary on
 		// the surface under it (a card's fill, else the slide or emphasis background), as the preview and the PPTX export call it (LH-57).
-		const valueColor = item.metricLayout ? metricValueColor(itemDesign.colors.primary, item.frameBox && !item.emphasis ? design.neutrals.card.hex : itemDesign.colors.background, itemDesign.colors.text) : itemDesign.colors.primary;
+		const valueColor = item.metricLayout ? metricValueColor(itemDesign.colors.primary, onSurface ? itemDesign.colors.background : item.frameBox && !item.emphasis ? design.neutrals.card.hex : itemDesign.colors.background, itemDesign.colors.text) : itemDesign.colors.primary;
 		const valueRole = (role: string) => role === 'value' || (role === 'unit' && item.metricLayout?.arrangement === 'inline-unit');
 		if (layoutOf)
 			for (const part of layoutOf.parts as readonly Rec[]) {
@@ -628,8 +661,50 @@ const chartColorContext = (design: ResolvedDesign) => ({
 	variables: design.variables,
 });
 
-const chartSkip = /(histogram|box|pareto|waterfall|world|map)/;
-const perCategory = /(pie|doughnut|treemap|funnel)/;
+/**
+ * FR-20: what a chart's marks stand on. `fill` is the one color the engines judge and shade the chart against: the card for a chart in a
+ * card, else the slide background (no chart has a panel, LH-105). `backdrop` is what the contrast rule measures, through the DD-26
+ * sources opf/text-contrast uses: the card, else the slide backdrop under the chart box (every color a gradient takes there) with the
+ * back-layer shapes over it; `undefined` when it cannot be measured (a picture). Without a composed chart item it is the slide background.
+ */
+function chartBackdrop(slide: RuleSlide, payloadPath: string, compose: boolean): { fill: string; backdrop?: BackdropSample; card: boolean } {
+	const background = slide.design.colors.background;
+	const item = compose ? slide.composition?.items.find((entry) => (entry.field === 'chart' || entry.type === 'chart') && [payloadPath, `${payloadPath}/chart`].includes(pointerOfDotted(entry.path))) : undefined;
+	// FR-14: a chart on a block's, group's or region's own surface stands on that surface (core blockSurfaceLayers, as the engines draw it):
+	// its fill, every color of a gradient or translucent fill over what is behind it; a picture surface is unmeasurable; a surface with no fill
+	// leaves the slide below. Its frameBox is the surface's own frame, not a card.
+	const surfaces = slide.composition?.blockSurfaces;
+	if (item?.blockSurface !== undefined && surfaces?.length) {
+		const design = slide.design;
+		const layer = blockSurfaceLayers(design.colorScheme, resolveColorRoles(design.colorScheme, { variant: design.variant, background: design.colors.background }), surfaces, design.variables)[item.blockSurface];
+		const fill = layer?.on?.fill ?? background;
+		if (layer?.backdrop === 'unmeasurable') return { fill, card: true };
+		if (layer?.backdrop) return { fill, backdrop: { colors: layer.backdrop, unknown: false }, card: true };
+	}
+	if (item?.frameBox && item.blockSurface === undefined) {
+		const card = slide.design.neutrals.card.hex;
+		return { fill: card, backdrop: { colors: [card], unknown: false }, card: true };
+	}
+	if (!item) return { fill: background, backdrop: { colors: [background], unknown: false }, card: false };
+	const backdrop = resolveBackdrop([backLayerSource(slide, (box) => slideBackdrop(slide, box))], item.box);
+	return { fill: background, backdrop: backdrop && !backdrop.unknown ? backdrop : undefined, card: false };
+}
+
+/** FR-20: a chart's authored colors with where each one is written: every `colors` entry, then `highlight.color` and `highlight.mutedColor`. */
+function authoredChartColors(chart: Rec, at: string): { entry: unknown; path: string; label: string; muted: boolean }[] {
+	const highlight = rec(chart.highlight);
+	const base = `${at}/chart`;
+	return [
+		...(Array.isArray(chart.colors) ? chart.colors.map((entry: unknown, index: number) => ({ entry, path: `${base}/colors/${index}`, label: `Chart color ${index + 1}`, muted: false })) : []),
+		...(highlight.color !== undefined ? [{ entry: highlight.color, path: `${base}/highlight/color`, label: 'The highlight color', muted: false }] : []),
+		...(highlight.mutedColor !== undefined ? [{ entry: highlight.mutedColor, path: `${base}/highlight/mutedColor`, label: 'The muted color', muted: true }] : []),
+	];
+}
+
+// 0.38: a stock chart's four series are drawn as up and down bars in the good and bad colors, not in the palette.
+const chartSkip = /(histogram|box|pareto|waterfall|world|map|stock)/;
+// 0.38: a sunburst takes one palette color per top-level branch (its distinct categories).
+const perCategory = /(pie|doughnut|treemap|funnel|sunburst)/;
 // LH-161: only a circle has a last slice beside the first.
 const circular = /(pie|doughnut)/;
 
@@ -647,12 +722,14 @@ const chartRules: ValidationRule[] = [
 					const type = String(chart.type ?? '').toLowerCase();
 					if (chartSkip.test(type)) continue;
 					const slices = perCategory.test(type);
-					const count = slices ? data.rows.length : data.columns.length - 1;
+					const count = slices ? (type === 'sunburst' ? new Set(data.rows.map((row) => String(row[0] ?? ''))).size : data.rows.length) : data.columns.length - 1;
 					if (count < 2) continue;
-					// LH-105: a chart has no panel; its series stand on the slide background, softened as the engines draw them.
-					const surface = slide.design.colors.background;
-					const paletteContext = chartColorContext(slide.design);
-					const palette = chartPaletteForFill(surface, context.chartPalette ?? chartSeriesPalette(slide.design.colorScheme, chart.colors, paletteContext), { legible: context.chartPalette === undefined ? chartSchemeSeries(chart.colors, slide.design.colorScheme, paletteContext) : undefined, soften: context.chartPalette === undefined });
+					// LH-105: a chart has no panel; its series stand on the slide background, softened as the engines draw them. FR-14: on a surface
+					// of its own (or its group's or region's), on the surface's fill.
+					const design = chartDesign(slide, payload.path);
+					const surface = design.colors.background;
+					const paletteContext = chartColorContext(design);
+					const palette = chartPaletteForFill(surface, context.chartPalette ?? chartSeriesPalette(slide.design.colorScheme, chart.colors, paletteContext), { legible: context.chartPalette === undefined ? chartSchemeSeries(chart.colors, slide.design.colorScheme, paletteContext) : undefined, soften: context.chartPalette === undefined, asWritten: chartColorsAsWritten(chart) });
 					if (!palette.length) continue;
 					// LH-161: a pie's or doughnut's last slice is moved off the first (at most 20 L*) when they would read as one tone, else every slice gets a
 					// surface-colored border, which separates the pair by shape (core chartSlicePlan), as the engines draw it.
@@ -678,7 +755,7 @@ const chartRules: ValidationRule[] = [
 					const cycles = count > palette.length;
 					if (!pairs.length && !cycles) continue;
 					pairs.sort((x, y) => x.difference - y.difference);
-					const names = slices ? data.rows.map((row: unknown[]) => String(row?.[0] ?? '')) : data.columns.slice(1).map(String);
+					const names = slices ? (type === 'sunburst' ? [...new Set(data.rows.map((row: unknown[]) => String(row?.[0] ?? '')))] : data.rows.map((row: unknown[]) => String(row?.[0] ?? ''))) : data.columns.slice(1).map(String);
 					const describe = (p: (typeof pairs)[number]) => `${JSON.stringify(names[p.a] ?? `#${p.a + 1}`)} and ${JSON.stringify(names[p.b] ?? `#${p.b + 1}`)} (${p.model}, difference ${p.difference.toFixed(1)})`;
 					context.report(chartColorRule, {
 						path: `${payload.path === slide.path ? slide.path : payload.path}/chart`,
@@ -696,30 +773,65 @@ const chartRules: ValidationRule[] = [
 			for (const slide of context.slides)
 				for (const payload of slidePayloads(slide.slide, slide.path)) {
 					const chart = rec(payload.node.chart);
-					if (!Array.isArray(chart.colors)) continue;
-					// LH-105: judged against the slide background the chart stands on (no chart has a panel).
-					const surface = normalizeHexColor(slide.design.colors.background);
-					const resolved = resolveChartColors(chart.colors, slide.design.colorScheme, chartColorContext(slide.design));
+					const entries = authoredChartColors(chart, payload.path === slide.path ? slide.path : payload.path);
+					if (!entries.length) continue;
+					// FR-20: measured against what the chart stands on (chartBackdrop: the card, else the backdrop under the chart box).
+					const { fill, backdrop, card } = chartBackdrop(slide, payload.path, true);
+					if (!backdrop) continue;
+					// Release decision (2026-12-16, vetoable): under adjust the engines shade against one color (fill) and reach 3:1 there, so a chart that
+					// stands on that one color (a card, a solid slide) is not reported; on a gradient or over a back-layer shape one shade may not hold.
+					const shaded = normalizeHexColor(fill);
+					const oneColor = backdrop.colors.length > 0 && backdrop.colors.every((entry) => normalizeHexColor(entry) === shaded);
+					// FR-20: an authored color is drawn as written (colorContrast: as-written, the default) or lighter or darker at 3:1 (adjust).
+					const asWritten = chartColorsAsWritten(chart);
+					const resolved = resolveChartColors(entries.map(({ entry }) => entry), slide.design.colorScheme, chartColorContext(chartDesign(slide, payload.path)));
 					resolved.forEach((color, index) => {
-						const path = `${payload.path === slide.path ? slide.path : payload.path}/chart/colors/${index}`;
-						const entry = chart.colors[index];
-						if (color === undefined) {
-							context.report(chartColorsRule, {
-								path,
-								slide,
-								message: `Chart color ${index + 1} (${JSON.stringify(entry)}) cannot be resolved, so the palette color of that position is used.`,
-								help: 'Use a hex color, a color-scheme name such as "accent2", or the id of a color variable the deck defines (var:<id>).',
-							});
-							return;
-						}
-						const contrast = surface ? colorContrast(color, surface) : undefined;
-						if (contrast === undefined || contrast >= 3) return;
+						const { path, label, muted } = entries[index]!;
+						// Unresolved colors are opf/chart-color-unresolved; translucent ones are not measured.
+						if (color === undefined || color.length === 9) return;
+						const floor = muted ? CHART_HIGHLIGHT_MUTED_MIN_CONTRAST : 3;
+						const worst = worstContrast(color, backdrop);
+						if (worst.ratio >= floor) return;
+						// A muted color is never adjusted; any other color under adjust has 3:1 against the one color it is shaded against.
+						if (!asWritten && !muted && oneColor) return;
+						const surface = normalizeHexColor(worst.against) ?? worst.against;
+						const where = card ? `the card the chart sits in (${surface})` : backdrop.colors.length > 1 ? `the background under the chart (${surface}, its least contrasting point)` : `the slide background (${surface})`;
+						const short = card ? 'the card' : 'the background under the chart';
 						context.report(chartColorsRule, {
 							path,
 							slide,
-							message: `Chart color ${index + 1} (${color}) has ${contrast.toFixed(1)}:1 contrast against the slide background (${surface}); it is drawn lighter or darker to reach 3:1.`,
-							help: 'Choose a color that already has at least 3:1 contrast against the slide background, so the chart shows the color you wrote.',
-							measured: { contrast: round(contrast), panel: surface! },
+							message: muted
+								? `${label} (${color}) has ${worst.ratio.toFixed(1)}:1 contrast against ${where}, under the ${CHART_HIGHLIGHT_MUTED_MIN_CONTRAST}:1 the default muted color keeps, so the marks that are not highlighted may not be seen.`
+								: `${label} (${color}) has ${worst.ratio.toFixed(1)}:1 contrast against ${where}; ${asWritten ? 'it is drawn as written, under the 3:1 a chart mark needs to be seen' : `it is drawn lighter or darker against ${shaded ?? fill} (colorContrast: adjust), but this background varies, so it may stay under 3:1 in places`}.`,
+							help: muted
+								? `Choose a muted color with at least ${CHART_HIGHLIGHT_MUTED_MIN_CONTRAST}:1 contrast against ${short}, or leave mutedColor out to use the default.`
+								: asWritten
+									? `Choose a color with at least 3:1 contrast against ${short}, or set chart.colorContrast to "adjust" to draw it lighter or darker until it has.`
+									: `Choose a color that already has at least 3:1 contrast against every part of ${short}, so it holds everywhere and the chart shows the color you wrote.`,
+							measured: { contrast: round(worst.ratio), panel: surface },
+						});
+					});
+				}
+		},
+	},
+	{
+		info: chartColorUnresolvedRule,
+		run(context) {
+			for (const slide of context.slides)
+				for (const payload of slidePayloads(slide.slide, slide.path)) {
+					const chart = rec(payload.node.chart);
+					const entries = authoredChartColors(chart, payload.path === slide.path ? slide.path : payload.path);
+					if (!entries.length) continue;
+					const resolved = resolveChartColors(entries.map(({ entry }) => entry), slide.design.colorScheme, chartColorContext(chartDesign(slide, payload.path)));
+					resolved.forEach((color, index) => {
+						if (color !== undefined) return;
+						const { entry, path, label, muted } = entries[index]!;
+						const instead = muted ? 'the default muted color is used' : label === 'The highlight color' ? 'the primary color is used' : 'the palette color of that position is used';
+						context.report(chartColorUnresolvedRule, {
+							path,
+							slide,
+							message: `${label} (${JSON.stringify(entry)}) cannot be resolved, so ${instead}.`,
+							help: 'Use a hex color, a color-scheme name such as "accent2", or the id of a color variable the deck defines (var:<id>).',
 						});
 					});
 				}

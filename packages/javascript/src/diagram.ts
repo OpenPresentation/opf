@@ -6,11 +6,13 @@
 import type { TextMeasurer } from 'pele';
 // The engine is chosen by export condition (package.json "imports"): every type registered at load in Node and edge runtimes, pele's
 // core with each type loaded on demand in browsers (diagram-engine-eager.ts, diagram-engine-lazy.ts).
-import { PeleError, detectType, loadDiagramType, loadPlantumlReader, parse as parseMermaid, plantumlReader, registered, render as renderMermaid } from '#diagram-engine';
+import { PeleError, detectType, familyEngine, loadDiagramType, loadFamilyEngine, loadPlantumlReader, parse as parseMermaid, plantumlReader, registered, render as renderMermaid } from '#diagram-engine';
+import { OPF_DIAGRAM_FAMILIES, opfFamilyOf } from './diagram-family-names.js';
 import { dotToMermaid } from './diagram-dot.js';
 import { DIAGRAM_MAX_EDGES, DIAGRAM_SOURCE_LIMIT, DIAGRAM_TRANSLATED_LIMIT } from './diagram-limits.js';
 import type { PlantumlIssue, PlantumlTranslation } from './diagram-plantuml.js';
 import { chartColorForFill, chartPaletteForFill, chartSeriesPalette, colorContrast, normalizeHexColor, textColorForFill, type ChartColorContext } from './color.js';
+import { DIAGRAM_HIGHLIGHT_TOKENS, diagramHighlightColors, diagramHighlightOf, markDiagramHighlight, type DiagramHighlight, type DiagramHighlightColors, type DiagramHighlightIssue } from './diagram-highlight.js';
 
 /**
  * The syntaxes a diagram's `source` can be written in: Mermaid; Graphviz DOT (SH-12), which OPF reads itself and pele lays out with its
@@ -51,7 +53,7 @@ export function diagramPayload(value: unknown): DiagramPayload | undefined {
  * The Mermaid source pele draws for a diagram payload: a Mermaid source as written, a DOT or PlantUML source as the Mermaid OPF's reader
  * makes of it, with the name of the kind for the derived alt text. A DOT or PlantUML source's issue keeps its position in that source.
  */
-function peleSource(payload: DiagramPayload): { ok: true; source: string; translated: boolean; from?: 'DOT' | 'PlantUML'; name?: string } | { ok: false; issue: DiagramIssue } {
+function peleSource(payload: DiagramPayload): { ok: true; source: string; translated: boolean; from?: 'DOT' | 'PlantUML'; name?: string; ids?: Readonly<Record<string, string>> } | { ok: false; issue: DiagramIssue } {
   if (payload.syntax === 'mermaid') return { ok: true, source: payload.source, translated: false };
   if (payload.source.length > DIAGRAM_SOURCE_LIMIT) return { ok: false, issue: { code: 'diagram-limit', message: `The diagram source is longer than ${DIAGRAM_SOURCE_LIMIT} characters.` } };
   if (payload.syntax === 'plantuml') {
@@ -61,7 +63,7 @@ function peleSource(payload: DiagramPayload): { ok: true; source: string; transl
     return result.ok ? { ok: true, source: result.translation.mermaid, translated: true, from: 'PlantUML', name: PLANTUML_NAMES[result.translation.diagram] } : { ok: false, issue: result.issue };
   }
   const result = dotToMermaid(payload.source, { maxEdges: DIAGRAM_MAX_EDGES });
-  return result.ok ? { ok: true, source: result.translation.mermaid, translated: true, from: 'DOT', name: 'graph' } : { ok: false, issue: result.issue };
+  return result.ok ? { ok: true, source: result.translation.mermaid, translated: true, from: 'DOT', name: 'graph', ids: result.translation.ids } : { ok: false, issue: result.issue };
 }
 
 /**
@@ -101,7 +103,7 @@ export const DIAGRAM_SECONDARY_FLOOR = 0.75;
  * `diagrams: "shapes"`: each passed its comparison of PowerPoint's drawing with the preview (docs/diagrams.md#exports). Every other type
  * stays a picture there and reports the info finding `diagram-shapes-unavailable`.
  */
-export const DIAGRAM_SHAPE_FAMILIES: readonly string[] = Object.freeze(['agentflow', 'architecture', 'block', 'c4', 'class', 'cynefin', 'er', 'eventmodeling', 'flowchart', 'gantt', 'gitGraph', 'ishikawa', 'journey', 'kanban', 'mindmap', 'packet', 'pie', 'quadrantChart', 'radar', 'railroad', 'requirement', 'sankey', 'sequence', 'state', 'swimlane', 'timeline', 'treeView', 'treemap', 'usecase', 'venn', 'wardley', 'xychart']);
+export const DIAGRAM_SHAPE_FAMILIES: readonly string[] = Object.freeze(['agentflow', 'arc', 'architecture', 'block', 'c4', 'chord', 'class', 'cynefin', 'er', 'eventmodeling', 'flowchart', 'gantt', 'gitGraph', 'ishikawa', 'journey', 'kanban', 'mindmap', 'pack', 'packet', 'pie', 'quadrantChart', 'radar', 'railroad', 'requirement', 'sankey', 'sequence', 'state', 'swimlane', 'tilemap', 'timeline', 'treeView', 'treemap', 'usecase', 'venn', 'wardley', 'xychart']);
 
 /** The diagram's own size limits, below pele's defaults: a slide holds one readable drawing, not a document (diagram-limits.ts). */
 export { DIAGRAM_MAX_EDGES, DIAGRAM_SOURCE_LIMIT };
@@ -137,6 +139,9 @@ export function checkDiagram(value: unknown): { ok: true; type: string } | { ok:
   if (!payload || !payload.source.trim()) return { ok: false, issue: { code: 'diagram-empty', message: 'The diagram has no source.' } };
   const pele = peleSource(payload);
   if (!pele.ok) return pele;
+  // OPF's own families (chord, pack, arc, tilemap): read by OPF, not pele.
+  const family = pele.translated ? undefined : opfFamilyOf(pele.source);
+  if (family) return checkFamily(family, pele.source);
   const unloaded = unloadedType(pele.source);
   if (unloaded) return { ok: false, issue: { code: 'diagram-unloaded', message: `The ${unloaded} diagram type is still loading.` } };
   const key = `${pele.from ?? ''}\u0000${pele.source}`;
@@ -147,6 +152,21 @@ export function checkDiagram(value: unknown): { ok: true; type: string } | { ok:
     } catch (error) {
       result = issueOf(error, pele.from);
     }
+    if (checked.size >= 2000) checked.clear();
+    checked.set(key, result);
+  }
+  return 'type' in result ? { ok: true, type: result.type } : { ok: false, issue: result };
+}
+
+/** Whether an OPF family's source can be drawn (diagram-families.ts), cached by source like pele's. */
+function checkFamily(family: string, source: string): { ok: true; type: string } | { ok: false; issue: DiagramIssue } {
+  const engine = familyEngine();
+  if (!engine) return { ok: false, issue: { code: 'diagram-unloaded', message: `The ${family} diagram type is still loading.` } };
+  const key = `opf\u0000${source}`;
+  let result = checked.get(key);
+  if (!result) {
+    const read = engine.readFamily(source);
+    result = read.ok ? { type: read.model.family } : read.issue;
     if (checked.size >= 2000) checked.clear();
     checked.set(key, result);
   }
@@ -185,6 +205,8 @@ export function diagramsPending(input: unknown): string[] {
   const pending = new Set<string>();
   for (const source of diagramSources(input)) {
     if (source === PLANTUML_PENDING) { pending.add('plantuml'); continue; }
+    const family = opfFamilyOf(source);
+    if (family) { if (!familyEngine()) pending.add(family); continue; }
     const type = unloadedType(source);
     if (type) pending.add(type);
   }
@@ -200,7 +222,8 @@ export async function ensureDiagrams(input: unknown): Promise<string[]> {
   const pending = diagramsPending(input);
   // The PlantUML reader first: only then is the pele type of each PlantUML diagram known.
   if (pending.includes('plantuml')) await loadPlantumlReader();
-  const types = pending.includes('plantuml') ? diagramsPending(input) : pending;
+  if (pending.some(type => (OPF_DIAGRAM_FAMILIES as readonly string[]).includes(type))) await loadFamilyEngine();
+  const types = (pending.includes('plantuml') ? diagramsPending(input) : pending).filter(type => !(OPF_DIAGRAM_FAMILIES as readonly string[]).includes(type));
   await Promise.all(types.map(type => loadDiagramType(type)));
   return [...new Set([...pending, ...types])];
 }
@@ -299,19 +322,19 @@ function decodeXml(text: string): string {
 }
 
 // pele's diagram types (its registry), as a reader would name them.
-const TYPE_NAMES: Readonly<Record<string, string>> = { graph: 'Graph', activity: 'Activity diagram', component: 'Component diagram', agentflow: 'Agent flow', architecture: 'Architecture diagram', block: 'Block diagram', c4: 'C4 diagram', class: 'Class diagram', cynefin: 'Cynefin diagram', er: 'Entity relationship diagram', eventmodeling: 'Event model', flowchart: 'Flowchart', gantt: 'Gantt chart', gitGraph: 'Git graph', info: 'Diagram', ishikawa: 'Ishikawa diagram', journey: 'User journey', kanban: 'Kanban board', mindmap: 'Mind map', packet: 'Packet diagram', pie: 'Pie chart', quadrantChart: 'Quadrant chart', radar: 'Radar chart', railroad: 'Railroad diagram', requirement: 'Requirement diagram', sankey: 'Sankey diagram', sequence: 'Sequence diagram', state: 'State diagram', swimlane: 'Swimlane diagram', timeline: 'Timeline', treeView: 'Tree view', treemap: 'Treemap', usecase: 'Use case diagram', venn: 'Venn diagram', wardley: 'Wardley map', xychart: 'XY chart' };
+const TYPE_NAMES: Readonly<Record<string, string>> = { chord: 'Chord diagram', pack: 'Circle packing', arc: 'Arc diagram', tilemap: 'Tile map', graph: 'Graph', activity: 'Activity diagram', component: 'Component diagram', agentflow: 'Agent flow', architecture: 'Architecture diagram', block: 'Block diagram', c4: 'C4 diagram', class: 'Class diagram', cynefin: 'Cynefin diagram', er: 'Entity relationship diagram', eventmodeling: 'Event model', flowchart: 'Flowchart', gantt: 'Gantt chart', gitGraph: 'Git graph', info: 'Diagram', ishikawa: 'Ishikawa diagram', journey: 'User journey', kanban: 'Kanban board', mindmap: 'Mind map', packet: 'Packet diagram', pie: 'Pie chart', quadrantChart: 'Quadrant chart', radar: 'Radar chart', railroad: 'Railroad diagram', requirement: 'Requirement diagram', sankey: 'Sankey diagram', sequence: 'Sequence diagram', state: 'State diagram', swimlane: 'Swimlane diagram', timeline: 'Timeline', treeView: 'Tree view', treemap: 'Treemap', usecase: 'Use case diagram', venn: 'Venn diagram', wardley: 'Wardley map', xychart: 'XY chart' };
 
-/** The default text alternative of a drawing: its kind, then its labels, at most 400 characters. */
-function derivedAlt(type: string, svg: string): string {
+/** The default text alternative of a drawing: its kind, then its labels (an OPF family's own list, else the drawing's), at most 400 characters. */
+function derivedAlt(type: string, svg: string, names?: string[]): string {
   const name = TYPE_NAMES[type] ?? 'Diagram';
-  const labels = labelsOf(svg);
+  const labels = names ?? labelsOf(svg);
   if (!labels.length) return name;
   let alt = `${name}: ${labels.join(', ')}`;
   if (alt.length > 400) alt = `${alt.slice(0, 397).replace(/[,\s]+\S*$/, '')}…`;
   return alt;
 }
 
-interface Drawn { svg: string; width: number; height: number; type: string }
+interface Drawn { svg: string; width: number; height: number; type: string; labels?: string[] }
 const drawings = new WeakMap<DiagramMeasure, Map<string, Drawn>>();
 
 function draw(source: string, maxWidth: number, options: Pick<DiagramLayoutOptions, 'measure' | 'idPrefix'>, limit: number): Drawn {
@@ -330,6 +353,17 @@ function draw(source: string, maxWidth: number, options: Pick<DiagramLayoutOptio
       return options.measure(text, effective, { bold: (style & STYLE_BOLD) !== 0, italic: (style & STYLE_ITALIC) !== 0, mono: (style & STYLE_MONO) !== 0 });
     },
   };
+  const family = opfFamilyOf(source) ? familyEngine() : undefined;
+  if (family) {
+    // An OPF family (checkDiagram read it already): OPF's layout in pele's SVG dialect, measured as pele measures.
+    const read = family.readFamily(source);
+    if (!read.ok) throw Object.assign(new Error(read.issue.message), { diagramIssue: read.issue });
+    const drawing = family.drawFamily(read.model, { measure: (text, size, bold) => measurer.width(text, size, bold ? STYLE_BOLD : 0), maxWidth: Math.max(160, maxWidth) });
+    const drawn = { svg: drawing.svg, width: drawing.width, height: drawing.height, type: read.model.family, labels: drawing.labels };
+    if (cache.size >= 500) cache.clear();
+    cache.set(key, drawn);
+    return drawn;
+  }
   const rendered = renderMermaid(source, {
     measurer, fontSize: BASE, maxWidth: Math.max(160, maxWidth), responsive: false, links: false, images: false, idPrefix: options.idPrefix,
     limit, maxEdges: DIAGRAM_MAX_EDGES, now: NOW,
@@ -372,6 +406,24 @@ export function layoutDiagram(value: unknown, options: DiagramLayoutOptions): Co
   try { other = pele.translated || checkDiagram({ source: turned.source }).ok ? fit(turned.source) : undefined; } catch { other = undefined; }
   if (other && !other.overflow) return { ...other, direction: { from: turned.from, to: turned.to, turned: true } };
   return { ...written, direction: { from: turned.from, to: turned.to, turned: false } };
+}
+
+/**
+ * OPF 0.38: a laid-out diagram with its `highlight` drawn (diagram-highlight.ts): the drawing with its nodes, links and sets marked for the
+ * highlight and muted colors, the authored highlight the engines pass to diagramPalette, and the findings (paths below the diagram value).
+ * A diagram without a highlight comes back as it is, with no findings.
+ */
+export function highlightDiagram(value: unknown, diagram: ComposedDiagram): { diagram: ComposedDiagram; highlight?: DiagramHighlight; issues: DiagramHighlightIssue[] } {
+  const highlight = diagramHighlightOf(value);
+  const payload = diagramPayload(value);
+  if (!highlight || !payload) return { diagram, issues: [] };
+  const pele = peleSource(payload);
+  if (!pele.ok) return { diagram, issues: [] };
+  // A diagram turned to its other direction (LH-185) keeps its ids, so the written source parses to the parts drawn.
+  let parsed: unknown;
+  try { parsed = parseMermaid(pele.source, { limit: peleLimit(pele.translated), maxEdges: DIAGRAM_MAX_EDGES }); } catch { parsed = undefined; }
+  const marked = markDiagramHighlight(diagram.svg, diagram.type, parsed, highlight, { ...(pele.ids ? { ids: pele.ids } : {}), syntax: payload.syntax });
+  return marked.marked ? { diagram: { ...diagram, svg: marked.svg }, highlight, issues: marked.issues } : { diagram, issues: marked.issues };
 }
 
 const OTHER_DIRECTION: Readonly<Record<string, string>> = { LR: 'TB', TB: 'LR', TD: 'LR', RL: 'BT', BT: 'RL' };
@@ -429,12 +481,12 @@ function fitSource(source: string, limit: number, alt: string | undefined, name:
     }
   }
   if (chosen) {
-    return { type: chosen.drawn.type, svg: chosen.drawn.svg, width: chosen.drawn.width, height: chosen.drawn.height, scale: chosen.scale, fontSize: chosen.size, smallestText: chosen.size * share, alt: alt ?? derivedAlt(name ?? chosen.drawn.type, chosen.drawn.svg) };
+    return { type: chosen.drawn.type, svg: chosen.drawn.svg, width: chosen.drawn.width, height: chosen.drawn.height, scale: chosen.scale, fontSize: chosen.size, smallestText: chosen.size * share, alt: alt ?? derivedAlt(name ?? chosen.drawn.type, chosen.drawn.svg, chosen.drawn.labels) };
   }
   // Not even the floor fits: the floor's layout, scaled down into the area.
   const floor = at(lowest);
   const scale = down(BASE * Math.min(width / floor.drawn.width, height / floor.drawn.height, floor.scale)) / BASE;
-  return { type: floor.drawn.type, svg: floor.drawn.svg, width: floor.drawn.width, height: floor.drawn.height, scale, fontSize: BASE * scale, smallestText: BASE * scale * share, alt: alt ?? derivedAlt(name ?? floor.drawn.type, floor.drawn.svg), overflow: true };
+  return { type: floor.drawn.type, svg: floor.drawn.svg, width: floor.drawn.width, height: floor.drawn.height, scale, fontSize: BASE * scale, smallestText: BASE * scale * share, alt: alt ?? derivedAlt(name ?? floor.drawn.type, floor.drawn.svg, floor.drawn.labels), overflow: true };
 }
 
 /** The colors and fonts a diagram is painted in, all opaque #RRGGBB colors except the families. */
@@ -463,6 +515,8 @@ export interface DiagramPalette {
   critical: string;
   fontFamily: string;
   monoFamily: string;
+  /** OPF 0.38: the colors of a highlighted diagram (diagram.highlight), when the item has one. */
+  highlight?: DiagramHighlightColors;
 }
 
 export interface DiagramPaletteInput {
@@ -478,6 +532,8 @@ export interface DiagramPaletteInput {
   dark?: string;
   light?: string;
   fonts: { body: string; code: string };
+  /** OPF 0.38: the diagram's authored highlight (ComposedDiagramItem.highlight), whose colors the palette then carries. */
+  highlight?: DiagramHighlight;
 }
 
 const hexChannels = (hex: string): [number, number, number] => [1, 3, 5].map(offset => Number.parseInt(hex.slice(offset, offset + 2), 16)) as [number, number, number];
@@ -516,16 +572,18 @@ export function diagramPalette(input: DiagramPaletteInput): DiagramPalette {
   const mutedPreferred = normalizeHexColor(input.mutedText) ?? mix(text, surface, .7);
   const muted = (colorContrast(mutedPreferred, surface) ?? 0) >= 4.5 ? mutedPreferred : mixFor(text, surface, .7, 4.5);
   const dark = normalizeHexColor(input.dark) ?? '#1F1F1F', light = normalizeHexColor(input.light) ?? '#FFFFFF';
+  const textOnLight = (colorContrast(dark, '#FFFFFF') ?? 0) >= 7 ? dark : '#000000', textOnDark = (colorContrast(light, '#000000') ?? 0) >= 7 ? light : '#FFFFFF';
+  const highlight = input.highlight ? diagramHighlightColors({ surface, text, highlight: input.highlight, ...(input.colorScheme ? { colorScheme: input.colorScheme } : {}), ...(input.context ? { context: input.context } : {}), textOnLight, textOnDark }) : undefined;
   return {
     background: surface, text, muted,
     line: mixFor(text, surface, .6, DIAGRAM_LINE_MIN_CONTRAST),
     surface: nodeFill, surfaceAlt: groupFill,
     border: mixFor(accent, surface, .45, DIAGRAM_BORDER_MIN_CONTRAST),
     accent, series,
-    textOnLight: (colorContrast(dark, '#FFFFFF') ?? 0) >= 7 ? dark : '#000000',
-    textOnDark: (colorContrast(light, '#000000') ?? 0) >= 7 ? light : '#FFFFFF',
+    textOnLight, textOnDark,
     critical: chartColorForFill(surface, '#D64545'),
     fontFamily: input.fonts.body, monoFamily: input.fonts.code,
+    ...(highlight ? { highlight } : {}),
   };
 }
 
@@ -539,6 +597,7 @@ function tokensOf(palette: DiagramPalette): Record<string, string> {
     '--pele-radius': '6px', '--pele-title-weight': 'bold', '--pele-heading-weight': 'bold', '--pele-bold-weight': 'bold',
   };
   palette.series.forEach((color, index) => { tokens[`--pele-series-${index + 1}`] = color; });
+  if (palette.highlight) for (const [key, name] of Object.entries(DIAGRAM_HIGHLIGHT_TOKENS)) tokens[name] = palette.highlight[key as keyof DiagramHighlightColors];
   return tokens;
 }
 
@@ -567,18 +626,36 @@ function splitTopLevel(value: string, separator: string): string[] {
   return parts;
 }
 
-/** Replace every var() in a CSS value, innermost first; an unknown variable takes its fallback. */
+/**
+ * Replace every var() in a CSS value, innermost first; an unknown variable takes its fallback. color-mix() and contrast-color() of
+ * plain colors resolve as they appear, so a var() whose fallback nests them (a highlighted tile's text) resolves too.
+ */
 function substitute(value: string, variables: Record<string, string>): string {
   let previous: string;
   let current = value;
   do {
     previous = current;
     current = current.replace(/var\(\s*(--[\w-]+)\s*(?:,([^()]*(?:\([^()]*\)[^()]*)*))?\)/g, (_, name: string, fallback?: string) => variables[name] ?? (fallback ?? '').trim());
-  } while (current !== previous && current.includes('var('));
-  return current.replace(/color-mix\(\s*in\s+srgb\s*,\s*(#[\da-f]{3,8})\s+([\d.]+)%\s*,\s*(#[\da-f]{3,8})\s*\)/gi, (_, a: string, share: string, b: string) => {
-    const from = normalizeHexColor(a), to = normalizeHexColor(b);
-    return from && to ? mix(from, to, Number(share) / 100) : a;
-  });
+    current = current.replace(/color-mix\(\s*in\s+srgb\s*,\s*(#[\da-f]{3,8})\s+([\d.]+)%\s*,\s*(#[\da-f]{3,8})\s*\)/gi, (_, a: string, share: string, b: string) => {
+      const from = normalizeHexColor(a), to = normalizeHexColor(b);
+      return from && to ? mix(from, to, Number(share) / 100) : a;
+    }).replace(/contrast-color\(\s*(#[\da-f]{3,8})\s*\)/gi, (_, fill: string) => contrastText(fill, variables));
+  } while (current !== previous && /var\(|color-mix\(|contrast-color\(/.test(current));
+  return current;
+}
+
+/**
+ * CSS's contrast-color() for a fill OPF's families draw text on (a series color, or a shade of one): the palette's text color where it
+ * keeps 4.5:1 on the fill, else whichever of the text colors for light and dark fills contrasts more, else black or white.
+ */
+function contrastText(fill: string, variables: Record<string, string>): string {
+  const background = normalizeHexColor(fill) ?? '#FFFFFF';
+  const text = variables['--pele-fg'] ?? '#1F1F1F', light = variables['--pele-fg-on-light'] ?? '#000000', dark = variables['--pele-fg-on-dark'] ?? '#FFFFFF';
+  const ratio = (color: string) => colorContrast(color, background) ?? 0;
+  if (ratio(text) >= 4.5) return text;
+  const best = ratio(light) >= ratio(dark) ? light : dark;
+  // Neither of the palette's text colors reaches 4.5:1 on a mid-tone fill: black or white, whichever contrasts more.
+  return ratio(best) >= 4.5 ? best : ratio('#000000') >= ratio('#FFFFFF') ? '#000000' : '#FFFFFF';
 }
 
 function escapeAttribute(value: string): string {
@@ -629,7 +706,7 @@ function paintedBody(diagram: Pick<ComposedDiagram, 'svg'>, palette: DiagramPale
     for (const [, attribute, raw] of attributes.matchAll(/\s+([\w:-]+)="([^"]*)"/g)) {
       if (attribute === 'style') { style = raw!; continue; }
       if (DROPPED.has(attribute!) && !(classes && attribute === 'class')) continue;
-      kept.set(attribute!, raw!.includes('var(') || raw!.includes('color-mix(') ? escapeAttribute(substitute(decodeXml(raw!), variables)) : raw!);
+      kept.set(attribute!, raw!.includes('var(') || raw!.includes('color-mix(') || raw!.includes('contrast-color(') ? escapeAttribute(substitute(decodeXml(raw!), variables)) : raw!);
     }
     for (const declaration of splitTopLevel(decodeXml(style), ';')) {
       const at = declaration.indexOf(':');

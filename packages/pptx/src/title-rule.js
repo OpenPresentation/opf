@@ -1,9 +1,9 @@
-// LH-130 in the PPTX export and import: the short accent rule core sets with a title (`SlideComposition.titleRule`, core composition.ts;
-// FR-18: above or below it, from design.titleRule or the layout's title region), drawn as one native rectangle at core's box, as the
-// preview draws it, in the rule's own color or the tag's color (the primary, or the text color where the primary is under 4.5:1 on the
-// slide). The shape carries an OPF_TITLE_RULE_V1 tag naming the title's path, and import consumes the tagged shape: it is the drawing of
-// the heading, which a reflowed document gets back from its layout or design (design.titleRule returns with the document's record), not
-// content.
+// LH-130 in the PPTX export and import: the rule core sets with a title (`SlideComposition.titleRule`, core composition.ts; OPF 0.38:
+// design.title.rule, or design.opener.title.rule on an opener, above or below it) or a subtitle (`subtitleRule`, design.subtitle.rule),
+// drawn as one native rectangle at core's box, as the preview draws it, in the rule's own color or the tag's color (the primary, or the
+// text color where the primary is under 4.5:1 on the slide). The shape carries an OPF_TITLE_RULE_V1 tag naming its heading's path, and
+// import consumes the tagged shape: it is the drawing of the heading, which a reflowed document gets back from its design (the style
+// objects return with the document's record), not content.
 //
 // FR-18: a block's rule (`SlideComposition.blockRules`) is a native line through the middle of core's box, as thick as the box, in the
 // rule's own color or the scheme's border neutral (as list rows' rules). Each carries an OPF_BLOCK_RULE_V1 tag naming its block's path;
@@ -15,12 +15,24 @@ const RULE_TAG = 'OPF_TITLE_RULE_V1', BLOCK_RULE_TAG = 'OPF_BLOCK_RULE_V1', REL 
 const parser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', parseTagValue: false, trimValues: false});
 const decoder = new TextDecoder('utf-8', {fatal: true}), array = value => value === undefined ? [] : Array.isArray(value) ? value : [value];
 
-/** Draw a slide's title rule (core `geometry.titleRule`) in `color` (a PptxGenJS color); `tags` collects its name and record. */
+/** Draw a slide's title or subtitle rule (core `geometry.titleRule`, `subtitleRule`) in `color` (a PptxGenJS color); `tags` collects its name and record. */
 export function addTitleRule(slide, rule, color, tags) {
   if (!rule) return;
   const objectName = `OPF title rule ${rule.path}`;
   slide.addShape('rect', {objectName, x: rule.box.x / 96, y: rule.box.y / 96, w: rule.box.width / 96, h: rule.box.height / 96, fill: {color}, line: {type: 'none'}});
   tags.set(objectName, {v: 1, path: rule.path});
+}
+
+/**
+ * OPF 0.38 (F5): draw the chip behind the slide tag (core `geometry.tagChip`, design.tag.chip) as its native preset at core's box, under the
+ * tag's text box, in `fill` (a PptxGenJS color). It is the heading's drawing like a rule, so it carries the same tag with the tag's path
+ * and import consumes it: a reflowed document gets it back from design.tag.chip.
+ */
+export function addTagChip(slide, chip, fill, tags) {
+  if (!chip) return;
+  const objectName = `OPF tag chip ${chip.path}`;
+  slide.addShape(chip.shape, {objectName, x: chip.box.x / 96, y: chip.box.y / 96, w: chip.box.width / 96, h: chip.box.height / 96, fill: {color: fill}, line: {type: 'none'}});
+  tags.set(objectName, {v: 1, path: chip.path});
 }
 
 /** FR-18: draw a slide's block rules (core `geometry.blockRules`) as native lines, each in `colorOf(rule)`; `tags` collects their names and records. */

@@ -19,10 +19,13 @@ describe("support table", () => {
     assert.deepEqual(support("bar", true), { series: true, categories: true });
     assert.deepEqual(support("line"), { series: true, categories: true });
     assert.deepEqual(support("area"), { series: true, categories: false });
-    assert.deepEqual(support("scatter"), { series: true, categories: false });
+    assert.deepEqual(support("scatter"), { series: true, categories: true });
     assert.deepEqual(support("radar"), { series: true, categories: false });
     assert.deepEqual(support("pie"), { series: false, categories: true });
     assert.deepEqual(support("doughnut"), { series: false, categories: true });
+    // 0.38: a stock chart highlights periods (in the preview only); a sunburst highlights named segments, at any level.
+    assert.deepEqual(support("stock"), { series: false, categories: true });
+    assert.deepEqual(support("sunburst"), { series: false, categories: true });
     for (const kind of ["histogram", "pareto", "waterfall", "funnel", "treemap", "box", "map"]) assert.deepEqual(support(kind), { series: false, categories: false }, kind);
   });
 });
@@ -120,7 +123,16 @@ describe("validation", () => {
     }
     assert.equal(check(deck({ highlight: { series: ["Revenue", "Revenue"] } })).valid, false);
     assert.equal(check(deck({ highlight: { series: "Revenue" } })).valid, false);
-    assert.equal(check(deck({ highlight: { color: "#FF0000" } })).valid, false, "there is no color field");
+    // FR-20: a highlight has colors of its own, but it names a series or a category to color.
+    assert.equal(check(deck({ highlight: { color: "#FF0000" } })).valid, false, "colors alone name nothing");
+    // One finding names both forms, with the help that says how to repair it, and the same schema definition in every runtime (union-errors).
+    const [colorsOnly, ...more] = errorsOf(check(deck({ highlight: { color: "#FF0000", mutedColor: "#D6D3D1" } })));
+    assert.deepEqual(more, []);
+    assert.equal(colorsOnly.path, "/slides/0/chart/highlight");
+    assert.equal(colorsOnly.message, "must have required property 'series' or 'categories'");
+    assert.equal(colorsOnly.help, 'Add one of the required fields "series" or "categories" in this object, using the intended schema form.');
+    assert.equal(colorsOnly.definition, "https://openpresentation.org/schema/opf/v1#/$defs/ChartHighlight/anyOf/0/required");
+    assert.equal(check(deck({ highlight: { categories: ["Q1"], color: "#FF0000" } })).valid, true);
     assert.equal(check(deck({ highlight: { series: [3] } })).valid, false);
   });
 

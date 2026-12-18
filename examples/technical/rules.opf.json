@@ -2,18 +2,22 @@
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Rules",
   "language": "en-US",
-  "description": "Rules under the heading and between blocks: a short accent rule under a title (design.titleRule), hairlines between the notes of a field report (a block's rule), a group of figures ruled off from the note under it, and a custom layout whose title region asks for a rule below the title, which a slide turns off with design.titleRule \"none\". Fictional content.",
+  "description": "Rules between blocks and under the heading: hairlines between the notes of a field report (a block's rule), a group of figures ruled off from the note under it, a short accent rule under a title (design.title.rule), and a custom layout record whose design.title.rule asks for a rule below the title, which a slide turns off with design.title.rule \"none\". Fictional content.",
   "catalogs": {
     "custom": {
       "layouts": {
         "headline-note": {
           "name": "Headline and note",
           "direction": "column",
+          "design": {
+            "title": {
+              "rule": "below"
+            }
+          },
           "regions": [
             {
               "name": "title",
-              "size": "auto",
-              "rule": "below"
+              "size": "auto"
             },
             {
               "name": "body",
@@ -49,10 +53,12 @@
         }
       ],
       "design": {
-        "titleRule": {
-          "position": "below",
-          "length": 64,
-          "thickness": 4
+        "title": {
+          "rule": {
+            "position": "below",
+            "length": 64,
+            "thickness": 4
+          }
         }
       }
     },
@@ -88,10 +94,12 @@
         }
       ],
       "design": {
-        "titleRule": {
-          "position": "below",
-          "length": 64,
-          "thickness": 4
+        "title": {
+          "rule": {
+            "position": "below",
+            "length": 64,
+            "thickness": 4
+          }
         }
       }
     },
@@ -105,7 +113,9 @@
       "title": "Thank you",
       "layout": "custom:headline-note",
       "design": {
-        "titleRule": "none"
+        "title": {
+          "rule": "none"
+        }
       }
     }
   ]

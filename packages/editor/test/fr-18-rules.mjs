@@ -1,17 +1,16 @@
-// FR-18: the editor keeps design.titleRule and a block's `rule` through its patches (text edits, moves, duplicates, replacement,
-// conversion, undo), sets design.titleRule as a design option (a word or the object form, deck or slide), and the preview follows.
+// FR-18: the editor keeps a block's `rule` through its patches (text edits, moves, duplicates, replacement, conversion, undo), refuses a
+// value BlockRule does not allow, leaves the deck's design.title.rule alone, and the preview draws the rules.
 import assert from "node:assert/strict";
 import { toSvg } from "@openpresentation/opf-render/svg";
 import { gallery as defaultCatalog } from "@openpresentation/gallery";
 import { createEditorSession } from "../dist/index.js";
 import { prepareBlockDuplicate, prepareBlockMove, prepareBlockReplace } from "../dist/blocks.js";
 import { convertBlock } from "../dist/block-convert.js";
-import { DESIGN_OPTIONS, TITLE_RULES, getDesignOption, setDesignOption } from "../dist/design-options.js";
 
 const catalogs = [defaultCatalog];
 const deck = () => ({
   name: "Rules fixture",
-  design: { titleRule: { position: "below", length: 64, color: "accent2" } },
+  design: { title: { rule: { position: "below", length: 64, color: "accent2" } } },
   slides: [
     {
       title: "Notes from the site walk",
@@ -21,32 +20,11 @@ const deck = () => ({
         { blocks: [{ text: "Budget holds." }, { text: "Hiring on plan." }], rule: "above" },
       ],
     },
-    { title: "Plain", design: { titleRule: "none" }, text: "No rule here." },
+    { title: "Plain", text: "No rule here." },
   ],
 });
 const session = () => createEditorSession(deck(), { rejectInvalid: true, catalogs });
 const rules = (presentation) => presentation.slides[0].blocks.map((block) => block.rule);
-
-// The design option: listed, validated, scoped, and undone in one step.
-{
-  const option = DESIGN_OPTIONS.find((entry) => entry.id === "titleRule");
-  assert.deepEqual([option.type, [...option.values], option.path, option.scopes], ["rule", [...TITLE_RULES], "design.titleRule", ["deck", "slide"]]);
-  const editor = session();
-  assert.deepEqual(getDesignOption(editor.presentation, "titleRule").value, { position: "below", length: 64, color: "accent2" });
-  setDesignOption(editor, "titleRule", "above");
-  assert.equal(editor.presentation.design.titleRule, "above");
-  setDesignOption(editor, "titleRule", { position: "below", length: "full", thickness: 1 }, { slideIndex: 0 });
-  assert.deepEqual(editor.presentation.slides[0].design.titleRule, { position: "below", length: "full", thickness: 1 });
-  setDesignOption(editor, "titleRule", null, { slideIndex: 1 });
-  assert.equal(editor.presentation.slides[1].design?.titleRule, undefined, "null removes the slide's value");
-  for (const value of [true, "left", { position: "below", width: 80 }]) assert.throws(() => setDesignOption(editor, "titleRule", value), /Title rule is one of above, below, none/);
-  editor.undo();
-  assert.equal(editor.presentation.slides[1].design.titleRule, "none", "one undo step");
-  // The preview follows the document: a slide's "none" draws no title rule, the deck's object form draws one.
-  const svg = (presentation, slide) => toSvg(presentation, slide, { catalogs, trace: true });
-  assert.ok(svg(editor.presentation, 1).includes("data-opf-title-rule="));
-  assert.ok(!svg(editor.presentation, 2).includes("data-opf-title-rule="));
-}
 
 // Block rules survive every block patch.
 {
@@ -71,6 +49,10 @@ const rules = (presentation) => presentation.slides[0].blocks.map((block) => blo
   editor.undo();
   assert.deepEqual(rules(editor.presentation).slice(1, 3), ["above", "below"], "undo restores both");
   assert.throws(() => editor.applyPatch([{ op: "replace", path: "/slides/0/blocks/1/rule", value: "none" }], { rejectInvalid: true }), "none is not a block rule");
-  assert.deepEqual(editor.presentation.design.titleRule, { position: "below", length: 64, color: "accent2" }, "the deck rule is untouched throughout");
+  assert.deepEqual(editor.presentation.design.title.rule, { position: "below", length: 64, color: "accent2" }, "the deck's title rule is untouched throughout");
+  // The preview draws a block's rule, and a slide without one draws none.
+  const svg = (presentation, slide) => toSvg(presentation, slide, { catalogs, trace: true });
+  assert.ok(svg(editor.presentation, 1).includes("data-opf-block-rule="));
+  assert.ok(!svg(editor.presentation, 2).includes("data-opf-block-rule="));
 }
 console.log("fr-18-rules: ok");

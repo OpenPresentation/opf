@@ -18,7 +18,11 @@
 // an sRGB literal. A chart without a highlight never reaches this module, so its parts are unchanged.
 import {chartHighlightColors, chartHighlightMarks} from '@openpresentation/opf/composition';
 
-const srgb = hex => `<a:srgbClr val="${String(hex).replace(/^#/, '').toUpperCase()}"/>`;
+// FR-20: an authored highlight color with alpha (#RRGGBBAA) keeps it, as a chart.colors entry does (a:alpha in 1/1000 percent).
+const srgb = hex => {
+  const value = String(hex).replace(/^#/, '').toUpperCase();
+  return value.length === 8 ? `<a:srgbClr val="${value.slice(0, 6)}"><a:alpha val="${Math.round(Number.parseInt(value.slice(6), 16) / 255 * 100000)}"/></a:srgbClr>` : `<a:srgbClr val="${value}"/>`;
+};
 
 /**
  * The highlight of an exported chart: `{kind, marks, accent, muted, seriesFills, pointFills}` or undefined.
@@ -28,17 +32,18 @@ const srgb = hex => `<a:srgbClr val="${String(hex).replace(/^#/, '').toUpperCase
  *
  * Colors are `{hex, xml}`: `hex` (RRGGBB) feeds the data label contrast, `xml` is the DrawingML color element.
  */
-export function chartHighlightPlan({options, data, kind, panelFill, labelColor, primary, schemeFor, muted: bandMuted}) {
+export function chartHighlightPlan({options, data, kind, panelFill, labelColor, primary, schemeFor, muted: bandMuted, authored}) {
   if (!options?.highlight || !data) return undefined;
   const marks = chartHighlightMarks(options.highlight, data);
   if (!marks) return undefined;
-  const colors = chartHighlightColors(panelFill, primary, `#${labelColor}`);
+  // FR-20: `authored` is core's chartHighlightAuthored (highlight.color and highlight.mutedColor, as written).
+  const colors = chartHighlightColors(panelFill, primary, `#${labelColor}`, authored);
   const accentHex = colors.accent.replace(/^#/, '').toUpperCase();
-  const scheme = schemeFor?.(colors.accent);
-  const accent = {hex: accentHex, xml: scheme ? `<a:schemeClr val="${scheme}"/>` : srgb(accentHex)};
+  const scheme = accentHex.length === 8 ? undefined : schemeFor?.(colors.accent);
+  const accent = {hex: accentHex.slice(0, 6), xml: scheme ? `<a:schemeClr val="${scheme}"/>` : srgb(accentHex)};
   // FR-07: a chart with bands passes its muted color (core chartBandMutedColor).
   const mutedColor = bandMuted ?? colors.muted;
-  const muted = {hex: mutedColor.replace(/^#/, '').toUpperCase(), xml: srgb(mutedColor)};
+  const muted = {hex: mutedColor.replace(/^#/, '').toUpperCase().slice(0, 6), xml: srgb(mutedColor)};
   const seriesColor = index => marks.series[index] ? accent : muted;
   const markColor = (series, row) => marks.series[series] || marks.categories[row] ? accent : muted;
   const circular = kind === 'pie' || kind === 'doughnut';
@@ -73,7 +78,7 @@ function recolorSeries(ser, color) {
 }
 
 const barPoint = (row, color) => `<c:dPt><c:idx val="${row}"/><c:invertIfNegative val="0"/><c:bubble3D val="0"/><c:spPr>${fill(color)}<a:effectLst/></c:spPr></c:dPt>`;
-const linePoint = (row, color) => `<c:dPt><c:idx val="${row}"/><c:marker><c:symbol val="circle"/><c:size val="6"/><c:spPr>${fill(color)}<a:ln w="9525" cap="flat">${fill(color)}<a:prstDash val="solid"/><a:round/></a:ln><a:effectLst/></c:spPr></c:marker><c:bubble3D val="0"/></c:dPt>`;
+const linePoint = (row, color, size = 6) => `<c:dPt><c:idx val="${row}"/><c:marker><c:symbol val="circle"/><c:size val="${size}"/><c:spPr>${fill(color)}<a:ln w="9525" cap="flat">${fill(color)}<a:prstDash val="solid"/><a:round/></a:ln><a:effectLst/></c:spPr></c:marker><c:bubble3D val="0"/></c:dPt>`;
 
 /**
  * Rewrite the series of a generated classic chart for the highlight plan (see the module comment). `xml` is the chart part text.
@@ -82,6 +87,8 @@ const linePoint = (row, color) => `<c:dPt><c:idx val="${row}"/><c:marker><c:symb
  */
 export function applyChartHighlight(xml, plan) {
   const {kind, marks, accent, muted} = plan;
+  // 0.38: a bubble chart and a connected scatter (src/chart-xy.js) take a category highlight point by point, as a column chart does.
+  const bubble = /<c:bubbleChart>/.test(xml), connected = /<c:scatterStyle val="lineMarker"\/>/.test(xml);
   let seriesIndex = 0;
   return xml.replace(/<c:ser>[\s\S]*?<\/c:ser>/g, ser => {
     const index = seriesIndex++;
@@ -99,11 +106,17 @@ export function applyChartHighlight(xml, plan) {
     if (kind === 'bar' && marks.categories.some(Boolean)) {
       const points = marks.categories.flatMap((_, row) => plan.markColor(index, row) === plan.seriesColor(index) ? [] : [barPoint(row, plan.markColor(index, row))]).join('');
       if (points) out = out.replace(/<c:dLbls>|<c:cat>/, anchor => `${points}${anchor}`);
-    } else if (kind === 'line' && marks.categories.some(Boolean)) {
+    } else if (kind === 'scatter' && bubble && marks.categories.some(Boolean)) {
+      // CT_BubbleSer: idx, order, tx, spPr, invertIfNegative, dPt*, dLbls, trendline, errBars, xVal ...
+      const points = marks.categories.flatMap((_, row) => plan.markColor(index, row) === plan.seriesColor(index) ? [] : [barPoint(row, plan.markColor(index, row))]).join('');
+      if (points) out = out.replace(/<c:dLbls>|<c:trendline>|<c:errBars>|<c:xVal>/, anchor => `${points}${anchor}`);
+    } else if ((kind === 'line' || kind === 'scatter') && marks.categories.some(Boolean)) {
       // A line shows a marker at every highlighted category: on a line with markers only where the series color is not already the
       // accent, on a line without markers (symbol none) at every highlighted point.
       const hasMarkers = !/<c:marker>\s*<c:symbol val="none"\/>/.test(out);
-      const points = marks.categories.flatMap((highlighted, row) => highlighted && (!hasMarkers || plan.markColor(index, row) !== plan.seriesColor(index)) ? [linePoint(row, plan.markColor(index, row))] : []).join('');
+      // A scatter point keeps its series' marker size; a connected scatter's highlighted point is the chart designer's 12 pt circle.
+      const size = kind === 'scatter' ? (connected && !hasMarkers ? 12 : Number(/<c:marker>[\s\S]*?<c:size val="(\d+)"\/>/.exec(out)?.[1] ?? 6)) : 6;
+      const points = marks.categories.flatMap((highlighted, row) => highlighted && (!hasMarkers || plan.markColor(index, row) !== plan.seriesColor(index)) ? [linePoint(row, plan.markColor(index, row), size)] : []).join('');
       if (points) {
         // CT_LineSer: marker, dPt, dLbls, trendline, errBars, cat. The generator writes c:dLbls before c:marker; it moves behind the points.
         const labels = /<c:dLbls>[\s\S]*?<\/c:dLbls>/.exec(out);

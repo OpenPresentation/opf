@@ -7,17 +7,20 @@
     "Openers and closers"
   ],
   "design": {
-    "titleAlignment": "start",
-    "contentAlignment": "start",
+    "title": {
+      "rule": "above"
+    },
+    "align": "start",
     "imageFit": "contain",
     "variant": "brand"
   },
   "direction": "column",
-  "anchor": "bottom",
+  "anchor": {
+    "y": "bottom"
+  },
   "regions": [
     {
-      "name": "title",
-      "rule": "above"
+      "name": "title"
     },
     {
       "name": "body",
@@ -34,5 +37,6 @@
   "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
   "preview": {
     "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
-  }
+  },
+  "opener": true
 }

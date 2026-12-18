@@ -91,7 +91,7 @@ describe('fix: each applied fix says whether it changes the drawing', () => {
     const deck = {
       name: 'Keys',
       language: 'en-US',
-      design: { contentDirection: 'vertical', titleAlignment: 'center' },
+      design: { contentDirection: 'vertical', title: { align: 'center' } },
       slides: [
         { title: 'Chart', design: { chartPrimary: 'start' }, blocks: [{ chart }, { text: 'Note on the chart.' }] },
         { title: 'Mine', layout: 'custom:mine', blocks: paragraphs },
@@ -159,7 +159,7 @@ describe('fix: a removed design key never leaves an empty design', () => {
       slides: [
         { title: 'One key', design: { contentDirection: 'vertical' }, blocks: paragraphs },
         { title: 'Two keys', design: { contentDirection: 'horizontal', chartPrimary: 'start' }, blocks: paragraphs },
-        { title: 'Kept', design: { contentDirection: 'vertical', titleAlignment: 'center' }, blocks: paragraphs },
+        { title: 'Kept', design: { contentDirection: 'vertical', title: { align: 'center' } }, blocks: paragraphs },
         { title: 'Mine', layout: 'custom:mine', blocks: paragraphs },
       ],
       catalogs: { custom: { layouts: { mine: record([{ name: 'body', accepts: ['text'] }], { design: { contentDirection: 'horizontal' } }) }, themes: { brand: { name: 'Brand', colorScheme: 'cool-horizon', fontScheme: 'aptos', design: { contentDirection: 'vertical' } } } } },
@@ -170,7 +170,7 @@ describe('fix: a removed design key never leaves an empty design', () => {
     assert.equal(result.stopped, 'stable');
     const { document } = result;
     assert.deepEqual(document.design, { theme: 'custom:brand' });
-    assert.deepEqual(document.slides.map((slide) => slide.design), [undefined, undefined, { titleAlignment: 'center' }, undefined]);
+    assert.deepEqual(document.slides.map((slide) => slide.design), [undefined, undefined, { title: { align: 'center' } }, undefined]);
     assert.equal(Object.hasOwn(document.catalogs.custom.layouts.mine, 'design'), false);
     assert.equal(Object.hasOwn(document.catalogs.custom.themes.brand, 'design'), false);
     assert.deepEqual(result.findings.filter((finding) => finding.severity === 'error'), []);

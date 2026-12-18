@@ -8,6 +8,7 @@ import { chartNumber, resolveChartData, type ResolvedChartData } from './chart-d
 import { chartDrawPlan } from './chart-fallback.js';
 import {chartReferences} from './chart-references.js';
 import {chartBandMaximum} from './chart-bands.js';
+import {chartErrorBarExtents} from './chart-error-bars.js';
 
 /** The ticks of an automatic value axis: `ticks` runs from `min` to `max` in steps of `step`. */
 export interface ChartScale {
@@ -255,11 +256,16 @@ const CATEGORY_CHARTS: Readonly<Record<string, CategoryChartSpec>> = {
   '100pct-stacked-area': area('percentStacked'),
   // FR-07: a bullet chart's value axis is a horizontal bar chart's, over its measure, its targets and its bands.
   bullet: bar(true, 'clustered'),
+  // 0.38: a stock chart's value axis is a line chart's over its four series (open, high, low, close), without zero.
+  stock: line('standard'),
 };
 
 /**
  * Plotted extents per series point. Bars stack positive and negative values separately; lines and areas accumulate the signed sum.
  * 100% groupings divide by the category's sum of absolute values first. Throws a RangeError when a total leaves the finite range.
+ * 0.38: `base` (core resolveChartData `offset.values`, a stacked chart's `mapping.offset`) is the invisible first layer of a stack: each
+ * category's stack starts from it, as the native chart stacks every series on its unfilled first series (a bar's positive base when the
+ * offset is positive, its negative base otherwise). A null base is 0.
  */
 export function stackCategoryValues(
   series: readonly { values: readonly (number | null)[] }[],
@@ -267,15 +273,17 @@ export function stackCategoryValues(
   kind: string,
   grouping: string,
   path = 'chart',
+  base?: readonly (number | null)[],
 ): ({ value: number; from: number; to: number } | null)[][] {
   const percent = grouping === 'percentStacked';
   const stacked = grouping === 'stacked' || percent;
   const fail = (aggregate: string) => new RangeError(`Cannot render ${path}: ${aggregate} exceeds the finite numeric range. Rescale the chart values before rendering.`);
   const totals = Array.from({ length: count }, (_, i) => series.reduce((sum, entry) => sum + Math.abs(entry.values[i] ?? 0), 0));
   if (percent && totals.some((total) => !Number.isFinite(total))) throw fail('percentage total');
-  const positive = new Array<number>(count).fill(0);
-  const negative = new Array<number>(count).fill(0);
-  const running = new Array<number>(count).fill(0);
+  const lift = (i: number) => (base && stacked && !percent && Number.isFinite(base[i] ?? NaN) ? base[i]! : 0);
+  const positive = Array.from({ length: count }, (_, i) => Math.max(0, lift(i)));
+  const negative = Array.from({ length: count }, (_, i) => Math.min(0, lift(i)));
+  const running = Array.from({ length: count }, (_, i) => lift(i));
   return series.map((entry) =>
     entry.values.map((raw, i) => {
       // A gap is no point (RR-105): a line breaks there and an unstacked area ends at its neighbors. A stacked area keeps the gap's
@@ -370,17 +378,18 @@ export function chartValueAxis(chart: unknown, resolved: ResolvedChartData, geom
   // LH-60: the drawn construct (a map over categories that are not places is drawn as columns, and takes their axis).
   const id = resolved.ok ? chartDrawPlan(chart, resolved, { language: geometry.language }).type : authored;
   const spec = Object.hasOwn(CATEGORY_CHARTS, id) ? CATEGORY_CHARTS[id] : undefined;
-  // A combo takes a composed axis only for its explicit reference lines (LH-110); without them both engines scale it themselves, as in v0.33.
-  if (resolved.ok && resolved.combo) return chartReferences(chart).length ? chartComboAxes(chart,resolved,geometry)?.value : undefined;
+  // FR-20 (P7): a combo takes its composed axes (chartComboAxes), with or without reference lines (LH-110), so the PPTX export writes the
+  // scale the preview draws (PowerPoint scaled a combo of its own accord: 0 to 180,000 by 20,000 where the preview drew 0 to 200,000 by 50,000).
+  if (resolved.ok && resolved.combo) return chartComboAxes(chart,resolved,geometry)?.value;
   if (!spec || !resolved.ok) return undefined;
   const { scale, width, height } = geometry;
   if (![width, height, scale].every(Number.isFinite) || width <= 0 || height <= 0 || scale <= 0) return undefined;
-  const series = resolved.columns.slice(1, id === 'bullet' ? 2 : undefined).map((_, offset) => ({ values: resolved.rows.map((row) => chartNumber(row[offset + 1])) }));
+  const series = resolved.columns.slice(1, id === 'bullet' ? 2 : id === 'stock' ? 5 : undefined).map((_, offset) => ({ values: resolved.rows.map((row) => chartNumber(row[offset + 1])) }));
   if (!series.length || !resolved.rows.length) return undefined;
   const percent = spec.grouping === 'percentStacked';
   let stacks: ReturnType<typeof stackCategoryValues>;
   try {
-    stacks = stackCategoryValues(series, resolved.rows.length, spec.kind, spec.grouping);
+    stacks = stackCategoryValues(series, resolved.rows.length, spec.kind, spec.grouping, 'chart', resolved.offset?.values);
   } catch {
     return undefined;
   }
@@ -390,7 +399,9 @@ export function chartValueAxis(chart: unknown, resolved: ResolvedChartData, geom
   // FR-07: the last band's end extends the axis, as a reference does; a bullet chart's axis holds its targets too. A bullet plots one series.
   const bandEnd = chartBandMaximum(chart);
   const targets = id === 'bullet' ? (resolved.target?.values ?? []).filter((value): value is number => value !== null) : [];
-  const include = [...geometry.include ?? [], ...chartReferences(chart).filter(ref=>ref.axis==='value').map(ref=>ref.value), ...(bandEnd !== undefined ? [bandEnd] : []), ...targets].filter(Number.isFinite);
+  // 0.38: the axis holds the ends of the error bars, so no bar is cut at the plot's edge.
+  const errorEnds = chartErrorBarExtents(resolved.errorBars, (bar, row) => chartNumber(resolved.rows[row]?.[bar.series + 1]), 'y');
+  const include = [...geometry.include ?? [], ...chartReferences(chart).filter(ref=>ref.axis==='value').map(ref=>ref.value), ...(bandEnd !== undefined ? [bandEnd] : []), ...targets, ...errorEnds].filter(Number.isFinite);
   const bounds = [...extents, ...anchor, ...include];
   const dataMin = bounds.length ? Math.min(...bounds) : 0;
   const dataMax = bounds.length ? Math.max(...bounds) : 1;
@@ -440,8 +451,10 @@ export interface SiblingChart {
 /**
  * LH-33: sibling charts of one unit on one slide share their value axis, so equal values stand equally tall and the charts can be read
  * against each other. Two column, bar, line or area charts of a slide are of one unit when they run the same way (vertical or horizontal),
- * are both 100% stacked or both not, and their first series has the same number format; without a format, when they plot the same series
- * names (Current and Baseline in both). Each set of two or more is given one axis, `niceScale` from the lowest minimum to the highest
+ * are both 100% stacked or both not, break down the same dimension (their category columns have one name, compared without case: Quarter
+ * in both), and their first series has the same number format; without a format, when they plot the same series names (Current and
+ * Baseline in both). FR-20 (E5): charts of two dimensions (rent by grade beside rent by unit) keep their own axes even when their format
+ * is one; before, only a different format kept them apart. Each set of two or more is given one axis, `niceScale` from the lowest minimum to the highest
  * maximum with the fewest intervals any member had (its plot is the shortest), and both engines draw it (the preview draws `valueAxis`, the
  * PPTX export writes it). `document` resolves dataset references. The axes are changed in place; the sets of two or more are returned
  * (LH-93 gives each one plot height, chart-plot.ts).
@@ -457,7 +470,8 @@ export function shareSiblingChartAxes<T extends SiblingChart>(charts: readonly T
     if (!resolved.ok) continue;
     const spec = Object.hasOwn(CATEGORY_CHARTS, id) ? CATEGORY_CHARTS[id]! : CATEGORY_CHARTS.column!;
     const format = resolved.formats[1];
-    const key = JSON.stringify([spec.horizontal, axis.percent === true, format ?? null, format === undefined ? resolved.columns.slice(1) : null]);
+    const dimension = (resolved.columns[0] ?? '').trim().toLowerCase();
+    const key = JSON.stringify([spec.horizontal, axis.percent === true, dimension, format ?? null, format === undefined ? resolved.columns.slice(1) : null]);
     sets.set(key, [...sets.get(key) ?? [], item]);
   }
   const out: T[][] = [];

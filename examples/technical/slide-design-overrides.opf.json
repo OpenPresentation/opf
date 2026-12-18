@@ -9,9 +9,11 @@
     "fontScheme": "aptos",
     "dimensions": "widescreen",
     "background": "light1",
-    "titleAlignment": "start",
-    "contentAlignment": "start",
-    "contentBox": false,
+    "title": {
+      "align": "start"
+    },
+    "align": "start",
+    "surface": "none",
     "imageFit": "cover",
     "listBullet": "character"
   },
@@ -27,9 +29,11 @@
     {
       "title": "Carded Content Override",
       "design": {
-        "contentBox": true,
-        "contentAlignment": "center",
-        "titleAlignment": "center"
+        "surface": "card",
+        "align": "center",
+        "title": {
+          "align": "center"
+        }
       },
       "items": [
         "Content can opt into card rendering.",

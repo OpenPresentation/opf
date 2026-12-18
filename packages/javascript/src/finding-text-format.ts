@@ -8,6 +8,7 @@
  */
 import type { Finding } from "./generated/types/finding.js";
 import { describeFinding } from "./finding-text.js";
+import { BLOCK_SIZE_KEY } from "./block-size.js";
 import {
   type RuleText,
   KIND_WORDS,
@@ -118,14 +119,41 @@ const captionUnsupportedPayload: RuleText = (finding) => {
   };
 };
 
+const chipUnsupportedPayload: RuleText = (finding) => {
+  const type = text(params(finding).type) ?? match(finding.message, /; this payload is '(.+?)'/)?.[1];
+  return {
+    message: `${code("chip")} styles the icon chips of a list, a metric or a group; this block is ${type ? kindPhrase(type) : "none of them"}.`,
+    next: `remove ${code("chip")}, or put it on the list, metric or group whose icons it styles (a shape's icon takes ${code("iconColor")}).`,
+  };
+};
+
+const chipUnused: RuleText = () => ({
+  message: `This ${code("chip")} styles no icon: nothing under it has an ${code("icon")}.`,
+  next: `add ${code("icon")} to the entries, the metric or the group it should style, or remove the chip.`,
+});
+
 const imageOptionUnsupportedPayload: RuleText = (finding) => {
-  const field = text(params(finding).field) ?? match(finding.message, /^(\w+) is only valid on an image payload/)?.[1];
+  const field = text(params(finding).field) ?? match(finding.message, /^(\w+) is only valid on an image (?:payload|or shape block)/)?.[1];
   const type = text(params(finding).type) ?? match(finding.message, /; this payload is '(.+?)'/)?.[1];
   const kind = type ?? (/a group cannot carry them/.test(finding.message) ? "group" : undefined);
   if (!field) return undefined;
+  // FR-21: an option shape blocks take too (schema-check's shapeImageFields) names both.
+  if (/ is only valid on an image or shape block/.test(finding.message)) return {
+    message: `${code(field)} only applies to pictures and shapes; this block is ${kind ? kindPhrase(kind) : "neither"}.`,
+    next: `remove ${code(field)}, or move it onto an image or shape block.`,
+  };
   return {
     message: `${code(field)} only applies to pictures; this block is ${kind ? kindPhrase(kind) : "not a picture"}.`,
     next: `remove ${code(field)}, or move it onto an image.`,
+  };
+};
+
+const alignUnsupportedPayload: RuleText = (finding) => {
+  const type = text(params(finding).type) ?? match(finding.message, /; this payload is '(.+?)'/)?.[1];
+  const kind = type ?? (/a list and bullets keep their bullets/.test(finding.message) ? "list" : undefined);
+  return {
+    message: `${code("align")} only applies to a text, quote, metric, shape or group block; this block is ${kind ? kindPhrase(kind) : "not one of those"}.`,
+    next: kind === "list" || kind === "text" ? `remove ${code("align")}: a list keeps its bullets at the start edge. To center a few short lines, write them as one-line text blocks in a group with ${code("align")}.` : `remove ${code("align")}, or put it on a text, quote, metric, shape or group block.`,
   };
 };
 
@@ -137,6 +165,17 @@ const shapeOptionUnsupportedPayload: RuleText = (finding) => {
   return {
     message: `${code(field)} only applies to shapes; this block is ${kind ? kindPhrase(kind) : "not a shape"}.`,
     next: `remove ${code(field)}, or make the block a shape with \`shape\` (a preset such as roundRect) or \`path\`.`,
+  };
+};
+
+const textOptionUnsupportedPayload: RuleText = (finding) => {
+  const field = text(params(finding).field) ?? match(finding.message, /^(\w+) is only valid on a block with text/)?.[1];
+  const type = text(params(finding).type) ?? match(finding.message, /; this payload is '(.+?)'/)?.[1];
+  if (!field) return undefined;
+  const spacing = field === "lineSpacing" || field === "paragraphSpacing";
+  return {
+    message: `${code(field)} only applies to ${spacing ? "text" : "text and lists"}; this block is ${type ? kindPhrase(type) : "not text"}.`,
+    next: `remove ${code(field)}, or move it onto a block with ${spacing ? "`text`" : "`text` or `items`"}.`,
   };
 };
 
@@ -159,6 +198,15 @@ const shapeAdjustRange: RuleText = (finding) => {
     message: `${code(`adjust.${name}`)} of ${text(shape) ?? "this preset"} is ${value}, outside ${range}${unit === "degrees" ? " degrees" : ""}, so the preset's default is drawn.`,
     next: `set it between ${range}.`,
   };
+};
+
+const surfaceIgnored: RuleText = (finding) => {
+  const { reason } = params(finding);
+  if (reason === "emphasis") return { message: "This surface is inside a block or group on the emphasis surface, so it is not drawn.", next: "remove the surface, or move the block out of the group with `surface: emphasis`." };
+  if (reason === "shape") return { message: "A shape block draws its own fill and outline, so its `surface` is not drawn.", next: "remove the surface and set the shape's `fill` and `stroke`." };
+  if (reason === "placement") return { message: "A placed block is drawn at the slide's edge, so its `surface` is not drawn.", next: "remove the surface, or remove `placement`." };
+  if (reason === "opacity") return { message: "This surface has no fill, so its `opacity` changes nothing.", next: "add a `fill`, a `variant` or a `preset`, or remove `opacity`." };
+  return undefined;
 };
 
 const shapeLinkHidden: RuleText = () => ({
@@ -203,7 +251,12 @@ const connectorEndMissing: RuleText = (finding) => {
 };
 
 const imagePlacementInvalid: RuleText = (finding) => {
-  const { edge, blocks } = params(finding);
+  const { edge, blocks, field } = params(finding);
+  // FR-21: a size beside a placement.
+  if (field === BLOCK_SIZE_KEY) return {
+    message: `A placed picture takes no ${code(BLOCK_SIZE_KEY)}: its band along the slide edge is its frame.`,
+    next: `remove ${code(BLOCK_SIZE_KEY)}, or remove ${code("placement")} to draw the picture at its size in its cell.`,
+  };
   if (typeof edge === "string" && Array.isArray(blocks) && blocks.length === 2) {
     return {
       message: `Blocks ${Number(blocks[0]) + 1} and ${Number(blocks[1]) + 1} are both placed on the ${edge} edge, and a slide edge takes one placed image.`,
@@ -307,6 +360,11 @@ const chartMappingUnknownColumn: RuleText = (finding) => {
     next: chooseNext(name, columns),
   };
 };
+
+const chartStockSeries: RuleText = (finding) => finding.message.startsWith("a stock chart needs four value columns") ? {
+  message: "A stock chart needs four value columns, open, high, low and close in that order, so no candlestick is drawn.",
+  next: "add the missing columns, or name the four in `mapping.series`.",
+} : undefined;
 
 const chartReferenceAxisUnavailable: RuleText = () => ({
   message: "This reference uses a secondary value axis that the chart does not have.",
@@ -506,8 +564,8 @@ const variableReferenceUnknown: RuleText = (finding, _context, helpers) => {
   };
 };
 
-// The names a run `color` may take besides a hex color and a `var:` reference (the color scheme's slots and roles).
-const SCHEME_COLORS = ["accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "dark1", "dark2", "light1", "light2", "hyperlink", "followedHyperlink", "primary", "secondary", "accent", "background", "surface", "surfaceAlt", "text", "textSecondary"];
+// The names a run `color` may take besides a hex color and a `var:` reference (the color scheme's slots, roles and named colors).
+const SCHEME_COLORS = ["accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "dark1", "dark2", "light1", "light2", "hyperlink", "followedHyperlink", "primary", "secondary", "accent", "background", "surface", "surfaceAlt", "text", "textSecondary", "good", "bad", "neutral", "highlight", "muted"];
 
 const runColorUnrecognized: RuleText = (finding, _context, helpers) => {
   const value = text(params(finding).color) ?? match(finding.message, /^run color '(.+?)' is not/)?.[1] ?? text(helpers.valueAt(helpers.segments));
@@ -519,6 +577,22 @@ const runColorUnrecognized: RuleText = (finding, _context, helpers) => {
   };
 };
 
+const runAlignIgnored: RuleText = (finding) => {
+  const container = text(params(finding).container);
+  return {
+    message: container === undefined ? `A run's ${code("align")} has no effect here.` : `A run's ${code("align")} has no effect in ${/^[aeiou]/u.test(container) ? "an" : "a"} ${container}.`,
+    next: container === "table cell" ? `align the cell with ${code("style.align")} instead.` : container === "quote" ? `set ${code("align")} on the quote block instead.` : `remove it, or use it in the text of a text block, a shape block or an overlay shape.`,
+  };
+};
+
+const runAlignConflict: RuleText = (finding) => {
+  const { align, firstAlign } = params(finding);
+  return {
+    message: `This run says ${code(`align: "${String(align)}"`)}, but its paragraph already takes ${code(`"${String(firstAlign)}"`)} from its first aligned run, so it is ignored.`,
+    next: `set ${code("align")} on the first run of the paragraph only.`,
+  };
+};
+
 const numberingStartIgnored: RuleText = (_finding, _context, helpers) => {
   const owner = lastName(helpers.segments);
   return {
@@ -526,6 +600,24 @@ const numberingStartIgnored: RuleText = (_finding, _context, helpers) => {
     next: `add ${code("numbering")} to the list, or remove ${code("start")}.`,
   };
 };
+
+// FR-15: an anchor, distribute or tracks that has no effect where it is written; each names the key that would work.
+const anchorIgnored: RuleText = (finding) => {
+  const which = params(finding).case;
+  if (which === "placement") return { message: `${code("anchor")} has no effect on a picture with ${code("placement")}, which bleeds it to a slide edge outside the cells.`, next: `remove ${code("placement")} to place the picture in its cell, or remove ${code("anchor")}.` };
+  // Found by composition (anchor.x on a block that keeps its cell's width, anchor.y on one that fills its height, a shape whose box fills its
+  // cell, a block that shares a region): the message names the block, its first sentence says what is ignored and the rest what to do.
+  const [first, ...rest] = finding.message.split(/(?<=\.) /u);
+  const next = rest.join(" ");
+  return { message: first ?? finding.message, next: next ? `${next.charAt(0).toLowerCase()}${next.slice(1)}` : `remove the anchor, or give the block a cell of its own.` };
+};
+const distributeIgnored: RuleText = (finding) => params(finding).case === "weights"
+  ? { message: `${code("distribute")} has no effect in a column with ${code("weights")}: the weights set the heights.`, next: `remove ${code("weights")} to let ${code("distribute")} place the height left over, or remove ${code("distribute")}.` }
+  : { message: `${code("distribute")} has no effect in a grid of several rows and columns: the grid keeps its cells.`, next: `use ${code("mode: column")} or ${code("mode: row")} to distribute the blocks, or remove ${code("distribute")}.` };
+const tracksIgnored: RuleText = () => ({
+  message: `${code("tracks: shared")} has no effect without child groups: it lines up the blocks of groups side by side.`,
+  next: `put each card's blocks in a group (a block with ${code("blocks")}), or remove ${code("tracks")}.`,
+});
 
 const slideSizeOutOfRange: RuleText = (finding) => {
   const { widthInches, heightInches } = params(finding);
@@ -656,12 +748,12 @@ const unresolvedReference: RuleText = (finding, _context, helpers) => {
       next: `delete the ${code("layout")} key (the fix does).`,
     };
   }
-  const replaced = kind === "layouts" ? /removed layout '.+?' \(use '(.+?)'(?: with design\.titlePosition '(.+?)')?\)/.exec(finding.message) : undefined;
+  const replaced = kind === "layouts" ? /removed layout '.+?' \(use '(.+?)'(?: with design\.title\.position '(.+?)')?\)/.exec(finding.message) : undefined;
   const renamed = replaced?.[1], position = replaced?.[2];
   if (renamed && position) {
     return {
-      message: `Layout ${code(reference)} was removed in OPF 0.35: ${code(renamed)} with the title beside the body (${code(`design.titlePosition: "${position}"`)}) replaced it.`,
-      next: `change the layout to ${code(renamed)} and set the slide's ${code("design.titlePosition")} to ${code(position)} (the fix does both).`,
+      message: `Layout ${code(reference)} was removed in OPF 0.35: ${code(renamed)} with the title beside the body (${code(`design.title.position: "${position}"`)}) replaced it.`,
+      next: `change the layout to ${code(renamed)} and set the slide's ${code("design.title.position")} to ${code(position)} (the fix does both).`,
     };
   }
   if (renamed) {
@@ -814,10 +906,16 @@ export const FORMAT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/cite-unsupported-location": citeUnsupportedLocation,
   "opf/caption-unsupported-payload": captionUnsupportedPayload,
   "opf/image-option-unsupported-payload": imageOptionUnsupportedPayload,
+  "opf/chip-unsupported-payload": chipUnsupportedPayload,
   "opf/image-placement-invalid": imagePlacementInvalid,
+  "opf/align-unsupported-payload": alignUnsupportedPayload,
+  "opf/run-align-ignored": runAlignIgnored,
+  "opf/run-align-conflict": runAlignConflict,
   "opf/shape-option-unsupported-payload": shapeOptionUnsupportedPayload,
+  "opf/text-option-unsupported-payload": textOptionUnsupportedPayload,
   "opf/shape-adjust-unknown": shapeAdjustUnknown,
   "opf/shape-adjust-range": shapeAdjustRange,
+  "opf/surface-ignored": surfaceIgnored,
   "opf/shape-link-hidden": shapeLinkHidden,
   "opf/shape-path-units": shapePathUnits,
   "opf/shape-anchor-size-unit": shapeAnchorSizeUnit,
@@ -829,6 +927,7 @@ export const FORMAT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/dataset-field-unknown": datasetFieldUnknown,
   "opf/data-column-duplicate": dataColumnDuplicate,
   "opf/chart-mapping-unknown-column": chartMappingUnknownColumn,
+  "opf/chart-stock-series": chartStockSeries,
   "opf/chart-reference-axis-unavailable": chartReferenceAxisUnavailable,
   "opf/chart-reference-unsupported-type": chartReferenceUnsupportedType,
   "opf/number-format-invalid": numberFormatInvalid,
@@ -841,6 +940,9 @@ export const FORMAT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/variable-unfilled": variableUnfilled,
   "opf/run-color-unrecognized": runColorUnrecognized,
   "opf/numbering-start-ignored": numberingStartIgnored,
+  "opf/anchor-ignored": anchorIgnored,
+  "opf/distribute-ignored": distributeIgnored,
+  "opf/tracks-ignored": tracksIgnored,
   "opf/slide-size-out-of-range": slideSizeOutOfRange,
   "opf/undeclared-catalog": undeclaredCatalog,
   "opf/asset-reference": assetReference,
@@ -852,6 +954,7 @@ export const FORMAT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/catalog-record-not-in-source": catalogRecordNotInSource,
   "opf/unused-reference": unusedReference,
   "opf/unused-dataset": unusedDataset,
+  "opf/chip-unused": chipUnused,
   "opf/icon-unknown": iconUnknown,
   "opf/icon-invalid": iconInvalid,
   "opf/unknown-beat": unknownBeat,

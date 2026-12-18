@@ -1,0 +1,37 @@
+{
+  "deck": "generated/education/workforce-pathway-partnership.opf.json",
+  "entries": {
+    "generated/education/workforce-pathway-partnership.opf.json#0": {
+      "sha256": "cecf8f3e10c1dde27b7d8239974c141f8b11b3f28a598b0850b5f6a510664b40",
+      "bytes": 5923
+    },
+    "generated/education/workforce-pathway-partnership.opf.json#1": {
+      "sha256": "71b2282b950293c7556835405bf77cb5a26fcc21b32c679168e46c29a8058f67",
+      "bytes": 6055
+    },
+    "generated/education/workforce-pathway-partnership.opf.json#2": {
+      "sha256": "46185a7af8c17d5057f23dcda83556c39cca52e5c258be15e8ab27a9cf28d43f",
+      "bytes": 8409
+    },
+    "generated/education/workforce-pathway-partnership.opf.json#3": {
+      "sha256": "e4434e7c694bf04ba1a05dec56c3b67686c460f0205306e1ebc52a9e1575db2f",
+      "bytes": 8987
+    },
+    "generated/education/workforce-pathway-partnership.opf.json#4": {
+      "sha256": "94d47a83db10691fedb8e7353d1e2b933e15e227a8ec6dbfff684ed8e2561665",
+      "bytes": 3520
+    },
+    "generated/education/workforce-pathway-partnership.opf.json#5": {
+      "sha256": "dc605d5f11aa7a2e3034c89e00500978544a4327707b804d09b65266819ccb53",
+      "bytes": 12423
+    },
+    "generated/education/workforce-pathway-partnership.opf.json#6": {
+      "sha256": "b1da1dd7adc6cd52cf93ac8dc3ce0c54ca63a2f2c5fa9b53bed3cfe4968bcbf0",
+      "bytes": 9426
+    },
+    "generated/education/workforce-pathway-partnership.opf.json#7": {
+      "sha256": "89099cd9f503f6b38075a53ce7c8075af44534ae1fd9ae374932f02d60ef856b",
+      "bytes": 6119
+    }
+  }
+}

@@ -20,6 +20,49 @@ const defaultRoleSlots: Record<string, string> = {
   textSecondary: 'dark2',
 };
 
+/**
+ * The five named colors of a color scheme (OPF 0.38): flat keys beside the twelve slots that name what a color means rather than where it
+ * sits. Each is a hex color or a reference to a slot or a color role ({@link NamedColorValue}); a scheme that leaves one out takes the
+ * default of {@link NAMED_COLOR_DEFAULTS}. Content names them like any color-scheme name (`"good"` in a chart's `colors`, a shape fill or a
+ * text run), and they resolve through the effective scheme, so re-theming the deck changes them.
+ */
+export const NAMED_COLORS = ['good', 'bad', 'neutral', 'highlight', 'muted'] as const;
+export type NamedColor = typeof NAMED_COLORS[number];
+const namedColorSet = new Set<string>(NAMED_COLORS);
+
+/** Whether `value` is one of the five {@link NAMED_COLORS}. */
+export function isNamedColor(value: unknown): value is NamedColor {
+  return typeof value === 'string' && namedColorSet.has(value);
+}
+
+/**
+ * The slot a named color takes when its scheme leaves it out: bad is Accent 4, good Accent 5, neutral Accent 6 and highlight Accent 1, as
+ * the scheme orders them (not the variant's accent order). `muted` has no slot: its default is color-map aware, the slide background mixed
+ * {@link CHART_HIGHLIGHT_MUTED_MIX} of the way towards the text role (tx1 through the color map), so it is a quiet gray on a light slide and a
+ * dim one on a dark slide, the same muted color a chart highlight draws by default ({@link chartHighlightColors}).
+ */
+export const NAMED_COLOR_DEFAULTS: Readonly<Record<Exclude<NamedColor, 'muted'>, string>> = Object.freeze({
+  bad: 'accent4',
+  good: 'accent5',
+  neutral: 'accent6',
+  highlight: 'accent1',
+});
+
+/**
+ * What a named color stands for in `colorScheme`: the scheme's own value when it is a hex color or a slot or role name, else the default
+ * slot ({@link NAMED_COLOR_DEFAULTS}). Undefined for `muted` without a value of its own (its default is derived, see {@link resolveColorRef})
+ * and for a name that is not a named color. A value naming another named color is ignored, so a scheme can never loop.
+ */
+export function namedColorReference(name: unknown, colorScheme: Record<string, unknown> = {}): string | undefined {
+  if (!isNamedColor(name)) return undefined;
+  const own = colorScheme[name];
+  if (typeof own === 'string') {
+    const value = own.trim();
+    if (/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(value) || schemeColorSlots.has(value) || schemeColorRoles.has(value)) return value;
+  }
+  return name === 'muted' ? undefined : NAMED_COLOR_DEFAULTS[name];
+}
+
 /** Normalize a literal hex color to uppercase #RRGGBB. */
 export function normalizeHexColor(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
@@ -112,6 +155,15 @@ export function resolveColorRef(reference: unknown, options: ResolveColorRefOpti
   }
 
   if (schemeColorSlots.has(reference)) return schemeSlot(colorScheme, reference, fallback);
+
+  if (isNamedColor(reference)) {
+    const target = namedColorReference(reference, colorScheme);
+    if (target !== undefined) return resolveColorRef(target, options);
+    // muted's default: the background mixed towards the text role, both through the color map (the roles), as a chart highlight's muted color.
+    const background = resolveColorRef('background', { colorScheme, roles, variables, fallback: '#FFFFFF' });
+    const text = resolveColorRef('text', { colorScheme, roles, variables, fallback: textColorForFill(background, '#000000') });
+    return chartHighlightColors(background, '#000000', text).muted;
+  }
 
   return fallback;
 }
@@ -724,6 +776,177 @@ export function emphasisSurface(colorScheme: Record<string, unknown>, slide: Pic
   return best!.surface;
 }
 
+/** FR-14: the line width of a card's border, in reference pixels (the engines draw a card's border at 1 px, 0.75 pt). */
+export const CARD_STROKE_WIDTH = 1;
+
+/**
+ * FR-14: a SurfaceStyle with its `preset` expanded: `preset: "card"` starts from the card (the card neutral's fill, its border at
+ * {@link CARD_STROKE_WIDTH}; the card's shape, corner radius and inset are the SurfaceStyle's own defaults) and the style's other keys
+ * replace what they name. A style without a preset is returned as it is.
+ */
+export function surfacePresetStyle(style: Record<string, unknown>, roles: Pick<ResolvedColorRoles, 'neutrals'>): Record<string, unknown> {
+  if (style.preset !== 'card') return style;
+  const { preset: _preset, ...own } = style;
+  return { fill: roles.neutrals.card.hex, stroke: { color: roles.neutrals.cardBorder.hex, width: CARD_STROKE_WIDTH }, ...own };
+}
+
+/** `color` over `behind` at `alpha` (0..1), in sRGB as every renderer composites. */
+function overColor(color: string, behind: string, alpha: number): string {
+  const front = opaqueChannels(color), back = opaqueChannels(behind);
+  if (!front || alpha >= 1 || !back) return normalizeHexColor(color) ?? color;
+  return mixChannels(back, front, Math.max(0, alpha));
+}
+
+/**
+ * FR-14: what the content of a SurfaceStyle sits on, as opaque colors over `behind` (`slide.background`: the slide's background, or the
+ * fill of the surface it lies on, see {@link blockSurfaceLayers}): `colors` every color it may
+ * sit on (one for a solid fill, every stop of a gradient, both colors of a pattern, a translucent fill blended over `behind`, a picture's
+ * whole-frame scrim over white and over black, the worst cases of an unknown picture); `unknown` when it cannot be read (a stop that does
+ * not resolve, a picture without a whole-frame scrim and without a fill); `none` when the surface paints nothing. A picture without a
+ * whole-frame scrim but with a fill has the fill's colors (its text is chosen for the fill); they are `measured` only for `fit: contain`,
+ * where the fill shows around the picture, and not where the picture covers the fill (`cover`, `stretch`).
+ */
+function surfacePaint(colorScheme: Record<string, unknown>, slide: ResolvedColorRoles, style: Record<string, unknown>, variables?: Record<string, unknown>): { colors: string[]; measured: boolean } | 'unknown' | 'none' {
+  const behind = normalizeHexColor(slide.background) ?? slide.background;
+  // The alpha a ColorRef carries: an eight-digit hex literal's alpha byte, also through a transform and a scheme slot written with one.
+  const alphaOf = (reference: unknown): number => {
+    const transform = colorTransform(reference);
+    if (transform) return alphaOf(transform.color);
+    if (typeof reference !== 'string') return 1;
+    const own = reference.trim(), slot = typeof colorScheme[own] === 'string' ? String(colorScheme[own]).trim() : '';
+    const literal = /^#[0-9a-f]{8}$/i.test(own) ? own : /^#[0-9a-f]{8}$/i.test(slot) ? slot : '';
+    return literal ? Number.parseInt(literal.slice(7), 16) / 255 : 1;
+  };
+  const color = (reference: unknown, opacity: number): string | undefined | null => {
+    if (reference === undefined || reference === 'none') return null;
+    if (typeof reference !== 'string' && colorTransform(reference) === undefined) return undefined;
+    const value = resolveColorRef(reference, { colorScheme, roles: slide, variables, fallback: '' });
+    if (!value) return undefined;
+    const alpha = alphaOf(reference) * opacity;
+    if (alpha <= 0) return null;
+    return overColor(normalizeHexColor(value) ?? value, behind, alpha);
+  };
+  const overlay = style.overlay !== null && typeof style.overlay === 'object' && !Array.isArray(style.overlay) ? style.overlay as Record<string, unknown> : undefined;
+  const opacity = typeof style.opacity === 'number' ? style.opacity : 1;
+  if (style.image !== undefined) {
+    if (!overlay || overlay.edge !== undefined) {
+      const under = style.fill !== null && typeof style.fill === 'object' ? undefined : color(style.fill, opacity);
+      return under ? { colors: [under], measured: style.fit === 'contain' } : 'unknown';
+    }
+    const scrimOpacity = typeof overlay.opacity === 'number' ? overlay.opacity : 1;
+    const scrim = color(overlay.color, 1);
+    if (!scrim) return 'unknown';
+    return { colors: scrimOpacity >= 1 ? [scrim] : [...new Set([overColor(scrim, '#FFFFFF', scrimOpacity), overColor(scrim, '#000000', scrimOpacity)])], measured: true };
+  }
+  const fill = style.fill;
+  if (fill !== null && typeof fill === 'object' && !Array.isArray(fill) && colorTransform(fill) === undefined) {
+    const own = fill as Record<string, unknown>;
+    const gradient = own.gradient as { stops?: { color?: unknown }[] } | undefined, pattern = own.pattern as Record<string, unknown> | undefined;
+    const references = Array.isArray(gradient?.stops) ? gradient.stops.map(stop => stop?.color) : pattern ? [pattern.foregroundColor, pattern.backgroundColor ?? 'background'] : [];
+    if (!references.length) return 'unknown';
+    const colors = references.map(reference => color(reference, opacity));
+    if (colors.some(entry => entry === undefined)) return 'unknown';
+    return { colors: [...new Set(colors.map(entry => entry ?? behind))], measured: true };
+  }
+  const solid = color(fill, opacity);
+  if (solid === undefined) return 'unknown';
+  if (solid) return { colors: [solid], measured: true };
+  // An explicit 'none' draws no fill, also with a variant (the variant's background is only the fill a style without one takes).
+  if (fill === 'none') return 'none';
+  const variant = normalizeColorVariant(style.variant);
+  if (variant) { const background = resolveColorRoles(colorScheme, { variant }).background; return { colors: [overColor(normalizeHexColor(background) ?? background, behind, opacity)], measured: true }; }
+  return 'none';
+}
+
+/**
+ * FR-14: the backdrop of the content on a block's, group's or layout region's own surface, for the contrast check: the colors its text may
+ * sit on (see {@link blockSurfaceColors}), `unmeasurable` when they cannot be known (a picture without a whole-frame scrim that covers its
+ * frame, `cover` or `stretch`, or has no fill; a gradient or pattern with a stop that does not resolve), undefined when the surface paints
+ * nothing (what is behind it is the backdrop). A `contain` picture without a whole-frame scrim is measured against its fill.
+ */
+export function blockSurfaceBackdrop(colorScheme: Record<string, unknown>, slide: ResolvedColorRoles, surface: unknown, variables?: Record<string, unknown>): string[] | 'unmeasurable' | undefined {
+  if (surface === 'emphasis') return [emphasisSurface(colorScheme, slide).fill];
+  if (surface === 'card') return [slide.neutrals.card.hex];
+  if (surface === null || typeof surface !== 'object' || Array.isArray(surface)) return undefined;
+  const paint = surfacePaint(colorScheme, slide, surfacePresetStyle(surface as Record<string, unknown>, slide), variables);
+  return paint === 'unknown' || (paint !== 'none' && !paint.measured) ? 'unmeasurable' : paint === 'none' ? undefined : paint.colors;
+}
+
+/**
+ * FR-14: the colors of the content on a block's, group's or layout region's own surface (opf.schema.json Surface), in the shape of the
+ * emphasis surface's: `fill` the color its text is drawn on and `roles` the roles of that content. The preset `emphasis` is
+ * {@link emphasisSurface}; `card` (and a SurfaceStyle's `preset: "card"`, see {@link surfacePresetStyle}) is the slide's roles on the card
+ * neutral. The colors a SurfaceStyle's content sits on are read honestly: a translucent fill (opacity, or an alpha below FF) blended over the
+ * slide's background, every stop of a gradient and both colors of a pattern, a picture's whole-frame scrim over white and over black (the
+ * worst cases of the picture under it), and a picture without a whole-frame scrim on the fill it is drawn on. A style with a `variant` takes that variant's roles; one without takes the first of the slide's own
+ * variant, light1 and dark1 whose text reaches {@link EMPHASIS_TEXT_MIN_CONTRAST} on every one of those colors (else the one whose weakest
+ * contrast is highest), and `fill` is the color its text reads worst on. As on the emphasis surface, a secondary text, primary, secondary or
+ * accent role under 4.5:1 there is replaced by the text color. Undefined when the surface changes no color (it paints nothing, or a picture
+ * without a whole-frame scrim, a fill or a variant, or a gradient or pattern that does not resolve): its content keeps the slide's colors.
+ */
+export function blockSurfaceColors(colorScheme: Record<string, unknown>, slide: ResolvedColorRoles, surface: unknown, variables?: Record<string, unknown>): EmphasisSurface | undefined {
+  if (surface === 'emphasis') return emphasisSurface(colorScheme, slide);
+  if (surface === 'card') return { variant: slide.variant, fill: slide.neutrals.card.hex, roles: { ...slide, background: slide.neutrals.card.hex } };
+  if (surface === null || typeof surface !== 'object' || Array.isArray(surface)) return undefined;
+  const style = surfacePresetStyle(surface as Record<string, unknown>, slide);
+  const paint = surfacePaint(colorScheme, slide, style, variables);
+  const variant = normalizeColorVariant(style.variant);
+  const colors = typeof paint === 'object' ? paint.colors : [];
+  const textOf = (roles: ResolvedColorRoles) => normalizeHexColor(roles.text) ?? roles.text;
+  const worst = (roles: ResolvedColorRoles): { on: string; contrast: number } => colors.reduce<{ on: string; contrast: number }>((low, on) => { const contrast = colorContrast(textOf(roles), on) ?? 0; return contrast < low.contrast ? { on, contrast } : low; }, { on: colors[0]!, contrast: Infinity });
+  const readableOn = (roles: ResolvedColorRoles, on: string): EmphasisSurface => {
+    const readable = (color: string) => (colorContrast(normalizeHexColor(color) ?? color, on) ?? 0) >= EMPHASIS_TEXT_MIN_CONTRAST;
+    return {
+      variant: roles.variant, fill: on,
+      roles: { ...roles, background: on, textSecondary: readable(roles.textSecondary) ? roles.textSecondary : roles.text, primary: readable(roles.primary) ? roles.primary : roles.text, secondary: readable(roles.secondary) ? roles.secondary : roles.text, accent: readable(roles.accent) ? roles.accent : roles.text },
+    };
+  };
+  if (variant) {
+    if (!colors.length) { const roles = resolveColorRoles(colorScheme, { variant }); return readableOn(roles, normalizeHexColor(roles.background) ?? roles.background); }
+    const roles = resolveColorRoles(colorScheme, { variant, background: colors[0]! });
+    return readableOn(roles, worst(roles).on);
+  }
+  if (!colors.length) return undefined;
+  const accents = slide.map.accents;
+  const candidates: ColorVariant[] = [slide.variant, { background: 'light1', accents: [...accents] }, { background: 'dark1', accents: [...accents] }];
+  let best: { roles: ResolvedColorRoles; low: { on: string; contrast: number } } | undefined;
+  for (const candidate of candidates) {
+    const roles = resolveColorRoles(colorScheme, { variant: candidate, background: colors[0]! });
+    const low = worst(roles);
+    if (low.contrast >= EMPHASIS_TEXT_MIN_CONTRAST) return readableOn(roles, low.on);
+    if (!best || low.contrast > best.low.contrast) best = { roles, low };
+  }
+  return readableOn(best!.roles, best!.low.on);
+}
+
+/** FR-14: one authored surface's colors in its stack (see {@link blockSurfaceLayers}). */
+export interface BlockSurfaceLayer {
+  /** The colors of its content ({@link blockSurfaceColors}); undefined when neither it nor a surface under it changes a color. */
+  on: EmphasisSurface | undefined;
+  /** What its text sits on ({@link blockSurfaceBackdrop}); undefined when neither it nor a surface under it paints (the slide is behind). */
+  backdrop: string[] | 'unmeasurable' | undefined;
+  /** The color a translucent fill of it is blended over: the slide's background, or the fill of the surface it lies on. */
+  behind: string;
+}
+
+/**
+ * FR-14: the colors of every authored surface of a slide (SlideComposition.blockSurfaces, outer before inner) in one pass, as the engines
+ * draw them and the contrast check reads them. A surface that lies on another (`parent`) is read over that surface, not over the slide: a
+ * translucent fill is blended over the outer surface's fill (the color the outer surface's text reads worst on), and a surface that paints
+ * nothing keeps the outer surface's colors and backdrop. The emphasis surface is the slide's wherever it lies.
+ */
+export function blockSurfaceLayers(colorScheme: Record<string, unknown>, slide: ResolvedColorRoles, entries: readonly { surface: unknown; parent?: number }[], variables?: Record<string, unknown>): BlockSurfaceLayer[] {
+  const layers: BlockSurfaceLayer[] = [];
+  entries.forEach((entry, index) => {
+    const outer = entry.parent !== undefined && entry.parent < index ? layers[entry.parent] : undefined;
+    const behind = outer ? outer.on?.fill ?? outer.behind : slide.background;
+    const roles = !outer || entry.surface === 'emphasis' ? slide : { ...slide, background: behind };
+    const on = blockSurfaceColors(colorScheme, roles, entry.surface, variables), backdrop = blockSurfaceBackdrop(colorScheme, roles, entry.surface, variables);
+    layers.push({ on: on ?? outer?.on, backdrop: backdrop ?? outer?.backdrop, behind });
+  });
+  return layers;
+}
+
 /**
  * The scheme color, bg1 or tx1 of the roles, that reads best on `fill`: for table header text, text on a mark and anything else that
  * sits on a color the scheme does not name. Returned as a {@link SchemeColor} (slot `bg1` or `tx1`) so the export can write a theme color.
@@ -846,6 +1069,28 @@ function labWithLightness(l: number, a: number, b: number): string {
   return hexOfChannels(linear.map(channel => fromLinear(Math.max(0, Math.min(1, channel)))));
 }
 
+/**
+ * DD-41: `color` moved along the CIE L* axis to the nearest lightness whose relative luminance is at least `luminance` (`side` 'above') or
+ * at most it ('below'), checked on the rounded hex: its CIELAB hue kept and its chroma as high as sRGB allows at that lightness (clamped to
+ * the gamut, not scaled), so a vivid color lightened far loses chroma. The color itself when it already is there; undefined when it is not
+ * an opaque color.
+ */
+export function shadeToLuminance(color: string, luminance: number, side: 'above' | 'below'): string | undefined {
+  const channels = opaqueChannels(color);
+  if (!channels) return undefined;
+  const meets = (hex: string) => { const value = (colorContrast(hex, '#000000') ?? 1) * .05 - .05; return side === 'above' ? value >= luminance : value <= luminance; };
+  const start = hexOfChannels(channels);
+  if (meets(start)) return start;
+  const [l, a, b] = labOf(channels);
+  for (let step = 1; step <= 400; step++) {
+    const target = side === 'above' ? l + step / 4 : l - step / 4;
+    if (target < 0 || target > 100) break;
+    const candidate = labWithLightness(target, a, b);
+    if (meets(candidate)) return candidate;
+  }
+  return side === 'above' ? '#FFFFFF' : '#000000';
+}
+
 /** CIE76 difference of two opaque #RRGGBB colors (0 when either is not opaque). */
 function labDifference(a: Lab, b: Lab): number { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }
 
@@ -874,6 +1119,12 @@ export interface ChartPaletteOptions {
    * Ordinary data then reads in soft colors and the full-strength color is left for emphasis (Few). An authored color is never softened.
    */
   soften?: boolean;
+  /**
+   * FR-20: draw the series `legible` does not list (the authored `chart.colors` entries) exactly as written, whatever their contrast against
+   * `fill` (the chart's `colorContrast: as-written`, the default); the series from the scheme are placed around them. Without it an authored
+   * color is drawn lighter or darker until it reaches 3:1 (`colorContrast: adjust`, OPF 0.37's behavior). Needs `legible`.
+   */
+  asWritten?: boolean;
 }
 
 /** Series colors for a chart drawn on `fill`: the palette in order, each color adjusted for contrast
@@ -916,13 +1167,15 @@ export function chartPaletteForFill(fill: string, palette: readonly string[], op
   const darkFill = opaqueFill && isDarkColor(fill), surface = normalizeHexColor(fill)!;
   const legibleAt = (index: number) => darkFill && options.legible?.[index] === true && opaqueChannels(palette[index]!) !== undefined;
   const floorOf = (index: number) => legibleAt(index) ? CHART_DARK_SERIES_MIN_CONTRAST : 3;
+  // FR-20: an authored color is kept as written (colorContrast: as-written).
+  const writtenAt = (index: number) => options.asWritten === true && options.legible !== undefined && options.legible[index] !== true;
   // Series 1 is lifted first and kept; the other series are placed around it.
   if (legibleAt(0)) palette = [legible(normalizeHexColor(palette[0])!, surface, CHART_DARK_SERIES_MIN_CONTRAST), ...palette.slice(1)];
   // LH-55: series 2 keeps a lightness step of 20 from series 1 when both are the scheme's, so the first two series never read as one blue.
   const leadPair = legibleAt(0) && legibleAt(1);
   const isLeadPair = (a: number, b: number) => leadPair && Math.min(a, b) === 0 && Math.max(a, b) === 1;
   const preferredLab = palette.map(color => { const channels = opaqueChannels(color); return channels ? labOf(channels) : undefined; });
-  const adjusted = palette.map((color, index) => legibleAt(index) ? legible(normalizeHexColor(color)!, surface, CHART_DARK_SERIES_MIN_CONTRAST) : chartColorForFill(fill, color));
+  const adjusted = palette.map((color, index) => writtenAt(index) ? color : legibleAt(index) ? legible(normalizeHexColor(color)!, surface, CHART_DARK_SERIES_MIN_CONTRAST) : chartColorForFill(fill, color));
   const adjustedLab = adjusted.map(color => { const channels = opaqueChannels(color); return channels ? labOf(channels) : undefined; });
   // Colors the surface keeps stay put; only the ones it moves are placed again (and series 2 when it sits too close to series 1).
   const kept = palette.map((color, index) => opaqueFill && preferredLab[index] !== undefined && adjusted[index] === color
@@ -1120,7 +1373,7 @@ export function softenChartPalette(fill: string, palette: readonly string[], opt
  * drawn at full strength: the PPTX export writes a softened scheme accent as `<a:schemeClr val="accentN"><a:lumMod/><a:lumOff/></a:schemeClr>`.
  */
 export function chartSoftColors(fill: string, palette: readonly string[], options: ChartPaletteOptions = {}): (ChartSoftColor | undefined)[] {
-  const placed = chartPaletteForFill(fill, palette, { legible: options.legible });
+  const placed = chartPaletteForFill(fill, palette, { legible: options.legible, ...(options.asWritten ? { asWritten: true } : {}) });
   const dark = colorContrast(fill, fill) !== undefined && isDarkColor(fill);
   const legibleAt = (index: number) => dark && options.legible?.[index] === true && opaqueChannels(palette[index]!) !== undefined;
   return softTransforms(fill, placed, { legible: options.legible, floor: index => legibleAt(index) ? CHART_DARK_SERIES_MIN_CONTRAST : 3, lead: legibleAt(0) && legibleAt(1) });
@@ -1194,20 +1447,52 @@ export interface ChartColorContext {
 }
 
 /**
- * The opaque #RRGGBB color of each `chart.colors` entry (a hex color, a color-scheme slot or role, or a `var:<id>` variable), in
- * order; undefined for an entry that is not a string or cannot be resolved (an unknown variable, a name that is not a color). Alpha is
- * dropped. `colors` that is not an array resolves to an empty list.
+ * The #RRGGBB color of each `chart.colors` entry (a hex color, a color-scheme slot or role, or a `var:<id>` variable), in order;
+ * undefined for an entry that is not a string or cannot be resolved (an unknown variable, a name that is not a color). FR-20 (E5): an
+ * alpha byte is kept (#RRGGBBAA): '#FFFFFF00' is an invisible series, which no surface adjustment touches (a color with alpha has no
+ * contrast of its own). `colors` that is not an array resolves to an empty list.
  */
 export function resolveChartColors(colors: unknown, colorScheme: Record<string, unknown> = {}, context: ChartColorContext = {}): (string | undefined)[] {
   if (!Array.isArray(colors)) return [];
   return colors.map(entry => {
     // SH-02: the lighter or darker form of a ColorRef resolves its base and applies its transform.
     const transform = colorTransform(entry);
-    if (transform) { const base = resolveChartColors([transform.color], colorScheme, context)[0]; return base === undefined ? undefined : normalizeHexColor(applyColorTransform(base, transform)); }
+    if (transform) { const base = resolveChartColors([transform.color], colorScheme, context)[0]; return base === undefined ? undefined : keepAlpha(applyColorTransform(base, transform)); }
     if (typeof entry !== 'string') return undefined;
+    // A literal with alpha keeps it (resolveColorRef reads a literal as opaque).
+    if (/^#[0-9a-f]{8}$/i.test(entry.trim())) return entry.trim().toUpperCase();
     const resolved = resolveColorRef(entry.trim(), { colorScheme, roles: context.roles, variables: context.variables, fallback: '' });
-    return normalizeHexColor(resolved);
+    return keepAlpha(resolved);
   });
+}
+
+/**
+ * FR-20 (E5): how many bars of a funnel take their own `chart.colors` entry: the number of entries when there are two or more (bar i
+ * takes entry i; the bars past the last entry keep the first color, the funnel's one color), else 0 (every bar in the first color, as
+ * without colors). Both engines read it.
+ */
+export function funnelPointColorCount(chart: unknown): number {
+  const colors = chart !== null && typeof chart === 'object' ? (chart as { colors?: unknown }).colors : undefined;
+  return Array.isArray(colors) && colors.length > 1 ? colors.length : 0;
+}
+
+/**
+ * FR-20: whether a chart draws its authored colors (`chart.colors`, `highlight.color`) as written (`colorContrast: as-written`, the
+ * default): true unless `colorContrast` is `adjust`, which draws such a color lighter or darker until it has 3:1 against the background.
+ */
+export function chartColorsAsWritten(chart: unknown): boolean {
+  return !(chart !== null && typeof chart === 'object' && (chart as { colorContrast?: unknown }).colorContrast === 'adjust');
+}
+
+/**
+ * FR-20: a chart's authored highlight colors, resolved like `chart.colors` entries (#RRGGBB; undefined for one that is absent or does not
+ * resolve), and whether the accent is adjusted to 3:1 (`colorContrast: adjust`). Pass the result to {@link chartHighlightColors}.
+ */
+export function chartHighlightAuthored(chart: unknown, colorScheme: Record<string, unknown> = {}, context: ChartColorContext = {}): { color?: string; mutedColor?: string; adjust: boolean } {
+  const highlight = chart !== null && typeof chart === 'object' ? (chart as { highlight?: unknown }).highlight : undefined;
+  const record = highlight !== null && typeof highlight === 'object' && !Array.isArray(highlight) ? highlight as { color?: unknown; mutedColor?: unknown } : {};
+  const [color, mutedColor] = resolveChartColors([record.color ?? null, record.mutedColor ?? null], colorScheme, context);
+  return { ...(color ? { color } : {}), ...(mutedColor ? { mutedColor } : {}), adjust: !chartColorsAsWritten(chart) };
 }
 
 // --------------------------------------------------------------- chart highlight (FA-14)
@@ -1351,10 +1636,18 @@ function chartContextFloor(from: readonly number[], to: readonly number[], fill:
  * Pure arithmetic on opaque colors: the preview and the PPTX export both call it with the chart panel, the primary and the label
  * color, so they draw and write the same two colors. An unresolved color is replaced by white (surface), the surface's own
  * best contrast partner (text) or black (primary).
+ *
+ * FR-20: `authored` carries the resolved `highlight.color` and `highlight.mutedColor` (#RRGGBB, or #RRGGBBAA with alpha, which is kept as
+ * a `chart.colors` entry keeps it). An authored accent is returned as written unless `adjust` (the chart's `colorContrast: adjust`) asks
+ * for 3:1, and a translucent one is never shaded; an authored muted color is always returned as written.
  */
-export function chartHighlightColors(surface: string, primary: string, text: string): { accent: string; muted: string } {
+export function chartHighlightColors(surface: string, primary: string, text: string, authored: { color?: string; mutedColor?: string; adjust?: boolean } = {}): { accent: string; muted: string } {
   const fill = normalizeHexColor(surface) ?? '#FFFFFF';
-  const accent = chartColorForFill(fill, normalizeHexColor(primary) ?? '#000000');
+  const asWritten = (value: unknown) => (typeof value === 'string' && /^#[0-9a-f]{8}$/i.test(value.trim()) ? value.trim().toUpperCase() : normalizeHexColor(value));
+  const written = asWritten(authored.color);
+  const accent = written && (!authored.adjust || written.length === 9) ? written : chartColorForFill(fill, written ?? normalizeHexColor(primary) ?? '#000000');
+  const mutedWritten = asWritten(authored.mutedColor);
+  if (mutedWritten) return { accent, muted: mutedWritten };
   const ink = normalizeHexColor(text) ?? textColorForFill(fill, '#000000');
   const from = opaqueChannels(fill)!, to = opaqueChannels(ink)!;
   let muted = mixChannels(from, to, CHART_HIGHLIGHT_MUTED_MIX);

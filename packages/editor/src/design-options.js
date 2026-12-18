@@ -6,7 +6,7 @@
 import { getValueAtPath, opfPathToJsonPointer } from "./index.js";
 import { checkedDocument, designPatches, fail, same } from "./edit-helpers.js";
 import { LOGO_SHAPES, listBuiltinVariables } from "@openpresentation/opf";
-import { isTitleRule, resolveLogo } from "@openpresentation/opf/composition";
+import { resolveLogo } from "@openpresentation/opf/composition";
 import { checkFormat } from "./checks.js";
 
 // RR-71 (OPF 0.18): logos live on the organization. `organization.logo` is one image for every shape, or up to four shapes
@@ -58,27 +58,40 @@ function checkZoneField(key, value) {
 }
 
 const ENUMS = Object.freeze({
-  titleAlignment: ["start", "center", "end"],
-  titlePosition: ["top", "start"],
-  contentAlignment: ["start", "center", "end"],
+  "title.align": ["start", "center", "end"],
+  "title.position": ["top", "start"],
+  "opener.title.align": ["start", "center", "end"],
+  "subtitle.align": ["start", "center", "end"],
+  align: ["start", "center", "end"],
   listBullet: ["character", "image", "none"],
   imageFit: ["cover", "contain", "stretch", "auto"],
+  surface: ["card", "none"],
 });
-// FR-18: the words of a title rule; the option also takes the object form { position, length, thickness, color, gap }.
-export const TITLE_RULES = Object.freeze(["above", "below", "none"]);
+
+/** FR-19, OPF 0.38: a style object's fontSize is "auto" or a number of points up to PowerPoint's largest run size. */
+const TITLE_SIZE_KEYWORDS = Object.freeze(["auto"]);
+const TITLE_SIZE_MAX = 4000;
 
 /**
- * Descriptors for every design option, in the order a panel shows them. `type` is "enum", "boolean",
- * "rule" (`design.titleRule`: one of `values` or the object form), "font", "logo" (`design.logo`: a logo reference or false) or "watermark"; `scopes` says whether
+ * Descriptors for every design option, in the order a panel shows them. `type` is "enum", "boolean", "size" (a style object's
+ * `fontSize`: a keyword of `values` or a number of points up to `max`),
+ * OPF 0.38: an option whose id has a dot (`title.align`, `opener.title.fontSize`) is one field of a style object (design.title,
+ * design.subtitle, design.opener.title for the title of a slide whose layout record is an opener); setting it writes only that field,
+ * and removing the last field removes each object it empties.
+ * "font", "logo" (`design.logo`: a logo reference or false) or "watermark"; `scopes` says whether
  * the option applies to the deck, one slide, or both.
  */
 export const DESIGN_OPTIONS = Object.freeze([
-  { id: "titleAlignment", label: "Title alignment", type: "enum", values: ENUMS.titleAlignment, scopes: ["deck", "slide"], path: "design.titleAlignment" },
-  { id: "titleRule", label: "Title rule", type: "rule", values: TITLE_RULES, scopes: ["deck", "slide"], path: "design.titleRule" },
-  { id: "titlePosition", label: "Title position", type: "enum", values: ENUMS.titlePosition, scopes: ["deck", "slide"], path: "design.titlePosition" },
-  { id: "contentAlignment", label: "Content alignment", type: "enum", values: ENUMS.contentAlignment, scopes: ["deck", "slide"], path: "design.contentAlignment" },
+  { id: "title.align", label: "Title alignment", type: "enum", values: ENUMS["title.align"], scopes: ["deck", "slide"], path: "design.title.align" },
+  { id: "title.position", label: "Title position", type: "enum", values: ENUMS["title.position"], scopes: ["deck", "slide"], path: "design.title.position" },
+  { id: "title.fontSize", label: "Title size", type: "size", values: TITLE_SIZE_KEYWORDS, max: TITLE_SIZE_MAX, scopes: ["deck", "slide"], path: "design.title.fontSize" },
+  { id: "opener.title.align", label: "Opener title alignment", type: "enum", values: ENUMS["opener.title.align"], scopes: ["deck", "slide"], path: "design.opener.title.align" },
+  { id: "opener.title.fontSize", label: "Opener title size", type: "size", values: TITLE_SIZE_KEYWORDS, max: TITLE_SIZE_MAX, scopes: ["deck", "slide"], path: "design.opener.title.fontSize" },
+  { id: "subtitle.align", label: "Subtitle alignment", type: "enum", values: ENUMS["subtitle.align"], scopes: ["deck", "slide"], path: "design.subtitle.align" },
+  { id: "subtitle.fontSize", label: "Subtitle size", type: "size", values: TITLE_SIZE_KEYWORDS, max: TITLE_SIZE_MAX, scopes: ["deck", "slide"], path: "design.subtitle.fontSize" },
+  { id: "align", label: "Text alignment", type: "enum", values: ENUMS.align, scopes: ["deck", "slide"], path: "design.align" },
   { id: "listBullet", label: "List bullets", type: "enum", values: ENUMS.listBullet, scopes: ["deck", "slide"], path: "design.listBullet" },
-  { id: "contentBox", label: "Content box", type: "boolean", scopes: ["deck", "slide"], path: "design.contentBox" },
+  { id: "surface", label: "Content surface", type: "enum", values: ENUMS.surface, scopes: ["deck", "slide"], path: "design.surface" },
   { id: "imageFit", label: "Image fit", type: "enum", values: ENUMS.imageFit, scopes: ["deck", "slide"], path: "design.imageFit" },
   { id: "accentFont", label: "Accent font", type: "font", scopes: ["deck", "slide"], path: "design.fontScheme.accent" },
   { id: "logo", label: "Logo", type: "logo", scopes: ["deck", "slide"], path: "design.logo" },
@@ -223,8 +236,38 @@ export function designWarnings(presentation, slideIndex = 0) {
   return warnings;
 }
 
+/** A design key, or a style object's field (`title.align`), as the path of its segments under `design`. */
+const fieldPath = (key) => key.split(".");
+const designValue = (design, key) => fieldPath(key).reduce((value, segment) => (isObject(value) ? value[segment] : undefined), design);
 function shadowed(presentation, keys) {
-  return (presentation.slides ?? []).flatMap((slide, index) => (keys.some((key) => slide?.design?.[key] !== undefined) ? [index] : []));
+  return (presentation.slides ?? []).flatMap((slide, index) => (keys.some((key) => designValue(slide?.design, key) !== undefined) ? [index] : []));
+}
+/** OPF 0.38: the object at `segments` with its last segment set to `value` (removed for null); each object it empties is dropped. */
+function withField(object, segments, value) {
+  const next = isObject(object) ? { ...object } : {};
+  const [head, ...rest] = segments;
+  const child = rest.length ? withField(next[head], rest, value) : value;
+  if (child === null || child === undefined) delete next[head];
+  else next[head] = child;
+  return Object.keys(next).length ? next : undefined;
+}
+/** OPF 0.38: the entries that set or clear one field of a style object: the whole top object, with the field changed (null when it empties). */
+function styleEntries(presentation, base, option, value) {
+  const [owner, ...rest] = fieldPath(option);
+  const current = ownDesign(presentation, base)[owner];
+  const next = withField(current, rest, value);
+  return { [owner]: next ?? (isObject(current) ? null : undefined) };
+}
+/** The path under a slide's design that removes one style field: the field, or the outermost object that holds only it. */
+function removalPath(design, key) {
+  const segments = fieldPath(key);
+  let cut = segments.length;
+  for (let index = segments.length - 1; index >= 1; index--) {
+    const parent = designValue(design, segments.slice(0, index).join("."));
+    if (isObject(parent) && Object.keys(parent).length === 1) cut = index;
+    else break;
+  }
+  return segments.slice(0, cut);
 }
 
 function finish(presentation, patches, extra) {
@@ -316,10 +359,11 @@ export function prepareDesignOption(presentation, option, value, options = {}) {
   let entries;
   if (descriptor.type === "enum") {
     if (value !== null && !ENUMS[option].includes(value)) throw fail("invalid-design-value", `${descriptor.label} is one of ${ENUMS[option].join(", ")}.`, { option, value });
-    entries = { [option]: value };
-  } else if (descriptor.type === "rule") {
-    if (value !== null && !isTitleRule(value)) throw fail("invalid-design-value", `${descriptor.label} is one of ${TITLE_RULES.join(", ")} or { position, length, thickness, color, gap }.`, { option, value });
-    entries = { [option]: value };
+    entries = option.includes(".") ? styleEntries(presentation, base, option, value) : { [option]: value };
+  } else if (descriptor.type === "size") {
+    if (value !== null && !TITLE_SIZE_KEYWORDS.includes(value) && !(typeof value === "number" && Number.isFinite(value) && value > 0 && value <= TITLE_SIZE_MAX))
+      throw fail("invalid-design-value", `${descriptor.label} is ${TITLE_SIZE_KEYWORDS.join(" or ")}, or a number of points above 0 and at most ${TITLE_SIZE_MAX}.`, { option, value });
+    entries = styleEntries(presentation, base, option, value);
   } else if (descriptor.type === "boolean") {
     if (value !== null && typeof value !== "boolean") throw fail("invalid-design-value", `${descriptor.label} is true or false.`, { option, value });
     entries = { [option]: value };
@@ -331,7 +375,7 @@ export function prepareDesignOption(presentation, option, value, options = {}) {
     const existing = ownDesign(presentation, base).watermark;
     entries = { watermark: mergedWatermark(existing, value) };
   }
-  const keys = Object.keys(entries);
+  const keys = option.includes(".") ? [option] : Object.keys(entries);
   const patches = designPatches(presentation, base, entries);
 
   let shadowedSlides = [];
@@ -340,7 +384,10 @@ export function prepareDesignOption(presentation, option, value, options = {}) {
     if (options.clearSlideOverrides) {
       for (const index of shadowedSlides)
         for (const key of keys)
-          if (presentation.slides[index].design?.[key] !== undefined) patches.push({ op: "remove", path: opfPathToJsonPointer(["slides", String(index), "design", key]) });
+          if (designValue(presentation.slides[index].design, key) !== undefined) {
+            // A style object's field: the field, or the outermost object it is the only field of.
+            patches.push({ op: "remove", path: opfPathToJsonPointer(["slides", String(index), "design", ...removalPath(presentation.slides[index].design, key)]) });
+          }
       shadowedSlides = [];
     }
   }
@@ -376,7 +423,7 @@ export function getDesignOption(presentation, option, options = {}) {
   if (!descriptor) throw fail("unknown-design-option", `Unknown design option: ${option}.`, { option });
   const key = descriptor.type === "font" ? "fontScheme" : option;
   const pick = (design) => {
-    const value = design?.[key];
+    const value = designValue(design, key);
     return descriptor.type === "font" ? (isObject(value) ? value.accent : undefined) : value;
   };
   const slideValue = options.slideIndex === undefined ? undefined : pick(presentation.slides?.[options.slideIndex]?.design);
@@ -594,4 +641,60 @@ export function headerFooterState(presentation, which, options = {}) {
   const own = options.slideIndex === undefined ? presentation.design?.[which] : presentation.slides?.[options.slideIndex]?.design?.[which];
   const inherited = options.slideIndex !== undefined && own === undefined && presentation.design?.[which] !== undefined;
   return { own: own !== undefined, inherited, hidden: (own !== undefined ? own : options.slideIndex !== undefined ? presentation.design?.[which] : undefined) === false };
+}
+
+// --- FR-14: the surface of a block, group or layout region ----------------------------------------------------------
+
+/** The surface presets a control offers (OPF 0.38 `surface`): a SurfaceStyle object is authored in the source and kept as it is. */
+export const SURFACE_PRESETS = Object.freeze(["card", "emphasis", "none"]);
+const dotted = (path) => (Array.isArray(path) ? path.map(String) : String(path).split(".").filter(Boolean));
+/**
+ * Where a layout region's `surface` is written for a slide: the region of that name in the deck's own copy of the slide's layout record
+ * (`catalogs.<catalog>.layouts.<id>`, nested regions walked), as a dotted path; `undefined` when the slide has no layout, the record is
+ * not in the document (a package's record is changed by embedding it first) or has no region of that name.
+ */
+export function regionSurfacePath(presentation, slideIndex, region) {
+  const reference = presentation?.slides?.[slideIndex]?.layout;
+  if (typeof reference !== "string" || typeof region !== "string" || !isObject(presentation.catalogs)) return undefined;
+  const [named, id] = reference.includes(":") ? reference.split(":", 2) : [undefined, reference];
+  for (const [catalog, records] of Object.entries(presentation.catalogs)) {
+    if ((named !== undefined && catalog !== named) || !isObject(records?.layouts?.[id])) continue;
+    const walk = (regions, base) => {
+      if (!Array.isArray(regions)) return undefined;
+      for (const [index, entry] of regions.entries()) {
+        if (!isObject(entry)) continue;
+        if (entry.name === region) return [...base, String(index)];
+        const inner = walk(entry.regions, [...base, String(index), "regions"]);
+        if (inner) return inner;
+      }
+      return undefined;
+    };
+    const found = walk(records.layouts[id].regions, ["catalogs", catalog, "layouts", id, "regions"]);
+    if (found) return found.join(".");
+  }
+  return undefined;
+}
+/** The `surface` a block, group or region at `path` sets (a preset name or a SurfaceStyle object), or undefined. */
+export function getSurface(presentation, path) {
+  const host = getValueAtPath(presentation, dotted(path));
+  return isObject(host) && host.surface !== undefined ? structuredClone(host.surface) : undefined;
+}
+/**
+ * The patch that sets the `surface` of the block, group or region at `path` to a preset (`card`, `emphasis`, `none`) or a SurfaceStyle
+ * object, or removes it (`null`), so the design's surface and the automatic rules apply again.
+ */
+export function prepareSurface(presentation, path, value) {
+  const segments = dotted(path), host = getValueAtPath(presentation, segments);
+  if (!isObject(host)) throw fail("invalid-path", "Choose a block, group or layout region to give a surface.", { path });
+  if (value !== null && !SURFACE_PRESETS.includes(value) && !isObject(value)) throw fail("invalid-design-value", `A surface is ${SURFACE_PRESETS.join(", ")} or a surface object.`, { path, value });
+  const at = opfPathToJsonPointer([...segments, "surface"]), present = Object.hasOwn(host, "surface");
+  const patches = value === null ? (present ? [{ op: "remove", path: at }] : []) : !present ? [{ op: "add", path: at, value: structuredClone(value) }] : same(host.surface, value) ? [] : [{ op: "replace", path: at, value: structuredClone(value) }];
+  return finish(presentation, patches, { option: "surface", scope: segments[0] === "catalogs" ? "deck" : "slide", shadowed: [] });
+}
+/** Set or clear a block's, group's or region's surface (see {@link prepareSurface}) as a single undoable transaction. */
+export function setSurface(editor, path, value, options = {}) {
+  checkEditor(editor);
+  const { meta, ...rest } = options;
+  void rest;
+  return apply(editor, prepareSurface(editor.presentation, path, value), meta);
 }

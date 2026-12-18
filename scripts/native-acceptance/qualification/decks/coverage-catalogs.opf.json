@@ -272,7 +272,7 @@
             "Numbers"
           ],
           "design": {
-            "contentAlignment": "center"
+            "align": "center"
           },
           "direction": "column",
           "regions": [
@@ -287,7 +287,9 @@
               ],
               "role": "primary",
               "flow": "grid",
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             },
             {
               "name": "aside",
@@ -316,7 +318,7 @@
             "Numbers"
           ],
           "design": {
-            "contentAlignment": "center"
+            "align": "center"
           },
           "direction": "column",
           "regions": [
@@ -331,7 +333,9 @@
               ],
               "role": "primary",
               "flow": "grid",
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             },
             {
               "name": "note",

@@ -3,6 +3,8 @@
 //   `<set>:<name>`  an icon of a set (a catalog's `iconSets` record, such as the gallery's `lucide` or `tabler`);
 //   `<name>`        a deck-local icon from the document's `icons` map (an author's or an LLM's SVG, written once and reused);
 //   a source        `asset:<id>`, `./file.svg`, `https://…` or a `data:image/svg+xml` URI: an SVG file, as pictures accept.
+//   a logo          `var:organization.logo.icon` (FR-16, a slide's heading mark only): an organization's SVG logo, its onLight or onDark
+//                   file chosen for the slide's background.
 //
 // Catalog-free and edge-safe: this module reads the document and the catalogs a host registers, never bundled data. A host
 // registers a set as its record or as a function that loads it (the gallery loads each set on first use), and `ensureIcons`
@@ -12,6 +14,7 @@
 // color (a monochrome icon: one paint, or `currentColor`) is a picture with its own colors.
 import { applyLuminance, colorContrast, normalizeHexColor, readableSchemeColor, type ResolvedColorRoles } from './color.js';
 import { gridCells } from './grid-cells.js';
+import { parseLogoName, resolveOrganizationLogo } from './logos.js';
 
 /** The viewBox every resolved icon is drawn in (its larger side is scaled to fit, centered). */
 export const ICON_VIEWBOX = 24;
@@ -19,20 +22,27 @@ export const ICON_VIEWBOX = 24;
 export const ICON_SVG_LIMIT = 200_000;
 /** A set id, an icon name and a deck-local icon name. */
 export const ICON_SET_PATTERN = /^[a-z][a-z0-9-]*$/, ICON_NAME_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
+/** Set ids the schema reserves: `var:` is a variable (an organization logo) and `asset:` an SVG source, never a set. */
+const RESERVED_ICON_SETS: ReadonlySet<string> = new Set(['var', 'asset']);
 const SOURCE_PATTERN = /^(?:asset:|https:\/\/|data:|\.\/|\.\.\/)/;
+/** FR-16: an organization logo reference (`var:organization.logo.icon`, `var:organization.beta.logo`), which a slide's heading mark accepts. */
+const LOGO_PATTERN = /^var:organization(?:\.[A-Za-z0-9_-]+)?\.logo(?:\.(?:full|stacked|icon|wordmark))?$/;
+/** A raster file or data URI: an icon draws SVG only. */
+const RASTER_PATTERN = /^data:image\/(?!svg)|\.(?:png|jpe?g|gif|webp|avif|bmp|tiff?)(?:[?#]|$)/i;
 
 /** An icon reference as written: a set's icon, a deck-local icon or an SVG source. */
-export type IconReference = { kind: 'set'; set: string; name: string } | { kind: 'deck'; name: string } | { kind: 'source'; src: string };
+export type IconReference = { kind: 'set'; set: string; name: string } | { kind: 'deck'; name: string } | { kind: 'source'; src: string } | { kind: 'logo'; name: string };
 
 /** Parse an `icon` value; undefined when it is none of the three forms. */
 export function parseIconReference(value: unknown): IconReference | undefined {
   if (typeof value !== 'string') return undefined;
   const text = value.trim();
   if (SOURCE_PATTERN.test(text)) return { kind: 'source', src: text };
+  if (LOGO_PATTERN.test(text)) return { kind: 'logo', name: text };
   const colon = text.indexOf(':');
   if (colon > 0) {
     const set = text.slice(0, colon), name = text.slice(colon + 1);
-    return ICON_SET_PATTERN.test(set) && ICON_NAME_PATTERN.test(name) ? { kind: 'set', set, name } : undefined;
+    return ICON_SET_PATTERN.test(set) && !RESERVED_ICON_SETS.has(set) && ICON_NAME_PATTERN.test(name) ? { kind: 'set', set, name } : undefined;
   }
   return ICON_SET_PATTERN.test(text) ? { kind: 'deck', name: text } : undefined;
 }
@@ -441,7 +451,10 @@ function embeddedSets(document: unknown): Map<string, IconSetRecord> {
   return sets;
 }
 
-/** Every `icon` value of a document (or a slide), with its dotted path: list entries, metrics and groups at any depth. */
+/**
+ * Every `icon` value of a document (or a slide), with its dotted path: list entries, metrics, groups and shape blocks at any depth, and
+ * FR-12's overlay shapes (`shapes.N.icon`).
+ */
 export function documentIcons(input: unknown): { path: string; value: unknown }[] {
   const found: { path: string; value: unknown }[] = [];
   const payload = (value: unknown, path: string, depth: number) => {
@@ -454,6 +467,37 @@ export function documentIcons(input: unknown): { path: string; value: unknown }[
   // A slide holds root payload fields (items, metric) or blocks, as a group does; a block placed in a cell of its grid is one of them.
   // composeSlide's own view of such a slide keeps each cell under its cell word (`start`, `center+end`, ...), each a payload of its
   // own: their icons are loaded, drawn and reported as any block's.
+  const slide = (value: unknown, path: string) => {
+    payload(value, path, 0);
+    if (isRec(value) && Array.isArray(value.shapes)) value.shapes.forEach((shape, index) => { if (isRec(shape) && shape.icon !== undefined) found.push({ path: `${path}.shapes.${index}.icon`, value: shape.icon }); });
+    if (isRec(value)) for (const key of gridCells) payload(value[key], `${path}.${key}`, 1);
+  };
+  if (isRec(input) && Array.isArray(input.slides)) input.slides.forEach((value, index) => { slide(value, `slides.${index}`); });
+  else slide(input, 'slide');
+  return found;
+}
+
+/**
+ * FR-12: the `chip` of a list, a metric block or a group (at any depth, a block in a cell of a slide's grid too) with no `icon` under it,
+ * by dotted path: nothing is drawn with it (finding opf/chip-unused). A chip on another kind of block is a format error instead, an
+ * entry's or a metric's own `chip` needs its `icon` (the schema), and design.chip is a default, which may style nothing on a slide.
+ */
+export function unusedChips(input: unknown): string[] {
+  const found: string[] = [];
+  // A shape block's icon takes no chip (`iconColor`): a preset with no `image`, or a custom `path`, and no group (isShapeBlock).
+  const shapeBlock = (value: Record<string, unknown>) => !Array.isArray(value.blocks) && value.image === undefined && (value.type === 'shape' || typeof value.shape === 'string' || value.path !== undefined);
+  const hasIcon = (value: unknown, depth: number): boolean => {
+    if (!isRec(value) || depth > 40) return false;
+    if ((value.icon !== undefined && !shapeBlock(value)) || (isRec(value.metric) && value.metric.icon !== undefined)) return true;
+    for (const key of ['items', 'bullets']) { const entries = value[key]; if (Array.isArray(entries) && entries.some(entry => isRec(entry) && entry.icon !== undefined)) return true; }
+    return Array.isArray(value.blocks) && value.blocks.some(block => hasIcon(block, depth + 1));
+  };
+  const payload = (value: unknown, path: string, depth: number) => {
+    if (!isRec(value) || depth > 40) return;
+    const holds = ['items', 'bullets', 'metric', 'blocks'].some(key => value[key] !== undefined);
+    if (depth > 0 && value.chip !== undefined && holds && !hasIcon(value, depth)) found.push(`${path}.chip`);
+    if (Array.isArray(value.blocks)) value.blocks.forEach((block, index) => { payload(block, `${path}.blocks.${index}`, depth + 1); });
+  };
   const slide = (value: unknown, path: string) => {
     payload(value, path, 0);
     if (isRec(value)) for (const key of gridCells) payload(value[key], `${path}.${key}`, 1);
@@ -517,6 +561,8 @@ export function nearIconNames(name: string, names: Iterable<string>, limit = 5, 
 export interface IconOptions {
   /** The catalogs the host registered: their `iconSets` (records or loaders) are where `<set>:<name>` resolves after the document's own. */
   catalogs?: readonly unknown[];
+  /** FR-16: whether the slide's background is dark, for a logo reference: its `onDark` file first, else `onLight`. */
+  darkBackground?: boolean;
 }
 
 /**
@@ -530,6 +576,7 @@ export function resolveIcon(document: unknown, value: unknown, options: IconOpti
   const reference = parseIconReference(value);
   if (!reference) return { ok: false, code: 'icon-invalid', message: `${JSON.stringify(value)} is not an icon: write "<set>:<name>" (such as "lucide:truck"), a name from the document's icons, or an SVG source ("asset:<id>", "./icon.svg").` };
   const written = String(value).trim();
+  if (reference.kind === 'logo') return resolveLogoIcon(document, written, options.darkBackground === true);
   if (reference.kind === 'set') {
     const embedded = embeddedSets(document).get(reference.set), registered = registeredSets(options.catalogs).get(reference.set);
     const set = embedded && Object.hasOwn(embedded.icons, reference.name) ? embedded : isRec(registered) ? registered as IconSetRecord : loadedSets().get(reference.set) ?? embedded;
@@ -577,6 +624,24 @@ function fromSvg(svg: string, written: string, kind: 'deck' | 'source', name: st
   if (!read.ok) return { ok: false, code: 'icon-invalid', message: read.message };
   return { ok: true, icon: { reference: written, kind, name, ...(read.parts ? { parts: read.parts } : { picture: read.picture! }) } };
 }
+/** The file of an organization logo reference for one background, as a source string; a message when it has none. */
+function logoSource(document: unknown, written: string, onDark: boolean): { src: string } | { message: string } {
+  const parsed = parseLogoName(written, document);
+  if (!parsed) return { message: `${written} is not an organization logo reference such as "var:organization.logo.icon".` };
+  if ('error' in parsed) return { message: parsed.error };
+  const result = resolveOrganizationLogo(document, parsed, { onDark });
+  if (!result.ok) return { message: result.message };
+  const source = result.logo.source, src = typeof source === 'string' ? source : isRec(source) && typeof source.src === 'string' ? source.src : '';
+  return src.trim() ? { src: src.trim() } : { message: `${written} has no file.` };
+}
+/** FR-16: an organization's logo as a heading mark: its SVG file for the slide's background, drawn as any SVG icon is. */
+function resolveLogoIcon(document: unknown, written: string, onDark: boolean): IconResolution {
+  const found = logoSource(document, written, onDark);
+  if ('message' in found) return { ok: false, code: 'icon-unknown', message: found.message };
+  const file = sourceOf(document, found.src) ?? found.src;
+  if (RASTER_PATTERN.test(file)) return { ok: false, code: 'icon-invalid', message: `The logo ${written} is the raster image ${found.src}; a heading mark draws an SVG logo.` };
+  return resolveSource(document, found.src, written, written);
+}
 function resolveSource(document: unknown, src: string, written: string, name: string): IconResolution {
   const source = sourceOf(document, src);
   if (source === undefined) return { ok: false, code: 'icon-unknown', message: `The asset ${src.slice(6)} the icon names is not in the document's assets.` };
@@ -608,6 +673,12 @@ function pendingIcons(document: unknown, options: IconOptions): { sets: Map<stri
     }
     else if (reference?.kind === 'source') { const source = sourceOf(document, reference.src); if (source && !source.startsWith('data:') && !sourceTexts().has(source)) sources.add(source); }
     else if (reference?.kind === 'deck') { const local = deckIcon(document, reference.name); if (typeof local === 'string' && !local.trim().startsWith('<')) visit(local); }
+    // FR-16: a logo's file for each background, since the slide's background picks one of them.
+    else if (reference?.kind === 'logo') for (const onDark of [false, true]) {
+      const found = logoSource(document, reference.name, onDark);
+      const source = 'src' in found ? sourceOf(document, found.src) : undefined;
+      if (source && !source.startsWith('data:') && !RASTER_PATTERN.test(source) && !sourceTexts().has(source)) sources.add(source);
+    }
   };
   for (const { value } of documentIcons(document)) visit(value);
   return { sets, sources: [...sources] };
@@ -667,6 +738,7 @@ export async function ensureIcons(document: unknown, options: IconOptions & { re
 /** The finding an icon value gets in validation, or undefined when it resolves (or waits on a load the host has not made). */
 export function iconIssue(document: unknown, value: unknown, options: IconOptions = {}): Extract<IconResolution, { ok: false }> | undefined {
   const resolution = resolveIcon(document, value, options);
+  if (!resolution.ok && resolution.code === 'icon-unknown' && parseIconReference(value)?.kind === 'logo') return undefined;
   return resolution.ok || resolution.code === 'icon-unloaded' ? undefined : resolution;
 }
 
@@ -710,8 +782,12 @@ export function embedIcons(document: unknown, options: IconOptions = {}): { docu
 // ------------------------------------------------------------------------------------------------------------------------------
 // Colors
 
-/** The color of an icon's chip or glyph: the slide's primary with a DrawingML luminance transform, or a scheme slot. */
-export interface IconPaint { hex: string; role: 'primary' | 'bg1' | 'tx1'; lumMod?: number; lumOff?: number }
+/**
+ * The color of an icon's chip or glyph: the slide's primary with a DrawingML luminance transform, or a scheme slot. FR-12: `ref`, a
+ * color the author set (an IconChip's `fill` or `color`, a shape's `iconColor` or its text color): `ref` is the ColorRef as written,
+ * which the export writes as the theme color it names where the theme holds it.
+ */
+export interface IconPaint { hex: string; role: 'primary' | 'bg1' | 'tx1' | 'ref'; lumMod?: number; lumOff?: number; ref?: unknown }
 /** LH-14: on a light slide the chip is the primary lightened to 20% of its luminance plus 80% (PowerPoint's "Lighter 80%"). */
 export const ICON_CHIP_TINT = { lumMod: 20000, lumOff: 80000 } as const;
 /** The least contrast of an icon's glyph against its chip (WCAG 1.4.11, graphical objects). */
@@ -732,4 +808,79 @@ export function iconColors(roles: Pick<ResolvedColorRoles, 'primary' | 'text' | 
   const chip: IconPaint = { hex: applyLuminance(primary, ICON_CHIP_TINT.lumMod, ICON_CHIP_TINT.lumOff), role: 'primary', ...ICON_CHIP_TINT };
   const glyph: IconPaint = (colorContrast(primary, chip.hex) ?? 0) >= ICON_MIN_CONTRAST ? { hex: primary, role: 'primary' } : { hex: normalizeHexColor(roles.text) ?? roles.text, role: 'tx1' };
   return { chip, glyph };
+}
+
+/**
+ * FR-12: an icon chip as written (`chip` on a list entry, a metric, a list, a group, or design.chip): its preset shape (or `none`), the
+ * ColorRefs of its fill and glyph, and its size in reference pixels. composeSlide merges the levels field by field (iconChipAt).
+ */
+export interface IconChipSpec { shape?: string; fill?: unknown; color?: unknown; size?: number }
+/**
+ * FR-12: an IconChip value as written, or undefined for anything that is neither an object nor 'none' (the short form of
+ * `{ shape: 'none' }`). Fields of the wrong type are left out.
+ */
+export function iconChipSpec(value: unknown): IconChipSpec | undefined {
+  if (value === 'none') return { shape: 'none' };
+  if (!isRec(value)) return undefined;
+  const size = typeof value.size === 'number' && Number.isFinite(value.size) && value.size > 0 ? value.size : undefined;
+  return { ...(typeof value.shape === 'string' ? { shape: value.shape } : {}), ...(value.fill !== undefined ? { fill: value.fill } : {}), ...(value.color !== undefined ? { color: value.color } : {}), ...(size !== undefined ? { size } : {}) };
+}
+/** FR-12: the chip specs from the nearest (first) to the farthest, merged field by field: the nearest that sets a field wins. */
+export function mergeIconChips(...levels: readonly unknown[]): IconChipSpec | undefined {
+  const merged: IconChipSpec = {};
+  for (const level of [...levels].reverse()) Object.assign(merged, iconChipSpec(level) ?? {});
+  return Object.keys(merged).length ? merged : undefined;
+}
+/**
+ * FR-12: the chip and glyph colors of an icon whose `chip` sets a fill or a glyph color (or no chip, `shape: none`). `base` is the
+ * default pair (iconColors); `resolve` turns a ColorRef into a hex color (undefined when it does not resolve); `ground` is the color
+ * behind a chipless glyph (the slide's background, or the card or surface it sits on). An author's color is a `ref` paint, which the
+ * export writes as the theme color it names. A glyph without its own color takes the primary where it reads ICON_MIN_CONTRAST on its
+ * chip (or ground), else the scheme color that reads best there.
+ */
+export function chipColors(base: { chip: IconPaint; glyph: IconPaint }, chip: IconChipSpec | undefined, roles: Pick<ResolvedColorRoles, 'primary' | 'text' | 'background'>, resolve: (reference: unknown) => string | undefined, ground?: string): { chip: IconPaint; glyph: IconPaint } {
+  if (!chip) return base;
+  const own = (reference: unknown): IconPaint | undefined => { if (reference === undefined) return undefined; const hex = normalizeHexColor(resolve(reference)); return hex ? { hex, role: 'ref', ref: reference } : undefined; };
+  const none = chip.shape === 'none', fill = own(chip.fill), color = own(chip.color);
+  const chipPaint = fill ?? base.chip;
+  if (color) return { chip: chipPaint, glyph: color };
+  if (!fill && !none) return { chip: chipPaint, glyph: base.glyph };
+  const backdrop = none ? normalizeHexColor(ground) ?? normalizeHexColor(roles.background) ?? '#FFFFFF' : chipPaint.hex, primary = normalizeHexColor(roles.primary) ?? roles.primary;
+  if ((colorContrast(primary, backdrop) ?? 0) >= ICON_MIN_CONTRAST) return { chip: chipPaint, glyph: { hex: primary, role: 'primary' } };
+  const readable = readableSchemeColor(backdrop, roles as ResolvedColorRoles);
+  return { chip: chipPaint, glyph: { hex: readable.hex, role: readable.slot === 'bg1' ? 'bg1' : 'tx1' } };
+}
+/** FR-12 #1626: the least contrast of the number or glyph on a ground-aware chip (groundChipColors) against the chip (WCAG 1.4.3, text). */
+export const CHIP_TEXT_MIN_CONTRAST = 4.5;
+/**
+ * FR-12 #1626: the colors of a solid chip whose default fill is the primary (a number chip, an icon chip drawn solid), measured against the
+ * ground it sits on (`ground`: the slide's background color, or the fill of the card it sits in). The default fill is the primary where it
+ * reads ICON_MIN_CONTRAST (3:1) against the ground, else the ground's text color (the slide's text, or the scheme's light or dark where it
+ * reads better there). The number or glyph is the primary where it reads CHIP_TEXT_MIN_CONTRAST (4.5:1) on the chip, else the scheme
+ * color that reads best on the chip (the slide's background or text, the scheme's light or dark). Every default is a scheme role or slot (`resolve('light1')` and `resolve('dark1')` give the scheme's light and
+ * dark; without them only the slide's roles are candidates), never a literal; the chip's own `fill` and `color` (a number chip's `color` defaults to its level's `color`) are kept as written, at any contrast. The
+ * ground is a color: a picture is not measured, so a chip on a picture without an overlay needs its own fill.
+ */
+export function groundChipColors(roles: Pick<ResolvedColorRoles, 'primary' | 'text' | 'background'>, ground: string | undefined, chip: IconChipSpec | undefined, resolve: (reference: unknown) => string | undefined): { chip: IconPaint; glyph: IconPaint } {
+  const own = (reference: unknown): IconPaint | undefined => { if (reference === undefined) return undefined; const hex = normalizeHexColor(resolve(reference)); return hex ? { hex, role: 'ref', ref: reference } : undefined; };
+  const contrast = (a: string, b: string) => colorContrast(a, b) ?? 0;
+  // The candidate that reads best on `on`; the earlier one wins a tie, so the slide's own roles come before the scheme's slots.
+  const best = (candidates: readonly IconPaint[], on: string) => candidates.reduce((kept, next) => contrast(next.hex, on) > contrast(kept.hex, on) ? next : kept);
+  const primary: IconPaint = { hex: normalizeHexColor(roles.primary) ?? roles.primary, role: 'primary' };
+  const back = normalizeHexColor(ground) ?? normalizeHexColor(roles.background) ?? '#FFFFFF';
+  const background: IconPaint = { hex: normalizeHexColor(roles.background) ?? roles.background, role: 'bg1' }, text: IconPaint = { hex: normalizeHexColor(roles.text) ?? roles.text, role: 'tx1' };
+  const scheme = (['light1', 'dark1'] as const).flatMap(slot => { const hex = normalizeHexColor(resolve(slot)); return hex ? [{ hex, role: 'ref' as const, ref: slot }] : []; });
+  const fill = own(chip?.fill) ?? (contrast(primary.hex, back) >= ICON_MIN_CONTRAST ? primary : best([text, ...scheme], back));
+  const color = own(chip?.color);
+  if (color) return { chip: fill, glyph: color };
+  if (contrast(primary.hex, fill.hex) >= CHIP_TEXT_MIN_CONTRAST) return { chip: fill, glyph: primary };
+  return { chip: fill, glyph: best([background, text, ...scheme], fill.hex) };
+}
+/**
+ * FR-16: the color of a slide's heading mark (`slide.icon`), drawn with no chip: the primary where it reads ICON_MIN_CONTRAST against the
+ * background, else the text color. The export names it by its theme slot as it does a glyph's.
+ */
+export function markColor(roles: Pick<ResolvedColorRoles, 'primary' | 'text' | 'background'>): IconPaint {
+  const primary = normalizeHexColor(roles.primary) ?? roles.primary;
+  return (colorContrast(primary, roles.background) ?? 0) >= ICON_MIN_CONTRAST ? { hex: primary, role: 'primary' } : { hex: normalizeHexColor(roles.text) ?? roles.text, role: 'tx1' };
 }

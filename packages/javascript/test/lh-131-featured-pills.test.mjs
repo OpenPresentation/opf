@@ -53,7 +53,7 @@ for (const direction of ['ltr', 'rtl']) {
     const [left, right] = direction === 'rtl' ? [surface, card] : [card, surface];
     assert.ok(arrow.box.x >= left.x + left.width - 0.5 && arrow.box.x + arrow.box.width <= right.x + 0.5, 'the arrow sits in the room between the cards');
     // No block reads smaller than without the rule (a value at display size reads at its 76 px role size, as the guard reads it).
-    const plain = composeSlide({ ...beforeAfter(), blocks: beforeAfter().blocks.map((block, index) => (index === 1 ? { ...block, emphasis: false } : block)) }, { layout: layouts.comparison, direction });
+    const plain = composeSlide({ ...beforeAfter(), blocks: beforeAfter().blocks.map((block, index) => (index === 1 ? { ...block, surface: 'none' } : block)) }, { layout: layouts.comparison, direction });
     assert.equal(plain.emphasis, undefined);
     const sizes = (composed) => composed.items.filter((item) => item.metricLayout).flatMap((item) => item.metricLayout.parts.filter((part) => part.visible && part.fit).map((part) => [`${item.path}:${part.role}`, part.role === 'value' && item.metricLayout.display ? Math.min(part.fit.fontSize, 76) : part.fit.fontSize]));
     const before = new Map(sizes(plain));
@@ -63,7 +63,7 @@ for (const direction of ['ltr', 'rtl']) {
 
 test('LH-131: an authored emphasis always wins', () => {
   const slide = beforeAfter();
-  slide.blocks[0].emphasis = true;
+  slide.blocks[0].surface = 'emphasis';
   const result = composeSlide(slide, { layout: layouts.comparison });
   assert.equal(result.emphasis.source, 'authored');
   assert.equal(result.emphasis.path, 'slides.0.blocks.0');
@@ -99,8 +99,10 @@ for (const direction of ['ltr', 'rtl']) {
     assert.ok(tiles.badges.every((badge) => badge.check?.length === 6 && badge.label === ''));
     const list = (composed) => composed.items.find((item) => item.field === 'bullets');
     assert.equal(list(dark).listColumns.length, 4);
-    // LH-102: a light lone list may grow past the list display size; a dark summary list keeps it, so its tiles hold the list size.
-    assert.equal(list(dark).text.fontSize, Math.min(list(light).text.fontSize, LONE_DISPLAY_SIZES.list), 'the entries keep the list size');
+    // LH-102 with DD-45: a light lone list may grow past the list display size; a dark summary list's tiles grow with it while their text takes no
+    // more lines than at the display size (these four entries take two lines each at 43 px, not at the light slide's 49 px).
+    assert.ok(list(dark).text.fontSize <= list(light).text.fontSize, 'the entries grow with the list, but not to a size that takes more lines');
+    assert.ok(list(dark).text.fontSize >= LONE_DISPLAY_SIZES.list, 'and never under the list display size');
     // Each badge sits at its tile's reading start.
     for (const [index, badge] of tiles.badges.entries()) {
       const chip = tiles.chips[index].box, middle = chip.x + chip.width / 2;

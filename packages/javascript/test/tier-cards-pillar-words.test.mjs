@@ -41,12 +41,12 @@ for (const direction of ['ltr', 'rtl']) {
   });
 }
 
-test('LH-135: the label is the metric eyebrow: bold capitals with tracking, flagged for the engines', () => {
+test('LH-135: the label is the metric eyebrow: bold capitals with letterSpacing, flagged for the engines', () => {
   const [first] = metrics(three());
   assert.equal(first.metricLayout.eyebrow, true);
   const label = part(first, 'label');
   assert.equal(label.style.caps, true);
-  assert.ok(label.style.tracking > 0);
+  assert.ok(label.style.letterSpacing > 0);
   assert.equal(label.style.fontWeight, 700);
   assert.equal(label.fit.fontSize, EYEBROW_TAG_SIZE);
   assert.equal(first.metricLayout.alignment, 'left');
@@ -91,7 +91,7 @@ test('LH-135: only a set of 2 to 5 labeled tiers is drawn as cards', () => {
 });
 
 test('LH-135: a tier with emphasis keeps LH-06 surface; the other tiers stay cards', () => {
-  const marked = [tiers[0], { ...tiers[1], emphasis: true }, tiers[2]];
+  const marked = [tiers[0], { ...tiers[1], surface: 'emphasis' }, tiers[2]];
   const result = composeSlide({ title: 'Plans', blocks: inRegions(marked) }, { layout: layouts['three-column'] });
   assert.ok(result.emphasis, 'one emphasis surface');
   assert.ok(result.items.filter((item) => item.path.startsWith('slides.0.blocks.1.')).every((item) => item.emphasis));

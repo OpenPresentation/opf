@@ -18,8 +18,8 @@ const said = (document, keyword, format = "json") => {
 
 describe("schema keywords in plain words", () => {
   test("enum: the values, the value that is there and a guess", () => {
-    const { message, next } = said({ slides: [{ title: "a" }], design: { titleAlignment: "middle" } }, "enum");
-    assert.equal(message, "`titleAlignment` must be start, center or end, but is `middle`.");
+    const { message, next } = said({ slides: [{ title: "a" }], design: { title: { align: "middle" } } }, "enum");
+    assert.equal(message, "`align` must be start, center or end, but is `middle`.");
     assert.equal(next, "did you mean `center`?");
   });
   test("enum with more than five values counts them and points at the list", () => {
@@ -216,10 +216,10 @@ describe("Markdown findings in plain words", () => {
 describe("patch fixes of schema findings", () => {
   const fixes = (document, keyword) => schemaFindings(document).find((found) => found.validation.keyword === keyword)?.fixes ?? [];
   test("enum: the nearest values, as replace patches", () => {
-    const document = { slides: [{ title: "a" }], design: { titleAlignment: "middle" } };
+    const document = { slides: [{ title: "a" }], design: { title: { align: "middle" } } };
     const list = fixes(document, "enum");
     assert.deepEqual(list.map((fix) => fix.title), ["Change to center", "Change to start", "Change to end"]);
-    assert.deepEqual(list[0].patch, [{ op: "replace", path: "/design/titleAlignment", value: "center" }]);
+    assert.deepEqual(list[0].patch, [{ op: "replace", path: "/design/title/align", value: "center" }]);
     assert.equal(list[0].kind, "patch");
   });
   test("required: the property with a starter value", () => {
@@ -250,10 +250,10 @@ describe("patch fixes of schema findings", () => {
     assert.deepEqual(fixes({ slides: [] }, "minItems")[0].patch, [{ op: "add", path: "/slides/0", value: { title: "Slide title" } }]);
   });
   test("every patch fix leaves a document the schema accepts, or fewer findings", () => {
-    const document = { slides: [{ title: "a" }], design: { titleAlignment: "middle" } };
+    const document = { slides: [{ title: "a" }], design: { title: { align: "middle" } } };
     const [fix] = fixes(document, "enum");
     const next = structuredClone(document);
-    next.design.titleAlignment = fix.patch[0].value;
+    next.design.title.align = fix.patch[0].value;
     assert.deepEqual(schemaFindings(next), []);
   });
 });

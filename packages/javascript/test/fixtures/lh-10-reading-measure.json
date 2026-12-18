@@ -31,10 +31,12 @@
     ],
     "design": {
       "imageFit": "contain",
-      "contentBox": true
+      "surface": "card"
     },
     "direction": "column",
-    "anchor": "bottom",
+    "anchor": {
+      "y": "bottom"
+    },
     "regions": [
       {
         "name": "title"

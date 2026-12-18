@@ -39,11 +39,14 @@ valid(base());
   assert.equal(sized.record.regions[0].size, 2);
   assert.equal(sized.record.regions[0].regions[0].size, undefined);
   valid(sized.record);
-  // Depth: a region at level 3 cannot be split across; a split of the same axis still works.
-  const deep = { name: "D", id: "d", direction: "row", regions: [{ direction: "column", regions: [{ direction: "row", regions: [{ name: "x" }, { name: "y" }] }] }] };
+  // Depth: a region at level 4 cannot be split across; a split of the same axis still works.
+  const deep = { name: "D", id: "d", direction: "row", regions: [{ direction: "column", regions: [{ direction: "row", regions: [{ direction: "column", regions: [{ name: "x" }, { name: "y" }] }] }] }] };
   valid(deep);
-  refused(() => splitRegion(deep, [0, 0, 0], "column"), /nest at most 3/);
-  valid(splitRegion(deep, [0, 0, 0], "row").record);
+  refused(() => splitRegion(deep, [0, 0, 0, 0], "row"), /nest at most 4/);
+  valid(splitRegion(deep, [0, 0, 0, 0], "column").record);
+  // A region at level 3 still splits across: the new split is level 4.
+  const third = { name: "T3", id: "t3", direction: "row", regions: [{ direction: "column", regions: [{ direction: "row", regions: [{ name: "x" }, { name: "y" }] }] }] };
+  valid(splitRegion(third, [0, 0, 0], "column").record, "after splitting a level-3 region across");
   refused(() => splitRegion(input, [1], "row"), /not a split/);
   refused(() => splitRegion(input, [9], "row"), /Choose a region/);
   // The number of entries: twelve is the most.
@@ -84,10 +87,14 @@ valid(base());
   assert.deepEqual(rowTitle, { id: "r", name: "R", direction: "column", regions: [{ name: "title" }, { direction: "row", regions: [{ name: "a" }, { name: "b" }] }] });
   valid(rowTitle);
   // ...unless a split below would nest too deep: then the title joins the row.
-  const nested = { id: "r", name: "R", direction: "row", regions: [{ direction: "column", regions: [{ direction: "row", regions: [{ name: "a" }, { name: "b" }] }] }] };
+  const nested = { id: "r", name: "R", direction: "row", regions: [{ direction: "column", regions: [{ direction: "row", regions: [{ direction: "column", regions: [{ name: "a" }, { name: "b" }] }] }] }] };
   valid(nested);
   assert.equal(toggleHeading(nested, "title").record.direction, "row");
   valid(toggleHeading(nested, "title").record);
+  // Three levels still leave room: the title goes on top and the row moves down to the fourth level.
+  const three = { id: "r", name: "R", direction: "row", regions: [{ direction: "column", regions: [{ direction: "row", regions: [{ name: "a" }, { name: "b" }] }] }] };
+  assert.equal(toggleHeading(three, "title").record.direction, "column");
+  valid(toggleHeading(three, "title").record);
 }
 
 // --- wrap and unwrap ------------------------------------------------------------------------------------------------------
@@ -107,7 +114,7 @@ valid(base());
   const sameAxis = wrapNodes(siblings, [[0], [1]], "row");
   assert.deepEqual(sameAxis.record.regions[0].regions.map((entry) => entry.size), [2, undefined], "the same axis keeps the shares");
   refused(() => wrapNodes(input, [[0], [1, 0]], "row"), /same list/);
-  refused(() => wrapNodes({ id: "d", name: "D", direction: "row", regions: [{ direction: "column", regions: [{ direction: "row", regions: [{ name: "x" }] }] }] }, [[0]], "row"), /nest at most 3/);
+  refused(() => wrapNodes({ id: "d", name: "D", direction: "row", regions: [{ direction: "column", regions: [{ direction: "row", regions: [{ direction: "column", regions: [{ name: "x" }] }] }] }] }, [[0]], "row"), /nest at most 4/);
   // Unwrap: the children take the split's place, keeping its share between them.
   const unwrapped = unwrapNode(input, [1]);
   assert.deepEqual(unwrapped.record.regions.map((entry) => entry.name), ["title", "first", "second"]);
@@ -117,8 +124,8 @@ valid(base());
   assert.deepEqual(share.regions.map((entry) => entry.size), [undefined, 1.5, 0.5], "the split's size 2 is shared 3 : 1 between its children");
   valid(share);
   // The split's anchor passes to the children before the split goes.
-  const anchored = unwrapNode({ id: "u", name: "U", direction: "column", regions: [{ direction: "row", anchor: "middle", regions: [{ name: "a" }, { name: "b", anchor: "bottom" }] }] }, [0]).record;
-  assert.deepEqual(anchored.regions.map((entry) => entry.anchor), ["middle", "bottom"]);
+  const anchored = unwrapNode({ id: "u", name: "U", direction: "column", regions: [{ direction: "row", anchor: { y: "middle" }, regions: [{ name: "a" }, { name: "b", anchor: { y: "bottom" } }] }] }, [0]).record;
+  assert.deepEqual(anchored.regions.map((entry) => entry.anchor), [{ y: "middle" }, { y: "bottom" }]);
   // A row unwrapped into a row: auto sizes are gone.
   refused(() => unwrapNode(input, [0]), /Only a split/);
   valid(unwrapNode({ id: "u", name: "U", direction: "row", regions: [{ direction: "column", regions: [{ name: "title" }, { name: "a" }] }, { name: "b" }] }, [0]).record, "a title unwrapped into a row");
@@ -134,8 +141,8 @@ valid(base());
   assert.deepEqual(collapsed.selection, [[1]], "the region that took the split's place is selected");
   valid(collapsed.record);
   // The anchor of the collapsed split passes down.
-  const anchored = deleteNodes({ ...sized, regions: [sized.regions[0], { ...sized.regions[1], anchor: "middle" }] }, [[1, 1]]);
-  assert.equal(anchored.record.regions[1].anchor, "middle");
+  const anchored = deleteNodes({ ...sized, regions: [sized.regions[0], { ...sized.regions[1], anchor: { y: "middle" } }] }, [[1, 1]]);
+  assert.deepEqual(anchored.record.regions[1].anchor, { y: "middle" });
   // Deleting a whole split, and a region between two siblings.
   assert.deepEqual(deleteNodes(input, [[1]]).record.regions, [{ name: "title" }]);
   const three = { id: "t", name: "T", direction: "row", regions: [{ name: "a" }, { name: "b" }, { name: "c" }] };
@@ -202,10 +209,10 @@ valid(base());
   // Auto does not survive a move into a row.
   const auto = moveNodes({ id: "a", name: "A", direction: "column", regions: [{ name: "x", size: "auto" }, { direction: "row", regions: [{ name: "y" }, { name: "z" }] }] }, [[0]], [1], 0);
   valid(auto.record, "after an auto region moved into a row");
-  // Depth: a split holding a split cannot move into a level-2 list.
-  const tall = { id: "t", name: "T", direction: "column", regions: [{ direction: "row", regions: [{ name: "a" }, { direction: "column", regions: [{ name: "b" }, { name: "c" }] }] }, { direction: "row", regions: [{ name: "d" }, { name: "e" }] }] };
+  // Depth: a split holding two levels of splits cannot move into a level-2 list.
+  const tall = { id: "t", name: "T", direction: "column", regions: [{ direction: "row", regions: [{ name: "a" }, { direction: "column", regions: [{ name: "b" }, { direction: "row", regions: [{ name: "c" }, { name: "f" }] }] }] }, { direction: "row", regions: [{ name: "d" }, { name: "e" }] }] };
   valid(tall);
-  refused(() => moveNodes(tall, [[0]], [1], 0), /nest at most 3/);
+  refused(() => moveNodes(tall, [[0]], [1], 0), /nest at most 4/);
   // Keyboard reorder.
   assert.deepEqual(reorderNode(input, [1, 0], 1).record.regions[1].regions.map((entry) => entry.name), ["b", "a", "c"]);
   assert.deepEqual(reorderNode(input, [1, 0], -1).record.regions.map((entry) => entry.name ?? "row"), ["title", "a", "row", "d"], "at the start of a split, earlier leaves it");
@@ -235,7 +242,8 @@ valid(base());
   assert.equal(setProperty(input, [1, 0], "bleed", true).record.regions[1].regions[0].bleed, true);
   refused(() => setProperty(input, [1, 0], "listColumns", "auto"), /not an editable property/);
   refused(() => setProperty(input, [0], "role", "primary"), /heading region/);
-  refused(() => setProperty(input, [0], "anchor", "top"), /anchor/);
+  refused(() => setProperty(input, [0], "anchor", { y: "top" }), /anchor/);
+  refused(() => setProperty(input, [1], "anchor", "top"), /anchor/);
   refused(() => setProperty(input, [1, 0], "direction", "row"), /Only a split/);
   // The split's direction: a row's autos go.
   const col = { id: "s", name: "S", direction: "column", regions: [{ direction: "column", regions: [{ name: "title" }, { name: "a", size: "auto" }] }] };
@@ -243,15 +251,15 @@ valid(base());
   valid(setProperty(col, [0], "direction", "row").record, "after a column split became a row");
   assert.equal(setProperty(col, [0], "direction", "row").record.regions[0].regions[1].size, undefined);
   // The record.
-  assert.equal(setLayoutProperty(input, "anchor", "middle").record.anchor, "middle");
-  assert.deepEqual(Object.keys(setLayoutProperty(input, "anchor", "middle").record), ["id", "name", "direction", "anchor", "regions"], "keys keep the record's order");
+  assert.deepEqual(setLayoutProperty(input, "anchor", { y: "middle" }).record.anchor, { y: "middle" });
+  assert.deepEqual(Object.keys(setLayoutProperty(input, "anchor", { y: "middle" }).record), ["id", "name", "direction", "anchor", "regions"], "keys keep the record's order");
   assert.equal(setLayoutProperty(input, "overflowRegion", "second").record.overflowRegion, "second");
   assert.equal(setLayoutProperty(setLayoutProperty(input, "direction", "row").record, "direction", "column").record.direction, "column");
   const rows = setLayoutProperty({ id: "r", name: "R", direction: "column", regions: [{ name: "a", size: "auto" }, { name: "b" }] }, "direction", "row").record;
   valid(rows);
   // The anchor a region shows as inherited.
-  assert.deepEqual(inheritedAnchor({ ...input, anchor: "bottom" }, [1, 0]), { value: "bottom", from: "layout" });
-  assert.deepEqual(inheritedAnchor({ ...input, anchor: "bottom", regions: [{ direction: "row", anchor: "middle", regions: [{ name: "a" }] }] }, [0, 0]), { value: "middle", from: "split" });
+  assert.deepEqual(inheritedAnchor({ ...input, anchor: { y: "bottom" } }, [1, 0]), { value: "bottom", from: "layout" });
+  assert.deepEqual(inheritedAnchor({ ...input, anchor: { y: "bottom" }, regions: [{ direction: "row", anchor: { y: "middle" }, regions: [{ name: "a" }] }] }, [0, 0]), { value: "middle", from: "split" });
   assert.deepEqual(inheritedAnchor(input, [1, 0]), { value: undefined, from: "default" });
 }
 
@@ -314,6 +322,18 @@ valid(base());
   }
 }
 
+// --- a new size that would compile to more than 12 rows or columns is refused (LH-200) --------------------------------------------
+{
+  // Two rows of seven equal regions share their seven columns; a new size in one row moves its cuts off the other row's: 13 columns.
+  const row = (prefix) => ({ direction: "row", regions: Array.from({ length: 7 }, (_, index) => ({ name: `${prefix}${index}` })) });
+  const twoRows = { id: "g", name: "G", direction: "column", regions: [row("a"), row("b")] };
+  valid(twoRows);
+  refused(() => setProperty(twoRows, [1, 0], "size", 2), /12 rows or columns/);
+  refused(() => setPairSizes(twoRows, [1], 0, 2, 1), /12 rows or columns/);
+  // The same size on the matching region of the other row keeps the cuts aligned.
+  valid(setProperty(setProperty(twoRows, [0, 0], "size", 1).record, [1, 0], "size", 1).record);
+}
+
 // --- every operation keeps a core-valid record valid ---------------------------------------------------------------------------
 {
   let seed = 20261020;
@@ -342,7 +362,7 @@ valid(base());
         () => toggleHeading(record, pick(["title", "subtitle"])),
         () => setProperty(record, node.path, "size", pick([1, 2, 3, 0.5, "auto"])),
         () => setProperty(record, node.path, "accepts", [pick(KINDS), pick(KINDS)]),
-        () => setProperty(record, node.path, "anchor", pick(["top", "middle", "bottom", undefined])),
+        () => setProperty(record, node.path, "anchor", pick([{ y: "top" }, { y: "middle" }, { x: "end", y: "bottom" }, undefined])),
         () => setProperty(record, node.path, "direction", pick(["row", "column"])),
         () => setProperty(record, node.path, "name", `n${step}x${Math.floor(random() * 1000)}`),
         () => setLayoutProperty(record, "direction", pick(["row", "column"])),

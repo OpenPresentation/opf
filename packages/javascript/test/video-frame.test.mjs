@@ -7,7 +7,7 @@ import { composeSlide } from '../dist/composition.js';
 // picture. A portrait cell no longer holds a mostly empty 372 x 515 box around a play button.
 const { layouts } = gallery;
 // Since the layout harvest three-column draws bottom-anchored cards; the top-anchored test reads the plain form it had.
-const plain = (id) => ({ ...layouts[id], anchor: 'top', design: { ...layouts[id].design, contentBox: false } });
+const plain = (id) => ({ ...layouts[id], anchor: { y: 'top' }, design: { ...layouts[id].design, surface: 'none' } });
 const videos = (count) => Array.from({ length: count }, (_, index) => ({ video: { src: `https://example.com/clip-${index}.mp4`, title: `Walkthrough ${index + 1}` } }));
 const near = (a, b, message) => assert.ok(Math.abs(a - b) <= 0.51, `${message ?? ''} ${a} vs ${b}`);
 
@@ -37,7 +37,7 @@ test('a wide cell: the frame takes the cell height and sits centered across', ()
 });
 
 test('the region anchor places the frame down a tall cell', () => {
-  const record = (anchor) => ({ name: 'Columns', direction: 'column', regions: [{ name: 'title' }, { direction: 'row', regions: ['first', 'second'].map((name) => ({ name, accepts: ['video'], role: 'primary', max: 1, anchor })) }] });
+  const record = (anchor) => ({ name: 'Columns', direction: 'column', regions: [{ name: 'title' }, { direction: 'row', regions: ['first', 'second'].map((name) => ({ name, accepts: ['video'], role: 'primary', max: 1, anchor: { y: anchor } })) }] });
   const frame = (anchor) => composeSlide({ title: 'T', blocks: videos(2) }, { layout: record(anchor) }).items.find((item) => item.field === 'video').box;
   const top = frame('top'), middle = frame('middle'), bottom = frame('bottom');
   const spare = composeSlide({ title: 'T', blocks: videos(2) }, { layout: record('top') }).regions.find((entry) => entry.name === 'first').box.height - top.height;

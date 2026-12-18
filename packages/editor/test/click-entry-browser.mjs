@@ -83,8 +83,8 @@ const unfit = 'Scale review more growth migration, platform strategy: we every s
 const design = {fontScheme: 'roboto', footer: {center: {text: 'Confidential footer'}}};
 const deck = {design, slides: [
   {title: 'Quarterly review of everything', subtitle: wrapped},
-  {title: 'Centered heading here', subtitle: 'Short', design: {titleAlignment: 'center'}},
-  {title: 'Right aligned heading', design: {titleAlignment: 'end'}},
+  {title: 'Centered heading here', subtitle: 'Short', design: {title: { align: 'center' }}},
+  {title: 'Right aligned heading', design: {title: { align: 'end' }}},
   {title: 'Bullets', items: [bullet, 'Second bullet']},
   {title: 'Rich', text: [{text: 'Hello ', bold: true}, {text: 'world again', underline: true}]},
   {title: 'CRLF', text: 'line one\r\nline two\r\n\r\nline four  spaced'},
@@ -96,8 +96,8 @@ const deck = {design, slides: [
   ]},
   {title: 'Numbers', blocks: [{table: {columns: ['Name', 'Amount'], rows: [['alpha', 12], ['beta', 18]]}}]},
   {layout: 'statement', title: balanced},
-  {layout: 'statement', title: balanced, design: {titleAlignment: 'center'}},
-  {layout: 'statement', title: balanced, design: {titleAlignment: 'end'}},
+  {layout: 'statement', title: balanced, design: {title: { align: 'center' }}},
+  {layout: 'statement', title: balanced, design: {title: { align: 'end' }}},
   {layout: 'statement', title: unfit},
   {layout: 'statement', title: 'Pneumonoultramicroscopicsilicovolcanoconiosis and Supercalifragilisticexpialidocious words'},
 ]};

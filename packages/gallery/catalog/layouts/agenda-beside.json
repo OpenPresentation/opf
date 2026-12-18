@@ -7,8 +7,7 @@
     "Openers and closers"
   ],
   "design": {
-    "titleAlignment": "start",
-    "contentAlignment": "start",
+    "align": "start",
     "imageFit": "cover"
   },
   "direction": "row",
@@ -28,7 +27,9 @@
           ],
           "flow": "column",
           "arrangement": "numbered",
-          "anchor": "middle"
+          "anchor": {
+            "y": "middle"
+          }
         }
       ]
     },

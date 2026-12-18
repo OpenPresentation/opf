@@ -7,7 +7,7 @@ const arbitrary = {
   text: literal,
   code: {source: literal, language: 'text'},
   table: {columns: ['Field'], rows: [[literal]]},
-  extensions: {note: literal, titleAlignment: 'left', [literal]: 'literal key'},
+  extensions: {note: literal, title: { align: 'left' }, [literal]: 'literal key'},
 };
 for (const family of ['document', 'slide', 'data', 'datasets', 'image', 'annotation', 'furniture']) {
   const input = structuredClone(arbitrary);
@@ -17,7 +17,7 @@ assert.equal(upgradeTag(arbitrary), arbitrary, 'a caller without a known family 
 
 const slide = {
   v: 1,
-  design: {titleAlignment: 'left', contentAlignment: 'right', footer: {left: {text: [{text: literal, lang: 'fr-FR'}]}}},
+  design: {title: { align: 'left' }, contentAlignment: 'right', footer: {left: {text: [{text: literal, lang: 'fr-FR'}]}}},
   content: {form: 'regions', regions: {left: {t: 'leaf', k: 'text', ext: arbitrary}, right: {t: 'leaf', k: 'text'}, center: {t: 'leaf', k: 'text'}}},
   lists: [['slides.0.left.items', [[0, 'text']]]],
   listRuns: [['slides.0.right.items', {text: {fontFamily: 'Georgia'}}]],
@@ -25,8 +25,9 @@ const slide = {
   extensions: arbitrary,
 };
 const migrated = upgradeTag(slide, 'slide');
-assert.equal(migrated.design.titleAlignment, 'start');
-assert.equal(migrated.design.contentAlignment, 'end');
+assert.equal(migrated.design.title?.align, 'start');
+assert.equal(migrated.design.align, 'end', 'a 0.33 tag reads right as end, and 0.38 renamed contentAlignment to align');
+assert.equal(migrated.design.contentAlignment, undefined);
 assert.deepEqual(migrated.design.footer.start.text, [{text: literal, language: 'fr-FR'}]);
 assert.deepEqual(Object.keys(migrated.content.regions), ['start', 'end', 'center']);
 assert.deepEqual(migrated.content.regions.start.ext, arbitrary);
@@ -38,16 +39,20 @@ assert.deepEqual(slide.content.regions.left.ext, arbitrary, 'input is not mutate
 assert.deepEqual(migrated.extensions, arbitrary);
 
 const current = currentTag({...slide, overlays: [[0, {at: {block: 'target', edge: 'end', width: 1.01, height: 0.5}}]]});
-assert.equal(upgradeTag(current, 'slide'), current, 'current marker makes fractional 1.01 unambiguous');
+// A current tag is not migrated: only core's rename table applies (OPF 0.38 renamed design.contentAlignment to align, the value unchanged).
+const {contentAlignment: storedAlign, ...storedDesign} = current.design;
+assert.deepEqual(upgradeTag(current, 'slide'), {...current, design: {...storedDesign, align: storedAlign}}, 'current marker makes fractional 1.01 unambiguous');
+const {design: _design, ...unrenamed} = current;
+assert.equal(upgradeTag(unrenamed, 'slide'), unrenamed, 'a current tag with no renamed key is returned as it is');
 assert.equal(upgradeTag(current, 'slide').overlays[0][1].at.width, 1.01);
 const map = new Map([['a', {v: 1}]]);
 assert.deepEqual(currentTags(map).get('a'), {v: 1, vocabulary: 2});
 assert.deepEqual(map.get('a'), {v: 1});
 
-const document = {v: 1, design: {titleAlignment: 'right'}, metadata: {extensions: arbitrary}, catalogs: {custom: {themes: {sample: {design: {titleAlignment: 'left'}, extensions: arbitrary}}}}};
+const document = {v: 1, design: {title: { align: 'right' }}, metadata: {extensions: arbitrary}, catalogs: {custom: {themes: {sample: {design: {title: { align: 'left' }}, extensions: arbitrary}}}}};
 const upgradedDocument = upgradeTag(document, 'document');
-assert.equal(upgradedDocument.design.titleAlignment, 'end');
-assert.equal(upgradedDocument.catalogs.custom.themes.sample.design.titleAlignment, 'start');
+assert.equal(upgradedDocument.design.title?.align, 'end');
+assert.equal(upgradedDocument.catalogs.custom.themes.sample.design.title?.align, 'start');
 assert.deepEqual(upgradedDocument.metadata.extensions, arbitrary);
 assert.deepEqual(upgradedDocument.catalogs.custom.themes.sample.extensions, arbitrary);
 
@@ -77,7 +82,7 @@ for (const input of [
 ]) assert.throws(() => upgradeTag(input, 'slide'), /Ambiguous legacy/);
 assert.throws(() => upgradeTag({vocabulary: 3}, 'slide'), /Unsupported native provenance vocabulary/);
 
-const hostile = JSON.parse('{"design":{"titleAlignment":"left"},"__proto__":{"polluted":true},"toString":"slides.0.left"}');
+const hostile = JSON.parse('{"design":{"title":{ "align": "left" }},"__proto__":{"polluted":true},"toString":"slides.0.left"}');
 const upgradedHostile = upgradeTag(hostile, 'slide');
 assert.equal({}.polluted, undefined);
 assert.equal(upgradedHostile.toString, literal);

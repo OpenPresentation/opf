@@ -8,7 +8,7 @@ import { resolveSlideContext, validate } from '../dist/index.js';
 
 // Accent1 dark (light text), accent2 light (dark text), light2 too weak for secondary text on accent3.
 const scheme = { light1: '#FFFFFF', dark1: '#101820', light2: '#F2EFE9', dark2: '#2B3A4A', accent1: '#1F4E79', accent2: '#F4D35E', accent3: '#707070', accent4: '#8E44AD', accent5: '#F39C12', accent6: '#16A085', hyperlink: '#0563C1', followedHyperlink: '#954F72' };
-const layout = (variant) => ({ name: 'Divider', design: { titleAlignment: 'center', ...(variant !== undefined ? { variant } : {}) }, direction: 'column', regions: [{ name: 'title' }] });
+const layout = (variant) => ({ name: 'Divider', design: { title: { align: 'center' }, ...(variant !== undefined ? { variant } : {}) }, direction: 'column', regions: [{ name: 'title' }] });
 const ACCENTS = ['accent2', 'accent1', 'accent3', 'accent4', 'accent5', 'accent6'];
 const deck = (variant, { design = {}, slide = {}, direction } = {}) => ({
 	name: 'Layout variants',

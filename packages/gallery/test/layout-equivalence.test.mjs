@@ -48,7 +48,9 @@ const ACCEPTS_ADDED = {
 /** Records that did not exist in 4.0.0: they have no grid to be equal to. */
 const ADDED = new Set(["three-column", "pyramid", "inverted-pyramid", "matrix", "cycle", "chevrons", "vertical-process", "org-chart", "hierarchy", "venn",
   // DD-09: six second treatments (test/second-treatments.test.mjs).
-  "cover-split", "section-picture", "agenda-beside", "list-beside", "metrics-beside", "numbers"]);
+  "cover-split", "section-picture", "agenda-beside", "list-beside", "metrics-beside", "numbers",
+  // LH-200: four heading and cover records (test/lh-200-records.test.mjs).
+  "section-centered", "cover-top", "cover-middle", "chart-under-title"]);
 /** The generic column layouts take any content: their regions list every kind, which no other record does (WI-3). */
 const EVERY_KIND = new Set(["two-column", "three-column"]);
 /** Every content kind the regions accept, written out so editors can name the keys of a region (WI-3). */

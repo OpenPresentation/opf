@@ -96,33 +96,8 @@ export function bestMatchErrors(engine: SchemaEngine, rootId: string, errors: Er
 	return result;
 }
 
-/**
- * FR-18: the `$id` of the schema that holds a node. A union may live in another schema than the one validated (a layout record's
- * `rule` is opf.schema.json's TitleRule), and its branches' local `$ref`s are that schema's.
- */
-const holders = new WeakMap<object, string>();
-let indexed = false;
-function holderOf(node: unknown): string | undefined {
-	if (!indexed) {
-		indexed = true;
-		for (const entry of schemaEntries) {
-			const id = entry.schema.$id;
-			if (typeof id !== "string") continue;
-			const walk = (value: unknown) => {
-				if (!value || typeof value !== "object" || holders.has(value)) return;
-				holders.set(value, id);
-				for (const child of Object.values(value)) walk(child);
-			};
-			walk(entry.schema);
-		}
-	}
-	const found = original(node);
-	return found && typeof found === "object" ? holders.get(found) : undefined;
-}
-
-function analyze(engine: SchemaEngine, validatedId: string, union: ErrorObject): Analysis | undefined {
+function analyze(engine: SchemaEngine, rootId: string, union: ErrorObject): Analysis | undefined {
 	const branches = union.schema as unknown[];
-	const rootId = holderOf(branches) ?? validatedId;
 	const base = depth(union.instancePath);
 	const results: { label: string; errors: ErrorObject[]; branch: Record<string, unknown> }[] = [];
 	for (const [index, branch] of branches.entries()) {
@@ -184,7 +159,9 @@ function analyze(engine: SchemaEngine, validatedId: string, union: ErrorObject):
 	if (top.length > 1 && (keyword === "format" || keyword === "required") && singles.every((error) => error?.keyword === keyword)) {
 		const values = singles.map((error) => JSON.stringify(keyword === "format" ? error?.params.format : error?.params.missingProperty).replace(/^"|"$/g, keyword === "format" ? '"' : "'"));
 		const message = keyword === "format" ? `must match format ${named(values)}` : `must have required property ${named(values)}`;
-		return { union, span, replacement: [{ ...singles[0], message, alternatives: summary(top) } as UnionError] };
+		// The schema nodes of the first form, as the chosen errors below carry them, so the finding names the same definition in every runtime.
+		const first = singles[0]!;
+		return { union, span, replacement: [{ ...first, parentSchema: original(first.parentSchema), schema: original(first.schema), message, alternatives: summary(top) } as UnionError] };
 	}
 	const chosen = top.flatMap((result) => result.errors).map((error, index) => {
 		const mapped = { ...error, parentSchema: original(error.parentSchema), schema: original(error.schema) } as UnionError;

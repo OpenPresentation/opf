@@ -22,3 +22,19 @@ export function loadPlantumlReader(): Promise<boolean> {
   loading ??= import('./diagram-plantuml.js').then((module) => { reader = module.plantumlToMermaid; return true; });
   return loading;
 }
+
+// OPF's own diagram families (chord, pack, arc, tilemap) are a module of their own that a bundler splits into a chunk, loaded the first
+// time a deck draws one of them: `ensureDiagrams` loads it, as it loads the PlantUML reader.
+import type { drawFamily, readFamily } from './diagram-families.js';
+
+let families: { readFamily: typeof readFamily; drawFamily: typeof drawFamily } | undefined;
+let loadingFamilies: Promise<boolean> | undefined;
+
+/** OPF's family reader and layout, or undefined until `loadFamilyEngine` has resolved. */
+export const familyEngine = (): typeof families => families;
+
+/** Load OPF's families once; later calls return the same promise. */
+export function loadFamilyEngine(): Promise<boolean> {
+  loadingFamilies ??= import('./diagram-families.js').then((module) => { families = { readFamily: module.readFamily, drawFamily: module.drawFamily }; return true; });
+  return loadingFamilies;
+}

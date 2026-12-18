@@ -78,7 +78,7 @@ test('the layout sampler deck: no gallery layout at its sample content is recomp
 });
 
 // OPF 0.35: the agenda with its title beside it (0.34's agenda-split is agenda with design.titlePosition start).
-const agendaBeside = { ...gallery.layouts.agenda, design: { ...gallery.layouts.agenda.design, titlePosition: 'start' } };
+const agendaBeside = { ...gallery.layouts.agenda, design: { ...gallery.layouts.agenda.design, title: { position: 'start' } } };
 const agenda = (count) => ({
   title: 'Six workstreams to align before the next budget cycle',
   blocks: Array.from({ length: count }, (_, index) => ({ items: Array.from({ length: 6 }, (_, item) => `Workstream ${index + 1}, step ${item + 1}: agree the owner, the reporting cadence and the first readout`) })),
@@ -99,13 +99,13 @@ test('a long agenda beside its title is composed as the automatic grid, larger a
 });
 
 test('the recomposition keeps the layout record\'s design and composition', () => {
-  const record = { ...agendaBeside, design: { ...agendaBeside.design, contentBox: true, contentAlignment: 'center' }, composition: { padding: 0.06 } };
+  const record = { ...agendaBeside, design: { ...agendaBeside.design, surface: 'card', align: 'center' }, composition: { padding: 0.06 } };
   const result = composeSlide(agenda(3), { layout: record });
   assert.ok(result.recomposed);
   const body = result.items.filter((item) => !HEADINGS.has(item.field));
   assert.ok(body.every((item) => item.frameBox), 'cards from the record\'s design');
   // LH-72: the record centers, and the lists that run over two lines are start-aligned in a centered column.
-  assert.equal(result.design.contentAlignment, 'center', 'alignment from the record\'s design');
+  assert.equal(result.design.align, 'center', 'alignment from the record\'s design');
   assert.ok(body.every((item) => item.alignment === 'center' || item.text.lines.length > 2), 'only long text is start-aligned');
   assert.equal(result.items.find((item) => item.field === 'title').box.x, Math.round(0.06 * 720 * 10) / 10, 'padding from the record\'s composition');
 });

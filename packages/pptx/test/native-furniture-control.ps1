@@ -128,7 +128,7 @@ function Assert-FurnitureReferenceNameAction($a) {
     foreach($pair in @(@('op','set-chart-series-name'),@('chartName','OPF chart 1'),@('expectedName','Actual'),@('newName','Actual edited'))){if($a.($pair[0]) -isnot [string] -or $a.($pair[0]) -cne $pair[1]){throw 'Reference-name action differs from the sealed literal edit'}}
 }
 function Assert-FurnitureReferenceNameMode($Actions,[string]$SourceHash,[long]$SourceBytes,[bool]$Fonts,[bool]$Survey) {
-    if($SourceBytes -ne 137416 -or $SourceHash -cne '43c0ff60abc34721b61033e6a020962c06c6894760e66b652e11188064ff884f' -or $Fonts -or $Survey -or $Actions -isnot [array] -or $Actions.Count -ne 1){throw 'Exact sealed reference-name source and one plan required'}
+    if($SourceBytes -ne 146431 -or $SourceHash -cne 'bafa90d0c7bc77246cdd3eb78580e2dec66ec8a0b1888602168aea97dc807d9a' -or $Fonts -or $Survey -or $Actions -isnot [array] -or $Actions.Count -ne 1){throw 'Exact sealed reference-name source and one plan required'}
     Assert-FurnitureReferenceNameAction $Actions[0]
 }
 function Get-FurnitureSurveySlideCount([string]$Path) {

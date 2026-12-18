@@ -34,17 +34,18 @@ async function loadRuntime(root,expected){
   assert.equal(git(root,'status','--porcelain'),'','Use a clean committed producer and preserve its build receipt');
   // Use Node's import conditions from the selected producer, including import-only subpaths.
   // This resolver reads package metadata only; no producer file is written or module executed.
-  const specifiers={pptx:'@openpresentation/opf-pptx',gallery:'@openpresentation/gallery',core:'@openpresentation/opf/composition',render:'@openpresentation/opf-render/svg'};
+  const specifiers={pptx:'@openpresentation/opf-pptx',gallery:'@openpresentation/gallery',core:'@openpresentation/opf/composition',render:'@openpresentation/opf-render/svg',opf:'@openpresentation/opf'};
   const resolver='const names=JSON.parse(process.argv[1]);process.stdout.write(JSON.stringify(Object.fromEntries(Object.entries(names).map(([name,specifier])=>[name,import.meta.resolve(specifier)]))));';
   const urls=JSON.parse(execFileSync(process.execPath,['--input-type=module','--eval',resolver,JSON.stringify(specifiers)],{cwd:path.join(root,'packages/pptx'),encoding:'utf8',timeout:10000,maxBuffer:1024*1024}));
-  assert.deepEqual(Object.keys(urls),Object.keys(specifiers),'Exactly four declared runtime modules');
+  assert.deepEqual(Object.keys(urls),Object.keys(specifiers),'Exactly five declared runtime modules');
   const modules=Object.fromEntries(Object.entries(urls).map(([name,url])=>[name,fileURLToPath(url)]));
   const resolved=Object.fromEntries(Object.entries(modules).map(([name,file])=>[name,inside(root,file)]));
   const dist=['javascript','gallery','render','pptx'].flatMap(pkg=>inventory(root,path.join(root,'packages',pkg,'dist')));
   const sourceTrees=git(root,'ls-tree','HEAD','--','packages/javascript','packages/gallery','packages/render','packages/pptx','spec','pnpm-lock.yaml','pnpm-workspace.yaml','package.json');
-  const pptx=await import(pathToFileURL(modules.pptx)),gallery=await import(pathToFileURL(modules.gallery));
+  const pptx=await import(pathToFileURL(modules.pptx)),gallery=await import(pathToFileURL(modules.gallery)),opf=await import(pathToFileURL(modules.opf));
   assert.equal(typeof pptx.toPptx,'function');assert.ok(gallery.gallery);
-  return {toPptx:pptx.toPptx,catalog:gallery.gallery,provenance:{root,head,sourceTrees,resolved,dist,catalogSha256:sha256(JSON.stringify(gallery.gallery))}};
+  // FR-17: the sealed chart decks keep their 0.37 spelling (design.contentAlignment); the runtime's own rename table reads them as 0.38 does.
+  return {toPptx:pptx.toPptx,catalog:gallery.gallery,renameRecordKeys:opf.renameRecordKeys,provenance:{root,head,sourceTrees,resolved,dist,catalogSha256:sha256(JSON.stringify(gallery.gallery))}};
 }
 try{
   const baseline=await loadRuntime(baselineRoot,options['--baseline-export-ref']),candidate=await loadRuntime(candidateRoot);

@@ -124,7 +124,7 @@ describe('composition', () => {
   const heading = 'Scale the pilot to four teams in January and keep every team on the same plan.';
   for (const [alignment, factor] of [['end', 1], ['center', .5]]) {
     test(`a wrapped ${alignment}-aligned title is flush by its glyphs`, () => {
-      const result = composeSlide({title: heading, text: 'Body.', design: {titleAlignment: alignment}}, {textMeasurement});
+      const result = composeSlide({title: heading, text: 'Body.', design: {title: { align: alignment }}}, {textMeasurement});
       const title = result.items.find(item => item.field === 'title'), placed = title.text.placement.lines;
       assert.ok(placed.length > 1, 'the title wraps');
       assert.ok(placed.some(line => line.hang > 0), 'a line ends in a hanging space');
@@ -133,7 +133,7 @@ describe('composition', () => {
     });
   }
   test('a wrapped start-aligned title starts every line at the box edge, as before', () => {
-    const result = composeSlide({title: heading, text: 'Body.', design: {titleAlignment: 'start'}}, {textMeasurement});
+    const result = composeSlide({title: heading, text: 'Body.', design: {title: { align: 'start' }}}, {textMeasurement});
     const title = result.items.find(item => item.field === 'title');
     for (const line of title.text.placement.lines) assert.equal(line.x, title.text.placement.lines[0].x);
   });
@@ -146,7 +146,7 @@ describe('composition', () => {
   for (const [alignment, factor] of [['start', 1], ['center', .5], ['end', 0]]) {
     test(`a wrapped right-to-left paragraph aligned ${alignment} has every line's glyphs on one anchor, the whitespace on their left`, () => {
       for (const width of [1280, 1250, 1220, 1190, 1160]) {
-        const result = composeSlide({title: 'כותרת', text: hebrew, design: {contentAlignment: alignment}}, {textMeasurement: rtlMeasurement, direction: 'rtl', width, height: 720});
+        const result = composeSlide({title: 'כותרת', text: hebrew, design: {align: alignment}}, {textMeasurement: rtlMeasurement, direction: 'rtl', width, height: 720});
         const text = result.items.find(item => item.field === 'text'), placed = text.text.placement.lines;
         assert.ok(placed.length > 1 && placed.slice(0, -1).every(line => line.hang > 0), 'every wrapped line hangs a space');
         const anchors = placed.map(line => line.x + (line.hang ?? 0) + (line.width - (line.hang ?? 0)) * factor);

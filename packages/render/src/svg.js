@@ -1,7 +1,7 @@
 // The layout engine lives in core's `/composition` entry. Every name is a static import, so a core without one fails to
 // load instead of switching a feature (script fonts, right-to-left, patterns, code colors, trend arrows) off.
 import {
-  layoutTable, fitList, fitRichText, composeSlide, emphasisSurface, resolveTextStyle, textWidthMeasurer, fitText, styledText, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, textColorForFill, chartColorForFill,
+  layoutTable, fitList, fitRichText, composeSlide, emphasisSurface, blockSurfaceLayers, resolveTextStyle, textWidthMeasurer, fitText, styledText, smallCapsParts, SMALL_CAPS_SCALE, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, textColorForFill, chartColorForFill,
   resolveColorRef as resolveCoreColorRef, colorTransform, applyColorTransform, stackedText, resolveScriptFonts, paragraphDirection, physicalAlignment, itemAlignment, patternRuns, isolateNumbers,
   metricTrendMark as coreMetricTrendMark, metricPillFill, metricValueColor, metricGaugeDrawing, tokenizeCode, codeLineRuns, codeSyntaxPaletteForRoles, readableSchemeColor, resolveChartData,
   timelineMarkerShapes, timelineTextColor, layoutWatermark, tableHighlightColor, tableHeaderColor,
@@ -27,7 +27,7 @@ import {
 import { adjustedFontSize, baselineShift, createScriptFonts } from "./script-fonts.js";
 import { isSymbolEncodedFamily } from "./symbol-fonts.js";
 import { fontPolicyFor } from "@openpresentation/opf/font-policy";
-import { disabledFeaturesStyle } from "./font-compatibility.js";
+import { disabledFeaturesStyle, FONT_COMPATIBILITY } from "./font-compatibility.js";
 import { isDatasetChart, isDatasetTable, renderCatalogChart } from "./charts.js";
 import { renderCaption, renderFootnotes } from "./annotations.js";
 import { linkAnchorAttrs, renderConnector, renderShapeBlock, strokeElements } from "./shapes.js";
@@ -163,13 +163,21 @@ function resolveTemplateInput(presentation, options) {
   return result.presentation;
 }
 
-// The boundary check is the format check only (schema and the cross-field rules a schema cannot say): layout, accessibility
-// and content findings are `validate`'s job, and drawing a slide reports what it cannot fit.
+// The boundary check is the format check only (schema and the cross-field rules a schema cannot say), plus the layout records the
+// document embeds: composition cannot read a layout record with a reserved region name, a size outside 0 to 100 or regions nested
+// four deep (it throws OPFLayoutTemplateError), so such a record is refused here as the invalid document it is. Layout,
+// accessibility and content findings are otherwise `validate`'s job, and drawing a slide reports what it cannot fit.
+const TEMPLATE_RULES = new Set(["opf/layout-template", "opf/layout-region"]);
 function assertValidBoundary(presentation, options) {
-  const report = validate(presentation, { only: ["format"], ...(options.catalogs !== undefined ? { catalogs: options.catalogs } : {}) });
-  if (!report.valid) {
+  const full = validate(presentation, { only: ["format", "opf/layout-template", "opf/layout-region"], ...(options.catalogs !== undefined ? { catalogs: options.catalogs } : {}) });
+  const refused = (finding) => finding.category === "format" || TEMPLATE_RULES.has(finding.ruleId);
+  const findings = full.findings.filter(refused);
+  if (findings.some((finding) => finding.severity === "error")) {
+    const counts = { error: 0, warning: 0, info: 0 };
+    for (const finding of findings) counts[finding.severity] += 1;
+    const report = { ...full, valid: false, findings, counts };
     throw new OPFRenderError("invalid-opf", "OPF validation failed.", {
-      findings: report.findings.filter((finding) => finding.severity === "error"),
+      findings: findings.filter((finding) => finding.severity === "error"),
       report
     });
   }
@@ -302,13 +310,45 @@ function tagFill(design) {
   const background = design.backgroundColor ?? design.colors.background;
   return contrastRatio(design.colors.primary, background) < TAG_MIN_CONTRAST ? design.colors.text : design.colors.primary;
 }
+// FR-13: the slide tag's color: design.tag.color as the author gave it (core's SlideComposition.design.tag), else tagFill. OPF 0.38 (F5):
+// on a chip, the color tagChipColors gives it.
+function slideTagFill(bound) {
+  const chip = tagChipColors(bound);
+  if (chip) return chip.text;
+  const color = bound.geometry?.design?.tag?.color;
+  return color === undefined ? tagFill(bound.design) : resolveColorRef(color, bound, tagFill(bound.design));
+}
+// OPF 0.38 (F5): the tag chip's fill and the tag's text color on it (core geometry.tagChip): the chip's own fill, else the primary; its own
+// color, else design.tag.color where it reads 4.5:1 on the fill, else the scheme's light or dark color that reads better there (core
+// readableSchemeColor). opf-pptx resolves them the same way.
+function tagChipColors(bound) {
+  const chip = bound.geometry?.tagChip;
+  if (!chip) return undefined;
+  const fill = resolveColorRef(chip.fill, bound, bound.design.colors.primary);
+  if (chip.color !== undefined) return { fill, text: resolveColorRef(chip.color, bound, bound.design.colors.text) };
+  const own = bound.geometry?.design?.tag?.color, scheme = readableSchemeColor(fill, bound.design.roles).hex;
+  return { fill, text: own === undefined ? scheme : textColorForFill(fill, resolveColorRef(own, bound, scheme), scheme) };
+}
+// OPF 0.38: a title's or subtitle's own color (design.title.color, design.opener.title.color on an opener, design.subtitle.color: core's
+// SlideComposition.design.title and .subtitle), else the text color.
+function headingFill(bound, field) {
+  const color = field === "title" || field === "subtitle" ? bound.geometry?.design?.[field]?.color : undefined;
+  return color === undefined ? bound.design.colors.text : resolveColorRef(color, bound, bound.design.colors.text);
+}
+// FR-13: small capitals as core measures them (TextStyle.smallCaps): each stretch of lower-case letters drawn as its capitals at
+// SMALL_CAPS_SCALE of `size` in a tspan, the rest at the text's size. `content` is the escaped capitals of `text` (styledText); content
+// the script planner positioned (markup of its own) keeps full-size capitals.
+function smallCapsContent(content, text, style, size) {
+  if (!style?.smallCaps || typeof content !== "string" || content.includes("<")) return content;
+  return smallCapsParts(text).map(part => part.small ? tag("tspan", {"font-size": stableNumber(size * SMALL_CAPS_SCALE)}, escapeText(part.text)) : escapeText(part.text)).join("");
+}
 // LH-50: a label core draws as an eyebrow (item.eyebrow) takes the tag's color on its backdrop: its card's fill when it is on one.
 function eyebrowFill(design, item) {
-  const backdrop = item.frameBox ? design.roles.neutrals.card.hex : design.backgroundColor ?? design.colors.background;
+  const backdrop = onCard(item) ? design.roles.neutrals.card.hex : design.backgroundColor ?? design.colors.background;
   return contrastRatio(design.colors.primary, backdrop) < TAG_MIN_CONTRAST ? design.colors.text : design.colors.primary;
 }
 // LH-32: the escaped text of a tracked line with its last character in a tspan of no letter spacing: core spaces an eyebrow's letters
-// between characters (trackingWidth), and a trailing spacing would move a centered or right-aligned line by a rasterizer's own reading.
+// between characters (letterSpacingWidth), and a trailing spacing would move a centered or right-aligned line by a rasterizer's own reading.
 function untrackLast(content) {
   if (typeof content !== "string" || content.includes("<")) return content;
   const last = /(&#?\w+;|[\s\S])$/u.exec(content);
@@ -322,6 +362,12 @@ const LINK_URL = /^(https?:|mailto:|tel:|slide:)/i;
  * FR-03: whether a link opens outside the deck: the schemes the renderer draws as a link except `slide:<id>` (a viewer shows that slide itself).
  * A host that opens links for a read-only slide view asks this and ignores every other address (a `javascript:` or `data:` link is never opened).
  */
+/** FR-13: the role family resolved to an alternate of its policy row, not the row's declared replacement (substitutes[0]). */
+function resolvedToAlternate(named, resolved) {
+  const row = FONT_COMPATIBILITY.find(entry => entry.requestedFamily.toLowerCase() === named.toLowerCase());
+  return !!row && row.substitutes.slice(1).some(family => family.toLowerCase() === resolved.toLowerCase());
+}
+
 export function isOpenableLink(href) {
   return typeof href === "string" && LINK_URL.test(href) && !/^slide:/i.test(href);
 }
@@ -419,6 +465,36 @@ function scriptProfile(presentation, index, design, context, language) {
     rtl: resolved?.rtl === true,
     serif: design.fontScheme?.type === "serif"
   };
+}
+
+/**
+ * FR-13: a weight the author asked for (a run's, a block's or an overlay's `weight`, design.tag.weight: core's TextStyle.requestedWeight)
+ * that the loaded faces do not hold is drawn with the nearest face they do; reported once per resolvePresentation call, family and weight.
+ * The PPTX writes the named face of that weight where OPF's font policy knows one, else the family regular (under 600) or bold (from 600),
+ * which the PPTX export reports (export-lossy). Engine-chosen weights are not reported.
+ */
+function reportWeightSubstitutions(context, geometry, textMeasurement) {
+  if (typeof textMeasurement?.resolveFont !== "function") return;
+  const styles = [];
+  const visit = (style, fit) => {
+    if (style?.requestedWeight !== undefined) styles.push(style);
+    for (const line of fit?.richLines ?? []) for (const fragment of line.fragments) if (fragment.kind !== "tab" && fragment.style?.requestedWeight !== undefined) styles.push(fragment.style);
+  };
+  for (const item of geometry.items ?? []) visit(item.textStyle, item.text);
+  for (const entry of geometry.overlayShapes ?? []) visit(entry.textStyle, entry.text);
+  context.weightDiagnostics ??= new Set();
+  for (const style of styles) {
+    const family = style.sourceFontFamily ?? style.fontFamily, weight = style.requestedWeight, key = `${family} ${weight}`;
+    if (context.weightDiagnostics.has(key)) continue;
+    let resolution;
+    try { resolution = textMeasurement.resolveFont({ ...style, fontFamily: family, fontWeight: weight }); } catch { continue; }
+    if (!Number.isFinite(resolution?.resolvedWeight) || resolution.resolvedWeight === weight) continue;
+    context.weightDiagnostics.add(key);
+    context.options.onDiagnostic?.({
+      code: "font-weight-substituted", ...(style.path ? { path: style.path } : {}), fontFamily: family, weight, drawnWeight: resolution.resolvedWeight,
+      message: `No loaded face of '${family}' has weight ${weight}; the preview draws its ${resolution.resolvedWeight} face (${resolution.resolvedFamily}). The PPTX writes the family's named face of weight ${weight} where OPF's font policy knows one (such as Segoe UI Light), else the family ${weight >= 600 ? 'bold' : 'regular'}, so PowerPoint can draw it heavier or lighter than the preview, and its line widths can differ where no metric-compatible face of that weight exists.`
+    });
+  }
 }
 
 /** Report a language diagnostic once per resolvePresentation call. */
@@ -592,10 +668,14 @@ function bindSlide(presentation, index, context) {
   // A symbol-encoded family (Symbol, Wingdings, Webdings; FF-45) keeps its name too: each run resolves it again and the script-font planner
   // maps the run's private-use codes through the symbol table (symbol-fonts.js), as it does for a symbol run. Resolving the role to the open
   // symbol face here would drop the encoding, and the codes would reach a face with no glyph for them (missing-glyph).
+  // FR-13: a role that resolved to an alternate of its policy row (Aptos Display to Carlito, because the registry holds no Intos Display
+  // 700 yet) keeps its name too, so each run resolves it again: a run at an author's weight (a title at 300) then finds the declared
+  // replacement's nearest face as a registry holding every face does, and a run at the role's own weight still draws the alternate.
   // The rule is core's resolveDrawnFontFamilies, which validate and paginate compose with too (WI-1, P24); the renderer decides
-  // the two exceptions from the font policy and symbol tables it already holds.
-  design.fonts = resolveDrawnFontFamilies(design.fonts, textMeasurement, (named, resolved) => isSymbolEncodedFamily(named) || fontPolicyFor(named)?.replacement?.weight !== undefined && resolved.toLowerCase() !== named.toLowerCase());
+  // the exceptions from the font policy and symbol tables it already holds.
+  design.fonts = resolveDrawnFontFamilies(design.fonts, textMeasurement, (named, resolved) => isSymbolEncodedFamily(named) || fontPolicyFor(named)?.replacement?.weight !== undefined && resolved.toLowerCase() !== named.toLowerCase() || resolvedToAlternate(named, resolved));
   const geometry = composeSlide(slide, { ...slideContext.options, fontFamilies: design.fonts, textRasterPadding:context.options.textRasterPadding, textMeasurement, ...(typeof context.options.pictureLuminance === "function" ? { pictureLuminance: context.options.pictureLuminance } : {}) });
+  reportWeightSubstitutions(context, geometry, textMeasurement);
   return {
     scriptFonts,
     scriptFontsFor,
@@ -706,6 +786,7 @@ function renderResolvedSlide(resolved, slideIndex, options) {
     renderArrangements(bound, options),
     renderTitleRule(bound, options),
     renderBlockRules(bound, options),
+    renderTagChip(bound, options),
     ...renderSlideContent(bound, width, height, options),
     renderIcons(bound, options),
     // RR-34: the footnote area core reserved above the footer band, after the content and before the furniture.
@@ -898,8 +979,12 @@ function shapeHelpers(item, bound, options) {
     resolveColorRef: (value, fallback) => resolveColorRef(value, bound, fallback),
     report: diagnostic => reportDiagnostic({ ...diagnostic, path: item.path }, options),
     drawText: (shapeItem, area, fill) => {
-      const value = shapeItem.shape.textDirection === "stacked" ? stackedText(shapeItem.payload.text) : shapeItem.payload.text;
-      const config = { path: `${shapeItem.path.replace(/\.(shape|path)$/, "")}.text`, align: "center", fit: shapeItem.text, textStyle: shapeItem.textStyle, fill, fontSize: 25, fontFamily: bound.design.fonts.body, fontWeight: shapeItem.shape.textBold ? 700 : 400, diagnosticsHandled: true, options };
+      const drawn = shapeItem.shape.textDirection === "stacked" ? stackedText(shapeItem.payload.text) : shapeItem.payload.text;
+      // FR-13: a plain text with lineSpacing or paragraphSpacing is laid out by core as one run (a rich fit); any other plain shape text
+      // keeps the plain text box it always had.
+      const spaced = shapeItem.payload.lineSpacing !== undefined || shapeItem.payload.paragraphSpacing !== undefined;
+      const value = spaced && typeof drawn === "string" && shapeItem.text && "richLines" in shapeItem.text ? [drawn] : drawn;
+      const config = { path: `${shapeItem.path.replace(/\.(shape|path)$/, "")}.text`, align: shapeItem.alignment ?? "center", fit: shapeItem.text, textStyle: shapeItem.textStyle, fill, fontSize: 25, fontFamily: bound.design.fonts.body, fontWeight: shapeItem.shape.textBold ? 700 : 400, diagnosticsHandled: true, options };
       return Array.isArray(value) ? renderRichTextBox(value, area, bound, config) : renderTextBox(flattenText(value), area, bound, config);
     },
   };
@@ -978,7 +1063,9 @@ function renderSteps(bound, options, layer = 'back', framed) {
 // geometry.steps, the first such frame (in paint order) that holds one of its badge centers. The PPTX export reads the same frames
 // (opf-pptx stepFrames).
 function stepFrames(bound) {
-  const frames = [...(bound.geometry.emphasis ? [bound.geometry.emphasis.box] : []), ...bound.geometry.items.flatMap(item => item.frameBox ? [item.frameBox] : [])];
+  // FR-14: an authored surface with items on it holds its sequences as a card does (its items' frameBox is the surface's, not a card).
+  const used = new Set(bound.geometry.items.map(item => item.blockSurface).filter(index => index !== undefined));
+  const frames = [...(bound.geometry.emphasis ? [bound.geometry.emphasis.box] : []), ...bound.geometry.items.flatMap(item => item.frameBox && item.blockSurface === undefined ? [item.frameBox] : []), ...(bound.geometry.blockSurfaces ?? []).filter((_, index) => used.has(index)).map(entry => entry.box)];
   const held = new Map(), inside = (frame, x, y) => x >= frame.x && x <= frame.x + frame.width && y >= frame.y && y <= frame.y + frame.height;
   for (const [sequence, step] of (bound.geometry.steps ?? []).entries()) {
     const frame = frames.find(frame => step.badges.some(badge => inside(frame, badge.cx, badge.cy)));
@@ -1031,21 +1118,34 @@ function renderArrangements(bound, options) {
 // LH-14: core's icons (geometry.icons) on their chips, over the cards they sit on, as the PPTX export draws them: the chip a circle in
 // core's chip color; a monochrome glyph core's placed path commands in its glyph color, each part filled (nonzero or even-odd), stroked at
 // its width with its caps and joins, or both; a multicolor SVG a picture contained in the chip's square, with no chip, in its own colors.
-// With trace each icon names its path in data-opf-icon (and the entry, metric or group it marks in data-opf-icon-owner), not
-// data-opf-path: it is decoration, so hit-testing still finds each item by its own text.
+// FR-16: a slide's heading mark (icon.mark) has no chip (core's chip shape `none`) unless its slide's `chip` sets a shape (FR-12): its glyph fills its box. With trace each icon names its path in data-opf-icon (and
+// the entry, metric, group or slide it marks in data-opf-icon-owner), not data-opf-path: it is decoration, so hit-testing still finds each
+// item by its own text.
 function renderIcons(bound, options) {
   const icons = bound.geometry.icons;
   if (!icons?.length) return "";
-  return icons.map(icon => {
-    const parts = [], glyph = icon.colors.glyph.hex, n = stableNumber;
-    if (icon.picture) parts.push(tag("image", { ...HIDDEN, x: n(icon.box.x), y: n(icon.box.y), width: n(icon.box.width), height: n(icon.box.height), preserveAspectRatio: "xMidYMid meet", href: svgTextDataUri(icon.picture.svg) }));
-    else {
-      parts.push(tag("circle", { ...HIDDEN, cx: n(icon.chip.cx), cy: n(icon.chip.cy), r: n(icon.chip.radius), fill: icon.colors.chip.hex }));
-      for (const part of icon.parts ?? []) parts.push(tag("path", { ...HIDDEN, d: iconPathData(part.commands), fill: part.fill ? glyph : "none", ...(part.fill && part.evenOdd ? { "fill-rule": "evenodd" } : {}),
-        ...(part.stroke !== undefined ? { stroke: glyph, "stroke-width": n(part.stroke), "stroke-linecap": part.linecap ?? "butt", "stroke-linejoin": part.linejoin ?? "miter" } : {}) }));
-    }
-    return tag("g", options.trace ? { "data-opf-icon": icon.path, "data-opf-icon-owner": icon.owner } : {}, parts.join(""));
-  }).join("\n");
+  return icons.map(icon => iconSvg(icon, options)).join("\n");
+}
+// FR-12: one icon (core ComposedIcon): its chip (core's circle; another preset's outline, `chip.path`, or its square while the preset
+// geometry loads; no chip for `shape: none` and a shape's icon) and its glyph, as the PPTX export writes them.
+function iconSvg(icon, options) {
+  const parts = [], glyph = icon.colors.glyph.hex, n = stableNumber, chip = icon.chip;
+  if (icon.picture) parts.push(tag("image", { ...HIDDEN, x: n(icon.box.x), y: n(icon.box.y), width: n(icon.box.width), height: n(icon.box.height), preserveAspectRatio: "xMidYMid meet", href: svgTextDataUri(icon.picture.svg) }));
+  else {
+    parts.push(chipSvg(chip, icon.colors.chip.hex));
+    for (const part of icon.parts ?? []) parts.push(tag("path", { ...HIDDEN, d: iconPathData(part.commands), fill: part.fill ? glyph : "none", ...(part.fill && part.evenOdd ? { "fill-rule": "evenodd" } : {}),
+      ...(part.stroke !== undefined ? { stroke: glyph, "stroke-width": n(part.stroke), "stroke-linecap": part.linecap ?? "butt", "stroke-linejoin": part.linejoin ?? "miter" } : {}) }));
+  }
+  return tag("g", options.trace ? { "data-opf-icon": icon.path, "data-opf-icon-owner": icon.owner } : {}, parts.join(""));
+}
+// FR-12: a chip of core's (an icon's or a number's): a circle around (cx, cy) of `radius` (or `diameter`), the outline of another preset
+// (`path`), the square while that preset's geometry loads, or nothing for `none`.
+function chipSvg(chip, fill) {
+  const n = stableNumber, radius = chip.radius ?? chip.diameter / 2;
+  if (chip.shape === "none") return "";
+  if (chip.path) return tag("path", { ...HIDDEN, d: chip.path, fill });
+  if (chip.shape) return tag("rect", { ...HIDDEN, x: n(chip.cx - radius), y: n(chip.cy - radius), width: n(2 * radius), height: n(2 * radius), fill });
+  return tag("circle", { ...HIDDEN, cx: n(chip.cx), cy: n(chip.cy), r: n(radius), fill });
 }
 // An SVG text as a base64 data URI (UTF-8), for an icon drawn as a picture.
 function svgTextDataUri(text) {
@@ -1061,16 +1161,19 @@ function svgTextDataUri(text) {
 function renderOverlayShapes(bound, options, layer) {
   const overlay = bound.geometry.overlayShapes?.filter(entry => (entry.kind === "shape" && entry.layer === "back" ? "back" : "front") === layer);
   if (!overlay?.length) return "";
-  return overlay.map(entry => entry.kind === "connector" ? renderConnector(entry, shapeHelpers(entry, bound, options)) : renderShapeBlock(entry, shapeHelpers(entry, bound, options))).join("\n");
+  // FR-12: an overlay shape's icon (entry.shapeIcon) over the shape and its text, as the export groups them.
+  return overlay.map(entry => entry.kind === "connector" ? renderConnector(entry, shapeHelpers(entry, bound, options)) : renderShapeBlock(entry, shapeHelpers(entry, bound, options)) + (entry.shapeIcon ? iconSvg(entry.shapeIcon, options) : "")).join("\n");
 }
-// LH-130: the short accent rule core sets with a title (geometry.titleRule; FR-18: above or below it, from design.titleRule or the layout's
-// title region), filled in the rule's own color or the tag's color (tagFill), as the PPTX export draws it. With trace it names the title
-// it stands for in data-opf-title-rule, not data-opf-path: it is the layout's drawing, so hit-testing still finds the title by its own text.
+// LH-130: the short accent rule core sets above a cover's or section's title (geometry.titleRule), filled in the tag's color (tagFill), as
+// the PPTX export draws it. With trace it names the title it stands for in data-opf-title-rule, not data-opf-path: it is the layout's
+// drawing, so hit-testing still finds the title by its own text.
+// OPF 0.38 (FR-18 folded in): the rule's own color (design.title.rule's `color`) when it sets one; the subtitle's rule (geometry.subtitleRule,
+// design.subtitle.rule) draws the same way.
 function renderTitleRule(bound, options) {
-  const rule = bound.geometry.titleRule;
-  if (!rule) return '';
-  const fill = rule.color === undefined ? tagFill(bound.design) : resolveColorRef(rule.color, bound, tagFill(bound.design));
-  return tag('rect', {...HIDDEN, x: stableNumber(rule.box.x), y: stableNumber(rule.box.y), width: stableNumber(rule.box.width), height: stableNumber(rule.box.height), fill, ...(options.trace ? {'data-opf-title-rule': rule.path} : {})});
+  return [bound.geometry.titleRule, bound.geometry.subtitleRule].filter(Boolean).map(rule => {
+    const fill = rule.color === undefined ? tagFill(bound.design) : resolveColorRef(rule.color, bound, tagFill(bound.design));
+    return tag('rect', {...HIDDEN, x: stableNumber(rule.box.x), y: stableNumber(rule.box.y), width: stableNumber(rule.box.width), height: stableNumber(rule.box.height), fill, ...(options.trace ? {'data-opf-title-rule': rule.path} : {})});
+  }).join("\n");
 }
 // FR-18: the hairlines core sets before or after the blocks that ask for one (geometry.blockRules), filled boxes in the rule's own color or
 // the scheme's border neutral (the color of list rows' rules), as the PPTX export draws them as native lines. With trace each names its
@@ -1080,6 +1183,13 @@ function renderBlockRules(bound, options) {
   if (!rules?.length) return '';
   const border = bound.design.roles.neutrals.border.hex;
   return rules.map(rule => tag('rect', {...HIDDEN, x: stableNumber(rule.box.x), y: stableNumber(rule.box.y), width: stableNumber(rule.box.width), height: stableNumber(rule.box.height), fill: rule.color === undefined ? border : resolveColorRef(rule.color, bound, border), ...(options.trace ? {'data-opf-block-rule': rule.path} : {})})).join("\n");
+}
+// OPF 0.38 (F5): the chip behind the slide tag (geometry.tagChip): core's outline of its preset, filled as tagChipColors says. With trace it
+// names the tag in data-opf-tag-chip, as a title rule names its title: it is the heading's drawing, not content.
+function renderTagChip(bound, options) {
+  const chip = bound.geometry.tagChip;
+  if (!chip) return "";
+  return tag('path', {...HIDDEN, d: chip.outline, fill: tagChipColors(bound).fill, ...(options.trace ? {'data-opf-tag-chip': chip.path} : {})});
 }
 // DrawingML's rightArrow preset at its default adjustments (adj1 = adj2 = 50000): a shaft half the box's height and a head as long as
 // half its smaller side; leftArrow is its mirror.
@@ -1101,12 +1211,22 @@ function renderSlideContent(bound, width, height, options) {
   // DD-26: the sequences whose badges sit on a frame are drawn right after it, over the card (renderSteps, layer `framed`).
   const framedSteps=stepFrames(bound);
   const overFrame=frame=>[...framedSteps].filter(([,held])=>sameBox(held,frame)).map(([sequence])=>(framedSteps.delete(sequence),renderSteps(bound,options,'framed',sequence))).join('');
+  // FR-14: the authored surfaces of blocks, groups and regions (geometry.blockSurfaces, outer first): each is drawn under the first item on
+  // it (with every outer surface not drawn yet), a SurfaceStyle as its shape and picture items, a preset as engines draw that preset. Items
+  // on one (item.blockSurface) are colored with core blockSurfaceLayers (a surface on another read over that one), as the PPTX export and the
+  // contrast check do; their frameBox is the surface's box, not a card. A surface no item is on is drawn first.
+  const blockSurfaces=bound.geometry.blockSurfaces??[];
+  const surfaceBounds=blockSurfaceLayers(bound.design.colorScheme,bound.design.roles,blockSurfaces,bound.design.variables).map(({on})=>on?emphasisBound(bound,on):bound);
+  let surfacesDrawn=0;
+  const drawSurfaces=(upTo)=>{ let drawn=''; for (;surfacesDrawn<=upTo&&surfacesDrawn<blockSurfaces.length;surfacesDrawn++) if (used.has(surfacesDrawn)) drawn+=renderBlockSurface(blockSurfaces[surfacesDrawn],surfaceBounds[surfacesDrawn],bound,width,height,options)+overFrame(blockSurfaces[surfacesDrawn].box); return drawn; };
+  const used=new Set(bound.geometry.items.map(item=>item.blockSurface).filter(index=>index!==undefined));
+  const unused=blockSurfaces.map((entry,index)=>used.has(index)?'':renderBlockSurface(entry,surfaceBounds[index],bound,width,height,options)).join('');
   // SH-09: the entries of a pyramid or matrix (geometry.arrangements) are drawn on its nodes, in the color arrangementPaint reads on the primary.
   // Only entries drawn on their nodes take the color that reads on the primary; beside a level or on a card they keep the slide's.
   const arranged=new Set((bound.geometry.arrangements??[]).filter(arrangement=>arrangement.text==='node').map(arrangement=>arrangement.path));
   const onNodes=arranged.size ? {...bound,design:{...bound.design,colors:{...bound.design.colors,text:arrangementPaint(bound.design.colors.primary,bound.design.roles.background,bound.design.roles.text,colorContrast,applyColorTransform).text.hex}}} : undefined;
-  return bound.geometry.items.map(item => {
-    const itemBound=item.emphasis&&onSurface ? onSurface : arranged.has(item.path) ? onNodes : bound;
+  const drawnItems = bound.geometry.items.map(item => {
+    const itemBound=item.blockSurface!==undefined ? surfaceBounds[item.blockSurface]??bound : item.emphasis&&onSurface ? onSurface : arranged.has(item.path) ? onNodes : bound;
     // LH-131: a featured before and after pair's arrow (emphasis.arrow), a primary block arrow as LH-07's flows draw theirs, with the surface.
     const under=item.emphasis&&onSurface&&!surfaceDrawn ? (surfaceDrawn=true, tag('rect',{...HIDDEN,x:emphasis.box.x,y:emphasis.box.y,width:emphasis.box.width,height:emphasis.box.height,rx:emphasis.radius,fill:onSurface.design.colors.background,...traceAttrs(options,emphasis.path)})
       +(emphasis.arrow?tag('path',{...HIDDEN,d:blockArrowPath(emphasis.arrow.box,emphasis.arrow.direction),fill:bound.design.colors.primary,...(options.trace?{'data-opf-emphasis-arrow':emphasis.path}:{})}):'')+overFrame(emphasis.box)) : '';
@@ -1114,15 +1234,33 @@ function renderSlideContent(bound, width, height, options) {
     // region's flow cell; core never gives an item of a bled region a card). LH-54: its fill and stroke are core's card neutrals (a filled
     // surface on a dark slide whose scheme surface is the background itself), as the PPTX export draws them.
     // LH-50: a label drawn as an eyebrow shares its paragraph's card (the same frameBox); a card is drawn once, under the first of its items.
-    const frame=item.frameBox&&!sameBox(item.frameBox,previousFrame)?item.frameBox:undefined;
+    const frame=onCard(item)&&!sameBox(item.frameBox,previousFrame)?item.frameBox:undefined;
     previousFrame=item.frameBox;
-    const surface=under+(frame ? tag('rect',{...HIDDEN,x:frame.x,y:frame.y,width:frame.width,height:frame.height,rx:8*Math.min(width,height)/720,fill:bound.design.roles.neutrals.card.hex,stroke:bound.design.roles.neutrals.cardBorder.hex,...traceAttrs(options,item.path)})+overFrame(frame) : '');
+    const authored=item.blockSurface!==undefined&&used.has(item.blockSurface)?drawSurfaces(item.blockSurface):'';
+    const surface=authored+under+(frame ? tag('rect',{...HIDDEN,x:frame.x,y:frame.y,width:frame.width,height:frame.height,rx:8*Math.min(width,height)/720,fill:bound.design.roles.neutrals.card.hex,stroke:bound.design.roles.neutrals.cardBorder.hex,...traceAttrs(options,item.path)})+overFrame(frame) : '');
     // RR-34: a captioned item draws its media in item.box and its caption band after it (src/annotations.js).
     const drawn=surface+renderPayload(item, item.box, { ...itemBound, composition: item.composition }, options)+(item.caption?renderCaption(item,{ ...itemBound, composition: item.composition },options,drawHelpers):'');
     // OPF 0.19 (RR-81): with trace, everything an item of a layout template region draws (card, payload, caption) is
     // grouped under data-opf-region, the region's name (ComposedItem.region). Items outside a template are unchanged.
     return options.trace && item.region !== undefined && drawn ? tag('g',{'data-opf-region':item.region},drawn) : drawn;
   });
+  return unused ? [unused, ...drawnItems] : drawnItems;
+}
+// FR-14: an item drawn on a content card: it has a card frame (item.frameBox) and is not on an authored surface, whose box the frame is.
+function onCard(item) {
+  return Boolean(item.frameBox) && item.blockSurface === undefined;
+}
+// FR-14: one authored surface (core ComposedBlockSurface). A preset is drawn as that preset: `card` in the card neutrals with their border,
+// `emphasis` in the emphasis fill, both with the card radius. A SurfaceStyle is its drawing items (core's shape and picture blocks). With
+// trace the drawing is named by data-opf-surface, the path of the block, group or region it belongs to.
+function renderBlockSurface(entry, surfaceBound, bound, width, height, options) {
+  const box = entry.box, trace = options.trace ? {'data-opf-surface': entry.path} : {};
+  if (entry.surface === 'card' || entry.surface === 'emphasis') {
+    const fill = entry.surface === 'card' ? bound.design.roles.neutrals.card.hex : surfaceBound.design.colors.background;
+    return tag('rect', {...HIDDEN, x: stableNumber(box.x), y: stableNumber(box.y), width: stableNumber(box.width), height: stableNumber(box.height), rx: stableNumber(8 * Math.min(width, height) / 720), fill, ...(entry.surface === 'card' ? {stroke: bound.design.roles.neutrals.cardBorder.hex} : {}), ...trace});
+  }
+  const drawn = entry.items.map(item => renderPayload(item, item.box, { ...bound, composition: item.composition }, options)).join('');
+  return drawn && options.trace ? tag('g', trace, drawn) : drawn;
 }
 // LH-06: the slide as an item on the emphasis surface sees it: the surface fill is its background and the surface's roles are its colors.
 function emphasisBound(bound, surface) {
@@ -1161,7 +1299,8 @@ function renderPayload(item, box, bound, options) {
     case "image":
       return renderImageBlock(item, bound, options);
     case "shape":
-      return renderShapeBlock(item, shapeHelpers(item, bound, options));
+      // FR-12: a shape block's icon (item.shapeIcon) over the shape and its text.
+      return renderShapeBlock(item, shapeHelpers(item, bound, options)) + (item.shapeIcon ? iconSvg(item.shapeIcon, options) : "");
     case "video":
       return renderMedia(item, box, bound, options);
     case "embed":
@@ -1186,7 +1325,8 @@ function renderPayload(item, box, bound, options) {
 function renderTextPayload(item, box, bound, options) {
   // LH-63: a text whose first line is a run-in heading draws core's runs (item.runs: the same characters, the heading bold).
   // The runs draw only with a fit core laid out from them (richLines); a plain fit draws the authored value.
-  const value = item.runs && (!item.text || "richLines" in item.text) ? item.runs : item.value;
+  // FR-13: a plain text whose block sets lineSpacing or paragraphSpacing is laid out by core as one run (a rich fit): it draws as that run.
+  const value = item.runs && (!item.text || "richLines" in item.text) ? item.runs : typeof item.value === "string" && item.text && "richLines" in item.text ? [item.value] : item.value;
   return (Array.isArray(value) ? renderRichTextBox : renderTextBox)(Array.isArray(value) ? value : flattenText(value), box, bound, {
     path: item.path,
     // Core resolves one alignment per composed item for every engine, from the slide's design, the deck's design
@@ -1199,7 +1339,7 @@ function renderTextPayload(item, box, bound, options) {
     // The slide tag is the eyebrow label: it draws in the primary color (scheme accent1), as the
     // PPTX export writes it, or in the text color when the primary is under 4.5:1 against the
     // slide background (FF-61). Every other text payload here uses the text color.
-    fill: item.field === "tag" ? tagFill(bound.design) : item.eyebrow ? eyebrowFill(bound.design, item) : bound.design.colors.text,
+    fill: item.field === "tag" ? slideTagFill(bound) : item.eyebrow ? eyebrowFill(bound.design, item) : headingFill(bound, item.field),
     fit: item.text,
     textStyle: item.textStyle,
     diagnosticsHandled: Boolean(item.text),
@@ -1234,11 +1374,13 @@ function listEntriesSvg(item, fit, bound, options) {
   const bullet=item.bulletImage?resolveBulletImage(item.bulletImage,bound,options):undefined;
   const arranged=bound.geometry.arrangements?.find(arrangement=>arrangement.path===item.path)?.align==='center';
   for(const entry of fit.listEntries){
+    // FR-12: a number's chip (entry.numberChip, numbering[].chip) under its number.
+    if(entry.numberChip)children.push(chipSvg(entry.numberChip,entry.numberChip.colors.chip.hex));
     if(entry.marker.none){/* design.listBullet: none draws no marker */}
     else if(bullet){const box=entry.bulletBox??{x:entry.marker.x,y:entry.marker.y-entry.marker.fontSize*.65,width:entry.marker.fontSize*.65,height:entry.marker.fontSize*.65};children.push(tag('image',{x:stableNumber(box.x),y:stableNumber(box.y),width:stableNumber(box.width),height:stableNumber(box.height),href:bullet,preserveAspectRatio:'xMidYMid meet','aria-hidden':'true',...(options.trace?{'data-opf-generated':'true'}:{})}));}
     // DD-29 (opf#1636): a bullet character its face lacks is drawn in the face the engines pick for it (scriptFonts.bulletFace), the one the
     // PPTX writes as a:buFont, never in a face the rasterizer or browser would pick itself.
-    else children.push(tag('text',{x:stableNumber(entry.marker.x),y:stableNumber(textMarkerBaseline(entry,bound,arranged,options)),'font-family':fontStack((entry.marker.number?undefined:bound.scriptFonts?.bulletFace?.(entry.marker.text,entry.marker.style)?.drawn)??entry.marker.style.fontFamily,bound.design.fontScheme.type),'font-size':stableNumber(entry.marker.fontSize),...numberMarkerStyle(entry.marker),fill:bound.design.colors.text,'aria-hidden':'true',...markerDirection(entry)},escapeText(entry.marker.text)));
+    else children.push(tag('text',{x:stableNumber(entry.marker.x),y:stableNumber(textMarkerBaseline(entry,bound,arranged,options)),'font-family':fontStack((entry.marker.number?undefined:bound.scriptFonts?.bulletFace?.(entry.marker.text,entry.marker.style)?.drawn)??entry.marker.style.fontFamily,bound.design.fontScheme.type),'font-size':stableNumber(entry.marker.fontSize),...numberMarkerStyle(entry.marker),fill:entry.marker.paint?.hex??bound.design.colors.text,'aria-hidden':'true',...markerDirection(entry)},escapeText(entry.marker.text)));
     // LH-133: a glossary's term (entry.accent) draws in the tag's color on its backdrop, as the export writes it.
     // SH-09: an entry of a pyramid or matrix (geometry.arrangements) is centered on its node, as the export writes it.
     const config={path:entry.textPath,align:arranged?'center':'left',fill:entry.accent?eyebrowFill(bound.design,item):bound.design.colors.text,rich:Array.isArray(entry.value),options};
@@ -1719,7 +1861,7 @@ function renderMetric(item, box, bound, options) {
   // RR-07, LH-53: a trend draws core's arrow (before the delta; the trend word is not drawn) and colors the delta text.
   // LH-54: a metric in a card is colored against the card fill, not the slide behind it. LH-57: on a dark one, a value whose accent
   // falls under 4.5:1 takes the text color.
-  const backdrop=item.frameBox?bound.design.roles.neutrals.card.hex:bound.design.backgroundColor??bound.design.colors.background;
+  const backdrop=onCard(item)?bound.design.roles.neutrals.card.hex:bound.design.backgroundColor??bound.design.colors.background;
   // LH-137: a delta pill (layout.deltaPill) is filled with core metricPillFill under the delta and its arrow, which are colored against it.
   const pillFill=layout.deltaPill?metricPillFill(backdrop,bound.design.colors.text):undefined;
   if (layout.deltaPill) { const pill=layout.deltaPill.box; children.push(tag('rect',{...HIDDEN,x:stableNumber(pill.x),y:stableNumber(pill.y),width:stableNumber(pill.width),height:stableNumber(pill.height),rx:stableNumber(layout.deltaPill.radius),fill:pillFill,...(options.trace?{'data-opf-metric-role':'pill'}:{})})); }
@@ -1727,7 +1869,7 @@ function renderMetric(item, box, bound, options) {
   // FR-07, part 3: a gauge (layout.gauge) draws core's plan under the text: the arcs as the blockArc preset's outline, the target tick and the ends' labels.
   if (layout.gauge) children.push(renderGauge(item,layout.gauge,bound,backdrop,options));
   // LH-53: a unit on its value's line is part of the figure and takes the value's color.
-  // LH-135: a label drawn as the metric's eyebrow takes the eyebrow's color on its backdrop (eyebrowFill), in capitals with core's tracking.
+  // LH-135: a label drawn as the metric's eyebrow takes the eyebrow's color on its backdrop (eyebrowFill), in capitals with core's letterSpacing.
   const partFill=part=>trendMark&&(part.role==='trend'||part.role==='delta')?trendMark.color:part.role==='value'||part.role==='unit'&&layout.arrangement==='inline-unit'?metricValueColor(bound.design.colors.primary,backdrop,bound.design.colors.text):layout.eyebrow&&part.role==='label'?eyebrowFill(bound.design,item):bound.design.colors.text;
   for (const part of layout.parts) {
     const invalid=/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uD800-\uDFFF\uFFFE\uFFFF]/u.exec(part.text);
@@ -1743,10 +1885,10 @@ function renderMetric(item, box, bound, options) {
       const origin=part.linePositions[index];
       // opf#1322: a tracked display line measured with the host's real faces starts at core's own position (below), because a browser
       // counts the spacing after the last character toward a middle or end anchor and resvg does not.
-      const exactStart=part.style.tracking<0&&!!options.textMeasurement?.measure&&!partRtl(line.start);
+      const exactStart=part.style.letterSpacing<0&&!!options.textMeasurement?.measure&&!partRtl(line.start);
       if(factor&&!exactStart&&!line.segments.some(segment=>segment.kind==='tab'))return tag('text',{x:stableNumber(origin.x+line.width*factor),y:stableNumber(origin.baseline),'text-anchor':factor===1?'end':'middle',
         'font-family':fontStack(part.style.fontFamily,bound.design.fontScheme.type),'font-size':stableNumber(part.fit.fontSize),
-        'font-weight':part.style.fontWeight,'font-style':part.style.italic?'italic':undefined,'letter-spacing':part.style.tracking?stableNumber(part.style.tracking*part.fit.fontSize):undefined,
+        'font-weight':part.style.fontWeight,'font-style':part.style.italic?'italic':undefined,'letter-spacing':part.style.letterSpacing?stableNumber(part.style.letterSpacing*part.fit.fontSize):undefined,
         'xml:space':'preserve',style:'white-space:pre','text-rendering':'geometricPrecision',fill:partFill(part),
         ...traceAttrs(options,part.path),...(options.trace?{'data-opf-metric-role':part.role,'data-opf-text-start':line.start,
           'data-opf-text-end':line.end,'data-opf-text-next-start':line.nextStart,'data-opf-line-boundary':line.boundary}:{}),
@@ -1756,7 +1898,7 @@ function renderMetric(item, box, bound, options) {
       return tag('text',{x:stableNumber(origin.x),y:stableNumber(origin.baseline),'text-anchor':'start',
         ...(exactStart&&factor?{'data-opf-anchor':factor===1?'end':'middle','data-opf-anchor-x':stableNumber(origin.x+line.width*factor)}:{}),
         'font-family':fontStack(part.style.fontFamily,bound.design.fontScheme.type),'font-size':stableNumber(part.fit.fontSize),
-        'font-weight':part.style.fontWeight,'font-style':part.style.italic?'italic':undefined,'letter-spacing':part.style.tracking?stableNumber(part.style.tracking*part.fit.fontSize):undefined,
+        'font-weight':part.style.fontWeight,'font-style':part.style.italic?'italic':undefined,'letter-spacing':part.style.letterSpacing?stableNumber(part.style.letterSpacing*part.fit.fontSize):undefined,
         'xml:space':'preserve',style:'white-space:pre','text-rendering':'geometricPrecision',fill:partFill(part),
         ...traceAttrs(options,part.path),...(options.trace?{'data-opf-metric-role':part.role,'data-opf-text-start':line.start,
           'data-opf-text-end':line.end,'data-opf-text-next-start':line.nextStart,'data-opf-line-boundary':line.boundary}:{}),
@@ -1801,10 +1943,11 @@ function renderQuote(item, box, bound, options) {
     if (!part.fit) throw new OPFRenderError('layout-overflow', 'Quote content has no usable internal space; increase its cell size before rendering.', {path:part.path,diagnostics:layout.diagnostics});
     const fill=part.role==='footer'?bound.design.colors.mutedText:bound.design.colors.text;
     // FA-10: a TextRun[] quote body is laid out by core's rich-text layouter; its runs (quotation marks joined to the first and last) draw like body runs.
-    if(part.runs&&part.fit.richLines)return renderRichLines(part.runs,part.fit,part.box,bound,{path:part.path,fill,fontFamily:part.requestedStyle.fontFamily,diagnosticsHandled:true,textOffset:layout.mark?.hidden?0:-1,options});
+    // FR-17: a quote's lines take the quote's alignment (its own align, its group's, else design.align), as the PPTX export writes them.
+    if(part.runs&&part.fit.richLines)return renderRichLines(part.runs,part.fit,part.box,bound,{path:part.path,fill,fontFamily:part.requestedStyle.fontFamily,diagnosticsHandled:true,textOffset:layout.mark?.hidden?0:-1,...(item.alignment?{align:item.alignment}:{}),options});
     return renderTextBox(part.text,part.box,bound,{
       path:part.path,fit:part.fit,textStyle:part.style,fontFamily:part.requestedStyle.fontFamily,
-      fill,
+      fill,...(item.alignment?{align:item.alignment}:{}),
       diagnosticsHandled:true,options,
     });
   });
@@ -1812,7 +1955,7 @@ function renderQuote(item, box, bound, options) {
   if (layout.photo) children.push(renderQuotePhoto(layout.photo, item, bound, options));
   // LH-78: a quote card's decorative mark, in the primary color against the card (as a metric's value is); core places it in the room above the text.
   if (layout.mark) {
-    const backdrop = item.frameBox ? bound.design.roles.neutrals.card.hex : bound.design.backgroundColor ?? bound.design.colors.background, mark = layout.mark;
+    const backdrop = onCard(item) ? bound.design.roles.neutrals.card.hex : bound.design.backgroundColor ?? bound.design.colors.background, mark = layout.mark;
     children.push(tag('g', options.trace ? {'data-opf-quote-mark': 'true'} : {}, renderTextBox(mark.text, mark.box, bound, {
       path: item.path, fit: mark.fit, textStyle: mark.style, fontFamily: mark.requestedStyle.fontFamily,
       fill: metricValueColor(bound.design.colors.primary, backdrop, bound.design.colors.text), diagnosticsHandled: true, options,
@@ -1876,7 +2019,7 @@ function tableScaleColors(bound) {
 
 function renderTable(item, box, bound, options) {
   const scale = Math.min(bound.design.dimensions.width, bound.design.dimensions.height) / 720;
-  const layout = layoutTable(item.value, box, {scale, minFontSizePx:(bound.composition ?? bound.geometry.composition).minFontSizePx, fontFamily:bound.design.fonts.body, ...(bound.design.fonts.code ? {codeFontFamily:bound.design.fonts.code} : {}), textMeasurement:options.textMeasurement, path:item.path, presentation:bound.presentation, ...(typeof bound.scriptFonts?.profile?.bcp47 === "string" ? {language:bound.scriptFonts.profile.bcp47} : {}), alignment:itemAlignment(bound.geometry.design.contentAlignment), ...(bound.geometry?.direction === "rtl" ? {direction:"rtl"} : {}), ...(item.tableGrowth ? {growth:item.tableGrowth} : {}), ...(item.tableRowHeight ? {rowHeight:item.tableRowHeight} : {}), ...(item.tableHighlight ? {highlight:item.tableHighlight} : {}), ...(item.value?.colorScale ? {colorScale:tableScaleColors(bound)} : {})});
+  const layout = layoutTable(item.value, box, {scale, minFontSizePx:(bound.composition ?? bound.geometry.composition).minFontSizePx, fontFamily:bound.design.fonts.body, ...(bound.design.fonts.code ? {codeFontFamily:bound.design.fonts.code} : {}), textMeasurement:options.textMeasurement, path:item.path, presentation:bound.presentation, ...(typeof bound.scriptFonts?.profile?.bcp47 === "string" ? {language:bound.scriptFonts.profile.bcp47} : {}), alignment:itemAlignment(bound.geometry.design.align), ...(bound.geometry?.direction === "rtl" ? {direction:"rtl"} : {}), ...(item.tableGrowth ? {growth:item.tableGrowth} : {}), ...(item.tableRowHeight ? {rowHeight:item.tableRowHeight} : {}), ...(item.tableHighlight ? {highlight:item.tableHighlight} : {}), ...(item.value?.colorScale ? {colorScale:tableScaleColors(bound)} : {})});
   const children = [];
   // DD-23: the ground the table sits on: its card's fill in a card, else the slide (or emphasis surface) background.
   const ground = item.frameBox ? bound.design.roles.neutrals.card.hex : bound.design.backgroundColor ?? bound.design.colors.background;
@@ -1978,7 +2121,7 @@ function renderTableBorders(defaultEdges, explicitEdges, scale, bound, options, 
 // slide and matches the PPTX export. It is a picture: role="img" named by its alt (authored, else derived from its labels). A source that
 // cannot be drawn shows the unavailable-content placeholder; composition reported why (unresolved-content).
 export function diagramSurface(item, bound) {
-  return item.frameBox ? bound.design.roles.neutrals.card.hex : bound.design.backgroundColor ?? bound.design.colors.background;
+  return onCard(item) ? bound.design.roles.neutrals.card.hex : bound.design.backgroundColor ?? bound.design.colors.background;
 }
 export function slideDiagramPalette(item, bound) {
   const design = bound.design;
@@ -1987,6 +2130,8 @@ export function slideDiagramPalette(item, bound) {
     context: { accents: design.roles.map.accents, roles: design.colors, variables: design.variables },
     dark: design.colorScheme.dark1 ?? ENGINE_DEFAULT_COLOR_SCHEME.dark1, light: design.colorScheme.light1 ?? ENGINE_DEFAULT_COLOR_SCHEME.light1,
     fonts: { body: design.fonts.body, code: design.fonts.code ?? design.fonts.body },
+    // OPF 0.38: a highlighted diagram's drawing names the highlight and muted colors (core diagram-highlight.ts), which the palette carries.
+    ...(item.diagram?.highlight ? { highlight: item.diagram.highlight } : {}),
   });
 }
 function renderDiagram(item, box, bound, options) {
@@ -2260,7 +2405,7 @@ function scriptLine(text, style, bound, type, { rtl = false, numbers = rtl, plac
   // opf#1472: a tracked line (letter-spacing; a single run draws without textLength) of the line's own face and glyphs replaced at their
   // exact advance flows like the single run it replaces: a rasterizer applies the letter-spacing again inside a positioned tspan's textLength.
   // An untracked line takes the positioned path below, as every multi-face line does.
-  const replaced = style?.tracking && runs.some(run => run.advance !== undefined) && runs.every(run => run.own || run.advance !== undefined);
+  const replaced = style?.letterSpacing && runs.some(run => run.advance !== undefined) && runs.every(run => run.own || run.advance !== undefined);
   if (replaced) placement = runPlacement = undefined;
   if (!placement && runPlacement && runs.length > 1) placement = runPlacement;
   // RR-38: PowerPoint's baseline of a line in Arabic Typesetting sits above core's (one em below the line top): the caller moves it up by `baselineShift` em.
@@ -2460,9 +2605,9 @@ function trimRichLineEdges(line,textMeasurement) {
 }
 
 function richLineContext(value,fit,bound,config) {
-  const logicalAlignment=fit.placement?.alignment??config.align??itemAlignment(bound.geometry.design.contentAlignment);
+  const logicalAlignment=fit.placement?.alignment??config.align??itemAlignment(bound.geometry.design.align);
   // Each line takes its paragraph's direction from core (every wrapped line shares it) and its physical edge from that.
-  const lineAlignment=index=>fit.placement?.lines[index]?.alignment??physicalAlignment(logicalAlignment,fit.directions?.[index]);
+  const lineAlignment=index=>fit.placement?.lines[index]?.alignment??physicalAlignment(fit.alignments?.[index]??logicalAlignment,fit.directions?.[index]);
   // A rich quote body draws its quotation marks inside the first and last run; config.textOffset (-1) keeps every traced offset on the authored text.
   let textOffset=config.textOffset??0;
   const runOffsets=value.map(run=>{const start=textOffset;textOffset+=(typeof run==='string'?run:run.text).length;return start;});
@@ -2536,22 +2681,26 @@ function renderRichLines(value,fit,box,bound,config) {
       gap=full>0?Math.min(fragment.width,Math.max(0,fragment.width*(1-measure(fragment.text.slice(0,-trail.length),fragment.fontSize)/full))):0;
       if(!asFlow)position.x=stableNumber(originX+fragmentX+gap);
     }
-    // LH-32: an eyebrow run (core's style.caps, style.tracking) draws its capitals with core's letter spacing.
+    // LH-32: an eyebrow run (core's style.caps, style.letterSpacing) draws its capitals with core's letter spacing.
     // LH-32: a tracked run (an eyebrow) keeps its natural advance: its letter spacing is in core's width, and a textLength would leave the
     // trailing spacing to each rasterizer's own reading.
-    const tracked=fragment.kind!=='tab'&&!!fragment.style.tracking;
-    const drawnText=styledText(trail?fragment.text.slice(0,-trail.length):endTrail?fragment.text.slice(0,-endTrail.length):fragment.text,fragment.style),drawnWidth=fragment.width-gap-endGap;
+    const tracked=fragment.kind!=='tab'&&!!fragment.style.letterSpacing;
+    // FR-13: nor does a run in small capitals: its smaller letters are tspans of another size, and resvg garbles a textLength over them.
+    const sourceText=trail?fragment.text.slice(0,-trail.length):endTrail?fragment.text.slice(0,-endTrail.length):fragment.text;
+    const drawnText=styledText(sourceText,fragment.style),drawnWidth=fragment.width-gap-endGap;
     // FA-13: an inline code run falls back to a monospace face, and a run with its own language declares it.
     const runLang=fragment.kind!=='tab'&&fragment.style.lang?(bound.scriptFontsFor?.(fragment.style.lang)?.profile.bcp47??fragment.style.lang):undefined;
     const scripted=fragment.kind==='tab'?{content:escapeText(fragment.text)}:scriptLine(drawnText,fragment.style,bound,run.code===true?'monospace':bound.design.fontScheme.type,{rtl:rtl&&!asFlow,numbers:rtl&&run.code!==true,
       placement:fixedAdvance&&!asFlow?{x:originX+fragmentX+gap,width:drawnWidth,fontSize:fragment.fontSize}:undefined,
       runPlacement:measuredLine&&!fixedAdvance?{x:originX+fragmentX+gap,width:drawnWidth,fontSize:fragment.fontSize}:undefined,fontSize:fragment.fontSize});
     if(scripted.positioned)fixedAdvance=false;
-    const content=`${edges.first?RIGHT_TO_LEFT_ISOLATE:''}${scripted.content}${edges.last?POP_DIRECTIONAL_ISOLATE:''}`;
+    // FR-13: small capitals drawn as core measured them.
+    const capitals=fragment.kind==='tab'?scripted.content:smallCapsContent(scripted.content,sourceText,fragment.style,adjustedFontSize(fragment.fontSize,scripted.sizeAdjust));
+    const content=`${edges.first?RIGHT_TO_LEFT_ISOLATE:''}${capitals}${edges.last?POP_DIRECTIONAL_ISOLATE:''}`;
     // RR-34: a citation/footnote marker is generated text (no source range): it is traced as a marker
     // segment without text offsets, so editors never read it as part of the run, and it is not linked.
     const marker=fragment.kind==='marker';
-    const rendered=tag(asFlow?'tspan':'text',{...(runLang?{lang:runLang,'xml:lang':runLang}:{}),...(config.options.trace?marker?{'data-opf-segment':'marker','data-opf-marker':fragment.text}:{'data-opf-text-start':runOffsets[fragment.runIndex]+fragment.start,'data-opf-text-end':runOffsets[fragment.runIndex]+fragment.end-trail.length-endTrail.length,'data-opf-segment':fragment.kind}:{}),...position,'xml:space':'preserve','text-rendering':asFlow?undefined:'geometricPrecision',textLength:fixedAdvance&&!tracked?stableNumber(drawnWidth):undefined,lengthAdjust:fixedAdvance&&!tracked?'spacingAndGlyphs':undefined,'font-family':scripted.family??fontStack(fragment.style.fontFamily,run.code===true?'monospace':bound.design.fontScheme.type),'font-size':stableNumber(adjustedFontSize(fragment.fontSize,scripted.sizeAdjust)),'font-weight':fragment.style.fontWeight,'font-style':fragment.style.italic?'italic':asFlow?'normal':undefined,'letter-spacing':fragment.kind!=='tab'&&fragment.style.tracking?stableNumber(fragment.style.tracking*fragment.fontSize):undefined,'text-decoration':marker||blankEnd?undefined:[run.underline||linked?'underline':'',run.strikethrough?'line-through':''].filter(Boolean).join(' ')||undefined,fill:runFill},content);
+    const rendered=tag(asFlow?'tspan':'text',{...(runLang?{lang:runLang,'xml:lang':runLang}:{}),...(config.options.trace?marker?{'data-opf-segment':'marker','data-opf-marker':fragment.text}:{'data-opf-text-start':runOffsets[fragment.runIndex]+fragment.start,'data-opf-text-end':runOffsets[fragment.runIndex]+fragment.end-trail.length-endTrail.length,'data-opf-segment':fragment.kind}:{}),...position,'xml:space':'preserve','text-rendering':asFlow?undefined:'geometricPrecision',textLength:fixedAdvance&&!tracked&&!fragment.style.smallCaps?stableNumber(drawnWidth):undefined,lengthAdjust:fixedAdvance&&!tracked&&!fragment.style.smallCaps?'spacingAndGlyphs':undefined,'font-family':scripted.family??fontStack(fragment.style.fontFamily,run.code===true?'monospace':bound.design.fontScheme.type),'font-size':stableNumber(adjustedFontSize(fragment.fontSize,scripted.sizeAdjust)),'font-weight':fragment.style.fontWeight,'font-style':fragment.style.italic?'italic':asFlow?'normal':undefined,'letter-spacing':fragment.kind!=='tab'&&fragment.style.letterSpacing?stableNumber(fragment.style.letterSpacing*fragment.fontSize):undefined,'text-decoration':marker||blankEnd?undefined:[run.underline||linked?'underline':'',run.strikethrough?'line-through':''].filter(Boolean).join(' ')||undefined,fill:runFill},content);
     // RR-105 (2026-11-13): with a trace, the white space cut from a decorated fragment at a line end keeps a node of its own, undecorated
     // and outside the link, so every source offset still has a traced node whose text is its source text (an editor selects by offset;
     // a selection ending after that space found no node). Without a trace the output is unchanged.
@@ -2614,7 +2763,7 @@ function renderTextBox(text, box, bound, config) {
   const totalHeight = fit.lines.length * fit.lineHeight;
   const startY = config.verticalAlign === "middle"
     ? box.y + Math.max(0, (box.height - totalHeight) / 2) + size : box.y + size;
-  const logicalAlignment=fit.placement?.alignment??config.align??itemAlignment(bound.geometry.design.contentAlignment);
+  const logicalAlignment=fit.placement?.alignment??config.align??itemAlignment(bound.geometry.design.align);
   const type = config.fontFamily === bound.design.fonts.code ? "monospace" : bound.design.fontScheme.type;
   const source = String(text ?? ""), boxRtl = paragraphRtl(bound, source);
   // LH-76: one part of a split "Topic: qualifier" title traces its source ranges in the authored title, the value at its path.
@@ -2622,7 +2771,7 @@ function renderTextBox(text, box, bound, config) {
   let cursor = 0;
   const lines = fit.lines.map((line, index) => {
     // Logical alignment (RR-05): a right-to-left line starts at the right edge.
-    const alignment=fit.placement?.lines[index]?.alignment??physicalAlignment(logicalAlignment,fit.directions?.[index]);
+    const alignment=fit.placement?.lines[index]?.alignment??physicalAlignment(fit.alignments?.[index]??logicalAlignment,fit.directions?.[index]);
     const anchor = alignment === "center" ? "middle" : alignment === "right" ? "end" : "start";
     const x = alignment === "center" ? box.x + box.width / 2 : alignment === "right" ? box.x + box.width : box.x;
     const sourceLine=fit.sourceLines?.[index],placed=fit.placement?.lines[index],factor=alignment==='right'?1:alignment==='center'?.5:0;
@@ -2663,20 +2812,22 @@ function renderTextBox(text, box, bound, config) {
       // The whitespace that hangs at the wrap is core's measured hang (the advance its placement leaves for it).
       if(trimmed){const measureEdge=textWidthMeasurer(style,config.options.textMeasurement);trimWidth=measureEdge(trimmed[1],size)+(placed&&hang&&trimmed[3]?hang:measureEdge(trimmed[3],size));}
       ({content,family,positioned=false,sizeAdjust,baselineShift:shift=0}=scriptLine(styledText(trimmed?trimmed[2]:line,style),style,bound,type,{rtl,placement:placed?.width>0?{x:placed.x+trimWidth,width:placed.width-trimWidth,fontSize:size}:undefined,fontSize:size}));
+      // FR-13: small capitals drawn as core measured them.
+      content=smallCapsContent(content,trimmed?trimmed[2]:line,style,adjustedFontSize(size,sizeAdjust));
     }
     // Positioned script runs carry their own x and textLength (FF-19).
     const start=tabs||positioned;
     // LH-32: core spaces an eyebrow's letters between characters, so its last character draws with no spacing after it: rasterizers
     // differ on whether a trailing spacing counts toward a middle or end anchor.
-    // LH-189: display tracking (negative) keeps the line one run, so its last character keeps its kerning with the one before it (a tspan
+    // LH-189: display letterSpacing (negative) keeps the line one run, so its last character keeps its kerning with the one before it (a tspan
     // split there drops the pair's kerning). The spacing after its last character does not count toward its anchor in resvg, and the
     // outlined text and the PDF anchor it the same way (pdf-text).
-    if(style.tracking>0&&!start)content=untrackLast(content);
+    if(style.letterSpacing>0&&!start)content=untrackLast(content);
     // opf#1322: a browser counts that trailing spacing, so a centered or end-aligned display line drew half or one spacing to the right
     // there (3.8 px on a 252 px figure). Where the line was measured with the host's real faces, core's own start is exact in every
     // rasterizer, so the line starts there instead of hanging from its middle or end. Estimated widths keep the anchor: the shaper's
     // width differs from core's there, and the anchor keeps the edge.
-    const exactStart=!start&&factor>0&&style.tracking<0&&!rtl&&!trimWidth&&!!config.options.textMeasurement?.measure&&(placed?.width>0||sourceLine?.width>0);
+    const exactStart=!start&&factor>0&&style.letterSpacing<0&&!rtl&&!trimWidth&&!!config.options.textMeasurement?.measure&&(placed?.width>0||sourceLine?.width>0);
     const hung=!start&&hangShift!==0;
     return tag("text", {
     x: stableNumber(tabs||exactStart?origin:positioned?placed.x:trimWidth?glyphAnchor:placed?placed.x+placed.width*factor:x+hangShift), y: stableNumber((placed?.baseline??startY + index * fit.lineHeight) - shift * size),
@@ -2684,9 +2835,10 @@ function renderTextBox(text, box, bound, config) {
     "font-size": stableNumber(adjustedFontSize(size,sizeAdjust)), "font-weight": style.fontWeight, "font-style": style.italic ? "italic" : undefined, fill: config.fill,
     // LH-32: an eyebrow (the tag, a label core sets as one) draws its capitals with core's letter spacing, as core measured it, at its
     // natural advance (no textLength: rasterizers differ on whether the spacing after the last letter counts toward it).
-    "letter-spacing": style.tracking ? stableNumber(style.tracking * size) : undefined,
+    "letter-spacing": style.letterSpacing ? stableNumber(style.letterSpacing * size) : undefined,
     'xml:space':'preserve',style:'white-space:pre','text-rendering':config.options.textMeasurement?.measure?'geometricPrecision':undefined,
-    textLength:!start&&placed?.width>0&&!style.tracking?stableNumber(placed.width-trimWidth):undefined,lengthAdjust:!start&&placed?.width>0&&!style.tracking?'spacingAndGlyphs':undefined,
+    // FR-13: nor does a line in small capitals: its smaller letters are tspans of another size, and resvg garbles a textLength over them.
+    textLength:!start&&placed?.width>0&&!style.letterSpacing&&!style.smallCaps?stableNumber(placed.width-trimWidth):undefined,lengthAdjust:!start&&placed?.width>0&&!style.letterSpacing&&!style.smallCaps?'spacingAndGlyphs':undefined,
     ...traceAttrs(config.options, config.path),
     ...(config.options.trace&&sourceLine?{'data-opf-source-start':sourceOffset+sourceLine.start,'data-opf-source-end':sourceOffset+sourceLine.end,'data-opf-source-next-start':sourceOffset+sourceLine.nextStart,'data-opf-line-boundary':sourceLine.boundary}:{}),
     // opf#1322: a line that starts at core's x still says how it is aligned and where its anchor point is (text-anchor no longer does):

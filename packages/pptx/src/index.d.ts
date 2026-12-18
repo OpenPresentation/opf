@@ -91,11 +91,10 @@ export interface SvgSanitizedDiagnostic { code: "svg-sanitized"; path: string; m
  *   and a border to an SVG picture, and those stay native);
  * - `border-dot`: a dotted table cell border is PowerPoint's square dot (one width on, one off); the preview leaves two widths between dots;
  * - `pattern-preset`: an engine-defined pattern preset (`diagStripe`) is its closest DrawingML preset (`wdUpDiag`);
- * - `image-animation`: an animated WebP becomes a still PNG of its first frame under `imageFormat: "compatible"`;
- * - `funnel-label-color`: PowerPoint can ignore the written native funnel label color and choose its own contrast color.
+ * - `image-animation`: an animated WebP becomes a still PNG of its first frame under `imageFormat: "compatible"`.
  * The skill `opf-export` lists every mapping, including the ones that report another code or none.
  */
-export interface ExportLossyDiagnostic { code: "export-lossy"; feature: "svg-rasterized" | "border-dot" | "pattern-preset" | "image-animation" | "funnel-label-color"; path: string; message: string }
+export interface ExportLossyDiagnostic { code: "export-lossy"; feature: "svg-rasterized" | "border-dot" | "pattern-preset" | "image-animation"; path: string; message: string }
 /** LH-28, `typefaces: "safe"`: an authored family written as its Office-safe family (`replacement`), once per family; `path` is `""`. */
 export interface TypefaceReplacedDiagnostic { code: "typeface-replaced"; path: string; family: string; replacement: string; message: string }
 /**
@@ -113,6 +112,11 @@ export interface FontNotEmbeddedDiagnostic { code: "font-not-embedded"; path: st
  */
 export interface ChartDataAdaptedDiagnostic { code: "chart-data-adapted"; path: string; message: string; adaptation: "histogram-binned" | "row-numbers" | "series-dropped" | "chartex-fallback" | "signed-pareto-combo" }
 /** With `chartex: "native"`, a map chart (`world`) is exported as a chartex regionMap (`Requires="cx4"`) without cached geography: PowerPoint must fetch the region shapes from its online map service and shows "There was a problem getting the information for your map chart" with an empty chart until it does. */
+/**
+ * DD-31 (info): a funnel stage whose value label reads under 3:1 on its bar. PowerPoint draws a funnel label white on a bar of relative
+ * luminance under 0.45 and dark on any other, whatever color the file writes, and the preview draws the same; `path` is the stage's row.
+ */
+export interface FunnelLabelContrastDiagnostic { code: "funnel-label-contrast"; path: string; message: string }
 export interface ChartMapGeodataDiagnostic { code: "chart-map-geodata"; path: string; message: string }
 /** RR-54: chart values that core `chartNumber` rejects (not a number or a plain decimal string) were exported as gaps; one per chart, with their count. */
 export interface ChartValueNotNumericDiagnostic { code: "chart-value-not-numeric"; path: string; message: string; count: number }
@@ -280,7 +284,7 @@ export interface ToPptxOptions {
    */
   pictureLuminance?: (src: string) => PictureLuminance | undefined;
   /** Layout diagnostics, `media-provenance-omitted` when video data cannot be stored, and, from core's slide context, `unresolved-reference` (once per reference path) when a layout, theme, color-scheme or font-scheme reference resolves nowhere (not embedded in the document's `catalogs` and not in a registered catalog): core's engine defaults are drawn instead, and a slide whose layout resolves nowhere, like one with no layout, composes automatically. None of them refuses the export unless `strictReferences` is set. */
-  onDiagnostic?: (diagnostic: LayoutDiagnostic | UnresolvedReferenceDiagnostic | MediaProvenanceDiagnostic | NativeBodyFallbackDiagnostic | NativeFragmentUnavailableDiagnostic | ChartDataUnplottableDiagnostic | ChartDataAdaptedDiagnostic | ChartMapGeodataDiagnostic | ChartValueNotNumericDiagnostic | ChartMappingAdaptedDiagnostic | DataProvenanceOmittedDiagnostic | ContentPlaceholderDiagnostic | UnresolvedAssetDiagnostic | SvgSanitizedDiagnostic | ExportLossyDiagnostic | TypefaceReplacedDiagnostic | FontNotEmbeddedDiagnostic | VariableExampleUsedDiagnostic | DiagramShapesUnavailableDiagnostic) => void;
+  onDiagnostic?: (diagnostic: LayoutDiagnostic | UnresolvedReferenceDiagnostic | MediaProvenanceDiagnostic | NativeBodyFallbackDiagnostic | NativeFragmentUnavailableDiagnostic | ChartDataUnplottableDiagnostic | ChartDataAdaptedDiagnostic | ChartMapGeodataDiagnostic | FunnelLabelContrastDiagnostic | ChartValueNotNumericDiagnostic | ChartMappingAdaptedDiagnostic | DataProvenanceOmittedDiagnostic | ContentPlaceholderDiagnostic | UnresolvedAssetDiagnostic | SvgSanitizedDiagnostic | ExportLossyDiagnostic | TypefaceReplacedDiagnostic | FontNotEmbeddedDiagnostic | VariableExampleUsedDiagnostic | DiagramShapesUnavailableDiagnostic) => void;
   baseDir?: string;
   compressionLevel?: number;
   imageResolver?: (src: string, context: ImageResolverContext) => ImageResolverResult | Promise<ImageResolverResult | null | undefined> | null | undefined;
@@ -368,6 +372,30 @@ export declare function toPptx(input: unknown, options?: ToPptxOptions): Promise
 export declare function fromPptx(input: Uint8Array | ArrayBuffer, options?: Omit<FromPptxOptions, "signals"> & { signals?: false | null }): Promise<Record<string, unknown>>;
 export declare function fromPptx(input: Uint8Array | ArrayBuffer, options: Omit<FromPptxOptions, "signals"> & { signals: true | PptxSignalOptions }): Promise<PptxImportWithSignals>;
 export declare function fromPptx(input: Uint8Array | ArrayBuffer, options?: FromPptxOptions): Promise<Record<string, unknown> | PptxImportWithSignals>;
+
+/** A note `fromOdp` reports about content it left out or changed. */
+export interface OdpImportDiagnostic {
+  /** `odp-line-skipped`, `odp-object-skipped`, `odp-picture-skipped`, `odp-custom-shape-skipped`, `odp-chart-skipped` or `odp-chart-combo-flattened`. */
+  code: string;
+  message: string;
+  /** The slide's number, from 1. */
+  slide?: number;
+  /** The package member concerned, when there is one. */
+  path?: string;
+}
+
+export interface FromOdpOptions {
+  onDiagnostic?: (diagnostic: OdpImportDiagnostic) => void;
+}
+
+/**
+ * Imports an OpenDocument presentation (.odp, or an .otp template, as LibreOffice Impress saves it) as a valid OPF
+ * document: titles and subtitles, bulleted and numbered lists with their levels, text with its run formatting, tables,
+ * pictures, charts with their data, preset shapes as overlay shapes, speaker notes, solid backgrounds and hidden slides.
+ * Pure JavaScript on the bytes: it runs in Node, browsers and edge runtimes. Throws `OPFPptxError` with code
+ * `invalid-odp` for a file that is not a readable presentation.
+ */
+export declare function fromOdp(input: Uint8Array | ArrayBuffer, options?: FromOdpOptions): Promise<Record<string, unknown>>;
 
 // ---------------------------------------------------------------------------
 // Import signals: `fromPptx(bytes, {signals: true})`.

@@ -63,8 +63,13 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Trend", chart: { type: "line", alt: "Fourteen series", data: SERIES(14) } },
     { title: "Trend", chart: { type: "line", alt: "Two series", data: SERIES(2) } },
   ),
-  "opf/chart-colors-adjusted": ex(
-    "Use a color that resolves (a hex color, a scheme color or a declared `var:`) and has at least 3:1 contrast against the slide background, or remove `colors` to use the palette.",
+  "opf/chart-color-contrast": ex(
+    "Use a color with at least 3:1 contrast against what the chart stands on (the slide background, or the card of a chart in a card), set `colorContrast` to `adjust`, or remove `colors` to use the palette.",
+    { title: "Revenue", chart: { ...CHART, colors: ["#F4F0FF"] } },
+    { title: "Revenue", chart: { ...CHART, colors: ["accent1"] } },
+  ),
+  "opf/chart-color-unresolved": ex(
+    "Use a color that resolves: a hex color, a scheme color such as `accent2`, or the id of a color variable the deck defines (`var:<id>`).",
     { title: "Revenue", chart: { ...CHART, colors: ["var:missing"] } },
     { title: "Revenue", chart: { ...CHART, colors: ["accent1"] } },
   ),
@@ -119,14 +124,29 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { catalogs: { custom: { iconSets: { brand: { name: "Brand", license: "MIT", copyright: "Copyright (c) 2026 Example", viewBox: [0, 0, 24, 24], style: "stroke", icons: { star: "M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z" } } } } }, slides: [{ title: "Steps", items: [{ text: "Sign up", icon: "brand:star" }, { text: "Invite the team" }] }] },
   ),
   "opf/rule-not-drawn": ex(
-    "Give the slide a title, or remove its `design.titleRule`; a rule above the title gives way to a tag, so put it below the title instead.",
-    { text: "Three regions go live in March.", design: { titleRule: "below" } },
-    { title: "Plan", text: "Three regions go live in March.", design: { titleRule: "below" } },
+    "Give the slide a title, or remove its `design.title.rule`; a rule above the title gives way to a tag, so put it below the title instead.",
+    { text: "Three regions go live in March.", design: { title: { rule: "below" } } },
+    { title: "Plan", text: "Three regions go live in March.", design: { title: { rule: "below" } } },
+  ),
+  "opf/icon-chip-adapted": ex(
+    "Give the block more room, or remove the chip's `size` so the chip follows its text. A fill or glyph color must be a color of the deck, and a multicolor icon draws without a chip.",
+    { catalogs: { custom: { iconSets: { brand: { name: "Brand", license: "MIT", copyright: "Copyright (c) 2026 Example", viewBox: [0, 0, 24, 24], style: "stroke", icons: { star: "M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z" } } } } }, slides: [{ title: "Why us", items: [{ text: "Rated first by teams", icon: "brand:star" }, { text: "Ships every day", icon: "brand:star" }, { text: "Answers within an hour", icon: "brand:star" }], design: { chip: { size: 400 } } }] },
+    { catalogs: { custom: { iconSets: { brand: { name: "Brand", license: "MIT", copyright: "Copyright (c) 2026 Example", viewBox: [0, 0, 24, 24], style: "stroke", icons: { star: "M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z" } } } } }, slides: [{ title: "Why us", items: [{ text: "Rated first by teams", icon: "brand:star" }, { text: "Ships every day", icon: "brand:star" }, { text: "Answers within an hour", icon: "brand:star" }] }] },
+  ),
+  "opf/heading-gap-ignored": ex(
+    "Give the slide a heading over its body, or remove `headingGap`: it is the space between the heading group and the body.",
+    { blocks: [{ text: "Riders wait longest at transfers." }, { text: "Evening service runs every fifteen minutes." }], composition: { headingGap: 0.02 } },
+    { title: "What riders told us", blocks: [{ text: "Riders wait longest at transfers." }, { text: "Evening service runs every fifteen minutes." }], composition: { headingGap: 0.02 } },
   ),
   "opf/shape-off-slide": ex(
     "Write `x` and `y` as fractions of the slide (0.7 for 70%), so at least part of the shape is on it; a shape may hang over an edge.",
     { title: "Plan", text: "Three regions go live in March.", shapes: [{ shape: "rect", text: "Draft", x: 70, y: 10, width: 0.2, height: 0.1 }] },
     { title: "Plan", text: "Three regions go live in March.", shapes: [{ shape: "rect", text: "Draft", x: 0.7, y: 0.1, width: 0.2, height: 0.1 }] },
+  ),
+  "opf/block-size-clamped": ex(
+    "Ask for a size the cell holds (or a fraction of the cell, up to 1), or give the block a larger cell.",
+    { title: "Route", blocks: [{ shape: "rightArrow", size: { widthPx: 1200 }, text: "Ship" }, { text: "The route ends at the dock." }] },
+    { title: "Route", blocks: [{ shape: "rightArrow", size: { width: 0.6 }, text: "Ship" }, { text: "The route ends at the dock." }] },
   ),
   "opf/chart-label-collision": ex(
     "Set the line where a bar or the area leaves room beside it at one of its ends, or give each reference its own value, so its label has a free place.",
@@ -137,6 +157,11 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     "Give the timeline more room, or make its shortest period longer relative to the others.",
     { slides: [{ title: "Plan", timeline: { events: [{ when: "Day 1", what: "Kickoff", duration: 1 }, { when: "Year 3", what: "Delivery", duration: 1000 }] } }] },
     { slides: [{ title: "Plan", timeline: { events: [{ when: "Day 1", what: "Kickoff", duration: 1 }, { when: "Year 3", what: "Delivery", duration: 3 }] } }] },
+  ),
+  "opf/diagram-highlight-adapted": ex(
+    "Name a node or set by its id or label as the diagram draws it, and a link by its two ends.",
+    { title: "Release flow", diagram: { source: "flowchart LR\n  A[Plan] --> B[Build] --> C[Ship]", highlight: { nodes: ["Launch"] } } },
+    { title: "Release flow", diagram: { source: "flowchart LR\n  A[Plan] --> B[Build] --> C[Ship]", highlight: { nodes: ["Ship"] } } },
   ),
   "opf/arrangement-adapted": ex(
     "Give a matrix exactly four short entries, or choose another layout for another count.",
@@ -178,10 +203,20 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { variables: { headline: { type: "text", value: "A headline that runs well past the room the template has for it", maxLength: 24 } }, slides: [{ title: "{{headline}}" }] },
     { variables: { headline: { type: "text", value: "A short headline", maxLength: 24 } }, slides: [{ title: "{{headline}}" }] },
   ),
+  "opf/opener-style-ignored": ex(
+    "Move the keys into `design.title` (and `design.subtitle`) on this slide, or remove `design.opener`: it styles only an opener, a slide whose layout record says `opener: true`, such as a cover, a section, a closing or a statement.",
+    { title: "Revenue grew in every region", items: ["North", "South"], design: { opener: { title: { fontSize: 44 } } } },
+    { title: "Revenue grew in every region", items: ["North", "South"], design: { title: { fontSize: 44 } } },
+  ),
+  "opf/design-precedence": ex(
+    "Decide per key: to keep the deck's value on those slides, write it in their own design; to take the layout's value, leave the deck as it is (or remove the deck's key if no slide should take it). A deck written for OPF 0.37 or earlier: `opf fix --written-for 0.37` writes every such value.",
+    { design: { surface: "none" }, slides: [{ layout: "two-column", title: "Plans", blocks: [{ text: "Basic" }, { text: "Pro" }] }] },
+    { design: { surface: "none" }, slides: [{ layout: "two-column", title: "Plans", blocks: [{ text: "Basic" }, { text: "Pro" }], design: { surface: "none" } }] },
+  ),
   "opf/centered-body": ex(
-    "Align paragraphs and lists to the start edge (`contentAlignment: \"start\"`), and keep centering for titles, numbers and one- or two-line statements.",
-    { title: "Why now", items: LONG_ITEMS.slice(0, 3), design: { contentAlignment: "center" } },
-    { title: "Why now", items: LONG_ITEMS.slice(0, 3), design: { contentAlignment: "start" } },
+    "Align paragraphs and lists to the start edge (`align: \"start\"`), and keep centering for titles, numbers and one- or two-line statements.",
+    { title: "Why now", items: LONG_ITEMS.slice(0, 3), design: { align: "center" } },
+    { title: "Why now", items: LONG_ITEMS.slice(0, 3), design: { align: "start" } },
   ),
   "opf/tight-spacing": ex(
     "Keep the default spacing, or raise `composition.gap` and `composition.padding`, so blocks stand at least 0.25 in apart and 0.5 in from the slide edge.",

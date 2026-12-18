@@ -13,6 +13,7 @@ await copyFile(new URL('src/legacy-tags.js', root), new URL('legacy-tags.js', di
 await copyFile(new URL('src/metric-provenance.js', root), new URL('metric-provenance.js', dist));
 await copyFile(new URL('src/numeral-shapes.js', root), new URL('numeral-shapes.js', dist));
 await copyFile(new URL('src/card-provenance.js', root), new URL('card-provenance.js', dist));
+await copyFile(new URL('src/surface-provenance.js', root), new URL('surface-provenance.js', dist));
 await copyFile(new URL('src/embed-provenance.js', root), new URL('embed-provenance.js', dist));
 await copyFile(new URL('src/media-provenance.js', root), new URL('media-provenance.js', dist));
 await copyFile(new URL('src/heading-provenance.js', root), new URL('heading-provenance.js', dist));
@@ -46,6 +47,9 @@ await copyFile(new URL('src/default-alt.js', root), new URL('default-alt.js', di
 await copyFile(new URL('src/layout-names.js', root), new URL('layout-names.js', dist));
 await copyFile(new URL('src/chart-data.js', root), new URL('chart-data.js', dist));
 await copyFile(new URL('src/chart-highlight.js', root), new URL('chart-highlight.js', dist));
+await copyFile(new URL('src/chart-xy.js', root), new URL('chart-xy.js', dist));
+await copyFile(new URL('src/chart-stock.js', root), new URL('chart-stock.js', dist));
+await copyFile(new URL('src/chart-error-bars.js', root), new URL('chart-error-bars.js', dist));
 await copyFile(new URL('src/chart-point-series.js', root), new URL('chart-point-series.js', dist));
 await copyFile(new URL('src/chart-layer.js', root), new URL('chart-layer.js', dist));
 await copyFile(new URL('src/chart-direct-labels.js', root), new URL('chart-direct-labels.js', dist));
@@ -115,3 +119,6 @@ await copyFile(new URL('src/reader-options.js', root), new URL('reader-options.j
 
 // DD-30: the open fonts a PPTX embeds (embedFonts: "open"), on its own line for the same reason.
 await copyFile(new URL('src/embed-fonts.js', root), new URL('embed-fonts.js', dist));
+
+// fromOdp: the OpenDocument presentation reader (adapted from officeParser, MIT) and its mapping to OPF, on their own line.
+for (const name of ['odp-read.js', 'odp-import.js']) await copyFile(new URL(`src/${name}`, root), new URL(name, dist));

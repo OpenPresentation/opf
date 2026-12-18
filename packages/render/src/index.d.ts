@@ -45,6 +45,14 @@ export type RenderDiagnostic = LayoutDiagnostic | {
   fontFamily: string;
   message: string;
 } | {
+  /** FR-13: no loaded face of the family has the weight the author asked for; the preview draws the nearest one (once per deck, family and weight). */
+  code: "font-weight-substituted";
+  path?: string;
+  fontFamily: string;
+  weight: number;
+  drawnWeight: number;
+  message: string;
+} | {
   /** Faces omitted from the SVG because their OS/2 fsType restricts embedding. */
   code: "font-embedding-restricted";
   faces: { fontFamily: string; weight: number; italic: boolean; fsType: number }[];

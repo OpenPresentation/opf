@@ -14,7 +14,11 @@ export declare const LAYOUT_REGION_FLOWS: readonly string[];
 export declare function groupLayoutChoices<T extends LayoutChoice>(choices: T[]): { name: string; choices: T[] }[];
 export declare const LAYOUT_DIRECTIONS: readonly ("row" | "column")[];
 export declare const LAYOUT_ANCHORS: readonly ("top" | "middle" | "bottom")[];
-/** Region lists nest at most this deep: the record's own list is level 1, a split's list level 2, a split inside it level 3. */
+/** FR-15: where a region's content sits, in two named directions. */
+export interface LayoutAnchor { x?: "start" | "center" | "end" | "stretch"; y?: "top" | "middle" | "bottom" | "stretch" }
+export declare function isLayoutAnchor(value: unknown): value is LayoutAnchor;
+export declare function withAnchorY(anchor: LayoutAnchor | undefined, y: "top" | "middle" | "bottom" | "stretch" | undefined): LayoutAnchor | undefined;
+/** Region lists nest at most this deep: the record's own list is level 1, a split's list level 2, a split inside it level 3, and one more inside that level 4. */
 export declare const LAYOUT_MAX_DEPTH: number;
 /** A list of regions (the record's, or a split's) holds at most this many entries. */
 export declare const LAYOUT_MAX_ENTRIES: number;
@@ -26,13 +30,13 @@ export interface LayoutRegionRules {
   flow?: string;
   max?: number;
   bleed?: boolean;
-  anchor?: "top" | "middle" | "bottom";
+  anchor?: LayoutAnchor;
   empty?: "collapse" | "keep";
 }
 /** A region (`name`, `size`, rules); `title` and `subtitle` are heading regions that take only a size. */
 export interface LayoutRegionEntry extends LayoutRegionRules { name: string; size?: LayoutSize }
 /** A split: its own `regions`, laid out in `direction`. */
-export interface LayoutSplitEntry { direction: "row" | "column"; regions: (LayoutRegionEntry | LayoutSplitEntry)[]; size?: LayoutSize; anchor?: "top" | "middle" | "bottom" }
+export interface LayoutSplitEntry { direction: "row" | "column"; regions: (LayoutRegionEntry | LayoutSplitEntry)[]; size?: LayoutSize; anchor?: LayoutAnchor }
 export interface RegionLayoutInput {
   id: string;
   name: string;
@@ -40,7 +44,7 @@ export interface RegionLayoutInput {
   /** How the record's `regions` are placed: side by side (`row`) or stacked (`column`, the default). */
   direction?: "row" | "column";
   /** Applies to every region under the record unless a split or a region sets its own. */
-  anchor?: "top" | "middle" | "bottom";
+  anchor?: LayoutAnchor;
   regions: (LayoutRegionEntry | LayoutSplitEntry)[];
   overflowRegion?: string;
 }

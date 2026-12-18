@@ -16,7 +16,7 @@ const recorder = () => {
 
 describe("resolveSlideContext", () => {
   test("resolves canvas, theme, colour scheme, font families and layout in one call", () => {
-    const deck = { design: { theme: "night", fontScheme: "roboto", dimensions: "4:3", contentAlignment: "center", titleAlignment: "end", contentBox: true }, slides: [{ layout: "cover", title: "Hi" }, { title: "Second" }] };
+    const deck = { design: { theme: "night", fontScheme: "roboto", dimensions: "4:3", align: "center", title: { align: "end" }, surface: "card" }, slides: [{ layout: "cover", title: "Hi" }, { title: "Second" }] };
     const { options, diagnostics, resolved } = context(deck, 0);
     assert.deepEqual(diagnostics, []);
     assert.equal(options.width, 960);
@@ -30,10 +30,13 @@ describe("resolveSlideContext", () => {
     assert.equal(options.slideCount, 2);
     // The design hints (alignment, cards, ...) are not options: composeSlide resolves them from the slide, the deck design
     // in `presentation` and the layout record (FA-17), so every engine reads the same values from SlideComposition.design.
-    for (const key of ["contentAlignment", "titleAlignment", "contentBox"]) assert.equal(key in options, false, key);
+    for (const key of ["align", "titleAlignment", "surface"]) assert.equal(key in options, false, key);
     const design = composeSlide(deck.slides[0], options).design;
-    assert.deepEqual([design.contentAlignment, design.titleAlignment, design.contentBox], ["center", "end", true]);
-    assert.deepEqual([design.sources.contentAlignment, design.sources.titleAlignment, design.sources.contentBox], ["deck", "deck", "deck"]);
+    // OPF 0.38: the cover record sets no title alignment (only its design.title rule), so the deck's title.align reaches its opener; its
+    // own align "start" beats the deck's (slide, layout record, deck, theme).
+    assert.deepEqual([design.align, design.title?.align, design.surface], ["start", "end", "card"]);
+    assert.deepEqual([design.sources.align, design.sources['title.align'], design.sources.surface], ["layout", "deck", "deck"]);
+    assert.equal(composeSlide(deck.slides[1], context(deck, 1).options).design.title?.align, "end", "a content slide keeps the deck title.align");
     assert.equal("socialPlatforms" in options, false, "social platforms are an engine vocabulary");
     assert.equal("textMeasurement" in options, false);
     assert.deepEqual(resolved.fontScheme, gallery.fontSchemes.roboto);

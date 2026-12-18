@@ -15,9 +15,9 @@ const toPptx = (deck, options = {}) => exportPptx(deck, {catalogs, ...options});
 const fromPptx = (bytes, options = {}) => importPptx(bytes, {catalogs, ...options});
 const embedLayout = record => ({custom: {layouts: {'design-layout': record}}});
 
-// FA-17: a layout record's `design` is the lowest-precedence default of one merge (slide design, deck design,
-// layout design, engine default) that core resolves once (SlideComposition.design). The preview and the export
-// read that result, so a layout that sets titleAlignment, contentAlignment, contentBox or imageFit is drawn the
+// FA-17: a layout record's `design` is one level of one merge that core resolves once (SlideComposition.design); since OPF 0.38 the
+// order is slide design, layout design, deck design, theme design, engine default, for every key. The preview and the export
+// read that result, so a layout that sets title.align, align, surface or imageFit is drawn the
 // same way in both, with no copy of the layout design in the deck or the slide.
 const decoder = new TextDecoder();
 const native = {left: 'l', center: 'ctr', right: 'r'}, anchor = {start: 'l', middle: 'ctr', end: 'r'};
@@ -27,11 +27,15 @@ const deckOf = (design, slide, deckDesign = {}) => ({design: {fontScheme: 'robot
 const slideXml = async deck => decoder.decode(unzipSync(await toPptx(deck, {seed: 1, timestamp: '2026-01-01T00:00:00Z', zipDate: '2026-01-01T00:00:00Z'}))['ppt/slides/slide1.xml']);
 
 // The effective alignment per field, stated independently of core. WI-2: the subtitle sits in the title area, so it follows
-// titleAlignment unless the slide's own design sets contentAlignment (the third case).
+// titleAlignment unless the slide's own design sets align (the third case).
 const cases = [
-  ['layout only', deckOf({titleAlignment: 'end', contentAlignment: 'center'}), {title: 'right', subtitle: 'right', text: 'center'}],
-  ['deck over layout (per key)', deckOf({titleAlignment: 'end', contentAlignment: 'center'}, {}, {titleAlignment: 'start'}), {title: 'left', subtitle: 'left', text: 'center'}],
-  ['slide over deck over layout', deckOf({titleAlignment: 'end', contentAlignment: 'center'}, {design: {contentAlignment: 'end'}}, {titleAlignment: 'start', contentAlignment: 'start'}), {title: 'left', subtitle: 'right', text: 'right'}],
+  ['layout only', deckOf({title: { align: 'end' }, align: 'center'}), {title: 'right', subtitle: 'right', text: 'center'}],
+  // OPF 0.38: a heading style field (title.align) resolves slide, layout record, deck, theme, so the record beats the deck.
+  ['layout over deck for title.align', deckOf({title: { align: 'end' }, align: 'center'}, {}, {title: { align: 'start' }}), {title: 'right', subtitle: 'right', text: 'center'}],
+  // OPF 0.38: the record's align beats the deck's (it was the other way until 0.37).
+  ['layout over deck (align)', deckOf({title: { align: 'end' }, align: 'center'}, {}, {align: 'start'}), {title: 'right', subtitle: 'right', text: 'center'}],
+  ['deck where the layout sets nothing (align)', deckOf({title: { align: 'end' }}, {}, {align: 'end'}), {title: 'right', subtitle: 'right', text: 'right'}],
+  ['slide over layout over deck', deckOf({title: { align: 'end' }, align: 'center'}, {design: {align: 'end', title: {align: 'start'}}}, {title: { align: 'center' }, align: 'start'}), {title: 'left', subtitle: 'right', text: 'right'}],
 ];
 let compared = 0;
 for (const [name, deck, expected] of cases) {
@@ -56,11 +60,14 @@ for (const [name, deck, expected] of cases) {
 const plain = deckOf({}, {});
 assert.ok((await slideXml(plain)).match(/<a:pPr\b[^>]*\salgn="/g) === null || [...(await slideXml(plain)).matchAll(/\balgn="(\w+)"/g)].every(match => match[1] === 'l'));
 
-// contentBox: the layout asks for cards; both engines draw one card per body item, the deck's false removes them.
+// surface: the layout asks for cards; both engines draw one card per body item. Since OPF 0.38 the deck's none does not remove
+// them (the layout record beats the deck); the slide's does.
 const cards = async deck => ({svg: [...toSvg(deck, 1, {trace: true}).matchAll(/<rect\b[^>]*data-opf-path="slides\.0\.text"/g)].length, native: (await slideXml(deck)).includes('name="OPF card slides.0.text"')});
-assert.deepEqual(await cards(deckOf({contentBox: true}, {})), {svg: 1, native: true}, 'layout contentBox draws a card in both engines');
-assert.deepEqual(await cards(deckOf({contentBox: true}, {}, {contentBox: false})), {svg: 0, native: false}, 'deck contentBox false removes it');
-assert.deepEqual(await cards(deckOf({contentBox: false}, {design: {contentBox: true}})), {svg: 1, native: true}, 'slide contentBox true adds it');
+assert.deepEqual(await cards(deckOf({surface: 'card'}, {})), {svg: 1, native: true}, 'layout surface card draws a card in both engines');
+assert.deepEqual(await cards(deckOf({surface: 'card'}, {}, {surface: 'none'})), {svg: 1, native: true}, 'layout surface card beats the deck none');
+assert.deepEqual(await cards(deckOf({surface: 'card'}, {design: {surface: 'none'}}, {surface: 'none'})), {svg: 0, native: false}, 'slide surface none removes it');
+assert.deepEqual(await cards(deckOf({}, {}, {surface: 'card'})), {svg: 1, native: true}, 'deck surface card where the layout sets nothing');
+assert.deepEqual(await cards(deckOf({surface: 'none'}, {design: {surface: 'card'}})), {svg: 1, native: true}, 'slide surface card adds it');
 
 // imageFit: cover covers the region (a slice in the preview, a srcRect in the export); contain shows the whole image.
 const wide = await readFile(new URL('fixtures/images/wide.png', import.meta.url));
@@ -73,17 +80,18 @@ const fill = async deck => {
 };
 const imageDeck = (design, slide = {}, deckDesign = {}) => ({design: {fontScheme: 'roboto', ...deckDesign}, catalogs: embedLayout({...layout(design), regions: [{name: 'title', size: 1}, {name: 'media', accepts: ['image'], max: 1}]}), slides: [{layout: 'design-layout', title: 'Image', image, ...slide}]});
 assert.deepEqual(await fill(imageDeck({imageFit: 'cover'})), {preview: 'xMidYMid slice', cropped: true}, 'layout cover');
-assert.deepEqual(await fill(imageDeck({imageFit: 'cover'}, {}, {imageFit: 'contain'})), {preview: 'xMidYMid meet', cropped: false}, 'deck contain over layout cover');
+assert.deepEqual(await fill(imageDeck({imageFit: 'cover'}, {}, {imageFit: 'contain'})), {preview: 'xMidYMid slice', cropped: true}, 'layout cover over deck contain');
+assert.deepEqual(await fill(imageDeck({}, {}, {imageFit: 'contain'})), {preview: 'xMidYMid meet', cropped: false}, 'deck contain where the layout sets nothing');
 assert.deepEqual(await fill(imageDeck({imageFit: 'contain'}, {design: {imageFit: 'cover'}})), {preview: 'xMidYMid slice', cropped: true}, 'slide cover over layout contain');
 // 0.15: cover is the engine default fit.
 assert.deepEqual(await fill(imageDeck({})), {preview: 'xMidYMid slice', cropped: true}, 'engine default cover');
 
 // Re-import keeps the layout record and writes no design the deck never had: the layout default still applies.
-const reimported = await fromPptx(await toPptx(deckOf({titleAlignment: 'end', contentAlignment: 'center'}, {}), {seed: 1, timestamp: '2026-01-01T00:00:00Z', zipDate: '2026-01-01T00:00:00Z'}));
+const reimported = await fromPptx(await toPptx(deckOf({title: { align: 'end' }, align: 'center'}, {}), {seed: 1, timestamp: '2026-01-01T00:00:00Z', zipDate: '2026-01-01T00:00:00Z'}));
 assert.equal(reimported.slides[0].layout, 'design-layout');
-assert.equal(reimported.slides[0].design?.titleAlignment, undefined, 're-import does not copy the layout design into the slide');
-assert.equal(reimported.design?.titleAlignment, undefined);
-assert.deepEqual(reimported.catalogs?.custom?.layouts?.['design-layout']?.design, {titleAlignment: 'end', contentAlignment: 'center'});
+assert.equal(reimported.slides[0].design?.title?.align, undefined, 're-import does not copy the layout design into the slide');
+assert.equal(reimported.design?.title?.align, undefined);
+assert.deepEqual(reimported.catalogs?.custom?.layouts?.['design-layout']?.design, {title: { align: 'end' }, align: 'center'});
 assert.equal(resolvePresentation(reimported, {}).slides[0].geometry.items.find(item => item.field === 'title').alignment, 'right', 'the re-imported layout still aligns the title');
 
-console.log(`Layout design applied: ${compared} text lines agree between preview and export for layout-only, deck-over-layout and slide-over-deck alignment; contentBox and imageFit follow the same merge; re-import keeps the layout record.`);
+console.log(`Layout design applied: ${compared} text lines agree between preview and export for layout-only, layout-over-deck and slide-over-layout alignment; surface and imageFit follow the same merge; re-import keeps the layout record.`);

@@ -37,7 +37,6 @@ test('each old key is one finding at its own path that names the new key, with a
     '/slides/0/design/background/tone': 'appearance',
     '/slides/0/composition/minFontSize': 'minFontSizePx',
     '/slides/0/composition/maxFontSize': 'maxFontSizePx',
-    '/slides/1/table/rows/0/0/style/verticalAlign': 'anchor',
     '/slides/2/chart/line': 'lineSeries',
     '/catalogs/local/fontSchemes/house/languageFamily': 'scriptGroup',
   };
@@ -58,13 +57,14 @@ test('opf fix rewrites a deck that carries every old key, embedded records inclu
   const result = fix(oldDeck());
   assert.equal(result.stopped, 'stable');
   const text = JSON.stringify(result.document);
-  for (const old of ['organizationId', 'languageFamily', 'verticalAlign', 'minFontSize', 'maxFontSize', 'url', 'tone', 'line']) assert.ok(!text.includes(`"${old}"`), old);
+  for (const old of ['organizationId', 'languageFamily', 'minFontSize', 'maxFontSize', 'url', 'tone', 'line']) assert.ok(!text.includes(`"${old}"`), old);
   assert.equal(result.document.speaker.organization, 'acme');
   assert.equal(result.document.references[0].link, 'https://example.com/report');
   assert.equal(result.document.catalogs.local.fontSchemes.house.scriptGroup, 'complexScript');
   assert.equal(result.document.design.background.appearance, 'dark');
   assert.deepEqual(result.document.slides[0].composition, { minFontSizePx: 16, maxFontSizePx: 40 });
-  assert.equal(result.document.slides[1].table.rows[0][0].style.anchor, 'bottom');
+  // FR-15 (0.38) reversed 0.37's verticalAlign to anchor: a cell's verticalAlign is valid as it is.
+  assert.equal(result.document.slides[1].table.rows[0][0].style.verticalAlign, 'bottom');
   assert.deepEqual(result.document.slides[2].chart.lineSeries, ['Margin']);
   const left = validate(result.document, { only: ['format'] }).findings.filter((entry) => entry.severity === 'error');
   assert.deepEqual(left.map((entry) => entry.message), []);

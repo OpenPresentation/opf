@@ -37,11 +37,13 @@ test('none draws no marker geometry and no indent; labels and descriptions keep 
   assert.ok(bare.textBox.width > bulleted.textBox.width);
 });
 
-test('none comes from the layout, the deck or the slide, in that order of precedence', () => {
+// The one order (decisions.md, Title keys, row "The design": slide, layout record, deck, theme): a layout record's listBullet beats the deck's.
+test('none comes from the slide, the layout or the deck, in that order of precedence', () => {
   const slide = {title: 'T', items: LABELED, layout: 'labels'}, stack = {listStyle: 'stack'};
   const markers = (composed) => listOf(composed).text.listEntries.map(entry => entry.marker.none === true);
   assert.deepEqual(markers(composeSlide(slide, {layout: layout({listBullet: 'none', ...stack})})), [true, true]);
-  assert.deepEqual(markers(composeSlide(slide, {layout: layout({listBullet: 'none', ...stack}), presentation: {design: {listBullet: 'character'}}})), [false, false]);
+  assert.deepEqual(markers(composeSlide(slide, {layout: layout({listBullet: 'none', ...stack}), presentation: {design: {listBullet: 'character'}}})), [true, true]);
+  assert.deepEqual(markers(composeSlide({...slide, design: {listBullet: 'character'}}, {layout: layout({listBullet: 'none', ...stack})})), [false, false]);
   assert.deepEqual(markers(composeSlide({...slide, design: {listBullet: 'none'}}, {layout: layout(stack), presentation: {design: {listBullet: 'character'}}})), [true, true]);
   assert.deepEqual(markers(composeSlide(slide, {layout: layout(stack), presentation: {design: {listBullet: 'none'}}})), [true, true]);
 });

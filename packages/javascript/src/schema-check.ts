@@ -13,12 +13,14 @@ import { layoutTemplateIssues } from "./layout-template.js";
 import { annotationIssues } from "./annotation-validation.js";
 import { slideLinkIssues } from "./slide-links.js";
 import { isShapeBlock, shapeIssues, SHAPE_BLOCK_KEYS } from "./shape-block.js";
+import { BLOCK_SIZE_KEY } from "./block-size.js";
 import { PositionRangeError, connectorAdjustPreset, isOverlayConnector, overlayIssues, representablePositionBox } from "./overlay-shapes.js";
 import { codeHighlightLines } from "./code-highlight.js";
 import { entryId, isRecord, pathFor, visitContentPayloads, visitPayloadItems } from "./content-walk.js";
 import { gridCellSpan, isGridCell, nearestGridCell } from "./grid-cells.js";
 import {rowCells, tableGrid} from "./table.js";
 import { numberingFindings } from "./numbering.js";
+import { blockPlaceFindings } from "./block-place-checks.js";
 import { schemaEngine } from "#schema-engine";
 import { schemas, type SchemaName } from "./schemas.js";
 import { bestMatchErrors, collapseRepeats, type UnionError } from "./union-errors.js";
@@ -31,6 +33,21 @@ import { VARIABLE_KINDS, hasContentVariables, instantiateForValidation, isTempla
  * them into findings. It is the only code that runs Ajv, so everything that needs "is this well-formed OPF" goes
  * through `validate(value, { only: ["format"] })`.
  */
+/** FR-17: the place a run's ignored `align` is in (opf/run-align-ignored), from the run array's path; undefined when it has no name. */
+function runAlignContainer(path: string): string | undefined {
+  const names = path.split("/").filter((segment) => segment !== "" && !/^\d+$/u.test(segment));
+  const last = names.at(-1), parent = names.at(-2);
+  if (names.includes("table")) return "table cell";
+  if (names.includes("caption")) return "caption";
+  if (last === "attribution") return "attribution";
+  if (names.includes("quote")) return "quote";
+  if (names.includes("items") || names.includes("bullets")) return "list";
+  if (last === "subtitle" || last === "tag" || last === "title") return last;
+  if (last === "notes") return "speaker note";
+  if (last === "label") return parent === "metric" ? "metric label" : "label";
+  return undefined;
+}
+
 export type { ValidationIssue };
 
 export interface SchemaCheckOptions {
@@ -172,9 +189,9 @@ const contentKindSpecs: Record<ContentKind, ContentKindSpec> = {
 // RR-34: payload kinds whose blocks may carry a caption.
 const captionableKinds = new Set<ContentKind>(["image", "chart", "table", "video", "embed", "diagram"]);
 // FA-22: fit, focus, the image treatments and placement belong to image payloads only (LH-132: and a person's `portrait`).
-const imageOptionFields = ["fit", "focus", "aspectRatio", "shape", "adjust", "stroke", "opacity", "recolor", "overlay", "placement", "portrait"] as const;
-// SH-02: the image options a shape block also takes, and the keys only a shape block takes.
-const shapeImageFields = new Set<string>(["aspectRatio", "shape", "adjust", "stroke", "opacity"]);
+const imageOptionFields = ["fit", "focus", "aspectRatio", "shape", "adjust", "stroke", "opacity", "recolor", "overlay", "placement", "portrait", BLOCK_SIZE_KEY] as const;
+// SH-02: the image options a shape block also takes (FR-21: and its size), and the keys only a shape block takes.
+const shapeImageFields = new Set<string>(["aspectRatio", "shape", "adjust", "stroke", "opacity", BLOCK_SIZE_KEY]);
 const shapeOptionFields = SHAPE_BLOCK_KEYS.filter((field) => field !== "path");
 
 function isSchemaName(value: unknown): value is SchemaName {
@@ -307,10 +324,12 @@ function isImplicitBlocksComposition(
   return inferred.length > 1;
 }
 
+const TEXT_OPTION_FIELDS = ["fontWeight", "letterSpacing", "caps", "lineSpacing", "paragraphSpacing"] as const;
+
 function validateContentPayload(
   value: Record<string, unknown>,
   path: string,
-  options: { slideRoot?: boolean; topLevel?: boolean; canvas?: { width: number; height: number } } = {},
+  options: { slideRoot?: boolean; topLevel?: boolean; onEmphasis?: boolean; canvas?: { width: number; height: number } } = {},
 ): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   const explicitType = value.type;
@@ -320,15 +339,53 @@ function validateContentPayload(
   const captionIssue = (reason: string, params: Record<string, unknown> = {}) => semanticIssue(pathFor(path, "caption"), `caption is only valid on an image, chart, table, video, embed or diagram payload; ${reason}`, { code: "caption-unsupported-payload", ...params });
   // FA-22: image options on anything but an image payload, and a placement anywhere but a top-level block.
   const imageOptionIssues = (reason: string, params: Record<string, unknown> = {}, except: ReadonlySet<string> = new Set()) => {
-    for (const field of imageOptionFields) if (hasOwn(value, field) && !except.has(field)) issues.push(semanticIssue(pathFor(path, field), `${field} is only valid on an image payload; ${reason}`, { code: "image-option-unsupported-payload", field, ...params }));
+    for (const field of imageOptionFields) if (hasOwn(value, field) && !except.has(field)) issues.push(semanticIssue(pathFor(path, field), `${field} is only valid on ${shapeImageFields.has(field) ? "an image or shape block" : "an image payload"}; ${reason}`, { code: "image-option-unsupported-payload", field, ...params }));
   };
   // SH-02: shape options on anything but a shape block.
   const shapeOptionIssues = (reason: string, params: Record<string, unknown> = {}) => {
     // A slide's own `hidden` hides the slide.
     for (const field of shapeOptionFields) if (hasOwn(value, field) && !(field === "hidden" && options.slideRoot)) issues.push(semanticIssue(pathFor(path, field), `${field} is only valid on a shape block; ${reason}`, { code: "shape-option-unsupported-payload", field, ...params }));
   };
+  // FR-13: the typography options belong to a payload with text: fontWeight, letterSpacing and caps to its text, a list or a shape's text;
+  // lineSpacing and paragraphSpacing to its text only (a list keeps its own spacing).
+  const withText = hasOwn(value, "text"), withList = hasOwn(value, "items") || hasOwn(value, "bullets");
+  for (const field of TEXT_OPTION_FIELDS) {
+    if (!hasOwn(value, field)) continue;
+    const spacing = field === "lineSpacing" || field === "paragraphSpacing";
+    if (spacing ? withText : withText || withList) continue;
+    const type = hasBlocks || explicitType === "group" ? "group" : isContentKind(explicitType) ? explicitType : inferredKinds(value)[0];
+    issues.push(semanticIssue(pathFor(path, field), `${field} is only valid on ${spacing ? "a block with text" : "a block with text or a list"}; ${type ? `this payload is '${type}'` : "this payload has no text"}`, { code: "text-option-unsupported-payload", field, ...(type ? { type } : {}) }));
+  }
+  // FR-17: `align` aligns the text of a text, quote, metric or shape block, and on a group it is the default for the group's blocks. A list
+  // and bullets keep their bullets at the start edge (they ignore an inherited align), and a picture, chart, table or code block has no text of its own to align.
+  const alignIssue = (reason: string, params: Record<string, unknown> = {}) => semanticIssue(pathFor(path, "align"), `align is only valid on a text, quote, metric, shape or group block; ${reason}`, { code: "align-unsupported-payload", ...params });
+  // FR-14: a surface the block cannot draw (opf/surface-ignored): inside a block or group on the emphasis surface (nothing on it takes a
+  // surface of its own; `none` there asks for nothing and is not reported), on a shape block (it draws its own fill and outline), on a placed
+  // block (drawn at a slide edge, on no surface), and an opacity with no fill to apply to (none, or 'none'). A block in a layout region of
+  // surface emphasis is found by composition and reported as opf/unresolved-content (rules-layout-content.ts). A surface's adjust values are checked as a shape block's are (its shape defaults to roundRect).
+  if (hasOwn(value, "surface") && !options.slideRoot) {
+    const surface = value.surface, at = pathFor(path, "surface");
+    const ignored = (reason: string, why: string) => issues.push(semanticIssue(at, `surface is not drawn: ${why}`, { code: "surface-ignored", reason }));
+    if (options.onEmphasis && surface !== "none") ignored("emphasis", "the block is inside a block or group on the emphasis surface, and nothing on that surface takes a surface of its own");
+    else if (surface !== "none" && isShapeBlock(value)) ignored("shape", "a shape block draws its own fill and outline");
+    else if (surface !== "none" && hasOwn(value, "placement")) ignored("placement", "a placed block is drawn at the slide's edge, on no surface");
+    if (isRecord(surface)) {
+      if (hasOwn(surface, "opacity") && (surface.fill === "none" || (!hasOwn(surface, "fill") && !hasOwn(surface, "variant") && !hasOwn(surface, "preset"))))
+        issues.push(semanticIssue(pathFor(at, "opacity"), surface.fill === "none" ? "opacity changes nothing: it is the opacity of the surface's fill, and this surface's fill is 'none'" : "opacity changes nothing: it is the opacity of the surface's fill, and this surface has none (no fill, variant or preset)", { code: "surface-ignored", reason: "opacity" }));
+      const frame = { shape: typeof surface.shape === "string" ? surface.shape : "roundRect", ...(surface.adjust !== undefined ? { adjust: surface.adjust } : {}) };
+      for (const issue of shapeIssues(frame, (...keys) => keys.reduce((point, key) => pathFor(point, key), at))) issues.push(semanticIssue(issue.path, issue.message, { code: issue.code, ...issue.params }));
+    }
+  }
   if (hasOwn(value, "placement") && !options.topLevel && !hasBlocks && explicitType !== "group" && inferredKinds(value).includes("image")) {
     issues.push(semanticIssue(pathFor(path, "placement"), "placement is only valid on a top-level block (slides.N.blocks.I); a block inside a group cannot bleed to a slide edge", { code: "image-placement-invalid" }));
+  }
+  // FR-21: a placed picture's band along the slide edge is its frame, so it takes no size.
+  if (hasOwn(value, "placement") && hasOwn(value, BLOCK_SIZE_KEY) && !hasBlocks && explicitType !== "group" && inferredKinds(value).includes("image")) {
+    issues.push(semanticIssue(pathFor(path, BLOCK_SIZE_KEY), `${BLOCK_SIZE_KEY} has no effect on a placed picture: its band along the slide edge is its frame. Remove ${BLOCK_SIZE_KEY}, or remove placement to draw the picture at its size in its cell`, { code: "image-placement-invalid", field: BLOCK_SIZE_KEY }));
+  }
+  // FR-21: a person's portrait takes the size its card gives it (LH-132), so it takes no size of its own either.
+  if (hasOwn(value, "portrait") && hasOwn(value, BLOCK_SIZE_KEY) && !hasBlocks && explicitType !== "group" && inferredKinds(value).includes("image")) {
+    issues.push(semanticIssue(pathFor(path, BLOCK_SIZE_KEY), `${BLOCK_SIZE_KEY} has no effect on a person's portrait: the person's card sizes it. Remove ${BLOCK_SIZE_KEY}, or remove portrait to draw the picture at its size in its cell`, { code: "image-placement-invalid", field: BLOCK_SIZE_KEY, beside: "portrait" }));
   }
   if (hasBlocks || explicitType === "group") {
     if (hasOwn(value, "caption")) issues.push(captionIssue("a group cannot carry one"));
@@ -340,7 +397,7 @@ function validateContentPayload(
     if (incompatible.length) issues.push(semanticIssue(path, "blocks cannot be mixed with leaf payload fields", { fields: incompatible }));
     if (!Array.isArray(value.blocks) || (value.blocks.length === 0 && !options.slideRoot)) issues.push(semanticIssue(pathFor(path, "blocks"), "a group requires at least one block"));
     if (Array.isArray(value.blocks)) value.blocks.forEach((block, index) => {
-      if (isRecord(block)) issues.push(...validateContentPayload(block, `${pathFor(path, "blocks")}/${index}`, { topLevel: options.slideRoot === true, ...(options.canvas ? { canvas: options.canvas } : {}) }));
+      if (isRecord(block)) issues.push(...validateContentPayload(block, `${pathFor(path, "blocks")}/${index}`, { topLevel: options.slideRoot === true, ...(options.onEmphasis || (!options.slideRoot && value.surface === "emphasis") ? { onEmphasis: true } : {}), ...(options.canvas ? { canvas: options.canvas } : {}) }));
     });
     // FA-22: at most one placed block per slide edge.
     if (options.slideRoot && Array.isArray(value.blocks)) {
@@ -389,9 +446,12 @@ function validateContentPayload(
     return issues;
   }
   const spec = contentKindSpecs[resolvedKind];
+  if (hasOwn(value, "align") && !(resolvedKind === "metric" || resolvedKind === "quote" || resolvedKind === "shape" || (resolvedKind === "text" && hasOwn(value, "text")))) issues.push(alignIssue(resolvedKind === "list" || resolvedKind === "text" ? "a list and bullets keep their bullets at the start edge, so they take no align" : `this payload is '${resolvedKind}', which has no text of its own to align`, { type: resolvedKind }));
   if (hasOwn(value, "caption") && !captionableKinds.has(resolvedKind)) issues.push(captionIssue(`this payload is '${resolvedKind}'`, { type: resolvedKind }));
   if (resolvedKind !== "image") imageOptionIssues(`this payload is '${resolvedKind}'`, { type: resolvedKind }, resolvedKind === "shape" ? shapeImageFields : undefined);
   if (resolvedKind !== "shape") shapeOptionIssues(`this payload is '${resolvedKind}'`, { type: resolvedKind });
+  // FR-12: `chip` styles the icon chips of a list, a metric or a group (a group's blocks are checked above); nothing else draws one.
+  if (hasOwn(value, "chip") && !options.slideRoot && !hasOwn(value, "items") && !hasOwn(value, "bullets") && !hasOwn(value, "metric")) issues.push(semanticIssue(pathFor(path, "chip"), `chip is only valid on a list, a metric or a group; this payload is '${resolvedKind}'`, { code: "chip-unsupported-payload", field: "chip", type: resolvedKind }));
   // SH-02: adjust names and ranges of the preset (an image's mask too), and a link on a hidden shape.
   if (resolvedKind === "shape" || resolvedKind === "image")
     for (const issue of shapeIssues(value, (...keys) => keys.reduce((at, key) => pathFor(at, key), path))) issues.push(semanticIssue(issue.path, issue.message, { code: issue.code, ...issue.params }));
@@ -760,7 +820,8 @@ function chartTypeWarnings(
 
 // RR-54: chart and table data. Errors: dataset-unknown, dataset-field-unknown, datasource-unknown (FR-04), data-column-duplicate,
 // chart-mapping-unknown-column, chart-highlight-unknown-name (FA-14), number-format-invalid. Warnings: datasource-credentials and dataset-stale (FR-04), chart-value-not-numeric (not for
-// null, "" or a 'var:<id>' cell whose variable is a number), chart-mapping-adapted, chart-highlight-adapted, chart-series-dropped (LH-60).
+// null, "" or a 'var:<id>' cell whose variable is a number), chart-mapping-adapted, chart-highlight-adapted, chart-series-dropped (LH-60),
+// chart-option-adapted (FR-20: colorBy on a chart of several series).
 function dataIssues(value: unknown, asOf?: string): { errors: ValidationIssue[]; warnings: ValidationIssue[] } {
   const out = { errors: [] as ValidationIssue[], warnings: [] as ValidationIssue[] };
   if (!isRecord(value) || !Array.isArray(value.slides)) return out;
@@ -813,6 +874,7 @@ const schemeColorNames = new Set([
   "accent1", "accent2", "accent3", "accent4", "accent5", "accent6",
   "dark1", "dark2", "light1", "light2", "hyperlink", "followedHyperlink",
   "primary", "secondary", "accent", "background", "surface", "text", "textSecondary",
+  "good", "bad", "neutral", "highlight", "muted",
 ]);
 
 // Visit exactly the schema's ColorRef positions. A key-name walk would also
@@ -947,6 +1009,76 @@ function variableReferenceWarnings(value: Record<string, unknown>): ValidationIs
   return issues;
 }
 
+// FR-17: a run's `align` aligns its paragraph in the text of a text block, a shape block and an overlay shape. Anywhere else a run
+// array sits (a list entry, a title, a table cell, a quote, a caption) it is ignored, and two runs of one paragraph that set different
+// alignments leave the later one ignored: both are warnings at the run's `align`.
+const RUN_ALIGN_TEXT_PATH = /^[/]slides[/][0-9]+([/]blocks[/][0-9]+)*[/]text$|^[/]slides[/][0-9]+[/]shapes[/][0-9]+[/]text$/u;
+const isAlignedRun = (entry: unknown): entry is Record<string, unknown> => isRecord(entry) && typeof entry.text === "string";
+function hardBreaks(text: string): { at: number; end: number }[] {
+  const found: { at: number; end: number }[] = [];
+  for (let index = 0; index < text.length; index += 1) {
+    const code = text.charCodeAt(index);
+    if (code === 13 && text.charCodeAt(index + 1) === 10) { found.push({ at: index, end: index + 2 }); index += 1; }
+    else if (code === 13 || code === 10) found.push({ at: index, end: index + 1 });
+  }
+  return found;
+}
+function runAlignWarnings(root: unknown): ValidationIssue[] {
+  const issues: ValidationIssue[] = [];
+  const visit = (node: unknown, path: string, depth = 0): void => {
+    if (depth > 40) return; // a deeper value is data, not a slide; it never holds a run
+    if (Array.isArray(node)) {
+      const entries = /[/](shapes|blocks|slides)$/u.test(path) ? [] : node; // blocks and overlay shapes carry `text` and `align` too, but are not runs
+      const runs = entries.filter(isAlignedRun);
+      if (runs.length > 0 && runs.some((run) => hasOwn(run, "align"))) {
+        if (RUN_ALIGN_TEXT_PATH.test(path)) {
+          // The paragraphs are the text between two line breaks; a run's text can span several, and it counts in each.
+          const whole = node.map((entry) => (typeof entry === "string" ? entry : isAlignedRun(entry) ? entry.text : "") as string).join("");
+          const breaks = hardBreaks(whole);
+          const paragraphs: { from: number; to: number }[] = [];
+          let from = 0;
+          for (const hard of breaks) { paragraphs.push({ from, to: hard.at }); from = hard.end; }
+          paragraphs.push({ from, to: whole.length });
+          let offset = 0;
+          const spans = node.map((entry, index) => {
+            const text = (typeof entry === "string" ? entry : isAlignedRun(entry) ? entry.text : "") as string;
+            const span = { index, start: offset, end: offset + text.length, align: isAlignedRun(entry) && typeof entry.align === "string" ? entry.align : undefined };
+            offset += text.length;
+            return span;
+          });
+          const reported = new Set<number>();
+          for (const paragraph of paragraphs) {
+            const aligned = spans.filter((span) => span.align !== undefined && span.end > span.start && Math.max(span.start, paragraph.from) < Math.min(span.end, paragraph.to));
+            const first = aligned[0];
+            if (!first) continue;
+            for (const span of aligned.slice(1)) {
+              if (span.align !== first.align && !reported.has(span.index)) {
+                reported.add(span.index);
+                issues.push(semanticIssue(`${path}/${span.index}/align`, `a paragraph takes the align of its first aligned run; this run's '${span.align}' differs from '${first.align}' and is ignored`, { code: "run-align-conflict", align: span.align, firstAlign: first.align }));
+              }
+            }
+          }
+        } else {
+          // The place the run is in, named from its path; a place without a name of its own says "it has no effect here".
+          const container = runAlignContainer(path);
+          const where = container === undefined ? "it has no effect here" : `it is ignored in ${/^[aeiou]/u.test(container) ? "an" : "a"} ${container}`;
+          node.forEach((entry, index) => {
+            if (isAlignedRun(entry) && hasOwn(entry, "align")) issues.push(semanticIssue(`${path}/${index}/align`, `a run's align is only used in the text of a text block, a shape block or an overlay shape; ${where}`, { code: "run-align-ignored", ...(container === undefined ? {} : { container }) }));
+          });
+        }
+      }
+      node.forEach((entry, index) => {
+        visit(entry, `${path}/${index}`, depth + 1);
+      });
+      return;
+    }
+    if (!isRecord(node)) return;
+    for (const [key, child] of Object.entries(node)) visit(child, `${path}/${key}`, depth + 1);
+  };
+  visit(root, "");
+  return issues;
+}
+
 function presentationReferenceWarnings(value: unknown, catalogs: readonly Catalog[] | undefined): ValidationIssue[] {
   if (!isRecord(value) || !Array.isArray(value.slides)) {
     return [];
@@ -956,6 +1088,8 @@ function presentationReferenceWarnings(value: unknown, catalogs: readonly Catalo
 
   issues.push(...variableReferenceWarnings(value));
   issues.push(...slideSizeRangeWarnings(value, catalogs));
+
+  issues.push(...runAlignWarnings(value));
 
   value.slides.forEach((slide, index) => {
     if (!isRecord(slide)) {
@@ -969,6 +1103,20 @@ function presentationReferenceWarnings(value: unknown, catalogs: readonly Catalo
     };
     numberingWarnings(slide, slidePath);
     visitContentPayloads(slide, slidePath, numberingWarnings);
+    // FR-15: a distribute, tracks or place that has no effect where it is written (the key that would work is in the message).
+    const placeWarnings = (payload: Record<string, unknown>, path: string): void => {
+      for (const finding of blockPlaceFindings(payload)) issues.push(semanticIssue(finding.keys.reduce(pathFor, path), finding.message, { ...finding.params, code: finding.code }));
+    };
+    placeWarnings(slide, slidePath);
+    visitContentPayloads(slide, slidePath, placeWarnings);
+    // FR-16: a heading gap where nothing stands under a heading group: in a group, and beside a title placed at the start.
+    const titlePosition = (isRecord(slide.design) ? slide.design.titlePosition : undefined) ?? (isRecord(value.design) ? value.design.titlePosition : undefined);
+    if (isRecord(slide.composition) && slide.composition.headingGap !== undefined && titlePosition === "start")
+      issues.push(semanticIssue(`${slidePath}/composition/headingGap`, "composition.headingGap is ignored: the title stands beside the body (design.titlePosition \"start\"), so nothing stands under it", { code: "heading-gap-ignored" }));
+    visitContentPayloads(slide, slidePath, (payload, path) => {
+      if (Array.isArray(payload.blocks) && isRecord(payload.composition) && payload.composition.headingGap !== undefined)
+        issues.push(semanticIssue(`${path}/composition/headingGap`, "composition.headingGap is ignored in a group: only a slide sets its body under a heading group", { code: "heading-gap-ignored" }));
+    });
     // code.highlight: an entry past the last line, or a range written end before start, marks nothing.
     const highlightWarnings = (payload: Record<string, unknown>, path: string): void => {
       const code = payload.code;
@@ -1150,6 +1298,16 @@ export function validateAgainstSchema(value: unknown, schemaOrKind: SchemaOrKind
   const errors = mapped;
   // OPF 0.19: the template rules a schema cannot express (opf/layout-template, opf/layout-region), on a record the schema accepts.
   if (resolved.schemaName === "layout" && valid) for (const issue of layoutTemplateIssues(subject)) errors.push(semanticIssue(issue.path, issue.message, { code: issue.code }));
+  // A record the schema refuses can still say why in the template's own words and at the exact path ("size is a number above 0 and up to
+  // 100, or "auto"; not 150" at /regions/1/size, where the schema only has "must match exactly one schema in oneOf" at /regions/1):
+  // those findings replace the union error above them.
+  else if (resolved.schemaName === "layout") {
+    let template: ReturnType<typeof layoutTemplateIssues> = [];
+    try { template = layoutTemplateIssues(subject); } catch { /* a record the template reader cannot read at all keeps the schema's findings */ }
+    const covers = (path: string) => template.some((issue) => issue.path === path || issue.path.startsWith(path === "/" ? "/" : `${path}/`));
+    for (let index = errors.length - 1; index >= 0; index--) if ((errors[index]!.keyword === "oneOf" || errors[index]!.keyword === "anyOf") && covers(errors[index]!.path)) errors.splice(index, 1);
+    for (const issue of template) errors.push(semanticIssue(issue.path, issue.message, { code: issue.code }));
+  }
   const warnings: ValidationIssue[] = [];
 
   if (resolved.schemaName === "presentation") {

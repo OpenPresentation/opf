@@ -40,6 +40,23 @@ const VERTICAL: Readonly<Record<string, {key?: 'line'; percent?: boolean}>> = {
 
 // Whitespace that may split a category label; no-break spaces stay inside their word (the preview's rule).
 export const BREAKABLE = /[^\S  ﻿]+/u;
+
+/**
+ * FR-20 (E5): the lines of a category label. A line break the author wrote ('\n', '\r\n' or '\r') starts a new line, in both engines and
+ * in PowerPoint (which shows a line break in a category's text); each line is trimmed and empty lines are dropped. A label without a
+ * break is one entry, as written.
+ */
+export function categoryLabelLines(value: unknown): string[] {
+  const text = value === null || value === undefined ? '' : String(value);
+  if (!/[\r\n]/.test(text)) return [text];
+  const lines = text.split(/\r\n|\r|\n/).map(line => line.trim()).filter(Boolean);
+  return lines.length ? lines : [''];
+}
+
+/** FR-20 (E5): the width of a category label: its widest line. */
+export function categoryLabelWidth(value: unknown, width: (text: string) => number): number {
+  return Math.max(0, ...categoryLabelLines(value).map(line => line ? width(line) : 0));
+}
 const ELLIPSIS = '…';
 const clean = (value: number): number => { const rounded = Number(value.toPrecision(12)); return Object.is(rounded, -0) ? 0 : rounded; };
 const record = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -65,7 +82,10 @@ function categoryLabelReserve(labels: readonly string[], plot: {x: number; width
   const band = plot.width / count, gap = m.fontPx * 0.1, lineH = m.fontPx * 1.22;
   const minX = plot.x - m.fontPx * 0.5, maxX = plot.x + plot.width + m.fontPx * 0.5, limit = Math.max(1, maxX - minX);
   const allowTwo = cap >= m.lineHeight + lineH - 0.01;
-  const widths = labels.map(text => text ? m.width(text) : 0);
+  // FR-20 (E5): a label with line breaks of its own is set on those lines (its width the widest); turned, it is one line.
+  const authored = labels.map(text => categoryLabelLines(text));
+  const flat = authored.map(lines => lines.join(' '));
+  const widths = flat.map(text => text ? m.width(text) : 0);
   const two = (text: string): number | undefined => {
     const words = text.split(BREAKABLE).filter(Boolean);
     let best: number | undefined;
@@ -88,8 +108,9 @@ function categoryLabelReserve(labels: readonly string[], plot: {x: number; width
     let prevRight = -Infinity, rows = 1;
     for (let i = 0; i < count; i += n) {
       let width = widths[i]!, lines = 1;
-      if (width > slot && allowTwo) { const split = two(labels[i]!); if (split !== undefined && split <= slot) { width = split; lines = 2; } }
-      if (width > limit) { width = ellipsized(labels[i]!); lines = 1; }
+      if (authored[i]!.length > 1) { width = categoryLabelWidth(labels[i], m.width); lines = authored[i]!.length; }
+      else if (width > slot && allowTwo) { const split = two(flat[i]!); if (split !== undefined && split <= slot) { width = split; lines = 2; } }
+      if (width > limit) { width = ellipsized(flat[i]!); lines = 1; }
       const cx = plot.x + (i + 0.5) * band;
       const left = Math.min(Math.max(cx - width / 2, minX), maxX - width);
       if (left < prevRight + gap - 1e-6) return undefined;
@@ -188,9 +209,9 @@ export function chartPlotInset(chart: unknown, resolved: ResolvedChartData, comp
   // horizontalBarPlot helper deliberately refuses options; keep that guard and share the actual legend/title
   // reservations above instead. Only reference placement calls this fallback for horizontal bars.
   if (horizontal) {
-    const categories = plan.rows.map(row => String(row[0] ?? '').replace(/[\r\n]+/g, ' '));
-    const longestWord = Math.max(0, ...categories.flatMap(name => name.split(BREAKABLE).map(width))) + fontPx * 0.5;
-    const gutter = Math.min(Math.max(inner.width * 0.3, Math.min(inner.width * 0.4, longestWord)), Math.max(0, ...categories.map(width)) + fontPx * 0.5);
+    const categories = plan.rows.map(row => String(row[0] ?? ''));
+    const longestWord = Math.max(0, ...categories.flatMap(name => categoryLabelLines(name).flatMap(line => line.split(BREAKABLE)).map(width))) + fontPx * 0.5;
+    const gutter = Math.min(Math.max(inner.width * 0.3, Math.min(inner.width * 0.4, longestWord)), Math.max(0, ...categories.map(name => categoryLabelWidth(name, width))) + fontPx * 0.5);
     // opf#1492: a small bar chart (no value axis) whose labels come from the dataLabels option keeps the widest label's room beyond the
     // longest bar, as the preview does (opf-render charts.js, labelRoom); horizontalBarPlot keeps it for a chart without options.
     let labelRoom = 0;
@@ -221,12 +242,12 @@ export function chartPlotInset(chart: unknown, resolved: ResolvedChartData, comp
   const tickWidth = hidden ? fontPx / 2 : Math.max(...ticks.map(tick => width(tickLabel(tick, percent, format, !percent && format === undefined && groupsAxisTicks(axis) ? {language: geometry.language} : undefined, geometry.language)))) + fontPx * 0.5;
   // The end of the plot (the last category: the right, or the left right to left) keeps half a text size, or the end-label gutter.
   const end = Math.max(fontPx / 2, layer?.endLabels?.gutter ?? 0, layer?.stack?.names?.gutter ?? 0);
-  const labels = plan.rows.map(row => row[0] === null || row[0] === undefined ? '' : String(row[0]).replace(/[\r\n]+/g, ' '));
+  const labels = plan.rows.map(row => row[0] === null || row[0] === undefined ? '' : String(row[0]));
   if (rtl) labels.reverse();
   // LH-125: a stacked area runs edge to edge (layer.stack.edge): its first and last categories stand on the plot's edges with their labels
   // centered on them, so the plot keeps half of each label's width beyond its edges (labels[0] is the leftmost).
   const edge = layer?.stack?.edge === true && labels.length >= 2;
-  const half = (text: string | undefined) => edge ? Math.min(width(text ?? '') / 2, box.width * 0.15) : 0;
+  const half = (text: string | undefined) => edge ? Math.min(categoryLabelWidth(text ?? '', width) / 2, box.width * 0.15) : 0;
   // The value axis side keeps its tick labels, the other side the end gutter; the plot's edge is that room past the padding.
   let secondaryWidth=0;
   const secondary=composed.secondaryValueAxis;

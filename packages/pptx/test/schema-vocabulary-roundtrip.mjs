@@ -5,10 +5,10 @@ import {fromPptx, toPptx} from '../dist/index.js';
 import {decodeTextTag, encodeTextTag} from '../src/code-provenance.js';
 
 const literal = 'slides.0.left';
-const note = {text: literal, titleAlignment: 'left', [literal]: 'literal key'};
+const note = {text: literal, title: { align: 'left' }, [literal]: 'literal key'};
 const text = value => typeof value === 'string' ? value : value.map(run => typeof run === 'string' ? run : run.text).join('');
 const fixture = anchor => ({
-  design: {fontScheme: 'roboto', titleAlignment: 'start'},
+  design: {fontScheme: 'roboto', title: { align: 'start' }},
   extensions: note,
   slides: [{title: 'Decision', blocks: [{region: 'start',id: 'message', text: [{text: 'Bonjour', language: 'fr-FR'}], extensions: note}, {region: 'end',text: literal}], shapes: [{id: 'badge', shape: 'rect', decorative: true, at: {block: 'message', edge: 'center', ...anchor}}]},
   {title: 'Data', table: {columns: ['Field'], rows: [[literal], [{value: [{text: 'Bonjour', language: 'fr-FR'}], style: {align: 'start', borders: {left: {width: 2}}}}]]}}],

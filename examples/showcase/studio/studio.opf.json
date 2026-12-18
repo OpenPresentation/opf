@@ -348,9 +348,10 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
-            "contentAlignment": "start",
-            "imageFit": "cover",
+            "title": {
+              "rule": "above"
+            },
+            "align": "start",
             "mirror": true,
             "variant": "brand"
           },
@@ -359,8 +360,9 @@
             {
               "name": "title",
               "size": 5,
-              "anchor": "middle",
-              "rule": "above"
+              "anchor": {
+                "y": "middle"
+              }
             },
             {
               "name": "media",
@@ -377,7 +379,8 @@
           "description": "Open a presentation with a picture that fills one side of the slide to its edges and the title standing in the middle of the solid side. Without a picture the title takes the whole slide.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover-split.svg"
-          }
+          },
+          "opener": true
         },
         "agenda-beside": {
           "name": "Agenda beside",
@@ -386,8 +389,7 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
-            "contentAlignment": "start",
+            "align": "start",
             "imageFit": "cover"
           },
           "direction": "row",
@@ -407,7 +409,9 @@
                   ],
                   "flow": "column",
                   "arrangement": "numbered",
-                  "anchor": "middle"
+                  "anchor": {
+                    "y": "middle"
+                  }
                 }
               ]
             },
@@ -435,16 +439,19 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
-            "contentAlignment": "start",
+            "title": {
+              "rule": "above"
+            },
+            "align": "start",
             "variant": "surface"
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": {
+            "y": "middle"
+          },
           "regions": [
             {
-              "name": "title",
-              "rule": "above"
+              "name": "title"
             },
             {
               "name": "body",
@@ -460,7 +467,8 @@
           "description": "Give one important assertion room to stand alone. Keep supporting detail on a following slide.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
-          }
+          },
+          "opener": true
         },
         "section-picture": {
           "name": "Section picture",
@@ -469,9 +477,10 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
-            "contentAlignment": "start",
-            "imageFit": "cover",
+            "title": {
+              "rule": "above"
+            },
+            "align": "start",
             "variant": "accent1"
           },
           "direction": "row",
@@ -479,8 +488,9 @@
             {
               "name": "title",
               "size": 3,
-              "anchor": "bottom",
-              "rule": "above"
+              "anchor": {
+                "y": "bottom"
+              }
             },
             {
               "name": "media",
@@ -497,7 +507,8 @@
           "description": "Introduce the next part of a presentation with a picture that sets its subject. The title sits low at the start edge, as on a section slide, and the picture fills the other side to the slide edges.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/section-picture.svg"
-          }
+          },
+          "opener": true
         },
         "numbers": {
           "name": "Numbers",
@@ -506,15 +517,16 @@
             "Numbers"
           ],
           "design": {
-            "titleAlignment": "start",
-            "contentAlignment": "start"
+            "title": {
+              "rule": "above"
+            },
+            "align": "start"
           },
           "direction": "column",
           "overflowRegion": "body",
           "regions": [
             {
-              "name": "title",
-              "rule": "above"
+              "name": "title"
             },
             {
               "name": "body",
@@ -525,7 +537,9 @@
               "role": "supporting",
               "flow": "row",
               "max": 4,
-              "anchor": "top"
+              "anchor": {
+                "y": "top"
+              }
             }
           ],
           "description": "Show a few numbers plainly: a short accent rule, the heading, and one row of numerals with their labels, with no cards. Use three or four numbers that are read together.",
@@ -568,7 +582,9 @@
                   ],
                   "role": "supporting",
                   "flow": "column",
-                  "anchor": "middle"
+                  "anchor": {
+                    "y": "middle"
+                  }
                 }
               ]
             }
@@ -585,8 +601,7 @@
             "Text"
           ],
           "design": {
-            "titleAlignment": "start",
-            "contentAlignment": "start",
+            "align": "start",
             "listStyle": "rows"
           },
           "direction": "row",
@@ -594,7 +609,9 @@
             {
               "name": "title",
               "size": 3,
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             },
             {
               "name": "body",
@@ -605,7 +622,9 @@
                 "group"
               ],
               "flow": "column",
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             }
           ],
           "description": "Set the heading and its one-line subtitle in the middle of a start column and the points beside it as ruled rows. Use it for a few parallel points, each a short label with a description, when the heading is short.",
@@ -620,11 +639,13 @@
             "Groups of items"
           ],
           "design": {
-            "contentBox": true,
+            "surface": "card",
             "listBullet": "none"
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": {
+            "y": "middle"
+          },
           "regions": [
             {
               "name": "title"
@@ -818,17 +839,20 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
-            "contentAlignment": "start",
+            "title": {
+              "rule": "above"
+            },
+            "align": "start",
             "imageFit": "contain",
             "variant": "brand"
           },
           "direction": "column",
-          "anchor": "bottom",
+          "anchor": {
+            "y": "bottom"
+          },
           "regions": [
             {
-              "name": "title",
-              "rule": "above"
+              "name": "title"
             },
             {
               "name": "body",
@@ -845,7 +869,8 @@
           "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
-          }
+          },
+          "opener": true
         }
       },
       "themes": {

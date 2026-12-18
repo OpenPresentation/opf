@@ -262,6 +262,14 @@ layouts from before OPF 0.35. Codes include `usage`, `unknown-command`, `unknown
 `input-not-found`, `invalid-json`, `invalid-yaml`, `invalid-markdown`, `invalid-document`, `findings-at-fail-on`,
 `output-exists`, `merge-conflict`, `fill-failed`, `peer-not-installed` and `peer-too-old`.
 
+A command that writes files and refuses to write says so (V6). `opf convert` writes nothing to stdout and one error report to
+stderr, exits `1`, and leaves every output as it was: an existing output (`output-exists`: "Output already exists: `<file>`.
+Nothing was written. Use --force to replace it.", and for per-slide files how many of them exist), an output that is a
+directory or a symlink (`output-not-file`, also with `--force`), a document that is not valid (`invalid-document`, with its
+findings, among them an embedded layout record the renderer cannot compose), a finding at `--fail-on`, or a deck whose
+slides are all hidden (`all-slides-hidden`). A script that must notice a skipped write tests the exit status; `stderr` holds
+the reason in its `error` field.
+
 Exit `0`: success (warnings allowed). Exit `1`: an invalid document, a finding at or above `--fail-on`, an existing output, a
 merge conflict, or a `--check` that found a change. Exit `2`: usage, a read or I/O problem, text that is not valid JSON, YAML or
 Markdown, or a missing or too-old peer. (`opf validate` reports text that does not parse as a finding, exit 1.)

@@ -58,7 +58,7 @@ export async function run(args: string[], _host: Host): Promise<void> {
 	}
 	const files = exampleFolder !== undefined && destination.file !== "-" ? await exampleFiles(document, exampleFolder, path.dirname(path.resolve(destination.file))) : [];
 	if (!destination.overwrite) {
-		for (const file of files) if (await lstat(file.to).then(() => true, () => false)) throw new CliError(`Output already exists: ${file.to}. Use --force to replace it.`, "output-exists", 1, { file: file.to });
+		for (const file of files) if (await lstat(file.to).then(() => true, () => false)) throw new CliError(`Output already exists: ${file.to}. Nothing was written. Use --force to replace it.`, "output-exists", 1, { file: file.to });
 	}
 	await writeDeck("create", document, destination, { afterWrite: () => copyFiles(files),  to, schemaComment: options["schema-comment"] === true, failOn, ...(options.example !== undefined ? { extra: { example: String(options.example) } } : {}) });
 }

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-layout/v2",
+  "id": "cover-middle",
+  "name": "Cover middle",
+  "summary": "The opening slide with its title and subtitle in the middle, and an optional picture.",
+  "tags": [
+    "Openers and closers"
+  ],
+  "design": {
+    "title": {
+      "rule": "above"
+    },
+    "align": "start",
+    "variant": "brand"
+  },
+  "direction": "row",
+  "regions": [
+    {
+      "name": "title",
+      "anchor": {
+        "y": "middle"
+      }
+    },
+    {
+      "name": "media",
+      "accepts": [
+        "image",
+        "video"
+      ],
+      "role": "media",
+      "max": 1,
+      "bleed": true
+    }
+  ],
+  "description": "Open a presentation with its title and subtitle halfway down the slide, at the start edge. Add a picture when it helps establish the context; it fills the other side to the slide's edges. For a wider title beside a picture on the mirrored side, use `cover-split`.",
+  "preview": {
+    "vectorSrc": "https://www.pptx.gallery/layout-previews/cover-middle.svg"
+  },
+  "opener": true
+}

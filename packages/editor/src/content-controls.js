@@ -5,8 +5,9 @@
 // and when it does not apply it is shown disabled (aria-disabled, so it stays focusable) with the reason as its tooltip
 // and accessible description. Each commits one undoable change through the session. Nothing here owns document state:
 // `sync` re-reads the session after every change, Undo and Redo included.
-import { cellBlocks } from "@openpresentation/opf/composition";
+import { BLOCK_SIZE_KEY, cellBlocks } from "@openpresentation/opf/composition";
 import { BLOCK_KIND_LABELS, blockConversionTargets, convertBlock, metricGroupForSelection } from "./block-convert.js";
+import { isSessionSnapshot } from "./session-snapshots.js";
 import {
   listItemIndexForSelection,
   moveImageToContent,
@@ -24,6 +25,7 @@ import {
   shiftListItems,
   ungroupBlock,
 } from "./content-actions.js";
+import { getSurface, regionSurfacePath, setSurface, SURFACE_PRESETS } from "./design-options.js";
 import { ICONS } from "./studio-kit/dom.js";
 
 /** Region layouts offered for a slide with this many blocks (each block gets its own region, none overlap). */
@@ -53,7 +55,7 @@ export const IMAGE_DESTINATIONS = Object.freeze([
 const cellsOfSlide = (slide) => cellBlocks(slide)?.map((entry) => entry.cell) ?? [];
 const DESIGN_IMAGE_LABELS = { background: "background image", watermark: "watermark" };
 // An image block's own framing fields (FA-22) do not stop it being "a block that holds only an image".
-const IMAGE_BLOCK_FIELDS = new Set(["id", "extensions", "type", "fit", "focus", "aspectRatio", "shape", "adjust", "stroke", "opacity", "recolor", "overlay", "placement", "portrait"]);
+const IMAGE_BLOCK_FIELDS = new Set(["id", "extensions", "type", "fit", "focus", "aspectRatio", "shape", "adjust", "stroke", "opacity", "recolor", "overlay", "placement", "portrait", BLOCK_SIZE_KEY]);
 const messageOf = (error) => error?.issues?.[0]?.message ?? error?.message ?? String(error);
 const lossText = (prepared) => (prepared.loss?.length ? `Not carried over: ${prepared.loss.join(", ")}.` : "");
 const SVG = "http://www.w3.org/2000/svg";
@@ -95,6 +97,10 @@ export function createContentControls(ctx) {
   const { editor, h, selectField, run, nextId, getSlide, reselect } = ctx;
   const updaters = [];
   const ctxState = { current: {} };
+  // DD-46: what the controls only read comes from the session's snapshot (one frozen object per version of the document);
+  // `editor.presentation` copies the whole deck on every read, and a sync reads it several times. An editor without snapshots is read
+  // as before.
+  const deck = () => editor.snapshot?.().presentation ?? editor.presentation;
 
   /**
    * A button for one content action: an icon button in a toolbar when `icon` is given, otherwise a text button. Before it is pressed its
@@ -197,6 +203,35 @@ export function createContentControls(ctx) {
     metrics.set("");
   });
 
+  // --- text alignment of the selected block (FR-17) ---------------------------------------------------
+
+  // `align` on a text, quote or metric block, or on a group (the default for its blocks). Empty removes it, so the block follows its
+  // group and the design. A list keeps its bullets at the start edge and a shape has its own control (shape-controls.js).
+  const ALIGN_LABELS = { start: "Start", center: "Center", end: "End" };
+  const alignable = (path) => {
+    const block = path ? editor.get(path) : undefined;
+    if (!block || typeof block !== "object" || Array.isArray(block)) return false;
+    return Array.isArray(block.blocks) || block.quote !== undefined || block.metric !== undefined || (block.text !== undefined && block.shape === undefined && block.path === undefined);
+  };
+  const alignPath = (state) => [state.blockPath, state.groupPath].find(alignable);
+  const blockAlign = selectField("block-align", "Text alignment", {
+    empty: "Inherit (group or design)",
+    onChange: (value) => {
+      const path = ctxState.current.alignPath;
+      if (!path) return;
+      const pointer = `/${path.split(".").join("/")}/align`;
+      if (value === "") {
+        if (editor.get(`${path}.align`) === undefined) return;
+        run(() => editor.applyPatch([{ op: "remove", path: pointer }], { source: "block-align" }), "Text alignment removed.");
+      } else run(() => editor.set(`${path}.align`, value), "Text alignment changed.");
+    },
+  });
+  blockAlign.setOptions(Object.entries(ALIGN_LABELS).map(([value, label]) => ({ value, label })));
+  updaters.push((state) => {
+    blockAlign.wrap.hidden = !state.alignPath;
+    if (state.alignPath) blockAlign.set(editor.get(`${state.alignPath}.align`) ?? "");
+  });
+
   // --- arrange the selected block -------------------------------------------------------------------
 
   // One row of icon buttons: the host's actions before (the Studio's Move up and Move down), Group with the next block and Ungroup, then the
@@ -289,6 +324,44 @@ export function createContentControls(ctx) {
     });
   }
 
+  // --- surface (FR-14) -----------------------------------------------------------------------------
+
+  // The selected block's or group's `surface`, and the surface of the layout region it is drawn in (written in the deck's own copy of the
+  // layout record). A SurfaceStyle object is kept and named "Custom"; it is edited in the source.
+  const SURFACE_LABELS = { card: "Card", emphasis: "Emphasis", none: "None (no automatic emphasis)" };
+  const surfaceField = (name, label, help) => {
+    const field = selectField(name, label, {
+      empty: "Default",
+      help,
+      onChange: (value) => {
+        const path = field.path;
+        if (!path || value === "custom") return;
+        run(() => setSurface(editor, path, value === "" ? null : value), `${label} ${value === "" ? "reset" : `set to ${SURFACE_LABELS[value]?.toLowerCase() ?? value}`}.`);
+      },
+    });
+    field.show = (path) => {
+      field.path = path;
+      field.wrap.hidden = !path;
+      if (!path) return;
+      const current = getSurface(editor.presentation, path);
+      const custom = current !== undefined && typeof current !== "string";
+      field.setOptions([...SURFACE_PRESETS.map((value) => ({ value, label: SURFACE_LABELS[value] })), ...(custom ? [{ value: "custom", label: "Custom (edit in source)" }] : [])]);
+      field.set(custom ? "custom" : current ?? "");
+    };
+    return field;
+  };
+  const blockSurface = surfaceField("block-surface", "Surface", "A card, the slide's emphasis or none behind this block or group");
+  const regionSurface = surfaceField("region-surface", "Region surface", "Drawn behind every block of this layout region");
+  updaters.push((state) => {
+    blockSurface.show(state.blockPath ?? state.groupPath);
+    let region;
+    const target = state.blockPath ?? state.groupPath;
+    if (target && state.slide?.layout) {
+      try { region = editor.composeSlide(state.slideIndex).items.find((item) => item.path === target || item.path.startsWith(`${target}.`))?.region; } catch { region = undefined; }
+    }
+    regionSurface.show(region === undefined ? undefined : regionSurfacePath(editor.presentation, state.slideIndex, region));
+  });
+
   // --- slide structure -----------------------------------------------------------------------------
 
   const slideBox = h("div", { class: "opf-dc-actions-block", "data-role": "slide-structure" });
@@ -318,24 +391,33 @@ export function createContentControls(ctx) {
       }),
     );
     slideBox.append(layouts.wrap, toBlocks.wrap, ...designImages.map((entry) => entry.wrap));
+    // DD-46: the layout choices of one slide of one version of the document (a session snapshot never changes), worked out once: the
+    // controls sync several times per edit, and each choice is a dry run over the whole deck.
+    let layoutChoices = { deck: null, slideIndex: -1, options: [] };
     updaters.push((state) => {
-      const slide = editor.presentation.slides?.[state.slideIndex];
+      const current = deck();
+      const slide = current.slides?.[state.slideIndex];
       if (!slide) return;
       const regions = cellsOfSlide(slide);
       const count = blockCount(state.slideIndex);
       const choices = regions.length ? [] : (REGION_LAYOUTS[count] ?? []);
       layouts.wrap.hidden = choices.length === 0;
       if (choices.length) {
-        layouts.setOptions(
-          choices.map((choice) => {
-            try {
-              const prepared = prepareBlocksToRegions(editor.presentation, state.slideIndex, choice.regions, { validate: false });
-              return { value: choice.id, label: `${choice.label}${prepared.loss.length ? ` (loses ${prepared.loss.join(", ")})` : ""}` };
-            } catch (error) {
-              return { value: choice.id, label: choice.label, disabled: true, title: shortReason(messageOf(error)) };
-            }
-          }),
-        );
+        if (layoutChoices.deck !== current || layoutChoices.slideIndex !== state.slideIndex || !isSessionSnapshot(current)) {
+          layoutChoices = {
+            deck: current,
+            slideIndex: state.slideIndex,
+            options: choices.map((choice) => {
+              try {
+                const prepared = prepareBlocksToRegions(editor.presentation, state.slideIndex, choice.regions, { validate: false });
+                return { value: choice.id, label: `${choice.label}${prepared.loss.length ? ` (loses ${prepared.loss.join(", ")})` : ""}` };
+              } catch (error) {
+                return { value: choice.id, label: choice.label, disabled: true, title: shortReason(messageOf(error)) };
+              }
+            }),
+          };
+        }
+        layouts.setOptions(layoutChoices.options.map((option) => ({ ...option })));
         layouts.set("");
       }
       toBlocks.wrap.hidden = regions.length === 0;
@@ -350,22 +432,23 @@ export function createContentControls(ctx) {
 
   /** The number of blocks a slide can place in regions: its `blocks`, or the content fields it holds inline. */
   function blockCount(slideIndex) {
-    const slide = editor.presentation.slides?.[slideIndex];
+    const slide = deck().slides?.[slideIndex];
     if (!slide) return 0;
     if (Array.isArray(slide.blocks)) return slide.blocks.length;
     return ["text", "items", "bullets", "image", "video", "embed", "chart", "table", "code", "diagram", "metric", "quote", "timeline"].filter((key) => slide[key] !== undefined).length;
   }
 
   return {
-    /** Nodes for the "Selected content" section: the arrange toolbar, list levels, the group-of-metrics conversion and the image destination. */
-    nodes: { arrange, list, metrics: metrics.wrap, image: imageUse.wrap },
+    /** Nodes for the "Selected content" section: the arrange toolbar, list levels, the text alignment, the group-of-metrics conversion and the image destination. */
+    nodes: { arrange, list, align: blockAlign.wrap, metrics: metrics.wrap, image: imageUse.wrap, surface: blockSurface.wrap, regionSurface: regionSurface.wrap },
     /** The node for the "Slide structure" section. */
     slideNode: slideBox,
     /** Update every control from the session and the current selection. */
     sync(state) {
-      const slide = editor.presentation.slides?.[state.slideIndex];
+      const current = deck();
+      const slide = structuredClone(current.slides?.[state.slideIndex]);
       const imageBlock = state.blockPath ? isImageBlock(editor, state.blockPath) : false;
-      const full = { ...state, imageBlock, metricGroupPath: state.selectedPath ? metricGroupForSelection(editor.presentation, state.selectedPath) : undefined, slide };
+      const full = { ...state, imageBlock, alignPath: alignPath(state), metricGroupPath: state.selectedPath ? metricGroupForSelection(current, state.selectedPath) : undefined, slide };
       ctxState.current = full;
       for (const update of updaters) update(full);
     },

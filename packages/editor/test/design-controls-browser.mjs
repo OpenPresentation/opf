@@ -215,7 +215,7 @@ try {
   await field(design, 'Applies to').selectOption('slide');
   await step('slide-scope font scheme', () => field(design, 'Font scheme').selectOption('georgia'), current => current.slides[1].design?.fontScheme === 'georgia' && current.design.fontScheme === 'roboto', { preview: true });
   await step('slide-scope color variant', () => variantRadio('Dark 2').click(), current => current.slides[1].design?.variant === 'dark2' && current.design.variant === undefined);
-  await step('slide-scope title alignment', () => field(design, 'Title alignment').selectOption('center'), current => current.slides[1].design?.titleAlignment === 'center' && current.design.titleAlignment === undefined);
+  await step('slide-scope title alignment', () => field(design, 'Title alignment').selectOption('center'), current => current.slides[1].design?.title?.align === 'center' && current.design.title === undefined);
   // A slide's own footer replaces the deck's whole footer, so the first slide edit starts from a copy of it.
   await field(design, 'Applies to').selectOption('deck');
   const footerCenter = field(design, 'Text');
@@ -238,11 +238,15 @@ try {
   await slide(0);
 
   // Design options.
-  await step('title alignment', () => field(design, 'Title alignment').selectOption('end'), current => current.design.titleAlignment === 'end', { preview: true });
-  await step('title position', () => field(design, 'Title position').selectOption('start'), current => current.design.titlePosition === 'start');
-  await step('title position back on top', () => field(design, 'Title position').selectOption('top'), current => current.design.titlePosition === 'top');
-  await step('content alignment', () => field(design, 'Content alignment').selectOption('center'), current => current.design.contentAlignment === 'center');
-  await step('content box', () => field(design, 'Content box').selectOption('yes'), current => current.design.contentBox === true);
+  await step('title alignment', () => field(design, 'Title alignment').selectOption('end'), current => current.design.title?.align === 'end', { preview: true });
+  await step('title position', () => field(design, 'Title position').selectOption('start'), current => current.design.title?.position === 'start');
+  await step('title position back on top', () => field(design, 'Title position').selectOption('top'), current => current.design.title?.position === 'top');
+  await step('title size auto', () => field(design, 'Title size').selectOption('auto'), current => current.design.title?.fontSize === 'auto');
+  await step('title size in points', async () => { const input = field(design, 'Title size in points'); await input.fill('44'); await input.press('Enter'); }, current => current.design.title?.fontSize === 44);
+  await step('opener title size in points', async () => { const input = field(design, 'Opener title size in points'); await input.fill('60'); await input.press('Enter'); }, current => current.design.opener?.title?.fontSize === 60 && current.design.title === undefined); // each step is undone, so the deck has no design.title here: the opener size writes design.opener.title only
+  await step('opener title alignment', () => field(design, 'Opener title alignment').selectOption('center'), current => current.design.opener?.title?.align === 'center');
+  await step('text alignment', () => field(design, 'Text alignment').selectOption('center'), current => current.design.align === 'center');
+  await step('content surface', () => field(design, 'Content surface').selectOption('card'), current => current.design.surface === 'card');
   await step('accent font', async () => { const input = field(design, 'Accent font'); await input.fill('Georgia'); await input.press('Enter'); }, current => current.design.fontScheme?.accent === 'Georgia');
   {
     const before = await doc();

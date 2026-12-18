@@ -7,7 +7,7 @@
 // Browser-safe and synchronous. The place names come from the runtime's CLDR region names (Intl.DisplayNames), in English and in the deck
 // language, so a right-to-left or CJK deck's country names count as places too.
 import { chartOptionTarget, type ChartOptionKind } from './chart-options.js';
-import { colorContrast, textColorForFill } from './color.js';
+import { colorContrast, isDarkColor, shadeToLuminance, textColorForFill } from './color.js';
 import type { DataCellValue, DataColumnType, DataDiagnostic, ResolvedChartData } from './chart-data.js';
 
 /** Why a chart is drawn as another construct (or with its data regrouped). */
@@ -34,7 +34,7 @@ export interface ChartDrawPlan {
 }
 
 /** The constructs that plot one value series (the first); a lone value column is binned or plotted against row numbers instead. */
-const ONE_SERIES: ReadonlySet<ChartOptionKind> = new Set(['pie', 'treemap', 'histogram', 'pareto', 'waterfall', 'funnel', 'map']);
+const ONE_SERIES: ReadonlySet<ChartOptionKind> = new Set(['pie', 'treemap', 'sunburst', 'histogram', 'pareto', 'waterfall', 'funnel', 'map']);
 
 /** The catalog type id of a chart, lower-cased (`donut` is the doughnut). */
 function typeId(chart: unknown): string {
@@ -177,6 +177,8 @@ export function chartDrawPlan(chart: unknown, resolved: Extract<ResolvedChartDat
   }
   // FR-07: a bullet chart plots one measure series (its target is not a series); the others are named.
   if (((kind && ONE_SERIES.has(kind)) || authored === 'bullet') && categorized && columns.length > 2) dropped.push(...columns.slice(2));
+  // 0.38: a stock chart plots four series (open, high, low, close); the others are named.
+  if (kind === 'stock' && categorized && columns.length > 5) dropped.push(...columns.slice(5));
   return { type, kind: kind ?? 'bar', ...(fallback ? { fallback } : {}), columns, hasX, formats, types: sources.map(index => resolved.types[index]), rows, sources, dropped };
 }
 
@@ -197,6 +199,7 @@ export function chartDrawDiagnostics(chart: unknown, resolved: ResolvedChartData
   const type = typeId(chart);
   const message = plan.fallback === 'scatter-by-position'
     ? `the X column ${quoted(plan.dropped)} of this scatter chart holds no numbers, so its series are plotted against the category position (1, 2, 3, ...) and that column is not drawn; give the X column numbers, or use a line or column chart`
+    : type === 'stock' ? `a stock chart plots four series (open, high, low and close), so ${quoted(plan.dropped)} ${plan.dropped.length === 1 ? 'is' : 'are'} not drawn; map the four with mapping.series`
     : `a '${type}' chart plots one series, so ${quoted(plan.dropped)} ${plan.dropped.length === 1 ? 'is' : 'are'} not drawn; use a chart type that plots several series (column, bar, line) or one chart per series`;
   return [{ code: 'chart-series-dropped', severity: 'warning', path: `${path}/type`, message }];
 }
@@ -208,4 +211,106 @@ export function chartDrawDiagnostics(chart: unknown, resolved: ResolvedChartData
  */
 export function markLabelColor(fill: string, text: string, background?: string): string {
   return textColorForFill(fill, text, background);
+}
+
+/**
+ * DD-31: PowerPoint draws a funnel's value label light on a bar whose relative luminance is below this, dark on any other (measured in
+ * PowerPoint 16, round 6 of opf#1628: white on #B1B1B1 at 0.440, dark on #B5B5B5 at 0.462 and on every bar above it, whatever the hue).
+ */
+export const FUNNEL_LABEL_LIGHT_BELOW = 0.45;
+
+/**
+ * DD-31, DD-41: under this contrast a funnel label on its bar is reported (`funnel-label-contrast`, info): body text needs 4.5:1. A step the
+ * scheme colors never falls under it ({@link funnelStepColors} moves it out of the band where it would, on any ground), so the note is only
+ * ever about a color the deck writes.
+ */
+export const FUNNEL_LABEL_MIN_CONTRAST = 4.5;
+
+// PowerPoint replaces a written funnel label color that is too close to the slide ground (#F7F4EE on #F8F5EF, 1.01:1) with a color of its
+// own; #FFFFFF on #F8F5EF (1.09:1) was kept. A label color with this much contrast to the ground is kept.
+const FUNNEL_LABEL_GROUND_MIN = 1.05;
+
+/** The relative luminance of an opaque color (`colorContrast` against black, unfolded), or undefined when it is not one. */
+const relativeLuminance = (color: string): number | undefined => {
+  const contrast = colorContrast(color, '#000000');
+  return contrast === undefined ? undefined : contrast * 0.05 - 0.05;
+};
+
+/**
+ * DD-31 (opf#1628): the dark label of a funnel: #111111, or #000000 on a slide ground `background` too close to #111111. PowerPoint keeps a
+ * written near-black (or white) funnel label but recolors any other color (the pptx3 pass: the deck's text #29343C drew yellow on the bars
+ * that take light and red on those that take dark), so the deck's text color is never the label.
+ */
+function funnelDarkLabel(background?: string): string {
+  if (background === undefined || (colorContrast('#111111', background) ?? Infinity) >= FUNNEL_LABEL_GROUND_MIN) return '#111111';
+  return (colorContrast('#000000', background) ?? 0) > (colorContrast('#111111', background) ?? 0) ? '#000000' : '#111111';
+}
+
+/**
+ * DD-31 (opf#1628): the color of a funnel's value label on a bar of color `fill`, the one PowerPoint draws whatever color the file writes:
+ * #FFFFFF on a bar whose relative luminance is below {@link FUNNEL_LABEL_LIGHT_BELOW}, else #111111 (#000000 on a slide ground
+ * `background` too close to that). The preview draws it on every bar; `contrast` is its ratio on the bar,
+ * reported under {@link FUNNEL_LABEL_MIN_CONTRAST}. A fill that is not an opaque color takes the dark label, without a contrast claim.
+ */
+export function funnelLabelColor(fill: string, background?: string): { color: string; contrast: number } {
+  const luminance = relativeLuminance(fill);
+  const color = luminance !== undefined && luminance < FUNNEL_LABEL_LIGHT_BELOW ? '#FFFFFF' : funnelDarkLabel(background);
+  return { color, contrast: colorContrast(color, fill) ?? Infinity };
+}
+
+/**
+ * DD-31: the `funnel-label-contrast` note (info) for the label of the stage `name` on its bar of color `fill`, when that label
+ * ({@link funnelLabelColor}) reads under {@link FUNNEL_LABEL_MIN_CONTRAST} there; undefined when it reads. PowerPoint picks the label's
+ * lightness from the bar, so the stage color is what can change. Both engines report it at the label's `path`.
+ */
+export function funnelLabelContrastDiagnostic(name: string, fill: string, label: { color: string; contrast: number }, path: string): { code: 'funnel-label-contrast'; path: string; message: string } | undefined {
+  if (!(label.contrast < FUNNEL_LABEL_MIN_CONTRAST)) return undefined;
+  const light = label.color.toUpperCase() === '#FFFFFF';
+  return {
+    code: 'funnel-label-contrast', path,
+    message: `The value label of the funnel stage ${JSON.stringify(name)} reads at ${label.contrast.toFixed(2)}:1 on its bar (${fill.toUpperCase()}), under ${FUNNEL_LABEL_MIN_CONTRAST}:1. PowerPoint draws a funnel label white on a bar of relative luminance under ${FUNNEL_LABEL_LIGHT_BELOW} and dark on any other, whatever color the file writes, and the preview draws the same; choose a ${light ? 'darker' : 'lighter'} color for that stage.`,
+  };
+}
+
+/** DD-41: the highest relative luminance of a step on which the white label still reads at 4.5:1 (1.05 / 4.5 - 0.05). */
+export const FUNNEL_WHITE_LABEL_MAX = 1.05 / 4.5 - 0.05;
+
+/**
+ * DD-41: the lowest relative luminance of a step from the scheme that keeps its color: the upper edge of the band
+ * {@link funnelStepColors} moves steps out of, and the luminance a lightened step is given. PowerPoint drew the dark label on #B5B5B5 at
+ * 0.462 and on every colored bar lightened to 0.462 to 0.467 (opf#1628, the DD-41 PowerPoint run); between its white at 0.440 and 0.462
+ * nothing is measured, so the band ends here rather than at {@link FUNNEL_LABEL_LIGHT_BELOW}.
+ */
+export const FUNNEL_DARK_LABEL_MIN = 0.462;
+
+/**
+ * DD-41: the step colors of a funnel drawn on `fill`, from `palette` (the colors chartPaletteForFill placed for that fill). PowerPoint draws
+ * a funnel's label white or dark by the bar's lightness and keeps no other color, so a step from the scheme (`legible[i]`,
+ * {@link chartSchemeSeries}) whose relative luminance lies between {@link FUNNEL_WHITE_LABEL_MAX} and {@link FUNNEL_DARK_LABEL_MIN}, where
+ * that label would read under 4.5:1 (or PowerPoint's side is unmeasured), moves out of the band towards the side that also raises its
+ * contrast with the ground: lighter, to {@link FUNNEL_DARK_LABEL_MIN} (the dark label at about 9:1), on a dark `fill`; darker, to
+ * {@link FUNNEL_WHITE_LABEL_MAX} (white at 4.5:1), on a light one. The side comes from the fill's own color, its alpha ignored, so a
+ * translucent ground moves the step too. The step keeps its CIELAB hue; its chroma is kept as far as sRGB holds it at the new lightness,
+ * so a vivid step lightened on a dark ground loses some (the boost orange #FF632A becomes #FF9C76). A color the deck writes is drawn as
+ * written. Both engines call it.
+ */
+export function funnelStepColors(fill: string, palette: readonly string[], legible: readonly boolean[]): string[] {
+  const dark = isDarkColor(fill);
+  return palette.map((color, index) => {
+    const luminance = legible[index] === true ? relativeLuminance(color) : undefined;
+    if (luminance === undefined || luminance <= FUNNEL_WHITE_LABEL_MAX || luminance >= FUNNEL_DARK_LABEL_MIN) return color;
+    return (dark ? shadeToLuminance(color, FUNNEL_DARK_LABEL_MIN, 'above') : shadeToLuminance(color, FUNNEL_WHITE_LABEL_MAX, 'below')) ?? color;
+  });
+}
+
+/**
+ * DD-31: the one label color a funnel's PPTX writes (series text and chart style part) for bars of the colors `fills`. PowerPoint keeps
+ * it on a bar where it is on the bar's side and far enough from the ground and draws white or dark on the others, which is
+ * {@link funnelLabelColor} on every bar. So it is #FFFFFF when every bar takes the light label and white is not close to the ground, else
+ * the dark label.
+ */
+export function funnelWrittenLabelColor(fills: readonly string[], background?: string): string {
+  const light = fills.length > 0 && fills.every((fill) => funnelLabelColor(fill, background).color === '#FFFFFF');
+  const whiteFar = background === undefined || (colorContrast('#FFFFFF', background) ?? Infinity) >= FUNNEL_LABEL_GROUND_MIN;
+  return light && whiteFar ? '#FFFFFF' : funnelDarkLabel(background);
 }

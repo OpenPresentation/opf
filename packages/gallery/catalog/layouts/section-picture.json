@@ -7,9 +7,10 @@
     "Openers and closers"
   ],
   "design": {
-    "titleAlignment": "start",
-    "contentAlignment": "start",
-    "imageFit": "cover",
+    "title": {
+      "rule": "above"
+    },
+    "align": "start",
     "variant": "accent1"
   },
   "direction": "row",
@@ -17,8 +18,9 @@
     {
       "name": "title",
       "size": 3,
-      "anchor": "bottom",
-      "rule": "above"
+      "anchor": {
+        "y": "bottom"
+      }
     },
     {
       "name": "media",
@@ -35,5 +37,6 @@
   "description": "Introduce the next part of a presentation with a picture that sets its subject. The title sits low at the start edge, as on a section slide, and the picture fills the other side to the slide edges.",
   "preview": {
     "vectorSrc": "https://www.pptx.gallery/layout-previews/section-picture.svg"
-  }
+  },
+  "opener": true
 }

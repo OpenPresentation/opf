@@ -45,7 +45,7 @@ describe("unknown property suggestions", () => {
     assert.deepEqual(names(found[0]), ["name"]);
   });
   test("an enum finding keeps its allowed values, all of them in the params", () => {
-    const found = validate({ slides: [{ title: "a" }], design: { titleAlignment: "middle" } }, { only: ["format"] }).findings.find((entry) => entry.validation?.keyword === "enum");
+    const found = validate({ slides: [{ title: "a" }], design: { title: { align: "middle" } } }, { only: ["format"] }).findings.find((entry) => entry.validation?.keyword === "enum");
     assert.deepEqual(found.validation.params.allowedValues, ["start", "center", "end"]);
     assert.deepEqual(names(found), ["start", "center", "end"]);
   });
@@ -54,10 +54,11 @@ describe("unknown property suggestions", () => {
 describe("the help of an unknown property names the nearest declared one", () => {
   const help = (document) => additional(document)[0].help;
   test("a one-letter slip in a design key", () => {
-    const [found] = additional({ slides: [{ title: "a" }], design: { contentAligment: "start" } });
-    assert.deepEqual(names(found), ["contentAlignment"]);
-    assert.match(found.help, /Did you mean "contentAlignment"\?/);
-    assert.equal(found.fixes?.[0]?.id, "rename-to:contentAlignment");
+    // 0.38 removed the flat titleAlignment (design.title.align), so the slip is one in a key the design still declares.
+    const [found] = additional({ slides: [{ title: "a" }], design: { imageFt: "contain" } });
+    assert.deepEqual(names(found), ["imageFit"]);
+    assert.match(found.help, /Did you mean "imageFit"\?/);
+    assert.equal(found.fixes?.[0]?.id, "rename-to:imageFit");
   });
   test("every near name in the object a person might slip in says it", () => {
     assert.match(help({ slides: [{ title: "a", tilte: "b" }] }), /Did you mean "title"\?/);

@@ -15,7 +15,8 @@ import {
 } from "../dist/numbering.js";
 
 assert.deepEqual(NUMBERING_STYLE_OPTIONS.map((option) => option.value), ["arabic", "roman-upper", "roman-lower", "alpha-upper", "alpha-lower"]);
-assert.deepEqual(NUMBERING_SUFFIX_OPTIONS.map((option) => option.value), ["period", "paren", "paren-both"]);
+// FR-12: `none` (the number alone) follows the three punctuated suffixes.
+assert.deepEqual(NUMBERING_SUFFIX_OPTIONS.map((option) => option.value), ["period", "paren", "paren-both", "none"]);
 
 const deck = () => ({
   slides: [

@@ -236,7 +236,8 @@ describe('footnote area', () => {
     for (const { deck: example } of examples) for (const [index, slide] of example.slides.entries()) {
       const composed = composeSlide(slide, { presentation: example, slideIndex: index });
       assert.equal(composed.footnotes, undefined);
-      assert.ok(composed.items.every(item => item.caption === undefined));
+      // Only a slide that writes a caption has one (examples/technical/block-size.opf.json captions a sized picture).
+      if (!JSON.stringify(slide).includes('"caption"')) assert.ok(composed.items.every(item => item.caption === undefined));
     }
   });
   test('a paginated slide carries the footnote area only on pages that show markers', () => {
@@ -302,7 +303,7 @@ describe('captions', () => {
   test('a root caption applies to the slide root payload; cards keep their frame', () => {
     const root = composeSlide({ title: 'Root', image: png, caption: 'Root figure' });
     assert.equal(root.items[1].caption.path, 'slides.0.caption');
-    const card = composeSlide(block(payloads.table, 'Table 1'), { contentBox: true });
+    const card = composeSlide(block(payloads.table, 'Table 1'), { surface: 'card' });
     const item = card.items[1];
     assert.ok(item.frameBox);
     assert.ok(item.caption.box.y + item.caption.box.height <= item.frameBox.y + item.frameBox.height);

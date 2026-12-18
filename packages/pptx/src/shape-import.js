@@ -479,7 +479,7 @@ const TEXT_DIRECTIONS = {horz: 'horizontal', vert: 'vertical', vert270: 'vertica
 
 /**
  * The OPF shape of a drawn `p:sp`: `{ fields, dropped, connection }`. `fields` holds the shape vocabulary (shape or path, adjust, fill,
- * opacity, stroke, style, the effects, rotate, flip, anchor, padding, textDirection, alt, decorative, hidden, link); the text is not
+ * opacity, stroke, style, the effects, rotate, flip, verticalAlign, padding, textDirection, alt, decorative, hidden, link); the text is not
  * read here (the caller adds it). `dropped` lists the native properties OPF has no form for. `context`: `mapping` (the color map),
  * `scale` (the slide's short edge in reference pixels over 720), `relationships` (the slide part's), `theme` (the format scheme).
  */
@@ -549,7 +549,7 @@ export function readShape(drawn, context) {
   const body = props['p:txBody']?.['a:bodyPr'];
   if (object(body)) {
     const anchor = {t: 'top', ctr: 'middle', b: 'bottom'}[body.anchor];
-    if (anchor && anchor !== 'middle') fields.anchor = anchor;
+    if (anchor && anchor !== 'middle') fields.verticalAlign = anchor;
     if (TEXT_DIRECTIONS[body.vert] && TEXT_DIRECTIONS[body.vert] !== 'horizontal') fields.textDirection = TEXT_DIRECTIONS[body.vert];
     const inset = side => { const value = number(body[`${side[0]}Ins`]); return round((value ?? PADDING[side]) / EMU_PER_PX / scale); };
     const padding = {top: inset('top'), right: inset('right'), bottom: inset('bottom'), left: inset('left')};
@@ -651,6 +651,24 @@ export function shapeRole(drawn, {hasText} = {}) {
   return 'overlay';
 }
 
+// FR-17: a native paragraph's alignment as OPF's logical one: the edge a paragraph starts on is its left, or its right when it is a
+// right-to-left paragraph (a:pPr rtl="1"), so `l` is `start` and `r` is `end` in a left-to-right paragraph and the reverse in the other.
+const LOGICAL_ALIGN = {l: 'start', ctr: 'center', r: 'end'};
+const paragraphAlign = paragraph => {
+  const physical = LOGICAL_ALIGN[paragraph?.algn];
+  if (physical === undefined || physical === 'center' || paragraph.rtl !== true) return physical;
+  return physical === 'start' ? 'end' : 'start';
+};
+
+/**
+ * FR-17: the `align` of a shape's text from its native paragraphs: the alignment of the first paragraph that states one, unless it is
+ * the default (center, a shape's own default). A shape with no stated alignment has none.
+ */
+export function shapeAlign(paragraphs) {
+  const first = (paragraphs ?? []).map(paragraphAlign).find(align => align !== undefined);
+  return first === undefined || first === 'center' ? undefined : first;
+}
+
 /** A shape's text from the native body reader's paragraphs: OPF text with the run emphasis, links and colors; sizes and faces are the composition's. */
 export function shapeText(paragraphs, report = () => {}) {
   if (!paragraphs?.length) return undefined;
@@ -661,6 +679,17 @@ export function shapeText(paragraphs, report = () => {}) {
     const {fontSize: _size, fontFamily: _family, ...rest} = run;
     return Object.keys(rest).length === 1 && typeof rest.text === 'string' ? rest.text : rest;
   });
+  // FR-17: a paragraph whose alignment differs from the block's (the first paragraph's, or center) says so on its first run with text.
+  const block = shapeAlign(paragraphs) ?? 'center', mixed = paragraphs.some(paragraph => (paragraphAlign(paragraph) ?? block) !== block);
+  if (mixed) {
+    let at = 0;
+    paragraphs.forEach((paragraph, index) => {
+      const length = Array.isArray(paragraph.richText) ? paragraph.richText.length : 1, own = paragraphAlign(paragraph);
+      const target = cleaned.findIndex((run, position) => position >= at + (index ? 1 : 0) && position < at + (index ? 1 : 0) + length && (typeof run === 'string' ? run : run.text) !== '');
+      if (own !== undefined && own !== block && target >= 0) cleaned[target] = {...(typeof cleaned[target] === 'string' ? {text: cleaned[target]} : cleaned[target]), align: own};
+      at += (index ? 1 : 0) + length;
+    });
+  }
   const plain = cleaned.every(run => typeof run === 'string');
   const value = plain ? cleaned.join('') : cleaned;
   return value === '' || (Array.isArray(value) && !value.length) ? undefined : value;
@@ -697,6 +726,7 @@ export function importNativeShape(entry, role, context) {
   reportDropped(read.dropped, name, context.slideIndex, context.report);
   const fields = read.fields;
   if (context.text !== undefined) fields.text = context.text;
+  if (context.align !== undefined) fields.align = context.align;
   const nativeId = number(cNvPr.id);
   if (role === 'block') {
     const aspect = frame.cx / frame.cy, expected = presetAspect(fields.shape);

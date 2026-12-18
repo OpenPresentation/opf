@@ -53,22 +53,27 @@ const formatRules: ValidationRuleInfo[] = [
 	rule('embed-credentials', 'content', 'warning', 'An embed address carries what looks like a credential.', 'An embed `src` is stored in the deck and linked from every export, so anyone who has the deck can read a user name and password in it, or a query parameter named like a secret (`key`, `token`, `secret`, `password`, `sig`, `signature`, `auth`, alone or in a longer name such as `api_key`). Put the secret where the host that shows the page holds it.', { standard: SCHEMA, approximations: 'Matches the parameter names by word, not by letters: `api_key` and `accessToken` match, `monkey` does not. The value is never read, and nothing is fetched.' }),
 	rule('slide-link-unknown', 'format', 'error', 'A link names a slide the document does not have.', 'A `slide:<id>` link jumps to the slide with that `id`; an id no slide has leaves the link with nowhere to go in the preview, in PDF and in PowerPoint. A slide with no `id` cannot be linked to; `assignIds` gives every slide one.', { standard: SCHEMA }),
 	rule('caption-unsupported-payload', 'format', 'error', 'A caption is on a payload that cannot carry one.', 'A caption belongs to exactly one image, chart, table, video or diagram; a group, text or code block has no place to draw it.', { standard: SCHEMA }),
-	rule('image-option-unsupported-payload', 'format', 'error', 'An image option is on a payload that is not an image.', '`fit`, `focus`, the image treatments (`shape`, `adjust`, `stroke`, `opacity`, `recolor`, `overlay`, `aspectRatio`), `placement` and `portrait` describe how a picture is drawn; a group, text or chart block has no picture for them to apply to. A shape block takes `shape`, `adjust`, `stroke`, `opacity` and `aspectRatio` too.', { standard: SCHEMA }),
+	rule('image-option-unsupported-payload', 'format', 'error', 'An image option is on a payload that is not an image.', '`fit`, `focus`, the image treatments (`shape`, `adjust`, `stroke`, `opacity`, `recolor`, `overlay`, `aspectRatio`), `size`, `placement` and `portrait` describe how a picture is drawn; a group, text or chart block has no picture for them to apply to. A shape block takes `shape`, `adjust`, `stroke`, `opacity`, `aspectRatio` and `size` too.', { standard: SCHEMA }),
+	rule('chip-unsupported-payload', 'format', 'error', 'An icon chip is on a block that draws no icon chips.', 'Only a list, a metric or a group draws icon chips; a shape\'s icon has none (its color is `iconColor`).', { standard: SCHEMA }),
+	rule('text-option-unsupported-payload', 'format', 'error', 'A typography option is on a payload that has no text.', "`fontWeight`, `letterSpacing` and `caps` set the look of a block's text, its list entries or a shape's text, and `lineSpacing` and `paragraphSpacing` the spacing of its text; an image, chart, table or metric block, or a group, has no text for them to apply to.", { standard: SCHEMA }),
+	rule('align-unsupported-payload', 'format', 'error', 'An align option is on a block that has no text alignment.', '`align` sets the horizontal alignment of the text of a text, quote, metric or shape block, and on a group it is the default for the group\'s blocks. A list and bullets keep their bullets at the start edge (they ignore an inherited align too), and a picture, chart, table or code block has no paragraph to align.', { standard: SCHEMA }),
 	rule('shape-option-unsupported-payload', 'format', 'error', 'A shape option is on a payload that is not a shape block.', '`fill`, `style`, `rotate`, `flip`, `anchor`, `padding`, `textDirection`, `alt`, `decorative`, `hidden`, `link` and the effects (`shadow`, `innerShadow`, `glow`, `softEdge`, `reflection`, `blur`) describe how a shape block is drawn; a text, chart or image block, or a group, has no shape for them to apply to.', { standard: SCHEMA }),
 	rule('shape-adjust-unknown', 'format', 'warning', 'An adjust value names a guide the preset does not have.', 'Each preset has its own adjust handles (DrawingML\'s avLst guides: `adj`, `adj1`, `adj2`, ...); a name the preset does not have changes nothing, and a custom `path` has none. The preset\'s default is drawn.', { standard: 'ECMA-376 Part 1, 20.1.10.56 (ST_ShapeType) and presetShapeDefinitions.xml' }),
 	rule('shape-adjust-range', 'format', 'warning', 'An adjust value is outside the range of the preset\'s handle.', 'An adjust value outside the range its handle allows is pinned by the preset\'s own formulas, so the shape is not drawn as the value says; core draws the preset\'s default instead and both engines agree.', { standard: 'ECMA-376 Part 1, 20.1.10.56 (ST_ShapeType) and presetShapeDefinitions.xml', approximations: 'Ranges are checked at a square shape of the default size; a handle whose range depends on the shape\'s proportions is checked at those proportions when the shape is drawn.' }),
+	rule('surface-ignored', 'format', 'warning', 'A surface is written where it cannot be drawn.', 'The `surface` of a block is not drawn inside a block or group on the emphasis surface (`none` there is not reported; one in a layout region on it is reported by composition as opf/unresolved-content), on a shape block (it draws its own fill and outline) or on a placed block (drawn at a slide edge); the `opacity` of a surface with no fill, variant or preset, or with `fill: "none"`, changes nothing.', { standard: SCHEMA }),
 	rule('shape-link-hidden', 'format', 'warning', 'A hidden shape carries a link.', 'A hidden shape (`hidden: true`) is not drawn, so its `link` can never be clicked in a slide show.', { standard: SCHEMA }),
 	rule('shape-path-units', 'format', 'warning', 'A custom path is written on a grid far larger than the 0 to 1 box.', 'A custom `path` without a `viewBox` is drawn in a 0 to 1 box stretched to the frame. Coordinates from 0 to 100 (or an icon\'s 0 to 24) put the outline far outside the frame, so it floods the slide or is not seen, with no other sign. Give the path a `viewBox` for its own grid, or write it from 0 to 1.', { standard: SCHEMA, approximations: 'The extent is read from the path\'s end points and control points (an arc by its end point). A path whose width or height is at most three times the box is taken as a deliberate overshoot and not reported.' }),
 	rule('shape-anchor-missing', 'format', 'error', 'An overlay shape has no resolvable block or qualified plotted chart point.', 'An overlay shape placed with `at` sits against a composed block of its slide, named by the block\'s `id`. A chart point also requires a unique plotted category and series in a qualified shared plot. When an identity or geometry is missing, the shape is not drawn.', { standard: SCHEMA }),
 	rule('shape-anchor-size-unit', 'format', 'warning', 'A pixel size is under a fraction key.', 'In `at`, `width` and `height` are fractions of the block (up to 8); pixels are `widthPx` and `heightPx`. A value above 4 and up to 8 is reported here; above 8 it is a schema error that offers the same rename.', { standard: SCHEMA }),
 	rule('connector-end-missing', 'format', 'error', 'A connector end names no block or overlay shape on the slide.', 'A connector joins two shapes of its slide, each named by the `id` of a block or an overlay shape. With an end that names nothing (or names a connector) there is nothing to glue it to, so it is not drawn.', { standard: SCHEMA }),
-	rule('image-placement-invalid', 'format', 'error', 'An image placement cannot be honored.', 'A placed image bleeds to a slide edge and the rest of the slide composes beside it. Only a top-level block (slides.N.blocks.I) can do that, and a slide edge holds one placed image; a block in a group, or a second block on the same edge, has nowhere to go. On a slide whose blocks are in cells, the cell of the placed picture says which side its band takes: it must lie along the edge, run its whole length and leave a column or row for the other cells, which compose beside the band; a cell that does not conflicts with the band.', { standard: SCHEMA }),
+	rule('image-placement-invalid', 'format', 'error', 'An image placement cannot be honored.', 'A placed image bleeds to a slide edge and the rest of the slide composes beside it. Only a top-level block (slides.N.blocks.I) can do that, and a slide edge holds one placed image; a block in a group, or a second block on the same edge, has nowhere to go. On a slide whose blocks are in cells, the cell of the placed picture says which side its band takes: it must lie along the edge, run its whole length and leave a column or row for the other cells, which compose beside the band; a cell that does not conflicts with the band. A placed picture takes no `size`: its band is its frame; nor does a person\'s `portrait`, which its card sizes.', { standard: SCHEMA }),
 	rule('layout-placeholder-group', 'format', 'error', 'A layout record\'s placeholder group breaks a nesting rule.', 'A placeholder group arranges body regions inside one cell of its layout record. Groups nest at most three levels inside a record, and a group holds body regions and groups only: the headings (title, subtitle, tag) stay at the record\'s top level, where the engine places them. Composition cannot use a record that breaks either rule.', { standard: SCHEMA }),
 	rule('dataset-unknown', 'format', 'error', 'A chart or table names a dataset that does not exist.', 'The data cannot be drawn without the dataset it refers to.', { standard: SCHEMA }),
 	rule('datasource-unknown', 'format', 'error', 'A dataset or chart data names a data source that does not exist.', 'A string `datasource` is the id of an entry in the top-level `datasources` map. An id that is not there says nothing about where the data came from. A file or a URL is written as an inline data source object, `{ "src": "./revenue.csv" }`.', { standard: SCHEMA }),
 	rule('dataset-field-unknown', 'format', 'error', 'A table asks a dataset for a column it does not have.', 'The column cannot be shown when the dataset has no column of that name.', { standard: SCHEMA }),
 	rule('data-column-duplicate', 'format', 'error', 'A dataset or table has two columns with the same name.', 'Series, mappings and fields address columns by name, so a repeated name makes them ambiguous.', { standard: SCHEMA }),
 	rule('chart-mapping-unknown-column', 'format', 'error', 'A chart mapping names a column the data does not have.', 'The series cannot be built from a column that is not there.', { standard: SCHEMA }),
+	rule('chart-stock-series', 'format', 'error', 'A stock chart has fewer than four value columns.', 'A stock chart draws one candlestick per period from four value columns, open, high, low and close in that order; with fewer, no candlestick can be drawn.', { standard: SCHEMA }),
 	rule('chart-reference-axis-unavailable', 'format', 'error', 'A reference names a value axis the chart does not have.', 'Secondary references require an actual secondary line series on a combo chart.', {standard: SCHEMA}),
 	rule('chart-reference-unsupported-type', 'format', 'error', 'A chart has reference lines but its type has no single value axis to draw them on.', 'An explicit reference line is never dropped silently, so a chart type that cannot draw it is an error. Column, bar, line, line-with-markers, area and combo charts draw references; the stacked, 100% stacked and every other type do not.', {standard: SCHEMA}),
 	rule('number-format-invalid', 'format', 'error', 'A number format cannot be read.', 'A format code that no engine can parse is drawn as the plain number or fails to export.', { standard: 'Excel number format codes, as far as OPF supports them' }),
@@ -90,7 +95,12 @@ const formatRules: ValidationRuleInfo[] = [
 		},
 	),
 	rule('run-color-unrecognized', 'format', 'warning', 'A text run color is none of the documented forms.', 'Run colors are open strings so imported decks stay valid, but a value that is not a hex color, a color-scheme name or a `var:` reference falls back to the theme color.', { standard: SCHEMA }),
+	rule('run-align-ignored', 'format', 'warning', 'A run sets align where no paragraph is aligned by a run.', 'A run\'s `align` aligns its paragraph in the text of a text block, a shape block or an overlay shape. In a list entry, a title or subtitle, a caption, a quote or a table cell it has no effect; a table cell is aligned by `style.align`.', { standard: SCHEMA }),
+	rule('run-align-conflict', 'format', 'warning', 'Two runs of one paragraph set different align values.', 'Alignment belongs to a paragraph, and the first run in it that sets `align` decides; a later run of the same paragraph with another value is ignored. Set it on the first run of the paragraph.', { standard: SCHEMA }),
 	rule('numbering-start-ignored', 'format', 'warning', 'A list entry sets `start` where nothing is numbered.', 'A start value only restarts an auto-number; without `numbering` on the payload it has no effect.', { standard: SCHEMA }),
+	rule('anchor-ignored', 'format', 'warning', 'A block sets `anchor` where it has no effect.', 'A picture with `placement` bleeds to a slide edge outside the cells, so the `anchor` that places a block in its cell has nothing to move. Composition also reports an `anchor` on a shape block whose box fills its cell (no size or aspectRatio smaller than the cell), which has no room to move: its text goes up and down by `verticalAlign`. It also reports an anchor it cannot honor: an `anchor.x` on a block that keeps the whole width of its cell (text, a list, a table, a chart, a group; the message names it), an `anchor.y` on a block that takes the whole height of its cell (a chart), and an anchor on a block that shares a layout region with others, which the anchor of the region places together. The document is valid; the key is reported so it is not left in by mistake.', { standard: SCHEMA }),
+	rule('distribute-ignored', 'format', 'warning', 'A composition sets `distribute` where it has no effect.', 'A column with `weights` takes its heights from the weights, and a grid of several rows and columns keeps its cells, so `distribute` places nothing there. Composition also reports a column whose blocks take the room they are given (a chart, a video, a covering picture) or need more than it. The document is valid; the key is reported so it is not left in by mistake.', { standard: SCHEMA }),
+	rule('tracks-ignored', 'format', 'warning', 'A composition sets `tracks: shared` without child groups.', 'Shared tracks line up the blocks of groups that sit side by side; a container without child groups has nothing to line up, and composition reports groups of which no two of two or more blocks share a row. The document is valid; the key is reported so it is not left in by mistake.', { standard: SCHEMA }),
 	rule(
 		'slide-size-out-of-range',
 		'format',
@@ -127,8 +137,8 @@ const referenceRules: ValidationRuleInfo[] = [
 		'references',
 		'error',
 		"A layout template's region list is malformed.",
-		'A layout is one ordered list of regions, nested through splits for two dimensions. Engines cannot compose a list that is not 1 to 12 entries, an entry that is neither a region nor a split, a direction or size that is not valid, an "auto" size anywhere but in a column, splits nested more than three levels deep (the record\'s own list is level 1), or regions that compile to a grid larger than 12 x 12. composeSlide refuses such a record, so a slide that names it composes automatically.',
-		{ standard: 'spec/schemas/layout.schema.json and the region list rules (docs/layout-templates.md)', approximations: 'Checked on every layout record the document embeds and every registered record it uses, once the record passes its schema.' },
+		'A layout is one ordered list of regions, nested through splits for two dimensions. Engines cannot compose a list that is not 1 to 12 entries, an entry that is neither a region nor a split, a direction or size that is not valid, an "auto" size anywhere but in a column, lists nested too deep, or regions that compile to a grid larger than 12 x 12. Region lists nest at most four levels: the record\'s own list is level 1, so splits nest at most three deep. composeSlide refuses such a record, so a slide that names it composes automatically.',
+		{ standard: 'spec/schemas/layout.schema.json and the region list rules (docs/layout-templates.md)', approximations: 'Checked on every layout record the document embeds and every registered record it uses. A record the schema refuses reports the size, direction or nesting finding at its exact path in place of the schema union error above it. Rendering and conversion refuse an embedded layout record with this finding instead of failing in composition.' },
 	),
 	rule(
 		'layout-region',
@@ -156,6 +166,7 @@ const referenceRules: ValidationRuleInfo[] = [
 	),
 	rule('undeclared-catalog', 'format', 'error', 'A reference names a catalog group the document does not declare.', 'The prefix of a `name:id` reference names the group of `catalogs` it resolves in. A prefix with no group can never resolve, whatever the host registers, so it is a format error: engines reject the document at their format check instead of drawing a fallback.', { standard: SCHEMA }),
 	rule('unused-reference', 'references', 'warning', 'A reference is never cited.', 'A listed reference that no run cites is not drawn anywhere.', { standard: SCHEMA }),
+	rule('chip-unused', 'references', 'warning', 'A list\'s or group\'s chip has no icon under it.', 'With no `icon` under it, the `chip` of a list, metric block or group styles nothing.', { standard: SCHEMA }),
 	rule('unused-dataset', 'references', 'warning', 'A dataset is never used.', 'A dataset no chart or table references is not drawn anywhere.', { standard: SCHEMA }),
 	rule('icon-unknown', 'references', 'warning', 'An icon names a set or an icon that does not exist.', 'An `icon` is "<set>:<name>" (a set the document embeds or a registered catalog defines, such as lucide and tabler of the gallery), a name of the `icons` of the deck, or an SVG source. One that resolves nowhere is not drawn: the entry, metric or group keeps its text and has no chip.', { standard: SCHEMA, approximations: 'A set a host registers as a loader is checked once it is loaded (ensureIcons): the CLI, the MCP and the Node file API load the sets a deck names before they validate it; the synchronous validate alone checks only the set ids and the sets the document embeds. Suggestions are the nearest names of the set (or of the icons of the deck).' }),
 	rule('icon-invalid', 'references', 'warning', 'The SVG of an icon cannot be drawn as an icon.', 'The SVG of an icon is read, never run: a script, an event handler, an external reference (an href or url() that is not a fragment) or a raster image makes it unusable, as does SVG text that is not well formed or has no size. It is not drawn.', { standard: SCHEMA }),
@@ -167,6 +178,13 @@ const referenceRules: ValidationRuleInfo[] = [
 	rule('variable-translation-duplicate', 'references', 'warning', 'Two translations of a variable have the same language tag.', "Language tags compare without regard to case, so 'de-AT' and 'de-at' name one language. The first in document order is used; the other is never drawn.", { standard: SCHEMA }),
 	rule('variable-translation-unused', 'references', 'warning', 'A translation of a variable is never drawn.', "A translation is drawn on a slide whose declared language (else the deck's) selects it. When no slide and not the deck declares a language that selects it, it has no effect. A language read from the text does not select a translation.", { standard: SCHEMA, approximations: 'Reads the declared language of the deck and of each slide, not where the variable is used.' }),
 	rule('variable-reference-unknown', 'references', 'warning', 'A `var:` color names a variable that is not declared.', 'An undeclared color variable falls back to a default color.', { standard: SCHEMA }),
+];
+
+/** FR-13: the typography checks of a document (check-document): runs, text options and the tag's size. */
+const typographyRules: ValidationRuleInfo[] = [
+	rule('run-weight-bold', 'content', 'warning', "A run's bold and fontWeight disagree.", "A run's `fontWeight` (100 to 900) decides its face, and `bold` true is weight 700. A run that sets both, with bold true under 600 or bold false from 600, says two weights; the fontWeight wins.", { standard: SCHEMA }),
+	rule('text-option-ignored', 'content', 'warning', 'A text option has nothing to act on.', "An overlay shape's text keys (anchor, padding, textDirection, fontWeight, letterSpacing, caps, lineSpacing, paragraphSpacing) set its text, and a slide's design.tag sets its tag; without the text or the tag they do nothing. An author's letterSpacing is dropped on stacked text, which sets one letter a line, and on text of a script the engine's own letter spacing leaves alone (a joined script such as Arabic, whose joining it would break, or full-width text).", { standard: SCHEMA }),
+	rule('tag-size-raised', 'content', 'warning', "The tag's size is under the readability floor.", "design.tag.fontSize is in points; a size under the slide's readability floor (composition.minFontSizePx, 16 reference pixels or 12 points by default) is drawn at the floor, so the tag is larger than written.", { standard: SCHEMA, approximations: "Checks the slide's and the deck's design.tag against the slide's own composition.minFontSizePx; a size a theme or layout record sets, and a floor they set, are not checked." }),
 ];
 
 const policyRules: ValidationRuleInfo[] = [
@@ -181,7 +199,7 @@ const policyRules: ValidationRuleInfo[] = [
 ];
 
 const dataRules: ValidationRuleInfo[] = [
-	rule('chart-option-adapted', 'layout', 'warning', 'A chart option cannot be shown by the chart type.', 'An axis title, legend or data label option the chart type does not support is adapted by every engine, so the chart is not drawn exactly as authored.', { standard: SCHEMA }),
+	rule('chart-option-adapted', 'layout', 'warning', 'A chart option cannot be shown by the chart type.', 'An axis title, legend, data label, highlight or colorBy option the chart type (or the rest of the chart) does not support is adapted by every engine, so the chart is not drawn exactly as authored.', { standard: SCHEMA }),
 	rule(
 		'chart-value-not-numeric',
 		'content',
@@ -323,15 +341,24 @@ export const chartAltRule = rule(
 	{ standard: 'WCAG 2.2 SC 1.1.1 Non-text Content, level A', approximations: 'A chart passes when chart.alt has text. Without alt, it passes when the slide has any other text, list, table, quote or metric content besides title and tag, or a subtitle. It does not judge whether alt or that text states the chart\'s point (see opf/poor-alt-text for generic alt text). alt: "" is reported as a decorative chart, whatever else is on the slide.' },
 );
 export const chartColorsRule = rule(
-	'chart-colors-adjusted',
+	'chart-color-contrast',
 	'accessibility',
 	'warning',
-	'A chart color cannot be used as authored.',
-	'`chart.colors` sets the color of series 1, 2, 3 and so on. A color that cannot be resolved (a `var:` color variable the deck does not define, or a name that is not a color) is ignored and the deck palette color of that position is used. A color with under 3:1 contrast against the slide background the chart stands on is kept for its hue but drawn lighter or darker, so the chart does not show the color that was written.',
+	'An authored chart color has little contrast against what the chart stands on.',
+	'`chart.colors` sets the color of series 1, 2, 3 and so on, and `chart.highlight.color` the color of the highlighted marks. A color with under 3:1 contrast against what the chart stands on is drawn as written, so its marks may be hard to see; with `chart.colorContrast: "adjust"` it is kept for its hue but drawn lighter or darker to reach 3:1 against one color, so the chart does not show the color that was written. As written, the finding is always reported; under `adjust` only where the chart stands on more than one color (a gradient, or a back-layer shape under it), where that one shade may stay under 3:1 in places. `chart.highlight.mutedColor` is meant to be quiet, so it is held to the 1.6:1 the default muted color keeps, not to 3:1.',
 	{
 		standard: 'WCAG 2.2 SC 1.4.11 Non-text Contrast, level AA',
-		approximations: 'Resolves each entry like any color reference (hex, color-scheme slot or role, `var:` variable) against the slide\'s scheme and compares it with the slide background (no chart has a panel, LH-105; a chart in a card stands on the card, which is not measured) by WCAG contrast; 3:1 is the threshold the engines enforce. Translucent colors and unresolved backgrounds are not measured. Colors that look alike to color-vision deficiency are reported by opf/chart-color-only, which judges the authored colors.',
+		cost: 'composition',
+		approximations: 'Resolves each entry like any color reference (hex, color-scheme slot or role, `var:` variable) against the slide\'s scheme and compares it by WCAG contrast with the backdrop of the chart box, as opf/text-contrast finds it: the card fill for a chart in a card, else the slide background under the chart (every color a gradient takes under the box, sampled on a 5x5 grid, the worst one counting) with the back-layer shapes over it. No chart has a panel. 3:1 is the threshold of a graphical object, which the engines enforce only with `colorContrast: "adjust"`; they shade against one color, the card or the slide background (on a gradient, the background of the slide\'s variant). Translucent colors, a picture background and an unreadable back-layer fill are not measured. Colors that look alike to color-vision deficiency are reported by opf/chart-color-only, which judges the authored colors.',
 	},
+);
+export const chartColorUnresolvedRule = rule(
+	'chart-color-unresolved',
+	'content',
+	'warning',
+	'An authored chart color cannot be resolved.',
+	'`chart.colors`, `chart.highlight.color` and `chart.highlight.mutedColor` take a color reference. One that cannot be resolved (a `var:` color variable the deck does not define, or a name that is not a color) is ignored: the palette color of that position, the primary color or the default muted color is drawn instead of what was written.',
+	{ approximations: 'Resolves each entry like any color reference (hex, color-scheme slot or role, `var:` variable, a lighter or darker transform) against the slide\'s scheme and variables.' },
 );
 export const languageRule = rule(
 	'missing-language',
@@ -417,7 +444,31 @@ export const iconDroppedRule = rule(
 	'layout',
 	'warning',
 	'An icon is not drawn.',
-	'An icon is decoration: it never costs text its size. When the chips would set any block smaller than the slide sets it without them, the slide is drawn without its icons, and an icon on something icons do not mark (a nested or numbered list entry) is not drawn either. The text is always drawn.',
+	'An icon is decoration: where the slide is tight its chips shrink, down to the floor chip (0.9 of a line of its text), at a cost of at most one step of the type scale. Past that the slide is drawn without its icons, and an icon on something icons do not mark (a nested or numbered list entry) is not drawn either. The text is always drawn.',
+	{ cost: 'composition' },
+);
+export const ruleNotDrawnRule = rule(
+	'rule-not-drawn',
+	'layout',
+	'info',
+	'A rule the slide asks for is not drawn.',
+	"A slide's own `design.title.rule` (or `design.opener.title.rule`) draws with its title, so on a slide without a title it draws nothing, and a rule above the title gives way to the slide's tag, which stands in its place. A block's `rule` draws beside the block, so a block that is not drawn on the slide takes its rule with it. A layout record's, the deck's or the theme's title rule is a default and is not reported on a slide that does not take it.",
+	{ cost: 'composition' },
+);
+export const iconChipAdaptedRule = rule(
+	'icon-chip-adapted',
+	'layout',
+	'info',
+	'An icon chip is drawn otherwise than written.',
+	"A chip's `size` shrinks where the slide has no room; a fill, glyph color or `iconColor` not in the deck is drawn in its default; a multicolor icon draws without a chip. The icon is drawn.",
+	{ cost: 'composition' },
+);
+export const headingGapIgnoredRule = rule(
+	'heading-gap-ignored',
+	'layout',
+	'warning',
+	'A composition.headingGap moves nothing.',
+	"`composition.headingGap` is the space between a slide's heading group and the body under it. It has no effect in a group's composition, beside a title placed at the start (`design.title.position: \"start\"`), on a slide with no tag, title or subtitle, on a cover (a slide with no body), and on a layout whose rows beside the title hold other regions or that has no title region. The first two are found from the document alone, the others when the slide is composed.",
 	{ cost: 'composition' },
 );
 export const arrangementAdaptedRule = rule(
@@ -428,12 +479,12 @@ export const arrangementAdaptedRule = rule(
 	"A region whose `arrangement` is `pyramid`, `inverted-pyramid`, `matrix`, `cycle`, `chevrons`, `process`, `vertical-process`, `org-chart`, `hierarchy` or `venn` draws a list of one level of short entries as that diagram (docs/smartart.md). A matrix needs exactly four entries for its quadrants; with another count its entries are drawn as a grid of cards. A list the arrangement does not draw (nested entries, descriptions, icons, numbering, too many entries), or whose entries fit neither PowerPoint's design nor OPF's at the list's size, is drawn as a list.",
 	{ cost: 'composition' },
 );
-export const ruleNotDrawnRule = rule(
-	'rule-not-drawn',
+export const diagramHighlightAdaptedRule = rule(
+	'diagram-highlight-adapted',
 	'layout',
-	'info',
-	'A rule the slide asks for is not drawn.',
-	"A slide's own `design.titleRule` draws with its title, so on a slide without a title it draws nothing, and a rule above the title gives way to the slide's tag, which stands in its place. A block's `rule` draws beside the block, so a block that is not drawn on the slide takes its rule with it. A deck's, theme's or layout's title rule is a default and is not reported on a slide that does not take it.",
+	'warning',
+	'A diagram highlight is drawn other than written.',
+	"`diagram.highlight` draws the nodes, links and sets it names in the highlight color and the rest of the diagram muted. A diagram of a family that takes no highlight (anything but a Mermaid flowchart or graph, a DOT graph, a sankey, venn, chord, circle packing, arc or tile map diagram, and any PlantUML diagram) is drawn without it, reported at `highlight`; a node, set or link the diagram does not have highlights nothing, reported at its entry. Every engine draws it so.",
 	{ cost: 'composition' },
 );
 export const shapeOffSlideRule = rule(
@@ -442,6 +493,14 @@ export const shapeOffSlideRule = rule(
 	'warning',
 	'A shape or image callout lies wholly outside the slide.',
 	'Overlay shapes and image callouts may straddle or leave the slide on purpose, so a position outside it is valid. One with no part on the slide draws nothing, which is nearly always a percent or a pixel written where a fraction belongs.',
+	{ cost: 'composition' },
+);
+export const blockSizeClampedRule = rule(
+	'block-size-clamped',
+	'layout',
+	'warning',
+	"A block's size does not fit its cell.",
+	"An image or shape block's `size` in pixels (`widthPx`, `heightPx`) does not fit the cell composition gives the block: it is larger than the cell, or the block's proportions would carry the other side past the cell. The block is drawn at the largest size that fits; nothing overflows, so a strict composition (`overflow: \"error\"`) does not refuse the slide.",
 	{ cost: 'composition' },
 );
 export const chartLabelCollisionRule = rule(
@@ -572,7 +631,30 @@ export const textShrunkRule = rule(
 	{
 		cost: 'composition',
 		standard: `The type roles of composition (docs/dynamic-composition.md); the fitted size composeSlide computed, compared with ${SHRUNK_RATIO} of the role size.`,
-		approximations: 'Reads the fitted size of text and list blocks, the quote body, the code body and the smallest body cell of a table, on the 720 px reference slide. Headings, metrics and timelines have their own scales and are not checked. A block whose runs set `fontSize` is the author\'s choice and is skipped; text that overflows is opf/text-overflow. One finding per slide, at the block shrunk the most; `measured.blocks` counts the shrunk blocks.',
+		approximations: 'Reads the fitted size of text and list blocks, the quote body, the code body and the smallest body cell of a table, on the 720 px reference slide. Metrics and timelines have their own scales and are not checked, nor are headings that request no size. A block whose runs set `fontSize` is the author\'s choice and is skipped; text that overflows is opf/text-overflow. The rule reports two shapes. Body text: one finding per slide, at the block shrunk the most, in reference pixels (`measured.sizePx`, `rolePx`, `ratio`, `minimumRatio`, and `blocks`, the count of shrunk blocks). Headings (FR-19): a title, subtitle or tag that requests a size (a run\'s `fontSize`, or `design.title.fontSize`, `design.opener.title.fontSize` or `design.subtitle.fontSize`) is honored, its box growing to hold it; one drawn smaller because the slide cannot hold it is one finding per heading, at the run or the design key that requested the size, in points (`measured.requestedPt`, `drawnPt`, `ratio`).',
+	},
+);
+export const openerStyleIgnoredRule = rule(
+	'opener-style-ignored',
+	'layout',
+	'info',
+	'A slide sets its own `design.opener` but is no opener, so its title and subtitle take `design.title` and `design.subtitle`.',
+	'`design.opener` styles the title and subtitle of an opener: a slide whose layout record says `opener: true` (the gallery\'s cover, cover-split, section, section-picture, closing and statement). Set on any other slide, it changes nothing, even on a slide without body content; `design.title` and `design.subtitle` style that slide.',
+	{
+		cost: 'composition',
+		standard: 'OPF 0.38 (docs/dynamic-composition.md): the slide\'s own `design.opener` is set and composeSlide resolved the slide as no opener (`SlideComposition.design.opener`).',
+		approximations: 'Reported only for the key on the slide itself. Set on the deck, a theme or a layout record, `opener` is meant to apply to only some slides, and it stays silent there.',
+	},
+);
+export const designPrecedenceRule = rule(
+	'design-precedence',
+	'layout',
+	'info',
+	"A deck's or theme's design value does not reach some slides, because their layout record sets the key itself.",
+	"Since OPF 0.38 every shared design key resolves slide, layout record, deck, theme, as PowerPoint reads a slide, its layout and its master: a layout record's value of any key a deck can also set beats the deck's and the theme's: `align`, `surface`, `imageFit`, `listBullet`, `listStyle`, `mirror`, `variant` and each field of `design.title`, `design.subtitle`, `design.opener.title`, `design.opener.subtitle` and `design.tag` (its chip by field). A deck-wide value that does nothing on some slides is otherwise silent, so this names the record, the key and the slides, with the fix (not marked safe) that writes the deck's value on those slides. Until 0.37 the deck and the theme beat the record for the flat keys, `design.title.align` and `design.title.position`: a deck written for OPF 0.37 or earlier keeps those with `opf fix --written-for 0.37`, and `opf fix` does it by itself when the deck carries a key only 0.37 wrote. A record's `variant` beat the deck's before 0.38 too (LH-01; openers keep their own ground, DD-05).",
+	{
+		standard: "OPF 0.38 design order (docs/layout-templates.md#design-keys, docs/migrations/0.38.md): the value the slide's layout record gives against the deck's or theme's.",
+		approximations: "One finding per key, value and layout record (`measured.key`, `from`, `slides`, `layouts`), listing the record's slides, at the deck's key or the theme reference. A chip field's fix writes the deck's whole chip, which resolves as one value. A slide whose layout or theme does not resolve cannot be decided offline and is not reported here: `opf fix` lists it in `manual` when it keeps a 0.37 deck's values (a theme's with no patch: its values are unknown). Info: a 0.38 deck may mean the record's value.",
 	},
 );
 export const centeredBodyRule = rule(
@@ -701,6 +783,7 @@ const implementedRules: ValidationRuleInfo[] = [
 	linkRule,
 	chartColorRule,
 	chartColorsRule,
+	chartColorUnresolvedRule,
 	chartAltRule,
 	languageRule,
 	overflowRule,
@@ -713,10 +796,14 @@ const implementedRules: ValidationRuleInfo[] = [
 	unplacedRule,
 	iconDroppedRule,
 	ruleNotDrawnRule,
+	iconChipAdaptedRule,
+	headingGapIgnoredRule,
 	arrangementAdaptedRule,
 	chartLabelCollisionRule,
 	timelinePeriodShortRule,
 	shapeOffSlideRule,
+	blockSizeClampedRule,
+	diagramHighlightAdaptedRule,
 	furnitureWrapsRule,
 	outsideRule,
 	resolutionRule,
@@ -726,6 +813,8 @@ const implementedRules: ValidationRuleInfo[] = [
 	emptySlideRule,
 	languageTagRule,
 	textShrunkRule,
+	openerStyleIgnoredRule,
+	designPrecedenceRule,
 	centeredBodyRule,
 	tightSpacingRule,
 	layoutMonotonyRule,
@@ -736,7 +825,7 @@ const implementedRules: ValidationRuleInfo[] = [
 	chartPieManySlicesRule,
 ];
 
-const infos: ValidationRuleInfo[] = [...formatRules, ...referenceRules, ...policyRules, ...dataRules, ...implementedRules];
+const infos: ValidationRuleInfo[] = [...formatRules, ...referenceRules, ...typographyRules, ...policyRules, ...dataRules, ...implementedRules];
 
 /**
  * Every rule `validate` can report, with its category, default severity, cost, rationale and approximations, ordered by

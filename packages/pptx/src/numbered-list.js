@@ -8,14 +8,18 @@
 // shallower or unnumbered paragraph ends the deeper sequences), then the numbers of the whole list are expressed as the
 // shortest `numbering` plus per-entry `start` values that reproduce them.
 
+import {XMLParser} from 'fast-xml-parser';
+import {attachTextTags, decodeTextTag} from './code-provenance.js';
+
 const STYLES = ['arabic', 'roman-upper', 'roman-lower', 'alpha-upper', 'alpha-lower'];
 const STYLE_STEMS = {arabic: 'arabic', 'roman-upper': 'romanUc', 'roman-lower': 'romanLc', 'alpha-upper': 'alphaUc', 'alpha-lower': 'alphaLc'};
-const SUFFIX_TAILS = {period: 'Period', paren: 'ParenR', 'paren-both': 'ParenBoth'};
+// FR-12: `none` is DrawingML's plain scheme, which exists for arabic only (`arabicPlain`); core draws another style with a period.
+const SUFFIX_TAILS = {period: 'Period', paren: 'ParenR', 'paren-both': 'ParenBoth', none: 'Plain'};
 
 /** The `a:buAutoNum@type` scheme of an OPF style and suffix. */
 export const autoNumScheme = (style, suffix = 'period') => `${STYLE_STEMS[style]}${SUFFIX_TAILS[suffix]}`;
 
-const SCHEMES = new Map(STYLES.flatMap(style => Object.keys(SUFFIX_TAILS).map(suffix => [autoNumScheme(style, suffix), {style, suffix}])));
+const SCHEMES = new Map(STYLES.flatMap(style => Object.keys(SUFFIX_TAILS).filter(suffix => suffix !== 'none' || style === 'arabic').map(suffix => [autoNumScheme(style, suffix), {style, suffix}])));
 /** OPF style and suffix of a native scheme, or `undefined` for a scheme OPF has no equivalent for. */
 export const schemeNumbering = type => SCHEMES.get(type);
 
@@ -61,8 +65,11 @@ export function deriveListNumbering(paragraphs) {
   const diagnostics = [];
   const numbered = paragraphs.filter(paragraph => paragraph.number);
   if (!numbered.length) return {numbering: undefined, starts: new Map(), diagnostics};
-  if (numbered.length !== paragraphs.length) {
-    diagnostics.push({code: 'numbering-mixed', message: 'A list that mixes numbered and bulleted or plain paragraphs has no OPF equivalent (numbering applies to the whole list); it imports as bullets.'});
+  // FR-12: a level whose every paragraph is unnumbered (bulleted or plain) under numbered levels is a `none` level; a level that mixes
+  // numbered and unnumbered paragraphs has no OPF equivalent.
+  const unnumbered = new Set(paragraphs.filter(paragraph => !paragraph.number).map(paragraph => paragraph.level ?? 0));
+  if (numbered.some(paragraph => unnumbered.has(paragraph.level ?? 0))) {
+    diagnostics.push({code: 'numbering-mixed', message: 'A list level that mixes numbered and bulleted or plain paragraphs has no OPF equivalent (numbering applies to a whole level); it imports as bullets.'});
     return {numbering: undefined, starts: new Map(), diagnostics};
   }
   const levels = [];
@@ -77,11 +84,14 @@ export function deriveListNumbering(paragraphs) {
   }
   if (unknown) diagnostics.push({code: 'numbering-scheme-adapted', message: 'A native numbering scheme OPF has no equivalent for (an East Asian, Hebrew or Arabic scheme, or a bullet-only scheme) imports as arabic with a period.'});
   if (mixedStyles) diagnostics.push({code: 'numbering-style-adapted', message: 'Entries of one list level use different native numbering schemes; OPF numbers a level in one style, so the first entry\'s style is used for the level.'});
+  const deepest = Math.max(levels.length, ...[...unnumbered].map(level => level + 1));
   const filled = [];
-  for (let level = 0; level < levels.length; level++) filled[level] = levels[level] ?? {...(filled[level - 1] ?? {style: 'arabic', suffix: 'period'}), start: 1};
+  for (let level = 0; level < deepest; level++) filled[level] = unnumbered.has(level) ? 'none' : levels[level] ?? {...([...filled.slice(0, level)].reverse().find(entry => entry !== 'none') ?? {style: 'arabic', suffix: 'period'}), start: 1};
+  // A trailing numbered level after the unnumbered ones keeps the array explicit; deeper levels repeat the last entry.
   // Per-entry starts: restart wherever the displayed number is not what counting gives.
   const counters = [], starts = new Map();
   paragraphs.forEach((paragraph, index) => {
+    if (!paragraph.number) { counters.length = Math.min(counters.length, paragraph.level ?? 0); return; }
     const level = paragraph.level ?? 0, value = paragraph.number.value;
     const natural = counters[level] === undefined ? filled[level].start : counters[level] + 1;
     if (natural !== value) starts.set(index, value);
@@ -89,16 +99,16 @@ export function deriveListNumbering(paragraphs) {
     counters.length = level + 1;
   });
   // The last entry repeats for deeper levels, so trailing equal entries are redundant.
-  const same = (a, b) => a.style === b.style && a.suffix === b.suffix && a.start === b.start;
+  const same = (a, b) => a === b || (a !== 'none' && b !== 'none' && a.style === b.style && a.suffix === b.suffix && a.start === b.start);
   while (filled.length > 1 && same(filled.at(-1), filled.at(-2))) filled.pop();
-  const entries = filled.map(entryOf);
-  return {numbering: entries.length === 1 ? entries[0] : entries, starts, diagnostics};
+  const entries = filled.map(entry => entry === 'none' ? 'none' : entryOf(entry));
+  return {numbering: entries.length === 1 && entries[0] !== 'none' ? entries[0] : entries, starts, diagnostics};
 }
 
 /** A canonical form of an authored `numbering`, for comparing two spellings of the same numbering. */
 export function canonicalNumbering(numbering) {
   const list = Array.isArray(numbering) ? numbering : [numbering];
-  const resolved = list.map(entry => typeof entry === 'string' ? {style: entry, start: 1, suffix: 'period'} : {style: entry?.style ?? 'arabic', start: entry?.start ?? 1, suffix: entry?.suffix ?? 'period'});
+  const resolved = list.map(entry => entry === 'none' && Array.isArray(numbering) ? 'none' : typeof entry === 'string' ? {style: entry, start: 1, suffix: 'period'} : {style: entry?.style ?? 'arabic', start: entry?.start ?? 1, suffix: entry?.suffix ?? 'period', ...(entry?.color !== undefined ? {color: entry.color} : {}), ...(entry?.marker !== undefined ? {marker: entry.marker} : {})});
   while (resolved.length > 1 && JSON.stringify(resolved.at(-1)) === JSON.stringify(resolved.at(-2))) resolved.pop();
   return JSON.stringify(resolved);
 }
@@ -111,4 +121,72 @@ export function withDisplayedNumbers(paragraphs) {
   if (!paragraphs.some(paragraph => paragraph.autoNum)) return paragraphs;
   const numbers = displayedNumbers(paragraphs);
   return paragraphs.map((paragraph, index) => numbers[index] === undefined ? paragraph : {...paragraph, number: {type: paragraph.autoNum.type ?? 'arabicPeriod', value: numbers[index]}});
+}
+
+// FR-12: number chips (numbering[].chip). The export draws each chip as a native preset shape behind its paragraph's auto-number, tagged
+// OPF_NUMBER_CHIP_V1 with the entry's path, its level and the level's chip as written; the import consumes the tagged shapes (they are
+// the drawing of a chip, not content) and puts each chip back on its level of the list's numbering. A level's `color` without a
+// chip is the same tag, with `color` and no chip, on the entry's first line shape, which stays content.
+const CHIP_TAG = 'OPF_NUMBER_CHIP_V1', REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/tags';
+const chipParser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', parseTagValue: false, trimValues: false});
+const chipDecoder = new TextDecoder('utf-8', {fatal: true}), array = value => value === undefined ? [] : Array.isArray(value) ? value : [value];
+
+/** Bind each number chip shape to its entry with a native tag (export, after the package is written). */
+export function attachNumberChipTags(entries, tags) {
+  if (tags?.size) attachTextTags(entries, tags, CHIP_TAG, 'opfNumberChip', 'numberChip');
+}
+
+/**
+ * Import: the number chip shapes of a slide (consumed: a valid OPF_NUMBER_CHIP_V1 tag with a chip) and every tag's record
+ * ({path, level, chip} or {path, level, color}).
+ */
+export function importNumberChips(shapes, relationships, entries) {
+  const consumed = new Set(), records = [];
+  for (const shape of shapes) {
+    for (const link of array(shape['p:nvSpPr']?.['p:nvPr']?.['p:custDataLst']?.['p:tags'])) {
+      const rel = relationships.get(link['r:id']);
+      if (rel?.type !== REL || rel.targetMode === 'External' || !entries[rel.path]) continue;
+      try {
+        for (const tag of array(chipParser.parse(chipDecoder.decode(entries[rel.path]))['p:tagLst']?.['p:tag'])) {
+          if (String(tag.name ?? '').toUpperCase() !== CHIP_TAG) continue;
+          const record = decodeTextTag(tag.val);
+          if (record?.v !== 1 || typeof record.path !== 'string' || !Number.isInteger(record.level) || record.level < 0) continue;
+          if (record.chip && typeof record.chip === 'object' && !Array.isArray(record.chip)) {
+            consumed.add(shape);
+            records.push({path: record.path, level: record.level, chip: record.chip});
+          } else if (record.chip === undefined && (typeof record.color === 'string' || (record.color && typeof record.color === 'object' && !Array.isArray(record.color)))) {
+            records.push({path: record.path, level: record.level, color: record.color});
+          }
+        }
+      } catch { /* an unreadable tag leaves the shape as ordinary content */ }
+    }
+  }
+  return {consumed, records};
+}
+
+/**
+ * Import: put each number chip (or a level's color) back on its level of the numbering of the list that holds its entry
+ * (`records` from importNumberChips), where that list is still numbered and the level numbered. The numbering takes its array form
+ * when levels differ.
+ */
+export function restoreNumberChips(document, records) {
+  if (!records?.length || !document || typeof document !== 'object') return document;
+  for (const {path, level, chip, color} of records) {
+    const key = chip !== undefined ? 'chip' : 'color', value = chip ?? color;
+    const parts = path.split('.').slice(0, -2);
+    let payload = document;
+    for (const part of parts) { payload = payload?.[/^\d+$/.test(part) ? Number(part) : part]; if (payload === undefined) break; }
+    if (!payload || typeof payload !== 'object' || payload.numbering === undefined) continue;
+    const list = Array.isArray(payload.numbering) ? [...payload.numbering] : [payload.numbering];
+    const at = Math.min(level, list.length - 1), entry = list[at];
+    if (entry === 'none' || (typeof entry === 'object' && entry?.[key] !== undefined)) continue;
+    // A style name becomes its object form; arabic, the default style, is left out as the import writes defaults.
+    const next = typeof entry === 'string' ? {...(entry === 'arabic' ? {} : {style: entry}), [key]: structuredClone(value)} : {...entry, [key]: structuredClone(value)};
+    if (!Array.isArray(payload.numbering) && level === 0) { payload.numbering = next; continue; }
+    // A level past the array's end takes the last entry: write the levels out to this one, so the chip stays on its own level.
+    while (list.length <= level) list.push(list.at(-1));
+    list[level] = next;
+    payload.numbering = list;
+  }
+  return document;
 }

@@ -101,6 +101,30 @@
       "basis": "opf.schema.json#/$defs/TextVariable/properties/translations, DateVariable/properties/translations"
     },
     {
+      "id": "core.valid.icon-chips-and-markers",
+      "file": "core/valid/icon-chips-and-markers.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "design.chip on the deck (none) and a slide, a chip on an entry, a chip of shape none on a block, an icon with its color on an overlay shape, the object form of design.listBullet, and numbering per level with a color, suffix none, a number chip and a level left unnumbered.",
+      "basis": "opf.schema.json#/$defs/IconChip, ListBulletStyle, NumberingSpec, Numbering/properties/chip, OverlayShape/properties/icon"
+    },
+    {
+      "id": "core.valid.surfaces",
+      "file": "core/valid/surfaces.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A surface on a leaf block, a group and a metric (OPF 0.38): the presets card, emphasis and none, a frame with a fill, a stroke and padding per side, an accent variant with a shadow, and a picture with a scrim.",
+      "basis": "opf.schema.json#/$defs/Surface, SurfaceStyle"
+    },
+    {
+      "id": "core.valid.region-surface",
+      "file": "core/valid/region-surface.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A layout region drawn on a surface of its own (OPF 0.38), in a layout the deck defines.",
+      "basis": "layout.schema.json#/$defs/Region/properties/surface"
+    },
+    {
       "id": "core.valid.group-nesting-at-limit",
       "file": "core/valid/group-nesting-at-limit.opf.json",
       "levels": ["reader", "writer"],
@@ -181,6 +205,22 @@
       "basis": "opf.schema.json#/$defs/MetricGauge; opf.schema.json#/$defs/Metric/properties/gauge"
     },
     {
+      "id": "core.valid.text-align",
+      "file": "core/valid/text-align.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "Horizontal text alignment: a text block aligned at the end, a metric and a shape block aligned at the start with a padding, a shape whose paragraphs are aligned by their runs, and an overlay shape with start-aligned text.",
+      "basis": "opf.schema.json#/$defs/ContentPayload/properties/align; opf.schema.json#/$defs/OverlayShape/properties/align; opf.schema.json#/$defs/TextRun"
+    },
+    {
+      "id": "core.valid.text-align-group",
+      "file": "core/valid/text-align-group.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "The nearest align wins: a deck that centers its body text (design.align), a group aligned at the start for its text, metric and list (the list keeps its bullets at the start edge), and a quote aligned at the end.",
+      "basis": "opf.schema.json#/$defs/Design/properties/align; opf.schema.json#/$defs/ContentPayload/properties/align; opf.schema.json#/$defs/TextAlignBlockOption"
+    },
+    {
       "id": "core.valid.table-color-scale",
       "file": "core/valid/table-color-scale.opf.json",
       "levels": ["reader", "writer"],
@@ -189,12 +229,44 @@
       "basis": "opf.schema.json#/$defs/TableColorScale"
     },
     {
+      "id": "core.valid.named-colors",
+      "file": "core/valid/named-colors.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A color scheme sets the named colors good (a hex), bad (a slot), neutral (a role) and highlight (a slot), and leaves muted to its default; text runs and chart colors name all five.",
+      "basis": "opf.schema.json#/$defs/ColorScheme; opf.schema.json#/$defs/NamedColorValue; opf.schema.json#/$defs/ColorRef"
+    },
+    {
       "id": "core.valid.embed",
       "file": "core/valid/embed.opf.json",
       "levels": ["reader", "writer"],
       "expect": { "valid": true },
       "description": "An embed on a slide, with a title, an aspect ratio and a preview asset, and an embed block with a caption.",
       "basis": "opf.schema.json#/$defs/EmbedPayload"
+    },
+    {
+      "id": "core.valid.block-anchor-distribute",
+      "file": "core/valid/block-anchor-distribute.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A row that anchors its blocks in the middle of their cells and lines up its cards on shared tracks, a group that spreads its blocks over its height, and a block anchored at the foot of its cell.",
+      "basis": "opf.schema.json#/$defs/Anchor"
+    },
+    {
+      "id": "core.valid.block-size",
+      "file": "core/valid/block-size.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A round picture 150 reference pixels across in a column, an arrow at 0.6 of its cell's width, and a shape with a fraction width and a pixel height.",
+      "basis": "opf.schema.json#/$defs/BlockSize"
+    },
+    {
+      "id": "core.valid.block-size-both-sides",
+      "file": "core/valid/block-size-both-sides.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "Two shapes sized on both sides, in pixels and as fractions: the box is each shape's frame.",
+      "basis": "opf.schema.json#/$defs/BlockSize"
     },
     {
       "id": "core.valid.dataset-referenced",
@@ -309,12 +381,20 @@
       "basis": "opf.schema.json#/$defs/FontScheme/properties/scriptGroup"
     },
     {
+      "id": "core.valid.key-design-title",
+      "file": "core/valid/key-design-title.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "OPF 0.38: a deck styles its titles with `design.title`, its opener titles with `design.opener.title` and its subtitles with `design.subtitle`; a layout record and a slide override fields.",
+      "basis": "opf.schema.json#/$defs/TitleStyle, #/$defs/SubtitleStyle, #/$defs/TitleRule"
+    },
+    {
       "id": "core.valid.key-table-anchor",
       "file": "core/valid/key-table-anchor.opf.json",
       "levels": ["reader", "writer"],
       "expect": { "valid": true },
-      "description": "A styled table cell places its text vertically with `anchor`.",
-      "basis": "opf.schema.json#/$defs/TableCellStyle/properties/anchor"
+      "description": "A styled table cell places its text vertically with `verticalAlign`.",
+      "basis": "opf.schema.json#/$defs/TableCellStyle/properties/verticalAlign"
     },
     {
       "id": "core.valid.key-speaker-organization",
@@ -373,12 +453,36 @@
       "basis": "opf.schema.json#/$defs/Line/anyOf/1/properties/dash"
     },
     {
-      "id": "core.valid.rules",
-      "file": "core/valid/rules.opf.json",
+      "id": "core.valid.composition-padding-sides",
+      "file": "core/valid/composition-padding-sides.opf.json",
       "levels": ["reader", "writer"],
       "expect": { "valid": true },
-      "description": "Title and block rules: a deck title rule in the object form, a slide's 'none', block and group rules in both forms, and a custom layout whose title region asks for a rule below the title.",
-      "basis": "opf.schema.json#/$defs/TitleRule; opf.schema.json#/$defs/BlockRule; opf.schema.json#/$defs/Design/properties/titleRule; opf.schema.json#/$defs/ContentPayload/properties/rule"
+      "description": "A composition padding with one inset per side, top, bottom and the logical start and end (a side at 0 lets the body reach that edge; an omitted side keeps the default), and a heading gap.",
+      "basis": "opf.schema.json#/$defs/CompositionPadding"
+    },
+    {
+      "id": "core.valid.slide-heading-mark",
+      "file": "core/valid/slide-heading-mark.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A slide's icon: the mark at the top of its heading group, from the deck's icons or an icon set.",
+      "basis": "opf.schema.json#/$defs/Slide/properties/icon"
+    },
+    {
+      "id": "core.valid.layout-record-three-levels",
+      "file": "core/valid/layout-record-three-levels.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A custom layout record the document embeds, with regions nested three levels deep (the record's own list is level 1).",
+      "basis": "layout.schema.json; docs/layout-templates.md, rule opf/layout-template"
+    },
+    {
+      "id": "core.valid.layout-record-four-levels",
+      "file": "core/valid/layout-record-four-levels.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "A custom layout record the document embeds, with region lists nested four levels deep, the most the layout rules accept (the record's own list is level 1).",
+      "basis": "layout.schema.json; docs/layout-templates.md, rule opf/layout-template"
     },
     {
       "id": "core.invalid.json-trailing-comma",
@@ -491,6 +595,62 @@
       "expect": { "valid": false, "errorAt": "/variables/growth/translations" },
       "description": "Translations on a number variable: only text, list, url, image and date variables have them.",
       "basis": "opf.schema.json#/$defs/NumberVariable/additionalProperties"
+    },
+    {
+      "id": "core.invalid.icon-chip-unknown-property",
+      "file": "core/invalid/icon-chip-unknown-property.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/design/chip" },
+      "description": "A chip with a property it does not have (radius): a chip has shape, fill, color and size.",
+      "basis": "opf.schema.json#/$defs/IconChipStyle/additionalProperties"
+    },
+    {
+      "id": "core.invalid.list-item-chip-without-icon",
+      "file": "core/invalid/list-item-chip-without-icon.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/items/0" },
+      "description": "A list entry's chip without an icon: the chip styles the entry's icon, so it needs one.",
+      "basis": "opf.schema.json#/$defs/ListItem/oneOf/2/dependentRequired"
+    },
+    {
+      "id": "core.invalid.metric-chip-without-icon",
+      "file": "core/invalid/metric-chip-without-icon.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/metric" },
+      "description": "A metric's chip without an icon: the chip styles the metric's icon, so it needs one.",
+      "basis": "opf.schema.json#/$defs/Metric/dependentRequired"
+    },
+    {
+      "id": "core.invalid.overlay-icon-color-without-icon",
+      "file": "core/invalid/overlay-icon-color-without-icon.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/shapes/0" },
+      "description": "An overlay shape's iconColor without an icon: the color is the icon's.",
+      "basis": "opf.schema.json#/$defs/OverlayShape/dependentRequired"
+    },
+    {
+      "id": "core.invalid.shape-block-icon-color-without-icon",
+      "file": "core/invalid/shape-block-icon-color-without-icon.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0" },
+      "description": "A shape block's iconColor without an icon: the color is the icon's.",
+      "basis": "opf.schema.json#/$defs/ContentPayload/dependentRequired"
+    },
+    {
+      "id": "core.invalid.list-bullet-two-characters",
+      "file": "core/invalid/list-bullet-two-characters.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/design/listBullet" },
+      "description": "A bullet character of two characters: the bullet is one character.",
+      "basis": "opf.schema.json#/$defs/ListBullet"
+    },
+    {
+      "id": "core.invalid.numbering-every-level-none",
+      "file": "core/invalid/numbering-every-level-none.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/numbering" },
+      "description": "Numbering whose every level is none: a bulleted list leaves numbering out.",
+      "basis": "opf.schema.json#/$defs/NumberingSpec"
     },
     {
       "id": "core.invalid.variable-limit-wrong-kind",
@@ -693,6 +853,46 @@
       "basis": "opf.schema.json#/$defs/Chart/properties/bands"
     },
     {
+      "id": "core.invalid.chart-color-by-unknown",
+      "file": "core/invalid/chart-color-by-unknown.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/chart/colorBy" },
+      "description": "A chart colors by a value colorBy does not have (series or category).",
+      "basis": "opf.schema.json#/$defs/Chart/properties/colorBy"
+    },
+    {
+      "id": "core.invalid.chart-color-contrast-unknown",
+      "file": "core/invalid/chart-color-contrast-unknown.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/chart/colorContrast" },
+      "description": "A chart asks for a colorContrast that is neither as-written nor adjust.",
+      "basis": "opf.schema.json#/$defs/Chart/properties/colorContrast"
+    },
+    {
+      "id": "core.invalid.chart-highlight-color-not-color",
+      "file": "core/invalid/chart-highlight-color-not-color.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/chart/highlight/color" },
+      "description": "A chart highlight color is a number, not a ColorRef.",
+      "basis": "opf.schema.json#/$defs/ChartHighlight/properties/color"
+    },
+    {
+      "id": "core.invalid.chart-highlight-colors-only",
+      "file": "core/invalid/chart-highlight-colors-only.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/chart/highlight" },
+      "description": "A chart highlight carries colors but names no series and no category.",
+      "basis": "opf.schema.json#/$defs/ChartHighlight"
+    },
+    {
+      "id": "core.invalid.number-format-unclosed-quote",
+      "file": "core/invalid/number-format-unclosed-quote.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/chart/data/columns/1/format" },
+      "description": "A number format opens a quote it never closes.",
+      "basis": "opf.schema.json#/$defs/NumberFormat (number-format-invalid)"
+    },
+    {
       "id": "core.invalid.metric-gauge-max-missing",
       "file": "core/invalid/metric-gauge-max-missing.opf.json",
       "levels": ["reader"],
@@ -701,12 +901,36 @@
       "basis": "opf.schema.json#/$defs/MetricGauge"
     },
     {
+      "id": "core.invalid.align-on-list",
+      "file": "core/invalid/align-on-list.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/align" },
+      "description": "A list carries align: a list and bullets keep their bullets at the start edge, so they take no align.",
+      "basis": "opf.schema.json#/$defs/TextAlignBlockOption"
+    },
+    {
+      "id": "core.invalid.align-value-unknown",
+      "file": "core/invalid/align-value-unknown.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/align" },
+      "description": "A text block's align is not start, center or end.",
+      "basis": "opf.schema.json#/$defs/ContentPayload/properties/align"
+    },
+    {
       "id": "core.invalid.table-color-scale-unknown-column",
       "file": "core/invalid/table-color-scale-unknown-column.opf.json",
       "levels": ["reader"],
       "expect": { "valid": false, "errorAt": "/slides/0/table/colorScale/columns/0" },
       "description": "A color scale names a column the table does not have.",
       "basis": "docs/validate.md, rule opf/table-color-scale-unknown-column"
+    },
+    {
+      "id": "core.invalid.named-color-names-a-name",
+      "file": "core/invalid/named-color-names-a-name.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/design/colorScheme/good" },
+      "description": "A color scheme sets the named color good to another named color (bad); a named color is a hex color or a slot or role, so it always resolves in one step.",
+      "basis": "opf.schema.json#/$defs/NamedColorValue"
     },
     {
       "id": "core.invalid.table-color-scale-no-columns",
@@ -725,6 +949,38 @@
       "basis": "opf.schema.json#/$defs/TableColorScale"
     },
     {
+      "id": "core.invalid.composition-anchor-unknown",
+      "file": "core/invalid/composition-anchor-unknown.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/composition/anchor/x" },
+      "description": "A composition anchor whose x is not start, center, end or stretch (middle is a value of y).",
+      "basis": "opf.schema.json#/$defs/Anchor"
+    },
+    {
+      "id": "core.invalid.composition-distribute-unknown",
+      "file": "core/invalid/composition-distribute-unknown.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/composition/distribute" },
+      "description": "A composition distribute that is not between: OPF 0.38 moved start, center and end to the composition's anchor.",
+      "basis": "opf.schema.json#/$defs/BlockDistribute"
+    },
+    {
+      "id": "core.invalid.block-anchor-unknown",
+      "file": "core/invalid/block-anchor-unknown.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/anchor/y" },
+      "description": "A block anchor whose y is not top, middle, bottom or stretch (start is a value of x).",
+      "basis": "opf.schema.json#/$defs/Anchor"
+    },
+    {
+      "id": "core.invalid.anchor-place-old",
+      "file": "core/invalid/anchor-place-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/composition/place" },
+      "description": "Forms OPF 0.38 does not take: a composition place (a draft key that never shipped) and a shape's 0.37 anchor string, which `opf fix` writes as verticalAlign.",
+      "basis": "opf.schema.json#/$defs/Anchor"
+    },
+    {
       "id": "core.invalid.embed-http",
       "file": "core/invalid/embed-http.opf.json",
       "levels": ["reader"],
@@ -739,6 +995,62 @@
       "expect": { "valid": false, "errorAt": "/slides/0/embed" },
       "description": "An embed object with no address.",
       "basis": "opf.schema.json#/$defs/EmbedPayload"
+    },
+    {
+      "id": "core.invalid.block-size-both-ways",
+      "file": "core/invalid/block-size-both-ways.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/size" },
+      "description": "A size gives the width both as a fraction of the cell and in pixels.",
+      "basis": "opf.schema.json#/$defs/BlockSize"
+    },
+    {
+      "id": "core.invalid.block-size-empty",
+      "file": "core/invalid/block-size-empty.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/size" },
+      "description": "A size with no side: a size gives at least one.",
+      "basis": "opf.schema.json#/$defs/BlockSize"
+    },
+    {
+      "id": "core.invalid.block-size-on-text",
+      "file": "core/invalid/block-size-on-text.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/size" },
+      "description": "A text block takes a size, which only image and shape blocks take.",
+      "basis": "opf.schema.json#/$defs/ContentPayload (dependentSchemas size: ImageOrShapeBlockOption)"
+    },
+    {
+      "id": "core.invalid.block-size-over-one",
+      "file": "core/invalid/block-size-over-one.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/size" },
+      "description": "A size asks for 1.5 of the cell: a fraction is at most 1.",
+      "basis": "opf.schema.json#/$defs/BlockSize"
+    },
+    {
+      "id": "core.invalid.block-size-pixels-over",
+      "file": "core/invalid/block-size-pixels-over.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/size/widthPx" },
+      "description": "A size asks for 1500 reference pixels: a pixel side is at most 1280.",
+      "basis": "opf.schema.json#/$defs/BlockSize"
+    },
+    {
+      "id": "core.invalid.block-size-placed",
+      "file": "core/invalid/block-size-placed.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/size" },
+      "description": "A picture placed at a slide edge takes a size: its band is its frame.",
+      "basis": "docs/validate.md, rule opf/image-placement-invalid"
+    },
+    {
+      "id": "core.invalid.block-size-portrait",
+      "file": "core/invalid/block-size-portrait.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/blocks/0/size" },
+      "description": "A person's portrait in a team takes a size: the person's card sizes it.",
+      "basis": "docs/validate.md, rule opf/image-placement-invalid"
     },
     {
       "id": "core.invalid.dataset-unknown",
@@ -856,9 +1168,9 @@
       "id": "core.invalid.key-table-anchor-old",
       "file": "core/invalid/key-table-anchor-old.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/slides/0/table/rows/0/0/style/verticalAlign" },
-      "description": "0.36 spelling: a styled table cell places its text vertically with `anchor`. OPF 0.37 renamed the key; `opf fix` rewrites it.",
-      "basis": "opf.schema.json#/$defs/TableCellStyle/properties/anchor"
+      "expect": { "valid": false, "errorAt": "/slides/0/table/rows/0/0/style/anchor" },
+      "description": "0.37 spelling: a styled table cell placed its text vertically with an `anchor` string. OPF 0.38 writes it `verticalAlign` again (FR-15); `opf fix` rewrites it.",
+      "basis": "opf.schema.json#/$defs/TableCellStyle/properties/verticalAlign"
     },
     {
       "id": "core.invalid.key-speaker-organization-old",
@@ -909,6 +1221,14 @@
       "basis": "opf.schema.json#/$defs/Chart/properties/lineSeries"
     },
     {
+      "id": "core.invalid.key-content-alignment-old",
+      "file": "core/invalid/key-content-alignment-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/design/contentAlignment" },
+      "description": "0.37 spelling: a design sets the default alignment of the body text with `contentAlignment`. OPF 0.38 renamed the key `align` (values unchanged); `opf fix` rewrites it.",
+      "basis": "opf.schema.json#/$defs/Design/properties/align"
+    },
+    {
       "id": "core.invalid.key-script-group-short-value",
       "file": "core/invalid/key-script-group-short-value.opf.json",
       "levels": ["reader"],
@@ -925,12 +1245,44 @@
       "basis": "opf.schema.json#/$defs/Reference/properties/link/pattern"
     },
     {
-      "id": "core.invalid.title-rule-boolean",
-      "file": "core/invalid/title-rule-boolean.opf.json",
+      "id": "core.invalid.key-design-title-font-size-zero",
+      "file": "core/invalid/key-design-title-font-size-zero.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/design/titleRule" },
-      "description": "A title rule is \"above\", \"below\", \"none\" or an object, never a boolean.",
+      "expect": { "valid": false, "errorAt": "/slides/0/design/title/fontSize" },
+      "description": "`design.title.fontSize` in points is greater than 0 and at most 4000.",
+      "basis": "opf.schema.json#/$defs/TitleStyle/properties/fontSize"
+    },
+    {
+      "id": "core.invalid.key-design-opener-title-keyword",
+      "file": "core/invalid/key-design-opener-title-keyword.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/design/opener/title/fontSize" },
+      "description": "An opener title's `fontSize` is `auto` or points; FR-19's `display` keyword is gone (`design.opener.title.fontSize` in points styles the opener titles it applied to).",
+      "basis": "opf.schema.json#/$defs/OpenerTitleStyle/properties/fontSize"
+    },
+    {
+      "id": "core.invalid.key-design-title-alignment-flat",
+      "file": "core/invalid/key-design-title-alignment-flat.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/design/titleAlignment" },
+      "description": "OPF 0.38 moved `design.titleAlignment` into `design.title.align`; `opf fix` moves it.",
+      "basis": "opf.schema.json#/$defs/Design (closed object)"
+    },
+    {
+      "id": "core.invalid.key-design-title-rule-boolean",
+      "file": "core/invalid/key-design-title-rule-boolean.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/design/title/rule" },
+      "description": "A title rule is `above`, `below`, `none` or an object with its `position`; the 0.37 region boolean is gone.",
       "basis": "opf.schema.json#/$defs/TitleRule"
+    },
+    {
+      "id": "core.invalid.key-design-title-rule-unknown-key",
+      "file": "core/invalid/key-design-title-rule-unknown-key.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/design/title/rule" },
+      "description": "A title rule object takes position, length, thickness, color and gap only; its length is `length`, so a `width` (a line's thickness elsewhere) is refused, not misread.",
+      "basis": "opf.schema.json#/$defs/TitleRule/oneOf/1/additionalProperties"
     },
     {
       "id": "core.invalid.block-rule-none",
@@ -941,12 +1293,196 @@
       "basis": "opf.schema.json#/$defs/BlockRule"
     },
     {
-      "id": "core.invalid.title-rule-unknown-key",
-      "file": "core/invalid/title-rule-unknown-key.opf.json",
+      "id": "core.invalid.key-text-run-font-size-over-maximum",
+      "file": "core/invalid/key-text-run-font-size-over-maximum.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/design/titleRule" },
-      "description": "A title rule object takes position, length, thickness, color and gap only; its length is `length`, so a `width` (a line's thickness elsewhere) is refused, not misread.",
-      "basis": "opf.schema.json#/$defs/TitleRule/oneOf/1/additionalProperties"
+      "expect": { "valid": false, "errorAt": "/slides/0/title/0/fontSize" },
+      "description": "A run's `fontSize` is at most 4000 points, PowerPoint's largest run size.",
+      "basis": "opf.schema.json#/$defs/TextRun/properties/fontSize/maximum"
+    },
+    {
+      "id": "core.invalid.surface-unknown-preset",
+      "file": "core/invalid/surface-unknown-preset.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/surface" },
+      "description": "A surface preset that does not exist: the presets are card, emphasis and none; anything else is a surface object.",
+      "basis": "opf.schema.json#/$defs/Surface"
+    },
+    {
+      "id": "core.invalid.surface-overlay-without-image",
+      "file": "core/invalid/surface-overlay-without-image.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/surface" },
+      "description": "A surface overlay (the scrim) without the picture it lies on: fit, focus and overlay need an image.",
+      "basis": "opf.schema.json#/$defs/SurfaceStyle/dependentSchemas"
+    },
+    {
+      "id": "core.invalid.surface-empty",
+      "file": "core/invalid/surface-empty.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/surface" },
+      "description": "A surface object with no key draws nothing: write a preset or at least one key.",
+      "basis": "opf.schema.json#/$defs/SurfaceStyle/minProperties"
+    },
+    {
+      "id": "core.invalid.surface-image-callouts",
+      "file": "core/invalid/surface-image-callouts.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/surface" },
+      "description": "A surface's picture with callouts: a picture tile draws no callouts.",
+      "basis": "opf.schema.json#/$defs/SurfaceStyle/properties/image"
+    },
+    {
+      "id": "core.invalid.region-bleed-surface",
+      "file": "core/invalid/region-bleed-surface.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/catalogs/custom/layouts/panel" },
+      "description": "A bled layout region with a surface: a region that reaches the slide's edge takes no surface.",
+      "basis": "layout.schema.json#/$defs/Region"
+    },
+    {
+      "id": "core.invalid.surface-unknown-key",
+      "file": "core/invalid/surface-unknown-key.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/surface" },
+      "description": "A surface object with a key the format does not define (the corner is the preset shape's adjust handle).",
+      "basis": "opf.schema.json#/$defs/SurfaceStyle/additionalProperties"
+    },
+    {
+      "id": "core.invalid.key-emphasis-old",
+      "file": "core/invalid/key-emphasis-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/1/emphasis" },
+      "description": "0.37 spelling: a block asks for the emphasis surface with `surface: \"emphasis\"`. OPF 0.38 replaced `emphasis`; `opf fix` rewrites it.",
+      "basis": "opf.schema.json#/$defs/ContentPayload/properties/surface"
+    },
+    {
+      "id": "core.invalid.key-content-box-old",
+      "file": "core/invalid/key-content-box-old.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/design/contentBox" },
+      "description": "0.37 spelling: a deck draws every body block on a card with `design.surface: \"card\"`. OPF 0.38 replaced `contentBox`; `opf fix` rewrites it.",
+      "basis": "opf.schema.json#/$defs/Design/properties/surface"
+    },
+    {
+      "id": "core.invalid.composition-padding-unknown-side",
+      "file": "core/invalid/composition-padding-unknown-side.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/composition/padding" },
+      "description": "Composition padding sides are top, bottom, start and end; a physical side such as `left` is not one.",
+      "basis": "opf.schema.json#/$defs/CompositionPadding"
+    },
+    {
+      "id": "core.invalid.composition-heading-gap-too-large",
+      "file": "core/invalid/composition-heading-gap-too-large.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/composition/headingGap" },
+      "description": "A composition's heading gap is a share of the slide's shorter side from 0 to 0.2.",
+      "basis": "opf.schema.json#/$defs/Composition/properties/headingGap/maximum"
+    },
+    {
+      "id": "core.invalid.icon-var-reference",
+      "file": "core/invalid/icon-var-reference.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/items/0/icon" },
+      "description": "An icon `var:organization` is not an icon of a set named `var`: the set ids `var` and `asset` are reserved, and only a slide's icon takes an organization logo (`var:organization.logo.icon`).",
+      "basis": "opf.schema.json#/$defs/IconReference"
+    },
+    {
+      "id": "core.invalid.icon-set-reserved-id",
+      "file": "core/invalid/icon-set-reserved-id.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/catalogs/custom/iconSets" },
+      "description": "An embedded icon set cannot take the reserved set id `var` (nor `asset`).",
+      "basis": "opf.schema.json#/$defs/CatalogGroup/properties/iconSets/propertyNames"
+    },
+    {
+      "id": "core.invalid.layout-record-reserved-region-name",
+      "file": "core/invalid/layout-record-reserved-region-name.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/catalogs/custom/layouts/reserved/regions/1/name" },
+      "description": "A custom layout record names a body region `top`, one of the reserved region names (title, subtitle, tag, auto, start, center, end, top, middle, bottom).",
+      "basis": "docs/layout-templates.md and docs/validate.md, rule opf/layout-region"
+    },
+    {
+      "id": "core.invalid.layout-record-size-out-of-range",
+      "file": "core/invalid/layout-record-size-out-of-range.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/catalogs/custom/layouts/wide/regions/1/size" },
+      "description": "A custom layout record gives a region the size 150; a size is a number above 0 and up to 100, or `auto`.",
+      "basis": "layout.schema.json#/$defs/RegionSize; docs/validate.md, rule opf/layout-template"
+    },
+    {
+      "id": "core.invalid.layout-record-nesting-too-deep",
+      "file": "core/invalid/layout-record-nesting-too-deep.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/catalogs/custom/layouts/deep/regions/1/regions/0/regions/0/regions/0/regions" },
+      "description": "A custom layout record nests region lists five levels deep. Region lists nest at most four levels: the record's own list is level 1, so splits nest at most three deep.",
+      "basis": "docs/layout-templates.md and docs/validate.md, rule opf/layout-template"
+    },
+    {
+      "id": "core.valid.key-typography",
+      "file": "core/valid/key-typography.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "Typography keys: a run, block and overlay fontWeight (100 to 900 in steps of 100), letterSpacing (em), caps (all, small, none), lineSpacing and paragraphSpacing on text, and the eyebrow style design.tag.",
+      "basis": "opf.schema.json#/$defs/TextRun/properties/fontWeight"
+    },
+    {
+      "id": "core.valid.rules",
+      "file": "core/valid/rules.opf.json",
+      "levels": ["reader", "writer"],
+      "expect": { "valid": true },
+      "description": "Block and title rules: block and group rules in both forms, a deck title rule in the object form, a slide's 'none', and a custom layout record whose design.title.rule asks for a rule below the title, replaced by the slide's full-width rule above it.",
+      "basis": "opf.schema.json#/$defs/BlockRule; opf.schema.json#/$defs/ContentPayload/properties/rule; opf.schema.json#/$defs/TitleRule"
+    },
+    {
+      "id": "core.invalid.key-typography-weight-step",
+      "file": "core/invalid/key-typography-weight-step.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/text/0/fontWeight" },
+      "description": "A fontWeight is a CSS weight in steps of 100 from 100 to 900.",
+      "basis": "opf.schema.json#/$defs/FontWeight/multipleOf"
+    },
+    {
+      "id": "core.invalid.key-typography-letter-spacing-range",
+      "file": "core/invalid/key-typography-letter-spacing-range.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/text/0/letterSpacing" },
+      "description": "letterSpacing is letter spacing in em from -0.1 to 0.5.",
+      "basis": "opf.schema.json#/$defs/LetterSpacing/maximum"
+    },
+    {
+      "id": "core.invalid.key-typography-caps-value",
+      "file": "core/invalid/key-typography-caps-value.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/text/0/caps" },
+      "description": "Caps is all, small or none.",
+      "basis": "opf.schema.json#/$defs/TextCaps/enum"
+    },
+    {
+      "id": "core.invalid.key-typography-line-spacing-list",
+      "file": "core/invalid/key-typography-line-spacing-list.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/lineSpacing" },
+      "description": "lineSpacing and paragraphSpacing belong to a block with text; a list keeps its own spacing.",
+      "basis": "opf.schema.json#/$defs/TextSpacingOption"
+    },
+    {
+      "id": "core.invalid.key-typography-weight-image",
+      "file": "core/invalid/key-typography-weight-image.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/fontWeight" },
+      "description": "fontWeight, letterSpacing and caps belong to a block with text or a list.",
+      "basis": "opf.schema.json#/$defs/TextBlockOption"
+    },
+    {
+      "id": "core.invalid.key-design-tag-unknown-key",
+      "file": "core/invalid/key-design-tag-unknown-key.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/design/tag/notATagKey" },
+      "description": "design.tag holds a run's look only (fontSize, fontWeight, color, letterSpacing and caps): any other key is an error.",
+      "basis": "opf.schema.json#/$defs/TagStyle/additionalProperties"
     }
   ]
 }

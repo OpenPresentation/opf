@@ -1,5 +1,5 @@
 // LH-130: the gallery cover and section set their display title low at the start edge, with the tag as its eyebrow or, without a tag,
-// a short accent rule above it (a heading region's own `anchor` and the title region's `rule`). LH-148: a heading LH-129 grows keeps the
+// a short accent rule above it (a heading region's own `anchor`, and since OPF 0.38 the record's `design.title.rule`). LH-148: a heading LH-129 grows keeps the
 // line breaks WI-4 balanced at its role size, so it stays at the largest step that keeps them.
 import { gallery } from '@openpresentation/gallery';
 import assert from 'node:assert/strict';
@@ -43,22 +43,16 @@ test('the rule never costs a body its room: a section with blocks below its grid
   const blocks = Array.from({ length: 4 }, (_, index) => ({ text: `Note ${index + 1}: a longer paragraph that explains what this part of the deck covers and why it matters to the decision.` }));
   const slide = { title: 'Where we stand', blocks };
   const result = composeSlide(slide, { layout: layouts.section });
-  const plain = composeSlide(slide, { layout: { ...layouts.section, regions: [{ name: 'title', size: 1 }] } });
+  const plain = composeSlide(slide, { layout: { ...layouts.section, design: { ...layouts.section.design, title: { ...layouts.section.design.title, rule: 'none' } }, regions: [{ name: 'title', size: 1 }] } });
   assert.equal(result.titleRule, undefined);
   for (const item of result.items.filter((entry) => entry.field === 'text')) assert.equal(item.text.fontSize, plain.items.find((entry) => entry.path === item.path).text.fontSize, item.path);
 });
 
-test('a heading region takes an anchor and the title a rule; anything else is still a body rule', () => {
-  for (const rule of ['above', 'below', 'none', { position: 'below', length: 'full', thickness: 1, color: 'accent1', gap: 0.0167 }]) assert.deepEqual(layoutTemplateIssues({ regions: [{ name: 'title', anchor: 'bottom', rule }] }), [], JSON.stringify(rule));
-  const issues = layoutTemplateIssues({ regions: [{ name: 'title', anchor: 'low', rule: 'yes' }, { name: 'subtitle', rule: 'above', accepts: ['text'] }] });
+test('a heading region takes an anchor; a rule on any region is refused (OPF 0.38: design.title.rule), anything else is still a body rule', () => {
+  assert.deepEqual(layoutTemplateIssues({ regions: [{ name: 'title', anchor: { y: 'bottom' } }] }), []);
+  assert.deepEqual(layoutTemplateIssues({ regions: [{ name: 'title', anchor: { y: 'bottom' }, rule: true }] }).map((issue) => issue.path), ['/regions/0/rule']);
+  const issues = layoutTemplateIssues({ regions: [{ name: 'title', anchor: 'low', rule: 'yes' }, { name: 'subtitle', rule: true, accepts: ['text'] }] });
   assert.deepEqual(issues.map((issue) => issue.path).sort(), ['/regions/0/anchor', '/regions/0/rule', '/regions/1/accepts', '/regions/1/rule']);
-  // FR-18: OPF 0.38 replaced the boolean; the issue names the value that replaces it.
-  for (const [rule, next] of [[true, '"above"'], [false, '"none"']]) {
-    const [issue] = layoutTemplateIssues({ regions: [{ name: 'title', rule }] });
-    assert.equal(issue.path, '/regions/0/rule');
-    assert.match(issue.message, new RegExp(`OPF 0\\.38 writes ${next}`));
-  }
-  for (const rule of [{ length: 80 }, { position: 'left' }, { position: 'below', length: 0 }, { position: 'below', width: 80 }, { position: 'below', thickness: 21 }, { position: 'below', gap: 12 }, { position: 'below', extra: 1 }]) assert.equal(layoutTemplateIssues({ regions: [{ name: 'title', rule }] }).length, 1, JSON.stringify(rule));
 });
 
 test('LH-148: a grown title keeps the lines WI-4 balanced at its role size, at the largest step that keeps them', () => {

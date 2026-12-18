@@ -147,8 +147,10 @@
       "Openers and closers"
     ],
     "design": {
-      "titleAlignment": "center",
-      "contentAlignment": "center"
+      "title": {
+        "align": "center"
+      },
+      "align": "center"
     },
     "areas": [
       [
@@ -238,7 +240,7 @@
       "Groups of items"
     ],
     "design": {
-      "contentBox": false
+      "surface": "none"
     },
     "areas": [
       [
@@ -312,8 +314,10 @@
       "Openers and closers"
     ],
     "design": {
-      "titleAlignment": "center",
-      "contentAlignment": "center"
+      "title": {
+        "align": "center"
+      },
+      "align": "center"
     },
     "areas": [
       [
@@ -353,7 +357,7 @@
       "Mixed"
     ],
     "design": {
-      "contentBox": false
+      "surface": "none"
     },
     "areas": [
       [
@@ -405,7 +409,7 @@
       "Groups of items"
     ],
     "design": {
-      "contentBox": false
+      "surface": "none"
     },
     "areas": [
       [
@@ -733,7 +737,7 @@
       "Numbers"
     ],
     "design": {
-      "contentAlignment": "center"
+      "align": "center"
     },
     "areas": [
       [
@@ -787,7 +791,7 @@
       "Groups of items"
     ],
     "design": {
-      "contentBox": false
+      "surface": "none"
     },
     "areas": [
       [
@@ -831,7 +835,7 @@
       "Groups of items"
     ],
     "design": {
-      "contentBox": false,
+      "surface": "none",
       "contentDirection": "horizontal"
     },
     "areas": [
@@ -915,7 +919,7 @@
       "Numbers"
     ],
     "design": {
-      "contentBox": false
+      "surface": "none"
     },
     "areas": [
       [
@@ -958,8 +962,10 @@
       "Openers and closers"
     ],
     "design": {
-      "titleAlignment": "center",
-      "contentAlignment": "center"
+      "title": {
+        "align": "center"
+      },
+      "align": "center"
     },
     "areas": [
       [
@@ -987,8 +993,10 @@
       "Openers and closers"
     ],
     "design": {
-      "titleAlignment": "center",
-      "contentAlignment": "center"
+      "title": {
+        "align": "center"
+      },
+      "align": "center"
     },
     "areas": [
       [

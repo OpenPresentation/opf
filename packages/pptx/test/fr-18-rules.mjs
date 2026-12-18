@@ -1,6 +1,6 @@
-// FR-18: design.titleRule exports as the title's native rectangle (OPF_TITLE_RULE_V1) at core's box in the rule's own color, and a block's
+// FR-18: design.title.rule exports as the title's native rectangle (OPF_TITLE_RULE_V1) at core's box in the rule's own color, and a block's
 // `rule` as one native line (OPF_BLOCK_RULE_V1) at the middle of core's box, as thick as the box, in the rule's color or the scheme's border
-// neutral. Import consumes both shapes (they are drawing, not content) and restores design.titleRule and each block's and group's `rule`
+// neutral. Import consumes both shapes (they are drawing, not content) and restores design.title.rule and each block's and group's `rule`
 // from the provenance record.
 import assert from 'node:assert/strict';
 import {unzipSync} from 'fflate';
@@ -10,13 +10,13 @@ import {fromPptx, resolvePresentation, toPptx} from './helpers/default-catalog.m
 import {APTOS_FONT_SCHEME} from './helpers/former-default.mjs';
 
 const parser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', parseTagValue: false, trimValues: false}), list = value => value === undefined ? [] : Array.isArray(value) ? value : [value];
-const deck = {design: {background: 'light1', titleRule: {position: 'below', length: 64, color: 'accent2'}}, slides: [
+const deck = {design: {background: 'light1', title: {rule: {position: 'below', length: 64, color: 'accent2'}}}, slides: [
   {title: 'Three notes from the field', blocks: [
     {text: 'First note: the crews finished the north span a week early.', rule: 'below'},
     {text: 'Second note: the south ramp waits on one permit.', rule: {position: 'below', color: 'accent1', thickness: 2}},
     {text: 'Third note: the lighting arrives next week.'},
   ]},
-  {title: 'Two groups', design: {titleRule: 'none'}, blocks: [
+  {title: 'Two groups', design: {title: {rule: 'none'}}, blocks: [
     {blocks: [{text: 'Budget holds at the March figure.'}, {text: 'Hiring stays on plan.'}], rule: 'above'},
     {text: 'Risks are listed on the next slide.'},
   ]},
@@ -51,7 +51,7 @@ assert.equal(accentLine['p:spPr']['a:ln']['a:solidFill']['a:schemeClr']?.val, 'a
 assert.deepEqual(geometry[1].blockRules.map(rule => [rule.path, rule.position]), [['slides.1.blocks.0', 'above']], 'the group\'s rule spans the group');
 
 // With measured fonts (Aptos, the default this was measured on before DD-07b) a wrapped paragraph takes its reading measure, narrower than its column; the exported line still spans the column.
-const wrapped = {design: {fontScheme: APTOS_FONT_SCHEME}, slides: [{title: 'Notes from the Tuesday site walk', composition: {mode: 'column'}, design: {titleRule: {position: 'below', length: 64, thickness: 4}}, blocks: [
+const wrapped = {design: {fontScheme: APTOS_FONT_SCHEME}, slides: [{title: 'Notes from the Tuesday site walk', composition: {mode: 'column'}, design: {title: {rule: {position: 'below', length: 64, thickness: 4}}}, blocks: [
   {text: 'The north span closed a week ahead of plan; the crane leaves on Friday.', rule: 'below'},
   {text: 'The south ramp waits on one drainage permit, expected by the 14th.', rule: 'below'},
   {text: 'Lighting fixtures arrive next week and go in before the deck is sealed.'},
@@ -69,8 +69,8 @@ for (const line of measuredLines) {
 
 // Import: no rule comes back as content, and the authored keys return.
 const imported = await fromPptx(bytes);
-assert.deepEqual(imported.design.titleRule, deck.design.titleRule);
-assert.deepEqual(imported.slides[1].design?.titleRule, 'none');
+assert.deepEqual(imported.design.title?.rule, deck.design.title.rule);
+assert.deepEqual(imported.slides[1].design?.title?.rule, 'none');
 assert.deepEqual(imported.slides[0].blocks, deck.slides[0].blocks);
 assert.deepEqual(imported.slides[1].blocks, deck.slides[1].blocks);
 // Without the full record the tagged line is still the drawing, never a block; the key itself needs the record.

@@ -242,6 +242,10 @@
       "source": "examples/technical/embed.opf.json"
     },
     {
+      "id": "surfaces",
+      "source": "examples/technical/surfaces.opf.json"
+    },
+    {
       "id": "diagrams",
       "source": "examples/technical/diagrams.opf.json",
       "variants": [
@@ -337,7 +341,7 @@
     },
     {
       "id": "compliance-readiness-review",
-      "source": "examples/gallery/business-functions/compliance-readiness-review.opf.json"
+      "source": "packages/integration/fixtures/corpus-0.37/gallery/business-functions/compliance-readiness-review.opf.json"
     },
     {
       "id": "chart-point-overlays",
@@ -384,6 +388,10 @@
       "source": "examples/technical/variable-limits.opf.json"
     },
     {
+      "id": "block-place-distribute",
+      "source": "examples/technical/block-place-distribute.opf.json"
+    },
+    {
       "id": "table-color-scale",
       "source": "examples/technical/table-color-scale.opf.json"
     },
@@ -402,6 +410,14 @@
     {
       "id": "gauges",
       "source": "examples/technical/gauges.opf.json"
+    },
+    {
+      "id": "text-align",
+      "source": "examples/technical/text-align.opf.json"
+    },
+    {
+      "id": "title-keys",
+      "source": "examples/technical/title-keys.opf.json"
     },
     {
       "id": "coverage-text",

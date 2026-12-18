@@ -6,13 +6,14 @@
 // Browser-safe and synchronous: no file access, no network, no fonts or DOM.
 import { chartOptionTarget } from './chart-options.js';
 import { CHART_REFERENCE_TYPES } from './chart-reference-types.js';
-import { formatVariableNumber } from './variables.js';
+import { formatVariableNumber, numberPatternSection, numberPatternSections, numberPatternText, type NumberPatternLiteral } from './variables.js';
 import { localizeNumberText } from './numerals.js';
 import { dataProvenance, unknownDataSourceDiagnostics, type DataGenerator, type DataProvenance, type DataSource } from './data-sources.js';
 import { tableRows } from './table.js';
 import { tableColorScaleDiagnostics } from './table-color-scale-range.js';
 import { isTimeLabel } from './chart-time-order.js';
 import { chartBandDiagnostics } from './chart-bands.js';
+import { chartErrorAmount, chartErrorAmountColumn, chartErrorAmountIsZero, chartErrorBarDirection, chartErrorBarLengths, chartErrorBarsSupported, chartOffsetSupported, CHART_ERROR_BAR_WIDTH, type ResolvedChartErrorBars } from './chart-error-bars.js';
 
 export type { DataGenerator, DataProvenance, DataSource };
 
@@ -31,7 +32,7 @@ export interface Dataset extends DataProvenance { title?: string; description?: 
 /** Chart data (or, as `{ dataset, fields }`, a table) taken from a top-level dataset. */
 export interface DatasetRef { dataset: string; fields?: string[] }
 /** `chart.mapping`: the category, X and series columns by name (after any `fields` selection). */
-export interface ChartMapping { category?: string; x?: string; series?: string[]; target?: string }
+export interface ChartMapping { category?: string; x?: string; series?: string[]; target?: string; size?: string; offset?: string; levels?: string[] }
 /** One series of a combo chart: drawn as a clustered column or as a line with markers, against the primary (left) or secondary (right) value axis. */
 export interface ChartComboSeries { role: 'bar' | 'line'; axis: 'primary' | 'secondary' }
 
@@ -59,7 +60,9 @@ export type DataDiagnosticCode =
   | 'chart-mapping-adapted'
   | 'chart-highlight-unknown-name'
   | 'chart-highlight-adapted'
+  | 'chart-option-adapted'
   | 'chart-series-dropped'
+  | 'chart-stock-series'
   | 'chart-reference-axis-unavailable'
   | 'chart-reference-unsupported-type'
   | 'chart-bands-order'
@@ -123,6 +126,26 @@ export type ResolvedChartData =
        * in that row). The target is not a series: `columns` and `rows` hold the category and the plotted series only.
        */
       target?: { column: string; format?: string; values: (number | null)[] };
+      /**
+       * Bubble charts only (0.38): the size column `mapping.size` names (default: the last column of four or more), with its number format and
+       * each row's size (null: no bubble in that row). Like a bullet's target it is not a series: `columns` and `rows` hold the point names,
+       * the X column and the plotted series only. Absent: every bubble is drawn at one size.
+       */
+      size?: { column: string; format?: string; values: (number | null)[] };
+      /**
+       * Stacked area, column and bar charts only (0.38): the offset column `mapping.offset` names, with its number format and each row's
+       * value (null: a gap, which lifts nothing). It is the invisible first layer of the stack: `columns` and `rows` hold the visible
+       * series only, so palettes, highlights, legends and labels never see it, and `stackCategoryValues` takes its values as the base.
+       */
+      offset?: { column: string; format?: string; values: (number | null)[] };
+      /** 0.38: the error bars of the plotted series (`chart.errorBars`), resolved per row; absent when the chart draws none. */
+      errorBars?: ResolvedChartErrorBars[];
+      /**
+       * Sunburst charts only (0.38): the hierarchy below the category column (`mapping.levels`, default the text columns that follow it),
+       * from the inner rings outwards: each level's column name and its cells as authored, one per row. Like a bubble's size column the
+       * levels are not series: `columns` and `rows` hold the category (the innermost ring) and the value column only.
+       */
+      levels?: { columns: string[]; values: DataCellValue[][] };
       diagnostics: DataDiagnostic[];
     }
   | {
@@ -181,6 +204,30 @@ export function numberFormatError(format: unknown): string | undefined {
 }
 
 /**
+ * FR-20: the repair of a number format that a quote no longer reads: each quote that is not closed becomes `\"` and a backslash at the
+ * end becomes `\\`, so the pattern prints that character as it did before quotes were read (`0.0"` prints `12.0"` again). Undefined when
+ * the format has no such quote or backslash, or when the repaired pattern is still invalid.
+ */
+export function repairNumberFormatQuotes(format: unknown): string | undefined {
+  if (typeof format !== 'string' || !numberFormatError(format)) return undefined;
+  let out = '';
+  for (let index = 0; index < format.length; index++) {
+    const char = format[index]!;
+    if (char === '"') {
+      const end = format.indexOf('"', index + 1);
+      if (end < 0) { out += '\\"'; continue; }
+      out += format.slice(index, end + 1);
+      index = end;
+    } else if (char === '\\') {
+      if (index + 1 >= format.length) { out += '\\\\'; continue; }
+      out += format.slice(index, index + 2);
+      index++;
+    } else out += char;
+  }
+  return out !== format && !numberFormatError(out) ? out : undefined;
+}
+
+/**
  * Format a number with a NumberFormat; an absent or invalid format prints the General form (String(value)). LH-106: with `language`
  * the text is in that language's numbering system (see `formatVariableNumber`); without it, Latin.
  */
@@ -194,15 +241,14 @@ export function formatDataNumber(value: number, format?: string, language?: stri
 // ---------------------------------------------------------------------------------------------------------------
 // Excel number format codes
 
-interface FormatParts { prefix: string; integer: string; decimals: string; suffix: string }
+interface FormatParts { prefix: NumberPatternLiteral[]; integer: string; decimals: string; suffix: NumberPatternLiteral[] }
 
-/** Split a NumberFormat exactly as formatVariableNumber reads it. */
+/** Split a NumberFormat section exactly as formatVariableNumber reads it (FR-20, E5: quotes and backslash escapes read). */
 function formatParts(format: string): FormatParts | undefined {
-  const match = /^([^#0,.]*)((?:[#0,]*)(?:\.[#0]+)?)([\s\S]*)$/.exec(format);
-  const numeric = match?.[2] ?? '';
-  if (!match || !/[#0]/.test(numeric)) return undefined;
-  const [integer = '', decimals = ''] = numeric.split('.');
-  return { prefix: match[1] ?? '', integer, decimals, suffix: match[3] ?? '' };
+  const section = numberPatternSection(format);
+  if (!section) return undefined;
+  const [integer = '', decimals = ''] = section.numeric.split('.');
+  return { prefix: section.prefix, integer, decimals, suffix: section.suffix };
 }
 
 // Characters Excel displays as themselves without quotes. Everything else in literal text is quoted. '/' is not one of
@@ -210,7 +256,17 @@ function formatParts(format: string): FormatParts | undefined {
 // check opf#387). Excel's other special characters ('E+', '@', '*', '_', '?', '\', letters) are quoted too.
 const EXCEL_SAFE = new Set([...'$-+():!^&\'~{}<>= ']);
 
-function excelLiteral(text: string, percent: { used: boolean }): string {
+/** Literal runs in Excel form: text written as itself goes through excelLiteralText; quoted or escaped text stays quoted, so a '%' in it prints and does not scale. */
+function excelLiteral(literals: readonly NumberPatternLiteral[], percent: { used: boolean }): string {
+  return literals.map(literal => literal.quoted ? excelQuoted(literal.text) : excelLiteralText(literal.text, percent)).join('');
+}
+
+/** Text Excel prints as written: one quoted string, a quote inside it escaped with a backslash. */
+function excelQuoted(text: string): string {
+  return text.split('"').map(part => part ? `"${part}"` : '').join('\\"');
+}
+
+function excelLiteralText(text: string, percent: { used: boolean }): string {
   let out = '';
   let quoted = '';
   const flush = () => { if (quoted) { out += `"${quoted}"`; quoted = ''; } };
@@ -248,8 +304,8 @@ function excelInteger(integer: string): string {
 /** NumberFormat -> Excel format code ("General" when absent or invalid). Literal prefix/suffix text is quoted or escaped; placeholders are written '#' before '0' ("0#" -> "#0"). */
 export function toExcelNumberFormat(format?: string): string {
   if (format === undefined || format === '') return 'General';
-  const sections = format.split(';');
-  if (sections.length > 3) return 'General';
+  const sections = numberPatternSections(format);
+  if (!sections || sections.length > 3) return 'General';
   const codes = sections.map(excelSection);
   // Each section is a pattern of its own; Excel reads `positive;negative;zero` as OPF does, so the sections are joined as they are.
   return codes.includes(undefined) ? 'General' : codes.join(';');
@@ -344,17 +400,26 @@ function fromExcelSection(code: string): string | undefined {
   // '0' in the integer part and every '0' precedes every '#' in the decimals. Other orders ('0#', '0.#0') are not mapped.
   if (/0[#,]*#/.test(integer) || /#0/.test(match[2] ?? '')) return undefined;
   const percentTokens = tokens.filter(token => token.kind === 'percent').length;
-  const literalText = (list: ExcelToken[]) => list.map(token => token.kind === 'percent' ? '%' : token.kind === 'literal' ? token.text : '').join('');
+  // FR-20 (E5): literal text is written so the NumberFormat reads it back as text: a quote or backslash is escaped anywhere, and
+  // a placeholder character ('#', '0', ',', '.') or ';' before the numeric part too (it would otherwise read as a placeholder).
+  const literalText = (list: ExcelToken[], before: boolean) => list.map(token => token.kind === 'percent' ? '%' : token.kind === 'literal' ? opfLiteral(token.text, before) : '').join('');
   const quotedPercent = tokens.some(token => token.kind === 'literal' && token.quoted && token.text.includes('%'));
   // NumberFormat scales by 100 once when any '%' appears; Excel once per unquoted '%'.
   if (percentTokens > 1 || (percentTokens === 0 && quotedPercent)) return undefined;
-  const prefix = literalText(tokens.slice(0, first));
-  const suffix = literalText(tokens.slice(last + 1));
+  const prefix = literalText(tokens.slice(0, first), true);
+  const suffix = literalText(tokens.slice(last + 1), false);
   const format = `${prefix}${numeric}${suffix}`;
-  // The NumberFormat must read back as the same three parts (a prefix may not hold '#', '0', ',' or '.').
+  // The NumberFormat must read back as the same text around one numeric part, in one section.
   const parts = formatParts(format);
-  if (!parts || parts.prefix !== prefix || parts.suffix !== suffix || format.includes(';')) return undefined;
+  const printed = (list: ExcelToken[]) => list.map(token => token.kind === 'percent' ? '%' : token.kind === 'literal' ? token.text : '').join('');
+  if (!parts || numberPatternText(parts.prefix) !== printed(tokens.slice(0, first)) || numberPatternText(parts.suffix) !== printed(tokens.slice(last + 1)) || numberPatternSections(format)?.length !== 1) return undefined;
   return format;
+}
+
+/** Literal text in NumberFormat form: '"', '\\' and ';' escaped with a backslash, and before the numeric part '#', '0', ',' and '.' too. */
+function opfLiteral(text: string, before: boolean): string {
+  const special = before ? /["\\;#0,.]/g : /["\\;]/g;
+  return text.replace(special, char => `\\${char}`);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -748,6 +813,78 @@ export function resolveChartData(chart: unknown, document?: unknown, options: Da
     else if (found !== undefined && found === category) diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `the target column ${JSON.stringify(names[found])} is also the category column; no target is drawn` });
     else target = found;
   }
+  // 0.38: a bubble chart's size column (mapping.size; default the last column of four or more); on any other chart type it is ignored with a warning.
+  const bubble = record(chart) && chartOptionTarget(chart.type)?.bubble === true;
+  let size: number | undefined;
+  if (mapping?.size !== undefined) {
+    const path = at(mappingPath, 'size');
+    const found = known(mapping.size, path);
+    if (found !== undefined && !bubble) diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `a '${String(record(chart) ? chart.type : '')}' chart draws no bubbles; mapping.size is ignored (only a bubble chart sizes its points)` });
+    else if (found !== undefined && (found === category || found === x)) diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `the size column ${JSON.stringify(names[found])} is also the ${found === category ? 'category' : 'X'} column; every bubble is drawn at one size` });
+    else size = found;
+  } else if (bubble && !Array.isArray(mapping?.series) && names.length >= 4) {
+    const last = names.length - 1;
+    if (last !== category && last !== x) size = last;
+  }
+  // 0.38: a stacked chart's offset column (mapping.offset), the invisible first layer of the stack; on any other chart type it is ignored.
+  let offset: number | undefined;
+  if (mapping?.offset !== undefined) {
+    const path = at(mappingPath, 'offset');
+    const found = known(mapping.offset, path);
+    if (found !== undefined && !chartOffsetSupported(record(chart) ? chart.type : undefined)) diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `a '${String(record(chart) ? chart.type : '')}' chart has no stack to lift; mapping.offset is ignored (only a stacked-area, stacked-column or stacked-bar chart takes an offset)` });
+    else if (found !== undefined && found === category) diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `the offset column ${JSON.stringify(names[found])} is also the category column; the stack is not lifted` });
+    else offset = found;
+  }
+  // 0.38: a sunburst's hierarchy columns below the category (mapping.levels; default the text columns that directly follow it). On any other
+  // chart type mapping.levels is ignored with a warning.
+  const sunburst = record(chart) && chartOptionTarget(chart.type)?.kind === 'sunburst';
+  // A column whose filled cells are all text (and not numbers written as text): a sunburst level, never its value column.
+  const textColumn = (column: number): boolean => {
+    if (types[column] !== undefined) return types[column] === 'text';
+    const sourceIndex = selected ? selected[column]! : column;
+    let filled = 0;
+    for (const row of rows) {
+      const cell = Array.isArray(row) && sourceIndex < row.length ? row[sourceIndex] : null;
+      if (cell === null || cell === undefined || cell === '') continue;
+      if (typeof cell !== 'string' || chartNumber(cell) !== null || numberVariable(document, cell)) return false;
+      filled += 1;
+    }
+    return filled > 0;
+  };
+  const levelColumns: number[] = [];
+  if (mapping?.levels !== undefined) {
+    const path = at(mappingPath, 'levels');
+    if (!sunburst) diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `a '${String(record(chart) ? chart.type : '')}' chart draws no hierarchy; mapping.levels is ignored (only a sunburst chart has levels)` });
+    else if (Array.isArray(mapping.levels)) mapping.levels.forEach((name: unknown, index: number) => {
+      const found = known(name, at(path, index));
+      if (found === undefined) return;
+      if (found === category || levelColumns.includes(found)) diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path: at(path, index), message: `level ${JSON.stringify(name)} is ${found === category ? 'the category column, the innermost ring already' : 'listed twice; it is one ring'}` });
+      else levelColumns.push(found);
+    });
+  } else if (sunburst) {
+    // The value column stays: the inferred levels never take the last column.
+    for (let column = category + 1; column < names.length - 1 && textColumn(column); column += 1) levelColumns.push(column);
+  }
+  // 0.38: the columns that hold error bar amounts ({ column }) are not plotted. They are read only on a chart type that draws error bars.
+  const errorEntries = record(chart) && Array.isArray(chart.errorBars) && chartErrorBarsSupported(chart.type) ? chart.errorBars : [];
+  const amountColumns = new Map<number, string>();
+  const amountIndex = new Map<string, number | undefined>();
+  errorEntries.forEach((entry: unknown, index: number) => {
+    if (!record(entry)) return;
+    for (const side of ['plus', 'minus'] as const) {
+      const name = chartErrorAmountColumn(entry[side]);
+      if (name === undefined) continue;
+      const path = at(base, 'errorBars', index, side, 'column');
+      const found = known(name, path);
+      if (found !== undefined && (found === category || found === x)) {
+        diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `the error bar column ${JSON.stringify(name)} is also the ${found === category ? 'category' : 'X'} column; no bar is drawn on that side` });
+        amountIndex.set(`${index}.${side}`, undefined);
+        continue;
+      }
+      amountIndex.set(`${index}.${side}`, found);
+      if (found !== undefined) amountColumns.set(found, name);
+    }
+  });
   let series: number[];
   if (Array.isArray(mapping?.series)) {
     series = [];
@@ -763,13 +900,31 @@ export function resolveChartData(chart: unknown, document?: unknown, options: Da
         diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `series ${JSON.stringify(name)} is the target column; it is drawn as the target tick, not as a series` });
         return;
       }
+      if (found === size) {
+        diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `series ${JSON.stringify(name)} is the size column; it sizes the bubbles, not plotted as a series` });
+        return;
+      }
+      if (found === offset) {
+        diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `series ${JSON.stringify(name)} is the offset column; it lifts the stack invisibly, not plotted as a series` });
+        return;
+      }
+      if (amountColumns.has(found)) {
+        diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `series ${JSON.stringify(name)} holds error bar amounts; it is not plotted as a series` });
+        return;
+      }
+      if (levelColumns.includes(found)) {
+        diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `series ${JSON.stringify(name)} is a level of the hierarchy; it is drawn as a ring, not as a series` });
+        return;
+      }
       if (series.includes(found)) {
         diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `series ${JSON.stringify(name)} is listed twice; it is plotted once` });
         return;
       }
       series.push(found);
     });
-  } else series = names.map((_, index) => index).filter(index => index !== category && index !== x && index !== target);
+  } else series = names.map((_, index) => index).filter(index => index !== category && index !== x && index !== target && index !== size && index !== offset && !amountColumns.has(index) && !levelColumns.includes(index)
+    // A sunburst's text columns that mapping.levels leaves out are not its value column either.
+    && !(sunburst && textColumn(index)));
   // An X column needs at least one series beside it; otherwise it is plotted as the series against row numbers.
   if (x !== undefined && !series.length) {
     diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path: at(mappingPath, mapping?.x !== undefined ? 'x' : 'series'), message: `no series is left beside the X column ${JSON.stringify(names[x])}; it is plotted as the series against row numbers` });
@@ -819,6 +974,11 @@ export function resolveChartData(chart: unknown, document?: unknown, options: Da
       ...secondaryLines.map(() => ({ role: 'line' as const, axis: 'secondary' as const })),
     ];
   }
+  // 0.38: a stock chart draws one candlestick per period from four value columns, open, high, low and close in that order.
+  if (record(chart) && chartOptionTarget(chart.type)?.kind === 'stock' && series.length < 4) {
+    const mapped = Array.isArray(mapping?.series);
+    diagnostics.push({ code: 'chart-stock-series', severity: 'error', path: mapped ? at(mappingPath, 'series') : columnsPath, message: `a stock chart needs four value columns, open, high, low and close in that order; this chart ${mapped ? 'maps' : 'has'} ${series.length}${series.length ? ` (${series.map(index => JSON.stringify(names[index])).join(', ')})` : ''}, so no candlestick is drawn` });
+  }
   // An explicit reference is never dropped silently: a type without one value axis for every series is an error that names the property.
   if (record(chart) && Array.isArray(chart.referenceLines) && chart.referenceLines.length > 0 && typeof chart.type === 'string' && !CHART_REFERENCE_TYPES.has(chart.type))
     diagnostics.push({code:'chart-reference-unsupported-type',severity:'error',path:at(base,'referenceLines'),message:`referenceLines needs a chart with one value axis for every series (${[...CHART_REFERENCE_TYPES].join(', ')}); a '${chart.type}' chart has none. Remove referenceLines or change the chart type.`});
@@ -854,11 +1014,47 @@ export function resolveChartData(chart: unknown, document?: unknown, options: Da
       return number;
     });
   }
+  // 0.38: the bubble sizes, read as numbers like the series (a cell that is not a number is a gap and a warning: no bubble in that row).
+  let sizeValues: (number | null)[] | undefined;
+  if (size !== undefined) {
+    const sourceIndex = selected ? selected[size]! : size;
+    sizeValues = rows.map((row, rowIndex) => {
+      const cell = Array.isArray(row) && sourceIndex < row.length ? row[sourceIndex] : null;
+      const number = chartNumber(cell);
+      if (number === null && cell !== null && cell !== undefined && cell !== '' && !numberVariable(document, cell)) {
+        diagnostics.push({ code: 'chart-value-not-numeric', severity: 'warning', path: at(rowsPath, rowIndex, sourceIndex), message: `chart value ${JSON.stringify(cell)} is not a number; it is plotted as a gap. Write numbers as plain decimals (12, -3.5, 1e6) and put units, currency and percent in the column format` });
+      }
+      return number;
+    });
+  }
+  // 0.38: the offset values and the error bar amount columns, read as numbers like the series (a cell that is not a number is a gap and a warning).
+  const numbersOf = (column: number): (number | null)[] => {
+    const sourceIndex = selected ? selected[column]! : column;
+    return rows.map((row, rowIndex) => {
+      const cell = Array.isArray(row) && sourceIndex < row.length ? row[sourceIndex] : null;
+      const number = chartNumber(cell);
+      if (number === null && cell !== null && cell !== undefined && cell !== '' && !numberVariable(document, cell)) {
+        diagnostics.push({ code: 'chart-value-not-numeric', severity: 'warning', path: at(rowsPath, rowIndex, sourceIndex), message: `chart value ${JSON.stringify(cell)} is not a number; it is plotted as a gap. Write numbers as plain decimals (12, -3.5, 1e6) and put units, currency and percent in the column format` });
+      }
+      return number;
+    });
+  };
+  const offsetValues = offset !== undefined ? numbersOf(offset) : undefined;
+  const amountValues = new Map<number, (number | null)[]>([...amountColumns.keys()].map(column => [column, numbersOf(column)]));
+  const errorBars = resolveErrorBars(errorEntries, { chart, names, series, order, out, x, amountIndex, amountValues, known, base, diagnostics });
   // FA-14: chart.highlight names plotted series (columns) and category labels (row label values).
   const highlight = record(chart) && record(chart.highlight) ? chart.highlight : undefined;
   if (highlight) {
     const plotted = order.slice(order.length - series.length).map(index => names[index]!);
     const labels = lone ? undefined : new Set(out.map(row => (row[0] === null || row[0] === undefined ? '' : String(row[0]))));
+    // 0.38: a sunburst's categories are the labels of every ring.
+    if (labels) for (const column of levelColumns) {
+      const sourceIndex = selected ? selected[column]! : column;
+      for (const row of rows) {
+        const cell = Array.isArray(row) && sourceIndex < row.length ? row[sourceIndex] : null;
+        if (cell !== null && cell !== undefined && cell !== '') labels.add(String(cell));
+      }
+    }
     const listed = (value: unknown): unknown[] => Array.isArray(value) ? value : [];
     const highlightPath = at(base, 'highlight');
     listed(highlight.series).forEach((name, index) => {
@@ -875,6 +1071,10 @@ export function resolveChartData(chart: unknown, document?: unknown, options: Da
       diagnostics.push({ code: 'chart-highlight-unknown-name', severity: 'error', path: at(highlightPath, 'categories', index), message: `highlight names category ${JSON.stringify(name)}, which no row of the chart data has as its label${shown ? `; the labels are ${shown}${labels!.size > 12 ? ', ...' : ''}` : ''}` });
     });
   }
+  // FR-20: one color per category belongs to a chart of one series; with more, each series keeps its color (the engines ignore colorBy).
+  if (record(chart) && chart.colorBy === 'category' && series.length > 1 && chartOptionTarget(chart.type)?.kind === 'bar' && !chartOptionTarget(chart.type)?.stacked) {
+    diagnostics.push({ code: 'chart-option-adapted', severity: 'warning', path: at(base, 'colorBy'), message: `colorBy "category" colors the bars of a chart with one series; this chart plots ${series.length}, so each series keeps one color` });
+  }
   return {
     ok: true,
     columns: order.map(index => names[index]!),
@@ -886,8 +1086,80 @@ export function resolveChartData(chart: unknown, document?: unknown, options: Da
     ...(datasetId !== undefined ? { dataset: datasetId } : {}),
     ...(combo ? { combo } : {}),
     ...(target !== undefined && targetValues ? { target: { column: names[target]!, ...(formats[target] !== undefined ? { format: formats[target] } : {}), values: targetValues } } : {}),
+    ...(levelColumns.length ? { levels: { columns: levelColumns.map(index => names[index]!), values: levelColumns.map(column => {
+      const sourceIndex = selected ? selected[column]! : column;
+      return rows.map(row => {
+        const cell = Array.isArray(row) && sourceIndex < row.length ? row[sourceIndex] : null;
+        return (cell === undefined ? null : cell) as DataCellValue;
+      });
+    }) } } : {}),
+    ...(size !== undefined && sizeValues ? { size: { column: names[size]!, ...(formats[size] !== undefined ? { format: formats[size] } : {}), values: sizeValues } } : {}),
+    ...(offset !== undefined && offsetValues ? { offset: { column: names[offset]!, ...(formats[offset] !== undefined ? { format: formats[offset] } : {}), values: offsetValues } } : {}),
+    ...(errorBars.length ? { errorBars } : {}),
     diagnostics,
   };
+}
+
+/**
+ * 0.38: `chart.errorBars` against the resolved series: each entry's series (default the first plotted one), its direction (an X bar only on
+ * an XY chart) and each row's bar length on each side. An entry for a series and direction that already has bars is dropped with a warning
+ * (PowerPoint keeps one c:errBars per series and direction).
+ */
+function resolveErrorBars(entries: unknown[], context: {
+  chart: unknown; names: string[]; series: number[]; order: number[]; out: DataCellValue[][]; x: number | undefined;
+  amountIndex: Map<string, number | undefined>; amountValues: Map<number, (number | null)[]>;
+  known: (name: unknown, path: string) => number | undefined; base: string; diagnostics: DataDiagnostic[];
+}): ResolvedChartErrorBars[] {
+  const { chart, names, series, order, out, x, amountIndex, amountValues, known, base, diagnostics } = context;
+  const type = record(chart) ? chart.type : undefined;
+  const resolved: ResolvedChartErrorBars[] = [];
+  const first = order.length - series.length;
+  entries.forEach((entry, index) => {
+    if (!record(entry)) return;
+    const path = at(base, 'errorBars', index);
+    let column = series[0];
+    if (entry.series !== undefined) {
+      const found = known(entry.series, at(path, 'series'));
+      if (found === undefined) return;
+      if (!series.includes(found)) {
+        diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path: at(path, 'series'), message: `error bars name column ${JSON.stringify(names[found])}, which is not plotted as a series; no bars are drawn for it` });
+        return;
+      }
+      column = found;
+    }
+    if (column === undefined) return;
+    const position = series.indexOf(column);
+    const direction = chartErrorBarDirection(type, entry.direction);
+    if (resolved.some(bar => bar.series === position && bar.direction === direction)) {
+      diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `series ${JSON.stringify(names[column])} already has ${direction === 'x' ? 'X' : 'value'} error bars; this entry is ignored (one entry per series and direction)` });
+      return;
+    }
+    const plus = entry.plus === undefined ? 0 : chartErrorAmount(entry.plus);
+    const minus = entry.minus === undefined ? plus : chartErrorAmount(entry.minus);
+    if (plus === undefined || minus === undefined) return;
+    const startValues = out.map(row => {
+      const cell = direction === 'x' ? (x !== undefined ? row[1] : null) : row[first + position];
+      return typeof cell === 'number' && Number.isFinite(cell) ? cell : null;
+    });
+    // A bar in the X direction stands on a point only where the row has a value in this series too.
+    const values = direction === 'x' ? startValues.map((value, row) => typeof out[row]?.[first + position] === 'number' ? value : null) : startValues;
+    const lengths = (amount: typeof plus, side: 'plus' | 'minus') => {
+      // An absent minus side repeats the plus side's column.
+      const key = `${index}.${entry[side] === undefined && side === 'minus' ? 'plus' : side}`;
+      const amountColumn = amountIndex.has(key) ? amountIndex.get(key) : undefined;
+      if (chartErrorAmountColumn(amount) !== undefined && amountColumn === undefined) return values.map(() => null);
+      return chartErrorBarLengths(amount, values, amountColumn === undefined ? undefined : amountValues.get(amountColumn));
+    };
+    const plusValues = chartErrorAmountIsZero(plus) ? values.map(() => null) : lengths(plus, 'plus');
+    const minusValues = chartErrorAmountIsZero(minus) ? values.map(() => null) : lengths(minus, 'minus');
+    resolved.push({
+      index, series: position, column: names[column]!, direction, plus, minus, plusValues, minusValues,
+      endCap: entry.endCap !== false,
+      width: typeof entry.width === 'number' && Number.isFinite(entry.width) && entry.width > 0 ? entry.width : CHART_ERROR_BAR_WIDTH,
+      ...(entry.color !== undefined ? { color: entry.color } : {}),
+    });
+  });
+  return resolved;
 }
 
 // ---------------------------------------------------------------------------------------------------------------

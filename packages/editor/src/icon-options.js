@@ -16,8 +16,13 @@ const DECK_NAME = /^[a-z][a-z0-9-]*$/;
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 const refuse = (message, details) => fail("content-action-refused", message, details);
 
-/** What an `icon` can mark: a first-level list entry (`item`), a metric (`metric`) or a group of blocks (`group`). */
-export const ICON_TARGETS = Object.freeze(["item", "metric", "group"]);
+/**
+ * What an `icon` can mark: a first-level list entry (`item`), a metric (`metric`), a group of blocks (`group`) or, FR-16, a slide (`slide`:
+ * the mark at the top of its heading group).
+ */
+export const ICON_TARGETS = Object.freeze(["item", "metric", "group", "slide"]);
+/** FR-16: the selections that are a slide's heading group, whose mark is the slide's `icon`. */
+const HEADINGS = new Set(["title", "subtitle", "tag", "icon"]);
 
 // --- finding the target ---------------------------------------------------------------------------------------------------------
 
@@ -36,6 +41,8 @@ function targetAt(presentation, parts, length) {
   const explicit = before === "blocks" && INDEX.test(last ?? "");
   if (value.metric !== undefined && !Array.isArray(value.blocks) && (explicit || parts[length] === "metric")) return { target: "metric", path: [...at, "metric"].join(".") };
   if (explicit && Array.isArray(value.blocks) && length === parts.length) return { target: "group", path: at.join(".") };
+  // FR-16: the slide itself, or its tag, title or subtitle: the slide's heading mark.
+  if (length === 2 && (length === parts.length || (parts.length === 3 && HEADINGS.has(parts[2])))) return { target: "slide", path: at.join(".") };
   return undefined;
 }
 
@@ -61,7 +68,7 @@ export function iconTargetForSelection(presentation, selectedPath) {
 
 /**
  * The icon state of the target a path points at (a selection works, see `iconTargetForSelection`):
- * `{ target, path, icon, scalar, nested }`. `path` is the entry, the metric's own path or the group block; `icon` is the value written
+ * `{ target, path, icon, chip?, scalar, nested }`. `path` is the entry, the metric's own path or the group block; `icon` is the value written
  * (undefined when there is none); `scalar` is true when the entry is a bare string or run array or the metric a bare value (setting an
  * icon then makes it an object); `nested` is true for an entry below the first level, which icons never mark. Undefined when the path
  * has no icon of its own.
@@ -75,6 +82,8 @@ export function readIcon(presentation, path) {
     target: found.target,
     path: found.path,
     icon: object && typeof value.icon === "string" ? value.icon : undefined,
+    // FR-12: the target's own chip (its shape, fill, glyph color and size, or "none"), as written; the key is left out when it has none.
+    ...(object && (isObject(value.chip) || value.chip === "none") ? { chip: structuredClone(value.chip) } : {}),
     scalar: !object,
     nested: found.target === "item" && object && Number(value.level) > 0,
   };
@@ -93,7 +102,8 @@ function iconPatches(presentation, found, icon) {
     return [{ op: "test", path: pointer, value: structuredClone(value) }, { op: "replace", path: pointer, value: next }];
   }
   const at = opfPathToJsonPointer([...parts, "icon"]);
-  if (icon === null) return value.icon === undefined ? [] : [{ op: "remove", path: at }];
+  // FR-12: an entry's or metric's chip needs its icon (the schema's dependentRequired), so it goes with it.
+  if (icon === null) return value.icon === undefined ? [] : [{ op: "remove", path: at }, ...(found.target !== "group" && value.chip !== undefined ? [{ op: "remove", path: opfPathToJsonPointer([...parts, "chip"]) }] : [])];
   if (value.icon === icon) return [];
   return [{ op: value.icon === undefined ? "add" : "replace", path: at, value: icon }];
 }
@@ -134,7 +144,7 @@ function describe(found, extra) {
 
 function requireFound(presentation, path) {
   const found = readIcon(presentation, path);
-  if (!found) throw refuse("Choose a list entry, a metric or a group to give it an icon.", { path });
+  if (!found) throw refuse("Choose a list entry, a metric, a group or a slide's heading to give it an icon.", { path });
   return found;
 }
 
@@ -195,8 +205,43 @@ function deckIconsReady(editor) {
   const catalogs = mergeCatalogs(editor.catalogs);
   return ensureIcons(editor.presentation, { catalogs }).then(() => undefined, () => undefined);
 }
-/** Remove the icon of the entry, metric or group at `path` as one undoable step. */
+/** Remove the icon of the entry, metric or group at `path` as one undoable step (an entry's or metric's chip goes with it, FR-12). */
 export const removeIcon = (editor, path, meta = {}) => setIcon(editor, path, null, meta);
+
+/** FR-12: the chip shapes the picker offers: the default circle, a rounded square, a square and no chip (the glyph alone). */
+export const ICON_CHIP_SHAPES = Object.freeze([
+  { value: "ellipse", label: "Circle" },
+  { value: "roundRect", label: "Rounded square" },
+  { value: "rect", label: "Square" },
+  { value: "none", label: "No chip" },
+]);
+
+/**
+ * FR-12: set the `chip` of the entry, metric or group at `path` (its `shape`, `fill`, `color`, `size`, or "none"; the schema's IconChip)
+ * as one undoable step, or remove it with `null` or `{}`. Fields set to undefined are left out. An entry's or metric's chip draws behind its
+ * icon, so one without an icon is refused; so is any change after which the document would not validate.
+ */
+export function prepareIconChip(presentation, path, chip) {
+  const found = requireFound(presentation, path);
+  if (chip !== null && chip !== "none" && !isObject(chip)) throw fail("invalid-chip", "A chip is an object of shape, fill, color and size, or \"none\"; null removes it.", { chip });
+  const written = chip === null || chip === "none" ? chip : Object.fromEntries(Object.entries(chip).filter(([, value]) => value !== undefined));
+  const next = written === "none" || (written && Object.keys(written).length) ? written : null;
+  const parts = splitOpfPath(found.path), value = getValueAtPath(presentation, parts);
+  if (next !== null && found.target !== "group" && !(isObject(value) && value.icon !== undefined)) throw fail("chip-without-icon", "A chip draws behind an icon: give the entry or metric an icon first.", { path: found.path });
+  const at = opfPathToJsonPointer([...parts, "chip"]);
+  const patches = next === null ? (!isObject(value) || value.chip === undefined ? [] : [{ op: "remove", path: at }]) : JSON.stringify(value.chip) === JSON.stringify(next) ? [] : [{ op: value.chip === undefined ? "add" : "replace", path: at, value: next }];
+  const candidate = patches.length ? checkedDocument(presentation, patches, checkFormat(presentation)) : presentation;
+  return describe(found, { presentation: candidate, patches, chip: next });
+}
+
+/** FR-12: give the entry, metric or group at `path` the chip `chip` (`null` removes it) as one undoable step. */
+export function setIconChip(editor, path, chip, meta = {}) {
+  requireEditor(editor);
+  const prepared = prepareIconChip(editor.presentation, path, chip);
+  if (!prepared.changed) return { ...prepared, presentation: editor.presentation, patches: [], inversePatches: [], validation: editor.validation };
+  const change = editor.applyPatch(prepared.patches, { ...meta, source: meta.source ?? "icon-chip", path: prepared.path });
+  return { ...change, changed: true, lossless: true, loss: [], path: prepared.path, target: prepared.target, chip: prepared.chip };
+}
 
 // --- pasting an SVG into the deck's icons -----------------------------------------------------------------------------------------
 

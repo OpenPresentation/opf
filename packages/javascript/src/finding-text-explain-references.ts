@@ -20,6 +20,21 @@ export const REFERENCES_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Steps", items: [{ text: "Third step", start: 3 }] },
     { title: "Steps", numbering: "decimal", items: [{ text: "Third step", start: 3 }] },
   ),
+  "opf/anchor-ignored": ex(
+    "Remove `placement` to place the picture in its cell with `anchor`, or remove `anchor` to keep the bleed. `placement` takes the picture out of the cells. A shape block whose box fills its cell has no room to move: give it a `size` or an `aspectRatio`, or place its text up or down inside the shape with `verticalAlign`.",
+    { title: "Team", blocks: [{ image: { src: "https://example.com/team.jpg", alt: "The team" }, placement: { edge: "start" }, anchor: { y: "middle" } }, { text: "Ten people, three sites." }] },
+    { title: "Team", blocks: [{ image: { src: "https://example.com/team.jpg", alt: "The team" }, placement: { edge: "start" } }, { text: "Ten people, three sites." }] },
+  ),
+  "opf/distribute-ignored": ex(
+    "Remove `weights` (or use a column or a single row instead of a grid) so `distribute` can place the space the blocks do not need, or remove `distribute`.",
+    { title: "Steps", composition: { mode: "column", weights: [1, 2], distribute: "between" }, blocks: [{ text: "First step" }, { text: "Second step" }] },
+    { title: "Steps", composition: { mode: "column", distribute: "between" }, blocks: [{ text: "First step" }, { text: "Second step" }] },
+  ),
+  "opf/tracks-ignored": ex(
+    "Put each card's blocks in a group (a block with `blocks`) so shared tracks can line them up, or remove `tracks`.",
+    { title: "Plans", composition: { mode: "row", tracks: "shared" }, blocks: [{ text: "Starter" }, { text: "Team" }] },
+    { title: "Plans", composition: { mode: "row", tracks: "shared" }, blocks: [{ blocks: [{ text: "Starter" }, { text: "Two seats." }] }, { blocks: [{ text: "Team" }, { text: "Ten seats." }] }] },
+  ),
   "opf/slide-size-out-of-range": ex(
     "Use a custom `widthInches` and `heightInches` between 1 and 56, or a preset size.",
     { design: { dimensions: { widthInches: 0.5, heightInches: 60 } }, slides: [{ title: "Poster" }] },
@@ -46,7 +61,7 @@ export const REFERENCES_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { catalogs: { custom: { themes: { mine: { name: "Mine", background: { type: "theme", slot: "light1" } } } } }, slides: [{ title: "Welcome" }] },
   ),
   "opf/layout-template": ex(
-    "Correct the region list: 1 to 12 entries, a `direction` of `row` or `column`, numeric sizes above 0 (or `auto` only in a column), and at most three levels of splits.",
+    "Correct the region list: 1 to 12 entries, a `direction` of `row` or `column`, and numeric sizes above 0 (or `auto` only in a column). Region lists nest at most four levels: the record's own list is level 1, so splits nest at most three deep.",
     { catalogs: { custom: { layouts: { mine: { name: "Mine", direction: "row", regions: [{ name: "title" }, { name: "a", accepts: ["text"], size: "auto" }, { name: "b", accepts: ["text"] }] } } } }, slides: [{ title: "Welcome", layout: "mine" }] },
     { catalogs: { custom: { layouts: { mine: { name: "Mine", regions: [{ name: "title" }, { name: "a", accepts: ["text"], size: "auto" }, { name: "b", accepts: ["text"] }] } } } }, slides: [{ title: "Welcome", layout: "mine" }] },
   ),
@@ -64,6 +79,11 @@ export const REFERENCES_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     "Move the record to `catalogs.custom` (and drop the group prefix from its references), or use an id the catalog publishes.",
     { catalogs: { default: { source: "https://www.pptx.gallery", layouts: { "my-special": GALLERY_LAYOUT } } }, slides: [{ title: "Welcome", layout: "my-special" }] },
     { catalogs: { custom: { layouts: { "my-special": GALLERY_LAYOUT } } }, slides: [{ title: "Welcome", layout: "my-special" }] },
+  ),
+  "opf/chip-unused": ex(
+    "Add an `icon` to the entries, the metric or the group the chip should style, or remove the chip. A chip with no icon under it draws nothing.",
+    { catalogs: { custom: { iconSets: { brand: ICON_SET } } }, slides: [{ title: "Why us", blocks: [{ items: ["Rated first", "Ships daily"], chip: { shape: "roundRect" } }] }] },
+    { catalogs: { custom: { iconSets: { brand: ICON_SET } } }, slides: [{ title: "Why us", blocks: [{ items: [{ text: "Rated first", icon: "brand:star" }, "Ships daily"], chip: { shape: "roundRect" } }] }] },
   ),
   "opf/unused-reference": ex(
     "Cite the reference from a text, bullet or list item, or remove it. Nothing is drawn for a reference nobody cites.",

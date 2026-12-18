@@ -10,11 +10,13 @@ import type { Finding, FindingFix, JsonPatchOperation } from "./generated/types/
 import { isRecord, nearest, pointerOf, readAt, segmentsOf } from "./finding-text-util.js";
 import { starterValue } from "./finding-text.js";
 import { schemaAtPath, schemaVariants } from "./schema-navigation.js";
-import { REMOVED_DESIGN_KEYS } from "./design-hints.js";
+import { FLAT_TITLE_KEYS, REMOVED_DESIGN_KEYS } from "./design-hints.js";
+import { flatTitleHelp, flatTitleKeyOperations, flatTitleTarget, regionRuleOperations } from "./title-keys.js";
 import { cellsInReadingOrder, type GridCell, nearestGridCell } from "./grid-cells.js";
 import type { CatalogOptions } from "./catalog-refs.js";
 import { resolvesToValidRecord } from "./record-validity.js";
-import { LOOKS_LIKE_HOST_AND_PATH, renamedKeyAt, renamedKeyMessage, renamedScriptGroupValue, renamedValueMessage } from "./renamed-keys.js";
+import { LOOKS_LIKE_HOST_AND_PATH, renamedKeyAt, renamedKeyMessage, renamedScriptGroupValue, renamedSince, renamedValueMessage } from "./renamed-keys.js";
+import { resolveSlideDirection } from "./script-fonts.js";
 
 /** The most "Change to ..." fixes one enum finding carries. */
 const MAX_CHANGES = 5;
@@ -70,6 +72,9 @@ export function schemaFixes(finding: Finding, document: unknown): FindingFix[] {
       const allowed = Array.isArray(params.allowedValues) ? (params.allowedValues as unknown[]) : [];
       if (!allowed.length || readAt(document, segments) === undefined) return [];
       const current = readAt(document, segments);
+      // OPF 0.38: design.title.position has two values, top and start, which are arrangements, not spellings of each other: the message
+      // lists both and no value is offered for an unknown one (end, beside, middle).
+      if (segments.at(-1) === "position" && segments.at(-2) === "title") return [];
       // The near misses first (an alias such as middle to center, an edit distance of two), then the values in the order the schema lists them.
       const values = [...new Set([...nearest(current, allowed, MAX_CHANGES).close, ...allowed])].slice(0, MAX_CHANGES);
       return values.map((value) => patch(`change-to:${String(value)}`, `Change to ${String(value)}`, [{ op: "replace", path: finding.path, value }]));
@@ -181,6 +186,52 @@ function sourceRepair(finding: Finding, document: unknown, segments: string[]): 
   return { help, fixes: [patch("use-datasource", title, operations, true)] };
 }
 
+/** FR-15 (anchor): what replaced the one-direction `anchor` of a layout record, a split and a region (anchorRepair). */
+export const ANCHOR_HELP = "An anchor places an object and names its two directions: { \"x\": start | center | end | stretch, \"y\": top | middle | bottom | stretch } on a block, a group, a composition, a layout record, a split and a body region (a heading region takes { \"y\": top | middle | bottom }). It replaced the one-direction anchor there (\"middle\" is { \"y\": \"middle\" }). The text inside a shape, an overlay shape or a table cell is placed by verticalAlign instead.";
+/** FR-15: what replaced the one-direction `anchor` of a box that holds text (anchorRepair). */
+export const VERTICAL_ALIGN_HELP = "The text inside a shape, an overlay shape or a table cell sits up and down by verticalAlign: \"top\", \"middle\" or \"bottom\" (OPF 0.37 wrote it anchor). anchor places objects: on a shape block, anchor { x, y } places the shape in its cell.";
+/** FR-15: the word of the other direction written in an anchor, and the word that means it here (x is start | center | end, y is top | middle | bottom). */
+const ANCHOR_SYNONYMS: Readonly<Record<"x" | "y", Readonly<Record<string, string>>>> = Object.freeze({ x: Object.freeze({ middle: "center" }), y: Object.freeze({ center: "middle" }) });
+/**
+ * FR-15 (anchor): the repair of the released one-direction form and of the middle word of the other direction. The 0.37 `anchor` string
+ * is read by where it is written, and both fixes are safe and draw the same: on a box that holds text (a shape block, an overlay shape, a
+ * table cell's style) it placed the text, so it is written `verticalAlign` (`use-vertical-align`); on a layout record, a split or a
+ * region it placed the content, so it is `{ "y": value }` (`use-anchor-y`). `{ "y": "center" }` means middle and `{ "x": "middle" }`
+ * means center: the safe fixes `change-to:middle` and `change-to:center`.
+ */
+/**
+ * FR-15: whether the `anchor` at `segments` is on a box that holds text, where 0.37 wrote the text's place: an overlay shape
+ * (`slides/n/shapes/m`), a table cell's style, or a shape block (a `shape` without `image`, or a `path`).
+ */
+function holdsText(document: unknown, segments: readonly string[]): boolean {
+  if (segments.at(-3) === "shapes") return true;
+  if (segments.at(-2) === "style" && segments.includes("table")) return true;
+  const owner = readAt(document, segments.slice(0, -1));
+  return isRecord(owner) && ((owner.shape !== undefined && owner.image === undefined) || owner.path !== undefined);
+}
+function anchorRepair(finding: Finding, document: unknown, segments: string[]): KeyRepair | undefined {
+  const validation = finding.validation!, key = segments.at(-1), value = readAt(document, segments);
+  if (key === "anchor" && typeof value === "string" && ["top", "middle", "bottom"].includes(value) && holdsText(document, segments)) {
+    const parent = segments.slice(0, -1), owner = readAt(document, parent);
+    if (isRecord(owner) && Object.hasOwn(owner, "verticalAlign")) return { help: `${VERTICAL_ALIGN_HELP} This object has both: keep verticalAlign and remove anchor.`, dropSuggestions: true, exclusive: true, fixes: [] };
+    // A 0.37 record (a deck, or the document a 0.37 PowerPoint file stores, imported as written): the message names opf fix.
+    return { message: `The text's place is written verticalAlign "${value}" since OPF 0.38 (0.37 wrote anchor "${value}"); run opf fix, which rewrites it and draws the same.`, help: VERTICAL_ALIGN_HELP, dropSuggestions: true, exclusive: true, fixes: [patch("use-vertical-align", `Write verticalAlign ${value}`, [{ op: "move", from: finding.path, path: pointerOf([...parent, "verticalAlign"]) }], true)] };
+  }
+  if (key === "anchor" && validation.keyword === "type" && typeof value === "string" && ["top", "middle", "bottom"].includes(value))
+    return { message: `anchor is written { "y": "${value}" } since OPF 0.38 (0.37 wrote "${value}"); run opf fix, which rewrites it and draws the same.`, help: ANCHOR_HELP, dropSuggestions: true, exclusive: true, fixes: [patch("use-anchor-y", `Write anchor { y: ${value} }`, [{ op: "replace", path: finding.path, value: { y: value } }], true)] };
+  if ((key === "x" || key === "y") && segments.at(-2) === "anchor" && validation.keyword === "enum" && typeof value === "string") {
+    const synonym = ANCHOR_SYNONYMS[key][value];
+    if (synonym) return { help: `anchor.${key} is ${key === "x" ? "start | center | end | stretch (side to side)" : "top | middle | bottom | stretch (up and down)"}: "${value}" is written "${synonym}" here.`, dropSuggestions: true, exclusive: true, fixes: [patch(`change-to:${synonym}`, `Change to ${synonym}`, [{ op: "replace", path: finding.path, value: synonym }], true)] };
+  }
+  // FR-15 (the #1693 schema review): verticalAlign takes the anchor word for up and down; "center" is the side-to-side word, written "middle".
+  if (key === "verticalAlign" && validation.keyword === "enum" && value === "center")
+    return { help: `${VERTICAL_ALIGN_HELP} "center" is written "middle" here.`, dropSuggestions: true, exclusive: true, fixes: [patch("change-to:middle", 'Change to "middle"', [{ op: "replace", path: finding.path, value: "middle" }], true)] };
+  // Any other anchor on a cell or an overlay shape (an object, another word): their text goes by verticalAlign; no move into extensions.
+  if (key === "anchor" && validation.keyword === "additionalProperties" && (segments.at(-3) === "shapes" || (segments.at(-2) === "style" && segments.includes("table"))))
+    return { help: VERTICAL_ALIGN_HELP, dropSuggestions: true, exclusive: true, fixes: [] };
+  return undefined;
+}
+
 /** OPF 0.35: what replaced a layout region's `listColumns` (removedKeyRepair). */
 export const REMOVED_LIST_COLUMNS = "OPF 0.35 removed the region key listColumns. Delete it: a list of more than 6 entries flows into up to three columns in any region without an arrangement (or with the numbered one) when that sets it at least as large as one column; a list payload's own columns (1, 2, 3 or \"auto\") still chooses.";
 export interface KeyRepair {
@@ -194,27 +245,61 @@ export interface KeyRepair {
 }
 
 /**
- * OPF 0.37: a key or value that was renamed (renamed-keys.ts). An old key fails the closed schema as an unknown property: the finding says
- * what it became, and the safe fix `rename-key` moves it (none when the new key is already there: the author removes one). An old short
+ * OPF 0.37 and 0.38: a key or value that was renamed (renamed-keys.ts). An old key fails the closed schema as an unknown property: the finding
+ * says what it became, and the safe fix `rename-key` moves it (none when the new key is already there: the author removes one), writing the
+ * new value where the rename maps values (0.38's `emphasis` and `design.contentBox` to `surface`; none for a value with no new form). An old short
  * `scriptGroup` value (`ea`, `cs`) fails the enum: the safe fix `rename-value` writes the long name. A reference `link` that lacks its
  * scheme gets the fix `add-https`, which is not safe. `undefined` for any other finding.
  */
-export function renamedKeyRepair(finding: Finding, document: unknown): KeyRepair | undefined {
+export function renamedKeyRepair(finding: Finding, document: unknown, options?: CatalogOptions): KeyRepair | undefined {
   const validation = finding.validation;
   if (!validation || (finding.ruleId !== "opf/schema" && finding.ruleId !== "opf/catalog-record")) return undefined;
   const segments = segmentsOf(finding.path);
+  // FR-17: a slide takes align in its design; the slide's root keys hold no align (no move into extensions either).
+  if (validation.keyword === "additionalProperties" && segments.length === 3 && segments[0] === "slides" && segments[2] === "align" && /^\d+$/u.test(segments[1] ?? "")) {
+    const value = readAt(document, segments);
+    const shown = typeof value === "string" ? value : "center";
+    return {
+      help: `A slide takes align in its design: "design": { "align": "${shown}" }.`,
+      message: '"align" is not a slide key; a slide takes align in its design.',
+      dropSuggestions: true,
+      exclusive: true,
+      fixes: [],
+    };
+  }
   if (validation.keyword === "additionalProperties") {
     const rename = renamedKeyAt(segments);
     if (!rename) return undefined;
     const parent = segments.slice(0, -1), owner = readAt(document, parent);
     if (!isRecord(owner) || !Object.hasOwn(owner, rename.from)) return undefined;
     const both = Object.hasOwn(owner, rename.to);
-    const note = rename.note ? ` ${rename.note}` : "";
+    const note = rename.note ? ` ${rename.note}` : "", since = renamedSince(rename);
+    const old = owner[rename.from], value = rename.value ? rename.value(old, document, segments, options) : old;
     const help = both
-      ? `OPF 0.37 renamed "${rename.from}" to "${rename.to}".${note} This object has both: keep "${rename.to}" and remove "${rename.from}".`
-      : `OPF 0.37 renamed "${rename.from}" to "${rename.to}".${note} It draws the same; the fix renames it.`;
-    const fixes = both ? [] : [patch("rename-key", `Rename ${rename.from} to ${rename.to}`, [{ op: "move", from: finding.path, path: pointerOf([...parent, rename.to]) }], true)];
+      ? `OPF ${since} renamed "${rename.from}" to "${rename.to}".${note} This object has both: keep "${rename.to}" and remove "${rename.from}".`
+      : value === undefined ? `OPF ${since} renamed "${rename.from}" to "${rename.to}".${note} ${JSON.stringify(old)} has no new form: write "${rename.to}" yourself.`
+      : `OPF ${since} renamed "${rename.from}" to "${rename.to}".${note} It draws the same; the fix renames it.`;
+    const operations: JsonPatchOperation[] = rename.value
+      ? [{ op: "remove", path: finding.path }, { op: "add", path: pointerOf([...parent, rename.to]), value }]
+      : [{ op: "move", from: finding.path, path: pointerOf([...parent, rename.to]) }];
+    const fixes = both || value === undefined ? [] : [patch("rename-key", `Rename ${rename.from} to ${rename.to}${rename.value ? ` (${JSON.stringify(value)})` : ""}`, operations, true)];
     return { help, message: renamedKeyMessage(rename, both), dropSuggestions: true, exclusive: true, fixes };
+  }
+  // FR-17: align is logical (start, center, end). "left" and "right" are physical: in left-to-right text left is start and right is end,
+  // so the fix writes that (safe); in a right-to-left slide they swap, and the fix (not safe) writes the other one for the author to confirm.
+  if (validation.keyword === "enum" && segments.at(-1) === "align" && Array.isArray((validation.params as { allowedValues?: unknown }).allowedValues) && ((validation.params as { allowedValues: unknown[] }).allowedValues).includes("start")) {
+    const old = readAt(document, segments);
+    if (old !== "left" && old !== "right") return { help: `align takes the edge a paragraph starts on ("start"), "center" or the opposite edge ("end").`, fixes: [], message: `${typeof old === "string" ? `"${old}"` : "This"} is not an align value: use "start", "center" or "end".` };
+    const logical = old === "left" ? "start" : "end";
+    const slideIndex = segments[0] === "slides" && /^\d+$/u.test(segments[1] ?? "") ? Number(segments[1]) : undefined;
+    const ltr = resolveSlideDirection(document, slideIndex) === "ltr";
+    const written = ltr ? logical : logical === "start" ? "end" : "start";
+    return {
+      help: `align is logical: "start" is the edge a paragraph starts on and "end" the opposite edge, so "${old}" is "${logical}" in left-to-right text${ltr ? "; the fix writes it and the slide draws the same." : `. This slide reads right to left, where "${old}" is "${written}"; the fix writes "${written}" for you to confirm.`}`,
+      message: `"${old}" is not an align value: use "${logical}" (${old} in left-to-right text).`,
+      exclusive: true,
+      fixes: [patch("logical-align", `Write ${written}`, [{ op: "replace", path: finding.path, value: written }], ltr)],
+    };
   }
   if (validation.keyword === "enum" && segments.at(-1) === "scriptGroup") {
     const old = readAt(document, segments), long = renamedScriptGroupValue(old);
@@ -241,9 +326,11 @@ export function renamedKeyRepair(finding: Finding, document: unknown): KeyRepair
 export function removedKeyRepair(finding: Finding, document: unknown, options?: CatalogOptions): KeyRepair | undefined {
   const validation = finding.validation;
   if (!validation || (finding.ruleId !== "opf/schema" && finding.ruleId !== "opf/catalog-record")) return undefined;
-  const renamed = renamedKeyRepair(finding, document);
+  const renamed = renamedKeyRepair(finding, document, options);
   if (renamed) return renamed;
   const segments = segmentsOf(finding.path);
+  const anchored = anchorRepair(finding, document, segments);
+  if (anchored) return anchored;
   if (validation.keyword === "additionalProperties" && segments.length === 3 && segments[0] === "slides" && readAt(document, segments) !== undefined && nearestGridCell(segments[2]!) !== undefined) return cellKeyRepair(document, segments.slice(0, 2), segments[2]!, options);
   if (validation.keyword === "pattern" && finding.ruleId === "opf/schema" && segments.at(-1) === "datasource") {
     const repaired = datasourceStringRepair(finding, document, segments);
@@ -253,18 +340,42 @@ export function removedKeyRepair(finding: Finding, document: unknown, options?: 
     const repaired = sourceRepair(finding, document, segments);
     if (repaired) return repaired;
   }
-  const inRegion = segments.at(-3) === "regions";
-  // FR-18 (OPF 0.38): a heading region's rule is "above", "below", "none" or the object form; the boolean is gone.
-  if (inRegion && segments.at(-1) === "rule" && typeof readAt(document, segments) === "boolean") {
-    const value = readAt(document, segments) as boolean, next = value ? "above" : "none";
+  // OPF 0.38: a released flat title key (titleAlignment, titlePosition) in a deck, slide, theme or layout design moves into design.title.
+  const flat = segments.at(-1) ?? "";
+  if (validation.keyword === "additionalProperties" && segments.at(-2) === "design" && Object.hasOwn(FLAT_TITLE_KEYS, flat) && readAt(document, segments) !== undefined) {
+    const value = readAt(document, segments), target = flatTitleTarget(flat, value)!;
+    // Where a deck's or theme's value no longer reaches slides whose layout record sets the field, opf/design-precedence says so, and
+    // `fix` keeps it (the key marks the deck as written for 0.37) before this move.
+    return { help: flatTitleHelp(flat, value), exclusive: true, dropSuggestions: true, fixes: [patch("move-to-title", `Move to design.${target.object}.${target.field}`, flatTitleKeyOperations(document, segments), true)] };
+  }
+  // OPF 0.38: design.opener.title takes no position: the heading group's arrangement is design.title.position, on openers too.
+  const positionAt = flat === "position" ? segments : (validation.params as Record<string, unknown>)?.additionalProperty === "position" ? [...segments, "position"] : undefined;
+  if (validation.keyword === "additionalProperties" && positionAt && positionAt.at(-2) === "title" && positionAt.at(-3) === "opener" && positionAt.at(-4) === "design" && readAt(document, positionAt) !== undefined) {
+    const designAt = positionAt.slice(0, -3), value = readAt(document, positionAt), title = readAt(document, [...designAt, "title"]);
+    const free = !(isRecord(title) && title.position !== undefined);
+    const operations: JsonPatchOperation[] = [{ op: "remove", path: pointerOf(positionAt) }, isRecord(title) ? { op: "add", path: pointerOf([...designAt, "title", "position"]), value } : { op: "add", path: pointerOf([...designAt, "title"]), value: { position: value } }];
     return {
-      help: `OPF 0.38 replaced the title region's boolean rule: true is "above" (the short accent rule above the title, as before), false is "none". "below" draws it under the title, and the object form { "position", "length", "thickness", "color", "gap" } sets its measures. It draws the same.`,
-      message: `rule is "above", "below", "none" or { "position": ... }; OPF 0.38 writes ${value} as "${next}"`,
+      help: `design.opener.title takes no position: write it at design.title.position, which arranges the heading group beside the body (start) or above it (top) on every slide, openers included. For text alignment use align.`,
+      message: "design.opener.title takes no position; write it at design.title.position",
       exclusive: true,
       dropSuggestions: true,
-      fixes: [patch("rename-value", `Write ${next}`, [{ op: "replace", path: finding.path, value: next }], true)],
+      fixes: free ? [patch("move-to-title-position", "Move to design.title.position", operations, false, true)] : [],
     };
   }
+  // OPF 0.38: a title region's boolean rule (0.37) moves into its record's design.title.rule ("above" for true).
+  const ruleAt = segments.at(-1) === "rule" ? segments : (validation.params as Record<string, unknown>)?.additionalProperty === "rule" ? [...segments, "rule"] : undefined;
+  if (ruleAt && ruleAt.at(-3) === "regions" && typeof readAt(document, ruleAt) === "boolean") {
+    const recordAt = ruleAt.slice(0, ruleAt.indexOf("regions"));
+    const on = readAt(document, ruleAt) === true;
+    return {
+      help: `OPF 0.38 moved the title region's rule into the record's design.title.rule: true is "above" (the short accent rule above the title, drawn where the headings are the slide's message, as before), false is no rule. "below", "none" and the object form { "position", "length", "thickness", "color", "gap" } are new.`,
+      message: `the title region takes no rule since OPF 0.38; ${on ? 'write design.title.rule "above" in the record' : "remove it"}`,
+      exclusive: true,
+      dropSuggestions: true,
+      fixes: [patch("move-to-title", on ? "Move to design.title.rule" : "Remove rule", regionRuleOperations(document, ruleAt, recordAt), true)],
+    };
+  }
+  const inRegion = segments.at(-3) === "regions";
   if (validation.keyword === "additionalProperties" && inRegion && (segments.at(-1) === "sequence" || segments.at(-1) === "pyramidDirection")) {
     const parent = segments.slice(0, -1), region = readAt(document, parent), value = readAt(document, segments);
     if (!isRecord(region) || value === undefined) return undefined;
@@ -287,7 +398,7 @@ export function removedKeyRepair(finding: Finding, document: unknown, options?: 
   }
   // An embedded record copied before OPF 0.34 (a host's stale copy of a built-in layout) can still say left or right, which 0.34 renamed.
   const alignment = segments.at(-1);
-  if (validation.keyword === "enum" && finding.ruleId === "opf/catalog-record" && segments.at(-2) === "design" && (alignment === "titleAlignment" || alignment === "contentAlignment")) {
+  if (validation.keyword === "enum" && finding.ruleId === "opf/catalog-record" && (segments.at(-2) === "design" || segments.at(-3) === "design") && (alignment === "align" || (alignment === "align" && segments.at(-3) === "design"))) {
     const value = readAt(document, segments), next = value === "left" ? "start" : value === "right" ? "end" : undefined;
     if (next === undefined) return undefined;
     return { help: `OPF 0.34 renamed the alignment "${String(value)}" to "${next}" (the start and end of the reading direction; the left and right edges of a left-to-right deck).`, fixes: [patch(`change-to:${next}`, `Change to ${next}`, [{ op: "replace", path: finding.path, value: next }], true)] };

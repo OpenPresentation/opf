@@ -36,13 +36,17 @@ const slideText = resolvePresentation(deck({})).slides[0].design.colors.text;
 const expected = chartHighlightColors(surface, '#E5533D', slideText);
 
 // FR-07: a bullet chart highlights by category, as a bar chart.
-const HIGHLIGHTABLE = new Set(['bar', 'line', 'area', 'pie', 'doughnut', 'scatter', 'radar', 'bullet']);
+// 0.38: a sunburst highlights named segments (test/chart-stock-sunburst.mjs).
+const HIGHLIGHTABLE = new Set(['bar', 'line', 'area', 'pie', 'doughnut', 'scatter', 'radar', 'bullet', 'sunburst']);
+// 0.38: a stock chart needs its four value columns (open, high, low, close).
+const stockData = { columns: ['Week', 'Open', 'High', 'Low', 'Close'], rows: [['W1', 20, 24, 18, 23], ['W2', 23, 25, 19, 20], ['W3', 20, 27, 19, 26]] };
 
 // 1. Absent, and an unsupported or empty highlight, leave every chart byte-identical.
 for (const id of Object.keys(CHART_TYPES)) {
-  const plain = plainFor({ type: id });
+  const own = id === 'stock' ? { data: stockData } : {};
+  const plain = plainFor({ type: id, ...own });
   assert.doesNotMatch(plain, /highlight/, `${id}: no highlight paths in a plain chart`);
-  if (!HIGHLIGHTABLE.has(CHART_TYPES[id].kind)) assert.equal(toSvg(deck({ type: id, highlight: { series: ['North'], categories: ['Q2'] } }), 1, { trace: true }), plain, `${id}: a construct that cannot highlight draws as it always did`);
+  if (!HIGHLIGHTABLE.has(CHART_TYPES[id].kind)) assert.equal(toSvg(deck({ type: id, ...own, highlight: { series: ['North'], categories: ['Q2'] } }), 1, { trace: true }), plain, `${id}: a construct that cannot highlight draws as it always did`);
 }
 
 // 2. Column: series highlight. North is accent, South muted; the legend keys follow.
