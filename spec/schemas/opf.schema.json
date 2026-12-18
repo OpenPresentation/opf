@@ -5586,7 +5586,7 @@
       "type": "object",
       "additionalProperties": false,
       "anyOf": [{ "required": ["plus"] }, { "required": ["minus"] }],
-      "description": "The error bars of one series: how far each bar reaches on its plus side (up, or right along an XY chart's X axis) and its minus side, and how it is drawn. At least one of 'plus' and 'minus' is given, and an absent side takes the other side's amount: { \"plus\": 2 } and { \"minus\": 2 } both draw two units either way. A one-sided bar sets the other side to 0, always explicitly: { \"plus\": 2, \"minus\": 0 }.",
+      "description": "The error bars of one series: how far each bar reaches on its plus side (up, or right along an XY chart's X axis) and its minus side, and how it is drawn. At least one of 'plus' and 'minus' is given, and an absent side takes the other side's amount: { \"plus\": 2 } and { \"minus\": 2 } both draw two units either way. A one-sided bar sets the other side to 0, always explicitly: { \"plus\": 2, \"minus\": 0 }. A 0 with the other side absent draws nothing: { \"plus\": 0 } alone takes 0 for the minus side too.",
       "properties": {
         "series": {
           "type": "string",
@@ -5621,14 +5621,14 @@
       "examples": [{ "plus": { "column": "Margin" }, "stroke": { "width": 3 } }, { "plus": 4, "minus": 0 }, { "series": "Share", "axis": "x", "plus": 0, "minus": { "percent": 100 }, "endCap": false }]
     },
     "ChartErrorAmount": {
-      "description": "How far an error bar reaches from its point: a fixed amount in the axis' units, a percent of each point's value (0 to 100; of its X value for a bar along the X axis), or each row's amount from a data column. The column named in { \"column\": ... } is not plotted as a series (it is left out of the default series; naming it in 'mapping.series' drops it there with a 'chart-mapping-adapted' warning). A name that is not a column is a 'chart-mapping-unknown-column' error; a cell that is not a number draws no bar on that side in its row.",
+      "description": "How far an error bar reaches from its point: a fixed amount in the axis' units, a percent of each point's value (10 is ten percent; of its X value for a bar along the X axis), or each row's amount from a data column. The column named in { \"column\": ... } is not plotted as a series (it is left out of the default series; naming it in 'mapping.series' drops it there with a 'chart-mapping-adapted' warning). A name that is not a column is a 'chart-mapping-unknown-column' error; a cell that is not a number draws no bar on that side in its row.",
       "oneOf": [
         { "type": "number", "minimum": 0, "description": "A fixed amount, in the units of the axis the bar runs along." },
         {
           "type": "object",
           "additionalProperties": false,
           "required": ["percent"],
-          "properties": { "percent": { "type": "number", "minimum": 0, "description": "A percent of each point's value (of its X value for a bar along the X axis), on the 0 to 100 scale: 10 is ten percent (not 0.1), and 100 reaches zero." } }
+          "properties": { "percent": { "type": "number", "minimum": 0, "description": "A percent of each point's value (of its X value for a bar along the X axis), written as a percent number: 10 is ten percent (not 0.1). On the minus side 100 reaches zero; the plus side may exceed 100." } }
         },
         {
           "type": "object",
@@ -5698,6 +5698,7 @@
       "type": "object",
       "additionalProperties": false,
       "description": "Data label settings. A label shows the selected content parts in the fixed order category, value, percent, joined by the separator.",
+      "examples": [{ "content": ["category"], "marks": "highlighted" }],
       "properties": {
         "content": {
           "type": "array",
@@ -5709,7 +5710,7 @@
         "position": {
           "type": "string",
           "enum": ["auto", "center", "inside-end", "inside-base", "outside-end", "above", "below", "left", "right"],
-          "description": "Where a label sits relative to its mark. 'auto' (the default) is the type's default: outside-end for clustered columns and bars, pie slices and the histogram, pareto and waterfall constructs; center for stacked columns and bars; above for line points and the points of the XY charts (scatter, scatter-straight-lines, scatter-straight-lines-with-markers, bubble). Clustered columns and bars and the histogram, pareto and waterfall constructs take center, inside-end, inside-base and outside-end; stacked columns and bars take center, inside-end and inside-base; pie takes center, inside-end and outside-end; line and XY points take above, below, left, right and center. Area, doughnut and radar charts and the funnel, treemap and sunburst constructs take only 'auto' (stock charts and the box-and-whisker and world constructs have no data labels). A combo chart places the labels of its column series like clustered columns and those of its line series like line points; a position only one part takes applies to that part, and the other part keeps its default (outside-end, above). An unsupported position falls back to 'auto' with a 'chart-option-adapted' diagnostic."
+          "description": "Where a label sits relative to its mark. 'auto' (the default) is the type's default: outside-end for clustered columns and bars, pie slices and the histogram, pareto and waterfall constructs; center for stacked columns and bars; above for line points and the points of the XY charts (scatter, scatter-straight-lines, scatter-straight-lines-with-markers, bubble). Clustered columns and bars and the histogram, pareto and waterfall constructs take center, inside-end, inside-base and outside-end; stacked columns and bars take center, inside-end and inside-base; pie takes center, inside-end and outside-end; line and XY points take above, below, left, right and center. Area, doughnut and radar charts and the funnel, treemap and sunburst constructs take only 'auto' (stock charts and the box-and-whisker and world constructs have no data labels). A combo chart places the labels of its column series like clustered columns and those of its line series like line points; a position only one part takes applies to that part, and the other part keeps its default (outside-end, above). An unsupported position falls back to 'auto' with a 'chart-option-adapted' warning."
         },
         "separator": {
           "type": "string",
@@ -5720,7 +5721,7 @@
           "type": "string",
           "enum": ["all", "highlighted"],
           "default": "all",
-          "description": "Which marks carry a label. 'all' (the default): every mark that has a value. 'highlighted': only the marks the chart's 'highlight' names (by series or by category), with this object's content, position and separator, for a chart that names the few points its story is about. Supported on the XY charts (scatter, scatter-straight-lines, scatter-straight-lines-with-markers, bubble). On any other chart type, and on a chart whose 'highlight' is absent or names no series or category, every mark is labeled, with a 'chart-option-adapted' warning. dataLabels true is the same as { \"marks\": \"all\" }, and dataLabels false draws no labels.",
+          "description": "Which marks carry a label. 'all' (the default): every mark that has a value. 'highlighted': only the marks the chart's 'highlight' names (by series or by category), with this object's content, position and separator. The content default stays ['value']: to name the points instead, set 'content' to ['category']. On bubble, scatter-straight-lines and scatter-straight-lines-with-markers charts a highlighted mark's label is drawn in the highlight color. Supported on the XY charts (scatter, scatter-straight-lines, scatter-straight-lines-with-markers, bubble). On any other chart type, and on a chart whose 'highlight' is absent or names no series or category, every mark is labeled, with a 'chart-option-adapted' warning. dataLabels true is the same as { \"marks\": \"all\" }, and dataLabels false draws no labels.",
           "examples": ["highlighted"]
         }
       }
@@ -6270,7 +6271,7 @@
         },
         "size": {
           "type": "string",
-          "description": "Bubble charts: the column that holds each point's size, drawn as the bubble's area. Default: when neither 'size' nor 'series' is given and the data has four or more columns, the last column (point name, X, then the Y series, then the size). In every other case no column sizes the bubbles, and every bubble is drawn at one size with a 'chart-mapping-adapted' warning: with three columns (PowerPoint's X, Y and size layout reads here as point name, X and Y: put a point name column first, or name the size), and with 'series' given and no 'size'. As the default is the last column, data of two Y series and no size column (point name, X, Y1, Y2) sizes the bubbles by Y2: list both in 'series' to plot them (the bubbles are then drawn at one size, with that warning). A size that is zero or negative draws no bubble and no label in that row, in the preview and in PowerPoint (the export writes the value and c:showNegBubbles 0), and a cell that is not a number does the same with a 'chart-value-not-numeric' warning. The size column is never plotted as a series. An unknown name is a 'chart-mapping-unknown-column' error; a size column that is also the category or X column is a 'chart-mapping-adapted' warning (every bubble at one size); on other chart types 'size' is ignored with a 'chart-mapping-adapted' warning.",
+          "description": "Bubble charts: the column that holds each point's size, drawn as the bubble's area; it is never plotted as a series. Default: the last column, when the data has four or more columns and neither 'size' nor 'series' is given (point name, X, the Y series, then the size). Caution: data of two Y series and no size column (point name, X, Y1, Y2) therefore sizes the bubbles by Y2 with no warning, as it cannot be told from (point name, X, Y, size); list both Y columns in 'series' to plot them. In every other case no column sizes the bubbles and every bubble is drawn at one size with a 'chart-mapping-adapted' warning: three columns (PowerPoint's X, Y and size layout reads here as point name, X and Y; put a point name column first, or name the size), 'series' given without 'size', or a size column that is also the category or X column. A size that is zero or negative draws no bubble and no label in that row, in the preview and in PowerPoint, and a cell that is not a number does the same with a 'chart-value-not-numeric' warning. An unknown name is a 'chart-mapping-unknown-column' error; on other chart types 'size' is ignored with a 'chart-mapping-adapted' warning.",
           "examples": ["Population"]
         },
         "offset": {

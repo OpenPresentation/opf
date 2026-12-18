@@ -1705,7 +1705,7 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: The error bars of one series: how far each bar reaches on its plus side (up, or right along an XY chart's X axis) and its minus side, and how it is drawn. At least one of 'plus' and 'minus' is given, and an absent side takes the other side's amount: { "plus": 2 } and { "minus": 2 } both draw two units either way. A one-sided bar sets the other side to 0, always explicitly: { "plus": 2, "minus": 0 }.
+- Purpose: The error bars of one series: how far each bar reaches on its plus side (up, or right along an XY chart's X axis) and its minus side, and how it is drawn. At least one of 'plus' and 'minus' is given, and an absent side takes the other side's amount: { "plus": 2 } and { "minus": 2 } both draw two units either way. A one-sided bar sets the other side to 0, always explicitly: { "plus": 2, "minus": 0 }. A 0 with the other side absent draws nothing: { "plus": 0 } alone takes 0 for the minus side too.
 - Conditional requirement: `plus` or `minus`
 
 | Field | Required | Type | Notes |
@@ -1722,7 +1722,7 @@ _No named properties._
 
 - Type: `oneOf:number / object / object`
 - Required fields: none
-- Purpose: How far an error bar reaches from its point: a fixed amount in the axis' units, a percent of each point's value (0 to 100; of its X value for a bar along the X axis), or each row's amount from a data column. The column named in { "column": ... } is not plotted as a series (it is left out of the default series; naming it in 'mapping.series' drops it there with a 'chart-mapping-adapted' warning). A name that is not a column is a 'chart-mapping-unknown-column' error; a cell that is not a number...
+- Purpose: How far an error bar reaches from its point: a fixed amount in the axis' units, a percent of each point's value (10 is ten percent; of its X value for a bar along the X axis), or each row's amount from a data column. The column named in { "column": ... } is not plotted as a series (it is left out of the default series; naming it in 'mapping.series' drops it there with a 'chart-mapping-adapted' warning). A name that is not a column is a 'chart-mapping-unknown-column' error; a cell that is not...
 
 _No named properties._
 
@@ -1766,7 +1766,7 @@ _No named properties._
 | `content` | no | `array<enum:value \| percent \| category>` | Which parts a label shows. Defaults to ['value']. 'percent' is the share of the total and exists only on pie and doughnut charts. 'category' is the row's category: its name on most types; the X value on a plain scatte... |
 | `position` | no | `enum:auto \| center \| inside-end \| inside-base \| outside-end \| above \| below \| left \| right` | Where a label sits relative to its mark. 'auto' (the default) is the type's default: outside-end for clustered columns and bars, pie slices and the histogram, pareto and waterfall constructs; center for stacked column... |
 | `separator` | no | `string` | Text between the parts of a label that shows more than one. Defaults to ', '. |
-| `marks` | no | `enum:all \| highlighted` | Which marks carry a label. 'all' (the default): every mark that has a value. 'highlighted': only the marks the chart's 'highlight' names (by series or by category), with this object's content, position and separator,... |
+| `marks` | no | `enum:all \| highlighted` | Which marks carry a label. 'all' (the default): every mark that has a value. 'highlighted': only the marks the chart's 'highlight' names (by series or by category), with this object's content, position and separator.... |
 
 
 ### Table
@@ -2099,7 +2099,7 @@ _No named properties._
 | `x` | no | `string` | The X column of an XY chart (scatter, scatter-straight-lines, scatter-straight-lines-with-markers, bubble). Default: the second column (the first, when the category is the second column), and only when there are three... |
 | `series` | no | `array<string>` | The plotted columns, in order. Default: every column that is not the category or the X column, nor a column another key takes: a bullet's target, a bubble's size (see 'size': its default applies only when 'series' is... |
 | `target` | no | `string` | Bullet charts: the column that holds each category's target, drawn as a tick across the bar. An unknown name is a 'chart-mapping-unknown-column' error. On other chart types it is ignored with a 'chart-mapping-adapted'... |
-| `size` | no | `string` | Bubble charts: the column that holds each point's size, drawn as the bubble's area. Default: when neither 'size' nor 'series' is given and the data has four or more columns, the last column (point name, X, then the Y... |
+| `size` | no | `string` | Bubble charts: the column that holds each point's size, drawn as the bubble's area; it is never plotted as a series. Default: the last column, when the data has four or more columns and neither 'size' nor 'series' is... |
 | `offset` | no | `string` | Stacked area, stacked column and stacked bar charts: the column that lifts the stack. It is the first layer of the stack and is drawn invisible (no fill, no line, no label, no legend entry, no highlight, and it takes... |
 | `levels` | no | `array<string>` | Sunburst charts only (a treemap has no levels): the hierarchy columns below the category column, in order from the inner rings outwards. The category column is the innermost ring and each level one ring further out; a... |
 
