@@ -81,10 +81,10 @@ test('the drawing is in pele\'s SVG dialect: CSS variables, node and label class
   assert.equal(count(chord, /class="pele-chord-ribbon"/g), 5, 'one ribbon per pair');
   assert.match(chord, /data-id="Alpha-&gt;Beta" data-from="Alpha" data-to="Beta" d="M[^"]+Q0,0 [^"]+Z" fill="var\(--pele-series-1\)"/, 'a ribbon in its source\'s series color, through the center');
   assert.equal(count(lay('chord\nA,B,2\nB,A,3').svg, /class="pele-chord-ribbon"/g), 1, 'both directions of a pair are one ribbon');
-  const pack = lay(SOURCES.circlepack).svg;
-  assert.equal(count(pack, /pele-circlepack-leaf/g), 5);
-  assert.equal(count(pack, /pele-circlepack-group/g), 3, 'Fruit, Vegetables and Roots');
-  assert.match(pack, /fill="contrast-color\(var\(--pele-series-1\)\)">Apples<\/text>/, 'a leaf label in the text color its fill needs');
+  const circles = lay(SOURCES.circlepack).svg;
+  assert.equal(count(circles, /pele-circlepack-leaf/g), 5);
+  assert.equal(count(circles, /pele-circlepack-group/g), 3, 'Fruit, Vegetables and Roots');
+  assert.match(circles, /fill="contrast-color\(var\(--pele-series-1\)\)">Apples<\/text>/, 'a leaf label in the text color its fill needs');
   const arc = lay(SOURCES.arc).svg;
   assert.deepEqual([...arc.matchAll(/class="pele-node pele-arc-node" data-id="([^"]+)"/g)].map(match => match[1]), ['North', 'East', 'South', 'West'], 'the nodes line orders the nodes');
   assert.equal(count(arc, /class="pele-arc-link"/g), 4);
