@@ -112,6 +112,7 @@ const HELP: Record<string, string> = {
 	"data-provenance-omitted": "Nothing needs to change for the values, which export and import as native data; only the dataset references, mapping and formats were not stored, because the record exceeds the tag limit. Make the data smaller to keep them, or keep the OPF source as the master copy.",
 	"document-provenance-omitted": "The field the message names was not stored for import (the message says why), so a reimport keeps the values the PPTX shows instead. Keep the OPF source as the master copy if that field matters.",
 	"media-provenance-omitted": "The OPF video value was not stored in the PPTX (the message says why), so a reimport keeps the current native link and caption instead. Keep the OPF source as the master copy if the video value matters.",
+	"map-chart-renderer-unavailable": "Writing a map chart as shapes needs the optional peer @openpresentation/opf-render; install it (npm install @openpresentation/opf-render) and export again.",
 	"smartart-renderer-unavailable": "The SmartArt fallback picture needs the optional peer @openpresentation/opf-render; install it (npm install @openpresentation/opf-render) and export again.",
 
 	// opf-pptx: import findings.
