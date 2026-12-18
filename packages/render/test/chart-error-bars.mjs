@@ -28,7 +28,8 @@ const dots = { columns: ['Team', 'Score', 'Spread'], rows: [['North', 62, 4], ['
   const gray = chartErrorBarColor(design.backgroundColor ?? design.colors.background, design.colors.text).hex;
   assert.ok(lines.every((mark) => mark.stroke.toLowerCase() === gray.toLowerCase()), 'the default color is the designer gray');
   assert.ok(lines.every((mark) => mark['stroke-linecap'] === 'round'), 'round ends');
-  close(n(lines[0]['stroke-width']), 1.5 * 4 / 3, 'the default width is 1.5pt');
+  close(n(lines[0]['stroke-width']), 2, 'the default width is 2 reference pixels (1.5pt on a 7.5in short edge)');
+  assert.ok(lines.every((mark) => mark['stroke-dasharray'] === undefined), 'solid by default');
   // Each side is as long as the row's Spread: North's 4 against South's 6.
   const sides = lines.filter((mark) => mark.x1 === mark.x2);
   const caps = lines.filter((mark) => mark.y1 === mark.y2);
@@ -45,7 +46,7 @@ const dots = { columns: ['Team', 'Score', 'Spread'], rows: [['North', 62, 4], ['
 // 2. Lollipop: a scatter of values against positions, X-direction minus 100%, no end caps. Each bar runs from the point to x = 0.
 {
   const data = { columns: ['Item', 'Value', 'Position'], rows: [['Tea', 40, 1], ['Coffee', 25, 2], ['Juice', 60, 3]] };
-  const svg = render({ type: 'scatter', data, mapping: { x: 'Value', series: ['Position'] }, errorBars: [{ direction: 'x', plus: 0, minus: { percent: 100 }, endCap: false }] });
+  const svg = render({ type: 'scatter', data, mapping: { x: 'Value', series: ['Position'] }, errorBars: [{ axis: 'x', plus: 0, minus: { percent: 100 }, endCap: false }] });
   const lines = errorLines(svg);
   assert.equal(lines.length, 3, 'one horizontal stick per point, no caps');
   assert.ok(lines.every((mark) => mark.y1 === mark.y2), 'the sticks are horizontal');
@@ -58,11 +59,16 @@ const dots = { columns: ['Team', 'Score', 'Spread'], rows: [['North', 62, 4], ['
 // 3. Column with a percent amount and a fixed one-sided bar; the axis holds the bar ends; an authored color is drawn as written.
 {
   const data = { columns: ['Quarter', 'Sales'], rows: [['Q1', 100], ['Q2', 80]] };
-  const svg = render({ type: 'column', data, errorBars: [{ plus: { percent: 10 }, minus: 0, color: '#C00000', width: 2 }] });
+  const svg = render({ type: 'column', data, errorBars: [{ plus: { percent: 10 }, minus: 0, stroke: { color: '#C00000', width: 3, dash: 'dash' } }] });
   const lines = errorLines(svg);
   assert.equal(lines.length, 4, 'one side and one cap per column');
   assert.ok(lines.every((mark) => mark.stroke.toLowerCase() === '#c00000'), 'the authored color');
-  close(n(lines[0]['stroke-width']), 2 * 4 / 3, 'the authored width');
+  close(n(lines[0]['stroke-width']), 3, 'the authored width, in reference pixels');
+  assert.ok(lines.every((mark) => typeof mark['stroke-dasharray'] === 'string' && mark['stroke-dasharray'].length > 0), 'the authored dash');
+  // stroke 'none' draws no error bars; an absent minus takes the plus amount (a symmetric bar: two sides per row).
+  assert.equal(errorLines(render({ type: 'column', data, errorBars: [{ plus: 1, stroke: 'none' }] })).length, 0, "stroke 'none' draws nothing");
+  const symmetric = errorLines(render({ type: 'column', data, errorBars: [{ minus: { percent: 10 } }] }));
+  assert.equal(symmetric.length, errorLines(render({ type: 'column', data, errorBars: [{ plus: { percent: 10 }, minus: { percent: 10 } }] })).length, 'an absent plus takes the minus amount');
   const sides = lines.filter((mark) => mark.x1 === mark.x2);
   const bars = rowMarks(svg, 'rect');
   const height = (rect) => n(rect.height);
