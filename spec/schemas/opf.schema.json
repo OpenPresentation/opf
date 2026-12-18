@@ -5861,6 +5861,20 @@
           "description": "Text alternative for the table: what it shows (the point and the key numbers), not 'a table'. The preview exposes it as the table's accessible name (role group with aria-label; the cells stay readable) and the PowerPoint export writes it as the table frame's alternative text (descr); import reads it back. An empty string hides a purely decorative table, with the same meaning as an empty Asset alt. The alt is a summary read before the cells, which stay readable, so it is most useful for a large or dense table; validate does not require one and does not report a missing one.",
           "examples": ["North America grew 46% to $18.1M in Q4, ahead of EMEA at 40%."]
         },
+        "rowHeight": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "The height of every row, the header row included, in reference pixels (the unit of a cell's padding). Absent: a row is as tall as its text needs, and at least the default row. A row whose text and padding need more than 'rowHeight' is taller, so no text is cut off. In PowerPoint it is the row's own height (a:tr h).",
+          "examples": [40]
+        },
+        "columnWidth": {
+          "oneOf": [
+            { "type": "number", "exclusiveMinimum": 0 },
+            { "type": "array", "minItems": 1, "items": { "oneOf": [{ "type": "number", "exclusiveMinimum": 0 }, { "type": "null" }] } }
+          ],
+          "description": "The width of the columns in reference pixels: one number for every column, or a list with one entry per column in order, where null (or a missing entry at the end) leaves that column to be sized from its content. Absent: every column is sized from its content and the table fills the width of its region. When every column has a width the table is as wide as their total, and it is scaled down when that is more than its region. With 'rowHeight' it draws a grid of equal cells. In PowerPoint the widths are the table's own columns (a:gridCol w).",
+          "examples": [40, [240, 80, 80], [null, 120]]
+        },
         "highlight": {
           "type": "object",
           "additionalProperties": false,

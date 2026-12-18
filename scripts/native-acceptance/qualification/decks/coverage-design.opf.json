@@ -1512,6 +1512,804 @@
           }
         }
       ]
+    },
+    {
+      "id": "table-sizes",
+      "title": "Table row height and column width",
+      "blocks": [
+        {
+          "table": {
+            "alt": "A grid of 25 cells, 9 of them filled",
+            "rowHeight": 44,
+            "columnWidth": 44,
+            "rows": [
+              [
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "accent1",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "right": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "left": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "right": 0,
+                      "bottom": 0,
+                      "left": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "accent1",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "right": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "left": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "right": 0,
+                      "bottom": 0,
+                      "left": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "accent1",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "right": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "left": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "right": 0,
+                      "bottom": 0,
+                      "left": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "accent1",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "right": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "left": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "right": 0,
+                      "bottom": 0,
+                      "left": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "accent1",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "right": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "left": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "right": 0,
+                      "bottom": 0,
+                      "left": 0
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "accent1",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "right": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "left": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "right": 0,
+                      "bottom": 0,
+                      "left": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "accent1",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "right": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "left": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "right": 0,
+                      "bottom": 0,
+                      "left": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "accent1",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "right": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "left": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "right": 0,
+                      "bottom": 0,
+                      "left": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "accent1",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "right": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "left": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "right": 0,
+                      "bottom": 0,
+                      "left": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "light2",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "right": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "left": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "right": 0,
+                      "bottom": 0,
+                      "left": 0
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "light2",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "right": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "left": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "right": 0,
+                      "bottom": 0,
+                      "left": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "light2",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "right": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "left": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "right": 0,
+                      "bottom": 0,
+                      "left": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "light2",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "right": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "left": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "right": 0,
+                      "bottom": 0,
+                      "left": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "light2",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "right": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "left": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "right": 0,
+                      "bottom": 0,
+                      "left": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "light2",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "right": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "left": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "right": 0,
+                      "bottom": 0,
+                      "left": 0
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "light2",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "right": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "left": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "right": 0,
+                      "bottom": 0,
+                      "left": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "light2",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "right": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "left": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "right": 0,
+                      "bottom": 0,
+                      "left": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "light2",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "right": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "left": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "right": 0,
+                      "bottom": 0,
+                      "left": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "light2",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "right": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "left": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "right": 0,
+                      "bottom": 0,
+                      "left": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "light2",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "right": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "left": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "right": 0,
+                      "bottom": 0,
+                      "left": 0
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "light2",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "right": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "left": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "right": 0,
+                      "bottom": 0,
+                      "left": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "light2",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "right": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "left": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "right": 0,
+                      "bottom": 0,
+                      "left": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "light2",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "right": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "left": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "right": 0,
+                      "bottom": 0,
+                      "left": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "light2",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "right": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "left": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "right": 0,
+                      "bottom": 0,
+                      "left": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "light2",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "right": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "left": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "right": 0,
+                      "bottom": 0,
+                      "left": 0
+                    }
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "table": {
+            "rowHeight": 72,
+            "columnWidth": [
+              null,
+              140
+            ],
+            "columns": [
+              "Plan",
+              "Seats"
+            ],
+            "rows": [
+              [
+                "Starter",
+                5
+              ],
+              [
+                "Team",
+                25
+              ]
+            ]
+          }
+        }
+      ]
     }
   ]
 }

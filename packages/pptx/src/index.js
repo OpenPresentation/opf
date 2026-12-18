@@ -5231,11 +5231,14 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
   // its square dot (sysDot) is one on, one off. A dashed border (four on, three off) is PowerPoint's dash exactly.
   if (layout.rows.some(row => row.cells.some(cell => Object.values(cell.style?.borders ?? {}).some(border => border?.dash === 'dot' && (border.width ?? 1) > 0))))
     options.onDiagnostic?.({code: 'export-lossy', feature: 'border-dot', path, message: 'A dotted table border exports as PowerPoint\'s square dot, one line width on and one off; the preview leaves two widths between dots, so the dots sit closer together in PowerPoint.'});
+  const narrowTable = Boolean(layout.rows[0]) && layout.rows[0].box.width < region.w * 96 - .01;
   slide.addTable(rows, {
     objectName,
-    x: region.x,
+    // FR-25 (0.38): a table of fixed columns (table.columnWidth) is as wide as their total and sits where core placed it.
+    // A table that fills its region keeps the region's own numbers, so its bytes are as before.
+    x: narrowTable ? layout.rows[0].box.x / 96 : region.x,
     y: region.y,
-    w: region.w,
+    w: narrowTable ? layout.rows[0].box.width / 96 : region.w,
     // PowerPoint derives a table's height from its rows, and the preview draws
     // the rows (layout.height, never more than the composed box). The declared
     // frame height is the row total so the XML matches what both engines draw.
