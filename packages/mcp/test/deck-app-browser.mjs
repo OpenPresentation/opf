@@ -1,7 +1,7 @@
 // The deck view (show_deck's MCP App, ui://opf/deck) in Chromium, the way an MCP Apps host runs it: a host page on one origin
 // frames the view on another, in an iframe with the sandbox flags SEP-1865 requires (allow-scripts allow-same-origin) and the
-// restrictive default CSP a host must apply to a resource that declares no `ui.csp` (no network, no font-src, no eval, no
-// WASM). The host speaks the protocol by hand (ui/initialize, tool-input, tool-result) and relays the view's tools/call to the
+// restrictive default CSP a host must apply to a resource that declares no `ui.csp` domains (no network, no font-src, no eval,
+// no WASM; the view's `ui.csp` lists none). The host speaks the protocol by hand (ui/initialize, tool-input, tool-result) and relays the view's tools/call to the
 // real server (createOpfServer with the stdio font reader) over an in-memory MCP client. Run it after `pnpm run build`:
 //   node test/deck-app-browser.mjs
 // OPF_DECK_APP_SCREENSHOTS=<directory> also saves a screenshot of each view (Preview, Source, Both; light and dark; a chat column
@@ -29,7 +29,7 @@ const rawViewCss = [readFileSync(require.resolve("@openpresentation/opf-editor/s
 const cssLiteralSource = '/*! @license preserved browser control */\n.css-literal[data-label=" x  y "]::before { content: "a  b 日本語 </style>"; --literal: " x  y "; margin: calc(1px + 2px); }';
 const cssLiteralMinified = await minifyAppCss(cssLiteralSource);
 
-// SEP-1865, "Restrictive Default": what a host must use when the resource declares no ui.csp (the view declares none).
+// SEP-1865, "Restrictive Default": what a host must use when the resource declares no ui.csp domains (the view's lists are empty).
 const VIEW_CSP = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'self'";
 
 const remote = process.env.OPF_MCP_URL;
@@ -46,7 +46,10 @@ console.log(`# server: ${remote ?? "in memory"} (${client.getServerVersion()?.na
 const viewUri = (await client.listTools()).tools.find((tool) => tool.name === "show_deck")._meta.ui.resourceUri;
 const resource = (await client.readResource({ uri: viewUri })).contents[0];
 assert.equal(resource.mimeType, "text/html;profile=mcp-app");
-assert.equal(resource._meta?.ui?.csp, undefined, "the view declares no CSP domains: it needs none");
+// The view declares no CSP domains: it needs none. Its ui.csp lists are empty (ChatGPT's review asks for the declaration); an
+// older server (OPF_MCP_URL) omits ui.csp, which means the same.
+const csp = resource._meta?.ui?.csp;
+assert.ok(csp === undefined || Object.values(csp).every((domains) => Array.isArray(domains) && domains.length === 0), `the view declares no CSP domains: it needs none (${JSON.stringify(csp)})`);
 
 // The host page: frames the view and answers it. Everything the view asks for is recorded on window.host for the test to read.
 const HOST_PAGE = `<!doctype html><meta charset="utf-8"><title>host</title><style>body{margin:0}iframe{border:0;width:960px;height:640px}</style>
