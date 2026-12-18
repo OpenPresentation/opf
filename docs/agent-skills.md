@@ -53,6 +53,10 @@ No skills are installed by the repository build. Manual installation remains sup
 
 The inspection helper requires Node 24 and `@openpresentation/opf` in the current project. In this checkout, build with `pnpm build` first. For an installed skill used outside the checkout, either run from an npm project that has the package or set `OPF_ROOT` to the built OPF checkout. It does not install dependencies, fetch catalogs, or modify input files.
 
+## The plugin for Claude
+
+[`plugins/opf/`](../plugins/opf/README.md) packages the skills for Claude: the six skills above, the `opf-show` skill (show, edit and export a deck in the conversation) and the hosted [MCP server](mcp.md) as its connector, so the deck opens in the OPF viewer. Add it from this repository's address under Add marketplace (`.claude-plugin/marketplace.json` lists it), then connect `opf` under Connectors on the plugin's page; the connector needs no sign-in. `skills/` stays the source: after editing a skill, run `node scripts/claude-plugin.mjs sync` to refresh the copies; `pnpm check:claude-plugin` fails when they differ, when the plugin's version is not the packages' version (the release sets both), or when the folder breaks a file rule of Claude's plugin directory.
+
 ## Showing a deck
 
 With the [MCP server](mcp.md), `show_deck` opens a deck in the OPF viewer in clients that support MCP Apps, such as Claude. For authoring against the newest drawing features read [shapes](shapes.md), [SmartArt layouts](smartart.md), [icons](icons.md) and [diagrams](diagrams.md); the skills point to them where they apply.
