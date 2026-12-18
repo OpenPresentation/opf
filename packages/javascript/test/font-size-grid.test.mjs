@@ -17,7 +17,8 @@ function random(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=Math.im
 const words=['alpha','beta','gamma','delta','epsilon','zeta','eta','theta','iota','kappa','lambda','mu','extraordinarily','interdisciplinary'];
 const sentence=(next,count)=>Array.from({length:count},()=>words[Math.floor(next()*words.length)]).join(' ');
 /** Every numeric painted `fontSize` in a composed or fitted result (authored run sizes are in points and are skipped). */
-const authored=new Set(['run','value','input','descriptionValue','payload','requestedStyle']);
+// OPF 0.38: `design` is the resolved design keys in the document's words (design.title.fontSize is in points), not a drawn size.
+const authored=new Set(['run','value','input','descriptionValue','payload','requestedStyle','design']);
 function fontSizes(value,found=[],seen=new Set()){
   if(!value||typeof value!=='object'||seen.has(value))return found;
   seen.add(value);

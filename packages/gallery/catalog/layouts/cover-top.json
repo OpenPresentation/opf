@@ -7,7 +7,9 @@
     "Openers and closers"
   ],
   "design": {
-    "titleAlignment": "start",
+    "title": {
+      "rule": "above"
+    },
     "align": "start",
     "variant": "brand"
   },
@@ -17,8 +19,7 @@
       "name": "title",
       "anchor": {
         "y": "top"
-      },
-      "rule": true
+      }
     },
     {
       "name": "media",
@@ -34,5 +35,6 @@
   "description": "Open a presentation with its subject set at the top of the slide, leaving the space below open. Add a picture when it helps establish the context; it fills the other side to the slide's edges.",
   "preview": {
     "vectorSrc": "https://www.pptx.gallery/layout-previews/cover-top.svg"
-  }
+  },
+  "opener": true
 }

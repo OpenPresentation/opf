@@ -74,8 +74,9 @@ for(const dimensions of [{widthInches:1280/96,heightInches:720/96},{widthInches:
   const expectedLines=quoteParts.flatMap(part=>part.fit.lines.filter(Boolean));
   const expected=quoteParts.flatMap(part=>part.fit.lines.filter(Boolean).map(text=>({type:'text',text:[{
    // The measured export names the native weight faces (Roboto SemiBold body, Roboto Medium footer);
-   // import maps them back to the family, with bold for the SemiBold body.
-   text,...(part.role==='body'?{bold:true}:{}),
+   // import maps them back to the family with the face's weight (FR-13; it was bold for the SemiBold body and nothing for the Medium
+   // footer). The estimated export (no fonts) writes the family with b="1" for the body, which reads as bold.
+   text,...(measured?{fontWeight:part.role==='body'?600:500}:part.role==='body'?{bold:true}:{}),
    fontSize:Math.round(part.fit.fontSize*75)/100,
    fontFamily:'Roboto',
    // The default ground's text slots (DD-07b: studio's light1 ground, so dark1 for the body and dark2 for the attribution).

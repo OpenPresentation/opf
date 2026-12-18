@@ -40,7 +40,8 @@ function adjustmentsOf(preset: string, width = 100, height = 100): Record<string
 
 /**
  * SH-02: what a deck needs loaded before it composes in a browser or an edge runtime: `['shapes']` when it has a shape block or a
- * picture masked by a preset beyond the four built-in masks and the preset geometry is not loaded, else nothing. Node, Bun and Deno
+ * picture masked by a preset beyond the four built-in masks, or a tag chip of such a preset (OPF 0.38), and the preset geometry is not loaded,
+ * else nothing. Node, Bun and Deno
  * load the geometry with core, so this is always empty there. With `diagrams` (SH-07: a PPTX export with `diagrams: "shapes"`, which fits
  * a diagram's node outlines to presets and reads their connection sites), a diagram needs the geometry too.
  */
@@ -59,6 +60,11 @@ export function shapesPending(input: unknown, options: { diagrams?: boolean } = 
     if (node.image !== undefined && typeof record(node.stroke).sketch === 'string') return true;
     return Object.entries(node).some(([key, item]) => key !== 'extensions' && needs(item, depth + 1));
   };
+  // OPF 0.38 (F5): a tag chip (design.tag.chip) of the deck or of an embedded theme or layout record with a preset beyond the built-in
+  // masks; a slide's own chip is found above (an object with a `shape`).
+  const chipShape = (design: unknown): boolean => { const shape = record(record(record(design).tag).chip).shape; return typeof shape === 'string' && !BUILT_IN.has(shape); };
+  const records = Object.values(record(record(input).catalogs)).flatMap((group) => [...Object.values(record(record(group).themes)), ...Object.values(record(record(group).layouts))]);
+  if (chipShape(record(input).design) || records.some((entry) => chipShape(record(entry).design))) return ['shapes'];
   return needs(record(input).slides, 0) ? ['shapes'] : [];
 }
 

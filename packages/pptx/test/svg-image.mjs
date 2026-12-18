@@ -14,7 +14,8 @@ import {XMLValidator} from 'fast-xml-parser';
 import {strFromU8, unzipSync, zipSync} from 'fflate';
 import sharp from 'sharp';
 import {toPng} from '@openpresentation/opf-render';
-import {toSvg, resolvePresentation, fromPptx, toPptx} from './helpers/default-catalog.mjs';
+import {validate} from '@openpresentation/opf';
+import {catalogs, toSvg, resolvePresentation, fromPptx, toPptx} from './helpers/default-catalog.mjs';
 import {prepareSvg, svgDataUriBytes, svgIntrinsicSize, svgRasterScale} from '../dist/svg-image.js';
 import {shownFurnitureParts} from './helpers/master-furniture.mjs';
 
@@ -116,9 +117,12 @@ async function assertNative(entries, index, picture, svgText, label, ours = true
 }
 
 // ---- 1. A content image: the same frame as the raster path (the preview's box and fit), contain and crop.
+// The fit is the slide's: the `image` layout record sets imageFit "auto", and in the one order (decisions.md, Title keys, row "The design":
+// slide, layout record, deck, theme) a record's value beats the deck's, so a slide value is what reaches the picture. A slide contain
+// contains both kinds (the fitted aspect below).
 for (const [name, svg, raster, aspect] of [['wide', wide, widePng, 2], ['tall', tall, tallPng, .5], ['square', square, squarePng, 1]]) {
   for (const fill of ['contain', 'cover']) {
-    const deck = {design: {imageFit: fill, background: light}, slides: [{title: 'Picture', layout: 'image', image: {src: svg, alt: `${name} drawing`}}]};
+    const deck = {design: {background: light}, slides: [{title: 'Picture', layout: 'image', design: {imageFit: fill}, image: {src: svg, alt: `${name} drawing`}}]};
     const reference = {...deck, slides: [{...deck.slides[0], image: {src: raster, alt: `${name} drawing`}}]};
     const {entries, diagnostics} = await open(deck, {strictAssets: true});
     const {entries: rasterEntries} = await open(reference, {strictAssets: true});
@@ -134,6 +138,28 @@ for (const [name, svg, raster, aspect] of [['wide', wide, widePng, 2], ['tall', 
     assert.match(slideXml(entries), /descr="[a-z]+ drawing"/, 'alt text survives');
     checked++;
   }
+}
+
+// ---- 1b. A deck's imageFit does not reach a slide on `image`: the record's "auto" wins, as with no deck value at all. auto contains every SVG
+// and covers a raster whose crop keeps enough of it (the wide one here), so a deck contain exports the wide raster cropped and a slide
+// contain does not. Validation says so once (opf/design-precedence, info), naming the layout and the slide override as its fix.
+{
+  const frames = async (design, slideDesign, src) => {
+    const {entries} = await open({design: {background: light, ...design}, slides: [{title: 'Picture', layout: 'image', design: slideDesign, image: {src, alt: 'drawing'}}]}, {strictAssets: true});
+    const [picture] = pictures(slideXml(entries)).filter(item => item.name === 'OPF image 1');
+    return `${picture.xfrm} ${picture.srcRect}`;
+  };
+  for (const src of [wide, tall, square, widePng, tallPng, squarePng]) assert.equal(await frames({imageFit: 'contain'}, undefined, src), await frames({}, undefined, src), 'a deck contain draws as the record on image');
+  for (const src of [wide, tall, square]) assert.equal(await frames({imageFit: 'contain'}, undefined, src), await frames({}, {imageFit: 'contain'}, src), 'auto contains an SVG');
+  assert.notEqual(await frames({imageFit: 'contain'}, undefined, widePng), await frames({}, {imageFit: 'contain'}, widePng), 'the deck contain does not reach the wide raster');
+  const deck = {language: 'en', design: {imageFit: 'contain'}, slides: [{title: 'Picture', layout: 'image', image: {src: wide, alt: 'drawing'}}]};
+  const [finding, ...more] = validate(deck, {catalogs, only: ['opf/design-precedence']}).findings;
+  assert.deepEqual(more, []);
+  assert.deepEqual([finding.severity, finding.path], ['info', '/design/imageFit']);
+  assert.equal(finding.message, 'Layout `image` sets its own design.imageFit ("auto"), so the deck\'s design.imageFit "contain" does not reach slide 1. Write design.imageFit on the slide to change it there.');
+  assert.match(finding.help, /The fix writes "contain" on slide 1/);
+  assert.deepEqual(finding.fixes.map(item => [item.id, item.safe, item.patch]), [['keep-design-keys', false, [{op: 'add', path: '/slides/0/design', value: {imageFit: 'contain'}}]]]);
+  checked++;
 }
 
 // ---- 2. The fallback is transparent where the drawing is, and opaque where it paints.

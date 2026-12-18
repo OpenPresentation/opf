@@ -7,15 +7,16 @@
     "Numbers"
   ],
   "design": {
-    "titleAlignment": "start",
+    "title": {
+      "rule": "above"
+    },
     "align": "start"
   },
   "direction": "column",
   "overflowRegion": "body",
   "regions": [
     {
-      "name": "title",
-      "rule": true
+      "name": "title"
     },
     {
       "name": "body",

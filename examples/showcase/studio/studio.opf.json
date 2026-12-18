@@ -348,9 +348,10 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
+            "title": {
+              "rule": "above"
+            },
             "align": "start",
-            "imageFit": "cover",
             "mirror": true,
             "variant": "brand"
           },
@@ -361,8 +362,7 @@
               "size": 5,
               "anchor": {
                 "y": "middle"
-              },
-              "rule": true
+              }
             },
             {
               "name": "media",
@@ -379,7 +379,8 @@
           "description": "Open a presentation with a picture that fills one side of the slide to its edges and the title standing in the middle of the solid side. Without a picture the title takes the whole slide.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover-split.svg"
-          }
+          },
+          "opener": true
         },
         "agenda-beside": {
           "name": "Agenda beside",
@@ -388,7 +389,6 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
             "align": "start",
             "imageFit": "cover"
           },
@@ -439,7 +439,9 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
+            "title": {
+              "rule": "above"
+            },
             "align": "start",
             "variant": "surface"
           },
@@ -449,8 +451,7 @@
           },
           "regions": [
             {
-              "name": "title",
-              "rule": true
+              "name": "title"
             },
             {
               "name": "body",
@@ -466,7 +467,8 @@
           "description": "Give one important assertion room to stand alone. Keep supporting detail on a following slide.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
-          }
+          },
+          "opener": true
         },
         "section-picture": {
           "name": "Section picture",
@@ -475,9 +477,10 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
+            "title": {
+              "rule": "above"
+            },
             "align": "start",
-            "imageFit": "cover",
             "variant": "accent1"
           },
           "direction": "row",
@@ -487,8 +490,7 @@
               "size": 3,
               "anchor": {
                 "y": "bottom"
-              },
-              "rule": true
+              }
             },
             {
               "name": "media",
@@ -505,7 +507,8 @@
           "description": "Introduce the next part of a presentation with a picture that sets its subject. The title sits low at the start edge, as on a section slide, and the picture fills the other side to the slide edges.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/section-picture.svg"
-          }
+          },
+          "opener": true
         },
         "numbers": {
           "name": "Numbers",
@@ -514,15 +517,16 @@
             "Numbers"
           ],
           "design": {
-            "titleAlignment": "start",
+            "title": {
+              "rule": "above"
+            },
             "align": "start"
           },
           "direction": "column",
           "overflowRegion": "body",
           "regions": [
             {
-              "name": "title",
-              "rule": true
+              "name": "title"
             },
             {
               "name": "body",
@@ -597,7 +601,6 @@
             "Text"
           ],
           "design": {
-            "titleAlignment": "start",
             "align": "start",
             "listStyle": "rows"
           },
@@ -836,7 +839,9 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
+            "title": {
+              "rule": "above"
+            },
             "align": "start",
             "imageFit": "contain",
             "variant": "brand"
@@ -847,8 +852,7 @@
           },
           "regions": [
             {
-              "name": "title",
-              "rule": true
+              "name": "title"
             },
             {
               "name": "body",
@@ -865,7 +869,8 @@
           "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
-          }
+          },
+          "opener": true
         }
       },
       "themes": {

@@ -464,6 +464,8 @@ export function writeTemplateLayouts(output, slides, templates, bindings = new M
           next = /<a:picLocks\b[^>]*\/>/.test(next) ? next.replace(/<a:picLocks\b([^>]*?)\s*\/>/, (match, rest) => /noGrp=/.test(rest) ? match : `<a:picLocks noGrp="1"${rest}/>`)
             : next.replace(/<p:cNvPicPr\s*\/>/, '<p:cNvPicPr><a:picLocks noGrp="1"/></p:cNvPicPr>').replace(/<p:cNvPicPr>(?!<a:picLocks)/, '<p:cNvPicPr><a:picLocks noGrp="1"/>');
         } else if (element === 'sp') {
+          // FR-13: a run the author unbolded (a weight below 600) says so, or it inherits the bold of the Title placeholder's level style.
+          if (binding.explicitWeight) next = next.replace(/<a:rPr\b(?![^>]*\sb=")/g, '<a:rPr b="0"');
           // A placeholder is not a text box (LH-12): its text-box flag goes with the binding.
           next = next.replace(/<p:cNvSpPr\b([^>]*)\/>/, (match, attributes) => `<p:cNvSpPr${attributes.replace(/\s+txBox="1"/, '')}><a:spLocks noGrp="1"/></p:cNvSpPr>`);
           if (Number(placeholder.style?.fontWeight) >= 600) next = regularRunsStateWeight(next);
@@ -512,7 +514,7 @@ export function readLayoutTag(entries, layoutPath, report = () => {}) {
     if (typeof value.reference !== 'string' || !/^(?:[a-z][a-z0-9-]*:)?[a-z][a-z0-9-]*$/.test(value.reference) || typeof value.hash !== 'string') throw Error('invalid reference');
     if (value.record !== undefined && (value.record === null || typeof value.record !== 'object' || Array.isArray(value.record))) throw Error('invalid record');
     // OPF 0.35 removed the gallery's flow, vertical-flow and agenda-split layouts: a 0.34 file's tag of one reads as the layout that
-    // replaced it, and agenda-split's slides take design.titlePosition "start" with agenda (`titlePosition`, applyTemplateLayouts).
+    // replaced it, and agenda-split's slides take design.title.position "start" with agenda (`titlePosition`, applyTemplateLayouts).
     const renamed = value.group === 'default' && value.record === undefined ? renamedLayout('layouts', value.reference) : undefined;
     if (renamed !== undefined) {
       const titlePosition = renamedLayoutTitlePosition('layouts', value.reference);
@@ -590,8 +592,9 @@ export function applyTemplateLayouts(imported, slides, recordOf, report = () => 
       }
     }
     // A 0.34 agenda-split slide (its tag read as agenda) keeps its title beside the list, unless the slide sets a position of its own.
-    if (tag.titlePosition && slide.layout === tag.reference && (slide.design === undefined || (slide.design && typeof slide.design === 'object' && slide.design.titlePosition === undefined)))
-      slide.design = {...slide.design, titlePosition: tag.titlePosition};
+    const ownTitle = slide.design && typeof slide.design === 'object' && slide.design.title && typeof slide.design.title === 'object' ? slide.design.title : undefined;
+    if (tag.titlePosition && slide.layout === tag.reference && (slide.design === undefined || (slide.design && typeof slide.design === 'object' && ownTitle?.position === undefined)))
+      slide.design = {...slide.design, title: {...ownTitle, position: tag.titlePosition}};
     if (entry.restored || !Array.isArray(slide.blocks) || !entry.blockRegions?.some(Boolean)) continue;
     let record;
     try { record = recordOf(index); layoutTemplate(record); } catch { continue; }

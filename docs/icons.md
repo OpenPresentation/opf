@@ -56,7 +56,7 @@ height (or its layout region's), as Claude Design draws a set of features or an 
   (the end in a right-to-left deck), at the size the rows have without icons. A row, a grid (a grid of cards is a grid) and no
   direction draw the cards. A layout region's own `flow` is no direction here, so a layout's lone list keeps its cards unless the
   slide sets a column. Groups drawn as icon cards are not part of this choice.
-- **Across the body.** A layout's lone list with icons (an agenda's list beside its title on an `agenda` slide with `titlePosition: "start"`) also tries its cards
+- **Across the body.** A layout's lone list with icons (an agenda's list beside its title on an `agenda` slide with `design.title.position: "start"`) also tries its cards
   across the whole body under the heading, the slide composed as the automatic grid (LH-83's recomposition, `recomposed.cards`). That
   arrangement is kept when its text is at least as large as the layout's (with or without cards; LH-149's half steps count at the step
   under them), and the agenda keeps its numbers. Narrative n05 draws its four cards as a 2 x 2 grid under the title at the size the

@@ -28,7 +28,7 @@ const dec = new TextDecoder();
 let lines = 0;
 for (const [id, record] of Object.entries(gallery.layouts)) for (const alignment of ['start', 'center', 'end']) {
   const blocks = layoutTemplate(record).regions.map(region => ({...sample[region.accepts.find(kind => sample[kind])](), region: region.name}));
-  const document = {design: {fontScheme: {id: 'carlito', heading: 'Carlito', body: 'Carlito'}, titleAlignment: alignment, align: alignment}, slides: [{layout: id, title: 'Clear title', subtitle: 'Supporting words', ...(blocks.length ? {blocks} : {})}]};
+  const document = {design: {fontScheme: {id: 'carlito', heading: 'Carlito', body: 'Carlito'}, title: { align: alignment }, align: alignment}, slides: [{layout: id, title: 'Clear title', subtitle: 'Supporting words', ...(blocks.length ? {blocks} : {})}]};
   const options = {fonts, catalogs: [gallery], seed: 1, timestamp: '2026-01-01T00:00:00Z'};
   const bound = resolvePresentation(document, options).slides[0];
   const expected = bound.geometry.items.filter(item => item.text?.placement && ['title', 'subtitle', 'text'].includes(item.field)).flatMap(item => item.text.placement.lines.map((placed, index) => ({item, placed, index})));

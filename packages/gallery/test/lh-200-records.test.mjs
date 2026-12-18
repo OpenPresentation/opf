@@ -23,9 +23,12 @@ const groupBox = (result) => {
 
 test('section-centered: the heading group stands centered in the middle of the slide, with no rule, on accent1', () => {
   const record = gallery.layouts['section-centered'];
-  assert.deepEqual(record.design, { titleAlignment: 'center', align: 'center', variant: 'accent1' });
+  // OPF 0.38 (title keys): the title's alignment is design.title.align and its rule design.title.rule; this record sets no rule.
+  assert.deepEqual(record.design, { title: { align: 'center' }, align: 'center', variant: 'accent1' });
+  assert.equal(record.opener, true, 'an opener');
   assert.equal(record.regions.length, 1);
   assert.equal(record.regions[0].rule, undefined, 'no rule');
+  assert.equal(record.design.title.rule, undefined, 'no rule');
   for (const slide of [{ title: 'What comes next' }, { title: 'What comes next', subtitle: 'Part four: the next season' }, { tag: 'Part 4', title: 'What comes next' }]) {
     const result = compose('section-centered', slide);
     assert.deepEqual(result.diagnostics, [], JSON.stringify(slide));

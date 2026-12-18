@@ -362,7 +362,7 @@ Acceptance:
 - `icon` on overlay shapes and shape blocks, centered in the text rectangle or before the text (glyph and text aligned as one group).
 - `design.listBullet` takes an object form `{ character, color, size }`; the string forms stay. Built without `type` (decisions.md, FR-12).
 - `Numbering` gains `chip` (a number chip behind the digit; named `marker` until the schema review of 2026-12-05), `color`, `suffix: none` and a level entry `none`, so a numbered first level can sit over bulleted sub-items.
-- The eyebrow's `chip` (F5): left to the title PR (opf#1690) (decisions.md, FR-12; vetoable).
+- The eyebrow's `chip` (F5): left to the title PR (opf#1690), which adds `design.tag.chip` (decisions.md, FR-12; vetoable).
 - PowerPoint: chips are an `ellipse` or another preset plus a glyph shape; bullet color `a:buClr`, size `a:buSzPts` (not `a:buSzPct`, decisions.md, FR-12), numbering `a:buAutoNum` per level; the importer reads them back.
 - Built in this item too: E4 of the study's engine items, the floor chip (decisions.md, FR-12).
 
@@ -378,12 +378,17 @@ Tracked capitals, light and semibold weights and loose or tight leading are the 
 Acceptance:
 
 - On `TextRun` and as block defaults: `fontWeight` (100 to 900), `letterSpacing` (em), `caps: all | small | none`; on text blocks, shape blocks and overlays: `lineSpacing` (multiple) and `paragraphSpacing`.
-- `design.tag: { weight, color, letterSpacing, caps, size }` styles the eyebrow; its `chip` (F5), moved from FR-12, is left to the title PR (opf#1690) (decisions.md).
-- `weight` draws the nearest face the pack has and reports a substitution (decisions.md), so the pack's new cuts (design defaults DD-03) work with no further change.
-- PowerPoint: `spc`, `cap`, `a:lnSpc`, `a:spcBef`; a weight other than regular or bold is written as the face name (for example "Roboto Light"); the importer reads them back.
+- `design.tag: { fontSize, fontWeight, color, letterSpacing, caps }` (a run's keys; `fontSize` in points) styles the eyebrow; its `chip` (F5) is `design.tag.chip`, added by the title PR (opf#1690).
+- `fontWeight` draws the nearest face the pack has and reports a substitution (decisions.md), so the pack's new cuts (design defaults DD-03) work with no further change.
+- PowerPoint: `spc` and `cap` on every run; `a:lnSpc` and `a:spcBef` on a shape's and an overlay's text (a text block's lines are placed one by one); a weight other than regular or bold is written as the face name where one exists (for example "Roboto Light"), else reported as `export-lossy`; the importer reads them back.
 - Neutral by default: a deck without the keys draws exactly as before; the themes of the design defaults program decide any default look.
+- Open, not FR-13: a deck-wide title weight (an eventual `design.title` style); a title run's `fontWeight` is the way today.
 
 Progress log:
+
+- 2026-12-05: built in opf#1635 (in review). The five keys on runs and as block defaults, `design.tag` resolved per field with `fontSize` in points, the warnings `run-weight-bold`, `text-option-ignored` and `tag-size-raised`, the preview's `font-weight-substituted` and the export's `export-lossy`. The picture review's fixes (a light title writes `b="0"`, small capitals in PNG, a shape block's `a:spcBef`, the trailing letter spacing in the fit, the example in Raleway and Source Sans 3 with their Light, Medium and Semibold faces) and the schema review's (the rename to `fontWeight`, the tag size unit, letter spacing dropped on joined scripts and stacked text, `cap` and `spc` at every run site including table cells) are in. The chip waits for FR-12.
+- 2026-12-16: the letter spacing key is `letterSpacing` (definition `LetterSpacing`), renamed from the working name before merge with no alias and no `opf fix` rule (no release carried it); decided by Codex on the owner's delegation, "per the recommendations, with letterSpacing" ([decisions](decisions.md)). FR-13 lands through the title-keys pull request opf#1690.
+- 2026-12-16: opf#1635 is folded into the title keys PR opf#1690 (draft), which carries it whole: `design.tag` on the one order (slide, layout record, deck, theme) and its `chip` (F5), modeled on `NumberChip` (decisions, "Title keys").
 
 ## FR-14: a surface on any block, group or region (F1)
 
@@ -463,6 +468,8 @@ Acceptance:
 
 Progress log:
 
+- 2026-12-16: the title rule moves to opf#1690 (draft) as the `rule` field of `design.title`, `design.subtitle` and `design.opener` (no flat `titleRule`; the title region's `rule` is removed, `true` moved to the record's `design.title.rule: "above"`); the block rules and `opf/rule-not-drawn` stay in opf#1617, which lands after opf#1690. The reconcile is in the PR.
+
 ## FR-19: display titles keep their asked size (F3)
 
 A 109 pt title run drew at about 60 px in the study, because the heading box capped it. Covers and statements had to be text blocks for this reason.
@@ -475,6 +482,9 @@ Acceptance:
 - The design defaults program waits on this item.
 
 Progress log:
+
+- 2026-12-04: opf#1607 (`codex/fr-19-display-titles`) implements it, with the schema review applied (`opf/title-size-display-ignored`, `TextRun.fontSize` maximum 4000, "requested" wording) and the exported fixed-break title box sized to its lines. Follow-up, not in this item: the gap between a display title and its subtitle stays the role gap; let it grow with the title size, so a 96 pt cover title does not sit as close to its subtitle as a 54 pt one.
+- 2026-12-16: opf#1607 is folded into opf#1690 (draft): `design.titleSize` is `design.title.fontSize`, `display` is `design.opener.title.fontSize: 56.25`, `displayTitle` is `design.opener` (openers by the record's `opener: true`), `opf/title-size-display-ignored` is `opf/opener-style-ignored`.
 
 ## FR-20: chart colors as written (F8)
 

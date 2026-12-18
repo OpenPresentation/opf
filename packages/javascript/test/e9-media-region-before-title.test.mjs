@@ -10,7 +10,7 @@ const PICTURE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1H
 const layout = (direction, mediaFirst, size) => {
   const media = { name: 'media', size, accepts: ['image'], anchor: { y: 'bottom' }, max: 1 };
   const title = { name: 'title', size: Math.round((1 - size) * 100) / 100, anchor: { y: 'top' } };
-  return { direction, regions: mediaFirst ? [media, title] : [title, media], design: { titleAlignment: 'center', imageFit: 'contain' } };
+  return { direction, regions: mediaFirst ? [media, title] : [title, media], design: { title: { align: 'center' }, imageFit: 'contain' } };
 };
 const slide = { title: 'Harbor lights guide the late ferry home', blocks: [{ image: PICTURE }] };
 const overlaps = (a, b) => a.x < b.x + b.width - 0.5 && b.x < a.x + a.width - 0.5 && a.y < b.y + b.height - 0.5 && b.y < a.y + a.height - 0.5;

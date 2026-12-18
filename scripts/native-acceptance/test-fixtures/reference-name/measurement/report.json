@@ -3,23 +3,23 @@
     "captureTextFonts":  false,
     "readOnlySurvey":  false,
     "source":  {
-                   "path":  "C:\\opf-work\\038\\reseal-lh200\\final\\run\\inputs\\case.pptx",
-                   "sha256":  "89807fcd698a879aa109d713da02b9c484a856096368ff5167529a80ea66d084",
-                   "openedPath":  "C:\\opf-work\\038\\reseal-lh200\\final\\run\\native\\inputs\\input.pptx",
-                   "openedSha256":  "89807fcd698a879aa109d713da02b9c484a856096368ff5167529a80ea66d084"
+                   "path":  "C:\\opf-work\\038\\reseal-tk\\run\\inputs\\case.pptx",
+                   "sha256":  "bafa90d0c7bc77246cdd3eb78580e2dec66ec8a0b1888602168aea97dc807d9a",
+                   "openedPath":  "C:\\opf-work\\038\\reseal-tk\\run\\native\\inputs\\input.pptx",
+                   "openedSha256":  "bafa90d0c7bc77246cdd3eb78580e2dec66ec8a0b1888602168aea97dc807d9a"
                },
     "saved":  {
-                  "path":  "C:\\opf-work\\038\\reseal-lh200\\final\\run\\native\\native-furniture-control.pptx",
-                  "sha256":  "fd1fcd63e89173071626ff5a46450aa86a9824845bd342f0a8860580b3e900e6"
+                  "path":  "C:\\opf-work\\038\\reseal-tk\\run\\native\\native-furniture-control.pptx",
+                  "sha256":  "0cfb8245fd9726210e11cae463721ea1ee2739b53f19f02b4a1ae6d6625724ba"
               },
     "reopened":  {
-                     "path":  "C:\\opf-work\\038\\reseal-lh200\\final\\run\\native\\native-furniture-control.pptx",
-                     "sha256":  "fd1fcd63e89173071626ff5a46450aa86a9824845bd342f0a8860580b3e900e6"
+                     "path":  "C:\\opf-work\\038\\reseal-tk\\run\\native\\native-furniture-control.pptx",
+                     "sha256":  "0cfb8245fd9726210e11cae463721ea1ee2739b53f19f02b4a1ae6d6625724ba"
                  },
     "actionPlan":  {
-                       "path":  "C:\\opf-work\\038\\reseal-lh200\\final\\run\\inputs\\action-plan.json",
+                       "path":  "C:\\opf-work\\038\\reseal-tk\\run\\inputs\\action-plan.json",
                        "sha256":  "2787ea8c725c254c676a1993ea3621c888170b84402c91709494f4de69fa1c3c",
-                       "snapshotPath":  "C:\\opf-work\\038\\reseal-lh200\\final\\run\\native\\inputs\\action-plan.json",
+                       "snapshotPath":  "C:\\opf-work\\038\\reseal-tk\\run\\native\\inputs\\action-plan.json",
                        "snapshotSha256":  "2787ea8c725c254c676a1993ea3621c888170b84402c91709494f4de69fa1c3c",
                        "actions":  [
                                        {
@@ -311,17 +311,17 @@
                                     "rasters":  [
                                                     {
                                                         "slideIndex":  1,
-                                                        "path":  "C:\\opf-work\\038\\reseal-lh200\\final\\run\\native\\original-slide-01.png",
+                                                        "path":  "C:\\opf-work\\038\\reseal-tk\\run\\native\\original-slide-01.png",
                                                         "sha256":  "df88d78c8aa992ac5ba2eca5567eed4c5ed4fb68cbcef2fbda37337fef2381f7"
                                                     },
                                                     {
                                                         "slideIndex":  2,
-                                                        "path":  "C:\\opf-work\\038\\reseal-lh200\\final\\run\\native\\original-slide-02.png",
+                                                        "path":  "C:\\opf-work\\038\\reseal-tk\\run\\native\\original-slide-02.png",
                                                         "sha256":  "d350f14e8d73e6a486f869e770445a87b71f9155977b3b2773bb16a175b5d589"
                                                     },
                                                     {
                                                         "slideIndex":  3,
-                                                        "path":  "C:\\opf-work\\038\\reseal-lh200\\final\\run\\native\\original-slide-03.png",
+                                                        "path":  "C:\\opf-work\\038\\reseal-tk\\run\\native\\original-slide-03.png",
                                                         "sha256":  "245629a3facee4739578bbea49e45b58e2c6c0866d4a9f7827f7d2a9bf8238ef"
                                                     }
                                                 ],
@@ -522,17 +522,17 @@
                                   "rasters":  [
                                                   {
                                                       "slideIndex":  1,
-                                                      "path":  "C:\\opf-work\\038\\reseal-lh200\\final\\run\\native\\edited-slide-01.png",
+                                                      "path":  "C:\\opf-work\\038\\reseal-tk\\run\\native\\edited-slide-01.png",
                                                       "sha256":  "df88d78c8aa992ac5ba2eca5567eed4c5ed4fb68cbcef2fbda37337fef2381f7"
                                                   },
                                                   {
                                                       "slideIndex":  2,
-                                                      "path":  "C:\\opf-work\\038\\reseal-lh200\\final\\run\\native\\edited-slide-02.png",
+                                                      "path":  "C:\\opf-work\\038\\reseal-tk\\run\\native\\edited-slide-02.png",
                                                       "sha256":  "d350f14e8d73e6a486f869e770445a87b71f9155977b3b2773bb16a175b5d589"
                                                   },
                                                   {
                                                       "slideIndex":  3,
-                                                      "path":  "C:\\opf-work\\038\\reseal-lh200\\final\\run\\native\\edited-slide-03.png",
+                                                      "path":  "C:\\opf-work\\038\\reseal-tk\\run\\native\\edited-slide-03.png",
                                                       "sha256":  "245629a3facee4739578bbea49e45b58e2c6c0866d4a9f7827f7d2a9bf8238ef"
                                                   }
                                               ],
@@ -733,17 +733,17 @@
                                     "rasters":  [
                                                     {
                                                         "slideIndex":  1,
-                                                        "path":  "C:\\opf-work\\038\\reseal-lh200\\final\\run\\native\\reopened-slide-01.png",
+                                                        "path":  "C:\\opf-work\\038\\reseal-tk\\run\\native\\reopened-slide-01.png",
                                                         "sha256":  "df88d78c8aa992ac5ba2eca5567eed4c5ed4fb68cbcef2fbda37337fef2381f7"
                                                     },
                                                     {
                                                         "slideIndex":  2,
-                                                        "path":  "C:\\opf-work\\038\\reseal-lh200\\final\\run\\native\\reopened-slide-02.png",
+                                                        "path":  "C:\\opf-work\\038\\reseal-tk\\run\\native\\reopened-slide-02.png",
                                                         "sha256":  "d350f14e8d73e6a486f869e770445a87b71f9155977b3b2773bb16a175b5d589"
                                                     },
                                                     {
                                                         "slideIndex":  3,
-                                                        "path":  "C:\\opf-work\\038\\reseal-lh200\\final\\run\\native\\reopened-slide-03.png",
+                                                        "path":  "C:\\opf-work\\038\\reseal-tk\\run\\native\\reopened-slide-03.png",
                                                         "sha256":  "245629a3facee4739578bbea49e45b58e2c6c0866d4a9f7827f7d2a9bf8238ef"
                                                     }
                                                 ],
@@ -802,15 +802,15 @@
                },
     "inputs":  {
                    "verifier":  {
-                                    "path":  "C:\\opf-work\\lh-200-records\\packages\\pptx\\test\\native-furniture-control.ps1",
-                                    "sha256":  "5f8f0f1c6bca6dbaad1a86bbf16eddf748311ac2b60eafac8c4b71df39db8b50",
-                                    "snapshotPath":  "C:\\opf-work\\038\\reseal-lh200\\final\\run\\native\\inputs\\native-furniture-control.ps1",
-                                    "snapshotSha256":  "5f8f0f1c6bca6dbaad1a86bbf16eddf748311ac2b60eafac8c4b71df39db8b50"
+                                    "path":  "C:\\opf-work\\title-keys\\packages\\pptx\\test\\native-furniture-control.ps1",
+                                    "sha256":  "371900f304a54a66eca58420d37c3dec1f67d645e20fa4c7cb33e7ccf698cd7f",
+                                    "snapshotPath":  "C:\\opf-work\\038\\reseal-tk\\run\\native\\inputs\\native-furniture-control.ps1",
+                                    "snapshotSha256":  "371900f304a54a66eca58420d37c3dec1f67d645e20fa4c7cb33e7ccf698cd7f"
                                 },
                    "processHelper":  {
-                                         "path":  "C:\\opf-work\\lh-200-records\\packages\\pptx\\test\\native-process.ps1",
+                                         "path":  "C:\\opf-work\\title-keys\\packages\\pptx\\test\\native-process.ps1",
                                          "sha256":  "b9444de1367fe3a3aab654f4787b5aa9a1304dc38360159a45d1f9f420adf69c",
-                                         "snapshotPath":  "C:\\opf-work\\038\\reseal-lh200\\final\\run\\native\\inputs\\native-process.ps1",
+                                         "snapshotPath":  "C:\\opf-work\\038\\reseal-tk\\run\\native\\inputs\\native-process.ps1",
                                          "snapshotSha256":  "b9444de1367fe3a3aab654f4787b5aa9a1304dc38360159a45d1f9f420adf69c"
                                      }
                },
@@ -834,13 +834,13 @@
     "referenceNameSnapshots":  [
                                    {
                                        "phase":  "before",
-                                       "path":  "C:\\opf-work\\038\\reseal-lh200\\final\\run\\native\\reference-name-before.pptx",
-                                       "sha256":  "549fed7c3d8ffdd173767e255f078c49750116b3c3f6b77c44cc26dcdf65e2c2"
+                                       "path":  "C:\\opf-work\\038\\reseal-tk\\run\\native\\reference-name-before.pptx",
+                                       "sha256":  "ef7c5d9d0a77fddef97fa3348295b02ed5df2418d94e4e2c565d359ea2317fe3"
                                    },
                                    {
                                        "phase":  "reopened",
-                                       "path":  "C:\\opf-work\\038\\reseal-lh200\\final\\run\\native\\reference-name-reopened.pptx",
-                                       "sha256":  "f3e99e64819f816a1e8ab59982309d6edfeedd9df8480f24fcd92995c35e0a7d"
+                                       "path":  "C:\\opf-work\\038\\reseal-tk\\run\\native\\reference-name-reopened.pptx",
+                                       "sha256":  "cca8cc4fd1a0789d3f1cb59eb97f9f7b5b6af491acd20fc1b96c7768f0904c62"
                                    }
                                ],
     "globalPreflight":  {

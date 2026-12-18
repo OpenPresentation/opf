@@ -63,7 +63,7 @@ describe("schemaAtPath", () => {
   test("the SlideDesign allOf reads as one schema", () => {
     const design = schemaAtPath(deck, "/slides/0/design");
     assert.ok(design.properties.theme);
-    assert.ok(design.properties.titleAlignment);
+    assert.ok(design.properties.title);
   });
 });
 

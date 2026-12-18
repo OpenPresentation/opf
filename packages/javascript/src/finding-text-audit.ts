@@ -6,6 +6,7 @@
  * prefers the structured data and reads the sentence with an anchored expression only for what has no other home; when the sentence is not the
  * expected shape it returns core's message kept (American spelling), never a guess.
  */
+import { LEGACY_PRECEDENCE_KEYS } from "./design-precedence.js";
 import type { Finding } from "./generated/types/finding.js";
 import { type RuleText, cap, code, isRecord, } from "./finding-text-util.js";
 import {
@@ -468,6 +469,15 @@ const imageResolution: RuleText = (finding) => {
 };
 
 const textShrunk: RuleText = (finding) => {
+  // FR-19: a heading drawn under the size it requested.
+  const requested = measuredNumber(finding, "requestedPt"), drawn = measuredNumber(finding, "drawnPt");
+  if (requested !== undefined && drawn !== undefined) {
+    const what = match(finding.message, /^The (.+?) requests/)?.[1] ?? "heading";
+    return {
+      message: `The ${what}${onSlide(finding)} requests ${num(requested, 2)} pt and is drawn at ${num(drawn, 2)} pt, because the slide cannot hold it at that size.`,
+      next: "shorten the heading, request a smaller size, or give it more of the slide.",
+    };
+  }
   const size = measuredNumber(finding, "sizePx");
   const role = measuredNumber(finding, "rolePx");
   const ratio = measuredNumber(finding, "ratio");
@@ -501,6 +511,26 @@ const variableOverflow: RuleText = (finding) => {
   const maxItems = measuredNumber(finding, "maxItems");
   if (items === undefined || maxItems === undefined) return undefined;
   return { message: `Variable ${code(id)} has ${items} items, over its ${code("maxItems")} of ${maxItems}.`, next: `give it ${maxItems} items or fewer, or raise ${code("maxItems")}.` };
+};
+
+// OPF 0.38: a slide's own design.opener on a slide that is no opener.
+const openerStyleIgnored: RuleText = (finding) => ({
+  message: `The title${onSlide(finding)} takes ${code("design.title")}: ${code("design.opener")} styles only an opener (a slide whose layout record says ${code("opener: true")}, such as a cover, section, statement or closing).`,
+  next: `move its keys into ${code("design.title")} and ${code("design.subtitle")} to style this slide, or remove it.`,
+});
+
+// OPF 0.38: a deck's or theme's design value that layout records now override, or a slide the 0.37 keep step cannot decide.
+const designPrecedence: RuleText = (finding) => {
+  const key = measuredText(finding, "key"), slides = measuredText(finding, "slides"), layout = measuredText(finding, "layouts");
+  if (key === undefined || slides === undefined || layout === undefined) return undefined;
+  const and = (items: readonly string[]) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
+  const owner = measuredText(finding, "from") === "theme" ? "the theme's" : "the deck's", many = slides.includes(",");
+  // One finding per key and record (rules-layout-findings.ts); a 0.37 deck keeps the keys whose winner 0.38 changed with --written-for 0.37.
+  const legacy = LEGACY_PRECEDENCE_KEYS.includes(key) ? `; for a deck written for OPF 0.37, run ${code("opf fix --written-for 0.37")}` : "";
+  return {
+    message: `Layout ${code(layout)} sets its own ${code(`design.${key}`)}, so ${owner} does not reach slide${many ? "s" : ""} ${and(slides.split(", "))}.`,
+    next: `write it on ${many ? "a slide" : "the slide"} to change it there, or leave it to take the layout's value${legacy}.`,
+  };
 };
 
 const centeredBody: RuleText = (finding) => {
@@ -650,6 +680,26 @@ const chartMappingAdapted: RuleText = (finding) => ({
 const chartSeriesDropped: RuleText = (finding) => ({
   message: keep(cap(finding.message)),
   next: "use a chart type that plots every series, or one chart per series.",
+});
+
+const runWeightBold: RuleText = (finding) => {
+  const parts = match(finding.message, /^This run sets fontWeight (\d+) and bold (true|false)/);
+  if (!parts) return undefined;
+  const weight = Number(parts[1]);
+  return {
+    message: `This run sets ${code(`fontWeight: ${weight}`)} and ${code(`bold: ${parts[2]}`)}, which say two weights; the fontWeight wins.`,
+    next: `remove ${code("bold")}, or set the ${code("fontWeight")} you want (${code("bold: true")} is weight 700).`,
+  };
+};
+
+const textOptionIgnored: RuleText = (finding) => ({
+  message: keep(cap(finding.message)),
+  next: /design.tag/.test(finding.message) ? "add a tag to the slide, or remove its `design.tag`." : /no text/.test(finding.message) ? "give the shape text, or remove those keys." : "remove `letterSpacing` from this text.",
+});
+
+const tagSizeRaised: RuleText = (finding) => ({
+  message: keep(cap(finding.message)),
+  next: "raise `design.tag.fontSize` to the floor or more, or lower `composition.minFontSizePx` on the slide.",
 });
 
 const embedCredentials: RuleText = (finding) => {
@@ -871,6 +921,9 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/table-color-scale-range": tableColorScaleRange,
   "opf/chart-series-dropped": chartSeriesDropped,
   "opf/embed-credentials": embedCredentials,
+  "opf/run-weight-bold": runWeightBold,
+  "opf/text-option-ignored": textOptionIgnored,
+  "opf/tag-size-raised": tagSizeRaised,
   "opf/chart-bands-order": chartBandsOrder,
   "opf/chart-bands-unsupported": chartBandsUnsupported,
   "opf/metric-gauge-range": metricGaugeRange,
@@ -887,6 +940,8 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/empty-slide": emptySlide,
   "opf/language-tag": languageTag,
   "opf/text-shrunk": textShrunk,
+  "opf/opener-style-ignored": openerStyleIgnored,
+  "opf/design-precedence": designPrecedence,
   "opf/variable-overflow": variableOverflow,
   "opf/centered-body": centeredBody,
   "opf/tight-spacing": tightSpacing,

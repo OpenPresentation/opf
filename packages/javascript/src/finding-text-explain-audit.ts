@@ -198,6 +198,16 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { variables: { headline: { type: "text", value: "A headline that runs well past the room the template has for it", maxLength: 24 } }, slides: [{ title: "{{headline}}" }] },
     { variables: { headline: { type: "text", value: "A short headline", maxLength: 24 } }, slides: [{ title: "{{headline}}" }] },
   ),
+  "opf/opener-style-ignored": ex(
+    "Move the keys into `design.title` (and `design.subtitle`) on this slide, or remove `design.opener`: it styles only an opener, a slide whose layout record says `opener: true`, such as a cover, a section, a closing or a statement.",
+    { title: "Revenue grew in every region", items: ["North", "South"], design: { opener: { title: { fontSize: 44 } } } },
+    { title: "Revenue grew in every region", items: ["North", "South"], design: { title: { fontSize: 44 } } },
+  ),
+  "opf/design-precedence": ex(
+    "Decide per key: to keep the deck's value on those slides, write it in their own design; to take the layout's value, leave the deck as it is (or remove the deck's key if no slide should take it). A deck written for OPF 0.37 or earlier: `opf fix --written-for 0.37` writes every such value.",
+    { design: { surface: "none" }, slides: [{ layout: "two-column", title: "Plans", blocks: [{ text: "Basic" }, { text: "Pro" }] }] },
+    { design: { surface: "none" }, slides: [{ layout: "two-column", title: "Plans", blocks: [{ text: "Basic" }, { text: "Pro" }], design: { surface: "none" } }] },
+  ),
   "opf/centered-body": ex(
     "Align paragraphs and lists to the start edge (`align: \"start\"`), and keep centering for titles, numbers and one- or two-line statements.",
     { title: "Why now", items: LONG_ITEMS.slice(0, 3), design: { align: "center" } },

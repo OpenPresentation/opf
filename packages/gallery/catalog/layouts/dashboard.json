@@ -6,9 +6,6 @@
   "tags": [
     "Mixed"
   ],
-  "design": {
-    "surface": "none"
-  },
   "direction": "column",
   "regions": [
     {

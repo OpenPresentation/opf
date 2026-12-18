@@ -9,7 +9,9 @@
     "fontScheme": "aptos",
     "dimensions": "widescreen",
     "background": "light1",
-    "titleAlignment": "start",
+    "title": {
+      "align": "start"
+    },
     "align": "start",
     "surface": "none",
     "imageFit": "cover",
@@ -29,7 +31,9 @@
       "design": {
         "surface": "card",
         "align": "center",
-        "titleAlignment": "center"
+        "title": {
+          "align": "center"
+        }
       },
       "items": [
         "Content can opt into card rendering.",

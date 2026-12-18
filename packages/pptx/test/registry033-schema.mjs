@@ -12,7 +12,9 @@ const read = name => readFile(new URL(name, fixture));
 const old = JSON.parse(await read('registry033-import.opf.json'));
 const expected = structuredClone(old);
 assert.equal(expected.design.titleAlignment, 'left');
-expected.design.titleAlignment = 'start';
+// OPF 0.38 moved the deck's titleAlignment into design.title.align (the importer reads the stored record through renameRecordKeys).
+delete expected.design.titleAlignment;
+expected.design = {title: {align: 'start'}, ...expected.design};
 assert.deepEqual(Object.keys(expected.design.footer), ['right']);
 expected.design.footer = {end: expected.design.footer.right};
 // The archive was exported on the then-default navy ground, whose master map (dark2) is no longer the default one since DD-07b (studio's

@@ -147,8 +147,6 @@ export interface LayoutTemplate {
    * sets none, as before; an `auto` area is as tall as the group. Absent when no heading region sets one.
    */
   headingAnchors?: Partial<Record<'title' | 'subtitle', RegionAnchor>>;
-  /** LH-130: the `title` region asks for a short accent rule above the title, drawn when the slide has no tag (the eyebrow takes its place). */
-  titleRule?: true;
 }
 
 /** A problem with a template: `layout-template` for the tree itself, `layout-region` for the regions. */
@@ -280,7 +278,6 @@ function parse(layout: unknown): Parsed {
   const regions: LayoutRegion[] = [];
   const names = new Set<string>();
   const headingAnchors: Partial<Record<'title' | 'subtitle', RegionAnchor>> = {};
-  let titleRule = false;
 
   const directionOf = (path: string, raw: unknown, fallback: 'row' | 'column'): 'row' | 'column' => {
     if (raw === undefined) return fallback;
@@ -331,14 +328,13 @@ function parse(layout: unknown): Parsed {
       if (names.has(name)) add('layout-region', `${at}/name`, `region name '${name}' is used twice; names are unique across the whole record`);
       names.add(name);
       if (heading) {
-        // LH-130: a heading region takes a size, an anchor for its group and (the title) a rule; content rules belong on a body region.
-        const own = name === 'title' ? ['name', 'size', 'anchor', 'rule'] : ['name', 'size', 'anchor'];
-        for (const key of Object.keys(entry)) if (!own.includes(key)) add('layout-region', `${at}/${key}`, `'${name}' is a heading region and takes only ${name === 'title' ? 'a size, an anchor and a rule' : 'a size and an anchor'}; '${key}' belongs on a body region`);
+        // LH-130: a heading region takes a size and an anchor for its group; content rules belong on a body region. OPF 0.38: the title's rule
+        // is the record's design.title.rule (or design.opener.title.rule; the region's boolean `rule` is gone; opf fix moves it).
+        const own = ['name', 'size', 'anchor'];
+        for (const key of Object.keys(entry)) if (!own.includes(key)) add('layout-region', `${at}/${key}`, key === 'rule' ? `OPF 0.38 moved the title region's rule into the record's design.title.rule ("above" for true); 'rule' is no region key` : `'${name}' is a heading region and takes only a size and an anchor; '${key}' belongs on a body region`);
         anchorCheck(`${at}/anchor`, entry.anchor, true);
-        if (entry.rule !== undefined && typeof entry.rule !== 'boolean') add('layout-region', `${at}/rule`, `rule is true or false, not ${JSON.stringify(entry.rule)}`);
         const anchor = anchorY(entry.anchor);
         if (anchor) headingAnchors[name as 'title' | 'subtitle'] = anchor;
-        if (name === 'title' && entry.rule === true) titleRule = true;
       } else {
         if (reserved.has(name)) add('layout-region', `${at}/name`, `'${name}' is reserved and cannot name a body region (reserved: ${RESERVED_REGION_NAMES.join(', ')})`);
         else if (!NAME.test(name)) add('layout-region', `${at}/name`, `'${name}' is not a region name (lowercase letters, digits and hyphens, starting with a letter)`);
@@ -394,7 +390,6 @@ function parse(layout: unknown): Parsed {
       subtitle: names.has('subtitle'),
       ...(stack ? { stack } : {}),
       ...(Object.keys(headingAnchors).length ? { headingAnchors } : {}),
-      ...(titleRule ? { titleRule: true as const } : {}),
     },
   };
 }
@@ -499,11 +494,11 @@ export function layoutTemplateIssues(layout: unknown): LayoutTemplateIssue[] {
   return isLayoutTemplate(layout) ? parse(layout).issues : [];
 }
 
-/** OPF 0.35 design.titlePosition `start`: the title column and the body beside it share the content width 2 : 3. */
+/** OPF 0.35 design.title.position `start`: the title column and the body beside it share the content width 2 : 3. */
 export const TITLE_BESIDE_SHARE = [2, 3] as const;
 
 /**
- * OPF 0.35 design.titlePosition `start`: the template with its heading group beside the body instead of above it. The rows that hold
+ * OPF 0.35 design.title.position `start`: the template with its heading group beside the body instead of above it. The rows that hold
  * only headings (the title row, and a subtitle row, of a record that stacks its headings over the body) are removed, and a title
  * column of TITLE_BESIDE_SHARE (two fifths of the content width) spans every remaining row at the logical start; the body keeps its
  * own grid in the other three fifths. A `subtitle` region joins the title: the subtitle is part of the one heading group in the

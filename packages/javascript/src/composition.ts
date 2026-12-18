@@ -32,7 +32,8 @@ import {chartNumericAxes} from './chart-numeric-axes.js';
 import {chartDrawPlan} from './chart-fallback.js';
 import {intrinsicImageAspect,intrinsicImageSize} from './image-aspect.js';
 import {embedAspect} from './embed.js';
-import {designChipLevels,itemAlignment,listBulletStyle,resolveDesignHints,type DesignAlignment,type DesignSurface,type ResolvedDesignHints} from './design-hints.js';
+import {designChipLevels,isOpenerLayout,itemAlignment,listBulletStyle,resolveDesignHints,type DesignAlignment,type DesignSurface,type ResolvedDesignHints,type TitleStyle} from './design-hints.js';
+import {normalizeTitleRule,type RulePosition,type TitleRuleSpec} from './title-rule.js';
 import {visualReadingOrder} from './reading-order.js';
 import {isLayoutTemplate,layoutTemplate,regionDiagram,regionListColumns,regionSequence,singleBlockRegion,titleBesideTemplate,withRegionRules,TITLE_BESIDE_SHARE,type LayoutTemplate,type LayoutRegion,type RegionAnchor,type RegionAnchorX,type RegionFlow,type RegionKind,type RegionRole} from './layout-template.js';
 import {bindRegions,rootNodes,type BoundBlock} from './bind-regions.js';
@@ -123,6 +124,7 @@ import {composeShape,composeStroke,edgeSquaredMask,isPresetShape,isShapeBlock,sh
 import {chartPointGeometry} from './chart-point-anchors.js';
 import {composeOverlayShapes,hasOverlayShapes,outsideCanvas,representableBox,type ComposedOverlayEntry,type ComposedOverlayShape} from './overlay-shapes.js';
 import {ICON_VIEWBOX,chipColors,documentIcons,groundChipColors,iconChipSpec,iconColors,markColor,mergeIconChips,parseIconReference,placeIconCommands,resolveIcon,type IconChipSpec,type IconCommand,type IconPaint,type IconPart,type ResolvedIcon} from './icons.js';
+import { displayTracks, letterSpacingDropped } from './text-letter-spacing.js';
 export {CHIP_TEXT_MIN_CONTRAST,ICON_CHIP_TINT,ICON_MIN_CONTRAST,ICON_VIEWBOX,chipColors,documentIcons,embedIcons,ensureIcons,groundChipColors,iconChipSpec,iconColors,mergeIconChips,iconFromSvg,iconPathCommands,iconPathData,iconsPending,nearIconNames,parseIconReference,placeIconCommands,resolveIcon,type IconChipSpec,type IconCommand,type IconOptions,type IconPaint,type IconPart,type IconReference,type IconResolution,type IconSetIcon,type IconSetLoader,type IconSetRecord,type ResolvedIcon} from './icons.js';
 export {DIAGRAM_BORDER_MIN_CONTRAST,DIAGRAM_LINE_MIN_CONTRAST,DIAGRAM_MAX_EDGES,DIAGRAM_SHAPE_FAMILIES,DIAGRAM_SECONDARY_FLOOR,DIAGRAM_SOURCE_LIMIT,DIAGRAM_SURFACE_ALT_MIX,DIAGRAM_SURFACE_MIX,DIAGRAM_SYNTAXES,checkDiagram,diagramPalette,diagramPayload,diagramsPending,ensureDiagrams,highlightDiagram,layoutDiagram,paintDiagram,paintDiagramGroup} from './diagram.js';
 export {DIAGRAM_HIGHLIGHT_FAMILIES,DIAGRAM_HIGHLIGHT_TOKENS,diagramHighlightColors,diagramHighlightLink,diagramHighlightOf,markDiagramHighlight,type DiagramHighlight,type DiagramHighlightColors,type DiagramHighlightIssue} from './diagram-highlight.js';
@@ -257,10 +259,27 @@ export interface TextStyle { fontFamily: string; fontWeight: number; italic?: bo
    * PowerPoint draws it with `cap="all"`. Set only where capitals keep the text's UTF-16 length (eyebrowCaps), so offsets hold.
    */
   caps?: boolean;
-  /** LH-32: letter spacing in em between characters (SVG `letter-spacing` with none after the last, PowerPoint `spc`). */
-  tracking?: number }
+  /**
+   * FR-13: drawn in small capitals (TextRun.caps `small`): every lower-case letter whose capital is one character is drawn as that capital
+   * at SMALL_CAPS_SCALE of the size, synthesized as PowerPoint draws `cap="small"`; capitals, digits and other characters keep the size.
+   * The text stays as authored, so offsets hold.
+   */
+  smallCaps?: boolean;
+  /**
+   * FR-13: the weight the author asked for (a run's or block's `fontWeight`, design.tag.fontWeight), kept when the host's resolution draws another
+   * face (`fontWeight` is then the face's: a 300 with only the 400 face loaded). Exporters write this weight (PowerPoint's named face and
+   * bold flag), and the preview reports the face it replaced. Absent where the engine chose the weight.
+   */
+  requestedWeight?: number;
+  /**
+   * LH-32: letter spacing in em between characters (SVG `letter-spacing` with none after the last, PowerPoint `spc`). FR-13: an explicit 0
+   * (an author's `letterSpacing: 0`) is kept, so the engine adds no letterSpacing of its own (LH-189's display letterSpacing) to that text.
+   */
+  letterSpacing?: number }
+/** FR-13: the size of a small capital (TextStyle.smallCaps) as a share of the run's size. */
+export const SMALL_CAPS_SCALE = 0.8;
 /** LH-32: the letter spacing of an eyebrow (the slide tag, LH-50's label), in em; Claude Design tracks its eyebrows by about 0.08 to 0.12 em. */
-export const EYEBROW_TRACKING = 0.08;
+export const EYEBROW_LETTER_SPACING = 0.08;
 /**
  * LH-32: the size of the slide tag drawn as an eyebrow, in reference pixels: 0.4 of the title's 54 px role size, so a cover or section tag
  * reads at about 8 to 9 pt projected from a 1920 px slide (the 16 px of the floor read as about 6 pt).
@@ -283,24 +302,48 @@ export function eyebrowSize(paragraph: number, scale: number, floor: number): nu
 /** LH-50: the space between a label drawn as an eyebrow and the text under it, as a share of the composition gap. */
 export const EYEBROW_GAP = 0.5;
 /**
- * LH-32: whether `text` draws as an eyebrow in capitals with tracking: it has a letter, every letter has case (Latin, Greek, Cyrillic,
+ * LH-32: whether `text` draws as an eyebrow in capitals with letterSpacing: it has a letter, every letter has case (Latin, Greek, Cyrillic,
  * Armenian and the like) and capitals keep its UTF-16 length. A script without case (Arabic, Hebrew, CJK, Devanagari) keeps its letters
- * and its spacing, since tracking breaks the joining of a cursive script; such an eyebrow is set bold in the accent only.
+ * and its spacing, since letterSpacing breaks the joining of a cursive script; such an eyebrow is set bold in the accent only.
  */
 export function eyebrowCaps(text: string): boolean {
   return /\p{L}/u.test(text) && !/[\p{Lo}\p{Lm}]/u.test(text) && text.toUpperCase().length === text.length;
 }
-/** LH-32: what a style draws for `text`: its capitals when the style sets `caps`. */
-export function styledText(text: string, style: Pick<TextStyle, 'caps'>): string { return style.caps ? text.toUpperCase() : text; }
 /**
- * LH-32: the advance a style's tracking adds to `text` at `fontSize`: the tracking between every two characters. None after the last one, so
+ * LH-32: what a style draws for `text`: its capitals when the style sets `caps` (FR-13: or `smallCaps`, whose capitals the engines draw
+ * smaller). A character whose capital is not one UTF-16 unit long (the German sharp s) stays as authored, so offsets always hold.
+ */
+export function styledText(text: string, style: Pick<TextStyle, 'caps' | 'smallCaps'>): string {
+  if (!style.caps && !style.smallCaps) return text;
+  const upper = text.toUpperCase();
+  if (upper.length === text.length) return upper;
+  let out = '';
+  for (const character of text) { const capital = character.toUpperCase(); out += capital.length === character.length ? capital : character; }
+  return out;
+}
+/**
+ * FR-13: `text` in small capitals as stretches drawn at the full size (`small: false`: capitals, digits, spaces and any character with no
+ * one-unit capital) and at SMALL_CAPS_SCALE (`small: true`: the lower-case letters, already set in capitals). Joined, the stretches are
+ * styledText's; their source lengths are the text's.
+ */
+export function smallCapsParts(text: string): { text: string; small: boolean }[] {
+  const parts: { text: string; small: boolean }[] = [];
+  for (const character of text) {
+    const capital = character.toUpperCase(), small = capital !== character && capital.length === character.length;
+    const last = parts.at(-1);
+    if (last && last.small === small) last.text += small ? capital : character; else parts.push({ text: small ? capital : character, small });
+  }
+  return parts;
+}
+/**
+ * LH-32: the advance a style's letterSpacing adds to `text` at `fontSize`: the letterSpacing between every two characters. None after the last one, so
  * a centered or right-aligned eyebrow ends on its last letter (the preview draws the last character with no spacing after it).
  */
-export function trackingWidth(text: string, fontSize: number, style: Pick<TextStyle, 'tracking'>): number {
-  if (!style.tracking) return 0;
+export function letterSpacingWidth(text: string, fontSize: number, style: Pick<TextStyle, 'letterSpacing'>): number {
+  if (!style.letterSpacing) return 0;
   let count = 0;
   for (const _ of text) count++;
-  return style.tracking * fontSize * Math.max(0, count - 1);
+  return style.letterSpacing * fontSize * Math.max(0, count - 1);
 }
 /** Role families. `accent` is present only when the scheme defines an accent role; the slide tag and quote body use it. */
 export interface FontFamilies { heading: string; body: string; code: string; accent?: string }
@@ -351,9 +394,9 @@ export interface Fonts {
 export type MeasureTextWidth = (text: string, fontSize: number) => number;
 export function resolveTextStyle(style: TextStyle, measurement?: TextMeasurement): TextStyle {
   if (!measurement?.resolveStyle) return style;
-  // LH-32: a host that rebuilds the style keeps its capitals and tracking.
+  // LH-32: a host that rebuilds the style keeps its capitals and letterSpacing.
   const resolved = measurement.resolveStyle(style);
-  return style.caps || style.tracking ? { ...resolved, ...(style.caps ? { caps: true } : {}), ...(style.tracking ? { tracking: style.tracking } : {}) } : resolved;
+  return style.caps || style.smallCaps || style.letterSpacing !== undefined || style.requestedWeight !== undefined ? { ...resolved, ...(style.caps ? { caps: true } : {}), ...(style.smallCaps ? { smallCaps: true } : {}), ...(style.letterSpacing !== undefined ? { letterSpacing: style.letterSpacing } : {}), ...(style.requestedWeight !== undefined ? { requestedWeight: style.requestedWeight } : {}) } : resolved;
 }
 export function textWidthMeasurer(style: TextStyle, measurement?: TextMeasurement): MeasureTextWidth {
   // Without a host measurement a monospace family is measured on its 0.6 em cells: the proportional estimate is about
@@ -363,10 +406,12 @@ export function textWidthMeasurer(style: TextStyle, measurement?: TextMeasuremen
     if (!Number.isFinite(width) || width < 0) throw new RangeError('Text measurement must return a finite, nonnegative width.');
     return width;
   };
-  // LH-32: an eyebrow is measured as drawn: its capitals, plus its tracking between characters.
-  if (!style.caps && !style.tracking) return base;
-  // LH-189: negative tracking never gives a negative advance (a part a missing face measures at nothing).
-  return (text, size) => Math.max(0, base(styledText(text, style), size) + trackingWidth(text, size, style));
+  // LH-32: an eyebrow is measured as drawn: its capitals, plus its letterSpacing between characters.
+  if (!style.caps && !style.smallCaps && !style.letterSpacing) return base;
+  // FR-13: small capitals are measured as drawn: the lower-case letters' capitals at SMALL_CAPS_SCALE of the size.
+  const drawn: MeasureTextWidth = style.smallCaps ? (text, size) => smallCapsParts(text).reduce((sum, part) => sum + base(part.text, part.small ? size * SMALL_CAPS_SCALE : size), 0) : (text, size) => base(styledText(text, style), size);
+  // LH-189: negative letterSpacing never gives a negative advance (a part a missing face measures at nothing).
+  return (text, size) => Math.max(0, drawn(text, size) + letterSpacingWidth(text, size, style));
 }
 /**
  * One composeSlide call measures the same strings at the same sizes and styles many times: every size a fit tries, every arrangement the
@@ -411,8 +456,8 @@ export function measureTextOutline(text: string, fontSize: number, style: TextSt
   if (!bounds || ![bounds.x,bounds.y,bounds.width,bounds.height].every(Number.isFinite) || bounds.width < 0 || bounds.height < 0) {
     throw new RangeError('Text outline measurement must return null or finite bounds with nonnegative dimensions.');
   }
-  // LH-32: tracking moves every glyph after the first by the spacing before it.
-  const spread = trackingWidth(text, fontSize, style);
+  // LH-32: letterSpacing moves every glyph after the first by the spacing before it.
+  const spread = letterSpacingWidth(text, fontSize, style);
   return {x:bounds.x,y:bounds.y,width:Math.max(0,bounds.width+spread),height:bounds.height};
 }
 /** A measured line to place: `hang` and `advance` as on TextLineSource (the whitespace that hangs at its soft wrap). */
@@ -600,8 +645,8 @@ export interface ComposedItem {
   /** Effective container settings, including inherited readability constraints. */
   composition: Composition;
   /**
-   * Resolved horizontal text alignment for this item: titleAlignment for the title, the tag and a subtitle that sits in
-   * the title area (not a layout's own 'subtitle' region), align for every other item (slide design, deck design
+   * Resolved horizontal text alignment for this item: design.title.align for the title, the tag and a subtitle that sits in
+   * the title area (not a layout's own 'subtitle' region; design.subtitle.align for any subtitle that sets it), align for every other item (slide design, deck design
    * or host, theme design, layout design, then center for metrics or left for other items). Engines anchor native and preview text to this value.
    */
   alignment: 'left' | 'center' | 'right';
@@ -626,6 +671,13 @@ export interface ComposedItem {
    */
   titleSplit?: { part: 'topic' | 'qualifier'; start: number; end: number };
   /**
+   * FR-19: the size, in points, the author requested for this heading (the largest run `fontSize` of a title, subtitle or tag, or a
+   * title's `design.title.fontSize` or `design.opener.title.fontSize`, or a subtitle's `design.subtitle.fontSize`), the size it is drawn at (`drawn`, smaller only when the slide cannot hold the requested size), and the
+   * path that requested it (the run, or the design key that supplied the size). The heading box grew to hold it. Absent on every heading
+   * that requests no size.
+   */
+  requestedSize?: { size: number; drawn: number; path: string };
+  /**
    * LH-06: this item is drawn on the slide's emphasis surface (`SlideComposition.emphasis`): engines color it with the surface's roles
    * (core `emphasisSurface`), not the slide's. Absent on every other item.
    */
@@ -640,7 +692,7 @@ export interface ComposedItem {
   metricTile?: true;
   /**
    * LH-50: this text block is a label drawn as the eyebrow of the paragraph after it (the next item): at eyebrowSize of it, bold, in
-   * capitals with EYEBROW_TRACKING where its script has case (its `textStyle`). Engines draw it in the tag's color: the primary, or the
+   * capitals with EYEBROW_LETTER_SPACING where its script has case (its `textStyle`). Engines draw it in the tag's color: the primary, or the
    * text color where the primary is under 4.5:1 on its backdrop. On a card it carries its paragraph's `frameBox`: the two share one card,
    * which engines draw once, under the eyebrow. Absent on every other item.
    */
@@ -1101,6 +1153,17 @@ export interface ComposedLogo { box: LayoutBox; shape: LogoShape; path: string; 
 /** Picture bullet source for list markers: the deck's icon logo and the OPF path it was read from. */
 export interface ListBulletImage { source: unknown; path: string }
 export interface ComposedGroup { path: string; box: LayoutBox; contentBox: LayoutBox; composition: Composition }
+/** LH-130, FR-18: a rule drawn with a slide's title or subtitle (SlideComposition.titleRule, subtitleRule). */
+export interface ComposedTitleRule { path: string; box: LayoutBox; position: RulePosition; color?: unknown }
+/**
+ * OPF 0.38 (F5): the chip behind the slide tag (design.tag.chip; SlideComposition.tagChip): `box` around the tag's text and its inset
+ * (TAG_CHIP_INSET), `shape` its preset, `outline` the preset's filled path at `box` (core presetMask, drawn as is by the preview), and
+ * the author's `fill` and text `color` as given (the engines resolve them: the primary, and the scheme's light or dark color that reads
+ * better on the fill unless design.tag.color reads 4.5:1 there). `path` is the tag's.
+ */
+export interface ComposedTagChip { path: string; box: LayoutBox; shape: string; outline: string; fill?: unknown; color?: unknown }
+/** OPF 0.38: a tag chip's inset around the tag's text, in fractions of the tag's size: `x` at each side, `y` above and below. */
+export const TAG_CHIP_INSET = Object.freeze({ x: 0.5, y: 0.2 });
 export interface CompositionTrack { offset: number; size: number }
 /** Resolved flow geometry, including empty reserved slots. Promoted regions are not flows. */
 export interface ComposedFlow {
@@ -1182,7 +1245,8 @@ export interface SlideComposition {
   furniture?: FurnitureLayout;
   /**
    * Effective shared design hints of this slide: slide design, then deck design, then the layout record's design,
-   * per key. Renderers and exporters read titleAlignment, align, surface and
+   * per key (the style objects title, subtitle and tag: the slide, the layout record, the deck, the theme). Renderers and exporters read
+   * title, subtitle, tag, align, surface and
    * listBullet here instead of re-deriving them from the document; image items carry their resolved fit in `image.fit`.
    */
   design: ResolvedDesignHints;
@@ -1220,12 +1284,19 @@ export interface SlideComposition {
   /** SH-09: the pyramids and matrices of the slide's `arrangement` regions, in reading order; absent when none draws. */
   arrangements?: ComposedArrangement[];
   /**
-   * LH-130: the short accent rule above the title that the layout's `title` region asks for (`rule: true`) on a slide with a title and
-   * no tag: `box` in canvas pixels (TITLE_RULE_SIZE), at the title's start edge (its alignment, mirrored for a right-to-left title),
-   * half a gap above it; `path` is the title's. Engines fill it in the tag's color: the primary, or the text color where the primary
-   * is under 4.5:1 on the slide's backdrop. Absent otherwise.
+   * LH-130, FR-18, OPF 0.38: the rule drawn with the title, the one the effective `design.title.rule` names (design.opener.title.rule on an
+   * opener). A rule from the layout record (the 0.37 title region's rule) draws only on a slide whose headings are its message; a slide's,
+   * a deck's or a theme's on every slide with a title. `box` in canvas pixels (TITLE_RULE_SIZE unless the rule sets its width and
+   * thickness), at the title's start edge (its alignment, mirrored for a right-to-left title), half a gap (or the rule's `gap`) above the
+   * title's first line (`position` above; never with a tag, which takes its place) or under its last line (`position` below); `path` is
+   * the title's. `color`: the rule's own ColorRef, absent for the default: engines fill it in the tag's color, the primary, or the text
+   * color where the primary is under 4.5:1 on the slide's backdrop. Absent otherwise.
    */
-  titleRule?: { path: string; box: LayoutBox };
+  titleRule?: ComposedTitleRule;
+  /** OPF 0.38: the rule drawn with the subtitle (design.subtitle.rule), measured and colored as titleRule; `path` is the subtitle's. */
+  subtitleRule?: ComposedTitleRule;
+  /** OPF 0.38 (F5): the chip behind the slide tag (design.tag.chip), under its text; absent without a chip or a tag. */
+  tagChip?: ComposedTagChip;
   /**
    * LH-158: where the heading group of a sized title area (a cover, a section) sits on a picture background, with every candidate
    * placement and its score on the host's measured grid (`pictureLuminance`), so an editor or host can offer the others. Present when
@@ -1259,10 +1330,10 @@ export interface MessageSurface {
 }
 export interface ComposeSlideOptions {
   /** Context for inherited furniture, generated organization names, social profiles, logos, layout hints, references and marker numbering. */
-  presentation?: { language?: unknown; design?: { header?: unknown; footer?: unknown; background?: unknown; imageFit?: unknown; logo?: unknown; listBullet?: unknown; titleAlignment?: unknown; align?: unknown; surface?: unknown; mirror?: unknown }; organization?: unknown; speaker?: unknown; slides?: unknown; catalogs?: unknown; references?: unknown; datasets?: unknown; icons?: unknown; assets?: unknown };
+  presentation?: { language?: unknown; design?: { header?: unknown; footer?: unknown; background?: unknown; imageFit?: unknown; logo?: unknown; listBullet?: unknown; title?: unknown; subtitle?: unknown; opener?: unknown; align?: unknown; surface?: unknown; mirror?: unknown }; organization?: unknown; speaker?: unknown; slides?: unknown; catalogs?: unknown; references?: unknown; datasets?: unknown; icons?: unknown; assets?: unknown };
   /**
-   * OPF 0.19: the resolved theme record's `design` (titleAlignment, align, surface,
-   * imageFit, listBullet). It ranks below the deck's design and above the layout record's. `resolveSlideContext` passes it.
+   * OPF 0.19: the resolved theme record's `design` (title, subtitle, tag, opener, align, surface,
+   * imageFit, listBullet). OPF 0.38: it ranks below the slide, the layout record and the deck (one cascade per field). `resolveSlideContext` passes it.
    */
   themeDesign?: unknown;
   /**
@@ -1313,7 +1384,6 @@ export interface ComposeSlideOptions {
   direction?: TextDirection;
   /** Deck-level alignment a host resolved itself. It ranks with `presentation.design`, above the layout record's design and below the slide's own design; hosts normally omit it because composition reads `presentation.design` and the layout. */
   align?: DesignAlignment;
-  titleAlignment?: DesignAlignment;
   /** Unscaled reference pixels around provided vector outlines; defaults to 1 for body text and 2 for furniture. Explicit values apply to both. */
   textRasterPadding?: number;
   /** Deck-level body surface a host resolved itself (`card` or `none`), ranked like align. A slide's explicit design.surface overrides this value. */
@@ -1381,8 +1451,8 @@ const imagePayload = (host: Record<string, any>): Record<string, unknown> => {
   return payload;
 };
 const assetSource = (value: unknown): unknown => typeof value === 'string' ? value : record(value).src;
-/** SH-02: the payload a composed shape item reports: the block's shape keys and its text. */
-const SHAPE_PAYLOAD_KEYS = ['shape', 'adjust', 'stroke', 'opacity', 'aspectRatio', 'text', 'align', ...SHAPE_BLOCK_KEYS] as const;
+/** SH-02: the payload a composed shape item reports: the block's shape keys and its text (FR-13: and its text's typography, as an overlay's). */
+const SHAPE_PAYLOAD_KEYS = ['shape', 'adjust', 'stroke', 'opacity', 'aspectRatio', 'text', 'align', ...SHAPE_BLOCK_KEYS, 'fontWeight', 'letterSpacing', 'caps', 'lineSpacing', 'paragraphSpacing'] as const;
 const shapePayload = (host: Record<string, any>): Record<string, unknown> => {
   const payload: Record<string, unknown> = { type: 'shape' };
   for (const key of SHAPE_PAYLOAD_KEYS) if (host[key] !== undefined) payload[key] = host[key];
@@ -2466,11 +2536,11 @@ export function oneMessageField(slide: Record<string, any>): 'text' | 'quote' | 
 /**
  * LH-189: display text. A display role (a title or subtitle, a text drawn as the slide's message, a quote's body, a metric's value) set at
  * DISPLAY_SIZE_FACTOR times the body role size (PROSE_NOMINAL_SIZE) or more takes a line pitch of DISPLAY_LINE_PITCH em instead of the
- * body's BODY_LINE_PITCH, and DISPLAY_TRACKING em of tracking where its script has case or it is a figure (displayTracks). Measurement, the
- * preview and the export read the same fit (its lineHeight) and style (its tracking). Other text (a tile's label, a grid's short texts, a
+ * body's BODY_LINE_PITCH, and DISPLAY_LETTER_SPACING em of letterSpacing where its script has case or it is a figure (displayTracks). Measurement, the
+ * preview and the export read the same fit (its lineHeight) and style (its letterSpacing). Other text (a tile's label, a grid's short texts, a
  * list) keeps the body pitch at any size, so a size at the threshold never becomes cheaper to fit than the size under it.
  */
-export const BODY_LINE_PITCH = 1.22, DISPLAY_LINE_PITCH = 1, DISPLAY_SIZE_FACTOR = 2, DISPLAY_TRACKING = -0.015;
+export const BODY_LINE_PITCH = 1.22, DISPLAY_LINE_PITCH = 1, DISPLAY_SIZE_FACTOR = 2, DISPLAY_LETTER_SPACING = -0.015;
 /**
  * LH-189: the depth a display fit keeps under its last line: a display line box is one em, so the descenders of its last line reach about
  * the body pitch's extra 0.22 em below it, and whatever follows the text (a subtitle, an attribution, a metric's label) starts that much
@@ -2479,8 +2549,8 @@ export const BODY_LINE_PITCH = 1.22, DISPLAY_LINE_PITCH = 1, DISPLAY_SIZE_FACTOR
 export function displayDepth(fit: { fontSize: number; lineHeight: number }): number { return Math.max(0, fit.fontSize * BODY_LINE_PITCH - fit.lineHeight); }
 /**
  * LH-189 (narrowed 2026-11-12): display text tightens only where it pays. In the normal composition a display text of one line takes the
- * display tracking and keeps the body pitch; a text of two lines or more takes neither. composeSlide composes a slide whose display text
- * is near a display size a second time with TIGHT_DISPLAY, where a display text of at most two lines takes the display pitch and tracking,
+ * display letterSpacing and keeps the body pitch; a text of two lines or more takes neither. composeSlide composes a slide whose display text
+ * is near a display size a second time with TIGHT_DISPLAY, where a display text of at most two lines takes the display pitch and letterSpacing,
  * and keeps that composition only when a display text reaches a larger size there and no text is smaller (tightPays). So the one em pitch
  * stands only where it bought a two-line text a larger step, and three lines or more always keep the body pitch.
  */
@@ -2488,7 +2558,7 @@ const TIGHT_DISPLAY = Symbol('opf.tightDisplay');
 /**
  * opf#1321: composeSlide composes a slide a second time (TIGHT_DISPLAY) only when that composition can differ from the normal one. The
  * tight mode changes four things and nothing else: the fit of a display text (fitPlacedText), the fit of a one-message quote's body
- * (layoutQuote), and which fits take the display tracking (layoutQuote, displayStyles). While composeSlide composes normally it has a
+ * (layoutQuote), and which fits take the display letterSpacing (layoutQuote, displayStyles). While composeSlide composes normally it has a
  * probe on this stack, and each of those places also works out what the tight mode would give for the same arguments and marks the
  * probes when it differs. A composition whose probe is unmarked is, step for step, the composition the tight mode would produce, so the
  * second pass is skipped. Nested composeSlide calls mark every probe above them. Measured 2026-11-13 on the 966 example slides: the
@@ -2516,40 +2586,31 @@ export function stubLine(fit: TextFit | RichTextFit): boolean {
 export function displayFrom(scale: number): number { return DISPLAY_SIZE_FACTOR * PROSE_NOMINAL_SIZE * scale; }
 /** LH-189: the line pitch, in em, of text at `fontSize` canvas px when display text starts at `from` canvas px (displayFrom). */
 export function linePitch(fontSize: number, from = Infinity): number { return fontSize >= from - 1 / FONT_SIZE_GRID_PER_PX - 1e-9 ? DISPLAY_LINE_PITCH : BODY_LINE_PITCH; }
-/**
- * LH-189: whether display text takes the display pitch and tightens its tracking: it has a letter or a digit, and every character is a
- * letter of a script with case the deck's faces draw (Latin, Greek, Cyrillic), a combining mark, an ASCII digit, punctuation, a space or a
- * plain symbol of figures (TRACKED_SYMBOLS). Tracking would break the joining of a cursive script or the even rhythm of full-width text,
- * those scripts' tall marks or full-em glyphs need the body pitch between lines, and the characters script faces draw (Armenian, Arabic-Indic
- * and Myanmar digits, emoji, mathematical letters) are pinned to measured advances, which carry no tracking.
- */
-export function displayTracks(text: string): boolean { return /[\p{L}\p{N}]/u.test(text) && !UNTRACKED_TEXT.test(text); }
-const TRACKED_SYMBOLS = '$€£¥%+\\-−±×÷=<>&@#*/\\\\|~^°';
-const UNTRACKED_TEXT = new RegExp(`[^\\p{Script=Latin}\\p{Script=Greek}\\p{Script=Cyrillic}\\p{Mn}\\p{Me}0-9\\p{P}\\p{Zs}${TRACKED_SYMBOLS}]`, 'u');
-/** LH-189: a measure of `text`'s substrings that adds DISPLAY_TRACKING at display sizes (from `from` canvas px) when the text tracks. */
+export { displayTracks, letterSpacingDropped };
+/** LH-189: a measure of `text`'s substrings that adds DISPLAY_LETTER_SPACING at display sizes (from `from` canvas px) when the text tracks. */
 function displayMeasure(measure: MeasureTextWidth, text: string, from: number): MeasureTextWidth {
   if (!Number.isFinite(from) || !displayTracks(text)) return measure;
-  // Never a negative advance: a part with no advance of its own (a mark) takes no tracking.
-  return (part, size) => { const width = measure(part, size); return width > 0 && linePitch(size, from) === DISPLAY_LINE_PITCH ? Math.max(0, width + trackingWidth(part, size, { tracking: DISPLAY_TRACKING })) : width; };
+  // Never a negative advance: a part with no advance of its own (a mark) takes no letterSpacing.
+  return (part, size) => { const width = measure(part, size); return width > 0 && linePitch(size, from) === DISPLAY_LINE_PITCH ? Math.max(0, width + letterSpacingWidth(part, size, { letterSpacing: DISPLAY_LETTER_SPACING })) : width; };
 }
 /**
  * LH-189: a title, a subtitle or a message text (`display`: the fields and paths composeLayout's fitter measures as display text) fitted at
- * a display size draws with the tracking it was measured with (fitPlacedText, displayMeasure): its style takes DISPLAY_TRACKING, which the
+ * a display size draws with the letterSpacing it was measured with (fitPlacedText, displayMeasure): its style takes DISPLAY_LETTER_SPACING, which the
  * preview writes as letter spacing and the export as `spc`. Rich runs carry it on their fragments.
  */
 function displayStyles(items: readonly ComposedItem[], from: number, display: (field: string, path: string) => boolean, tight: boolean): void {
   for (const item of items) {
-    if (item.type !== 'text' || !item.text || 'listEntries' in item.text || !display(item.field, item.path) || !item.textStyle || item.textStyle.tracking) continue;
+    if (item.type !== 'text' || !item.text || 'listEntries' in item.text || !display(item.field, item.path) || !item.textStyle || item.textStyle.letterSpacing !== undefined) continue;
     const tracks = linePitch(item.text.fontSize, from) === DISPLAY_LINE_PITCH && displayTracks(annotationText(item.value)), lines = fitLines(item.text);
     // opf#1321: a fit that only the tight mode would track makes the tight composition differ.
     if (!tight && tracks && lines > displayLines(false) && lines <= displayLines(true) && tightProbing()) tightDiffers();
     if (lines > displayLines(tight)) continue;
-    if (tracks) item.textStyle = { ...item.textStyle, tracking: DISPLAY_TRACKING };
+    if (tracks) item.textStyle = { ...item.textStyle, letterSpacing: DISPLAY_LETTER_SPACING };
   }
 }
 /**
  * LH-189: whether a label or an attribution is set in capitals as authored ("ANNUAL REVENUE", "JANE DOE, CEO"): at least two letters, all
- * of a script with case and none lower case. It takes the eyebrow's tracking (EYEBROW_TRACKING, LH-32).
+ * of a script with case and none lower case. It takes the eyebrow's letterSpacing (EYEBROW_LETTER_SPACING, LH-32).
  */
 export function capitalsLabel(text: string): boolean { return (text.match(/\p{L}/gu)?.length ?? 0) >= 2 && !/[\p{Ll}\p{Lt}\p{Lo}\p{Lm}]/u.test(text); }
 /**
@@ -2559,6 +2620,19 @@ export function capitalsLabel(text: string): boolean { return (text.match(/\p{L}
  * (wave 5; LH-129 alone grew a 16 px tag to 21 px).
  */
 export const HEADING_DISPLAY_SIZES = { title: 75, subtitle: 37, tag: EYEBROW_TAG_SIZE } as const;
+/**
+ * FR-19: the largest `fontSize` (points) a run of `value` with visible text sets, and that run's index; undefined for a string or runs
+ * without a size. A heading, a group's row or a metric value whose run sets a size keeps it: the box that holds it grows instead.
+ */
+export function requestedRunSize(value: unknown): { size: number; index: number } | undefined {
+  if (!Array.isArray(value)) return undefined;
+  let found: { size: number; index: number } | undefined;
+  value.forEach((run, index) => {
+    const size = run && typeof run === 'object' ? (run as RichTextRun).fontSize : undefined, text = run && typeof run === 'object' ? (run as RichTextRun).text : undefined;
+    if (typeof size === 'number' && Number.isFinite(size) && size > 0 && typeof text === 'string' && /\S/u.test(text) && (!found || size > found.size)) found = { size, index };
+  });
+  return found;
+}
 /**
  * LH-130: the short accent rule a layout's `title` region asks for (`rule: true`), in reference pixels: Claude Design's cover draws an
  * 80 by 5 px bar in the accent half a gap above a start-aligned display title. It stands where the eyebrow would, so a slide with a tag
@@ -2693,8 +2767,8 @@ export function layoutQuote(value: string | QuoteContent, box: LayoutBox, option
   const source = (sourcePath:string, text:string, outputStart:number):QuoteTextSource =>
     ({path:sourcePath,start:0,end:text.length,outputStart,outputEnd:outputStart+text.length});
   const add = (role:QuoteTextPart['role'], text:string, sources:QuoteTextSource[], area:LayoutBox, fontSize:number, fontFamily:string, fontWeight:number, partPath:string, runs?:(string|RichTextRun)[]) => {
-    // LH-189: an attribution set in capitals as authored takes the eyebrow's tracking.
-    const requestedStyle:TextStyle = {fontFamily,fontWeight,italic:false,path:partPath,...(role==='footer'&&capitalsLabel(text)?{tracking:EYEBROW_TRACKING}:{})};
+    // LH-189: an attribution set in capitals as authored takes the eyebrow's letterSpacing.
+    const requestedStyle:TextStyle = {fontFamily,fontWeight,italic:false,path:partPath,...(role==='footer'&&capitalsLabel(text)?{letterSpacing:EYEBROW_LETTER_SPACING}:{})};
     const style = resolveTextStyle({...requestedStyle}, options.textMeasurement);
     // An explicit readability floor can raise the nominal size.
     const requestedFontSize = gridFontSize(fontSize * scale, minimum);
@@ -2731,7 +2805,7 @@ export function layoutQuote(value: string | QuoteContent, box: LayoutBox, option
   const footerRequested = attribution?.requestedFontSize ?? gridFontSize(footerSize * scale, minimum);
   const usable = (area:LayoutBox) => [area.x,area.y,area.width,area.height].every(Number.isFinite) && area.width>0 && area.height>0;
   // A rich body fits through the rich-text layouter (the one body text uses); every other part keeps the plain fitter. LH-189: the body of a
-  // one-message slide's quote (`message`) at a display size (displayFrom) takes the display tracking where it takes at most displayLines
+  // one-message slide's quote (`message`) at a display size (displayFrom) takes the display letterSpacing where it takes at most displayLines
   // lines, and in the tight composition (TIGHT_DISPLAY) the display pitch too; otherwise it is fitted as body text. A quote among others
   // never tightens: its cell hugs the height it asks for, and the footer under a shorter body would lose its size to the room it gave up.
   const from = options.message && displayTracks(quoteText) ? displayFrom(scale) : Infinity, tight = (options as Record<symbol, unknown>)[TIGHT_DISPLAY] === true;
@@ -2744,7 +2818,7 @@ export function layoutQuote(value: string | QuoteContent, box: LayoutBox, option
   const fit = (part:QuoteTextPart,area:LayoutBox,size=part.requestedFontSize,floor=minimum):TextFit|RichTextFit|undefined => {
     if (!usable(area)) return undefined;
     if (part.role !== 'body' || !Number.isFinite(from)) return fitAs(part,area,size,floor,Infinity,Infinity);
-    const trackFrom = part.style.tracking?Infinity:from;
+    const trackFrom = part.style.letterSpacing?Infinity:from;
     const shown = fitAs(part,area,size,floor,tight?from:Infinity,trackFrom);
     const kept = linePitch(shown.fontSize,from) !== DISPLAY_LINE_PITCH || fitLines(shown) <= displayLines(tight), result = kept ? shown : fitAs(part,area,size,floor,Infinity,Infinity);
     // opf#1321: what the tight mode would fit here; a different fit makes the tight composition differ.
@@ -2874,12 +2948,12 @@ export function layoutQuote(value: string | QuoteContent, box: LayoutBox, option
     const room = floorRoom(part.box, box), floorFit = fit(part, {...room, height:Math.max(room.height, minimum*1.22)}, minimum, minimum);
     if (floorFit) { part.box = room; part.fit = {...floorFit, overflow:true}; }
   }
-  // LH-189: a plain body fitted at a display size draws with the tracking it was measured with.
-  if (body.fit && !body.runs && !body.style.tracking && linePitch(body.fit.fontSize, from) === DISPLAY_LINE_PITCH) {
+  // LH-189: a plain body fitted at a display size draws with the letterSpacing it was measured with.
+  if (body.fit && !body.runs && !body.style.letterSpacing && linePitch(body.fit.fontSize, from) === DISPLAY_LINE_PITCH) {
     const lines = fitLines(body.fit);
     // opf#1321: a body that only the tight mode would track makes the tight composition differ.
     if (!tight && lines > displayLines(false) && lines <= displayLines(true) && tightProbing()) tightDiffers();
-    if (lines <= displayLines(tight)) body.style = {...body.style, tracking: DISPLAY_TRACKING};
+    if (lines <= displayLines(tight)) body.style = {...body.style, letterSpacing: DISPLAY_LETTER_SPACING};
   }
   return {bounds,algorithm:'quote-flow-v1',textMeasurement:options.textMeasurement?'provided':'estimated',parts,...(photo?{photo}:{}),...(rule?{rule}:{}),diagnostics,overflow:diagnostics.length>0};
 }
@@ -2913,7 +2987,7 @@ export function markQuote(layout: QuoteLayout, card: LayoutBox, options: {scale?
   if (shown === undefined) return {...layout, mark: {path: markPath, text, box, fit, style, requestedStyle}};
   const room = {...body.box, height: Math.max(body.box.height, 1) * 2 + bodySize * 4};
   const runs = body.runs ? body.runs.map((run, index) => index ? run : typeof run === 'string' ? run.slice(open.length) : {...run, text: run.text.slice(open.length)}) : undefined;
-  // LH-189: at the body's own pitch (a display body's line is one em), and its tracking (a display body's style carries it).
+  // LH-189: at the body's own pitch (a display body's line is one em), and its letterSpacing (a display body's style carries it).
   const from = Math.abs(body.fit!.lineHeight - bodySize * DISPLAY_LINE_PITCH) < 1e-6 ? bodySize : Infinity;
   const refit = runs
     ? fitRichText(runs, room, bodySize, bodySize, {style: body.style, textMeasurement: options.textMeasurement, ...(options.citationMarker ? {citationMarker: options.citationMarker} : {}), ...(options.direction ? {direction: options.direction} : {}), displayFrom: from})
@@ -3045,7 +3119,7 @@ export interface MetricLayoutOptions extends QuoteLayoutOptions {
   band?: boolean;
   /**
    * LH-135: the label is the metric's eyebrow: it leads the metric above the value, bold at EYEBROW_TAG_SIZE and in capitals with
-   * EYEBROW_TRACKING where its script has case (the tag's style); engines draw it in the tag's color (`MetricLayout.eyebrow`). The value
+   * EYEBROW_LETTER_SPACING where its script has case (the tag's style); engines draw it in the tag's color (`MetricLayout.eyebrow`). The value
    * and the other fields follow it as in a tile, but the description stays under the value.
    */
   eyebrow?: boolean;
@@ -3306,7 +3380,7 @@ export function layoutMetric(value: string | number | MetricContent, box: Layout
   const scale=options.scale??1,minimum=snapFontSizeUp((options.minFontSizePx??16)*scale);
   const rasterPadding=(options.textRasterPadding??1)*scale,hasOutlines=options.textMeasurement?.outlineBounds!==undefined;
   // LH-189: the value is display text where it is the body's message (a one-message slide's metric, or a lone metric that grows): a figure
-  // of one word, one line by LH-39, takes the display tracking from `valueFrom` and keeps the body pitch (the pitch of one line buys
+  // of one word, one line by LH-39, takes the display letterSpacing from `valueFrom` and keeps the body pitch (the pitch of one line buys
   // nothing). A value at its role size among other blocks takes neither, so the room it asks of a shared region stays as it was.
   const valueFrom=(options.message||(options.growth??1)>1)&&displayTracks(String(metric.value))&&!/s/u.test(String(metric.value).trim())?displayFrom(scale):Infinity;
   if (![box.x,box.y,box.width,box.height,box.x+box.width,box.y+box.height,scale,minimum,Math.max(76*scale,minimum)*1.22].every(Number.isFinite) ||
@@ -3341,16 +3415,16 @@ export function layoutMetric(value: string | number | MetricContent, box: Layout
     // into the tile). LH-48: a lone metric grows.
     const valueSize=options.tile?Math.min(228,Math.max(76,box.height*METRIC_TILE_VALUE_SHARE/scale)):76;
     const least=snapFontSizeUp(Math.max(minimum,options.minimumSizes?.[role]??0));
-    // LH-135: an eyebrow label is the tag's size and style (bold, capitals and tracking where its script has case, in the accent family).
+    // LH-135: an eyebrow label is the tag's size and style (bold, capitals and letterSpacing where its script has case, in the accent family).
     const eyebrow=options.eyebrow===true&&role==='label'&&!options.tile,caps=eyebrow&&eyebrowCaps(text);
     // LH-188: a one-message slide's figure of at most FIGURE_CEILING.characters grows to FIGURE_CEILING.size.
     const display=options.proportional?Infinity:role==='value'&&options.message&&messageCharacters(text)<=FIGURE_CEILING.characters?FIGURE_CEILING.size:LONE_DISPLAY_SIZES[role];
     // FR-07, part 3: a gauge asks each role for the size its arc sets (GAUGE_SIZES), in place of the role size and its growth.
     const gaugeSize=((options as Record<symbol,unknown>)[GAUGE_SIZES] as Partial<Record<MetricTextRole,number>>|undefined)?.[role];
     const nominal=gaugeSize!==undefined?Math.max(gaugeSize,least):Math.max(Math.min(grownRoleSize(role==='value'?valueSize:role==='description'?20:role==='trend'?18:eyebrow?EYEBROW_TAG_SIZE:23,eyebrow?undefined:options.growth,display)*scale,options.roleSizes?.[role]??Infinity),least);
-    // LH-189: a label set in capitals as authored takes the eyebrow's tracking.
+    // LH-189: a label set in capitals as authored takes the eyebrow's letterSpacing.
     const tracked=caps||role==='label'&&capitalsLabel(text);
-    const requestedStyle:TextStyle={fontFamily:(role==='value'?options.fontFamilies?.heading:eyebrow?options.fontFamilies?.accent??options.fontFamilies?.body:options.fontFamilies?.body)??'sans-serif',fontWeight:role==='value'?800:eyebrow?700:role==='description'?400:500,italic:false,path,...(caps?{caps:true}:{}),...(tracked?{tracking:EYEBROW_TRACKING}:{})};
+    const requestedStyle:TextStyle={fontFamily:(role==='value'?options.fontFamilies?.heading:eyebrow?options.fontFamilies?.accent??options.fontFamilies?.body:options.fontFamilies?.body)??'sans-serif',fontWeight:role==='value'?800:eyebrow?700:role==='description'?400:500,italic:false,path,...(caps?{caps:true}:{}),...(tracked?{letterSpacing:EYEBROW_LETTER_SPACING}:{})};
     const part:MetricTextPart={role,path,text,sources:[{path,value:sourceValue,start:0,end:text.length}],visible:role==='value'||text.length>0,linePositions:[],
       box:{...box,height:0},requestedFontSize:gridFontSize(nominal,least),minFontSizePx:least,requestedStyle,style:resolveTextStyle({...requestedStyle},options.textMeasurement)};
     if (!part.visible) part.fit={lines:[],sourceLines:[],fontSize:part.requestedFontSize,lineHeight:part.requestedFontSize*1.22,tabSize:4,tabWidth:0,overflow:false};
@@ -3403,9 +3477,9 @@ export function layoutMetric(value: string | number | MetricContent, box: Layout
     const key=JSON.stringify([part.role,size,width]);
     let fit=cache.get(key);
     if (!fit) {
-      // LH-189: the value at a display size takes the display tracking (written into its style below).
+      // LH-189: the value at a display size takes the display letterSpacing (written into its style below).
       const from=part.role==='value'?valueFrom:Infinity;
-      fit=fitCodeText(part.text,{...box,width:hasOutlines?Math.max(Number.MIN_VALUE,width-2*rasterPadding):width},size,size,scale,displayMeasure(textWidthMeasurer(part.style,options.textMeasurement),part.text,part.style.tracking?Infinity:from),options.direction);
+      fit=fitCodeText(part.text,{...box,width:hasOutlines?Math.max(Number.MIN_VALUE,width-2*rasterPadding):width},size,size,scale,displayMeasure(textWidthMeasurer(part.style,options.textMeasurement),part.text,part.style.letterSpacing?Infinity:from),options.direction);
       fit=place(part,fit,width);
       if (!Number.isFinite(occupied(fit))) throw new RangeError('Metric text layout exceeds finite coordinates.');
       cache.set(key,fit);
@@ -3537,9 +3611,9 @@ export function layoutMetric(value: string | number | MetricContent, box: Layout
         // an engine that centers or ends the line on its accepted width draws it where the unit expects it.
         let figureFit=valueFit;
         if (!options.textMeasurement&&valueFit.lines.length===1) {
-          // LH-189: a display value's figure is drawn with DISPLAY_TRACKING between its characters.
-          const figure=figureWidth(primary.text,valueFit.fontSize),tracked=!primary.style.tracking&&linePitch(valueFit.fontSize,valueFrom)===DISPLAY_LINE_PITCH&&displayTracks(primary.text);
-          const width=figure===undefined?undefined:figure+(tracked?trackingWidth(primary.text,valueFit.fontSize,{tracking:DISPLAY_TRACKING}):0);
+          // LH-189: a display value's figure is drawn with DISPLAY_LETTER_SPACING between its characters.
+          const figure=figureWidth(primary.text,valueFit.fontSize),tracked=!primary.style.letterSpacing&&linePitch(valueFit.fontSize,valueFrom)===DISPLAY_LINE_PITCH&&displayTracks(primary.text);
+          const width=figure===undefined?undefined:figure+(tracked?letterSpacingWidth(primary.text,valueFit.fontSize,{letterSpacing:DISPLAY_LETTER_SPACING}):0);
           if (width!==undefined&&width<naturalWidth(primary,valueFit)) figureFit={...valueFit,sourceLines:valueFit.sourceLines.map(line=>({...line,width,segments:line.segments.map(segment=>({...segment,width:segment.kind==='text'?width:segment.width}))}))};
         }
         const measuredWidth=naturalWidth(primary,figureFit);
@@ -3686,8 +3760,8 @@ export function layoutMetric(value: string | number | MetricContent, box: Layout
     const room=floorRoom(part.box,box),floorFit=measure(part,minimum,room.width);
     part.box={...room,height:occupied(floorFit)};part.fit={...floorFit,overflow:true};position(part);
   }
-  // LH-189: the value fitted at a display size draws with the tracking it was measured with.
-  if (primary.fit&&!primary.style.tracking&&linePitch(primary.fit.fontSize,valueFrom)===DISPLAY_LINE_PITCH&&primary.fit.lines.length===1) primary.style={...primary.style,tracking:DISPLAY_TRACKING};
+  // LH-189: the value fitted at a display size draws with the letterSpacing it was measured with.
+  if (primary.fit&&!primary.style.letterSpacing&&linePitch(primary.fit.fontSize,valueFrom)===DISPLAY_LINE_PITCH&&primary.fit.lines.length===1) primary.style={...primary.style,letterSpacing:DISPLAY_LETTER_SPACING};
   const layout:MetricLayout={bounds,algorithm:'metric-flow-v1',alignment,textMeasurement:options.textMeasurement?'provided':'estimated',arrangement:selected!.arrangement,...(metric.sentiment===undefined?{}:{sentiment:metric.sentiment}),...(trendBox?{trendBox}:{}),...(options.display&&!options.tile?{display:true as const}:{}),...(options.eyebrow&&!options.tile&&parts.some(part=>part.role==='label')?{eyebrow:true as const}:{}),...(pillBox&&pillPlacement&&!pillMisplaced?{deltaPill:{box:pillBox,radius:pillBox.height/2,placement:pillPlacement}}:{}),attempts,parts,diagnostics,overflow:diagnostics.length>0};
   if (figureLine) FIGURE_LINES.add(layout);
   return layout;
@@ -4364,6 +4438,12 @@ export function layoutCode(value:string|CodeContent,box:LayoutBox,options:CodeLa
 
 export interface RichTextRun {
   text: string; bold?: boolean; italic?: boolean; underline?: boolean; strikethrough?: boolean;
+  /** FR-13: a CSS weight (100 to 900); it wins over `bold`. */
+  fontWeight?: number;
+  /** FR-13: letter spacing in em; it wins over the style's. */
+  letterSpacing?: number;
+  /** FR-13: capitals (all, small or none); it wins over the style's. */
+  caps?: 'all' | 'small' | 'none';
   /** A ColorRef string, or SH-02's lighter or darker form ({ color, lighten } or { color, darken }). */
   color?: string | { color: unknown; lighten?: number; darken?: number }; fontSize?: number; fontFamily?: string; link?: string; superscript?: boolean; subscript?: boolean;
   /**
@@ -4422,15 +4502,36 @@ export interface RichTextOptions {
    */
   balance?: boolean;
   /**
-   * LH-189: the canvas size from which a fit is display text: where the text tracks (displayTracks) its runs take DISPLAY_TRACKING, in
+   * LH-189: the canvas size from which a fit is display text: where the text tracks (displayTracks) its runs take DISPLAY_LETTER_SPACING, in
    * their measurement and in the fragment styles the engines draw, and with `displayPitch` its lines take DISPLAY_LINE_PITCH (linePitch).
    * Absent, none is.
    */
   displayFrom?: number;
   /** LH-189: with `displayFrom`, display lines take DISPLAY_LINE_PITCH; without it they keep BODY_LINE_PITCH and only track. */
   displayPitch?: boolean;
+  /** FR-13 (`lineSpacing`): every line's pitch as a multiple of the size, in place of BODY_LINE_PITCH or the display pitch. */
+  lineSpacing?: number;
+  /** FR-13 (`paragraphSpacing`): extra space before each paragraph after the first (a line after a hard break), as a multiple of the size. */
+  paragraphSpacing?: number;
 }
 
+/** FR-13: a weight the schema allows (FontWeight: 100 to 900 in steps of 100). */
+const validWeight = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value) && value >= 100 && value <= 900 && value % 100 === 0;
+/** FR-13: a letterSpacing the schema allows (LetterSpacing), else undefined. */
+const validLetterSpacing = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= -0.1 && value <= 0.5;
+/** FR-13: a run's weight: its `fontWeight` (a CSS weight, 100 to 900), else 700 or 400 for its `bold`, else undefined (the style's applies). */
+export function runWeight(run: Pick<RichTextRun, 'fontWeight' | 'bold'>): number | undefined {
+  const weight = run.fontWeight;
+  if (validWeight(weight)) return weight;
+  return run.bold === undefined ? undefined : run.bold ? 700 : 400;
+}
+/** FR-13: `style` with a run's `caps` applied (all: capitals, small: small capitals, none: as authored); without one, the style's. */
+export function runCaps(style: TextStyle, run: Pick<RichTextRun, 'caps'>): TextStyle {
+  const caps = run.caps;
+  if (caps !== 'all' && caps !== 'small' && caps !== 'none') return style;
+  const { caps: _caps, smallCaps: _small, ...rest } = style;
+  return caps === 'all' ? { ...rest, caps: true } : caps === 'small' ? { ...rest, smallCaps: true } : rest;
+}
 /** Fit mixed styles without flattening font metrics. Run fontSize is in points. */
 export function fitRichText(input: readonly (string | RichTextRun)[], box: LayoutBox, requestedSize = PROSE_NOMINAL_SIZE, minFontSizePx = 16, options: RichTextOptions = {style:{fontFamily:'sans-serif',fontWeight:400}}): RichTextFit {
   if (![box.width,box.height,requestedSize,minFontSizePx].every(value=>Number.isFinite(value)&&value>0)) throw new RangeError('Rich text dimensions and font sizes must be finite and positive.');
@@ -4510,7 +4611,10 @@ function richTextLayouter(input: readonly (string | RichTextRun)[], box: LayoutB
     const run:RichTextRun=typeof value==='string'?{text:value}:value;
     if(typeof run?.text!=='string'||(run.fontSize!==undefined&&(!Number.isFinite(run.fontSize)||run.fontSize<=0))) throw new RangeError('Rich text runs need text and a positive finite font size.');
     const start=offset;offset+=run.text.length;
-    const resolvedStyle=resolveTextStyle({...options.style,fontFamily:run.fontFamily??(run.code===true?options.codeFontFamily??'monospace':run.bold!==undefined?options.style.sourceFontFamily??options.style.fontFamily:options.style.fontFamily),fontWeight:run.bold===undefined?options.style.fontWeight:run.bold?700:400,italic:run.italic??options.style.italic,path:options.style.path?`${options.style.path}.${runIndex}`:undefined},options.textMeasurement);
+    // FR-13: a run's weight wins over its bold, and both over the style's; its letterSpacing and caps win over the style's. A run's letterSpacing on a
+    // joined script is dropped (letterSpacingDropped), as the block's is.
+    const weighted=runWeight(run),{requestedWeight:inherited,...cased}=runCaps(options.style,run),asked=validWeight(run.fontWeight)?run.fontWeight:weighted===undefined?inherited:undefined;
+    const resolvedStyle=resolveTextStyle({...cased,...(asked!==undefined?{requestedWeight:asked}:{}),fontFamily:run.fontFamily??(run.code===true?options.codeFontFamily??'monospace':weighted!==undefined?options.style.sourceFontFamily??options.style.fontFamily:options.style.fontFamily),fontWeight:weighted??options.style.fontWeight,italic:run.italic??options.style.italic,path:options.style.path?`${options.style.path}.${runIndex}`:undefined,...(validLetterSpacing(run.letterSpacing)&&(run.letterSpacing===0||!letterSpacingDropped(run.text))?{letterSpacing:run.letterSpacing}:{})},options.textMeasurement);
     // A run language reaches the measurement and the engines as `style.lang`, after the host resolved the family (it may rebuild the style).
     const style:TextStyle=typeof run.language==='string'&&run.language?{...resolvedStyle,lang:run.language}:resolvedStyle;
     // RR-34: a citation/footnote marker belongs to the run end; it needs a path to attach to. RR-105: an empty run keeps its marker,
@@ -4523,11 +4627,14 @@ function richTextLayouter(input: readonly (string | RichTextRun)[], box: LayoutB
   const paint=(raw:number)=>raw>=minimum-1e-6?gridFontSize(raw,minimum):snapFontSizeDown(raw);
   const directionAt=options.direction==='rtl'?paragraphDirectionAt(whole,'rtl'):undefined;
   const alignmentAt=options.paragraphAlign?paragraphAlignmentAt(whole,source):undefined;
-  // LH-189: at a display size the runs of text that tracks (displayTracks) draw with DISPLAY_TRACKING unless they carry tracking of their own.
-  const displayAt=options.displayFrom??Infinity,tracked=Number.isFinite(displayAt)&&displayTracks(whole)?source.map(entry=>entry.style.tracking?entry:{...entry,style:{...entry.style,tracking:DISPLAY_TRACKING}}):source;
+  // LH-189: at a display size the runs of text that tracks (displayTracks) draw with DISPLAY_LETTER_SPACING unless they carry letterSpacing of their own.
+  const displayAt=options.displayFrom??Infinity,tracked=Number.isFinite(displayAt)&&displayTracks(whole)?source.map(entry=>entry.style.letterSpacing!==undefined?entry:{...entry,style:{...entry.style,letterSpacing:DISPLAY_LETTER_SPACING}}):source;
   const build=(rawFontSize:number,forced?:ReadonlySet<number>):RichTextFit=>{
     // The authored size ratios follow the unsnapped request; only the painted result is snapped.
     const fontSize=paint(rawFontSize),ratio=rawFontSize/requestedSize,display=linePitch(fontSize,displayAt)===DISPLAY_LINE_PITCH,tight=display&&options.displayPitch===true;
+    // FR-13: an authored line spacing replaces the body and the display pitch; paragraph spacing adds space before a paragraph's first line.
+    const spacing=options.lineSpacing!==undefined&&Number.isFinite(options.lineSpacing)&&options.lineSpacing>0?options.lineSpacing:undefined;
+    const paragraphGap=options.paragraphSpacing!==undefined&&Number.isFinite(options.paragraphSpacing)&&options.paragraphSpacing>0?options.paragraphSpacing*fontSize:0;
     const fragments=(start:number,end:number):RichTextFragment[]=>{
       let x=0;const result:RichTextFragment[]=[];
       for(const entry of display?tracked:source){
@@ -4601,7 +4708,9 @@ function richTextLayouter(input: readonly (string | RichTextRun)[], box: LayoutB
     let y=0;
     const richLines=ranges.map((range,rangeIndex)=>{
       // LH-189: a display line's leading below the baseline is DISPLAY_LINE_PITCH less one em; a body line's BODY_LINE_PITCH less one em.
-      const lead=tight?DISPLAY_LINE_PITCH-1:.22;
+      // FR-13: an authored line spacing's less one em.
+      const lead=spacing!==undefined?spacing-1:tight?DISPLAY_LINE_PITCH-1:.22;
+      if(paragraphGap&&rangeIndex>0&&/[\r\n]/.test(whole[range.start-1]??''))y+=paragraphGap;
       const parts=fragments(range.start,range.end),shown=hung.get(rangeIndex)??range.end,ascent=Math.max(fontSize,...parts.map(part=>part.fontSize-part.baselineShift)),descent=Math.max(fontSize*lead,...parts.map(part=>part.fontSize*lead+part.baselineShift));
       // The whitespace that ends a soft-wrapped line hangs at the wrap, fit or not: drawing aligns the line by its glyphs (TextLineSource.hang).
       const advance=parts.reduce((sum,p)=>sum+p.width,0),soft=rangeIndex<ranges.length-1&&!/[\r\n]/.test(whole[range.end]??'\n');
@@ -4618,7 +4727,7 @@ function richTextLayouter(input: readonly (string | RichTextRun)[], box: LayoutB
         y += height;
       }
     }
-    const fit:RichTextFit={lines:ranges.map(range=>whole.slice(range.start,range.end)),fontSize,lineHeight:Math.max(fontSize*(tight?DISPLAY_LINE_PITCH:BODY_LINE_PITCH),...richLines.map(line=>line.height)),richLines,height:y,overflow:y>box.height+.01||richLines.some(line=>line.width>box.width+.01),
+    const fit:RichTextFit={lines:ranges.map(range=>whole.slice(range.start,range.end)),fontSize,lineHeight:Math.max(fontSize*(spacing??(tight?DISPLAY_LINE_PITCH:BODY_LINE_PITCH)),...richLines.map(line=>line.height)),richLines,height:y,overflow:y>box.height+.01||richLines.some(line=>line.width>box.width+.01),
       ...(directionAt?{directions:ranges.map(range=>directionAt(range.start))}:{}),
       ...(alignmentAt?{alignments:ranges.map(range=>alignmentAt(range.start))}:{})};
     lastWidth=width;lastRanges=ranges;
@@ -4981,7 +5090,7 @@ export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=c
   // A native auto-number takes the weight and slant of the paragraph's first run.
   const markerStyleFor=(item:typeof source[number]):TextStyle=>{
     const first=item.runs.map(run=>typeof run==='string'?{text:run} as RichTextRun:run).find(run=>run.text);
-    return {...options.style,path:item.textPath,fontWeight:first?.bold===undefined?options.style.fontWeight:first.bold?700:400,italic:first?.italic??options.style.italic};
+    return {...options.style,path:item.textPath,fontWeight:(first?runWeight(first):undefined)??options.style.fontWeight,italic:first?.italic??options.style.italic};
   };
   // LH-08: ruled rows (ListFitOptions.rows). LH-133: one entry is a row when its label column is shared with sibling blocks (rowLabels).
   const rows=options.rows===true&&!heading&&(source.length>=2||(options.rowLabels!==undefined&&source.length===1)),described=rows&&source.every(item=>item.descriptionRuns!==undefined);
@@ -5637,7 +5746,7 @@ export function composeLayoutAreas(layout: unknown, options: LayoutAreasOptions 
   const result = composeSlide(slide, { ...compose, layout: kept, [LAYOUT_MASTER]: true } as ComposeSlideOptions);
   const areas = template.areas.map((area): ComposedLayoutArea => {
     if (area.heading) {
-      // A `subtitle` area that joined the title beside the body (titlePosition start) is the subtitle part of the title area.
+      // A `subtitle` area that joined the title beside the body (design.title.position start) is the subtitle part of the title area.
       const joined = area.name === 'subtitle' && !result.headingAreas?.some(entry => entry.name === 'subtitle') ? result.headingAreas?.find(entry => entry.name === 'title')?.parts?.subtitle : undefined;
       if (joined) return { name: area.name, heading: true, box: { ...joined } };
       const found = result.headingAreas?.find(entry => entry.name === area.name);
@@ -6446,14 +6555,17 @@ function tightened(input: unknown, options: ComposeSlideOptions, normal: SlideCo
   // opf#1321: nothing in the normal composition would have come out differently in the tight mode, so the tight composition is this one.
   if (probe && !probe.differs) return normal;
   const near = displayFrom(Math.min(normal.width, normal.height) / 720) / TYPE_SCALE_RATIO - FONT_GRID_EPSILON;
-  const candidate = normal.items.some(item => (item.field === 'title' || item.field === 'subtitle' || item.field === 'text') && item.text && !('listEntries' in item.text) && item.text.fontSize >= near && fitLines(item.text) <= 2
+  const candidate = normal.items.some(item => (item.field === 'title' || item.field === 'subtitle' || item.field === 'text') && item.text && !('listEntries' in item.text) && item.text.fontSize >= near && fitLines(item.text) <= (item.requestedSize ? 3 : 2)
     || item.quoteLayout?.parts.some(part => part.role === 'body' && part.fit && part.fit.fontSize >= near && fitLines(part.fit) <= 2));
   if (!candidate) return normal;
   const tight = composeSlideOnce(input, { ...options, [TIGHT_DISPLAY]: true } as ComposeSlideOptions);
   if (overflowCount(tight) > overflowCount(normal)) return normal;
   const before = drawnSizes(normal), after = drawnSizes(tight);
   if ([...before].some(([key, size]) => (after.get(key) ?? 0) < size - FONT_GRID_EPSILON)) return normal;
-  return [...after].some(([key, size]) => size > (before.get(key) ?? Infinity) + FONT_GRID_EPSILON) ? tight : normal;
+  // FR-19: a heading at the size its author requested (requestedSize) has no larger size to reach; the tight composition pays where it sets that
+  // heading on fewer lines at the same size.
+  const fewer = normal.items.some(item => item.requestedSize && item.text && tight.items.some(other => other.path === item.path && other.field === item.field && other.requestedSize && other.text && fitLines(other.text) < fitLines(item.text!)));
+  return fewer || [...after].some(([key, size]) => size > (before.get(key) ?? Infinity) + FONT_GRID_EPSILON) ? tight : normal;
 }
 function composeSlideBody(input: unknown, options: ComposeSlideOptions): SlideComposition {
   if ((options as Record<symbol, unknown>)[RULES] !== undefined) return composeArranged(input, options);
@@ -6724,8 +6836,8 @@ function guardedRules(input: unknown, options: ComposeSlideOptions): SlideCompos
 // covers (the union of every text's extent, joined where texts sit side by side). Pictures, charts and other drawings do not count.
 // LH-148: `breaks`, the words of each line of a title or subtitle, so growTemplate can tell where a grown heading breaks. LH-130:
 // `even`, whether a title's lines read as one balanced block (evenLines).
-function textExtent(result: SlideComposition): { sizes: Map<string, number>; lines: Map<string, number>; breaks: Map<string, string>; even: Map<string, boolean>; covered: number; top: number; bottom: number } {
-  const sizes = new Map<string, number>(), lines = new Map<string, number>(), breaks = new Map<string, string>(), even = new Map<string, boolean>(), extents: [number, number][] = [];
+function textExtent(result: SlideComposition, sizedFree = false): { sizes: Map<string, number>; lines: Map<string, number>; breaks: Map<string, string>; even: Map<string, boolean>; covered: number; top: number; bottom: number } {
+  const sizes = new Map<string, number>(), lines = new Map<string, number>(), breaks = new Map<string, string>(), even = new Map<string, boolean>(), extents: [number, number][] = [], sized = new Set<number>();
   const lineCount = (fit: TextFit | RichTextFit) => 'richLines' in fit ? (fit as RichTextFit).richLines.length : fit.lines.length;
   const lineWords = (fit: TextFit | RichTextFit) => ('richLines' in fit ? (fit as RichTextFit).richLines.map(line => line.fragments.map(fragment => fragment.kind === 'tab' ? ' ' : fragment.text).join('')) : fit.lines).map(line => line.trim().replace(/\s+/gu, ' ')).join('\n');
   const textHeight = (fit: TextFit | RichTextFit) => 'height' in fit && typeof fit.height === 'number' ? fit.height : Math.max(fit.lines.length * fit.lineHeight, fit.placement?.height ?? 0);
@@ -6742,12 +6854,15 @@ function textExtent(result: SlideComposition): { sizes: Map<string, number>; lin
       lines.set(key, (lines.get(key) ?? 0) + lineCount(item.text));
       if (item.field === 'title' || item.field === 'subtitle') breaks.set(key, lineWords(item.text));
       if (item.field === 'title') even.set(key, evenLines(item.text, lineWords(item.text).split('\n')));
+      // OPF 0.38 (title keys): with sizedFree, a heading the author sized (FR-19's requestedSize) is left out of the share the text covers:
+      // its size is the author's, so it never holds an auto subtitle or tag below the size the slide gives them (growTemplate).
       extents.push([item.box.y, item.box.y + Math.min(item.box.height, textHeight(item.text))]);
+      if (sizedFree && item.requestedSize) sized.add(extents.length - 1);
     }
   }
   let covered = 0, reach = -Infinity;
-  for (const [from, to] of extents.sort((a, b) => a[0] - b[0])) { if (to > reach) { covered += to - Math.max(from, reach); reach = to; } }
-  return { sizes, lines, breaks, even, covered, top: Math.min(...extents.map(entry => entry[0])), bottom: reach };
+  for (const [from, to] of extents.filter((_, index) => !sized.has(index)).sort((a, b) => a[0] - b[0])) { if (to > reach) { covered += to - Math.max(from, reach); reach = to; } }
+  return { sizes, lines, breaks, even, covered, top: Math.min(...extents.map(entry => entry[0])), bottom: Math.max(...extents.map(entry => entry[1])) };
 }
 /** LH-130: the shortest line of a display title that wraps is at least this share of its longest (Claude Design's two-line covers). */
 const EVEN_LINE_SHARE = .5;
@@ -6872,7 +6987,7 @@ function growTemplate(input: unknown, options: ComposeSlideOptions, result: Slid
   const scale = Math.min(result.width, result.height) / 720, floor = snapFontSizeUp((result.composition.minFontSizePx ?? 16) * scale), before = trackQuality(result, options);
   // The frame the text fills: the content box; on a slide with no layout record, whose content box is what the headings leave, the
   // slide inside its padding down to the content box's foot (where the automatic composition centers a cover).
-  const start = textExtent(result), frameBottom = result.contentBox.y + result.contentBox.height;
+  const start = textExtent(result, true), frameBottom = result.contentBox.y + result.contentBox.height;
   const frameTop = result.regions ? result.contentBox.y : Math.min(result.contentBox.y, compositionInsets(result.composition.padding, Math.min(result.width, result.height), .08).top), height = frameBottom - frameTop;
   if (height <= 0 || start.covered >= LONE_TARGET * height) return undefined;
   let best = result, bestText = start, bestExtra: Record<symbol, number> = {};
@@ -6889,7 +7004,7 @@ function growTemplate(input: unknown, options: ComposeSlideOptions, result: Slid
     if (arrangement(grown) !== arrangement(result) || grown.emphasis?.path !== result.emphasis?.path || grown.emphasis?.shape !== result.emphasis?.shape || pictureReading(grown) !== pictureReading(result)) return false;
     // Paragraphs and lists that shared one size keep one size (LH-43): a long one that fits only a step lower holds the others there.
     if (proseSizes(result).size <= 1 && proseSizes(grown).size > 1) return false;
-    const text = textExtent(grown);
+    const text = textExtent(grown, true);
     const kept = [...bestText.sizes].every(([key, size]) => (text.sizes.get(key) ?? 0) >= size - FONT_GRID_EPSILON), larger = [...text.sizes].some(([key, size]) => size > (bestText.sizes.get(key) ?? Infinity) + FONT_GRID_EPSILON);
     // No heading takes more lines than at its role size, except LH-130's display title: a title that is the slide's message and fits one
     // line at its role size may grow onto a second line, as Claude Design sets a long cover title in two lines at display size, when the
@@ -7580,6 +7695,66 @@ function automaticTracks(input: unknown, options: ComposeSlideOptions, base: Sli
   }
   return base;
 }
+/** FR-13: the typography an author set on a block or an overlay shape for its text (fontWeight, letterSpacing, caps, lineSpacing, paragraphSpacing). */
+export interface BlockTypography { fontWeight?: number; letterSpacing?: number; caps?: 'all' | 'small' | 'none'; lineSpacing?: number; paragraphSpacing?: number }
+/**
+ * FR-13: the typography `owner` (a content block or an overlay shape) sets for its `field`: fontWeight, letterSpacing and caps for its text, items or
+ * bullets, and lineSpacing and paragraphSpacing for its text only (a list keeps its own spacing). Values outside the schema's ranges are
+ * ignored, as validation reports them. Undefined when it sets none.
+ */
+export function blockTypography(owner: Record<string, unknown>, field: string): BlockTypography | undefined {
+  const result: BlockTypography = {};
+  const weight = owner.fontWeight, letterSpacing = owner.letterSpacing, caps = owner.caps, line = owner.lineSpacing, paragraph = owner.paragraphSpacing;
+  if (validWeight(weight)) result.fontWeight = weight;
+  if (validLetterSpacing(letterSpacing)) result.letterSpacing = letterSpacing;
+  if (caps === 'all' || caps === 'small' || caps === 'none') result.caps = caps;
+  if (field === 'text') {
+    if (typeof line === 'number' && Number.isFinite(line) && line >= 0.7 && line <= 3) result.lineSpacing = line;
+    if (typeof paragraph === 'number' && Number.isFinite(paragraph) && paragraph >= 0 && paragraph <= 4) result.paragraphSpacing = paragraph;
+  }
+  return Object.keys(result).length ? result : undefined;
+}
+/**
+ * FR-13: the tag's typography from design.tag (`look`, resolved per field): its weight (700 by default), its capitals ('all' where the
+ * tag's script has case, `cased`, by default; 'small' and 'all' apply only there) and its letterSpacing (EYEBROW_LETTER_SPACING while it is drawn in
+ * capitals, else none).
+ */
+function tagTypography(look: ResolvedDesignHints['tag'], cased: boolean, joined = false): BlockTypography {
+  const caps = look?.caps === 'none' || !cased ? 'none' : look?.caps === 'small' ? 'small' : 'all';
+  // An author's letterSpacing over a joining script (an Arabic tag) is dropped, as a run's is (letterSpacingDropped); validation warns.
+  const letterSpacing = look?.letterSpacing !== undefined && validLetterSpacing(look.letterSpacing) && (look.letterSpacing === 0 || !joined) ? look.letterSpacing : caps === 'none' ? undefined : EYEBROW_LETTER_SPACING;
+  return { fontWeight: look?.fontWeight ?? 700, caps, ...(letterSpacing !== undefined ? { letterSpacing } : {}) };
+}
+/**
+ * OPF 0.38: a title's or subtitle's typography from design.title (design.opener.title first on an opener) or design.subtitle (design.opener.subtitle first): its weight, capitals
+ * and letter spacing (dropped over a joining script, as a run's is). Undefined when the style sets none of them.
+ */
+function headingTypography(look: TitleStyle | undefined, joined: boolean): BlockTypography | undefined {
+  if (!look) return undefined;
+  const result: BlockTypography = {};
+  if (look.fontWeight !== undefined && validWeight(look.fontWeight)) result.fontWeight = look.fontWeight;
+  if (look.caps !== undefined) result.caps = look.caps;
+  if (look.letterSpacing !== undefined && validLetterSpacing(look.letterSpacing) && (look.letterSpacing === 0 || !joined)) result.letterSpacing = look.letterSpacing;
+  return Object.keys(result).length ? result : undefined;
+}
+/**
+ * FR-13: `style` with an author's typography: its weight, its caps (runCaps), and its letterSpacing; capitals turned off take off the letterSpacing
+ * the engine set with them (an eyebrow's) unless the typography names its own.
+ */
+function withTypography(style: TextStyle, look: BlockTypography): TextStyle {
+  let result: TextStyle = look.fontWeight !== undefined ? { ...style, fontWeight: look.fontWeight, requestedWeight: look.fontWeight } : style;
+  if (look.caps !== undefined) {
+    const engineTracked = result.caps === true && result.letterSpacing === EYEBROW_LETTER_SPACING;
+    result = runCaps(result, { caps: look.caps });
+    if (look.caps === 'none' && engineTracked) { const { letterSpacing: _letterSpacing, ...rest } = result; result = rest; }
+  }
+  if (look.letterSpacing !== undefined) result = { ...result, letterSpacing: look.letterSpacing };
+  return result;
+}
+/** A rule a heading group draws, and whether it is LH-130's guarded rule `title-rule` (a layout record's title rule). */
+interface HeadingRule { spec: TitleRuleSpec; guarded: boolean }
+/** The rules of a heading group, by the field they stand with. */
+type HeadingRules = { title?: HeadingRule; subtitle?: HeadingRule };
 function composeLayout(input: unknown, options: ComposeSlideOptions = {}): SlideComposition {
   const slide = record(input), layout = record(options.layout);
   // LH-83: the recomposition reads the record's design and composition and composes the body as if no layout were given.
@@ -7603,8 +7778,10 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const statement = recordTemplate && ruleOn('statement-message') ? statementMessage(slide, recordTemplate, options.fill !== false) : undefined;
   if (statement) fire('statement-message');
   const statementPlan = recordTemplate && statement === 'body' ? statementTemplate(recordTemplate) : recordTemplate;
-  // One merge for every shared design key: slide design, then deck design (or the host's resolved deck values), then the theme's design, then the layout record's design.
-  const hints = resolveDesignHints({ slide, layout, theme: { design: options.themeDesign }, presentation: options.presentation, slideIndex: options.slideIndex, deck: { titleAlignment: options.titleAlignment, align: options.align, surface: options.surface } });
+  // One merge for every design key, each on its own (OPF 0.38): the slide's design, then the layout record's design, then the deck's design
+  // (or the host's resolved deck values), then the theme's design. An opener (its layout record says opener: true) takes design.opener's
+  // title and subtitle before design.title and design.subtitle; a slide without body content on another layout is a supporting slide.
+  const hints = resolveDesignHints({ slide, layout, theme: { design: options.themeDesign }, presentation: options.presentation, slideIndex: options.slideIndex, deck: { align: options.align, surface: options.surface }, opener: isOpenerLayout(layout) });
   // FR-12: design.chip's levels, the nearest first (the slide's, the layout record's, the deck's, the theme's), for chipLevels and markChip.
   const designChips = designChipLevels({ slide, layout, presentation: options.presentation, theme: { design: options.themeDesign }, slideIndex: options.slideIndex });
   // FR-12 with FR-16: the chip of the slide's mark (`slide.icon`). The mark has no chip unless the slide's own `chip` sets a `shape`; only
@@ -7615,12 +7792,12 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (own?.shape && own.shape !== 'none') return { ...mergeIconChips(slide.chip, ...designChips.map(([value]) => value)), shape: own.shape };
     return { ...own, shape: 'none' };
   };
-  // OPF 0.35 design.titlePosition `start`: the heading group beside the body, in a column of two fifths of the content width at the
+  // OPF 0.35 design.title.position `start`: the heading group beside the body, in a column of two fifths of the content width at the
   // reading side (titleBesideTemplate; mirrored with the rest of the template). A portrait canvas keeps its title on top: two fifths of a
   // narrow slide is no column for a title. A record that cannot put its title beside its body keeps it where it is. A slide that gives up
   // its layout for the automatic grid (LH-83's recomposition, which exists to set its text larger) takes the width the title had: its
   // headings go on top, as the 0.34 records that drew their title beside the body did.
-  const titleStart = hints.titlePosition === 'start' && width >= height && !recomposing;
+  const titleStart = hints.title?.position === 'start' && width >= height && !recomposing;
   const titledTemplate = statementPlan && titleStart ? titleBesideTemplate(statementPlan) ?? statementPlan : statementPlan;
   // FR-14: a layout region of surface emphasis is the slide's emphasis surface (the first such region of the record, before any block); any
   // other region of surface emphasis is drawn without a surface of its own (composition diagnostic emphasis-ignored, reported below).
@@ -7653,16 +7830,19 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const rasterPadding=(options.textRasterPadding??1)*scale;
   if(!Number.isFinite(rasterPadding)||rasterPadding<0)throw new RangeError('Text raster padding must be finite and nonnegative.');
   // One alignment resolution for placement, internal payload layouts and consumers.
-  // The tag (eyebrow) sits over the title, so it follows titleAlignment on every slide (left when none is resolved,
+  // The tag (eyebrow) sits over the title, so it follows design.title.align on every slide (left when none is resolved,
   // like the title). The subtitle is part of the same heading group whenever it sits in the title area (a cover, or any slide
-  // whose layout has no 'subtitle' region of its own), so it follows titleAlignment too: one alignment axis for the group.
+  // whose layout has no 'subtitle' region of its own), so it follows the title's alignment too: one alignment axis for the group, unless
+  // design.subtitle.align sets the subtitle's own (OPF 0.38).
   // Only a slide's own design.align keeps them apart. Set once the template is known.
   let subtitleInGroup = true;
   // LH-158: while a heading group is composed at another alignment on a picture (placeHeadings), the group's fields take it.
   let headingAlignment: 'left' | 'center' | 'right' | undefined;
   const alignmentFor = (field: string): 'left' | 'center' | 'right' =>
-    headingAlignment && (field === 'title' || field === 'tag' || (subtitleInGroup && field === 'subtitle')) ? headingAlignment : ((field === 'title' || ((field === 'tag' || (subtitleInGroup && field === 'subtitle')) && hints.sources.align !== 'slide')
-      ? itemAlignment(hints.titleAlignment) : itemAlignment(hints.align)) ?? (field === 'metric' ? 'center' : 'left'));
+    headingAlignment && (field === 'title' || field === 'tag' || (subtitleInGroup && field === 'subtitle')) ? headingAlignment
+      : field === 'subtitle' && hints.subtitle?.align !== undefined ? itemAlignment(hints.subtitle.align)!
+      : ((field === 'title' || ((field === 'tag' || (subtitleInGroup && field === 'subtitle')) && hints.sources.align !== 'slide')
+        ? itemAlignment(hints.title?.align) : itemAlignment(hints.align)) ?? (field === 'metric' ? 'center' : 'left'));
   // FR-17: the `align` (start, center, end) the author wrote for a text, quote or metric block, as the logical alignment composition uses
   // (left is the start edge): the block's own, else the nearest group's around it (`groupAlign`, collect). The nearest wins, and it wins over
   // the slide's, the layout record's, the deck's and the theme's design.align and over every rule that picks an alignment for the block (a centered
@@ -7683,16 +7863,51 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   let measuredPicture = false;
   const displayText = (field: string, path: string): boolean => (field === 'title' || field === 'subtitle') && !measuredPicture || field === 'text' && messageTexts.has(path);
   const tagCaps = eyebrowCaps(annotationText(slide.tag));
+  // FR-13: the typography an author set on the block (or overlay shape) that owns a text path: `fontWeight`, `letterSpacing` and `caps` as the
+  // defaults of its text, items or bullets, and `lineSpacing` and `paragraphSpacing` of its text. Found by walking the slide along the path
+  // (`slides.N.blocks.1.text`, `slides.N.shapes.0.text`); a path that names no such owner has none.
+  const slidePrefix = `slides.${options.slideIndex ?? 0}.`;
+  const typographies = new Map<string, BlockTypography | undefined>();
+  const typographyOf = (path: string): BlockTypography | undefined => {
+    if (typographies.has(path)) return typographies.get(path);
+    let found: BlockTypography | undefined;
+    if (path.startsWith(slidePrefix)) {
+      const segments = path.slice(slidePrefix.length).split('.'), field = segments.pop();
+      if (field === 'text' || field === 'items' || field === 'bullets') {
+        let node: unknown = slide;
+        for (const segment of segments) { node = Array.isArray(node) ? node[Number(segment)] : record(node)[segment]; if (node === undefined || node === null) break; }
+        if (node && typeof node === 'object' && !Array.isArray(node) && node !== slide) {
+          found = blockTypography(node as Record<string, unknown>, field);
+          // Letter spacing that has nothing to space (stacked text, one letter a line) or that would break a joined script (letterSpacingDropped) is
+          // dropped; validation warns (opf/text-option-ignored). An explicit 0 still turns the engine's letterSpacing off.
+          const owner = node as Record<string, unknown>;
+          if (found?.letterSpacing && (owner.textDirection === 'stacked' || letterSpacingDropped(contentText(field, owner[field]) ?? ''))) {
+            const { letterSpacing: _dropped, ...rest } = found;
+            found = Object.keys(rest).length ? rest : undefined;
+          }
+        }
+      }
+    }
+    typographies.set(path, found);
+    return found;
+  };
   // The tag (eyebrow) takes the accent family when the font scheme defines one; the quote body does the same in layoutQuote.
-  // LH-32: an eyebrow (the tag, LH-50's label) is bold, and in capitals with EYEBROW_TRACKING where its script has case (eyebrowCaps).
+  // LH-32: an eyebrow (the tag, LH-50's label) is bold, and in capitals with EYEBROW_LETTER_SPACING where its script has case (eyebrowCaps).
   // LH-165: the labels of groups drawn as icon cards (groupCards): bold in the body face, never an eyebrow.
   const boldLabels = new Set<string>();
   const styleFor = (field: string, path: string): TextStyle => {
     const bold = boldLabels.has(path), eyebrow = field === 'tag' || (eyebrowLabels.has(path) && !bold), caps = field === 'tag' ? tagCaps : eyebrow && eyebrowLabels.get(path) === true, display = field === 'text' && displayFaces.has(path);
-    return resolveTextStyle({
+    const style: TextStyle = {
       fontFamily: (field === "title" || display ? options.fontFamilies?.heading : field === "code" ? options.fontFamilies?.code : eyebrow ? options.fontFamilies?.accent ?? options.fontFamilies?.body : options.fontFamilies?.body) ?? (field === "code" ? "monospace" : "sans-serif"),
-      fontWeight: field === "title" || eyebrow || display || bold ? 700 : 400, path, ...(caps ? { caps: true, tracking: EYEBROW_TRACKING } : {}),
-    }, options.textMeasurement);
+      fontWeight: field === "title" || eyebrow || display || bold ? 700 : 400, path, ...(caps ? { caps: true, letterSpacing: EYEBROW_LETTER_SPACING } : {}),
+    };
+    // FR-13: the tag takes design.tag (hints.tag); a text, list or shape's text takes its block's typography. Capitals the engine set
+    // (an eyebrow's) carry their letterSpacing: an author's caps 'none' drops both unless the author's letterSpacing says otherwise.
+    // OPF 0.38: the title (its LH-76 qualifier too, by its path) and the subtitle take design.title and design.subtitle.
+    const heading = path === `${slidePrefix}title` ? 'title' : path === `${slidePrefix}subtitle` ? 'subtitle' : undefined;
+    const look = field === 'tag' ? hints.tag && tagTypography(hints.tag, tagCaps, letterSpacingDropped(annotationText(slide.tag)))
+      : heading ? headingTypography(hints[heading], letterSpacingDropped(annotationText(slide[heading]))) : typographyOf(path);
+    return resolveTextStyle(look ? withTypography(style, look) : style, options.textMeasurement);
   };
   // FR-12: design.listBullet as a type (its string form, or the object form's `type`) and, for the object form, its character, size and color.
   const bulletStyle = listBulletStyle(hints.listBullet);
@@ -7771,16 +7986,16 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   };
   const displayEmphasis = (field: string, value: unknown, fitPath: string): unknown => !Array.isArray(value) || !(field === 'text' && displayTexts.has(fitPath)) || (emphasisColor === undefined && !onMessageSurface) ? value
     : value.map(run => run && typeof run === 'object' && (run as { bold?: unknown }).bold === true && ((run as { color?: unknown }).color ?? '') === '' ? (emphasisColor === undefined ? run : { ...run, color: emphasisColor }) : surfaceRun(run));
-  // LH-189: a title, a subtitle or a message text at a display size (displayText, displayFrom) is fitted with the display tracking where it
+  // LH-189: a title, a subtitle or a message text at a display size (displayText, displayFrom) is fitted with the display letterSpacing where it
   // takes at most displayLines(tight) lines, and with the display pitch too in the tight composition (TIGHT_DISPLAY); otherwise it is fitted
-  // as body text. composeLayout writes the tracking into the item's style (displayStyles).
+  // as body text. composeLayout writes the letterSpacing into the item's style (displayStyles).
   const tightDisplay = (options as Record<symbol, unknown>)[TIGHT_DISPLAY] === true;
   const fitPlacedText = (field:string,authored:unknown,text:string,box:LayoutBox,size:number,minimum:number,path:string,explicitAlignment?:'left'|'center'|'right'):TextFit|RichTextFit => {
     // A run in a face of its own (a symbol font, inline code, a named family) keeps the spacing of that face: such a text does not tighten.
     const ownFaces=Array.isArray(authored)&&authored.some(run=>!!run&&typeof run==='object'&&((run as RichTextRun).fontFamily!==undefined||(run as RichTextRun).code===true));
     const from=displayText(field,path)&&displayTracks(text)&&!ownFaces?displayFrom(scale):Infinity;
     if(!Number.isFinite(from)) return fitPlacedAs(field,authored,text,box,size,minimum,path,explicitAlignment,Infinity,Infinity);
-    const trackFrom=styleFor(field,path).tracking?Infinity:from,under=from-1/FONT_SIZE_GRID_PER_PX-1e-9;
+    const trackFrom=styleFor(field,path).letterSpacing!==undefined?Infinity:from,under=from-1/FONT_SIZE_GRID_PER_PX-1e-9;
     const fit=fitPlacedAs(field,authored,text,box,size,minimum,path,explicitAlignment,tightDisplay?from:Infinity,trackFrom);
     const kept=fit.fontSize<under||fitLines(fit)<=displayLines(tightDisplay),result=kept?fit:fitPlacedAs(field,authored,text,box,size,minimum,path,explicitAlignment,Infinity,Infinity);
     // opf#1321: what the tight mode would fit here; a different fit makes the tight composition differ.
@@ -7792,11 +8007,14 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     return result;
   };
   const fitPlacedAs = (field:string,authored:unknown,text:string,box:LayoutBox,size:number,minimum:number,path:string,explicitAlignment:'left'|'center'|'right'|undefined,from:number,trackFrom:number):TextFit|RichTextFit => {
-    const value=displayEmphasis(field,authored,path);
+    // FR-13: a text whose block sets lineSpacing or paragraphSpacing is laid out as runs, whose lines take their own positions.
+    const spaced=field==='text'?typographyOf(path):undefined,spacing=spaced&&(spaced.lineSpacing!==undefined||spaced.paragraphSpacing!==undefined)?spaced:undefined;
+    const emphasized=displayEmphasis(field,authored,path),value=spacing&&typeof emphasized==='string'?[emphasized]:emphasized;
     const style=styleFor(field,path),rich=(field==='text'||headings.has(field))&&Array.isArray(value);
     // WI-4 (P15): a wrapped title or subtitle is balanced (same size, same line count); body text keeps the greedy wrap.
-    // LH-189: `from` is the size from which the lines take the display pitch, `trackFrom` the size from which they take the display tracking.
-    const balance=field==='title'||field==='subtitle'||(field==='text'&&displayTexts.has(path)),plainOptions={...richOptions(style),...(balance?{balance}:{}),...(field==='text'?{paragraphAlign:true}:{})},textOptions=Number.isFinite(trackFrom)?{...plainOptions,displayFrom:trackFrom,displayPitch:Number.isFinite(from)}:plainOptions;
+    // LH-189: `from` is the size from which the lines take the display pitch, `trackFrom` the size from which they take the display letterSpacing.
+    const balance=field==='title'||field==='subtitle'||(field==='text'&&displayTexts.has(path)),spacedOptions={...richOptions(style),...(spacing?.lineSpacing!==undefined?{lineSpacing:spacing.lineSpacing}:{}),...(spacing?.paragraphSpacing!==undefined?{paragraphSpacing:spacing.paragraphSpacing}:{})};
+    const plainOptions={...spacedOptions,...(balance?{balance}:{}),...(field==='text'?{paragraphAlign:true}:{})},textOptions=Number.isFinite(trackFrom)?{...plainOptions,displayFrom:trackFrom,displayPitch:Number.isFinite(from)}:plainOptions;
     if(!options.textMeasurement?.outlineBounds){
       const fit=rich?fitRichText(value,box,size,minimum,textOptions):fitText(text,box,size,minimum,displayMeasure(textWidthMeasurer(style,options.textMeasurement),text,trackFrom),textDirection,balance,from);
       return fit;
@@ -7809,7 +8027,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     for(let trial=0;trial<=64;trial++) {
       const raw=start-trial*scale,last=trial===64||raw<=floor,fontSize=last?floor:gridFontSize(raw,floor);
       const fit=richLayout?richLayout(fontSize):fitText(text,box,fontSize,fontSize,measure,textDirection,balance,from);
-      const inkStyle=Number.isFinite(trackFrom)&&linePitch(fontSize,trackFrom)===DISPLAY_LINE_PITCH&&displayTracks(text)?{...style,tracking:DISPLAY_TRACKING}:style;
+      const inkStyle=Number.isFinite(trackFrom)&&linePitch(fontSize,trackFrom)===DISPLAY_LINE_PITCH&&displayTracks(text)?{...style,letterSpacing:DISPLAY_LETTER_SPACING}:style;
       const richLines='richLines' in fit?(fit as RichTextFit).richLines:undefined;
       const lines:TextLineInk[]=richLines?richLines.map(line=>{
         let outline:LayoutBox|null=null;
@@ -7865,9 +8083,28 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // may grow them, HEADING_STEPS).
   const headingSteps = Math.max(0, Math.floor(Number((options as Record<symbol, unknown>)[HEADING_STEPS] ?? 0)) || 0);
   let headingOffScale = false, headingMessage = false;
-  // LH-130: the accent rule of a heading group (headingGroup's `rule`), by the group's item list: it stands above the title and is part
-  // of the group's height (groupHeight), and the template moves it with the group.
-  const groupRules = new WeakMap<ComposedItem[], LayoutBox>();
+  // LH-130, FR-18: the rules of a heading group (headingGroup's `rules`), by the group's item list: each stands above or under its title or
+  // subtitle and is part of the group's height (groupHeight), and the template moves it with the group.
+  const groupRules = new WeakMap<ComposedItem[], { field: 'title' | 'subtitle'; box: LayoutBox; position: RulePosition; color?: unknown }[]>();
+  let titleRule: SlideComposition['titleRule'], subtitleRule: SlideComposition['subtitleRule'], tagChip: SlideComposition['tagChip'];
+  // OPF 0.38 (F5): the tag's chip (design.tag.chip), by the group's item list, moved with the group as its rules are.
+  const groupChips = new WeakMap<ComposedItem[], Omit<ComposedTagChip, 'path' | 'outline'>>();
+  const tagChipSpec = hints.tag?.chip;
+  // OPF 0.38: the rules design.title and design.subtitle name (design.opener's first on an opener): 'none', undefined or the normalized rule.
+  const titleRuleSpec = normalizeTitleRule(hints.title?.rule), subtitleRuleSpec = normalizeTitleRule(hints.subtitle?.rule);
+  /**
+   * The rules a heading group draws. A title rule from the layout record is LH-130's guarded rule `title-rule` (the 0.37 title region's rule):
+   * it draws only where `layoutRule` holds (the headings are the slide's message); every other rule draws wherever its object applies.
+   */
+  const headingRules = (layoutRule: () => boolean): HeadingRules => {
+    const rules: HeadingRules = {};
+    if (titleRuleSpec && titleRuleSpec !== 'none') {
+      if (hints.sources['title.rule'] !== 'layout') rules.title = { spec: titleRuleSpec, guarded: false };
+      else if (layoutRule() && ruleOn('title-rule')) rules.title = { spec: titleRuleSpec, guarded: true };
+    }
+    if (subtitleRuleSpec && subtitleRuleSpec !== 'none') rules.subtitle = { spec: subtitleRuleSpec, guarded: false };
+    return rules;
+  };
   // FR-16: the slide's mark (`slide.icon`) at the top of the heading group that holds its first heading, by the group's item list: part of
   // the group's height (groupHeight), moved with the group. `headingMark` is the one the slide draws, where its group finally sits.
   const groupMarks = new WeakMap<ComposedItem[], LayoutBox>();
@@ -7875,13 +8112,48 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // FR-16: why a composition.headingGap moved nothing (reported as heading-gap-ignored); a title beside the body is a static warning instead.
   let headingGapIgnored: string | undefined;
   const firstHeading = (['tag', 'title', 'subtitle'] as const).find(field => slide[field] && !(Array.isArray(slide[field]) && !annotationText(slide[field])));
-  let titleRule: SlideComposition['titleRule'];
+  /** The vertical extent of a heading group with its mark and its rules. */
+  const groupSpan = (list: ComposedItem[]): { top: number; bottom: number } => {
+    const rules = groupRules.get(list) ?? [], mark = groupMarks.get(list), chip = groupChips.get(list);
+    const extras = [...rules.map(rule => rule.box), ...(chip ? [chip.box] : [])];
+    return { top: Math.min(list[0]?.box.y ?? Infinity, mark?.y ?? Infinity, ...extras.map(box => box.y)), bottom: Math.max(...list.map(item => item.box.y + item.box.height), ...extras.map(box => box.y + box.height)) };
+  };
+  /** Records the rules and the mark of a placed heading group, moved by `shift`, as the slide's titleRule, subtitleRule and headingMark. */
+  const keepRules = (list: ComposedItem[], shift: number) => {
+    for (const rule of groupRules.get(list) ?? []) {
+      const composed: ComposedTitleRule = { path: `${path}.${rule.field}`, box: roundBox({ ...rule.box, y: rule.box.y + shift }), position: rule.position, ...(rule.color !== undefined ? { color: rule.color } : {}) };
+      if (rule.field === 'title') titleRule = composed; else subtitleRule = composed;
+    }
+    const mark = groupMarks.get(list);
+    if (mark) headingMark = { ...mark, y: mark.y + shift };
+    const chip = groupChips.get(list);
+    if (chip) {
+      const box = roundBox({ ...chip.box, y: chip.box.y + shift });
+      tagChip = { path: `${path}.tag`, ...chip, box, outline: presetMask(chip.shape, box).path };
+    }
+  };
   let pictureText: PictureText | undefined;
   // LH-155 with LH-158: a low stack over a measured picture, placed at the foot and scored after composing (STACK_PLACE).
   let stackPlace: { room: number; alignment: PictureTextAlignment; input: Omit<PictureTextInput, 'places' | 'panel'>; keyed: boolean; explicit?: PictureTextAnchor } | undefined;
-  const headingGroup = (fields: string[], x: number, y: number, areaWidth: number, title?: 'step' | 'split', rule = false): ComposedItem[] => {
+  // FR-19: the size a heading requests (requestedRunSize, or design.title.fontSize, design.opener.title.fontSize on an opener, or
+  // design.subtitle.fontSize), in points, with the size its fit starts from: the role size for a heading whose runs carry their sizes (a run
+  // without one draws at the role size beside them), the requested size for a design size.
+  const requestedHeading = (field: string, value: unknown, fieldPath: string, role: number): { size: number; requested: number; path: string } | undefined => {
+    if (field !== 'title' && field !== 'subtitle' && field !== 'tag') return undefined;
+    const run = requestedRunSize(value);
+    if (run) return { size: run.size, requested: role, path: `${fieldPath}.${run.index}` };
+    // The LH-76 qualifier (a subtitle item on the title's path) keeps the subtitle's role size.
+    if (field === 'tag' || !fieldPath.endsWith(`.${field}`)) return undefined;
+    const own = hints[field]?.fontSize;
+    if (own === undefined || own === 'auto') return undefined;
+    return { size: own, requested: own * 4 / 3 * scale, path: hints.paths[`${field}.fontSize`]! };
+  };
+  // FR-19: `frame`, the most height the group may take (`room`: the slide's content height, half of it over a body).
+  const headingGroup = (fields: string[], x: number, y: number, areaWidth: number, title?: 'step' | 'split', rules: HeadingRules = {}, frame?: { room: number }): ComposedItem[] => {
     const list: ComposedItem[] = [];
     let top = y;
+    // OPF 0.38 (F5): the inset of the tag's chip, set where the tag is placed.
+    let chipInset: { x: number; y: number } | undefined;
     // FR-16: the mark stands first, HEADING_MARK_SIZE high, HEADING_MARK_SPACE of a gap above the cap height of the next heading (push
     // moves that heading), at the side the title is aligned to. A
     // one-color icon is a square; a multicolor SVG (a logo) is as wide as its proportions make it, at most four times its height.
@@ -7893,34 +8165,92 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       groupMarks.set(list, { x: side === 'left' ? x : side === 'right' ? x + areaWidth - markWidth : x + (areaWidth - markWidth) / 2, y: top, width: markWidth, height: markHeight });
       top += markHeight + gap * 0.5;
     }
-    // LH-130: a rule stands where the eyebrow would: half a gap above the title, at the start edge of its first line.
-    if (rule && fields.includes('title') && !fields.includes('tag')) {
-      const width = TITLE_RULE_SIZE.width * scale, ruleHeight = TITLE_RULE_SIZE.height * scale;
-      const side = physicalAlignment(alignmentFor('title'), paragraphDirection(annotationText(slide.title), deckDirection));
-      fire('title-rule');
-      groupRules.set(list, { x: side === 'left' ? x : side === 'right' ? x + areaWidth - width : x + (areaWidth - width) / 2, y: top, width, height: ruleHeight });
-      top += ruleHeight + gap * 0.5;
-    }
+    // FR-18: a rule's measures in canvas pixels (TITLE_RULE_SIZE and half a gap unless the rule sets them), at its text's start edge.
+    const ruleBox = (field: 'title' | 'subtitle', spec: TitleRuleSpec, at: number): LayoutBox => {
+      const width = spec.length === 'full' ? areaWidth : Math.min(areaWidth, (spec.length ?? TITLE_RULE_SIZE.width) * scale), ruleHeight = (spec.thickness ?? TITLE_RULE_SIZE.height) * scale;
+      const side = physicalAlignment(alignmentFor(field), paragraphDirection(annotationText(slide[field]), deckDirection));
+      return { x: side === 'left' ? x : side === 'right' ? x + areaWidth - width : x + (areaWidth - width) / 2, y: at, width, height: ruleHeight };
+    };
+    const ruleGap = (spec: TitleRuleSpec) => spec.gap === undefined ? gap * 0.5 : spec.gap * 720 * scale;
+    const keepRule = (field: 'title' | 'subtitle', rule: HeadingRule, box: LayoutBox) => {
+      if (rule.guarded) fire('title-rule');
+      groupRules.set(list, [...(groupRules.get(list) ?? []), { field, box, position: rule.spec.position, ...(rule.spec.color !== undefined ? { color: rule.spec.color } : {}) }]);
+    };
+    // LH-130: a rule above stands where the eyebrow would: half a gap above its text, at the start edge of its first line. A title's never
+    // stands over a tag, which takes its place.
+    const placeAbove = (field: string) => {
+      if (field !== 'title' && field !== 'subtitle') return;
+      const rule = rules[field];
+      if (rule?.spec.position !== 'above' || (field === 'title' && fields.includes('tag'))) return;
+      const box = ruleBox(field, rule.spec, top);
+      keepRule(field, rule, box);
+      top += box.height + ruleGap(rule.spec);
+    };
+    // FR-18: a rule below stands half a gap (or its own gap) under its text's last line, before what follows.
+    let pendingBelow: 'title' | 'subtitle' | undefined;
+    const placeBelow = () => {
+      if (!pendingBelow) return;
+      const field = pendingBelow, rule = rules[field]!;
+      pendingBelow = undefined;
+      const box = ruleBox(field, rule.spec, top - gap * 0.5 + ruleGap(rule.spec));
+      keepRule(field, rule, box);
+      top = box.y + box.height + gap * 0.5;
+    };
     const boxFor = (field: string) => ({ x, y: top, width: areaWidth, height: Math.max(height * (field === 'title' ? 0.26 : field === 'subtitle' ? 0.12 : 0.045), minSize * 1.22 + 2 * rasterPadding) });
-    const push = (field: string, value: unknown, itemPath: string, box: LayoutBox, text: TextFit | RichTextFit, titleSplit?: ComposedItem['titleSplit']) => {
+    const push = (field: string, value: unknown, itemPath: string, box: LayoutBox, text: TextFit | RichTextFit, titleSplit?: ComposedItem['titleSplit'], requestedSize?: ComposedItem['requestedSize']) => {
       // FR-16: the first heading under a mark moves so the mark's foot is HEADING_MARK_SPACE of a gap above its cap height: the space is
       // measured to the ink, not to the line box, whose room above the capitals grows with the size.
-      const markBox = list.length || groupRules.has(list) ? undefined : groupMarks.get(list);
+      const markBox = list.length || groupRules.get(list)?.length ? undefined : groupMarks.get(list);
       if (markBox) {
         const baseline = 'richLines' in text && (text as RichTextFit).richLines[0] ? (text as RichTextFit).richLines[0]!.baseline : text.fontSize;
         const shift = markBox.y + markBox.height + gap * HEADING_MARK_SPACE - (box.y + baseline - HEADING_MARK_CAP * text.fontSize);
         if (shift) { box.y += shift; top += shift; text = translateTextFit(text, shift); }
       }
       box.height = Math.min(box.height, Math.max('richLines' in text ? (text as RichTextFit).height : text.lines.length * text.lineHeight, text.placement?.height ?? 0));
-      list.push({ path: itemPath, field, type: 'text', value, payload: { text: value }, box, text, textStyle: styleFor(field, itemPath), composition, alignment: alignmentFor(field), ...(titleSplit ? { titleSplit } : {}) });
+      list.push({ path: itemPath, field, type: 'text', value, payload: { text: value }, box, text, textStyle: styleFor(field, itemPath), composition, alignment: alignmentFor(field), ...(titleSplit ? { titleSplit } : {}), ...(requestedSize ? { requestedSize } : {}) });
+      // OPF 0.38 (F5): the tag's chip, as wide as its longest line and the inset, at the side the tag is aligned to; the text box was inset
+      // by as much, so the chip's edge stands where the text would have.
+      if (field === 'tag' && chipInset && tagChipSpec) {
+        const widths = 'richLines' in text ? (text as RichTextFit).richLines.map(line => line.width) : Array.isArray((text as SourceTextFit).sourceLines) ? (text as SourceTextFit).sourceLines.map(line => line.width) : [];
+        const width = Math.min(box.width, Math.max(0, ...widths)) + 2 * chipInset.x, left = box.x - chipInset.x, full = box.width + 2 * chipInset.x;
+        const side = physicalAlignment(alignmentFor('tag'), paragraphDirection(annotationText(slide.tag), deckDirection));
+        const chipBox = { x: side === 'left' ? left : side === 'right' ? left + full - width : left + (full - width) / 2, y: box.y - chipInset.y, width, height: box.height + 2 * chipInset.y };
+        groupChips.set(list, { box: chipBox, shape: typeof tagChipSpec.shape === 'string' ? tagChipSpec.shape : 'roundRect', ...(tagChipSpec.fill !== undefined ? { fill: tagChipSpec.fill } : {}), ...(tagChipSpec.color !== undefined ? { color: tagChipSpec.color } : {}) });
+        top += chipInset.y;
+      }
       // LH-189: what follows a display heading (a one em line box) starts below its descenders too.
       top += box.height + displayDepth(text) + gap * 0.5;
     };
     for (const field of fields) {
+      placeBelow();
+      placeAbove(field);
+      if ((field === 'title' || field === 'subtitle') && rules[field]?.spec.position === 'below') pendingBelow = field;
       const value = slide[field], text = annotationText(value), fieldPath = `${path}.${field}`, box = boxFor(field);
-      const role = (field === 'title' ? 54 : field === 'tag' ? EYEBROW_TAG_SIZE : PROSE_NOMINAL_SIZE) * scale;
+      // FR-13: the tag's size is design.tag.fontSize (points, 4/3 reference pixels each; EYEBROW_TAG_SIZE by default), which is its display size too.
+      const tagSize = hints.tag?.fontSize !== undefined ? hints.tag.fontSize * 4 / 3 : EYEBROW_TAG_SIZE;
+      const role = (field === 'title' ? 54 : field === 'tag' ? tagSize : PROSE_NOMINAL_SIZE) * scale;
+      // OPF 0.38 (F5): a tag with a chip is set inside it: its box moves in by the chip's inset at each side and down by its inset above.
+      chipInset = undefined;
+      if (field === 'tag' && tagChipSpec) {
+        chipInset = { x: TAG_CHIP_INSET.x * role, y: TAG_CHIP_INSET.y * role };
+        top += chipInset.y;
+        box.y += chipInset.y;
+        box.x += chipInset.x;
+        box.width = Math.max(1, box.width - 2 * chipInset.x);
+      }
+      // FR-19: a heading that requests a size (a run's fontSize, or design.title.fontSize, design.opener.title.fontSize or design.subtitle.fontSize) keeps it: its box grows to the group's room, it
+      // takes as many lines as its words need at that size, and it is set smaller only when the room cannot hold it. It takes no type-scale
+      // growth (LH-129) and no one-line step-down (LH-51): the author chose its size.
+      const sized = requestedHeading(field, value, fieldPath, role);
+      if (sized) {
+        box.height = Math.max(box.height, (frame?.room ?? height - (pad.top + pad.bottom)) - (top - y));
+        const fit = fitPlacedText(field, value, text, box, sized.requested, minSize, fieldPath);
+        const ratio = fit.fontSize >= sized.requested - FONT_GRID_EPSILON ? 1 : fit.fontSize / sized.requested;
+        push(field, value, fieldPath, box, fit, undefined, { size: sized.size, drawn: round(Math.round(sized.size * ratio * 100) / 100), path: sized.path });
+        continue;
+      }
       // LH-129: headings that are the slide's message (growTemplate) grow by its steps of the type scale, each up to its display size.
-      const requested = !title && headingSteps > 0 && (field === 'title' || field === 'subtitle' || field === 'tag') ? typeScaleStepsUp(role, headingSteps, HEADING_DISPLAY_SIZES[field] * scale, composition.minFontSizePx ?? 16, scale) : role;
+      const requested = !title && headingSteps > 0 && (field === 'title' || field === 'subtitle' || field === 'tag') ? typeScaleStepsUp(role, headingSteps, (field === 'tag' ? tagSize : HEADING_DISPLAY_SIZES[field]) * scale, composition.minFontSizePx ?? 16, scale) : role;
       if (field !== 'title' || !title) {
         const fit = fitPlacedText(field, value, text, box, requested, minSize, fieldPath);
         // A grown heading that fits only below its step is off the type scale: growTemplate does not keep that step.
@@ -7938,6 +8268,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const qualifier = value.slice(colon.start), below = boxFor('subtitle');
       push('subtitle', qualifier, fieldPath, below, fitPlacedText('subtitle', qualifier, qualifier, below, PROSE_NOMINAL_SIZE * scale, minSize, fieldPath), { part: 'qualifier', start: colon.start, end: value.length });
     }
+    placeBelow();
     return list;
   };
   // LH-14: each `icon` of the slide resolved once (the document's own icons and embedded sets, then the sets ensureIcons loaded). With the
@@ -8209,7 +8540,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // floor (the start itself when it is already under the floor).
     const smallest = written ? Math.min(...written.sizes, ...(written.unsized ? [start] : [])) : start;
     const lowest = written ? Math.min(start, start * floor / smallest) : floor;
-    const room = written && horizontal ? shapeRoom(shape) : shape.textBox;
+    // FR-13: PowerPoint sets a tracked run's spacing after its last character too, so a tracked line needs that much more room there than
+    // core measures (core counts the spacing between characters). Tracked text is fitted in boxes that much narrower on their trailing side,
+    // at the size fitted from (the start size, the largest a shrinking fit reaches; a grown size its own), so a line the preview draws whole
+    // is not wrapped by PowerPoint; untracked text is fitted as before.
+    const letterSpacing = Math.max(0, styleFor('text', textPath).letterSpacing ?? 0, ...(Array.isArray(drawn) ? drawn.map(run => typeof run === 'object' && run !== null && validLetterSpacing((run as RichTextRun).letterSpacing) ? (run as RichTextRun).letterSpacing! : 0) : []));
+    const trimmed = (box: LayoutBox, size = start): LayoutBox => horizontal && letterSpacing > 0 ? { ...box, width: Math.max(0, box.width - letterSpacing * size) } : box;
+    const room = trimmed(written && horizontal ? shapeRoom(shape) : shape.textBox);
     // A fit at exactly the base size `size`, its written runs scaled with it (`size / start` of their size); the size the engine shrinks or grows from.
     const at = (box: LayoutBox, size: number): TextFit | RichTextFit => written
       ? fitContent('text', scaleRunSizes(drawn, size / start), plainText, box, size, smallest * size / start, textPath, undefined, alignment)
@@ -8219,7 +8556,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (written) {
       text = at(room, start);
       for (let trial = 0, size = start; trial < 64 && text.overflow && size > lowest + FONT_GRID_EPSILON; trial++) text = at(room, size = smaller(size));
-    } else text = fitContent('text', drawn, plainText, shape.textBox, start, floor, textPath, undefined, alignment);
+    } else text = fitContent('text', drawn, plainText, trimmed(shape.textBox), start, floor, textPath, undefined, alignment);
     // RR-105: text in a shape never breaks inside a word. A fit that would (a word wider than the text rectangle) is set on one line instead,
     // centered on the text rectangle and free to reach past its insets up to the shape's own edges (`textWrap: 'none'`; PowerPoint draws an
     // unwrapped line the same way), at the largest size from the start down at which the line fits there. Text that cannot be one line
@@ -8229,7 +8566,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     let wide: LayoutBox | undefined;
     if ((shape.textDirection ?? 'horizontal') === 'horizontal' && splitsWord(text)) {
       const centerX = shape.textBox.x + shape.textBox.width / 2, half = Math.min(centerX - shape.box.x, shape.box.x + shape.box.width - centerX);
-      const across = { ...room, x: round(centerX - half), width: round(2 * half) };
+      const across = trimmed({ ...room, x: round(centerX - half), width: round(2 * half) });
       let settled: TextFit | RichTextFit | undefined;
       for (let trial = 0, size = start; trial <= 64 && !settled; trial++) {
         const oneLine = at(across, size);
@@ -8248,7 +8585,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // E3: text the engine sizes that does not fit inside the insets even at the floor is drawn whole when its lines fit the shape's room
     // (they reach into the insets, where PowerPoint draws them too), and is then not an overflow.
     if (!written && !wide && horizontal && text.overflow) {
-      const roomy = at(shapeRoom(shape), text.fontSize);
+      const roomy = at(trimmed(shapeRoom(shape), text.fontSize), text.fontSize);
       if (!roomy.overflow && !splitsWord(roomy)) text = roomy;
     }
     if (wide) shape.textWrap = 'none';
@@ -8262,7 +8599,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       for (let size = text.fontSize; ;) {
         const next = typeScaleStepsUp(size, 1, display, floorPx, scale);
         if (next <= size + FONT_GRID_EPSILON) break;
-        const grown = fitContent('text', drawn, contentText('text', drawn) ?? '', shape.textBox, next, next, textPath, undefined, alignment);
+        const grown = fitContent('text', drawn, contentText('text', drawn) ?? '', trimmed(shape.textBox, next), next, next, textPath, undefined, alignment);
         if (grown.overflow || grown.fontSize < next - FONT_GRID_EPSILON || splitsWord(grown) || filled(grown) > LONE_TARGET * shape.textBox.height + .5) break;
         text = grown;
         size = next;
@@ -8526,7 +8863,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // like rich body text (richTextLayouter); a string keeps the plain fitter. A slide with body content has a content title (LH-51).
   const headingArea = headingSpan ?? area;
   const headingFields = ["tag", "title", "subtitle"].filter(field => slide[field] && !(Array.isArray(slide[field]) && !annotationText(slide[field])));
-  // OPF 0.35 titlePosition `start` on an automatic slide (no layout; a slide LH-83 recomposes keeps its title on top, titleStart): the heading group in
+  // OPF 0.35 design.title.position `start` on an automatic slide (no layout; a slide LH-83 recomposes keeps its title on top, titleStart): the heading group in
   // a column of TITLE_BESIDE_SHARE of the free area's content width at the reading side (the right in a right-to-left deck; design.mirror
   // swaps it), centered down the body's height at the role size, as a template's title beside its body; the body composes in the rest from
   // the top. A cover (no body) keeps its centered headings, and promoted regions (start, center, end, ...) their headings on top: those
@@ -8538,45 +8875,47 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     besideTitle = { x: right ? area.right - pad.right - titleWidth : area.left + pad.left, y, width: titleWidth, height: Math.max(scale, bodyBottom - y) };
     if (right) area.right -= titleWidth + gap; else area.left += titleWidth + gap;
   }
-  const headingItems: ComposedItem[] = useTemplate ? [] : besideTitle ? headingGroup(headingFields, besideTitle.x, y, besideTitle.width)
-    : headingGroup(headingFields, headingArea.left + pad.left, y, headingArea.right - headingArea.left - (pad.left + pad.right), hasBodyPayload ? 'split' : undefined);
+  // FR-19: a heading that requests a size may take the column beside the body, half the height down to the body's foot over a body, or all of it.
+  // FR-18: a slide without a layout draws the rules of the slide, the deck and the theme (a layout record's rule needs its layout).
+  const autoRules = useTemplate ? {} : headingRules(() => false);
+  const headingItems: ComposedItem[] = useTemplate ? [] : besideTitle ? headingGroup(headingFields, besideTitle.x, y, besideTitle.width, undefined, autoRules, { room: besideTitle.height })
+    : headingGroup(headingFields, headingArea.left + pad.left, y, headingArea.right - headingArea.left - (pad.left + pad.right), hasBodyPayload ? 'split' : undefined, autoRules, { room: Math.max(scale, bodyBottom - y) * (hasBodyPayload ? .5 : 1) });
+  let headingShift = 0;
   for (const item of headingItems) {
     if(furniture&&item.box.y+item.box.height>bodyBottom+.01)diagnostics.push({code:'text-overflow',path:item.path,message:'Repeated furniture leaves too little room for this heading. Change the header/footer or slide design.'});
     items.push(item);
     y = item.box.y + item.box.height + gap * 0.5;
   }
+  // FR-18: the foot of the heading group is its last item or a rule under it.
+  if (headingItems.length && groupRules.get(headingItems)?.length) y = Math.max(y, groupSpan(headingItems).bottom + gap * 0.5);
   if (headingItems.length) {
     // LH-129: a slide with no body (a cover by the record rule) has its headings as its message, as a cover record does.
     if (isCover && headingItems.some(item => item.field === 'title')) headingMessage = true;
     if (isCover) {
       // Center the tag/title/subtitle group between the image-safe top (or header furniture)
       // and the bottom (or footer furniture); a group taller than that span is not moved.
-      const last = headingItems[headingItems.length - 1]!;
-      const shift = Math.max(0, (bodyBottom - (last.box.y + last.box.height)) / 2);
+      const foot = groupSpan(headingItems).bottom;
+      const shift = headingShift = Math.max(0, (bodyBottom - foot) / 2);
       if (shift) for (const item of headingItems) {
         item.box.y += shift;
         if (item.text) item.text = translateTextFit(item.text, shift);
       }
-      if (shift && groupMarks.has(headingItems)) groupMarks.get(headingItems)!.y += shift;
-      y = last.box.y + last.box.height + gap;
+      y = foot + shift + gap;
       if (headingGap !== undefined) headingGapIgnored = 'this slide has no body (it is drawn as a cover), so nothing stands under its headings';
     } else if (besideTitle) {
       // Centered down the column; a group taller than the column is not moved. The body starts at the top of the column.
-      const last = headingItems[headingItems.length - 1]!;
-      const shift = Math.max(0, (besideTitle.y + besideTitle.height - (last.box.y + last.box.height)) / 2);
+      const shift = headingShift = Math.max(0, (besideTitle.y + besideTitle.height - groupSpan(headingItems).bottom) / 2);
       if (shift) for (const item of headingItems) {
         item.box.y += shift;
         if (item.text) item.text = translateTextFit(item.text, shift);
       }
-      if (shift && groupMarks.has(headingItems)) groupMarks.get(headingItems)!.y += shift;
       y = besideTitle.y;
     } else if (headingGap !== undefined) {
       // FR-16: composition.headingGap is the space between the headings and the body under them (the gap otherwise: half after the last
       // heading, half here).
-      const last = headingItems[headingItems.length - 1]!;
-      y = last.box.y + last.box.height + headingGap;
+      y = groupSpan(headingItems).bottom + headingGap;
     } else y += gap * 0.5;
-    headingMark = groupMarks.get(headingItems);
+    keepRules(headingItems, headingShift);
   } else if (!useTemplate && headingGap !== undefined) headingGapIgnored = 'this slide has no tag, title or subtitle, so there is no heading group to set the body under';
   // LH-116: a track under full-width headings starts at the body top and still bleeds to its side and the foot.
   for (const entry of underHeadings) entry.region = { ...entry.region, y: round(y), height: Math.max(scale, entry.region.y + entry.region.height - round(y)) };
@@ -8628,7 +8967,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   };
   // LH-50: a short label (isLabelText: 3 words or fewer, no full stop) right before a longer paragraph is that paragraph's eyebrow, as
   // Claude Design draws "Signal" over the text it names: the two are one block of the body, the label drawn as an eyebrow (bold, in the
-  // accent, in capitals with tracking where the script has case) EYEBROW_GAP of a gap over the text, in its cell. Only root blocks of plain
+  // accent, in capitals with letterSpacing where the script has case) EYEBROW_GAP of a gap over the text, in its cell. Only root blocks of plain
   // text with no caption or emphasis of their own, on a slide that pins no block to a region. `eyebrowOf`: the eyebrow of each paragraph
   // (by its block path); `eyebrowBlocks`: the label blocks, which are no block of the body.
   // LH-152: the same label before a list or a group, at the root or inside a group, is the eyebrow of that list or group, as Claude Design
@@ -12050,8 +12389,12 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // always alone; a record with a primary region (the statement) is laid out there as the filled slide draws it, without the rule
     // (a statement's placeholders then sit where its slides put the message). A cover, a section and a closing keep it.
     const masterRule = (options as Record<symbol, unknown>)[LAYOUT_MASTER] === true ? !plan.regions.some(region => region.role === 'primary') : undefined;
-    const headingItemsAt = (fields: string[], x: number, y: number, areaWidth: number): ComposedItem[] => headingGroup(fields, x, y, areaWidth, fields.includes('title') ? titleMode : undefined, plan.titleRule === true && (masterRule ?? (headingsAlone() || statement === 'title')) && ruleOn('title-rule'));
-    const groupHeight = (list: ComposedItem[]) => list.length ? list.at(-1)!.box.y + list.at(-1)!.box.height - (groupMarks.get(list)?.y ?? groupRules.get(list)?.y ?? list[0]!.box.y) : 0;
+    // FR-19: a heading that requests a size may take the whole content box when the headings are alone, half of it over a body (allocateRows'
+    // cap on a heading row). OPF 0.38: a title rule from the layout record (the 0.37 title region's rule) draws only where the headings are
+    // the slide's message, as LH-130's did.
+    const headingItemsAt = (fields: string[], x: number, y: number, areaWidth: number): ComposedItem[] => headingGroup(fields, x, y, areaWidth, fields.includes('title') ? titleMode : undefined,
+      headingRules(() => masterRule ?? (headingsAlone() || statement === 'title')), { room: frame.height * (headingsAlone() ? 1 : .5) });
+    const groupHeight = (list: ComposedItem[]) => { if (!list.length) return 0; const span = groupSpan(list); return span.bottom - span.top; };
     // The arrangement of a region's blocks: its flow (`auto` is a grid unless a block is long; `row` keeps one row). A single-block
     // region (max: 1) stacks its block, and blocks that joined it flow by its flow.
     const arrangementOf = (region: LayoutRegion, units: Pending[], cell: LayoutBox): 'grid' | 'row' | 'column' => {
@@ -12220,7 +12563,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         if (size === 'auto' && name !== 'title' && name !== 'subtitle') floor = Math.max(floor, regionNeed(name, spanWidth(rect), true));
         if (value > need) { need = value; heading = name === 'title' || name === 'subtitle'; below = name === BELOW; }
       }
-      return { size, need, ...(size === 'auto' && !heading ? { floor } : {}), kind: heading ? 'heading' : below ? 'below' : 'body' };
+      // FR-19: a heading row whose headings stand alone and request a size of their own may take the whole content box.
+      const whole = heading && headingsAlone() && [...rects.keys()].some(name => (name === 'title' ? titleFields : name === 'subtitle' ? subtitleFields : []).some(field => requestedRunSize(slide[field]) !== undefined || ((field === 'title' || field === 'subtitle') && typeof hints[field]?.fontSize === 'number')));
+      return { size, need, ...(size === 'auto' && !heading ? { floor } : {}), kind: heading ? 'heading' : below ? 'below' : 'body', ...(whole ? { whole: true as const } : {}) };
     });
     // FR-16: composition.headingGap replaces the gap between the heading rows on top (rows that hold only the title and subtitle areas)
     // and the first body row: the body rows take `headingExtra` less height and sit that much lower. 0 without a headingGap.
@@ -12419,9 +12764,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const shift = sized ? room * (anchor === 'bottom' ? 1 : anchor === 'middle' ? .5 : 0) : 0;
       // LH-129: a title that stands free (in a sized area, or in a stack) over no primary or secondary block is the slide's message.
       if (name === 'title' && list.some(item => item.field === 'title') && (sized || plan.stack !== undefined) && (headingsAlone() || statement === 'title')) headingMessage = true;
-      const rule = groupRules.get(list), mark = groupMarks.get(list);
-      if (rule) titleRule = { path: `${path}.title`, box: roundBox({ ...rule, y: rule.y + shift }) };
-      if (mark) headingMark = { ...mark, y: mark.y + shift };
+      keepRules(list, shift);
       for (const item of list) {
         if (shift) { item.box.y += shift; if (item.text) item.text = translateTextFit(item.text, shift); }
         if (furniture && item.box.y + item.box.height > bodyBottom + .01) diagnostics.push({ code: 'text-overflow', path: item.path, message: 'Repeated furniture leaves too little room for this heading. Change the header/footer or slide design.' });
@@ -14504,7 +14847,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // and than the settled slide without tiles at its exact sizes (tilesShrink); settle grows the blocks beside the tiles (WITH_PLACED_TILES,
   // bodyFill leaves the tiles' texts out).
   const placedTiles = (): ComposedSteps | undefined => {
-    // A slide that draws cards (design.contentBox) already sets each region's text on its card: it keeps its card and its heading.
+    // A slide that draws cards (design.surface card) already sets each region's text on its card: it keeps its card and its heading.
     if (!ruleOn('placed-tiles') || useTemplate || !regions.length || hasCards || (options as Record<symbol, unknown>)[LAYOUT_MASTER] === true || surface) return undefined;
     const tiled = items.filter(item => item.field === 'text' && !placedItems.has(item) && displayFaces.has(item.path) && item.text && !item.eyebrow && !item.emphasis && item.caption === undefined && typeof item.value === 'string' && !PLACED_SENTENCE.test(item.value.trim()));
     if (!tiled.length) return undefined;
@@ -14896,7 +15239,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     }
     return { path: entry.path, ...(entry.region !== undefined ? { region: entry.region } : {}), ...nested, box, surface: style, items: drawn };
   });
-  const composed: SlideComposition = { width, height, contentBox, items, groups, flows, ...(useTemplate ? { regions: templateRegions, headingAreas } : {}), diagnostics, composition, design: hints, ...(furniture?{furniture}:{}), ...(backgroundImage?{backgroundImage}:{}), ...(logo?{logo}:{}), ...(rtl?{direction:'rtl' as const}:{}), ...(footnotes?{footnotes}:{}), ...(surface?{emphasis:surface}:{}), ...(composedSurfaces.length?{blockSurfaces:composedSurfaces}:{}), ...(steps.length?{steps}:{}),...(arrangements.length?{arrangements}:{}), ...(icons.length?{icons}:{}), ...(titleRule&&useTemplate?{titleRule}:{}), ...(pictureText&&useTemplate?{pictureText}:{}), ...(explanation?{explanation}:{}) };
+  const composed: SlideComposition = { width, height, contentBox, items, groups, flows, ...(useTemplate ? { regions: templateRegions, headingAreas } : {}), diagnostics, composition, design: hints, ...(furniture?{furniture}:{}), ...(backgroundImage?{backgroundImage}:{}), ...(logo?{logo}:{}), ...(rtl?{direction:'rtl' as const}:{}), ...(footnotes?{footnotes}:{}), ...(surface?{emphasis:surface}:{}), ...(composedSurfaces.length?{blockSurfaces:composedSurfaces}:{}), ...(steps.length?{steps}:{}),...(arrangements.length?{arrangements}:{}), ...(icons.length?{icons}:{}), ...(titleRule?{titleRule}:{}), ...(subtitleRule?{subtitleRule}:{}), ...(tagChip?{tagChip}:{}), ...(pictureText&&useTemplate?{pictureText}:{}), ...(explanation?{explanation}:{}) };
   // LH-155 with LH-158: the low stack's text ink scored at the foot (where it is), the middle and the top of the content box; a stack that
   // reads better elsewhere (choosePictureText, the foot first) is composed again there.
   if (stackPlace) {
@@ -15009,7 +15352,7 @@ export type {DataCellValue,DataColumn,DatasetColumn,DataColumnType,DataColumnRol
 export {chartDrawPlan,chartDrawDiagnostics,isPlaceLabel,markLabelColor,funnelLabelColor,funnelLabelContrastDiagnostic,funnelWrittenLabelColor,funnelStepColors,FUNNEL_WHITE_LABEL_MAX,FUNNEL_DARK_LABEL_MIN,FUNNEL_LABEL_LIGHT_BELOW,FUNNEL_LABEL_MIN_CONTRAST} from './chart-fallback.js';
 export type {ChartDrawPlan,ChartFallback} from './chart-fallback.js';
 
-export { resolveDesignHints, itemAlignment, isListBullet, listBulletStyle, DESIGN_HINT_KEYS, DESIGN_SURFACES, LIST_BULLET_TYPES, LIST_BULLET_SIZE, TITLE_POSITIONS, type DesignSurface, type ListBulletObject, type ListBulletStyle, type ListBulletType, type DesignTitlePosition, type DesignAlignment, type DesignHints, type DesignHintKey, type DesignHintSource, type ResolvedDesignHints, type ResolveDesignHintsOptions } from './design-hints.js';
+export { resolveDesignHints, resolveTagStyle, itemAlignment, isOpenerLayout, isListBullet, listBulletStyle, styleValueAllowed, DESIGN_HINT_KEYS, DESIGN_SURFACES, LIST_BULLET_TYPES, LIST_BULLET_SIZE, OPENER_OWN_FIELDS, OPENER_FLOW_FIELDS, STYLE_OBJECTS, TITLE_STYLE_KEYS, SUBTITLE_STYLE_KEYS, FLAT_TITLE_KEYS, TITLE_POSITIONS, TITLE_SIZES, TITLE_SIZE_MAX, type TitleStyle, type SubtitleStyle, type TextLook, type DesignTitleRule, type StyleObject, type StyleField, type DesignTitleSize, type DesignTitlePosition, type DesignSurface, type ListBulletObject, type ListBulletStyle, type ListBulletType, type DesignAlignment, type DesignHints, type DesignHintKey, type DesignHintSource, type ResolvedDesignHints, type ResolveDesignHintsOptions } from './design-hints.js';
 export { layoutContent, layoutStructure, LAYOUT_BODY_KINDS, type LayoutContent, type LayoutBodyKind } from './layout-content.js';
 // OPF 0.19 layout templates: the record's grid and regions, content binding and the pure geometry composeSlide uses.
 export { anchorY, HEADING_AREAS, MAX_REGION_BLOCKS, MAX_REGION_DEPTH, MAX_REGION_ENTRIES, MAX_TEMPLATE_TRACKS, OPFLayoutTemplateError, IMPLIED_REGION_KINDS, REGION_ANCHORS, REGION_FLOWS, REGION_KINDS, REGION_ROLES, kindAccepted, RESERVED_REGION_NAMES, TITLE_BESIDE_SHARE, isLayoutTemplate, layoutEntries, layoutRegion, layoutTemplate, layoutTemplateIssues, regionDiagram, regionListColumns, regionSequence, titleBesideTemplate, type LayoutArea, type LayoutEntry, type LayoutRegion, type LayoutTemplate, type LayoutTemplateIssue, type RegionAnchor, type RegionFlow, type RegionKind, type RegionRole } from './layout-template.js';
@@ -15018,4 +15361,5 @@ export { bindRegions, blockKind, placedImageBlocks, regionAccepts, regionRoleRan
 export { cellBlocks, cellsInReadingOrder, gridCells, isGridCell, type CellBlock, type GridCell } from './grid-cells.js';
 export { allocateRows, gridFlowShape, LIST_WHOLE_ENTRIES, listColumnBreaks, listGridShape, shareHeights, type FlowShape, type RowDemand } from './template-geometry.js';
 export { THEME_DESIGN_KEYS } from './design-hints.js';
+export { isTitleRule, normalizeTitleRule, RULE_BOUNDS, type RulePosition, type TitleRuleSpec } from './title-rule.js';
 export { FEATURED_LABEL_MAX_CHARACTERS, FEATURED_LABEL_MAX_WORDS, FEATURED_MARK_MAX_CHARACTERS, FEATURED_MAX_CELLS, featuredCells, type FeaturedCells, type FeaturedKind } from './featured-cards.js';

@@ -3,7 +3,7 @@ import {unzipSync} from 'fflate';
 import {toPptx, toSvg} from './helpers/default-catalog.mjs';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 
-// design.titleAlignment/align are Design properties: the slide design
+// design.title.align/align are Design properties: the slide design
 // overrides the deck and titles, tags and subtitles in the title area use titleAlignment
 // while body text uses align. Native paragraphs must use the same alignment and
 // anchor point as the renderer's preview, with and without outline measurement
@@ -14,8 +14,8 @@ const attr=(tag,name)=>tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
 let lines=0;
 const combos=[['center','center'],['end','start'],['start','end'],[undefined,'center'],[undefined,undefined]];
 for(const options of [{},measured])for(const [width,height]of [[1280,720],[720,1280]])for(const [title,content]of combos)for(const [overrideTitle,overrideContent]of [['start','center'],['center',undefined]]) {
-  const design=Object.fromEntries(Object.entries({titleAlignment:title,align:content}).filter(([,value])=>value));
-  const override=Object.fromEntries(Object.entries({titleAlignment:overrideTitle,align:overrideContent}).filter(([,value])=>value));
+  const design=Object.fromEntries(Object.entries({title:{ align: title },align:content}).filter(([,value])=>value));
+  const override=Object.fromEntries(Object.entries({title:{ align: overrideTitle },align:overrideContent}).filter(([,value])=>value));
   const deck={design:{fontScheme:'roboto',dimensions:{widthInches:width/96,heightInches:height/96},...design},slides:[
     {tag:'Tag',title:'Aligned heading',subtitle:'Aligned subtitle',text:'Aligned body text'},
     {title:'Overridden heading',subtitle:'Overridden subtitle',text:'Overridden body text',design:override},
@@ -30,7 +30,7 @@ for(const options of [{},measured])for(const [width,height]of [[1280,720],[720,1
       const path=`slides.${slideIndex}.${field}`;
       // RR-93a, WI-2: the tag and the subtitle sit in the title area and follow titleAlignment, unless the slide's own design sets align.
       const followsTitle=field==='title'||((field==='tag'||field==='subtitle')&&slide.design?.align===undefined);
-      const expected=native[(followsTitle?effective.titleAlignment:effective.align)??'start'];
+      const expected=native[(followsTitle?effective.title?.align:effective.align)??'start'];
       const previews=[...svgs[slideIndex].matchAll(/<text\b[^>]*>/g)].map(match=>match[0]).filter(tag=>attr(tag,'data-opf-path')===path);
       assert.ok(previews.length,`${path} preview lines`);
       for(const [index,preview]of previews.entries()) {
@@ -41,7 +41,7 @@ for(const options of [{},measured])for(const [width,height]of [[1280,720],[720,1
         // An unset titleAlignment is left in core composition. Renderers before
         // FF-39 let it inherit align without outline placement, so
         // that case checks the native side against core rather than the preview.
-        const previewChecked=field!=='title'||effective.titleAlignment!==undefined;
+        const previewChecked=field!=='title'||effective.title?.align!==undefined;
         if(previewChecked)assert.equal(anchor[attr(preview,'data-opf-anchor')??attr(preview,'text-anchor')??'start'],expected,`${name} preview alignment`);
         assert.equal(algn,expected,`${name} native alignment (${JSON.stringify(options===measured?'measured':'default')})`);
         const x=+shape.match(/<a:off x="(-?\d+)"/)[1]/9525,w=+shape.match(/<a:ext cx="(\d+)"/)[1]/9525;

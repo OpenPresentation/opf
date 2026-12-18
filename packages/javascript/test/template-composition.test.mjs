@@ -12,7 +12,7 @@ const { layouts } = fixture;
 // anchored message in a numeric region. WI-2 redrew the gallery records as auto stacks (single-message-layouts.test.mjs).
 const bodyKinds = ['text', 'list', 'metric', 'image', 'chart', 'table', 'group'];
 const comparisonBefore = { id: 'comparison', design: { surface: 'none' }, direction: 'column', regions: [{ name: 'title' }, { direction: 'row', regions: [{ name: 'first', accepts: bodyKinds, role: 'primary', max: 1 }, { name: 'second', accepts: bodyKinds, role: 'primary', max: 1 }] }, { name: 'verdict', size: 'auto', accepts: ['text'], role: 'supporting', max: 1 }] };
-const statementBefore = { id: 'statement', design: { titleAlignment: 'center', align: 'center' }, direction: 'column', anchor: { y: 'middle' }, regions: [{ name: 'title' }, { name: 'message', accepts: ['text', 'quote', 'metric'], role: 'primary', max: 1 }] };
+const statementBefore = { id: 'statement', design: { title: { align: 'center' }, align: 'center' }, direction: 'column', anchor: { y: 'middle' }, regions: [{ name: 'title' }, { name: 'message', accepts: ['text', 'quote', 'metric'], role: 'primary', max: 1 }] };
 // Every body region (only the named ones when `only` is given) of a region list keeps its space when empty.
 const keepAll = (list, only) => list.map((entry) => entry.regions ? { ...entry, regions: keepAll(entry.regions, only) } : ['title', 'subtitle'].includes(entry.name) || (only && !only.includes(entry.name)) ? entry : { ...entry, empty: 'keep' });
 const near = (a, b, tolerance = 1e-3) => Math.abs(a - b) <= tolerance;
@@ -315,20 +315,26 @@ describe('anchor', () => {
 });
 
 describe('design keys: theme level and precedence', () => {
-  test('the seven keys a theme may carry rank below the deck and above the layout', () => {
-    assert.deepEqual([...THEME_DESIGN_KEYS], ['titleAlignment', 'titlePosition', 'align', 'surface', 'imageFit', 'listBullet', 'listStyle']);
-    const layout = { design: { surface: 'none', titleAlignment: 'end' } };
-    const theme = { design: { surface: 'card', titleAlignment: 'center', mirror: true } };
-    const fromTheme = resolveDesignHints({ layout, theme });
+  test('the five keys a theme may carry rank below the layout and the deck, as every design key and heading style field', () => {
+    // OPF 0.38: one order for every design key and style field (title, opener, subtitle, tag): slide, layout record, deck, theme.
+    assert.deepEqual([...THEME_DESIGN_KEYS], ['align', 'surface', 'imageFit', 'listBullet', 'listStyle']);
+    const layout = { design: { surface: 'none', title: { align: 'end' } } };
+    const theme = { design: { surface: 'card', title: { align: 'center' }, mirror: true } };
+    const fromLayout = resolveDesignHints({ layout, theme, presentation: { design: { surface: 'card' } } });
+    assert.equal(fromLayout.surface, 'none');
+    assert.equal(fromLayout.sources.surface, 'layout');
+    const unboxed = { design: { title: { align: 'end' } } };
+    const fromTheme = resolveDesignHints({ layout: unboxed, theme });
     assert.equal(fromTheme.surface, 'card');
     assert.equal(fromTheme.sources.surface, 'theme');
     assert.equal(fromTheme.paths.surface, 'design.theme');
     assert.equal(fromTheme.mirror, undefined, 'mirror is not a theme key');
-    const fromDeck = resolveDesignHints({ layout, theme, presentation: { design: { surface: 'none' } } });
+    const fromDeck = resolveDesignHints({ layout: unboxed, theme, presentation: { design: { surface: 'none' } } });
     assert.equal(fromDeck.sources.surface, 'deck');
-    const fromSlide = resolveDesignHints({ layout, theme, slide: { design: { titleAlignment: 'start', theme: 'x' } }, slideIndex: 2 });
-    assert.equal(fromSlide.titleAlignment, 'start');
-    assert.equal(resolveDesignHints({ layout, theme, slide: { design: { theme: 'x' } }, slideIndex: 2 }).paths.titleAlignment, 'slides.2.design.theme');
+    const fromSlide = resolveDesignHints({ layout, theme, slide: { design: { title: { align: 'start' }, theme: 'x' } }, slideIndex: 2 });
+    assert.equal(fromSlide.title?.align, 'start');
+    assert.equal(resolveDesignHints({ layout, theme, slide: { design: { theme: 'x' } }, slideIndex: 2 }).paths['title.align'], 'slides.2.layout');
+    assert.equal(resolveDesignHints({ layout: {}, theme, slide: { design: { theme: 'x' } }, slideIndex: 2 }).paths['title.align'], 'slides.2.design.theme');
   });
 
   test('resolveSlideContext passes the theme\'s design and composition draws boxed content', () => {
@@ -344,7 +350,9 @@ describe('design keys: theme level and precedence', () => {
 
   test('mirror is a design key of the slide, the deck and the layout', () => {
     assert.equal(resolveDesignHints({ layout: { design: { mirror: true } } }).mirror, true);
-    assert.equal(resolveDesignHints({ layout: { design: { mirror: true } }, presentation: { design: { mirror: false } } }).mirror, false);
+    // OPF 0.38: the layout record beats the deck.
+    assert.equal(resolveDesignHints({ layout: { design: { mirror: true } }, presentation: { design: { mirror: false } } }).mirror, true);
+    assert.equal(resolveDesignHints({ layout: { design: { mirror: true } }, slide: { design: { mirror: false } } }).mirror, false);
     const report = validate({ design: { mirror: true }, slides: [{ title: 'x', design: { mirror: false } }] }, { only: ['format'] });
     assert.deepEqual(report.findings, []);
   });
@@ -389,7 +397,10 @@ describe('composeLayoutAreas: the empty layout, as a PowerPoint slide layout pla
       // Wave 7 (LH-09 with LH-155): a record with a primary region (the statement; a region without role is primary) is laid out as its
       // filled slides draw it, which carry no title rule, so this slide without a body is compared without the rule too.
       const filledRule = record.regions.some((region) => typeof region.name === 'string' && region.name !== 'title' && region.name !== 'subtitle' && (region.role ?? 'primary') === 'primary');
-      const kept = { ...record, regions: keepAll(record.regions).map((region) => (filledRule && region.rule ? (({ rule, ...rest }) => rest)(region) : region)) };
+      // OPF 0.38: the rule is the record's design.title.rule (an opener's design.opener.title.rule).
+      const unruled = (style) => (style && typeof style === 'object' ? (({ rule, ...rest }) => rest)(style) : style);
+      const design = filledRule && record.design ? { ...record.design, ...(record.design.title ? { title: unruled(record.design.title) } : {}), ...(record.design.displayTitle ? { displayTitle: unruled(record.design.displayTitle) } : {}) } : record.design;
+      const kept = { ...record, ...(design ? { design } : {}), regions: keepAll(record.regions) };
       const slide = { title: 'Title', subtitle: 'Subtitle', blocks: [{ image: 'https://example.com/band.png', placement: placements[0] }] };
       // `fill: false`: the placeholders hold the role sizes; LH-129 grows the headings of a slide whose headings are its message.
       const composed = composeSlide(slide, { layout: kept, presentation, fill: false });

@@ -7,7 +7,6 @@
     "Numbers"
   ],
   "design": {
-    "titleAlignment": "start",
     "align": "start"
   },
   "direction": "row",

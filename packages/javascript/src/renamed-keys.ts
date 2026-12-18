@@ -9,6 +9,7 @@
  * the importer.
  */
 import { isRecord } from "./finding-text-util.js";
+import { movedDesign, titleKeysMoved } from "./title-keys.js";
 import { resolveReference, type CatalogOptions } from "./catalog-refs.js";
 import { resolveDesignRecords } from "./design-records.js";
 
@@ -143,7 +144,11 @@ export function renameRecordKeys<T>(value: T, segments: readonly string[] = [], 
     const rename = renamedKeyAt(path);
     const mapped = rename?.value ? rename.value(child, root, path) : child;
     const name = rename && !Object.hasOwn(value, rename.to) && mapped !== undefined ? rename.to : key;
-    let rewritten = name !== key && rename?.value ? mapped : AUTHORED_KEYS.has(key) ? child : renameRecordKeys(child, path, root);
+    // OPF 0.38: a design's flat title keys move into design.title (title-keys.ts), and an embedded layout record's title region rule
+    // into its design.title.rule.
+    const moved = key === "design" ? movedDesign(child, segments.at(-2) === "layouts" || (segments.length === 0 && Array.isArray(value.regions))) : segments.at(-1) === "layouts" ? titleKeysMoved(child) : undefined;
+    let rewritten = name !== key && rename?.value ? mapped : AUTHORED_KEYS.has(key) ? child : renameRecordKeys(moved ?? child, path, root);
+    if (moved !== undefined && rewritten === moved) changed = true;
     if (name === "scriptGroup") {
       const long = renamedScriptGroupValue(rewritten);
       if (long !== undefined) rewritten = long;

@@ -78,7 +78,7 @@ test('the layout sampler deck: no gallery layout at its sample content is recomp
 });
 
 // OPF 0.35: the agenda with its title beside it (0.34's agenda-split is agenda with design.titlePosition start).
-const agendaBeside = { ...gallery.layouts.agenda, design: { ...gallery.layouts.agenda.design, titlePosition: 'start' } };
+const agendaBeside = { ...gallery.layouts.agenda, design: { ...gallery.layouts.agenda.design, title: { position: 'start' } } };
 const agenda = (count) => ({
   title: 'Six workstreams to align before the next budget cycle',
   blocks: Array.from({ length: count }, (_, index) => ({ items: Array.from({ length: 6 }, (_, item) => `Workstream ${index + 1}, step ${item + 1}: agree the owner, the reporting cadence and the first readout`) })),

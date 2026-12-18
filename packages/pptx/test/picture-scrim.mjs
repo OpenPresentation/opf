@@ -8,7 +8,7 @@ import {composeSlide} from '@openpresentation/opf/composition';
 import {fromPptx, toPptx} from '../dist/index.js';
 
 const src = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
-const deck = (background, design = {}) => ({name: 'Scrims', language: 'en-US', design: {fontScheme: 'roboto'}, slides: [{title: 'Field context', subtitle: 'Over a photograph', design: {background: {type: 'image', src, ...background}, titleAlignment: 'end', ...design}}]});
+const deck = (background, design = {}) => ({name: 'Scrims', language: 'en-US', design: {fontScheme: 'roboto'}, slides: [{title: 'Field context', subtitle: 'Over a photograph', design: {background: {type: 'image', src, ...background}, title: { align: 'end' }, ...design}}]});
 const emu = px => Math.round(px / 96 * 914400);
 const shapes = xml => [...xml.matchAll(/<p:sp>(?:(?!<\/p:sp>)[\s\S])*<\/p:sp>/g)].map(([shape]) => shape);
 const scrimShapes = xml => shapes(xml).filter(shape => /name="OPF background (scrim|tone (dark|light))/.test(shape));

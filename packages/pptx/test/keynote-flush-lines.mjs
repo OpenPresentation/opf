@@ -16,7 +16,7 @@ const TEXT = 'The northern hubs cut the average wait at the gates from 31 to 24 
 const TITLE = 'Every line of this long title ends flush on the right edge, whichever way the title is aligned on its slide';
 const HYPHENS = 'A state-of-the-art, long-term, cross-border, well-known, ever-changing, high-level, so-called, first-class, three-quarter, up-to-date, one-on-one, run-of-the-mill and made-to-order plan for the north-east terminals.';
 const NO_BREAK = 'The gate\u00a0staff read the forecast at five and again at nine in the pilot, and the same scheduling rules can be rolled out to the four remaining terminals before\u00a0the January peak without\u00a0new hardware.';
-const slide = (title, text, alignment, extra = {}) => ({title, blocks: [{text}], design: {titleAlignment: alignment, align: alignment}, ...extra});
+const slide = (title, text, alignment, extra = {}) => ({title, blocks: [{text}], design: {title: { align: alignment }, align: alignment}, ...extra});
 const deck = {language: 'en-US', slides: [
   slide('Left-aligned body', TEXT, 'start'),
   slide('Right-aligned body', TEXT, 'end'),
@@ -100,14 +100,20 @@ assert.ok(lines(7).every(line => !/\s$/.test(line.text)));
 const rtlDeck = JSON.parse(fs.readFileSync(new URL('./fixtures/flush-lines-rtl.opf.json', import.meta.url), 'utf8'));
 const rtlParts = unzipSync(await toPptx(rtlDeck));
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 16);
-const SLIDES = ['a693e6c7449602d8', 'b5b71851307fff7b', '9343fe0c17d806eb', 'f07327765bf50abf', 'ca9d3f67fe0739df', '8bd60313c7ce2af3', '5e6a86dee9a9e6d6'];
+// Title keys re-pinned slides 6 and 7 and the tags (opf#1690, 2026-12-16, the standing 0.38.0 reseal yes, lead, vetoable by the owner). FR-19
+// (f544e9535, carried by opf#1690) sizes a title written with fixed line breaks to its lines: each of these two-line 40.5 pt titles keeps its
+// position, lines and size, and its box is one first-line ascent shorter (cy 1,759,077 to 1,244,727 EMU; top-anchored, no wrap, so no glyph
+// moves). Compared part by part with the export of origin/main a743b20b7: only slide6.xml and slide7.xml (that a:ext cy), and four tags differ,
+// opfHeading9 and opfHeading10 in their sig and opfSlide6 and opfSlide7 in their native structure hash; previous '8bd60313c7ce2af3',
+// '5e6a86dee9a9e6d6' and tags '34ef614681c71eb0'.
+const SLIDES = ['a693e6c7449602d8', 'b5b71851307fff7b', '9343fe0c17d806eb', 'f07327765bf50abf', 'ca9d3f67fe0739df', '54f415ef1054cb7c', '05dcca8e4e017450'];
 SLIDES.forEach((expected, index) => assert.equal(hash(rtlParts[`ppt/slides/slide${index + 1}.xml`]), expected, `slide ${index + 1} of the right-to-left deck is unchanged from 0.36.0 (as re-pinned in DD-07b)`));
 const tagNames = Object.keys(rtlParts).filter(name => name.startsWith('ppt/tags/')).sort();
 const all = crypto.createHash('sha256');
 for (const name of tagNames) { all.update(name); all.update(rtlParts[name]); }
 assert.equal(tagNames.length, 40);
 // FR-17 re-pinned the tags (2026-12-16): the document and slide tags store the record's current key form, so opfSlide4 to opfSlide7 write design.align where they wrote design.contentAlignment (compared tag by tag with the export of origin/main bf894c8a7: 40 tags, only those four differ, each only in that key, 22 bytes shorter); previous '77327cc093adfb30'.
-assert.equal(all.digest('hex').slice(0, 16), '34ef614681c71eb0', 'the tags of the right-to-left deck are unchanged from 0.36.0 (as re-pinned in DD-07b), except the key rename of FR-17 (contentAlignment to align)');
+assert.equal(all.digest('hex').slice(0, 16), '7d2629ab40e1645a', 'the tags of the right-to-left deck are unchanged from 0.36.0 (as re-pinned in DD-07b), except the key rename of FR-17 (contentAlignment to align) and the title boxes of FR-19 (slides 6 and 7)');
 // Their import is unchanged as well: the lines rejoin with their whitespace in the runs.
 const rtlBack = await fromPptx(await toPptx(rtlDeck));
 rtlDeck.slides.forEach((authored, index) => { if (authored.blocks?.[0]?.text) assert.equal(textOf(rtlBack.slides[index].blocks[0].text), authored.blocks[0].text, `right-to-left slide ${index + 1} imports as authored`); });

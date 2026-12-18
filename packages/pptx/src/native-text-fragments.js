@@ -63,7 +63,7 @@ export function planNativeUnicodeIntervals(input){
   const {style,fontSize,width,x}=fragment;
   // Scalar/derived runs do not acquire an authored style.lang: the existing
   // profile resolver supplies their effective deck/slide language instead.
-  if(fragment.kind!==undefined||fragment.baselineShift||!style||(style.lang!==undefined&&(typeof style.lang!=='string'||!style.lang))||style.tracking||style.caps||profile(style.lang)?.script!=='Arab'||!Number.isFinite(fontSize)||fontSize<=0||!Number.isFinite(width)||width<=0||!Number.isFinite(x)||Math.abs(x-advance)>1e-7)return refuse('unsupported-fragment');
+  if(fragment.kind!==undefined||fragment.baselineShift||!style||(style.lang!==undefined&&(typeof style.lang!=='string'||!style.lang))||style.letterSpacing||style.caps||profile(style.lang)?.script!=='Arab'||!Number.isFinite(fontSize)||fontSize<=0||!Number.isFinite(width)||width<=0||!Number.isFinite(x)||Math.abs(x-advance)>1e-7)return refuse('unsupported-fragment');
   const measure=textWidthMeasurer(style,measurement),full=measure(fragment.text,fontSize);
   if(!Number.isFinite(full)||Math.abs(full-width)>1e-7)return refuse('measured-advance-mismatch');
   const scripts=itemizeScripts(fragment.text,profile(style.lang));let local=0,measured=0;
@@ -170,7 +170,7 @@ export function planNativeTextFragments(line,{rtl,originX,measurement,profile}) 
   if(!original||typeof original!=='object')return;
   const {text,style,run,start,end}=original;
   if(typeof text!=='string'||!style||typeof style!=='object'||!run||typeof run!=='object'||!Number.isSafeInteger(original.runIndex)||original.runIndex<0||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<start||!Number.isFinite(original.x)||!Number.isFinite(original.fontSize)||original.fontSize<=0)return;
-  if(original.kind||original.baselineShift||style.tracking||style.caps||Object.keys(run).some(key=>!runKeys.has(key)))return;
+  if(original.kind||original.baselineShift||style.letterSpacing||style.caps||Object.keys(run).some(key=>!runKeys.has(key)))return;
   if(typeof run.text!=='string'||run.text.slice(start,end)!==text||!Number.isFinite(original.width)||original.width<0)return;
   if(!rtl&&!/^[\x20-\x7e]+$/.test(run.text))return;
   if(original.runIndex<priorRun||(original.runIndex===priorRun&&start<priorEnd))return;

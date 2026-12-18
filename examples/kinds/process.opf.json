@@ -125,9 +125,6 @@
           "tags": [
             "Groups of items"
           ],
-          "design": {
-            "surface": "none"
-          },
           "direction": "column",
           "regions": [
             {
@@ -159,7 +156,9 @@
             "Groups of items"
           ],
           "design": {
-            "titlePosition": "start"
+            "title": {
+              "position": "start"
+            }
           },
           "direction": "column",
           "regions": [

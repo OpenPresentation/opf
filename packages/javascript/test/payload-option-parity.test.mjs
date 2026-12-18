@@ -15,12 +15,14 @@ const payloadValid=ajv.getSchema(`${schema.$id}#/$defs/ContentPayload`);
 const image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 const samples={align:'center',fit:'cover',focus:{x:.5,y:.5},recolor:'grayscale',overlay:{color:'#000000',opacity:.4},placement:{edge:'top'},portrait:'avatar',aspectRatio:1.5,adjust:{adj:.3},stroke:{width:2},opacity:.5,
  fill:'accent1',style:'subtle',rotate:10,flip:'horizontal',verticalAlign:'top',padding:8,textDirection:'vertical',alt:'A shape',decorative:true,hidden:true,link:'https://example.com',shadow:'soft',innerShadow:{blur:4},glow:{radius:4},softEdge:4,reflection:{size:.3},blur:4,
- path:'M0 0 L10 0 L10 10 Z',caption:'A caption',size:{widthPx:150},iconColor:'accent1',chip:{shape:'roundRect'}};
+ path:'M0 0 L10 0 L10 10 Z',caption:'A caption',size:{widthPx:150},iconColor:'accent1',chip:{shape:'roundRect'},
+ // FR-13: the typography options of a block's text (fontWeight, letterSpacing, caps also of a list), and the spacing of its text.
+ fontWeight:300,letterSpacing:.05,caps:'small',lineSpacing:1.3,paragraphSpacing:.5};
 // FR-12: an option that needs another key beside it (iconColor needs the icon it colors) is tried with that key.
 const companions={iconColor:{icon:'lucide:clock'}};
 const kinds={text:{text:'Body'},list:{items:['One','Two']},image:{image:{src:image,alt:'A picture'}},chart:{chart:{type:'column',alt:'Two bars',data:{columns:['Q','A'],rows:[['Q1',1],['Q2',2]]}}},table:{table:{rows:[['a','b']]}},
  metric:{metric:{value:42,label:'Decks'}},shape:{shape:'roundRect',text:'Plan'},group:{blocks:[{text:'One'},{text:'Two'}]}};
-const OPTION_RULES=['opf/image-option-unsupported-payload','opf/shape-option-unsupported-payload','opf/caption-unsupported-payload','opf/chip-unsupported-payload','opf/align-unsupported-payload'];
+const OPTION_RULES=['opf/image-option-unsupported-payload','opf/shape-option-unsupported-payload','opf/caption-unsupported-payload','opf/text-option-unsupported-payload','opf/chip-unsupported-payload','opf/align-unsupported-payload'];
 const formatErrors=block=>validate({name:'Parity',language:'en-US',slides:[{title:'Slide',blocks:[block]}]},{only:['format']}).findings.filter(f=>f.severity==='error');
 
 test('every option the schema ties to a kind has a sample here, and the schema lists no option the check does not know',()=>{

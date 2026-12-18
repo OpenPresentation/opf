@@ -58,7 +58,9 @@
     {
       "id": "dynamic-title-start",
       "design": {
-        "titlePosition": "start"
+        "title": {
+          "position": "start"
+        }
       },
       "title": "Three parts, one decision",
       "blocks": [
@@ -355,7 +357,9 @@
         }
       ],
       "design": {
-        "titleAlignment": "center"
+        "title": {
+          "align": "center"
+        }
       }
     },
     {
@@ -1699,7 +1703,9 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
+            "title": {
+              "rule": "above"
+            },
             "align": "start",
             "variant": "brand"
           },
@@ -1709,8 +1715,7 @@
               "name": "title",
               "anchor": {
                 "y": "bottom"
-              },
-              "rule": true
+              }
             },
             {
               "name": "media",
@@ -1726,7 +1731,8 @@
           "description": "Open a presentation with its subject and a short introduction. Add a picture when it helps establish the context.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
-          }
+          },
+          "opener": true
         },
         "section": {
           "name": "Section",
@@ -1735,7 +1741,9 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
+            "title": {
+              "rule": "above"
+            },
             "align": "start",
             "variant": "accent1"
           },
@@ -1746,14 +1754,14 @@
               "size": 1,
               "anchor": {
                 "y": "bottom"
-              },
-              "rule": true
+              }
             }
           ],
           "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
-          }
+          },
+          "opener": true
         },
         "agenda": {
           "name": "Agenda",
@@ -1791,7 +1799,9 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
+            "title": {
+              "rule": "above"
+            },
             "align": "start",
             "variant": "surface"
           },
@@ -1801,8 +1811,7 @@
           },
           "regions": [
             {
-              "name": "title",
-              "rule": true
+              "name": "title"
             },
             {
               "name": "body",
@@ -1818,7 +1827,8 @@
           "description": "Give one important assertion room to stand alone. Keep supporting detail on a following slide.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
-          }
+          },
+          "opener": true
         },
         "closing": {
           "name": "Closing",
@@ -1827,7 +1837,9 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
+            "title": {
+              "rule": "above"
+            },
             "align": "start",
             "imageFit": "contain",
             "variant": "brand"
@@ -1838,8 +1850,7 @@
           },
           "regions": [
             {
-              "name": "title",
-              "rule": true
+              "name": "title"
             },
             {
               "name": "body",
@@ -1856,7 +1867,8 @@
           "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
-          }
+          },
+          "opener": true
         },
         "text": {
           "name": "Text",
@@ -2138,9 +2150,6 @@
           "tags": [
             "Groups of items"
           ],
-          "design": {
-            "surface": "none"
-          },
           "direction": "column",
           "regions": [
             {
@@ -2201,9 +2210,6 @@
           "tags": [
             "Groups of items"
           ],
-          "design": {
-            "surface": "none"
-          },
           "direction": "column",
           "regions": [
             {
@@ -2280,7 +2286,6 @@
             "Groups of items"
           ],
           "design": {
-            "surface": "none",
             "listBullet": "none"
           },
           "direction": "column",
@@ -2750,9 +2755,6 @@
           "tags": [
             "Mixed"
           ],
-          "design": {
-            "surface": "none"
-          },
           "direction": "column",
           "regions": [
             {
@@ -2883,7 +2885,9 @@
             "Groups of items"
           ],
           "design": {
-            "titlePosition": "start"
+            "title": {
+              "position": "start"
+            }
           },
           "direction": "column",
           "regions": [
@@ -2911,7 +2915,9 @@
             "Groups of items"
           ],
           "design": {
-            "titlePosition": "start"
+            "title": {
+              "position": "start"
+            }
           },
           "direction": "column",
           "regions": [
@@ -3064,7 +3070,9 @@
             "Groups of items"
           ],
           "design": {
-            "titlePosition": "start"
+            "title": {
+              "position": "start"
+            }
           },
           "direction": "column",
           "regions": [
@@ -3092,9 +3100,10 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
+            "title": {
+              "rule": "above"
+            },
             "align": "start",
-            "imageFit": "cover",
             "mirror": true,
             "variant": "brand"
           },
@@ -3105,8 +3114,7 @@
               "size": 5,
               "anchor": {
                 "y": "middle"
-              },
-              "rule": true
+              }
             },
             {
               "name": "media",
@@ -3123,7 +3131,8 @@
           "description": "Open a presentation with a picture that fills one side of the slide to its edges and the title standing in the middle of the solid side. Without a picture the title takes the whole slide.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover-split.svg"
-          }
+          },
+          "opener": true
         },
         "section-picture": {
           "name": "Section picture",
@@ -3132,9 +3141,10 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
+            "title": {
+              "rule": "above"
+            },
             "align": "start",
-            "imageFit": "cover",
             "variant": "accent1"
           },
           "direction": "row",
@@ -3144,8 +3154,7 @@
               "size": 3,
               "anchor": {
                 "y": "bottom"
-              },
-              "rule": true
+              }
             },
             {
               "name": "media",
@@ -3162,7 +3171,8 @@
           "description": "Introduce the next part of a presentation with a picture that sets its subject. The title sits low at the start edge, as on a section slide, and the picture fills the other side to the slide edges.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/section-picture.svg"
-          }
+          },
+          "opener": true
         },
         "agenda-beside": {
           "name": "Agenda beside",
@@ -3171,7 +3181,6 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
             "align": "start",
             "imageFit": "cover"
           },
@@ -3222,7 +3231,6 @@
             "Text"
           ],
           "design": {
-            "titleAlignment": "start",
             "align": "start",
             "listStyle": "rows"
           },
@@ -3261,7 +3269,6 @@
             "Numbers"
           ],
           "design": {
-            "titleAlignment": "start",
             "align": "start"
           },
           "direction": "row",
@@ -3298,15 +3305,16 @@
             "Numbers"
           ],
           "design": {
-            "titleAlignment": "start",
+            "title": {
+              "rule": "above"
+            },
             "align": "start"
           },
           "direction": "column",
           "overflowRegion": "body",
           "regions": [
             {
-              "name": "title",
-              "rule": true
+              "name": "title"
             },
             {
               "name": "body",
@@ -3334,7 +3342,9 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
+            "title": {
+              "rule": "above"
+            },
             "align": "start",
             "variant": "brand"
           },
@@ -3344,8 +3354,7 @@
               "name": "title",
               "anchor": {
                 "y": "top"
-              },
-              "rule": true
+              }
             },
             {
               "name": "media",
@@ -3361,7 +3370,8 @@
           "description": "Open a presentation with its subject set at the top of the slide, leaving the space below open. Add a picture when it helps establish the context; it fills the other side to the slide's edges.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover-top.svg"
-          }
+          },
+          "opener": true
         },
         "cover-middle": {
           "name": "Cover middle",
@@ -3370,7 +3380,9 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
+            "title": {
+              "rule": "above"
+            },
             "align": "start",
             "variant": "brand"
           },
@@ -3380,8 +3392,7 @@
               "name": "title",
               "anchor": {
                 "y": "middle"
-              },
-              "rule": true
+              }
             },
             {
               "name": "media",
@@ -3397,7 +3408,8 @@
           "description": "Open a presentation with its title and subtitle halfway down the slide, at the start edge. Add a picture when it helps establish the context; it fills the other side to the slide's edges. For a wider title beside a picture on the mirrored side, use `cover-split`.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover-middle.svg"
-          }
+          },
+          "opener": true
         },
         "section-centered": {
           "name": "Section centered",
@@ -3406,7 +3418,9 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "center",
+            "title": {
+              "align": "center"
+            },
             "align": "center",
             "variant": "accent1"
           },
@@ -3423,7 +3437,8 @@
           "description": "Introduce the next part of a presentation with its title standing alone in the middle of the slide, with no rule. Use it for a short section title, when the break itself is the message.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/section-centered.svg"
-          }
+          },
+          "opener": true
         },
         "chart-under-title": {
           "name": "Chart under title",

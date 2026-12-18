@@ -300,7 +300,7 @@ assert.equal(unloadedFooter({ catalogs: { b: { source: 'x' }, a: { source: 'y' }
   const result = completionResult(EditorState.create({ doc: text }), at, { explicit: true, catalogs, format: 'json' });
   assert.ok(result.options.some((option) => option.label === 'acme:bespoke'), 'the embedded record is still offered');
   assert.ok(result.options.every((option) => option.opfFooter === 'Records from catalog acme are not loaded'), 'every option carries the line');
-  const other = completionResult(EditorState.create({ doc: '{"slides":[{"layout":"x"}],"design":{"titleAlignment":"start"}}' }), 58, { explicit: true, catalogs, format: 'json' });
+  const other = completionResult(EditorState.create({ doc: '{"slides":[{"layout":"x"}],"design":{"align":"start"}}' }), 58, { explicit: true, catalogs, format: 'json' });
   assert.ok(!other || other.options.every((option) => !option.opfFooter), 'no line for a field that is not a catalog reference');
 }
 
@@ -344,8 +344,8 @@ const at = (doc, options) => { const { text, at: position } = caret(doc); return
   assert.deepEqual([list.mode, list.path], ['item', ['audience', 1]], 'a continued flow list: the second entry');
   const map = at('design: {theme: night,\n  |}');
   assert.deepEqual([map.mode, map.path, [...map.existing]], ['key', ['design'], ['theme']]);
-  const value = at('design: {theme: night,\n  titleAlignment: |}');
-  assert.deepEqual([value.mode, value.path, value.key], ['value', ['design', 'titleAlignment'], 'titleAlignment']);
+  const value = at('design: {theme: night,\n  align: |}');
+  assert.deepEqual([value.mode, value.path, value.key], ['value', ['design', 'align'], 'align']);
   const three = at('audience: [board,\n  customer,\n  |]');
   assert.deepEqual(three.path, ['audience', 2]);
   const commented = at('audience: [board, # first\n  |]');

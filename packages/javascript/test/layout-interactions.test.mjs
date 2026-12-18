@@ -6,7 +6,7 @@ import { chartPlotBox, composeSlide } from '../dist/composition.js';
 import { layouts, sampleSlide } from './support/template-samples.mjs';
 
 // OPF 0.35: 0.34's agenda-split is the agenda with its title beside it.
-const agendaBeside = { ...layouts.agenda, design: { ...layouts.agenda.design, titlePosition: 'start' } };
+const agendaBeside = { ...layouts.agenda, design: { ...layouts.agenda.design, title: { position: 'start' } } };
 const overflow = (result) => result.diagnostics.filter((entry) => entry.code === 'text-overflow' || entry.code === 'small-cell');
 const code = (name) => ({ code: { filename: `${name}-inspection-rule.ts`, language: 'ts', source: 'const score = urgency * confidence;\nif (score >= threshold) {\n  routeToSponsor(workstream);\n} else {\n  keepInWeeklyReview(workstream);\n}' } });
 
@@ -77,7 +77,7 @@ test('LH-90 with LH-83: every page of a continued slide composes alike, recompos
   const { gallery } = await import('@openpresentation/gallery');
   const { continueOverfull, resolveSlideContext } = await import('../dist/index.js');
   // OPF 0.35: the agenda with its title beside it is agenda with design.titlePosition start (0.34's agenda-split).
-  for (const [id, units, design] of [['agenda', [3, 3], { titlePosition: 'start' }], ['process', [3, 3]]]) {
+  for (const [id, units, design] of [['agenda', [3, 3], { title: { position: 'start' } }], ['process', [3, 3]]]) {
     const slide = { ...sampleSlide(layouts[id], 6, 'long'), layout: id, ...(design ? { design } : {}) };
     const result = continueOverfull({ slides: [slide] }, { catalogs: [gallery] });
     assert.deepEqual(result.continued.map((entry) => entry.units), [units], id);

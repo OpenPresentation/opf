@@ -52,9 +52,16 @@
         "Two equal-width columns under a left-aligned slide title. Use when comparing two ideas, before/after pairs, or paired text + image content."
       ]
     },
+    "opener": {
+      "type": "boolean",
+      "description": "OPF 0.38: true when the layout's slides are openers: slides whose title is their message, such as a cover, a section, a statement or a closing. Their title and subtitle take the deck's design.opener before design.title and design.subtitle, and design.title.fontSize does not reach them. Absent or false: a supporting layout, even for a slide without body content. The gallery's cover, cover-split, section, section-picture, closing and statement set it; a copy keeps it, and a deck's own record joins by setting it.",
+      "examples": [
+        true
+      ]
+    },
     "design": {
       "$ref": "#/$defs/DesignHints",
-      "description": "The layout's design defaults, with the same keys and values as the deck's design and a slide's design (a slide overrides exactly what its layout sets, by the same name). An absent key means the layout has no opinion. Per key the slide's design wins, then the deck's design, then the resolved theme's design, then this record's design, then the engine default; 'variant' alone ranks this record above the deck and the theme (see DesignHints.variant). Composition, the renderer and the PPTX exporter all read the one result."
+      "description": "The layout's design defaults, with the same keys and values as the deck's design and a slide's design (a slide overrides exactly what its layout sets, by the same name). An absent key means the layout has no opinion. Per key, and per field of a style object, the slide's design wins, then this record's design, then the deck's design, then the resolved theme's design, then the engine default (OPF 0.38: one order for every key, as PowerPoint's slide layout beats its master). Composition, the renderer and the PPTX exporter all read the one result."
     },
     "direction": {
       "type": "string",
@@ -226,7 +233,7 @@
       "required": [
         "name"
       ],
-      "description": "A reserved heading region: 'title' holds the slide's heading group (tag, title and subtitle, stacked) and 'subtitle' takes the subtitle out of it. A heading region takes a size and an anchor, and the 'title' a rule; the content rules belong on body regions. At most one of each; a 'subtitle' needs a 'title'.",
+      "description": "A reserved heading region: 'title' holds the slide's heading group (tag, title and subtitle, stacked) and 'subtitle' takes the subtitle out of it. A heading region takes a size and an anchor; the content rules belong on body regions, and the title's rule is the record's design.title.rule (or design.opener.title.rule) (OPF 0.38; the region's boolean rule is gone). At most one of each; a 'subtitle' needs a 'title'.",
       "properties": {
         "name": {
           "type": "string",
@@ -251,11 +258,7 @@
             }
           },
           "examples": [{ "y": "bottom" }],
-          "description": "Where the heading group sits in its area when the area is sized (a number), y up and down; side to side its lines follow design.titleAlignment: 'middle' (default) centers it, 'bottom' sets it at the foot of the area, as a cover or section sets its display title low, 'top' at the top. An 'auto' area is as tall as the group, so the anchor changes nothing there. A heading region never inherits the 'anchor' of the record or a split."
-        },
-        "rule": {
-          "type": "boolean",
-          "description": "'title' only: draw a short accent rule (80 by 5 px at a 720 px short edge) half a gap above the title, at the title's start edge, on a slide with a title and no tag; a tag is the group's eyebrow and takes the rule's place. Engines draw it in the tag's color, the primary or the text color where the primary is under 4.5:1 on the slide. Default false."
+          "description": "Where the heading group sits in its area when the area is sized (a number), y up and down; side to side its lines follow design.title.align: 'middle' (default) centers it, 'bottom' sets it at the foot of the area, as a cover or section sets its display title low, 'top' at the top. An 'auto' area is as tall as the group, so the anchor changes nothing there. A heading region never inherits the 'anchor' of the record or a split."
         }
       }
     },
@@ -436,22 +439,17 @@
       "additionalProperties": false,
       "description": "Design hints a layout carries. The keys and lowercase values are those of the deck's design and a slide's design in opf.schema.json (Design), so a slide overrides a layout by the same name and layout.design can be copied into slide.design unchanged. An absent key means the layout has no opinion. Only the keys the layout sets are stored. scripts/check-spec-integrity.mjs verifies that every key here has the same type and values as its Design counterpart.",
       "properties": {
-        "titleAlignment": {
-          "type": "string",
-          "enum": [
-            "start",
-            "center",
-            "end"
-          ],
-          "description": "Horizontal alignment of the title heading area. Logical, as design.titleAlignment of a deck: 'start' is the edge a paragraph starts on."
+        "title": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TitleStyle",
+          "description": "As design.title of a deck, for the slides that use this layout: the title's size, weight, color, letter spacing, capitals, alignment, position and rule, each field on its own. A layout record ranks after the slide and before the deck."
         },
-        "titlePosition": {
-          "type": "string",
-          "enum": [
-            "top",
-            "start"
-          ],
-          "description": "Where the heading group sits, as design.titlePosition of a deck: 'top' above the body, or 'start' beside it in a column of two fifths of the content width on the reading side. A record writes its regions under its title and sets 'start' to draw them beside it (the gallery's cycle, matrix and vertical-process do)."
+        "opener": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/OpenerStyle",
+          "description": "As design.opener of a deck, for the slides that use this layout when the record says opener: true: the opener's title and subtitle, each field on its own. A layout record ranks after the slide and before the deck. On a record that is no opener it has no effect."
+        },
+        "subtitle": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/SubtitleStyle",
+          "description": "As design.subtitle of a deck, for the slides that use this layout: the subtitle's size, weight, color, letter spacing, capitals, alignment and rule."
         },
         "align": {
           "type": "string",
@@ -499,6 +497,10 @@
         "mirror": {
           "type": "boolean",
           "description": "Draw the layout mirrored: each row's cells and the column sizes reversed, so a 'beside' layout puts its picture, chart or table at the end. Logical: a right-to-left deck mirrors on top. Binding and reading order do not change."
+        },
+        "tag": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TagStyle",
+          "description": "As design.tag of a deck: the look of the slide tag on slides using this layout (fontSize, fontWeight, color, letterSpacing, caps, chip), each field on its own."
         },
         "variant": {
           "oneOf": [

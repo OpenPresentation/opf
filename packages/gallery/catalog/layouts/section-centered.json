@@ -7,7 +7,9 @@
     "Openers and closers"
   ],
   "design": {
-    "titleAlignment": "center",
+    "title": {
+      "align": "center"
+    },
     "align": "center",
     "variant": "accent1"
   },
@@ -24,5 +26,6 @@
   "description": "Introduce the next part of a presentation with its title standing alone in the middle of the slide, with no rule. Use it for a short section title, when the break itself is the message.",
   "preview": {
     "vectorSrc": "https://www.pptx.gallery/layout-previews/section-centered.svg"
-  }
+  },
+  "opener": true
 }

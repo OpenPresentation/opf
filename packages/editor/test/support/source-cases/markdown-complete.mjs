@@ -16,7 +16,7 @@ export const markdownFrontMatter = [
   ['M-FM-001', 'R-CMP-22', 'Ctrl+Space inside the front matter offers the deck keys', 'md', '---\n|\n---\n\n# A\n', [K('Control+Space')], { popup: { open: 1, has: ['name', 'design', 'language'], not: ['slides'] } }],
   ['M-FM-002', 'R-CMP-22', 'typing a key prefix', 'md', '---\n|\n---\n\n# A\n', [T('des')], { popup: { open: 1, has: ['design', 'description'] } }],
   ['M-FM-003', 'R-CMP-22', 'Tab accepts', 'md', '---\n|\n---\n\n# A\n', [T('descr'), K('Tab')], { text: '---\ndescription: |\n---\n\n# A\n' }],
-  ['M-FM-004', 'R-CMP-22', 'a value list in the front matter', 'md', '---\ndesign:\n  titleAlignment: |\n---\n\n# A\n', [K('Control+Space')], { popup: { open: 1, has: ['start', 'center', 'end'] } }],
+  ['M-FM-004', 'R-CMP-22', 'a value list in the front matter', 'md', '---\ndesign:\n  align: |\n---\n\n# A\n', [K('Control+Space')], { popup: { open: 1, has: ['start', 'center', 'end'] } }],
   ['M-FM-005', 'R-KEY-04', 'Enter after "key:" indents inside the front matter', 'md', '---\ndesign:|\n---\n\n# A\n', [K('Enter')], { text: '---\ndesign:\n  |\n---\n\n# A\n' }],
   ['M-FM-006', 'R-CMP-22', 'the closing line is offered nothing', 'md', '---\nname: x\n---|\n\n# A\n', [K('Control+Space')], { popup: { open: 0 } }],
   ['M-FM-007', 'R-CMP-22', 'the opening line is offered nothing', 'md', '---|\nname: x\n---\n\n# A\n', [K('Control+Space')], { popup: { open: 0 } }],
@@ -130,7 +130,7 @@ export const markdownPairs = [
 ];
 
 export const markdownDiagnostics = [
-  ['M-DIA-020', 'R-DIAG-04', 'a finding in the front matter is at its YAML value, with line and column', 'md', '---\nname: x\ndesign:\n  titleAlignment: middle\n---\n# A\n', [['waitProblems', 1]], { findings: { rows: [{ line: 4, col: 19 }] }, squiggles: [{ text: 'middle' }] }, { notify: true }],
+  ['M-DIA-020', 'R-DIAG-04', 'a finding in the front matter is at its YAML value, with line and column', 'md', '---\nname: x\ndesign:\n  align: middle\n---\n# A\n', [['waitProblems', 1]], { findings: { rows: [{ line: 4, col: 10 }] }, squiggles: [{ text: 'middle' }] }, { notify: true }],
   ['M-DIA-021', 'R-DIAG-04', 'an unresolved layout is at the value in the options comment', 'md', '# A\n<!-- slide: layout=nope -->\n', [['waitProblems', 1]], { squiggles: [{ text: 'nope' }], findings: { rows: [{ line: 2, col: 20 }] } }, { notify: true }],
   ['M-DIA-022', 'R-DIAG-05', 'F8 selects the value in the options comment', 'md', '# A\n<!-- slide: layout=nope -->\n', [['waitProblems', 1], K('F8')], { text: '# A\n<!-- slide: layout=⟦nope⟧ -->\n' }, { notify: true }],
 ];
@@ -144,7 +144,7 @@ export const markdownFormat = [
 ];
 
 export const markdownHover = [
-  ['M-HOV-001', 'R-HOV-01', 'a front matter key shows its description', 'md', '---\nname: Deck\ndesign:\n  titleAlignment: start\n---\n# A\n', [['hoverText', 'titleAlignment']], { hover: { open: true, has: ['titleAlignment'] } }],
+  ['M-HOV-001', 'R-HOV-01', 'a front matter key shows its description', 'md', '---\nname: Deck\ndesign:\n  align: start\n---\n# A\n', [['hoverText', 'align']], { hover: { open: true, has: ['align'] } }],
   ['M-HOV-002', 'R-HOV-02', 'the layout in an options comment shows the record', 'md', '# A\n<!-- slide: layout=pillars -->\n', [['hoverText', 'pillars']], { hover: { open: true, has: ['Pillars'] } }],
   ['M-HOV-003', 'R-HOV-01', 'a title shows nothing', 'md', '# Hello there\n', [['hoverText', 'Hello']], { hover: { open: false } }],
 ];
@@ -154,7 +154,7 @@ export { FAST };
 
 // Quick fixes in Markdown: a value of the front matter or of an options comment, as text edits.
 export const markdownFixes = [
-  ['M-FIX-001', 'R-FIX-02', 'change an enum value in the front matter', 'md', '---\ndesign:\n  titleAlignment: middle\n---\n# A\n', [['waitProblems', 1], ['quickFix', 'Change to center']], { deck: { '/design/titleAlignment': 'center' } }, { notify: true }],
+  ['M-FIX-001', 'R-FIX-02', 'change an enum value in the front matter', 'md', '---\ndesign:\n  align: middle\n---\n# A\n', [['waitProblems', 1], ['quickFix', 'Change to center']], { deck: { '/design/align': 'center' } }, { notify: true }],
   ['M-FIX-002', 'R-FIX-02', 'change an unresolved layout to a suggestion', 'md', '# A\n<!-- slide: layout=covr -->\n', [['waitProblems', 1], ['quickFix', 'Change to cover']], { has: '<!-- slide: layout=cover -->', findings: { warnings: 0 } }, { notify: true }],
   ['M-FIX-003', 'R-FIX-01', 'rename an unknown key of the front matter', 'md', '---\ndesgin:\n  theme: night\n---\n# A\n', [['waitProblems', 1], ['quickFix', 'Rename to design']], { deck: { '/design/theme': 'night' } }, { notify: true }],
 ];
@@ -234,7 +234,7 @@ markdownCases.push(
   ['M-SNP-020', 'R-CMP-16', 'design: accepting the key in the front matter writes the three members and opens the theme list', 'md', '---\n|\n---\n\n# A\n', [T('design'), K('Tab')], { popup: { open: 1, has: ['gazette', 'night', 'studio'] }, text: '---\ndesign:\n  theme: |\n  colorScheme: \n  fontScheme: \n---\n\n# A\n' }],
   ['M-SNP-021', 'R-CMP-16', 'organization: id and name are placeholders in the front matter', 'md', '---\n|\n---\n\n# A\n', [T('organ'), K('Tab'), T('acme'), K('Tab'), T('Acme')], { deck: { '/organization/id': 'acme', '/organization/name': 'Acme' } }],
   ['M-SNP-022', 'R-CMP-14', 'chain: an option key and its value are one undo step', 'md', '# A\n\n<!-- slide: | -->\n', [T('lay'), K('Tab'), K('Tab')], { undo: [1, '# A\n\n<!-- slide: lay| -->\n'] }],
-  ['M-SNP-023', 'R-CMP-14', 'chain: a front matter key and its value are one undo step', 'md', '---\ndesign:\n  |\n---\n\n# A\n', [T('titleA'), K('Tab'), K('Tab')], { undo: [1, '---\ndesign:\n  titleA|\n---\n\n# A\n'] }],
+  ['M-SNP-023', 'R-CMP-14', 'chain: a front matter key and its value are one undo step', 'md', '---\ndesign:\n  |\n---\n\n# A\n', [T('alig'), K('Tab'), K('Tab')], { undo: [1, '---\ndesign:\n  alig|\n---\n\n# A\n'] }],
 );
 
 markdownCases.push(

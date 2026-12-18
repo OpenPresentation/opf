@@ -83,7 +83,19 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// origin/main 71d25e43d (no MCP source changed). The growth is the four families' layout code in core, which the Worker's validate and
 	// convert tools load with the diagram module. Both byte ceilings come back to 3% above the branch, rounded up to 1,000 bytes: 8,538,000
 	// and 5,464,000. The gzip size fits under 1,424,000, which stays.
-	assert.ok(lean.bytes < 8_538_000, `${lean.bytes} unminified bytes`);
+	// 2026-12-17 (vetoable), the title keys (#1690) merged with origin/main a1969ceeb. The growth since main's ceilings were set, in
+	// gzip bytes (unminified / minified where measured; no MCP source changed in any of them):
+	//   FR-15 head e755e54c4 (with #1711): 1,382,312, which set the gzip ceiling 1,424,000;
+	//   #1712, #1715, #1718, #1720 (main 71d25e43d): 1,394,233 (+11,921), 8,249,010 / 5,282,441;
+	//   #1721 (diagram families, above): 1,402,508 (+8,275), 8,288,666 / 5,304,182, which set 8,538,000 and 5,464,000;
+	//   FR-12 #1626 (icon chips; DD-46 #1700 and #1713 add no core code): 1,421,438 (+18,930), 8,389,856 / 5,375,617;
+	//   LH-200 #1668: 1,421,810 (+372), 8,392,694 / 5,378,440; main a1969ceeb measures 1,422,109, 8,394,305 / 5,380,051;
+	//   the title keys (#1690: the style objects, the one design cascade, the title rule, opf/design-precedence):
+	//   1,448,000 (+25,891), 8,597,471 / 5,521,504.
+	// The merged tree is over all three of main's ceilings, so all three come back to 3% above it, rounded up to 1,000 bytes:
+	// 8,856,000, 5,688,000 and 1,492,000. The gzip ceiling's +68,000 over 1,424,000 is the +65,688 of growth listed above plus 3% of it,
+	// rounded up.
+	assert.ok(lean.bytes < 8_856_000, `${lean.bytes} unminified bytes`);
 	const production = await bundleWorker("mcp-worker-lean.mjs", { minify: true });
 	assert.deepEqual(retainedData(production), [], "production also excludes every data source");
 	const compressed = gzipSync(production.text, { level: 9 }).length;
@@ -95,7 +107,8 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// their 3% policy. RR-111's viewer size cut (above) replaces that ceiling with one at 3% again.
 	// FR-10 (above) set it to 5,115,000 and FR-14 (above) to 5,291,000 (2026-12-16); FR-15's 5,282,000 is dropped in the merge with FR-14.
 	// The diagram families (#1721, above) set it to 5,464,000.
-	assert.ok(production.bytes < 5_464_000, `${production.bytes} minified bytes`);
+	// The title keys (#1690) set it to 5,688,000 on 2026-12-17 (see the unminified ceiling above).
+	assert.ok(production.bytes < 5_688_000, `${production.bytes} minified bytes`);
 	// LH-194 to LH-199 (the layout-sweep fixes, opf#1425), measured on 2026-11-24: core's composition engine grew by the sweep's rules, and
 	// the lean Worker went from 7,489,056 / 4,765,387 / 1,253,969 bytes on origin/main af413076e to 7,533,524 / 4,787,568 / 1,261,424 on
 	// the branch (no MCP source changed). The gzip ceiling comes back to the 3% headroom policy, rounded up to 1,000 bytes: 1,300,000.
@@ -110,7 +123,8 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// CI on the head e755e54c4 measures 1,382,312 gzip bytes, over 1,381,000 (1,373,175 before this merge, so +9,137 with main's named
 	// colors: ColorRef names in the schema and their resolution). No MCP source changed. The gzip ceiling comes back to the 3% headroom
 	// over the head's bytes, rounded up to 1,000 bytes: 1,424,000. The unminified and minified ceilings still hold.
-	assert.ok(compressed < 1_424_000, `${compressed} gzip bytes`);
+	// The title keys (#1690) set it to 1,492,000 on 2026-12-17 (see the unminified ceiling above).
+	assert.ok(compressed < 1_492_000, `${compressed} gzip bytes`);
 });
 
 describe("the MCP server in workerd", { skip: !available && "the workerd package has no binary for this platform" }, () => {

@@ -808,7 +808,9 @@
             }
           ],
           "design": {
-            "titleAlignment": "center",
+            "title": {
+              "align": "center"
+            },
             "imageFit": "contain"
           }
         }

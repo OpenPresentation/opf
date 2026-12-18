@@ -64,8 +64,10 @@ for (const theme of ['studio', 'night']) {
       assert.ok(box[0] >= 0 && box[1] >= 0 && box[0] + box[2] <= SLIDE[0] && box[1] + box[3] <= SLIDE[1], `${theme} ${id}: ${name} stays on the slide`);
       if (photo) assert.ok(!overlaps(box, boxOf(photo)), `${theme} ${id}: ${name} stays clear of the picture`);
       // Unclipped: the box is as tall as its lines at single spacing (1.2 em each in PowerPoint) and their space before.
+      // The .005 pt per spcPts is exactly the export's rounding (PptxGenJS writes Math.round(paraSpaceBefore * 100)), never more.
       const size = Number(/<a:rPr\b[^>]*\bsz="(\d+)"/.exec(shape)[1]) / 100, lines = (shape.match(/<a:p>/g) ?? []).length;
-      const before = [...shape.matchAll(/<a:spcPts val="(\d+)"\/>/g)].reduce((sum, [, value]) => sum + Number(value) / 100, 0);
+      const spaces = [...shape.matchAll(/<a:spcPts val="(\d+)"\/>/g)];
+      const before = spaces.reduce((sum, [, value]) => sum + Number(value) / 100, 0) - spaces.length * .005;
       assert.ok(box[3] >= Math.floor((lines * size * 1.2 + before) * 12700), `${theme} ${id}: ${name} holds its ${lines} line(s) at ${size} pt (${box[3]} EMU)`);
     }
   }

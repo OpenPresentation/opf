@@ -1,5 +1,5 @@
 // LH-130: the gallery cover and section set their display title low at the start edge, with the tag as its eyebrow or, without a tag,
-// a short accent rule above it (a heading region's own `anchor` and the title region's `rule`). LH-148: a heading LH-129 grows keeps the
+// a short accent rule above it (a heading region's own `anchor`, and since OPF 0.38 the record's `design.title.rule`). LH-148: a heading LH-129 grows keeps the
 // line breaks WI-4 balanced at its role size, so it stays at the largest step that keeps them.
 import { gallery } from '@openpresentation/gallery';
 import assert from 'node:assert/strict';
@@ -43,13 +43,14 @@ test('the rule never costs a body its room: a section with blocks below its grid
   const blocks = Array.from({ length: 4 }, (_, index) => ({ text: `Note ${index + 1}: a longer paragraph that explains what this part of the deck covers and why it matters to the decision.` }));
   const slide = { title: 'Where we stand', blocks };
   const result = composeSlide(slide, { layout: layouts.section });
-  const plain = composeSlide(slide, { layout: { ...layouts.section, regions: [{ name: 'title', size: 1 }] } });
+  const plain = composeSlide(slide, { layout: { ...layouts.section, design: { ...layouts.section.design, title: { ...layouts.section.design.title, rule: 'none' } }, regions: [{ name: 'title', size: 1 }] } });
   assert.equal(result.titleRule, undefined);
   for (const item of result.items.filter((entry) => entry.field === 'text')) assert.equal(item.text.fontSize, plain.items.find((entry) => entry.path === item.path).text.fontSize, item.path);
 });
 
-test('a heading region takes an anchor and the title a rule; anything else is still a body rule', () => {
-  assert.deepEqual(layoutTemplateIssues({ regions: [{ name: 'title', anchor: { y: 'bottom' }, rule: true }] }), []);
+test('a heading region takes an anchor; a rule on any region is refused (OPF 0.38: design.title.rule), anything else is still a body rule', () => {
+  assert.deepEqual(layoutTemplateIssues({ regions: [{ name: 'title', anchor: { y: 'bottom' } }] }), []);
+  assert.deepEqual(layoutTemplateIssues({ regions: [{ name: 'title', anchor: { y: 'bottom' }, rule: true }] }).map((issue) => issue.path), ['/regions/0/rule']);
   const issues = layoutTemplateIssues({ regions: [{ name: 'title', anchor: 'low', rule: 'yes' }, { name: 'subtitle', rule: true, accepts: ['text'] }] });
   assert.deepEqual(issues.map((issue) => issue.path).sort(), ['/regions/0/anchor', '/regions/0/rule', '/regions/1/accepts', '/regions/1/rule']);
 });

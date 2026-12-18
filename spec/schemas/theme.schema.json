@@ -99,24 +99,19 @@
     "design": {
       "type": "object",
       "additionalProperties": false,
-      "description": "The theme's design defaults (OPF 0.19), so a house style such as boxed content or centered titles is set once: the keys and values of the deck's design for titleAlignment, titlePosition, align, surface, imageFit, listBullet and listStyle. Per key the slide's design wins, then the deck's design, then this, then the layout record's design, then the engine default; for align the layout record's design comes second, after the slide's.",
+      "description": "The theme's design defaults (OPF 0.19), so a house style such as boxed content or centered titles is set once: the keys and values of the deck's design for title, subtitle, tag, opener, align, surface, imageFit, listBullet and listStyle. Per key, and per field of a style object, the slide's design wins, then the layout record's design, then the deck's design, then this, then the engine default (OPF 0.38: one order for every key).",
       "properties": {
-        "titleAlignment": {
-          "type": "string",
-          "enum": [
-            "start",
-            "center",
-            "end"
-          ],
-          "description": "As design.titleAlignment of a deck."
+        "title": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TitleStyle",
+          "description": "As design.title of a deck, for every slide of a deck that uses this theme: the title's size, weight, color, letter spacing, capitals, alignment, position and rule, each field on its own. A layout record ranks after the slide and before the deck."
         },
-        "titlePosition": {
-          "type": "string",
-          "enum": [
-            "top",
-            "start"
-          ],
-          "description": "As design.titlePosition of a deck."
+        "opener": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/OpenerStyle",
+          "description": "As design.opener of a deck, for every slide of a deck that uses this theme whose layout record says opener: true: the opener's title and subtitle, each field on its own."
+        },
+        "subtitle": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/SubtitleStyle",
+          "description": "As design.subtitle of a deck, for every slide of a deck that uses this theme: the subtitle's size, weight, color, letter spacing, capitals, alignment and rule."
         },
         "align": {
           "type": "string",
@@ -157,12 +152,16 @@
           "type": "string",
           "enum": ["stack", "rows"],
           "description": "As design.listStyle of a deck."
+        },
+        "tag": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TagStyle",
+          "description": "As design.tag of a deck: the look of the slide tag (fontSize, fontWeight, color, letterSpacing, caps, chip), each field on its own."
         }
       },
       "examples": [
         {
           "surface": "card",
-          "titleAlignment": "start"
+          "title": { "align": "start" }
         }
       ]
     },

@@ -12,6 +12,7 @@ import {
 import type { RuleSlide, ValidationRule } from './rule-context.js';
 import { plainText, pointerOfDotted } from './rule-content.js';
 import { type Rec, rec } from './rule-design.js';
+import { type DesignOverride, designPrecedence as precedence, keepOperations, LEGACY_PRECEDENCE_KEYS } from './design-precedence.js';
 import {
 	CENTERED_BODY_CHARACTERS,
 	CENTERED_BODY_LINES,
@@ -23,7 +24,9 @@ import {
 	centeredBodyRule,
 	layoutMonotonyRule,
 	textShrunkRule,
+	openerStyleIgnoredRule,
 	tightSpacingRule,
+	designPrecedenceRule,
 } from './validation-rule-info.js';
 
 /**
@@ -83,6 +86,19 @@ const textShrunk: ValidationRule = {
 		for (const slide of context.slides) {
 			const composition = slide.composition;
 			if (!composition) continue;
+			// FR-19: a heading that requested a size (a run's fontSize, or design.title.fontSize, opener.title.fontSize or subtitle.fontSize) and is drawn smaller because the slide cannot hold it.
+			for (const item of composition.items) {
+				const requested = item.requestedSize;
+				if (!requested || !HEADINGS.has(item.field) || requested.drawn >= requested.size - 0.01) continue;
+				const what = item.field === 'tag' ? 'tag' : item.field;
+				context.report(textShrunkRule, {
+					path: pointerOfDotted(requested.path),
+					slide,
+					message: `The ${what} requests ${round(requested.size, 2)} pt and is drawn at ${round(requested.drawn, 2)} pt, ${Math.round((requested.drawn / requested.size) * 100)}% of it: the slide cannot hold it at the requested size.`,
+					help: 'Shorten the heading, request a smaller size, or give it more of the slide (a layout without a body region, or fewer blocks).',
+					measured: { requestedPt: round(requested.size, 2), drawnPt: round(requested.drawn, 2), ratio: round(requested.drawn / requested.size, 2) },
+				});
+			}
 			const scale = canvasScale(composition);
 			let worst: { item: ComposedItem; size: number; role: number; ratio: number } | undefined;
 			let count = 0;
@@ -109,6 +125,28 @@ const textShrunk: ValidationRule = {
 		}
 	},
 };
+
+// ------------------------------------------------------------------ opener-style-ignored
+
+// OPF 0.38: design.opener styles the title and subtitle of an opener (a slide whose layout record says opener: true); set on another slide,
+// it changes nothing. Reported only for the slide's own key: on the deck, a theme or a layout record it is meant for some slides only.
+const openerStyleIgnored: ValidationRule = {
+	info: openerStyleIgnoredRule,
+	run(context) {
+		for (const slide of context.slides) {
+			const composition = slide.composition;
+			const design = rec(slide.slide.design);
+			if (!composition || design.opener === undefined || composition.design.opener) continue;
+			context.report(openerStyleIgnoredRule, {
+				path: `${slide.path}/design/opener`,
+				slide,
+				message: 'design.opener styles the title and subtitle of an opener (a slide whose layout record says opener: true, such as a cover, section, statement or closing); this slide is none.',
+				help: 'Move the keys into `design.title` and `design.subtitle` to style this slide, or remove `design.opener`.',
+			});
+		}
+	},
+};
+
 
 // ------------------------------------------------------------------ centered-body
 
@@ -290,5 +328,47 @@ const layoutMonotony: ValidationRule = {
 	},
 };
 
-/** In report order: text-shrunk, centered-body, tight-spacing, layout-monotony. */
-export const layoutFindingRules: ValidationRule[] = [textShrunk, centeredBody, tightSpacing, layoutMonotony];
+/** In report order: text-shrunk, display-title-ignored, centered-body, tight-spacing, layout-monotony. */
+/**
+ * OPF 0.38: a deck's or theme's design value that a layout record overrides on some slides (design-precedence.ts): one finding per key,
+ * value and record, listing its slides.
+ */
+const designPrecedence: ValidationRule = {
+	info: designPrecedenceRule,
+	run(context) {
+		const options = context.options.catalogs ? { catalogs: context.options.catalogs } : {};
+		// A slide whose layout or theme does not resolve is left to `fix` (FixResult.manual) under the 0.37 gate: a 0.38 deck with a theme
+		// the validator cannot read would otherwise hear of it on every run, and a 0.37 key is a schema error, which stops these checks.
+		const { overrides } = precedence(context.document, options);
+		const slideOf = (index: number) => context.slides.find((entry) => entry.index === index);
+		const groups = new Map<string, DesignOverride[]>();
+		for (const entry of overrides) {
+			const id = JSON.stringify([entry.key, entry.from, entry.theme ?? '', entry.value, entry.layout]);
+			groups.set(id, [...(groups.get(id) ?? []), entry]);
+		}
+		const list = (items: readonly string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
+		const deckDesign = rec(rec(context.document).design);
+		for (const group of groups.values()) {
+			const { key, value, from, theme, layout, record } = group[0]!, name = `design.${key}`, shown = JSON.stringify(value);
+			const slides = group.map((entry) => entry.slide);
+			const where = slides.length === 1 ? `slide ${slides[0]! + 1}` : `slides ${list(slides.map((index) => String(index + 1)))}`;
+			const owner = from === 'deck' ? `the deck's ${name} ${shown}` : `theme \`${theme}\`'s ${name} ${shown}`;
+			const flat = key === 'title.align' ? 'titleAlignment' : key === 'title.position' ? 'titlePosition' : undefined;
+			const path = from === 'theme' ? '/design/theme' : flat && deckDesign[flat] !== undefined ? `/design/${flat}` : `/design/${key.replaceAll('.', '/')}`;
+			const patch = group.flatMap((entry) => keepOperations(context.document, entry.slide, entry.keep));
+			const first = slideOf(slides[0]!);
+			// A 0.37 deck's value of a key whose winner 0.38 changed is kept by `opf fix --written-for 0.37`; the other keys are 0.38's.
+			const legacy = LEGACY_PRECEDENCE_KEYS.includes(key) ? ' A deck written for OPF 0.37 or earlier keeps every such value with `opf fix --written-for 0.37`.' : '';
+			context.report(designPrecedenceRule, {
+				path,
+				...(first ? { slide: first } : {}),
+				message: `Layout \`${layout}\` sets its own ${name} (${JSON.stringify(record)}), so ${owner} does not reach ${where}. Write ${name} on ${slides.length === 1 ? 'the slide' : 'a slide'} to change it there.`,
+				help: `A layout record beats the deck and the theme (slide, layout record, deck, theme). The fix writes ${shown} on ${where}.${legacy} To take the layout's value, nothing is needed.`,
+				measured: { key, from, slides: slides.map((index) => String(index + 1)).join(', '), layouts: layout },
+				fixes: [{ id: 'keep-design-keys', title: `Write ${name} ${shown} on ${where}`, kind: 'patch' as const, safe: false, changesDrawing: true, patch }],
+			});
+		}
+	},
+};
+
+export const layoutFindingRules: ValidationRule[] = [textShrunk, openerStyleIgnored, designPrecedence, centeredBody, tightSpacing, layoutMonotony];

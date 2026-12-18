@@ -230,7 +230,7 @@ const SLIDES = {
   }),
   metrics: () => ({
     title: 'The 2026 season in three measures',
-    design: { titleAlignment: 'center' },
+    design: { title: { align: 'center' } },
     blocks: [
       { region: 'body', ...metric('41,200', 'Walkers counted', 'Up 12% on 2025') },
       { region: 'body', ...metric('212', 'Warden reports', 'From all fourteen sections') },

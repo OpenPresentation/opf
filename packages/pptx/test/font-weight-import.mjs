@@ -7,8 +7,9 @@ import {toPptx, fromPptx} from './helpers/default-catalog.mjs';
 import {FONT_WEIGHT_WORDS, isFaceStyleSuffix, splitWeightFace} from '../src/font-weights.js';
 
 // The exporter names a chosen family's weight faces by their native style-link
-// names ("Roboto SemiBold"). Import maps them back to family + OPF bold and never
-// alters a genuine family that merely ends in a weight word ("Arial Black").
+// names ("Roboto SemiBold"). Import maps them back to family + OPF weight (FR-13; bold for a regular or bold
+// face, bold plus a report for a weight between the steps of 100) and never alters a genuine family that
+// merely ends in a weight word ("Arial Black").
 const runs = deck => deck.slides[0].blocks.filter(block => block.type === 'text').flatMap(block => [block.text].flat());
 async function nativeRuns(faces, theme) {
   const pptx = new PptxGenJS();
@@ -36,16 +37,22 @@ const round = await fromPptx(zipSync(untagged), {onDiagnostic: item => diagnosti
 assert.equal(validate(round, {only: ['format']}).valid, true);
 assert.ok(!JSON.stringify(round).includes('Roboto SemiBold') && !JSON.stringify(round).includes('Roboto Medium'), 'native weight-face names must not reach OPF');
 const [body, footer] = runs(round);
-assert.deepEqual([family(body), body.bold], ['Roboto', true], 'SemiBold maps to Roboto + bold');
-assert.deepEqual([family(footer), footer.bold], ['Roboto', undefined], 'Medium maps to plain Roboto');
-assert.ok(diagnostics.some(item => item.code === 'approximate-body-font-weight'), 'the lost numeric weight is reported');
+assert.deepEqual([family(body), body.fontWeight, body.bold], ['Roboto', 600, undefined], 'SemiBold maps to Roboto + weight 600 (FR-13; was Roboto + bold)');
+assert.deepEqual([family(footer), footer.fontWeight, footer.bold], ['Roboto', 500, undefined], 'Medium maps to Roboto + weight 500 (FR-13; was plain Roboto)');
+assert.ok(!diagnostics.some(item => item.code === 'approximate-body-font-weight'), 'a weight in steps of 100 is kept, not approximated (FR-13)');
 
 // 2. Native weight faces of a known family, whatever the theme.
 {
   const {runs: imported, diagnostics: notes} = await nativeRuns(['Roboto Medium', 'Roboto SemiBold', 'Roboto ExtraBold', 'Roboto Light', 'Roboto Bold', 'Roboto']);
   assert.deepEqual(imported.map(family), Array(6).fill('Roboto'));
-  assert.deepEqual(imported.map(run => run.bold), [undefined, true, true, undefined, true, undefined]);
-  assert.deepEqual(notes.filter(item => item.code === 'approximate-body-font-weight').length, 4, 'Medium, SemiBold, ExtraBold and Light are approximated; Bold and regular are exact');
+  // FR-13: Medium, SemiBold, ExtraBold and Light keep their weight (they were approximated as plain or bold before); Bold stays bold.
+  assert.deepEqual(imported.map(run => run.fontWeight), [500, 600, 800, 300, undefined, undefined]);
+  assert.deepEqual(imported.map(run => run.bold), [undefined, undefined, undefined, undefined, true, undefined]);
+  assert.deepEqual(notes.filter(item => item.code === 'approximate-body-font-weight').length, 0, 'every weight is exact');
+  // A weight between the steps (Demi Light, 350) is still approximated as its family and reported.
+  const between = await nativeRuns(['Roboto Demi Light', 'Roboto Ultra Black']);
+  assert.deepEqual(between.runs.map(run => [run.fontFamily, run.fontWeight, run.bold]), [['Roboto', undefined, undefined], ['Roboto', undefined, true]]);
+  assert.equal(between.diagnostics.filter(item => item.code === 'approximate-body-font-weight').length, 2);
 }
 
 // 3. Only faces the exporter itself can emit (bundled weight faces, KNOWN_WEIGHT_FACE_FAMILIES) are split; Nunito is not bundled. Authored theme families are not,
@@ -61,7 +68,7 @@ assert.ok(diagnostics.some(item => item.code === 'approximate-body-font-weight')
   const themed = await nativeRuns(['Roboto Light', 'Roboto SemiBold'], {headFontFace: 'Roboto Light', bodyFontFace: 'Roboto Light'});
   assert.equal(themed.runs[0].fontFamily, 'Roboto Light', 'a theme font that is itself Roboto Light is an authored family');
   assert.equal(themed.runs[0].bold, undefined);
-  assert.deepEqual([themed.runs[1].fontFamily, themed.runs[1].bold], ['Roboto', true], 'other Roboto faces still map');
+  assert.deepEqual([themed.runs[1].fontFamily, themed.runs[1].fontWeight, themed.runs[1].bold], ['Roboto', 600, undefined], 'other Roboto faces still map (FR-13: to their weight; was bold)');
 }
 
 // 4. Genuine families ending in a weight word stay exactly as authored.
@@ -79,7 +86,7 @@ for (const [face, theme] of [['Arial Black', undefined], ['Arial Black', {headFo
   pptx.addSlide().addTable([[{text: 'Cell', options: {fontFace: 'Roboto SemiBold', fontSize: 14}}]], {x: 1, y: 1, w: 4, colW: [4]});
   const cell = (await fromPptx(await pptx.write({outputType: 'uint8array'}))).slides[0].blocks.find(block => block.table).table.rows[0][0];
   const cellRuns = [cell.value].flat().filter(run => typeof run === 'object');
-  assert.deepEqual(cellRuns.map(run => [run.fontFamily, run.bold]), [['Roboto', true]]);
+  assert.deepEqual(cellRuns.map(run => [run.fontFamily, run.fontWeight, run.bold]), [['Roboto', 600, undefined]], 'FR-13: was Roboto + bold');
 }
 
 // 6. One table: every recognized weight word both keeps a face (exporter) and splits it (importer), spaced or joined.
