@@ -5718,11 +5718,17 @@
       "examples": [{ "content": ["category"], "marks": "highlighted" }],
       "properties": {
         "content": {
-          "type": "array",
-          "items": { "type": "string", "enum": ["value", "percent", "category"] },
-          "minItems": 1,
-          "uniqueItems": true,
-          "description": "Which parts a label shows. Defaults to ['value']. 'percent' is the share of the total and exists only on pie and doughnut charts. 'category' is the row's category: its name on most types; the X value on a plain scatter chart; the point's name (the category column) on bubble, scatter-straight-lines and scatter-straight-lines-with-markers charts. A part a chart type cannot show is dropped with a 'chart-option-adapted' warning."
+          "description": "Which parts a label shows. Defaults to ['value']. 'percent' is the share of the total and exists only on pie and doughnut charts. 'category' is the row's category: its name on most types; the X value on a plain scatter chart; the point's name (the category column) on bubble, scatter-straight-lines and scatter-straight-lines-with-markers charts. A part a chart type cannot show is dropped with a 'chart-option-adapted' warning. One part can be written as a bare string: \"content\": \"category\" is the same as [\"category\"].",
+          "oneOf": [
+            { "type": "string", "enum": ["value", "percent", "category"] },
+            {
+              "type": "array",
+              "items": { "type": "string", "enum": ["value", "percent", "category"] },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          ],
+          "examples": [["category", "value"], "category"]
         },
         "position": {
           "type": "string",
@@ -5735,11 +5741,42 @@
           "examples": [", ", "; "]
         },
         "marks": {
-          "type": "string",
-          "enum": ["all", "highlighted"],
+          "description": "Which marks carry a label: a tier of the chart's 'highlight', or the tier plus marks named here. A label never changes a mark's color: 'highlight' says what the story is about, 'marks' says which numbers the reader needs. Supported on column, bar, line, area, pie, doughnut, radar and the XY charts (scatter, scatter-straight-lines, scatter-straight-lines-with-markers, bubble); on any other chart type every mark is labeled, with a 'chart-option-adapted' warning. On bubble, scatter-straight-lines and scatter-straight-lines-with-markers charts a highlighted mark's label is drawn in the highlight color. dataLabels true is the same as { \"marks\": \"all\" }, and dataLabels false draws no labels.",
           "default": "all",
-          "description": "Which marks carry a label. 'all' (the default): every mark that has a value. 'highlighted': only the marks the chart's 'highlight' names (by series or by category), with this object's content, position and separator. The content default stays ['value']: to name the points instead, set 'content' to ['category']. On bubble, scatter-straight-lines and scatter-straight-lines-with-markers charts a highlighted mark's label is drawn in the highlight color. Supported on the XY charts (scatter, scatter-straight-lines, scatter-straight-lines-with-markers, bubble). On any other chart type, and on a chart whose 'highlight' is absent or names no series or category, every mark is labeled, with a 'chart-option-adapted' warning. dataLabels true is the same as { \"marks\": \"all\" }, and dataLabels false draws no labels.",
-          "examples": ["highlighted"]
+          "oneOf": [
+            {
+              "type": "string",
+              "enum": ["all", "highlighted", "related"],
+              "description": "'all' (the default): every mark that has a value. 'highlighted': only the marks the chart's 'highlight' names (by series or by category). 'related': those and the marks 'highlight.related' names (the tiers are nested; without related names it is the same as 'highlighted'). The content default stays ['value']: to name the points instead, set 'content' to ['category']. On a chart whose 'highlight' is absent or names no series or category, 'highlighted' and 'related' label every mark, with a 'chart-option-adapted' warning."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "anyOf": [{ "required": ["tier"] }, { "required": ["series"] }, { "required": ["categories"] }],
+              "description": "The marks of a tier and the marks named here, together. With no 'tier', exactly the named marks. Names match as in 'highlight': series by data column name, categories by row label, as text. A name the chart does not have is a 'chart-highlight-unknown-name' error.",
+              "properties": {
+                "tier": {
+                  "type": "string",
+                  "enum": ["highlighted", "related"],
+                  "description": "The highlight tier whose marks are labeled, as the string forms 'highlighted' and 'related'. Without a highlight on the chart it is dropped with a 'chart-option-adapted' warning and the named marks are still labeled."
+                },
+                "series": {
+                  "type": "array",
+                  "items": { "type": "string" },
+                  "uniqueItems": true,
+                  "description": "Series (value columns) whose marks are all labeled."
+                },
+                "categories": {
+                  "type": "array",
+                  "items": { "type": "string" },
+                  "uniqueItems": true,
+                  "description": "Categories (row labels) whose marks are labeled, in every series. On a line chart, the last row's label labels the end of each line."
+                }
+              },
+              "examples": [{ "tier": "highlighted", "categories": ["Chairs"] }, { "categories": ["2024"] }]
+            }
+          ],
+          "examples": ["highlighted", "related", { "tier": "highlighted", "categories": ["Chairs"] }]
         }
       }
     },

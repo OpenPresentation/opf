@@ -311,8 +311,8 @@ export function chartDataRecord(chart, datasets, {rowNumbers = false, fallback =
   const dataset = isDatasetRef(chart.data) ? datasetHash(datasets, chart.data.dataset) : undefined;
   return {v: 1, kind: 'chart', data: clone(chart.data), ...(chart.mapping !== undefined ? {mapping: clone(chart.mapping)} : {}), ...(object(chart.highlight) ? {highlight: clone(chart.highlight)} : {}), ...(dataset ? {dataset} : {}),
     ...(chart.type === 'bullet' ? {type: 'bullet'} : {}), ...(Array.isArray(chart.bands) ? {bands: clone(chart.bands)} : {}), ...(Array.isArray(chart.errorBars) ? {errorBars: clone(chart.errorBars)} : {}),
-    // 0.38: dataLabels.marks 'highlighted' (the labels the native part holds are those of the highlighted points only).
-    ...(object(chart.dataLabels) && chart.dataLabels.marks === 'highlighted' ? {labelMarks: 'highlighted'} : {})};
+    // 0.38: dataLabels.marks (the labels the native part holds are those of the chosen marks only).
+    ...(object(chart.dataLabels) && (chart.dataLabels.marks === 'highlighted' || chart.dataLabels.marks === 'related' || object(chart.dataLabels.marks)) ? {labelMarks: clone(chart.dataLabels.marks)} : {})};
 }
 
 /**
@@ -536,7 +536,7 @@ export function readDataTag(entries, frame, relationships) {
   if (record.kind === 'chart' && record.dataset !== undefined && typeof record.dataset !== 'string') throw Error('Invalid chart data record.');
   if (record.kind === 'chart' && record.highlight !== undefined && !object(record.highlight)) throw Error('Invalid chart data record.');
   if (record.kind === 'chart' && record.errorBars !== undefined && !(Array.isArray(record.errorBars) && record.errorBars.every(object))) throw Error('Invalid chart data record.');
-  if (record.kind === 'chart' && record.labelMarks !== undefined && record.labelMarks !== 'highlighted') throw Error('Invalid chart data record.');
+  if (record.kind === 'chart' && record.labelMarks !== undefined && record.labelMarks !== 'highlighted' && record.labelMarks !== 'related' && !object(record.labelMarks)) throw Error('Invalid chart data record.');
   if (record.kind === 'table' && !(object(record.table) || (Array.isArray(record.headers) && Array.isArray(record.cells)))) throw Error('Invalid table data record.');
   // Inline table entries are [column, header, text] and [row, column, value, format, text]; their indices are array
   // indices (non-negative integers), never a key such as "__proto__" or "length".
@@ -583,8 +583,15 @@ export function restoreChartData(chart, record, evidence, {datasets, datasources
     // 0.38: the recorded error bars while the part still has error bars (removed in PowerPoint, they stay removed); a chart recorded
     // without them keeps the ones the part now holds.
     ...(Array.isArray(record.errorBars) ? (nativeErrorBars !== undefined ? {errorBars: clone(record.errorBars)} : {}) : nativeErrorBars !== undefined ? {errorBars: nativeErrorBars} : {})};
-  // 0.38: dataLabels.marks 'highlighted' comes back while the part still has labels (removed in PowerPoint, they stay removed).
-  if (record.labelMarks === 'highlighted' && restored.dataLabels !== undefined && restored.dataLabels !== false) restored.dataLabels = {...(object(restored.dataLabels) ? restored.dataLabels : {}), marks: 'highlighted'};
+  // 0.38: dataLabels.marks comes back while the part still has labels (removed in PowerPoint, they stay removed).
+  // A small column, bar or line chart labels its values by default, so the import reads its labels as no `dataLabels` at all (and as
+  // `false` once they are removed): there the absent field still means the part has labels.
+  const labelsByDefault = () => {
+    if (restored.dataLabels !== undefined || !/^(?:column|bar|line|line-with-markers)$/.test(String(restored.type))) return false;
+    const resolved = resolveChartData({type: restored.type, data: restored.data, ...(restored.mapping !== undefined ? {mapping: restored.mapping} : {})}, {datasets});
+    return resolved?.ok === true && resolved.columns.length - 1 <= 2 && resolved.rows.length <= 16;
+  };
+  if (record.labelMarks !== undefined && restored.dataLabels !== false && (restored.dataLabels !== undefined || labelsByDefault())) restored.dataLabels = {...(object(restored.dataLabels) ? restored.dataLabels : {}), marks: clone(record.labelMarks)};
   if (!validWith({chart: restored}, isDatasetRef(record.data) ? datasets : undefined, datasources)) {
     report({code: 'invalid-data-provenance', message: 'The chart data recorded at export does not form a valid chart; the chart imports the values it shows.'});
     return chart;

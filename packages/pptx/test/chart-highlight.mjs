@@ -251,4 +251,27 @@ for (const [type, source, highlight] of [['column', data, {series: ['North']}], 
   assert.deepEqual(points(seriesOf(plain.classic)[0]).map(point => point.idx), [0], 'no related names, no related points');
 }
 
-console.log('Chart highlight passed: series and point fills, accent1 scheme colour, muted literal, schema order, label contrast, unsupported constructs, preview parity, provenance round trip, related tier.');
+// 0.38: dataLabels.marks. PowerPoint's own labels stay, with a deleted c:dLbl for every mark that is not chosen; a slice that is chosen
+// keeps its own c:dLbl; the round trip restores the choice.
+{
+  const one = {columns: ['Quarter', 'North'], rows: data.rows.map(row => row.slice(0, 2))};
+  const deleted = ser => [...(/<c:dLbls>([\s\S]*?)<\/c:dLbls>/.exec(ser)?.[1] ?? '').matchAll(/<c:dLbl><c:idx val="(\d+)"\/><c:delete val="1"\/><\/c:dLbl>/g)].map(match => Number(match[1]));
+  const highlight = {categories: ['Q1'], related: ['Q2']};
+  const all = await exportDeck({type: 'column', data: one, highlight, dataLabels: true});
+  assert.deepEqual(deleted(seriesOf(all.classic)[0]), []);
+  const tier = await exportDeck({type: 'column', data: one, highlight, dataLabels: {marks: 'highlighted'}});
+  assert.deepEqual(deleted(seriesOf(tier.classic)[0]), [1, 2, 3]);
+  parser.parse(tier.classic);
+  const related = await exportDeck({type: 'column', data: one, highlight, dataLabels: {marks: 'related'}});
+  assert.deepEqual(deleted(seriesOf(related.classic)[0]), [2, 3]);
+  const named = await exportDeck({type: 'line', data, dataLabels: {marks: {categories: ['Q4'], series: ['South']}}});
+  assert.deepEqual(seriesOf(named.classic).map(deleted), [[0, 1, 2], []]);
+  const pie = await exportDeck({type: 'pie', data: pieData, highlight: {categories: ['EMEA']}, dataLabels: {marks: {tier: 'highlighted', categories: ['AMER']}}});
+  assert.deepEqual(deleted(seriesOf(pie.classic)[0]), [1]);
+  const back = chartOf(await fromPptx(related.bytes));
+  assert.equal(back.dataLabels?.marks, 'related', 'the choice comes back');
+  const backNamed = chartOf(await fromPptx(pie.bytes));
+  assert.deepEqual(backNamed.dataLabels?.marks, {tier: 'highlighted', categories: ['AMER']});
+}
+
+console.log('Chart highlight passed: series and point fills, accent1 scheme colour, muted literal, schema order, label contrast, unsupported constructs, preview parity, provenance round trip, related tier, label marks.');

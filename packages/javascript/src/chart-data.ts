@@ -1087,6 +1087,23 @@ export function resolveChartData(chart: unknown, document?: unknown, options: Da
       diagnostics.push({ code: 'chart-highlight-unknown-name', severity: 'error', path: at(highlightPath, 'related', index), message: `highlight.related names ${JSON.stringify(name)}, which is neither a plotted series nor the label of a row of the chart data` });
     });
   }
+  // 0.38: dataLabels.marks names plotted series and category labels, as chart.highlight does.
+  const labelMarks = record(chart) && record(chart.dataLabels) && record(chart.dataLabels.marks) ? chart.dataLabels.marks : undefined;
+  if (labelMarks) {
+    const plotted = order.slice(order.length - series.length).map(index => names[index]!);
+    const labels = lone ? undefined : new Set(out.map(row => (row[0] === null || row[0] === undefined ? '' : String(row[0]))));
+    const listed = (value: unknown): unknown[] => Array.isArray(value) ? value : [];
+    const marksPath = at(at(base, 'dataLabels'), 'marks');
+    listed(labelMarks.series).forEach((name, index) => {
+      if (typeof name === 'string' && plotted.includes(name)) return;
+      diagnostics.push({ code: 'chart-highlight-unknown-name', severity: 'error', path: at(marksPath, 'series', index), message: `dataLabels.marks names series ${JSON.stringify(name)}, which the chart does not plot; use one of ${plotted.map(entry => JSON.stringify(entry)).join(', ')}` });
+    });
+    listed(labelMarks.categories).forEach((name, index) => {
+      if (typeof name === 'string' && labels?.has(name)) return;
+      const shown = labels ? [...labels].slice(0, 12).map(entry => JSON.stringify(entry)).join(', ') : '';
+      diagnostics.push({ code: 'chart-highlight-unknown-name', severity: 'error', path: at(marksPath, 'categories', index), message: `dataLabels.marks names category ${JSON.stringify(name)}, which no row of the chart data has as its label${shown ? `; the labels are ${shown}${labels!.size > 12 ? ', ...' : ''}` : ''}` });
+    });
+  }
   // FR-20: one color per category belongs to a chart of one series; with more, each series keeps its color (the engines ignore colorBy).
   if (record(chart) && chart.colorBy === 'category' && series.length > 1 && chartOptionTarget(chart.type)?.kind === 'bar' && !chartOptionTarget(chart.type)?.stacked) {
     diagnostics.push({ code: 'chart-option-adapted', severity: 'warning', path: at(base, 'colorBy'), message: `colorBy "category" colors the bars of a chart with one series; this chart plots ${series.length}, so each series keeps one color` });

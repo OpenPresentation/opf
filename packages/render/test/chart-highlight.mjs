@@ -178,4 +178,22 @@ for (const type of ['pie', 'doughnut']) {
   assert.deepEqual(colorsOf(pie, /\.data\.rows\.\d/).slice(0, 3), [expected.accent, expected.related, expected.muted]);
 }
 
-console.log('Chart highlight passed: series and category marks, OR rule, legend keys, label contrast, line points, area/scatter/radar series, pie slices, dark surface, unsupported constructs unchanged, related tier.');
+// 12. 0.38: dataLabels.marks. Labels by tier and by name on a column chart and a pie; the marks keep their colors; the value axis stays
+// when only some marks are labeled.
+{
+  const odd = { columns: ['Quarter', 'North'], rows: [['Q1', 11], ['Q2', 23], ['Q3', 17], ['Q4', 29]] };
+  const texts = (svg) => [...svg.matchAll(/<text\b[^>]*>([^<]*)</g)].map((match) => match[1]);
+  const labelsOf = (chart) => { const all = texts(render({ data: odd, ...chart })); return ['11', '23', '17', '29'].filter((value) => all.includes(value)); };
+  const highlight = { categories: ['Q1'], related: ['Q2'] };
+  assert.deepEqual(labelsOf({ highlight, dataLabels: true }), ['11', '23', '17', '29']);
+  assert.deepEqual(labelsOf({ highlight, dataLabels: { marks: 'highlighted' } }), ['11']);
+  assert.deepEqual(labelsOf({ highlight, dataLabels: { marks: 'related' } }), ['11', '23']);
+  assert.deepEqual(labelsOf({ highlight, dataLabels: { marks: { tier: 'highlighted', categories: ['Q4'] } } }), ['11', '29']);
+  assert.deepEqual(labelsOf({ dataLabels: { marks: { categories: ['Q3'] } } }), ['17'], 'names need no highlight');
+  const named = render({ data: odd, highlight, dataLabels: { marks: { tier: 'highlighted', categories: ['Q4'] } } });
+  assert.deepEqual(colorsOf(named, /\.data\.rows\.\d\.1$/), [expected.accent, expected.related, expected.muted, expected.muted], 'a label does not change a color');
+  const pie = texts(render({ type: 'pie', data: odd, legend: 'none', highlight, dataLabels: { marks: 'highlighted', content: 'category' } }));
+  assert.ok(pie.includes('Q1') && !pie.includes('Q3'), 'only the highlighted slice is named');
+}
+
+console.log('Chart highlight passed: series and category marks, OR rule, legend keys, label contrast, line points, area/scatter/radar series, pie slices, dark surface, unsupported constructs unchanged, related tier, label marks.');

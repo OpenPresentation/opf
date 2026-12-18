@@ -82,6 +82,8 @@ function colorPositions(chart, target, document, combo) {
 }
 
 const names = (value) => (Array.isArray(value) ? [...new Set(value.filter((entry) => typeof entry === "string"))] : []);
+// 0.38: `dataLabels.content` is a list of parts, or one part as a bare string.
+const contentList = (value) => (typeof value === "string" ? [value] : Array.isArray(value) ? value : []);
 
 /**
  * What the chart options offer for `chart`, and the form state of the fields. `presentation` (optional) resolves a dataset-backed
@@ -132,7 +134,7 @@ export function readChartOptions(chart, presentation, options = {}) {
         // Funnel and treemap label their marks by default, and so does a small chart (LH-03, LH-100), so `dataLabels: false` is what switches them off.
         on: labels === true || isObject(labels) || (labels === undefined && support.dataLabels.defaultOn),
         explicit: labels !== undefined,
-        content: Array.isArray(labelObject.content) && labelObject.content.length ? CONTENT_ORDER.filter((part) => labelObject.content.includes(part)) : (labels === undefined && support.dataLabels.defaultOn ? [target?.kind === "treemap" ? "category" : "value"] : ["value"]),
+        content: contentList(labelObject.content).length ? CONTENT_ORDER.filter((part) => contentList(labelObject.content).includes(part)) : (labels === undefined && support.dataLabels.defaultOn ? [target?.kind === "treemap" ? "category" : "value"] : ["value"]),
         position: typeof labelObject.position === "string" ? labelObject.position : "auto",
         separator: typeof labelObject.separator === "string" ? labelObject.separator : ", ",
       },
@@ -228,10 +230,12 @@ function desired(chart, change, support, choices, current, document, parts) {
       const base = isObject(chart.dataLabels) ? chart.dataLabels : {};
       const merged = labels === true ? {} : { ...base, ...labels };
       const next = {};
-      const content = Array.isArray(merged.content) ? CONTENT_ORDER.filter((part) => merged.content.includes(part) && support.dataLabels.content.includes(part)) : [];
+      const content = CONTENT_ORDER.filter((part) => contentList(merged.content).includes(part) && support.dataLabels.content.includes(part));
       if (content.length && !(content.length === 1 && content[0] === "value")) next.content = content;
       if (typeof merged.position === "string" && merged.position !== "auto" && support.dataLabels.positions.includes(merged.position)) next.position = merged.position;
       if (typeof merged.separator === "string" && merged.separator !== ", " && merged.separator !== "") next.separator = merged.separator.replace(/[\r\n]+/g, " ");
+      // 0.38: which marks carry a label is kept while the other label settings change.
+      if (labels !== true && merged.marks !== undefined && merged.marks !== "all") next.marks = structuredClone(merged.marks);
       out.dataLabels = Object.keys(next).length ? next : true;
     }
   }
