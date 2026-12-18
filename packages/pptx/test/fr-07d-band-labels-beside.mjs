@@ -13,10 +13,13 @@ import {toPptx} from '../dist/index.js';
 // a chart whose labels fit inside exports as before; a chart that names its series beside the last column keeps the legend fallback.
 
 const decks = JSON.parse(readFileSync(new URL('./fixtures/fr-07d-band-label-decks.json', import.meta.url), 'utf8'));
-// The pinned decks name the gallery's former `classic` theme, which DD-07 retired; the test registers that record beside the gallery so
-// the decks and the digests below stay as they were pinned.
+// The pinned decks name the gallery theme `classic`. DD-07 retired it and this test registered the copy in the fixture beside the gallery;
+// since its restoration (2026-12-18) the gallery's own record draws the decks, and its drawing fields must equal that copy, so the decks and
+// the digests below stay as they were pinned.
 const classic = JSON.parse(readFileSync(new URL('./fixtures/retired-theme-classic.json', import.meta.url), 'utf8'));
-const gallery = {...galleryPackage, themes: {...galleryPackage.themes, classic}};
+const drawing = ({background, colorScheme, fontScheme, dimensions, variants}) => ({background, colorScheme, fontScheme, dimensions, variants});
+assert.deepEqual(drawing(galleryPackage.themes.classic), drawing(classic), 'the restored classic draws as the pinned copy');
+const gallery = galleryPackage;
 const fontsFor = presentation => loadFonts({pack: 'office', substitutionPolicy: 'visual', scripts: 'auto', presentation, renderOptions: {catalogs: [gallery]}});
 const exportDeck = async presentation => {
   const diagnostics = [];

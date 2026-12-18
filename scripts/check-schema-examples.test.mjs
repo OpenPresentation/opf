@@ -40,12 +40,12 @@ test('gallery 2 preview contract rejects an older index version',async()=>{
  const result=await previewMutation(index=>{index.version='1';});assert.equal(result.valid,false);assert.ok(result.failures.some(failure=>failure.includes('equal to constant')));
 });
 test('DD-07: a catalog reference example that names no gallery record is rejected; another catalog and object ids are read',async()=>{
- const result=await mutate(schema=>{schema.$defs.FontScheme.properties.id.examples.push('modern-sans','acme:house');schema.$defs.Design.properties.colorScheme.examples.push({id:'ocean-depth'});schema.$defs.Design.properties.theme.examples.push('default:minimal');delete schema.properties.narrative.examples;schema.$defs.Slide.properties.notesLayout={$ref:'#/$defs/CatalogReference',examples:['cover']};});
+ const result=await mutate(schema=>{schema.$defs.FontScheme.properties.id.examples.push('modern-sans','acme:house');schema.$defs.Design.properties.colorScheme.examples.push({id:'ocean-depth'});schema.$defs.Design.properties.theme.examples.push('default:dark');delete schema.properties.narrative.examples;schema.$defs.Slide.properties.notesLayout={$ref:'#/$defs/CatalogReference',examples:['cover']};});
  assert.equal(result.valid,false);
  assert.ok(result.failures.some(failure=>failure.includes('FontScheme/properties/id')&&failure.includes('"modern-sans"')),JSON.stringify(result.failures));
  assert.ok(result.failures.some(failure=>failure.includes('Design/properties/colorScheme')&&failure.includes('"ocean-depth"')));
  assert.ok(!result.failures.some(failure=>failure.includes('acme:house')),'another catalog is not checked');
- assert.ok(result.failures.some(failure=>failure.includes('"default:minimal"')),'default:id is checked');
+ assert.ok(result.failures.some(failure=>failure.includes('"default:dark"')),'default:id is checked (the gallery has no dark theme)');
  assert.ok(result.failures.some(failure=>failure.includes('/properties/narrative')&&failure.includes('no examples')),'a listed node without examples fails');
  assert.ok(result.failures.some(failure=>failure.includes('Slide/properties/notesLayout')&&failure.includes('not in CATALOG_REFERENCE_EXAMPLES')),'an unlisted reference field with examples fails');
 });
