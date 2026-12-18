@@ -57,6 +57,20 @@ The inspection helper requires Node 24 and `@openpresentation/opf` in the curren
 
 [`plugins/opf/`](../plugins/opf/README.md) packages the skills for Claude: the six skills above, the `opf-show` skill (show, edit and export a deck in the conversation) and the hosted [MCP server](mcp.md) as its connector, so the deck opens in the OPF viewer. Add it from this repository's address under Add marketplace (`.claude-plugin/marketplace.json` lists it), then connect `opf` under Connectors on the plugin's page; the connector needs no sign-in. `skills/` stays the source: after editing a skill, run `node scripts/claude-plugin.mjs sync` to refresh the copies; `pnpm check:claude-plugin` fails when they differ, when the plugin's version is not the packages' version (the release sets both), or when the folder breaks a file rule of Claude's plugin directory. Each stable release copies the folder to [OpenPresentation/opf-plugin](https://github.com/OpenPresentation/opf-plugin), the repository the directories list ([Release process](release-process.md#after-a-release-the-plugin-repository)).
 
+### Listing in Claude's directory
+
+The hosted server is listed as the connector **OpenPresentation (OPF)** (slug `openpresentation`, published 2026-12-18), and the plugin is submitted from `OpenPresentation/opf-plugin` on `main`, linked to that connector. The directory scans every new commit of opf-plugin and publishes a version that passes. Its scan sets rules the folder must keep, and `pnpm check:claude-plugin` covers the ones it can:
+
+- **Instructions only.** From an organization that is not Verified, the directory takes Markdown, text, JSON, YAML and images, never a program. The sync leaves every skill's `scripts/` folder out of the plugin, so a skill that has a helper script links it in this repository instead (`opf-inspect`).
+- **No secret-shaped text.** The credential scan reads a placeholder such as `{key}` or `$NAME` in a skill as a credential being read, and with the connector's URL in the same plugin it refuses the plugin. Write "a placeholder in braces" or a concrete example instead.
+- **Size.** The directory downloads at most 50 MiB compressed; this repository is far larger, which is why the plugin is listed from opf-plugin.
+- **Icon** at `plugins/opf/.claude-plugin/icon.png` (a square PNG of at least 512 px), named by `icon` in `plugin.json` with the listing's `documentationUrl`, `supportUrl`, `privacyPolicyUrl` and `termsOfServiceUrl` (Claude Code ignores those fields; the directory reads them).
+- **Tool descriptions** of the server say what a tool does, not how the model should behave: Claude's review rejects descriptions that give the model orders.
+
+### The plugin for ChatGPT
+
+The same folder is the plugin for ChatGPT's plugin directory: `plugins/opf/plugin.json` and `plugins/opf/mcp.json` (Agent Plugins 1.0.0) hold the listing, the five positive and three negative review cases and the release notes that OpenAI's upload reads, with `auth.type` `none` for `https://openpresentation.org/mcp`. `node scripts/claude-plugin.mjs pack` writes the ZIP to upload at platform.openai.com/plugins (`plugin.json`, `mcp.json`, `skills/` and the icon as `assets/icon.png`), and `pnpm check:claude-plugin` checks OpenAI's field limits, URLs, icon and case counts.
+
 ## Showing a deck
 
 With the [MCP server](mcp.md), `show_deck` opens a deck in the OPF viewer in clients that support MCP Apps, such as Claude. For authoring against the newest drawing features read [shapes](shapes.md), [SmartArt layouts](smartart.md), [icons](icons.md) and [diagrams](diagrams.md); the skills point to them where they apply.
