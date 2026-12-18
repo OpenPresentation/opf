@@ -4143,7 +4143,7 @@
         },
         "rule": {
           "$ref": "#/$defs/BlockRule",
-          "description": "A hairline in the gap before ('above') or after ('below') this block or group, as wide as the block: a separator between stacked blocks, such as notes or sections. It is always horizontal, so in a row it draws above or below one column. Any block, leaf or group, root or nested. A block that is not drawn on the slide takes its rule with it (opf/rule-not-drawn). See BlockRule."
+          "description": "A rule in the gap before ('above') or after ('below') this block or group, as wide as the block's cell: a separator between stacked blocks, such as notes or sections. On a block in a row it spans that block's column only; set it on the row's group to span the whole row. Any block, leaf or group, root or nested. A block that is not drawn on the slide takes its rule with it (opf/rule-not-drawn). See BlockRule."
         }
       },
       "allOf": [
@@ -5250,7 +5250,7 @@
               "description": "How long the bar is, in reference pixels (at a 720 px short edge), or 'full': the heading area's whole width. Default 80."
             },
             "thickness": { "type": "number", "exclusiveMinimum": 0, "maximum": 20, "description": "The bar's thickness in reference pixels. Default 5." },
-            "color": { "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/ColorRef", "description": "The bar's color. Default: the tag's color." },
+            "color": { "$ref": "#/$defs/ColorRef", "description": "The bar's color. Default: the tag's color." },
             "gap": { "type": "number", "minimum": 0, "maximum": 0.2, "description": "The space between the bar and the text, a fraction of the slide's short edge. Default: half the slide's gap." }
           }
         }
@@ -5258,7 +5258,7 @@
       "examples": ["above", "below", { "position": "below", "length": "full", "thickness": 1 }]
     },
     "BlockRule": {
-      "description": "A hairline drawn with a block: 'above' draws it in the gap before the block, 'below' in the gap after it, centered in the space composition leaves between the block and its neighbor, as wide as the block's cell. It takes no room of its own, so it has no length (it is always the cell's width) and no gap (it is always centered in the gap that is there). It is always horizontal: it separates stacked blocks, and in a row it draws above or below one column. Defaults: the scheme's border neutral, 1 reference pixel thick, as the rules between list rows (design.listStyle 'rows'). The object form sets the position, the thickness and the color, with the bounds of TitleRule.",
+      "description": "A horizontal rule (a 1-pixel hairline by default) drawn with a block (OPF 0.38): 'above' draws it in the gap before the block, 'below' in the gap after it, centered in the space composition leaves between the block and its neighbor, as wide as the block's cell. It takes no room of its own, so it has no length (it is always the cell's width) and no gap (it is always centered in the gap that is there). With no neighbor on that side it draws half a gap from the block; when the rule below one block and the rule above the next fall in the same place, only the later block's rule is drawn. It is always horizontal: on a block in a row it spans that block's column only; set it on the row's group to span the whole row. There is no 'none': a block without `rule` has no rule. Defaults: the scheme's border neutral, 1 reference pixel thick, as the rules between list rows (design.listStyle 'rows'). The object form sets the position, the thickness (above 0, at most 20 reference pixels) and the color.",
       "oneOf": [
         {
           "type": "string",
@@ -5287,7 +5287,7 @@
           }
         }
       ],
-      "examples": ["above", "below", { "position": "above", "thickness": 2, "color": "accent1" }]
+      "examples": ["above", "below", { "position": "below", "color": "accent1" }, { "position": "above", "thickness": 2, "color": "accent1" }]
     },
     "TagStyle": {
       "type": "object",

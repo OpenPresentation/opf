@@ -61,4 +61,18 @@ for (const [index, rule] of measured.blockRules.entries()) {
   assert.ok(Math.abs(rule.box.x - column.x) < .01 && Math.abs(rule.box.width - column.width) < .01, `${rule.path} spans the column`);
   near(measuredRules[index], rule.box, `${rule.path} with fonts`);
 }
+// The rule below one block and the rule above the next fall in the same place: one rectangle, the later block's, in its own look.
+const pairs = toSvg({design: {background: 'light1'}, slides: [
+  {title: 'Same look', composition: {mode: 'column'}, blocks: [{text: 'First note.', rule: 'below'}, {text: 'Second note.', rule: 'above'}]},
+  {title: 'Two looks', composition: {mode: 'column'}, blocks: [{text: 'First note.', rule: {position: 'below', thickness: 4, color: 'accent1'}}, {text: 'Second note.', rule: {position: 'above', color: 'accent2'}}]},
+  {title: 'Wide gap', composition: {mode: 'column', distribute: 'between'}, blocks: [{text: 'First note.', rule: 'below'}, {text: 'Second note.', rule: 'above'}]},
+]}, {trace: true});
+const pairRoles = resolvePresentation({design: {background: 'light1'}, slides: [{title: 'x'}]}).slides[0].design.roles;
+assert.deepEqual(rects(pairs[0], 'data-opf-block-rule').map(attrs => attr(attrs, 'data-opf-block-rule')), ['slides.0.blocks.1'], 'same look: one line');
+const [mixedRule, ...extra] = rects(pairs[1], 'data-opf-block-rule');
+assert.equal(extra.length, 0, 'two looks: one line');
+assert.equal(attr(mixedRule, 'data-opf-block-rule'), 'slides.1.blocks.1');
+assert.equal(attr(mixedRule, 'fill').toUpperCase(), pairRoles.accents[1].toUpperCase(), 'the later block\'s color');
+assert.equal(Number(attr(mixedRule, 'height')), 1, 'the later block\'s thickness');
+assert.equal(rects(pairs[2], 'data-opf-block-rule').length, 2, 'a wide gap keeps both');
 console.log('fr-18-rules: ok');

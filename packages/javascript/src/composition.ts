@@ -6467,7 +6467,8 @@ export function composeSlide(input: unknown, options: ComposeSlideOptions = {}):
  * beside it), never narrower than the block itself, so a paragraph set to a reading measure (WI-4) or a fitted text box does not shorten
  * its rule; LIST_RULE_WIDTH reference pixels thick unless the rule sets its thickness, centered in the space between the block and the
  * nearest item before it (`above`) or after it (`below`) that overlaps it across, never farther from the block than half the slide's gap
- * (half the gap where nothing is there). It takes no room: composition already leaves the gap between blocks.
+ * (half the gap where nothing is there). It takes no room: composition already leaves the gap between blocks. When the rule below one
+ * block and the rule above the next fall in the same place, only the later block's is kept.
  */
 function addBlockRules(input: unknown, result: SlideComposition, options: ComposeSlideOptions): void {
   const wanted: { path: string; spec: BlockRuleSpec }[] = [];
@@ -6502,7 +6503,13 @@ function addBlockRules(input: unknown, result: SlideComposition, options: Compos
       const after = Math.min(Infinity, ...others.filter(box => box.y >= bottom - .5).map(box => box.y));
       center = bottom + Math.min(gap, Math.max(0, after === Infinity ? gap : after - bottom)) / 2;
     }
-    rules.push({ path: blockPath, box: roundBox({ x: left, y: center - thickness / 2, width: right - left, height: thickness }), position: spec.position, ...(spec.color !== undefined ? { color: spec.color } : {}) });
+    const rule: ComposedBlockRule = { path: blockPath, box: roundBox({ x: left, y: center - thickness / 2, width: right - left, height: thickness }), position: spec.position, ...(spec.color !== undefined ? { color: spec.color } : {}) };
+    // The rule below one block and the rule above the next that fall in the same place (one gap, one width, one center line) draw once:
+    // the later block's, which is the one drawn on top. A wide gap keeps both, each half a gap from its own block.
+    const meets = rules.findIndex(other => Math.abs(other.box.x - rule.box.x) < .5 && Math.abs(other.box.width - rule.box.width) < .5
+      && Math.abs(other.box.y + other.box.height / 2 - (rule.box.y + rule.box.height / 2)) < .5);
+    if (meets >= 0) rules.splice(meets, 1);
+    rules.push(rule);
   }
   if (rules.length) result.blockRules = rules;
 }

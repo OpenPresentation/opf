@@ -78,4 +78,21 @@ for (const provenance of [false, 'references-only']) {
   const back = await fromPptx(await toPptx({slides: [{title: 'Notes', blocks: [{text: 'One note.', rule: 'below'}, {text: 'Another note.'}]}]}, {provenance}));
   assert.deepEqual(back.slides[0].blocks.map(block => block.text), ['One note.', 'Another note.'], String(provenance));
 }
+// The rule below one block and the rule above the next fall in the same place: one native line, the later block's, and import returns
+// both blocks' keys from the content record.
+const pairDeck = {design: {background: 'light1'}, slides: [
+  {title: 'Same look', composition: {mode: 'column'}, blocks: [{text: 'First note.', rule: 'below'}, {text: 'Second note.', rule: 'above'}]},
+  {title: 'Two looks', composition: {mode: 'column'}, blocks: [{text: 'First note.', rule: {position: 'below', thickness: 4, color: 'accent1'}}, {text: 'Second note.', rule: {position: 'above', color: 'accent2'}}]},
+  {title: 'Wide gap', composition: {mode: 'column', distribute: 'between'}, blocks: [{text: 'First note.', rule: 'below'}, {text: 'Second note.', rule: 'above'}]},
+]};
+const pairBytes = await toPptx(pairDeck), pairZip = unzipSync(pairBytes);
+const pairLines = index => list(parser.parse(new TextDecoder().decode(pairZip[`ppt/slides/slide${index + 1}.xml`]))['p:sld']['p:cSld']['p:spTree']['p:sp']).filter(shape => shape['p:nvSpPr']['p:cNvPr'].name.startsWith('OPF block rule '));
+assert.deepEqual(pairLines(0).map(line => line['p:nvSpPr']['p:cNvPr'].name), ['OPF block rule slides.0.blocks.1'], 'same look: one shape');
+const [mixedLine, ...more] = pairLines(1);
+assert.equal(more.length, 0, 'two looks: one shape');
+assert.equal(mixedLine['p:spPr']['a:ln']['a:solidFill']['a:schemeClr']?.val, 'accent2', 'the later block\'s color');
+assert.ok(Math.abs(Number(mixedLine['p:spPr']['a:ln'].w) / 12700 - .75) < .01, 'the later block\'s thickness');
+assert.equal(pairLines(2).length, 2, 'a wide gap keeps both');
+const pairBack = await fromPptx(pairBytes);
+for (const [index, slide] of pairDeck.slides.entries()) assert.deepEqual(pairBack.slides[index].blocks, slide.blocks, `slide ${index + 1}: both keys return`);
 console.log('fr-18-rules: ok');

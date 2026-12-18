@@ -27,7 +27,7 @@ describe('the values', () => {
     assert.deepEqual(normalizeBlockRule('above'), { position: 'above' });
     assert.deepEqual(normalizeBlockRule({ position: 'below', thickness: 2, color: 'accent1' }), { position: 'below', thickness: 2, color: 'accent1' });
     for (const value of ['none', true, { position: 'below', length: 10 }, { position: 'below', gap: 0.01 }, { position: 'below', thickness: 21 }, { position: 'below', thickness: 0 }, { position: 'below', color: '' }, { color: 'accent1' }]) assert.equal(normalizeBlockRule(value), undefined, JSON.stringify(value));
-    // The bound is the title rule's (RULE_BOUNDS, BlockRule's "with the bounds of TitleRule").
+    // The bound is the title rule's (RULE_BOUNDS: thickness above 0, at most 20 reference pixels).
     assert.deepEqual(normalizeBlockRule({ position: 'above', thickness: RULE_BOUNDS.thickness }), { position: 'above', thickness: 20 });
   });
 
@@ -48,17 +48,36 @@ describe('composition', () => {
   test('a block rule is a hairline in the gap beside its block, as wide as its cell, and moves no block', () => {
     const stacked = { composition: { mode: 'column' } };
     const plain = compose({ slides: [{ title: 'Notes', ...stacked, blocks: notes }] });
-    const ruled = compose({ slides: [{ title: 'Notes', ...stacked, blocks: [{ ...notes[0], rule: 'below' }, { ...notes[1], rule: { position: 'above', color: 'accent1', thickness: 2 } }, notes[2]] }] });
+    const ruled = compose({ slides: [{ title: 'Notes', ...stacked, blocks: [{ ...notes[0], rule: 'below' }, notes[1], { ...notes[2], rule: { position: 'above', color: 'accent1', thickness: 2 } }] }] });
     const strip = (result) => JSON.stringify(result.items.map((item) => [item.path, item.box]));
     assert.equal(strip(ruled), strip(plain), 'the blocks keep their boxes');
     const [below, above] = ruled.blockRules;
     const box = (path) => ruled.items.find((item) => item.path === `${path}.text`).box;
     assert.deepEqual([below.path, below.position, below.box.height, below.color], ['slides.0.blocks.0', 'below', LIST_RULE_WIDTH, undefined]);
-    assert.deepEqual([above.path, above.position, above.box.height, above.color], ['slides.0.blocks.1', 'above', 2, 'accent1']);
+    assert.deepEqual([above.path, above.position, above.box.height, above.color], ['slides.0.blocks.2', 'above', 2, 'accent1']);
     assert.ok(below.box.y >= bottom(box('slides.0.blocks.0')) && bottom(below.box) <= box('slides.0.blocks.1').y, 'between the first two blocks');
     assert.ok(Math.abs(below.box.x - box('slides.0.blocks.0').x) < 1 && Math.abs(below.box.width - box('slides.0.blocks.0').width) < 1, 'as wide as the cell');
-    assert.ok(bottom(above.box) <= box('slides.0.blocks.1').y && above.box.y >= bottom(box('slides.0.blocks.0')), 'in the same gap');
+    assert.ok(bottom(above.box) <= box('slides.0.blocks.2').y && above.box.y >= bottom(box('slides.0.blocks.1')), 'between the last two blocks');
     assert.equal(plain.blockRules, undefined, 'no key, no rules');
+  });
+
+  test('the rule below one block and the rule above the next that fall in the same place draw once, the later block\'s; a wide gap keeps both', () => {
+    const stacked = { composition: { mode: 'column' } };
+    const pair = (first, second, extra = {}) => compose({ slides: [{ title: 'Notes', ...stacked, ...extra, blocks: [{ ...notes[0], rule: first }, { ...notes[1], rule: second }] }] });
+    const same = pair('below', 'above');
+    assert.deepEqual(same.blockRules.map((rule) => [rule.path, rule.position]), [['slides.0.blocks.1', 'above']], 'one rule, the later block\'s');
+    const mixed = pair({ position: 'below', thickness: 4, color: 'accent1' }, { position: 'above', color: 'accent2' });
+    assert.deepEqual(mixed.blockRules.map((rule) => [rule.path, rule.box.height, rule.color]), [['slides.0.blocks.1', LIST_RULE_WIDTH, 'accent2']], 'only the later block\'s look');
+    const spread = pair('below', 'above', { composition: { mode: 'column', distribute: 'between' } });
+    assert.deepEqual(spread.blockRules.map((rule) => rule.path), ['slides.0.blocks.0', 'slides.0.blocks.1'], 'a wide gap keeps both');
+    const [upper, lower] = spread.blockRules, first = spread.items.find((item) => item.path === 'slides.0.blocks.0.text').box;
+    assert.ok(lower.box.y - bottom(upper.box) > 1, 'two separate lines');
+    assert.ok(Math.abs(upper.box.y + upper.box.height / 2 - bottom(first) - (spread.composition.gap ?? 1 / 30) * 720 / 2) < 0.5, 'half a gap from its own block');
+    // A rule with no neighbor on that side still draws, half a gap from the block, and nothing is reported.
+    const edge = compose({ slides: [{ title: 'Notes', ...stacked, blocks: [notes[0], { ...notes[1], rule: 'below' }] }] });
+    const last = edge.items.find((item) => item.path === 'slides.0.blocks.1.text').box, [rule] = edge.blockRules;
+    assert.ok(Math.abs(rule.box.y + rule.box.height / 2 - bottom(last) - (edge.composition.gap ?? 1 / 30) * 720 / 2) < 0.5, 'half a gap under the last block');
+    assert.equal(edge.diagnostics.filter((entry) => entry.code === 'rule-not-drawn').length, 0);
   });
 
   test('a group\'s rule spans the group, and a nested block\'s rule names its path', () => {

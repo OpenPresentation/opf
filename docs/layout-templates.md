@@ -155,9 +155,10 @@ Design sets it, with the section's tag ("Part 1") as its eyebrow.
 
 #### Block rules (FR-18, OPF 0.38)
 
-A block or group takes `rule` (`BlockRule`): `"above"`, `"below"` or `{ "position", "thickness", "color" }`, with the bounds of the
-title rule (`thickness` in reference pixels, at most 20). It is a hairline in the gap before or after the block, always horizontal, so it
-separates stacked blocks: in a row it draws over or under one column. It has no `length`, because it is always as wide as the block's
+A block or group takes `rule` (`BlockRule`): `"above"`, `"below"` or `{ "position", "thickness", "color" }` (`thickness` above 0, at
+most 20 reference pixels). It is a horizontal rule, a 1-pixel hairline by default, in the gap before or after the block, so it separates
+stacked blocks. On a block in a row it spans that block's column only; set it on the row's group to span the whole row. There is no
+`"none"`: a block without `rule` has no rule. With no neighbor on that side it draws half a gap from the block; when the rule below one block and the rule above the next fall in the same place, only the later block's rule is drawn. It has no `length`, because it is always as wide as the block's
 cell (`SlideComposition.blockRules`), and no `gap`, because it is always centered between the block and its nearest neighbor on that side
 (half a gap at most). It defaults to `LIST_RULE_WIDTH` (1 reference px) in the scheme's border neutral, as the rows of
 `listStyle: "rows"`. The rule lives in the gap the composition already keeps, so it moves no block. A block that composition places
