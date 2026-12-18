@@ -2334,9 +2334,9 @@
               ]
             },
             "colors": [
-              "muted",
+              "accent2",
               "related",
-              "muted"
+              "accent4"
             ],
             "highlight": {
               "series": [
@@ -2357,7 +2357,12 @@
             }
           }
         }
-      ]
+      ],
+      "design": {
+        "colorScheme": {
+          "related": "accent5"
+        }
+      }
     }
   ]
 }
