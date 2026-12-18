@@ -2185,6 +2185,179 @@
           }
         }
       ]
+    },
+    {
+      "id": "related-tier-and-label-marks",
+      "title": "Related tier and chosen labels",
+      "design": {
+        "colorScheme": {
+          "related": "accent3"
+        }
+      },
+      "blocks": [
+        {
+          "chart": {
+            "type": "column",
+            "data": {
+              "columns": [
+                "Region",
+                "Sales"
+              ],
+              "rows": [
+                [
+                  "North",
+                  42
+                ],
+                [
+                  "East",
+                  58
+                ],
+                [
+                  "South",
+                  37
+                ],
+                [
+                  "West",
+                  71
+                ]
+              ]
+            },
+            "highlight": {
+              "categories": [
+                "West"
+              ],
+              "related": [
+                "East"
+              ]
+            },
+            "dataLabels": {
+              "marks": "related",
+              "content": "value"
+            },
+            "bands": [
+              {
+                "to": 50,
+                "label": "Below target",
+                "color": "related"
+              }
+            ]
+          }
+        },
+        {
+          "chart": {
+            "type": "pie",
+            "data": {
+              "columns": [
+                "Region",
+                "Sales"
+              ],
+              "rows": [
+                [
+                  "North",
+                  42
+                ],
+                [
+                  "East",
+                  58
+                ],
+                [
+                  "South",
+                  37
+                ],
+                [
+                  "West",
+                  71
+                ]
+              ]
+            },
+            "highlight": {
+              "categories": [
+                "West"
+              ],
+              "related": [
+                "East"
+              ],
+              "relatedColor": "accent5"
+            },
+            "dataLabels": {
+              "marks": {
+                "tier": "highlighted",
+                "categories": [
+                  "South"
+                ]
+              },
+              "content": "percent"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "labels-by-name",
+      "title": "Labels on a tier and a named series",
+      "blocks": [
+        {
+          "chart": {
+            "type": "line-with-markers",
+            "data": {
+              "columns": [
+                "Month",
+                "Plan",
+                "Actual",
+                "Last year"
+              ],
+              "rows": [
+                [
+                  "Jan",
+                  10,
+                  20,
+                  2
+                ],
+                [
+                  "Feb",
+                  12,
+                  24,
+                  3
+                ],
+                [
+                  "Mar",
+                  14,
+                  28,
+                  4
+                ],
+                [
+                  "Apr",
+                  16,
+                  32,
+                  5
+                ]
+              ]
+            },
+            "colors": [
+              "muted",
+              "related",
+              "muted"
+            ],
+            "highlight": {
+              "series": [
+                "Actual"
+              ],
+              "related": [
+                "Plan"
+              ]
+            },
+            "dataLabels": {
+              "marks": {
+                "tier": "related",
+                "series": [
+                  "Last year"
+                ]
+              },
+              "content": "category"
+            }
+          }
+        }
+      ]
     }
   ]
 }
