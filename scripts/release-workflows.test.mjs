@@ -186,7 +186,7 @@ test('release.yml: dispatch with a version and a dry run that defaults to true; 
   assert.match(triggers, /version:\n {8}description: [^\n]*\n {8}required: true/u);
   assert.match(triggers, /dry-run:\n {8}description: [^\n]*\n {8}type: boolean\n {8}default: true/u);
   assert.match(release, /group: release\n {2}cancel-in-progress: false/u);
-  assert.deepEqual(jobsOf(release).map((entry) => entry.id), ['plan', 'gate', 'prepare', 'commit', 'watch', 'sites', 'rehearse']);
+  assert.deepEqual(jobsOf(release).map((entry) => entry.id), ['plan', 'gate', 'prepare', 'commit', 'watch', 'sites', 'plugin', 'rehearse']);
 });
 
 test('release.yml: the pre-release gate is nightly.yml called with no issue reporting, and the caller grants what nightly asks for', () => {
@@ -217,8 +217,9 @@ test('release.yml: plan demands main and a green verify for a real release; prep
 
 test('release.yml: only the commit job holds the App token; it waits for the gate and the patch, commits the tested head to main and pushes the tag with the token', () => {
   assert.deepEqual(jobsWith(release, /create-github-app-token/u), ['commit']);
-  // `sites` passes the key to bump-sites.yml, a reusable workflow that mints its own tokens (bump-sites.test.mjs); nothing else sees it.
-  assert.deepEqual(jobsWith(release, /ECOSYSTEM_APP_PRIVATE_KEY/u), ['commit', 'sites']);
+  // `sites` and `plugin` pass the key to bump-sites.yml and sync-plugin.yml, reusable workflows that mint their own tokens; nothing
+  // else sees it.
+  assert.deepEqual(jobsWith(release, /ECOSYSTEM_APP_PRIVATE_KEY/u), ['commit', 'sites', 'plugin']);
   const commit = job(release, 'commit');
   assert.deepEqual(needsOf(commit), ['plan', 'prepare', 'gate']);
   assert.match(commit.text, /if: \$\{\{ needs\.plan\.outputs\.dry-run != 'true' \}\}/u);
@@ -256,6 +257,19 @@ test('release.yml: the sites are bumped only after the whole publish run succeed
   assert.match(sites.text, /contents: read\n {6}issues: write/u, 'the caller grants what the failure reporter asks for');
   assert.match(sites.text, /ECOSYSTEM_APP_PRIVATE_KEY: \$\{\{ secrets\.ECOSYSTEM_APP_PRIVATE_KEY \}\}/u);
   assert.doesNotMatch(release, /gh pr merge/u);
+});
+
+test('release.yml: the plugin repository is synced from the tag after the publication, for a real stable release, and never fails the release', () => {
+  const plugin = job(release, 'plugin');
+  assert.deepEqual(needsOf(plugin), ['plan', 'prepare', 'watch']);
+  assert.match(plugin.text, /if: \$\{\{ needs\.plan\.outputs\.dry-run != 'true' && !contains\(needs\.prepare\.outputs\.version, '-'\) \}\}/u);
+  assert.match(plugin.text, /uses: \.\/\.github\/workflows\/sync-plugin\.yml/u);
+  assert.match(plugin.text, /ref: \$\{\{ needs\.prepare\.outputs\.tag \}\}/u);
+  const sync = readFileSync(new URL('../.github/workflows/sync-plugin.yml', import.meta.url), 'utf8');
+  assert.match(sync, /repositories: opf-plugin\n {10}permission-contents: write/u, 'the token reaches opf-plugin only');
+  assert.match(sync, /continue-on-error: true/u, 'a failed copy never fails a release');
+  assert.match(sync, /persist-credentials: false\n {10}sparse-checkout: plugins\/opf/u, 'the opf checkout keeps no credentials');
+  assert.match(sync, /rsync -a --delete --exclude \.git --exclude CONTRIBUTING\.md \.\.\/opf\/plugins\/opf\/ \.\//u);
 });
 
 test('every release.mjs command the workflows call exists, and the workflows name no retired release machinery', () => {
