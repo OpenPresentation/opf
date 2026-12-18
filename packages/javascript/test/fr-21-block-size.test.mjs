@@ -1,5 +1,5 @@
 // FR-21: `size` on picture and shape blocks. A sized block is drawn at its size, centered across its cell and at its layout region's
-// anchor down it (top, middle or bottom; the top where none is set); a side left out follows the
+// anchor down it (top, middle or bottom; where none is set, where the cell's other blocks sit: fr-21-sized-block-anchor.test.mjs); a side left out follows the
 // block's known proportions, and both sides are
 // the frame unless the block sets aspectRatio. In a column a size that fixes the block's height (or in an automatic row its width)
 // gives the rest of the room to the blocks beside it; a pixel size larger than the cell is drawn at the cell's size with

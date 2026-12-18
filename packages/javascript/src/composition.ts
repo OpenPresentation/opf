@@ -9767,18 +9767,21 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   };
   // Whether the block's size fixes its height in any column (so a stack measures it instead of stretching it).
   const sizeFixesHeight = (node: Pending): boolean => { const size = sizeOf(node); return size !== undefined && fixesBlockHeight(size, sizedAspect(node)); };
-  // Where a sized block sits in its cell (block-size.ts sizedBlockOffset): centered across it and, down it, at the anchor of the layout
-  // region it is placed in (placeRegion fills regionAnchors; a region's anchor is top unless set), else at the top. FR-15: the block's own
-  // anchor.x and anchor.y win.
-  const regionAnchors = new WeakMap<Pending, RegionAnchor>();
-  const sizedAnchorOf = (node: Pending): BlockSizeAnchor => {
-    const x = node.anchor?.x, y = node.anchor?.y;
-    return { ...(x === 'start' || x === 'center' || x === 'end' ? { x } : {}), y: y === 'top' || y === 'middle' || y === 'bottom' ? y : regionAnchors.get(node) ?? 'top' };
+  // Where a sized block sits in its cell (block-size.ts sizedBlockOffset), as every other block is placed (FR-15): by the block's own
+  // anchor.x and anchor.y, else its container's composition.anchor (placeAcross fills containerAnchors while it places the block), else
+  // down it at the anchor of the layout region it is placed in (placeRegion fills regionAnchors), else down it where the engine places
+  // the other blocks of that cell (`placed`: the top, or the middle of a row whose short blocks it centers) and centered across it.
+  const regionAnchors = new WeakMap<Pending, RegionAnchor>(), containerAnchors = new WeakMap<Pending, BlockSizeAnchor>();
+  const sizedAnchorOf = (node: Pending, placed: RegionAnchor = 'top'): BlockSizeAnchor => {
+    const ownX = node.anchor?.x, ownY = node.anchor?.y, container = containerAnchors.get(node);
+    const x = ownX === 'start' || ownX === 'center' || ownX === 'end' ? ownX : container?.x;
+    const y = ownY === 'top' || ownY === 'middle' || ownY === 'bottom' ? ownY : container?.y ?? regionAnchors.get(node) ?? placed;
+    return { ...(x ? { x } : {}), y };
   };
   // The box a sized block is drawn in inside its cell, and a finding for a pixel dimension larger than the cell (drawn at the cell's).
   // A side the size leaves out follows the frame's known proportions; a size on both sides is the frame (unless the block sets aspectRatio).
-  const sizedIn = (node: Pending, size: BlockSize, cell: LayoutBox): LayoutBox => {
-    const { box, clamped } = sizedBox(size, cell, scale, sizedAnchorOf(node), sizesBothSides(size) ? undefined : sizedAspect(node), rtl);
+  const sizedIn = (node: Pending, size: BlockSize, cell: LayoutBox, placed?: RegionAnchor): LayoutBox => {
+    const { box, clamped } = sizedBox(size, cell, scale, sizedAnchorOf(node, placed), sizesBothSides(size) ? undefined : sizedAspect(node), rtl);
     for (const clamp of clamped) diagnostics.push({ code: 'block-size-clamped', path: `${node.hostPath ?? node.path}.${BLOCK_SIZE_KEY}`, message: `The block's ${clamp.dimension} of ${clamp.requestedPx} px does not fit its cell, so it is drawn at ${clamp.cellPx} px (reference pixels), the largest that fits.` });
     return roundBox(box);
   };
@@ -10369,8 +10372,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   };
   const placeAcross = (node: Pending, cell: LayoutBox, settings: Composition, x: BlockPlace | undefined, y: BlockPlace | undefined): void => {
     const side = (place: BlockPlace): RegionAnchor => place === 'start' ? 'top' : place === 'end' ? 'bottom' : 'middle';
-    // FR-21: a sized block places itself in its cell by its anchor (sizedAnchorOf).
-    if (sizeOf(node)) { placeNode(node, cell, settings); return; }
+    // FR-21: a sized block places itself in its cell by its anchor (sizedAnchorOf): its own, else the container's this call carries.
+    if (sizeOf(node)) {
+      const across = x === 'start' || x === 'center' || x === 'end' ? x : undefined, down = y !== undefined && y !== 'stretch' ? side(y) : undefined;
+      containerAnchors.set(node, { ...(across ? { x: across } : {}), ...(down ? { y: down } : {}) });
+      try { placeNode(node, cell, settings); } finally { containerAnchors.delete(node); }
+      return;
+    }
     if (x !== undefined && x !== 'stretch') {
       const aspect = fixedAspect(node), width = aspect ? Math.min(cell.width, cell.height * aspect) : cell.width, offset = anchoredOffset(cell.width - width, side(x));
       cell = { ...cell, x: rtl ? cell.x + cell.width - offset - width : cell.x + offset, width };
@@ -10632,9 +10640,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // of fixed proportions. An x alone that moves nothing (stretch, or text, which keeps its width) places the block as without it.
       // FR-21: a sized block moves side to side by its anchor too (sizedAnchorOf).
       const movesX = ownX !== undefined && ownX !== 'stretch' && (!!fixedAspect(node) || !!sizeOf(node)), movesY = ownY !== undefined;
-      if (recorded && !movesX && ownX !== undefined && ownX !== 'stretch' && !fixedAspect(node) && !sizeOf(node) && !(movesY) && (node.anchor?.x !== undefined || !nodes.some(sibling => sibling.anchor?.x === undefined && fixedAspect(sibling)))) ignoredKey('anchor-ignored', node.anchor?.x !== undefined ? `${blockPathOf(node)}.anchor.x` : `${containerPath}.composition.anchor.x`, ignoredX(node));
+      if (recorded && !movesX && ownX !== undefined && ownX !== 'stretch' && !fixedAspect(node) && !sizeOf(node) && !(movesY) && (node.anchor?.x !== undefined || !nodes.some(sibling => sibling.anchor?.x === undefined && (fixedAspect(sibling) || sizeOf(sibling))))) ignoredKey('anchor-ignored', node.anchor?.x !== undefined ? `${blockPathOf(node)}.anchor.x` : `${containerPath}.composition.anchor.x`, ignoredX(node));
       if (movesX || movesY) {
-        if (recorded && ownX !== undefined && ownX !== 'stretch' && !fixedAspect(node) && !sizeOf(node) && (node.anchor?.x !== undefined || !nodes.some(sibling => sibling.anchor?.x === undefined && fixedAspect(sibling)))) ignoredKey('anchor-ignored', node.anchor?.x !== undefined ? `${blockPathOf(node)}.anchor.x` : `${containerPath}.composition.anchor.x`, ignoredX(node));
+        if (recorded && ownX !== undefined && ownX !== 'stretch' && !fixedAspect(node) && !sizeOf(node) && (node.anchor?.x !== undefined || !nodes.some(sibling => sibling.anchor?.x === undefined && (fixedAspect(sibling) || sizeOf(sibling))))) ignoredKey('anchor-ignored', node.anchor?.x !== undefined ? `${blockPathOf(node)}.anchor.x` : `${containerPath}.composition.anchor.x`, ignoredX(node));
         // A block that takes the height it is given (a chart, a diagram) fills its cell: its own y top, middle or bottom places nothing.
         if (recorded && node.anchor?.y !== undefined && node.anchor.y !== 'stretch' && !node.children && !fixedAspect(node) && !sizeOf(node) && placedNeed(node, placed.width, settings, hasCards && !insideTier) === undefined)
           ignoredKey('anchor-ignored', `${blockPathOf(node)}.anchor.y`, `anchor.y has no effect on ${blockNoun(node)}: it takes the whole height of its cell, so there is no room to move it up or down. To give it less height, use the container's weights, or remove anchor.y.`);
@@ -10965,10 +10973,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // FR-21: a sized shape is framed in its sized box, placed in the cell by sizedAnchorOf.
   const placeShape = (node: Pending, cell: LayoutBox, settings: Composition, anchor: RegionAnchor): void => {
     const host = node.host ?? {}, hostPath = node.hostPath ?? node.path, textPath = `${hostPath}.text`, size = sizeOf(node);
-    // FR-21: a sized shape sits centered across its cell and at its region's anchor down it, else at the top (sizedAnchorOf), and its frame
+    // FR-21: a sized shape sits where its anchor, its container's or its region's puts it, else where the engine places the cell's
+    // other blocks (sizedAnchorOf with the anchor this cell is placed by), and its frame
     // takes the same place in its sized box. A size on both sides is the frame: its proportions replace the preset's (the block's own
     // aspectRatio still wins in composeShape).
-    if (size) { anchor = sizedAnchorOf(node).y ?? 'top'; cell = sizedIn(node, size, cell); }
+    if (size) { const placed = anchor; anchor = sizedAnchorOf(node, placed).y ?? placed; cell = sizedIn(node, size, cell, placed); }
     // FR-15: the shape's own anchor.x moves its frame side to side where the cell is wider (a layout region's only block, a cell of a row).
     else if (node.anchor?.x !== undefined && node.anchor.x !== 'stretch') {
       const aspect = fixedAspect(node), width = aspect ? Math.min(cell.width, cell.height * aspect) : cell.width, offset = anchoredOffsetX(cell.width - width, node.anchor.x, rtl);
@@ -11111,12 +11120,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (caption) box = caption.mediaBox;
     else if (captionReserve.has(node)) box = { ...box, height: Math.max(scale, box.height - captionReserve.get(node)!) };
     // FR-21: a sized picture is drawn at its size in its media box (the cell inside its card's inset and caption band), where its
-    // region's anchor puts content, else at the top (sizedAnchorOf); a picture shown whole sits at the same place in its sized box.
+    // anchor, its container's or its region's puts it, else where the engine places the cell's other blocks (sizedAnchorOf with this
+    // cell's anchor); a picture shown whole sits at the same place in its sized box.
     const ownSize = node.field === 'image' ? sizeOf(node) : undefined;
-    const sizedDown = ownSize ? sizedAnchorOf(node).y ?? 'top' : anchor;
+    const sizedDown = ownSize ? sizedAnchorOf(node, anchor).y ?? anchor : anchor;
     if (ownSize) {
       const room = box;
-      box = sizedIn(node, ownSize, box);
+      box = sizedIn(node, ownSize, box, anchor);
       // FR-14 review Q7: a sized block's own surface (an authored one, or `surface: card`) takes the block's box with the surface's insets
       // around it, not the whole cell, as LH-48's card hugs a lone block. The design's cards keep filling their cells.
       if (frameBox && (authored || node.cardSurface) && !caption && room === captionArea) {
@@ -12975,7 +12985,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       if (placed) region = { ...region, anchor: placed === 'bottom' ? 'bottom' : placed === 'middle' ? 'middle' : 'top' };
       if (own?.x !== undefined) { const { anchorX: _region, ...rest } = region; region = own.x === 'stretch' ? rest : { ...rest, anchorX: own.x }; }
       regionAnchorX = region.anchorX;
-      // FR-21: a sized block placed in a region sits at the region's anchor down its cell (sizedAnchorOf; 'top' unless set).
+      // FR-21: a sized block placed in a region sits at the region's anchor down its cell when the region sets one (sizedAnchorOf).
       for (const unit of units) regionAnchors.set(unit, region.anchor);
       // A region squeezed to nothing (auto rows took the content box) still gets a drawable cell; its content overflows.
       const cell = { ...area, width: Math.max(scale, area.width), height: Math.max(scale, area.height) };

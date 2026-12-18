@@ -1,7 +1,7 @@
 /**
  * FR-21: the size of an image or shape block in its cell (schema `BlockSize`, the payload key BLOCK_SIZE_KEY). A block with a size is
- * drawn at that size, centered across its cell and at its region's anchor down it (sizedBlockOffset; the top by default), and the rest
- * of the cell stays empty; in a column or an automatic row
+ * drawn at that size where its anchor puts it (sizedBlockOffset; composition.ts sizedAnchorOf chooses the block's own anchor, its
+ * container's, its region's, else where the cell's other blocks sit), and the rest of the cell stays empty; in a column or an automatic row
  * a size that fixes the block's height or width also sets the room the block asks for, so the blocks beside it share the rest
  * (composition.ts). Without the key nothing here runs, so a deck without it composes exactly as before.
  *
@@ -43,16 +43,15 @@ export interface BlockSizeClamp { dimension: 'width' | 'height'; requestedPx: nu
 
 /**
  * Where a sized block sits in its cell, one value per direction: `x` across the cell (`start` is the edge a line of the deck's
- * direction starts on) and `y` down it. Left out, `x` is centered and `y` is the top. Today a layout region's `anchor` (top, middle
- * or bottom, default top) gives `y`; nothing gives `x` yet.
+ * direction starts on) and `y` down it. Left out, `x` is centered and `y` is the top. composition.ts (sizedAnchorOf) gives the block's
+ * own anchor, else its container's composition.anchor, else its layout region's, else the place the engine gives the cell's other blocks.
  */
 export interface BlockSizeAnchor { x?: 'start' | 'center' | 'end'; y?: 'top' | 'middle' | 'bottom' }
 
 /**
  * The offset of a sized block of `size` from the top-left corner of its `cell` (both canvas px): along a direction its anchor gives it
  * goes to the start, center or end of the cell (top, middle or bottom down it); left out, it is centered across and at the top.
- * `rtl` mirrors `start` and `end` across the cell. This function alone decides a sized block's position: when FR-15 lands,
- * its anchor.x and anchor.y feed this function.
+ * `rtl` mirrors `start` and `end` across the cell. This function alone decides a sized block's position from the anchor it is given.
  */
 export function sizedBlockOffset(cell: { width: number; height: number }, size: { width: number; height: number }, anchor: BlockSizeAnchor = {}, rtl = false): { x: number; y: number } {
   const spareX = Math.max(0, cell.width - size.width), spareY = Math.max(0, cell.height - size.height);
