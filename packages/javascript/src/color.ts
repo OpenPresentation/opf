@@ -1,5 +1,5 @@
 import { ENGINE_DEFAULT_COLOR_SCHEME } from './engine-vocabularies.js';
-import { legible } from './legible-color.js';
+import { legible, luminance as relativeLuminance } from './legible-color.js';
 
 const schemeColorSlots = new Set([
   'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6',
@@ -24,7 +24,8 @@ const defaultRoleSlots: Record<string, string> = {
  * The five named colors of a color scheme (OPF 0.38): flat keys beside the twelve slots that name what a color means rather than where it
  * sits. Each is a hex color or a reference to a slot or a color role ({@link NamedColorValue}); a scheme that leaves one out takes the
  * default of {@link NAMED_COLOR_DEFAULTS}. Content names them like any color-scheme name (`"good"` in a chart's `colors`, a shape fill or a
- * text run), and they resolve through the effective scheme, so re-theming the deck changes them.
+ * text run), and they resolve through the effective scheme, so re-theming the deck changes them. No name is all hex digits ('bad' would
+ * otherwise read as the shorthand #BBAADD wherever a reader accepts hex without '#'), and a new name must keep it so.
  */
 export const NAMED_COLORS = ['good', 'bad', 'neutral', 'highlight', 'muted'] as const;
 export type NamedColor = typeof NAMED_COLORS[number];
@@ -36,31 +37,90 @@ export function isNamedColor(value: unknown): value is NamedColor {
 }
 
 /**
- * The slot a named color takes when its scheme leaves it out: bad is Accent 4, good Accent 5, neutral Accent 6 and highlight Accent 1, as
- * the scheme orders them (not the variant's accent order). `muted` has no slot: its default is color-map aware, the slide background mixed
- * {@link CHART_HIGHLIGHT_MUTED_MIX} of the way towards the text role (tx1 through the color map), so it is a quiet gray on a light slide and a
- * dim one on a dark slide, the same muted color a chart highlight draws by default ({@link chartHighlightColors}).
+ * The engine's good-news green and bad-news red, one shade for a light background and one for a dark one: what a positive and a negative
+ * metric trend draw ({@link sentimentColor}, metricTrendColor), and so the defaults of the named colors `good` and `bad`.
  */
-export const NAMED_COLOR_DEFAULTS: Readonly<Record<Exclude<NamedColor, 'muted'>, string>> = Object.freeze({
-  bad: 'accent4',
-  good: 'accent5',
-  neutral: 'accent6',
-  highlight: 'accent1',
+export const SENTIMENT_COLORS = Object.freeze({
+  good: Object.freeze({ light: '#15803D', dark: '#4ADE80' }),
+  bad: Object.freeze({ light: '#B91C1C', dark: '#F87171' }),
 });
+/** The contrast a sentiment color keeps against its background (WCAG AA for text: the delta beside a metric's trend arrow is text). */
+export const SENTIMENT_MIN_CONTRAST = 4.5;
 
 /**
- * What a named color stands for in `colorScheme`: the scheme's own value when it is a hex color or a slot or role name, else the default
- * slot ({@link NAMED_COLOR_DEFAULTS}). Undefined for `muted` without a value of its own (its default is derived, see {@link resolveColorRef})
- * and for a name that is not a named color. A value naming another named color is ignored, so a scheme can never loop.
+ * The engine's color for good or bad news on `background`: the light shade of {@link SENTIMENT_COLORS} on a light background and the dark
+ * one on a dark background (relative luminance under 0.5), lifted to {@link SENTIMENT_MIN_CONTRAST} against it where it falls short. A
+ * metric's trend draws this when the color scheme sets no `good` or `bad` of its own, and the two named colors default to it.
+ */
+export function sentimentColor(kind: 'good' | 'bad', background: string): string {
+  const ground = normalizeHexColor(background) ?? '#FFFFFF';
+  const pair = SENTIMENT_COLORS[kind];
+  return legible(relativeLuminance(ground) < .5 ? pair.dark : pair.light, ground, SENTIMENT_MIN_CONTRAST);
+}
+
+/**
+ * The default of `neutral`, the one switch between its two candidates: `'textSecondary'` (the secondary text color, through the color map:
+ * dark2 on a light slide, light2 on a dark one, or the scheme's own textSecondary) or `'derived'` (a gray made from the slide: the text color
+ * at {@link NEUTRAL_SHARES}.chartText over the background, the gray of chart axis labels). A metric's neutral trend keeps the engine's own
+ * color (the scheme's dark2 or light2 through the map) when the scheme sets no `neutral`.
+ */
+export const NEUTRAL_DEFAULT: 'textSecondary' | 'derived' = 'textSecondary';
+
+/**
+ * The default of each named color, for a scheme that leaves it out: a slot or role it takes, or `'derived'` for a color computed from the
+ * slide's background and text colors (both read through the color map, so it follows a dark slide):
+ * - `good` and `bad`: the engine's sentiment green and red on the slide background ({@link sentimentColor}), the colors a metric trend draws.
+ * - `neutral`: {@link NEUTRAL_DEFAULT}.
+ * - `highlight`: accent1, as the scheme orders its accents (not the variant's accent order).
+ * - `muted`: the background mixed {@link CHART_HIGHLIGHT_MUTED_MIX} of the way towards the text color, further until it reaches
+ *   {@link CHART_HIGHLIGHT_MUTED_MIN_CONTRAST} (about 1.6:1) against the background: a fill gray for the marks around a highlight, too faint
+ *   for text (the same muted color a chart highlight draws by default, {@link chartHighlightColors}).
+ */
+export const NAMED_COLOR_DEFAULTS: Readonly<Record<NamedColor, string>> = Object.freeze({
+  good: 'derived',
+  bad: 'derived',
+  neutral: NEUTRAL_DEFAULT,
+  highlight: 'accent1',
+  muted: 'derived',
+});
+
+const HEX_COLOR = /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+
+/**
+ * The value `colorScheme` sets for named color `name` itself, when it is one a named color can take: a hex color or the name of a slot or
+ * role. Undefined when the scheme leaves the name out, when `name` is not a named color, and for a value it cannot take (another named
+ * color, a `var:` reference, any other string): the schema refuses those, and {@link invalidNamedColors} reports them to an engine.
+ */
+export function ownNamedColor(name: unknown, colorScheme: Record<string, unknown> = {}): string | undefined {
+  if (!isNamedColor(name)) return undefined;
+  const own = colorScheme[name];
+  if (typeof own !== 'string') return undefined;
+  const value = own.trim();
+  return HEX_COLOR.test(value) || schemeColorSlots.has(value) || schemeColorRoles.has(value) ? value : undefined;
+}
+
+/** The named colors `colorScheme` sets to a value a named color cannot take, which engines ignore (the default applies). */
+export function invalidNamedColors(colorScheme: Record<string, unknown> = {}): { name: NamedColor; value: unknown }[] {
+  return NAMED_COLORS.filter(name => colorScheme[name] !== undefined && ownNamedColor(name, colorScheme) === undefined).map(name => ({ name, value: colorScheme[name] }));
+}
+
+/**
+ * What a named color stands for in `colorScheme`: the scheme's own value ({@link ownNamedColor}), else the slot or role of its default
+ * ({@link NAMED_COLOR_DEFAULTS}). Undefined for a default that is derived from the slide (see {@link resolveColorRef}) and for a name that is
+ * not a named color. A value the scheme cannot give a named color (another named color, for one) is ignored, so a scheme can never loop.
  */
 export function namedColorReference(name: unknown, colorScheme: Record<string, unknown> = {}): string | undefined {
   if (!isNamedColor(name)) return undefined;
-  const own = colorScheme[name];
-  if (typeof own === 'string') {
-    const value = own.trim();
-    if (/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(value) || schemeColorSlots.has(value) || schemeColorRoles.has(value)) return value;
-  }
-  return name === 'muted' ? undefined : NAMED_COLOR_DEFAULTS[name];
+  const own = ownNamedColor(name, colorScheme);
+  if (own !== undefined) return own;
+  const fallback = NAMED_COLOR_DEFAULTS[name];
+  return fallback === 'derived' ? undefined : fallback;
+}
+
+/** The derived neutral ({@link NEUTRAL_DEFAULT} `'derived'`): `text` at {@link NEUTRAL_SHARES}.chartText over `background`, the chart-text gray. */
+function derivedNeutral(background: string, text: string): string {
+  const back = normalizeHexColor(background) ?? '#FFFFFF', front = normalizeHexColor(text) ?? textColorForFill(back, '#000000');
+  return mixTowardsBackground('tx1', front, back, NEUTRAL_SHARES.chartText).hex;
 }
 
 /** Normalize a literal hex color to uppercase #RRGGBB. */
@@ -159,9 +219,12 @@ export function resolveColorRef(reference: unknown, options: ResolveColorRefOpti
   if (isNamedColor(reference)) {
     const target = namedColorReference(reference, colorScheme);
     if (target !== undefined) return resolveColorRef(target, options);
-    // muted's default: the background mixed towards the text role, both through the color map (the roles), as a chart highlight's muted color.
+    // A derived default, from the slide's background and text roles (both through the color map): good and bad the engine's sentiment
+    // colors on the background, neutral the chart-text gray, muted the background mixed towards the text as a chart highlight's muted color.
     const background = resolveColorRef('background', { colorScheme, roles, variables, fallback: '#FFFFFF' });
+    if (reference === 'good' || reference === 'bad') return sentimentColor(reference, background);
     const text = resolveColorRef('text', { colorScheme, roles, variables, fallback: textColorForFill(background, '#000000') });
+    if (reference === 'neutral') return derivedNeutral(background, text);
     return chartHighlightColors(background, '#000000', text).muted;
   }
 
@@ -1493,6 +1556,17 @@ export function chartHighlightAuthored(chart: unknown, colorScheme: Record<strin
   const record = highlight !== null && typeof highlight === 'object' && !Array.isArray(highlight) ? highlight as { color?: unknown; mutedColor?: unknown } : {};
   const [color, mutedColor] = resolveChartColors([record.color ?? null, record.mutedColor ?? null], colorScheme, context);
   return { ...(color ? { color } : {}), ...(mutedColor ? { mutedColor } : {}), adjust: !chartColorsAsWritten(chart) };
+}
+
+/**
+ * OPF 0.38: the scheme's colors for a highlight (chart.highlight, a table's highlighted rows and, through diagramHighlightColors, a
+ * diagram's): `highlight` is the scheme's highlight named color (accent1 unless the scheme names another), and `muted` its own muted
+ * named color when it sets one, drawn as written like an authored mutedColor; without one, chartHighlightColors mixes the muted color
+ * from the surface. Both resolve as chart colors do (`context`: the slide's roles, variables and accent order).
+ */
+export function chartHighlightScheme(colorScheme: Record<string, unknown> = {}, context: ChartColorContext = {}): { highlight?: string; muted?: string } {
+  const [highlight, muted] = resolveChartColors(['highlight', namedColorReference('muted', colorScheme) !== undefined ? 'muted' : null], colorScheme, context);
+  return { ...(highlight ? { highlight } : {}), ...(muted ? { muted } : {}) };
 }
 
 // --------------------------------------------------------------- chart highlight (FA-14)
