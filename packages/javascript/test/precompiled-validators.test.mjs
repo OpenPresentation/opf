@@ -127,14 +127,14 @@ describe('the precompiled schema engine', () => {
 		// (SurfaceStyle, BoxPadding, the region surface and their checks) takes the chunk to 1,106,410 bytes, so the bound is its size plus 3%.
 		// 0.38 raised the bound from 1,139,603 on 2026-12-17 (vetoable): with chart.errorBars and mapping.offset the chunk is 1,143,799 bytes,
 		// so the bound is its size plus 3%. The stock and sunburst chart types and mapping.levels take it to 1,144,604 bytes, still within it.
-		// FR-12 raised the bound on 2026-12-17 (vetoable): after the merge with origin/main c52f4785d (FR-15's anchors, #1711's named colors,
-		// #1712's relationship charts, #1715's error bars and stack offsets, #1718's stock and sunburst, #1720's diagram.highlight, #1721's
-		// diagram families) the chip schema (IconChip, NumberChip, the shape's icon and iconColor and their checks) on top of them takes the
-		// chunk to 1,193,140 bytes, over main's 1,178,113, so the bound is its size plus 3%, rounded up to 1,000 bytes.
-		// The title keys (opf#1690) re-measured it on 2026-12-16 (vetoable) after the merge with origin/main a743b20b7 (FR-17): the style
-		// objects design.title, design.subtitle and design.opener (TitleStyle, OpenerTitleStyle, SubtitleStyle, TitleRule, the tag chip)
-		// with FR-17's align take it to 1,199,047 bytes, over main's bound, so the bound is that size plus 3%.
-		assert.ok(source.length < 1_235_019, `the precompiled chunk is ${source.length} bytes; it should be minified`);
+		// 2026-12-17 (vetoable): FR-12 (#1626), after the merge with origin/main c52f4785d (FR-15's anchors, #1711's named colors, #1712's
+		// relationship charts, #1715's error bars and stack offsets, #1718's stock and sunburst, #1720's diagram.highlight, #1721's diagram
+		// families), took the chunk to 1,193,140 bytes with the chip schema (IconChip, NumberChip, the shape's icon and iconColor and their
+		// checks). The title keys (#1690), merged with origin/main a1969ceeb (FR-12 #1626 and LH-200 #1668 on top of that), add the style
+		// objects design.title, design.subtitle, design.opener and design.tag (TitleStyle, OpenerTitleStyle, SubtitleStyle, TitleRule,
+		// TagStyle with its chip) at the deck, theme, record and slide levels, and take it to 1,273,657 bytes, so the bound is that size plus
+		// 3%, rounded up to 1,000 bytes.
+		assert.ok(source.length < 1_312_000, `the precompiled chunk is ${source.length} bytes; it should be minified`);
 		assert.ok(!source.includes('Open-source JSON format for describing PowerPoint'), 'the chunk embeds a copy of the presentation schema');
 	});
 });
