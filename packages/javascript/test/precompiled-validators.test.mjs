@@ -133,8 +133,10 @@ describe('the precompiled schema engine', () => {
 		// checks). The title keys (#1690), merged with origin/main a1969ceeb (FR-12 #1626 and LH-200 #1668 on top of that), add the style
 		// objects design.title, design.subtitle, design.opener and design.tag (TitleStyle, OpenerTitleStyle, SubtitleStyle, TitleRule,
 		// TagStyle with its chip) at the deck, theme, record and slide levels, and take it to 1,273,657 bytes, so the bound is that size plus
-		// 3%, rounded up to 1,000 bytes.
-		assert.ok(source.length < 1_312_000, `the precompiled chunk is ${source.length} bytes; it should be minified`);
+		// 3%, rounded up to 1,000 bytes. FR-14's card style (2026-12-18, vetoable) adds design.card (CardStyle, SurfaceRadius, SurfaceRadiusRule,
+		// SurfaceShadow, the surface's radius) at the deck, theme, record and slide levels and takes the chunk to 1,318,321 bytes, so the bound
+		// is that size plus 3%, rounded up to 1,000 bytes.
+		assert.ok(source.length < 1_358_000, `the precompiled chunk is ${source.length} bytes; it should be minified`);
 		assert.ok(!source.includes('Open-source JSON format for describing PowerPoint'), 'the chunk embeds a copy of the presentation schema');
 	});
 });
