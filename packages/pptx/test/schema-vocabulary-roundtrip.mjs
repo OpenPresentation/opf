@@ -41,7 +41,7 @@ test('current vocabulary and explicit anchor units survive export/import without
   assert.equal(back.slides[0].blocks[0].text.some(run => run?.language === 'fr-FR'), true);
   assert.equal(back.slides[1].table.rows[0][0], literal);
   assert.equal(back.slides[1].table.rows[1][0].style.align, 'start');
-  assert.deepEqual(back.slides[1].table.rows[1][0].style.borders.left, {width: 2});
+  assert.deepEqual(back.slides[1].table.rows[1][0].style.borders.start, {width: 2});
 });
 
 test('legacy typed tags migrate logical words and pixel anchors; current native edits and literal data win', async () => {

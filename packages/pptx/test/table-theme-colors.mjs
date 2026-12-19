@@ -78,7 +78,7 @@ const ruleColors = cell => [cell.borders.T, cell.borders.B];
 // 1. Every catalog color scheme on four theme backgrounds: every named slot or role
 // is a scheme reference for fill, text and all four borders, and resolves to exactly
 // the literal the same slide exports when pinned by a slide-level scheme.
-const authored = name => ({value: name, style: {fill: name, color: name, borders: Object.fromEntries(['top', 'right', 'bottom', 'left'].map(edge => [edge, {color: name, width: 1}]))}});
+const authored = name => ({value: name, style: {fill: name, color: name, borders: Object.fromEntries(['top', 'end', 'bottom', 'start'].map(edge => [edge, {color: name, width: 1}]))}});
 let references = 0;
 for (const record of records.colorSchemes) {
   for (const slot of [undefined, 'dark1', 'light2', 'dark2']) {

@@ -30,14 +30,14 @@ const layerOf = (editor) => editor.composeSlide(0).items.find((item) => item.fie
   assert.equal(readChartOptions(small, editor.presentation, { layer: undefined }).state.dataLabels.on, false);
   // Switching the labels off writes false (absence would draw them again); on again writes true.
   setChartOptions(editor, C, { dataLabels: 'none' }, { layer });
-  assert.equal(editor.get(C).dataLabels, false);
+  assert.equal(editor.get(C).dataLabels, 'none');
   assert.equal(layerOf(editor)?.small, undefined, "core draws no labels now");
   assert.equal(readChartOptions(editor.get(C), editor.presentation, { layer: layerOf(editor) }).state.dataLabels.on, false);
   // Asking for false again keeps the explicit false: the default is still labeled.
   setChartOptions(editor, C, { dataLabels: 'none' }, { layer: layerOf(editor) });
-  assert.equal(editor.get(C).dataLabels, false);
+  assert.equal(editor.get(C).dataLabels, 'none');
   setChartOptions(editor, C, { dataLabels: 'all' }, { layer: layerOf(editor) });
-  assert.equal(editor.get(C).dataLabels, true);
+  assert.equal(editor.get(C).dataLabels, 'all');
 }
 
 // 2. A chart with more points than a small chart: no default labels; off removes the field instead of writing false.
@@ -49,7 +49,7 @@ const layerOf = (editor) => editor.composeSlide(0).items.find((item) => item.fie
   assert.equal(read.state.dataLabels.on, false);
   assert.equal(read.fields.dataLabels.defaultOn, false);
   setChartOptions(editor, C, { dataLabels: 'all' }, { layer });
-  assert.equal(editor.get(C).dataLabels, true);
+  assert.equal(editor.get(C).dataLabels, 'all');
   setChartOptions(editor, C, { dataLabels: 'none' }, { layer: layerOf(editor) });
   assert.equal(editor.get(C).dataLabels, undefined);
 }

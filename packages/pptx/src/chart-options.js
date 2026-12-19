@@ -254,7 +254,7 @@ function classicDataLabels(chartNode, target, notes, seriesFormats = [], combo) 
   if (content.length > 1 && separator && separator !== ', ') out.separator = separator;
   const nonDefaultContent = !(content.length === 1 && content[0] === 'value');
   if (nonDefaultContent) out.content = content;
-  return Object.keys(out).length ? out : true;
+  return Object.keys(out).length ? out : 'all';
 }
 
 /**

@@ -93,7 +93,7 @@ for (const scale of [1,.5]) {
   const right={color:'#22558880',width:3,dash:'dash'};
   const top={color:'#556677',width:2,dash:'dot'};
   const source={design:{dimensions:{widthInches:1280*scale/96,heightInches:720*scale/96}},slides:[{table:{rows:[
-    [{value:'Anchor',rowSpan:2,colSpan:2,style:{borders:{right,top,bottom:{color:'#000000',width:0}}}},null,'R1'],
+    [{value:'Anchor',rowSpan:2,colSpan:2,style:{borders:{end:right,top,bottom:{color:'#000000',width:0}}}},null,'R1'],
     [null,null,'R2'],['B1','B2','Corner']
   ]}}]};
   const before=structuredClone(source);

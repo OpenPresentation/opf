@@ -26,8 +26,8 @@ for(const scale of [1,.5]){
  assert.equal(actual.rows[0][1],null);assert.equal(actual.rows[1][0],null);assert.equal(actual.rows[1][1],null);
  const style=actual.rows[0][0].style;
  assert.equal(style.fill,'#12345680');assert.equal(style.align,'end');assert.deepEqual(style.verticalAlign,'bottom');
- for(const edge of ['top','right','bottom','left'])assert.ok(Math.abs(style.padding[edge]-table.rows[0][0].style.padding[edge])<.001);
- for(const edge of ['top','right']){
+ for(const edge of ['top','end','bottom','start'])assert.ok(Math.abs(style.padding[edge]-table.rows[0][0].style.padding[edge])<.001);
+ for(const edge of ['top','end']){
   const expected=table.rows[0][0].style.borders[edge],actual=style.borders[edge];
   assert.equal(actual.color,expected.color);assert.equal(actual.dash,expected.dash);assert.ok(Math.abs(actual.width-expected.width)<.001);
  }

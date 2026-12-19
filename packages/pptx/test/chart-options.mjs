@@ -153,18 +153,18 @@ for (const position of ['top', 'bottom', 'left', 'right']) {
   // LH-03: the value labels of a small chart are its default, so they import as no option.
   assert.equal(column.imported.dataLabels, undefined);
   const areaLabels = await exportDeck({type: 'area', data, dataLabels: 'all'});
-  assert.equal(areaLabels.imported.dataLabels, true);
+  assert.equal(areaLabels.imported.dataLabels, 'all');
 
   const cases = [
     ['column', {content: ['category', 'value'], position: 'inside-end', separator: ' | '}, {value: true, category: true, percent: false, position: 'inEnd', separator: ' | '}],
     ['column', {position: 'center'}, {value: true, category: false, percent: false, position: 'ctr', separator: ', '}],
     ['bar', {position: 'inside-base'}, {value: true, category: false, percent: false, position: 'inBase', separator: ', '}],
-    ['stacked-column', true, {value: true, category: false, percent: false, position: 'ctr', separator: ', '}],
+    ['stacked-column', 'all', {value: true, category: false, percent: false, position: 'ctr', separator: ', '}],
     ['line', {position: 'below'}, {value: true, category: false, percent: false, position: 'b', separator: ', '}],
-    ['line', true, {value: true, category: false, percent: false, position: 't', separator: ', '}],
+    ['line', 'all', {value: true, category: false, percent: false, position: 't', separator: ', '}],
     ['line-with-markers', {position: 'right', content: ['category']}, {value: false, category: true, percent: false, position: 'r', separator: ', '}],
-    ['area', true, {value: true, category: false, percent: false, position: undefined, separator: ', '}],
-    ['radar', true, {value: true, category: false, percent: false, position: undefined, separator: ', '}],
+    ['area', 'all', {value: true, category: false, percent: false, position: undefined, separator: ', '}],
+    ['radar', 'all', {value: true, category: false, percent: false, position: undefined, separator: ', '}],
     ['scatter', {position: 'above', content: ['category', 'value']}, {value: true, category: true, percent: false, position: 't', separator: ', '}],
     ['pie', {content: ['category', 'percent']}, {value: false, category: true, percent: true, position: 'outEnd', separator: ', '}],
     ['pie', {content: ['value', 'percent'], position: 'center'}, {value: true, category: false, percent: true, position: 'ctr', separator: ', '}],
@@ -183,16 +183,16 @@ for (const position of ['top', 'bottom', 'left', 'right']) {
     }
     assert.deepEqual(result.diagnostics.filter(d => d.code === 'chart-option-adapted' && d.phase !== 'import'), [], `${label}: nothing adapted`);
     const back = result.imported.dataLabels;
-    const wanted = dataLabels === true ? true : (() => {
+    const wanted = dataLabels === 'all' ? 'all' : (() => {
       const out = {...dataLabels};
       // the importer drops what equals the default
       if (out.position === chartOptionSupport(chartOptionTarget(type)).dataLabels.defaultPosition) delete out.position;
       if (out.separator === ', ') delete out.separator;
-      return Object.keys(out).length ? out : true;
+      return Object.keys(out).length ? out : 'all';
     })();
     // LH-03: plain value labels on a small chart (a clustered column or line chart of two series of four points) are its default. LH-109:
     // so are a stacked column or area chart's values in its segments.
-    assert.deepEqual(back, wanted === true && ['column', 'line', 'line-with-markers', 'stacked-column', '100pct-stacked-column', 'stacked-area', '100pct-stacked-area'].includes(type) ? undefined : wanted, `${label}: round trip`);
+    assert.deepEqual(back, wanted === 'all' && ['column', 'line', 'line-with-markers', 'stacked-column', '100pct-stacked-column', 'stacked-area', '100pct-stacked-area'].includes(type) ? undefined : wanted, `${label}: round trip`);
   }
   // Pie labels hide per point in PptxGenJS output; the options write a visible label for every point.
   const pie = await exportDeck({type: 'pie', data: pieData, dataLabels: {position: 'inside-end', content: ['value']}});
@@ -245,7 +245,7 @@ for (const position of ['top', 'bottom', 'left', 'right']) {
   assert.deepEqual(plain.imported.axisTitles, undefined, 'the caption is not an axis title');
   const off = await exportDeck({type: 'waterfall', data: single, dataLabels: 'none'});
   assert.doesNotMatch(off.chartex, /<cx:title>|<cx:dataLabels/, 'dataLabels false: no labels, no caption');
-  assert.equal(off.imported.dataLabels, false);
+  assert.equal(off.imported.dataLabels, 'none');
 
   // The treemap and funnel label their marks by default; dataLabels picks the content, false removes the labels.
   for (const [type, defaults] of [['treemap', 'categoryName="1" value="0"'], ['funnel', 'categoryName="0" value="1"']]) {
@@ -254,7 +254,7 @@ for (const position of ['top', 'bottom', 'left', 'right']) {
     assert.equal(base.imported.dataLabels, undefined, `${type}: default labels import as no option`);
     const off = await exportDeck({type, data: single, dataLabels: 'none'});
     assert.doesNotMatch(off.chartex, /<cx:dataLabels/, `${type}: dataLabels false removes the default labels`);
-    assert.equal(off.imported.dataLabels, false, `${type}: and imports as false`);
+    assert.equal(off.imported.dataLabels, 'none', `${type}: and imports as none`);
     const both = await exportDeck({type, data: single, dataLabels: {content: ['category', 'value'], separator: ': '}});
     assert.match(both.chartex, /<cx:visibility seriesName="0" categoryName="1" value="1"\/><cx:separator>: <\/cx:separator>/);
     assert.deepEqual(both.imported.dataLabels, {content: ['category', 'value'], separator: ': '});

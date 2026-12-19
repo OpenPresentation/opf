@@ -335,7 +335,7 @@ for (const measured of [false, true]) {
   const {imported, invalid} = await read(bytes);
   assert.deepEqual(invalid, []);
   assert.deepEqual(imported.design.footer, source.design.footer);
-  assert.deepEqual(imported.slides.map(slide => slide.design?.footer), [undefined, {center: {text: 'Only here'}}, false]);
+  assert.deepEqual(imported.slides.map(slide => slide.design?.footer), [undefined, {center: {text: 'Only here'}}, 'none']);
 }
 
 // ---------------------------------------------------------------------------
@@ -379,7 +379,7 @@ const footerOnly = {design: {fontScheme: 'roboto', footer: {start: {date: { form
   for (const base of [none, stripTags(unzipSync(none))]) {
     const {imported, invalid} = await read(base);
     assert.deepEqual(invalid, []);
-    assert.equal(imported.slides[2].design.footer, false);
+    assert.equal(imported.slides[2].design.footer, 'none');
     assert.deepEqual(imported.design.footer, footerOnly.design.footer);
   }
   // Slide number unchecked with Apply to All removes it from every slide: the deck's footer loses it (no per-slide copies).

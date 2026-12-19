@@ -107,7 +107,7 @@ for (const [type, chartData] of Object.entries(offKinds)) {
         assert.equal(shownLabels(firstChartPart(unzipSync(offBytes))), false, 'the control: the export of dataLabels none shows no labels');
         const {chart} = await roundTrip(deck(off, where));
         // Where the default draws labels, the files differ and the import must say `false`; where they are the same file, either reads the same.
-        if (Buffer.compare(Buffer.from(offBytes), Buffer.from(plainBytes)) !== 0) assert.equal(chart.dataLabels, false);
+        if (Buffer.compare(Buffer.from(offBytes), Buffer.from(plainBytes)) !== 0) assert.equal(chart.dataLabels, 'none');
         else assert.equal(chart.dataLabels, undefined);
         // The next export draws what the file showed: no labels.
         const again = await toPptx({name: 'again', slides: [where === 'chart' ? {title: 'again', chart} : {title: 'again', blocks: [{type: 'chart', chart}]}]});
@@ -132,7 +132,7 @@ test('labels turned back on in the file import as labels, not as dataLabels none
   for (const type of ['column', 'stacked-column']) {
     const off = {type, data: type === 'column' ? data : two, dataLabels: 'none'};
     const {chart} = await roundTrip(deck(off), xml => xml.replaceAll('<c:showVal val="0"/>', '<c:showVal val="1"/>'));
-    assert.notEqual(chart.dataLabels, false, type);
+    assert.notEqual(chart.dataLabels, 'none', type);
     const again = await toPptx(deck(chart));
     assert.equal(shownLabels(firstChartPart(unzipSync(again))), true, type);
   }
@@ -140,7 +140,7 @@ test('labels turned back on in the file import as labels, not as dataLabels none
 
 test('a chart whose default labels do not fit, exported without the option, comes back without it', async () => {
   const wide = {columns: ['Month', 'Revenue'], rows: Array.from({length: 12}, (_, i) => [`Month ${i}`, 1234567 + i * 98765])};
-  for (const dataLabels of [undefined, false]) {
+  for (const dataLabels of [undefined, 'none']) {
     const {chart} = await roundTrip(deck({type: 'column', data: wide, ...(dataLabels === undefined ? {} : {dataLabels})}));
     assert.equal(chart.dataLabels, undefined);
   }

@@ -119,7 +119,8 @@ export function furnitureManifest(presentation, slide, layout, slideIndex, stati
       if (isBuiltinTemplate(original)) templates[`${kind}.${zone}`] = original;
       else if (mentionsSlideToken(zoneSource.text)) templates[`${kind}.${zone}`] = zoneSource.text;
     }
-    definitions[kind] = {scope: local ? 'local' : 'global', value};
+    // The stored manifest keeps its 0.37 encoding of a hidden kind (false), so exported archives stay byte-identical.
+    definitions[kind] = {scope: local ? 'local' : 'global', value: value === 'none' ? false : value};
     // FR-18: the header's or footer's own text fields, as written on this level (a farther level's come back with that level).
     const style = value === 'none' ? {} : Object.fromEntries(styleFields.filter(field => source[field] !== undefined).map(field => [field, source[field]]));
     if (Object.keys(style).length) styles[kind] = style;
@@ -242,6 +243,8 @@ function withSharedParts(manifest) {
 }
 
 function validateManifest(manifest) {
+  // A stored hidden kind is false (the manifest's own encoding); the rest of the import reads it as 'none'.
+  if (object(manifest?.definitions)) for (const definition of Object.values(manifest.definitions)) if (object(definition) && definition.value === false) definition.value = 'none';
   check(manifest?.v === 1 && manifest.role === 'slide' && /^\d{1,10}$/.test(manifest.group), 'Invalid slide identity.');
   check(object(manifest.definitions) && Object.keys(manifest.definitions).length > 0 && Object.keys(manifest.definitions).every(kind => kinds.includes(kind)), 'Invalid furniture definitions.');
   check(Array.isArray(manifest.parts) && manifest.parts.length <= 36, 'Invalid furniture parts.');

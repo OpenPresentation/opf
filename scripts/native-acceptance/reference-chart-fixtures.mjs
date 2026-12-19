@@ -31,7 +31,7 @@ export function assertReferenceSources(sources){
     assert.equal(doc.assets,undefined,'No external/private assets');
     for(const slide of doc.slides){
       const chart=slide.chart;types.add(chart.type);
-      assert.equal(chart.legend,'none');assert.equal(chart.dataLabels,false);
+      assert.equal(chart.legend,'none');assert.equal(chart.dataLabels,'none');
       assert.ok(chart.data.rows.length>=1&&chart.data.rows.length<=3);
       for(const ref of chart.referenceLines??[]){
         assert.ok(Number.isFinite(ref.value),'Only explicit finite raw numeric values');

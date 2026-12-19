@@ -82,7 +82,7 @@ const flags = {design: {fontScheme: 'roboto', header: {start: {text: 'Inherited'
 ]};
 const flagBytes = await exportDeck(flags), flagResult = (await read(flagBytes)).deck;
 assert.deepEqual(flagResult.design.header, flags.design.header);
-assert.equal(flagResult.design.footer, false);
+assert.equal(flagResult.design.footer, 'none');
 for (const index of [0, 1, 3]) assert.deepEqual(flagResult.slides[index].design.header, flags.slides[index].design.header);
 const missingDisabled = (await read(modify(flagBytes, entries => {delete entries[manifestFile];}))).deck;
 assert.equal(missingDisabled.design.header, undefined, 'Missing false marker cannot enable a global inherited header.');

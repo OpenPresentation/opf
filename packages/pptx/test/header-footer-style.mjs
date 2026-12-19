@@ -10,7 +10,7 @@ import {toPptx, fromPptx} from './helpers/default-catalog.mjs';
 const fonts = await loadFonts();
 const options = {fonts, date: '2026-12-18', seed: 1, timestamp: '2026-01-01T00:00:00Z', zipDate: '2026-01-01T00:00:00Z'};
 const dec = new TextDecoder();
-const zones = {start: {date: true, dateFormat: 'MMMM d, yyyy'}, center: {text: 'Harbor Survey'}, end: {text: 'Slide {{slide.number}}'}};
+const zones = {start: {date: {format: 'MMMM d, yyyy'}}, center: {text: 'Harbor Survey'}, end: {text: 'Slide {{slide.number}}'}};
 const styled = {fontSize: 13, fontWeight: 700, color: 'accent2', caps: 'all', letterSpacing: 0.06};
 const deck = {
   name: 'Footer style', language: 'en-US',

@@ -115,7 +115,7 @@ function designOf(owner: unknown, layout = false): Record<string, unknown> {
 /** A value at a dotted key (a style field, or a chip field), undefined where a level is missing. */
 const resolvedValue = (resolved: unknown, key: string): unknown => key.split(".").reduce<unknown>((value, segment) => (isRecord(value) ? value[segment] : undefined), resolved);
 /** The resolved fields the order decides on a slide: the shared keys, then each field of the resolved title, subtitle and tag (the chip by field). */
-const RESOLVED_FIELDS: readonly string[] = Object.freeze([...DESIGN_HINT_KEYS, ...styleKeys("title", TITLE_STYLE_KEYS), ...styleKeys("subtitle", SUBTITLE_STYLE_KEYS), ...styleKeys("tag", TAG_STYLE_KEYS, true)]);
+const RESOLVED_FIELDS: readonly string[] = Object.freeze([...DESIGN_HINT_KEYS, ...styleKeys("title", TITLE_STYLE_KEYS), ...styleKeys("subtitle", SUBTITLE_STYLE_KEYS), ...styleKeys("tag", TAG_STYLE_KEYS, true), ...styleKeys("card", CARD_STYLE_KEYS)]);
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const resolve = (document: unknown, kind: "layouts" | "themes", reference: string, options: CatalogOptions) => {
   try { return resolveReference(document, kind, reference, options); } catch { return undefined; }

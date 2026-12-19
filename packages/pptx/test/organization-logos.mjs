@@ -154,7 +154,7 @@ const organization = {id: 'acme', name: 'Acme', role: 'primary', logo: {full: {o
   assert.deepEqual(codes(reports, ...PROBLEMS), []);
   const slideFalse = await exportDeck({organization, design: {background: light}, slides: [{title: 'Cover', layout: 'cover', design: {logo: 'none'}}, {title: 'Cover', layout: 'cover'}]});
   assert.equal(pictures(slideXml(slideFalse.entries, 0)).filter(picture => picture.name === 'OPF logo').length, 0, 'a slide can turn the logo off');
-  assert.equal((await fromPptx(slideFalse.bytes)).slides[0].design.logo, false);
+  assert.equal((await fromPptx(slideFalse.bytes)).slides[0].design.logo, 'none');
   checked++;
 }
 

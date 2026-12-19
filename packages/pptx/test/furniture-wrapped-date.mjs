@@ -60,7 +60,7 @@ await test('measured wrapped baseline reports both static paths without native d
 await test('unchanged full-mode wrapped dates recover generated source/format and use a new host date on reexport', async () => {
   const {document, issues} = await read(exported.bytes);
   assert.deepEqual(document.design.footer, source.design.footer);
-  assert.deepEqual(document.slides[0].design.footer, false);
+  assert.deepEqual(document.slides[0].design.footer, 'none');
   assert.equal(issues.filter(issue => issue.code === 'invalid-furniture-provenance').length, 0);
   const next = await emit(document, {date: '2027-04-23'});
   const xml = shownXml(next.entries, 2);

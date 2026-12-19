@@ -208,7 +208,7 @@ const exportEntries = async deck => unzipSync(await toPptx(deck, {imageResolver:
 let stackedCases = 0;
 for (const type of ['stacked-column', '100pct-stacked-column', 'stacked-bar', '100pct-stacked-bar', 'stacked-line', 'stacked-area', '100pct-stacked-area']) {
   for (const position of ['outside-end', 'inside-end', 'inside-base', 'center', 'above', 'auto', undefined]) {
-    const deck = chartDeck({type, data, dataLabels: position ? {position} : true});
+    const deck = chartDeck({type, data, dataLabels: position ? {position} : 'all'});
     const entries = await exportEntries(deck);
     const xml = decoder.decode(entries['ppt/charts/chart1.xml']);
     assert.doesNotMatch(xml, /<c:dLblPos val="outEnd"\/>/, `${type} with labels at ${position ?? 'the default'} writes no outEnd`);

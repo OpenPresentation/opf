@@ -138,7 +138,7 @@ test('opf/text-on-image notes the scrim, and says contrast cannot be guaranteed 
   assert.equal(findings({}).length, 1, 'one note, and no contrast finding');
   const [off] = findings({ overlay: 'none' });
   assert.match(off.message, /cannot be guaranteed/);
-  assert.match(off.help, /overlay: 'none'/);
+  assert.match(off.help, /overlay: "none"/);
   // The rule reads the slide's own tone: light text on a dark-toned picture.
   const [toned] = findings({ appearance: 'dark' });
   assert.equal(toned.measured.textColor.toUpperCase(), '#F8F5EF', 'light1 of the engine default scheme (studio)');

@@ -296,7 +296,7 @@ for (const entry of cases) {
   setDesignOption(editor, "watermark", { src: "asset:logo" });
   assert.deepEqual(editor.get("design.watermark"), { src: "asset:logo", opacity: 0.25 });
   setDesignOption(editor, "watermark", "none", { slideIndex: 1 });
-  assert.equal(editor.get("slides.1.design.watermark"), false, "a slide can suppress the inherited watermark");
+  assert.equal(editor.get("slides.1.design.watermark"), "none", "a slide can suppress the inherited watermark");
   setDesignOption(editor, "watermark", null);
   assert.equal(editor.get("design.watermark"), undefined);
 }
@@ -413,11 +413,11 @@ for (const entry of cases) {
   setDesignOption(editor, "logo", "var:organization.gamma.logo");
   assert.ok(!drawn(), "an organization without a logo draws none, and never another organization's");
   assert.deepEqual(designWarnings(editor.presentation, 0).map((warning) => [warning.code, warning.path]), [["unresolved-logo", "design.logo"]]);
-  // None is false; unset (null) goes back to the primary organization's logo.
+  // None is "none"; unset (null) goes back to the primary organization's logo.
   const none = setDesignOption(editor, "logo", "none");
-  assert.deepEqual(none.patches, [{ op: "replace", path: "/design/logo", value: false }]);
+  assert.deepEqual(none.patches, [{ op: "replace", path: "/design/logo", value: "none" }]);
   assert.equal(readLogoChoice(editor.presentation).mode, "none");
-  assert.ok(!drawn(), "false draws no logo");
+  assert.ok(!drawn(), "none draws no logo");
   assert.deepEqual(designWarnings(editor.presentation, 0), []);
   setDesignOption(editor, "logo", null);
   assert.equal(editor.get("design.logo"), undefined);
@@ -425,7 +425,7 @@ for (const entry of cases) {
   // On a slide: its own choice wins, reads with its scope, and null inherits the deck's again.
   setDesignOption(editor, "logo", { organization: "beta" });
   setDesignOption(editor, "logo", "none", { slideIndex: 1 });
-  assert.deepEqual(readLogoChoice(editor.presentation, { slideIndex: 1 }), { mode: "none", value: false, scope: "slide", inherited: false });
+  assert.deepEqual(readLogoChoice(editor.presentation, { slideIndex: 1 }), { mode: "none", value: "none", scope: "slide", inherited: false });
   assert.deepEqual(readLogoChoice(editor.presentation, { slideIndex: 2 }), { mode: "reference", organization: "beta", value: "var:organization.beta.logo", scope: "deck", inherited: true });
   assert.ok(!drawn(1));
   assert.equal(drawn(2).reference, "var:organization.beta.logo");
@@ -513,7 +513,7 @@ for (const entry of cases) {
   // A slide emptied entirely hides the furniture instead of inheriting it again.
   setHeaderFooterZone(editor, "footer", "start", { text: null }, { slideIndex: 0 });
   setHeaderFooterZone(editor, "footer", "end", { text: null }, { slideIndex: 0 });
-  assert.equal(editor.get("slides.0.design.footer"), false);
+  assert.equal(editor.get("slides.0.design.footer"), "none");
   assert.deepEqual(headerFooterState(editor.presentation, "footer", { slideIndex: 0 }), { own: true, inherited: false, hidden: true });
   // The deck without any header or footer stays simple: no copy, no false.
   const bare = session();

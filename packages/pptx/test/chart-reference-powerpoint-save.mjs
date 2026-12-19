@@ -8,7 +8,7 @@ import {fromPptx} from '../dist/index.js';
 const base=new URL('./fixtures/reference-powerpoint-save/',import.meta.url),pins={
  'original.pptx':'77305632e835d3fbf4e5348ec29eaddf916f0894896ac06988e431e7f575f748',
  'saved.pptx':'850f10044211acaed135951c6730a5a63e178091f2cd5389833b837273aa56c0',
- 'source.opf.json':'87a3a6c20edcc4cb05d821019f3abc2b9bbaa5b0a73911853563665ae7b5a02e'
+ 'source.opf.json':'ff05e0254e4b2e5bc7b7afe26b220be524cdd53a9cf347ec7d50d089e0e28d0a'
 };
 function fixture(name){const bytes=readFileSync(new URL(name,base));assert.equal(createHash('sha256').update(bytes).digest('hex'),pins[name]);return bytes;}
 const original=fixture('original.pptx'),saved=fixture('saved.pptx'),source=JSON.parse(fixture('source.opf.json')),part='ppt/charts/chart1.xml',entries=unzipSync(saved),savedXml=strFromU8(entries[part]);

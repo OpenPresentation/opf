@@ -1,4 +1,4 @@
-// RR-105: every combination of a deck watermark (text, picture, none) and a slide override (text, picture, false, none)
+// RR-105: every combination of a deck watermark (text, picture, none) and a slide override (text, picture, "none", absent)
 // on two and three slides exports a package that passes the static integrity check, carries the expected native
 // watermark on each slide, and imports each slide's watermark back. A deck-level text watermark with a picture override
 // once numbered both kinds' tags parts from 1: two slides shared ppt/tags/opfWatermark1.xml, [Content_Types].xml
@@ -11,7 +11,7 @@ import {packageIntegrity} from './helpers/package-integrity.mjs';
 
 const image = async name => `data:image/png;base64,${(await readFile(new URL(`fixtures/images/${name}`, import.meta.url))).toString('base64')}`;
 const deckMarks = {text: {text: 'DRAFT', opacity: 0.08}, picture: {src: await image('wide.png'), opacity: 0.15}, none: undefined};
-const slideMarks = {text: {text: 'COPY', opacity: 0.2}, picture: {src: await image('tall.png'), opacity: 0.3}, false: false, none: undefined};
+const slideMarks = {text: {text: 'COPY', opacity: 0.2}, picture: {src: await image('tall.png'), opacity: 0.3}, false: 'none', none: undefined};
 // Which slides carry the override: the second of two, the middle of three, and the outer two of three.
 const patterns = [[2, [1]], [3, [1]], [3, [0, 2]]];
 const kindOf = mark => !mark ? 'none' : typeof mark.text === 'string' ? 'text' : 'picture';
@@ -28,7 +28,7 @@ for (const [deckKind, deckMark] of Object.entries(deckMarks)) {
         ...(overridden.includes(index) && slideKind !== 'none' ? {design: {watermark: slideMark}} : {}),
       }));
       const deck = {...(deckMark ? {design: {watermark: deckMark}} : {}), slides};
-      const expected = slides.map((_, index) => overridden.includes(index) && slideKind !== 'none' ? slideMark || undefined : deckMark);
+      const expected = slides.map((_, index) => overridden.includes(index) && slideKind !== 'none' ? (slideMark === 'none' ? undefined : slideMark) : deckMark);
       const bytes = await toPptx(deck, {imageFormat: 'preserve', strictAssets: true});
       const entries = unzipSync(bytes);
       assert.deepEqual(packageIntegrity(entries), [], `${label}: package integrity`);
@@ -56,7 +56,7 @@ for (const [deckKind, deckMark] of Object.entries(deckMarks)) {
       const imported = await fromPptx(bytes);
       for (const [index, mark] of expected.entries()) {
         const own = imported.slides[index].design?.watermark;
-        const back = own === undefined ? imported.design?.watermark : own || undefined;
+        const back = own === undefined ? imported.design?.watermark : own === 'none' ? undefined : own;
         assert.equal(kindOf(back), kindOf(mark), `${label}: slide ${index + 1} imports its watermark kind`);
         if (!mark) continue;
         assert.equal(back.opacity, mark.opacity, `${label}: slide ${index + 1} opacity`);

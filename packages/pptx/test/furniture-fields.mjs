@@ -41,7 +41,7 @@ const edit = (entries, index, mutate) => {
   const {imported, invalid} = await read(bytes);
   assert.deepEqual(invalid, []);
   assert.deepEqual(imported.design.footer, footer);
-  assert.deepEqual(imported.slides.map(slide => slide.design?.footer), [false, undefined, undefined]);
+  assert.deepEqual(imported.slides.map(slide => slide.design?.footer), ['none', undefined, undefined]);
   // A cached number that disagrees with the slide position (as after a move PowerPoint has not yet refreshed) is still a
   // live field: it imports as {{slide.number}}, and the fixed count beside it is now the words as they stand.
   const moved = await read(edit(entries, 2, xml => xml.replace(/(<a:fld\b[^>]*type="slidenum">[\s\S]*?<a:t>)2</, '$18<')));

@@ -2322,7 +2322,7 @@ function renderFurniture(bound, presentation, width, height, options, kind) {
   const layout=bound.geometry.furniture;
   if(!layout){
     const value=bound.slide.design?.[kind]!==undefined?bound.slide.design[kind]:presentation.design?.[kind];
-    if(value)throw new OPFRenderError('missing-furniture-layout','Header/footer rendering requires coordinated core furniture geometry.',{path:bound.path});
+    if(value&&value!=='none')throw new OPFRenderError('missing-furniture-layout','Header/footer rendering requires coordinated core furniture geometry.',{path:bound.path});
     return '';
   }
   return tag('g',{},layout.parts.filter(part=>part.kind===kind).map(part=>{

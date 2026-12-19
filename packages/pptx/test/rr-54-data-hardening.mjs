@@ -124,9 +124,9 @@ const deck = {datasets, slides: [
   assert.doesNotMatch(axis, /<cx:numFmt\b/, 'the chartex value axis too');
   // The axis shows the first series' format whether or not the labels are shown.
   const first = {columns: ['Quarter', {name: 'Revenue', format: '$#,##0'}, 'Units'], rows: [['Q1', 12, 3], ['Q2', 18, 4]]};
-  for (const dataLabels of [true, false]) {
+  for (const dataLabels of ['all', 'none']) {
     const hidden = await exported({slides: [{title: 'Axis', chart: {type: 'line', dataLabels, data: first}}]}, {provenance: false});
-    assert.deepEqual(numFmt(block(hidden.text('ppt/charts/chart1.xml'), 'valAx')[0]), ['$#,##0', '0'], `labels ${dataLabels ? 'shown' : 'hidden'}: the axis shows the format`);
+    assert.deepEqual(numFmt(block(hidden.text('ppt/charts/chart1.xml'), 'valAx')[0]), ['$#,##0', '0'], `labels ${dataLabels === 'all' ? 'shown' : 'hidden'}: the axis shows the format`);
   }
   checks += 3;
 }

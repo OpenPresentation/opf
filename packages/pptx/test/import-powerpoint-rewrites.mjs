@@ -204,7 +204,7 @@ let checks = 0;
     // FR-20 (E5): the categories' written line breaks start new lines, so the plot's manual layout leaves them two lines (c:h 0.8446 to
     // 0.7973); nothing else in the deck moves.
     breaks: 'c8dcae2841b08c4d960d237de1d933a5bde11c13385a22b0fdade2493dfd99f6',
-    tables: 'c5ea1b2fed29d7d8ddff9c38955b00353b98831cac923699f799ec0c54c8a2d5',
+    tables: '39c61ad285de11b73939510425277b39f3c0bcb6b86445d05c3b17868e98a8d1',
     backgrounds: 'f9231ac12ee6f84ce957ec0a4c39d0cb2a558cf21abe2cacb2701f1f6afd032c'
   };
   const sha = bytes => createHash('sha256').update(bytes).digest('hex');

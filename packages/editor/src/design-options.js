@@ -212,7 +212,7 @@ export function designWarnings(presentation, slideIndex = 0) {
       if (parseLogoReference(image) && !logoResolves(presentation, slide, slideIndex, { reference: image }))
         warnings.push({ code: "unresolved-logo", path: `design.${which}.${zone}.image`, message: `The ${which} ${zone} zone shows ${describeLogoReference(presentation, image)}, but it has no logo. Add the organization's logo.` });
     }
-  if (typeof design.logo === "string" && !logoResolves(presentation, slide, slideIndex, {}))
+  if (typeof design.logo === "string" && design.logo !== "none" && !logoResolves(presentation, slide, slideIndex, {}))
     warnings.push({ code: "unresolved-logo", path: slide?.design?.logo !== undefined ? `slides.${slideIndex}.design.logo` : "design.logo", message: `The logo setting points at ${describeLogoReference(presentation, design.logo)}, but it has no logo, so covers and sections draw none. Add the organization's logo.` });
   const organization = primaryOrganization(presentation);
   let builtins;
