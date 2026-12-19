@@ -47,6 +47,10 @@
 // The lone written anchor (FR-15, 2026-12-19; the owner's standing re-record yes of 2026-12-08 for re-records that move only because gallery layout records changed) re-pinned the two catalog exports:
 // the numbers layout record loses its anchor top, so only the one part ppt/tags/opfLayout34.xml differs, only in its stored record hash (065994123da14c7c to a67596e81922c904; compared part by part with the export of
 // 6823199a8, the sized block anchor branch: metrics f33da8f7..., rtl 6ce61e8e...); the exports without a catalog and the SVGs are unchanged.
+// OPF 0.38 batch 3 re-pinned the same two catalog exports (the standing 0.38.0 reseal yes): a gallery layout record says its `type` (FR-19), so
+// six slide layout parts change their type (four cust to title, two cust to secHead) and 20 ppt/tags/opfLayout*.xml parts differ, each only in
+// its stored record hash (the numbers layout's lone anchor among them); compared part by part with the export of origin/main d5c8f49cd (metrics
+// e3bc5d2e..., rtl 8cbe1a4d...). The exports without a catalog and the SVGs are unchanged.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {gallery} from '@openpresentation/gallery';
@@ -55,10 +59,10 @@ import {toPptx} from '../dist/index.js';
 import {metricsDeck} from './helpers/metrics-deck.mjs';
 
 const BEFORE = {
-  'metrics.pptx': 'e3bc5d2e2ad26f47cdd50f9e426dc1eabb82ceb718e34039e8e435c33af3c19d',
+  'metrics.pptx': 'ece43dcb5150500f3d0d95039a576116805aa5ff9dc076faebb9bb5902b5b8c6',
   'metrics.pptx-default': '3eb378e8f7c6ecb0bb08d4c5d7227612085f8c8cd9e534aea4d27c303ccd0222',
   'metrics.svg': 'dd9a3f3ce00241cafad4810b5d313a7039b17b3f74496a3073f93f0567d99570',
-  'rtl.pptx': '8cbe1a4dbd6693b7f204f5cfa0df17295dfe0ce2bbab04c5db5c4a63d88ddae0',
+  'rtl.pptx': '044c53fbd38e273e570482f5c1fcd1c104a966e795eaf465e749c34492f2d7e2',
   'rtl.pptx-default': '5e7b5cb011a359507550b9966521f2ad35b660e6eaa2261a2cae5e2ac63036a1',
   'rtl.svg': '533339aee61480b22cecd2b1b651b62a0e63b5b199fa6975fd94d76391602e68',
 };
