@@ -3,7 +3,7 @@
   "kind": "themes",
   "version": "1",
   "description": "Catalog of themes available in the openpresentation.org catalog. Each entry is a lightweight summary; full theme records live in the per-id JSON files alongside this index.",
-  "contentSha256": "9f4ac99b8c378b4d7061afc1084b5a1cd27e645ee3bdc35e6ee2a0fd6a39476e",
+  "contentSha256": "dc24c8d8d9570eaf24221d95192a01999f157d013a055f99466d28cebe632cfa",
   "records": [
     {
       "id": "studio",
@@ -25,6 +25,27 @@
       "summary": "An editorial theme: paper cream, deep moss, a serif heading and one brick accent.",
       "description": "Cream slides with brown-black text, Lora headings over Figtree, a deep moss cover and closing, a brick section slide and a muted brick accent used once per slide. For reports, essays and anything that should read like print.",
       "file": "gazette.json"
+    },
+    {
+      "id": "minimal",
+      "name": "Minimal",
+      "summary": "A clean, minimalist theme on a dark ground, set in Aptos, for professional, straightforward presentations.",
+      "description": "A clean, minimalistic theme with a focus on simplicity and readability. Ideal for professional, straightforward presentations.",
+      "file": "minimal.json"
+    },
+    {
+      "id": "classic",
+      "name": "Classic",
+      "summary": "A timeless light theme with balanced contrast and classic typography in Tenorite, for readable, professional presentations.",
+      "description": "A timeless, clean, and versatile theme with balanced color contrasts and classic typography. Ideal for professional, readable presentations.",
+      "file": "classic.json"
+    },
+    {
+      "id": "bold",
+      "name": "Bold",
+      "summary": "A vibrant, high-energy theme with bold colors and Impact headings, for presentations that need to stand out.",
+      "description": "A vibrant, high-energy theme with bold colors and a dynamic, attention-grabbing style. Great for presentations that need to stand out.",
+      "file": "bold.json"
     }
   ]
 }

@@ -271,6 +271,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/table-highlight-unknown-name`](#opftable-highlight-unknown-name) | Format | error | structure | A table highlight names a row the table does not have. |
 | [`opf/table-color-scale-unknown-column`](#opftable-color-scale-unknown-column) | Format | error | structure | A table color scale names a column the table does not have. |
 | [`opf/chart-highlight-unknown-name`](#opfchart-highlight-unknown-name) | Format | error | structure | A chart highlight names a series or category the chart does not have. |
+| [`opf/diagram-highlight-unknown-name`](#opfdiagram-highlight-unknown-name) | Format | error | structure | A diagram highlight names a node, set or link the diagram does not have. |
 | [`opf/variable-format`](#opfvariable-format) | Format | error | structure | A variable cannot be formatted. |
 | [`opf/variable-unfilled`](#opfvariable-unfilled) | Format | error | structure | A required template variable has no value. |
 | [`opf/run-color-unrecognized`](#opfrun-color-unrecognized) | Format | warning | structure | A text run color is none of the documented forms. |
@@ -689,6 +690,14 @@ Default severity: **error**. Cost: structure. A table color scale names a column
 Default severity: **error**. Cost: structure. A chart highlight names a series or category the chart does not have.
 
 **Why.** `chart.highlight` emphasizes marks by name; a name that matches no series or category in the chart data highlights nothing, so the chart is not drawn as authored.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/diagram-highlight-unknown-name`
+
+Default severity: **error**. Cost: structure. A diagram highlight names a node, set or link the diagram does not have.
+
+**Why.** `diagram.highlight` emphasizes parts by name, as `chart.highlight` does marks: a node or set by its id, else by its label as drawn (an id wins over a label), and a link by its two ends. A name that matches no part, or a link the diagram does not draw, highlights nothing, which is nearly always a typo or a renamed node; reported at its entry, as `opf/chart-highlight-unknown-name` is for a chart. The check reads the diagram's ids and labels as the engines draw them, without a slide layout. A highlight that names nothing the diagram has is drawn as if there were none.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -1228,7 +1237,7 @@ Default severity: **warning**. Cost: composition. A block's size does not fit it
 
 Default severity: **warning**. Cost: composition. A diagram highlight is drawn other than written.
 
-**Why.** `diagram.highlight` draws the nodes, links and sets it names in the highlight color and the rest of the diagram muted. A diagram of a family that takes no highlight (anything but a Mermaid flowchart or graph, a DOT graph, a sankey, venn, chord, circle packing, arc or tile map diagram, and any PlantUML diagram) is drawn without it, reported at `highlight`; a node, set or link the diagram does not have highlights nothing, reported at its entry. Every engine draws it so.
+**Why.** `diagram.highlight` draws the nodes, links and sets it names in the highlight color and the rest of the diagram muted. A diagram of a family that takes no highlight (anything but a Mermaid flowchart or graph, a DOT graph, a sankey, venn, chord, circle packing, arc or tile map diagram, and any PlantUML diagram) is drawn without it, reported at `highlight`; a link in a family without links (a venn, a circle packing, a tile map) highlights nothing, reported at its entry. Every engine draws it so. A name the diagram does not have is the error `opf/diagram-highlight-unknown-name`.
 
 ### `opf/furniture-wraps`
 

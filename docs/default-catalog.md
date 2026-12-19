@@ -227,7 +227,9 @@ are never deprecated, because published core 0.25.0 depends on `^5.0.0`; the sha
 A theme record may list `variants`, an array of `{ "id", "name", "variant" }` whose `variant` is a value of `design.variant`
 (a background slot such as `"dark1"`, or `{ "background", "accents" }`; the same definition, `ColorVariant` in
 `opf.schema.json`, validates it). The wave 1 themes (DD-07) give four each, named for their grounds: `studio` has `light`, `sand`, `accent` and
-`ink`; `night` has `dark`, `panel`, `light-break` and `light`; `gazette` has `light`, `cream`, `accent` and `moss`. A picker offers them and writes the chosen `variant` into `design.variant`; documents never store the id, and
+`ink`; `night` has `dark`, `panel`, `light-break` and `light`; `gazette` has `light`, `cream`, `accent` and `moss`. The
+gallery's earlier themes `minimal`, `classic` and `bold`, removed in DD-07 and restored beside them on 2026-12-18 at the
+owner's request, keep their four: `light`, `light-alt`, `dark` and `dark-alt`. A picker offers them and writes the chosen `variant` into `design.variant`; documents never store the id, and
 the engines read only `design.variant`. Light and dark are therefore variants of every theme, and gallery 4 has no `dark`
 theme: `design.theme: "dark"` is an unresolved reference (`opf/unresolved-reference`). Use the dark theme `night`, or a theme with
 a dark variant, for example `{ "theme": "studio", "variant": "dark2" }` (studio's ink).
@@ -250,6 +252,9 @@ content slide and never together with a tag. The theme gives it its color:
 | `studio` | A short sea-green rule above display titles | `accent1` on the off-white and sand grounds; the text color on the ink and sea-green grounds, where the accent is under 4.5:1 |
 | `night` | A short citron rule above display titles, the theme's "one accent used as a line" | `accent1` on charcoal and panel; `accent6` on the light break |
 | `gazette` | A short brick rule above display titles | `accent1` on paper and cream; the text color on the moss and brick grounds |
+
+The restored themes `minimal`, `classic` and `bold` draw the same rule from the same layout records, in their own
+`accent1` where it reads and in the text color where it does not.
 
 A deck that needs more (a page number for a printed handout, a confidentiality line) sets `design.footer` itself; that
 is the deck's choice, not a theme default, and a deck with a footer on every slide is outside T6 unless the page number

@@ -23,7 +23,7 @@ export function loadPlantumlReader(): Promise<boolean> {
   return loading;
 }
 
-// OPF's own diagram families (chord, pack, arc, tilemap) are a module of their own that a bundler splits into a chunk, loaded the first
+// OPF's own diagram families (chord, circlepack, arc, tilemap) are a module of their own that a bundler splits into a chunk, loaded the first
 // time a deck draws one of them: `ensureDiagrams` loads it, as it loads the PlantUML reader.
 import type { drawFamily, readFamily } from './diagram-families.js';
 

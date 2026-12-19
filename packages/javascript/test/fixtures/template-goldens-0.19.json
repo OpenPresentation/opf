@@ -1652,7 +1652,7 @@
   "region first 57.6,147.5,1164.8,514.9 column 1",
   "region second 652,147.5,570.4,514.9 - 0 collapsed",
   "item title - 57.6,57.6,1164.8,65.9 54px",
-  "item blocks.0.text first 69.6,334.5,1140.8,140.9 113px"
+  "item blocks.0.text first 81.6,334.5,1116.8,140.9 113px"
  ],
  "two-column 2 short": [
   "area title 57.6,57.6,1164.8,65.9",
@@ -1710,7 +1710,7 @@
   "region second 652,193.6,570.4,468.8 - 0 collapsed",
   "item title - 57.6,57.6,1164.8,65.9 54px",
   "item title - 57.6,135.5,1164.8,34.2 28px",
-  "item blocks.0.text first 72.8,321.6,1134.4,212.8 43px"
+  "item blocks.0.text first 81.6,321.6,1116.8,212.8 43px"
  ],
  "two-column 2 long": [
   "area title 57.6,57.6,1164.8,112",
@@ -1773,7 +1773,7 @@
   "region second 453.9,147.5,372.3,514.9 - 0 collapsed",
   "region third 850.1,147.5,372.3,514.9 - 0 collapsed",
   "item title - 57.6,57.6,1164.8,65.9 54px",
-  "item blocks.0.text first 69.6,334.5,1140.8,140.9 113px"
+  "item blocks.0.text first 81.6,334.5,1116.8,140.9 113px"
  ],
  "three-column 2 short": [
   "area title 57.6,57.6,1164.8,65.9",
@@ -1837,7 +1837,7 @@
   "region third 850.1,193.6,372.3,468.8 - 0 collapsed",
   "item title - 57.6,57.6,1164.8,65.9 54px",
   "item title - 57.6,135.5,1164.8,34.2 28px",
-  "item blocks.0.text first 72.8,321.6,1134.4,212.8 43px"
+  "item blocks.0.text first 81.6,321.6,1116.8,212.8 43px"
  ],
  "three-column 2 long": [
   "area title 57.6,57.6,1164.8,112",
@@ -1903,7 +1903,7 @@
   "area title 57.6,57.6,1164.8,65.9",
   "region body 57.6,147.5,1164.8,514.9 grid 1",
   "item title - 57.6,57.6,1164.8,65.9 54px",
-  "item blocks.0.text body 69.6,334.5,1140.8,140.9 113px"
+  "item blocks.0.text body 81.6,334.5,1116.8,140.9 113px"
  ],
  "pillars 2 short": [
   "area title 57.6,57.6,1164.8,65.9",
@@ -1955,7 +1955,7 @@
   "region body 57.6,193.6,1164.8,468.8 grid 1",
   "item title - 57.6,57.6,1164.8,65.9 54px",
   "item title - 57.6,135.5,1164.8,34.2 28px",
-  "item blocks.0.text body 72.8,321.6,1134.4,212.8 43px"
+  "item blocks.0.text body 81.6,321.6,1116.8,212.8 43px"
  ],
  "pillars 2 long": [
   "area title 57.6,57.6,1164.8,112",
@@ -4067,7 +4067,7 @@
   "region body 57.6,193.6,1164.8,468.8 grid 1",
   "item title - 57.6,57.6,1164.8,65.9 54px",
   "item title - 57.6,135.5,1164.8,34.2 28px",
-  "item blocks.0.metric body 81.2,263,1117.6,330.1 208px"
+  "item blocks.0.metric body 81.6,262.9,1116.8,330.2 208px"
  ],
  "scorecard 2 long": [
   "area title 57.6,57.6,1164.8,112",

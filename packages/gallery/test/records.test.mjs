@@ -84,7 +84,7 @@ test("the repository and the package are MIT", () => {
 
 test("every theme offers its variants: light and dark maps over its one color scheme", async () => {
   const { records } = await readSnapshotKind(catalogRoot, "themes");
-  assert.deepEqual(records.map((record) => record.id), ["studio", "night", "gazette"], "the wave 1 themes replace minimal, classic and bold (DD-07); the dark theme is night, and light and dark are variants of each theme");
+  assert.deepEqual(records.map((record) => record.id), ["studio", "night", "gazette", "minimal", "classic", "bold"], "the wave 1 themes (DD-04) and, after them, minimal, classic and bold (removed in DD-07, restored at the owner's request on 2026-12-18); light and dark are variants of each theme");
   const accents = ["accent1", "accent2", "accent3", "accent4", "accent5", "accent6"];
   for (const theme of records) {
     const { variants } = theme;

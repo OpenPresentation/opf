@@ -885,7 +885,7 @@
         "surface": {
           "type": "string",
           "enum": ["card", "none"],
-          "description": "The surface the body blocks are drawn on: 'card' draws each body block on a card (the card design.card describes, else the scheme's card neutral with its border and a small corner radius), its content inset from the card's edges; 'none' draws them on the slide. A block's, a group's or a layout region's own `surface` replaces it there. It only turns cards on or off: what a card looks like is design.card. Effective value: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.surface, then 'none'."
+          "description": "The surface the body blocks are drawn on: 'card' draws each body block on a card (the card design.card describes, else the scheme's card neutral with its border and a small corner radius), its content inset from the card's edges. A group is one card around its blocks. One exception: a group of mode 'row' with two or more blocks draws no card of its own, and each of its blocks is a card, with the row's gap between them. A group that holds a picture (a person) and a pricing tier stay one card each. A short first line of a card is its eyebrow label (the 'card' preset of Surface says when). 'none' draws them on the slide. A block's, a group's or a layout region's own `surface` replaces it there. It only turns cards on or off: what a card looks like is design.card. Effective value: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.surface, then 'none'."
         },
         "card": {
           "$ref": "#/$defs/CardStyle",
@@ -2476,13 +2476,13 @@
         {
           "type": "string",
           "enum": ["card", "emphasis", "none"],
-          "description": "A preset surface. 'card': the card, as design.card describes it (else the scheme's card neutral with its border and a small corner radius), as design.surface 'card' draws every body block; where the design already draws cards it changes nothing visible but keeps the block out of the automatic emphasis rules. 'emphasis': the slide's emphasis surface, a contrasting card from the deck's own scheme slots with every text color on it at 4.5:1 or more. A slide has one: a layout region of surface 'emphasis' takes it first, then the first block or group in reading order, and any other is drawn without it (composition diagnostic emphasis-ignored). 'none': no surface here: no card even where the design draws cards, and no automatic surface; the blocks of a group or region of 'none' take no cards either, unless one has a surface of its own."
+          "description": "A preset surface. 'card': the card, as design.card describes it (else the scheme's card neutral with its border and a small corner radius); the same as { \"preset\": \"card\" }. A group that writes it gets one card around its blocks, a row too. A short first line on a card (three words or fewer, no period at its end, before a longer text or a list) is drawn as a small eyebrow label. A first line written as runs stays a heading, a card whose group writes mode, columns or weights has no eyebrow, and a slide that places its blocks in layout regions (a block's `region`) draws none. 'emphasis': the slide's emphasis surface, a contrasting card from the deck's own scheme slots with every text color on it at 4.5:1 or more. A slide has one: a layout region of surface 'emphasis' takes it first, then the first block or group in reading order, and any other is drawn without it (composition diagnostic emphasis-ignored). 'none': no surface here: no card even where the design draws cards, and no automatic surface; the blocks of a group or region of 'none' take no cards either, unless one has a surface of its own."
         },
         {
           "$ref": "#/$defs/SurfaceStyle"
         }
       ],
-      "description": "The surface a block, a group or a layout region is drawn on: a preset ('card', 'emphasis', 'none') or a SurfaceStyle. The surface fills the block's cell behind its content (this changes when a block can be placed and sized in its cell: such a block's surface will hug the block), and the content is inset by the surface's padding. Text on it takes its colors from the surface, and the contrast check measures the text against it. A block with a surface is out of the automatic emphasis rules (the foot band, the pill and the featured card of docs/dynamic-composition.md). PPTX export writes the surface as a native shape (a picture surface as a native picture under its scrim) behind the block's editable text.",
+      "description": "The surface a block, a group or a layout region is drawn on: a preset ('card', 'emphasis', 'none') or a SurfaceStyle. The surface fills the block's cell behind its content, with two exceptions: a lone block that fills under half its cell gets a surface that hugs its grown, centered text (also the one block with a surface beside blocks without one, on a slide without a layout), and a block placed and sized in its cell gets a surface that hugs the block. Cards in a row are equal and full height. The content is inset by the surface's padding. Text on it takes its colors from the surface, and the contrast check measures the text against it. A block with a surface is out of the automatic emphasis rules (the foot band, the pill and the featured card of docs/dynamic-composition.md). PPTX export writes the surface as a native shape (a picture surface as a native picture under its scrim) behind the block's editable text.",
       "examples": ["card", "emphasis", "none", { "fill": "light2", "stroke": { "color": "dark1", "width": 1 }, "shape": "roundRect", "adjust": { "adj": 0.06 }, "padding": 24 }, { "preset": "card", "shadow": "soft" }, { "variant": "accent2" }, { "image": { "src": "asset:harbor", "alt": "Harbor at dawn" }, "overlay": { "color": "dark1", "opacity": 0.45 } }]
     },
     "SurfaceStyle": {
@@ -2517,7 +2517,7 @@
         },
         "fill": {
           "$ref": "#/$defs/ShapeFill",
-          "description": "'none', a ColorRef, { gradient } or { pattern }. Default: the preset's fill (the card's, design.card's fill where it sets one), else the variant's background color, else none."
+          "description": "'none', a ColorRef, { gradient } or { pattern }. Default: with a variant, the variant's background color; else the preset's fill (the card neutral, or design.card's fill); else none."
         },
         "stroke": {
           "$ref": "#/$defs/Stroke",
@@ -2542,7 +2542,7 @@
             { "$ref": "#/$defs/ColorVariantSlot" },
             { "$ref": "#/$defs/ColorVariant" }
           ],
-          "description": "The color variant of the deck's scheme the content on the surface is drawn in, as a slide's design.variant: a slot ('accent1', 'dark1', ...) or the ColorVariant object. The surface's fill defaults to the variant's background, and text, secondary text and accents take the variant's roles, so text on an accent tile turns light where the accent is dark. With a fill of its own or the preset's (preset 'card'), the text keeps the variant's colors on that fill: a dark variant's light text on the light card neutral is unreadable, and opf/text-contrast reports it."
+          "description": "The color variant of the deck's scheme the content on the surface is drawn in, as a slide's design.variant: a slot ('accent1', 'dark1', ...) or the ColorVariant object. The surface's fill defaults to the variant's background, and text, secondary text and accents take the variant's roles, so text on an accent tile turns light where the accent is dark. With preset 'card' and no fill of its own, the card's fill is the variant's background too (its border, corner and room stay the card's). With a fill of its own, the text keeps the variant's colors on that fill, and opf/text-contrast reports text that does not read on it."
         },
         "image": {
           "allOf": [
@@ -2613,14 +2613,14 @@
         },
         "padding": {
           "$ref": "#/$defs/Padding",
-          "description": "The room between the card's edges and its content: one number, or per side (a side left out keeps the inset of the level below, else the card's). Default the card's inset: 24 px at most, a sixteenth of the card's shorter side, at least 12 px. A padding written here is used as written on every card, a small one too; the type on the card shrinks to fit the room that is left."
+          "description": "The room between the card's edges and its content: one number, or per side (a side left out keeps the inset of the level below, else the card's). Default the card's inset: 24 px at most, a sixteenth of the shorter side of the card's cell, at least 12 px. A padding written here is used as written on every card, a small one too; the type on the card shrinks to fit the room that is left."
         },
         "variant": {
           "oneOf": [
             { "$ref": "#/$defs/ColorVariantSlot" },
             { "$ref": "#/$defs/ColorVariant" }
           ],
-          "description": "The color variant the content on a card is drawn in, as a surface object's variant. The card keeps its fill (design.card's, else the card neutral): the variant does not change it, so a dark variant's light text on a light card is reported by opf/text-contrast; give the card a fill with it."
+          "description": "The color variant the content on a card is drawn in, as a surface object's variant. Without a fill in design.card (or on the surface object), the card's fill is the variant's background; with one, the card keeps that fill and the text keeps the variant's colors on it, and opf/text-contrast reports text that does not read there."
         }
       },
       "examples": [
@@ -4657,8 +4657,8 @@
         "source": {
           "type": "string",
           "minLength": 1,
-          "description": "The diagram source. With syntax 'mermaid' (the default) it is Mermaid 12.1 text whose first line names the diagram type (flowchart, sequenceDiagram, classDiagram, stateDiagram-v2, erDiagram, gantt, pie, mindmap, timeline, journey, quadrantChart, xychart, sankey, gitGraph, C4Context, block, architecture-beta, kanban, packet, radar-beta, treemap, venn-beta, ishikawa, requirementDiagram and the other built-in families; ZenUML is not supported). Four more families are read and laid out by OPF itself, named on the first line: chord-beta (rows source,target,value), pack-beta (circle packing: quoted names, nested by indent, leaves with ': value'), arc-beta (an optional 'nodes A, B, C' line, then rows source,target[,value]) and tilemap-beta (rows label,column,row[,value] on a grid, shaded by value when values are given). Mermaid themes, colors in themeVariables and click callbacks are ignored: the deck's design decides the colors and fonts. With syntax 'dot' it is one Graphviz DOT graph (graph or digraph), laid out in layers as Graphviz's dot engine does: rankdir, node shapes, edge styles, arrowheads, labels and subgraph cluster_* groups are drawn; colors, fonts, sizes and positions are the deck's; a graph whose layout attribute names another engine (neato, fdp, sfdp, circo, twopi, osage, patchwork) is not drawn. With syntax 'plantuml' it is one PlantUML diagram from @startuml (or @startmindmap, @startgantt) to its @end line: sequence, class, state, activity (the current syntax), use case, component and deployment diagrams, mind maps and gantt charts are drawn as the Mermaid family of the same kind; other PlantUML diagrams, the legacy activity syntax and the preprocessor are not drawn, and skinparam, themes and colors are ignored.",
-          "examples": ["flowchart LR\n  A[Idea] --> B[Prototype] --> C[Launch]", "mindmap\n  root((Strategy))\n    Growth\n    Efficiency\n    People", "digraph {\n  rankdir=LR\n  Idea -> Prototype -> Launch\n}", "@startuml\nAlice -> Bob : hello\n@enduml"]
+          "description": "The diagram source. With syntax 'mermaid' (the default) it is Mermaid 12.1 text whose first line names the diagram type (flowchart, sequenceDiagram, classDiagram, stateDiagram-v2, erDiagram, gantt, pie, mindmap, timeline, journey, quadrantChart, xychart, sankey, gitGraph, C4Context, block, architecture-beta, kanban, packet, radar-beta, treemap, venn-beta, ishikawa, requirementDiagram and the other built-in families; ZenUML is not supported). Four more families are OPF's own, not Mermaid diagrams, written with syntax 'mermaid' (or none). The first line is the family name alone: chord (rows source,target,value), circlepack (circle packing: quoted names, nested by indent, leaves with ': value'), arc (an optional 'nodes A, B, C' line, then rows source,target[,value]) and tilemap (rows label,column,row[,value] on a grid, shaded by value when values are given). Mermaid themes, colors in themeVariables and click callbacks are ignored: the deck's design decides the colors and fonts. With syntax 'dot' it is one Graphviz DOT graph (graph or digraph), laid out in layers as Graphviz's dot engine does: rankdir, node shapes, edge styles, arrowheads, labels and subgraph cluster_* groups are drawn; colors, fonts, sizes and positions are the deck's; a graph whose layout attribute names another engine (neato, fdp, sfdp, circo, twopi, osage, patchwork) is not drawn. With syntax 'plantuml' it is one PlantUML diagram from @startuml (or @startmindmap, @startgantt) to its @end line: sequence, class, state, activity (the current syntax), use case, component and deployment diagrams, mind maps and gantt charts are drawn as the Mermaid family of the same kind; other PlantUML diagrams, the legacy activity syntax and the preprocessor are not drawn, and skinparam, themes and colors are ignored.",
+          "examples": ["flowchart LR\n  A[Idea] --> B[Prototype] --> C[Launch]", "chord\nPlatform,Web,38\nPlatform,Mobile,24\nWeb,Mobile,16", "mindmap\n  root((Strategy))\n    Growth\n    Efficiency\n    People", "digraph {\n  rankdir=LR\n  Idea -> Prototype -> Launch\n}", "@startuml\nAlice -> Bob : hello\n@enduml"]
         },
         "syntax": {
           "type": "string",
@@ -4681,13 +4681,13 @@
       "type": "object",
       "additionalProperties": false,
       "anyOf": [{ "required": ["nodes"] }, { "required": ["links"] }],
-      "description": "Which nodes, links and sets a diagram emphasizes, and optionally in which colors. A highlighted node takes the highlight color as its fill and outline, a highlighted connector or flow band as its line or fill; every other node, connector, band and set takes the muted color. Node labels keep 4.5:1 on their fill (the slide's text color, else the scheme's light or dark text). Mermaid style and classDef fill and stroke colors give way to the highlight. Group boxes (subgraphs, clusters) and connector labels keep their colors. Empty lists highlight nothing: every part is muted. A name or link that matches nothing in the diagram highlights nothing and reports 'diagram-highlight-adapted' (a warning) at its entry.",
+      "description": "Which nodes, links and sets a diagram emphasizes, and optionally in which colors. A highlighted node takes the highlight color as its fill and outline, a highlighted connector or flow band as its line or fill; every other node, connector, band and set takes the muted color. Node labels keep 4.5:1 on their fill (the slide's text color, else the scheme's light or dark text). Mermaid style and classDef fill and stroke colors give way to the highlight. Group boxes (subgraphs, clusters) and connector labels keep their colors. A name or link that matches nothing in the diagram is a 'diagram-highlight-unknown-name' error at its entry; a link in a family without links (venn, circle packing, tile map) is a 'diagram-highlight-adapted' warning. Entries that match are still highlighted. Empty lists (for example { \"nodes\": [] }), or lists in which nothing matches, highlight nothing and mute nothing: the diagram is drawn as if highlight were absent.",
       "properties": {
         "nodes": {
           "type": "array",
           "items": { "type": "string", "minLength": 1 },
           "uniqueItems": true,
-          "description": "Nodes to highlight, each by its id (the Mermaid id, the DOT node name, the sankey node name, the venn set id, the chord group, circle, arc node or tile name) or by its label text as drawn (every node with that label). In a venn diagram these name sets; an overlap is not a set.",
+          "description": "Nodes to highlight, each by its id (the Mermaid id, the DOT node name, the sankey node name, the venn set id, the chord group, circle, arc node or tile name) or by its label text as drawn (every node with that label). An id wins over a label: a name that is a node's id highlights that node only, and labels are compared only when no id matches. In a venn diagram these name sets; an overlap is not a set.",
           "examples": [["Plan", "Ship"], ["Grid"]]
         },
         "links": {
@@ -4716,7 +4716,7 @@
         },
         "mutedColor": {
           "$ref": "#/$defs/ColorRef",
-          "description": "The color of every part that is not highlighted, drawn as written, alpha included. Absent, or a value that cannot be resolved: the scheme's own 'muted' named color when it sets one, else the muted default: what the diagram stands on mixed 30% of the way towards the text color (at least 1.6:1 against it), as chart.highlight draws it.",
+          "description": "The color of every part that is not highlighted, drawn as written, alpha included. Absent, or a value that cannot be resolved: the scheme's own 'muted' named color when it sets one, else a neutral: what the diagram stands on mixed 30% of the way towards the text color, and further where needed to keep 1.6:1 against what it stands on, as chart.highlight's is.",
           "examples": ["muted", "#C4C0BC"]
         }
       },
@@ -6939,7 +6939,7 @@
             "row",
             "column"
           ],
-          "description": "auto chooses a grid from available space and content; grid uses columns; row and column use one horizontal or vertical track."
+          "description": "auto chooses a grid from available space and content; grid uses columns; row and column use one horizontal or vertical track. A group drawn on a surface or a card stacks its blocks ('column') unless it writes mode, columns or weights."
         },
         "columns": {
           "type": "integer",
