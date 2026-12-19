@@ -128,3 +128,15 @@ test("a theme's and a layout record's design.footer take only the text fields, n
   assert.deepEqual(layoutErrors({ fontSize: 14 }), []);
   assert.deepEqual(layoutErrors({ end: { text: 'Zone' } }), ['/catalogs/house/layouts/plain/design/footer/end']);
 });
+
+test('a slide footer that names only text fields keeps the deck zones and restyles them; one that names a zone replaces them', () => {
+  const document = deck({}, [
+    { title: 'Moorings', items: ['East pier'], design: { footer: { caps: 'all', fontWeight: 600 } } },
+    { title: 'Tides', items: ['Neap'], design: { footer: { start: { text: 'Appendix' } } } },
+  ]);
+  assert.deepEqual(errors(document), []);
+  const styled = footerParts(document, 0).filter((part) => part.type === 'text').map((part) => part.text);
+  assert.ok(styled.some((text) => /harbor survey/i.test(text)), `deck zones kept: ${styled.join(' | ')}`);
+  const replaced = footerParts(document, 1).filter((part) => part.type === 'text').map((part) => part.text);
+  assert.deepEqual(replaced, ['Appendix']);
+});

@@ -846,7 +846,7 @@
             { "type": "string", "const": "none" },
             { "$ref": "#/$defs/HeaderFooter" }
           ],
-          "description": "Repeated header furniture rendered outside the main slide content: its zones (start, center, end) and the look of its text (fontSize, fontWeight, color, letterSpacing, caps; OPF 0.38). Use 'none' to suppress an inherited header. A slide's header replaces the deck's zones whole; the text fields are resolved one by one (see HeaderFooter).",
+          "description": "Repeated header furniture rendered outside the main slide content: its zones (start, center, end) and the look of its text (fontSize, fontWeight, color, letterSpacing, caps; OPF 0.38). Use 'none' to suppress an inherited header. A slide's header that names a zone (start, center, end) replaces the deck's zones whole; one that names only text fields keeps the deck's zones and restyles them. The text fields are resolved one by one (see HeaderFooter).",
           "examples": ["none", { "start": { "text": "{{slide.section}}" }, "end": { "image": "var:organization.logo.icon" } }]
         },
         "footer": {
@@ -854,11 +854,11 @@
             { "type": "string", "const": "none" },
             { "$ref": "#/$defs/HeaderFooter" }
           ],
-          "description": "Repeated footer furniture rendered outside the main slide content: its zones (start, center, end) and the look of its text (fontSize, fontWeight, color, letterSpacing, caps; OPF 0.38). Use 'none' to suppress an inherited footer. A slide's footer replaces the deck's zones whole; the text fields are resolved one by one (see HeaderFooter).",
+          "description": "Repeated footer furniture rendered outside the main slide content: its zones (start, center, end) and the look of its text (fontSize, fontWeight, color, letterSpacing, caps; OPF 0.38). Use 'none' to suppress an inherited footer. A slide's footer that names a zone (start, center, end) replaces the deck's zones whole; one that names only text fields keeps the deck's zones and restyles them. The text fields are resolved one by one (see HeaderFooter).",
           "examples": [
             "none",
             { "start": { "image": "var:organization.logo.icon" }, "center": { "text": "Confidential" }, "end": { "text": "{{slide.number}}" } },
-            { "fontSize": 9, "color": "textSecondary", "caps": "all", "letterSpacing": 0.08, "start": { "text": "Q4 Business Review" }, "end": { "text": "{{slide.number}}" } }
+            { "fontSize": 12, "color": "textSecondary", "caps": "all", "letterSpacing": 0.08, "start": { "text": "Q4 Business Review" }, "end": { "text": "{{slide.number}}" } }
           ]
         },
         "title": {
@@ -1594,7 +1594,7 @@
         },
         "format": {
           "type": "string",
-          "description": "Date display pattern, the same LDML-style tokens as header/footer dateFormat: yyyy, yy, MMMM, MMM, MM, M, dd, d, EEEE, EEE and quoted literals. The month and weekday names are those of the language where the date is drawn (the slide's declared language, else the deck's; English when none is declared or the table has no data for it); a month after a day token is in its form after a day, else its stand-alone form. Default: the language's long date pattern ('d. MMMM yyyy' in German), 'MMMM d, yyyy' for US English and a deck with no language.",
+          "description": "Date display pattern, the same tokens as a header or footer zone's date.format: yyyy, yy, MMMM, MMM, MM, M, dd, d, EEEE, EEE and quoted literals. The month and weekday names are those of the language where the date is drawn (the slide's declared language, else the deck's; English when none is declared or the table has no data for it); a month after a day token is in its form after a day, else its stand-alone form. Default: the language's long date pattern ('d. MMMM yyyy' in German), 'MMMM d, yyyy' for US English and a deck with no language.",
           "examples": [
             "MMMM d, yyyy",
             "dd MMM yyyy",
@@ -2056,7 +2056,7 @@
           "description": "Grayscale or duotone treatment of the picture's pixels, as on an image block: recolor and opacity apply to the pixels, then the overlay is drawn above."
         },
         "overlay": {
-          "description": "Scrim over the whole picture or a band along one edge (edge, size), beneath furniture and content, for example to keep a title readable over a busy photo. Without an overlay, core draws an automatic scrim in the slide's background color behind text that sits on the picture, at the lowest opacity that keeps it at 4.5:1 over any picture (a gradient from the edge the text is near, or a band across it). An overlay of the author's replaces the automatic scrim, and false turns it off.",
+          "description": "Scrim over the whole picture or a band along one edge (edge, size), beneath furniture and content, for example to keep a title readable over a busy photo. Without an overlay, core draws an automatic scrim in the slide's background color behind text that sits on the picture, at the lowest opacity that keeps it at 4.5:1 over any picture (a gradient from the edge the text is near, or a band across it). An overlay of the author's replaces the automatic scrim, and \"none\" turns it off.",
           "oneOf": [
             { "$ref": "#/$defs/Overlay" },
             { "const": "none", "description": "No overlay and no automatic scrim: the picture shows as it is behind the text." }
@@ -3625,7 +3625,7 @@
       "description": "An option of shape blocks only (fill, style, rotate, flip, the text frame, accessibility, link and the six effects): the block must be a shape block, which is a 'shape' with no 'image', or a 'path'.",
       "anyOf": [{ "required": ["shape"], "not": { "required": ["image"] } }, { "required": ["path"] }]
     },
-    "IconChipBlockOption": {
+    "IconLookBlockOption": {
       "description": "An icon with no name (the look of the icons inside the block) belongs to a block with icons: the block holds `items`, `bullets`, a `metric` or `blocks` (a group).",
       "anyOf": [{ "required": ["items"] }, { "required": ["bullets"] }, { "required": ["metric"] }, { "required": ["blocks"] }]
     },
@@ -4231,7 +4231,7 @@
         },
         {
           "if": { "required": ["icon"], "properties": { "icon": { "type": "object", "not": { "required": ["name"] } } } },
-          "then": { "$ref": "#/$defs/IconChipBlockOption" }
+          "then": { "$ref": "#/$defs/IconLookBlockOption" }
         },
         {
           "if": {
@@ -5382,7 +5382,7 @@
         }
       },
       "examples": [
-        { "fontSize": 9, "color": "textSecondary", "caps": "all", "letterSpacing": 0.08 },
+        { "fontSize": 12, "color": "textSecondary", "caps": "all", "letterSpacing": 0.08 },
         { "fontWeight": 700 }
       ]
     },
@@ -5629,7 +5629,7 @@
             { "type": "string", "enum": ["none", "all", "highlighted"] },
             { "$ref": "#/$defs/ChartDataLabels" }
           ],
-          "description": "Optional data labels. \"all\" shows value labels on every mark at each type's default position, \"highlighted\" on the highlighted marks only (the same as { marks: \"highlighted\" }) and \"none\" shows none. Absent leaves it to the engines: no labels, except on a small chart, which labels its values in place of its value axis, the direct labels of line, pie and doughnut charts, and the labels the funnel, treemap and sunburst constructs draw by default. Use the object form for the label content, position and separator, and for labels on the highlighted marks only ('marks')."
+          "description": "Optional data labels. \"all\" shows value labels on every mark at each type's default position (the same as { marks: \"all\" }), \"highlighted\" on the highlighted marks only (the same as { marks: \"highlighted\" }) and \"none\" shows none. Absent leaves it to the engines: no labels, except on a small chart, which labels its values in place of its value axis, the direct labels of line, pie and doughnut charts, and the labels the funnel, treemap and sunburst constructs draw by default. Use the object form for the label content, position and separator, and for labels on the highlighted marks only ('marks')."
         },
         "alt": {
           "type": "string",
@@ -6729,7 +6729,7 @@
         { "$ref": "#/$defs/IconReference" },
         { "$ref": "#/$defs/IconStyle" }
       ],
-      "examples": ["lucide:rocket", { "chip": { "shape": "none" }, "size": 56 }]
+      "examples": ["lucide:rocket", { "chip": "none", "size": 56 }]
     },
     "NamedIcon": {
       "description": "The icon of a list entry or a metric (OPF 0.38): an IconReference, or an IconStyle with its `name`.",
@@ -6790,7 +6790,7 @@
           "properties": {
             "name": { "$ref": "#/$defs/MarkReference" },
             "color": { "$ref": "#/$defs/IconStyle/properties/color" },
-            "size": { "$ref": "#/$defs/IconStyle/properties/size" },
+            "size": { "type": "number", "minimum": 8, "maximum": 400, "description": "The mark's height in reference pixels at a 720-pixel short edge, or the side of its chip. Default 48." },
             "chip": { "$ref": "#/$defs/IconStyle/properties/chip" }
           }
         }

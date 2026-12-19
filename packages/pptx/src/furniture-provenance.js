@@ -92,7 +92,9 @@ function unchangedStaticDate(marker, format, ordered, paragraphs) {
 export function furnitureManifest(presentation, slide, layout, slideIndex, staticDates = new Map(), natives = new Map(), authored) {
   const definitions = {}, formats = {}, templates = {}, images = {}, styles = {};
   for (const kind of kinds) {
-    const local = slide.design?.[kind] !== undefined;
+    // FR-18: a slide's header or footer draws its own zones only when it names one (or is "none"); a style-only object keeps the deck's.
+    const own = slide.design?.[kind];
+    const local = own === 'none' || (own !== null && typeof own === 'object' && !Array.isArray(own) && ['start', 'center', 'end'].some(zone => own[zone] !== undefined));
     const source = local ? slide.design[kind] : presentation.design?.[kind];
     if (source === undefined) continue;
     const value = source === 'none' ? 'none' : {};

@@ -503,7 +503,7 @@ _No named properties._
 | `label` | no | `string` | Optional short human label for forms and fill panels. |
 | `description` | no | `string` | Optional prose describing what the variable is for, surfaced by pickers, fill forms and agents. |
 | `example` | no | `string` | Illustrative ISO date shown in fill forms and used when a template is previewed with examples. Never written to output. |
-| `format` | no | `string` | Date display pattern, the same LDML-style tokens as header/footer dateFormat: yyyy, yy, MMMM, MMM, MM, M, dd, d, EEEE, EEE and quoted literals. The month and weekday names are those of the language where the date is d... |
+| `format` | no | `string` | Date display pattern, the same tokens as a header or footer zone's date.format: yyyy, yy, MMMM, MMM, MM, M, dd, d, EEEE, EEE and quoted literals. The month and weekday names are those of the language where the date is... |
 | `translations` | no | `object` | How the date is written in other languages, keyed by language tag, each entry a 'format': the date is the same in every language, its pattern is not. Where the variable is drawn, the slide's declared language (else th... |
 
 
@@ -1223,7 +1223,7 @@ _No named properties._
 _No named properties._
 
 
-### IconChipBlockOption
+### IconLookBlockOption
 
 - Type: `anyOf:schema / schema / schema / schema`
 - Required fields: none
@@ -1745,7 +1745,7 @@ _No named properties._
 | `bands` | no | `array<ref:ChartBand>` | Ranges of the value axis shaded behind the data, in increasing order: each band runs from the previous band's 'to' (the first from the axis minimum) to its own 'to'. Colors come from the scheme's neutrals, darkest fir... |
 | `axisTitles` | no | `ref:ChartAxisTitles` | Optional axis titles. Absent keeps today's untitled axes. Supported on the chart types that have a category/value (or X/Y) axis pair (column, bar, line, area, stock, the XY charts scatter, scatter-straight-lines, scat... |
 | `legend` | no | `enum:none \| top \| bottom \| left \| right` | Optional legend position. 'none' hides the legend. Absent leaves it to the engines: a line chart of two to four series names its series at the line ends and a pie or one-series doughnut names its slices, with no legen... |
-| `dataLabels` | no | `oneOf:enum:none \| all \| highlighted / ref:ChartDataLabels` | Optional data labels. "all" shows value labels on every mark at each type's default position, "highlighted" on the highlighted marks only (the same as { marks: "highlighted" }) and "none" shows none. Absent leaves it... |
+| `dataLabels` | no | `oneOf:enum:none \| all \| highlighted / ref:ChartDataLabels` | Optional data labels. "all" shows value labels on every mark at each type's default position (the same as { marks: "all" }), "highlighted" on the highlighted marks only (the same as { marks: "highlighted" }) and "none... |
 | `alt` | no | `string` | Text alternative for the chart: what the data shows (the point and the key numbers), not 'a chart' or 'bar chart'. The preview exposes it as the chart's accessible name (role img with aria-label) and the PowerPoint ex... |
 | `colors` | no | `array<ref:ColorRef>` | Optional series colors, by position: entry i replaces palette color i, the color of series i (the i-th plotted value column), of slice or category i on a pie, doughnut, treemap or funnel chart, of top-level branch i o... |
 | `colorBy` | no | `enum:series \| category` | What one color stands for. 'series' (the default for every type that has series): each series takes one color, every mark of it alike. 'category': a column or bar chart of one series colors each category's bar with it... |

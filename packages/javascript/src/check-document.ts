@@ -737,7 +737,7 @@ function collapseAuthoringShapes(document: unknown, findings: Finding[]): void {
 	// The raw copy is a missing kind key at the block ('image', 'shape' or 'path', a captionable payload, FR-12's list, metric or group of a
 	// `chip`, or a block that takes 'align'), or the `not` of "a shape with
 	// no image". After the union errors are reduced nothing in a finding names the definition it came from, so the wording is the test.
-	// OPF 0.38: an `icon` with no name on another block fails the `then` of its `if` (IconChipBlockOption), so the `if` half goes too.
+	// OPF 0.38: an `icon` with no name on another block fails the `then` of its `if` (IconLookBlockOption), so the `if` half goes too.
 	const optionDefinition = (entry: Finding): boolean => entry.validation?.keyword === 'if' || (entry.validation?.keyword === 'required' && /^must have required property '(?:image|shape|path|chart|table|video|embed|diagram|items|bullets|text|metric|quote|blocks)'/.test(entry.message)) || (entry.validation?.keyword === 'not' && entry.message === 'must NOT be valid') || ((entry.validation?.keyword === 'anyOf' || entry.validation?.keyword === 'oneOf') && /must match a schema in anyOf|must match exactly one schema/.test(entry.message));
 	for (let index = findings.length - 1; index >= 0; index--) {
 		const entry = findings[index];

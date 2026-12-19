@@ -1947,10 +1947,11 @@ export function layoutFurniture(input: unknown, options: ComposeSlideOptions = {
   const edge=Math.min(insets.top,width*.25)/2,footEdge=Math.min(insets.bottom,width*.25)/2;
   const error=(path:string,message:string,code:LayoutDiagnostic['code']='text-overflow')=>diagnostics.push({code,path,message});
   // FR-18: the text fields of design.header and design.footer, each resolved on its own (slide, layout record, deck, theme); the zones that
-  // draw are the slide's header or footer, else the deck's.
+  // draw are the slide's header or footer when it names a zone (start, center, end) or is "none", else the deck's, so a slide that only
+  // restyles its footer keeps the deck's zones.
   const looks=resolveDesignHints({slide,layout:options.layout,theme:{design:options.themeDesign},presentation:options.presentation,slideIndex:options.slideIndex});
   for(const kind of ['header','footer'] as const){
-    const local=record(slide.design)[kind]!==undefined,value=local?record(slide.design)[kind]:options.presentation?.design?.[kind];
+    const own=record(slide.design)[kind],local=own==='none'||(own!==null&&typeof own==='object'&&!Array.isArray(own)&&['start','center','end'].some(zone=>(own as Record<string,unknown>)[zone]!==undefined)),value=local?own:options.presentation?.design?.[kind];
     if(value===undefined||value==='none')continue;
     // FR-18: design.footer.fontSize (points, 4/3 reference pixels each) replaces the 13 px default; either is raised to the readability floor.
     const look=looks[kind],size=look?.fontSize!==undefined?gridFontSize(look.fontSize*4/3*scale,minimum):defaultSize;

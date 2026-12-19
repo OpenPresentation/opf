@@ -137,6 +137,8 @@ These break a rule on purpose. Do not copy them, and do not "fix" them without a
 | `minFontSizePx`, `maxFontSizePx` | 4.1 | Marked by the suffix (4.7) |
 | `TextRun.color` accepts any string | 5.1 | Imported decks stay valid; validation warns |
 | `padding` and `gap`: shares in `composition`, px elsewhere | 3 | 4.5 |
+| A layout record's `type: "titleOnly"` | 3.4 | PowerPoint's layout type name, as `title` and `section` are; the owner's pick (2026-12-19) |
+| `design.titleSlide` | 1.3 | A kind of slide, not a setting of the title; the owner's pick (2026-12-19) |
 | A title or subtitle `rule` written in a layout record ranks last, after the theme's (2026-12-18) | 6.2 | The owner's FR-18 pick: any rule of the author (the slide's, the deck's, the theme's, `design.titleSlide`'s title or subtitle rule, or `"none"`) replaces a layout's cover bar. Every other key, an opening title's size and color included, keeps the one order |
 
 ## Checklist for a schema review
