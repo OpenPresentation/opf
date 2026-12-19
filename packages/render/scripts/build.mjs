@@ -21,3 +21,6 @@ for (const name of ["measure-pictures.js","measure-pictures-node.js"]) await cop
 
 // SH-03: the shape effects (SVG filters), kept on their own line so other work on the lists above does not collide.
 for (const name of ["effects.js"]) await copyFile(new URL(`src/${name}`,root),new URL(name,dist));
+
+// The one-file browser build (`dist/opf-render.min.js`, the global `OPFRender`): scripts/build-standalone.mjs. It bundles core, so core is built first.
+await (await import("./build-standalone.mjs")).buildStandalone();
