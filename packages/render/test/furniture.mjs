@@ -31,7 +31,8 @@ for(const measured of [false,true])for(const floor of [16,32])for(const [width,h
  {const [picture,label]=geometry.furniture.parts.filter(part=>part.kind==='header'&&part.zone==='start');assert.deepEqual([picture.type,label.type],['image','text'],'image, then text');assert.ok(Math.abs(label.box.x-(picture.box.x+picture.box.width+FURNITURE_GAP*Math.min(width,height)/720))<.01,'text beside the image after the furniture gap');}
  for(const match of svg.matchAll(/<text\b([^>]*)data-opf-path="design\.(header|footer)\.[^"]+"([^>]*)>/g))assert.ok(Number(/font-size="([^"]+)"/.exec(match[0])[1])>=floor);
  const disabled=structuredClone(deck);disabled.slides[0].design={header:'none',footer:'none'};const plain=toSvg(disabled, 1,config);assert.ok(!plain.includes('data-opf-furniture-field'));
- const empty=structuredClone(deck);empty.slides[0].design={header:{},footer:{}};assert.ok(!toSvg(empty, 1,config).includes('data-opf-furniture-field'));
+ // 0.38.0: a slide header or footer that names no zone keeps the deck's zones (only "none" hides them), so an empty object changes nothing.
+ const empty=structuredClone(deck);empty.slides[0].design={header:{},footer:{}};assert.equal(toSvg(empty, 1,config),svg);
  // A word wider than its share beside a wide logo either fits whole or is core's text-overflow at the part (which the
  // renderer refuses under overflow: 'error'); it is never broken across lines.
  const long=structuredClone(deck);long.design.header.start={image:{src:wideLogo,alt:'Wide logo'},text:'Confidentiality'};long.slides[0].composition.overflow='warn';

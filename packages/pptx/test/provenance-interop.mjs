@@ -84,11 +84,11 @@ try {
   const tagValue = part => JSON.parse(Buffer.from(dec.decode(entries[part]).match(/\bval="([^"]+)"/)[1], 'hex').toString('utf8'));
   const document = tagValue('ppt/tags/opfDocument.xml'), slide = tagValue('ppt/tags/opfSlide1.xml');
   assert.deepEqual(Object.keys(document.supplement), ['design', 'metadata'], 'new document keys live under supplement');
-  // design.logo is a logo reference or false (RR-71); the logo itself is the organization's.
+  // design.logo is a logo reference or "none" (RR-71; "none" since 0.38); the logo itself is the organization's.
   assert.deepEqual(Object.keys(document.supplement.design), ['logo']); assert.equal(document.supplement.design.logo, 'var:organization.acme.logo', 'the deck logo reference is stored');
   assert.deepEqual(Object.keys(document.supplement.metadata).sort(), ['extensions', 'filename']);
   assert.equal(document.design.logo, undefined); assert.equal(document.metadata.filename, undefined);
-  assert.deepEqual(Object.keys(slide.supplement), ['design']); assert.equal(slide.supplement.design.logo, false, 'the slide logo is stored'); assert.equal(slide.design?.logo, undefined, 'the slide logo is not in the plain design (the slide has no other design key)');
+  assert.deepEqual(Object.keys(slide.supplement), ['design']); assert.equal(slide.supplement.design.logo, 'none', 'the slide logo is stored'); assert.equal(slide.design?.logo, undefined, 'the slide logo is not in the plain design (the slide has no other design key)');
 
   // The published importer keeps known provenance; v2 cover has no v1 alias and is reported once.
   const issues = [];
@@ -109,7 +109,7 @@ try {
   const current = await fromPptx(bytes);
   assert.equal(current.slides[0].layout,'cover','current importer restores the v2 layout identity');
   assert.equal(current.filename, 'interop-deck'); assert.deepEqual(current.extensions, {'x-vendor': {a: 1}});
-  assert.equal(current.design.logo, 'var:organization.acme.logo'); assert.equal(current.slides[0].design.logo, false);
+  assert.equal(current.design.logo, 'var:organization.acme.logo'); assert.equal(current.slides[0].design.logo, 'none');
   assert.deepEqual(current.organization, {id: 'acme', name: 'Acme', logo: png});
   assert.deepEqual(current.slides.map(item => item.section), ['Intro', 'Intro']);
   assert.equal(current.slides[1].blocks[0].type, 'group');

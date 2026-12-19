@@ -227,7 +227,7 @@ try {
   await field(design, 'Applies to').selectOption('slide');
   await field(design, 'Zone').selectOption('end');
   await step('slide-scope footer keeps the deck zones', () => field(design, 'Insert value').selectOption('slide.number'), current => current.slides[1].design?.footer?.center?.text === 'Confidential' && current.slides[1].design.footer.end?.text === '{{slide.number}}' && current.design.footer.end === undefined);
-  await step('hide the footer on one slide', () => design.getByLabel('Hide it').check(), current => current.slides[1].design?.footer === false && current.design.footer.center.text === 'Confidential');
+  await step('hide the footer on one slide', () => design.getByLabel('Hide it').check(), current => current.slides[1].design?.footer === 'none' && current.design.footer.center.text === 'Confidential');
   await field(design, 'Applies to').selectOption('deck');
   await button('Undo').click();
   await waitDoc(current => current.design.footer === undefined, 'deck footer removed again');
@@ -280,7 +280,7 @@ try {
   assert.equal(await field(design, 'Logo for covers, sections and bullets').inputValue(), '', 'the primary organization is the default');
   await step('logo: a specific organization', () => field(design, 'Logo for covers, sections and bullets').selectOption('acme'), current => current.design.logo === 'var:organization.acme.logo');
   await step('logo: a shape of the primary organization', () => field(design, 'Shape to draw').selectOption('icon'), current => current.design.logo === 'var:organization.logo.icon');
-  await step('logo: none', () => field(design, 'Logo for covers, sections and bullets').selectOption('none'), current => current.design.logo === false);
+  await step('logo: none', () => field(design, 'Logo for covers, sections and bullets').selectOption('none'), current => current.design.logo === 'none');
   assert.equal(await field(design, 'Watermark opacity').isDisabled(), true, 'the opacity waits for a watermark image');
   await step('watermark', async () => { const input = field(design, 'Watermark source'); await input.fill('asset:mark'); await input.press('Enter'); }, current => current.design.watermark === 'asset:mark', { preview: true });
   await field(design, 'Watermark source').fill('asset:mark');
@@ -412,7 +412,7 @@ try {
   await step('table banded rows', () => selection.getByLabel('Banded rows').check(), current => current.slides[2].blocks[1].table.rows[1][0].style?.fill === 'surfaceAlt', { preview: true });
   await step('table borders', () => selection.getByLabel(label('Borders')).selectOption('none'), current => current.slides[2].blocks[1].table.rows[0][0].style?.borders?.top?.width === 0, { preview: true });
   await selection.getByLabel(label('Borders')).selectOption('grid');
-  await waitDoc(current => current.slides[2].blocks[1].table.rows[0][0].style?.borders?.left?.width === 1, 'grid borders');
+  await waitDoc(current => current.slides[2].blocks[1].table.rows[0][0].style?.borders?.start?.width === 1, 'grid borders');
   await settle();
   await step('table style reset', () => selection.getByRole('button', { name: 'Reset table style' }).click(), current => !JSON.stringify(current.slides[2].blocks[1].table).includes('style'), { preview: true });
   await button('Undo').click();
@@ -631,7 +631,7 @@ try {
     assert.equal(await pick.inputValue(), 'beta', 'a slide shows the presentation setting it inherits');
     assert.ok((await pick.locator('option').allTextContents()).includes("Primary organization (instead of the presentation's setting)"), 'a slide can name the primary organization over the presentation setting');
     await step('slide logo: the primary organization over the presentation setting', () => pick.selectOption('primary'), current => current.slides[0].design?.logo === 'var:organization.logo' && current.design.logo === 'var:organization.beta.logo');
-    await step('slide logo: none', () => pick.selectOption('none'), current => current.slides[0].design?.logo === false && current.design.logo === 'var:organization.beta.logo');
+    await step('slide logo: none', () => pick.selectOption('none'), current => current.slides[0].design?.logo === 'none' && current.design.logo === 'var:organization.beta.logo');
     await field(design, 'Applies to').selectOption('deck');
     await button('Undo').click();
     await waitDoc(current => current.design.logo === undefined, 'the deck logo undone');
