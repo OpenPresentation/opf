@@ -14,7 +14,10 @@ import { BIN, CLI, connect, failure } from "./helpers/mcp-client.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../../..");
 const examples = path.join(root, "examples");
-const cli = (args, input) => spawnSync(process.execPath, [CLI, ...args], { encoding: "utf8", input, timeout: 120000, maxBuffer: 256 * 1024 * 1024 });
+const cli = (args, input, timeout = 120000) => spawnSync(process.execPath, [CLI, ...args], { encoding: "utf8", input, timeout, maxBuffer: 256 * 1024 * 1024 });
+// `opf validate examples/` checks every example deck in one process: about 45 s on a developer machine, and past 120 s on the
+// slowest leg (Node 22 in the nightly and release gate, run 50413249863), where a killed process left empty stdout behind.
+const VALIDATE_ALL_TIMEOUT = 360000;
 
 const deckFiles = (directory) =>
 	readdirSync(directory, { withFileTypes: true })
@@ -53,7 +56,9 @@ describe("opf-mcp", () => {
 		test("gives the findings of opf validate for every deck in examples/", async () => {
 			const files = deckFiles(examples);
 			assert.ok(files.length >= 100, `${files.length} example decks`);
-			const run = cli(["validate", examples, "--fail-on", "warning"]);
+			const run = cli(["validate", examples, "--fail-on", "warning"], undefined, VALIDATE_ALL_TIMEOUT);
+			assert.ifError(run.error);
+			assert.equal(run.signal, null, `opf validate ended by ${run.signal}`);
 			const reports = JSON.parse(run.stdout).files;
 			assert.equal(reports.length, files.length);
 			for (const report of reports) {
