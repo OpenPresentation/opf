@@ -169,6 +169,7 @@ export const CASES = [
 	{ name: 'chart-mapping-adapted', rule: 'opf/chart-mapping-adapted', input: deck([{ title: 'T', chart: { type: 'column', data: { columns: ['Quarter', 'Revenue', 'Costs'], rows: [['Q1', 1, 2]] }, mapping: { category: 'Quarter', x: 'Costs', series: ['Quarter', 'Revenue'] } } }]) },
 	{ name: 'run-weight-bold', rule: 'opf/run-weight-bold', input: deck([{ title: 'T', text: [{ text: 'Up 12%', fontWeight: 300, bold: true }] }]) },
 	{ name: 'text-option-ignored', rule: 'opf/text-option-ignored', input: deck([{ title: 'T', design: { tag: { caps: 'none' } } }]) },
+	{ name: 'header-footer-size-raised', rule: 'opf/header-footer-size-raised', input: deck([{ title: 'T' }], { design: { footer: { fontSize: 9, end: { text: '{{slide.number}}' } } } }) },
 	{ name: 'tag-size-raised', rule: 'opf/tag-size-raised', input: deck([{ tag: 'Update', title: 'T' }], { design: { tag: { fontSize: 9 } } }) },
 	{ name: 'embed-credentials', rule: 'opf/embed-credentials', input: deck([{ title: 'T', embed: 'https://app.example.com/dashboards/revenue?api_key=abc123' }]) },
 	{ name: 'chart-bands-order', rule: 'opf/chart-bands-order', input: deck([{ title: 'T', chart: { type: 'column', data: { columns: ['Quarter', 'Revenue'], rows: [['Q1', 1]] }, bands: [{ to: 20 }, { to: 10 }] } }]) },

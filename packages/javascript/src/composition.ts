@@ -1789,8 +1789,17 @@ export interface FurniturePartBase {
   alignment: 'left' | 'center' | 'right';
 }
 export interface FurnitureTextPart extends FurniturePartBase {
+  /**
+   * `style` carries the header's or footer's resolved text fields (FR-18: design.header, design.footer): the weight (requestedWeight),
+   * the capitals and the letter spacing; its size is `fit.fontSize`.
+   */
   type: 'text'; text: string; style: TextStyle;
   requestedFontSize: number; minFontSizePx: number; fit: SourceTextFit;
+  /**
+   * FR-18: the author's color of the header or footer text (design.header.color, design.footer.color resolved per field), a ColorRef the
+   * engines resolve against the slide's scheme. Absent: the slide's muted text color.
+   */
+  color?: unknown;
   /**
    * Live values inside `text`: every substituted `{{slide.number}}` of a `text` part (type
    * `slideNumber`), and a whole current (`date: true`) date (type `date`), as half-open UTF-16
@@ -1914,7 +1923,7 @@ export function layoutFurniture(input: unknown, options: ComposeSlideOptions = {
   // did not contain actual Linux SVG paint for Roboto's rasterized `t`; reserve two
   // in the shared geometry so SVG and PPTX consume the same accepted clearance.
   // Explicit host padding (including zero) remains authoritative.
-  const minimum=snapFontSizeUp((settings.minFontSizePx??16)*scale),size=gridFontSize(13*scale,minimum),padding=(options.textRasterPadding??2)*scale;
+  const minimum=snapFontSizeUp((settings.minFontSizePx??16)*scale),defaultSize=gridFontSize(13*scale,minimum),padding=(options.textRasterPadding??2)*scale;
   if(![width,height,scale,minimum,padding].every(Number.isFinite)||width<=0||height<=0||minimum<=0||padding<0)throw new RangeError('Furniture requires finite positive dimensions and nonnegative raster padding.');
   const number=options.slideNumber??(options.slideIndex??0)+1;
   if(!Number.isSafeInteger(number)||number<1)throw new RangeError('Displayed slide number must be a positive safe integer.');
@@ -1932,9 +1941,14 @@ export function layoutFurniture(input: unknown, options: ComposeSlideOptions = {
   const insets=compositionInsets(settings.padding,Math.min(width,height),.08,furnitureRtl);
   const edge=Math.min(insets.top,width*.25)/2,footEdge=Math.min(insets.bottom,width*.25)/2;
   const error=(path:string,message:string,code:LayoutDiagnostic['code']='text-overflow')=>diagnostics.push({code,path,message});
+  // FR-18: the text fields of design.header and design.footer, each resolved on its own (slide, layout record, deck, theme); the zones that
+  // draw are the slide's header or footer, else the deck's.
+  const looks=resolveDesignHints({slide,layout:options.layout,theme:{design:options.themeDesign},presentation:options.presentation,slideIndex:options.slideIndex});
   for(const kind of ['header','footer'] as const){
     const local=record(slide.design)[kind]!==undefined,value=local?record(slide.design)[kind]:options.presentation?.design?.[kind];
     if(value===undefined||value===false)continue;
+    // FR-18: design.footer.fontSize (points, 4/3 reference pixels each) replaces the 13 px default; either is raised to the readability floor.
+    const look=looks[kind],size=look?.fontSize!==undefined?gridFontSize(look.fontSize*4/3*scale,minimum):defaultSize;
     const root=local?`${sourceRoot}.design.${kind}`:`design.${kind}`;
     if(!value||typeof value!=='object'||Array.isArray(value))throw new TypeError('Header/footer content must be an object or false.');
     configured=true;
@@ -1971,7 +1985,9 @@ export function layoutFurniture(input: unknown, options: ComposeSlideOptions = {
         if(text===undefined)return;
         if(typeof text!=='string')throw new TypeError(`Furniture field ${path}.${field} requires string content.`);
         const partPath=`${path}.${field}`;
-        pending.push({type:'text',field,text,generated,sourcePath:sourcePath??(!generated?partPath:undefined),extras,partPath,style:resolveTextStyle({fontFamily,fontWeight:400,italic:false,path:partPath},options.textMeasurement)});
+        // FR-18: the weight, capitals and letter spacing of design.footer (design.header), the letter spacing dropped over a joining script as a run's is.
+        const typography=headingTypography(look as TitleStyle|undefined,letterSpacingDropped(text)),base:TextStyle={fontFamily,fontWeight:400,italic:false,path:partPath};
+        pending.push({type:'text',field,text,generated,sourcePath:sourcePath??(!generated?partPath:undefined),extras,partPath,style:resolveTextStyle(typography?withTypography(base,typography):base,options.textMeasurement)});
       };
       // An image part is as wide as its own aspect ratio makes it at the band height (a square when the source's
       // dimensions are not readable), capped at the zone. Consumers fit the image inside this box.
@@ -2060,7 +2076,7 @@ export function layoutFurniture(input: unknown, options: ComposeSlideOptions = {
         if(accepted.overflow)error(part.partPath,'Repeated text exceeds its zone at the selected readability floor; change the furniture or slide design.');
         // Beside other parts a word wider than its share would be split mid-word: that is overflow too, never a silent break.
         else if(pending.length>1&&breaksInsideWord(part.text,fit))error(part.partPath,'A word of this repeated text is wider than its share of the zone row at the selected readability floor and would break inside the word; shorten the text, move a part to another zone, or widen the canvas.');
-        return {type:'text',kind,zone,field:part.field,path:part.partPath,...(part.sourcePath!==undefined?{sourcePath:part.sourcePath}:{}),generated:part.generated,text:part.text,style:part.style,requestedFontSize:size,minFontSizePx:minimum,box,alignment:side,fit:accepted,...(part.extras.fields?.length?{fields:part.extras.fields}:{}),...(part.extras.links?.length?{links:part.extras.links}:{})};
+        return {type:'text',kind,zone,field:part.field,path:part.partPath,...(part.sourcePath!==undefined?{sourcePath:part.sourcePath}:{}),generated:part.generated,text:part.text,style:part.style,requestedFontSize:size,minFontSizePx:minimum,box,alignment:side,fit:accepted,...(look?.color!==undefined?{color:look.color}:{}),...(part.extras.fields?.length?{fields:part.extras.fields}:{}),...(part.extras.links?.length?{links:part.extras.links}:{})};
       });
       zones.push(zoneParts);
     }

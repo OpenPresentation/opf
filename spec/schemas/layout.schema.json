@@ -502,6 +502,14 @@
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TagStyle",
           "description": "As design.tag of a deck: the look of the slide tag on slides using this layout (fontSize, fontWeight, color, letterSpacing, caps, chip), each field on its own."
         },
+        "header": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/HeaderFooterStyle",
+          "description": "The look of the header text on slides using this layout (fontSize, fontWeight, color, letterSpacing, caps), each field on its own, below the slide's design.header and above the deck's and the theme's. Only the text look: the zones are the deck's or the slide's."
+        },
+        "footer": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/HeaderFooterStyle",
+          "description": "The look of the footer text on slides using this layout (fontSize, fontWeight, color, letterSpacing, caps), each field on its own, below the slide's design.footer and above the deck's and the theme's. Only the text look: the zones are the deck's or the slide's."
+        },
         "variant": {
           "oneOf": [
             {

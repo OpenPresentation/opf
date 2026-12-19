@@ -88,6 +88,11 @@ export type SubtitleStyle = Omit<TitleStyle, 'position'>;
 /** OPF 0.38: the chip behind the slide tag (design.tag.chip), as the document gives it; the engines resolve its colors. */
 export interface TagChip { shape?: string; fill?: unknown; color?: unknown }
 export interface TagStyle extends TextLook { fontSize?: number; chip?: TagChip }
+/**
+ * OPF 0.38 (FR-18): the look of header or footer text (design.header, design.footer; a layout record's and a theme's design.header and
+ * design.footer hold only these fields): one style for every zone, the slide number and the date inside a zone included.
+ */
+export interface HeaderFooterStyle extends TextLook { fontSize?: number }
 
 /** The fields of design.title. */
 export const TITLE_STYLE_KEYS = ['fontSize', 'fontWeight', 'color', 'letterSpacing', 'caps', 'align', 'position', 'rule'] as const;
@@ -95,11 +100,14 @@ export const TITLE_STYLE_KEYS = ['fontSize', 'fontWeight', 'color', 'letterSpaci
 export const SUBTITLE_STYLE_KEYS = ['fontSize', 'fontWeight', 'color', 'letterSpacing', 'caps', 'align', 'rule'] as const;
 /** FR-13: the fields of design.tag. */
 export const TAG_STYLE_KEYS = ['fontSize', 'fontWeight', 'color', 'letterSpacing', 'caps', 'chip'] as const;
+/** OPF 0.38 (FR-18): the text fields of design.header and design.footer (HeaderFooterStyle); the zones beside them are not style fields. */
+export const HEADER_FOOTER_STYLE_KEYS = ['fontSize', 'fontWeight', 'color', 'letterSpacing', 'caps'] as const;
 /**
  * The style objects of a design, each resolved per field: the slide, the layout record, the deck, the theme. `opener.title` and
- * `opener.subtitle` are design.opener's two objects, read only on an opener.
+ * `opener.subtitle` are design.opener's two objects, read only on an opener. `header` and `footer` (FR-18) are the text fields of design.header and
+ * design.footer, which sit beside its zones; a `false` header or footer sets none.
  */
-export const STYLE_OBJECTS = ['title', 'subtitle', 'tag', 'opener.title', 'opener.subtitle'] as const;
+export const STYLE_OBJECTS = ['title', 'subtitle', 'tag', 'opener.title', 'opener.subtitle', 'header', 'footer'] as const;
 export type StyleObject = typeof STYLE_OBJECTS[number];
 /**
  * OPF 0.38: the fields of design.title and design.subtitle that never reach an opener. On an opener design.opener.title.fontSize (and
@@ -145,12 +153,18 @@ export interface DesignHints {
    * default applies (EYEBROW_TAG_SIZE, weight 700, the primary, capitals tracked EYEBROW_LETTER_SPACING where the script has case).
    */
   tag?: TagStyle;
+  /**
+   * OPF 0.38 (FR-18): the look of the header and the footer text (design.header, design.footer: fontSize, fontWeight, color, letterSpacing,
+   * caps), each field resolved on its own. Absent when no level sets any field, so the engine default applies (layoutFurniture).
+   */
+  header?: HeaderFooterStyle;
+  footer?: HeaderFooterStyle;
   /** OPF 0.38: whether the slide is an opener (its layout record says `opener: true`), so design.opener styles its title and subtitle. */
   opener?: boolean;
 }
 
 /** A style field's name in `sources` and `paths`: `title.align`, `subtitle.fontSize`, `tag.color`. */
-export type StyleField = `${'title' | 'subtitle' | 'tag'}.${string}`;
+export type StyleField = `${'title' | 'subtitle' | 'tag' | 'header' | 'footer'}.${string}`;
 /** The types of a list marker (design.listBullet). */
 export const LIST_BULLET_TYPES = ['character', 'image', 'none'] as const;
 export type ListBulletType = typeof LIST_BULLET_TYPES[number];
@@ -232,17 +246,17 @@ const themeKeys: ReadonlySet<string> = new Set(THEME_DESIGN_KEYS);
 const accepts = (key: DesignHintKey, value: unknown) => { const allowed = VALUES[key]; return allowed === 'boolean' ? typeof value === 'boolean' : typeof allowed === 'function' ? allowed(value) : allowed.includes(value); };
 
 const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
-/** A value the schema allows for a field of a style object (`tag` takes no `auto` size, align or rule; only `title` takes position); anything else is skipped. */
+/** A value the schema allows for a field of a style object (`tag`, `header` and `footer` take no `auto` size, align or rule; only `title` takes position); anything else is skipped. */
 export function styleValueAllowed(owner: StyleObject, key: string, value: unknown): boolean {
   switch (key) {
-    case 'fontSize': return (owner !== 'tag' && value === 'auto') || (finite(value) && value > 0 && value <= TITLE_SIZE_MAX);
+    case 'fontSize': return (owner !== 'tag' && owner !== 'header' && owner !== 'footer' && value === 'auto') || (finite(value) && value > 0 && value <= TITLE_SIZE_MAX);
     case 'fontWeight': return Number.isInteger(value) && (value as number) >= 100 && (value as number) <= 900 && (value as number) % 100 === 0;
     case 'color': return (typeof value === 'string' && value !== '') || (!!value && typeof value === 'object' && !Array.isArray(value));
     case 'letterSpacing': return finite(value) && value >= -0.1 && value <= 0.5;
     case 'caps': return value === 'all' || value === 'small' || value === 'none';
-    case 'align': return owner !== 'tag' && ALIGNMENTS.includes(value as string);
+    case 'align': return owner !== 'tag' && owner !== 'header' && owner !== 'footer' && ALIGNMENTS.includes(value as string);
     case 'position': return owner === 'title' && (TITLE_POSITIONS as readonly unknown[]).includes(value);
-    case 'rule': return owner !== 'tag' && isTitleRule(value);
+    case 'rule': return owner !== 'tag' && owner !== 'header' && owner !== 'footer' && isTitleRule(value);
     // OPF 0.38: the tag's chip, one value (an object; its shape a preset, its colors as given).
     case 'chip': return owner === 'tag' && !!value && typeof value === 'object' && !Array.isArray(value) && ((value as { shape?: unknown }).shape === undefined || (PRESET_NAMES as readonly unknown[]).includes((value as { shape?: unknown }).shape));
     default: return false;
@@ -304,7 +318,7 @@ export function resolveDesignHints(options: ResolveDesignHintsOptions = {}): Res
     { design: theme, source: 'theme', at: () => themePath },
   ];
   const styleAt = (design: Record<string, unknown>, owner: StyleObject) => owner.startsWith('opener.') ? object(object(design.opener)[owner.slice(7)]) : object(design[owner]);
-  const resolveStyle = (target: 'title' | 'subtitle' | 'tag', keys: readonly string[], owners: readonly StyleObject[]) => {
+  const resolveStyle = (target: 'title' | 'subtitle' | 'tag' | 'header' | 'footer', keys: readonly string[], owners: readonly StyleObject[]) => {
     const style: Record<string, unknown> = {};
     for (const key of keys) {
       // An opener's size is its own (OPENER_OWN_FIELDS): design.title.fontSize does not reach it.
@@ -324,6 +338,10 @@ export function resolveDesignHints(options: ResolveDesignHintsOptions = {}): Res
   resolveStyle('title', TITLE_STYLE_KEYS, opener ? ['opener.title', 'title'] : ['title']);
   resolveStyle('subtitle', SUBTITLE_STYLE_KEYS, opener ? ['opener.subtitle', 'subtitle'] : ['subtitle']);
   resolveStyle('tag', TAG_STYLE_KEYS, ['tag']);
+  // FR-18: design.header and design.footer hold zones and text fields side by side; only the text fields resolve here (a false header or
+  // footer is no object and sets none). Which zones draw is layoutFurniture's: the slide's header or footer, else the deck's.
+  resolveStyle('header', HEADER_FOOTER_STYLE_KEYS, ['header']);
+  resolveStyle('footer', HEADER_FOOTER_STYLE_KEYS, ['footer']);
   return result;
 }
 
