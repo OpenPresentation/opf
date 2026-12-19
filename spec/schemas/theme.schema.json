@@ -99,7 +99,7 @@
     "design": {
       "type": "object",
       "additionalProperties": false,
-      "description": "The theme's design defaults (OPF 0.19), so a house style such as boxed content or centered titles is set once: the keys and values of the deck's design for title, subtitle, tag, opener, align, surface, imageFit, listBullet and listStyle. Per key, and per field of a style object, the slide's design wins, then the layout record's design, then the deck's design, then this, then the engine default (OPF 0.38: one order for every key).",
+      "description": "The theme's design defaults (OPF 0.19), so a house style such as boxed content or centered titles is set once: the keys and values of the deck's design for title, subtitle, tag, opener, align, surface, imageFit, list and listStyle. Per key, and per field of a style object, the slide's design wins, then the layout record's design, then the deck's design, then this, then the engine default (OPF 0.38: one order for every key).",
       "properties": {
         "title": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TitleStyle",
@@ -140,9 +140,9 @@
           ],
           "description": "As design.imageFit of a deck."
         },
-        "listBullet": {
-          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/ListBullet",
-          "description": "As design.listBullet of a deck."
+        "list": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/DesignList",
+          "description": "As design.list of a deck."
         },
         "chip": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/IconChip",

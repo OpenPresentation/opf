@@ -622,7 +622,7 @@ export interface ComposedItem {
   /** Complete timeline fields, markers and connector accepted by composition. */
   timelineLayout?: TimelineLayout;
   /**
-   * Picture bullet for `items`/`bullets` payloads when the effective `design.listBullet` is `image`
+   * Picture bullet for `items`/`bullets` payloads when the effective `design.list.bullet` is `image`
    * and the deck's icon logo resolves. Every entry marker in `text.listEntries` carries the same value.
    */
   bulletImage?: ListBulletImage;
@@ -4770,12 +4770,12 @@ export interface ListEntryLayout {
    * The entry marker: the bullet glyph, or for a numbered list (`numbering`) the formatted number such as `iv.`.
    * A numbered marker also carries `number` and its measured `width`; its `style` is the list style with the weight and
    * slant of the entry's first run, as PowerPoint draws an auto-number in the first run's character formatting.
-   * With `design.listBullet: "none"` (and no numbering), and for the entry of a heading list (`ListFitOptions.heading`), the marker draws nothing: `none` is true, `text` is empty and `indent` is 0;
+   * With `design.list.bullet: "none"` (and no numbering), and for the entry of a heading list (`ListFitOptions.heading`), the marker draws nothing: `none` is true, `text` is empty and `indent` is 0;
    * `x`, `y` and `style` still say where the entry's first baseline and font are.
    */
   marker:{text:string;x:number;y:number;fontSize:number;style:TextStyle;indent:number;number?:ListNumber;width?:number;anchor?:'end';none?:true;
     /**
-     * FR-12: the marker's color, where the author set one (a bullet's `design.listBullet.color`, a level's `numbering.color`) or a number
+     * FR-12: the marker's color, where the author set one (a bullet's `design.list.bullet.color`, a level's `numbering.color`) or a number
      * chip gives its digit one (`numberChip`); absent, the entry's text color. `fontSize` is the bullet's own size (`listBullet.size` em).
      */
     paint?:IconPaint};
@@ -4874,10 +4874,10 @@ export interface ListFitOptions extends RichTextOptions {
   numbering?:NumberingInput;
   /** LH-106: the language whose numbering system the numbers and badges are drawn in (composeSlide: the slide's, else the deck's). */
   language?:string;
-  /** Picture bullet for every entry (effective `design.listBullet: "image"` with a resolved icon logo). */
+  /** Picture bullet for every entry (effective `design.list.bullet: "image"` with a resolved icon logo). */
   bulletImage?:ListBulletImage;
   /**
-   * `'none'` (effective `design.listBullet: "none"`): no marker and no hanging indent, so each entry starts at the left edge of
+   * `'none'` (effective `design.list.bullet: "none"`): no marker and no hanging indent, so each entry starts at the left edge of
    * the list box and the marker of every entry is `{ none: true, text: '', indent: 0 }`. Nested levels still step in by 1.1 em.
    * A numbered list ignores it and keeps its numbers.
    */
@@ -4941,7 +4941,7 @@ export interface ListFitOptions extends RichTextOptions {
    */
   chipSizes?:readonly (number|undefined)[];
   /**
-   * FR-12: the object form of `design.listBullet`: the bullet `character` of every level (else LIST_MARKERS by level), its `size` in em of
+   * FR-12: the object form of `design.list.bullet`: the bullet `character` of every level (else LIST_MARKERS by level), its `size` in em of
    * the entry's size (the hanging indent widens to hold it) and its `color` (a ColorRef, painted by `paint`).
    */
   bulletStyle?:{character?:string;size?:number;color?:unknown};
@@ -8001,7 +8001,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       : heading ? headingTypography(hints[heading], letterSpacingDropped(annotationText(slide[heading]))) : typographyOf(path);
     return resolveTextStyle(look ? withTypography(style, look) : style, options.textMeasurement);
   };
-  // FR-12: design.listBullet as a type (its string form, or the object form's `type`) and, for the object form, its character, size and color.
+  // FR-12: design.list.bullet as a type (its string form, or the object form's `type`) and, for the object form, its character, size and color.
   const bulletStyle = listBulletStyle(hints.listBullet);
   const listBullet = bulletStyle ? { value: bulletStyle.type, path: hints.paths.listBullet! } : undefined;
   const noListBullet = listBullet?.value === 'none';
@@ -8471,7 +8471,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const drawnLoneLists = new Set<string>();
   // DD-45 with LH-137: whether check tiles may draw this list: the one predicate checkTiles and the lone list's growth (tileGrowth) share. It
   // holds when the slide is set apart on a dark surface of its own (its `design` sets a variant or background, and the
-  // slide is dark; a deck that is dark throughout draws its lists as lists), the list has no marker of the design's own (`listBullet`), no
+  // slide is dark; a deck that is dark throughout draws its lists as lists), the list has no marker of the design's own (`list.bullet`), no
   // layout master and no surface, is a `bullets` or `items` list without numbering, a badge list, a step process or icons, and holds CHECK_TILE_MIN
   // to CHECK_TILE_MAX entries of one level without descriptions, each at most CHECK_TILE_MAX_CHARACTERS. It returns the entries, or undefined.
   // Whether the rule `check-tiles` is on is checkTiles' own question: the lone list's growth asks it whether or not the rule is on, as it does
@@ -14469,7 +14469,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // `tiles`: chips and badges whose `check` is the mark), so both engines draw it with native shapes.
   const checkTiles = (): ComposedSteps | undefined => {
     // checkTileList: the slide is set apart on a dark surface of its own, the list is one check tiles may draw. A design's own list marker
-    // (`listBullet`) is the author's choice of what marks an entry: such a list keeps it.
+    // (`list.bullet`) is the author's choice of what marks an entry: such a list keeps it.
     if (!ruleOn('check-tiles')) return undefined;
     const body = items.filter(item => !headings.has(item.field));
     const item = body.length === 1 ? body[0]! : undefined;
@@ -14967,7 +14967,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const cardGrids = tiles ? undefined : iconCards() ?? groupCards() ?? textTiles() ?? placedTiles();
   if (cardGrids) steps.push(cardGrids);
   if (listBullet?.value === 'image' && !bulletImage && items.some(item => (item.field === 'items' || item.field === 'bullets') && item.payload.numbering === undefined)) {
-    diagnostics.push({ code: 'unresolved-content', path: listBullet.path, message: 'Picture bullets (listBullet: image) need an organization logo (the primary organization, or the one design.logo names); the marker glyph is drawn instead.' });
+    diagnostics.push({ code: 'unresolved-content', path: listBullet.path, message: 'Picture bullets (list.bullet: image) need an organization logo (the primary organization, or the one design.logo names); the marker glyph is drawn instead.' });
   }
 
   // LH-50: each eyebrow over its paragraph's final box (passes above may have centered, shared or moved it), in the band the paragraph left

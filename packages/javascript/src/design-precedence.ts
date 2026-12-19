@@ -13,7 +13,7 @@
  */
 import type { JsonPatchOperation } from "./generated/types/finding.js";
 import { isRecord, pointerOf } from "./finding-text-util.js";
-import { DESIGN_HINT_KEYS, FLAT_TITLE_KEYS, isOpenerLayout, resolveDesignHints, SUBTITLE_STYLE_KEYS, TAG_STYLE_KEYS, TITLE_STYLE_KEYS } from "./design-hints.js";
+import { DESIGN_HINT_KEYS, designHintPath, FLAT_TITLE_KEYS, MOVED_DESIGN_KEYS, isOpenerLayout, resolveDesignHints, SUBTITLE_STYLE_KEYS, TAG_STYLE_KEYS, TITLE_STYLE_KEYS } from "./design-hints.js";
 import { layoutVariantApplies } from "./color.js";
 import { type CatalogOptions, resolveReference } from "./catalog-refs.js";
 import { layoutDefault, slideTheme } from "./title-keys.js";
@@ -28,7 +28,7 @@ const styleKeys = (owner: string, keys: readonly string[]) => keys.flatMap((key)
  * a record beats for any of them (opf/design-precedence, info).
  */
 export const PRECEDENCE_KEYS: readonly string[] = Object.freeze([
-  ...DESIGN_HINT_KEYS, "variant", "chip", ...styleKeys("title", TITLE_STYLE_KEYS), ...styleKeys("subtitle", SUBTITLE_STYLE_KEYS),
+  ...DESIGN_HINT_KEYS.map(designHintPath), "variant", "chip", ...styleKeys("title", TITLE_STYLE_KEYS), ...styleKeys("subtitle", SUBTITLE_STYLE_KEYS),
   ...styleKeys("opener.title", TITLE_STYLE_KEYS.filter((key) => key !== "position")), ...styleKeys("opener.subtitle", SUBTITLE_STYLE_KEYS), ...styleKeys("tag", TAG_STYLE_KEYS),
 ]);
 /**
@@ -36,7 +36,11 @@ export const PRECEDENCE_KEYS: readonly string[] = Object.freeze([
  * position. Only these are kept by `fix` for a deck written for 0.37; 0.37 had no deck value of the other keys a record could beat (the
  * title style objects are 0.38's), and a record's variant already beat the deck's (LH-01).
  */
-export const LEGACY_PRECEDENCE_KEYS: readonly string[] = Object.freeze([...DESIGN_HINT_KEYS, "title.align", "title.position"]);
+export const LEGACY_PRECEDENCE_KEYS: readonly string[] = Object.freeze([...DESIGN_HINT_KEYS.map(designHintPath), "title.align", "title.position"]);
+/** A design key (`list.bullet`) as the resolved hints name it (listBullet); a style field is the same in both. */
+const hintField = (key: string): string => DESIGN_HINT_KEYS.find((hint) => designHintPath(hint) === key) ?? key;
+/** A resolved hint (listBullet) as a design writes it (`list.bullet`); a style field is the same in both. */
+const designKey = (field: string): string => (DESIGN_HINT_KEYS as readonly string[]).includes(field) ? designHintPath(field as (typeof DESIGN_HINT_KEYS)[number]) : field;
 /**
  * 0.37's spelling of a key 0.38 renamed, read where the current spelling is absent: FR-17's align was contentAlignment, FR-14's surface was
  * contentBox (true is "card", false "none", as renamed-keys.ts maps it).
@@ -88,6 +92,13 @@ function designOf(owner: unknown, layout = false): Record<string, unknown> {
   const design: Record<string, unknown> = isRecord(owner) && isRecord(owner.design) ? { ...owner.design } : {};
   for (const [key, { old, value }] of Object.entries(OLD_SPELLING))
     if (PRECEDENCE_KEYS.includes(key) && design[key] === undefined && design[old] !== undefined) design[key] = value ? value(design[old]) : design[old];
+  // Cleanup B: 0.37's flat listBullet (and the other moved keys) read at their 0.38 path, a value already there winning.
+  for (const [old, [object, field]] of Object.entries(MOVED_DESIGN_KEYS)) {
+    if (design[old] === undefined) continue;
+    const target: Record<string, unknown> = isRecord(design[object]) ? { ...(design[object] as Record<string, unknown>) } : {};
+    if (target[field] === undefined) target[field] = design[old];
+    design[object] = target;
+  }
   const title: Record<string, unknown> = isRecord(design.title) ? { ...design.title } : {};
   for (const [flat, field] of Object.entries(FLAT_TITLE_KEYS)) {
     const value = design[flat];
@@ -125,7 +136,7 @@ export function slidePrecedence(document: unknown, index: number, options: Catal
   const layout = resolve(document, "layouts", slide.layout, options), opener = layout ? isOpenerLayout(layout.record) : false;
   const above = resolveDesignHints({ slide: { design: own }, presentation: { design: deckDesign }, theme: { design: themeDesign }, opener });
   if (!layout) {
-    const kept = Object.fromEntries(keys.filter((key) => resolvedValue(above, key) !== undefined).map((key) => [key, resolvedValue(above, key)]));
+    const kept = Object.fromEntries(keys.filter((key) => resolvedValue(above, hintField(key)) !== undefined).map((key) => [key, resolvedValue(above, hintField(key))]));
     return Object.keys(kept).length ? { unresolved: { slide: index, kind: "layout", reference: slide.layout, keys: kept } } : undefined;
   }
   const record = designOf(layout.record, true);
@@ -133,8 +144,8 @@ export function slidePrecedence(document: unknown, index: number, options: Catal
   const recordOnly = resolveDesignHints({ layout: { design: record }, opener });
   // A theme that does not resolve might have set what the record sets (until 0.37 the theme beat the record); the deck's value beat both.
   if (typeof themeReference === "string" && !theme) {
-    const open = keys.filter((key) => resolvedValue(recordOnly, key) !== undefined && resolvedValue(deckDesign, key) === undefined);
-    if (open.length) return { unresolved: { slide: index, kind: "theme", reference: themeReference, keys: Object.fromEntries(open.map((key) => [key, resolvedValue(recordOnly, key)])) } };
+    const open = keys.filter((key) => resolvedValue(recordOnly, hintField(key)) !== undefined && resolvedValue(deckDesign, key) === undefined);
+    if (open.length) return { unresolved: { slide: index, kind: "theme", reference: themeReference, keys: Object.fromEntries(open.map((key) => [key, resolvedValue(recordOnly, hintField(key))])) } };
   }
   const overrides: DesignOverride[] = [];
   const sources = above.sources as Record<string, unknown>, paths = above.paths as Record<string, string>, layoutId = slide.layout;
@@ -147,7 +158,7 @@ export function slidePrecedence(document: unknown, index: number, options: Catal
     // The deck key the value came from: on an opener, design.opener.title's field or design.title's (the path names it); a theme's alike.
     const style = field.split(".")[0]!;
     const openerKey = opener && (style === "title" || style === "subtitle") ? `opener.${field}` : undefined;
-    const key = from === "deck" ? paths[chip]!.replace(/^design\./, "") + field.slice(chip.length) : openerKey && resolvedValue(themeDesign, openerKey) !== undefined ? openerKey : field;
+    const key = from === "deck" ? paths[chip]!.replace(/^design\./, "") + field.slice(chip.length) : openerKey && resolvedValue(themeDesign, openerKey) !== undefined ? openerKey : designKey(field);
     if (from === "deck" && !PRECEDENCE_KEYS.includes(key)) continue;
     const chipKey = key.slice(0, key.length - (field.length - chip.length));
     push(key, value, from, resolvedValue(recordOnly, field), chip === field ? { [key]: value } : { [chipKey]: resolvedValue(above, chip) });

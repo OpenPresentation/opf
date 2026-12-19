@@ -1,0 +1,53 @@
+// OPF 0.38, cleanup B: the keys 0.37.1 shipped that 0.38 writes another way, with no alias. A 0.37 deck fails validation at the old key
+// with a finding that names the new form, its safe fix rewrites it so the slide draws the same, and a second `opf fix` changes nothing.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import { fix, validate } from '../dist/index.js';
+
+const finding = (deck, path) => validate(deck).findings.find((entry) => entry.path === path && (entry.ruleId === 'opf/schema' || entry.ruleId === 'opf/catalog-record'));
+const fixed = (deck, options) => {
+  const first = fix(deck, options);
+  assert.equal(first.stopped, 'stable');
+  assert.equal(first.report.valid, true, first.findings.filter((entry) => entry.severity === 'error').map((entry) => `${entry.ruleId} ${entry.path} ${entry.message}`).join('; '));
+  const second = fix(first.document, options);
+  assert.equal(second.applied.length, 0, 'a second opf fix changes nothing');
+  assert.deepEqual(second.document, first.document);
+  return first.document;
+};
+const safeFix = (deck, path, id) => {
+  const found = finding(deck, path);
+  assert.ok(found, `a finding at ${path}`);
+  const fix = (found.fixes ?? []).find((entry) => entry.id === id);
+  assert.ok(fix, `${path}: fix ${id} among ${(found.fixes ?? []).map((entry) => entry.id).join(', ')}`);
+  assert.equal(fix.safe, true);
+  assert.notEqual(fix.changesDrawing, true);
+  return { finding: found, fix };
+};
+
+test('B1: design.listBullet moves into design.list.bullet on a deck, a slide, a theme and a layout record, merging into a list already there', () => {
+  const deck = {
+    design: { listBullet: 'none', theme: 'house' },
+    catalogs: {
+      local: {
+        source: 'https://example.com/local',
+        themes: { house: { name: 'House', design: { listBullet: { character: '–' } } } },
+        layouts: { rows: { name: 'Rows', regions: [{ name: 'title' }, { name: 'body' }], design: { listBullet: 'character' } } },
+      },
+    },
+    slides: [
+      { title: 'One', items: ['A', 'B'], design: { listBullet: 'image', list: { bullet: 'character' } } },
+      { title: 'Two', items: ['A', 'B'], layout: 'local:rows' },
+    ],
+  };
+  const { finding: found, fix: move } = safeFix(deck, '/design/listBullet', 'move-into-object');
+  assert.match(found.message, /design\.list\.bullet/);
+  assert.deepEqual(move.patch, [{ op: 'remove', path: '/design/listBullet' }, { op: 'add', path: '/design/list', value: { bullet: 'none' } }]);
+  // The slide's design.list.bullet already wins in 0.38: the old key is only removed.
+  assert.deepEqual(safeFix(deck, '/slides/0/design/listBullet', 'move-into-object').fix.patch, [{ op: 'remove', path: '/slides/0/design/listBullet' }]);
+  const document = fixed(deck);
+  assert.deepEqual(document.design, { theme: 'house', list: { bullet: 'none' } });
+  assert.deepEqual(document.slides[0].design, { list: { bullet: 'character' } });
+  assert.deepEqual(document.catalogs.local.themes.house.design, { list: { bullet: { character: '–' } } });
+  assert.deepEqual(document.catalogs.local.layouts.rows.design, { list: { bullet: 'character' } });
+});

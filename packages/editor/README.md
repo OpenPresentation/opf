@@ -580,7 +580,7 @@ insertZoneLogo(editor, "header", "start");                                 // th
 | `title.align`, `opener.title.align`, `subtitle.align`, `align` | `design.title.align`, `design.opener.title.align`, `design.subtitle.align`, `design.align` | `start`, `center`, `end` |
 | `title.position` | `design.title.position` | `top`, `start` |
 | `title.fontSize`, `opener.title.fontSize`, `subtitle.fontSize` | `design.title.fontSize`, `design.opener.title.fontSize` (slides on an opener layout only), `design.subtitle.fontSize` | `auto`, or points up to 4000 |
-| `listBullet` | `design.listBullet` | `character`, `image` (picture bullets draw the logo), `none` (no marker and no indent) |
+| `list.bullet` | `design.list.bullet` | `character`, `image` (picture bullets draw the logo), `none` (no marker and no indent) |
 | `surface` | `design.surface` | `card`, `none` |
 | `imageFit` | `design.imageFit` | `cover`, `contain`, `stretch`: the fit of image blocks that choose none |
 | `accentFont` | `design.fontScheme.accent` | a family name; the font scheme becomes its object form and collapses back to the bare id when the accent is cleared |

@@ -1,0 +1,7 @@
+---
+type: changed
+packages: [opf, cli, render, pptx, editor, gallery, mcp]
+---
+FR-19, key cleanup B (breaking, no aliases): keys 0.37 shipped are written another way, and `opf fix` rewrites each one safely, so the slide draws the same (docs/migrations/0.38.md, "Keys written another way").
+
+- `design.listBullet` is `design.list.bullet` (deck, slide, theme and layout record); the gallery's `pillars`, `faq` and `team` records write `design.list.bullet: "none"`. The editor's design option is `list.bullet`.

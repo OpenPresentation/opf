@@ -1055,7 +1055,7 @@ export function createDesignControls(container, options = {}) {
     const bullet = selectField("list-bullet", "List bullets", {
       empty: "Default (character)",
       help: "Picture bullets need a logo",
-      onChange: (value) => run(() => setDesignOption(editor, "listBullet", value === "" ? null : value, scoped()), value === "image" ? "Picture bullets on." : value === "none" ? "No bullets." : "Character bullets."),
+      onChange: (value) => run(() => setDesignOption(editor, "list.bullet", value === "" ? null : value, scoped()), value === "image" ? "Picture bullets on." : value === "none" ? "No bullets." : "Character bullets."),
     });
     bullet.setOptions([
       { value: "character", label: "Character" },
@@ -1101,7 +1101,7 @@ export function createDesignControls(container, options = {}) {
     syncs.push(() => {
       syncOrganizationLogo();
       syncLogoChoice();
-      const bulletOption = getDesignOption(editor.presentation, "listBullet", scoped());
+      const bulletOption = getDesignOption(editor.presentation, "list.bullet", scoped());
       // FR-12: the object form is a styled character bullet; choosing another value here replaces it.
       bullet.set(bulletOption.value !== null && typeof bulletOption.value === "object" ? "character" : (bulletOption.value ?? ""), sourceNote(bulletOption.scope, bulletOption.value !== undefined));
       const accentOption = getDesignOption(editor.presentation, "accentFont", scoped());
@@ -1116,7 +1116,7 @@ export function createDesignControls(container, options = {}) {
       const own = scopeIndex() === undefined ? editor.presentation.design?.watermark : editor.presentation.slides?.[scopeIndex()]?.design?.watermark;
       watermarkOff.set(own === false);
       watermarkOff.wrap.hidden = state.scope !== "slide";
-      warningList.replaceChildren(...designWarnings(editor.presentation, getSlide()).filter((warning) => warning.path === "design.listBullet" || /^(slides\.\d+\.)?design\.logo$/.test(warning.path)).map((warning) => h("li", {}, warning.message)));
+      warningList.replaceChildren(...designWarnings(editor.presentation, getSlide()).filter((warning) => warning.path === "design.list.bullet" || /^(slides\.\d+\.)?design\.logo$/.test(warning.path)).map((warning) => h("li", {}, warning.message)));
     });
   }
 

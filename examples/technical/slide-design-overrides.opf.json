@@ -15,7 +15,9 @@
     "align": "start",
     "surface": "none",
     "imageFit": "cover",
-    "listBullet": "character"
+    "list": {
+      "bullet": "character"
+    }
   },
   "slides": [
     {
@@ -82,7 +84,9 @@
     {
       "title": "No-Bullet Label Lists Override",
       "design": {
-        "listBullet": "none"
+        "list": {
+          "bullet": "none"
+        }
       },
       "items": [
         {

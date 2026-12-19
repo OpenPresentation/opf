@@ -2013,7 +2013,7 @@ function mergeOpfListShapes(items, breaks = null, report = () => {}, runs = null
     entries.sort((a, b) => a.line - b.line);
     const hasV2=entries.some(({item})=>item.v2Scalar),protectedParagraphs=new Set(),coveredLines=new Set(entries.filter(({item})=>item.v2Scalar).flatMap(({item})=>item.v2Scalar.lines??[]));
     const expectedRoles = roles?.get(path);
-    // design.listBullet: none writes no bullet at all (a:buNone): the list is unambiguous only through its recorded roles, whose
+    // design.list.bullet: none writes no bullet at all (a:buNone): the list is unambiguous only through its recorded roles, whose
     // first lines start the entries. Without that record the shapes stay as they are.
     const unbulleted = entries.every(({item}) => !item.paragraphs[0].bullet);
     // RR-105: so does an entry drawn beside an icon chip in a list whose other entries keep their bullets (LH-174, a nested icon list):
@@ -3738,7 +3738,7 @@ function richLineRuns(line,color,native,context,path) {
 // the other measured text shapes. A reader maps lines to their list by name, not
 // by geometry, so lines of an overflowing list that fall below its box still
 // belong to it.
-// design.listBullet: image (core's item.bulletImage, the deck's icon logo) makes every entry marker a native picture bullet.
+// design.list.bullet: image (core's item.bulletImage, the deck's icon logo) makes every entry marker a native picture bullet.
 // PptxGenJS embeds the media and its relationship through one picture per slide (OPF bullet image); packaging removes
 // that picture and points each marker paragraph at the relationship with a:buBlip. An icon that cannot be embedded
 // keeps the character bullets, as the preview does.
@@ -3774,7 +3774,7 @@ async function addMeasuredList(slide,fit,context,path,bulletImage,presentation,s
     }
     const addLines=(text,box,color,native,withBullet)=>{
       text.richLines.forEach((line,index)=>{
-        // design.listBullet: none (entry.marker.none): the first line has no marker, no inset and no hanging indent (a:buNone); core
+        // design.list.bullet: none (entry.marker.none): the first line has no marker, no inset and no hanging indent (a:buNone); core
         // already moved a nested level's text box, so the paragraph carries no indent level.
         const first=withBullet&&index===0,markerless=first&&entry.marker.none===true,level=Math.min(8,entry.level),inset=first&&!markerless?entry.marker.indent*(level+1):0;
         // Right to left (RR-05): the bullet column is at the right, so the first line's box extends right to hold it and the paragraph
@@ -3797,7 +3797,7 @@ async function addMeasuredList(slide,fit,context,path,bulletImage,presentation,s
         // FR-12: a level's numbering color without a chip, as written, on the entry's first line (its a:buClr holds the resolved color).
         if(number&&number.color!==undefined&&!entry.numberChip)context.numberChipTags?.set(objectName,{v:1,path:`${path}.${entry.index}`,level:entry.level,color:number.color});
         context.nativeLatinSlots.remember(context.slideIndex,objectName,line.fragments.map(fragment=>({text:fragment.text,source:fragment.run.text,start:fragment.start,end:fragment.end,style:fragment.style,sourceRun:fragment.runIndex,marker:fragment.kind==='marker'})),path);
-        // FR-12: a marker's own color (core entry.marker.paint: design.listBullet's color, a level's numbering color, a number chip's digit color).
+        // FR-12: a marker's own color (core entry.marker.paint: design.list.bullet's color, a level's numbering color, a number chip's digit color).
         if(first&&!markerless)context.listMarkers.set(objectName,{fontFamily:bulletFontFamily(entry.marker,options),fontSize:entry.marker.fontSize*.75,color:pptxColor(context.textColor),...(entry.marker.paint?{colorXml:paintXml(entry.marker.paint,context)}:{}),picture:number?false:picture});
         const paragraph=first&&!markerless?{bullet:number?{type:'number',style:autoNumScheme(number.style,number.suffix),startAt:number.value,indent:entry.marker.indent*.75}:{characterCode:entry.marker.text.codePointAt(0).toString(16).padStart(4,'0'),indent:entry.marker.indent*.75},indentLevel:level}:{bullet:false,...(keepLevels?{indentLevel:level}:{})};
         const runs=richLineRuns(line,color,native,context,path);

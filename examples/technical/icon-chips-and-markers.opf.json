@@ -1,7 +1,7 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Icon chips, markers and numbering per level",
-  "description": "Technical example for FR-12 on one fictional garden-tool cooperative: icon chips in a rounded square with a light fill (the slide's design.chip), a list of larger glyphs with no chip (chip.shape none), square bullets in the accent (the object form of design.listBullet), a numbered first level over bulleted sub-items with its numbers on badges (numbering per level with none and chip), and icons on overlay shapes (icon and iconColor on a shape). The deck embeds the icons it draws (catalogs.default; see docs/icons.md).",
+  "description": "Technical example for FR-12 on one fictional garden-tool cooperative: icon chips in a rounded square with a light fill (the slide's design.chip), a list of larger glyphs with no chip (chip.shape none), square bullets in the accent (the object form of design.list.bullet), a numbered first level over bulleted sub-items with its numbers on badges (numbering per level with none and chip), and icons on overlay shapes (icon and iconColor on a shape). The deck embeds the icons it draws (catalogs.default; see docs/icons.md).",
   "language": "en-US",
   "design": {
     "background": "light1",
@@ -40,7 +40,7 @@
       "chip": { "shape": "ellipse", "fill": { "color": "accent2", "lighten": 0.8 }, "color": "accent2", "size": 56 },
       "title": "Before the spring season",
       "design": {
-        "listBullet": { "character": "▪", "color": "accent2", "size": 1.5 }
+        "list": { "bullet": { "character": "▪", "color": "accent2", "size": 1.5 } }
       },
       "items": [
         "Replace the worn mower blades",

@@ -1370,13 +1370,13 @@ function renderList(item, box, bound, options) {
 // The markers, item text and descriptions of one list fit: a whole list, or one column of a list in columns.
 function listEntriesSvg(item, fit, bound, options) {
   const children=[];
-  // design.listBullet=image: core attaches the icon logo as item.bulletImage and its box (entry.bulletBox: 0.65 em, as PowerPoint draws a:buBlip). An icon that cannot be drawn keeps the glyph marker.
+  // design.list.bullet=image: core attaches the icon logo as item.bulletImage and its box (entry.bulletBox: 0.65 em, as PowerPoint draws a:buBlip). An icon that cannot be drawn keeps the glyph marker.
   const bullet=item.bulletImage?resolveBulletImage(item.bulletImage,bound,options):undefined;
   const arranged=bound.geometry.arrangements?.find(arrangement=>arrangement.path===item.path)?.align==='center';
   for(const entry of fit.listEntries){
     // FR-12: a number's chip (entry.numberChip, numbering[].chip) under its number.
     if(entry.numberChip)children.push(chipSvg(entry.numberChip,entry.numberChip.colors.chip.hex));
-    if(entry.marker.none){/* design.listBullet: none draws no marker */}
+    if(entry.marker.none){/* design.list.bullet: none draws no marker */}
     else if(bullet){const box=entry.bulletBox??{x:entry.marker.x,y:entry.marker.y-entry.marker.fontSize*.65,width:entry.marker.fontSize*.65,height:entry.marker.fontSize*.65};children.push(tag('image',{x:stableNumber(box.x),y:stableNumber(box.y),width:stableNumber(box.width),height:stableNumber(box.height),href:bullet,preserveAspectRatio:'xMidYMid meet','aria-hidden':'true',...(options.trace?{'data-opf-generated':'true'}:{})}));}
     // DD-29 (opf#1636): a bullet character its face lacks is drawn in the face the engines pick for it (scriptFonts.bulletFace), the one the
     // PPTX writes as a:buFont, never in a face the rasterizer or browser would pick itself.

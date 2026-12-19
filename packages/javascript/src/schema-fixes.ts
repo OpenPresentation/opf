@@ -10,7 +10,7 @@ import type { Finding, FindingFix, JsonPatchOperation } from "./generated/types/
 import { isRecord, nearest, pointerOf, readAt, segmentsOf } from "./finding-text-util.js";
 import { starterValue } from "./finding-text.js";
 import { schemaAtPath, schemaVariants } from "./schema-navigation.js";
-import { FLAT_TITLE_KEYS, REMOVED_DESIGN_KEYS } from "./design-hints.js";
+import { FLAT_TITLE_KEYS, MOVED_DESIGN_KEYS, REMOVED_DESIGN_KEYS } from "./design-hints.js";
 import { flatTitleHelp, flatTitleKeyOperations, flatTitleTarget, regionRuleOperations } from "./title-keys.js";
 import { cellsInReadingOrder, type GridCell, nearestGridCell } from "./grid-cells.js";
 import type { CatalogOptions } from "./catalog-refs.js";
@@ -44,6 +44,17 @@ export function removedDesignKeyOperations(document: unknown, segments: readonly
   const parent = segments.slice(0, -1), design = readAt(document, parent);
   const alone = isRecord(design) && Object.keys(design).length === 1;
   return [{ op: "remove", path: pointerOf(alone ? parent : segments) }];
+}
+
+/**
+ * OPF 0.38 (cleanup B): the operations that move the flat design key at `segments` to `design.<object>.<field>`, merged into an object
+ * already there. Where that object already sets the field, the old key is only removed: the 0.38 key is the one that draws.
+ */
+export function movedDesignKeyOperations(document: unknown, segments: readonly string[], object: string, field: string): JsonPatchOperation[] {
+  const designAt = segments.slice(0, -1), value = readAt(document, segments), target = readAt(document, [...designAt, object]);
+  const remove: JsonPatchOperation = { op: "remove", path: pointerOf(segments) };
+  if (isRecord(target)) return target[field] !== undefined ? [remove] : [remove, { op: "add", path: pointerOf([...designAt, object, field]), value }];
+  return [remove, { op: "add", path: pointerOf([...designAt, object]), value: { [field]: value } }];
 }
 
 const allowsKey = (document: unknown, segments: string[], key: string): boolean => {
@@ -347,6 +358,17 @@ export function removedKeyRepair(finding: Finding, document: unknown, options?: 
     // Where a deck's or theme's value no longer reaches slides whose layout record sets the field, opf/design-precedence says so, and
     // `fix` keeps it (the key marks the deck as written for 0.37) before this move.
     return { help: flatTitleHelp(flat, value), exclusive: true, dropSuggestions: true, fixes: [patch("move-to-title", `Move to design.${target.object}.${target.field}`, flatTitleKeyOperations(document, segments), true)] };
+  }
+  // OPF 0.38 (cleanup B): a flat design key 0.37 shipped that moved into an object (listBullet: design.list.bullet).
+  if (validation.keyword === "additionalProperties" && segments.at(-2) === "design" && Object.hasOwn(MOVED_DESIGN_KEYS, flat) && readAt(document, segments) !== undefined) {
+    const [object, field] = MOVED_DESIGN_KEYS[flat]!;
+    return {
+      help: `OPF 0.38 moved design.${flat} into design.${object}.${field}; its values are unchanged. It draws the same; the fix moves it${isRecord(readAt(document, [...segments.slice(0, -1), object])) ? ` into the design.${object} already there` : ""}.`,
+      message: `"${flat}" is now design.${object}.${field} (OPF 0.38).`,
+      exclusive: true,
+      dropSuggestions: true,
+      fixes: [patch("move-into-object", `Move to design.${object}.${field}`, movedDesignKeyOperations(document, segments, object, field), true)],
+    };
   }
   // OPF 0.38: design.opener.title takes no position: the heading group's arrangement is design.title.position, on openers too.
   const positionAt = flat === "position" ? segments : (validation.params as Record<string, unknown>)?.additionalProperty === "position" ? [...segments, "position"] : undefined;

@@ -56,14 +56,14 @@ const svg = (presentation, slideIndex = 0) => toSvg(presentation, slideIndex + 1
 {
   assert.deepEqual(
     DESIGN_OPTIONS.map((option) => option.id),
-    ["title.align", "title.position", "title.fontSize", "opener.title.align", "opener.title.fontSize", "subtitle.align", "subtitle.fontSize", "align", "listBullet", "surface", "imageFit", "accentFont", "logo", "watermark"],
+    ["title.align", "title.position", "title.fontSize", "opener.title.align", "opener.title.fontSize", "subtitle.align", "subtitle.fontSize", "align", "list.bullet", "surface", "imageFit", "accentFont", "logo", "watermark"],
   );
   const design = schemas.presentation.$defs.Design.properties;
   // OPF 0.38: a style object's field (`title.align`) follows its definition (TitleStyle, SubtitleStyle).
   const fieldSchema = (id) => {
     if (!id.includes(".")) return design[id];
     const owner = id.slice(0, id.lastIndexOf(".")), field = id.slice(id.lastIndexOf(".") + 1);
-    const definition = { title: "TitleStyle", subtitle: "SubtitleStyle", "opener.title": "OpenerTitleStyle", "opener.subtitle": "SubtitleStyle" }[owner];
+    const definition = { title: "TitleStyle", subtitle: "SubtitleStyle", "opener.title": "OpenerTitleStyle", "opener.subtitle": "SubtitleStyle", list: "DesignList", image: "DesignImage" }[owner];
     const property = schemas.presentation.$defs[definition].properties[field];
     // A field that names a definition (position: TitlePosition) follows it.
     return property.$ref ? schemas.presentation.$defs[property.$ref.split("/").at(-1)] : property;
@@ -101,10 +101,10 @@ const cases = [
   { option: "logo", value: "var:organization.logo.icon", slide: 0, setup: (editor) => setOrganizationLogo(editor, "all", "asset:logo"), patch: { op: "add", path: "/design/logo", value: "var:organization.logo.icon" } },
   { option: "watermark", value: { src: "asset:mark", opacity: 0.1 }, slide: 1, patch: { op: "add", path: "/design/watermark", value: { src: "asset:mark", opacity: 0.1 } }, preview: true },
   { option: "imageFit", value: "contain", slide: 2, patch: { op: "add", path: "/design/imageFit", value: "contain" } },
-  // listBullet "image" needs a logo to draw; the fixture gives the organization one first.
-  { option: "listBullet", value: "image", slide: 1, setup: (editor) => setOrganizationLogo(editor, "all", "asset:logo"), patch: { op: "add", path: "/design/listBullet", value: "image" }, preview: true },
-  // listBullet "none" draws no marker and no indent (label-and-description lists) and needs no logo.
-  { option: "listBullet", value: "none", slide: 1, patch: { op: "add", path: "/design/listBullet", value: "none" }, preview: true },
+  // list.bullet "image" needs a logo to draw; the fixture gives the organization one first.
+  { option: "list.bullet", value: "image", slide: 1, setup: (editor) => setOrganizationLogo(editor, "all", "asset:logo"), patch: { op: "add", path: "/design/list", value: { bullet: "image" } }, preview: true },
+  // list.bullet "none" draws no marker and no indent (label-and-description lists) and needs no logo.
+  { option: "list.bullet", value: "none", slide: 1, patch: { op: "add", path: "/design/list", value: { bullet: "none" } }, preview: true },
 ];
 for (const entry of cases) {
   const editor = session();
@@ -436,9 +436,9 @@ for (const entry of cases) {
   assert.equal(drawn(1).reference, "var:organization.beta.logo");
   // The picture bullet uses the icon shape.
   setDesignOption(editor, "logo", null);
-  assert.deepEqual(setDesignOption(editor, "listBullet", "image").warnings, []);
+  assert.deepEqual(setDesignOption(editor, "list.bullet", "image").warnings, []);
   setDesignOption(editor, "logo", false);
-  assert.deepEqual(designWarnings(editor.presentation, 0).map((warning) => warning.path), ["design.listBullet"], "no logo resolves for the bullets");
+  assert.deepEqual(designWarnings(editor.presentation, 0).map((warning) => warning.path), ["design.list.bullet"], "no logo resolves for the bullets");
   // The helpers.
   assert.deepEqual(parseLogoReference("var:organization.logo"), {});
   assert.deepEqual(parseLogoReference("var:organization.logo.icon"), { shape: "icon" });
@@ -493,7 +493,7 @@ for (const entry of cases) {
   assert.ok(export_.byteLength > 0);
   // Picture bullets without a logo are reported too.
   const bare = session();
-  assert.deepEqual(setDesignOption(bare, "listBullet", "image").warnings.map((warning) => warning.path), ["design.listBullet"]);
+  assert.deepEqual(setDesignOption(bare, "list.bullet", "image").warnings.map((warning) => warning.path), ["design.list.bullet"]);
 }
 
 // A slide's own header replaces the deck's whole one: the first slide edit copies the deck's zones, so nothing else disappears.

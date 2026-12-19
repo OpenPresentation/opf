@@ -531,8 +531,8 @@ test('writtenFor 0.37 keeps a deck value on the slides whose record now beats it
   assert.equal(picture('contain').document.slides[0].design, undefined);
   assert.deepEqual(picture('cover').document.slides[0].design, { imageFit: 'cover' });
   // listBullet over pillars and faq (the records' own none).
-  const bullets = keepFix(deck([slideOn('pillars'), slideOn('faq')], { design: { listBullet: 'character' } }));
-  assert.deepEqual(bullets.document.slides.map((slide) => slide.design), [{ listBullet: 'character' }, { listBullet: 'character' }]);
+  const bullets = keepFix(deck([slideOn('pillars'), slideOn('faq')], { design: { list: { bullet: 'character' } } }));
+  assert.deepEqual(bullets.document.slides.map((slide) => slide.design), [{ list: { bullet: 'character' } }, { list: { bullet: 'character' } }]);
   // surface over scorecard (a record's own card) and listStyle over list-beside (rows).
   const boxes = keepFix(deck([slideOn('scorecard'), slideOn('list-beside')], { design: { surface: 'none', listStyle: 'stack' } }));
   assert.deepEqual(boxes.document.slides.map((slide) => slide.design), [{ surface: 'none' }, { listStyle: 'stack' }]);
@@ -600,7 +600,9 @@ test("Fable's sweep: every deck value of every shared key keeps its 0.37 effect 
   const read = (hints, key) => key.includes('.') ? hints[key.split('.')[0]]?.[key.split('.')[1]] : hints[key];
   let cases = 0;
   for (const [key, values] of Object.entries(VALUES)) for (const value of values) for (const variant of ['writtenFor', 'marker']) {
-    const nested = key.includes('.') ? { [key.split('.')[0]]: { [key.split('.')[1]]: value } } : { [key]: value };
+    // Cleanup B: a design writes listBullet at list.bullet.
+    const path = { listBullet: 'list.bullet' }[key] ?? key;
+    const nested = path.includes('.') ? { [path.split('.')[0]]: { [path.split('.')[1]]: value } } : { [path]: value };
     // The marker variant writes the 0.37 deck: a flat title key, contentBox or contentAlignment, or a plain key beside a slide that still carries one of its own.
     const design = variant === 'marker' && FLAT[key] ? { [FLAT[key]]: OLD_VALUE[key] ? OLD_VALUE[key](value) : value } : nested;
     const marker = variant === 'marker' && !FLAT[key] ? [{ title: 'Marker', items: ['a'], design: { titleAlignment: 'start' } }] : [];

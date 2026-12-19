@@ -201,8 +201,8 @@ let checked = 0;
 // ---- Picture bullets: a:buBlip per entry in place of a:buChar, the preview's marker size, still a list on import.
 {
   const entries = ['Alpha', 'Beta', 'Gamma'];
-  const deck = {organization: {id: 'acme', name: 'Acme', logo: {full: wide, icon: square}}, design: {listBullet: 'image', background: light}, slides: [{title: 'Items', items: entries}, {title: 'More', items: ['Delta']}]};
-  const character = {...deck, design: {...deck.design, listBullet: undefined}};
+  const deck = {organization: {id: 'acme', name: 'Acme', logo: {full: wide, icon: square}}, design: {list: { bullet: 'image' }, background: light}, slides: [{title: 'Items', items: entries}, {title: 'More', items: ['Delta']}]};
+  const character = {...deck, design: {...deck.design, list: { bullet: undefined }}};
   const picture = await open(deck), plain = await open(character);
   const xml = slideXml(picture.entries, 0);
   const geometry = resolvePresentation(deck).slides[0].geometry;
@@ -235,7 +235,7 @@ let checked = 0;
   assert.equal([...slideXml(picture.entries, 1).matchAll(/<a:buBlip>/g)].length, 1);
   // Re-import: still lists; design.listBullet returns; the media is not a content picture.
   const imported = await fromPptx(picture.bytes);
-  assert.equal(imported.design.listBullet, 'image');
+  assert.equal(imported.design.list?.bullet, 'image');
   assert.equal(imported.slides[0].items.length, entries.length);
   assert.ok(!imported.slides[0].image && !imported.slides[0].blocks);
   // Native bullets without our tags (a hand-built paragraph) are still list paragraphs on import.
@@ -244,20 +244,20 @@ let checked = 0;
   const plainImport = await fromPptx(zipSync(stripped));
   const lists = [plainImport.slides[0], ...(plainImport.slides[0].blocks ?? [])].map(node => node.items ?? node.bullets).filter(Array.isArray);
   assert.deepEqual(lists.map(list => list.length), [entries.length], 'tagless picture-bullet paragraphs import as one list');
-  assert.equal(plainImport.design?.listBullet, undefined, 'plain PPTX: no listBullet hint without provenance');
+  assert.equal(plainImport.design?.list?.bullet, undefined, 'plain PPTX: no listBullet hint without provenance');
   // An icon that cannot be drawn keeps the character bullets with one diagnostic.
-  const broken = {organization: {id: 'acme', name: 'Acme', logo: 'asset:missing'}, design: {listBullet: 'image', background: light}, slides: [{title: 'Items', items: entries}]};
+  const broken = {organization: {id: 'acme', name: 'Acme', logo: 'asset:missing'}, design: {list: { bullet: 'image' }, background: light}, slides: [{title: 'Items', items: entries}]};
   const diagnostics = [];
   const fallback = await open(broken, {onDiagnostic: item => diagnostics.push(item)});
   assert.equal([...slideXml(fallback.entries, 0).matchAll(/<a:buChar/g)].length, entries.length);
   assert.ok(!/<a:buBlip>/.test(slideXml(fallback.entries, 0)));
   assert.equal(diagnostics.filter(item => item.code === 'unresolved-asset' && item.path === 'organization.logo').length, 1, 'one unresolved-asset for the icon');
   // Without any logo the glyph bullets stay and core reports the missing logo.
-  const noLogo = {design: {listBullet: 'image'}, slides: [{title: 'Items', items: entries}]};
+  const noLogo = {design: {list: { bullet: 'image' }}, slides: [{title: 'Items', items: entries}]};
   const reported = [];
   const none = await open(noLogo, {onDiagnostic: item => reported.push(item)});
   assert.equal([...slideXml(none.entries, 0).matchAll(/<a:buChar/g)].length, entries.length);
-  assert.deepEqual(reported.filter(item => item.code === 'unresolved-content').map(item => item.path), ['design.listBullet']);
+  assert.deepEqual(reported.filter(item => item.code === 'unresolved-content').map(item => item.path), ['design.list.bullet']);
   checked++;
 }
 
@@ -376,7 +376,7 @@ const powerpointSave = bytes => {
 };
 {
   const organization = [{id: 'acme', name: 'Acme', role: 'primary', logo: {full: {onLight: square, onDark: tall}, icon: jpg}}, {id: 'beta', name: 'Beta', logo: wide}];
-  const deck = {organization, design: {listBullet: 'image', background: light, footer: {start: {image: 'var:organization.logo.icon'}, end: {text: '{{slide.number}}'}}},
+  const deck = {organization, design: {list: { bullet: 'image' }, background: light, footer: {start: {image: 'var:organization.logo.icon'}, end: {text: '{{slide.number}}'}}},
     slides: [
       {title: 'Cover', subtitle: 'On light', layout: 'cover'},
       {title: 'Own', layout: 'cover', design: {logo: 'var:organization.beta.logo'}},
@@ -391,7 +391,7 @@ const powerpointSave = bytes => {
     const imported = await fromPptx(input, {onDiagnostic: item => diagnostics.push(item)});
     assert.deepEqual(imported.organization, organization, `${label}: every organization logo shape and tone restores`);
     assert.equal(imported.slides[1].design.logo, 'var:organization.beta.logo', `${label}: a slide's logo reference restores`);
-    assert.equal(imported.design.listBullet, 'image', `${label}: listBullet`);
+    assert.equal(imported.design.list?.bullet, 'image', `${label}: list.bullet`);
     assert.deepEqual(imported.design.footer.start, {image: 'var:organization.logo.icon'}, `${label}: footer logo reference`);
     for (const code of ['invalid-logo-provenance', 'unresolved-asset-reference', 'content-structure-changed', 'invalid-document-provenance', 'invalid-furniture-provenance']) {
       assert.deepEqual(diagnostics.filter(item => item.code === code).map(item => item.path), [], `${label}: no ${code}`);

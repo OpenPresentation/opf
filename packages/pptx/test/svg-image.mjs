@@ -249,7 +249,7 @@ for (const [name, svg, raster, aspect] of [['wide', wide, widePng, 2], ['tall', 
 }
 {
   const icon = uriOf(`<svg ${NS} width="32" height="32"><rect width="32" height="32" fill="#cc0000"/></svg>`);
-  const deck = {organization: {id: 'acme', name: 'Acme', logo: {full: wide, icon}}, design: {listBullet: 'image', background: light}, slides: [{title: 'Items', items: ['Alpha', 'Beta']}]};
+  const deck = {organization: {id: 'acme', name: 'Acme', logo: {full: wide, icon}}, design: {list: { bullet: 'image' }, background: light}, slides: [{title: 'Items', items: ['Alpha', 'Beta']}]};
   const {entries, diagnostics} = await open(deck);
   const xml = slideXml(entries);
   assert.equal([...xml.matchAll(/<a:buBlip>/g)].length, 2, 'picture bullets');

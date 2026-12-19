@@ -5,6 +5,26 @@ import { PRESET_NAMES } from './generated/preset-names.js';
 export const DESIGN_HINT_KEYS = ['align', 'surface', 'imageFit', 'listBullet', 'listStyle', 'mirror'] as const;
 export type DesignHintKey = typeof DESIGN_HINT_KEYS[number];
 /**
+ * OPF 0.38 (cleanup B): where a design object writes each shared key, as its path of keys. 0.37's flat keys moved into objects: listBullet
+ * is design.list.bullet. `opf fix` moves the old key (MOVED_DESIGN_KEYS); the engine reads only these paths.
+ */
+export const DESIGN_HINT_PATHS: Readonly<Record<DesignHintKey, readonly string[]>> = Object.freeze({
+  align: ['align'], surface: ['surface'], imageFit: ['imageFit'], listBullet: ['list', 'bullet'], listStyle: ['listStyle'], mirror: ['mirror'],
+});
+/** The dotted path of a shared key in a design object: `list.bullet` for listBullet. */
+export const designHintPath = (key: DesignHintKey): string => DESIGN_HINT_PATHS[key].join('.');
+/** The value a design object writes for a shared key (at its DESIGN_HINT_PATHS path), or undefined. */
+export function designHintValue(design: unknown, key: DesignHintKey): unknown {
+  let value: unknown = design;
+  for (const segment of DESIGN_HINT_PATHS[key]) value = value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>)[segment] : undefined;
+  return value;
+}
+/**
+ * OPF 0.38 (cleanup B): the flat design keys 0.37 shipped that moved into an object, each with its new path. A design that still writes
+ * one fails its schema; `opf fix` moves the value (merging into an object already there), with no alias.
+ */
+export const MOVED_DESIGN_KEYS: Readonly<Record<string, readonly [string, string]>> = Object.freeze({ listBullet: ['list', 'bullet'] });
+/**
  * The design keys a theme record may carry (`theme.design`), so a house style such as boxed content is set once. The style objects
  * (design.title, design.subtitle, design.tag and design.opener's title and subtitle) are theme keys too.
  */
@@ -151,14 +171,14 @@ export interface DesignHints {
 
 /** A style field's name in `sources` and `paths`: `title.align`, `subtitle.fontSize`, `tag.color`. */
 export type StyleField = `${'title' | 'subtitle' | 'tag'}.${string}`;
-/** The types of a list marker (design.listBullet). */
+/** The types of a list marker (design.list.bullet). */
 export const LIST_BULLET_TYPES = ['character', 'image', 'none'] as const;
 export type ListBulletType = typeof LIST_BULLET_TYPES[number];
-/** FR-12: design.listBullet's object form, a styled character bullet: its character, ColorRef and size (a multiple of the text size). */
+/** FR-12: design.list.bullet's object form, a styled character bullet: its character, ColorRef and size (a multiple of the text size). */
 export interface ListBulletObject { character?: string; color?: unknown; size?: number }
 /** FR-12: a list marker with its type (`character` for the object form). */
 export interface ListBulletStyle { type: ListBulletType; character?: string; color?: unknown; size?: number }
-/** The least and largest bullet size (design.listBullet.size), as multiples of the entry's text size. */
+/** The least and largest bullet size (design.list.bullet's size), as multiples of the entry's text size. */
 export const LIST_BULLET_SIZE = { min: .25, max: 4 } as const;
 const bulletCharacter = (value: unknown): value is string => typeof value === 'string' && [...value].length === 1 && /\S/u.test(value);
 /**
@@ -177,7 +197,7 @@ export function designChipLevels(options: { slide?: unknown; layout?: unknown; p
   ];
   return levels.filter(([value]) => value === 'none' || (value !== null && typeof value === 'object' && !Array.isArray(value)));
 }
-/** FR-12: whether a value is a design.listBullet the schema accepts (a type, or the object form with valid fields). */
+/** FR-12: whether a value is a design.list.bullet the schema accepts (a type, or the object form with valid fields). */
 export function isListBullet(value: unknown): value is ListBulletType | ListBulletObject {
   if (typeof value === 'string') return (LIST_BULLET_TYPES as readonly string[]).includes(value);
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
@@ -187,7 +207,7 @@ export function isListBullet(value: unknown): value is ListBulletType | ListBull
   if (own.size !== undefined && !(typeof own.size === 'number' && own.size >= LIST_BULLET_SIZE.min && own.size <= LIST_BULLET_SIZE.max)) return false;
   return own.color === undefined || typeof own.color === 'string' || (typeof own.color === 'object' && own.color !== null && !Array.isArray(own.color));
 }
-/** FR-12: the effective list marker of a design.listBullet value (string or object), or undefined for a value the schema rejects. */
+/** FR-12: the effective list marker of a design.list.bullet value (string or object), or undefined for a value the schema rejects. */
 export function listBulletStyle(value: unknown): ListBulletStyle | undefined {
   if (!isListBullet(value)) return undefined;
   if (typeof value === 'string') return { type: value };
@@ -276,17 +296,19 @@ export function resolveDesignHints(options: ResolveDesignHintsOptions = {}): Res
   };
   const themePath = slide.theme !== undefined ? `slides.${index}.design.theme` : 'design.theme';
   for (const key of DESIGN_HINT_KEYS) {
-    if (accepts(key, slide[key])) set(key, slide[key], 'slide', `slides.${index}.design.${key}`);
-    else if (accepts(key, layout[key])) set(key, layout[key], 'layout', `slides.${index}.layout`);
-    else if (accepts(key, host[key])) set(key, host[key], 'deck', `design.${key}`);
-    else if (accepts(key, deck[key])) set(key, deck[key], 'deck', `design.${key}`);
-    else if (themeKeys.has(key) && accepts(key, theme[key])) set(key, theme[key], 'theme', themePath);
+    // The host's values are hints already (its own names); every design object writes the key at its path (design.list.bullet).
+    const at = designHintPath(key), own = designHintValue(slide, key), record = designHintValue(layout, key), outer = designHintValue(deck, key), house = designHintValue(theme, key);
+    if (accepts(key, own)) set(key, own, 'slide', `slides.${index}.design.${at}`);
+    else if (accepts(key, record)) set(key, record, 'layout', `slides.${index}.layout`);
+    else if (accepts(key, host[key])) set(key, host[key], 'deck', `design.${at}`);
+    else if (accepts(key, outer)) set(key, outer, 'deck', `design.${at}`);
+    else if (themeKeys.has(key) && accepts(key, house)) set(key, house, 'theme', themePath);
   }
   // FR-12: the object form of listBullet resolves field by field (the one cascade of the design keys, 2026-12-16): a farther level's
   // object fills the fields a nearer one leaves out, down to the first level that writes the string form, which sets the type whole.
   if (result.listBullet !== undefined && typeof result.listBullet === 'object') {
     const merged: ListBulletObject = {};
-    for (const value of [slide.listBullet, layout.listBullet, host.listBullet, deck.listBullet, theme.listBullet]) {
+    for (const value of [designHintValue(slide, 'listBullet'), designHintValue(layout, 'listBullet'), host.listBullet, designHintValue(deck, 'listBullet'), designHintValue(theme, 'listBullet')]) {
       if (!accepts('listBullet', value)) continue;
       if (typeof value === 'string') break;
       for (const [field, own] of Object.entries(value as ListBulletObject)) if (own !== undefined && !(field in merged)) (merged as Record<string, unknown>)[field] = own;

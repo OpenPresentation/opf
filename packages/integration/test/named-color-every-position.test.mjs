@@ -79,7 +79,7 @@ function deck(c, colorScheme, named = c) {
 					title: { color: c, rule: { position: "below", color: c } },
 					subtitle: { color: c },
 					tag: { color: c, chip: { fill: c, color: c } },
-					listBullet: { character: "•", color: c },
+					list: { bullet: { character: "•", color: c } },
 				},
 			},
 		},

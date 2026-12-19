@@ -500,8 +500,8 @@ function buildDeck(name, row, index) {
     slides
   };
   for (const slide of slides) if (slide.design && Object.keys(slide.design).length === 0) delete slide.design;
-  // A gallery layout with picture bullets (design.listBullet: image) draws the organization's icon logo as the marker, so the deck has one (RR-71: logos live on the organization).
-  const pictureBullets = slides.some((slide) => slide.layout && byId('layouts', slide.layout)?.design?.listBullet === 'image');
+  // A gallery layout with picture bullets (design.list.bullet: image) draws the organization's icon logo as the marker, so the deck has one (RR-71: logos live on the organization).
+  const pictureBullets = slides.some((slide) => slide.layout && byId('layouts', slide.layout)?.design?.list?.bullet === 'image');
   if (pictureBullets) deck.organization = {id: 'acme', name: 'Acme', logo: 'asset:hero'};
   if (row.socials === 'profiles') {
     deck.organization = {id: 'acme', name: 'Acme', ...(pictureBullets ? {logo: 'asset:hero'} : {}), socials: {linkedin: 'https://linkedin.com/company/acme', x: '@acme'}};

@@ -45,7 +45,7 @@ for (const [name, deck, expected] of cases) {
 }
 
 // The geometry the preview draws from is the same one every engine reads.
-const bound = resolvePresentation(deckOf(layout({ title: { align: 'center' }, align: 'center', surface: 'card', imageFit: 'cover', listBullet: 'character' }))).slides[0];
+const bound = resolvePresentation(deckOf(layout({ title: { align: 'center' }, align: 'center', surface: 'card', imageFit: 'cover', list: { bullet: 'character' } }))).slides[0];
 assert.deepEqual({ ...bound.geometry.design.sources }, { 'title.align': 'layout', align: 'layout', surface: 'layout', imageFit: 'layout', listBullet: 'layout' });
 
 // surface: the layout asks for cards; since OPF 0.38 the deck's none does not remove them (the layout beats the deck); the slide's does.
@@ -73,9 +73,9 @@ assert.equal(aspect(imageDeck({})), 'xMidYMid slice', 'engine default cover');
 // listBullet: the layout's picture bullets draw the organization's icon logo (RR-71); since OPF 0.38 they beat the deck's character.
 const listDeck = (design, deckDesign = {}) => ({ ...deckOf(layout(design, [{ type: 'title' }, { type: 'list' }]), { text: undefined, items: ['One', 'Two'] }, deckDesign), organization: { id: 'acme', name: 'Acme', logo: { icon: wide } } });
 const bullets = (deck) => [...toSvg(deck, 1, { trace: true }).matchAll(/<image\b[^>]*>/g)].length;
-assert.equal(bullets(listDeck({ listBullet: 'image' })), 2, 'layout picture bullets');
-assert.equal(bullets(listDeck({ listBullet: 'image' }, { listBullet: 'character' })), 2, 'layout image over deck character');
-assert.equal(bullets(listDeck({}, { listBullet: 'image' })), 2, 'deck image where the layout sets nothing');
+assert.equal(bullets(listDeck({ list: { bullet: 'image' } })), 2, 'layout picture bullets');
+assert.equal(bullets(listDeck({ list: { bullet: 'image' } }, { list: { bullet: 'character' } })), 2, 'layout image over deck character');
+assert.equal(bullets(listDeck({}, { list: { bullet: 'image' } })), 2, 'deck image where the layout sets nothing');
 assert.equal(bullets(listDeck({})), 0, 'engine default draws glyph markers');
 
 console.log(`Layout design applied: ${checked} text fields at the layout, deck or slide alignment; surface, imageFit and listBullet follow the same merge.`);

@@ -80,7 +80,7 @@ The licenses are in `THIRD-PARTY-NOTICES.md`. See [icons](https://github.com/Ope
 
 A slide names a layout by intent; its content flows into the layout's regions, so no layout fixes a block count.
 Variants are design settings on the slide or the deck, not layout ids: cards (`design.surface`), title and content alignment (`design.title.align`, `align`), picture fit
-(`imageFit`) and image bullets (`listBullet`), which a theme can also set, and a mirrored side (`mirror`). A slide with no layout composes
+(`imageFit`) and image bullets (`list.bullet`), which a theme can also set, and a mirrored side (`mirror`). A slide with no layout composes
 automatically. A deck's own layouts are records of the same schema under `catalogs.custom.layouts`.
 
 | Layout | When to use it |

@@ -9,7 +9,7 @@ export type DesignOptionId =
   | "subtitle.align"
   | "subtitle.fontSize"
   | "align"
-  | "listBullet"
+  | "list.bullet"
   | "surface"
   | "imageFit"
   | "accentFont"

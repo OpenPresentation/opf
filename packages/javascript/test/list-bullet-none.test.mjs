@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import {composeSlide, fitList} from '../dist/composition.js';
 import {validate} from '../dist/index.js';
 
-// design.listBullet: "none" draws no marker and no hanging indent. A label and its description keep their two roles
+// design.list: { bullet: "none" } draws no marker and no hanging indent. A label and its description keep their two roles
 // (a 32 px label and a smaller muted description), and a numbered list keeps its numbers. The lists are stacked (`listStyle: "stack"`):
 // a list of short labels with descriptions is otherwise drawn as ruled rows (LH-08), which draw no bullet either way.
 const LABELED = [
@@ -15,7 +15,7 @@ const listOf = composed => composed.items.find(item => item.field === 'items');
 
 test('none draws no marker geometry and no indent; labels and descriptions keep their roles', () => {
   const plain = listOf(composeSlide({title: 'T', items: LABELED, design: {listStyle: 'stack'}}));
-  const none = listOf(composeSlide({title: 'T', items: LABELED, design: {listBullet: 'none', listStyle: 'stack'}}));
+  const none = listOf(composeSlide({title: 'T', items: LABELED, design: {list: { bullet: 'none' }, listStyle: 'stack'}}));
   for (const entry of plain.text.listEntries) assert.equal(entry.marker.none, undefined);
   assert.deepEqual(plain.text.listEntries.map(entry => entry.marker.text), ['•', '•']);
   for (const entry of none.text.listEntries) {
@@ -41,25 +41,25 @@ test('none draws no marker geometry and no indent; labels and descriptions keep 
 test('none comes from the slide, the layout or the deck, in that order of precedence', () => {
   const slide = {title: 'T', items: LABELED, layout: 'labels'}, stack = {listStyle: 'stack'};
   const markers = (composed) => listOf(composed).text.listEntries.map(entry => entry.marker.none === true);
-  assert.deepEqual(markers(composeSlide(slide, {layout: layout({listBullet: 'none', ...stack})})), [true, true]);
-  assert.deepEqual(markers(composeSlide(slide, {layout: layout({listBullet: 'none', ...stack}), presentation: {design: {listBullet: 'character'}}})), [true, true]);
-  assert.deepEqual(markers(composeSlide({...slide, design: {listBullet: 'character'}}, {layout: layout({listBullet: 'none', ...stack})})), [false, false]);
-  assert.deepEqual(markers(composeSlide({...slide, design: {listBullet: 'none'}}, {layout: layout(stack), presentation: {design: {listBullet: 'character'}}})), [true, true]);
-  assert.deepEqual(markers(composeSlide(slide, {layout: layout(stack), presentation: {design: {listBullet: 'none'}}})), [true, true]);
+  assert.deepEqual(markers(composeSlide(slide, {layout: layout({list: { bullet: 'none' }, ...stack})})), [true, true]);
+  assert.deepEqual(markers(composeSlide(slide, {layout: layout({list: { bullet: 'none' }, ...stack}), presentation: {design: {list: { bullet: 'character' }}}})), [true, true]);
+  assert.deepEqual(markers(composeSlide({...slide, design: {list: { bullet: 'character' }}}, {layout: layout({list: { bullet: 'none' }, ...stack})})), [false, false]);
+  assert.deepEqual(markers(composeSlide({...slide, design: {list: { bullet: 'none' }}}, {layout: layout(stack), presentation: {design: {list: { bullet: 'character' }}}})), [true, true]);
+  assert.deepEqual(markers(composeSlide(slide, {layout: layout(stack), presentation: {design: {list: { bullet: 'none' }}}})), [true, true]);
 });
 
 test('none keeps nested levels indented and a numbered list keeps its numbers', () => {
-  const nested = listOf(composeSlide({title: 'T', items: ['One', {text: 'Child', level: 1}], design: {listBullet: 'none'}})).text.listEntries;
+  const nested = listOf(composeSlide({title: 'T', items: ['One', {text: 'Child', level: 1}], design: {list: { bullet: 'none' }}})).text.listEntries;
   assert.equal(nested[0].textBox.x < nested[1].textBox.x, true);
   assert.ok(Math.abs(nested[1].textBox.x - nested[0].textBox.x - nested[1].text.fontSize * 1.1) < 1e-6);
-  const numbered = listOf(composeSlide({title: 'T', items: LABELED, numbering: 'arabic', design: {listBullet: 'none'}})).text.listEntries;
+  const numbered = listOf(composeSlide({title: 'T', items: LABELED, numbering: 'arabic', design: {list: { bullet: 'none' }}})).text.listEntries;
   assert.deepEqual(numbered.map(entry => entry.marker.text), ['1.', '2.']);
   assert.equal(numbered[0].marker.none, undefined);
   assert.ok(numbered[0].marker.indent > 0);
 });
 
 test('none never draws a picture bullet, and needs no logo', () => {
-  const composed = composeSlide({title: 'T', items: LABELED, design: {listBullet: 'none'}}, {presentation: {design: {listBullet: 'none'}, organization: {id: 'acme', name: 'Acme', logo: {icon: 'data:image/png;base64,AAAA'}}}});
+  const composed = composeSlide({title: 'T', items: LABELED, design: {list: { bullet: 'none' }}}, {presentation: {design: {list: { bullet: 'none' }}, organization: {id: 'acme', name: 'Acme', logo: {icon: 'data:image/png;base64,AAAA'}}}});
   assert.equal(listOf(composed).bulletImage, undefined);
   assert.deepEqual(composed.diagnostics, []);
 });
@@ -72,8 +72,8 @@ test('fitList option bullet none is the same list without markers', () => {
 });
 
 test('validation: listBullet none is a schema value on the deck and the slide', () => {
-  const deck = {design: {listBullet: 'none'}, slides: [{title: 'T', items: ['a'], design: {listBullet: 'none'}}]};
+  const deck = {design: {list: { bullet: 'none' }}, slides: [{title: 'T', items: ['a'], design: {list: { bullet: 'none' }}}]};
   assert.equal(validate(deck).valid, true, JSON.stringify(validate(deck)));
-  const bad = {design: {listBullet: 'hidden'}, slides: [{title: 'T', items: ['a']}]};
+  const bad = {design: {list: { bullet: 'hidden' }}, slides: [{title: 'T', items: ['a']}]};
   assert.equal(validate(bad).valid, false);
 });

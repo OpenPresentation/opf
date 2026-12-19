@@ -22,7 +22,7 @@ const deck = {
       {text: 'Every tool is checked after each loan.', icon: 'lucide:shield-check'},
       {text: 'Volunteers keep the shed open on weekends.', icon: 'lucide:clock'},
     ]}]},
-    {title: 'Before spring', design: {listBullet: {character: '▪', color: 'accent2', size: 1.5}}, items: ['Replace the mower blades', 'Label every shelf', 'Post the loan calendar']},
+    {title: 'Before spring', design: {list: { bullet: {character: '▪', color: 'accent2', size: 1.5} }}, items: ['Replace the mower blades', 'Label every shelf', 'Post the loan calendar']},
     {title: 'How a loan works', items: ['Reserve the tool', {text: 'Pick a date', level: 1}, 'Collect it', 'Return it clean'],
       numbering: [{style: 'arabic', suffix: 'none', chip: {shape: 'ellipse'}}, 'none']},
     {title: 'Order of work', items: ['Measure', 'Cut', 'Sand'], numbering: {color: 'accent2'}},
@@ -86,7 +86,7 @@ const [features, glyphs, accent, loan, order, open] = presentation.slides;
 assert.deepEqual(features.design.chip, deck.slides[0].design.chip);
 assert.deepEqual(features.items[1].chip, {fill: 'accent2', color: 'light1'});
 assert.deepEqual(glyphs.blocks[0].chip, {shape: 'none', size: 56});
-assert.deepEqual(accent.design.listBullet, {character: '▪', color: 'accent2', size: 1.5});
+assert.deepEqual(accent.design.list?.bullet, {character: '▪', color: 'accent2', size: 1.5});
 assert.deepEqual(loan.numbering, [{suffix: 'none', chip: {shape: 'ellipse'}}, 'none']);
 assert.deepEqual(order.numbering, {color: 'accent2'});
 assert.deepEqual(open.shapes.map(shape => [shape.icon, shape.iconColor, shape.padding]), [['lucide:calendar', 'accent1', undefined], ['lucide:sun', undefined, undefined]]);

@@ -18,7 +18,7 @@
  */
 import type { JsonPatchOperation } from "./generated/types/finding.js";
 import { isRecord, pointerOf, readAt } from "./finding-text-util.js";
-import { FLAT_TITLE_KEYS } from "./design-hints.js";
+import { FLAT_TITLE_KEYS, MOVED_DESIGN_KEYS } from "./design-hints.js";
 import { type CatalogOptions, resolveReference } from "./catalog-refs.js";
 
 /** Where a flat key's value goes: the style object, its field and the value written there. */
@@ -94,12 +94,20 @@ export function regionRuleOperations(document: unknown, segments: readonly strin
   return [remove, { op: "add", path: pointerOf([...recordAt, "design", "title"]), value: { rule: "above" } }];
 }
 
-/** A `design` object with its flat title keys moved (a copy), or undefined when it has none. */
+/**
+ * A `design` object with its flat title keys moved (a copy), and cleanup B's flat keys moved into their objects (MOVED_DESIGN_KEYS:
+ * listBullet into list.bullet), or undefined when it has none. A value the object already holds wins.
+ */
 export function movedDesign(design: unknown, layout = false): Record<string, unknown> | undefined {
-  if (!isRecord(design) || !Object.keys(design).some((key) => Object.hasOwn(FLAT_TITLE_KEYS, key))) return undefined;
+  if (!isRecord(design) || !Object.keys(design).some((key) => Object.hasOwn(FLAT_TITLE_KEYS, key) || Object.hasOwn(MOVED_DESIGN_KEYS, key))) return undefined;
   const next: Record<string, unknown> = {};
   const moved: Record<string, Record<string, unknown>> = {};
   for (const [key, value] of Object.entries(design)) {
+    if (Object.hasOwn(MOVED_DESIGN_KEYS, key)) {
+      const [object, field] = MOVED_DESIGN_KEYS[key]!;
+      moved[object] = { ...moved[object], [field]: value };
+      continue;
+    }
     const target = flatTitleTarget(key, value);
     if (!target) { next[key] = value; continue; }
     if (layoutDefault(key, value, layout)) continue;
