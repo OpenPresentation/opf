@@ -884,7 +884,7 @@
         "surface": {
           "type": "string",
           "enum": ["card", "none"],
-          "description": "The surface the body blocks are drawn on: 'card' draws each body block on a card (the card design.card describes, else the scheme's card neutral with its border and a small corner radius), its content inset from the card's edges; 'none' draws them on the slide. A block's, a group's or a layout region's own `surface` replaces it there. It only turns cards on or off: what a card looks like is design.card. Effective value: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.surface, then 'none'."
+          "description": "The surface the body blocks are drawn on: 'card' draws each body block on a card, and a group on one card around its blocks (the card design.card describes, else the scheme's card neutral with its border and a small corner radius), its content inset from the card's edges; 'none' draws them on the slide. A block's, a group's or a layout region's own `surface` replaces it there. It only turns cards on or off: what a card looks like is design.card. Effective value: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.surface, then 'none'."
         },
         "card": {
           "$ref": "#/$defs/CardStyle",
@@ -2479,7 +2479,7 @@
         {
           "type": "string",
           "enum": ["card", "emphasis", "none"],
-          "description": "A preset surface. 'card': the card, as design.card describes it (else the scheme's card neutral with its border and a small corner radius), as design.surface 'card' draws every body block; where the design already draws cards it changes nothing visible but keeps the block out of the automatic emphasis rules. 'emphasis': the slide's emphasis surface, a contrasting card from the deck's own scheme slots with every text color on it at 4.5:1 or more. A slide has one: a layout region of surface 'emphasis' takes it first, then the first block or group in reading order, and any other is drawn without it (composition diagnostic emphasis-ignored). 'none': no surface here: no card even where the design draws cards, and no automatic surface; the blocks of a group or region of 'none' take no cards either, unless one has a surface of its own."
+          "description": "A preset surface. 'card': the card, as design.card describes it (else the scheme's card neutral with its border and a small corner radius), the same card as the object { \"preset\": \"card\" }. A group gets one card around its blocks. A lone block (the only block of the body or of a layout region, or the only block on a surface beside blocks on none) that fills under half its cell gets a card that hugs its text, grown and centered. A row of tiles gets equal, full-height cards. In a deck that draws cards (design.surface 'card', where every group is one card too) it also keeps the block out of the automatic emphasis rules. 'emphasis': the slide's emphasis surface, a contrasting card from the deck's own scheme slots with every text color on it at 4.5:1 or more. A slide has one: a layout region of surface 'emphasis' takes it first, then the first block or group in reading order, and any other is drawn without it (composition diagnostic emphasis-ignored). 'none': no surface here: no card even where the design draws cards, and no automatic surface; the blocks of a group or region of 'none' take no cards either, unless one has a surface of its own."
         },
         {
           "$ref": "#/$defs/SurfaceStyle"
@@ -2545,7 +2545,7 @@
             { "$ref": "#/$defs/ColorVariantSlot" },
             { "$ref": "#/$defs/ColorVariant" }
           ],
-          "description": "The color variant of the deck's scheme the content on the surface is drawn in, as a slide's design.variant: a slot ('accent1', 'dark1', ...) or the ColorVariant object. The surface's fill defaults to the variant's background, and text, secondary text and accents take the variant's roles, so text on an accent tile turns light where the accent is dark. With a fill of its own or the preset's (preset 'card'), the text keeps the variant's colors on that fill: a dark variant's light text on the light card neutral is unreadable, and opf/text-contrast reports it."
+          "description": "The color variant of the deck's scheme the content on the surface is drawn in, as a slide's design.variant: a slot ('accent1', 'dark1', ...) or the ColorVariant object. The surface's fill defaults to the variant's background, and text, secondary text and accents take the variant's roles, so text on an accent tile turns light where the accent is dark. With preset 'card' and no fill of its own, the card's fill is the variant's background too (its border, corner and room stay the card's). With a fill of its own, the text keeps the variant's colors on that fill, and opf/text-contrast reports text that does not read on it."
         },
         "image": {
           "allOf": [
@@ -2623,7 +2623,7 @@
             { "$ref": "#/$defs/ColorVariantSlot" },
             { "$ref": "#/$defs/ColorVariant" }
           ],
-          "description": "The color variant the content on a card is drawn in, as a surface object's variant. The card keeps its fill (design.card's, else the card neutral): the variant does not change it, so a dark variant's light text on a light card is reported by opf/text-contrast; give the card a fill with it."
+          "description": "The color variant the content on a card is drawn in, as a surface object's variant. Without a fill in design.card, the card's fill is the variant's background; with one, the card keeps that fill and the text keeps the variant's colors on it, and opf/text-contrast reports text that does not read there."
         }
       },
       "examples": [

@@ -36,8 +36,8 @@ for (const design of [{theme: 'gazette'}, {theme: 'gazette', variant: 'dark1'}])
   const groupTexts = texts(svgs[0], 'slides.0.blocks.0.blocks.');
   assert.ok(groupTexts.length >= 2, `${label(0)}: text on the surface`);
   for (const text of groupTexts) assert.ok(colorContrast(text.fill.slice(0, 7), dark.fill) >= 4.5, `${label(0)}: ${text['data-opf-path']} ${text.fill} on ${dark.fill}`);
-  // A card preset in a deck without cards is the card of LH-131 (no surface element); a stroke-only surface draws its outline and no fill.
-  assert.equal(surfaceGroup(svgs[0], 'slides.0.blocks.1'), undefined);
+  // The word card is the card object (owner, 2026-12-19): a surface element of its own; a stroke-only surface draws its outline and no fill.
+  assert.ok(surfaceGroup(svgs[0], 'slides.0.blocks.1'), `${label(0)}: the card is a surface`);
   const outline = surfaceGroup(svgs[0], 'slides.0.blocks.2');
   assert.ok(outline && /stroke="#[0-9A-Fa-f]{6}/.test(outline), `${label(0)}: the outline is drawn`);
   // The accent variant tile: its fill is the variant's background, its value reads on it.

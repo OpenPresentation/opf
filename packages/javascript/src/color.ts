@@ -848,7 +848,9 @@ export const CARD_STROKE_WIDTH = 1;
  * {@link CARD_STROKE_WIDTH}; the card's shape, corner radius and inset are the SurfaceStyle's own defaults), then the slide's resolved
  * design.card (`card`: every field but padding, which composition applies as every card's inset), and the style's other keys replace
  * what they name; a stroke or a shadow object merges with the one before it field by field (mergeCardLine). The corner is one decision: a style that writes `shape` drops the card's radius and adjust, one that writes `radius`
- * drops the card's adjust and one that writes `adjust` the card's radius. With a `variant` and no fill the card keeps its fill.
+ * drops the card's adjust and one that writes `adjust` the card's radius. With a `variant` and no `fill` of its own, the card's fill is the
+ * variant's background (owner, 2026-12-19: the card in that variant, its text readable), over the card neutral and design.card's fill; a
+ * fill the style writes wins.
  *
  * A style without a preset starts from nothing, as before; from design.card it takes only its corner (the card's radius, else its adjust)
  * where it is drawn as the rounded box and writes no corner of its own (its room comes from the card's inset in composition).
@@ -870,6 +872,7 @@ export function surfacePresetStyle(style: Record<string, unknown>, roles: Pick<R
   const shadow = mergeCardLine(frame.shadow, own.shadow);
   if (shadow === undefined) delete merged.shadow; else merged.shadow = shadow;
   if (merged.radius !== undefined && !rounded(merged.shape)) delete merged.radius;
+  if ((own.variant !== undefined && own.fill === undefined) || (frame.variant !== undefined && frame.fill === undefined && own.fill === undefined)) delete merged.fill;
   return merged;
 }
 
