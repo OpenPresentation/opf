@@ -1,4 +1,4 @@
-// OPF's own diagram families: chord, circle packing (pack), arc and tile map. pele has no family for any of them, and PowerPoint has no
+// OPF's own diagram families: chord, circle packing (circlepack), arc and tile map. pele has no family for any of them, and PowerPoint has no
 // native chart for any of them, so OPF reads their small Mermaid-style text and lays them out itself. The drawing is written in pele's
 // own SVG dialect (its CSS variables, its `pele-node` and `pele-label` classes, one root style declaring the private aliases), so core's
 // painter, the renderer's preview, the PPTX shape writer and the picture fallback treat it exactly as a drawing of pele's.
@@ -87,11 +87,11 @@ const nameOf = (field: { value: string; column: number } | undefined, line: Line
 export interface FamilyLink { source: string; target: string; value: number }
 export interface ChordModel { family: 'chord'; groups: string[]; links: FamilyLink[] }
 export interface ArcModel { family: 'arc'; nodes: string[]; links: FamilyLink[]; weighted: boolean }
-export interface PackNode { name: string; value: number; children: PackNode[] }
-export interface PackModel { family: 'pack'; roots: PackNode[] }
+export interface CirclePackNode { name: string; value: number; children: CirclePackNode[] }
+export interface CirclePackModel { family: 'circlepack'; roots: CirclePackNode[] }
 export interface Tile { label: string; column: number; row: number; value?: number; text?: string }
 export interface TilemapModel { family: 'tilemap'; tiles: Tile[] }
-export type FamilyModel = ChordModel | ArcModel | PackModel | TilemapModel;
+export type FamilyModel = ChordModel | ArcModel | CirclePackModel | TilemapModel;
 
 /** `source,target,value` rows (the value optional where `optional`), merged per unordered pair in first-seen orientation. */
 function readLinks(lines: Line[], optional: boolean): { links: FamilyLink[]; order: string[]; weighted: boolean } {
@@ -140,8 +140,8 @@ function readArc(lines: Line[]): ArcModel {
 }
 
 /** `"Parent"` and indented `"Leaf": 12` lines, as Mermaid's treemap writes them; the quotes are optional. */
-function readPack(lines: Line[]): PackModel {
-  const roots: PackNode[] = [], stack: { indent: number; node: PackNode; line: Line }[] = [];
+function readCirclePack(lines: Line[]): CirclePackModel {
+  const roots: CirclePackNode[] = [], stack: { indent: number; node: CirclePackNode; line: Line }[] = [];
   let count = 0;
   for (const line of lines) {
     let name: string, rest: string;
@@ -168,19 +168,19 @@ function readPack(lines: Line[]): PackModel {
     const parent = stack.at(-1);
     if (parent?.node.value) fail(`${JSON.stringify(parent.node.name)} has a value, so it cannot hold circles; give the value to the circles inside it.`, line.line, 1);
     if (stack.length >= DIAGRAM_MAX_NESTING) fail(`The circles nest more than ${DIAGRAM_MAX_NESTING} levels deep.`, line.line, 1, 'diagram-limit');
-    const node: PackNode = { name, value, children: [] };
+    const node: CirclePackNode = { name, value, children: [] };
     (parent ? parent.node.children : roots).push(node);
     stack.push({ indent: line.indent, node, line });
     if (++count > DIAGRAM_MAX_FAMILY_NODES) fail(`The circle packing has more than ${DIAGRAM_MAX_FAMILY_NODES} circles.`, line.line, 1, 'diagram-limit');
   }
   for (const open of stack) if (!open.node.children.length && !open.node.value) fail(`${JSON.stringify(open.node.name)} has neither a value nor indented circles inside it.`, open.line.line, 1);
   if (!roots.length) fail('The circle packing has no circles; write "Name": value on each line, indented under its group.');
-  const total = (node: PackNode): number => {
+  const total = (node: CirclePackNode): number => {
     if (node.children.length) node.value = node.children.reduce((sum, child) => sum + total(child), 0);
     return node.value;
   };
   roots.forEach(total);
-  return { family: 'pack', roots };
+  return { family: 'circlepack', roots };
 }
 
 /** `label,column,row` or `label,column,row,value` rows; columns and rows count from 1 at the top left. */
@@ -212,10 +212,10 @@ function readTilemap(lines: Line[]): TilemapModel {
 export function readFamily(source: string): { ok: true; model: FamilyModel } | { ok: false; issue: FamilyIssue } {
   if (source.length > DIAGRAM_SOURCE_LIMIT) return { ok: false, issue: { code: 'diagram-limit', message: `The diagram source is longer than ${DIAGRAM_SOURCE_LIMIT} characters.` } };
   const family = opfFamilyOf(source);
-  if (!family) return { ok: false, issue: { code: 'diagram-syntax', message: `The first line names the diagram: ${OPF_DIAGRAM_FAMILIES.map(name => `${name}-beta`).join(', ')}.`, line: 1, column: 1 } };
+  if (!family) return { ok: false, issue: { code: 'diagram-syntax', message: `The first line names the diagram: ${OPF_DIAGRAM_FAMILIES.join(', ')}.`, line: 1, column: 1 } };
   try {
     const lines = bodyLines(source);
-    const model = family === 'chord' ? readChord(lines) : family === 'arc' ? readArc(lines) : family === 'pack' ? readPack(lines) : readTilemap(lines);
+    const model = family === 'chord' ? readChord(lines) : family === 'arc' ? readArc(lines) : family === 'circlepack' ? readCirclePack(lines) : readTilemap(lines);
     return { ok: true, model };
   } catch (error) {
     if (error instanceof ReadError) return { ok: false, issue: error.issue };
@@ -483,17 +483,17 @@ function enclose(discs: Disc[]): Disc {
   return e;
 }
 
-interface Placed { node: PackNode; x: number; y: number; r: number; depth: number; color: number; children: Placed[] }
+interface Placed { node: CirclePackNode; x: number; y: number; r: number; depth: number; color: number; children: Placed[] }
 
 // Circle packing: each leaf a circle whose area is its value, siblings packed around the largest, each group the smallest circle around
 // its own. Groups at the first level are labeled outside their circle, deeper groups inside at the top; a leaf's label and value are
 // drawn inside it when they fit.
-function drawPack(model: PackModel, measure: FamilyMeasure): FamilyDrawing {
+function drawCirclePack(model: CirclePackModel, measure: FamilyMeasure): FamilyDrawing {
   const PAD = 4;
-  const root: PackNode = model.roots.length === 1 ? model.roots[0]! : { name: '', value: model.roots.reduce((sum, node) => sum + node.value, 0), children: model.roots };
+  const root: CirclePackNode = model.roots.length === 1 ? model.roots[0]! : { name: '', value: model.roots.reduce((sum, node) => sum + node.value, 0), children: model.roots };
   const implicit = model.roots.length !== 1;
-  const leaves: PackNode[] = [];
-  const collect = (node: PackNode) => { if (node.children.length) node.children.forEach(collect); else leaves.push(node); };
+  const leaves: CirclePackNode[] = [];
+  const collect = (node: CirclePackNode) => { if (node.children.length) node.children.forEach(collect); else leaves.push(node); };
   collect(root);
   // The scale (radius per square root of value) at which most leaf labels fit inside their circles, within a readable drawing.
   const needs = leaves.map(leaf => (measure(leaf.name, LABEL, false) / (2 * ROOM) + 2) / Math.sqrt(leaf.value)).sort((a, b) => a - b);
@@ -503,7 +503,7 @@ function drawPack(model: PackModel, measure: FamilyMeasure): FamilyDrawing {
   k = Math.min(k, MOST_RADIUS / totalRadius(1));
   // Every leaf at least a few units across, so a small value is still a visible circle.
   const leafRadius = (value: number) => Math.max(3, k * Math.sqrt(value));
-  const layout = (node: PackNode, depth: number): { placed: Placed; r: number } => {
+  const layout = (node: CirclePackNode, depth: number): { placed: Placed; r: number } => {
     if (!node.children.length) { const r = leafRadius(node.value); return { placed: { node, x: 0, y: 0, r, depth, color: 0, children: [] }, r }; }
     const children = node.children.map(child => layout(child, depth + 1));
     const order = children.map((child, at) => ({ child, at })).sort((p, q) => q.child.r - p.child.r || p.at - q.at);
@@ -538,7 +538,7 @@ function drawPack(model: PackModel, measure: FamilyMeasure): FamilyDrawing {
     const id = escapeText(placed.node.name);
     if (placed.children.length) {
       const fill = placed.depth === 0 ? 'var(--_s)' : SERIES(placed.color);
-      circles.push(`<g class="pele-node pele-pack-group${placed.depth === 0 ? ' pele-pack-root' : ''}" data-id="${id}"><circle cx="${n(placed.x)}" cy="${n(placed.y)}" r="${n(placed.r)}" fill="${fill}"${placed.depth === 0 ? '' : ' fill-opacity="0.12"'}/></g>`);
+      circles.push(`<g class="pele-node pele-circlepack-group${placed.depth === 0 ? ' pele-circlepack-root' : ''}" data-id="${id}"><circle cx="${n(placed.x)}" cy="${n(placed.y)}" r="${n(placed.r)}" fill="${fill}"${placed.depth === 0 ? '' : ' fill-opacity="0.12"'}/></g>`);
       const width = measure(placed.node.name, placed.depth <= 1 ? LABEL : SMALL, placed.depth <= 1);
       if (placed.depth === 0) {
         // The drawn root: its label above it.
@@ -570,13 +570,13 @@ function drawPack(model: PackModel, measure: FamilyMeasure): FamilyDrawing {
       inner = textTag(placed.x, baseline, placed.node.name, ` text-anchor="middle" fill="${text}"`);
       if (both) inner += textTag(placed.x, baseline + SMALL * 1.15, valueText, ` class="pele-value" text-anchor="middle" font-size="${SMALL}" fill="${text}"`);
     }
-    circles.push(`<g class="pele-node pele-pack-leaf" data-id="${id}"><circle cx="${n(placed.x)}" cy="${n(placed.y)}" r="${n(placed.r)}" fill="${fill}"/>${inner}</g>`);
+    circles.push(`<g class="pele-node pele-circlepack-leaf" data-id="${id}"><circle cx="${n(placed.x)}" cy="${n(placed.y)}" r="${n(placed.r)}" fill="${fill}"/>${inner}</g>`);
   }
-  canvas.parts.push(`<g class="pele-pack-circles">${circles.join('')}</g><g class="pele-labels">${outside.join('')}</g>`);
+  canvas.parts.push(`<g class="pele-circlepack-circles">${circles.join('')}</g><g class="pele-labels">${outside.join('')}</g>`);
   const names: string[] = [];
-  const name = (node: PackNode) => { if (node.name) names.push(node.name); node.children.forEach(name); };
+  const name = (node: CirclePackNode) => { if (node.name) names.push(node.name); node.children.forEach(name); };
   name(root);
-  return canvas.finish('pack', names);
+  return canvas.finish('circlepack', names);
 }
 
 /** A value as the drawing writes it: at most three significant decimals, no exponent for ordinary sizes. */
@@ -616,6 +616,6 @@ function drawTilemap(model: TilemapModel, measure: FamilyMeasure): FamilyDrawing
 export function drawFamily(model: FamilyModel, options: { measure: FamilyMeasure; maxWidth: number }): FamilyDrawing {
   if (model.family === 'chord') return drawChord(model, options.measure);
   if (model.family === 'arc') return drawArc(model, options.measure, options.maxWidth);
-  if (model.family === 'pack') return drawPack(model, options.measure);
+  if (model.family === 'circlepack') return drawCirclePack(model, options.measure);
   return drawTilemap(model, options.measure);
 }

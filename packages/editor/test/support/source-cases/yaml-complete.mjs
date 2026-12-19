@@ -203,7 +203,7 @@ yamlCases.push(...yamlXrefs);
 
 // Snippets for the keys of a deck (SPEC 5): design, organization, speaker; and a key with its value as one undo step.
 export const yamlSnippets = [
-  ['Y-SNP-001', 'R-CMP-16', 'design: accepting the key writes the three members and opens the theme list', 'yaml', 'name: x\n|', [T('design'), K('Tab')], { popup: { open: 1, has: ['gazette', 'night', 'studio'] }, text: 'name: x\ndesign:\n  theme: |\n  colorScheme: \n  fontScheme: ' }],
+  ['Y-SNP-001', 'R-CMP-16', 'design: accepting the key writes the three members and opens the theme list', 'yaml', 'name: x\n|', [T('design'), K('Tab')], { popup: { open: 1, has: ['bold', 'classic', 'gazette', 'minimal', 'night', 'studio'] }, text: 'name: x\ndesign:\n  theme: |\n  colorScheme: \n  fontScheme: ' }],
   ['Y-SNP-002', 'R-CMP-16', 'design: three picks fill the design', 'yaml', 'slides:\n  - title: a\n|', [T('design'), K('Tab'), T('nigh'), K('Tab'), K('Tab'), T('boos'), K('Tab'), K('Tab'), T('aptos'), K('Tab')], { deck: { '/design/theme': 'night', '/design/colorScheme': 'boost', '/design/fontScheme': 'aptos' }, findings: { errors: 0 } }],
   ['Y-SNP-003', 'R-CMP-16', 'speaker: the id is a selected placeholder and the name follows (deviation from SPEC 5: the Speaker schema requires both)', 'yaml', 'name: x\n|', [T('speak'), K('Tab')], { text: 'name: x\nspeaker:\n  id: ⟦alice⟧\n  name: Name' }],
   ['Y-SNP-004', 'R-CMP-16', 'speaker: Tab walks from the id to the name', 'yaml', 'name: x\n|', [T('speak'), K('Tab'), T('ada'), K('Tab'), T('Ada')], { deck: { '/speaker/id': 'ada', '/speaker/name': 'Ada' } }],

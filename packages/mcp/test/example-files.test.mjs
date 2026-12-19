@@ -47,14 +47,14 @@ test("the default sources carry each example's image files, byte for byte the fi
 			assert.ok(text.includes(JSON.stringify(name)), `${example.slug} names ${name}`);
 			const key = path.posix.join(folder, name);
 			assert.ok(files.has(key), `${key} is a file core ships`);
-			assert.match(uri, /^data:image\/(png|svg\+xml);base64,/);
+			assert.match(uri, /^data:image\/(png|jpeg|svg\+xml);base64,/);
 			assert.deepEqual(bytesOf(uri), files.get(key), `${example.slug} ${name}`);
 			used.add(key);
 		}
 		// Every shipped image the deck names is attached.
 		for (const ref of text.match(/"\.\/[^"]+"/g) ?? []) {
 			const name = JSON.parse(ref);
-			if (files.has(path.posix.join(folder, name)) && /\.(png|svg)$/.test(name)) assert.ok(example.files?.[name], `${example.slug} carries ${name}`);
+			if (files.has(path.posix.join(folder, name)) && /\.(png|jpe?g|svg)$/.test(name)) assert.ok(example.files?.[name], `${example.slug} carries ${name}`);
 		}
 	}
 	assert.deepEqual([...used].sort(), [...files.keys()].filter((key) => /\.(png|jpe?g|gif|webp|svg)$/.test(key)).sort(), "every shipped image belongs to an example");

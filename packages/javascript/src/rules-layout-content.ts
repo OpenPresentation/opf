@@ -85,9 +85,11 @@ const layoutRules: ValidationRule[] = [
 					// SH-09: a pyramid or matrix drawn as cards or as a list (SH-18: a cycle as a list).
 					else if (diagnostic.code === 'arrangement-adapted')
 						context.report(arrangementAdaptedRule, { path, slide, message: diagnostic.message, help: /four entries/.test(diagnostic.message) ? 'Write four entries for the quadrants, or choose another layout for this many.' : 'Shorten the entries, write one level without descriptions, or choose another layout.' });
-					// OPF 0.38: a diagram highlight on a family that takes none, or naming a part the diagram does not have.
+					// OPF 0.38: a diagram highlight on a family that takes none, or a link on a family without links.
 					else if (diagnostic.code === 'diagram-highlight-adapted')
-						context.report(diagramHighlightAdaptedRule, { path, slide, message: diagnostic.message, help: /takes no highlight/.test(diagnostic.message) ? 'Remove the highlight, or draw the diagram as a flowchart, graph, sankey or venn diagram.' : "Name a node or set by its id or label as the diagram draws it, and a link by its two ends ('A->B' or { from, to }), or remove the entry." });
+						context.report(diagramHighlightAdaptedRule, { path, slide, message: diagnostic.message, help: /takes no highlight/.test(diagnostic.message) ? 'Remove the highlight, or draw the diagram as a flowchart, graph, sankey, venn, chord, circle packing, arc or tile map diagram.' : 'Name the parts in highlight.nodes, or remove the entry.' });
+					// OPF 0.38: a highlight name the diagram does not have is the format check's error (diagram-highlight-unknown-name, schema-check.ts), not a layout finding.
+					else if (diagnostic.code === 'diagram-highlight-unknown-name') continue;
 					// An overlay shape or image callout with no part on the slide: advice, never an overflow.
 					else if (diagnostic.code === 'shape-off-slide')
 						context.report(shapeOffSlideRule, { path, slide, message: diagnostic.message, help: 'Write the position as fractions (0.2 for 20%), move the shape so part of it is on the slide, or remove it. A shape may hang over an edge; only one with nothing on the slide is reported.' });

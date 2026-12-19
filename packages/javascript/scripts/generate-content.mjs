@@ -59,20 +59,22 @@ function exampleCategory(relativeFromExamples) {
 
 function exampleGallerySlug(relativeFromExamples) {
   const segments = relativeFromExamples.split("/");
+  if (segments[0] === "kinds") return path.posix.basename(relativeFromExamples).replace(/\.opf\.json$/, ""); // K1: one deck per slide kind; the kind is the group
   if (segments[0] !== "gallery") return null;
   return segments[1] ?? null;
 }
 
 function exampleSlug(relativeFromExamples) {
-  const base = path.posix.basename(relativeFromExamples);
-  return base.replace(/\.opf\.json$/, "");
+  const base = path.posix.basename(relativeFromExamples).replace(/\.opf\.json$/, "");
+  // K1: the slide-kind decks are `kind-<name>`, so their short names (title, chart, list) stay free for other examples.
+  return exampleCategory(relativeFromExamples) === "kinds" ? `kind-${base}` : base;
 }
 
 async function generateExamples() {
   // examples/showcase/ (DD-11) stays in the repository only: its decks carry copies of photographs (3.3 MB), so neither the decks nor
   // their files are in the published catalog until they can name the photo package's files instead (copy-example-files.mjs skips them too).
-  // examples/kinds/ (DD-13, the slide-kind galleries) stays out for the same reason.
-  const files = await collectFiles(examplesRoot, (rel) => rel.endsWith(".opf.json") && !rel.startsWith("showcase/") && !rel.startsWith("kinds/"));
+  // examples/kinds/ (DD-13, the slide-kind galleries) is published since K1 (category "kinds", the slide kind as the group), photographs included.
+  const files = await collectFiles(examplesRoot, (rel) => rel.endsWith(".opf.json") && !rel.startsWith("showcase/"));
   const examples = [];
   for (const file of files) {
     const json = JSON.parse(await fs.readFile(path.join(examplesRoot, file), "utf8"));
@@ -88,7 +90,7 @@ async function generateExamples() {
   const galleries = [];
   const galleryMap = new Map();
   for (const example of examples) {
-    if (example.gallery === null) continue;
+    if (example.gallery === null || example.category !== "gallery") continue;
     if (!galleryMap.has(example.gallery)) {
       const slug = example.gallery;
       const entry = { slug, dir: `examples/gallery/${slug}`, examples: [] };
@@ -115,9 +117,9 @@ async function generateExamples() {
     "  readonly slug: string;\n" +
     "  /** Path relative to the repo root, with forward slashes. */\n" +
     "  readonly file: string;\n" +
-    "  /** Top-level examples/<category> bucket (`gallery`, `technical`, …). */\n" +
+    "  /** Top-level examples/<category> bucket (`gallery`, `technical`, `kinds`, …). */\n" +
     "  readonly category: string;\n" +
-    "  /** Gallery slug when the example lives under `examples/gallery/<slug>/`; otherwise `null`. */\n" +
+    "  /** Gallery slug when the example lives under `examples/gallery/<slug>/`, the slide kind for `examples/kinds/<kind>.opf.json`; otherwise `null`. */\n" +
     "  readonly gallery: string | null;\n" +
     "  /** Parsed OPF document. Validated against `presentation.schema.json` at build time. */\n" +
     "  readonly deck: Presentation;\n" +

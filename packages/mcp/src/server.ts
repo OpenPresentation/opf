@@ -582,7 +582,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 		const steps: Record<string, unknown>[] = [
 			{ step: ++step, action: "Read the format card: the whole authoring surface on one page.", why: "Every later step assumes its vocabulary.", uri: URI.doc("format-card") },
 			...skills.map((skill) => ({ step: ++step, action: `Read the ${skill.name} skill: ${skill.use}.`, why: "It says how to do this well, and where OPF and its renderers differ.", uri: skill.uri })),
-			...(designStandard ? [{ step: ++step, action: "Read the design standard: the measured ranges of a designed deck (words per slide, grounds by slide role, pictures, one accent), the three themes and a ten-slide plan.", why: "A deck that names a theme and a layout per slide, and keeps to these ranges, looks designed without any styling. Each theme's showcase deck is examples/showcase/<theme>/ in the OPF repository.", uri: URI.skill(`opf-author/${DESIGN_STANDARD}`) }] : []),
+			...(designStandard ? [{ step: ++step, action: "Read the design standard: the measured ranges of a designed deck (words per slide, grounds by slide role, pictures, one accent), the themes and a ten-slide plan.", why: "A deck that names a theme and a layout per slide, and keeps to these ranges, looks designed without any styling. Each theme's showcase deck is examples/showcase/<theme>/ in the OPF repository.", uri: URI.skill(`opf-author/${DESIGN_STANDARD}`) }] : []),
 			...found.map((hit) => ({ step: ++step, action: `Read ${hit.title}.`, why: hit.snippet, uri: hit.uri })),
 			...(asked ? [] : [{ step: ++step, action: "Read how OPF works: the document model, content shapes, catalog resolution and validation.", why: "The mental model behind the format card.", uri: URI.doc("how-opf-works") }]),
 			...(examples.length ? [{ step: ++step, action: `Open ${examples.length === 1 ? "an example deck" : "the example decks"} closest to the goal (${examples.map((example) => example.slug).join(", ")}) and copy their shapes.`, why: "Every example is valid OPF; the fastest way to see a working shape.", uri: (examples[0] as { uri: string }).uri }] : []),
@@ -913,7 +913,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 		{
 			title: "List the example decks",
 			description: "List the bundled example decks (valid OPF, from small to a tour of every feature) with their slug, name, category and resource URI. Each one is also the resource opf://examples/<slug> and the catalog record { kind: \"examples\", id }.",
-			inputSchema: { category: z.string().optional().describe("Only this folder of examples/ (technical, markdown, gallery, ...)."), query: z.string().optional().describe("Words that must match the slug, name or category.") },
+			inputSchema: { category: z.string().optional().describe("Only this folder of examples/ (technical, markdown, gallery, kinds, ...)."), query: z.string().optional().describe("Words that must match the slug, name or category.") },
 			outputSchema: { total: z.number(), categories: z.array(z.string()), examples: z.array(z.object({ slug: z.string(), name: z.string().nullable(), category: z.string(), slides: z.number().nullable(), uri: z.string() })) },
 			annotations: { ...READ_ONLY, title: "List the example decks" },
 		},

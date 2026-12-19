@@ -25,13 +25,13 @@ assert.equal(checkDiagram(plantuml.diagram).issue.code, 'diagram-unloaded');
 assert.deepEqual(await ensureDiagrams(plantuml), ['plantuml', 'mindmap']);
 assert.deepEqual(diagramsPending(plantuml), []);
 assert.deepEqual(checkDiagram(plantuml.diagram), { ok: true, type: 'mindmap' });
-// 0.38: OPF's own families (chord, pack, arc, tilemap) load on demand too, as one module, and need no pele type.
-const families = { slides: [{ diagram: 'chord-beta\nA,B,3\nB,C,2' }, { diagram: 'tilemap-beta\nWA,1,1,4' }] };
+// 0.38: OPF's own families (chord, circlepack, arc, tilemap) load on demand too, as one module, and need no pele type.
+const families = { slides: [{ diagram: 'chord\nA,B,3\nB,C,2' }, { diagram: 'tilemap\nWA,1,1,4' }] };
 assert.deepEqual(diagramsPending(families), ['chord', 'tilemap']);
 assert.equal(checkDiagram(families.slides[0].diagram).issue.code, 'diagram-unloaded');
 assert.deepEqual(await ensureDiagrams(families), ['chord', 'tilemap']);
 assert.deepEqual(diagramsPending(families), []);
-assert.deepEqual(diagramsPending({ diagram: 'arc-beta\nA,B' }), [], 'one load serves every OPF family');
+assert.deepEqual(diagramsPending({ diagram: 'arc\nA,B' }), [], 'one load serves every OPF family');
 assert.deepEqual(checkDiagram(families.slides[0].diagram), { ok: true, type: 'chord' });
 const drawn = composeSlide(families.slides[1], { width: 1920, height: 1080, scale: 1.5 });
 assert.match(drawn.items.find(item => item.field === 'diagram').diagram.svg, /^<svg[^>]*pele-tilemap/);
