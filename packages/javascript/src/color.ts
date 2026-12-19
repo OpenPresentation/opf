@@ -1,4 +1,5 @@
 import { ENGINE_DEFAULT_COLOR_SCHEME } from './engine-vocabularies.js';
+import { mergeCardLine } from './design-hints.js';
 import { legible } from './legible-color.js';
 
 const schemeColorSlots = new Set([
@@ -783,7 +784,7 @@ export const CARD_STROKE_WIDTH = 1;
  * FR-14: a SurfaceStyle with its `preset` expanded: `preset: "card"` starts from the card (the card neutral's fill, its border at
  * {@link CARD_STROKE_WIDTH}; the card's shape, corner radius and inset are the SurfaceStyle's own defaults), then the slide's resolved
  * design.card (`card`: every field but padding, which composition applies as every card's inset), and the style's other keys replace
- * what they name. The corner is one decision: a style that writes `shape` drops the card's radius and adjust, one that writes `radius`
+ * what they name; a stroke or a shadow object merges with the one before it field by field (mergeCardLine). The corner is one decision: a style that writes `shape` drops the card's radius and adjust, one that writes `radius`
  * drops the card's adjust and one that writes `adjust` the card's radius. With a `variant` and no fill the card keeps its fill.
  *
  * A style without a preset starts from nothing, as before; from design.card it takes only its corner (the card's radius, else its adjust)
@@ -800,7 +801,11 @@ export function surfacePresetStyle(style: Record<string, unknown>, roles: Pick<R
   if (own.shape !== undefined) { delete frame.radius; delete frame.adjust; }
   if (own.radius !== undefined) delete frame.adjust;
   if (own.adjust !== undefined) delete frame.radius;
-  const merged: Record<string, unknown> = { fill: roles.neutrals.card.hex, stroke: { color: roles.neutrals.cardBorder.hex, width: CARD_STROKE_WIDTH }, ...frame, ...own };
+  // The engine's card, then design.card, then the style's own keys: a stroke or a shadow object merges field by field (mergeCardLine).
+  const engineStroke = { color: roles.neutrals.cardBorder.hex, width: CARD_STROKE_WIDTH };
+  const merged: Record<string, unknown> = { fill: roles.neutrals.card.hex, ...frame, ...own, stroke: mergeCardLine(mergeCardLine(engineStroke, frame.stroke), own.stroke) };
+  const shadow = mergeCardLine(frame.shadow, own.shadow);
+  if (shadow === undefined) delete merged.shadow; else merged.shadow = shadow;
   if (merged.radius !== undefined && !rounded(merged.shape)) delete merged.radius;
   return merged;
 }

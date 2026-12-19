@@ -147,6 +147,8 @@ export function slidePrecedence(document: unknown, index: number, options: Catal
     if (value === undefined || same(value, resolvedValue(now, field)) || (from !== "deck" && from !== "theme")) continue;
     // design.card.padding resolves side by side: a record that adds sides the deck leaves out takes nothing from it.
     if (field === "card.padding" && paddingKept(value, resolvedValue(now, field))) continue;
+    // A card's stroke and shadow objects merge field by field: a record that only adds fields takes nothing from the deck's.
+    if ((field === "card.stroke" || field === "card.shadow") && fieldsKept(value, resolvedValue(now, field))) continue;
     // The deck key the value came from: on an opener, design.opener.title's field or design.title's (the path names it); a theme's alike.
     const style = field.split(".")[0]!;
     const openerKey = opener && (style === "title" || style === "subtitle") ? `opener.${field}` : undefined;
@@ -173,6 +175,11 @@ function paddingKept(outer: unknown, nearer: unknown): boolean {
   const sides = (value: unknown): Record<string, unknown> => typeof value === "number" ? { top: value, bottom: value, start: value, end: value } : isRecord(value) ? value : {};
   const a = sides(outer), b = sides(nearer);
   return Object.entries(a).every(([side, size]) => b[side] === size);
+}
+
+/** Whether every field of a resolved card stroke or shadow object `outer` is still the field of `nearer`. */
+function fieldsKept(outer: unknown, nearer: unknown): boolean {
+  return isRecord(outer) && isRecord(nearer) && Object.entries(outer).every(([field, value]) => same(nearer[field], value));
 }
 
 /** Whether a deck's or theme's design.chip loses a field (or the whole chip) to a layout record's (the record nearer, field by field). */

@@ -888,7 +888,7 @@
         },
         "card": {
           "$ref": "#/$defs/CardStyle",
-          "description": "What a card looks like (OPF 0.38): its fill, border, corner radius, shadow and the room inside it, set once for every card of the slide or deck. It styles every card: the automatic card of design.surface 'card', a block's, group's or region's `surface: \"card\"`, and a surface object that starts from the card (`preset: \"card\"`); a surface object without the preset takes only its room (padding) and its corner (radius) from it. It does not turn cards on: design.surface does. Each field is resolved on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design, then the engine's card; padding side by side. A block's `surface: { \"preset\": \"card\", ... }` then replaces the fields it names for that block.",
+          "description": "What a card looks like (OPF 0.38): its fill, border, corner radius, shadow and the room inside it, set once for every card of the slide or deck. It styles every card: the automatic card of design.surface 'card', a block's, group's or region's `surface: \"card\"`, and a surface object that starts from the card (`preset: \"card\"`); a surface object without the preset takes only its room (padding) and its corner (radius, else adjust) from it. The emphasis surface (`surface: \"emphasis\"`) takes the card's corner (radius, else adjust) and its room (padding); its fill and colors stay its own. It does not turn cards on: design.surface does. Each field is resolved on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design, then the engine's card; padding side by side. A block's `surface: { \"preset\": \"card\", ... }` then replaces the fields it names for that block.",
           "examples": [{ "stroke": { "color": "accent1", "width": 2 }, "radius": 16, "shadow": "soft", "padding": 36 }, { "shadow": "none" }, { "fill": "#FFFFFF" }]
         },
         "imageFit": {
@@ -2507,7 +2507,7 @@
         },
         "radius": {
           "$ref": "#/$defs/SurfaceRadius",
-          "description": "The corner radius of the rounded box (shape roundRect, the default), in reference pixels at a 720-pixel short edge: the same corner on a surface of any size. Not with adjust, nor with another shape, in the same object. Default: design.card's radius, else the card's 8 px."
+          "description": "The corner radius of the rounded box (shape roundRect, the default), in reference pixels at a 720-pixel short edge: the same corner on a surface of any size. Not with adjust, nor with another shape, in the same object. Default: design.card's corner (its radius, else its adjust), else the card's 8 px."
         },
         "fill": {
           "$ref": "#/$defs/ShapeFill",
@@ -2572,7 +2572,7 @@
       "dependentSchemas": {
         "radius": { "$ref": "#/$defs/SurfaceRadiusRule" }
       },
-      "description": "What a card looks like (design.card, OPF 0.38): the frame fields of a surface object (SurfaceStyle) with the same names and units, without preset (this is the preset) and without a picture (image, fit, focus, overlay: a picture belongs to one tile). A field left out keeps the engine's card: a fill that follows the slide (the scheme's card neutral), a 1 px border in the card's border neutral, the rounded box with 8 px corners, the inset of 24 px at most (less in a small cell), no shadow. Each field is resolved on its own across the levels of the design (see design.card); a nearer stroke, fill or shadow replaces a farther one whole, and padding goes side by side. The corner: a level that writes radius or adjust decides it for the levels below, and a level that writes a shape drops a farther level's radius and adjust; radius applies only to the rounded box. A fixed fill (a hex color) is drawn as written on every slide, a dark one too: the text on the card takes the colors that read on that fill, and opf/text-contrast reports text that does not. To follow the slide, leave fill out or name a scheme role.",
+      "description": "What a card looks like (design.card, OPF 0.38): the frame fields of a surface object (SurfaceStyle) with the same names and units, without preset (this is the preset) and without a picture (image, fit, focus, overlay: a picture belongs to one tile). A field left out keeps the engine's card: a fill that follows the slide (the scheme's card neutral), a 1 px border in the card's border neutral, the rounded box with 8 px corners, the inset of 24 px at most (less in a small cell), no shadow. Each field is resolved on its own across the levels of the design (see design.card). A nearer fill replaces a farther one whole. A stroke or a shadow written as an object is merged with a farther object field by field; 'none', a shadow preset name, or a change of kind replaces it whole. Padding goes side by side. The corner: a level that writes radius or adjust decides it for the levels below, and a level that writes a shape drops a farther level's radius and adjust; radius applies only to the rounded box. A fixed fill (a hex color) is drawn as written on every slide, a dark one too: the text on the card takes the colors that read on that fill, and opf/text-contrast reports text that does not. To follow the slide, leave fill out or name a scheme role.",
       "properties": {
         "shape": {
           "$ref": "#/$defs/ShapePreset",
@@ -2593,7 +2593,7 @@
         },
         "stroke": {
           "$ref": "#/$defs/Stroke",
-          "description": "The card's border, or 'none'. Default 1 px in the card's border neutral."
+          "description": "The card's border, or 'none'. Default 1 px in the card's border neutral. An object merges with a farther level's object, and with that default, field by field: { \"width\": 2 } keeps the border's color."
         },
         "opacity": {
           "type": "number",
@@ -2607,7 +2607,7 @@
         },
         "padding": {
           "$ref": "#/$defs/BoxPadding",
-          "description": "The room between the card's edges and its content: one number, or per side (a side left out keeps the inset of the level below, else the card's). Default the card's inset: 24 px at most, a sixteenth of the card's shorter side, at least 12 px."
+          "description": "The room between the card's edges and its content: one number, or per side (a side left out keeps the inset of the level below, else the card's). Default the card's inset: 24 px at most, a sixteenth of the card's shorter side, at least 12 px. A padding written here is used as written on every card, a small one too; the type on the card shrinks to fit the room that is left."
         },
         "variant": {
           "oneOf": [
@@ -2632,8 +2632,7 @@
     },
     "SurfaceRadiusRule": {
       "description": "radius sets the corner of the rounded box: an object that writes it writes no adjust, and no shape other than roundRect.",
-      "not": { "required": ["adjust"] },
-      "properties": { "shape": { "const": "roundRect" } }
+      "properties": { "adjust": false, "shape": { "const": "roundRect" } }
     },
     "SurfaceShadow": {
       "anyOf": [

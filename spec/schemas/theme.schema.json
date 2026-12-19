@@ -132,7 +132,7 @@
         },
         "card": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/CardStyle",
-          "description": "As design.card of a deck: what a card looks like in a deck that uses this theme (fill, border, corner radius, shadow, room inside), each field on its own and the farthest level, below the slide's, the layout record's and the deck's design.card. It does not turn cards on (design.surface does). Leave fill out, or name a scheme role, so cards follow dark slides too: a hex fill is drawn as written on every slide."
+          "description": "As design.card of a deck: what a card looks like in a deck that uses this theme (fill, border, corner radius, shadow, room inside). Each field is resolved on its own, and the theme is the last level asked: a slide's, a layout record's and the deck's design.card each replace the fields they write. It does not turn cards on (design.surface does). Leave fill out, or name a scheme role, so cards follow dark slides too: a hex fill is drawn as written on every slide."
         },
         "imageFit": {
           "type": "string",

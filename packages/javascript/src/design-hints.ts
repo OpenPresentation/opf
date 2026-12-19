@@ -131,8 +131,22 @@ export function cardValueAllowed(key: string, value: unknown): boolean {
   }
 }
 /**
+ * FR-14: a card's `stroke` or `shadow` at a nearer level over a farther one (framework rule 7, as design.title's rule and design.chip):
+ * two objects merge field by field (a stroke's color and gradient are one paint, so a nearer one replaces the farther one's); 'none', a
+ * shadow preset name, or a change of kind replaces the farther value whole. `fill` is not merged: it changes kind (a color, a gradient,
+ * a pattern) and a nearer one replaces a farther one whole.
+ */
+export function mergeCardLine(far: unknown, near: unknown): unknown {
+  if (near === undefined) return far;
+  if (!plainObject(far) || !plainObject(near)) return near;
+  const merged: Record<string, unknown> = { ...far };
+  if (near.gradient !== undefined) delete merged.color;
+  if (near.color !== undefined) delete merged.gradient;
+  return { ...merged, ...near };
+}
+/**
  * FR-14: design.card resolved over `levels` (the nearest first): each field from the nearest level that writes it, `padding` side by side
- * (a side a nearer level leaves out comes from a farther one). The corner is one decision: the nearest level that writes `radius` or
+ * (a side a nearer level leaves out comes from a farther one), `stroke` and `shadow` objects field by field (mergeCardLine). The corner is one decision: the nearest level that writes `radius` or
  * `adjust` sets it, and a level that writes `shape` drops the corner of the levels beyond it (an adjust belongs to its shape); `radius`
  * is dropped where the resolved shape is not the rounded box. `at` is told the level each field came from. Undefined when no level
  * writes a field.
@@ -140,9 +154,19 @@ export function cardValueAllowed(key: string, value: unknown): boolean {
 export function resolveCardStyle(levels: readonly unknown[], at?: (key: string, level: number) => void): CardStyle | undefined {
   const card: Record<string, unknown> = {};
   const own = levels.map(level => object(level));
-  for (const key of ['fill', 'stroke', 'opacity', 'shadow', 'variant', 'shape'] as const) {
+  for (const key of ['fill', 'opacity', 'variant', 'shape'] as const) {
     const index = own.findIndex(level => level[key] !== undefined && cardValueAllowed(key, level[key]));
     if (index >= 0) { card[key] = own[index]![key]; at?.(key, index); }
+  }
+  // A stroke or a shadow merges object over object, from the farthest level in (mergeCardLine); `at` names the nearest level writing it.
+  for (const key of ['stroke', 'shadow'] as const) {
+    let value: unknown, nearest = -1;
+    for (let index = own.length - 1; index >= 0; index -= 1) {
+      const given = own[index]![key];
+      if (given === undefined || !cardValueAllowed(key, given)) continue;
+      value = mergeCardLine(value, given); nearest = index;
+    }
+    if (nearest >= 0) { card[key] = value; at?.(key, nearest); }
   }
   const shapeAt = own.findIndex(level => level.shape !== undefined && cardValueAllowed('shape', level.shape));
   const corner = own.findIndex((level, index) => (shapeAt < 0 || index <= shapeAt) && ((level.radius !== undefined && cardValueAllowed('radius', level.radius)) || (level.adjust !== undefined && cardValueAllowed('adjust', level.adjust))));

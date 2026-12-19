@@ -3,6 +3,7 @@
 // stays the way to say "the card, with this changed"; a fixed card fill is drawn as written on every ground). Each field resolves on
 // its own in the one design order, padding side by side; every card (the automatic card, surface "card", preset "card") draws it.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
 import { composeSlide, resolveCardStyle, resolveDesignHints } from '../dist/composition.js';
 import { resolveSlideContext, validate } from '../dist/index.js';
@@ -38,7 +39,8 @@ describe('schema', () => {
     assert.deepEqual(errorPaths(deck({ card: { image: 'asset:photo' } })), ['/design/card/image']);
     assert.deepEqual(errorPaths(deck({ card: { overlay: { color: 'dark1', opacity: 0.5 } } })), ['/design/card/overlay']);
     assert.deepEqual(errorPaths(deck({ card: { cornerRadius: 8 } })), ['/design/card/cornerRadius']);
-    assert.ok(errors(deck({ card: { radius: 16, adjust: { adj: 0.1 } } })).length > 0, 'radius and adjust in one object');
+    assert.deepEqual(errorPaths(deck({ card: { radius: 16, adjust: { adj: 0.1 } } })), ['/design/card/adjust'], 'radius and adjust in one object: the error names adjust');
+    assert.match(errors(deck({ card: { radius: 16, adjust: { adj: 0.1 } } }))[0].help, /radius and adjust both set the corner/);
     assert.ok(errors(deck({ card: { radius: 16, shape: 'ellipse' } })).length > 0, 'radius on a shape that is not the rounded box');
     assert.ok(errors(deck({ card: { radius: -1 } })).length > 0);
     assert.ok(errors(deck({ card: { radius: 201 } })).length > 0);
@@ -178,5 +180,71 @@ describe('a fixed card fill on a dark slide', () => {
     assert.ok(found.some((finding) => finding.path.startsWith('/slides/0/blocks/0')), JSON.stringify(found.map((finding) => [finding.path, finding.message])));
     const onSlide = dark(undefined, [{ surface: 'card', text: [{ text: 'Harbor map', color: '#EEEEEE' }] }, { surface: 'card', text: 'Tide feed' }]);
     assert.deepEqual(validate(onSlide, { only: ['opf/text-contrast'] }).findings.filter((finding) => finding.path.startsWith('/slides/0/blocks/0')), [], 'the same text reads on the dark card');
+  });
+});
+
+describe('stroke and shadow merge object over object (framework rule 7)', () => {
+  test('a nearer stroke or shadow object keeps the fields of a farther one it leaves out; "none", a preset name or another kind replace whole', () => {
+    const levels = (slide, deck) => resolveDesignHints({ slide: { design: { card: slide } }, presentation: { design: { card: deck } } }).card;
+    assert.deepEqual(levels({ stroke: { width: 4 } }, { stroke: { color: 'accent1', width: 2, dash: 'dash' } }).stroke, { color: 'accent1', width: 4, dash: 'dash' });
+    assert.deepEqual(levels({ shadow: { blur: 4 } }, { shadow: { color: 'dark1', blur: 12, distance: 6, opacity: 0.3 } }).shadow, { color: 'dark1', blur: 4, distance: 6, opacity: 0.3 });
+    assert.equal(levels({ stroke: 'none' }, { stroke: { color: 'accent1', width: 2 } }).stroke, 'none');
+    assert.equal(levels({ shadow: 'none' }, { shadow: { blur: 12 } }).shadow, 'none');
+    assert.equal(levels({ shadow: 'soft' }, { shadow: { blur: 12 } }).shadow, 'soft');
+    assert.deepEqual(levels({ shadow: { blur: 4 } }, { shadow: 'soft' }).shadow, { blur: 4 }, 'a preset name and an object are two kinds');
+    assert.deepEqual(levels({ stroke: { gradient: { stops: ['accent1', 'accent2'] } } }, { stroke: { color: 'accent1', width: 2 } }).stroke, { width: 2, gradient: { stops: ['accent1', 'accent2'] } }, 'color and gradient are one paint');
+    assert.deepEqual(levels({ fill: { gradient: { stops: ['accent1', 'accent2'] } } }, { fill: { pattern: { preset: 'dkDnDiag' } } }).fill, { gradient: { stops: ['accent1', 'accent2'] } }, 'fill is replaced whole');
+    // The theme, the deck and the slide: each adds what it writes.
+    const three = resolveDesignHints({ slide: { design: { card: { stroke: { width: 4 } } } }, presentation: { design: { card: { stroke: { dash: 'dash' } } } }, theme: { design: { card: { stroke: { color: 'accent1', width: 2 } } } } });
+    assert.deepEqual(three.card.stroke, { color: 'accent1', width: 4, dash: 'dash' });
+    assert.equal(three.sources['card.stroke'], 'slide', 'the source is the nearest level that writes it');
+  });
+
+  test("a block's preset card merges its stroke and shadow over design.card's, and over the engine's border", () => {
+    const blocks = [{ surface: { preset: 'card', stroke: { width: 4 }, shadow: { blur: 2 } }, text: 'Harbor map' }, { surface: { preset: 'card', stroke: { width: 3 } }, text: 'Tide feed' }];
+    const styled = compose(deck({ card: { stroke: { color: 'accent1', width: 2, dash: 'dash' }, shadow: { color: 'dark1', blur: 12, distance: 6 } } }, { blocks }));
+    assert.deepEqual(frameOf(styled, 'slides.0.blocks.0').payload.stroke, { color: 'accent1', width: 4, dash: 'dash' });
+    assert.deepEqual(frameOf(styled, 'slides.0.blocks.0').payload.shadow, { color: 'dark1', blur: 2, distance: 6 });
+    const plain = compose(deck(undefined, { blocks }));
+    const engine = compose(deck(undefined, { blocks: [{ surface: { preset: 'card' }, text: 'Harbor map' }, { text: 'Tide feed' }] }));
+    assert.deepEqual(frameOf(plain, 'slides.0.blocks.1').payload.stroke, { ...frameOf(engine, 'slides.0.blocks.0').payload.stroke, width: 3 }, "without design.card a width keeps the engine's border color");
+  });
+
+  test('opf/design-precedence reports only the stroke fields a layout record changes', () => {
+    const catalogs = (stroke) => ({ custom: { layouts: { tiles: { name: 'Tiles', design: { card: { stroke } }, regions: [{ name: 'title' }, { name: 'body' }] } } } });
+    const found = (stroke) => validate({ language: 'en', catalogs: catalogs(stroke), design: { card: { stroke: { color: 'accent1', width: 2 } } }, slides: [{ layout: 'custom:tiles', title: 'Berths', text: 'Every berth.' }] }, { only: ['opf/design-precedence'] }).findings;
+    assert.deepEqual(found({ dash: 'dash' }), [], 'a record that only adds a dash takes nothing from the deck');
+    assert.deepEqual(found({ width: 4 }).map((finding) => finding.path), ['/design/card/stroke']);
+  });
+});
+
+describe('the emphasis surface takes the card style\'s corner', () => {
+  test('on a card, card, emphasis row with design.card radius 24, all three surfaces draw radius 24', () => {
+    const blocks = [{ surface: 'card', text: 'Harbor map' }, { surface: 'card', text: 'Tide feed' }, { surface: 'emphasis', text: 'Crew roster' }];
+    const result = compose(deck({ card: { radius: 24, padding: 40, stroke: { color: 'accent1', width: 2 } } }, { blocks }));
+    for (const index of [0, 1]) {
+      const frame = frameOf(result, `slides.0.blocks.${index}`);
+      assert.ok(Math.abs(frame.payload.adjust.adj * Math.min(frame.box.width, frame.box.height) - 24) < 0.01, JSON.stringify(frame.payload.adjust));
+    }
+    assert.ok(result.emphasis, 'the emphasis surface is drawn');
+    assert.equal(result.emphasis.radius, 24);
+    // Without design.card it keeps CARD_RADIUS; with an adjust it takes the adj on its own box; a square card makes it square.
+    assert.equal(compose(deck(undefined, { blocks })).emphasis.radius, 8);
+    const adjusted = compose(deck({ card: { adjust: { adj: 0.1 } } }, { blocks })).emphasis;
+    assert.ok(Math.abs(adjusted.radius - 0.1 * Math.min(adjusted.box.width, adjusted.box.height)) < 0.01);
+    assert.equal(compose(deck({ card: { shape: 'rect' } }, { blocks })).emphasis.radius, 0);
+    assert.equal(compose(deck({ card: { shape: 'ellipse' } }, { blocks })).emphasis.radius, 8);
+  });
+});
+
+describe('CardStyle and SurfaceStyle do not drift', () => {
+  test("CardStyle's properties are SurfaceStyle's without preset and the picture keys, with the same schema per key", () => {
+    const schema = JSON.parse(readFileSync(new URL('../../../spec/schemas/opf.schema.json', import.meta.url), 'utf8')).$defs;
+    const card = schema.CardStyle.properties, surface = schema.SurfaceStyle.properties;
+    const expected = Object.keys(surface).filter((key) => !['preset', 'image', 'fit', 'focus', 'overlay'].includes(key)).sort();
+    assert.deepEqual(Object.keys(card).sort(), expected);
+    const shape = ({ description: _description, examples: _examples, default: _default, ...rest }) => rest;
+    for (const key of expected) assert.deepEqual(shape(card[key]), shape(surface[key]), key);
+    assert.deepEqual(schema.CardStyle.dependentSchemas, { radius: schema.SurfaceStyle.dependentSchemas.radius }, "the same corner rule");
   });
 });

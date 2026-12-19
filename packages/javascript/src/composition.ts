@@ -7907,6 +7907,16 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const cardInsetPx = cardPad && (cardPad.left !== undefined || cardPad.right !== undefined) ? Math.max(cardPad.left ?? CARD_INSET * scale, cardPad.right ?? CARD_INSET * scale) : CARD_INSET * scale;
   // FR-14: a card's corner radius in canvas pixels (design.card.radius, else CARD_RADIUS); undefined where design.card draws another shape or corner.
   const cardRadiusPx = cardStyle?.adjust === undefined && (cardStyle?.shape === undefined || cardStyle.shape === 'roundRect') ? (cardStyle?.radius ?? CARD_RADIUS) * scale : undefined;
+  // FR-14: the emphasis surface (a contrasting card, and the foot band) takes design.card's corner, so the cards and the emphasis surface on
+  // one slide share it: the card's radius, else the adj of its adjust, on the emphasis box; a square card (rect) makes it square. Without a
+  // card style, or for a card of another shape, CARD_RADIUS. Its fill and colors stay the emphasis surface's own.
+  const emphasisRadius = (box: { width: number; height: number }): number => {
+    const short = Math.min(box.width, box.height), shape = cardStyle?.shape, adj = record(cardStyle?.adjust).adj;
+    if (shape === 'rect') return 0;
+    if (!cardStyle || (shape !== undefined && shape !== 'roundRect')) return CARD_RADIUS * scale;
+    if (cardStyle.radius !== undefined) return Math.min(cardStyle.radius * scale, short / 2);
+    return typeof adj === 'number' && Number.isFinite(adj) ? Math.min(.5, Math.max(0, adj)) * short : CARD_RADIUS * scale;
+  };
   // FR-14: a layout region draws the design's cards unless it bleeds or has a surface of its own; `none` is no surface, so no cards.
   const regionCards = (region: Pick<LayoutRegion, 'bleed' | 'surface'>): boolean => hasCards && !region.bleed && region.surface === undefined;
   // FR-14: the padding of a region's own surface at a cell `width` wide: its authored sides, else the card's inset (zero for `none`).
@@ -9216,7 +9226,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const box = { x: x + padX, y: top + padY, width: inner, height: round(textHeight) };
       const fit = fitPlacedText('text', drawn, text, box, size, minSize, textPath, pill ? 'center' : ownSide);
       autoSurface = {
-        emphasis: { path: blockPath, box: { x, y: top, width: round(outer), height }, radius: pill ? height / 2 : CARD_RADIUS * scale, shape: pill ? 'pill' : 'band', source: pill ? 'pill' : 'foot-band' },
+        emphasis: { path: blockPath, box: { x, y: top, width: round(outer), height }, radius: pill ? height / 2 : emphasisRadius({ width: round(outer), height }), shape: pill ? 'pill' : 'band', source: pill ? 'pill' : 'foot-band' },
         item: { path: textPath, field: 'text', type: 'text', value, payload: { type: 'text', text: value }, box, text: fit, ...(bandRuns && 'richLines' in fit ? { runs: bandRuns } : {}), textStyle: styleFor('text', textPath), composition, alignment: pill ? 'center' : side, emphasis: true },
       };
       if (!pill || (options as Record<symbol, unknown>)[PILL_AT_FOOT] === true) bodyBottom = top - gap;
@@ -11050,7 +11060,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         const drop = frame ? gap * CARD_FILL_SPACE : 0, card = acceptedBox(frame ? { ...frame, y: frame.y + drop, height: Math.max(scale, frame.height - drop) } : box);
         const own = inheritedSettings(settings, { ...node.composition, mode: 'column' }), inner = inset(payloadBox(card, true), own), first = items.length;
         if (!node.synthetic) groups.push({ path: node.path, box, contentBox: inner, composition: own });
-        if (emphasized) surface = { path: node.emphasis!, box: card, radius: CARD_RADIUS * scale, shape: 'card', source: node.emphasis === featuredPath ? 'featured' : 'authored' };
+        if (emphasized) surface = { path: node.emphasis!, box: card, radius: emphasisRadius(card), shape: 'card', source: node.emphasis === featuredPath ? 'featured' : 'authored' };
         insideTier = true; insideEmphasis ||= emphasized;
         try { arrange(node.children, inner, own, 0, node.gap ?? groupGap(own, box), node.path, !node.synthetic); }
         finally { insideTier = false; if (emphasized) insideEmphasis = false; }
@@ -11060,7 +11070,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         fire('tier-cards');
         return;
       }
-      if (emphasized) surface = { path: node.emphasis!, box: acceptedBox(frame ?? box), radius: CARD_RADIUS * scale, shape: 'card', source: node.emphasis === featuredPath ? 'featured' : 'authored' };
+      if (emphasized) { const accepted = acceptedBox(frame ?? box); surface = { path: node.emphasis!, box: accepted, radius: emphasisRadius(accepted), shape: 'card', source: node.emphasis === featuredPath ? 'featured' : 'authored' }; }
       const own = inheritedSettings(settings, node.orient ? { ...node.composition, mode: pairMode(box) } : node.composition), inner = inset(emphasized || ownCard ? cellCardPayload(frame ?? box, node) : box, own);
       if (!node.synthetic) groups.push({ path: node.path, box, contentBox: inner, composition: own });
       // LH-152: a group's eyebrow takes a band at the top of the group; its children are arranged under it, and it is drawn over them
@@ -11239,7 +11249,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const own = surface && surface.path === node.emphasis ? surface.box : undefined;
       const right = Math.max(frameBox.x + frameBox.width, own ? own.x + own.width : -Infinity), bottom = Math.max(frameBox.y + frameBox.height, own ? own.y + own.height : -Infinity);
       const x = Math.min(frameBox.x, own?.x ?? Infinity), y = Math.min(frameBox.y, own?.y ?? Infinity);
-      surface = { path: node.emphasis!, box: { x, y, width: right - x, height: bottom - y }, radius: CARD_RADIUS * scale, shape: 'card', source: node.emphasis === featuredPath ? 'featured' : 'authored' };
+      surface = { path: node.emphasis!, box: { x, y, width: right - x, height: bottom - y }, radius: emphasisRadius({ width: right - x, height: bottom - y }), shape: 'card', source: node.emphasis === featuredPath ? 'featured' : 'authored' };
     }
     if (brow) eyebrowsOf.set(items[items.length - 1]!, node.eyebrow!);
     if (chipOfMetric) pendingIcons.push({ path: `${node.path}.icon`, owner: node.path, icon: iconFor(record(node.value).icon)!, members: [items[items.length - 1]!], diameter: chipOfMetric, metric: true });
