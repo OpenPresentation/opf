@@ -1,5 +1,5 @@
 {
-  "description": "FA-21: gzip budget (bytes) of each catalog-free core entry, bundled by scripts/check-catalog-free.mjs (esbuild, browser ESM, minified, gzip level 9). The budget is the measured size plus 3% headroom; the content entries (examples, docs, repo-readme) have none. No entry carries catalog data: the pptx.gallery catalog is @openpresentation/gallery (RR-78). `measured` is the size when it was last updated. 2026-12-17 (vetoable): FR-12 (#1626), after the merge with origin/main c52f4785d (#1711 named colors, #1712 relationship charts, #1715 error bars and stack offsets, #1718 stock and sunburst, #1720 diagram.highlight, #1721 diagram families, FR-15, DD-46), raised browser, format, precompiled, schema, schema-engine-precompiled and schemas to their measured size plus 3% for its icon chips, number chips, styled bullets, icons on shapes and ground-aware chip colors. Then title keys (#1690), merged with origin/main a1969ceeb (FR-12 #1626 and LH-200 #1668 on top of the above), put composition, convert, deck, format, ids, markdown, pagination, patch, precompiled, schema, schema-engine-ajv, schema-engine-precompiled, schemas, source, validator, yaml over those budgets with its style objects (design.title, subtitle, opener, tag), the one design cascade, the title rule and the design-precedence rule; only those 16 were re-measured on the merged tree and set to their measured size plus 3%, rounded up to 1,000 bytes. FR-14's card style (2026-12-18, vetoable: design.card, resolved field by field and drawn on every card) put browser at 780,164 bytes, over its budget; only browser was re-measured and set to its measured size plus 3%, rounded up to 1,000 bytes. Merged with origin/main 16f81cd83 (#1727 named colors), precompiled and schema-engine-precompiled measured 276,515 and 276,541 bytes; only those two were set to their measured size plus 3%, rounded up to 1,000 bytes. 2026-12-19 (vetoable): FR-20 (chart colors against every color the chart stands on) put browser 9 bytes over 780,000; set to 804,000, the value #1762 sets, so the two branches agree. 2026-12-18 (vetoable): the chart review fixes (opf#1712, #1715, #1718: the scatter-straight-lines names, dataLabels.marks, errorBars.axis and stroke) put data at 25,067 bytes (24,777 before them), over its budget of 24,934; only data was re-measured and set to its measured size plus 3%, rounded up to 1,000 bytes. 2026-12-19 (vetoable): the merge of the chart review fixes with origin/main 16f81cd83 (#1727 named-color review fixes) put browser at 780,438 bytes, over its budget of 780,000; only browser was re-measured and set to its measured size plus 3%, rounded up to 1,000 bytes.",
+  "description": "FA-21: gzip budget (bytes) of each catalog-free core entry, bundled by scripts/check-catalog-free.mjs (esbuild, browser ESM, minified, gzip level 9). The budget is the measured size plus 3% headroom; the content entries (examples, docs, repo-readme) have none. No entry carries catalog data: the pptx.gallery catalog is @openpresentation/gallery (RR-78). `measured` is the size when it was last updated. 2026-12-17 (vetoable): FR-12 (#1626), after the merge with origin/main c52f4785d (#1711 named colors, #1712 relationship charts, #1715 error bars and stack offsets, #1718 stock and sunburst, #1720 diagram.highlight, #1721 diagram families, FR-15, DD-46), raised browser, format, precompiled, schema, schema-engine-precompiled and schemas to their measured size plus 3% for its icon chips, number chips, styled bullets, icons on shapes and ground-aware chip colors. Then title keys (#1690), merged with origin/main a1969ceeb (FR-12 #1626 and LH-200 #1668 on top of the above), put composition, convert, deck, format, ids, markdown, pagination, patch, precompiled, schema, schema-engine-ajv, schema-engine-precompiled, schemas, source, validator, yaml over those budgets with its style objects (design.title, subtitle, opener, tag), the one design cascade, the title rule and the design-precedence rule; only those 16 were re-measured on the merged tree and set to their measured size plus 3%, rounded up to 1,000 bytes. FR-14's card style (2026-12-18, vetoable: design.card, resolved field by field and drawn on every card) put browser at 780,164 bytes, over its budget; only browser was re-measured and set to its measured size plus 3%, rounded up to 1,000 bytes. Merged with origin/main 16f81cd83 (#1727 named colors), precompiled and schema-engine-precompiled measured 276,515 and 276,541 bytes; only those two were set to their measured size plus 3%, rounded up to 1,000 bytes. 2026-12-19 (vetoable): FR-20 (chart colors against every color the chart stands on) put browser 9 bytes over 780,000; set to 804,000, the value #1762 sets, so the two branches agree. 2026-12-18 (vetoable): the chart review fixes (opf#1712, #1715, #1718: the scatter-straight-lines names, dataLabels.marks, errorBars.axis and stroke) put data at 25,067 bytes (24,777 before them), over its budget of 24,934; only data was re-measured and set to its measured size plus 3%, rounded up to 1,000 bytes. 2026-12-19 (vetoable): the merge of the chart review fixes with origin/main 16f81cd83 (#1727 named-color review fixes) put browser at 780,438 bytes, over its budget of 780,000; only browser was re-measured and set to its measured size plus 3%, rounded up to 1,000 bytes. 2026-12-19 (vetoable): the 0.38.0 batch 1 combination (#1755 #1765 #1773 #1771 #1788 #1754 #1762 #1790 #1786 #1728) put format at 101,626, schema at 132,358 and schemas at 127,643 bytes, over their budgets; only those three were re-measured and set to their measured size plus 3%, rounded up to 1,000 bytes.",
   "entries": {
     "browser": 804000,
     "composition": 383000,
@@ -10,16 +10,16 @@
     "diagram-engine-lazy": 11669,
     "diff": 6251,
     "font-policy": 16292,
-    "format": 100000,
+    "format": 105000,
     "ids": 662000,
     "markdown": 713000,
     "pagination": 665000,
     "patch": 659000,
     "precompiled": 285000,
-    "schema": 131000,
+    "schema": 137000,
     "schema-engine-ajv": 172000,
     "schema-engine-precompiled": 285000,
-    "schemas": 126000,
+    "schemas": 132000,
     "shape-catalog": 3784,
     "shape-engine-eager": 39068,
     "shape-engine-lazy": 141,
@@ -77,8 +77,8 @@
       "gzip": 15817
     },
     "format": {
-      "minified": 345419,
-      "gzip": 96854
+      "minified": 362698,
+      "gzip": 101626
     },
     "ids": {
       "minified": 1959250,
@@ -105,8 +105,8 @@
       "gzip": 6837
     },
     "schema": {
-      "minified": 461823,
-      "gzip": 126750
+      "minified": 481842,
+      "gzip": 132358
     },
     "schema-engine-ajv": {
       "minified": 598862,
@@ -117,8 +117,8 @@
       "gzip": 266153
     },
     "schemas": {
-      "minified": 449869,
-      "gzip": 122068
+      "minified": 469888,
+      "gzip": 127643
     },
     "shape-catalog": {
       "minified": 12018,
