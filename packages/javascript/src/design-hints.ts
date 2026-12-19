@@ -96,6 +96,101 @@ export const SUBTITLE_STYLE_KEYS = ['fontSize', 'fontWeight', 'color', 'letterSp
 /** FR-13: the fields of design.tag. */
 export const TAG_STYLE_KEYS = ['fontSize', 'fontWeight', 'color', 'letterSpacing', 'caps', 'chip'] as const;
 /**
+ * FR-14 (OPF 0.38): the fields of design.card, what a card looks like: a surface object's frame fields (opf.schema.json CardStyle) with
+ * `radius`, the rounded box's corner in reference pixels.
+ */
+export const CARD_STYLE_KEYS = ['shape', 'adjust', 'radius', 'fill', 'stroke', 'opacity', 'shadow', 'padding', 'variant'] as const;
+/** FR-14: design.card as a document writes it (and as resolveDesignHints resolves it); every field optional. */
+export interface CardStyle {
+  shape?: string;
+  adjust?: Record<string, number>;
+  /** The rounded box's corner radius in reference pixels at a 720-pixel short edge. */
+  radius?: number;
+  fill?: unknown;
+  stroke?: unknown;
+  opacity?: number;
+  /** A Shadow, or 'none'. */
+  shadow?: unknown;
+  /** A BoxPadding: a number, or { top, bottom, start, end }; resolved side by side. */
+  padding?: number | { top?: number; bottom?: number; start?: number; end?: number };
+  variant?: unknown;
+}
+const PADDING_SIDES = ['top', 'bottom', 'start', 'end'] as const;
+const plainObject = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
+const reachPixels = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 200;
+/** FR-14: a value the schema allows for a field of design.card (CardStyle); anything else is skipped, so the next level answers. */
+export function cardValueAllowed(key: string, value: unknown): boolean {
+  switch (key) {
+    case 'shape': return (PRESET_NAMES as readonly unknown[]).includes(value);
+    case 'adjust': return plainObject(value) && Object.values(value).every(entry => typeof entry === 'number' && Number.isFinite(entry));
+    case 'radius': return reachPixels(value);
+    case 'fill': case 'stroke': case 'shadow': case 'variant': return (typeof value === 'string' && value !== '') || plainObject(value);
+    case 'opacity': return typeof value === 'number' && value >= 0 && value <= 1;
+    case 'padding': return reachPixels(value) || (plainObject(value) && PADDING_SIDES.some(side => reachPixels(value[side])));
+    default: return false;
+  }
+}
+/**
+ * FR-14: a card's `stroke` or `shadow` at a nearer level over a farther one (framework rule 7, as design.title's rule and design.chip):
+ * two objects merge field by field (a stroke's color and gradient are one paint, so a nearer one replaces the farther one's); 'none', a
+ * shadow preset name, or a change of kind replaces the farther value whole. `fill` is not merged: it changes kind (a color, a gradient,
+ * a pattern) and a nearer one replaces a farther one whole.
+ */
+export function mergeCardLine(far: unknown, near: unknown): unknown {
+  if (near === undefined) return far;
+  if (!plainObject(far) || !plainObject(near)) return near;
+  const merged: Record<string, unknown> = { ...far };
+  if (near.gradient !== undefined) delete merged.color;
+  if (near.color !== undefined) delete merged.gradient;
+  return { ...merged, ...near };
+}
+/**
+ * FR-14: design.card resolved over `levels` (the nearest first): each field from the nearest level that writes it, `padding` side by side
+ * (a side a nearer level leaves out comes from a farther one), `stroke` and `shadow` objects field by field (mergeCardLine). The corner is one decision: the nearest level that writes `radius` or
+ * `adjust` sets it, and a level that writes `shape` drops the corner of the levels beyond it (an adjust belongs to its shape); `radius`
+ * is dropped where the resolved shape is not the rounded box. `at` is told the level each field came from. Undefined when no level
+ * writes a field.
+ */
+export function resolveCardStyle(levels: readonly unknown[], at?: (key: string, level: number) => void): CardStyle | undefined {
+  const card: Record<string, unknown> = {};
+  const own = levels.map(level => object(level));
+  for (const key of ['fill', 'opacity', 'variant', 'shape'] as const) {
+    const index = own.findIndex(level => level[key] !== undefined && cardValueAllowed(key, level[key]));
+    if (index >= 0) { card[key] = own[index]![key]; at?.(key, index); }
+  }
+  // A stroke or a shadow merges object over object, from the farthest level in (mergeCardLine); `at` names the nearest level writing it.
+  for (const key of ['stroke', 'shadow'] as const) {
+    let value: unknown, nearest = -1;
+    for (let index = own.length - 1; index >= 0; index -= 1) {
+      const given = own[index]![key];
+      if (given === undefined || !cardValueAllowed(key, given)) continue;
+      value = mergeCardLine(value, given); nearest = index;
+    }
+    if (nearest >= 0) { card[key] = value; at?.(key, nearest); }
+  }
+  const shapeAt = own.findIndex(level => level.shape !== undefined && cardValueAllowed('shape', level.shape));
+  const corner = own.findIndex((level, index) => (shapeAt < 0 || index <= shapeAt) && ((level.radius !== undefined && cardValueAllowed('radius', level.radius)) || (level.adjust !== undefined && cardValueAllowed('adjust', level.adjust))));
+  if (corner >= 0) {
+    const level = own[corner]!;
+    if (level.radius !== undefined && cardValueAllowed('radius', level.radius)) { card.radius = level.radius; at?.('radius', corner); }
+    else { card.adjust = level.adjust; at?.('adjust', corner); }
+  }
+  if (card.radius !== undefined && card.shape !== undefined && card.shape !== 'roundRect') delete card.radius;
+  const padding: Record<string, number> = {};
+  let padFrom = -1;
+  for (const side of PADDING_SIDES) for (const [index, level] of own.entries()) {
+    const value = level.padding;
+    const given = reachPixels(value) ? value : plainObject(value) && reachPixels(value[side]) ? value[side] as number : undefined;
+    if (given !== undefined) { padding[side] = given; if (padFrom < 0 || index < padFrom) padFrom = index; break; }
+  }
+  if (padFrom >= 0) {
+    const sides = Object.values(padding);
+    card.padding = sides.length === 4 && sides.every(side => side === sides[0]) ? sides[0] : padding;
+    at?.('padding', padFrom);
+  }
+  return Object.keys(card).length ? card as CardStyle : undefined;
+}
+/**
  * The style objects of a design, each resolved per field: the slide, the layout record, the deck, the theme. `opener.title` and
  * `opener.subtitle` are design.opener's two objects, read only on an opener.
  */
@@ -145,12 +240,17 @@ export interface DesignHints {
    * default applies (EYEBROW_TAG_SIZE, weight 700, the primary, capitals tracked EYEBROW_LETTER_SPACING where the script has case).
    */
   tag?: TagStyle;
+  /**
+   * FR-14 (OPF 0.38): what a card looks like (design.card), each field resolved on its own (resolveCardStyle). Absent when no level sets a
+   * field, so the engine's card is drawn.
+   */
+  card?: CardStyle;
   /** OPF 0.38: whether the slide is an opener (its layout record says `opener: true`), so design.opener styles its title and subtitle. */
   opener?: boolean;
 }
 
 /** A style field's name in `sources` and `paths`: `title.align`, `subtitle.fontSize`, `tag.color`. */
-export type StyleField = `${'title' | 'subtitle' | 'tag'}.${string}`;
+export type StyleField = `${'title' | 'subtitle' | 'tag' | 'card'}.${string}`;
 /** The types of a list marker (design.listBullet). */
 export const LIST_BULLET_TYPES = ['character', 'image', 'none'] as const;
 export type ListBulletType = typeof LIST_BULLET_TYPES[number];
@@ -324,6 +424,13 @@ export function resolveDesignHints(options: ResolveDesignHintsOptions = {}): Res
   resolveStyle('title', TITLE_STYLE_KEYS, opener ? ['opener.title', 'title'] : ['title']);
   resolveStyle('subtitle', SUBTITLE_STYLE_KEYS, opener ? ['opener.subtitle', 'subtitle'] : ['subtitle']);
   resolveStyle('tag', TAG_STYLE_KEYS, ['tag']);
+  // FR-14: design.card, field by field in the same order (padding side by side, the corner as one decision).
+  const card = resolveCardStyle(levels.map(level => level.design.card), (key, at) => {
+    const level = levels[at]!, field = `card.${key}` as StyleField;
+    result.sources[field] = level.source;
+    result.paths[field] = level.at('card', key);
+  });
+  if (card) result.card = card;
   return result;
 }
 
