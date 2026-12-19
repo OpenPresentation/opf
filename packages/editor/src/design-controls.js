@@ -881,19 +881,27 @@ export function createDesignControls(container, options = {}) {
     insertLogoButton.dataset.action = "insert-logo";
     insertLogoButton.title = "Uses the organization's logo as this zone's image";
     const logo = { wrap: h("fieldset", { class: "opf-dc-fieldset", "data-role": "hf-logo" }, h("legend", {}, "Logo"), logoShape.wrap, logoOrganization.wrap, h("div", { class: "opf-dc-actions" }, insertLogoButton)) };
+    // The zone's `date` from the three date controls: the current date or a fixed one, with its pattern when it has one.
+    const dateWith = (now, fixed, format) => (now ? (format ? { format } : true) : fixed ? (format ? { value: fixed, format } : fixed) : false);
     const dateNow = checkField("hf-date-now", "Today's date", {
       help: "The host supplies the date when it renders or exports",
-      onChange: (checked) => edit({ date: checked }, `${where()} date ${checked ? "shown" : "removed"}.`),
+      onChange: (checked) => edit({ date: checked ? dateWith(true, "", dateFormat.input.value.trim()) : false }, `${where()} date ${checked ? "shown" : "removed"}.`),
     });
     const dateFixed = textField("hf-date-fixed", "Fixed date", {
       placeholder: "2026-10-01",
       help: "YYYY-MM-DD, or text",
-      onCommit: (value) => edit({ date: value.trim() }, `${where()} date changed.`),
+      onCommit: (value) => edit({ date: dateWith(false, value.trim(), dateFormat.input.value.trim()) }, `${where()} date changed.`),
     });
     const dateFormat = textField("hf-date-format", "Date format", {
       placeholder: "MMMM d, yyyy",
       help: `Tokens: ${DATE_FORMAT_TOKENS.join(", ")}. 'Quoted' text is literal.`,
-      onCommit: (value) => edit({ dateFormat: value.trim() }, `${where()} date format changed.`),
+      onCommit: (value) => {
+        const date = readHeaderFooterZone(editor.presentation, which(), zone(), scoped()).date;
+        const fixed = typeof date === "string" ? date : typeof date?.value === "string" ? date.value : "";
+        const now = date === true || (date !== null && typeof date === "object" && date.value === undefined);
+        // A pattern formats a date, so it waits for one.
+        if (now || fixed) edit({ date: dateWith(now, fixed, value.trim()) }, `${where()} date format changed.`);
+      },
     });
     const socials = checkField("hf-socials", "Social profiles", { onChange: (checked) => edit({ socials: checked }, `${where()} social profiles ${checked ? "shown" : "removed"}.`) });
     let shownContext;
@@ -930,9 +938,11 @@ export function createDesignControls(container, options = {}) {
         logoOrganization.set(shown.organization ?? "");
       }
 
-      dateNow.set(fields.date === true);
-      dateFixed.set(typeof fields.date === "string" ? fields.date : "");
-      dateFormat.set(typeof fields.dateFormat === "string" ? fields.dateFormat : "");
+      const date = fields.date;
+      const dateObject = date !== null && typeof date === "object" ? date : {};
+      dateNow.set(date === true || (date !== null && typeof date === "object" && date.value === undefined));
+      dateFixed.set(typeof date === "string" ? date : typeof dateObject.value === "string" ? dateObject.value : "");
+      dateFormat.set(typeof dateObject.format === "string" ? dateObject.format : "");
       socials.set(fields.socials === true);
       insertValue.set("");
       for (const control of controls) for (const input of control.wrap.querySelectorAll("input,select,textarea,button")) input.disabled = state.hidden;
@@ -1055,7 +1065,7 @@ export function createDesignControls(container, options = {}) {
     const bullet = selectField("list-bullet", "List bullets", {
       empty: "Default (character)",
       help: "Picture bullets need a logo",
-      onChange: (value) => run(() => setDesignOption(editor, "listBullet", value === "" ? null : value, scoped()), value === "image" ? "Picture bullets on." : value === "none" ? "No bullets." : "Character bullets."),
+      onChange: (value) => run(() => setDesignOption(editor, "list.bullet", value === "" ? null : value, scoped()), value === "image" ? "Picture bullets on." : value === "none" ? "No bullets." : "Character bullets."),
     });
     bullet.setOptions([
       { value: "character", label: "Character" },
@@ -1101,7 +1111,7 @@ export function createDesignControls(container, options = {}) {
     syncs.push(() => {
       syncOrganizationLogo();
       syncLogoChoice();
-      const bulletOption = getDesignOption(editor.presentation, "listBullet", scoped());
+      const bulletOption = getDesignOption(editor.presentation, "list.bullet", scoped());
       // FR-12: the object form is a styled character bullet; choosing another value here replaces it.
       bullet.set(bulletOption.value !== null && typeof bulletOption.value === "object" ? "character" : (bulletOption.value ?? ""), sourceNote(bulletOption.scope, bulletOption.value !== undefined));
       const accentOption = getDesignOption(editor.presentation, "accentFont", scoped());
@@ -1116,7 +1126,7 @@ export function createDesignControls(container, options = {}) {
       const own = scopeIndex() === undefined ? editor.presentation.design?.watermark : editor.presentation.slides?.[scopeIndex()]?.design?.watermark;
       watermarkOff.set(own === false);
       watermarkOff.wrap.hidden = state.scope !== "slide";
-      warningList.replaceChildren(...designWarnings(editor.presentation, getSlide()).filter((warning) => warning.path === "design.listBullet" || /^(slides\.\d+\.)?design\.logo$/.test(warning.path)).map((warning) => h("li", {}, warning.message)));
+      warningList.replaceChildren(...designWarnings(editor.presentation, getSlide()).filter((warning) => warning.path === "design.list.bullet" || /^(slides\.\d+\.)?design\.logo$/.test(warning.path)).map((warning) => h("li", {}, warning.message)));
     });
   }
 
@@ -1167,7 +1177,7 @@ export function createDesignControls(container, options = {}) {
     sizeField("opener.title.fontSize", "Opener title size", "Slides on an opener layout (covers, sections, statements, closings); unset, the opener's own size");
     enumField("subtitle.align", "Subtitle alignment", ["start", "center", "end"], {});
     enumField("align", "Text alignment", ["start", "center", "end"], {}, "Body text, quotes and metrics; the title follows Title alignment");
-    enumField("imageFit", "Image fit", IMAGE_FITS, { cover: "Cover (crop to fill)", contain: "Contain (whole image)", stretch: "Stretch to the frame", auto: "Auto (cover a near fit, else whole)" }, "When an image block sets no fit");
+    enumField("image.fit", "Image fit", IMAGE_FITS, { cover: "Cover (crop to fill)", contain: "Contain (whole image)", stretch: "Stretch to the frame", auto: "Auto (cover a near fit, else whole)" }, "When an image block sets no fit");
     enumField("surface", "Content surface", ["card", "none"], { card: "A card behind each block", none: "No card" }, "Blocks, groups and layout regions can set a surface of their own");
   }
 

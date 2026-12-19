@@ -237,10 +237,9 @@ _No named properties._
 | `subtitle` | no | `ref:SubtitleStyle` | The subtitle of every slide (OPF 0.38): the keys of design.title without position (the subtitle follows the title, or sits in its layout's subtitle region). Each field is resolved on its own, nearest first: the slide'... |
 | `align` | no | `enum:start \| center \| end` | Default horizontal alignment of the body text: text blocks, quotes and metrics (not the title, which follows design.title.align). The nearest 'align' wins: a run's (for its paragraph), then the block's, then its group... |
 | `surface` | no | `enum:card \| none` | The surface the body blocks are drawn on: 'card' draws each body block on a card in the scheme's card neutral with its border and a small corner radius, its content inset from the card's edges; 'none' draws them on th... |
-| `imageFit` | no | `enum:cover \| contain \| stretch \| auto` | Default fit of image blocks (and Slide.image) that set no fit of their own: 'cover' fills the frame and crops what overflows around the block's focus, 'contain' shows the whole picture in a frame of its own proportion... |
-| `listBullet` | no | `ref:ListBullet` | Marker style for items and bullets lists: a type, or an object that also sets the bullet's character, color and size. Effective value: the slide's design, then the slide's layout record's design, then the deck's desig... |
+| `image` | no | `ref:DesignImage` | How the pictures of image blocks are drawn (OPF 0.38; 0.37 wrote design.imageFit): fit, the default fit of a picture that sets none. Each field resolves on its own: the slide's design, then the slide's layout record's... |
+| `list` | no | `ref:DesignList` | How the lists are drawn (OPF 0.38; 0.37 wrote design.listBullet and design.listStyle): bullet, the marker of items and bullets lists, and style, how the entries are arranged. Each field resolves on its own: the slide'... |
 | `chip` | no | `ref:IconChip` | The default icon chip of the slide or deck (shape, fill, glyph color, size) for every list entry, metric and group icon. Effective value, field by field: the slide's design, then the layout record's design, then the d... |
-| `listStyle` | no | `enum:stack \| rows` | How list entries are arranged. 'stack' draws each entry's text with its description under it, the entries close together, as before. 'rows' draws ruled rows: a hairline between two first-level entries (the scheme's bo... |
 | `mirror` | no | `boolean` | Draw the slide's template layout mirrored: each row's cells and the column sizes reversed, so a 'beside' layout puts its picture, chart or table at the end. Logical: a right-to-left deck mirrors on top. Binding and re... |
 | `tag` | no | `ref:TagStyle` | The look of the slide tag (the eyebrow over the title): fontSize, fontWeight, color, letterSpacing and caps, a run's keys in a run's units, the type keys of design.title and design.subtitle. Each field is resolved on... |
 
@@ -983,8 +982,7 @@ _No named properties._
 | --- | --- | --- | --- |
 | `text` | no | `string` | Text rendered in this zone. Variables resolve inside it like any string: deck-wide ones ('{{organization.name}}', '{{speaker.name}}, {{speaker.title}}', '{{customer}}') before composition, and the slide-scoped built-i... |
 | `image` | no | `ref:Asset` | Image rendered first in this zone's row, such as a logo, partner mark, certification badge, or icon: a path, URL or Asset, or an organization logo reference ('var:organization.logo.icon', 'var:organization.<id>.logo.w... |
-| `date` | no | `oneOf:boolean / string` | true renders the current date: the renderer or exporter must be given an explicit ISO date by its host (core never reads a clock). PPTX export writes a native date field only for a supported dateFormat whose complete... |
-| `dateFormat` | no | `string` | Date pattern for date. Tokens: yyyy (2026), yy (26), MMMM (April), MMM (Apr), MM (04), M (4), dd (09), d (9), EEEE (Thursday), EEE (Thu). Text in single quotes and other non-letter characters are literal. Month and we... |
+| `date` | no | `oneOf:boolean / string / object` | true renders the current date: the renderer or exporter must be given an explicit ISO date by its host (core never reads a clock). PPTX export writes a native date field only for a supported format whose complete valu... |
 | `socials` | no | `boolean` | Whether to render the primary organization's social profiles from organization.socials, one line per platform in key order. A handle is formatted through the platform's socialPlatforms record (companyUrlPattern, else... |
 
 
@@ -1061,15 +1059,22 @@ _No named properties._
 
 - Type: `object`
 - Required fields: `from`, `to`
-- Purpose: What a connector joins and how it runs. Each end attaches to a connection site of its shape: a preset's own sites (turned and flipped with the shape), or the four edge midpoints of a block that is not a shape (DrawingML's rect: 0 top, 1 left, 2 bottom, 3 right). Without 'fromSite' and 'toSite' core chooses the pair of sites that face each other with the shortest route.
+- Purpose: What a connector joins and how it runs. Each end attaches to a connection site of its shape: a preset's own sites (turned and flipped with the shape), or the four edge midpoints of a block that is not a shape (DrawingML's rect: 0 top, 1 left, 2 bottom, 3 right). Without a 'site' at an end core chooses the pair of sites that face each other with the shortest route.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `from` | yes | `string` | The id of the block or overlay shape on this slide the connector starts at. An id that is not on the slide is a finding (opf/connector-end-missing) and the connector is not drawn. |
-| `to` | yes | `string` | The id of the block or overlay shape on this slide the connector ends at. |
+| `from` | yes | `ref:ConnectorEnd` | The id of the block or overlay shape on this slide the connector starts at, or { id, site } to attach to one of its connection sites. An id that is not on the slide is a finding (opf/connector-end-missing) and the con... |
+| `to` | yes | `ref:ConnectorEnd` | The id of the block or overlay shape on this slide the connector ends at, or { id, site }. |
 | `route` | no | `enum:straight \| elbow \| curved` | straight is one segment (straightConnector1); elbow runs horizontally and vertically (bentConnector3, bentConnector2 between perpendicular sites); curved is PowerPoint's curved connector (curvedConnector3, curvedConne... |
-| `fromSite` | no | `integer` | The connection site index at 'from' (DrawingML's cxn idx), instead of the automatic choice. An index the shape does not have is a validation error. |
-| `toSite` | no | `integer` | The connection site index at 'to', instead of the automatic choice. |
+
+
+### ConnectorEnd
+
+- Type: `oneOf:string / object`
+- Required fields: none
+- Purpose: One end of a connector: the id of what it joins, or { id, site } to attach to a connection site (OPF 0.38; 0.37 wrote fromSite and toSite beside from and to).
+
+_No named properties._
 
 
 ### Slide
@@ -1094,7 +1099,7 @@ _No named properties._
 | `items` | no | `array<ref:ListItem>` | Full-slide structured list payload. Presence of this field infers type 'list'. Entries are strings, TextRun[] or objects with `text`, optional `description` (supporting detail under the entry), `level` and `start`. Us... |
 | `bullets` | no | `array<ref:BulletItem>` | Full-slide prose bullet payload: short talking points, each standing alone. Presence of this field infers type 'text', so it may sit beside `text` in one payload. Entries are strings, TextRun[] or objects with `text`,... |
 | `numbering` | no | `ref:NumberingSpec` | Number the full-slide `items` or `bullets` instead of bulleting them. A style name (arabic, roman-upper, roman-lower, alpha-upper, alpha-lower) or a Numbering object applies to every list level; an array gives one ent... |
-| `image` | no | `ref:ImagePayload` | Shorthand for one image block: the picture composes as body content, like { type: 'image', image: value }, with the effective design.imageFit. A v2 layout binds it to a compatible body region; a region's bleed setting... |
+| `image` | no | `ref:ImagePayload` | Shorthand for one image block: the picture composes as body content, like { type: 'image', image: value }, with the effective design.image.fit. A v2 layout binds it to a compatible body region; a region's bleed settin... |
 | `video` | no | `ref:Asset` | Full-slide video source. Presence of this field infers type 'video'. Engines do not play video: the preview draws a placeholder (a play badge with the asset's title or source as its caption), and PPTX export draws the... |
 | `embed` | no | `ref:EmbedPayload` | Full-slide embed: a live web page. Presence of this field infers type 'embed'. A web presenter whose host allows the page shows it live; every other output (PDF, PNG, PowerPoint, print, thumbnails) shows a picture of... |
 | `chart` | no | `ref:Chart` | Full-slide chart payload. Presence of this field infers type 'chart'. |
@@ -1298,7 +1303,7 @@ _No named properties._
 | `source` | yes | `string` | Source code text to display. |
 | `language` | no | `string` | Language identifier used for syntax highlighting. |
 | `filename` | no | `string` | Optional file label shown with the code block. |
-| `highlight` | no | `array<oneOf:integer / array<integer>>` | Source lines to emphasize, 1-based: each entry is a line number or an inclusive [start, end] range, so [3, [5, 7]] marks lines 3 and 5 to 7. Lines are counted by line break in 'source', so a line that wraps stays one... |
+| `highlight` | no | `object` | Source lines to emphasize (OPF 0.38; 0.37 wrote the list itself): lines is a list of line numbers and inclusive [start, end] ranges, 1-based, so { lines: [3, [5, 7]] } marks lines 3 and 5 to 7. Lines are counted by li... |
 
 
 ### Metric
@@ -1437,7 +1442,7 @@ _No named properties._
 
 - Type: `oneOf:ref:NumberingStyle / ref:Numbering / array<oneOf:ref:NumberingStyle / ref:Numbering / const:"none">`
 - Required fields: none
-- Purpose: A numbering value: a style name or Numbering object for every level, or an array with one entry per level (at most 9). In the array, 'none' leaves a level unnumbered, drawing the list's bullets (design.listBullet) under a numbered level. At least one level is numbered. A level past the array's end takes its last entry.
+- Purpose: A numbering value: a style name or Numbering object for every level, or an array with one entry per level (at most 9). In the array, 'none' leaves a level unnumbered, drawing the list's bullets (design.list.bullet) under a numbered level. At least one level is numbered. A level past the array's end takes its last entry.
 
 _No named properties._
 
@@ -1675,8 +1680,7 @@ _No named properties._
 | --- | --- | --- | --- |
 | `value` | yes | `ref:FiniteNumber` | Finite value in the associated data-axis units. With format 0%, 0.25 means 25%; 25 means 2500%. Every reference expands automatic bounds when needed. |
 | `axis` | no | `enum:value \| secondary` | Secondary requires a combo chart with an actual secondary line series. |
-| `label` | no | `string` | Optional nonblank plain text, shown verbatim. Omission draws no label. |
-| `labelPosition` | no | `enum:start \| end` | Logical endpoint. Horizontal start/end mirror in RTL; on bars they mean top/bottom. Requires label. |
+| `label` | no | `oneOf:string / object` | Optional label: nonblank plain text shown verbatim at the line's end, or { text, position } to put it at the start (OPF 0.38; 0.37 wrote labelPosition beside label). Omission draws no label. |
 | `stroke` | no | `ref:ReferenceLineStroke` | The line's color, width and dash, or 'none' to draw only the label. Defaults: the chart-text neutral, 4/3 reference pixels (1 point) and 'dash'. The value expands the axis bounds whether or not the line is drawn. |
 
 
@@ -2296,9 +2300,32 @@ _No named properties._
 
 - Type: `oneOf:enum:character | image | none / ref:ListBulletStyle`
 - Required fields: none
-- Purpose: A list's marker: 'character', 'image' or 'none' (see design.listBullet), or a ListBulletStyle. Numbers take their color from `numbering`.
+- Purpose: A list's marker: 'character', 'image' or 'none' (see design.list.bullet), or a ListBulletStyle. Numbers take their color from `numbering`.
 
 _No named properties._
+
+
+### DesignList
+
+- Type: `object`
+- Required fields: none
+- Purpose: How the lists of a slide are drawn (design.list, OPF 0.38): the marker (bullet) and the arrangement of the entries (style). Each field resolves on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `bullet` | no | `ref:ListBullet` | Marker style for items and bullets lists: a type, or an object that also sets the bullet's character, color and size. Effective value: the slide's design, then the slide's layout record's design, then the deck's desig... |
+| `style` | no | `enum:stack \| rows` | How list entries are arranged. 'stack' draws each entry's text with its description under it, the entries close together, as before. 'rows' draws ruled rows: a hairline between two first-level entries (the scheme's bo... |
+
+
+### DesignImage
+
+- Type: `object`
+- Required fields: none
+- Purpose: How the pictures of a slide's image blocks are drawn (design.image, OPF 0.38): the default fit (fit). Each field resolves on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `fit` | no | `enum:cover \| contain \| stretch \| auto` | Default fit of image blocks (and Slide.image) that set no fit of their own: 'cover' fills the frame and crops what overflows around the block's focus, 'contain' shows the whole picture in a frame of its own proportion... |
 
 
 ### ListBulletStyle

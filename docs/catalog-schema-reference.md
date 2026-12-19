@@ -410,10 +410,9 @@ _No named properties._
 | `subtitle` | no | `ref:SubtitleStyle` | As design.subtitle of a deck, for the slides that use this layout: the subtitle's size, weight, color, letter spacing, capitals, alignment and rule. |
 | `align` | no | `enum:start \| center \| end` | Horizontal alignment of the body text in the body regions (not the title). Logical, as design.align of a deck: 'start' is the edge a paragraph starts on. |
 | `surface` | no | `enum:card \| none` | The surface of the body blocks, as design.surface of a deck: 'card' draws each body block on a card, 'none' on the slide. A region's own surface replaces it in that region. |
-| `imageFit` | no | `enum:cover \| contain \| stretch \| auto` | Default fit of the slide's image blocks: 'cover' fills the frame and crops around focus, 'contain' shows the whole picture, 'stretch' scales it to the frame, 'auto' covers when the crop keeps at least 85% of the pictu... |
-| `listBullet` | no | `ref:ListBullet` | Marker style of lists, a type or the object form of opf.schema.json's ListBullet (character, color, size): 'character' draws the glyph, 'image' draws the deck's icon logo as a picture bullet, 'none' draws no marker an... |
+| `image` | no | `ref:DesignImage` | As design.image of a deck. fit: Default fit of the slide's image blocks: 'cover' fills the frame and crops around focus, 'contain' shows the whole picture, 'stretch' scales it to the frame, 'auto' covers when the crop... |
+| `list` | no | `ref:DesignList` | As design.list of a deck: the lists of the slides using this layout. style is 'stack' or 'rows' (ruled rows); bullet is the marker, a type or the object form of opf.schema.json's ListBullet (character, color, size): '... |
 | `chip` | no | `ref:IconChip` | As design.chip of a deck: the default icon chip of the slides using this layout, field by field below the slide's design.chip and above the deck's and the theme's. |
-| `listStyle` | no | `enum:stack \| rows` | As design.listStyle of a deck: 'stack' or 'rows' (ruled rows) for the lists of slides using this layout. |
 | `mirror` | no | `boolean` | Draw the layout mirrored: each row's cells and the column sizes reversed, so a 'beside' layout puts its picture, chart or table at the end. Logical: a right-to-left deck mirrors on top. Binding and reading order do no... |
 | `tag` | no | `ref:TagStyle` | As design.tag of a deck: the look of the slide tag on slides using this layout (fontSize, fontWeight, color, letterSpacing, caps, chip), each field on its own. |
 | `variant` | no | `oneOf:ref:ColorVariantSlot / ref:ColorVariant / ref:LayoutVariantRole` | The color variant slides on this layout draw on: a background slot ('accent1', 'dark1', ...) or the ColorVariant object, as design.variant, or a value relative to the deck's own variant (LayoutVariantRole: 'surface',... |
@@ -558,7 +557,7 @@ _No named properties._
 | `background` | no | `ref:ThemeBackground` |  |
 | `variants` | no | `array<ref:ThemeVariant>` | The color variants the theme offers (OPF 0.23), for example light, light-alt, dark and dark-alt: named values of design.variant over the theme's one color scheme, so a dark deck is a variant of a theme and not a theme... |
 | `dimensions` | no | `enum:16:9 \| 4:3 \| 16:10 \| 1:1 \| 4:5 \| 9:16 \| letter \| a4 \| widescreen \| standard` | Default slide size for this theme. Accepts the same preset values as design.dimensions.preset. |
-| `design` | no | `object` | The theme's design defaults (OPF 0.19), so a house style such as boxed content or centered titles is set once: the keys and values of the deck's design for title, subtitle, tag, opener, align, surface, imageFit, listB... |
+| `design` | no | `object` | The theme's design defaults (OPF 0.19), so a house style such as boxed content or centered titles is set once: the keys and values of the deck's design for title, subtitle, tag, opener, align, surface, image and list.... |
 | `tags` | no | `array<string>` | Free-form labels for filtering and search. |
 | `preview` | no | `object` | Visual previews of the record, used by picker UIs and inline rendering. All sub-fields are optional; engines fall back gracefully when previews aren't available. |
 

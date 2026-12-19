@@ -749,7 +749,9 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/image.svg"
           },
           "design": {
-            "imageFit": "auto"
+            "image": {
+              "fit": "auto"
+            }
           }
         },
         "pillars": {
@@ -760,7 +762,9 @@
           ],
           "design": {
             "surface": "card",
-            "listBullet": "none"
+            "list": {
+              "bullet": "none"
+            }
           },
           "direction": "column",
           "anchor": {
@@ -836,7 +840,9 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/image-beside.svg"
           },
           "design": {
-            "imageFit": "contain"
+            "image": {
+              "fit": "contain"
+            }
           }
         },
         "closing": {
@@ -850,7 +856,9 @@
               "rule": "above"
             },
             "align": "start",
-            "imageFit": "contain",
+            "image": {
+              "fit": "contain"
+            },
             "variant": "brand"
           },
           "direction": "column",

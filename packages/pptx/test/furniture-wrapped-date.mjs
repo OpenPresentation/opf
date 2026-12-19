@@ -10,7 +10,7 @@ import {shownXml} from './helpers/master-furniture.mjs';
 const enc = new TextEncoder(), dec = new TextDecoder();
 const source = {name: 'Wrapped generated date boundary', design: {fontScheme: 'roboto',
   dimensions: {widthInches: 7.5, heightInches: 13.3333333333},
-  footer: {center: {date: true, dateFormat: 'MMMM d, yyyy'}, end: {text: '{{slide.number}} / {{deck.slideCount}}'}}},
+  footer: {center: {date: { format: 'MMMM d, yyyy' }}, end: {text: '{{slide.number}} / {{deck.slideCount}}'}}},
 slides: [{title: 'Title', design: {footer: false}},
   {title: 'Content', text: 'Keep body content.', composition: {minFontSizePx: 32, overflow: 'error'}},
   {title: 'Third', text: 'Still current.', composition: {minFontSizePx: 32, overflow: 'error'}}]};
@@ -123,7 +123,7 @@ await test('actual current native date field takes precedence over stale static 
   const changed = editText(exported.entries, xml => xml.replace(/<a:r>(<a:rPr\b[^>]*>(?:(?!<\/a:rPr>)[\s\S])*<\/a:rPr>)<a:t>September <\/a:t><\/a:r>/,
     '<a:fld id="{0F0F2700-0000-4000-8000-000000000099}" type="datetime3">$1<a:t>23 April 2027</a:t></a:fld>').replace('<a:t>22, 2026</a:t>', '<a:t></a:t>'));
   const {document} = await read(zipSync(changed));
-  assert.deepEqual(footer(document).center, {date: true, dateFormat: 'd MMMM yyyy'});
+  assert.deepEqual(footer(document).center, {date: { format: 'd MMMM yyyy' }});
 });
 // Optional exact original-probe comparison; no machine path enters shipped tests.
 if (process.env.OPF_WRAPPED_BASELINE) await test('initial native package parts are byte-identical to the accepted baseline', async () => {

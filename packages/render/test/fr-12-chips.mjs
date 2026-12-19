@@ -18,7 +18,7 @@ const deck = {
       {text: 'Repair nights', description: 'Sharpen, oil and fix together.'},
     ]},
     {title: 'Why it works', blocks: [{chip: {shape: 'none'}, items: [{text: 'One small fee.', icon: 'lucide:wallet'}, {text: 'Checked tools.', icon: 'lucide:shield-check'}, {text: 'Open on weekends.'}]}]},
-    {title: 'Before spring', design: {listBullet: {character: '▪', color: 'accent2', size: 1.5}}, items: ['Replace the blades', 'Label the shelves']},
+    {title: 'Before spring', design: {list: { bullet: {character: '▪', color: 'accent2', size: 1.5} }}, items: ['Replace the blades', 'Label the shelves']},
     {title: 'How a loan works', items: ['Reserve the tool', 'Collect it'], numbering: {suffix: 'none', chip: {shape: 'roundRect'}}},
     {title: 'Open every Saturday', shapes: [{shape: 'ellipse', icon: 'lucide:calendar', iconColor: 'accent1', fill: 'light1', x: .8, y: .1, width: .1, height: .178}]},
   ],

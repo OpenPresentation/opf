@@ -43,8 +43,10 @@
         "referenceLines": [
           {
             "value": 180,
-            "label": "Revenue 180",
-            "labelPosition": "start",
+            "label": {
+              "text": "Revenue 180",
+              "position": "start"
+            },
             "stroke": {
               "color": "#C44900",
               "width": 2,
@@ -102,8 +104,10 @@
         "referenceLines": [
           {
             "value": 0.3,
-            "label": "Target 30%",
-            "labelPosition": "start",
+            "label": {
+              "text": "Target 30%",
+              "position": "start"
+            },
             "stroke": {
               "color": "#7D3C98",
               "width": 2,

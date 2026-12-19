@@ -57,7 +57,7 @@ const layerOf = (editor) => editor.composeSlide(0).items.find((item) => item.fie
 // 3. LH-104: auto is a block fit and a design default.
 {
   assert.ok(IMAGE_FITS.includes("auto"));
-  assert.ok(DESIGN_OPTIONS.find((option) => option.id === "imageFit").values.includes("auto"));
+  assert.ok(DESIGN_OPTIONS.find((option) => option.id === "image.fit").values.includes("auto"));
   const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9V3iWggAAAAASUVORK5CYII=";
   const editor = createEditorSession({ name: "LH-104", language: "en-US", slides: [{ id: "p", title: "Picture", blocks: [{ image: { src: png, alt: "A dot" } }] }] }, { rejectInvalid: true });
   setImageTreatment(editor, "slides.0.blocks.0", { fit: "auto" });

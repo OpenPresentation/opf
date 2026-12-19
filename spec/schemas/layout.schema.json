@@ -468,31 +468,17 @@
           ],
           "description": "The surface of the body blocks, as design.surface of a deck: 'card' draws each body block on a card, 'none' on the slide. A region's own surface replaces it in that region."
         },
-        "imageFit": {
-          "type": "string",
-          "enum": [
-            "cover",
-            "contain",
-            "stretch",
-            "auto"
-          ],
-          "description": "Default fit of the slide's image blocks: 'cover' fills the frame and crops around focus, 'contain' shows the whole picture, 'stretch' scales it to the frame, 'auto' covers when the crop keeps at least 85% of the picture and contains otherwise."
+        "image": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/DesignImage",
+          "description": "As design.image of a deck. fit: Default fit of the slide's image blocks: 'cover' fills the frame and crops around focus, 'contain' shows the whole picture, 'stretch' scales it to the frame, 'auto' covers when the crop keeps at least 85% of the picture and contains otherwise."
         },
-        "listBullet": {
-          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/ListBullet",
-          "description": "Marker style of lists, a type or the object form of opf.schema.json's ListBullet (character, color, size): 'character' draws the glyph, 'image' draws the deck's icon logo as a picture bullet, 'none' draws no marker and no hanging indent (label-and-description lists)."
+        "list": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/DesignList",
+          "description": "As design.list of a deck: the lists of the slides using this layout. style is 'stack' or 'rows' (ruled rows); bullet is the marker, a type or the object form of opf.schema.json's ListBullet (character, color, size): 'character' draws the glyph, 'image' draws the deck's icon logo as a picture bullet, 'none' draws no marker and no hanging indent (label-and-description lists)."
         },
         "chip": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/IconChip",
           "description": "As design.chip of a deck: the default icon chip of the slides using this layout, field by field below the slide's design.chip and above the deck's and the theme's."
-        },
-        "listStyle": {
-          "type": "string",
-          "enum": [
-            "stack",
-            "rows"
-          ],
-          "description": "As design.listStyle of a deck: 'stack' or 'rows' (ruled rows) for the lists of slides using this layout."
         },
         "mirror": {
           "type": "boolean",

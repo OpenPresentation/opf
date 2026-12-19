@@ -244,7 +244,7 @@ height (a few short paragraphs), the cards hug their text instead and the stack 
 The rows are kept only when their smallest body size is at least the one the regions side by side give, or they overflow less;
 otherwise the layout's regions stand.
 
-Pictures shown whole and videos follow the anchor too (WI-3). A picture with `fit: "contain"` (a layout's `imageFit`, or the
+Pictures shown whole and videos follow the anchor too (WI-3). A picture with `fit: "contain"` (a layout's `image.fit`, or the
 block's own, or `auto` that resolves to contain: LH-104, the `image` layout's default) takes a frame of its own proportions, as wide as its cell allows and centered across, and sits at the region's
 anchor down the cell, so a landscape picture beside text starts on the text's first line instead of floating in the middle of
 a tall cell. A video draws in a 16:9 frame, the largest that fits its cell, placed the same way. A frame the block shapes with
@@ -260,7 +260,7 @@ Six gallery records give a second way to draw a slide the catalog already had. T
 | `cover-split` | A picture that fills one side to the slide edges; the title in the middle of the solid side | A row of `title` (size 5, `anchor: { "y": "middle" }`) with `design.title.rule: "above"` and a bled `media` region (size 4), drawn mirrored (`design.mirror`) on the `brand` variant, so the picture is at the start |
 | `section-picture` | A section divider with a picture beside its low title | A row of `title` (size 3, `anchor: { "y": "bottom" }`) with `design.title.rule: "above"` and a bled `media` region (size 2) on `accent1`, as `section` sets its title |
 | `agenda-beside` | A short numbered agenda on a plain side, a picture on the other | A row of a column split (size 3: `title` over a `numbered` `body`, middle-anchored) and a bled `media` region (size 2) |
-| `list-beside` | The heading and its one line in the middle of a start column; the list as ruled rows beside it | A row of `title` (size 3) and `body` (size 5, `flow: "column"`, `anchor: { "y": "middle" }`) with `design.listStyle: "rows"`: a title column of three eighths, narrower than `title.position: "start"` gives (two fifths) |
+| `list-beside` | The heading and its one line in the middle of a start column; the list as ruled rows beside it | A row of `title` (size 3) and `body` (size 5, `flow: "column"`, `anchor: { "y": "middle" }`) with `design.list.style: "rows"`: a title column of three eighths, narrower than `title.position: "start"` gives (two fifths) |
 | `metrics-beside` | The same start column beside two to four numbers, one under another | The same row with a `body` that accepts metrics and stacks them (`flow: "column"`) |
 | `numbers` | Three or four bare numerals in one row under the heading and its accent rule | A column of `title` (with `design.title.rule: "above"`) and a `supporting` `body` (`flow: "row"`, `max: 4`, the record's `overflowRegion`): the numerals support the heading, so the heading keeps its rule |
 
@@ -364,7 +364,7 @@ slide that pins any block with `region` keeps the binding above as written.
    - A lone fixed region arranges pictures as a **mosaic** and text, quotes and metrics as a **lead plus cards**. A
      mosaic is 2 or 3 pictures in a row, and 4 to 6 a lead picture at full height beside the others in two rows (the
      lead as wide as two of their columns); a region taller than wide stacks 2 and sets a lead picture across the top of
-     3 to 6. Mosaic pictures are cropped to fill (`cover`) unless the block, slide, deck or theme sets `imageFit` (the
+     3 to 6. Mosaic pictures are cropped to fill (`cover`) unless the block, slide, deck or theme sets `image.fit` (the
      layout's own `contain` gives way). A lead plus cards is the first block across the region (a short one at the lead
      size) over the others in the balanced grid below, each row at the height it needs, placed by the region's anchor.
    - The closing's `body` region already flows, so its blocks join nothing; it takes the same lead plus cards (the
@@ -502,7 +502,7 @@ the slide as written. See [dynamic composition](dynamic-composition.md#paginatio
 
 OPF 0.38: every shared design key resolves in one order, per key and per field of a style object, nearest first: the slide's
 `design`, the layout record's `design`, the deck's `design`, the theme record's `design`, then the engine default, as PowerPoint
-reads a slide, its layout and its master. The keys are `align`, `surface` (0.37: `contentBox`), `imageFit`, `listBullet`, `listStyle`,
+reads a slide, its layout and its master. The keys are `align`, `surface` (0.37: `contentBox`), `image.fit`, `list.bullet`, `list.style`,
 `mirror` (a theme sets no `mirror`) and the style objects `title`, `subtitle`, `tag` and `opener`. A value a level does not allow
 is skipped, so the next level answers. Until 0.37 the deck and the theme beat the layout record for the flat keys; a deck that relied on
 that now writes the value on the slide (`opf fix` does it for a 0.37 deck: see the migration note), and the gallery records no longer
@@ -716,7 +716,7 @@ Short content steps up instead of sitting small at the top of an empty body, as 
   its description as the label under it at the size the list draws its descriptions. The figures share one size, the smallest any of
   them fits on one line at, never under the list size; a figure that would split there, or a label that overflows its column, keeps the
   list. A list where only some entries lead with a figure, figures without descriptions, a numbered list, a list with icons, columns, a
-  caption or the author's `listStyle` stay lists. The row is drawn at the size the list has after the guard and LH-48's growth, so its
+  caption or the author's `list.style` stay lists. The row is drawn at the size the list has after the guard and LH-48's growth, so its
   labels never read smaller than the list's descriptions; a region that holds only such a list has no card. It is a list in columns
   (`listColumns`, each entry `accent` and `heading`), which both engines draw natively. The guarded rule `figure-row`.
 - **Pillars with one-word titles (LH-136).** A slide whose body is 2 to 5 lists of one entry each, a single word (at most 14

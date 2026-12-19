@@ -99,7 +99,7 @@
     "design": {
       "type": "object",
       "additionalProperties": false,
-      "description": "The theme's design defaults (OPF 0.19), so a house style such as boxed content or centered titles is set once: the keys and values of the deck's design for title, subtitle, tag, opener, align, surface, imageFit, listBullet and listStyle. Per key, and per field of a style object, the slide's design wins, then the layout record's design, then the deck's design, then this, then the engine default (OPF 0.38: one order for every key).",
+      "description": "The theme's design defaults (OPF 0.19), so a house style such as boxed content or centered titles is set once: the keys and values of the deck's design for title, subtitle, tag, opener, align, surface, image and list. Per key, and per field of a style object, the slide's design wins, then the layout record's design, then the deck's design, then this, then the engine default (OPF 0.38: one order for every key).",
       "properties": {
         "title": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TitleStyle",
@@ -130,28 +130,17 @@
           ],
           "description": "As design.surface of a deck: 'card' or 'none'."
         },
-        "imageFit": {
-          "type": "string",
-          "enum": [
-            "cover",
-            "contain",
-            "stretch",
-            "auto"
-          ],
-          "description": "As design.imageFit of a deck."
+        "image": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/DesignImage",
+          "description": "As design.image of a deck."
         },
-        "listBullet": {
-          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/ListBullet",
-          "description": "As design.listBullet of a deck."
+        "list": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/DesignList",
+          "description": "As design.list of a deck."
         },
         "chip": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/IconChip",
           "description": "As design.chip of a deck, field by field and the farthest level: below the slide's, the layout record's and the deck's design.chip."
-        },
-        "listStyle": {
-          "type": "string",
-          "enum": ["stack", "rows"],
-          "description": "As design.listStyle of a deck."
         },
         "tag": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TagStyle",

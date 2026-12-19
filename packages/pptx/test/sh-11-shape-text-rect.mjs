@@ -21,7 +21,7 @@ const entries = [
   { shape: 'chevron', adjust: { adj: 0.7 }, text: 'Next step' },
   { shape: 'wedgeRectCallout', adjust: { adj1: 0.3, adj2: 0.8 }, text: 'Every team reviews the plan.' },
   { shape: 'hexagon', padding: 0, text: 'Ship it' },
-  { shape: 'ellipse', padding: { top: 2, right: 20, bottom: 6, left: 4 }, text: 'Ask' },
+  { shape: 'ellipse', padding: { top: 2, end: 20, bottom: 6, start: 4 }, text: 'Ask' },
   { shape: 'rect', textDirection: 'vertical', text: 'Turned text' },
   { shape: 'triangle', verticalAlign: 'bottom', text: 'Base' },
 ];

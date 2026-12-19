@@ -1241,7 +1241,9 @@
        "surface": "none",
        "align": "center",
        "titleAlignment": "center",
-       "imageFit": "contain",
+       "image": {
+        "fit": "contain"
+       },
        "contentDirection": "horizontal"
       }
      }
@@ -1258,7 +1260,9 @@
          "align": "center",
          "surface": "none",
          "contentDirection": "horizontal",
-         "imageFit": "contain"
+         "image": {
+          "fit": "contain"
+         }
         },
         "groupDefault": false,
         "groupHash": "d4e97da0d18474d8a08d3b5a164a2a76503bc94c9d9327bf89719c6b4a8c1d49",
@@ -1336,7 +1340,9 @@
        "surface": "none",
        "align": "center",
        "titleAlignment": "center",
-       "imageFit": "contain",
+       "image": {
+        "fit": "contain"
+       },
        "contentDirection": "horizontal"
       }
      }
@@ -1353,7 +1359,9 @@
          "align": "center",
          "surface": "none",
          "contentDirection": "horizontal",
-         "imageFit": "contain"
+         "image": {
+          "fit": "contain"
+         }
         },
         "groupDefault": false,
         "groupHash": "013a8df4c4b31eb72fbef27d61d2821c0143994381d157912cae0d7893c21a39",
@@ -1449,7 +1457,9 @@
        "surface": "none",
        "align": "center",
        "titleAlignment": "center",
-       "imageFit": "contain",
+       "image": {
+        "fit": "contain"
+       },
        "contentDirection": "horizontal"
       }
      }
@@ -1466,7 +1476,9 @@
          "align": "center",
          "surface": "none",
          "contentDirection": "horizontal",
-         "imageFit": "contain"
+         "image": {
+          "fit": "contain"
+         }
         },
         "groupDefault": false,
         "groupHash": "ddc0cb31db6ad048a25a4dfbcc9d47702f893d33625ffea9b9ccc7253cea2aa5",
@@ -2163,7 +2175,9 @@
        "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
-       "listBullet": "image"
+       "list": {
+        "bullet": "image"
+       }
       }
      }
     ],
@@ -2179,7 +2193,9 @@
          "align": "center",
          "surface": "none",
          "contentDirection": "horizontal",
-         "listBullet": "image"
+         "list": {
+          "bullet": "image"
+         }
         },
         "groupDefault": true,
         "groupHash": "1fabbcd3bb7efb5dea10f4fb5d9ce3faf31f7fe0bb16aeff2419e63ee34fb8a6",
@@ -2250,7 +2266,9 @@
        "align": "left",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
-       "listBullet": "image"
+       "list": {
+        "bullet": "image"
+       }
       }
      }
     ],
@@ -2266,7 +2284,9 @@
          "align": "left",
          "surface": "none",
          "contentDirection": "horizontal",
-         "listBullet": "image"
+         "list": {
+          "bullet": "image"
+         }
         },
         "groupDefault": false,
         "groupHash": "1fabbcd3bb7efb5dea10f4fb5d9ce3faf31f7fe0bb16aeff2419e63ee34fb8a6",
@@ -2338,7 +2358,9 @@
        "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
-       "listBullet": "character"
+       "list": {
+        "bullet": "character"
+       }
       }
      }
     ],
@@ -2354,7 +2376,9 @@
          "align": "center",
          "surface": "none",
          "contentDirection": "horizontal",
-         "listBullet": "character"
+         "list": {
+          "bullet": "character"
+         }
         },
         "groupDefault": false,
         "groupHash": "731611a293e31f0203fcd8262eaf351639d25ed3b7581ef32c2a45602aac2dc6",
@@ -2423,7 +2447,9 @@
        "align": "left",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
-       "listBullet": "character"
+       "list": {
+        "bullet": "character"
+       }
       }
      }
     ],
@@ -2439,7 +2465,9 @@
          "align": "left",
          "surface": "none",
          "contentDirection": "horizontal",
-         "listBullet": "character"
+         "list": {
+          "bullet": "character"
+         }
         },
         "groupDefault": false,
         "groupHash": "731611a293e31f0203fcd8262eaf351639d25ed3b7581ef32c2a45602aac2dc6",
@@ -2520,7 +2548,9 @@
        "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
-       "listBullet": "image"
+       "list": {
+        "bullet": "image"
+       }
       }
      }
     ],
@@ -2536,7 +2566,9 @@
          "align": "center",
          "surface": "none",
          "contentDirection": "horizontal",
-         "listBullet": "image"
+         "list": {
+          "bullet": "image"
+         }
         },
         "groupDefault": true,
         "groupHash": "4b162589433adbd666c90a0c364618e49904a644b7cc29c36e7190f8b92f644a",
@@ -2629,7 +2661,9 @@
        "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
-       "listBullet": "character"
+       "list": {
+        "bullet": "character"
+       }
       }
      }
     ],
@@ -2645,7 +2679,9 @@
          "align": "center",
          "surface": "none",
          "contentDirection": "horizontal",
-         "listBullet": "character"
+         "list": {
+          "bullet": "character"
+         }
         },
         "groupDefault": false,
         "groupHash": "d1e85c0a07ee75290cae3258aae819d8e3698f3484ae0e2ce408ea53ece1318b",
@@ -2744,7 +2780,9 @@
        "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
-       "listBullet": "image"
+       "list": {
+        "bullet": "image"
+       }
       }
      }
     ],
@@ -2760,7 +2798,9 @@
          "align": "center",
          "surface": "none",
          "contentDirection": "horizontal",
-         "listBullet": "image"
+         "list": {
+          "bullet": "image"
+         }
         },
         "groupDefault": true,
         "groupHash": "75c2f5328d74e6ba45e9c731bddfef9ac89ea6f0cf42021b72691d2499066bd0",
@@ -2867,7 +2907,9 @@
        "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
-       "listBullet": "character"
+       "list": {
+        "bullet": "character"
+       }
       }
      }
     ],
@@ -2883,7 +2925,9 @@
          "align": "center",
          "surface": "none",
          "contentDirection": "horizontal",
-         "listBullet": "character"
+         "list": {
+          "bullet": "character"
+         }
         },
         "groupDefault": false,
         "groupHash": "18c9699c3b801435bd6bb76429bf2123ffa9eafdb9b46425a2b2a068f1b99645",
@@ -2996,7 +3040,9 @@
        "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
-       "listBullet": "image"
+       "list": {
+        "bullet": "image"
+       }
       }
      }
     ],
@@ -3012,7 +3058,9 @@
          "align": "center",
          "surface": "none",
          "contentDirection": "horizontal",
-         "listBullet": "image"
+         "list": {
+          "bullet": "image"
+         }
         },
         "groupDefault": true,
         "groupHash": "cadb9338beb9daa8ba7ef70332ef27833a942ced5c8116a8de69d97afe955fa9",
@@ -3134,7 +3182,9 @@
        "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
-       "listBullet": "character"
+       "list": {
+        "bullet": "character"
+       }
       }
      }
     ],
@@ -3150,7 +3200,9 @@
          "align": "center",
          "surface": "none",
          "contentDirection": "horizontal",
-         "listBullet": "character"
+         "list": {
+          "bullet": "character"
+         }
         },
         "groupDefault": false,
         "groupHash": "637dc41ce4d7133ce473a8bc061f43687d5162eb190a60eab023eb2befa9d83f",
@@ -3278,7 +3330,9 @@
        "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
-       "listBullet": "image"
+       "list": {
+        "bullet": "image"
+       }
       }
      }
     ],
@@ -3294,7 +3348,9 @@
          "align": "center",
          "surface": "none",
          "contentDirection": "horizontal",
-         "listBullet": "image"
+         "list": {
+          "bullet": "image"
+         }
         },
         "groupDefault": true,
         "groupHash": "34df854536e777928a22ce5a8f4e5a1bc48fc5c3fb7df606500b91414cf053d8",
@@ -3430,7 +3486,9 @@
        "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
-       "listBullet": "character"
+       "list": {
+        "bullet": "character"
+       }
       }
      }
     ],
@@ -3446,7 +3504,9 @@
          "align": "center",
          "surface": "none",
          "contentDirection": "horizontal",
-         "listBullet": "character"
+         "list": {
+          "bullet": "character"
+         }
         },
         "groupDefault": false,
         "groupHash": "cf853001f4572780a7adf63a3fc6c48fed09f3534d7d83d956d56a16756a2fb4",
@@ -3588,7 +3648,9 @@
        "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
-       "listBullet": "image"
+       "list": {
+        "bullet": "image"
+       }
       }
      }
     ],
@@ -3604,7 +3666,9 @@
          "align": "center",
          "surface": "none",
          "contentDirection": "horizontal",
-         "listBullet": "image"
+         "list": {
+          "bullet": "image"
+         }
         },
         "groupDefault": true,
         "groupHash": "9eb4cd6acf5de44ea81543ce8ce9d624c5b5e17c3225002ed24c796615737184",
@@ -3754,7 +3818,9 @@
        "align": "center",
        "titleAlignment": "center",
        "contentDirection": "horizontal",
-       "listBullet": "character"
+       "list": {
+        "bullet": "character"
+       }
       }
      }
     ],
@@ -3770,7 +3836,9 @@
          "align": "center",
          "surface": "none",
          "contentDirection": "horizontal",
-         "listBullet": "character"
+         "list": {
+          "bullet": "character"
+         }
         },
         "groupDefault": false,
         "groupHash": "70937d03b70efa2c8f3b115973c3bbae3bb5459837a4adac1be26789ea3bf119",

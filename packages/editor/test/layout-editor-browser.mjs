@@ -436,8 +436,8 @@ try {
     await inspector.getByRole('button', { name: 'Row', exact: true }).click();
     assert.equal((await record(page)).direction, 'row');
     await inspector.getByRole('button', { name: 'Column', exact: true }).click();
-    assert.deepEqual(await inspector.locator('.opf-lx-hint-key').allTextContents(), ['imageFit'], 'design hints are listed');
-    await inspector.getByRole('button', { name: 'Remove the imageFit design hint' }).click();
+    assert.deepEqual(await inspector.locator('.opf-lx-hint-key').allTextContents(), ['image'], 'design hints are listed');
+    await inspector.getByRole('button', { name: 'Remove the image design hint' }).click();
     assert.equal((await record(page)).design, undefined);
     // A split: direction, size and anchor.
     await row(page, /Row split/).click();

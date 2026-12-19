@@ -556,10 +556,13 @@ export interface ComposedShape {
   effectScale?: number;
 }
 
-const paddingOf = (value: unknown, scale: number) => {
+// OPF 0.38: the insets are { top, bottom, start, end }; `start` is the side a line of the deck's text starts on (the right in a right-to-left deck).
+const paddingOf = (value: unknown, scale: number, rtl = false) => {
   const all = finite(value, 0, 200);
   if (all !== undefined) return { top: all * scale, right: all * scale, bottom: all * scale, left: all * scale };
-  const sides = record(value), side = (key: 'top' | 'right' | 'bottom' | 'left') => (finite(sides[key], 0, 200) ?? SHAPE_PADDING[key]) * scale;
+  const sides = record(value), start = finite(sides.start, 0, 200), end = finite(sides.end, 0, 200);
+  const own = { top: finite(sides.top, 0, 200), bottom: finite(sides.bottom, 0, 200), left: rtl ? end : start, right: rtl ? start : end };
+  const side = (key: 'top' | 'right' | 'bottom' | 'left') => (own[key] ?? SHAPE_PADDING[key]) * scale;
   return { top: side('top'), right: side('right'), bottom: side('bottom'), left: side('left') };
 };
 
@@ -568,7 +571,7 @@ const paddingOf = (value: unknown, scale: number) => {
  * aspect, as the largest centered box; `fill: true` in `options` takes the whole region), the evaluated paths, the text rectangle
  * and insets, and the effective fill, stroke, text color and effects. Text is fitted by composition in `textBox`.
  */
-export function composeShape(host: Rec, region: Box, options: { scale: number; aspect?: number; anchorY?: 'top' | 'middle' | 'bottom' }): ComposedShape {
+export function composeShape(host: Rec, region: Box, options: { scale: number; aspect?: number; anchorY?: 'top' | 'middle' | 'bottom'; rtl?: boolean }): ComposedShape {
   const { scale } = options;
   const preset = typeof host.shape === 'string' && isPresetShape(host.shape) ? host.shape : host.path !== undefined ? undefined : 'rect';
   const custom = preset === undefined ? host.path as CustomPathInput : undefined;
@@ -612,7 +615,7 @@ export function composeShape(host: Rec, region: Box, options: { scale: number; a
   const flipH = host.flip === 'horizontal' || host.flip === 'both', flipV = host.flip === 'vertical' || host.flip === 'both';
   const own = geometry.textRect;
   const textRect = { x: round(box.x + (flipH ? w - own.x - own.width : own.x)), y: round(box.y + (flipV ? h - own.y - own.height : own.y)), width: round(own.width), height: round(own.height) };
-  const padding = paddingOf(host.padding, scale);
+  const padding = paddingOf(host.padding, scale, options.rtl);
   const inner = { x: textRect.x + padding.left, y: textRect.y + padding.top, width: Math.max(scale, textRect.width - padding.left - padding.right), height: Math.max(scale, textRect.height - padding.top - padding.bottom) };
   const textDirection = pick(host.textDirection, ['horizontal', 'vertical', 'vertical270', 'stacked'] as const, 'horizontal');
   const turned = textDirection === 'vertical' || textDirection === 'vertical270';

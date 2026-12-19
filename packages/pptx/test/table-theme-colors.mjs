@@ -147,7 +147,7 @@ const literalTable = {columns: ['A', 'B'], rows: [
   ['vars', {value: 'variable', style: {fill: 'var:risk', color: 'var:risk', borders: {bottom: {color: 'var:risk', width: 1}}}}],
   ['plain', {value: 'literal fill', style: {fill: '#123456'}}],
   ['mixed', {value: 'named fill, literal text', style: {fill: 'accent3', color: '#FEDCBA'}}],
-  ['alpha', {value: 'translucent', style: {fill: '#4A7C5980', color: 'accent1', borders: {left: {color: 'accent1', width: 1}}}}],
+  ['alpha', {value: 'translucent', style: {fill: '#4A7C5980', color: 'accent1', borders: {start: {color: 'accent1', width: 1}}}}],
 ]};
 const literalDeck = {design: {colorScheme: 'forest-green'}, variables: {risk: '#B42318'}, slides: [{title: 'Literals', table: literalTable}]};
 const literalRows = rowsOf(slideXml(parts(await toPptx(literalDeck))));

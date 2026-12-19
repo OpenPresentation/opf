@@ -376,7 +376,9 @@
           ],
           "design": {
             "align": "start",
-            "imageFit": "cover"
+            "image": {
+              "fit": "cover"
+            }
           },
           "direction": "row",
           "regions": [
@@ -644,7 +646,9 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/image.svg"
           },
           "design": {
-            "imageFit": "auto"
+            "image": {
+              "fit": "auto"
+            }
           }
         },
         "chart": {
@@ -690,7 +694,9 @@
           ],
           "design": {
             "surface": "card",
-            "listBullet": "none"
+            "list": {
+              "bullet": "none"
+            }
           },
           "direction": "column",
           "anchor": {
@@ -781,7 +787,9 @@
           ],
           "design": {
             "align": "start",
-            "listStyle": "rows"
+            "list": {
+              "style": "rows"
+            }
           },
           "direction": "row",
           "regions": [
@@ -860,7 +868,9 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/image-beside.svg"
           },
           "design": {
-            "imageFit": "contain"
+            "image": {
+              "fit": "contain"
+            }
           }
         },
         "closing": {
@@ -874,7 +884,9 @@
               "rule": "above"
             },
             "align": "start",
-            "imageFit": "contain",
+            "image": {
+              "fit": "contain"
+            },
             "variant": "brand"
           },
           "direction": "column",

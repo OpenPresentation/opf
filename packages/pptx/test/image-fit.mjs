@@ -18,7 +18,7 @@ for (const [name,width,height] of fixtures) {
  for (const [deckMode,slideMode] of [[undefined,undefined],['contain',undefined],['cover',undefined],['cover','contain'],['contain','cover']]) {
   // 0.15: design.imageFit (cover, contain, stretch) is the default fit of image blocks; contain with no layout when nothing sets it (WI-3).
   const mode=slideMode??deckMode??'contain';
-  const deck={design:{...(deckMode?{imageFit:deckMode}:{})},slides:[{design:slideMode?{imageFit:slideMode}:{},image:{src:uri,alt:'Four quadrants and a circle'}}]};
+  const deck={design:{...(deckMode?{image:{fit:deckMode}}:{})},slides:[{design:slideMode?{image:{fit:slideMode}}:{},image:{src:uri,alt:'Four quadrants and a circle'}}]};
   const svg=toSvg(deck, 1,{trace:true});
   const image=find(parser.parse(svg),'image')[0];
   // LH-84: a portrait picture cover-cropped into a wider frame keeps its heads (focus y 0.3): the preview draws core's placement
@@ -54,7 +54,7 @@ for (const [name,width,height] of fixtures) {
 const png=await readFile(new URL('fixtures/images/tall.png',import.meta.url));
 let resolved=0;
 // Contained (0.15's default fit is cover), so the frame takes the aspect of the bytes the host returns.
-const hostDeck={design:{imageFit:'contain'},assets:{photo:{src:'https://example.invalid/photo.jpg',mediaType:'image/png'}},slides:[{image:'asset:photo'}]};
+const hostDeck={design:{image:{fit:'contain'}},assets:{photo:{src:'https://example.invalid/photo.jpg',mediaType:'image/png'}},slides:[{image:'asset:photo'}]};
 const hostBytes=await toPptx(hostDeck,{imageFormat:"preserve",strictAssets:true,imageResolver:()=>{resolved++;return png;}});
 assert.equal(resolved,1);
 const hostXml=parser.parse(new TextDecoder().decode(unzipSync(hostBytes)['ppt/slides/slide1.xml']));
@@ -64,7 +64,7 @@ assert.ok(Math.abs(Number(hostFrame['@_cx'])/Number(hostFrame['@_cy'])-.5)<.0000
 for (const source of ['local','host-path','host-data']) {
  const local=fileURLToPath(new URL('fixtures/images/tall.png',import.meta.url));
  let calls=0;
- const result=await toPptx({design:{imageFit:'contain'},slides:[{image:source==='local'?local:'https://example.invalid/image'}]},{imageFormat:"preserve",strictAssets:true,...(source==='local'?{}:{imageResolver:()=>{calls++;return source==='host-path'?{path:local}:{data:png,mediaType:'image/png'};}})});
+ const result=await toPptx({design:{image:{fit:'contain'}},slides:[{image:source==='local'?local:'https://example.invalid/image'}]},{imageFormat:"preserve",strictAssets:true,...(source==='local'?{}:{imageResolver:()=>{calls++;return source==='host-path'?{path:local}:{data:png,mediaType:'image/png'};}})});
  assert.equal(calls,source==='local'?0:1);
  const pic=find(parser.parse(new TextDecoder().decode(unzipSync(result)['ppt/slides/slide1.xml'])),'p:pic')[0];
  const ext=pic['p:spPr']['a:xfrm']['a:ext'];

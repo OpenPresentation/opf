@@ -59,7 +59,7 @@ import {joinWrappedText, rejoinDetachedSpace} from './content-topology.js';
 import {restoreEntryIds, usedIdsOf} from './entry-ids.js';
 import {applyDocumentProvenance, attachDocumentProvenance, documentProvenance, omitRecoveredVariants, recordContentTopology, recordEntryIds, recordListRuns, recordListScalars, recordOverlays, opfSlideOwnership, restoreDocumentProvenance, joinAuthors, splitAuthors, slideListRecord, storedMetadata, exportedThemeView, DEFAULT_AUTHOR, DEFAULT_TITLE, storedSlideIds} from './document-provenance.js';
 import {INVALID_XML_CHARACTER, nativeSections, writeSectionList} from './sections.js';
-import {DEFAULT_DATE_FORMAT, attachFurnitureFields, dateFormatOfField, furniturePartFields, isBareSlideNumber, lineFields, nativeDateField, nativeFieldType} from './furniture-fields.js';
+import {DEFAULT_DATE_FORMAT, attachFurnitureFields, zoneDateParts, dateFormatOfField, furniturePartFields, isBareSlideNumber, lineFields, nativeDateField, nativeFieldType} from './furniture-fields.js';
 import {attachNativePlaceholders, defaultPlaceholderGeometry, nativeDateText, nativeFurnitureParts, nativePlaceholderForPart, writeNativeMasters} from './native-furniture.js';
 import {liftMasterFurniture} from './master-furniture.js';
 import {nameLayouts} from './layout-names.js';
@@ -1848,7 +1848,7 @@ function applyNativeImageFits(imported,contexts,groups,options) {
     const slide=imported.slides[slideIndex];
     const resolved=resolveCoreSlideContext(imported,slideIndex,options.catalogs!==undefined?{catalogs:options.catalogs}:{}).resolved;
     // OPF 0.38: one cascade for every design key: the slide, the layout record, the deck, the theme.
-    const fit=slide.design?.imageFit??resolved.layout?.design?.imageFit??imported.design?.imageFit??resolved.theme?.design?.imageFit??'cover';
+    const fit=slide.design?.image?.fit??resolved.layout?.design?.image?.fit??imported.design?.image?.fit??resolved.theme?.design?.image?.fit??'cover';
     const restored=groups.find(group=>group.applied&&group.contentPaths?.slide===slideIndex)?.contentPaths?.paths;
     for(const index of context.inferredImageFits) {
       const path=restored?.get(index)??`blocks.${index}`;
@@ -2013,7 +2013,7 @@ function mergeOpfListShapes(items, breaks = null, report = () => {}, runs = null
     entries.sort((a, b) => a.line - b.line);
     const hasV2=entries.some(({item})=>item.v2Scalar),protectedParagraphs=new Set(),coveredLines=new Set(entries.filter(({item})=>item.v2Scalar).flatMap(({item})=>item.v2Scalar.lines??[]));
     const expectedRoles = roles?.get(path);
-    // design.listBullet: none writes no bullet at all (a:buNone): the list is unambiguous only through its recorded roles, whose
+    // design.list.bullet: none writes no bullet at all (a:buNone): the list is unambiguous only through its recorded roles, whose
     // first lines start the entries. Without that record the shapes stay as they are.
     const unbulleted = entries.every(({item}) => !item.paragraphs[0].bullet);
     // RR-105: so does an entry drawn beside an icon chip in a list whose other entries keep their bullets (LH-174, a nested icon list):
@@ -3738,7 +3738,7 @@ function richLineRuns(line,color,native,context,path) {
 // the other measured text shapes. A reader maps lines to their list by name, not
 // by geometry, so lines of an overflowing list that fall below its box still
 // belong to it.
-// design.listBullet: image (core's item.bulletImage, the deck's icon logo) makes every entry marker a native picture bullet.
+// design.list.bullet: image (core's item.bulletImage, the deck's icon logo) makes every entry marker a native picture bullet.
 // PptxGenJS embeds the media and its relationship through one picture per slide (OPF bullet image); packaging removes
 // that picture and points each marker paragraph at the relationship with a:buBlip. An icon that cannot be embedded
 // keeps the character bullets, as the preview does.
@@ -3774,7 +3774,7 @@ async function addMeasuredList(slide,fit,context,path,bulletImage,presentation,s
     }
     const addLines=(text,box,color,native,withBullet)=>{
       text.richLines.forEach((line,index)=>{
-        // design.listBullet: none (entry.marker.none): the first line has no marker, no inset and no hanging indent (a:buNone); core
+        // design.list.bullet: none (entry.marker.none): the first line has no marker, no inset and no hanging indent (a:buNone); core
         // already moved a nested level's text box, so the paragraph carries no indent level.
         const first=withBullet&&index===0,markerless=first&&entry.marker.none===true,level=Math.min(8,entry.level),inset=first&&!markerless?entry.marker.indent*(level+1):0;
         // Right to left (RR-05): the bullet column is at the right, so the first line's box extends right to hold it and the paragraph
@@ -3797,7 +3797,7 @@ async function addMeasuredList(slide,fit,context,path,bulletImage,presentation,s
         // FR-12: a level's numbering color without a chip, as written, on the entry's first line (its a:buClr holds the resolved color).
         if(number&&number.color!==undefined&&!entry.numberChip)context.numberChipTags?.set(objectName,{v:1,path:`${path}.${entry.index}`,level:entry.level,color:number.color});
         context.nativeLatinSlots.remember(context.slideIndex,objectName,line.fragments.map(fragment=>({text:fragment.text,source:fragment.run.text,start:fragment.start,end:fragment.end,style:fragment.style,sourceRun:fragment.runIndex,marker:fragment.kind==='marker'})),path);
-        // FR-12: a marker's own color (core entry.marker.paint: design.listBullet's color, a level's numbering color, a number chip's digit color).
+        // FR-12: a marker's own color (core entry.marker.paint: design.list.bullet's color, a level's numbering color, a number chip's digit color).
         if(first&&!markerless)context.listMarkers.set(objectName,{fontFamily:bulletFontFamily(entry.marker,options),fontSize:entry.marker.fontSize*.75,color:pptxColor(context.textColor),...(entry.marker.paint?{colorXml:paintXml(entry.marker.paint,context)}:{}),picture:number?false:picture});
         const paragraph=first&&!markerless?{bullet:number?{type:'number',style:autoNumScheme(number.style,number.suffix),startAt:number.value,indent:entry.marker.indent*.75}:{characterCode:entry.marker.text.codePointAt(0).toString(16).padStart(4,'0'),indent:entry.marker.indent*.75},indentLevel:level}:{bullet:false,...(keepLevels?{indentLevel:level}:{})};
         const runs=richLineRuns(line,color,native,context,path);
@@ -3813,7 +3813,7 @@ async function addMeasuredList(slide,fit,context,path,bulletImage,presentation,s
     else addLines(entry.text,entry.textBox,context.colors.text,context.textColor,true);
     if(entry.description)addLines(entry.description,entry.descriptionBox,context.colors.mutedText,context.mutedColor,false);
   }
-  // LH-08: a list drawn as ruled rows (design.listStyle: rows): core's hairlines between its rows as native lines, LIST_RULE_WIDTH thick in
+  // LH-08: a list drawn as ruled rows (design.list.style: rows): core's hairlines between its rows as native lines, LIST_RULE_WIDTH thick in
   // the scheme's border neutral, as the preview draws them. The export draws them again from the list, so import reads them as no content.
   // DD-28: on a dark ground (the item's card, else the slide) the neutral is a tint of the text over it (core hairlineColor), as the preview.
   // LH-133: an accent rule (over a cell of a grid of questions) is LIST_ACCENT_RULE_WIDTH thick in the tag's color on its backdrop.
@@ -5625,13 +5625,13 @@ const plainObject = value => value && typeof value === 'object' && !Array.isArra
 // The footer a slide added in PowerPoint would have: the deck's, else the first slide's own.
 const deckFooter = presentation => plainObject(presentation?.design?.footer) ?? (Array.isArray(presentation?.slides) ? presentation.slides : []).map(slide => plainObject(slide?.design?.footer)).find(Boolean) ?? {};
 // The date pattern of the deck footer's date (the default when it has none or a literal one).
-const deckDateFormat = footer => Object.values(footer).map(plainObject).find(zone => zone && (zone.date === true || typeof zone.date === 'string') && typeof zone.dateFormat === 'string')?.dateFormat ?? DEFAULT_DATE_FORMAT;
+const deckDateFormat = footer => Object.values(footer).map(plainObject).find(zone => zone && zoneDateParts(zone.date).flag !== undefined && zoneDateParts(zone.date).format !== undefined)?.date.format ?? DEFAULT_DATE_FORMAT;
 function masterFooterGeometry(composeOptions, {staticNumbers, dateFormat}) {
   const presentation = composeOptions?.presentation;
   if (!presentation) return undefined;
   const base = deckFooter(presentation);
   const footer = Object.fromEntries(['start', 'center', 'end'].filter(zone => plainObject(base[zone])).map(zone => [zone, {...base[zone]}]));
-  const filled = item => item !== undefined && (item.image !== undefined || (typeof item.text === 'string' ? item.text.trim() !== '' : item.text !== undefined) || item.socials === true || item.date === true || typeof item.date === 'string');
+  const filled = item => item !== undefined && (item.image !== undefined || (typeof item.text === 'string' ? item.text.trim() !== '' : item.text !== undefined) || item.socials === true || zoneDateParts(item.date).flag !== undefined);
   // Text widths matter only beside other parts: a deck without a footer (every part alone in its zone) keeps the host's measurer,
   // and its call count, out of this.
   const measurement = Object.keys(footer).length ? composeOptions.textMeasurement : undefined;
@@ -5651,7 +5651,7 @@ function masterFooterGeometry(composeOptions, {staticNumbers, dateFormat}) {
       return [x, x + width];
     };
     const clear = ([start, end]) => drawnParts.every(other => { const [left, right] = span(other); return end <= left || start >= right; });
-    const dateFields = zone => ({...footer[zone], date: SAMPLE_DATE, dateFormat});
+    const dateFields = zone => ({...footer[zone], date: {value: SAMPLE_DATE, format: dateFormat}});
     const datePart = parts => parts.find(part => part.type === 'text' && part.field === 'date');
     let dateAt;
     for (const ph of ['dt', 'ftr', 'sldNum']) {
@@ -5757,7 +5757,7 @@ async function addFurniture(slide,presentation,source,layout,context,options,sli
         // RR-102: a date field whose words are English (United States), not the slide's language, says so in its own `lang`.
         const date=field.type==='date'?nativeDateField(field.format??DEFAULT_DATE_FORMAT,fieldLang):undefined;
         if(nativeType)fields.push({...field,nativeType,...(date&&date.lang!==fieldLang?{lang:date.lang}:{})});
-        else options.onDiagnostic?.({code:'furniture-date-fixed',path:part.path,message:`dateFormat '${field.format}' is not a PowerPoint date field format in ${fieldLang==='en-US'?'en-US':`${fieldLang} or en-US`}; the current date is exported as fixed text that PowerPoint will not update.`});
+        else options.onDiagnostic?.({code:'furniture-date-fixed',path:part.path,message:`The date format '${field.format}' is not a PowerPoint date field format in ${fieldLang==='en-US'?'en-US':`${fieldLang} or en-US`}; the current date is exported as fixed text that PowerPoint will not update.`});
       }
       const liveFields=fields.length?lineFields(part.text,fields,part.fit.sourceLines,part.fit.lines):undefined;
       for(const field of fields.filter(field => !lineFields(part.text,[field],part.fit.sourceLines,part.fit.lines).some(line => line.length))) {
@@ -5838,10 +5838,10 @@ function addCodePayload(slide, value, layout, region, context, path, options) {
 // FA-13: the marked lines of code.highlight, their bands (runs of displayed lines) and the lit/dimmed colors, from core (the preview
 // calls the same functions); undefined when the code marks no line.
 function codeHighlight(value, layout, context) {
-  if (!value || typeof value !== 'object' || !Array.isArray(value.highlight)) return undefined;
+  if (!value || typeof value !== 'object' || !Array.isArray(value.highlight?.lines)) return undefined;
   const body = layout.parts.find(part => part.role === 'body');
   if (!body?.fit) return undefined;
-  const lines = codeHighlightLines(value.highlight, body.text).lines;
+  const lines = codeHighlightLines(value.highlight.lines, body.text).lines;
   if (!lines.length) return undefined;
   return {marked: new Set(lines), numbers: codeLineNumbers(body.fit.sourceLines), bands: codeHighlightBands(body.fit.sourceLines, lines), colors: codeHighlightColors(context.colorScheme, codePalette(context), codePanelColor(context))};
 }

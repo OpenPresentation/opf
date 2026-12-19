@@ -39,8 +39,10 @@
         "referenceLines": [
           {
             "value": 180,
-            "label": "Revenue 180",
-            "labelPosition": "start",
+            "label": {
+              "text": "Revenue 180",
+              "position": "start"
+            },
             "stroke": {
               "color": "#C44900",
               "width": 2,

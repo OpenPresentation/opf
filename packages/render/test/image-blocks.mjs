@@ -46,7 +46,7 @@ for (const [fit, aspect] of [[undefined, 'xMidYMid meet'], ['cover', 'xMidYMid s
   checked++;
 }
 // design.imageFit is the default for blocks without fit.
-assert.equal(attr(imageTag(toSvg(deckWith({ image: split }, { imageFit: 'contain' }), 1)), 'preserveAspectRatio'), 'xMidYMid meet');
+assert.equal(attr(imageTag(toSvg(deckWith({ image: split }, { image: { fit: 'contain' } }), 1)), 'preserveAspectRatio'), 'xMidYMid meet');
 checked++;
 
 // Focus: a cover crop away from the center places the whole picture by core's fit math and clips it to the frame.

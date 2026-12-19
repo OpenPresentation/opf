@@ -285,6 +285,9 @@ export function moveOverlayLayer(editor, path, where, meta = {}) {
  * Compute the patch that removes an overlay entry, and with a shape the connectors that end on it (a connector with a missing end is an error), and the
  * `shapes` key when nothing is left. Returns the patch with `removed`, the paths of the entries it takes out.
  */
+const endIdOf = (end) => (typeof end === "string" ? end : isObject(end) ? end.id : undefined);
+const endSiteOf = (end) => (isObject(end) ? end.site : undefined);
+
 export function prepareOverlayRemove(presentation, path) {
   const found = requireOverlay(presentation, path);
   const slide = presentation.slides[found.slideIndex];
@@ -292,7 +295,7 @@ export function prepareOverlayRemove(presentation, path) {
   const gone = new Set([found.index]);
   if (found.kind === "shape" && id)
     slide.shapes.forEach((entry, index) => {
-      if (isObject(entry?.connector) && (entry.connector.from === id || entry.connector.to === id)) gone.add(index);
+      if (isObject(entry?.connector) && (endIdOf(entry.connector.from) === id || endIdOf(entry.connector.to) === id)) gone.add(index);
     });
   const patches = gone.size === slide.shapes.length
     ? [{ op: "remove", path: opfPathToJsonPointer(["slides", String(found.slideIndex), "shapes"]) }]
@@ -412,6 +415,8 @@ export function prepareConnectorChange(presentation, path, change) {
   if (!isObject(change)) throw bad("Pass what to change: { route, from, to, fromSite, toSite }.", { change });
   const parts = splitOpfPath(found.path);
   const connector = { ...found.entry.connector };
+  // An end is its id, or { id, site } with a connection site; the two parts change on their own.
+  const ends = { from: { id: endIdOf(connector.from), site: endSiteOf(connector.from) }, to: { id: endIdOf(connector.to), site: endSiteOf(connector.to) } };
   const taken = new Set();
   const patches = [];
   const owned = (ref) => {
@@ -433,15 +438,16 @@ export function prepareConnectorChange(presentation, path, change) {
     if (ref === undefined) continue;
     const end = endId(presentation, owned(ref), taken);
     patches.push(...end.patches);
-    connector[key] = end.id;
+    ends[key].id = end.id;
   }
-  if (connector.from === connector.to) throw bad("A connector joins two different things.", {});
-  for (const key of ["fromSite", "toSite"]) {
+  if (ends.from.id === ends.to.id) throw bad("A connector joins two different things.", {});
+  for (const [key, end] of [["fromSite", "from"], ["toSite", "to"]]) {
     if (change[key] === undefined) continue;
-    if (change[key] === null) delete connector[key];
+    if (change[key] === null) delete ends[end].site;
     else if (!Number.isInteger(change[key]) || change[key] < 0) throw bad(`${key} is a connection site number from 0.`, { key, value: change[key] });
-    else connector[key] = change[key];
+    else ends[end].site = change[key];
   }
+  for (const end of ["from", "to"]) connector[end] = ends[end].site === undefined ? ends[end].id : { id: ends[end].id, site: ends[end].site };
   if (!same(found.entry.connector, connector)) patches.push({ op: "replace", path: opfPathToJsonPointer([...parts, "connector"]), value: connector });
   return prepared(presentation, patches, found.path);
 }

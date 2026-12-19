@@ -42,7 +42,7 @@ test('an explicit fit on the block or in the slide design is kept', () => {
   const image = explicit.items.find((item) => item.field === 'image');
   assert.equal(image.image.fit, 'cover');
   assert.deepEqual(image.image.box, image.box);
-  const designed = composeSlide({ title: 'T', design: { imageFit: 'cover' }, blocks: [{ image: svg(1600, 900) }, { text: note }] });
+  const designed = composeSlide({ title: 'T', design: { image: { fit: 'cover' } }, blocks: [{ image: svg(1600, 900) }, { text: note }] });
   assert.equal(designed.items.find((item) => item.field === 'image').image.fit, 'cover');
 });
 

@@ -79,7 +79,7 @@ const org = {start: {text: 'Tandem BioSystems'}, center: {text: 'Internal planni
 
 {
   // A deck with a current date of its own: the master date is that field, in that pattern, so a date turned on is OPF's date.
-  const {boxes, entries} = await masterBoxes({design: {fontScheme: 'roboto', footer: {start: {date: true, dateFormat: 'MMMM d, yyyy'}, end: {text: 'Page {{slide.number}} of {{deck.slideCount}}'}}}, slides});
+  const {boxes, entries} = await masterBoxes({design: {fontScheme: 'roboto', footer: {start: {date: { format: 'MMMM d, yyyy' }}, end: {text: 'Page {{slide.number}} of {{deck.slideCount}}'}}}, slides});
   assert.equal(boxes.dt.field, 'datetime4');
   assert.match(dec.decode(entries['ppt/slideLayouts/slideLayout1.xml']), /<a:fld [^>]*type="datetime4"><a:rPr lang="en-US"\/><a:t>November 6, 2026<\/a:t>/);
   // The footer text is missing: it goes to the empty center zone, between the date and the number.

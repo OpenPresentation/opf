@@ -17,7 +17,7 @@ const expected=[null,(u,v)=>[u,v],(u,v)=>[1-u,v],(u,v)=>[1-u,1-v],(u,v)=>[u,1-v]
 for(let orientation=1;orientation<=8;orientation++)for(const mode of ['contain','cover']){
  const source=await readFile(new URL(`fixtures/images/orientation-${orientation}.jpg`,import.meta.url));
  const before=Buffer.from(source),meta=rasterMetadata(source);assert.equal(meta.orientation,orientation);
- const deck={design:{imageFit:mode},slides:[{image:'data:image/jpeg;base64,'+source.toString('base64')}]};
+ const deck={design:{image:{fit:mode}},slides:[{image:'data:image/jpeg;base64,'+source.toString('base64')}]};
  const entries=unzipSync(await toPptx(deck)),xml=parser.parse(new TextDecoder().decode(entries['ppt/slides/slide1.xml']));
  const pic=xml['p:sld']['p:cSld']['p:spTree']['p:pic'],xf=pic['p:spPr']['a:xfrm'];
  const geom={x:Number(xf['a:off']['@_x']),y:Number(xf['a:off']['@_y']),w:Number(xf['a:ext']['@_cx']),h:Number(xf['a:ext']['@_cy']),rotation:Number(xf['@_rot']??0)/60000,flipH:xf['@_flipH']==='1',flipV:xf['@_flipV']==='1'};

@@ -95,7 +95,7 @@ export const DESIGN_REFERENCES = Object.freeze(['theme', 'colorScheme', 'fontSch
 // OPF 0.35 removed contentDirection and chartPrimary: a 0.34 file's stored values are not restored. OPF 0.38 moved titleAlignment,
 // titlePosition into design.title (beside design.subtitle, design.tag and design.opener): a stored record
 // written before 0.38 reads through core's renameRecordKeys (legacy-tags.js), which moves them.
-export const COMPOSITION_HINTS = Object.freeze(['title', 'subtitle', 'opener', 'align', 'surface', 'imageFit', 'listBullet']);
+export const COMPOSITION_HINTS = Object.freeze(['title', 'subtitle', 'opener', 'align', 'surface']);
 // FR-17: OPF 0.38 renamed design.contentAlignment to design.align. The tag stores the current form (align); a 0.37 file's stored
 // contentAlignment is renamed on read through core's rename table (legacy-tags.js `renamed`).
 // `id` (CR 7, the document id) is a top-level key of the record too: a 0.36 importer ignores it, where a metadata or supplement key it does
@@ -129,7 +129,10 @@ export const BRAND_ASSETS = Object.freeze(['logo']);
 // FR-13: `design.tag` (the slide tag's fontSize, fontWeight, color, letterSpacing and caps) has no native home of its own: the tag's runs show its
 // effect, and the value returns from the stored record (supplement, as BRAND_ASSETS).
 export const TYPOGRAPHY_HINTS = Object.freeze(['tag']);
-const SUPPLEMENT_DESIGN = Object.freeze([...BRAND_ASSETS, ...TYPOGRAPHY_HINTS]);
+// OPF 0.38 (cleanup B): design.list and design.image (0.37: listBullet, listStyle, imageFit) are keys older importers do not know, so
+// they are stored under supplement; a 0.37 file's stored flat key is moved on read through core's renameRecordKeys.
+export const GROUPED_HINTS = Object.freeze(['list', 'image']);
+const SUPPLEMENT_DESIGN = Object.freeze([...BRAND_ASSETS, ...TYPOGRAPHY_HINTS, ...GROUPED_HINTS]);
 // A logo reference names an organization's logo, which 'references-only' mode does not store: the reference stays out with it.
 const storesOnlyWithOrganization = (key, value) => key === 'logo' && typeof value === 'string';
 const STYLE_REFERENCES = ['theme', 'colorScheme', 'fontScheme'];

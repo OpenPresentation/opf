@@ -288,7 +288,8 @@ function authoredReference(ref, owned, key, report) {
     index: ref.index,
     value: ref.value,
     axis: ref.axis,
-    ...(ref.label !== undefined ? { label: ref.label, labelPosition: ref.labelPosition } : {}),
+    // OPF 0.38: a label at the start is label: { text, position: 'start' }; one at the end (the default) is the text.
+    ...(ref.label !== undefined ? { label: ref.labelPosition === 'start' ? { text: ref.label, position: 'start' } : ref.label } : {}),
     ...(stroke !== undefined ? { stroke } : {}),
   };
 }

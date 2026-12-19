@@ -16,6 +16,31 @@ export interface FurnitureField {
   format?: string;
 }
 
+/**
+ * OPF 0.38: a header or footer zone's `date` as the engine reads it. `true` is the current date; `{ format }` the current date in a
+ * pattern; a string a fixed date written as it is shown; `{ value, format }` a fixed ISO date shown in a pattern (`{ value }` alone is
+ * the written string). `false`, absent or anything else is no date.
+ */
+export interface FurnitureDateSetting {
+  /** True for the host's current date; false for a fixed one. */
+  current: boolean;
+  /** The fixed date (an ISO date when `format` is given, else the words as written). */
+  value?: string;
+  format?: unknown;
+  /** True when the setting is the object form (its problems are reported at `date.value` and `date.format`). */
+  object: boolean;
+}
+
+export function furnitureDateOf(date: unknown): FurnitureDateSetting | undefined {
+  if (date === true) return {current: true, object: false};
+  if (typeof date === 'string') return {current: false, value: date, object: false};
+  if (date !== null && typeof date === 'object' && !Array.isArray(date)) {
+    const {value, format} = date as {value?: unknown; format?: unknown};
+    return typeof value === 'string' ? {current: false, value, format, object: true} : {current: true, format, object: true};
+  }
+  return undefined;
+}
+
 /** PowerPoint's first Insert > Date and Time choice for en-US (`datetime1`). */
 export const DEFAULT_FURNITURE_DATE_FORMAT = 'M/d/yyyy';
 
@@ -25,7 +50,7 @@ export type DateToken = {kind:'literal';text:string}|{kind:'field';letter:'y'|'M
 
 /** Tokenize an LDML-style date pattern (`yyyy`, `yy`, `MMMM`, `MMM`, `MM`, `M`, `dd`, `d`, `EEEE`, `EEE`, quoted literals). */
 export function parseFurnitureDateFormat(pattern: string): DateToken[] | string {
-  if (!pattern) return 'dateFormat must not be empty.';
+  if (!pattern) return 'The date format must not be empty.';
   const tokens: DateToken[] = [];
   const literal = (text: string) => { const last = tokens[tokens.length - 1]; if (last?.kind === 'literal') last.text += text; else tokens.push({kind:'literal',text}); };
   for (let index = 0; index < pattern.length;) {
@@ -34,7 +59,7 @@ export function parseFurnitureDateFormat(pattern: string): DateToken[] | string 
       if (pattern[index + 1] === "'") { literal("'"); index += 2; continue; }
       let end = index + 1, text = '';
       for (;;) {
-        if (end >= pattern.length) return 'dateFormat has an unterminated quoted literal.';
+        if (end >= pattern.length) return 'The date format has an unterminated quoted literal.';
         if (pattern[end] === "'") { if (pattern[end + 1] === "'") { text += "'"; end += 2; continue; } break; }
         text += pattern[end]; end++;
       }
@@ -44,7 +69,7 @@ export function parseFurnitureDateFormat(pattern: string): DateToken[] | string 
       let end = index;
       while (pattern[end] === character) end++;
       const width = end - index;
-      if (!tokenWidths[character]?.includes(width)) return `dateFormat token '${pattern.slice(index, end)}' is not supported; use yyyy, yy, MMMM, MMM, MM, M, dd, d, EEEE or EEE, and quote literal letters.`;
+      if (!tokenWidths[character]?.includes(width)) return `The date format token '${pattern.slice(index, end)}' is not supported; use yyyy, yy, MMMM, MMM, MM, M, dd, d, EEEE or EEE, and quote literal letters.`;
       tokens.push({kind:'field',letter:character as 'y'|'M'|'d'|'E',width}); index = end; continue;
     }
     literal(character); index++;

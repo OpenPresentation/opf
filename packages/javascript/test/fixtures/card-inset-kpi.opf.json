@@ -65,8 +65,12 @@
       "align": "start"
     },
     "surface": "card",
-    "imageFit": "contain",
-    "listBullet": "image"
+    "image": {
+      "fit": "contain"
+    },
+    "list": {
+      "bullet": "image"
+    }
   },
   "slides": [
     {
@@ -1048,7 +1052,9 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/image-beside.svg"
           },
           "design": {
-            "imageFit": "contain"
+            "image": {
+              "fit": "contain"
+            }
           }
         },
         "code": {

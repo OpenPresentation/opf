@@ -56,14 +56,14 @@ const svg = (presentation, slideIndex = 0) => toSvg(presentation, slideIndex + 1
 {
   assert.deepEqual(
     DESIGN_OPTIONS.map((option) => option.id),
-    ["title.align", "title.position", "title.fontSize", "opener.title.align", "opener.title.fontSize", "subtitle.align", "subtitle.fontSize", "align", "listBullet", "surface", "imageFit", "accentFont", "logo", "watermark"],
+    ["title.align", "title.position", "title.fontSize", "opener.title.align", "opener.title.fontSize", "subtitle.align", "subtitle.fontSize", "align", "list.bullet", "surface", "image.fit", "accentFont", "logo", "watermark"],
   );
   const design = schemas.presentation.$defs.Design.properties;
   // OPF 0.38: a style object's field (`title.align`) follows its definition (TitleStyle, SubtitleStyle).
   const fieldSchema = (id) => {
     if (!id.includes(".")) return design[id];
     const owner = id.slice(0, id.lastIndexOf(".")), field = id.slice(id.lastIndexOf(".") + 1);
-    const definition = { title: "TitleStyle", subtitle: "SubtitleStyle", "opener.title": "OpenerTitleStyle", "opener.subtitle": "SubtitleStyle" }[owner];
+    const definition = { title: "TitleStyle", subtitle: "SubtitleStyle", "opener.title": "OpenerTitleStyle", "opener.subtitle": "SubtitleStyle", list: "DesignList", image: "DesignImage" }[owner];
     const property = schemas.presentation.$defs[definition].properties[field];
     // A field that names a definition (position: TitlePosition) follows it.
     return property.$ref ? schemas.presentation.$defs[property.$ref.split("/").at(-1)] : property;
@@ -100,11 +100,11 @@ const cases = [
   // RR-71: design.logo picks the organization and shape that covers, sections and bullets draw; the organization has the logo.
   { option: "logo", value: "var:organization.logo.icon", slide: 0, setup: (editor) => setOrganizationLogo(editor, "all", "asset:logo"), patch: { op: "add", path: "/design/logo", value: "var:organization.logo.icon" } },
   { option: "watermark", value: { src: "asset:mark", opacity: 0.1 }, slide: 1, patch: { op: "add", path: "/design/watermark", value: { src: "asset:mark", opacity: 0.1 } }, preview: true },
-  { option: "imageFit", value: "contain", slide: 2, patch: { op: "add", path: "/design/imageFit", value: "contain" } },
-  // listBullet "image" needs a logo to draw; the fixture gives the organization one first.
-  { option: "listBullet", value: "image", slide: 1, setup: (editor) => setOrganizationLogo(editor, "all", "asset:logo"), patch: { op: "add", path: "/design/listBullet", value: "image" }, preview: true },
-  // listBullet "none" draws no marker and no indent (label-and-description lists) and needs no logo.
-  { option: "listBullet", value: "none", slide: 1, patch: { op: "add", path: "/design/listBullet", value: "none" }, preview: true },
+  { option: "image.fit", value: "contain", slide: 2, patch: { op: "add", path: "/design/image", value: { fit: "contain" } } },
+  // list.bullet "image" needs a logo to draw; the fixture gives the organization one first.
+  { option: "list.bullet", value: "image", slide: 1, setup: (editor) => setOrganizationLogo(editor, "all", "asset:logo"), patch: { op: "add", path: "/design/list", value: { bullet: "image" } }, preview: true },
+  // list.bullet "none" draws no marker and no indent (label-and-description lists) and needs no logo.
+  { option: "list.bullet", value: "none", slide: 1, patch: { op: "add", path: "/design/list", value: { bullet: "none" } }, preview: true },
 ];
 for (const entry of cases) {
   const editor = session();
@@ -157,9 +157,9 @@ for (const entry of cases) {
   const before = svg(editor.presentation, 2);
   // A slide with no layout gives its one picture among other blocks a cover-cropped track (LH-80), so contain, which keeps it whole in
   // the flow, is the fit that changes the preview.
-  setDesignOption(editor, "imageFit", "contain", { slideIndex: 2 });
-  assert.equal(editor.get("slides.2.design.imageFit"), "contain");
-  assert.notEqual(svg(editor.presentation, 2), before, "imageFit: the preview changes");
+  setDesignOption(editor, "image.fit", "contain", { slideIndex: 2 });
+  assert.equal(editor.get("slides.2.design.image.fit"), "contain");
+  assert.notEqual(svg(editor.presentation, 2), before, "image.fit: the preview changes");
 }
 
 // Slide scope writes the slide, never the deck; null removes it so the deck value shows again.
@@ -239,7 +239,7 @@ for (const entry of cases) {
     ["accentFont", "  ", "invalid-design-value"],
     ["watermark", { src: "asset:mark", opacity: 2 }, "invalid-design-value"],
     ["watermark", { src: "asset:mark", opacity: -1 }, "invalid-design-value"],
-    ["imageFit", "crop", "invalid-design-value"],
+    ["image.fit", "crop", "invalid-design-value"],
     ["slideImage", "asset:photo", "unknown-design-option"],
     ["logo", 4, "invalid-design-value"],
     ["logo", "asset:logo", "invalid-design-value"],
@@ -436,9 +436,9 @@ for (const entry of cases) {
   assert.equal(drawn(1).reference, "var:organization.beta.logo");
   // The picture bullet uses the icon shape.
   setDesignOption(editor, "logo", null);
-  assert.deepEqual(setDesignOption(editor, "listBullet", "image").warnings, []);
+  assert.deepEqual(setDesignOption(editor, "list.bullet", "image").warnings, []);
   setDesignOption(editor, "logo", false);
-  assert.deepEqual(designWarnings(editor.presentation, 0).map((warning) => warning.path), ["design.listBullet"], "no logo resolves for the bullets");
+  assert.deepEqual(designWarnings(editor.presentation, 0).map((warning) => warning.path), ["design.list.bullet"], "no logo resolves for the bullets");
   // The helpers.
   assert.deepEqual(parseLogoReference("var:organization.logo"), {});
   assert.deepEqual(parseLogoReference("var:organization.logo.icon"), { shape: "icon" });
@@ -493,7 +493,7 @@ for (const entry of cases) {
   assert.ok(export_.byteLength > 0);
   // Picture bullets without a logo are reported too.
   const bare = session();
-  assert.deepEqual(setDesignOption(bare, "listBullet", "image").warnings.map((warning) => warning.path), ["design.listBullet"]);
+  assert.deepEqual(setDesignOption(bare, "list.bullet", "image").warnings.map((warning) => warning.path), ["design.list.bullet"]);
 }
 
 // A slide's own header replaces the deck's whole one: the first slide edit copies the deck's zones, so nothing else disappears.
@@ -545,13 +545,13 @@ for (const entry of cases) {
   const editor = session();
   setHeaderFooterZone(editor, "footer", "start", { text: "Acme", socials: true });
   setHeaderFooterZone(editor, "footer", "start", { image: "asset:photo" });
-  setHeaderFooterZone(editor, "footer", "end", { text: "Page {{slide.number}} of {{deck.slideCount}}", date: true, dateFormat: "MMMM d, yyyy" });
+  setHeaderFooterZone(editor, "footer", "end", { text: "Page {{slide.number}} of {{deck.slideCount}}", date: { format: "MMMM d, yyyy" } });
   assert.deepEqual(editor.get("design.footer.start"), { text: "Acme", socials: true, image: "asset:photo" });
-  assert.deepEqual(editor.get("design.footer.end"), { text: "Page {{slide.number}} of {{deck.slideCount}}", date: true, dateFormat: "MMMM d, yyyy" });
+  assert.deepEqual(editor.get("design.footer.end"), { text: "Page {{slide.number}} of {{deck.slideCount}}", date: { format: "MMMM d, yyyy" } });
   // A fixed date replaces the current date; false removes a flag or the date.
   setHeaderFooterZone(editor, "footer", "end", { date: "2026-10-01" });
   assert.equal(editor.get("design.footer.end.date"), "2026-10-01");
-  setHeaderFooterZone(editor, "footer", "end", { date: false, dateFormat: null });
+  setHeaderFooterZone(editor, "footer", "end", { date: false });
   assert.deepEqual(editor.get("design.footer.end"), { text: "Page {{slide.number}} of {{deck.slideCount}}" });
   setHeaderFooterZone(editor, "footer", "start", { socials: false, image: null });
   assert.deepEqual(editor.get("design.footer.start"), { text: "Acme" });
@@ -560,13 +560,14 @@ for (const entry of cases) {
   bad({ logo: true }, /Unknown header\/footer field: logo/);
   bad({ socials: "yes" }, /socials is true or false/);
   bad({ text: 4 }, /Text is a string/);
-  bad({ dateFormat: "  " }, /date format uses tokens/);
-  bad({ date: "Autumn", dateFormat: "yyyy" }, /written YYYY-MM-DD/);
+  bad({ date: { format: "  " } }, /date format uses tokens/);
+  bad({ dateFormat: "yyyy" }, /Unknown header\/footer field: dateFormat\. Write date: \{ format \}/);
+  bad({ date: { value: "Autumn", format: "yyyy" } }, /written YYYY-MM-DD/);
   assert.equal(editor.get("design.footer.center"), undefined);
   // A fixed date that is not ISO is fine as literal text when there is no format; with a format it must be ISO.
   setHeaderFooterZone(editor, "footer", "center", { date: "Autumn 2026" });
   assert.equal(editor.get("design.footer.center.date"), "Autumn 2026");
-  assert.throws(() => setHeaderFooterZone(editor, "footer", "center", { dateFormat: "yyyy" }), (error) => /written YYYY-MM-DD/.test(error.message));
+  assert.throws(() => setHeaderFooterZone(editor, "footer", "center", { date: { value: "Autumn 2026", format: "yyyy" } }), (error) => /written YYYY-MM-DD/.test(error.message));
   setHeaderFooterZone(editor, "footer", "center", { date: null });
   // Warnings for parts with nothing to show.
   const warned = setHeaderFooterZone(editor, "header", "end", { text: "{{organization.name}}", socials: true });

@@ -2,7 +2,7 @@ import {XMLParser} from 'fast-xml-parser';
 import {attachTextTags, decodeTextTag, encodeTextTag, groupUnchanged} from './code-provenance.js';
 import {currentTag, currentTags, upgradeTag} from './legacy-tags.js';
 import {sourceLineParagraphs} from './text-provenance.js';
-import {DEFAULT_DATE_FORMAT, NATIVE_DATE_FIELDS, dateFormatOfField, isBuiltinTemplate, mentionsSlideToken, parseDate, slideNumberTemplate} from './furniture-fields.js';
+import {DEFAULT_DATE_FORMAT, NATIVE_DATE_FIELDS, dateFormatOfField, foldZoneDate, isBuiltinTemplate, mentionsSlideToken, parseDate, slideNumberTemplate, unfoldZoneDate} from './furniture-fields.js';
 import {schemas} from '@openpresentation/opf';
 import {resolveLogo} from '@openpresentation/opf/composition';
 import {mediaKey} from './media-dedupe.js';
@@ -89,18 +89,19 @@ export function furnitureManifest(presentation, slide, layout, slideIndex, stati
     if (source === undefined) continue;
     const value = source === false ? false : {};
     if (value !== false) for (const zone of zones) if (source[zone] !== undefined) {
+      const zoneSource = unfoldZoneDate(source[zone]);
       value[zone] = {};
       // An organization logo reference (`var:organization.logo.icon`): core lays out an image part with `reference`; the manifest keeps
       // the authored string. With no part (the organization has no logo) the reference is all there is, and import restores it.
-      const reference = isLogoReference(source[zone].image) ? source[zone].image : undefined;
+      const reference = isLogoReference(zoneSource.image) ? zoneSource.image : undefined;
       const imagePart = layout.parts.find(part => part.kind === kind && part.zone === zone && part.type === 'image');
       if (reference !== undefined) images[`${kind}.${zone}`] = imagePart ? {reference} : {reference, drawn: false};
-      for (const field of fields) if (source[zone][field] !== undefined) {
-        const current = source[zone][field];
+      for (const field of fields) if (zoneSource[field] !== undefined) {
+        const current = zoneSource[field];
         if (field === 'image' && reference !== undefined && !imagePart) continue;
         value[zone][field] = field === 'image' ? 'native' : typeof current === 'string' ? 'literal' : current;
       }
-      const format = Object.fromEntries(settings.filter(setting => typeof source[zone][setting] === 'string').map(setting => [setting, source[zone][setting]]));
+      const format = Object.fromEntries(settings.filter(setting => typeof zoneSource[setting] === 'string').map(setting => [setting, zoneSource[setting]]));
       if (Object.keys(format).length) formats[`${kind}.${zone}`] = format;
       // The authored text with its built-in tokens, so import restores them while the words still match this slide:
       // {{slide.number}} is a native field; {{deck.slideCount}} and {{slide.section}} are fixed words; the deck-wide built-ins
@@ -108,7 +109,7 @@ export function furnitureManifest(presentation, slide, layout, slideIndex, stati
       // round-trips); then only a slide-scoped token in the resolved text is.
       const original = (local ? authored?.slide?.design?.[kind] : authored?.presentation?.design?.[kind])?.[zone]?.text;
       if (isBuiltinTemplate(original)) templates[`${kind}.${zone}`] = original;
-      else if (mentionsSlideToken(source[zone].text)) templates[`${kind}.${zone}`] = source[zone].text;
+      else if (mentionsSlideToken(zoneSource.text)) templates[`${kind}.${zone}`] = zoneSource.text;
     }
     definitions[kind] = {scope: local ? 'local' : 'global', value};
   }
@@ -461,6 +462,7 @@ function readSlide(context, entries, slideIndex, slideCount, report, taggedText,
           }
         }
       }
+      if (value !== false) for (const zone of zones) foldZoneDate(value[zone]);
       check(new Set(candidate.text).size === candidate.text.length && new Set(candidate.pictures).size === candidate.pictures.length, 'Repeated furniture shape identity.');
       if (removedNative) {
         // The slide no longer follows the deck's definition: it is its own override, and the other slides can still agree.

@@ -1,5 +1,5 @@
 {
-  "design": { "listBullet": { "character": "▪", "color": "accent2", "size": 1.5 }, "chip": "none" },
+  "design": { "list": { "bullet": { "character": "▪", "color": "accent2", "size": 1.5 } }, "chip": "none" },
   "slides": [
     {
       "title": "Features",

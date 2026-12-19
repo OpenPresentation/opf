@@ -44,8 +44,10 @@
           },
           {
             "value": -10,
-            "label": "Floor -10",
-            "labelPosition": "start",
+            "label": {
+              "text": "Floor -10",
+              "position": "start"
+            },
             "stroke": {
               "color": "#087E8B",
               "width": 1.5,

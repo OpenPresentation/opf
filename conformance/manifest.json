@@ -105,7 +105,7 @@
       "file": "core/valid/icon-chips-and-markers.opf.json",
       "levels": ["reader", "writer"],
       "expect": { "valid": true },
-      "description": "design.chip on the deck (none) and a slide, a chip on an entry, a chip of shape none on a block, an icon with its color on an overlay shape, the object form of design.listBullet, and numbering per level with a color, suffix none, a number chip and a level left unnumbered.",
+      "description": "design.chip on the deck (none) and a slide, a chip on an entry, a chip of shape none on a block, an icon with its color on an overlay shape, the object form of design.list.bullet, and numbering per level with a color, suffix none, a number chip and a level left unnumbered.",
       "basis": "opf.schema.json#/$defs/IconChip, ListBulletStyle, NumberingSpec, Numbering/properties/chip, OverlayShape/properties/icon"
     },
     {
@@ -640,7 +640,7 @@
       "id": "core.invalid.list-bullet-two-characters",
       "file": "core/invalid/list-bullet-two-characters.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/design/listBullet" },
+      "expect": { "valid": false, "errorAt": "/design/list/bullet" },
       "description": "A bullet character of two characters: the bullet is one character.",
       "basis": "opf.schema.json#/$defs/ListBullet"
     },

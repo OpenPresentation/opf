@@ -17,7 +17,7 @@
 // first slide's native part sits, else where core draws a default footer.
 
 import {XMLParser} from 'fast-xml-parser';
-import {DEFAULT_DATE_FORMAT, FIELD_LANGUAGE, dateFormatOfField, formatDate, hasSlideNumberField, isBareSlideNumber, slideNumberTemplate} from './furniture-fields.js';
+import {DEFAULT_DATE_FORMAT, FIELD_LANGUAGE, dateFormatOfField, foldZoneDate, formatDate, hasSlideNumberField, isBareSlideNumber, slideNumberTemplate} from './furniture-fields.js';
 
 const enc = new TextEncoder(), dec = new TextDecoder('utf-8', {fatal: true});
 const parser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', parseTagValue: false, trimValues: false});
@@ -396,5 +396,5 @@ export function footerValue(fields) {
     zone[item.field] = item.field === 'text' && typeof zone.text === 'string' ? `${zone.text}\n${item.value}` : item.value;
     Object.assign(zone, item.settings);
   }
-  return Object.fromEntries(ZONES.filter(zone => value[zone]).map(zone => [zone, value[zone]]));
+  return Object.fromEntries(ZONES.filter(zone => value[zone]).map(zone => [zone, foldZoneDate(value[zone])]));
 }

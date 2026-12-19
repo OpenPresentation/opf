@@ -83,8 +83,10 @@
         "referenceLines": [
           {
             "value": 0.2,
-            "label": "Minimum 20%",
-            "labelPosition": "start",
+            "label": {
+              "text": "Minimum 20%",
+              "position": "start"
+            },
             "stroke": {
               "color": "accent3",
               "dash": "dot"
@@ -159,12 +161,14 @@
           },
           {
             "value": 150,
-            "label": "Revenue 150",
+            "label": {
+              "text": "Revenue 150",
+              "position": "start"
+            },
             "stroke": {
               "color": "accent2",
               "dash": "dot"
-            },
-            "labelPosition": "start"
+            }
           }
         ]
       }
