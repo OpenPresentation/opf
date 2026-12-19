@@ -28,8 +28,8 @@
       "light2": "#EEF2F7",
       "hyperlink": "#1D4ED8",
       "followedHyperlink": "#6D28D9",
-      "good": "accent3",
-      "bad": "#B91C1C",
+      "positive": "accent3",
+      "negative": "#B91C1C",
       "neutral": "textSecondary",
       "highlight": "accent1",
       "muted": "#64748B",
@@ -905,16 +905,16 @@
     {
       "id": "named-colors-text",
       "tag": "Color",
-      "title": "Named colors in text: good, bad, neutral, highlight, muted",
+      "title": "Named colors in text: positive, negative, neutral, highlight, muted",
       "text": [
         {
           "text": "Revenue up 12%",
-          "color": "good"
+          "color": "positive"
         },
         ", ",
         {
           "text": "churn up 2 points",
-          "color": "bad"
+          "color": "negative"
         },
         ", ",
         {
@@ -936,7 +936,7 @@
     {
       "id": "named-color-scales",
       "tag": "Color",
-      "title": "Named colors in color scales: bad to good, muted to highlight",
+      "title": "Named colors in color scales: negative to positive, muted to highlight",
       "blocks": [
         {
           "table": {
@@ -966,9 +966,9 @@
                 "YoY"
               ],
               "colors": [
-                "bad",
+                "negative",
                 "neutral",
-                "good"
+                "positive"
               ],
               "center": 0
             }
@@ -1045,8 +1045,8 @@
           ]
         },
         "colors": [
-          "good",
-          "bad",
+          "positive",
+          "negative",
           "neutral",
           "highlight",
           "muted"
@@ -1059,8 +1059,8 @@
       "title": "Named colors that name a slot or role: accent2, accent4, accent5, accent6, dark1",
       "design": {
         "colorScheme": {
-          "good": "accent2",
-          "bad": "accent4",
+          "positive": "accent2",
+          "negative": "accent4",
           "neutral": "accent5",
           "highlight": "accent6",
           "muted": "dark1"
@@ -1074,22 +1074,22 @@
         ],
         "rows": [
           [
-            "good",
+            "positive",
             "Slot accent2",
             {
               "value": "",
               "style": {
-                "fill": "good"
+                "fill": "positive"
               }
             }
           ],
           [
-            "bad",
+            "negative",
             "Slot accent4",
             {
               "value": "",
               "style": {
-                "fill": "bad"
+                "fill": "negative"
               }
             }
           ],
@@ -1132,8 +1132,8 @@
       "title": "Named colors that name a slot or role: dark2, light1, light2, hyperlink, followedHyperlink",
       "design": {
         "colorScheme": {
-          "good": "dark2",
-          "bad": "light1",
+          "positive": "dark2",
+          "negative": "light1",
           "neutral": "light2",
           "highlight": "hyperlink",
           "muted": "followedHyperlink"
@@ -1147,22 +1147,22 @@
         ],
         "rows": [
           [
-            "good",
+            "positive",
             "Slot dark2",
             {
               "value": "",
               "style": {
-                "fill": "good"
+                "fill": "positive"
               }
             }
           ],
           [
-            "bad",
+            "negative",
             "Slot light1",
             {
               "value": "",
               "style": {
-                "fill": "bad"
+                "fill": "negative"
               }
             }
           ],
@@ -1205,8 +1205,8 @@
       "title": "Named colors that name a slot or role: primary, secondary, accent, background, surface",
       "design": {
         "colorScheme": {
-          "good": "primary",
-          "bad": "secondary",
+          "positive": "primary",
+          "negative": "secondary",
           "neutral": "accent",
           "highlight": "background",
           "muted": "surface"
@@ -1220,22 +1220,22 @@
         ],
         "rows": [
           [
-            "good",
+            "positive",
             "Role primary",
             {
               "value": "",
               "style": {
-                "fill": "good"
+                "fill": "positive"
               }
             }
           ],
           [
-            "bad",
+            "negative",
             "Role secondary",
             {
               "value": "",
               "style": {
-                "fill": "bad"
+                "fill": "negative"
               }
             }
           ],
@@ -1278,8 +1278,8 @@
       "title": "Named colors that name a slot or role: surfaceAlt, text, accent2, accent4, accent5",
       "design": {
         "colorScheme": {
-          "good": "surfaceAlt",
-          "bad": "text",
+          "positive": "surfaceAlt",
+          "negative": "text",
           "neutral": "accent2",
           "highlight": "accent4",
           "muted": "accent5"
@@ -1293,22 +1293,22 @@
         ],
         "rows": [
           [
-            "good",
+            "positive",
             "Role surfaceAlt",
             {
               "value": "",
               "style": {
-                "fill": "good"
+                "fill": "positive"
               }
             }
           ],
           [
-            "bad",
+            "negative",
             "Role text",
             {
               "value": "",
               "style": {
-                "fill": "bad"
+                "fill": "negative"
               }
             }
           ],

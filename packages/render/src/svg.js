@@ -1932,7 +1932,7 @@ function renderGauge(item,gauge,bound,backdrop,options) {
 }
 
 // The trend arrow and color for a laid-out metric (core metricTrendMark); undefined without a trend. The sentiment draws in the scheme's
-// good, bad or neutral where the scheme sets it (core metricSentimentColors), else in the engine's color, as the PPTX export does.
+// positive, negative or neutral where the scheme sets it (core metricSentimentColors), else in the engine's color, as the PPTX export does.
 function metricTrendMark(layout,bound,background) {
   const own=metricSentimentColors(bound.design.colorScheme,name=>resolveColorRef(name,bound,undefined));
   return coreMetricTrendMark(layout,{background,...own,neutral:own.neutral??bound.design.roles.neutrals.trendNeutral.hex});

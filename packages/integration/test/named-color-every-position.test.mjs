@@ -1,5 +1,5 @@
-// Named colors in every ColorRef position (schema review of opf#1711, finding 6). 'bad' is also the three-digit hex shorthand #BBAADD;
-// a reader that tested for hex before it tested for a name would draw that. Each named color is written in every position the schema
+// Named colors in every ColorRef position (schema review of opf#1711, finding 6). No named color is all hex digits;
+// a reader that tested for hex before it tested for a name must still draw the name. Each named color is written in every position the schema
 // gives a ColorRef (or a SchemeColorName), enumerated from spec/schemas/opf.schema.json, and the deck must draw and export exactly as the
 // same deck with the scheme's own hex for that name written as a literal: the preview's SVG and the PPTX's XML parts are compared.
 import assert from "node:assert/strict";
@@ -121,8 +121,8 @@ function deck(c, colorScheme, named = c) {
 }
 
 // The scheme's own value for each name: a hex (written as a literal in the export) and a slot (written as that theme slot).
-const HEX = { good: "#1A7F37", bad: "#9A1B1B", neutral: "#4B5563", highlight: "#7A3E00", muted: "#D9D4CC" };
-const SLOT = { good: "accent2", bad: "accent4", neutral: "accent5", highlight: "accent6", muted: "light2" };
+const HEX = { positive: "#1A7F37", negative: "#9A1B1B", neutral: "#4B5563", highlight: "#7A3E00", muted: "#D9D4CC" };
+const SLOT = { positive: "accent2", negative: "accent4", neutral: "accent5", highlight: "accent6", muted: "light2" };
 const EXPORT = { timestamp: "2026-01-01T00:00:00Z", seed: 1, date: "2026-12-18" };
 const text = new TextDecoder();
 
@@ -144,7 +144,7 @@ function unzip(bytes) {
 		const name = b.toString("utf8", offset + 46, offset + 46 + length);
 		const start = local + 30 + b.readUInt16LE(local + 26) + b.readUInt16LE(local + 28);
 		const data = b.subarray(start, start + size);
-		// The OPF round-trip tags (ppt/tags/) and the hex-encoded payloads in chart extensions record the authored name ('bad' or the
+		// The OPF round-trip tags (ppt/tags/) and the hex-encoded payloads in chart extensions record the authored name ('negative' or the
 		// literal), as they should; everything drawn is compared.
 		if (name.endsWith(".xml") && !name.startsWith("docProps/") && !name.startsWith("ppt/tags/")) parts[name] = (method === 8 ? inflateRawSync(data) : data).toString("utf8").replace(/(data|val)="[0-9A-F]{40,}"/g, '$1="…"');
 		offset += 46 + length + extra + comment;
@@ -161,10 +161,10 @@ test("the deck covers every ColorRef position the schema has", () => {
 	const positions = colorPositions();
 	assert.ok(positions.size >= 40, `the walk found ${positions.size} positions`);
 	// TextRun.color is an open string (any ColorRef or a name of the scheme), so the walk does not find it; the deck covers it as well.
-	assert.deepEqual([...positions].sort(), deck("bad", { id: "studio" }).covers.filter((position) => position !== "TextRun.color").sort());
+	assert.deepEqual([...positions].sort(), deck("negative", { id: "studio" }).covers.filter((position) => position !== "TextRun.color").sort());
 });
 
-for (const name of ["bad", "good", "neutral", "highlight", "muted"]) {
+for (const name of ["negative", "positive", "neutral", "highlight", "muted"]) {
 	for (const [form, values] of [["hex", HEX], ["slot", SLOT]]) {
 		test(`'${name}' in every position draws and exports as the scheme's ${name} (a ${form}), never as a hex shorthand`, async () => {
 			const colorScheme = { id: "studio", ...values };
@@ -176,27 +176,23 @@ for (const name of ["bad", "good", "neutral", "highlight", "muted"]) {
 			assert.deepEqual(findings.map((finding) => `${finding.path}: ${finding.message}`), []);
 			const [namedSvg, literalSvg] = [await svgs(named), await svgs(literal)];
 			namedSvg.forEach((svg, index) => {
-				assert.doesNotMatch(svg, /BBAADD/i, `slide ${index + 1}`);
 				assert.equal(svg, literalSvg[index], `slide ${index + 1} (${named.slides[index].title}) differs from the literal ${value}`);
 			});
 			const [namedParts, literalParts] = [await pptxParts(named), await pptxParts(literal)];
 			for (const [part, xml] of Object.entries(namedParts)) {
-				assert.doesNotMatch(xml, /BBAADD/i, part);
 				assert.equal(xml, literalParts[part], `${part} differs from the literal ${value}`);
 			}
 		});
 	}
 }
 
-test("'bad' on a scheme that sets no named colors takes the engine's red everywhere, never #BBAADD", async () => {
+test("'negative' on a scheme that sets no named colors takes the engine's red everywhere", async () => {
 	const colorScheme = { accent1: "#2F5597", accent2: "#C55A11", accent3: "#7F7F7F", accent4: "#BF9000", accent5: "#2E75B6", accent6: "#548235", dark1: "#000000", dark2: "#44546A", light1: "#FFFFFF", light2: "#E7E6E6" };
-	const { document } = deck("bad", colorScheme);
-	for (const svg of await svgs(document)) assert.doesNotMatch(svg, /BBAADD/i);
-	for (const [part, xml] of Object.entries(await pptxParts(document))) assert.doesNotMatch(xml, /BBAADD/i, part);
+	const { document } = deck("negative", colorScheme);
 	// The engine's red for the slide's ground: the text slide's ground here is accent1 (dark), so the light red, made legible on it.
 	const runs = { ...document, slides: [document.slides.at(-1)] };
 	const { background } = opf.resolveSlideContext(runs, 0).resolved.roles;
-	const red = composition.sentimentColor("bad", background);
+	const red = composition.sentimentColor("negative", background);
 	assert.notEqual(red, "#B91C1C", "a dark ground takes the dark-ground red");
-	assert.match((await svgs(runs))[0], new RegExp(`fill="${red}"`, "i"), `a text run in 'bad' on ${background} draws in ${red}`);
+	assert.match((await svgs(runs))[0], new RegExp(`fill="${red}"`, "i"), `a text run in 'negative' on ${background} draws in ${red}`);
 });
