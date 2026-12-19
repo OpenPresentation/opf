@@ -30,7 +30,7 @@ const deck = {
       {shape: 'ellipse', icon: {name: 'lucide:calendar', color: 'accent1'}, fill: 'light1', stroke: 'none', x: .82, y: .08, width: .1, height: .178, alt: 'Calendar'},
       {shape: 'roundRect', icon: 'lucide:sun', text: 'Open in all weather', style: 'subtle', x: .06, y: .78, width: .32, height: .12},
     ]},
-    {title: 'Find the shed', icon: 'lucide:map-pin', text: 'Behind the library, past the community garden.'},
+    {title: 'Find the shed', icon: {name: 'lucide:map-pin', color: 'accent2', size: 56}, text: 'Behind the library, past the community garden.'},
     {title: 'Join the club', icon: 'lucide:users', chip: {shape: 'ellipse', fill: 'accent2', color: 'light1', size: 64}, text: 'Sign up at the front desk.'},
   ],
 };
@@ -92,7 +92,7 @@ assert.deepEqual(order.numbering, {color: 'accent2'});
 assert.deepEqual(open.shapes.map(shape => [shape.icon, shape.iconColor, shape.padding]), [[{name: 'lucide:calendar', color: 'accent1'}, undefined, undefined], ['lucide:sun', undefined, undefined]]);
 assert.doesNotMatch(JSON.stringify(presentation), /OPF (?:icon|number chip)/, 'no icon or number chip comes back as content');
 const [found, join] = presentation.slides.slice(6);
-assert.deepEqual([found.icon, found.chip], ['lucide:map-pin', undefined], 'the chipless mark comes back without a chip');
+assert.deepEqual([found.icon, found.chip], [{name: 'lucide:map-pin', color: 'accent2', size: 56}, undefined], 'the chipless mark comes back with its own color and size (A2), without a chip');
 assert.deepEqual([join.icon, join.chip], ['lucide:users', deck.slides[7].chip], 'the mark comes back with its chip');
 checks += 10;
 // #1626: a number chip's default fill on an accent ground (core groundChipColors) is the slide's text color as its scheme slot (tx1), the

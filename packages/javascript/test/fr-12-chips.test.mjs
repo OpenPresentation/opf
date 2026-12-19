@@ -73,9 +73,20 @@ test('slide.chip: the mark draws no chip by default; a slide `chip` with a shape
   assert.ok(Math.abs(2 * onChip.chip.radius - 64) < 1, 'the chip is the size asked for (64 reference px at 720)');
   assert.equal(onChip.colors.chip.ref, 'accent2', 'design.chip\'s fill fills the field the slide leaves out');
   assert.ok(onChip.box.width < 2 * onChip.chip.radius, 'the glyph sits inside the chip');
-  const colored = compose(deckOf({ title: 'Plan', icon: 'brand:star', chip: { color: 'accent3' } })).icons.find(icon => icon.mark);
+  const colored = compose(deckOf({ title: 'Plan', icon: { name: 'brand:star', color: 'accent3' } })).icons.find(icon => icon.mark);
   assert.equal(colored.chip.shape, 'none');
-  assert.equal(colored.colors.glyph.ref, 'accent3', 'a color alone colors the chipless mark');
+  assert.equal(colored.colors.glyph.ref, 'accent3', 'the icon\'s color colors the chipless mark');
+  // A2 (OPF 0.38): the mark's own size is its height without a chip, and its color and size win over its chip's.
+  const sized = compose(deckOf({ title: 'Plan', icon: { name: 'brand:star', size: 64 } })).icons.find(icon => icon.mark);
+  assert.equal(sized.chip.shape, 'none');
+  assert.ok(Math.abs(sized.box.height - 64) < 1, `icon.size sets the chipless mark's height (${sized.box.height})`);
+  const own = compose(deckOf({ title: 'Plan', icon: { name: 'brand:star', color: 'accent3', size: 80 }, chip: { shape: 'ellipse', color: 'accent2', size: 40 } })).icons.find(icon => icon.mark);
+  assert.equal(own.colors.glyph.ref, 'accent3', 'icon.color over the chip\'s color');
+  assert.ok(Math.abs(2 * own.chip.radius - 80) < 1, 'icon.size over the chip\'s size');
+  for (const icon of [{ color: 'accent3' }, { name: 'brand:star', fill: 'accent1' }, { name: 'brand:star', size: 4 }]) {
+    const found = validate(deckOf({ title: 'Plan', icon })).findings.filter(finding => finding.severity === 'error');
+    assert.ok(found.length > 0, `the mark rejects ${JSON.stringify(icon)}`);
+  }
   const report = validate(deckOf({ title: 'Plan', chip: { shape: 'ellipse' } }));
   assert.ok(report.findings.some(finding => finding.severity === 'error' && /chip/.test(finding.message)), 'a slide chip needs its icon');
 });

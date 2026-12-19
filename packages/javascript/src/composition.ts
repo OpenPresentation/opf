@@ -7877,12 +7877,14 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // FR-12: design.chip's levels, the nearest first (the slide's, the layout record's, the deck's, the theme's), for chipLevels and markChip.
   const designChips = designChipLevels({ slide, layout, presentation: options.presentation, theme: { design: options.themeDesign }, slideIndex: options.slideIndex });
   // FR-12 with FR-16: the chip of the slide's mark (`slide.icon`). The mark has no chip unless the slide's own `chip` sets a `shape`; only
-  // then do the fields that `chip` leaves out come from design.chip, field by field. Without a shape only the slide's own `color` and `size`
-  // apply, so a deck-wide chip style (design.chip) cannot recolor or resize a chipless mark.
+  // then do the fields that `chip` leaves out come from design.chip, field by field. Without a shape only the mark's own look applies, so a
+  // deck-wide chip style (design.chip) cannot recolor or resize a chipless mark. OPF 0.38: the mark's own `icon.color` and `icon.size`
+  // ({ name, color, size }) win over the chip's.
   const markChip = (): IconChipSpec => {
-    const own = iconChipSpec(slide.chip);
-    if (own?.shape && own.shape !== 'none') return { ...mergeIconChips(slide.chip, ...designChips.map(([value]) => value)), shape: own.shape };
-    return { ...own, shape: 'none' };
+    const own = iconChipSpec(slide.chip), icon = record(slide.icon);
+    const look: IconChipSpec = { ...(icon.color !== undefined ? { color: icon.color } : {}), ...(typeof icon.size === 'number' && Number.isFinite(icon.size) && icon.size > 0 ? { size: icon.size } : {}) };
+    if (own?.shape && own.shape !== 'none') return { ...mergeIconChips(slide.chip, ...designChips.map(([value]) => value)), ...look, shape: own.shape };
+    return { ...own, ...look, shape: 'none' };
   };
   // OPF 0.35 design.title.position `start`: the heading group beside the body, in a column of two fifths of the content width at the
   // reading side (titleBesideTemplate; mirrored with the rest of the template). A portrait canvas keeps its title on top: two fifths of a

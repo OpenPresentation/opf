@@ -1069,8 +1069,8 @@ _No named properties._
 | `title` | no | `oneOf:string / array<ref:TextRun>` | Slide-level title content. A v2 layout renders this in its title heading area, or an implicit heading row when that area is absent. Use a string for plain text or TextRun[] for inline rich text (a colored word, bold,... |
 | `subtitle` | no | `oneOf:string / array<ref:TextRun>` | Slide-level subtitle or supporting line. A v2 layout renders this in its subtitle area when present, otherwise in the title heading group. Use a string for plain text or TextRun[] for inline rich text (a colored word,... |
 | `tag` | no | `oneOf:string / array<ref:TextRun>` | Small slide-level label or badge. A v2 layout renders this before the title in its title heading group; tag is not a separate layout area. Engines draw it as an eyebrow: 22 reference pixels, bold, in the primary color... |
-| `icon` | no | `anyOf:ref:IconReference / string` | A mark at the top of the heading group, before the tag or title: an icon, an SVG, or the organization's logo ('var:organization.logo.icon'). It has no chip unless the slide's `chip` sets a shape. It is always drawn, s... |
-| `chip` | no | `ref:IconChip` | How the slide's mark (`icon`) is drawn. The mark has no chip by default: `color` and `size` here color and size the glyph alone (`size` is its height in reference pixels, 48 by default). With a `shape`, a one-color ma... |
+| `icon` | no | `ref:MarkIcon` | A mark at the top of the heading group, before the tag or title: an icon, an SVG, or the organization's logo ('var:organization.logo.icon'), or a MarkIcon object that also sets its color and size ({ name, color, size... |
+| `chip` | no | `ref:IconChip` | The chip of the slide's mark (`icon`). The mark has no chip by default; with a `shape`, a one-color mark draws on that chip, and the fields left out come from design.chip, field by field. The mark's own `icon.color` a... |
 | `text` | no | `oneOf:string / array<ref:TextRun>` | Full-slide text payload. Use a string for plain text or TextRun[] for inline rich text. TextRun items may be plain strings or formatted run objects. |
 | `items` | no | `array<ref:ListItem>` | Full-slide structured list payload. Presence of this field infers type 'list'. Entries are strings, TextRun[] or objects with `text`, optional `description` (supporting detail under the entry), `level` and `start`. Us... |
 | `bullets` | no | `array<ref:BulletItem>` | Full-slide prose bullet payload: short talking points, each standing alone. Presence of this field infers type 'text', so it may sit beside `text` in one payload. Entries are strings, TextRun[] or objects with `text`,... |
@@ -2259,13 +2259,34 @@ _No named properties._
 | --- | --- | --- | --- |
 | `name` | yes | `ref:IconReference` | Which icon: "<set>:<name>", a name from the deck's icons, or an SVG source. |
 | `color` | no | `ref:ColorRef` | The glyph's color, drawn as written. A multicolor icon keeps its own colors. |
+| `size` | no | `number` | How large the icon is drawn, in reference pixels at a 720-pixel short edge: the side of its chip, or the glyph's height where it has no chip. |
 
 
 ### ShapeIcon
 
-- Type: `anyOf:ref:IconReference / ref:IconStyle`
+- Type: `anyOf:ref:IconReference / object`
 - Required fields: none
 - Purpose: The icon of a shape block or an overlay shape (OPF 0.38): an IconReference, or { name, color }. The shape's fill is its ground, so it has no chip. `color` is the glyph's color; default: the shape's text color (the style's, or the slide's text or background color where that does not read on the fill).
+- Conditional requirement: `name`
+
+_No named properties._
+
+
+### MarkReference
+
+- Type: `anyOf:ref:IconReference / string`
+- Required fields: none
+- Purpose: The name of a slide's mark: an IconReference, or an organization's SVG logo, its onLight or onDark file chosen for the slide's background ('var:organization.logo.icon', 'var:organization.<id>.logo.icon').
+
+_No named properties._
+
+
+### MarkIcon
+
+- Type: `anyOf:ref:MarkReference / object`
+- Required fields: none
+- Purpose: A slide's mark (OPF 0.38): a MarkReference, or { name, color, size }. `color` is the glyph's color (default: the primary where it reads 3:1 on the slide, else the text color); `size` its height in reference pixels, 48 by default, or the side of its chip where the slide's `chip` draws one. Neither is taken from design.chip unless the mark is drawn on a chip.
+- Conditional requirement: `name`
 
 _No named properties._
 

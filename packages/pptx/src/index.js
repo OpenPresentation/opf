@@ -31,7 +31,7 @@ import {assertReferenceExportBudget,referenceChartTypes,applyReferenceSeries,rea
 import {addSteps,addStepMarks,attachStepTags,importStepShapes,restoreStepNumbers,stepFrames} from './step-badges.js';
 import {addArrangements,attachArrangementTags,attachSmartArt,attachSmartArtFallbacks,exportPaint,importArrangementShapes,importSmartArt,importSmartArtFallbacks,restoreArrangementEntries,restoreArrangementPaint,smartArtBleed,smartArtRegionSvg,smartArtSlideSvg,writeArrangementAdjustments} from './smart-art.js';
 import {importSmartArtShapes} from './smart-art-import.js';
-import {addIcons,attachIconTags,groupShapeIcons,iconChipLevels,iconColor,importIconShapes,isShapeIconGroup,restoreIcons} from './icons.js';
+import {addIcons,attachIconTags,groupShapeIcons,iconChipLevels,iconColor,importIconShapes,isShapeIconGroup,restoreIcons,writtenIcon} from './icons.js';
 import {addBlockRules,addTagChip,addTitleRule,attachBlockRuleTags,attachTitleRuleTags,importBlockRules,importTitleRules} from './title-rule.js';
 import {attachCodeTags, attachTextTags, codeManifest, importCodeGroups, nativeShapeParagraphs, nativeTextShapes} from './code-provenance.js';
 import {attachMetricTags,metricManifest,importMetricGroups} from './metric-provenance.js';
@@ -3258,8 +3258,9 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     slide.addImage({...resolved, objectName: name, ...area, altText: ''});
     return true;
   };
-  // FR-12: an icon's tag carries the chips of its levels as authored (iconChipLevels) for the import.
-  const withChips = icon => { const chips = iconChipLevels(authoredSlide, slideIndex, icon.path); return chips ? {...icon, chips} : icon; };
+  // FR-12: an icon's tag carries the chips of its levels as authored (iconChipLevels) for the import, and the icon as written (OPF 0.38: its
+  // object form { name, color, ... }, writtenIcon).
+  const withChips = icon => { const chips = iconChipLevels(authoredSlide, slideIndex, icon.path), written = writtenIcon(authoredSlide, slideIndex, icon.path); return chips || written ? {...icon, ...(chips ? {chips} : {}), ...(written ? {written} : {})} : icon; };
   // SH-04: the back layer of the overlay, after the background, watermark and logo and before every content shape, as the preview draws it.
   await addOverlayShapes(slide, geometry, slideIndex, slideContext, context, 'back', iconPicture);
   const emphasisContext = geometry.emphasis ? emphasisExportContext(slideContext, emphasisSurface(slideContext.colorScheme, slideContext.roles)) : undefined;

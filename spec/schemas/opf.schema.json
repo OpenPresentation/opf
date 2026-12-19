@@ -3360,21 +3360,14 @@
           "examples": ["Intro", "Confidential", "Appendix"]
         },
         "icon": {
-          "anyOf": [
-            { "$ref": "#/$defs/IconReference" },
-            {
-              "type": "string",
-              "pattern": "^var:organization(\\.[A-Za-z0-9_-]+)?\\.logo(\\.(full|stacked|icon|wordmark))?$",
-              "description": "An organization's SVG logo, its onLight or onDark file chosen for the slide's background: 'var:organization.logo.icon', 'var:organization.<id>.logo.icon'."
-            }
-          ],
-          "description": "A mark at the top of the heading group, before the tag or title: an icon, an SVG, or the organization's logo ('var:organization.logo.icon'). It has no chip unless the slide's `chip` sets a shape. It is always drawn, so it takes its room from the body. A one-color mark draws in the primary color. It needs a tag, title or subtitle (opf/icon-dropped). See docs/icons.md.",
-          "examples": ["lucide:compass", "var:organization.logo.icon", "asset:brand-mark"]
+          "$ref": "#/$defs/MarkIcon",
+          "description": "A mark at the top of the heading group, before the tag or title: an icon, an SVG, or the organization's logo ('var:organization.logo.icon'), or a MarkIcon object that also sets its color and size ({ name, color, size }). It has no chip unless the slide's `chip` sets a shape. It is always drawn, so it takes its room from the body. A one-color mark draws in the primary color. It needs a tag, title or subtitle (opf/icon-dropped). See docs/icons.md.",
+          "examples": ["lucide:compass", "var:organization.logo.icon", "asset:brand-mark", { "name": "lucide:compass", "color": "accent2", "size": 64 }]
         },
         "chip": {
           "$ref": "#/$defs/IconChip",
-          "description": "How the slide's mark (`icon`) is drawn. The mark has no chip by default: `color` and `size` here color and size the glyph alone (`size` is its height in reference pixels, 48 by default). With a `shape`, a one-color mark draws on that chip, and the fields left out come from design.chip, field by field. It is not a default for the slide's other icons (that is design.chip). A multicolor mark draws without a chip. Needs `icon`.",
-          "examples": [{ "shape": "ellipse", "fill": "light2" }, { "shape": "none", "size": 64 }]
+          "description": "The chip of the slide's mark (`icon`). The mark has no chip by default; with a `shape`, a one-color mark draws on that chip, and the fields left out come from design.chip, field by field. The mark's own `icon.color` and `icon.size` win over this chip's `color` and `size`. It is not a default for the slide's other icons (that is design.chip). A multicolor mark draws without a chip. Needs `icon`.",
+          "examples": [{ "shape": "ellipse", "fill": "light2" }]
         },
         "text": {
           "oneOf": [
@@ -6646,17 +6639,61 @@
         "color": {
           "$ref": "#/$defs/ColorRef",
           "description": "The glyph's color, drawn as written. A multicolor icon keeps its own colors."
+        },
+        "size": {
+          "type": "number",
+          "minimum": 8,
+          "maximum": 400,
+          "description": "How large the icon is drawn, in reference pixels at a 720-pixel short edge: the side of its chip, or the glyph's height where it has no chip.",
+          "examples": [48, 72]
         }
       },
-      "examples": [{ "name": "lucide:shield-check", "color": "accent2" }]
+      "examples": [{ "name": "lucide:shield-check", "color": "accent2" }, { "name": "lucide:compass", "color": "accent2", "size": 64 }]
     },
     "ShapeIcon": {
       "description": "The icon of a shape block or an overlay shape (OPF 0.38): an IconReference, or { name, color }. The shape's fill is its ground, so it has no chip. `color` is the glyph's color; default: the shape's text color (the style's, or the slide's text or background color where that does not read on the fill).",
       "anyOf": [
         { "$ref": "#/$defs/IconReference" },
-        { "$ref": "#/$defs/IconStyle" }
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name"],
+          "properties": {
+            "name": { "$ref": "#/$defs/IconStyle/properties/name" },
+            "color": { "$ref": "#/$defs/IconStyle/properties/color" }
+          }
+        }
       ],
       "examples": ["lucide:clock", { "name": "lucide:shield-check", "color": "accent2" }]
+    },
+    "MarkReference": {
+      "description": "The name of a slide's mark: an IconReference, or an organization's SVG logo, its onLight or onDark file chosen for the slide's background ('var:organization.logo.icon', 'var:organization.<id>.logo.icon').",
+      "anyOf": [
+        { "$ref": "#/$defs/IconReference" },
+        {
+          "type": "string",
+          "pattern": "^var:organization(\\.[A-Za-z0-9_-]+)?\\.logo(\\.(full|stacked|icon|wordmark))?$",
+          "description": "An organization's SVG logo, its onLight or onDark file chosen for the slide's background: 'var:organization.logo.icon', 'var:organization.<id>.logo.icon'."
+        }
+      ],
+      "examples": ["lucide:compass", "var:organization.logo.icon"]
+    },
+    "MarkIcon": {
+      "description": "A slide's mark (OPF 0.38): a MarkReference, or { name, color, size }. `color` is the glyph's color (default: the primary where it reads 3:1 on the slide, else the text color); `size` its height in reference pixels, 48 by default, or the side of its chip where the slide's `chip` draws one. Neither is taken from design.chip unless the mark is drawn on a chip.",
+      "anyOf": [
+        { "$ref": "#/$defs/MarkReference" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name"],
+          "properties": {
+            "name": { "$ref": "#/$defs/MarkReference" },
+            "color": { "$ref": "#/$defs/IconStyle/properties/color" },
+            "size": { "$ref": "#/$defs/IconStyle/properties/size" }
+          }
+        }
+      ],
+      "examples": ["lucide:compass", { "name": "lucide:compass", "color": "accent2", "size": 64 }]
     },
     "IconChip": {
       "description": "How an icon's chip is drawn: shape, fill, glyph color and size, or 'none' (the glyph alone). It goes beside `icon` on a list entry or metric, on a list or group for the icons inside, beside a slide's `icon` (its mark), and in design.chip; each field comes from the nearest `chip` on content, then design.chip (itself field by field). 'none' is short for { shape: 'none' }: a nearer chip draws one again only by setting `shape`. A shape's icon has no chip (its `icon.color` colors it).",

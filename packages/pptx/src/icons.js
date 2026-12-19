@@ -200,6 +200,18 @@ export function iconChipLevels(slide, slideIndex, iconPath) {
   return Object.keys(chips).length ? chips : undefined;
 }
 
+/** OPF 0.38: the `icon` at `iconPath` in the authored slide where it is written as an object ({ name, color, ... }), else undefined. */
+export function writtenIcon(slide, slideIndex, iconPath) {
+  const prefix = `slides.${slideIndex}`;
+  if (!iconPath.startsWith(`${prefix}.`)) return undefined;
+  let node = slide;
+  for (const step of iconPath.slice(prefix.length + 1).split('.')) {
+    node = Array.isArray(node) ? node[Number(step)] : node?.[step];
+    if (node === undefined || node === null) return undefined;
+  }
+  return isObject(node) ? structuredClone(node) : undefined;
+}
+
 /** FR-12: the name of the group that holds a shape and its icon's glyph (`OPF shape <path> icon group`). */
 export const shapeIconGroupName = shapePath => `OPF shape ${shapePath} icon group`;
 
