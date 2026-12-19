@@ -1,7 +1,7 @@
 // The layout engine lives in core's `/composition` entry. Every name is a static import, so a core without one fails to
 // load instead of switching a feature (script fonts, right-to-left, patterns, code colors, trend arrows) off.
 import {
-  layoutTable, fitList, fitRichText, composeSlide, emphasisSurface, blockSurfaceLayers, resolveTextStyle, textWidthMeasurer, fitText, styledText, smallCapsParts, SMALL_CAPS_SCALE, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, textColorForFill, chartColorForFill,
+  layoutTable, fitList, fitRichText, composeSlide, emphasisSurface, blockSurfaceLayers, slideChartBackdrop, chartItemBackdrop, resolveTextStyle, textWidthMeasurer, fitText, styledText, smallCapsParts, SMALL_CAPS_SCALE, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, textColorForFill, chartColorForFill,
   resolveColorRef as resolveCoreColorRef, colorTransform, applyColorTransform, stackedText, resolveScriptFonts, paragraphDirection, physicalAlignment, itemAlignment, patternRuns, isolateNumbers,
   metricTrendMark as coreMetricTrendMark, metricSentimentColors, metricPillFill, metricValueColor, metricGaugeDrawing, tokenizeCode, codeLineRuns, codeSyntaxPaletteForRoles, readableSchemeColor, resolveChartData,
   timelineMarkerShapes, timelineTextColor, layoutWatermark, tableHighlightColor, chartHighlightScheme, tableHeaderColor,
@@ -1008,6 +1008,28 @@ function rectanglePath(box) {
 }
 
 // ColorRef -> opaque #RRGGBB plus the AA byte as alpha, as the native srgbClr + alpha.
+// FR-20 (release lead, 2026-12-19): the slide background a chart's text stands on (core ChartSlidePaint), with the colors this preview draws:
+// a gradient's stops and a pattern's two colors over the canvas color, or a picture with its whole-frame overlay (renderBackground).
+function slideChartPaint(bound) {
+  const background = bound.design.background, image = bound.geometry.backgroundImage;
+  if (image) {
+    const overlay = image.overlay;
+    if (!overlay || overlay.edge) return { kind: "picture" };
+    const paint = imagePaint(overlay.color, bound, bound.design.colors.text);
+    return { kind: "picture", overlay: { color: paint.color, opacity: paint.alpha * overlay.opacity } };
+  }
+  const under = bound.design.backgroundColor ?? bound.design.colors.background, opacity = isPlainObject(background) ? background.opacity ?? 1 : 1;
+  if (isPlainObject(background) && background.type === "gradient") {
+    const stops = Array.isArray(background.gradient?.stops) ? background.gradient.stops : [];
+    return { kind: "gradient", stops: stops.map((stop, index) => ({ color: resolveBackgroundColor(stop.color, bound.design, bound.design.colors.background), position: stop.position ?? index / Math.max(1, stops.length - 1) })), opacity, under };
+  }
+  if (isPlainObject(background) && background.type === "pattern") {
+    const marks = patternRuns(background.pattern?.preset) ? [resolveBackgroundColor(background.pattern?.foregroundColor, bound.design, bound.design.colors.text)] : [];
+    return { kind: "pattern", colors: [under, ...marks], opacity, under };
+  }
+  return undefined;
+}
+
 function imagePaint(value, bound, fallback) {
   const hex = resolveColorRef(value, bound, fallback) ?? fallback;
   const raw = normalizeColor(hex, fallback).slice(1);
@@ -1216,7 +1238,15 @@ function renderSlideContent(bound, width, height, options) {
   // on one (item.blockSurface) are colored with core blockSurfaceLayers (a surface on another read over that one), as the PPTX export and the
   // contrast check do; their frameBox is the surface's box, not a card. A surface no item is on is drawn first.
   const blockSurfaces=bound.geometry.blockSurfaces??[];
-  const surfaceBounds=blockSurfaceLayers(bound.design.colorScheme,bound.design.roles,blockSurfaces,bound.design.variables).map(({on})=>on?emphasisBound(bound,on):bound);
+  const surfaceLayers=blockSurfaceLayers(bound.design.colorScheme,bound.design.roles,blockSurfaces,bound.design.variables);
+  const surfaceBounds=surfaceLayers.map(({on})=>on?emphasisBound(bound,on):bound);
+  // FR-20 (owner, 2026-12-19): what a chart on a surface stands on (every color of its gradient, pattern, translucent fill or scrim, or
+  // 'unmeasurable' for a picture), which colorContrast: adjust shades an authored color against (core chartPaletteForFill's backdrop).
+  // FR-20 (release lead, 2026-12-19): a chart on the slide itself stands on every color of the slide background (core slideChartBackdrop):
+  // its text reads on all of them (core chartTextColor) and adjust shades its authored colors against all of them, or keeps them as written on
+  // a picture without a whole-frame scrim, as the PPTX export and the validator do (core chartItemBackdrop).
+  const chartBackdropOf=(item)=>{ const backdrop=chartItemBackdrop(item,item.blockSurface!==undefined?surfaceLayers[item.blockSurface]?.backdrop:undefined,slideChartText); return backdrop===undefined?{}:{chartBackdrop:backdrop,chartTextBackdrop:backdrop}; };
+  const slideChartText=slideChartBackdrop(slideChartPaint(bound));
   let surfacesDrawn=0;
   const drawSurfaces=(upTo)=>{ let drawn=''; for (;surfacesDrawn<=upTo&&surfacesDrawn<blockSurfaces.length;surfacesDrawn++) if (used.has(surfacesDrawn)) drawn+=renderBlockSurface(blockSurfaces[surfacesDrawn],surfaceBounds[surfacesDrawn],bound,width,height,options)+overFrame(blockSurfaces[surfacesDrawn].box); return drawn; };
   const used=new Set(bound.geometry.items.map(item=>item.blockSurface).filter(index=>index!==undefined));
@@ -1239,7 +1269,7 @@ function renderSlideContent(bound, width, height, options) {
     const authored=item.blockSurface!==undefined&&used.has(item.blockSurface)?drawSurfaces(item.blockSurface):'';
     const surface=authored+under+(frame ? tag('rect',{...HIDDEN,x:frame.x,y:frame.y,width:frame.width,height:frame.height,rx:8*Math.min(width,height)/720,fill:bound.design.roles.neutrals.card.hex,stroke:bound.design.roles.neutrals.cardBorder.hex,...traceAttrs(options,item.path)})+overFrame(frame) : '');
     // RR-34: a captioned item draws its media in item.box and its caption band after it (src/annotations.js).
-    const drawn=surface+renderPayload(item, item.box, { ...itemBound, composition: item.composition }, options)+(item.caption?renderCaption(item,{ ...itemBound, composition: item.composition },options,drawHelpers):'');
+    const drawn=surface+renderPayload(item, item.box, { ...itemBound, composition: item.composition, ...chartBackdropOf(item) }, options)+(item.caption?renderCaption(item,{ ...itemBound, composition: item.composition },options,drawHelpers):'');
     // OPF 0.19 (RR-81): with trace, everything an item of a layout template region draws (card, payload, caption) is
     // grouped under data-opf-region, the region's name (ComposedItem.region). Items outside a template are unchanged.
     return options.trace && item.region !== undefined && drawn ? tag('g',{'data-opf-region':item.region},drawn) : drawn;

@@ -5,7 +5,7 @@
 // gradient writes the colors and the text color its preview draws; number format literals are written as Excel literals.
 import assert from 'node:assert/strict';
 import {unzipSync} from 'fflate';
-import {chartColorForFill} from '@openpresentation/opf/composition';
+import {chartColorForBackdrop, chartColorForFill, slideChartBackdrop} from '@openpresentation/opf/composition';
 import {toPptx, fromPptx} from '../dist/index.js';
 
 const decoder = new TextDecoder();
@@ -221,6 +221,44 @@ const hex = color => color.slice(1).toUpperCase();
   }
   assert.deepEqual(scaleOf((await exportDeck(deckOf({type: 'combo', data: orders, lineSeries: ['Returns']}))).chart)[0], [0, 200000, 50000]);
   checks += 3;
+}
+
+// FR-20 (owner, 2026-12-19): on a gradient surface adjust writes each authored color at 3:1 against every stop, the colors the preview
+// draws (core chartPaletteForFill with the surface's backdrop); on a picture without a whole-frame scrim it writes them as written.
+{
+  const stops = ['#F8F5EF', '#29343C'];
+  const surfaceDeck = (surface, colorContrast) => ({design: {variant: 'light1'}, slides: [{title: 'Chart', blocks: [{surface: {...surface, padding: 24}, chart: {type: 'column', data: {columns: ['Month', 'Shop', 'Web'], rows: [['Jan', 42, 31], ['Feb', 47, 36]]}, dataLabels: false, colors: ['#FDE68A', '#FBCFE8'], ...(colorContrast ? {colorContrast} : {})}}]}]});
+  const gradient = {fill: {gradient: {type: 'linear', angle: 0, stops: [{color: stops[0], position: 0}, {color: stops[1], position: 1}]}}};
+  const shaded = seriesOf((await exportDeck(surfaceDeck(gradient, 'adjust'))).chart).map(seriesFill);
+  assert.deepEqual(shaded, [chartColorForBackdrop(stops, '#FDE68A'), chartColorForBackdrop(stops, '#FBCFE8')].map(hex), 'adjust writes the shade that holds on every stop');
+  const picture = {image: {src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', alt: 'A picture'}};
+  assert.deepEqual(seriesOf((await exportDeck(surfaceDeck(picture, 'adjust'))).chart).map(seriesFill), ['FDE68A', 'FBCFE8'], 'adjust writes the colors as written on a picture');
+  checks += 2;
+}
+
+// FR-20 (release lead, 2026-12-19): a chart on a slide gradient writes its text in the color the preview draws, one that reads on every
+// stop (core chartTextColor): white on a dark gradient under a light variant, not the dark text chosen for the variant's light background.
+{
+  const document = {design: {variant: 'light1', background: {type: 'gradient', gradient: {angle: 0, stops: [{color: '#1F2933', position: 0}, {color: '#46525E', position: 1}]}}}, slides: [{title: 'Chart', chart: {type: 'column', legend: 'bottom', data: {columns: ['Month', 'Shop', 'Web'], rows: [['Jan', 42, 31], ['Feb', 47, 36]]}}}]};
+  const {chart} = await exportDeck(document);
+  const textFills = [...chart.matchAll(/<c:txPr>[\s\S]*?<a:solidFill>([\s\S]*?)<\/a:solidFill>/g)].map(match => match[1]);
+  assert.ok(textFills.length > 0, 'the chart writes its text color');
+  assert.deepEqual([...new Set(textFills)], ['<a:srgbClr val="FFFFFF"/>'], 'the chart text reads on every stop');
+  checks += 2;
+}
+
+// FR-20 (schema review H1/M2): a chart directly on the slide: adjust writes the shade that holds on every color of the slide gradient, and
+// the colors as written on a slide picture without a whole-frame overlay, as the preview draws them.
+{
+  const stops = ['#F8F5EF', '#29343C'];
+  const onSlide = (background) => ({design: {variant: 'light1', background}, slides: [{title: 'Chart', chart: {type: 'column', data: {columns: ['Month', 'Shop', 'Web'], rows: [['Jan', 42, 31], ['Feb', 47, 36]]}, dataLabels: false, colors: ['#FDE68A', '#FBCFE8'], colorContrast: 'adjust'}}]});
+  const backdrop = slideChartBackdrop({kind: 'gradient', stops: stops.map((color, position) => ({color, position}))});
+  const shaded = seriesOf((await exportDeck(onSlide({type: 'gradient', gradient: {angle: 0, stops: stops.map((color, position) => ({color, position}))}}))).chart).map(seriesFill);
+  assert.deepEqual(shaded, ['#FDE68A', '#FBCFE8'].map(color => hex(chartColorForBackdrop(backdrop, color))), 'adjust writes what the preview draws on the slide gradient');
+  assert.deepEqual(shaded, ['FDE68A', 'FBCFE8'], 'no shade holds from light to dark: the two series stay as written and apart');
+  const picture = {type: 'image', src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', fit: 'cover'};
+  assert.deepEqual(seriesOf((await exportDeck(onSlide(picture))).chart).map(seriesFill), ['FDE68A', 'FBCFE8'], 'adjust writes the colors as written on a slide picture');
+  checks += 2;
 }
 
 console.log(`fr-20 chart colors: ${checks} checks passed`);

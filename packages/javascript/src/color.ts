@@ -1098,6 +1098,127 @@ export function chartColorForFill(fill: string, preferred: string): string {
   return textColorForFill(fill, preferred);
 }
 
+/**
+ * FR-20 (owner, 2026-12-19): what a chart stands on, as the engines shade an authored color against it under `colorContrast: adjust`:
+ * every opaque color of the backdrop (each stop of a gradient, both colors of a pattern, a translucent fill blended over what is behind
+ * it, a picture's whole-frame scrim over white and over black: core blockSurfaceLayers' `backdrop`), or `unmeasurable` when it cannot
+ * be known (a picture without a whole-frame scrim). Undefined (the default) is the one fill the chart is drawn on.
+ */
+export type ChartBackdrop = readonly string[] | 'unmeasurable';
+
+/** FR-20: whether a chart's backdrop is more than its fill: a backdrop of other colors, or one that cannot be measured. */
+export function chartBackdropVaries(fill: string, backdrop: ChartBackdrop | undefined): boolean {
+  if (backdrop === undefined) return false;
+  if (backdrop === 'unmeasurable') return true;
+  const own = normalizeHexColor(fill);
+  return backdrop.some(color => normalizeHexColor(color) !== own);
+}
+
+/**
+ * FR-20 (release lead, 2026-12-19): the slide background a chart stands on directly (no card, emphasis or block surface), with its colors
+ * resolved as the engine draws them: a gradient's stops (`opacity` over `under`, the canvas color it is drawn on), a pattern's two colors, or
+ * a picture with its overlay (core SlideComposition.backgroundImage.overlay, the color resolved).
+ */
+export type ChartSlidePaint =
+  | { kind: 'gradient'; stops: readonly { color: string; position?: number }[]; opacity?: number; under?: string }
+  | { kind: 'pattern'; colors: readonly string[]; opacity?: number; under?: string }
+  | { kind: 'picture'; overlay?: { color: string; opacity: number; edge?: unknown } };
+
+/** Steps sampled between two neighboring gradient stops: a blend can be darker than both ends (red to green), so the stops alone are not enough. */
+const CHART_GRADIENT_STEPS = 8;
+
+/**
+ * FR-20 (release lead, 2026-12-19): the {@link ChartBackdrop} of a chart that stands on the slide background: every color of a gradient
+ * (each stop and the blends between neighbors), both colors of a pattern, a picture's whole-frame overlay over white and over black (the
+ * worst cases of the picture under it); `unmeasurable` for a picture without a whole-frame overlay; undefined for one color (a solid
+ * background, or none).
+ */
+export function slideChartBackdrop(paint: ChartSlidePaint | undefined): ChartBackdrop | undefined {
+  if (!paint) return undefined;
+  const unique = (colors: readonly string[]) => [...new Set(colors.map(color => (normalizeHexColor(color) ?? color).toUpperCase()))];
+  if (paint.kind === 'picture') {
+    const overlay = paint.overlay;
+    if (!overlay || overlay.edge !== undefined) return 'unmeasurable';
+    const own = normalizeHexColor(overlay.color);
+    if (!own) return 'unmeasurable';
+    const alpha = (own.length === 9 ? Number.parseInt(own.slice(7), 16) / 255 : 1) * Math.max(0, Math.min(1, overlay.opacity));
+    const scrim = own.slice(0, 7);
+    return alpha >= 1 ? [scrim.toUpperCase()] : unique([overColor(scrim, '#FFFFFF', alpha), overColor(scrim, '#000000', alpha)]);
+  }
+  const opacity = typeof paint.opacity === 'number' ? Math.max(0, Math.min(1, paint.opacity)) : 1;
+  const over = (color: string) => (paint.under && opacity < 1 ? overColor(color, paint.under, opacity) : normalizeHexColor(color) ?? color);
+  if (paint.kind === 'pattern') return paint.colors.length ? unique(paint.colors.map(over)) : undefined;
+  const stops = paint.stops
+    .map((stop, index) => ({ color: over(stop.color), position: typeof stop.position === 'number' ? stop.position : index / Math.max(1, paint.stops.length - 1) }))
+    .sort((a, b) => a.position - b.position);
+  if (!stops.length) return undefined;
+  const colors: string[] = [stops[0]!.color];
+  for (let index = 1; index < stops.length; index++) {
+    const from = opaqueChannels(stops[index - 1]!.color), to = stops[index]!.color;
+    for (let step = 1; step < CHART_GRADIENT_STEPS && from && opaqueChannels(to); step++) colors.push(mixChannels(from, opaqueChannels(to)!, step / CHART_GRADIENT_STEPS));
+    colors.push(to);
+  }
+  return unique(colors);
+}
+
+/**
+ * FR-20 (release lead, 2026-12-19, schema review H1/M2): what a chart stands on, for its marks under `colorContrast: adjust`
+ * ({@link chartPaletteForFill}'s `backdrop`) and for its text ({@link chartTextColor}); the preview, the PPTX export and the validator
+ * all decide it here. A chart on a block, group or region surface stands on that surface (`surface`, core blockSurfaceLayers' backdrop);
+ * one in a card or on the emphasis surface on that one fill (undefined); any other on the slide background (`slide`,
+ * {@link slideChartBackdrop}).
+ */
+export function chartItemBackdrop(item: { blockSurface?: number; emphasis?: unknown; frameBox?: unknown }, surface: ChartBackdrop | undefined, slide: ChartBackdrop | undefined): ChartBackdrop | undefined {
+  if (item.blockSurface !== undefined && surface !== undefined) return surface;
+  if (item.emphasis || (item.frameBox && item.blockSurface === undefined)) return undefined;
+  return slide;
+}
+
+/**
+ * FR-20 (release lead, 2026-12-19): the color of a chart's text (axis labels and titles, legend, data labels outside their marks, a small
+ * chart's value labels) on what the chart stands on; the preview, the PPTX export and opf/text-contrast all call it. On one color (`backdrop`
+ * undefined, or only `fill`) it is {@link textColorForFill}. On several (a gradient, a pattern, a translucent fill, a picture's whole-frame
+ * overlay: {@link ChartBackdrop}) it follows {@link blockSurfaceColors}: the first of `preferred`, the `fallback` colors, black and white
+ * whose text reaches 4.5:1 on every one of them, else the one whose weakest contrast is highest. On a backdrop that cannot be measured (a
+ * picture without a whole-frame overlay) it is the choice for `fill`, as before.
+ */
+export function chartTextColor(fill: string, backdrop: ChartBackdrop | undefined, preferred: string, fallback?: string | readonly (string | undefined)[]): string {
+  if (backdrop === undefined || backdrop === 'unmeasurable' || !chartBackdropVaries(fill, backdrop) || luminance(preferred) === undefined) return textColorForFill(fill, preferred, fallback);
+  const colors = backdrop.filter(color => luminance(color) !== undefined);
+  if (!colors.length) return textColorForFill(fill, preferred, fallback);
+  const candidates = [preferred, ...(typeof fallback === 'string' ? [fallback] : fallback ?? []).filter((color): color is string => color !== undefined && luminance(color) !== undefined), '#000000', '#FFFFFF'];
+  let best: { color: string; low: number } | undefined;
+  for (const color of candidates) {
+    const low = Math.min(...colors.map(on => colorContrast(color, on) ?? 0));
+    if (low >= 4.5) return color;
+    if (!best || low > best.low) best = { color, low };
+  }
+  return best!.color;
+}
+
+/**
+ * FR-20 (owner, 2026-12-19): an authored chart color under `colorContrast: adjust` on a backdrop of several colors: `preferred` when it
+ * has 3:1 against every one of them, else it mixed towards black or towards white in 1/255 steps, the first step that reaches 3:1 against
+ * every color (the direction that gets there; higher weakest contrast breaks a tie). When no shade reaches 3:1 on all of them (a
+ * backdrop that runs from light to dark), `preferred` as written (release lead, 2026-12-19): series a reader can tell apart matter more
+ * than a shade towards black or white that still fails, and the validator reports it. With one backdrop color it is {@link chartColorForFill}. A translucent or unresolved color, or a backdrop with no opaque color, returns `preferred`.
+ */
+export function chartColorForBackdrop(backdrop: readonly string[], preferred: string): string {
+  const colors = backdrop.flatMap(color => { const hex = normalizeHexColor(color); return hex && colorContrast(hex, hex) !== undefined ? [hex] : []; });
+  const channels = opaqueChannels(preferred);
+  if (!colors.length || !channels) return preferred;
+  const weakest = (color: string) => Math.min(...colors.map(on => colorContrast(color, on) ?? 0));
+  if (weakest(preferred) >= 3) return preferred;
+  for (let step = 1; step <= 255; step++) {
+    const top = [0, 255].map(target => {
+      const color = `#${channels.map(channel => Math.round(channel + (target - channel) * step / 255).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
+      return { color, contrast: weakest(color) };
+    }).sort((a, b) => b.contrast - a.contrast)[0]!;
+    if (top.contrast >= 3) return top.color;
+  }
+  return preferred;
+}
+
 // --------------------------------------------------------------- chart palettes
 
 /** Smallest CIE L* step kept between neighboring series (a printed or grayscale chart tells them apart by lightness alone). */
@@ -1208,6 +1329,13 @@ export interface ChartPaletteOptions {
    * color is drawn lighter or darker until it reaches 3:1 (`colorContrast: adjust`, OPF 0.37's behavior). Needs `legible`.
    */
   asWritten?: boolean;
+  /**
+   * FR-20 (owner, 2026-12-19): every color the chart stands on ({@link ChartBackdrop}) when it is more than `fill` (a gradient, pattern,
+   * translucent or picture surface). Under `colorContrast: adjust` an authored color is then shaded to 3:1 against every one of those
+   * colors ({@link chartColorForBackdrop}) and kept there, or drawn as written when the backdrop is `unmeasurable`; the series from the
+   * scheme are placed around it against `fill`. Needs `legible`. A backdrop of `fill` alone changes nothing.
+   */
+  backdrop?: ChartBackdrop;
 }
 
 /** Series colors for a chart drawn on `fill`: the palette in order, each color adjusted for contrast
@@ -1252,16 +1380,30 @@ export function chartPaletteForFill(fill: string, palette: readonly string[], op
   const floorOf = (index: number) => legibleAt(index) ? CHART_DARK_SERIES_MIN_CONTRAST : 3;
   // FR-20: an authored color is kept as written (colorContrast: as-written).
   const writtenAt = (index: number) => options.asWritten === true && options.legible !== undefined && options.legible[index] !== true;
+  // FR-20 (owner, 2026-12-19): under adjust, on a backdrop of several colors an authored color is shaded against every one of them and kept;
+  // on a backdrop that cannot be measured (a picture) it is drawn as written.
+  const varied = chartBackdropVaries(fill, options.backdrop);
+  const shadedAt = (index: number) => varied && options.asWritten !== true && options.legible !== undefined && options.legible[index] !== true;
+  const shade = (color: string) => options.backdrop === 'unmeasurable' || options.backdrop === undefined ? color : chartColorForBackdrop(options.backdrop, color);
   // Series 1 is lifted first and kept; the other series are placed around it.
   if (legibleAt(0)) palette = [legible(normalizeHexColor(palette[0])!, surface, CHART_DARK_SERIES_MIN_CONTRAST), ...palette.slice(1)];
   // LH-55: series 2 keeps a lightness step of 20 from series 1 when both are the scheme's, so the first two series never read as one blue.
   const leadPair = legibleAt(0) && legibleAt(1);
   const isLeadPair = (a: number, b: number) => leadPair && Math.min(a, b) === 0 && Math.max(a, b) === 1;
   const preferredLab = palette.map(color => { const channels = opaqueChannels(color); return channels ? labOf(channels) : undefined; });
-  const adjusted = palette.map((color, index) => writtenAt(index) ? color : legibleAt(index) ? legible(normalizeHexColor(color)!, surface, CHART_DARK_SERIES_MIN_CONTRAST) : chartColorForFill(fill, color));
+  // FR-20 (fable recheck F1): the shades never draw two series closer together than they were written (CIE76 under the smaller of
+  // CHART_SERIES_MIN_DIFFERENCE and the written difference); if they would, every authored color of the chart is drawn as written.
+  const shadedColors = palette.map((color, index) => shadedAt(index) ? shade(color) : color);
+  const collapsed = palette.some((_, a) => shadedAt(a) && palette.some((_, b) => {
+    if (b <= a || !shadedAt(b)) return false;
+    const writtenA = preferredLab[a], writtenB = preferredLab[b], shadeA = opaqueChannels(shadedColors[a]!), shadeB = opaqueChannels(shadedColors[b]!);
+    return writtenA !== undefined && writtenB !== undefined && shadeA !== undefined && shadeB !== undefined
+      && labDifference(labOf(shadeA), labOf(shadeB)) < Math.min(CHART_SERIES_MIN_DIFFERENCE, labDifference(writtenA, writtenB)) - 1e-9;
+  }));
+  const adjusted = palette.map((color, index) => writtenAt(index) ? color : shadedAt(index) ? (collapsed ? color : shadedColors[index]!) : legibleAt(index) ? legible(normalizeHexColor(color)!, surface, CHART_DARK_SERIES_MIN_CONTRAST) : chartColorForFill(fill, color));
   const adjustedLab = adjusted.map(color => { const channels = opaqueChannels(color); return channels ? labOf(channels) : undefined; });
   // Colors the surface keeps stay put; only the ones it moves are placed again (and series 2 when it sits too close to series 1).
-  const kept = palette.map((color, index) => opaqueFill && preferredLab[index] !== undefined && adjusted[index] === color
+  const kept = palette.map((color, index) => opaqueFill && preferredLab[index] !== undefined && (adjusted[index] === color || shadedAt(index))
     && !(index === 1 && leadPair && Math.abs(adjustedLab[0]![0] - adjustedLab[1]![0]) < CHART_LEAD_LIGHTNESS_STEP));
   const placed: (string | undefined)[] = palette.map((_, index) => kept[index] || !opaqueFill || !preferredLab[index] ? adjusted[index] : undefined);
   const placedLab: (Lab | undefined)[] = placed.map(color => { const channels = color === undefined ? undefined : opaqueChannels(color); return channels ? labOf(channels) : undefined; });
@@ -1456,7 +1598,7 @@ export function softenChartPalette(fill: string, palette: readonly string[], opt
  * drawn at full strength: the PPTX export writes a softened scheme accent as `<a:schemeClr val="accentN"><a:lumMod/><a:lumOff/></a:schemeClr>`.
  */
 export function chartSoftColors(fill: string, palette: readonly string[], options: ChartPaletteOptions = {}): (ChartSoftColor | undefined)[] {
-  const placed = chartPaletteForFill(fill, palette, { legible: options.legible, ...(options.asWritten ? { asWritten: true } : {}) });
+  const placed = chartPaletteForFill(fill, palette, { legible: options.legible, ...(options.asWritten ? { asWritten: true } : {}), ...(options.backdrop !== undefined ? { backdrop: options.backdrop } : {}) });
   const dark = colorContrast(fill, fill) !== undefined && isDarkColor(fill);
   const legibleAt = (index: number) => dark && options.legible?.[index] === true && opaqueChannels(palette[index]!) !== undefined;
   return softTransforms(fill, placed, { legible: options.legible, floor: index => legibleAt(index) ? CHART_DARK_SERIES_MIN_CONTRAST : 3, lead: legibleAt(0) && legibleAt(1) });
@@ -1569,13 +1711,14 @@ export function chartColorsAsWritten(chart: unknown): boolean {
 
 /**
  * FR-20: a chart's authored highlight colors, resolved like `chart.colors` entries (#RRGGBB; undefined for one that is absent or does not
- * resolve), and whether the accent is adjusted to 3:1 (`colorContrast: adjust`). Pass the result to {@link chartHighlightColors}.
+ * resolve), and whether the accent is adjusted to 3:1 (`colorContrast: adjust`). Pass the result to {@link chartHighlightColors}. FR-20: `backdrop`
+ * (see {@link ChartPaletteOptions.backdrop}) is what the adjusted accent is shaded against when the chart stands on more than its fill.
  */
-export function chartHighlightAuthored(chart: unknown, colorScheme: Record<string, unknown> = {}, context: ChartColorContext = {}): { color?: string; mutedColor?: string; adjust: boolean } {
+export function chartHighlightAuthored(chart: unknown, colorScheme: Record<string, unknown> = {}, context: ChartColorContext = {}, backdrop?: ChartBackdrop): { color?: string; mutedColor?: string; adjust: boolean; backdrop?: ChartBackdrop } {
   const highlight = chart !== null && typeof chart === 'object' ? (chart as { highlight?: unknown }).highlight : undefined;
   const record = highlight !== null && typeof highlight === 'object' && !Array.isArray(highlight) ? highlight as { color?: unknown; mutedColor?: unknown } : {};
   const [color, mutedColor] = resolveChartColors([record.color ?? null, record.mutedColor ?? null], colorScheme, context);
-  return { ...(color ? { color } : {}), ...(mutedColor ? { mutedColor } : {}), adjust: !chartColorsAsWritten(chart) };
+  return { ...(color ? { color } : {}), ...(mutedColor ? { mutedColor } : {}), adjust: !chartColorsAsWritten(chart), ...(backdrop !== undefined ? { backdrop } : {}) };
 }
 
 /**
@@ -1733,13 +1876,20 @@ function chartContextFloor(from: readonly number[], to: readonly number[], fill:
  *
  * FR-20: `authored` carries the resolved `highlight.color` and `highlight.mutedColor` (#RRGGBB, or #RRGGBBAA with alpha, which is kept as
  * a `chart.colors` entry keeps it). An authored accent is returned as written unless `adjust` (the chart's `colorContrast: adjust`) asks
- * for 3:1, and a translucent one is never shaded; an authored muted color is always returned as written.
+ * for 3:1, and a translucent one is never shaded; an authored muted color is always returned as written. Under `adjust`, `authored.backdrop`
+ * (when it is more than `surface`) is what the accent is shaded against ({@link chartColorForBackdrop}), or it is kept as written when the
+ * backdrop cannot be measured.
  */
-export function chartHighlightColors(surface: string, primary: string, text: string, authored: { color?: string; mutedColor?: string; adjust?: boolean } = {}): { accent: string; muted: string } {
+export function chartHighlightColors(surface: string, primary: string, text: string, authored: { color?: string; mutedColor?: string; adjust?: boolean; backdrop?: ChartBackdrop } = {}): { accent: string; muted: string } {
   const fill = normalizeHexColor(surface) ?? '#FFFFFF';
   const asWritten = (value: unknown) => (typeof value === 'string' && /^#[0-9a-f]{8}$/i.test(value.trim()) ? value.trim().toUpperCase() : normalizeHexColor(value));
   const written = asWritten(authored.color);
-  const accent = written && (!authored.adjust || written.length === 9) ? written : chartColorForFill(fill, written ?? normalizeHexColor(primary) ?? '#000000');
+  // FR-20 (owner, 2026-12-19): an adjusted authored accent on a backdrop of several colors is shaded against every one of them, and drawn
+  // as written on a backdrop that cannot be measured (a picture).
+  const varied = written !== undefined && authored.adjust === true && chartBackdropVaries(fill, authored.backdrop);
+  const accent = written && (!authored.adjust || written.length === 9) ? written
+    : varied ? (authored.backdrop === 'unmeasurable' ? written! : chartColorForBackdrop(authored.backdrop as readonly string[], written!))
+    : chartColorForFill(fill, written ?? normalizeHexColor(primary) ?? '#000000');
   const mutedWritten = asWritten(authored.mutedColor);
   if (mutedWritten) return { accent, muted: mutedWritten };
   const ink = normalizeHexColor(text) ?? textColorForFill(fill, '#000000');
