@@ -59,6 +59,7 @@ export const DOC_SLUGS: readonly string[] = [
 	"content-item-design-overrides",
 	"design-resolution",
 	"dynamic-composition",
+	"placement",
 	"layout-templates",
 	"slide-sizes",
 	"slide-design-principles",

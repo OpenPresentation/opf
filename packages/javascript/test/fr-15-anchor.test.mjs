@@ -281,7 +281,7 @@ test('anchor places a shape block in its cell, both directions (x end, y bottom)
 });
 
 test('an anchor on a shape block whose box fills its cell is reported (anchor-ignored), naming the block and pointing to verticalAlign', () => {
-  const findings = validate({ slides: [{ title: 'Fills', composition: { mode: 'row' }, blocks: [{ id: 'banner', shape: 'rect', text: 'a', anchor: { y: 'stretch' } }, { text: 'b' }] }] }).findings
+  const findings = validate({ slides: [{ title: 'Fills', composition: { mode: 'row' }, blocks: [{ id: 'banner', shape: 'rect', aspectRatio: 3, text: 'a', anchor: { x: 'end' } }, { text: 'b' }] }] }).findings
     .filter((finding) => finding.ruleId === 'opf/anchor-ignored');
   assert.deepEqual(findings.map((finding) => finding.path), ['/slides/0/blocks/0/anchor']);
   assert.match(findings[0].message, /the shape "banner"/);
