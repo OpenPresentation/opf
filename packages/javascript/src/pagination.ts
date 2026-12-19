@@ -691,8 +691,9 @@ function paginateSlides(input: unknown, options: PresentationPaginationOptions, 
     presentation.slides.forEach((slide: Record<string,any>, index: number) => {
       const context = resolveSlideContext(presentation,index,{slideNumber:output.length+1,slideCount,date:options.date,...(options.catalogs?{catalogs:options.catalogs}:{}),...(options.strictReferences?{strictReferences:true}:{})});
       for (const diagnostic of context.diagnostics) {
-        // An unresolved reference falls back (automatic composition, or the engine default record) and is reported once per path.
-        const key = `${diagnostic.code}:${diagnostic.path}`;
+        // An unresolved reference falls back (automatic composition, or the engine default record) and is reported once per path; an
+        // ignored named color once per path and name (a record's ignored named colors share its path).
+        const key = `${diagnostic.code}:${diagnostic.path}:${'name' in diagnostic ? diagnostic.name : ''}`;
         if (!reported.has(key)) { reported.add(key); options.onDiagnostic?.(diagnostic); }
       }
       if (output.length>=maxSlides) throw new OPFPaginationError(`Pagination needs more than ${maxSlides} slides. No partial result was returned.`);
