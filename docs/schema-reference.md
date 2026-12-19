@@ -250,7 +250,7 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: Color palette used by the design system. Every slot and role is a hex color ('#RGB', '#RRGGBB' or '#RRGGBBAA'); a color-scheme name or a 'var:<id>' reference is not valid here, because those resolve through the scheme. The five named colors (good, bad, neutral, highlight, muted) are the exception: each is a hex color or the name of a slot or role (NamedColorValue). The slot fields (accent1-accent6, dark1, dark2, light1, light2, hyperlink, followedHyperlink) mirror color-scheme.schema.json (ht...
+- Purpose: Color palette used by the design system, in three groups that may be mixed: - OOXML slots (accent1-accent6, dark1, dark2, light1, light2, hyperlink, followedHyperlink) - the 12-slot PowerPoint theme model that round-trips directly to OOXML. Use these for full control over the palette as PowerPoint sees it. They mirror color-scheme.schema.json (https://openpresentation.org/schema/opf-color-scheme/v1), so library records and inline OPF overrides are interchangeable on those fields. - Abstract r...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
@@ -274,19 +274,37 @@ _No named properties._
 | `background` | no | `ref:HexColor` | Abstract role: default slide background color (hex), used when the design names no single-color background (and for gradient and picture backgrounds). Overrides light1 as that default. |
 | `surface` | no | `ref:HexColor` | Abstract role: color for elevated surfaces such as cards and panels (hex). Overrides the default of light2 (dark2 on a dark slide). |
 | `text` | no | `ref:HexColor` | Abstract role: primary body text color (hex). Overrides dark1 on a light slide only; a dark slide always uses light1. |
-| `textSecondary` | no | `ref:HexColor` | Abstract role: secondary or muted text color used for captions and supporting copy (hex). Overrides the default of dark2 (light2 on a dark slide). |
-| `good` | no | `ref:NamedColorValue` | Named color for good news (a gain, a target met): a hex color, or the slot or role it takes. Default: accent5. |
-| `bad` | no | `ref:NamedColorValue` | Named color for bad news (a loss, a missed target, a risk): a hex color, or the slot or role it takes. Default: accent4. |
-| `neutral` | no | `ref:NamedColorValue` | Named color for news that is neither good nor bad (no change, on plan): a hex color, or the slot or role it takes. Default: accent6. |
-| `highlight` | no | `ref:NamedColorValue` | Named color for the one thing to look at (a highlighted bar, a callout): a hex color, or the slot or role it takes. Default: accent1. |
-| `muted` | no | `ref:NamedColorValue` | Named color for context that steps back (the bars around a highlight): a hex color, or the slot or role it takes. Default: color-map aware, the slide background mixed 30% of the way towards the text color (tx1), so a... |
+| `textSecondary` | no | `ref:HexColor` | Abstract role: the secondary text color, for captions and supporting copy (hex); it is text, so it keeps text contrast. Overrides the default of dark2 (light2 on a dark slide). Not the named color muted, which is a fa... |
+| `good` | no | `ref:NamedColorValue` | Named color for good news (a gain, a target met): a hex color, or the slot or role it takes. A positive metric sentiment draws in it. Default: the engine's green, the color a positive metric trend draws: #15803D on a... |
+| `bad` | no | `ref:NamedColorValue` | Named color for bad news (a loss, a missed target, a risk): a hex color, or the slot or role it takes. A negative metric sentiment draws in it. Default: the engine's red, the color a negative metric trend draws: #B91C... |
+| `neutral` | no | `ref:NamedColorValue` | Named color for a value that is neither good nor bad, such as an unchanged metric or a baseline series: a hex color, or the slot or role it takes. Default: textSecondary, the secondary text color, which is legible as... |
+| `highlight` | no | `ref:NamedColorValue` | Named color for the one thing to look at (a callout, a word to stress): a hex color, or the slot or role it takes. Default: primary, the slide's primary color (accent1 unless the slide's variant reorders the accents).... |
+| `muted` | no | `ref:NamedColorValue` | Named color for context that steps back, as a fill (the bars around a highlighted one, a quiet band): a hex color, or the slot or role it takes. Default: a gray made from the slide, light on a light slide and dim on a... |
 
 
 ### NamedColorValue
 
-- Type: `anyOf:ref:HexColor / enum:accent1 | accent2 | accent3 | accent4 | accent5 | accent6 | dark1 | dark2 | light1 | light2 | hyperlink | followedHyperlink | primary | secondary | accent | background | surface | surfaceAlt | text | textSecondary`
+- Type: `anyOf:ref:HexColor / ref:SlotOrRoleName`
 - Required fields: none
-- Purpose: The value of a named color (ColorScheme.good, bad, neutral, highlight, muted): a hex color, or the name of a color-scheme slot or role it takes. A slot or role resolves through the same scheme and color map as a ColorRef that names it; another named color and a 'var:' reference are not allowed.
+- Purpose: The value of a named color (ColorScheme.good, bad, neutral, highlight, muted): a hex color, or the name of a color-scheme slot or role it takes (SlotOrRoleName). A slot or role resolves through the same scheme and color map as a ColorRef that names it; another named color and a 'var:' reference are not allowed, so a named color resolves in one step.
+
+_No named properties._
+
+
+### SlotOrRoleName
+
+- Type: `enum:accent1 | accent2 | accent3 | accent4 | accent5 | accent6 | dark1 | dark2 | light1 | light2 | hyperlink | followedHyperlink | primary | secondary | accent | background | surface | surfaceAlt | text | textSecondary`
+- Required fields: none
+- Purpose: A color of the effective color scheme by its place: an OOXML slot (accent1-accent6, dark1, dark2, light1, light2, hyperlink, followedHyperlink) or an abstract role (primary, secondary, accent, background, surface, surfaceAlt, text, textSecondary). ColorRef, NamedColorValue and SchemeColorName take these names.
+
+_No named properties._
+
+
+### NamedColorName
+
+- Type: `enum:good | bad | neutral | highlight | muted`
+- Required fields: none
+- Purpose: One of the color scheme's five named colors, which say what a color means (ColorScheme.good, bad, neutral, highlight and muted). A named color is never all hex digits, so it cannot be read as a hex color written without '#' ('bad' is the name, never #BBAADD); a name added later must keep that.
 
 _No named properties._
 
@@ -373,9 +391,9 @@ _No named properties._
 
 ### ColorRef
 
-- Type: `anyOf:ref:HexColor / enum:accent1 | accent2 | accent3 | accent4 | accent5 | accent6 | dark1 | dark2 | light1 | light2 | hyperlink | followedHyperlink | primary | secondary | accent | background | surface | surfaceAlt | text | textSecondary | good | bad | neutral | highlight | muted / string / ref:ColorTransform`
+- Type: `anyOf:ref:HexColor / ref:SlotOrRoleName / ref:NamedColorName / string / ref:ColorTransform`
 - Required fields: none
-- Purpose: A color value or reference, enforced on shape fills and strokes, image strokes, styled table cell fill and text colors, cell border colors, solid background colors, gradient stop colors and pattern foreground and background colors. Four forms: - Literal hex: '#RGB', '#RRGGBB', or '#RRGGBBAA'. - Color-scheme name, resolved through the effective color scheme after design resolution: an OOXML slot ('accent1'-'accent6', 'dark1', 'dark2', 'light1', 'light2', 'hyperlink', 'followedHyperlink') or an...
+- Purpose: A color value or reference, enforced on shape fills and strokes, image strokes, styled table cell fill and text colors, cell border colors, solid background colors, gradient stop colors and pattern foreground and background colors. Five forms: - Literal hex: '#RGB', '#RRGGBB', or '#RRGGBBAA'. A hex color always starts with '#'. - Slot or role name (SlotOrRoleName), resolved through the effective color scheme after design resolution: an OOXML slot ('accent1'-'accent6', 'dark1', 'dark2', 'light...
 
 _No named properties._
 
@@ -1313,7 +1331,7 @@ _No named properties._
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
 | `text` | yes | `oneOf:string / array<ref:TextRun>` | Quoted text: a string, or TextRun[] for inline rich text (a colored phrase, bold, a link, or a citation or footnote marker). The engine draws the surrounding quotation marks. |
-| `attribution` | no | `string` | Person or organization credited for the quote. Drawn after the quote text, in the muted text color. |
+| `attribution` | no | `string` | Person or organization credited for the quote. Drawn after the quote text, in the secondary text color (textSecondary). |
 | `role` | no | `string` | Title and organization of the attributed person. Drawn on its own line under the attribution; without an attribution it stands alone. It does not replace the attribution, so the person's name belongs in 'attribution'. |
 | `photo` | no | `ref:Asset` | Headshot of the attributed person, drawn as a circle beside the attribution and role lines (on the logical start side: left in a left-to-right deck, right in a right-to-left deck), or as a tall portrait beside the quo... |
 | `portrait` | no | `enum:avatar \| side` | How the `photo` is drawn. 'side' draws it as a tall picture at the start of the quote (about a quarter of its width, rounded, cropped around the upper third), the quote text beside it and centered against it; 'avatar'... |
@@ -1382,7 +1400,7 @@ _No named properties._
 | --- | --- | --- | --- |
 | `nodes` | no | `array<string>` | Nodes to highlight, each by its id (the Mermaid id, the DOT node name, the sankey node name, the venn set id, the chord group, circle, arc node or tile name) or by its label text as drawn (every node with that label).... |
 | `links` | no | `array<anyOf:string / object>` | Links to highlight: a flowchart's or graph's connectors, a sankey's flow bands, a chord diagram's ribbons and an arc diagram's arcs, each as { "from", "to" } or the string "from->to". Every link between the two nodes... |
-| `color` | no | `ref:ColorRef` | The color of the highlighted parts, drawn as written, alpha included. Absent, or a value that cannot be resolved: the scheme's 'highlight' named color (Accent 1 unless the scheme names another), kept at 3:1 against wh... |
+| `color` | no | `ref:ColorRef` | The color of the highlighted parts, drawn as written, alpha included. Absent, or a value that cannot be resolved: the scheme's 'highlight' named color (the primary color unless the scheme names another), kept at 3:1 a... |
 | `mutedColor` | no | `ref:ColorRef` | The color of every part that is not highlighted, drawn as written, alpha included. Absent, or a value that cannot be resolved: the scheme's own 'muted' named color when it sets one, else the muted default: what the di... |
 
 
@@ -1803,7 +1821,7 @@ _No named properties._
 | --- | --- | --- | --- |
 | `series` | no | `array<string>` | Series (value columns) to highlight: all marks of each named series. A name that is not a column is a 'chart-highlight-unknown-name' error; a column that is not plotted as a series (the category or X column, or one ma... |
 | `categories` | no | `array<string>` | Categories (row labels) to highlight: the marks of each named category (a column or bar of every series, a line's points, a scatter point or bubble, a pie or doughnut slice). A label no row has is a 'chart-highlight-u... |
-| `color` | no | `ref:ColorRef` | The color of the highlighted marks, drawn as written (see the chart's 'colorContrast'), alpha included. Absent, or a value that cannot be resolved (opf/chart-color-unresolved): the deck's primary color, kept at 3:1 ag... |
+| `color` | no | `ref:ColorRef` | The color of the highlighted marks, drawn as written (see the chart's 'colorContrast'), alpha included. Absent, or a value that cannot be resolved (opf/chart-color-unresolved): the color scheme's 'highlight' named col... |
 | `mutedColor` | no | `ref:ColorRef` | The color of every mark that is not highlighted, drawn as written, alpha included; under 1.6:1 against what the chart stands on, the validator warns (opf/chart-color-contrast). Absent, or a value that cannot be resolv... |
 | `labels` | no | `boolean` | Scatter, scatter-lines and bubble charts: true labels the highlighted marks, and only those, in the highlight color, as a chart that names the points its story is about. 'dataLabels' still sets the content, position a... |
 
@@ -1857,9 +1875,9 @@ _No named properties._
 
 ### SchemeColorName
 
-- Type: `enum:accent1 | accent2 | accent3 | accent4 | accent5 | accent6 | dark1 | dark2 | light1 | light2 | primary | secondary | accent | background | surface | surfaceAlt | text | textSecondary | good | bad | neutral | highlight | muted`
+- Type: `anyOf:ref:SlotOrRoleName / ref:NamedColorName`
 - Required fields: none
-- Purpose: A color of the effective color scheme, by slot, role or named color (good, bad, neutral, highlight, muted), resolved as ColorRef resolves the same names (the hyperlink slots are left out). No hex and no variable: what names it follows the deck's colors.
+- Purpose: A color of the effective color scheme, by slot or role (SlotOrRoleName, without the two hyperlink slots) or named color (NamedColorName), resolved as ColorRef resolves the same names. No hex and no variable: what names it follows the deck's colors.
 
 _No named properties._
 
