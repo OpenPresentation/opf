@@ -1117,26 +1117,23 @@ export function chartTextColor(fill: string, backdrop: ChartBackdrop | undefined
  * FR-20 (owner, 2026-12-19): an authored chart color under `colorContrast: adjust` on a backdrop of several colors: `preferred` when it
  * has 3:1 against every one of them, else it mixed towards black or towards white in 1/255 steps, the first step that reaches 3:1 against
  * every color (the direction that gets there; higher weakest contrast breaks a tie). When no shade reaches 3:1 on all of them (a
- * backdrop that runs from light to dark), the shade whose weakest contrast is highest (the nearest such step). With one backdrop color it
- * is {@link chartColorForFill}. A translucent or unresolved color, or a backdrop with no opaque color, returns `preferred`.
+ * backdrop that runs from light to dark), `preferred` as written (release lead, 2026-12-19): series a reader can tell apart matter more
+ * than a shade towards black or white that still fails, and the validator reports it. With one backdrop color it is {@link chartColorForFill}. A translucent or unresolved color, or a backdrop with no opaque color, returns `preferred`.
  */
 export function chartColorForBackdrop(backdrop: readonly string[], preferred: string): string {
   const colors = backdrop.flatMap(color => { const hex = normalizeHexColor(color); return hex && colorContrast(hex, hex) !== undefined ? [hex] : []; });
   const channels = opaqueChannels(preferred);
   if (!colors.length || !channels) return preferred;
   const weakest = (color: string) => Math.min(...colors.map(on => colorContrast(color, on) ?? 0));
-  let best = { color: preferred, contrast: weakest(preferred) };
-  if (best.contrast >= 3) return preferred;
+  if (weakest(preferred) >= 3) return preferred;
   for (let step = 1; step <= 255; step++) {
-    const candidates = [0, 255].map(target => {
+    const top = [0, 255].map(target => {
       const color = `#${channels.map(channel => Math.round(channel + (target - channel) * step / 255).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
       return { color, contrast: weakest(color) };
-    }).sort((a, b) => b.contrast - a.contrast);
-    const top = candidates[0]!;
+    }).sort((a, b) => b.contrast - a.contrast)[0]!;
     if (top.contrast >= 3) return top.color;
-    if (top.contrast > best.contrast + 1e-9) best = top;
   }
-  return best.color;
+  return preferred;
 }
 
 // --------------------------------------------------------------- chart palettes

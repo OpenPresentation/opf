@@ -30,11 +30,11 @@ describe('FR-20: the shade under adjust holds on every color of the backdrop', (
 		const palette = chartPaletteForFill(DARK, PASTELS, { legible: [false, false], backdrop: [LIGHT, DARK] });
 		assert.deepEqual(palette, PASTELS.map((color) => chartColorForBackdrop([LIGHT, DARK], color)));
 	});
-	test('where no shade reaches 3:1 on every color, the shade whose weakest contrast is highest', () => {
-		const shaded = chartColorForBackdrop(['#AAAAAA', '#555555'], '#FDE68A');
+	test('where no shade reaches 3:1 on every color, the color as written (release lead, 2026-12-19: series stay apart)', () => {
 		const weakest = (color) => Math.min(colorContrast(color, '#AAAAAA'), colorContrast(color, '#555555'));
-		assert.ok(weakest(shaded) < 3);
-		for (const other of ['#FDE68A', '#000000', '#FFFFFF', '#BBBBBB', '#AAAAAA']) assert.ok(weakest(shaded) >= weakest(other) - 0.02, `${shaded} beats ${other}`);
+		for (const other of ['#000000', '#FFFFFF']) assert.ok(weakest(other) < 3, `no shade holds: ${other}`);
+		assert.equal(chartColorForBackdrop(['#AAAAAA', '#555555'], '#FDE68A'), '#FDE68A');
+		assert.equal(chartColorForBackdrop(['#AAAAAA', '#555555'], '#2F3B45'), '#2F3B45');
 	});
 	test('with one backdrop color it is the single-fill shade, and a backdrop of the fill alone changes nothing', () => {
 		for (const [fill, color] of [['#FFFFFF', '#F4C2C2'], ['#29343C', '#333E46'], ['#011842', '#7B241C']]) assert.equal(chartColorForBackdrop([fill], color), chartColorForFill(fill, color));
@@ -77,9 +77,10 @@ describe('FR-20: opf/chart-color-contrast', () => {
 		const findings = found(deck(gradient('#AAAAAA', '#555555'), { colors: ['#FDE68A'], colorContrast: 'adjust' }));
 		assert.equal(findings.length, 1);
 		const drawn = chartColorForBackdrop(['#AAAAAA', '#555555'], '#FDE68A');
+		assert.equal(drawn, '#FDE68A');
 		assert.equal(findings[0].measured.drawn, drawn);
-		assert.match(findings[0].message, new RegExp(`is drawn as ${drawn}, shaded from the written color`));
-		assert.match(findings[0].message, /no one shade reaches 3:1/);
+		assert.match(findings[0].message, /is drawn as #FDE68A \(colorContrast: adjust\)/);
+		assert.match(findings[0].message, /no one shade reaches 3:1 against every part of the card, so it is drawn as written\./);
 		assert.equal(findings[0].measured.contrast, Math.round(Math.min(colorContrast(drawn, '#AAAAAA'), colorContrast(drawn, '#555555')) * 100) / 100);
 	});
 });
@@ -183,6 +184,20 @@ describe('FR-20: a chart directly on the slide stands on every color of the slid
 		// A whole-frame overlay makes it measurable: against the overlay over white and over black.
 		const scrimmed = found(slideDeck({ type: 'image', src: PICTURE, fit: 'cover', overlay: { color: '#000000', opacity: 0.6 } }, { colorContrast: 'adjust' }));
 		assert.ok(scrimmed.every((finding) => !/cannot be checked/.test(finding.message)));
+	});
+	test('two series on a light-to-dark slide gradient that no shade can fix stay as written and apart, each reported once as info', () => {
+		const backdrop = slideChartBackdrop({ kind: 'gradient', stops: [{ color: LIGHT, position: 0 }, { color: DARK, position: 1 }] });
+		assert.deepEqual(PASTELS.map((color) => chartColorForBackdrop(backdrop, color)), PASTELS, 'no shade reaches 3:1 on every color: drawn as written');
+		const findings = found(slideDeck(slideGradient(LIGHT, DARK), { colorContrast: 'adjust' }));
+		assert.equal(findings.length, 2);
+		assert.deepEqual(findings.map((finding) => finding.measured.drawn), PASTELS, 'the two series keep their own colors');
+		for (const finding of findings) {
+			assert.equal(finding.severity, 'info');
+			assert.match(finding.message, /no one shade reaches 3:1 against every part of the background under the chart, so it is drawn as written\./);
+		}
+		// Where a shade holds on every color it is still drawn: a mid-tone between two light stops.
+		const light = slideChartBackdrop({ kind: 'gradient', stops: [{ color: LIGHT, position: 0 }, { color: '#ECE6DA', position: 1 }] });
+		assert.ok(PASTELS.every((color) => chartColorForBackdrop(light, color) !== color));
 	});
 	test('data labels take the chart-text neutral as a candidate too, so they are never weaker than the axis text', () => {
 		const split = [LIGHT, DARK];

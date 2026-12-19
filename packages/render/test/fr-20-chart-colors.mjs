@@ -149,7 +149,13 @@ let checks = 0;
   assert.deepEqual(fillsOf(toSvg(onSlide(gradient, 'adjust'), 1, { trace: true })), [...new Set(['#FDE68A', '#FBCFE8'].map((color) => chartColorForBackdrop(backdrop, color).toUpperCase()))], 'adjust shades against every color of the slide gradient');
   const picture = { type: 'image', src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', fit: 'cover' };
   assert.deepEqual(fillsOf(toSvg(onSlide(picture, 'adjust'), 1, { trace: true })), ['#FDE68A', '#FBCFE8'], 'adjust keeps the colors as written on a slide picture it cannot measure');
-  checks += 2;
+  // No shade reaches 3:1 on every color of a light-to-dark gradient: the two series stay as written and apart (release lead, 2026-12-19).
+  assert.deepEqual(fillsOf(toSvg(onSlide(gradient, 'adjust'), 1, { trace: true })), ['#FDE68A', '#FBCFE8'], 'two series on a light-to-dark slide gradient stay distinct');
+  const sand = { type: 'gradient', gradient: { angle: 0, stops: [{ color: '#F8F5EF', position: 0 }, { color: '#C9C2B4', position: 1 }] } };
+  const sandShades = fillsOf(toSvg(onSlide(sand, 'adjust'), 1, { trace: true }));
+  assert.equal(sandShades.length, 2);
+  assert.ok(sandShades.every((color) => !['#FDE68A', '#FBCFE8'].includes(color)), 'where a shade holds it is drawn');
+  checks += 4;
 }
 
 console.log(`fr-20 chart colors (preview): ${checks} checks passed`);

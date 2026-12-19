@@ -216,7 +216,7 @@ const chartColorContrast: RuleText = (finding, _context, helpers) => {
       next: `pick a muted color with at least 1.6:1 contrast against ${panel ? code(panel) : against}, or leave ${code("mutedColor")} out.`,
     };
   // FR-20: an authored color is drawn as written unless the chart asks for `colorContrast: adjust`.
-  if (/drawn as written/.test(finding.message))
+  if (/; it is drawn as written/.test(finding.message))
     return {
       message: `${label} (${code(shown)}) has ${num(contrast, 1)}:1 contrast against ${where}; it is drawn as written, under the 3:1 a chart mark needs.`,
       next: `pick a color with at least 3:1 contrast against ${panel ? code(panel) : against}, or set ${code("colorContrast")} to ${code("adjust")}.`,
@@ -225,7 +225,7 @@ const chartColorContrast: RuleText = (finding, _context, helpers) => {
   const drawn = measuredText(finding, "drawn") ?? match(finding.message, /is drawn as (#[0-9A-Fa-f]{6,8})/)?.[1];
   const shadedAgainst = match(finding.message, /shaded against (#[0-9A-Fa-f]{6,8}) alone/)?.[1];
   return {
-    message: `${label} (${code(shown)}) is drawn as ${drawn ? code(drawn) : "a shade of it"} (${code("colorContrast")}: ${code("adjust")}) and has ${num(contrast, 1)}:1 contrast against ${where}; ${shadedAgainst ? `it is shaded against ${code(shadedAgainst)} alone, and the background varies` : "no one shade reaches 3:1 on every part of it"}.`,
+    message: `${label} (${code(shown)}) is drawn as ${drawn ? code(drawn) : "a shade of it"} (${code("colorContrast")}: ${code("adjust")}) and has ${num(contrast, 1)}:1 contrast against ${where}; ${shadedAgainst ? `it is shaded against ${code(shadedAgainst)} alone, and the background varies` : `no one shade reaches 3:1 on every part of it${/so it is drawn as written/.test(finding.message) ? ", so it is drawn as written" : ""}`}.`,
     next: `pick a color with at least 3:1 contrast against every part of ${against}, or remove ${code("colors")} to use the palette.`,
   };
 };
