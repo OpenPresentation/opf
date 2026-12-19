@@ -8,12 +8,75 @@
 # Open Presentation
 
 [![npm version](https://img.shields.io/npm/v/@openpresentation/opf?label=npm)](https://www.npmjs.com/package/@openpresentation/opf)
-[![npm downloads](https://img.shields.io/npm/dw/@openpresentation/opf)](https://www.npmjs.com/package/@openpresentation/opf)
 [![license](https://img.shields.io/npm/l/@openpresentation/opf)](./LICENSE)
 [![CI](https://github.com/OpenPresentation/opf/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/OpenPresentation/opf/actions/workflows/ci.yml)
-[![nightly](https://github.com/OpenPresentation/opf/actions/workflows/nightly.yml/badge.svg?branch=main)](https://github.com/OpenPresentation/opf/actions/workflows/nightly.yml)
 
-**Make presentations programmatically.** Describe a deck in YAML, JSON or Markdown. An open engine designs every slide and exports real PowerPoint, with native charts, tables and text you can edit. Use it from an AI assistant, in the browser or from code.
+**Your agent writes the deck; you get a real, editable PowerPoint.**
+
+The agent writes Open Presentation Format (OPF): what each slide says, in YAML, JSON or Markdown. The engine lays the slides out and exports native charts, tables and text you can edit in PowerPoint.
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://www.openpresentation.org/examples/gallery/design-and-media/data-story-academy-corporate-programs">
+        <img src="docs/images/readme/data-story-academy-corporate-programs.png" alt="First slide of Data Story Academy: Corporate Programs 2027">
+      </a>
+      <br>
+      <a href="https://www.openpresentation.org/examples/gallery/design-and-media/data-story-academy-corporate-programs">Data Story Academy</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://www.openpresentation.org/examples/gallery/presentation-types/seed-pitch-for-climate-risk-api">
+        <img src="docs/images/readme/seed-pitch-for-climate-risk-api.png" alt="First slide of Seed Pitch for Climate Risk API">
+      </a>
+      <br>
+      <a href="https://www.openpresentation.org/examples/gallery/presentation-types/seed-pitch-for-climate-risk-api">Seed pitch</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://www.openpresentation.org/examples/gallery/presentation-types/monthly-board-update">
+        <img src="docs/images/readme/monthly-board-update.png" alt="First slide of Monthly Board Update">
+      </a>
+      <br>
+      <a href="https://www.openpresentation.org/examples/gallery/presentation-types/monthly-board-update">Board update</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://www.openpresentation.org/examples/gallery/presentation-types/customer-qbr-renewal-deck">
+        <img src="docs/images/readme/customer-qbr-renewal-deck.png" alt="First slide of Customer QBR Renewal Deck">
+      </a>
+      <br>
+      <a href="https://www.openpresentation.org/examples/gallery/presentation-types/customer-qbr-renewal-deck">Customer QBR</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://www.openpresentation.org/examples/gallery/presentation-types/product-launch-narrative">
+        <img src="docs/images/readme/product-launch-narrative.png" alt="First slide of Product Launch Narrative">
+      </a>
+      <br>
+      <a href="https://www.openpresentation.org/examples/gallery/presentation-types/product-launch-narrative">Product launch</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://www.openpresentation.org/examples/gallery/presentation-types/developer-conference-talk">
+        <img src="docs/images/readme/developer-conference-talk.png" alt="First slide of Developer Conference Talk">
+      </a>
+      <br>
+      <a href="https://www.openpresentation.org/examples/gallery/presentation-types/developer-conference-talk">Conference talk</a>
+    </td>
+  </tr>
+</table>
+
+**Claude Code**
+
+```
+/plugin install opf --marketplace OpenPresentation/opf
+```
+
+**Cursor**
+
+```sh
+npx @openpresentation/cli@latest skills install --agent cursor
+```
+
+> **Why I built this:** _TODO(Michael): one or two sentences in your own words._
 
 This repository holds the Open Presentation Format (OPF), its JSON Schemas, the default design catalog, the MCP server and the seven MIT packages that validate, render, edit and export it. Website and docs: [openpresentation.org](https://www.openpresentation.org).
 
