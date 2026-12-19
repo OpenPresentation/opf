@@ -238,10 +238,9 @@ _No named properties._
 | `align` | no | `enum:start \| center \| end` | Default horizontal alignment of the body text: text blocks, quotes and metrics (not the title, which follows design.title.align). The nearest 'align' wins: a run's (for its paragraph), then the block's, then its group... |
 | `surface` | no | `enum:card \| none` | The surface the body blocks are drawn on: 'card' draws each body block on a card (the card design.card describes, else the scheme's card neutral with its border and a small corner radius), its content inset from the c... |
 | `card` | no | `ref:CardStyle` | What a card looks like (OPF 0.38): its fill, border, corner radius, shadow and the room inside it, set once for every card of the slide or deck. It styles every card: the automatic card of design.surface 'card', a blo... |
-| `imageFit` | no | `enum:cover \| contain \| stretch \| auto` | Default fit of image blocks (and Slide.image) that set no fit of their own: 'cover' fills the frame and crops what overflows around the block's focus, 'contain' shows the whole picture in a frame of its own proportion... |
-| `listBullet` | no | `ref:ListBullet` | Marker style for items and bullets lists: a type, or an object that also sets the bullet's character, color and size. Effective value: the slide's design, then the slide's layout record's design, then the deck's desig... |
+| `image` | no | `ref:DesignImage` | How the pictures of image blocks are drawn (OPF 0.38; 0.37 wrote design.imageFit): fit, the default fit of a picture that sets none. Each field resolves on its own: the slide's design, then the slide's layout record's... |
+| `list` | no | `ref:DesignList` | How the lists are drawn (OPF 0.38; 0.37 wrote design.listBullet and design.listStyle): bullet, the marker of items and bullets lists, and style, how the entries are arranged. Each field resolves on its own: the slide'... |
 | `icon` | no | `ref:DesignIcon` | The default look of every list entry, metric and group icon of the slide or deck: its color, size and chip (OPF 0.38). Effective value, field by field and the chip's fields one by one: the slide's design, then the lay... |
-| `listStyle` | no | `enum:stack \| rows` | How list entries are arranged. 'stack' draws each entry's text with its description under it, the entries close together, as before. 'rows' draws ruled rows: a hairline between two first-level entries (the scheme's bo... |
 | `mirror` | no | `boolean` | Draw the slide's template layout mirrored: each row's cells and the column sizes reversed, so a 'beside' layout puts its picture, chart or table at the end. Logical: a right-to-left deck mirrors on top. Binding and re... |
 | `tag` | no | `ref:TagStyle` | The look of the slide tag (the eyebrow over the title): fontSize, fontWeight, color, letterSpacing and caps, a run's keys in a run's units, the type keys of design.title and design.subtitle. Each field is resolved on... |
 
@@ -818,7 +817,7 @@ _No named properties._
 | `stroke` | no | `ref:Stroke` | A line along the surface's outline. Default none. |
 | `opacity` | no | `number` | The fill's opacity (a:alpha), as on a shape block. Default 1. Text colors and the contrast check read a translucent fill blended over what is behind it: the fill of the surface it lies on (a block's surface in a group... |
 | `shadow` | no | `ref:SurfaceShadow` | Outer shadow of the surface, or 'none' for no shadow (to remove the shadow design.card gives a card that starts from the preset). |
-| `padding` | no | `ref:BoxPadding` | The room between the surface's edges and the content. Default design.card's padding, else the card's inset (24 px at most, less in a small cell), side by side. 0 lets the content reach the edges. |
+| `padding` | no | `ref:Padding` | The room between the surface's edges and the content. Default design.card's padding, else the card's inset (24 px at most, less in a small cell), side by side. 0 lets the content reach the edges. |
 | `variant` | no | `oneOf:ref:ColorVariantSlot / ref:ColorVariant` | The color variant of the deck's scheme the content on the surface is drawn in, as a slide's design.variant: a slot ('accent1', 'dark1', ...) or the ColorVariant object. The surface's fill defaults to the variant's bac... |
 | `image` | no | `allOf:ref:ImagePayload + schema` | A picture that fills the surface behind the content (a picture tile), clipped to the surface's shape and drawn above its fill: a source string or { src, alt, ... } without callouts. Text on it follows the overlay's co... |
 | `fit` | no | `enum:cover \| contain \| stretch` | How the picture fills the surface, as on an image block but without 'auto'. Default 'cover'. |
@@ -841,7 +840,7 @@ _No named properties._
 | `stroke` | no | `ref:Stroke` | The card's border, or 'none'. Default 1 px in the card's border neutral. An object merges with a farther level's object, and with that default, field by field: { "width": 2 } keeps the border's color. |
 | `opacity` | no | `number` | The fill's opacity (a:alpha). Default 1. Text colors and the contrast check read a translucent fill blended over the slide. |
 | `shadow` | no | `ref:SurfaceShadow` | The card's outer shadow, or 'none' (to turn off a farther level's shadow). Default none. |
-| `padding` | no | `ref:BoxPadding` | The room between the card's edges and its content: one number, or per side (a side left out keeps the inset of the level below, else the card's). Default the card's inset: 24 px at most, a sixteenth of the card's shor... |
+| `padding` | no | `ref:Padding` | The room between the card's edges and its content: one number, or per side (a side left out keeps the inset of the level below, else the card's). Default the card's inset: 24 px at most, a sixteenth of the card's shor... |
 | `variant` | no | `oneOf:ref:ColorVariantSlot / ref:ColorVariant` | The color variant the content on a card is drawn in, as a surface object's variant. The card keeps its fill (design.card's, else the card neutral): the variant does not change it, so a dark variant's light text on a l... |
 
 
@@ -875,20 +874,11 @@ _No named properties._
 _No named properties._
 
 
-### ShapePadding
-
-- Type: `anyOf:number / ref:TableCellPadding`
-- Required fields: none
-- Purpose: Text insets inside the shape's text rectangle (a:bodyPr lIns, tIns, rIns, bIns), in reference pixels at a 720-pixel short edge: one number for every side or { top, right, bottom, left }. Default 9.6 left and right, 4.8 top and bottom, PowerPoint's 0.1 and 0.05 inch.
-
-_No named properties._
-
-
-### BoxPadding
+### Padding
 
 - Type: `anyOf:number / object`
 - Required fields: none
-- Purpose: The room between a surface's edges and its content, in reference pixels at a 720-pixel short edge (unlike composition.padding, a fraction of the container's short edge): one number for every side, or { top, bottom, start, end } with logical sides that mirror in a right-to-left deck.
+- Purpose: The room between a box's edges and its content, in reference pixels at a 720-pixel short edge (unlike composition.padding, a fraction of the container's short edge): one number for every side, or { top, bottom, start, end } with logical sides that mirror in a right-to-left deck. A surface, a shape's text insets and a table cell's text insets take it (OPF 0.38; 0.37 wrote a shape's and a cell's sides as left and right).
 
 _No named properties._
 
@@ -1083,7 +1073,7 @@ _No named properties._
 | `icon` | no | `ref:ShapeIcon` | An icon drawn inside the shape, the shape's fill its ground (no chip): centered in the text rectangle without text; with text, before it, the glyph and the text aligned as one group as the text is aligned (centered te... |
 | `align` | no | `enum:start \| center \| end` | Horizontal alignment of the text in the text rectangle less the padding (a:pPr algn). Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is... |
 | `verticalAlign` | no | `enum:top \| middle \| bottom` | Where the text sits up and down in the text rectangle: top, middle or bottom (a:bodyPr anchor t, ctr, b). Default 'middle'. align lines up its lines side to side. |
-| `padding` | no | `ref:ShapePadding` | Text insets inside the text rectangle. |
+| `padding` | no | `ref:Padding` | Text insets inside the text rectangle (a:bodyPr lIns, tIns, rIns, bIns), in reference pixels at a 720-pixel short edge: one number for every side or { top, bottom, start, end }. Default 9.6 at the start and end, 4.8 a... |
 | `textDirection` | no | `enum:horizontal \| vertical \| vertical270 \| stacked` | Text direction (a:bodyPr vert). Default horizontal. |
 | `alt` | no | `string` | Alternative text (p:cNvPr descr). Without it the shape's text is what is read. |
 | `decorative` | no | `boolean` | Mark the shape decorative (a16:decorative): screen readers skip it. |
@@ -1289,7 +1279,7 @@ _No named properties._
 | `align` | no | `enum:start \| center \| end` | Text, quote, metric, shape and group blocks only. Horizontal alignment of this block's text. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and '... |
 | `anchor` | no | `ref:Anchor` | Where this block sits in its space. With top, middle or bottom the block takes the height it needs and sits there (a card hugs it). x moves a picture or a shape that is narrower than its space; text always fills the w... |
 | `verticalAlign` | no | `enum:top \| middle \| bottom` | Shape blocks only. Where the text sits up and down in the shape's text rectangle: top, middle or bottom (a:bodyPr anchor t, ctr, b). Default 'middle'. align lines up its lines side to side; anchor places the shape its... |
-| `padding` | no | `ref:ShapePadding` | Shape blocks only. Text insets inside the text rectangle. |
+| `padding` | no | `ref:Padding` | Shape blocks only. Text insets inside the text rectangle (a:bodyPr lIns, tIns, rIns, bIns), in reference pixels at a 720-pixel short edge: one number for every side or { top, bottom, start, end }. Default 9.6 at the s... |
 | `textDirection` | no | `enum:horizontal \| vertical \| vertical270 \| stacked` | Shape blocks only. Text direction (a:bodyPr vert horz, vert, vert270, wordArtVert): vertical turns the text 90 degrees clockwise, vertical270 270, stacked stacks the letters top to bottom. Default horizontal. |
 | `alt` | no | `string` | Shape blocks only. Alternative text for screen readers (p:cNvPr descr). Without it a shape's text is what is read. |
 | `decorative` | no | `boolean` | Shape blocks only. Mark the shape decorative (a16:decorative): screen readers skip it and the accessibility checker does not ask for alt text. |
@@ -2231,29 +2221,15 @@ _No named properties._
 | `bold` | no | `boolean` | Bold cell text. A header cell is bold by default; false makes it regular. Runs that set their own bold keep it, and a bold number cell still uses the cell's or column's number format. |
 | `align` | no | `enum:start \| center \| end` | Horizontal text alignment inside the cell. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is the opposite edge. |
 | `verticalAlign` | no | `enum:top \| middle \| bottom` | Where the text sits up and down in the padded cell box: top, middle or bottom (a:tcPr anchor t, ctr, b). Default 'middle'. The cell's align lines up its lines side to side. |
-| `padding` | no | `ref:TableCellPadding` |  |
-| `borders` | no | `object` | Independent cell edges. An omitted edge keeps the table's default rule: a line under every row (and over the first row), none between columns. Width 0 removes an edge. |
-
-
-### TableCellPadding
-
-- Type: `object`
-- Required fields: none
-- Purpose: Text insets in reference pixels. Defaults: top 8, right 10, bottom 4, left 10.
-
-| Field | Required | Type | Notes |
-| --- | --- | --- | --- |
-| `top` | no | `number` |  |
-| `right` | no | `number` |  |
-| `bottom` | no | `number` |  |
-| `left` | no | `number` |  |
+| `padding` | no | `ref:Padding` | Text insets in reference pixels. Defaults: top 8, bottom 4, start and end 10. |
+| `borders` | no | `object` | Independent cell edges, with logical sides that mirror in a right-to-left deck (OPF 0.38; 0.37 wrote left and right). An omitted edge keeps the table's default rule: a line under every row (and over the first row), no... |
 
 
 ### CompositionPadding
 
 - Type: `object`
 - Required fields: none
-- Purpose: One inset per side, as a fraction of the container short edge (TableCellPadding and ShapePadding are reference pixels). The sides are logical: start and end follow the deck's direction, as a layout's regions and columns do. A side left out keeps the inset it would have without this key: the layout record's, else the default (0.08 on a slide, 0 in a group). In a group the sides inset its blocks. A side at 0 is a choice: the blocks run to that edge, and opf/tight-spacing does not report it.
+- Purpose: One inset per side, as a fraction of the container short edge (Padding, on a surface, a shape and a table cell, is reference pixels). The sides are logical: start and end follow the deck's direction, as a layout's regions and columns do. A side left out keeps the inset it would have without this key: the layout record's, else the default (0.08 on a slide, 0 in a group). In a group the sides inset its blocks. A side at 0 is a choice: the blocks run to that edge, and opf/tight-spacing does not...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
