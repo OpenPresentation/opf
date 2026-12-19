@@ -1,6 +1,6 @@
-// OPF 0.38 (FR-18 Q3, Q4 and the opener color, the owner's picks of 2026-12-18): the PPTX export follows core's composed boxes.
+// OPF 0.38 (FR-18 Q3, Q4 and the title slide color, the owner's picks of 2026-12-18): the PPTX export follows core's composed boxes.
 // A deck's title rule replaces a cover's accent bar (one native rule, below, at core's box); a full title rule below stands under the
-// subtitle; design.title.color does not reach an opener, whose title keeps the text color of its ground, and design.opener.title.color does.
+// subtitle; design.title.color does not reach a title slide, whose title keeps the text color of its ground, and design.titleSlide.title.color does.
 import assert from 'node:assert/strict';
 import {unzipSync} from 'fflate';
 import {XMLParser} from 'fast-xml-parser';
@@ -35,7 +35,7 @@ sameBox(rulesOf(zip, 1)[0], geometry[1].titleRule.box, 'content rule');
 // The section: the slide's none removes the layout's bar.
 assert.equal(rulesOf(zip, 2).length, 0);
 
-// The title color of an opener.
+// The title color of a title slide.
 const titleColor = (bytes, index) => {
   const xml = new TextDecoder().decode(unzipSync(bytes)[`ppt/slides/slide${index + 1}.xml`]);
   const title = /<p:sp>(?:(?!<\/p:sp>)[\s\S])*?<p:ph type="(?:ctrTitle|title)"[\s\S]*?<\/p:sp>/.exec(xml)?.[0] ?? '';
@@ -46,18 +46,18 @@ const plain = await toPptx({design: {theme: 'studio'}, slides}), primary = await
 assert.equal(titleColor(primary, 0), titleColor(plain, 0), 'the section title keeps the color of its ground');
 assert.equal(titleColor(primary, 1), titleColor(plain, 1), 'the cover title keeps the color of its ground');
 assert.notEqual(titleColor(primary, 2), titleColor(plain, 2), 'the content title takes design.title.color');
-const own = await toPptx({design: {theme: 'studio', title: {color: 'primary'}, opener: {title: {color: '#C8102E'}}}, slides});
-assert.match(titleColor(own, 0) ?? '', /C8102E/i, 'design.opener.title.color colors the section title');
-// The slide's own design.title applies on its opener (color and size), over the deck's design.opener.title.
+const own = await toPptx({design: {theme: 'studio', title: {color: 'primary'}, titleSlide: {title: {color: '#C8102E'}}}, slides});
+assert.match(titleColor(own, 0) ?? '', /C8102E/i, 'design.titleSlide.title.color colors the section title');
+// The slide's own design.title applies on its title slide (color and size), over the deck's design.titleSlide.title.
 const titleSize = (bytes, index) => {
   const xml = new TextDecoder().decode(unzipSync(bytes)[`ppt/slides/slide${index + 1}.xml`]);
   const title = /<p:sp>(?:(?!<\/p:sp>)[\s\S])*?<p:ph type="(?:ctrTitle|title)"[\s\S]*?<\/p:sp>/.exec(xml)?.[0] ?? '';
   return Number(/<a:rPr[^>]*\bsz="(\d+)"/.exec(title)?.[1]) / 100;
 };
-const slideOwn = await toPptx({design: {theme: 'studio', title: {color: 'primary'}, opener: {title: {color: '#C8102E', fontSize: 60}}},
+const slideOwn = await toPptx({design: {theme: 'studio', title: {color: 'primary'}, titleSlide: {title: {color: '#C8102E', fontSize: 60}}},
   slides: [{layout: 'section', title: 'Part two', design: {title: {color: '#1F6FEB', fontSize: 40}}}, {layout: 'cover', title: 'Annual review', design: {title: {color: '#1F6FEB', fontSize: 40}}}]});
 for (const index of [0, 1]) {
   assert.match(titleColor(slideOwn, index) ?? '', /1F6FEB/i, `slide ${index + 1}: the slide's own title color`);
   assert.equal(titleSize(slideOwn, index), 40, `slide ${index + 1}: the slide's own title size`);
 }
-console.log('title-rule-openers: ok');
+console.log('title-rule-title-slides: ok');

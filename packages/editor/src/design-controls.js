@@ -1137,7 +1137,7 @@ export function createDesignControls(container, options = {}) {
         field.set(option.value ?? "", sourceNote(option.scope, option.value !== undefined));
       });
     };
-    // OPF 0.38: the fields of design.title, design.opener.title (the title of a slide on an opener layout: covers, sections, statements
+    // OPF 0.38: the fields of design.title, design.titleSlide.title (the title of a slide on a title slide layout: covers, sections
     // and closings) and design.subtitle. A size is "auto" or a number of points (one control each; the other shows empty).
     const sizeField = (id, label, help) => {
       const name = id.replaceAll(".", "-");
@@ -1163,8 +1163,8 @@ export function createDesignControls(container, options = {}) {
     enumField("title.align", "Title alignment", ["start", "center", "end"], {});
     enumField("title.position", "Title position", ["top", "start"], { top: "Above the body", start: "Beside the body" }, "Beside: a column of two fifths of the slide on the reading side");
     sizeField("title.fontSize", "Title size");
-    enumField("opener.title.align", "Opener title alignment", ["start", "center", "end"], {}, "Slides on an opener layout (covers, sections, statements, closings); unset, the title alignment");
-    sizeField("opener.title.fontSize", "Opener title size", "Slides on an opener layout (covers, sections, statements, closings); unset, the opener's own size");
+    enumField("titleSlide.title.align", "Title slide title alignment", ["start", "center", "end"], {}, "Slides on a title slide layout (covers, sections, closings); unset, the title alignment");
+    sizeField("titleSlide.title.fontSize", "Title slide title size", "Slides on a title slide layout (covers, sections, closings); unset, the title slide's own size");
     enumField("subtitle.align", "Subtitle alignment", ["start", "center", "end"], {});
     enumField("align", "Text alignment", ["start", "center", "end"], {}, "Body text, quotes and metrics; the title follows Title alignment");
     enumField("imageFit", "Image fit", IMAGE_FITS, { cover: "Cover (crop to fill)", contain: "Contain (whole image)", stretch: "Stretch to the frame", auto: "Auto (cover a near fit, else whole)" }, "When an image block sets no fit");

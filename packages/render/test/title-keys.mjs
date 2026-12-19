@@ -1,6 +1,6 @@
 // OPF 0.38 title keys: the preview draws a title rule and a subtitle rule (geometry.titleRule, geometry.subtitleRule) where core composes
 // them, a rule's own color when design.title.rule sets one, and a title in design.title.color. A full title rule below stands under the
-// subtitle. design.title.color does not reach an opener (the studio section keeps its light title on its green ground); design.opener.title.color does.
+// subtitle. design.title.color does not reach a title slide (the studio section keeps its light title on its green ground); design.titleSlide.title.color does.
 import assert from 'node:assert/strict';
 import {resolvePresentation, toSvg} from './catalog-harness.mjs';
 
@@ -29,6 +29,6 @@ const plain = toSvg({...colored, design: {theme: 'studio'}}, {trace: true}), dra
 assert.equal(titleFill(drawnColored[0], 0), titleFill(plain[0], 0), 'the section keeps the title color of its ground');
 assert.equal(titleFill(drawnColored[1], 1), titleFill(plain[1], 1), 'the cover keeps the title color of its ground');
 assert.notEqual(titleFill(drawnColored[2], 2), titleFill(plain[2], 2), 'the content slide takes design.title.color');
-const opener = toSvg({...colored, design: {...colored.design, opener: {title: {color: '#C8102E'}}}}, {trace: true});
-assert.equal(titleFill(opener[0], 0), '#C8102E', 'design.opener.title.color colors the section title');
+const titleSlide = toSvg({...colored, design: {...colored.design, titleSlide: {title: {color: '#C8102E'}}}}, {trace: true});
+assert.equal(titleFill(titleSlide[0], 0), '#C8102E', 'design.titleSlide.title.color colors the section title');
 console.log('title-keys: ok');

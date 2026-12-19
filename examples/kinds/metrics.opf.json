@@ -268,7 +268,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
           },
-          "opener": true
+          "type": "titleOnly"
         }
       },
       "themes": {

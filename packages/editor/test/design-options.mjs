@@ -56,14 +56,14 @@ const svg = (presentation, slideIndex = 0) => toSvg(presentation, slideIndex + 1
 {
   assert.deepEqual(
     DESIGN_OPTIONS.map((option) => option.id),
-    ["title.align", "title.position", "title.fontSize", "opener.title.align", "opener.title.fontSize", "subtitle.align", "subtitle.fontSize", "align", "listBullet", "surface", "imageFit", "accentFont", "logo", "watermark"],
+    ["title.align", "title.position", "title.fontSize", "titleSlide.title.align", "titleSlide.title.fontSize", "subtitle.align", "subtitle.fontSize", "align", "listBullet", "surface", "imageFit", "accentFont", "logo", "watermark"],
   );
   const design = schemas.presentation.$defs.Design.properties;
   // OPF 0.38: a style object's field (`title.align`) follows its definition (TitleStyle, SubtitleStyle).
   const fieldSchema = (id) => {
     if (!id.includes(".")) return design[id];
     const owner = id.slice(0, id.lastIndexOf(".")), field = id.slice(id.lastIndexOf(".") + 1);
-    const definition = { title: "TitleStyle", subtitle: "SubtitleStyle", "opener.title": "OpenerTitleStyle", "opener.subtitle": "SubtitleStyle" }[owner];
+    const definition = { title: "TitleStyle", subtitle: "SubtitleStyle", "titleSlide.title": "TitleSlideTitleStyle", "titleSlide.subtitle": "SubtitleStyle" }[owner];
     const property = schemas.presentation.$defs[definition].properties[field];
     // A field that names a definition (position: TitlePosition) follows it.
     return property.$ref ? schemas.presentation.$defs[property.$ref.split("/").at(-1)] : property;
@@ -207,7 +207,7 @@ for (const entry of cases) {
   assert.throws(() => setDesignOption(editor, "title.position", "left"), (error) => error.code === "invalid-design-value");
 }
 
-// FR-19, OPF 0.38 title.fontSize and opener.title.fontSize: auto or points, per deck or slide; one field of its object is written, and
+// FR-19, OPF 0.38 title.fontSize and titleSlide.title.fontSize: auto or points, per deck or slide; one field of its object is written, and
 // bad values are refused.
 {
   const editor = session();
@@ -221,12 +221,12 @@ for (const entry of cases) {
   assert.deepEqual(editor.get("slides.2.design.title"), { fontSize: 40, align: "center" });
   setDesignOption(editor, "title.align", null, { slideIndex: 2 });
   assert.deepEqual(editor.get("slides.2.design.title"), { fontSize: 40 });
-  setDesignOption(editor, "opener.title.fontSize", 60);
-  assert.deepEqual(editor.get("design.opener"), { title: { fontSize: 60 } });
-  assert.deepEqual(getDesignOption(editor.presentation, "opener.title.fontSize", { slideIndex: 1 }), { value: 60, scope: "deck", inherited: true });
+  setDesignOption(editor, "titleSlide.title.fontSize", 60);
+  assert.deepEqual(editor.get("design.titleSlide"), { title: { fontSize: 60 } });
+  assert.deepEqual(getDesignOption(editor.presentation, "titleSlide.title.fontSize", { slideIndex: 1 }), { value: 60, scope: "deck", inherited: true });
   setDesignOption(editor, "title.fontSize", null, { slideIndex: 2 });
   assert.equal(editor.get("slides.2.design.title"), undefined, "removing the last field removes the object");
-  assert.equal(svg(editor.presentation, 2), data, "design.opener keeps a slide on a supporting layout at its automatic title");
+  assert.equal(svg(editor.presentation, 2), data, "design.titleSlide keeps a slide on a supporting layout at its automatic title");
   for (const bad of ["large", "display", 0, -4, 4001, "60"]) assert.throws(() => setDesignOption(editor, "title.fontSize", bad), (error) => error.code === "invalid-design-value", String(bad));
 }
 

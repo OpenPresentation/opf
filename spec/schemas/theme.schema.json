@@ -99,15 +99,15 @@
     "design": {
       "type": "object",
       "additionalProperties": false,
-      "description": "The theme's design defaults (OPF 0.19), so a house style such as boxed content or centered titles is set once: the keys and values of the deck's design for title, subtitle, tag, opener, align, surface, imageFit, listBullet and listStyle. Per key, and per field of a style object, the slide's design wins, then the layout record's design, then the deck's design, then this, then the engine default (OPF 0.38: one order for every key, except that a layout record's title and subtitle rule ranks after this theme's). On an opener this theme's design.title and design.subtitle fontSize and color are not used; its design.opener sets them there.",
+      "description": "The theme's design defaults (OPF 0.19), so a house style such as boxed content or centered titles is set once: the keys and values of the deck's design for title, subtitle, tag, titleSlide, align, surface, imageFit, listBullet and listStyle. Per key, and per field of a style object, the slide's design wins, then the layout record's design, then the deck's design, then this, then the engine default (OPF 0.38: one order for every key, except that a layout record's title and subtitle rule ranks after this theme's). On a title slide this theme's design.title and design.subtitle fontSize and color are not used; its design.titleSlide sets them there.",
       "properties": {
         "title": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TitleStyle",
           "description": "As design.title of a deck, for every slide of a deck that uses this theme: the title's size, weight, color, letter spacing, capitals, alignment, position and rule, each field on its own. A layout record ranks after the slide and before the deck."
         },
-        "opener": {
-          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/OpenerStyle",
-          "description": "As design.opener of a deck, for every slide of a deck that uses this theme whose layout record says opener: true: the opener's title and subtitle, each field on its own."
+        "titleSlide": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TitleSlideStyle",
+          "description": "As design.titleSlide of a deck, for every slide of a deck that uses this theme whose layout record's type is title or section: the title slide's title and subtitle, each field on its own."
         },
         "subtitle": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/SubtitleStyle",

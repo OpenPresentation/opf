@@ -444,7 +444,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           },
-          "opener": true
+          "type": "title"
         },
         "agenda": {
           "name": "Agenda",
@@ -643,7 +643,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
           },
-          "opener": true
+          "type": "section"
         },
         "pillars": {
           "name": "Pillars",
@@ -795,7 +795,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
           },
-          "opener": true
+          "type": "title"
         }
       },
       "colorSchemes": {

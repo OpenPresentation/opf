@@ -862,17 +862,17 @@
         },
         "title": {
           "$ref": "#/$defs/TitleStyle",
-          "description": "The title of every slide (OPF 0.38): its size, weight, color, letter spacing, capitals, alignment, position and rule, in one object. Each field is resolved on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design, then the engine default; a value a level does not allow is skipped. A title run's own keys win over all of them. One exception to the order: a layout record's rule ranks last, after the theme's, so a rule the slide, the deck or the theme writes replaces it ('none' removes it). On an opener (a slide whose layout record says opener: true) each level's design.opener.title field comes before its design.title field. Two fields differ, fontSize and color: there the deck's and the theme's design.title are skipped, so the order is the slide's design.opener.title, the slide's design.title, the layout record's, the deck's design.opener.title, the theme's design.opener.title, then the engine's opener size or the text color of the opener's ground. The other fields (fontWeight, letterSpacing, caps, align, rule) reach an opener from design.title on every level unless design.opener.title sets them on the same level or a nearer one. Replaces the 0.37 keys titleAlignment (title.align) and titlePosition (title.position); opf fix moves them.",
+          "description": "The title of every slide (OPF 0.38): its size, weight, color, letter spacing, capitals, alignment, position and rule, in one object. Each field is resolved on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design, then the engine default; a value a level does not allow is skipped. A title run's own keys win over all of them. One exception to the order: a layout record's rule ranks last, after the theme's, so a rule the slide, the deck or the theme writes replaces it ('none' removes it). On a title slide (a slide whose layout record's type is title or section) each level's design.titleSlide.title field comes before its design.title field. Two fields differ, fontSize and color: there the deck's and the theme's design.title are skipped, so the order is the slide's design.titleSlide.title, the slide's design.title, the layout record's, the deck's design.titleSlide.title, the theme's design.titleSlide.title, then the engine's title slide size or the text color of the title slide's ground. The other fields (fontWeight, letterSpacing, caps, align, rule) reach a title slide from design.title on every level unless design.titleSlide.title sets them on the same level or a nearer one. A slide whose layout record's type is titleOnly (or a slide without a layout and without body content) takes design.title, except the deck's and the theme's fontSize: its title keeps the engine's grown size unless the slide or its layout record sets one. Replaces the 0.37 keys titleAlignment (title.align) and titlePosition (title.position); opf fix moves them.",
           "examples": [{ "fontSize": 32, "align": "start" }, { "position": "start", "rule": "below" }]
         },
-        "opener": {
-          "$ref": "#/$defs/OpenerStyle",
-          "description": "The title and subtitle of an opener (OPF 0.38): a slide whose title is its message, such as a cover, a section, a statement or a closing. A slide is an opener when its layout record says opener: true (the gallery's cover, cover-split, section, section-picture, closing and statement do); a slide without body content on another layout is not one. Every other slide ignores design.opener. Use it to keep opening titles large while design.title sets the supporting slides' titles smaller.",
+        "titleSlide": {
+          "$ref": "#/$defs/TitleSlideStyle",
+          "description": "The title and subtitle of a title slide (OPF 0.38): a slide whose title is its message, such as a cover, a section or a closing. A slide is a title slide when its layout record's type is title or section (the gallery's covers and closing say title, its sections say section); a titleOnly slide (the gallery's statement, or a slide without a layout and without body content) and a slide without body content on another layout are not one. Every other slide ignores design.titleSlide. Use it to keep opening titles large while design.title sets the supporting slides' titles smaller.",
           "examples": [{ "title": { "fontSize": 72 }, "subtitle": { "fontSize": 28 } }, { "title": { "align": "center", "rule": "above" } }]
         },
         "subtitle": {
           "$ref": "#/$defs/SubtitleStyle",
-          "description": "The subtitle of every slide (OPF 0.38): the keys of design.title without position (the subtitle follows the title, or sits in its layout's subtitle region). Each field is resolved on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design, then the engine default; a value a level does not allow is skipped. A subtitle run's own keys win over all of them. Its alignment defaults to the title's while it sits in the title's group. A layout record's rule ranks last, as the title's does. On an opener design.opener.subtitle comes first, in the order design.title gives for the title: for fontSize and color the deck's and the theme's design.subtitle are skipped, and the slide's own applies.",
+          "description": "The subtitle of every slide (OPF 0.38): the keys of design.title without position (the subtitle follows the title, or sits in its layout's subtitle region). Each field is resolved on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design, then the engine default; a value a level does not allow is skipped. A subtitle run's own keys win over all of them. Its alignment defaults to the title's while it sits in the title's group. A layout record's rule ranks last, as the title's does. On a title slide design.titleSlide.subtitle comes first, in the order design.title gives for the title: for fontSize and color the deck's and the theme's design.subtitle are skipped, and the slide's own applies.",
           "examples": [{ "fontSize": 20, "color": "textSecondary" }]
         },
         "align": {
@@ -5189,7 +5189,7 @@
             { "type": "string", "enum": ["auto"] },
             { "type": "number", "exclusiveMinimum": 0, "maximum": 4000 }
           ],
-          "description": "The title's size in points, as a run's fontSize, or 'auto' (the default): the engine's size: the role size, a content title stepped down to keep one line, a title that stands alone (an opener's, or any slide's without body content) grown by the type scale while it keeps its line count. A requested size is honored: the heading box grows to hold it on as many lines as it takes, and the fit sets it smaller only when the slide cannot hold it (opf/text-shrunk names both sizes). A run's own fontSize wins. On an opener the deck's and the theme's design.title.fontSize are not used (design.opener.title.fontSize sets the size there); a slide's own, and its layout record's, are.",
+          "description": "The title's size in points, as a run's fontSize, or 'auto' (the default): the engine's size: the role size, a content title stepped down to keep one line, a title that stands alone (a title slide's, or any slide's without body content) grown by the type scale while it keeps its line count. A requested size is honored: the heading box grows to hold it on as many lines as it takes, and the fit sets it smaller only when the slide cannot hold it (opf/text-shrunk names both sizes). A run's own fontSize wins. On a title slide the deck's and the theme's design.title.fontSize are not used (design.titleSlide.title.fontSize sets the size there); a slide's own, and its layout record's, are.",
           "examples": ["auto", 44]
         },
         "fontWeight": {
@@ -5198,7 +5198,7 @@
         },
         "color": {
           "$ref": "#/$defs/ColorRef",
-          "description": "The title's color, drawn as given (engine default: the slide's text color). On an opener the deck's and the theme's design.title.color are not used: the title keeps the text color of the opener's ground (a dark cover, a colored section) unless design.opener.title.color sets one. A slide's own design.title.color, and its layout record's, do apply to its opener title."
+          "description": "The title's color, drawn as given (engine default: the slide's text color). On a title slide the deck's and the theme's design.title.color are not used: the title keeps the text color of the title slide's ground (a dark cover, a colored section) unless design.titleSlide.title.color sets one. A slide's own design.title.color, and its layout record's, do apply to its title slide title."
         },
         "letterSpacing": {
           "$ref": "#/$defs/LetterSpacing",
@@ -5219,7 +5219,7 @@
         },
         "rule": {
           "$ref": "#/$defs/TitleRule",
-          "description": "A short bar drawn with the title: 'above' or 'below' it, 'none' (removes a rule a farther level asks for), or the object form with its measures. A rule above never draws over a tag, which stands in its place. A layout record's rule ranks last: a rule the slide, the deck or the theme writes replaces it (on an opener design.opener.title.rule too; 'none' removes it), the one field where the record does not beat the deck. A record's title rule draws only on a slide whose primary regions hold no block (its headings stand alone, as on a cover or a section: the 0.37 title region rule); a rule from the slide, the deck or the theme draws on every slide with a title, covers and slides with a body alike, so a deck or theme rule that replaces a record's bar also draws where the bar did not. A rule below with length 'full' stands under the whole heading, after a subtitle in the title's group; a bar of any other length stays between the title and the subtitle."
+          "description": "A short bar drawn with the title: 'above' or 'below' it, 'none' (removes a rule a farther level asks for), or the object form with its measures. A rule above never draws over a tag, which stands in its place. A layout record's rule ranks last: a rule the slide, the deck or the theme writes replaces it (on a title slide design.titleSlide.title.rule too; 'none' removes it), the one field where the record does not beat the deck. A record's title rule draws only on a slide whose primary regions hold no block (its headings stand alone, as on a cover or a section: the 0.37 title region rule); a rule from the slide, the deck or the theme draws on every slide with a title, covers and slides with a body alike, so a deck or theme rule that replaces a record's bar also draws where the bar did not. A rule below with length 'full' stands under the whole heading, after a subtitle in the title's group; a bar of any other length stays between the title and the subtitle."
         }
       },
       "examples": [
@@ -5227,43 +5227,43 @@
         { "fontSize": 60, "fontWeight": 300, "letterSpacing": -0.02 }
       ]
     },
-    "OpenerTitleStyle": {
+    "TitleSlideTitleStyle": {
       "type": "object",
       "additionalProperties": false,
-      "description": "The look of an opener's title (design.opener.title; OPF 0.38): design.title's keys without position. Every field is optional and resolved on its own (see design.opener).",
+      "description": "The look of a title slide's title (design.titleSlide.title; OPF 0.38): design.title's keys without position. Every field is optional and resolved on its own (see design.titleSlide).",
       "properties": {
         "fontSize": {
           "oneOf": [
             { "type": "string", "enum": ["auto"] },
             { "type": "number", "exclusiveMinimum": 0, "maximum": 4000 }
           ],
-          "description": "An opener title's size in points, as a run's fontSize, or 'auto' (the default): the engine's opener size, grown by the type scale while it keeps its line count. The deck's and the theme's design.title.fontSize do not reach an opener. A slide's own design.title.fontSize (and its layout record's) does, and it beats the deck's and the theme's design.opener.title.fontSize; the slide's own design.opener.title.fontSize beats it. A requested size is honored: the heading box grows to hold it on as many lines as it takes, and the fit sets it smaller only when the slide cannot hold it (opf/text-shrunk names both sizes). A run's own fontSize wins.",
+          "description": "A title slide title's size in points, as a run's fontSize, or 'auto' (the default): the engine's title slide size, grown by the type scale while it keeps its line count. The deck's and the theme's design.title.fontSize do not reach a title slide. A slide's own design.title.fontSize (and its layout record's) does, and it beats the deck's and the theme's design.titleSlide.title.fontSize; the slide's own design.titleSlide.title.fontSize beats it. A requested size is honored: the heading box grows to hold it on as many lines as it takes, and the fit sets it smaller only when the slide cannot hold it (opf/text-shrunk names both sizes). A run's own fontSize wins.",
           "examples": ["auto", 44]
         },
         "fontWeight": {
           "$ref": "#/$defs/FontWeight",
-          "description": "An opener title's weight (engine default 700)."
+          "description": "A title slide title's weight (engine default 700)."
         },
         "color": {
           "$ref": "#/$defs/ColorRef",
-          "description": "An opener title's color, drawn as given (engine default: the text color of the opener's ground). The deck's and the theme's design.title.color do not reach an opener. A slide's own design.title.color (and its layout record's) does, and it beats the deck's and the theme's design.opener.title.color; the slide's own design.opener.title.color beats it."
+          "description": "A title slide title's color, drawn as given (engine default: the text color of the title slide's ground). The deck's and the theme's design.title.color do not reach a title slide. A slide's own design.title.color (and its layout record's) does, and it beats the deck's and the theme's design.titleSlide.title.color; the slide's own design.titleSlide.title.color beats it."
         },
         "letterSpacing": {
           "$ref": "#/$defs/LetterSpacing",
-          "description": "An opener title's letter spacing in em (engine default: the engine's own, none for most text). PowerPoint: spc on the title's runs."
+          "description": "A title slide title's letter spacing in em (engine default: the engine's own, none for most text). PowerPoint: spc on the title's runs."
         },
         "caps": {
           "$ref": "#/$defs/TextCaps",
-          "description": "An opener title's capitals (engine default 'none'). PowerPoint: cap on the title's runs."
+          "description": "A title slide title's capitals (engine default 'none'). PowerPoint: cap on the title's runs."
         },
         "align": {
           "type": "string",
           "enum": ["start", "center", "end"],
-          "description": "Horizontal alignment of an opener's title; default design.title.align, then 'start'. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' the opposite edge. The tag follows it, and so does the subtitle while it sits in the title's group and sets no align of its own."
+          "description": "Horizontal alignment of a title slide's title; default design.title.align, then 'start'. Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' the opposite edge. The tag follows it, and so does the subtitle while it sits in the title's group and sets no align of its own."
         },
         "rule": {
           "$ref": "#/$defs/TitleRule",
-          "description": "A short bar drawn with an opener's title (default design.title.rule): 'above' or 'below' it, 'none' (removes a rule a farther level asks for), or the object form with its measures. A rule above never draws over a tag, which stands in its place. A layout record's rule (the gallery openers' accent bar) ranks last: a rule the slide, the deck or the theme writes replaces it, 'none' included. A record's rule draws only on a slide whose primary regions hold no block (its headings stand alone, as on a cover or a section: the 0.37 title region rule); a rule from the slide, the deck or the theme draws on every slide with a title."
+          "description": "A short bar drawn with a title slide's title (default design.title.rule): 'above' or 'below' it, 'none' (removes a rule a farther level asks for), or the object form with its measures. A rule above never draws over a tag, which stands in its place. A layout record's rule (the gallery title slides' accent bar) ranks last: a rule the slide, the deck or the theme writes replaces it, 'none' included. A record's rule draws only on a slide whose primary regions hold no block (its headings stand alone, as on a cover or a section: the 0.37 title region rule); a rule from the slide, the deck or the theme draws on every slide with a title."
         }
       },
       "examples": [{ "fontSize": 72, "fontWeight": 300 }, { "align": "center", "rule": "above" }]
@@ -5273,18 +5273,18 @@
       "enum": ["top", "start"],
       "description": "Arranges a slide's heading group beside the body ('start', on the reading side) or above it ('top'); for text alignment use align."
     },
-    "OpenerStyle": {
+    "TitleSlideStyle": {
       "type": "object",
       "additionalProperties": false,
-      "description": "The title and subtitle of an opener (design.opener; OPF 0.38). Each takes design.title's keys without position, which an opener does not take: it arranges no body beside its headings. Each field resolves on its own over the slide, the layout record, the deck and the theme, nearest first, and on each level design.opener's field comes before design.title's (design.subtitle's). For fontSize and color the deck and the theme are read from design.opener alone (their design.title and design.subtitle values are skipped); the slide's and the layout record's design.title (design.subtitle) still set them on the opener. design.title gives the full order.",
+      "description": "The title and subtitle of a title slide (design.titleSlide; OPF 0.38). Each takes design.title's keys without position, which a title slide does not take: it arranges no body beside its headings. Each field resolves on its own over the slide, the layout record, the deck and the theme, nearest first, and on each level design.titleSlide's field comes before design.title's (design.subtitle's). For fontSize and color the deck and the theme are read from design.titleSlide alone (their design.title and design.subtitle values are skipped); the slide's and the layout record's design.title (design.subtitle) still set them on the title slide. design.title gives the full order.",
       "properties": {
         "title": {
-          "$ref": "#/$defs/OpenerTitleStyle",
-          "description": "An opener's title: fontSize, fontWeight, color, letterSpacing, caps, align and rule. Its size defaults to 'auto' (the opener's grown size) and its color to the text color of its ground: the deck's and the theme's design.title set neither, the slide's own and the layout record's do. Its other fields fall back to design.title on the same level."
+          "$ref": "#/$defs/TitleSlideTitleStyle",
+          "description": "A title slide's title: fontSize, fontWeight, color, letterSpacing, caps, align and rule. Its size defaults to 'auto' (the title slide's grown size) and its color to the text color of its ground: the deck's and the theme's design.title set neither, the slide's own and the layout record's do. Its other fields fall back to design.title on the same level."
         },
         "subtitle": {
           "$ref": "#/$defs/SubtitleStyle",
-          "description": "An opener's subtitle: the fields of design.subtitle. Its size defaults to 'auto' (grown with the title) and its color to the secondary text color of its ground: the deck's and the theme's design.subtitle set neither, the slide's own and the layout record's do. Its other fields fall back to design.subtitle on the same level."
+          "description": "A title slide's subtitle: the fields of design.subtitle. Its size defaults to 'auto' (grown with the title) and its color to the secondary text color of its ground: the deck's and the theme's design.subtitle set neither, the slide's own and the layout record's do. Its other fields fall back to design.subtitle on the same level."
         }
       },
       "examples": [{ "title": { "fontSize": 72, "fontWeight": 300 }, "subtitle": { "fontSize": 28 } }]
@@ -5292,14 +5292,14 @@
     "SubtitleStyle": {
       "type": "object",
       "additionalProperties": false,
-      "description": "The look of a slide subtitle (design.subtitle, and an opener's design.opener.subtitle; OPF 0.38): design.title's keys without position. Every field is optional and resolved on its own (see design.subtitle and design.opener).",
+      "description": "The look of a slide subtitle (design.subtitle, and a title slide's design.titleSlide.subtitle; OPF 0.38): design.title's keys without position. Every field is optional and resolved on its own (see design.subtitle and design.titleSlide).",
       "properties": {
         "fontSize": {
           "oneOf": [
             { "type": "string", "enum": ["auto"] },
             { "type": "number", "exclusiveMinimum": 0, "maximum": 4000 }
           ],
-          "description": "The subtitle's size in points, as a run's fontSize, or 'auto' (the default): the engine's size, the body's role size, grown with the title on an opener. A requested size is honored: the heading box grows to hold it on as many lines as it takes, and the fit sets it smaller only when the slide cannot hold it (opf/text-shrunk names both sizes). A run's own fontSize wins. On an opener the deck's and the theme's design.subtitle.fontSize are not used (design.opener.subtitle.fontSize sets the size there); a slide's own, and its layout record's, are.",
+          "description": "The subtitle's size in points, as a run's fontSize, or 'auto' (the default): the engine's size, the body's role size, grown with the title on a title slide. A requested size is honored: the heading box grows to hold it on as many lines as it takes, and the fit sets it smaller only when the slide cannot hold it (opf/text-shrunk names both sizes). A run's own fontSize wins. On a title slide the deck's and the theme's design.subtitle.fontSize are not used (design.titleSlide.subtitle.fontSize sets the size there); a slide's own, and its layout record's, are.",
           "examples": ["auto", 44]
         },
         "fontWeight": {
@@ -5308,7 +5308,7 @@
         },
         "color": {
           "$ref": "#/$defs/ColorRef",
-          "description": "The subtitle's color, drawn as given (engine default: the slide's secondary text color). On an opener the deck's and the theme's design.subtitle.color are not used: the subtitle keeps the secondary text color of the opener's ground unless design.opener.subtitle.color sets one. A slide's own design.subtitle.color, and its layout record's, do apply to its opener subtitle."
+          "description": "The subtitle's color, drawn as given (engine default: the slide's secondary text color). On a title slide the deck's and the theme's design.subtitle.color are not used: the subtitle keeps the secondary text color of the title slide's ground unless design.titleSlide.subtitle.color sets one. A slide's own design.subtitle.color, and its layout record's, do apply to its title slide subtitle."
         },
         "letterSpacing": {
           "$ref": "#/$defs/LetterSpacing",

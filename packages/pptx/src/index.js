@@ -1272,7 +1272,7 @@ function importSlide(entries, slidePath, slideIndex, presentationDimensions, opt
   const subtitleItem = heading('subtitle')??takeSubtitleItem(items, titleItem, dimensions, inferHeadings);
   if (subtitleItem) slide.subtitle = headingText(subtitleItem);
   // OPF 0.38: a foreign file's title placeholder (title or ctrTitle) maps back to design.title: its fields other than the size reach an
-  // opener too, so a centered ctrTitle stays centered on any layout.
+  // title slide too, so a centered ctrTitle stays centered on any layout.
   const titleStyle = !options.hasOpfTags && inferHeadings ? titleStyleOf(titleItem, options.rtlDeck) : undefined;
 
   // Heading inference keeps its existing scalar/native metrics. Only remaining
@@ -2929,7 +2929,7 @@ function slideTagColor(context) {
   const own = context.tagLook?.color;
   return own === undefined ? tagColor(context) : nativeColor(own, slideTagHex(context), context);
 }
-// OPF 0.38: a title's or subtitle's own color (design.title.color, design.opener.title.color on an opener, design.subtitle.color: core's
+// OPF 0.38: a title's or subtitle's own color (design.title.color, design.titleSlide.title.color on a title slide, design.subtitle.color: core's
 // SlideComposition.design.title and .subtitle), else the text color. headingHex is its literal, undefined without one.
 function headingHex(context, field) {
   const own = field === 'title' || field === 'subtitle' ? context.headingLooks?.[field]?.color : undefined;

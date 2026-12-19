@@ -1350,7 +1350,7 @@
       "layout": "cover",
       "title": "A cover title set at display size on as many lines as it takes",
       "design": {
-        "opener": {
+        "titleSlide": {
           "title": {
             "fontSize": 56.25
           }
@@ -1447,7 +1447,7 @@
       "title": "Part two",
       "subtitle": "The routes in detail",
       "design": {
-        "opener": {
+        "titleSlide": {
           "title": {
             "fontSize": 60,
             "rule": {

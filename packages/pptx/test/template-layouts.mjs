@@ -68,10 +68,10 @@ const layoutTag = (entries, path) => {
 const placeholders = xml => [...xml.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map(([shape]) => ({
   name: shape.match(/<p:cNvPr\b[^>]*\bname="([^"]*)"/)[1], type: shape.match(/<p:ph\b[^>]*\btype="(\w+)"/)?.[1] ?? 'obj', idx: shape.match(/<p:ph\b[^>]*\bidx="(\d+)"/)?.[1],
   box: shape.match(/<a:off x="(-?\d+)" y="(-?\d+)"\/><a:ext cx="(\d+)" cy="(\d+)"\/>/)?.slice(1).map(Number)}));
-// LH-200: an opener (the title region first, placed by an explicit anchor, every other entry a media region) gets PowerPoint's
+// LH-200: a title slide (the title region first, placed by an explicit anchor, every other entry a media region) gets PowerPoint's
 // centered title over a subtitle, anchored as its title region; every other layout one title placeholder.
-const OPENER_ANCHOR = {top: 't', middle: 'ctr', bottom: 'b'};
-const openerAnchor = record => { const [first, ...rest] = record.regions, anchor = OPENER_ANCHOR[anchorY(first?.anchor)]; return first?.name === 'title' && anchor && rest.every(entry => entry.role === 'media') ? anchor : undefined; };
+const TITLE_SLIDE_ANCHOR = {top: 't', middle: 'ctr', bottom: 'b'};
+const titleSlideAnchor = record => { const [first, ...rest] = record.regions, anchor = TITLE_SLIDE_ANCHOR[anchorY(first?.anchor)]; return first?.name === 'title' && anchor && rest.every(entry => entry.role === 'media') ? anchor : undefined; };
 // The placeholder kind of a region and its index: a base per kind plus the region's position among that kind's regions.
 const kindOf = region => {
   // A diagram never binds to a placeholder, so it does not change the kind.
@@ -197,7 +197,8 @@ assert.deepEqual(diagnostics.filter(item => /layout|region|packaging/.test(item.
     assert.deepEqual(tag.regions, Object.fromEntries(Object.entries(indexesOf(record)).map(([name, idx]) => [String(idx), name])), `${tag.id}: region indexes follow the record`);
     byId.set(tag.id, path);
     assert.equal(xml.match(/<p:cSld name="([^"]*)"/)[1], record.name, 'The layout is named by the record');
-    const expectedType = {cover: 'title', section: 'secHead', text: 'obj', list: 'obj', agenda: 'obj', faq: 'obj', 'two-column': 'twoObj', comparison: 'twoObj', 'image-beside': 'picTx'}[tag.id] ?? 'cust';
+    // OPF 0.38: a title slide record's type gives its PowerPoint type (title, secHead); a titleOnly record with a body region (the statement) is cust.
+    const expectedType = {title: 'title', section: 'secHead'}[record.type] ?? {text: 'obj', list: 'obj', agenda: 'obj', faq: 'obj', 'two-column': 'twoObj', comparison: 'twoObj', 'image-beside': 'picTx'}[tag.id] ?? 'cust';
     assert.match(xml, new RegExp(`<p:sldLayout\\b[^>]*\\btype="${expectedType}"`), `${tag.id} is a ${expectedType} layout`);
     // A placeholder per area at composeLayoutAreas' box (bled regions to the slide edge), and RR-11's three footer placeholders.
     const shapes = placeholders(xml), parsed = layoutTemplate(record);
@@ -215,17 +216,17 @@ assert.deepEqual(diagnostics.filter(item => /layout|region|packaging/.test(item.
     }
     const title = shapes.filter(item => ['title', 'ctrTitle'].includes(item.type));
     assert.equal(title.length, 1, `${tag.id}: one title placeholder`);
-    const opener = openerAnchor(record);
-    assert.equal(title[0].type, opener ? 'ctrTitle' : 'title');
-    assert.equal(shapes.some(item => item.type === 'subTitle' && item.idx === '1'), Boolean(opener), `${tag.id}: a subtitle placeholder on openers only`);
-    if (opener) assert.match(xml, new RegExp(`<p:ph type="ctrTitle"/>[\\s\\S]*?<a:bodyPr anchor="${opener}"/>`), `${tag.id}: the title at its region's anchor`);
-    if (opener) {
+    const titleSlide = titleSlideAnchor(record);
+    assert.equal(title[0].type, titleSlide ? 'ctrTitle' : 'title');
+    assert.equal(shapes.some(item => item.type === 'subTitle' && item.idx === '1'), Boolean(titleSlide), `${tag.id}: a subtitle placeholder on title slides only`);
+    if (titleSlide) assert.match(xml, new RegExp(`<p:ph type="ctrTitle"/>[\\s\\S]*?<a:bodyPr anchor="${titleSlide}"/>`), `${tag.id}: the title at its region's anchor`);
+    if (titleSlide) {
       const {parts} = areas.find(item => item.name === 'title');
       const boxOf = box => [box.x, box.y, box.width, box.height].map(emu);
       assert.deepEqual(title[0].box, boxOf(parts.title), `${tag.id}: ctrTitle at core's title part`);
       assert.deepEqual(shapes.find(item => item.type === 'subTitle').box, boxOf(parts.subtitle), `${tag.id}: subTitle at core's subtitle part`);
     }
-    if (opener) {
+    if (titleSlide) {
       const {parts} = areas.find(item => item.name === 'title');
       assert.deepEqual(title[0].box, [parts.title.x, parts.title.y, parts.title.width, parts.title.height].map(emu), );
       assert.deepEqual(shapes.find(item => item.type === 'subTitle').box, [parts.subtitle.x, parts.subtitle.y, parts.subtitle.width, parts.subtitle.height].map(emu), );
@@ -352,7 +353,7 @@ assert.deepEqual(diagnostics.filter(item => /layout|region|packaging/.test(item.
     }
     const heading = geometry.headingAreas.find(area => area.name === 'title');
     const title = shapes.find(item => ['title', 'ctrTitle'].includes(item.type));
-    const titleBox = boxOf(openerAnchor(templates[slide.layout]) ? heading.parts.title : heading.box);
+    const titleBox = boxOf(titleSlideAnchor(templates[slide.layout]) ? heading.parts.title : heading.box);
     assert.deepEqual(slide.layout === 'quote' ? [title.box[0], title.box[2]] : title.box, slide.layout === 'quote' ? [titleBox[0], titleBox[2]] : titleBox, `${slide.layout}: the title placeholder`);
   }
   assert.ok(compared >= 35, `${compared} regions compared`);

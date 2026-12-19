@@ -50,7 +50,7 @@ export function flatTitleHelp(key: string, value: unknown): string {
   const target = flatTitleTarget(key, value);
   if (!target) return "";
   const where = `design.${target.object}.${target.field}`;
-  return `OPF 0.38 moved design.${key} into ${where}: the title's settings are one object, design.title (design.subtitle for the subtitle, design.opener for an opener's title and subtitle). Write ${JSON.stringify(target.value)} at ${where}; the fix moves it.`;
+  return `OPF 0.38 moved design.${key} into ${where}: the title's settings are one object, design.title (design.subtitle for the subtitle, design.titleSlide for a title slide's title and subtitle). Write ${JSON.stringify(target.value)} at ${where}; the fix moves it.`;
 }
 
 /**

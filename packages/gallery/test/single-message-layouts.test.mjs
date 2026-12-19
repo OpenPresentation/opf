@@ -1,5 +1,5 @@
 // WI-2 (whole-group placement): the single-message layouts place the title and what belongs to it as one group, and
-// the agenda beside its title (0.34 agenda-split, OPF 0.35 agenda with design.title.position start) binds as an opener. Each changed record is checked against the geometry of its 0.26.10 form.
+// the agenda beside its title (0.34 agenda-split, OPF 0.35 agenda with design.title.position start) binds as a title slide. Each changed record is checked against the geometry of its 0.26.10 form.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { composeSlide } from '@openpresentation/opf/composition';

@@ -341,7 +341,7 @@ function parse(layout: unknown): Parsed {
       names.add(name);
       if (heading) {
         // LH-130: a heading region takes a size and an anchor for its group; content rules belong on a body region. OPF 0.38: the title's rule
-        // is the record's design.title.rule (or design.opener.title.rule; the region's boolean `rule` is gone; opf fix moves it).
+        // is the record's design.title.rule (or design.titleSlide.title.rule; the region's boolean `rule` is gone; opf fix moves it).
         const own = ['name', 'size', 'anchor'];
         for (const key of Object.keys(entry)) if (!own.includes(key)) add('layout-region', `${at}/${key}`, key === 'rule' ? `OPF 0.38 moved the title region's rule into the record's design.title.rule ("above" for true); 'rule' is no region key` : `'${name}' is a heading region and takes only a size and an anchor; '${key}' belongs on a body region`);
         anchorCheck(`${at}/anchor`, entry.anchor, true);
