@@ -393,3 +393,42 @@ test("a 0.37 record imported as written (a cell's or a shape's string anchor) fa
   assert.deepEqual(errors.map((finding) => finding.path), ['/slides/0/table/rows/0/0/style/anchor', '/slides/1/blocks/0/anchor']);
   for (const finding of errors) assert.match(finding.message, /opf fix/, finding.message);
 });
+
+// A row of three cards whose text grows one body step together (LH-48): placing one card's blocks, or lining the cards up on shared
+// tracks, moves boxes only (card-row defect: each key below set the whole row back to the role size, and tracks reported small cells).
+test("a card row keeps its grown type size and reports no small cell under a card's anchor, its composition's anchor or distribute, and shared tracks", () => {
+  const card = (name, figure, note) => ({ surface: 'card', blocks: [{ text: name }, { text: figure }, { text: note }] });
+  const row = (cards, composition = {}) => ({ title: 'Three crews, one season', composition: { mode: 'row', ...composition }, blocks: cards });
+  const cards = () => [card('Harbor', '9', 'boats refitted'), card('Quarry', '24', 'trucks on the new route'), card('Upper river and the two ferry towns', '63', 'landings rebuilt before the thaw')];
+  const textSizes = (result) => result.items.filter((entry) => entry.text && entry.field !== 'title').map((entry) => `${entry.path.replace(/^slides\.0\./, '')}=${entry.text.fontSize}`).join(' ');
+  const smallCells = (result) => result.diagnostics.filter((entry) => entry.code === 'small-cell').map((entry) => entry.path);
+  const plain = compose(row(cards()));
+  const base = textSizes(plain);
+  assert.deepEqual(smallCells(plain), []);
+  assert.ok(compose(row(cards()), { fill: false }).items.find((entry) => entry.path === 'slides.0.blocks.0.blocks.0.text').text.fontSize < item(plain, 'slides.0.blocks.0.blocks.0.text').text.fontSize, 'the plain row grows past its role size');
+  const variants = [['own anchor.y bottom', (list) => { list[1].anchor = { y: 'bottom' }; }]];
+  for (const y of ['top', 'middle', 'bottom', 'stretch']) variants.push([`composition.anchor.y ${y}`, (list) => { list[1].composition = { anchor: { y } }; }]);
+  variants.push(['composition.distribute between', (list) => { list[1].composition = { distribute: 'between' }; }]);
+  for (const [name, change] of variants) {
+    const list = cards();
+    change(list);
+    const result = compose(row(list));
+    assert.equal(textSizes(result), base, name);
+    assert.deepEqual(smallCells(result), [], name);
+  }
+  const tracked = compose(row(cards(), { tracks: 'shared' }));
+  assert.equal(textSizes(tracked), base, 'tracks shared');
+  assert.deepEqual(smallCells(tracked), [], 'tracks shared');
+  const bodies = [0, 1, 2].map((index) => item(tracked, `slides.0.blocks.${index}.blocks.1.text`).box.y);
+  assert.ok(bodies.every((y) => near(y, bodies[0])), `the figures share one track: ${bodies.join(', ')}`);
+});
+
+test("a card placed at the height it needs keeps its blocks stacked, as they are without the anchor (they were set side by side)", () => {
+  const card = (name, figure, note, extra = {}) => ({ surface: 'card', ...extra, blocks: [{ text: name }, { text: figure }, { text: note }] });
+  for (const extra of [{ anchor: { y: 'bottom' } }, { anchor: { y: 'middle' } }]) {
+    const result = compose({ title: 'Three crews, one season', composition: { mode: 'row' }, blocks: [card('Harbor', '9', 'boats refitted'), card('Quarry', '24', 'trucks on the new route', extra), card('Upper river', '63', 'landings rebuilt')] });
+    const boxes = [0, 1, 2].map((index) => item(result, `slides.0.blocks.1.blocks.${index}.text`).box);
+    assert.ok(boxes.every((box) => near(box.x, boxes[0].x) && near(box.width, boxes[0].width)), `one column: ${JSON.stringify(extra)}`);
+    assert.ok(boxes[0].y < boxes[1].y && boxes[1].y < boxes[2].y, `stacked in order: ${JSON.stringify(extra)}`);
+  }
+});
