@@ -8,7 +8,7 @@
   "repository": "https://github.com/OpenPresentation/opf",
   "license": "MIT",
   "keywords": ["presentations", "slides", "pptx", "powerpoint", "opf", "decks"],
-  "icon": "./assets/icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://www.openpresentation.org/docs/mcp/claude",
   "supportUrl": "https://github.com/OpenPresentation/opf/issues",
   "privacyPolicyUrl": "https://www.openpresentation.org/privacy",

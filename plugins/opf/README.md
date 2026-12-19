@@ -4,18 +4,18 @@ Write, check and show slide decks in the [Open Presentation Format](https://www.
 
 ## What is in the plugin
 
-- **Skills**: `opf-show` (show, edit and export a deck in the conversation), `opf-author` (write a deck from a brief or notes), `opf-layout` (arrange slides and fix overflow), `opf-presets` (themes, layouts, color and font schemes, icons and example decks from the default catalog), `opf-edit` (precise changes), `opf-export` (PowerPoint, PDF and image fidelity) and `opf-inspect` (fix validation errors, look up exact schema fields). The six `opf-*` skills other than `opf-show` are copies of the skills in the OPF repository's `skills/` folder.
+- **Skills**: `opf-show` (show, edit and export a deck in the conversation), `opf-author` (write a deck from a brief or notes), `opf-layout` (arrange slides and fix overflow), `opf-presets` (themes, layouts, color and font schemes, icons and example decks from the default catalog), `opf-edit` (precise changes), `opf-export` (PowerPoint, PDF and image fidelity) and `opf-inspect` (fix validation errors, look up exact schema fields). The six `opf-*` skills other than `opf-show` are copies of the skills in the OPF repository's `skills/` folder, without their helper scripts (the plugin is instructions only).
 - **Connector**: the hosted OPF MCP server at `https://openpresentation.org/mcp`. It checks, converts and shows decks, searches the OPF documentation, schemas and catalog, and opens the OPF viewer. It is read-only and needs no account or key.
 
 ## Get started
 
-1. Add the plugin. In Claude Code:
+1. Add the plugin. In Claude on the web or desktop, find **OpenPresentation (OPF)** in Claude's directory and add it. The connector alone is also listed there ([OpenPresentation (OPF)](https://claude.ai/directory/connectors/openpresentation)) if you only want the tools and the viewer. In Claude Code:
 
    ```
    /plugin install opf --marketplace OpenPresentation/opf
    ```
 
-   In Claude on the web or desktop, add the marketplace `OpenPresentation/opf` and install **opf** from it.
+   You can also add the marketplace `OpenPresentation/opf` and install **opf** from it.
 2. On the plugin's page, connect **opf** under Connectors. There is no sign-in.
 3. Ask for a deck, for example: "Make a five-slide update on our Q3 results with a revenue chart." The deck opens in the viewer. Use its Export menu for a PowerPoint file.
 
@@ -28,6 +28,10 @@ In a terminal client the viewer is not drawn; the tools still check and convert 
 - The OPF viewer runs on your device inside the conversation. Editing, drawing and exporting happen there; the viewer loads only its own page, fonts and icons from the server.
 
 Privacy policy: <https://www.openpresentation.org/privacy>. Terms: <https://www.openpresentation.org/terms>.
+
+## Where this plugin lives
+
+The source is the `plugins/opf` folder and the `skills/` folder of [OpenPresentation/opf](https://github.com/OpenPresentation/opf). Each stable OPF release copies the folder to [OpenPresentation/opf-plugin](https://github.com/OpenPresentation/opf-plugin), the repository Claude's directory reads. Change the plugin in OpenPresentation/opf, not in the copy.
 
 ## Support
 

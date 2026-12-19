@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -40,6 +40,21 @@ test('a skill edited in skills/ but not synced fails, and sync repairs it', () =
     assert.deepEqual(check(dir), []);
     writeFileSync(path.join(dir, 'packages/mcp/package.json'), '{ "version": "9.9.9" }\n');
     assert.match(check(dir).join('\n'), /not the packages' 9\.9\.9/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a skill's scripts/ folder stays out of the plugin (Claude's directory takes programs only from Verified organizations)", () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'opf-plugin-'));
+  try {
+    for (const part of ['skills', 'plugins', '.claude-plugin', 'packages/mcp/package.json']) cpSync(path.join(REPOSITORY_ROOT, part), path.join(dir, part), { recursive: true });
+    assert.ok(existsSync(path.join(dir, 'skills/opf-inspect/scripts/opf-inspect.mjs')), 'the source skill keeps its helper');
+    sync(dir);
+    assert.ok(!existsSync(path.join(dir, 'plugins/opf/skills/opf-inspect/scripts')), 'the copy has no scripts/');
+    assert.deepEqual(check(dir), []);
+    cpSync(path.join(dir, 'skills/opf-inspect/scripts'), path.join(dir, 'plugins/opf/skills/opf-inspect/scripts'), { recursive: true });
+    assert.match(check(dir).join('\n'), /opf-inspect\/scripts\/opf-inspect\.mjs is not in skills\/opf-inspect/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
