@@ -236,7 +236,8 @@ _No named properties._
 | `opener` | no | `ref:OpenerStyle` | The title and subtitle of an opener (OPF 0.38): a slide whose title is its message, such as a cover, a section, a statement or a closing. A slide is an opener when its layout record says opener: true (the gallery's co... |
 | `subtitle` | no | `ref:SubtitleStyle` | The subtitle of every slide (OPF 0.38): the keys of design.title without position (the subtitle follows the title, or sits in its layout's subtitle region). Each field is resolved on its own, nearest first: the slide'... |
 | `align` | no | `enum:start \| center \| end` | Default horizontal alignment of the body text: text blocks, quotes and metrics (not the title, which follows design.title.align). The nearest 'align' wins: a run's (for its paragraph), then the block's, then its group... |
-| `surface` | no | `enum:card \| none` | The surface the body blocks are drawn on: 'card' draws each body block on a card in the scheme's card neutral with its border and a small corner radius, its content inset from the card's edges; 'none' draws them on th... |
+| `surface` | no | `enum:card \| none` | The surface the body blocks are drawn on: 'card' draws each body block on a card (the card design.card describes, else the scheme's card neutral with its border and a small corner radius), its content inset from the c... |
+| `card` | no | `ref:CardStyle` | What a card looks like (OPF 0.38): its fill, border, corner radius, shadow and the room inside it, set once for every card of the slide or deck. It styles every card: the automatic card of design.surface 'card', a blo... |
 | `imageFit` | no | `enum:cover \| contain \| stretch \| auto` | Default fit of image blocks (and Slide.image) that set no fit of their own: 'cover' fills the frame and crops what overflows around the block's focus, 'contain' shows the whole picture in a frame of its own proportion... |
 | `listBullet` | no | `ref:ListBullet` | Marker style for items and bullets lists: a type, or an object that also sets the bullet's character, color and size. Effective value: the slide's design, then the slide's layout record's design, then the deck's desig... |
 | `chip` | no | `ref:IconChip` | The default icon chip of the slide or deck (shape, fill, glyph color, size) for every list entry, metric and group icon. Effective value, field by field: the slide's design, then the layout record's design, then the d... |
@@ -787,23 +788,73 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: A surface of the author's, from its preset or from nothing: its frame in the shape block's vocabulary (shape, adjust, fill, stroke, opacity, shadow), the room between its edges and the content (padding), the color variant its text follows (variant) and a picture to fill it (image, with fit, focus and overlay as on an image block, without callouts or recolor). Without a fill the surface takes its preset's or its variant's fill, else none, so a surface with only a stroke or a shadow draws just...
+- Purpose: A surface of the author's, from its preset or from nothing: its frame in the shape block's vocabulary (shape, adjust, fill, stroke, opacity, shadow) and a corner radius in pixels (radius), the room between its edges and the content (padding), the color variant its text follows (variant) and a picture to fill it (image, with fit, focus and overlay as on an image block, without callouts or recolor). Without a fill the surface takes its preset's or its variant's fill, else none, so a surface wit...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `preset` | no | `enum:card` | The surface this one starts from: 'card' is the card design.surface 'card' draws (the card neutral's fill, its border, the card's corner radius and inset); every other key of the SurfaceStyle replaces what it names. T... |
-| `shape` | no | `ref:ShapePreset` | The shape of the surface's frame (a DrawingML preset geometry), as on a shape block. Default roundRect with the card's corner radius when no adjust is given. |
-| `adjust` | no | `ref:ShapeAdjust` | The adjust handles of the surface's shape, as on a shape block; checked against that shape (roundRect by default). |
-| `fill` | no | `ref:ShapeFill` | 'none', a ColorRef, { gradient } or { pattern }. Default: the preset's fill, else the variant's background color, else none. |
+| `preset` | no | `enum:card` | The surface this one starts from: 'card' is the card design.surface 'card' draws, as design.card describes it (else the engine's card: the card neutral's fill, its border, the card's corner radius and inset); every ot... |
+| `shape` | no | `ref:ShapePreset` | The shape of the surface's frame (a DrawingML preset geometry), as on a shape block. Default roundRect with the card's corner radius (radius, else design.card's) when no adjust is given. |
+| `adjust` | no | `ref:ShapeAdjust` | The adjust handles of the surface's shape, as on a shape block; checked against that shape (roundRect by default). A fraction of the frame's shorter side, so the same adjust draws larger corners on a larger surface: f... |
+| `radius` | no | `ref:SurfaceRadius` | The corner radius of the rounded box (shape roundRect, the default), in reference pixels at a 720-pixel short edge: the same corner on a surface of any size. Not with adjust, nor with another shape, in the same object... |
+| `fill` | no | `ref:ShapeFill` | 'none', a ColorRef, { gradient } or { pattern }. Default: the preset's fill (the card's, design.card's fill where it sets one), else the variant's background color, else none. |
 | `stroke` | no | `ref:Stroke` | A line along the surface's outline. Default none. |
 | `opacity` | no | `number` | The fill's opacity (a:alpha), as on a shape block. Default 1. Text colors and the contrast check read a translucent fill blended over what is behind it: the fill of the surface it lies on (a block's surface in a group... |
-| `shadow` | no | `ref:Shadow` | Outer shadow of the surface. |
-| `padding` | no | `ref:BoxPadding` | The room between the surface's edges and the content. Default the card's inset (24 px at most, less in a small cell). 0 lets the content reach the edges. |
+| `shadow` | no | `ref:SurfaceShadow` | Outer shadow of the surface, or 'none' for no shadow (to remove the shadow design.card gives a card that starts from the preset). |
+| `padding` | no | `ref:BoxPadding` | The room between the surface's edges and the content. Default design.card's padding, else the card's inset (24 px at most, less in a small cell), side by side. 0 lets the content reach the edges. |
 | `variant` | no | `oneOf:ref:ColorVariantSlot / ref:ColorVariant` | The color variant of the deck's scheme the content on the surface is drawn in, as a slide's design.variant: a slot ('accent1', 'dark1', ...) or the ColorVariant object. The surface's fill defaults to the variant's bac... |
 | `image` | no | `allOf:ref:ImagePayload + schema` | A picture that fills the surface behind the content (a picture tile), clipped to the surface's shape and drawn above its fill: a source string or { src, alt, ... } without callouts. Text on it follows the overlay's co... |
 | `fit` | no | `enum:cover \| contain \| stretch` | How the picture fills the surface, as on an image block but without 'auto'. Default 'cover'. |
 | `focus` | no | `ref:ImageFocus` | The point of the picture kept in view when 'cover' crops it. |
 | `overlay` | no | `ref:Overlay` | A scrim over the picture, beneath the content, so text on the picture stays readable: { color, opacity } over the whole frame, or a band along one edge (edge, size). Text colors are chosen on the scrim's color, and th... |
+
+
+### CardStyle
+
+- Type: `object`
+- Required fields: none
+- Purpose: What a card looks like (design.card, OPF 0.38): the frame fields of a surface object (SurfaceStyle) with the same names and units, without preset (this is the preset) and without a picture (image, fit, focus, overlay: a picture belongs to one tile). A field left out keeps the engine's card: a fill that follows the slide (the scheme's card neutral), a 1 px border in the card's border neutral, the rounded box with 8 px corners, the inset of 24 px at most (less in a small cell), no shadow. Each...
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `shape` | no | `ref:ShapePreset` | The shape of every card (a DrawingML preset geometry). Default roundRect. |
+| `adjust` | no | `ref:ShapeAdjust` | The adjust handles of the card's shape, fractions of each card's shorter side, so cards of different sizes get different corners. For the rounded box prefer radius. Not with radius in the same object. |
+| `radius` | no | `ref:SurfaceRadius` | The corner radius of every card in reference pixels at a 720-pixel short edge, the same on a tall card and a short one. Only for the rounded box (shape roundRect, the default); not with adjust, nor with another shape,... |
+| `fill` | no | `ref:ShapeFill` | 'none', a ColorRef, { gradient } or { pattern }. Default the scheme's card neutral, which follows the slide (lighter or darker than it). A hex color is drawn as written on every slide. |
+| `stroke` | no | `ref:Stroke` | The card's border, or 'none'. Default 1 px in the card's border neutral. An object merges with a farther level's object, and with that default, field by field: { "width": 2 } keeps the border's color. |
+| `opacity` | no | `number` | The fill's opacity (a:alpha). Default 1. Text colors and the contrast check read a translucent fill blended over the slide. |
+| `shadow` | no | `ref:SurfaceShadow` | The card's outer shadow, or 'none' (to turn off a farther level's shadow). Default none. |
+| `padding` | no | `ref:BoxPadding` | The room between the card's edges and its content: one number, or per side (a side left out keeps the inset of the level below, else the card's). Default the card's inset: 24 px at most, a sixteenth of the card's shor... |
+| `variant` | no | `oneOf:ref:ColorVariantSlot / ref:ColorVariant` | The color variant the content on a card is drawn in, as a surface object's variant. The card keeps its fill (design.card's, else the card neutral): the variant does not change it, so a dark variant's light text on a l... |
+
+
+### SurfaceRadius
+
+- Type: `number`
+- Required fields: none
+- Purpose: A corner radius in reference pixels at a 720-pixel short edge (the unit of padding). A radius larger than half the surface's shorter side draws a pill. The engines draw it as the rounded box's corner (PPTX: roundRect with adj computed from each surface's size).
+
+_No named properties._
+
+
+### SurfaceRadiusRule
+
+- Type: `object`
+- Required fields: none
+- Purpose: radius sets the corner of the rounded box: an object that writes it writes no adjust, and no shape other than roundRect.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `adjust` | no | `unknown` |  |
+| `shape` | no | `const:"roundRect"` |  |
+
+
+### SurfaceShadow
+
+- Type: `anyOf:const:"none" / ref:Shadow`
+- Required fields: none
+- Purpose: A surface's or a card's outer shadow (Shadow), or 'none'.
+
+_No named properties._
 
 
 ### ShapePadding

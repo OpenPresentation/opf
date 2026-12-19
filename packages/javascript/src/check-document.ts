@@ -188,6 +188,9 @@ export function issueFinding(
 			: 'Choose one of this schema branch’s allowed values; inspect the other alternatives if the field uses another form.';
 	} else if (issue.keyword === 'dependentRequired')
 		help = `${JSON.stringify(issue.params.property)} only applies together with ${JSON.stringify(issue.params.missingProperty)}: add ${JSON.stringify(issue.params.missingProperty)}, or remove ${JSON.stringify(issue.params.property)}.`;
+	// FR-14: SurfaceRadiusRule forbids adjust beside radius in one surface or card style (a boolean false subschema at the adjust key).
+	else if (issue.keyword === 'false schema' && /\/adjust$/.test(issue.path))
+		help = 'radius and adjust both set the corner: keep radius (reference pixels, the same corner on every size) or adjust (a fraction of the shorter side), not both.';
 	else if (issue.keyword === 'opf') help = semanticHelp(issue);
 	else if ((issue.keyword === 'oneOf' || issue.keyword === 'anyOf') && Array.isArray(issue.params.properties)) help = foreignObjectHelp(issue);
 	const allowed = Array.isArray(issue.params.allowedValues)

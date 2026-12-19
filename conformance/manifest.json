@@ -1345,8 +1345,16 @@
       "file": "core/invalid/surface-unknown-key.opf.json",
       "levels": ["reader"],
       "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/surface" },
-      "description": "A surface object with a key the format does not define (the corner is the preset shape's adjust handle).",
+      "description": "A surface object with a key the format does not define (the corner is `radius` or the preset shape's adjust handle).",
       "basis": "opf.schema.json#/$defs/SurfaceStyle/additionalProperties"
+    },
+    {
+      "id": "core.invalid.surface-radius-adjust",
+      "file": "core/invalid/surface-radius-adjust.opf.json",
+      "levels": ["reader"],
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/surface" },
+      "description": "A surface object that gives its corner twice: `radius` (pixels) with the shape's `adjust` handle; a surface writes one of them.",
+      "basis": "opf.schema.json#/$defs/SurfaceRadiusRule"
     },
     {
       "id": "core.invalid.key-emphasis-old",
