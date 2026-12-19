@@ -85,8 +85,8 @@ for (const preset of ["1:1", "4:5", "9:16"]) {
   assert.equal(activeSchema({ $ref: "#/$defs/Watermark" }, { text: "DRAFT", opacity: 0.1 }).title, "text");
   assert.equal(activeSchema({ $ref: "#/$defs/Watermark" }, { src: "asset:x", opacity: 0.1 }).title, "src");
   assert.deepEqual(createSchemaValue({ $ref: "#/$defs/Watermark" }), { opacity: 0, src: "" });
-  // code.highlight resolves to an array of line numbers and [start, end] ranges.
-  const highlight = schemaAtPath(deck(), "slides.1.code.highlight");
+  // code.highlight.lines resolves to an array of line numbers and [start, end] ranges.
+  const highlight = schemaAtPath(deck(), "slides.1.code.highlight.lines");
   assert.equal(highlight.type, "array");
   assert.deepEqual(schemaVariants(highlight.items).map((variant) => variant.type), ["integer", "array"]);
 }
@@ -96,14 +96,14 @@ for (const preset of ["1:1", "4:5", "9:16"]) {
   const editor = session();
   const plain = toSvg(editor.presentation, 2, { trace: true });
   assert.equal(plain.includes("data-opf-code-highlight"), false, "no band without the field");
-  editor.set("slides.1.code.highlight", [2, [3, 4]], { rejectInvalid: true });
-  assert.deepEqual(editor.get("slides.1.code.highlight"), [2, [3, 4]]);
+  editor.set("slides.1.code.highlight", { lines: [2, [3, 4]] }, { rejectInvalid: true });
+  assert.deepEqual(editor.get("slides.1.code.highlight"), { lines: [2, [3, 4]] });
   const marked = toSvg(editor.presentation, 2, { trace: true });
   assert.equal(marked.match(/data-opf-code-highlight="true"/g)?.length, 1, "lines 2-4 are one band");
-  assert.throws(() => editor.set("slides.1.code.highlight", [0], { rejectInvalid: true }), OPFEditorError, "line numbers start at 1");
-  assert.throws(() => editor.set("slides.1.code.highlight", [[1, 2, 3]], { rejectInvalid: true }), OPFEditorError);
+  assert.throws(() => editor.set("slides.1.code.highlight", { lines: [0] }, { rejectInvalid: true }), OPFEditorError, "line numbers start at 1");
+  assert.throws(() => editor.set("slides.1.code.highlight", { lines: [[1, 2, 3]] }, { rejectInvalid: true }), OPFEditorError);
   // A line past the end is a warning, not an error, and draws nothing.
-  editor.set("slides.1.code.highlight", [9], { rejectInvalid: true });
+  editor.set("slides.1.code.highlight", { lines: [9] }, { rejectInvalid: true });
   const result = validate(editor.presentation);
   assert.equal(result.valid, true);
   const outOfRange = result.findings.filter((finding) => finding.ruleId === "opf/code-highlight-out-of-range");

@@ -105,8 +105,8 @@
       "file": "core/valid/icon-chips-and-markers.opf.json",
       "levels": ["reader", "writer"],
       "expect": { "valid": true },
-      "description": "design.chip on the deck (none) and a slide, a chip on an entry, a chip of shape none on a block, an icon with its color on an overlay shape, the object form of design.listBullet, and numbering per level with a color, suffix none, a number chip and a level left unnumbered.",
-      "basis": "opf.schema.json#/$defs/IconChip, ListBulletStyle, NumberingSpec, Numbering/properties/chip, OverlayShape/properties/icon"
+      "description": "design.icon on the deck (chip none) and a slide, an entry's icon with its chip, a list's icon look (size, chip none), an icon with its color on an overlay shape, the object form of design.list.bullet, and numbering per level with a color, suffix none, a number chip and a level left unnumbered.",
+      "basis": "opf.schema.json#/$defs/Chip, ListBulletStyle, NumberingSpec, Numbering/properties/chip, OverlayShape/properties/icon"
     },
     {
       "id": "core.valid.surfaces",
@@ -385,7 +385,7 @@
       "file": "core/valid/key-design-title.opf.json",
       "levels": ["reader", "writer"],
       "expect": { "valid": true },
-      "description": "OPF 0.38: a deck styles its titles with `design.title`, its opener titles with `design.opener.title` and its subtitles with `design.subtitle`; a layout record and a slide override fields.",
+      "description": "OPF 0.38: a deck styles its titles with `design.title`, its title slide titles with `design.titleSlide.title` and its subtitles with `design.subtitle`; a layout record and a slide override fields.",
       "basis": "opf.schema.json#/$defs/TitleStyle, #/$defs/SubtitleStyle, #/$defs/TitleRule"
     },
     {
@@ -600,47 +600,47 @@
       "id": "core.invalid.icon-chip-unknown-property",
       "file": "core/invalid/icon-chip-unknown-property.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/slides/0/design/chip" },
-      "description": "A chip with a property it does not have (radius): a chip has shape, fill, color and size.",
-      "basis": "opf.schema.json#/$defs/IconChipStyle/additionalProperties"
+      "expect": { "valid": false, "errorAt": "/slides/0/design/icon/chip" },
+      "description": "A chip with a property it does not have (radius): a chip has shape, fill and color.",
+      "basis": "opf.schema.json#/$defs/ChipStyle/additionalProperties"
     },
     {
       "id": "core.invalid.list-item-chip-without-icon",
       "file": "core/invalid/list-item-chip-without-icon.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/slides/0/items/0" },
-      "description": "A list entry's chip without an icon: the chip styles the entry's icon, so it needs one.",
-      "basis": "opf.schema.json#/$defs/ListItem/oneOf/2/dependentRequired"
+      "expect": { "valid": false, "errorAt": "/slides/0/items/0/icon" },
+      "description": "A list entry's icon with a chip and no name: an entry's icon names the icon it draws.",
+      "basis": "opf.schema.json#/$defs/NamedIcon"
     },
     {
       "id": "core.invalid.metric-chip-without-icon",
       "file": "core/invalid/metric-chip-without-icon.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/slides/0/metric" },
-      "description": "A metric's chip without an icon: the chip styles the metric's icon, so it needs one.",
-      "basis": "opf.schema.json#/$defs/Metric/dependentRequired"
+      "expect": { "valid": false, "errorAt": "/slides/0/metric/icon" },
+      "description": "A metric's icon with a chip and no name: a metric's icon names the icon it draws.",
+      "basis": "opf.schema.json#/$defs/NamedIcon"
     },
     {
-      "id": "core.invalid.overlay-icon-color-without-icon",
-      "file": "core/invalid/overlay-icon-color-without-icon.opf.json",
+      "id": "core.invalid.overlay-icon-color-without-name",
+      "file": "core/invalid/overlay-icon-color-without-name.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/slides/0/shapes/0" },
-      "description": "An overlay shape's iconColor without an icon: the color is the icon's.",
-      "basis": "opf.schema.json#/$defs/OverlayShape/dependentRequired"
+      "expect": { "valid": false, "errorAt": "/slides/0/shapes/0/icon" },
+      "description": "An overlay shape's icon written as an object with a color and no name: a shape's icon names its icon.",
+      "basis": "opf.schema.json#/$defs/IconStyle/required"
     },
     {
-      "id": "core.invalid.shape-block-icon-color-without-icon",
-      "file": "core/invalid/shape-block-icon-color-without-icon.opf.json",
+      "id": "core.invalid.shape-block-icon-color-key",
+      "file": "core/invalid/shape-block-icon-color-key.opf.json",
       "levels": ["reader"],
       "expect": { "valid": false, "errorAt": "/slides/0/blocks/0" },
-      "description": "A shape block's iconColor without an icon: the color is the icon's.",
-      "basis": "opf.schema.json#/$defs/ContentPayload/dependentRequired"
+      "description": "A shape block's iconColor beside its icon: the glyph's color is the icon's own (icon: { name, color }), new in 0.38.",
+      "basis": "opf.schema.json#/$defs/ContentPayload/additionalProperties"
     },
     {
       "id": "core.invalid.list-bullet-two-characters",
       "file": "core/invalid/list-bullet-two-characters.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/design/listBullet" },
+      "expect": { "valid": false, "errorAt": "/design/list/bullet" },
       "description": "A bullet character of two characters: the bullet is one character.",
       "basis": "opf.schema.json#/$defs/ListBullet"
     },
@@ -1253,12 +1253,12 @@
       "basis": "opf.schema.json#/$defs/TitleStyle/properties/fontSize"
     },
     {
-      "id": "core.invalid.key-design-opener-title-keyword",
-      "file": "core/invalid/key-design-opener-title-keyword.opf.json",
+      "id": "core.invalid.key-design-title-slide-title-keyword",
+      "file": "core/invalid/key-design-title-slide-title-keyword.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/slides/0/design/opener/title/fontSize" },
-      "description": "An opener title's `fontSize` is `auto` or points; FR-19's `display` keyword is gone (`design.opener.title.fontSize` in points styles the opener titles it applied to).",
-      "basis": "opf.schema.json#/$defs/OpenerTitleStyle/properties/fontSize"
+      "expect": { "valid": false, "errorAt": "/slides/0/design/titleSlide/title/fontSize" },
+      "description": "A title slide title's `fontSize` is `auto` or points; FR-19's `display` keyword is gone (`design.titleSlide.title.fontSize` in points styles the title slide titles it applied to).",
+      "basis": "opf.schema.json#/$defs/TitleSlideTitleStyle/properties/fontSize"
     },
     {
       "id": "core.invalid.key-design-title-alignment-flat",
@@ -1273,7 +1273,7 @@
       "file": "core/invalid/key-design-title-rule-boolean.opf.json",
       "levels": ["reader"],
       "expect": { "valid": false, "errorAt": "/slides/0/design/title/rule" },
-      "description": "A title rule is `above`, `below`, `none` or an object with its `position`; the 0.37 region boolean is gone.",
+      "description": "A title rule is `above`, `below`, `none` or an object of its fields (merged field by field over the levels in OPF 0.38); the 0.37 region boolean is gone.",
       "basis": "opf.schema.json#/$defs/TitleRule"
     },
     {
@@ -1281,7 +1281,7 @@
       "file": "core/invalid/key-design-title-rule-unknown-key.opf.json",
       "levels": ["reader"],
       "expect": { "valid": false, "errorAt": "/slides/0/design/title/rule" },
-      "description": "A title rule object takes position, length, thickness, color and gap only; its length is `length`, so a `width` (a line's thickness elsewhere) is refused, not misread.",
+      "description": "A title rule object takes position, length, width, color and gap only; its thickness is `width`, as a line's is everywhere in OPF, so a `thickness` is refused, not misread.",
       "basis": "opf.schema.json#/$defs/TitleRule/oneOf/1/additionalProperties"
     },
     {
@@ -1433,7 +1433,7 @@
       "file": "core/valid/key-typography.opf.json",
       "levels": ["reader", "writer"],
       "expect": { "valid": true },
-      "description": "Typography keys: a run, block and overlay fontWeight (100 to 900 in steps of 100), letterSpacing (em), caps (all, small, none), lineSpacing and paragraphSpacing on text, and the eyebrow style design.tag.",
+      "description": "Typography keys: a run, block and overlay fontWeight (100 to 900 in steps of 100), letterSpacing (em), caps (all, small, none), lineHeight and paragraphSpacing on text, and the eyebrow style design.tag.",
       "basis": "opf.schema.json#/$defs/TextRun/properties/fontWeight"
     },
     {
@@ -1472,8 +1472,8 @@
       "id": "core.invalid.key-typography-line-spacing-list",
       "file": "core/invalid/key-typography-line-spacing-list.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/lineSpacing" },
-      "description": "lineSpacing and paragraphSpacing belong to a block with text; a list keeps its own spacing.",
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/lineHeight" },
+      "description": "lineHeight and paragraphSpacing belong to a block with text; a list keeps its own spacing.",
       "basis": "opf.schema.json#/$defs/TextSpacingOption"
     },
     {

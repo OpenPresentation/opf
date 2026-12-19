@@ -26,8 +26,8 @@ let checked=0;
 for(const fixture of cases)for(const type of ['column','bar','line','area','pie','doughnut','stacked-column']){
  const circular=['pie','doughnut'].includes(type);
  const data={columns:circular?['Quarter','Current']:['Quarter','Current','Baseline'],rows:circular?[['Q1',2],['Q2',3]]:[['Q1',2,1],['Q2',3,2]]};
- // LH-03: `dataLabels: false` keeps the value axis of a small chart (two series of two points).
- const input={design:{background:fixture.background,colorScheme:{id:'cool-horizon',dark1:fixture.text,light1:fixture.text,text:fixture.text,dark2:fixture.surface,light2:fixture.surface}},slides:[{chart:{type,data,dataLabels:false}}]},original=structuredClone(input);
+ // LH-03: `dataLabels: 'none'` keeps the value axis of a small chart (two series of two points).
+ const input={design:{background:fixture.background,colorScheme:{id:'cool-horizon',dark1:fixture.text,light1:fixture.text,text:fixture.text,dark2:fixture.surface,light2:fixture.surface}},slides:[{chart:{type,data,dataLabels:'none'}}]},original=structuredClone(input);
  const bytes=await toPptx(input),entries=unzipSync(bytes),xml=new TextDecoder().decode(entries['ppt/charts/chart1.xml']),root=parser.parse(xml)['c:chartSpace'];
  scheme=schemeOf(entries);
  assert.ok(Object.hasOwn(root['c:spPr'],'a:noFill'),`${type}: the chart area is unfilled (no panel)`);

@@ -22,7 +22,7 @@ const charts=[
  ['column',{type:'column',data}],
  // FR-20 (E5): a horizontal bar chart with chart options takes its anchor on the plot the preview lays out for it.
  ['bar, no legend, colors',{type:'bar',data,legend:'none',colors:['#5B8C85']}],
- ['bar, highlight and data labels',{type:'bar',data,highlight:{categories:['South']},dataLabels:true}],
+ ['bar, highlight and data labels',{type:'bar',data,highlight:{categories:['South']},dataLabels:'all'}],
  ['stacked bar, legend at the bottom',{type:'stacked-bar',data:{columns:['Region','A','B'],rows:[['North',42,10],['South',28,12],['East',18,9]]},legend:'bottom'}],
  // FR-20 (E5): category labels with line breaks of their own: core's plot (pinned by the anchor) leaves them the lines the preview sets.
  ['column, labels on two and three lines',{type:'column',data:{columns:['Region','Share'],rows:[['North\nhills',42],['South\ncoast\nand bays',28],['East',18]]}}],

@@ -1,6 +1,6 @@
-// LH-200: every gallery opener (a record whose first entry is the title region, placed by an explicit `anchor.y`, with only media
+// LH-200: every gallery title slide (a record whose first entry is the title region, placed by an explicit `anchor.y`, with only media
 // regions beside it) composes its heading group where the record places it and exports PowerPoint's centered title over a subtitle
-// at that anchor, on the light (studio) and the dark (night) theme. The openers are read from the catalog, and every position is
+// at that anchor, on the light (studio) and the dark (night) theme. The title slides are read from the catalog, and every position is
 // checked against the record's resolved anchor and core's title area, never against numbers written here. A two-line subtitle and
 // a title that wraps are the stress case: nothing is clipped (each exported text box is as tall as its lines), nothing leaves the
 // slide and nothing runs into the picture.
@@ -12,13 +12,13 @@ import {defaultCatalog as gallery, toPptx} from './helpers/default-catalog.mjs';
 
 const W = 1280, H = 720, EMU = 9525, SLIDE = [W * EMU, H * EMU];
 const TITLE_ANCHOR = {top: 't', middle: 'ctr', bottom: 'b'};
-const opener = record => {
+const titleSlide = record => {
   const [first, ...rest] = record.regions;
   return first?.name === 'title' && anchorY(first.anchor) !== undefined && rest.every(entry => entry.role === 'media');
 };
-const openers = Object.keys(gallery.layouts).filter(id => opener(gallery.layouts[id]));
-assert.deepEqual([...openers].sort(), ['cover', 'cover-middle', 'cover-split', 'cover-top', 'section', 'section-centered', 'section-picture'],
-  'the gallery has seven openers: the covers and sections');
+const titleSlides = Object.keys(gallery.layouts).filter(id => titleSlide(gallery.layouts[id]));
+assert.deepEqual([...titleSlides].sort(), ['cover', 'cover-middle', 'cover-split', 'cover-top', 'section', 'section-centered', 'section-picture'],
+  'the gallery has seven title slides: the covers and sections');
 
 const picture = `data:image/png;base64,${Buffer.from(await readFile(new URL('./fixtures/images/wide.png', import.meta.url))).toString('base64')}`;
 const slideOf = id => ({
@@ -27,7 +27,7 @@ const slideOf = id => ({
 });
 
 // Composition: the heading group (the rule, the title and the subtitle) sits at the title area's anchor.
-for (const id of openers) {
+for (const id of titleSlides) {
   const record = gallery.layouts[id], anchor = anchorY(record.regions[0].anchor);
   const result = composeSlide(slideOf(id), {width: W, height: H, layout: record});
   assert.deepEqual(result.diagnostics, [], `${id}: composes with no finding`);
@@ -44,9 +44,9 @@ const shapes = xml => [...xml.matchAll(/<p:(sp|pic)>[\s\S]*?<\/p:\1>/g)].map(([s
 const boxOf = shape => /<a:off x="(-?\d+)" y="(-?\d+)"\/><a:ext cx="(\d+)" cy="(\d+)"\/>/.exec(shape)?.slice(1).map(Number);
 const overlaps = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
 for (const theme of ['studio', 'night']) {
-  const files = unzipSync(await toPptx({name: `Openers on ${theme}`, language: 'en-US', design: {theme}, slides: openers.map(slideOf)}));
+  const files = unzipSync(await toPptx({name: `Title slides on ${theme}`, language: 'en-US', design: {theme}, slides: titleSlides.map(slideOf)}));
   const text = name => strFromU8(files[name]);
-  for (const [index, id] of openers.entries()) {
+  for (const [index, id] of titleSlides.entries()) {
     const record = gallery.layouts[id], anchor = TITLE_ANCHOR[anchorY(record.regions[0].anchor)];
     const layoutPart = /Target="\.\.\/slideLayouts\/(slideLayout\d+\.xml)"/.exec(text(`ppt/slides/_rels/slide${index + 1}.xml.rels`))[1];
     const layout = text(`ppt/slideLayouts/${layoutPart}`);
@@ -72,4 +72,4 @@ for (const theme of ['studio', 'night']) {
     }
   }
 }
-console.log(`lh-200-all-openers: ${openers.join(', ')} place their headings at the anchor and export an unclipped centered title on studio and night`);
+console.log(`lh-200-all-title-slides: ${titleSlides.join(', ')} place their headings at the anchor and export an unclipped centered title on studio and night`);

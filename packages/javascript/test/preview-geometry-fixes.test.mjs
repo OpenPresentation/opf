@@ -22,7 +22,7 @@ const near = (actual, expected, message) => assert.ok(Math.abs(actual - expected
 
 test('a picture bullet draws as a square 0.65 of the font size with its bottom on the baseline and its left at the marker', () => {
   assert.equal(PICTURE_BULLET_SCALE, 0.65);
-  const presentation = {design: {listBullet: 'image'}, organization: {id: 'acme', name: 'Acme', logo: png(64, 64)}};
+  const presentation = {design: {list: { bullet: 'image' }}, organization: {id: 'acme', name: 'Acme', logo: png(64, 64)}};
   const result = composeSlide({title: 'List', items: ['One', {text: 'Two', level: 1}, 'Three']}, {presentation});
   const entries = result.items.find(item => item.field === 'items').text.listEntries;
   assert.equal(entries.length, 3);

@@ -1,5 +1,6 @@
 import { blockSurfaceLayers, chartItemBackdrop, chartTextColor, slideChartBackdrop, colorTransform, readableSchemeColor, CHART_SERIES_MIN_LIGHTNESS_STEP, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, type EmphasisSurface, emphasisSurface, normalizeHexColor, resolveChartColors, resolveColorRoles, tableHeaderColor, CHART_HIGHLIGHT_MUTED_MIN_CONTRAST, chartColorsAsWritten, type ChartBackdrop, chartHighlightAuthored, chartHighlightColors } from './color.js';
 import { chartTextSize } from './chart-axis.js';
+import { dataLabelsForm } from './chart-options.js';
 import { type ComposedOverlayShape, type LayoutBox, textInkBox } from './composition.js';
 import { metricValueColor } from './metric-trend.js';
 import type { ResolvedDesign } from './rule-design.js';
@@ -231,7 +232,7 @@ function chartTextSamples(context: RuleSlide, item: NonNullable<RuleSlide['compo
 	const chartText = chartTextColor(fill, textBackdrop, neutral, text), labelText = chartTextColor(fill, textBackdrop, text, [neutral]);
 	const sizePx = chartTextSize({ width: item.box.width, height: item.box.height, scale, minFontSizePx: (composition as { minFontSizePx?: number } | undefined)?.minFontSizePx });
 	const samples: TextSample[] = [{ path, color: chartText, sizePx, bold: false, backdrop, source: 'default', label: 'Chart text (axis labels, axis titles and legend)', chart: true }];
-	const labels = chart.dataLabels;
+	const labels = dataLabelsForm(chart.dataLabels);
 	const position = labels !== null && typeof labels === 'object' ? String(rec(labels).position ?? 'auto') : 'auto';
 	const type = String(chart.type ?? '').toLowerCase();
 	const outside = position === 'auto' ? !INSIDE_BY_DEFAULT.test(type) : !INSIDE_LABEL.has(position);
@@ -419,7 +420,7 @@ const contrastRules: ValidationRule[] = [
 								path: sample.path,
 								slide,
 								message: `${sample.label} sits on a background picture. Contrast cannot be guaranteed from the document (against the lightest or darkest possible pixels it is as low as ${worst.ratio.toFixed(1)}:1; ${needed}:1 is needed at this size).`,
-								help: `${slide.composition?.backgroundImage?.overlay ? 'Add' : 'Remove overlay: false so core draws its automatic scrim behind the text, add'} a full-frame overlay to the image background (design.background.overlay: a color and an opacity high enough that text passes on any picture), use a solid or gradient background behind text, or place text on a card.`,
+								help: `${slide.composition?.backgroundImage?.overlay ? 'Add' : 'Remove overlay: "none" so core draws its automatic scrim behind the text, add'} a full-frame overlay to the image background (design.background.overlay: a color and an opacity high enough that text passes on any picture), use a solid or gradient background behind text, or place text on a card.`,
 								measured: { ratio: round(worst.ratio), needed, textColor: sample.color },
 							});
 						}
@@ -464,7 +465,7 @@ const contrastRules: ValidationRule[] = [
 						path: /^(slides\.\d+\.)?design\.background$/.test(background) ? pointerOfDotted(background) : `${slide.path}/title`,
 						slide,
 						message: `Text sits on a background picture. Core draws an automatic scrim behind it (the slide background color ${scrim.color} at ${Math.round(scrim.opacity * 100)}%, ${scrim.form === 'band' ? 'a band across the text' : `a gradient from the ${scrim.edge} edge`}), so it reads at ${scrim.target}:1 or better over ${scrim.basis === 'sampled' ? 'the picture under it' : 'any picture'}.`,
-						help: 'Set design.background.overlay to choose your own scrim, or overlay: false to show the picture without one; contrast then depends on the picture.',
+						help: 'Set design.background.overlay to choose your own scrim, or overlay: "none" to show the picture without one; contrast then depends on the picture.',
 						measured: { ratio: round(scrim.contrast), needed: scrim.target, scrimOpacity: scrim.opacity, textColor: slide.design.colors.text },
 					});
 				}
@@ -639,7 +640,7 @@ const readingOrderRules: ValidationRule[] = [
 				const regions = composition.regions;
 				const ordered = regions ? body.filter((item) => item.region !== undefined) : body;
 				if (ordered.length < 2) continue;
-				const visual = regions ? bindingOrder(ordered, regions) : visualOrder(ordered, slide.rtl);
+				const visual = regions ? bindingOrder(ordered, regions) : visualOrder(ordered, slide.rtl, undefined, placedCells(slide));
 				const composed = ordered.map((item) => item.path);
 				const index = composed.findIndex((path, i) => path !== visual[i]);
 				if (index < 0) continue;
@@ -671,7 +672,31 @@ function bindingOrder(items: readonly { path: string; region?: string }[], regio
 		.map((entry) => entry.item.path);
 }
 type Placed = { path: string; box: { x: number; y: number; width: number; height: number } };
-function visualOrder(items: readonly Placed[], rtl: boolean, base = items[0]?.path.match(/^slides\.\d+/)?.[0] ?? ''): string[] {
+/** The cell a block was given, for a block whose own anchor places it inside that cell (its box only says where the anchor moved it). */
+type CellOf = (blockPath: string, box: Placed['box']) => Placed['box'] | undefined;
+/**
+ * FR-14 (row alignment): a block the author places in its cell (its own `anchor` y: a card at the middle or the foot of its row), or a
+ * group whose own `composition.anchor` y places its blocks lower in their card, is read where its cell is, not where the anchor moved it
+ * inside the cell: the cell of its container's flow that holds the block's box.
+ */
+function placedCells(slide: RuleSlide): CellOf | undefined {
+	const flows = slide.composition?.flows;
+	if (!flows?.length) return undefined;
+	return (blockPath, box) => {
+		const recordOf = (value: unknown): Record<string, unknown> | undefined => typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : undefined;
+		let block: unknown = slide.slide;
+		for (const part of blockPath.split('.').slice(2)) block = Array.isArray(block) ? block[Number(part)] : recordOf(block)?.[part];
+		const own = recordOf(block);
+		if (recordOf(own?.anchor)?.y === undefined && recordOf(recordOf(own?.composition)?.anchor)?.y === undefined) return undefined;
+		const flow = flows.find((entry) => entry.path === blockPath.slice(0, blockPath.lastIndexOf('.blocks.')));
+		if (!flow) return undefined;
+		const x = box.x + box.width / 2, y = box.y + box.height / 2;
+		const column = flow.columns.find((track) => x >= flow.box.x + track.offset - 0.5 && x <= flow.box.x + track.offset + track.size + 0.5);
+		const row = flow.rows.find((track) => y >= flow.box.y + track.offset - 0.5 && y <= flow.box.y + track.offset + track.size + 0.5);
+		return column && row ? { x: flow.box.x + column.offset, y: flow.box.y + row.offset, width: column.size, height: row.size } : undefined;
+	};
+}
+function visualOrder(items: readonly Placed[], rtl: boolean, base = items[0]?.path.match(/^slides\.\d+/)?.[0] ?? '', cellOf?: CellOf): string[] {
 	// RR-105: a block is one unit of the reading order: the blocks of a slide (or of a group) are ordered by the boxes that hold them, and
 	// a group's own items are read before the next block, in their own visual order. Three team cards side by side read card by card
 	// (picture, then name), not all pictures first.
@@ -682,16 +707,17 @@ function visualOrder(items: readonly Placed[], rtl: boolean, base = items[0]?.pa
 		(units.get(key) ?? units.set(key, []).get(key)!).push(item);
 	}
 	if (units.has('')) return flatOrder(items, rtl);
-	if (units.size === 1) return visualOrder(items, rtl, `${base}.${[...units.keys()][0]}`);
+	if (units.size === 1) return visualOrder(items, rtl, `${base}.${[...units.keys()][0]}`, cellOf);
 	const placed = [...units].map(([key, members]) => {
 		const left = Math.min(...members.map((item) => item.box.x)), top = Math.min(...members.map((item) => item.box.y));
 		const right = Math.max(...members.map((item) => item.box.x + item.box.width)), bottom = Math.max(...members.map((item) => item.box.y + item.box.height));
-		return { path: key, members, box: { x: left, y: top, width: right - left, height: bottom - top } };
+		const box = { x: left, y: top, width: right - left, height: bottom - top };
+		return { path: key, members, box: cellOf?.(`${base}.${key}`, box) ?? box };
 	});
 	const order = flatOrder(placed, rtl);
 	return order.flatMap((key) => {
 		const unit = placed.find((entry) => entry.path === key)!;
-		return unit.members.length > 1 ? visualOrder(unit.members, rtl, `${base}.${key}`) : unit.members.map((item) => item.path);
+		return unit.members.length > 1 ? visualOrder(unit.members, rtl, `${base}.${key}`, cellOf) : unit.members.map((item) => item.path);
 	});
 }
 function flatOrder(items: readonly Placed[], rtl: boolean): string[] {

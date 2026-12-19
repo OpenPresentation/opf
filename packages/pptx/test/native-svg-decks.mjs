@@ -64,7 +64,7 @@ const slides = [
     check: 'The right-hand placed image block is an SVG picture cropped to its frame (a positive a:srcRect). Crop handles in PowerPoint show the trimmed area; zoom stays sharp.'},
   {id: 'placed-image-contain', title: 'Placed image, contain', blocks: [{type: 'image', image: uri(tallBadge), fit: 'contain', placement: {edge: 'start'}}, {type: 'text', text: 'A tall badge padded in its frame.'}],
     check: 'The placed image block is an SVG picture padded inside a wider frame by a NEGATIVE a:srcRect. Confirm it draws complete (nothing cut, nothing stretched) and no repair prompt appears. If negative crop misbehaves on SVG pictures, report it: the exporter would then shrink the frame instead.'},
-  {id: 'content-crop', title: 'Content image, cover fit', layout: 'image', design: {imageFit: 'cover'}, image: {src: uri(logoWide), alt: 'Wide logo cropped to the content box'},
+  {id: 'content-crop', title: 'Content image, cover fit', layout: 'image', design: {image: { fit: 'cover' }}, image: {src: uri(logoWide), alt: 'Wide logo cropped to the content box'},
     check: 'design.imageFit cover: the wide logo fills the content box, trimmed at the sides (a:srcRect). Sharp at zoom.'},
   {id: 'header-footer-logo', title: 'Header and footer logos', text: 'The header image and the footer logo are generated pictures.',
     design: {header: {end: {image: {src: uri(iconSquare), alt: 'Icon'}}}, footer: {start: {image: 'var:organization.logo'}}},

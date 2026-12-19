@@ -163,11 +163,11 @@ test("a header or footer date is drawn in the language of its slide", () => {
     const presentation = { language: "de", slides: [slideLanguage ? { language: slideLanguage } : {}] };
     return layoutFurniture({ ...presentation.slides[0], design: { footer: { start: content } } }, { presentation, slideIndex: 0, date }).parts[0]?.text;
   };
-  assert.equal(furniture(undefined, { date: date, dateFormat: "EEEE, d. MMMM yyyy" }), "Donnerstag, 5. März 2026");
-  assert.equal(furniture("fr", { date: date, dateFormat: "EEEE d MMMM yyyy" }), "jeudi 5 mars 2026");
-  assert.equal(furniture("fr", { date: true, dateFormat: "d MMMM yyyy" }), "5 mars 2026");
+  assert.equal(furniture(undefined, { date: { value: date, format: "EEEE, d. MMMM yyyy" } }), "Donnerstag, 5. März 2026");
+  assert.equal(furniture("fr", { date: { value: date, format: "EEEE d MMMM yyyy" } }), "jeudi 5 mars 2026");
+  assert.equal(furniture("fr", { date: { format: "d MMMM yyyy" } }), "5 mars 2026");
   // The current-date default (M/d/yyyy) is numeric: it stays what PowerPoint's first date choice is.
   assert.equal(furniture("fr", { date: true }), "3/5/2026");
   // No presentation and no language: English, as before.
-  assert.equal(layoutFurniture({ design: { footer: { start: { date, dateFormat: "MMMM d, yyyy" } } } }).parts[0]?.text, "March 5, 2026");
+  assert.equal(layoutFurniture({ design: { footer: { start: { date: { value: date, format: "MMMM d, yyyy" } } } } }).parts[0]?.text, "March 5, 2026");
 });

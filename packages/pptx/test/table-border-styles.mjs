@@ -32,7 +32,7 @@ const grid=await fixture({definition:frame});assert.deepEqual(grid.diagnostics,[
 for(let r=0;r<3;r++)for(let c=0;c<3;c++)for(const name of Object.keys(outer)){
  const outside={top:r===0,right:c===2,bottom:r===2,left:c===0}[name];
  const horizontal=name==='top'||name==='bottom';
- assert.deepEqual(grid.rows[r][c].style.borders[name],outside?{color:'#'+outer[name],width:2}:{color:horizontal?'#112233':'#445566',width:horizontal?3:4,dash:horizontal?'dot':'dash'},`${r},${c} ${name}`);
+ assert.deepEqual(grid.rows[r][c].style.borders[{left:"start",right:"end"}[name]??name],outside?{color:'#'+outer[name],width:2}:{color:horizontal?'#112233':'#445566',width:horizontal?3:4,dash:horizontal?'dot':'dash'},`${r},${c} ${name}`);
 }
 const again=all(tableOf(await fromPptx(await toPptx(grid.deck))));
 assert.deepEqual(again.map(row=>row.map(cell=>cell.style.borders)),grid.rows.map(row=>row.map(cell=>cell.style.borders)),'Resolved frame/grid borders survive native re-export');
@@ -52,7 +52,7 @@ const one=await fixture({rows:1,columns:1,properties,definition:conditions});ass
 const partial=await fixture({definition:frame+part('firstRow',edge('top','<a:ln w="47625"/>')),properties:'firstRow="1"',direct:(r,c)=>r===0&&c===0?`<a:lnT>${rgb('FEDCBA')}</a:lnT>`:''});
 assert.deepEqual(partial.diagnostics,[]);assert.deepEqual(partial.rows[0][0].style.borders.top,{color:'#FEDCBA',width:5});assert.deepEqual(partial.rows[0][1].style.borders.top,{color:'#AA0000',width:5});
 const reset=await fixture({definition:frame,direct:()=>'<a:lnT><a:noFill/></a:lnT><a:lnL w="0"/>'});assert.deepEqual(reset.diagnostics,[]);
-assert.ok(reset.rows.flat().every(cell=>cell.style.borders.top.width===0&&cell.style.borders.left.width===0));
+assert.ok(reset.rows.flat().every(cell=>cell.style.borders.top.width===0&&cell.style.borders.start.width===0));
 const overrideInterior=await fixture({definition:frame+part('band1H',edge('insideH',line('ABCDEF',9525))),properties:'bandRow="1"'});
 assert.equal(overrideInterior.rows[0][1].style.borders.top.color,'#AA0000','Interior overrides do not recolor the outer frame');
 assert.equal(overrideInterior.rows[0][1].style.borders.bottom.color,'#ABCDEF');
@@ -85,7 +85,7 @@ const merge=(xml,segment='')=>{let index=0;return xml.replace(/<a:tc(?:\s[^>]*)?
 const merged=await fixture({definition:frame,rows:2,modify:xml=>merge(xml)});
 assert.deepEqual(merged.diagnostics,[]);assert.equal(merged.rows[0][0].rowSpan,2);assert.equal(merged.rows[0][0].colSpan,2);
 assert.equal(merged.rows[0][0].style.borders.bottom.color,'#0000AA','Merged anchor reaches the outer bottom frame');
-assert.equal(merged.rows[0][0].style.borders.right.color,'#445566','Merged anchor ends at an interior vertical edge');
+assert.equal(merged.rows[0][0].style.borders.end.color,'#445566','Merged anchor ends at an interior vertical edge');
 const segments=await fixture({definition:frame,rows:2,modify:xml=>merge(xml,`<a:lnT w="9525">${rgb('ABCDEF')}</a:lnT>`)});
 assert.ok(segments.diagnostics.some(d=>d.code==='unsupported-table-merge-border'&&d.path.endsWith('rows.0.1')));
 assert.equal(segments.rows[0][0].style.borders.top.color,'#AA0000');assert.equal(segments.rows[0][1],null);

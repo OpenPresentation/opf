@@ -11,7 +11,7 @@ const fixture = anchor => ({
   design: {fontScheme: 'roboto', title: { align: 'start' }},
   extensions: note,
   slides: [{title: 'Decision', blocks: [{region: 'start',id: 'message', text: [{text: 'Bonjour', language: 'fr-FR'}], extensions: note}, {region: 'end',text: literal}], shapes: [{id: 'badge', shape: 'rect', decorative: true, at: {block: 'message', edge: 'center', ...anchor}}]},
-  {title: 'Data', table: {columns: ['Field'], rows: [[literal], [{value: [{text: 'Bonjour', language: 'fr-FR'}], style: {align: 'start', borders: {left: {width: 2}}}}]]}}],
+  {title: 'Data', table: {columns: ['Field'], rows: [[literal], [{value: [{text: 'Bonjour', language: 'fr-FR'}], style: {align: 'start', borders: {start: {width: 2}}}}]]}}],
 });
 
 function rewriteTags(bytes, change) {
@@ -41,7 +41,7 @@ test('current vocabulary and explicit anchor units survive export/import without
   assert.equal(back.slides[0].blocks[0].text.some(run => run?.language === 'fr-FR'), true);
   assert.equal(back.slides[1].table.rows[0][0], literal);
   assert.equal(back.slides[1].table.rows[1][0].style.align, 'start');
-  assert.deepEqual(back.slides[1].table.rows[1][0].style.borders.left, {width: 2});
+  assert.deepEqual(back.slides[1].table.rows[1][0].style.borders.start, {width: 2});
 });
 
 test('legacy typed tags migrate logical words and pixel anchors; current native edits and literal data win', async () => {

@@ -1,7 +1,7 @@
 // LH-100: the chart options read the value labels a small chart (LH-03) draws by default, so "Data labels" is checked when core draws
-// them and unchecked when it does not; switching them off writes `dataLabels: false`, on again writes `true`. The effective default
+// them and unchecked when it does not; switching them off writes `dataLabels: 'none'`, on again writes `true`. The effective default
 // comes from core's chart layer (the composed `item.chart.layer`), or without one from core's small-chart rule on the data.
-// LH-104: `fit: "auto"` is an image fit and a design.imageFit choice.
+// LH-104: `fit: "auto"` is an image fit and a design.image.fit choice.
 import assert from "node:assert/strict";
 import { createEditorSession } from "../dist/index.js";
 import { readChartOptions, setChartOptions } from "../dist/chart-options.js";
@@ -29,15 +29,15 @@ const layerOf = (editor) => editor.composeSlide(0).items.find((item) => item.fie
   // A layer without the small-chart treatment (the labels did not fit the chart's box) reads as no labels.
   assert.equal(readChartOptions(small, editor.presentation, { layer: undefined }).state.dataLabels.on, false);
   // Switching the labels off writes false (absence would draw them again); on again writes true.
-  setChartOptions(editor, C, { dataLabels: false }, { layer });
-  assert.equal(editor.get(C).dataLabels, false);
+  setChartOptions(editor, C, { dataLabels: 'none' }, { layer });
+  assert.equal(editor.get(C).dataLabels, 'none');
   assert.equal(layerOf(editor)?.small, undefined, "core draws no labels now");
   assert.equal(readChartOptions(editor.get(C), editor.presentation, { layer: layerOf(editor) }).state.dataLabels.on, false);
   // Asking for false again keeps the explicit false: the default is still labeled.
-  setChartOptions(editor, C, { dataLabels: false }, { layer: layerOf(editor) });
-  assert.equal(editor.get(C).dataLabels, false);
-  setChartOptions(editor, C, { dataLabels: true }, { layer: layerOf(editor) });
-  assert.equal(editor.get(C).dataLabels, true);
+  setChartOptions(editor, C, { dataLabels: 'none' }, { layer: layerOf(editor) });
+  assert.equal(editor.get(C).dataLabels, 'none');
+  setChartOptions(editor, C, { dataLabels: 'all' }, { layer: layerOf(editor) });
+  assert.equal(editor.get(C).dataLabels, 'all');
 }
 
 // 2. A chart with more points than a small chart: no default labels; off removes the field instead of writing false.
@@ -48,16 +48,16 @@ const layerOf = (editor) => editor.composeSlide(0).items.find((item) => item.fie
   const read = readChartOptions(many, editor.presentation, { layer });
   assert.equal(read.state.dataLabels.on, false);
   assert.equal(read.fields.dataLabels.defaultOn, false);
-  setChartOptions(editor, C, { dataLabels: true }, { layer });
-  assert.equal(editor.get(C).dataLabels, true);
-  setChartOptions(editor, C, { dataLabels: false }, { layer: layerOf(editor) });
+  setChartOptions(editor, C, { dataLabels: 'all' }, { layer });
+  assert.equal(editor.get(C).dataLabels, 'all');
+  setChartOptions(editor, C, { dataLabels: 'none' }, { layer: layerOf(editor) });
   assert.equal(editor.get(C).dataLabels, undefined);
 }
 
 // 3. LH-104: auto is a block fit and a design default.
 {
   assert.ok(IMAGE_FITS.includes("auto"));
-  assert.ok(DESIGN_OPTIONS.find((option) => option.id === "imageFit").values.includes("auto"));
+  assert.ok(DESIGN_OPTIONS.find((option) => option.id === "image.fit").values.includes("auto"));
   const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9V3iWggAAAAASUVORK5CYII=";
   const editor = createEditorSession({ name: "LH-104", language: "en-US", slides: [{ id: "p", title: "Picture", blocks: [{ image: { src: png, alt: "A dot" } }] }] }, { rejectInvalid: true });
   setImageTreatment(editor, "slides.0.blocks.0", { fit: "auto" });

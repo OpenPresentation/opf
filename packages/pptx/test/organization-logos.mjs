@@ -136,9 +136,9 @@ const organization = {id: 'acme', name: 'Acme', role: 'primary', logo: {full: {o
   checked++;
 }
 
-// ---- design.logo: false draws no cover or section logo and round-trips, as a deck default and as a slide override.
+// ---- design.logo: 'none' draws no cover or section logo and round-trips, as a deck default and as a slide override.
 {
-  const deck = {organization, design: {background: light, logo: false}, slides: [
+  const deck = {organization, design: {background: light, logo: 'none'}, slides: [
     {title: 'Cover', layout: 'cover'},
     {title: 'Section', layout: 'section', design: {logo: 'var:organization.logo'}},
   ]};
@@ -147,14 +147,14 @@ const organization = {id: 'acme', name: 'Acme', role: 'primary', logo: {full: {o
   assert.equal(pictures(slideXml(entries, 1)).filter(picture => picture.name === 'OPF logo').length, 1, 'a slide can name the logo again');
   const reports = [];
   const imported = await fromPptx(output, {onDiagnostic: item => reports.push(item)});
-  assert.equal(imported.design.logo, false, 'design.logo: false returns');
+  assert.equal(imported.design.logo, 'none', 'design.logo none returns');
   assert.equal(imported.slides[1].design.logo, 'var:organization.logo', 'the slide reference returns');
   assert.deepEqual(imported.organization, organization);
   noContentPictures(imported, 'design.logo false');
   assert.deepEqual(codes(reports, ...PROBLEMS), []);
-  const slideFalse = await exportDeck({organization, design: {background: light}, slides: [{title: 'Cover', layout: 'cover', design: {logo: false}}, {title: 'Cover', layout: 'cover'}]});
+  const slideFalse = await exportDeck({organization, design: {background: light}, slides: [{title: 'Cover', layout: 'cover', design: {logo: 'none'}}, {title: 'Cover', layout: 'cover'}]});
   assert.equal(pictures(slideXml(slideFalse.entries, 0)).filter(picture => picture.name === 'OPF logo').length, 0, 'a slide can turn the logo off');
-  assert.equal((await fromPptx(slideFalse.bytes)).slides[0].design.logo, false);
+  assert.equal((await fromPptx(slideFalse.bytes)).slides[0].design.logo, 'none');
   checked++;
 }
 

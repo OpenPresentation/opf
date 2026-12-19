@@ -16,7 +16,7 @@ const deck = () => ({
       title: "Notes from the site walk",
       blocks: [
         { text: "The north span closed early.", rule: "below" },
-        { text: "The south ramp waits on a permit.", rule: { position: "below", color: "accent1", thickness: 2 } },
+        { text: "The south ramp waits on a permit.", rule: { position: "below", color: "accent1", width: 2 } },
         { blocks: [{ text: "Budget holds." }, { text: "Hiring on plan." }], rule: "above" },
       ],
     },
@@ -30,10 +30,10 @@ const rules = (presentation) => presentation.slides[0].blocks.map((block) => blo
 {
   const editor = session();
   editor.applyPatch([{ op: "replace", path: "/slides/0/blocks/0/text", value: "The north span closed a week early." }]);
-  assert.deepEqual(rules(editor.presentation), ["below", { position: "below", color: "accent1", thickness: 2 }, "above"], "a text edit keeps them");
+  assert.deepEqual(rules(editor.presentation), ["below", { position: "below", color: "accent1", width: 2 }, "above"], "a text edit keeps them");
   const moved = prepareBlockMove(editor.presentation, "/slides/0/blocks/0", "/slides/0", 3);
   editor.applyPatch(moved.patches);
-  assert.deepEqual(rules(editor.presentation), [{ position: "below", color: "accent1", thickness: 2 }, "above", "below"], "a move carries the rule with its block");
+  assert.deepEqual(rules(editor.presentation), [{ position: "below", color: "accent1", width: 2 }, "above", "below"], "a move carries the rule with its block");
   const duplicated = prepareBlockDuplicate(editor.presentation, "/slides/0/blocks/2");
   editor.applyPatch(duplicated.patches);
   assert.deepEqual(rules(editor.presentation).slice(2), ["below", "below"], "a duplicate copies it");
@@ -41,7 +41,7 @@ const rules = (presentation) => presentation.slides[0].blocks.map((block) => blo
   editor.applyPatch(replaced.patches);
   assert.equal(editor.presentation.slides[0].blocks[3].rule, "below", "a replaced block keeps its rule when the new block sets none");
   convertBlock(editor, "slides.0.blocks.0", "list");
-  assert.deepEqual(editor.presentation.slides[0].blocks[0].rule, { position: "below", color: "accent1", thickness: 2 }, "a conversion keeps it");
+  assert.deepEqual(editor.presentation.slides[0].blocks[0].rule, { position: "below", color: "accent1", width: 2 }, "a conversion keeps it");
   editor.applyPatch([{ op: "replace", path: "/slides/0/blocks/1/rule", value: "below" }]);
   editor.applyPatch([{ op: "remove", path: "/slides/0/blocks/2/rule" }]);
   assert.deepEqual(rules(editor.presentation).slice(1, 3), ["below", undefined]);

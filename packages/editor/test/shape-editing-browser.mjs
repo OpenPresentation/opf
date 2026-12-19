@@ -318,7 +318,7 @@ try {
     await setText('Padding', '12');
     await field('Text direction').selectOption('stacked');
   }, current => { const b = current.slides[1].blocks[0]; return b.text === 'Build' && b.verticalAlign === 'top' && b.padding === 12 && b.textDirection === 'stacked'; });
-  await step('four padding insets', async () => { await setText('Padding', '1 2 3 4'); }, current => JSON.stringify(current.slides[1].blocks[0].padding) === JSON.stringify({ top: 1, right: 2, bottom: 3, left: 4 }));
+  await step('four padding insets', async () => { await setText('Padding', '1 2 3 4'); }, current => JSON.stringify(current.slides[1].blocks[0].padding) === JSON.stringify({ top: 1, end: 2, bottom: 3, start: 4 }));
   await open('Alt text and link');
   await step('alt text, decorative, hidden and a link', async () => {
     await setText('Alt text', 'A chevron');

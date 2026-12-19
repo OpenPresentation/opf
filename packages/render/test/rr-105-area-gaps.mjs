@@ -5,7 +5,7 @@ import {toSvg} from './catalog-harness.mjs';
 
 const attrs = (text) => Object.fromEntries([...text.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v]));
 const tags = (svg, name) => [...svg.matchAll(new RegExp(`<${name}\\b([^>]*)>`, 'g'))].map(([, a]) => attrs(a));
-const deck = (type, gap) => ({design: {fontScheme: 'roboto'}, slides: [{title: 'Visits', chart: {type, dataLabels: true, data: {columns: ['Month', 'Visits', 'Calls'], rows: [['Jul', 1200, 300], ['Aug', 1350, 320], ['Sep', gap, 310], ['Oct', 1610, 330]]}}}]});
+const deck = (type, gap) => ({design: {fontScheme: 'roboto'}, slides: [{title: 'Visits', chart: {type, dataLabels: 'all', data: {columns: ['Month', 'Visits', 'Calls'], rows: [['Jul', 1200, 300], ['Aug', 1350, 320], ['Sep', gap, 310], ['Oct', 1610, 330]]}}}]});
 const areaPath = (svg) => tags(svg, 'path').find((a) => a['data-opf-path'] === 'slides.0.chart.data.columns.1');
 const subpaths = (d) => d.split('M').filter((part) => part.trim());
 const ys = (d) => [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(([, , y]) => Number(y));

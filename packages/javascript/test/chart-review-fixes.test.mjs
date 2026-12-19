@@ -24,7 +24,7 @@ test('dataLabels.marks: all by default, highlighted labels only the highlighted 
   const target = chartOptionTarget('bubble');
   const plain = resolveChartOptions({ type: 'bubble', data, dataLabels: { content: ['category'] } }, target);
   assert.equal(plain.dataLabels.marks, undefined, "'all' is the default");
-  assert.equal(resolveChartOptions({ type: 'bubble', data, dataLabels: true }, target).dataLabels.marks, undefined, 'true labels every mark');
+  assert.equal(resolveChartOptions({ type: 'bubble', data, dataLabels: 'all' }, target).dataLabels.marks, undefined, 'true labels every mark');
   const marked = resolveChartOptions({ type: 'bubble', data, highlight: { categories: ['Desks'] }, dataLabels: { content: ['category'], position: 'right', marks: 'highlighted' } }, target);
   assert.equal(marked.dataLabels.marks, 'highlighted');
   assert.equal(marked.dataLabels.position, 'right', 'the labels keep their own position');
@@ -37,7 +37,7 @@ test('dataLabels.marks: all by default, highlighted labels only the highlighted 
   const column = resolveChartOptions({ type: 'column', data, highlight: { categories: ['Desks'] }, dataLabels: { marks: 'highlighted' } }, chartOptionTarget('column'));
   assert.equal(column.dataLabels.marks, undefined, 'only the XY types');
   assert.ok(codes(column.diagnostics, 'chart-option-adapted').some((entry) => entry.option === 'dataLabels.marks'));
-  assert.equal(resolveChartOptions({ type: 'bubble', data, highlight: { categories: ['Desks'] }, dataLabels: false }, target).dataLabels, undefined, 'false labels nothing');
+  assert.equal(resolveChartOptions({ type: 'bubble', data, highlight: { categories: ['Desks'] }, dataLabels: 'none' }, target).dataLabels, undefined, 'false labels nothing');
   assert.equal(schemaValid({ type: 'bubble', data, highlight: { categories: ['Desks'], labels: true } }), false, 'highlight.labels is gone');
   assert.equal(schemaValid({ type: 'bubble', data, dataLabels: { marks: 'some' } }), false);
 });

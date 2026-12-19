@@ -299,9 +299,9 @@ export function prepareTableCellStyle(presentation, tablePath, cells, style) {
 function bordersFor(mode) {
   if (mode === "theme") return undefined;
   const edge = (width) => ({ color: RULE_COLOR, width });
-  if (mode === "none") return { top: edge(0), right: edge(0), bottom: edge(0), left: edge(0) };
-  if (mode === "horizontal") return { top: edge(1), right: edge(0), bottom: edge(1), left: edge(0) };
-  return { top: edge(1), right: edge(1), bottom: edge(1), left: edge(1) };
+  if (mode === "none") return { top: edge(0), end: edge(0), bottom: edge(0), start: edge(0) };
+  if (mode === "horizontal") return { top: edge(1), end: edge(0), bottom: edge(1), start: edge(0) };
+  return { top: edge(1), end: edge(1), bottom: edge(1), start: edge(1) };
 }
 
 function styleFor(table, style) {

@@ -49,11 +49,11 @@ function deck(c, colorScheme, named = c) {
 			slide: { title: "Image", design: { background: { type: "image", src: "asset:pixel", recolor: { dark: c, light: c }, overlay: { color: c, opacity: 0.4 } } } },
 		},
 		{
-			covers: ["ShapeFill", "ColorTransform.color", "Stroke.color", "Shadow.color", "InnerShadow.color", "Glow.color", "OverlayShape.iconColor", "Gradient.stops.color", "Pattern.foregroundColor", "Pattern.backgroundColor"],
+			covers: ["ShapeFill", "ColorTransform.color", "Stroke.color", "Shadow.color", "InnerShadow.color", "Glow.color", "IconStyle.color", "Gradient.stops.color", "Pattern.foregroundColor", "Pattern.backgroundColor"],
 			slide: {
 				title: "Shapes",
 				shapes: [
-					{ shape: "rect", x: 0.05, y: 0.3, width: 0.2, height: 0.2, fill: c, stroke: { color: c, width: 3 }, shadow: { color: c }, icon: "lucide:users", iconColor: c },
+					{ shape: "rect", x: 0.05, y: 0.3, width: 0.2, height: 0.2, fill: c, stroke: { color: c, width: 3 }, shadow: { color: c }, icon: { name: "lucide:users", color: c } },
 					{ shape: "ellipse", x: 0.3, y: 0.3, width: 0.2, height: 0.2, fill: { color: c, lighten: 0.3 }, innerShadow: { color: c }, glow: { color: c } },
 					{ shape: "rect", x: 0.55, y: 0.3, width: 0.2, height: 0.2, fill: { gradient: { stops: [{ color: c, position: 0 }, { color: "light1", position: 1 }] } } },
 					{ shape: "rect", x: 0.78, y: 0.3, width: 0.17, height: 0.2, fill: { pattern: { preset: "smGrid", foregroundColor: c, backgroundColor: c } } },
@@ -61,15 +61,15 @@ function deck(c, colorScheme, named = c) {
 			},
 		},
 		{
-			covers: ["ContentPayload.iconColor", "BlockRule.color", "IconChipStyle.fill", "IconChipStyle.color"],
-			slide: { title: "Blocks", blocks: [{ shape: "roundRect", text: "Margin held", icon: "lucide:users", iconColor: c, rule: { position: "below", color: c } }, { items: [{ text: "Chip", icon: "lucide:users" }], chip: { shape: "ellipse", fill: c, color: c } }] },
+			covers: ["BlockRule.color", "ChipStyle.fill", "ChipStyle.color"],
+			slide: { title: "Blocks", blocks: [{ shape: "roundRect", text: "Margin held", icon: "lucide:users", rule: { position: "below", color: c } }, { items: [{ text: "Chip", icon: "lucide:users" }], icon: { chip: { shape: "ellipse", fill: c, color: c } } }] },
 		},
 		{
-			covers: ["Numbering.color", "NumberChip.fill", "NumberChip.color"],
+			covers: ["Numbering.color"],
 			slide: { title: "Numbered", numbering: { style: "arabic", color: c, chip: { shape: "ellipse", fill: c, color: c } }, items: ["One", "Two"] },
 		},
 		{
-			covers: ["TitleStyle.color", "TitleRule.color", "SubtitleStyle.color", "TagStyle.color", "TagChip.fill", "TagChip.color", "ListBulletStyle.color"],
+			covers: ["TitleStyle.color", "TitleRule.color", "SubtitleStyle.color", "TagStyle.color", "ListBulletStyle.color", "HeaderFooterStyle.color"],
 			slide: {
 				title: "Styled",
 				subtitle: "Below the title",
@@ -79,11 +79,12 @@ function deck(c, colorScheme, named = c) {
 					title: { color: c, rule: { position: "below", color: c } },
 					subtitle: { color: c },
 					tag: { color: c, chip: { fill: c, color: c } },
-					listBullet: { character: "•", color: c },
+					list: { bullet: { character: "•", color: c } },
+					footer: { center: { text: "Footer" }, color: c },
 				},
 			},
 		},
-		{ covers: ["OpenerTitleStyle.color"], slide: { layout: "cover", title: "Opener", subtitle: "Styled opener", design: { opener: { title: { color: c } } } } },
+		{ covers: ["TitleSlideTitleStyle.color"], slide: { layout: "cover", title: "Title slide", subtitle: "Styled title slide", design: { titleSlide: { title: { color: c } } } } },
 		{
 			covers: ["Chart.colors", "ChartBand.color", "ReferenceLineStroke.color"],
 			slide: {
@@ -159,7 +160,7 @@ async function pptxParts(document) {
 
 test("the deck covers every ColorRef position the schema has", () => {
 	const positions = colorPositions();
-	assert.ok(positions.size >= 40, `the walk found ${positions.size} positions`);
+	assert.ok(positions.size >= 39, `the walk found ${positions.size} positions`);
 	// TextRun.color is an open string (any ColorRef or a name of the scheme), so the walk does not find it; the deck covers it as well.
 	assert.deepEqual([...positions].sort(), deck("negative", { id: "studio" }).covers.filter((position) => position !== "TextRun.color").sort());
 });

@@ -27,7 +27,7 @@ const slides = [
   ['labels outside', {chart: pie({dataLabels: {content: ['category', 'value'], position: 'outside-end'}})}],
   ['labels inside the end', {chart: pie({dataLabels: {content: ['percent'], position: 'inside-end'}})}],
   ['labels centered, highlight', {chart: pie({dataLabels: {content: ['value'], position: 'center'}, highlight: {categories: ['EMEA']}})}],
-  ['labels on, formatted, legend bottom', {chart: pie({dataLabels: true, legend: 'bottom'}, {columns: ['Region', {name: 'Share', format: '0.0'}], rows: share.rows})}],
+  ['labels on, formatted, legend bottom', {chart: pie({dataLabels: 'all', legend: 'bottom'}, {columns: ['Region', {name: 'Share', format: '0.0'}], rows: share.rows})}],
   ['one slice', {chart: pie({legend: 'right'}, {columns: ['Region', 'Share'], rows: [['EMEA', 100]]})}],
   ['two slices', {chart: pie({}, {columns: ['Region', 'Share'], rows: [['EMEA', 60], ['APAC', 40]]})}],
   ['a zero value', {chart: pie({legend: 'right'}, {columns: ['Region', 'Share'], rows: [['EMEA', 40], ['APAC', 0], ['AMER', 25], ['LATAM', 35]]})}],

@@ -145,7 +145,7 @@ try {
   assert.deepEqual(piped.datasets.revenue.columns,['Quarter',{name:'Revenue',format:'$#,##0'}]);
   run(['ingest','data.csv','--as','table','--path','/slides/0/table'],{status:2});
   run(['ingest','data.csv','--as','chart','--series','Revenue'],{status:2});
-  const styled={slides:[{table:{rows:[[{value:'Merged',rowSpan:2,colSpan:2,style:{fill:'#12345680',padding:{left:0},borders:{top:{color:'#ABCDEF',width:2,dash:'dot'}}}},null],[null,null]]}}]};
+  const styled={slides:[{table:{rows:[[{value:'Merged',rowSpan:2,colSpan:2,style:{fill:'#12345680',padding:{start:0},borders:{top:{color:'#ABCDEF',width:2,dash:'dot'}}}},null],[null,null]]}}]};
   run(['convert','-','styled.json'],{input:JSON.stringify(styled)});
   assert.equal(run(['validate','styled.json']).json.valid,true);
   assert.ok(run(['schema','presentation','/$defs/StyledTableCell']).json.properties.rowSpan);

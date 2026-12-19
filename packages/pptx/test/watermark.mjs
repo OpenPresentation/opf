@@ -89,7 +89,7 @@ for (const [label, [width, height]] of Object.entries(dimensions)) {
 {
   const deck = { assets: { mark: { src: wide, alt: 'Acme confidential' }, plain: wide },
     design: { watermark: 'asset:mark' },
-    slides: [{ subtitle: 'Second quarter', title: 'Inherits', text: 'a' }, { subtitle: 'Second quarter', title: 'Off', text: 'b', design: { watermark: false } },
+    slides: [{ subtitle: 'Second quarter', title: 'Inherits', text: 'a' }, { subtitle: 'Second quarter', title: 'Off', text: 'b', design: { watermark: 'none' } },
       { subtitle: 'Second quarter', title: 'Own', text: 'c', design: { watermark: { src: 'asset:plain', opacity: 0.3 } } }, { subtitle: 'Second quarter', title: 'String', text: 'd', design: { watermark: wide } }] };
   const svgs = toSvg(deck, { trace: true });
   const { trees, xml } = await exported(deck);
@@ -167,7 +167,7 @@ for (const [label, [width, height]] of Object.entries(dimensions)) {
   assert.equal(alphaOf(watermarkOf(again.trees[1])[0]), 0.15);
 
   // A watermark absent from one slide stays slide-level on the others.
-  const mixed = { ...deck, slides: [deck.slides[0], { ...deck.slides[1], design: { watermark: false } }, deck.slides[2]] };
+  const mixed = { ...deck, slides: [deck.slides[0], { ...deck.slides[1], design: { watermark: 'none' } }, deck.slides[2]] };
   const mixedImport = await fromPptx((await exported(mixed)).bytes, { onDiagnostic: () => {} });
   assert.equal(mixedImport.design?.watermark, undefined);
   assert.equal(mixedImport.slides[0].design.watermark.opacity, 0.15);

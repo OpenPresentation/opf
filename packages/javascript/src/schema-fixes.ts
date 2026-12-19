@@ -10,7 +10,7 @@ import type { Finding, FindingFix, JsonPatchOperation } from "./generated/types/
 import { isRecord, nearest, pointerOf, readAt, segmentsOf } from "./finding-text-util.js";
 import { starterValue } from "./finding-text.js";
 import { schemaAtPath, schemaVariants } from "./schema-navigation.js";
-import { FLAT_TITLE_KEYS, REMOVED_DESIGN_KEYS } from "./design-hints.js";
+import { FLAT_TITLE_KEYS, MOVED_DESIGN_KEYS, REMOVED_DESIGN_KEYS } from "./design-hints.js";
 import { flatTitleHelp, flatTitleKeyOperations, flatTitleTarget, regionRuleOperations } from "./title-keys.js";
 import { cellsInReadingOrder, type GridCell, nearestGridCell } from "./grid-cells.js";
 import type { CatalogOptions } from "./catalog-refs.js";
@@ -44,6 +44,82 @@ export function removedDesignKeyOperations(document: unknown, segments: readonly
   const parent = segments.slice(0, -1), design = readAt(document, parent);
   const alone = isRecord(design) && Object.keys(design).length === 1;
   return [{ op: "remove", path: pointerOf(alone ? parent : segments) }];
+}
+
+/**
+ * OPF 0.38 (cleanup B): the operations that move the flat design key at `segments` to `design.<object>.<field>`, merged into an object
+ * already there. Where that object already sets the field, the old key is only removed: the 0.38 key is the one that draws.
+ */
+/**
+ * OPF 0.38 (cleanup B): a key 0.37 wrote beside its partner that moved into the partner's object form: a reference line's labelPosition
+ * (label: { text, position }), a header or footer zone's dateFormat (date: { format }, with { value, format } for a written date) and a
+ * connector's fromSite and toSite (from: { id, site }, to: { id, site }). `fold` turns the partner's old value into the object, or gives
+ * undefined when the partner is absent or takes no object (the moved key then meant nothing and is only removed).
+ */
+export const FOLDED_KEYS: Readonly<Record<string, { into: string; field: string; at: (parent: readonly string[]) => boolean; fold: (value: unknown) => Record<string, unknown> | undefined }>> = Object.freeze({
+  labelPosition: { into: "label", field: "position", at: (parent) => parent.at(-2) === "referenceLines", fold: (value) => (typeof value === "string" ? { text: value } : undefined) },
+  dateFormat: { into: "date", field: "format", at: (parent) => parent.at(-2) === "header" || parent.at(-2) === "footer", fold: (value) => (value === true ? {} : typeof value === "string" ? { value } : undefined) },
+  fromSite: { into: "from", field: "site", at: (parent) => parent.at(-1) === "connector", fold: (value) => (typeof value === "string" ? { id: value } : undefined) },
+  toSite: { into: "to", field: "site", at: (parent) => parent.at(-1) === "connector", fold: (value) => (typeof value === "string" ? { id: value } : undefined) },
+});
+
+/**
+ * OPF 0.38 (cleanup B, B7 and B8): a shape's and a table cell's `padding` and a cell's `borders` were written with the physical sides
+ * `left` and `right`; they take `start` and `end` (padding: { top, bottom, start, end }, borders likewise), as a surface's padding does.
+ * `start` is the left side of a left-to-right slide and the right side of a right-to-left one, so the fix writes `left` as `start` and
+ * `right` as `end` in a left-to-right slide and the other way round in a right-to-left one: it draws the same. A path the slide does
+ * not decide (a record in a catalog) gets no fix, because the record is drawn in the direction of whichever slide uses it.
+ */
+function sidedKeyRepair(document: unknown, segments: readonly string[], keyword: string, params: Record<string, unknown>): KeyRepair | undefined {
+  // The finding names one key (additionalProperties, the padding has other sides too) or the whole padding (anyOf: no form accepts its keys).
+  const named = keyword === "additionalProperties" ? [segments.at(-1) ?? ""] : keyword === "anyOf" || keyword === "oneOf" ? (Array.isArray(params.properties) ? params.properties.map(String) : []) : [];
+  const parent = keyword === "additionalProperties" ? segments.slice(0, -1) : segments, what = parent.at(-1);
+  const keys = named.filter((key) => (key === "left" || key === "right") && isRecord(readAt(document, parent)) && Object.hasOwn(readAt(document, parent) as object, key));
+  if (!keys.length) return undefined;
+  const padding = what === "padding" && parent.at(-2) !== "composition", borders = what === "borders" && parent.at(-2) === "style";
+  if (!padding && !borders) return undefined;
+  const noun = padding ? "padding" : "cell border", own = readAt(document, parent) as Record<string, unknown>;
+  const names = keys.map((key) => `"${key}"`).join(" and "), base = `OPF 0.38 writes a ${noun}'s sides as top, bottom, start and end; ${names} ${keys.length === 1 ? "is" : "are"} ${keys.map((key) => (key === "left" ? "start" : "end")).join(" and ")} in left-to-right text.`;
+  const message = `${names} ${keys.length === 1 ? "is" : "are"} not a ${noun} side: use start or end (OPF 0.38).`;
+  const slide = segments[0] === "slides" && /^\d+$/u.test(segments[1] ?? "");
+  if (segments[0] === "catalogs") return { help: `${base} A catalog record draws in the direction of the slide that uses it, so the fix cannot tell which side is which; write start for the side a line starts on and end for the other.`, message, exclusive: true, dropSuggestions: true, fixes: [] };
+  const ltr = resolveSlideDirection(document, slide ? Number(segments[1]) : undefined) === "ltr";
+  const target = (key: string) => (key === "left") === ltr ? "start" : "end";
+  if (keys.some((key) => Object.hasOwn(own, target(key)))) return { help: `${base} The ${noun} already sets ${keys.map(target).join(" or ")}, so the fix cannot write it; remove one of them.`, message, exclusive: true, dropSuggestions: true, fixes: [] };
+  const operations: JsonPatchOperation[] = keys.flatMap((key): JsonPatchOperation[] => [{ op: "remove", path: pointerOf([...parent, key]) }, { op: "add", path: pointerOf([...parent, target(key)]), value: own[key] }]);
+  return {
+    help: `${base}${ltr ? "" : " This slide reads right to left, where the physical left is the end side, so the fix writes the other word."} It draws the same.`,
+    message,
+    exclusive: true,
+    dropSuggestions: true,
+    fixes: [patch("logical-sides", `Write ${keys.map(target).join(" and ")}`, operations, true)],
+  };
+}
+
+/** The repair of a FOLDED_KEYS key at `segments`, or undefined when the path is not one. */
+export function foldedKeyRepair(document: unknown, segments: readonly string[]): KeyRepair | undefined {
+  const key = segments.at(-1)!, parent = segments.slice(0, -1), rule = Object.hasOwn(FOLDED_KEYS, key) ? FOLDED_KEYS[key]! : undefined;
+  if (!rule || !rule.at(parent) || readAt(document, segments) === undefined) return undefined;
+  const value = readAt(document, segments), partner = readAt(document, [...parent, rule.into]);
+  const object = isRecord(partner) ? (Object.hasOwn(partner, rule.field) ? undefined : { ...partner, [rule.field]: value }) : rule.fold(partner);
+  const operations: JsonPatchOperation[] = [{ op: "remove", path: pointerOf(segments) }];
+  if (object && !isRecord(partner)) operations.push({ op: "replace", path: pointerOf([...parent, rule.into]), value: { ...object, [rule.field]: value } });
+  else if (object) operations.push({ op: "add", path: pointerOf([...parent, rule.into, rule.field]), value });
+  const moved = operations.length > 1;
+  return {
+    help: `OPF 0.38 moved ${key} into ${rule.into}: { ${rule.field} }. ${moved ? "It draws the same; the fix moves it." : `Here ${rule.into} takes no ${rule.field}, so ${key} did nothing; the fix removes it.`}`,
+    message: `"${key}" is now ${rule.into}.${rule.field} (OPF 0.38).`,
+    exclusive: true,
+    dropSuggestions: true,
+    fixes: [patch(moved ? "fold-into-object" : `remove:${key}`, moved ? `Move to ${rule.into}.${rule.field}` : `Delete ${key}`, operations, true)],
+  };
+}
+
+export function movedDesignKeyOperations(document: unknown, segments: readonly string[], object: string, field: string): JsonPatchOperation[] {
+  const designAt = segments.slice(0, -1), value = readAt(document, segments), target = readAt(document, [...designAt, object]);
+  const remove: JsonPatchOperation = { op: "remove", path: pointerOf(segments) };
+  if (isRecord(target)) return target[field] !== undefined ? [remove] : [remove, { op: "add", path: pointerOf([...designAt, object, field]), value }];
+  return [remove, { op: "add", path: pointerOf([...designAt, object]), value: { [field]: value } }];
 }
 
 const allowsKey = (document: unknown, segments: string[], key: string): boolean => {
@@ -323,6 +399,46 @@ export function renamedKeyRepair(finding: Finding, document: unknown, options?: 
   return undefined;
 }
 
+/** The design keys (B9) whose `false` ("off") is now `"none"`. */
+const OFF_DESIGN_KEYS: readonly string[] = ["logo", "watermark", "header", "footer"];
+
+/**
+ * OPF 0.38 (cleanup B, B9): `false` no longer switches off a logo, watermark, header, footer or an image background's overlay; "none" does,
+ * as everywhere else in OPF. Only these five keys took `false`.
+ */
+function offKeyRepair(document: unknown, found: readonly string[]): KeyRepair | undefined {
+  // The union of the background forms fails at the background itself, so an image background's overlay is found from there.
+  const background = found.at(-1) === "background" && found.at(-2) === "design" ? readAt(document, found) : undefined;
+  const segments = isRecord(background) && background.type === "image" && background.overlay === false ? [...found, "overlay"] : found;
+  const key = segments.at(-1) ?? "";
+  if (readAt(document, segments) !== false) return undefined;
+  const design = segments.at(-2) === "design" && OFF_DESIGN_KEYS.includes(key);
+  const overlay = key === "overlay" && segments.at(-2) === "background" && segments.at(-3) === "design";
+  if (!design && !overlay) return undefined;
+  const name = design ? `design.${key}` : "the image background's overlay";
+  return {
+    help: `OPF 0.38 writes "off" as "none" everywhere: ${name} is "none", not false. It draws the same.`,
+    message: `${name} is "none" when it is off, not false (OPF 0.38).`,
+    exclusive: true,
+    dropSuggestions: true,
+    fixes: [patch("false-to-none", 'Write "none"', [{ op: "replace", path: pointerOf(segments), value: "none" }], true)],
+  };
+}
+
+/** OPF 0.38 (cleanup B, B10): a chart's `dataLabels` true and false are the words "all" and "none". */
+function dataLabelsRepair(document: unknown, segments: readonly string[]): KeyRepair | undefined {
+  const value = readAt(document, segments);
+  if (segments.at(-1) !== "dataLabels" || typeof value !== "boolean") return undefined;
+  const word = value ? "all" : "none";
+  return {
+    help: `OPF 0.38 writes a chart's dataLabels as a word: "all" for true, "none" for false ("highlighted" labels the highlighted marks only). It draws the same.`,
+    message: `dataLabels is "${word}" when it is ${value} (OPF 0.38).`,
+    exclusive: true,
+    dropSuggestions: true,
+    fixes: [patch("boolean-to-word", `Write "${word}"`, [{ op: "replace", path: pointerOf(segments), value: word }], true)],
+  };
+}
+
 export function removedKeyRepair(finding: Finding, document: unknown, options?: CatalogOptions): KeyRepair | undefined {
   const validation = finding.validation;
   if (!validation || (finding.ruleId !== "opf/schema" && finding.ruleId !== "opf/catalog-record")) return undefined;
@@ -348,20 +464,53 @@ export function removedKeyRepair(finding: Finding, document: unknown, options?: 
     // `fix` keeps it (the key marks the deck as written for 0.37) before this move.
     return { help: flatTitleHelp(flat, value), exclusive: true, dropSuggestions: true, fixes: [patch("move-to-title", `Move to design.${target.object}.${target.field}`, flatTitleKeyOperations(document, segments), true)] };
   }
-  // OPF 0.38: design.opener.title takes no position: the heading group's arrangement is design.title.position, on openers too.
+  // OPF 0.38 (cleanup B): a flat design key 0.37 shipped that moved into an object (listBullet: design.list.bullet).
+  if (validation.keyword === "additionalProperties" && segments.at(-2) === "design" && Object.hasOwn(MOVED_DESIGN_KEYS, flat) && readAt(document, segments) !== undefined) {
+    const [object, field] = MOVED_DESIGN_KEYS[flat]!;
+    return {
+      help: `OPF 0.38 moved design.${flat} into design.${object}.${field}; its values are unchanged. It draws the same; the fix moves it${isRecord(readAt(document, [...segments.slice(0, -1), object])) ? ` into the design.${object} already there` : ""}.`,
+      message: `"${flat}" is now design.${object}.${field} (OPF 0.38).`,
+      exclusive: true,
+      dropSuggestions: true,
+      fixes: [patch("move-into-object", `Move to design.${object}.${field}`, movedDesignKeyOperations(document, segments, object, field), true)],
+    };
+  }
+  // OPF 0.38 (cleanup B): a code block's highlight list moved into highlight: { lines }.
+  if (validation.keyword === "type" && segments.at(-1) === "highlight" && segments.at(-2) === "code" && Array.isArray(readAt(document, segments))) {
+    return {
+      help: "OPF 0.38 moved a code block's list of marked lines into highlight: { lines }; the lines are unchanged. It draws the same; the fix moves the list.",
+      message: "A code block's highlight is now highlight: { lines } (OPF 0.38).",
+      exclusive: true,
+      dropSuggestions: true,
+      fixes: [patch("wrap-in-object", "Move to highlight.lines", [{ op: "replace", path: pointerOf(segments), value: { lines: readAt(document, segments) } }], true)],
+    };
+  }
+  // OPF 0.38 (cleanup B): the physical sides of a padding (a shape's or a table cell's) and of a cell's borders became logical.
+  const sided = sidedKeyRepair(document, segments, validation.keyword, validation.params as Record<string, unknown>);
+  if (sided) return sided;
+  // OPF 0.38 (cleanup B): a key 0.37 wrote beside its partner moved into the partner's object form (FOLDED_KEYS).
+  const folded = validation.keyword === "additionalProperties" ? foldedKeyRepair(document, segments) : undefined;
+  if (folded) return folded;
+  // OPF 0.38: design.titleSlide.title takes no position: the heading group's arrangement is design.title.position, on title slides too.
   const positionAt = flat === "position" ? segments : (validation.params as Record<string, unknown>)?.additionalProperty === "position" ? [...segments, "position"] : undefined;
-  if (validation.keyword === "additionalProperties" && positionAt && positionAt.at(-2) === "title" && positionAt.at(-3) === "opener" && positionAt.at(-4) === "design" && readAt(document, positionAt) !== undefined) {
+  if (validation.keyword === "additionalProperties" && positionAt && positionAt.at(-2) === "title" && positionAt.at(-3) === "titleSlide" && positionAt.at(-4) === "design" && readAt(document, positionAt) !== undefined) {
     const designAt = positionAt.slice(0, -3), value = readAt(document, positionAt), title = readAt(document, [...designAt, "title"]);
     const free = !(isRecord(title) && title.position !== undefined);
     const operations: JsonPatchOperation[] = [{ op: "remove", path: pointerOf(positionAt) }, isRecord(title) ? { op: "add", path: pointerOf([...designAt, "title", "position"]), value } : { op: "add", path: pointerOf([...designAt, "title"]), value: { position: value } }];
     return {
-      help: `design.opener.title takes no position: write it at design.title.position, which arranges the heading group beside the body (start) or above it (top) on every slide, openers included. For text alignment use align.`,
-      message: "design.opener.title takes no position; write it at design.title.position",
+      help: `design.titleSlide.title takes no position: write it at design.title.position, which arranges the heading group beside the body (start) or above it (top) on every slide, title slides included. For text alignment use align.`,
+      message: "design.titleSlide.title takes no position; write it at design.title.position",
       exclusive: true,
       dropSuggestions: true,
       fixes: free ? [patch("move-to-title-position", "Move to design.title.position", operations, false, true)] : [],
     };
   }
+  // OPF 0.38 (cleanup B, B9): `false` as "off" is "none" on design.logo, design.watermark, design.header, design.footer and an image background's overlay.
+  const off = offKeyRepair(document, segments);
+  if (off) return off;
+  // OPF 0.38 (cleanup B, B10): chart.dataLabels true and false are "all" and "none".
+  const labels = dataLabelsRepair(document, segments);
+  if (labels) return labels;
   // OPF 0.38: a title region's boolean rule (0.37) moves into its record's design.title.rule ("above" for true).
   const ruleAt = segments.at(-1) === "rule" ? segments : (validation.params as Record<string, unknown>)?.additionalProperty === "rule" ? [...segments, "rule"] : undefined;
   if (ruleAt && ruleAt.at(-3) === "regions" && typeof readAt(document, ruleAt) === "boolean") {

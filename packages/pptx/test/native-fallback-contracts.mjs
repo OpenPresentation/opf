@@ -6,11 +6,12 @@ import {paretoPlan} from '@openpresentation/opf/composition';
 import {toPptx,fromPptx} from './helpers/default-catalog.mjs';
 
 const hidden = ['Global header must be suppressed.','Global footer must be suppressed.'];
+// 0.38: an empty slide header or footer is one that names a zone with nothing in it ({} keeps the deck's zones).
 const flags = {
   design:{fontScheme:'roboto',header:{start:{text:hidden[0]}},footer:{end:{text:hidden[1]}}},
   slides:[
-    {title:'False and empty',text:'Body one',design:{header:false,footer:{}}},
-    {title:'Empty and false',text:'Body two',design:{header:{},footer:false}},
+    {title:'False and empty',text:'Body one',design:{header:'none',footer:{center:{text:''}}}},
+    {title:'Empty and false',text:'Body two',design:{header:{center:{text:''}},footer:'none'}},
     {title:'Inactive fields',text:'Body three',design:{header:{start:{text:''},center:{date:false}},footer:{end:{text:''}}}}
   ]
 };

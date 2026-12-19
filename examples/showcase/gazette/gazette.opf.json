@@ -136,7 +136,7 @@
                 ]
               ]
             },
-            "dataLabels": true,
+            "dataLabels": "all",
             "alt": "Income per hectare in dollars for modern wheat and Fenwick Red in 2024, 2025 and 2026. Modern wheat stays near 1,500. Fenwick Red rises from 1,390 to 1,940 and leads from 2025."
           }
         },
@@ -390,7 +390,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover-split.svg"
           },
-          "opener": true
+          "type": "title"
         },
         "statement": {
           "name": "Statement",
@@ -428,7 +428,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
           },
-          "opener": true
+          "type": "titleOnly"
         },
         "section-picture": {
           "name": "Section picture",
@@ -468,7 +468,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/section-picture.svg"
           },
-          "opener": true
+          "type": "section"
         },
         "timeline": {
           "name": "Timeline",
@@ -517,7 +517,7 @@
         },
         "numbers": {
           "name": "Numbers",
-          "summary": "Three or four bare numbers in one row under the heading and its rule.",
+          "summary": "Three or four bare numbers in one row, in the middle of the space under the heading and its rule.",
           "tags": [
             "Numbers"
           ],
@@ -541,10 +541,7 @@
               ],
               "role": "supporting",
               "flow": "row",
-              "max": 4,
-              "anchor": {
-                "y": "top"
-              }
+              "max": 4
             }
           ],
           "description": "Show a few numbers plainly: a short accent rule, the heading, and one row of numerals with their labels, with no cards. Use three or four numbers that are read together.",
@@ -749,7 +746,9 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/image.svg"
           },
           "design": {
-            "imageFit": "auto"
+            "image": {
+              "fit": "auto"
+            }
           }
         },
         "pillars": {
@@ -760,7 +759,9 @@
           ],
           "design": {
             "surface": "card",
-            "listBullet": "none"
+            "list": {
+              "bullet": "none"
+            }
           },
           "direction": "column",
           "anchor": {
@@ -836,7 +837,9 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/image-beside.svg"
           },
           "design": {
-            "imageFit": "contain"
+            "image": {
+              "fit": "contain"
+            }
           }
         },
         "closing": {
@@ -850,7 +853,9 @@
               "rule": "above"
             },
             "align": "start",
-            "imageFit": "contain",
+            "image": {
+              "fit": "contain"
+            },
             "variant": "brand"
           },
           "direction": "column",
@@ -877,7 +882,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
           },
-          "opener": true
+          "type": "title"
         }
       },
       "themes": {

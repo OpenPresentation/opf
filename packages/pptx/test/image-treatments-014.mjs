@@ -30,7 +30,7 @@ const SLIDES = {
   duotone: {design: {background: background({recolor: {dark: 'accent1', light: 'light1'}})}},                     // background, crop, duotone
   'background-blur': {design: {surface: 'card', background: background({overlay: {color: 'light1', opacity: 0.4}})}},
   'image-strip': {blocks: [block({fit: 'cover', placement: {edge: 'bottom', size: 0.3}})]},
-  'collage-grid': {design: {imageFit: 'cover'}, composition: {mode: 'grid', columns: 2}, blocks: [block({}), block({}), block({}), block({})]},
+  'collage-grid': {design: {image: { fit: 'cover' }}, composition: {mode: 'grid', columns: 2}, blocks: [block({}), block({}), block({}), block({})]},
   'device-frame': {blocks: [block({fit: 'cover', aspectRatio: 0.5, shape: 'roundRect', adjust: { adj: 0.12 }, stroke: {color: 'dark1', width: 12}, placement: {edge: 'end', inset: true}})]},
   'cutout-subject': {blocks: [block({fit: 'contain', placement: {edge: 'end'}})]},
   watermark: {blocks: [block({fit: 'contain', opacity: 0.1, recolor: 'grayscale'})]},

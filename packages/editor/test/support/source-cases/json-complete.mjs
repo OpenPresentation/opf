@@ -99,9 +99,9 @@ export const jsonInsert = [
 const ENUMS = [
   ['design.title.align', '{"slides":[],"design":{"title":{"align":"|"}}}', ['start', 'center', 'end']],
   ['design.align', '{"slides":[],"design":{"align":"|"}}', ['start', 'center', 'end']],
-  ['design.imageFit', '{"slides":[],"design":{"imageFit":"|"}}', ['cover', 'contain', 'stretch', 'auto']],
+  ['design.image.fit', '{"slides":[],"design":{"image":{"fit":"|"}}}', ['cover', 'contain', 'stretch', 'auto']],
   ['design.surface', '{"slides":[],"design":{"surface":"|"}}', ['card', 'none']],
-  ['design.listBullet', '{"slides":[],"design":{"listBullet":"|"}}', ['character', 'image', 'none']],
+  ['design.list.bullet', '{"slides":[],"design":{"list":{"bullet":"|"}}}', ['character', 'image', 'none']],
   ['slide.type', '{"slides":[{"type":"|"}]}', ['text', 'list', 'image', 'chart', 'table', 'video', 'embed', 'code', 'metric', 'quote', 'timeline', 'diagram']],
   ['organization.role', '{"slides":[],"organization":{"id":"a","name":"A","role":"|"}}', ['primary', 'partner', 'client', 'sponsor', 'host']],
 ];

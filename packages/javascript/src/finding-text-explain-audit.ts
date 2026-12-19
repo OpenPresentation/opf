@@ -23,8 +23,8 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { design: WHITE, slides: [{ title: "Results", text: [{ text: "Readable note", color: "text" }] }] },
   ),
   "opf/text-on-image": ex(
-    "Without an overlay, core draws a scrim behind text on a picture so it reads at 4.5:1 and notes it here. With the scrim turned off (`overlay: false`), add a full-frame overlay to the background image, or put the text on a solid or gradient background or a card, so contrast does not depend on the picture.",
-    { design: WHITE, slides: [{ title: "Welcome", design: { background: { type: "image", src: "https://example.com/hero.jpg", overlay: false } } }] },
+    "Without an overlay, core draws a scrim behind text on a picture so it reads at 4.5:1 and notes it here. With the scrim turned off (`overlay: \"none\"`), add a full-frame overlay to the background image, or put the text on a solid or gradient background or a card, so contrast does not depend on the picture.",
+    { design: WHITE, slides: [{ title: "Welcome", design: { background: { type: "image", src: "https://example.com/hero.jpg", overlay: "none" } } }] },
     { design: WHITE, slides: [{ title: "Welcome", design: { background: { type: "image", src: "https://example.com/hero.jpg", overlay: { color: "#FFFFFF", opacity: 1 } } } }] },
   ),
   "opf/missing-alt-text": ex(
@@ -95,7 +95,7 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/unresolved-content": ex(
     "Supply what the message asks for (for example the organization logo a picture bullet needs), or remove the setting that cannot be honored.",
-    { design: { listBullet: "image" }, slides: [{ title: "Steps", items: ["One", "Two"] }] },
+    { design: { list: { bullet: "image" } }, slides: [{ title: "Steps", items: ["One", "Two"] }] },
     { slides: [{ title: "Steps", items: ["One", "Two"] }] },
   ),
   "opf/layout-failed": ex(
@@ -129,8 +129,8 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Plan", text: "Three regions go live in March.", design: { title: { rule: "below" } } },
   ),
   "opf/icon-chip-adapted": ex(
-    "Give the block more room, or remove the chip's `size` so the chip follows its text. A fill or glyph color must be a color of the deck, and a multicolor icon draws without a chip.",
-    { catalogs: { custom: { iconSets: { brand: { name: "Brand", license: "MIT", copyright: "Copyright (c) 2026 Example", viewBox: [0, 0, 24, 24], style: "stroke", icons: { star: "M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z" } } } } }, slides: [{ title: "Why us", items: [{ text: "Rated first by teams", icon: "brand:star" }, { text: "Ships every day", icon: "brand:star" }, { text: "Answers within an hour", icon: "brand:star" }], design: { chip: { size: 400 } } }] },
+    "Give the block more room, or remove the icon's `size` so the chip follows its text. A fill or glyph color must be a color of the deck, and a multicolor icon draws without a chip.",
+    { catalogs: { custom: { iconSets: { brand: { name: "Brand", license: "MIT", copyright: "Copyright (c) 2026 Example", viewBox: [0, 0, 24, 24], style: "stroke", icons: { star: "M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z" } } } } }, slides: [{ title: "Why us", items: [{ text: "Rated first by teams", icon: "brand:star" }, { text: "Ships every day", icon: "brand:star" }, { text: "Answers within an hour", icon: "brand:star" }], design: { icon: { size: 400 } } }] },
     { catalogs: { custom: { iconSets: { brand: { name: "Brand", license: "MIT", copyright: "Copyright (c) 2026 Example", viewBox: [0, 0, 24, 24], style: "stroke", icons: { star: "M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z" } } } } }, slides: [{ title: "Why us", items: [{ text: "Rated first by teams", icon: "brand:star" }, { text: "Ships every day", icon: "brand:star" }, { text: "Answers within an hour", icon: "brand:star" }] }] },
   ),
   "opf/heading-gap-ignored": ex(
@@ -203,9 +203,9 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { variables: { headline: { type: "text", value: "A headline that runs well past the room the template has for it", maxLength: 24 } }, slides: [{ title: "{{headline}}" }] },
     { variables: { headline: { type: "text", value: "A short headline", maxLength: 24 } }, slides: [{ title: "{{headline}}" }] },
   ),
-  "opf/opener-style-ignored": ex(
-    "Move the keys into `design.title` (and `design.subtitle`) on this slide, or remove `design.opener`: it styles only an opener, a slide whose layout record says `opener: true`, such as a cover, a section, a closing or a statement.",
-    { title: "Revenue grew in every region", items: ["North", "South"], design: { opener: { title: { fontSize: 44 } } } },
+  "opf/title-slide-style-ignored": ex(
+    "Move the keys into `design.title` (and `design.subtitle`) on this slide, or remove `design.titleSlide`: it styles only a title slide, a slide whose layout record says `type: \"title\"` or `type: \"section\"`, such as a cover, a section or a closing.",
+    { title: "Revenue grew in every region", items: ["North", "South"], design: { titleSlide: { title: { fontSize: 44 } } } },
     { title: "Revenue grew in every region", items: ["North", "South"], design: { title: { fontSize: 44 } } },
   ),
   "opf/design-precedence": ex(

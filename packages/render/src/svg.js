@@ -26,6 +26,7 @@ import {
 } from "@openpresentation/opf";
 import { adjustedFontSize, baselineShift, createScriptFonts } from "./script-fonts.js";
 import { isSymbolEncodedFamily } from "./symbol-fonts.js";
+import { hasPolicyWeightFaces } from "./weight-faces.js";
 import { fontPolicyFor } from "@openpresentation/opf/font-policy";
 import { disabledFeaturesStyle, FONT_COMPATIBILITY } from "./font-compatibility.js";
 import { isDatasetChart, isDatasetTable, renderCatalogChart } from "./charts.js";
@@ -329,7 +330,7 @@ function tagChipColors(bound) {
   const own = bound.geometry?.design?.tag?.color, scheme = readableSchemeColor(fill, bound.design.roles).hex;
   return { fill, text: own === undefined ? scheme : textColorForFill(fill, resolveColorRef(own, bound, scheme), scheme) };
 }
-// OPF 0.38: a title's or subtitle's own color (design.title.color, design.opener.title.color on an opener, design.subtitle.color: core's
+// OPF 0.38: a title's or subtitle's own color (design.title.color, design.titleSlide.title.color on a title slide, design.subtitle.color: core's
 // SlideComposition.design.title and .subtitle), else the text color.
 function headingFill(bound, field) {
   const color = field === "title" || field === "subtitle" ? bound.geometry?.design?.[field]?.color : undefined;
@@ -488,6 +489,17 @@ function reportWeightSubstitutions(context, geometry, textMeasurement) {
     if (context.weightDiagnostics.has(key)) continue;
     let resolution;
     try { resolution = textMeasurement.resolveFont({ ...style, fontFamily: family, fontWeight: weight }); } catch { continue; }
+    // FR-13 (Q8, option C): a weight drawn with the stand-in of its named face (Arial 900: Arial Black, drawn as Montserrat Black) is
+    // reported with the stand-in's name; the named face itself, where it is loaded, is what PowerPoint draws and is not reported.
+    if (resolution?.standIn && resolution.weightFace) {
+      context.weightDiagnostics.add(key);
+      context.options.onDiagnostic?.({
+        code: "font-weight-substituted", ...(style.path ? { path: style.path } : {}), fontFamily: family, weight, drawnWeight: resolution.resolvedWeight,
+        weightFace: resolution.weightFace, standIn: resolution.standIn,
+        message: `'${family}' at weight ${weight} is the face '${resolution.weightFace}', which the PPTX names and PowerPoint draws. It is not loaded, so the preview draws its stand-in '${resolution.standIn}' at weight ${resolution.resolvedWeight}: about as wide, so lines break as in PowerPoint, but another design. Load '${resolution.weightFace}' (a system font) to preview it exactly.`
+      });
+      continue;
+    }
     if (!Number.isFinite(resolution?.resolvedWeight) || resolution.resolvedWeight === weight) continue;
     context.weightDiagnostics.add(key);
     context.options.onDiagnostic?.({
@@ -673,7 +685,9 @@ function bindSlide(presentation, index, context) {
   // replacement's nearest face as a registry holding every face does, and a run at the role's own weight still draws the alternate.
   // The rule is core's resolveDrawnFontFamilies, which validate and paginate compose with too (WI-1, P24); the renderer decides
   // the exceptions from the font policy and symbol tables it already holds.
-  design.fonts = resolveDrawnFontFamilies(design.fonts, textMeasurement, (named, resolved) => isSymbolEncodedFamily(named) || fontPolicyFor(named)?.replacement?.weight !== undefined && resolved.toLowerCase() !== named.toLowerCase() || resolvedToAlternate(named, resolved));
+  // FR-13 (Q8, option C): so does a family the font policy names weight faces of (Arial: Arial Black), so a run at an author's weight
+  // (Arial at 900) resolves Arial again and finds Arial Black or its stand-in (font-registry.js pickFace); its other runs draw as before.
+  design.fonts = resolveDrawnFontFamilies(design.fonts, textMeasurement, (named, resolved) => isSymbolEncodedFamily(named) || (fontPolicyFor(named)?.replacement?.weight !== undefined || hasPolicyWeightFaces(named)) && resolved.toLowerCase() !== named.toLowerCase() || resolvedToAlternate(named, resolved));
   const geometry = composeSlide(slide, { ...slideContext.options, fontFamilies: design.fonts, textRasterPadding:context.options.textRasterPadding, textMeasurement, ...(typeof context.options.pictureLuminance === "function" ? { pictureLuminance: context.options.pictureLuminance } : {}) });
   reportWeightSubstitutions(context, geometry, textMeasurement);
   return {
@@ -980,9 +994,9 @@ function shapeHelpers(item, bound, options) {
     report: diagnostic => reportDiagnostic({ ...diagnostic, path: item.path }, options),
     drawText: (shapeItem, area, fill) => {
       const drawn = shapeItem.shape.textDirection === "stacked" ? stackedText(shapeItem.payload.text) : shapeItem.payload.text;
-      // FR-13: a plain text with lineSpacing or paragraphSpacing is laid out by core as one run (a rich fit); any other plain shape text
+      // FR-13: a plain text with lineHeight or paragraphSpacing is laid out by core as one run (a rich fit); any other plain shape text
       // keeps the plain text box it always had.
-      const spaced = shapeItem.payload.lineSpacing !== undefined || shapeItem.payload.paragraphSpacing !== undefined;
+      const spaced = shapeItem.payload.lineHeight !== undefined || shapeItem.payload.paragraphSpacing !== undefined;
       const value = spaced && typeof drawn === "string" && shapeItem.text && "richLines" in shapeItem.text ? [drawn] : drawn;
       const config = { path: `${shapeItem.path.replace(/\.(shape|path)$/, "")}.text`, align: shapeItem.alignment ?? "center", fit: shapeItem.text, textStyle: shapeItem.textStyle, fill, fontSize: 25, fontFamily: bound.design.fonts.body, fontWeight: shapeItem.shape.textBold ? 700 : 400, diagnosticsHandled: true, options };
       return Array.isArray(value) ? renderRichTextBox(value, area, bound, config) : renderTextBox(flattenText(value), area, bound, config);
@@ -1355,7 +1369,7 @@ function renderPayload(item, box, bound, options) {
 function renderTextPayload(item, box, bound, options) {
   // LH-63: a text whose first line is a run-in heading draws core's runs (item.runs: the same characters, the heading bold).
   // The runs draw only with a fit core laid out from them (richLines); a plain fit draws the authored value.
-  // FR-13: a plain text whose block sets lineSpacing or paragraphSpacing is laid out by core as one run (a rich fit): it draws as that run.
+  // FR-13: a plain text whose block sets lineHeight or paragraphSpacing is laid out by core as one run (a rich fit): it draws as that run.
   const value = item.runs && (!item.text || "richLines" in item.text) ? item.runs : typeof item.value === "string" && item.text && "richLines" in item.text ? [item.value] : item.value;
   return (Array.isArray(value) ? renderRichTextBox : renderTextBox)(Array.isArray(value) ? value : flattenText(value), box, bound, {
     path: item.path,
@@ -1400,13 +1414,13 @@ function renderList(item, box, bound, options) {
 // The markers, item text and descriptions of one list fit: a whole list, or one column of a list in columns.
 function listEntriesSvg(item, fit, bound, options) {
   const children=[];
-  // design.listBullet=image: core attaches the icon logo as item.bulletImage and its box (entry.bulletBox: 0.65 em, as PowerPoint draws a:buBlip). An icon that cannot be drawn keeps the glyph marker.
+  // design.list.bullet=image: core attaches the icon logo as item.bulletImage and its box (entry.bulletBox: 0.65 em, as PowerPoint draws a:buBlip). An icon that cannot be drawn keeps the glyph marker.
   const bullet=item.bulletImage?resolveBulletImage(item.bulletImage,bound,options):undefined;
   const arranged=bound.geometry.arrangements?.find(arrangement=>arrangement.path===item.path)?.align==='center';
   for(const entry of fit.listEntries){
     // FR-12: a number's chip (entry.numberChip, numbering[].chip) under its number.
     if(entry.numberChip)children.push(chipSvg(entry.numberChip,entry.numberChip.colors.chip.hex));
-    if(entry.marker.none){/* design.listBullet: none draws no marker */}
+    if(entry.marker.none){/* design.list.bullet: none draws no marker */}
     else if(bullet){const box=entry.bulletBox??{x:entry.marker.x,y:entry.marker.y-entry.marker.fontSize*.65,width:entry.marker.fontSize*.65,height:entry.marker.fontSize*.65};children.push(tag('image',{x:stableNumber(box.x),y:stableNumber(box.y),width:stableNumber(box.width),height:stableNumber(box.height),href:bullet,preserveAspectRatio:'xMidYMid meet','aria-hidden':'true',...(options.trace?{'data-opf-generated':'true'}:{})}));}
     // DD-29 (opf#1636): a bullet character its face lacks is drawn in the face the engines pick for it (scriptFonts.bulletFace), the one the
     // PPTX writes as a:buFont, never in a face the rasterizer or browser would pick itself.
@@ -1417,7 +1431,7 @@ function listEntriesSvg(item, fit, bound, options) {
     children.push(renderRichLines(typeof entry.value==='string'?[entry.value]:entry.value,entry.text,entry.textBox,bound,config));
     if(entry.description)children.push(renderRichLines(typeof entry.descriptionValue==='string'?[entry.descriptionValue]:entry.descriptionValue,entry.description,entry.descriptionBox,bound,{...config,path:entry.descriptionPath,rich:Array.isArray(entry.descriptionValue),fill:bound.design.colors.mutedText}));
   }
-  // LH-08: a list drawn as ruled rows (design.listStyle: rows) draws core's hairlines between its rows, LIST_RULE_WIDTH thick in the
+  // LH-08: a list drawn as ruled rows (design.list.style: rows) draws core's hairlines between its rows, LIST_RULE_WIDTH thick in the
   // scheme's border neutral, as the PPTX export draws them as native lines. DD-28: on a dark ground (its card, else the slide) the neutral is
   // a tint of the text over that ground (core hairlineColor). LH-133: an accent rule (over a cell of a grid of questions) is
   // LIST_ACCENT_RULE_WIDTH thick in the tag's color on its backdrop.
@@ -2308,13 +2322,16 @@ function renderFurniture(bound, presentation, width, height, options, kind) {
   const layout=bound.geometry.furniture;
   if(!layout){
     const value=bound.slide.design?.[kind]!==undefined?bound.slide.design[kind]:presentation.design?.[kind];
-    if(value)throw new OPFRenderError('missing-furniture-layout','Header/footer rendering requires coordinated core furniture geometry.',{path:bound.path});
+    if(value&&value!=='none')throw new OPFRenderError('missing-furniture-layout','Header/footer rendering requires coordinated core furniture geometry.',{path:bound.path});
     return '';
   }
   return tag('g',{},layout.parts.filter(part=>part.kind===kind).map(part=>{
     const trace=options.trace?{'data-opf-furniture-kind':kind,'data-opf-furniture-field':part.field,'data-opf-furniture-generated':String(part.generated),'data-opf-furniture-editable':!part.generated?'true':undefined,'data-opf-furniture-source':part.sourcePath}:{};
     if(part.type==='image')return tag('g',trace,renderImage({value:part.image,path:part.path},part.box,bound,{...options,imageFit:'contain',imageUnlabeled:true}));
-    return tag('g',trace,renderTextBox(part.text,part.box,bound,{path:part.path,fit:part.fit,textStyle:part.style,fontFamily:part.style.fontFamily,align:part.alignment,fill:bound.design.colors.mutedText,diagnosticsHandled:true,options}));
+    // FR-18: the header's or footer's own color (design.footer.color, core's part.color), else the muted text color; its size, weight,
+    // capitals and letter spacing are in part.fit and part.style.
+    const fill=part.color===undefined?bound.design.colors.mutedText:resolveColorRef(part.color,bound,bound.design.colors.mutedText);
+    return tag('g',trace,renderTextBox(part.text,part.box,bound,{path:part.path,fit:part.fit,textStyle:part.style,fontFamily:part.style.fontFamily,align:part.alignment,fill,diagnosticsHandled:true,options}));
   }).join(''));
 }
 function renderBranding(bound,presentation,width,height,options) {
@@ -2330,7 +2347,7 @@ function renderBranding(bound,presentation,width,height,options) {
         tag('text',{x:stableNumber(cx),y:stableNumber(cy+mark.fontSize*.35),'text-anchor':'middle','font-family':fontStack(mark.style.fontFamily,bound.design.fontScheme.type),'font-size':stableNumber(mark.fontSize),'font-weight':mark.fontWeight,
           fill:bound.design.colors.text,'xml:space':'preserve','text-rendering':'geometricPrecision'},escapeText(mark.text))));
     }
-  } else if(design.watermark){
+  } else if(design.watermark&&design.watermark!=='none'){
     // The group keeps its bare opacity attribute (opf-pptx's watermark parity test reads it); the picture itself is hidden.
     const mark=renderImage({value:design.watermark,path:rootFor('watermark')},{x:width*.3,y:height*.3,width:width*.4,height:height*.4},bound,{...options,imageFit:'contain',imageDecorative:true});
     // LH-164: on the accent surface of a message-only slide the mark is drawn in the slide's text color (the export's one-color duotone), so a mark made for the plain surface still reads.
@@ -2506,7 +2523,7 @@ function segmentSpan(attrs, segment, text, style, bound, type, options, syntax) 
 // FA-13: the marked lines of code.highlight, their bands (runs of displayed lines) and the lit/dimmed colors, from core (the PPTX
 // export calls the same functions); undefined when the code marks no line.
 function codeHighlight(item, layout, bound) {
-  const highlight = item.value?.highlight;
+  const highlight = item.value?.highlight?.lines;
   if (!Array.isArray(highlight)) return undefined;
   const body = layout.parts.find(part => part.role === "body");
   if (!body?.fit) return undefined;

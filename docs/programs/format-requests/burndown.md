@@ -468,7 +468,7 @@ Acceptance:
 
 Progress log:
 
-- 2026-12-16: the title rule moves to opf#1690 (draft) as the `rule` field of `design.title`, `design.subtitle` and `design.opener` (no flat `titleRule`; the title region's `rule` is removed, `true` moved to the record's `design.title.rule: "above"`); the block rules and `opf/rule-not-drawn` stay in opf#1617, which lands after opf#1690. The reconcile is in the PR.
+- 2026-12-16: the title rule moves to opf#1690 (draft) as the `rule` field of `design.title`, `design.subtitle` and `design.titleSlide` (no flat `titleRule`; the title region's `rule` is removed, `true` moved to the record's `design.title.rule: "above"`); the block rules and `opf/rule-not-drawn` stay in opf#1617, which lands after opf#1690. The reconcile is in the PR.
 - 2026-12-17: opf#1617 refreshed on main 23e930a90 (the title keys, opf#1690): it now adds only the block rule (`ContentPayload.rule`, `$defs/BlockRule`), its native line in PowerPoint, the editor's Rule menu and `opf/rule-not-drawn`, which also reports a slide's own `design.title.rule` that cannot draw. The reference export is unchanged (stage 21).
 
 ## FR-19: display titles keep their asked size (F3)
@@ -485,7 +485,7 @@ Acceptance:
 Progress log:
 
 - 2026-12-04: opf#1607 (`codex/fr-19-display-titles`) implements it, with the schema review applied (`opf/title-size-display-ignored`, `TextRun.fontSize` maximum 4000, "requested" wording) and the exported fixed-break title box sized to its lines. Follow-up, not in this item: the gap between a display title and its subtitle stays the role gap; let it grow with the title size, so a 96 pt cover title does not sit as close to its subtitle as a 54 pt one.
-- 2026-12-16: opf#1607 is folded into opf#1690 (draft): `design.titleSize` is `design.title.fontSize`, `display` is `design.opener.title.fontSize: 56.25`, `displayTitle` is `design.opener` (openers by the record's `opener: true`), `opf/title-size-display-ignored` is `opf/opener-style-ignored`.
+- 2026-12-16: opf#1607 is folded into opf#1690 (draft): `design.titleSize` is `design.title.fontSize`, `display` is `design.titleSlide.title.fontSize: 56.25`, `displayTitle` is `design.titleSlide` (title slides by the record's `titleSlide: true`), `opf/title-size-display-ignored` is `opf/title-slide-style-ignored`.
 
 ## FR-20: chart colors as written (F8)
 

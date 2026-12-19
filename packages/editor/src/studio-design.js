@@ -16,13 +16,13 @@ import { listSwitchOptions } from "./switches.js";
 import { dottedPath } from "./studio-canvas.js";
 
 const MODES = [["auto", "Auto", "Layers"], ["grid", "Grid", "Table"], ["row", "Row", "Columns2"], ["column", "Column", "Rows2"]];
-// FR-15: a container's anchor (its two directions), distribution and shared tracks (Composition keys; "auto" writes no key). Each field is
+// FR-15: a container's anchor (its two directions), distribution and tracks (Composition keys; "auto" writes no key, and a row of cards then lines up by default). Each field is
 // [label, key, direction of `anchor` or undefined, values].
 const PLACEMENT_FIELDS = [
   ["Across", "anchor", "x", [["auto", "Auto"], ["stretch", "Stretch"], ["start", "Start"], ["center", "Center"], ["end", "End"]]],
   ["Up and down", "anchor", "y", [["auto", "Auto"], ["stretch", "Stretch"], ["top", "Top"], ["middle", "Middle"], ["bottom", "Bottom"]]],
   ["Distribute", "distribute", undefined, [["auto", "Auto"], ["between", "Between"]]],
-  ["Tracks", "tracks", undefined, [["auto", "Own"], ["shared", "Shared"]]],
+  ["Tracks", "tracks", undefined, [["auto", "Auto"], ["shared", "Shared"], ["none", "None"]]],
 ];
 /** FR-15: `composition` with one field of PLACEMENT_FIELDS set to `value` ("auto" removes it; an anchor with no direction left goes). */
 function withPlacement(composition, key, direction, value) {

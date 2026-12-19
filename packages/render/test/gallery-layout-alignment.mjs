@@ -29,7 +29,7 @@ const tokens = text => text.split(/(?=<)/);
 // they move boxes or change how an image or bullet draws by design, so the default keeps them and drops only what
 // is alignment (and the layout itself). The comparison explicitly selects left alignment:
 // an omitted metric alignment can already be center on newer cores. FA-22: imageFit ('contain' on the *-fit-* layouts) is one such hint.
-const LAYOUT_HINTS = ['listBullet', 'imageFit'];
+const LAYOUT_HINTS = ['list', 'image'];
 const withoutLayout = (document) => {
   const base = structuredClone(document), design = document.slides[0].design ?? {};
   delete base.slides[0].layout; delete base.slides[0].design; delete base.slides[0].composition; delete base.catalogs;

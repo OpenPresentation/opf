@@ -32,7 +32,7 @@
           ]
         },
         "legend": "none",
-        "dataLabels": false,
+        "dataLabels": "none",
         "referenceLines": [
           {
             "value": 8,
@@ -72,7 +72,7 @@
           ]
         },
         "legend": "none",
-        "dataLabels": false,
+        "dataLabels": "none",
         "referenceLines": [
           {
             "value": 20,
@@ -103,7 +103,7 @@
           ]
         },
         "legend": "none",
-        "dataLabels": false,
+        "dataLabels": "none",
         "referenceLines": [
           {
             "value": 10,

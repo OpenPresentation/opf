@@ -89,7 +89,7 @@ test('current default requires actual theme, color map and unambiguous relations
 for(const [name,change]of Object.entries({
   width:c=>{c.referenceLines[0].stroke.width=17;},color:c=>{c.referenceLines[0].stroke.color='#123456';},dash:c=>{c.referenceLines[0].stroke.dash='dot';},
   'missing explicit stroke':c=>{delete c.referenceLines[0].stroke;},'materialized absent stroke':(_c,d)=>{chartOf(d.slides[1]).referenceLines[0].stroke={width:4/3,dash:'dash'};},
-  value:c=>{c.referenceLines[0].value++;},label:c=>{c.referenceLines[0].label+='changed';},axis:c=>{c.referenceLines[0].axis='secondary';},endpoint:c=>{c.referenceLines[0].labelPosition='start';},
+  value:c=>{c.referenceLines[0].value++;},label:c=>{c.referenceLines[0].label+='changed';},axis:c=>{c.referenceLines[0].axis='secondary';},endpoint:c=>{const r=c.referenceLines[0];r.label={text:r.label?.text??r.label,position:'start'};},
   'authored data':c=>{c.data.rows[0][1]++;},'helper count':c=>{c.referenceLines.push(c.referenceLines[0]);},'visible extra shape':(_c,d)=>{d.slides[0].shapes=[{shape:'rectangle'}];},
 }))test('current import keeps exact shared-phase '+name+' checks',async()=>{const f=(await fixtures())[0],imports=structuredClone(f.imports);for(const result of Object.values(imports))change(chartOf(result.document.slides[0]),result.document);assert.notDeepEqual(compare(f,imports).findings,[]);});
 test('current comparison retains full-document and diagnostic phase equality',async()=>{

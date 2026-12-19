@@ -32,7 +32,7 @@
       "title": "Third slide",
       "text": "This slide hides its footer.",
       "design": {
-        "footer": false
+        "footer": "none"
       }
     },
     {

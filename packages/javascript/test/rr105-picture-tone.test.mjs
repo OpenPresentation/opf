@@ -32,7 +32,7 @@ test('a full-frame dark overlay makes a photograph dark, a light one keeps it li
 
 test('a photograph with nothing over it implies no tone: the old default holds', () => {
   assert.equal(dark(deck({})), false);
-  assert.equal(dark(deck({ overlay: false })), false);
+  assert.equal(dark(deck({ overlay: 'none' })), false);
   assert.equal(dark(deck({ recolor: 'grayscale' })), false);
   // A faint dark band over an unknown photograph decides nothing either.
   assert.equal(dark(deck({ overlay: { color: 'dark1', opacity: 0.6, edge: 'bottom' } })), false);
@@ -43,12 +43,12 @@ test('a photograph with nothing over it implies no tone: the old default holds',
 test('opf/text-on-image warns when text is too faint over every color the picture can show', () => {
   const onImage = (document) => validate(document, { only: ['accessibility'] }).findings.filter((finding) => finding.ruleId === 'opf/text-on-image');
   // Dark text forced onto a picture recolored in dark colors, with no scrim: certain to fail, whatever the picture.
-  const forced = onImage(deck({ recolor: { dark: 'dark1', light: 'dark2' }, overlay: false, appearance: 'light' }));
+  const forced = onImage(deck({ recolor: { dark: 'dark1', light: 'dark2' }, overlay: 'none', appearance: 'light' }));
   const warnings = forced.filter((finding) => finding.severity === 'warning');
   assert.ok(warnings.length >= 1, JSON.stringify(forced));
   assert.ok(warnings.every((finding) => finding.measured.best < finding.measured.needed));
   // The same picture without the tone: the text turns light and reads, so nothing warns.
-  assert.deepEqual(onImage(deck({ recolor: { dark: 'dark1', light: 'dark2' }, overlay: false })).filter((finding) => finding.severity === 'warning'), []);
+  assert.deepEqual(onImage(deck({ recolor: { dark: 'dark1', light: 'dark2' }, overlay: 'none' })).filter((finding) => finding.severity === 'warning'), []);
   // Finding 17 as authored: the light text reads over the dark duotone and band.
   assert.deepEqual(onImage(deck({ recolor: { dark: 'dark2', light: 'accent1' }, overlay: { color: 'dark1', opacity: 0.6, edge: 'bottom', size: 0.5 } })).filter((finding) => finding.severity === 'warning'), []);
 });

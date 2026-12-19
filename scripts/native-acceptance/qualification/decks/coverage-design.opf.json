@@ -79,7 +79,7 @@
       "id": "named-colors",
       "title": "Every named color in one table",
       "design": {
-        "watermark": false
+        "watermark": "none"
       },
       "table": {
         "columns": [
@@ -697,7 +697,9 @@
       "id": "image-fit-cover",
       "title": "Pictures fit by cover",
       "design": {
-        "imageFit": "cover"
+        "image": {
+          "fit": "cover"
+        }
       },
       "blocks": [
         {
@@ -715,7 +717,9 @@
       "id": "image-fit-contain",
       "title": "Pictures fit by contain",
       "design": {
-        "imageFit": "contain"
+        "image": {
+          "fit": "contain"
+        }
       },
       "blocks": [
         {
@@ -733,7 +737,9 @@
       "id": "image-fit-stretch",
       "title": "Pictures fit by stretch",
       "design": {
-        "imageFit": "stretch"
+        "image": {
+          "fit": "stretch"
+        }
       },
       "blocks": [
         {
@@ -751,7 +757,9 @@
       "id": "image-fit-auto",
       "title": "Pictures fit by auto",
       "design": {
-        "imageFit": "auto"
+        "image": {
+          "fit": "auto"
+        }
       },
       "blocks": [
         {
@@ -798,7 +806,7 @@
       "layout": "section",
       "title": "A section without a logo",
       "design": {
-        "logo": false
+        "logo": "none"
       }
     },
     {
@@ -1350,7 +1358,7 @@
       "layout": "cover",
       "title": "A cover title set at display size on as many lines as it takes",
       "design": {
-        "opener": {
+        "titleSlide": {
           "title": {
             "fontSize": 56.25
           }
@@ -1424,9 +1432,9 @@
           "rule": {
             "position": "above",
             "length": "full",
-            "thickness": 3,
+            "width": 3,
             "color": "accent2",
-            "gap": 0.02
+            "gap": 14.4
           }
         },
         "subtitle": {
@@ -1447,13 +1455,13 @@
       "title": "Part two",
       "subtitle": "The routes in detail",
       "design": {
-        "opener": {
+        "titleSlide": {
           "title": {
             "fontSize": 60,
             "rule": {
               "position": "below",
               "length": 160,
-              "thickness": 4
+              "width": 4
             }
           }
         },
@@ -1476,7 +1484,7 @@
           "text": "Support tickets fell in three of the four regions.",
           "rule": {
             "position": "below",
-            "thickness": 2,
+            "width": 2,
             "color": "accent1"
           }
         },

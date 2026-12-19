@@ -30,8 +30,8 @@ for(const [fill,headerColor,bodyColor,explicit] of [
   assert.deepEqual(input,original);
 }
 const table = {rows:[
-  [{value:['Merged ',{text:'red',color:'#ff0000'}],rowSpan:2,colSpan:2,style:{fill,color:'#abcdef80',align:'end',verticalAlign: 'bottom',padding:{top:0,left:3,bottom:6},borders:{top:border,bottom:{color:'#000',width:0}}}},null,{value:'C',style:{padding:{left:17},borders:{right:{color:'#00ff00',width:3,dash:'dash'}}}}],
-  [null,null,{value:'D',style:{align:'center',padding:{top:.25,right:19}}}],
+  [{value:['Merged ',{text:'red',color:'#ff0000'}],rowSpan:2,colSpan:2,style:{fill,color:'#abcdef80',align:'end',verticalAlign: 'bottom',padding:{top:0,start:3,bottom:6},borders:{top:border,bottom:{color:'#000',width:0}}}},null,{value:'C',style:{padding:{start:17},borders:{end:{color:'#00ff00',width:3,dash:'dash'}}}}],
+  [null,null,{value:'D',style:{align:'center',padding:{top:.25,end:19}}}],
   ['E','F','G']
 ]};
 
@@ -93,7 +93,7 @@ for (const scale of [1,.5]) {
   const right={color:'#22558880',width:3,dash:'dash'};
   const top={color:'#556677',width:2,dash:'dot'};
   const source={design:{dimensions:{widthInches:1280*scale/96,heightInches:720*scale/96}},slides:[{table:{rows:[
-    [{value:'Anchor',rowSpan:2,colSpan:2,style:{borders:{right,top,bottom:{color:'#000000',width:0}}}},null,'R1'],
+    [{value:'Anchor',rowSpan:2,colSpan:2,style:{borders:{end:right,top,bottom:{color:'#000000',width:0}}}},null,'R1'],
     [null,null,'R2'],['B1','B2','Corner']
   ]}}]};
   const before=structuredClone(source);

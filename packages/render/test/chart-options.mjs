@@ -12,10 +12,10 @@ const GRID = NEUTRALS.gridline.hex, AXIS = NEUTRALS.axisLine.hex;
 
 const attributesOf = (text) => Object.fromEntries([...text.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
 const data = { columns: ['Quarter', 'North', 'South'], rows: [['Q1', 10, 5], ['Q2', 20, 8], ['Q3', 15, 12], ['Q4', 22, 9]] };
-// LH-03: `dataLabels: false` keeps the value axis and gridlines (which locate the plot here) of a small chart (two series of four points);
+// LH-03: `dataLabels: 'none'` keeps the value axis and gridlines (which locate the plot here) of a small chart (two series of four points);
 // a chart that asks for its own labels keeps them.
 const SMALL_TYPES = ['column', 'bar', 'line', 'line-with-markers'];
-const deck = (chart, extra = {}) => ({ design: { fontScheme: 'roboto' }, slides: [{ title: 'Chart', chart: { type: 'column', data, ...(SMALL_TYPES.includes(chart.type ?? 'column') ? { dataLabels: false } : {}), ...chart }, ...extra }] });
+const deck = (chart, extra = {}) => ({ design: { fontScheme: 'roboto' }, slides: [{ title: 'Chart', chart: { type: 'column', data, ...(SMALL_TYPES.includes(chart.type ?? 'column') ? { dataLabels: 'none' } : {}), ...chart }, ...extra }] });
 const render = (chart, options = {}) => toSvg(deck(chart), 1, { trace: true, ...options });
 
 // The text groups of the chart: path, text and the first <text> element's position.
@@ -52,7 +52,7 @@ for (const id of Object.keys(CHART_TYPES)) {
 // ... and a funnel, treemap or sunburst keeps its default labels unless dataLabels says otherwise.
 for (const type of ['funnel', 'treemap', 'sunburst']) {
   const plain = render({ type });
-  const none = render({ type, dataLabels: false });
+  const none = render({ type, dataLabels: 'none' });
   const withValues = render({ type, dataLabels: { content: ['value'] } });
   assert.notEqual(none, plain, `${type}: dataLabels false removes the default labels`);
   assert.ok(texts(plain).length > texts(none).length, `${type}: default labels are drawn without the option`);
@@ -138,13 +138,13 @@ for (const type of ['funnel', 'treemap', 'sunburst']) {
 // 5. Data labels.
 {
   const labelPaths = (svg) => texts(svg).filter((entry) => /^slides\.0\.chart\.data\.rows\.\d\.[1-9]$/.test(entry.path));
-  const values = labelPaths(render({ dataLabels: true }));
+  const values = labelPaths(render({ dataLabels: 'all' }));
   assert.equal(values.length, 8, 'one label per column');
   assert.deepEqual(values.map((entry) => entry.text).sort(), ['10', '12', '15', '20', '22', '5', '8', '9'].sort());
   // Default clustered column position: outside the end, above the bar.
-  const bars = [...render({ dataLabels: true }).matchAll(/<rect\b([^>]*)\/>/g)].map(([, a]) => attributesOf(a)).filter((r) => r['data-opf-path'] === 'slides.0.chart.data.rows.1.1');
+  const bars = [...render({ dataLabels: 'all' }).matchAll(/<rect\b([^>]*)\/>/g)].map(([, a]) => attributesOf(a)).filter((r) => r['data-opf-path'] === 'slides.0.chart.data.rows.1.1');
   assert.equal(bars.length, 1);
-  const label = labelPaths(render({ dataLabels: true })).find((entry) => entry.path === 'slides.0.chart.data.rows.1.1');
+  const label = labelPaths(render({ dataLabels: 'all' })).find((entry) => entry.path === 'slides.0.chart.data.rows.1.1');
   assert.equal(label.text, '20');
   assert.ok(label.y < Number(bars[0].y), 'outside-end: the label is above the column');
   const inside = labelPaths(render({ dataLabels: { position: 'inside-end' } })).find((entry) => entry.path === 'slides.0.chart.data.rows.1.1');
@@ -166,14 +166,14 @@ for (const type of ['funnel', 'treemap', 'sunburst']) {
   assert.deepEqual(pie.map((entry) => entry.text), ['Q1, 15%', 'Q2, 30%', 'Q3, 22%', 'North, Q4, 33%']);
   // Line, scatter, area, radar, doughnut: one label per point, number format General.
   for (const type of ['line', 'line-with-markers', 'stacked-area', 'radar', 'doughnut', 'scatter', 'waterfall', 'histogram']) {
-    const count = labelPaths(render({ type, dataLabels: true })).length + texts(render({ type, dataLabels: true })).filter((entry) => /\.data\.rows\.\d\.1$/.test(entry.path) && type === 'doughnut').length;
+    const count = labelPaths(render({ type, dataLabels: 'all' })).length + texts(render({ type, dataLabels: 'all' })).filter((entry) => /\.data\.rows\.\d\.1$/.test(entry.path) && type === 'doughnut').length;
     assert.ok(count > 0, `${type}: draws data labels`);
   }
-  assert.equal(labelPaths(render({ type: 'line', dataLabels: true })).length, 8, 'line: one label per point');
-  assert.equal(labelPaths(render({ type: 'radar', dataLabels: true })).length, 8, 'radar: one label per point');
-  assert.equal(labelPaths(render({ type: 'scatter', dataLabels: true })).length, 4, 'scatter: one label per point (X from the first value column, one Y series)');
+  assert.equal(labelPaths(render({ type: 'line', dataLabels: 'all' })).length, 8, 'line: one label per point');
+  assert.equal(labelPaths(render({ type: 'radar', dataLabels: 'all' })).length, 8, 'radar: one label per point');
+  assert.equal(labelPaths(render({ type: 'scatter', dataLabels: 'all' })).length, 4, 'scatter: one label per point (X from the first value column, one Y series)');
   // Negative values: outside-end goes below the bar.
-  const negative = { type: 'column', data: { columns: ['Quarter', 'Delta'], rows: [['Q1', -4], ['Q2', 6]] }, dataLabels: true };
+  const negative = { type: 'column', data: { columns: ['Quarter', 'Delta'], rows: [['Q1', -4], ['Q2', 6]] }, dataLabels: 'all' };
   const negSvg = render(negative);
   const negBar = [...negSvg.matchAll(/<rect\b([^>]*)\/>/g)].map(([, a]) => attributesOf(a)).find((r) => r['data-opf-path'] === 'slides.0.chart.data.rows.0.1');
   const negLabel = texts(negSvg).find((entry) => entry.path === 'slides.0.chart.data.rows.0.1');

@@ -179,9 +179,9 @@ function validateManifest(manifest) {
   const {value,parts} = manifest;
   const object = value && typeof value === 'object' && !Array.isArray(value);
   if (typeof value !== 'string' && (!object || typeof value.source !== 'string' || Object.keys(value).some(key=>!['source','filename','language','highlight'].includes(key)) || ['filename','language'].some(key=>value[key] !== undefined && typeof value[key] !== 'string'))) throw new Error('Invalid source value.');
-  // FA-13: code.highlight is a list of line numbers and [start, end] pairs from 1.
-  const line = entry => Number.isSafeInteger(entry) && entry >= 1;
-  if (object && value.highlight !== undefined && (!Array.isArray(value.highlight) || !value.highlight.length || !value.highlight.every(entry => line(entry) || (Array.isArray(entry) && entry.length === 2 && entry.every(line))))) throw new Error('Invalid highlight value.');
+  // FA-13: code.highlight.lines (OPF 0.38) is a list of line numbers and [start, end] pairs from 1.
+  const line = entry => Number.isSafeInteger(entry) && entry >= 1, lines = value?.highlight?.lines;
+  if (object && value.highlight !== undefined && (!value.highlight || typeof value.highlight !== 'object' || Object.keys(value.highlight).some(key => key !== 'lines') || !Array.isArray(lines) || !lines.length || !lines.every(entry => line(entry) || (Array.isArray(entry) && entry.length === 2 && entry.every(line))))) throw new Error('Invalid highlight value.');
   // Empty metadata is preserved in the manifest but does not produce a label.
   const roles = [...(object && value.filename ? ['filename'] : []), ...(object && value.language ? ['language'] : []), 'body'];
   if (roles.length === 1) roles.unshift('language');
