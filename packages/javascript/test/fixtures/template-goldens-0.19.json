@@ -1659,8 +1659,8 @@
   "region first 57.6,340.3,570.4,129.4 column 1",
   "region second 652,340.3,570.4,129.4 column 1",
   "item title - 57.6,57.6,1164.8,65.9 54px",
-  "item blocks.0.text first 69.6,358.3,546.4,93.4 75px",
-  "item blocks.1.text second 664,358.3,546.4,93.4 75px"
+  "item blocks.0.text first 69.6,358,546.4,93.9 75px",
+  "item blocks.1.text second 664,358,546.4,93.9 75px"
  ],
  "two-column 3 short": [
   "area title 57.6,57.6,1164.8,65.9",
@@ -1718,8 +1718,8 @@
   "region second 652,259.9,570.4,336.3 column 1",
   "item title - 57.6,57.6,1164.8,65.9 54px",
   "item title - 57.6,135.5,1164.8,34.2 28px",
-  "item blocks.0.text first 78.6,290.6,528.4,274.8 32px",
-  "item blocks.1.text second 673,290.6,528.4,274.8 32px"
+  "item blocks.0.text first 77.4,289.4,530.8,277.2 32px",
+  "item blocks.1.text second 671.8,289.4,530.8,277.2 32px"
  ],
  "two-column 3 long": [
   "area title 57.6,57.6,1164.8,112",
@@ -1781,8 +1781,8 @@
   "region second 652,340.3,570.4,129.4 column 1",
   "region third 1222.4,147.5,0,514.9 - 0 collapsed",
   "item title - 57.6,57.6,1164.8,65.9 54px",
-  "item blocks.0.text first 69.6,358.3,546.4,93.4 75px",
-  "item blocks.1.text second 664,358.3,546.4,93.4 75px"
+  "item blocks.0.text first 69.6,358,546.4,93.9 75px",
+  "item blocks.1.text second 664,358,546.4,93.9 75px"
  ],
  "three-column 3 short": [
   "area title 57.6,57.6,1164.8,65.9",
@@ -1790,9 +1790,9 @@
   "region second 453.9,340.3,372.3,129.4 column 1",
   "region third 850.1,340.3,372.3,129.4 column 1",
   "item title - 57.6,57.6,1164.8,65.9 54px",
-  "item blocks.0.text first 69.6,358.3,348.3,93.4 75px",
-  "item blocks.1.text second 465.9,358.3,348.3,93.4 75px",
-  "item blocks.2.text third 862.1,358.3,348.3,93.4 75px"
+  "item blocks.0.text first 69.6,358,348.3,93.9 75px",
+  "item blocks.1.text second 465.9,358,348.3,93.9 75px",
+  "item blocks.2.text third 862.1,358,348.3,93.9 75px"
  ],
  "three-column 4 short": [
   "area title 57.6,57.6,1164.8,65.9",
@@ -1841,13 +1841,13 @@
  ],
  "three-column 2 long": [
   "area title 57.6,57.6,1164.8,112",
-  "region first 57.6,205.8,1164.8,444.4 column 2",
-  "region second 453.9,193.6,372.3,468.8 - 0 collapsed",
-  "region third 850.1,193.6,372.3,468.8 - 0 collapsed",
+  "region first 57.6,259.9,570.4,336.3 column 1",
+  "region second 652,259.9,570.4,336.3 column 1",
+  "region third 1222.4,193.6,0,468.8 - 0 collapsed",
   "item title - 57.6,57.6,1164.8,65.9 54px",
   "item title - 57.6,135.5,1164.8,34.2 28px",
-  "item blocks.0.text first 70.7,252.4,1138.5,150.5 32px",
-  "item blocks.1.text first 70.7,486.6,1138.5,150.5 32px"
+  "item blocks.0.text first 77.4,289.4,530.8,277.2 32px",
+  "item blocks.1.text second 671.8,289.4,530.8,277.2 32px"
  ],
  "three-column 3 long": [
   "area title 57.6,57.6,1164.8,112",
@@ -1856,9 +1856,9 @@
   "region third 850.1,193.6,372.3,468.8 column 1",
   "item title - 57.6,57.6,1164.8,65.9 54px",
   "item title - 57.6,135.5,1164.8,34.2 28px",
-  "item blocks.0.text first 80.9,257.2,325.7,341.6 28px",
-  "item blocks.1.text second 477.1,257.2,325.7,341.6 28px",
-  "item blocks.2.text third 873.4,257.2,325.7,341.6 28px"
+  "item blocks.0.text first 80.9,256.5,325.7,343.1 28px",
+  "item blocks.1.text second 477.1,256.5,325.7,343.1 28px",
+  "item blocks.2.text third 873.4,256.5,325.7,343.1 28px"
  ],
  "three-column 4 long": [
   "area title 57.6,57.6,1164.8,112",

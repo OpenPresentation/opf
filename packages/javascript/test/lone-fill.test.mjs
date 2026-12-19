@@ -79,9 +79,7 @@ test('a layout\'s lone block takes the body: its region reaches the foot when th
 test('LH-65: two blocks in three columns draw 1:1; the empty column gives way', () => {
   // The second text is under 80 characters: two long texts would be full-width rows instead (LH-86), which collapse the other columns;
   // `surface: 'none'` keeps it out of LH-06's foot band.
-  // #1793: the card of a block that hugs its text keeps its cell's inset (24 px, not 12), so a statement of two lines at half the width needs
-  // a shorter text to stay 1:1 (a longer one sets the empty column back, which keeps the weights that read larger).
-  const blocks = [{ text: 'Close the audit evidence gaps before review.' }, { text: 'This fixture keeps identity metadata separate.', surface: 'none' }];
+  const blocks = [{ text: statement }, { text: 'This fixture keeps identity metadata separate.', surface: 'none' }];
   for (const direction of ['ltr', 'rtl']) {
     const result = composeSlide({ title: 'Decision options', blocks }, { layout: layouts['three-column'], direction, fill: false });
     const [first, second, third] = ['first', 'second', 'third'].map((name) => result.regions.find((entry) => entry.name === name));

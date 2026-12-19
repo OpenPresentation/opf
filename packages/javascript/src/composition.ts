@@ -9593,7 +9593,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const cellOfHug = new Map<string, LayoutBox>();
   const hugKey = (box: LayoutBox): string => { const frame = acceptedBox(box); return `${frame.x}|${frame.y}|${frame.width}|${frame.height}`; };
   // #1793: the equal share of its stack's area that stackedBoxes gives a block, the cell a card that hugs its text keeps its inset from.
-  const stackShare = new WeakMap<Pending, LayoutBox>();
+  const stackShare = new WeakMap<Pending, LayoutBox>(), cardRowUnits = new WeakSet<Pending>();
   const emphasized = (node: Pending): boolean => node.emphasis !== undefined;
   const huggedCell = <T extends LayoutBox>(frame: T, cell: LayoutBox): T => { cellOfHug.set(hugKey(frame), cell); return frame; };
   // A block with a surface of its own that an anchor places in its cell hugs its text and keeps the cell's inset, as the same block does unanchored.
@@ -9930,7 +9930,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const space = Math.max(0, area.height - between * (nodes.length - 1)), share = space / nodes.length;
     const elastic = nodes.map(node => !measuredNode(node)), stretch = elastic.filter(Boolean).length;
     // The emphasis surface (a pill or a band) keeps its own padding.
-    for (const node of nodes) if (!emphasized(node)) stackShare.set(node, { ...area, height: share });
+    for (const node of nodes) if (!emphasized(node) && !cardRowUnits.has(node)) stackShare.set(node, { ...area, height: share });
     const needs = nodes.map((node, index) => elastic[index] ? share : naturalHeight(node, area.width, cards, undefined, settings));
     const floors = nodes.map((node, index) => elastic[index] ? share : naturalHeight(node, area.width, cards, undefined, settings, true));
     let heights = shareHeights(needs, floors, space);
@@ -10675,6 +10675,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const placed = node.region ? mirrored(regionBox(node.region, area, actualGap, regionTracks)) : boxes[index]!;
       const box = regionBand !== undefined && regionBand < placed.height ? { ...placed, y: placed.y + (placed.height - regionBand) / 2, height: regionBand } : placed;
       const first = items.length;
+      // #1793: side by side, a block's cell is the one it is placed in, not the share a stack of the trial before gave it (stale in stackShare).
+      if (cols > 1 && node.surface !== undefined && !node.children && !emphasized(node) && !cardRowUnits.has(node)) stackShare.set(node, placed);
       // A retained timeline-note row was allocated its measured text height. As with a template auto row, a fully measured
       // short note cell is content-sized, rather than an arbitrary small grid cell.
       if ((options as Record<symbol, unknown>)[TIMELINE_NOTE_REFLOW] !== undefined && !node.children && node.field === 'text' && retainedProse?.has(node.path) && box.height >= naturalHeight(node, box.width, hasCards && !insideTier, undefined, settings) - 1e-6) contentSized.add(node);
@@ -11699,7 +11701,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (!node.fills || options.fill === false) return undefined;
     node.fills = false;
     // #1793: a lone block is given its whole cell, the room its card keeps its inset from (naturalHeight, payloadBox).
-    if (!stackShare.has(node) && !emphasized(node)) stackShare.set(node, cell);
+    if (!stackShare.has(node) && !emphasized(node) && !cardRowUnits.has(node)) stackShare.set(node, cell);
     if (node.children || node.caption !== undefined || !LONE_FIELDS.has(node.field) || node.payload.columns !== undefined) return undefined;
     const inner = payloadBox(cell, cards), prose = node.field === 'text' || node.field === 'items' || node.field === 'bullets';
     if (inner.width <= 0 || inner.height <= 0) return undefined;
@@ -12970,6 +12972,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       || ((unit.field === 'items' || unit.field === 'bullets') && Array.isArray(unit.value) && !(unit.value as ListValue[]).some(entry => !!entry && typeof entry === 'object' && !Array.isArray(entry) && (entry as {description?: unknown}).description !== undefined)));
     type CardRowRule = {mode: 'hug' | 'top'; height: number; own?: number[]};
     const cardRowRule = (units: Pending[], cells: LayoutBox[], anchor: RegionAnchor, references?: number[]): CardRowRule | undefined => {
+      // #1793: the cards of a row that may hug keep payloadBox's inset of the hugged box (hugHeights), so no stack share applies to them.
+      if (units.length > 1 || units.every(hugsContent)) for (const unit of units) { cardRowUnits.add(unit); stackShare.delete(unit); }
       // LH-64 widened: a row of middle- or bottom-anchored cards with a table, code panel or timeline among other measured kinds (no
       // metric, which keeps its anchor) stood at three anchors (a list at the foot, a table at the top, a quote in the middle). They start
       // together at the card top, or hug and center when the body is under-filled, as unequal texts do. Rows of body text, quotes and
