@@ -50,6 +50,45 @@ export function skillFiles(dir) {
   return listFiles(dir).filter(({ rel }) => !PLUGIN_EXCLUDED.test(rel));
 }
 
+/**
+ * The plugin copy of a skill's Markdown file. The plugin runs no code on the user's device, so a source skill marks what is for a
+ * local install (a CLI command, an npm or npx install, a helper script) and the copy leaves it out:
+ *
+ *   <!-- plugin:omit -->text for a local install<!-- /plugin:omit -->   dropped from the copy, inline or across lines
+ *   <!-- plugin:text what the plugin copy says instead -->              hidden in the source, plain text in the copy
+ *
+ * Every other file is copied byte for byte.
+ */
+const OMIT = /<!-- plugin:omit -->[\s\S]*?<!-- \/plugin:omit -->/gu;
+const PLUGIN_TEXT = /<!-- plugin:text ([\s\S]*?) -->/gu;
+export function pluginText(text) {
+  if (!text.includes('<!-- plugin:')) return text;
+  const out = text
+    .replace(OMIT, '')
+    .replace(PLUGIN_TEXT, '$1')
+    .replace(/\n{3,}/gu, '\n\n');
+  if (/<!-- \/?plugin:/u.test(out)) throw new Error('an unmatched plugin:omit marker');
+  return out;
+}
+export function pluginCopy(rel, bytes) {
+  return /\.md$/u.test(rel) ? Buffer.from(pluginText(bytes.toString('utf8'))) : bytes;
+}
+
+/**
+ * Text in the plugin's skills that tells Claude to install or run code on the device: the plugin directory refuses a plugin that does
+ * so without a person's approval, and the plugin's README says it runs none.
+ */
+export const LOCAL_CODE = [
+  [/\bnpx\s/u, 'an npx command'],
+  [/\b(?:npm\s+(?:i|add|install|exec|run)|pnpm\s+[\w:-]+|yarn\s+[\w:-]+)\b/u, 'a package install or run'],
+  [/`opf\s+[a-z-]+/u, 'an opf CLI command'],
+  [/\bnode\s+[\w./-]+\.m?js\b/u, 'a node script'],
+  [/```(?:sh|bash|shell|console|zsh|powershell)\b/u, 'a shell block'],
+];
+export function localCode(text) {
+  return LOCAL_CODE.filter(([pattern]) => pattern.test(text)).map(([, what]) => what);
+}
+
 /** The names of the source skills: the folders of skills/ that hold a SKILL.md. */
 export function sourceSkills(root) {
   return readdirSync(path.join(root, 'skills'), { withFileTypes: true })
@@ -106,7 +145,7 @@ export function sync(root = REPOSITORY_ROOT) {
     for (const { rel, link } of skillFiles(from)) {
       if (link) throw new Error(`skills/${name}/${rel} is a link; the plugin needs real files`);
       mkdirSync(path.dirname(path.join(to, rel)), { recursive: true });
-      writeFileSync(path.join(to, rel), readFileSync(path.join(from, rel)));
+      writeFileSync(path.join(to, rel), pluginCopy(rel, readFileSync(path.join(from, rel))));
     }
   }
   const version = JSON.parse(readFileSync(path.join(root, VERSION_SOURCE), 'utf8')).version;
@@ -144,7 +183,7 @@ export function check(root = REPOSITORY_ROOT) {
     const copySet = new Set(copy.map((file) => file.rel));
     for (const { rel } of source) {
       if (!copySet.has(rel)) problems.push(`${PLUGIN_DIR}/skills/${name}/${rel} is missing: run node scripts/claude-plugin.mjs sync`);
-      else if (!readFileSync(path.join(root, 'skills', name, rel)).equals(readFileSync(path.join(skillsDir, name, rel)))) {
+      else if (!pluginCopy(rel, readFileSync(path.join(root, 'skills', name, rel))).equals(readFileSync(path.join(skillsDir, name, rel)))) {
         problems.push(`${PLUGIN_DIR}/skills/${name}/${rel} differs from skills/${name}/${rel}: edit skills/, then run node scripts/claude-plugin.mjs sync`);
       }
     }
@@ -164,6 +203,16 @@ export function check(root = REPOSITORY_ROOT) {
     else {
       if (fields.name !== name) problems.push(`${PLUGIN_DIR}/skills/${name}/SKILL.md: name is ${JSON.stringify(fields.name)}, not ${name}`);
       if (!fields.description) problems.push(`${PLUGIN_DIR}/skills/${name}/SKILL.md has no description`);
+    }
+  }
+
+  // No step that installs or runs code on the device, in any skill of the plugin.
+  for (const name of present) {
+    for (const { rel, link } of listFiles(path.join(skillsDir, name))) {
+      if (link || !/\.(md|ya?ml|txt)$/u.test(rel)) continue;
+      for (const what of localCode(readFileSync(path.join(skillsDir, name, rel), 'utf8'))) {
+        problems.push(`${PLUGIN_DIR}/skills/${name}/${rel} has ${what}: mark it <!-- plugin:omit --> in skills/${name}/${rel} (the plugin runs no code on the device)`);
+      }
     }
   }
 

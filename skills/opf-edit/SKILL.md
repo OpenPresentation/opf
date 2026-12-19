@@ -21,6 +21,7 @@ Preserve document fields unrelated to the requested change, including assets, ca
 - **Provenance**: tags that OPF writes into an exported PPTX to record where each shape came from, so a later import can map edits back to the OPF source.
 <!-- glossary:end -->
 
+<!-- plugin:omit -->
 ## File edits with the CLI
 
 A deck may be JSON (canonical), YAML (`deck.opf.yaml`) or Markdown (`deck.opf.md`): `opf edit`, `format`, `merge`, `paginate`, `fill` and the other deck commands read each and write the form they read (or the form of the output name or `--to`); a rewrite of a YAML file drops its comments, and a rewrite of a Markdown deck writes canonical Markdown and may move content into `opf-slide`/`opf-block` fences (the CLI warns).
@@ -35,6 +36,7 @@ For a template (an OPF file with variables), `opf fill template.opf.json values.
 
 CLI 0.10.0 with core 0.12.0 (not in CLI 0.9.2 or core 0.11.4; check `opf --help`) add `opf diff a.opf.json b.opf.json` (readable report; `--format patch` prints a JSON Patch from a to b, `--exit-code` exits 1 when they differ), `opf merge base ours theirs` (non-overlapping changes merge; conflicts list base, ours and theirs, exit 1 and write nothing unless `--prefer ours|theirs`; the merged file is validated) and `opf format deck.opf.json` (canonical key order and layout; `--check` for CI, `--in-place` to rewrite). Slides match by `id` first, so give them stable ids. Diff, merge and `opf edit` share the one RFC 6902 module `@openpresentation/opf/patch` (`applyPatch`, `invertPatch`, `pointerFromPath`); in code, use it instead of a private patch loop. Details: `docs/patch-diff-merge-format.md` in the core repository.
 
+<!-- /plugin:omit -->
 ## Precise edits
 
 Name elements by id where the document has ids: an array token `@intro` is the element with that `id` (`/slides/@intro/title`), which `applyPatch` and the editor resolve and which survives reordering; `assignIds` fills missing ids (`assignIds(doc, { items: true })` also gives an id to every list item, bullet, timeline event and table row, rewriting a string item as `{ id, text }` and an array row as `{ id, cells }`; a co-editing host passes `generate` for random ids) and `documentHash` with `expectHash` is the revision guard for API patches (added after core 0.26.10; check the installed package). Otherwise resolve a stable slide ID to its current array index immediately before creating a patch. Use JSON Pointer for keys containing dots, slashes, or tildes (`~1` escapes `/`; `~0` escapes `~`). Use `test` operations or the host's revision check when edits were based on an earlier snapshot. Do not overwrite newer changes with a stale whole-document copy.

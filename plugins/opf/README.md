@@ -4,7 +4,7 @@ Write, check and show slide decks in the [Open Presentation Format](https://www.
 
 ## What is in the plugin
 
-- **Skills**: `opf-show` (show, edit and export a deck in the conversation), `opf-author` (write a deck from a brief or notes), `opf-layout` (arrange slides and fix overflow), `opf-presets` (themes, layouts, color and font schemes, icons and example decks from the default catalog), `opf-edit` (precise changes), `opf-export` (PowerPoint, PDF and image fidelity) and `opf-inspect` (fix validation errors, look up exact schema fields). The six `opf-*` skills other than `opf-show` are copies of the skills in the OPF repository's `skills/` folder, without their helper scripts (the plugin is instructions only).
+- **Skills**: `opf-show` (show, edit and export a deck in the conversation), `opf-author` (write a deck from a brief or notes), `opf-layout` (arrange slides and fix overflow), `opf-presets` (themes, layouts, color and font schemes, icons and example decks from the default catalog), `opf-edit` (precise changes), `opf-export` (PowerPoint, PDF and image fidelity) and `opf-inspect` (fix validation errors, look up exact schema fields). The six `opf-*` skills other than `opf-show` are copies of the skills in the OPF repository's `skills/` folder, without their helper scripts and without the steps for a local install (the command-line tool, npm packages). The plugin is instructions only, and its skills work through the connector.
 - **Connector**: the hosted OPF MCP server at `https://openpresentation.org/mcp`. It checks, converts and shows decks, searches the OPF documentation, schemas and catalog, and opens the OPF viewer. It is read-only and needs no account or key.
 
 ## Get started
@@ -23,7 +23,8 @@ In a terminal client the viewer is not drawn; the tools still check and convert 
 
 ## What it sends, fetches and runs
 
-- The plugin runs no code on your device and installs nothing. It has no hooks and no commands.
+- The plugin runs no code on your device and installs nothing. It has no hooks and no commands, and its skills never ask Claude to install a package or run a command.
+- Claude opens the viewer only when you ask to see, edit or export a deck. After writing a deck it offers to show it and waits for your answer.
 - When a tool is called, the server at `openpresentation.org` receives that call's arguments; for the tools that check, convert or show a deck, that includes the deck's text. It reads it in memory to answer that one call and stores nothing. It keeps no user data and sets no cookies. The hosting provider (Cloudflare) records standard request metadata (time, path, status and IP address) for security and rate limiting.
 - The OPF viewer runs on your device inside the conversation. Editing, drawing and exporting happen there; the viewer loads only its own page, fonts and icons from the server.
 

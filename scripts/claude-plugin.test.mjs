@@ -3,7 +3,7 @@ import { cpSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { check, frontMatter, pngSize, readmeWords, REPOSITORY_ROOT, setManifestVersion, sync } from './claude-plugin.mjs';
+import { check, frontMatter, localCode, pluginText, pngSize, readmeWords, REPOSITORY_ROOT, setManifestVersion, sync } from './claude-plugin.mjs';
 
 test('the plugin in this checkout passes', () => {
   assert.deepEqual(check(REPOSITORY_ROOT), []);
@@ -55,6 +55,37 @@ test("a skill's scripts/ folder stays out of the plugin (Claude's directory take
     assert.deepEqual(check(dir), []);
     cpSync(path.join(dir, 'skills/opf-inspect/scripts'), path.join(dir, 'plugins/opf/skills/opf-inspect/scripts'), { recursive: true });
     assert.match(check(dir).join('\n'), /opf-inspect\/scripts\/opf-inspect\.mjs is not in skills\/opf-inspect/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('pluginText leaves out what a skill marks for a local install and shows the plugin text instead', () => {
+  const source = 'Validate it<!-- plugin:omit --> with `opf validate deck.opf.json`<!-- /plugin:omit --><!-- plugin:text  with `validate_deck` -->.\n\n<!-- plugin:omit -->\n```sh\nnpm install -g @openpresentation/cli\n```\n<!-- /plugin:omit -->\n\n## Next\n';
+  assert.equal(pluginText(source), 'Validate it with `validate_deck`.\n\n## Next\n');
+  assert.equal(pluginText('Unmarked.\n\n\n\nText'), 'Unmarked.\n\n\n\nText', 'a file with no marker is copied unchanged');
+  assert.throws(() => pluginText('<!-- plugin:omit -->open'), /unmatched/);
+});
+
+test('localCode names steps that install or run code on the device', () => {
+  assert.deepEqual(localCode('Call `validate_deck` and `show_deck`; the `opf/unresolved-reference` finding.'), []);
+  assert.deepEqual(localCode('run `npx -y @openpresentation/mcp`'), ['an npx command']);
+  assert.deepEqual(localCode('npm install -g @openpresentation/cli'), ['a package install or run']);
+  assert.deepEqual(localCode('run `opf fix deck.opf.json -i`'), ['an opf CLI command']);
+  assert.deepEqual(localCode('node skills/opf-inspect/scripts/opf-inspect.mjs version'), ['a node script']);
+  assert.deepEqual(localCode('```sh\nls\n```'), ['a shell block']);
+});
+
+test('a command left unmarked in a source skill fails the check of the plugin copy', () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'opf-plugin-'));
+  try {
+    for (const part of ['skills', 'plugins', '.claude-plugin', 'packages/mcp/package.json']) cpSync(path.join(REPOSITORY_ROOT, part), path.join(dir, part), { recursive: true });
+    writeFileSync(path.join(dir, 'skills/opf-layout/references/extra.md'), 'Run `opf paginate deck.opf.json -i`.\n');
+    sync(dir);
+    assert.match(check(dir).join('\n'), /opf-layout\/references\/extra\.md has an opf CLI command/);
+    writeFileSync(path.join(dir, 'skills/opf-layout/references/extra.md'), 'Split the slide<!-- plugin:omit -->, or run `opf paginate deck.opf.json -i`<!-- /plugin:omit -->.\n');
+    sync(dir);
+    assert.deepEqual(check(dir), []);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

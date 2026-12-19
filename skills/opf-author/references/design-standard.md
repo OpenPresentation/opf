@@ -1,6 +1,6 @@
 # Design standard: what a designed deck measures
 
-Use this when you write a deck from a brief, after the titles are outlined ([storyline guide](storyline.md)) and before you fill the slides. The numbers come from measuring 200 professionally designed decks; sizes are points on a slide 540 pt high. They are ranges to land in, not content to copy. `pnpm check:defaults-metrics` in the OPF repository measures a deck against them.
+Use this when you write a deck from a brief, after the titles are outlined ([storyline guide](storyline.md)) and before you fill the slides. The numbers come from measuring 200 professionally designed decks; sizes are points on a slide 540 pt high. They are ranges to land in, not content to copy.<!-- plugin:omit --> `pnpm check:defaults-metrics` in the OPF repository measures a deck against them.<!-- /plugin:omit -->
 
 The short version: **name a theme, give every slide a layout, write few words, and set nothing else about design.** No colors, no font sizes, no `design.variant`, no header or footer. The theme and the layout records draw the look. The one design key you write is `mirror`, to move a picture and its title to the other side (see Pictures).
 
