@@ -34,7 +34,7 @@ describe('a written anchor places a short body', () => {
 			near(top(high), region.y, 'top starts at the region top');
 			near(foot(low), region.y + region.height, 'bottom ends at the region foot', 2);
 			assert.ok(top(none) > top(high) + 50 && top(none) < top(low) - 50, `none ${top(none)} sits between top ${top(high)} and bottom ${top(low)}`);
-			// The anchor moves the grown body; it never changes its size.
+			// Here the anchor moves the grown body and keeps its size (FR-15 review F4 lists the cases where a written middle does not).
 			assert.deepEqual(sizes(high), sizes(none));
 			assert.deepEqual(sizes(low), sizes(none));
 			for (const composed of [none, high, low]) assert.equal(composed.diagnostics.filter((entry) => entry.code === 'text-overflow').length, 0);
@@ -66,4 +66,32 @@ describe('a written anchor places a short body', () => {
 		const none = compose(slide, titled());
 		for (const anchor of ['top', 'middle', 'bottom']) assert.deepEqual(boxes(compose(slide, titled(anchor))), boxes(none), anchor);
 	});
+});
+
+// FR-15 review F1: regions side by side, one under a written anchor and one with none, grow as the pair with none does. The written region
+// is placed where its anchor says; the other keeps the automatic middle. Each region of a top and bottom pair goes to its own end.
+describe('regions side by side: a written anchor beside none keeps the growth', () => {
+	const pair = (left, right, size) => ({ name: 'Pair', direction: 'column', regions: [{ name: 'title' }, { ...(size ? { size } : {}), direction: 'row', regions: [{ name: 'left', accepts: ['text'], max: 1, ...(left ? { anchor: { y: left } } : {}) }, { name: 'right', accepts: ['text'], max: 1, ...(right ? { anchor: { y: right } } : {}) }] }] });
+	const slide = { title: 'The spring move', blocks: [{ text: 'The ovens move in April.' }, { text: 'The crew starts at six.' }] };
+	const at = (composed, index) => body(composed)[index].box;
+	for (const size of [undefined, 4]) {
+		const row = size ? 'a body row of size 4' : 'an auto body row';
+		test(`${row}: top or bottom beside none keeps the size of none beside none`, () => {
+			const none = compose(slide, pair(undefined, undefined, size)), region = cellOf(titled());
+			for (const [left, right] of [['top'], [undefined, 'top'], ['bottom'], [undefined, 'bottom']]) {
+				const composed = compose(slide, pair(left, right, size)), label = `${left ?? 'none'} / ${right ?? 'none'}`;
+				assert.deepEqual(sizes(composed), sizes(none), `${label}: one size`);
+				const written = left ? 0 : 1, other = 1 - written, place = left ?? right;
+				if (place === 'top') near(at(composed, written).y, region.y, `${label}: the written region at the top`);
+				else near(at(composed, written).y + at(composed, written).height, region.y + region.height, `${label}: the written region at the foot`, 4);
+				near(at(composed, other).y, at(none, other).y, `${label}: the other region in the automatic middle`);
+			}
+		});
+		test(`${row}: a top and bottom pair grow together and go each to its end`, () => {
+			const none = compose(slide, pair(undefined, undefined, size)), region = cellOf(titled()), composed = compose(slide, pair('top', 'bottom', size));
+			assert.deepEqual(sizes(composed), sizes(none));
+			near(at(composed, 0).y, region.y, 'left at the top');
+			near(at(composed, 1).y + at(composed, 1).height, region.y + region.height, 'right at the foot', 4);
+		});
+	}
 });
