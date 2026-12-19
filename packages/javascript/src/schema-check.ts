@@ -860,7 +860,7 @@ function dataIssues(value: unknown, asOf?: string): { errors: ValidationIssue[];
   return out;
 }
 
-const cellBorderEdges = ["top", "right", "bottom", "left"] as const;
+const cellBorderEdges = ["top", "bottom", "start", "end"] as const;
 
 // Mirrors the id shape shared by ColorRef's 'var:<id>' form and the property
 // names of the variables map: the one id an author could actually declare.

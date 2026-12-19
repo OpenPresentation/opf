@@ -431,7 +431,7 @@ export function composeOverlayShapes(slide: unknown, composition: SlideCompositi
       return;
     }
     if (!placed) return;
-    const shape = composeShape(host, placed.box, { scale, aspect: 0 });
+    const shape = composeShape(host, placed.box, { scale, aspect: 0, rtl });
     // A shape wholly outside the slide draws nothing: usually a percent or a pixel written where a fraction belongs.
     if (host.hidden !== true && outsideCanvas(placed.box, { width, height }, typeof host.rotate === 'number' && host.rotate % 180 !== 0))
       composition.diagnostics.push({ code: 'shape-off-slide', path, message: placed.attachedTo ? `This shape lies wholly outside the slide where it is attached to '${placed.attachedTo.id}', so nothing of it is drawn.` : `This shape lies wholly outside the slide (x ${host.x}, y ${host.y}), so nothing of it is drawn. x and y are fractions of the slide: 0.2 is 20% of its width, and 20 is twenty slide widths away.` });

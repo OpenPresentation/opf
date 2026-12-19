@@ -5,8 +5,8 @@ import {composeSlide, layoutTable} from '@openpresentation/opf/composition';
 const table = {rows: [
   [{value: ['Styled ', {text: 'red', color: '#ff0000'}], colSpan: 2, rowSpan: 2, style: {
     fill:'#12345680', color:'#00ff00', align:'end', verticalAlign:'bottom',
-    padding:{left:30, right:20, top:12, bottom:6},
-    borders:{top:{color:'#fedcba80', width:4, dash:'dash'}, right:{color:'#aa00aa', width:2, dash:'dot'}, bottom:{color:'#000000', width:0}}
+    padding:{start:30, end:20, top:12, bottom:6},
+    borders:{top:{color:'#fedcba80', width:4, dash:'dash'}, end:{color:'#aa00aa', width:2, dash:'dot'}, bottom:{color:'#000000', width:0}}
   }}, null, 'C'], [null, null, 'D'], ['E', 'F', {value:'Scalar', style:{align:'center', color:'#123456'}}]
 ]};
 const document = {design:{theme:'studio', fontScheme:'roboto'}, slides:[{table}]};
@@ -72,7 +72,7 @@ for(const [fill,headerColor,bodyColor,explicit] of [
 }
 // An earlier custom merge edge must not be covered by later styled defaults.
 const edgeTable = {rows:[
-  [{value:'Merged',rowSpan:2,style:{borders:{right:{color:'#a100a1',width:2,dash:'dot'}}}}, {value:'B',style:{borders:{top:{color:'#111111',width:1}}}}],
+  [{value:'Merged',rowSpan:2,style:{borders:{end:{color:'#a100a1',width:2,dash:'dot'}}}}, {value:'B',style:{borders:{top:{color:'#111111',width:1}}}}],
   [null,{value:'C',style:{borders:{bottom:{color:'#111111',width:1}}}}]
 ]};
 const edgeSvg = toSvg({slides:[{table:edgeTable}]}, 1,{trace:true});
@@ -85,7 +85,7 @@ assert.equal(shared.length,1,'neighbor defaults leave dotted gaps empty');
 for (const width of [0,2]) {
   const split = toSvg({slides:[{table:{rows:[
     [{value:'Merge',rowSpan:3},'B'],
-    [null,{value:'C',style:{borders:{left:{color:'#a100a1',width}}}}],
+    [null,{value:'C',style:{borders:{start:{color:'#a100a1',width}}}}],
     [null,'D']
   ]}}]}, 1,{trace:true});
   // WI-5 (P20): a table draws no vertical rule by default, so there is no long implicit merge edge to split: only the explicit

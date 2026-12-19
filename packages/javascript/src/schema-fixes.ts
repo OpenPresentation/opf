@@ -63,6 +63,39 @@ export const FOLDED_KEYS: Readonly<Record<string, { into: string; field: string;
   toSite: { into: "to", field: "site", at: (parent) => parent.at(-1) === "connector", fold: (value) => (typeof value === "string" ? { id: value } : undefined) },
 });
 
+/**
+ * OPF 0.38 (cleanup B, B7 and B8): a shape's and a table cell's `padding` and a cell's `borders` were written with the physical sides
+ * `left` and `right`; they take `start` and `end` (padding: { top, bottom, start, end }, borders likewise), as a surface's padding does.
+ * `start` is the left side of a left-to-right slide and the right side of a right-to-left one, so the fix writes `left` as `start` and
+ * `right` as `end` in a left-to-right slide and the other way round in a right-to-left one: it draws the same. A path the slide does
+ * not decide (a record in a catalog) gets no fix, because the record is drawn in the direction of whichever slide uses it.
+ */
+function sidedKeyRepair(document: unknown, segments: readonly string[], keyword: string, params: Record<string, unknown>): KeyRepair | undefined {
+  // The finding names one key (additionalProperties, the padding has other sides too) or the whole padding (anyOf: no form accepts its keys).
+  const named = keyword === "additionalProperties" ? [segments.at(-1) ?? ""] : keyword === "anyOf" || keyword === "oneOf" ? (Array.isArray(params.properties) ? params.properties.map(String) : []) : [];
+  const parent = keyword === "additionalProperties" ? segments.slice(0, -1) : segments, what = parent.at(-1);
+  const keys = named.filter((key) => (key === "left" || key === "right") && isRecord(readAt(document, parent)) && Object.hasOwn(readAt(document, parent) as object, key));
+  if (!keys.length) return undefined;
+  const padding = what === "padding" && parent.at(-2) !== "composition", borders = what === "borders" && parent.at(-2) === "style";
+  if (!padding && !borders) return undefined;
+  const noun = padding ? "padding" : "cell border", own = readAt(document, parent) as Record<string, unknown>;
+  const names = keys.map((key) => `"${key}"`).join(" and "), base = `OPF 0.38 writes a ${noun}'s sides as top, bottom, start and end; ${names} ${keys.length === 1 ? "is" : "are"} ${keys.map((key) => (key === "left" ? "start" : "end")).join(" and ")} in left-to-right text.`;
+  const message = `${names} ${keys.length === 1 ? "is" : "are"} not a ${noun} side: use start or end (OPF 0.38).`;
+  const slide = segments[0] === "slides" && /^\d+$/u.test(segments[1] ?? "");
+  if (segments[0] === "catalogs") return { help: `${base} A catalog record draws in the direction of the slide that uses it, so the fix cannot tell which side is which; write start for the side a line starts on and end for the other.`, message, exclusive: true, dropSuggestions: true, fixes: [] };
+  const ltr = resolveSlideDirection(document, slide ? Number(segments[1]) : undefined) === "ltr";
+  const target = (key: string) => (key === "left") === ltr ? "start" : "end";
+  if (keys.some((key) => Object.hasOwn(own, target(key)))) return { help: `${base} The ${noun} already sets ${keys.map(target).join(" or ")}, so the fix cannot write it; remove one of them.`, message, exclusive: true, dropSuggestions: true, fixes: [] };
+  const operations: JsonPatchOperation[] = keys.flatMap((key): JsonPatchOperation[] => [{ op: "remove", path: pointerOf([...parent, key]) }, { op: "add", path: pointerOf([...parent, target(key)]), value: own[key] }]);
+  return {
+    help: `${base}${ltr ? "" : " This slide reads right to left, where the physical left is the end side, so the fix writes the other word."} It draws the same.`,
+    message,
+    exclusive: true,
+    dropSuggestions: true,
+    fixes: [patch("logical-sides", `Write ${keys.map(target).join(" and ")}`, operations, true)],
+  };
+}
+
 /** The repair of a FOLDED_KEYS key at `segments`, or undefined when the path is not one. */
 export function foldedKeyRepair(document: unknown, segments: readonly string[]): KeyRepair | undefined {
   const key = segments.at(-1)!, parent = segments.slice(0, -1), rule = Object.hasOwn(FOLDED_KEYS, key) ? FOLDED_KEYS[key]! : undefined;
@@ -412,6 +445,9 @@ export function removedKeyRepair(finding: Finding, document: unknown, options?: 
       fixes: [patch("wrap-in-object", "Move to highlight.lines", [{ op: "replace", path: pointerOf(segments), value: { lines: readAt(document, segments) } }], true)],
     };
   }
+  // OPF 0.38 (cleanup B): the physical sides of a padding (a shape's or a table cell's) and of a cell's borders became logical.
+  const sided = sidedKeyRepair(document, segments, validation.keyword, validation.params as Record<string, unknown>);
+  if (sided) return sided;
   // OPF 0.38 (cleanup B): a key 0.37 wrote beside its partner moved into the partner's object form (FOLDED_KEYS).
   const folded = validation.keyword === "additionalProperties" ? foldedKeyRepair(document, segments) : undefined;
   if (folded) return folded;

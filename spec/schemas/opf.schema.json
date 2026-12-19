@@ -2523,7 +2523,7 @@
           "description": "Outer shadow of the surface."
         },
         "padding": {
-          "$ref": "#/$defs/BoxPadding",
+          "$ref": "#/$defs/Padding",
           "description": "The room between the surface's edges and the content. Default the card's inset (24 px at most, less in a small cell). 0 lets the content reach the edges."
         },
         "variant": {
@@ -2561,21 +2561,7 @@
         { "image": { "src": "asset:harbor", "alt": "Harbor at dawn" }, "overlay": { "color": "dark1", "opacity": 0.45 } }
       ]
     },
-    "ShapePadding": {
-      "anyOf": [
-        {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 200,
-          "description": "The same inset on every side, in reference pixels at a 720-pixel short edge."
-        },
-        {
-          "$ref": "#/$defs/TableCellPadding"
-        }
-      ],
-      "description": "Text insets inside the shape's text rectangle (a:bodyPr lIns, tIns, rIns, bIns), in reference pixels at a 720-pixel short edge: one number for every side or { top, right, bottom, left }. Default 9.6 left and right, 4.8 top and bottom, PowerPoint's 0.1 and 0.05 inch."
-    },
-    "BoxPadding": {
+    "Padding": {
       "anyOf": [
         {
           "type": "number",
@@ -2593,10 +2579,10 @@
             "start": { "type": "number", "minimum": 0, "maximum": 200, "description": "The side a line of the deck's text starts on: the left in a left-to-right deck, the right in a right-to-left deck." },
             "end": { "type": "number", "minimum": 0, "maximum": 200, "description": "The side opposite start." }
           },
-          "description": "The room per side. A side left out keeps the inset it would have without padding: the card's (the default inset of a surface), as a side left out of a composition's padding keeps the slide's or the group's."
+          "description": "The room per side. A side left out keeps the inset it would have without padding: the card's on a surface, the shape's or the table cell's own default, as a side left out of a composition's padding keeps the slide's or the group's."
         }
       ],
-      "description": "The room between a surface's edges and its content, in reference pixels at a 720-pixel short edge (unlike composition.padding, a fraction of the container's short edge): one number for every side, or { top, bottom, start, end } with logical sides that mirror in a right-to-left deck.",
+      "description": "The room between a box's edges and its content, in reference pixels at a 720-pixel short edge (unlike composition.padding, a fraction of the container's short edge): one number for every side, or { top, bottom, start, end } with logical sides that mirror in a right-to-left deck. A surface, a shape's text insets and a table cell's text insets take it (OPF 0.38; 0.37 wrote a shape's and a cell's sides as left and right).",
       "examples": [24, { "top": 16, "bottom": 16, "start": 32, "end": 24 }]
     },
     "ShapeAdjust": {
@@ -3114,8 +3100,8 @@
           "description": "Where the text sits up and down in the text rectangle: top, middle or bottom (a:bodyPr anchor t, ctr, b). Default 'middle'. align lines up its lines side to side."
         },
         "padding": {
-          "$ref": "#/$defs/ShapePadding",
-          "description": "Text insets inside the text rectangle."
+          "$ref": "#/$defs/Padding",
+          "description": "Text insets inside the text rectangle (a:bodyPr lIns, tIns, rIns, bIns), in reference pixels at a 720-pixel short edge: one number for every side or { top, bottom, start, end }. Default 9.6 at the start and end, 4.8 at the top and bottom, PowerPoint's 0.1 and 0.05 inch."
         },
         "textDirection": {
           "type": "string",
@@ -3920,8 +3906,8 @@
           "description": "Shape blocks only. Where the text sits up and down in the shape's text rectangle: top, middle or bottom (a:bodyPr anchor t, ctr, b). Default 'middle'. align lines up its lines side to side; anchor places the shape itself in its cell."
         },
         "padding": {
-          "$ref": "#/$defs/ShapePadding",
-          "description": "Shape blocks only. Text insets inside the text rectangle."
+          "$ref": "#/$defs/Padding",
+          "description": "Shape blocks only. Text insets inside the text rectangle (a:bodyPr lIns, tIns, rIns, bIns), in reference pixels at a 720-pixel short edge: one number for every side or { top, bottom, start, end }. Default 9.6 at the start and end, 4.8 at the top and bottom, PowerPoint's 0.1 and 0.05 inch."
         },
         "textDirection": {
           "type": "string",
@@ -6492,7 +6478,8 @@
           "description": "Where the text sits up and down in the padded cell box: top, middle or bottom (a:tcPr anchor t, ctr, b). Default 'middle'. The cell's align lines up its lines side to side."
         },
         "padding": {
-          "$ref": "#/$defs/TableCellPadding"
+          "$ref": "#/$defs/Padding",
+          "description": "Text insets in reference pixels. Defaults: top 8, bottom 4, start and end 10."
         },
         "borders": {
           "type": "object",
@@ -6501,47 +6488,20 @@
             "top": {
               "$ref": "#/$defs/TableCellBorder"
             },
-            "right": {
-              "$ref": "#/$defs/TableCellBorder"
-            },
             "bottom": {
               "$ref": "#/$defs/TableCellBorder"
             },
-            "left": {
+            "start": {
+              "$ref": "#/$defs/TableCellBorder"
+            },
+            "end": {
               "$ref": "#/$defs/TableCellBorder"
             }
           },
-          "description": "Independent cell edges. An omitted edge keeps the table's default rule: a line under every row (and over the first row), none between columns. Width 0 removes an edge."
+          "description": "Independent cell edges, with logical sides that mirror in a right-to-left deck (OPF 0.38; 0.37 wrote left and right). An omitted edge keeps the table's default rule: a line under every row (and over the first row), none between columns. Width 0 removes an edge."
         }
       },
       "description": "Cell appearance. Sizes use reference pixels at a 720-pixel canvas short edge and scale with the slide."
-    },
-    "TableCellPadding": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "top": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 200
-        },
-        "right": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 200
-        },
-        "bottom": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 200
-        },
-        "left": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 200
-        }
-      },
-      "description": "Text insets in reference pixels. Defaults: top 8, right 10, bottom 4, left 10."
     },
     "CompositionPadding": {
       "type": "object",
@@ -6573,7 +6533,7 @@
           "description": "The inset on the side the deck ends on: the right in a left-to-right deck, the left in a right-to-left one."
         }
       },
-      "description": "One inset per side, as a fraction of the container short edge (TableCellPadding and ShapePadding are reference pixels). The sides are logical: start and end follow the deck's direction, as a layout's regions and columns do. A side left out keeps the inset it would have without this key: the layout record's, else the default (0.08 on a slide, 0 in a group). In a group the sides inset its blocks. A side at 0 is a choice: the blocks run to that edge, and opf/tight-spacing does not report it.",
+      "description": "One inset per side, as a fraction of the container short edge (Padding, on a surface, a shape and a table cell, is reference pixels). The sides are logical: start and end follow the deck's direction, as a layout's regions and columns do. A side left out keeps the inset it would have without this key: the layout record's, else the default (0.08 on a slide, 0 in a group). In a group the sides inset its blocks. A side at 0 is a choice: the blocks run to that edge, and opf/tight-spacing does not report it.",
       "examples": [{ "top": 0.05, "start": 0.07, "bottom": 0.06, "end": 0.07 }, { "top": 0.05, "bottom": 0 }]
     },
     "TableCellBorder": {

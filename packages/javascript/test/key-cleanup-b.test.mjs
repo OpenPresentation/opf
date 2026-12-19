@@ -122,3 +122,29 @@ test('B6: a connector\'s fromSite and toSite move into from: { id, site } and to
   // Without a site an end stays its id.
   assert.equal(finding(deck({ from: 'plan', to: 'ship' }), '/slides/0/shapes/0/connector/from'), undefined);
 });
+
+test('B7 and B8: padding and cell border sides are start and end, swapped in a right-to-left slide', () => {
+  const ltr = {
+    slides: [{
+      title: 'Plan',
+      blocks: [{ shape: 'roundRect', text: 'Plan', padding: { top: 2, right: 20, bottom: 6, left: 4 } }, { table: { rows: [[{ value: 'A', style: { padding: { left: 3, right: 5 }, borders: { top: 'none', left: { color: '#000000', width: 2 }, right: 'none' } } }]] } }],
+      shapes: [{ shape: 'ellipse', x: 0.1, y: 0.1, width: 0.2, height: 0.2, padding: { left: 9 }, text: 'Dot' }],
+    }],
+  };
+  const { fix: sides } = safeFix(ltr, '/slides/0/blocks/0/padding/left', 'logical-sides');
+  assert.deepEqual(sides.patch, [{ op: 'remove', path: '/slides/0/blocks/0/padding/left' }, { op: 'add', path: '/slides/0/blocks/0/padding/start', value: 4 }]);
+  const document = fixed(ltr);
+  assert.deepEqual(document.slides[0].blocks[0].padding, { top: 2, bottom: 6, start: 4, end: 20 });
+  const cell = document.slides[0].blocks[1].table.rows[0][0].style;
+  assert.deepEqual(cell.padding, { start: 3, end: 5 });
+  assert.deepEqual(cell.borders, { top: 'none', start: { color: '#000000', width: 2 }, end: 'none' });
+  assert.deepEqual(document.slides[0].shapes[0].padding, { start: 9 });
+  // A right-to-left slide reads start on the right: the physical left is its end, so the slide draws the same.
+  const rtl = { language: 'ar', slides: [{ title: 'خطة', blocks: [{ shape: 'roundRect', text: 'خطة', padding: { left: 4, right: 20 } }, { table: { rows: [[{ value: 'أ', style: { borders: { left: 'none', right: { color: '#000000', width: 2 } } } }]] } }] }] };
+  const mirrored = fixed(rtl);
+  assert.deepEqual(mirrored.slides[0].blocks[0].padding, { end: 4, start: 20 });
+  assert.deepEqual(mirrored.slides[0].blocks[1].table.rows[0][0].style.borders, { end: 'none', start: { color: '#000000', width: 2 } });
+  // A side the new key already sets, or a record in a catalog (it draws in the direction of the slide that uses it), gets a finding and no fix.
+  const clash = { slides: [{ title: 'x', blocks: [{ shape: 'roundRect', text: 'x', padding: { left: 1, start: 2 } }] }] };
+  assert.deepEqual(finding(clash, '/slides/0/blocks/0/padding/left').fixes ?? [], []);
+});

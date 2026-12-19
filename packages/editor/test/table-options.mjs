@@ -182,7 +182,7 @@ assert.equal(parseTableCellPath("slides.0.blocks.0.table"), undefined, "the tabl
   const minimal = prepareTableStyle(before, T, "minimal").presentation.slides[0].blocks[0].table;
   assert.deepEqual(minimal.columns[1], {
     value: "Q1",
-    style: { fill: "surface", borders: { top: { color: "textSecondary", width: 1 }, right: { color: "textSecondary", width: 0 }, bottom: { color: "textSecondary", width: 1 }, left: { color: "textSecondary", width: 0 } } },
+    style: { fill: "surface", borders: { top: { color: "textSecondary", width: 1 }, end: { color: "textSecondary", width: 0 }, bottom: { color: "textSecondary", width: 1 }, start: { color: "textSecondary", width: 0 } } },
   }, "a plain header takes the body fill; horizontal rules zero the vertical edges");
   // An explicit object sets each axis; the three axes read back.
   const mixed = setTableStyle(editor, T, { header: "accent", banding: true, borders: "grid" });

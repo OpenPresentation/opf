@@ -2110,7 +2110,7 @@ export const CARD_RADIUS = 8;
 /** FR-14: the room on each side of a surface's content, in canvas pixels. */
 export interface SurfaceInsets { top: number; right: number; bottom: number; left: number }
 /**
- * FR-14: a surface's authored `padding` (opf.schema.json BoxPadding: one number for every side, or { top, bottom, start, end }, reference
+ * FR-14: a surface's authored `padding` (opf.schema.json Padding: one number for every side, or { top, bottom, start, end }, reference
  * pixels at a 720-pixel short edge) in canvas pixels, the sides it names only: a side it leaves out keeps the surface's default inset (the
  * card's), which the caller fills in (withSides, sidesBox). `start` is the side a line of the deck's text starts on: the left in a
  * left-to-right deck, the right in a right-to-left one (`rtl`). Undefined when it sets none, so the card's inset applies on every side.
@@ -5441,7 +5441,7 @@ export function layoutTable(value: unknown, box: LayoutBox, options: TableLayout
   if (![box.x,box.y,box.width,box.height,scale,minimum].every(Number.isFinite) || box.width <= 0 || box.height <= 0 || scale <= 0 || minimum <= 0) throw new RangeError('Table dimensions, scale and font sizes must be finite and positive.');
   // RR-54: dataset tables are laid out from their inline copy, and a body cell measures its formatted number text.
   const inline = inlineTableData(value, options.presentation);
-  const grid = tableGrid(inline,options.path ?? 'table');
+  const grid = tableGrid(inline,options.path ?? 'table',options.direction==='rtl');
   if(grid.issues.length) throw new RangeError(`${grid.issues[0]!.path}: ${grid.issues[0]!.message}`);
   const formats = resolveTableData(inline).formats;
   for (const row of grid.rows) for (const cell of row) {
@@ -10978,7 +10978,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       cell = { ...cell, x: cell.x + offset, width };
     }
     const frameAspect = size && sizesBothSides(size) && cell.height > 0 ? cell.width / cell.height : undefined;
-    const shape = composeShape(host, roundBox(cell), { scale, anchorY: anchor === 'bottom' ? 'bottom' : anchor === 'top' ? 'top' : 'middle', ...(frameAspect ? { aspect: frameAspect } : {}) });
+    const shape = composeShape(host, roundBox(cell), { scale, rtl, anchorY: anchor === 'bottom' ? 'bottom' : anchor === 'top' ? 'top' : 'middle', ...(frameAspect ? { aspect: frameAspect } : {}) });
     const shapeIcon = shapeIconOf(host, shape, hostPath, settings.minFontSizePx, diagnostics);
     const alignment = shapeTextAlignment(host), text = fitShapeText(shape, host.text, textPath, settings.minFontSizePx, diagnostics, Infinity, alignment);
     shapeTexts.set(node.path, { value: host.text, textPath, alignment });

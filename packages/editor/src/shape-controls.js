@@ -367,11 +367,11 @@ export function createShapeControls(ctx) {
   align.setOptions([{ value: "start", label: "Start" }, { value: "end", label: "End" }]);
   const anchor = selectField("shape-anchor", "Text anchor", { empty: "Middle (default)", onChange: (value) => commit({ verticalAlign: value === "" ? null : value }, "Text anchor changed.") });
   anchor.setOptions([{ value: "top", label: "Top" }, { value: "bottom", label: "Bottom" }]);
-  const padding = textField("shape-padding", "Padding", { placeholder: "9.6 or 4.8 9.6 4.8 9.6", help: "Text insets in reference pixels: one number, or top right bottom left. Clear for the default.", onCommit: (value) => {
+  const padding = textField("shape-padding", "Padding", { placeholder: "9.6 or 4.8 9.6 4.8 9.6", help: "Text insets in reference pixels: one number, or top end bottom start. Clear for the default.", onCommit: (value) => {
     const parts = value.split(/[\s,]+/).filter(Boolean).map(Number);
     if (parts.length === 0) return commit({ padding: null }, "Padding reset.");
-    if (!parts.every(Number.isFinite) || ![1, 4].includes(parts.length)) return ctx.complain("Padding is one number, or four: top right bottom left.");
-    return commit({ padding: parts.length === 1 ? parts[0] : { top: parts[0], right: parts[1], bottom: parts[2], left: parts[3] } }, "Padding changed.");
+    if (!parts.every(Number.isFinite) || ![1, 4].includes(parts.length)) return ctx.complain("Padding is one number, or four: top end bottom start.");
+    return commit({ padding: parts.length === 1 ? parts[0] : { top: parts[0], end: parts[1], bottom: parts[2], start: parts[3] } }, "Padding changed.");
   } });
   const direction = selectField("shape-text-direction", "Text direction", { empty: "Horizontal (default)", onChange: (value) => commit({ textDirection: value === "" ? null : value }, "Text direction changed.") });
   direction.setOptions([{ value: "vertical", label: "Vertical (turned 90 degrees)" }, { value: "vertical270", label: "Vertical (turned 270 degrees)" }, { value: "stacked", label: "Stacked letters" }]);
@@ -653,7 +653,7 @@ export function createShapeControls(ctx) {
     }
     align.set(block.align === "center" ? "" : (block.align ?? ""));
     anchor.set(block.verticalAlign === "middle" ? "" : (block.verticalAlign ?? ""));
-    padding.set(isObject(block.padding) ? [block.padding.top ?? 4.8, block.padding.right ?? 9.6, block.padding.bottom ?? 4.8, block.padding.left ?? 9.6].join(" ") : show(block.padding));
+    padding.set(isObject(block.padding) ? [block.padding.top ?? 4.8, block.padding.end ?? 9.6, block.padding.bottom ?? 4.8, block.padding.start ?? 9.6].join(" ") : show(block.padding));
     direction.set(block.textDirection === "horizontal" ? "" : (block.textDirection ?? ""));
     alt.set(show(block.alt));
     decorative.set(block.decorative === true);
