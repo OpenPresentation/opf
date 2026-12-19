@@ -45,6 +45,15 @@ describe('color-scheme slots and roles are hex colors', () => {
     assert.equal(validateCatalogRecord('colorSchemes', { ...base, accent1: '#2874A6' }).valid, true);
     for (const key of slots) assert.equal(validateCatalogRecord('colorSchemes', { ...base, [key]: 'blue' }).valid, false, key);
   });
+  test('a color-scheme record accepts only its own fields and x-* members: the abstract roles are inline overrides (opf#1729)', () => {
+    const base = { $schema: 'https://openpresentation.org/schema/opf-color-scheme/v1', id: 'x', name: 'X' };
+    for (const role of ['primary', 'secondary', 'accent', 'background', 'surface', 'text', 'textSecondary', 'acent1'])
+      assert.equal(validateCatalogRecord('colorSchemes', { ...base, [role]: '#0B1B2B' }).valid, false, role);
+    assert.equal(validateCatalogRecord('colorSchemes', { ...base, 'x-gallery': { featured: true } }).valid, true);
+    // The same roles stay valid as inline overrides on design.colorScheme, beside the record's id.
+    const inline = checkAll({ name: 'Roles', design: { colorScheme: { id: 'cool-horizon', background: '#0B1B2B', text: '#E8F1F8' } }, slides: [{ title: 'T' }] });
+    assert.deepEqual(errorsOf(inline), []);
+  });
   test('ColorScheme.custom is gone from the schema', async () => {
     const { schemas } = await import('../dist/schemas.js');
     assert.equal(schemas.presentation.$defs.ColorScheme.properties.custom, undefined);
