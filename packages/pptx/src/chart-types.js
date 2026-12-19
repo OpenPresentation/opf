@@ -28,8 +28,8 @@ export const CHART_TYPES = Object.freeze({
   // 0.38: a connected scatter (c:scatterStyle lineMarker: the points joined in row order by a 2 pt round line, with or without the
   // chart designer's 12 pt circles) and a bubble chart (c:bubbleChart, its bubble size column in the workbook, src/chart-xy.js). Both
   // are written as scatter data (an X column and Y series) until the part is generated.
-  'scatter-lines': { family: 'xy', pptx: 'scatter', lines: true, markers: false },
-  'scatter-lines-with-markers': { family: 'xy', pptx: 'scatter', lines: true, markers: true },
+  'scatter-straight-lines': { family: 'xy', pptx: 'scatter', lines: true, markers: false },
+  'scatter-straight-lines-with-markers': { family: 'xy', pptx: 'scatter', lines: true, markers: true },
   bubble: { family: 'xy', pptx: 'scatter', bubble: true },
   radar: category('radar', { radarStyle: 'standard', markers: false }),
   'radar-with-markers': category('radar', { radarStyle: 'marker', markers: true }),
@@ -138,7 +138,7 @@ export function chartTypeFromNative(element, node) {
         return line !== undefined && line?.['a:noFill'] === undefined;
       });
       if (!joined) return 'scatter';
-      return markers ? 'scatter-lines-with-markers' : 'scatter-lines';
+      return markers ? 'scatter-straight-lines-with-markers' : 'scatter-straight-lines';
     }
     case 'bubbleChart':
       return 'bubble';

@@ -216,7 +216,9 @@ function classicDataLabels(chartNode, target, notes, seriesFormats = [], combo) 
   const serLabels = series.map(entry => entry?.['c:dLbls']).find(block => block !== undefined);
   const block = serLabels ?? chartNode?.['c:dLbls'];
   if (!block) return undefined;
-  const points = asArray(block['c:dLbl']);
+  // 0.38: on an XY chart a deleted point label (a plain scatter's dataLabels.marks 'highlighted') hides one point; it is not the labels'
+  // pattern.
+  const points = asArray(block['c:dLbl']).filter(point => target?.kind !== 'scatter' || !flag(point?.['c:delete']));
   // LH-92: a point that names its doughnut ring (the series name on one slice) is not the labels' pattern; read another point.
   const pattern = points.filter(point => !flag(point?.['c:showSerName']));
   const pool = pattern.length ? pattern : points;

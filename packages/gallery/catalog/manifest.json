@@ -20,10 +20,10 @@
     "chart-types": {
       "mode": "mirror",
       "records": 33,
-      "contentSha256": "fdadc47bcb98bf37667cc8a21f34646a9338eee5acac4445b0b885e650568ae9",
+      "contentSha256": "7189dc0a0b51a203af47123b34d7cb848c7763e48bcbf050ce5e3a6e50295bcd",
       "gallery": {
         "records": 33,
-        "contentSha256": "fdadc47bcb98bf37667cc8a21f34646a9338eee5acac4445b0b885e650568ae9"
+        "contentSha256": "7189dc0a0b51a203af47123b34d7cb848c7763e48bcbf050ce5e3a6e50295bcd"
       }
     },
     "color-schemes": {
