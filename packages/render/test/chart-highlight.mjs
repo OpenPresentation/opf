@@ -8,8 +8,9 @@ import { CHART_TYPES } from '../src/charts.js';
 
 const attributesOf = (text) => Object.fromEntries([...text.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
 const data = { columns: ['Quarter', 'North', 'South'], rows: [['Q1', 10, 5], ['Q2', 20, 8], ['Q3', 15, 12], ['Q4', 22, 9]] };
-// DD-01: a red bright enough for 3:1 on cool-horizon's dark2 slide, so the highlight accent is the primary itself.
-const scheme = { id: 'cool-horizon', primary: '#E5533D' };
+// DD-01: a red bright enough for 3:1 on cool-horizon's dark2 slide, so the highlight accent is the scheme's highlight named color itself
+// (0.38: chart.highlight starts from the scheme's highlight, no longer from the primary role).
+const scheme = { id: 'cool-horizon', highlight: '#E5533D' };
 // LH-03: `dataLabels: false` keeps the panel, value axis and colours of a small chart (two series of four points), so the highlight is what
 // is tested; a chart that asks for its own labels keeps them.
 const deck = (chart, design = { colorScheme: scheme }) => ({ design: { fontScheme: 'roboto', ...design }, slides: [{ title: 'Chart', chart: { type: 'column', data, dataLabels: false, ...chart } }] });
@@ -56,7 +57,7 @@ for (const id of Object.keys(CHART_TYPES)) {
   assert.deepEqual([...new Set(colorsOf(svg, /\.data\.rows\.\d\.2$/))], [expected.muted], 'South bars are muted');
   assert.equal(colorsOf(svg, /\.data\.columns\.1$/)[0], expected.accent, 'the North legend key is the accent');
   assert.equal(colorsOf(svg, /\.data\.columns\.2$/)[0], expected.muted, 'the South legend key is muted');
-  assert.equal(expected.accent, '#E5533D', 'the accent is the deck primary when it has the contrast');
+  assert.equal(expected.accent, '#E5533D', 'the accent is the scheme highlight when it has the contrast');
   assert.notEqual(svg, plainFor({}), 'a highlight changes the colours');
   // Geometry is untouched: strip every fill and the two renderings are the same.
   const geometry = (text) => text.replace(/fill="#[0-9A-Fa-f]{6}"/g, 'fill=""');
@@ -142,7 +143,7 @@ for (const type of ['pie', 'doughnut']) {
 
 // 9. A dark chart panel: the muted colour is a dim grey, the accent is lifted for contrast, and both match core.
 {
-  const dark = { background: '#0B1220', colorScheme: { id: 'cool-horizon', primary: '#1B4F72', dark2: '#1E293B', light2: '#1E293B', dark1: '#F8FAFC', light1: '#F8FAFC' } };
+  const dark = { background: '#0B1220', colorScheme: { id: 'cool-horizon', highlight: '#1B4F72', dark2: '#1E293B', light2: '#1E293B', dark1: '#F8FAFC', light1: '#F8FAFC' } };
   const svg = render({ highlight: { series: ['North'] } }, {}, dark);
   const panel = backdropOf(deck({}, dark));
   const colors = chartHighlightColors(panel, '#1B4F72', textColorForFill(panel, '#F8FAFC'));
