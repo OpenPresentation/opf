@@ -9587,12 +9587,23 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const acceptedBox = (box: LayoutBox): LayoutBox => ({x:round(box.x),y:round(box.y),width:round(box.width),height:round(box.height)});
   // Keep the allocation/explicit region intact. All scoring and final measurement
   // use the same rounded interior, including strict overflow and pagination.
-  const payloadBox = (box: LayoutBox, cards = hasCards): LayoutBox => {
+  // #1793: a card that hugs its text keeps the inset of the cell it was given, not of the box it hugs. A hugging caller passes the cell (or
+  // registers the hugged frame with huggedCell, for the later calls that only see the frame); the inset is then a sixteenth of the cell's
+  // shorter side (design.card.padding or CARD_INSET at most), and a small cell (a KPI tile) keeps its smaller one.
+  const cellOfHug = new Map<string, LayoutBox>();
+  const hugKey = (box: LayoutBox): string => { const frame = acceptedBox(box); return `${frame.x}|${frame.y}|${frame.width}|${frame.height}`; };
+  // #1793: the equal share of its stack's area that stackedBoxes gives a block, the cell a card that hugs its text keeps its inset from.
+  const stackShare = new WeakMap<Pending, LayoutBox>(), cardRowUnits = new WeakSet<Pending>();
+  const emphasized = (node: Pending): boolean => node.emphasis !== undefined;
+  const huggedCell = <T extends LayoutBox>(frame: T, cell: LayoutBox): T => { cellOfHug.set(hugKey(frame), cell); return frame; };
+  // A block with a surface of its own that an anchor places in its cell hugs its text and keeps the cell's inset, as the same block does unanchored.
+  const huggedBlock = <T extends LayoutBox>(node: Pending, frame: T, cell: LayoutBox): T => node.surface !== undefined ? huggedCell(frame, cell) : frame;
+  const payloadBox = (box: LayoutBox, cards = hasCards, cell?: LayoutBox): LayoutBox => {
     if (!cards) return box;
     // The inset is a sixteenth of the card's shorter side, between the former 12 px and CARD_INSET, so a small card (a KPI tile) keeps
     // the room its payload needs; down, it is at most a tenth of the card's height.
-    const frame = acceptedBox(box), side = Math.max(12 * scale, Math.min(frame.width, frame.height) / 16);
-    const padding = Math.min(CARD_INSET * scale, side, frame.width / 4, frame.height / 4), vertical = Math.min(padding, frame.height / 10);
+    const frame = acceptedBox(box), room = cell ?? cellOfHug.get(hugKey(frame)) ?? frame, side = Math.max(12 * scale, Math.min(room.width, room.height) / 16);
+    const padding = Math.min(CARD_INSET * scale, side, frame.width / 4, frame.height / 4), vertical = Math.min(padding, room.height / 10);
     const own = acceptedBox({x:frame.x+padding,y:frame.y+vertical,width:frame.width-2*padding,height:frame.height-2*vertical});
     // FR-14: design.card's padding sides replace the card's inset on those sides.
     return cardPad ? acceptedBox(sidesBox(frame, cardPad, own)) : own;
@@ -9918,6 +9929,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const between = Math.max(0, Math.min(requestedGap, area.width / 2, area.height / (nodes.length * 2)));
     const space = Math.max(0, area.height - between * (nodes.length - 1)), share = space / nodes.length;
     const elastic = nodes.map(node => !measuredNode(node)), stretch = elastic.filter(Boolean).length;
+    // The emphasis surface (a pill or a band) keeps its own padding.
+    for (const node of nodes) if (!emphasized(node) && !cardRowUnits.has(node)) stackShare.set(node, { ...area, height: share });
     const needs = nodes.map((node, index) => elastic[index] ? share : naturalHeight(node, area.width, cards, undefined, settings));
     const floors = nodes.map((node, index) => elastic[index] ? share : naturalHeight(node, area.width, cards, undefined, settings, true));
     let heights = shareHeights(needs, floors, space);
@@ -10426,11 +10439,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // A lone block on a card or a surface of its own (not movable) grows as it does without the anchor (fillLone), and its card hugs it
     // where the anchor puts it (FR-14 review Q7): the anchor moves the block and never sets its text at another size.
     const lone = node.fills ? fillLone(node, cell, settings, hasCards && !insideTier) : undefined;
-    if (lone) { contentSized.add(node); placeNode(node, { ...lone, y: cell.y + anchoredOffset(cell.height - lone.height, anchor) }, settings, undefined, undefined, undefined, anchor); return; }
+    if (lone) { contentSized.add(node); placeNode(node, huggedBlock(node, { ...lone, y: cell.y + anchoredOffset(cell.height - lone.height, anchor) }, cell), settings, undefined, undefined, undefined, anchor); return; }
     const need = placedNeed(node, cell.width, settings, hasCards && !insideTier);
     if (need === undefined || need >= cell.height) { placeNode(node, cell, settings, undefined, undefined, undefined, anchor); return; }
     if (!node.children) contentSized.add(node);
-    placeNode(node, { ...cell, y: cell.y + anchoredOffset(cell.height - need, anchor), height: need }, settings, undefined, undefined, undefined, anchor);
+    placeNode(node, huggedBlock(node, { ...cell, y: cell.y + anchoredOffset(cell.height - need, anchor), height: need }, cell), settings, undefined, undefined, undefined, anchor);
   };
   // A column's blocks at the heights they need, the height left over placed by `distribute`; undefined (stackedBoxes decides) when a
   // block takes the room it is given or the blocks need more than the column.
@@ -10662,6 +10675,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const placed = node.region ? mirrored(regionBox(node.region, area, actualGap, regionTracks)) : boxes[index]!;
       const box = regionBand !== undefined && regionBand < placed.height ? { ...placed, y: placed.y + (placed.height - regionBand) / 2, height: regionBand } : placed;
       const first = items.length;
+      // #1793: side by side, a block's cell is the one it is placed in, not the share a stack of the trial before gave it (stale in stackShare).
+      if (cols > 1 && node.surface !== undefined && !node.children && !emphasized(node) && !cardRowUnits.has(node)) stackShare.set(node, placed);
       // A retained timeline-note row was allocated its measured text height. As with a template auto row, a fully measured
       // short note cell is content-sized, rather than an arbitrary small grid cell.
       if ((options as Record<symbol, unknown>)[TIMELINE_NOTE_REFLOW] !== undefined && !node.children && node.field === 'text' && retainedProse?.has(node.path) && box.height >= naturalHeight(node, box.width, hasCards && !insideTier, undefined, settings) - 1e-6) contentSized.add(node);
@@ -11149,7 +11164,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       if (box.y < top) box = { ...box, y: top, height: Math.max(scale, box.y + box.height - top) };
     }
     let frameBox = cards ? acceptedBox(frame ?? box) : insideCard;
-    const ownPad = authored ? surfacePad(node) : undefined, padded = (area: LayoutBox, carded: boolean): LayoutBox => ownPad ? acceptedBox(sidesBox(acceptedBox(area), ownPad, payloadBox(area, carded))) : payloadBox(area, carded);
+    // #1793: a content-sized card keeps the inset of the room it was given (stackShare), not of the box it hugs.
+    const ownPad = authored ? surfacePad(node) : undefined, roomOf = (area: LayoutBox) => contentSized.has(node) ? stackShare.get(node) && { ...area, height: stackShare.get(node)!.height } : undefined, padded = (area: LayoutBox, carded: boolean): LayoutBox => ownPad ? acceptedBox(sidesBox(acceptedBox(area), ownPad, payloadBox(area, carded, roomOf(area)))) : payloadBox(area, carded, roomOf(area));
     let metricHeight = metricReferenceHeight === undefined ? undefined : padded({...box,height:metricReferenceHeight},cards).height;
     const cell = box;
     box = padded(box, cards);
@@ -11567,8 +11583,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // FR-14: design.card's padding sides are every card's inset on those sides (payloadBox).
     const cardSides = cards && cellInset === undefined ? cardPad : undefined;
     const pad = (ownPad?.left ?? cardSides?.left ?? side) + (ownPad?.right ?? cardSides?.right ?? side), inner = Math.max(scale, cellWidth - pad);
-    // payloadBox's vertical inset, min(inset, height / 10), for a card of `content` plus that inset: content / 8 on each side.
-    const vertical = (content: number) => cellInset !== undefined ? cellInset : cards ? Math.min(side, content / 8) : 0;
+    // payloadBox's vertical inset, min(inset, height / 10), for a card of `content` plus that inset: content / 8 on each side. #1793: a block
+    // of a stack (stackedBoxes) keeps the inset of the equal share it was given (stackShare), so a short text is not held to content / 8.
+    const given = stackShare.get(node), vertical = (content: number) => cellInset !== undefined ? cellInset : cards ? (given ? Math.min(side, Math.max(12 * scale, Math.min(cellWidth, given.height) / 16), Math.max(content / 8, given.height / 10)) : Math.min(side, content / 8)) : 0;
     const verticalPad = (content: number) => (ownPad?.top ?? cardSides?.top ?? vertical(content)) + (ownPad?.bottom ?? cardSides?.bottom ?? vertical(content));
     // LH-44: a synthetic row of blocks (tableArrangement's band) is as tall as its tallest block in its share of the width.
     if (node.children && node.synthetic && node.composition?.mode === 'row') {
@@ -11683,6 +11700,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // Decided once: the block is then placed in the cell this returns.
     if (!node.fills || options.fill === false) return undefined;
     node.fills = false;
+    // #1793: a lone block is given its whole cell, the room its card keeps its inset from (naturalHeight, payloadBox).
+    if (!stackShare.has(node) && !emphasized(node) && !cardRowUnits.has(node)) stackShare.set(node, cell);
     if (node.children || node.caption !== undefined || !LONE_FIELDS.has(node.field) || node.payload.columns !== undefined) return undefined;
     const inner = payloadBox(cell, cards), prose = node.field === 'text' || node.field === 'items' || node.field === 'bullets';
     if (inner.width <= 0 || inner.height <= 0) return undefined;
@@ -11748,10 +11767,10 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // The cell the block is placed in: its need, plus a card's vertical insets as payloadBox gives a card that tall, in the middle.
     const middleCell = (): LayoutBox => {
       let height = best;
-      if (cards) for (let pass = 0; pass < 3; pass++) { const frame = acceptedBox({ ...cell, height: Math.min(cell.height, height) }), room = payloadBox(frame, true).height; if (room >= best - 1e-6) break; height += best - room; }
+      if (cards) for (let pass = 0; pass < 3; pass++) { const frame = acceptedBox({ ...cell, height: Math.min(cell.height, height) }), room = payloadBox(frame, true, cell).height; if (room >= best - 1e-6) break; height += best - room; }
       height = Math.min(cell.height, height);
       // LH-114: with a pull line the block and the pull line are one stack at the top of the body (pullStack).
-      return { ...cell, y: pullItem ? cell.y : cell.y + (cell.height - height) / 2, height };
+      return huggedCell({ ...cell, y: pullItem ? cell.y : cell.y + (cell.height - height) / 2, height }, cell);
     };
     if (best >= (panel ? LONE_TARGET : LONE_FILL) * inner.height) {
       if (fillsPanel()) { growPanel(); return wholePanel(); }
@@ -12953,6 +12972,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       || ((unit.field === 'items' || unit.field === 'bullets') && Array.isArray(unit.value) && !(unit.value as ListValue[]).some(entry => !!entry && typeof entry === 'object' && !Array.isArray(entry) && (entry as {description?: unknown}).description !== undefined)));
     type CardRowRule = {mode: 'hug' | 'top'; height: number; own?: number[]};
     const cardRowRule = (units: Pending[], cells: LayoutBox[], anchor: RegionAnchor, references?: number[]): CardRowRule | undefined => {
+      // #1793: the cards of a row that may hug keep payloadBox's inset of the hugged box (hugHeights), so no stack share applies to them.
+      if (units.length > 1 || units.every(hugsContent)) for (const unit of units) { cardRowUnits.add(unit); stackShare.delete(unit); }
       // LH-64 widened: a row of middle- or bottom-anchored cards with a table, code panel or timeline among other measured kinds (no
       // metric, which keeps its anchor) stood at three anchors (a list at the foot, a table at the top, a quote in the middle). They start
       // together at the card top, or hug and center when the body is under-filled, as unequal texts do. Rows of body text, quotes and
