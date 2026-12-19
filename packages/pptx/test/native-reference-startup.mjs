@@ -9,7 +9,18 @@ import {scanPowerShellSource} from './powershell-scan.mjs';
 import {windowsPowerShellEnvironment} from '../../../scripts/native-acceptance/windows-powershell-env.mjs';
 const worker=new URL('./native-furniture-control.ps1',import.meta.url),checker=new URL('./native-reference-startup-check.ps1',import.meta.url),sha=b=>createHash('sha256').update(b).digest('hex');
 test('reference startup retains exact immutable stages with fixed hashes and no Git/history requirement',()=>{
- const source=readFileSync(worker);assert.equal(source.length,93931);assert.equal(sha(source),'371900f304a54a66eca58420d37c3dec1f67d645e20fa4c7cb33e7ccf698cd7f');
+ const source=readFileSync(worker);assert.equal(source.length,93931);assert.equal(sha(source),'4883431960d4a184407ae58e87bdb144ddaa247ead95c97c466a7d03f75b7a7c');
+ // Stage22 (the owner's standing approval of 2026-12-19 for sealed-file refreshes that an intended export change causes, written down in opf#1773; the release operator's order on opf#1710, 2026-12-19: chart text follows theme fonts)
+ // admits the theme-font reference export (146443 B, 29c3548e...), which differs from the stage-21 input only in ppt/charts/chart1.xml, chart2.xml and chart3.xml, each only in typeface="Figtree" becoming the theme slots +mn-lt/+mn-ea/+mn-cs; its helper series names (Target 80, Floor -10) are unchanged. Its inverse is the exact stage-21 worker.
+ const themeFontInputEdits=[
+  [
+    "if($SourceBytes -ne 146431 -or $SourceHash -cne 'bafa90d0c7bc77246cdd3eb78580e2dec66ec8a0b1888602168aea97dc807d9a'",
+    "if($SourceBytes -ne 146443 -or $SourceHash -cne '29c3548ee5a95c4e0663148daa06f9a2a5166f6aa3a00c9ed755ff965a00134c'"
+  ]
+];
+ let themeFontInverse=source.toString('utf8');for(const [prior,next]of [...themeFontInputEdits].reverse()){assert.equal(themeFontInverse.split(next).length-1,1);themeFontInverse=themeFontInverse.replace(next,prior);}
+ const stage21=Buffer.from(themeFontInverse);assert.equal(stage21.length,93931);assert.equal(sha(stage21),'371900f304a54a66eca58420d37c3dec1f67d645e20fa4c7cb33e7ccf698cd7f');
+ let themeFontForward=themeFontInverse;for(const [prior,next]of themeFontInputEdits){assert.equal(themeFontForward.split(prior).length-1,1);themeFontForward=themeFontForward.replace(prior,next);}assert.deepEqual(Buffer.from(themeFontForward),source,'Only the measured theme-font input extends the twenty-one prior immutable stages');
  // Stage21 (the release operator's order for the title keys' reseal (opf#1690), 2026-12-17, under the standing 0.38.0 reseal yes (lead, 2026-12-16) and the owner's standing re-record yes of 2026-12-08 for re-records that move only because gallery layout records changed: reseal the pinned reference fixture for the title keys)
  // admits the title-keys reference export, which differs from the stage-20 input only in the 20 ppt/tags/opfLayout*.xml parts of agenda-beside, closing, comparison, cover, cover-middle, cover-split, cover-top, cycle, dashboard, faq, list-beside, matrix, metrics-beside, numbers, process, section, section-centered, section-picture, statement and vertical-process, each only in its OPF_LAYOUT_V1 record hash (their records carry the title keys: design.title (rule, position or align) replaces titleAlignment, titlePosition and the title region's rule, nine records gain the title slide flag, and design.surface (four records) and design.imageFit (two) are removed); compared part by part with the export of origin/main a1969ceeb, which reproduces the stage-20 input; its helper series names (Target 80, Floor -10) are unchanged. Its inverse is the exact stage-20 worker.
  const titleKeysInputEdits=[
@@ -18,9 +29,9 @@ test('reference startup retains exact immutable stages with fixed hashes and no 
     "if($SourceBytes -ne 146431 -or $SourceHash -cne 'bafa90d0c7bc77246cdd3eb78580e2dec66ec8a0b1888602168aea97dc807d9a'"
   ]
 ];
- let titleKeysInverse=source.toString('utf8');for(const [prior,next]of [...titleKeysInputEdits].reverse()){assert.equal(titleKeysInverse.split(next).length-1,1);titleKeysInverse=titleKeysInverse.replace(next,prior);}
+ let titleKeysInverse=stage21.toString('utf8');for(const [prior,next]of [...titleKeysInputEdits].reverse()){assert.equal(titleKeysInverse.split(next).length-1,1);titleKeysInverse=titleKeysInverse.replace(next,prior);}
  const stage20=Buffer.from(titleKeysInverse);assert.equal(stage20.length,93931);assert.equal(sha(stage20),'5f8f0f1c6bca6dbaad1a86bbf16eddf748311ac2b60eafac8c4b71df39db8b50');
- let titleKeysForward=titleKeysInverse;for(const [prior,next]of titleKeysInputEdits){assert.equal(titleKeysForward.split(prior).length-1,1);titleKeysForward=titleKeysForward.replace(prior,next);}assert.deepEqual(Buffer.from(titleKeysForward),source,'Only the measured title-keys input extends the twenty prior immutable stages');
+ let titleKeysForward=titleKeysInverse;for(const [prior,next]of titleKeysInputEdits){assert.equal(titleKeysForward.split(prior).length-1,1);titleKeysForward=titleKeysForward.replace(prior,next);}assert.deepEqual(Buffer.from(titleKeysForward),stage21,'Only the measured title-keys input extends the twenty prior immutable stages');
  // Stage20 (the release operator's order for LH-200's reseal, 2026-12-17, under the owner's standing re-record yes of 2026-12-08 for re-records that move only because gallery layout records changed: reseal the pinned reference fixture for LH-200, four new layout records)
  // admits the LH-200 reference export, which differs from the stage-19 input only in the gallery's slide layouts: the four new layouts (Cover top, Cover middle, Chart under title, Section centered) with their relationships and OPF_LAYOUT_V1 tags, their registration (eight content-type overrides, four sldLayoutId entries and four master relationships), the renumbering of the 44 other layouts and their tags (the three slides keep their layouts by name), and the Cover split and Section picture layouts, whose title is PowerPoint's centered title over a subtitle placeholder (LH-200's title slide rule for a record whose title region is placed by anchor.y beside media only); chart parts unchanged, compared part by part with the export of origin/main c43d5bab6, which reproduces the stage-19 input; its helper series names (Target 80, Floor -10) are unchanged. Its inverse is the exact stage-19 worker.
  const layoutInputEdits=[
