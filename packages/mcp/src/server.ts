@@ -913,7 +913,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 		{
 			title: "List the example decks",
 			description: "List the bundled example decks (valid OPF, from small to a tour of every feature) with their slug, name, category and resource URI. Each one is also the resource opf://examples/<slug> and the catalog record { kind: \"examples\", id }.",
-			inputSchema: { category: z.string().optional().describe("Only this folder of examples/ (technical, markdown, gallery, ...)."), query: z.string().optional().describe("Words that must match the slug, name or category.") },
+			inputSchema: { category: z.string().optional().describe("Only this folder of examples/ (technical, markdown, gallery, kinds, ...)."), query: z.string().optional().describe("Words that must match the slug, name or category.") },
 			outputSchema: { total: z.number(), categories: z.array(z.string()), examples: z.array(z.object({ slug: z.string(), name: z.string().nullable(), category: z.string(), slides: z.number().nullable(), uri: z.string() })) },
 			annotations: { ...READ_ONLY, title: "List the example decks" },
 		},
