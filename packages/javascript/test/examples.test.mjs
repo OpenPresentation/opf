@@ -88,11 +88,12 @@ test("getExamplesByCategory returns results for a known category", () => {
 test("examples/kinds is published: twelve decks, category kinds, the kind as the group", () => {
   const kinds = ["title", "agenda", "statement", "metrics", "chart", "list", "cards", "picture-text", "process", "timeline", "diagram", "closing"];
   const published = getExamplesByCategory("kinds");
-  assert.deepEqual(published.map((example) => example.slug).sort(), [...kinds].sort());
+  assert.deepEqual(published.map((example) => example.slug).sort(), kinds.map((kind) => `kind-${kind}`).sort());
   for (const example of published) {
-    assert.equal(example.file, `examples/kinds/${example.slug}.opf.json`);
-    assert.equal(example.gallery, example.slug);
-    assert.equal(getExamplesByGallery(example.slug).length, 1);
+    const kind = example.slug.slice("kind-".length);
+    assert.equal(example.file, `examples/kinds/${kind}.opf.json`);
+    assert.equal(example.gallery, kind);
+    assert.equal(getExamplesByGallery(kind).length, 1);
     assert.equal(getExample(example.slug), example);
   }
   assert.ok(exampleCategories.includes("kinds"));

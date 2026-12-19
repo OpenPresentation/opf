@@ -59,14 +59,15 @@ function exampleCategory(relativeFromExamples) {
 
 function exampleGallerySlug(relativeFromExamples) {
   const segments = relativeFromExamples.split("/");
-  if (segments[0] === "kinds") return exampleSlug(relativeFromExamples); // K1: one deck per slide kind; the kind is the group
+  if (segments[0] === "kinds") return path.posix.basename(relativeFromExamples).replace(/\.opf\.json$/, ""); // K1: one deck per slide kind; the kind is the group
   if (segments[0] !== "gallery") return null;
   return segments[1] ?? null;
 }
 
 function exampleSlug(relativeFromExamples) {
-  const base = path.posix.basename(relativeFromExamples);
-  return base.replace(/\.opf\.json$/, "");
+  const base = path.posix.basename(relativeFromExamples).replace(/\.opf\.json$/, "");
+  // K1: the slide-kind decks are `kind-<name>`, so their short names (title, chart, list) stay free for other examples.
+  return exampleCategory(relativeFromExamples) === "kinds" ? `kind-${base}` : base;
 }
 
 async function generateExamples() {
