@@ -159,9 +159,9 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { slides: [{ title: "Plan", timeline: { events: [{ when: "Day 1", what: "Kickoff", duration: 1 }, { when: "Year 3", what: "Delivery", duration: 3 }] } }] },
   ),
   "opf/diagram-highlight-adapted": ex(
-    "Name a node or set by its id or label as the diagram draws it, and a link by its two ends.",
-    { title: "Release flow", diagram: { source: "flowchart LR\n  A[Plan] --> B[Build] --> C[Ship]", highlight: { nodes: ["Launch"] } } },
-    { title: "Release flow", diagram: { source: "flowchart LR\n  A[Plan] --> B[Build] --> C[Ship]", highlight: { nodes: ["Ship"] } } },
+    "Highlight a diagram that takes a highlight (a flowchart, graph, sankey, venn, chord, circle packing, arc or tile map), or remove the highlight.",
+    { title: "Order flow", diagram: { source: "sequenceDiagram\n  Client->>API: Order\n  API-->>Client: Receipt", highlight: { nodes: ["API"] } } },
+    { title: "Order flow", diagram: { source: "flowchart LR\n  Client --> API --> Receipt", highlight: { nodes: ["API"] } } },
   ),
   "opf/arrangement-adapted": ex(
     "Give a matrix exactly four short entries, or choose another layout for another count.",
