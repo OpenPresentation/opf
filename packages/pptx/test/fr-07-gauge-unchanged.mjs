@@ -44,6 +44,9 @@
 // positive, negative and neutral, so studio's positive arrows and values move from the engine green (#137337, #147739) to studio's positive (#3D6B4F,
 // #3F6F51); the SVGs differ only in those fills (compared token by token with the preview of origin/main 48e71c348). The two exports without
 // a catalog, which draw the engine defaults, are unchanged.
+// The lone written anchor (FR-15, 2026-12-19; the owner's standing re-record yes of 2026-12-08 for re-records that move only because gallery layout records changed) re-pinned the two catalog exports:
+// the numbers layout record loses its anchor top, so only the one part ppt/tags/opfLayout34.xml differs, only in its stored record hash (065994123da14c7c to a67596e81922c904; compared part by part with the export of
+// 6823199a8, the sized block anchor branch: metrics f33da8f7..., rtl 6ce61e8e...); the exports without a catalog and the SVGs are unchanged.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {gallery} from '@openpresentation/gallery';

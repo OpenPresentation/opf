@@ -530,7 +530,7 @@
         },
         "numbers": {
           "name": "Numbers",
-          "summary": "Three or four bare numbers in one row under the heading and its rule.",
+          "summary": "Three or four bare numbers in one row, in the middle of the space under the heading and its rule.",
           "tags": [
             "Numbers"
           ],
@@ -554,10 +554,7 @@
               ],
               "role": "supporting",
               "flow": "row",
-              "max": 4,
-              "anchor": {
-                "y": "top"
-              }
+              "max": 4
             }
           ],
           "description": "Show a few numbers plainly: a short accent rule, the heading, and one row of numerals with their labels, with no cards. Use three or four numbers that are read together.",
