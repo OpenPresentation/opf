@@ -23,11 +23,11 @@ const defaultRoleSlots: Record<string, string> = {
 /**
  * The five named colors of a color scheme (OPF 0.38): flat keys beside the twelve slots that name what a color means rather than where it
  * sits. Each is a hex color or a reference to a slot or a color role ({@link NamedColorValue}); a scheme that leaves one out takes the
- * default of {@link NAMED_COLOR_DEFAULTS}. Content names them like any color-scheme name (`"good"` in a chart's `colors`, a shape fill or a
- * text run), and they resolve through the effective scheme, so re-theming the deck changes them. No name is all hex digits ('bad' would
+ * default of {@link NAMED_COLOR_DEFAULTS}. Content names them like any color-scheme name (`"positive"` in a chart's `colors`, a shape fill or a
+ * text run), and they resolve through the effective scheme, so re-theming the deck changes them. No name is all hex digits (a name such as 'bad' would
  * otherwise read as the shorthand #BBAADD wherever a reader accepts hex without '#'), and a new name must keep it so.
  */
-export const NAMED_COLORS = ['good', 'bad', 'neutral', 'highlight', 'muted'] as const;
+export const NAMED_COLORS = ['positive', 'negative', 'neutral', 'highlight', 'muted'] as const;
 export type NamedColor = typeof NAMED_COLORS[number];
 const namedColorSet = new Set<string>(NAMED_COLORS);
 
@@ -37,12 +37,12 @@ export function isNamedColor(value: unknown): value is NamedColor {
 }
 
 /**
- * The engine's good-news green and bad-news red, one shade for a light background and one for a dark one: what a positive and a negative
- * metric trend draw ({@link sentimentColor}, metricTrendColor), and so the defaults of the named colors `good` and `bad`.
+ * The engine's positive-news green and negative-news red, one shade for a light background and one for a dark one: what a positive and a negative
+ * metric trend draw ({@link sentimentColor}, metricTrendColor), and so the defaults of the named colors `positive` and `negative`.
  */
 export const SENTIMENT_COLORS = Object.freeze({
-  good: Object.freeze({ light: '#15803D', dark: '#4ADE80' }),
-  bad: Object.freeze({ light: '#B91C1C', dark: '#F87171' }),
+  positive: Object.freeze({ light: '#15803D', dark: '#4ADE80' }),
+  negative: Object.freeze({ light: '#B91C1C', dark: '#F87171' }),
 });
 /** The contrast a sentiment color keeps against its background (WCAG AA for text: the delta beside a metric's trend arrow is text). */
 export const SENTIMENT_MIN_CONTRAST = 4.5;
@@ -50,9 +50,9 @@ export const SENTIMENT_MIN_CONTRAST = 4.5;
 /**
  * The engine's color for good or bad news on `background`: the light shade of {@link SENTIMENT_COLORS} on a light background and the dark
  * one on a dark background (relative luminance under 0.5), lifted to {@link SENTIMENT_MIN_CONTRAST} against it where it falls short. A
- * metric's trend draws this when the color scheme sets no `good` or `bad` of its own, and the two named colors default to it.
+ * metric's trend draws this when the color scheme sets no `positive` or `negative` of its own, and the two named colors default to it.
  */
-export function sentimentColor(kind: 'good' | 'bad', background: string): string {
+export function sentimentColor(kind: 'positive' | 'negative', background: string): string {
   const ground = normalizeHexColor(background) ?? '#FFFFFF';
   const pair = SENTIMENT_COLORS[kind];
   return legible(relativeLuminance(ground) < .5 ? pair.dark : pair.light, ground, SENTIMENT_MIN_CONTRAST);
@@ -69,7 +69,7 @@ export const NEUTRAL_DEFAULT: 'textSecondary' | 'derived' = 'textSecondary';
 /**
  * The default of each named color, for a scheme that leaves it out: a slot or role it takes, or `'derived'` for a color computed from the
  * slide's background and text colors (both read through the color map, so it follows a dark slide):
- * - `good` and `bad`: the engine's sentiment green and red on the slide background ({@link sentimentColor}), the colors a metric trend draws.
+ * - `positive` and `negative`: the engine's sentiment green and red on the slide background ({@link sentimentColor}), the colors a metric trend draws.
  * - `neutral`: {@link NEUTRAL_DEFAULT}.
  * - `highlight`: the `primary` role, the slide's primary color (accent1 unless the slide's variant reorders the accents).
  * - `muted`: the background mixed {@link CHART_HIGHLIGHT_MUTED_MIX} of the way towards the text color, further until it reaches
@@ -77,8 +77,8 @@ export const NEUTRAL_DEFAULT: 'textSecondary' | 'derived' = 'textSecondary';
  *   for text (the same muted color a chart highlight draws by default, {@link chartHighlightColors}).
  */
 export const NAMED_COLOR_DEFAULTS: Readonly<Record<NamedColor, string>> = Object.freeze({
-  good: 'derived',
-  bad: 'derived',
+  positive: 'derived',
+  negative: 'derived',
   neutral: NEUTRAL_DEFAULT,
   highlight: 'primary',
   muted: 'derived',
@@ -219,10 +219,10 @@ export function resolveColorRef(reference: unknown, options: ResolveColorRefOpti
   if (isNamedColor(reference)) {
     const target = namedColorReference(reference, colorScheme);
     if (target !== undefined) return resolveColorRef(target, options);
-    // A derived default, from the slide's background and text roles (both through the color map): good and bad the engine's sentiment
+    // A derived default, from the slide's background and text roles (both through the color map): positive and negative the engine's sentiment
     // colors on the background, neutral the chart-text gray, muted the background mixed towards the text as a chart highlight's muted color.
     const background = resolveColorRef('background', { colorScheme, roles, variables, fallback: '#FFFFFF' });
-    if (reference === 'good' || reference === 'bad') return sentimentColor(reference, background);
+    if (reference === 'positive' || reference === 'negative') return sentimentColor(reference, background);
     const text = resolveColorRef('text', { colorScheme, roles, variables, fallback: textColorForFill(background, '#000000') });
     if (reference === 'neutral') return derivedNeutral(background, text);
     return chartHighlightColors(background, '#000000', text).muted;
