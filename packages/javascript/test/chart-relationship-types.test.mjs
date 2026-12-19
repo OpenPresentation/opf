@@ -2,18 +2,18 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { chartOptionTarget, resolveChartData, isXYChartType, chartBubbleRadii, CHART_BUBBLE_SCALE, CHART_BUBBLE_OPACITY, CHART_BUBBLE_MUTED_OPACITY, CHART_CONNECTED_MARKER_SIZE } from '../dist/composition.js';
 
-// 0.38: bubble, scatter-lines and scatter-lines-with-markers. Core says what each type is (an XY scatter construct, with lines,
+// 0.38: bubble, scatter-straight-lines and scatter-straight-lines-with-markers. Core says what each type is (an XY scatter construct, with lines,
 // markers or bubbles), which column sizes the bubbles, and how big each bubble is drawn, so the preview and the export agree.
 
 const data = { columns: ['Line', 'Markdown', 'Margin', 'Sales'], rows: [['Mugs', 0.06, 0.38, 30], ['Rugs', 0.12, 0.22, 120], ['Desks', 0.24, -0.04, 0]] };
 
 test('the three types are XY scatter constructs', () => {
-  for (const type of ['bubble', 'scatter-lines', 'scatter-lines-with-markers']) {
+  for (const type of ['bubble', 'scatter-straight-lines', 'scatter-straight-lines-with-markers']) {
     assert.equal(isXYChartType(type), true, `${type} is an XY chart`);
     assert.equal(chartOptionTarget(type)?.kind, 'scatter', `${type} highlights and labels as a scatter`);
   }
-  assert.deepEqual(['lines', 'markers', 'bubble'].map((key) => Boolean(chartOptionTarget('scatter-lines')[key])), [true, false, false]);
-  assert.deepEqual(['lines', 'markers', 'bubble'].map((key) => Boolean(chartOptionTarget('scatter-lines-with-markers')[key])), [true, true, false]);
+  assert.deepEqual(['lines', 'markers', 'bubble'].map((key) => Boolean(chartOptionTarget('scatter-straight-lines')[key])), [true, false, false]);
+  assert.deepEqual(['lines', 'markers', 'bubble'].map((key) => Boolean(chartOptionTarget('scatter-straight-lines-with-markers')[key])), [true, true, false]);
   assert.equal(chartOptionTarget('bubble').bubble, true);
 });
 

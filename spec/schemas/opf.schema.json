@@ -884,7 +884,12 @@
         "surface": {
           "type": "string",
           "enum": ["card", "none"],
-          "description": "The surface the body blocks are drawn on: 'card' draws each body block on a card in the scheme's card neutral with its border and a small corner radius, its content inset from the card's edges; 'none' draws them on the slide. A block's, a group's or a layout region's own `surface` replaces it there. Effective value: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.surface, then 'none'."
+          "description": "The surface the body blocks are drawn on: 'card' draws each body block on a card (the card design.card describes, else the scheme's card neutral with its border and a small corner radius), its content inset from the card's edges; 'none' draws them on the slide. A block's, a group's or a layout region's own `surface` replaces it there. It only turns cards on or off: what a card looks like is design.card. Effective value: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.surface, then 'none'."
+        },
+        "card": {
+          "$ref": "#/$defs/CardStyle",
+          "description": "What a card looks like (OPF 0.38): its fill, border, corner radius, shadow and the room inside it, set once for every card of the slide or deck. It styles every card: the automatic card of design.surface 'card', a block's, group's or region's `surface: \"card\"`, and a surface object that starts from the card (`preset: \"card\"`); a surface object without the preset takes only its room (padding) and its corner (radius, else adjust) from it. The emphasis surface (`surface: \"emphasis\"`) takes the card's corner (radius, else adjust) and its room (padding); its fill and colors stay its own. It does not turn cards on: design.surface does. Each field is resolved on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design, then the engine's card; padding side by side. A block's `surface: { \"preset\": \"card\", ... }` then replaces the fields it names for that block.",
+          "examples": [{ "stroke": { "color": "accent1", "width": 2 }, "radius": 16, "shadow": "soft", "padding": 36 }, { "shadow": "none" }, { "fill": "#FFFFFF" }]
         },
         "imageFit": {
           "type": "string",
@@ -918,7 +923,7 @@
     "ColorScheme": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Color palette used by the design system, in three groups that may be mixed:\n- OOXML slots (accent1-accent6, dark1, dark2, light1, light2, hyperlink, followedHyperlink) - the 12-slot PowerPoint theme model that round-trips directly to OOXML. Use these for full control over the palette as PowerPoint sees it. They mirror color-scheme.schema.json (https://openpresentation.org/schema/opf-color-scheme/v1), so library records and inline OPF overrides are interchangeable on those fields.\n- Abstract roles (primary, secondary, accent, background, surface, text, textSecondary) - OPF-specific semantic aliases the engine maps onto the slots. Convenient for inline overrides without thinking in slot numbers; not part of the catalog record schema.\n- Named colors (good, bad, neutral, highlight, muted) - what a color means rather than where it sits; records carry them too. One the scheme leaves out takes its default, described on each key. PowerPoint has no named colors: PPTX export writes the color each one resolves to, a theme color where it names a slot.\n\nA slot or role is a hex color ('#RGB', '#RRGGBB' or '#RRGGBBAA'); a color-scheme name or a 'var:<id>' reference is not valid there, because those resolve through the scheme. A named color is a hex color or the name of a slot or role (NamedColorValue), never another named color, so it resolves in one step. Content names all three groups the same way, as a ColorRef ('accent2', 'primary', 'good').\n\nIn design.colorScheme, 'id' resolves a colorSchemes record as the base; slot, role and named-color overrides on the same object take precedence over the resolved scheme. The string form of design.colorScheme is equivalent to setting only 'id'.",
+      "description": "Color palette used by the design system, in three groups that may be mixed:\n- OOXML slots (accent1-accent6, dark1, dark2, light1, light2, hyperlink, followedHyperlink) - the 12-slot PowerPoint theme model that round-trips directly to OOXML. Use these for full control over the palette as PowerPoint sees it. They mirror color-scheme.schema.json (https://openpresentation.org/schema/opf-color-scheme/v1), so library records and inline OPF overrides are interchangeable on those fields.\n- Abstract roles (primary, secondary, accent, background, surface, text, textSecondary) - OPF-specific semantic aliases the engine maps onto the slots. Convenient for inline overrides without thinking in slot numbers; not part of the catalog record schema.\n- Named colors (positive, negative, neutral, highlight, muted) - what a color means rather than where it sits; records carry them too. One the scheme leaves out takes its default, described on each key. PowerPoint has no named colors: PPTX export writes the color each one resolves to, a theme color where it names a slot.\n\nA slot or role is a hex color ('#RGB', '#RRGGBB' or '#RRGGBBAA'); a color-scheme name or a 'var:<id>' reference is not valid there, because those resolve through the scheme. A named color is a hex color or the name of a slot or role (NamedColorValue), never another named color, so it resolves in one step. Content names all three groups the same way, as a ColorRef ('accent2', 'primary', 'positive').\n\nIn design.colorScheme, 'id' resolves a colorSchemes record as the base; slot, role and named-color overrides on the same object take precedence over the resolved scheme. The string form of design.colorScheme is equivalent to setting only 'id'.",
       "properties": {
         "name": {
           "type": "string",
@@ -1026,14 +1031,14 @@
           "description": "Abstract role: the secondary text color, for captions and supporting copy (hex); it is text, so it keeps text contrast. Overrides the default of dark2 (light2 on a dark slide). Not the named color muted, which is a faint fill gray.",
           "examples": ["#475569", "#94A3B8"]
         },
-        "good": {
+        "positive": {
           "$ref": "#/$defs/NamedColorValue",
-          "description": "Named color for good news (a gain, a target met): a hex color, or the slot or role it takes. A positive metric sentiment draws in it. Default: the engine's green, the color a positive metric trend draws: #15803D on a light background and #4ADE80 on a dark one, made lighter or darker where needed to keep 4.5:1 against the slide background.",
+          "description": "Named color for good news (a gain, a target met), whatever the sign of the number: a hex color, or the slot or role it takes. A positive metric sentiment draws in it. Default: the engine's green, the color a positive metric trend draws: #15803D on a light background and #4ADE80 on a dark one, made lighter or darker where needed to keep 4.5:1 against the slide background.",
           "examples": ["#15803D", "accent2"]
         },
-        "bad": {
+        "negative": {
           "$ref": "#/$defs/NamedColorValue",
-          "description": "Named color for bad news (a loss, a missed target, a risk): a hex color, or the slot or role it takes. A negative metric sentiment draws in it. Default: the engine's red, the color a negative metric trend draws: #B91C1C on a light background and #F87171 on a dark one, made lighter or darker where needed to keep 4.5:1 against the slide background.",
+          "description": "Named color for bad news (a loss, a missed target, a risk), whatever the sign of the number: a hex color, or the slot or role it takes. A negative metric sentiment draws in it. Default: the engine's red, the color a negative metric trend draws: #B91C1C on a light background and #F87171 on a dark one, made lighter or darker where needed to keep 4.5:1 against the slide background.",
           "examples": ["#B91C1C", "accent4"]
         },
         "neutral": {
@@ -1054,7 +1059,7 @@
       }
     },
     "NamedColorValue": {
-      "description": "The value of a named color (ColorScheme.good, bad, neutral, highlight, muted): a hex color, or the name of a color-scheme slot or role it takes (SlotOrRoleName). A slot or role resolves through the same scheme and color map as a ColorRef that names it; another named color and a 'var:' reference are not allowed, so a named color resolves in one step.",
+      "description": "The value of a named color (ColorScheme.positive, negative, neutral, highlight, muted): a hex color, or the name of a color-scheme slot or role it takes (SlotOrRoleName). A slot or role resolves through the same scheme and color map as a ColorRef that names it; another named color and a 'var:' reference are not allowed, so a named color resolves in one step.",
       "anyOf": [
         { "$ref": "#/$defs/HexColor" },
         { "$ref": "#/$defs/SlotOrRoleName" }
@@ -1068,8 +1073,8 @@
     },
     "NamedColorName": {
       "type": "string",
-      "enum": ["good", "bad", "neutral", "highlight", "muted"],
-      "description": "One of the color scheme's five named colors, which say what a color means (ColorScheme.good, bad, neutral, highlight and muted). A named color is never all hex digits, so it cannot be read as a hex color written without '#' ('bad' is the name, never #BBAADD); a name added later must keep that."
+      "enum": ["positive", "negative", "neutral", "highlight", "muted"],
+      "description": "One of the color scheme's five named colors, which say what a color means (ColorScheme.positive, negative, neutral, highlight and muted). No named color is all hex digits, so none can be read as a hex color written without '#'; a name added later must keep that."
     },
     "FontScheme": {
       "type": "object",
@@ -1227,7 +1232,7 @@
           "$ref": "#/$defs/ColorTransform"
         }
       ],
-      "description": "A color value or reference, enforced on shape fills and strokes, image strokes, styled table cell fill and text colors, cell border colors, solid background colors, gradient stop colors and pattern foreground and background colors. Five forms:\n- Literal hex: '#RGB', '#RRGGBB', or '#RRGGBBAA'. A hex color always starts with '#'.\n- Slot or role name (SlotOrRoleName), resolved through the effective color scheme after design resolution: an OOXML slot ('accent1'-'accent6', 'dark1', 'dark2', 'light1', 'light2', 'hyperlink', 'followedHyperlink') or an abstract role ('primary', 'secondary', 'accent', 'background', 'surface', 'surfaceAlt', 'text', 'textSecondary'). Roles resolve through the same role-to-slot mapping engines already apply to color schemes. 'surfaceAlt' has no slot: it is the alternate surface of banded table rows, derived from 'surface' and 'text' (the surface mixed a tenth of the way towards the text color, further when needed, so it always differs visibly from 'surface' and keeps 4.5:1 text contrast; core surfaceAltColor).\n- Named color (NamedColorName): 'good', 'bad', 'neutral', 'highlight' or 'muted', which say what a color means. Each resolves to the effective scheme's own value for it, else its default (described on ColorScheme.good and the four keys after it). 'bad' is the name, never the hex shorthand #BBAADD.\n- Variable reference: 'var:<id>' into the top-level variables map.\n- Lighter or darker: { \"color\": <ColorRef>, \"lighten\": 0..1 } or { \"color\": <ColorRef>, \"darken\": 0..1 }, PowerPoint's \"Lighter 40%\" and \"Darker 25%\": the color's HSL luminance moved that share of the way to white (lighten) or to black (darken). Core resolves it (resolveColorRef); PPTX export writes the base color (a scheme color where it is one) with a:lumMod and a:lumOff.\n\nNames keep content theme-portable: re-theming the deck updates every named reference, where a literal hex stays frozen. Unknown 'var:' ids produce a validation warning, never an error, and engines fall back to their default text color. TextRun.color takes the same five forms but remains an open string so imported decks with unrecognized run colors stay valid; validators warn there instead of erroring.",
+      "description": "A color value or reference, enforced on shape fills and strokes, image strokes, styled table cell fill and text colors, cell border colors, solid background colors, gradient stop colors and pattern foreground and background colors. Five forms:\n- Literal hex: '#RGB', '#RRGGBB', or '#RRGGBBAA'. A hex color always starts with '#'.\n- Slot or role name (SlotOrRoleName), resolved through the effective color scheme after design resolution: an OOXML slot ('accent1'-'accent6', 'dark1', 'dark2', 'light1', 'light2', 'hyperlink', 'followedHyperlink') or an abstract role ('primary', 'secondary', 'accent', 'background', 'surface', 'surfaceAlt', 'text', 'textSecondary'). Roles resolve through the same role-to-slot mapping engines already apply to color schemes. 'surfaceAlt' has no slot: it is the alternate surface of banded table rows, derived from 'surface' and 'text' (the surface mixed a tenth of the way towards the text color, further when needed, so it always differs visibly from 'surface' and keeps 4.5:1 text contrast; core surfaceAltColor).\n- Named color (NamedColorName): 'positive', 'negative', 'neutral', 'highlight' or 'muted', which say what a color means. Each resolves to the effective scheme's own value for it, else its default (described on ColorScheme.positive and the four keys after it).\n- Variable reference: 'var:<id>' into the top-level variables map.\n- Lighter or darker: { \"color\": <ColorRef>, \"lighten\": 0..1 } or { \"color\": <ColorRef>, \"darken\": 0..1 }, PowerPoint's \"Lighter 40%\" and \"Darker 25%\": the color's HSL luminance moved that share of the way to white (lighten) or to black (darken). Core resolves it (resolveColorRef); PPTX export writes the base color (a scheme color where it is one) with a:lumMod and a:lumOff.\n\nNames keep content theme-portable: re-theming the deck updates every named reference, where a literal hex stays frozen. Unknown 'var:' ids produce a validation warning, never an error, and engines fall back to their default text color. TextRun.color takes the same five forms but remains an open string so imported decks with unrecognized run colors stay valid; validators warn there instead of erroring.",
       "examples": [
         "#0F4C81",
         "accent2",
@@ -2474,7 +2479,7 @@
         {
           "type": "string",
           "enum": ["card", "emphasis", "none"],
-          "description": "A preset surface. 'card': a card in the scheme's card neutral with its border and a small corner radius, as design.surface 'card' draws every body block; where the design already draws cards it changes nothing visible but keeps the block out of the automatic emphasis rules. 'emphasis': the slide's emphasis surface, a contrasting card from the deck's own scheme slots with every text color on it at 4.5:1 or more. A slide has one: a layout region of surface 'emphasis' takes it first, then the first block or group in reading order, and any other is drawn without it (composition diagnostic emphasis-ignored). 'none': no surface here: no card even where the design draws cards, and no automatic surface; the blocks of a group or region of 'none' take no cards either, unless one has a surface of its own."
+          "description": "A preset surface. 'card': the card, as design.card describes it (else the scheme's card neutral with its border and a small corner radius), as design.surface 'card' draws every body block; where the design already draws cards it changes nothing visible but keeps the block out of the automatic emphasis rules. 'emphasis': the slide's emphasis surface, a contrasting card from the deck's own scheme slots with every text color on it at 4.5:1 or more. A slide has one: a layout region of surface 'emphasis' takes it first, then the first block or group in reading order, and any other is drawn without it (composition diagnostic emphasis-ignored). 'none': no surface here: no card even where the design draws cards, and no automatic surface; the blocks of a group or region of 'none' take no cards either, unless one has a surface of its own."
         },
         {
           "$ref": "#/$defs/SurfaceStyle"
@@ -2490,27 +2495,32 @@
       "dependentSchemas": {
         "fit": { "required": ["image"] },
         "focus": { "required": ["image"] },
-        "overlay": { "required": ["image"] }
+        "overlay": { "required": ["image"] },
+        "radius": { "$ref": "#/$defs/SurfaceRadiusRule" }
       },
-      "description": "A surface of the author's, from its preset or from nothing: its frame in the shape block's vocabulary (shape, adjust, fill, stroke, opacity, shadow), the room between its edges and the content (padding), the color variant its text follows (variant) and a picture to fill it (image, with fit, focus and overlay as on an image block, without callouts or recolor). Without a fill the surface takes its preset's or its variant's fill, else none, so a surface with only a stroke or a shadow draws just that; with neither fill, variant, preset nor image its text keeps the slide's colors. Its content is inset from the frame's box, not from the shape's text rectangle, so text on a shape that is not a box (an ellipse, a star) can reach past the outline: give such a shape room with padding.",
+      "description": "A surface of the author's, from its preset or from nothing: its frame in the shape block's vocabulary (shape, adjust, fill, stroke, opacity, shadow) and a corner radius in pixels (radius), the room between its edges and the content (padding), the color variant its text follows (variant) and a picture to fill it (image, with fit, focus and overlay as on an image block, without callouts or recolor). Without a fill the surface takes its preset's or its variant's fill, else none, so a surface with only a stroke or a shadow draws just that; with neither fill, variant, preset nor image its text keeps the slide's colors. Its content is inset from the frame's box, not from the shape's text rectangle, so text on a shape that is not a box (an ellipse, a star) can reach past the outline: give such a shape room with padding.",
       "properties": {
         "preset": {
           "type": "string",
           "enum": ["card"],
-          "description": "The surface this one starts from: 'card' is the card design.surface 'card' draws (the card neutral's fill, its border, the card's corner radius and inset); every other key of the SurfaceStyle replaces what it names. The card neutral has no ColorRef name of its own, so this is the way to a card with one thing changed."
+          "description": "The surface this one starts from: 'card' is the card design.surface 'card' draws, as design.card describes it (else the engine's card: the card neutral's fill, its border, the card's corner radius and inset); every other key of the SurfaceStyle replaces what it names (padding side by side). The card neutral has no ColorRef name of its own, so this is the way to a card with one thing changed."
         },
         "shape": {
           "$ref": "#/$defs/ShapePreset",
-          "description": "The shape of the surface's frame (a DrawingML preset geometry), as on a shape block. Default roundRect with the card's corner radius when no adjust is given."
+          "description": "The shape of the surface's frame (a DrawingML preset geometry), as on a shape block. Default roundRect with the card's corner radius (radius, else design.card's) when no adjust is given."
         },
         "adjust": {
           "$ref": "#/$defs/ShapeAdjust",
-          "description": "The adjust handles of the surface's shape, as on a shape block; checked against that shape (roundRect by default).",
+          "description": "The adjust handles of the surface's shape, as on a shape block; checked against that shape (roundRect by default). A fraction of the frame's shorter side, so the same adjust draws larger corners on a larger surface: for one corner size on every surface write radius instead. Not with radius in the same object.",
           "examples": [{ "adj": 0.06 }]
+        },
+        "radius": {
+          "$ref": "#/$defs/SurfaceRadius",
+          "description": "The corner radius of the rounded box (shape roundRect, the default), in reference pixels at a 720-pixel short edge: the same corner on a surface of any size. Not with adjust, nor with another shape, in the same object. Default: design.card's corner (its radius, else its adjust), else the card's 8 px."
         },
         "fill": {
           "$ref": "#/$defs/ShapeFill",
-          "description": "'none', a ColorRef, { gradient } or { pattern }. Default: the preset's fill, else the variant's background color, else none."
+          "description": "'none', a ColorRef, { gradient } or { pattern }. Default: the preset's fill (the card's, design.card's fill where it sets one), else the variant's background color, else none."
         },
         "stroke": {
           "$ref": "#/$defs/Stroke",
@@ -2523,12 +2533,12 @@
           "description": "The fill's opacity (a:alpha), as on a shape block. Default 1. Text colors and the contrast check read a translucent fill blended over what is behind it: the fill of the surface it lies on (a block's surface in a group's or a region's), else the slide's background. Without a fill (none of its own, the preset's or the variant's, or fill 'none') it changes nothing (finding opf/surface-ignored)."
         },
         "shadow": {
-          "$ref": "#/$defs/Shadow",
-          "description": "Outer shadow of the surface."
+          "$ref": "#/$defs/SurfaceShadow",
+          "description": "Outer shadow of the surface, or 'none' for no shadow (to remove the shadow design.card gives a card that starts from the preset)."
         },
         "padding": {
           "$ref": "#/$defs/BoxPadding",
-          "description": "The room between the surface's edges and the content. Default the card's inset (24 px at most, less in a small cell). 0 lets the content reach the edges."
+          "description": "The room between the surface's edges and the content. Default design.card's padding, else the card's inset (24 px at most, less in a small cell), side by side. 0 lets the content reach the edges."
         },
         "variant": {
           "oneOf": [
@@ -2564,6 +2574,85 @@
         { "variant": "accent2" },
         { "image": { "src": "asset:harbor", "alt": "Harbor at dawn" }, "overlay": { "color": "dark1", "opacity": 0.45 } }
       ]
+    },
+    "CardStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "dependentSchemas": {
+        "radius": { "$ref": "#/$defs/SurfaceRadiusRule" }
+      },
+      "description": "What a card looks like (design.card, OPF 0.38): the frame fields of a surface object (SurfaceStyle) with the same names and units, without preset (this is the preset) and without a picture (image, fit, focus, overlay: a picture belongs to one tile). A field left out keeps the engine's card: a fill that follows the slide (the scheme's card neutral), a 1 px border in the card's border neutral, the rounded box with 8 px corners, the inset of 24 px at most (less in a small cell), no shadow. Each field is resolved on its own across the levels of the design (see design.card). A nearer fill replaces a farther one whole. A stroke or a shadow written as an object is merged with a farther object field by field; 'none', a shadow preset name, or a change of kind replaces it whole. Padding goes side by side. The corner: a level that writes radius or adjust decides it for the levels below, and a level that writes a shape drops a farther level's radius and adjust; radius applies only to the rounded box. A fixed fill (a hex color) is drawn as written on every slide, a dark one too: the text on the card takes the colors that read on that fill, and opf/text-contrast reports text that does not. To follow the slide, leave fill out or name a scheme role.",
+      "properties": {
+        "shape": {
+          "$ref": "#/$defs/ShapePreset",
+          "description": "The shape of every card (a DrawingML preset geometry). Default roundRect."
+        },
+        "adjust": {
+          "$ref": "#/$defs/ShapeAdjust",
+          "description": "The adjust handles of the card's shape, fractions of each card's shorter side, so cards of different sizes get different corners. For the rounded box prefer radius. Not with radius in the same object.",
+          "examples": [{ "adj": 0.06 }]
+        },
+        "radius": {
+          "$ref": "#/$defs/SurfaceRadius",
+          "description": "The corner radius of every card in reference pixels at a 720-pixel short edge, the same on a tall card and a short one. Only for the rounded box (shape roundRect, the default); not with adjust, nor with another shape, in the same object. Default 8."
+        },
+        "fill": {
+          "$ref": "#/$defs/ShapeFill",
+          "description": "'none', a ColorRef, { gradient } or { pattern }. Default the scheme's card neutral, which follows the slide (lighter or darker than it). A hex color is drawn as written on every slide."
+        },
+        "stroke": {
+          "$ref": "#/$defs/Stroke",
+          "description": "The card's border, or 'none'. Default 1 px in the card's border neutral. An object merges with a farther level's object, and with that default, field by field: { \"width\": 2 } keeps the border's color."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "The fill's opacity (a:alpha). Default 1. Text colors and the contrast check read a translucent fill blended over the slide."
+        },
+        "shadow": {
+          "$ref": "#/$defs/SurfaceShadow",
+          "description": "The card's outer shadow, or 'none' (to turn off a farther level's shadow). Default none."
+        },
+        "padding": {
+          "$ref": "#/$defs/BoxPadding",
+          "description": "The room between the card's edges and its content: one number, or per side (a side left out keeps the inset of the level below, else the card's). Default the card's inset: 24 px at most, a sixteenth of the card's shorter side, at least 12 px. A padding written here is used as written on every card, a small one too; the type on the card shrinks to fit the room that is left."
+        },
+        "variant": {
+          "oneOf": [
+            { "$ref": "#/$defs/ColorVariantSlot" },
+            { "$ref": "#/$defs/ColorVariant" }
+          ],
+          "description": "The color variant the content on a card is drawn in, as a surface object's variant. The card keeps its fill (design.card's, else the card neutral): the variant does not change it, so a dark variant's light text on a light card is reported by opf/text-contrast; give the card a fill with it."
+        }
+      },
+      "examples": [
+        { "stroke": { "color": "accent1", "width": 2 }, "radius": 16, "shadow": "soft", "padding": 36 },
+        { "fill": "#FFFFFF", "stroke": "none", "radius": 12, "shadow": "soft" },
+        { "shadow": "none", "padding": { "top": 20, "bottom": 20 } }
+      ]
+    },
+    "SurfaceRadius": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 200,
+      "description": "A corner radius in reference pixels at a 720-pixel short edge (the unit of padding). A radius larger than half the surface's shorter side draws a pill. The engines draw it as the rounded box's corner (PPTX: roundRect with adj computed from each surface's size).",
+      "examples": [8, 16]
+    },
+    "SurfaceRadiusRule": {
+      "description": "radius sets the corner of the rounded box: an object that writes it writes no adjust, and no shape other than roundRect.",
+      "properties": { "adjust": false, "shape": { "const": "roundRect" } }
+    },
+    "SurfaceShadow": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "none",
+          "description": "No shadow, also where design.card gives a card one."
+        },
+        { "$ref": "#/$defs/Shadow" }
+      ],
+      "description": "A surface's or a card's outer shadow (Shadow), or 'none'."
     },
     "ShapePadding": {
       "anyOf": [
@@ -4984,7 +5073,7 @@
                   "$ref": "#/$defs/ColorTransform"
                 }
               ],
-              "description": "Run text color, in any of the five ColorRef forms: a hex string ('#RGB', '#RRGGBB', '#RRGGBBAA'), a color-scheme slot or role name resolved through the effective color scheme ('accent2', 'text'), a named color ('good', 'bad', 'neutral', 'highlight', 'muted'), a 'var:<id>' reference into the top-level variables map, or the lighter or darker object form ({ \"color\": \"accent1\", \"darken\": 0.25 }). Prefer names over hex so runs survive re-theming. A hex color always starts with '#': 'bad' is the named color, never #BBAADD. Any other string stays schema-valid so imported decks keep validating: validators warn and renderers fall back to the theme text color.",
+              "description": "Run text color, in any of the five ColorRef forms: a hex string ('#RGB', '#RRGGBB', '#RRGGBBAA'), a color-scheme slot or role name resolved through the effective color scheme ('accent2', 'text'), a named color ('positive', 'negative', 'neutral', 'highlight', 'muted'), a 'var:<id>' reference into the top-level variables map, or the lighter or darker object form ({ \"color\": \"accent1\", \"darken\": 0.25 }). Prefer names over hex so runs survive re-theming. A hex color always starts with '#'. Any other string stays schema-valid so imported decks keep validating: validators warn and renderers fall back to the theme text color.",
               "examples": [
                 "#0F172A",
                 "accent2",
@@ -5442,7 +5531,7 @@
       "examples": ["none", { "width": 2 }, { "color": "accent2", "width": 2, "dash": "dash" }]
     },
     "ReferenceLineStroke": {
-      "description": "The stroke of a chart reference line: its color, width and dash, or 'none' for no line. The dash takes the preset names a shape outline's Stroke.dash takes (a:prstDash); a custom dash array is not available on a chart line. Every part is optional and falls back to the chart's default.",
+      "description": "The stroke of a chart line (a reference line, error bars): its color, width and dash, or 'none' for no line. The dash takes the preset names a shape outline's Stroke.dash takes (a:prstDash); a custom dash array is not available on a chart line. Every part is optional and falls back to the default of the place the stroke is used (ChartReferenceLine.stroke, ChartErrorBars.stroke).",
       "anyOf": [
         { "const": "none", "description": "No line." },
         {
@@ -5451,23 +5540,7 @@
           "properties": {
             "color": { "$ref": "#/$defs/ColorRef", "description": "Line color: any ColorRef (eight-digit hex keeps its alpha)." },
             "width": { "type": "number", "minimum": 0, "maximum": 64, "description": "Line width in reference pixels at a 720-pixel short edge. 0 draws no line, the same as 'none'." },
-            "dash": { "type": "string", "enum": ["solid", "dot", "dash", "longDash", "dashDot", "longDashDot", "longDashDotDot", "sysDot", "sysDash", "sysDashDot", "sysDashDotDot"], "description": "DrawingML preset dash (a:prstDash), by the names Stroke.dash uses. Default dash." }
-          }
-        }
-      ],
-      "examples": ["none", { "width": 2 }, { "color": "accent2", "width": 2, "dash": "longDashDot" }]
-    },
-    "ReferenceLineStroke": {
-      "description": "The stroke of a chart reference line: its color, width and dash, or 'none' for no line. The dash takes the preset names a shape outline's Stroke.dash takes (a:prstDash); a custom dash array is not available on a chart line. Every part is optional and falls back to the chart's default.",
-      "anyOf": [
-        { "const": "none", "description": "No line." },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "color": { "$ref": "#/$defs/ColorRef", "description": "Line color: any ColorRef (eight-digit hex keeps its alpha)." },
-            "width": { "type": "number", "minimum": 0, "maximum": 64, "description": "Line width in reference pixels at a 720-pixel short edge. 0 draws no line, the same as 'none'." },
-            "dash": { "type": "string", "enum": ["solid", "dot", "dash", "longDash", "dashDot", "longDashDot", "longDashDotDot", "sysDot", "sysDash", "sysDashDot", "sysDashDotDot"], "description": "DrawingML preset dash (a:prstDash), by the names Stroke.dash uses. Default dash." }
+            "dash": { "type": "string", "enum": ["solid", "dot", "dash", "longDash", "dashDot", "longDashDot", "longDashDotDot", "sysDot", "sysDash", "sysDashDot", "sysDashDotDot"], "description": "DrawingML preset dash (a:prstDash), by the names Stroke.dash uses. Default: 'dash' on a reference line, 'solid' on error bars." }
           }
         }
       ],
@@ -5501,14 +5574,14 @@
     },
     "Chart": {
       "type": "object",
-      "description": "Chart content. The chart object keeps chart-specific fields together so slides and regions do not expose loose chart fields. OPF charts are `{ type, data }` where `data` is `{ columns, rows }`: the first column holds the category labels and every further column is one series. There are no `categories`, `series`, `labels` or `datasets` keys (the Chart.js and ECharts shape); write them as columns and rows. Example: `{ \"type\": \"column\", \"data\": { \"columns\": [\"Quarter\", \"Decks\"], \"rows\": [[\"Q1\", 3], [\"Q2\", 8], [\"Q3\", 21]] } }`.",
+      "description": "Chart content. The chart object keeps chart-specific fields together so slides and regions do not expose loose chart fields. OPF charts are `{ type, data }` where `data` is `{ columns, rows }`: the first column holds the category labels and every further column is one series. There are no `categories`, `series`, `labels` or `datasets` keys (the Chart.js and ECharts shape); write them as columns and rows. Example: `{ \"type\": \"column\", \"data\": { \"columns\": [\"Quarter\", \"Decks\"], \"rows\": [[\"Q1\", 3], [\"Q2\", 8], [\"Q3\", 21]] } }`. The engines choose the color of the chart's own text (axis labels and titles, the legend, data labels outside the marks) to read at 4.5:1 on every color the chart stands on; where no color does (a backdrop that runs from light to dark), they draw the one whose weakest contrast is highest and the validator reports it (opf/text-contrast; on a picture, opf/text-on-image). On a picture without a whole-frame overlay the text keeps the color chosen for the background color under the picture.",
       "additionalProperties": false,
       "required": ["type", "data"],
       "properties": {
         "type": {
           "type": "string",
-          "enum": ["100pct-stacked-area", "100pct-stacked-bar", "100pct-stacked-column", "area", "bar", "box-and-whisker", "bubble", "bullet", "column", "combo", "doughnut", "filled-radar", "funnel", "histogram", "line", "line-with-markers", "pareto", "pie", "radar", "radar-with-markers", "scatter", "scatter-lines", "scatter-lines-with-markers", "stacked-area", "stacked-bar", "stacked-column", "stacked-line", "stacked-line-with-markers", "stock", "sunburst", "treemap", "waterfall", "world"],
-          "description": "Chart type, an engine vocabulary validated directly (no catalog lookup): the chart types OPF supports natively in its preview and PPTX export, plus 'combo' (clustered columns with line series, see 'line' and 'secondaryAxis') and 'bullet' (one thin horizontal bar per category against its target tick, over the chart's bands; see 'mapping.target' and 'bands'); 'scatter-lines' and 'scatter-lines-with-markers' (an XY chart whose points are joined in row order, for a connected scatter or a step line) and 'bubble' (an XY chart whose points are bubbles sized by 'mapping.size'); 'stock' (open-high-low-close candlesticks: one period per row, its four value columns open, high, low and close in that order) and 'sunburst' (concentric rings of a hierarchy, innermost level at the center: the category column and the level columns after it, see 'mapping.levels', with one value column, as a treemap). Each engine maps a type to its own chart model; labels and picker groups are catalog display metadata.",
+          "enum": ["100pct-stacked-area", "100pct-stacked-bar", "100pct-stacked-column", "area", "bar", "box-and-whisker", "bubble", "bullet", "column", "combo", "doughnut", "filled-radar", "funnel", "histogram", "line", "line-with-markers", "pareto", "pie", "radar", "radar-with-markers", "scatter", "scatter-straight-lines", "scatter-straight-lines-with-markers", "stacked-area", "stacked-bar", "stacked-column", "stacked-line", "stacked-line-with-markers", "stock", "sunburst", "treemap", "waterfall", "world"],
+          "description": "Chart type, an engine vocabulary validated directly (no catalog lookup); each engine maps a type to its own chart model, and labels and picker groups are catalog display metadata. Category charts (column, bar, line, area and their stacked and 100% stacked forms, radar) draw one mark per category and series. Circular charts (pie, doughnut) draw one slice per category. XY charts plot each row at its X value (see 'mapping.x'): 'scatter' draws a marker at each point; 'scatter-straight-lines' joins the points with straight lines in row order and draws no markers, and 'scatter-straight-lines-with-markers' draws the same lines with a marker at each point; either draws a connected scatter, or, with two rows at each change sharing the X value, a step outline; 'bubble' draws each point as a bubble whose area is its size (see 'mapping.size'). 'combo' draws clustered columns with line series (see 'lineSeries' and 'secondaryAxis'). 'bullet' draws one thin bar per category against its target tick (see 'mapping.target' and 'bands'). 'stock' draws one open-high-low-close candlestick per row (see 'mapping.series'). The Office 2016 constructs (histogram, pareto, waterfall, funnel, treemap, sunburst, box-and-whisker, world) draw their own shapes (a sunburst's rings: see 'mapping.levels'). The per-type rules live with each key: 'mapping' and its keys say which columns a type reads, and each option says which types draw it and which warning every other type reports.",
           "examples": ["column", "bar", "line", "pie", "doughnut", "area", "scatter", "radar", "waterfall", "funnel", "treemap", "stacked-column", "combo"]
         },
         "data": {
@@ -5520,7 +5593,7 @@
         },
         "mapping": {
           "$ref": "#/$defs/ChartMapping",
-          "description": "Optional series mapping by column name: which column is the category, which is the X column of a scatter chart, and which columns are plotted, in order. Absent keeps the positional rule (first column the category, then the X column for scatter, every other column a series)."
+          "description": "Optional column mapping by name: which column is the category, which is the X column of an XY chart, which columns are plotted, in order, and the columns some types read besides their series (a bubble's size, a bullet's target, a stacked chart's offset, a sunburst's levels). Absent keeps the positional rule (first column the category, then the X column on an XY chart, every other column a series), with the defaults each key of ChartMapping states."
         },
         "lineSeries": {
           "type": "array",
@@ -5535,7 +5608,7 @@
           "items": { "type": "string" },
           "minItems": 1,
           "uniqueItems": true,
-          "description": "Combo charts only: line series, by column name, plotted against a secondary value axis at the end of the plot (the right; the left in a right-to-left deck, where the category axis runs from the right). That axis has its own scale, and its tick labels use the number format of the first secondary series' column (DataColumn.format), for example '0%' for a margin. Absent: every series shares the primary value axis at the start of the plot (the left; the right in a right-to-left deck). A name that is not a line series (see 'line') stays on the primary axis with a 'chart-mapping-adapted' warning; an unknown column is a 'chart-mapping-unknown-column' error. On any other chart type it is ignored with a 'chart-option-adapted' warning.",
+          "description": "Combo charts only: line series, by column name, plotted against a secondary value axis at the end of the plot (the right; the left in a right-to-left deck, where the category axis runs from the right). That axis has its own scale, and its tick labels use the number format of the first secondary series' column (DataColumn.format), for example '0%' for a margin. Absent: every series shares the primary value axis at the start of the plot (the left; the right in a right-to-left deck). A name that is not a line series (see 'lineSeries') stays on the primary axis with a 'chart-mapping-adapted' warning; an unknown column is a 'chart-mapping-unknown-column' error. On any other chart type it is ignored with a 'chart-option-adapted' warning.",
           "examples": [["Margin"]]
         },
         "referenceLines": {
@@ -5553,19 +5626,19 @@
         },
         "axisTitles": {
           "$ref": "#/$defs/ChartAxisTitles",
-          "description": "Optional axis titles. Absent keeps today's untitled axes. Supported on the chart types that have a category/value (or X/Y) axis pair (column, bar, line, area, scatter, and the histogram, pareto, waterfall and box-and-whisker constructs; the funnel construct takes a category title only; a combo chart also takes 'secondary' when it plots a series on the secondary axis); a title on a type without that axis (pie, doughnut, radar, treemap, world) is dropped with a 'chart-option-adapted' diagnostic by renderers and exporters."
+          "description": "Optional axis titles. Absent keeps today's untitled axes. Supported on the chart types that have a category/value (or X/Y) axis pair (column, bar, line, area, stock, the XY charts scatter, scatter-straight-lines, scatter-straight-lines-with-markers and bubble, and the histogram, pareto, waterfall and box-and-whisker constructs; the funnel construct takes a category title only; a combo chart also takes 'secondary' when it plots a series on the secondary axis); a title on a type without that axis (pie, doughnut, radar, treemap, sunburst, world) is dropped with a 'chart-option-adapted' warning by renderers and exporters."
         },
         "legend": {
           "type": "string",
           "enum": ["none", "top", "bottom", "left", "right"],
-          "description": "Optional legend position. 'none' hides the legend. Absent leaves it to the engines: a line chart of two to four series names its series at the line ends and a pie or one-series doughnut names its slices, with no legend; a column, bar, area or combo chart of two to four series shows its legend in the header row above the plot; other multi-series charts and pie and doughnut charts take a legend at the physical right; a single-series chart takes none. A named position shows the legend there even for a single-series chart; 'left' and 'right' are physical sides in every language. Of the Office 2016 constructs only box-and-whisker takes a legend; histogram, pareto, waterfall, funnel, treemap and world drop the option with a 'chart-option-adapted' diagnostic."
+          "description": "Optional legend position. 'none' hides the legend. Absent leaves it to the engines: a line chart of two to four series names its series at the line ends and a pie or one-series doughnut names its slices, with no legend; a column, bar, area or combo chart of two to four series shows its legend in the header row above the plot; other multi-series charts and pie and doughnut charts take a legend at the physical right; a single-series chart takes none. A named position shows the legend there even for a single-series chart; 'left' and 'right' are physical sides in every language. A stock chart takes a named position but shows no legend by default. Of the Office 2016 constructs only box-and-whisker takes a legend; histogram, pareto, waterfall, funnel, treemap, sunburst and world drop the option with a 'chart-option-adapted' warning."
         },
         "dataLabels": {
           "oneOf": [
             { "type": "boolean" },
             { "$ref": "#/$defs/ChartDataLabels" }
           ],
-          "description": "Optional data labels. true shows value labels at each type's default position and false shows none. Absent leaves it to the engines: no labels, except on a small chart, which labels its values in place of its value axis, the direct labels of line, pie and doughnut charts, and the labels the funnel and treemap constructs draw by default. Use the object form for the label content, position and separator."
+          "description": "Optional data labels. true shows value labels on every mark at each type's default position and false shows none. Absent leaves it to the engines: no labels, except on a small chart, which labels its values in place of its value axis, the direct labels of line, pie and doughnut charts, and the labels the funnel, treemap and sunburst constructs draw by default. Use the object form for the label content, position and separator, and for labels on the highlighted marks only ('marks')."
         },
         "alt": {
           "type": "string",
@@ -5577,33 +5650,33 @@
           "items": { "$ref": "#/$defs/ColorRef" },
           "minItems": 1,
           "maxItems": 24,
-          "description": "Optional series colors, by position: entry i replaces palette color i, the color of series i (the i-th plotted value column), of slice or category i on a pie, doughnut, treemap or funnel chart, and of the i-th color a histogram, pareto, waterfall or box-and-whisker chart draws with. An entry is any ColorRef: a hex color, a color-scheme slot or role ('accent3', 'secondary') or a 'var:<id>' color variable; a scheme name keeps following the deck if its scheme changes, and is written to PowerPoint as a theme color. Positions past the last entry keep the deck palette (accent1 to accent6, then their tints), except on a funnel, which draws in one color. On a funnel with two or more entries, bar i takes entry i and the bars past the last entry take the first; with one entry, every bar takes it. An authored color is drawn as written, whatever its contrast (see 'colorContrast'). The palette colors of the positions it does not list keep 3:1. 'chart.highlight' wins over it: highlighted marks take the highlight color and the rest the muted color. A color that cannot be resolved falls back to the palette color for its position (opf/chart-color-unresolved). Alpha is kept: a color with alpha 00 ('#FFFFFF00') draws an invisible series (an offset series of a stacked chart, for example). Absent keeps the deck palette exactly.",
+          "description": "Optional series colors, by position: entry i replaces palette color i, the color of series i (the i-th plotted value column), of slice or category i on a pie, doughnut, treemap or funnel chart, of top-level branch i on a sunburst chart, and of the i-th color a histogram, pareto, waterfall or box-and-whisker chart draws with. An entry is any ColorRef: a hex color, a color-scheme slot or role ('accent3', 'secondary') or a 'var:<id>' color variable; a scheme name keeps following the deck if its scheme changes, and is written to PowerPoint as a theme color. Positions past the last entry keep the deck palette (accent1 to accent6, then their tints), except on a funnel, which draws in one color. On a funnel with two or more entries, bar i takes entry i and the bars past the last entry take the first; with one entry, every bar takes it. An authored color is drawn as written, whatever its contrast (see 'colorContrast'). The palette colors of the positions it does not list keep 3:1. 'chart.highlight' wins over it: highlighted marks take the highlight color and the rest the muted color. A color that cannot be resolved falls back to the palette color for its position (opf/chart-color-unresolved). Alpha is kept: a color with alpha 00 ('#FFFFFF00') draws an invisible series (an offset series of a stacked chart, for example). Absent keeps the deck palette exactly.",
           "examples": [["accent3", "#7B241C"], ["#E3AFA7", "#E3AFA7", "#E3AFA7", "accent2"]]
         },
         "colorBy": {
           "type": "string",
           "enum": ["series", "category"],
-          "description": "What one color stands for. 'series' (the default for every type that has series): each series takes one color, every mark of it alike. 'category': a column or bar chart of one series colors each category's bar with its own color, entry i of 'colors' (then the deck palette) for category i, as a pie colors its slices. Supported on the column and bar types (not stacked) with one plotted series; on any other type it is ignored with a 'chart-option-adapted' warning, and on a chart with more series the series keep one color each, with the same warning. 'highlight' wins over it: with a highlight, the highlighted marks take the highlight color and the rest the muted color (a 'chart-option-adapted' warning). Pie, doughnut, funnel and treemap charts always color by category; 'series' on them is ignored with a 'chart-option-adapted' warning.",
+          "description": "What one color stands for. 'series' (the default for every type that has series): each series takes one color, every mark of it alike. 'category': a column or bar chart of one series colors each category's bar with its own color, entry i of 'colors' (then the deck palette) for category i, as a pie colors its slices. Supported on the column and bar types (not stacked) with one plotted series; on any other type it is ignored with a 'chart-option-adapted' warning, and on a chart with more series the series keep one color each, with the same warning. 'highlight' wins over it: with a highlight, the highlighted marks take the highlight color and the rest the muted color (a 'chart-option-adapted' warning). Pie, doughnut, funnel, treemap and sunburst charts always color by category; 'series' on them is ignored with a 'chart-option-adapted' warning.",
           "examples": ["category"]
         },
         "colorContrast": {
           "type": "string",
           "enum": ["as-written", "adjust"],
           "default": "as-written",
-          "description": "What the engines do with an authored color ('colors', 'highlight.color') that has under 3:1 contrast against what the chart stands on: the card it sits in, else the slide background under it. 'as-written' (the default): draw it as written; the validator warns (opf/chart-color-contrast). 'adjust': draw it lighter or darker, to at least 3:1 against the card, else the slide's background color (on a gradient, the one color the slide's variant or scheme names), and apart from the other series; the validator reports the written color only where the chart stands on more than one color (a gradient, or a back-layer shape under it), where that one shade may stay under 3:1 in places. A color with alpha and 'highlight.mutedColor' are never adjusted. The colors the engines pick (the deck palette, the default highlight) always keep 3:1.",
+          "description": "What the engines do with an authored color ('colors', 'highlight.color') that has under 3:1 contrast against what the chart stands on: the card it sits in, else its block, group or region surface, else the slide background. 'as-written' (the default): draw it as written; the validator reports it as info (opf/chart-color-contrast). 'adjust': draw it lighter or darker until it has at least 3:1 against every color the chart stands on: one color on a card or a solid background (there also apart from the other series), each gradient stop, both pattern colors, a translucent fill over what is behind it, a whole-frame overlay over white and over black (the limits of any picture under it). The shade is the nearest one that reaches 3:1 on all of them; where none does (a backdrop that runs from light to dark), or where the shades would draw two series closer together than they were written, the chart's colors are drawn as written, so the series stay apart. On a picture without a whole-frame overlay the color is drawn as written. Under 'adjust' the validator measures the drawn color and reports it only where it is still under 3:1 somewhere. In both modes a chart on a picture that cannot be measured is reported once. A color with alpha and 'highlight.mutedColor' are never adjusted. The colors the engines pick (the deck palette, the default highlight) keep 3:1 against the color the chart is drawn on.",
           "examples": ["adjust"]
         },
         "highlight": {
           "$ref": "#/$defs/ChartHighlight",
-          "description": "Optional emphasis: the series and/or categories that carry the message. The engines draw the highlighted marks in the deck's primary (accent) color and every other mark in a muted neutral derived from the theme (a light gray on a light chart panel, a dim gray on a dark one), unless 'color' and 'mutedColor' name them. A mark is highlighted when its series OR its category is named. Absent keeps today's colors exactly. Supported on column, bar and line charts (series and categories; on a line a category highlight marks that category's points), pie and doughnut charts (categories, one per slice), scatter, scatter-lines and bubble charts (series and categories; a category is a point's row), stock charts (categories: the highlighted periods keep their up or down color and the others take the muted color; the PowerPoint export cannot color single up or down bars and keeps their up and down colors with a 'chart-option-adapted' warning), sunburst charts (categories: a branch or leaf label at any level; the named segments and everything below them take the highlight color, the rest the muted color), and area and radar charts (series); the histogram, pareto, waterfall, funnel, treemap, box-and-whisker, world and combo constructs drop the option with a 'chart-option-adapted' diagnostic, as does a part the type cannot highlight. A name that matches no column or row label is a 'chart-highlight-unknown-name' error."
+          "description": "Optional emphasis: the series and/or categories that carry the message. The engines draw the highlighted marks in the deck's primary (accent) color and every other mark in a muted neutral derived from the theme (a light gray on a light chart panel, a dim gray on a dark one), unless 'color' and 'mutedColor' name them. A mark is highlighted when its series OR its category is named. Absent keeps today's colors exactly. Supported on column, bar and line charts (series and categories; on a line a category highlight marks that category's points), pie and doughnut charts (categories, one per slice), the XY charts scatter, scatter-straight-lines, scatter-straight-lines-with-markers and bubble (series and categories; a category is a point's row), sunburst charts (categories: a branch or leaf label at any level; the named segments and everything below them take the highlight color, the rest the muted color), and area and radar charts (series). The histogram, pareto, waterfall, funnel, treemap, box-and-whisker, world, combo and stock types drop the option with a 'chart-option-adapted' warning (a stock chart's up and down bars have one color each in PowerPoint, so neither engine mutes its periods), as does a part the type cannot highlight. A name that matches no column or row label is a 'chart-highlight-unknown-name' error. To label only the highlighted marks, see dataLabels.marks."
         },
         "errorBars": {
           "type": "array",
           "items": { "$ref": "#/$defs/ChartErrorBars" },
           "minItems": 1,
           "maxItems": 8,
-          "description": "Optional error bars: a line from each point of a series to an amount above and below it (or, on an XY chart, to its left and right), drawn under the series' marks. Use them for a margin of error or a range, and, with { \"direction\": \"x\", \"plus\": 0, \"minus\": { \"percent\": 100 }, \"endCap\": false } on a scatter chart, for the stick of a lollipop (dot plot) that runs from each point to zero. Supported on the column, bar, line, line-with-markers, scatter, scatter-lines, scatter-lines-with-markers and bubble types; on any other type the list is ignored with a 'chart-option-adapted' warning. One entry per series and direction: a second entry for the same series and direction is ignored with a 'chart-mapping-adapted' warning. The PowerPoint export writes native error bars (c:errBars), which stay editable there.",
-          "examples": [[{ "plus": { "column": "Margin" } }], [{ "direction": "x", "plus": 0, "minus": { "percent": 100 }, "endCap": false }]]
+          "description": "Optional error bars: a line from each point of a series to an amount above and below it (or, along an XY chart's X axis, to its left and right), drawn under the series' marks. Use them for a margin of error or a range, and, with { \"axis\": \"x\", \"plus\": 0, \"minus\": { \"percent\": 100 }, \"endCap\": false } on a scatter chart, for the stick of a lollipop (dot plot) that runs from each point to zero. Supported on the column, bar, line, line-with-markers, scatter, scatter-straight-lines, scatter-straight-lines-with-markers and bubble types; on any other type the list is ignored with a 'chart-option-adapted' warning. One entry per series and axis: a second entry for the same series and axis is ignored with a 'chart-option-adapted' warning. The PowerPoint export writes native error bars (c:errBars), which stay editable there.",
+          "examples": [[{ "plus": { "column": "Margin" } }], [{ "axis": "x", "plus": 0, "minus": { "percent": 100 }, "endCap": false }]]
         }
       }
     },
@@ -5611,57 +5684,49 @@
       "type": "object",
       "additionalProperties": false,
       "anyOf": [{ "required": ["plus"] }, { "required": ["minus"] }],
-      "description": "The error bars of one series: how far each bar reaches on its plus side (up, or right on an XY chart's X direction) and its minus side, and how it is drawn. At least one of 'plus' and 'minus' is given; an absent 'minus' is the same as 'plus', so { \"plus\": 2 } draws two units either way. To draw one side only, set the other to 0.",
+      "description": "The error bars of one series: how far each bar reaches on its plus side (up, or right along an XY chart's X axis) and its minus side, and how it is drawn. At least one of 'plus' and 'minus' is given, and an absent side takes the other side's amount: { \"plus\": 2 } and { \"minus\": 2 } both draw two units either way. A one-sided bar sets the other side to 0, always explicitly: { \"plus\": 2, \"minus\": 0 }. A 0 with the other side absent draws nothing: { \"plus\": 0 } alone takes 0 for the minus side too.",
       "properties": {
         "series": {
           "type": "string",
           "description": "The plotted series (value column, by name) the bars belong to. Default: the first plotted series. A name that is not a column is a 'chart-mapping-unknown-column' error; a column that is not plotted as a series draws no bars and is a 'chart-mapping-adapted' warning.",
           "examples": ["Score"]
         },
-        "direction": {
+        "axis": {
           "type": "string",
-          "enum": ["y", "x"],
-          "default": "y",
-          "description": "'y': the bars run along the value axis (up and down on a column or line chart, left and right on a bar chart, up and down on an XY chart). 'x': on an XY chart (scatter, scatter-lines, scatter-lines-with-markers, bubble), the bars run along the X axis, right (plus) and left (minus) of each point; on any other type it is drawn as 'y' with a 'chart-option-adapted' warning."
+          "enum": ["value", "x"],
+          "default": "value",
+          "description": "The axis the bars run along. 'value' (the default): the value axis (up and down on a column, line or XY chart, left and right on a bar chart). 'x': on an XY chart (scatter, scatter-straight-lines, scatter-straight-lines-with-markers, bubble), the X axis, right (plus) and left (minus) of each point; on any other type the bars run along the value axis with a 'chart-option-adapted' warning."
         },
         "plus": {
           "$ref": "#/$defs/ChartErrorAmount",
-          "description": "How far each bar reaches on the plus side. Absent: no plus bar (0)."
+          "description": "How far each bar reaches on the plus side. Absent: the 'minus' amount (symmetric bars). 0 draws no plus side. A column that does not exist is a 'chart-mapping-unknown-column' error, and one that is the category or X column draws no bar on that side ('chart-mapping-adapted'); an empty cell draws no bar in its row, and a non-numeric one does the same with a 'chart-value-not-numeric' warning."
         },
         "minus": {
           "$ref": "#/$defs/ChartErrorAmount",
-          "description": "How far each bar reaches on the minus side. Absent: the same amount as 'plus'."
+          "description": "How far each bar reaches on the minus side. Absent: the 'plus' amount (symmetric bars). 0 draws no minus side. A column that does not exist is a 'chart-mapping-unknown-column' error, and one that is the category or X column draws no bar on that side ('chart-mapping-adapted'); an empty cell draws no bar in its row, and a non-numeric one does the same with a 'chart-value-not-numeric' warning."
         },
         "endCap": {
           "type": "boolean",
           "default": true,
-          "description": "True draws a short cap across each end of a bar (the classic error bar); false draws the bare line (a lollipop's stick)."
+          "description": "True draws a short cap across each end of a bar (the classic error bar); false draws the bare line (a lollipop's stick). Both engines draw either, so it is never adapted (no warning)."
         },
-        "color": {
-          "$ref": "#/$defs/ColorRef",
-          "description": "The color of the bars. Absent: the chart's muted gray (on a light chart, the text color at 33.5% lightness, written to PowerPoint as the theme's text color with that lightness, so a theme change recolors it), or the highlight color when 'chart.highlight' names the series, or 'highlight.mutedColor' when the chart's highlight sets one.",
-          "examples": ["accent2", "#8C8C8C"]
-        },
-        "width": {
-          "type": "number",
-          "exclusiveMinimum": 0,
-          "maximum": 20,
-          "default": 1.5,
-          "description": "The line width of the bars, in points.",
-          "examples": [2.5]
+        "stroke": {
+          "$ref": "#/$defs/ReferenceLineStroke",
+          "description": "The line of the bars: its color, its width in reference pixels at a 720-pixel short edge (the unit of every chart line width; the PowerPoint export converts it to EMU at the slide's scale, as it does a reference line's) and its dash, or 'none' to draw no bars. Defaults: the color is the chart's muted gray (on a light chart, the text color at 33.5% lightness, written to PowerPoint as the theme's text color with that lightness, so a theme change recolors it), the highlight color when 'chart.highlight' names the series, or 'highlight.mutedColor' when the chart's highlight sets one, and a color that cannot be resolved draws that default too; the width is 2 (1.5 points); the dash is 'solid'. Both engines draw every stroke, so it is never adapted (no warning).",
+          "examples": [{ "width": 3 }, { "color": "accent2", "width": 2, "dash": "dot" }]
         }
       },
-      "examples": [{ "plus": { "column": "Margin" }, "width": 2.5 }, { "series": "Share", "direction": "x", "plus": 0, "minus": { "percent": 100 }, "endCap": false }]
+      "examples": [{ "plus": { "column": "Margin" }, "stroke": { "width": 3 } }, { "plus": 4, "minus": 0 }, { "series": "Share", "axis": "x", "plus": 0, "minus": { "percent": 100 }, "endCap": false }]
     },
     "ChartErrorAmount": {
-      "description": "How far an error bar reaches from its point: a fixed amount in the axis' units, a percent of each point's value (of its X value for a bar in the X direction), or each row's amount from a data column. The column named in { \"column\": ... } is not plotted as a series (it is left out of the default series; naming it in 'mapping.series' drops it there with a 'chart-mapping-adapted' warning). A name that is not a column is a 'chart-mapping-unknown-column' error; a cell that is not a number draws no bar on that side in its row.",
+      "description": "How far an error bar reaches from its point: a fixed amount in the axis' units, a percent of each point's value (10 is ten percent; of its X value for a bar along the X axis), or each row's amount from a data column. The column named in { \"column\": ... } is not plotted as a series (it is left out of the default series; naming it in 'mapping.series' drops it there with a 'chart-mapping-adapted' warning). A name that is not a column is a 'chart-mapping-unknown-column' error; a cell that is not a number draws no bar on that side in its row.",
       "oneOf": [
         { "type": "number", "minimum": 0, "description": "A fixed amount, in the units of the axis the bar runs along." },
         {
           "type": "object",
           "additionalProperties": false,
           "required": ["percent"],
-          "properties": { "percent": { "type": "number", "minimum": 0, "description": "A percent of each point's value (100 reaches zero)." } }
+          "properties": { "percent": { "type": "number", "minimum": 0, "description": "A percent of each point's value (of its X value for a bar along the X axis), written as a percent number: 10 is ten percent (not 0.1). On the minus side 100 reaches zero; the plus side may exceed 100." } }
         },
         {
           "type": "object",
@@ -5698,7 +5763,7 @@
       "type": "object",
       "additionalProperties": false,
       "anyOf": [{ "required": ["series"] }, { "required": ["categories"] }],
-      "description": "Which series and categories a chart emphasizes, and optionally in which colors. Present, it is the only source of emphasis: engines then derive none from the slide's texts. Empty lists (for example { \"categories\": [] }) highlight nothing, which switches derived emphasis off as table.highlight { \"rows\": [] } does. Names are matched exactly: series by data column name (after any 'fields' selection; a series is a plotted value column), categories by row label (the first column, or mapping.category), as text. A category label shared by several rows highlights each of them.",
+      "description": "Which series and categories a chart emphasizes, and optionally in which colors. Present, it is the only source of emphasis: engines then derive none from the slide's texts. Empty lists (for example { \"categories\": [] }) highlight nothing, which switches derived emphasis off as table.highlight { \"rows\": [] } does. Names are matched exactly: series by data column name (after any 'fields' selection; a series is a plotted value column), categories by row label (the first column, or mapping.category; on a sunburst also the level cells), as text. A category label shared by several rows highlights each of them. Which chart types take which part is listed on Chart.highlight; dataLabels.marks labels only the highlighted marks.",
       "properties": {
         "series": {
           "type": "array",
@@ -5711,7 +5776,7 @@
           "type": "array",
           "items": { "type": "string" },
           "uniqueItems": true,
-          "description": "Categories (row labels) to highlight: the marks of each named category (a column or bar of every series, a line's points, a scatter point or bubble, a pie or doughnut slice). A label no row has is a 'chart-highlight-unknown-name' error.",
+          "description": "Categories (row labels) to highlight: the marks of each named category (a column or bar of every series, a line's points, an XY chart's point or bubble, a pie or doughnut slice, and on a sunburst a segment at any ring, with everything outside it). A label no row has (on a sunburst, no category or level cell) is a 'chart-highlight-unknown-name' error; a category the chart type cannot highlight is dropped with a 'chart-option-adapted' warning.",
           "examples": [["Q3"]]
         },
         "color": {
@@ -5721,13 +5786,8 @@
         },
         "mutedColor": {
           "$ref": "#/$defs/ColorRef",
-          "description": "The color of every mark that is not highlighted, drawn as written, alpha included; under 1.6:1 against what the chart stands on, the validator warns (opf/chart-color-contrast). Absent, or a value that cannot be resolved (opf/chart-color-unresolved): the color scheme's own 'muted' named color when it sets one, drawn as written, else a neutral the engines mix from the background and the text color (at least 1.6:1 against what the chart stands on).",
+          "description": "The color of every mark that is not highlighted, drawn as written, alpha included; under 1.6:1 against what the chart stands on, the validator reports it as info (opf/chart-color-contrast). Absent, or a value that cannot be resolved (opf/chart-color-unresolved): the color scheme's own 'muted' named color when it sets one, drawn as written, else a neutral the engines mix from the background and the text color (at least 1.6:1 against what the chart stands on).",
           "examples": ["#C4C0BC", "light2"]
-        },
-        "labels": {
-          "type": "boolean",
-          "description": "Scatter, scatter-lines and bubble charts: true labels the highlighted marks, and only those, in the highlight color, as a chart that names the points its story is about. 'dataLabels' still sets the content, position and separator; with no 'dataLabels' a label shows the category (a bubble's or connected point's name, a plain scatter's X value) at the type's default position. On other chart types it is ignored with a 'chart-option-adapted' warning. Default: false.",
-          "examples": [true]
         }
       },
       "examples": [{ "series": ["Revenue"] }, { "categories": ["Q3"] }, { "categories": ["2026"], "color": "accent2", "mutedColor": "#C4C0BC" }]
@@ -5736,23 +5796,31 @@
       "type": "object",
       "additionalProperties": false,
       "description": "Data label settings. A label shows the selected content parts in the fixed order category, value, percent, joined by the separator.",
+      "examples": [{ "content": ["category"], "marks": "highlighted" }],
       "properties": {
         "content": {
           "type": "array",
           "items": { "type": "string", "enum": ["value", "percent", "category"] },
           "minItems": 1,
           "uniqueItems": true,
-          "description": "Which parts a label shows. Defaults to ['value']. 'percent' is the share of the total and exists only on pie and doughnut charts; 'category' shows the category name (the X value on a scatter chart). A part a chart type cannot show is dropped with a 'chart-option-adapted' diagnostic."
+          "description": "Which parts a label shows. Defaults to ['value']. 'percent' is the share of the total and exists only on pie and doughnut charts. 'category' is the row's category: its name on most types; the X value on a plain scatter chart; the point's name (the category column) on bubble, scatter-straight-lines and scatter-straight-lines-with-markers charts. A part a chart type cannot show is dropped with a 'chart-option-adapted' warning."
         },
         "position": {
           "type": "string",
           "enum": ["auto", "center", "inside-end", "inside-base", "outside-end", "above", "below", "left", "right"],
-          "description": "Where a label sits relative to its mark. 'auto' (the default) is the type's default: outside-end for clustered columns and bars, pie slices and the histogram, pareto and waterfall constructs; center for stacked columns and bars; above for line and scatter points. Clustered columns and bars and the histogram, pareto and waterfall constructs take center, inside-end, inside-base and outside-end; stacked columns and bars take center, inside-end and inside-base; pie takes center, inside-end and outside-end; line and scatter points take above, below, left, right and center. Area, doughnut and radar charts and the funnel and treemap constructs take only 'auto' (the box-and-whisker and world constructs have no data labels). A combo chart places the labels of its column series like clustered columns and those of its line series like line points; a position only one part takes applies to that part, and the other part keeps its default (outside-end, above). An unsupported position falls back to 'auto' with a 'chart-option-adapted' diagnostic."
+          "description": "Where a label sits relative to its mark. 'auto' (the default) is the type's default: outside-end for clustered columns and bars, pie slices and the histogram, pareto and waterfall constructs; center for stacked columns and bars; above for line points and the points of the XY charts (scatter, scatter-straight-lines, scatter-straight-lines-with-markers, bubble). Clustered columns and bars and the histogram, pareto and waterfall constructs take center, inside-end, inside-base and outside-end; stacked columns and bars take center, inside-end and inside-base; pie takes center, inside-end and outside-end; line and XY points take above, below, left, right and center. Area, doughnut and radar charts and the funnel, treemap and sunburst constructs take only 'auto' (stock charts and the box-and-whisker and world constructs have no data labels). A combo chart places the labels of its column series like clustered columns and those of its line series like line points; a position only one part takes applies to that part, and the other part keeps its default (outside-end, above). An unsupported position falls back to 'auto' with a 'chart-option-adapted' warning."
         },
         "separator": {
           "type": "string",
           "description": "Text between the parts of a label that shows more than one. Defaults to ', '.",
           "examples": [", ", "; "]
+        },
+        "marks": {
+          "type": "string",
+          "enum": ["all", "highlighted"],
+          "default": "all",
+          "description": "Which marks carry a label. 'all' (the default): every mark that has a value. 'highlighted': only the marks the chart's 'highlight' names (by series or by category), with this object's content, position and separator. The content default stays ['value']: to name the points instead, set 'content' to ['category']. On bubble, scatter-straight-lines and scatter-straight-lines-with-markers charts a highlighted mark's label is drawn in the highlight color. Supported on the XY charts (scatter, scatter-straight-lines, scatter-straight-lines-with-markers, bubble). On any other chart type, and on a chart whose 'highlight' is absent or names no series or category, every mark is labeled, with a 'chart-option-adapted' warning. dataLabels true is the same as { \"marks\": \"all\" }, and dataLabels false draws no labels.",
+          "examples": ["highlighted"]
         }
       }
     },
@@ -6278,7 +6346,7 @@
     "ChartMapping": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Series mapping by column name (after any 'fields' selection). Mapping only selects and orders columns; a chart type that plots one series (treemap, funnel, waterfall and the like) still plots the first and names the others in a 'chart-series-dropped' warning, and a pie or doughnut of several series draws nested rings. An unknown name is a 'chart-mapping-unknown-column' error; a series that repeats the category or X column, and an X column on a chart type without an X axis, are dropped with a 'chart-mapping-adapted' warning.",
+      "description": "Column mapping by name (after any 'fields' selection). Mapping selects and orders the plotted columns and names the columns a type reads besides them ('size', 'target', 'offset', 'levels'); each key states its default. A chart type that plots one series (treemap, funnel, waterfall and the like) still plots the first and names the others in a 'chart-series-dropped' warning, and a pie or doughnut of several series draws nested rings. An unknown name is a 'chart-mapping-unknown-column' error; a series that repeats the category or X column, and an X column on a chart type without an X axis, are dropped with a 'chart-mapping-adapted' warning.",
       "properties": {
         "category": {
           "type": "string",
@@ -6287,14 +6355,14 @@
         },
         "x": {
           "type": "string",
-          "description": "The X column of an XY (scatter) chart. Default: the second column (the first, when the category is the second column), and only when there are three or more columns: with two, the second column is the one series, plotted against row numbers. An X that leaves no series is plotted as the series with a 'chart-mapping-adapted' warning.",
+          "description": "The X column of an XY chart (scatter, scatter-straight-lines, scatter-straight-lines-with-markers, bubble). Default: the second column (the first, when the category is the second column), and only when there are three or more columns: with two, the second column is the one series, plotted against row numbers. An X that leaves no series is plotted as the series with a 'chart-mapping-adapted' warning; an X on a chart type without an X axis is ignored with the same warning.",
           "examples": ["Spend"]
         },
         "series": {
           "type": "array",
           "items": { "type": "string" },
           "minItems": 1,
-          "description": "The plotted columns, in order. Default: every column that is not the category or the X column (or, on a bullet chart, the target column; on a bubble chart, the size column; on a stacked chart, the offset column), nor the amount column of an error bar.",
+          "description": "The plotted columns, in order. Default: every column that is not the category or the X column, nor a column another key takes: a bullet's target, a bubble's size (see 'size': its default applies only when 'series' is absent), a stacked chart's offset, a sunburst's levels, or the amount column of an error bar. On a stock chart the plotted columns are positional: the first four are open, high, low and close, in that order, whatever their names; fewer than four is a 'chart-stock-series' error and more are not plotted ('chart-series-dropped'). A name that is the category, X, target, size, offset, a level or an amount column, or that is listed twice, is dropped with a 'chart-mapping-adapted' warning.",
           "examples": [["Revenue", "Costs"]]
         },
         "target": {
@@ -6304,7 +6372,7 @@
         },
         "size": {
           "type": "string",
-          "description": "Bubble charts: the column that holds each point's size, drawn as the bubble's area. Default: the last column when the chart has four or more columns (point name, X, Y and size); with fewer, every bubble is drawn at one size. An unknown name is a 'chart-mapping-unknown-column' error. On other chart types it is ignored with a 'chart-mapping-adapted' warning.",
+          "description": "Bubble charts: the column that holds each point's size, drawn as the bubble's area; it is never plotted as a series. Default: the last column, when the data has four or more columns and neither 'size' nor 'series' is given (point name, X, the Y series, then the size). Caution: data of two Y series and no size column (point name, X, Y1, Y2) therefore sizes the bubbles by Y2 with no warning, as it cannot be told from (point name, X, Y, size); list both Y columns in 'series' to plot them. In every other case no column sizes the bubbles and every bubble is drawn at one size with a 'chart-mapping-adapted' warning: three columns (PowerPoint's X, Y and size layout reads here as point name, X and Y; put a point name column first, or name the size), 'series' given without 'size', or a size column that is also the category or X column. A size that is zero or negative draws no bubble and no label in that row, in the preview and in PowerPoint, and a cell that is not a number does the same with a 'chart-value-not-numeric' warning. An unknown name is a 'chart-mapping-unknown-column' error; on other chart types 'size' is ignored with a 'chart-mapping-adapted' warning.",
           "examples": ["Population"]
         },
         "offset": {
@@ -6317,11 +6385,11 @@
           "items": { "type": "string" },
           "minItems": 1,
           "uniqueItems": true,
-          "description": "Sunburst charts: the hierarchy columns below the category column, in order from the inner rings outwards. The category column is the innermost ring and each level one ring further out; a row whose cell is empty at a level ends its branch at the ring before. Default: the columns that directly follow the category column and hold text (a declared 'text' column, or one whose filled cells are all text that is not a number). The levels are not series: the value column is the first remaining column that is not all text (or the first of 'series'), and the inferred levels never take the last column. An unknown name is a 'chart-mapping-unknown-column' error. On other chart types it is ignored with a 'chart-mapping-adapted' warning.",
+          "description": "Sunburst charts only (a treemap has no levels): the hierarchy columns below the category column, in order from the inner rings outwards. The category column is the innermost ring and each level one ring further out; a row whose cell is empty at a level ends its branch at the ring before. Default: the columns that directly follow the category column and hold text (a declared 'text' column, or one whose filled cells are all text that is not a number). The levels are not series: the value column is the first remaining column that is not all text (or the first of 'series'), and the inferred levels never take the last column. An unknown name is a 'chart-mapping-unknown-column' error; a level that is the category column or is listed twice is a 'chart-mapping-adapted' warning; on other chart types, the treemap among them, 'levels' is ignored with a 'chart-mapping-adapted' warning.",
           "examples": [["Product line"]]
         }
       },
-      "examples": [{ "category": "Quarter", "series": ["Costs", "Revenue"] }, { "category": "Region", "x": "Spend", "series": ["Revenue"] }]
+      "examples": [{ "category": "Quarter", "series": ["Costs", "Revenue"] }, { "category": "Region", "x": "Spend", "series": ["Revenue"] }, { "category": "Product line", "x": "Markdown", "series": ["Margin"], "size": "Sales" }]
     },
     "ChartDataCell": {
       "oneOf": [

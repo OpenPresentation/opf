@@ -19,14 +19,14 @@ type Rec = Record<string, any>;
 const rec = (value: unknown): Rec => (value && typeof value === 'object' && !Array.isArray(value) ? (value as Rec) : {});
 
 /**
- * A named color (good, bad, neutral, highlight, muted) that the effective color scheme sets to a value it cannot take: another named color,
+ * A named color (positive, negative, neutral, highlight, muted) that the effective color scheme sets to a value it cannot take: another named color,
  * a `var:` reference or any other string that is not a hex color, a slot or a role. The schema refuses such a value in a document; a
  * record can still carry one (`validate` reports it as `opf/catalog-record`). Engines draw the name's default and report this warning.
  */
 export interface NamedColorIgnoredDiagnostic {
   code: 'named-color-ignored';
   severity: 'warning';
-  /** Where the value is written, dotted: `design.colorScheme.good` for an inline scheme, else the color-scheme reference (`design.colorScheme`). */
+  /** Where the value is written, dotted: `design.colorScheme.positive` for an inline scheme, else the color-scheme reference (`design.colorScheme`). */
   path: string;
   /** The named color. */
   name: NamedColor;

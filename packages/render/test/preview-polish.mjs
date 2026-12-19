@@ -83,7 +83,7 @@ for (const [trend, geometry] of [['up', 'upArrow'], ['down', 'downArrow'], ['fla
     // RR-96: a flat trend takes the deck's scheme-derived neutral (core roles.neutrals.trendNeutral) like the export.
     const resolved = resolvePresentation(metricDeck({value: 1, label: 'x', trend}, design)).slides[0].design;
     const neutral = resolved.roles.neutrals.trendNeutral.hex;
-    // Named colors review: a scheme that sets good, bad or neutral itself (cool-horizon does) draws the sentiment in it.
+    // Named colors review: a scheme that sets positive, negative or neutral itself (cool-horizon does) draws the sentiment in it.
     const scheme = resolved.colorScheme ?? {};
     const own = metricSentimentColors(scheme, name => (String(scheme[name]).startsWith('#') ? scheme[name] : scheme[scheme[name]]));
     assert.equal(found[0].fill, metricTrendColor(trend, {background: backdrop, neutral, ...own}));

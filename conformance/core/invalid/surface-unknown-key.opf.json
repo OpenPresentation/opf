@@ -6,7 +6,7 @@
         {
           "surface": {
             "fill": "light2",
-            "radius": 12
+            "cornerRadius": 12
           },
           "text": "A rounder card"
         }

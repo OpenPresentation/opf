@@ -13,7 +13,7 @@ import { tableRows } from './table.js';
 import { tableColorScaleDiagnostics } from './table-color-scale-range.js';
 import { isTimeLabel } from './chart-time-order.js';
 import { chartBandDiagnostics } from './chart-bands.js';
-import { chartErrorAmount, chartErrorAmountColumn, chartErrorAmountIsZero, chartErrorBarDirection, chartErrorBarLengths, chartErrorBarsSupported, chartOffsetSupported, CHART_ERROR_BAR_WIDTH, type ResolvedChartErrorBars } from './chart-error-bars.js';
+import { chartErrorAmount, chartErrorAmountColumn, chartErrorAmountIsZero, chartErrorBarAxis, chartErrorBarLengths, chartErrorBarStroke, chartErrorBarsSupported, chartOffsetSupported, type ResolvedChartErrorBars } from './chart-error-bars.js';
 
 export type { DataGenerator, DataProvenance, DataSource };
 
@@ -826,6 +826,17 @@ export function resolveChartData(chart: unknown, document?: unknown, options: Da
     const last = names.length - 1;
     if (last !== category && last !== x) size = last;
   }
+  // 0.38 (opf#1712 review): a bubble chart whose size column does not resolve draws every bubble at one size, which is reported: three
+  // columns (PowerPoint's X, Y and size layout reads as point name, X and Y), 'mapping.series' without 'mapping.size', or a last column
+  // that is the category or X column. A named size that is unknown or is the category or X column is reported above.
+  if (bubble && size === undefined && mapping?.size === undefined) {
+    const mapped = Array.isArray(mapping?.series);
+    diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path: mapped ? at(mappingPath, 'series') : columnsPath, message: mapped
+      ? 'mapping.series is given and mapping.size is not, so no column sizes the bubbles; every bubble is drawn at one size. Name the size column with mapping.size'
+      : names.length >= 4
+        ? `the last column ${JSON.stringify(names[names.length - 1])} is the ${names.length - 1 === category ? 'category' : 'X'} column, so no column sizes the bubbles; every bubble is drawn at one size. Name the size column with mapping.size`
+        : `a bubble chart sizes its bubbles by its last column only when it has four or more columns (point name, X, Y and size); this one has ${names.length}, so every bubble is drawn at one size. Name the size column with mapping.size (and put a point name column first)` });
+  }
   // 0.38: a stacked chart's offset column (mapping.offset), the invisible first layer of the stack; on any other chart type it is ignored.
   let offset: number | undefined;
   if (mapping?.offset !== undefined) {
@@ -1101,9 +1112,10 @@ export function resolveChartData(chart: unknown, document?: unknown, options: Da
 }
 
 /**
- * 0.38: `chart.errorBars` against the resolved series: each entry's series (default the first plotted one), its direction (an X bar only on
- * an XY chart) and each row's bar length on each side. An entry for a series and direction that already has bars is dropped with a warning
- * (PowerPoint keeps one c:errBars per series and direction).
+ * 0.38: `chart.errorBars` against the resolved series: each entry's series (default the first plotted one), its axis (the X axis only on
+ * an XY chart), its amounts (an absent side takes the other side's amount) and each row's bar length on each side, and its stroke. An entry
+ * for a series and axis that already has bars is dropped with a chart-option-adapted warning (PowerPoint keeps one c:errBars per series and
+ * direction).
  */
 function resolveErrorBars(entries: unknown[], context: {
   chart: unknown; names: string[]; series: number[]; order: number[]; out: DataCellValue[][]; x: number | undefined;
@@ -1129,23 +1141,24 @@ function resolveErrorBars(entries: unknown[], context: {
     }
     if (column === undefined) return;
     const position = series.indexOf(column);
-    const direction = chartErrorBarDirection(type, entry.direction);
-    if (resolved.some(bar => bar.series === position && bar.direction === direction)) {
-      diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path, message: `series ${JSON.stringify(names[column])} already has ${direction === 'x' ? 'X' : 'value'} error bars; this entry is ignored (one entry per series and direction)` });
+    const axis = chartErrorBarAxis(type, entry.axis);
+    if (resolved.some(bar => bar.series === position && bar.axis === axis)) {
+      diagnostics.push({ code: 'chart-option-adapted', severity: 'warning', path, message: `series ${JSON.stringify(names[column])} already has ${axis === 'x' ? 'X axis' : 'value axis'} error bars; this entry is ignored (one entry per series and axis)` });
       return;
     }
-    const plus = entry.plus === undefined ? 0 : chartErrorAmount(entry.plus);
-    const minus = entry.minus === undefined ? plus : chartErrorAmount(entry.minus);
+    // An absent side takes the other side's amount (the schema requires one of them); a one-sided bar has an explicit 0.
+    const plus = chartErrorAmount(entry.plus === undefined ? entry.minus : entry.plus);
+    const minus = chartErrorAmount(entry.minus === undefined ? entry.plus : entry.minus);
     if (plus === undefined || minus === undefined) return;
     const startValues = out.map(row => {
-      const cell = direction === 'x' ? (x !== undefined ? row[1] : null) : row[first + position];
+      const cell = axis === 'x' ? (x !== undefined ? row[1] : null) : row[first + position];
       return typeof cell === 'number' && Number.isFinite(cell) ? cell : null;
     });
-    // A bar in the X direction stands on a point only where the row has a value in this series too.
-    const values = direction === 'x' ? startValues.map((value, row) => typeof out[row]?.[first + position] === 'number' ? value : null) : startValues;
+    // A bar along the X axis stands on a point only where the row has a value in this series too.
+    const values = axis === 'x' ? startValues.map((value, row) => typeof out[row]?.[first + position] === 'number' ? value : null) : startValues;
     const lengths = (amount: typeof plus, side: 'plus' | 'minus') => {
-      // An absent minus side repeats the plus side's column.
-      const key = `${index}.${entry[side] === undefined && side === 'minus' ? 'plus' : side}`;
+      // An absent side repeats the other side's column.
+      const key = `${index}.${entry[side] === undefined ? (side === 'minus' ? 'plus' : 'minus') : side}`;
       const amountColumn = amountIndex.has(key) ? amountIndex.get(key) : undefined;
       if (chartErrorAmountColumn(amount) !== undefined && amountColumn === undefined) return values.map(() => null);
       return chartErrorBarLengths(amount, values, amountColumn === undefined ? undefined : amountValues.get(amountColumn));
@@ -1153,10 +1166,9 @@ function resolveErrorBars(entries: unknown[], context: {
     const plusValues = chartErrorAmountIsZero(plus) ? values.map(() => null) : lengths(plus, 'plus');
     const minusValues = chartErrorAmountIsZero(minus) ? values.map(() => null) : lengths(minus, 'minus');
     resolved.push({
-      index, series: position, column: names[column]!, direction, plus, minus, plusValues, minusValues,
+      index, series: position, column: names[column]!, axis, plus, minus, plusValues, minusValues,
       endCap: entry.endCap !== false,
-      width: typeof entry.width === 'number' && Number.isFinite(entry.width) && entry.width > 0 ? entry.width : CHART_ERROR_BAR_WIDTH,
-      ...(entry.color !== undefined ? { color: entry.color } : {}),
+      stroke: chartErrorBarStroke(entry.stroke),
     });
   });
   return resolved;

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { chartHighlightColors } from '@openpresentation/opf/composition';
+import { chartHighlightColors, sentimentColor } from '@openpresentation/opf/composition';
 import { resolvePresentation, toSvg } from '../dist/svg.js';
 
 // 0.38: the stock (open-high-low-close) and sunburst chart types in the preview. A stock chart draws a wick from low to high and a
-// body from open to close for each period: up periods (close at or above open) in the scheme's `good` color, down periods in `bad`.
+// body from open to close for each period: up periods (close at or above open) in the scheme's `positive` color, down periods in `negative`.
 // A sunburst draws one ring per level, the first level innermost, each segment's angle in proportion to the values under it.
 
 const attributesOf = (text) => Object.fromEntries([...text.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
@@ -27,13 +27,13 @@ const prices = { columns: ['Week', 'Open', 'High', 'Low', 'Close'], rows: [['W1'
   const wicks = traced(svg, 'line', /^slides\.0\.chart\.data\.rows\.\d+\.2$/).concat(traced(svg, 'path', /^slides\.0\.chart\.data\.rows\.\d+\.2$/));
   assert.equal(wicks.length, 4, 'one wick per period, traced to its high cell');
   const design = designOf(chart);
-  const good = upper(design.colors.good ?? ''), bad = upper(design.colors.bad ?? '');
+  const positive = upper(sentimentColor('positive', design.colors.background)), negative = upper(sentimentColor('negative', design.colors.background));
   const fills = bodies.map((body) => upper(body.fill));
   assert.equal(fills[0], fills[2], 'the two up periods share a color');
   assert.equal(fills[1], fills[3], 'the two down periods share a color');
   assert.notEqual(fills[0], fills[1], 'up and down differ');
-  if (good) assert.equal(fills[0], good, 'up bodies are the good color');
-  if (bad) assert.equal(fills[1], bad, 'down bodies are the bad color');
+  assert.equal(fills[0], positive, 'up bodies are the positive color');
+  assert.equal(fills[1], negative, 'down bodies are the negative color');
   // A body spans open to close: W3 (20 to 26) is twice as tall as W1 (20 to 23).
   const height = (index) => Number(bodies[index].height);
   assert.ok(Math.abs(height(2) / height(0) - 2) < 0.02, `bodies span open to close (${height(2)} vs ${height(0)})`);
@@ -55,16 +55,15 @@ const prices = { columns: ['Week', 'Open', 'High', 'Low', 'Close'], rows: [['W1'
   assert.deepEqual(bodies.map((body) => upper(body.fill)), traced(render({ type: 'stock', data: prices }), 'rect', /rows\.\d+\.4$/).map((body) => upper(body.fill)), 'the same up and down colors');
 }
 
-// 3. Stock with a highlight: the named period keeps its color, the others are muted.
+// 3. Stock with a highlight: PowerPoint's up and down bars have one color each, so the preview mutes nothing either and says so.
 {
+  const diagnostics = [];
   const chart = { type: 'stock', data: prices, highlight: { categories: ['W3'] } };
-  const svg = render(chart);
+  const svg = toSvg(deck(chart), 1, { trace: true, onDiagnostic: (entry) => diagnostics.push(entry) });
   const bodies = traced(svg, 'rect', /^slides\.0\.chart\.data\.rows\.\d+\.4$/);
-  const design = designOf(chart);
-  const colors = chartHighlightColors(design.backgroundColor ?? design.colors.background, design.colors.primary, design.colors.text);
   const plain = traced(render({ type: 'stock', data: prices }), 'rect', /rows\.\d+\.4$/);
-  assert.equal(upper(bodies[2].fill), upper(plain[2].fill), 'the highlighted period keeps its up color');
-  for (const index of [0, 1, 3]) assert.equal(upper(bodies[index].fill), upper(colors.muted), `period ${index} is muted`);
+  assert.deepEqual(bodies.map((body) => upper(body.fill)), plain.map((body) => upper(body.fill)), 'every period keeps its up or down color');
+  assert.deepEqual(diagnostics.filter((entry) => entry.code === 'chart-option-adapted').map((entry) => [entry.option, entry.path]), [['highlight.categories', 'slides.0.chart.highlight.categories']]);
 }
 
 // 4. Fewer than four value columns is an error: no candlestick can be drawn.
