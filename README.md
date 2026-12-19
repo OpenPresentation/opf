@@ -12,10 +12,11 @@
 [![license](https://img.shields.io/npm/l/@openpresentation/opf)](./LICENSE)
 [![CI](https://github.com/OpenPresentation/opf/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/OpenPresentation/opf/actions/workflows/ci.yml)
 [![nightly](https://github.com/OpenPresentation/opf/actions/workflows/nightly.yml/badge.svg?branch=main)](https://github.com/OpenPresentation/opf/actions/workflows/nightly.yml)
+[![Follow @OpenPresFormat on X](https://img.shields.io/badge/follow-%40OpenPresFormat-000000?logo=x)](https://x.com/OpenPresFormat)
 
 **Make presentations programmatically.** Describe a deck in YAML, JSON or Markdown. An open engine designs every slide and exports real PowerPoint, with native charts, tables and text you can edit. Use it from an AI assistant, in the browser or from code.
 
-This repository holds the Open Presentation Format (OPF), its JSON Schemas, the default design catalog, the MCP server and the seven MIT packages that validate, render, edit and export it. Website and docs: [openpresentation.org](https://www.openpresentation.org).
+This repository holds the Open Presentation Format (OPF), its JSON Schemas, the default design catalog, the MCP server and the seven MIT packages that validate, render, edit and export it. Website and docs: [openpresentation.org](https://www.openpresentation.org). News and releases: [@OpenPresFormat](https://x.com/OpenPresFormat) on X.
 
 ## Make a deck three ways
 
