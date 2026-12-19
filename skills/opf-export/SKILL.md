@@ -111,7 +111,7 @@ Some OPF features have no exact PowerPoint form. The export draws the nearest na
 | Unknown pattern preset | The pattern's background color only, as in the preview | `unsupported-pattern` (both engines) |
 | Named CSS color (`"red"`) on a run | Not an OPF color: every engine draws the theme text color | `opf/run-color-unrecognized` (validation) |
 | Chart color that cannot be resolved | The palette color of its position, in every engine | `opf/chart-color-unresolved` (validation) |
-| Chart color with too little contrast | As written in every engine (the 3:1 shade with `colorContrast: "adjust"`) | `opf/chart-color-contrast` (validation; under `adjust` only on a background of more than one color) |
+| Chart color with too little contrast | As written in every engine (the 3:1 shade with `colorContrast: "adjust"`) | `opf/chart-color-contrast` (validation, info; under `adjust` the drawn color, reported only where it is still under 3:1 (no shade holds on every color the chart stands on and keeps the series apart, so it is drawn as written); on a picture without a whole-frame overlay, once as not measurable) |
 | Chart option the chart type cannot show | The adapted chart, in every engine | `opf/chart-option-adapted` (validation) |
 | Chartex chart type (treemap, waterfall, ...) PowerPoint has not confirmed | A clustered column chart (`--charts native` writes the chartex part) | `chart-data-adapted`, `chartex-fallback` |
 | Content with no PowerPoint form | A plain-language placeholder frame | `content-placeholder` |
