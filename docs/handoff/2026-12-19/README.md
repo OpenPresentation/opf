@@ -53,7 +53,7 @@ One PR at a time while anything else merges: ready, `verify` green, `behind_by` 
 
 ## Open with the owner
 
-- Surface question 4 was answered on 19 December (row alignment, built in #1803); the remaining unanswered round-3 items ("smaller" questions 2 to 4) have no call.
+- Every round-3 question is answered (the last, surface q4 to q6, on 19 December: row alignment in #1803, q5 and q6 in #1802).
 - Photos: the owner wants pointers in the gallery; the shape of that is not decided.
 - The sealed #1710 chart-font reseal waits for his word on the worker change it needs.
 

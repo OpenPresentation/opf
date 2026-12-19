@@ -502,4 +502,7 @@ The owner's answers, first-hand on the page "OPF 0.38 decisions, round 3" and in
 | Line height | `lineSpacing` is `lineHeight` before 0.38.0 (never released, so no `opf fix` rule) | Owner, 2026-12-19 (round 3, lineheight) |
 | Drafts in 0.38.0 | opf#1739, opf#1710, opf#1756, opf#1749 and opf#1754 go in (opf#1754 after a security review before the candidate); opf#1748 only if green at the candidate | Owner, 2026-12-19 (round 3, drafts) |
 | A lone short body | Under the heading is right; a split at the bottom is fine | Owner, 2026-12-19 (round 3, lonebody) |
-| The release go | No separate final go: the release goes out when every gate passes on one commit | Owner, 2026-12-19 (round 3, smaller q1). The other "smaller" questions were unanswered and have no call |
+| The release go | No separate final go: the release goes out when every gate passes on one commit | Owner, 2026-12-19 (round 3, smaller q1) |
+| PowerPoint's own body box as the default export | After 0.38.0; 0.38.0 has it behind its switch | Owner, 2026-12-19 (round 3, smaller q2) |
+| The default photographs | Not in 0.38.0; pointers kept in the gallery; the npm draft (opf#1675) stays parked | Owner, 2026-12-19 (round 3, smaller q3) |
+| Sibling regions that write `middle` (opf#1769, after 0.38.0) | Siblings that write the same place share one top | Owner, 2026-12-19 (round 3, smaller q4) |
