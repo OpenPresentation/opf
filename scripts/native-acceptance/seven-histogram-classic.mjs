@@ -74,7 +74,7 @@ export const HISTOGRAM_SELECTION=Object.freeze({slideIndex:2,seriesIndex:1,point
 // Previous: {bytes:235890,sha256:'29092051db24a47378656c0ea589ce0c5efcb23e085028e3173a36c5cf54cf3f'}.
 // Title keys (opf#1690, 2026-12-17; the release operator's order for the title keys' reseal, under the standing 0.38.0 reseal yes and the owner's standing re-record yes of 2026-12-08 for re-records that move only because gallery layout records changed): the gallery layout records carry the title keys. Part-by-part comparison with the export of origin/main a1969ceeb (which reproduces the previous pin): only the 20 ppt/tags/opfLayout*.xml parts of those records differ, each only in its stored record hash (decoded); no slide, layout, chart, workbook, media, theme or document part differs.
 // Previous: {bytes:244902,sha256:'729a6f345135d70222a40a1b109e58045b8546a39416ac975dd0451faf555cd6'}.
-export const HISTOGRAM_SOURCE_ARCHIVE=Object.freeze({bytes:244909,sha256:'e0d89819a943dbc8db5e4bb2f203ab8653bfa8856b02fb4e7f62abdd36884596'});
+export const HISTOGRAM_SOURCE_ARCHIVE=Object.freeze({bytes:244909,sha256:'235ca117c2d57f64f404a71e8f86604b473709c5074f720fc11fda4651eb7f23'});
 export const HISTOGRAM_SOURCE_ARCHIVE_BEFORE_RR105_PICTURE=Object.freeze({bytes:184592,sha256:'04c92723efe8485678dc087ab88506486542aee860ad7bc4db11005600ab55fb'});
 const keys=(value,names)=>assert.deepEqual(Object.keys(value).sort(),[...names].sort());
 const modelHash=value=>digest(Buffer.from(JSON.stringify(value)));

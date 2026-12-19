@@ -2,7 +2,7 @@
   "source": {
     "repository": "OpenPresentation/opf-pptx",
     "commit": "b5c15e8d05824dafbb5bfbdddda21a7e0eae38a1",
-    "note": "toPptx default output (chartex fallback) for chartex chart types; regenerate only with an owner decision to change the default export The world-category entry (ja-JP) was regenerated for FF-49: the theme cs slot, which the Japanese language does not use, is now empty instead of repeating the latin face; the chart parts are unchanged. Regenerated for FF-62 (chart text is the preview's 12 pt, not 9 pt or the PowerPoint default, in every classic chart part): only chart-part sz values changed; commit is the base the fixture was last regenerated on. Regenerated again for the spec-gap P1 round trip (codex/spec-gaps-roundtrip, on top of FF-62): the OPF_SLIDE_V1 tag now carries the content topology of a root chart payload, so the tag parts, their relationships, content types, presentation.xml customer data and the slide custDataLst lines changed; the chart parts, embedded workbooks, theme and diagnostics are byte-identical to the FF-62 entries (verified part by part against a build of main 90802f3 before regenerating). Regenerated again for RR-11 always-on header/footer placeholders (codex/rr-11-hf-always): a deck with no footer now carries the dt/ftr/sldNum placeholders and p:hf flags on its slide master, layout and notes master; only ppt/slideMasters/slideMaster1.xml, ppt/slideLayouts/slideLayout1.xml and ppt/notesMasters/notesMaster1.xml changed (verified part by part against the previous entries); slides, charts, workbooks, theme, tags and diagnostics are byte-identical. Regenerated again for RR-29 (chartPaletteForFill, opf#270): the exported series colours come from the shared palette function, so the srgbClr values in the chart parts changed (the default light card now writes a darker fourth, fifth and later series colours where the old per-colour clamp left them within a few lightness points of their neighbours); only ppt/charts/chart*.xml differ, and with srgbClr values masked those parts are identical, verified part by part against the previous entries; slides, workbooks, theme, tags and diagnostics are byte-identical. Regenerated again for RR-36 (codex/rr-36-single-series-colour, owner-approved 2026-10-01): a single-series bar chart no longer writes a c:dPt per point, so the single-series clustered-column fallback chart parts lose their c:dPt elements; verified part by part against a build of main 4ed11db (after RR-29) with the CI-pinned core 395e4c1 (which reproduces the previous entries exactly): pareto-multi and box-multi are byte-identical, and every other deck differs only in ppt/charts/chartN.xml, which is byte-identical once the c:dPt elements are removed. Regenerated again for FF-05 (codex/ff-05-notes-theme): PowerPoint listed fonts that no part names, so the exporter now writes presentation.xml children in schema order (p:notesMasterIdLst before p:sldIdLst), gives the notes master its own theme part (ppt/theme/theme2.xml, a copy of the deck theme, with its relationship, content-type override and a second Theme name in docProps/app.xml), writes no run-level a:ea/a:cs typeface in slides (PowerPoint lists such a run font as an empty-name font), and names a font in the theme ea slot (the latin family, or the script font when one is selected; cs is unchanged). Verified part by part against a build of main 1f50912 (which reproduces the previous entries exactly): in every deck only [Content_Types].xml, docProps/app.xml, ppt/presentation.xml, ppt/notesMasters/_rels/notesMaster1.xml.rels, ppt/slides/slideN.xml, ppt/tags/opfDocument.xml (the recorded theme slots) and ppt/theme/theme1.xml (ea slot) changed, plus the added ppt/theme/theme2.xml; world-category (ja-JP, whose theme ea is already Calibri) changed no theme1 and no opfDocument, only ppt/tags/opfSlideN.xml; chart parts, embedded workbooks, slide masters of these decks and diagnostics are byte-identical. Entries are toPptx(deck, {chartex: 'fallback'}) output, as test/chartex.mjs checks. Regenerated again for RR-17 (codex/rr-17-keynote-charts, opf-pptx#162): the embedded chart workbook's table ref loses the stray apostrophe PptxGenJS 4.0.1 writes (A1:B5' -> A1:B5), which made Keynote drop the chart. Verified part by part against a build of main 2686d1e: in every deck the only changed part is ppt/embeddings/Microsoft_Excel_WorksheetN.xlsx, and inside it only xl/tables/table1.xml, whose only difference is the table ref attribute; chart parts, slides, theme, tags, every other workbook part and diagnostics are byte-identical. Regenerated again for RR-17 (codex/rr-17-pptxgenjs-plus, owner decision 2026-10-05: the vendored engine is pptxgenjs-plus 4.3.4 instead of PptxGenJS 4.0.1). Verified part by part against a build of main bc97949 (which reproduces the previous entries exactly), with canonical XML (attributes sorted, namespace declarations and whitespace between elements ignored): the packages lose their ZIP directory entries (also inside the embedded workbooks, whose parts are otherwise byte-identical); [Content_Types].xml writes the jpg default as image/jpeg; ppt/presentation.xml carries firstSlideNum=\"1\"; ppt/presProps.xml and docProps/core.xml change whitespace only; docProps/app.xml counts Paragraphs and Notes; slides declare the m, a14 and mc namespaces, write self-closing elements and drop the chart frame descr=\"\"; slide relationships to charts are relative; chart parts use a flat c:strRef for categories, drop the third (orphan) c:axId and write the category axis numFmt with sourceLinked=\"0\"; notes slides drop an empty run. After masking those classes every slide equals main; theme, tags, notes master, slide masters, layouts, embedded workbook parts and diagnostics are byte-identical (docs/pptxgenjs-plus-migration.md rows 1, 2, 4 to 7, 11, 12, 16 and 18 to 20). Regenerated again for FA-03 (clean chart type ids): only the all-seven entry changed, because its deck no longer carries the two retired alias slides (treemap-2x and australia, which are not chart types any more); the other eight entries are byte-identical. Regenerated again for the FA 0.14 integration (layout record design applied, FA-01 and FA-17): only the world-category entry changed, because its layout chart-1x now supplies design.contentAlignment 'center' (the layout record's own design), so the chart heading paragraph in ppt/slides/slide1.xml is algn=\"ctr\" instead of \"l\"; verified part by part against a build of main 673dbba: that paragraph attribute is the only difference in the package, and the other eight entries are byte-identical. Regenerated for FA-23 (OPF 0.15, owner-approved breaking spec): with zero built-in catalog records the engine-default colour scheme is written as clrScheme name=\"OpenPresentation\" (0.14 named the built-in cool-horizon record \"Cool Horizon\"); the world-category deck registers the default catalog for its gallery ids. Generated on the FA-20 + FA-22 core branches with zero built-ins; re-run at integration with the released core 0.15. RR-59 (AUTO-18, round trip restores absent document defaults): full provenance now records the document-level defaults a document leaves to the engine (OPF_DOCUMENT_V1.absent), so every full-mode export carries the document tag and its slide tags, also when the document states nothing else. Verified part by part against a build of main 3d2698f: with the OPF_DOCUMENT_V1 and OPF_SLIDE_V1 tag parts, their relationships, content-type overrides and custDataLst references removed, every package is byte-identical to main; only the tag parts changed. RR-81 intentional OPF 0.19 default-export contract: eight automatic fixtures explicitly regenerated after owner-authorized design section 8 and coordinator archive review. Baseline converter 991023c, core fe9fe3fa2c3ad0130e271b73d9853f66e920c1d5, renderer 9fbddcb78dbebcb87355922ca92af7d26c24c48d, Node 24.21.0. Every changed slide XML differs only by title placeholder and noGrp locks; chart parts, chart relationships, embedded workbooks, themes, existing tags and diagnostics are identical. Added only OPF auto titleOnly layout, its relationship and tag, and corresponding content types/master layout registration/slide relationships. The ninth world-category fixture is unchanged and its historical hash passes with the test helper’s registered default catalog. Final gallery 2 integration explicitly rebaselined all nine archives after independent coordinator review: 28 reachable v2 layouts add 84 layout/relationship/tag parts. Charts, chart relationships, embedded workbooks and themes remain byte-identical. World-category changes chart-1x to chart with explicit contentAlignment:center: the primary chart becomes full-width above the supporting note, with unchanged title geometry and exact source text. This is the accepted v2 chart intent, not geometry equivalence or native visual evidence. Strict archive/diagnostic/mode checks remain. RR-20 row-data provenance: independently reviewed and approved update of only waterfall-single against baseline converter e673f106c2fd38fcb5d51db190649c3855cc1885. Adds OPF_DATA_V1 for an authored single column actually plotted against synthetic row numbers. Only that tag, its content-type override, slide relationship and customer-data link change; every native part and all other archives remain byte-identical. Prior hash and size are retained; evidence: docs/evidence/rr20-row-data-provenance/archive-review.json. Native raster acceptance remains separate. Regenerated for RR-94: each tagged text shape records a fingerprint (sig) and every image block carries an OPF_IMAGE_V1 tag, so only tag parts changed. Regenerated for RR-90 (opf-pptx 0.22.1): chart text is core chartTextSize (20 px, 15 pt on the default slide) instead of 14 px floored at 16 px, so only chart part text sizes (sz) changed. Regenerated for RR-96 (color variants): scheme-derived colors in the classic chart parts and slides are schemeClr (with lumMod/lumOff for the derived neutrals) instead of sRGB, and every master carries its color map, so only color elements and the master color map changed. Regenerated for FA-33 (layout records are one ordered list of regions): the 28 default layouts' OPF_LAYOUT_V1 tags (ppt/tags/opfLayoutN.xml) carry a hash of the record, which hashes the new record form, so only that hash field of those tag parts changed (252 tag parts compared across the nine archives; every slide, layout, master, theme, chart and other part, and every diagnostic, is byte-identical). The previous hash of every entry is kept as fa33PreviousSha256. Regenerated for WI-6 (design.listBullet none; the pillars, team and faq layouts set it, and team also accepts list): the OPF_LAYOUT_V1 tags of those three default layouts (ppt/tags/opfLayout10.xml, opfLayout14.xml and opfLayout27.xml) carry a hash of the record, which hashes the new record, so only that hash field of those three tag parts changed (verified part by part against a build of main with the previous gallery, which reproduces every previous entry exactly: in each of the nine archives exactly those three parts differ, and every slide, layout, master, theme, chart, workbook and other tag part, and every diagnostic, is byte-identical). The previous hash of every entry is kept as wi6PreviousSha256. Regenerated for LH-12 (native conformance): every OPF text shape that is not a placeholder is a text box (txBox=\"1\"). Only the world-category entry changed, and in it only ppt/slides/slide1.xml, whose one difference is that flag on its text lines (verified part by part against a build of main); the other eight entries are byte-identical. The previous hash is kept as lh12PreviousSha256. Regenerated for layout-harvest wave 5: every entry moves only in the four slide layouts of the section, statement, quote and closing records (LH-96: each carries its layout variant as a clrMapOvr and a bg1 background) and in the layout tags of the process, agenda and agenda-split records (LH-07: their regions gain a sequence), checked part by part against an export of main 23cc70d45; every slide, master, theme, chart, workbook and other part is byte-identical. The previous hash and size are kept as lhWave5PreviousSha256 and lhWave5PreviousBytes. Regenerated for layout-harvest wave 6: every entry moves only in its slide layouts and two layout tags, checked part by part against an export of main 581ef9838: 22 layouts write marL=\"0\" indent=\"0\" and a:buNone on every level of their subtitle and non-list body placeholders (LH-140), and nothing else in them changes; the Cover and Section layouts set their title placeholder start-aligned and taller, anchored at the foot (LH-130); ppt/tags/opfLayout1.xml and opfLayout2.xml carry the new hash of the cover and section records. Every slide, master, theme, chart, workbook and other part is byte-identical. The previous hash and size are kept as lhWave6PreviousSha256 and lhWave6PreviousBytes. Regenerated for LH-175 (a Pareto chart of several series is core's pareto-as-columns fallback in every chartex mode, as the preview draws it): only the pareto-multi entry changed; its chart is written through the column construct with every series and reports chart-fallback instead of chartex-fallback. The previous hash and size are kept as lh175PreviousSha256 and lh175PreviousBytes. OPF 0.35 (owner decision 2026-11-18): every entry was regenerated for the 0.35 layout-record changes (the gallery records drop the default role primary and the dashboard kpis region is supporting); only the 34 ppt/tags/opfLayout*.xml parts differ (review 11, rr20FallbackArchiveReviews[10]). Regenerated for the 0.35 script default fonts (owner decision 2026-11-23, \"Yes, regenerate it\"): the Japanese default is Yu Gothic, which ships with Windows, instead of the optional Meiryo, so only the world-category entry (ja-JP) changed. Reviewed part by part with packages/pptx/scripts/review-chartex-fallback-archives.mjs (baseline main 9523eddc3, candidate 23ffc8d73): the other eight archives are byte-identical, and in world-category five parts differ only in that family name: the theme's East Asian slot and Jpan entry (ppt/theme/theme1.xml and theme2.xml), the chart's a:ea (ppt/charts/chart1.xml), the font list of docProps/app.xml, and the theme fonts recorded in the OPF document tag (ppt/tags/opfDocument.xml, decoded). Diagnostics and layout and tag part counts are unchanged; no native acceptance was run on the new archive. FR-15 (2026-12-16): FR-15 converted the gallery layout records' anchors to { y }, which changes only the record hash in the OPF_LAYOUT_V1 tags: every entry was regenerated with packages/pptx/scripts/review-chartex-fallback-archives.mjs against origin/main 306272bd4 (the last rr20FallbackArchiveReviews record), and in all nine archives only the ppt/tags/opfLayout*.xml parts of 22 layouts differ, each only in its record hash field (decoded and compared field by field); every slide, layout, master, theme, chart, workbook and other part, the diagnostics and the layout and tag part counts are unchanged. LH-200 (2026-12-17): four new gallery layout records (cover-top, cover-middle, section-centered, chart-under-title) and the opener rule (a record whose first region is the title placed by anchor.y, beside media only, exports PowerPoint's centered title over a subtitle placeholder): every entry was regenerated with packages/pptx/scripts/review-chartex-fallback-archives.mjs against origin/main c43d5bab6 (the last rr20FallbackArchiveReviews record), and in all nine archives the differences are the four added layouts with their relationships and OPF_LAYOUT_V1 tags (12 parts), their registration (8 content-type overrides, 4 sldLayoutId entries and 4 master relationships), the renumbering of the other layouts and their tags (each byte-identical by layout name; the slides keep their layouts by name), and the Cover split and Section picture layouts, whose title placeholder became ctrTitle with its anchor and a subTitle placeholder; every chart, workbook, slide content, theme and other part and the diagnostics are unchanged, and the layout and tag part counts grow by four. Title keys (opf#1690, 2026-12-17; the release operator's order for the title keys' reseal, under the standing 0.38.0 reseal yes and the owner's standing re-record yes of 2026-12-08 for re-records that move only because gallery layout records changed): every entry was regenerated with packages/pptx/scripts/review-chartex-fallback-archives.mjs against origin/main a1969ceeb (the last rr20FallbackArchiveReviews record), and in all nine archives only the 20 ppt/tags/opfLayout*.xml parts of the layout records that carry the title keys differ (agenda-beside, closing, comparison, cover, cover-middle, cover-split, cover-top, cycle, dashboard, faq, list-beside, matrix, metrics-beside, numbers, process, section, section-centered, section-picture, statement, vertical-process), each only in its stored record hash (decoded; no other key differs), 7 bytes longer per archive; every chart, workbook, slide, layout, theme and other part, the diagnostics and the layout and tag part counts are unchanged; no native acceptance was run.",
+    "note": "toPptx default output (chartex fallback) for chartex chart types; regenerate only with an owner decision to change the default export The world-category entry (ja-JP) was regenerated for FF-49: the theme cs slot, which the Japanese language does not use, is now empty instead of repeating the latin face; the chart parts are unchanged. Regenerated for FF-62 (chart text is the preview's 12 pt, not 9 pt or the PowerPoint default, in every classic chart part): only chart-part sz values changed; commit is the base the fixture was last regenerated on. Regenerated again for the spec-gap P1 round trip (codex/spec-gaps-roundtrip, on top of FF-62): the OPF_SLIDE_V1 tag now carries the content topology of a root chart payload, so the tag parts, their relationships, content types, presentation.xml customer data and the slide custDataLst lines changed; the chart parts, embedded workbooks, theme and diagnostics are byte-identical to the FF-62 entries (verified part by part against a build of main 90802f3 before regenerating). Regenerated again for RR-11 always-on header/footer placeholders (codex/rr-11-hf-always): a deck with no footer now carries the dt/ftr/sldNum placeholders and p:hf flags on its slide master, layout and notes master; only ppt/slideMasters/slideMaster1.xml, ppt/slideLayouts/slideLayout1.xml and ppt/notesMasters/notesMaster1.xml changed (verified part by part against the previous entries); slides, charts, workbooks, theme, tags and diagnostics are byte-identical. Regenerated again for RR-29 (chartPaletteForFill, opf#270): the exported series colours come from the shared palette function, so the srgbClr values in the chart parts changed (the default light card now writes a darker fourth, fifth and later series colours where the old per-colour clamp left them within a few lightness points of their neighbours); only ppt/charts/chart*.xml differ, and with srgbClr values masked those parts are identical, verified part by part against the previous entries; slides, workbooks, theme, tags and diagnostics are byte-identical. Regenerated again for RR-36 (codex/rr-36-single-series-colour, owner-approved 2026-10-01): a single-series bar chart no longer writes a c:dPt per point, so the single-series clustered-column fallback chart parts lose their c:dPt elements; verified part by part against a build of main 4ed11db (after RR-29) with the CI-pinned core 395e4c1 (which reproduces the previous entries exactly): pareto-multi and box-multi are byte-identical, and every other deck differs only in ppt/charts/chartN.xml, which is byte-identical once the c:dPt elements are removed. Regenerated again for FF-05 (codex/ff-05-notes-theme): PowerPoint listed fonts that no part names, so the exporter now writes presentation.xml children in schema order (p:notesMasterIdLst before p:sldIdLst), gives the notes master its own theme part (ppt/theme/theme2.xml, a copy of the deck theme, with its relationship, content-type override and a second Theme name in docProps/app.xml), writes no run-level a:ea/a:cs typeface in slides (PowerPoint lists such a run font as an empty-name font), and names a font in the theme ea slot (the latin family, or the script font when one is selected; cs is unchanged). Verified part by part against a build of main 1f50912 (which reproduces the previous entries exactly): in every deck only [Content_Types].xml, docProps/app.xml, ppt/presentation.xml, ppt/notesMasters/_rels/notesMaster1.xml.rels, ppt/slides/slideN.xml, ppt/tags/opfDocument.xml (the recorded theme slots) and ppt/theme/theme1.xml (ea slot) changed, plus the added ppt/theme/theme2.xml; world-category (ja-JP, whose theme ea is already Calibri) changed no theme1 and no opfDocument, only ppt/tags/opfSlideN.xml; chart parts, embedded workbooks, slide masters of these decks and diagnostics are byte-identical. Entries are toPptx(deck, {chartex: 'fallback'}) output, as test/chartex.mjs checks. Regenerated again for RR-17 (codex/rr-17-keynote-charts, opf-pptx#162): the embedded chart workbook's table ref loses the stray apostrophe PptxGenJS 4.0.1 writes (A1:B5' -> A1:B5), which made Keynote drop the chart. Verified part by part against a build of main 2686d1e: in every deck the only changed part is ppt/embeddings/Microsoft_Excel_WorksheetN.xlsx, and inside it only xl/tables/table1.xml, whose only difference is the table ref attribute; chart parts, slides, theme, tags, every other workbook part and diagnostics are byte-identical. Regenerated again for RR-17 (codex/rr-17-pptxgenjs-plus, owner decision 2026-10-05: the vendored engine is pptxgenjs-plus 4.3.4 instead of PptxGenJS 4.0.1). Verified part by part against a build of main bc97949 (which reproduces the previous entries exactly), with canonical XML (attributes sorted, namespace declarations and whitespace between elements ignored): the packages lose their ZIP directory entries (also inside the embedded workbooks, whose parts are otherwise byte-identical); [Content_Types].xml writes the jpg default as image/jpeg; ppt/presentation.xml carries firstSlideNum=\"1\"; ppt/presProps.xml and docProps/core.xml change whitespace only; docProps/app.xml counts Paragraphs and Notes; slides declare the m, a14 and mc namespaces, write self-closing elements and drop the chart frame descr=\"\"; slide relationships to charts are relative; chart parts use a flat c:strRef for categories, drop the third (orphan) c:axId and write the category axis numFmt with sourceLinked=\"0\"; notes slides drop an empty run. After masking those classes every slide equals main; theme, tags, notes master, slide masters, layouts, embedded workbook parts and diagnostics are byte-identical (docs/pptxgenjs-plus-migration.md rows 1, 2, 4 to 7, 11, 12, 16 and 18 to 20). Regenerated again for FA-03 (clean chart type ids): only the all-seven entry changed, because its deck no longer carries the two retired alias slides (treemap-2x and australia, which are not chart types any more); the other eight entries are byte-identical. Regenerated again for the FA 0.14 integration (layout record design applied, FA-01 and FA-17): only the world-category entry changed, because its layout chart-1x now supplies design.contentAlignment 'center' (the layout record's own design), so the chart heading paragraph in ppt/slides/slide1.xml is algn=\"ctr\" instead of \"l\"; verified part by part against a build of main 673dbba: that paragraph attribute is the only difference in the package, and the other eight entries are byte-identical. Regenerated for FA-23 (OPF 0.15, owner-approved breaking spec): with zero built-in catalog records the engine-default colour scheme is written as clrScheme name=\"OpenPresentation\" (0.14 named the built-in cool-horizon record \"Cool Horizon\"); the world-category deck registers the default catalog for its gallery ids. Generated on the FA-20 + FA-22 core branches with zero built-ins; re-run at integration with the released core 0.15. RR-59 (AUTO-18, round trip restores absent document defaults): full provenance now records the document-level defaults a document leaves to the engine (OPF_DOCUMENT_V1.absent), so every full-mode export carries the document tag and its slide tags, also when the document states nothing else. Verified part by part against a build of main 3d2698f: with the OPF_DOCUMENT_V1 and OPF_SLIDE_V1 tag parts, their relationships, content-type overrides and custDataLst references removed, every package is byte-identical to main; only the tag parts changed. RR-81 intentional OPF 0.19 default-export contract: eight automatic fixtures explicitly regenerated after owner-authorized design section 8 and coordinator archive review. Baseline converter 991023c, core fe9fe3fa2c3ad0130e271b73d9853f66e920c1d5, renderer 9fbddcb78dbebcb87355922ca92af7d26c24c48d, Node 24.21.0. Every changed slide XML differs only by title placeholder and noGrp locks; chart parts, chart relationships, embedded workbooks, themes, existing tags and diagnostics are identical. Added only OPF auto titleOnly layout, its relationship and tag, and corresponding content types/master layout registration/slide relationships. The ninth world-category fixture is unchanged and its historical hash passes with the test helper’s registered default catalog. Final gallery 2 integration explicitly rebaselined all nine archives after independent coordinator review: 28 reachable v2 layouts add 84 layout/relationship/tag parts. Charts, chart relationships, embedded workbooks and themes remain byte-identical. World-category changes chart-1x to chart with explicit contentAlignment:center: the primary chart becomes full-width above the supporting note, with unchanged title geometry and exact source text. This is the accepted v2 chart intent, not geometry equivalence or native visual evidence. Strict archive/diagnostic/mode checks remain. RR-20 row-data provenance: independently reviewed and approved update of only waterfall-single against baseline converter e673f106c2fd38fcb5d51db190649c3855cc1885. Adds OPF_DATA_V1 for an authored single column actually plotted against synthetic row numbers. Only that tag, its content-type override, slide relationship and customer-data link change; every native part and all other archives remain byte-identical. Prior hash and size are retained; evidence: docs/evidence/rr20-row-data-provenance/archive-review.json. Native raster acceptance remains separate. Regenerated for RR-94: each tagged text shape records a fingerprint (sig) and every image block carries an OPF_IMAGE_V1 tag, so only tag parts changed. Regenerated for RR-90 (opf-pptx 0.22.1): chart text is core chartTextSize (20 px, 15 pt on the default slide) instead of 14 px floored at 16 px, so only chart part text sizes (sz) changed. Regenerated for RR-96 (color variants): scheme-derived colors in the classic chart parts and slides are schemeClr (with lumMod/lumOff for the derived neutrals) instead of sRGB, and every master carries its color map, so only color elements and the master color map changed. Regenerated for FA-33 (layout records are one ordered list of regions): the 28 default layouts' OPF_LAYOUT_V1 tags (ppt/tags/opfLayoutN.xml) carry a hash of the record, which hashes the new record form, so only that hash field of those tag parts changed (252 tag parts compared across the nine archives; every slide, layout, master, theme, chart and other part, and every diagnostic, is byte-identical). The previous hash of every entry is kept as fa33PreviousSha256. Regenerated for WI-6 (design.listBullet none; the pillars, team and faq layouts set it, and team also accepts list): the OPF_LAYOUT_V1 tags of those three default layouts (ppt/tags/opfLayout10.xml, opfLayout14.xml and opfLayout27.xml) carry a hash of the record, which hashes the new record, so only that hash field of those three tag parts changed (verified part by part against a build of main with the previous gallery, which reproduces every previous entry exactly: in each of the nine archives exactly those three parts differ, and every slide, layout, master, theme, chart, workbook and other tag part, and every diagnostic, is byte-identical). The previous hash of every entry is kept as wi6PreviousSha256. Regenerated for LH-12 (native conformance): every OPF text shape that is not a placeholder is a text box (txBox=\"1\"). Only the world-category entry changed, and in it only ppt/slides/slide1.xml, whose one difference is that flag on its text lines (verified part by part against a build of main); the other eight entries are byte-identical. The previous hash is kept as lh12PreviousSha256. Regenerated for layout-harvest wave 5: every entry moves only in the four slide layouts of the section, statement, quote and closing records (LH-96: each carries its layout variant as a clrMapOvr and a bg1 background) and in the layout tags of the process, agenda and agenda-split records (LH-07: their regions gain a sequence), checked part by part against an export of main 23cc70d45; every slide, master, theme, chart, workbook and other part is byte-identical. The previous hash and size are kept as lhWave5PreviousSha256 and lhWave5PreviousBytes. Regenerated for layout-harvest wave 6: every entry moves only in its slide layouts and two layout tags, checked part by part against an export of main 581ef9838: 22 layouts write marL=\"0\" indent=\"0\" and a:buNone on every level of their subtitle and non-list body placeholders (LH-140), and nothing else in them changes; the Cover and Section layouts set their title placeholder start-aligned and taller, anchored at the foot (LH-130); ppt/tags/opfLayout1.xml and opfLayout2.xml carry the new hash of the cover and section records. Every slide, master, theme, chart, workbook and other part is byte-identical. The previous hash and size are kept as lhWave6PreviousSha256 and lhWave6PreviousBytes. Regenerated for LH-175 (a Pareto chart of several series is core's pareto-as-columns fallback in every chartex mode, as the preview draws it): only the pareto-multi entry changed; its chart is written through the column construct with every series and reports chart-fallback instead of chartex-fallback. The previous hash and size are kept as lh175PreviousSha256 and lh175PreviousBytes. OPF 0.35 (owner decision 2026-11-18): every entry was regenerated for the 0.35 layout-record changes (the gallery records drop the default role primary and the dashboard kpis region is supporting); only the 34 ppt/tags/opfLayout*.xml parts differ (review 11, rr20FallbackArchiveReviews[10]). Regenerated for the 0.35 script default fonts (owner decision 2026-11-23, \"Yes, regenerate it\"): the Japanese default is Yu Gothic, which ships with Windows, instead of the optional Meiryo, so only the world-category entry (ja-JP) changed. Reviewed part by part with packages/pptx/scripts/review-chartex-fallback-archives.mjs (baseline main 9523eddc3, candidate 23ffc8d73): the other eight archives are byte-identical, and in world-category five parts differ only in that family name: the theme's East Asian slot and Jpan entry (ppt/theme/theme1.xml and theme2.xml), the chart's a:ea (ppt/charts/chart1.xml), the font list of docProps/app.xml, and the theme fonts recorded in the OPF document tag (ppt/tags/opfDocument.xml, decoded). Diagnostics and layout and tag part counts are unchanged; no native acceptance was run on the new archive. FR-15 (2026-12-16): FR-15 converted the gallery layout records' anchors to { y }, which changes only the record hash in the OPF_LAYOUT_V1 tags: every entry was regenerated with packages/pptx/scripts/review-chartex-fallback-archives.mjs against origin/main 306272bd4 (the last rr20FallbackArchiveReviews record), and in all nine archives only the ppt/tags/opfLayout*.xml parts of 22 layouts differ, each only in its record hash field (decoded and compared field by field); every slide, layout, master, theme, chart, workbook and other part, the diagnostics and the layout and tag part counts are unchanged. LH-200 (2026-12-17): four new gallery layout records (cover-top, cover-middle, section-centered, chart-under-title) and the opener rule (a record whose first region is the title placed by anchor.y, beside media only, exports PowerPoint's centered title over a subtitle placeholder): every entry was regenerated with packages/pptx/scripts/review-chartex-fallback-archives.mjs against origin/main c43d5bab6 (the last rr20FallbackArchiveReviews record), and in all nine archives the differences are the four added layouts with their relationships and OPF_LAYOUT_V1 tags (12 parts), their registration (8 content-type overrides, 4 sldLayoutId entries and 4 master relationships), the renumbering of the other layouts and their tags (each byte-identical by layout name; the slides keep their layouts by name), and the Cover split and Section picture layouts, whose title placeholder became ctrTitle with its anchor and a subTitle placeholder; every chart, workbook, slide content, theme and other part and the diagnostics are unchanged, and the layout and tag part counts grow by four. Title keys (opf#1690, 2026-12-17; the release operator's order for the title keys' reseal, under the standing 0.38.0 reseal yes and the owner's standing re-record yes of 2026-12-08 for re-records that move only because gallery layout records changed): every entry was regenerated with packages/pptx/scripts/review-chartex-fallback-archives.mjs against origin/main a1969ceeb (the last rr20FallbackArchiveReviews record), and in all nine archives only the 20 ppt/tags/opfLayout*.xml parts of the layout records that carry the title keys differ (agenda-beside, closing, comparison, cover, cover-middle, cover-split, cover-top, cycle, dashboard, faq, list-beside, matrix, metrics-beside, numbers, process, section, section-centered, section-picture, statement, vertical-process), each only in its stored record hash (decoded; no other key differs), 7 bytes longer per archive; every chart, workbook, slide, layout, theme and other part, the diagnostics and the layout and tag part counts are unchanged; no native acceptance was run. FR-15 lone anchor (2026-12-19; the owner's standing re-record yes of 2026-12-08 for re-records that move only because gallery layout records changed): every entry was regenerated with packages/pptx/scripts/review-chartex-fallback-archives.mjs against #1774 6823199a8 (the sized block anchor branch this one is stacked on), and in all nine archives only the one part ppt/tags/opfLayout34.xml (the numbers layout record) differs, only in its stored record hash (decoded; 065994123da14c7c to a67596e81922c904, no other key differs), the same length; every chart, workbook, slide, layout, theme and other part, the diagnostics and the layout and tag part counts are unchanged; no native acceptance was run.",
     "rr81Review": {
       "baselineCommit": "991023c",
       "coreCommit": "fe9fe3fa2c3ad0130e271b73d9853f66e920c1d5",
@@ -569,6 +569,23 @@
           "sha256": "7fce3c81ab94fa053433cc6d969a87b163d137a80842256382eef651f095f995"
         },
         "scope": "Separate nine-deck chartex:fallback family. All baseline hashes, sizes, ordered diagnostics and layout/tag counts reproduced; no XML normalization, automatic promotion or native acceptance."
+      },
+      {
+        "baseline": {
+          "head": "6823199a893512fce52c381d6a13468df6c38c3a",
+          "catalogSha256": "a1096c4230ba6477bc546cfb03390641004f79016f92c5ede7a8fe4523e3b2d0",
+          "distManifestSha256": "203aa4fbd50afbf80bdbd19449fe1b1b3c1ed19c8b9c4e02060eb313ff7afb08"
+        },
+        "candidate": {
+          "head": "98577e3995ce502d62a1852e7e51555249a43705",
+          "catalogSha256": "1f0781da71549646d07a8c89e671c1dc375b47f9823da32a28a0734ab76b8ed9",
+          "distManifestSha256": "785c819dafa833b8cf6728eadea8bda92308f2079285300313ebd16a8ea6d36a"
+        },
+        "evidence": {
+          "file": "review.json",
+          "sha256": "e8c690396cfdf37c7194f95857a3acceb0a9cd3f0b4e975fd90001cfb24ffdd7"
+        },
+        "scope": "Separate nine-deck chartex:fallback family. All baseline hashes, sizes, ordered diagnostics and layout/tag counts reproduced; no XML normalization, automatic promotion or native acceptance."
       }
     ],
     "rr20SchemaVocabularyReviews": [
@@ -1098,7 +1115,7 @@
   },
   "entries": {
     "treemap-category": {
-      "sha256": "847f1da80b09e9f29972e505aa1bc9625a43bb98c34db93127d2be26e9968108",
+      "sha256": "d4b067ab9d74d40eeebc1b61d804789b637a2893b400fdb4fe4a66e9ee84f1d5",
       "bytes": 124924,
       "diagnostics": [
         "chart-data-adapted/chartex-fallback"
@@ -1400,11 +1417,20 @@
           ],
           "layoutParts": 50,
           "layoutTagParts": 49
+        },
+        {
+          "sha256": "847f1da80b09e9f29972e505aa1bc9625a43bb98c34db93127d2be26e9968108",
+          "bytes": 124924,
+          "diagnostics": [
+            "chart-data-adapted/chartex-fallback"
+          ],
+          "layoutParts": 50,
+          "layoutTagParts": 49
         }
       ]
     },
     "histogram-single": {
-      "sha256": "52e1dd3030f2b1f41423523dbb0eadf32063add1d3a187701b40f741c1f6be2a",
+      "sha256": "6f6d83e403967da67005a37edeca6425235e00e1af043c1aa48aeb7af083ee0c",
       "bytes": 124929,
       "diagnostics": [
         "chart-data-adapted/histogram-binned"
@@ -1706,11 +1732,20 @@
           ],
           "layoutParts": 50,
           "layoutTagParts": 49
+        },
+        {
+          "sha256": "52e1dd3030f2b1f41423523dbb0eadf32063add1d3a187701b40f741c1f6be2a",
+          "bytes": 124929,
+          "diagnostics": [
+            "chart-data-adapted/histogram-binned"
+          ],
+          "layoutParts": 50,
+          "layoutTagParts": 49
         }
       ]
     },
     "histogram-category": {
-      "sha256": "807917d16262d6170a780606017ac1c1fa9c117b32d5757d9d7e9c3d06a78059",
+      "sha256": "9d996b08a4ce63166a4a7b30c580016c60d1b824797c518d518fe2ea47493273",
       "bytes": 124941,
       "diagnostics": [
         "chart-data-adapted/chartex-fallback"
@@ -2021,11 +2056,20 @@
           ],
           "layoutParts": 50,
           "layoutTagParts": 49
+        },
+        {
+          "sha256": "807917d16262d6170a780606017ac1c1fa9c117b32d5757d9d7e9c3d06a78059",
+          "bytes": 124941,
+          "diagnostics": [
+            "chart-data-adapted/chartex-fallback"
+          ],
+          "layoutParts": 50,
+          "layoutTagParts": 49
         }
       ]
     },
     "pareto-multi": {
-      "sha256": "78ffd5e6253d26982270eee7da3a83396710a6faed7d8609d52d1a83b470e011",
+      "sha256": "b736da878f2e78259163268b151a4d2521f6182fc19d7731bf23b8d91cb9c946",
       "bytes": 125720,
       "diagnostics": [
         "chart-data-adapted/chart-fallback"
@@ -2329,11 +2373,20 @@
           ],
           "layoutParts": 50,
           "layoutTagParts": 49
+        },
+        {
+          "sha256": "78ffd5e6253d26982270eee7da3a83396710a6faed7d8609d52d1a83b470e011",
+          "bytes": 125720,
+          "diagnostics": [
+            "chart-data-adapted/chart-fallback"
+          ],
+          "layoutParts": 50,
+          "layoutTagParts": 49
         }
       ]
     },
     "box-multi": {
-      "sha256": "f93717d41bd55dc455ff3331c35efe61292438fd5a3d1e484f58e076341605fb",
+      "sha256": "df4e52849a4ed1649f93dc01490d74c9d4bb85b8f6262200771f333387b5f998",
       "bytes": 125590,
       "diagnostics": [
         "chart-data-adapted/chartex-fallback",
@@ -2665,11 +2718,21 @@
           ],
           "layoutParts": 50,
           "layoutTagParts": 49
+        },
+        {
+          "sha256": "f93717d41bd55dc455ff3331c35efe61292438fd5a3d1e484f58e076341605fb",
+          "bytes": 125590,
+          "diagnostics": [
+            "chart-data-adapted/chartex-fallback",
+            "chart-data-adapted/chart-fallback"
+          ],
+          "layoutParts": 50,
+          "layoutTagParts": 49
         }
       ]
     },
     "waterfall-single": {
-      "sha256": "76db1aeef8a87c338427df2129ccc44a551fcf7e3282003c19c8a14f5771aa41",
+      "sha256": "ffb20f756a31c9caf6b536e50cb2059541625e6a549615fe2172f8645d5c41b1",
       "bytes": 125373,
       "diagnostics": [
         "chart-data-adapted/chartex-fallback",
@@ -3003,11 +3066,21 @@
           ],
           "layoutParts": 50,
           "layoutTagParts": 49
+        },
+        {
+          "sha256": "76db1aeef8a87c338427df2129ccc44a551fcf7e3282003c19c8a14f5771aa41",
+          "bytes": 125373,
+          "diagnostics": [
+            "chart-data-adapted/chartex-fallback",
+            "chart-data-adapted/row-numbers"
+          ],
+          "layoutParts": 50,
+          "layoutTagParts": 49
         }
       ]
     },
     "funnel-category": {
-      "sha256": "98839004e6df21dec0a364c5350ac0589de8f7cc823e5be30aaf0e0a14eb338b",
+      "sha256": "fa380c1dc65a5af06da5e23860f97e9da40cc8fc540cfcb2fc3afa6afd326cfd",
       "bytes": 124923,
       "diagnostics": [
         "chart-data-adapted/chartex-fallback"
@@ -3309,11 +3382,20 @@
           ],
           "layoutParts": 50,
           "layoutTagParts": 49
+        },
+        {
+          "sha256": "98839004e6df21dec0a364c5350ac0589de8f7cc823e5be30aaf0e0a14eb338b",
+          "bytes": 124923,
+          "diagnostics": [
+            "chart-data-adapted/chartex-fallback"
+          ],
+          "layoutParts": 50,
+          "layoutTagParts": 49
         }
       ]
     },
     "world-category": {
-      "sha256": "2e68a1ee1f8d933560cf649d757e66dc54b288e0af233ddc0df34a88732d4e84",
+      "sha256": "e4d11162d194cccffd3319594ff9fbdee76dc54ef35dd843c9e928cdd611c01b",
       "bytes": 123894,
       "diagnostics": [
         "chart-data-adapted/chartex-fallback"
@@ -3626,11 +3708,20 @@
           ],
           "layoutParts": 49,
           "layoutTagParts": 48
+        },
+        {
+          "sha256": "2e68a1ee1f8d933560cf649d757e66dc54b288e0af233ddc0df34a88732d4e84",
+          "bytes": 123894,
+          "diagnostics": [
+            "chart-data-adapted/chartex-fallback"
+          ],
+          "layoutParts": 49,
+          "layoutTagParts": 48
         }
       ]
     },
     "all-seven": {
-      "sha256": "a56ed73b222c8bb5ebc63ca08b790055ec9ab372ae6cf468443e5b3f0aaf4fb8",
+      "sha256": "19f46f26caef07dafff7ace60ffacf7de683147f91008e48a6555ac2641f51a2",
       "bytes": 189519,
       "diagnostics": [
         "chart-data-adapted/chartex-fallback",
@@ -4146,6 +4237,22 @@
         {
           "sha256": "fdf96b0b1abd961c1a8d25480e8507000bca8a938e2e3fb831a56989c39f4613",
           "bytes": 189512,
+          "diagnostics": [
+            "chart-data-adapted/chartex-fallback",
+            "chart-data-adapted/chartex-fallback",
+            "chart-data-adapted/chartex-fallback",
+            "chart-data-adapted/chartex-fallback",
+            "chart-data-adapted/chart-fallback",
+            "chart-data-adapted/chartex-fallback",
+            "chart-data-adapted/chartex-fallback",
+            "chart-data-adapted/chart-fallback"
+          ],
+          "layoutParts": 50,
+          "layoutTagParts": 49
+        },
+        {
+          "sha256": "a56ed73b222c8bb5ebc63ca08b790055ec9ab372ae6cf468443e5b3f0aaf4fb8",
+          "bytes": 189519,
           "diagnostics": [
             "chart-data-adapted/chartex-fallback",
             "chart-data-adapted/chartex-fallback",
