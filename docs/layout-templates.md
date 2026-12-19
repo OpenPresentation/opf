@@ -140,8 +140,8 @@ Use middle anchoring for a compact statement, quotation, headline metric or shor
 substantial text, lists, charts and tables top-aligned so readers can compare common starting positions. A region's
 anchor never moves the title: it stays in its own heading region. Anchoring does not enlarge short text to fill unused space.
 A short body that grows to fill its room ([LH-48](#a-body-that-fills-too-little-lh-48)) sits where a written anchor says: the
-region's, a split's or the record's `y`. With none written it sits in the middle of the space under the headings. A table keeps
-its place.
+region's, a split's or the record's `y`, `top` included, so `{ "y": "top" }` is not the same as no anchor. With none written it
+sits in the middle of the space under the headings. A region's only table stays in the middle either way.
 
 #### Display headings (LH-130)
 
@@ -660,9 +660,8 @@ Short content steps up instead of sitting small at the top of an empty body, as 
   its lists one size, there too. A layout whose regions may draw their content (a sequence's badges, a diagram) keeps the
   three steps. On a layout the body then sits in the
   middle of the space under the headings, or where the layout's written anchor says (FR-15): rows that hug
-  their content move down (to the top or the foot when the regions that hold blocks write that `y`; regions that write different
-  ones keep the middle), regions take the height their blocks need in the middle of their cells (at the end a written `y` names),
-  and cards hug their text (LH-64's hug, whatever it fills of a card).
+  their content move down, regions take the height their blocks need in the middle of their cells (at the end a written `y`
+  names), and cards hug their text (LH-64's hug, whatever it fills of a card). In a row of numbers that hugs its content, the row moves when the regions that hold blocks agree on a written `y`; regions that write nothing follow, and different ones keep the middle. Other regions side by side are each placed by their own written `y`.
 - **A table and the note under it** (a `table` layout's body and aside, TAB-1). The pair grows as a body of paragraphs does, the
   table by the scale's ratio up to its display size and its rows with it, while it covers under three quarters of the body and to
   at most three quarters (`TABLE_NOTE_GROWN_TARGET`, the target of LH-75's pair beside each other), so a third row or a longer note
