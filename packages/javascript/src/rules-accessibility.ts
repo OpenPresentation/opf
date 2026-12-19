@@ -589,8 +589,9 @@ type Placed = { path: string; box: { x: number; y: number; width: number; height
 /** The cell a block was given, for a block whose own anchor places it inside that cell (its box only says where the anchor moved it). */
 type CellOf = (blockPath: string, box: Placed['box']) => Placed['box'] | undefined;
 /**
- * FR-14 (row alignment): a block the author places in its cell (its own `anchor` y: a card at the middle or the foot of its row) is read
- * where its cell is, not where the anchor moved it inside the cell: the cell of its container's flow that holds the block's box.
+ * FR-14 (row alignment): a block the author places in its cell (its own `anchor` y: a card at the middle or the foot of its row), or a
+ * group whose own `composition.anchor` y places its blocks lower in their card, is read where its cell is, not where the anchor moved it
+ * inside the cell: the cell of its container's flow that holds the block's box.
  */
 function placedCells(slide: RuleSlide): CellOf | undefined {
 	const flows = slide.composition?.flows;
@@ -599,7 +600,8 @@ function placedCells(slide: RuleSlide): CellOf | undefined {
 		const recordOf = (value: unknown): Record<string, unknown> | undefined => typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : undefined;
 		let block: unknown = slide.slide;
 		for (const part of blockPath.split('.').slice(2)) block = Array.isArray(block) ? block[Number(part)] : recordOf(block)?.[part];
-		if (recordOf(recordOf(block)?.anchor)?.y === undefined) return undefined;
+		const own = recordOf(block);
+		if (recordOf(own?.anchor)?.y === undefined && recordOf(recordOf(own?.composition)?.anchor)?.y === undefined) return undefined;
 		const flow = flows.find((entry) => entry.path === blockPath.slice(0, blockPath.lastIndexOf('.blocks.')));
 		if (!flow) return undefined;
 		const x = box.x + box.width / 2, y = box.y + box.height / 2;

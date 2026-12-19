@@ -130,5 +130,7 @@ test('no reading-order warning for a card the author placed at the foot of its r
     const blocks = [textCards[0], { ...textCards[1], anchor: { y } }, textCards[2]];
     const findings = validate({ slides: [row(blocks)] }).findings.filter((entry) => entry.ruleId === 'opf/reading-order');
     assert.deepEqual(findings, [], `anchor y ${y}`);
+    const inside = [textCards[0], { ...textCards[1], composition: { anchor: { y } } }, textCards[2]];
+    assert.deepEqual(validate({ slides: [row(inside)] }).findings.filter((entry) => entry.ruleId === 'opf/reading-order'), [], `composition anchor y ${y}`);
   }
 });
