@@ -15483,8 +15483,10 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   for (const found of documentIcons(slide)) {
     const at = path + found.path.slice('slide'.length), value = found.value;
     // An overlay shape's icon is drawn by the overlay pass (shapeIconOf), which reports its own.
-    if (found.path.startsWith('slide.shapes.') || drawnIcons.has(at) || reported.has(at) || !resolveIcon(options.presentation ?? {}, value, { darkBackground: options.darkBackground === true }).ok) continue;
-    iconDiagnostics.push({ code: 'icon-dropped', path: at, message: at === `${path}.icon`
+    // OPF 0.38: documentIcons reports an object-form icon at `.icon.name`; it is drawn, and reported by the passes above, at `.icon`.
+    const iconAt = at.replace(/\.icon\.name$/, '.icon');
+    if (found.path.startsWith('slide.shapes.') || drawnIcons.has(at) || drawnIcons.has(iconAt) || reported.has(at) || reported.has(iconAt) || !resolveIcon(options.presentation ?? {}, value, { darkBackground: options.darkBackground === true }).ok) continue;
+    iconDiagnostics.push({ code: 'icon-dropped', path: at, message: iconAt === `${path}.icon`
       ? "The mark is not drawn: a slide's icon stands at the top of its heading group, and this slide has no tag, title or subtitle. Add a heading, or draw the mark as an overlay shape."
       : ruleOn('icons') || ruleOn('icon-floor')
       ? 'The icon is not drawn: icons draw on the first-level entries of an unnumbered list, on metrics, on groups and on shapes, and this one marks none of them here.'
