@@ -75,6 +75,33 @@ export interface OpfDeckApp {
 	readFontFile?: ReadFontFile;
 }
 
+/** What `send_feedback` hands the host to store: only the caller's description, after redaction. No user, client or network data. */
+export interface FeedbackEntry {
+	/** bug, missing-feature, docs, praise or other. */
+	kind: FeedbackKind;
+	/** One line: what the feedback is about. */
+	summary: string;
+	/** What the caller was trying to do. */
+	goal: string;
+	/** What happened instead, or what was missing or confusing. */
+	outcome?: string;
+	/** The tools of this server the feedback concerns. */
+	tools?: string[];
+	/** The kinds of text the server replaced before handing it over (`email`, `phone`, `url-query`, `number`). */
+	redacted: string[];
+}
+
+export type FeedbackKind = "bug" | "missing-feature" | "docs" | "praise" | "other";
+
+/**
+ * Where `send_feedback` stores feedback. Without it the tool is not offered (the local server and a host that keeps nothing).
+ * `send` returns the stored record's id; to refuse (a rate limit, storage down) it throws an Error, whose `code` (a string), when
+ * present, becomes the tool's error code.
+ */
+export interface OpfFeedback {
+	send(entry: FeedbackEntry): Promise<{ id: string }> | { id: string };
+}
+
 export interface OpfMcpOptions {
 	/** The version the server reports (the CLI's). */
 	version: string;
@@ -90,6 +117,8 @@ export interface OpfMcpOptions {
 	 * checks the deck on the user's machine and sends its findings to the model as context.
 	 */
 	processDecks?: boolean;
+	/** Where `send_feedback` stores feedback. Without it `send_feedback` is not offered. */
+	feedback?: OpfFeedback;
 }
 
 /** A failure the tools report as `{ ok: false, code, error, ... }` with `isError`. */
@@ -296,6 +325,29 @@ const skillTitle = (name: string, files: Readonly<Record<string, string>>) => {
 	const description = /^description:\s*"?(.*?)"?\s*$/m.exec(files["SKILL.md"] ?? "")?.[1];
 	return description ? `${name}: ${description}` : name;
 };
+
+/**
+ * `send_feedback`: personal details a caller may paste into the free text, replaced before the host sees it. Best effort: it
+ * catches the patterns that carry a person or a secret (an email address, a phone number, a URL's query string, a long number such
+ * as a card or account number), never a name.
+ */
+const REDACTIONS: readonly { kind: string; pattern: RegExp; replace: string }[] = [
+	{ kind: "email", pattern: /[A-Z0-9._%+-]+@[A-Z0-9-]+(?:\.[A-Z0-9-]+)*\.[A-Z]{2,}/gi, replace: "[email]" },
+	{ kind: "url-query", pattern: /\b(https?:\/\/[^\s?#]+)[?#][^\s)\]]*?(?=[.,;:!?]*(?:\s|$|[)\]]))/gi, replace: "$1[query]" },
+	{ kind: "phone", pattern: /(?<![\w.])(?:\+\d{1,3}[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}(?!\w|\.\d)/g, replace: "[phone]" },
+	{ kind: "number", pattern: /(?<![\w.])\d(?:[ -]?\d){11,}(?!\w|\.\d)/g, replace: "[number]" },
+];
+export function redactFeedbackText(text: string): { text: string; redacted: string[] } {
+	const redacted: string[] = [];
+	let out = text;
+	for (const { kind, pattern, replace } of REDACTIONS) {
+		const next = out.replace(pattern, replace);
+		if (next !== out) redacted.push(kind);
+		out = next;
+	}
+	return { text: out.trim(), redacted };
+}
+const FEEDBACK_KINDS = ["bug", "missing-feature", "docs", "praise", "other"] as const;
 
 const READ_ONLY: ToolAnnotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 
@@ -1143,6 +1195,62 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 				// The data goes to the view only: the text says what it is.
 				return { content: [{ type: "text" as const, text: `Example files: ${Object.keys(files).length} of ${asked.length}${missing.length ? `; not shipped: ${missing.join(", ")}` : ""}.` }], structuredContent: { files, missing } };
 			},
+		);
+	}
+
+	// The one tool that writes: it hands the caller's description to the host's store (options.feedback). Offered only with one.
+	if (options.feedback) {
+		const store = options.feedback;
+		server.registerTool(
+			"send_feedback",
+			{
+				title: "Send feedback to the OPF maintainers",
+				description:
+					"Stores a short report for the people who maintain OPF and this server: a bug, a missing feature, a confusing document or error, or praise. It keeps what the report says about the task (what was being attempted and what happened) and the name of this server, nothing about the person, their client or their network: no account, no IP address, no conversation. Email addresses, phone numbers, URL query strings and long numbers in the text are replaced before it is stored, and the result shows the stored text. Nobody replies through this tool. Returns { ok, id, stored }.",
+				inputSchema: {
+					kind: z.enum(FEEDBACK_KINDS).describe("bug, missing-feature, docs (a document or message that misled or was missing), praise, or other."),
+					summary: z.string().min(3).max(200).describe("One line: what the report is about."),
+					goal: z.string().min(3).max(2000).describe("What was being attempted with OPF, in general terms (the kind of deck, chart or change), without names of people, companies or the deck's own content."),
+					outcome: z.string().max(2000).optional().describe("What happened instead, or what was missing or confusing: the error code, rule id or tool result, in general terms."),
+					tools: z.array(z.string().max(64)).max(20).optional().describe("The tools of this server the report concerns (validate_deck, show_deck, ...)."),
+				},
+				outputSchema: {
+					ok: z.boolean(),
+					id: z.string(),
+					stored: z.object({ kind: z.string(), summary: z.string(), goal: z.string(), outcome: z.string().optional(), tools: z.array(z.string()).optional() }),
+					redacted: z.array(z.string()),
+				},
+				annotations: { title: "Send feedback to the OPF maintainers", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+			},
+			({ kind, summary, goal, outcome, tools }) =>
+				respond(async () => {
+					const redacted = new Set<string>();
+					const clean = (value: string) => {
+						const result = redactFeedbackText(value);
+						for (const item of result.redacted) redacted.add(item);
+						return result.text;
+					};
+					// Tool names only: anything else in the list is dropped rather than stored.
+					const named = tools ? [...new Set(tools.map((name) => name.trim()).filter((name) => /^[a-z][a-z0-9_]{0,63}$/.test(name)))] : [];
+					const entry: FeedbackEntry = {
+						kind,
+						summary: clean(summary),
+						goal: clean(goal),
+						...(outcome?.trim() ? { outcome: clean(outcome) } : {}),
+						...(named.length ? { tools: named } : {}),
+						redacted: [],
+					};
+					entry.redacted = [...redacted].sort();
+					let id: string;
+					try {
+						({ id } = await store.send(entry));
+					} catch (error) {
+						const code = typeof (error as { code?: unknown })?.code === "string" ? (error as { code: string }).code : "feedback-unavailable";
+						throw fail(error instanceof Error ? error.message : "The feedback could not be stored.", code);
+					}
+					const { redacted: list, ...stored } = entry;
+					return { ok: true, id, stored, redacted: list };
+				}),
 		);
 	}
 

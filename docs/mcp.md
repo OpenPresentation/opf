@@ -68,7 +68,7 @@ Build it from a checkout: `pnpm --filter "@openpresentation/mcp..." run build`, 
 
 ## Tools
 
-Every tool takes JSON arguments and returns structured JSON (`structuredContent`, with the same JSON as text for clients that read only text; `show_deck`, `read_font_file`, `read_icons` and `read_example_files` answer in their own text). A failure comes back with `isError: true` and a text report `{ ok: false, code, error, ... }` (no structured content), with a stable `code` (`unknown-id`, `invalid-document`, ...) and, where it helps, a suggestion ("Did you mean two-column?"). All tools are read-only.
+Every tool takes JSON arguments and returns structured JSON (`structuredContent`, with the same JSON as text for clients that read only text; `show_deck`, `read_font_file`, `read_icons` and `read_example_files` answer in their own text). A failure comes back with `isError: true` and a text report `{ ok: false, code, error, ... }` (no structured content), with a stable `code` (`unknown-id`, `invalid-document`, ...) and, where it helps, a suggestion ("Did you mean two-column?"). All tools are read-only except `send_feedback`, which is offered only by a host that stores feedback ([Feedback](#feedback-send_feedback)).
 
 | Tool | Arguments | Returns |
 | --- | --- | --- |
@@ -86,6 +86,15 @@ Every tool takes JSON arguments and returns structured JSON (`structuredContent`
 | `read_font_file` | `file` (a path from the renderer's font manifest), `offset?` | For the viewer only (`_meta.ui.visibility: ["app"]`; a host hides it from the model). `{ file, offset, total, bytes }`: at most 512 KiB of the file, base64. Offered by `opf-mcp` when `@openpresentation/opf-render` is installed beside it. |
 | `read_icons` | `set` (`lucide`, `tabler`), `names` (at most 100 icon names), `index?` | For the viewer only (`_meta.ui.visibility: ["app"]`). `{ set, icons, errors?, index? }`: the path data of the icons the set has (a name it lacks is left out: the index names every icon), why a name could not be read, and with `index` the set's index (`names`, `viewBox`, `style`, stroke settings, `name`, `version`, `license`, `copyright`, `licenseText`). The viewer asks for the index once per set. Offered when the server has icon sets (`sources.iconSets`; `opf-mcp` and the `.mcpb` read the installed files) and the viewer. |
 | `read_example_files` | `names` (at most 32 paths as a deck names them, `./assets/logo.svg`) | For the viewer only (`_meta.ui.visibility: ["app"]`). `{ files, missing }`: the image files the bundled example decks name by a relative path, as base64 data URIs (the 13 files core ships for `opf create --example`, 109 KB), and the paths it does not have. It is a lookup in the examples' own files: any other path is reported missing, and nothing is read from disk or fetched. Offered whenever the server has the viewer; with sources that carry no example files (`ExamplePage.files`; the default sources have them) every path is missing. |
+| `send_feedback` | `kind` (`bug`, `missing-feature`, `docs`, `praise`, `other`), `summary` (one line, at most 200 characters), `goal` (what was being attempted, at most 2,000), `outcome?` (what happened instead, at most 2,000), `tools?` (tool names) | `{ ok, id, stored, redacted }`: the record id, the text as stored and the kinds of text replaced. Offered only when the host passes `feedback` ([Feedback](#feedback-send_feedback)) |
+
+## Feedback (`send_feedback`)
+
+`send_feedback` is the server's one write tool. `createOpfMcpServer({ feedback: { send } })` offers it; without `feedback` (the stdio server, `opf mcp`, the bundle) it is not listed. Its annotations say what it does: `readOnlyHint: false`, `destructiveHint: false` (it adds a record and changes nothing else), `idempotentHint: false`, `openWorldHint: false`.
+
+It takes a description of the task, not of the person: the kind, a one-line summary, what was being attempted, what happened and the tools involved. There is no field for a name, an email address, an account or a client, and the server adds none. In the free text it replaces email addresses, phone numbers, URL query strings and fragments, and numbers of twelve digits or more (card and account numbers) with `[email]`, `[phone]`, `[query]` and `[number]` before the host sees it (`redactFeedbackText`; best effort: a name in the text stays). The result shows the stored text, so the user can see exactly what was sent. The host's `send(entry)` stores the record and returns its id; it adds the source app and time and throws an error with a `code` (`rate-limited`, `feedback-unavailable`) to refuse.
+
+The hosted server at `https://openpresentation.org/mcp` stores feedback in a Cloudflare KV namespace that the openpresentation.org repository describes (`docs/cloudflare.md`, "Feedback"), with the record format shared by the Data Advantage MCP servers.
 
 ## Resources
 
