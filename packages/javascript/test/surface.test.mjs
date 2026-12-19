@@ -69,7 +69,8 @@ describe('composition', () => {
     // `card` in a deck with cards is the card object (and keeps the block out of the automatic rules).
     const same = composeSlide({ title: 'Results', blocks: blocks.map((block, index) => (index === 0 ? { ...block, surface: 'card' } : block)), design: { surface: 'card' } });
     assert.ok(same.items.filter((item) => item.field === 'text').every((item) => item.frameBox), 'every block is on a card');
-    assert.deepEqual(same.blockSurfaces.map((entry) => entry.path), ['slides.0.blocks.0'], 'the word draws the card object');
+    // FR-14 review M2 (owner, 2026-12-19): the bare card of a deck that draws cards is the design card itself, so it has no surface entry.
+    assert.equal(same.blockSurfaces, undefined, 'the word draws the design card, not a card object');
   });
 
   test('"none" on a group or a region takes the cards from its blocks; "card" on a block there gives one back', () => {

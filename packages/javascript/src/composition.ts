@@ -9497,7 +9497,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // LH-131: the plain card of the cell of a featured set being placed (placeNode), which every block of the cell shares.
   let insideCard: LayoutBox | undefined;
   // LH-131: a block or group drawn as one card whatever the design's cards: the emphasis surface's, or a cell of a featured set.
-  const cardedNode = (node: Pending): boolean => (node.emphasis !== undefined && node.emphasis === chosenEmphasis) || node.cardCell === true || node.surface !== undefined || (hasCards && !!node.children && !node.synthetic && !node.bare);
+  const cardedNode = (node: Pending): boolean => (node.emphasis !== undefined && node.emphasis === chosenEmphasis) || node.cardCell === true || node.surface !== undefined || (hasCards && !!node.children && !node.synthetic && !node.bare && !tierGroups.has(node.path) && !tierOf(node) && !node.children.some(child => child.field === 'image' && !child.children));
   // FR-14: the authored surfaces placed so far (outer before inner) and the one whose group is being placed (placeNode), and a group of
   // `surface: none` being placed (its blocks take no cards). `surfacePad`: a surface's authored padding in canvas pixels, per side.
   const blockSurfaces: { path: string; region?: string; parent?: number; box: LayoutBox; surface: Record<string, unknown> | 'card' | 'emphasis' }[] = [];
@@ -11046,7 +11046,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // FR-14 (owner, 2026-12-19): on a slide that draws cards a group is one card, not a card per block (an authored group; not one of
     // `surface: none`, nor a tier, a person or a group the engine made).
     const ownCard = !insideEmphasis && !insideEmphasisRegion && !insideCard && (node.cardCell === true
-      || (cards && !!node.children && !node.synthetic && !node.bare && !insideBare && !insideTier && node.emphasis === undefined && !tierGroups.has(node.path)));
+      || (cards && !!node.children && !node.synthetic && !node.bare && !insideBare && !insideTier && !node.children.some(child => child.field === 'image' && !child.children) && node.emphasis === undefined && !tierGroups.has(node.path) && !tierOf(node)));
     // The block's own path: a leaf's node path names its payload field (`slides.0.blocks.1.text`).
     const ignoredAt = `${node.surface?.path ?? (!node.children && node.field && node.path.endsWith(`.${node.field}`) ? node.path.slice(0, -node.field.length - 1) : node.path)}.surface`;
     if (insideEmphasisRegion && node.surface !== undefined && !diagnostics.some(entry => entry.code === 'surface-ignored' && entry.path === ignoredAt)) diagnostics.push({ code: 'surface-ignored', path: ignoredAt, message: 'surface is not drawn: the block is in a layout region on the emphasis surface, and nothing on that surface takes a surface of its own.' });

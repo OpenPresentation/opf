@@ -23,7 +23,9 @@ const buildOrBuy = {
     ]),
   ],
 };
-const short = { title: 'Build or buy', blocks: [column('first', 'Why buy', [{ text: 'Live in 8 weeks', description: 'Faster start' }, { text: 'Predictable cost', description: 'Flat fee' }, { text: 'Proven at scale', description: 'Reference customers' }]), column('second', 'Why build', [{ text: 'Full control', description: 'Our roadmap' }, { text: 'No seat fees', description: 'Flat cost' }, { text: 'Deeper integration', description: 'In the product' }])] };
+// Two entries a column: since FR-14 (owner, 2026-12-19, surface q1/D3) a column group is one card holding its heading and its list, so a
+// third ruled row no longer fits the card at its size and the guard (rightly) keeps the stacked list there.
+const short = { title: 'Build or buy', blocks: [column('first', 'Why buy', [{ text: 'Live in 8 weeks', description: 'Faster start' }, { text: 'Predictable cost', description: 'Flat fee' }]), column('second', 'Why build', [{ text: 'Full control', description: 'Our roadmap' }, { text: 'No seat fees', description: 'Flat cost' }])] };
 const lists = (result) => result.items.filter((item) => item.field === 'items');
 const heads = (result) => result.items.filter((item) => /\.blocks\.0\.text$/.test(item.path));
 const outer = (item) => item.frameBox ?? item.box;

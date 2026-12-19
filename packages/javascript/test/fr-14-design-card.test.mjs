@@ -104,7 +104,8 @@ describe('composition and drawing', () => {
     assert.equal(plain.blockSurfaces, undefined);
     assert.ok(plain.items.filter((item) => item.frameBox).length >= 3);
     assert.deepEqual(JSON.parse(JSON.stringify(empty.items)), JSON.parse(JSON.stringify(plain.items)), 'an empty design.card is no card style');
-    assert.equal(compose(deck()).blockSurfaces, undefined);
+    // FR-14 (owner, 2026-12-19, surface q1): the word `card` on a block of a deck without cards draws the card preset's surface, as the object does.
+    assert.deepEqual(compose(deck()).blockSurfaces.map((entry) => entry.path), ['slides.0.blocks.0', 'slides.0.blocks.1', 'slides.0.blocks.2']);
   });
 
   test("every card draws design.card: the automatic card, surface \"card\" and preset \"card\" (whose own keys win)", () => {
@@ -160,10 +161,12 @@ describe('composition and drawing', () => {
     assert.equal(frame.payload.stroke, 'none', 'and nothing else: it still starts from nothing');
   });
 
-  test('preset "card" with a variant and no fill keeps the card\'s fill (the variant does not fill it)', () => {
+  test('preset "card" with a variant and no fill is drawn in the variant\'s background', () => {
     const result = compose(deck({ card: { radius: 12 } }, { blocks: [{ surface: { preset: 'card', variant: 'accent1' }, text: 'Harbor map' }, { text: 'Tide feed' }] }));
     const plain = compose(deck({ card: { radius: 12 } }, { blocks: [{ surface: 'card', text: 'Harbor map' }, { text: 'Tide feed' }] }));
-    assert.equal(frameOf(result, 'slides.0.blocks.0').payload.fill, frameOf(plain, 'slides.0.blocks.0').payload.fill);
+    // FR-14 (owner, 2026-12-19): with a variant and no fill of its own the card is the variant's background, its text readable on it.
+    assert.equal(frameOf(result, 'slides.0.blocks.0').payload.fill, 'accent1');
+    assert.notEqual(frameOf(result, 'slides.0.blocks.0').payload.fill, frameOf(plain, 'slides.0.blocks.0').payload.fill);
   });
 });
 
