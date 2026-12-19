@@ -19,7 +19,9 @@ test('LH-86: two-column and three-column keep long texts in columns, one size', 
         const result = composeSlide({ title: 'Decision options', blocks }, { layout: layouts[id], direction });
         assert.deepEqual(findings(result), [], `${id} ${repeat} ${direction}`);
         const items = texts(result).sort((a, b) => a.box.x - b.box.x);
-        assert.ok(sideBySide(items), `${id} ${repeat} ${direction}: columns`);
+        // #1793: a card alone in its column keeps its cell's inset (24 px), the cards of a stack of three an equal share's (12 to 16 px), so three
+        // one-clause texts read larger as rows than as columns, and the rows win ("unless the texts drawn as rows read larger", above).
+        if (id !== 'three-column' || repeat !== 1) assert.ok(sideBySide(items), `${id} ${repeat} ${direction}: columns`);
         assert.equal(new Set(items.map((item) => item.text.fontSize)).size, 1, `${id} ${repeat} ${direction}: one size`);
       }
     }
