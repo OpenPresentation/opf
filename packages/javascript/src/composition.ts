@@ -5990,6 +5990,8 @@ const NO_RULES: ReadonlySet<GuardedRule> = new Set();
  * (withCards), and held to the settled slide without them too (composeSlide, NO_STEPS), since a slide without cards may grow its body (LH-48).
  */
 const DRAWING_RULES: readonly GuardedRule[] = ['featured-card', 'delta-pill', 'check-tiles', 'icon-floor', 'icons', 'icon-chips'];
+/** LH-14, FR-12: the rules that draw an author's icons, in GUARDED_RULES order: the floor chips, the compact ones, the full ones. */
+const ICON_RULES: readonly GuardedRule[] = ['icon-floor', 'icons', 'icon-chips'];
 /** LH-131, LH-137: guardedCore composes a slide again with this flag to see it without the drawing rules. */
 const NO_DRAWING = Symbol('opf.noDrawing');
 /** LH-165, LH-162, LH-69: icon cards, text tiles and placed tiles, tried on top of the rules the guard keeps (withCards). */
@@ -7278,6 +7280,17 @@ function composeVariant(input: unknown, options: ComposeSlideOptions, before: Tr
   if (fired.has('portraits') && !kept.has('portraits')) return composeVariant(input, { ...options, [NO_PORTRAITS]: true } as ComposeSlideOptions, before, floor, held);
   // A growth step (growBody) never drops a rule the slide's own composition kept: an arrangement that reads well only without it is refused.
   if (held && [...held].some(rule => fired.has(rule) && !kept.has(rule))) return undefined;
+  // #1779: an author's icons fire no rule (they are on wherever a chip resolves), so the slide without the rules, where the fallback starts,
+  // draws none, although the arrangement with every rule drew them: a row of icon cards that grew (LH-48) to a shorter measure lost every
+  // chip with the room to draw it, and icon-dropped said the slide had none. As guardedRules does, the icons are tried on top of what the
+  // fallback kept, on the floor chips, then the compact and the full ones, each kept only when no block reads smaller than without them.
+  if (ruled?.icons?.length && best && !best.icons?.length) {
+    const iconless = trackQuality(best, options);
+    for (const rule of ICON_RULES) {
+      const rules = new Set([...kept, rule]), trial = compose(rules);
+      if (trial?.icons?.length && readsAsWell(iconless, trackQuality(trial, options), floor)) { kept = rules; best = trial; }
+    }
+  }
   return figure(kept, best);
 }
 /**
