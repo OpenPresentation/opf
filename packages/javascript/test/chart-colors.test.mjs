@@ -238,10 +238,13 @@ describe('FR-20: the rule says what is drawn', () => {
 		const light = found(gradient('#E5E7EB'));
 		assert.ok(light.length >= 1);
 		assert.match(light[0].message, /under the chart/);
-		// Under adjust the gradient still reports: the engines shade against one color, and the gradient varies.
+		// Under adjust on a slide gradient the engines shade against the slide's one background color; the drawn color is measured against every
+		// color of the gradient under the chart, and reported where it is still under 3:1 (FR-20, owner 2026-12-19).
 		const adjusted = found({ ...gradient('#E5E7EB'), slides: gradient('#E5E7EB').slides.map((slide) => ({ ...slide, chart: { ...slide.chart, colorContrast: 'adjust' } })) });
 		assert.ok(adjusted.length >= 1);
-		assert.match(adjusted[0].message, /drawn lighter or darker against #[0-9A-F]{6} \(colorContrast: adjust\), but this background varies, so it may stay under 3:1 in places/);
+		assert.match(adjusted[0].message, /is drawn as #[0-9A-F]{6}(, shaded from the written color \(colorContrast: adjust\),| \(colorContrast: adjust\)) and has [\d.]+:1 contrast against the background under the chart .* it is shaded against #[0-9A-F]{6} alone, and this background varies/);
+		assert.ok(colorContrast(adjusted[0].measured.drawn, adjusted[0].measured.panel) < 3);
+		assert.equal(adjusted[0].severity, 'info');
 		assert.match(adjusted[0].help, /every part of the background under the chart/);
 	});
 

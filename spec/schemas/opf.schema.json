@@ -5581,7 +5581,7 @@
           "type": "string",
           "enum": ["as-written", "adjust"],
           "default": "as-written",
-          "description": "What the engines do with an authored color ('colors', 'highlight.color') that has under 3:1 contrast against what the chart stands on: the card it sits in, else the slide background under it. 'as-written' (the default): draw it as written; the validator warns (opf/chart-color-contrast). 'adjust': draw it lighter or darker, to at least 3:1 against the card, else the slide's background color (on a gradient, the one color the slide's variant or scheme names), and apart from the other series; the validator reports the written color only where the chart stands on more than one color (a gradient, or a back-layer shape under it), where that one shade may stay under 3:1 in places. A color with alpha and 'highlight.mutedColor' are never adjusted. The colors the engines pick (the deck palette, the default highlight) always keep 3:1.",
+          "description": "What the engines do with an authored color ('colors', 'highlight.color') that has under 3:1 contrast against what the chart stands on: the card it sits in, else the slide background under it. 'as-written' (the default): draw it as written; the validator reports it as information (opf/chart-color-contrast). 'adjust': draw it lighter or darker, to at least 3:1 against every color the chart stands on: the card; on a block, group or region surface every color of it (each gradient stop, both pattern colors, a translucent fill over what is behind it, a whole-frame overlay over the lightest and darkest picture); else the slide's background color (on a gradient, the one color the slide's variant or scheme names). The shade goes lighter or darker, whichever reaches 3:1 on all of them; where none does (a backdrop that runs from light to dark), the shade whose weakest contrast is highest. On a picture without a whole-frame overlay, whose colors are not known, the color is drawn as written. The validator measures the drawn color and reports it only where it is still under 3:1 somewhere, and a chart on a picture once, as not measurable. A color with alpha and 'highlight.mutedColor' are never adjusted. The colors the engines pick (the deck palette, the default highlight) always keep 3:1.",
           "examples": ["adjust"]
         },
         "highlight": {
@@ -5712,7 +5712,7 @@
         },
         "mutedColor": {
           "$ref": "#/$defs/ColorRef",
-          "description": "The color of every mark that is not highlighted, drawn as written, alpha included; under 1.6:1 against what the chart stands on, the validator warns (opf/chart-color-contrast). Absent, or a value that cannot be resolved (opf/chart-color-unresolved): a neutral the engines mix from the background and the text color (at least 1.6:1 against what the chart stands on).",
+          "description": "The color of every mark that is not highlighted, drawn as written, alpha included; under 1.6:1 against what the chart stands on, the validator reports it as information (opf/chart-color-contrast). Absent, or a value that cannot be resolved (opf/chart-color-unresolved): a neutral the engines mix from the background and the text color (at least 1.6:1 against what the chart stands on).",
           "examples": ["#C4C0BC", "light2"]
         },
         "labels": {

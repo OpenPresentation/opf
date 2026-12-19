@@ -3271,7 +3271,10 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   // a surface are colored with core blockSurfaceLayers (literal, as card text is): a surface on another is read over that one, and one with
   // no fill keeps the colors of what it lies on (the outer surface's, else the slide's).
   const blockSurfaces = geometry.blockSurfaces ?? [];
-  const surfaceContexts = blockSurfaceLayers(slideContext.colorScheme, slideContext.roles, blockSurfaces, slideContext.variables).map(({ on }) => on ? emphasisExportContext(slideContext, on) : undefined);
+  // FR-20 (owner, 2026-12-19): a chart on a surface carries what it stands on (every color of its gradient, pattern, translucent fill or
+  // scrim, or 'unmeasurable' for a picture), which colorContrast: adjust shades an authored color against, as the preview does.
+  const surfaceLayers = blockSurfaceLayers(slideContext.colorScheme, slideContext.roles, blockSurfaces, slideContext.variables);
+  const surfaceContexts = surfaceLayers.map(({ on }) => on ? emphasisExportContext(slideContext, on) : undefined);
   // The theme colors the surfaces' items use that the slide's map does not reach are written as that theme color on this slide's part.
   const schemeEntry = context.slideSchemeColors[slideIndex];
   if (schemeEntry) context.surfaceSchemeColors[slideIndex] = surfaceSchemeColors(schemeEntry.table, [emphasisContext, ...surfaceContexts], slideContext.colorScheme);
@@ -3358,7 +3361,8 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     // LH-06: an item on the emphasis surface is colored with the surface's roles (literal, as card text is), and the surface, a tagged
     // card frame in core's fill and radius with no line, is drawn under the first of them, as the preview draws it.
     if (item.blockSurface !== undefined && usedSurfaces.has(item.blockSurface)) for (; surfacesDrawn <= item.blockSurface && surfacesDrawn < blockSurfaces.length; surfacesDrawn++) if (usedSurfaces.has(surfacesDrawn)) await drawSurface(surfacesDrawn);
-    const itemContext = item.blockSurface !== undefined ? surfaceContexts[item.blockSurface] ?? slideContext : item.emphasis && emphasisContext ? emphasisContext : item.frameBox ? {...slideContext, textColor: slideContext.colors.text, mutedColor: slideContext.colors.mutedText, ...(cardNeutral ? {cardFill: cardNeutral.hex} : {})} : slideContext;
+    const surfaceBackdrop = item.blockSurface !== undefined && (item.field === 'chart' || item.type === 'chart') ? surfaceLayers[item.blockSurface]?.backdrop : undefined;
+    const itemContext = item.blockSurface !== undefined ? (surfaceBackdrop !== undefined ? {...(surfaceContexts[item.blockSurface] ?? slideContext), chartBackdrop: surfaceBackdrop} : surfaceContexts[item.blockSurface] ?? slideContext) : item.emphasis && emphasisContext ? emphasisContext : item.frameBox ? {...slideContext, textColor: slideContext.colors.text, mutedColor: slideContext.colors.mutedText, ...(cardNeutral ? {cardFill: cardNeutral.hex} : {})} : slideContext;
     if (item.emphasis && emphasisContext && !emphasisDrawn) {
       emphasisDrawn = true;
       const {box, radius, path: emphasisPath} = geometry.emphasis;
@@ -4654,8 +4658,10 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   const legibleSeries = chartSchemeSeries(chart.colors, context.colorScheme, colorContext);
   // FR-20: authored colors are written as written unless the chart asks for colorContrast: adjust.
   const asWritten = chartColorsAsWritten(chart);
-  const adjustedPalette = chartPaletteForFill(panelFill, preferredPalette, {legible: legibleSeries, soften: true, asWritten});
-  const strongPalette = chartPaletteForFill(panelFill, preferredPalette, {legible: legibleSeries, asWritten}).map(color=>normalizeHex(color));
+  // FR-20 (owner, 2026-12-19): on a surface of several colors (or a picture) adjust shades against every one of them (or keeps the color).
+  const backdrop = context.chartBackdrop !== undefined ? {backdrop: context.chartBackdrop} : {};
+  const adjustedPalette = chartPaletteForFill(panelFill, preferredPalette, {legible: legibleSeries, soften: true, asWritten, ...backdrop});
+  const strongPalette = chartPaletteForFill(panelFill, preferredPalette, {legible: legibleSeries, asWritten, ...backdrop}).map(color=>normalizeHex(color));
   // LH-161: a pie's or doughnut's last slice is moved off the first (at most 20 L*) when they would read as one tone, else every slice gets a
   // surface-colored border (core chartSlicePlan), as the preview draws it; a moved color is an sRGB literal, never the scheme accent it came from.
   const slicePlan = circular ? chartSlicePlan(panelFill, adjustedPalette, chartData.pointCount, {legible: legibleSeries}) : undefined;
@@ -4664,7 +4670,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   const slicePalette = slicePlan?.colors ?? (chartData.chartex?.layoutId === 'funnel' ? funnelStepColors(panelFill, adjustedPalette, legibleSeries) : adjustedPalette);
   const palette = slicePalette.map(color=>normalizeHex(color));
   const paletteSchemes = chartPaletteSchemes(chart.colors, preferredPalette, strongPalette.map(hex => `#${hex}`), (reference, hex) => schemeColorValue(reference, `#${hex}`, context), context.roles.map?.accents,
-    chartSoftColors(panelFill, preferredPalette, {legible: legibleSeries, asWritten}));
+    chartSoftColors(panelFill, preferredPalette, {legible: legibleSeries, asWritten, ...backdrop}));
   slicePalette.forEach((color, index) => { if (color !== adjustedPalette[index]) paletteSchemes[index] = undefined; });
   Object.assign(context.chartHeadings.get(objectName), {palette, paletteSchemes, circular, ...(layer?.rings ? {ringNames: layer.rings} : {}),
     // FR-20 (E5): the alpha of a series color written with one ('#FFFFFF00'), added to its fill after PptxGenJS wrote the part.
@@ -4684,7 +4690,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   const bandMuted = chartData.chartex || chartData.combo || !chartLayout?.valueAxis ? undefined
     : chartBandMutedColor(chartBandRanges(chartBands(chart), chartLayout.valueAxis).map(band => chartBandFill(band, bandColorsFor)), bandColorsFor.surface, bandColorsFor.text);
   // FR-20: highlight.color and highlight.mutedColor, as written (the accent at 3:1 with colorContrast: adjust); a scheme name stays a theme color.
-  const highlightAuthored = chartHighlightAuthored(chart, context.colorScheme, colorContext);
+  const highlightAuthored = chartHighlightAuthored(chart, context.colorScheme, colorContext, context.chartBackdrop);
   const highlightColorRef = typeof chart.highlight?.color === 'string' ? chart.highlight.color.trim() : undefined;
   // FR-20: a column or bar chart of one series colored by category (chart.colorBy): one color per bar, c:varyColors with a c:dPt each, and no derived emphasis.
   const colorByCategory = chartOptions.colorBy === 'category' && !chartData.chartex && !chartData.combo && chartData.type === 'bar' && chartData.series.length === 1;

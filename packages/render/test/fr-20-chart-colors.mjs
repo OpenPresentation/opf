@@ -109,4 +109,20 @@ let checks = 0;
   checks += 3;
 }
 
+// 9. FR-20 (owner, 2026-12-19): on a gradient surface, adjust shades each authored color to 3:1 against every stop (not only against the stop
+// where the card's text reads worst); on a picture without a whole-frame scrim, whose colors are unknown, it draws the color as written.
+{
+  const stops = ['#F8F5EF', '#29343C'];
+  const surfaceDeck = (surface, colorContrast) => ({ design: { variant: 'light1' }, slides: [{ title: 'Chart', blocks: [{ surface: { ...surface, padding: 24 }, chart: { type: 'column', data: { columns: ['Month', 'Shop', 'Web'], rows: [['Jan', 42, 31], ['Feb', 47, 36]] }, dataLabels: false, colors: ['#FDE68A', '#FBCFE8'], ...(colorContrast ? { colorContrast } : {}) } }] }] });
+  const fillsOf = (svg) => [...new Set([...svg.matchAll(/<(rect|path)\b([^>]*)\/>/g)].map(([, , attrs]) => attributesOf(attrs)).filter((mark) => /^slides\.0\.blocks\.0\.chart\.data\.rows\.\d+\.\d+$/.test(mark['data-opf-path'] ?? '')).map((mark) => mark.fill?.toUpperCase()))];
+  const gradient = { fill: { gradient: { type: 'linear', angle: 0, stops: [{ color: stops[0], position: 0 }, { color: stops[1], position: 1 }] } } };
+  const shaded = fillsOf(toSvg(surfaceDeck(gradient, 'adjust'), 1, { trace: true }));
+  assert.equal(shaded.length, 2, 'two series');
+  for (const color of shaded) for (const stop of stops) assert.ok(colorContrast(color, stop) >= 3, `adjust reaches 3:1 on every stop (${color} on ${stop})`);
+  assert.deepEqual(fillsOf(toSvg(surfaceDeck(gradient), 1, { trace: true })), ['#FDE68A', '#FBCFE8'], 'as written by default');
+  const picture = { image: { src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', alt: 'A picture' } };
+  assert.deepEqual(fillsOf(toSvg(surfaceDeck(picture, 'adjust'), 1, { trace: true })), ['#FDE68A', '#FBCFE8'], 'adjust leaves the colors as written on a picture it cannot measure');
+  checks += 3;
+}
+
 console.log(`fr-20 chart colors (preview): ${checks} checks passed`);

@@ -1,4 +1,5 @@
-import { blockSurfaceLayers, colorTransform, readableSchemeColor, CHART_SERIES_MIN_LIGHTNESS_STEP, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, type EmphasisSurface, emphasisSurface, normalizeHexColor, resolveChartColors, resolveColorRoles, tableHeaderColor, CHART_HIGHLIGHT_MUTED_MIN_CONTRAST, chartColorsAsWritten } from './color.js';
+import { blockSurfaceLayers, colorTransform, readableSchemeColor, CHART_SERIES_MIN_LIGHTNESS_STEP, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, type EmphasisSurface, emphasisSurface, normalizeHexColor, resolveChartColors, resolveColorRoles, tableHeaderColor, CHART_HIGHLIGHT_MUTED_MIN_CONTRAST, chartColorsAsWritten, type ChartBackdrop, chartHighlightAuthored, chartHighlightColors, textColorForFill } from './color.js';
+import { chartTextSize } from './chart-axis.js';
 import { type ComposedOverlayShape, type LayoutBox, textInkBox } from './composition.js';
 import { metricValueColor } from './metric-trend.js';
 import type { ResolvedDesign } from './rule-design.js';
@@ -181,6 +182,41 @@ function chartDesign(slide: RuleSlide, payloadPath: string): ResolvedDesign {
 	return on ? designOnSurface(design, on) : design;
 }
 
+/** FR-20 (defect 5): the data label positions inside a mark, whose text the engines color against the mark (always 4.5:1 on an opaque one). */
+const INSIDE_LABEL = new Set(['center', 'inside-end', 'inside-base']);
+/** FR-20 (defect 5): the chart types whose labels sit inside the marks by default ('auto'): stacked bars and columns, and the treemap and funnel constructs. */
+const INSIDE_BY_DEFAULT = /(stacked|treemap|funnel)/;
+
+/**
+ * FR-20 (defect 5): the text samples of a chart, in the colors the engines draw them: the axis labels, axis titles and legend in the chart
+ * text color (core textColorForFill of the chart-text neutral on the color the chart is drawn on, else the text color), and data labels
+ * outside the marks in the full text color made readable on that color. The engines pick each for the one color the chart is drawn on (the
+ * card, the surface's fill, the emphasis surface or the slide background); `backdrop` is every color under the chart box, so a gradient,
+ * pattern or scrim the chart stands on is measured where the color was not chosen. A label inside a mark is not sampled: the engines color
+ * it against the mark (textColorForFill), so it reaches 4.5:1 on any opaque mark.
+ */
+function chartTextSamples(context: RuleSlide, item: NonNullable<RuleSlide['composition']>['items'][number], backdrop: BackdropSample, scale: number, emphasis: EmphasisSurface | undefined): TextSample[] {
+	const { design, composition } = context;
+	const chart = rec(item.value);
+	const path = pointerOfDotted(item.path);
+	const layers = item.blockSurface !== undefined && composition?.blockSurfaces?.length ? blockSurfaceLayers(design.colorScheme, resolveColorRoles(design.colorScheme, { variant: design.variant, background: design.colors.background }), composition.blockSurfaces, design.variables) : undefined;
+	const on = item.blockSurface !== undefined ? layers?.[item.blockSurface]?.on : item.emphasis ? emphasis : undefined;
+	// The color the engines draw the chart on and the roles of its text (render charts.js, PPTX addChartPayload).
+	const fill = item.frameBox && item.blockSurface === undefined ? design.neutrals.card.hex : (on?.fill ?? design.colors.background);
+	const neutral = on ? on.roles.neutrals.chartText.hex : design.neutrals.chartText.hex;
+	const text = on ? on.roles.text : design.colors.text;
+	const chartText = textColorForFill(fill, neutral, text), labelText = textColorForFill(fill, text);
+	const sizePx = chartTextSize({ width: item.box.width, height: item.box.height, scale, minFontSizePx: (composition as { minFontSizePx?: number } | undefined)?.minFontSizePx });
+	const samples: TextSample[] = [{ path, color: chartText, sizePx, bold: false, backdrop, source: 'default', label: 'Chart text (axis labels, axis titles and legend)' }];
+	const labels = chart.dataLabels;
+	const position = labels !== null && typeof labels === 'object' ? String(rec(labels).position ?? 'auto') : 'auto';
+	const type = String(chart.type ?? '').toLowerCase();
+	const outside = position === 'auto' ? !INSIDE_BY_DEFAULT.test(type) : !INSIDE_LABEL.has(position);
+	if ((labels === true || (labels !== null && typeof labels === 'object')) && outside)
+		samples.push({ path: `${path}/dataLabels`, color: labelText, sizePx, bold: false, backdrop, source: 'default', label: 'Chart data label' });
+	return samples;
+}
+
 function collectSamples(context: RuleSlide): TextSample[] {
 	const measurement = context.measurement;
 	const { design, composition } = context;
@@ -210,7 +246,15 @@ function collectSamples(context: RuleSlide): TextSample[] {
 		// LH-06: an item on the emphasis surface is drawn in the surface's roles on its fill.
 		const onSurface = item.blockSurface !== undefined ? blockSurfaces[item.blockSurface] : undefined;
 		const itemDesign = onSurface ? onSurface.design : item.emphasis && surfaceDesign ? surfaceDesign : design;
-		if (['chart', 'image', 'video', 'embed', 'code'].includes(item.field) || item.type === 'chart' || item.type === 'image' || item.type === 'video' || item.type === 'embed' || item.type === 'code') continue;
+		// FR-20 (defect 5): a chart's own text (axis labels, axis titles, the legend, data labels outside the marks) is judged in the colors the
+		// engines draw it in (chartTextSamples), against the chart's backdrop.
+		if (item.field === 'chart' || item.type === 'chart') {
+			const chartSources: BackdropSource[] = onSurface ? [() => onSurface.backdrop, panels] : [() => (item.emphasis ? emphasisBackdrop : undefined), () => (item.frameBox ? surface : undefined), panels];
+			const chartBackdropSample = resolveBackdrop(chartSources, item.box);
+			if (chartBackdropSample) samples.push(...chartTextSamples(context, item, chartBackdropSample, scale, emphasis));
+			continue;
+		}
+		if (['image', 'video', 'embed', 'code'].includes(item.field) || item.type === 'image' || item.type === 'video' || item.type === 'embed' || item.type === 'code') continue;
 		// DD-26: one list of backdrop sources (see BackdropSource); an unmeasurable backdrop (a picture panel) drops the item's samples.
 		// FR-14: an item on an authored surface is judged on the surface's fill or, with none, on what is behind it (its frameBox is the
 		// surface's own frame, not a card).
@@ -666,8 +710,10 @@ const chartColorContext = (design: ResolvedDesign) => ({
  * card, else the slide background (no chart has a panel, LH-105). `backdrop` is what the contrast rule measures, through the DD-26
  * sources opf/text-contrast uses: the card, else the slide backdrop under the chart box (every color a gradient takes there) with the
  * back-layer shapes over it; `undefined` when it cannot be measured (a picture). Without a composed chart item it is the slide background.
+ * `engine` is the backdrop the engines shade an authored color against under `colorContrast: adjust` (a chart on a block, group or region
+ * surface: every color of it, or `unmeasurable`); without it they shade against `fill` alone.
  */
-function chartBackdrop(slide: RuleSlide, payloadPath: string, compose: boolean): { fill: string; backdrop?: BackdropSample; card: boolean } {
+function chartBackdrop(slide: RuleSlide, payloadPath: string, compose: boolean): { fill: string; backdrop?: BackdropSample; card: boolean; engine?: ChartBackdrop } {
 	const background = slide.design.colors.background;
 	const item = compose ? slide.composition?.items.find((entry) => (entry.field === 'chart' || entry.type === 'chart') && [payloadPath, `${payloadPath}/chart`].includes(pointerOfDotted(entry.path))) : undefined;
 	// FR-14: a chart on a block's, group's or region's own surface stands on that surface (core blockSurfaceLayers, as the engines draw it):
@@ -678,8 +724,9 @@ function chartBackdrop(slide: RuleSlide, payloadPath: string, compose: boolean):
 		const design = slide.design;
 		const layer = blockSurfaceLayers(design.colorScheme, resolveColorRoles(design.colorScheme, { variant: design.variant, background: design.colors.background }), surfaces, design.variables)[item.blockSurface];
 		const fill = layer?.on?.fill ?? background;
-		if (layer?.backdrop === 'unmeasurable') return { fill, card: true };
-		if (layer?.backdrop) return { fill, backdrop: { colors: layer.backdrop, unknown: false }, card: true };
+		// FR-20 (owner, 2026-12-19): `engine` is what the engines shade an adjusted color against (core chartPaletteForFill's backdrop).
+		if (layer?.backdrop === 'unmeasurable') return { fill, card: true, engine: 'unmeasurable' };
+		if (layer?.backdrop) return { fill, backdrop: { colors: layer.backdrop, unknown: false }, card: true, engine: layer.backdrop };
 	}
 	if (item?.frameBox && item.blockSurface === undefined) {
 		const card = slide.design.neutrals.card.hex;
@@ -776,24 +823,41 @@ const chartRules: ValidationRule[] = [
 					const entries = authoredChartColors(chart, payload.path === slide.path ? slide.path : payload.path);
 					if (!entries.length) continue;
 					// FR-20: measured against what the chart stands on (chartBackdrop: the card, else the backdrop under the chart box).
-					const { fill, backdrop, card } = chartBackdrop(slide, payload.path, true);
-					if (!backdrop) continue;
-					// Release decision (2026-12-16, vetoable): under adjust the engines shade against one color (fill) and reach 3:1 there, so a chart that
-					// stands on that one color (a card, a solid slide) is not reported; on a gradient or over a back-layer shape one shade may not hold.
-					const shaded = normalizeHexColor(fill);
-					const oneColor = backdrop.colors.length > 0 && backdrop.colors.every((entry) => normalizeHexColor(entry) === shaded);
+					const { fill, backdrop, card, engine } = chartBackdrop(slide, payload.path, true);
 					// FR-20: an authored color is drawn as written (colorContrast: as-written, the default) or lighter or darker at 3:1 (adjust).
 					const asWritten = chartColorsAsWritten(chart);
-					const resolved = resolveChartColors(entries.map(({ entry }) => entry), slide.design.colorScheme, chartColorContext(chartDesign(slide, payload.path)));
+					const design = chartDesign(slide, payload.path);
+					const colorContext = chartColorContext(design);
+					const resolved = resolveChartColors(entries.map(({ entry }) => entry), slide.design.colorScheme, colorContext);
+					const base = `${payload.path === slide.path ? slide.path : payload.path}/chart`;
+					if (!backdrop) {
+						// FR-20 (owner, 2026-12-19, defect 1): on a picture without a whole-frame scrim the colors cannot be measured; say so once per chart.
+						if (!resolved.some((color) => color !== undefined && color.length !== 9)) continue;
+						context.report(chartColorsRule, {
+							path: base,
+							slide,
+							message: `The chart's colors cannot be checked for contrast: the chart sits on a picture, whose colors the document does not give${asWritten ? '' : ', so colorContrast: adjust draws them as written'}.`,
+							help: 'Give the picture a whole-frame overlay (a scrim), or put the chart on a solid or gradient surface, so its colors can be measured; until then check the chart on the picture yourself.',
+							measured: { contrast: null, panel: null },
+						});
+						continue;
+					}
+					// FR-20 (owner, 2026-12-19, defect 4): under adjust the color measured is the one the engines draw (core chartPaletteForFill and
+					// chartHighlightColors with the same backdrop), against every color of the backdrop.
+					const scheme = slide.design.colorScheme;
+					const drawnPalette = asWritten ? undefined : chartPaletteForFill(fill, chartSeriesPalette(scheme, chart.colors, colorContext), { legible: chartSchemeSeries(chart.colors, scheme, colorContext), ...(engine !== undefined ? { backdrop: engine } : {}) });
+					const drawnAccent = asWritten ? undefined : chartHighlightColors(fill, design.colors.primary, design.colors.text, chartHighlightAuthored(chart, scheme, colorContext, engine)).accent;
 					resolved.forEach((color, index) => {
 						const { path, label, muted } = entries[index]!;
 						// Unresolved colors are opf/chart-color-unresolved; translucent ones are not measured.
 						if (color === undefined || color.length === 9) return;
 						const floor = muted ? CHART_HIGHLIGHT_MUTED_MIN_CONTRAST : 3;
-						const worst = worstContrast(color, backdrop);
+						const at = /\/colors\/(\d+)$/.exec(path);
+						const drawn = (muted ? undefined : at ? drawnPalette?.[Number(at[1])] : drawnAccent) ?? color;
+						const drawnHex = normalizeHexColor(drawn) ?? drawn;
+						const worst = worstContrast(drawnHex, backdrop);
 						if (worst.ratio >= floor) return;
-						// A muted color is never adjusted; any other color under adjust has 3:1 against the one color it is shaded against.
-						if (!asWritten && !muted && oneColor) return;
+						const shadedFrom = !muted && !asWritten && drawnHex.toUpperCase() !== color.toUpperCase();
 						const surface = normalizeHexColor(worst.against) ?? worst.against;
 						const where = card ? `the card the chart sits in (${surface})` : backdrop.colors.length > 1 ? `the background under the chart (${surface}, its least contrasting point)` : `the slide background (${surface})`;
 						const short = card ? 'the card' : 'the background under the chart';
@@ -802,13 +866,15 @@ const chartRules: ValidationRule[] = [
 							slide,
 							message: muted
 								? `${label} (${color}) has ${worst.ratio.toFixed(1)}:1 contrast against ${where}, under the ${CHART_HIGHLIGHT_MUTED_MIN_CONTRAST}:1 the default muted color keeps, so the marks that are not highlighted may not be seen.`
-								: `${label} (${color}) has ${worst.ratio.toFixed(1)}:1 contrast against ${where}; ${asWritten ? 'it is drawn as written, under the 3:1 a chart mark needs to be seen' : `it is drawn lighter or darker against ${shaded ?? fill} (colorContrast: adjust), but this background varies, so it may stay under 3:1 in places`}.`,
+								: asWritten
+									? `${label} (${color}) has ${worst.ratio.toFixed(1)}:1 contrast against ${where}; it is drawn as written, under the 3:1 a chart mark needs to be seen.`
+									: `${label} (${color}) is drawn as ${drawnHex}${shadedFrom ? ', shaded from the written color (colorContrast: adjust),' : ' (colorContrast: adjust)'} and has ${worst.ratio.toFixed(1)}:1 contrast against ${where}, under the 3:1 a chart mark needs: ${engine !== undefined ? `no one shade reaches 3:1 against every part of ${short}` : `it is shaded against ${normalizeHexColor(fill) ?? fill} alone, and this background varies`}.`,
 							help: muted
 								? `Choose a muted color with at least ${CHART_HIGHLIGHT_MUTED_MIN_CONTRAST}:1 contrast against ${short}, or leave mutedColor out to use the default.`
 								: asWritten
 									? `Choose a color with at least 3:1 contrast against ${short}, or set chart.colorContrast to "adjust" to draw it lighter or darker until it has.`
-									: `Choose a color that already has at least 3:1 contrast against every part of ${short}, so it holds everywhere and the chart shows the color you wrote.`,
-							measured: { contrast: round(worst.ratio), panel: surface },
+									: `Choose a color that already has at least 3:1 contrast against every part of ${short}, or put the chart on a background of fewer colors, so the chart shows a color that holds everywhere.`,
+							measured: { contrast: round(worst.ratio), panel: surface, ...(asWritten || muted ? {} : { drawn: drawnHex }) },
 						});
 					});
 				}

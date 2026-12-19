@@ -16,8 +16,10 @@ import { drawAxisTitles, drawBarLabel, drawCenteredLabel, drawPointLabel, drawSl
 // LH-105: `soften` mixes each scheme series a quarter of the way towards the backdrop (core softenChartPalette), keeping its contrast and its
 // lightness step from its neighbors: ordinary data in soft colors, the full-strength color left for emphasis.
 // FR-20: `asWritten` (the chart's colorContrast: as-written, the default) draws the authored entries exactly as written.
-export function chartSeriesPalette(surface, colorScheme, colors, context, { soften = false, asWritten = false } = {}) {
-  return chartPaletteForFill(surface, coreChartSeriesPalette(colorScheme, colors, context), { legible: chartSchemeSeries(colors, colorScheme, context), soften, asWritten });
+// FR-20 (owner, 2026-12-19): `backdrop` is every color a chart on a surface stands on (or 'unmeasurable'), which an authored color under
+// colorContrast: adjust is shaded against (or left as written on a picture), as the PPTX export and the validator do.
+export function chartSeriesPalette(surface, colorScheme, colors, context, { soften = false, asWritten = false, backdrop } = {}) {
+  return chartPaletteForFill(surface, coreChartSeriesPalette(colorScheme, colors, context), { legible: chartSchemeSeries(colors, colorScheme, context), soften, asWritten, ...(backdrop !== undefined ? { backdrop } : {}) });
 }
 
 // FA-14: chart.highlight. Core resolves which series and categories are named (chartHighlightMarks) and the two colors
@@ -30,7 +32,7 @@ function highlightFor(c, resolved, spec, data) {
   const marks = sunburst ?? chartHighlightMarks(resolved.highlight, { columns: data.columns, hasX: spec.kind === "scatter" && data.hasX, rows: data.rows });
   if (!marks) return undefined;
   // FR-20: highlight.color and highlight.mutedColor, as written (the accent at 3:1 with colorContrast: adjust).
-  const authored = chartHighlightAuthored(c.item.value, c.bound.design.colorScheme, c.colorContext);
+  const authored = chartHighlightAuthored(c.item.value, c.bound.design.colorScheme, c.colorContext, c.bound.chartBackdrop);
   return { ...marks, ...chartHighlightColors(c.surface, c.bound.design.colors.primary, c.labelColor, authored), ...(authored.mutedColor ? { authoredMuted: true } : {}), ...(resolved.highlight.labels ? { labels: true } : {}) };
 }
 
@@ -406,9 +408,9 @@ const neutrals = bound.design.roles.neutrals;
     textHeight: fontPx * 1.22,
     labelGap: fontPx * 0.1,
     colorContext,
-    colors: chartSeriesPalette(surface, bound.design.colorScheme, item.value?.colors, colorContext, { soften: true, asWritten }),
+    colors: chartSeriesPalette(surface, bound.design.colorScheme, item.value?.colors, colorContext, { soften: true, asWritten, backdrop: bound.chartBackdrop }),
     // LH-105: the same series at full strength, for emphasis and for the names at the line ends.
-    strongColors: chartSeriesPalette(surface, bound.design.colorScheme, item.value?.colors, colorContext, { asWritten }),
+    strongColors: chartSeriesPalette(surface, bound.design.colorScheme, item.value?.colors, colorContext, { asWritten, backdrop: bound.chartBackdrop }),
     // RR-92: the value axis core composed for a column, bar, line or area chart ({ min, max, majorUnit }); absent for the other types.
     valueAxis: item.chart?.valueAxis,
     secondaryValueAxis:item.chart?.secondaryValueAxis,
