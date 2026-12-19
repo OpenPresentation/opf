@@ -96,7 +96,7 @@ export type {ComposedConnector, ComposedOverlayEntry, ComposedOverlayShape, Conn
 export {applyLuminance, applyColorTransform, colorTransform, clrMapAttributes, colorMapFor, deckBackgroundIsFixed, isColorVariant, isFixedBackground, layoutColorVariant, layoutVariantApplies, normalizeColorVariant, readableSchemeColor, NEUTRAL_SHARES, DARK_HAIRLINE_SHARES, hairlineColor, type HairlineKind} from './color.js';
 export {resolveTableColorScale,pinTableColorScale,tableColorScaleText,tableColorScaleOf,SCHEME_COLOR_NAMES,type TableColorScaleColors,type TableColorScaleCell,type TableColorScaleRange,type TableColorScaleResult,type TableColorScaleSpec,type SchemeColorName} from './table-color-scale.js';
 export {mixOklab,srgbToOklab,oklabToSrgb} from './oklab.js';
-export {colorContrast, textColorForFill, chartColorForFill, chartPaletteForFill, chartSlicePlan, CHART_SLICE_MAX_SHIFT, CHART_SLICE_SEPARATOR_PX, type ChartSlicePlan, chartSchemeSeries, chartSeriesPalette, resolveChartColors, chartColorsAsWritten, funnelPointColorCount, chartHighlightAuthored, chartHighlightColors, chartEmphasisColors, softenChartPalette, chartSoftColors, applyHslTransforms, type ChartSoftColor, chartSeriesLabelColor, CHART_SERIES_SOFT_MIX, CHART_EMPHASIS_MIN_CONTRAST, CHART_EMPHASIS_MIN_LIGHTNESS_STEP, CHART_SERIES_TINT_MIX, CHART_DARK_SERIES_MIN_CONTRAST, CHART_LEAD_LIGHTNESS_STEP, normalizeHexColor, resolveColorRef, NAMED_COLORS, NAMED_COLOR_DEFAULTS, isNamedColor, namedColorReference, resolveColorRoles, defaultSlideBackground, isDarkColor, surfaceAltColor, tableHighlightColor, TABLE_HIGHLIGHT_MIX, tableHeaderColor, TABLE_HEADER_MIX, CHART_SERIES_MIN_LIGHTNESS_STEP, CHART_SERIES_MIN_DIFFERENCE, CHART_SERIES_TIER_SIZE, CHART_HIGHLIGHT_MUTED_MIX, CHART_HIGHLIGHT_MUTED_MIN_CONTRAST, DARK_BACKGROUND_LUMINANCE, SURFACE_ALT_MIX, SURFACE_ALT_MIN_CONTRAST, CARD_SURFACE_MIX, CARD_SURFACE_MIN_CONTRAST, CARD_TEXT_MIN_CONTRAST, CARD_BORDER_MIX, CODE_PANEL_DARK_SHADE} from './color.js';
+export {colorContrast, textColorForFill, chartColorForFill, chartPaletteForFill, chartSlicePlan, CHART_SLICE_MAX_SHIFT, CHART_SLICE_SEPARATOR_PX, type ChartSlicePlan, chartSchemeSeries, chartSeriesPalette, resolveChartColors, chartColorsAsWritten, funnelPointColorCount, chartHighlightAuthored, chartHighlightColors, chartRelatedColor, CHART_HIGHLIGHT_RELATED_MIX, CHART_HIGHLIGHT_RELATED_NEUTRAL_MIX, chartEmphasisColors, softenChartPalette, chartSoftColors, applyHslTransforms, type ChartSoftColor, chartSeriesLabelColor, CHART_SERIES_SOFT_MIX, CHART_EMPHASIS_MIN_CONTRAST, CHART_EMPHASIS_MIN_LIGHTNESS_STEP, CHART_SERIES_TINT_MIX, CHART_DARK_SERIES_MIN_CONTRAST, CHART_LEAD_LIGHTNESS_STEP, normalizeHexColor, resolveColorRef, NAMED_COLORS, NAMED_COLOR_DEFAULTS, isNamedColor, namedColorReference, resolveColorRoles, defaultSlideBackground, isDarkColor, surfaceAltColor, tableHighlightColor, TABLE_HIGHLIGHT_MIX, tableHeaderColor, TABLE_HEADER_MIX, CHART_SERIES_MIN_LIGHTNESS_STEP, CHART_SERIES_MIN_DIFFERENCE, CHART_SERIES_TIER_SIZE, CHART_HIGHLIGHT_MUTED_MIX, CHART_HIGHLIGHT_MUTED_MIN_CONTRAST, DARK_BACKGROUND_LUMINANCE, SURFACE_ALT_MIX, SURFACE_ALT_MIN_CONTRAST, CARD_SURFACE_MIX, CARD_SURFACE_MIN_CONTRAST, CARD_TEXT_MIN_CONTRAST, CARD_BORDER_MIX, CODE_PANEL_DARK_SHADE} from './color.js';
 export type {NamedColor, ChartColorContext, ChartPaletteOptions, ColorAccentSlot, ColorBaseSlot, ColorMap, LayoutVariantDeck, LayoutVariantRole, ColorVariant, ColorVariantBackground, ColorVariantInput, SchemeColor, SchemeNeutrals, ResolveColorRefOptions, ResolveColorRefRoles, ResolveColorRolesOptions, ResolvedColorRoles} from './color.js';
 export {resolveScriptFonts, resolveSlideDirection, scriptFontRole} from './script-fonts.js';
 export {itemizeScripts, scriptOfCharacter, type ScriptTextRun, type ScriptItemizationProfile} from './script-itemization.js';
@@ -5470,6 +5470,12 @@ export function layoutTable(value: unknown, box: LayoutBox, options: TableLayout
     return {...cell,padding,width,textStyle:style,alignment};
   });
   const columnWidths=Array<number>(columnCount).fill(box.width/columnCount);
+  // FR-25 (0.38): the authored sizes, in reference pixels. A fixed column keeps its width (never grown by the table's spare width);
+  // an authored row height replaces the preferred row.
+  const authored=value&&typeof value==='object'&&!Array.isArray(value)?value as {rowHeight?:unknown;columnWidth?:unknown}:{};
+  const positive=(entry:unknown)=>typeof entry==='number'&&Number.isFinite(entry)&&entry>0?entry*scale:undefined;
+  const fixedWidths=Array.from({length:columnCount},(_,column)=>positive(Array.isArray(authored.columnWidth)?authored.columnWidth[column]:authored.columnWidth));
+  const authoredRow=positive(authored.rowHeight);
   // E3: a rich cell whose every visible run has a written size draws its lines at the height of those runs (its base size, which sets the
   // line height, is its largest written size, `cellBase`), and a written size under the floor is drawn as written (`cellLeast`: the
   // table never shrinks it, and opf/min-font-size reports it). The cell keeps the table's one trial size: its runs scale with `trial`.
@@ -5519,9 +5525,13 @@ export function layoutTable(value: unknown, box: LayoutBox, options: TableLayout
     }});
     const total=box.width,sum=(values:number[])=>values.reduce((a,b)=>a+b,0);
     for(let column=0;column<columnCount;column++)max[column]=Math.max(max[column]!,min[column]!,1);
-    const minTotal=sum(min),maxTotal=sum(max);
+    // FR-25: a fixed column asks for exactly its width.
+    const fixed=fixedWidths.map(width=>width!==undefined);
+    fixedWidths.forEach((width,column)=>{if(width!==undefined)min[column]=max[column]=width;});
+    const minTotal=sum(min),maxTotal=sum(max),openMax=sum(max.filter((_,column)=>!fixed[column]));
     let widths:number[];
-    if(maxTotal<=total)widths=max.map(value=>value+(total-maxTotal)*value/maxTotal);
+    // Spare width goes to the columns sized from content; a table of fixed columns only is as wide as their total.
+    if(maxTotal<=total)widths=max.map((value,column)=>fixed[column]?value:value+(total-maxTotal)*value/openMax);
     else if(minTotal<=total){
       // Short columns keep what they ask for and the long ones share the rest evenly: one level, clamped to each column's [minimum, maximum].
       let low=0,high=total;
@@ -5529,7 +5539,7 @@ export function layoutTable(value: unknown, box: LayoutBox, options: TableLayout
       widths=min.map((value,column)=>Math.min(max[column]!,Math.max(value,low)));
       const rest=total-sum(widths),open=widths.map((value,column)=>value>min[column]!+1e-9&&value<max[column]!-1e-9);
       const target=open.indexOf(true);
-      if(target>=0)widths[target]!+=rest;else widths[widths.indexOf(Math.max(...widths))]!+=rest;
+      if(target>=0)widths[target]!+=rest;else{const free=widths.map((value,column)=>fixed[column]?-1:value),widest=free.indexOf(Math.max(...free));if(widest>=0&&free[widest]!>=0)widths[widest]!+=rest;}
     }
     else widths=min.map(value=>value*total/Math.max(minTotal,Number.EPSILON));
     columnWidths.splice(0,columnCount,...widths);
@@ -5559,7 +5569,7 @@ export function layoutTable(value: unknown, box: LayoutBox, options: TableLayout
     for(let r=cell.row;r<cell.row+cell.rowSpan;r++)heights[r]!+=extra;
   }
   // DD-23: a main-block table's rows are at least options.rowHeight tall.
-  const preferred=natural.map(height=>Math.max(preferredRow,options.rowHeight??0,height));
+  const preferred=natural.map(height=>authoredRow!==undefined?Math.max(authoredRow,height):Math.max(preferredRow,options.rowHeight??0,height));
   for(let r=0;r<needed.length;r++)needed[r]=Math.min(preferred[r]!,needed[r]!);
   const sum=(values:number[])=>values.reduce((a,b)=>a+b,0);
   const preferredTotal=sum(preferred),naturalTotal=sum(natural),neededTotal=sum(needed);
@@ -5572,11 +5582,13 @@ export function layoutTable(value: unknown, box: LayoutBox, options: TableLayout
     : needed[r]!);
   const ys=[box.y];for(const height of heights)ys.push(ys.at(-1)!+height);
   let overflow=false;
-  const rows:TableRowLayout[]=heights.map((height,r)=>({box:{x:box.x,y:ys[r]!,width:box.width,height},cells:[]}));
+  // FR-25: a table of fixed columns can be narrower than its box; it sits at the start edge (the right edge of a right-to-left table).
+  const tableWidth=Math.min(box.width,columnWidths.reduce((a,b)=>a+b,0)),startX=box.x+(options.direction==='rtl'?box.width-tableWidth:0);
+  const rows:TableRowLayout[]=heights.map((height,r)=>({box:{x:startX,y:ys[r]!,width:tableWidth,height},cells:[]}));
   for(const cell of cells){
     // Physical position: a right-to-left table starts at the right edge, so the columns after the cell's span come first.
     const before=options.direction==='rtl'?columnWidths.slice(cell.column+cell.colSpan):columnWidths.slice(0,cell.column);
-    const cellBox={x:box.x+before.reduce((a,b)=>a+b,0),y:ys[cell.row]!,width:columnWidths.slice(cell.column,cell.column+cell.colSpan).reduce((a,b)=>a+b,0),height:ys[cell.row+cell.rowSpan]!-ys[cell.row]!};
+    const cellBox={x:startX+before.reduce((a,b)=>a+b,0),y:ys[cell.row]!,width:columnWidths.slice(cell.column,cell.column+cell.colSpan).reduce((a,b)=>a+b,0),height:ys[cell.row+cell.rowSpan]!-ys[cell.row]!};
     const available=cellBox.height-(cell.padding.top+cell.padding.bottom)*scale;
     const fit=fitCell(cell,available),height=textHeight(fit);
     // DD-23: a cell with no anchor of its own sets its text in the middle of its row, as PowerPoint does with the export's `anchor="ctr"`.
@@ -15410,7 +15422,7 @@ export function resolveCanvasDimensions(input: unknown): { width: number; height
 // RR-92: the value axis (scale, intervals and the axis of a category chart), shared by the preview and the PPTX export.
 export {chartAxisFraction,chartAxisScale,niceScale,maxIntervalsFor,stackCategoryValues,waterfallSteps,CHART_AXIS_MAX_OVERSHOOT,CHART_LABELED_ZERO_SHARE,chartValueAxis,chartComboAxes,shareSiblingChartAxes,chartTextSize,chartIntervalsFor,CHART_TEXT_PX,CHART_TEXT_FLOOR_PX,CHART_MIN_TICK_SPACING_PX,CHART_MAX_INTERVALS} from './chart-axis.js';
 export type {ChartScale,ChartValueAxis,ChartAxisGeometry,WaterfallStep} from './chart-axis.js';
-export {chartOptionSupport,chartOptionTarget,resolveChartOptions,chartHighlightMarks,formatChartLabelNumber,formatChartLabelPercent,chartNumberLanguage,chartLabelText,DEFAULT_CHART_LABEL_SEPARATOR} from './chart-options.js';
+export {chartOptionSupport,chartOptionTarget,resolveChartOptions,chartHighlightMarks,chartLabelMarks,formatChartLabelNumber,formatChartLabelPercent,chartNumberLanguage,chartLabelText,DEFAULT_CHART_LABEL_SEPARATOR} from './chart-options.js';
 export {groupNumber,groupsThousands,groupsAxisTicks,groupsDataRange,NUMBER_GROUPING_MIN,GROUPED_LABEL_CODE} from './number-grouping.js';
 export {formatNumber,formatPercentNumber,localizeDigits,localizeNumberText,localizeNumberParts,localizePatternNumber,numberLocale,numberingSystemOf,numberingSystemExtension,isSupportedNumberingSystem,supportedNumberingSystems,plainLanguageTag,languageInEffect,numeralScripts,asciiDigits,NUMERAL_SHAPES,numeralShapePrefix,type NumberLocale} from './numerals.js';
 export {NUMBER_LOCALES,NUMBER_SEPARATOR_OVERRIDES,NUMBERING_SYSTEMS,NUMBER_LOCALE_SOURCE} from './number-locale-data.js';
@@ -15429,10 +15441,10 @@ export type {ChartBandLabel,ChartLayerBandLabels} from './chart-band-labels.js';
 export type {ChartPlotGeometry,SiblingPlotChart} from './chart-plot.js';
 export {chartNumericAxes} from './chart-numeric-axes.js';
 export {CHART_CONNECTED_MARKER_SIZE,chartBubbleRadii,CHART_BUBBLE_SCALE,CHART_BUBBLE_OPACITY,CHART_BUBBLE_MUTED_OPACITY,CHART_BUBBLE_MAX_SHARE} from './chart-bubble.js';
-export {CHART_ERROR_BAR_TYPES,CHART_OFFSET_TYPES,CHART_ERROR_BAR_WIDTH,CHART_ERROR_BAR_CAP,CHART_ERROR_BAR_MUTED_LUMINANCE,chartErrorBarsSupported,chartOffsetSupported,chartErrorAmount,chartErrorAmountColumn,chartErrorAmountIsZero,chartErrorBarLengths,chartErrorBarDirection,chartErrorBarExtents,chartErrorBarColor} from './chart-error-bars.js';
+export {CHART_ERROR_BAR_TYPES,CHART_OFFSET_TYPES,CHART_ERROR_BAR_WIDTH,CHART_ERROR_BAR_CAP,CHART_ERROR_BAR_MUTED_LUMINANCE,chartErrorBarsSupported,chartOffsetSupported,chartErrorAmount,chartErrorAmountColumn,chartErrorAmountIsZero,chartErrorBarLengths,chartErrorBarAxis,chartErrorBarStroke,chartErrorBarExtents,chartErrorBarColor} from './chart-error-bars.js';
 export {CHART_SUNBURST_HOLE,CHART_SUNBURST_TINT_STEP,CHART_SUNBURST_TINT_MAX,CHART_STOCK_GAP_WIDTH,CHART_STOCK_WICK_WIDTH,chartSunburstPlan,chartSunburstHighlight,chartSunburstTint,chartSunburstColors} from './chart-sunburst.js';
 export type {ChartSunburstNode,ChartSunburstPlan} from './chart-sunburst.js';
-export type {ChartErrorAmount,ResolvedChartErrorBars} from './chart-error-bars.js';
+export type {ChartErrorAmount,ChartErrorBarAxis,ChartErrorBarStroke,ResolvedChartErrorBars} from './chart-error-bars.js';
 export type {ChartNumericAxes} from './chart-numeric-axes.js';
 export {chartHistogram,histogramBins,paretoPlan,scottBinCount,histogramEdgeDecimals,histogramEdgeFormat,histogramEdgeText,HISTOGRAM_LABEL_SLOT,HISTOGRAM_MIN_BINS} from './chart-histogram.js';
 export type {ChartLayerHistogram,HistogramBin} from './chart-histogram.js';
@@ -15449,6 +15461,8 @@ export type {ChartOptionKind,ChartOptionTarget,ChartOptionSupport,ChartOptionDia
 // RR-54: chart and table data resolution, for engines that import the composition entry.
 export {chartNumber,formatDataNumber,numberFormatError,toExcelNumberFormat,fromExcelNumberFormat,inlineDatasets,inlineTableData,inlineChartData,isDatasetRef,isXYChartType,resolveChartData,resolveTableData,tableCellDisplayValue,tableKeyText} from './chart-data.js';
 export type {DataCellValue,DataColumn,DatasetColumn,DataColumnType,DataColumnRole,DataSource,DataGenerator,DataProvenance,Dataset,DatasetRef,ChartMapping,ChartComboSeries,DataTableCell,DataTableHeader,DataDiagnostic,ResolvedChartData,ResolvedTableData} from './chart-data.js';
+export {chartMapMatch,type ChartMapId,type ChartMapMatch} from './chart-map.js';
+export {chartMapPlan,chartMapRegionPath,type ChartMapPlan,type ChartMapRegion} from './chart-map-plan.js';
 export {chartDrawPlan,chartDrawDiagnostics,isPlaceLabel,markLabelColor,funnelLabelColor,funnelLabelContrastDiagnostic,funnelWrittenLabelColor,funnelStepColors,FUNNEL_WHITE_LABEL_MAX,FUNNEL_DARK_LABEL_MIN,FUNNEL_LABEL_LIGHT_BELOW,FUNNEL_LABEL_MIN_CONTRAST} from './chart-fallback.js';
 export type {ChartDrawPlan,ChartFallback} from './chart-fallback.js';
 

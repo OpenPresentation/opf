@@ -54,7 +54,7 @@ for (const type of ['waterfall', 'funnel', 'treemap', 'histogram', 'pareto', 'bo
   const plain = await exportDeck({type, data});
   const asked = await exportDeck({type, data, highlight: {series: ['North'], categories: ['Q2']}});
   assert.deepEqual(asked.parts, plain.parts, `${type}: chart parts are untouched by a highlight`);
-  assert.deepEqual(asked.diagnostics.filter(d => d.code === 'chart-option-adapted').map(d => d.option).sort(), ['highlight.categories', 'highlight.series'], `${type}: both parts reported`);
+  assert.deepEqual(asked.diagnostics.filter(d => d.code === 'chart-option-adapted').map(d => d.option).sort(), type === 'world' ? ['highlight.series'] : ['highlight.categories', 'highlight.series'], `${type}: ${type === 'world' ? 'the series part reported (0.38: a drawn map highlights categories; this one is drawn as columns and takes none)' : 'both parts reported'}`);
 }
 // A highlight that names nothing the chart plots (the category column is not a series) is no highlight: the chart exports as before.
 for (const type of ['column', 'line', 'area', 'scatter', 'radar']) {
@@ -229,4 +229,49 @@ for (const [type, source, highlight] of [['column', data, {series: ['North']}], 
   assert.ok(diagnostics.some(d => d.code === 'chart-data-provenance-changed' && /highlight/.test(d.message)), JSON.stringify(diagnostics.map(d => d.code)));
 }
 
-console.log('Chart highlight passed: series and point fills, accent1 scheme colour, muted literal, schema order, label contrast, unsupported constructs, preview parity, provenance round trip.');
+// 0.38: the related tier. A related category is a c:dPt in the related color, a related series takes it as its series color; the derived
+// default is a literal that matches core, and a scheme or authored related color that names a slot is written as that theme color.
+{
+  const one = {columns: ['Quarter', 'North'], rows: data.rows.map(row => row.slice(0, 2))};
+  const result = await exportDeck({type: 'column', data: one, highlight: {categories: ['Q1'], related: ['Q2']}});
+  const {panel} = previewColors({type: 'column', data: one, highlight: {categories: ['Q1'], related: ['Q2']}});
+  const colors = chartHighlightColors(panel, DEFAULT_ACCENT, textColorForFill(panel, TEXT));
+  const literal = hex => `<a:srgbClr val="${hex.replace(/^#/, '')}"/>`;
+  const [ser] = seriesOf(result.classic);
+  assert.equal(seriesFill(ser), literal(colors.muted));
+  assert.deepEqual(points(ser).map(point => [point.idx, point.fill]), [[0, ACCENT], [1, literal(colors.related)]]);
+  parser.parse(result.classic);
+  const bySeries = await exportDeck({type: 'column', data, highlight: {series: ['North'], related: ['South']}});
+  assert.deepEqual(seriesOf(bySeries.classic).map(seriesFill), [ACCENT, literal(colors.related)]);
+  const themed = await exportDeck({type: 'column', data: one, highlight: {categories: ['Q1'], related: ['Q2'], relatedColor: 'accent3'}});
+  assert.equal(points(seriesOf(themed.classic)[0])[1].fill, '<a:schemeClr val="accent3"/>');
+  const pie = await exportDeck({type: 'pie', data: pieData, highlight: {categories: ['EMEA'], related: ['APAC']}});
+  assert.deepEqual(points(seriesOf(pie.classic)[0]).map(point => point.fill), [ACCENT, literal(colors.related), literal(colors.muted)]);
+  const plain = await exportDeck({type: 'column', data: one, highlight: {categories: ['Q1']}});
+  assert.deepEqual(points(seriesOf(plain.classic)[0]).map(point => point.idx), [0], 'no related names, no related points');
+}
+
+// 0.38: dataLabels.marks. PowerPoint's own labels stay, with a deleted c:dLbl for every mark that is not chosen; a slice that is chosen
+// keeps its own c:dLbl; the round trip restores the choice.
+{
+  const one = {columns: ['Quarter', 'North'], rows: data.rows.map(row => row.slice(0, 2))};
+  const deleted = ser => [...(/<c:dLbls>([\s\S]*?)<\/c:dLbls>/.exec(ser)?.[1] ?? '').matchAll(/<c:dLbl><c:idx val="(\d+)"\/><c:delete val="1"\/><\/c:dLbl>/g)].map(match => Number(match[1]));
+  const highlight = {categories: ['Q1'], related: ['Q2']};
+  const all = await exportDeck({type: 'column', data: one, highlight, dataLabels: true});
+  assert.deepEqual(deleted(seriesOf(all.classic)[0]), []);
+  const tier = await exportDeck({type: 'column', data: one, highlight, dataLabels: {marks: 'highlighted'}});
+  assert.deepEqual(deleted(seriesOf(tier.classic)[0]), [1, 2, 3]);
+  parser.parse(tier.classic);
+  const related = await exportDeck({type: 'column', data: one, highlight, dataLabels: {marks: 'related'}});
+  assert.deepEqual(deleted(seriesOf(related.classic)[0]), [2, 3]);
+  const named = await exportDeck({type: 'line', data, dataLabels: {marks: {categories: ['Q4'], series: ['South']}}});
+  assert.deepEqual(seriesOf(named.classic).map(deleted), [[0, 1, 2], []]);
+  const pie = await exportDeck({type: 'pie', data: pieData, highlight: {categories: ['EMEA']}, dataLabels: {marks: {tier: 'highlighted', categories: ['AMER']}}});
+  assert.deepEqual(deleted(seriesOf(pie.classic)[0]), [1]);
+  const back = chartOf(await fromPptx(related.bytes));
+  assert.equal(back.dataLabels?.marks, 'related', 'the choice comes back');
+  const backNamed = chartOf(await fromPptx(pie.bytes));
+  assert.deepEqual(backNamed.dataLabels?.marks, {tier: 'highlighted', categories: ['AMER']});
+}
+
+console.log('Chart highlight passed: series and point fills, accent1 scheme colour, muted literal, schema order, label contrast, unsupported constructs, preview parity, provenance round trip, related tier, label marks.');

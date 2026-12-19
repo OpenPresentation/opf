@@ -150,7 +150,7 @@ OPF documents usually reference these records with string ids such as `design.th
 - Schema id: `https://openpresentation.org/schema/opf-color-scheme/v1`
 - Type: `object`
 - Required fields: `$schema`, `id`, `name`
-- Purpose: Schema for color-scheme records. Each scheme is a named palette with the twelve PowerPoint color slots (six accents, two darks, two lights, plus hyperlink and followed-hyperlink), suitable for being mapped directly into OOXML theme XML, and five optional named colors beside them (good, bad, neutral, highlight, muted) that say what a color means. A named color is a hex color or the slot or role it takes; one the record leaves out takes its default (bad accent4, good accent5, neutral accent6, h...
+- Purpose: Schema for color-scheme records. Each scheme is a named palette with the twelve PowerPoint color slots (six accents, two darks, two lights, plus hyperlink and followed-hyperlink), suitable for being mapped directly into OOXML theme XML, and six optional named colors beside them (positive, negative, neutral, highlight, related, muted) that say what a color means. A named color is a hex color or the slot or role it takes; one the record leaves out takes its default (negative accent4, positive a...
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
@@ -171,10 +171,11 @@ OPF documents usually reference these records with string ids such as `design.th
 | `light2` | no | `ref:HexColor` | Light 2 color (hex). Secondary light surface; OOXML lt2. |
 | `hyperlink` | no | `ref:HexColor` | Hyperlink color (hex). OOXML hlink. |
 | `followedHyperlink` | no | `ref:HexColor` | Followed-hyperlink color (hex). OOXML folHlink. |
-| `good` | no | `ref:NamedColorValue` | Named color for good news: a hex color, or the slot or role it takes. Default: accent5. |
-| `bad` | no | `ref:NamedColorValue` | Named color for bad news: a hex color, or the slot or role it takes. Default: accent4. |
+| `positive` | no | `ref:NamedColorValue` | Named color for good news: a hex color, or the slot or role it takes. Default: accent5. |
+| `negative` | no | `ref:NamedColorValue` | Named color for bad news: a hex color, or the slot or role it takes. Default: accent4. |
 | `neutral` | no | `ref:NamedColorValue` | Named color for news that is neither good nor bad: a hex color, or the slot or role it takes. Default: accent6. |
 | `highlight` | no | `ref:NamedColorValue` | Named color for the one thing to look at: a hex color, or the slot or role it takes. Default: accent1. |
+| `related` | no | `ref:NamedColorValue` | Named color for the things that belong with the highlight: a hex color, or the slot or role it takes. Default: derived, the highlight color mixed halfway towards the slide background; in a chart, the chart's own highl... |
 | `muted` | no | `ref:NamedColorValue` | Named color for context that steps back: a hex color, or the slot or role it takes. Default: color-map aware, the slide background mixed 30% of the way towards the text color (tx1). A hex value is the same on every sl... |
 | `tags` | no | `array<string>` | Free-form labels for filtering and search. |
 | `preview` | no | `object` | Visual previews of the record, used by picker UIs and inline rendering. All sub-fields are optional; engines fall back gracefully when previews aren't available. |
@@ -193,7 +194,7 @@ _No named properties._
 
 - Type: `anyOf:ref:HexColor / enum:accent1 | accent2 | accent3 | accent4 | accent5 | accent6 | dark1 | dark2 | light1 | light2 | hyperlink | followedHyperlink | primary | secondary | accent | background | surface | surfaceAlt | text | textSecondary`
 - Required fields: none
-- Purpose: The value of a named color (good, bad, neutral, highlight, muted): a hex color, or the name of a color-scheme slot or role it takes. The same definition as NamedColorValue in opf.schema.json.
+- Purpose: The value of a named color (positive, negative, neutral, highlight, related, muted): a hex color, or the name of a color-scheme slot or role it takes. The same definition as NamedColorValue in opf.schema.json.
 
 _No named properties._
 

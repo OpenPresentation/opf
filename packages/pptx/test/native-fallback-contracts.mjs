@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {unzipSync,zipSync,strFromU8,strToU8} from 'fflate';
 import {chartDrawPlan,renameRecordKeys,resolveChartData,validate} from '@openpresentation/opf';
-import {paretoPlan} from '@openpresentation/opf/composition';
+import {chartMapPlan,paretoPlan} from '@openpresentation/opf/composition';
 import {toPptx,fromPptx} from './helpers/default-catalog.mjs';
 
 const hidden = ['Global header must be suppressed.','Global footer must be suppressed.'];
@@ -70,13 +70,22 @@ for(const name of ['world-category','all-seven'])for(const mode of ['auto','fall
   const source=renameRecordKeys(fixture.decks[name]), diagnostics=[];
   const exported=await toPptx(source,{seed:1,chartex:mode,onDiagnostic:issue=>diagnostics.push(issue)});
   // LH-60: a world chart over categories that are not places is drawn as columns in every mode and reports chart-fallback instead.
-  assert.ok(diagnostics.some(issue=>issue.code==='chart-data-adapted'&&['chartex-fallback','chart-fallback'].includes(issue.adaptation)));
+  // 0.38: a world chart over countries or US states is the map, written as shapes (not with chartex: 'fallback', which keeps its column chart): no chart part, so no adaptation.
+  const drawnMap=chart=>mode==='auto'&&chart.type==='world'&&chartDrawPlan(chart,resolveChartData(chart)).type==='world'&&Boolean(chartMapPlan(chart.data.rows.map(row=>row[0])));
+  if(!source.slides.every(slide=>drawnMap(chartOf(slide))))assert.ok(diagnostics.some(issue=>issue.code==='chart-data-adapted'&&['chartex-fallback','chart-fallback'].includes(issue.adaptation)));
   for(const stripped of [false,true]){
     const entries=unzipSync(exported);
     if(stripped)for(const path of Object.keys(entries))if(path.startsWith('ppt/tags/'))delete entries[path];
     const result=await fromPptx(zipSync(entries));assert.equal(result.slides.length,source.slides.length);
     for(const [index,slide] of source.slides.entries()){
-      const actual=chartOf(result.slides[index]);assert.ok(actual);
+      const actual=chartOf(result.slides[index]);
+      // 0.38: the map's shapes carry the chart in their tag: with it the chart comes back as written, without it they are shapes.
+      if(drawnMap(slide.chart)){
+        if(stripped)assert.equal(actual,undefined,`${name}/${mode}: a map without its tag imports as its shapes`);
+        else assert.deepEqual(actual,slide.chart,`${name}/${mode}: a tagged map imports as its chart`);
+        continue;
+      }
+      assert.ok(actual);
       // RR-105: signed categorical histograms truthfully import their data-preserving column fallback, with or without provenance.
       const plan=chartDrawPlan(slide.chart,resolveChartData(slide.chart));
       const negativeHistogram=slide.chart.type==='histogram'&&plan.columns.length>1&&plan.rows.some(row=>row.slice(1).some(value=>typeof value==='number'&&value<0));

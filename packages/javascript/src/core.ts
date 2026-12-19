@@ -224,6 +224,7 @@ export { inferColumnDeclaration, declareColumns, storeCell } from './column-infe
 export { credentialInSrc, parseInstant } from './data-source-checks.js';
 // LH-60: how a chart is drawn when its data does not fit its type (map, box, pie and scatter fallbacks; series a type cannot plot).
 export { chartDrawPlan, chartDrawDiagnostics, isPlaceLabel, markLabelColor } from './chart-fallback.js';
+export { chartMapMatch, type ChartMapId, type ChartMapMatch } from './chart-map.js';
 export type { ChartDrawPlan, ChartFallback } from './chart-fallback.js';
 export type { DataCellValue, DataColumn, DatasetColumn, DataColumnType, DataColumnRole, DataSource, DataGenerator, DataProvenance, Dataset, DatasetRef, ChartMapping, ChartComboSeries, DataTextRun, DataTableValue, DataStyledCell, DataTableCell, DataTableHeader, DataDiagnostic, DataDiagnosticCode, DataResolveOptions, ResolvedChartData, ResolvedTableData, ChartNumberFix, ChartNumberFixOperation, ChartNumberFixOptions } from './chart-data.js';
 

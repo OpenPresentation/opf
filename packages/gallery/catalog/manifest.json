@@ -20,19 +20,19 @@
     "chart-types": {
       "mode": "mirror",
       "records": 33,
-      "contentSha256": "fdadc47bcb98bf37667cc8a21f34646a9338eee5acac4445b0b885e650568ae9",
+      "contentSha256": "7189dc0a0b51a203af47123b34d7cb848c7763e48bcbf050ce5e3a6e50295bcd",
       "gallery": {
         "records": 33,
-        "contentSha256": "fdadc47bcb98bf37667cc8a21f34646a9338eee5acac4445b0b885e650568ae9"
+        "contentSha256": "7189dc0a0b51a203af47123b34d7cb848c7763e48bcbf050ce5e3a6e50295bcd"
       }
     },
     "color-schemes": {
       "mode": "mirror",
       "records": 16,
-      "contentSha256": "563eb4b05013fb45dd240b1544edff0b40f2d5c1433c8ee8b7920a034d2f83c9",
+      "contentSha256": "1599c3134e1a57f80c98167048834376e1d48826c6f4c0a6b2dec0b30af1896b",
       "gallery": {
         "records": 16,
-        "contentSha256": "563eb4b05013fb45dd240b1544edff0b40f2d5c1433c8ee8b7920a034d2f83c9"
+        "contentSha256": "1599c3134e1a57f80c98167048834376e1d48826c6f4c0a6b2dec0b30af1896b"
       }
     },
     "font-schemes": {

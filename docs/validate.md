@@ -366,6 +366,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/metric-gauge-range`](#opfmetric-gauge-range) | Content | warning | structure | A metric gauge has an empty range, or a value, target or band outside it. |
 | [`opf/metric-gauge-value`](#opfmetric-gauge-value) | Content | warning | structure | A metric with a gauge has no number to draw. |
 | [`opf/chart-bands-unsupported`](#opfchart-bands-unsupported) | Content | warning | structure | A chart has bands but its type does not draw them. |
+| [`opf/chart-map-unknown-place`](#opfchart-map-unknown-place) | Content | warning | structure | A map chart row names a place that is not on the map. |
 | [`opf/chart-series-dropped`](#opfchart-series-dropped) | Content | warning | structure | A chart series is not drawn by the chart type. |
 | [`opf/code-highlight-out-of-range`](#opfcode-highlight-out-of-range) | Content | warning | structure | A code highlight marks a line the code does not have. |
 | [`opf/code-highlight-range-reversed`](#opfcode-highlight-range-reversed) | Content | warning | structure | A code highlight range ends before it starts. |
@@ -1509,6 +1510,14 @@ Default severity: **warning**. Cost: structure. A metric with a gauge has no num
 Default severity: **warning**. Cost: structure. A chart has bands but its type does not draw them.
 
 **Why.** Bands shade ranges of a value axis behind the data: bar, column, line and area charts (and their stacked forms) and the bullet chart draw them. On a pie, doughnut, scatter, radar, combo or Office 2016 construct they are ignored by every engine.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/chart-map-unknown-place`
+
+Default severity: **warning**. Cost: structure. A map chart row names a place that is not on the map.
+
+**Why.** A world chart whose labels are mostly US states draws the states map, and one whose labels are mostly countries the world map (chartMapPlan). A row whose label is not a region of that map (a city, a continent, a country too small for the 1:110m outlines, or a state on the world map) has no shape to shade, so every engine leaves it out and the warning names it.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
