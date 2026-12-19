@@ -8,6 +8,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { createOpfServer } from "../dist/index.js";
 import { bundleWorker, startWorker, workerd } from "./helpers/workerd.mjs";
+const DECK_WIDGET_DESCRIPTION = "The OPF viewer is showing the deck: slides (Preview), its OPF source, or both. The user can edit it here and export PowerPoint, PDF and PNG where the device saves files. Do not repeat the deck's content; say in a line or two what it covers.";
 
 // The hostable MCP server (`@openpresentation/mcp`), CE-style: no Node builtin anywhere in its graph (the bundle below fails when
 // there is one, with or without the workerd binary), and in the real workerd runtime, where Cloudflare Workers refuse code generation
@@ -284,7 +285,7 @@ describe("a site that hosts the deck view (deckApp with siteFontFiles)", () => {
 		assert.match(viewUri, /^ui:\/\/opf\/deck\/[0-9a-f]{12}$/, "the viewer's URI names its HTML");
 		assert.deepEqual(tools.find((tool) => tool.name === "read_font_file")._meta.ui, { visibility: ["app"] });
 		assert.equal((await post("resources/read", { uri: viewUri })).contents[0].text, "<!doctype html><title>OPF deck</title>");
-		assert.deepEqual((await post("resources/read", { uri: viewUri })).contents[0]._meta, { ui: { prefersBorder: false, preferredDisplayMode: "fullscreen" } });
+		assert.deepEqual((await post("resources/read", { uri: viewUri })).contents[0]._meta, { ui: { prefersBorder: false, preferredDisplayMode: "fullscreen", csp: { connectDomains: [], resourceDomains: [] } }, "openai/widgetDomain": "https://openpresentation.org", "openai/widgetDescription": DECK_WIDGET_DESCRIPTION });
 		// A host holding a tool list from before an update still gets the view by the URI it has.
 		assert.equal((await post("resources/read", { uri: "ui://opf/deck" })).contents[0].text, "<!doctype html><title>OPF deck</title>");
 		// The entry point runs in the Worker with no arguments: a starter deck and server-minted viewer keys, and nothing stored.

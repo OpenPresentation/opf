@@ -67,6 +67,10 @@ The hosted server is listed as the connector **OpenPresentation (OPF)** (slug `o
 - **Icon** at `plugins/opf/.claude-plugin/icon.png` (a square PNG of at least 512 px), named by `icon` in `plugin.json` with the listing's `documentationUrl`, `supportUrl`, `privacyPolicyUrl` and `termsOfServiceUrl` (Claude Code ignores those fields; the directory reads them).
 - **Tool descriptions** of the server say what a tool does, not how the model should behave: Claude's review rejects descriptions that give the model orders.
 
+### The plugin for ChatGPT
+
+The same folder is the plugin for ChatGPT's plugin directory: `plugins/opf/plugin.json` and `plugins/opf/mcp.json` (Agent Plugins 1.0.0) hold the listing, the five positive and three negative review cases and the release notes that OpenAI's upload reads, with `auth.type` `none` for `https://openpresentation.org/mcp`. `node scripts/claude-plugin.mjs pack` writes the ZIP to upload at platform.openai.com/plugins (`plugin.json`, `mcp.json`, `skills/` and the icon as `assets/icon.png`), and `pnpm check:claude-plugin` checks OpenAI's field limits, URLs, icon and case counts.
+
 ## Showing a deck
 
 With the [MCP server](mcp.md), `show_deck` opens a deck in the OPF viewer in clients that support MCP Apps, such as Claude. For authoring against the newest drawing features read [shapes](shapes.md), [SmartArt layouts](smartart.md), [icons](icons.md) and [diagrams](diagrams.md); the skills point to them where they apply.
