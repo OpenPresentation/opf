@@ -40,8 +40,8 @@ test('type list beside bullets is one finding that says what to write',()=>{
 test('a failed if/then reports its then-error once; a dependent key says both ways out; a short enum lists its values',()=>{
  const noRaw=found=>assert.equal(found.some(f=>/must match "then" schema/.test(f.message)),false,JSON.stringify(found.map(f=>f.message)));
  noRaw(errors(deck({blocks:[{type:'chart'}]})));noRaw(errors(deck({blocks:[{type:'list',bullets:['a']}]})));
- const dependent=errors(deck({chart:{type:'column',data:{columns:['Q','A'],rows:[['Q1',1],['Q2',2]]},referenceLines:[{value:1,labelPosition:'start'}]}}));
- assert.equal(dependent.length,1);assert.match(dependent[0].help,/"labelPosition" only applies together with "label": add "label", or remove "labelPosition"/);
+ const dependent=errors(deck({chart:{type:'column',data:{columns:['Q','A'],rows:[['Q1',1],['Q2',2]]},referenceLines:[{value:1,label:{text:'Plan',position:'start'}}]}}));
+ assert.equal(dependent.length,0,'OPF 0.38: a label end is label.position, so no key depends on another');
  const anchor=errors(deck({text:'Body',chart:undefined,blocks:[{id:'c',chart:{type:'column',data:{columns:['Q','A'],rows:[['Q1',1],['Q2',2]]}}}],shapes:[{shape:'ellipse',at:{block:'c',edge:'end',series:0}}]}));
  assert.ok(anchor.some(f=>/"series" only applies together with "point"/.test(f.help)),JSON.stringify(anchor.map(f=>f.help)));
  const legend=errors(deck({chart:{type:'column',legend:'bottom-right',data:{columns:['Q','A'],rows:[['Q1',1]]}}}));

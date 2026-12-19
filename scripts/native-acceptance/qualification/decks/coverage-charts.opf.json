@@ -1143,8 +1143,10 @@
         "referenceLines": [
           {
             "value": 20,
-            "label": "Plan $20M",
-            "labelPosition": "start",
+            "label": {
+              "text": "Plan $20M",
+              "position": "start"
+            },
             "stroke": {
               "color": "accent2",
               "width": 2,
@@ -1154,8 +1156,10 @@
           {
             "value": 0.33,
             "axis": "secondary",
-            "label": "Target 33%",
-            "labelPosition": "end"
+            "label": {
+              "text": "Target 33%",
+              "position": "end"
+            }
           },
           {
             "value": 15,

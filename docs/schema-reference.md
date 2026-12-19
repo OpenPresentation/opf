@@ -1674,8 +1674,7 @@ _No named properties._
 | --- | --- | --- | --- |
 | `value` | yes | `ref:FiniteNumber` | Finite value in the associated data-axis units. With format 0%, 0.25 means 25%; 25 means 2500%. Every reference expands automatic bounds when needed. |
 | `axis` | no | `enum:value \| secondary` | Secondary requires a combo chart with an actual secondary line series. |
-| `label` | no | `string` | Optional nonblank plain text, shown verbatim. Omission draws no label. |
-| `labelPosition` | no | `enum:start \| end` | Logical endpoint. Horizontal start/end mirror in RTL; on bars they mean top/bottom. Requires label. |
+| `label` | no | `oneOf:string / object` | Optional label: nonblank plain text shown verbatim at the line's end, or { text, position } to put it at the start (OPF 0.38; 0.37 wrote labelPosition beside label). Omission draws no label. |
 | `stroke` | no | `ref:ReferenceLineStroke` | The line's color, width and dash, or 'none' to draw only the label. Defaults: the chart-text neutral, 4/3 reference pixels (1 point) and 'dash'. The value expands the axis bounds whether or not the line is drawn. |
 
 

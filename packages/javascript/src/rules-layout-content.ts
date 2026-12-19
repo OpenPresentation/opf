@@ -96,7 +96,7 @@ const layoutRules: ValidationRule[] = [
 						context.report(blockSizeClampedRule, { path, slide, message: diagnostic.message, help: 'Lower the size (or write it as a fraction of the cell, up to 1), or give the block a larger cell: fewer blocks beside it, a larger share in `composition.weights`, a larger region.' });
 					// A reference label that meets another label, a data line or a mark on both sides at both ends of its line: drawn as asked, and reported as what it is.
 					else if (diagnostic.code === 'chart-label-collision')
-						context.report(chartLabelCollisionRule, { path, slide, message: diagnostic.message, help: "Put the label at the other end of its line (labelPosition 'start' or 'end'), shorten it, or give the chart more room. Its text and value are kept." });
+						context.report(chartLabelCollisionRule, { path, slide, message: diagnostic.message, help: "Put the label at the other end of its line (label.position 'start' or 'end'), shorten it, or give the chart more room. Its text and value are kept." });
 					// FR-07: band labels listed in the legend because they do not fit inside their bands: a composition diagnostic, not a finding.
 					else if (diagnostic.code === 'chart-band-labels-in-legend') continue;
 					// FR-14: a block's own surface in a layout region of surface emphasis, which only composition knows (the format rule

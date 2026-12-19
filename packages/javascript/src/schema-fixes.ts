@@ -50,6 +50,35 @@ export function removedDesignKeyOperations(document: unknown, segments: readonly
  * OPF 0.38 (cleanup B): the operations that move the flat design key at `segments` to `design.<object>.<field>`, merged into an object
  * already there. Where that object already sets the field, the old key is only removed: the 0.38 key is the one that draws.
  */
+/**
+ * OPF 0.38 (cleanup B): a key 0.37 wrote beside its partner that moved into the partner's object form: a reference line's labelPosition
+ * (label: { text, position }), a header or footer zone's dateFormat (date: { format }, with { value, format } for a written date) and a
+ * connector's fromSite and toSite (from: { id, site }, to: { id, site }). `fold` turns the partner's old value into the object, or gives
+ * undefined when the partner is absent or takes no object (the moved key then meant nothing and is only removed).
+ */
+export const FOLDED_KEYS: Readonly<Record<string, { into: string; field: string; at: (parent: readonly string[]) => boolean; fold: (value: unknown) => Record<string, unknown> | undefined }>> = Object.freeze({
+  labelPosition: { into: "label", field: "position", at: (parent) => parent.at(-2) === "referenceLines", fold: (value) => (typeof value === "string" ? { text: value } : undefined) },
+});
+
+/** The repair of a FOLDED_KEYS key at `segments`, or undefined when the path is not one. */
+export function foldedKeyRepair(document: unknown, segments: readonly string[]): KeyRepair | undefined {
+  const key = segments.at(-1)!, parent = segments.slice(0, -1), rule = Object.hasOwn(FOLDED_KEYS, key) ? FOLDED_KEYS[key]! : undefined;
+  if (!rule || !rule.at(parent) || readAt(document, segments) === undefined) return undefined;
+  const value = readAt(document, segments), partner = readAt(document, [...parent, rule.into]);
+  const object = isRecord(partner) ? (Object.hasOwn(partner, rule.field) ? undefined : { ...partner, [rule.field]: value }) : rule.fold(partner);
+  const operations: JsonPatchOperation[] = [{ op: "remove", path: pointerOf(segments) }];
+  if (object && !isRecord(partner)) operations.push({ op: "replace", path: pointerOf([...parent, rule.into]), value: { ...object, [rule.field]: value } });
+  else if (object) operations.push({ op: "add", path: pointerOf([...parent, rule.into, rule.field]), value });
+  const moved = operations.length > 1;
+  return {
+    help: `OPF 0.38 moved ${key} into ${rule.into}: { ${rule.field} }. ${moved ? "It draws the same; the fix moves it." : `Here ${rule.into} takes no ${rule.field}, so ${key} did nothing; the fix removes it.`}`,
+    message: `"${key}" is now ${rule.into}.${rule.field} (OPF 0.38).`,
+    exclusive: true,
+    dropSuggestions: true,
+    fixes: [patch(moved ? "fold-into-object" : `remove:${key}`, moved ? `Move to ${rule.into}.${rule.field}` : `Delete ${key}`, operations, true)],
+  };
+}
+
 export function movedDesignKeyOperations(document: unknown, segments: readonly string[], object: string, field: string): JsonPatchOperation[] {
   const designAt = segments.slice(0, -1), value = readAt(document, segments), target = readAt(document, [...designAt, object]);
   const remove: JsonPatchOperation = { op: "remove", path: pointerOf(segments) };
@@ -370,6 +399,9 @@ export function removedKeyRepair(finding: Finding, document: unknown, options?: 
       fixes: [patch("move-into-object", `Move to design.${object}.${field}`, movedDesignKeyOperations(document, segments, object, field), true)],
     };
   }
+  // OPF 0.38 (cleanup B): a key 0.37 wrote beside its partner moved into the partner's object form (FOLDED_KEYS).
+  const folded = validation.keyword === "additionalProperties" ? foldedKeyRepair(document, segments) : undefined;
+  if (folded) return folded;
   // OPF 0.38: design.opener.title takes no position: the heading group's arrangement is design.title.position, on openers too.
   const positionAt = flat === "position" ? segments : (validation.params as Record<string, unknown>)?.additionalProperty === "position" ? [...segments, "position"] : undefined;
   if (validation.keyword === "additionalProperties" && positionAt && positionAt.at(-2) === "title" && positionAt.at(-3) === "opener" && positionAt.at(-4) === "design" && readAt(document, positionAt) !== undefined) {

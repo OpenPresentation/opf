@@ -7,3 +7,4 @@ FR-19, key cleanup B (breaking, no aliases): keys 0.37 shipped are written anoth
 - `design.listBullet` is `design.list.bullet` (deck, slide, theme and layout record); the gallery's `pillars`, `faq` and `team` records write `design.list.bullet: "none"`. The editor's design option is `list.bullet`.
 - `design.listStyle` is `design.list.style`; the gallery's `list-beside` record writes `design.list.style: "rows"`.
 - `design.imageFit` is `design.image.fit` (a new `DesignImage` definition); the editor's design option is `image.fit`.
+- A chart reference line's `labelPosition` is `label: { text, position }`; the PowerPoint import writes a label at the start that way and one at the end as its text.

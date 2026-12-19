@@ -69,3 +69,16 @@ test('B3: design.imageFit moves into design.image.fit', () => {
   assert.deepEqual(document.design, { image: { fit: 'contain' } });
   assert.deepEqual(document.slides[0].design, { image: { fit: 'stretch' } }, 'a design.image.fit already written wins');
 });
+
+const referenceDeck = (line) => ({ slides: [{ title: 'Revenue', chart: { type: 'line', data: { columns: ['Q', 'Revenue'], rows: [['Q1', 10], ['Q2', 20]] }, referenceLines: [line] } }] });
+
+test('B4: a reference line\'s labelPosition moves into label: { text, position }', () => {
+  const { fix: move } = safeFix(referenceDeck({ value: 15, label: 'Target', labelPosition: 'start' }), '/slides/0/chart/referenceLines/0/labelPosition', 'fold-into-object');
+  assert.deepEqual(move.patch, [{ op: 'remove', path: '/slides/0/chart/referenceLines/0/labelPosition' }, { op: 'replace', path: '/slides/0/chart/referenceLines/0/label', value: { text: 'Target', position: 'start' } }]);
+  assert.deepEqual(fixed(referenceDeck({ value: 15, label: 'Target', labelPosition: 'start' })).slides[0].chart.referenceLines[0], { value: 15, label: { text: 'Target', position: 'start' } });
+  assert.deepEqual(fixed(referenceDeck({ value: 15, label: 'Target', labelPosition: 'end' })).slides[0].chart.referenceLines[0], { value: 15, label: { text: 'Target', position: 'end' } });
+  // Without a label the position meant nothing (0.37 refused it): the fix only removes it.
+  assert.deepEqual(fixed(referenceDeck({ value: 15, labelPosition: 'start' })).slides[0].chart.referenceLines[0], { value: 15 });
+  // A label without labelPosition stays a string.
+  assert.equal(finding(referenceDeck({ value: 15, label: 'Target' }), '/slides/0/chart/referenceLines/0/label'), undefined);
+});

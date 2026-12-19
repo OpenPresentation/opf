@@ -57,7 +57,7 @@ export function assertReferenceSources(sources){
     assert.equal(slide.title,undefined,'Keep physical fallback fixtures bare');
     assert.equal(slide.subtitle,undefined);
     assert.equal(slide.chart.referenceLines.length,1);
-    assert.equal(typeof slide.chart.referenceLines[0].label,'string');
+    assert.equal(typeof (slide.chart.referenceLines[0].label?.text ?? slide.chart.referenceLines[0].label),'string');
   }
   assert.equal(sources[2].document.slides[2].chart.data.rows.length,1,'Intentional singleton overlay');
   const singleton=sources[3].document.slides;
