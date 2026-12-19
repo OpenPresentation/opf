@@ -218,7 +218,7 @@ function textParagraphs(index, box, inherited) {
   const walk = (node, list) => {
     for (const element of elements(node)) {
       if (element.name === 'text:p' || element.name === 'text:h') {
-        out.push({ runs: paragraphRuns(index, element, inherited), list, align: alignOf(index, attr(element, 'text:style-name')) });
+        out.push({ runs: paragraphRuns(index, element, inherited), list, align: alignOf(index, [attr(element, 'text:style-name'), ...inherited]) });
       } else if (element.name === 'text:list') {
         const level = list ? list.level + 1 : 0;
         const styleName = attr(element, 'text:style-name') ?? list?.styleName;
@@ -234,9 +234,22 @@ function textParagraphs(index, box, inherited) {
   return out;
 }
 
-function alignOf(index, styleName) {
-  const value = index.property(styleName, 'style:paragraph-properties', 'fo:text-align');
-  return { start: 'left', left: 'left', center: 'center', end: 'right', right: 'right', justify: 'justify' }[value ?? ''];
+/**
+ * A paragraph's horizontal alignment, logical (start, center, end or justify): fo:text-align from its own paragraph
+ * style chain, else from the styles it inherits (the frame's text style, then its graphic style chain). undefined when
+ * none sets it. left and right turn into start and end, swapped in right-to-left text (style:writing-mode rl-tb).
+ */
+function alignOf(index, styleNames) {
+  const first = (key) => styleNames.map((name) => index.property(name, 'style:paragraph-properties', key)).find(Boolean);
+  const value = first('fo:text-align');
+  const rtl = /^rl/.test(first('style:writing-mode') ?? '');
+  return { start: 'start', left: rtl ? 'end' : 'start', center: 'center', end: 'end', right: rtl ? 'start' : 'end', justify: 'justify' }[value ?? ''];
+}
+
+/** Where a frame's or shape's text area sits across it (draw:textarea-horizontal-align), as a logical alignment. */
+function textAreaAlign(index, styleName) {
+  const value = index.property(styleName, 'style:graphic-properties', 'draw:textarea-horizontal-align');
+  return { left: 'start', center: 'center', right: 'end' }[value ?? ''];
 }
 
 // ── Tables ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -500,7 +513,7 @@ function readSlideItems(context, container, out, groupDepth = 0) {
       const cls = attr(element, 'presentation:class');
       const alt = (textOf(child(element, 'svg:title')) || textOf(child(element, 'svg:desc'))).trim() || undefined;
       const textBox = child(element, 'draw:text-box'), table = child(element, 'table:table'), object = child(element, 'draw:object'), image = child(element, 'draw:image');
-      if (textBox) out.push({ kind: 'text', cls, box, id: shapeId(element), look: frameLook(index, styleName), paragraphs: textParagraphs(index, textBox, inherited) });
+      if (textBox) out.push({ kind: 'text', cls, box, id: shapeId(element), look: frameLook(index, styleName), textAlign: textAreaAlign(index, styleName), paragraphs: textParagraphs(index, textBox, inherited) });
       else if (table) out.push({ kind: 'table', box, ...readTable(index, table, inherited) });
       else if (object) {
         const path = memberPath(attr(object, 'xlink:href'));
@@ -529,7 +542,7 @@ function readSlideItems(context, container, out, groupDepth = 0) {
         kind: 'shape', box, id: shapeId(element), geometry, custom: !geometry, path: geometry ? undefined : outlineOf(element), fill,
         arrows: { start: !!prop('draw:marker-start'), end: !!prop('draw:marker-end') }, stroke: strokeColor ? { color: strokeColor, width: strokeWidth } : undefined,
         anchor: anchor === 'middle' || anchor === 'bottom' || anchor === 'top' ? anchor : undefined,
-        paragraphs: textParagraphs(index, element, inherited),
+        textAlign: textAreaAlign(index, styleName), paragraphs: textParagraphs(index, element, inherited),
       });
       continue;
     }
