@@ -1,0 +1,7 @@
+---
+type: changed
+packages: [opf, gallery]
+native: none
+native-reason: No example deck or gallery preview draws differently (byte-identical renders against the previous commit); the change moves only a short body under a layout that writes y top or bottom, which no default record does after this change.
+---
+FR-15, the owner's answer B2 (output-changing for layouts that write an anchor `y` top or bottom): a short body that grows to fill its room (LH-48, LH-102) sits where the layout's written anchor says (the region's own, a split's or the record's `y`), each direction by itself, instead of in the middle whatever the anchor said. The growth is unchanged. A lone grown block goes to the top or the foot of its cell, an auto row that hugs its content (a row of metrics) moves to the top or the foot when the body regions that hold blocks agree on the written `y` (regions that write nothing leave it to those that do; anchors that disagree keep the middle), and a region that takes the height its blocks need takes it at the written end of its cell. With no anchor written the body stays in the middle under the headings, and a written `middle` draws as before. A table keeps its place. The gallery's `numbers` layout no longer writes `anchor: { y: "top" }` on its body, so its row of numbers keeps the centered look it has had, and its summary says so; the layout and region `anchor` descriptions in the layout schema say how a written anchor places a short body.
