@@ -8265,7 +8265,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const side = physicalAlignment(alignmentFor(field), paragraphDirection(annotationText(slide[field]), deckDirection));
       return { x: side === 'left' ? x : side === 'right' ? x + areaWidth - width : x + (areaWidth - width) / 2, y: at, width, height: ruleHeight };
     };
-    const ruleGap = (spec: TitleRuleSpec) => spec.gap === undefined ? gap * 0.5 : spec.gap * 720 * scale;
+    // OPF 0.38 (A6): `gap` is in reference pixels, as the rule's length and width are; the engine scales it to the slide.
+    const ruleGap = (spec: TitleRuleSpec) => spec.gap === undefined ? gap * 0.5 : spec.gap * scale;
     const keepRule = (field: 'title' | 'subtitle', rule: HeadingRule, box: LayoutBox) => {
       if (rule.guarded) fire('title-rule');
       groupRules.set(list, [...(groupRules.get(list) ?? []), { field, box, position: rule.spec.position, ...(rule.spec.color !== undefined ? { color: rule.spec.color } : {}) }]);

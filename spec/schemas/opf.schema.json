@@ -5187,7 +5187,11 @@
             },
             "width": { "type": "number", "exclusiveMinimum": 0, "maximum": 20, "description": "The bar's width (its thickness, as `width` is a line's thickness everywhere in OPF) in reference pixels (at a 720 px short edge). Default 5." },
             "color": { "$ref": "#/$defs/ColorRef", "description": "The bar's color. Default: the tag's color." },
-            "gap": { "type": "number", "minimum": 0, "maximum": 0.2, "description": "The space between the bar and the text, a fraction of the slide's short edge. Default: half the slide's gap." }
+            "gap": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 144,
+                "description": "The space between the bar and the text, in reference pixels (at a 720 px short edge, as every other measure of a rule). Default: half the slide's gap." }
           }
         }
       ],

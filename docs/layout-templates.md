@@ -537,7 +537,7 @@ takes no `position` (the schema refuses it): `design.title.position` arranges ev
 `paths['title.fontSize']`).
 
 A title rule is the short accent rule LH-130 drew above a cover's or section's title: 80 by 5 px at a 720 px short edge (`length` and
-`width` (its thickness) in reference pixels, `length: "full"` the heading's width), half a gap (or `gap`, a fraction of the slide's short edge)
+`width` (its thickness) in reference pixels, `length: "full"` the heading's width), half a gap (or `gap`, in reference pixels)
 above the heading's first line or under its last line, at its start edge, in its `color` or the tag's color. A tag takes the place of a
 rule above the title. A rule set by a layout record is a default: a rule the slide, the deck or the theme writes replaces it
 (`design.titleSlide.title.rule` on a title slide, and `"none"`, which removes the bar), the one exception to the record beating the deck

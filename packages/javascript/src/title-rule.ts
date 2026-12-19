@@ -17,7 +17,7 @@ export interface TitleRuleSpec {
   width?: number;
   /** A ColorRef; absent, the tag's color. */
   color?: unknown;
-  /** A fraction of the slide's short edge between the rule and the text; absent, half the slide's gap. */
+  /** Reference pixels (at a 720 px short edge) between the rule and the text; absent, half the slide's gap. */
   gap?: number;
 }
 
@@ -31,7 +31,7 @@ export interface BlockRuleSpec {
 }
 
 /** The schema's bounds (BlockRule takes TitleRule's width bound). */
-export const RULE_BOUNDS = Object.freeze({ length: 1280, width: 20, gap: 0.2 });
+export const RULE_BOUNDS = Object.freeze({ length: 1280, width: 20, gap: 144 });
 const RULE_KEYS = ['position', 'length', 'width', 'color', 'gap'];
 
 const object = (value: unknown): Record<string, unknown> | undefined => value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : undefined;

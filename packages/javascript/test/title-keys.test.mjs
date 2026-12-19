@@ -191,7 +191,7 @@ test("the title's and subtitle's weight, capitals and letter spacing reach the c
 test('the schema: the flat keys are gone, the style objects are closed, design.titleSlide.title takes no position', () => {
   const valid = (design) => validate(deck([{ title: 'T', items: ['a'], design }])).schemaValid;
   for (const key of ['titleAlignment', 'titlePosition', 'titleSize', 'titleRule', 'displayTitle']) assert.equal(valid({ [key]: 'start' }), false, key);
-  assert.equal(valid({ title: { align: 'center', position: 'start', fontSize: 40, fontWeight: 600, color: 'accent1', letterSpacing: 0.02, caps: 'small', rule: { position: 'below', length: 80, width: 3, gap: 0.02 } } }), true);
+  assert.equal(valid({ title: { align: 'center', position: 'start', fontSize: 40, fontWeight: 600, color: 'accent1', letterSpacing: 0.02, caps: 'small', rule: { position: 'below', length: 80, width: 3, gap: 14.4 } } }), true);
   assert.equal(valid({ titleSlide: { title: { fontSize: 'auto', align: 'end', rule: 'none' }, subtitle: { fontSize: 28 } } }), true);
   assert.equal(valid({ titleSlide: { title: { position: 'start' } } }), false);
   assert.equal(valid({ titleSlide: { tag: { fontSize: 20 } } }), false);
@@ -659,4 +659,13 @@ test('comparison, process, faq and dashboard take the deck\'s cards and draw non
     assert.ok(carded.every(Boolean), `${id}: every body block is on a card`);
     assert.ok(!cards({}).some(Boolean), `${id}: no cards without a surface`);
   }
+});
+
+test('A6 (OPF 0.38): a title rule\'s gap is in reference pixels, scaled to the slide; above 144 is refused', () => {
+  // The space between the rule's foot and the title's box.
+  const spaceAt = (gap) => { const result = composeSlide({ title: 'Revenue grew in every region', items: ['North'], design: { title: { rule: { position: 'above', gap } } } }, { slideIndex: 0 }); return title(result).box.y - (result.titleRule.box.y + result.titleRule.box.height); };
+  assert.ok(Math.abs(spaceAt(36) - spaceAt(0) - 36) < 0.01, `36 reference px at 720: ${spaceAt(36) - spaceAt(0)}`);
+  const report = (gap) => validate(deck([{ title: 'T', items: ['a'], design: { title: { rule: { position: 'below', gap } } } }]));
+  assert.equal(report(144).schemaValid, true);
+  assert.equal(report(145).schemaValid, false);
 });
