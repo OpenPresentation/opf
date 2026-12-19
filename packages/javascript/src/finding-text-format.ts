@@ -123,7 +123,7 @@ const chipUnsupportedPayload: RuleText = (finding) => {
   const type = text(params(finding).type) ?? match(finding.message, /; this payload is '(.+?)'/)?.[1];
   return {
     message: `${code("chip")} styles the icon chips of a list, a metric or a group; this block is ${type ? kindPhrase(type) : "none of them"}.`,
-    next: `remove ${code("chip")}, or put it on the list, metric or group whose icons it styles (a shape's icon takes ${code("iconColor")}).`,
+    next: `remove ${code("chip")}, or put it on the list, metric or group whose icons it styles (a shape's icon takes ${code("icon.color")}).`,
   };
 };
 

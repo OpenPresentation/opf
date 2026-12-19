@@ -1,5 +1,5 @@
 // FR-12 in the PPTX export and import: an icon chip is the preset its `chip` names (a:prstGeom), none for `shape: none`; a shape's icon
-// is grouped with its shape (p:grpSp) in its iconColor; design.listBullet's object form writes the bullet's character, color (a:buClr)
+// is grouped with its shape (p:grpSp) in its icon's color; design.listBullet's object form writes the bullet's character, color (a:buClr)
 // and size (a:buSzPts); numbering per level writes arabicPlain for suffix none, a:buClr for a level's color, a bullet for a level left
 // unnumbered and a tagged preset shape behind each number for a number chip. Import gives every key back from the tags and the provenance.
 import assert from 'node:assert/strict';
@@ -27,7 +27,7 @@ const deck = {
       numbering: [{style: 'arabic', suffix: 'none', chip: {shape: 'ellipse'}}, 'none']},
     {title: 'Order of work', items: ['Measure', 'Cut', 'Sand'], numbering: {color: 'accent2'}},
     {title: 'Open every Saturday', text: 'The shed opens at nine and closes at one.', shapes: [
-      {shape: 'ellipse', icon: 'lucide:calendar', iconColor: 'accent1', fill: 'light1', stroke: 'none', x: .82, y: .08, width: .1, height: .178, alt: 'Calendar'},
+      {shape: 'ellipse', icon: {name: 'lucide:calendar', color: 'accent1'}, fill: 'light1', stroke: 'none', x: .82, y: .08, width: .1, height: .178, alt: 'Calendar'},
       {shape: 'roundRect', icon: 'lucide:sun', text: 'Open in all weather', style: 'subtle', x: .06, y: .78, width: .32, height: .12},
     ]},
     {title: 'Find the shed', icon: 'lucide:map-pin', text: 'Behind the library, past the community garden.'},
@@ -64,7 +64,7 @@ checks += 4;
 // A level's color on its numbers.
 assert.equal([...slide(5).matchAll(/<a:buClr><a:schemeClr val="accent2"\/><\/a:buClr><a:buSzPts val="\d+"\/><a:buFont typeface="[^"]*"\/><a:buAutoNum/g)].length, 3);
 checks += 1;
-// A shape and its glyph in one group; the glyph in iconColor.
+// A shape and its glyph in one group; the glyph in its icon's color.
 const groups = [...slide(6).matchAll(/<p:grpSp>(?:(?!<\/p:grpSp>)[\s\S])*<\/p:grpSp>/g)].map(([group]) => group);
 const calendar = groups.find(group => group.includes('name="OPF shape slides.5.shapes.0 icon group"'));
 assert.ok(calendar, 'the calendar shape is grouped with its glyph');
@@ -89,7 +89,7 @@ assert.deepEqual(glyphs.blocks[0].chip, {shape: 'none', size: 56});
 assert.deepEqual(accent.design.listBullet, {character: '▪', color: 'accent2', size: 1.5});
 assert.deepEqual(loan.numbering, [{suffix: 'none', chip: {shape: 'ellipse'}}, 'none']);
 assert.deepEqual(order.numbering, {color: 'accent2'});
-assert.deepEqual(open.shapes.map(shape => [shape.icon, shape.iconColor, shape.padding]), [['lucide:calendar', 'accent1', undefined], ['lucide:sun', undefined, undefined]]);
+assert.deepEqual(open.shapes.map(shape => [shape.icon, shape.iconColor, shape.padding]), [[{name: 'lucide:calendar', color: 'accent1'}, undefined, undefined], ['lucide:sun', undefined, undefined]]);
 assert.doesNotMatch(JSON.stringify(presentation), /OPF (?:icon|number chip)/, 'no icon or number chip comes back as content');
 const [found, join] = presentation.slides.slice(6);
 assert.deepEqual([found.icon, found.chip], ['lucide:map-pin', undefined], 'the chipless mark comes back without a chip');

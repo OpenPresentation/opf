@@ -89,7 +89,7 @@ export const DEFAULT_SHAPE_STYLE: ShapeStyleName = 'moderate';
 /** The six effect keys (SH-03 draws them). */
 export const SHAPE_EFFECT_KEYS = ['shadow', 'innerShadow', 'glow', 'softEdge', 'reflection', 'blur'] as const;
 /** Keys only a shape block takes (an image block also takes `shape`, `adjust`, `stroke`, `opacity` and `aspectRatio`). */
-export const SHAPE_BLOCK_KEYS = ['path', 'fill', 'style', 'rotate', 'flip', 'verticalAlign', 'padding', 'textDirection', 'alt', 'decorative', 'hidden', 'link', ...SHAPE_EFFECT_KEYS, 'iconColor'] as const;
+export const SHAPE_BLOCK_KEYS = ['path', 'fill', 'style', 'rotate', 'flip', 'verticalAlign', 'padding', 'textDirection', 'alt', 'decorative', 'hidden', 'link', ...SHAPE_EFFECT_KEYS] as const;
 /** FR-17: the logical alignment of a shape's text from its `align` (start is the left in a left-to-right deck: composition's `left`); a shape's text is centered by default. */
 export const shapeTextAlignment = (host: Rec): 'left' | 'center' | 'right' => host.align === 'start' ? 'left' : host.align === 'end' ? 'right' : 'center';
 /** A line's default width on a shape: 1 point, PowerPoint's default line, in reference pixels. */

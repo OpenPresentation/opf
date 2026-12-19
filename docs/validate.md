@@ -467,7 +467,7 @@ Default severity: **error**. Cost: structure. An image option is on a payload th
 
 Default severity: **error**. Cost: structure. An icon chip is on a block that draws no icon chips.
 
-**Why.** Only a list, a metric or a group draws icon chips; a shape's icon has none (its color is `iconColor`).
+**Why.** Only a list, a metric or a group draws icon chips; a shape's icon has none (its color is `icon.color`).
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -1185,7 +1185,7 @@ Default severity: **info**. Cost: composition. A rule the slide asks for is not 
 
 Default severity: **info**. Cost: composition. An icon chip is drawn otherwise than written.
 
-**Why.** A chip's `size` shrinks where the slide has no room; a fill, glyph color or `iconColor` not in the deck is drawn in its default; a multicolor icon draws without a chip. The icon is drawn.
+**Why.** A chip's `size` shrinks where the slide has no room; a fill or glyph color not in the deck is drawn in its default; a multicolor icon draws without a chip. The icon is drawn.
 
 ### `opf/heading-gap-ignored`
 

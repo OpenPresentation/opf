@@ -54,7 +54,7 @@ const formatRules: ValidationRuleInfo[] = [
 	rule('slide-link-unknown', 'format', 'error', 'A link names a slide the document does not have.', 'A `slide:<id>` link jumps to the slide with that `id`; an id no slide has leaves the link with nowhere to go in the preview, in PDF and in PowerPoint. A slide with no `id` cannot be linked to; `assignIds` gives every slide one.', { standard: SCHEMA }),
 	rule('caption-unsupported-payload', 'format', 'error', 'A caption is on a payload that cannot carry one.', 'A caption belongs to exactly one image, chart, table, video or diagram; a group, text or code block has no place to draw it.', { standard: SCHEMA }),
 	rule('image-option-unsupported-payload', 'format', 'error', 'An image option is on a payload that is not an image.', '`fit`, `focus`, the image treatments (`shape`, `adjust`, `stroke`, `opacity`, `recolor`, `overlay`, `aspectRatio`), `size`, `placement` and `portrait` describe how a picture is drawn; a group, text or chart block has no picture for them to apply to. A shape block takes `shape`, `adjust`, `stroke`, `opacity`, `aspectRatio` and `size` too.', { standard: SCHEMA }),
-	rule('chip-unsupported-payload', 'format', 'error', 'An icon chip is on a block that draws no icon chips.', 'Only a list, a metric or a group draws icon chips; a shape\'s icon has none (its color is `iconColor`).', { standard: SCHEMA }),
+	rule('chip-unsupported-payload', 'format', 'error', 'An icon chip is on a block that draws no icon chips.', 'Only a list, a metric or a group draws icon chips; a shape\'s icon has none (its color is `icon.color`).', { standard: SCHEMA }),
 	rule('text-option-unsupported-payload', 'format', 'error', 'A typography option is on a payload that has no text.', "`fontWeight`, `letterSpacing` and `caps` set the look of a block's text, its list entries or a shape's text, and `lineSpacing` and `paragraphSpacing` the spacing of its text; an image, chart, table or metric block, or a group, has no text for them to apply to.", { standard: SCHEMA }),
 	rule('align-unsupported-payload', 'format', 'error', 'An align option is on a block that has no text alignment.', '`align` sets the horizontal alignment of the text of a text, quote, metric or shape block, and on a group it is the default for the group\'s blocks. A list and bullets keep their bullets at the start edge (they ignore an inherited align too), and a picture, chart, table or code block has no paragraph to align.', { standard: SCHEMA }),
 	rule('shape-option-unsupported-payload', 'format', 'error', 'A shape option is on a payload that is not a shape block.', '`fill`, `style`, `rotate`, `flip`, `anchor`, `padding`, `textDirection`, `alt`, `decorative`, `hidden`, `link` and the effects (`shadow`, `innerShadow`, `glow`, `softEdge`, `reflection`, `blur`) describe how a shape block is drawn; a text, chart or image block, or a group, has no shape for them to apply to.', { standard: SCHEMA }),
@@ -460,7 +460,7 @@ export const iconChipAdaptedRule = rule(
 	'layout',
 	'info',
 	'An icon chip is drawn otherwise than written.',
-	"A chip's `size` shrinks where the slide has no room; a fill, glyph color or `iconColor` not in the deck is drawn in its default; a multicolor icon draws without a chip. The icon is drawn.",
+	"A chip's `size` shrinks where the slide has no room; a fill or glyph color not in the deck is drawn in its default; a multicolor icon draws without a chip. The icon is drawn.",
 	{ cost: 'composition' },
 );
 export const headingGapIgnoredRule = rule(

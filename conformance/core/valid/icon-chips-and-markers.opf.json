@@ -17,7 +17,7 @@
     {
       "title": "Glyphs",
       "blocks": [{ "chip": { "shape": "none", "size": 48 }, "items": [{ "text": "Fast", "icon": "lucide:zap" }] }],
-      "shapes": [{ "shape": "ellipse", "icon": "lucide:calendar", "iconColor": "accent1", "fill": "light1", "x": 0.8, "y": 0.1, "width": 0.1, "height": 0.18 }]
+      "shapes": [{ "shape": "ellipse", "icon": { "name": "lucide:calendar", "color": "accent1" }, "fill": "light1", "x": 0.8, "y": 0.1, "width": 0.1, "height": 0.18 }]
     }
   ]
 }

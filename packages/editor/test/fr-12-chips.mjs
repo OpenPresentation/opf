@@ -12,7 +12,7 @@ const deck = () => ({
     { id: 'list', title: 'Why us', design: { chip: { shape: 'roundRect' } }, blocks: [{ items: [{ text: 'Fast', icon: 'lucide:zap' }, 'Safe'], chip: { fill: 'accent2' } }] },
     { id: 'steps', title: 'Steps', items: ['Plan', { text: 'Draft', level: 1 }], numbering: [{ suffix: 'none', color: 'accent1', chip: { shape: 'ellipse' } }, 'none'],
       design: { listBullet: { character: '▪', color: 'accent2', size: 1.5 } },
-      shapes: [{ shape: 'ellipse', icon: 'lucide:calendar', iconColor: 'accent1', x: 0.8, y: 0.1, width: 0.1, height: 0.1 }] },
+      shapes: [{ shape: 'ellipse', icon: { name: 'lucide:calendar', color: 'accent1' }, x: 0.8, y: 0.1, width: 0.1, height: 0.1 }] },
   ],
 });
 const editor = createEditorSession(deck(), { catalogs: [gallery] });

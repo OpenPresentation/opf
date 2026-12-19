@@ -3079,12 +3079,8 @@
           "description": "Extra space before each paragraph of the shape's text after the first, as a multiple of the size."
         },
         "icon": {
-          "$ref": "#/$defs/IconReference",
-          "description": "An icon drawn inside the shape, the shape's fill its ground (no chip): centered in the text rectangle without text; with text, before it, the glyph and the text aligned as one group as the text is aligned (centered text: the group centered). \"<set>:<name>\" (\"lucide:clock\"), a name from the deck's icons, or an SVG source. PowerPoint export groups the shape and the glyph (p:grpSp) so they move together. See docs/icons.md."
-        },
-        "iconColor": {
-          "$ref": "#/$defs/ColorRef",
-          "description": "The color of the shape's `icon` (needs `icon`). Default: the shape's text color (the style's, or the slide's text or background color where that does not read on the fill)."
+          "$ref": "#/$defs/ShapeIcon",
+          "description": "An icon drawn inside the shape, the shape's fill its ground (no chip): centered in the text rectangle without text; with text, before it, the glyph and the text aligned as one group as the text is aligned (centered text: the group centered). A ShapeIcon: \"<set>:<name>\" (\"lucide:clock\"), a name from the deck's icons or an SVG source, or { name, color }. PowerPoint export groups the shape and the glyph (p:grpSp) so they move together. See docs/icons.md."
         },
         "align": {
           "type": "string",
@@ -3128,9 +3124,6 @@
           "type": "object",
           "description": "Custom data passthrough for agent workflows; ignored by the engine but preserved across read/write round-trips."
         }
-      },
-      "dependentRequired": {
-        "iconColor": ["icon"]
       },
       "examples": [
         { "shape": "wedgeRectCallout", "text": "New this quarter", "x": 0.62, "y": 0.12, "width": 0.25, "height": 0.12, "style": "subtle" },
@@ -3527,7 +3520,7 @@
       "anyOf": [{ "required": ["text"] }, { "required": ["quote"] }, { "required": ["metric"] }, { "required": ["blocks"] }, { "$ref": "#/$defs/ShapeBlockOption" }]
     },
     "ShapeBlockOption": {
-      "description": "An option of shape blocks only (fill, style, rotate, flip, the text frame, accessibility, link, the six effects and iconColor): the block must be a shape block, which is a 'shape' with no 'image', or a 'path'.",
+      "description": "An option of shape blocks only (fill, style, rotate, flip, the text frame, accessibility, link and the six effects): the block must be a shape block, which is a 'shape' with no 'image', or a 'path'.",
       "anyOf": [{ "required": ["shape"], "not": { "required": ["image"] } }, { "required": ["path"] }]
     },
     "IconChipBlockOption": {
@@ -3672,9 +3665,6 @@
         "blur": {
           "$ref": "#/$defs/ShapeBlockOption"
         },
-        "iconColor": {
-          "$ref": "#/$defs/ShapeBlockOption"
-        },
         "chip": {
           "$ref": "#/$defs/IconChipBlockOption"
         },
@@ -3736,9 +3726,6 @@
           ],
           "description": "A caption belongs to an image, chart, table, video, embed or diagram."
         }
-      },
-      "dependentRequired": {
-        "iconColor": ["icon"]
       },
       "properties": {
         "id": {
@@ -4130,16 +4117,12 @@
           "examples": ["emphasis", "card", "none", { "variant": "accent1", "padding": 24 }]
         },
         "icon": {
-          "$ref": "#/$defs/IconReference",
-          "description": "On a group: an icon drawn on a chip at the top of the group, before its heading, as a card of features or topics draws one. Where the slide is tight the chips are drawn smaller, down to the floor chip, at a cost of at most one step of the type scale; past that they are not drawn (finding opf/icon-dropped). On a shape block: the glyph drawn inside the shape, the shape's fill its ground (no chip): centered without text; with text, before it, glyph and text aligned as one group as the text is. \"<set>:<name>\" (\"lucide:shield-check\"), a name from the deck's icons, or an SVG source. A list entry and a metric take their own `icon`. See docs/icons.md."
+          "$ref": "#/$defs/ShapeIcon",
+          "description": "On a group: an icon drawn on a chip at the top of the group, before its heading, as a card of features or topics draws one. Where the slide is tight the chips are drawn smaller, down to the floor chip, at a cost of at most one step of the type scale; past that they are not drawn (finding opf/icon-dropped). On a shape block: the glyph drawn inside the shape, the shape's fill its ground (no chip): centered without text; with text, before it, glyph and text aligned as one group as the text is; its object form { name, color } sets the glyph's color. \"<set>:<name>\" (\"lucide:shield-check\"), a name from the deck's icons, or an SVG source. A list entry and a metric take their own `icon`. See docs/icons.md."
         },
         "chip": {
           "$ref": "#/$defs/IconChip",
           "description": "How the icon chips inside this list, metric or group are drawn (shape, fill, glyph color, size): on a list the default for its entries' chips, on a group for its own chip and the chips inside it. Only beside `items`, `bullets`, `metric` or `blocks`. A list entry's or a metric's own `chip` overrides it field by field. A chip with no icon under it is reported (finding opf/chip-unused)."
-        },
-        "iconColor": {
-          "$ref": "#/$defs/ColorRef",
-          "description": "Shape blocks only, with `icon`: the color of the glyph drawn in the shape. Default: the shape's text color (the style's, or the slide's text or background color where that does not read on the fill)."
         },
         "rule": {
           "$ref": "#/$defs/BlockRule",
@@ -6650,8 +6633,33 @@
       "description": "An icon: \"<set>:<name>\" names an icon of a set (\"lucide:truck\", \"tabler:rocket\"; the gallery bundles Lucide and Tabler outline), a bare name names one of the deck's `icons`, and an SVG source (\"asset:<id>\", \"./icon.svg\", an HTTPS URL or a data:image/svg+xml URI) names an SVG file, as pictures accept. A one-color icon draws in the primary color and exports as a native, theme-colored PowerPoint shape; a multicolor SVG draws as a picture with its own colors. Unknown names are opf/icon-unknown, unusable SVG opf/icon-invalid. The set ids `var` and `asset` are reserved.",
       "examples": ["lucide:truck", "tabler:rocket", "brand-mark", "asset:partner-logo"]
     },
+    "IconStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "description": "The object form of an icon (OPF 0.38): which icon and how it is drawn. The string form \"lucide:truck\" is short for { \"name\": \"lucide:truck\" }.",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/IconReference",
+          "description": "Which icon: \"<set>:<name>\", a name from the deck's icons, or an SVG source."
+        },
+        "color": {
+          "$ref": "#/$defs/ColorRef",
+          "description": "The glyph's color, drawn as written. A multicolor icon keeps its own colors."
+        }
+      },
+      "examples": [{ "name": "lucide:shield-check", "color": "accent2" }]
+    },
+    "ShapeIcon": {
+      "description": "The icon of a shape block or an overlay shape (OPF 0.38): an IconReference, or { name, color }. The shape's fill is its ground, so it has no chip. `color` is the glyph's color; default: the shape's text color (the style's, or the slide's text or background color where that does not read on the fill).",
+      "anyOf": [
+        { "$ref": "#/$defs/IconReference" },
+        { "$ref": "#/$defs/IconStyle" }
+      ],
+      "examples": ["lucide:clock", { "name": "lucide:shield-check", "color": "accent2" }]
+    },
     "IconChip": {
-      "description": "How an icon's chip is drawn: shape, fill, glyph color and size, or 'none' (the glyph alone). It goes beside `icon` on a list entry or metric, on a list or group for the icons inside, beside a slide's `icon` (its mark), and in design.chip; each field comes from the nearest `chip` on content, then design.chip (itself field by field). 'none' is short for { shape: 'none' }: a nearer chip draws one again only by setting `shape`. A shape's icon has no chip (`iconColor`).",
+      "description": "How an icon's chip is drawn: shape, fill, glyph color and size, or 'none' (the glyph alone). It goes beside `icon` on a list entry or metric, on a list or group for the icons inside, beside a slide's `icon` (its mark), and in design.chip; each field comes from the nearest `chip` on content, then design.chip (itself field by field). 'none' is short for { shape: 'none' }: a nearer chip draws one again only by setting `shape`. A shape's icon has no chip (its `icon.color` colors it).",
       "oneOf": [
         { "type": "string", "const": "none" },
         { "$ref": "#/$defs/IconChipStyle" }
@@ -6682,7 +6690,7 @@
         },
         "color": {
           "$ref": "#/$defs/ColorRef",
-          "description": "The glyph's color. Default: the primary where it reads 3:1 against the chip's fill (against the slide behind it when `shape` is 'none'; 4.5:1 on a solid chip measured against its ground), else the scheme color that reads best there. A shape's icon has no chip and takes the shape's `iconColor`; a multicolor icon keeps its own colors."
+          "description": "The glyph's color. Default: the primary where it reads 3:1 against the chip's fill (against the slide behind it when `shape` is 'none'; 4.5:1 on a solid chip measured against its ground), else the scheme color that reads best there. A shape's icon has no chip and takes its own `icon.color`; a multicolor icon keeps its own colors."
         },
         "size": {
           "type": "number",

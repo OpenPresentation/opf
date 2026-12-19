@@ -123,9 +123,9 @@ import {OPF_DIAGRAM_FAMILIES} from './diagram-family-names.js';
 import {composeShape,composeStroke,edgeSquaredMask,isPresetShape,isShapeBlock,shapeTextAlignment,presetAspect,presetMask,shapeTextColor,sketchStroke,stackedText,PICTURE_STROKE_WIDTH,SHAPE_BLOCK_KEYS,type ComposedShape,type ComposedStroke} from './shape-block.js';
 import {chartPointGeometry} from './chart-point-anchors.js';
 import {composeOverlayShapes,hasOverlayShapes,outsideCanvas,representableBox,type ComposedOverlayEntry,type ComposedOverlayShape} from './overlay-shapes.js';
-import {ICON_VIEWBOX,chipColors,documentIcons,groundChipColors,iconChipSpec,iconColors,markColor,mergeIconChips,parseIconReference,placeIconCommands,resolveIcon,type IconChipSpec,type IconCommand,type IconPaint,type IconPart,type ResolvedIcon} from './icons.js';
+import {ICON_VIEWBOX,chipColors,documentIcons,groundChipColors,iconChipSpec,iconColors,iconName,markColor,mergeIconChips,parseIconReference,placeIconCommands,resolveIcon,type IconChipSpec,type IconCommand,type IconPaint,type IconPart,type ResolvedIcon} from './icons.js';
 import { displayTracks, letterSpacingDropped } from './text-letter-spacing.js';
-export {CHIP_TEXT_MIN_CONTRAST,ICON_CHIP_TINT,ICON_MIN_CONTRAST,ICON_VIEWBOX,chipColors,documentIcons,embedIcons,ensureIcons,groundChipColors,iconChipSpec,iconColors,mergeIconChips,iconFromSvg,iconPathCommands,iconPathData,iconsPending,nearIconNames,parseIconReference,placeIconCommands,resolveIcon,type IconChipSpec,type IconCommand,type IconOptions,type IconPaint,type IconPart,type IconReference,type IconResolution,type IconSetIcon,type IconSetLoader,type IconSetRecord,type ResolvedIcon} from './icons.js';
+export {CHIP_TEXT_MIN_CONTRAST,ICON_CHIP_TINT,ICON_MIN_CONTRAST,ICON_VIEWBOX,chipColors,documentIcons,embedIcons,ensureIcons,groundChipColors,iconChipSpec,iconColors,iconName,mergeIconChips,iconFromSvg,iconPathCommands,iconPathData,iconsPending,nearIconNames,parseIconReference,placeIconCommands,resolveIcon,type IconChipSpec,type IconCommand,type IconOptions,type IconPaint,type IconPart,type IconReference,type IconResolution,type IconSetIcon,type IconSetLoader,type IconSetRecord,type ResolvedIcon} from './icons.js';
 export {DIAGRAM_BORDER_MIN_CONTRAST,DIAGRAM_LINE_MIN_CONTRAST,DIAGRAM_MAX_EDGES,DIAGRAM_SHAPE_FAMILIES,DIAGRAM_SECONDARY_FLOOR,DIAGRAM_SOURCE_LIMIT,DIAGRAM_SURFACE_ALT_MIX,DIAGRAM_SURFACE_MIX,DIAGRAM_SYNTAXES,checkDiagram,diagramPalette,diagramPayload,diagramsPending,ensureDiagrams,highlightDiagram,layoutDiagram,paintDiagram,paintDiagramGroup} from './diagram.js';
 export {DIAGRAM_HIGHLIGHT_FAMILIES,DIAGRAM_HIGHLIGHT_TOKENS,diagramHighlightColors,diagramHighlightLink,diagramHighlightOf,markDiagramHighlight,type DiagramHighlight,type DiagramHighlightColors,type DiagramHighlightIssue} from './diagram-highlight.js';
 export type {ComposedDiagram,DiagramIssue,DiagramLayoutOptions,DiagramMeasure,DiagramPalette,DiagramPaletteInput,DiagramPayload,DiagramSyntax} from './diagram.js';
@@ -1465,7 +1465,7 @@ const imagePayload = (host: Record<string, any>): Record<string, unknown> => {
 };
 const assetSource = (value: unknown): unknown => typeof value === 'string' ? value : record(value).src;
 /** SH-02: the payload a composed shape item reports: the block's shape keys and its text (FR-13: and its text's typography, as an overlay's). */
-const SHAPE_PAYLOAD_KEYS = ['shape', 'adjust', 'stroke', 'opacity', 'aspectRatio', 'text', 'align', ...SHAPE_BLOCK_KEYS, 'fontWeight', 'letterSpacing', 'caps', 'lineSpacing', 'paragraphSpacing'] as const;
+const SHAPE_PAYLOAD_KEYS = ['shape', 'adjust', 'stroke', 'opacity', 'aspectRatio', 'text', 'align', ...SHAPE_BLOCK_KEYS, 'icon', 'fontWeight', 'letterSpacing', 'caps', 'lineSpacing', 'paragraphSpacing'] as const;
 const shapePayload = (host: Record<string, any>): Record<string, unknown> => {
   const payload: Record<string, unknown> = { type: 'shape' };
   for (const key of SHAPE_PAYLOAD_KEYS) if (host[key] !== undefined) payload[key] = host[key];
@@ -8374,7 +8374,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // guarded rule `icons` off (the guard found a block that reads smaller with them) nothing resolves, so no chip is drawn or measured.
   const iconCache = new Map<string, ResolvedIcon | undefined>();
   // LH-165: an icon card draws its icon whether or not the rule `icons` holds (resolvedIcon): a card has room for its chip, which costs its text nothing.
-  const resolvedIcon = (value: unknown): ResolvedIcon | undefined => {
+  const resolvedIcon = (written: unknown): ResolvedIcon | undefined => {
+    const value = iconName(written);
     if (value === undefined || !parseIconReference(value)) return undefined;
     const key = String(value);
     if (!iconCache.has(key)) { const found = resolveIcon(options.presentation ?? {}, value, { darkBackground: options.darkBackground === true }); iconCache.set(key, found.ok ? found.icon : undefined); }
@@ -8401,7 +8402,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // FR-12: where a field of the chip of the icon at `at` is written (the nearest level that sets it), for the notices on it.
   const chipFieldPath = (at: string, field: keyof IconChipSpec): string | undefined => { const found = chipLevels(at).find(([value]) => iconChipSpec(value)?.[field] !== undefined); return found ? (found[1].endsWith('.theme') || found[1].endsWith('.layout') ? found[1] : `${found[1]}.${field}`) : undefined; };
   const iconRoles = options.roles ?? resolveColorRoles({}, { appearance: options.darkBackground ? 'dark' : 'light' });
-  // FR-12: a ColorRef of the author's (a chip's fill or glyph color, a shape's iconColor) as a hex color, by the host's resolver or the slide's roles.
+  // FR-12: a ColorRef of the author's (a chip's fill or glyph color, an icon's color) as a hex color, by the host's resolver or the slide's roles.
   const colorOf = (reference: unknown): string | undefined => options.resolveColor ? options.resolveColor(reference) : resolveColorRef(reference, { colorScheme: {}, roles: iconRoles, fallback: '' }) || undefined;
   // LH-14: a list draws icon chips when it is unnumbered and one of its first-level entries has an icon that resolves (RR-105: a nested
   // list too; its nested entries keep their bullets). Such a list is never a badge list, flow or check-mark tiles: its chips take the
@@ -8572,7 +8573,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // SH-02, SH-04: a shape's text fitted in its text rectangle less the insets by the measured fonts, from the body size down to the
   // readability floor and never below it (a text that does not fit there overflows with a finding in `sink`), and placed at the
   // shape's anchor (`shape.textArea`). Shape blocks (placeShape) and overlay shapes share it.
-  // FR-12: the icon of a shape block or overlay shape (`icon`), drawn without a chip (the shape is its ground) in `iconColor`, else in the
+  // FR-12: the icon of a shape block or overlay shape (`icon`), drawn without a chip (the shape is its ground) in its `icon.color`, else in the
   // color the shape's text is drawn in. With text, the glyph stands before it at the start side (the right in a right-to-left deck; once the
   // text is fitted, alignShapeIcons moves it to the text, so the two are centered together as the text is), centered on the text rectangle's height, SHAPE_ICON_TEXT times the starting text size at most (and at most its height and a third of its width);
   // the start inset grows by the glyph and SHAPE_ICON_GAP of it, so the text is fitted beside it and PowerPoint's insets keep it there.
@@ -8605,12 +8606,12 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     }
     if (!(side > 0)) { sink.push({ code: 'icon-dropped', path: at, message: 'The icon is not drawn: the shape has no room for it inside its insets. Make the shape larger or its padding smaller.' }); return undefined; }
     const box = roundBox({ x: cx - side / 2, y: cy - side / 2, width: side, height: side }), unit = side / ICON_VIEWBOX;
-    // The glyph's color: the author's iconColor, else the color the engines draw the shape's text in (shapeTextColor on its backdrop).
+    // The glyph's color: the author's `icon.color`, else the color the engines draw the shape's text in (shapeTextColor on its backdrop).
     const slideText = normalizeHexColor(iconRoles.text) ?? '#000000', slideBackground = normalizeHexColor(iconRoles.background) ?? '#FFFFFF';
-    const own = host.iconColor !== undefined ? normalizeHexColor(colorOf(host.iconColor)) : undefined;
-    if (host.iconColor !== undefined && !own) sink.push({ code: 'icon-chip-adapted', path: `${hostPath}.iconColor`, message: `The icon color ${JSON.stringify(host.iconColor)} is not a color of this deck, so the glyph is drawn in the shape's text color.` });
+    const written = record(host.icon).color, own = written !== undefined ? normalizeHexColor(colorOf(written)) : undefined;
+    if (written !== undefined && !own) sink.push({ code: 'icon-chip-adapted', path: `${at}.color`, message: `The icon color ${JSON.stringify(written)} is not a color of this deck, so the glyph is drawn in the shape's text color.` });
     let glyph: IconPaint;
-    if (own) glyph = { hex: own, role: 'ref', ref: host.iconColor };
+    if (own) glyph = { hex: own, role: 'ref', ref: written };
     else {
       const backdrop = shape.textBackdrop === undefined ? slideBackground : normalizeHexColor(colorOf(shape.textBackdrop)) ?? slideBackground;
       const preferred = normalizeHexColor(colorOf(shape.textColor)) ?? slideText, drawn = shapeTextColor(backdrop, preferred, slideText, slideBackground);

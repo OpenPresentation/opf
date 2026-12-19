@@ -1007,8 +1007,7 @@ _No named properties._
 | `caps` | no | `ref:TextCaps` | Capitals for the shape's text; a run's own caps wins. |
 | `lineSpacing` | no | `ref:LineSpacing` | Line spacing of the shape's text, as a multiple of the size. |
 | `paragraphSpacing` | no | `ref:ParagraphSpacing` | Extra space before each paragraph of the shape's text after the first, as a multiple of the size. |
-| `icon` | no | `ref:IconReference` | An icon drawn inside the shape, the shape's fill its ground (no chip): centered in the text rectangle without text; with text, before it, the glyph and the text aligned as one group as the text is aligned (centered te... |
-| `iconColor` | no | `ref:ColorRef` | The color of the shape's `icon` (needs `icon`). Default: the shape's text color (the style's, or the slide's text or background color where that does not read on the fill). |
+| `icon` | no | `ref:ShapeIcon` | An icon drawn inside the shape, the shape's fill its ground (no chip): centered in the text rectangle without text; with text, before it, the glyph and the text aligned as one group as the text is aligned (centered te... |
 | `align` | no | `enum:start \| center \| end` | Horizontal alignment of the text in the text rectangle less the padding (a:pPr algn). Logical: 'start' is the edge a paragraph starts on (the left for left-to-right text, the right for right-to-left text) and 'end' is... |
 | `verticalAlign` | no | `enum:top \| middle \| bottom` | Where the text sits up and down in the text rectangle: top, middle or bottom (a:bodyPr anchor t, ctr, b). Default 'middle'. align lines up its lines side to side. |
 | `padding` | no | `ref:ShapePadding` | Text insets inside the text rectangle. |
@@ -1149,7 +1148,7 @@ _No named properties._
 
 - Type: `anyOf:schema / schema`
 - Required fields: none
-- Purpose: An option of shape blocks only (fill, style, rotate, flip, the text frame, accessibility, link, the six effects and iconColor): the block must be a shape block, which is a 'shape' with no 'image', or a 'path'.
+- Purpose: An option of shape blocks only (fill, style, rotate, flip, the text frame, accessibility, link and the six effects): the block must be a shape block, which is a 'shape' with no 'image', or a 'path'.
 - Conditional requirement: `shape` or `path`
 
 _No named properties._
@@ -1247,9 +1246,8 @@ _No named properties._
 | `lineSpacing` | no | `ref:LineSpacing` | Blocks with 'text' (a text block or a shape block's text). Distance from one baseline to the next as a multiple of the size; without it the engine's pitch applies (1.22 for body text). A list keeps its own. |
 | `paragraphSpacing` | no | `ref:ParagraphSpacing` | Blocks with 'text'. Extra space before each paragraph after the first, as a multiple of the size; without it none. |
 | `surface` | no | `ref:Surface` | The surface this block or group is drawn on, in its cell and behind its content, which is inset by the surface's padding: 'card', 'emphasis', 'none' or a SurfaceStyle. It replaces the design's surface (design.surface)... |
-| `icon` | no | `ref:IconReference` | On a group: an icon drawn on a chip at the top of the group, before its heading, as a card of features or topics draws one. Where the slide is tight the chips are drawn smaller, down to the floor chip, at a cost of at... |
+| `icon` | no | `ref:ShapeIcon` | On a group: an icon drawn on a chip at the top of the group, before its heading, as a card of features or topics draws one. Where the slide is tight the chips are drawn smaller, down to the floor chip, at a cost of at... |
 | `chip` | no | `ref:IconChip` | How the icon chips inside this list, metric or group are drawn (shape, fill, glyph color, size): on a list the default for its entries' chips, on a group for its own chip and the chips inside it. Only beside `items`,... |
-| `iconColor` | no | `ref:ColorRef` | Shape blocks only, with `icon`: the color of the glyph drawn in the shape. Default: the shape's text color (the style's, or the slide's text or background color where that does not read on the fill). |
 | `rule` | no | `ref:BlockRule` | A rule in the gap before ('above') or after ('below') this block or group, as wide as the block's cell: a separator between stacked blocks, such as notes or sections. On a block in a row it spans that block's column o... |
 
 
@@ -2251,11 +2249,32 @@ _No named properties._
 _No named properties._
 
 
+### IconStyle
+
+- Type: `object`
+- Required fields: `name`
+- Purpose: The object form of an icon (OPF 0.38): which icon and how it is drawn. The string form "lucide:truck" is short for { "name": "lucide:truck" }.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `name` | yes | `ref:IconReference` | Which icon: "<set>:<name>", a name from the deck's icons, or an SVG source. |
+| `color` | no | `ref:ColorRef` | The glyph's color, drawn as written. A multicolor icon keeps its own colors. |
+
+
+### ShapeIcon
+
+- Type: `anyOf:ref:IconReference / ref:IconStyle`
+- Required fields: none
+- Purpose: The icon of a shape block or an overlay shape (OPF 0.38): an IconReference, or { name, color }. The shape's fill is its ground, so it has no chip. `color` is the glyph's color; default: the shape's text color (the style's, or the slide's text or background color where that does not read on the fill).
+
+_No named properties._
+
+
 ### IconChip
 
 - Type: `oneOf:const:"none" / ref:IconChipStyle`
 - Required fields: none
-- Purpose: How an icon's chip is drawn: shape, fill, glyph color and size, or 'none' (the glyph alone). It goes beside `icon` on a list entry or metric, on a list or group for the icons inside, beside a slide's `icon` (its mark), and in design.chip; each field comes from the nearest `chip` on content, then design.chip (itself field by field). 'none' is short for { shape: 'none' }: a nearer chip draws one again only by setting `shape`. A shape's icon has no chip (`iconColor`).
+- Purpose: How an icon's chip is drawn: shape, fill, glyph color and size, or 'none' (the glyph alone). It goes beside `icon` on a list entry or metric, on a list or group for the icons inside, beside a slide's `icon` (its mark), and in design.chip; each field comes from the nearest `chip` on content, then design.chip (itself field by field). 'none' is short for { shape: 'none' }: a nearer chip draws one again only by setting `shape`. A shape's icon has no chip (its `icon.color` colors it).
 
 _No named properties._
 

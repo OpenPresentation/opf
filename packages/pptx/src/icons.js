@@ -30,7 +30,7 @@ export const iconShapeName = (path, role) => `OPF icon ${path} ${role}`;
  * `bg1`, `tx1`), with core's luminance transform, so a theme edit recolors the icon; the literal color core computed otherwise.
  */
 export function iconColor(paint, context) {
-  // FR-12: an author's color (an IconChip's fill or color, a shape's iconColor, a list marker's color): the theme slot the ColorRef names
+  // FR-12: an author's color (a chip's fill or color, an icon's color, a list marker's color): the theme slot the ColorRef names
   // where the deck theme holds that color, else the literal core resolved (a lighter or darker color included).
   if (paint.role === 'ref') return (typeof paint.ref === 'string' ? schemeColorValue(paint.ref, `#${hex(paint.hex)}`, context, {vendor: true}) : undefined) || hex(paint.hex);
   const role = paint.role === 'primary' ? 'primary' : paint.role === 'bg1' ? 'background' : 'text';
@@ -64,8 +64,9 @@ export async function addIcons(slide, icons, context, tags, addPicture) {
   if (!icons?.length) return;
   for (const icon of icons) {
     // FR-12: the record also carries what the import gives back beside the reference: the `chip` values of the icon's levels (`chips`, by the
-    // path of the entry, metric, list, group or slide that writes one) and a shape's `iconColor`.
-    const record = {v: 1, path: icon.path, owner: icon.owner, reference: icon.reference, ...(icon.chips ? {chips: icon.chips} : {}), ...(icon.iconColor !== undefined ? {iconColor: icon.iconColor} : {}), ...(icon.shapePadding !== undefined ? {shapePadding: icon.shapePadding} : {})};
+    // path of the entry, metric, list, group or slide that writes one) and the `icon` itself where it is written as an object (OPF 0.38:
+    // { name, color, ... }; `reference` is its name).
+    const record = {v: 1, path: icon.path, owner: icon.owner, reference: icon.reference, ...(icon.chips ? {chips: icon.chips} : {}), ...(isObject(icon.written) ? {icon: icon.written} : {}), ...(icon.shapePadding !== undefined ? {shapePadding: icon.shapePadding} : {})};
     const box = {x: icon.box.x / 96, y: icon.box.y / 96, w: icon.box.width / 96, h: icon.box.height / 96};
     if (icon.picture) {
       const name = iconShapeName(icon.path, 'picture');
@@ -115,7 +116,8 @@ export function importIconShapes(shapes, relationships, entries) {
           if (record?.v !== 1 || typeof record.path !== 'string' || typeof record.reference !== 'string' || !/\.icon$/.test(record.path)) continue;
           consumed.add(shape);
           const chips = record.chips && typeof record.chips === 'object' && !Array.isArray(record.chips) ? record.chips : undefined;
-          references.set(record.path, chips || record.iconColor !== undefined || record.shapePadding !== undefined ? {reference: record.reference, ...(chips ? {chips} : {}), ...(record.iconColor !== undefined ? {iconColor: record.iconColor} : {}), ...(record.shapePadding !== undefined ? {shapePadding: record.shapePadding} : {})} : record.reference);
+          const written = isObject(record.icon) && record.icon.name === record.reference ? record.icon : undefined;
+          references.set(record.path, chips || written || record.shapePadding !== undefined ? {reference: record.reference, ...(chips ? {chips} : {}), ...(written ? {icon: written} : {}), ...(record.shapePadding !== undefined ? {shapePadding: record.shapePadding} : {})} : record.reference);
         }
       } catch { /* an unreadable tag leaves the shape as ordinary content */ }
     }
@@ -131,9 +133,10 @@ export function restoreIcons(document, references) {
   if (!references?.size || !document || typeof document !== 'object') return document;
   const nodeAt = parts => { let node = document; for (const part of parts) { node = node?.[/^\d+$/.test(part) ? Number(part) : part]; if (node === undefined) return undefined; } return node; };
   for (const [path, value] of references) {
-    const reference = typeof value === 'string' ? value : value.reference;
+    // OPF 0.38: the icon as written, its object form ({ name, color, ... }) where the export recorded one, else its name.
+    const reference = typeof value === 'string' ? value : value.icon ? structuredClone(value.icon) : value.reference;
     // FR-12: each level's `chip` back on its entry, metric, list or group, and the slide's design.chip on its design, where that still is an
-    // object without one; a shape's iconColor on the shape.
+    // object without one.
     if (typeof value === 'object') {
       for (const [at, chip] of Object.entries(value.chips ?? {})) {
         if (!isChipValue(chip)) continue;
@@ -146,7 +149,6 @@ export function restoreIcons(document, references) {
         if (node && typeof node === 'object' && !Array.isArray(node) && node.chip === undefined) node.chip = structuredClone(chip);
       }
       const owner = nodeAt(path.split('.').slice(0, -1));
-      if (value.iconColor !== undefined && owner && typeof owner === 'object' && !Array.isArray(owner) && owner.iconColor === undefined) owner.iconColor = structuredClone(value.iconColor);
       // A shape's padding as written: the insets read back hold the room core made for its glyph.
       if (value.shapePadding !== undefined && owner && typeof owner === 'object' && !Array.isArray(owner)) {
         if (value.shapePadding === null) delete owner.padding;
@@ -168,6 +170,9 @@ export function restoreIcons(document, references) {
   }
   return document;
 }
+
+/** A plain object (not an array, not null). */
+const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 
 /** FR-12: a `chip` value: an object of its fields, or "none". */
 const isChipValue = value => value === 'none' || (value !== null && typeof value === 'object' && !Array.isArray(value));

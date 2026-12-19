@@ -621,20 +621,20 @@
       "basis": "opf.schema.json#/$defs/Metric/dependentRequired"
     },
     {
-      "id": "core.invalid.overlay-icon-color-without-icon",
-      "file": "core/invalid/overlay-icon-color-without-icon.opf.json",
+      "id": "core.invalid.overlay-icon-color-without-name",
+      "file": "core/invalid/overlay-icon-color-without-name.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/slides/0/shapes/0" },
-      "description": "An overlay shape's iconColor without an icon: the color is the icon's.",
-      "basis": "opf.schema.json#/$defs/OverlayShape/dependentRequired"
+      "expect": { "valid": false, "errorAt": "/slides/0/shapes/0/icon" },
+      "description": "An overlay shape's icon written as an object with a color and no name: a shape's icon names its icon.",
+      "basis": "opf.schema.json#/$defs/IconStyle/required"
     },
     {
-      "id": "core.invalid.shape-block-icon-color-without-icon",
-      "file": "core/invalid/shape-block-icon-color-without-icon.opf.json",
+      "id": "core.invalid.shape-block-icon-color-key",
+      "file": "core/invalid/shape-block-icon-color-key.opf.json",
       "levels": ["reader"],
       "expect": { "valid": false, "errorAt": "/slides/0/blocks/0" },
-      "description": "A shape block's iconColor without an icon: the color is the icon's.",
-      "basis": "opf.schema.json#/$defs/ContentPayload/dependentRequired"
+      "description": "A shape block's iconColor beside its icon: the glyph's color is the icon's own (icon: { name, color }), new in 0.38.",
+      "basis": "opf.schema.json#/$defs/ContentPayload/additionalProperties"
     },
     {
       "id": "core.invalid.list-bullet-two-characters",

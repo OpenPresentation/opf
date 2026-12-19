@@ -33,6 +33,14 @@ const RASTER_PATTERN = /^data:image\/(?!svg)|\.(?:png|jpe?g|gif|webp|avif|bmp|ti
 /** An icon reference as written: a set's icon, a deck-local icon or an SVG source. */
 export type IconReference = { kind: 'set'; set: string; name: string } | { kind: 'deck'; name: string } | { kind: 'source'; src: string } | { kind: 'logo'; name: string };
 
+/**
+ * OPF 0.38: the name of an `icon` value: the string form itself, or the object form's `name` ({ name, color, ... }). Anything else
+ * (an object with no name, which only sets the look of the icons under it) gives undefined.
+ */
+export function iconName(value: unknown): unknown {
+  return isRec(value) ? value.name : value;
+}
+
 /** Parse an `icon` value; undefined when it is none of the three forms. */
 export function parseIconReference(value: unknown): IconReference | undefined {
   if (typeof value !== 'string') return undefined;
@@ -457,11 +465,13 @@ function embeddedSets(document: unknown): Map<string, IconSetRecord> {
  */
 export function documentIcons(input: unknown): { path: string; value: unknown }[] {
   const found: { path: string; value: unknown }[] = [];
+  // OPF 0.38: an icon's object form names its icon in `name` (reported at `.icon.name`); one with no name names none.
+  const add = (icon: unknown, path: string) => { if (isRec(icon)) { if (icon.name !== undefined) found.push({ path: `${path}.name`, value: icon.name }); } else if (icon !== undefined) found.push({ path, value: icon }); };
   const payload = (value: unknown, path: string, depth: number) => {
     if (!isRec(value) || depth > 40) return;
-    if (value.icon !== undefined) found.push({ path: `${path}.icon`, value: value.icon });
-    if (isRec(value.metric) && value.metric.icon !== undefined) found.push({ path: `${path}.metric.icon`, value: value.metric.icon });
-    if (Array.isArray(value.items)) value.items.forEach((entry, index) => { if (isRec(entry) && entry.icon !== undefined) found.push({ path: `${path}.items.${index}.icon`, value: entry.icon }); });
+    add(value.icon, `${path}.icon`);
+    if (isRec(value.metric)) add(value.metric.icon, `${path}.metric.icon`);
+    if (Array.isArray(value.items)) value.items.forEach((entry, index) => { if (isRec(entry)) add(entry.icon, `${path}.items.${index}.icon`); });
     if (Array.isArray(value.blocks)) value.blocks.forEach((block, index) => { payload(block, `${path}.blocks.${index}`, depth + 1); });
   };
   // A slide holds root payload fields (items, metric) or blocks, as a group does; a block placed in a cell of its grid is one of them.
@@ -469,7 +479,7 @@ export function documentIcons(input: unknown): { path: string; value: unknown }[
   // own: their icons are loaded, drawn and reported as any block's.
   const slide = (value: unknown, path: string) => {
     payload(value, path, 0);
-    if (isRec(value) && Array.isArray(value.shapes)) value.shapes.forEach((shape, index) => { if (isRec(shape) && shape.icon !== undefined) found.push({ path: `${path}.shapes.${index}.icon`, value: shape.icon }); });
+    if (isRec(value) && Array.isArray(value.shapes)) value.shapes.forEach((shape, index) => { if (isRec(shape)) add(shape.icon, `${path}.shapes.${index}.icon`); });
     if (isRec(value)) for (const key of gridCells) payload(value[key], `${path}.${key}`, 1);
   };
   if (isRec(input) && Array.isArray(input.slides)) input.slides.forEach((value, index) => { slide(value, `slides.${index}`); });
@@ -484,7 +494,7 @@ export function documentIcons(input: unknown): { path: string; value: unknown }[
  */
 export function unusedChips(input: unknown): string[] {
   const found: string[] = [];
-  // A shape block's icon takes no chip (`iconColor`): a preset with no `image`, or a custom `path`, and no group (isShapeBlock).
+  // A shape block's icon takes no chip (its `icon.color` colors it): a preset with no `image`, or a custom `path`, and no group (isShapeBlock).
   const shapeBlock = (value: Record<string, unknown>) => !Array.isArray(value.blocks) && value.image === undefined && (value.type === 'shape' || typeof value.shape === 'string' || value.path !== undefined);
   const hasIcon = (value: unknown, depth: number): boolean => {
     if (!isRec(value) || depth > 40) return false;
@@ -572,8 +582,8 @@ export interface IconOptions {
  * found, `icon-invalid` for a value or an SVG that cannot be an icon, `icon-unloaded` for a registered set or a source that
  * ensureIcons has not loaded yet (not a problem of the document).
  */
-export function resolveIcon(document: unknown, value: unknown, options: IconOptions = {}): IconResolution {
-  const reference = parseIconReference(value);
+export function resolveIcon(document: unknown, input: unknown, options: IconOptions = {}): IconResolution {
+  const value = iconName(input), reference = parseIconReference(value);
   if (!reference) return { ok: false, code: 'icon-invalid', message: `${JSON.stringify(value)} is not an icon: write "<set>:<name>" (such as "lucide:truck"), a name from the document's icons, or an SVG source ("asset:<id>", "./icon.svg").` };
   const written = String(value).trim();
   if (reference.kind === 'logo') return resolveLogoIcon(document, written, options.darkBackground === true);
@@ -784,7 +794,7 @@ export function embedIcons(document: unknown, options: IconOptions = {}): { docu
 
 /**
  * The color of an icon's chip or glyph: the slide's primary with a DrawingML luminance transform, or a scheme slot. FR-12: `ref`, a
- * color the author set (an IconChip's `fill` or `color`, a shape's `iconColor` or its text color): `ref` is the ColorRef as written,
+ * color the author set (a chip's `fill` or `color`, an icon's `color` or a shape's text color): `ref` is the ColorRef as written,
  * which the export writes as the theme color it names where the theme holds it.
  */
 export interface IconPaint { hex: string; role: 'primary' | 'bg1' | 'tx1' | 'ref'; lumMod?: number; lumOff?: number; ref?: unknown }

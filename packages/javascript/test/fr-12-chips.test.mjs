@@ -1,5 +1,5 @@
 // FR-12: icon chips (`design.chip` on the slide, deck and theme; `chip` on lists, groups, entries and metrics), the floor chip before an
-// icon is dropped (E4: at most one step of the type scale), icons on shapes (`icon`, `iconColor`), the object form of design.listBullet,
+// icon is dropped (E4: at most one step of the type scale), icons on shapes (`icon`, its `color`), the object form of design.listBullet,
 // and numbering per level (`none` levels, `suffix: none`, `color`, `chip`). A deck without these keys composes as before (the goldens pin
 // that).
 import assert from 'node:assert/strict';
@@ -176,12 +176,12 @@ test('E4: where the compact chips would set text smaller, the floor chips keep t
 
 test('icon on a shape: before its text, or centered without text; vertical text drops it with a finding', () => {
   const result = compose(deckOf({ title: 'Shapes', shapes: [
-    { shape: 'ellipse', icon: 'brand:star', iconColor: 'accent1', fill: 'light1', x: .8, y: .1, width: .1, height: .178 },
+    { shape: 'ellipse', icon: { name: 'brand:star', color: 'accent1' }, fill: 'light1', x: .8, y: .1, width: .1, height: .178 },
     { shape: 'roundRect', icon: 'brand:dot', text: 'Open daily', x: .06, y: .78, width: .32, height: .12 },
     { shape: 'rect', icon: 'brand:dot', text: 'Up', textDirection: 'vertical', x: .5, y: .5, width: .1, height: .3 },
   ] }));
   const [alone, beside, vertical] = result.overlayShapes;
-  // Centered, 55% of the shorter side, no chip, in iconColor.
+  // Centered, 55% of the shorter side, no chip, in its icon.color.
   assert.equal(alone.shapeIcon.chip.shape, 'none');
   assert.ok(Math.abs(alone.shapeIcon.chip.cx - (alone.box.x + alone.box.width / 2)) < .01);
   assert.ok(Math.abs(alone.shapeIcon.box.width - .55 * Math.min(alone.box.width, alone.box.height)) < .01);
@@ -280,7 +280,7 @@ test('numbering in a region that draws its own step badges: chip and color are n
 test('validation: the new keys are valid; every level none, an unknown chip key, a two-character bullet and a chip or color without an icon are not', () => {
   const valid = validate(deckOf({ title: 'All', design: { chip: { shape: 'hexagon', size: 48 }, listBullet: { character: '→', color: 'accent1' } },
     items: ['One', { text: 'Two', level: 1, icon: 'brand:star', chip: 'none' }], numbering: ['arabic', 'none'],
-    shapes: [{ shape: 'ellipse', icon: 'brand:star', iconColor: 'accent1', x: .8, y: .1, width: .1, height: .1 }] }));
+    shapes: [{ shape: 'ellipse', icon: { name: 'brand:star', color: 'accent1' }, x: .8, y: .1, width: .1, height: .1 }] }));
   assert.equal(valid.counts.error, 0, JSON.stringify(valid.findings.filter(finding => finding.severity === 'error')));
   for (const slide of [
     { title: 'x', items: ['a', { text: 'b', level: 1 }], numbering: ['none', 'none'] },
@@ -288,7 +288,9 @@ test('validation: the new keys are valid; every level none, an unknown chip key,
     { title: 'x', design: { listBullet: { character: 'ab' } }, items: ['a'] },
     { title: 'x', items: [{ text: 'a', chip: { shape: 'ellipse' } }] },
     { title: 'x', blocks: [{ metric: { value: '4', label: 'Teams', chip: { shape: 'ellipse' } } }] },
-    { title: 'x', shapes: [{ shape: 'ellipse', iconColor: 'accent1', x: .8, y: .1, width: .1, height: .1 }] },
+    { title: 'x', shapes: [{ shape: 'ellipse', icon: { color: 'accent1' }, x: .8, y: .1, width: .1, height: .1 }] },
+    { title: 'x', shapes: [{ shape: 'ellipse', icon: 'brand:star', iconColor: 'accent1', x: .8, y: .1, width: .1, height: .1 }] },
+    { title: 'x', blocks: [{ shape: 'roundRect', text: 'Book', icon: 'brand:star', iconColor: 'accent1' }] },
     { title: 'x', blocks: [{ text: 'Plain', chip: { shape: 'ellipse' } }] },
   ]) assert.ok(validate(deckOf(slide)).counts.error > 0, JSON.stringify(slide));
   // An object with an unknown key fails the object form only: the 'none' branch is a string, so the key is what is reported.

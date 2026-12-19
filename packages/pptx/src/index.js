@@ -4024,11 +4024,10 @@ async function addShapeItem(slide, item, slideIndex, context, deck, addPicture, 
     ...(lineHeight ? {lineSpacing: Math.round(lineHeight * 100) / 100} : {}), fit: 'none'});
   deck.shapeBlocks.set(name, {...shapeBlockRecord(shape, paint, palette), ...(shape.link ? (slideLinkNumber(shape.link, context) !== undefined ? {slide: slideLinkNumber(shape.link, context)} : /^slide:/.test(shape.link) ? {} : {link: shape.link}) : {})});
   // FR-12: the shape's icon (core item.shapeIcon): its glyph shapes (or picture) right after the shape, grouped with it in the finished part
-  // (groupShapeIcons); the tag also carries the shape's iconColor and its padding as written (null: none), since the text body's insets
+  // (groupShapeIcons); the tag also carries the shape's icon and its padding as written (null: none), since the text body's insets
   // hold the room core made for the glyph, which import must not read as the author's padding.
   if (item.shapeIcon) {
-    const iconColorValue = item.payload?.iconColor;
-    await addIcons(slide, [{...withChips(item.shapeIcon), ...(iconColorValue !== undefined ? {iconColor: iconColorValue} : {}), shapePadding: item.payload?.padding ?? null}], context, deck.iconTags, addPicture);
+    await addIcons(slide, [{...withChips(item.shapeIcon), written: item.payload?.icon, shapePadding: item.payload?.padding ?? null}], context, deck.iconTags, addPicture);
     deck.shapeIconGroups.add(item.path);
   }
   return name;
