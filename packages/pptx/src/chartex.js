@@ -124,7 +124,7 @@ function textProperties(labelColor, font, size) {
 const CX_POSITION = Object.freeze({center: 'ctr', 'inside-end': 'inEnd', 'inside-base': 'inBase', 'outside-end': 'outEnd'});
 
 // RR-35: an explicit dataLabels option writes the selected content, position and separator for every construct that takes it;
-// `dataLabels: false` removes the labels a treemap or funnel carries by default. Without the option the defaults are unchanged.
+// `dataLabels: "none"` removes the labels a treemap or funnel carries by default. Without the option the defaults are unchanged.
 // RR-54: a value label of a series with a number format shows it. A binned construct's labels are counts, which carry no format of the column.
 // LH-153: `code` is the label's code (chartexPartXml's `labelCodes`): the column's format, else `#,##0` for a series that groups its thousands.
 const labelFormat = (spec, code) => code === undefined ? '' : `<cx:numFmt formatCode="${escapeXml(code)}" sourceLinked="0"/>`;

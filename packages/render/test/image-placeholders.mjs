@@ -27,7 +27,7 @@ toSvg(missing, 1,{onDiagnostic:issue=>missingDiagnostics.push(issue)});assert.eq
 assert.ok(toSvg(missing, 1,{strictAssets:true,imageResolver:()=>raster}).includes('<image'));
 assert.throws(()=>toSvg({assets:{one:'asset:two',two:'asset:one'},slides:[{image:'asset:one'}]}, 1),{code:'invalid-asset-reference'});
 const repeated=[];toSvg({assets:{a:{src:'./missing.png'}},design:{header:{end:{image:'asset:a'}}},slides:[{},{}]},{onDiagnostic:issue=>repeated.push(issue)});assert.equal(repeated.filter(d=>d.code==='unresolved-asset').length,2,'Report inherited failures on every rendered slide');
-const cropped={assets:{a:{src:raster}},design:{imageFit:'cover',header:{end:{image:'asset:a'}},footer:{start:{image:'asset:a'}},watermark:{src:'asset:a',opacity:.06}},slides:[{image:'asset:a'}]};
+const cropped={assets:{a:{src:raster}},design:{image:{fit:'cover'},header:{end:{image:'asset:a'}},footer:{start:{image:'asset:a'}},watermark:{src:'asset:a',opacity:.06}},slides:[{image:'asset:a'}]};
 const fitted=toSvg(cropped, 1,{trace:true,strictAssets:true});
 for(const [,attrs]of fitted.matchAll(/<image\b([^>]*)>/g))assert.ok(attrs.includes(attrs.includes('data-opf-path="slides.0.image"')?'preserveAspectRatio="xMidYMid slice"':'preserveAspectRatio="xMidYMid meet"'),'Crop content pictures while fitting complete header/footer/watermark artwork');
 assert.equal([...fitted.matchAll(/<image\b/g)].length,4);

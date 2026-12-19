@@ -13,11 +13,11 @@ const arr = value => value === undefined ? [] : Array.isArray(value) ? value : [
 const data = { columns: ['Period', 'Actual'], rows: [['Jan', 40], ['Feb', 60], ['Mar', 50]] };
 const refs = [
   { value: 80, label: 'Target 80', stroke: { color: '#C44900', width: 2, dash: 'dash' } },
-  { value: -10, label: 'Floor -10', labelPosition: 'start', stroke: { color: '#087E8B', width: 1.5, dash: 'dot' } },
+  { value: -10, label: { text: 'Floor -10', position: 'start' }, stroke: { color: '#087E8B', width: 1.5, dash: 'dot' } },
 ];
 const deck = (type = 'line', extra = {}) => ({
   design: { theme: 'night', fontScheme: 'roboto', variant: 'light1' },
-  slides: [{ chart: { type, data: structuredClone(data), legend: 'none', dataLabels: false, referenceLines: structuredClone(refs), ...extra } }],
+  slides: [{ chart: { type, data: structuredClone(data), legend: 'none', dataLabels: 'none', referenceLines: structuredClone(refs), ...extra } }],
 });
 const chartOf = document => document.slides[0].chart ?? document.slides[0].blocks?.find(block => block.chart)?.chart;
 async function inspect(document) {

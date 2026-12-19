@@ -4,14 +4,14 @@ export type DesignOptionId =
   | "title.align"
   | "title.position"
   | "title.fontSize"
-  | "opener.title.align"
-  | "opener.title.fontSize"
+  | "titleSlide.title.align"
+  | "titleSlide.title.fontSize"
   | "subtitle.align"
   | "subtitle.fontSize"
   | "align"
-  | "listBullet"
+  | "list.bullet"
   | "surface"
-  | "imageFit"
+  | "image.fit"
   | "accentFont"
   | "logo"
   | "watermark";
@@ -34,7 +34,7 @@ export type LogoShape = (typeof LOGO_SHAPES)[number];
 export declare const LOGO_BACKGROUNDS: readonly ["both", "onLight", "onDark"];
 export type LogoBackground = (typeof LOGO_BACKGROUNDS)[number];
 /** Every field a header or footer zone can hold. The logo is the zone's `image` (`var:organization.logo.icon`, see `insertZoneLogo`). */
-export declare const ZONE_FIELDS: readonly ["text", "image", "date", "dateFormat", "socials"];
+export declare const ZONE_FIELDS: readonly ["text", "image", "date", "socials"];
 /** One entry of a zone's "Insert value" menu: the built-in variable `name`, its menu `label` and the `token` (`{{name}}`) that lands in the zone's `text`. */
 export interface ZoneValue {
   readonly name: "slide.number" | "deck.slideCount" | "slide.section" | "organization.name" | "speaker.name" | "deck.name";
@@ -86,7 +86,7 @@ export interface DesignOptionChange extends Omit<EditorChange, "presentation" | 
   warnings: DesignWarning[];
 }
 
-/** Compute the patch for one option. `null` removes it at that scope; the watermark object merges the fields passed. `imageFit` is the default fit of image blocks (cover, contain, stretch, auto). */
+/** Compute the patch for one option. `null` removes it at that scope; the watermark object merges the fields passed. `image.fit` is the default fit of image blocks (cover, contain, stretch, auto). */
 export declare function prepareDesignOption(presentation: unknown, option: DesignOptionId, value: unknown, options?: DesignOptionOptions): PreparedDesignOption;
 /** Set one option as a single undoable transaction. */
 export declare function setDesignOption(editor: EditorSession, option: DesignOptionId, value: unknown, options?: DesignOptionOptions): DesignOptionChange;
@@ -101,8 +101,8 @@ export interface LogoReference {
 export declare function parseLogoReference(text: unknown): LogoReference | null;
 /** Write a logo reference: `logoReference({ organization: "beta", shape: "icon" })` is `"var:organization.beta.logo.icon"`. */
 export declare function logoReference(reference?: LogoReference): string;
-/** What `design.logo` takes: `null` (unset: the primary organization's logo), `false` (no logo), a reference, or the organization and shape to write as one. */
-export type LogoChoice = null | false | string | LogoReference;
+/** What `design.logo` takes: `null` (unset: the primary organization's logo), `"none"` (no logo), a reference, or the organization and shape to write as one. */
+export type LogoChoice = null | "none" | string | LogoReference;
 export interface OrganizationEntry {
   index: number;
   /** What a `var:` reference addresses; an organization without one is only reachable as the primary organization. */
@@ -134,7 +134,7 @@ export interface OrganizationLogoState {
 /** An organization's logo as a panel shows it; null when the deck has no organization. */
 export declare function readOrganizationLogo(presentation: unknown, options?: Pick<OrganizationLogoOptions, "organization">): OrganizationLogoState | null;
 export interface LogoChoiceState {
-  /** "primary" (unset), "none" (false), "reference" (a logo reference) or "custom" (any other value). */
+  /** "primary" (unset), "none" (`"none"`), "reference" (a logo reference) or "custom" (any other value). */
   mode: "primary" | "none" | "reference" | "custom";
   organization?: string;
   shape?: LogoShape;
@@ -147,8 +147,8 @@ export declare function readLogoChoice(presentation: unknown, options?: Pick<Des
 export interface HeaderFooterZoneFields {
   text?: string | null;
   image?: string | Record<string, unknown> | null;
-  date?: boolean | string | null;
-  dateFormat?: string | null;
+  /** `true` (the current date), a fixed date as written, `{ format }` (the current date in a pattern) or `{ value, format }` (a fixed ISO date in a pattern). */
+  date?: boolean | string | { value?: string; format?: string } | null;
   socials?: boolean | null;
 }
 export declare function prepareHeaderFooterZone(presentation: unknown, which: "header" | "footer", zone: HeaderFooterZone, fields: HeaderFooterZoneFields, options?: DesignOptionOptions): PreparedDesignOption;
@@ -177,7 +177,7 @@ export declare function prepareZoneLogo(presentation: unknown, which: "header" |
 export declare function insertZoneLogo(editor: EditorSession, which: "header" | "footer", zone: HeaderFooterZone, options?: ZoneLogoOptions): DesignOptionChange;
 /** One zone's fields as they apply at a scope: the slide's own header or footer when it has one, else the deck's. */
 export declare function readHeaderFooterZone(presentation: unknown, which: "header" | "footer", zone: HeaderFooterZone, options?: Pick<DesignOptionOptions, "slideIndex">): HeaderFooterZoneFields;
-/** Whether the scope sets the header or footer itself (`own`), shows the deck's (`inherited`) or hides it with `false` (`hidden`). */
+/** Whether the scope sets the header or footer itself (`own`), shows the deck's (`inherited`) or hides it with `"none"` (`hidden`). */
 export declare function headerFooterState(presentation: unknown, which: "header" | "footer", options?: Pick<DesignOptionOptions, "slideIndex">): { own: boolean; inherited: boolean; hidden: boolean };
 /** Whether a logo resolves for the slide: its `design.logo`, then the deck's, then the primary organization's (`shape`: the shape asked for, default full). */
 export declare function hasResolvableLogo(presentation: unknown, slideIndex: number, options?: { shape?: LogoShape }): boolean;

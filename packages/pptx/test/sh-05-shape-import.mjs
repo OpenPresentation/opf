@@ -80,7 +80,7 @@ for (const name of ['shapes', 'shape-effects', 'shape-overlays', 'shape-overlays
       shapes: [
         { id: 'badge', shape: 'star5', text: 'New', x: 0.8, y: 0.1, width: 0.1, height: 0.16, fill: 'accent2' },
         { id: 'tag', shape: 'roundRect', text: 'Tag', at: { block: 'plan', edge: 'top', offset: -8, widthPx: 72, heightPx: 32 }, style: 'subtle' },
-        { id: 'link', connector: { from: 'plan', to: 'ship', route: 'elbow', fromSite: 3, toSite: 1 }, stroke: { width: 3, end: { type: 'triangle' } } },
+        { id: 'link', connector: { from: { id: 'plan', site: 3 }, to: { id: 'ship', site: 1 }, route: 'elbow' }, stroke: { width: 3, end: { type: 'triangle' } } },
         { connector: { from: 'badge', to: 'ship', route: 'curved' }, stroke: { dash: 'dash' }, alt: 'Badge to ship' },
       ],
     }],
@@ -89,7 +89,7 @@ for (const name of ['shapes', 'shape-effects', 'shape-overlays', 'shape-overlays
   const [badge, tag, link, curved] = imported.slides[0].shapes;
   assert.deepEqual(badge, { id: 'badge', shape: 'star5', text: 'New', x: 0.8, y: 0.1, width: 0.1, height: 0.16, fill: 'accent2' });
   assert.deepEqual(tag, { id: 'tag', shape: 'roundRect', text: 'Tag', at: { block: 'plan', edge: 'top', offset: -8, widthPx: 72, heightPx: 32 }, style: 'subtle' });
-  assert.deepEqual(link, { id: 'link', connector: { from: 'plan', to: 'ship', route: 'elbow', fromSite: 3, toSite: 1 }, stroke: { width: 3, end: { type: 'triangle' } } });
+  assert.deepEqual(link, { id: 'link', connector: { from: { id: 'plan', site: 3 }, to: { id: 'ship', site: 1 }, route: 'elbow' }, stroke: { width: 3, end: { type: 'triangle' } } });
   assert.equal(curved.connector.from, 'badge');
   assert.equal(curved.connector.to, 'ship');
   assert.equal(curved.connector.route, 'curved');
@@ -103,7 +103,7 @@ for (const name of ['shapes', 'shape-effects', 'shape-overlays', 'shape-overlays
   const deck = { name: 'Route', slides: [{ title: 'Flow', shapes: [
     { id: 'a', shape: 'rect', x: 0.1, y: 0.3, width: 0.15, height: 0.1 },
     { id: 'b', shape: 'rect', x: 0.7, y: 0.6, width: 0.15, height: 0.1 },
-    { connector: { from: 'a', to: 'b', route: 'elbow', fromSite: 3, toSite: 1 }, adjust: { adj1: 0.3 } },
+    { connector: { from: { id: 'a', site: 3 }, to: { id: 'b', site: 1 }, route: 'elbow' }, adjust: { adj1: 0.3 } },
   ] }] };
   const plain = await fromPptx(await toPptx(deck, { provenance: false }));
   const connector = plain.slides[0].shapes.find(entry => entry.connector);

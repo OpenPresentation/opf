@@ -17,10 +17,10 @@ const source = (extra = {}) => ({
     blocks: [
       {text: 'Short note at the end', align: 'end'},
       {text: 'Centered note here', align: 'center'},
-      {shape: 'roundRect', text: [{text: 'A quote worth keeping\n', align: 'center'}, {text: 'Ada Lovelace', align: 'end'}], align: 'start', padding: {left: 24}},
+      {shape: 'roundRect', text: [{text: 'A quote worth keeping\n', align: 'center'}, {text: 'Ada Lovelace', align: 'end'}], align: 'start', padding: {start: 24}},
     ],
     shapes: [
-      {shape: 'rightArrow', x: 0.04, y: 0.55, width: 0.47, height: 0.12, align: 'start', padding: {left: 24}, text: 'Plan the rollout'},
+      {shape: 'rightArrow', x: 0.04, y: 0.55, width: 0.47, height: 0.12, align: 'start', padding: {start: 24}, text: 'Plan the rollout'},
       {shape: 'rect', x: 0.55, y: 0.75, width: 0.3, height: 0.1, text: 'Default'},
     ],
     ...extra,

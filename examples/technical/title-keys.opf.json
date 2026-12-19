@@ -2,13 +2,13 @@
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Title keys",
   "language": "en-US",
-  "description": "The heading style objects (OPF 0.38): the deck sets every title in semibold (design.title), the opener titles at 54 pt in the second accent color (design.opener.title), the subtitles in semibold and the opener subtitles in regular weight (design.subtitle, design.opener.subtitle), and the slide tags on a square sea-green chip (design.tag.chip). The cover asks for the engine's own opener size in bold with a tight line over a full-width hairline in place of its record's short rule; a layout record of the deck's own (an opener) sets its title at the end edge in the dark green over a full-width rule, so the light green stays on the dark grounds; one content slide sets its title in small capitals in the primary color; the last divider centers its title in small capitals under a short rule of its own; the closing slide sets its title at the end edge and turns off the rule its gallery record draws. Fictional cycling club.",
+  "description": "The heading style objects (OPF 0.38): the deck sets every title in semibold (design.title), the title slide titles at 54 pt in the second accent color (design.titleSlide.title), the subtitles in semibold and the title slide subtitles in regular weight (design.subtitle, design.titleSlide.subtitle), and the slide tags on a square sea-green chip (design.tag.chip). The cover asks for the engine's own title slide size in bold with a tight line over a full-width hairline in place of its record's short rule; a layout record of the deck's own (a title slide) sets its title at the end edge in the dark green over a full-width rule, so the light green stays on the dark grounds; one content slide sets its title in small capitals in the primary color; the last divider centers its title in small capitals under a short rule of its own; the closing slide sets its title at the end edge and turns off the rule its gallery record draws. Fictional cycling club.",
   "design": {
     "theme": "studio",
     "title": {
       "fontWeight": 600
     },
-    "opener": {
+    "titleSlide": {
       "title": {
         "fontSize": 54,
         "color": "accent2"
@@ -34,16 +34,16 @@
         "part": {
           "name": "Part",
           "summary": "A divider whose title stands at the end edge in the dark green over a full-width rule.",
-          "opener": true,
+          "type": "section",
           "design": {
-            "opener": {
+            "titleSlide": {
               "title": {
                 "align": "end",
                 "color": "accent1",
                 "rule": {
                   "position": "below",
                   "length": "full",
-                  "thickness": 2
+                  "width": 2
                 }
               }
             },
@@ -158,7 +158,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           },
-          "opener": true
+          "type": "title"
         },
         "closing": {
           "name": "Closing",
@@ -171,7 +171,9 @@
               "rule": "above"
             },
             "align": "start",
-            "imageFit": "contain",
+            "image": {
+              "fit": "contain"
+            },
             "variant": "brand"
           },
           "direction": "column",
@@ -198,7 +200,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
           },
-          "opener": true
+          "type": "title"
         }
       },
       "colorSchemes": {
@@ -256,7 +258,7 @@
       "title": "Fernhill Cycle Club",
       "subtitle": "The 2026 season in review",
       "design": {
-        "opener": {
+        "titleSlide": {
           "title": {
             "align": "start",
             "fontSize": "auto",
@@ -265,7 +267,7 @@
             "rule": {
               "position": "below",
               "length": "full",
-              "thickness": 1
+              "width": 1
             }
           }
         }
@@ -310,16 +312,16 @@
       "title": "Part three",
       "subtitle": "The volunteers who keep the club riding",
       "design": {
-        "opener": {
+        "titleSlide": {
           "title": {
             "align": "center",
             "caps": "small",
             "rule": {
               "position": "above",
               "length": 120,
-              "thickness": 3,
+              "width": 3,
               "color": "accent1",
-              "gap": 0.03
+              "gap": 21.6
             }
           }
         },
@@ -334,7 +336,7 @@
       "title": "See you on the road",
       "subtitle": "rides@fernhill.example",
       "design": {
-        "opener": {
+        "titleSlide": {
           "title": {
             "align": "end",
             "rule": "none"

@@ -14,7 +14,7 @@ const insetOf = (item) => chartPlotInset(item.value, resolveChartData(item.value
 const one = (extra = {}) => ({ type: "bar", data: { columns: ["Product", "Margin"], rows: rows.map((row) => row.slice(0, 2)) }, ...extra });
 
 test("a small bar chart's data labels keep the room of the widest label beyond the longest bar", () => {
-  const labeled = chartOf(one({ dataLabels: true }));
+  const labeled = chartOf(one({ dataLabels: 'all' }));
   assert.equal(labeled.chart.layer.small.valueAxis, false, "a small chart draws no value axis");
   const inset = insetOf(labeled);
   assert.ok(inset, "the labeled chart has a plot");
@@ -27,7 +27,7 @@ test("a small bar chart's data labels keep the room of the widest label beyond t
 
 test("a stacked horizontal bar chart with chart options has a plot laid out as a clustered one", () => {
   for (const type of ["stacked-bar", "100pct-stacked-bar"]) {
-    const item = chartOf({ type, dataLabels: true, data: { columns: ["Product", "Margin", "Cost"], rows } });
+    const item = chartOf({ type, dataLabels: "all", data: { columns: ["Product", "Margin", "Cost"], rows } });
     const inset = insetOf(item);
     assert.ok(inset, `${type}: a plot`);
     assert.ok(inset.left > 0 && inset.top > 0 && inset.right > 0 && inset.bottom > 0, `${type}: insets on every side`);

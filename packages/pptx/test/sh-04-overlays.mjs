@@ -46,7 +46,7 @@ const overlay = (shapes, blocks) => composeSlide(slide(shapes, blocks), { presen
 {
   const blocks = [{ id: 'a', shape: 'rect', text: 'A' }, { id: 'b', shape: 'rect', text: 'B' }];
   for (const [route, fromSite, toSite] of [['elbow', 2, 2], ['straight', 1, 3], ['curved', 0, 2]]) {
-    const shapes = [{ connector: { from: 'b', to: 'a', route, fromSite, toSite } }];
+    const shapes = [{ connector: { from: { id: 'b', site: fromSite }, to: { id: 'a', site: toSite }, route } }];
     const [composed] = overlay(shapes, blocks);
     const { connectors } = await exported(shapes, blocks);
     const attributes = `${composed.rotate ? ` rot="${composed.rotate * 60000}"` : ''}${composed.flipH ? ' flipH="1"' : ''}${composed.flipV ? ' flipV="1"' : ''}`;

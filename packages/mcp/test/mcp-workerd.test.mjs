@@ -113,7 +113,10 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// FR-10 (above) set it to 5,115,000 and FR-14 (above) to 5,291,000 (2026-12-16); FR-15's 5,282,000 is dropped in the merge with FR-14.
 	// The diagram families (#1721, above) set it to 5,464,000.
 	// The title keys (#1690) set it to 5,688,000 on 2026-12-17 (see the unminified ceiling above).
-	assert.ok(production.bytes < 5_688_000, `${production.bytes} minified bytes`);
+	// 0.38.0 batch 3 (2026-12-19, vetoable): the cleanup A and B key forms with their repairs and helpers, row alignment, the layout type and the
+	// header and footer style measure 5,689,385 exact bytes, over 5,688,000; back to 3% above, rounded up to 1,000 bytes: 5,861,000. The
+	// unminified (8,835,450 against 8,856,000) and gzip (1,486,784 against 1,492,000) ceilings still hold.
+	assert.ok(production.bytes < 5_861_000, `${production.bytes} minified bytes`);
 	// LH-194 to LH-199 (the layout-sweep fixes, opf#1425), measured on 2026-11-24: core's composition engine grew by the sweep's rules, and
 	// the lean Worker went from 7,489,056 / 4,765,387 / 1,253,969 bytes on origin/main af413076e to 7,533,524 / 4,787,568 / 1,261,424 on
 	// the branch (no MCP source changed). The gzip ceiling comes back to the 3% headroom policy, rounded up to 1,000 bytes: 1,300,000.

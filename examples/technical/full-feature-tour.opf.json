@@ -479,7 +479,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           },
-          "opener": true
+          "type": "title"
         },
         "text": {
           "name": "Text",
@@ -820,7 +820,9 @@
           "slot": "dark2"
         },
         "colorScheme": "acme-night",
-        "imageFit": "cover"
+        "image": {
+          "fit": "cover"
+        }
       },
       "notes": "Slide-level design override resolving an inline catalog record (acme-night)."
     },

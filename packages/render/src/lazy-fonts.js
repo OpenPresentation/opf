@@ -73,7 +73,7 @@ function registryView({ faces, policy = "none", aliases = new Map(), fallbackFam
     }
     const { face } = choice;
     // FR-13: an alternate of the policy row keeps the named family for runs at an author's weight, as the registry does (resolveStyle).
-    return { ...style, fontFamily: face.family, fontWeight: face.weight, italic: face.italic, ...(choice.via === "replacement" && choice.rule?.substituteIndex > 0 ? { sourceFontFamily: family } : {}) };
+    return { ...style, fontFamily: face.family, fontWeight: face.weight, italic: face.italic, ...(choice.via === "replacement" && choice.rule?.substituteIndex > 0 || choice.via === "weight-face" ? { sourceFontFamily: family } : {}) };
   };
 }
 

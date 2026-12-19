@@ -1,12 +1,32 @@
-import { isTitleRule, type RulePosition } from './title-rule.js';
+import { isTitleRule, mergeTitleRules, type RulePosition } from './title-rule.js';
 import { PRESET_NAMES } from './generated/preset-names.js';
 
 /** The `design` keys that a layout record, the deck and a slide all share and that composition resolves per key. */
 export const DESIGN_HINT_KEYS = ['align', 'surface', 'imageFit', 'listBullet', 'listStyle', 'mirror'] as const;
 export type DesignHintKey = typeof DESIGN_HINT_KEYS[number];
 /**
+ * OPF 0.38 (cleanup B): where a design object writes each shared key, as its path of keys. 0.37's flat keys moved into objects: listBullet
+ * is design.list.bullet, listStyle design.list.style, imageFit design.image.fit. `opf fix` moves the old key (MOVED_DESIGN_KEYS); the engine reads only these paths.
+ */
+export const DESIGN_HINT_PATHS: Readonly<Record<DesignHintKey, readonly string[]>> = Object.freeze({
+  align: ['align'], surface: ['surface'], imageFit: ['image', 'fit'], listBullet: ['list', 'bullet'], listStyle: ['list', 'style'], mirror: ['mirror'],
+});
+/** The dotted path of a shared key in a design object: `list.bullet` for listBullet. */
+export const designHintPath = (key: DesignHintKey): string => DESIGN_HINT_PATHS[key].join('.');
+/** The value a design object writes for a shared key (at its DESIGN_HINT_PATHS path), or undefined. */
+export function designHintValue(design: unknown, key: DesignHintKey): unknown {
+  let value: unknown = design;
+  for (const segment of DESIGN_HINT_PATHS[key]) value = value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>)[segment] : undefined;
+  return value;
+}
+/**
+ * OPF 0.38 (cleanup B): the flat design keys 0.37 shipped that moved into an object, each with its new path. A design that still writes
+ * one fails its schema; `opf fix` moves the value (merging into an object already there), with no alias.
+ */
+export const MOVED_DESIGN_KEYS: Readonly<Record<string, readonly [string, string]>> = Object.freeze({ imageFit: ['image', 'fit'], listBullet: ['list', 'bullet'], listStyle: ['list', 'style'] });
+/**
  * The design keys a theme record may carry (`theme.design`), so a house style such as boxed content is set once. The style objects
- * (design.title, design.subtitle, design.tag and design.opener's title and subtitle) are theme keys too.
+ * (design.title, design.subtitle, design.tag and design.titleSlide's title and subtitle) are theme keys too.
  */
 export const THEME_DESIGN_KEYS = ['align', 'surface', 'imageFit', 'listBullet', 'listStyle'] as const;
 /**
@@ -36,9 +56,9 @@ export type DesignTitlePosition = typeof TITLE_POSITIONS[number];
 
 /**
  * OPF 0.38 design.title.fontSize (FR-19): the size a slide title requests when no run of it sets one. `auto`: the engine's (the role size,
- * a content title stepped down to one line, an opener's title grown by the type scale while it keeps its line count); a number: that many
+ * a content title stepped down to one line, a title slide's title grown by the type scale while it keeps its line count); a number: that many
  * points. A requested size is honored: the heading box grows to hold it and the fit sets it smaller only when the slide cannot hold it
- * (opf/text-shrunk names both sizes). design.opener.title.fontSize sets the size of an opener's title: design.title.fontSize never reaches one.
+ * (opf/text-shrunk names both sizes). design.titleSlide.title.fontSize sets the size of a title slide's title: design.title.fontSize never reaches one.
  */
 export type DesignTitleSize = 'auto' | number;
 /** The keyword of design.title.fontSize; a number of points is the other form. */
@@ -47,7 +67,7 @@ export const TITLE_SIZES = ['auto'] as const;
 export const TITLE_SIZE_MAX = 4000;
 
 /** A value of a title or subtitle rule as the document writes it (title-rule.ts `normalizeTitleRule` reads it). */
-export type DesignTitleRule = 'above' | 'below' | 'none' | { position: RulePosition; length?: number | 'full'; thickness?: number; color?: unknown; gap?: number };
+export type DesignTitleRule = 'above' | 'below' | 'none' | { position?: RulePosition; length?: number | 'full'; width?: number; color?: unknown; gap?: number };
 
 /** The values of design.surface (OPF 0.38): every body block on a card, or on the slide. */
 export const DESIGN_SURFACES = ['card', 'none'] as const;
@@ -62,7 +82,7 @@ export type DesignAlignment = 'start' | 'center' | 'end';
  */
 export const itemAlignment = (value: unknown): 'left' | 'center' | 'right' | undefined => value === 'start' ? 'left' : value === 'end' ? 'right' : value === 'center' ? 'center' : undefined;
 
-/** The type keys design.title, design.subtitle, design.tag and design.opener's title and subtitle share: a run's keys in a run's units. */
+/** The type keys design.title, design.subtitle, design.tag and design.titleSlide's title and subtitle share: a run's keys in a run's units. */
 export interface TextLook {
   /** Points; for a title or subtitle also 'auto'. */
   fontSize?: number | 'auto';
@@ -75,26 +95,33 @@ export interface TextLook {
   /** Capitals: all, small or none. */
   caps?: 'all' | 'small' | 'none';
 }
-/** OPF 0.38: a slide title's look and place (design.title; design.opener.title without position); every field optional. */
+/** OPF 0.38: a slide title's look and place (design.title; design.titleSlide.title without position); every field optional. */
 export interface TitleStyle extends TextLook {
   fontSize?: DesignTitleSize;
   align?: DesignAlignment;
   position?: DesignTitlePosition;
   rule?: DesignTitleRule;
 }
-/** OPF 0.38: a slide subtitle's look (design.subtitle, design.opener.subtitle) and an opener title's (design.opener.title): design.title's keys without position. */
+/** OPF 0.38: a slide subtitle's look (design.subtitle, design.titleSlide.subtitle) and a title slide title's (design.titleSlide.title): design.title's keys without position. */
 export type SubtitleStyle = Omit<TitleStyle, 'position'>;
 /** FR-13: the slide tag's look as a document writes it (design.tag); every field optional. */
 /** OPF 0.38: the chip behind the slide tag (design.tag.chip), as the document gives it; the engines resolve its colors. */
 export interface TagChip { shape?: string; fill?: unknown; color?: unknown }
-export interface TagStyle extends TextLook { fontSize?: number; chip?: TagChip }
+export interface TagStyle extends TextLook { fontSize?: number; chip?: TagChip | 'none' }
+/**
+ * OPF 0.38 (FR-18): the look of header or footer text (design.header, design.footer; a layout record's and a theme's design.header and
+ * design.footer hold only these fields): one style for every zone, the slide number and the date inside a zone included.
+ */
+export interface HeaderFooterStyle extends TextLook { fontSize?: number }
 
 /** The fields of design.title. */
 export const TITLE_STYLE_KEYS = ['fontSize', 'fontWeight', 'color', 'letterSpacing', 'caps', 'align', 'position', 'rule'] as const;
-/** The fields of design.subtitle, design.opener.title and design.opener.subtitle. */
+/** The fields of design.subtitle, design.titleSlide.title and design.titleSlide.subtitle. */
 export const SUBTITLE_STYLE_KEYS = ['fontSize', 'fontWeight', 'color', 'letterSpacing', 'caps', 'align', 'rule'] as const;
 /** FR-13: the fields of design.tag. */
 export const TAG_STYLE_KEYS = ['fontSize', 'fontWeight', 'color', 'letterSpacing', 'caps', 'chip'] as const;
+/** OPF 0.38 (FR-18): the text fields of design.header and design.footer (HeaderFooterStyle); the zones beside them are not style fields. */
+export const HEADER_FOOTER_STYLE_KEYS = ['fontSize', 'fontWeight', 'color', 'letterSpacing', 'caps'] as const;
 /**
  * FR-14 (OPF 0.38): the fields of design.card, what a card looks like: a surface object's frame fields (opf.schema.json CardStyle) with
  * `radius`, the rounded box's corner in reference pixels.
@@ -111,7 +138,7 @@ export interface CardStyle {
   opacity?: number;
   /** A Shadow, or 'none'. */
   shadow?: unknown;
-  /** A BoxPadding: a number, or { top, bottom, start, end }; resolved side by side. */
+  /** A Padding: a number, or { top, bottom, start, end }; resolved side by side. */
   padding?: number | { top?: number; bottom?: number; start?: number; end?: number };
   variant?: unknown;
 }
@@ -131,7 +158,7 @@ export function cardValueAllowed(key: string, value: unknown): boolean {
   }
 }
 /**
- * FR-14: a card's `stroke` or `shadow` at a nearer level over a farther one (framework rule 7, as design.title's rule and design.chip):
+ * FR-14: a card's `stroke` or `shadow` at a nearer level over a farther one (framework rule 7, as design.title's rule and design.icon):
  * two objects merge field by field (a stroke's color and gradient are one paint, so a nearer one replaces the farther one's); 'none', a
  * shadow preset name, or a change of kind replaces the farther value whole. `fill` is not merged: it changes kind (a color, a gradient,
  * a pattern) and a nearer one replaces a farther one whole.
@@ -191,26 +218,47 @@ export function resolveCardStyle(levels: readonly unknown[], at?: (key: string, 
   return Object.keys(card).length ? card as CardStyle : undefined;
 }
 /**
- * The style objects of a design, each resolved per field: the slide, the layout record, the deck, the theme. `opener.title` and
- * `opener.subtitle` are design.opener's two objects, read only on an opener.
+ * The style objects of a design, each resolved per field: the slide, the layout record, the deck, the theme. `titleSlide.title` and
+ * `titleSlide.subtitle` are design.titleSlide's two objects, read only on a title slide. `header` and `footer` (FR-18) are the text fields of design.header and
+ * design.footer, which sit beside its zones; a `"none"` header or footer sets none.
  */
-export const STYLE_OBJECTS = ['title', 'subtitle', 'tag', 'opener.title', 'opener.subtitle'] as const;
+export const STYLE_OBJECTS = ['title', 'subtitle', 'tag', 'titleSlide.title', 'titleSlide.subtitle', 'header', 'footer'] as const;
 export type StyleObject = typeof STYLE_OBJECTS[number];
 /**
- * OPF 0.38: the fields of design.title and design.subtitle that never reach an opener. On an opener design.opener.title.fontSize (and
- * design.opener.subtitle.fontSize) or the engine's own opener size sets the size: a supporting slide's title size is not an opener's.
- * Every other field flows from design.title (design.subtitle) to an opener unless design.opener.title (design.opener.subtitle) sets it on
- * the same level or a nearer one: OPENER_FLOW_FIELDS.
+ * OPF 0.38: the fields of the deck's and the theme's design.title and design.subtitle that do not reach a title slide. Those levels describe the
+ * supporting slides: their title size is not a title slide's, and their color can vanish on a title slide's own ground (a primary title on a primary
+ * section, a dark title on a dark cover). On a title slide design.titleSlide.title.fontSize and .color (design.titleSlide.subtitle's) set them there, else
+ * the engine's title slide size and the text color of the title slide's ground. A value written for the title slide itself does reach it: the slide's own
+ * design.title (and design.subtitle), and its layout record's, which belongs to that layout only. Every other field flows from design.title
+ * (design.subtitle) to a title slide on every level unless design.titleSlide.title (design.titleSlide.subtitle) sets it on the same level or a nearer
+ * one: TITLE_SLIDE_FLOW_FIELDS.
  */
-export const OPENER_OWN_FIELDS = ['fontSize'] as const;
-/** OPF 0.38: the fields that flow from design.title and design.subtitle to an opener's title and subtitle. */
-export const OPENER_FLOW_FIELDS = ['fontWeight', 'color', 'letterSpacing', 'caps', 'align', 'rule'] as const;
+export const TITLE_SLIDE_OWN_FIELDS = ['fontSize', 'color'] as const;
+/** OPF 0.38: the fields that flow from design.title and design.subtitle to a title slide's title and subtitle. */
+export const TITLE_SLIDE_FLOW_FIELDS = ['fontWeight', 'letterSpacing', 'caps', 'align', 'rule'] as const;
 /**
- * OPF 0.38: whether a layout is an opener's: its record says `opener: true`. An opener is a slide whose title is its message (a cover, a
- * section, a statement, a closing). The gallery's opener records say it, a copy keeps it, and a deck's own record joins by setting it.
- * A slide without body content on any other layout is a supporting slide: no name list and no content test decide it.
+ * OPF 0.38 (FR-18): the fields of a layout record's design.title and design.subtitle (and design.titleSlide's) that are a default: any value the
+ * author writes on the slide, the deck or the theme replaces the record's, so a deck has one rule and a record's accent bar gives way to it
+ * ("none" removes it). The one exception to "the layout record beats the deck and the theme"; every other field keeps that order.
  */
-export const isOpenerLayout = (layout: unknown): boolean => object(layout).opener === true;
+export const RECORD_DEFAULT_FIELDS = ['rule'] as const;
+/** OPF 0.38: the kinds of slide a layout record names with `type`, in PowerPoint's words; `content` is the default. */
+export const LAYOUT_TYPES = ['title', 'section', 'titleOnly', 'content'] as const;
+export type LayoutType = typeof LAYOUT_TYPES[number];
+/**
+ * OPF 0.38: the kind of slide a layout record makes, its `type` (`content` when it says none or a value the schema does not allow). The
+ * gallery's covers and closing say `title`, its sections `section`, its statement `titleOnly`; a copy keeps the type and a deck's own record
+ * says its own. No name list and no content test decide it (a slide without a layout and without body content is `titleOnly`: composeSlide).
+ */
+export const layoutType = (layout: unknown): LayoutType => {
+  const type = object(layout).type;
+  return (LAYOUT_TYPES as readonly unknown[]).includes(type) ? type as LayoutType : 'content';
+};
+/**
+ * OPF 0.38: whether a layout is a title slide's: its record's type is `title` (a cover, a closing) or `section` (a divider). A title slide is a
+ * slide whose title is its message; design.titleSlide styles its title and subtitle. A `titleOnly` slide (a statement) is no title slide.
+ */
+export const isTitleSlideLayout = (layout: unknown): boolean => { const type = layoutType(layout); return type === 'title' || type === 'section'; };
 
 /** The effective value of every shared design key, in the document's words. A key nobody sets is absent, so the engine default applies. */
 export interface DesignHints {
@@ -229,11 +277,11 @@ export interface DesignHints {
   /** A layout template drawn mirrored: each row's cells and the column sizes reversed (OPF 0.19). Logical, so a right-to-left deck mirrors on top. */
   mirror?: boolean;
   /**
-   * OPF 0.38: the slide title's effective look and place, each field resolved on its own (resolveDesignHints): on an opener design.opener.title's
-   * field before design.title's on each level, and its fontSize from design.opener.title only. Absent when no level sets any field.
+   * OPF 0.38: the slide title's effective look and place, each field resolved on its own (resolveDesignHints): on a title slide design.titleSlide.title's
+   * field before design.title's on each level, and its fontSize from design.titleSlide.title only. Absent when no level sets any field.
    */
   title?: TitleStyle;
-  /** OPF 0.38: the subtitle's effective look (design.subtitle; on an opener design.opener.subtitle first, as for the title), each field on its own. Absent when no level sets any field. */
+  /** OPF 0.38: the subtitle's effective look (design.subtitle; on a title slide design.titleSlide.subtitle first, as for the title), each field on its own. Absent when no level sets any field. */
   subtitle?: SubtitleStyle;
   /**
    * FR-13: the look of the slide tag (design.tag), each field resolved on its own. Absent when no level sets any field, so the engine
@@ -245,39 +293,50 @@ export interface DesignHints {
    * field, so the engine's card is drawn.
    */
   card?: CardStyle;
-  /** OPF 0.38: whether the slide is an opener (its layout record says `opener: true`), so design.opener styles its title and subtitle. */
-  opener?: boolean;
+  /**
+   * OPF 0.38 (FR-18): the look of the header and the footer text (design.header, design.footer: fontSize, fontWeight, color, letterSpacing,
+   * caps), each field resolved on its own. Absent when no level sets any field, so the engine default applies (layoutFurniture).
+   */
+  header?: HeaderFooterStyle;
+  footer?: HeaderFooterStyle;
+  /** OPF 0.38: whether the slide is a title slide (its layout record's type is `title` or `section`), so design.titleSlide styles its title and subtitle. */
+  titleSlide?: boolean;
+  /**
+   * OPF 0.38: whether the slide is a heading that stands alone but is no title slide (its layout record's type is `titleOnly`, or it has no layout
+   * and no body content): the deck's and the theme's design.title.fontSize do not reach its title, so it keeps the engine's grown size.
+   */
+  titleOnly?: boolean;
 }
 
 /** A style field's name in `sources` and `paths`: `title.align`, `subtitle.fontSize`, `tag.color`. */
-export type StyleField = `${'title' | 'subtitle' | 'tag' | 'card'}.${string}`;
-/** The types of a list marker (design.listBullet). */
+export type StyleField = `${'title' | 'subtitle' | 'tag' | 'card' | 'header' | 'footer'}.${string}`;
+/** The types of a list marker (design.list.bullet). */
 export const LIST_BULLET_TYPES = ['character', 'image', 'none'] as const;
 export type ListBulletType = typeof LIST_BULLET_TYPES[number];
-/** FR-12: design.listBullet's object form, a styled character bullet: its character, ColorRef and size (a multiple of the text size). */
+/** FR-12: design.list.bullet's object form, a styled character bullet: its character, ColorRef and size (a multiple of the text size). */
 export interface ListBulletObject { character?: string; color?: unknown; size?: number }
 /** FR-12: a list marker with its type (`character` for the object form). */
 export interface ListBulletStyle { type: ListBulletType; character?: string; color?: unknown; size?: number }
-/** The least and largest bullet size (design.listBullet.size), as multiples of the entry's text size. */
+/** The least and largest bullet size (design.list.bullet's size), as multiples of the entry's text size. */
 export const LIST_BULLET_SIZE = { min: .25, max: 4 } as const;
 const bulletCharacter = (value: unknown): value is string => typeof value === 'string' && [...value].length === 1 && /\S/u.test(value);
 /**
- * FR-12: design.chip, the default icon chip, field by field (the one cascade of the design keys, 2026-12-16): the levels that write one,
- * the nearest first: the slide's design, the slide's layout record's design, the deck's design, then the theme's; each with the path it
- * was read at. A value that is neither 'none' nor an object is skipped. composeSlide's chipAt merges them field by field (mergeIconChips)
- * under a list's, a group's, an entry's or a metric's own `chip`.
+ * FR-12, OPF 0.38: design.icon, the default look of the icons (color, size, chip), field by field (the one cascade of the design keys,
+ * 2026-12-16): the levels that write one, the nearest first: the slide's design, the slide's layout record's design, the deck's design,
+ * then the theme's; each with the path it was read at. A value that is not an object is skipped. composeSlide's chipAt merges them field by
+ * field (mergeIconChips) under the `icon` of an entry or a metric and of the lists and groups around it.
  */
-export function designChipLevels(options: { slide?: unknown; layout?: unknown; presentation?: unknown; theme?: unknown; slideIndex?: number }): [unknown, string][] {
+export function designIconLevels(options: { slide?: unknown; layout?: unknown; presentation?: unknown; theme?: unknown; slideIndex?: number }): [unknown, string][] {
   const index = options.slideIndex ?? 0, slideDesign = object(object(options.slide).design);
   const levels: [unknown, string][] = [
-    [slideDesign.chip, `slides.${index}.design.chip`],
-    [object(object(options.layout).design).chip, `slides.${index}.layout`],
-    [object(object(options.presentation).design).chip, 'design.chip'],
-    [object(object(options.theme).design).chip, slideDesign.theme !== undefined ? `slides.${index}.design.theme` : 'design.theme'],
+    [slideDesign.icon, `slides.${index}.design.icon`],
+    [object(object(options.layout).design).icon, `slides.${index}.layout`],
+    [object(object(options.presentation).design).icon, 'design.icon'],
+    [object(object(options.theme).design).icon, slideDesign.theme !== undefined ? `slides.${index}.design.theme` : 'design.theme'],
   ];
-  return levels.filter(([value]) => value === 'none' || (value !== null && typeof value === 'object' && !Array.isArray(value)));
+  return levels.filter(([value]) => value !== null && typeof value === 'object' && !Array.isArray(value));
 }
-/** FR-12: whether a value is a design.listBullet the schema accepts (a type, or the object form with valid fields). */
+/** FR-12: whether a value is a design.list.bullet the schema accepts (a type, or the object form with valid fields). */
 export function isListBullet(value: unknown): value is ListBulletType | ListBulletObject {
   if (typeof value === 'string') return (LIST_BULLET_TYPES as readonly string[]).includes(value);
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
@@ -287,7 +346,7 @@ export function isListBullet(value: unknown): value is ListBulletType | ListBull
   if (own.size !== undefined && !(typeof own.size === 'number' && own.size >= LIST_BULLET_SIZE.min && own.size <= LIST_BULLET_SIZE.max)) return false;
   return own.color === undefined || typeof own.color === 'string' || (typeof own.color === 'object' && own.color !== null && !Array.isArray(own.color));
 }
-/** FR-12: the effective list marker of a design.listBullet value (string or object), or undefined for a value the schema rejects. */
+/** FR-12: the effective list marker of a design.list.bullet value (string or object), or undefined for a value the schema rejects. */
 export function listBulletStyle(value: unknown): ListBulletStyle | undefined {
   if (!isListBullet(value)) return undefined;
   if (typeof value === 'string') return { type: value };
@@ -301,7 +360,7 @@ export interface ResolvedDesignHints extends DesignHints {
   /**
    * Path of the supplying value: `slides.N.design.key`, `design.key`, for a theme the reference that selected it (`slides.N.design.theme`
    * or `design.theme`), or for a layout `slides.N.layout` (the reference that selected the record). A style field names the object it was
-   * read from: `slides.N.design.opener.title.fontSize`, `design.title.align`.
+   * read from: `slides.N.design.titleSlide.title.fontSize`, `design.title.align`.
    */
   paths: { [K in DesignHintKey | StyleField]?: string };
 }
@@ -319,8 +378,8 @@ export interface ResolveDesignHintsOptions {
   slideIndex?: number;
   /** Host-resolved deck-level values. They rank with the deck's `design`, above it, and below the slide's. */
   deck?: DesignHints;
-  /** Whether the slide is an opener; default: whether its layout record says `opener: true` (isOpenerLayout). */
-  opener?: boolean;
+  /** The kind of slide; default: its layout record's type (layoutType). `title` and `section` are title slides. */
+  type?: LayoutType;
 }
 
 const ALIGNMENTS = ['start', 'center', 'end'];
@@ -332,19 +391,19 @@ const themeKeys: ReadonlySet<string> = new Set(THEME_DESIGN_KEYS);
 const accepts = (key: DesignHintKey, value: unknown) => { const allowed = VALUES[key]; return allowed === 'boolean' ? typeof value === 'boolean' : typeof allowed === 'function' ? allowed(value) : allowed.includes(value); };
 
 const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
-/** A value the schema allows for a field of a style object (`tag` takes no `auto` size, align or rule; only `title` takes position); anything else is skipped. */
+/** A value the schema allows for a field of a style object (`tag`, `header` and `footer` take no `auto` size, align or rule; only `title` takes position); anything else is skipped. */
 export function styleValueAllowed(owner: StyleObject, key: string, value: unknown): boolean {
   switch (key) {
-    case 'fontSize': return (owner !== 'tag' && value === 'auto') || (finite(value) && value > 0 && value <= TITLE_SIZE_MAX);
+    case 'fontSize': return (owner !== 'tag' && owner !== 'header' && owner !== 'footer' && value === 'auto') || (finite(value) && value > 0 && value <= TITLE_SIZE_MAX);
     case 'fontWeight': return Number.isInteger(value) && (value as number) >= 100 && (value as number) <= 900 && (value as number) % 100 === 0;
     case 'color': return (typeof value === 'string' && value !== '') || (!!value && typeof value === 'object' && !Array.isArray(value));
     case 'letterSpacing': return finite(value) && value >= -0.1 && value <= 0.5;
     case 'caps': return value === 'all' || value === 'small' || value === 'none';
-    case 'align': return owner !== 'tag' && ALIGNMENTS.includes(value as string);
+    case 'align': return owner !== 'tag' && owner !== 'header' && owner !== 'footer' && ALIGNMENTS.includes(value as string);
     case 'position': return owner === 'title' && (TITLE_POSITIONS as readonly unknown[]).includes(value);
-    case 'rule': return owner !== 'tag' && isTitleRule(value);
-    // OPF 0.38: the tag's chip, one value (an object; its shape a preset, its colors as given).
-    case 'chip': return owner === 'tag' && !!value && typeof value === 'object' && !Array.isArray(value) && ((value as { shape?: unknown }).shape === undefined || (PRESET_NAMES as readonly unknown[]).includes((value as { shape?: unknown }).shape));
+    case 'rule': return owner !== 'tag' && owner !== 'header' && owner !== 'footer' && isTitleRule(value);
+    // OPF 0.38: the tag's chip (the schema's Chip): "none", or an object, its shape a preset, its colors as given.
+    case 'chip': return owner === 'tag' && (value === 'none' || (!!value && typeof value === 'object' && !Array.isArray(value) && ((value as { shape?: unknown }).shape === undefined || (PRESET_NAMES as readonly unknown[]).includes((value as { shape?: unknown }).shape))));
     default: return false;
   }
 }
@@ -358,9 +417,10 @@ const object = (value: unknown): Record<string, unknown> => value && typeof valu
  * applies. A value the schema does not allow for its key is skipped, so the next level answers. Until 0.37 the layout record ranked last
  * for the plain keys; the gallery records now set only the values that are their layout's choice.
  *
- * On an opener (`opener`) each level's design.opener.title field comes before its design.title field (design.opener.subtitle before
- * design.subtitle), so a slide's own title.color beats a deck's opener.title.color; fontSize (OPENER_OWN_FIELDS) is read from
- * design.opener only.
+ * On a title slide (`titleSlide`) each level's design.titleSlide.title field comes before its design.title field (design.titleSlide.subtitle before
+ * design.subtitle), so a slide's own title.fontWeight beats a deck's titleSlide.title.fontWeight; fontSize and color (TITLE_SLIDE_OWN_FIELDS) are read
+ * from design.titleSlide only on the deck's and the theme's level: the slide's own design.title and its layout record's apply on the title slide. A layout record's rule (RECORD_DEFAULT_FIELDS) is read last, after the theme's: it is a default.
+ * On a `titleOnly` slide the title takes design.title alone and skips the deck's and the theme's fontSize (design.titleSlide never reaches it).
  *
  * Composition, the renderer, the PPTX exporter and the audit all take their values from here (`SlideComposition.design`), so they cannot
  * disagree.
@@ -376,25 +436,29 @@ export function resolveDesignHints(options: ResolveDesignHintsOptions = {}): Res
   };
   const themePath = slide.theme !== undefined ? `slides.${index}.design.theme` : 'design.theme';
   for (const key of DESIGN_HINT_KEYS) {
-    if (accepts(key, slide[key])) set(key, slide[key], 'slide', `slides.${index}.design.${key}`);
-    else if (accepts(key, layout[key])) set(key, layout[key], 'layout', `slides.${index}.layout`);
-    else if (accepts(key, host[key])) set(key, host[key], 'deck', `design.${key}`);
-    else if (accepts(key, deck[key])) set(key, deck[key], 'deck', `design.${key}`);
-    else if (themeKeys.has(key) && accepts(key, theme[key])) set(key, theme[key], 'theme', themePath);
+    // The host's values are hints already (its own names); every design object writes the key at its path (design.list.bullet).
+    const at = designHintPath(key), own = designHintValue(slide, key), record = designHintValue(layout, key), outer = designHintValue(deck, key), house = designHintValue(theme, key);
+    if (accepts(key, own)) set(key, own, 'slide', `slides.${index}.design.${at}`);
+    else if (accepts(key, record)) set(key, record, 'layout', `slides.${index}.layout`);
+    else if (accepts(key, host[key])) set(key, host[key], 'deck', `design.${at}`);
+    else if (accepts(key, outer)) set(key, outer, 'deck', `design.${at}`);
+    else if (themeKeys.has(key) && accepts(key, house)) set(key, house, 'theme', themePath);
   }
   // FR-12: the object form of listBullet resolves field by field (the one cascade of the design keys, 2026-12-16): a farther level's
   // object fills the fields a nearer one leaves out, down to the first level that writes the string form, which sets the type whole.
   if (result.listBullet !== undefined && typeof result.listBullet === 'object') {
     const merged: ListBulletObject = {};
-    for (const value of [slide.listBullet, layout.listBullet, host.listBullet, deck.listBullet, theme.listBullet]) {
+    for (const value of [designHintValue(slide, 'listBullet'), designHintValue(layout, 'listBullet'), host.listBullet, designHintValue(deck, 'listBullet'), designHintValue(theme, 'listBullet')]) {
       if (!accepts('listBullet', value)) continue;
       if (typeof value === 'string') break;
       for (const [field, own] of Object.entries(value as ListBulletObject)) if (own !== undefined && !(field in merged)) (merged as Record<string, unknown>)[field] = own;
     }
     result.listBullet = merged;
   }
-  const opener = options.opener ?? isOpenerLayout(options.layout);
-  if (opener) result.opener = true;
+  const type = options.type ?? layoutType(options.layout);
+  const titleSlide = type === 'title' || type === 'section', titleOnly = type === 'titleOnly';
+  if (titleSlide) result.titleSlide = true;
+  if (titleOnly) result.titleOnly = true;
   // The levels of the style objects, nearest first, each with the path a value read from it names.
   const levels: { design: Record<string, unknown>; source: DesignHintSource; at: (name: string, key: string) => string }[] = [
     { design: slide, source: 'slide', at: (name, key) => `slides.${index}.design.${name}.${key}` },
@@ -403,13 +467,46 @@ export function resolveDesignHints(options: ResolveDesignHintsOptions = {}): Res
     { design: deck, source: 'deck', at: (name, key) => `design.${name}.${key}` },
     { design: theme, source: 'theme', at: () => themePath },
   ];
-  const styleAt = (design: Record<string, unknown>, owner: StyleObject) => owner.startsWith('opener.') ? object(object(design.opener)[owner.slice(7)]) : object(design[owner]);
-  const resolveStyle = (target: 'title' | 'subtitle' | 'tag', keys: readonly string[], owners: readonly StyleObject[]) => {
+  const styleAt = (design: Record<string, unknown>, owner: StyleObject) => owner.startsWith('titleSlide.') ? object(object(design.titleSlide)[owner.slice('titleSlide.'.length)]) : object(design[owner]);
+  // FR-18: a layout record's rule is a default (RECORD_DEFAULT_FIELDS): the record's level is read after the theme's.
+  const defaultLevels = [...levels.filter(level => level.source !== 'layout'), ...levels.filter(level => level.source === 'layout')];
+  const resolveStyle = (target: 'title' | 'subtitle' | 'tag' | 'header' | 'footer', keys: readonly string[], owners: readonly StyleObject[]) => {
     const style: Record<string, unknown> = {};
     for (const key of keys) {
-      // An opener's size is its own (OPENER_OWN_FIELDS): design.title.fontSize does not reach it.
-      const from = owners.length > 1 && (OPENER_OWN_FIELDS as readonly string[]).includes(key) ? owners.slice(0, 1) : owners;
-      search: for (const level of levels) for (const owner of from) {
+      // A title slide's size and color are its own (TITLE_SLIDE_OWN_FIELDS): the deck's and the theme's design.title.fontSize and .color do not
+      // reach it; the slide's own and its layout record's do.
+      const own = owners.length > 1 && (TITLE_SLIDE_OWN_FIELDS as readonly string[]).includes(key);
+      // A titleOnly slide's title keeps the engine's grown size: the deck's and the theme's design.title.fontSize do not reach it.
+      const grown = titleOnly && target === 'title' && key === 'fontSize';
+      const order = (RECORD_DEFAULT_FIELDS as readonly string[]).includes(key) ? defaultLevels : levels;
+      // OPF 0.38 (A7): a rule and the tag's chip merge field by field over the levels (mergeLevels); every other field is one value.
+      if (key === 'rule' || key === 'chip') {
+        const found: { value: unknown; source: DesignHintSource; path: string }[] = [];
+        for (const level of order) for (const owner of owners) {
+          const value = styleAt(level.design, owner)[key];
+          if (value !== undefined && styleValueAllowed(owner, key, value)) found.push({ value, source: level.source, path: level.at(owner, key) });
+        }
+        const merge = (values: unknown[]) => key === 'rule' ? mergeTitleRules(values) : mergeChips(values);
+        let merged = merge(found.map(entry => entry.value));
+        if (merged === undefined) continue;
+        // What the nearest level writes alone, as written (its short form kept), where no farther level adds a field.
+        if (JSON.stringify(merge([found[0]!.value])) === JSON.stringify(merged)) merged = found[0]!.value as typeof merged;
+        style[key] = merged;
+        const field = `${target}.${key}` as StyleField;
+        // A rule's source is the level that says where it stands (its position, or 'none'): a layout record's position keeps LH-130's guard.
+        const decides = (key === 'rule' && found.find(entry => typeof entry.value === 'string' || (entry.value as Record<string, unknown>).position !== undefined)) || found[0]!;
+        result.sources[field] = decides.source;
+        result.paths[field] = decides.path;
+        // The tag chip's fields, each with the level it came from (design precedence compares them one by one).
+        if (key === 'chip' && merged !== 'none') for (const name of Object.keys(merged)) {
+          const from = found.find(entry => entry.value !== null && typeof entry.value === 'object' && (entry.value as Record<string, unknown>)[name] !== undefined);
+          if (!from) continue;
+          (result.sources as Record<string, DesignHintSource>)[`${field}.${name}`] = from.source;
+          (result.paths as Record<string, string>)[`${field}.${name}`] = from.source === 'slide' || from.source === 'deck' ? `${from.path}.${name}` : from.path;
+        }
+        continue;
+      }
+      search: for (const level of order) for (const owner of (own || grown) && (level.source === 'deck' || level.source === 'theme') ? owners.slice(0, own ? 1 : 0) : owners) {
         const value = styleAt(level.design, owner)[key];
         if (value === undefined || !styleValueAllowed(owner, key, value)) continue;
         style[key] = value;
@@ -421,8 +518,8 @@ export function resolveDesignHints(options: ResolveDesignHintsOptions = {}): Res
     }
     if (Object.keys(style).length) (result as unknown as Record<string, unknown>)[target] = style;
   };
-  resolveStyle('title', TITLE_STYLE_KEYS, opener ? ['opener.title', 'title'] : ['title']);
-  resolveStyle('subtitle', SUBTITLE_STYLE_KEYS, opener ? ['opener.subtitle', 'subtitle'] : ['subtitle']);
+  resolveStyle('title', TITLE_STYLE_KEYS, titleSlide ? ['titleSlide.title', 'title'] : ['title']);
+  resolveStyle('subtitle', SUBTITLE_STYLE_KEYS, titleSlide ? ['titleSlide.subtitle', 'subtitle'] : ['subtitle']);
   resolveStyle('tag', TAG_STYLE_KEYS, ['tag']);
   // FR-14: design.card, field by field in the same order (padding side by side, the corner as one decision).
   const card = resolveCardStyle(levels.map(level => level.design.card), (key, at) => {
@@ -431,7 +528,27 @@ export function resolveDesignHints(options: ResolveDesignHintsOptions = {}): Res
     result.paths[field] = level.at('card', key);
   });
   if (card) result.card = card;
+  // FR-18: design.header and design.footer hold zones and text fields side by side; only the text fields resolve here (a "none" header or
+  // footer is no object and sets none). Which zones draw is layoutFurniture's: the slide's header or footer, else the deck's.
+  resolveStyle('header', HEADER_FOOTER_STYLE_KEYS, ['header']);
+  resolveStyle('footer', HEADER_FOOTER_STYLE_KEYS, ['footer']);
   return result;
+}
+
+/**
+ * OPF 0.38 (A7): the tag's chip the levels resolve to, nearest first, field by field. "none" switches it off where no nearer level has set
+ * its shape: a nearer level draws one again only by setting `shape`. `{}` at the nearest level that writes one is the default chip.
+ */
+export function mergeChips(levels: readonly unknown[]): TagChip | 'none' | undefined {
+  const merged: Record<string, unknown> = {};
+  let any = false;
+  for (const value of levels) {
+    if (value === 'none') return merged.shape === undefined ? 'none' : merged as TagChip;
+    if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+    any = true;
+    for (const [field, own] of Object.entries(value)) if (own !== undefined && !(field in merged)) merged[field] = own;
+  }
+  return any ? merged as TagChip : undefined;
 }
 
 /** FR-13: design.tag resolved per field over `levels` (nearest first). Undefined when no level sets any field. */

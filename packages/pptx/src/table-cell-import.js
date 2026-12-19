@@ -93,11 +93,19 @@ export function nativeCellStyle(properties, body, context, scale, report, {rtlDe
 /** Accept a native dense merge only when every covered position is empty and
  * carries the corresponding continuation flags. On malformed input, retain all
  * source cells without merges rather than hiding text behind a guessed anchor. */
-export function nativeTableGrid(cells, columnCount, headers, report) {
+// OPF 0.38: a cell's padding and borders are written with logical sides; `start` is the left edge of a left-to-right table and the right edge of a right-to-left one.
+function logicalSides(sides, rtl) {
+  if (!sides) return sides;
+  const {left, right, ...rest} = sides, start = rtl ? right : left, end = rtl ? left : right;
+  return {...rest, ...(start === undefined ? {} : {start}), ...(end === undefined ? {} : {end})};
+}
+const logicalStyle = (style, rtl) => ({...style, ...(style.padding ? {padding: logicalSides(style.padding, rtl)} : {}), ...(style.borders ? {borders: logicalSides(style.borders, rtl)} : {})});
+export function nativeTableGrid(cells, columnCount, headers, report, rtl = false) {
   const owners = cells.map(row => Array(row.length));
   let malformed = false;
   const bad = (r,c,message) => {malformed=true;report(`rows.${r}.${c}`,'unsupported-table-merge',message);};
   const rows = cells.map(row => row.map(cell => ({value:cell.value,style:cell.style})));
+  const finish = () => rows.forEach(row => row.forEach(cell => {if (cell) cell.style = logicalStyle(cell.style, rtl);}));
   for (let r=0;r<cells.length;r++) for (let c=0;c<cells[r].length;c++) {
     const cell=cells[r][c], geometry=cell.geometry, owner=owners[r][c];
     const horizontal=truth(geometry.hMerge),vertical=truth(geometry.vMerge);
@@ -118,7 +126,7 @@ export function nativeTableGrid(cells, columnCount, headers, report) {
       else owners[y][x]={r,c};
     }
   }
-  if (malformed) return {headers,rows:cells.map(row=>row.map(cell=>({value:cell.value,style:cell.style})))};
+  if (malformed) return {headers,rows:cells.map(row=>row.map(cell=>({value:cell.value,style:logicalStyle(cell.style,rtl)})))};
   // A canonical merged cell has one border per full edge. Native continuation
   // cells can specify different edge segments; retain the anchor and report
   // the loss rather than silently claiming that segmented border is preserved.
@@ -138,5 +146,6 @@ export function nativeTableGrid(cells, columnCount, headers, report) {
     headers=false;
     report('','table-header-in-body','A native merge crosses the first row. It is retained in body rows with explicit formatting, because canonical repeated headers cannot span into body rows.');
   }
+  finish();
   return {headers,rows};
 }

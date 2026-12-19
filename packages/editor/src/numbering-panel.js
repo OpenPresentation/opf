@@ -73,7 +73,7 @@ export function createNumberingPanel(container, options) {
     const start = h(doc, "input", { id: `${prefix}-start`, type: "number", min: 1, max: MAX_NUMBERING_START, step: 1, value: level.start ?? 1, "data-field": "start", "data-level": index, disabled: !enabled || none });
     const suffix = h(doc, "select", { id: `${prefix}-suffix`, "data-field": "suffix", "data-level": index, disabled: !enabled || none }, ...optionElements(NUMBERING_SUFFIX_OPTIONS, level.suffix ?? "period"));
     const badge = h(doc, "input", { id: `${prefix}-badge`, type: "checkbox", "data-field": "chip", "data-level": index, disabled: !enabled || none });
-    badge.checked = level.chip !== undefined;
+    badge.checked = level.chip !== undefined && level.chip !== "none";
     return h(doc, "div", { class: "opf-numbering-level", role: "group", "aria-label": label },
       h(doc, "span", { class: "opf-numbering-level-name", text: label }),
       h(doc, "label", { for: style.id, text: "Style" }), style,

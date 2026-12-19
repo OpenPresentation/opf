@@ -294,7 +294,7 @@ function diagramOf(read, size, slideNumber, diagnose) {
     // middle (ODF's standard glue points) and the route straight, else drawn where it runs.
     const fromSite = siteAt(boxes.get(line.from), line.x1, line.y1), toSite = siteAt(boxes.get(line.to), line.x2, line.y2);
     if (from && to && from !== to && fromSite !== undefined && toSite !== undefined && (line.route === 'straight' || !line.path)) {
-      entries.push({ connector: { from, to, route: line.route, fromSite, toSite }, stroke: strokeOf(line.stroke, size, line.stroke) });
+      entries.push({ connector: { from: { id: from, site: fromSite }, to: { id: to, site: toSite }, route: line.route }, stroke: strokeOf(line.stroke, size, line.stroke) });
     } else if (line.path) entries.push(routeShape(line, size));
     else entries.push(lineShape(line, size));
     const label = connectorLabel(line, size);

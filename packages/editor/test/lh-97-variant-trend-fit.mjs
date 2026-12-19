@@ -148,7 +148,7 @@ assert.equal(fieldChoices({ path: "/slides/3/blocks/0/metric/label" }), undefine
   assert.deepEqual(fitOf({ blocks: [{ image, fit: "contain", aspectRatio: 1 }] }), { fit: "contain", auto: false });
   assert.equal(fitOf({ blocks: [{ image, aspectRatio: 1 }] }).auto, false, "a default that is not auto is not reported as Auto");
   // The deck's default can be auto: a block that names none then reads Auto too.
-  assert.deepEqual(fitOf({ blocks: [{ image, aspectRatio: 3 }] }, { imageFit: "auto" }), { fit: "contain", auto: true }, "design.imageFit auto");
+  assert.deepEqual(fitOf({ blocks: [{ image, aspectRatio: 3 }] }, { image: { fit: "auto" } }), { fit: "contain", auto: true }, "design.image.fit auto");
   // The path may be the block or its image field; anything else, or no geometry, reads nothing.
   const editor = session({ design: design(), slides: [{ title: "Picture", blocks: [{ image, fit: "auto" }, { text: "Beside it" }] }] });
   const geometry = editor.composeSlide(0);

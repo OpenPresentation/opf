@@ -142,8 +142,8 @@ function frozenSlides(incoming, current, catalogs) {
     freeze("colorScheme", ENGINE_DEFAULT_COLOR_SCHEME);
     freeze("fontScheme", ENGINE_DEFAULT_FONT_SCHEME);
     freeze("background", ENGINE_DEFAULT_THEME.background);
-    next.header = design.header ?? false;
-    next.footer = design.footer ?? false;
+    next.header = design.header ?? 'none';
+    next.footer = design.footer ?? 'none';
     return { ...slide, design: next };
   });
 }

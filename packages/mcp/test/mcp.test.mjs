@@ -610,13 +610,15 @@ describe("the bundled sources", () => {
 		// skill +2,300), so the limit comes back to the 3% headroom over the head's bytes, rounded up to 1,000 bytes: 1,646,000.
 		// 2026-12-17 (vetoable): the icon chips (FR-12, #1626) measured 1,616,498 exact bytes after the merge with origin/main 5d9f9d15e (FR-15,
 		// #1711), under the limit; origin/main a1969ceeb (with FR-12 and LH-200 #1668) measures 1,644,393. The title keys (#1690), merged with
-		// it, document design.title, design.subtitle, design.opener and design.tag, the title rule, the one design order, opf/design-precedence
+		// it, document design.title, design.subtitle, design.titleSlide and design.tag, the title rule, the one design order, opf/design-precedence
 		// and opf fix's keep step, and take it to 1,683,393 exact bytes, over 1,646,000, so the limit comes back to the 3% headroom over the
 		// merged tree's bytes, rounded up to 1,000 bytes: 1,734,000.
 		// 2026-12-17: the block rules (FR-18, #1617), merged with origin/main 23e930a90 (1,683,393 exact bytes), document BlockRule, the
 		// block rule paragraph of layout-templates.md, opf/rule-not-drawn (validate.md) and the schema reference rows, and measure
 		// 1,686,303 (+2,910), under the limit, which stays.
-		assert.ok(bytes < 1_734_000, `${bytes} bytes of documentation`);
+		// 2026-12-19 (0.38.0 batch 3, vetoable): the documentation of the cleanup A and B key forms, the placement page, row alignment, the layout
+		// type and the header and footer style measure 1,740,637 exact bytes, over 1,734,000; back to 3% above, rounded up to 1,000 bytes: 1,793,000.
+		assert.ok(bytes < 1_793_000, `${bytes} bytes of documentation`);
 	});
 });
 

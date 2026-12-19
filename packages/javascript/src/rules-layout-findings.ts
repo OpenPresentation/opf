@@ -24,7 +24,7 @@ import {
 	centeredBodyRule,
 	layoutMonotonyRule,
 	textShrunkRule,
-	openerStyleIgnoredRule,
+	titleSlideStyleIgnoredRule,
 	tightSpacingRule,
 	designPrecedenceRule,
 } from './validation-rule-info.js';
@@ -86,7 +86,7 @@ const textShrunk: ValidationRule = {
 		for (const slide of context.slides) {
 			const composition = slide.composition;
 			if (!composition) continue;
-			// FR-19: a heading that requested a size (a run's fontSize, or design.title.fontSize, opener.title.fontSize or subtitle.fontSize) and is drawn smaller because the slide cannot hold it.
+			// FR-19: a heading that requested a size (a run's fontSize, or design.title.fontSize, titleSlide.title.fontSize or subtitle.fontSize) and is drawn smaller because the slide cannot hold it.
 			for (const item of composition.items) {
 				const requested = item.requestedSize;
 				if (!requested || !HEADINGS.has(item.field) || requested.drawn >= requested.size - 0.01) continue;
@@ -126,22 +126,22 @@ const textShrunk: ValidationRule = {
 	},
 };
 
-// ------------------------------------------------------------------ opener-style-ignored
+// ------------------------------------------------------------------ title-slide-style-ignored
 
-// OPF 0.38: design.opener styles the title and subtitle of an opener (a slide whose layout record says opener: true); set on another slide,
+// OPF 0.38: design.titleSlide styles the title and subtitle of a title slide (a slide whose layout record's type is title or section); set on another slide,
 // it changes nothing. Reported only for the slide's own key: on the deck, a theme or a layout record it is meant for some slides only.
-const openerStyleIgnored: ValidationRule = {
-	info: openerStyleIgnoredRule,
+const titleSlideStyleIgnored: ValidationRule = {
+	info: titleSlideStyleIgnoredRule,
 	run(context) {
 		for (const slide of context.slides) {
 			const composition = slide.composition;
 			const design = rec(slide.slide.design);
-			if (!composition || design.opener === undefined || composition.design.opener) continue;
-			context.report(openerStyleIgnoredRule, {
-				path: `${slide.path}/design/opener`,
+			if (!composition || design.titleSlide === undefined || composition.design.titleSlide) continue;
+			context.report(titleSlideStyleIgnoredRule, {
+				path: `${slide.path}/design/titleSlide`,
 				slide,
-				message: 'design.opener styles the title and subtitle of an opener (a slide whose layout record says opener: true, such as a cover, section, statement or closing); this slide is none.',
-				help: 'Move the keys into `design.title` and `design.subtitle` to style this slide, or remove `design.opener`.',
+				message: 'design.titleSlide styles the title and subtitle of a title slide (a slide whose layout record\'s type is title or section, such as a cover, a section or a closing); this slide is none.',
+				help: 'Move the keys into `design.title` and `design.subtitle` to style this slide, or remove `design.titleSlide`.',
 			});
 		}
 	},
@@ -371,4 +371,4 @@ const designPrecedence: ValidationRule = {
 	},
 };
 
-export const layoutFindingRules: ValidationRule[] = [textShrunk, openerStyleIgnored, designPrecedence, centeredBody, tightSpacing, layoutMonotony];
+export const layoutFindingRules: ValidationRule[] = [textShrunk, titleSlideStyleIgnored, designPrecedence, centeredBody, tightSpacing, layoutMonotony];

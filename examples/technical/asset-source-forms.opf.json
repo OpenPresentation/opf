@@ -19,7 +19,9 @@
       "src": "asset:watermark",
       "opacity": 0.08
     },
-    "imageFit": "contain"
+    "image": {
+      "fit": "contain"
+    }
   },
   "assets": {
     "logo": {

@@ -11,9 +11,9 @@ import {toPptx} from '../dist/index.js';
 const rows = [['Cranes', 14], ['Software', 22], ['Leasing', -6], ['Repairs', -3]];
 const chart = (type, values, extra = {}) => ({type, data: {columns: ['Product', 'Margin'], rows: values}, ...extra});
 const deck = {language: 'en-US', slides: [
-  {title: 'Margins by product, two below zero', chart: chart('bar', rows, {dataLabels: true})},
+  {title: 'Margins by product, two below zero', chart: chart('bar', rows, {dataLabels: 'all'})},
   {title: 'Quarterly result, two quarters below zero', chart: chart('column', rows)},
-  {title: 'Margins by product, all above zero', chart: chart('bar', rows.map(([name, value]) => [name, Math.abs(value)]), {dataLabels: true})},
+  {title: 'Margins by product, all above zero', chart: chart('bar', rows.map(([name, value]) => [name, Math.abs(value)]), {dataLabels: 'all'})},
   {title: 'Margins by product, with axis titles', chart: chart('bar', rows, {axisTitles: {category: 'Product', value: 'Margin'}})},
 ]};
 const parts = unzipSync(await toPptx(deck));

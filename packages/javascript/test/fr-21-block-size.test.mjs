@@ -1,8 +1,9 @@
-// FR-21: `size` on picture and shape blocks. A sized block is drawn at its size, centered across its cell and at its layout region's
-// anchor down it (top, middle or bottom; the top where none is set); a side left out follows the
+// FR-21: `size` on picture and shape blocks. A sized block is drawn at its size, centered across its cell (at the start edge of start-aligned
+// text it is stacked with, Q3) and at its layout region's
+// anchor down it (top, middle or bottom; where none is set, where the cell's other blocks sit: fr-21-sized-block-anchor.test.mjs); a side left out follows the
 // block's known proportions, and both sides are
-// the frame unless the block sets aspectRatio. In a column a size that fixes the block's height (or in an automatic row its width)
-// gives the rest of the room to the blocks beside it; a pixel size larger than the cell is drawn at the cell's size with
+// the frame unless the block sets aspectRatio. In a column a size that fixes the block's height gives the rest of the room to the blocks
+// under it, and in a row or a grid column a size that fixes the width (Q5) gives the rest to the blocks beside it; a pixel size larger than the cell is drawn at the cell's size with
 // opf/block-size-clamped. A block without `size` composes as before.
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
@@ -63,13 +64,15 @@ describe('FR-21: the key and its reading', () => {
 });
 
 describe('FR-21: composition', () => {
-	test('a 150 px round portrait in a column group: a circle 150 px across, centered, with the text right under it', () => {
+	test('a 150 px round portrait in a column group: a circle 150 px across at the start edge of the text right under it', () => {
 		const composed = compose({ title: 'Our team lead', blocks: [{ composition: { mode: 'column' }, blocks: [portrait({ size: { widthPx: 150 } }), bio] }, { text: 'A second block beside the person.' }] });
 		const picture = item(composed, 'slides.0.blocks.0.blocks.0.image'), text = item(composed, 'slides.0.blocks.0.blocks.1.text');
 		const group = composed.groups.find((entry) => entry.path === 'slides.0.blocks.0');
 		near(picture.image.box.width, 150, 'width');
 		near(picture.image.box.height, 150, 'height');
-		near(picture.image.box.x + 75, group.contentBox.x + group.contentBox.width / 2, 'centered');
+		// Q3: stacked with start-aligned text, it takes that text's left edge, not the middle of the group.
+		near(picture.image.box.x, text.box.x, 'left edge of the text');
+		near(picture.image.box.x, group.contentBox.x, 'left edge of the group');
 		assert.equal(picture.image.shape.preset, 'ellipse');
 		// The column measured the portrait at its height: the text starts one gap under it, not under an equal share of the group.
 		assert.ok(text.box.y < picture.image.box.y + 150 + 40, `text at ${text.box.y}, portrait bottom ${picture.image.box.y + 150}`);
@@ -83,11 +86,11 @@ describe('FR-21: composition', () => {
 		near(picture.image.box.width, 150, 'frame');
 		assert.ok(text.box.width > 900, `text width ${text.box.width}`);
 	});
-	test('a shape block at 0.6 of its cell width', () => {
+	test('a shape block at 0.6 of its cell width, at the start edge of the text under it', () => {
 		const composed = compose({ title: 'Steps', blocks: [{ composition: { mode: 'column' }, blocks: [{ shape: 'rightArrow', size: { width: 0.6 }, text: 'Step three' }, { text: 'The third step ships the plan.' }] }, { text: 'Beside' }] });
 		const group = composed.groups.find((entry) => entry.path === 'slides.0.blocks.0'), arrow = item(composed, 'slides.0.blocks.0.blocks.0.shape');
 		near(arrow.shape.box.width, 0.6 * group.contentBox.width, 'width');
-		near(arrow.shape.box.x + arrow.shape.box.width / 2, group.contentBox.x + group.contentBox.width / 2, 'centered');
+		near(arrow.shape.box.x, group.contentBox.x, 'start edge');
 		// rightArrow's natural proportions are 2:1, so its height follows its width.
 		near(arrow.shape.box.height, arrow.shape.box.width / 2, 'height');
 		assert.equal(arrow.text?.lines?.length > 0 || arrow.text?.richLines?.length > 0, true);
@@ -214,6 +217,116 @@ describe('FR-21: composition', () => {
 	test('an empty size draws the block as if it had none', () => {
 		const slide = (extra) => ({ title: 'Steps', blocks: [{ shape: 'chevron', text: 'Plan', ...extra }, { text: 'Then build.' }] });
 		assert.deepEqual(compose(slide({ size: {} })).items, compose(slide({})).items);
+	});
+});
+
+describe('FR-21 (Q5): a pixel width narrows its track in every row and grid column', () => {
+	const beacon = { shape: 'roundRect', size: { widthPx: 200 }, text: 'Open' };
+	const tide = { text: 'High water reaches the north quay twice a day; the crew moves the boats an hour before it.' };
+	const boxOf = (entry) => entry.image?.box ?? entry.shape?.box ?? entry.box;
+	test('a row (mode row) of a 200 px shape beside text: the shape claims 200 px and the text takes the rest', () => {
+		const composed = compose({ title: 'Harbor', composition: { mode: 'row' }, blocks: [beacon, tide] });
+		const shape = boxOf(item(composed, 'slides.0.blocks.0.shape')), text = item(composed, 'slides.0.blocks.1.text').box, body = composed.contentBox;
+		near(shape.width, 200, 'shape width');
+		near(shape.x, body.x, 'the shape starts the row', 1);
+		near(text.x + text.width, body.x + body.width, 'the text reaches the end of the row', 1);
+		const between = text.x - (shape.x + shape.width);
+		assert.ok(between > 0 && between < 60, `one gap between them: ${between}`);
+		assert.ok(text.width > body.width - 200 - 60, `the text takes the rest: ${text.width}`);
+	});
+	test('right to left, the narrowed shape is the first cell from the right', () => {
+		const composed = composeSlide({ title: 'Harbor', composition: { mode: 'row' }, blocks: [beacon, tide] }, { width: 1280, height: 720, direction: 'rtl' });
+		const shape = boxOf(item(composed, 'slides.0.blocks.0.shape')), body = composed.contentBox;
+		near(shape.x + shape.width, body.x + body.width, 'right edge', 1);
+	});
+	test('a 2-column grid whose first column holds 300 px pictures: that column is 300 px wide and the text column takes the rest', () => {
+		const picture = (alt) => ({ image: { src: png, alt }, aspectRatio: 1.5, size: { widthPx: 300 } });
+		const composed = compose({ title: 'Harbor', composition: { mode: 'grid', columns: 2 }, blocks: [picture('The north quay at low water'), tide, picture('The boat shed in the rain'), { text: 'The shed holds four boats over the winter.' }] });
+		const body = composed.contentBox;
+		for (const [image, text] of [[0, 1], [2, 3]]) {
+			const frame = item(composed, `slides.0.blocks.${image}.image`), words = item(composed, `slides.0.blocks.${text}.text`).box;
+			near(frame.box.width, 300, `picture ${image}: its cell`);
+			near(frame.box.x, body.x, `picture ${image}: at the start`, 1);
+			assert.ok(words.width > body.width - 300 - 60, `text ${text} takes the rest: ${words.width}`);
+		}
+		assert.equal(composed.flows.find((flow) => flow.path === 'slides.0').columns[0].size, item(composed, 'slides.0.blocks.0.image').box.width);
+	});
+	// A 3:2 picture file, so a picture shown whole fills its 3:2 frame and its caption is as wide as the frame.
+	const wide = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAIAAAASFvFNAAAAEElEQVR4nGOIqpgGQQxwFgBTDAhxh1IBrwAAAABJRU5ErkJggg==';
+	const harbor = (extra = {}, composition = {}) => {
+		const picture = (alt) => ({ image: { src: wide, alt }, aspectRatio: 1.5, size: { widthPx: 300 }, ...extra });
+		return compose({ title: 'Harbor', composition: { mode: 'grid', columns: 2, ...composition }, blocks: [picture('The north quay'), tide, picture('The boat shed'), { text: 'The shed holds four boats.' }, picture('The slipway'), { text: 'The slip opens in April.' }] });
+	};
+	const columnsOf = (composed) => composed.flows.find((flow) => flow.path === 'slides.0').columns;
+	test('a picture its row holds lower than it asks for: the column is the width it is drawn at, with no air beside it', () => {
+		// widthPx 300 at 3:2 needs 200 px of height; three rows of a 2-column grid give it about 156, so it is drawn about 233 wide.
+		for (const [name, composed] of [['plain', harbor()], ['short caption', harbor({ caption: 'Low water' })]]) {
+			const body = composed.contentBox, columns = columnsOf(composed);
+			for (const index of [0, 2, 4]) {
+				const frame = item(composed, `slides.0.blocks.${index}.image`).box, words = item(composed, `slides.0.blocks.${index + 1}.text`).box;
+				assert.ok(frame.width < 290, `${name} ${index}: held by the row's height (${frame.width})`);
+				near(frame.width / frame.height, 1.5, `${name} ${index}: its proportions`, 0.02);
+				near(columns[0].size, frame.width, `${name} ${index}: the column is the drawn width`, 1);
+				near(frame.x, body.x, `${name} ${index}: at the start`, 1);
+				near(words.x + words.width, body.x + body.width, `${name} ${index}: the text takes the rest`, 1);
+			}
+		}
+	});
+	// The lead's rule (0.38): a caption is content that needs width. The column narrows only while every caption still fits its band at
+	// its size; the same grid with authored weights (which narrow nothing) is the layout before narrowing.
+	const captionOf = (composed, index) => item(composed, `slides.0.blocks.${index}.image`).caption;
+	test('a caption that fits before narrowing keeps fitting: the column narrows only as far as the caption allows', () => {
+		// Two lines under a 233 px picture; at the drawn width it would wrap to three, more than its band.
+		const caption = { caption: 'The north quay at low water seen from the' };
+		const composed = harbor(caption), before = harbor(caption, { weights: [1, 1] });
+		const column = columnsOf(composed)[0].size, frame = item(composed, 'slides.0.blocks.0.image').box, label = captionOf(composed, 0);
+		assert.ok(column < columnsOf(before)[0].size - 100, `the column still narrows (${column})`);
+		assert.ok(column > frame.width + 50, `but no further than the caption allows (${column} beside a ${frame.width} px picture)`);
+		assert.equal(label.overflow, false, 'the caption fits its band');
+		assert.equal(label.fontSize, captionOf(before, 0).fontSize, 'at the size it had before narrowing');
+		assert.ok(label.box.y + label.fit.lines.length * label.fontSize * 1.22 <= item(composed, 'slides.0.blocks.2.image').box.y, 'above the next row\'s picture');
+		assert.equal(composed.diagnostics.filter((entry) => entry.code === 'text-overflow').length, 0, 'and nothing reports an overflow');
+		// A caption that fits at the drawn width narrows the column all the way (the picture's own width).
+		const short = harbor({ caption: 'The north quay at low water' });
+		near(columnsOf(short)[0].size, item(short, 'slides.0.blocks.0.image').box.width, 'a two-line caption at the drawn width', 1);
+	});
+	test('a caption that does not fit even before narrowing: the column keeps its cells, and the caption is set as without narrowing', () => {
+		const caption = { caption: 'The north quay at low water, seen from the harbor office on a gray morning' };
+		const composed = harbor(caption), before = harbor(caption, { weights: [1, 1] });
+		assert.deepEqual(columnsOf(composed).map((entry) => Math.round(entry.size)), columnsOf(before).map((entry) => Math.round(entry.size)), 'the columns stay equal');
+		for (const index of [0, 2, 4]) {
+			const label = captionOf(composed, index), reference = captionOf(before, index);
+			assert.equal(label.fontSize, reference.fontSize, `${index}: the caption keeps its size`);
+			assert.deepEqual(label.fit.lines, reference.fit.lines, `${index}: and its lines`);
+			assert.deepEqual(item(composed, `slides.0.blocks.${index}.image`).box, item(before, `slides.0.blocks.${index}.image`).box, `${index}: the picture stays where it was`);
+		}
+	});
+	test('a grid of 300 px pictures with no caption still narrows to 300', () => {
+		const picture = (alt) => ({ image: { src: wide, alt }, aspectRatio: 1.5, size: { widthPx: 300 } });
+		const composed = compose({ title: 'Harbor', composition: { mode: 'grid', columns: 2 }, blocks: [picture('The north quay'), tide, picture('The boat shed'), { text: 'The shed holds four boats.' }] });
+		near(columnsOf(composed)[0].size, 300, 'the picture column');
+		near(item(composed, 'slides.0.blocks.0.image').box.width, 300, 'the picture');
+	});
+	test("a layout record's own regions and a slide's named grid cells keep their cells (0.38)", () => {
+		const picture = { image: { src: png, alt: 'The north quay at low water' }, size: { widthPx: 300 } };
+		const layout = { name: 'Two columns', direction: 'column', regions: [{ name: 'title' }, { direction: 'row', regions: [{ name: 'media', accepts: ['image', 'shape'], max: 1 }, { name: 'body', accepts: ['text'], max: 1 }] }] };
+		const presentation = { name: 'Regions', language: 'en-US', catalogs: { custom: { layouts: { cols: layout } } }, slides: [{ title: 'Harbor', layout: 'cols', blocks: [picture, tide] }] };
+		const regions = composeSlide(presentation.slides[0], { presentation, slideIndex: 0, layout, width: 1280, height: 720 });
+		const media = regions.regions.find((region) => region.name === 'media').box, body = regions.regions.find((region) => region.name === 'body').box;
+		near(media.width, body.width, 'the two regions stay equal', 1);
+		near(item(regions, 'slides.0.blocks.1.text').box.width, body.width, 'the text keeps its region', 1);
+		assert.ok(item(regions, 'slides.0.blocks.0.image').box.width <= 300.6, 'the picture is drawn at its size inside its region');
+		const cells = compose({ title: 'Harbor', blocks: [{ ...picture, region: 'start' }, { ...tide, region: 'center+end' }] });
+		const frame = item(cells, 'slides.0.blocks.0.image').box, words = item(cells, 'slides.0.blocks.1.text').box, content = cells.contentBox;
+		assert.ok(words.x - content.x > 300 + 60, `the text keeps the center and end cells, not the picture's spare width (${words.x - content.x})`);
+		near(frame.width, 300, 'the picture is drawn at its size in its cell', 1);
+	});
+	test('a column that also holds text keeps its width, and authored weights win', () => {
+		const picture = { image: { src: png, alt: 'The north quay at low water' }, size: { widthPx: 300 } };
+		const mixed = compose({ title: 'Harbor', composition: { mode: 'grid', columns: 2 }, blocks: [picture, tide, tide, tide] });
+		near(item(mixed, 'slides.0.blocks.1.text').box.width, item(mixed, 'slides.0.blocks.2.text').box.width, 'equal columns', 1);
+		const weighted = compose({ title: 'Harbor', composition: { mode: 'row', weights: [1, 1] }, blocks: [beacon, tide] });
+		assert.ok(item(weighted, 'slides.0.blocks.1.text').box.width < weighted.contentBox.width * 0.55, 'the weights keep the text to its half');
 	});
 });
 

@@ -55,9 +55,11 @@ const design = (value, depth) => fields(value, {
   titleAlignment: side, contentAlignment: side, title: (value, at) => fields(value, {align: side}, at),
   header: zones, footer: zones, background,
 }, depth);
+// OPF 0.38 (cleanup B, B7 and B8): a cell's padding and borders name the logical sides start and end; a 0.33 record has left and right.
+const sides = (value, depth) => fields(value, {}, depth, key => key === 'left' ? 'start' : key === 'right' ? 'end' : key);
 const cell = (value, depth) => Array.isArray(value) ? rich(value, depth) : fields(value, {
   value: rich,
-  style: (style, at) => fields(style, {align: side}, at),
+  style: (style, at) => fields(style, {align: side, padding: sides, borders: sides}, at),
 }, depth);
 const table = (value, depth) => fields(value, {
   columns: (columns, at) => list(columns, cell, at),

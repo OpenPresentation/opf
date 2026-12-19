@@ -22,7 +22,7 @@ const paths = src => [
   ['organization.logo', {organization: {id: 'acme', name: 'Acme', role: 'primary', logo: src}, design: {background: light}, slides: [{title: 'Cover', layout: 'cover'}]}, 'placeholder'],
   ['design.footer.start.image', {design: {footer: {start: {image: src}}}, slides: [{title: 'Footer', text: 'Body'}]}, 'placeholder'],
   ['organization.logo.icon', {organization: {id: 'acme', name: 'Acme', logo: {full: 'logo.png', icon: src}}, design: {footer: {start: {image: 'var:organization.logo.icon'}}}, slides: [{title: 'Footer', text: 'Body'}]}, 'placeholder'],
-  ['organization.logo', {organization: {id: 'acme', name: 'Acme', logo: src}, design: {listBullet: 'image', background: light}, slides: [{title: 'List', items: ['Alpha', 'Beta']}]}, 'character bullets'],
+  ['organization.logo', {organization: {id: 'acme', name: 'Acme', logo: src}, design: {list: { bullet: 'image' }, background: light}, slides: [{title: 'List', items: ['Alpha', 'Beta']}]}, 'character bullets'],
 ];
 
 const network = globalThis.fetch;

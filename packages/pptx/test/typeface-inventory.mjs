@@ -93,15 +93,19 @@ const chartFamily = new Map();
 for (const chart of charts) {
   const xml = text(entries, chart);
   assert.equal(XMLValidator.validate(xml), true, chart);
-  assert.doesNotMatch(xml, /Arial|\+mn-|\+mj-/, `${chart} names no default or theme font`);
-  // Every text property element names the chart font in latin, ea and cs.
+  assert.doesNotMatch(xml, /Arial|\+mj-/, `${chart} names no default or heading font`);
+  // Every text property element names the chart font in latin, ea and cs: the family itself, or (where it is the theme's body family of
+  // the chart's slide) the theme's body slots, which the inventory resolves to that family.
+  const resolved = new Map(result.inventory.typefaces.filter(entry => entry.part === chart && entry.resolved).map(entry => [entry.typeface, entry.resolved]));
   const properties = [...xml.matchAll(/<a:(defRPr|rPr)\b[^>]*?(?:\/>|>([\s\S]*?)<\/a:\1>)/g)];
   assert.ok(properties.length > 0, chart);
   const families = new Set();
   for (const [node, , body = ''] of properties) {
     const slots = [...body.matchAll(/<a:(latin|ea|cs) typeface="([^"]*)"\/>/g)];
     assert.deepEqual(slots.map(slot => slot[1]), ['latin', 'ea', 'cs'], node);
-    for (const slot of slots) families.add(slot[2]);
+    const latin = slots[0][2];
+    for (const [, slot, face] of slots.slice(1)) assert.equal(face, latin === '+mn-lt' ? `+mn-${slot}` : latin, node);
+    families.add(latin === '+mn-lt' ? resolved.get('+mn-lt') : latin);
   }
   assert.equal(families.size, 1, chart);
   chartFamily.set(chart, [...families][0]);

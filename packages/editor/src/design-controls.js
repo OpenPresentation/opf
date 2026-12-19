@@ -665,7 +665,7 @@ export function createDesignControls(container, options = {}) {
     const focusX = numberField("bg-focus-x", "Focus X", { min: 0, max: 1, step: 0.05, help: "0 left to 1 right" });
     const focusY = numberField("bg-focus-y", "Focus Y", { min: 0, max: 1, step: 0.05, help: "0 top to 1 bottom" });
     const overlay = overlayFields("bg-overlay", "Overlay");
-    // LH-02: without an overlay, core draws an automatic scrim behind text on the picture; `overlay: false` turns it off.
+    // LH-02: without an overlay, core draws an automatic scrim behind text on the picture; `overlay: "none"` turns it off.
     const scrimOff = checkField("bg-scrim-off", "No automatic scrim", { help: "Without an overlay, a scrim keeps text on the picture readable. Check to show the picture as it is." });
     // LH-158: where a cover's or section's heading group goes on the picture; Automatic lets core pick the calmest place it measured.
     const textPlacement = selectField("bg-text-placement", "Text placement", { empty: "Automatic", help: "Where a cover's or section's title sits on the picture" });
@@ -692,7 +692,7 @@ export function createDesignControls(container, options = {}) {
         ...(x !== "" || y !== "" ? { focus: { x: x === "" ? 0.5 : Number(x), y: y === "" ? 0.5 : Number(y) } } : {}),
         ...(opacityValue() === undefined ? {} : { opacity: opacityValue() }),
         ...(recolorValue() ? { recolor: recolorValue() } : {}),
-        ...(overlay.value() ? { overlay: overlay.value() } : scrimOff.input.checked ? { overlay: false } : {}),
+        ...(overlay.value() ? { overlay: overlay.value() } : scrimOff.input.checked ? { overlay: "none" } : {}),
         ...(textPlacement.select.value ? { textPlacement: textPlacement.select.value } : {}),
       };
     };
@@ -763,8 +763,8 @@ export function createDesignControls(container, options = {}) {
       bgAlt.set(current.type === "image" ? (current.alt ?? "") : "");
       focusX.set(current.type === "image" && current.focus ? String(current.focus.x) : "");
       focusY.set(current.type === "image" && current.focus ? String(current.focus.y) : "");
-      overlay.set(current.type === "image" && current.overlay ? current.overlay : undefined);
-      scrimOff.set(current.type === "image" && current.overlay === false);
+      overlay.set(current.type === "image" && current.overlay && current.overlay !== "none" ? current.overlay : undefined);
+      scrimOff.set(current.type === "image" && current.overlay === "none");
       textPlacement.set(current.type === "image" ? (current.textPlacement ?? "") : "");
       const recolor = current.type === "image" ? current.recolor : undefined;
       bgRecolor.set(recolor === "grayscale" ? "grayscale" : recolor && typeof recolor === "object" ? "duotone" : "");
@@ -821,7 +821,7 @@ export function createDesignControls(container, options = {}) {
     // Hiding is for a slide that would otherwise show the deck's furniture; at the deck, clear the zones instead.
     const hide = checkField("hf-hide", "Hide it", {
       help: "Hide the presentation's on this slide",
-      onChange: (checked) => run(() => switchDimension(editor, "headers-footers", { [which()]: checked ? false : null }, scoped()), checked ? `${titleCase(which())} hidden on this slide.` : `${titleCase(which())} shown again.`),
+      onChange: (checked) => run(() => switchDimension(editor, "headers-footers", { [which()]: checked ? "none" : null }, scoped()), checked ? `${titleCase(which())} hidden on this slide.` : `${titleCase(which())} shown again.`),
     });
     const edit = (fields, done) => run(() => setHeaderFooterZone(editor, which(), zone(), fields, scoped()), done);
     const where = () => `${titleCase(which())} ${zone()}`;
@@ -881,19 +881,27 @@ export function createDesignControls(container, options = {}) {
     insertLogoButton.dataset.action = "insert-logo";
     insertLogoButton.title = "Uses the organization's logo as this zone's image";
     const logo = { wrap: h("fieldset", { class: "opf-dc-fieldset", "data-role": "hf-logo" }, h("legend", {}, "Logo"), logoShape.wrap, logoOrganization.wrap, h("div", { class: "opf-dc-actions" }, insertLogoButton)) };
+    // The zone's `date` from the three date controls: the current date or a fixed one, with its pattern when it has one.
+    const dateWith = (now, fixed, format) => (now ? (format ? { format } : true) : fixed ? (format ? { value: fixed, format } : fixed) : false);
     const dateNow = checkField("hf-date-now", "Today's date", {
       help: "The host supplies the date when it renders or exports",
-      onChange: (checked) => edit({ date: checked }, `${where()} date ${checked ? "shown" : "removed"}.`),
+      onChange: (checked) => edit({ date: checked ? dateWith(true, "", dateFormat.input.value.trim()) : false }, `${where()} date ${checked ? "shown" : "removed"}.`),
     });
     const dateFixed = textField("hf-date-fixed", "Fixed date", {
       placeholder: "2026-10-01",
       help: "YYYY-MM-DD, or text",
-      onCommit: (value) => edit({ date: value.trim() }, `${where()} date changed.`),
+      onCommit: (value) => edit({ date: dateWith(false, value.trim(), dateFormat.input.value.trim()) }, `${where()} date changed.`),
     });
     const dateFormat = textField("hf-date-format", "Date format", {
       placeholder: "MMMM d, yyyy",
       help: `Tokens: ${DATE_FORMAT_TOKENS.join(", ")}. 'Quoted' text is literal.`,
-      onCommit: (value) => edit({ dateFormat: value.trim() }, `${where()} date format changed.`),
+      onCommit: (value) => {
+        const date = readHeaderFooterZone(editor.presentation, which(), zone(), scoped()).date;
+        const fixed = typeof date === "string" ? date : typeof date?.value === "string" ? date.value : "";
+        const now = date === true || (date !== null && typeof date === "object" && date.value === undefined);
+        // A pattern formats a date, so it waits for one.
+        if (now || fixed) edit({ date: dateWith(now, fixed, value.trim()) }, `${where()} date format changed.`);
+      },
     });
     const socials = checkField("hf-socials", "Social profiles", { onChange: (checked) => edit({ socials: checked }, `${where()} social profiles ${checked ? "shown" : "removed"}.`) });
     let shownContext;
@@ -930,9 +938,11 @@ export function createDesignControls(container, options = {}) {
         logoOrganization.set(shown.organization ?? "");
       }
 
-      dateNow.set(fields.date === true);
-      dateFixed.set(typeof fields.date === "string" ? fields.date : "");
-      dateFormat.set(typeof fields.dateFormat === "string" ? fields.dateFormat : "");
+      const date = fields.date;
+      const dateObject = date !== null && typeof date === "object" ? date : {};
+      dateNow.set(date === true || (date !== null && typeof date === "object" && date.value === undefined));
+      dateFixed.set(typeof date === "string" ? date : typeof dateObject.value === "string" ? dateObject.value : "");
+      dateFormat.set(typeof dateObject.format === "string" ? dateObject.format : "");
       socials.set(fields.socials === true);
       insertValue.set("");
       for (const control of controls) for (const input of control.wrap.querySelectorAll("input,select,textarea,button")) input.disabled = state.hidden;
@@ -1030,10 +1040,10 @@ export function createDesignControls(container, options = {}) {
       const organization = choiceOrganizationPick.select.value;
       const shape = choiceShapePick.select.value || undefined;
       let value;
-      if (organization === "none") value = false;
+      if (organization === "none") value = "none";
       else if (organization === "" && shape === undefined) value = null;
       else value = logoReference({ ...(organization !== "" && organization !== "primary" ? { organization } : {}), ...(shape ? { shape } : {}) });
-      run(() => setDesignOption(editor, "logo", value, scoped()), value === null ? "Logo set to the primary organization's." : value === false ? "No logo is drawn." : `Logo set to ${value}.`);
+      run(() => setDesignOption(editor, "logo", value, scoped()), value === null ? "Logo set to the primary organization's." : value === "none" ? "No logo is drawn." : `Logo set to ${value}.`);
     };
     const syncLogoChoice = () => {
       const choice = readLogoChoice(editor.presentation, scoped());
@@ -1055,7 +1065,7 @@ export function createDesignControls(container, options = {}) {
     const bullet = selectField("list-bullet", "List bullets", {
       empty: "Default (character)",
       help: "Picture bullets need a logo",
-      onChange: (value) => run(() => setDesignOption(editor, "listBullet", value === "" ? null : value, scoped()), value === "image" ? "Picture bullets on." : value === "none" ? "No bullets." : "Character bullets."),
+      onChange: (value) => run(() => setDesignOption(editor, "list.bullet", value === "" ? null : value, scoped()), value === "image" ? "Picture bullets on." : value === "none" ? "No bullets." : "Character bullets."),
     });
     bullet.setOptions([
       { value: "character", label: "Character" },
@@ -1093,7 +1103,7 @@ export function createDesignControls(container, options = {}) {
       onCommit: (value) => run(() => setDesignOption(editor, "watermark", { opacity: value === null ? 0.1 : value }, scoped()), "Watermark opacity changed."),
     });
     const watermarkOff = checkField("watermark-off", "Hide inherited watermark", {
-      onChange: (checked) => run(() => setDesignOption(editor, "watermark", checked ? false : null, scoped()), checked ? "Watermark hidden." : "Watermark restored."),
+      onChange: (checked) => run(() => setDesignOption(editor, "watermark", checked ? "none" : null, scoped()), checked ? "Watermark hidden." : "Watermark restored."),
     });
     body.append(organizationLogoGroup, logoChoiceGroup, bullet.wrap, accent.wrap, watermarkSource.wrap, watermarkText.wrap, watermarkOpacity.wrap, watermarkOff.wrap);
     const warningList = h("ul", { class: "opf-dc-warnings", "aria-label": "Logo warnings" });
@@ -1101,7 +1111,7 @@ export function createDesignControls(container, options = {}) {
     syncs.push(() => {
       syncOrganizationLogo();
       syncLogoChoice();
-      const bulletOption = getDesignOption(editor.presentation, "listBullet", scoped());
+      const bulletOption = getDesignOption(editor.presentation, "list.bullet", scoped());
       // FR-12: the object form is a styled character bullet; choosing another value here replaces it.
       bullet.set(bulletOption.value !== null && typeof bulletOption.value === "object" ? "character" : (bulletOption.value ?? ""), sourceNote(bulletOption.scope, bulletOption.value !== undefined));
       const accentOption = getDesignOption(editor.presentation, "accentFont", scoped());
@@ -1114,9 +1124,9 @@ export function createDesignControls(container, options = {}) {
       watermarkSource.set(typeof mark === "string" ? mark : mark && typeof mark === "object" ? stringOf(mark) : "", sourceNote(watermark.scope, mark !== undefined), target());
       watermarkOpacity.set(mark && typeof mark === "object" && typeof mark.opacity === "number" ? String(mark.opacity) : "");
       const own = scopeIndex() === undefined ? editor.presentation.design?.watermark : editor.presentation.slides?.[scopeIndex()]?.design?.watermark;
-      watermarkOff.set(own === false);
+      watermarkOff.set(own === "none");
       watermarkOff.wrap.hidden = state.scope !== "slide";
-      warningList.replaceChildren(...designWarnings(editor.presentation, getSlide()).filter((warning) => warning.path === "design.listBullet" || /^(slides\.\d+\.)?design\.logo$/.test(warning.path)).map((warning) => h("li", {}, warning.message)));
+      warningList.replaceChildren(...designWarnings(editor.presentation, getSlide()).filter((warning) => warning.path === "design.list.bullet" || /^(slides\.\d+\.)?design\.logo$/.test(warning.path)).map((warning) => h("li", {}, warning.message)));
     });
   }
 
@@ -1137,7 +1147,7 @@ export function createDesignControls(container, options = {}) {
         field.set(option.value ?? "", sourceNote(option.scope, option.value !== undefined));
       });
     };
-    // OPF 0.38: the fields of design.title, design.opener.title (the title of a slide on an opener layout: covers, sections, statements
+    // OPF 0.38: the fields of design.title, design.titleSlide.title (the title of a slide on a title slide layout: covers, sections
     // and closings) and design.subtitle. A size is "auto" or a number of points (one control each; the other shows empty).
     const sizeField = (id, label, help) => {
       const name = id.replaceAll(".", "-");
@@ -1163,11 +1173,11 @@ export function createDesignControls(container, options = {}) {
     enumField("title.align", "Title alignment", ["start", "center", "end"], {});
     enumField("title.position", "Title position", ["top", "start"], { top: "Above the body", start: "Beside the body" }, "Beside: a column of two fifths of the slide on the reading side");
     sizeField("title.fontSize", "Title size");
-    enumField("opener.title.align", "Opener title alignment", ["start", "center", "end"], {}, "Slides on an opener layout (covers, sections, statements, closings); unset, the title alignment");
-    sizeField("opener.title.fontSize", "Opener title size", "Slides on an opener layout (covers, sections, statements, closings); unset, the opener's own size");
+    enumField("titleSlide.title.align", "Title slide title alignment", ["start", "center", "end"], {}, "Slides on a title slide layout (covers, sections, closings); unset, the title alignment");
+    sizeField("titleSlide.title.fontSize", "Title slide title size", "Slides on a title slide layout (covers, sections, closings); unset, the title slide's own size");
     enumField("subtitle.align", "Subtitle alignment", ["start", "center", "end"], {});
     enumField("align", "Text alignment", ["start", "center", "end"], {}, "Body text, quotes and metrics; the title follows Title alignment");
-    enumField("imageFit", "Image fit", IMAGE_FITS, { cover: "Cover (crop to fill)", contain: "Contain (whole image)", stretch: "Stretch to the frame", auto: "Auto (cover a near fit, else whole)" }, "When an image block sets no fit");
+    enumField("image.fit", "Image fit", IMAGE_FITS, { cover: "Cover (crop to fill)", contain: "Contain (whole image)", stretch: "Stretch to the frame", auto: "Auto (cover a near fit, else whole)" }, "When an image block sets no fit");
     enumField("surface", "Content surface", ["card", "none"], { card: "A card behind each block", none: "No card" }, "Blocks, groups and layout regions can set a surface of their own");
   }
 

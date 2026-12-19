@@ -1,5 +1,5 @@
 import {nativeBodyReader, joinNativeParagraphs} from './body-text-import.js';
-import {addNativeBody, nativeBodyDefaults, nativeTitleAutofit, nativeTitleEndMarks, nativeTitleWrapBox, planNativeBody} from './native-body.js';
+import {addNativeBody, nativeBodyDefaults, nativeSubtitles, nativeTitleAutofit, nativeTitleEndMarks, nativeTitleWrapBox, planNativeBody} from './native-body.js';
 import {attachNumberChipTags, autoNumScheme, deriveListNumbering, importNumberChips, restoreNumberChips, withDisplayedNumbers} from './numbered-list.js';
 import {applyNumeralShapes, stripNumeralShape} from './numeral-shapes.js';
 import {isFaceStyleSuffix, policyWeightFace, splitWeightFace, weightFace} from './font-weights.js';
@@ -31,7 +31,7 @@ import {assertReferenceExportBudget,referenceChartTypes,applyReferenceSeries,rea
 import {addSteps,addStepMarks,attachStepTags,importStepShapes,restoreStepNumbers,stepFrames} from './step-badges.js';
 import {addArrangements,attachArrangementTags,attachSmartArt,attachSmartArtFallbacks,exportPaint,importArrangementShapes,importSmartArt,importSmartArtFallbacks,restoreArrangementEntries,restoreArrangementPaint,smartArtBleed,smartArtRegionSvg,smartArtSlideSvg,writeArrangementAdjustments} from './smart-art.js';
 import {importSmartArtShapes} from './smart-art-import.js';
-import {addIcons,attachIconTags,groupShapeIcons,iconChipLevels,iconColor,importIconShapes,isShapeIconGroup,restoreIcons} from './icons.js';
+import {addIcons,attachIconTags,groupShapeIcons,iconChipLevels,iconColor,importIconShapes,isShapeIconGroup,restoreIcons,writtenIcon} from './icons.js';
 import {addBlockRules,addTagChip,addTitleRule,attachBlockRuleTags,attachTitleRuleTags,importBlockRules,importTitleRules} from './title-rule.js';
 import {attachCodeTags, attachTextTags, codeManifest, importCodeGroups, nativeShapeParagraphs, nativeTextShapes} from './code-provenance.js';
 import {attachMetricTags,metricManifest,importMetricGroups} from './metric-provenance.js';
@@ -59,12 +59,12 @@ import {joinWrappedText, rejoinDetachedSpace} from './content-topology.js';
 import {restoreEntryIds, usedIdsOf} from './entry-ids.js';
 import {applyDocumentProvenance, attachDocumentProvenance, documentProvenance, omitRecoveredVariants, recordContentTopology, recordEntryIds, recordListRuns, recordListScalars, recordOverlays, opfSlideOwnership, restoreDocumentProvenance, joinAuthors, splitAuthors, slideListRecord, storedMetadata, exportedThemeView, DEFAULT_AUTHOR, DEFAULT_TITLE, storedSlideIds} from './document-provenance.js';
 import {INVALID_XML_CHARACTER, nativeSections, writeSectionList} from './sections.js';
-import {DEFAULT_DATE_FORMAT, attachFurnitureFields, dateFormatOfField, furniturePartFields, isBareSlideNumber, lineFields, nativeDateField, nativeFieldType} from './furniture-fields.js';
+import {DEFAULT_DATE_FORMAT, attachFurnitureFields, zoneDateParts, dateFormatOfField, furniturePartFields, isBareSlideNumber, lineFields, nativeDateField, nativeFieldType} from './furniture-fields.js';
 import {attachNativePlaceholders, defaultPlaceholderGeometry, nativeDateText, nativeFurnitureParts, nativePlaceholderForPart, writeNativeMasters} from './native-furniture.js';
 import {liftMasterFurniture} from './master-furniture.js';
 import {nameLayouts} from './layout-names.js';
 import {gallery} from '@openpresentation/gallery';
-import {applyTemplateLayouts, deckTemplates, foreignLayoutReference, placeholderRegion, readLayoutTag, regularRunsStateWeight, slideTemplate, writeTemplateLayouts} from './template-layouts.js';
+import {applyTemplateLayouts, deckTemplates, foreignLayoutReference, layoutHasSubtitle, placeholderRegion, readLayoutTag, regularRunsStateWeight, slideTemplate, writeTemplateLayouts} from './template-layouts.js';
 import {importImageOrientation} from './image-import.js';
 import {extractSignals, normalizeSignalOptions, themeFactsFor} from './import-signals.js';
 import {currentTags} from './legacy-tags.js';
@@ -375,6 +375,9 @@ export async function toPptx(input, options = {}) {
   context.plainTextTags = new Map();
   context.nativeBodies = new Map();
   context.nativeTitles = new Set();
+  // FR-13 C: the subtitles bound to a Subtitle placeholder (nativeSubtitles), and per template key whether its layout declares one.
+  context.nativeSubtitles = new Set();
+  context.subtitleLayouts = new Map();
   // RR-105: a fixed-break title whose first line starts apart from the others: its paragraph margins (px), written by nativeTitleAutofit.
   context.titleMargins = new Map();
   // RR-105 (opf#1291, PowerPoint probe 4): bound titles that 0.33.0 wrote as free boxes; their end-of-paragraph marks take the body face.
@@ -792,7 +795,7 @@ export async function fromPptx(input, options = {}) {
   restoreArrangementEntries(imported, new Map(furnitureContexts.flatMap(context => [...(context.arrangementEntries ?? [])])));
   // OPF 0.35: a list drawn on native arrangement nodes comes back without the node text color the export wrote on its runs.
   restoreArrangementPaint(imported, new Map(furnitureContexts.flatMap(context => [...(context.arrangementPaint ?? [])])));
-  // opf#1431: a chart without labels keeps `dataLabels: false` only where the next export would draw default labels without it.
+  // opf#1431: a chart without labels keeps `dataLabels: "none"` only where the next export would draw default labels without it.
   settleDefaultLabels(imported, options);
   // FR-02: the ids of list items, bullets, timeline events and table rows return while their entries are still recognizable.
   restoreItemIds(imported, slideProvenance, restoredGroups, report);
@@ -1269,7 +1272,7 @@ function importSlide(entries, slidePath, slideIndex, presentationDimensions, opt
   const subtitleItem = heading('subtitle')??takeSubtitleItem(items, titleItem, dimensions, inferHeadings);
   if (subtitleItem) slide.subtitle = headingText(subtitleItem);
   // OPF 0.38: a foreign file's title placeholder (title or ctrTitle) maps back to design.title: its fields other than the size reach an
-  // opener too, so a centered ctrTitle stays centered on any layout.
+  // title slide too, so a centered ctrTitle stays centered on any layout.
   const titleStyle = !options.hasOpfTags && inferHeadings ? titleStyleOf(titleItem, options.rtlDeck) : undefined;
 
   // Heading inference keeps its existing scalar/native metrics. Only remaining
@@ -1848,7 +1851,7 @@ function applyNativeImageFits(imported,contexts,groups,options) {
     const slide=imported.slides[slideIndex];
     const resolved=resolveCoreSlideContext(imported,slideIndex,options.catalogs!==undefined?{catalogs:options.catalogs}:{}).resolved;
     // OPF 0.38: one cascade for every design key: the slide, the layout record, the deck, the theme.
-    const fit=slide.design?.imageFit??resolved.layout?.design?.imageFit??imported.design?.imageFit??resolved.theme?.design?.imageFit??'cover';
+    const fit=slide.design?.image?.fit??resolved.layout?.design?.image?.fit??imported.design?.image?.fit??resolved.theme?.design?.image?.fit??'cover';
     const restored=groups.find(group=>group.applied&&group.contentPaths?.slide===slideIndex)?.contentPaths?.paths;
     for(const index of context.inferredImageFits) {
       const path=restored?.get(index)??`blocks.${index}`;
@@ -2013,7 +2016,7 @@ function mergeOpfListShapes(items, breaks = null, report = () => {}, runs = null
     entries.sort((a, b) => a.line - b.line);
     const hasV2=entries.some(({item})=>item.v2Scalar),protectedParagraphs=new Set(),coveredLines=new Set(entries.filter(({item})=>item.v2Scalar).flatMap(({item})=>item.v2Scalar.lines??[]));
     const expectedRoles = roles?.get(path);
-    // design.listBullet: none writes no bullet at all (a:buNone): the list is unambiguous only through its recorded roles, whose
+    // design.list.bullet: none writes no bullet at all (a:buNone): the list is unambiguous only through its recorded roles, whose
     // first lines start the entries. Without that record the shapes stay as they are.
     const unbulleted = entries.every(({item}) => !item.paragraphs[0].bullet);
     // RR-105: so does an entry drawn beside an icon chip in a list whose other entries keep their bullets (LH-174, a nested icon list):
@@ -2156,7 +2159,7 @@ function chartDataEvidence(xml, referenceXml, referenceContext, codes) {
 
 // opf#1431: the classic chart types (chart-types.js chartTypeFromNative, and combo). Their export can label the marks by default (core's
 // small chart, LH-03; a stacked chart's segment values, LH-109; a pie's or doughnut's value list, LH-108), so a file without labels may
-// hold an authored `dataLabels: false`. The chartex types read their own `false` (chart-options.js chartOptionsFromChartex).
+// hold an authored `dataLabels: "none"`. The chartex types read their own `"none"` (chart-options.js chartOptionsFromChartex).
 const DEFAULT_LABEL_TYPES = new Set(['column', 'bar', 'line', 'line-with-markers', 'area', 'stacked-column', 'stacked-bar', 'stacked-area', '100pct-stacked-column', '100pct-stacked-bar', '100pct-stacked-area', 'stacked-line', 'stacked-line-with-markers', 'pie', 'doughnut', 'scatter', 'radar', 'radar-with-markers', 'filled-radar', 'combo', 'bullet']);
 // Whether any series or chart group of the plot area shows a data label (a value, category, percent or series name) that is not deleted.
 function showsNativeLabels(plotArea) {
@@ -2166,7 +2169,7 @@ function showsNativeLabels(plotArea) {
   return Object.entries(plotArea ?? {}).some(([name, groups]) => /^c:\w+Chart$/.test(name) && asArray(groups).some(group => block(group?.['c:dLbls']) || asArray(group?.['c:ser']).some(ser => block(ser?.['c:dLbls']))));
 }
 
-// opf#1431: a chart imported with a `dataLabels: false` (chartFromRelationship) keeps it only where it changes the next export: core
+// opf#1431: a chart imported with a `dataLabels: "none"` (chartFromRelationship) keeps it only where it changes the next export: core
 // composes the slide with the charts' `dataLabels` left out and with `false`, and a chart keeps `false` when its chart layer differs
 // between the two (the default value labels of a small chart, a stacked chart's segment values, a pie's value list: what the export
 // draws from the layer). A chart whose default labels would not fit composes the same either way, exports the same file, and comes back
@@ -2177,7 +2180,7 @@ function settleDefaultLabels(imported, options) {
   const chartsIn = value => {
     if (Array.isArray(value)) return value.flatMap(chartsIn);
     if (!isPlainObject(value)) return [];
-    if (value.dataLabels === false && DEFAULT_LABEL_TYPES.has(value.type) && value.data !== undefined) return [value];
+    if (value.dataLabels === 'none' && DEFAULT_LABEL_TYPES.has(value.type) && value.data !== undefined) return [value];
     return Object.values(value).flatMap(chartsIn);
   };
   for (const [index, slide] of imported.slides.entries()) {
@@ -2197,7 +2200,7 @@ function settleDefaultLabels(imported, options) {
     } catch {
       // The `false` stays: it draws what the file shows.
     }
-    for (const chart of charts) if (kept.has(chart)) chart.dataLabels = false;
+    for (const chart of charts) if (kept.has(chart)) chart.dataLabels = 'none';
   }
 }
 
@@ -2260,9 +2263,9 @@ function chartFromRelationship(entries, slidePath, relationships, relId, report,
     const unfilled = asArray(plotArea?.["c:valAx"])[0]?.["c:delete"]?.val === '1' || asArray(plotArea?.["c:valAx"])[0]?.["c:delete"]?.val === 1;
     const read = chart && Object.keys(options).length ? withoutLayerDefaults({...chart, ...options}, {unfilled}) : chart;
     // opf#1431: a chart of a type whose export can label its marks by default (a small chart's values, LH-03; a stacked chart's
-    // segment values, LH-109) that shows no label at all was exported with `dataLabels: false`, or its default labels did not fit.
+    // segment values, LH-109) that shows no label at all was exported with `dataLabels: "none"`, or its default labels did not fit.
     // It imports as `false`; settleDefaultLabels (after the whole deck is read) drops the `false` where the next export would draw no labels without it.
-    return read && !marked && !direct && read.dataLabels === undefined && DEFAULT_LABEL_TYPES.has(read.type) && !showsNativeLabels(plotArea) ? {...read, dataLabels: false} : read;
+    return read && !marked && !direct && read.dataLabels === undefined && DEFAULT_LABEL_TYPES.has(read.type) && !showsNativeLabels(plotArea) ? {...read, dataLabels: 'none'} : read;
   };
   if (xyChart) {
     const read = withOptions(scatterFromSeries(entries, relationship.path, series, budget, cachePath, {codes: valueCodes, xCode, report, type: chartNode.type}));
@@ -2926,11 +2929,17 @@ function slideTagColor(context) {
   const own = context.tagLook?.color;
   return own === undefined ? tagColor(context) : nativeColor(own, slideTagHex(context), context);
 }
-// OPF 0.38: a title's or subtitle's own color (design.title.color, design.opener.title.color on an opener, design.subtitle.color: core's
+// OPF 0.38: a title's or subtitle's own color (design.title.color, design.titleSlide.title.color on a title slide, design.subtitle.color: core's
 // SlideComposition.design.title and .subtitle), else the text color. headingHex is its literal, undefined without one.
 function headingHex(context, field) {
   const own = field === 'title' || field === 'subtitle' ? context.headingLooks?.[field]?.color : undefined;
   return own === undefined ? undefined : normalizeHex(exportColor(own, context, context.colors.text));
+}
+// FR-18: the header's or footer's own color (design.footer.color, design.header.color: core's part.color), else the muted text color.
+// A scheme slot or role the deck theme holds is written as that scheme color, as a title's is.
+function furnitureColor(part, context) {
+  if (part.color === undefined) return context.mutedColor;
+  return nativeColor(part.color, normalizeHex(exportColor(part.color, context, context.colors.mutedText)), context);
 }
 function headingColor(context, field) {
   const own = field === 'title' || field === 'subtitle' ? context.headingLooks?.[field]?.color : undefined;
@@ -3258,8 +3267,9 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     slide.addImage({...resolved, objectName: name, ...area, altText: ''});
     return true;
   };
-  // FR-12: an icon's tag carries the chips of its levels as authored (iconChipLevels) for the import.
-  const withChips = icon => { const chips = iconChipLevels(authoredSlide, slideIndex, icon.path); return chips ? {...icon, chips} : icon; };
+  // FR-12: an icon's tag carries the looks of its levels as authored (iconChipLevels) for the import, and the icon as written (OPF 0.38: its
+  // object form { name, color, size, chip }, writtenIcon).
+  const withChips = icon => { const looks = iconChipLevels(authoredSlide, slideIndex, icon.path), written = writtenIcon(authoredSlide, slideIndex, icon.path); return looks || written ? {...icon, ...(looks ? {looks} : {}), ...(written ? {written} : {})} : icon; };
   // SH-04: the back layer of the overlay, after the background, watermark and logo and before every content shape, as the preview draws it.
   await addOverlayShapes(slide, geometry, slideIndex, slideContext, context, 'back', iconPicture);
   const emphasisContext = geometry.emphasis ? emphasisExportContext(slideContext, emphasisSurface(slideContext.colorScheme, slideContext.roles)) : undefined;
@@ -3321,7 +3331,10 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     // keep is one native wrapped box (soft wrap, nativeTitleWrapBox); any other wrapped title is one box with core's lines separated by
     // line breaks (`a:br`, no wrap: fixed breaks). Plain and rich, left-to-right and right-to-left. Only a title the fixed tier cannot
     // place either keeps its per-line boxes, and says why (native-body-fallback).
-    const titleSlide = Boolean(template || context.automaticSlides[slideIndex]);
+    // FR-13 C: a cover's subtitle is the layout's Subtitle placeholder (`subTitle`) as the title is its Title placeholder, by the same
+    // three tiers and fallbacks, on a slide whose layout declares one (an opener: the cover and section layouts).
+    const subtitleSlide = item.field === 'subtitle' && Boolean(template) && layoutHasSubtitle(context.templateSlides[slideIndex], context.subtitleLayouts);
+    const titleSlide = Boolean(template || context.automaticSlides[slideIndex]) && (item.field !== 'subtitle' || subtitleSlide);
     const titleCandidate = titleSlide ? nativeTitleCandidate(item) : undefined;
     const wantsNativeTitle = titleCandidate !== undefined && !titleCandidate.reject;
     const titleFace = wantsNativeTitle ? nativeFontOptions(item.textStyle) : undefined;
@@ -3340,11 +3353,11 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     else if (titleWrap && !nativeTitlePitchHolds(item, titleStyle.fontFamily, titleCandidate.runs ? item.text.richLines[0].baseline - item.text.richLines[0].y : item.text.fontSize,
       titleCandidate.runs ? item.text.richLines[0].height : item.text.lineHeight)) softReason = 'line-pitch';
     const nativeTitle = titleWrap && !['line-placement', 'line-pitch'].includes(softReason) && {...titleWrap, candidate: titleCandidate};
-    const titleFamily = titleSlide && item.field === 'title' ? (options.safeTypeface ? options.safeTypeface(nativeFontOptions(item.textStyle).fontFace) : nativeFontOptions(item.textStyle).fontFace) : undefined;
+    const titleFamily = titleSlide && (item.field === 'title' || subtitleSlide) ? (options.safeTypeface ? options.safeTypeface(nativeFontOptions(item.textStyle).fontFace) : nativeFontOptions(item.textStyle).fontFace) : undefined;
     const fixedPlan = titleCandidate && !nativeTitle ? fixedTitlePlan(item, titleFamily) : undefined;
     const fixedTitle = fixedPlan && !fixedPlan.reject ? fixedPlan : undefined;
     if (fixedPlan?.reject) options.onDiagnostic?.({code: 'native-body-fallback', path: item.path, reason: fixedPlan.reject,
-      message: `This wrapped title cannot be one title box (${fixedPlan.reject.replaceAll('-', ' ')}${softReason && softReason !== fixedPlan.reject ? `; native wrap: ${softReason.replaceAll('-', ' ')}` : ''}); its measured lines were exported as separate text boxes, so it is not the slide's Title placeholder.`});
+      message: `This wrapped ${item.field} cannot be one ${item.field} box (${fixedPlan.reject.replaceAll('-', ' ')}${softReason && softReason !== fixedPlan.reject ? `; native wrap: ${softReason.replaceAll('-', ' ')}` : ''}); its measured lines were exported as separate text boxes, so it is not the slide's ${item.field === 'title' ? 'Title' : 'Subtitle'} placeholder.`});
     // A one-line title, plain or rich, is its one measured line; the line binds as the whole title.
     if (titleSlide && item.field === 'title' && !item.text?.overflow && (nativeTitle || fixedTitle || (item.text?.richLines ?? item.text?.lines)?.length === 1 && (typeof item.value === 'string' || item.text.richLines && !item.runs))) {
       // FR-13: a title with an author's weight writes b="0" on its unbolded runs once bound, as the Title placeholder's level style is bold.
@@ -3355,6 +3368,14 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
       // box did. A plain one-line title, bound in 0.33.0 with a faceless mark (the title style's heading face), stays as it was.
       const boundIn033 = !nativeTitle && !fixedTitle && typeof item.value === 'string' && !item.text.richLines;
       if (!boundIn033) context.titleEndMarks.add(`OPF heading ${item.path} line 0`);
+    }
+    // FR-13 C: the subtitle, bound to the Subtitle placeholder on the same terms. Its end-of-paragraph mark needs no face: the master's body
+    // style, which the placeholder follows, names the body face a free text box's mark inherits. It is written with no autofit and no space
+    // before or after a paragraph (nativeSubtitles), as a free text box draws it, not with the body style's space before.
+    if (subtitleSlide && !item.text?.overflow && (nativeTitle || fixedTitle || (item.text?.richLines ?? item.text?.lines)?.length === 1 && (typeof item.value === 'string' || item.text.richLines && !item.runs))) {
+      context.placeholderBindings.set(`OPF heading ${item.path} line 0`, {slide: slideIndex, region: 'Subtitle', object: 'subtitle',
+        ...(Array.isArray(item.value) && item.value.some(run => run && typeof run === 'object' && Number.isInteger(run.fontWeight)) ? {explicitWeight: true} : {})});
+      context.nativeSubtitles.add(`OPF heading ${item.path} line 0`);
     }
     const drawnBefore = boundRegion && {images: context.images.size, placeholders: context.imagePlaceholders.size, charts: context.chartHeadings.size, tables: context.tableHeaders.size};
     // Card text sits on a literal card fill, not the slide background: keep it literal.
@@ -3411,7 +3432,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     } else if (nativePlans.some(plan => plan.item === item)) {
       // RR-88: the first native body is the Body placeholder; every further one is an ordinary native text box at its region.
       const plan = nativePlans.find(plan => plan.item === item);
-      const body = addNativeBody(slide, plan, itemContext, options, {textBoxOptions, nativeFontOptions, exportColor, nativeColor, linkColor, langOptions, solidColorXml});
+      const body = addNativeBody(slide, plan, itemContext, options, {textBoxOptions, nativeFontOptions, eyebrowOptions, exportColor, nativeColor, linkColor, langOptions, solidColorXml});
       context.nativeBodies.set(body.objectName, body.defaults);
       if (plan === nativeBody && !plan.carded) context.placeholderBindings.set(body.objectName, {slide: slideIndex, region: nativeBody.region, object: 'body'});
     } else if(['text','title','subtitle','tag'].includes(item.field)&&(item.text?.placement||item.text?.sourceLines)&&!item.text.richLines) {
@@ -3457,7 +3478,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     } else if (["text", "title", "subtitle", "tag"].includes(item.field) && item.text?.richLines) {
       // FA-10: a TextRun[] heading draws and exports like rich body text; its lines are named and tagged as a heading (the body's are not).
       const heading = item.field !== 'text';
-      // FR-13: a plain text whose block sets lineSpacing or paragraphSpacing is one run laid out with its lines' own positions; like a
+      // FR-13: a plain text whose block sets lineHeight or paragraphSpacing is one run laid out with its lines' own positions; like a
       // run-in body its lines are tagged as plain text, so an unchanged export imports back as the authored string.
       const plain = !!item.runs || (item.field === 'text' && typeof item.value === 'string');
       addRichFitLines(slide, item.text, item.box, itemContext, {
@@ -3750,7 +3771,7 @@ function richLineRuns(line,color,native,context,path) {
 // the other measured text shapes. A reader maps lines to their list by name, not
 // by geometry, so lines of an overflowing list that fall below its box still
 // belong to it.
-// design.listBullet: image (core's item.bulletImage, the deck's icon logo) makes every entry marker a native picture bullet.
+// design.list.bullet: image (core's item.bulletImage, the deck's icon logo) makes every entry marker a native picture bullet.
 // PptxGenJS embeds the media and its relationship through one picture per slide (OPF bullet image); packaging removes
 // that picture and points each marker paragraph at the relationship with a:buBlip. An icon that cannot be embedded
 // keeps the character bullets, as the preview does.
@@ -3786,7 +3807,7 @@ async function addMeasuredList(slide,fit,context,path,bulletImage,presentation,s
     }
     const addLines=(text,box,color,native,withBullet)=>{
       text.richLines.forEach((line,index)=>{
-        // design.listBullet: none (entry.marker.none): the first line has no marker, no inset and no hanging indent (a:buNone); core
+        // design.list.bullet: none (entry.marker.none): the first line has no marker, no inset and no hanging indent (a:buNone); core
         // already moved a nested level's text box, so the paragraph carries no indent level.
         const first=withBullet&&index===0,markerless=first&&entry.marker.none===true,level=Math.min(8,entry.level),inset=first&&!markerless?entry.marker.indent*(level+1):0;
         // Right to left (RR-05): the bullet column is at the right, so the first line's box extends right to hold it and the paragraph
@@ -3809,7 +3830,7 @@ async function addMeasuredList(slide,fit,context,path,bulletImage,presentation,s
         // FR-12: a level's numbering color without a chip, as written, on the entry's first line (its a:buClr holds the resolved color).
         if(number&&number.color!==undefined&&!entry.numberChip)context.numberChipTags?.set(objectName,{v:1,path:`${path}.${entry.index}`,level:entry.level,color:number.color});
         context.nativeLatinSlots.remember(context.slideIndex,objectName,line.fragments.map(fragment=>({text:fragment.text,source:fragment.run.text,start:fragment.start,end:fragment.end,style:fragment.style,sourceRun:fragment.runIndex,marker:fragment.kind==='marker'})),path);
-        // FR-12: a marker's own color (core entry.marker.paint: design.listBullet's color, a level's numbering color, a number chip's digit color).
+        // FR-12: a marker's own color (core entry.marker.paint: design.list.bullet's color, a level's numbering color, a number chip's digit color).
         if(first&&!markerless)context.listMarkers.set(objectName,{fontFamily:bulletFontFamily(entry.marker,options),fontSize:entry.marker.fontSize*.75,color:pptxColor(context.textColor),...(entry.marker.paint?{colorXml:paintXml(entry.marker.paint,context)}:{}),picture:number?false:picture});
         const paragraph=first&&!markerless?{bullet:number?{type:'number',style:autoNumScheme(number.style,number.suffix),startAt:number.value,indent:entry.marker.indent*.75}:{characterCode:entry.marker.text.codePointAt(0).toString(16).padStart(4,'0'),indent:entry.marker.indent*.75},indentLevel:level}:{bullet:false,...(keepLevels?{indentLevel:level}:{})};
         const runs=richLineRuns(line,color,native,context,path);
@@ -3825,7 +3846,7 @@ async function addMeasuredList(slide,fit,context,path,bulletImage,presentation,s
     else addLines(entry.text,entry.textBox,context.colors.text,context.textColor,true);
     if(entry.description)addLines(entry.description,entry.descriptionBox,context.colors.mutedText,context.mutedColor,false);
   }
-  // LH-08: a list drawn as ruled rows (design.listStyle: rows): core's hairlines between its rows as native lines, LIST_RULE_WIDTH thick in
+  // LH-08: a list drawn as ruled rows (design.list.style: rows): core's hairlines between its rows as native lines, LIST_RULE_WIDTH thick in
   // the scheme's border neutral, as the preview draws them. The export draws them again from the list, so import reads them as no content.
   // DD-28: on a dark ground (the item's card, else the slide) the neutral is a tint of the text over it (core hairlineColor), as the preview.
   // LH-133: an accent rule (over a cell of a grid of questions) is LIST_ACCENT_RULE_WIDTH thick in the tag's color on its backdrop.
@@ -4037,11 +4058,10 @@ async function addShapeItem(slide, item, slideIndex, context, deck, addPicture, 
     ...(lineHeight ? {lineSpacing: Math.round(lineHeight * 100) / 100} : {}), fit: 'none'});
   deck.shapeBlocks.set(name, {...shapeBlockRecord(shape, paint, palette), ...(shape.link ? (slideLinkNumber(shape.link, context) !== undefined ? {slide: slideLinkNumber(shape.link, context)} : /^slide:/.test(shape.link) ? {} : {link: shape.link}) : {})});
   // FR-12: the shape's icon (core item.shapeIcon): its glyph shapes (or picture) right after the shape, grouped with it in the finished part
-  // (groupShapeIcons); the tag also carries the shape's iconColor and its padding as written (null: none), since the text body's insets
+  // (groupShapeIcons); the tag also carries the shape's icon and its padding as written (null: none), since the text body's insets
   // hold the room core made for the glyph, which import must not read as the author's padding.
   if (item.shapeIcon) {
-    const iconColorValue = item.payload?.iconColor;
-    await addIcons(slide, [{...withChips(item.shapeIcon), ...(iconColorValue !== undefined ? {iconColor: iconColorValue} : {}), shapePadding: item.payload?.padding ?? null}], context, deck.iconTags, addPicture);
+    await addIcons(slide, [{...withChips(item.shapeIcon), written: item.payload?.icon, shapePadding: item.payload?.padding ?? null}], context, deck.iconTags, addPicture);
     deck.shapeIconGroups.add(item.path);
   }
   return name;
@@ -4416,14 +4436,14 @@ const backgroundUnresolved = path => ({code: 'unresolved-asset', path, reason: '
 
 // design.watermark: one native picture per slide, added after the slide image
 // (and its overlay) and before all content, the preview's paint order. The
-// slide's own design.watermark replaces the deck's, and false suppresses it.
+// slide's own design.watermark replaces the deck's, and "none" suppresses it.
 // Frame, fit and opacity are written after PptxGenJS embeds the bytes.
 // LH-164: on the accent surface of a message-only slide an image watermark is drawn in the slide's text color (a duotone of one color on the
 // blip, the preview's feColorMatrix), so a mark made for the deck's plain surface still reads there.
 async function addWatermark(slide, presentation, opfSlide, slideIndex, slideContext, context, options, onSurface = false) {
   const local = opfSlide.design?.watermark !== undefined;
   const watermark = local ? opfSlide.design.watermark : presentation.design?.watermark;
-  if (watermark === undefined || watermark === null || watermark === false) return;
+  if (watermark === undefined || watermark === null || watermark === 'none') return;
   const path = local ? `slides.${slideIndex}.design.watermark` : 'design.watermark';
   // The schema requires exactly one of src and text, so there is no source-less watermark to report.
   const asset = watermark;
@@ -5301,7 +5321,7 @@ const TITLE_RUN_KEYS = new Set(['text', 'bold', 'italic', 'underline', 'striketh
 const SOFT_WRAP_SCRIPTS = /[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Common}\p{Script=Inherited}]/u;
 function nativeTitleCandidate(item) {
   const fit = item.text;
-  if (item.field !== 'title' || !fit || (fit.richLines ?? fit.lines)?.length < 2 || item.runs) return undefined;
+  if (!['title', 'subtitle'].includes(item.field) || !fit || (fit.richLines ?? fit.lines)?.length < 2 || item.runs) return undefined;
   if (fit.overflow) return {reject: 'overflow'};
   const runs = typeof item.value === 'string' ? [{text: item.value}] : Array.isArray(item.value) ? item.value.map(run => typeof run === 'string' ? {text: run} : run) : undefined;
   if (!runs?.every(run => run && typeof run.text === 'string')) return {reject: 'unsupported-text'};
@@ -5413,7 +5433,7 @@ function addNativeTitle(slide, item, context, options, deckContext, wrap) {
   const top = tops[0], height = Math.max(...bottoms) - top;
   const objectName = `OPF heading ${item.path} line 0`;
   const color = context.textColor;
-  deckContext.headingTags.set(objectName, {v: 1, group: item.path, field: 'title', line: 0, count: 1, boundary: 'end', separator: '', ...(rich ? {base: richBase(fit, item.textStyle, context.colors.text)} : {})});
+  deckContext.headingTags.set(objectName, {v: 1, group: item.path, field: item.field, line: 0, count: 1, boundary: 'end', separator: '', ...(rich ? {base: richBase(fit, item.textStyle, context.colors.text)} : {})});
   deckContext.nativeTitles.add(objectName);
   const style = item.textStyle ?? resolveTextStyle({fontFamily: context.fonts.body, fontWeight: 400, path: item.path}, options.textMeasurement);
   const align = physicalAlignment(fit.placement?.alignment ?? item.alignment ?? 'left', fit.directions?.[0]);
@@ -5539,7 +5559,7 @@ function addFixedTitle(slide, item, context, options, deckContext, plan) {
     runs.push(...lineRuns);
   }
   const hard = plan.hard.flatMap((value, index) => value ? [index + 1] : []);
-  deckContext.headingTags.set(objectName, {v: 1, group: item.path, field: 'title', line: 0, count: 1, boundary: 'end', separator: '', lineBreaks: 'paragraphs', lines: plan.paragraphs.length, hard,
+  deckContext.headingTags.set(objectName, {v: 1, group: item.path, field: item.field, line: 0, count: 1, boundary: 'end', separator: '', lineBreaks: 'paragraphs', lines: plan.paragraphs.length, hard,
     ...(plan.trailing.some(Boolean) ? {trailing: plan.trailing} : {}),
     ...(rich ? {base: richBase(fit, item.textStyle, context.colors.text)} : {})});
   deckContext.nativeTitles.add(objectName);
@@ -5646,13 +5666,13 @@ const plainObject = value => value && typeof value === 'object' && !Array.isArra
 // The footer a slide added in PowerPoint would have: the deck's, else the first slide's own.
 const deckFooter = presentation => plainObject(presentation?.design?.footer) ?? (Array.isArray(presentation?.slides) ? presentation.slides : []).map(slide => plainObject(slide?.design?.footer)).find(Boolean) ?? {};
 // The date pattern of the deck footer's date (the default when it has none or a literal one).
-const deckDateFormat = footer => Object.values(footer).map(plainObject).find(zone => zone && (zone.date === true || typeof zone.date === 'string') && typeof zone.dateFormat === 'string')?.dateFormat ?? DEFAULT_DATE_FORMAT;
+const deckDateFormat = footer => Object.values(footer).map(plainObject).find(zone => zone && zoneDateParts(zone.date).flag !== undefined && zoneDateParts(zone.date).format !== undefined)?.date.format ?? DEFAULT_DATE_FORMAT;
 function masterFooterGeometry(composeOptions, {staticNumbers, dateFormat}) {
   const presentation = composeOptions?.presentation;
   if (!presentation) return undefined;
   const base = deckFooter(presentation);
   const footer = Object.fromEntries(['start', 'center', 'end'].filter(zone => plainObject(base[zone])).map(zone => [zone, {...base[zone]}]));
-  const filled = item => item !== undefined && (item.image !== undefined || (typeof item.text === 'string' ? item.text.trim() !== '' : item.text !== undefined) || item.socials === true || item.date === true || typeof item.date === 'string');
+  const filled = item => item !== undefined && (item.image !== undefined || (typeof item.text === 'string' ? item.text.trim() !== '' : item.text !== undefined) || item.socials === true || zoneDateParts(item.date).flag !== undefined);
   // Text widths matter only beside other parts: a deck without a footer (every part alone in its zone) keeps the host's measurer,
   // and its call count, out of this.
   const measurement = Object.keys(footer).length ? composeOptions.textMeasurement : undefined;
@@ -5672,7 +5692,7 @@ function masterFooterGeometry(composeOptions, {staticNumbers, dateFormat}) {
       return [x, x + width];
     };
     const clear = ([start, end]) => drawnParts.every(other => { const [left, right] = span(other); return end <= left || start >= right; });
-    const dateFields = zone => ({...footer[zone], date: SAMPLE_DATE, dateFormat});
+    const dateFields = zone => ({...footer[zone], date: {value: SAMPLE_DATE, format: dateFormat}});
     const datePart = parts => parts.find(part => part.type === 'text' && part.field === 'date');
     let dateAt;
     for (const ph of ['dt', 'ftr', 'sldNum']) {
@@ -5739,7 +5759,7 @@ async function addFurniture(slide,presentation,source,layout,context,options,sli
   const drawn = [];
   context.furnitureParts[slideIndex] = {path: `ppt/slides/slide${slideIndex + 1}.xml`, parts: drawn};
   if(!layout){
-    if(['header','footer'].some(kind=>(source.design?.[kind]??presentation.design?.[kind])))throw new OPFPptxError('missing-furniture-layout','Header/footer export requires coordinated core furniture geometry.',{path:`slides.${slideIndex}.design`});
+    if(['header','footer'].some(kind=>{const furniture=source.design?.[kind]??presentation.design?.[kind];return furniture&&furniture!=='none'}))throw new OPFPptxError('missing-furniture-layout','Header/footer export requires coordinated core furniture geometry.',{path:`slides.${slideIndex}.design`});
     const manifest = furnitureManifest(presentation, source, {parts: []}, slideIndex, undefined, undefined, authoredFurniture(context, slideIndex));
     if (manifest) context.furnitureManifests.set(`ppt/slides/slide${slideIndex + 1}.xml`, manifest);
     return;
@@ -5778,7 +5798,7 @@ async function addFurniture(slide,presentation,source,layout,context,options,sli
         // RR-102: a date field whose words are English (United States), not the slide's language, says so in its own `lang`.
         const date=field.type==='date'?nativeDateField(field.format??DEFAULT_DATE_FORMAT,fieldLang):undefined;
         if(nativeType)fields.push({...field,nativeType,...(date&&date.lang!==fieldLang?{lang:date.lang}:{})});
-        else options.onDiagnostic?.({code:'furniture-date-fixed',path:part.path,message:`dateFormat '${field.format}' is not a PowerPoint date field format in ${fieldLang==='en-US'?'en-US':`${fieldLang} or en-US`}; the current date is exported as fixed text that PowerPoint will not update.`});
+        else options.onDiagnostic?.({code:'furniture-date-fixed',path:part.path,message:`The date format '${field.format}' is not a PowerPoint date field format in ${fieldLang==='en-US'?'en-US':`${fieldLang} or en-US`}; the current date is exported as fixed text that PowerPoint will not update.`});
       }
       const liveFields=fields.length?lineFields(part.text,fields,part.fit.sourceLines,part.fit.lines):undefined;
       for(const field of fields.filter(field => !lineFields(part.text,[field],part.fit.sourceLines,part.fit.lines).some(line => line.length))) {
@@ -5788,7 +5808,7 @@ async function addFurniture(slide,presentation,source,layout,context,options,sli
           if(marker) staticDates.set(index,marker);
         }
       }
-      addMeasuredPayloadText(slide,part.text,part.box,context,options,{path:part.path,fit:part.fit,textStyle:part.style,align:part.alignment,diagnosticsHandled:true,color:context.mutedColor,keepEmpty:true,objectName:`OPF furniture ${slideIndex} part ${index}`,furniture:{group:String(slideIndex),part:index},liveFields,links:part.links});
+      addMeasuredPayloadText(slide,part.text,part.box,context,options,{path:part.path,fit:part.fit,textStyle:part.style,align:part.alignment,diagnosticsHandled:true,color:furnitureColor(part,context),keepEmpty:true,objectName:`OPF furniture ${slideIndex} part ${index}`,furniture:{group:String(slideIndex),part:index},liveFields,links:part.links});
       entry.names.push(...part.fit.lines.map((line, number) => `OPF furniture ${slideIndex} part ${index} line ${number}`));
       if(natives.has(index)){
         const name=`OPF furniture ${slideIndex} part ${index} line 0`;
@@ -5859,10 +5879,10 @@ function addCodePayload(slide, value, layout, region, context, path, options) {
 // FA-13: the marked lines of code.highlight, their bands (runs of displayed lines) and the lit/dimmed colors, from core (the preview
 // calls the same functions); undefined when the code marks no line.
 function codeHighlight(value, layout, context) {
-  if (!value || typeof value !== 'object' || !Array.isArray(value.highlight)) return undefined;
+  if (!value || typeof value !== 'object' || !Array.isArray(value.highlight?.lines)) return undefined;
   const body = layout.parts.find(part => part.role === 'body');
   if (!body?.fit) return undefined;
-  const lines = codeHighlightLines(value.highlight, body.text).lines;
+  const lines = codeHighlightLines(value.highlight.lines, body.text).lines;
   if (!lines.length) return undefined;
   return {marked: new Set(lines), numbers: codeLineNumbers(body.fit.sourceLines), bands: codeHighlightBands(body.fit.sourceLines, lines), colors: codeHighlightColors(context.colorScheme, codePalette(context), codePanelColor(context))};
 }
@@ -7795,7 +7815,7 @@ function normalizePartBytes(path, bytes, context, renameMaps, entries, imageMeta
         const content=body.replace(/<a:pPr\b[^>]*(?:\/>|>[\s\S]*?<\/a:pPr>)/g,node=>{properties ||= node;return '';});
         return `<a:p>${properties}${content}</a:p>`;
       });
-      xml = nativeTitleEndMarks(nativeTitleAutofit(nativeBodyDefaults(xml, context.nativeBodies), context.nativeTitles, context.titleMargins), context.titleEndMarks);
+      xml = nativeSubtitles(nativeTitleEndMarks(nativeTitleAutofit(nativeBodyDefaults(xml, context.nativeBodies), context.nativeTitles, context.titleMargins), context.titleEndMarks), context.nativeSubtitles);
     }
     // theme1.xml: FF-24 colors and names above, then FF-07 fonts here; they touch disjoint elements.
     // RR-96: literal colors that are scheme colors become schemeClr (with lumMod/lumOff for the derived neutrals).

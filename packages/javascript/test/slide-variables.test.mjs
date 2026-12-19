@@ -169,7 +169,7 @@ test('validation: unknown slide paths and whole-field slide references are error
   assert.deepEqual(warningsOf(ok).filter((entry) => entry.ruleId?.startsWith('opf/variable-')), []);
   // Inherited header text: a slide without a section is warned at that slide; a slide that overrides the header is not.
   const missing = deck();
-  missing.slides = [{ title: 'No section' }, { title: 'Own header', design: { header: { start: { text: 'Fixed' } } } }, { section: 'S', title: 'Has one' }, { title: 'Direct {{slide.section}}', design: { header: false } }];
+  missing.slides = [{ title: 'No section' }, { title: 'Own header', design: { header: { start: { text: 'Fixed' } } } }, { section: 'S', title: 'Has one' }, { title: 'Direct {{slide.section}}', design: { header: 'none' } }];
   const report = check(missing, { only: ['format', 'content'] });
   assert.equal(report.valid, true);
   const warned = warningsOf(report).filter((entry) => entry.ruleId === 'opf/variable-builtin-missing');

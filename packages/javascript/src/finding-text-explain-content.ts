@@ -73,6 +73,11 @@ export const CONTENT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Welcome", text: [{ text: "مرحبا بكم", letterSpacing: 0.12 }] },
     { title: "Welcome", text: [{ text: "مرحبا بكم" }] },
   ),
+  "opf/header-footer-size-raised": ex(
+    "Set the `fontSize` of `design.footer` or `design.header` (points) at or above the readability floor: 12 points (16 reference pixels) unless the slide lowers `composition.minFontSizePx`.",
+    { design: { footer: { fontSize: 9, end: { text: "{{slide.number}}" } } }, slides: [{ title: "Status" }] },
+    { design: { footer: { fontSize: 12, end: { text: "{{slide.number}}" } } }, slides: [{ title: "Status" }] },
+  ),
   "opf/tag-size-raised": ex(
     "Set `design.tag.fontSize` (points) at or above the readability floor: 12 points (16 reference pixels) unless the slide lowers `composition.minFontSizePx`.",
     { design: { tag: { fontSize: 9 } }, slides: [{ tag: "Update", title: "Status" }] },
@@ -120,13 +125,13 @@ export const CONTENT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/code-highlight-out-of-range": ex(
     "Change the entry to a line the code has (counted from 1), or remove it.",
-    { title: "Code", code: { source: "a\nb\nc", highlight: [7] } },
-    { title: "Code", code: { source: "a\nb\nc", highlight: [3] } },
+    { title: "Code", code: { source: "a\nb\nc", highlight: { lines: [7] } } },
+    { title: "Code", code: { source: "a\nb\nc", highlight: { lines: [3] } } },
   ),
   "opf/code-highlight-range-reversed": ex(
     "Write the range with the smaller line number first, or remove it.",
-    { title: "Code", code: { source: "a\nb\nc", highlight: [[3, 1]] } },
-    { title: "Code", code: { source: "a\nb\nc", highlight: [[1, 3]] } },
+    { title: "Code", code: { source: "a\nb\nc", highlight: { lines: [[3, 1]] } } },
+    { title: "Code", code: { source: "a\nb\nc", highlight: { lines: [[1, 3]] } } },
   ),
   "opf/variable-builtin-missing": ex(
     "Add the field the built-in reads (for example `speaker.name`, `organization.tagline` or the deck's `name`), or remove the token.",

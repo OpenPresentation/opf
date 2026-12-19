@@ -126,7 +126,7 @@ describe('Watermark', () => {
     valid(watermark({ src: 'asset:w', opacity: 0.08 }));
     valid(watermark('asset:w'));
     valid(watermark({ src: 'asset:w', alt: 'Acme' }));
-    valid(watermark(false));
+    valid(watermark('none'));
     invalid(watermark({ opacity: 0.1 }));
     invalid(watermark({}));
   });

@@ -20,7 +20,7 @@ function wholeWords(geometry,svg,source){
  check([...svg.matchAll(/<text\b[^>]*data-opf-path="design\.header\.start\.text"[^>]*>([^<]*)<\/text>/g)].map(match=>match[1]),'drawn lines');
 }
 for(const measured of [false,true])for(const floor of [16,32])for(const [width,height]of [[1280,720],[720,1280]]){
- const deck={organization:{id:'opf',name:'Organization'},design:{fontScheme:'roboto',imageFit:'cover',dimensions:{widthInches:width/96,heightInches:height/96},header:{start:{image,text:'Keep both'},center:{text:'{{organization.name}}'},end:{text:'{{slide.section}}'}},footer:{start:{date:'Literal date'},end:{text:'{{slide.number}}'}}},slides:[{section:'Section',title:'Furniture',text:'Body',composition:{minFontSizePx:floor,overflow:'error'}}]};
+ const deck={organization:{id:'opf',name:'Organization'},design:{fontScheme:'roboto',image:{fit:'cover'},dimensions:{widthInches:width/96,heightInches:height/96},header:{start:{image,text:'Keep both'},center:{text:'{{organization.name}}'},end:{text:'{{slide.section}}'}},footer:{start:{date:'Literal date'},end:{text:'{{slide.number}}'}}},slides:[{section:'Section',title:'Furniture',text:'Body',composition:{minFontSizePx:floor,overflow:'error'}}]};
  const before=structuredClone(deck),config={...(measured?{fonts:prepared}:{}),trace:true},geometry=resolvePresentation(deck,config).slides[0].geometry,svg=toSvg(deck, 1,config);
  assert.deepEqual(geometry.diagnostics,[]);assert.deepEqual(deck,before);
  assert.ok(svg.includes('Visible furniture logo'));assert.ok(svg.includes('xMidYMid meet'));
@@ -30,8 +30,9 @@ for(const measured of [false,true])for(const floor of [16,32])for(const [width,h
  assert.equal((svg.match(/data-opf-furniture-field=/g)??[]).length,geometry.furniture.parts.length);
  {const [picture,label]=geometry.furniture.parts.filter(part=>part.kind==='header'&&part.zone==='start');assert.deepEqual([picture.type,label.type],['image','text'],'image, then text');assert.ok(Math.abs(label.box.x-(picture.box.x+picture.box.width+FURNITURE_GAP*Math.min(width,height)/720))<.01,'text beside the image after the furniture gap');}
  for(const match of svg.matchAll(/<text\b([^>]*)data-opf-path="design\.(header|footer)\.[^"]+"([^>]*)>/g))assert.ok(Number(/font-size="([^"]+)"/.exec(match[0])[1])>=floor);
- const disabled=structuredClone(deck);disabled.slides[0].design={header:false,footer:false};const plain=toSvg(disabled, 1,config);assert.ok(!plain.includes('data-opf-furniture-field'));
- const empty=structuredClone(deck);empty.slides[0].design={header:{},footer:{}};assert.ok(!toSvg(empty, 1,config).includes('data-opf-furniture-field'));
+ const disabled=structuredClone(deck);disabled.slides[0].design={header:'none',footer:'none'};const plain=toSvg(disabled, 1,config);assert.ok(!plain.includes('data-opf-furniture-field'));
+ // 0.38.0: a slide header or footer that names no zone keeps the deck's zones (only "none" hides them), so an empty object changes nothing.
+ const empty=structuredClone(deck);empty.slides[0].design={header:{},footer:{}};assert.equal(toSvg(empty, 1,config),svg);
  // A word wider than its share beside a wide logo either fits whole or is core's text-overflow at the part (which the
  // renderer refuses under overflow: 'error'); it is never broken across lines.
  const long=structuredClone(deck);long.design.header.start={image:{src:wideLogo,alt:'Wide logo'},text:'Confidentiality'};long.slides[0].composition.overflow='warn';
@@ -47,7 +48,7 @@ assert.ok(longWordOutcomes.includes('whole')&&longWordOutcomes.includes('overflo
 assert.throws(()=>toSvg({design:{header:{start:{date:true}}},slides:[{text:'Body',composition:{overflow:'error'}}]}, 1),{code:'layout-overflow'});
 // FF-27 / FA-31: slide-number text, fixed formatted dates and host-supplied current dates.
 {
- const deck={design:{fontScheme:'roboto',header:{center:{text:'Internal Use Only'}},footer:{start:{date:'2026-04-23',dateFormat:'MMM d, yyyy'},center:{date:true,dateFormat:'MMMM d, yyyy'},end:{text:'{{slide.number}} / {{deck.slideCount}}'}}},slides:[{title:'Title',design:{header:false,footer:false}},{title:'Two',text:'Body'},{title:'Three',text:'Body'}]};
+ const deck={design:{fontScheme:'roboto',header:{center:{text:'Internal Use Only'}},footer:{start:{date:{value:'2026-04-23',format:'MMM d, yyyy'}},center:{date:{format:'MMMM d, yyyy'}},end:{text:'{{slide.number}} / {{deck.slideCount}}'}}},slides:[{title:'Title',design:{header:'none',footer:'none'}},{title:'Two',text:'Body'},{title:'Three',text:'Body'}]};
  const before=structuredClone(deck),config={trace:true,date:'2026-09-22'},resolved=resolvePresentation(deck,config);
  assert.deepEqual(deck,before);
  assert.deepEqual(resolved.slides.map(slide=>slide.geometry.diagnostics),[[],[],[]]);

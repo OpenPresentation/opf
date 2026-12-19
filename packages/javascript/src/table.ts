@@ -39,7 +39,21 @@ const record = (value:unknown):Record<string,any> => value && typeof value==='ob
  * document's logical `align` (`start`, `end`) is the engine's `left` and `right`, which `physicalAlignment` resolves per direction.
  * FR-15: the document's `verticalAlign` (`top`, `middle`, `bottom`) is the engine's `anchor` word; any other value is none.
  */
-function cellStyle(style:Record<string,any>):TableCellStyle {
+// OPF 0.38: padding and borders are written with logical sides ({ top, bottom, start, end }); the engine reads physical ones, `start` being the
+// left edge of a left-to-right table and the right edge of a right-to-left one. A padding written as one number is the same on every side.
+const SIDES=['top','bottom'] as const;
+function physicalSides<T>(value:unknown,rtl:boolean):Partial<Record<'top'|'right'|'bottom'|'left',T>>|undefined {
+  const own=record(value);
+  const sides:Partial<Record<'top'|'right'|'bottom'|'left',T>>={};
+  for(const side of SIDES) if(own[side]!==undefined) sides[side]=own[side];
+  if(own.start!==undefined) sides[rtl?'right':'left']=own.start;
+  if(own.end!==undefined) sides[rtl?'left':'right']=own.end;
+  return sides;
+}
+function cellStyle(style:Record<string,any>,rtl=false):TableCellStyle {
+  if(typeof style.padding==='number'&&Number.isFinite(style.padding)) style={...style,padding:{top:style.padding,bottom:style.padding,start:style.padding,end:style.padding}};
+  const sided=(style.padding!==null&&typeof style.padding==='object'&&('start' in style.padding||'end' in style.padding))||(style.borders!==null&&typeof style.borders==='object'&&('start' in style.borders||'end' in style.borders));
+  if(sided) style={...style,...(style.padding!==undefined?{padding:physicalSides<number>(style.padding,rtl)}:{}),...(style.borders!==undefined?{borders:physicalSides<unknown>(style.borders,rtl)}:{})};
   const borders=style.borders,logical=style.align==='start'||style.align==='end';
   const none=borders&&typeof borders==='object'&&!Array.isArray(borders)&&Object.values(borders).includes('none');
   const anchored=style.anchor!==undefined||style.verticalAlign!==undefined,y=style.verticalAlign,anchor=y==='top'||y==='middle'||y==='bottom'?y:undefined;
@@ -71,7 +85,7 @@ export function tableRows(value:unknown,path='table'):TableRowEntry[] {
     return {...(id!==undefined?{id}:{}),cells:rowCells(row),path:`${path}.rows.${index}`,cellsPath:`${path}.rows.${index}${object?'.cells':''}`,object};
   });
 }
-export function tableGrid(value:unknown,path='table'):TableGrid {
+export function tableGrid(value:unknown,path='table',rtl=false):TableGrid {
   const table=record(value),hasHeaders=Array.isArray(table.columns)&&table.columns.length>0;
   const body=tableRows(table,path);
   const values:unknown[][]=[...(hasHeaders?[table.columns]:[]),...body.map(row=>row.cells)];
@@ -93,7 +107,7 @@ export function tableGrid(value:unknown,path='table'):TableGrid {
     if(!Number.isSafeInteger(rowSpan)||!Number.isSafeInteger(colSpan)||rowSpan<1||colSpan<1||r+rowSpan>rowCount||c+colSpan>columnCount||(hasHeaders&&r===0&&rowSpan>1)) {
       issues.push({path:cellPath,message:'Cell spans must be positive integers within the table grid and cannot cross from headers into body rows.'});continue;
     }
-    const cell:TableGridCell={input,value:styled?object.value:column?object.name:input,style:styled?cellStyle(record(object.style)):{},row:r,column:c,rowSpan,colSpan,header:hasHeaders&&r===0,path:cellPath,valuePath:styled?cellPath+'.value':column?cellPath+'.name':cellPath};
+    const cell:TableGridCell={input,value:styled?object.value:column?object.name:input,style:styled?cellStyle(record(object.style),rtl):{},row:r,column:c,rowSpan,colSpan,header:hasHeaders&&r===0,path:cellPath,valuePath:styled?cellPath+'.value':column?cellPath+'.name':cellPath};
     rows[r]!.push(cell);
     for(let y=r;y<r+rowSpan;y++) for(let x=c;x<c+colSpan;x++) {
       if(owners[y]![x])issues.push({path:cellPath,message:'Cell spans cannot overlap another spanning cell.'});

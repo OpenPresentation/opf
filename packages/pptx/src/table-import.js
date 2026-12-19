@@ -161,7 +161,7 @@ export function importTableFrames(slidePath, archive, relationships, report, dim
           .filter(([,key])=>Object.hasOwn(inherited,key)).map(([edge])=>edge),
       };
     }));
-    const grid = nativeTableGrid(rows,columnCount,headers,(cell,code,message)=>report(frameIndex,cell,code,message));
+    const grid = nativeTableGrid(rows,columnCount,headers,(cell,code,message)=>report(frameIndex,cell,code,message),rtlDeck);
     return grid.headers && grid.rows.length ? {columns:grid.rows[0], rows:grid.rows.slice(1)} : {rows:grid.rows};
   });
 }

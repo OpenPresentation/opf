@@ -68,8 +68,8 @@ export function iconTargetForSelection(presentation, selectedPath) {
 
 /**
  * The icon state of the target a path points at (a selection works, see `iconTargetForSelection`):
- * `{ target, path, icon, chip?, scalar, nested }`. `path` is the entry, the metric's own path or the group block; `icon` is the value written
- * (undefined when there is none); `scalar` is true when the entry is a bare string or run array or the metric a bare value (setting an
+ * `{ target, path, icon, chip?, size?, scalar, nested }`. `path` is the entry, the metric's own path or the group block; `icon` is the name
+ * written (undefined when there is none; OPF 0.38: the `name` of the object form { name, color, size, chip }); `scalar` is true when the entry is a bare string or run array or the metric a bare value (setting an
  * icon then makes it an object); `nested` is true for an entry below the first level, which icons never mark. Undefined when the path
  * has no icon of its own.
  */
@@ -81,9 +81,11 @@ export function readIcon(presentation, path) {
   return {
     target: found.target,
     path: found.path,
-    icon: object && typeof value.icon === "string" ? value.icon : undefined,
-    // FR-12: the target's own chip (its shape, fill, glyph color and size, or "none"), as written; the key is left out when it has none.
-    ...(object && (isObject(value.chip) || value.chip === "none") ? { chip: structuredClone(value.chip) } : {}),
+    icon: object ? iconNameOf(value.icon) : undefined,
+    // FR-12, OPF 0.38: the target's own chip (its shape, fill and glyph color, or "none") and size, from its icon as written; each key is
+    // left out when the icon has none.
+    ...(object && isObject(value.icon) && (isObject(value.icon.chip) || value.icon.chip === "none") ? { chip: structuredClone(value.icon.chip) } : {}),
+    ...(object && isObject(value.icon) && typeof value.icon.size === "number" ? { size: value.icon.size } : {}),
     scalar: !object,
     nested: found.target === "item" && object && Number(value.level) > 0,
   };
@@ -102,17 +104,25 @@ function iconPatches(presentation, found, icon) {
     return [{ op: "test", path: pointer, value: structuredClone(value) }, { op: "replace", path: pointer, value: next }];
   }
   const at = opfPathToJsonPointer([...parts, "icon"]);
-  // FR-12: an entry's or metric's chip needs its icon (the schema's dependentRequired), so it goes with it.
-  if (icon === null) return value.icon === undefined ? [] : [{ op: "remove", path: at }, ...(found.target !== "group" && value.chip !== undefined ? [{ op: "remove", path: opfPathToJsonPointer([...parts, "chip"]) }] : [])];
-  if (value.icon === icon) return [];
-  return [{ op: value.icon === undefined ? "add" : "replace", path: at, value: icon }];
+  // OPF 0.38: an icon written as { name, color, size, chip } keeps its look when its name changes. Removing an entry's or metric's icon
+  // removes its look with it; a group keeps the look it sets for the icons inside.
+  if (icon === null) {
+    if (iconNameOf(value.icon) === undefined) return [];
+    if (found.target === "group" && isObject(value.icon) && Object.keys(value.icon).some((key) => key !== "name")) return [{ op: "remove", path: opfPathToJsonPointer([...parts, "icon", "name"]) }];
+    return [{ op: "remove", path: at }];
+  }
+  if (iconNameOf(value.icon) === icon) return [];
+  return [{ op: value.icon === undefined ? "add" : "replace", path: at, value: isObject(value.icon) ? { ...structuredClone(value.icon), name: icon } : icon }];
 }
+
+/** OPF 0.38: the name an `icon` value writes: the string form, or the object form's `name`. */
+const iconNameOf = (value) => (typeof value === "string" ? value : isObject(value) && typeof value.name === "string" ? value.name : undefined);
 
 /** Whether any `icon` key in the document still names the deck icon `name`. */
 function deckIconUsed(node, name) {
   if (Array.isArray(node)) return node.some((child) => deckIconUsed(child, name));
   if (!isObject(node)) return false;
-  return Object.entries(node).some(([key, child]) => (key === "icon" && child === name) || (key !== "icons" && deckIconUsed(child, name)));
+  return Object.entries(node).some(([key, child]) => (key === "icon" && iconNameOf(child) === name) || (key !== "icons" && deckIconUsed(child, name)));
 }
 
 /** The patches that drop a deck icon nothing references any more (and the `icons` map when it empties), for the document after the others. */
@@ -205,7 +215,7 @@ function deckIconsReady(editor) {
   const catalogs = mergeCatalogs(editor.catalogs);
   return ensureIcons(editor.presentation, { catalogs }).then(() => undefined, () => undefined);
 }
-/** Remove the icon of the entry, metric or group at `path` as one undoable step (an entry's or metric's chip goes with it, FR-12). */
+/** Remove the icon of the entry, metric or group at `path` as one undoable step (an entry's or metric's chip and size go with it, FR-12). */
 export const removeIcon = (editor, path, meta = {}) => setIcon(editor, path, null, meta);
 
 /** FR-12: the chip shapes the picker offers: the default circle, a rounded square, a square and no chip (the glyph alone). */
@@ -217,21 +227,29 @@ export const ICON_CHIP_SHAPES = Object.freeze([
 ]);
 
 /**
- * FR-12: set the `chip` of the entry, metric or group at `path` (its `shape`, `fill`, `color`, `size`, or "none"; the schema's IconChip)
- * as one undoable step, or remove it with `null` or `{}`. Fields set to undefined are left out. An entry's or metric's chip draws behind its
- * icon, so one without an icon is refused; so is any change after which the document would not validate.
+ * FR-12, OPF 0.38: set the chip and size of the icon of the entry, metric or group at `path` as one undoable step: `{ shape, fill, color,
+ * size }` writes the icon's `chip` (shape "none" writes the chip "none") and its `size`; "none" sets only the chip "none"; `null` or `{}`
+ * removes both. Fields set to undefined are left out. The look lives on the icon ({ name, size, chip }), so an entry or metric without an
+ * icon is refused; so is any change after which the document would not validate.
  */
 export function prepareIconChip(presentation, path, chip) {
   const found = requireFound(presentation, path);
   if (chip !== null && chip !== "none" && !isObject(chip)) throw fail("invalid-chip", "A chip is an object of shape, fill, color and size, or \"none\"; null removes it.", { chip });
-  const written = chip === null || chip === "none" ? chip : Object.fromEntries(Object.entries(chip).filter(([, value]) => value !== undefined));
-  const next = written === "none" || (written && Object.keys(written).length) ? written : null;
-  const parts = splitOpfPath(found.path), value = getValueAtPath(presentation, parts);
-  if (next !== null && found.target !== "group" && !(isObject(value) && value.icon !== undefined)) throw fail("chip-without-icon", "A chip draws behind an icon: give the entry or metric an icon first.", { path: found.path });
-  const at = opfPathToJsonPointer([...parts, "chip"]);
-  const patches = next === null ? (!isObject(value) || value.chip === undefined ? [] : [{ op: "remove", path: at }]) : JSON.stringify(value.chip) === JSON.stringify(next) ? [] : [{ op: value.chip === undefined ? "add" : "replace", path: at, value: next }];
+  const parts = splitOpfPath(found.path), value = getValueAtPath(presentation, parts), icon = isObject(value) ? value.icon : undefined;
+  const fields = chip === null || chip === "none" ? {} : Object.fromEntries(Object.entries(chip).filter(([, field]) => field !== undefined));
+  const { size, ...chipFields } = fields;
+  const nextChip = chip === "none" || chipFields.shape === "none" ? "none" : Object.keys(chipFields).length ? chipFields : undefined;
+  const base = isObject(icon) ? structuredClone(icon) : typeof icon === "string" ? { name: icon } : {};
+  if (chip !== "none") delete base.size;
+  delete base.chip;
+  const look = { ...base, ...(size !== undefined ? { size } : {}), ...(nextChip !== undefined ? { chip: nextChip } : {}) };
+  const changesLook = size !== undefined || nextChip !== undefined;
+  if (changesLook && found.target !== "group" && iconNameOf(icon) === undefined) throw fail("chip-without-icon", "A chip draws behind an icon: give the entry or metric an icon first.", { path: found.path });
+  const next = Object.keys(look).length === 0 ? undefined : Object.keys(look).length === 1 && look.name !== undefined ? look.name : look;
+  const at = opfPathToJsonPointer([...parts, "icon"]);
+  const patches = JSON.stringify(icon) === JSON.stringify(next) ? [] : next === undefined ? [{ op: "remove", path: at }] : [{ op: icon === undefined ? "add" : "replace", path: at, value: next }];
   const candidate = patches.length ? checkedDocument(presentation, patches, checkFormat(presentation)) : presentation;
-  return describe(found, { presentation: candidate, patches, chip: next });
+  return describe(found, { presentation: candidate, patches, chip: nextChip ?? null });
 }
 
 /** FR-12: give the entry, metric or group at `path` the chip `chip` (`null` removes it) as one undoable step. */

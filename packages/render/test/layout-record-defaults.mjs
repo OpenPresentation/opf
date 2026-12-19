@@ -20,7 +20,7 @@ const DROPPED = {
   closing: START,
   comparison: { surface: 'none' },
   cover: START,
-  'cover-split': { ...START, imageFit: 'cover' },
+  'cover-split': { ...START, image: { fit: 'cover' } },
   dashboard: { surface: 'none' },
   faq: { surface: 'none' },
   'list-beside': START,
@@ -28,7 +28,7 @@ const DROPPED = {
   numbers: START,
   process: { surface: 'none' },
   section: START,
-  'section-picture': { ...START, imageFit: 'cover' },
+  'section-picture': { ...START, image: { fit: 'cover' } },
   statement: START,
 };
 

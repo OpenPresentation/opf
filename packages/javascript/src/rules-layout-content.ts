@@ -19,7 +19,7 @@ const pointAnchorRule = ruleInfo('opf/shape-anchor-missing');
 // layout); geometry adds these during an enabled layout audit but must not trigger one, so they are not in the check's also list.
 const IGNORED_KEY_RULES = { 'anchor-ignored': ruleInfo('opf/anchor-ignored'), 'distribute-ignored': ruleInfo('opf/distribute-ignored'), 'tracks-ignored': ruleInfo('opf/tracks-ignored') } as const;
 const IGNORED_KEY_HELP = {
-	'anchor-ignored': "Remove the anchor, or give the block a cell of its own: side to side only a picture or shape of fixed proportions moves (text, a list, a table, a chart and a group keep the whole width; text's alignment lines up its lines), up and down a block that takes the whole height of its cell (a chart) has no room to move, a shape whose box fills its cell does not move (give it a size or an aspectRatio, or place its text with verticalAlign), and in a layout region with several blocks the region's anchor places them.",
+	'anchor-ignored': "Remove the anchor, or give the block a cell of its own (an anchor in the direction a container's distribute places its blocks is overridden by distribute: remove one of the two): side to side only a picture or shape of fixed proportions moves (text, a list, a table, a chart and a group keep the whole width; text's alignment lines up its lines), up and down a block that takes the whole height of its cell (a chart) has no room to move, a shape whose box fills its cell does not move (give it a size or an aspectRatio, or place its text with verticalAlign), in a layout region with several blocks the region's anchor places them, and stretch fills only a block that can fill its space (remove a picture's or shape's size, or place it with start, center or end).",
 	'distribute-ignored': "Give the column's blocks room (fewer or shorter blocks, no chart, video or covering picture in the column), or remove distribute.",
 	'tracks-ignored': 'Set mode row on the container and give each group two or more blocks, or remove tracks.',
 } as const;
@@ -98,7 +98,7 @@ const layoutRules: ValidationRule[] = [
 						context.report(blockSizeClampedRule, { path, slide, message: diagnostic.message, help: 'Lower the size (or write it as a fraction of the cell, up to 1), or give the block a larger cell: fewer blocks beside it, a larger share in `composition.weights`, a larger region.' });
 					// A reference label that meets another label, a data line or a mark on both sides at both ends of its line: drawn as asked, and reported as what it is.
 					else if (diagnostic.code === 'chart-label-collision')
-						context.report(chartLabelCollisionRule, { path, slide, message: diagnostic.message, help: "Put the label at the other end of its line (labelPosition 'start' or 'end'), shorten it, or give the chart more room. Its text and value are kept." });
+						context.report(chartLabelCollisionRule, { path, slide, message: diagnostic.message, help: "Put the label at the other end of its line (label.position 'start' or 'end'), shorten it, or give the chart more room. Its text and value are kept." });
 					// FR-07: band labels listed in the legend because they do not fit inside their bands: a composition diagnostic, not a finding.
 					else if (diagnostic.code === 'chart-band-labels-in-legend') continue;
 					// FR-14: a block's own surface in a layout region of surface emphasis, which only composition knows (the format rule

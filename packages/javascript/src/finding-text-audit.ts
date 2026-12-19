@@ -80,7 +80,7 @@ const textOnImage: RuleText = (finding) => {
   if (scrim !== undefined)
     return {
       message: `Text sits on this picture, so a scrim at ${num(scrim * 100)}% is drawn behind it to keep it readable${needed !== undefined ? ` at ${num(needed)}:1` : ""}.`,
-      next: `nothing is needed; to choose your own scrim, set the background's ${code("overlay")}, or ${code("overlay: false")} to show the picture without one.`,
+      next: `nothing is needed; to choose your own scrim, set the background's ${code("overlay")}, or ${code('overlay: "none"')} to show the picture without one.`,
     };
   return {
     message: `Contrast over this picture can't be measured${ratio !== undefined && needed !== undefined ? `: against the lightest or darkest possible pixels it is as low as ${num(ratio, 1)}:1, and ${num(needed)}:1 is needed` : ""}.`,
@@ -527,9 +527,9 @@ const variableOverflow: RuleText = (finding) => {
   return { message: `Variable ${code(id)} has ${items} items, over its ${code("maxItems")} of ${maxItems}.`, next: `give it ${maxItems} items or fewer, or raise ${code("maxItems")}.` };
 };
 
-// OPF 0.38: a slide's own design.opener on a slide that is no opener.
-const openerStyleIgnored: RuleText = (finding) => ({
-  message: `The title${onSlide(finding)} takes ${code("design.title")}: ${code("design.opener")} styles only an opener (a slide whose layout record says ${code("opener: true")}, such as a cover, section, statement or closing).`,
+// OPF 0.38: a slide's own design.titleSlide on a slide that is no title slide.
+const titleSlideStyleIgnored: RuleText = (finding) => ({
+  message: `The title${onSlide(finding)} takes ${code("design.title")}: ${code("design.titleSlide")} styles only a title slide (a slide whose layout record says ${code('"type": "title"')} or ${code('"type": "section"')}, such as a cover, a section or a closing).`,
   next: `move its keys into ${code("design.title")} and ${code("design.subtitle")} to style this slide, or remove it.`,
 });
 
@@ -709,6 +709,11 @@ const runWeightBold: RuleText = (finding) => {
 const textOptionIgnored: RuleText = (finding) => ({
   message: keep(cap(finding.message)),
   next: /design.tag/.test(finding.message) ? "add a tag to the slide, or remove its `design.tag`." : /no text/.test(finding.message) ? "give the shape text, or remove those keys." : "remove `letterSpacing` from this text.",
+});
+
+const headerFooterSizeRaised: RuleText = (finding) => ({
+  message: keep(cap(finding.message)),
+  next: "raise the `fontSize` of `design.header` or `design.footer` to the floor or more, or lower `composition.minFontSizePx` on the slide.",
 });
 
 const tagSizeRaised: RuleText = (finding) => ({
@@ -939,6 +944,7 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/run-weight-bold": runWeightBold,
   "opf/text-option-ignored": textOptionIgnored,
   "opf/tag-size-raised": tagSizeRaised,
+  "opf/header-footer-size-raised": headerFooterSizeRaised,
   "opf/chart-bands-order": chartBandsOrder,
   "opf/chart-bands-unsupported": chartBandsUnsupported,
   "opf/metric-gauge-range": metricGaugeRange,
@@ -955,7 +961,7 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/empty-slide": emptySlide,
   "opf/language-tag": languageTag,
   "opf/text-shrunk": textShrunk,
-  "opf/opener-style-ignored": openerStyleIgnored,
+  "opf/title-slide-style-ignored": titleSlideStyleIgnored,
   "opf/design-precedence": designPrecedence,
   "opf/variable-overflow": variableOverflow,
   "opf/centered-body": centeredBody,

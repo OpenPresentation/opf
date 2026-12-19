@@ -55,8 +55,8 @@ async function exported(deck) {
 {
   const rows = [['Q1', 28, 25], ['Q2', 32, 27], ['Q3', 35, 29], ['Q4', 39, 31]];
   const deck = {design: {fontScheme: 'roboto'}, slides: [{title: 'Two', blocks: [
-    {chart: {type: 'column', data: {columns: ['Quarter', 'Current', 'Baseline'], rows}, dataLabels: false, axisTitles: {category: 'Fiscal quarter'}}},
-    {chart: {type: 'column', data: {columns: ['Quarter', 'Current', 'Baseline'], rows: rows.map(row => [row[0], row[1] - 10, row[2] - 9])}, dataLabels: false}}]}]};
+    {chart: {type: 'column', data: {columns: ['Quarter', 'Current', 'Baseline'], rows}, dataLabels: 'none', axisTitles: {category: 'Fiscal quarter'}}},
+    {chart: {type: 'column', data: {columns: ['Quarter', 'Current', 'Baseline'], rows: rows.map(row => [row[0], row[1] - 10, row[2] - 9])}, dataLabels: 'none'}}]}]};
   const {charts, imported} = await exported(deck);
   const layouts = charts.map(xml => {
     const layout = xml.match(/<c:plotArea><c:layout><c:manualLayout>([\s\S]*?)<\/c:manualLayout>/)?.[1] ?? '';

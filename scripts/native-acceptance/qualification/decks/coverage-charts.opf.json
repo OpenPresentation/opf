@@ -1086,7 +1086,7 @@
             "name": "Avery Chen"
           }
         },
-        "dataLabels": true
+        "dataLabels": "all"
       }
     },
     {
@@ -1143,8 +1143,10 @@
         "referenceLines": [
           {
             "value": 20,
-            "label": "Plan $20M",
-            "labelPosition": "start",
+            "label": {
+              "text": "Plan $20M",
+              "position": "start"
+            },
             "stroke": {
               "color": "accent2",
               "width": 2,
@@ -1154,8 +1156,10 @@
           {
             "value": 0.33,
             "axis": "secondary",
-            "label": "Target 33%",
-            "labelPosition": "end"
+            "label": {
+              "text": "Target 33%",
+              "position": "end"
+            }
           },
           {
             "value": 15,
@@ -1195,7 +1199,7 @@
             ]
           ]
         },
-        "dataLabels": true
+        "dataLabels": "all"
       }
     },
     {
@@ -1388,7 +1392,7 @@
             "Seats"
           ]
         },
-        "dataLabels": false,
+        "dataLabels": "none",
         "legend": "none"
       }
     },
@@ -2185,6 +2189,48 @@
           }
         }
       ]
+    },
+    {
+      "id": "data-labels-highlighted",
+      "title": "Labels on the highlighted marks only",
+      "chart": {
+        "type": "scatter",
+        "data": {
+          "columns": [
+            "Idea",
+            "Effort",
+            "Impact"
+          ],
+          "rows": [
+            [
+              "Search",
+              2,
+              8
+            ],
+            [
+              "Export",
+              5,
+              6
+            ],
+            [
+              "Alerts",
+              1,
+              4
+            ],
+            [
+              "Sharing",
+              7,
+              9
+            ]
+          ]
+        },
+        "highlight": {
+          "categories": [
+            "Sharing"
+          ]
+        },
+        "dataLabels": "highlighted"
+      }
     }
   ]
 }

@@ -131,7 +131,7 @@ describe('the precompiled schema engine', () => {
 		// relationship charts, #1715's error bars and stack offsets, #1718's stock and sunburst, #1720's diagram.highlight, #1721's diagram
 		// families), took the chunk to 1,193,140 bytes with the chip schema (IconChip, NumberChip, the shape's icon and iconColor and their
 		// checks). The title keys (#1690), merged with origin/main a1969ceeb (FR-12 #1626 and LH-200 #1668 on top of that), add the style
-		// objects design.title, design.subtitle, design.opener and design.tag (TitleStyle, OpenerTitleStyle, SubtitleStyle, TitleRule,
+		// objects design.title, design.subtitle, design.titleSlide and design.tag (TitleStyle, TitleSlideTitleStyle, SubtitleStyle, TitleRule,
 		// TagStyle with its chip) at the deck, theme, record and slide levels, and take it to 1,273,657 bytes, so the bound is that size plus
 		// 3%, rounded up to 1,000 bytes. FR-14's card style (2026-12-18, vetoable) adds design.card (CardStyle, SurfaceRadius, SurfaceRadiusRule,
 		// SurfaceShadow, the surface's radius) at the deck, theme, record and slide levels and takes the chunk to 1,318,321 bytes, so the bound

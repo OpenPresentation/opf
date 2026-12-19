@@ -32,7 +32,7 @@ describe("resolveSlideContext", () => {
     // in `presentation` and the layout record (FA-17), so every engine reads the same values from SlideComposition.design.
     for (const key of ["align", "titleAlignment", "surface"]) assert.equal(key in options, false, key);
     const design = composeSlide(deck.slides[0], options).design;
-    // OPF 0.38: the cover record sets no title alignment (only its design.title rule), so the deck's title.align reaches its opener; its
+    // OPF 0.38: the cover record sets no title alignment (only its design.title rule), so the deck's title.align reaches its title slide; its
     // own align "start" beats the deck's (slide, layout record, deck, theme).
     assert.deepEqual([design.align, design.title?.align, design.surface], ["start", "end", "card"]);
     assert.deepEqual([design.sources.align, design.sources['title.align'], design.sources.surface], ["layout", "deck", "deck"]);

@@ -18,10 +18,28 @@ export function historicalKeynoteVocabulary(document) {
       // FR-15: a cell's text place is verticalAlign; the sealed fingerprints hold 0.37's style.anchor, right after align.
       assert.equal(cell.style.verticalAlign, 'top');
       assert.equal('anchor' in cell.style, false);
+      // OPF 0.38 (cleanup B, B7 and B8): a cell's padding and borders name the logical sides start and end; the sealed fingerprints hold
+      // left and right, in the order the importer then wrote them (padding top, right, bottom, left; borders left, right, top, bottom).
+      for (const [key, order] of [['padding', ['top', 'right', 'bottom', 'left']], ['borders', ['left', 'right', 'top', 'bottom']]]) {
+        const sides = cell.style[key], physical = {...sides, left: sides.start, right: sides.end};
+        delete physical.start; delete physical.end;
+        assert.deepEqual(Object.keys(physical).sort(), [...order].sort());
+        cell.style[key] = Object.fromEntries(order.map(side => [side, physical[side]]));
+      }
       const { verticalAlign, ...style } = cell.style;
       cell.style = Object.fromEntries(Object.entries(style).flatMap(([key, value]) => key === 'align' ? [['align', 'left'], ['anchor', verticalAlign]] : [[key, value]]));
     }
   }
+  // OPF 0.38 (B10): a chart that shows no data labels says dataLabels "none"; the sealed fingerprints hold false.
+  let charts = 0;
+  const walk = value => {
+    if (Array.isArray(value)) return value.forEach(walk);
+    if (!value || typeof value !== 'object') return;
+    if (value.dataLabels === 'none') { value.dataLabels = false; charts++; }
+    Object.values(value).forEach(walk);
+  };
+  walk(historical.slides);
+  assert.equal(charts, 2, 'The two unlabeled charts');
   assert.equal(cells, 12, 'Only twelve known typed cell alignments and their twelve anchors change; two footer keys make twenty-six slots');
   assert.equal(JSON.stringify(document), original, 'The actual current import remains unchanged');
   return historical;

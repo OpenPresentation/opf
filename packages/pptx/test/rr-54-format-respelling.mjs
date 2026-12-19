@@ -71,8 +71,8 @@ const deck = {
     sales: {columns: ['Region', {name: 'Sales', format: '$#,##0'}, {name: 'Units', format: '#,##0 units'}], rows: [['EMEA', 4200, 120], ['APAC', 3100, 80], ['AMER', 5600, 150]]},
   },
   slides: [
-    {title: 'Formats', chart: {type: 'column', dataLabels: true, data: {columns: ['Quarter', {name: 'Revenue', format: '$#,##0.0'}, {name: 'Margin', format: '0%'}, {name: 'Units', format: '#,##0 units'}], rows: [['Q1', 12.4, 0.31, 1200], ['Q2', 18.1, 0.34, 1800], ['Q3', null, 0.29, 2400], ['Q4', 24.6, 0.4, 3100]]}}},
-    {title: 'Scatter', chart: {type: 'scatter', dataLabels: true, data: {columns: ['Point', {name: 'Weight', format: '0.0 kg'}, {name: 'Price', format: '$#,##0'}], rows: [['a', 1.5, 1200], ['b', 2.5, 1850], ['c', 3.5, 2400]]}}},
+    {title: 'Formats', chart: {type: 'column', dataLabels: 'all', data: {columns: ['Quarter', {name: 'Revenue', format: '$#,##0.0'}, {name: 'Margin', format: '0%'}, {name: 'Units', format: '#,##0 units'}], rows: [['Q1', 12.4, 0.31, 1200], ['Q2', 18.1, 0.34, 1800], ['Q3', null, 0.29, 2400], ['Q4', 24.6, 0.4, 3100]]}}},
+    {title: 'Scatter', chart: {type: 'scatter', dataLabels: 'all', data: {columns: ['Point', {name: 'Weight', format: '0.0 kg'}, {name: 'Price', format: '$#,##0'}], rows: [['a', 1.5, 1200], ['b', 2.5, 1850], ['c', 3.5, 2400]]}}},
     {title: 'Doughnut', chart: {type: 'doughnut', data: {dataset: 'sales', fields: ['Region', 'Sales']}}},
     {title: 'Mapped', chart: {type: 'line', mapping: {category: 'Region', series: ['Units', 'Sales']}, data: {dataset: 'sales'}}},
   ],

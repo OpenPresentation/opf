@@ -312,7 +312,7 @@ export function chartDataRecord(chart, datasets, {rowNumbers = false, fallback =
   return {v: 1, kind: 'chart', data: clone(chart.data), ...(chart.mapping !== undefined ? {mapping: clone(chart.mapping)} : {}), ...(object(chart.highlight) ? {highlight: clone(chart.highlight)} : {}), ...(dataset ? {dataset} : {}),
     ...(chart.type === 'bullet' ? {type: 'bullet'} : {}), ...(Array.isArray(chart.bands) ? {bands: clone(chart.bands)} : {}), ...(Array.isArray(chart.errorBars) ? {errorBars: clone(chart.errorBars)} : {}),
     // 0.38: dataLabels.marks 'highlighted' (the labels the native part holds are those of the highlighted points only).
-    ...(object(chart.dataLabels) && chart.dataLabels.marks === 'highlighted' ? {labelMarks: 'highlighted'} : {})};
+    ...(chart.dataLabels === 'highlighted' || (object(chart.dataLabels) && chart.dataLabels.marks === 'highlighted') ? {labelMarks: 'highlighted'} : {})};
 }
 
 /**
@@ -584,7 +584,7 @@ export function restoreChartData(chart, record, evidence, {datasets, datasources
     // without them keeps the ones the part now holds.
     ...(Array.isArray(record.errorBars) ? (nativeErrorBars !== undefined ? {errorBars: clone(record.errorBars)} : {}) : nativeErrorBars !== undefined ? {errorBars: nativeErrorBars} : {})};
   // 0.38: dataLabels.marks 'highlighted' comes back while the part still has labels (removed in PowerPoint, they stay removed).
-  if (record.labelMarks === 'highlighted' && restored.dataLabels !== undefined && restored.dataLabels !== false) restored.dataLabels = {...(object(restored.dataLabels) ? restored.dataLabels : {}), marks: 'highlighted'};
+  if (record.labelMarks === 'highlighted' && restored.dataLabels !== undefined && restored.dataLabels !== 'none') restored.dataLabels = {...(object(restored.dataLabels) ? restored.dataLabels : {}), marks: 'highlighted'};
   if (!validWith({chart: restored}, isDatasetRef(record.data) ? datasets : undefined, datasources)) {
     report({code: 'invalid-data-provenance', message: 'The chart data recorded at export does not form a valid chart; the chart imports the values it shows.'});
     return chart;

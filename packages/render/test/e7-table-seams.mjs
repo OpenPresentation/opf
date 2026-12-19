@@ -10,7 +10,7 @@ import {resolvePresentation} from './catalog-harness.mjs';
 const FILL = [0x1F, 0x4E, 0x79];
 const hex = `#${FILL.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
 const none = {width: 0};
-const filled = (value) => ({value, style: {fill: hex, color: '#FFFFFF', borders: {top: none, right: none, bottom: none, left: none}}});
+const filled = (value) => ({value, style: {fill: hex, color: '#FFFFFF', borders: {top: none, end: none, bottom: none, start: none}}});
 // Seven rows and an odd column count put the cell edges on fractional pixels.
 const deck = {
   slides: [{

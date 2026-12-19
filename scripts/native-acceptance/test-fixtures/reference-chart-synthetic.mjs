@@ -83,7 +83,7 @@ function syntheticCase(source) {
           index: i,
           value: ref.value,
           axis: ref.axis ?? "value",
-          labelPosition: ref.labelPosition ?? "end",
+          labelPosition: (ref.label?.position ?? ref.labelPosition) ?? "end",
           ...(chart.type === "combo" ? {axisIds: ref.axis === "secondary" ? {category:30,value:40} : {category:10,value:20}} : {}),
           binding: "synthetic-not-a-production-hash",
         });
@@ -145,7 +145,7 @@ function syntheticCase(source) {
             const label =
               ref?.label === undefined
                 ? ""
-                : `<c:dLbl><c:idx val="${ref.labelPosition === "start" ? 0 : rows.length - 1}"/><c:tx><c:rich><a:p><a:r><a:t>${esc(ref.label)}</a:t></a:r></a:p></c:rich></c:tx></c:dLbl>`;
+                : `<c:dLbl><c:idx val="${(ref.label?.position ?? ref.labelPosition) === "start" ? 0 : rows.length - 1}"/><c:tx><c:rich><a:p><a:r><a:t>${esc(ref.label?.text ?? ref.label)}</a:t></a:r></a:p></c:rich></c:tx></c:dLbl>`;
             return `<c:ser><c:idx val="${at}"/><c:order val="${at}"/><c:tx><c:strRef><c:f>${range(d.column, 1, 1)}</c:f>${cache([d.name], false)}</c:strRef></c:tx>${paint}<c:marker><c:symbol val="none"/></c:marker><c:dLbls>${label}</c:dLbls><c:cat><c:strRef><c:f>${range("A", rows.length)}</c:f>${cache(
               rows.map((r) => String(r[0])),
               false,
@@ -177,7 +177,7 @@ function syntheticCase(source) {
     for (const o of overlays) {
       shapes.push(shape(id++, o.id + " line", null, false));
       const ref = refs[o.index];
-      if (ref.label !== undefined) shapes.push(shape(id++, o.id + " label", ref.label));
+      if (ref.label !== undefined) shapes.push(shape(id++, o.id + " label", ref.label?.text ?? ref.label));
     }
     put(
       `ppt/slides/slide${num}.xml`,

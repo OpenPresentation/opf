@@ -277,9 +277,12 @@ for (const id of chartexIds) {
   } else {
     assert.deepEqual(pointFills, [], `${id}: series colour only`);
   }
-  const face = classic.match(/<a:latin typeface="([^"]+)"/)[1];
+  // The chart text names the theme's body slots (+mn-lt, +mn-ea, +mn-cs), as the classic part does, so a theme font change restyles it.
+  const [face, eaFace, csFace] = ['latin', 'ea', 'cs'].map((name) => classic.match(new RegExp(`<a:${name} typeface="([^"]+)"`))[1]);
+  assert.deepEqual([face, eaFace, csFace], ['+mn-lt', '+mn-ea', '+mn-cs'], `${id}: chart text names the theme's body slots`);
+  const fonts = `<a:latin typeface="${face}"/><a:ea typeface="${eaFace}"/><a:cs typeface="${csFace}"/>`;
   // Every text element (chart space, each axis, data labels, legend) carries the same explicit label colour, font and size (FF-62, RR-90: the preview's 15 pt on the default slide).
-  const textProperties = `<cx:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1500"><a:solidFill>${labelColor}</a:solidFill><a:latin typeface="${face}"/><a:ea typeface="${face}"/><a:cs typeface="${face}"/></a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></cx:txPr>`;
+  const textProperties = `<cx:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1500"><a:solidFill>${labelColor}</a:solidFill>${fonts}</a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></cx:txPr>`;
   // LH-56: the labels inside treemap tiles take a colour per fill and a funnel's one colour for its bars (DD-31); every other text element
   // keeps the deck's label colour.
   // LH-107: a waterfall's default labels sit outside its bars in the full text color, as the preview draws value labels.
@@ -305,7 +308,7 @@ for (const id of chartexIds) {
   for (const [, name, body] of style.matchAll(/<cs:(\w+)(?: mods="[^"]*")?>(<cs:lnRef[\s\S]*?)<\/cs:\1>/g)) {
     const text = name === 'dataLabel' || name === 'dataLabelCallout' ? dataLabelColor : labelColor;
     assert.match(body, new RegExp(`^<cs:lnRef idx="\\d+"/><cs:fillRef idx="\\d+">(?:<cs:styleClr val="auto"/>)?</cs:fillRef><cs:effectRef idx="\\d+"/><cs:fontRef idx="minor">${escapeRegExp(text)}</cs:fontRef>`), `style entry ${name}`);
-    if (body.includes('<cs:defRPr')) assert.match(body, new RegExp(`<cs:defRPr sz="\\d+" kern="1200"><a:solidFill>${escapeRegExp(text)}</a:solidFill><a:latin typeface="${face}"/><a:ea typeface="${face}"/><a:cs typeface="${face}"/></cs:defRPr>`), `style text ${name}`);
+    if (body.includes('<cs:defRPr')) assert.match(body, new RegExp(`<cs:defRPr sz="\\d+" kern="1200"><a:solidFill>${escapeRegExp(text)}</a:solidFill>${escapeRegExp(fonts)}</cs:defRPr>`), `style text ${name}`);
   }
   const colors = part('ppt/charts/colors1.xml');
   assert.equal(XMLValidator.validate(colors), true);
@@ -416,8 +419,8 @@ function repack(parts, edits) {
   const powerpointShape = repack(parts, {'ppt/slides/slide1.xml': textFallback});
   assert.deepEqual(await importedChart(powerpointShape), {type: 'treemap', data: categoryData}, 'the choice is read even with a text fallback');
   const unknown = repack(parts, {'ppt/charts/chartEx1.xml': (xml) => xml.replace('layoutId="treemap"', 'layoutId="futureLayout"')});
-  // opf#1431: the classic frame is a small column chart without labels, which reads as `dataLabels: false` (without it, the next export would label it).
-  assert.deepEqual(await importedChart(unknown), {type: 'column', data: categoryData, dataLabels: false}, 'an unknown layout falls back to the classic chart frame');
+  // opf#1431: the classic frame is a small column chart without labels, which reads as `dataLabels: 'none'` (without it, the next export would label it).
+  assert.deepEqual(await importedChart(unknown), {type: 'column', data: categoryData, dataLabels: 'none'}, 'an unknown layout falls back to the classic chart frame');
   const unknownText = repack(parts, {'ppt/charts/chartEx1.xml': (xml) => xml.replace('layoutId="treemap"', 'layoutId="futureLayout"'), 'ppt/slides/slide1.xml': textFallback});
   const slide = (await fromPptx(unknownText)).slides[0];
   const texts = JSON.stringify(slide);
