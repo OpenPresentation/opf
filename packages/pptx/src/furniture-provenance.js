@@ -90,12 +90,14 @@ function unchangedStaticDate(marker, format, ordered, paragraphs) {
 // shapes supply all words, image bytes and alt text, even after edits; a recorded format, template or logo reference is kept
 // only while the current text or picture still matches it exactly.
 export function furnitureManifest(presentation, slide, layout, slideIndex, staticDates = new Map(), natives = new Map(), authored) {
-  const definitions = {}, formats = {}, templates = {}, images = {}, styles = {};
+  const definitions = {}, formats = {}, templates = {}, images = {}, styles = {}, ownStyles = {};
   for (const kind of kinds) {
     // FR-18: a slide's header or footer draws its own zones only when it names one (or is "none"); a style-only object keeps the deck's.
     const own = slide.design?.[kind];
     const local = own === 'none' || (own !== null && typeof own === 'object' && !Array.isArray(own) && ['start', 'center', 'end'].some(zone => own[zone] !== undefined));
     const source = local ? slide.design[kind] : presentation.design?.[kind];
+    // A slide object with only text fields (or none) is drawn with the deck's zones; it is stored on its own so import gives it back.
+    if (own !== null && typeof own === 'object' && !Array.isArray(own) && !local) ownStyles[kind] = Object.fromEntries(styleFields.filter(field => own[field] !== undefined).map(field => [field, own[field]]));
     if (source === undefined) continue;
     const value = source === 'none' ? 'none' : {};
     if (value !== 'none') for (const zone of zones) if (source[zone] !== undefined) {
@@ -131,7 +133,7 @@ export function furnitureManifest(presentation, slide, layout, slideIndex, stati
   const organizations = array(presentation.organization);
   const organization = organizations.find(item => item.role === 'primary') ?? organizations[0];
   return {v: 1, role: 'slide', group: String(slideIndex), definitions, ...(Object.keys(formats).length ? {formats} : {}), ...(Object.keys(styles).length ? {styles} : {}),
-    ...(Object.keys(templates).length ? {templates} : {}), ...(Object.keys(images).length ? {images} : {}),
+    ...(Object.keys(templates).length ? {templates} : {}), ...(Object.keys(images).length ? {images} : {}), ...(Object.keys(ownStyles).length ? {ownStyles} : {}),
     ...(layout.parts.some(part => part.field === 'socials') ? {organizationId: organization?.id} : {}),
     parts: layout.parts.map((part, index) => ({kind: part.kind, zone: part.zone, field: part.field,
       type: part.type, count: part.type === 'image' ? 1 : part.fit.lines.length,
@@ -292,6 +294,11 @@ function validateManifest(manifest) {
       check(object(manifest.definitions[kind]?.value) && object(style) && Object.keys(style).length > 0 &&
         Object.entries(style).every(([field, value]) => styleFields.includes(field) && styleValue(field, value)), 'Invalid furniture style.');
   }
+  if (manifest.ownStyles !== undefined) {
+    check(object(manifest.ownStyles), 'Invalid furniture slide styles.');
+    for (const [kind, style] of Object.entries(manifest.ownStyles))
+      check(kinds.includes(kind) && object(style) && Object.entries(style).every(([field, value]) => styleFields.includes(field) && styleValue(field, value)), 'Invalid furniture slide style.');
+  }
   if (manifest.formats !== undefined) {
     check(object(manifest.formats), 'Invalid furniture formats.');
     for (const [slot, format] of Object.entries(manifest.formats)) {
@@ -417,7 +424,7 @@ function readSlide(context, entries, slideIndex, slideCount, report, taggedText,
         value[zone] = Object.fromEntries(Object.entries(definition.value[zone]).filter(([, flag]) => flag === false));
       }
       // RR-94: pristine while every tagged text shape still has the geometry and text it was exported with (a picture is not compared).
-      const candidate = {scope: definition.scope, value, text: [], pictures: [], socials: [], pristine: true};
+      const candidate = {scope: definition.scope, value, text: [], pictures: [], socials: [], pristine: true, own: manifest.ownStyles?.[kind]};
       // A logo reference with no part (the organization had no logo to draw) returns as the reference.
       for (const [slot, entry] of Object.entries(manifest.images ?? {})) {
         const [slotKind, slotZone] = slot.split('.');
@@ -597,6 +604,9 @@ export function importFurniture(contexts, entries, onDiagnostic, {sections = [],
       candidates.forEach((slide, index) => delete result.slides[index].design[kind]);
     }
   }
+  // FR-18: a slide's own header or footer that names no zone (text fields only) comes back as written over the deck's zones; where
+  // the deck's could not be restored, its text fields go over the zones the slide drew.
+  candidates.forEach((slide, index) => { for (const kind of kinds) if (slide[kind]?.own !== undefined && slide[kind].scope === 'global') result.slides[index].design[kind] = result.design[kind] !== undefined ? {...slide[kind].own} : {...result.slides[index].design[kind], ...slide[kind].own}; });
   // RR-102: Insert > Header & Footer changed the footers of a deck that had one (Apply to All of a date, a slide's footer turned on,
   // one slide's text retyped) so that no deck value is left that every inheriting slide agrees on: the footer most slides now share
   // (two or more) is the deck's footer again, and every other slide keeps its own.

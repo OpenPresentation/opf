@@ -413,7 +413,8 @@ export function comparisonInputSource(raw, gallery, release, schema) {
     value.$ref === "#/$defs/ContentPayload").map(([key]) => key)), new Set(regions),
     "Exact 48 release ContentPayload region names required");
   assert.equal(furnitureSchema?.additionalProperties, false, "Closed release HeaderFooter required");
-  assert.deepEqual(Object.keys(furnitureSchema.properties), ["start", "center", "end"]);
+  // FR-18 (0.38): the five text fields stand beside the three zones; only the zones are renamed.
+  assert.deepEqual(Object.keys(furnitureSchema.properties), ["fontSize", "fontWeight", "color", "letterSpacing", "caps", "start", "center", "end"]);
   const regionNames = new Map(regions.map(key => [key.replaceAll("start", "left").replaceAll("end", "right"), key])),
     deck = structuredClone(current.deck), changes = [];
   const pointer = (base, key) => base + "/" + key.replaceAll("~", "~0").replaceAll("/", "~1");
