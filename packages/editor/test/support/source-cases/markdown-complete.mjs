@@ -231,7 +231,7 @@ markdownCases.push(...markdownXrefs);
 
 // Snippets for the keys of a deck in the front matter (SPEC 5) and the chain as one undo step.
 markdownCases.push(
-  ['M-SNP-020', 'R-CMP-16', 'design: accepting the key in the front matter writes the three members and opens the theme list', 'md', '---\n|\n---\n\n# A\n', [T('design'), K('Tab')], { popup: { open: 1, has: ['gazette', 'night', 'studio'] }, text: '---\ndesign:\n  theme: |\n  colorScheme: \n  fontScheme: \n---\n\n# A\n' }],
+  ['M-SNP-020', 'R-CMP-16', 'design: accepting the key in the front matter writes the three members and opens the theme list', 'md', '---\n|\n---\n\n# A\n', [T('design'), K('Tab')], { popup: { open: 1, has: ['bold', 'classic', 'gazette', 'minimal', 'night', 'studio'] }, text: '---\ndesign:\n  theme: |\n  colorScheme: \n  fontScheme: \n---\n\n# A\n' }],
   ['M-SNP-021', 'R-CMP-16', 'organization: id and name are placeholders in the front matter', 'md', '---\n|\n---\n\n# A\n', [T('organ'), K('Tab'), T('acme'), K('Tab'), T('Acme')], { deck: { '/organization/id': 'acme', '/organization/name': 'Acme' } }],
   ['M-SNP-022', 'R-CMP-14', 'chain: an option key and its value are one undo step', 'md', '# A\n\n<!-- slide: | -->\n', [T('lay'), K('Tab'), K('Tab')], { undo: [1, '# A\n\n<!-- slide: lay| -->\n'] }],
   ['M-SNP-023', 'R-CMP-14', 'chain: a front matter key and its value are one undo step', 'md', '---\ndesign:\n  |\n---\n\n# A\n', [T('alig'), K('Tab'), K('Tab')], { undo: [1, '---\ndesign:\n  alig|\n---\n\n# A\n'] }],

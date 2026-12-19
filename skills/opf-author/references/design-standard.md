@@ -21,7 +21,7 @@ The short version: **name a theme, give every slide a layout, write few words, a
 9. **Data says one thing.** One chart, one highlighted series or bar, the takeaway in a sentence beside it (`chart-beside`).
 10. **Openers, dividers, statements and closings are their own slides.** A cover title of four words or fewer and a lone number draw very large; give them the room.
 
-## The three themes
+## The themes
 
 | Theme | What it draws | Use it for |
 | --- | --- | --- |
@@ -29,7 +29,9 @@ The short version: **name a theme, give every slide a layout, write few words, a
 | `night` | Charcoal slides with off-white text, a lighter panel for cover, statement, quote and closing, one citron accent; the divider is the one bright slide | Talks in a dim room, technical and product subjects, data shown on screens |
 | `gazette` | Paper-cream slides, a deep moss cover and closing, a brick divider; serif headings over a sans body | Reports, essays, annual and field reports, anything that should read like print |
 
-A deck that names no theme draws as `studio`. Themes are catalog records: check the ids with `search_catalog { kind: "themes" }` before you write one. Each theme has a showcase deck of 14 slides in the OPF repository, `examples/showcase/<theme>/<theme>.opf.json`, which names only the theme and a layout per slide; copy its shapes.
+The gallery also keeps its earlier themes `minimal` (a dark ground, Aptos), `classic` (a light ground, Tenorite) and `bold` (burnt orange, Impact headings). They were made before this standard, have no showcase deck and are not measured against it: name one when the brief asks for that look.
+
+A deck that names no theme draws as `studio`. Themes are catalog records: check the ids with `search_catalog { kind: "themes" }` before you write one. Each of the three themes in the table has a showcase deck of 14 slides in the OPF repository, `examples/showcase/<theme>/<theme>.opf.json`, which names only the theme and a layout per slide; copy its shapes.
 
 ## What a deck of N slides looks like
 
