@@ -40,23 +40,24 @@ const measure = (value: unknown, least: number, most: number, exclusive: boolean
 const colorLike = (value: unknown): boolean => typeof value === 'string' ? value.trim() !== '' : object(value) !== undefined;
 
 /**
- * A rule's value: the normalized rule, 'none', or undefined for a value the schema does not allow (absent included). The object form needs
- * its position; a measure out of the schema's range makes the whole value invalid, as the schema does.
+ * OPF 0.38 (A7): one level's rule as written, its short form expanded ('above' is { position: 'above' }): its fields, 'none', or undefined
+ * for a value the schema does not allow (absent included). The object form may leave out any field, its position too (a nearer level's
+ * color over a farther level's position); it needs one field. A measure out of the schema's range makes the whole value invalid.
  */
-export function normalizeTitleRule(value: unknown): TitleRuleSpec | 'none' | undefined {
+export function titleRuleLevel(value: unknown): Partial<TitleRuleSpec> | 'none' | undefined {
   if (value === 'none') return 'none';
   const position = positionOf(value);
   if (position) return { position };
   const entry = object(value);
-  if (!entry) return undefined;
+  if (!entry || !Object.keys(entry).length) return undefined;
+  if (Object.keys(entry).some(key => !RULE_KEYS.includes(key)) || (entry.position !== undefined && !positionOf(entry.position))) return undefined;
   const at = positionOf(entry.position);
-  if (!at || Object.keys(entry).some(key => !RULE_KEYS.includes(key))) return undefined;
   if (entry.length !== undefined && entry.length !== 'full' && !measure(entry.length, 0, RULE_BOUNDS.length, true)) return undefined;
   if (entry.width !== undefined && !measure(entry.width, 0, RULE_BOUNDS.width, true)) return undefined;
   if (entry.color !== undefined && !colorLike(entry.color)) return undefined;
   if (entry.gap !== undefined && !measure(entry.gap, 0, RULE_BOUNDS.gap, false)) return undefined;
   return {
-    position: at,
+    ...(at ? { position: at } : {}),
     ...(entry.length !== undefined ? { length: entry.length as number | 'full' } : {}),
     ...(entry.width !== undefined ? { width: entry.width as number } : {}),
     ...(entry.color !== undefined ? { color: entry.color } : {}),
@@ -64,8 +65,33 @@ export function normalizeTitleRule(value: unknown): TitleRuleSpec | 'none' | und
   };
 }
 
-/** Whether a value is a rule the schema allows ('above', 'below', 'none' or the object form). */
-export const isTitleRule = (value: unknown): boolean => normalizeTitleRule(value) !== undefined;
+/**
+ * A rule's resolved value: the normalized rule, 'none', or undefined for a value that draws nothing or the schema does not allow (absent
+ * included, and a rule without a position: no level said where it stands).
+ */
+export function normalizeTitleRule(value: unknown): TitleRuleSpec | 'none' | undefined {
+  const level = titleRuleLevel(value);
+  if (level === 'none') return 'none';
+  return level?.position ? level as TitleRuleSpec : undefined;
+}
+
+/**
+ * OPF 0.38 (A7): the rule the levels resolve to, nearest first, field by field: each field from the nearest level that sets it. 'none'
+ * switches the rule off where no nearer level has set its position: a nearer level draws one again only by setting `position`.
+ */
+export function mergeTitleRules(levels: readonly unknown[]): Partial<TitleRuleSpec> | 'none' | undefined {
+  const merged: Record<string, unknown> = {};
+  for (const value of levels) {
+    const level = titleRuleLevel(value);
+    if (level === undefined) continue;
+    if (level === 'none') return merged.position === undefined ? 'none' : merged as Partial<TitleRuleSpec>;
+    for (const [field, own] of Object.entries(level)) if (!(field in merged)) merged[field] = own;
+  }
+  return Object.keys(merged).length ? merged as Partial<TitleRuleSpec> : undefined;
+}
+
+/** Whether a value is a rule the schema allows at one level ('above', 'below', 'none' or the object form, its position optional). */
+export const isTitleRule = (value: unknown): boolean => titleRuleLevel(value) !== undefined;
 
 const BLOCK_RULE_KEYS = ['position', 'width', 'color'];
 

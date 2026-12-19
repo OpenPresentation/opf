@@ -144,7 +144,8 @@ export function slidePrecedence(document: unknown, index: number, options: Catal
     overrides.push({ slide: index, key, value, from, ...(from === "theme" ? { theme: String(themeReference) } : {}), layout: layoutId, record: recordValue, keep });
   for (const field of RESOLVED_FIELDS) {
     // A chip resolves as one value: its source and path are the chip's.
-    const chip = field.startsWith("tag.chip.") ? "tag.chip" : field, from = sources[chip], value = resolvedValue(above, field);
+    // OPF 0.38 (A7): a chip field names the level it came from; a chip resolved whole ("none") names the chip's.
+    const chip = field.startsWith("tag.chip.") && sources[field] === undefined ? "tag.chip" : field, from = sources[chip], value = resolvedValue(above, field);
     if (value === undefined || same(value, resolvedValue(now, field)) || (from !== "deck" && from !== "theme")) continue;
     // The deck key the value came from: on a title slide, design.titleSlide.title's field or design.title's (the path names it); a theme's alike.
     const style = field.split(".")[0]!;

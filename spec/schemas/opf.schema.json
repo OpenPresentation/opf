@@ -5169,15 +5169,15 @@
       "examples": [{ "fontSize": 20, "color": "textSecondary" }, { "caps": "small", "letterSpacing": 0.06 }]
     },
     "TitleRule": {
-      "description": "A short bar drawn with a title or subtitle (OPF 0.38, from FR-18): 'above' or 'below' the text, 'none' to remove a rule a farther level asks for, or the object form. The default bar is 80 by 5 reference pixels (at a 720 px short edge), half a gap from the text, at its start edge, in the tag's color (the primary, or the text color where the primary is under 4.5:1 on the slide). A rule is one value: the nearest level that sets it replaces a farther level's rule whole; its measures are not merged. PowerPoint: a line shape beside the placeholder.",
+      "description": "A short bar drawn with a title or subtitle (OPF 0.38, from FR-18): 'above' or 'below' the text, 'none' to remove a rule a farther level asks for, or the object form. The default bar is 80 by 5 reference pixels (at a 720 px short edge), half a gap from the text, at its start edge, in the tag's color (the primary, or the text color where the primary is under 4.5:1 on the slide). Each field is resolved on its own, from the nearest level that sets it (OPF 0.38: the short forms 'above' and 'below' are { position }); 'none' switches the rule off, and a nearer level draws one again only by setting `position`. A rule no level gives a position draws nothing. PowerPoint: a line shape beside the placeholder.",
       "oneOf": [
         { "type": "string", "enum": ["above", "below", "none"] },
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["position"],
+          "minProperties": 1,
           "properties": {
-            "position": { "type": "string", "enum": ["above", "below"], "description": "Before the text ('above') or after it ('below')." },
+            "position": { "type": "string", "enum": ["above", "below"], "description": "Before the text ('above') or after it ('below'). Left out, it comes from a farther level." },
             "length": {
               "oneOf": [
                 { "type": "number", "exclusiveMinimum": 0, "maximum": 1280 },

@@ -1273,7 +1273,7 @@
       "file": "core/invalid/key-design-title-rule-boolean.opf.json",
       "levels": ["reader"],
       "expect": { "valid": false, "errorAt": "/slides/0/design/title/rule" },
-      "description": "A title rule is `above`, `below`, `none` or an object with its `position`; the 0.37 region boolean is gone.",
+      "description": "A title rule is `above`, `below`, `none` or an object of its fields (merged field by field over the levels in OPF 0.38); the 0.37 region boolean is gone.",
       "basis": "opf.schema.json#/$defs/TitleRule"
     },
     {

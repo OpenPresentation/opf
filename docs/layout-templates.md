@@ -524,7 +524,7 @@ content on another layout is not a title slide. The fields:
 | `caps` | `none`, `all`, `small` | Its capitals |
 | `align` | `start`, `center`, `end` | Its horizontal alignment (with the tag over the title) |
 | `position` | `top`, `start` | `design.title` only: the heading group above the body or beside it (see below) |
-| `rule` | `above`, `below`, `none`, or `{ position, length, width, color, gap }` | A short rule above or under the heading (FR-18); one value, replaced whole by a nearer level |
+| `rule` | `above`, `below`, `none`, or `{ position, length, width, color, gap }` | A short rule above or under the heading (FR-18); merged field by field over the levels (OPF 0.38), `none` switches it off |
 
 On a title slide each level is read `titleSlide.title` first, then `title`, before the next level, so a layout record's `titleSlide.title.align`
 beats a deck's `title.align` on that layout, and a slide's own `title` beats everything for that slide. `fontSize` and `color` are the
