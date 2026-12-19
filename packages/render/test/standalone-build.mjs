@@ -1,0 +1,53 @@
+// The one-file browser build (`dist/opf-render.min.js`, scripts/build-standalone.mjs): one classic script that defines the global
+// `OPFRender`, loads with no module, no network and no code generated at run time, and draws and validates a deck.
+// It runs here in a bare V8 context where `eval` and `new Function` throw, as under a Content Security Policy without `unsafe-eval`.
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import vm from "node:vm";
+import { STANDALONE_FILE, STANDALONE_GLOBAL } from "../scripts/build-standalone.mjs";
+
+const pkg = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+const source = await readFile(new URL(`../${STANDALONE_FILE}`, import.meta.url), "utf8");
+const bytes = Buffer.byteLength(source);
+
+// A public file host serves the file from the package: it is published, and the two hosts' default-file fields name it.
+assert.ok(pkg.files.includes("dist"), "dist is published");
+assert.equal(pkg.unpkg, STANDALONE_FILE);
+assert.equal(pkg.jsdelivr, STANDALONE_FILE);
+assert.equal(pkg.exports[`./${STANDALONE_FILE.replace(/^dist\//, "")}`], `./${STANDALONE_FILE}`);
+assert.ok(source.startsWith(`/*! ${pkg.name} ${pkg.version} | MIT`), "the file opens with the package name, version and license");
+
+// A page loads it whole before the first slide draws: keep it under the ceiling, and raise the ceiling only on purpose.
+const CEILING = 4_000_000;
+assert.ok(bytes < CEILING, `${STANDALONE_FILE} is ${bytes} bytes, over the ${CEILING} byte ceiling`);
+
+// No ES module syntax at the top level and no Node built-in: it is a classic script for a <script src> tag.
+assert.ok(!/\brequire\(["']node:/.test(source), "no Node built-in is required");
+
+const context = vm.createContext({ console, TextEncoder, TextDecoder, URL, URLSearchParams, Intl, structuredClone, setTimeout, clearTimeout, queueMicrotask, atob, btoa }, { codeGeneration: { strings: false, wasm: false } });
+assert.throws(() => vm.runInContext("eval('1')", context), /Code generation from strings disallowed/, "the test context forbids eval");
+vm.runInContext(source, context, { filename: STANDALONE_FILE });
+const api = context[STANDALONE_GLOBAL];
+assert.equal(typeof api?.toSvg, "function", `the script defines ${STANDALONE_GLOBAL}.toSvg`);
+assert.equal(typeof api.resolvePresentation, "function");
+
+// It draws a slide with validation on (core's precompiled validators), and one slide's chart is a real drawing, not a placeholder.
+const deck = {
+	name: "One file",
+	slides: [
+		{ title: "Revenue grew 18% in Q3", blocks: [{ type: "text", text: "Driven by the enterprise plan." }] },
+		{ title: "By quarter", blocks: [{ type: "chart", chart: { type: "column", data: { columns: ["Quarter", "Revenue"], rows: [["Q1", 10], ["Q2", 12], ["Q3", 14]] } } }] },
+	],
+};
+context.deck = deck;
+const first = vm.runInContext(`${STANDALONE_GLOBAL}.toSvg(deck, 1)`, context);
+assert.ok(first.startsWith("<svg") && first.includes("Revenue grew 18% in Q3"), "slide 1 is an SVG that holds its title");
+const chart = vm.runInContext(`${STANDALONE_GLOBAL}.toSvg(deck, 2)`, context);
+assert.ok(chart.includes("<rect") && chart.includes("Q3"), "slide 2 draws its chart");
+
+// An invalid deck is refused by validation, not by a code-generation error.
+context.bad = { slides: [{ title: 1 }] };
+const refusal = vm.runInContext(`(() => { try { ${STANDALONE_GLOBAL}.toSvg(bad, 1); return "drawn"; } catch (error) { return String(error && error.code); } })()`, context);
+assert.equal(refusal, "invalid-opf");
+
+console.log(`${STANDALONE_FILE}: ${bytes} bytes, draws and validates with code generation off.`);
