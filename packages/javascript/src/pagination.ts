@@ -116,10 +116,10 @@ const otherSlideIds = (presentation: unknown): false | string[] => {
   if (!Array.isArray(slides)) return false;
   return slides.flatMap((slide) => (slide && typeof (slide as { id?: unknown }).id === 'string' ? [(slide as { id: string }).id] : []));
 };
-/** The deck-level fields a single slide needs to validate: the references it cites, the datasets it plots and the data sources they name. */
+/** The deck-level fields a single slide needs to validate: the references it cites, the datasets it plots, the data sources they name, and the catalogs groups its `group:id` references name (opf#1764). */
 const deckContext = (presentation: unknown): Record<string, unknown> => {
   const deck = isRecord(presentation) ? presentation : {};
-  return {...(Array.isArray(deck.references)?{references:deck.references}:{}),...(isRecord(deck.datasets)?{datasets:deck.datasets}:{}),...(isRecord(deck.datasources)?{datasources:deck.datasources}:{})};
+  return {...(isRecord(deck.catalogs)?{catalogs:deck.catalogs}:{}),...(Array.isArray(deck.references)?{references:deck.references}:{}),...(isRecord(deck.datasets)?{datasets:deck.datasets}:{}),...(isRecord(deck.datasources)?{datasources:deck.datasources}:{})};
 };
 interface Leaf {
   path: string; field: string; value: any;
