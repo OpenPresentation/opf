@@ -6,9 +6,6 @@
   "tags": [
     "Groups of items"
   ],
-  "design": {
-    "surface": "none"
-  },
   "direction": "column",
   "regions": [
     {

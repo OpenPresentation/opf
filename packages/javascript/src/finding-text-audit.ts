@@ -6,6 +6,7 @@
  * prefers the structured data and reads the sentence with an anchored expression only for what has no other home; when the sentence is not the
  * expected shape it returns core's message kept (American spelling), never a guess.
  */
+import { LEGACY_PRECEDENCE_KEYS } from "./design-precedence.js";
 import type { Finding } from "./generated/types/finding.js";
 import { type RuleText, cap, code, isRecord, } from "./finding-text-util.js";
 import {
@@ -352,11 +353,24 @@ const regionKind: RuleText = (finding) => {
 const iconDropped: RuleText = (finding) => {
   const room = /no room for its chip/.test(finding.message);
   return {
-    message: room ? "An icon is not drawn: its chip would set the slide's text smaller." : "An icon is not drawn: icons mark first-level entries of an unnumbered list, metrics and groups.",
+    message: room ? "An icon is not drawn: even its smallest chip would set the slide's text more than one step smaller." : "An icon is not drawn: icons mark first-level entries of an unnumbered list, metrics and groups.",
     next: room ? "shorten the text or give the slide more room, or remove the icon." : "move the icon to an entry, metric or group it can mark, or remove it.",
   };
 };
 
+// FR-18: a rule the slide asks for that draws nothing.
+const ruleNotDrawn: RuleText = (finding) => {
+  if (/no title/.test(finding.message)) return { message: "The slide's title rule is not drawn: the slide has no title.", next: `give the slide a title, or remove its ${code("design.title.rule")}.` };
+  if (/tag/.test(finding.message)) return { message: "The slide's title rule is not drawn: its tag stands where a rule above the title would.", next: `put the rule below the title (${code("rule: below")}), or remove the tag or the rule.` };
+  return { message: "A block's rule is not drawn: the block is not drawn on this slide.", next: `remove the block's ${code("rule")}, or keep the block on the slide.` };
+};
+
+const iconChipAdapted: RuleText = (finding) => {
+  const size = match(finding.message, /drawn (\d+(?:\.\d+)?) px, not (\d+(?:\.\d+)?) px/);
+  if (size) return { message: `An icon chip is drawn ${size[1]} px, not the ${size[2]} px it asks for: the slide has no room for it at that size.`, next: "give the block more room, or remove the chip's size to let it follow the text." };
+  if (/multicolor/.test(finding.message)) return { message: "A multicolor icon is drawn in its own colors without a chip, so its chip's shape, fill and color are not drawn.", next: "use a one-color icon to draw it on a chip, or remove the chip's shape and colors." };
+  return { message: "An icon's color is not a color of this deck, so the default color is drawn.", next: "use a scheme color (accent1 to accent6, dark1, light1) or a hex color, or remove it." };
+};
 // FR-16: a heading gap that moves nothing.
 const headingGapIgnored: RuleText = (finding) => ({
   message: /group/.test(finding.message) ? "A group's heading gap is ignored: only a slide sets its body under a heading group."
@@ -386,6 +400,15 @@ const timelinePeriodShort: RuleText = () => ({
   message: "A timeline period is too short to read: its duration gives it less room than its marker.",
   next: "give the timeline more room, or make its shortest period longer.",
 });
+
+// OPF 0.38: a diagram highlight drawn other than written.
+const diagramHighlightAdapted: RuleText = (finding) => {
+  const family = /takes no highlight/.test(finding.message);
+  return {
+    message: family ? "This kind of diagram takes no highlight, so it is drawn without one." : "The highlight names a part the diagram does not have, so that entry highlights nothing.",
+    next: family ? "remove the highlight, or draw the diagram as a flowchart, graph, sankey or venn diagram." : "name a node or set by its id or label, and a link by its two ends, or remove the entry.",
+  };
+};
 
 // SH-09: a pyramid or matrix drawn as cards or as a list (SH-18: a cycle as a list).
 const arrangementAdapted: RuleText = (finding) => {
@@ -453,6 +476,15 @@ const imageResolution: RuleText = (finding) => {
 };
 
 const textShrunk: RuleText = (finding) => {
+  // FR-19: a heading drawn under the size it requested.
+  const requested = measuredNumber(finding, "requestedPt"), drawn = measuredNumber(finding, "drawnPt");
+  if (requested !== undefined && drawn !== undefined) {
+    const what = match(finding.message, /^The (.+?) requests/)?.[1] ?? "heading";
+    return {
+      message: `The ${what}${onSlide(finding)} requests ${num(requested, 2)} pt and is drawn at ${num(drawn, 2)} pt, because the slide cannot hold it at that size.`,
+      next: "shorten the heading, request a smaller size, or give it more of the slide.",
+    };
+  }
   const size = measuredNumber(finding, "sizePx");
   const role = measuredNumber(finding, "rolePx");
   const ratio = measuredNumber(finding, "ratio");
@@ -486,6 +518,26 @@ const variableOverflow: RuleText = (finding) => {
   const maxItems = measuredNumber(finding, "maxItems");
   if (items === undefined || maxItems === undefined) return undefined;
   return { message: `Variable ${code(id)} has ${items} items, over its ${code("maxItems")} of ${maxItems}.`, next: `give it ${maxItems} items or fewer, or raise ${code("maxItems")}.` };
+};
+
+// OPF 0.38: a slide's own design.opener on a slide that is no opener.
+const openerStyleIgnored: RuleText = (finding) => ({
+  message: `The title${onSlide(finding)} takes ${code("design.title")}: ${code("design.opener")} styles only an opener (a slide whose layout record says ${code("opener: true")}, such as a cover, section, statement or closing).`,
+  next: `move its keys into ${code("design.title")} and ${code("design.subtitle")} to style this slide, or remove it.`,
+});
+
+// OPF 0.38: a deck's or theme's design value that layout records now override, or a slide the 0.37 keep step cannot decide.
+const designPrecedence: RuleText = (finding) => {
+  const key = measuredText(finding, "key"), slides = measuredText(finding, "slides"), layout = measuredText(finding, "layouts");
+  if (key === undefined || slides === undefined || layout === undefined) return undefined;
+  const and = (items: readonly string[]) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
+  const owner = measuredText(finding, "from") === "theme" ? "the theme's" : "the deck's", many = slides.includes(",");
+  // One finding per key and record (rules-layout-findings.ts); a 0.37 deck keeps the keys whose winner 0.38 changed with --written-for 0.37.
+  const legacy = LEGACY_PRECEDENCE_KEYS.includes(key) ? `; for a deck written for OPF 0.37, run ${code("opf fix --written-for 0.37")}` : "";
+  return {
+    message: `Layout ${code(layout)} sets its own ${code(`design.${key}`)}, so ${owner} does not reach slide${many ? "s" : ""} ${and(slides.split(", "))}.`,
+    next: `write it on ${many ? "a slide" : "the slide"} to change it there, or leave it to take the layout's value${legacy}.`,
+  };
 };
 
 const centeredBody: RuleText = (finding) => {
@@ -635,6 +687,26 @@ const chartMappingAdapted: RuleText = (finding) => ({
 const chartSeriesDropped: RuleText = (finding) => ({
   message: keep(cap(finding.message)),
   next: "use a chart type that plots every series, or one chart per series.",
+});
+
+const runWeightBold: RuleText = (finding) => {
+  const parts = match(finding.message, /^This run sets fontWeight (\d+) and bold (true|false)/);
+  if (!parts) return undefined;
+  const weight = Number(parts[1]);
+  return {
+    message: `This run sets ${code(`fontWeight: ${weight}`)} and ${code(`bold: ${parts[2]}`)}, which say two weights; the fontWeight wins.`,
+    next: `remove ${code("bold")}, or set the ${code("fontWeight")} you want (${code("bold: true")} is weight 700).`,
+  };
+};
+
+const textOptionIgnored: RuleText = (finding) => ({
+  message: keep(cap(finding.message)),
+  next: /design.tag/.test(finding.message) ? "add a tag to the slide, or remove its `design.tag`." : /no text/.test(finding.message) ? "give the shape text, or remove those keys." : "remove `letterSpacing` from this text.",
+});
+
+const tagSizeRaised: RuleText = (finding) => ({
+  message: keep(cap(finding.message)),
+  next: "raise `design.tag.fontSize` to the floor or more, or lower `composition.minFontSizePx` on the slide.",
 });
 
 const embedCredentials: RuleText = (finding) => {
@@ -829,8 +901,11 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/region-kind": regionKind,
   "opf/region-full": regionFull,
   "opf/icon-dropped": iconDropped,
+  "opf/rule-not-drawn": ruleNotDrawn,
+  "opf/icon-chip-adapted": iconChipAdapted,
   "opf/heading-gap-ignored": headingGapIgnored,
   "opf/arrangement-adapted": arrangementAdapted,
+  "opf/diagram-highlight-adapted": diagramHighlightAdapted,
   "opf/chart-label-collision": chartLabelCollision,
   "opf/shape-off-slide": shapeOffSlide,
   "opf/block-size-clamped": blockSizeClamped,
@@ -854,6 +929,9 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/table-color-scale-range": tableColorScaleRange,
   "opf/chart-series-dropped": chartSeriesDropped,
   "opf/embed-credentials": embedCredentials,
+  "opf/run-weight-bold": runWeightBold,
+  "opf/text-option-ignored": textOptionIgnored,
+  "opf/tag-size-raised": tagSizeRaised,
   "opf/chart-bands-order": chartBandsOrder,
   "opf/chart-bands-unsupported": chartBandsUnsupported,
   "opf/metric-gauge-range": metricGaugeRange,
@@ -870,6 +948,8 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/empty-slide": emptySlide,
   "opf/language-tag": languageTag,
   "opf/text-shrunk": textShrunk,
+  "opf/opener-style-ignored": openerStyleIgnored,
+  "opf/design-precedence": designPrecedence,
   "opf/variable-overflow": variableOverflow,
   "opf/centered-body": centeredBody,
   "opf/tight-spacing": tightSpacing,

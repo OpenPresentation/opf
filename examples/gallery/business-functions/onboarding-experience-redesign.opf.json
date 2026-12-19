@@ -360,7 +360,9 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
+            "title": {
+              "rule": "above"
+            },
             "align": "start",
             "variant": "brand"
           },
@@ -368,8 +370,9 @@
           "regions": [
             {
               "name": "title",
-              "anchor": "bottom",
-              "rule": true
+              "anchor": {
+                "y": "bottom"
+              }
             },
             {
               "name": "media",
@@ -385,7 +388,8 @@
           "description": "Open a presentation with its subject and a short introduction. Add a picture when it helps establish the context.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
-          }
+          },
+          "opener": true
         },
         "metrics": {
           "name": "Metrics",
@@ -408,7 +412,9 @@
                 "group"
               ],
               "flow": "grid",
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             },
             {
               "name": "aside",
@@ -461,7 +467,9 @@
                   ],
                   "role": "supporting",
                   "flow": "column",
-                  "anchor": "middle"
+                  "anchor": {
+                    "y": "middle"
+                  }
                 }
               ]
             }
@@ -478,7 +486,9 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
+            "title": {
+              "rule": "above"
+            },
             "align": "start",
             "variant": "accent1"
           },
@@ -487,14 +497,16 @@
             {
               "name": "title",
               "size": 1,
-              "anchor": "bottom",
-              "rule": true
+              "anchor": {
+                "y": "bottom"
+              }
             }
           ],
           "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
-          }
+          },
+          "opener": true
         },
         "pillars": {
           "name": "Pillars",
@@ -507,7 +519,9 @@
             "listBullet": "none"
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": {
+            "y": "middle"
+          },
           "regions": [
             {
               "name": "title"
@@ -539,7 +553,9 @@
             "variant": "surface"
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": {
+            "y": "middle"
+          },
           "regions": [
             {
               "name": "title"
@@ -611,17 +627,20 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
+            "title": {
+              "rule": "above"
+            },
             "align": "start",
             "imageFit": "contain",
             "variant": "brand"
           },
           "direction": "column",
-          "anchor": "bottom",
+          "anchor": {
+            "y": "bottom"
+          },
           "regions": [
             {
-              "name": "title",
-              "rule": true
+              "name": "title"
             },
             {
               "name": "body",
@@ -638,7 +657,8 @@
           "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
-          }
+          },
+          "opener": true
         }
       },
       "colorSchemes": {
@@ -656,6 +676,10 @@
           "hyperlink": "#D2C829",
           "light1": "#F2EEE7",
           "light2": "#D8D1C4",
+          "good": "#6CC28A",
+          "bad": "#F07A6A",
+          "neutral": "accent4",
+          "highlight": "accent1",
           "summary": "Warm charcoal ground, off-white text and one citron accent for dark decks.",
           "description": "A dark scheme for a theme whose content ground is dark1: warm charcoal with a lighter panel in dark2, off-white text, and light stone for secondary text and a light break slide. One citron accent marks lines and numerals; a dimmer olive, stone, gray and sage fill out charts, and a deep olive (accent6) carries text on the light break slide.",
           "tags": [

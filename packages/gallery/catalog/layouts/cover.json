@@ -7,7 +7,9 @@
     "Openers and closers"
   ],
   "design": {
-    "titleAlignment": "start",
+    "title": {
+      "rule": "above"
+    },
     "align": "start",
     "variant": "brand"
   },
@@ -15,8 +17,9 @@
   "regions": [
     {
       "name": "title",
-      "anchor": "bottom",
-      "rule": true
+      "anchor": {
+        "y": "bottom"
+      }
     },
     {
       "name": "media",
@@ -32,5 +35,6 @@
   "description": "Open a presentation with its subject and a short introduction. Add a picture when it helps establish the context.",
   "preview": {
     "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
-  }
+  },
+  "opener": true
 }

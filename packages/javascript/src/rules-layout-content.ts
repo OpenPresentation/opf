@@ -7,7 +7,7 @@ import { layoutRegionNames, renamedRegion } from './stale-records.js';
 import { plainText, pointerOfDotted, runsOf, slidePayloads, type TextValue } from './rule-content.js';
 import { type Rec, rec } from './rule-design.js';
 import { resolveNarrative, unreferencedBeats } from './narrative-plan.js';
-import { ruleInfo, MAX_FURNITURE_LINES, emptySlideRule, emptyTextRule, furnitureWrapsRule, layoutFailedRule, minFontRule, outsideRule, overflowRule, placeholderRule, regionFullRule, regionKindRule, regionUnknownRule, resolutionRule, unplacedRule, unresolvedRule, unusedBeatRule, iconDroppedRule, headingGapIgnoredRule, arrangementAdaptedRule, chartLabelCollisionRule, timelinePeriodShortRule, shapeOffSlideRule, blockSizeClampedRule } from './validation-rule-info.js';
+import { ruleInfo, MAX_FURNITURE_LINES, emptySlideRule, emptyTextRule, furnitureWrapsRule, layoutFailedRule, minFontRule, outsideRule, overflowRule, placeholderRule, regionFullRule, regionKindRule, regionUnknownRule, resolutionRule, unplacedRule, unresolvedRule, unusedBeatRule, iconDroppedRule, ruleNotDrawnRule, iconChipAdaptedRule, headingGapIgnoredRule, arrangementAdaptedRule, chartLabelCollisionRule, timelinePeriodShortRule, shapeOffSlideRule, blockSizeClampedRule, diagramHighlightAdaptedRule } from './validation-rule-info.js';
 
 const PX_TO_PT = 0.75;
 const round = (value: number, places = 1) => Math.round(value * 10 ** places) / 10 ** places;
@@ -15,6 +15,14 @@ const round = (value: number, places = 1) => Math.round(value * 10 ** places) / 
 // ------------------------------------------------------------------ layout
 
 const pointAnchorRule = ruleInfo('opf/shape-anchor-missing');
+// FR-15: an anchor, distribute or tracks composition finds it cannot honor. Format rules (validate reports the static cases without a
+// layout); geometry adds these during an enabled layout audit but must not trigger one, so they are not in the check's also list.
+const IGNORED_KEY_RULES = { 'anchor-ignored': ruleInfo('opf/anchor-ignored'), 'distribute-ignored': ruleInfo('opf/distribute-ignored'), 'tracks-ignored': ruleInfo('opf/tracks-ignored') } as const;
+const IGNORED_KEY_HELP = {
+	'anchor-ignored': "Remove the anchor, or give the block a cell of its own: side to side only a picture or shape of fixed proportions moves (text, a list, a table, a chart and a group keep the whole width; text's alignment lines up its lines), up and down a block that takes the whole height of its cell (a chart) has no room to move, a shape whose box fills its cell does not move (give it a size or an aspectRatio, or place its text with verticalAlign), and in a layout region with several blocks the region's anchor places them.",
+	'distribute-ignored': "Give the column's blocks room (fewer or shorter blocks, no chart, video or covering picture in the column), or remove distribute.",
+	'tracks-ignored': 'Set mode row on the container and give each group two or more blocks, or remove tracks.',
+} as const;
 const REGION_RULES = { 'region-unknown': regionUnknownRule, 'region-kind': regionKindRule, 'region-full': regionFullRule, 'layout-unplaced': unplacedRule } as const;
 
 /**
@@ -39,7 +47,7 @@ const layoutRules: ValidationRule[] = [
 		info: overflowRule,
 		// Format validates anchor identities in schema-check without composition. Geometry may add
 		// the same located finding during an enabled layout audit, but must not trigger one.
-		also: [unresolvedRule, layoutFailedRule, minFontRule, regionUnknownRule, regionKindRule, regionFullRule, unplacedRule, iconDroppedRule, headingGapIgnoredRule, arrangementAdaptedRule, chartLabelCollisionRule, timelinePeriodShortRule, shapeOffSlideRule, blockSizeClampedRule],
+		also: [unresolvedRule, layoutFailedRule, minFontRule, regionUnknownRule, regionKindRule, regionFullRule, unplacedRule, iconDroppedRule, ruleNotDrawnRule, iconChipAdaptedRule, headingGapIgnoredRule, arrangementAdaptedRule, chartLabelCollisionRule, timelinePeriodShortRule, shapeOffSlideRule, blockSizeClampedRule, diagramHighlightAdaptedRule],
 		run(context) {
 			// Diagnostics about deck-level settings (header, footer, design) repeat on every slide; report each once.
 			const deckLevel = new Set<string>();
@@ -58,15 +66,28 @@ const layoutRules: ValidationRule[] = [
 					// A cell narrower than composition's comfort threshold is a taste judgment, not a finding.
 					else if (diagnostic.code === 'shape-anchor-missing') context.report(pointAnchorRule, {path, slide, message: diagnostic.message, help: 'Choose a plotted point in a qualified classic chart, or use a whole-block anchor.'});
 					else if (diagnostic.code === 'small-cell') continue;
-					// LH-14: an icon the slide does not draw (no room without setting text smaller, or nothing it can mark).
+					else if (Object.hasOwn(IGNORED_KEY_RULES, diagnostic.code)) {
+						const code = diagnostic.code as keyof typeof IGNORED_KEY_RULES;
+						context.report(IGNORED_KEY_RULES[code], { path, slide, message: diagnostic.message, help: IGNORED_KEY_HELP[code] });
+					}
+					// LH-14: an icon the slide does not draw (no room even on the floor chip, or nothing it can mark).
 					else if (diagnostic.code === 'icon-dropped')
 						context.report(iconDroppedRule, { path, slide, message: diagnostic.message, help: 'Give the block more room where the message says what bounds it (a larger share in `composition.weights`, a larger region, fewer blocks beside it), use fewer or shorter entries, or remove the icon: chips are drawn only where the text keeps its size. An icon draws on the first-level entries of an unnumbered list, on a metric and on a group.' });
+					// FR-18: a rule the slide asks for that draws nothing (no title, a tag in its place, a block not drawn).
+					else if (diagnostic.code === 'rule-not-drawn')
+						context.report(ruleNotDrawnRule, { path, slide, message: diagnostic.message, help: /no title/.test(diagnostic.message) ? 'Give the slide a title, or remove its design.title.rule.' : /tag/.test(diagnostic.message) ? "Put the rule below the title (rule 'below'), remove the tag, or remove the slide's design.title.rule." : "Remove the block's rule, or keep the block on the slide." });
+					// FR-12: a chip drawn otherwise than written (its size smaller, a color that does not resolve, a multicolor icon).
+					else if (diagnostic.code === 'icon-chip-adapted')
+						context.report(iconChipAdaptedRule, { path, slide, message: diagnostic.message, help: /px, not/.test(diagnostic.message) ? 'Give the block more room (fewer blocks beside it, a larger region or share), or remove the chip\'s size to let it follow the text.' : /multicolor/.test(diagnostic.message) ? 'Use a one-color icon to draw it on a chip, or remove the chip\'s shape and colors.' : 'Use a scheme color (accent1 to accent6, dark1, light1), a hex color, or remove the color.' });
 					// FR-16: a heading gap that moves nothing (no heading, a cover, a layout that does not set its body under the headings).
 					else if (diagnostic.code === 'heading-gap-ignored')
 						context.report(headingGapIgnoredRule, { path, slide, message: diagnostic.message, help: 'Remove headingGap, or give the slide what it acts on: a tag, title or subtitle over a body, on a layout whose heading rows hold only the title and subtitle.' });
 					// SH-09: a pyramid or matrix drawn as cards or as a list (SH-18: a cycle as a list).
 					else if (diagnostic.code === 'arrangement-adapted')
 						context.report(arrangementAdaptedRule, { path, slide, message: diagnostic.message, help: /four entries/.test(diagnostic.message) ? 'Write four entries for the quadrants, or choose another layout for this many.' : 'Shorten the entries, write one level without descriptions, or choose another layout.' });
+					// OPF 0.38: a diagram highlight on a family that takes none, or naming a part the diagram does not have.
+					else if (diagnostic.code === 'diagram-highlight-adapted')
+						context.report(diagramHighlightAdaptedRule, { path, slide, message: diagnostic.message, help: /takes no highlight/.test(diagnostic.message) ? 'Remove the highlight, or draw the diagram as a flowchart, graph, sankey or venn diagram.' : "Name a node or set by its id or label as the diagram draws it, and a link by its two ends ('A->B' or { from, to }), or remove the entry." });
 					// An overlay shape or image callout with no part on the slide: advice, never an overflow.
 					else if (diagnostic.code === 'shape-off-slide')
 						context.report(shapeOffSlideRule, { path, slide, message: diagnostic.message, help: 'Write the position as fractions (0.2 for 20%), move the shape so part of it is on the slide, or remove it. A shape may hang over an edge; only one with nothing on the slide is reported.' });

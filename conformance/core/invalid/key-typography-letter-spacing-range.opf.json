@@ -1,0 +1,13 @@
+{
+  "slides": [
+    {
+      "title": "Spacing",
+      "text": [
+        {
+          "text": "Wide",
+          "letterSpacing": 0.8
+        }
+      ]
+    }
+  ]
+}

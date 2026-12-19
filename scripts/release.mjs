@@ -50,6 +50,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { assemble, loadConfig, readFragments, selectFragments } from './changelog-fragments.mjs';
+import { MANIFEST as PLUGIN_MANIFEST, setManifestVersion } from './claude-plugin.mjs';
 import { checkPeerRanges, checkVersions } from './check-versions.mjs';
 import { gateVersion, RELEASE_DRAWING_FILE, releaseDrawingRecord } from './gallery-stability.mjs';
 import { compareVersions, formatVerify, highest, isPrerelease, isVersion, npmRegistry, parseVersion, run, verifyPackage } from './release-registry.mjs';
@@ -217,6 +218,8 @@ export async function planPrepare({ root, input, previous: previousOption, stabi
     writes.push({ file, text: next });
   }
   const peers = existsSync(path.join(root, PEERS_FILE)) ? setPeerHintsText(readText(root, PEERS_FILE), version) : null;
+  // The plugin for Claude carries the same version (scripts/claude-plugin.mjs, check:claude-plugin).
+  if (existsSync(path.join(root, PLUGIN_MANIFEST))) writes.push({ file: PLUGIN_MANIFEST, text: setManifestVersion(readText(root, PLUGIN_MANIFEST), version) });
   if (peers !== null) writes.push({ file: PEERS_FILE, text: peers });
 
   // The result must satisfy check:versions: one version, core's peers and PEER_RANGES equal to it.

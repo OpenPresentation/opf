@@ -24,6 +24,8 @@ name: Release
 #   sites    (not a dry run, a stable version) after the publication succeeded: calls bump-sites.yml, which opens a "bump to vX.Y.Z" pull
 #            request in each of the three site repositories (MR-52, D17, D19). It opens and labels them only; a site's own CI merges a
 #            patch bump. A failed bump opens an issue and never fails this run. A prerelease (a canary) never bumps a site.
+#   plugin   (not a dry run, a stable version) after the publication succeeded: calls sync-plugin.yml, which copies plugins/opf at
+#            the tag to OpenPresentation/opf-plugin, the repository Claude's directory and the Cursor marketplace read.
 on:
   workflow_dispatch:
     inputs:
@@ -276,6 +278,19 @@ jobs:
     with:
       version: ${{ needs.prepare.outputs.version }}
       dry-run: false
+    secrets:
+      ECOSYSTEM_APP_PRIVATE_KEY: ${{ secrets.ECOSYSTEM_APP_PRIVATE_KEY }}
+
+  plugin:
+    name: sync the plugin repository
+    needs: [plan, prepare, watch]
+    # As the sites: a stable version, after the publication succeeded. The plugin's version is the release's (scripts/release.mjs).
+    if: ${{ needs.plan.outputs.dry-run != 'true' && !contains(needs.prepare.outputs.version, '-') }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/sync-plugin.yml
+    with:
+      ref: ${{ needs.prepare.outputs.tag }}
     secrets:
       ECOSYSTEM_APP_PRIVATE_KEY: ${{ secrets.ECOSYSTEM_APP_PRIVATE_KEY }}
 

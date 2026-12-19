@@ -80,7 +80,7 @@ function inspectResolver(registry, inspect) {
 {
   const aliases = new ObservedAliases([['requested', 'Chosen']]);
   inspectResolver({faces, aliases}, resolve => {
-    const input = {fontFamily: 'Requested', fontWeight: 400, italic: false, fontSize: 27, color: '#123456', path: 'slides.0.text.0', lang: 'ja', direction: 'rtl', tracking: 0.2, extension: {keep: true}};
+    const input = {fontFamily: 'Requested', fontWeight: 400, italic: false, fontSize: 27, color: '#123456', path: 'slides.0.text.0', lang: 'ja', direction: 'rtl', letterSpacing: 0.2, extension: {keep: true}};
     const original = structuredClone(input), first = resolve(input);
     assert.deepEqual(first, {...input, fontFamily: 'Chosen', fontWeight: 400, italic: false});
     assert.notEqual(first, input);

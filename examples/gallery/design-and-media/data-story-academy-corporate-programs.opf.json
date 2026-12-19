@@ -41,7 +41,9 @@
         "text": "{{slide.number}} / {{deck.slideCount}}"
       }
     },
-    "titleAlignment": "start",
+    "title": {
+      "align": "start"
+    },
     "surface": "none"
   },
   "slides": [
@@ -217,7 +219,9 @@
             "text": "{{slide.number}} / {{deck.slideCount}}"
           }
         },
-        "titleAlignment": "center"
+        "title": {
+          "align": "center"
+        }
       },
       "blocks": [
         {

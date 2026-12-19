@@ -479,7 +479,7 @@ const TEXT_DIRECTIONS = {horz: 'horizontal', vert: 'vertical', vert270: 'vertica
 
 /**
  * The OPF shape of a drawn `p:sp`: `{ fields, dropped, connection }`. `fields` holds the shape vocabulary (shape or path, adjust, fill,
- * opacity, stroke, style, the effects, rotate, flip, anchor, padding, textDirection, alt, decorative, hidden, link); the text is not
+ * opacity, stroke, style, the effects, rotate, flip, verticalAlign, padding, textDirection, alt, decorative, hidden, link); the text is not
  * read here (the caller adds it). `dropped` lists the native properties OPF has no form for. `context`: `mapping` (the color map),
  * `scale` (the slide's short edge in reference pixels over 720), `relationships` (the slide part's), `theme` (the format scheme).
  */
@@ -549,7 +549,7 @@ export function readShape(drawn, context) {
   const body = props['p:txBody']?.['a:bodyPr'];
   if (object(body)) {
     const anchor = {t: 'top', ctr: 'middle', b: 'bottom'}[body.anchor];
-    if (anchor && anchor !== 'middle') fields.anchor = anchor;
+    if (anchor && anchor !== 'middle') fields.verticalAlign = anchor;
     if (TEXT_DIRECTIONS[body.vert] && TEXT_DIRECTIONS[body.vert] !== 'horizontal') fields.textDirection = TEXT_DIRECTIONS[body.vert];
     const inset = side => { const value = number(body[`${side[0]}Ins`]); return round((value ?? PADDING[side]) / EMU_PER_PX / scale); };
     const padding = {top: inset('top'), right: inset('right'), bottom: inset('bottom'), left: inset('left')};

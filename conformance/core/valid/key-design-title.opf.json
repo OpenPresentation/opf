@@ -1,0 +1,79 @@
+{
+  "design": {
+    "title": {
+      "align": "start",
+      "fontWeight": 600,
+      "rule": "above"
+    },
+    "opener": {
+      "title": {
+        "fontSize": 60,
+        "align": "center",
+        "rule": {
+          "position": "below",
+          "length": 120,
+          "thickness": 4,
+          "color": "accent2"
+        }
+      }
+    },
+    "subtitle": {
+      "align": "start",
+      "color": "textSecondary"
+    }
+  },
+  "catalogs": {
+    "custom": {
+      "layouts": {
+        "opening": {
+          "name": "Opening",
+          "design": {
+            "opener": {
+              "title": {
+                "align": "end"
+              }
+            }
+          },
+          "regions": [
+            {
+              "name": "title",
+              "anchor": { "y": "bottom" }
+            },
+            {
+              "name": "body"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "slides": [
+    {
+      "layout": "custom:opening",
+      "title": [
+        {
+          "text": "Annual\nReview",
+          "fontSize": 96
+        }
+      ],
+      "subtitle": "What we shipped"
+    },
+    {
+      "title": "Revenue grew in every region",
+      "design": {
+        "title": {
+          "fontSize": 40,
+          "letterSpacing": 0.02,
+          "caps": "none"
+        },
+        "subtitle": {
+          "rule": "none"
+        }
+      },
+      "items": [
+        "North",
+        "South"
+      ]
+    }
+  ]
+}

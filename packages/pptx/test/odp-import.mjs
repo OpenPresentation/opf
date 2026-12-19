@@ -34,6 +34,9 @@ const content = `<?xml version="1.0" encoding="UTF-8"?>
   <style:style style:name="gr1" style:family="graphic" style:parent-style-name="standard"><style:graphic-properties draw:stroke="none"/></style:style>
   <style:style style:name="gr2" style:family="graphic" style:parent-style-name="standard"><style:graphic-properties draw:fill="none" draw:stroke="none"/></style:style>
   <style:style style:name="gr3" style:family="graphic"><style:graphic-properties draw:fill="solid" draw:fill-color="#ccd6ff" draw:stroke="solid" svg:stroke-color="#000000"/></style:style>
+  <style:style style:name="gr5" style:family="graphic" style:parent-style-name="gr3"><style:graphic-properties draw:textarea-horizontal-align="center"/><style:paragraph-properties fo:text-align="center"/></style:style>
+  <style:style style:name="P1" style:family="paragraph"><style:paragraph-properties fo:text-align="end"/></style:style>
+  <style:style style:name="P2" style:family="paragraph"><style:paragraph-properties fo:text-align="left" style:writing-mode="rl-tb"/></style:style>
   <style:style style:name="gr4" style:family="graphic"><style:graphic-properties draw:fill="none" draw:stroke="solid" svg:stroke-color="#3465a4" draw:marker-end="Arrow"/></style:style>
   <text:list-style style:name="L1"><text:list-level-style-bullet text:level="1" text:bullet-char="●"/><text:list-level-style-bullet text:level="2" text:bullet-char="–"/></text:list-style>
   <text:list-style style:name="L2"><text:list-level-style-number text:level="1" style:num-format="1" style:num-suffix="."/></text:list-style>
@@ -74,12 +77,13 @@ const content = `<?xml version="1.0" encoding="UTF-8"?>
   <draw:page draw:name="Three" draw:master-page-name="Default">
    <draw:frame presentation:class="title" svg:x="1cm" svg:y="1cm" svg:width="20cm" svg:height="2cm"><draw:text-box><text:p>Flow</text:p></draw:text-box></draw:frame>
    <draw:frame draw:style-name="gr3" draw:id="a" svg:x="1cm" svg:y="5cm" svg:width="4cm" svg:height="2cm"><draw:text-box><text:p>Draft</text:p></draw:text-box></draw:frame>
-   <draw:frame draw:style-name="gr3" draw:id="b" svg:x="10cm" svg:y="5cm" svg:width="4cm" svg:height="2cm"><draw:text-box><text:p>Review</text:p></draw:text-box></draw:frame>
+   <draw:frame draw:style-name="gr5" draw:id="b" svg:x="10cm" svg:y="5cm" svg:width="4cm" svg:height="2cm"><draw:text-box><text:p>Review</text:p></draw:text-box></draw:frame>
    <draw:polyline draw:style-name="gr4" svg:x="15cm" svg:y="5cm" svg:width="2cm" svg:height="2cm" svg:viewBox="0 0 2000 2000" draw:points="0,0 2000,0 2000,2000"/>
    <draw:connector draw:style-name="gr4" draw:type="line" svg:x1="5cm" svg:y1="6cm" svg:x2="10cm" svg:y2="6cm" draw:start-shape="a" draw:start-glue-point="1" draw:end-shape="b" draw:end-glue-point="3" svg:d="M5000 6000l5000 0"><text:p>[1]</text:p></draw:connector>
    <draw:connector draw:style-name="gr4" svg:x1="12cm" svg:y1="7cm" svg:x2="3cm" svg:y2="7cm" draw:start-shape="b" draw:start-glue-point="2" draw:end-shape="a" draw:end-glue-point="2" svg:d="M12000 7000v1000h-9000v-1000"/>
    <draw:line draw:style-name="gr4" svg:x1="20cm" svg:y1="8cm" svg:x2="18cm" svg:y2="10cm"/>
    <draw:measure svg:x1="1cm" svg:y1="13cm" svg:x2="5cm" svg:y2="13cm"/>
+   <draw:frame draw:style-name="gr2" svg:x="15cm" svg:y="11cm" svg:width="6cm" svg:height="3cm"><draw:text-box><text:p text:style-name="P1">Owner</text:p><text:p text:style-name="P1">Due</text:p><text:p text:style-name="P2">ملاحظة</text:p><text:p>Note</text:p></draw:text-box></draw:frame>
   </draw:page>
  </office:presentation></office:body>
 </office:document-content>`;
@@ -171,10 +175,16 @@ assert.deepEqual(byType('list'), [{type: 'list', items: ['First', 'Second'], num
 assert.equal(three.title, 'Flow');
 assert.equal(three.blocks, undefined);
 const cm = (value, edge) => round(value / 2.54 / edge);
-const [draft, review, polyline, connector, label, bent, loose, ...rest] = three.shapes;
+const [draft, review, polyline, aside, connector, label, bent, loose, ...rest] = three.shapes;
 assert.deepEqual(rest, []);
-assert.deepEqual(draft, {id: 'odp-3-a', x: cm(1, 10), y: cm(5, 5.625), width: cm(4, 10), height: cm(2, 5.625), shape: 'rect', fill: '#CCD6FF', stroke: {color: '#000000'}, text: 'Draft', anchor: 'top'});
+assert.deepEqual(draft, {id: 'odp-3-a', x: cm(1, 10), y: cm(5, 5.625), width: cm(4, 10), height: cm(2, 5.625), shape: 'rect', fill: '#CCD6FF', stroke: {color: '#000000'}, text: 'Draft', align: 'start', verticalAlign: 'top'});
+// Text keeps its horizontal alignment: a frame's paragraphs align to the start by default (OpenDocument's default),
+// centered where the frame's style centers them (OPF's default, so no align); paragraphs that differ from the most
+// common alignment carry their own on their first run, and left in right-to-left text is the end.
 assert.equal(review.id, 'odp-3-b');
+assert.deepEqual([review.text, review.align], ['Review', undefined]);
+assert.equal(aside.align, 'end');
+assert.deepEqual(aside.text, [{text: 'Owner\nDue\nملاحظة\n'}, {text: 'Note', align: 'start'}]);
 assert.deepEqual(polyline.path, {d: 'M0 0 L2000 0 L2000 2000', viewBox: '0 0 2000 2000'});
 assert.deepEqual([polyline.fill, polyline.stroke], ['none', {color: '#3465A4', end: {type: 'triangle'}}]);
 assert.deepEqual(connector, {connector: {from: 'odp-3-a', to: 'odp-3-b', route: 'straight', fromSite: 3, toSite: 1}, stroke: {color: '#3465A4', end: {type: 'triangle'}}});

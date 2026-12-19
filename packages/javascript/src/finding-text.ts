@@ -4,7 +4,7 @@
  * `validate` returns findings written for tools (an Ajv sentence such as "must be equal to one of the allowed values", a rule's own sentence, `help`
  * text for agents). An editor, the CLI or an agent that shows them to a person wants the sentence of artifacts/source-editor/VALIDATOR-HINTS.md:
  *
- *     `titleAlignment` must be start, center or end, but is `middle`.      (message)
+ *     `align` must be start, center or end, but is `middle`.                 (message)
  *     did you mean `center`?                                                (next)
  *
  * The text is written from the structured data a finding already carries (the schema keyword and its parameters, the suggestions, the measured
@@ -62,6 +62,7 @@ const LANGUAGE = "a language tag like `en-US` or `de`";
  */
 export const PATTERN_PHRASES: Readonly<Record<string, PatternPhrase>> = Object.freeze({
   "\\S": {what: "a label with at least one non-whitespace character", next: "write a nonblank label, or omit it."},
+  "^\\S$|^[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]$": { what: "a single character that is not a space, like `•`, `■` or `→`", next: "write a single bullet character." },
   "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$": { what: "a hex color like `#1F4E79` (3, 6 or 8 hex digits)", next: "write the color as #RRGGBB." },
   "^[a-z][a-z0-9-]*$": { what: ID, next: ID_NEXT },
   "^([a-z][a-z0-9-]*|(top|middle|bottom|top\\+middle|middle\\+bottom|top\\+middle\\+bottom)(:(start|center|end|start\\+center|center\\+end|start\\+center\\+end))?|start|center|end|start\\+center|center\\+end|start\\+center\\+end)$": { what: "a region of the slide's layout (lowercase letters, digits and hyphens, like `aside`) or, on a slide without a layout, a cell of its grid like `start`, `top:end` or `middle+bottom:center+end`", next: "name a region of the layout, or a cell: rows (top, middle, bottom) before the colon and columns (start, center, end) after it, each span in reading order." },
@@ -73,6 +74,7 @@ export const PATTERN_PHRASES: Readonly<Record<string, PatternPhrase>> = Object.f
   "^var:organization(\\.[A-Za-z0-9_-]+)?\\.logo(\\.(full|stacked|icon|wordmark))?$": { what: "an organization logo reference like `var:organization.logo.full`", next: "write `var:organization.logo` and, if you want, `.full`, `.stacked`, `.icon` or `.wordmark`." },
   "^\\s*-?[0-9.]+([ ,]+-?[0-9.]+){3}\\s*$": { what: "a viewBox of four numbers, `minX minY width height`, like `0 0 24 24`", next: "write four numbers separated by spaces." },
   "^[a-z][A-Za-z0-9]*$": { what: "an adjust value name like `adj` or `adj1` (a letter, then letters and digits)", next: "use the name of one of the preset's adjust values (docs/shapes.md lists them)." },
+  "^.+->.+$": { what: "a diagram link written `from->to`, like `Plan->Ship`", next: "write the two ends with `->` between them, or use { from, to }." },
   "^\\d{4}-\\d{2}-\\d{2}$": { what: "a date written year-month-day, like `2026-10-24`", next: "write the date as YYYY-MM-DD." },
   "^(https?://|mailto:|tel:)\\S+$": { what: "a web, email or phone address (`https://…`, `mailto:…` or `tel:…`)", next: "start with https://, mailto: or tel:, and leave out spaces." },
   "^P(?=\\d|T\\d)(?:\\d+Y)?(?:\\d+M)?(?:\\d+W)?(?:\\d+D)?(?:T(?=\\d)(?:\\d+H)?(?:\\d+M)?(?:\\d+(?:\\.\\d+)?S)?)?$": { what: "an ISO 8601 duration like `P1D` (a day), `P1W`, `P3M` or `PT6H`", next: "write `P`, then the amount and a unit letter (Y, M, W, D), and after a `T` any hours, minutes or seconds." },

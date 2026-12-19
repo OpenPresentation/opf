@@ -1,8 +1,13 @@
 import type { EditorChange, EditorSession, JsonPatchOperation } from "./index.js";
 
 export type DesignOptionId =
-  | "titleAlignment"
-  | "titlePosition"
+  | "title.align"
+  | "title.position"
+  | "title.fontSize"
+  | "opener.title.align"
+  | "opener.title.fontSize"
+  | "subtitle.align"
+  | "subtitle.fontSize"
   | "align"
   | "listBullet"
   | "surface"
@@ -13,9 +18,11 @@ export type DesignOptionId =
 export interface DesignOptionDescriptor {
   id: DesignOptionId;
   label: string;
-  type: "enum" | "boolean" | "font" | "logo" | "watermark";
-  /** Allowed values of an enum option. */
+  type: "enum" | "boolean" | "size" | "font" | "logo" | "watermark";
+  /** Allowed values of an enum option, or the keywords of a size option (a style object's `fontSize`: "auto"). */
   values?: readonly string[];
+  /** The largest number of points a size option takes. */
+  max?: number;
   scopes: ("deck" | "slide")[];
   path: string;
 }

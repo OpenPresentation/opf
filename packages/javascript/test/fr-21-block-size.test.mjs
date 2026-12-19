@@ -124,7 +124,7 @@ describe('FR-21: composition', () => {
 	});
 	describe("a sized block follows its region's anchor", () => {
 		// A layout record of a media region beside a text region; only the media region's anchor changes between the cases.
-		const record = (anchor) => ({ id: 'media-beside', name: 'Media beside text', direction: 'column', regions: [{ name: 'title' }, { direction: 'row', regions: [{ name: 'media', accepts: ['image', 'shape'], max: 1, ...(anchor ? { anchor } : {}) }, { name: 'body', accepts: ['text'], max: 1 }] }] });
+		const record = (anchor) => ({ id: 'media-beside', name: 'Media beside text', direction: 'column', regions: [{ name: 'title' }, { direction: 'row', regions: [{ name: 'media', accepts: ['image', 'shape'], max: 1, ...(anchor ? { anchor: { y: anchor } } : {}) }, { name: 'body', accepts: ['text'], max: 1 }] }] });
 		const words = { text: 'Surveyors count every nest from the boat in spring and autumn. The counts go into the site list the same evening, and the season report compares each site with the year before.' };
 		const picture = { image: { src: png, alt: 'Survey site' }, aspectRatio: 1.5 };
 		const composeIn = (anchor, block, options = {}) => composeSlide({ title: 'Survey site', blocks: [block, words] }, { width: 1280, height: 720, layout: record(anchor), ...options });
@@ -150,7 +150,7 @@ describe('FR-21: composition', () => {
 			const cell = media(composed), drawn = item(composed, 'slides.0.blocks.0.image').image.box;
 			near(cases.top(cell, drawn), 0, 'at the top', 1);
 			near(drawn.x + drawn.width / 2, cell.x + cell.width / 2, 'centered across', 1);
-			const inherited = composeSlide({ title: 'Survey site', blocks: [{ ...picture, size: { width: 0.5 } }, words] }, { width: 1280, height: 720, layout: { ...record(undefined), anchor: 'bottom' } });
+			const inherited = composeSlide({ title: 'Survey site', blocks: [{ ...picture, size: { width: 0.5 } }, words] }, { width: 1280, height: 720, layout: { ...record(undefined), anchor: { y: 'bottom' } } });
 			near(cases.bottom(media(inherited), item(inherited, 'slides.0.blocks.0.image').image.box), 0, "at the record's bottom", 1);
 		});
 		test('in a right-to-left deck the block stays centered across, as no key gives a horizontal anchor yet', () => {

@@ -1102,7 +1102,8 @@ export function createDesignControls(container, options = {}) {
       syncOrganizationLogo();
       syncLogoChoice();
       const bulletOption = getDesignOption(editor.presentation, "listBullet", scoped());
-      bullet.set(bulletOption.value ?? "", sourceNote(bulletOption.scope, bulletOption.value !== undefined));
+      // FR-12: the object form is a styled character bullet; choosing another value here replaces it.
+      bullet.set(bulletOption.value !== null && typeof bulletOption.value === "object" ? "character" : (bulletOption.value ?? ""), sourceNote(bulletOption.scope, bulletOption.value !== undefined));
       const accentOption = getDesignOption(editor.presentation, "accentFont", scoped());
       accent.set(accentOption.value ?? "", sourceNote(accentOption.scope, accentOption.value !== undefined));
       const watermark = getDesignOption(editor.presentation, "watermark", scoped());
@@ -1124,7 +1125,7 @@ export function createDesignControls(container, options = {}) {
   if (built["layout-options"]) {
     const { body } = built["layout-options"];
     const enumField = (id, label, values, labels, help) => {
-      const field = selectField(`opt-${id}`, label, {
+      const field = selectField(`opt-${id.replaceAll(".", "-")}`, label, {
         empty: "Default",
         help,
         onChange: (value) => run(() => setDesignOption(editor, id, value === "" ? null : value, scoped()), `${label} changed.`),
@@ -1136,8 +1137,35 @@ export function createDesignControls(container, options = {}) {
         field.set(option.value ?? "", sourceNote(option.scope, option.value !== undefined));
       });
     };
-    enumField("titleAlignment", "Title alignment", ["start", "center", "end"], {});
-    enumField("titlePosition", "Title position", ["top", "start"], { top: "Above the body", start: "Beside the body" }, "Beside: a column of two fifths of the slide on the reading side");
+    // OPF 0.38: the fields of design.title, design.opener.title (the title of a slide on an opener layout: covers, sections, statements
+    // and closings) and design.subtitle. A size is "auto" or a number of points (one control each; the other shows empty).
+    const sizeField = (id, label, help) => {
+      const name = id.replaceAll(".", "-");
+      const keyword = selectField(`opt-${name}`, label, {
+        empty: "Default",
+        help,
+        onChange: (value) => run(() => setDesignOption(editor, id, value === "" ? null : value, scoped()), `${label} changed.`),
+      });
+      keyword.setOptions([{ value: "auto", label: "Auto" }]);
+      const points = numberField(`opt-${name}-points`, `${label} in points`, {
+        min: 1,
+        max: 4000,
+        step: 1,
+        onCommit: (value) => run(() => setDesignOption(editor, id, value, scoped()), value === null ? `${label} removed.` : `${label} changed.`),
+      });
+      body.append(keyword.wrap, points.wrap);
+      syncs.push(() => {
+        const option = getDesignOption(editor.presentation, id, scoped());
+        keyword.set(typeof option.value === "string" ? option.value : "", sourceNote(option.scope, typeof option.value === "string"));
+        points.set(typeof option.value === "number" ? String(option.value) : "");
+      });
+    };
+    enumField("title.align", "Title alignment", ["start", "center", "end"], {});
+    enumField("title.position", "Title position", ["top", "start"], { top: "Above the body", start: "Beside the body" }, "Beside: a column of two fifths of the slide on the reading side");
+    sizeField("title.fontSize", "Title size");
+    enumField("opener.title.align", "Opener title alignment", ["start", "center", "end"], {}, "Slides on an opener layout (covers, sections, statements, closings); unset, the title alignment");
+    sizeField("opener.title.fontSize", "Opener title size", "Slides on an opener layout (covers, sections, statements, closings); unset, the opener's own size");
+    enumField("subtitle.align", "Subtitle alignment", ["start", "center", "end"], {});
     enumField("align", "Text alignment", ["start", "center", "end"], {}, "Body text, quotes and metrics; the title follows Title alignment");
     enumField("imageFit", "Image fit", IMAGE_FITS, { cover: "Cover (crop to fill)", contain: "Contain (whole image)", stretch: "Stretch to the frame", auto: "Auto (cover a near fit, else whole)" }, "When an image block sets no fit");
     enumField("surface", "Content surface", ["card", "none"], { card: "A card behind each block", none: "No card" }, "Blocks, groups and layout regions can set a surface of their own");

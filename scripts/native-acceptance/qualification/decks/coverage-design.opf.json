@@ -28,6 +28,11 @@
       "light2": "#EEF2F7",
       "hyperlink": "#1D4ED8",
       "followedHyperlink": "#6D28D9",
+      "good": "accent3",
+      "bad": "#B91C1C",
+      "neutral": "textSecondary",
+      "highlight": "accent1",
+      "muted": "#64748B",
       "primary": "#0F4C81",
       "secondary": "#C2410C",
       "accent": "#15803D",
@@ -56,12 +61,17 @@
       "scriptGroup": "latin"
     },
     "background": "light1",
-    "titleAlignment": "start",
+    "title": {
+      "align": "start"
+    },
     "align": "start",
     "surface": "none",
     "watermark": {
       "text": "DRAFT",
       "opacity": 0.08
+    },
+    "subtitle": {
+      "fontWeight": 400
     }
   },
   "slides": [
@@ -371,7 +381,9 @@
       "title": "A centered title and body",
       "text": "Centered text suits a short statement.",
       "design": {
-        "titleAlignment": "center",
+        "title": {
+          "align": "center"
+        },
         "align": "center"
       }
     },
@@ -380,7 +392,9 @@
       "title": "Title and body at the end edge",
       "text": "End-aligned text sits against the right edge in this left-to-right deck.",
       "design": {
-        "titleAlignment": "end",
+        "title": {
+          "align": "end"
+        },
         "align": "end",
         "surface": "card"
       }
@@ -855,7 +869,9 @@
       "id": "title-start",
       "title": "The title beside the body",
       "design": {
-        "titlePosition": "start"
+        "title": {
+          "position": "start"
+        }
       },
       "text": "With titlePosition start the heading sits in a column at the start side and the body beside it."
     },
@@ -864,7 +880,9 @@
       "layout": "cycle",
       "title": "A cycle with its title on top",
       "design": {
-        "titlePosition": "top"
+        "title": {
+          "position": "top"
+        }
       },
       "blocks": [
         {
@@ -883,6 +901,617 @@
       "tag": "Brand",
       "title": "The organization's mark over the title",
       "text": "The heading mark draws the organization logo file for this background, without a chip."
+    },
+    {
+      "id": "named-colors-text",
+      "tag": "Color",
+      "title": "Named colors in text: good, bad, neutral, highlight, muted",
+      "text": [
+        {
+          "text": "Revenue up 12%",
+          "color": "good"
+        },
+        ", ",
+        {
+          "text": "churn up 2 points",
+          "color": "bad"
+        },
+        ", ",
+        {
+          "text": "headcount flat",
+          "color": "neutral"
+        },
+        ". ",
+        {
+          "text": "Margin is the story.",
+          "color": "highlight"
+        },
+        " ",
+        {
+          "text": "Prior year for reference.",
+          "color": "muted"
+        }
+      ]
+    },
+    {
+      "id": "named-color-scales",
+      "tag": "Color",
+      "title": "Named colors in color scales: bad to good, muted to highlight",
+      "blocks": [
+        {
+          "table": {
+            "columns": [
+              "Region",
+              {
+                "name": "YoY",
+                "format": "0%"
+              }
+            ],
+            "rows": [
+              [
+                "North",
+                0.12
+              ],
+              [
+                "South",
+                -0.08
+              ],
+              [
+                "West",
+                0.01
+              ]
+            ],
+            "colorScale": {
+              "columns": [
+                "YoY"
+              ],
+              "colors": [
+                "bad",
+                "neutral",
+                "good"
+              ],
+              "center": 0
+            }
+          }
+        },
+        {
+          "table": {
+            "columns": [
+              "Team",
+              {
+                "name": "Share",
+                "format": "0%"
+              }
+            ],
+            "rows": [
+              [
+                "Sales",
+                0.42
+              ],
+              [
+                "Support",
+                0.18
+              ],
+              [
+                "Ops",
+                0.07
+              ]
+            ],
+            "colorScale": {
+              "columns": [
+                "Share"
+              ],
+              "colors": [
+                "muted",
+                "highlight"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "named-colors-chart",
+      "tag": "Color",
+      "title": "Named colors on chart series: one named color per series",
+      "chart": {
+        "type": "column",
+        "data": {
+          "columns": [
+            "Quarter",
+            "Won",
+            "Lost",
+            "Flat",
+            "Target",
+            "Prior"
+          ],
+          "rows": [
+            [
+              "Q1",
+              12,
+              4,
+              7,
+              10,
+              9
+            ],
+            [
+              "Q2",
+              15,
+              3,
+              7,
+              13,
+              11
+            ]
+          ]
+        },
+        "colors": [
+          "good",
+          "bad",
+          "neutral",
+          "highlight",
+          "muted"
+        ]
+      }
+    },
+    {
+      "id": "named-color-slots-a",
+      "tag": "Color",
+      "title": "Named colors that name a slot or role: accent2, accent4, accent5, accent6, dark1",
+      "design": {
+        "colorScheme": {
+          "good": "accent2",
+          "bad": "accent4",
+          "neutral": "accent5",
+          "highlight": "accent6",
+          "muted": "dark1"
+        }
+      },
+      "table": {
+        "columns": [
+          "Named color",
+          "Takes",
+          "Sample"
+        ],
+        "rows": [
+          [
+            "good",
+            "Slot accent2",
+            {
+              "value": "",
+              "style": {
+                "fill": "good"
+              }
+            }
+          ],
+          [
+            "bad",
+            "Slot accent4",
+            {
+              "value": "",
+              "style": {
+                "fill": "bad"
+              }
+            }
+          ],
+          [
+            "neutral",
+            "Slot accent5",
+            {
+              "value": "",
+              "style": {
+                "fill": "neutral"
+              }
+            }
+          ],
+          [
+            "highlight",
+            "Slot accent6",
+            {
+              "value": "",
+              "style": {
+                "fill": "highlight"
+              }
+            }
+          ],
+          [
+            "muted",
+            "Slot dark1",
+            {
+              "value": "",
+              "style": {
+                "fill": "muted"
+              }
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "named-color-slots-b",
+      "tag": "Color",
+      "title": "Named colors that name a slot or role: dark2, light1, light2, hyperlink, followedHyperlink",
+      "design": {
+        "colorScheme": {
+          "good": "dark2",
+          "bad": "light1",
+          "neutral": "light2",
+          "highlight": "hyperlink",
+          "muted": "followedHyperlink"
+        }
+      },
+      "table": {
+        "columns": [
+          "Named color",
+          "Takes",
+          "Sample"
+        ],
+        "rows": [
+          [
+            "good",
+            "Slot dark2",
+            {
+              "value": "",
+              "style": {
+                "fill": "good"
+              }
+            }
+          ],
+          [
+            "bad",
+            "Slot light1",
+            {
+              "value": "",
+              "style": {
+                "fill": "bad"
+              }
+            }
+          ],
+          [
+            "neutral",
+            "Slot light2",
+            {
+              "value": "",
+              "style": {
+                "fill": "neutral"
+              }
+            }
+          ],
+          [
+            "highlight",
+            "Slot hyperlink",
+            {
+              "value": "",
+              "style": {
+                "fill": "highlight"
+              }
+            }
+          ],
+          [
+            "muted",
+            "Slot followedHyperlink",
+            {
+              "value": "",
+              "style": {
+                "fill": "muted"
+              }
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "named-color-slots-c",
+      "tag": "Color",
+      "title": "Named colors that name a slot or role: primary, secondary, accent, background, surface",
+      "design": {
+        "colorScheme": {
+          "good": "primary",
+          "bad": "secondary",
+          "neutral": "accent",
+          "highlight": "background",
+          "muted": "surface"
+        }
+      },
+      "table": {
+        "columns": [
+          "Named color",
+          "Takes",
+          "Sample"
+        ],
+        "rows": [
+          [
+            "good",
+            "Role primary",
+            {
+              "value": "",
+              "style": {
+                "fill": "good"
+              }
+            }
+          ],
+          [
+            "bad",
+            "Role secondary",
+            {
+              "value": "",
+              "style": {
+                "fill": "bad"
+              }
+            }
+          ],
+          [
+            "neutral",
+            "Role accent",
+            {
+              "value": "",
+              "style": {
+                "fill": "neutral"
+              }
+            }
+          ],
+          [
+            "highlight",
+            "Role background",
+            {
+              "value": "",
+              "style": {
+                "fill": "highlight"
+              }
+            }
+          ],
+          [
+            "muted",
+            "Role surface",
+            {
+              "value": "",
+              "style": {
+                "fill": "muted"
+              }
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "named-color-slots-d",
+      "tag": "Color",
+      "title": "Named colors that name a slot or role: surfaceAlt, text, accent2, accent4, accent5",
+      "design": {
+        "colorScheme": {
+          "good": "surfaceAlt",
+          "bad": "text",
+          "neutral": "accent2",
+          "highlight": "accent4",
+          "muted": "accent5"
+        }
+      },
+      "table": {
+        "columns": [
+          "Named color",
+          "Takes",
+          "Sample"
+        ],
+        "rows": [
+          [
+            "good",
+            "Role surfaceAlt",
+            {
+              "value": "",
+              "style": {
+                "fill": "good"
+              }
+            }
+          ],
+          [
+            "bad",
+            "Role text",
+            {
+              "value": "",
+              "style": {
+                "fill": "bad"
+              }
+            }
+          ],
+          [
+            "neutral",
+            "Slot accent2",
+            {
+              "value": "",
+              "style": {
+                "fill": "neutral"
+              }
+            }
+          ],
+          [
+            "highlight",
+            "Slot accent4",
+            {
+              "value": "",
+              "style": {
+                "fill": "highlight"
+              }
+            }
+          ],
+          [
+            "muted",
+            "Slot accent5",
+            {
+              "value": "",
+              "style": {
+                "fill": "muted"
+              }
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "id": "title-size-display",
+      "layout": "cover",
+      "title": "A cover title set at display size on as many lines as it takes",
+      "design": {
+        "opener": {
+          "title": {
+            "fontSize": 56.25
+          }
+        }
+      },
+      "subtitle": "design.titleSize display"
+    },
+    {
+      "id": "title-size-points",
+      "title": "A title that asks forty points",
+      "design": {
+        "title": {
+          "fontSize": 40
+        }
+      },
+      "items": [
+        "The title keeps 40 pt",
+        "The list composes below it"
+      ]
+    },
+    {
+      "id": "title-size-run",
+      "layout": "cover",
+      "title": [
+        {
+          "text": "Annual\nReview",
+          "fontSize": 96
+        }
+      ],
+      "subtitle": "A title run at 96 pt on two lines",
+      "design": {
+        "title": {
+          "fontSize": "auto"
+        }
+      }
+    },
+    {
+      "id": "title-style",
+      "title": "Ridership grew on every route",
+      "subtitle": "Spring and summer, all four routes",
+      "design": {
+        "title": {
+          "fontWeight": 600,
+          "color": "accent1",
+          "letterSpacing": 0.02,
+          "caps": "small",
+          "rule": "below"
+        },
+        "subtitle": {
+          "fontSize": 20,
+          "fontWeight": 600,
+          "color": "textSecondary",
+          "letterSpacing": 0.04,
+          "caps": "all",
+          "align": "start",
+          "rule": "above"
+        }
+      },
+      "items": [
+        "Riverside loop up eighteen percent",
+        "Hill climb held steady all season",
+        "Coastal ride doubled its weekend riders"
+      ]
+    },
+    {
+      "id": "title-rule-object",
+      "title": "Three plans for next season",
+      "subtitle": "Chosen by the members in March",
+      "design": {
+        "title": {
+          "rule": {
+            "position": "above",
+            "length": "full",
+            "thickness": 3,
+            "color": "accent2",
+            "gap": 0.02
+          }
+        },
+        "subtitle": {
+          "fontSize": "auto",
+          "rule": "none",
+          "align": "end"
+        }
+      },
+      "items": [
+        "A new gravel route in the north",
+        "Two coached rides every week",
+        "A winter indoor league"
+      ]
+    },
+    {
+      "id": "display-title",
+      "layout": "section",
+      "title": "Part two",
+      "subtitle": "The routes in detail",
+      "design": {
+        "opener": {
+          "title": {
+            "fontSize": 60,
+            "rule": {
+              "position": "below",
+              "length": 160,
+              "thickness": 4
+            }
+          }
+        },
+        "subtitle": {
+          "align": "center"
+        }
+      }
+    },
+    {
+      "title": "Rules between stacked notes",
+      "composition": {
+        "mode": "column"
+      },
+      "blocks": [
+        {
+          "text": "The pilot ran in four regions for six weeks.",
+          "rule": "below"
+        },
+        {
+          "text": "Support tickets fell in three of the four regions.",
+          "rule": {
+            "position": "below",
+            "thickness": 2,
+            "color": "accent1"
+          }
+        },
+        {
+          "text": "The fourth region changed its intake form mid-pilot."
+        }
+      ]
+    },
+    {
+      "title": "A rule above a group",
+      "composition": {
+        "mode": "column"
+      },
+      "blocks": [
+        {
+          "text": "Two teams own the rollout."
+        },
+        {
+          "blocks": [
+            {
+              "text": "Platform: the intake service."
+            },
+            {
+              "text": "Operations: training and support."
+            }
+          ],
+          "rule": "above"
+        },
+        {
+          "text": "Both report weekly to the steering group.",
+          "rule": {
+            "position": "above"
+          }
+        }
+      ]
     }
   ]
 }

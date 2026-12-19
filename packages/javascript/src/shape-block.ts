@@ -40,7 +40,8 @@ function adjustmentsOf(preset: string, width = 100, height = 100): Record<string
 
 /**
  * SH-02: what a deck needs loaded before it composes in a browser or an edge runtime: `['shapes']` when it has a shape block or a
- * picture masked by a preset beyond the four built-in masks and the preset geometry is not loaded, else nothing. Node, Bun and Deno
+ * picture masked by a preset beyond the four built-in masks, or a tag chip of such a preset (OPF 0.38), and the preset geometry is not loaded,
+ * else nothing. Node, Bun and Deno
  * load the geometry with core, so this is always empty there. With `diagrams` (SH-07: a PPTX export with `diagrams: "shapes"`, which fits
  * a diagram's node outlines to presets and reads their connection sites), a diagram needs the geometry too.
  */
@@ -59,6 +60,11 @@ export function shapesPending(input: unknown, options: { diagrams?: boolean } = 
     if (node.image !== undefined && typeof record(node.stroke).sketch === 'string') return true;
     return Object.entries(node).some(([key, item]) => key !== 'extensions' && needs(item, depth + 1));
   };
+  // OPF 0.38 (F5): a tag chip (design.tag.chip) of the deck or of an embedded theme or layout record with a preset beyond the built-in
+  // masks; a slide's own chip is found above (an object with a `shape`).
+  const chipShape = (design: unknown): boolean => { const shape = record(record(record(design).tag).chip).shape; return typeof shape === 'string' && !BUILT_IN.has(shape); };
+  const records = Object.values(record(record(input).catalogs)).flatMap((group) => [...Object.values(record(record(group).themes)), ...Object.values(record(record(group).layouts))]);
+  if (chipShape(record(input).design) || records.some((entry) => chipShape(record(entry).design))) return ['shapes'];
   return needs(record(input).slides, 0) ? ['shapes'] : [];
 }
 
@@ -83,7 +89,7 @@ export const DEFAULT_SHAPE_STYLE: ShapeStyleName = 'moderate';
 /** The six effect keys (SH-03 draws them). */
 export const SHAPE_EFFECT_KEYS = ['shadow', 'innerShadow', 'glow', 'softEdge', 'reflection', 'blur'] as const;
 /** Keys only a shape block takes (an image block also takes `shape`, `adjust`, `stroke`, `opacity` and `aspectRatio`). */
-export const SHAPE_BLOCK_KEYS = ['path', 'fill', 'style', 'rotate', 'flip', 'anchor', 'padding', 'textDirection', 'alt', 'decorative', 'hidden', 'link', ...SHAPE_EFFECT_KEYS] as const;
+export const SHAPE_BLOCK_KEYS = ['path', 'fill', 'style', 'rotate', 'flip', 'verticalAlign', 'padding', 'textDirection', 'alt', 'decorative', 'hidden', 'link', ...SHAPE_EFFECT_KEYS, 'iconColor'] as const;
 /** FR-17: the logical alignment of a shape's text from its `align` (start is the left in a left-to-right deck: composition's `left`); a shape's text is centered by default. */
 export const shapeTextAlignment = (host: Rec): 'left' | 'center' | 'right' => host.align === 'start' ? 'left' : host.align === 'end' ? 'right' : 'center';
 /** A line's default width on a shape: 1 point, PowerPoint's default line, in reference pixels. */
@@ -625,7 +631,7 @@ export function composeShape(host: Rec, region: Box, options: { scale: number; a
   const result: ComposedShape = {
     region: { ...region }, box, ...(preset ? { preset } : { custom }), adjust, avLst: preset && engine ? engine.adjustToDrawingML(preset, adjust) : {}, ...(engine ? {} : { loading: true as const }), paths,
     ...(gradientBox ? { gradientBox } : {}), ...(outlineGradient ? { shapeGradient: outlineGradient } : {}), textRect, padding, textBox,
-    anchor: pick(host.anchor, ['top', 'middle', 'bottom'] as const, 'middle'), textDirection, style, ...(look.ref ? { styleRef: look.ref } : {}),
+    anchor: pick(host.verticalAlign, ['top', 'middle', 'bottom'] as const, 'middle'), textDirection, style, ...(look.ref ? { styleRef: look.ref } : {}),
     fill, ...(stroke ? { stroke } : {}), textColor: look.text, ...(shapeBackdrop(fill) !== undefined ? { textBackdrop: shapeBackdrop(fill) } : {}), textBold: look.bold,
     ...(rotate !== undefined ? { rotate } : {}), ...(flip === 'horizontal' || flip === 'both' ? { flipH: true } : {}), ...(flip === 'vertical' || flip === 'both' ? { flipV: true } : {}),
     ...(typeof host.alt === 'string' ? { alt: host.alt } : {}), ...(host.decorative === true ? { decorative: true as const } : {}), ...(host.hidden === true ? { hidden: true as const } : {}),

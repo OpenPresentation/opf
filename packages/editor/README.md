@@ -565,7 +565,7 @@ Color variants (RR-96, needs core 0.23): `@openpresentation/opf-editor/design-va
 ```js
 import { setDesignOption, setOrganizationLogo, setHeaderFooterZone, insertZoneValue, insertZoneLogo, getDesignOption, designWarnings } from "@openpresentation/opf-editor/design-options";
 
-setDesignOption(editor, "titleAlignment", "center", { slideIndex: 2 });   // /slides/2/design/titleAlignment
+setDesignOption(editor, "title.align", "center", { slideIndex: 2 });   // /slides/2/design/title/align
 setDesignOption(editor, "watermark", { src: "asset:mark", opacity: 0.1 }); // merges into an existing watermark; false hides an inherited one
 setOrganizationLogo(editor, "all", "asset:logo");                         // organization.logo: one image for every shape
 setOrganizationLogo(editor, "icon", "asset:mark-white", { background: "onDark" }); // a shape's own image for dark backgrounds (the rest keeps what it had)
@@ -577,7 +577,9 @@ insertZoneLogo(editor, "header", "start");                                 // th
 
 | Option | Writes | Values |
 | --- | --- | --- |
-| `titleAlignment`, `align` | `design.titleAlignment`, `design.align` | `start`, `center`, `end` |
+| `title.align`, `opener.title.align`, `subtitle.align`, `align` | `design.title.align`, `design.opener.title.align`, `design.subtitle.align`, `design.align` | `start`, `center`, `end` |
+| `title.position` | `design.title.position` | `top`, `start` |
+| `title.fontSize`, `opener.title.fontSize`, `subtitle.fontSize` | `design.title.fontSize`, `design.opener.title.fontSize` (slides on an opener layout only), `design.subtitle.fontSize` | `auto`, or points up to 4000 |
 | `listBullet` | `design.listBullet` | `character`, `image` (picture bullets draw the logo), `none` (no marker and no indent) |
 | `surface` | `design.surface` | `card`, `none` |
 | `imageFit` | `design.imageFit` | `cover`, `contain`, `stretch`: the fit of image blocks that choose none |
@@ -1194,6 +1196,8 @@ For v2 templates, Arrange draws editable region targets from `geometry.regions`,
 Arrange mode also shows numbered block handles. Drag to reorder siblings, use arrow keys for earlier/later, or click a handle to choose an existing destination group/slide and insertion position. The move preserves the whole block, including rich text, table/chart data, and nested groups. Each move is validated, preflighted by the renderer, and undoable. Parent weights stay with layout positions; moves that leave an empty container or create a containment cycle are rejected.
 
 Agents can import `prepareBlockMove` and `listBlockContainers` from `@openpresentation/opf-editor/layout`. The prepared result includes a full candidate document, guarded atomic patches, the new block path, and a changed flag. Destination indexes refer to the pre-removal document. Use `canvas.openBlockMenu(path)` for the corresponding browser controls.
+
+The block menu's "Rule" select (OPF 0.38, FR-18) writes the block's `rule`: "No rule", "Rule above" or "Rule below", a hairline in the gap before or after the block. A rule in the object form (`{ position, thickness, color }`) shows its position; choosing a word replaces it. Moves, duplicates, replacement (`prepareBlockReplace` keeps the old block's `rule` when the new block sets none) and conversion keep it.
 
 ## Styled and merged table cells
 

@@ -6,4 +6,6 @@ The 100 generated gallery decks as `scripts/generate-example-suite.mjs` wrote th
 
 OPF 0.38 (FR-14) replaced `design.contentBox` with `design.surface` (true is `"card"`, false is `"none"`), in the decks and in the layout records they embed, with no alias. These decks carry that rename and nothing else: each is the generator's output with FR-14's rename (the same rename `opf fix` writes), so they still validate and draw as before.
 
+OPF 0.38 (title keys) changed the order of the design keys (slide, layout record, deck, theme) and renamed more keys. The files stay as they are: `index.mjs` reads every deck as a user upgrading would, after the safe fixes of `opf fix` (core's `fix` with the catalogs the CLI registers), so the renames, the refreshed embedded records and the keep step that holds a 0.37 deck's values on the slides whose record now sets the key all come from that one path. `rawFrozenDeck` returns a file as written; `test/corpus-0.37-raw-reading.test.mjs` pins what a deck draws like without the fixes.
+
 This package is private and never published. Do not regenerate or edit the decks.

@@ -98,7 +98,6 @@
             "Text"
           ],
           "design": {
-            "titleAlignment": "start",
             "align": "start",
             "listStyle": "rows"
           },
@@ -107,7 +106,9 @@
             {
               "name": "title",
               "size": 3,
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             },
             {
               "name": "body",
@@ -118,7 +119,9 @@
                 "group"
               ],
               "flow": "column",
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             }
           ],
           "description": "Set the heading and its one-line subtitle in the middle of a start column and the points beside it as ruled rows. Use it for a few parallel points, each a short label with a description, when the heading is short.",

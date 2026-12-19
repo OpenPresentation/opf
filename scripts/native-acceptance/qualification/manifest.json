@@ -388,6 +388,10 @@
       "source": "examples/technical/variable-limits.opf.json"
     },
     {
+      "id": "block-place-distribute",
+      "source": "examples/technical/block-place-distribute.opf.json"
+    },
+    {
       "id": "table-color-scale",
       "source": "examples/technical/table-color-scale.opf.json"
     },
@@ -410,6 +414,10 @@
     {
       "id": "text-align",
       "source": "examples/technical/text-align.opf.json"
+    },
+    {
+      "id": "title-keys",
+      "source": "examples/technical/title-keys.opf.json"
     },
     {
       "id": "coverage-text",

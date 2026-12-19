@@ -53,6 +53,11 @@ export const FORMAT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Revenue", chart: CHART, fit: "cover" },
     { title: "Revenue", image: IMG("team"), fit: "cover" },
   ),
+  "opf/chip-unsupported-payload": ex(
+    "Put the chip on the list, metric or group whose icons it styles, or remove it. A shape's icon has no chip; its color is `iconColor`.",
+    { title: "Plan", blocks: [{ text: "Launch in March", chip: { shape: "roundRect" } }] },
+    { title: "Plan", blocks: [{ items: ["Launch in March", "Grow in April"], chip: { shape: "roundRect" } }] },
+  ),
   "opf/align-unsupported-payload": ex(
     "Put `align` on a text, quote, metric, shape or group block, or remove it: a list keeps its bullets at the start edge, so centered lines are written as one-line text blocks in a group with `align`.",
     { title: "Plan", blocks: [{ items: ["Scope", "Budget"], align: "center" }] },
@@ -72,6 +77,11 @@ export const FORMAT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     "Remove the shape option, or make the block a shape block with `shape` (a preset such as roundRect) or `path`. Options such as `fill`, `style` and `rotate` describe how a shape is drawn.",
     { title: "Plan", blocks: [{ text: "Launch", fill: "accent2" }] },
     { title: "Plan", blocks: [{ shape: "roundRect", text: "Launch", fill: "accent2" }] },
+  ),
+  "opf/text-option-unsupported-payload": ex(
+    "Move the typography option onto a block with text (or a list, for `fontWeight`, `letterSpacing` and `caps`), or onto a run of that text. A picture, chart, table or metric has no text for it to set.",
+    { title: "Revenue", blocks: [{ chart: CHART, fontWeight: 300 }] },
+    { title: "Revenue", blocks: [{ chart: CHART }, { text: "Up 12% on the year", fontWeight: 300 }] },
   ),
   "opf/shape-adjust-unknown": ex(
     "Use an adjust name the preset has (docs/shapes.md lists them; roundRect has `adj`, rightArrow `adj1` and `adj2`), or remove it.",
@@ -119,7 +129,7 @@ export const FORMAT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Team", blocks: [{ image: IMG("a"), placement: { edge: "start" } }, { image: IMG("b"), placement: { edge: "end" } }] },
   ),
   "opf/layout-placeholder-group": ex(
-    "Flatten the group so it nests at most three levels, and keep the headings (title, subtitle, tag) at the record's top level. Layout records written for current versions use `regions`, where the same limits apply to splits.",
+    "Flatten the group so it nests at most three levels, and keep the headings (title, subtitle, tag) at the record's top level. Layout records written for current versions use `regions`. Region lists nest at most four levels: the record's own list is level 1, so splits nest at most three deep.",
     { placeholders: [{ type: "group", placeholders: [{ type: "title" }, { type: "text" }] }] },
     { placeholders: [{ type: "title" }, { type: "group", placeholders: [{ type: "text" }, { type: "chart" }] }] },
   ),
@@ -147,6 +157,11 @@ export const FORMAT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     "Name a column the chart data has in `mapping`. The message lists them.",
     { title: "Revenue", chart: { type: "column", data: { columns: ["Quarter", "Revenue"], rows: [["Q1", 12]] }, mapping: { series: ["Profit"] } } },
     { title: "Revenue", chart: { type: "column", data: { columns: ["Quarter", "Revenue"], rows: [["Q1", 12]] }, mapping: { series: ["Revenue"] } } },
+  ),
+  "opf/chart-stock-series": ex(
+    "Give the stock chart four value columns, open, high, low and close in that order, or name them in `mapping.series`.",
+    { title: "Price", chart: { type: "stock", data: { columns: ["Week", "Open", "Close"], rows: [["W1", 10, 12]] } } },
+    { title: "Price", chart: { type: "stock", data: { columns: ["Week", "Open", "High", "Low", "Close"], rows: [["W1", 10, 13, 9, 12]] } } },
   ),
   "opf/chart-reference-axis-unavailable": ex(
     "Use axis value, or add an actual secondary line series to a combo chart before using a secondary reference.",

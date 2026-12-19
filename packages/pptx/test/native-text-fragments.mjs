@@ -23,7 +23,7 @@ test('source planner partitions word and number advances without changing UTF16 
  assert.equal(plan.text,'البند: Bonjour 1');assert.equal(plan.length,16);assert.equal(plan.prefix,7);
  assert.deepEqual(plan.members.map(({from,to,start,end,kind})=>({from,to,start,end,kind})),[{from:7,to:15,start:0,end:8,kind:'word'},{from:15,to:16,start:8,end:9,kind:'number'}]);
  assert.deepEqual(plan.members.map(({x,width})=>({x,width})),[{x:200,width:64},{x:264,width:8}]);
- for(const mutate of [value=>{value.fragments[1].kind='marker';},value=>{value.fragments[1].style.tracking=1;},value=>{value.fragments[1].baselineShift=-5;},value=>{value.fragments.push(fragment(' العربية',2,128));}]){
+ for(const mutate of [value=>{value.fragments[1].kind='marker';},value=>{value.fragments[1].style.letterSpacing=1;},value=>{value.fragments[1].baselineShift=-5;},value=>{value.fragments.push(fragment(' العربية',2,128));}]){
   const changed=structuredClone(line);mutate(changed);assert.equal(planNativeTextFragments(changed,request),undefined);
  }
  assert.equal(planNativeTextFragments(line,{...request,profile:()=>({script:'Hebr'})}),undefined);

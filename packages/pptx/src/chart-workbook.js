@@ -20,7 +20,7 @@ function relationship(entries,source,id){
  }
  return {path:pieces.join('/'),type:rel.Type};
 }
-function workbookContext(entries,chartPart){
+function workbookContext(entries,chartPart,level){
  const chart=xml(entries,chartPart)?.chartSpace;
  // A classic part keeps c:externalData under c:chartSpace; a chartex part keeps cx:externalData under cx:chartData.
  const ref=relationship(entries,chartPart,(chart?.externalData??chart?.chartData?.externalData)?.id);
@@ -37,20 +37,25 @@ function workbookContext(entries,chartPart){
  // Infer a heading only for one contiguous vertical category range with a row
  // above it. Other chart/workbook arrangements remain explicitly unrecovered.
  const range=/^(?:'((?:[^']|'')+)'|([^'!]+))!\$?([A-Z]+)\$?(\d+):\$?([A-Z]+)\$?(\d+)$/i.exec(text(formula));
- if(!range||range[3].toUpperCase()!==range[5].toUpperCase()||Number(range[4])<2||Number(range[6])<Number(range[4])||Number(range[6])>1048576)return undefined;
- const column=range[3].toUpperCase();
- if(column.length>3||[...column].reduce((value,letter)=>value*26+letter.charCodeAt(0)-64,0)>16384)return undefined;
+ // 0.38: `level` (a sunburst's levels, written as the first columns of the range) names one column of a range several columns wide.
+ if(!range||(level===undefined&&range[3].toUpperCase()!==range[5].toUpperCase())||Number(range[4])<2||Number(range[6])<Number(range[4])||Number(range[6])>1048576)return undefined;
+ const toIndex=letters=>[...letters.toUpperCase()].reduce((value,letter)=>value*26+letter.charCodeAt(0)-64,0);
+ const toLetters=index=>{let out='';for(let n=index;n>0;n=Math.floor((n-1)/26))out=String.fromCharCode(65+(n-1)%26)+out;return out;};
+ if(range[3].length>3||range[5].length>3)return undefined;
+ const first=toIndex(range[3]),column=toLetters(first+(level??0));
+ if(level!==undefined&&first+level>toIndex(range[5]))return undefined;
+ if(toIndex(column)>16384)return undefined;
  const name=(range[1]?.replaceAll("''","'")??range[2]);
  const sheet=array(xml(workbook,'xl/workbook.xml')?.workbook?.sheets?.sheet).find(sheet=>sheet.name===name);
  const sheetRef=relationship(workbook,'xl/workbook.xml',sheet?.id);
  if(!sheetRef?.type?.endsWith('/worksheet')||!workbook[sheetRef.path])return undefined;
  const cellRef=`${column}${Number(range[4])-1}`;
  const cell=find(xml(workbook,sheetRef.path)?.worksheet,'c').find(cell=>cell.r===cellRef);
- return {workbookPart:ref.path,workbook,sheetPart:sheetRef.path,cellRef,cell};
+ return {workbookPart:ref.path,workbook,sheetPart:sheetRef.path,cellRef,cell,firstColumn:range[3].toUpperCase()};
 }
-export function readChartCategoryHeading(entries,chartPart){
+export function readChartCategoryHeading(entries,chartPart,level){
  try{
-  const context=workbookContext(entries,chartPart),cell=context?.cell;if(!cell||cell.f!==undefined)return undefined;
+  const context=workbookContext(entries,chartPart,level),cell=context?.cell;if(!cell||cell.f!==undefined)return undefined;
   if(cell.t==='inlineStr')return richText(cell.is);
   if(cell.t==='s'){
    const value=text(cell.v);if(!/^\d+$/.test(value))return undefined;
@@ -62,8 +67,8 @@ export function readChartCategoryHeading(entries,chartPart){
   return cell.v===undefined?undefined:text(cell.v);
  }catch(error){if(error?.code==='pptx-limit-exceeded')throw error;return undefined;}
 }
-export function writeChartCategoryHeading(entries,chartPart,heading){
- const context=workbookContext(entries,chartPart);
+export function writeChartCategoryHeading(entries,chartPart,heading,level){
+ const context=workbookContext(entries,chartPart,level);
  if(!context?.cell||typeof heading!=='string')throw Error('Generated chart has no editable category heading cell.');
  for(const character of heading){const point=character.codePointAt(0);if(![9,10,13].includes(point)&&(point<32||point>=0xD800&&point<=0xDFFF||point===0xFFFE||point===0xFFFF))throw Error('Chart category heading contains an XML-invalid character.');}
  const workbook=unzipSync(entries[context.workbookPart]);
@@ -78,8 +83,8 @@ export function writeChartCategoryHeading(entries,chartPart,heading){
   const ref=relationship(workbook,context.sheetPart,rel.Id);
   if(!ref?.type?.endsWith('/table')||!workbook[ref.path])continue;
   const table=decoder.decode(workbook[ref.path]);
-  if(xml(workbook,ref.path)?.table?.ref?.split(':')[0]!==context.cellRef)continue;
-  workbook[ref.path]=encoder.encode(table.replace(/(<tableColumn\b[^>]*\bid="1"[^>]*\bname=")[^"]*(")/,(_match,prefix,suffix)=>`${prefix}${escape(heading)}${suffix}`));
+  if(xml(workbook,ref.path)?.table?.ref?.split(':')[0]!==context.cellRef.replace(/^[A-Z]+/,context.firstColumn))continue;
+  workbook[ref.path]=encoder.encode(table.replace(new RegExp(`(<tableColumn\\b[^>]*\\bid="${(level??0)+1}"[^>]*\\bname=")[^"]*(")`),(_match,prefix,suffix)=>`${prefix}${escape(heading)}${suffix}`));
  }
  entries[context.workbookPart]=zipSync(workbook);
 }

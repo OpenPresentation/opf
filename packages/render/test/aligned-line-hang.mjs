@@ -9,11 +9,11 @@ const fonts = await loadFonts();
 const heading = 'Scale the pilot to four teams in January.';
 const body = 'A paragraph of body text that is long enough to wrap onto a second and a third line inside its text box, so that every wrapped line ends in a space that hangs at the wrap.';
 const deck = {design: {fontScheme: 'roboto'}, slides: [
-  {layout: 'statement', title: heading, design: {titleAlignment: 'end'}},
-  {layout: 'statement', title: heading, design: {titleAlignment: 'center'}},
-  {layout: 'statement', title: heading, design: {titleAlignment: 'start'}},
-  {title: 'Right-aligned body', design: {titleAlignment: 'end', align: 'end'}, blocks: [{text: body}]},
-  {layout: 'statement', title: ['Scale the ', {text: 'pilot', bold: true}, ' to four teams in January.'], design: {titleAlignment: 'end'}},
+  {layout: 'statement', title: heading, design: {title: { align: 'end' }}},
+  {layout: 'statement', title: heading, design: {title: { align: 'center' }}},
+  {layout: 'statement', title: heading, design: {title: { align: 'start' }}},
+  {title: 'Right-aligned body', design: {title: { align: 'end' }, align: 'end'}, blocks: [{text: body}]},
+  {layout: 'statement', title: ['Scale the ', {text: 'pilot', bold: true}, ' to four teams in January.'], design: {title: { align: 'end' }}},
 ]};
 const attrs = node => Object.fromEntries([...node.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, name, value]) => [name, value]));
 const lineNodes = (svg, path) => [...svg.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)].map(([, raw, text]) => ({...attrs(raw), text})).filter(node => node['data-opf-path'] === path);

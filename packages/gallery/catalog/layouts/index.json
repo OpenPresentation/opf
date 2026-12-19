@@ -2,8 +2,8 @@
   "$schema": "https://openpresentation.org/schema/opf-catalog-index/v1",
   "kind": "layouts",
   "version": "1",
-  "description": "The built-in slide layouts of OPF 0.19: 44 region-list templates (opf-layout/v2) named by intent, in six groups (Openers and closers, Text, Groups of items, Numbers, Visuals, Mixed), in picker order. Each entry names the record's id, name, one-line summary and group; the full record (its direction and ordered list of regions) lives in the per-id JSON file alongside this index.",
-  "contentSha256": "e4489dadc25b34acdac5b046d7711db49c7dc3fe75acd96e9fac33e95d18ddda",
+  "description": "The built-in slide layouts of OPF 0.19: 48 region-list templates (opf-layout/v2) named by intent, in six groups (Openers and closers, Text, Groups of items, Numbers, Visuals, Mixed), in picker order. Each entry names the record's id, name, one-line summary and group; the full record (its direction and ordered list of regions) lives in the per-id JSON file alongside this index.",
+  "contentSha256": "9c68cdfd6221e36f60bd6a283c256211edb0190cbaa242e011f0429468633928",
   "records": [
     {
       "id": "cover",
@@ -11,6 +11,20 @@
       "summary": "The opening slide: title, subtitle and an optional picture.",
       "group": "Openers and closers",
       "file": "cover.json"
+    },
+    {
+      "id": "cover-top",
+      "name": "Cover top",
+      "summary": "The opening slide with its title and subtitle at the top, and an optional picture.",
+      "group": "Openers and closers",
+      "file": "cover-top.json"
+    },
+    {
+      "id": "cover-middle",
+      "name": "Cover middle",
+      "summary": "The opening slide with its title and subtitle in the middle, and an optional picture.",
+      "group": "Openers and closers",
+      "file": "cover-middle.json"
     },
     {
       "id": "cover-split",
@@ -25,6 +39,13 @@
       "summary": "A divider between parts: the section title and an optional subtitle.",
       "group": "Openers and closers",
       "file": "section.json"
+    },
+    {
+      "id": "section-centered",
+      "name": "Section centered",
+      "summary": "A divider between parts: the section title and an optional subtitle, centered in the middle of the slide.",
+      "group": "Openers and closers",
+      "file": "section-centered.json"
     },
     {
       "id": "section-picture",
@@ -263,6 +284,13 @@
       "summary": "A chart with the takeaway beside it.",
       "group": "Visuals",
       "file": "chart-beside.json"
+    },
+    {
+      "id": "chart-under-title",
+      "name": "Chart under title",
+      "summary": "A title over a chart in one column, with the takeaway beside both.",
+      "group": "Visuals",
+      "file": "chart-under-title.json"
     },
     {
       "id": "table",

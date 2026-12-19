@@ -6,7 +6,9 @@
    "layout": "statement",
    "title": "M16 right-aligned wrapped heading: each line of this title ends flush on the right edge",
    "design": {
-    "titleAlignment": "end"
+    "title": {
+     "align": "end"
+    }
    },
    "notes": "M16 slide 1. Right-aligned wrapped heading. Look at the right ends of the title lines: they share one edge."
   },
@@ -14,14 +16,18 @@
    "layout": "statement",
    "title": "M16 centered wrapped heading: the lines of this long title are centered on the same middle",
    "design": {
-    "titleAlignment": "center"
+    "title": {
+     "align": "center"
+    }
    },
    "notes": "M16 slide 2. Centered wrapped heading. Every line is centered; no line is pushed half a space left."
   },
   {
    "title": "M16 right-aligned body: wrapped lines end flush right",
    "design": {
-    "titleAlignment": "end",
+    "title": {
+     "align": "end"
+    },
     "align": "end"
    },
    "blocks": [
@@ -34,7 +40,9 @@
   {
    "title": "M16 centered body: wrapped lines centered on one axis",
    "design": {
-    "titleAlignment": "center",
+    "title": {
+     "align": "center"
+    },
     "align": "center"
    },
    "blocks": [

@@ -98,7 +98,7 @@ test("a removed design key leaves no empty design: slide, deck and layout record
     slides: [
       { title: "One key", design: { contentDirection: "vertical" }, blocks: paragraphs },
       { title: "Two keys", design: { contentDirection: "horizontal", chartPrimary: "start" }, blocks: paragraphs },
-      { title: "Kept", design: { chartPrimary: "start", titleAlignment: "center" }, blocks: paragraphs },
+      { title: "Kept", design: { chartPrimary: "start", title: { align: "center" } }, blocks: paragraphs },
       { title: "Mine", layout: "custom:mine", blocks: paragraphs },
     ],
     catalogs: { custom: { layouts: { mine: { name: "Mine", regions: [{ name: "title" }, { name: "body", accepts: ["text"] }], design: { contentDirection: "horizontal" } } } } },
@@ -108,7 +108,7 @@ test("a removed design key leaves no empty design: slide, deck and layout record
   assert.ok(report.fix.applied.every((entry) => entry.changesDrawing));
   const fixed = await readJson(deck);
   assert.equal(Object.hasOwn(fixed, "design"), false);
-  assert.deepEqual(fixed.slides.map((slide) => slide.design), [undefined, undefined, { titleAlignment: "center" }, undefined]);
+  assert.deepEqual(fixed.slides.map((slide) => slide.design), [undefined, undefined, { title: { align: "center" } }, undefined]);
   assert.equal(Object.hasOwn(fixed.catalogs.custom.layouts.mine, "design"), false);
   assert.doesNotMatch(await readFile(deck, "utf8"), /"design": \{\}/);
   assert.equal(run(["validate", deck], 0).counts.error, 0);

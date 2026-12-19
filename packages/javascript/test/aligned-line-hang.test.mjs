@@ -124,7 +124,7 @@ describe('composition', () => {
   const heading = 'Scale the pilot to four teams in January and keep every team on the same plan.';
   for (const [alignment, factor] of [['end', 1], ['center', .5]]) {
     test(`a wrapped ${alignment}-aligned title is flush by its glyphs`, () => {
-      const result = composeSlide({title: heading, text: 'Body.', design: {titleAlignment: alignment}}, {textMeasurement});
+      const result = composeSlide({title: heading, text: 'Body.', design: {title: { align: alignment }}}, {textMeasurement});
       const title = result.items.find(item => item.field === 'title'), placed = title.text.placement.lines;
       assert.ok(placed.length > 1, 'the title wraps');
       assert.ok(placed.some(line => line.hang > 0), 'a line ends in a hanging space');
@@ -133,7 +133,7 @@ describe('composition', () => {
     });
   }
   test('a wrapped start-aligned title starts every line at the box edge, as before', () => {
-    const result = composeSlide({title: heading, text: 'Body.', design: {titleAlignment: 'start'}}, {textMeasurement});
+    const result = composeSlide({title: heading, text: 'Body.', design: {title: { align: 'start' }}}, {textMeasurement});
     const title = result.items.find(item => item.field === 'title');
     for (const line of title.text.placement.lines) assert.equal(line.x, title.text.placement.lines[0].x);
   });

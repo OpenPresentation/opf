@@ -21,6 +21,8 @@ const deck = {
     {icon: 'wide', title: 'Three agencies shared their data', composition, blocks: [{text: 'Transit'}, {text: 'Parking'}, {text: 'Cycling'}]},
     {title: 'No mark', blocks: [{text: 'Plain slide'}]},
     {icon: 'var:organization.logo.icon', title: 'Our own mark'},
+    // FR-12: a slide `chip` with a shape draws the mark on that chip.
+    {icon: 'lucide:compass', chip: {shape: 'roundRect', fill: 'light2'}, title: 'A mark on a chip'},
   ],
 };
 const bytes = await toPptx(deck, {catalogs: [gallery, galleryIconSets]});
@@ -42,6 +44,10 @@ assert.equal(shapes(second, 'slides.1.icon chip"').length, 0);
 assert.equal(shapes(slide(3), 'OPF icon').length, 0, 'a slide without a mark draws none');
 assert.equal(shapes(slide(4), 'slides.3.icon picture"').length, 1, "the organization's logo is the mark, as a picture");
 checks += 4;
+const fifth = slide(5), markChip = shapes(fifth, 'slides.4.icon chip"');
+assert.equal(markChip.length, 1, 'FR-12: a slide chip with a shape draws the mark on a chip');
+assert.match(markChip[0], /prst="roundRect"/, 'the chip is its preset');
+checks += 2;
 
 const imported = await fromPptx(bytes, {catalogs: [gallery]});
 const presentation = imported.presentation ?? imported;
@@ -51,6 +57,9 @@ assert.equal(presentation.slides[2].icon, undefined);
 assert.equal(presentation.slides[3].icon, 'var:organization.logo.icon', 'the logo mark comes back as the reference');
 assert.equal(presentation.icons?.wide, WIDE);
 assert.deepEqual(presentation.slides[1].composition, composition, 'the per-side padding and the heading gap come back');
+assert.deepEqual(presentation.slides[4].chip, {shape: 'roundRect', fill: 'light2'}, 'FR-12: the slide chip comes back');
+assert.equal(presentation.slides[0].chip, undefined);
+checks += 2;
 assert.doesNotMatch(JSON.stringify(presentation), /OPF icon/, 'no mark shape comes back as content');
 checks += 7;
-console.log(`fr-16 heading mark passed: ${checks} checks (no chip, native glyph, picture, import, composition).`);
+console.log(`fr-16 heading mark passed: ${checks} checks (no chip, a chip when asked, native glyph, picture, import, composition).`);

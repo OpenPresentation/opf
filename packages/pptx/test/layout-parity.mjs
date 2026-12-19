@@ -44,8 +44,8 @@ const previewAnchor = (svg, text) => {
 const nativeAlign = {start: 'l', middle: 'ctr', end: 'r'};
 
 const deck = {design: {fontScheme: 'roboto'}, slides: [
-  {title: 'Centered cover', subtitle: 'Centered subtitle', design: {titleAlignment: 'center', align: 'center'}},
-  {title: 'Left title', text: 'Right aligned body', design: {titleAlignment: 'start', align: 'end'}},
+  {title: 'Centered cover', subtitle: 'Centered subtitle', design: {title: { align: 'center' }, align: 'center'}},
+  {title: 'Left title', text: 'Right aligned body', design: {title: { align: 'start' }, align: 'end'}},
   // Content alignment never applies to the title.
   {title: 'Default title', blocks: [{text: 'Centered supporting copy'}, {text: 'Second centered block'}], design: {align: 'center'}},
 ]};
@@ -96,7 +96,7 @@ assert.equal(metricLines, 30);
 // Review" cover wrote a left title over a centered tag and subtitle). Only the slide's own
 // align keeps them apart, and so does the subtitle of a slide with body content (WI-2); body text keeps the content alignment.
 const coverText = {tag: 'Compliance', title: 'Compliance Readiness Review', subtitle: 'Tandem BioSystems Compliance'};
-const coverDeck = {design: {fontScheme: 'roboto', titleAlignment: 'start', align: 'center'}, slides: [
+const coverDeck = {design: {fontScheme: 'roboto', title: { align: 'start' }, align: 'center'}, slides: [
   {layout: 'cover', ...coverText},
   {layout: 'cover', ...coverText, design: {align: 'end'}},
   {...coverText, text: 'Body copy'},

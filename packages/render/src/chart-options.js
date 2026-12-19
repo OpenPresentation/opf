@@ -148,9 +148,10 @@ export function drawBarLabel(c, text, rect, direction, path, fill, weight = 400)
 }
 
 /** A label beside a point mark (line and scatter): above, below, left, right or centered on it. `position` overrides the chart's (a combo chart's line series). */
-export function drawPointLabel(c, text, point, path, position = c.dataLabels.position ?? "above") {
+export function drawPointLabel(c, text, point, path, position = c.dataLabels.position ?? "above", markRadius = 3 * c.pt, color = c.labelColor) {
   const { width, height } = labelSize(c, text);
-  const gap = 3 * c.pt + c.fontPx * 0.25;
+  // 0.38: a bubble's label stands off the bubble's edge (`markRadius` is the bubble's radius); every other point marker is 3 pt.
+  const gap = markRadius + c.fontPx * 0.25;
   const [px, py] = point;
   const at = {
     above: [px - width / 2, py - gap - height],
@@ -159,7 +160,7 @@ export function drawPointLabel(c, text, point, path, position = c.dataLabels.pos
     right: [px + gap, py - height / 2],
     center: [px - width / 2, py - height / 2],
   }[position] ?? [px - width / 2, py - gap - height];
-  drawLabel(c, text, { x: at[0], y: at[1], width, height }, path, c.labelColor);
+  drawLabel(c, text, { x: at[0], y: at[1], width, height }, path, color);
 }
 
 /** A label at the middle of an area (or any mark with no position choice), centered on (x, y). */

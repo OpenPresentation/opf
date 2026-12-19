@@ -337,7 +337,9 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
+            "title": {
+              "rule": "above"
+            },
             "align": "start",
             "variant": "brand"
           },
@@ -345,8 +347,9 @@
           "regions": [
             {
               "name": "title",
-              "anchor": "bottom",
-              "rule": true
+              "anchor": {
+                "y": "bottom"
+              }
             },
             {
               "name": "media",
@@ -362,7 +365,8 @@
           "description": "Open a presentation with its subject and a short introduction. Add a picture when it helps establish the context.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
-          }
+          },
+          "opener": true
         },
         "agenda-beside": {
           "name": "Agenda beside",
@@ -371,7 +375,6 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
             "align": "start",
             "imageFit": "cover"
           },
@@ -392,7 +395,9 @@
                   ],
                   "flow": "column",
                   "arrangement": "numbered",
-                  "anchor": "middle"
+                  "anchor": {
+                    "y": "middle"
+                  }
                 }
               ]
             },
@@ -420,16 +425,19 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
+            "title": {
+              "rule": "above"
+            },
             "align": "start",
             "variant": "surface"
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": {
+            "y": "middle"
+          },
           "regions": [
             {
-              "name": "title",
-              "rule": true
+              "name": "title"
             },
             {
               "name": "body",
@@ -445,7 +453,8 @@
           "description": "Give one important assertion room to stand alone. Keep supporting detail on a following slide.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
-          }
+          },
+          "opener": true
         },
         "section-picture": {
           "name": "Section picture",
@@ -454,9 +463,10 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
+            "title": {
+              "rule": "above"
+            },
             "align": "start",
-            "imageFit": "cover",
             "variant": "accent1"
           },
           "direction": "row",
@@ -464,8 +474,9 @@
             {
               "name": "title",
               "size": 3,
-              "anchor": "bottom",
-              "rule": true
+              "anchor": {
+                "y": "bottom"
+              }
             },
             {
               "name": "media",
@@ -482,7 +493,8 @@
           "description": "Introduce the next part of a presentation with a picture that sets its subject. The title sits low at the start edge, as on a section slide, and the picture fills the other side to the slide edges.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/section-picture.svg"
-          }
+          },
+          "opener": true
         },
         "numbers": {
           "name": "Numbers",
@@ -491,15 +503,16 @@
             "Numbers"
           ],
           "design": {
-            "titleAlignment": "start",
+            "title": {
+              "rule": "above"
+            },
             "align": "start"
           },
           "direction": "column",
           "overflowRegion": "body",
           "regions": [
             {
-              "name": "title",
-              "rule": true
+              "name": "title"
             },
             {
               "name": "body",
@@ -510,7 +523,9 @@
               "role": "supporting",
               "flow": "row",
               "max": 4,
-              "anchor": "top"
+              "anchor": {
+                "y": "top"
+              }
             }
           ],
           "description": "Show a few numbers plainly: a short accent rule, the heading, and one row of numerals with their labels, with no cards. Use three or four numbers that are read together.",
@@ -553,7 +568,9 @@
                   ],
                   "role": "supporting",
                   "flow": "column",
-                  "anchor": "middle"
+                  "anchor": {
+                    "y": "middle"
+                  }
                 }
               ]
             }
@@ -570,7 +587,6 @@
             "Numbers"
           ],
           "design": {
-            "titleAlignment": "start",
             "align": "start"
           },
           "direction": "row",
@@ -578,7 +594,9 @@
             {
               "name": "title",
               "size": 3,
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             },
             {
               "name": "body",
@@ -588,7 +606,9 @@
                 "group"
               ],
               "flow": "column",
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             }
           ],
           "description": "Say what the numbers mean in a start column and set the numbers beside it, one under another at the same start edge. Use two to four numbers, each with a label.",
@@ -673,7 +693,9 @@
             "listBullet": "none"
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": {
+            "y": "middle"
+          },
           "regions": [
             {
               "name": "title"
@@ -758,7 +780,6 @@
             "Text"
           ],
           "design": {
-            "titleAlignment": "start",
             "align": "start",
             "listStyle": "rows"
           },
@@ -767,7 +788,9 @@
             {
               "name": "title",
               "size": 3,
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             },
             {
               "name": "body",
@@ -778,7 +801,9 @@
                 "group"
               ],
               "flow": "column",
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             }
           ],
           "description": "Set the heading and its one-line subtitle in the middle of a start column and the points beside it as ruled rows. Use it for a few parallel points, each a short label with a description, when the heading is short.",
@@ -809,7 +834,9 @@
                   ],
                   "role": "media",
                   "max": 1,
-                  "anchor": "middle"
+                  "anchor": {
+                    "y": "middle"
+                  }
                 },
                 {
                   "name": "body",
@@ -821,7 +848,9 @@
                     "group"
                   ],
                   "flow": "auto",
-                  "anchor": "middle"
+                  "anchor": {
+                    "y": "middle"
+                  }
                 }
               ]
             }
@@ -841,17 +870,20 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
+            "title": {
+              "rule": "above"
+            },
             "align": "start",
             "imageFit": "contain",
             "variant": "brand"
           },
           "direction": "column",
-          "anchor": "bottom",
+          "anchor": {
+            "y": "bottom"
+          },
           "regions": [
             {
-              "name": "title",
-              "rule": true
+              "name": "title"
             },
             {
               "name": "body",
@@ -868,7 +900,8 @@
           "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
-          }
+          },
+          "opener": true
         }
       },
       "themes": {

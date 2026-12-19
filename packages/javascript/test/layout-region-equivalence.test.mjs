@@ -34,8 +34,9 @@ function convert(old) {
       return entry;
     }
     if (size !== 1) entry.size = size;
-    const { flow, ...rules } = old.regions[name];
-    return { ...entry, ...rules, ...(flow === 'none' ? { max: 1 } : flow !== undefined ? { flow } : {}) };
+    const { flow, anchor, ...rules } = old.regions[name];
+    // OPF 0.38 (FR-15): an anchor names its direction, { y: ... }.
+    return { ...entry, ...rules, ...(anchor !== undefined ? { anchor: { y: anchor } } : {}), ...(flow === 'none' ? { max: 1 } : flow !== undefined ? { flow } : {}) };
   };
   // The list of the rectangle [r0..r1] x [c0..c1]; `along` is the direction of the list it becomes.
   const list = (r0, r1, c0, c1) => {
@@ -107,7 +108,7 @@ describe('an anchor written once at the record', () => {
       if (!anchors.length || !anchors[0] || anchors.some((anchor) => anchor !== anchors[0])) continue;
       const converted = convert(old);
       const strip = (list) => list.map((entry) => entry.regions ? { ...entry, regions: strip(entry.regions) } : { ...entry, anchor: undefined });
-      const record = JSON.parse(JSON.stringify({ ...converted, anchor: anchors[0], regions: strip(converted.regions) }));
+      const record = JSON.parse(JSON.stringify({ ...converted, anchor: { y: anchors[0] }, regions: strip(converted.regions) }));
       assert.equal(JSON.stringify(record.regions).includes('"anchor"'), false);
       assert.deepEqual(compiled(layoutTemplate(record)), grids[id], id);
       hoisted.push(id);
@@ -116,7 +117,7 @@ describe('an anchor written once at the record', () => {
   });
 
   test('a heading region never inherits it', () => {
-    const template = layoutTemplate({ name: 'x', anchor: 'bottom', regions: [{ name: 'title' }, { name: 'body', accepts: ['text'] }] });
+    const template = layoutTemplate({ name: 'x', anchor: { y: 'bottom' }, regions: [{ name: 'title' }, { name: 'body', accepts: ['text'] }] });
     assert.deepEqual(template.regions.map((region) => region.anchor), ['bottom']);
     assert.equal(template.areas.find((area) => area.name === 'title').heading, true);
   });

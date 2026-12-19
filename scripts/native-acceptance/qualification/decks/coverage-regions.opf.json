@@ -778,7 +778,9 @@
             {
               "name": "body",
               "size": 1,
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             }
           ]
         },
@@ -792,17 +794,23 @@
               "accepts": [
                 "image"
               ],
-              "anchor": "bottom",
+              "anchor": {
+                "y": "bottom"
+              },
               "max": 1
             },
             {
               "name": "title",
               "size": 0.58,
-              "anchor": "top"
+              "anchor": {
+                "y": "top"
+              }
             }
           ],
           "design": {
-            "titleAlignment": "center",
+            "title": {
+              "align": "center"
+            },
             "imageFit": "contain"
           }
         }

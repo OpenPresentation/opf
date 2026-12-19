@@ -7,7 +7,7 @@ import { resolveSlideContext } from '../dist/index.js';
 const chart = { chart: { type: 'bar', data: { columns: ['Quarter', 'Revenue'], rows: [['Q1', 3], ['Q2', 5], ['Q3', 8], ['Q4', 6]] } } };
 const short = 'Revenue grew in three of four quarters.';
 const long = 'Revenue grew in three of four quarters, and the fourth fell back because two large renewals moved into the next year. The trend holds once those are counted where they were signed, and the pipeline for the first half is the largest we have had, with most of it in the two regions we opened last spring.';
-const custom = anchor => ({ name: 'Chart and statement', direction: 'column', regions: [{ name: 'title' }, { direction: 'row', regions: [{ name: 'media', accepts: ['chart'], size: 3, max: 1 }, { name: 'body', accepts: ['text'], size: 2, max: 1, ...(anchor ? { anchor } : {}) }] }] });
+const custom = anchor => ({ name: 'Chart and statement', direction: 'column', regions: [{ name: 'title' }, { direction: 'row', regions: [{ name: 'media', accepts: ['chart'], size: 3, max: 1 }, { name: 'body', accepts: ['text'], size: 2, max: 1, ...(anchor ? { anchor: { y: anchor } } : {}) }] }] });
 const compose = (slide, deck = {}) => {
   const document = { ...deck, slides: [slide] };
   return composeSlide(slide, resolveSlideContext(document, 0, {}).options);

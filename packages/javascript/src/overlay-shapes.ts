@@ -391,7 +391,7 @@ function blockTarget(composition: SlideComposition, blockPath: string): BlockTar
 }
 
 /** What composition gives an overlay shape item besides its geometry: the fitted text (in `shape.textBox`), its style and the composition settings. */
-export type OverlayShapeItemFields = Pick<ComposedItem, 'text' | 'textStyle' | 'composition'> & Partial<Pick<ComposedItem, 'alignment'>>;
+export type OverlayShapeItemFields = Pick<ComposedItem, 'text' | 'textStyle' | 'composition' | 'shapeIcon'> & Partial<Pick<ComposedItem, 'alignment'>>;
 
 /**
  * The overlay of a slide (`SlideComposition.overlayShapes`), placed on its final composition: overlay shapes by fractions of the slide or
@@ -575,7 +575,7 @@ export function representablePositionBox(box: LayoutBox, path: string): LayoutBo
 // --- validation -----------------------------------------------------------------------------------------------------
 
 /** The keys of the overlay vocabulary that only an overlay shape takes (a connector takes id, connector, adjust, stroke, alt, decorative, hidden and extensions). */
-const SHAPE_ONLY_KEYS: ReadonlySet<string> = new Set(['x', 'y', 'width', 'height', 'at', 'layer', 'shape', 'path', 'fill', 'opacity', 'style', 'shadow', 'innerShadow', 'glow', 'softEdge', 'reflection', 'blur', 'rotate', 'flip', 'text', 'align', 'anchor', 'padding', 'textDirection', 'link']);
+const SHAPE_ONLY_KEYS: ReadonlySet<string> = new Set(['x', 'y', 'width', 'height', 'at', 'layer', 'shape', 'path', 'fill', 'opacity', 'style', 'shadow', 'innerShadow', 'glow', 'softEdge', 'reflection', 'blur', 'rotate', 'flip', 'text', 'align', 'verticalAlign', 'padding', 'textDirection', 'fontWeight', 'letterSpacing', 'caps', 'lineSpacing', 'paragraphSpacing', 'link']);
 /** A validation issue of a slide's `shapes` (schema-check reports them); `code` absent means an opf/schema error. */
 export interface OverlayIssue { path: string; message: string; code?: 'shape-anchor-missing' | 'connector-end-missing'; params: Record<string, unknown> }
 

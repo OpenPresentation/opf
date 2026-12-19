@@ -58,7 +58,7 @@ test('a surface on the slide: the list the tiles may not draw grows on dark1 as 
 // The tiles may draw this list (three short entries of one level) but not in a region this narrow (201 px: the tiles need 283 px): they are
 // refused at the fit test, with no second composition, and the list grows as it does on a light slide.
 test('a list check tiles refuse at the fit test grows too', () => {
-  const layout = { name: 'Narrow', direction: 'row', regions: [{ name: 'title', size: 14, anchor: 'middle' }, { name: 'body', size: 3, accepts: ['list'], flow: 'column', anchor: 'middle' }] };
+  const layout = { name: 'Narrow', direction: 'row', regions: [{ name: 'title', size: 14, anchor: { y: 'middle' } }, { name: 'body', size: 3, accepts: ['list'], flow: 'column', anchor: { y: 'middle' } }] };
   const slide = (dark) => ({ layout: 'narrow', title: 'Spring beds', design: dark ? { variant: 'dark1' } : {}, blocks: [{ region: 'body', items: ['Seeds', 'Plan', 'Beds'] }] });
   const dark = composeSlide(slide(true), { layout, darkBackground: true }), light = composeSlide(slide(false), { layout });
   assert.equal(dark.steps?.length ?? 0, 0, 'no tiles');

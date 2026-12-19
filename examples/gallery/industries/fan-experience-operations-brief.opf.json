@@ -508,7 +508,9 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
+            "title": {
+              "rule": "above"
+            },
             "align": "start",
             "variant": "brand"
           },
@@ -516,8 +518,9 @@
           "regions": [
             {
               "name": "title",
-              "anchor": "bottom",
-              "rule": true
+              "anchor": {
+                "y": "bottom"
+              }
             },
             {
               "name": "media",
@@ -533,7 +536,8 @@
           "description": "Open a presentation with its subject and a short introduction. Add a picture when it helps establish the context.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
-          }
+          },
+          "opener": true
         },
         "agenda": {
           "name": "Agenda",
@@ -554,7 +558,9 @@
               ],
               "flow": "column",
               "arrangement": "numbered",
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             }
           ],
           "description": "Set expectations by listing the parts of a talk. Longer agendas flow across columns while preserving their order.",
@@ -583,7 +589,9 @@
                 "group"
               ],
               "flow": "grid",
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             },
             {
               "name": "aside",
@@ -636,7 +644,9 @@
                   ],
                   "role": "supporting",
                   "flow": "column",
-                  "anchor": "middle"
+                  "anchor": {
+                    "y": "middle"
+                  }
                 }
               ]
             }
@@ -652,9 +662,6 @@
           "tags": [
             "Groups of items"
           ],
-          "design": {
-            "surface": "none"
-          },
           "direction": "column",
           "regions": [
             {
@@ -716,7 +723,9 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
+            "title": {
+              "rule": "above"
+            },
             "align": "start",
             "variant": "accent1"
           },
@@ -725,14 +734,16 @@
             {
               "name": "title",
               "size": 1,
-              "anchor": "bottom",
-              "rule": true
+              "anchor": {
+                "y": "bottom"
+              }
             }
           ],
           "description": "Introduce the next part of a presentation. Use the subtitle to connect the new section to the overall argument.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
-          }
+          },
+          "opener": true
         },
         "pillars": {
           "name": "Pillars",
@@ -745,7 +756,9 @@
             "listBullet": "none"
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": {
+            "y": "middle"
+          },
           "regions": [
             {
               "name": "title"
@@ -777,7 +790,9 @@
             "variant": "surface"
           },
           "direction": "column",
-          "anchor": "middle",
+          "anchor": {
+            "y": "middle"
+          },
           "regions": [
             {
               "name": "title"
@@ -849,7 +864,6 @@
             "Numbers"
           ],
           "design": {
-            "titleAlignment": "start",
             "align": "start"
           },
           "direction": "row",
@@ -857,7 +871,9 @@
             {
               "name": "title",
               "size": 3,
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             },
             {
               "name": "body",
@@ -867,7 +883,9 @@
                 "group"
               ],
               "flow": "column",
-              "anchor": "middle"
+              "anchor": {
+                "y": "middle"
+              }
             }
           ],
           "description": "Say what the numbers mean in a start column and set the numbers beside it, one under another at the same start edge. Use two to four numbers, each with a label.",
@@ -917,17 +935,20 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
+            "title": {
+              "rule": "above"
+            },
             "align": "start",
             "imageFit": "contain",
             "variant": "brand"
           },
           "direction": "column",
-          "anchor": "bottom",
+          "anchor": {
+            "y": "bottom"
+          },
           "regions": [
             {
-              "name": "title",
-              "rule": true
+              "name": "title"
             },
             {
               "name": "body",
@@ -944,7 +965,8 @@
           "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
-          }
+          },
+          "opener": true
         }
       },
       "colorSchemes": {
@@ -962,6 +984,10 @@
           "hyperlink": "#A04436",
           "light1": "#F6EFE2",
           "light2": "#EDE0C8",
+          "good": "#2E7D4F",
+          "bad": "accent1",
+          "neutral": "accent3",
+          "highlight": "accent1",
           "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
           "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
           "tags": [

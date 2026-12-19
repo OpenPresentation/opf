@@ -393,7 +393,10 @@ jobs:
           if-no-files-found: ignore
 
   # Node 22 (the oldest supported major) and Node 26 (the current release): install, typecheck and the unit suites of all seven
-  # packages; browser, golden and native gates stay on Node 24. The renderer and PPTX suites are split in two shards.
+  # packages; browser, golden and native gates stay on Node 24. The renderer and PPTX suites are split into shards, and each leg's
+  # name carries its shard (render-1/2, pptx-2/3): the matrix below is the one place their count is written, and the step passes the
+  # name's i/n to ci-test-shards.mjs. Three PPTX shards since RR (opf#1617's Full CI, nightly 50255071317): two took 29 to 38 minutes
+  # of a 40-minute limit on slow runners. The release gate (release.yml) and the label full-ci (full-ci.yml) call this workflow.
   node-range:
     name: Node ${{ matrix.node }} (engines range, ${{ matrix.leg }})
     runs-on: ubuntu-24.04
@@ -403,7 +406,7 @@ jobs:
       fail-fast: false
       matrix:
         node: [22, 26]
-        leg: [core, render-1, render-2, pptx-1, pptx-2, editor]
+        leg: [core, render-1/2, render-2/2, pptx-1/3, pptx-2/3, pptx-3/3, editor]
     env:
       OPF_REUSE_BUILD: ${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}-${{ matrix.node }}-${{ matrix.leg }}
     steps:
@@ -433,11 +436,11 @@ jobs:
               ;;
             render-*)
               pnpm --filter @openpresentation/opf-render --fail-if-no-match run typecheck
-              node scripts/ci-test-shards.mjs --package render --script test --shard "${LEG#render-}/2"
+              node scripts/ci-test-shards.mjs --package render --script test --shard "${LEG#render-}"
               ;;
             pptx-*)
               pnpm --filter @openpresentation/opf-pptx --fail-if-no-match run typecheck
-              node scripts/ci-test-shards.mjs --package pptx --script test --shard "${LEG#pptx-}/2"
+              node scripts/ci-test-shards.mjs --package pptx --script test --shard "${LEG#pptx-}"
               ;;
             editor)
               pnpm --filter @openpresentation/opf-editor --fail-if-no-match run typecheck
@@ -670,7 +673,7 @@ jobs:
   # runner exits 0 whatever it finds (its summary is the job summary, its results the artifact), continue-on-error keeps an
   # infrastructure fault from failing the run or a release, and the report ignores it. Promotion is `--fail-on-defect` here and
   # dropping continue-on-error and the ignore. The release gate passes libreoffice: false: a report-only leg cannot stop a release,
-  # so the gate skips its 45 minutes and its LibreOffice download. The scheduled run (which has no inputs), a dispatch and full-ci
+  # so the gate skips its time and its LibreOffice download. The scheduled run (which has no inputs), a dispatch and full-ci
   # (both default to true) still run it. The comparison is with true on purpose: a missing input is null, and null == false.
   libreoffice:
     name: LibreOffice qualification (experimental)
@@ -678,7 +681,11 @@ jobs:
     runs-on: ubuntu-24.04
     container: mcr.microsoft.com/playwright:v1.65.0-noble@sha256:6e3fb709361521eb27161606e6da6d2674e5e89fa16516cb37d6fdd91372273d
     continue-on-error: true
-    timeout-minutes: 45
+    # 60 minutes (was 45; 2026-12-17). The 2026-12-15 nightly passed in 41.5 minutes (build 15.9, LibreOffice 23.9); the
+    # 2026-12-16 nightly and a full-ci run of opf#1705 hit 45 with the build at 22-23 minutes, and the rerun passed in 35. The same
+    # 88 decks took about 1.46 times as long to build in CI, but the export timed locally at both commits was not slower, so the
+    # cause is runner variance, not the engine. 60 keeps the measured worst case (build 23 + LibreOffice 24) with room.
+    timeout-minutes: 60
     env:
       OPF_LIBREOFFICE_IMAGE: mcr.microsoft.com/playwright:v1.65.0-noble@sha256:6e3fb709361521eb27161606e6da6d2674e5e89fa16516cb37d6fdd91372273d
     defaults:

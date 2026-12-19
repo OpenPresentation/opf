@@ -10,12 +10,12 @@ const authoredAlignment = {left: 'start', center: 'center', right: 'end'};
 const physicalAlignment = {start: 'left', center: 'center', end: 'right'};
 const attribute = (attrs, name) => new RegExp(`(?:^|\\s)${name}="([^"]*)"`).exec(attrs)?.[1];
 const deck = {design: {fontScheme: 'roboto'}, slides: [
-  {title: 'Centered cover', subtitle: 'Centered subtitle', design: {titleAlignment: 'center', align: 'center'}},
-  {title: 'Left title', text: 'Right aligned body', design: {titleAlignment: 'start', align: 'end'}},
+  {title: 'Centered cover', subtitle: 'Centered subtitle', design: {title: { align: 'center' }, align: 'center'}},
+  {title: 'Left title', text: 'Right aligned body', design: {title: { align: 'start' }, align: 'end'}},
   {title: 'Default title', blocks: [{text: 'Centered copy'}, {text: 'Second copy'}], design: {align: 'center'}},
   {title: 'Deck default', text: 'Deck body'},
 ]};
-const deckDesign = {...deck, design: {...deck.design, titleAlignment: 'end', align: 'center'}};
+const deckDesign = {...deck, design: {...deck.design, title: { align: 'end' }, align: 'center'}};
 let checked = 0;
 for (const input of [deck, deckDesign]) {
   const resolved = resolvePresentation(input);
@@ -23,10 +23,10 @@ for (const input of [deck, deckDesign]) {
     const svg = toSvg(input, bound.index + 1, {trace: true});
     const slide = input.slides[bound.index];
     for (const item of bound.geometry.items) {
-      // Independent statement of the rule: the title follows titleAlignment only,
+      // Independent statement of the rule: the title follows design.title.align only,
       // every other item follows align; slide design wins over the deck.
       const design = {...input.design, ...slide.design};
-      const rule = physicalAlignment[(item.field === 'title' ? design.titleAlignment : design.align) ?? 'start'];
+      const rule = physicalAlignment[(item.field === 'title' ? design.title?.align : design.align) ?? 'start'];
       assert.equal(item.alignment, rule, `${item.path}: core item.alignment`);
       const text = [...svg.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)].find(([, attrs, body]) => body === item.value && attrs.includes(`data-opf-path="${item.path}"`));
       assert.ok(text, `${item.path}: traced preview text`);
@@ -43,7 +43,7 @@ assert.equal(resolvePresentation(deck).slides[2].geometry.items[0].alignment, 'l
 // Readiness Review" cover drew a left title over a centered tag and subtitle). Only the slide's own
 // align keeps them apart, and so does the subtitle of a slide with body content (WI-2).
 const coverText = {tag: 'Compliance', title: 'Compliance Readiness Review', subtitle: 'Tandem BioSystems Compliance'};
-const coverDeck = {design: {fontScheme: 'roboto', titleAlignment: 'start', align: 'center'}, slides: [
+const coverDeck = {design: {fontScheme: 'roboto', title: { align: 'start' }, align: 'center'}, slides: [
   {layout: 'title-subtitle', ...coverText},
   {layout: 'title-subtitle', ...coverText, design: {align: 'end'}},
   {...coverText, text: 'Body copy'},

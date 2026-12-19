@@ -19,6 +19,9 @@ const compose = async (document) => {
 };
 const withoutIcons = (document) => JSON.parse(JSON.stringify(document), (key, value) => (value && typeof value === 'object' && !Array.isArray(value) && 'icon' in value ? (({ icon: _icon, ...rest }) => rest)(value) : value));
 const listSize = (composed, path) => composed.items.find((item) => item.path === path).text.fontSize;
+// The type scale's half steps at the default 16 px floor on a 1280 x 720 canvas (16, 17, 18, 20, 21, 23, 24, 26, 28, 30, 32, 35, ...).
+const SCALE = Array.from({ length: 24 }, (_, power) => Math.round(16 * (28 / 16) ** (power / 8)));
+const stepBelow = (size) => Math.max(16, ...SCALE.filter((step) => step < size - 1e-6));
 const dropped = (composed) => composed.diagnostics.filter((entry) => entry.code === 'icon-dropped');
 
 test('four metrics with icons in two rows: no chip meets another metric', async () => {
@@ -77,8 +80,21 @@ test('icons on a list in a weighted column draw on compact chips where they cost
   assert.equal(listSize(composed, 'slides.0.blocks.1.items'), listSize(await compose(withoutIcons(document)), 'slides.0.blocks.1.items'));
 });
 
-test('icons with no room are reported with what bounds the block, and the text keeps the size it has without them', async () => {
+// FR-12 (E4): a chip shrinks to its floor (0.9 of the compact chip) before its icon is dropped. At 4:1 the floor chips fit: the icons
+// are drawn, and the list is set at 21 px with them where it is 23 px without them: the icons cost the list at most one step of the type
+// scale, never more.
+test('icons in a thin weighted column draw on floor chips before they are dropped', async () => {
   const document = deck({ title: 'Thin weighted column', composition: { mode: 'column', weights: [4, 1] }, blocks: [relay, { items: points }] });
+  const composed = await compose(document);
+  assert.equal(composed.icons.length, 3);
+  assert.equal(dropped(composed).length, 0);
+  const drawn = listSize(composed, 'slides.0.blocks.1.items'), plain = listSize(await compose(withoutIcons(document)), 'slides.0.blocks.1.items');
+  assert.ok(drawn <= plain && drawn >= stepBelow(plain), `${drawn} px with the icons against ${plain} px without them: at most one step`);
+});
+
+test('icons with no room are reported with what bounds the block, and the text keeps the size it has without them', async () => {
+  // FR-12: 6:1, where even the floor chips do not fit (at 4:1 they do, above).
+  const document = deck({ title: 'Thin weighted column', composition: { mode: 'column', weights: [6, 1] }, blocks: [relay, { items: points }] });
   const composed = await compose(document);
   assert.equal((composed.icons ?? []).length, 0);
   assert.deepEqual(dropped(composed).map((entry) => entry.path), points.map((_, index) => `slides.0.blocks.1.items.${index}.icon`));

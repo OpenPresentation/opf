@@ -21,7 +21,9 @@ assert.equal(engineDefaults.chartType, ENGINE_DEFAULT_CHART_TYPES[0], "the rende
 // Every id resolves to itself and its renderer construct matches the OOXML mapping.
 const kindByElement = {
   barChart: "bar", lineChart: "line", areaChart: "area", pieChart: "pie", doughnutChart: "doughnut",
-  scatterChart: "scatter", radarChart: "radar", treemapChart: "treemap", histogramChart: "histogram",
+  scatterChart: "scatter", bubbleChart: "scatter", radarChart: "radar", treemapChart: "treemap", histogramChart: "histogram",
+  // 0.38: a stock chart is drawn by the line renderer (spec.stock draws its candles); a sunburst is its own construct.
+  stockChart: "line", sunburstChart: "sunburst",
   boxWhiskerChart: "box", waterfallChart: "waterfall", funnelChart: "funnel", mapChart: "map"
 };
 const grouping = { standard: "standard", clustered: "clustered", stacked: "stacked", percentStacked: "percentStacked" };
@@ -48,6 +50,7 @@ for (const id of CORE_CHART_TYPES) {
   } else if (spec.kind === "line") {
     assert.equal(spec.grouping, openxml.grouping ?? "standard", `${id}: grouping`);
     assert.equal(spec.markers, openxml.marker === true, `${id}: marker`);
+    assert.equal(spec.stock === true, openxml.element === "stockChart", `${id}: candles only for c:stockChart`);
   } else if (spec.kind === "area") {
     assert.equal(spec.grouping, openxml.grouping ?? "standard", `${id}: grouping`);
   } else if (spec.kind === "radar") {

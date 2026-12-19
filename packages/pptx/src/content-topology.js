@@ -1,5 +1,5 @@
 import {sourceRunStyles, validateSourceRunStyles, restoreSourceRunStyles} from './source-run-styles.js';
-import {BLOCK_SIZE_KEY, gridCells, isGridCell} from '@openpresentation/opf/composition';
+import {BLOCK_SIZE_KEY, gridCells, isGridCell, normalizeBlockRule} from '@openpresentation/opf/composition';
 // Content topology (spec-gap closure P1): the structure of a slide's content
 // survives a PPTX round trip through the OPF_SLIDE_V1 record.
 //
@@ -21,14 +21,18 @@ import {BLOCK_SIZE_KEY, gridCells, isGridCell} from '@openpresentation/opf/compo
 //            | {form: 'blocks', blocks: Node[]}
 //            | {form: 'regions', regions: {[key]: Node}}   // 0.34 and earlier: key = a slide key that named a cell (`top:start`);
 //                                                             // import rebuilds it as blocks whose `region` names the cell (OPF 0.35)
-//   Node     = {t: 'group', id?, ext?, comp?, typed?, pin?, in?, surf?, al?, blocks: Node[]}
-//            | {t: 'leaf', k, id?, ext?, typed?, pin?, in?, surf?, al?, bullets?, box?, lines?, wrap?, size?}   // box = [x, y, w, h] reference px, 1 decimal
+//   Node     = {t: 'group', id?, ext?, comp?, typed?, pin?, in?, surf?, al?, rule?, blocks: Node[]}
+//            | {t: 'leaf', k, id?, ext?, typed?, pin?, in?, surf?, al?, rule?, typo?, bullets?, box?, lines?, wrap?, size?}   // box = [x, y, w, h] reference px, 1 decimal
 //   pin = the block's authored `region` (a layout region pin, OPF 0.19 and RR-81, or a cell of the slide grid, OPF 0.35), restored onto the block
 //   surf = the block's or group's authored `surface` (FR-14, OPF 0.38: a preset name or a SurfaceStyle), restored onto it; a 0.37 file's
 //          `emph` (its `emphasis`, LH-06) is read as the surface it became (true `emphasis`, false `none`)
+//   typo = the block's own typography (FR-13): {fontWeight?, letterSpacing?, caps?, lineSpacing?, paragraphSpacing?}, restored onto it; the
+//          native runs carry the look, so a run key equal to the block's default comes back on the block alone
 //   al  = the authored `align` (start, center or end, FR-17) of a group or of a text, quote or metric block, restored onto it. The native
 //         paragraphs hold only the resolved alignment, which cannot tell a block's own align from its group's or the design's. A shape
 //         block's align is read back from its paragraphs (shape-import.js) and is not stored here.
+//   rule = the block's or group's authored `rule` (FR-18: 'above', 'below' or {position, color?, thickness?}), restored onto it; the
+//          native line the exporter drew for it is consumed on import (src/title-rule.js)
 //   size = a shape leaf's authored size (FR-21, the payload key BLOCK_SIZE_KEY), restored onto it; a picture's size is in its OPF_IMAGE_V1 tag
 //   in  = the template region a root block was drawn in (RR-81): where its shapes are, for editors and diagnostics; never restored
 //   typed = true when the authored block spelled out its `type`
@@ -308,6 +312,7 @@ export function contentTopology(slide, items, slideIndex, report = () => {}) {
     if (pinOf(block.region)) node.pin = block.region;
     if (typeof block.surface === 'string' || object(block.surface)) node.surf = clone(block.surface);
     if (ALIGNS.includes(block.align) && (isGroup(block) || ['text', 'quote', 'metric'].includes(blockKind(block)))) node.al = block.align;
+    if (normalizeBlockRule(block.rule)) node.rule = clone(block.rule);
     if (regionOf.has(path)) node.in = regionOf.get(path);
     return node;
   };
@@ -330,6 +335,8 @@ export function contentTopology(slide, items, slideIndex, report = () => {}) {
     if ((kind === 'list' || leaf.bullets) && block.columns !== undefined) leaf.columns = block.columns;
     if (kind === 'shape' && validSize(block[BLOCK_SIZE_KEY])) leaf.size = clone(block[BLOCK_SIZE_KEY]);
     if (kind === 'text') { const styles = sourceRunStyles(block.text); if (styles) leaf.sourceStyles = styles; }
+    const typo = blockTypography(block);
+    if (typo) leaf.typo = typo;
     if (kind === 'text' && wrapped.has(`${path}.text`)) Object.assign(leaf, wrapped.get(`${path}.text`));
     return leaf;
   };
@@ -538,6 +545,45 @@ const validField = value => { if (value?.sourceStyles !== undefined) validateSou
 /** The root payload leaves of a root-form record: [{field, box?}]. */
 export const rootFields = topology => topology.fields ?? [{field: topology.field, box: topology.box, lines: topology.lines, wrap: topology.wrap, sourceStyles: topology.sourceStyles}];
 
+// FR-13: a block's typography keys (opf.schema.json ContentPayload), each with the schema's range.
+export const TYPOGRAPHY = Object.freeze({
+  fontWeight: value => Number.isInteger(value) && value >= 100 && value <= 900 && value % 100 === 0,
+  letterSpacing: value => typeof value === 'number' && Number.isFinite(value) && value >= -0.1 && value <= 0.5,
+  caps: value => value === 'all' || value === 'small' || value === 'none',
+  lineSpacing: value => typeof value === 'number' && Number.isFinite(value) && value >= 0.7 && value <= 3,
+  paragraphSpacing: value => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 4,
+});
+export function blockTypography(block) {
+  const entries = Object.keys(TYPOGRAPHY).filter(key => block[key] !== undefined && TYPOGRAPHY[key](block[key])).map(key => [key, block[key]]);
+  return entries.length ? Object.fromEntries(entries) : undefined;
+}
+// The imported runs carry the block's look on every run (the export writes it there): a run key that equals what the block gives
+// (its weight, and the bold flag that weight writes, its letterSpacing, its caps) is the block's, so the run drops it; runs left with
+// text only join back into a string.
+export function restoreTypography(payload, typo) {
+  Object.assign(payload, clone(typo));
+  const strip = value => {
+    if (!Array.isArray(value)) return value;
+    const runs = value.map(run => {
+      if (!object(run)) return run;
+      const own = {...run};
+      if (typo.fontWeight !== undefined && own.fontWeight === typo.fontWeight) delete own.fontWeight;
+      if (typo.fontWeight !== undefined && own.fontWeight === undefined && own.bold === (typo.fontWeight >= 600)) delete own.bold;
+      if (typo.letterSpacing !== undefined && own.letterSpacing === typo.letterSpacing) delete own.letterSpacing;
+      if (typo.caps !== undefined && (own.caps === typo.caps || (typo.caps === 'none' && own.caps === undefined))) delete own.caps;
+      return Object.keys(own).length === 1 && typeof own.text === 'string' ? own.text : own;
+    });
+    return runs.every(run => typeof run === 'string') ? runs.join('') : runs;
+  };
+  if (payload.text !== undefined) payload.text = strip(payload.text);
+  // A list's items and bullets carry the block's caps, letterSpacing and weight on every run once read back: an entry is a string, runs, or
+  // an object whose `text` is one of those.
+  for (const key of ['items', 'bullets']) {
+    if (!Array.isArray(payload[key])) continue;
+    payload[key] = payload[key].map(entry => Array.isArray(entry) ? strip(entry) : object(entry) && entry.text !== undefined ? {...entry, text: strip(entry.text)} : entry);
+  }
+}
+
 /** Throws when `value` is not a well-formed topology record. Returns it otherwise. */
 // A node's surface: its `surf`, else a 0.37 record's `emph` as the surface OPF 0.38 renamed it to.
 const surfaceOf = node => node.surf !== undefined ? clone(node.surf) : node.emph === true ? 'emphasis' : node.emph === false ? 'none' : undefined;
@@ -553,7 +599,9 @@ export function validateTopology(value) {
     if (item.typed !== undefined && item.typed !== true) throw Error('Invalid content node type flag.');
     if ((item.pin !== undefined && !pinOf(item.pin)) || (item.in !== undefined && !REGION_NAME.test(item.in ?? ''))) throw Error('Invalid content node region.');
     if (item.emph !== undefined && typeof item.emph !== 'boolean') throw Error('Invalid content node emphasis.');
+    if (item.typo !== undefined && (item.t !== 'leaf' || !object(item.typo) || !Object.keys(item.typo).length || Object.entries(item.typo).some(([key, value]) => !TYPOGRAPHY[key]?.(value)))) throw Error('Invalid content node typography.');
     if (item.surf !== undefined && typeof item.surf !== 'string' && !object(item.surf)) throw Error('Invalid content node surface.');
+    if (item.rule !== undefined && !normalizeBlockRule(item.rule)) throw Error('Invalid content node rule.');
     if (item.al !== undefined && (!ALIGNS.includes(item.al) || !(item.t === 'group' || ['text', 'quote', 'metric'].includes(item.k)))) throw Error('Invalid content node alignment.');
     if (item.columns !== undefined && (item.t !== 'leaf' || !(item.k === 'list' || (item.k === 'text' && item.bullets === true)) || ![1, 2, 3, 'auto'].includes(item.columns))) throw Error('Invalid list columns.');
     if (item.t === 'group') {
@@ -703,7 +751,9 @@ export function rebuildContent(topology, blocks, bounds, placed, intactStyles = 
     if (leaf.node.pin !== undefined) payload.region = leaf.node.pin;
     const leafSurface = surfaceOf(leaf.node);
     if (leafSurface !== undefined) payload.surface = leafSurface;
+    if (leaf.node.typo !== undefined) restoreTypography(payload, leaf.node.typo);
     if (leaf.node.al !== undefined && (payload.text !== undefined || payload.quote !== undefined || payload.metric !== undefined)) payload.align = leaf.node.al;
+    if (leaf.node.rule !== undefined) payload.rule = clone(leaf.node.rule);
     if (leaf.node.columns !== undefined && (payload.items || payload.bullets)) payload.columns = leaf.node.columns;
     if (leaf.node.size !== undefined && (typeof payload.shape === 'string' || payload.path !== undefined) && payload.image === undefined) payload[BLOCK_SIZE_KEY] = clone(leaf.node.size);
     return payload;
@@ -723,6 +773,7 @@ export function rebuildContent(topology, blocks, bounds, placed, intactStyles = 
     const groupSurface = surfaceOf(item);
     if (groupSurface !== undefined) group.surface = groupSurface;
     if (item.al !== undefined) group.align = item.al;
+    if (item.rule !== undefined) group.rule = clone(item.rule);
     group.blocks = children;
     return group;
   };

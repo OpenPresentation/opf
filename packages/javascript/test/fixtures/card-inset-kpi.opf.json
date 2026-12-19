@@ -61,7 +61,9 @@
     },
     "dimensions": "16:10",
     "background": "dark1",
-    "titleAlignment": "start",
+    "title": {
+      "align": "start"
+    },
     "surface": "card",
     "imageFit": "contain",
     "listBullet": "image"
@@ -769,7 +771,9 @@
             "Openers and closers"
           ],
           "design": {
-            "titleAlignment": "start",
+            "title": {
+              "rule": "above"
+            },
             "align": "start",
             "variant": "brand"
           },
@@ -777,8 +781,9 @@
           "regions": [
             {
               "name": "title",
-              "anchor": "bottom",
-              "rule": true
+              "anchor": {
+                "y": "bottom"
+              }
             },
             {
               "name": "media",
@@ -794,7 +799,8 @@
           "description": "Open a presentation with its subject and a short introduction. Add a picture when it helps establish the context.",
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
-          }
+          },
+          "opener": true
         },
         "text": {
           "name": "Text",
@@ -981,7 +987,9 @@
                   ],
                   "role": "supporting",
                   "flow": "column",
-                  "anchor": "middle"
+                  "anchor": {
+                    "y": "middle"
+                  }
                 }
               ]
             }
@@ -1014,7 +1022,9 @@
                   ],
                   "role": "media",
                   "max": 1,
-                  "anchor": "middle"
+                  "anchor": {
+                    "y": "middle"
+                  }
                 },
                 {
                   "name": "body",
@@ -1026,7 +1036,9 @@
                     "group"
                   ],
                   "flow": "auto",
-                  "anchor": "middle"
+                  "anchor": {
+                    "y": "middle"
+                  }
                 }
               ]
             }
@@ -1070,7 +1082,9 @@
                   ],
                   "role": "supporting",
                   "flow": "column",
-                  "anchor": "middle"
+                  "anchor": {
+                    "y": "middle"
+                  }
                 }
               ]
             }

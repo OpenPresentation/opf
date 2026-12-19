@@ -451,7 +451,10 @@ function embeddedSets(document: unknown): Map<string, IconSetRecord> {
   return sets;
 }
 
-/** Every `icon` value of a document (or a slide), with its dotted path: list entries, metrics and groups at any depth. */
+/**
+ * Every `icon` value of a document (or a slide), with its dotted path: list entries, metrics, groups and shape blocks at any depth, and
+ * FR-12's overlay shapes (`shapes.N.icon`).
+ */
 export function documentIcons(input: unknown): { path: string; value: unknown }[] {
   const found: { path: string; value: unknown }[] = [];
   const payload = (value: unknown, path: string, depth: number) => {
@@ -464,6 +467,37 @@ export function documentIcons(input: unknown): { path: string; value: unknown }[
   // A slide holds root payload fields (items, metric) or blocks, as a group does; a block placed in a cell of its grid is one of them.
   // composeSlide's own view of such a slide keeps each cell under its cell word (`start`, `center+end`, ...), each a payload of its
   // own: their icons are loaded, drawn and reported as any block's.
+  const slide = (value: unknown, path: string) => {
+    payload(value, path, 0);
+    if (isRec(value) && Array.isArray(value.shapes)) value.shapes.forEach((shape, index) => { if (isRec(shape) && shape.icon !== undefined) found.push({ path: `${path}.shapes.${index}.icon`, value: shape.icon }); });
+    if (isRec(value)) for (const key of gridCells) payload(value[key], `${path}.${key}`, 1);
+  };
+  if (isRec(input) && Array.isArray(input.slides)) input.slides.forEach((value, index) => { slide(value, `slides.${index}`); });
+  else slide(input, 'slide');
+  return found;
+}
+
+/**
+ * FR-12: the `chip` of a list, a metric block or a group (at any depth, a block in a cell of a slide's grid too) with no `icon` under it,
+ * by dotted path: nothing is drawn with it (finding opf/chip-unused). A chip on another kind of block is a format error instead, an
+ * entry's or a metric's own `chip` needs its `icon` (the schema), and design.chip is a default, which may style nothing on a slide.
+ */
+export function unusedChips(input: unknown): string[] {
+  const found: string[] = [];
+  // A shape block's icon takes no chip (`iconColor`): a preset with no `image`, or a custom `path`, and no group (isShapeBlock).
+  const shapeBlock = (value: Record<string, unknown>) => !Array.isArray(value.blocks) && value.image === undefined && (value.type === 'shape' || typeof value.shape === 'string' || value.path !== undefined);
+  const hasIcon = (value: unknown, depth: number): boolean => {
+    if (!isRec(value) || depth > 40) return false;
+    if ((value.icon !== undefined && !shapeBlock(value)) || (isRec(value.metric) && value.metric.icon !== undefined)) return true;
+    for (const key of ['items', 'bullets']) { const entries = value[key]; if (Array.isArray(entries) && entries.some(entry => isRec(entry) && entry.icon !== undefined)) return true; }
+    return Array.isArray(value.blocks) && value.blocks.some(block => hasIcon(block, depth + 1));
+  };
+  const payload = (value: unknown, path: string, depth: number) => {
+    if (!isRec(value) || depth > 40) return;
+    const holds = ['items', 'bullets', 'metric', 'blocks'].some(key => value[key] !== undefined);
+    if (depth > 0 && value.chip !== undefined && holds && !hasIcon(value, depth)) found.push(`${path}.chip`);
+    if (Array.isArray(value.blocks)) value.blocks.forEach((block, index) => { payload(block, `${path}.blocks.${index}`, depth + 1); });
+  };
   const slide = (value: unknown, path: string) => {
     payload(value, path, 0);
     if (isRec(value)) for (const key of gridCells) payload(value[key], `${path}.${key}`, 1);
@@ -748,8 +782,12 @@ export function embedIcons(document: unknown, options: IconOptions = {}): { docu
 // ------------------------------------------------------------------------------------------------------------------------------
 // Colors
 
-/** The color of an icon's chip or glyph: the slide's primary with a DrawingML luminance transform, or a scheme slot. */
-export interface IconPaint { hex: string; role: 'primary' | 'bg1' | 'tx1'; lumMod?: number; lumOff?: number }
+/**
+ * The color of an icon's chip or glyph: the slide's primary with a DrawingML luminance transform, or a scheme slot. FR-12: `ref`, a
+ * color the author set (an IconChip's `fill` or `color`, a shape's `iconColor` or its text color): `ref` is the ColorRef as written,
+ * which the export writes as the theme color it names where the theme holds it.
+ */
+export interface IconPaint { hex: string; role: 'primary' | 'bg1' | 'tx1' | 'ref'; lumMod?: number; lumOff?: number; ref?: unknown }
 /** LH-14: on a light slide the chip is the primary lightened to 20% of its luminance plus 80% (PowerPoint's "Lighter 80%"). */
 export const ICON_CHIP_TINT = { lumMod: 20000, lumOff: 80000 } as const;
 /** The least contrast of an icon's glyph against its chip (WCAG 1.4.11, graphical objects). */
@@ -772,6 +810,72 @@ export function iconColors(roles: Pick<ResolvedColorRoles, 'primary' | 'text' | 
   return { chip, glyph };
 }
 
+/**
+ * FR-12: an icon chip as written (`chip` on a list entry, a metric, a list, a group, or design.chip): its preset shape (or `none`), the
+ * ColorRefs of its fill and glyph, and its size in reference pixels. composeSlide merges the levels field by field (iconChipAt).
+ */
+export interface IconChipSpec { shape?: string; fill?: unknown; color?: unknown; size?: number }
+/**
+ * FR-12: an IconChip value as written, or undefined for anything that is neither an object nor 'none' (the short form of
+ * `{ shape: 'none' }`). Fields of the wrong type are left out.
+ */
+export function iconChipSpec(value: unknown): IconChipSpec | undefined {
+  if (value === 'none') return { shape: 'none' };
+  if (!isRec(value)) return undefined;
+  const size = typeof value.size === 'number' && Number.isFinite(value.size) && value.size > 0 ? value.size : undefined;
+  return { ...(typeof value.shape === 'string' ? { shape: value.shape } : {}), ...(value.fill !== undefined ? { fill: value.fill } : {}), ...(value.color !== undefined ? { color: value.color } : {}), ...(size !== undefined ? { size } : {}) };
+}
+/** FR-12: the chip specs from the nearest (first) to the farthest, merged field by field: the nearest that sets a field wins. */
+export function mergeIconChips(...levels: readonly unknown[]): IconChipSpec | undefined {
+  const merged: IconChipSpec = {};
+  for (const level of [...levels].reverse()) Object.assign(merged, iconChipSpec(level) ?? {});
+  return Object.keys(merged).length ? merged : undefined;
+}
+/**
+ * FR-12: the chip and glyph colors of an icon whose `chip` sets a fill or a glyph color (or no chip, `shape: none`). `base` is the
+ * default pair (iconColors); `resolve` turns a ColorRef into a hex color (undefined when it does not resolve); `ground` is the color
+ * behind a chipless glyph (the slide's background, or the card or surface it sits on). An author's color is a `ref` paint, which the
+ * export writes as the theme color it names. A glyph without its own color takes the primary where it reads ICON_MIN_CONTRAST on its
+ * chip (or ground), else the scheme color that reads best there.
+ */
+export function chipColors(base: { chip: IconPaint; glyph: IconPaint }, chip: IconChipSpec | undefined, roles: Pick<ResolvedColorRoles, 'primary' | 'text' | 'background'>, resolve: (reference: unknown) => string | undefined, ground?: string): { chip: IconPaint; glyph: IconPaint } {
+  if (!chip) return base;
+  const own = (reference: unknown): IconPaint | undefined => { if (reference === undefined) return undefined; const hex = normalizeHexColor(resolve(reference)); return hex ? { hex, role: 'ref', ref: reference } : undefined; };
+  const none = chip.shape === 'none', fill = own(chip.fill), color = own(chip.color);
+  const chipPaint = fill ?? base.chip;
+  if (color) return { chip: chipPaint, glyph: color };
+  if (!fill && !none) return { chip: chipPaint, glyph: base.glyph };
+  const backdrop = none ? normalizeHexColor(ground) ?? normalizeHexColor(roles.background) ?? '#FFFFFF' : chipPaint.hex, primary = normalizeHexColor(roles.primary) ?? roles.primary;
+  if ((colorContrast(primary, backdrop) ?? 0) >= ICON_MIN_CONTRAST) return { chip: chipPaint, glyph: { hex: primary, role: 'primary' } };
+  const readable = readableSchemeColor(backdrop, roles as ResolvedColorRoles);
+  return { chip: chipPaint, glyph: { hex: readable.hex, role: readable.slot === 'bg1' ? 'bg1' : 'tx1' } };
+}
+/** FR-12 #1626: the least contrast of the number or glyph on a ground-aware chip (groundChipColors) against the chip (WCAG 1.4.3, text). */
+export const CHIP_TEXT_MIN_CONTRAST = 4.5;
+/**
+ * FR-12 #1626: the colors of a solid chip whose default fill is the primary (a number chip, an icon chip drawn solid), measured against the
+ * ground it sits on (`ground`: the slide's background color, or the fill of the card it sits in). The default fill is the primary where it
+ * reads ICON_MIN_CONTRAST (3:1) against the ground, else the ground's text color (the slide's text, or the scheme's light or dark where it
+ * reads better there). The number or glyph is the primary where it reads CHIP_TEXT_MIN_CONTRAST (4.5:1) on the chip, else the scheme
+ * color that reads best on the chip (the slide's background or text, the scheme's light or dark). Every default is a scheme role or slot (`resolve('light1')` and `resolve('dark1')` give the scheme's light and
+ * dark; without them only the slide's roles are candidates), never a literal; the chip's own `fill` and `color` (a number chip's `color` defaults to its level's `color`) are kept as written, at any contrast. The
+ * ground is a color: a picture is not measured, so a chip on a picture without an overlay needs its own fill.
+ */
+export function groundChipColors(roles: Pick<ResolvedColorRoles, 'primary' | 'text' | 'background'>, ground: string | undefined, chip: IconChipSpec | undefined, resolve: (reference: unknown) => string | undefined): { chip: IconPaint; glyph: IconPaint } {
+  const own = (reference: unknown): IconPaint | undefined => { if (reference === undefined) return undefined; const hex = normalizeHexColor(resolve(reference)); return hex ? { hex, role: 'ref', ref: reference } : undefined; };
+  const contrast = (a: string, b: string) => colorContrast(a, b) ?? 0;
+  // The candidate that reads best on `on`; the earlier one wins a tie, so the slide's own roles come before the scheme's slots.
+  const best = (candidates: readonly IconPaint[], on: string) => candidates.reduce((kept, next) => contrast(next.hex, on) > contrast(kept.hex, on) ? next : kept);
+  const primary: IconPaint = { hex: normalizeHexColor(roles.primary) ?? roles.primary, role: 'primary' };
+  const back = normalizeHexColor(ground) ?? normalizeHexColor(roles.background) ?? '#FFFFFF';
+  const background: IconPaint = { hex: normalizeHexColor(roles.background) ?? roles.background, role: 'bg1' }, text: IconPaint = { hex: normalizeHexColor(roles.text) ?? roles.text, role: 'tx1' };
+  const scheme = (['light1', 'dark1'] as const).flatMap(slot => { const hex = normalizeHexColor(resolve(slot)); return hex ? [{ hex, role: 'ref' as const, ref: slot }] : []; });
+  const fill = own(chip?.fill) ?? (contrast(primary.hex, back) >= ICON_MIN_CONTRAST ? primary : best([text, ...scheme], back));
+  const color = own(chip?.color);
+  if (color) return { chip: fill, glyph: color };
+  if (contrast(primary.hex, fill.hex) >= CHIP_TEXT_MIN_CONTRAST) return { chip: fill, glyph: primary };
+  return { chip: fill, glyph: best([background, text, ...scheme], fill.hex) };
+}
 /**
  * FR-16: the color of a slide's heading mark (`slide.icon`), drawn with no chip: the primary where it reads ICON_MIN_CONTRAST against the
  * background, else the text color. The export names it by its theme slot as it does a glyph's.

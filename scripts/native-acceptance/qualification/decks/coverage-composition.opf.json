@@ -460,6 +460,126 @@
           "text": "Every corner of this band lies on an edge of the slide, so the rounded picture is drawn square."
         }
       ]
+    },
+    {
+      "id": "block-place",
+      "title": "Three marks at the start, middle and end of their lines",
+      "composition": {
+        "mode": "column"
+      },
+      "blocks": [
+        {
+          "composition": {
+            "anchor": {
+              "x": "start"
+            }
+          },
+          "blocks": [
+            {
+              "shape": "ellipse",
+              "aspectRatio": 1,
+              "fill": "accent1"
+            }
+          ]
+        },
+        {
+          "composition": {
+            "anchor": {
+              "x": "center"
+            }
+          },
+          "blocks": [
+            {
+              "shape": "ellipse",
+              "aspectRatio": 1,
+              "fill": "accent2"
+            }
+          ]
+        },
+        {
+          "composition": {
+            "anchor": {
+              "x": "end"
+            }
+          },
+          "blocks": [
+            {
+              "shape": "ellipse",
+              "aspectRatio": 1,
+              "fill": "accent3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "block-stretch",
+      "title": "Two cards hug their text, one stretched to the row",
+      "design": {
+        "surface": "card"
+      },
+      "composition": {
+        "mode": "row",
+        "anchor": {
+          "y": "top"
+        }
+      },
+      "blocks": [
+        {
+          "text": "Short note."
+        },
+        {
+          "text": "A longer note that takes several lines."
+        },
+        {
+          "text": "Stretched.",
+          "anchor": {
+            "x": "stretch",
+            "y": "stretch"
+          }
+        }
+      ]
+    },
+    {
+      "id": "block-distribute",
+      "title": "Two columns: notes in the middle and at the foot",
+      "composition": {
+        "mode": "row"
+      },
+      "blocks": [
+        {
+          "composition": {
+            "mode": "column",
+            "anchor": {
+              "y": "middle"
+            }
+          },
+          "blocks": [
+            {
+              "text": "First note, in the middle."
+            },
+            {
+              "text": "Second note, in the middle."
+            }
+          ]
+        },
+        {
+          "composition": {
+            "mode": "column",
+            "anchor": {
+              "y": "bottom"
+            }
+          },
+          "blocks": [
+            {
+              "text": "First note, at the foot."
+            },
+            {
+              "text": "Second note, at the foot."
+            }
+          ]
+        }
+      ]
     }
   ],
   "assets": {
@@ -481,7 +601,9 @@
             {
               "name": "body",
               "size": 1,
-              "anchor": "middle",
+              "anchor": {
+                "y": "middle"
+              },
               "accepts": [
                 "quote"
               ]
@@ -498,7 +620,9 @@
                 {
                   "name": "byline",
                   "size": 1,
-                  "anchor": "middle"
+                  "anchor": {
+                    "y": "middle"
+                  }
                 }
               ]
             }

@@ -7,9 +7,10 @@
     "Openers and closers"
   ],
   "design": {
-    "titleAlignment": "start",
+    "title": {
+      "rule": "above"
+    },
     "align": "start",
-    "imageFit": "cover",
     "mirror": true,
     "variant": "brand"
   },
@@ -18,8 +19,9 @@
     {
       "name": "title",
       "size": 5,
-      "anchor": "middle",
-      "rule": true
+      "anchor": {
+        "y": "middle"
+      }
     },
     {
       "name": "media",
@@ -36,5 +38,6 @@
   "description": "Open a presentation with a picture that fills one side of the slide to its edges and the title standing in the middle of the solid side. Without a picture the title takes the whole slide.",
   "preview": {
     "vectorSrc": "https://www.pptx.gallery/layout-previews/cover-split.svg"
-  }
+  },
+  "opener": true
 }
