@@ -10057,6 +10057,53 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     }
     return proseRowWeights(nodes, equal.map(box => box.width), hasCards, settings);
   };
+  // FR-21 (Q5, the owner's answer: "A fixed pixel width narrows its cell in every row and grid column. A block with a pixel width claims
+  // that width and no more; the text beside it gets the rest."): the side-by-side cells of a row or a grid (`boxes`, one per node). A column
+  // (the cells of one left edge and width) whose every block has a size that fixes its width (widthPx, or a height with the frame's known
+  // proportions) takes the widest width they are drawn at (a picture with its card's inset, a block with its own surface's padding), never more
+  // than it had; the other cells of each row share what that frees in proportion to their widths, the gaps unchanged. A row or grid of only
+  // such columns, or a column that also holds a block without a fixed width or one that places itself across by its own anchor.x, keeps its
+  // cells. Undefined when nothing narrows.
+  const narrowSizedColumns = (nodes: readonly Pending[], boxes: readonly LayoutBox[]): LayoutBox[] | undefined => {
+    if (nodes.length < 2 || boxes.length !== nodes.length) return undefined;
+    const key = (box: LayoutBox) => `${Math.round(box.x)}:${Math.round(box.width)}`, columns = new Map<string, number[]>();
+    boxes.forEach((box, index) => columns.set(key(box), [...columns.get(key(box)) ?? [], index]));
+    if (columns.size < 2) return undefined;
+    const target = new Map<string, number>();
+    for (const [column, members] of columns) {
+      let widest = 0;
+      for (const index of members) {
+        const node = nodes[index]!, size = sizeOf(node), ownX = node.anchor?.x;
+        // A block its own surface frames claims the surface's padding too.
+        const pad = surfacePad(node), inset = (node.field === 'shape' ? 0 : tableCardInset()) + (pad?.left ?? 0) + (pad?.right ?? 0), cell = boxes[index]!, height = Math.max(scale, cell.height - inset);
+        // A block that places itself across its cell (its own anchor.x) keeps the cell it is placed in.
+        const fixed = size && !(ownX === 'start' || ownX === 'center' || ownX === 'end') ? fixedBlockWidth(size, height, scale, sizedAspect(node)) : undefined;
+        if (fixed === undefined) { widest = Infinity; break; }
+        // The width it is drawn at: a frame of known proportions is narrower when the cell's height holds it.
+        const drawn = sizedBox(size!, { x: 0, y: 0, width: Math.max(scale, cell.width - inset), height }, scale, {}, sizesBothSides(size!) ? undefined : sizedAspect(node), false).box.width;
+        widest = Math.max(widest, Math.min(fixed, drawn) + inset);
+      }
+      const width = boxes[members[0]!]!.width;
+      if (widest < width - scale) target.set(column, widest);
+    }
+    if (!target.size || target.size === columns.size) return undefined;
+    const rowsOf = new Map<number, number[]>();
+    boxes.forEach((box, index) => rowsOf.set(Math.round(box.y), [...rowsOf.get(Math.round(box.y)) ?? [], index]));
+    const next = boxes.map(box => ({ ...box }));
+    for (const members of rowsOf.values()) {
+      const order = [...members].sort((a, b) => boxes[a]!.x - boxes[b]!.x), narrowed = order.filter(index => target.has(key(boxes[index]!)));
+      const others = order.filter(index => !target.has(key(boxes[index]!)));
+      if (!narrowed.length || !others.length) continue;
+      const freed = narrowed.reduce((sum, index) => sum + boxes[index]!.width - target.get(key(boxes[index]!))!, 0), shared = others.reduce((sum, index) => sum + boxes[index]!.width, 0);
+      let x = boxes[order[0]!]!.x;
+      order.forEach((index, position) => {
+        const box = boxes[index]!, width = target.get(key(box)) ?? box.width + freed * box.width / shared;
+        next[index] = { ...box, x, width };
+        x += width + (position + 1 < order.length ? boxes[order[position + 1]!]!.x - (box.x + box.width) : 0);
+      });
+    }
+    return next;
+  };
   // LH-44: when the grid the scores chose gives a table a cell narrower than its words (the sum of its columns' minimum widths at the
   // starting size, plus a card's insets), the arrangement changes. Two candidates are scored against that grid and the lowest wins:
   //  - beside: the table at its natural width (at least its minimum, at most TABLE_MAX_SHARE of the area) and the other blocks
@@ -10584,6 +10631,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const first = count - count % cols, short = count - first, cell = (area.width - grid.gap * (short - 1)) / short;
       for (let k = 0; k < short; k++) grid.boxes[first + k] = { ...grid.boxes[first + k]!, x: area.x + k * (cell + grid.gap), width: cell };
       fire('short-row');
+    }
+    // FR-21 (Q5): a column of sized blocks takes their width and the text beside it the rest (narrowSizedColumns); authored weights win.
+    if (!paragraphs && !lead && !hasRegions && count === nodes.length && cols > 1 && !settings.weights?.length) {
+      const narrowed = narrowSizedColumns(nodes, grid.boxes);
+      if (narrowed) { grid.boxes = narrowed; grid.columns = narrowed.slice(0, cols).map(box => ({ offset: box.x - area.x, size: box.width })); }
     }
     if (paragraphs) {
       for (const node of nodes) paragraphStarts.set(node, paragraphs.size);
@@ -13086,6 +13138,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         const jointGrid = !bands && !joined && !lead && arrangement === 'grid' && shape.rows > 1 && units.every(proseLeaf);
         let boxes = bands ? bandBoxes(units, cell, bandColumnCount, cards, region.anchor === 'bottom' ? 'bottom' : 'middle') : lead ? leadStackBoxes(units, lead, cell, gap, settings, cards)
           : listGrid || jointGrid || paragraphs ? gridRowBoxes(units, shape, cell, settings, cards, region.anchor, !!listGrid, !listGrid && stretchesLastRow(units)) : joined ? joined.boxes : flowCells(shape, cell, gap, stretchesLastRow(units)).cells;
+        // FR-21 (Q5): in a region whose blocks share it side by side, a column of sized blocks takes their width (narrowSizedColumns).
+        if (!bands && !lead && !listGrid && !jointGrid && !paragraphs && !joined && (arrangement === 'row' || arrangement === 'grid')) boxes = narrowSizedColumns(units, boxes) ?? boxes;
         const referenceHeights = boxes.map(box => box.height);
         let cellBoxes = boxes;
         // WI-1: a column stacks its blocks at the heights they need and the region's anchor places the stack (stackedBoxes),
