@@ -41,3 +41,17 @@ test('a small cell (a KPI tile) keeps its smaller inset', () => {
     assert.ok(left < 24 && top < 24, 'a tile of this width keeps less than the full inset');
   }
 });
+
+test('two row groups of surface none, each with two carded blocks, keep their text size and a gap between side-by-side cards', () => {
+  const card = (head, body) => ({surface: 'card', blocks: [{text: head}, {text: body}]});
+  const row = (a, b) => ({surface: 'none', composition: {mode: 'row'}, blocks: [a, b]});
+  const composition = composeSlide({title: 'The way out', design: {surface: 'card'}, blocks: [
+    row(card('Pickup', 'A driver collects the order within two hours.'), card('Sorting', 'Parcels are scanned and routed overnight.')),
+    row(card('Transit', 'Trucks carry parcels between depots.'), card('Delivery', 'The parcel reaches the door by evening.')),
+  ]}, size);
+  const sizes = composition.items.filter(item => item.field === 'text' && item.text).map(item => item.text.fontSize);
+  assert.equal(sizes.length, 8);
+  assert.ok(sizes.every(value => value === sizes[0] && value >= 28), `one size at 28 or more: ${sizes}`);
+  const cards = composition.blockSurfaces.map(entry => entry.box);
+  assert.ok(cards[1].x - (cards[0].x + cards[0].width) >= 10, 'side-by-side cards keep a gap of 10 px or more');
+});

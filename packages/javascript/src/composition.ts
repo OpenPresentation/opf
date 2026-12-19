@@ -9877,8 +9877,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const modeFor = (settings: Composition) => settings.mode ?? "auto";
   // LH-89: a group's own `gap` is a fraction of its own shorter edge; without one it takes the slide's gap (0.25 in at 16:9), not 1/30
   // of its own side, so siblings in a short nested row no longer nearly touch. gridGeometry and stackedBoxes clamp it to fit a small group.
-  const groupGap = (own: Composition, box: LayoutBox): number => {
-    if (own.gap !== undefined || !ruleOn('nested-gaps')) return (own.gap ?? 1 / 30) * Math.min(box.width, box.height);
+  // FR-14: the cards of a group (side by side, or one under the other) keep two thirds of the slide's gap at least when nested-gaps is not
+  // kept, not the 1/30 of the group's shorter side (5 px beside a 158 px row), at which two cards nearly touch.
+  const nodesOf = (node: Pending): readonly Pending[] => node.children ?? [];
+  const groupGap = (own: Composition, box: LayoutBox, children: readonly Pending[] = []): number => {
+    if (own.gap !== undefined || !ruleOn('nested-gaps')) { const base = (own.gap ?? 1 / 30) * Math.min(box.width, box.height); return own.gap === undefined && children.some(cardedNode) ? Math.max(base, gap * 2 / 3) : base; }
     fire('nested-gaps');
     return gap;
   };
@@ -9913,7 +9916,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (!node.children) return leafScore(node, box, settings, penalties);
     const own = inheritedSettings(settings, node.composition), area = inset(box, own), slotCount = Math.max(node.children.length, 0);
     const cols = defaultColumns(slotCount, area, own);
-    const boxes = gridBoxes(slotCount, area, cols, node.gap ?? groupGap(own, box), own.weights ?? [], modeFor(own) === "column");
+    const boxes = gridBoxes(slotCount, area, cols, node.gap ?? groupGap(own, box, nodesOf(node)), own.weights ?? [], modeFor(own) === "column");
     return node.children.reduce((score, child, index) => score + scoreNode(child, boxes[index]!, own, penalties), 0);
   };
   // WI-1: blocks stacked in one column of `area` at the heights they need, one gap apart, from the top (anchor `top`,
@@ -9930,7 +9933,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const space = Math.max(0, area.height - between * (nodes.length - 1)), share = space / nodes.length;
     const elastic = nodes.map(node => !measuredNode(node)), stretch = elastic.filter(Boolean).length;
     // The emphasis surface (a pill or a band) keeps its own padding.
-    for (const node of nodes) if (!emphasized(node) && !cardRowUnits.has(node)) stackShare.set(node, { ...area, height: share });
+    for (const node of nodes) if (!insideCard && !emphasized(node) && !cardRowUnits.has(node)) stackShare.set(node, { ...area, height: share });
     const needs = nodes.map((node, index) => elastic[index] ? share : naturalHeight(node, area.width, cards, undefined, settings));
     const floors = nodes.map((node, index) => elastic[index] ? share : naturalHeight(node, area.width, cards, undefined, settings, true));
     let heights = shareHeights(needs, floors, space);
@@ -10521,7 +10524,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const arrange =(nodes: Pending[], area: LayoutBox, settings: Composition, reserved = 0, gapOverride?: number, containerPath = path, recorded = true): void => {
     const count = Math.max(nodes.length, reserved);
     if (!count) return;
-    const mode = modeFor(settings), localGap = groupGap(settings, area);
+    const mode = modeFor(settings), localGap = groupGap(settings, area, nodes);
     // Root gap retains the canvas-based contract; group gaps use their container.
     const actualGap = gapOverride ?? (settings === rootSettings ? gap : localGap);
     let cols = defaultColumns(count, area, settings);
@@ -11088,7 +11091,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         const under = brow ? { ...top, y: top.y + brow.band, height: Math.max(scale, top.height - brow.band) } : top;
         const index = surfaceEntry(authored.path, card, authored.style), outerCard = insideCard, outerSurface = currentSurface, outerBare = insideBare;
         insideCard = card; currentSurface = index; insideBare = false;
-        const between = node.gap ?? groupGap(own, box);
+        const between = node.gap ?? groupGap(own, box, nodesOf(node));
         try { arrange(node.children, under, tracked ? trackedSettings(own, tracked.slice(0, node.children.length), under, between) : own, 0, between, node.path, !node.synthetic); }
         finally { insideCard = outerCard; currentSurface = outerSurface; insideBare = outerBare; }
         if (brow && items.length > first) groupEyebrows.push({ members: items.slice(first), eyebrow: node.eyebrow!, size: brow.size, band: brow.band, carded: true });
@@ -11105,7 +11108,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         if (!node.synthetic) groups.push({ path: node.path, box, contentBox: inner, composition: own });
         if (emphasized) surface = { path: node.emphasis!, box: card, radius: emphasisRadius(card), shape: 'card', source: node.emphasis === featuredPath ? 'featured' : 'authored' };
         insideTier = true; insideEmphasis ||= emphasized;
-        try { arrange(node.children, inner, own, 0, node.gap ?? groupGap(own, box), node.path, !node.synthetic); }
+        try { arrange(node.children, inner, own, 0, node.gap ?? groupGap(own, box, nodesOf(node)), node.path, !node.synthetic); }
         finally { insideTier = false; if (emphasized) insideEmphasis = false; }
         if (!emphasized) for (const item of items.slice(first)) item.frameBox = card;
         const price = items.findIndex((item, index) => index >= first && item.metricLayout !== undefined);
@@ -11124,7 +11127,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const under = brow ? { ...top, y: top.y + brow.band, height: Math.max(scale, top.height - brow.band) } : top;
       insideEmphasis ||= emphasized;
       if (ownCard) insideCard = acceptedBox(frame ?? box);
-      const between = node.gap ?? groupGap(own, box);
+      const between = node.gap ?? groupGap(own, box, nodesOf(node));
       const outerBare = insideBare;
       if (node.bare && !emphasized) insideBare = true;
       try { arrange(node.children, under, tracked ? trackedSettings(own, tracked.slice(0, node.children.length), under, between) : own, 0, between, node.path, !node.synthetic); }
@@ -11701,7 +11704,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (!node.fills || options.fill === false) return undefined;
     node.fills = false;
     // #1793: a lone block is given its whole cell, the room its card keeps its inset from (naturalHeight, payloadBox).
-    if (!stackShare.has(node) && !emphasized(node) && !cardRowUnits.has(node)) stackShare.set(node, cell);
+    if (!stackShare.has(node) && !insideCard && !emphasized(node) && !cardRowUnits.has(node)) stackShare.set(node, cell);
     if (node.children || node.caption !== undefined || !LONE_FIELDS.has(node.field) || node.payload.columns !== undefined) return undefined;
     const inner = payloadBox(cell, cards), prose = node.field === 'text' || node.field === 'items' || node.field === 'bullets';
     if (inner.width <= 0 || inner.height <= 0) return undefined;
