@@ -1,7 +1,7 @@
 // LH-100: the chart options read the value labels a small chart (LH-03) draws by default, so "Data labels" is checked when core draws
 // them and unchecked when it does not; switching them off writes `dataLabels: 'none'`, on again writes `true`. The effective default
 // comes from core's chart layer (the composed `item.chart.layer`), or without one from core's small-chart rule on the data.
-// LH-104: `fit: "auto"` is an image fit and a design.imageFit choice.
+// LH-104: `fit: "auto"` is an image fit and a design.image.fit choice.
 import assert from "node:assert/strict";
 import { createEditorSession } from "../dist/index.js";
 import { readChartOptions, setChartOptions } from "../dist/chart-options.js";

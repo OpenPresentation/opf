@@ -166,7 +166,7 @@ stacked blocks. On a block in a row it spans that block's column only; set it on
 `"none"`: a block without `rule` has no rule. With no neighbor on that side it draws half a gap from the block; when the rule below one block and the rule above the next fall in the same place, only the later block's rule is drawn. It has no `length`, because it is always as wide as the block's
 cell (`SlideComposition.blockRules`), and no `gap`, because it is always centered between the block and its nearest neighbor on that side
 (half a gap at most). It defaults to `LIST_RULE_WIDTH` (1 reference px) in the scheme's border neutral, as the rows of
-`listStyle: "rows"`. The rule lives in the gap the composition already keeps, so it moves no block. A block that composition places
+`design.list.style: "rows"`. The rule lives in the gap the composition already keeps, so it moves no block. A block that composition places
 nowhere on the slide draws no rule, and validation reports `opf/rule-not-drawn` (info), as it does for a slide's own
 `design.title.rule` that draws nothing (a slide without a title, or `"above"` where the slide's tag stands; a deck's, a theme's or a
 layout record's rule is a default and is not reported). The preview draws a block rule as a rectangle
@@ -511,7 +511,7 @@ reads a slide, its layout and its master. The keys are `align`, `surface` (0.37:
 `mirror` (a theme sets no `mirror`), `chip` and the style objects `title`, `subtitle`, `tag`, `titleSlide` and `card` (FR-14: what a card looks like, its padding side by side; see [Surfaces](content-payloads.md#surfaces)). A value a level does not allow
 is skipped, so the next level answers. Until 0.37 the deck and the theme beat the layout record for the flat keys; a deck that relied on
 that now writes the value on the slide (`opf fix` does it for a 0.37 deck: see the migration note), and the gallery records no longer
-restate an engine default (`imageFit: "cover"`, `surface: "none"`), so a deck's value still reaches `cover-split`, `section-picture`,
+restate an engine default (`design.image.fit: "cover"`, `surface: "none"`), so a deck's value still reaches `cover-split`, `section-picture`,
 `agenda-beside`, `comparison`, `process`, `faq` and `dashboard`.
 
 `design.title`, `design.subtitle` and `design.titleSlide` (OPF 0.38) are the style objects of the slide's headings. `title` and

@@ -1,6 +1,6 @@
 // FR-13 B (the owner's choice for 0.38): with the native body on (bodyText 'native'), a paragraph or simple list that uses one of FR-13's type
 // settings goes into PowerPoint's Body placeholder carrying them, instead of falling back to one text box per line:
-//   lineSpacing        core's line pitch as exact line spacing (a:lnSpc a:spcPts), as before for every native body
+//   lineHeight        core's line pitch as exact line spacing (a:lnSpc a:spcPts), as before for every native body
 //   paragraphSpacing   core's gap before each later paragraph as space before (a:spcBef a:spcPts)
 //   fontWeight         the weight's face and bold flag, as the line boxes write them (nativeFontOptions)
 //   letterSpacing      spc in hundredths of a point at the run's size, on a block or on one run
@@ -22,7 +22,7 @@ const measurement = fonts.textMeasurement;
 const words = 'Orders rose twelve percent on the year while the coastal stores led the growth and the online desk that opened in March now takes one order in five across every region we serve today'.split(' ');
 const sentence = count => `${words.slice(0, count).join(' ')}.`;
 const cases = [
-  {name: 'lineSpacing', look: {lineSpacing: 1.4}, native: 30, tight: 20},
+  {name: 'lineHeight', look: {lineHeight: 1.4}, native: 30, tight: 20},
   {name: 'paragraphSpacing', look: {paragraphSpacing: 0.8}, native: 30, tight: 17, lead: 'A short opening paragraph.\n'},
   {name: 'fontWeight', look: {fontWeight: 600}, native: 30, tight: 20},
   {name: 'letterSpacing', look: {letterSpacing: 0.05}, native: 30, tight: 16},
@@ -69,10 +69,10 @@ for (let index = 0; index < tightAt; index++) {
 }
 const body = index => nativeBodies(native, index)[0];
 
-// lineSpacing: every paragraph's exact spacing is 1.4 times the size (core's pitch), in hundredths of a point.
+// lineHeight: every paragraph's exact spacing is 1.4 times the size (core's pitch), in hundredths of a point.
 {
   const runs = runProps(body(0)), size = runs[0].size;
-  for (const paragraph of paragraphProps(body(0))) assert.ok(Math.abs(paragraph.lnSpc - 1.4 * size) <= 1, `lineSpacing: lnSpc ${paragraph.lnSpc} at sz ${size}`);
+  for (const paragraph of paragraphProps(body(0))) assert.ok(Math.abs(paragraph.lnSpc - 1.4 * size) <= 1, `lineHeight: lnSpc ${paragraph.lnSpc} at sz ${size}`);
 }
 // paragraphSpacing: the second paragraph has 0.8 em of space before, the first none.
 {

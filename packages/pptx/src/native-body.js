@@ -145,7 +145,7 @@ function planOne(item, geometry, automatic, reject, textMeasurement, collectMeas
     values = item.value.map(entry => entry && !Array.isArray(entry) && typeof entry === 'object' ? entry.text : entry);
     if (values.some(value => /[\r\n]/.test(ownText(value)))) { reject('unsupported-list'); return undefined; }
   } else values = [item.runs ?? item.value]; // LH-63: a run-in heading's bold first words are runs
-  // FR-13 B: the block's lineSpacing (core's line pitch), paragraphSpacing (paragraphGaps, space before), weight, letterSpacing and
+  // FR-13 B: the block's lineHeight (core's line pitch), paragraphSpacing (paragraphGaps, space before), weight, letterSpacing and
   // capitals, and a run's own weight, letterSpacing and capitals, are written into the native paragraphs and runs and measured with them
   // (nativeRunStyle). A text whose lines core's rich lines do not follow, or a run with its own type that core did not fit, cannot be.
   const fits = list ? item.text?.listEntries?.map(entry => entry.text) : [item.text];

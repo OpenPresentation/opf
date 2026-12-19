@@ -158,7 +158,7 @@ export function cardValueAllowed(key: string, value: unknown): boolean {
   }
 }
 /**
- * FR-14: a card's `stroke` or `shadow` at a nearer level over a farther one (framework rule 7, as design.title's rule and design.chip):
+ * FR-14: a card's `stroke` or `shadow` at a nearer level over a farther one (framework rule 7, as design.title's rule and design.icon):
  * two objects merge field by field (a stroke's color and gradient are one paint, so a nearer one replaces the farther one's); 'none', a
  * shadow preset name, or a change of kind replaces the farther value whole. `fill` is not merged: it changes kind (a color, a gradient,
  * a pattern) and a nearer one replaces a farther one whole.
