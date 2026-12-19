@@ -1,0 +1,86 @@
+name: Sync the plugin repository
+
+# The plugin for Claude and Cursor lives in plugins/opf. Claude's directory and the Cursor marketplace read a plugin from a GitHub
+# repository and refuse one as large as this one (Claude: 50 MiB compressed), so OpenPresentation/opf-plugin holds a copy of that
+# folder at its root, and both directories follow its main branch. This workflow makes the copy: release.yml calls it after the
+# release commit and tag are pushed, and it can be run by hand (Actions, Sync the plugin repository) for a ref of this repository.
+#
+# It uses the release App's installation token, scoped to opf-plugin (contents: write); the owner gives the App access to that
+# repository. Files of the copy that are not in plugins/opf are removed, except CONTRIBUTING.md (it says the copy is made here).
+# Nothing is pushed when the copy has not changed. A failure shows as an error annotation and never fails a release.
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: The tag or commit of this repository to copy plugins/opf from.
+        type: string
+        required: true
+    secrets:
+      ECOSYSTEM_APP_PRIVATE_KEY:
+        required: true
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: The tag, branch or commit of this repository to copy plugins/opf from.
+        required: true
+        default: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-plugin
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: copy plugins/opf to OpenPresentation/opf-plugin
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # A failed copy shows as an error annotation on the run, never as a failed release: the packages are already published.
+    continue-on-error: true
+    steps:
+      - name: GitHub App token for opf-plugin
+        id: app
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          app-id: ${{ vars.ECOSYSTEM_APP_ID }}
+          private-key: ${{ secrets.ECOSYSTEM_APP_PRIVATE_KEY }}
+          owner: OpenPresentation
+          repositories: opf-plugin
+          permission-contents: write
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+          sparse-checkout: plugins/opf
+          sparse-checkout-cone-mode: true
+          path: opf
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: OpenPresentation/opf-plugin
+          ref: main
+          token: ${{ steps.app.outputs.token }}
+          path: plugin
+
+      - name: Copy, commit and push
+        env:
+          REF: ${{ inputs.ref }}
+        working-directory: plugin
+        run: |
+          [ -f ../opf/plugins/opf/.claude-plugin/plugin.json ] || { echo "::error title=Plugin sync::no plugins/opf at $REF"; exit 1; }
+          source="$(git -C ../opf rev-parse HEAD)"
+          version="$(node -p 'require("../opf/plugins/opf/.claude-plugin/plugin.json").version')"
+          rsync -a --delete --exclude .git --exclude CONTRIBUTING.md ../opf/plugins/opf/ ./
+          git add -A
+          if git diff --cached --quiet; then
+            echo "opf-plugin already matches plugins/opf at $REF ($source)" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "opf-release[bot]"
+          git config user.email "opf-release[bot]@users.noreply.github.com"
+          git commit -m "Copy plugins/opf from OpenPresentation/opf $REF ($version)" -m "Source: https://github.com/OpenPresentation/opf/tree/$source/plugins/opf"
+          git push origin HEAD:main
+          echo "Pushed $(git rev-parse HEAD) to OpenPresentation/opf-plugin: plugins/opf at $REF, version $version" | tee -a "$GITHUB_STEP_SUMMARY"

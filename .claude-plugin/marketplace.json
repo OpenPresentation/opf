@@ -1,0 +1,12 @@
+{
+  "name": "openpresentation",
+  "description": "The OpenPresentation (OPF) plugin: skills for writing slide decks in the Open Presentation Format and the hosted OPF connector with its in-conversation viewer.",
+  "owner": { "name": "OpenPresentation", "url": "https://www.openpresentation.org" },
+  "plugins": [
+    {
+      "name": "opf",
+      "source": "./plugins/opf",
+      "description": "Write, check and show slide decks in the Open Presentation Format, with the OPF viewer in the conversation."
+    }
+  ]
+}

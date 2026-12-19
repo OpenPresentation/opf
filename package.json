@@ -11,6 +11,7 @@
     "check:diagram-doc-images": "node scripts/build-diagram-doc-images.mjs --check",
     "check:first-deck": "node --test scripts/check-first-deck.test.mjs",
     "check:layout-sampler-sheet": "node --test scripts/layout-sampler-sheet.test.mjs",
+    "check:claude-plugin": "node --test scripts/claude-plugin.test.mjs && node scripts/claude-plugin.mjs check",
     "check:skill-glossary": "node --test scripts/check-skill-glossary.test.mjs",
     "check:skill-commands": "node --test scripts/check-skill-commands.test.mjs && node scripts/check-skill-commands.mjs",
     "check:text": "node --test scripts/check-text-integrity.test.mjs && node scripts/check-text-integrity.mjs",
