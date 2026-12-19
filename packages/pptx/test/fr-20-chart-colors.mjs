@@ -236,4 +236,15 @@ const hex = color => color.slice(1).toUpperCase();
   checks += 2;
 }
 
+// FR-20 (release lead, 2026-12-19): a chart on a slide gradient writes its text in the color the preview draws, one that reads on every
+// stop (core chartTextColor): white on a dark gradient under a light variant, not the dark text chosen for the variant's light background.
+{
+  const document = {design: {variant: 'light1', background: {type: 'gradient', gradient: {angle: 0, stops: [{color: '#1F2933', position: 0}, {color: '#46525E', position: 1}]}}}, slides: [{title: 'Chart', chart: {type: 'column', legend: 'bottom', data: {columns: ['Month', 'Shop', 'Web'], rows: [['Jan', 42, 31], ['Feb', 47, 36]]}}}]};
+  const {chart} = await exportDeck(document);
+  const textFills = [...chart.matchAll(/<c:txPr>[\s\S]*?<a:solidFill>([\s\S]*?)<\/a:solidFill>/g)].map(match => match[1]);
+  assert.ok(textFills.length > 0, 'the chart writes its text color');
+  assert.deepEqual([...new Set(textFills)], ['<a:srgbClr val="FFFFFF"/>'], 'the chart text reads on every stop');
+  checks += 2;
+}
+
 console.log(`fr-20 chart colors: ${checks} checks passed`);

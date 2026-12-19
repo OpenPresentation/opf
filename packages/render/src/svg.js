@@ -1,7 +1,7 @@
 // The layout engine lives in core's `/composition` entry. Every name is a static import, so a core without one fails to
 // load instead of switching a feature (script fonts, right-to-left, patterns, code colors, trend arrows) off.
 import {
-  layoutTable, fitList, fitRichText, composeSlide, emphasisSurface, blockSurfaceLayers, resolveTextStyle, textWidthMeasurer, fitText, styledText, smallCapsParts, SMALL_CAPS_SCALE, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, textColorForFill, chartColorForFill,
+  layoutTable, fitList, fitRichText, composeSlide, emphasisSurface, blockSurfaceLayers, slideChartBackdrop, resolveTextStyle, textWidthMeasurer, fitText, styledText, smallCapsParts, SMALL_CAPS_SCALE, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, textColorForFill, chartColorForFill,
   resolveColorRef as resolveCoreColorRef, colorTransform, applyColorTransform, stackedText, resolveScriptFonts, paragraphDirection, physicalAlignment, itemAlignment, patternRuns, isolateNumbers,
   metricTrendMark as coreMetricTrendMark, metricPillFill, metricValueColor, metricGaugeDrawing, tokenizeCode, codeLineRuns, codeSyntaxPaletteForRoles, readableSchemeColor, resolveChartData,
   timelineMarkerShapes, timelineTextColor, layoutWatermark, tableHighlightColor, tableHeaderColor,
@@ -1008,6 +1008,28 @@ function rectanglePath(box) {
 }
 
 // ColorRef -> opaque #RRGGBB plus the AA byte as alpha, as the native srgbClr + alpha.
+// FR-20 (release lead, 2026-12-19): the slide background a chart's text stands on (core ChartSlidePaint), with the colors this preview draws:
+// a gradient's stops and a pattern's two colors over the canvas color, or a picture with its whole-frame overlay (renderBackground).
+function slideChartPaint(bound) {
+  const background = bound.design.background, image = bound.geometry.backgroundImage;
+  if (image) {
+    const overlay = image.overlay;
+    if (!overlay || overlay.edge) return { kind: "picture" };
+    const paint = imagePaint(overlay.color, bound, bound.design.colors.text);
+    return { kind: "picture", overlay: { color: paint.color, opacity: paint.alpha * overlay.opacity } };
+  }
+  const under = bound.design.backgroundColor ?? bound.design.colors.background, opacity = isPlainObject(background) ? background.opacity ?? 1 : 1;
+  if (isPlainObject(background) && background.type === "gradient") {
+    const stops = Array.isArray(background.gradient?.stops) ? background.gradient.stops : [];
+    return { kind: "gradient", stops: stops.map((stop, index) => ({ color: resolveBackgroundColor(stop.color, bound.design, bound.design.colors.background), position: stop.position ?? index / Math.max(1, stops.length - 1) })), opacity, under };
+  }
+  if (isPlainObject(background) && background.type === "pattern") {
+    const marks = patternRuns(background.pattern?.preset) ? [resolveBackgroundColor(background.pattern?.foregroundColor, bound.design, bound.design.colors.text)] : [];
+    return { kind: "pattern", colors: [under, ...marks], opacity, under };
+  }
+  return undefined;
+}
+
 function imagePaint(value, bound, fallback) {
   const hex = resolveColorRef(value, bound, fallback) ?? fallback;
   const raw = normalizeColor(hex, fallback).slice(1);
@@ -1220,7 +1242,10 @@ function renderSlideContent(bound, width, height, options) {
   const surfaceBounds=surfaceLayers.map(({on})=>on?emphasisBound(bound,on):bound);
   // FR-20 (owner, 2026-12-19): what a chart on a surface stands on (every color of its gradient, pattern, translucent fill or scrim, or
   // 'unmeasurable' for a picture), which colorContrast: adjust shades an authored color against (core chartPaletteForFill's backdrop).
-  const chartBackdropOf=(item)=>item.blockSurface!==undefined&&surfaceLayers[item.blockSurface]?.backdrop!==undefined?{chartBackdrop:surfaceLayers[item.blockSurface].backdrop}:{};
+  const chartBackdropOf=(item)=>item.blockSurface!==undefined&&surfaceLayers[item.blockSurface]?.backdrop!==undefined?{chartBackdrop:surfaceLayers[item.blockSurface].backdrop,chartTextBackdrop:surfaceLayers[item.blockSurface].backdrop}:item.emphasis||(item.frameBox&&item.blockSurface===undefined)?{}:{chartTextBackdrop:slideChartText};
+  // FR-20 (release lead, 2026-12-19): a chart on the slide itself chooses its text color against every color of the slide background
+  // (core slideChartBackdrop and chartTextColor, as the PPTX export and opf/text-contrast do); its marks keep the one background color.
+  const slideChartText=slideChartBackdrop(slideChartPaint(bound));
   let surfacesDrawn=0;
   const drawSurfaces=(upTo)=>{ let drawn=''; for (;surfacesDrawn<=upTo&&surfacesDrawn<blockSurfaces.length;surfacesDrawn++) if (used.has(surfacesDrawn)) drawn+=renderBlockSurface(blockSurfaces[surfacesDrawn],surfaceBounds[surfacesDrawn],bound,width,height,options)+overFrame(blockSurfaces[surfacesDrawn].box); return drawn; };
   const used=new Set(bound.geometry.items.map(item=>item.blockSurface).filter(index=>index!==undefined));

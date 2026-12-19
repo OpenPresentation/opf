@@ -125,4 +125,16 @@ let checks = 0;
   checks += 3;
 }
 
+// 10. FR-20 (release lead, 2026-12-19): a chart on a slide gradient draws its text (axis labels, legend, a small chart's value labels) in a
+// color that reads on every stop (core chartTextColor), not the one chosen for the light background color the variant names.
+{
+  const stops = ['#1F2933', '#46525E'];
+  const document = { design: { variant: 'light1', background: { type: 'gradient', gradient: { angle: 0, stops: stops.map((color, index) => ({ color, position: index })) } } }, slides: [{ title: 'Chart', chart: { type: 'column', legend: 'bottom', data: { columns: ['Month', 'Shop', 'Web'], rows: [['Jan', 42, 31], ['Feb', 47, 36]] } } }] };
+  const svg = toSvg(document, 1, { trace: true });
+  const fills = [...new Set([...svg.matchAll(/<text\b([^>]*)>/g)].map(([, attrs]) => attributesOf(attrs)).filter((text) => /^slides\.0\.chart\./.test(text['data-opf-path'] ?? '')).map((text) => text.fill?.toUpperCase()))];
+  assert.ok(fills.length > 0, 'the chart draws text');
+  for (const fill of fills) for (const stop of stops) assert.ok(colorContrast(fill, stop) >= 4.5, `chart text ${fill} reads on ${stop}`);
+  checks += 2;
+}
+
 console.log(`fr-20 chart colors (preview): ${checks} checks passed`);

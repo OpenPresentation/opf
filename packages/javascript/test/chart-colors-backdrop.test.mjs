@@ -3,7 +3,7 @@
 // reports a chart on a picture once as not measurable (information), and checks the chart's own text against its backdrop.
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { chartColorForBackdrop, chartColorForFill, chartHighlightColors, chartPaletteForFill, colorContrast } from '../dist/composition.js';
+import { chartColorForBackdrop, chartColorForFill, chartHighlightColors, chartPaletteForFill, chartTextColor, colorContrast, slideChartBackdrop, textColorForFill } from '../dist/composition.js';
 import { validate } from '../dist/index.js';
 
 const LIGHT = '#F8F5EF';
@@ -87,14 +87,15 @@ describe('FR-20: opf/chart-color-contrast', () => {
 describe('FR-20: chart text is checked against the chart backdrop', () => {
 	const chartText = (document) => found(document, 'text-contrast').filter((finding) => /^Chart /.test(finding.message));
 	test('axis and legend text on a dark card it cannot read on everywhere is reported', () => {
-		// A card from black to mid gray: the engines choose the chart text for the stop the card's text reads worst on (the gray, where black
-		// text reads), and black text vanishes on the black half.
+		// A card from black to mid gray: no text color reaches 4.5:1 on both ends (white has 4.48:1 on the gray), so the engines draw the one
+		// whose weakest contrast is highest, and it is reported.
 		const findings = chartText(deck(gradient('#000000', '#777777')));
 		assert.equal(findings.length, 1);
 		assert.equal(findings[0].path, '/slides/0/blocks/0/chart');
 		assert.equal(findings[0].severity, 'warning');
 		assert.ok(findings[0].measured.ratio < 4.5);
 		assert.match(findings[0].message, /axis labels, axis titles and legend/);
+		assert.equal(findings[0].measured.textColor, chartTextColor('#000000', slideChartBackdrop({ kind: 'gradient', stops: [{ color: '#000000' }, { color: '#777777' }] }), '#000000', '#FFFFFF'));
 	});
 	test('a solid dark card is not reported: the engines pick readable chart text for it', () => {
 		assert.deepEqual(chartText(deck({ fill: 'dark1', variant: 'dark1' })), []);
@@ -109,5 +110,47 @@ describe('FR-20: chart text is checked against the chart backdrop', () => {
 		const inside = chartText(deck(gradient('#000000', '#777777'), { dataLabels: { position: 'center' } }));
 		assert.deepEqual(inside.map((finding) => finding.path), ['/slides/0/blocks/0/chart']);
 		assert.equal(inside[0].measured.alsoAffected, undefined);
+	});
+});
+
+describe('FR-20: chart text reads on every color the chart stands on (release lead, 2026-12-19)', () => {
+	const weakest = (color, colors) => Math.min(...colors.map((on) => colorContrast(color, on)));
+	test('on one color it is textColorForFill, and an unmeasurable backdrop keeps the choice for the fill', () => {
+		for (const [fill, preferred, fallback] of [['#FFFFFF', '#595959', '#1F2328'], ['#29343C', '#A0A6AA', '#F4F4F4'], ['#777777', '#808080', undefined]]) {
+			assert.equal(chartTextColor(fill, undefined, preferred, fallback), textColorForFill(fill, preferred, fallback));
+			assert.equal(chartTextColor(fill, [fill], preferred, fallback), textColorForFill(fill, preferred, fallback));
+			assert.equal(chartTextColor(fill, 'unmeasurable', preferred, fallback), textColorForFill(fill, preferred, fallback));
+		}
+	});
+	test('the first of the neutral, the text color, black and white that reaches 4.5:1 on every color, else the best weakest contrast', () => {
+		// A light-to-mid gray gradient: the soft neutral fails on the gray end; the dark text color reaches 4.5:1 on both.
+		const colors = slideChartBackdrop({ kind: 'gradient', stops: [{ color: '#FFFFFF', position: 0 }, { color: '#9A9A9A', position: 1 }] });
+		assert.ok(colors.includes('#FFFFFF') && colors.includes('#9A9A9A') && colors.length > 2, 'the stops and the blends between them');
+		assert.equal(chartTextColor('#FFFFFF', colors, '#595959', '#1F2328'), '#1F2328');
+		assert.ok(weakest('#1F2328', colors) >= 4.5);
+		assert.ok(textColorForFill('#FFFFFF', '#595959', '#1F2328') === '#595959' && weakest('#595959', colors) < 4.5, 'the single-color choice fails on the gray end');
+		// Light to dark: no candidate reaches 4.5:1 on both ends; the best weakest contrast wins.
+		const split = [LIGHT, DARK];
+		const chosen = chartTextColor(LIGHT, split, '#595959', '#1F2328');
+		for (const other of ['#595959', '#1F2328', '#000000', '#FFFFFF']) assert.ok(weakest(chosen, split) >= weakest(other, split));
+	});
+	test('the slide backdrop: a pattern, a picture with and without a whole-frame overlay', () => {
+		assert.deepEqual(slideChartBackdrop({ kind: 'pattern', colors: ['#ffffff', '#1A3869'] }), ['#FFFFFF', '#1A3869']);
+		assert.equal(slideChartBackdrop({ kind: 'picture' }), 'unmeasurable');
+		assert.equal(slideChartBackdrop({ kind: 'picture', overlay: { color: '#000000', opacity: 0.5, edge: 'bottom' } }), 'unmeasurable');
+		assert.deepEqual(slideChartBackdrop({ kind: 'picture', overlay: { color: '#000000', opacity: 1 } }), ['#000000']);
+		assert.equal(slideChartBackdrop({ kind: 'picture', overlay: { color: '#000000', opacity: 0.6 } }).length, 2);
+		assert.equal(slideChartBackdrop(undefined), undefined);
+	});
+	test('a chart on a slide gradient is not reported where a text color reads on every part of it', () => {
+		const slideGradient = { name: 'Slide gradient', language: 'en-US', design: { variant: 'light1', background: { type: 'gradient', gradient: { angle: 0, stops: [{ color: '#FFFFFF', position: 0 }, { color: '#9A9A9A', position: 1 }] } } }, slides: [{ title: 'Orders', chart: { type: 'column', alt: 'Orders by channel.', data: { columns: ['Month', 'Shop', 'Web'], rows: [['Jan', 42, 31], ['Feb', 47, 36]] } } }] };
+		assert.deepEqual(found(slideGradient, 'text-contrast').filter((finding) => /^Chart /.test(finding.message)), []);
+	});
+	test('a chart on a picture surface without a whole-frame overlay gets one note that its text cannot be checked', () => {
+		const notes = found(deck({ image: { src: PICTURE, alt: 'A picture' } }, { colors: undefined }), 'text-on-image').filter((finding) => /chart's text/.test(finding.message));
+		assert.equal(notes.length, 1);
+		assert.equal(notes[0].severity, 'info');
+		assert.equal(notes[0].path, '/slides/0/blocks/0/chart');
+		assert.match(notes[0].message, /cannot be checked/);
 	});
 });

@@ -1,4 +1,4 @@
-import { blockSurfaceLayers, colorTransform, readableSchemeColor, CHART_SERIES_MIN_LIGHTNESS_STEP, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, type EmphasisSurface, emphasisSurface, normalizeHexColor, resolveChartColors, resolveColorRoles, tableHeaderColor, CHART_HIGHLIGHT_MUTED_MIN_CONTRAST, chartColorsAsWritten, type ChartBackdrop, chartHighlightAuthored, chartHighlightColors, textColorForFill } from './color.js';
+import { blockSurfaceLayers, chartTextColor, slideChartBackdrop, colorTransform, readableSchemeColor, CHART_SERIES_MIN_LIGHTNESS_STEP, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, type EmphasisSurface, emphasisSurface, normalizeHexColor, resolveChartColors, resolveColorRoles, tableHeaderColor, CHART_HIGHLIGHT_MUTED_MIN_CONTRAST, chartColorsAsWritten, type ChartBackdrop, chartHighlightAuthored, chartHighlightColors } from './color.js';
 import { chartTextSize } from './chart-axis.js';
 import { type ComposedOverlayShape, type LayoutBox, textInkBox } from './composition.js';
 import { metricValueColor } from './metric-trend.js';
@@ -55,6 +55,8 @@ interface TextSample {
 	/** The JSON Pointer of the color value an override lives in, when the sample is an override. */
 	colorPath?: string;
 	label: string;
+	/** FR-20: the text of a chart (its axis, legend and data labels), which gets one note when it stands on a picture that cannot be measured. */
+	chart?: boolean;
 }
 
 const isLarge = (sizePx: number, bold: boolean) => {
@@ -188,12 +190,29 @@ const INSIDE_LABEL = new Set(['center', 'inside-end', 'inside-base']);
 const INSIDE_BY_DEFAULT = /(stacked|treemap|funnel)/;
 
 /**
+ * FR-20 (release lead, 2026-12-19): the backdrop of a chart's text when the chart stands on the slide (core slideChartBackdrop): every color of
+ * a gradient or pattern background, a picture's whole-frame overlay over white and over black, `unmeasurable` for a picture without one.
+ */
+function slideChartText(context: RuleSlide): ChartBackdrop | undefined {
+	const { design, composition } = context;
+	const image = composition?.backgroundImage;
+	if (image) {
+		const overlay = image.overlay;
+		return slideChartBackdrop({ kind: 'picture', ...(overlay ? { overlay: { color: resolveTextColor(overlay.color, design, '#000000') ?? '#000000', opacity: overlay.opacity, ...(overlay.edge ? { edge: overlay.edge } : {}) } } : {}) });
+	}
+	const backdrop = design.backdrop;
+	if (backdrop.kind === 'gradient') return slideChartBackdrop({ kind: 'gradient', stops: backdrop.stops });
+	if (backdrop.kind === 'pattern') return slideChartBackdrop({ kind: 'pattern', colors: backdrop.colors });
+	return undefined;
+}
+
+/**
  * FR-20 (defect 5): the text samples of a chart, in the colors the engines draw them: the axis labels, axis titles and legend in the chart
- * text color (core textColorForFill of the chart-text neutral on the color the chart is drawn on, else the text color), and data labels
- * outside the marks in the full text color made readable on that color. The engines pick each for the one color the chart is drawn on (the
- * card, the surface's fill, the emphasis surface or the slide background); `backdrop` is every color under the chart box, so a gradient,
- * pattern or scrim the chart stands on is measured where the color was not chosen. A label inside a mark is not sampled: the engines color
- * it against the mark (textColorForFill), so it reaches 4.5:1 on any opaque mark.
+ * text color (core chartTextColor of the chart-text neutral, else the text color), and data labels outside the marks in the full text color
+ * made readable. The engines choose each against every color the chart stands on (release lead, 2026-12-19): the card, the emphasis
+ * surface or a solid background is one color; a gradient, pattern or scrimmed picture (of its surface, else of the slide) is every color of
+ * it, at 4.5:1 on all of them where a candidate reaches it, else the best weakest contrast. `backdrop` is every color under the chart box. A
+ * label inside a mark is not sampled: the engines color it against the mark (textColorForFill), so it reaches 4.5:1 on any opaque mark.
  */
 function chartTextSamples(context: RuleSlide, item: NonNullable<RuleSlide['composition']>['items'][number], backdrop: BackdropSample, scale: number, emphasis: EmphasisSurface | undefined): TextSample[] {
 	const { design, composition } = context;
@@ -205,14 +224,20 @@ function chartTextSamples(context: RuleSlide, item: NonNullable<RuleSlide['compo
 	const fill = item.frameBox && item.blockSurface === undefined ? design.neutrals.card.hex : (on?.fill ?? design.colors.background);
 	const neutral = on ? on.roles.neutrals.chartText.hex : design.neutrals.chartText.hex;
 	const text = on ? on.roles.text : design.colors.text;
-	const chartText = textColorForFill(fill, neutral, text), labelText = textColorForFill(fill, text);
+	// FR-20 (release lead, 2026-12-19): what the chart's text stands on, as the engines choose its color (core chartTextColor): every color of
+	// its surface, else of the slide background (slideChartText); on a card or the emphasis surface the one fill.
+	const surfaceBackdrop = item.blockSurface !== undefined ? layers?.[item.blockSurface]?.backdrop : undefined;
+	const textBackdrop = surfaceBackdrop !== undefined ? surfaceBackdrop : item.emphasis || (item.frameBox && item.blockSurface === undefined) ? undefined : slideChartText(context);
+	const chartText = chartTextColor(fill, textBackdrop, neutral, text), labelText = chartTextColor(fill, textBackdrop, text);
 	const sizePx = chartTextSize({ width: item.box.width, height: item.box.height, scale, minFontSizePx: (composition as { minFontSizePx?: number } | undefined)?.minFontSizePx });
-	const samples: TextSample[] = [{ path, color: chartText, sizePx, bold: false, backdrop, source: 'default', label: 'Chart text (axis labels, axis titles and legend)' }];
+	const samples: TextSample[] = [{ path, color: chartText, sizePx, bold: false, backdrop, source: 'default', label: 'Chart text (axis labels, axis titles and legend)', chart: true }];
 	const labels = chart.dataLabels;
 	const position = labels !== null && typeof labels === 'object' ? String(rec(labels).position ?? 'auto') : 'auto';
 	const type = String(chart.type ?? '').toLowerCase();
 	const outside = position === 'auto' ? !INSIDE_BY_DEFAULT.test(type) : !INSIDE_LABEL.has(position);
-	if ((labels === true || (labels !== null && typeof labels === 'object')) && outside)
+	// LH-03: a small chart's default value labels (core chartLayerDataLabels: above a line point, at the outer end of a column) are data labels.
+	const smallLabels = labels === undefined && item.chart?.layer?.small?.labels === true;
+	if (((labels === true || (labels !== null && typeof labels === 'object')) && outside) || smallLabels)
 		samples.push({ path: `${path}/dataLabels`, color: labelText, sizePx, bold: false, backdrop, source: 'default', label: 'Chart data label' });
 	return samples;
 }
@@ -250,7 +275,10 @@ function collectSamples(context: RuleSlide): TextSample[] {
 		// engines draw it in (chartTextSamples), against the chart's backdrop.
 		if (item.field === 'chart' || item.type === 'chart') {
 			const chartSources: BackdropSource[] = onSurface ? [() => onSurface.backdrop, panels] : [() => (item.emphasis ? emphasisBackdrop : undefined), () => (item.frameBox ? surface : undefined), panels];
-			const chartBackdropSample = resolveBackdrop(chartSources, item.box);
+			// FR-20 (release lead, 2026-12-19): on a picture surface that cannot be measured, the chart's text is kept for one note (its axis
+			// and legend sample, with DD-26's UNMEASURABLE backdrop), not dropped as other text there is.
+			if (onSurface?.backdrop === UNMEASURABLE) samples.push(...chartTextSamples(context, item, UNMEASURABLE, scale, emphasis).slice(0, 1));
+			const chartBackdropSample = onSurface?.backdrop === UNMEASURABLE ? undefined : resolveBackdrop(chartSources, item.box);
 			if (chartBackdropSample) samples.push(...chartTextSamples(context, item, chartBackdropSample, scale, emphasis));
 			continue;
 		}
@@ -356,6 +384,18 @@ const contrastRules: ValidationRule[] = [
 				for (const sample of collectSamples(slide)) {
 					const large = isLarge(sample.sizePx, sample.bold),
 						needed = large ? thresholds.contrastLarge : thresholds.contrastNormal;
+					// FR-20 (release lead, 2026-12-19): a chart's text on a picture surface that cannot be measured (DD-26's UNMEASURABLE) gets one
+					// note that its contrast cannot be checked, as its colors do (opf/chart-color-contrast); its color is the one chosen for the fill.
+					if (sample.chart && sample.backdrop.unknown && !sample.backdrop.colors.length) {
+						context.report(onImageRule, {
+							path: sample.path,
+							slide,
+							message: `The chart's text cannot be checked for contrast: the chart sits on a picture, whose colors the document does not give.`,
+							help: 'Give the picture a whole-frame overlay (a scrim), or put the chart on a solid or gradient surface, so its text can be measured; until then check the chart on the picture yourself.',
+							measured: { ratio: null, needed, textColor: sample.color },
+						});
+						continue;
+					}
 					const worst = worstContrast(sample.color, sample.backdrop);
 					if (worst.ratio >= needed) continue;
 					if (sample.backdrop.unknown) {

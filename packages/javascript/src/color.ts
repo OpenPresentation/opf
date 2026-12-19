@@ -1032,6 +1032,75 @@ export function chartBackdropVaries(fill: string, backdrop: ChartBackdrop | unde
 }
 
 /**
+ * FR-20 (release lead, 2026-12-19): the slide background a chart stands on directly (no card, emphasis or block surface), with its colors
+ * resolved as the engine draws them: a gradient's stops (`opacity` over `under`, the canvas color it is drawn on), a pattern's two colors, or
+ * a picture with its overlay (core SlideComposition.backgroundImage.overlay, the color resolved).
+ */
+export type ChartSlidePaint =
+  | { kind: 'gradient'; stops: readonly { color: string; position?: number }[]; opacity?: number; under?: string }
+  | { kind: 'pattern'; colors: readonly string[]; opacity?: number; under?: string }
+  | { kind: 'picture'; overlay?: { color: string; opacity: number; edge?: unknown } };
+
+/** Steps sampled between two neighboring gradient stops: a blend can be darker than both ends (red to green), so the stops alone are not enough. */
+const CHART_GRADIENT_STEPS = 8;
+
+/**
+ * FR-20 (release lead, 2026-12-19): the {@link ChartBackdrop} of a chart that stands on the slide background: every color of a gradient
+ * (each stop and the blends between neighbors), both colors of a pattern, a picture's whole-frame overlay over white and over black (the
+ * worst cases of the picture under it); `unmeasurable` for a picture without a whole-frame overlay; undefined for one color (a solid
+ * background, or none).
+ */
+export function slideChartBackdrop(paint: ChartSlidePaint | undefined): ChartBackdrop | undefined {
+  if (!paint) return undefined;
+  const unique = (colors: readonly string[]) => [...new Set(colors.map(color => (normalizeHexColor(color) ?? color).toUpperCase()))];
+  if (paint.kind === 'picture') {
+    const overlay = paint.overlay;
+    if (!overlay || overlay.edge !== undefined) return 'unmeasurable';
+    const own = normalizeHexColor(overlay.color);
+    if (!own) return 'unmeasurable';
+    const alpha = (own.length === 9 ? Number.parseInt(own.slice(7), 16) / 255 : 1) * Math.max(0, Math.min(1, overlay.opacity));
+    const scrim = own.slice(0, 7);
+    return alpha >= 1 ? [scrim.toUpperCase()] : unique([overColor(scrim, '#FFFFFF', alpha), overColor(scrim, '#000000', alpha)]);
+  }
+  const opacity = typeof paint.opacity === 'number' ? Math.max(0, Math.min(1, paint.opacity)) : 1;
+  const over = (color: string) => (paint.under && opacity < 1 ? overColor(color, paint.under, opacity) : normalizeHexColor(color) ?? color);
+  if (paint.kind === 'pattern') return paint.colors.length ? unique(paint.colors.map(over)) : undefined;
+  const stops = paint.stops
+    .map((stop, index) => ({ color: over(stop.color), position: typeof stop.position === 'number' ? stop.position : index / Math.max(1, paint.stops.length - 1) }))
+    .sort((a, b) => a.position - b.position);
+  if (!stops.length) return undefined;
+  const colors: string[] = [stops[0]!.color];
+  for (let index = 1; index < stops.length; index++) {
+    const from = opaqueChannels(stops[index - 1]!.color), to = stops[index]!.color;
+    for (let step = 1; step < CHART_GRADIENT_STEPS && from && opaqueChannels(to); step++) colors.push(mixChannels(from, opaqueChannels(to)!, step / CHART_GRADIENT_STEPS));
+    colors.push(to);
+  }
+  return unique(colors);
+}
+
+/**
+ * FR-20 (release lead, 2026-12-19): the color of a chart's text (axis labels and titles, legend, data labels outside their marks, a small
+ * chart's value labels) on what the chart stands on; the preview, the PPTX export and opf/text-contrast all call it. On one color (`backdrop`
+ * undefined, or only `fill`) it is {@link textColorForFill}. On several (a gradient, a pattern, a translucent fill, a picture's whole-frame
+ * overlay: {@link ChartBackdrop}) it follows {@link blockSurfaceColors}: the first of `preferred`, the `fallback` colors, black and white
+ * whose text reaches 4.5:1 on every one of them, else the one whose weakest contrast is highest. On a backdrop that cannot be measured (a
+ * picture without a whole-frame overlay) it is the choice for `fill`, as before.
+ */
+export function chartTextColor(fill: string, backdrop: ChartBackdrop | undefined, preferred: string, fallback?: string | readonly (string | undefined)[]): string {
+  if (backdrop === undefined || backdrop === 'unmeasurable' || !chartBackdropVaries(fill, backdrop) || luminance(preferred) === undefined) return textColorForFill(fill, preferred, fallback);
+  const colors = backdrop.filter(color => luminance(color) !== undefined);
+  if (!colors.length) return textColorForFill(fill, preferred, fallback);
+  const candidates = [preferred, ...(typeof fallback === 'string' ? [fallback] : fallback ?? []).filter((color): color is string => color !== undefined && luminance(color) !== undefined), '#000000', '#FFFFFF'];
+  let best: { color: string; low: number } | undefined;
+  for (const color of candidates) {
+    const low = Math.min(...colors.map(on => colorContrast(color, on) ?? 0));
+    if (low >= 4.5) return color;
+    if (!best || low > best.low) best = { color, low };
+  }
+  return best!.color;
+}
+
+/**
  * FR-20 (owner, 2026-12-19): an authored chart color under `colorContrast: adjust` on a backdrop of several colors: `preferred` when it
  * has 3:1 against every one of them, else it mixed towards black or towards white in 1/255 steps, the first step that reaches 3:1 against
  * every color (the direction that gets there; higher weakest contrast breaks a tie). When no shade reaches 3:1 on all of them (a
