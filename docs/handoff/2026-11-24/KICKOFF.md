@@ -26,7 +26,7 @@ Rules that are easy to get wrong:
 
 - Show the owner every drawing change as labeled before-and-after pictures before it merges. He judges the picture.
 - OPF's preview does not prove what PowerPoint draws. A change to what the export writes stays open until it has been opened in PowerPoint on the Windows computer. Say in the pull request that the pass is owed, and ask the owner for a Windows session.
-- Sealed files change only with the owner's word, asked once per batch.
+- Sealed test files are refreshed without an ask when an intended, reviewed export change moves them and the pull request shows that only the intended lines differ (the owner's standing approval of 2026-12-19, [working rules](working-rules.md)). A sealed file that moves for any other reason needs the owner's word, asked once per batch.
 - The product split of 2026-11-24 (README): the OPF site and its schema ids stay on openpresentation.org; openpresentation.com is the platform; pptx.dev is a small browser tool. Plan nothing that assumes otherwise.
 - Never write a CI polling loop or a wait loop. Use `scripts/pr-gate.mjs`.
 - American English. No public support or progress badges. No deprecations or aliases before 1.0.
