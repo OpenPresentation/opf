@@ -2,8 +2,8 @@
   "deck": "technical/surfaces.opf.json",
   "entries": {
     "technical/surfaces.opf.json#0": {
-      "sha256": "198e562c36bc74dee71361adea891082fad079e28ef91c46cdda2543d9e110e3",
-      "bytes": 11941
+      "sha256": "f250e1934dcaf6e2290664c551b99f66c5c51ad18bd2be6e6d4cdd525e05f8e6",
+      "bytes": 8998
     },
     "technical/surfaces.opf.json#1": {
       "sha256": "979da8d40bb303995e59cbc57befbcc4be65e7f5ba464cc98c4bfba8dc5f1460",
@@ -18,8 +18,8 @@
       "bytes": 8028
     },
     "technical/surfaces.opf.json#4": {
-      "sha256": "777680013739a17e49cfcd62bd818c6cd86eab0bf8c6cc7f2d564e8513678ce7",
-      "bytes": 10925
+      "sha256": "703397488dd7052d06ffa0bd45a76803211c2bb741f5f93bc7e4dae626cb4f85",
+      "bytes": 9509
     },
     "technical/surfaces.opf.json#5": {
       "sha256": "90f330e75223962b99b8226f71b339d094e1f3b5ba64a5006df8c670e6c9b516",
