@@ -139,6 +139,9 @@ wins, and the heading regions never inherit it (they set their own, see [Display
 Use middle anchoring for a compact statement, quotation, headline metric or short explanation beside a visual. Keep
 substantial text, lists, charts and tables top-aligned so readers can compare common starting positions. A region's
 anchor never moves the title: it stays in its own heading region. Anchoring does not enlarge short text to fill unused space.
+A short body that grows to fill its room ([LH-48](#a-body-that-fills-too-little-lh-48)) sits where a written anchor says: the
+region's, a split's or the record's `y`, `top` included, so `{ "y": "top" }` is not the same as no anchor. With none written it
+sits in the middle of the space under the headings. A region's only table stays in the middle either way.
 
 #### Display headings (LH-130)
 
@@ -642,7 +645,8 @@ Short content steps up instead of sitting small at the top of an empty body, as 
   while it fills at most 60% and every entry stays on one line: one to three entries up to 56 px, four or five up to 49 px, more none
   (`SPARSE_LIST_DISPLAY`); a list with descriptions, drawn as ruled rows, beside
   numerals, with badges or icons, or in a region with an arrangement keeps its size. The block then sits in the middle of
-  the body, its card hugging it; a grown table's rows grow with its type (`items[].tableGrowth`, which both engines pass to
+  the body, or at its top or foot where the layout writes `y` top or bottom (on the region, a split or the record; a table
+  keeps the middle), its card hugging it; a grown table's rows grow with its type (`items[].tableGrowth`, which both engines pass to
   `layoutTable`). A block that fills half the body or more keeps its sizes; a paragraph or list that fills at most 60% of it
   sits in its middle, any more keeps its place.
 - **A body of paragraphs and lists.** Two or more text and list blocks (in a layout's regions, or on a slide without a layout)
@@ -655,9 +659,9 @@ Short content steps up instead of sitting small at the top of an empty body, as 
   short lines of a `text` slide grow together toward the size one reaches); on a layout its paragraphs keep one size, and
   its lists one size, there too. A layout whose regions may draw their content (a sequence's badges, a diagram) keeps the
   three steps. On a layout the body then sits in the
-  middle of the space under the headings: rows that hug
-  their content move down, regions take the height their blocks need in the middle of their cells, and cards hug their
-  text (LH-64's hug, whatever it fills of a card).
+  middle of the space under the headings, or where the layout's written anchor says (FR-15): rows that hug
+  their content move down, regions take the height their blocks need in the middle of their cells (at the end a written `y`
+  names), and cards hug their text (LH-64's hug, whatever it fills of a card). In a row of numbers that hugs its content, the row moves when the regions that hold blocks agree on a written `y`; regions that write nothing follow, and different ones keep the middle. Other regions side by side are each placed by their own written `y`.
 - **A table and the note under it** (a `table` layout's body and aside, TAB-1). The pair grows as a body of paragraphs does, the
   table by the scale's ratio up to its display size and its rows with it, while it covers under three quarters of the body and to
   at most three quarters (`TABLE_NOTE_GROWN_TARGET`, the target of LH-75's pair beside each other), so a third row or a longer note
@@ -736,7 +740,7 @@ Short content steps up instead of sitting small at the top of an empty body, as 
   body, its lines in the middle of the panel (`layoutCode`'s `fill`).
 - **A body of other kinds (LH-102).** A body of text, lists, quotes, metrics, code, tables or timelines (a picture only in a bled
   region, such as hero's media) that covers under 60% of the body height after its regions take their need sits in the middle
-  of the space under the headings, as a body of paragraphs does, when it moves as one (a region the layout holds at the foot keeps
+  of the space under the headings (or where the layout's written anchor says), as a body of paragraphs does, when it moves as one (a region the layout holds at the foot keeps
   the body where it is) and no block reads smaller. Pictures, charts and videos in other regions keep the layout's cells.
   Without a layout, a short body of paragraphs and lists that still covers under half of the body after LH-48's three steps
   grows on past a list's display size, as LH-05's compact grid does: step by step up to 56 px, each step larger, nothing

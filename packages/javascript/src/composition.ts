@@ -35,7 +35,7 @@ import {embedAspect} from './embed.js';
 import {designChipLevels,isOpenerLayout,itemAlignment,listBulletStyle,resolveDesignHints,type DesignAlignment,type DesignSurface,type ResolvedDesignHints,type TitleStyle} from './design-hints.js';
 import {normalizeBlockRule,normalizeTitleRule,type BlockRuleSpec,type RulePosition,type TitleRuleSpec} from './title-rule.js';
 import {visualReadingOrder} from './reading-order.js';
-import {isLayoutTemplate,layoutTemplate,regionDiagram,regionListColumns,regionSequence,singleBlockRegion,titleBesideTemplate,withRegionRules,TITLE_BESIDE_SHARE,type LayoutTemplate,type LayoutRegion,type RegionAnchor,type RegionAnchorX,type RegionFlow,type RegionKind,type RegionRole} from './layout-template.js';
+import {anchorWritten,isLayoutTemplate,keepAnchorWritten,layoutTemplate,regionDiagram,regionListColumns,regionSequence,singleBlockRegion,titleBesideTemplate,withRegionRules,TITLE_BESIDE_SHARE,type LayoutTemplate,type LayoutRegion,type RegionAnchor,type RegionAnchorX,type RegionFlow,type RegionKind,type RegionRole} from './layout-template.js';
 import {bindRegions,rootNodes,type BoundBlock} from './bind-regions.js';
 import {cellBlocks,cellsInReadingOrder,isGridCell,type CellBlock} from './grid-cells.js';
 import {featuredCells,type FeaturedCells} from './featured-cards.js';
@@ -7899,7 +7899,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // FR-14: a layout region of surface emphasis is the slide's emphasis surface (the first such region of the record, before any block); any
   // other region of surface emphasis is drawn without a surface of its own (composition diagnostic emphasis-ignored, reported below).
   const emphasisRegions = titledTemplate?.regions.filter(region => region.surface === 'emphasis' && !region.bleed).map(region => region.name) ?? [];
-  const template: typeof titledTemplate = emphasisRegions.length > 1 ? { ...titledTemplate!, regions: titledTemplate!.regions.map((region): LayoutRegion => region.surface === 'emphasis' && region.name !== emphasisRegions[0] ? (({ surface: _surface, ...rest }) => rest)(region) : region) } : titledTemplate;
+  const template: typeof titledTemplate = emphasisRegions.length > 1 ? { ...titledTemplate!, regions: titledTemplate!.regions.map((region): LayoutRegion => region.surface === 'emphasis' && region.name !== emphasisRegions[0] ? keepAnchorWritten(region, (({ surface: _surface, ...rest }) => rest)(region)) : region) } : titledTemplate;
   // LH-188: the payload field of a one-message slide's message (oneMessageField): that block grows up to its length-keyed ceiling.
   // LH-188 for a quote record: a stacked record's lone quote is its message under any title (loneQuote).
   const messageField = options.fill !== false ? oneMessageField(slide) ?? (recordTemplate?.stack !== undefined && width >= height && loneQuote(slide) ? 'quote' : undefined) : undefined;
@@ -10384,6 +10384,10 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       return content + (ownPad?.top ?? vertical) + (ownPad?.bottom ?? vertical);
     }
     if (MEASURED_FIELDS.has(node.field)) return naturalHeight(node, width, cards, undefined, settings) + 2 * rasterPadding + scale;
+    // #1761: a picture or shape whose size fixes its height needs that height (naturalHeight), as a stack measures it, not the height its
+    // proportions take across the whole width: a 140 px badge over a short text asked for the column's whole width as a star, so a
+    // column's anchor or distribute gave up and the blocks kept the automatic place.
+    if (sizeFixesHeight(node)) return naturalHeight(node, width, cards, undefined, settings);
     const aspect = fixedAspect(node);
     return aspect ? width / aspect + (node.caption !== undefined ? 32 * scale : 0) : undefined;
   };
@@ -12560,6 +12564,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // reserve at least half the frame for tracks, as flowCells does for a region's internal grid.
     const gap = Math.max(0, Math.min(requestedTemplateGap, frame.width / (columnCount * 2), frame.height / (rowSizes.length * 2)));
     const regionOf = new Map<string, LayoutRegion>(plan.regions.map(region => [region.name, region]));
+    // FR-15 (lone): where an anchor the record wrote (the region's own, a split's or the record's) places the region's short body, which
+    // LH-48 and LH-102 otherwise set in the middle (the lone block that grows, the auto rows that hug, the regions that take their need):
+    // that anchor, for a region that holds a block other than a table (a table keeps its place). Undefined: the engine's automatic place.
+    const writtenPlace = (region: LayoutRegion): RegionAnchor | undefined => {
+      const original = regionOf.get(region.name) ?? region, units = unitsOf(region.name);
+      return anchorWritten(original) && units.some(unit => unit.children !== undefined || unit.field !== 'table') ? original.anchor : undefined;
+    };
     // Empty areas collapse into a neighbor, per slide; the record never changes.
     const empty = new Set<string>();
     for (const region of plan.regions) if (!unitsOf(region.name).length && region.empty !== 'keep') empty.add(region.name);
@@ -12869,7 +12880,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // the headings leave, instead of at its top with the space below it empty.
     const firstBodyRow = Math.max(0, ...[...rects].filter(([name]) => name === 'title' || name === 'subtitle').map(([, rect]) => rect.row + rect.rowSpan));
     const centered = (options as Record<symbol, unknown>)[CENTER] === true && plan.stack === undefined && [...rects].every(([name, rect]) => name === 'title' || name === 'subtitle' || rect.row >= firstBodyRow) && rowSizes.slice(firstBodyRow).every(size => size === 'auto');
-    const bodyShift = centered ? Math.max(0, frame.height - stackUsed) / 2 : 0;
+    // FR-15 (lone): the body regions that hold blocks under a written anchor place it there when they agree (top or bottom); regions that
+    // write nothing leave it to them, and anchors that disagree keep the middle.
+    const writtenBody = [...new Set(plan.regions.flatMap(region => { const place = writtenPlace(region); return place ? [place] : []; }))];
+    const bodyShare = writtenBody.length === 1 ? writtenBody[0] === 'top' ? 0 : writtenBody[0] === 'bottom' ? 1 : .5 : .5;
+    const bodyShift = centered ? Math.max(0, frame.height - stackUsed) * bodyShare : 0;
     const logical = (rect: CellRect): LayoutBox => {
       const last = rect.row + rect.rowSpan - 1, shift = stackShift + (rect.row >= firstBodyRow ? bodyShift : 0), y = frame.y + shift + rowY[rect.row]!;
       return { x: frame.x + columnX[rect.column]!, y, width: spanWidth(rect), height: Math.max(0, frame.y + shift + rowY[last]! + heights[last]! - y) };
@@ -13131,7 +13146,10 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       regionTag = region.name === BELOW ? undefined : region.name;
       // FR-15: the only block of a region placed by its own `anchor` sits there instead of at the region's anchor: y up and down
       // (stretch: the top), x side to side for a picture shown whole or a video (stretch: the middle).
-      const own = units.length === 1 ? units[0]!.anchor : undefined, placed = own?.y;
+      // FR-15 (lone): else an anchor the record wrote, top or bottom, places the region's one block where LH-48 grows it (writtenPlace); a
+      // written middle is where the grown block sits anyway, and with LH-114's pull line the block keeps the top of that stack.
+      const own = units.length === 1 ? units[0]!.anchor : undefined, written = units.length === 1 && !pullItem ? writtenPlace(region) : undefined;
+      const placed = own?.y ?? (written === 'middle' ? undefined : written);
       if (units.length > 1) for (const unit of units) if (unit.anchor !== undefined && !sizedOwnAnchor(unit)) ignoredKey('anchor-ignored', `${blockPathOf(unit)}.anchor`, `anchor has no effect in a layout region that holds several blocks: the region's anchor places them together. Pin the block to a region of its own, or remove its anchor.`);
       if (own) shapeFills(units[0]!, area);
       if (placed) region = { ...region, anchor: placed === 'bottom' ? 'bottom' : placed === 'middle' ? 'middle' : 'top' };
@@ -13287,9 +13305,10 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // keeps its rows, so the lone block of that region does not reach the foot of the content box over the title.
     const headingBelow = (rect: CellRect): boolean => [...rects].some(([name, other]) => (name === 'title' || name === 'subtitle') && other.row >= rect.row + rect.rowSpan
       && other.column < rect.column + rect.columnSpan && other.column + other.columnSpan > rect.column);
-    const regionCell = (rect: CellRect): LayoutBox => {
-      const cell = physical(logical(rect)), need = centerNeeds.get(`${rect.row}:${rect.rowSpan}`);
-      return need !== undefined && need < cell.height - 1e-6 ? { ...cell, y: cell.y + (cell.height - need) / 2, height: need } : cell;
+    // FR-15 (lone): a region under a written anchor takes its need at that end of its cell (writtenPlace).
+    const regionCell = (rect: CellRect, region: LayoutRegion): LayoutBox => {
+      const cell = physical(logical(rect)), need = centerNeeds.get(`${rect.row}:${rect.rowSpan}`), place = writtenPlace(region);
+      return need !== undefined && need < cell.height - 1e-6 ? { ...cell, y: cell.y + (cell.height - need) * (place === 'top' ? 0 : place === 'bottom' ? 1 : .5), height: need } : cell;
     };
     // LH-64, LH-04: the lone blocks of card regions in the same rows of the grid, with the same anchor, are one row of cards.
     const loneCards = new Map<string, CardPlacement>();
@@ -13298,7 +13317,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       for (const region of plan.regions) {
         const units = unitsOf(region.name), rect = rects.get(region.name);
         if (units.length !== 1 || !rect || region.bleed || region.surface !== undefined || region.name === overridden || units[0]!.anchor) continue;
-        const key = `${rect.row}:${rect.rowSpan}:${region.anchor}`, area = regionCell(rect);
+        const key = `${rect.row}:${rect.rowSpan}:${region.anchor}`, area = regionCell(rect, region);
         loneRows.set(key, [...loneRows.get(key) ?? [], { name: region.name, unit: units[0]!, cell: { ...area, width: Math.max(scale, area.width), height: Math.max(scale, area.height) }, anchor: region.anchor }]);
       }
       for (const row of loneRows.values()) {
@@ -13310,7 +13329,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const units = unitsOf(region.name), bound = binding.regions.find(entry => entry.name === region.name)!;
       const rect = rects.get(region.name);
       // SH-18 review: a region with an arrangement keeps its whole cell under LH-48's centering, which its diagram fills (arrangedLists, arrangedBlocks).
-      let cell = rect && !region.bleed ? (regionDiagram(region) ? physical(logical(rect)) : regionCell(rect)) : physical(logical(rect ?? ownRects.get(region.name)!));
+      let cell = rect && !region.bleed ? (regionDiagram(region) ? physical(logical(rect)) : regionCell(rect, region)) : physical(logical(rect ?? ownRects.get(region.name)!));
       // OPF 0.35: a Basic Process candidate keeps its steps' cell; the process, when drawn, fills the whole cell as a diagram region's does.
       if (rect && !region.bleed && stepProcesses.has(region.name)) stepProcessCells.set(region.name, roundBox(physical(logical(rect))));
       const areaBox = region.bleed && rect ? roundBox(cell) : undefined;
@@ -13330,8 +13349,17 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const outerSurface = currentSurface, outerBare = insideBare, outerEmphasisRegion = insideEmphasisRegion;
       if (region.surface !== undefined && region.surface !== 'none') { insideBare = true; currentSurface = surfaceIndex; insideEmphasisRegion = region.surface === 'emphasis'; }
       let arrangement: ReturnType<typeof placeRegion> | undefined;
+      const firstItem = items.length;
       try { arrangement = units.length && rect ? placeRegion(whole ? { ...region, anchor: 'middle' } : region, units, cell, loneCards.get(region.name)) : undefined; }
       finally { currentSurface = outerSurface; insideBare = outerBare; insideEmphasisRegion = outerEmphasisRegion; }
+      // FR-15 (lone), review F1: the blocks a written top or bottom moved up or down are a block placed in its cell (PLACED_CELLS, as a
+      // block's own anchor places one): growBody counts them with their height, not their place, and their top is not a row of the body
+      // (shapeOf). Without it a region written top beside one that writes nothing read as two rows, and the growth they share stopped.
+      const writtenAt = rect && !region.bleed && !whole ? writtenPlace(region) : undefined;
+      if ((writtenAt === 'top' || writtenAt === 'bottom') && !(units.length === 1 && units[0]!.anchor?.y !== undefined)) {
+        const block = items.slice(firstItem), regionBox = physical(logical(rect!));
+        for (const item of block) if (!PLACED_CELLS.has(item)) PLACED_CELLS.set(item, { cell: regionBox, block });
+      }
       cell = outerCell;
       if (arrangement && rect) {
         const band = `${rect.row}:${rect.rowSpan}:${region.role}`;
