@@ -884,7 +884,7 @@
         "surface": {
           "type": "string",
           "enum": ["card", "none"],
-          "description": "The surface the body blocks are drawn on: 'card' draws each body block on a card, and a group on one card around its blocks (the card design.card describes, else the scheme's card neutral with its border and a small corner radius; a group that holds a picture, and a pricing tier, keep their own cards), its content inset from the card's edges; 'none' draws them on the slide. A block's, a group's or a layout region's own `surface` replaces it there. It only turns cards on or off: what a card looks like is design.card. Effective value: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.surface, then 'none'."
+          "description": "The surface the body blocks are drawn on: 'card' draws each body block on a card, and a group on one card around its blocks, except a row of two or more blocks side by side, whose blocks are a card each (the card design.card describes, else the scheme's card neutral with its border and a small corner radius; a group that holds a picture, and a pricing tier, keep their own cards), its content inset from the card's edges; 'none' draws them on the slide. A block's, a group's or a layout region's own `surface` replaces it there. It only turns cards on or off: what a card looks like is design.card. Effective value: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.surface, then 'none'."
         },
         "card": {
           "$ref": "#/$defs/CardStyle",
@@ -2479,7 +2479,7 @@
         {
           "type": "string",
           "enum": ["card", "emphasis", "none"],
-          "description": "A preset surface. 'card': the card, as design.card describes it (else the scheme's card neutral with its border and a small corner radius); the same as { \"preset\": \"card\" }. A group gets one card around its blocks. 'emphasis': the slide's emphasis surface, a contrasting card from the deck's own scheme slots with every text color on it at 4.5:1 or more. A slide has one: a layout region of surface 'emphasis' takes it first, then the first block or group in reading order, and any other is drawn without it (composition diagnostic emphasis-ignored). 'none': no surface here: no card even where the design draws cards, and no automatic surface; the blocks of a group or region of 'none' take no cards either, unless one has a surface of its own."
+          "description": "A preset surface. 'card': the card, as design.card describes it (else the scheme's card neutral with its border and a small corner radius); the same as { \"preset\": \"card\" }. A group gets one card around its blocks, except a row (mode 'row') of two or more blocks, whose blocks are a card each. A short first line of a card (three words or fewer, no full stop, before a longer text) is its eyebrow label. 'emphasis': the slide's emphasis surface, a contrasting card from the deck's own scheme slots with every text color on it at 4.5:1 or more. A slide has one: a layout region of surface 'emphasis' takes it first, then the first block or group in reading order, and any other is drawn without it (composition diagnostic emphasis-ignored). 'none': no surface here: no card even where the design draws cards, and no automatic surface; the blocks of a group or region of 'none' take no cards either, unless one has a surface of its own."
         },
         {
           "$ref": "#/$defs/SurfaceStyle"

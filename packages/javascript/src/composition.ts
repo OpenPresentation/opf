@@ -9130,9 +9130,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         if (!nested) eyebrowBlocks.add(first.index);
         at++;
       }
-      // FR-14 (owner, 2026-12-19): on a slide that draws cards a group is one card, its first text a heading on it (as on a card of its
-      // own), so no label inside a group becomes an eyebrow there.
-      if (depth < MAX_COMPOSITION_DEPTH && !hasCards) for (const entry of flowed) if (groupBlock(entry.host)) scan(entry.host.blocks, `${base}.blocks.${entry.index}`, true, depth + 1, shared || arrangedBy(entry.host.composition), sharedBy(entry.host.composition));
+      // FR-14 q6 (owner, 2026-12-19): a card of a group (one of `surface: card` too, or inside a row of `surface: none`) has its short first
+      // line as an eyebrow, as a tile did before the surfaces.
+      if (depth < MAX_COMPOSITION_DEPTH) for (const entry of flowed) if (Array.isArray(entry.host.blocks) && entry.host.surface !== 'emphasis') scan(entry.host.blocks, `${base}.blocks.${entry.index}`, true, depth + 1, shared || arrangedBy(entry.host.composition), sharedBy(entry.host.composition));
     };
     scan(slide.blocks, path, false, 0, arrangedBy(slide.composition), sharedBy(slide.composition));
     if (eyebrowHosts.size) fire('eyebrow');
@@ -11062,9 +11062,10 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const emphasized = !insideEmphasis && node.emphasis !== undefined && node.emphasis === chosenEmphasis;
     // LH-131: a cell of a featured set (not inside another card) is drawn on one plain card, as the featured one is on the surface.
     // FR-14 (owner, 2026-12-19): on a slide that draws cards a group is one card, not a card per block (an authored group; not one of
-    // `surface: none`, nor a tier, a person or a group the engine made).
+    // `surface: none`, nor a tier, a person or a group the engine made). FR-14 q5 (owner, 2026-12-19): a row of two or more blocks side by side
+    // draws no strip of its own: each block of it is a card.
     const ownCard = !insideEmphasis && !insideEmphasisRegion && !insideCard && (node.cardCell === true
-      || (cards && !!node.children && !node.synthetic && !node.bare && !insideBare && !insideTier && !node.children.some(child => child.field === 'image' && !child.children) && node.emphasis === undefined && !tierGroups.has(node.path) && !tierOf(node)));
+      || (cards && !!node.children && !node.synthetic && !node.bare && !insideBare && !insideTier && !node.children.some(child => child.field === 'image' && !child.children) && !(node.composition?.mode === 'row' && node.children.length > 1) && node.emphasis === undefined && !tierGroups.has(node.path) && !tierOf(node)));
     // The block's own path: a leaf's node path names its payload field (`slides.0.blocks.1.text`).
     const ignoredAt = `${node.surface?.path ?? (!node.children && node.field && node.path.endsWith(`.${node.field}`) ? node.path.slice(0, -node.field.length - 1) : node.path)}.surface`;
     if (insideEmphasisRegion && node.surface !== undefined && !diagnostics.some(entry => entry.code === 'surface-ignored' && entry.path === ignoredAt)) diagnostics.push({ code: 'surface-ignored', path: ignoredAt, message: 'surface is not drawn: the block is in a layout region on the emphasis surface, and nothing on that surface takes a surface of its own.' });

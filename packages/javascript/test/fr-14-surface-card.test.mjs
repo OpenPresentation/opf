@@ -1,5 +1,5 @@
 // FR-14 (owner, 2026-12-19, round 3): the word `"card"` and `{ "preset": "card" }` draw one card, by one rule: a group gets one card (also
-// every authored group of a slide that draws cards, its first text a heading, no eyebrow); a lone block that fills little of its cell gets a
+// every authored group of a slide that draws cards, its short first line an eyebrow, a row of blocks a card each); a lone block that fills little of its cell gets a
 // card that hugs its grown text; a row of tiles keeps equal, full-height cards. A card with a `variant` and no `fill` of its own is filled
 // with the variant's background, so its text reads; a fill the author writes still wins.
 import assert from 'node:assert/strict';
@@ -30,9 +30,10 @@ describe('the word and the object draw one card', () => {
       assert.equal(cards(result).length, 2, `${JSON.stringify(surface)}: two cards, one per group: ${JSON.stringify(cards(result))}`);
       const texts = result.items.filter((item) => item.field === 'text');
       assert.equal(texts.length, 4, 'every heading is a block of its group');
-      assert.ok(texts.every((item) => !item.eyebrow), `${JSON.stringify(surface)}: no heading becomes an eyebrow`);
+      // FR-14 q6: a short first line is the card's eyebrow; a longer one stays a heading.
+      assert.deepEqual(texts.filter((item) => item.eyebrow).map((item) => item.path), ['slides.0.blocks.0.blocks.0.text'], `${JSON.stringify(surface)}: the short heading is an eyebrow, the four-word one stays a heading`);
       const [first, second] = [0, 1].map((index) => texts.filter((item) => item.path.startsWith(`slides.0.blocks.${index}.`)));
-      for (const members of [first, second]) {
+      for (const members of [second]) {
         const frames = new Set(members.map((item) => item.blockSurface ?? round(item.frameBox)));
         assert.equal(frames.size, 1, 'the blocks of a group share its card');
         assert.ok(members[0].text.fontSize === members[1].text.fontSize, 'its heading is a heading of the group, at its size');
@@ -79,7 +80,8 @@ describe('what the review found (FR-14 round 3)', () => {
     const container = (surface) => ({ ...(surface !== undefined ? { surface } : {}), composition: { mode: 'row' }, blocks: [{ text: first }, { text: second }] });
     for (const surface of [undefined, 'card']) {
       const result = composeSlide(slide([container(surface), { text: 'A closing line.' }], { surface: 'card' }, 'column'));
-      assert.equal(cards(result).length, 2, `${JSON.stringify(surface)}: the container is one card, the closing line the other: ${cards(result)}`);
+      // FR-14 q5: a row of two blocks is a card each (no strip); on `surface: card` it stays the one card of its group.
+      assert.equal(cards(result).length, surface === undefined ? 3 : 2, `${JSON.stringify(surface)}: the row's cards and the closing line's: ${cards(result)}`);
     }
     // A group that writes no arrangement stacks its blocks on its card, whatever the text, so the cards of a slide hold their contents alike.
     const long = 'Body copy of the group that runs a little longer than one line of its card.';
