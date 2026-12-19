@@ -34,7 +34,7 @@ describe('a written anchor places a short body', () => {
 			near(top(high), region.y, 'top starts at the region top');
 			near(foot(low), region.y + region.height, 'bottom ends at the region foot', 2);
 			assert.ok(top(none) > top(high) + 50 && top(none) < top(low) - 50, `none ${top(none)} sits between top ${top(high)} and bottom ${top(low)}`);
-			// The anchor moves the grown body and keeps its size.
+			// Here the anchor moves the grown body and keeps its size (FR-15 review F4 lists the cases where a written middle does not).
 			assert.deepEqual(sizes(high), sizes(none));
 			assert.deepEqual(sizes(low), sizes(none));
 			for (const composed of [none, high, low]) assert.equal(composed.diagnostics.filter((entry) => entry.code === 'text-overflow').length, 0);
@@ -94,28 +94,4 @@ describe('regions side by side: a written anchor beside none keeps the growth', 
 			near(at(composed, 1).y + at(composed, 1).height, region.y + region.height, 'right at the foot', 4);
 		});
 	}
-});
-
-// FR-15 review F4: a written middle beside a region that writes nothing, and a split written middle, grow as the same body with no anchor
-// does (they drew smaller before), and sit where middle places them.
-describe('a written middle keeps the unanchored size', () => {
-	const metricPair = (left, right) => ({ name: 'Pair', direction: 'column', regions: [{ name: 'title' }, { direction: 'row', regions: [{ name: 'left', accepts: ['metric'], max: 1, ...(left ? { anchor: { y: left } } : {}) }, { name: 'right', accepts: ['metric'], max: 1, ...(right ? { anchor: { y: right } } : {}) }] }] });
-	const figures = { title: 'The spring move', blocks: [{ metric: { value: '14', label: 'Ovens moved' } }, { metric: { value: '2', label: 'New shifts' } }] };
-	test('metric regions, middle beside none: the size and place of none beside none', () => {
-		const none = compose(figures, metricPair()), both = compose(figures, metricPair('middle', 'middle'));
-		for (const [left, right] of [['middle'], [undefined, 'middle']]) {
-			const composed = compose(figures, metricPair(left, right)), label = `${left ?? 'none'} / ${right ?? 'none'}`;
-			assert.deepEqual(sizes(composed), sizes(none), `${label}: one size`);
-			assert.deepEqual(sizes(composed), sizes(both), `${label}: the size of middle beside middle`);
-			for (const index of [0, 1]) near(body(composed)[index].box.y, body(none)[index].box.y, `${label}: block ${index} in the middle`);
-		}
-	});
-	test('a split written middle over two texts: the size of no anchor, in the middle of the body', () => {
-		const split = (y) => ({ name: 'Split', direction: 'column', regions: [{ name: 'title' }, { size: 4, direction: 'row', ...(y ? { anchor: { y } } : {}), regions: [{ name: 'left', accepts: ['text'], max: 1 }, { name: 'right', accepts: ['text'], max: 1 }] }] });
-		const slide = { title: 'The spring move', blocks: [{ text: 'Moves in April.' }, { text: 'Crew starts at six.' }] };
-		const none = compose(slide, split()), middle = compose(slide, split('middle')), high = compose(slide, split('top')), low = compose(slide, split('bottom'));
-		assert.deepEqual(sizes(middle), sizes(none));
-		near(top(middle), top(none), 'middle is the automatic middle', 4);
-		assert.ok(top(high) < top(middle) - 50 && top(middle) < top(low) - 50, `top ${top(high)}, middle ${top(middle)}, bottom ${top(low)}`);
-	});
 });

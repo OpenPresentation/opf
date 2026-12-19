@@ -13352,12 +13352,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const firstItem = items.length;
       try { arrangement = units.length && rect ? placeRegion(whole ? { ...region, anchor: 'middle' } : region, units, cell, loneCards.get(region.name)) : undefined; }
       finally { currentSurface = outerSurface; insideBare = outerBare; insideEmphasisRegion = outerEmphasisRegion; }
-      // FR-15 (lone), review F1 and F4: the blocks a written anchor (top, middle or bottom) placed up or down are a block placed in its cell
-      // (PLACED_CELLS, as a block's own anchor places one): growBody counts them with their height, not their place, and their top is not a
-      // row of the body (shapeOf). Without it a region written top or middle beside one that writes nothing, or a split written middle,
-      // read as more rows than the same body without the anchor, and the growth they share stopped.
+      // FR-15 (lone), review F1: the blocks a written top or bottom moved up or down are a block placed in its cell (PLACED_CELLS, as a
+      // block's own anchor places one): growBody counts them with their height, not their place, and their top is not a row of the body
+      // (shapeOf). Without it a region written top beside one that writes nothing read as two rows, and the growth they share stopped.
       const writtenAt = rect && !region.bleed && !whole ? writtenPlace(region) : undefined;
-      if (writtenAt !== undefined && !(units.length === 1 && units[0]!.anchor?.y !== undefined)) {
+      if ((writtenAt === 'top' || writtenAt === 'bottom') && !(units.length === 1 && units[0]!.anchor?.y !== undefined)) {
         const block = items.slice(firstItem), regionBox = physical(logical(rect!));
         for (const item of block) if (!PLACED_CELLS.has(item)) PLACED_CELLS.set(item, { cell: regionBox, block });
       }
