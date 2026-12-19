@@ -41,7 +41,7 @@ test('resolveDesignHints resolves each field on its own: slide, layout record, d
   assert.equal(hints.paths['footer.fontSize'], 'slides.2.design.footer.fontSize');
   assert.equal(hints.paths['footer.color'], 'design.footer.color');
   // A false footer sets no field, and nothing is set when no level writes one.
-  assert.deepEqual(resolveDesignHints({ slide: { design: { footer: false } }, presentation: { design: { footer: { caps: 'all' } } } }).footer, { caps: 'all' });
+  assert.deepEqual(resolveDesignHints({ slide: { design: { footer: 'none' } }, presentation: { design: { footer: { caps: 'all' } } } }).footer, { caps: 'all' });
   assert.equal(resolveDesignHints({ presentation: { design: { footer: zones } } }).footer, undefined);
 });
 
@@ -93,7 +93,7 @@ test('a size under the floor is drawn at the floor and warned; a lowered floor d
   assert.deepEqual(footerParts(lowered).map((part) => part.fit.fontSize), [12, 12]);
   assert.deepEqual(validate(lowered).findings.filter((finding) => finding.ruleId === 'opf/header-footer-size-raised'), []);
   // A slide that draws no footer is not warned about.
-  const off = deck({ footer: { fontSize: 9, ...zones } }, [{ title: 'Off', design: { footer: false } }]);
+  const off = deck({ footer: { fontSize: 9, ...zones } }, [{ title: 'Off', design: { footer: 'none' } }]);
   assert.deepEqual(validate(off).findings.filter((finding) => finding.ruleId === 'opf/header-footer-size-raised'), []);
 });
 

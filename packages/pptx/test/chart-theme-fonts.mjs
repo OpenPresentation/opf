@@ -10,7 +10,7 @@ import {checkTypefaces, inventoryTypefaces} from '../dist/index.js';
 // A representative deck: a column chart with data labels in a quoted-text number format, a bar chart with a legend, and a waterfall
 // (a chartex part with its style part), under a custom font scheme.
 const deck = {design: {fontScheme: {major: 'Montserrat', minor: 'Work Sans'}}, slides: [
-  {title: 'Profit by quarter', chart: {type: 'column', dataLabels: true,
+  {title: 'Profit by quarter', chart: {type: 'column', dataLabels: 'all',
     data: {columns: ['Quarter', {name: 'Profit', format: '$#,##0"K"'}], rows: [['Q1', -18], ['Q2', 27], ['Q3', 31], ['Q4', 12]]}}},
   {title: 'Revenue by region', chart: {type: 'bar',
     data: {columns: ['Region', 'Plan', 'Actual'], rows: [['North', 40, 44], ['South', 32, 29], ['West', 25, 30]]}}},

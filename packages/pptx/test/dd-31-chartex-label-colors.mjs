@@ -125,8 +125,8 @@ let checks = 0;
 {
   const deck = design => ({design: {theme: 'studio'}, slides: [
     {title: 'Waterfall', ...design, chart: {type: 'waterfall', data: {columns: ['Step', 'Value'], rows: [['Start', 100], ['Up', 24], ['Down', -8], ['End', 116]]}}},
-    {title: 'Histogram', ...design, chart: {type: 'histogram', dataLabels: true, data: {columns: ['Bucket', 'Count'], rows: [['0-5', 8], ['6-10', 12], ['11-15', 4]]}}},
-    {title: 'Pareto', ...design, chart: {type: 'pareto', dataLabels: true, data: {columns: ['Cause', 'Count'], rows: [['Late', 30], ['Lost', 12], ['Broken', 5]]}}},
+    {title: 'Histogram', ...design, chart: {type: 'histogram', dataLabels: 'all', data: {columns: ['Bucket', 'Count'], rows: [['0-5', 8], ['6-10', 12], ['11-15', 4]]}}},
+    {title: 'Pareto', ...design, chart: {type: 'pareto', dataLabels: 'all', data: {columns: ['Cause', 'Count'], rows: [['Late', 30], ['Lost', 12], ['Broken', 5]]}}},
   ]});
   for (const [name, design] of [['light', {}], ['dark', {design: DARK}]]) {
     const files = parts(await toPptx(deck(design)));
@@ -142,9 +142,9 @@ let checks = 0;
   // DD-41: value labels the author turns on (outside the marks) are drawn in the full text color in both engines, not in the muted color of
   // the axes (the waterfall on a dark slide wrote #CFBA91 under a preview #F8F5EF).
   const labeled = design => ({design: {theme: 'studio'}, slides: [
-    {title: 'Waterfall', ...design, chart: {type: 'waterfall', dataLabels: true, data: {columns: ['Step', 'Value'], rows: [['Start', 100], ['Up', 24], ['Down', -8], ['End', 116]]}}},
-    {title: 'Histogram', ...design, chart: {type: 'histogram', dataLabels: true, data: {columns: ['Bucket', 'Count'], rows: [['0-5', 8], ['6-10', 12], ['11-15', 4]]}}},
-    {title: 'Pareto', ...design, chart: {type: 'pareto', dataLabels: true, data: {columns: ['Cause', 'Count'], rows: [['Late', 30], ['Lost', 12], ['Broken', 5]]}}},
+    {title: 'Waterfall', ...design, chart: {type: 'waterfall', dataLabels: 'all', data: {columns: ['Step', 'Value'], rows: [['Start', 100], ['Up', 24], ['Down', -8], ['End', 116]]}}},
+    {title: 'Histogram', ...design, chart: {type: 'histogram', dataLabels: 'all', data: {columns: ['Bucket', 'Count'], rows: [['0-5', 8], ['6-10', 12], ['11-15', 4]]}}},
+    {title: 'Pareto', ...design, chart: {type: 'pareto', dataLabels: 'all', data: {columns: ['Cause', 'Count'], rows: [['Late', 30], ['Lost', 12], ['Broken', 5]]}}},
   ]});
   for (const [name, design] of [['light', {}], ['dark', {design: DARK}]]) {
     const deck = labeled(design);

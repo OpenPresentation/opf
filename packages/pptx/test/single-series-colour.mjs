@@ -24,11 +24,11 @@ const pointFills = (body) => [...body.matchAll(/<c:dPt>[\s\S]*?<a:(?:srgbClr|sch
 let checked = 0;
 for (const design of [{fontScheme: 'roboto'}, {fontScheme: 'roboto', theme: 'studio', variant: 'dark1'}]) {
   // The colour of series 0 in a two-series chart is the colour the single series must have (preview: palette colour 0).
-  const reference = seriesFill(series(await chartXml({type: 'column', data: two, dataLabels: false}, design))[0]);
+  const reference = seriesFill(series(await chartXml({type: 'column', data: two, dataLabels: 'none'}, design))[0]);
   assert.match(reference ?? '', /^(?:[0-9A-F]{6}|accent\d)$/);
   for (const [type, data] of [['column', one], ['bar', one], ['stacked-column', one], ['column', signed], ['waterfall', signed]]) {
-    // LH-03: `dataLabels: false` keeps one colour on a small chart; its default emphasis (one c:dPt per quieter point) is chart-layer.mjs's.
-    const xml = await chartXml({type, data, dataLabels: false}, design);
+    // LH-03: `dataLabels: 'none'` keeps one colour on a small chart; its default emphasis (one c:dPt per quieter point) is chart-layer.mjs's.
+    const xml = await chartXml({type, data, dataLabels: 'none'}, design);
     assert.match(xml, /<c:barChart>/, `${type}: a classic bar chart part`);
     assert.match(xml, /<c:varyColors val="0"\/>/, `${type}: colours do not vary by point`);
     const [only, ...rest] = series(xml);
@@ -56,7 +56,7 @@ for (const design of [{fontScheme: 'roboto'}, {fontScheme: 'roboto', theme: 'stu
 }
 // RR-105: by default the waterfall writes no classic chart part; its mc:Fallback is the preview's picture.
 {
-  const parts = unzipSync(await toPptx({design: {fontScheme: 'roboto'}, slides: [{title: 'Chart', chart: {type: 'waterfall', data: signed, dataLabels: false}}]}));
+  const parts = unzipSync(await toPptx({design: {fontScheme: 'roboto'}, slides: [{title: 'Chart', chart: {type: 'waterfall', data: signed, dataLabels: 'none'}}]}));
   assert.equal(parts['ppt/charts/chart1.xml'], undefined, 'waterfall: no classic part beside the picture');
   assert.match(strFromU8(parts['ppt/slides/slide1.xml']), /<mc:Fallback><p:pic>/, 'waterfall: the fallback is a picture');
 }

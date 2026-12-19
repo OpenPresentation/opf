@@ -17,9 +17,9 @@ const parser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', 
 const data = {columns: ['Quarter', 'North', 'South'], rows: [['Q1', 10, 5], ['Q2', 20, 8], ['Q3', 15, 12], ['Q4', 22, 9]]};
 const pieData = {columns: ['Region', 'Share'], rows: [['EMEA', 40], ['APAC', 35], ['AMER', 25]]};
 const scatterData = {columns: ['Point', 'Spend', 'Revenue', 'Cost'], rows: [['a', 1, 10, 3], ['b', 2, 14, 4], ['c', 4, 19, 9]]};
-// LH-03: `dataLabels: false` keeps the panel, value axis and colours of a small chart (two series of four points), so the highlight is
+// LH-03: `dataLabels: 'none'` keeps the panel, value axis and colours of a small chart (two series of four points), so the highlight is
 // what is tested; a chart that asks for its own labels keeps them.
-const deckOf = (chart, design = {fontScheme: 'roboto'}) => ({design, slides: [{title: 'Chart', chart: {dataLabels: false, ...chart}}]});
+const deckOf = (chart, design = {fontScheme: 'roboto'}) => ({design, slides: [{title: 'Chart', chart: {dataLabels: 'none', ...chart}}]});
 
 async function exportDeck(chart, {design, ...options} = {}) {
   const diagnostics = [];
@@ -120,7 +120,7 @@ for (const type of ['pie', 'doughnut']) {
 
 // 6. Line: series colour on the line and marker; a category highlight adds circular markers on the highlighted points, in schema order.
 {
-  const {classic} = await exportDeck({type: 'line', data, highlight: {series: ['North'], categories: ['Q2']}, dataLabels: true});
+  const {classic} = await exportDeck({type: 'line', data, highlight: {series: ['North'], categories: ['Q2']}, dataLabels: 'all'});
   const [north, south] = seriesOf(classic);
   assert.match(north, /<c:spPr><a:solidFill><a:schemeClr val="accent1"\/><\/a:solidFill><a:ln w="25400" cap="flat"><a:solidFill><a:schemeClr val="accent1"\/>/, 'the line takes the series colour');
   assert.match(south, /<c:spPr><a:solidFill><a:srgbClr val="[0-9A-F]{6}"\/><\/a:solidFill><a:ln w="25400" cap="flat"><a:solidFill><a:srgbClr val="[0-9A-F]{6}"\/>/);
@@ -197,9 +197,9 @@ for (const [type, source, highlight] of [['column', data, {series: ['North']}], 
 
 // 11. Every part is well-formed XML, with and without highlights; the package is deterministic.
 {
-  const first = await exportDeck({type: 'column', data, highlight: {series: ['North'], categories: ['Q2']}, legend: 'bottom', axisTitles: {value: 'Revenue'}, dataLabels: true});
+  const first = await exportDeck({type: 'column', data, highlight: {series: ['North'], categories: ['Q2']}, legend: 'bottom', axisTitles: {value: 'Revenue'}, dataLabels: 'all'});
   for (const [name, xml] of Object.entries(first.parts)) assert.doesNotThrow(() => parser.parse(xml), name);
-  const second = await exportDeck({type: 'column', data, highlight: {series: ['North'], categories: ['Q2']}, legend: 'bottom', axisTitles: {value: 'Revenue'}, dataLabels: true});
+  const second = await exportDeck({type: 'column', data, highlight: {series: ['North'], categories: ['Q2']}, legend: 'bottom', axisTitles: {value: 'Revenue'}, dataLabels: 'all'});
   assert.equal(first.classic, second.classic);
 }
 

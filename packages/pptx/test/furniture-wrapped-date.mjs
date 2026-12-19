@@ -11,7 +11,7 @@ const enc = new TextEncoder(), dec = new TextDecoder();
 const source = {name: 'Wrapped generated date boundary', design: {fontScheme: 'roboto',
   dimensions: {widthInches: 7.5, heightInches: 13.3333333333},
   footer: {center: {date: { format: 'MMMM d, yyyy' }}, end: {text: '{{slide.number}} / {{deck.slideCount}}'}}},
-slides: [{title: 'Title', design: {footer: false}},
+slides: [{title: 'Title', design: {footer: 'none'}},
   {title: 'Content', text: 'Keep body content.', composition: {minFontSizePx: 32, overflow: 'error'}},
   {title: 'Third', text: 'Still current.', composition: {minFontSizePx: 32, overflow: 'error'}}]};
 const fonts = {fonts: await loadFonts()};

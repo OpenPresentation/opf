@@ -254,7 +254,7 @@ try {
     activeCase = name;
     const deck = {design: {fontScheme: 'roboto', dimensions: {widthInches: width / 96, heightInches: height / 96}, header: {start: {text: '  Review\tcopy  \r\n'}}, footer},
       slides: paginate ? [{title: 'Paginated fields', text: 'First sentence with enough detail. '.repeat(160)}, {title: 'Last slide', text: 'Last source body.'}]
-        : [{title: 'Hidden title footer', text: 'The title still counts.', design: {footer: false}}, {title: 'Second slide', text: 'Authored second body.'}, {title: 'Third slide', text: 'Authored third body.'}]};
+        : [{title: 'Hidden title footer', text: 'The title still counts.', design: {footer: 'none'}}, {title: 'Second slide', text: 'Authored second body.'}, {title: 'Third slide', text: 'Authored third body.'}]};
     if (wrapped) for (const slide of deck.slides.slice(1)) slide.composition = {minFontSizePx: 32, overflow: 'error'};
     Object.assign(deck, withRecords(deck)); // OPF 0.15: the page registers no catalog, so the deck embeds the font scheme it names
     const original = structuredClone(deck);

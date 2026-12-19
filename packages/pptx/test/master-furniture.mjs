@@ -230,7 +230,7 @@ const oneTone = {organization, design: {background: light, header: {end: {text: 
 // only the footer keeps the master header and draws no footer.
 {
   const deck = {organization, design: {background: light, header: {start: {text: 'Board review'}}, footer: {start: {image: 'var:organization.logo.icon'}, end: {text: '{{slide.number}}'}}}, slides: [
-    {title: 'Cover', layout: 'cover', design: {header: false, footer: false}},
+    {title: 'Cover', layout: 'cover', design: {header: 'none', footer: 'none'}},
     {title: 'Two', text: 'Body.'}, {title: 'Three', text: 'Body.'}]};
   const {entries, bytes: output} = await exportDeck(deck);
   const cover = slideParts(entries, 1);
@@ -248,7 +248,7 @@ const oneTone = {organization, design: {background: light, header: {end: {text: 
   assert.equal(imported.slides[0].design.header, false); assert.equal(imported.slides[0].design.footer, false);
   checked++;
 
-  const footerOnly = {...deck, slides: [{title: 'Footer hidden', text: 'Body.', design: {footer: false}}, ...deck.slides.slice(1)]};
+  const footerOnly = {...deck, slides: [{title: 'Footer hidden', text: 'Body.', design: {footer: 'none'}}, ...deck.slides.slice(1)]};
   const result = await exportDeck(footerOnly);
   // The header is on all three slides (master); the logo on two (a layout), so the first slide uses the master's own layout.
   assert.equal(slideParts(result.entries, 1).layout, automaticLayout(result.entries));

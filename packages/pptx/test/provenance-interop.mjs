@@ -77,7 +77,7 @@ try {
   const deck = {name: 'Interop', filename: 'interop-deck', extensions: {'x-vendor': {a: 1}}, tone: 'formal', purpose: 'inform',
     organization: {id: 'acme', name: 'Acme', logo: png}, assets: {spare: png},
     design: {fontScheme: 'arial', logo: 'var:organization.acme.logo'},
-    slides: [{id: 'one', layout: 'cover', title: 'One', subtitle: 'Two', section: 'Intro', extensions: {'x-s': true}, design: {logo: false}},
+    slides: [{id: 'one', layout: 'cover', title: 'One', subtitle: 'Two', section: 'Intro', extensions: {'x-s': true}, design: {logo: 'none'}},
       {title: 'Two', section: 'Intro', blocks: [{type: 'group', id: 'g', blocks: [{type: 'text', text: 'a'}, {type: 'text', text: 'b'}]}]}]};
   const bytes = await toPptx(deck, {timestamp: '2026-01-01T00:00:00Z', seed: 1});
   const entries = unzipSync(bytes);

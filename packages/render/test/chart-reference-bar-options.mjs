@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {toSvg,resolvePresentation} from './catalog-harness.mjs';
 const data={columns:['Region','Actual'],rows:[['North',12],['South',18],['East',16]]};
-const deck=options=>({design:{fontScheme:'roboto'},slides:[{chart:{type:'bar',data,legend:'none',dataLabels:false,referenceLines:[{value:20,label:'Target 20',stroke:{color:'#C44900',width:2,dash:'dash'}}],...options}}]});
+const deck=options=>({design:{fontScheme:'roboto'},slides:[{chart:{type:'bar',data,legend:'none',dataLabels:'none',referenceLines:[{value:20,label:'Target 20',stroke:{color:'#C44900',width:2,dash:'dash'}}],...options}}]});
 const attrs=text=>Object.fromEntries([...text.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([,k,v])=>[k,v]));
 const tags=(svg,name)=>[...svg.matchAll(new RegExp('<'+name+'\\b([^>]*)>','g'))].map(([,a])=>attrs(a));
 const refs=svg=>tags(svg,'line').filter(a=>/^slides\.0\.chart\.referenceLines\.\d+$/.test(a['data-opf-path']??''));

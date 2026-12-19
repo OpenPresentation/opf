@@ -9,7 +9,7 @@ const attributesOf = (text) => Object.fromEntries([...text.matchAll(/([\w:-]+)="
 const PASTELS = ['#F4C2C2', '#C9E4CA', '#C6D8F0', '#F6E3B4'];
 const data = { columns: ['Shelf', 'Loans'], rows: [['Atlases', 14], ['Poetry', 22], ['Cookbooks', 37], ['Mysteries', 45]] };
 const WHITE = { background: { type: 'solid', color: '#FFFFFF' } };
-const deck = (chart, design = WHITE) => ({ design, slides: [{ title: 'Chart', chart: { type: 'column', data, dataLabels: false, ...chart } }] });
+const deck = (chart, design = WHITE) => ({ design, slides: [{ title: 'Chart', chart: { type: 'column', data, dataLabels: 'none', ...chart } }] });
 const render = (chart, design) => toSvg(deck(chart, design), 1, { trace: true });
 function barFills(svg) {
   return [...svg.matchAll(/<(rect|path)\b([^>]*)\/>/g)]
@@ -49,7 +49,7 @@ let checks = 0;
 
 // 4. E5: number format literals print without their quotes or backslash.
 {
-  const labelled = (format) => toSvg(deck({ dataLabels: true, data: { columns: [{ name: 'Shelf' }, { name: 'Loans', format }], rows: data.rows } }), 1);
+  const labelled = (format) => toSvg(deck({ dataLabels: 'all', data: { columns: [{ name: 'Shelf' }, { name: 'Loans', format }], rows: data.rows } }), 1);
   const quoted = labelled('$#,##0"m"');
   assert.ok(quoted.includes('$45m'), 'a quoted suffix prints as text');
   assert.ok(!/\$45&quot;m|\$45"m/.test(quoted), 'the quotes are not printed');
@@ -113,7 +113,7 @@ let checks = 0;
 // where the card's text reads worst); on a picture without a whole-frame scrim, whose colors are unknown, it draws the color as written.
 {
   const stops = ['#F8F5EF', '#29343C'];
-  const surfaceDeck = (surface, colorContrast) => ({ design: { variant: 'light1' }, slides: [{ title: 'Chart', blocks: [{ surface: { ...surface, padding: 24 }, chart: { type: 'column', data: { columns: ['Month', 'Shop', 'Web'], rows: [['Jan', 42, 31], ['Feb', 47, 36]] }, dataLabels: false, colors: ['#FDE68A', '#FBCFE8'], ...(colorContrast ? { colorContrast } : {}) } }] }] });
+  const surfaceDeck = (surface, colorContrast) => ({ design: { variant: 'light1' }, slides: [{ title: 'Chart', blocks: [{ surface: { ...surface, padding: 24 }, chart: { type: 'column', data: { columns: ['Month', 'Shop', 'Web'], rows: [['Jan', 42, 31], ['Feb', 47, 36]] }, dataLabels: 'none', colors: ['#FDE68A', '#FBCFE8'], ...(colorContrast ? { colorContrast } : {}) } }] }] });
   const fillsOf = (svg) => [...new Set([...svg.matchAll(/<(rect|path)\b([^>]*)\/>/g)].map(([, , attrs]) => attributesOf(attrs)).filter((mark) => /^slides\.0\.blocks\.0\.chart\.data\.rows\.\d+\.\d+$/.test(mark['data-opf-path'] ?? '')).map((mark) => mark.fill?.toUpperCase()))];
   const gradient = { fill: { gradient: { type: 'linear', angle: 0, stops: [{ color: stops[0], position: 0 }, { color: stops[1], position: 1 }] } } };
   const shaded = fillsOf(toSvg(surfaceDeck(gradient, 'adjust'), 1, { trace: true }));
@@ -142,7 +142,7 @@ let checks = 0;
 // the colors as written.
 {
   const stops = ['#F8F5EF', '#29343C'];
-  const onSlide = (background, colorContrast) => ({ design: { variant: 'light1', background }, slides: [{ title: 'Chart', chart: { type: 'column', data: { columns: ['Month', 'Shop', 'Web'], rows: [['Jan', 42, 31], ['Feb', 47, 36]] }, dataLabels: false, colors: ['#FDE68A', '#FBCFE8'], ...(colorContrast ? { colorContrast } : {}) } }] });
+  const onSlide = (background, colorContrast) => ({ design: { variant: 'light1', background }, slides: [{ title: 'Chart', chart: { type: 'column', data: { columns: ['Month', 'Shop', 'Web'], rows: [['Jan', 42, 31], ['Feb', 47, 36]] }, dataLabels: 'none', colors: ['#FDE68A', '#FBCFE8'], ...(colorContrast ? { colorContrast } : {}) } }] });
   const fillsOf = (svg) => [...new Set([...svg.matchAll(/<(rect|path)\b([^>]*)\/>/g)].map(([, , attrs]) => attributesOf(attrs)).filter((mark) => /^slides\.0\.chart\.data\.rows\.\d+\.\d+$/.test(mark['data-opf-path'] ?? '')).map((mark) => mark.fill?.toUpperCase()))];
   const gradient = { type: 'gradient', gradient: { angle: 0, stops: stops.map((color, position) => ({ color, position })) } };
   const backdrop = slideChartBackdrop({ kind: 'gradient', stops: stops.map((color, position) => ({ color, position })) });

@@ -1,5 +1,5 @@
 // LH-100: the chart options read the value labels a small chart (LH-03) draws by default, so "Data labels" is checked when core draws
-// them and unchecked when it does not; switching them off writes `dataLabels: false`, on again writes `true`. The effective default
+// them and unchecked when it does not; switching them off writes `dataLabels: 'none'`, on again writes `true`. The effective default
 // comes from core's chart layer (the composed `item.chart.layer`), or without one from core's small-chart rule on the data.
 // LH-104: `fit: "auto"` is an image fit and a design.imageFit choice.
 import assert from "node:assert/strict";
@@ -29,14 +29,14 @@ const layerOf = (editor) => editor.composeSlide(0).items.find((item) => item.fie
   // A layer without the small-chart treatment (the labels did not fit the chart's box) reads as no labels.
   assert.equal(readChartOptions(small, editor.presentation, { layer: undefined }).state.dataLabels.on, false);
   // Switching the labels off writes false (absence would draw them again); on again writes true.
-  setChartOptions(editor, C, { dataLabels: false }, { layer });
+  setChartOptions(editor, C, { dataLabels: 'none' }, { layer });
   assert.equal(editor.get(C).dataLabels, false);
   assert.equal(layerOf(editor)?.small, undefined, "core draws no labels now");
   assert.equal(readChartOptions(editor.get(C), editor.presentation, { layer: layerOf(editor) }).state.dataLabels.on, false);
   // Asking for false again keeps the explicit false: the default is still labeled.
-  setChartOptions(editor, C, { dataLabels: false }, { layer: layerOf(editor) });
+  setChartOptions(editor, C, { dataLabels: 'none' }, { layer: layerOf(editor) });
   assert.equal(editor.get(C).dataLabels, false);
-  setChartOptions(editor, C, { dataLabels: true }, { layer: layerOf(editor) });
+  setChartOptions(editor, C, { dataLabels: 'all' }, { layer: layerOf(editor) });
   assert.equal(editor.get(C).dataLabels, true);
 }
 
@@ -48,9 +48,9 @@ const layerOf = (editor) => editor.composeSlide(0).items.find((item) => item.fie
   const read = readChartOptions(many, editor.presentation, { layer });
   assert.equal(read.state.dataLabels.on, false);
   assert.equal(read.fields.dataLabels.defaultOn, false);
-  setChartOptions(editor, C, { dataLabels: true }, { layer });
+  setChartOptions(editor, C, { dataLabels: 'all' }, { layer });
   assert.equal(editor.get(C).dataLabels, true);
-  setChartOptions(editor, C, { dataLabels: false }, { layer: layerOf(editor) });
+  setChartOptions(editor, C, { dataLabels: 'none' }, { layer: layerOf(editor) });
   assert.equal(editor.get(C).dataLabels, undefined);
 }
 

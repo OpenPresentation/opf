@@ -45,7 +45,7 @@ assert.equal(readChartOptions({ type: "mystery", data }).fields.dataLabels.posit
 // The funnel and treemap label their marks by default.
 assert.equal(readChartOptions({ type: "funnel", data }).state.dataLabels.on, true);
 assert.equal(readChartOptions({ type: "treemap", data }).state.dataLabels.content[0], "category");
-assert.equal(readChartOptions({ type: "treemap", data, dataLabels: false }).state.dataLabels.on, false);
+assert.equal(readChartOptions({ type: "treemap", data, dataLabels: "none" }).state.dataLabels.on, false);
 
 // Axis titles: one patch, one undo step, the preview draws them, the PPTX carries them.
 {
@@ -108,7 +108,7 @@ assert.equal(readChartOptions({ type: "treemap", data, dataLabels: false }).stat
 {
   const editor = session();
   const before = editor.presentation;
-  assert.equal(setChartOptions(editor, C, { dataLabels: true }).changed, true);
+  assert.equal(setChartOptions(editor, C, { dataLabels: 'all' }).changed, true);
   assert.equal(editor.get(`${C}.dataLabels`), true);
   assert.match(svg(editor.presentation), /data-opf-path="slides\.0\.blocks\.0\.chart\.data\.rows\.0\.1"/);
   setChartOptions(editor, C, { dataLabels: { position: "inside-end" } });
@@ -130,7 +130,7 @@ assert.equal(readChartOptions({ type: "treemap", data, dataLabels: false }).stat
   assert.equal(editor.get(`${C}.dataLabels.separator`), "a b");
   // Off writes false: this small chart (two series of three points) labels its values by default (LH-03, LH-100). On a chart with no
   // default labels off removes the field (lh-100-chart-label-default.mjs).
-  assert.equal(setChartOptions(editor, C, { dataLabels: false }).changed, true);
+  assert.equal(setChartOptions(editor, C, { dataLabels: 'none' }).changed, true);
   assert.equal(editor.get(`${C}.dataLabels`), false);
   while (editor.snapshot().undoDepth) editor.undo();
   assert.deepEqual(editor.presentation, before);
@@ -152,10 +152,10 @@ assert.equal(readChartOptions({ type: "treemap", data, dataLabels: false }).stat
 // The funnel and treemap: false is what removes the default labels.
 for (const type of ["funnel", "treemap"]) {
   const editor = session(type);
-  assert.equal(setChartOptions(editor, C, { dataLabels: false }).changed, true);
+  assert.equal(setChartOptions(editor, C, { dataLabels: 'none' }).changed, true);
   assert.equal(editor.get(`${C}.dataLabels`), false);
   assert.equal(readChartOptions(editor.get(C)).state.dataLabels.on, false);
-  setChartOptions(editor, C, { dataLabels: true });
+  setChartOptions(editor, C, { dataLabels: 'all' });
   assert.equal(editor.get(`${C}.dataLabels`), true);
   setChartOptions(editor, C, { dataLabels: null });
   assert.equal(editor.get(`${C}.dataLabels`), undefined, "null removes the field and restores the default labels");

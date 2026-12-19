@@ -183,7 +183,7 @@ const deck = {datasets, slides: [
   const columns = ['Name', {name: 'Revenue', format: '$#,##0'}, {name: 'Margin', format: '0%'}, 'Plain'];
   for (const [type, role] of [['radar', 'val'], ['scatter', 'yVal']]) {
     const data = type === 'scatter' ? {columns: ['Point', 'X', ...columns.slice(1)], rows: [['a', 1, 12, 0.3, 5], ['b', 2, 18, 0.4, 6]]} : {columns, rows: [['a', 12, 0.3, 5], ['b', 18, 0.4, 6]]};
-    const {text} = await exported({slides: [{title: type, chart: {type, dataLabels: true, data}}]}, {provenance: false});
+    const {text} = await exported({slides: [{title: type, chart: {type, dataLabels: 'all', data}}]}, {provenance: false});
     const xml = text('ppt/charts/chart1.xml');
     const series = block(xml, 'ser');
     assert.deepEqual(series.map(ser => numFmt(block(ser, 'dLbls')[0] ?? '')?.[0]), ['$#,##0', '0%', 'General'], `${type}: each series' labels show its format`);

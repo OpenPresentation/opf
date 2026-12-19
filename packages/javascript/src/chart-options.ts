@@ -71,7 +71,7 @@ export interface ResolvedChartOptions {
   /** Undefined = no legend option: each engine keeps its default (a right legend on multi-series, pie and doughnut charts). */
   legend?: ChartLegendPosition;
   dataLabels?: ResolvedChartDataLabels;
-  /** True when `dataLabels: false` switches off the labels a construct draws by default (funnel values, treemap category names). */
+  /** True when `dataLabels: "none"` switches off the labels a construct draws by default (funnel values, treemap category names). */
   dataLabelsOff?: boolean;
   /**
    * FA-14: the names `chart.highlight` keeps; undefined when the chart has no highlight or its type can highlight nothing it names.
@@ -108,7 +108,7 @@ export interface ChartOptionSupport {
     positions: readonly ChartLabelPosition[];
     /** The position `auto` resolves to; null with no positions. */
     defaultPosition: ChartLabelPosition | null;
-    /** True for the constructs that label their marks by default (funnel, treemap): `dataLabels: false` removes those labels. */
+    /** True for the constructs that label their marks by default (funnel, treemap): `dataLabels: "none"` removes those labels. */
     defaultOn: boolean;
   };
 }
@@ -230,6 +230,17 @@ const POSITIONS: ReadonlySet<string> = new Set(['auto', 'center', 'inside-end', 
 export const DEFAULT_CHART_LABEL_SEPARATOR = ', ';
 
 /**
+ * The form the engines work with for a chart's `dataLabels` (OPF 0.38): the word `"all"` is `true`, `"none"` is `false`, `"highlighted"` is
+ * `{ marks: 'highlighted' }`, an object stays; anything else (absent, or a value the schema refuses) is `undefined`.
+ */
+export function dataLabelsForm(value: unknown): boolean | Record<string, unknown> | undefined {
+  if (value === 'all') return true;
+  if (value === 'none') return false;
+  if (value === 'highlighted') return {marks: 'highlighted'};
+  return record(value) ? value : undefined;
+}
+
+/**
  * Normalize a chart's `axisTitles`, `legend` and `dataLabels` against what its type can show. `target` is undefined for a chart type
  * outside the catalog: nothing is adapted then (the engines fall back to their legacy output for such charts anyway).
  */
@@ -272,7 +283,7 @@ export function resolveChartOptions(chart: unknown, target?: ChartOptionTarget):
     else result.legend = chart.legend as ChartLegendPosition;
   }
 
-  const labels = chart.dataLabels;
+  const labels = dataLabelsForm(chart.dataLabels);
   if (labels === false && support?.dataLabels.defaultOn) result.dataLabelsOff = true;
   if (labels === true || record(labels)) {
     const options = record(labels) ? labels : {};

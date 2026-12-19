@@ -74,8 +74,8 @@ for (const local of [false, true]) {
   matrix++;
 }
 
-const flags = {design: {fontScheme: 'roboto', header: {start: {text: 'Inherited'}}, footer: false}, slides: [
-  {title: 'Disabled', text: 'Body', design: {header: false}},
+const flags = {design: {fontScheme: 'roboto', header: {start: {text: 'Inherited'}}, footer: 'none'}, slides: [
+  {title: 'Disabled', text: 'Body', design: {header: 'none'}},
   {title: 'Empty', text: 'Body', design: {header: {}}},
   {title: 'Inherited', text: 'Body'},
   {title: 'Inactive flags', text: 'Body', design: {header: {start: {}, center: {date: false}}}},

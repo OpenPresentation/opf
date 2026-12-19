@@ -1143,7 +1143,7 @@ export interface ComposedBackgroundImage {
    * LH-02: the automatic scrims behind the text on this picture (picture-scrim.ts), in paint order, drawn directly above the picture and
    * beneath furniture and content: one for the body and headings, one for the header and one for the footer, merged where they meet.
    * Present when text sits on the picture and the background has no `overlay` key: an overlay of the author's replaces them and
-   * `overlay: false` turns them off.
+   * `overlay: "none"` turns them off.
    */
   scrims?: ComposedScrim[];
   /** Present when core reads the picture's aspect ratio and the fit is not tile; otherwise call `fitImage` with the host's. */
@@ -1951,11 +1951,11 @@ export function layoutFurniture(input: unknown, options: ComposeSlideOptions = {
   const looks=resolveDesignHints({slide,layout:options.layout,theme:{design:options.themeDesign},presentation:options.presentation,slideIndex:options.slideIndex});
   for(const kind of ['header','footer'] as const){
     const local=record(slide.design)[kind]!==undefined,value=local?record(slide.design)[kind]:options.presentation?.design?.[kind];
-    if(value===undefined||value===false)continue;
+    if(value===undefined||value==='none')continue;
     // FR-18: design.footer.fontSize (points, 4/3 reference pixels each) replaces the 13 px default; either is raised to the readability floor.
     const look=looks[kind],size=look?.fontSize!==undefined?gridFontSize(look.fontSize*4/3*scale,minimum):defaultSize;
     const root=local?`${sourceRoot}.design.${kind}`:`design.${kind}`;
-    if(!value||typeof value!=='object'||Array.isArray(value))throw new TypeError('Header/footer content must be an object or false.');
+    if(!value||typeof value!=='object'||Array.isArray(value))throw new TypeError('Header/footer content must be an object or "none".');
     configured=true;
     const zones:FurniturePart[][]=[];
     // The three zones are columns on the content inset (the same left edge as the body), separated by a gutter. A zone
@@ -11130,7 +11130,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const horizontal = ['bar', 'stacked-bar', '100pct-stacked-bar'].includes(chartType);
       const plot = layer?.plot ?? (horizontal ? horizontalBarPlot(drawn.chart, data, layer, valueAxis, box, plotGeometry) ?? chartPlotInset(drawn.chart, data, {valueAxis, ...(layer ? {layer} : {})}, {...plotGeometry, box}) : chartPlotInset(drawn.chart, data, {valueAxis, ...(layer ? {layer} : {})}, {...plotGeometry, box}));
       const record = drawn.chart as Record<string, unknown>;
-      const labeled = Boolean(layer?.small?.labels || layer?.stack?.values?.some((row) => row.some(Boolean)) || (record.dataLabels !== undefined && record.dataLabels !== false));
+      const labeled = Boolean(layer?.small?.labels || layer?.stack?.values?.some((row) => row.some(Boolean)) || (record.dataLabels !== undefined && record.dataLabels !== 'none'));
       const avoid = [...(layer?.references?.lines ?? []).flatMap((line) => [{x: Math.min(line.x1, line.x2) - 2, y: Math.min(line.y1, line.y2) - 2, width: Math.abs(line.x2 - line.x1) + 4, height: Math.abs(line.y2 - line.y1) + 4}, ...(line.labelBox ? [line.labelBox] : [])]), ...(layer?.endLabels?.entries ?? []).map((entry) => entry.box)];
       const placed = plot ? placeBandLabels(drawn.chart, data, valueAxis, box, plot, {...plotGeometry, labeled, avoid}) : {labels: [], legend: true as const, reason: 'too-large' as const};
       // FR-07d: when the labels do not all stand inside, beside the plot (a gutter at its end, a row above it), unless something else of the
@@ -11177,7 +11177,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // ends, names on the slices); an unlabeled context is read against the axis and keeps 3:1.
     if (layer?.focus) {
       const record = node.value as Record<string, unknown>;
-      const labeled = Boolean(layer.small?.labels || layer.endLabels || layer.slices || layer.valueList || layer.stack?.names || (record?.dataLabels !== undefined && record.dataLabels !== false));
+      const labeled = Boolean(layer.small?.labels || layer.endLabels || layer.slices || layer.valueList || layer.stack?.names || (record?.dataLabels !== undefined && record.dataLabels !== 'none'));
       layer = {...layer, focus: {...layer.focus, ...(labeled ? {labeled} : {})}};
     }
     // A combo draws on its composed primary and secondary scales in both engines (FR-20, P7); one with reference lines (LH-110) on its
@@ -15832,7 +15832,7 @@ export function resolveCanvasDimensions(input: unknown): { width: number; height
 // RR-92: the value axis (scale, intervals and the axis of a category chart), shared by the preview and the PPTX export.
 export {chartAxisFraction,chartAxisScale,niceScale,maxIntervalsFor,stackCategoryValues,waterfallSteps,CHART_AXIS_MAX_OVERSHOOT,CHART_LABELED_ZERO_SHARE,chartValueAxis,chartComboAxes,shareSiblingChartAxes,chartTextSize,chartIntervalsFor,CHART_TEXT_PX,CHART_TEXT_FLOOR_PX,CHART_MIN_TICK_SPACING_PX,CHART_MAX_INTERVALS} from './chart-axis.js';
 export type {ChartScale,ChartValueAxis,ChartAxisGeometry,WaterfallStep} from './chart-axis.js';
-export {chartOptionSupport,chartOptionTarget,resolveChartOptions,chartHighlightMarks,formatChartLabelNumber,formatChartLabelPercent,chartNumberLanguage,chartLabelText,DEFAULT_CHART_LABEL_SEPARATOR} from './chart-options.js';
+export {chartOptionSupport,chartOptionTarget,resolveChartOptions,dataLabelsForm,chartHighlightMarks,formatChartLabelNumber,formatChartLabelPercent,chartNumberLanguage,chartLabelText,DEFAULT_CHART_LABEL_SEPARATOR} from './chart-options.js';
 export {groupNumber,groupsThousands,groupsAxisTicks,groupsDataRange,NUMBER_GROUPING_MIN,GROUPED_LABEL_CODE} from './number-grouping.js';
 export {formatNumber,formatPercentNumber,localizeDigits,localizeNumberText,localizeNumberParts,localizePatternNumber,numberLocale,numberingSystemOf,numberingSystemExtension,isSupportedNumberingSystem,supportedNumberingSystems,plainLanguageTag,languageInEffect,numeralScripts,asciiDigits,NUMERAL_SHAPES,numeralShapePrefix,type NumberLocale} from './numerals.js';
 export {NUMBER_LOCALES,NUMBER_SEPARATOR_OVERRIDES,NUMBERING_SYSTEMS,NUMBER_LOCALE_SOURCE} from './number-locale-data.js';

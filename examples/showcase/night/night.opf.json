@@ -144,7 +144,7 @@
               ]
             },
             "legend": "none",
-            "dataLabels": true,
+            "dataLabels": "all",
             "alt": "Sky brightness straight overhead at Osterly village green, as an index with 2019 at 100: it rises every year and reaches 150 in 2026.",
             "highlight": {
               "categories": [

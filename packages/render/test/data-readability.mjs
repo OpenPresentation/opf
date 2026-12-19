@@ -55,9 +55,9 @@ const surfaceOf = deck => { const design = resolvePresentation(deck).slides[0].d
 
 // --- Chart frame, intervals and series 1 (P19, P18)
 {
-  // LH-03: `dataLabels: false` keeps the value axis of a small chart (one series of four points), which this checks. LH-105: no chart
+  // LH-03: `dataLabels: 'none'` keeps the value axis of a small chart (one series of four points), which this checks. LH-105: no chart
   // draws a panel; the series stand on the slide background at 4.5:1 (dark), softened as far as that allows.
-  const chart = {type: 'column', dataLabels: false, data: {columns: ['Week', 'Task completion'], rows: [['1', 68], ['2', 72], ['3', 76], ['4', 84]]}};
+  const chart = {type: 'column', dataLabels: 'none', data: {columns: ['Week', 'Task completion'], rows: [['1', 68], ['2', 72], ['3', 76], ['4', 84]]}};
   const deck = {design: NAVY, slides: [{title: 'The largest gain came in week four', chart}]};
   const {background: surface} = surfaceOf(deck);
   const svg = toSvg(deck, 1, {trace: true});

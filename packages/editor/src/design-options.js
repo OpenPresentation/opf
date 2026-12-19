@@ -12,7 +12,7 @@ import { checkFormat } from "./checks.js";
 // RR-71 (OPF 0.18): logos live on the organization. `organization.logo` is one image for every shape, or up to four shapes
 // (full, stacked, icon, wordmark), each one image or an { onLight, onDark } pair. They are placed with whole-field
 // `var:organization(.<id>)?.logo(.<shape>)?` references: in a header or footer zone's `image`, and in `design.logo`, which
-// picks the organization and shape that covers, sections and picture bullets draw (or `false` for none).
+// picks the organization and shape that covers, sections and picture bullets draw (or `"none"` for none).
 export { LOGO_SHAPES };
 /** The backgrounds a logo shape can be split by: one image for both, or one for light and one for dark backgrounds. */
 export const LOGO_BACKGROUNDS = Object.freeze(["both", "onLight", "onDark"]);
@@ -82,7 +82,7 @@ const TITLE_SIZE_MAX = 4000;
  * OPF 0.38: an option whose id has a dot (`title.align`, `titleSlide.title.fontSize`) is one field of a style object (design.title,
  * design.subtitle, design.titleSlide.title for the title of a slide whose layout record is a title slide); setting it writes only that field,
  * and removing the last field removes each object it empties.
- * "font", "logo" (`design.logo`: a logo reference or false) or "watermark"; `scopes` says whether
+ * "font", "logo" (`design.logo`: a logo reference or "none") or "watermark"; `scopes` says whether
  * the option applies to the deck, one slide, or both.
  */
 export const DESIGN_OPTIONS = Object.freeze([
@@ -290,9 +290,9 @@ function finish(presentation, patches, extra) {
 // --- per-option value rules ---------------------------------------------------------------------
 
 function mergedWatermark(existing, value) {
-  if (value === null || value === false) return value;
+  if (value === null || value === "none") return value;
   if (typeof value === "string") return value;
-  if (!isObject(value)) throw fail("invalid-design-value", "A watermark is false, an image source, { src, opacity } or { text, opacity }.", { value });
+  if (!isObject(value)) throw fail("invalid-design-value", "A watermark is \"none\", an image source, { src, opacity } or { text, opacity }.", { value });
   const base = typeof existing === "string" ? { src: existing } : isObject(existing) ? { ...existing } : {};
   const merged = { ...base };
   for (const [key, entry] of Object.entries(value)) {
@@ -333,14 +333,14 @@ function fontSchemeWithAccent(presentation, base, family) {
 // --- design option ----------------------------------------------------------------------------
 
 /**
- * The value `design.logo` takes for a choice: `null` (unset), `false`, a `var:` logo reference, or `{ organization?, shape? }`
+ * The value `design.logo` takes for a choice: `null` (unset), `"none"`, a `var:` logo reference, or `{ organization?, shape? }`
  * (an organization id and shape, written as the reference). A reference to an organization the deck does not have is refused.
  */
 function checkedLogoChoice(presentation, value) {
-  if (value === null || value === false) return value;
+  if (value === null || value === "none") return value;
   const reference = isObject(value) ? logoReference(value) : value;
   const parsed = parseLogoReference(reference);
-  if (!parsed) throw fail("invalid-design-value", "The logo is null (the primary organization's), false (none) or a reference such as var:organization.logo.icon or var:organization.beta.logo.", { option: "logo", value });
+  if (!parsed) throw fail("invalid-design-value", "The logo is null (the primary organization's), \"none\" or a reference such as var:organization.logo.icon or var:organization.beta.logo.", { option: "logo", value });
   if (parsed.organization !== undefined && !listOrganizations(presentation).some((entry) => entry.id === parsed.organization))
     throw fail("unknown-organization", `The presentation has no organization with the id '${parsed.organization}'.`, { organization: parsed.organization });
   return reference;
@@ -352,7 +352,7 @@ function checkedLogoChoice(presentation, value) {
  * fields you pass into the existing object; a `null` field removes it.
  * Options: `slideIndex` (one slide instead of the deck) and `clearSlideOverrides` (deck scope: also
  * remove slide-level values that hide it). The `logo` option is `design.logo`: `null` (the primary organization's logo),
- * `false` (no logo), a reference such as `"var:organization.beta.logo.icon"`, or `{ organization?, shape? }` for one.
+ * `"none"` (no logo), a reference such as `"var:organization.beta.logo.icon"`, or `{ organization?, shape? }` for one.
  */
 export function prepareDesignOption(presentation, option, value, options = {}) {
   const descriptor = BY_ID[option];
@@ -420,7 +420,7 @@ export function setDesignOption(editor, option, value, options = {}) {
 /**
  * Read one design option for a panel: `{ value, scope, inherited }` where `scope` is "slide" when the
  * slide's own design sets it, "deck" when the deck does, and "default" when neither does.
- * `accentFont` reads the family name; `logo` reads `design.logo` (a reference, or false).
+ * `accentFont` reads the family name; `logo` reads `design.logo` (a reference, or "none").
  */
 export function getDesignOption(presentation, option, options = {}) {
   const descriptor = BY_ID[option];
@@ -526,14 +526,14 @@ export function readOrganizationLogo(presentation, options = {}) {
 
 /**
  * The `design.logo` choice at a scope as a panel shows it: `{ mode, organization?, shape?, value, scope, inherited }`. `mode` is
- * "primary" (unset), "none" (`false`), "reference" (a `var:` reference to an organization and/or shape) or "custom" (any other value,
+ * "primary" (unset), "none" (`"none"`), "reference" (a `var:` reference to an organization and/or shape) or "custom" (any other value,
  * for example one left over from an older document). `organization` is the id the reference names (absent for the primary one).
  */
 export function readLogoChoice(presentation, options = {}) {
   const option = getDesignOption(presentation, "logo", options);
   const { value } = option;
   if (value === undefined) return { mode: "primary", ...option };
-  if (value === false) return { mode: "none", ...option };
+  if (value === "none") return { mode: "none", ...option };
   const parsed = parseLogoReference(value);
   return parsed ? { mode: "reference", ...parsed, ...option } : { mode: "custom", ...option };
 }
@@ -548,8 +548,8 @@ export function readLogoChoice(presentation, options = {}) {
  * reference (`insertZoneLogo`). A zone left empty is removed, then an empty
  * header or footer, so a slide never carries `{}`. A slide's own header or footer replaces the deck's
  * whole one, so the first edit on a slide that has none of its own starts from a copy of the deck's
- * (the other zones stay); a slide emptied that way hides the furniture (`false`) instead of
- * inheriting it again. Setting a field on a suppressed (`false`) header replaces the suppression.
+ * (the other zones stay); a slide emptied that way hides the furniture (`"none"`) instead of
+ * inheriting it again. Setting a field on a suppressed (`"none"`) header replaces the suppression.
  * An `image` that is a logo reference reports a warning when the organization has no logo.
  */
 export function prepareHeaderFooterZone(presentation, which, zone, fields, options = {}) {
@@ -578,7 +578,7 @@ export function prepareHeaderFooterZone(presentation, which, zone, fields, optio
   else delete container[zone];
   let next = Object.keys(container).length ? container : null;
   // Emptied: a deck value that would show through again is hidden explicitly; a suppressed header stays suppressed.
-  if (next === null && (own === false || isObject(inherited))) next = false;
+  if (next === null && (own === "none" || isObject(inherited))) next = "none";
   const patches = designPatches(presentation, base, { [which]: next });
   return finish(presentation, patches, { option: which, zone, scope, ...(slideIndex !== undefined ? { slideIndex } : {}), shadowed: [] });
 }
@@ -640,11 +640,11 @@ export function readHeaderFooterZone(presentation, which, zone, options = {}) {
   const effective = own !== undefined ? own : presentation.design?.[which];
   return isObject(effective) && isObject(effective[zone]) ? structuredClone(effective[zone]) : {};
 }
-/** `{ own, inherited, hidden }` for a header or footer at a scope: whether the scope sets it itself, shows the deck's, or hides it with `false`. */
+/** `{ own, inherited, hidden }` for a header or footer at a scope: whether the scope sets it itself, shows the deck's, or hides it with `"none"`. */
 export function headerFooterState(presentation, which, options = {}) {
   const own = options.slideIndex === undefined ? presentation.design?.[which] : presentation.slides?.[options.slideIndex]?.design?.[which];
   const inherited = options.slideIndex !== undefined && own === undefined && presentation.design?.[which] !== undefined;
-  return { own: own !== undefined, inherited, hidden: (own !== undefined ? own : options.slideIndex !== undefined ? presentation.design?.[which] : undefined) === false };
+  return { own: own !== undefined, inherited, hidden: (own !== undefined ? own : options.slideIndex !== undefined ? presentation.design?.[which] : undefined) === "none" };
 }
 
 // --- FR-14: the surface of a block, group or layout region ----------------------------------------------------------

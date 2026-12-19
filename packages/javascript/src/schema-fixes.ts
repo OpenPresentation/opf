@@ -399,6 +399,46 @@ export function renamedKeyRepair(finding: Finding, document: unknown, options?: 
   return undefined;
 }
 
+/** The design keys (B9) whose `false` ("off") is now `"none"`. */
+const OFF_DESIGN_KEYS: readonly string[] = ["logo", "watermark", "header", "footer"];
+
+/**
+ * OPF 0.38 (cleanup B, B9): `false` no longer switches off a logo, watermark, header, footer or an image background's overlay; "none" does,
+ * as everywhere else in OPF. Only these five keys took `false`.
+ */
+function offKeyRepair(document: unknown, found: readonly string[]): KeyRepair | undefined {
+  // The union of the background forms fails at the background itself, so an image background's overlay is found from there.
+  const background = found.at(-1) === "background" && found.at(-2) === "design" ? readAt(document, found) : undefined;
+  const segments = isRecord(background) && background.type === "image" && background.overlay === false ? [...found, "overlay"] : found;
+  const key = segments.at(-1) ?? "";
+  if (readAt(document, segments) !== false) return undefined;
+  const design = segments.at(-2) === "design" && OFF_DESIGN_KEYS.includes(key);
+  const overlay = key === "overlay" && segments.at(-2) === "background" && segments.at(-3) === "design";
+  if (!design && !overlay) return undefined;
+  const name = design ? `design.${key}` : "the image background's overlay";
+  return {
+    help: `OPF 0.38 writes "off" as "none" everywhere: ${name} is "none", not false. It draws the same.`,
+    message: `${name} is "none" when it is off, not false (OPF 0.38).`,
+    exclusive: true,
+    dropSuggestions: true,
+    fixes: [patch("false-to-none", 'Write "none"', [{ op: "replace", path: pointerOf(segments), value: "none" }], true)],
+  };
+}
+
+/** OPF 0.38 (cleanup B, B10): a chart's `dataLabels` true and false are the words "all" and "none". */
+function dataLabelsRepair(document: unknown, segments: readonly string[]): KeyRepair | undefined {
+  const value = readAt(document, segments);
+  if (segments.at(-1) !== "dataLabels" || typeof value !== "boolean") return undefined;
+  const word = value ? "all" : "none";
+  return {
+    help: `OPF 0.38 writes a chart's dataLabels as a word: "all" for true, "none" for false ("highlighted" labels the highlighted marks only). It draws the same.`,
+    message: `dataLabels is "${word}" when it is ${value} (OPF 0.38).`,
+    exclusive: true,
+    dropSuggestions: true,
+    fixes: [patch("boolean-to-word", `Write "${word}"`, [{ op: "replace", path: pointerOf(segments), value: word }], true)],
+  };
+}
+
 export function removedKeyRepair(finding: Finding, document: unknown, options?: CatalogOptions): KeyRepair | undefined {
   const validation = finding.validation;
   if (!validation || (finding.ruleId !== "opf/schema" && finding.ruleId !== "opf/catalog-record")) return undefined;
@@ -465,6 +505,12 @@ export function removedKeyRepair(finding: Finding, document: unknown, options?: 
       fixes: free ? [patch("move-to-title-position", "Move to design.title.position", operations, false, true)] : [],
     };
   }
+  // OPF 0.38 (cleanup B, B9): `false` as "off" is "none" on design.logo, design.watermark, design.header, design.footer and an image background's overlay.
+  const off = offKeyRepair(document, segments);
+  if (off) return off;
+  // OPF 0.38 (cleanup B, B10): chart.dataLabels true and false are "all" and "none".
+  const labels = dataLabelsRepair(document, segments);
+  if (labels) return labels;
   // OPF 0.38: a title region's boolean rule (0.37) moves into its record's design.title.rule ("above" for true).
   const ruleAt = segments.at(-1) === "rule" ? segments : (validation.params as Record<string, unknown>)?.additionalProperty === "rule" ? [...segments, "rule"] : undefined;
   if (ruleAt && ruleAt.at(-3) === "regions" && typeof readAt(document, ruleAt) === "boolean") {

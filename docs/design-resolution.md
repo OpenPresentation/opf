@@ -44,7 +44,7 @@ Two field-level rules complete the picture:
      effective scheme: accent1 from the override, everything else
      from the record
   ```
-- **Explicit suppression.** `watermark`, `header`, and `footer` accept `false` to switch off an inherited value — distinct from omitting the field, which inherits.
+- **Explicit suppression.** `watermark`, `header`, and `footer` accept `"none"` to switch off an inherited value — distinct from omitting the field, which inherits.
 
 Every reference inside this chain resolves the one way every content reference does: `catalogs.custom`, then the records embedded under `catalogs.default`, then the catalog the host registered for its source (`name:id` in `catalogs.<name>`, then the host catalog for its source); see [`how-opf-works.md`](./how-opf-works.md) and [the catalogs page](default-catalog.md).
 
@@ -100,7 +100,7 @@ There is no ambiguity between "override" and "reference": every scheme value *is
             ]
           }
         },
-        "footer": false
+        "footer": "none"
       }
     }
   ]
@@ -108,7 +108,7 @@ There is no ambiguity between "override" and "reference": every scheme value *is
 ```
 
 - Slide 1: the deck-level `background: "light1"` overrides the `night` theme's default background (`dark1`). `light1` is a theme slot — it resolves through the effective color scheme, which itself resolved through the chain above.
-- Slide 2: the gradient replaces the deck background for this slide only, and `footer: false` suppresses the inherited footer rather than inheriting or replacing it.
+- Slide 2: the gradient replaces the deck background for this slide only, and `footer: "none"` suppresses the inherited footer rather than inheriting or replacing it.
 
 ## Worked example 3: font scheme models
 
@@ -400,7 +400,7 @@ The same logos are placed anywhere through slide-scoped built-in references (`va
 
 ### Where the logo is drawn (vetoable)
 
-1. **Cover and section slides.** A slide with no body payload on a title-only template, after empty template regions collapse, or without a layout (the same rule that centers covers) draws the primary organization's `full` logo (or the `design.logo` override) at the top-left of the free area, inside the slide padding and below any header furniture. `composeSlide` returns it as `geometry.logo` (`{ box, shape, path, source, variant, reference, anchor: 'left' }`): `x = area.left + padding`, `y` at the image-safe heading top, `height = 56` reference pixels at a 720-pixel short edge, `width = min(4 * height, free width)`. Headings start one gap below the box and the cover-centering rule centers the tag/title/subtitle group in the remaining span; the logo itself does not move. Consumers fit the image inside the box preserving its aspect ratio, anchored left and vertically centered (SVG `preserveAspectRatio="xMinYMid meet"`; PPTX computes the fitted size from the raster dimensions and places it at `box.x`). Nothing is drawn when no logo resolves or `design.logo` is `false`. **Content slides never get an automatic logo** (vetoable: it would move every content area).
+1. **Cover and section slides.** A slide with no body payload on a title-only template, after empty template regions collapse, or without a layout (the same rule that centers covers) draws the primary organization's `full` logo (or the `design.logo` override) at the top-left of the free area, inside the slide padding and below any header furniture. `composeSlide` returns it as `geometry.logo` (`{ box, shape, path, source, variant, reference, anchor: 'left' }`): `x = area.left + padding`, `y` at the image-safe heading top, `height = 56` reference pixels at a 720-pixel short edge, `width = min(4 * height, free width)`. Headings start one gap below the box and the cover-centering rule centers the tag/title/subtitle group in the remaining span; the logo itself does not move. Consumers fit the image inside the box preserving its aspect ratio, anchored left and vertically centered (SVG `preserveAspectRatio="xMinYMid meet"`; PPTX computes the fitted size from the raster dimensions and places it at `box.x`). Nothing is drawn when no logo resolves or `design.logo` is `"none"`. **Content slides never get an automatic logo** (vetoable: it would move every content area).
 2. **Headers and footers.** A zone places a logo like any picture: `"image": "var:organization.logo.icon"`. `layoutFurniture` resolves the reference for the slide's background; the image part carries the asset in `image`, the organization path in `sourcePath` and the reference in `reference`. Without a logo the engine reports `unresolved-content` at `<zone>.image`. The zone's parts sit in one row (see [dynamic composition](dynamic-composition.md)).
 3. **Picture bullets.** See `list.bullet` below: the `icon` shape.
 

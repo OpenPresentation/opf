@@ -36,7 +36,7 @@ assert.equal(entries(deck).numbering, undefined, 'Character bullets never become
 // the complete import fingerprint. c529 retains its pre-style fingerprint.
 // RR-96: re-pinned for one reviewed change, table fills that equal a package theme color import as the slot ('accent1', 'light1') instead of the hex.
 // opf#1431: re-pinned for one reviewed change (owner, 2026-11-24), the K10 column and K11 line charts, which show no data labels, import as
-// `dataLabels: false`. Without those two fields the import hashes the previous pin, def677b9a0b67f384b63b6897510a6ed4a16f6e36fdc604f3a30a237ffe140be.
+// `dataLabels: 'none'`. Without those two fields the import hashes the previous pin, def677b9a0b67f384b63b6897510a6ed4a16f6e36fdc604f3a30a237ffe140be.
 // I1: re-pinned for one reviewed change, the master's default color map imports as `design.variant: 'light1'`. Without that field the
 // import hashes the previous pin, e47c2298b2a104e4e057c5fa525a5530b2d74b0b938d4b493fb1833d76f1442a.
 // DD-07b: studio's light1 is the engine default ground, so the master's default map is implied again and the import states no variant; the

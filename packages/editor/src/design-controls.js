@@ -665,7 +665,7 @@ export function createDesignControls(container, options = {}) {
     const focusX = numberField("bg-focus-x", "Focus X", { min: 0, max: 1, step: 0.05, help: "0 left to 1 right" });
     const focusY = numberField("bg-focus-y", "Focus Y", { min: 0, max: 1, step: 0.05, help: "0 top to 1 bottom" });
     const overlay = overlayFields("bg-overlay", "Overlay");
-    // LH-02: without an overlay, core draws an automatic scrim behind text on the picture; `overlay: false` turns it off.
+    // LH-02: without an overlay, core draws an automatic scrim behind text on the picture; `overlay: "none"` turns it off.
     const scrimOff = checkField("bg-scrim-off", "No automatic scrim", { help: "Without an overlay, a scrim keeps text on the picture readable. Check to show the picture as it is." });
     // LH-158: where a cover's or section's heading group goes on the picture; Automatic lets core pick the calmest place it measured.
     const textPlacement = selectField("bg-text-placement", "Text placement", { empty: "Automatic", help: "Where a cover's or section's title sits on the picture" });
@@ -692,7 +692,7 @@ export function createDesignControls(container, options = {}) {
         ...(x !== "" || y !== "" ? { focus: { x: x === "" ? 0.5 : Number(x), y: y === "" ? 0.5 : Number(y) } } : {}),
         ...(opacityValue() === undefined ? {} : { opacity: opacityValue() }),
         ...(recolorValue() ? { recolor: recolorValue() } : {}),
-        ...(overlay.value() ? { overlay: overlay.value() } : scrimOff.input.checked ? { overlay: false } : {}),
+        ...(overlay.value() ? { overlay: overlay.value() } : scrimOff.input.checked ? { overlay: "none" } : {}),
         ...(textPlacement.select.value ? { textPlacement: textPlacement.select.value } : {}),
       };
     };
@@ -763,8 +763,8 @@ export function createDesignControls(container, options = {}) {
       bgAlt.set(current.type === "image" ? (current.alt ?? "") : "");
       focusX.set(current.type === "image" && current.focus ? String(current.focus.x) : "");
       focusY.set(current.type === "image" && current.focus ? String(current.focus.y) : "");
-      overlay.set(current.type === "image" && current.overlay ? current.overlay : undefined);
-      scrimOff.set(current.type === "image" && current.overlay === false);
+      overlay.set(current.type === "image" && current.overlay && current.overlay !== "none" ? current.overlay : undefined);
+      scrimOff.set(current.type === "image" && current.overlay === "none");
       textPlacement.set(current.type === "image" ? (current.textPlacement ?? "") : "");
       const recolor = current.type === "image" ? current.recolor : undefined;
       bgRecolor.set(recolor === "grayscale" ? "grayscale" : recolor && typeof recolor === "object" ? "duotone" : "");
@@ -821,7 +821,7 @@ export function createDesignControls(container, options = {}) {
     // Hiding is for a slide that would otherwise show the deck's furniture; at the deck, clear the zones instead.
     const hide = checkField("hf-hide", "Hide it", {
       help: "Hide the presentation's on this slide",
-      onChange: (checked) => run(() => switchDimension(editor, "headers-footers", { [which()]: checked ? false : null }, scoped()), checked ? `${titleCase(which())} hidden on this slide.` : `${titleCase(which())} shown again.`),
+      onChange: (checked) => run(() => switchDimension(editor, "headers-footers", { [which()]: checked ? "none" : null }, scoped()), checked ? `${titleCase(which())} hidden on this slide.` : `${titleCase(which())} shown again.`),
     });
     const edit = (fields, done) => run(() => setHeaderFooterZone(editor, which(), zone(), fields, scoped()), done);
     const where = () => `${titleCase(which())} ${zone()}`;
@@ -1040,10 +1040,10 @@ export function createDesignControls(container, options = {}) {
       const organization = choiceOrganizationPick.select.value;
       const shape = choiceShapePick.select.value || undefined;
       let value;
-      if (organization === "none") value = false;
+      if (organization === "none") value = "none";
       else if (organization === "" && shape === undefined) value = null;
       else value = logoReference({ ...(organization !== "" && organization !== "primary" ? { organization } : {}), ...(shape ? { shape } : {}) });
-      run(() => setDesignOption(editor, "logo", value, scoped()), value === null ? "Logo set to the primary organization's." : value === false ? "No logo is drawn." : `Logo set to ${value}.`);
+      run(() => setDesignOption(editor, "logo", value, scoped()), value === null ? "Logo set to the primary organization's." : value === "none" ? "No logo is drawn." : `Logo set to ${value}.`);
     };
     const syncLogoChoice = () => {
       const choice = readLogoChoice(editor.presentation, scoped());
@@ -1103,7 +1103,7 @@ export function createDesignControls(container, options = {}) {
       onCommit: (value) => run(() => setDesignOption(editor, "watermark", { opacity: value === null ? 0.1 : value }, scoped()), "Watermark opacity changed."),
     });
     const watermarkOff = checkField("watermark-off", "Hide inherited watermark", {
-      onChange: (checked) => run(() => setDesignOption(editor, "watermark", checked ? false : null, scoped()), checked ? "Watermark hidden." : "Watermark restored."),
+      onChange: (checked) => run(() => setDesignOption(editor, "watermark", checked ? "none" : null, scoped()), checked ? "Watermark hidden." : "Watermark restored."),
     });
     body.append(organizationLogoGroup, logoChoiceGroup, bullet.wrap, accent.wrap, watermarkSource.wrap, watermarkText.wrap, watermarkOpacity.wrap, watermarkOff.wrap);
     const warningList = h("ul", { class: "opf-dc-warnings", "aria-label": "Logo warnings" });
@@ -1124,7 +1124,7 @@ export function createDesignControls(container, options = {}) {
       watermarkSource.set(typeof mark === "string" ? mark : mark && typeof mark === "object" ? stringOf(mark) : "", sourceNote(watermark.scope, mark !== undefined), target());
       watermarkOpacity.set(mark && typeof mark === "object" && typeof mark.opacity === "number" ? String(mark.opacity) : "");
       const own = scopeIndex() === undefined ? editor.presentation.design?.watermark : editor.presentation.slides?.[scopeIndex()]?.design?.watermark;
-      watermarkOff.set(own === false);
+      watermarkOff.set(own === "none");
       watermarkOff.wrap.hidden = state.scope !== "slide";
       warningList.replaceChildren(...designWarnings(editor.presentation, getSlide()).filter((warning) => warning.path === "design.list.bullet" || /^(slides\.\d+\.)?design\.logo$/.test(warning.path)).map((warning) => h("li", {}, warning.message)));
     });

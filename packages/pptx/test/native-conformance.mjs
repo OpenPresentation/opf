@@ -219,7 +219,7 @@ for (const type of ['stacked-column', '100pct-stacked-column', 'stacked-bar', '1
 
 // 5b. A combo with a secondary axis: the column group and the line group each declare a category and a value axis id.
 {
-  const deck = chartDeck({type: 'combo', data, secondaryAxis: ['South'], dataLabels: true});
+  const deck = chartDeck({type: 'combo', data, secondaryAxis: ['South'], dataLabels: 'all'});
   const entries = await exportEntries(deck);
   const xml = decoder.decode(entries['ppt/charts/chart1.xml']);
   assert.equal((xml.match(/<c:valAx>/g) ?? []).length, 2, 'a primary and a secondary value axis');

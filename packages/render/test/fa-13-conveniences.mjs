@@ -69,7 +69,7 @@ for (const [preset, width, height] of [['1:1', 720, 720], ['4:5', 720, 900], ['9
   const own = svg(deck({text: 'DRAFT', opacity: 0.1}, {watermark: {text: 'FINAL', opacity: 0.2}}));
   assert.match(own, />FINAL</);
   assert.equal(own.includes('>DRAFT<'), false);
-  assert.equal(svg(deck({text: 'DRAFT', opacity: 0.1}, {watermark: false})).includes('>DRAFT<'), false);
+  assert.equal(svg(deck({text: 'DRAFT', opacity: 0.1}, {watermark: 'none'})).includes('>DRAFT<'), false);
   assert.equal(svg(deck({text: 'DRAFT', opacity: 0.1}), {}, 1).includes('>DRAFT<'), true);
   // Portrait slides keep the stamp inside the slide.
   const portrait = svg({design: {dimensions: '9:16', watermark: {text: 'CONFIDENTIAL', opacity: 0.1}}, slides: [{title: 'T'}]});

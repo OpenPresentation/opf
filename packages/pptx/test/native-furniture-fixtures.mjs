@@ -72,8 +72,8 @@ const inherited={
 const flags={
   design:{fontScheme:'roboto',dimensions,header:{start:{text:'Global header must be suppressed.'}},footer:{end:{text:'Global footer must be suppressed.'}}},
   slides:[
-    {title:'False and empty',text:'Scalar body false and empty.',design:{header:false,footer:{}}},
-    {title:'Empty and false',text:'Scalar body empty and false.',design:{header:{},footer:false}},
+    {title:'False and empty',text:'Scalar body false and empty.',design:{header:'none',footer:{}}},
+    {title:'Empty and false',text:'Scalar body empty and false.',design:{header:{},footer:'none'}},
     {title:'Inactive fields',text:'Scalar body inactive fields.',design:{
       header:{start:{text:''},center:{date:false}},
       footer:{end:{text:''}}}},

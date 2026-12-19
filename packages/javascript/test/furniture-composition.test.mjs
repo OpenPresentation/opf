@@ -55,11 +55,11 @@ test('furniture clearance scales with the canvas and respects explicit host padd
 test('whole local overrides and explicit false preserve furniture-free body geometry',()=>{
   const presentation={design:{header:{start:{text:'Inherited'}},footer:{end:{text:'{{slide.number}}'}}}};
   const source={text:'Body',composition:{mode:'row',weights:[2,1]}};
-  const plain=composeSlide(source),disabled=composeSlide({...source,design:{header:false,footer:false}},{presentation});
+  const plain=composeSlide(source),disabled=composeSlide({...source,design:{header:'none',footer:'none'}},{presentation});
   assert.deepEqual(disabled,plain);
   const empty=composeSlide({...source,design:{header:{},footer:{}}},{presentation});
   assert.deepEqual(empty.items,plain.items);assert.deepEqual(empty.contentBox,plain.contentBox);assert.equal(empty.furniture.configured,true);assert.deepEqual(empty.furniture.parts,[]);
-  const local=layoutFurniture({...source,design:{header:{end:{text:'Local'}},footer:false}},{presentation,slideIndex:7});
+  const local=layoutFurniture({...source,design:{header:{end:{text:'Local'}},footer:'none'}},{presentation,slideIndex:7});
   assert.equal(local.parts.length,1);assert.equal(local.parts[0].path,'slides.7.design.header.end.text');
 });
 test('images and every authored/generated field coexist without deleting text',()=>{

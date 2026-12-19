@@ -11,9 +11,9 @@ const data = { columns: ['Quarter', 'North', 'South'], rows: [['Q1', 10, 5], ['Q
 // DD-01: a red bright enough for 3:1 on cool-horizon's dark2 slide, so the highlight accent is the scheme's highlight named color itself
 // (0.38: chart.highlight starts from the scheme's highlight, no longer from the primary role).
 const scheme = { id: 'cool-horizon', highlight: '#E5533D' };
-// LH-03: `dataLabels: false` keeps the panel, value axis and colours of a small chart (two series of four points), so the highlight is what
+// LH-03: `dataLabels: 'none'` keeps the panel, value axis and colours of a small chart (two series of four points), so the highlight is what
 // is tested; a chart that asks for its own labels keeps them.
-const deck = (chart, design = { colorScheme: scheme }) => ({ design: { fontScheme: 'roboto', ...design }, slides: [{ title: 'Chart', chart: { type: 'column', data, dataLabels: false, ...chart } }] });
+const deck = (chart, design = { colorScheme: scheme }) => ({ design: { fontScheme: 'roboto', ...design }, slides: [{ title: 'Chart', chart: { type: 'column', data, dataLabels: 'none', ...chart } }] });
 const render = (chart, options = {}, design) => toSvg(deck(chart, design), 1, { trace: true, ...options });
 
 // Every drawn mark of the chart, by trace path: its element name and fill (or stroke for an unfilled line).
@@ -154,8 +154,8 @@ for (const type of ['pie', 'doughnut']) {
 
 // 10. Deterministic bytes, and a highlight on a chart with explicit option fields still draws them.
 {
-  const first = render({ highlight: { series: ['North'] }, legend: 'bottom', axisTitles: { value: 'Revenue' }, dataLabels: true });
-  assert.equal(first, render({ highlight: { series: ['North'] }, legend: 'bottom', axisTitles: { value: 'Revenue' }, dataLabels: true }));
+  const first = render({ highlight: { series: ['North'] }, legend: 'bottom', axisTitles: { value: 'Revenue' }, dataLabels: 'all' });
+  assert.equal(first, render({ highlight: { series: ['North'] }, legend: 'bottom', axisTitles: { value: 'Revenue' }, dataLabels: 'all' }));
   assert.match(first, /Revenue/);
   assert.deepEqual([...new Set(colorsOf(first, /\.data\.rows\.\d\.1$/))], [expected.accent]);
 }

@@ -132,7 +132,7 @@
                 ]
               ]
             },
-            "dataLabels": true,
+            "dataLabels": "all",
             "alt": "Loans per season in year two and year three. Year three: 1,720 in winter, 3,140 in spring, 2,680 in summer and 1,920 in autumn. Every season is above year two, spring by the most."
           }
         },

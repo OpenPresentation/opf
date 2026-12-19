@@ -101,8 +101,8 @@ export interface LogoReference {
 export declare function parseLogoReference(text: unknown): LogoReference | null;
 /** Write a logo reference: `logoReference({ organization: "beta", shape: "icon" })` is `"var:organization.beta.logo.icon"`. */
 export declare function logoReference(reference?: LogoReference): string;
-/** What `design.logo` takes: `null` (unset: the primary organization's logo), `false` (no logo), a reference, or the organization and shape to write as one. */
-export type LogoChoice = null | false | string | LogoReference;
+/** What `design.logo` takes: `null` (unset: the primary organization's logo), `"none"` (no logo), a reference, or the organization and shape to write as one. */
+export type LogoChoice = null | "none" | string | LogoReference;
 export interface OrganizationEntry {
   index: number;
   /** What a `var:` reference addresses; an organization without one is only reachable as the primary organization. */
@@ -134,7 +134,7 @@ export interface OrganizationLogoState {
 /** An organization's logo as a panel shows it; null when the deck has no organization. */
 export declare function readOrganizationLogo(presentation: unknown, options?: Pick<OrganizationLogoOptions, "organization">): OrganizationLogoState | null;
 export interface LogoChoiceState {
-  /** "primary" (unset), "none" (false), "reference" (a logo reference) or "custom" (any other value). */
+  /** "primary" (unset), "none" (`"none"`), "reference" (a logo reference) or "custom" (any other value). */
   mode: "primary" | "none" | "reference" | "custom";
   organization?: string;
   shape?: LogoShape;
@@ -177,7 +177,7 @@ export declare function prepareZoneLogo(presentation: unknown, which: "header" |
 export declare function insertZoneLogo(editor: EditorSession, which: "header" | "footer", zone: HeaderFooterZone, options?: ZoneLogoOptions): DesignOptionChange;
 /** One zone's fields as they apply at a scope: the slide's own header or footer when it has one, else the deck's. */
 export declare function readHeaderFooterZone(presentation: unknown, which: "header" | "footer", zone: HeaderFooterZone, options?: Pick<DesignOptionOptions, "slideIndex">): HeaderFooterZoneFields;
-/** Whether the scope sets the header or footer itself (`own`), shows the deck's (`inherited`) or hides it with `false` (`hidden`). */
+/** Whether the scope sets the header or footer itself (`own`), shows the deck's (`inherited`) or hides it with `"none"` (`hidden`). */
 export declare function headerFooterState(presentation: unknown, which: "header" | "footer", options?: Pick<DesignOptionOptions, "slideIndex">): { own: boolean; inherited: boolean; hidden: boolean };
 /** Whether a logo resolves for the slide: its `design.logo`, then the deck's, then the primary organization's (`shape`: the shape asked for, default full). */
 export declare function hasResolvableLogo(presentation: unknown, slideIndex: number, options?: { shape?: LogoShape }): boolean;

@@ -148,3 +148,31 @@ test('B7 and B8: padding and cell border sides are start and end, swapped in a r
   const clash = { slides: [{ title: 'x', blocks: [{ shape: 'roundRect', text: 'x', padding: { left: 1, start: 2 } }] }] };
   assert.deepEqual(finding(clash, '/slides/0/blocks/0/padding/left').fixes ?? [], []);
 });
+
+test('B9: false is "none" on design.logo, design.watermark, design.header, design.footer and an image background overlay', () => {
+  const organization = { id: 'acme', name: 'Acme', logo: './assets/acme.svg' };
+  const deck = {
+    organization,
+    design: { logo: false, watermark: false, header: false, footer: false },
+    slides: [{ title: 'One', design: { logo: false, footer: false, background: { type: 'image', src: 'asset:photo', overlay: false } } }],
+    assets: { photo: { src: 'https://example.com/photo.jpg', alt: 'Photo' } },
+  };
+  for (const path of ['/design/logo', '/design/watermark', '/design/header', '/design/footer', '/slides/0/design/logo', '/slides/0/design/footer', '/slides/0/design/background/overlay']) {
+    safeFix(deck, path === '/slides/0/design/background/overlay' ? '/slides/0/design/background' : path, 'false-to-none');
+  }
+  const document = fixed(deck);
+  assert.deepEqual(document.design, { logo: 'none', watermark: 'none', header: 'none', footer: 'none' });
+  assert.deepEqual(document.slides[0].design.logo, 'none');
+  assert.equal(document.slides[0].design.background.overlay, 'none');
+  // "none" is valid where false was, and false stays valid nowhere else.
+  assert.equal(validate({ design: { logo: 'none' }, slides: [{ title: 'x' }] }).valid, true);
+});
+
+test('B10: chart dataLabels true and false are "all" and "none"; a word is short for { marks }', () => {
+  const chart = (dataLabels) => ({ slides: [{ title: 'x', blocks: [{ chart: { type: 'column', data: { columns: ['Q', 'A'], rows: [['Q1', 1], ['Q2', 2]] }, dataLabels } }] }] });
+  safeFix(chart(true), '/slides/0/blocks/0/chart/dataLabels', 'boolean-to-word');
+  assert.equal(fixed(chart(true)).slides[0].blocks[0].chart.dataLabels, 'all');
+  assert.equal(fixed(chart(false)).slides[0].blocks[0].chart.dataLabels, 'none');
+  for (const word of ['all', 'none', 'highlighted']) assert.equal(validate(chart(word)).valid, true, word);
+  assert.deepEqual(fixed(chart({ marks: 'highlighted' })).slides[0].blocks[0].chart.dataLabels, { marks: 'highlighted' });
+});

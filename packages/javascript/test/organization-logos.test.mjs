@@ -85,9 +85,9 @@ test('design.logo overrides which logo covers and bullets draw, or hides it with
   assert.equal(resolveLogo(deck(organizations, {design: {logo: 'var:organization.logo'}}), {}, {shape: 'icon'}).path, 'organization.0.logo.icon');
   // The slide's design.logo wins over the deck's; false hides the logo at either level.
   assert.equal(resolveLogo(presentation, {design: {logo: 'var:organization.acme.logo'}}, {slideIndex: 3}).designPath, 'slides.3.design.logo');
-  assert.equal(resolveLogo(presentation, {design: {logo: false}}), null);
-  assert.equal(resolveLogo(deck(organizations, {design: {logo: false}}), {}), null);
-  assert.equal(resolveLogo(deck(organizations, {design: {logo: false}}), {design: {logo: 'var:organization.logo'}}).path, 'organization.0.logo.full');
+  assert.equal(resolveLogo(presentation, {design: {logo: 'none'}}), null);
+  assert.equal(resolveLogo(deck(organizations, {design: {logo: 'none'}}), {}), null);
+  assert.equal(resolveLogo(deck(organizations, {design: {logo: 'none'}}), {design: {logo: 'var:organization.logo'}}).path, 'organization.0.logo.full');
   // An override that names an organization without a logo draws nothing; it never falls back to another one.
   assert.equal(resolveLogo(deck(organizations, {design: {logo: 'var:organization.gamma.logo'}}), {}), null);
 });
@@ -101,7 +101,7 @@ test('covers draw the primary full logo, the override, or nothing', () => {
   const partner = cover(deck(organizations, {design: {logo: 'var:organization.beta.logo'}}));
   assert.equal(partner.logo.source, asset('beta'));
   assert.deepEqual(partner.logo.box, plain.logo.box, 'the same box, another logo');
-  const hidden = cover(deck(organizations, {design: {logo: false}}));
+  const hidden = cover(deck(organizations, {design: {logo: 'none'}}));
   assert.equal(hidden.logo, undefined);
   assert.deepEqual(hidden.items.map(item => item.box), composeSlide({title: 'Cover'}, {layout: titleOnly}).items.map(item => item.box));
 });
@@ -169,14 +169,14 @@ test('validation: unknown shapes and organizations are errors, a missing logo wa
   assert.deepEqual(codes(validate(deck(undefined, {slides: [{title: 'x', design: {footer: {start: {image: 'var:organization.logo.icon'}}}}]}), {only: ['format', 'content']})), [['opf/variable-builtin-missing', 'warning', '/slides/0/design/footer/start/image']]);
 });
 
-test('the schema: shapes and backgrounds on the organization, design.logo a reference or false, no LogoSet, no zone logo flag', () => {
+test('the schema: shapes and backgrounds on the organization, design.logo a reference or none, no LogoSet, no zone logo flag', () => {
   const valid = document => validate(document, {only: ['format']}).valid;
   assert.ok(valid(deck({id: 'acme', name: 'Acme', logo: {full: {onLight: asset('a'), onDark: {src: asset('b'), alt: 'Acme'}}, icon: asset('c'), stacked: {onDark: asset('d')}, wordmark: asset('e')}})));
   assert.ok(valid(deck({id: 'acme', name: 'Acme', logo: {src: asset('a'), alt: 'Acme'}})));
   assert.ok(!valid(deck({id: 'acme', name: 'Acme', logo: {}})));
   assert.ok(!valid(deck({id: 'acme', name: 'Acme', logo: {lockup: asset('a')}})));
   assert.ok(!valid(deck({id: 'acme', name: 'Acme', logo: {full: {light: asset('a')}}})));
-  for (const logo of ['var:organization.logo', 'var:organization.logo.icon', 'var:organization.acme.logo', 'var:organization.acme.logo.wordmark', false]) assert.ok(valid(deck({id: 'acme', name: 'Acme', logo: asset('a')}, {design: {logo}})), String(logo));
+  for (const logo of ['var:organization.logo', 'var:organization.logo.icon', 'var:organization.acme.logo', 'var:organization.acme.logo.wordmark', 'none']) assert.ok(valid(deck({id: 'acme', name: 'Acme', logo: asset('a')}, {design: {logo}})), String(logo));
   for (const logo of [asset('a'), {default: asset('a')}, 'var:organization.name', 'var:organization.logo.banner', true]) assert.ok(!valid(deck({id: 'acme', name: 'Acme', logo: asset('a')}, {design: {logo}})), JSON.stringify(logo));
   assert.ok(!valid(deck({id: 'acme', name: 'Acme', logo: asset('a')}, {design: {footer: {start: {logo: true}}}})));
   assert.ok(valid(deck({id: 'acme', name: 'Acme', logo: asset('a')}, {design: {footer: {start: {image: 'var:organization.logo.icon', text: '{{organization.name}}'}}}})));

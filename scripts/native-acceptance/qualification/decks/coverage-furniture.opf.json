@@ -203,8 +203,8 @@
       "title": "A slide without header or footer",
       "text": "Full-bleed content sometimes needs the whole slide.",
       "design": {
-        "header": false,
-        "footer": false
+        "header": "none",
+        "footer": "none"
       }
     },
     {

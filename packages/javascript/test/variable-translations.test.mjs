@@ -219,7 +219,7 @@ test('translations round-trip through Markdown and YAML, a text, a list and a da
 test('a deck-level header and footer are drawn in the language of each slide they appear on', () => {
   const deck = bilingual();
   deck.design = { footer: { start: { text: '{{cta}} {{event-date|yyyy}}' }, end: { text: '{{slide.number}}' } } };
-  deck.slides.push({ language: 'de-AT', title: 'x' }, { language: 'fr', design: { footer: false }, title: 'y' }, { language: 'fr', design: { footer: { start: { text: 'own {{cta}}' } } }, title: 'z' });
+  deck.slides.push({ language: 'de-AT', title: 'x' }, { language: 'fr', design: { footer: 'none' }, title: 'y' }, { language: 'fr', design: { footer: { start: { text: 'own {{cta}}' } } }, title: 'z' });
   const result = drawn(deck);
   // The deck footer stays as it is for the deck's language, and a slide in another language gets the same footer in its own.
   assert.equal(result.design.footer.start.text, 'Demo buchen 2026');

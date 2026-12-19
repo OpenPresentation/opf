@@ -29,7 +29,7 @@
         }
       ],
       "design": {
-        "footer": false
+        "footer": "none"
       }
     },
     {
@@ -38,7 +38,7 @@
       "title": "Test before scaling",
       "subtitle": "Part 2: the evidence",
       "design": {
-        "footer": false
+        "footer": "none"
       }
     },
     {

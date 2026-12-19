@@ -42,7 +42,7 @@ function endLabelCandidate(chart: unknown, data: ResolvedChartData, layer: Chart
   if (!record(chart) || !data.ok || data.combo || typeof chart.type !== 'string' || !Object.hasOwn(LINES, chart.type.trim().toLowerCase())) return false;
   const series = data.columns.length - 1, last = data.rows.length - 1;
   if (series < 2 || series > CHART_HEADER_MAX_LEGEND || last < 1) return false;
-  if (chart.legend !== undefined || (chart.dataLabels !== undefined && chart.dataLabels !== false) || (layer?.small && !layer.small.labels)) return false;
+  if (chart.legend !== undefined || (chart.dataLabels !== undefined && chart.dataLabels !== 'none') || (layer?.small && !layer.small.labels)) return false;
   // Every series must reach the last category, where the names stand; a series that stops earlier would be named in the middle of the plot.
   return data.columns.slice(1).every((_, j) => chartNumber(data.rows[last]![j + 1]) !== null);
 }

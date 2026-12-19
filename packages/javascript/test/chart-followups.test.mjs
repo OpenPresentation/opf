@@ -6,7 +6,7 @@ import { describe, test } from "node:test";
 import { chartLayer, chartPlotInset, chartRingLabels, composeSlide, resolveChartData, shareSiblingPlots } from "../dist/composition.js";
 
 const rows = [["Q1", 28, 25], ["Q2", 32, 27], ["Q3", 35, 29], ["Q4", 39, 31]];
-const chartOf = (extra = {}, names = ["Current", "Baseline"], shift = 0) => ({ type: "column", data: { columns: ["Quarter", ...names], rows: rows.map((row) => [row[0], row[1] - shift, row[2] - shift]) }, dataLabels: false, ...extra });
+const chartOf = (extra = {}, names = ["Current", "Baseline"], shift = 0) => ({ type: "column", data: { columns: ["Quarter", ...names], rows: rows.map((row) => [row[0], row[1] - shift, row[2] - shift]) }, dataLabels: "none", ...extra });
 const charts = (result) => result.items.filter((item) => item.field === "chart");
 const plotOf = (item) => {
   const inset = item.chart.layer?.plot;

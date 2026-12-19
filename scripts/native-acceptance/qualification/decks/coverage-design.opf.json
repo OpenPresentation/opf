@@ -79,7 +79,7 @@
       "id": "named-colors",
       "title": "Every named color in one table",
       "design": {
-        "watermark": false
+        "watermark": "none"
       },
       "table": {
         "columns": [
@@ -806,7 +806,7 @@
       "layout": "section",
       "title": "A section without a logo",
       "design": {
-        "logo": false
+        "logo": "none"
       }
     },
     {

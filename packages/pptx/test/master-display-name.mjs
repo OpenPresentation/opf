@@ -19,7 +19,7 @@ const cases = [
     catalogs: {custom: {layouts: {studio: {name: 'Studio & Notes', direction: 'column', regions: [{name: 'title'}, {name: 'body', accepts: ['text']}]}}}},
     slides: [{layout: 'text', title: '日本語', text: 'ひらがな'},
       {layout: 'studio', title: '日本語', text: 'カタカナ', design: {fontScheme: 'ms-mincho'}},
-      {layout: 'studio', title: 'No header', text: 'Body', design: {fontScheme: 'ms-mincho', header: false}}]},
+      {layout: 'studio', title: 'No header', text: 'Body', design: {fontScheme: 'ms-mincho', header: 'none'}}]},
     theme: defaultCatalog.themes.studio.name, masters: 2},
 ];
 cases.push({...cases.at(-1), label: 'default theme and script profiles',

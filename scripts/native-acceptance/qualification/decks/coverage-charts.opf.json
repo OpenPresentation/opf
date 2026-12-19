@@ -1086,7 +1086,7 @@
             "name": "Avery Chen"
           }
         },
-        "dataLabels": true
+        "dataLabels": "all"
       }
     },
     {
@@ -1199,7 +1199,7 @@
             ]
           ]
         },
-        "dataLabels": true
+        "dataLabels": "all"
       }
     },
     {
@@ -1392,7 +1392,7 @@
             "Seats"
           ]
         },
-        "dataLabels": false,
+        "dataLabels": "none",
         "legend": "none"
       }
     },

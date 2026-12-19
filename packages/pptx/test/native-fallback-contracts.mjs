@@ -9,8 +9,8 @@ const hidden = ['Global header must be suppressed.','Global footer must be suppr
 const flags = {
   design:{fontScheme:'roboto',header:{start:{text:hidden[0]}},footer:{end:{text:hidden[1]}}},
   slides:[
-    {title:'False and empty',text:'Body one',design:{header:false,footer:{}}},
-    {title:'Empty and false',text:'Body two',design:{header:{},footer:false}},
+    {title:'False and empty',text:'Body one',design:{header:'none',footer:{}}},
+    {title:'Empty and false',text:'Body two',design:{header:{},footer:'none'}},
     {title:'Inactive fields',text:'Body three',design:{header:{start:{text:''},center:{date:false}},footer:{end:{text:''}}}}
   ]
 };

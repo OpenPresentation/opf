@@ -162,7 +162,7 @@ do not change.
   slides but not by all of them goes on a layout: each distinct set of such parts gets its own layout, a copy of the master's layout
   with RR-11's three placeholders and `p:hf`, named `OPF furniture 1`, `OPF furniture 2`, ..., so a logo with `onLight`/`onDark`
   variants has one layout per background tone and a section's header text one layout per section. A slide that does not show every
-  part on the master (its footer hidden, `design.footer: false`) uses a layout with `showMasterSp="0"` (PowerPoint's Hide
+  part on the master (its footer hidden, `design.footer: "none"`) uses a layout with `showMasterSp="0"` (PowerPoint's Hide
   Background Graphics), carrying whatever shared parts it does show, or none (`OPF no furniture`). A slide that shows exactly the
   master's parts stays on the master's own layout. Lifted shapes are named `OPF furniture <kind> <zone> <field>[ line N]`.
 * **What stays on the slide.** A part drawn on one slide only (nothing repeats; a one-slide deck keeps all its furniture on the slide),
@@ -212,7 +212,7 @@ do not change.
   (`hdr="0"`, `ftr` and `dt` `1` when the deck footer has them). Import reads only the notes body, so these never become speaker
   notes. The handout master is not written: PowerPoint makes one when Handout Master view is opened.
 * **Presentation and "Don't show on title slide".** OPF has no option that hides furniture on covers or title slides: a cover
-  shows the deck's footer unless the slide says `design.footer: false`. So `showSpecialPlsOnTitleSld` is not written: its default
+  shows the deck's footer unless the slide says `design.footer: "none"`. So `showSpecialPlsOnTitleSld` is not written: its default
   shows the placeholders on title layouts (the `cover` template's layout is typed `title`, RR-81), and the dialog's "Don't show
   on title slide" is unchecked (RR-102 COM read: `SlideMaster.HeadersFooters.DisplayOnTitleSlide` is true on every deck).
 * A deck without a native footer part still gets the placeholders, at core's default footer band, with `p:hf sldNum="0" hdr="0"
@@ -261,7 +261,7 @@ is read where the slide manifest says it is:
   * `ftr` imports its text (paragraphs joined by a newline; a native slide-number field in it is `{{slide.number}}`); an empty
     placeholder is ignored. A footer text and a slide number in the same zone are one `text`: the footer words, then the number's line.
   * The footer most slides share becomes `design.footer` (two or more slides, or a one-slide deck), a slide with no such
-    placeholders becomes `design.footer: false` and a slide that differs keeps its own footer.
+    placeholders becomes `design.footer: "none"` and a slide that differs keeps its own footer.
 * **A tagged deck edited in PowerPoint.** An untagged placeholder on a tagged slide (Apply to All on a deck whose footer was
   hidden, or a removed placeholder added again) merges into that slide's footer by the same rules; a field it would
   duplicate stays ordinary text with `invalid-furniture-provenance`.
@@ -270,7 +270,7 @@ is read where the slide manifest says it is:
 | --- | --- |
 | Slide number unchecked on slide 3 (Apply) | `slides[2].design.footer` without the slide-number text; the other slides keep `design.footer` |
 | Slide number unchecked with Apply to All | `design.footer` loses the slide-number text (no per-slide copies) |
-| Everything unchecked on slide 3 | `slides[2].design.footer: false` |
+| Everything unchecked on slide 3 | `slides[2].design.footer: "none"` |
 | Footer text retyped, Apply to All | `design.footer.<zone>.text` is the new text |
 | Date changed to "Fixed" and typed | `date` is that text (literal) |
 | Date format changed in the dropdown | `date.format` is that pattern while it is a `datetime1`-`datetime7` type |

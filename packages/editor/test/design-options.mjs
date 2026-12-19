@@ -295,7 +295,7 @@ for (const entry of cases) {
   assert.deepEqual(editor.get("design.watermark"), { src: "asset:mark", opacity: 0.25 });
   setDesignOption(editor, "watermark", { src: "asset:logo" });
   assert.deepEqual(editor.get("design.watermark"), { src: "asset:logo", opacity: 0.25 });
-  setDesignOption(editor, "watermark", false, { slideIndex: 1 });
+  setDesignOption(editor, "watermark", "none", { slideIndex: 1 });
   assert.equal(editor.get("slides.1.design.watermark"), false, "a slide can suppress the inherited watermark");
   setDesignOption(editor, "watermark", null);
   assert.equal(editor.get("design.watermark"), undefined);
@@ -414,7 +414,7 @@ for (const entry of cases) {
   assert.ok(!drawn(), "an organization without a logo draws none, and never another organization's");
   assert.deepEqual(designWarnings(editor.presentation, 0).map((warning) => [warning.code, warning.path]), [["unresolved-logo", "design.logo"]]);
   // None is false; unset (null) goes back to the primary organization's logo.
-  const none = setDesignOption(editor, "logo", false);
+  const none = setDesignOption(editor, "logo", "none");
   assert.deepEqual(none.patches, [{ op: "replace", path: "/design/logo", value: false }]);
   assert.equal(readLogoChoice(editor.presentation).mode, "none");
   assert.ok(!drawn(), "false draws no logo");
@@ -424,7 +424,7 @@ for (const entry of cases) {
   assert.equal(drawn().reference, "var:organization.logo");
   // On a slide: its own choice wins, reads with its scope, and null inherits the deck's again.
   setDesignOption(editor, "logo", { organization: "beta" });
-  setDesignOption(editor, "logo", false, { slideIndex: 1 });
+  setDesignOption(editor, "logo", "none", { slideIndex: 1 });
   assert.deepEqual(readLogoChoice(editor.presentation, { slideIndex: 1 }), { mode: "none", value: false, scope: "slide", inherited: false });
   assert.deepEqual(readLogoChoice(editor.presentation, { slideIndex: 2 }), { mode: "reference", organization: "beta", value: "var:organization.beta.logo", scope: "deck", inherited: true });
   assert.ok(!drawn(1));
@@ -437,7 +437,7 @@ for (const entry of cases) {
   // The picture bullet uses the icon shape.
   setDesignOption(editor, "logo", null);
   assert.deepEqual(setDesignOption(editor, "list.bullet", "image").warnings, []);
-  setDesignOption(editor, "logo", false);
+  setDesignOption(editor, "logo", "none");
   assert.deepEqual(designWarnings(editor.presentation, 0).map((warning) => warning.path), ["design.list.bullet"], "no logo resolves for the bullets");
   // The helpers.
   assert.deepEqual(parseLogoReference("var:organization.logo"), {});
@@ -486,7 +486,7 @@ for (const entry of cases) {
   assert.throws(() => setHeaderFooterZone(editor, "footer", "top", { text: "x" }), (error) => error.code === "invalid-design-value");
   // A slide scope writes the slide; a suppressed footer is replaced when a zone is set.
   setDesignOption(editor, "title.align", "start");
-  editor.set("slides.1.design", { footer: false });
+  editor.set("slides.1.design", { footer: "none" });
   setHeaderFooterZone(editor, "footer", "start", { text: "Only here" }, { slideIndex: 1 });
   assert.deepEqual(editor.get("slides.1.design.footer"), { start: { text: "Only here" } });
   const export_ = await pptx.toPptx(structuredClone(editor.presentation), { strictAssets: true, catalogs });

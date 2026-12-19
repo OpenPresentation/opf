@@ -5,7 +5,7 @@ import {gallery as defaultCatalog} from '@openpresentation/gallery';
 const catalogs=[defaultCatalog];
 const deck={organization:{id:'acme',name:'Acme'},design:{header:{start:{text:'Confidential'},center:{text:'{{slide.section}}'},end:{text:'{{organization.name}}'}},footer:{start:{text:'{{slide.number}}'},center:{date:'2026-09-07'},end:{text:'Review'}}},slides:[{title:'Slide',section:'Results'}]};
 const svg=toSvg(deck, 1,{trace:true});for(const text of ['Confidential','Results','Acme','2026-09-07','Review','design.header.start'])assert.ok(svg.includes(text),text);
-const hidden=toSvg({...deck,slides:[{title:'Slide',design:{header:false,footer:false}}]}, 1);assert.ok(!hidden.includes('Confidential'));assert.ok(!hidden.includes('Review'));
+const hidden=toSvg({...deck,slides:[{title:'Slide',design:{header:'none',footer:'none'}}]}, 1);assert.ok(!hidden.includes('Confidential'));assert.ok(!hidden.includes('Review'));
 for(const angle of [0,90,180]){const svg=toSvg({design:{background:{type:'gradient',gradient:{angle,stops:[{position:0,color:'#FF0000'},{position:1,color:'#0000FF'}]},opacity:.4}},slides:[{title:'Gradient'}]}, 1);assert.match(svg,/opacity="0.4"/);assert.ok(svg.includes(angle===0?'x1="0%"':angle===90?'y1="0%"':'x1="100%"'));}
 for(const preset of ['pct5','ltHorz','diagStripe','wdUpDiag','openDmnd','wave']){
  const diagnostics=[],svg=toSvg({design:{background:{type:'pattern',pattern:{preset,foregroundColor:'#123456'}}},slides:[{}]}, 1,{onDiagnostic:d=>diagnostics.push(d)});

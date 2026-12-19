@@ -332,7 +332,7 @@ test("033 takes the exact existing path, including stale historical keys and byt
 test("034 only visits schema-owned property names; literals, data, code, extensions and physical coordinates stay exact", () => {
   const d = deck();
   d.design.header = false;
-  d.slides[0].design = { header: { left: { text: "slides.0.left" } }, footer: false };
+  d.slides[0].design = { header: { left: { text: "slides.0.left" } }, footer: "none" };
   d.slides[1].blocks = [{ type: "code", code: "slides.0.left = 'right';" },
     { chart: { data: { columns: ["left", "right"], rows: [["left", 7]] } } }];
   d.slides[1].extensions = { left: "right", nested: { lang: "ar-SA", left: { right: 9 } }, text: "slides.0.left" };

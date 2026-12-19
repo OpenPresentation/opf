@@ -4,7 +4,7 @@ import {unzipSync,strFromU8} from 'fflate';
 import {toPptx,fromPptx} from '../dist/index.js';
 const data={columns:['Region','Actual'],rows:[['North',12],['South',18],['East',16]]};
 const ref={value:20,label:'Target 20',stroke:{color:'#C44900',width:2,dash:'dash'}};
-const deck=options=>({design:{fontScheme:'roboto'},slides:[{chart:{type:'bar',data,legend:'none',dataLabels:false,referenceLines:[ref],...options}}]});
+const deck=options=>({design:{fontScheme:'roboto'},slides:[{chart:{type:'bar',data,legend:'none',dataLabels:'none',referenceLines:[ref],...options}}]});
 const options={seed:1,timestamp:'2026-01-01T00:00:00Z',provenance:'full'};
 test('suite03 bar options export real line/text overlays, pin the reference-aware plot/axis, and import once',async()=>{
  const doc=deck(),diagnostics=[],bytes=await toPptx(doc,{...options,onDiagnostic:d=>diagnostics.push(d)}),zip=unzipSync(bytes),slide=strFromU8(zip['ppt/slides/slide1.xml']),chart=strFromU8(zip['ppt/charts/chart1.xml']);

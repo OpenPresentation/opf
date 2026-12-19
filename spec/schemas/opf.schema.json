@@ -827,36 +827,36 @@
               "type": "string",
               "pattern": "^var:organization(\\.[A-Za-z0-9_-]+)?\\.logo(\\.(full|stacked|icon|wordmark))?$"
             },
-            { "type": "boolean", "const": false }
+            { "type": "string", "const": "none" }
           ],
-          "description": "Which logo covers, section dividers and picture bullets draw. Logos live on the organization (Organization.logo); without this field covers and sections draw the primary organization's full logo and picture bullets its icon. A logo reference overrides that: 'var:organization.beta.logo' draws organization beta's logo, and a reference that names a shape ('var:organization.logo.wordmark') draws that shape everywhere this field applies. false draws no logo. A slide's design.logo overrides the deck's; absence inherits. An override naming an organization without a logo draws nothing (validation warns). Placement (reference engines): on a cover or section slide (no body payload on a heading-only layout such as title, title-subtitle or section-divider, or no layout) the logo is drawn at the top-left of the free area, inside the slide padding and below any header furniture, in a box 56 reference pixels tall and at most four times as wide; the tag/title/subtitle group then centers in the remaining span. Content slides never get an automatic logo; a header or footer zone places one with image: 'var:organization.logo.icon'. composeSlide returns the cover box as geometry.logo.",
-          "examples": ["var:organization.logo.wordmark", "var:organization.beta.logo", false]
+          "description": "Which logo covers, section dividers and picture bullets draw. Logos live on the organization (Organization.logo); without this field covers and sections draw the primary organization's full logo and picture bullets its icon. A logo reference overrides that: 'var:organization.beta.logo' draws organization beta's logo, and a reference that names a shape ('var:organization.logo.wordmark') draws that shape everywhere this field applies. 'none' draws no logo. A slide's design.logo overrides the deck's; absence inherits. An override naming an organization without a logo draws nothing (validation warns). Placement (reference engines): on a cover or section slide (no body payload on a heading-only layout such as title, title-subtitle or section-divider, or no layout) the logo is drawn at the top-left of the free area, inside the slide padding and below any header furniture, in a box 56 reference pixels tall and at most four times as wide; the tag/title/subtitle group then centers in the remaining span. Content slides never get an automatic logo; a header or footer zone places one with image: 'var:organization.logo.icon'. composeSlide returns the cover box as geometry.logo.",
+          "examples": ["var:organization.logo.wordmark", "var:organization.beta.logo", "none"]
         },
         "watermark": {
           "oneOf": [
-            { "type": "boolean", "const": false },
-            { "$ref": "#/$defs/Asset" },
+            { "type": "string", "const": "none" },
+            { "$ref": "#/$defs/Asset", "not": { "const": "none" } },
             { "$ref": "#/$defs/Watermark" }
           ],
-          "description": "Optional decorative watermark applied across slides: an image or a text stamp, in the fixed frame and at the opacity described on Watermark. Use false to suppress an inherited watermark in slide-level design; a string or Asset is the image at opacity 0.08.",
-          "examples": [false, "asset:watermark", { "src": "asset:watermark", "opacity": 0.08 }, { "text": "DRAFT", "opacity": 0.1 }]
+          "description": "Optional decorative watermark applied across slides: an image or a text stamp, in the fixed frame and at the opacity described on Watermark. Use 'none' to suppress an inherited watermark in slide-level design; a string or Asset is the image at opacity 0.08.",
+          "examples": ["none", "asset:watermark", { "src": "asset:watermark", "opacity": 0.08 }, { "text": "DRAFT", "opacity": 0.1 }]
         },
         "header": {
           "oneOf": [
-            { "type": "boolean", "const": false },
+            { "type": "string", "const": "none" },
             { "$ref": "#/$defs/HeaderFooter" }
           ],
-          "description": "Repeated header furniture rendered outside the main slide content: its zones (start, center, end) and the look of its text (fontSize, fontWeight, color, letterSpacing, caps; OPF 0.38). Use false to suppress an inherited header. A slide's header replaces the deck's zones whole; the text fields are resolved one by one (see HeaderFooter).",
-          "examples": [false, { "start": { "text": "{{slide.section}}" }, "end": { "image": "var:organization.logo.icon" } }]
+          "description": "Repeated header furniture rendered outside the main slide content: its zones (start, center, end) and the look of its text (fontSize, fontWeight, color, letterSpacing, caps; OPF 0.38). Use 'none' to suppress an inherited header. A slide's header replaces the deck's zones whole; the text fields are resolved one by one (see HeaderFooter).",
+          "examples": ["none", { "start": { "text": "{{slide.section}}" }, "end": { "image": "var:organization.logo.icon" } }]
         },
         "footer": {
           "oneOf": [
-            { "type": "boolean", "const": false },
+            { "type": "string", "const": "none" },
             { "$ref": "#/$defs/HeaderFooter" }
           ],
-          "description": "Repeated footer furniture rendered outside the main slide content: its zones (start, center, end) and the look of its text (fontSize, fontWeight, color, letterSpacing, caps; OPF 0.38). Use false to suppress an inherited footer. A slide's footer replaces the deck's zones whole; the text fields are resolved one by one (see HeaderFooter).",
+          "description": "Repeated footer furniture rendered outside the main slide content: its zones (start, center, end) and the look of its text (fontSize, fontWeight, color, letterSpacing, caps; OPF 0.38). Use 'none' to suppress an inherited footer. A slide's footer replaces the deck's zones whole; the text fields are resolved one by one (see HeaderFooter).",
           "examples": [
-            false,
+            "none",
             { "start": { "image": "var:organization.logo.icon" }, "center": { "text": "Confidential" }, "end": { "text": "{{slide.number}}" } },
             { "fontSize": 9, "color": "textSecondary", "caps": "all", "letterSpacing": 0.08, "start": { "text": "Q4 Business Review" }, "end": { "text": "{{slide.number}}" } }
           ]
@@ -2059,7 +2059,7 @@
           "description": "Scrim over the whole picture or a band along one edge (edge, size), beneath furniture and content, for example to keep a title readable over a busy photo. Without an overlay, core draws an automatic scrim in the slide's background color behind text that sits on the picture, at the lowest opacity that keeps it at 4.5:1 over any picture (a gradient from the edge the text is near, or a band across it). An overlay of the author's replaces the automatic scrim, and false turns it off.",
           "oneOf": [
             { "$ref": "#/$defs/Overlay" },
-            { "const": false, "description": "No overlay and no automatic scrim: the picture shows as it is behind the text." }
+            { "const": "none", "description": "No overlay and no automatic scrim: the picture shows as it is behind the text." }
           ]
         },
         "textPlacement": {
@@ -2072,7 +2072,7 @@
       "examples": [
         { "type": "image", "src": "asset:cover-photo" },
         { "type": "image", "src": "./images/harbour.jpg", "alt": "Container ships at dawn", "focus": { "x": 0.5, "y": 0.7 }, "overlay": { "color": "dark1", "opacity": 0.4 } },
-        { "type": "image", "src": "asset:texture", "overlay": false },
+        { "type": "image", "src": "asset:texture", "overlay": "none" },
         { "type": "image", "src": "asset:city-night", "appearance": "dark", "textPlacement": "top-start" }
       ]
     },
@@ -5626,10 +5626,10 @@
         },
         "dataLabels": {
           "oneOf": [
-            { "type": "boolean" },
+            { "type": "string", "enum": ["none", "all", "highlighted"] },
             { "$ref": "#/$defs/ChartDataLabels" }
           ],
-          "description": "Optional data labels. true shows value labels on every mark at each type's default position and false shows none. Absent leaves it to the engines: no labels, except on a small chart, which labels its values in place of its value axis, the direct labels of line, pie and doughnut charts, and the labels the funnel, treemap and sunburst constructs draw by default. Use the object form for the label content, position and separator, and for labels on the highlighted marks only ('marks')."
+          "description": "Optional data labels. \"all\" shows value labels on every mark at each type's default position, \"highlighted\" on the highlighted marks only (the same as { marks: \"highlighted\" }) and \"none\" shows none. Absent leaves it to the engines: no labels, except on a small chart, which labels its values in place of its value axis, the direct labels of line, pie and doughnut charts, and the labels the funnel, treemap and sunburst constructs draw by default. Use the object form for the label content, position and separator, and for labels on the highlighted marks only ('marks')."
         },
         "alt": {
           "type": "string",

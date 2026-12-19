@@ -136,7 +136,7 @@
                 ]
               ]
             },
-            "dataLabels": true,
+            "dataLabels": "all",
             "alt": "Income per hectare in dollars for modern wheat and Fenwick Red in 2024, 2025 and 2026. Modern wheat stays near 1,500. Fenwick Red rises from 1,390 to 1,940 and leads from 2025."
           }
         },

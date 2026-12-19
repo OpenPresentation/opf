@@ -1478,7 +1478,7 @@ function headerFooterSizeRaisedIssues(document: unknown): { path: string; kind: 
 		const composition = objectOf(own.composition) ?? {};
 		const floor = typeof composition.minFontSizePx === 'number' && composition.minFontSizePx > 0 ? composition.minFontSizePx : 16;
 		for (const kind of ['header', 'footer'] as const) {
-			// The zones that draw: the slide's header or footer, else the deck's; false draws none.
+			// The zones that draw: the slide's header or footer, else the deck's; "none" draws none.
 			const local = objectOf(own.design)?.[kind], drawn = local !== undefined ? local : objectOf(root.design)?.[kind];
 			if (!objectOf(drawn)) continue;
 			const slideSize = sizeOf(own.design, kind), size = slideSize ?? sizeOf(root.design, kind);

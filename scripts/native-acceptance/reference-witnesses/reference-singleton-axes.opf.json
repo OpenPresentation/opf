@@ -33,7 +33,7 @@
           "Margin"
         ],
         "legend": "none",
-        "dataLabels": false,
+        "dataLabels": "none",
         "referenceLines": [
           {
             "value": 180,
@@ -83,7 +83,7 @@
           "Margin"
         ],
         "legend": "none",
-        "dataLabels": false,
+        "dataLabels": "none",
         "referenceLines": [
           {
             "value": 0.25,
@@ -126,7 +126,7 @@
           "Margin"
         ],
         "legend": "none",
-        "dataLabels": false
+        "dataLabels": "none"
       },
       "id": "singleton-no-references"
     }

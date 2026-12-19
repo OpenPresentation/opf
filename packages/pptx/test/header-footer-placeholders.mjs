@@ -68,7 +68,7 @@ const org = {start: {text: 'Tandem BioSystems'}, center: {text: 'Internal planni
   // spans its zone, and the date follows the name.
   const footer = {start: {image: 'var:organization.logo.icon', text: '{{organization.name}}'}, center: {text: 'Confidential fixture'}, end: {text: '{{slide.number}}'}};
   const organization = {id: 'fixture-org', name: 'Fixture Org', logo: {icon: 'asset:icon'}};
-  const deck = {organization, assets: {icon: './assets/icon.svg'}, design: {fontScheme: 'roboto', footer}, slides: [...slides, {title: 'Hidden', design: {footer: false}}]};
+  const deck = {organization, assets: {icon: './assets/icon.svg'}, design: {fontScheme: 'roboto', footer}, slides: [...slides, {title: 'Hidden', design: {footer: 'none'}}]};
   const {boxes} = await masterBoxes(deck);
   const own = drawn(deck), name = own.find(part => part.text === 'Fixture Org');
   assert.deepEqual(new Set([boxes.dt.y, boxes.ftr.y, boxes.sldNum.y]), new Set([name.y]), 'One baseline: the footer text\'s.');

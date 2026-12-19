@@ -123,7 +123,7 @@ export const DEFAULT_AUTHOR = 'OpenPresentation';
 const nativeTags = tags => Array.isArray(tags) ? tags.filter(tag => typeof tag === 'string' && tag.trim()).join('; ').split(';').map(tag => tag.trim()).filter(Boolean) : [];
 // Stored only when the native creator cannot carry the authored form by itself (or would read as the default).
 const authorNeedsRecord = author => Array.isArray(author) || (typeof author === 'string' && (author === DEFAULT_AUTHOR || Array.isArray(splitAuthors(author))));
-// `design.logo` (RR-71: a logo reference such as `var:organization.beta.logo`, or `false`) has no native gate: it returns
+// `design.logo` (RR-71: a logo reference such as `var:organization.beta.logo`, or `"none"`) has no native gate: it returns
 // from the stored value. The logo image itself lives on the organization (metadata `organization`); the cover picture
 // (`OPF_LOGO_V1`) only consumes the drawn logo.
 export const BRAND_ASSETS = Object.freeze(['logo']);

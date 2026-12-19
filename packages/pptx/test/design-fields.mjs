@@ -134,7 +134,7 @@ let checked = 0;
   assert.equal(imported.slides[2].design.logo, 'var:organization.beta.logo', "a slide's logo reference returns");
   assert.equal(imported.design?.logo, undefined);
   for (const slide of imported.slides) assert.ok(!slide.image && !slide.blocks, 'logo pictures are not content');
-  // A single asset is one logo for every shape; design.logo: false draws none.
+  // A single asset is one logo for every shape; design.logo: 'none' draws none.
   const single = await open({organization: {id: 'acme', name: 'Acme', logo: tall}, design: {background: light}, slides: [{title: 'Org', layout: 'cover'}]});
   const [singleLogo] = pictures(slideXml(single.entries, 0)).filter(picture => picture.name === 'OPF logo');
   assert.ok(singleLogo && sameBytes(mediaFor(single.entries, 0, singleLogo.embed), tallBytes), 'organization.logo is drawn on the cover');

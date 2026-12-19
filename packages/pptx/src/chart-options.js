@@ -354,9 +354,9 @@ export function chartOptionsFromChartex(space, {type, seriesCount}) {
     if (position && position !== support?.dataLabels.defaultPosition && (support?.dataLabels.positions ?? [position]).includes(position)) result.position = position;
     if (content.length > 1 && separator && separator !== ', ') result.separator = separator;
     for (const key of Object.keys(result)) if (result[key] === undefined) delete result[key];
-    if (content.length && !(isDefault && !result.separator)) out.dataLabels = Object.keys(result).length ? result : true;
-    else if (!content.length && defaultContent) out.dataLabels = false;
-  // LH-107: a waterfall without labels was exported with `dataLabels: false` (or with labels too wide to fit, which draws the same).
-  } else if (!signed && (defaultContent || type === 'waterfall')) out.dataLabels = false;
+    if (content.length && !(isDefault && !result.separator)) out.dataLabels = Object.keys(result).length ? result : 'all';
+    else if (!content.length && defaultContent) out.dataLabels = 'none';
+  // LH-107: a waterfall without labels was exported with `dataLabels: "none"` (or with labels too wide to fit, which draws the same).
+  } else if (!signed && (defaultContent || type === 'waterfall')) out.dataLabels = 'none';
   return {options: out, notes};
 }

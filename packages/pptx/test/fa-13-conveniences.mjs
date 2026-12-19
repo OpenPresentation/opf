@@ -153,7 +153,7 @@ const textDeck = (watermark, slideDesign) => ({design: {fontScheme: 'roboto', ..
   const {slide} = await exportDeck(textDeck({text: 'DRAFT', opacity: 0.1}, {watermark: {text: 'CONFIDENTIAL', opacity: 0.2}}));
   assert.match(named(slide(1), /^OPF watermark text$/)[0], /<a:t>CONFIDENTIAL<\/a:t>/);
   assert.match(named(slide(2), /^OPF watermark text$/)[0], /<a:t>DRAFT<\/a:t>/);
-  const suppressed = await exportDeck(textDeck({text: 'DRAFT', opacity: 0.1}, {watermark: false}));
+  const suppressed = await exportDeck(textDeck({text: 'DRAFT', opacity: 0.1}, {watermark: 'none'}));
   assert.equal(named(suppressed.slide(1), /^OPF watermark text$/).length, 0);
   assert.equal(named(suppressed.slide(2), /^OPF watermark text$/).length, 1);
 }

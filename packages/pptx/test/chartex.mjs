@@ -419,8 +419,8 @@ function repack(parts, edits) {
   const powerpointShape = repack(parts, {'ppt/slides/slide1.xml': textFallback});
   assert.deepEqual(await importedChart(powerpointShape), {type: 'treemap', data: categoryData}, 'the choice is read even with a text fallback');
   const unknown = repack(parts, {'ppt/charts/chartEx1.xml': (xml) => xml.replace('layoutId="treemap"', 'layoutId="futureLayout"')});
-  // opf#1431: the classic frame is a small column chart without labels, which reads as `dataLabels: false` (without it, the next export would label it).
-  assert.deepEqual(await importedChart(unknown), {type: 'column', data: categoryData, dataLabels: false}, 'an unknown layout falls back to the classic chart frame');
+  // opf#1431: the classic frame is a small column chart without labels, which reads as `dataLabels: 'none'` (without it, the next export would label it).
+  assert.deepEqual(await importedChart(unknown), {type: 'column', data: categoryData, dataLabels: 'none'}, 'an unknown layout falls back to the classic chart frame');
   const unknownText = repack(parts, {'ppt/charts/chartEx1.xml': (xml) => xml.replace('layoutId="treemap"', 'layoutId="futureLayout"'), 'ppt/slides/slide1.xml': textFallback});
   const slide = (await fromPptx(unknownText)).slides[0];
   const texts = JSON.stringify(slide);

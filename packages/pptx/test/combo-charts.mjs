@@ -29,7 +29,7 @@ const attr = (xml, element) => new RegExp(`<c:${element} val="([^"]*)"/>`).exec(
 
 // 1. Secondary axis: the native structure, the formats, the workbook, schema order, and the import.
 {
-  const {entries, xml, diagnostics, imported} = await exportDeck(combo({secondaryAxis: ['Margin'], axisTitles: {category: 'Quarter', value: 'Revenue ($M)', secondary: 'Margin (%)'}, dataLabels: true, legend: 'bottom'}));
+  const {entries, xml, diagnostics, imported} = await exportDeck(combo({secondaryAxis: ['Margin'], axisTitles: {category: 'Quarter', value: 'Revenue ($M)', secondary: 'Margin (%)'}, dataLabels: 'all', legend: 'bottom'}));
   assert.deepEqual(chartOrderProblems(xml), [], 'the chart part follows the dml-chart.xsd sequences');
   assert.equal(groups(xml, 'plotArea').length, 1, 'one plot area');
   const [bar] = groups(xml, 'barChart');

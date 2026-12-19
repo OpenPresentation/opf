@@ -88,21 +88,21 @@ const furnitureSources = svg => [...svg.matchAll(/<g\b[^>]*data-opf-furniture-fi
   const deck = { organization: [organization(wide, { role: 'primary' }), { id: 'beta', name: 'Beta Inc', logo: tall }], design: { logo: 'var:organization.beta.logo' }, slides: [
     { title: 'Own', layout: 'title', design: { logo: 'var:organization.acme.logo' } },
     { title: 'Inherited', layout: 'title' },
-    { title: 'Hidden here', layout: 'title', design: { logo: false } },
+    { title: 'Hidden here', layout: 'title', design: { logo: 'none' } },
   ] };
   const drawn = index => logos(toSvg(deck, index + 1, { trace: true }));
   assert.equal(attr(drawn(0)[0], 'href'), wide, 'a slide design.logo wins over the deck design.logo');
   assert.equal(attr(drawn(0)[0], 'data-opf-path'), 'organization.0.logo');
   assert.equal(attr(drawn(1)[0], 'href'), tall, 'the deck design.logo names the partner');
   assert.equal(attr(drawn(1)[0], 'data-opf-path'), 'organization.1.logo');
-  assert.equal(drawn(2).length, 0, 'a slide design.logo: false hides the logo');
+  assert.equal(drawn(2).length, 0, 'a slide design.logo none hides the logo');
   assert.equal(resolvePresentation(deck).slides[2].geometry.logo, undefined);
   const fallback = { organization: organization(tall), slides: [{ title: 'Org', layout: 'title' }] };
   assert.equal(attr(logos(toSvg(fallback, 1, { trace: true }))[0], 'data-opf-path'), 'organization.logo');
-  // design.logo: false on the deck hides the cover and section logos of every slide that does not name one.
-  const hidden = { organization: organization(wide), design: { logo: false }, slides: [{ title: 'Quarterly review', layout: 'title' }, { title: 'Part one', layout: 'section-divider' }, { title: 'Back', layout: 'title', design: { logo: 'var:organization.logo' } }] };
-  assert.equal(images(toSvg(hidden, 1)).length, 0, 'design.logo: false hides the cover logo');
-  assert.equal(images(toSvg(hidden, 2)).length, 0, 'design.logo: false hides the section logo');
+  // design.logo: 'none' on the deck hides the cover and section logos of every slide that does not name one.
+  const hidden = { organization: organization(wide), design: { logo: 'none' }, slides: [{ title: 'Quarterly review', layout: 'title' }, { title: 'Part one', layout: 'section-divider' }, { title: 'Back', layout: 'title', design: { logo: 'var:organization.logo' } }] };
+  assert.equal(images(toSvg(hidden, 1)).length, 0, 'design.logo none hides the cover logo');
+  assert.equal(images(toSvg(hidden, 2)).length, 0, 'design.logo none hides the section logo');
   assert.equal(images(toSvg(hidden, 3)).length, 1, 'a slide reference brings it back');
   checked++;
 }

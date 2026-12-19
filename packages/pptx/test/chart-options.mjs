@@ -81,12 +81,12 @@ for (const type of ['column', 'bar', 'line', 'area', 'pie', 'doughnut', 'scatter
   assert.deepEqual(result.diagnostics.filter(d => d.code === 'chart-option-adapted').map(({option, path, phase}) => ({option, path, phase})), type === 'line' ? [0, 1].map(index => ({option: `series.${index}.line.color`, path: `slides.0.charts.0.series.${index}.line.color`, phase: 'import'})) : [], 'Only explicit current native line paint is diagnosed; export options remain unchanged');
 }
 {
-  // Inert option values change nothing, byte for byte (`dataLabels: false` on a chart that is not small).
-  const plain = await exportDeck({type: 'area', data}), inert = await exportDeck({type: 'area', data, dataLabels: false, axisTitles: {}});
+  // Inert option values change nothing, byte for byte (`dataLabels: 'none'` on a chart that is not small).
+  const plain = await exportDeck({type: 'area', data}), inert = await exportDeck({type: 'area', data, dataLabels: 'none', axisTitles: {}});
   assert.equal(inert.classic, plain.classic);
   assert.deepEqual(Object.keys(inert.entries).sort(), Object.keys(plain.entries).sort());
-  // LH-03: on a small chart `dataLabels: false` is explicit: no labels, and the value axis and its gridlines stay.
-  const small = await exportDeck({type: 'column', data}), off = await exportDeck({type: 'column', data, dataLabels: false});
+  // LH-03: on a small chart `dataLabels: 'none'` is explicit: no labels, and the value axis and its gridlines stay.
+  const small = await exportDeck({type: 'column', data}), off = await exportDeck({type: 'column', data, dataLabels: 'none'});
   assert.match(small.classic, /<c:valAx>(?:(?!<\/c:valAx>)[\s\S])*<c:delete val="1"\/>/);
   assert.match(off.classic, /<c:valAx>(?:(?!<\/c:valAx>)[\s\S])*<c:delete val="0"\/>[\s\S]*<c:majorGridlines>/);
   assert.ok(![...off.classic.matchAll(/<c:showVal val="(\d)"\/>/g)].some(match => match[1] === '1'));
@@ -143,7 +143,7 @@ for (const position of ['top', 'bottom', 'left', 'right']) {
 
 // 4. Data labels: content, position, separator, number format, text colour; round trip.
 {
-  const column = await exportDeck({type: 'column', data, dataLabels: true});
+  const column = await exportDeck({type: 'column', data, dataLabels: 'all'});
   await assertWellFormed(column.parts, 'column labels');
   assertDLblsOrder(column.classic, 'column labels');
   for (const block of [...seriesBlocks(column.classic), column.classic.replace(/<c:ser>[\s\S]*?<\/c:ser>/g, '').match(/<c:dLbls>[\s\S]*?<\/c:dLbls>/)[0]]) {
@@ -152,7 +152,7 @@ for (const position of ['top', 'bottom', 'left', 'right']) {
   }
   // LH-03: the value labels of a small chart are its default, so they import as no option.
   assert.equal(column.imported.dataLabels, undefined);
-  const areaLabels = await exportDeck({type: 'area', data, dataLabels: true});
+  const areaLabels = await exportDeck({type: 'area', data, dataLabels: 'all'});
   assert.equal(areaLabels.imported.dataLabels, true);
 
   const cases = [
@@ -243,7 +243,7 @@ for (const position of ['top', 'bottom', 'left', 'right']) {
   assert.match(plain.chartex, /<cx:dataLabels pos="outEnd"><cx:numFmt formatCode="&quot;\+&quot;/, 'the default signed labels');
   assert.equal(plain.imported.dataLabels, undefined);
   assert.deepEqual(plain.imported.axisTitles, undefined, 'the caption is not an axis title');
-  const off = await exportDeck({type: 'waterfall', data: single, dataLabels: false});
+  const off = await exportDeck({type: 'waterfall', data: single, dataLabels: 'none'});
   assert.doesNotMatch(off.chartex, /<cx:title>|<cx:dataLabels/, 'dataLabels false: no labels, no caption');
   assert.equal(off.imported.dataLabels, false);
 
@@ -252,7 +252,7 @@ for (const position of ['top', 'bottom', 'left', 'right']) {
     const base = await exportDeck({type, data: single});
     assert.match(base.chartex, new RegExp(`<cx:visibility seriesName="0" ${defaults}/>`), `${type}: default labels`);
     assert.equal(base.imported.dataLabels, undefined, `${type}: default labels import as no option`);
-    const off = await exportDeck({type, data: single, dataLabels: false});
+    const off = await exportDeck({type, data: single, dataLabels: 'none'});
     assert.doesNotMatch(off.chartex, /<cx:dataLabels/, `${type}: dataLabels false removes the default labels`);
     assert.equal(off.imported.dataLabels, false, `${type}: and imports as false`);
     const both = await exportDeck({type, data: single, dataLabels: {content: ['category', 'value'], separator: ': '}});

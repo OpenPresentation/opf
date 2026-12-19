@@ -466,7 +466,7 @@ const roadmap = {name: 'Roadmap review', catalogs: {custom: {layouts: {'roadmap-
   const deck = {name: 'Furniture', catalogs: {custom: {layouts: {pillars: templates.pillars, text: templates.text}}},
     design: {footer: {start: {text: 'Board review'}, end: {text: 'Confidential draft'}}},
     slides: [{layout: 'pillars', title: 'One', blocks: [{text: 'A'}, {text: 'B'}]}, {layout: 'text', title: 'Two', blocks: [{text: 'Body.'}]},
-      {layout: 'pillars', title: 'Three', blocks: [{text: 'C'}], design: {footer: false}}, {title: 'Automatic', text: 'Composed automatically.'}]};
+      {layout: 'pillars', title: 'Three', blocks: [{text: 'C'}], design: {footer: 'none'}}, {title: 'Automatic', text: 'Composed automatically.'}]};
   const {bytes: output, entries: parts} = await exportDeck(deck);
   const third = layoutOf(parts, 3), first = layoutOf(parts, 1);
   assert.notEqual(third, first);

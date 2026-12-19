@@ -266,7 +266,7 @@ function layoutSlide(id, layoutId, text) {
 assert.deepEqual(LAYOUT_FAMILIES, ['chart', 'code', 'image', 'list', 'metric', 'quote', 'table', 'text', 'timeline', 'title'], 'the catalog has the expected layout families');
 
 const FOOTERS = {
-  off: () => ({header: false, footer: false}),
+  off: () => ({header: 'none', footer: 'none'}),
   number: () => ({footer: {end:{text:'{{slide.number}}'}}}),
   date: () => ({footer: {start: {date: { value: '2026-09-29', format: 'yyyy-MM-dd' }}}}),
   text: () => ({footer: {center: {text: 'Confidential'}}})

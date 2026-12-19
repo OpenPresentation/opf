@@ -17,7 +17,7 @@ const refs = [
 ];
 const deck = (type = 'line', extra = {}) => ({
   design: { theme: 'night', fontScheme: 'roboto', variant: 'light1' },
-  slides: [{ chart: { type, data: structuredClone(data), legend: 'none', dataLabels: false, referenceLines: structuredClone(refs), ...extra } }],
+  slides: [{ chart: { type, data: structuredClone(data), legend: 'none', dataLabels: 'none', referenceLines: structuredClone(refs), ...extra } }],
 });
 const chartOf = document => document.slides[0].chart ?? document.slides[0].blocks?.find(block => block.chart)?.chart;
 async function inspect(document) {

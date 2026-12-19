@@ -795,7 +795,7 @@ export async function fromPptx(input, options = {}) {
   restoreArrangementEntries(imported, new Map(furnitureContexts.flatMap(context => [...(context.arrangementEntries ?? [])])));
   // OPF 0.35: a list drawn on native arrangement nodes comes back without the node text color the export wrote on its runs.
   restoreArrangementPaint(imported, new Map(furnitureContexts.flatMap(context => [...(context.arrangementPaint ?? [])])));
-  // opf#1431: a chart without labels keeps `dataLabels: false` only where the next export would draw default labels without it.
+  // opf#1431: a chart without labels keeps `dataLabels: "none"` only where the next export would draw default labels without it.
   settleDefaultLabels(imported, options);
   // FR-02: the ids of list items, bullets, timeline events and table rows return while their entries are still recognizable.
   restoreItemIds(imported, slideProvenance, restoredGroups, report);
@@ -2159,7 +2159,7 @@ function chartDataEvidence(xml, referenceXml, referenceContext, codes) {
 
 // opf#1431: the classic chart types (chart-types.js chartTypeFromNative, and combo). Their export can label the marks by default (core's
 // small chart, LH-03; a stacked chart's segment values, LH-109; a pie's or doughnut's value list, LH-108), so a file without labels may
-// hold an authored `dataLabels: false`. The chartex types read their own `false` (chart-options.js chartOptionsFromChartex).
+// hold an authored `dataLabels: "none"`. The chartex types read their own `"none"` (chart-options.js chartOptionsFromChartex).
 const DEFAULT_LABEL_TYPES = new Set(['column', 'bar', 'line', 'line-with-markers', 'area', 'stacked-column', 'stacked-bar', 'stacked-area', '100pct-stacked-column', '100pct-stacked-bar', '100pct-stacked-area', 'stacked-line', 'stacked-line-with-markers', 'pie', 'doughnut', 'scatter', 'radar', 'radar-with-markers', 'filled-radar', 'combo', 'bullet']);
 // Whether any series or chart group of the plot area shows a data label (a value, category, percent or series name) that is not deleted.
 function showsNativeLabels(plotArea) {
@@ -2169,7 +2169,7 @@ function showsNativeLabels(plotArea) {
   return Object.entries(plotArea ?? {}).some(([name, groups]) => /^c:\w+Chart$/.test(name) && asArray(groups).some(group => block(group?.['c:dLbls']) || asArray(group?.['c:ser']).some(ser => block(ser?.['c:dLbls']))));
 }
 
-// opf#1431: a chart imported with a `dataLabels: false` (chartFromRelationship) keeps it only where it changes the next export: core
+// opf#1431: a chart imported with a `dataLabels: "none"` (chartFromRelationship) keeps it only where it changes the next export: core
 // composes the slide with the charts' `dataLabels` left out and with `false`, and a chart keeps `false` when its chart layer differs
 // between the two (the default value labels of a small chart, a stacked chart's segment values, a pie's value list: what the export
 // draws from the layer). A chart whose default labels would not fit composes the same either way, exports the same file, and comes back
@@ -2180,7 +2180,7 @@ function settleDefaultLabels(imported, options) {
   const chartsIn = value => {
     if (Array.isArray(value)) return value.flatMap(chartsIn);
     if (!isPlainObject(value)) return [];
-    if (value.dataLabels === false && DEFAULT_LABEL_TYPES.has(value.type) && value.data !== undefined) return [value];
+    if (value.dataLabels === 'none' && DEFAULT_LABEL_TYPES.has(value.type) && value.data !== undefined) return [value];
     return Object.values(value).flatMap(chartsIn);
   };
   for (const [index, slide] of imported.slides.entries()) {
@@ -2200,7 +2200,7 @@ function settleDefaultLabels(imported, options) {
     } catch {
       // The `false` stays: it draws what the file shows.
     }
-    for (const chart of charts) if (kept.has(chart)) chart.dataLabels = false;
+    for (const chart of charts) if (kept.has(chart)) chart.dataLabels = 'none';
   }
 }
 
@@ -2263,9 +2263,9 @@ function chartFromRelationship(entries, slidePath, relationships, relId, report,
     const unfilled = asArray(plotArea?.["c:valAx"])[0]?.["c:delete"]?.val === '1' || asArray(plotArea?.["c:valAx"])[0]?.["c:delete"]?.val === 1;
     const read = chart && Object.keys(options).length ? withoutLayerDefaults({...chart, ...options}, {unfilled}) : chart;
     // opf#1431: a chart of a type whose export can label its marks by default (a small chart's values, LH-03; a stacked chart's
-    // segment values, LH-109) that shows no label at all was exported with `dataLabels: false`, or its default labels did not fit.
+    // segment values, LH-109) that shows no label at all was exported with `dataLabels: "none"`, or its default labels did not fit.
     // It imports as `false`; settleDefaultLabels (after the whole deck is read) drops the `false` where the next export would draw no labels without it.
-    return read && !marked && !direct && read.dataLabels === undefined && DEFAULT_LABEL_TYPES.has(read.type) && !showsNativeLabels(plotArea) ? {...read, dataLabels: false} : read;
+    return read && !marked && !direct && read.dataLabels === undefined && DEFAULT_LABEL_TYPES.has(read.type) && !showsNativeLabels(plotArea) ? {...read, dataLabels: 'none'} : read;
   };
   if (xyChart) {
     const read = withOptions(scatterFromSeries(entries, relationship.path, series, budget, cachePath, {codes: valueCodes, xCode, report, type: chartNode.type}));
@@ -4436,14 +4436,14 @@ const backgroundUnresolved = path => ({code: 'unresolved-asset', path, reason: '
 
 // design.watermark: one native picture per slide, added after the slide image
 // (and its overlay) and before all content, the preview's paint order. The
-// slide's own design.watermark replaces the deck's, and false suppresses it.
+// slide's own design.watermark replaces the deck's, and "none" suppresses it.
 // Frame, fit and opacity are written after PptxGenJS embeds the bytes.
 // LH-164: on the accent surface of a message-only slide an image watermark is drawn in the slide's text color (a duotone of one color on the
 // blip, the preview's feColorMatrix), so a mark made for the deck's plain surface still reads there.
 async function addWatermark(slide, presentation, opfSlide, slideIndex, slideContext, context, options, onSurface = false) {
   const local = opfSlide.design?.watermark !== undefined;
   const watermark = local ? opfSlide.design.watermark : presentation.design?.watermark;
-  if (watermark === undefined || watermark === null || watermark === false) return;
+  if (watermark === undefined || watermark === null || watermark === 'none') return;
   const path = local ? `slides.${slideIndex}.design.watermark` : 'design.watermark';
   // The schema requires exactly one of src and text, so there is no source-less watermark to report.
   const asset = watermark;

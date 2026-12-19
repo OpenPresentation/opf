@@ -69,7 +69,7 @@ const full = {
   design: {fontScheme: 'roboto',
     header: {start: {text: 'Quarterly review'}, center: {text: '{{organization.name}}'}, end: {text: 'Internal'}},
     footer: {start: {date: true}, center: {text: 'Confidential'}, end: {text: '{{slide.number}}'}}},
-  slides: [{title: 'Cover', design: {footer: false}}, {title: 'Two', text: 'Body'}, {title: 'Three', text: 'Body'}],
+  slides: [{title: 'Cover', design: {footer: 'none'}}, {title: 'Two', text: 'Body'}, {title: 'Three', text: 'Body'}],
 };
 for (const measured of [false, true]) {
   const extra = measured ? fontOptions : {};
@@ -328,7 +328,7 @@ for (const measured of [false, true]) {
 // ---------------------------------------------------------------------------
 {
   const source = {design: {fontScheme: 'roboto', footer: {start: {text: 'Deck footer'}, end: {text: '{{slide.number}}'}}}, slides: [
-    {title: 'A', text: 'Body'}, {title: 'B', text: 'Body', design: {footer: {center: {text: 'Only here'}}}}, {title: 'C', text: 'Body', design: {footer: false}}]};
+    {title: 'A', text: 'Body'}, {title: 'B', text: 'Body', design: {footer: {center: {text: 'Only here'}}}}, {title: 'C', text: 'Body', design: {footer: 'none'}}]};
   const {bytes, entries} = await exportDeck(source);
   assert.deepEqual(['1', '2', '3'].map(index => placeholderShapes(text(entries, slidePath(index))).map(phType)), [['ftr', 'sldNum'], ['ftr'], []]);
   assert.deepEqual(placeholderShapes(text(entries, slidePath(2))).map(runsOf), ['Only here']);

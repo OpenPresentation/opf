@@ -11,7 +11,7 @@ import {toPptx, fromPptx} from '../dist/index.js';
 const decoder = new TextDecoder();
 const PASTELS = ['#F4C2C2', '#C9E4CA', '#C6D8F0', '#F6E3B4'];
 const data = {columns: ['Shelf', 'Loans'], rows: [['Atlases', 14], ['Poetry', 22], ['Cookbooks', 37], ['Mysteries', 45]]};
-const deckOf = (chart, slide = {}, design = {}) => ({design, slides: [{title: 'Chart', ...slide, chart: {dataLabels: false, ...chart}}]});
+const deckOf = (chart, slide = {}, design = {}) => ({design, slides: [{title: 'Chart', ...slide, chart: {dataLabels: 'none', ...chart}}]});
 let checks = 0;
 
 async function exportDeck(document, options = {}) {
@@ -111,7 +111,7 @@ const hex = color => color.slice(1).toUpperCase();
 {
   const gradient = {type: 'gradient', gradient: {angle: 35, stops: [{color: '#1F2933', position: 0}, {color: '#52606D', position: 0.5}, {color: '#7B8794', position: 1}]}};
   const chartData = {columns: ['Month', 'Ridge', 'Lake'], rows: [['Mar', 18, 9], ['Apr', 31, 17], ['May', 52, 33]]};
-  const {chart} = await exportDeck(deckOf({type: 'line-with-markers', data: chartData, colors: ['#F7B267', '#8FD3E8'], dataLabels: true}, {design: {background: gradient, variant: 'dark1'}}));
+  const {chart} = await exportDeck(deckOf({type: 'line-with-markers', data: chartData, colors: ['#F7B267', '#8FD3E8'], dataLabels: 'all'}, {design: {background: gradient, variant: 'dark1'}}));
   assert.deepEqual(seriesOf(chart).map(seriesFill), ['F7B267', '8FD3E8'], 'series colors as written on the gradient');
   const textFills = [...chart.matchAll(/<c:txPr>[\s\S]*?<a:solidFill><a:(?:schemeClr|srgbClr) val="(\w+)"\/>/g)].map(match => match[1]);
   assert.ok(textFills.length > 0, 'the chart writes its text color');
@@ -121,7 +121,7 @@ const hex = color => color.slice(1).toUpperCase();
 
 // 7. E5: number format literals are written as Excel literals, never with the quotes printed as text.
 {
-  const {chart} = await exportDeck(deckOf({type: 'column', data: {columns: [{name: 'Shelf'}, {name: 'Loans', format: '$#,##0"m"'}], rows: data.rows}, dataLabels: true}));
+  const {chart} = await exportDeck(deckOf({type: 'column', data: {columns: [{name: 'Shelf'}, {name: 'Loans', format: '$#,##0"m"'}], rows: data.rows}, dataLabels: 'all'}));
   const codes = [...chart.matchAll(/formatCode="([^"]*)"/g)].map(match => match[1]).concat([...chart.matchAll(/<c:formatCode>([^<]*)<\/c:formatCode>/g)].map(match => match[1]));
   assert.ok(codes.includes('$#,##0&quot;m&quot;'), `the value format is $#,##0"m" (${codes.join(' | ')})`);
   assert.ok(!codes.some(code => code.includes('\\&quot;')), 'no escaped quote is written');
@@ -131,8 +131,8 @@ const hex = color => color.slice(1).toUpperCase();
 // 8. E5: sibling charts of two dimensions keep their own value axes in the file (the same dimension still shares one).
 {
   const siblings = (second) => ({slides: [{title: 'Two charts', blocks: [
-    {chart: {type: 'column', dataLabels: false, data: {columns: ['Tier', {name: 'Fee', format: '$#,##0'}], rows: [['Basic', 55], ['Plus', 98]]}}},
-    {chart: {type: 'column', dataLabels: false, data: {columns: [second, {name: 'Fee', format: '$#,##0'}], rows: [['Small', 11], ['Large', 31]]}}},
+    {chart: {type: 'column', dataLabels: 'none', data: {columns: ['Tier', {name: 'Fee', format: '$#,##0'}], rows: [['Basic', 55], ['Plus', 98]]}}},
+    {chart: {type: 'column', dataLabels: 'none', data: {columns: [second, {name: 'Fee', format: '$#,##0'}], rows: [['Small', 11], ['Large', 31]]}}},
   ]}]});
   const maxima = async document => {
     const entries = unzipSync(await toPptx(structuredClone(document)));
@@ -227,7 +227,7 @@ const hex = color => color.slice(1).toUpperCase();
 // draws (core chartPaletteForFill with the surface's backdrop); on a picture without a whole-frame scrim it writes them as written.
 {
   const stops = ['#F8F5EF', '#29343C'];
-  const surfaceDeck = (surface, colorContrast) => ({design: {variant: 'light1'}, slides: [{title: 'Chart', blocks: [{surface: {...surface, padding: 24}, chart: {type: 'column', data: {columns: ['Month', 'Shop', 'Web'], rows: [['Jan', 42, 31], ['Feb', 47, 36]]}, dataLabels: false, colors: ['#FDE68A', '#FBCFE8'], ...(colorContrast ? {colorContrast} : {})}}]}]});
+  const surfaceDeck = (surface, colorContrast) => ({design: {variant: 'light1'}, slides: [{title: 'Chart', blocks: [{surface: {...surface, padding: 24}, chart: {type: 'column', data: {columns: ['Month', 'Shop', 'Web'], rows: [['Jan', 42, 31], ['Feb', 47, 36]]}, dataLabels: 'none', colors: ['#FDE68A', '#FBCFE8'], ...(colorContrast ? {colorContrast} : {})}}]}]});
   const gradient = {fill: {gradient: {type: 'linear', angle: 0, stops: [{color: stops[0], position: 0}, {color: stops[1], position: 1}]}}};
   const shaded = seriesOf((await exportDeck(surfaceDeck(gradient, 'adjust'))).chart).map(seriesFill);
   assert.deepEqual(shaded, [chartColorForBackdrop(stops, '#FDE68A'), chartColorForBackdrop(stops, '#FBCFE8')].map(hex), 'adjust writes the shade that holds on every stop');
@@ -251,7 +251,7 @@ const hex = color => color.slice(1).toUpperCase();
 // the colors as written on a slide picture without a whole-frame overlay, as the preview draws them.
 {
   const stops = ['#F8F5EF', '#29343C'];
-  const onSlide = (background) => ({design: {variant: 'light1', background}, slides: [{title: 'Chart', chart: {type: 'column', data: {columns: ['Month', 'Shop', 'Web'], rows: [['Jan', 42, 31], ['Feb', 47, 36]]}, dataLabels: false, colors: ['#FDE68A', '#FBCFE8'], colorContrast: 'adjust'}}]});
+  const onSlide = (background) => ({design: {variant: 'light1', background}, slides: [{title: 'Chart', chart: {type: 'column', data: {columns: ['Month', 'Shop', 'Web'], rows: [['Jan', 42, 31], ['Feb', 47, 36]]}, dataLabels: 'none', colors: ['#FDE68A', '#FBCFE8'], colorContrast: 'adjust'}}]});
   const backdrop = slideChartBackdrop({kind: 'gradient', stops: stops.map((color, position) => ({color, position}))});
   const shaded = seriesOf((await exportDeck(onSlide({type: 'gradient', gradient: {angle: 0, stops: stops.map((color, position) => ({color, position}))}}))).chart).map(seriesFill);
   assert.deepEqual(shaded, ['#FDE68A', '#FBCFE8'].map(color => hex(chartColorForBackdrop(backdrop, color))), 'adjust writes what the preview draws on the slide gradient');

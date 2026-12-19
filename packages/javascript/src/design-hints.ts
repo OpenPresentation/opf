@@ -220,7 +220,7 @@ export function resolveCardStyle(levels: readonly unknown[], at?: (key: string, 
 /**
  * The style objects of a design, each resolved per field: the slide, the layout record, the deck, the theme. `titleSlide.title` and
  * `titleSlide.subtitle` are design.titleSlide's two objects, read only on a title slide. `header` and `footer` (FR-18) are the text fields of design.header and
- * design.footer, which sit beside its zones; a `false` header or footer sets none.
+ * design.footer, which sit beside its zones; a `"none"` header or footer sets none.
  */
 export const STYLE_OBJECTS = ['title', 'subtitle', 'tag', 'titleSlide.title', 'titleSlide.subtitle', 'header', 'footer'] as const;
 export type StyleObject = typeof STYLE_OBJECTS[number];
@@ -528,7 +528,7 @@ export function resolveDesignHints(options: ResolveDesignHintsOptions = {}): Res
     result.paths[field] = level.at('card', key);
   });
   if (card) result.card = card;
-  // FR-18: design.header and design.footer hold zones and text fields side by side; only the text fields resolve here (a false header or
+  // FR-18: design.header and design.footer hold zones and text fields side by side; only the text fields resolve here (a "none" header or
   // footer is no object and sets none). Which zones draw is layoutFurniture's: the slide's header or footer, else the deck's.
   resolveStyle('header', HEADER_FOOTER_STYLE_KEYS, ['header']);
   resolveStyle('footer', HEADER_FOOTER_STYLE_KEYS, ['footer']);

@@ -35,7 +35,7 @@
           "Margin"
         ],
         "legend": "none",
-        "dataLabels": false,
+        "dataLabels": "none",
         "referenceLines": [
           {
             "value": 180,
