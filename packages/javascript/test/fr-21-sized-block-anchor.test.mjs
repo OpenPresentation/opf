@@ -166,3 +166,44 @@ describe('in a layout region whose blocks are stacked in one column (review F1, 
 	});
 });
 
+
+// #1761: a sized block in a short column body under the slide's composition.anchor. The column's anchor places its blocks together at the
+// heights they need (distributedColumn); a sized picture or shape needs the height its size gives it (placedNeed), not the height its
+// proportions take across the whole column, which asked for more than the column, so the column gave up and LH-52 centered it whatever y said.
+describe('#1761: a sized block in a short column body follows the column\'s anchor y', () => {
+	const short = (y, blocks) => ({ title: 'Sites that passed', composition: { mode: 'column', ...(y ? { anchor: { y } } : {}) }, blocks });
+	const placed = (y, blocks) => {
+		const composed = compose(short(y, blocks)), shape = boxOf(item(composed, 'slides.0.blocks.0.shape'));
+		const texts = blocks.slice(1).map((_, index) => item(composed, `slides.0.blocks.${index + 1}.text`).box);
+		return { composed, shape, texts, top: shape.y, foot: Math.max(...texts.map((box) => box.y + box.height)) };
+	};
+	for (const [label, blocks] of [['a 140 px badge over one short line (the report)', [badge(), { text: 'Short.' }]], ['a badge over two short lines', [badge(), { text: 'Forty-two sites.' }, { text: 'Eight more than last year.' }]]]) {
+		test(`${label}: top, middle and bottom give three boxes, each where y says, with no finding`, () => {
+			const high = placed('top', blocks), middle = placed('middle', blocks), low = placed('bottom', blocks), none = placed(undefined, blocks);
+			const body = high.composed.contentBox, heading = item(high.composed, 'slides.0.title').box, under = heading.y + heading.height;
+			assert.ok(high.top < middle.top - 50 && middle.top < low.top - 50, `top ${high.top}, middle ${middle.top}, bottom ${low.top}`);
+			assert.ok(high.top < under + 40, `top starts under the heading (${high.top})`);
+			near(low.foot, body.y + body.height, 'bottom ends at the foot of the body', 2);
+			near((middle.top + middle.foot) / 2, (high.top + body.y + body.height) / 2, 'middle is centered in the body under the heading', 3);
+			// The blocks keep their sizes and their order, one gap apart, wherever the anchor puts them.
+			for (const result of [high, middle, low]) {
+				near(result.shape.width, 140, 'the badge keeps its size');
+				assert.ok(result.texts[0].y > result.shape.y + result.shape.height, 'the text stays under the badge');
+			}
+			// Without an anchor the short column keeps the automatic place (LH-52's middle).
+			near(none.top, middle.top, 'no anchor: the automatic middle', 4);
+			for (const y of ['top', 'middle', 'bottom']) {
+				const deck = { $schema: 'https://openpresentation.org/schema/opf/v1', name: 'Sites', language: 'en-US', slides: [short(y, blocks)] };
+				assert.deepEqual(validate(deck).findings.filter((finding) => finding.ruleId === 'opf/anchor-ignored' || finding.ruleId === 'opf/distribute-ignored'), [], `y ${y}: no ignored-key finding`);
+			}
+		});
+	}
+	test('side to side the badge keeps the start edge of the start-aligned text it is stacked with (FR-21 Q3)', () => {
+		for (const y of ['top', 'middle', 'bottom']) {
+			const { shape, texts } = placed(y, [badge(), { text: 'Short.' }]);
+			near(shape.x, texts[0].x, `y ${y}: the badge's left edge is the text's`);
+		}
+		const centered = placed('bottom', [badge(), { text: 'Short.', align: 'center' }]);
+		near(centered.shape.x + centered.shape.width / 2, centered.texts[0].x + centered.texts[0].width / 2, 'beside centered text it is centered');
+	});
+});

@@ -10384,6 +10384,10 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       return content + (ownPad?.top ?? vertical) + (ownPad?.bottom ?? vertical);
     }
     if (MEASURED_FIELDS.has(node.field)) return naturalHeight(node, width, cards, undefined, settings) + 2 * rasterPadding + scale;
+    // #1761: a picture or shape whose size fixes its height needs that height (naturalHeight), as a stack measures it, not the height its
+    // proportions take across the whole width: a 140 px badge over a short text asked for the column's whole width as a star, so a
+    // column's anchor or distribute gave up and the blocks kept the automatic place.
+    if (sizeFixesHeight(node)) return naturalHeight(node, width, cards, undefined, settings);
     const aspect = fixedAspect(node);
     return aspect ? width / aspect + (node.caption !== undefined ? 32 * scale : 0) : undefined;
   };
