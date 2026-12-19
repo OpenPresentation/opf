@@ -1,6 +1,7 @@
 // FR-21 with FR-15: where a sized picture or shape block sits in its cell. It follows its own anchor, else its container's
-// composition.anchor, else its layout region's anchor (x and y), and with no anchor anywhere it sits where the engine places the other blocks
-// of its row: at the top of a row whose blocks start at the top, in the middle of an automatic row that centers short text.
+// composition.anchor, else its layout region's anchor (x and y), and with no anchor anywhere it lines up with the text it belongs to (Q3):
+// down its cell where the engine places the other blocks of its row (at the top of a row whose blocks start at the top, in the middle of
+// an automatic row that centers short text), and across at the start edge of start-aligned text it is stacked with, else centered.
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { composeSlide } from '../dist/composition.js';
@@ -91,5 +92,40 @@ describe('a sized block\'s own anchor still wins', () => {
 		const composed = compose({ title: 'Certified sites', composition: { mode: 'row' }, blocks: [badge({ anchor: { y: 'bottom' } }), paragraph] });
 		const star = item(composed, 'slides.0.blocks.0.shape'), text = item(composed, 'slides.0.blocks.1.text');
 		assert.ok(middle(star) > middle(text) + 50, `badge ${middle(star)}, paragraph ${middle(text)}`);
+	});
+});
+
+describe('with no anchor anywhere, a sized block stacked with start-aligned text takes that text\'s start edge (Q3)', () => {
+	const mark = { shape: 'ellipse', size: { widthPx: 120 }, fill: 'accent1' };
+	const log = { text: 'The ferry crew writes down every crossing, the weather and the number of passengers.' };
+	const shapeBox = (composed, path = 'slides.0.blocks.0.shape') => boxOf(item(composed, path));
+	test('a column of a sized mark over a start-aligned paragraph and a list: the mark starts at the text\'s left edge', () => {
+		const composed = compose({ title: 'Ferry log', composition: { mode: 'column' }, blocks: [mark, log, { bullets: ['Morning crossing', 'Evening crossing'] }] });
+		const shape = shapeBox(composed), text = boxOf(item(composed, 'slides.0.blocks.1.text'));
+		near(shape.width, 120, 'drawn at its size');
+		near(shape.x, text.x, 'left edges');
+		assert.ok(shape.x + shape.width < composed.contentBox.x + composed.contentBox.width / 2, 'not centered');
+	});
+	test('with centered text the mark stays centered across its cell', () => {
+		const composed = compose({ title: 'Ferry log', composition: { mode: 'column' }, blocks: [mark, { ...log, align: 'center' }] });
+		const shape = shapeBox(composed), body = composed.contentBox;
+		near(shape.x + shape.width / 2, body.x + body.width / 2, 'centers');
+	});
+	test('right to left, the start edge is the right edge', () => {
+		const composed = composeSlide({ title: 'Ferry log', composition: { mode: 'column' }, blocks: [mark, log] }, { width: 1280, height: 720, direction: 'rtl' });
+		const shape = shapeBox(composed), text = boxOf(item(composed, 'slides.0.blocks.1.text'));
+		near(shape.x + shape.width, text.x + text.width, 'right edges');
+	});
+	test('a sized block alone, or stacked with no text, stays centered', () => {
+		const alone = compose({ title: 'Ferry log', blocks: [mark] }), body = alone.contentBox;
+		near(shapeBox(alone).x + shapeBox(alone).width / 2, body.x + body.width / 2, 'alone: centered');
+		const marks = compose({ title: 'Ferry log', composition: { mode: 'column' }, blocks: [mark, { ...mark, fill: 'accent2' }] });
+		for (const path of ['slides.0.blocks.0.shape', 'slides.0.blocks.1.shape']) near(shapeBox(marks, path).x + shapeBox(marks, path).width / 2, body.x + body.width / 2, `${path}: centered`);
+	});
+	test('beside text in a row the mark stays centered across its own cell', () => {
+		const composed = compose({ title: 'Ferry log', composition: { mode: 'row', weights: [1, 1] }, blocks: [mark, log] });
+		const shape = shapeBox(composed), text = boxOf(item(composed, 'slides.0.blocks.1.text')), body = composed.contentBox;
+		const cellRight = text.x - (text.x - (body.x + body.width / 2)) * 2;
+		near(shape.x + shape.width / 2, (body.x + cellRight) / 2, 'centered in its cell', 3);
 	});
 });

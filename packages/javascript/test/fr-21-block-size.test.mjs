@@ -1,4 +1,5 @@
-// FR-21: `size` on picture and shape blocks. A sized block is drawn at its size, centered across its cell and at its layout region's
+// FR-21: `size` on picture and shape blocks. A sized block is drawn at its size, centered across its cell (at the start edge of start-aligned
+// text it is stacked with, Q3) and at its layout region's
 // anchor down it (top, middle or bottom; where none is set, where the cell's other blocks sit: fr-21-sized-block-anchor.test.mjs); a side left out follows the
 // block's known proportions, and both sides are
 // the frame unless the block sets aspectRatio. In a column a size that fixes the block's height (or in an automatic row its width)
@@ -63,13 +64,15 @@ describe('FR-21: the key and its reading', () => {
 });
 
 describe('FR-21: composition', () => {
-	test('a 150 px round portrait in a column group: a circle 150 px across, centered, with the text right under it', () => {
+	test('a 150 px round portrait in a column group: a circle 150 px across at the start edge of the text right under it', () => {
 		const composed = compose({ title: 'Our team lead', blocks: [{ composition: { mode: 'column' }, blocks: [portrait({ size: { widthPx: 150 } }), bio] }, { text: 'A second block beside the person.' }] });
 		const picture = item(composed, 'slides.0.blocks.0.blocks.0.image'), text = item(composed, 'slides.0.blocks.0.blocks.1.text');
 		const group = composed.groups.find((entry) => entry.path === 'slides.0.blocks.0');
 		near(picture.image.box.width, 150, 'width');
 		near(picture.image.box.height, 150, 'height');
-		near(picture.image.box.x + 75, group.contentBox.x + group.contentBox.width / 2, 'centered');
+		// Q3: stacked with start-aligned text, it takes that text's left edge, not the middle of the group.
+		near(picture.image.box.x, text.box.x, 'left edge of the text');
+		near(picture.image.box.x, group.contentBox.x, 'left edge of the group');
 		assert.equal(picture.image.shape.preset, 'ellipse');
 		// The column measured the portrait at its height: the text starts one gap under it, not under an equal share of the group.
 		assert.ok(text.box.y < picture.image.box.y + 150 + 40, `text at ${text.box.y}, portrait bottom ${picture.image.box.y + 150}`);
@@ -83,11 +86,11 @@ describe('FR-21: composition', () => {
 		near(picture.image.box.width, 150, 'frame');
 		assert.ok(text.box.width > 900, `text width ${text.box.width}`);
 	});
-	test('a shape block at 0.6 of its cell width', () => {
+	test('a shape block at 0.6 of its cell width, at the start edge of the text under it', () => {
 		const composed = compose({ title: 'Steps', blocks: [{ composition: { mode: 'column' }, blocks: [{ shape: 'rightArrow', size: { width: 0.6 }, text: 'Step three' }, { text: 'The third step ships the plan.' }] }, { text: 'Beside' }] });
 		const group = composed.groups.find((entry) => entry.path === 'slides.0.blocks.0'), arrow = item(composed, 'slides.0.blocks.0.blocks.0.shape');
 		near(arrow.shape.box.width, 0.6 * group.contentBox.width, 'width');
-		near(arrow.shape.box.x + arrow.shape.box.width / 2, group.contentBox.x + group.contentBox.width / 2, 'centered');
+		near(arrow.shape.box.x, group.contentBox.x, 'start edge');
 		// rightArrow's natural proportions are 2:1, so its height follows its width.
 		near(arrow.shape.box.height, arrow.shape.box.width / 2, 'height');
 		assert.equal(arrow.text?.lines?.length > 0 || arrow.text?.richLines?.length > 0, true);

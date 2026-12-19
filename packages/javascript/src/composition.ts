@@ -9774,12 +9774,14 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const sizeFixesHeight = (node: Pending): boolean => { const size = sizeOf(node); return size !== undefined && fixesBlockHeight(size, sizedAspect(node)); };
   // Where a sized block sits in its cell (block-size.ts sizedBlockOffset), as every other block is placed (FR-15): by the block's own
   // anchor.x and anchor.y, else its container's composition.anchor (placeAcross fills containerAnchors while it places the block), else
-  // the anchor of the layout region it is placed in, x and y (placeRegion fills regionAnchors), else down it where the engine places
-  // the other blocks of that cell (`placed`: the top, or the middle of a row whose short blocks it centers) and centered across it.
-  const regionAnchors = new WeakMap<Pending, BlockSizeAnchor>(), containerAnchors = new WeakMap<Pending, BlockSizeAnchor>();
+  // the anchor of the layout region it is placed in, x and y (placeRegion fills regionAnchors). With none it lines up with the text it
+  // belongs to (FR-21 Q3): down its cell where the engine places the other blocks of that cell (`placed`: the top, or the middle of a row
+  // whose short blocks it centers), and across at the start edge when it is stacked in one column with text that is all start-aligned
+  // (stackStarts, filled by arrange), else centered.
+  const regionAnchors = new WeakMap<Pending, BlockSizeAnchor>(), containerAnchors = new WeakMap<Pending, BlockSizeAnchor>(), stackStarts = new WeakSet<Pending>();
   const sizedAnchorOf = (node: Pending, placed: RegionAnchor = 'top'): BlockSizeAnchor => {
     const ownX = node.anchor?.x, ownY = node.anchor?.y, container = containerAnchors.get(node), region = regionAnchors.get(node);
-    const x = ownX === 'start' || ownX === 'center' || ownX === 'end' ? ownX : container?.x ?? region?.x;
+    const x = ownX === 'start' || ownX === 'center' || ownX === 'end' ? ownX : container?.x ?? region?.x ?? (stackStarts.has(node) ? 'start' : undefined);
     const y = ownY === 'top' || ownY === 'middle' || ownY === 'bottom' ? ownY : container?.y ?? region?.y ?? placed;
     return { ...(x ? { x } : {}), y };
   };
@@ -10388,6 +10390,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const own = inheritedSettings(settings, node.orient ? { ...node.composition, mode: pairMode(box) } : node.composition);
     return placedAtNeed.has(node) && !node.orient && modeFor(own) === 'auto' ? { ...own, mode: 'column' } : own;
   };
+  // FR-21 (Q3): the logical side a text block of a stack is set on (left is the start edge): a list keeps its bullets at the start, a text,
+  // quote or metric takes its authored align, else the design's; undefined for any other block.
+  const stackTextSide = (node: Pending): 'left' | 'center' | 'right' | undefined => node.children || node.caption !== undefined ? undefined
+    : node.field === 'items' || node.field === 'bullets' ? 'left'
+    : node.field === 'text' || node.field === 'quote' || node.field === 'metric' ? authoredAlignment(node) ?? alignmentFor(node.field) : undefined;
   const placeAcross = (node: Pending, cell: LayoutBox, settings: Composition, x: BlockPlace | undefined, y: BlockPlace | undefined): void => {
     const side = (place: BlockPlace): RegionAnchor => place === 'start' ? 'top' : place === 'end' ? 'bottom' : 'middle';
     // FR-21: a sized block places itself in its cell by its anchor (sizedAnchorOf): its own, else the container's this call carries.
@@ -10653,6 +10660,14 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const regionBand = (options as Record<symbol, unknown>)[CENTER] === true && proseColumns && !pullItem && area === contentBox
       ? Math.max(...nodes.map(node => naturalHeight(node, regionBox(node.region!, area, actualGap, regionTracks).width, hasCards && !insideTier, undefined, settings) + 2 * rasterPadding + scale)) : undefined;
     const spans: (readonly [number, number])[] = [];
+    // FR-21 (Q3): the text a sized block belongs to is the text blocks stacked with it in this one column (a paragraph, a list, a quote,
+    // a metric, directly in the same container). When there is such text and all of it is start-aligned (left to right the left edge, right
+    // to left the right edge), the sized block takes that start edge; beside text (a row or a grid) or with any centered text it stays
+    // centered.
+    if (!hasRegions && !paragraphs && !lead && cols === 1 && count === nodes.length && nodes.length > 1 && nodes.some(node => sizeOf(node))) {
+      const sides = nodes.flatMap(node => { const side = stackTextSide(node); return side ? [side] : []; });
+      if (sides.length && sides.every(side => side === 'left')) for (const node of nodes) if (sizeOf(node)) stackStarts.add(node);
+    }
     nodes.forEach((node, index) => {
       const placed = node.region ? mirrored(regionBox(node.region, area, actualGap, regionTracks)) : boxes[index]!;
       const box = regionBand !== undefined && regionBand < placed.height ? { ...placed, y: placed.y + (placed.height - regionBand) / 2, height: regionBand } : placed;
