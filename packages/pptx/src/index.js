@@ -3446,7 +3446,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     } else if (["text", "title", "subtitle", "tag"].includes(item.field) && item.text?.richLines) {
       // FA-10: a TextRun[] heading draws and exports like rich body text; its lines are named and tagged as a heading (the body's are not).
       const heading = item.field !== 'text';
-      // FR-13: a plain text whose block sets lineSpacing or paragraphSpacing is one run laid out with its lines' own positions; like a
+      // FR-13: a plain text whose block sets lineHeight or paragraphSpacing is one run laid out with its lines' own positions; like a
       // run-in body its lines are tagged as plain text, so an unchanged export imports back as the authored string.
       const plain = !!item.runs || (item.field === 'text' && typeof item.value === 'string');
       addRichFitLines(slide, item.text, item.box, itemContext, {

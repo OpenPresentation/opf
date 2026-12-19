@@ -172,7 +172,7 @@ const textOptionUnsupportedPayload: RuleText = (finding) => {
   const field = text(params(finding).field) ?? match(finding.message, /^(\w+) is only valid on a block with text/)?.[1];
   const type = text(params(finding).type) ?? match(finding.message, /; this payload is '(.+?)'/)?.[1];
   if (!field) return undefined;
-  const spacing = field === "lineSpacing" || field === "paragraphSpacing";
+  const spacing = field === "lineHeight" || field === "paragraphSpacing";
   return {
     message: `${code(field)} only applies to ${spacing ? "text" : "text and lists"}; this block is ${type ? kindPhrase(type) : "not text"}.`,
     next: `remove ${code(field)}, or move it onto a block with ${spacing ? "`text`" : "`text` or `items`"}.`,

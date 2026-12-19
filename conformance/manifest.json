@@ -1425,7 +1425,7 @@
       "file": "core/valid/key-typography.opf.json",
       "levels": ["reader", "writer"],
       "expect": { "valid": true },
-      "description": "Typography keys: a run, block and overlay fontWeight (100 to 900 in steps of 100), letterSpacing (em), caps (all, small, none), lineSpacing and paragraphSpacing on text, and the eyebrow style design.tag.",
+      "description": "Typography keys: a run, block and overlay fontWeight (100 to 900 in steps of 100), letterSpacing (em), caps (all, small, none), lineHeight and paragraphSpacing on text, and the eyebrow style design.tag.",
       "basis": "opf.schema.json#/$defs/TextRun/properties/fontWeight"
     },
     {
@@ -1464,8 +1464,8 @@
       "id": "core.invalid.key-typography-line-spacing-list",
       "file": "core/invalid/key-typography-line-spacing-list.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/lineSpacing" },
-      "description": "lineSpacing and paragraphSpacing belong to a block with text; a list keeps its own spacing.",
+      "expect": { "valid": false, "errorAt": "/slides/0/blocks/0/lineHeight" },
+      "description": "lineHeight and paragraphSpacing belong to a block with text; a list keeps its own spacing.",
       "basis": "opf.schema.json#/$defs/TextSpacingOption"
     },
     {

@@ -688,7 +688,7 @@
           "fontWeight": 600,
           "caps": "all",
           "letterSpacing": 0.08,
-          "lineSpacing": 1.2,
+          "lineHeight": 1.2,
           "paragraphSpacing": 0.4
         }
       ]

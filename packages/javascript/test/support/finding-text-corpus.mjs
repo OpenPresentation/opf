@@ -48,7 +48,7 @@ export const CASES = [
 	{ name: 'caption-unsupported-payload', rule: 'opf/caption-unsupported-payload', input: deck([{ title: 'T', blocks: [{ text: 'x', caption: 'c' }] }]) },
 	{ name: 'image-option-unsupported-payload', rule: 'opf/image-option-unsupported-payload', input: deck([{ title: 'T', chart: { type: 'column', data: chartData }, fit: 'cover' }]) },
 	{ name: 'chip-unsupported-payload', rule: 'opf/chip-unsupported-payload', input: deck([{ title: 'T', blocks: [{ text: 'x', icon: { chip: { shape: 'roundRect' } } }] }]) },
-	{ name: 'text-option-unsupported-payload', rule: 'opf/text-option-unsupported-payload', input: deck([{ title: 'T', blocks: [{ items: ['a', 'b'], lineSpacing: 1.3 }] }]) },
+	{ name: 'text-option-unsupported-payload', rule: 'opf/text-option-unsupported-payload', input: deck([{ title: 'T', blocks: [{ items: ['a', 'b'], lineHeight: 1.3 }] }]) },
 	{ name: 'run-align-ignored', rule: 'opf/run-align-ignored', input: deck([{ title: 'T', items: [[{ text: 'a', align: 'center' }]] }]) },
 	{ name: 'run-align-conflict', rule: 'opf/run-align-conflict', input: deck([{ title: 'T', blocks: [{ text: [{ text: 'Fast ', align: 'center' }, { text: 'and calm', align: 'end' }] }] }]) },
 	{ name: 'align-unsupported-payload', rule: 'opf/align-unsupported-payload', input: deck([{ title: 'T', blocks: [{ items: ['x', 'y'], align: 'center' }] }]) },

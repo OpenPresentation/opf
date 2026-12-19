@@ -25,7 +25,7 @@ const GOLDEN = {
   "cite-unsupported-location": ["`cite` and `footnote` are drawn only in titles, text, bullets, list items and quotes, not in table cells.", "move the cited run into a text block, or remove the citation here."],
   "caption-unsupported-payload": ["A `caption` belongs to one image, chart, table, video, embed or diagram; this block is text.", "put the `caption` on the image, chart, table, video, embed or diagram it describes, or remove it."],
   "image-option-unsupported-payload": ["`fit` only applies to pictures; this block is a chart.", "remove `fit`, or move it onto an image."],
-  "text-option-unsupported-payload": ["`lineSpacing` only applies to text; this block is a list.", "remove `lineSpacing`, or move it onto a block with `text`."],
+  "text-option-unsupported-payload": ["`lineHeight` only applies to text; this block is a list.", "remove `lineHeight`, or move it onto a block with `text`."],
   "align-unsupported-payload": ["`align` only applies to a text, quote, metric, shape or group block; this block is a list.", "remove `align`: a list keeps its bullets at the start edge. To center a few short lines, write them as one-line text blocks in a group with `align`."],
   "shape-option-unsupported-payload": ["`fill` only applies to shapes; this block is text.", "remove `fill`, or make the block a shape with `shape` (a preset such as roundRect) or `path`."],
   "shape-path-units": ["The `path` spans 100 by 100 units, but a path without a `viewBox` is drawn in a 0 to 1 box, so the outline is far outside its frame.","add a `viewBox` for the grid the path is written on (for example `{ \"d\": ..., \"viewBox\": \"0 0 100 100\" }`), or write its coordinates from 0 to 1."],

@@ -3070,8 +3070,8 @@
           "$ref": "#/$defs/TextCaps",
           "description": "Capitals for the shape's text; a run's own caps wins."
         },
-        "lineSpacing": {
-          "$ref": "#/$defs/LineSpacing",
+        "lineHeight": {
+          "$ref": "#/$defs/LineHeight",
           "description": "Line spacing of the shape's text, as a multiple of the size."
         },
         "paragraphSpacing": {
@@ -3499,7 +3499,7 @@
       "anyOf": [{ "required": ["text"] }, { "required": ["bullets"] }, { "required": ["items"] }]
     },
     "TextSpacingOption": {
-      "description": "A paragraph spacing of blocks that hold 'text' (lineSpacing, paragraphSpacing): a text block or a shape block with text. A list keeps its own spacing.",
+      "description": "A paragraph spacing of blocks that hold 'text' (lineHeight, paragraphSpacing): a text block or a shape block with text. A list keeps its own spacing.",
       "required": ["text"]
     },
     "TextAlignBlockOption": {
@@ -3669,7 +3669,7 @@
         "caps": {
           "$ref": "#/$defs/TextBlockOption"
         },
-        "lineSpacing": {
+        "lineHeight": {
           "$ref": "#/$defs/TextSpacingOption"
         },
         "paragraphSpacing": {
@@ -4087,8 +4087,8 @@
           "$ref": "#/$defs/TextCaps",
           "description": "Blocks that hold text. Capitals for the block's text ('all', 'small' or 'none'); a run's own caps wins."
         },
-        "lineSpacing": {
-          "$ref": "#/$defs/LineSpacing",
+        "lineHeight": {
+          "$ref": "#/$defs/LineHeight",
           "description": "Blocks with 'text' (a text block or a shape block's text). Distance from one baseline to the next as a multiple of the size; without it the engine's pitch applies (1.22 for body text). A list keeps its own."
         },
         "paragraphSpacing": {
@@ -5003,7 +5003,7 @@
       "enum": ["all", "small", "none"],
       "description": "Capitals: 'all' draws every letter as a capital, 'small' draws lower-case letters as capitals at 0.8 of the size (synthesized small capitals, as PowerPoint draws them; capitals stay full size), 'none' draws the letters as authored. The text itself is never changed, and a letter whose capital is more than one character (the German sharp s) is drawn as authored. PowerPoint export writes cap=\"all\" or cap=\"small\"; import reads them back."
     },
-    "LineSpacing": {
+    "LineHeight": {
       "type": "number",
       "minimum": 0.7,
       "maximum": 3,

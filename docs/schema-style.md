@@ -55,7 +55,7 @@ One word has one meaning in every schema. A new key takes the existing word; a n
 | `size` | One number for something square or one-directional | by section 4 |
 | `gap` | Room between boxes | share inside `composition`, px elsewhere |
 | `padding` | Room between a box's edge and its content | a number, or `{ top, bottom, start, end }` |
-| `letterSpacing`, `lineSpacing`, `paragraphSpacing` | Room inside text | multiples of the font size |
+| `letterSpacing`, `lineHeight`, `paragraphSpacing` | Room inside text | multiples of the font size |
 | `align` | Text side to side | `start`, `center`, `end` |
 | `verticalAlign` | Text up and down in its box | `top`, `middle`, `bottom` |
 | `anchor` | A box in the room it has | `{ x: start center end stretch, y: top middle bottom stretch }` |

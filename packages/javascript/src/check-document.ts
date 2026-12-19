@@ -608,7 +608,7 @@ function semanticHelp(issue: ValidationIssue): string {
 	if (params.code === 'shape-option-unsupported-payload' && field === 'alt' && params.type === 'image') return 'A picture\'s alt text goes inside its image object: { "image": { "src": "...", "alt": "..." } }.';
 	if (params.code === 'shape-option-unsupported-payload' && field) return `Remove ${quoted}, or draw this as a shape: a shape block ({ "shape": ... } with no "image") or an overlay shape in the slide's "shapes".`;
 	if (params.code === 'number-format-invalid') return "Write a pattern with a numeric part, such as \"0%\", \"0.0\", \"#,##0\" or \"$#,##0.00\", optionally followed by a negative and a zero section after \";\" (\"+0%;-0%\", \"0;(0);0\"; at most three, each with a numeric part). A negative section prints no minus of its own. There is no text section, color or condition. Text in quotes is printed as it is (\"0\\\"m\\\"\" in JSON prints 12m); to print a quote mark itself, put a backslash before it (\"0.0\\\\\\\"\" in JSON prints 12.0\"). opf fix escapes a quote that is not closed.";
-	if (params.code === 'text-option-unsupported-payload' && field) return `Remove ${quoted}, or put it on a block with ${field === 'lineSpacing' || field === 'paragraphSpacing' ? 'text ({ "text": ... })' : 'text or a list ({ "text": ... }, { "items": [...] })'}, or on a run of that text.`;
+	if (params.code === 'text-option-unsupported-payload' && field) return `Remove ${quoted}, or put it on a block with ${field === 'lineHeight' || field === 'paragraphSpacing' ? 'text ({ "text": ... })' : 'text or a list ({ "text": ... }, { "items": [...] })'}, or on a run of that text.`;
 	if (params.code === 'chip-unsupported-payload') return 'Name the icon, or put its look on the list, metric or group whose icons it styles; a shape\'s icon has no chip (its color is "icon.color").';
 	if (params.code === 'align-unsupported-payload') return 'Remove "align", or put it on a text, quote, metric, shape or group block. A list and bullets keep their bullets at the start edge: to center a short list of lines, write them as one-line text blocks in a group with "align" (one text block of several lines draws its first line as a lead line).';
 	if (params.code === 'run-align-ignored' && params.container === 'table cell') return 'Align a table cell with style.align on the cell (or on its column); a run\'s align does not apply in a table.';
@@ -1378,7 +1378,7 @@ function lastLayoutAutoSite(document: unknown, group: string, options: CatalogOp
 }
 
 /** FR-13: the keys of an overlay shape that set its text; without `text` they do nothing. */
-const OVERLAY_TEXT_KEYS = ['anchor', 'padding', 'textDirection', 'fontWeight', 'letterSpacing', 'caps', 'lineSpacing', 'paragraphSpacing'] as const;
+const OVERLAY_TEXT_KEYS = ['anchor', 'padding', 'textDirection', 'fontWeight', 'letterSpacing', 'caps', 'lineHeight', 'paragraphSpacing'] as const;
 /** FR-13: the characters of a text value (a string, runs, list entries with their descriptions), for the script test of letterSpacing. */
 function plainText(value: unknown, depth = 0): string {
 	if (typeof value === 'string') return value;
