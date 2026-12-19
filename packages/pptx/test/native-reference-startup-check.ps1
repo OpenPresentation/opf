@@ -4,22 +4,36 @@ if($PSVersionTable.PSEdition -cne 'Desktop' -or $PSVersionTable.PSVersion.Major 
 if(Test-Path -LiteralPath $ReportPath){throw 'Preserve prior startup controls'}
 $root=$ReportPath+'.startup';if(Test-Path -LiteralPath $root){throw 'Preserve prior startup fixture'};[void](New-Item -ItemType Directory -Path $root)
 $before=(Get-FileHash -LiteralPath $ScriptPath -Algorithm SHA256).Hash.ToLowerInvariant()
-if((Get-Item -LiteralPath $ScriptPath).Length -ne 93931 -or $before -cne '371900f304a54a66eca58420d37c3dec1f67d645e20fa4c7cb33e7ccf698cd7f'){throw 'Exact reviewed startup worker required'}
+if((Get-Item -LiteralPath $ScriptPath).Length -ne 93931 -or $before -cne '4883431960d4a184407ae58e87bdb144ddaa247ead95c97c466a7d03f75b7a7c'){throw 'Exact reviewed startup worker required'}
 $source=[IO.File]::ReadAllText($ScriptPath)
+# Stage22 (the owner's standing approval of 2026-12-19 for sealed-file refreshes that an intended export change causes, written down in opf#1773; the release operator's order on opf#1710, 2026-12-19: chart text follows theme fonts)
+# admits the theme-font reference export (146443 B, 29c3548e...), which differs from the stage-21 input only in ppt/charts/chart1.xml, chart2.xml and chart3.xml, each only in typeface="Figtree" becoming the theme slots +mn-lt/+mn-ea/+mn-cs; its helper series names (Target 80, Floor -10) are unchanged. Its inverse is the exact stage-21 worker.
+# It accepts only the current worker, then proves the exact stage-21 worker before the earlier derivations.
+$themeFontInputEdits=@(
+ ,@("if(`$SourceBytes -ne 146431 -or `$SourceHash -cne 'bafa90d0c7bc77246cdd3eb78580e2dec66ec8a0b1888602168aea97dc807d9a'","if(`$SourceBytes -ne 146443 -or `$SourceHash -cne '29c3548ee5a95c4e0663148daa06f9a2a5166f6aa3a00c9ed755ff965a00134c'")
+)
+$stage21Source=$source
+foreach($pair in $themeFontInputEdits){$at=$stage21Source.IndexOf($pair[1],[StringComparison]::Ordinal);if($at -lt 0 -or $stage21Source.LastIndexOf($pair[1],[StringComparison]::Ordinal) -ne $at){throw 'Unique twenty-second-stage theme-font input inverse required'};$stage21Source=$stage21Source.Replace($pair[1],$pair[0])}
+$stage21Bytes=[Text.Encoding]::UTF8.GetBytes($stage21Source)
+$sha=[Security.Cryptography.SHA256]::Create();try{$stage21Hash=([BitConverter]::ToString($sha.ComputeHash($stage21Bytes))).Replace('-','').ToLowerInvariant()}finally{$sha.Dispose()}
+if($stage21Bytes.Length -ne 93931 -or $stage21Hash -cne '371900f304a54a66eca58420d37c3dec1f67d645e20fa4c7cb33e7ccf698cd7f'){throw 'Exact twenty-first-stage worker inverse required'}
+$themeFontInputForward=$stage21Source
+foreach($pair in $themeFontInputEdits){$at=$themeFontInputForward.IndexOf($pair[0],[StringComparison]::Ordinal);if($at -lt 0 -or $themeFontInputForward.LastIndexOf($pair[0],[StringComparison]::Ordinal) -ne $at){throw 'Unique twenty-second-stage theme-font input forward required'};$themeFontInputForward=$themeFontInputForward.Replace($pair[0],$pair[1])}
+if($themeFontInputForward -cne $source){throw 'Twenty-second-stage theme-font input forward differs'}
 # Stage21 (the release operator's order for the title keys' reseal (opf#1690), 2026-12-17, under the standing 0.38.0 reseal yes (lead, 2026-12-16) and the owner's standing re-record yes of 2026-12-08 for re-records that move only because gallery layout records changed: reseal the pinned reference fixture for the title keys)
 # admits the title-keys reference export, which differs from the stage-20 input only in the 20 ppt/tags/opfLayout*.xml parts of agenda-beside, closing, comparison, cover, cover-middle, cover-split, cover-top, cycle, dashboard, faq, list-beside, matrix, metrics-beside, numbers, process, section, section-centered, section-picture, statement and vertical-process, each only in its OPF_LAYOUT_V1 record hash (their records carry the title keys: design.title (rule, position or align) replaces titleAlignment, titlePosition and the title region's rule, nine records gain the opener flag, and design.surface (four records) and design.imageFit (two) are removed); compared part by part with the export of origin/main a1969ceeb, which reproduces the stage-20 input; its helper series names (Target 80, Floor -10) are unchanged.
 # It accepts only the current worker, then proves the exact stage-20 worker before the earlier derivations.
 $titleKeysInputEdits=@(
  ,@("if(`$SourceBytes -ne 146424 -or `$SourceHash -cne '89807fcd698a879aa109d713da02b9c484a856096368ff5167529a80ea66d084'","if(`$SourceBytes -ne 146431 -or `$SourceHash -cne 'bafa90d0c7bc77246cdd3eb78580e2dec66ec8a0b1888602168aea97dc807d9a'")
 )
-$stage20Source=$source
+$stage20Source=$stage21Source
 foreach($pair in $titleKeysInputEdits){$at=$stage20Source.IndexOf($pair[1],[StringComparison]::Ordinal);if($at -lt 0 -or $stage20Source.LastIndexOf($pair[1],[StringComparison]::Ordinal) -ne $at){throw 'Unique twenty-first-stage title-keys input inverse required'};$stage20Source=$stage20Source.Replace($pair[1],$pair[0])}
 $stage20Bytes=[Text.Encoding]::UTF8.GetBytes($stage20Source)
 $sha=[Security.Cryptography.SHA256]::Create();try{$stage20Hash=([BitConverter]::ToString($sha.ComputeHash($stage20Bytes))).Replace('-','').ToLowerInvariant()}finally{$sha.Dispose()}
 if($stage20Bytes.Length -ne 93931 -or $stage20Hash -cne '5f8f0f1c6bca6dbaad1a86bbf16eddf748311ac2b60eafac8c4b71df39db8b50'){throw 'Exact twentieth-stage worker inverse required'}
 $titleKeysInputForward=$stage20Source
 foreach($pair in $titleKeysInputEdits){$at=$titleKeysInputForward.IndexOf($pair[0],[StringComparison]::Ordinal);if($at -lt 0 -or $titleKeysInputForward.LastIndexOf($pair[0],[StringComparison]::Ordinal) -ne $at){throw 'Unique twenty-first-stage title-keys input forward required'};$titleKeysInputForward=$titleKeysInputForward.Replace($pair[0],$pair[1])}
-if($titleKeysInputForward -cne $source){throw 'Twenty-first-stage title-keys input forward differs'}
+if($titleKeysInputForward -cne $stage21Source){throw 'Twenty-first-stage title-keys input forward differs'}
 # Stage20 (the release operator's order for LH-200's reseal, 2026-12-17, under the owner's standing re-record yes of 2026-12-08 for re-records that move only because gallery layout records changed: reseal the pinned reference fixture for LH-200, four new layout records)
 # admits the LH-200 reference export, which differs from the stage-19 input only in the gallery's slide layouts: the four new layouts (Cover top, Cover middle, Chart under title, Section centered) with their relationships and OPF_LAYOUT_V1 tags, their registration (eight content-type overrides, four sldLayoutId entries and four master relationships), the renumbering of the 44 other layouts and their tags (the three slides keep their layouts by name), and the Cover split and Section picture layouts, whose title is PowerPoint's centered title over a subtitle placeholder (LH-200's opener rule for a record whose title region is placed by anchor.y beside media only); chart parts unchanged, compared part by part with the export of origin/main c43d5bab6, which reproduces the stage-19 input; its helper series names (Target 80, Floor -10) are unchanged.
 # It accepts only the current worker, then proves the exact stage-19 worker before the earlier derivations.
