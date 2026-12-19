@@ -242,8 +242,8 @@ $newPath=Join-Path $root 'actual-new-startup.ps1';$oldPath=Join-Path $root 'actu
 New-StartupScript $source 'referenceNameModeEnabled' $newPath;New-StartupScript $oldSource 'referenceNameEdit' $oldPath
 # This is a synthetic length fixture, NOT the genuine sealed PPTX. Earlier full
 # hash/bootstrap checks are deliberately not executed or claimed in this test.
-$inputPath=Join-Path $root 'synthetic-length-fixture.pptx';[IO.File]::WriteAllBytes($inputPath,[Array]::CreateInstance([byte],146431));$inputHash=(Get-FileHash -LiteralPath $inputPath -Algorithm SHA256).Hash.ToLowerInvariant()
-$sourceHash='bafa90d0c7bc77246cdd3eb78580e2dec66ec8a0b1888602168aea97dc807d9a';if($inputHash -ceq $sourceHash){throw 'Synthetic input must not impersonate the sealed archive'}
+$inputPath=Join-Path $root 'synthetic-length-fixture.pptx';[IO.File]::WriteAllBytes($inputPath,[Array]::CreateInstance([byte],146443));$inputHash=(Get-FileHash -LiteralPath $inputPath -Algorithm SHA256).Hash.ToLowerInvariant()
+$sourceHash='29c3548ee5a95c4e0663148daa06f9a2a5166f6aa3a00c9ed755ff965a00134c';if($inputHash -ceq $sourceHash){throw 'Synthetic input must not impersonate the sealed archive'}
 $plan=@([pscustomobject]@{op='set-chart-series-name';slideIndex=1;chartName='OPF chart 1';seriesIndex=1;expectedName='Actual';newName='Actual edited'});ConvertTo-Json -InputObject $plan -Depth 8|Set-Content -LiteralPath (Join-Path $root 'plan.json') -Encoding UTF8
 $rows=@()
 foreach($mode in @('valid','old-collision','disabled','missing-switch','missing-request','false-request','nonboolean-request','wrong-source')){
