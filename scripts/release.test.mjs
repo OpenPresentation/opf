@@ -163,6 +163,19 @@ test('prepare plans a release: one version everywhere, peers, seven changelogs, 
   }
 });
 
+test('prepare sets the version of the plugin for Claude when the checkout has one', async () => {
+  const { root, cleanup } = fixture({ fragments: { 'a-core': fragment('added', ['opf'], 'A change.') } });
+  try {
+    mkdirSync(path.join(root, 'plugins/opf/.claude-plugin'), { recursive: true });
+    writeFileSync(path.join(root, 'plugins/opf/.claude-plugin/plugin.json'), '{\n  "name": "opf",\n  "version": "0.25.3"\n}\n');
+    const plan = await planPrepare({ root, input: '0.26.0', stability: noStability, registry: fakeRegistry(), date: '2026-10-23' });
+    const write = plan.writes.find(({ file }) => file === 'plugins/opf/.claude-plugin/plugin.json');
+    assert.equal(JSON.parse(write.text).version, '0.26.0');
+  } finally {
+    cleanup();
+  }
+});
+
 test('a prerelease sets the versions but leaves every changelog and every fragment alone; its notes come from the fragments', async () => {
   const { root, cleanup } = fixture({ fragments: { 'a-core': fragment('added', ['opf', 'render'], 'Core and render change.'), 'b-gallery': fragment('fixed', ['gallery'], 'Gallery fix.') } });
   try {
