@@ -99,7 +99,7 @@
     "design": {
       "type": "object",
       "additionalProperties": false,
-      "description": "The theme's design defaults (OPF 0.19), so a house style such as boxed content or centered titles is set once: the keys and values of the deck's design for title, subtitle, tag, opener, align, surface, imageFit, listBullet and listStyle. Per key, and per field of a style object, the slide's design wins, then the layout record's design, then the deck's design, then this, then the engine default (OPF 0.38: one order for every key).",
+      "description": "The theme's design defaults (OPF 0.19), so a house style such as boxed content or centered titles is set once: the keys and values of the deck's design for title, subtitle, tag, opener, align, surface, imageFit, listBullet and listStyle, and the text look of the header and footer (not their zones). Per key, and per field of a style object, the slide's design wins, then the layout record's design, then the deck's design, then this, then the engine default (OPF 0.38: one order for every key).",
       "properties": {
         "title": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TitleStyle",
@@ -156,6 +156,14 @@
         "tag": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TagStyle",
           "description": "As design.tag of a deck: the look of the slide tag (fontSize, fontWeight, color, letterSpacing, caps, chip), each field on its own."
+        },
+        "header": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/HeaderFooterStyle",
+          "description": "The look of the header text of a deck that uses this theme (fontSize, fontWeight, color, letterSpacing, caps), each field on its own, below the slide's, the layout record's and the deck's design.header. Only the text look: the zones are the deck's or the slide's."
+        },
+        "footer": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/HeaderFooterStyle",
+          "description": "The look of the footer text of a deck that uses this theme (fontSize, fontWeight, color, letterSpacing, caps), each field on its own, below the slide's, the layout record's and the deck's design.footer. Only the text look: the zones are the deck's or the slide's."
         }
       },
       "examples": [

@@ -2932,6 +2932,12 @@ function headingHex(context, field) {
   const own = field === 'title' || field === 'subtitle' ? context.headingLooks?.[field]?.color : undefined;
   return own === undefined ? undefined : normalizeHex(exportColor(own, context, context.colors.text));
 }
+// FR-18: the header's or footer's own color (design.footer.color, design.header.color: core's part.color), else the muted text color.
+// A scheme slot or role the deck theme holds is written as that scheme color, as a title's is.
+function furnitureColor(part, context) {
+  if (part.color === undefined) return context.mutedColor;
+  return nativeColor(part.color, normalizeHex(exportColor(part.color, context, context.colors.mutedText)), context);
+}
 function headingColor(context, field) {
   const own = field === 'title' || field === 'subtitle' ? context.headingLooks?.[field]?.color : undefined;
   return own === undefined ? context.textColor : nativeColor(own, headingHex(context, field), context);
@@ -5767,7 +5773,7 @@ async function addFurniture(slide,presentation,source,layout,context,options,sli
           if(marker) staticDates.set(index,marker);
         }
       }
-      addMeasuredPayloadText(slide,part.text,part.box,context,options,{path:part.path,fit:part.fit,textStyle:part.style,align:part.alignment,diagnosticsHandled:true,color:context.mutedColor,keepEmpty:true,objectName:`OPF furniture ${slideIndex} part ${index}`,furniture:{group:String(slideIndex),part:index},liveFields,links:part.links});
+      addMeasuredPayloadText(slide,part.text,part.box,context,options,{path:part.path,fit:part.fit,textStyle:part.style,align:part.alignment,diagnosticsHandled:true,color:furnitureColor(part,context),keepEmpty:true,objectName:`OPF furniture ${slideIndex} part ${index}`,furniture:{group:String(slideIndex),part:index},liveFields,links:part.links});
       entry.names.push(...part.fit.lines.map((line, number) => `OPF furniture ${slideIndex} part ${index} line ${number}`));
       if(natives.has(index)){
         const name=`OPF furniture ${slideIndex} part ${index} line 0`;
