@@ -5838,10 +5838,10 @@ function addCodePayload(slide, value, layout, region, context, path, options) {
 // FA-13: the marked lines of code.highlight, their bands (runs of displayed lines) and the lit/dimmed colors, from core (the preview
 // calls the same functions); undefined when the code marks no line.
 function codeHighlight(value, layout, context) {
-  if (!value || typeof value !== 'object' || !Array.isArray(value.highlight)) return undefined;
+  if (!value || typeof value !== 'object' || !Array.isArray(value.highlight?.lines)) return undefined;
   const body = layout.parts.find(part => part.role === 'body');
   if (!body?.fit) return undefined;
-  const lines = codeHighlightLines(value.highlight, body.text).lines;
+  const lines = codeHighlightLines(value.highlight.lines, body.text).lines;
   if (!lines.length) return undefined;
   return {marked: new Set(lines), numbers: codeLineNumbers(body.fit.sourceLines), bands: codeHighlightBands(body.fit.sourceLines, lines), colors: codeHighlightColors(context.colorScheme, codePalette(context), codePanelColor(context))};
 }

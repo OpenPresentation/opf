@@ -4475,16 +4475,25 @@
           "examples": ["app.py", "components/Button.tsx", "terraform/main.tf"]
         },
         "highlight": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "oneOf": [
-              { "type": "integer", "minimum": 1 },
-              { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1 } }
-            ]
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["lines"],
+          "properties": {
+            "lines": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "oneOf": [
+                  { "type": "integer", "minimum": 1 },
+                  { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1 } }
+                ]
+              },
+              "description": "The marked lines, 1-based: each entry is a line number or an inclusive [start, end] range, so [3, [5, 7]] marks lines 3 and 5 to 7.",
+              "examples": [[3], [3, [5, 7]], [[2, 4]]]
+            }
           },
-          "description": "Source lines to emphasize, 1-based: each entry is a line number or an inclusive [start, end] range, so [3, [5, 7]] marks lines 3 and 5 to 7. Lines are counted by line break in 'source', so a line that wraps stays one line. Engines draw a theme-derived band behind the marked lines and dim the other lines slightly, keeping every line at least 4.5:1 against its background; PPTX export draws one native rectangle behind the line text boxes and import restores the list. A line number past the last line, or a range written end before start, gets a validation warning (code-highlight-out-of-range, code-highlight-range-reversed) and is ignored. When a code block is paginated across slides each page keeps the lines that fall on it, renumbered from 1.",
-          "examples": [[3], [3, [5, 7]], [[2, 4]]]
+          "description": "Source lines to emphasize (OPF 0.38; 0.37 wrote the list itself): lines is a list of line numbers and inclusive [start, end] ranges, 1-based, so { lines: [3, [5, 7]] } marks lines 3 and 5 to 7. Lines are counted by line break in 'source', so a line that wraps stays one line. Engines draw a theme-derived band behind the marked lines and dim the other lines slightly, keeping every line at least 4.5:1 against its background; PPTX export draws one native rectangle behind the line text boxes and import restores the list. A line number past the last line, or a range written end before start, gets a validation warning (code-highlight-out-of-range, code-highlight-range-reversed) and is ignored. When a code block is paginated across slides each page keeps the lines that fall on it, renumbered from 1.",
+          "examples": [{ "lines": [3] }, { "lines": [3, [5, 7]] }, { "lines": [[2, 4]] }]
         }
       }
     },

@@ -1297,7 +1297,7 @@ _No named properties._
 | `source` | yes | `string` | Source code text to display. |
 | `language` | no | `string` | Language identifier used for syntax highlighting. |
 | `filename` | no | `string` | Optional file label shown with the code block. |
-| `highlight` | no | `array<oneOf:integer / array<integer>>` | Source lines to emphasize, 1-based: each entry is a line number or an inclusive [start, end] range, so [3, [5, 7]] marks lines 3 and 5 to 7. Lines are counted by line break in 'source', so a line that wraps stays one... |
+| `highlight` | no | `object` | Source lines to emphasize (OPF 0.38; 0.37 wrote the list itself): lines is a list of line numbers and inclusive [start, end] ranges, 1-based, so { lines: [3, [5, 7]] } marks lines 3 and 5 to 7. Lines are counted by li... |
 
 
 ### Metric

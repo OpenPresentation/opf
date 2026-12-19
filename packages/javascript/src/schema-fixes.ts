@@ -399,6 +399,16 @@ export function removedKeyRepair(finding: Finding, document: unknown, options?: 
       fixes: [patch("move-into-object", `Move to design.${object}.${field}`, movedDesignKeyOperations(document, segments, object, field), true)],
     };
   }
+  // OPF 0.38 (cleanup B): a code block's highlight list moved into highlight: { lines }.
+  if (validation.keyword === "type" && segments.at(-1) === "highlight" && segments.at(-2) === "code" && Array.isArray(readAt(document, segments))) {
+    return {
+      help: "OPF 0.38 moved a code block's list of marked lines into highlight: { lines }; the lines are unchanged. It draws the same; the fix moves the list.",
+      message: "A code block's highlight is now highlight: { lines } (OPF 0.38).",
+      exclusive: true,
+      dropSuggestions: true,
+      fixes: [patch("wrap-in-object", "Move to highlight.lines", [{ op: "replace", path: pointerOf(segments), value: { lines: readAt(document, segments) } }], true)],
+    };
+  }
   // OPF 0.38 (cleanup B): a key 0.37 wrote beside its partner moved into the partner's object form (FOLDED_KEYS).
   const folded = validation.keyword === "additionalProperties" ? foldedKeyRepair(document, segments) : undefined;
   if (folded) return folded;

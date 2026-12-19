@@ -82,3 +82,12 @@ test('B4: a reference line\'s labelPosition moves into label: { text, position }
   // A label without labelPosition stays a string.
   assert.equal(finding(referenceDeck({ value: 15, label: 'Target' }), '/slides/0/chart/referenceLines/0/label'), undefined);
 });
+
+test('B11: a code block\'s highlight list moves into highlight: { lines }', () => {
+  const deck = { slides: [{ title: 'Code', code: { source: 'a\nb\nc\nd', highlight: [1, [3, 4]] } }, { title: 'Two', blocks: [{ code: { source: 'x\ny', highlight: [2] } }] }] };
+  const { fix: wrap } = safeFix(deck, '/slides/0/code/highlight', 'wrap-in-object');
+  assert.deepEqual(wrap.patch, [{ op: 'replace', path: '/slides/0/code/highlight', value: { lines: [1, [3, 4]] } }]);
+  const document = fixed(deck);
+  assert.deepEqual(document.slides[0].code.highlight, { lines: [1, [3, 4]] });
+  assert.deepEqual(document.slides[1].blocks[0].code.highlight, { lines: [2] });
+});

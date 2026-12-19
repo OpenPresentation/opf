@@ -2476,7 +2476,7 @@ function segmentSpan(attrs, segment, text, style, bound, type, options, syntax) 
 // FA-13: the marked lines of code.highlight, their bands (runs of displayed lines) and the lit/dimmed colors, from core (the PPTX
 // export calls the same functions); undefined when the code marks no line.
 function codeHighlight(item, layout, bound) {
-  const highlight = item.value?.highlight;
+  const highlight = item.value?.highlight?.lines;
   if (!Array.isArray(highlight)) return undefined;
   const body = layout.parts.find(part => part.role === "body");
   if (!body?.fit) return undefined;

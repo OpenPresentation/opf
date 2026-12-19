@@ -145,8 +145,8 @@ function leafFor(path: string, field: string, value: any): Leaf {
       const piece: Record<string, any> = { ...value, [key]: field === 'quote' ? sliceRichText(value[key],a,b) : text!.slice(a,b) };
       // code.highlight lines are numbered per code block: a page keeps the marked lines it holds, renumbered from 1.
       if (field === 'code' && value.highlight !== undefined) {
-        const highlight = codeHighlightSlice(value.highlight, text!, a, b);
-        if (highlight) piece.highlight = highlight; else delete piece.highlight;
+        const lines = codeHighlightSlice(value.highlight?.lines, text!, a, b);
+        if (lines) piece.highlight = { lines }; else delete piece.highlight;
       }
       return piece;
     };
