@@ -328,30 +328,55 @@ const skillTitle = (name: string, files: Readonly<Record<string, string>>) => {
 
 /**
  * `send_feedback`: personal details a caller may paste into the free text, replaced before the host sees it. Best effort: it
- * catches the patterns that carry a person or a secret (an email address, a phone number, a URL's query string, a long number such
- * as a card or account number), never a name.
+ * catches the patterns that carry a person or a secret (an email address, a phone number, a URL's query string, a token, an IP address, a
+ * home-directory path, a long number such as a card or account number), never a name.
  */
-const REDACTIONS: readonly { kind: string; pattern: RegExp; replace: string }[] = [
-	{ kind: "email", pattern: /[A-Z0-9._%+-]+@[A-Z0-9-]+(?:\.[A-Z0-9-]+)*\.[A-Z]{2,}/gi, replace: "[email]" },
-	{ kind: "url-query", pattern: /\b(https?:\/\/[^\s?#]+)[?#][^\s)\]]*?(?=[.,;:!?]*(?:\s|$|[)\]]))/gi, replace: "$1[query]" },
+const REDACTIONS: readonly { kind: string; pattern: RegExp; replace: string | ((...match: string[]) => string) }[] = [
+	// Secrets first, so the number and phone patterns never see half of one. Every pattern here is linear: a left anchor (a
+	// lookbehind) or a fixed prefix, never an unanchored run that rescans from each start.
+	{ kind: "token", pattern: /\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|(?:AKIA|ASIA)[A-Z0-9]{16}|xox[baprs]-[A-Za-z0-9-]{10,})/g, replace: "[token]" },
+	{ kind: "token", pattern: /(?<![\w-])sk-[A-Za-z0-9_-]{16,}/g, replace: "[token]" },
+	{ kind: "token", pattern: /(?<![\w-])eyJ[\w-]{5,}\.[\w-]{5,}\.[\w-]*/g, replace: "[token]" },
+	{ kind: "token", pattern: /\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi, replace: "Bearer [token]" },
+	// A generic secret: 32 or more base64url characters that mix letters and digits.
+	{ kind: "token", pattern: /(?<![\w-])(?=[A-Za-z_-]*\d)(?=[\d_-]*[A-Za-z])[A-Za-z0-9_-]{32,}(?![\w-])/g, replace: "[token]" },
+	{ kind: "email", pattern: /(?<![A-Z0-9._%+-])[A-Z0-9._%+-]+@[A-Z0-9-]+(?:\.[A-Z0-9-]+)*\.[A-Z]{2,}/gi, replace: "[email]" },
+	{
+		kind: "url-query",
+		pattern: /\b(https?:\/\/[^\s?#]+)[?#][^\s)\]]*/gi,
+		// Greedy, then hand trailing sentence punctuation back with a backwards loop (a regex for it would be quadratic).
+		replace: (match: string, base: string) => {
+			let end = match.length;
+			while (end > base.length + 1 && ".,;:!?".includes(match[end - 1] ?? "")) end--;
+			return base + "[query]" + match.slice(end);
+		},
+	},
+	{ kind: "ip", pattern: /(?<![\w.])(?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3}(?![\w]|\.\d)/g, replace: "[ip]" },
+	{
+		kind: "ip",
+		pattern: /(?<![\w:])(?:(?:[0-9a-f]{1,4}:){7}[0-9a-f]{1,4}|(?:[0-9a-f]{1,4}:){1,7}:(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4}){0,6})?|::(?:[0-9a-f]{1,4}:){0,6}[0-9a-f]{1,4})(?![\w:])/gi,
+		replace: "[ip]",
+	},
+	{ kind: "path", pattern: /([A-Z]:\\Users\\|(?<![\w.])\/(?:Users|home)\/)[^\\/\s"'<>]+/gi, replace: "$1[user]" },
+	{ kind: "phone", pattern: /(?<![\w.])\+\d[\d\s().-]{6,}\d(?!\w|\.\d)/g, replace: "[phone]" },
 	{ kind: "phone", pattern: /(?<![\w.])(?:\+\d{1,3}[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}(?!\w|\.\d)/g, replace: "[phone]" },
 	{ kind: "number", pattern: /(?<![\w.])\d(?:[ -]?\d){11,}(?!\w|\.\d)/g, replace: "[number]" },
 ];
 export function redactFeedbackText(text: string): { text: string; redacted: string[] } {
-	const redacted: string[] = [];
+	const redacted = new Set<string>();
 	let out = text;
 	for (const { kind, pattern, replace } of REDACTIONS) {
-		const next = out.replace(pattern, replace);
-		if (next !== out) redacted.push(kind);
+		const next = out.replace(pattern, replace as string);
+		if (next !== out) redacted.add(kind);
 		out = next;
 	}
-	return { text: out.trim(), redacted };
+	return { text: out.trim(), redacted: [...redacted].sort() };
 }
 const FEEDBACK_KINDS = ["bug", "missing-feature", "docs", "praise", "other"] as const;
 
 const READ_ONLY: ToolAnnotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 
-const INSTRUCTIONS = `OPF (Open Presentation Format) is a JSON format for slide decks. This server teaches it and checks it; it keeps no state and reads no files.
+const INSTRUCTIONS = `OPF (Open Presentation Format) is a JSON format for slide decks. This server teaches it and checks it; it keeps no state (unless the host offers send_feedback) and reads no files.
 Call start_here (with your goal) for a path through the docs, skills, examples and catalog; or start with the resource opf://docs/format-card (the whole authoring surface on one page) and opf://docs/index (every page). Look up exact fields with get_schema (or the opf://schema/<name> resources), default design records (layouts, themes, color and font schemes, ...) with search_catalog and get_catalog_record, worked decks with list_examples (opf://examples/<slug>), and prose with search_docs. Skills are resources too: opf://skills/<name>.
 To author a deck: write JSON (or YAML or Markdown), call validate_deck, fix the findings (each has a rule id, a JSON Pointer path and a hint), repeat until ok. convert changes a deck between JSON, YAML and Markdown. Validation is not proof of how a deck looks: it does not render.`;
 
@@ -360,7 +385,7 @@ const DESIGN_STANDARD = "references/design-standard.md";
 
 const INSTRUCTIONS_SHOW = "To show the user a deck, call show_deck: in a client that supports MCP Apps it opens the OPF viewer (Preview, Source and Both), where the user can edit it; their edits come back to you as context, and you continue from that version. Where the client can save files the viewer exports PowerPoint, PDF and PNG; otherwise the opf CLI does (opf convert deck.opf.json deck.pptx).";
 const INSTRUCTIONS_IN_PLACE = "Where the client offers the viewer's own tools (read_deck, select_slide, edit_deck), change the deck that is already open with them instead of sending a new one: read_deck, then edit_deck with its revision. A new show_deck for the same deck (the same id, or with no id the same name) replaces the viewer that shows it; open_editor opens the viewer's editor with a starter or example deck.";
-const INSTRUCTIONS_VIEWER = `OPF (Open Presentation Format) is a JSON format for slide decks. This server teaches it and opens decks in the OPF viewer; it keeps no state and reads no files.
+const INSTRUCTIONS_VIEWER = `OPF (Open Presentation Format) is a JSON format for slide decks. This server teaches it and opens decks in the OPF viewer; it keeps no state (unless the host offers send_feedback) and reads no files.
 Call start_here (with your goal) for a path through the docs, skills, examples and catalog; or start with the resource opf://docs/format-card (the whole authoring surface on one page) and opf://docs/index (every page). Look up exact fields with get_schema (or the opf://schema/<name> resources), default design records (layouts, themes, color and font schemes, ...) with search_catalog and get_catalog_record, worked decks with list_examples (opf://examples/<slug>), and prose with search_docs. Skills are resources too: opf://skills/<name>.
 To author a deck: write JSON (or YAML or Markdown) and open it with show_deck. The viewer checks it on the user's machine and sends you its findings (each has a rule id, a JSON Pointer path and a message) as context; fix them and call show_deck again. The user can edit the deck in the viewer; their edits come back to you as context. Where the client can save files the viewer exports PowerPoint, PDF and PNG; otherwise the opf CLI makes them on the user's machine.`;
 
@@ -1206,7 +1231,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 			{
 				title: "Send feedback to the OPF maintainers",
 				description:
-					"Stores a short report for the people who maintain OPF and this server: a bug, a missing feature, a confusing document or error, or praise. It keeps what the report says about the task (what was being attempted and what happened) and the name of this server, nothing about the person, their client or their network: no account, no IP address, no conversation. Email addresses, phone numbers, URL query strings and long numbers in the text are replaced before it is stored, and the result shows the stored text. Nobody replies through this tool. Returns { ok, id, stored }.",
+					"Stores a short report for the people who maintain OPF and this server: a bug, a missing feature, a confusing document or error, or praise. It keeps what the report says about the task (what was being attempted and what happened) and the name of this server, nothing about the person, their client or their network: no account, no IP address. It is for a report the user chose to send; the text is written from the conversation, so it can quote what the user wrote. Email addresses, phone numbers, URL query strings, tokens, IP addresses, home-directory user names and long numbers in the text are replaced before it is stored, and the result shows the stored text. Nobody replies through this tool. Returns { ok, id, stored }.",
 				inputSchema: {
 					kind: z.enum(FEEDBACK_KINDS).describe("bug, missing-feature, docs (a document or message that misled or was missing), praise, or other."),
 					summary: z.string().min(3).max(200).describe("One line: what the report is about."),
@@ -1245,8 +1270,10 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 					try {
 						({ id } = await store.send(entry));
 					} catch (error) {
-						const code = typeof (error as { code?: unknown })?.code === "string" ? (error as { code: string }).code : "feedback-unavailable";
-						throw fail(error instanceof Error ? error.message : "The feedback could not be stored.", code);
+						// The store's own message never reaches the model (it may name a binding or an internal): a fixed text per code.
+						const raw = (error as { code?: unknown })?.code;
+						const code = typeof raw === "string" && /^[a-z][a-z-]{0,40}$/.test(raw) ? raw : "feedback-unavailable";
+						throw fail(code === "rate-limited" ? "Too much feedback from this address; try again in a minute." : "Feedback could not be stored.", code);
 					}
 					const { redacted: list, ...stored } = entry;
 					return { ok: true, id, stored, redacted: list };
