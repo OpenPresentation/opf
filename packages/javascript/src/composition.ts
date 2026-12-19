@@ -9316,7 +9316,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // RR-34: a caption belongs to the host's one captionable payload (image, chart, table, video or embed).
     const captioned = host.caption !== undefined ? fields.filter(field => host[field] !== undefined && CAPTIONABLE_FIELDS.includes(field)) : [];
     // RR-54: a dataset-backed chart or table is composed from its inline copy (options.presentation holds the datasets).
-    // FR-06: a metric linked to data (or with a number format or a direction that is positive) is composed as the 0.36 form of what it draws.
+    // FR-06: a metric linked to data (or with a number format or a direction that is good) is composed as the 0.36 form of what it draws.
     const metricResolved = host.metric !== undefined ? resolveMetric(host.metric, options.presentation, {...numberLanguage(options)}) : undefined;
     const fieldValue = (field: string): unknown => field === 'table' ? inlineTableData(host[field], options.presentation) : field === 'chart' ? inlineChartData(host[field], options.presentation) : field === 'metric' && metricResolved ? metricResolved.metric : host[field];
     return leafFields(host).map(field => ({ field, type: host.type ?? kind(field), value: fieldValue(field), path: `${basePath}.${field}`, ...(field === 'metric' && metricResolved?.record ? { metricRecord: metricResolved.record } : {}), ...(field === 'metric' && metricResolved && metricGaugeInput(host.metric, metricResolved, numberLanguage(options).language) ? { metricGauge: metricGaugeInput(host.metric, metricResolved, numberLanguage(options).language)! } : {}), payload: field === 'image' ? imagePayload(host) : { type: host.type ?? kind(field), [field]: fieldValue(field), ...(host.numbering !== undefined && (field === 'items' || field === 'bullets') ? { numbering: host.numbering } : {}), ...(host.columns !== undefined && (field === 'items' || field === 'bullets') ? { columns: host.columns } : {}), ...(host.align !== undefined && (field === 'text' || field === 'metric' || field === 'quote') ? { align: host.align } : {}) }, ...(groupAlign !== undefined ? { groupAlign } : {}),
@@ -14728,7 +14728,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const lift = top ? chip * (1 + ICON_CHIP_GAP) : Math.max(0, chip / 2 - center);
       const height = top ? lift + probe.bottom : Math.max(lift + probe.bottom, lift + center + chip / 2);
       const lines = probe.text.richLines.length + (probe.description?.richLines.length ?? 0), labelLines = probe.text.richLines.length, labelWords = proseWords(label).length;
-      const negative = probe.text.overflow || !!probe.description?.overflow || splitsWord(label, probe.text.lines) || (description !== undefined && !!probe.description && splitsWord(description, probe.description.lines));
+      const bad = probe.text.overflow || !!probe.description?.overflow || splitsWord(label, probe.text.lines) || (description !== undefined && !!probe.description && splitsWord(description, probe.description.lines));
       const place = (start: number): { column: ComposedListColumn; badge?: ComposedStepBadge } => {
         const placed = at(start + lift), cy = top ? start + chip / 2 : start + lift + center, cx = rtl ? inner.x + inner.width - chip / 2 : inner.x + chip / 2;
         const marker = { text: '', x: rtl ? x + width : x, y: placed.textBox.y + (placed.text.richLines[0]?.baseline ?? size), fontSize: size, style: resolveTextStyle(labelStyle, options.textMeasurement), indent: 0, none: true as const, ...(rtl ? { anchor: 'end' as const } : {}) };
@@ -14745,7 +14745,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         }
         return { column: { box: inner, start: index, end: index + 1, text }, ...(badge ? { badge } : {}) };
       };
-      return { height, lines, labelLines, labelWords, labelHeight: probe.text.height, negative, inner, place };
+      return { height, lines, labelLines, labelWords, labelHeight: probe.text.height, bad, inner, place };
     };
     let best: { size: number; lines: number; columns: number; placement: 'top' | 'beside' | 'inline' } | undefined;
     for (const columns of cardGridColumns(count)) {
@@ -14755,7 +14755,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         let kept: { size: number; lines: number } | undefined, labelLines: number[] | undefined;
         for (const size of cardSizes(start, Math.max(start, COMPACT_GRID_DISPLAY * scale))) {
           const laid = cells.map((cell, index) => lay(index, cell, size, placement));
-          if (laid.some(card => !card || card.negative || card.height > card.inner.height + 1e-6)) break;
+          if (laid.some(card => !card || card.bad || card.height > card.inner.height + 1e-6)) break;
           // Growing never breaks a label onto more lines than it has at the size the list had, but a label of three words or more may take
           // two (a two-word label stays on one line, so no line holds a lone word of it).
           if (labelLines && laid.some((card, index) => card!.labelLines > Math.max(labelLines![index]!, card!.labelWords >= 3 ? 2 : 1))) break;
@@ -14808,7 +14808,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       if (width < 4 * size) return undefined;
       const x = rtl ? inner.x : inner.x + indent, fitAt = (y: number, height: number) => fitPlacedText('text', item.runs ?? item.value, texts[index]!, { x, y, width, height }, size, size, item.path, alignment);
       const probe = fitAt(inner.y, inner.height), height = heightOf(probe), lines = probe.lines.length;
-      const negative = probe.overflow || probe.fontSize < size - FONT_GRID_EPSILON || lines > TEXT_TILE_LINES || splitsWord(texts[index]!, probe.lines);
+      const bad = probe.overflow || probe.fontSize < size - FONT_GRID_EPSILON || lines > TEXT_TILE_LINES || splitsWord(texts[index]!, probe.lines);
       const place = (): ComposedStepBadge => {
         const top = inner.y + (inner.height - height) / 2, box = { x, y: top, width, height: Math.min(height + scale, inner.height) }, fit = fitAt(box.y, box.height);
         item.box = box;
@@ -14818,7 +14818,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         const cy = first !== undefined ? first - .35 * size : top + fit.lineHeight / 2, cx = rtl ? inner.x + inner.width - dot / 2 : inner.x + dot / 2;
         return { path: item.path, cx, cy, radius: dot / 2, label: '', fontSize: size, baseline: cy + .35 * size };
       };
-      return { height, lines, negative, inner, place };
+      return { height, lines, bad, inner, place };
     };
     let best: { size: number; lines: number; columns: number } | undefined;
     for (const columns of cardGridColumns(count)) {
@@ -14826,7 +14826,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       let kept: { size: number; lines: number } | undefined;
       for (const size of cardSizes(start, Math.max(start, COMPACT_GRID_DISPLAY * scale))) {
         const laid = cells.map((cell, index) => lay(index, cell, size));
-        if (laid.some(tile => !tile || tile.negative || tile.height > tile.inner.height + 1e-6)) break;
+        if (laid.some(tile => !tile || tile.bad || tile.height > tile.inner.height + 1e-6)) break;
         if (size > start + 1e-9 && gridFill(laid.map(tile => tile!.height), columns, area) > LONE_TARGET + 1e-6) break;
         kept = { size, lines: laid.reduce((sum, tile) => sum + tile!.lines, 0) };
       }
@@ -14882,7 +14882,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const probe = at(0), lift = top ? chip * (1 + ICON_CHIP_GAP) : Math.max(0, chip / 2 - center);
       const height = top ? lift + probe.bottom : Math.max(lift + probe.bottom, lift + center + chip / 2);
       const lines = probe.label.lines.length + (probe.description?.lines.length ?? 0), labelLines = probe.label.lines.length, labelWords = proseWords(group.label).length;
-      const negative = probe.label.overflow || probe.label.fontSize < size - FONT_GRID_EPSILON || splitsWord(group.label, probe.label.lines) || !!(probe.description && (probe.description.overflow || probe.description.fontSize < size - FONT_GRID_EPSILON || splitsWord(group.description!, probe.description.lines) || underMeasure('text', group.descriptionItem!.value, below.width, size)));
+      const bad = probe.label.overflow || probe.label.fontSize < size - FONT_GRID_EPSILON || splitsWord(group.label, probe.label.lines) || !!(probe.description && (probe.description.overflow || probe.description.fontSize < size - FONT_GRID_EPSILON || splitsWord(group.description!, probe.description.lines) || underMeasure('text', group.descriptionItem!.value, below.width, size)));
       const place = (begin: number) => {
         const placed = at(begin + lift), cy = top ? begin + chip / 2 : begin + lift + center, cx = rtl ? inner.x + inner.width - chip / 2 : inner.x + chip / 2;
         const labelBox = { x, y: begin + lift, width, height: placed.labelHeight };
@@ -14890,7 +14890,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         return { labelBox, label: fitPlacedText('text', group.labelValue, group.label, { ...labelBox, height: labelBox.height + scale }, size, size, group.labelPath, alignment),
           descriptionBox, description: descriptionBox ? fitDescription(descriptionBox.y) : undefined, cx, cy };
       };
-      return { height, lines, labelLines, labelWords, labelHeight: probe.labelHeight, negative, inner, place };
+      return { height, lines, labelLines, labelWords, labelHeight: probe.labelHeight, bad, inner, place };
     };
     let best: { size: number; lines: number; columns: number; placement: 'top' | 'beside' | 'inline' } | undefined;
     for (const columns of cardGridColumns(count)) {
@@ -14900,7 +14900,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         let kept: { size: number; lines: number } | undefined, labelLines: number[] | undefined;
         for (const size of cardSizes(start, Math.max(start, COMPACT_GRID_DISPLAY * scale))) {
           const laid = cells.map((cell, index) => lay(index, cell, size, placement));
-          if (laid.some(card => !card || card.negative || card.height > card.inner.height + 1e-6)) break;
+          if (laid.some(card => !card || card.bad || card.height > card.inner.height + 1e-6)) break;
           // Growing never breaks a label onto more lines than it has at the size the list had, but a label of three words or more may take
           // two (a two-word label stays on one line, so no line holds a lone word of it).
           if (labelLines && laid.some((card, index) => card!.labelLines > Math.max(labelLines![index]!, card!.labelWords >= 3 ? 2 : 1))) break;

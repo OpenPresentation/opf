@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { chartHighlightColors } from '@openpresentation/opf/composition';
+import { chartHighlightColors, sentimentColor } from '@openpresentation/opf/composition';
 import { resolvePresentation, toSvg } from '../dist/svg.js';
 
 // 0.38: the stock (open-high-low-close) and sunburst chart types in the preview. A stock chart draws a wick from low to high and a
@@ -27,13 +27,13 @@ const prices = { columns: ['Week', 'Open', 'High', 'Low', 'Close'], rows: [['W1'
   const wicks = traced(svg, 'line', /^slides\.0\.chart\.data\.rows\.\d+\.2$/).concat(traced(svg, 'path', /^slides\.0\.chart\.data\.rows\.\d+\.2$/));
   assert.equal(wicks.length, 4, 'one wick per period, traced to its high cell');
   const design = designOf(chart);
-  const good = upper(design.colors.good ?? ''), bad = upper(design.colors.bad ?? '');
+  const positive = upper(sentimentColor('positive', design.colors.background)), negative = upper(sentimentColor('negative', design.colors.background));
   const fills = bodies.map((body) => upper(body.fill));
   assert.equal(fills[0], fills[2], 'the two up periods share a color');
   assert.equal(fills[1], fills[3], 'the two down periods share a color');
   assert.notEqual(fills[0], fills[1], 'up and down differ');
-  if (good) assert.equal(fills[0], good, 'up bodies are the good color');
-  if (bad) assert.equal(fills[1], bad, 'down bodies are the bad color');
+  assert.equal(fills[0], positive, 'up bodies are the positive color');
+  assert.equal(fills[1], negative, 'down bodies are the negative color');
   // A body spans open to close: W3 (20 to 26) is twice as tall as W1 (20 to 23).
   const height = (index) => Number(bodies[index].height);
   assert.ok(Math.abs(height(2) / height(0) - 2) < 0.02, `bodies span open to close (${height(2)} vs ${height(0)})`);

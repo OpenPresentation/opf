@@ -2546,7 +2546,7 @@ function embeddable(font) {
   return checked.allowed;
 }
 
-// Every supplied face is checked, drawn or not, so a negative entry fails on any slide. The data URI check is remembered per face
+// Every supplied face is checked, drawn or not, so a bad entry fails on any slide. The data URI check is remembered per face
 // object while its dataUrl is unchanged: the handle's list holds the same objects on every slide, and its URIs run to tens of
 // megabytes.
 const checkedDataUrls = new WeakMap();

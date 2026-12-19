@@ -166,12 +166,12 @@
     },
     "positive": {
       "$ref": "#/$defs/NamedColorValue",
-      "description": "Named color for good news (a gain, a target met): a hex color, or the slot or role it takes. A positive metric sentiment draws in it. Default: the engine's green, the color a positive metric trend draws: #15803D on a light background and #4ADE80 on a dark one, made lighter or darker where needed to keep 4.5:1 against the slide background.",
+      "description": "Named color for good news (a gain, a target met), whatever the sign of the number: a hex color, or the slot or role it takes. A positive metric sentiment draws in it. Default: the engine's green, the color a positive metric trend draws: #15803D on a light background and #4ADE80 on a dark one, made lighter or darker where needed to keep 4.5:1 against the slide background.",
       "examples": ["#15803D", "accent2"]
     },
     "negative": {
       "$ref": "#/$defs/NamedColorValue",
-      "description": "Named color for bad news (a loss, a missed target, a risk): a hex color, or the slot or role it takes. A negative metric sentiment draws in it. Default: the engine's red, the color a negative metric trend draws: #B91C1C on a light background and #F87171 on a dark one, made lighter or darker where needed to keep 4.5:1 against the slide background.",
+      "description": "Named color for bad news (a loss, a missed target, a risk), whatever the sign of the number: a hex color, or the slot or role it takes. A negative metric sentiment draws in it. Default: the engine's red, the color a negative metric trend draws: #B91C1C on a light background and #F87171 on a dark one, made lighter or darker where needed to keep 4.5:1 against the slide background.",
       "examples": ["#B91C1C", "accent4"]
     },
     "neutral": {

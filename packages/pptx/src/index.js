@@ -557,7 +557,7 @@ export async function toPptx(input, options = {}) {
 }
 
 export async function fromPptx(input, options = {}) {
-  // Opt-in raw shape signals (import-signals.js). Validated first so a negative option fails before any work.
+  // Opt-in raw shape signals (import-signals.js). Validated first so a bad option fails before any work.
   const signalLimits = normalizeSignalOptions(options.signals, (code, message, details) => new OPFPptxError(code, message, details));
   // OPF 0.15 (FA-23): catalogs the host registered (core `Catalog[]`, never fetched). Theme and color-scheme recovery and
   // stored layout ids resolve against them; with none, a color scheme imports inline and no theme id is recovered.

@@ -4,8 +4,8 @@ import {resolvePresentation, toSvg} from './catalog-harness.mjs'; // FA-23: regi
 
 // Named colors (positive, negative, neutral, highlight, muted) in the preview: text runs and chart colors resolve through the effective color scheme,
 // with the defaults: positive and negative the engine's green and red for the slide's ground, neutral the secondary text color (textSecondary),
-// highlight the primary role (accent1 here) and muted a faint tint of the text color through the color map. 'negative' is also a hex
-// shorthand (#BAD); it is drawn as the scheme's negative color, never as #BBAADD.
+// highlight the primary role (accent1 here) and muted a faint tint of the text color through the color map. No named color is all hex
+// digits, so none is read as a hex color.
 const scheme = {accent1: '#112233', accent2: '#224466', accent3: '#336699', accent4: '#AA2200', accent5: '#118833', accent6: '#777777', dark1: '#101010', dark2: '#303030', light1: '#FAFAFA', light2: '#E0E0E0'};
 const runs = ['positive', 'negative', 'neutral', 'highlight', 'muted'].map(color => ({text: `${color} `, color}));
 const deck = (colorScheme, design = {}) => ({name: 'Named colors', design: {colorScheme, fontScheme: 'aptos', ...design}, slides: [
@@ -18,7 +18,7 @@ const source = deck(scheme);
 assert.equal(validate(source, {only: ['format']}).valid, true, JSON.stringify(validate(source, {only: ['format']}).findings));
 const text = fills(toSvg(source, 1));
 for (const hex of ['#15803D', '#B91C1C', '#303030', '#112233']) assert.ok(text.has(hex), `run fill ${hex}: ${[...text]}`);
-assert.ok(!text.has('#BBAADD'), 'negative is the named color, not the hex shorthand');
+assert.ok(!text.has('#BBAADD'), 'no named color is read as hex');
 const chart = fills(toSvg(source, 2));
 for (const hex of ['#15803D', '#B91C1C', '#303030']) assert.ok(chart.has(hex), `chart fill ${hex}: ${[...chart]}`);
 
@@ -30,7 +30,7 @@ assert.ok(own.has('#2E7D4F') && own.has('#224466') && !own.has('#118833'), [...o
 const plain = {name: 'Plain', design: {colorScheme: scheme, fontScheme: 'aptos'}, slides: [{title: 'Plain', subtitle: 'Runs', text: [{text: 'slot ', color: 'accent5'}, 'plain']}]};
 assert.equal(toSvg({...plain, design: {...plain.design, colorScheme: {...scheme, positive: '#2E7D4F', highlight: 'accent6', muted: 'dark2'}}}, 1), toSvg(plain, 1));
 
-console.log('Named color preview checks passed: runs and chart colors, scheme values, the negative shorthand and unchanged plain decks.');
+console.log('Named color preview checks passed: runs and chart colors, scheme values, no named color read as hex and unchanged plain decks.');
 
 // A record's named color that names another named color is ignored (it takes its default) and reported.
 {

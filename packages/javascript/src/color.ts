@@ -24,7 +24,7 @@ const defaultRoleSlots: Record<string, string> = {
  * The five named colors of a color scheme (OPF 0.38): flat keys beside the twelve slots that name what a color means rather than where it
  * sits. Each is a hex color or a reference to a slot or a color role ({@link NamedColorValue}); a scheme that leaves one out takes the
  * default of {@link NAMED_COLOR_DEFAULTS}. Content names them like any color-scheme name (`"positive"` in a chart's `colors`, a shape fill or a
- * text run), and they resolve through the effective scheme, so re-theming the deck changes them. No name is all hex digits ('negative' would
+ * text run), and they resolve through the effective scheme, so re-theming the deck changes them. No name is all hex digits (a name such as 'bad' would
  * otherwise read as the shorthand #BBAADD wherever a reader accepts hex without '#'), and a new name must keep it so.
  */
 export const NAMED_COLORS = ['positive', 'negative', 'neutral', 'highlight', 'muted'] as const;

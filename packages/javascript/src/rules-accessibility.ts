@@ -701,7 +701,7 @@ function authoredChartColors(chart: Rec, at: string): { entry: unknown; path: st
 	];
 }
 
-// 0.38: a stock chart's four series are drawn as up and down bars in the good and bad colors, not in the palette.
+// 0.38: a stock chart's four series are drawn as up and down bars in the positive and negative colors, not in the palette.
 const chartSkip = /(histogram|box|pareto|waterfall|world|map|stock)/;
 // 0.38: a sunburst takes one palette color per top-level branch (its distinct categories).
 const perCategory = /(pie|doughnut|treemap|funnel|sunburst)/;

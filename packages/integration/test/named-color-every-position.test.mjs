@@ -1,5 +1,5 @@
-// Named colors in every ColorRef position (schema review of opf#1711, finding 6). 'negative' is also the three-digit hex shorthand #BBAADD;
-// a reader that tested for hex before it tested for a name would draw that. Each named color is written in every position the schema
+// Named colors in every ColorRef position (schema review of opf#1711, finding 6). No named color is all hex digits;
+// a reader that tested for hex before it tested for a name must still draw the name. Each named color is written in every position the schema
 // gives a ColorRef (or a SchemeColorName), enumerated from spec/schemas/opf.schema.json, and the deck must draw and export exactly as the
 // same deck with the scheme's own hex for that name written as a literal: the preview's SVG and the PPTX's XML parts are compared.
 import assert from "node:assert/strict";
@@ -176,23 +176,19 @@ for (const name of ["negative", "positive", "neutral", "highlight", "muted"]) {
 			assert.deepEqual(findings.map((finding) => `${finding.path}: ${finding.message}`), []);
 			const [namedSvg, literalSvg] = [await svgs(named), await svgs(literal)];
 			namedSvg.forEach((svg, index) => {
-				assert.doesNotMatch(svg, /BBAADD/i, `slide ${index + 1}`);
 				assert.equal(svg, literalSvg[index], `slide ${index + 1} (${named.slides[index].title}) differs from the literal ${value}`);
 			});
 			const [namedParts, literalParts] = [await pptxParts(named), await pptxParts(literal)];
 			for (const [part, xml] of Object.entries(namedParts)) {
-				assert.doesNotMatch(xml, /BBAADD/i, part);
 				assert.equal(xml, literalParts[part], `${part} differs from the literal ${value}`);
 			}
 		});
 	}
 }
 
-test("'negative' on a scheme that sets no named colors takes the engine's red everywhere, never #BBAADD", async () => {
+test("'negative' on a scheme that sets no named colors takes the engine's red everywhere", async () => {
 	const colorScheme = { accent1: "#2F5597", accent2: "#C55A11", accent3: "#7F7F7F", accent4: "#BF9000", accent5: "#2E75B6", accent6: "#548235", dark1: "#000000", dark2: "#44546A", light1: "#FFFFFF", light2: "#E7E6E6" };
 	const { document } = deck("negative", colorScheme);
-	for (const svg of await svgs(document)) assert.doesNotMatch(svg, /BBAADD/i);
-	for (const [part, xml] of Object.entries(await pptxParts(document))) assert.doesNotMatch(xml, /BBAADD/i, part);
 	// The engine's red for the slide's ground: the text slide's ground here is accent1 (dark), so the light red, made legible on it.
 	const runs = { ...document, slides: [document.slides.at(-1)] };
 	const { background } = opf.resolveSlideContext(runs, 0).resolved.roles;
