@@ -10071,7 +10071,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (columns.size < 2) return undefined;
     // The width a block is drawn at in a cell of the given width (its own surface's padding and a picture's card inset included), or
     // undefined when its size fixes no width or it places itself across its cell (its own anchor.x keeps the cell it is placed in).
-    const drawnWidth = (node: Pending, cell: LayoutBox, width: number): number | undefined => {
+    const drawnWidth = (node: Pending, cell: LayoutBox, width: number): { width: number; fits: boolean } | undefined => {
       const size = sizeOf(node), ownX = node.anchor?.x;
       if (!size || ownX === 'start' || ownX === 'center' || ownX === 'end') return undefined;
       const pad = surfacePad(node), card = node.field === 'shape' ? 0 : tableCardInset(), inset = card + (pad?.left ?? 0) + (pad?.right ?? 0);
@@ -10081,22 +10081,48 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const fixed = fixedBlockWidth(size, height, scale, sizedAspect(node));
       if (fixed === undefined) return undefined;
       // The width it asks for, capped by what that height allows for its proportions and by the cell.
-      const drawn = sizedBox(size, { ...inner, height }, scale, {}, sizesBothSides(size) ? undefined : sizedAspect(node), false).box.width;
-      return Math.min(fixed, drawn) + inset;
+      const frame = sizedBox(size, { ...inner, height }, scale, {}, sizesBothSides(size) ? undefined : sizedAspect(node), false).box;
+      const drawn = Math.min(fixed, frame.width);
+      // Its caption is set as wide as the picture (placeNode: the file's own proportions inside the frame when it is shown whole), at the
+      // caption's one size, in the band its cell allows: it fits when it needs no more than that band. A shape's own text is fitted to
+      // the shape, which narrowing does not resize.
+      const host = node.host, fit = host && (IMAGE_FITS as readonly unknown[]).includes(host.fit) ? host.fit : hints.imageFit ?? 'contain';
+      const own = node.field === 'image' && fit === 'contain' && !coverPictures.has(node) ? intrinsicImageAspect(host?.image, assets) : undefined;
+      const pictureWidth = own ? Math.min(drawn, frame.height * own) : drawn;
+      const caption = node.caption === undefined ? undefined : captionOf(node, { ...inner, width: Math.max(scale, Math.min(inner.width, pictureWidth)) });
+      return { width: drawn + inset, fits: caption?.overflow !== true };
+    };
+    // The widest its blocks are drawn at in cells of the given width, and whether every caption fits there; undefined when a block's size
+    // fixes no width (the column keeps its cells).
+    const measureAt = (members: readonly number[], width: (index: number) => number): { widest: number; fits: boolean } | undefined => {
+      let widest = 0, fits = true;
+      for (const index of members) {
+        const drawn = drawnWidth(nodes[index]!, boxes[index]!, width(index));
+        if (!drawn) return undefined;
+        widest = Math.max(widest, drawn.width); fits &&= drawn.fits;
+      }
+      return { widest, fits };
     };
     // The column's width: the widest its blocks are drawn at. Measured on the cells before narrowing (a grid's rows keep their heights
     // when a column narrows), then once more at that width, since a caption can wrap to more lines in the narrower column and take
-    // height, and so width, from its picture. Two passes and no more: a third would only move a caption that wraps again.
-    const widestAt = (members: readonly number[], width: (index: number) => number): number => {
-      let widest = 0;
-      for (const index of members) { const drawn = drawnWidth(nodes[index]!, boxes[index]!, width(index)); if (drawn === undefined) return Infinity; widest = Math.max(widest, drawn); }
-      return widest;
-    };
+    // height, and so width, from its picture. The lead's rule (0.38): a caption is content that needs width, so the column narrows only
+    // while every caption in it still fits its band at its size. Where one fits before narrowing but not at the drawn width, the
+    // column takes the narrowest width at which they all fit (found by halving the range, CAPTION_STEPS times at most); where one
+    // does not fit even before narrowing, the column keeps its cells.
+    const CAPTION_STEPS = 12;
     const target = new Map<string, number>();
     for (const [column, members] of columns) {
-      const width = boxes[members[0]!]!.width, first = widestAt(members, index => boxes[index]!.width);
-      if (!(first < width - scale)) continue;
-      target.set(column, Math.min(first, widestAt(members, () => first)));
+      const width = boxes[members[0]!]!.width, before = measureAt(members, index => boxes[index]!.width);
+      if (!before || !(before.widest < width - scale) || !before.fits) continue;
+      const second = measureAt(members, () => before.widest);
+      const drawn = second ? Math.min(before.widest, second.widest) : before.widest;
+      if (measureAt(members, () => drawn)?.fits !== false) { target.set(column, drawn); continue; }
+      let low = drawn, high = width;
+      for (let step = 0; step < CAPTION_STEPS && high - low > scale / 2; step++) {
+        const middle = (low + high) / 2;
+        if (measureAt(members, () => middle)?.fits === true) high = middle; else low = middle;
+      }
+      if (high < width - scale) target.set(column, high);
     }
     if (!target.size || target.size === columns.size) return undefined;
     const rowsOf = new Map<number, number[]>();

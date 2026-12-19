@@ -251,14 +251,17 @@ describe('FR-21 (Q5): a pixel width narrows its track in every row and grid colu
 		}
 		assert.equal(composed.flows.find((flow) => flow.path === 'slides.0').columns[0].size, item(composed, 'slides.0.blocks.0.image').box.width);
 	});
+	// A 3:2 picture file, so a picture shown whole fills its 3:2 frame and its caption is as wide as the frame.
+	const wide = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAIAAAASFvFNAAAAEElEQVR4nGOIqpgGQQxwFgBTDAhxh1IBrwAAAABJRU5ErkJggg==';
+	const harbor = (extra = {}, composition = {}) => {
+		const picture = (alt) => ({ image: { src: wide, alt }, aspectRatio: 1.5, size: { widthPx: 300 }, ...extra });
+		return compose({ title: 'Harbor', composition: { mode: 'grid', columns: 2, ...composition }, blocks: [picture('The north quay'), tide, picture('The boat shed'), { text: 'The shed holds four boats.' }, picture('The slipway'), { text: 'The slip opens in April.' }] });
+	};
+	const columnsOf = (composed) => composed.flows.find((flow) => flow.path === 'slides.0').columns;
 	test('a picture its row holds lower than it asks for: the column is the width it is drawn at, with no air beside it', () => {
 		// widthPx 300 at 3:2 needs 200 px of height; three rows of a 2-column grid give it about 156, so it is drawn about 233 wide.
-		const picture = (alt, extra = {}) => ({ image: { src: png, alt }, aspectRatio: 1.5, size: { widthPx: 300 }, ...extra });
-		const rows = (extra) => compose({ title: 'Harbor', composition: { mode: 'grid', columns: 2 }, blocks: [picture('The north quay', extra), tide, picture('The boat shed', extra), { text: 'The shed holds four boats.' }, picture('The slipway', extra), { text: 'The slip opens in April.' }] });
-		// A long caption wraps to more lines in the narrowed column and takes more of the height: the second measure catches it.
-		const long = { caption: 'The north quay at low water, seen from the harbor office on a gray morning in late March' };
-		for (const [name, composed] of [['plain', rows()], ['captioned', rows({ caption: 'Low water' })], ['long caption', rows(long)]]) {
-			const body = composed.contentBox, columns = composed.flows.find((flow) => flow.path === 'slides.0').columns;
+		for (const [name, composed] of [['plain', harbor()], ['short caption', harbor({ caption: 'Low water' })]]) {
+			const body = composed.contentBox, columns = columnsOf(composed);
 			for (const index of [0, 2, 4]) {
 				const frame = item(composed, `slides.0.blocks.${index}.image`).box, words = item(composed, `slides.0.blocks.${index + 1}.text`).box;
 				assert.ok(frame.width < 290, `${name} ${index}: held by the row's height (${frame.width})`);
@@ -268,6 +271,41 @@ describe('FR-21 (Q5): a pixel width narrows its track in every row and grid colu
 				near(words.x + words.width, body.x + body.width, `${name} ${index}: the text takes the rest`, 1);
 			}
 		}
+	});
+	// The lead's rule (0.38): a caption is content that needs width. The column narrows only while every caption still fits its band at
+	// its size; the same grid with authored weights (which narrow nothing) is the layout before narrowing.
+	const captionOf = (composed, index) => item(composed, `slides.0.blocks.${index}.image`).caption;
+	test('a caption that fits before narrowing keeps fitting: the column narrows only as far as the caption allows', () => {
+		// Two lines under a 233 px picture; at the drawn width it would wrap to three, more than its band.
+		const caption = { caption: 'The north quay at low water seen from the' };
+		const composed = harbor(caption), before = harbor(caption, { weights: [1, 1] });
+		const column = columnsOf(composed)[0].size, frame = item(composed, 'slides.0.blocks.0.image').box, label = captionOf(composed, 0);
+		assert.ok(column < columnsOf(before)[0].size - 100, `the column still narrows (${column})`);
+		assert.ok(column > frame.width + 50, `but no further than the caption allows (${column} beside a ${frame.width} px picture)`);
+		assert.equal(label.overflow, false, 'the caption fits its band');
+		assert.equal(label.fontSize, captionOf(before, 0).fontSize, 'at the size it had before narrowing');
+		assert.ok(label.box.y + label.fit.lines.length * label.fontSize * 1.22 <= item(composed, 'slides.0.blocks.2.image').box.y, 'above the next row\'s picture');
+		assert.equal(composed.diagnostics.filter((entry) => entry.code === 'text-overflow').length, 0, 'and nothing reports an overflow');
+		// A caption that fits at the drawn width narrows the column all the way (the picture's own width).
+		const short = harbor({ caption: 'The north quay at low water' });
+		near(columnsOf(short)[0].size, item(short, 'slides.0.blocks.0.image').box.width, 'a two-line caption at the drawn width', 1);
+	});
+	test('a caption that does not fit even before narrowing: the column keeps its cells, and the caption is set as without narrowing', () => {
+		const caption = { caption: 'The north quay at low water, seen from the harbor office on a gray morning' };
+		const composed = harbor(caption), before = harbor(caption, { weights: [1, 1] });
+		assert.deepEqual(columnsOf(composed).map((entry) => Math.round(entry.size)), columnsOf(before).map((entry) => Math.round(entry.size)), 'the columns stay equal');
+		for (const index of [0, 2, 4]) {
+			const label = captionOf(composed, index), reference = captionOf(before, index);
+			assert.equal(label.fontSize, reference.fontSize, `${index}: the caption keeps its size`);
+			assert.deepEqual(label.fit.lines, reference.fit.lines, `${index}: and its lines`);
+			assert.deepEqual(item(composed, `slides.0.blocks.${index}.image`).box, item(before, `slides.0.blocks.${index}.image`).box, `${index}: the picture stays where it was`);
+		}
+	});
+	test('a grid of 300 px pictures with no caption still narrows to 300', () => {
+		const picture = (alt) => ({ image: { src: wide, alt }, aspectRatio: 1.5, size: { widthPx: 300 } });
+		const composed = compose({ title: 'Harbor', composition: { mode: 'grid', columns: 2 }, blocks: [picture('The north quay'), tide, picture('The boat shed'), { text: 'The shed holds four boats.' }] });
+		near(columnsOf(composed)[0].size, 300, 'the picture column');
+		near(item(composed, 'slides.0.blocks.0.image').box.width, 300, 'the picture');
 	});
 	test("a layout record's own regions and a slide's named grid cells keep their cells (0.38)", () => {
 		const picture = { image: { src: png, alt: 'The north quay at low water' }, size: { widthPx: 300 } };
