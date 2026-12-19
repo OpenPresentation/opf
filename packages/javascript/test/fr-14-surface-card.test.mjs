@@ -72,6 +72,53 @@ describe('the word and the object draw one card', () => {
   });
 });
 
+describe('what the review found (FR-14 round 3)', () => {
+  const first = 'Parcels are scanned and routed overnight to the right depot.', second = 'A driver collects the order within two hours of the call.';
+
+  test('a container group in a deck with cards is one card, and its blocks stack (M4, D1, D3)', () => {
+    const container = (surface) => ({ ...(surface !== undefined ? { surface } : {}), composition: { mode: 'row' }, blocks: [{ text: first }, { text: second }] });
+    for (const surface of [undefined, 'card']) {
+      const result = composeSlide(slide([container(surface), { text: 'A closing line.' }], { surface: 'card' }, 'column'));
+      assert.equal(cards(result).length, 2, `${JSON.stringify(surface)}: the container is one card, the closing line the other: ${cards(result)}`);
+    }
+    // A group that writes no arrangement stacks its blocks on its card, whatever the text, so the cards of a slide hold their contents alike.
+    const long = 'Body copy of the group that runs a little longer than one line of its card.';
+    const columns = (surface) => composeSlide({ title: 'T', design: { surface: 'card' }, layout: 'three-column', blocks: [['first', 'Plan', long], ['second', 'Run', 'Scan.'], ['third', 'Review', long]].map(([region, head, body]) => ({ region, ...(surface !== undefined ? { surface } : {}), blocks: [{ text: head }, { text: body }] })) });
+    for (const surface of [undefined, 'card']) {
+      const texts = columns(surface).items.filter((item) => item.field === 'text');
+      assert.equal(texts.length, 6);
+      for (const index of [0, 1, 2]) assert.ok(texts[2 * index + 1].box.y >= texts[2 * index].box.y + texts[2 * index].box.height - 1, `${JSON.stringify(surface)}: card ${index} stacks its two texts`);
+    }
+  });
+
+  test('a surface of any kind beside a paragraph is the lone block (M1, M4)', () => {
+    const lead = 'The north depot closed in March, so every parcel for the coast now starts forty kilometers farther inland.';
+    for (const surface of [{ fill: 'light2' }, { variant: 'accent1' }]) {
+      const result = composeSlide(slide([{ text: lead }, { surface, text: 'Coast deliveries take a day longer.' }]));
+      const [box] = result.blockSurfaces.map((entry) => entry.box);
+      assert.ok(box.height < 0.7 * 515, `${JSON.stringify(surface)}: the surface hugs the note: ${round(box)}`);
+    }
+  });
+
+  test('the same two blocks inside a group are not lone (M4)', () => {
+    const lead = 'The north depot closed in March, so every parcel for the coast now starts forty kilometers farther inland.';
+    const result = composeSlide(slide([{ composition: { mode: 'row' }, blocks: [{ text: lead }, { surface: 'card', text: 'Coast deliveries take a day longer.' }] }]));
+    const [box] = result.blockSurfaces.map((entry) => entry.box);
+    assert.ok(box.height > 0.8 * 515, `full height inside a group: ${round(box)}`);
+  });
+
+  test('a keyed block beside an unkeyed one in a deck with cards lines up as it did before (M2, M4)', () => {
+    // These boxes and sizes are those of the base (codex/fr-14-card-style), where the word drew the design's card.
+    for (const surface of ['card', { preset: 'card' }]) {
+      const result = composeSlide(slide([{ surface, text: first }, { text: second }], { surface: 'card' }));
+      const texts = result.items.filter((item) => item.field === 'text');
+      assert.deepEqual(texts.map((item) => round(item.box)), ['100,278,486,254', '676,314,522,182'], JSON.stringify(surface));
+      assert.deepEqual(texts.map((item) => item.text.fontSize), [49, 49]);
+      assert.deepEqual(texts.map((item) => round(item.frameBox)), ['58,147,570,515', '652,147,570,515']);
+    }
+  });
+});
+
 describe('a variant colors its card', () => {
   const SCHEME = { dark1: '#1A1A1A', light1: '#FFFFFF', dark2: '#2E3440', light2: '#EEF1F5', accent1: '#1F5FA8', accent2: '#C2410C', accent3: '#15803D', accent4: '#7C3AED', accent5: '#0E7490', accent6: '#B45309', hyperlink: '#1F5FA8', followedHyperlink: '#7C3AED' };
   const roles = resolveColorRoles(SCHEME);

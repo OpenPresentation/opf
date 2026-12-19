@@ -9300,8 +9300,6 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     cardCell?: boolean;
     /** FR-14: `surface: none`: no surface here, so the block (or every block of the group) takes no card, whatever the design draws. */
     bare?: boolean;
-    /** FR-14: `surface: card`: the block or group is drawn on a card even where its region draws none (a region of `surface: none`). */
-    cardSurface?: boolean;
     /** LH-50: the label drawn as this paragraph's eyebrow (LH-152: or this list's or group's). */
     eyebrow?: { path: string; value: unknown };
     /** FR-15: the block's own anchor, its place in its cell (a shape block's too, like a picture's; its text goes by verticalAlign). */
@@ -9343,9 +9341,12 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // RR-54: a dataset-backed chart or table is composed from its inline copy (options.presentation holds the datasets).
     // FR-06: a metric linked to data (or with a number format or a direction that is good) is composed as the 0.36 form of what it draws.
     const metricResolved = host.metric !== undefined ? resolveMetric(host.metric, options.presentation, {...numberLanguage(options)}) : undefined;
+    // FR-14 review M2: in a deck that draws cards the bare card (the word, or { preset: "card" } alone) of a leaf is the card the design draws
+    // for it, so it is placed as the design's card is (a keyed block beside an unkeyed one lines up), and stays out of the automatic rules.
+    const plainCard = hasCards && cardStyle?.variant === undefined && !isShapeBlock(host) && leafFields(host).every(field => field !== 'image') && (host.surface === 'card' || (host.surface !== null && typeof host.surface === 'object' && !Array.isArray(host.surface) && Object.keys(host.surface).length === 1 && (host.surface as Record<string, unknown>).preset === 'card'));
     const fieldValue = (field: string): unknown => field === 'table' ? inlineTableData(host[field], options.presentation) : field === 'chart' ? inlineChartData(host[field], options.presentation) : field === 'metric' && metricResolved ? metricResolved.metric : host[field];
     return leafFields(host).map(field => ({ field, type: host.type ?? kind(field), value: fieldValue(field), path: `${basePath}.${field}`, ...(field === 'metric' && metricResolved?.record ? { metricRecord: metricResolved.record } : {}), ...(field === 'metric' && metricResolved && metricGaugeInput(host.metric, metricResolved, numberLanguage(options).language) ? { metricGauge: metricGaugeInput(host.metric, metricResolved, numberLanguage(options).language)! } : {}), payload: field === 'image' ? imagePayload(host) : { type: host.type ?? kind(field), [field]: fieldValue(field), ...(host.numbering !== undefined && (field === 'items' || field === 'bullets') ? { numbering: host.numbering } : {}), ...(host.columns !== undefined && (field === 'items' || field === 'bullets') ? { columns: host.columns } : {}), ...(host.align !== undefined && (field === 'text' || field === 'metric' || field === 'quote') ? { align: host.align } : {}) }, ...(groupAlign !== undefined ? { groupAlign } : {}),
-      ...(field === 'image' ? { host, hostPath: basePath } : {}), ...(host.surface === 'emphasis' || basePath === featuredPath ? { emphasis: basePath } : {}), ...(cardCells.has(basePath) ? { cardCell: true } : {}), ...presetSurface(host), ...ownSurface(host, basePath), ...((field === 'text' || field === 'items' || field === 'bullets') && eyebrowOf.has(basePath) ? { eyebrow: eyebrowOf.get(basePath)! } : {}),
+      ...(field === 'image' ? { host, hostPath: basePath } : {}), ...(host.surface === 'emphasis' || basePath === featuredPath ? { emphasis: basePath } : {}), ...(cardCells.has(basePath) || plainCard ? { cardCell: true } : {}), ...presetSurface(host), ...(plainCard ? {} : ownSurface(host, basePath)), ...((field === 'text' || field === 'items' || field === 'bullets') && eyebrowOf.has(basePath) ? { eyebrow: eyebrowOf.get(basePath)! } : {}),
       ...(captioned.length === 1 && captioned[0] === field ? { caption: host.caption, captionPath: `${basePath}.caption` } : {}), ...placeOf(host) }));
   };
   // Valid documents choose exactly one of regions, blocks, or root payloads.
@@ -11030,11 +11031,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // LH-131: a cell of a featured set (not inside another card) is drawn on one plain card, as the featured one is on the surface.
     // FR-14 (owner, 2026-12-19): on a slide that draws cards a group is one card, not a card per block (an authored group; not one of
     // `surface: none`, nor a tier, a person or a group the engine made).
-    const ownCard = !insideEmphasis && !insideEmphasisRegion && !insideCard && (node.cardCell === true || (node.cardSurface === true && (!cards || insideBare))
+    const ownCard = !insideEmphasis && !insideEmphasisRegion && !insideCard && (node.cardCell === true
       || (cards && !!node.children && !node.synthetic && !node.bare && !insideBare && !insideTier && node.emphasis === undefined && !tierGroups.has(node.path)));
     // The block's own path: a leaf's node path names its payload field (`slides.0.blocks.1.text`).
     const ignoredAt = `${node.surface?.path ?? (!node.children && node.field && node.path.endsWith(`.${node.field}`) ? node.path.slice(0, -node.field.length - 1) : node.path)}.surface`;
-    if (insideEmphasisRegion && (node.surface !== undefined || node.cardSurface === true) && !diagnostics.some(entry => entry.code === 'surface-ignored' && entry.path === ignoredAt)) diagnostics.push({ code: 'surface-ignored', path: ignoredAt, message: 'surface is not drawn: the block is in a layout region on the emphasis surface, and nothing on that surface takes a surface of its own.' });
+    if (insideEmphasisRegion && node.surface !== undefined && !diagnostics.some(entry => entry.code === 'surface-ignored' && entry.path === ignoredAt)) diagnostics.push({ code: 'surface-ignored', path: ignoredAt, message: 'surface is not drawn: the block is in a layout region on the emphasis surface, and nothing on that surface takes a surface of its own.' });
     // FR-14: a block or group with a surface of its own is drawn on it, as on a card of its own (nested inside another surface too); the
     // blocks of a group on it take no cards of their own. A block of `surface: none` takes no card, nor do the blocks of such a group
     // (insideBare) unless one has a surface of its own; one of `surface: card` is drawn on a card where its region draws none.
@@ -11047,8 +11048,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // FR-15: a group the deck places, distributes or lines up on shared tracks is arranged as written, not as a person card.
       const tracked = sharedTracks.get(node), written = tracked !== undefined || node.composition?.anchor !== undefined || node.composition?.distribute !== undefined;
       if (person && !insideEmphasis && !written && placePerson(node, person, box, settings, cards, frame)) return;
+      // FR-14 review D3: a group on a card stacks its blocks unless it writes how to arrange them, so the cards of one slide hold their
+      // contents alike (arranged automatically, one card's blocks stood side by side and the next one's stacked).
+      const stacked = (composition: Composition | undefined): Composition | undefined => composition?.mode === undefined && composition?.columns === undefined && !composition?.weights?.length && !tracked ? { ...composition, mode: 'column' } : composition;
       if (authored) {
-        const card = acceptedBox(frame ?? box), own = inheritedSettings(settings, node.orient ? { ...node.composition, mode: pairMode(box) } : node.composition), inner = inset(cellCardPayload(card, node), own);
+        const card = acceptedBox(frame ?? box), own = inheritedSettings(settings, node.orient ? { ...node.composition, mode: pairMode(box) } : stacked(node.composition)), inner = inset(cellCardPayload(card, node), own);
         if (!node.synthetic) groups.push({ path: node.path, box, contentBox: inner, composition: own });
         const chipOfGroup = groupChip(node, inner.width), iconBand = chipOfGroup * (1 + ICON_CHIP_GAP), top = iconBand ? { ...inner, y: inner.y + iconBand, height: Math.max(scale, inner.height - iconBand) } : inner;
         const brow = node.eyebrow ? groupEyebrow(node, inner.width) : undefined, first = items.length;
@@ -11081,7 +11085,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         return;
       }
       if (emphasized) { const accepted = acceptedBox(frame ?? box); surface = { path: node.emphasis!, box: accepted, radius: emphasisRadius(accepted), shape: 'card', source: node.emphasis === featuredPath ? 'featured' : 'authored' }; }
-      const own = inheritedSettings(settings, node.orient ? { ...node.composition, mode: pairMode(box) } : node.composition), inner = inset(emphasized || ownCard ? cellCardPayload(frame ?? box, node) : box, own);
+      const own = inheritedSettings(settings, node.orient ? { ...node.composition, mode: pairMode(box) } : ownCard ? stacked(node.composition) : node.composition), inner = inset(emphasized || ownCard ? cellCardPayload(frame ?? box, node) : box, own);
       if (!node.synthetic) groups.push({ path: node.path, box, contentBox: inner, composition: own });
       // LH-152: a group's eyebrow takes a band at the top of the group; its children are arranged under it, and it is drawn over them
       // at the end (placeEyebrows), at the size its band was reserved for.
@@ -11111,7 +11115,6 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // FR-14: a block with a surface of its own is drawn on it as on a card of its own; one of `surface: card` on a card; one of
     // `surface: none` (or in such a group, or on a region's surface) on none.
     else if (authored) cards = true;
-    else if (node.cardSurface) cards = true;
     else if (node.bare || insideBare) cards = false;
     else if (insideTier) cards = false;
     // LH-131: a block of a featured set's cell shares the cell's card; a lone block cell has its own.
@@ -11149,7 +11152,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       box = sizedIn(node, ownSize, box);
       // FR-14 review Q7: a sized block's own surface (an authored one, or `surface: card`) takes the block's box with the surface's insets
       // around it, not the whole cell, as LH-48's card hugs a lone block. The design's cards keep filling their cells.
-      if (frameBox && (authored || node.cardSurface) && !caption && room === captionArea) {
+      if (frameBox && authored && !caption && room === captionArea) {
         const before = { left: room.x - frameBox.x, top: room.y - frameBox.y, right: frameBox.x + frameBox.width - room.x - room.width, bottom: frameBox.y + frameBox.height - room.y - room.height };
         frameBox = acceptedBox({ x: box.x - before.left, y: box.y - before.top, width: box.width + before.left + before.right, height: box.height + before.top + before.bottom });
       }
@@ -11543,7 +11546,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // LH-131: the emphasis surface's block or group and a featured set's cell are drawn on a card whatever the design's cards.
     // FR-14: so is a block or group with a surface of its own.
     if (node.bare) cards = false;
-    else if (!cards && (cardedNode(node) || node.cardSurface)) cards = true;
+    else if (!cards && cardedNode(node)) cards = true;
     const cellInset = node.children ? cellCardInset(node) : undefined, ownPad = surfacePad(node);
     // FR-14: a surface's authored padding sides replace the default inset's on those sides; a side it leaves out keeps it.
     const side = cellInset !== undefined ? cellInset : cards ? Math.min(cardInsetPx, cellWidth / 4) : 0;
