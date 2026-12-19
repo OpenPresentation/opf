@@ -40,11 +40,11 @@ assert.ok(!xml(1).includes('name="OPF card '), 'no plain card shape is drawn und
 // The slide's radius 0 draws square corners.
 assert.ok(cards(2).every((card) => card.adj === 0), JSON.stringify(cards(2)));
 
-// Without design.card: the plain card shapes, as before.
+// Without design.card: FR-14 (owner, 2026-12-19, surface q1): the word `card` is the card preset's surface, never the old plain card shape.
 const plain = unzipSync(await toPptx({...deck, design: {fontScheme: 'roboto'}}, {fonts}));
 const plainXml = new TextDecoder().decode(plain['ppt/slides/slide1.xml']);
-assert.ok(plainXml.includes(`name="OPF card slides.0.blocks.0.text"`), 'the plain card is the OPF card shape');
-assert.ok(!/name="OPF shape slides\.0\.blocks\.0\.surface"/.test(plainXml));
+assert.ok(/name="OPF shape slides\.0\.blocks\.0\.surface"/.test(plainXml), 'the word card draws the card preset surface');
+assert.ok(!plainXml.includes('name="OPF card slides.0.blocks.0.text"'), 'no plain card shape');
 
 // Import: the card shapes are the cards' drawing, not content.
 const issues = [];
