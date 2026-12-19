@@ -265,8 +265,7 @@
       "id": "list-image-bullets",
       "title": "Picture bullets in rows",
       "design": {
-        "listBullet": "image",
-        "listStyle": "rows"
+        "list": { "bullet": "image", "style": "rows" }
       },
       "items": [
         {
@@ -287,8 +286,7 @@
       "id": "list-no-bullets",
       "title": "A stacked list without bullet marks",
       "design": {
-        "listBullet": "none",
-        "listStyle": "stack"
+        "list": { "bullet": "none", "style": "stack" }
       },
       "items": [
         "Every request gets an owner",
@@ -300,7 +298,7 @@
       "id": "list-character-bullets",
       "title": "Character bullets, the default",
       "design": {
-        "listBullet": "character"
+        "list": { "bullet": "character" }
       },
       "bullets": [
         "One shared backlog",
@@ -393,10 +391,12 @@
       "id": "list-styled-bullets",
       "title": "Small square bullets in the accent, a size larger",
       "design": {
-        "listBullet": {
-          "character": "▪",
-          "color": "accent2",
-          "size": 1.5
+        "list": {
+          "bullet": {
+            "character": "▪",
+            "color": "accent2",
+            "size": 1.5
+          }
         },
         "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" },
         "fontScheme": { "major": "Aptos Display", "minor": "Aptos" }

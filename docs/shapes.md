@@ -242,14 +242,13 @@ An entry with `connector` is a connector line between two blocks or overlay shap
 
 | Key | Meaning |
 | --- | --- |
-| `connector.from`, `connector.to` | The `id` of a block (a payload or a group) or an overlay shape. An id that names nothing on the slide, or names a connector, is `opf/connector-end-missing`, and the connector is not drawn. |
+| `connector.from`, `connector.to` | The `id` of a block (a payload or a group) or an overlay shape, or `{ "id", "site" }` to attach to one connection site of it (the index at that end, instead of the automatic choice; an index the shape does not have is an `opf/schema` error). An id that names nothing on the slide, or names a connector, is `opf/connector-end-missing`, and the connector is not drawn. |
 | `connector.route` | `straight` (default), `elbow` or `curved`. |
-| `connector.fromSite`, `connector.toSite` | The connection site index at each end, instead of the automatic choice. An index the shape does not have is an `opf/schema` error. |
 | `stroke` | The line, with every [stroke](#stroke) property: color, width, dash, compound, sketch and arrowheads (`start` at `from`, `end` at `to`). Default a 2-pixel line in the slide's text color with no arrowheads. |
 | `adjust` | The connector preset's adjust values in OPF units: `adj1` of an elbow or a curve between sites on one axis (`bentConnector3`, `curvedConnector3`), the middle line as a fraction of the frame's width (0.5 halfway; below 0 or above 1 runs past a site). It replaces the automatic middle, so a route drawn in PowerPoint is kept exactly; the sites are still chosen as below. The two-segment routes and a straight line have none. A name the route's preset does not have is `opf/shape-adjust-unknown`. |
 | `alt`, `decorative`, `hidden`, `id` | As on a shape. A connector takes no other key. |
 
-**Connection sites.** Each end attaches to a connection site of its shape: a preset's own sites (`presetGeometry(...).connectionSites`, turned and flipped with the shape; a picture masked by a preset has its mask's) or, for every other block, the four edge midpoints of its box, numbered as DrawingML numbers a rectangle's: 0 top, 1 left, 2 bottom, 3 right. Without `fromSite` and `toSite` core chooses the pair of sites that face each other (opposite directions) whose route leaves each site outward and is shortest; then any route that leaves both outward; then the shortest. An elbow or curve considers only the sites along an axis (directions of 0, 90, 180 or 270 degrees) when the shape has some.
+**Connection sites.** Each end attaches to a connection site of its shape: a preset's own sites (`presetGeometry(...).connectionSites`, turned and flipped with the shape; a picture masked by a preset has its mask's) or, for every other block, the four edge midpoints of its box, numbered as DrawingML numbers a rectangle's: 0 top, 1 left, 2 bottom, 3 right. Without a `site` at either end core chooses the pair of sites that face each other (opposite directions) whose route leaves each site outward and is shortest; then any route that leaves both outward; then the shortest. An elbow or curve considers only the sites along an axis (directions of 0, 90, 180 or 270 degrees) when the shape has some.
 
 **Routes.** Core routes each connector once, as PowerPoint's own connector presets, and both engines draw that route: the preview strokes the preset's path evaluated in the connector's frame, and the PPTX writes the same preset in the same frame, so PowerPoint draws the same line.
 
@@ -287,7 +286,7 @@ The native name says what a shape was: `OPF shape slides.N.blocks.I.shape` is a 
 
 - the block ids and the content structure (as for every block);
 - an overlay entry's `id` (a connector names its ends by it) and its `at` anchor against a block (the native shape holds only the frame composition gave it);
-- which of a connector's `fromSite` and `toSite` the author wrote (the pair that faces each other is chosen when neither is).
+- which ends of a connector name a `site` (`{ id, site }`) as the author wrote it (the pair that faces each other is chosen when neither is).
 
 A slide edited in PowerPoint keeps what PowerPoint now shows: fractions for an overlay shape, and the sites it names. A value the theme style gives (an explicit `fill: "accent1"` on the default style) comes back absent, since the export writes it out and PowerPoint cannot tell it from a choice; the shape draws the same. Likewise a rotation of -20 comes back as 340, and a custom `path` comes back as path data in the 0 to 1 box (the outline is the same).
 
@@ -379,7 +378,7 @@ The `pyramid`, `matrix`, `cycle`, `chevrons` and `vertical-process` layouts and 
 | `opf/shape-anchor-missing` | An overlay's block, chart point or series does not resolve, or its native plot is unqualified; the shape is not drawn. |
 | `opf/shape-off-slide` | An overlay shape (or an image callout) lies wholly outside the slide, so nothing of it is drawn: usually a percent or a pixel written where a fraction belongs. A warning; a shape that straddles an edge, a hidden one, and a rotated one whose circumscribed circle reaches the slide are not reported. |
 | `opf/connector-end-missing` | A connector's `from` or `to` names no block or overlay shape on the slide (or names a connector); the connector is not drawn. |
-| `opf/schema` | An overlay shape has both placements or none, or only some of `x`, `y`, `width` and `height`; a connector has a shape-only key; a `fromSite` or `toSite` is an index the shape does not have. |
+| `opf/schema` | An overlay shape has both placements or none, or only some of `x`, `y`, `width` and `height`; a connector has a shape-only key; a connector end's `site` is an index the shape does not have. |
 
 ## Loading in browsers and edge runtimes
 
@@ -539,7 +538,7 @@ OPF names and the DrawingML that PowerPoint reads and writes.
 | Hidden | `hidden: true` | `p:cNvPr hidden` |
 | Click link | `link` | `a:hlinkClick` |
 | Connector | `connector: { from, to, route }` with `stroke`, among slide-level `shapes` | `p:cxnSp`, `a:stCxn`, `a:endCxn` |
-| Connection site | the nearest facing site; `fromSite`/`toSite` to override | `idx` |
+| Connection site | the nearest facing site; `{ id, site }` at an end to override | `idx` |
 | Connector middle | `adjust: { adj1 }` on an elbow or curved connector | `a:avLst` of `bentConnector3`, `curvedConnector3` |
 | Native diagram | a `diagram` block, exported with `diagrams: "shapes"` (the default) | one `p:grpSp` of `p:sp` and `p:cxnSp` |
 

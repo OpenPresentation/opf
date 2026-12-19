@@ -72,11 +72,11 @@ for (const shape of autoshapes.shapes) assert.ok(shape.style === undefined && sh
 {
   const [a, b, c, d, straight, curved, elbow, free, member1, member2] = connectors.shapes;
   assert.deepEqual([a.id, b.id, c.id, d.id], ['box-a', 'box-b', 'oval-c', 'diamond-d']);
-  assert.deepEqual(straight.connector, { from: 'box-a', to: 'box-b', fromSite: 3, toSite: 1 });
+  assert.deepEqual(straight.connector, { from: { id: 'box-a', site: 3 }, to: { id: 'box-b', site: 1 } });
   assert.deepEqual(straight.stroke, { color: 'accent1', width: 3, end: { type: 'triangle' } });
   // PowerPoint routed this one as curvedConnector4 (a loop, with adj1 and adj2): beyond OPF's three-segment connector, so it stays a shape that draws as it was.
   assert.deepEqual([curved.shape, curved.adjust, curved.flip], ['curvedConnector4', { adj1: 0.43613, adj2: 2.05061 }, 'vertical']);
-  assert.deepEqual(elbow.connector, { from: 'box-a', to: 'diamond-d', route: 'elbow', fromSite: 2, toSite: 1 });
+  assert.deepEqual(elbow.connector, { from: { id: 'box-a', site: 2 }, to: { id: 'diamond-d', site: 1 }, route: 'elbow' });
   assert.equal(elbow.stroke.dash, 'dash');
   assert.deepEqual([free.shape, free.stroke.end], ['straightConnector1', { type: 'diamond' }]);
   assert.deepEqual([member1.shape, member2.shape, member1.rotate, member2.rotate], ['rect', 'ellipse', 15, 15]);

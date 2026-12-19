@@ -443,7 +443,7 @@ test('the root entry point exports the checker, and the old subpaths are gone', 
 });
 
 test('opf/unresolved-content: composeSlide diagnostics are surfaced', () => {
-	assert.ok(has(deck([{ title: 'T', items: ['a', 'b'] }], { design: { listBullet: 'image' } }), 'unresolved-content'));
+	assert.ok(has(deck([{ title: 'T', items: ['a', 'b'] }], { design: { list: { bullet: 'image' } } }), 'unresolved-content'));
 	assert.ok(!has(deck([{ title: 'T', items: ['a', 'b'] }]), 'unresolved-content'));
 });
 

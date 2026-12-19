@@ -172,13 +172,15 @@
         "source": "def forecast(rows):\n    total = sum(r.value for r in rows)\n    trend = total / len(rows)\n    return round(trend, 1)\n\nprint(forecast(load(\"q3.csv\")))",
         "language": "python",
         "filename": "forecast.py",
-        "highlight": [
-          2,
-          [
-            3,
-            4
+        "highlight": {
+          "lines": [
+            2,
+            [
+              3,
+              4
+            ]
           ]
-        ]
+        }
       }
     },
     {

@@ -730,7 +730,9 @@
           ],
           "design": {
             "surface": "card",
-            "listBullet": "none"
+            "list": {
+              "bullet": "none"
+            }
           },
           "direction": "column",
           "anchor": {
@@ -795,7 +797,9 @@
           ],
           "design": {
             "align": "start",
-            "listStyle": "rows"
+            "list": {
+              "style": "rows"
+            }
           },
           "direction": "row",
           "regions": [
@@ -871,7 +875,9 @@
               "rule": "above"
             },
             "align": "start",
-            "imageFit": "contain",
+            "image": {
+              "fit": "contain"
+            },
             "variant": "brand"
           },
           "direction": "column",

@@ -46,7 +46,7 @@ const surfaceOf = deck => { const design = resolvePresentation(deck).slides[0].d
   assert.ok(cells.length >= 9 && cells.every(rect => rect.stroke === undefined), 'the cell fills carry no outline');
   // an explicit border still wins, on its own edge
   const explicit = structuredClone(table);
-  explicit.rows[0][1] = {value: '68%', style: {borders: {left: {color: '#AA00AA', width: 2}}}};
+  explicit.rows[0][1] = {value: '68%', style: {borders: {start: {color: '#AA00AA', width: 2}}}};
   const styled = toSvg({slides: [{title: 'Table', table: explicit}]}, 1, {trace: true});
   const vertical = tags(styled, 'line').filter(line => line.x1 === line.x2);
   assert.equal(vertical.length, 1);

@@ -63,7 +63,7 @@ export {paragraphDirection,paragraphDirectionAt,physicalAlignment,type PhysicalA
 export {isolateNumbers,numberRanges,numericText} from './number-text.js';
 import {listNumberLabel,listNumbers,sliceNumberedItems,type ListNumber,type NumberingInput,type NumberChip} from './numbering.js';
 export {NUMBERING_STYLES,NUMBERING_SUFFIXES,MAX_NUMBERING_VALUE,MAX_ROMAN_VALUE,MAX_NUMBERING_LEVELS,formatListNumber,listNumberLabel,listNumbers,resolveNumbering,numberingAtLevel,numberingStyleDraws,sliceNumberedItems,type Numbering,type NumberingInput,type NumberingStyleName,type NumberingSuffix,type ResolvedNumbering,type ListNumber} from './numbering.js';
-import {DEFAULT_FURNITURE_DATE_FORMAT,formatFurnitureDate,parseIsoDate,type FurnitureField} from './furniture-fields.js';
+import {DEFAULT_FURNITURE_DATE_FORMAT,formatFurnitureDate,furnitureDateOf,parseIsoDate,type FurnitureField} from './furniture-fields.js';
 import {substituteSlideTokens,usesSlideBuiltin} from './slide-variables.js';
 import {parseLogoName,resolveLogo,resolveOrganizationLogo,type LogoShape,type LogoVariant} from './logos.js';
 export {LOGO_SHAPES,resolveLogo} from './logos.js';
@@ -626,7 +626,7 @@ export interface ComposedItem {
   /** Complete timeline fields, markers and connector accepted by composition. */
   timelineLayout?: TimelineLayout;
   /**
-   * Picture bullet for `items`/`bullets` payloads when the effective `design.listBullet` is `image`
+   * Picture bullet for `items`/`bullets` payloads when the effective `design.list.bullet` is `image`
    * and the deck's icon logo resolves. Every entry marker in `text.listEntries` carries the same value.
    */
   bulletImage?: ListBulletImage;
@@ -1025,7 +1025,7 @@ export interface ComposedHeadingArea {
 }
 /** How a picture fills its frame: cover crops around the focus, contain shows all of it, stretch scales it to the frame. */
 export type ImageFit = 'cover' | 'contain' | 'stretch';
-/** A fit as authored (block `fit`, `design.imageFit`): one of ImageFit, or `auto` (LH-104), which core resolves per frame (autoImageFit). */
+/** A fit as authored (block `fit`, `design.image.fit`): one of ImageFit, or `auto` (LH-104), which core resolves per frame (autoImageFit). */
 export type ImageFitOption = ImageFit | 'auto';
 /** A background also tiles: the picture repeats at its own size from the canvas's top-left corner. */
 export type BackgroundImageFit = ImageFit | 'tile';
@@ -1098,7 +1098,7 @@ export interface ComposedImage {
   region: LayoutBox;
   /** Picture frame inside the region: the band inside the slide padding for an inset placement, then the largest centered box with `aspectRatio` (a circle uses 1). */
   box: LayoutBox;
-  /** The effective fit: the block's own fit, else the effective design.imageFit, else cover, with `auto` resolved for this frame (autoImageFit). */
+  /** The effective fit: the block's own fit, else the effective design.image.fit, else cover, with `auto` resolved for this frame (autoImageFit). */
   fit: ImageFit;
   /** LH-104: present when the fit asked for was `auto`; `fit` is what it resolved to (cover or contain), for example to show "Auto (cover)". */
   autoFit?: true;
@@ -1347,10 +1347,10 @@ export interface MessageSurface {
 }
 export interface ComposeSlideOptions {
   /** Context for inherited furniture, generated organization names, social profiles, logos, layout hints, references and marker numbering. */
-  presentation?: { language?: unknown; design?: { header?: unknown; footer?: unknown; background?: unknown; imageFit?: unknown; logo?: unknown; listBullet?: unknown; title?: unknown; subtitle?: unknown; titleSlide?: unknown; align?: unknown; surface?: unknown; mirror?: unknown }; organization?: unknown; speaker?: unknown; slides?: unknown; catalogs?: unknown; references?: unknown; datasets?: unknown; icons?: unknown; assets?: unknown };
+  presentation?: { language?: unknown; design?: { header?: unknown; footer?: unknown; background?: unknown; image?: unknown; logo?: unknown; list?: unknown; title?: unknown; subtitle?: unknown; titleSlide?: unknown; align?: unknown; surface?: unknown; mirror?: unknown }; organization?: unknown; speaker?: unknown; slides?: unknown; catalogs?: unknown; references?: unknown; datasets?: unknown; icons?: unknown; assets?: unknown };
   /**
    * OPF 0.19: the resolved theme record's `design` (title, subtitle, tag, titleSlide, align, surface,
-   * imageFit, listBullet). OPF 0.38: it ranks below the slide, the layout record and the deck (one cascade per field). `resolveSlideContext` passes it.
+   * image, list). OPF 0.38: it ranks below the slide, the layout record and the deck (one cascade per field). `resolveSlideContext` passes it.
    */
   themeDesign?: unknown;
   /**
@@ -1950,7 +1950,7 @@ export function layoutFurniture(input: unknown, options: ComposeSlideOptions = {
     const slotOf=(index:number)=>furnitureRtl&&index!==1?2-index:index;
     const hasContent=(zone:'start'|'center'|'end')=>{
       const item=record(record(value)[zone]);
-      return item.image!==undefined||(typeof item.text==='string'?item.text.trim()!=='':item.text!==undefined)||item.socials===true||item.date===true||typeof item.date==='string';
+      return item.image!==undefined||(typeof item.text==='string'?item.text.trim()!=='':item.text!==undefined)||item.socials===true||furnitureDateOf(item.date)!==undefined;
     };
     const slots=(['start','center','end'] as const).map((zone,index)=>({slot:slotOf(index),occupied:hasContent(zone)})).sort((a,b)=>a.slot-b.slot);
     const first=slots.findIndex(entry=>entry.occupied);
@@ -2005,17 +2005,20 @@ export function layoutFurniture(input: unknown, options: ComposeSlideOptions = {
         const links:FurnitureSocialLink[]=Object.entries(record(organization.socials)).filter(([,value])=>typeof value==='string'&&value.trim()).map(([platform,value])=>({platform,sourcePath:`${organizationRoot}.socials.${platform}`,...resolveSocialProfile(platform,value as string,'organization')}));
         if(links.length)add('socials',links.map(link=>link.text).join('\n'),true,`${organizationRoot}.socials`,{links});else error(`${path}.socials`,'Generated social profiles need a primary organization with socials.','unresolved-content');
       }
-      if(content.dateFormat!==undefined&&typeof content.dateFormat!=='string')throw new TypeError(`Furniture setting ${path}.dateFormat requires a string.`);
-      if(content.date===true){
+      const dateSetting=furnitureDateOf(content.date);
+      if(dateSetting?.format!==undefined&&typeof dateSetting.format!=='string')throw new TypeError(`Furniture setting ${path}.date.format requires a string.`);
+      const formatPath=`${path}.date${dateSetting?.object?'.format':''}`;
+      if(dateSetting?.current){
         // A current date is a live field: the host supplies today's calendar date.
-        const format=content.dateFormat??DEFAULT_FURNITURE_DATE_FORMAT;
-        if(options.date===undefined)error(`${path}.date`,'A current date needs a host-supplied ISO date option. For fixed content use a literal date, or an ISO date with dateFormat.','unresolved-content');
-        else{const resolved=formatFurnitureDate(options.date,format,languageInEffect(options.presentation,options.slideIndex));if('error' in resolved)error(`${path}.dateFormat`,resolved.error,'unresolved-content');else add('date',resolved.text,true,undefined,{fields:[{type:'date',start:0,end:resolved.text.length,format}]});}
+        const format=(dateSetting.format as string|undefined)??DEFAULT_FURNITURE_DATE_FORMAT;
+        if(options.date===undefined)error(`${path}.date`,'A current date needs a host-supplied ISO date option. For fixed content use a literal date, or an ISO date with a date format.','unresolved-content');
+        else{const resolved=formatFurnitureDate(options.date,format,languageInEffect(options.presentation,options.slideIndex));if('error' in resolved)error(formatPath,resolved.error,'unresolved-content');else add('date',resolved.text,true,undefined,{fields:[{type:'date',start:0,end:resolved.text.length,format}]});}
       }
-      else if(typeof content.date==='string'){
-        // Without dateFormat a date string stays literal, editable source text.
-        if(content.dateFormat===undefined)add('date',content.date);
-        else{const resolved=formatFurnitureDate(content.date,content.dateFormat,languageInEffect(options.presentation,options.slideIndex));if('error' in resolved)error(`${path}.${parseIsoDate(content.date)?'dateFormat':'date'}`,resolved.error,'unresolved-content');else add('date',resolved.text,true,`${path}.date`);}
+      else if(dateSetting){
+        // Without a format a date string stays literal, editable source text.
+        const value=dateSetting.value as string;
+        if(dateSetting.format===undefined)add('date',value);
+        else{const resolved=formatFurnitureDate(value,dateSetting.format as string,languageInEffect(options.presentation,options.slideIndex));if('error' in resolved)error(parseIsoDate(value)?formatPath:`${path}.date${dateSetting.object?'.value':''}`,resolved.error,'unresolved-content');else add('date',resolved.text,true,`${path}.date${dateSetting.object?'.value':''}`);}
       }
       // Text fitted at a box width, with each source line's ink when outlines are provided.
       const fitPart=(part:PendingText,boxWidth:number)=>{
@@ -2111,7 +2114,7 @@ export const CARD_RADIUS = 8;
 /** FR-14: the room on each side of a surface's content, in canvas pixels. */
 export interface SurfaceInsets { top: number; right: number; bottom: number; left: number }
 /**
- * FR-14: a surface's authored `padding` (opf.schema.json BoxPadding: one number for every side, or { top, bottom, start, end }, reference
+ * FR-14: a surface's authored `padding` (opf.schema.json Padding: one number for every side, or { top, bottom, start, end }, reference
  * pixels at a 720-pixel short edge) in canvas pixels, the sides it names only: a side it leaves out keeps the surface's default inset (the
  * card's), which the caller fills in (withSides, sidesBox). `start` is the side a line of the deck's text starts on: the left in a
  * left-to-right deck, the right in a right-to-left one (`rtl`). Undefined when it sets none, so the card's inset applies on every side.
@@ -4774,12 +4777,12 @@ export interface ListEntryLayout {
    * The entry marker: the bullet glyph, or for a numbered list (`numbering`) the formatted number such as `iv.`.
    * A numbered marker also carries `number` and its measured `width`; its `style` is the list style with the weight and
    * slant of the entry's first run, as PowerPoint draws an auto-number in the first run's character formatting.
-   * With `design.listBullet: "none"` (and no numbering), and for the entry of a heading list (`ListFitOptions.heading`), the marker draws nothing: `none` is true, `text` is empty and `indent` is 0;
+   * With `design.list.bullet: "none"` (and no numbering), and for the entry of a heading list (`ListFitOptions.heading`), the marker draws nothing: `none` is true, `text` is empty and `indent` is 0;
    * `x`, `y` and `style` still say where the entry's first baseline and font are.
    */
   marker:{text:string;x:number;y:number;fontSize:number;style:TextStyle;indent:number;number?:ListNumber;width?:number;anchor?:'end';none?:true;
     /**
-     * FR-12: the marker's color, where the author set one (a bullet's `design.listBullet.color`, a level's `numbering.color`) or a number
+     * FR-12: the marker's color, where the author set one (a bullet's `design.list.bullet.color`, a level's `numbering.color`) or a number
      * chip gives its digit one (`numberChip`); absent, the entry's text color. `fontSize` is the bullet's own size (`listBullet.size` em).
      */
     paint?:IconPaint};
@@ -4831,7 +4834,7 @@ export interface ListEntryLayout {
  */
 export const PICTURE_BULLET_SCALE=0.65;
 /**
- * LH-08: a hairline between two rows of a list drawn as ruled rows (`design.listStyle: "rows"`): from `x` across `width`, centered on `y`.
+ * LH-08: a hairline between two rows of a list drawn as ruled rows (`design.list.style: "rows"`): from `x` across `width`, centered on `y`.
  * LH-133: an `accent` rule is the rule over a cell of a grid of questions, LIST_ACCENT_RULE_WIDTH thick in the accent (the tag's color).
  */
 export interface ListRule { x:number; y:number; width:number;
@@ -4878,10 +4881,10 @@ export interface ListFitOptions extends RichTextOptions {
   numbering?:NumberingInput;
   /** LH-106: the language whose numbering system the numbers and badges are drawn in (composeSlide: the slide's, else the deck's). */
   language?:string;
-  /** Picture bullet for every entry (effective `design.listBullet: "image"` with a resolved icon logo). */
+  /** Picture bullet for every entry (effective `design.list.bullet: "image"` with a resolved icon logo). */
   bulletImage?:ListBulletImage;
   /**
-   * `'none'` (effective `design.listBullet: "none"`): no marker and no hanging indent, so each entry starts at the left edge of
+   * `'none'` (effective `design.list.bullet: "none"`): no marker and no hanging indent, so each entry starts at the left edge of
    * the list box and the marker of every entry is `{ none: true, text: '', indent: 0 }`. Nested levels still step in by 1.1 em.
    * A numbered list ignores it and keeps its numbers.
    */
@@ -4916,7 +4919,7 @@ export interface ListFitOptions extends RichTextOptions {
    */
   labelScale?:number;
   /**
-   * LH-08: ruled rows (effective `design.listStyle: "rows"`): each first-level entry is a row, a hairline between two rows (`ListFit.rules`)
+   * LH-08: ruled rows (effective `design.list.style: "rows"`): each first-level entry is a row, a hairline between two rows (`ListFit.rules`)
    * and LIST_ROWS_GAP em between them; no bullet (numbers stay). When every entry has a description and sits at the first level, the labels
    * are bold and, when the widest fits LIST_ROWS_LABEL_SHARE of the width on one line, sit in a column beside their descriptions (one em
    * apart, the first baselines aligned); otherwise each description sits under its label, as in a stacked list. Ignored for fewer than 2 entries.
@@ -4945,7 +4948,7 @@ export interface ListFitOptions extends RichTextOptions {
    */
   chipSizes?:readonly (number|undefined)[];
   /**
-   * FR-12: the object form of `design.listBullet`: the bullet `character` of every level (else LIST_MARKERS by level), its `size` in em of
+   * FR-12: the object form of `design.list.bullet`: the bullet `character` of every level (else LIST_MARKERS by level), its `size` in em of
    * the entry's size (the hanging indent widens to hold it) and its `color` (a ColorRef, painted by `paint`).
    */
   bulletStyle?:{character?:string;size?:number;color?:unknown};
@@ -5442,7 +5445,7 @@ export function layoutTable(value: unknown, box: LayoutBox, options: TableLayout
   if (![box.x,box.y,box.width,box.height,scale,minimum].every(Number.isFinite) || box.width <= 0 || box.height <= 0 || scale <= 0 || minimum <= 0) throw new RangeError('Table dimensions, scale and font sizes must be finite and positive.');
   // RR-54: dataset tables are laid out from their inline copy, and a body cell measures its formatted number text.
   const inline = inlineTableData(value, options.presentation);
-  const grid = tableGrid(inline,options.path ?? 'table');
+  const grid = tableGrid(inline,options.path ?? 'table',options.direction==='rtl');
   if(grid.issues.length) throw new RangeError(`${grid.issues[0]!.path}: ${grid.issues[0]!.message}`);
   const formats = resolveTableData(inline).formats;
   for (const row of grid.rows) for (const cell of row) {
@@ -8055,7 +8058,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       : heading ? headingTypography(hints[heading], letterSpacingDropped(annotationText(slide[heading]))) : typographyOf(path);
     return resolveTextStyle(look ? withTypography(style, look) : style, options.textMeasurement);
   };
-  // FR-12: design.listBullet as a type (its string form, or the object form's `type`) and, for the object form, its character, size and color.
+  // FR-12: design.list.bullet as a type (its string form, or the object form's `type`) and, for the object form, its character, size and color.
   const bulletStyle = listBulletStyle(hints.listBullet);
   const listBullet = bulletStyle ? { value: bulletStyle.type, path: hints.paths.listBullet! } : undefined;
   const noListBullet = listBullet?.value === 'none';
@@ -8066,7 +8069,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     paint: (reference: unknown) => { const hex = normalizeHexColor(colorOf(reference)); return hex ? { hex, role: 'ref' as const, ref: reference } : undefined; },
     numberChipColors: (chip: NumberChip) => groundChipColors(iconRoles, iconRoles.background, { ...(chip.fill !== undefined ? { fill: chip.fill } : {}), ...(chip.color !== undefined ? { color: chip.color } : {}) }, colorOf),
   });
-  // LH-08: ruled rows. `design.listStyle: "rows"` draws every list of the slide as ruled rows, `"stack"` none; without it a list of two or
+  // LH-08: ruled rows. `design.list.style: "rows"` draws every list of the slide as ruled rows, `"stack"` none; without it a list of two or
   // more first-level entries that each pair a short label (isLabelText) with a description is drawn as rows (the guarded rule `list-rows`),
   // as Claude Design rules such a list, and the guard keeps it only where no block reads smaller.
   // LH-133: a list of two or more questions (questionText) that each have an answer is drawn as rows too (the guarded rule `pair-rows`),
@@ -8543,7 +8546,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const drawnLoneLists = new Set<string>();
   // DD-45 with LH-137: whether check tiles may draw this list: the one predicate checkTiles and the lone list's growth (tileGrowth) share. It
   // holds when the slide is set apart on a dark surface of its own (its `design` sets a variant or background, and the
-  // slide is dark; a deck that is dark throughout draws its lists as lists), the list has no marker of the design's own (`listBullet`), no
+  // slide is dark; a deck that is dark throughout draws its lists as lists), the list has no marker of the design's own (`list.bullet`), no
   // layout master and no surface, is a `bullets` or `items` list without numbering, a badge list, a step process or icons, and holds CHECK_TILE_MIN
   // to CHECK_TILE_MAX entries of one level without descriptions, each at most CHECK_TILE_MAX_CHARACTERS. It returns the entries, or undefined.
   // Whether the rule `check-tiles` is on is checkTiles' own question: the lone list's growth asks it whether or not the rule is on, as it does
@@ -11274,7 +11277,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       cell = { ...cell, x: cell.x + offset, width };
     }
     const frameAspect = size && sizesBothSides(size) && cell.height > 0 ? cell.width / cell.height : undefined;
-    const shape = composeShape(host, roundBox(cell), { scale, anchorY: anchor === 'bottom' ? 'bottom' : anchor === 'top' ? 'top' : 'middle', ...(frameAspect ? { aspect: frameAspect } : {}) });
+    const shape = composeShape(host, roundBox(cell), { scale, rtl, anchorY: anchor === 'bottom' ? 'bottom' : anchor === 'top' ? 'top' : 'middle', ...(frameAspect ? { aspect: frameAspect } : {}) });
     const shapeIcon = shapeIconOf(host, shape, hostPath, settings.minFontSizePx, diagnostics);
     const alignment = shapeTextAlignment(host), text = fitShapeText(shape, host.text, textPath, settings.minFontSizePx, diagnostics, Infinity, alignment);
     shapeTexts.set(node.path, { value: host.text, textPath, alignment });
@@ -14800,7 +14803,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // `tiles`: chips and badges whose `check` is the mark), so both engines draw it with native shapes.
   const checkTiles = (): ComposedSteps | undefined => {
     // checkTileList: the slide is set apart on a dark surface of its own, the list is one check tiles may draw. A design's own list marker
-    // (`listBullet`) is the author's choice of what marks an entry: such a list keeps it.
+    // (`list.bullet`) is the author's choice of what marks an entry: such a list keeps it.
     if (!ruleOn('check-tiles')) return undefined;
     const body = items.filter(item => !headings.has(item.field));
     const item = body.length === 1 ? body[0]! : undefined;
@@ -15298,7 +15301,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const cardGrids = tiles ? undefined : iconCards() ?? groupCards() ?? textTiles() ?? placedTiles();
   if (cardGrids) steps.push(cardGrids);
   if (listBullet?.value === 'image' && !bulletImage && items.some(item => (item.field === 'items' || item.field === 'bullets') && item.payload.numbering === undefined)) {
-    diagnostics.push({ code: 'unresolved-content', path: listBullet.path, message: 'Picture bullets (listBullet: image) need an organization logo (the primary organization, or the one design.logo names); the marker glyph is drawn instead.' });
+    diagnostics.push({ code: 'unresolved-content', path: listBullet.path, message: 'Picture bullets (list.bullet: image) need an organization logo (the primary organization, or the one design.logo names); the marker glyph is drawn instead.' });
   }
 
   // LH-50: each eyebrow over its paragraph's final box (passes above may have centered, shared or moved it), in the band the paragraph left

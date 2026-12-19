@@ -95,7 +95,7 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
   ),
   "opf/unresolved-content": ex(
     "Supply what the message asks for (for example the organization logo a picture bullet needs), or remove the setting that cannot be honored.",
-    { design: { listBullet: "image" }, slides: [{ title: "Steps", items: ["One", "Two"] }] },
+    { design: { list: { bullet: "image" } }, slides: [{ title: "Steps", items: ["One", "Two"] }] },
     { slides: [{ title: "Steps", items: ["One", "Two"] }] },
   ),
   "opf/layout-failed": ex(

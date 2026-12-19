@@ -9,7 +9,7 @@ const svg = (document, options = {}, index = 0) => toSvg(document, index + 1, { 
 const source = ['const a = 1;', 'const b = 2;', 'const c = a + b;', '', 'console.log(c);', 'return c;'].join('\n');
 // LH-79: the default deck is the dark2 variant, whose code panel is a step below the slide (core's codePanel neutral).
 const PANEL = resolveColorRoles(ENGINE_DEFAULT_COLOR_SCHEME, {variant: 'dark2'}).neutrals.codePanel.hex;
-const codeDeck = highlight => ({design: {fontScheme: 'roboto'}, slides: [{title: 'Highlight', code: {source, language: 'ts', ...(highlight ? {highlight} : {})}}]});
+const codeDeck = highlight => ({design: {fontScheme: 'roboto'}, slides: [{title: 'Highlight', code: {source, language: 'ts', ...(highlight ? {highlight: {lines: highlight}} : {})}}]});
 
 // --- presets -------------------------------------------------------------------------------------------------------------
 for (const [preset, width, height] of [['1:1', 720, 720], ['4:5', 720, 900], ['9:16', 720, 1280]]) {
@@ -49,7 +49,7 @@ for (const [preset, width, height] of [['1:1', 720, 720], ['4:5', 720, 900], ['9
   assert.notDeepEqual(paintsOf(2), paintsOf(1), 'a marked line is not painted like an unmarked one');
   assert.ok(colors.band);
   // Language-less code is dimmed and lit too.
-  const plainLanguage = svg({slides: [{code: {source: 'a\nb\nc', highlight: [2]}}]});
+  const plainLanguage = svg({slides: [{code: {source: 'a\nb\nc', highlight: { lines: [2] }}}]});
   assert.equal(plainLanguage.match(/data-opf-code-highlight/g).length, 1);
   // Out of range marks nothing and draws nothing extra.
   assert.equal(svg(codeDeck([40])).includes('data-opf-code-highlight'), false);

@@ -22,7 +22,7 @@ const deck = (theme, variant) => ({
 	name: "Harbor Lights Guild",
 	language: "en-US",
 	design: { theme },
-	slides: [{ layout: "list", title: "Three changes made the festival work", design: { variant, listStyle: "rows" }, blocks: [{ items: rows }] }],
+	slides: [{ layout: "list", title: "Three changes made the festival work", design: { variant, list: { style: "rows" } }, blocks: [{ items: rows }] }],
 });
 const themes = { studio: swapped, night: "dark1", gazette: swapped };
 

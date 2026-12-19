@@ -861,7 +861,7 @@ function dataIssues(value: unknown, asOf?: string): { errors: ValidationIssue[];
   return out;
 }
 
-const cellBorderEdges = ["top", "right", "bottom", "left"] as const;
+const cellBorderEdges = ["top", "bottom", "start", "end"] as const;
 
 // Mirrors the id shape shared by ColorRef's 'var:<id>' form and the property
 // names of the variables map: the one id an author could actually declare.
@@ -1121,10 +1121,10 @@ function presentationReferenceWarnings(value: unknown, catalogs: readonly Catalo
     // code.highlight: an entry past the last line, or a range written end before start, marks nothing.
     const highlightWarnings = (payload: Record<string, unknown>, path: string): void => {
       const code = payload.code;
-      if (!isRecord(code) || !Array.isArray(code.highlight) || typeof code.source !== "string") return;
-      for (const finding of codeHighlightLines(code.highlight, code.source).issues) {
+      if (!isRecord(code) || !isRecord(code.highlight) || !Array.isArray(code.highlight.lines) || typeof code.source !== "string") return;
+      for (const finding of codeHighlightLines(code.highlight.lines, code.source).issues) {
         if (finding.code === "code-highlight-invalid") continue;
-        issues.push(semanticIssue(pathFor(pathFor(pathFor(path, "code"), "highlight"), String(finding.index)), finding.message, { code: finding.code }));
+        issues.push(semanticIssue(pathFor(pathFor(pathFor(pathFor(path, "code"), "highlight"), "lines"), String(finding.index)), finding.message, { code: finding.code }));
       }
     };
     highlightWarnings(slide, slidePath);

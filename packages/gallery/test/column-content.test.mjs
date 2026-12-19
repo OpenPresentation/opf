@@ -42,7 +42,7 @@ for (const [id, names] of Object.entries(COLUMNS)) {
   }
 
   test(`${id}: a picture is shown whole by default, and an explicit fit wins`, () => {
-    assert.equal(record.design.imageFit, 'contain');
+    assert.equal(record.design.image?.fit, 'contain');
     const image = (extra) => ({ image: picture(0), ...extra });
     const composed = composeSlide({ title: 'Pictures', blocks: [image(), image({ fit: 'cover' }), ...(names.length > 2 ? [image({ fit: 'stretch' })] : [])] }, { layout: record });
     const fits = composed.items.filter((item) => item.field === 'image').map((item) => item.image.fit);

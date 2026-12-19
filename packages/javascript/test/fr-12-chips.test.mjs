@@ -128,7 +128,7 @@ test('A3: an icon look resolves field by field: entry, list, group, slide, layou
 });
 
 test('listBullet object resolves field by field down to the first level that writes a type', () => {
-  const deck = { ...deckOf({ title: 'Merged', design: { listBullet: { color: 'accent2' } }, items: ['Plan', 'Write'] }, { title: 'Typed', design: { listBullet: 'character' }, items: ['Plan', 'Write'] }), design: { listBullet: { character: '▪', size: 1.5 } } };
+  const deck = { ...deckOf({ title: 'Merged', design: { list: { bullet: { color: 'accent2' } } }, items: ['Plan', 'Write'] }, { title: 'Typed', design: { list: { bullet: 'character' } }, items: ['Plan', 'Write'] }), design: { list: { bullet: { character: '▪', size: 1.5 } } } };
   for (const entry of listOf(compose(deck, 0)).text.listEntries) {
     assert.equal(entry.marker.text, '▪', 'the deck\'s character');
     assert.equal(entry.marker.paint.ref, 'accent2', 'the slide\'s color');
@@ -234,7 +234,7 @@ test('icon on a shape with centered text: glyph, gap and text are centered as on
 });
 
 test('listBullet object: the character, color and size of every bullet; the hanging indent holds it', () => {
-  const styled = listOf(compose(deckOf({ title: 'Bullets', design: { listBullet: { character: '▪', color: 'accent2', size: 1.5 } }, items: ['Plan', 'Write'] })));
+  const styled = listOf(compose(deckOf({ title: 'Bullets', design: { list: { bullet: { character: '▪', color: 'accent2', size: 1.5 } } }, items: ['Plan', 'Write'] })));
   const plain = listOf(compose(deckOf({ title: 'Bullets', items: ['Plan', 'Write'] })));
   for (const entry of styled.text.listEntries) {
     assert.equal(entry.marker.text, '▪');
@@ -306,7 +306,7 @@ test('numbering in a region that draws its own step badges: chip and color are n
 });
 
 test('validation: the new keys are valid; every level none, an unknown chip key, a two-character bullet and a chip or color without an icon are not', () => {
-  const valid = validate(deckOf({ title: 'All', design: { icon: { size: 48, chip: { shape: 'hexagon' } }, listBullet: { character: '→', color: 'accent1' } },
+  const valid = validate(deckOf({ title: 'All', design: { icon: { size: 48, chip: { shape: 'hexagon' } }, list: { bullet: { character: '→', color: 'accent1' } } },
     items: ['One', { text: 'Two', level: 1, icon: { name: 'brand:star', chip: 'none' } }], numbering: ['arabic', 'none'],
     shapes: [{ shape: 'ellipse', icon: { name: 'brand:star', color: 'accent1' }, x: .8, y: .1, width: .1, height: .1 }] }));
   assert.equal(valid.counts.error, 0, JSON.stringify(valid.findings.filter(finding => finding.severity === 'error')));
@@ -316,7 +316,7 @@ test('validation: the new keys are valid; every level none, an unknown chip key,
     { title: 'x', design: { chip: { shape: 'ellipse' } }, items: ['a'] },
     { title: 'x', design: { icon: { name: 'brand:star' } }, items: ['a'] },
     { title: 'x', design: { icon: { chip: { size: 48 } } }, items: ['a'] },
-    { title: 'x', design: { listBullet: { character: 'ab' } }, items: ['a'] },
+    { title: 'x', design: { list: { bullet: { character: 'ab' } } }, items: ['a'] },
     { title: 'x', items: [{ text: 'a', chip: { shape: 'ellipse' } }] },
     { title: 'x', items: [{ text: 'a', icon: 'brand:star', chip: { shape: 'ellipse' } }] },
     { title: 'x', items: [{ text: 'a', icon: { chip: { shape: 'ellipse' } } }] },

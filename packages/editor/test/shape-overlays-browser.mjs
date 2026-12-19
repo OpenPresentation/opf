@@ -318,7 +318,7 @@ try {
   assert.equal(await selection.locator('.opf-shape-controls [data-role="shape-fill-group"]').isVisible(), false, 'a connector has no fill');
   await step('the connector\'s route', async () => { await field('Connector route').selectOption('curved'); }, current => current.slides[0].shapes.find(entry => entry.connector).connector.route === 'curved');
   await step('the connector end (a shape with no id gets one)', async () => { await field('Connector end').selectOption({ label: 'chevron (no id yet)' }); }, current => { const c = current.slides[0].shapes.find(entry => entry.connector).connector; return c.from === 'left' && c.to === 'chevron' && current.slides[0].shapes.find(entry => entry.shape === 'chevron').id === 'chevron'; });
-  await step('a connection site', async () => { await setNumber('Start site', 1); }, current => current.slides[0].shapes.find(entry => entry.connector).connector.fromSite === 1);
+  await step('a connection site', async () => { await setNumber('Start site', 1); }, current => current.slides[0].shapes.find(entry => entry.connector).connector.from?.site === 1);
   await step('the connector\'s line and arrowheads', async () => { await field('Line').selectOption('custom'); await setNumber('Line width', 4); await field('Start arrowhead').selectOption('oval'); }, current => { const s = current.slides[0].shapes.find(entry => entry.connector).stroke; return s.width === 4 && s.start?.type === 'oval' && s.end?.type === 'triangle'; });
   await step('Send to back moves the connector in the array', async () => {
     await page.evaluate(() => globalThis.host.session.applyPatch([{ op: 'add', path: '/slides/0/shapes/-', value: { shape: 'ellipse', x: 0.7, y: 0.1, width: 0.1, height: 0.1 } }]));

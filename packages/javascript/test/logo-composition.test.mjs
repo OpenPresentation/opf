@@ -91,16 +91,16 @@ test('content slides never get an automatic logo', () => {
 
 test('listBullet image attaches the icon logo as a picture bullet without moving the markers', () => {
   const slide = {title: 'List', items: ['One', {text: 'Two', level: 1, description: 'More'}, 'Three']};
-  const presentation = withLogo({full: asset('default'), icon: {onLight: asset('icon'), onDark: asset('iconLight')}}, {design: {listBullet: 'image'}});
-  const partner = {organization: [{id: 'acme', name: 'Acme', logo: asset('acme')}, {id: 'beta', name: 'Beta', logo: {icon: asset('beta-icon')}}], design: {listBullet: 'image'}};
+  const presentation = withLogo({full: asset('default'), icon: {onLight: asset('icon'), onDark: asset('iconLight')}}, {design: {list: { bullet: 'image' }}});
+  const partner = {organization: [{id: 'acme', name: 'Acme', logo: asset('acme')}, {id: 'beta', name: 'Beta', logo: {icon: asset('beta-icon')}}], design: {list: { bullet: 'image' }}};
   const plain = composeSlide(slide, {});
   for (const [options, expectedPath, expectedSource] of [
     [{presentation}, 'organization.logo.icon.onLight', asset('icon')],
     [{presentation, darkBackground: true}, 'organization.logo.icon.onDark', asset('iconLight')],
-    [{presentation: withLogo(asset('acme'), {design: {listBullet: 'image'}})}, 'organization.logo', asset('acme')],
+    [{presentation: withLogo(asset('acme'), {design: {list: { bullet: 'image' }}})}, 'organization.logo', asset('acme')],
     [{presentation: partner, slideIndex: 5}, 'organization.1.logo.icon', asset('beta-icon')],
   ]) {
-    const source = options.slideIndex === 5 ? {...slide, design: {listBullet: 'image', logo: 'var:organization.beta.logo'}} : slide;
+    const source = options.slideIndex === 5 ? {...slide, design: {list: { bullet: 'image' }, logo: 'var:organization.beta.logo'}} : slide;
     const result = composeSlide(source, options);
     const item = byField(result, 'items');
     assert.deepEqual(item.bulletImage, {source: expectedSource, path: expectedPath});
@@ -115,40 +115,40 @@ test('listBullet image attaches the icon logo as a picture bullet without moving
   const bullets = composeSlide({title: 'List', blocks: [{text: 'a'}, {bullets: ['x', 'y']}]}, {presentation});
   assert.equal(byField(bullets, 'bullets').bulletImage.path, 'organization.logo.icon.onLight');
   assert.equal(byField(bullets, 'text').bulletImage, undefined);
-  assert.equal(byField(composeSlide(slide, {presentation: withLogo(asset('deck'), {design: {listBullet: 'character'}})}), 'items').bulletImage, undefined);
+  assert.equal(byField(composeSlide(slide, {presentation: withLogo(asset('deck'), {design: {list: { bullet: 'character' }}})}), 'items').bulletImage, undefined);
   assert.equal(byField(composeSlide(slide, {presentation: withLogo(asset('deck'))}), 'items').bulletImage, undefined);
-  assert.equal(byField(composeSlide({...slide, design: {listBullet: 'character'}}, {presentation}), 'items').bulletImage, undefined, 'the slide design overrides the deck');
+  assert.equal(byField(composeSlide({...slide, design: {list: { bullet: 'character' }}}, {presentation}), 'items').bulletImage, undefined, 'the slide design overrides the deck');
   assert.equal(byField(plain, 'items').text.listEntries[0].bulletImage, undefined);
 });
 
 test('listBullet image without a logo keeps the glyph and reports unresolved content once per slide', () => {
   const slide = {title: 'List', blocks: [{items: ['One']}, {bullets: ['Two']}]};
-  const deck = composeSlide(slide, {presentation: {design: {listBullet: 'image'}}, slideIndex: 2});
-  assert.deepEqual(deck.diagnostics, [{code: 'unresolved-content', path: 'design.listBullet', message: 'Picture bullets (listBullet: image) need an organization logo (the primary organization, or the one design.logo names); the marker glyph is drawn instead.'}]);
+  const deck = composeSlide(slide, {presentation: {design: {list: { bullet: 'image' }}}, slideIndex: 2});
+  assert.deepEqual(deck.diagnostics, [{code: 'unresolved-content', path: 'design.list.bullet', message: 'Picture bullets (list.bullet: image) need an organization logo (the primary organization, or the one design.logo names); the marker glyph is drawn instead.'}]);
   assert.equal(byField(deck, 'items').bulletImage, undefined);
   assert.equal(byField(deck, 'items').text.listEntries[0].marker.text, '•');
-  const local = composeSlide({...slide, design: {listBullet: 'image'}}, {slideIndex: 2});
-  assert.equal(local.diagnostics[0].path, 'slides.2.design.listBullet');
+  const local = composeSlide({...slide, design: {list: { bullet: 'image' }}}, {slideIndex: 2});
+  assert.equal(local.diagnostics[0].path, 'slides.2.design.list.bullet');
   // A slide without a list is silent; so is a resolvable logo.
-  assert.deepEqual(composeSlide({title: 'Text', text: 'Body'}, {presentation: {design: {listBullet: 'image'}}}).diagnostics, []);
-  assert.deepEqual(composeSlide(slide, {presentation: withLogo(asset('deck'), {design: {listBullet: 'image'}})}).diagnostics, []);
+  assert.deepEqual(composeSlide({title: 'Text', text: 'Body'}, {presentation: {design: {list: { bullet: 'image' }}}}).diagnostics, []);
+  assert.deepEqual(composeSlide(slide, {presentation: withLogo(asset('deck'), {design: {list: { bullet: 'image' }}})}).diagnostics, []);
 });
 
 test('pagination ignores the picture-bullet notice: it neither splits nor rejects a slide for it', () => {
   const short = {title: 'List', items: ['One', 'Two']};
-  const noLogo = {design: {listBullet: 'image'}, slides: [short]};
+  const noLogo = {design: {list: { bullet: 'image' }}, slides: [short]};
   // A fitting slide stays one page although composeSlide reports unresolved-content.
   const single = paginateSlide(short, {presentation: noLogo, slideIndex: 0});
   assert.equal(single.slides.length, 1);
   assert.deepEqual(single.slides[0].items, short.items);
   // An overflowing list still splits, and every page keeps the source design (the notice repeats per page, as a host would see it).
   const long = {title: 'List', items: Array.from({length: 40}, (_, i) => `Item ${i + 1} with enough words to take some horizontal room on the slide`)};
-  const split = paginateSlide(long, {presentation: {design: {listBullet: 'image'}, slides: [long]}, slideIndex: 0, minFontSizePx: 28});
+  const split = paginateSlide(long, {presentation: {design: {list: { bullet: 'image' }}, slides: [long]}, slideIndex: 0, minFontSizePx: 28});
   assert.ok(split.slides.length > 1);
   assert.equal(split.slides.flatMap(page => page.items).length, 40);
   for (const page of split.slides) assert.deepEqual(composeSlide(page, {presentation: noLogo}).diagnostics.map(d => d.code), ['unresolved-content']);
   // With a logo the pages carry picture bullets and no diagnostic.
-  const logoDeck = withLogo(asset('deck'), {design: {listBullet: 'image'}, slides: [long]});
+  const logoDeck = withLogo(asset('deck'), {design: {list: { bullet: 'image' }}, slides: [long]});
   const pages = paginate(logoDeck);
   assert.ok(pages.presentation.slides.length > 1);
   for (const [index, page] of pages.presentation.slides.entries()) {

@@ -40,7 +40,7 @@ test('the lists check tiles refuse grow on dark1 as on light1', () => {
   };
   for (const theme of THEMES) {
     for (const [name, block] of Object.entries(cases)) {
-      const extra = name === 'a listBullet' ? { listBullet: 'character' } : {};
+      const extra = name === 'a listBullet' ? { list: { bullet: 'character' } } : {};
       const light = sizeOn(theme, 'light1', block, extra), dark = sizeOn(theme, 'dark1', block, extra);
       assert.equal(dark, light, `${theme}, ${name}: dark1 ${dark}, light1 ${light}`);
     }

@@ -81,7 +81,7 @@ A pattern is an optional literal prefix, a numeric part of `#`, `0`, `,` and `.`
 
 ### Date formats
 
-Dates are calendar dates, never instants: no clock, no time zone. The pattern uses the same LDML-style tokens as header and footer `dateFormat` (`yyyy`, `yy`, `MMMM`, `MMM`, `MM`, `M`, `dd`, `d`, `EEEE`, `EEE`, quoted literals). The names are those of the language where the date is drawn; see [Dates in other languages](#dates-in-other-languages). `2026-10-01` with `dd MMM yyyy` is `01 Oct 2026` in English.
+Dates are calendar dates, never instants: no clock, no time zone. The pattern uses the same LDML-style tokens as the header and footer date's `format` (`yyyy`, `yy`, `MMMM`, `MMM`, `MM`, `M`, `dd`, `d`, `EEEE`, `EEE`, quoted literals). The names are those of the language where the date is drawn; see [Dates in other languages](#dates-in-other-languages). `2026-10-01` with `dd MMM yyyy` is `01 Oct 2026` in English.
 
 ## Using a variable
 

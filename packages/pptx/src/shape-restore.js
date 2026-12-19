@@ -118,7 +118,7 @@ export function overlayRecord(slide) {
     if (object(entry.connector) && object(entry.adjust) && Object.values(entry.adjust).every(Number.isFinite)) row.adjust = clone(entry.adjust);
     if (object(entry.at) && typeof entry.at.block === 'string' && entry.at.block.length <= MAX_ID) row.at = clone(entry.at);
     // A connector's sites are the pair that face each other unless it names them: which of the two it named (a row for every connector also says its route is the export's own, not PowerPoint's).
-    if (object(entry.connector)) row.sites = [entry.connector.fromSite === undefined ? 0 : 1, entry.connector.toSite === undefined ? 0 : 1];
+    if (object(entry.connector)) row.sites = [object(entry.connector.from) && entry.connector.from.site !== undefined ? 1 : 0, object(entry.connector.to) && entry.connector.to.site !== undefined ? 1 : 0];
     if (Object.keys(row).length) rows.push([index, row]);
   });
   return rows.length && rows.length <= MAX_OVERLAYS ? rows : undefined;
@@ -248,8 +248,7 @@ export function assembleOverlayShapes(imported, contexts, restored, records = []
         const row = connector.index !== undefined ? rows.get(connector.index) : undefined;
         // The route PowerPoint drew is kept as `adjust`; the export's own connector recomputes the same route, so it states none.
         const kept = read.adjust !== undefined && !(connector.index !== undefined && records[index]);
-        entries.push({z: connector.z, entry: {...(connector.id !== undefined ? {id: connector.id} : {}), ...(row?.adjust ? {adjust: row.adjust} : kept ? {adjust: read.adjust} : {}), connector: {from, to, ...(read.route !== 'straight' ? {route: read.route} : {}),
-          ...(row?.sites?.[0] === 0 ? {} : {fromSite: read.from.site}), ...(row?.sites?.[1] === 0 ? {} : {toSite: read.to.site})},
+        entries.push({z: connector.z, entry: {...(connector.id !== undefined ? {id: connector.id} : {}), ...(row?.adjust ? {adjust: row.adjust} : kept ? {adjust: read.adjust} : {}), connector: {from: row?.sites?.[0] === 0 ? from : {id: from, site: read.from.site}, to: row?.sites?.[1] === 0 ? to : {id: to, site: read.to.site}, ...(read.route !== 'straight' ? {route: read.route} : {}),},
           ...(stroke !== undefined ? {stroke} : {}), ...(alt !== undefined ? {alt} : {}), ...(decorative ? {decorative} : {}), ...(hidden ? {hidden} : {})}});
       } else entries.push({z: connector.z, entry: connector.id !== undefined ? {id: connector.id, ...free} : free});
     }

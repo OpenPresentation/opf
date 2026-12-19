@@ -32,7 +32,7 @@ const catalogs = [
 const source = {
   design: {
     fontScheme: 'host-demand',
-    footer: { start: { date: true, dateFormat: 'MMMM d, yyyy' } },
+    footer: { start: { date: { format: 'MMMM d, yyyy' } } },
   },
   slides: [
     {

@@ -11,7 +11,7 @@ const deck = () => ({
   slides: [
     { id: 'list', title: 'Why us', design: { icon: { chip: { shape: 'roundRect' } } }, blocks: [{ items: [{ text: 'Fast', icon: 'lucide:zap' }, 'Safe'], icon: { chip: { fill: 'accent2' } } }] },
     { id: 'steps', title: 'Steps', items: ['Plan', { text: 'Draft', level: 1 }], numbering: [{ suffix: 'none', color: 'accent1', chip: { shape: 'ellipse' } }, 'none'],
-      design: { listBullet: { character: '▪', color: 'accent2', size: 1.5 } },
+      design: { list: { bullet: { character: '▪', color: 'accent2', size: 1.5 } } },
       shapes: [{ shape: 'ellipse', icon: { name: 'lucide:calendar', color: 'accent1' }, x: 0.8, y: 0.1, width: 0.1, height: 0.1 }] },
   ],
 });
@@ -75,7 +75,7 @@ const after = editor.presentation;
 assert.deepEqual(after.slides[0].design.icon, baseline.slides[0].design.icon);
 assert.deepEqual(after.slides[0].blocks[0].icon, baseline.slides[0].blocks[0].icon);
 assert.deepEqual(after.slides[1].numbering, baseline.slides[1].numbering);
-assert.deepEqual(after.slides[1].design.listBullet, baseline.slides[1].design.listBullet);
+assert.deepEqual(after.slides[1].design.list, baseline.slides[1].design.list);
 assert.deepEqual(after.slides[1].shapes[0], baseline.slides[1].shapes[0]);
 checks += 5;
 console.log(`FR-12 editor chips and numbering: ${checks} checks (set, change, remove, refuse and undo a chip; numbering levels; keys survive patches).`);

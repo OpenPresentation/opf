@@ -6,7 +6,9 @@
     "theme": "studio",
     "colorScheme": "cool-horizon",
     "fontScheme": "roboto",
-    "imageFit": "contain"
+    "image": {
+      "fit": "contain"
+    }
   },
   "variables": {
     "client": {

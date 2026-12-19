@@ -147,7 +147,7 @@ try {
     const square = png;
     const p2 = {name: 'Interop P2', narrative: 'problem-solution', audience: 'Executives',
       organization: {id: 'acme', name: 'Acme', role: 'primary', logo: square},
-      design: {fontScheme: {id: 'aptos'}, listBullet: 'image', background: {type: 'solid', color: '#FFFFFF'},
+      design: {fontScheme: {id: 'aptos'}, list: { bullet: 'image' }, background: {type: 'solid', color: '#FFFFFF'},
         header: {end: {image: 'var:organization.logo.icon'}}, footer: {start: {image: 'var:organization.logo.icon'}, center: {text: 'Confidential'}, end: {text: '{{slide.number}}'}}},
       slides: [{tag: 'Eyebrow', title: 'Cover', subtitle: 'Subtitle', layout: 'cover'},
         {title: 'Section', layout: 'section', section: 'Part one'},
@@ -165,7 +165,8 @@ try {
     assertNativeWords(parts, older);
     assert.equal(older.narrative, 'problem-solution'); assert.equal(older.audience, 'Executives');
     assert.deepEqual(older.design.fontScheme, {id: 'aptos'});
-    assert.equal(older.design.listBullet, 'image');
+    // design.list is new in 0.38 (0.37: listBullet), stored under supplement, which the published importer ignores.
+    assert.equal(older.design.list, undefined);
     // The old reader does not restore current logical zones or the authored token.
     // Its ordinary current content must include every displayed footer and cached slide number.
     for (let index = 0; index < 4; index++) {assert.ok(publicSlideText(older, index).includes('Confidential')); assert.deepEqual(nativeSlide(parts, index).fields.filter(field => field.type === 'slidenum').map(field => field.text), [String(index + 1)]);}
@@ -174,7 +175,7 @@ try {
     for (const entry of ['Alpha', 'Beta', 'Gamma']) assert.ok(JSON.stringify(older.slides[2]).includes(entry), `${entry} is kept`);
     const newer = await fromPptx(exported);
     assert.deepEqual(newer.design.fontScheme, {id: 'aptos'});
-    assert.equal(newer.design.listBullet, 'image');
+    assert.equal(newer.design.list?.bullet, 'image');
     assert.equal(newer.organization.logo, square);
     assert.deepEqual(newer.design.footer?.end, {text: '{{slide.number}}'}); assert.deepEqual(newer.design.footer?.center, {text: 'Confidential'});
     if (rich) {

@@ -423,7 +423,7 @@ export function listLineRoles(items, omit = () => {}) {
   const lists = [];
   for (const item of items ?? []) {
     if (!['items', 'bullets'].includes(item?.field) || !Array.isArray(item?.text?.listEntries)) continue;
-    // A list without markers (design.listBullet: none) records its roles too: without a bullet, the first line of an entry is
+    // A list without markers (design.list.bullet: none) records its roles too: without a bullet, the first line of an entry is
     // only known from this record.
     if (!item.text.listEntries.some(entry => entry.description?.richLines?.length || entry.marker?.none)) continue;
     const lines = [];

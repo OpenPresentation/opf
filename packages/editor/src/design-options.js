@@ -19,7 +19,7 @@ export const LOGO_BACKGROUNDS = Object.freeze(["both", "onLight", "onDark"]);
 export const HEADER_FOOTER_ZONES = Object.freeze(["start", "center", "end"]);
 // Flag fields of a header/footer zone: false is stored as "absent" (so is a `date` of false).
 const ZONE_FLAGS = ["socials"];
-export const ZONE_FIELDS = Object.freeze(["text", "image", "date", "dateFormat", "socials"]);
+export const ZONE_FIELDS = Object.freeze(["text", "image", "date", "socials"]);
 // FA-31, RR-71: generated values are `{{ }}` variables inside a zone's `text` and the logo is the zone's `image`. The keys 0.16 and 0.17 had for them are gone; say what to write instead.
 const REMOVED_ZONE_FIELDS = Object.freeze({
   logo: "Use Insert logo (insertZoneLogo): the zone's image is var:organization.logo.icon.",
@@ -28,6 +28,7 @@ const REMOVED_ZONE_FIELDS = Object.freeze({
   section: "Write {{slide.section}} in the text.",
   slideNumber: "Write {{slide.number}} in the text.",
   slideNumberFormat: "Write {{slide.number}} and {{deck.slideCount}} in the text.",
+  dateFormat: "Write date: { format } (a current date) or date: { value, format } (a fixed ISO date).",
 });
 /**
  * The values the "Insert value" menu of a header or footer zone offers, in menu order. `token` is what lands in the zone's `text`.
@@ -43,7 +44,7 @@ export const ZONE_VALUES = Object.freeze(
     { name: "deck.name", label: "Deck name" },
   ].map((entry) => Object.freeze({ ...entry, token: `{{${entry.name}}}` })),
 );
-/** Date tokens a `dateFormat` understands (English names, independent of the host locale). */
+/** Date tokens a date `format` understands (English names, independent of the host locale). */
 export const DATE_FORMAT_TOKENS = Object.freeze(["yyyy", "yy", "MMMM", "MMM", "MM", "M", "dd", "d", "EEEE", "EEE"]);
 const ISO_DATE = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
 
@@ -53,8 +54,11 @@ function checkZoneField(key, value) {
   if (ZONE_FLAGS.includes(key) && typeof value !== "boolean") throw bad(`${key} is true or false.`);
   if (key === "text" && typeof value !== "string") throw bad("Text is a string.");
   if (key === "image" && typeof value !== "string" && !isObject(value)) throw bad("An image is a source, an asset reference or an asset object.");
-  if (key === "date" && typeof value !== "boolean" && typeof value !== "string") throw bad("A date is true (the current date) or a fixed date.");
-  if (key === "dateFormat" && (typeof value !== "string" || !value.trim())) throw bad(`A date format uses tokens such as ${DATE_FORMAT_TOKENS.join(", ")}.`);
+  if (key === "date" && isObject(value)) {
+    if (Object.keys(value).some((name) => name !== "value" && name !== "format")) throw bad("A date object is { format } (the current date) or { value, format } (a fixed date).");
+    if (value.value !== undefined && typeof value.value !== "string") throw bad("A fixed date is a string.");
+    if (value.format !== undefined && (typeof value.format !== "string" || !value.format.trim())) throw bad(`A date format uses tokens such as ${DATE_FORMAT_TOKENS.join(", ")}.`);
+  } else if (key === "date" && typeof value !== "boolean" && typeof value !== "string") throw bad("A date is true (the current date), a fixed date, or { value, format }.");
 }
 
 const ENUMS = Object.freeze({
@@ -63,8 +67,8 @@ const ENUMS = Object.freeze({
   "titleSlide.title.align": ["start", "center", "end"],
   "subtitle.align": ["start", "center", "end"],
   align: ["start", "center", "end"],
-  listBullet: ["character", "image", "none"],
-  imageFit: ["cover", "contain", "stretch", "auto"],
+  "list.bullet": ["character", "image", "none"],
+  "image.fit": ["cover", "contain", "stretch", "auto"],
   surface: ["card", "none"],
 });
 
@@ -90,9 +94,9 @@ export const DESIGN_OPTIONS = Object.freeze([
   { id: "subtitle.align", label: "Subtitle alignment", type: "enum", values: ENUMS["subtitle.align"], scopes: ["deck", "slide"], path: "design.subtitle.align" },
   { id: "subtitle.fontSize", label: "Subtitle size", type: "size", values: TITLE_SIZE_KEYWORDS, max: TITLE_SIZE_MAX, scopes: ["deck", "slide"], path: "design.subtitle.fontSize" },
   { id: "align", label: "Text alignment", type: "enum", values: ENUMS.align, scopes: ["deck", "slide"], path: "design.align" },
-  { id: "listBullet", label: "List bullets", type: "enum", values: ENUMS.listBullet, scopes: ["deck", "slide"], path: "design.listBullet" },
+  { id: "list.bullet", label: "List bullets", type: "enum", values: ENUMS["list.bullet"], scopes: ["deck", "slide"], path: "design.list.bullet" },
   { id: "surface", label: "Content surface", type: "enum", values: ENUMS.surface, scopes: ["deck", "slide"], path: "design.surface" },
-  { id: "imageFit", label: "Image fit", type: "enum", values: ENUMS.imageFit, scopes: ["deck", "slide"], path: "design.imageFit" },
+  { id: "image.fit", label: "Image fit", type: "enum", values: ENUMS["image.fit"], scopes: ["deck", "slide"], path: "design.image.fit" },
   { id: "accentFont", label: "Accent font", type: "font", scopes: ["deck", "slide"], path: "design.fontScheme.accent" },
   { id: "logo", label: "Logo", type: "logo", scopes: ["deck", "slide"], path: "design.logo" },
   { id: "watermark", label: "Watermark", type: "watermark", scopes: ["deck", "slide"], path: "design.watermark" },
@@ -231,8 +235,8 @@ export function designWarnings(presentation, slideIndex = 0) {
           warnings.push({ code: "unresolved-content", path, message: `The ${which} ${zone} zone shows {{${name}}}, but the presentation has no value for it.` });
       }
     }
-  if (design.listBullet === "image" && !logoResolves(presentation, slide, slideIndex, { shape: "icon" }))
-    warnings.push({ code: "unresolved-logo", path: "design.listBullet", message: "Picture bullets use the organization's icon logo, but no logo resolves, so lists draw the character bullet. Add an organization logo." });
+  if (designValue(design, "list.bullet") === "image" && !logoResolves(presentation, slide, slideIndex, { shape: "icon" }))
+    warnings.push({ code: "unresolved-logo", path: "design.list.bullet", message: "Picture bullets use the organization's icon logo, but no logo resolves, so lists draw the character bullet. Add an organization logo." });
   return warnings;
 }
 
@@ -538,7 +542,7 @@ export function readLogoChoice(presentation, options = {}) {
 
 /**
  * Compute the patch that edits one header or footer zone. `fields` merges into the zone (text,
- * image, date, dateFormat, socials); `null`, `false` for a flag, or an empty string removes a field.
+ * image, date, socials); `null`, `false` for a flag, or an empty string removes a field.
  * Generated values (slide number, slide count, section, organization, speaker, deck name) are `{{ }}`
  * variables in `text` (`ZONE_VALUES`, `insertZoneValue`); the logo is the zone's `image`, a `var:organization.logo.icon`
  * reference (`insertZoneLogo`). A zone left empty is removed, then an empty
@@ -561,7 +565,7 @@ export function prepareHeaderFooterZone(presentation, which, zone, fields, optio
   const container = isObject(current) ? structuredClone(current) : {};
   const item = isObject(container[zone]) ? container[zone] : {};
   for (const [key, entry] of Object.entries(fields)) {
-    const removes = entry === null || entry === undefined || ((ZONE_FLAGS.includes(key) || key === "date") && entry === false) || entry === "";
+    const removes = entry === null || entry === undefined || ((ZONE_FLAGS.includes(key) || key === "date") && entry === false) || entry === "" || (key === "date" && isObject(entry) && !Object.keys(entry).length);
     if (removes) delete item[key];
     else {
       checkZoneField(key, entry);
@@ -569,7 +573,7 @@ export function prepareHeaderFooterZone(presentation, which, zone, fields, optio
     }
   }
   // A fixed date with a format must be an ISO date (the schema's rule); say so before the generic error.
-  if (typeof item.date === "string" && item.dateFormat && !ISO_DATE.test(item.date)) throw fail("invalid-design-value", "A fixed date with a date format must be written YYYY-MM-DD, for example 2026-10-01.", { field: "date", value: item.date });
+  if (isObject(item.date) && typeof item.date.value === "string" && item.date.format && !ISO_DATE.test(item.date.value)) throw fail("invalid-design-value", "A fixed date with a date format must be written YYYY-MM-DD, for example 2026-10-01.", { field: "date", value: item.date.value });
   if (Object.keys(item).length) container[zone] = item;
   else delete container[zone];
   let next = Object.keys(container).length ? container : null;

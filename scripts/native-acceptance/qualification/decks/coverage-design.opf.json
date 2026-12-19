@@ -697,7 +697,9 @@
       "id": "image-fit-cover",
       "title": "Pictures fit by cover",
       "design": {
-        "imageFit": "cover"
+        "image": {
+          "fit": "cover"
+        }
       },
       "blocks": [
         {
@@ -715,7 +717,9 @@
       "id": "image-fit-contain",
       "title": "Pictures fit by contain",
       "design": {
-        "imageFit": "contain"
+        "image": {
+          "fit": "contain"
+        }
       },
       "blocks": [
         {
@@ -733,7 +737,9 @@
       "id": "image-fit-stretch",
       "title": "Pictures fit by stretch",
       "design": {
-        "imageFit": "stretch"
+        "image": {
+          "fit": "stretch"
+        }
       },
       "blocks": [
         {
@@ -751,7 +757,9 @@
       "id": "image-fit-auto",
       "title": "Pictures fit by auto",
       "design": {
-        "imageFit": "auto"
+        "image": {
+          "fit": "auto"
+        }
       },
       "blocks": [
         {

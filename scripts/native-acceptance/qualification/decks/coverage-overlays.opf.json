@@ -266,11 +266,15 @@
         },
         {
           "connector": {
-            "from": "review",
-            "to": "ship",
-            "route": "elbow",
-            "fromSite": 2,
-            "toSite": 0
+            "from": {
+              "id": "review",
+              "site": 2
+            },
+            "to": {
+              "id": "ship",
+              "site": 0
+            },
+            "route": "elbow"
           },
           "stroke": {
             "color": "dark2",

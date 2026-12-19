@@ -2,7 +2,9 @@
   "name": "Media And Follow-Up Example",
   "language": "en-US",
   "design": {
-    "imageFit": "contain"
+    "image": {
+      "fit": "contain"
+    }
   },
   "slides": [
     {

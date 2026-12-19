@@ -13,7 +13,7 @@ const arr = value => value === undefined ? [] : Array.isArray(value) ? value : [
 const data = { columns: ['Period', 'Actual'], rows: [['Jan', 40], ['Feb', 60], ['Mar', 50]] };
 const refs = [
   { value: 80, label: 'Target 80', stroke: { color: '#C44900', width: 2, dash: 'dash' } },
-  { value: -10, label: 'Floor -10', labelPosition: 'start', stroke: { color: '#087E8B', width: 1.5, dash: 'dot' } },
+  { value: -10, label: { text: 'Floor -10', position: 'start' }, stroke: { color: '#087E8B', width: 1.5, dash: 'dot' } },
 ];
 const deck = (type = 'line', extra = {}) => ({
   design: { theme: 'night', fontScheme: 'roboto', variant: 'light1' },

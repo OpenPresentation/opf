@@ -178,7 +178,9 @@
       "id": "collage-grid",
       "title": "Collage Grid",
       "design": {
-        "imageFit": "cover"
+        "image": {
+          "fit": "cover"
+        }
       },
       "composition": {
         "mode": "grid",

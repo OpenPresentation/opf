@@ -9,7 +9,7 @@ const data = { columns: ['Quarter', 'Actual', 'Plan'], rows: [['Q1', 10, 12], ['
 const refs = [
   { value: 25, label: 'Target', stroke: { color: '#BC1234', width: 2, dash: 'dash' } },
   { value: 15, stroke: { color: '#123456', width: 1, dash: 'dot' } },
-  { value: 28, label: 'Stretch', labelPosition: 'start', stroke: { color: '#345678', width: 2, dash: 'solid' } },
+  { value: 28, label: { text: 'Stretch', position: 'start' }, stroke: { color: '#345678', width: 2, dash: 'solid' } },
 ];
 const deck = (chart) => ({ design: { fontScheme: 'roboto' }, slides: [{ title: 'Results', chart }] });
 const chartXml = async (d) => strFromU8(unzipSync(await toPptx(d))['ppt/charts/chart1.xml']);

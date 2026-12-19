@@ -336,7 +336,7 @@ test("034 only visits schema-owned property names; literals, data, code, extensi
   d.slides[1].blocks = [{ type: "code", code: "slides.0.left = 'right';" },
     { chart: { data: { columns: ["left", "right"], rows: [["left", 7]] } } }];
   d.slides[1].extensions = { left: "right", nested: { lang: "ar-SA", left: { right: 9 } }, text: "slides.0.left" };
-  d.slides[1].shapes = [{ x: 12, y: 24, width: 100, height: 30, padding: { left: 9, right: 4 } }];
+  d.slides[1].shapes = [{ x: 12, y: 24, width: 100, height: 30, padding: { start: 9, end: 4 } }];
   const r = comparisonInputSource(Buffer.from(JSON.stringify(d)), gallery, "0.34.1", projectionSchema());
   assert.deepEqual(r.projection.changes, [{ from: "/slides/0/design/header/left", to: "/slides/0/design/header/start" }]);
   assert.deepEqual(r.deck.slides[1], d.slides[1]);

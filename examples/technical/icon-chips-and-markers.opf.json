@@ -1,7 +1,7 @@
 {
   "$schema": "https://openpresentation.org/schema/opf/v1",
   "name": "Icon chips, markers and numbering per level",
-  "description": "Technical example for FR-12 on one fictional garden-tool cooperative: icon chips in a rounded square with a light fill (the slide's design.icon.chip), a list of larger glyphs with no chip (the list's icon { size, chip: none }), a slide mark on a light round chip (its icon { name, size, chip }), square bullets in the accent (the object form of design.listBullet), a numbered first level over bulleted sub-items with its numbers on badges (numbering per level with none and chip), and icons on overlay shapes (an icon with its color, { name, color }, on a shape). The deck embeds the icons it draws (catalogs.default; see docs/icons.md).",
+  "description": "Technical example for FR-12 on one fictional garden-tool cooperative: icon chips in a rounded square with a light fill (the slide's design.icon.chip), a list of larger glyphs with no chip (the list's icon { size, chip: none }), a slide mark on a light round chip (its icon { name, size, chip }), square bullets in the accent (the object form of design.list.bullet), a numbered first level over bulleted sub-items with its numbers on badges (numbering per level with none and chip), and icons on overlay shapes (an icon with its color, { name, color }, on a shape). The deck embeds the icons it draws (catalogs.default; see docs/icons.md).",
   "language": "en-US",
   "design": {
     "background": "light1",
@@ -39,7 +39,7 @@
       "icon": { "name": "lucide:leaf", "size": 56, "chip": { "shape": "ellipse", "fill": { "color": "accent2", "lighten": 0.8 }, "color": "accent2" } },
       "title": "Before the spring season",
       "design": {
-        "listBullet": { "character": "▪", "color": "accent2", "size": 1.5 }
+        "list": { "bullet": { "character": "▪", "color": "accent2", "size": 1.5 } }
       },
       "items": [
         "Replace the worn mower blades",

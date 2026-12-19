@@ -196,7 +196,7 @@ const furnitureSources = svg => [...svg.matchAll(/<g\b[^>]*data-opf-furniture-fi
 {
   const icon = await png(20, 160, 20, 48, 48);
   const entries = ['Alpha', 'Beta', 'Gamma'];
-  const deck = { organization: organization({ full: wide, icon }), design: { listBullet: 'image' }, slides: [{ title: 'Items', items: entries }] };
+  const deck = { organization: organization({ full: wide, icon }), design: { list: { bullet: 'image' } }, slides: [{ title: 'Items', items: entries }] };
   const geometry = resolvePresentation(deck).slides[0].geometry;
   const list = geometry.items.find(item => item.field === 'items');
   assert.ok(list.bulletImage, 'core attaches the picture bullet');
@@ -221,7 +221,7 @@ const furnitureSources = svg => [...svg.matchAll(/<g\b[^>]*data-opf-furniture-fi
   assert.equal(images(plain).length, 0);
   assert.equal((plain.match(/>•</g) ?? []).length, entries.length);
   // An icon that cannot be drawn keeps the glyphs and reports unresolved-asset once.
-  const unresolved = { organization: organization({ icon: 'https://example.invalid/logo.png' }), design: { listBullet: 'image' }, slides: [{ title: 'Items', items: entries }] };
+  const unresolved = { organization: organization({ icon: 'https://example.invalid/logo.png' }), design: { list: { bullet: 'image' } }, slides: [{ title: 'Items', items: entries }] };
   const diagnostics = [];
   const fallback = toSvg(unresolved, 1, { trace: true, onDiagnostic: diagnostic => diagnostics.push(diagnostic) });
   assert.equal(images(fallback).length, 0);

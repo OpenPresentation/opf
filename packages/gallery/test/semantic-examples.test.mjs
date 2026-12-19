@@ -61,11 +61,11 @@ const markers = svg => [...svg.matchAll(/<text\b[^>]*\baria-hidden="true"[^>]*>(
 
 test('pillars, team and FAQ declare no bullets and draw none; the records say so', () => {
   for (const id of ['pillars', 'team', 'faq']) {
-    assert.equal(gallery.layouts[id].design.listBullet, 'none', id);
+    assert.equal(gallery.layouts[id].design.list?.bullet, 'none', id);
     assert.deepEqual(markers(toSvg(deck(id), 1, {catalogs: [gallery]})), [], `${id} draws no marker`);
   }
   // Every other layout keeps the default marker.
-  for (const [id, record] of Object.entries(gallery.layouts)) if (!['pillars', 'team', 'faq'].includes(id)) assert.notEqual(record.design?.listBullet, 'none', id);
+  for (const [id, record] of Object.entries(gallery.layouts)) if (!['pillars', 'team', 'faq'].includes(id)) assert.notEqual(record.design?.list?.bullet, 'none', id);
 });
 
 test('process numbering appears once: from the list, never typed into the label', () => {

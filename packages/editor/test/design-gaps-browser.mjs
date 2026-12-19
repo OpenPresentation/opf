@@ -363,7 +363,7 @@ try {
     });
     await toggle('current date', current => current.design.footer?.end?.date === true, "Today's date");
     await write('fixed date', current => current.design.footer?.end?.date === '2026-10-01', 'Fixed date', '2026-10-01');
-    await write('date format', current => current.design.footer?.end?.dateFormat === 'MMMM d, yyyy', 'Date format', 'MMMM d, yyyy');
+    await write('date format', current => current.design.footer?.end?.date?.format === 'MMMM d, yyyy', 'Date format', 'MMMM d, yyyy');
     mark('every header and footer part (text with the six inserted values, logo, image, date and format) in its zone');
     // A new line is Shift+Enter; Enter commits.
     await zone('center');
