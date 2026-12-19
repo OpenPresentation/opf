@@ -78,7 +78,7 @@ picture two thirds as wide, bled to the slide's edges. A heading region may sit 
 | --- | --- |
 | `direction` | `row` (side by side, left to right in reading order) or `column` (stacked, top to bottom). Default `column`. |
 | `regions` | 1 to 12 entries in reading order, each a region or a split. |
-| `anchor` | Where the content of every body region under the record (or split) that does not set its own sits: `{ "x": start | center | end | stretch, "y": top | middle | bottom | stretch }` (OPF 0.38; `opf fix` rewrites the former string `"middle"` as `{ "y": "middle" }`). `y` places the content up and down (`stretch` reads as `top`); `x` places a picture shown whole, a video and an embed side to side. Each direction is inherited on its own, by body regions only, never by `title` or `subtitle`. Exception: on a column record whose entries are all `auto`, it places the whole stack (see Choosing an anchor). |
+| `anchor` | Where the content of every body region under the record (or split) that does not set its own sits: `{ "x": start | center | end | stretch, "y": top | middle | bottom | stretch }` (OPF 0.38; `opf fix` rewrites the former string `"middle"` as `{ "y": "middle" }`). `y` places the content up and down (`stretch` fills the region: a lone body takes its whole height, a stack shares it); `x` places a picture shown whole, a video and an embed side to side. Each direction is inherited on its own, by body regions only, never by `title` or `subtitle`. Exception: on a column record whose entries are all `auto`, it places the whole stack (see Choosing an anchor). |
 | `overflowRegion` | Where content no region accepts goes. Omitted: the first `primary` region that is not a single-block region (`max: 1`). |
 | `design` | The layout's design defaults (below). |
 | `composition` | Only `gap`, `padding`, `minFontSizePx` and `overflow`, with their 0.18 meaning. |
@@ -130,6 +130,8 @@ lists the 0.34 names of the built-ins.
 A region that accepts `video` also accepts `embed` (FR-08): core states the implication once (`IMPLIED_REGION_KINDS`, read through `kindAccepted`, which `regionAccepts`, the validator and the editor use), so no default layout lists `embed`. A record may list `embed` itself.
 
 ### Choosing an anchor
+
+How `anchor` works on a block, in a composition and in a layout, with recipes: [Placing things on a slide](placement.md).
 
 A block's `region` selects a named region; that region's `anchor` controls vertical placement inside it. Region names such
 as `main` and `aside` have no special positioning behavior. Declare the names in the layout's region list. Write `anchor`
