@@ -32,7 +32,7 @@ test('list-beside and metrics-beside: the heading column is under two fifths and
 });
 
 test('list-beside draws its list as ruled rows; metrics-beside stacks its numbers at one start edge and never breaks a figure', () => {
-  assert.equal(gallery.layouts['list-beside'].design.listStyle, 'rows');
+  assert.equal(gallery.layouts['list-beside'].design.list?.style, 'rows');
   const result = compose('metrics-beside', { title: 'The summer in three numbers', blocks: metrics('41,200', '96%', '11') });
   const items = result.items.filter((item) => item.metricLayout);
   assert.equal(items.length, 3);

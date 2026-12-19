@@ -265,8 +265,7 @@
       "id": "list-image-bullets",
       "title": "Picture bullets in rows",
       "design": {
-        "list": { "bullet": "image" },
-        "listStyle": "rows"
+        "list": { "bullet": "image", "style": "rows" }
       },
       "items": [
         {
@@ -287,8 +286,7 @@
       "id": "list-no-bullets",
       "title": "A stacked list without bullet marks",
       "design": {
-        "list": { "bullet": "none" },
-        "listStyle": "stack"
+        "list": { "bullet": "none", "style": "stack" }
       },
       "items": [
         "Every request gets an owner",

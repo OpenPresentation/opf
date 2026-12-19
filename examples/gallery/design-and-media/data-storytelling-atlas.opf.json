@@ -847,7 +847,9 @@
           ],
           "design": {
             "align": "start",
-            "listStyle": "rows"
+            "list": {
+              "style": "rows"
+            }
           },
           "direction": "row",
           "regions": [

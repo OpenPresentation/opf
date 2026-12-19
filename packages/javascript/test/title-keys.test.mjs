@@ -534,8 +534,8 @@ test('writtenFor 0.37 keeps a deck value on the slides whose record now beats it
   const bullets = keepFix(deck([slideOn('pillars'), slideOn('faq')], { design: { list: { bullet: 'character' } } }));
   assert.deepEqual(bullets.document.slides.map((slide) => slide.design), [{ list: { bullet: 'character' } }, { list: { bullet: 'character' } }]);
   // surface over scorecard (a record's own card) and listStyle over list-beside (rows).
-  const boxes = keepFix(deck([slideOn('scorecard'), slideOn('list-beside')], { design: { surface: 'none', listStyle: 'stack' } }));
-  assert.deepEqual(boxes.document.slides.map((slide) => slide.design), [{ surface: 'none' }, { listStyle: 'stack' }]);
+  const boxes = keepFix(deck([slideOn('scorecard'), slideOn('list-beside')], { design: { surface: 'none', list: { style: 'stack' } } }));
+  assert.deepEqual(boxes.document.slides.map((slide) => slide.design), [{ surface: 'none' }, { list: { style: 'stack' } }]);
   // A 0.37 deck's contentBox (a 0.37 key, so plain fix keeps it) is kept as the surface it became, and the deck's key is renamed.
   const old = fix(deck([slideOn('scorecard')], { design: { contentBox: false } }), { catalogs: [gallery], maxRounds: 3 }).document;
   assert.deepEqual([old.design, old.slides[0].design], [{ surface: 'none' }, { surface: 'none' }]);
@@ -600,8 +600,8 @@ test("Fable's sweep: every deck value of every shared key keeps its 0.37 effect 
   const read = (hints, key) => key.includes('.') ? hints[key.split('.')[0]]?.[key.split('.')[1]] : hints[key];
   let cases = 0;
   for (const [key, values] of Object.entries(VALUES)) for (const value of values) for (const variant of ['writtenFor', 'marker']) {
-    // Cleanup B: a design writes listBullet at list.bullet.
-    const path = { listBullet: 'list.bullet' }[key] ?? key;
+    // Cleanup B: a design writes listBullet at list.bullet and listStyle at list.style.
+    const path = { listBullet: 'list.bullet', listStyle: 'list.style' }[key] ?? key;
     const nested = path.includes('.') ? { [path.split('.')[0]]: { [path.split('.')[1]]: value } } : { [path]: value };
     // The marker variant writes the 0.37 deck: a flat title key, contentBox or contentAlignment, or a plain key beside a slide that still carries one of its own.
     const design = variant === 'marker' && FLAT[key] ? { [FLAT[key]]: OLD_VALUE[key] ? OLD_VALUE[key](value) : value } : nested;

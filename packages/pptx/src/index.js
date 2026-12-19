@@ -3813,7 +3813,7 @@ async function addMeasuredList(slide,fit,context,path,bulletImage,presentation,s
     else addLines(entry.text,entry.textBox,context.colors.text,context.textColor,true);
     if(entry.description)addLines(entry.description,entry.descriptionBox,context.colors.mutedText,context.mutedColor,false);
   }
-  // LH-08: a list drawn as ruled rows (design.listStyle: rows): core's hairlines between its rows as native lines, LIST_RULE_WIDTH thick in
+  // LH-08: a list drawn as ruled rows (design.list.style: rows): core's hairlines between its rows as native lines, LIST_RULE_WIDTH thick in
   // the scheme's border neutral, as the preview draws them. The export draws them again from the list, so import reads them as no content.
   // DD-28: on a dark ground (the item's card, else the slide) the neutral is a tint of the text over it (core hairlineColor), as the preview.
   // LH-133: an accent rule (over a cell of a grid of questions) is LIST_ACCENT_RULE_WIDTH thick in the tag's color on its backdrop.

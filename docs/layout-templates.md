@@ -260,7 +260,7 @@ Six gallery records give a second way to draw a slide the catalog already had. T
 | `cover-split` | A picture that fills one side to the slide edges; the title in the middle of the solid side | A row of `title` (size 5, `anchor: { "y": "middle" }`) with `design.title.rule: "above"` and a bled `media` region (size 4), drawn mirrored (`design.mirror`) on the `brand` variant, so the picture is at the start |
 | `section-picture` | A section divider with a picture beside its low title | A row of `title` (size 3, `anchor: { "y": "bottom" }`) with `design.title.rule: "above"` and a bled `media` region (size 2) on `accent1`, as `section` sets its title |
 | `agenda-beside` | A short numbered agenda on a plain side, a picture on the other | A row of a column split (size 3: `title` over a `numbered` `body`, middle-anchored) and a bled `media` region (size 2) |
-| `list-beside` | The heading and its one line in the middle of a start column; the list as ruled rows beside it | A row of `title` (size 3) and `body` (size 5, `flow: "column"`, `anchor: { "y": "middle" }`) with `design.listStyle: "rows"`: a title column of three eighths, narrower than `title.position: "start"` gives (two fifths) |
+| `list-beside` | The heading and its one line in the middle of a start column; the list as ruled rows beside it | A row of `title` (size 3) and `body` (size 5, `flow: "column"`, `anchor: { "y": "middle" }`) with `design.list.style: "rows"`: a title column of three eighths, narrower than `title.position: "start"` gives (two fifths) |
 | `metrics-beside` | The same start column beside two to four numbers, one under another | The same row with a `body` that accepts metrics and stacks them (`flow: "column"`) |
 | `numbers` | Three or four bare numerals in one row under the heading and its accent rule | A column of `title` (with `design.title.rule: "above"`) and a `supporting` `body` (`flow: "row"`, `max: 4`, the record's `overflowRegion`): the numerals support the heading, so the heading keeps its rule |
 
@@ -502,7 +502,7 @@ the slide as written. See [dynamic composition](dynamic-composition.md#paginatio
 
 OPF 0.38: every shared design key resolves in one order, per key and per field of a style object, nearest first: the slide's
 `design`, the layout record's `design`, the deck's `design`, the theme record's `design`, then the engine default, as PowerPoint
-reads a slide, its layout and its master. The keys are `align`, `surface` (0.37: `contentBox`), `imageFit`, `list.bullet`, `listStyle`,
+reads a slide, its layout and its master. The keys are `align`, `surface` (0.37: `contentBox`), `imageFit`, `list.bullet`, `list.style`,
 `mirror` (a theme sets no `mirror`) and the style objects `title`, `subtitle`, `tag` and `opener`. A value a level does not allow
 is skipped, so the next level answers. Until 0.37 the deck and the theme beat the layout record for the flat keys; a deck that relied on
 that now writes the value on the slide (`opf fix` does it for a 0.37 deck: see the migration note), and the gallery records no longer
@@ -716,7 +716,7 @@ Short content steps up instead of sitting small at the top of an empty body, as 
   its description as the label under it at the size the list draws its descriptions. The figures share one size, the smallest any of
   them fits on one line at, never under the list size; a figure that would split there, or a label that overflows its column, keeps the
   list. A list where only some entries lead with a figure, figures without descriptions, a numbered list, a list with icons, columns, a
-  caption or the author's `listStyle` stay lists. The row is drawn at the size the list has after the guard and LH-48's growth, so its
+  caption or the author's `list.style` stay lists. The row is drawn at the size the list has after the guard and LH-48's growth, so its
   labels never read smaller than the list's descriptions; a region that holds only such a list has no card. It is a list in columns
   (`listColumns`, each entry `accent` and `heading`), which both engines draw natively. The guarded rule `figure-row`.
 - **Pillars with one-word titles (LH-136).** A slide whose body is 2 to 5 lists of one entry each, a single word (at most 14

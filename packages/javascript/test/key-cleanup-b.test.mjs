@@ -51,3 +51,12 @@ test('B1: design.listBullet moves into design.list.bullet on a deck, a slide, a 
   assert.deepEqual(document.catalogs.local.themes.house.design, { list: { bullet: { character: '–' } } });
   assert.deepEqual(document.catalogs.local.layouts.rows.design, { list: { bullet: 'character' } });
 });
+
+test('B2: design.listStyle moves into design.list.style, beside a bullet the same fix moved', () => {
+  const deck = { design: { listBullet: 'none', listStyle: 'rows' }, slides: [{ title: 'One', items: ['A', 'B'], design: { listStyle: 'stack' } }] };
+  const { fix: move } = safeFix(deck, '/slides/0/design/listStyle', 'move-into-object');
+  assert.deepEqual(move.patch, [{ op: 'remove', path: '/slides/0/design/listStyle' }, { op: 'add', path: '/slides/0/design/list', value: { style: 'stack' } }]);
+  const document = fixed(deck);
+  assert.deepEqual(document.design, { list: { bullet: 'none', style: 'rows' } });
+  assert.deepEqual(document.slides[0].design, { list: { style: 'stack' } });
+});

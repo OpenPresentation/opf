@@ -4827,7 +4827,7 @@ export interface ListEntryLayout {
  */
 export const PICTURE_BULLET_SCALE=0.65;
 /**
- * LH-08: a hairline between two rows of a list drawn as ruled rows (`design.listStyle: "rows"`): from `x` across `width`, centered on `y`.
+ * LH-08: a hairline between two rows of a list drawn as ruled rows (`design.list.style: "rows"`): from `x` across `width`, centered on `y`.
  * LH-133: an `accent` rule is the rule over a cell of a grid of questions, LIST_ACCENT_RULE_WIDTH thick in the accent (the tag's color).
  */
 export interface ListRule { x:number; y:number; width:number;
@@ -4912,7 +4912,7 @@ export interface ListFitOptions extends RichTextOptions {
    */
   labelScale?:number;
   /**
-   * LH-08: ruled rows (effective `design.listStyle: "rows"`): each first-level entry is a row, a hairline between two rows (`ListFit.rules`)
+   * LH-08: ruled rows (effective `design.list.style: "rows"`): each first-level entry is a row, a hairline between two rows (`ListFit.rules`)
    * and LIST_ROWS_GAP em between them; no bullet (numbers stay). When every entry has a description and sits at the first level, the labels
    * are bold and, when the widest fits LIST_ROWS_LABEL_SHARE of the width on one line, sit in a column beside their descriptions (one em
    * apart, the first baselines aligned); otherwise each description sits under its label, as in a stacked list. Ignored for fewer than 2 entries.
@@ -8012,7 +8012,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     paint: (reference: unknown) => { const hex = normalizeHexColor(colorOf(reference)); return hex ? { hex, role: 'ref' as const, ref: reference } : undefined; },
     numberChipColors: (chip: NumberChip) => groundChipColors(iconRoles, iconRoles.background, { ...(chip.fill !== undefined ? { fill: chip.fill } : {}), ...(chip.color !== undefined ? { color: chip.color } : {}) }, colorOf),
   });
-  // LH-08: ruled rows. `design.listStyle: "rows"` draws every list of the slide as ruled rows, `"stack"` none; without it a list of two or
+  // LH-08: ruled rows. `design.list.style: "rows"` draws every list of the slide as ruled rows, `"stack"` none; without it a list of two or
   // more first-level entries that each pair a short label (isLabelText) with a description is drawn as rows (the guarded rule `list-rows`),
   // as Claude Design rules such a list, and the guard keeps it only where no block reads smaller.
   // LH-133: a list of two or more questions (questionText) that each have an answer is drawn as rows too (the guarded rule `pair-rows`),

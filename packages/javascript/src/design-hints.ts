@@ -6,10 +6,10 @@ export const DESIGN_HINT_KEYS = ['align', 'surface', 'imageFit', 'listBullet', '
 export type DesignHintKey = typeof DESIGN_HINT_KEYS[number];
 /**
  * OPF 0.38 (cleanup B): where a design object writes each shared key, as its path of keys. 0.37's flat keys moved into objects: listBullet
- * is design.list.bullet. `opf fix` moves the old key (MOVED_DESIGN_KEYS); the engine reads only these paths.
+ * is design.list.bullet, listStyle design.list.style. `opf fix` moves the old key (MOVED_DESIGN_KEYS); the engine reads only these paths.
  */
 export const DESIGN_HINT_PATHS: Readonly<Record<DesignHintKey, readonly string[]>> = Object.freeze({
-  align: ['align'], surface: ['surface'], imageFit: ['imageFit'], listBullet: ['list', 'bullet'], listStyle: ['listStyle'], mirror: ['mirror'],
+  align: ['align'], surface: ['surface'], imageFit: ['imageFit'], listBullet: ['list', 'bullet'], listStyle: ['list', 'style'], mirror: ['mirror'],
 });
 /** The dotted path of a shared key in a design object: `list.bullet` for listBullet. */
 export const designHintPath = (key: DesignHintKey): string => DESIGN_HINT_PATHS[key].join('.');
@@ -23,7 +23,7 @@ export function designHintValue(design: unknown, key: DesignHintKey): unknown {
  * OPF 0.38 (cleanup B): the flat design keys 0.37 shipped that moved into an object, each with its new path. A design that still writes
  * one fails its schema; `opf fix` moves the value (merging into an object already there), with no alias.
  */
-export const MOVED_DESIGN_KEYS: Readonly<Record<string, readonly [string, string]>> = Object.freeze({ listBullet: ['list', 'bullet'] });
+export const MOVED_DESIGN_KEYS: Readonly<Record<string, readonly [string, string]>> = Object.freeze({ listBullet: ['list', 'bullet'], listStyle: ['list', 'style'] });
 /**
  * The design keys a theme record may carry (`theme.design`), so a house style such as boxed content is set once. The style objects
  * (design.title, design.subtitle, design.tag and design.opener's title and subtitle) are theme keys too.

@@ -18,7 +18,7 @@ const KEYS = {
   listStyle: ['rows', 'stack'],
 };
 // OPF 0.38 (cleanup B): where a design writes each key, and a design that writes one key.
-const AT = {listBullet: 'list.bullet'};
+const AT = {listBullet: 'list.bullet', listStyle: 'list.style'};
 const at = key => AT[key] ?? key;
 const put = (key, value) => at(key).split('.').reduceRight((inner, segment) => ({[segment]: inner}), value);
 // OPF 0.38: the heading style objects resolve per field with the layout record above the deck: slide, layout, deck, theme.

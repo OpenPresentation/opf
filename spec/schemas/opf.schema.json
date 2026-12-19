@@ -893,17 +893,12 @@
         },
         "list": {
           "$ref": "#/$defs/DesignList",
-          "description": "How the lists are drawn (OPF 0.38; 0.37 wrote design.listBullet): bullet, the marker of items and bullets lists. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's.",
-          "examples": [{ "bullet": "none" }]
+          "description": "How the lists are drawn (OPF 0.38; 0.37 wrote design.listBullet and design.listStyle): bullet, the marker of items and bullets lists, and style, how the entries are arranged. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's.",
+          "examples": [{ "bullet": "none" }, { "style": "rows" }]
         },
         "chip": {
           "$ref": "#/$defs/IconChip",
           "description": "The default icon chip of the slide or deck (shape, fill, glyph color, size) for every list entry, metric and group icon. Effective value, field by field: the slide's design, then the layout record's design, then the deck's design, then the theme's design.chip. A list's, a group's, an entry's or a metric's own `chip` then overrides it field by field."
-        },
-        "listStyle": {
-          "type": "string",
-          "enum": ["stack", "rows"],
-          "description": "How list entries are arranged. 'stack' draws each entry's text with its description under it, the entries close together, as before. 'rows' draws ruled rows: a hairline between two first-level entries (the scheme's border neutral, 1 reference pixel), 0.8 em between rows and no bullet (a numbered list keeps its numbers); when every entry has a description and sits at the first level, the labels are bold and, when the widest fits 40% of the list's width on one line, sit in a column beside their descriptions, first baselines aligned, else each description sits under its label. Both engines draw the rules (PowerPoint: native lines). Effective value: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.listStyle. Without one, a list of two or more first-level entries that each pair a short label (3 words or fewer, no full stop) with a description is drawn as rows when that sets no block of the slide smaller, and every other list is stacked."
         },
         "mirror": {
           "type": "boolean",
@@ -5268,7 +5263,7 @@
       "examples": ["above", "below", { "position": "below", "length": "full", "thickness": 1 }]
     },
     "BlockRule": {
-      "description": "A horizontal rule (a 1-pixel hairline by default) drawn with a block (OPF 0.38): 'above' draws it in the gap before the block, 'below' in the gap after it, centered in the space composition leaves between the block and its neighbor, as wide as the block's cell. It takes no room of its own, so it has no length (it is always the cell's width) and no gap (it is always centered in the gap that is there). With no neighbor on that side it draws half a gap from the block; when the rule below one block and the rule above the next fall in the same place, only the later block's rule is drawn. It is always horizontal: on a block in a row it spans that block's column only; set it on the row's group to span the whole row. There is no 'none': a block without `rule` has no rule. Defaults: the scheme's border neutral, 1 reference pixel thick, as the rules between list rows (design.listStyle 'rows'). The object form sets the position, the thickness (above 0, at most 20 reference pixels) and the color.",
+      "description": "A horizontal rule (a 1-pixel hairline by default) drawn with a block (OPF 0.38): 'above' draws it in the gap before the block, 'below' in the gap after it, centered in the space composition leaves between the block and its neighbor, as wide as the block's cell. It takes no room of its own, so it has no length (it is always the cell's width) and no gap (it is always centered in the gap that is there). With no neighbor on that side it draws half a gap from the block; when the rule below one block and the rule above the next fall in the same place, only the later block's rule is drawn. It is always horizontal: on a block in a row it spans that block's column only; set it on the row's group to span the whole row. There is no 'none': a block without `rule` has no rule. Defaults: the scheme's border neutral, 1 reference pixel thick, as the rules between list rows (design.list.style 'rows'). The object form sets the position, the thickness (above 0, at most 20 reference pixels) and the color.",
       "oneOf": [
         {
           "type": "string",
@@ -6717,14 +6712,19 @@
     "DesignList": {
       "type": "object",
       "additionalProperties": false,
-      "description": "How the lists of a slide are drawn (design.list, OPF 0.38): the marker (bullet). Each field resolves on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.",
+      "description": "How the lists of a slide are drawn (design.list, OPF 0.38): the marker (bullet) and the arrangement of the entries (style). Each field resolves on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.",
       "properties": {
         "bullet": {
           "$ref": "#/$defs/ListBullet",
           "description": "Marker style for items and bullets lists: a type, or an object that also sets the bullet's character, color and size. Effective value: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.list.bullet, then 'character'; the object form field by field, a farther object filling the fields a nearer one leaves out down to the first level that writes a type. 'character' (the default) draws the glyph marker. 'image' draws the primary organization's icon logo (or the organization and shape design.logo names; the onDark value on dark backgrounds) as a picture bullet: a square with side 0.65 times the marker's font size whose bottom sits on the marker baseline, so list geometry does not change. Without a logo the glyph is drawn and the engine reports unresolved-content at this field. 'none' draws no marker and no hanging indent, so each entry's text (and its description) starts at the left edge of the list: use it for label-and-description lists such as pillars, team members and questions with answers. Nested levels keep their indent. A list that sets numbering still draws its numbers."
+        },
+        "style": {
+          "type": "string",
+          "enum": ["stack", "rows"],
+          "description": "How list entries are arranged. 'stack' draws each entry's text with its description under it, the entries close together, as before. 'rows' draws ruled rows: a hairline between two first-level entries (the scheme's border neutral, 1 reference pixel), 0.8 em between rows and no bullet (a numbered list keeps its numbers); when every entry has a description and sits at the first level, the labels are bold and, when the widest fits 40% of the list's width on one line, sit in a column beside their descriptions, first baselines aligned, else each description sits under its label. Both engines draw the rules (PowerPoint: native lines). Effective value: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.list.style. Without one, a list of two or more first-level entries that each pair a short label (3 words or fewer, no full stop) with a description is drawn as rows when that sets no block of the slide smaller, and every other list is stacked."
         }
       },
-      "examples": [{ "bullet": "none" }, { "bullet": { "character": "–", "color": "accent1" } }]
+      "examples": [{ "bullet": "none" }, { "bullet": { "character": "–", "color": "accent1" } }, { "style": "rows" }]
     },
     "ListBulletStyle": {
       "description": "The character bullet of every level: its character, color and size.",
