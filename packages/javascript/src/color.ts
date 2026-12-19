@@ -1371,7 +1371,16 @@ export function chartPaletteForFill(fill: string, palette: readonly string[], op
   const leadPair = legibleAt(0) && legibleAt(1);
   const isLeadPair = (a: number, b: number) => leadPair && Math.min(a, b) === 0 && Math.max(a, b) === 1;
   const preferredLab = palette.map(color => { const channels = opaqueChannels(color); return channels ? labOf(channels) : undefined; });
-  const adjusted = palette.map((color, index) => writtenAt(index) ? color : shadedAt(index) ? shade(color) : legibleAt(index) ? legible(normalizeHexColor(color)!, surface, CHART_DARK_SERIES_MIN_CONTRAST) : chartColorForFill(fill, color));
+  // FR-20 (fable recheck F1): the shades never draw two series closer together than they were written (CIE76 under the smaller of
+  // CHART_SERIES_MIN_DIFFERENCE and the written difference); if they would, every authored color of the chart is drawn as written.
+  const shadedColors = palette.map((color, index) => shadedAt(index) ? shade(color) : color);
+  const collapsed = palette.some((_, a) => shadedAt(a) && palette.some((_, b) => {
+    if (b <= a || !shadedAt(b)) return false;
+    const writtenA = preferredLab[a], writtenB = preferredLab[b], shadeA = opaqueChannels(shadedColors[a]!), shadeB = opaqueChannels(shadedColors[b]!);
+    return writtenA !== undefined && writtenB !== undefined && shadeA !== undefined && shadeB !== undefined
+      && labDifference(labOf(shadeA), labOf(shadeB)) < Math.min(CHART_SERIES_MIN_DIFFERENCE, labDifference(writtenA, writtenB)) - 1e-9;
+  }));
+  const adjusted = palette.map((color, index) => writtenAt(index) ? color : shadedAt(index) ? (collapsed ? color : shadedColors[index]!) : legibleAt(index) ? legible(normalizeHexColor(color)!, surface, CHART_DARK_SERIES_MIN_CONTRAST) : chartColorForFill(fill, color));
   const adjustedLab = adjusted.map(color => { const channels = opaqueChannels(color); return channels ? labOf(channels) : undefined; });
   // Colors the surface keeps stay put; only the ones it moves are placed again (and series 2 when it sits too close to series 1).
   const kept = palette.map((color, index) => opaqueFill && preferredLab[index] !== undefined && (adjusted[index] === color || shadedAt(index))

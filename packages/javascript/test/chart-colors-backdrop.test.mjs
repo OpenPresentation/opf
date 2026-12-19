@@ -71,7 +71,6 @@ describe('FR-20: opf/chart-color-contrast', () => {
 	test('no false report under adjust: the drawn color passes on every stop', () => {
 		assert.deepEqual(found(deck(gradient(LIGHT, DARK), { colorContrast: 'adjust' })), []);
 		assert.deepEqual(found(deck(gradient(LIGHT, '#ECE6DA'), { colorContrast: 'adjust' })), []);
-		assert.deepEqual(found(deck(gradient(LIGHT, DARK), { colors: ['#2F3B45', '#3A4650'], colorContrast: 'adjust' })), []);
 	});
 	test('under adjust the drawn color is reported where it is still under 3:1, with its ratio', () => {
 		const findings = found(deck(gradient('#AAAAAA', '#555555'), { colors: ['#FDE68A'], colorContrast: 'adjust' }));
@@ -80,7 +79,7 @@ describe('FR-20: opf/chart-color-contrast', () => {
 		assert.equal(drawn, '#FDE68A');
 		assert.equal(findings[0].measured.drawn, drawn);
 		assert.match(findings[0].message, /is drawn as #FDE68A \(colorContrast: adjust\)/);
-		assert.match(findings[0].message, /no one shade reaches 3:1 against every part of the card, so it is drawn as written\./);
+		assert.match(findings[0].message, /no one shade reaches 3:1 against every part of the card and keeps the series apart, so it is drawn as written\./);
 		assert.equal(findings[0].measured.contrast, Math.round(Math.min(colorContrast(drawn, '#AAAAAA'), colorContrast(drawn, '#555555')) * 100) / 100);
 	});
 });
@@ -193,7 +192,7 @@ describe('FR-20: a chart directly on the slide stands on every color of the slid
 		assert.deepEqual(findings.map((finding) => finding.measured.drawn), PASTELS, 'the two series keep their own colors');
 		for (const finding of findings) {
 			assert.equal(finding.severity, 'info');
-			assert.match(finding.message, /no one shade reaches 3:1 against every part of the background under the chart, so it is drawn as written\./);
+			assert.match(finding.message, /no one shade reaches 3:1 against every part of the background under the chart and keeps the series apart, so it is drawn as written\./);
 		}
 		// Where a shade holds on every color it is still drawn: a mid-tone between two light stops.
 		const light = slideChartBackdrop({ kind: 'gradient', stops: [{ color: LIGHT, position: 0 }, { color: '#ECE6DA', position: 1 }] });
@@ -206,5 +205,22 @@ describe('FR-20: a chart directly on the slide stands on every color of the slid
 		const weakest = (color) => Math.min(...split.map((on) => colorContrast(color, on)));
 		assert.ok(weakest(labels) >= weakest(axis) - 1e-9);
 		assert.equal(chartTextColor('#FFFFFF', undefined, '#1F2328', ['#607A8C']), '#1F2328', 'on one color the labels keep the text color');
+	});
+});
+
+describe('FR-20 (fable recheck F1): adjust never draws two series closer together than they were written', () => {
+	test('two dark series on a light-to-dark surface gradient stay as written, each reported once as info', () => {
+		const DARK_SERIES = ['#2F3B45', '#3A4650'];
+		const backdrop = { fill: { gradient: { type: 'linear', angle: 0, stops: [{ color: LIGHT, position: 0 }, { color: '#1B232A', position: 1 }] } } };
+		const surface = { ...backdrop, padding: 24 };
+		const document = deck(backdrop, { colors: DARK_SERIES, colorContrast: 'adjust' });
+		document.slides[0].blocks[0].surface = surface;
+		const findings = found(document);
+		assert.deepEqual(findings.map((finding) => finding.measured.drawn), DARK_SERIES, 'the two series keep their own colors');
+		for (const finding of findings) {
+			assert.equal(finding.severity, 'info');
+			assert.match(finding.message, /and keeps the series apart, so it is drawn as written\./);
+		}
+		assert.equal(findings.length, 2);
 	});
 });

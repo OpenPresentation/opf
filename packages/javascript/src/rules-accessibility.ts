@@ -915,7 +915,7 @@ const chartRules: ValidationRule[] = [
 								? `${label} (${color}) has ${worst.ratio.toFixed(1)}:1 contrast against ${where}, under the ${CHART_HIGHLIGHT_MUTED_MIN_CONTRAST}:1 the default muted color keeps, so the marks that are not highlighted may not be seen.`
 								: asWritten
 									? `${label} (${color}) has ${worst.ratio.toFixed(1)}:1 contrast against ${where}; it is drawn as written, under the 3:1 a chart mark needs to be seen.`
-									: `${label} (${color}) is drawn as ${drawnHex}${shadedFrom ? ', shaded from the written color (colorContrast: adjust),' : ' (colorContrast: adjust)'} and has ${worst.ratio.toFixed(1)}:1 contrast against ${where}, under the 3:1 a chart mark needs: ${engine !== undefined ? `no one shade reaches 3:1 against every part of ${short}${shadedFrom ? '' : ', so it is drawn as written'}` : `it is shaded against ${normalizeHexColor(fill) ?? fill} alone, and this background varies`}.`,
+									: `${label} (${color}) is drawn as ${drawnHex}${shadedFrom ? ', shaded from the written color (colorContrast: adjust),' : ' (colorContrast: adjust)'} and has ${worst.ratio.toFixed(1)}:1 contrast against ${where}, under the 3:1 a chart mark needs: ${engine !== undefined ? `no one shade reaches 3:1 against every part of ${short}${shadedFrom ? '' : ' and keeps the series apart, so it is drawn as written'}` : `it is shaded against ${normalizeHexColor(fill) ?? fill} alone, and this background varies`}.`,
 							help: muted
 								? `Choose a muted color with at least ${CHART_HIGHLIGHT_MUTED_MIN_CONTRAST}:1 contrast against ${short}, or leave mutedColor out to use the default.`
 								: asWritten
