@@ -53,6 +53,9 @@ describe('color-scheme slots and roles are hex colors', () => {
     // The same roles stay valid as inline overrides on design.colorScheme, beside the record's id.
     const inline = checkAll({ name: 'Roles', design: { colorScheme: { id: 'cool-horizon', background: '#0B1B2B', text: '#E8F1F8' } }, slides: [{ title: 'T' }] });
     assert.deepEqual(errorsOf(inline), []);
+    // A copy a document embeds under catalogs.<group>.colorSchemes is checked against the same record schema.
+    const embedded = checkAll({ name: 'Roles', design: { colorScheme: 'night-roles' }, catalogs: { custom: { colorSchemes: { 'night-roles': { name: 'Night', dark1: '#0B1B2B', background: '#0B1B2B' } } } }, slides: [{ title: 'T' }] });
+    assert.ok(errorsOf(embedded).some((finding) => finding.ruleId === 'opf/catalog-record'), JSON.stringify(errorsOf(embedded)));
   });
   test('ColorScheme.custom is gone from the schema', async () => {
     const { schemas } = await import('../dist/schemas.js');
