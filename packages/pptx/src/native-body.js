@@ -559,6 +559,22 @@ const explicitStyle = attributes => {
   return attributes;
 };
 
+/**
+ * FR-13 C: a subtitle bound to the Subtitle placeholder keeps the look of the free text box it was: no autofit (the placeholder's own
+ * cannot shrink or move it), no space before or after a paragraph (the master's body style, which a Subtitle placeholder follows, has
+ * space before), and every run's weight and slant written (a layout whose subtitle sample is bold makes its levels bold).
+ */
+export function nativeSubtitles(xml, names) {
+  if (!names?.size) return xml;
+  return xml.replace(/<p:sp>[\s\S]*?<\/p:sp>/g, shape => {
+    const name = shape.match(/<p:cNvPr\b[^>]*\bname="([^"]*)"/)?.[1];
+    if (!names.has(name)) return shape;
+    shape = shape.replace(/(<a:bodyPr\b[^>]*?)(?:\/>|>[\s\S]*?<\/a:bodyPr>)/, '$1><a:noAutofit/></a:bodyPr>');
+    shape = shape.replace(/<a:pPr\b([^>]*?)\/>|<a:pPr\b[^>]*>[\s\S]*?<\/a:pPr>/g, (pPr, empty) => empty !== undefined ? `<a:pPr${empty}>${NO_SPACE_BEFORE}${NO_SPACE_AFTER}</a:pPr>` : zeroParagraphSpace(pPr));
+    return shape.replace(/<a:rPr\b([^>]*?)(\/?)>/g, (rPr, attributes, empty) => `<a:rPr${explicitStyle(attributes)}${empty}>`);
+  });
+}
+
 /** Only prototype objects receive explicit no-autofit and paragraph typing defaults. */
 export function nativeBodyDefaults(xml, records) {
   if (!records?.size) return xml;
