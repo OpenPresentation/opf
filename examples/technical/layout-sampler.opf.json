@@ -1732,7 +1732,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           },
-          "titleSlide": true
+          "type": "title"
         },
         "section": {
           "name": "Section",
@@ -1761,7 +1761,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
           },
-          "titleSlide": true
+          "type": "section"
         },
         "agenda": {
           "name": "Agenda",
@@ -1828,7 +1828,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
           },
-          "titleSlide": true
+          "type": "titleOnly"
         },
         "closing": {
           "name": "Closing",
@@ -1868,7 +1868,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
           },
-          "titleSlide": true
+          "type": "title"
         },
         "text": {
           "name": "Text",
@@ -3132,7 +3132,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover-split.svg"
           },
-          "titleSlide": true
+          "type": "title"
         },
         "section-picture": {
           "name": "Section picture",
@@ -3172,7 +3172,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/section-picture.svg"
           },
-          "titleSlide": true
+          "type": "section"
         },
         "agenda-beside": {
           "name": "Agenda beside",
@@ -3371,7 +3371,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover-top.svg"
           },
-          "titleSlide": true
+          "type": "title"
         },
         "cover-middle": {
           "name": "Cover middle",
@@ -3409,7 +3409,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover-middle.svg"
           },
-          "titleSlide": true
+          "type": "title"
         },
         "section-centered": {
           "name": "Section centered",
@@ -3438,7 +3438,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/section-centered.svg"
           },
-          "titleSlide": true
+          "type": "section"
         },
         "chart-under-title": {
           "name": "Chart under title",

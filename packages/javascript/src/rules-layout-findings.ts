@@ -128,7 +128,7 @@ const textShrunk: ValidationRule = {
 
 // ------------------------------------------------------------------ title-slide-style-ignored
 
-// OPF 0.38: design.titleSlide styles the title and subtitle of a title slide (a slide whose layout record says titleSlide: true); set on another slide,
+// OPF 0.38: design.titleSlide styles the title and subtitle of a title slide (a slide whose layout record's type is title or section); set on another slide,
 // it changes nothing. Reported only for the slide's own key: on the deck, a theme or a layout record it is meant for some slides only.
 const titleSlideStyleIgnored: ValidationRule = {
 	info: titleSlideStyleIgnoredRule,
@@ -140,7 +140,7 @@ const titleSlideStyleIgnored: ValidationRule = {
 			context.report(titleSlideStyleIgnoredRule, {
 				path: `${slide.path}/design/titleSlide`,
 				slide,
-				message: 'design.titleSlide styles the title and subtitle of a title slide (a slide whose layout record says titleSlide: true, such as a cover, section, statement or closing); this slide is none.',
+				message: 'design.titleSlide styles the title and subtitle of a title slide (a slide whose layout record\'s type is title or section, such as a cover, a section or a closing); this slide is none.',
 				help: 'Move the keys into `design.title` and `design.subtitle` to style this slide, or remove `design.titleSlide`.',
 			});
 		}

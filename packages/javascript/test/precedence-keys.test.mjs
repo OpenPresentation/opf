@@ -90,7 +90,7 @@ test("a deck's variant on two slides of one title slide record: one finding list
 });
 
 test("a nested title slide key names its full path, and a custom record's titleSlide.title caps beats the deck's (its rule does not)", () => {
-  const catalogs = { custom: { layouts: { part: { name: 'Part', titleSlide: true, design: { titleSlide: { title: { rule: 'below', caps: 'small' } } } } } } };
+  const catalogs = { custom: { layouts: { part: { name: 'Part', type: 'section', design: { titleSlide: { title: { rule: 'below', caps: 'small' } } } } } } };
   const found = findings({ catalogs, design: { titleSlide: { title: { rule: 'above', caps: 'all' } } }, slides: [{ layout: 'custom:part', title: 'Part one', design: { titleSlide: { title: { fontWeight: 300 } } } }] });
   assert.deepEqual(found.map((entry) => [entry.path, entry.message]), [['/design/titleSlide/title/caps', 'Layout `custom:part` sets its own design.titleSlide.title.caps ("small"), so the deck\'s design.titleSlide.title.caps "all" does not reach slide 1. Write design.titleSlide.title.caps on the slide to change it there.']]);
   // The fix writes it into the slide's own design.titleSlide.title, beside the slide's fontWeight.

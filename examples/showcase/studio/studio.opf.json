@@ -380,7 +380,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover-split.svg"
           },
-          "titleSlide": true
+          "type": "title"
         },
         "agenda-beside": {
           "name": "Agenda beside",
@@ -468,7 +468,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
           },
-          "titleSlide": true
+          "type": "titleOnly"
         },
         "section-picture": {
           "name": "Section picture",
@@ -508,7 +508,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/section-picture.svg"
           },
-          "titleSlide": true
+          "type": "section"
         },
         "numbers": {
           "name": "Numbers",
@@ -870,7 +870,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
           },
-          "titleSlide": true
+          "type": "title"
         }
       },
       "themes": {

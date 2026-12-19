@@ -33,7 +33,7 @@
 // `layout`: Change Layout to it from a template removes the stored layout, with `layout-changed`. A block read from a placeholder of a region gets a `region` pin when plain binding would put it
 // elsewhere; content that document provenance restored is never pinned.
 
-import {anchorY, composeLayoutAreas, composeSlide, isLayoutTemplate, layoutTemplate, bindRegions, regionAccepts, renamedLayout, renamedLayoutTitlePosition} from '@openpresentation/opf/composition';
+import {anchorY, composeLayoutAreas, composeSlide, HEADING_AREAS, isLayoutTemplate, layoutTemplate, layoutType, bindRegions, regionAccepts, renamedLayout, renamedLayoutTitlePosition} from '@openpresentation/opf/composition';
 import {validateCatalogRecord, catalogRecords, resolveReference} from '@openpresentation/opf';
 import {gallery} from '@openpresentation/gallery';
 import {decodeTextTag, encodeTextTag} from './code-provenance.js';
@@ -59,13 +59,26 @@ const NAME = /^[a-z][a-z0-9-]*$/;
 const MAX_REGIONS = 144;
 
 /**
- * The PowerPoint layout type of a built-in id (design section 8); every other template is `cust`. `statement` is `cust` too
- * (coordinator decision on RR-81): `titleOnly` would contradict its message placeholder.
+ * The PowerPoint layout type of a built-in content id (design section 8); every other content template is `cust`. A title slide or titleOnly
+ * record takes its type from the record's `type` instead (powerPointLayoutType).
  */
 export const POWERPOINT_LAYOUT_TYPES = Object.freeze({
-  cover: 'title', section: 'secHead', text: 'obj', list: 'obj', agenda: 'obj', faq: 'obj',
+  text: 'obj', list: 'obj', agenda: 'obj', faq: 'obj',
   'two-column': 'twoObj', comparison: 'twoObj', 'image-beside': 'picTx',
 });
+
+/**
+ * OPF 0.38: the PowerPoint layout type of a record, from its `type`: `title` is PowerPoint's Title Slide (`title`), `section` its Section Header
+ * (`secHead`), `titleOnly` its Title Only (`titleOnly`) when the record has no body region, else `cust` (the statement: `titleOnly` would
+ * contradict its message placeholder, the coordinator decision on RR-81). A `content` record keeps its built-in id's type, else `cust`.
+ */
+export function powerPointLayoutType(id, record) {
+  const type = layoutType(record);
+  if (type === 'title') return 'title';
+  if (type === 'section') return 'secHead';
+  if (type === 'titleOnly') return (Array.isArray(record?.regions) ? record.regions : []).every(entry => HEADING_AREAS.includes(entry?.name)) ? 'titleOnly' : 'cust';
+  return POWERPOINT_LAYOUT_TYPES[id] ?? 'cust';
+}
 const TITLE_ANCHOR = {top: 't', middle: 'ctr', bottom: 'b'};
 
 /**
@@ -375,7 +388,7 @@ export function writeTemplateLayouts(output, slides, templates, bindings = new M
       else if (template.recomposedBody) name += ' (automatic grid)';
       if (taken.has(name)) name = `${name} (${template.group}:${template.id})`;
       taken.add(name);
-      const type = POWERPOINT_LAYOUT_TYPES[template.id] ?? 'cust';
+      const type = powerPointLayoutType(template.id, template.record);
       const placeholders = layoutPlaceholders(template);
       let xml = read(base);
       xml = xml.replace(/<p:sldLayout\b[^>]*>/, open => `${open.slice(0, -1).replace(/\s+(?:type|userDrawn|showMasterSp)="[^"]*"/g, '')} type="${type}" userDrawn="1">`);
@@ -616,7 +629,7 @@ export function foreignLayoutReference(layout, catalogs = [gallery]) {
   const options = catalogs === undefined ? {} : {catalogs};
   // Use core's default catalog resolution: a same-id record in another host catalog must never supply a misleading name match.
   const builtins = catalogRecords({}, 'layouts', options).filter(entry => entry.group === 'default' && isTemplate(entry.record))
-    .filter(entry => Object.hasOwn(POWERPOINT_LAYOUT_TYPES, entry.id) || ['image', 'gallery', 'chart', 'chart-beside', 'table', 'table-beside', 'code', 'pillars', 'process', 'timeline', 'quote', 'metrics', 'scorecard', 'hero', 'dashboard', 'team', 'logos', 'statement', 'closing'].includes(entry.id))
+    .filter(entry => Object.hasOwn(POWERPOINT_LAYOUT_TYPES, entry.id) || layoutType(entry.record) !== 'content' || ['image', 'gallery', 'chart', 'chart-beside', 'table', 'table-beside', 'code', 'pillars', 'process', 'timeline', 'quote', 'metrics', 'scorecard', 'hero', 'dashboard', 'team', 'logos', 'statement', 'closing'].includes(entry.id))
     .filter(entry => resolveReference({}, 'layouts', `default:${entry.id}`, options)?.source === entry.source);
   const id = types[type];
   if (id) return builtins.some(entry => entry.id === id) ? `default:${id}` : undefined;

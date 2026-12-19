@@ -24,7 +24,7 @@ const compose = (deck, index = 0) => {
 const item = (result, field) => result.items.find((entry) => entry.field === field);
 const bottom = (box) => box.y + box.height;
 const RULED = ['cover', 'cover-middle', 'cover-split', 'cover-top', 'closing', 'numbers', 'section', 'section-picture', 'statement'];
-const TITLE_SLIDES = ['cover', 'cover-top', 'cover-middle', 'cover-split', 'section', 'section-centered', 'section-picture', 'closing', 'statement'];
+const TITLE_SLIDES = ['cover', 'cover-top', 'cover-middle', 'cover-split', 'section', 'section-centered', 'section-picture', 'closing'];
 const slideOn = (layout) => layout === 'numbers'
   ? { layout, title: 'Where we stand', metrics: [{ value: '12%', label: 'Growth' }, { value: '4', label: 'Regions' }, { value: '98%', label: 'Retention' }] }
   : { layout, title: 'Annual review' };
@@ -92,7 +92,7 @@ describe("a layout record's title rule is a default", () => {
   });
 
   test("a custom record's rule, and a record's subtitle rule, are defaults as well; the record's other fields still beat the deck", () => {
-    const record = { name: 'Part', titleSlide: true, design: { title: { rule: 'below', caps: 'all' }, subtitle: { rule: 'above' } }, regions: [{ name: 'title' }] };
+    const record = { name: 'Part', type: 'section', design: { title: { rule: 'below', caps: 'all' }, subtitle: { rule: 'above' } }, regions: [{ name: 'title' }] };
     const hints = resolveDesignHints({ presentation: { design: { title: { rule: 'none', caps: 'small' }, subtitle: { rule: 'below' } } }, layout: record, slideIndex: 0 });
     assert.equal(hints.title.rule, 'none');
     assert.equal(hints.subtitle.rule, 'below');
@@ -177,7 +177,7 @@ describe("the deck's and the theme's design.title.color and fontSize do not reac
   });
 
   test("not from the deck's or the theme's design.title, as fontSize; the same level's design.titleSlide.title answers", () => {
-    const titleSlide = { titleSlide: true, regions: [{ name: 'title' }] };
+    const titleSlide = { type: 'title', regions: [{ name: 'title' }] };
     const levels = {
       theme: { theme: { design: { title: { color: 'accent5' } } } },
       deck: { presentation: { design: { title: { color: 'accent5' } } } },
@@ -227,7 +227,7 @@ describe("the deck's and the theme's design.title.color and fontSize do not reac
   });
 
   test("a layout record's design.title color and fontSize reach its title slides (they belong to that layout)", () => {
-    const titleSlide = { titleSlide: true, regions: [{ name: 'title' }], design: { title: { color: 'accent5', fontSize: 52 } } };
+    const titleSlide = { type: 'title', regions: [{ name: 'title' }], design: { title: { color: 'accent5', fontSize: 52 } } };
     const result = resolveDesignHints({ layout: titleSlide, presentation: { design: { title: { color: 'primary', fontSize: 30 } } }, slideIndex: 0 });
     assert.deepEqual([result.title.color, result.title.fontSize, result.sources['title.color']], ['accent5', 52, 'layout']);
     // The slide's own value beats it.

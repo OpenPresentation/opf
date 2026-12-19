@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gallery} from '@openpresentation/gallery';
 import {fix, validate} from '@openpresentation/opf';
-import {isTitleSlideLayout, resolveDesignHints} from '@openpresentation/opf/composition';
+import {layoutType, resolveDesignHints} from '@openpresentation/opf/composition';
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/chartex-fallback-main.json', import.meta.url), 'utf8'));
 const sealed = fixture.decks['world-category'];
@@ -25,7 +25,7 @@ assert.ok(starts.length >= 8 && starts.length < aligned.length, aligned.join(', 
 const deck = design => ({...structuredClone(sealed), design, slides: [...structuredClone(sealed.slides), ...aligned.map((id, index) => ({id: `s${index}`, layout: id, title: '見出し', text: '本文'}))]});
 const drawn = document => document.slides.map((slide, index) => {
   const record = typeof slide.layout === 'string' ? gallery.layouts[slide.layout] : undefined;
-  return resolveDesignHints({slide, layout: record, presentation: document, slideIndex: index, titleSlide: isTitleSlideLayout(record)}).align;
+  return resolveDesignHints({slide, layout: record, presentation: document, slideIndex: index, type: layoutType(record)}).align;
 });
 const options = {catalogs: [gallery], maxRounds: 3};
 const keeps = result => result.applied.filter(entry => entry.fix === 'keep-design-keys');

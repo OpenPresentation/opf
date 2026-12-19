@@ -204,7 +204,7 @@ export const AUDIT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { variables: { headline: { type: "text", value: "A short headline", maxLength: 24 } }, slides: [{ title: "{{headline}}" }] },
   ),
   "opf/title-slide-style-ignored": ex(
-    "Move the keys into `design.title` (and `design.subtitle`) on this slide, or remove `design.titleSlide`: it styles only a title slide, a slide whose layout record says `titleSlide: true`, such as a cover, a section, a closing or a statement.",
+    "Move the keys into `design.title` (and `design.subtitle`) on this slide, or remove `design.titleSlide`: it styles only a title slide, a slide whose layout record says `type: \"title\"` or `type: \"section\"`, such as a cover, a section or a closing.",
     { title: "Revenue grew in every region", items: ["North", "South"], design: { titleSlide: { title: { fontSize: 44 } } } },
     { title: "Revenue grew in every region", items: ["North", "South"], design: { title: { fontSize: 44 } } },
   ),

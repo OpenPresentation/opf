@@ -90,7 +90,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover-split.svg"
           },
-          "titleSlide": true
+          "type": "title"
         },
         "cover": {
           "name": "Cover",
@@ -128,7 +128,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           },
-          "titleSlide": true
+          "type": "title"
         }
       },
       "themes": {

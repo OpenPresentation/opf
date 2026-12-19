@@ -119,12 +119,23 @@ export const TITLE_SLIDE_FLOW_FIELDS = ['fontWeight', 'letterSpacing', 'caps', '
  * ("none" removes it). The one exception to "the layout record beats the deck and the theme"; every other field keeps that order.
  */
 export const RECORD_DEFAULT_FIELDS = ['rule'] as const;
+/** OPF 0.38: the kinds of slide a layout record names with `type`, in PowerPoint's words; `content` is the default. */
+export const LAYOUT_TYPES = ['title', 'section', 'titleOnly', 'content'] as const;
+export type LayoutType = typeof LAYOUT_TYPES[number];
 /**
- * OPF 0.38: whether a layout is a title slide's: its record says `titleSlide: true`. A title slide is a slide whose title is its message (a cover, a
- * section, a statement, a closing). The gallery's title slide records say it, a copy keeps it, and a deck's own record joins by setting it.
- * A slide without body content on any other layout is a supporting slide: no name list and no content test decide it.
+ * OPF 0.38: the kind of slide a layout record makes, its `type` (`content` when it says none or a value the schema does not allow). The
+ * gallery's covers and closing say `title`, its sections `section`, its statement `titleOnly`; a copy keeps the type and a deck's own record
+ * says its own. No name list and no content test decide it (a slide without a layout and without body content is `titleOnly`: composeSlide).
  */
-export const isTitleSlideLayout = (layout: unknown): boolean => object(layout).titleSlide === true;
+export const layoutType = (layout: unknown): LayoutType => {
+  const type = object(layout).type;
+  return (LAYOUT_TYPES as readonly unknown[]).includes(type) ? type as LayoutType : 'content';
+};
+/**
+ * OPF 0.38: whether a layout is a title slide's: its record's type is `title` (a cover, a closing) or `section` (a divider). A title slide is a
+ * slide whose title is its message; design.titleSlide styles its title and subtitle. A `titleOnly` slide (a statement) is no title slide.
+ */
+export const isTitleSlideLayout = (layout: unknown): boolean => { const type = layoutType(layout); return type === 'title' || type === 'section'; };
 
 /** The effective value of every shared design key, in the document's words. A key nobody sets is absent, so the engine default applies. */
 export interface DesignHints {
@@ -154,8 +165,13 @@ export interface DesignHints {
    * default applies (EYEBROW_TAG_SIZE, weight 700, the primary, capitals tracked EYEBROW_LETTER_SPACING where the script has case).
    */
   tag?: TagStyle;
-  /** OPF 0.38: whether the slide is a title slide (its layout record says `titleSlide: true`), so design.titleSlide styles its title and subtitle. */
+  /** OPF 0.38: whether the slide is a title slide (its layout record's type is `title` or `section`), so design.titleSlide styles its title and subtitle. */
   titleSlide?: boolean;
+  /**
+   * OPF 0.38: whether the slide is a heading that stands alone but is no title slide (its layout record's type is `titleOnly`, or it has no layout
+   * and no body content): the deck's and the theme's design.title.fontSize do not reach its title, so it keeps the engine's grown size.
+   */
+  titleOnly?: boolean;
 }
 
 /** A style field's name in `sources` and `paths`: `title.align`, `subtitle.fontSize`, `tag.color`. */
@@ -228,8 +244,8 @@ export interface ResolveDesignHintsOptions {
   slideIndex?: number;
   /** Host-resolved deck-level values. They rank with the deck's `design`, above it, and below the slide's. */
   deck?: DesignHints;
-  /** Whether the slide is a title slide; default: whether its layout record says `titleSlide: true` (isTitleSlideLayout). */
-  titleSlide?: boolean;
+  /** The kind of slide; default: its layout record's type (layoutType). `title` and `section` are title slides. */
+  type?: LayoutType;
 }
 
 const ALIGNMENTS = ['start', 'center', 'end'];
@@ -270,6 +286,7 @@ const object = (value: unknown): Record<string, unknown> => value && typeof valu
  * On a title slide (`titleSlide`) each level's design.titleSlide.title field comes before its design.title field (design.titleSlide.subtitle before
  * design.subtitle), so a slide's own title.fontWeight beats a deck's titleSlide.title.fontWeight; fontSize and color (TITLE_SLIDE_OWN_FIELDS) are read
  * from design.titleSlide only on the deck's and the theme's level: the slide's own design.title and its layout record's apply on the title slide. A layout record's rule (RECORD_DEFAULT_FIELDS) is read last, after the theme's: it is a default.
+ * On a `titleOnly` slide the title takes design.title alone and skips the deck's and the theme's fontSize (design.titleSlide never reaches it).
  *
  * Composition, the renderer, the PPTX exporter and the audit all take their values from here (`SlideComposition.design`), so they cannot
  * disagree.
@@ -302,8 +319,10 @@ export function resolveDesignHints(options: ResolveDesignHintsOptions = {}): Res
     }
     result.listBullet = merged;
   }
-  const titleSlide = options.titleSlide ?? isTitleSlideLayout(options.layout);
+  const type = options.type ?? layoutType(options.layout);
+  const titleSlide = type === 'title' || type === 'section', titleOnly = type === 'titleOnly';
   if (titleSlide) result.titleSlide = true;
+  if (titleOnly) result.titleOnly = true;
   // The levels of the style objects, nearest first, each with the path a value read from it names.
   const levels: { design: Record<string, unknown>; source: DesignHintSource; at: (name: string, key: string) => string }[] = [
     { design: slide, source: 'slide', at: (name, key) => `slides.${index}.design.${name}.${key}` },
@@ -321,8 +340,10 @@ export function resolveDesignHints(options: ResolveDesignHintsOptions = {}): Res
       // A title slide's size and color are its own (TITLE_SLIDE_OWN_FIELDS): the deck's and the theme's design.title.fontSize and .color do not
       // reach it; the slide's own and its layout record's do.
       const own = owners.length > 1 && (TITLE_SLIDE_OWN_FIELDS as readonly string[]).includes(key);
+      // A titleOnly slide's title keeps the engine's grown size: the deck's and the theme's design.title.fontSize do not reach it.
+      const grown = titleOnly && target === 'title' && key === 'fontSize';
       const order = (RECORD_DEFAULT_FIELDS as readonly string[]).includes(key) ? defaultLevels : levels;
-      search: for (const level of order) for (const owner of own && (level.source === 'deck' || level.source === 'theme') ? owners.slice(0, 1) : owners) {
+      search: for (const level of order) for (const owner of (own || grown) && (level.source === 'deck' || level.source === 'theme') ? owners.slice(0, own ? 1 : 0) : owners) {
         const value = styleAt(level.design, owner)[key];
         if (value === undefined || !styleValueAllowed(owner, key, value)) continue;
         style[key] = value;

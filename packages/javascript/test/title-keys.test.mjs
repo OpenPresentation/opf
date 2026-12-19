@@ -1,5 +1,5 @@
 // OPF 0.38 title keys (opf#1690): design.title and design.subtitle style every slide's title and subtitle; design.titleSlide.{title, subtitle}
-// styles a title slide's (a slide whose layout record says titleSlide: true) and wins there. Every design key and every field of a style object
+// styles a title slide's (a slide whose layout record's type is title or section) and wins there. Every design key and every field of a style object
 // resolves on its own in one order: the slide, the layout record, the deck, the theme (a record's rule is a default, read last).
 // The deck's and the theme's design.title.fontSize and .color never reach a title slide (the slide's own do); the other fields flow (TITLE_SLIDE_FLOW_FIELDS). FR-18's title rule is a
 // field of the style objects (title-rule-default-title-slide-color.test.mjs has the record rule, the full rule and the title slide color). The released flat keys titleAlignment and
@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { gallery } from '@openpresentation/gallery';
-import { composeSlide, isTitleSlideLayout, TITLE_SLIDE_FLOW_FIELDS, TITLE_SLIDE_OWN_FIELDS, resolveDesignHints, TAG_CHIP_INSET, TITLE_POSITIONS } from '../dist/composition.js';
+import { composeSlide, isTitleSlideLayout, layoutType, TITLE_SLIDE_FLOW_FIELDS, TITLE_SLIDE_OWN_FIELDS, resolveDesignHints, TAG_CHIP_INSET, TITLE_POSITIONS } from '../dist/composition.js';
 import { fix, renameRecordKeys, validate } from '../dist/index.js';
 
 const title = (result) => result.items.find((item) => item.field === 'title');
@@ -16,17 +16,19 @@ const subtitle = (result) => result.items.find((item) => item.field === 'subtitl
 const list = { items: ['North grew twelve percent this year', 'South grew nine percent this year', 'East held its share all year'] };
 const deck = (slides, extra = {}) => ({ name: 'Title keys', language: 'en-US', ...extra, slides });
 const layout = (id, design) => ({ ...gallery.layouts[id], design: { ...gallery.layouts[id].design, ...design } });
-// LH-200 added cover-top, cover-middle and section-centered, title slides too.
-const TITLE_SLIDES = ['cover', 'cover-top', 'cover-middle', 'cover-split', 'section', 'section-centered', 'section-picture', 'closing', 'statement'];
+// LH-200 added cover-top, cover-middle and section-centered, title slides too. The statement is titleOnly: no title slide.
+const TITLE_SLIDES = ['cover', 'cover-top', 'cover-middle', 'cover-split', 'section', 'section-centered', 'section-picture', 'closing'];
 const compose = (slide, options = {}) => composeSlide(slide, { slideIndex: 0, ...(slide.layout && gallery.layouts[slide.layout] ? { layout: gallery.layouts[slide.layout] } : {}), ...options });
 
-test('a title slide is declared by its layout record: the nine gallery title slides say titleSlide: true, every other gallery record does not', () => {
-  const declared = Object.entries(gallery.layouts).filter(([, record]) => record.titleSlide === true).map(([id]) => id).sort();
+test('a title slide is declared by its layout record: the eight gallery title slides say type title or section, every other gallery record does not', () => {
+  const declared = Object.entries(gallery.layouts).filter(([, record]) => isTitleSlideLayout(record)).map(([id]) => id).sort();
   assert.deepEqual(declared, [...TITLE_SLIDES].sort());
   for (const id of TITLE_SLIDES) assert.equal(isTitleSlideLayout(gallery.layouts[id]), true, id);
   // No name list: a record named cover that does not say it is no title slide, and a custom record that says it is one.
   assert.equal(isTitleSlideLayout({ id: 'cover', regions: [{ name: 'title' }] }), false);
-  assert.equal(isTitleSlideLayout({ id: 'lead', titleSlide: true, regions: [{ name: 'title' }] }), true);
+  assert.equal(isTitleSlideLayout({ id: 'lead', type: 'section', regions: [{ name: 'title' }] }), true);
+  assert.equal(isTitleSlideLayout({ id: 'lead', type: 'titleOnly', regions: [{ name: 'title' }] }), false);
+  assert.equal(layoutType({ id: 'lead', type: 'slide', regions: [] }), 'content');
   assert.equal(isTitleSlideLayout('cover'), false);
 });
 
@@ -43,11 +45,11 @@ test('a slide without body content on a supporting layout stays a supporting sli
   assert.equal(compose({ layout: 'cover', title: 'Annual review', items: ['One', 'Two'] }, { presentation }).design.titleSlide, true);
 });
 
-test('a custom layout record with titleSlide: true takes design.titleSlide', () => {
-  const lead = { ...structuredClone(gallery.layouts.section), id: 'lead', titleSlide: true };
+test('a custom layout record with type section takes design.titleSlide', () => {
+  const lead = { ...structuredClone(gallery.layouts.section), id: 'lead', type: 'section' };
   const presentation = { design: { titleSlide: { title: { fontSize: 66 } } } };
   assert.equal(title(composeSlide({ layout: 'custom:lead', title: 'Part two' }, { layout: lead, presentation, slideIndex: 0 })).requestedSize?.size, 66);
-  const plain = { ...lead, titleSlide: false };
+  const plain = { ...lead, type: 'content' };
   assert.equal(title(composeSlide({ layout: 'custom:lead', title: 'Part two' }, { layout: plain, presentation, slideIndex: 0 })).requestedSize, undefined);
 });
 
@@ -77,7 +79,7 @@ test('every other field flows from design.title (design.subtitle) to a title sli
   assert.deepEqual([...TITLE_SLIDE_FLOW_FIELDS], ['fontWeight', 'letterSpacing', 'caps', 'align', 'rule']);
   const values = { fontWeight: 300, letterSpacing: 0.04, caps: 'small', align: 'center', rule: 'below' };
   const others = { fontWeight: 600, letterSpacing: -0.02, caps: 'all', align: 'end', rule: 'none' };
-  const titleSlide = { titleSlide: true, regions: [{ name: 'title' }] };
+  const titleSlide = { type: 'title', regions: [{ name: 'title' }] };
   for (const field of TITLE_SLIDE_FLOW_FIELDS) {
     const flows = resolveDesignHints({ presentation: { design: { title: { [field]: values[field] }, subtitle: { [field]: values[field] } } }, layout: titleSlide, slideIndex: 0 });
     assert.equal(flows.title[field], values[field], `title.${field} flows`);
@@ -112,7 +114,7 @@ test('one cascade per field: the slide, the layout record, the deck, the theme',
   assert.equal(slideOver.paths['title.align'], 'slides.0.design.title.align');
   assert.equal(slideOver.surface, 'none');
   // On a title slide the levels keep their order: a slide's design.title field beats a deck's design.titleSlide.title field.
-  const own = at({ presentation: { design: { titleSlide: { title: { fontWeight: 300 } } } }, layout: { titleSlide: true, regions: [] }, slide: { design: { title: { fontWeight: 800 } } } });
+  const own = at({ presentation: { design: { titleSlide: { title: { fontWeight: 300 } } } }, layout: { type: 'title', regions: [] }, slide: { design: { title: { fontWeight: 800 } } } });
   assert.equal(own.title.fontWeight, 800);
 });
 
@@ -238,13 +240,13 @@ test("opf fix moves titleAlignment and the title region's rule; FR-19's titleSiz
   }
 });
 
-test('a stale embedded 0.37 copy of a gallery title slide is replaced with the current record, which says titleSlide: true', () => {
+test('a stale embedded 0.37 copy of a gallery title slide is replaced with the current record, which says its type', () => {
   const old = structuredClone(gallery.layouts.cover);
-  delete old.id; delete old.$schema; delete old.titleSlide;
+  delete old.id; delete old.$schema; delete old.type;
   old.design = { titleAlignment: 'start', align: 'start', variant: 'brand' };
   old.regions = old.regions.map((region) => region.name === 'title' ? { ...region, rule: true } : region);
   const result = fix(deck([{ layout: 'cover', title: 'Annual review' }], { catalogs: { default: { source: 'https://www.pptx.gallery', layouts: { cover: old } } } }), { catalogs: [gallery] });
-  assert.equal(result.document.catalogs.default.layouts.cover.titleSlide, true);
+  assert.equal(result.document.catalogs.default.layouts.cover.type, 'title');
   assert.deepEqual(result.document.catalogs.default.layouts.cover.design.title, { rule: 'above' });
   assert.equal(result.report.schemaValid, true, JSON.stringify(result.findings.slice(0, 3)));
 });
@@ -276,7 +278,7 @@ test('opf/title-slide-style-ignored: a slide sets design.titleSlide but its layo
 test("an auto subtitle keeps its size while the slide has room: a 72 pt title slide title does not set it smaller (Fable's case)", () => {
   const long = 'Our regional teams grew revenue in every market this year';
   const sub = 'Annual review, fiscal year 2026';
-  for (const id of ['cover', 'section', 'cover-split', 'statement', 'closing']) {
+  for (const id of ['cover', 'section', 'cover-split', 'closing']) {
     const plain = subtitle(compose({ layout: id, title: long, subtitle: sub }));
     const sized = compose({ layout: id, title: long, subtitle: sub }, { presentation: { design: { titleSlide: { title: { fontSize: 72 } } } } });
     assert.equal(title(sized).requestedSize.drawn, 72, id);
@@ -292,7 +294,7 @@ test('without room an auto subtitle grows only as far as the slide holds it, and
   const long = 'Our regional teams grew revenue in every market this year and will grow again next year in every region we serve across the world';
   const sub = 'What we shipped, what we learned, where we grew and where we fell short, and the plan for the year ahead in every region we serve';
   const presentation = { design: { titleSlide: { title: { fontSize: 72 } } } };
-  for (const id of ['cover', 'statement']) {
+  for (const id of ['cover', 'section']) {
     const result = compose({ layout: id, title: long, subtitle: sub }, { presentation });
     const alone = compose({ layout: id, title: long }, { presentation });
     const item = subtitle(result);
@@ -613,7 +615,7 @@ test("Fable's sweep: every deck value of every shared key keeps its 0.37 effect 
     const after = result.document;
     ids.forEach((id, index) => {
       const record = gallery.layouts[id];
-      const hints = resolveDesignHints({ slide: after.slides[index], layout: record, presentation: { design: after.design }, slideIndex: index, titleSlide: isTitleSlideLayout(record) });
+      const hints = resolveDesignHints({ slide: after.slides[index], layout: record, presentation: { design: after.design }, slideIndex: index, type: layoutType(record) });
       assert.deepEqual(read(hints, key), value, `${variant} ${key} ${JSON.stringify(value)} on ${id}`);
       cases += variant === 'writtenFor' ? 1 : 0;
     });

@@ -84,7 +84,7 @@ test('design.title.fontSize: a number requests that many points of every title t
   assert.ok(near(long.text.fontSize, 40 * 4 / 3));
 });
 
-test('design.titleSlide.title.fontSize: applies on a title slide (a layout record with titleSlide: true, such as a cover or a statement); a slide with a body keeps auto', () => {
+test('design.titleSlide.title.fontSize: applies on a title slide (a layout record of type title or section, such as a cover); a slide with a body keeps auto', () => {
   const words = 'A longer cover title that takes three lines at display size easily';
   const cover = title(composeSlide({ title: words, design: { titleSlide: { title: { fontSize: 56.25 } } } }, { layout: gallery.layouts.cover }));
   assert.ok(near(cover.text.fontSize, HEADING_DISPLAY_SIZES.title));
@@ -94,8 +94,8 @@ test('design.titleSlide.title.fontSize: applies on a title slide (a layout recor
   const automatic = title(composeSlide({ title: words }, { layout: gallery.layouts.cover }));
   assert.ok(automatic.text.fontSize < HEADING_DISPLAY_SIZES.title);
   assert.equal(automatic.requestedSize, undefined);
-  // A statement title with no body is its slide's message.
-  const statement = title(composeSlide({ title: 'Trust is earned in small steps', design: { titleSlide: { title: { fontSize: 56.25 } } } }, { layout: gallery.layouts.statement }));
+  // A statement (titleOnly) title with no body is its slide's message; its own design.title sets its size, design.titleSlide does not.
+  const statement = title(composeSlide({ title: 'Trust is earned in small steps', design: { title: { fontSize: 56.25 } } }, { layout: gallery.layouts.statement }));
   assert.ok(near(statement.text.fontSize, HEADING_DISPLAY_SIZES.title));
   // A content slide draws as with auto.
   const content = composeSlide({ title: 'Revenue grew in every region', blocks: [list], design: { titleSlide: { title: { fontSize: 56.25 } } } });
@@ -143,7 +143,8 @@ test('design.title.fontSize resolves per field; a value the schema refuses is sk
   assert.equal(hints.paths['title.fontSize'], 'slides.2.design.title.fontSize');
   // design.titleSlide applies only to a title slide.
   assert.equal(resolveDesignHints({ theme: { design: { titleSlide: { title: { fontSize: 56.25 } } } } }).title, undefined);
-  assert.equal(resolveDesignHints({ theme: { design: { titleSlide: { title: { fontSize: 56.25 } } } }, titleSlide: true }).sources['title.fontSize'], 'theme');
+  assert.equal(resolveDesignHints({ theme: { design: { titleSlide: { title: { fontSize: 56.25 } } } }, type: 'section' }).sources['title.fontSize'], 'theme');
+  assert.equal(resolveDesignHints({ theme: { design: { titleSlide: { title: { fontSize: 56.25 } } } }, type: 'titleOnly' }).title, undefined);
   // The schema: auto and positive points up to PowerPoint's 4000.
   for (const value of ['auto', 12, 4000]) assert.equal(validate(deck([{ title: 'T', design: { title: { fontSize: value } } }])).schemaValid, true, String(value));
   for (const value of ['large', 'display', 0, -1, 4001]) assert.equal(validate(deck([{ title: 'T', design: { title: { fontSize: value } } }])).schemaValid, false, String(value));
@@ -177,9 +178,9 @@ test('opf/title-slide-style-ignored: design.titleSlide on a slide that is no tit
   assert.equal(rest.length, 0);
   assert.equal(finding.path, '/slides/0/design/titleSlide');
   assert.equal(finding.severity, 'info');
-  // On a title slide (a cover, a statement), and from the deck, a theme or a layout record, nothing is reported.
+  // On a title slide (a cover), and from the deck, a theme or a layout record, nothing is reported; a statement (titleOnly) is no title slide.
   assert.deepEqual(findings(deck([{ layout: 'cover', title: 'Annual Review', design: { titleSlide: { title: { fontSize: 56.25 } } } }]), 'opf/title-slide-style-ignored'), []);
-  assert.deepEqual(findings(deck([{ layout: 'statement', title: 'Trust is earned in small steps', design: { titleSlide: { title: { fontSize: 56.25 } } } }]), 'opf/title-slide-style-ignored'), []);
+  assert.equal(findings(deck([{ layout: 'statement', title: 'Trust is earned in small steps', design: { titleSlide: { title: { fontSize: 56.25 } } } }]), 'opf/title-slide-style-ignored').length, 1);
   assert.deepEqual(findings(deck([body, { layout: 'cover', title: 'Annual Review' }], { design: { titleSlide: { title: { fontSize: 56.25 } } } }), 'opf/title-slide-style-ignored'), []);
   // A number of points on the same slide is honored and not reported.
   assert.deepEqual(findings(deck([{ ...body, design: { title: { fontSize: 44 } } }]), 'opf/title-slide-style-ignored'), []);

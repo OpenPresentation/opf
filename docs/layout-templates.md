@@ -511,9 +511,12 @@ restate an engine default (`imageFit: "cover"`, `surface: "none"`), so a deck's 
 
 `design.title`, `design.subtitle` and `design.titleSlide` (OPF 0.38) are the style objects of the slide's headings. `title` and
 `subtitle` style every slide's title and subtitle. `titleSlide.title` and `titleSlide.subtitle` style only a title slide and win there. An
-title slide is a slide whose layout record says `titleSlide: true`: the gallery's `cover`, `cover-split`, `section`, `section-picture`,
-`statement` and `closing`, and any custom record that sets it. There is no list of names in the engine, and a slide without body
-content on another layout is not a title slide. The fields:
+title slide is a slide whose layout record's `type` is `title` or `section`: the gallery's `cover`, `cover-top`, `cover-middle`,
+`cover-split` and `closing` say `title`, its `section`, `section-centered` and `section-picture` say `section`, and any custom record
+can say either. `titleOnly` (the gallery's `statement`) is a heading that stands alone but is no title slide: it takes `design.title`
+except the deck's and the theme's `fontSize`, so its title keeps the engine's grown size, and `design.titleSlide` never reaches it. A
+slide without a layout and without body content is treated as `titleOnly`. `content` is the default and is left out. There is no list
+of names in the engine, and a slide without body content on another layout is not a title slide. The fields:
 
 | Field | Values | What it sets |
 | --- | --- | --- |

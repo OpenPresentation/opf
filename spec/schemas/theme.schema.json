@@ -107,7 +107,7 @@
         },
         "titleSlide": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TitleSlideStyle",
-          "description": "As design.titleSlide of a deck, for every slide of a deck that uses this theme whose layout record says titleSlide: true: the title slide's title and subtitle, each field on its own."
+          "description": "As design.titleSlide of a deck, for every slide of a deck that uses this theme whose layout record's type is title or section: the title slide's title and subtitle, each field on its own."
         },
         "subtitle": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/SubtitleStyle",

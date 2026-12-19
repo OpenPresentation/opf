@@ -522,7 +522,7 @@ const variableOverflow: RuleText = (finding) => {
 
 // OPF 0.38: a slide's own design.titleSlide on a slide that is no title slide.
 const titleSlideStyleIgnored: RuleText = (finding) => ({
-  message: `The title${onSlide(finding)} takes ${code("design.title")}: ${code("design.titleSlide")} styles only a title slide (a slide whose layout record says ${code("titleSlide: true")}, such as a cover, section, statement or closing).`,
+  message: `The title${onSlide(finding)} takes ${code("design.title")}: ${code("design.titleSlide")} styles only a title slide (a slide whose layout record says ${code('"type": "title"')} or ${code('"type": "section"')}, such as a cover, a section or a closing).`,
   next: `move its keys into ${code("design.title")} and ${code("design.subtitle")} to style this slide, or remove it.`,
 });
 

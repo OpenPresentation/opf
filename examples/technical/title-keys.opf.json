@@ -34,7 +34,7 @@
         "part": {
           "name": "Part",
           "summary": "A divider whose title stands at the end edge in the dark green over a full-width rule.",
-          "titleSlide": true,
+          "type": "section",
           "design": {
             "titleSlide": {
               "title": {
@@ -158,7 +158,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           },
-          "titleSlide": true
+          "type": "title"
         },
         "closing": {
           "name": "Closing",
@@ -198,7 +198,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
           },
-          "titleSlide": true
+          "type": "title"
         }
       },
       "colorSchemes": {

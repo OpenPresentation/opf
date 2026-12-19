@@ -38,5 +38,5 @@
   "preview": {
     "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
   },
-  "titleSlide": true
+  "type": "title"
 }

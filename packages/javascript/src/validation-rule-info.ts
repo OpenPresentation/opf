@@ -639,7 +639,7 @@ export const titleSlideStyleIgnoredRule = rule(
 	'layout',
 	'info',
 	'A slide sets its own `design.titleSlide` but is no title slide, so its title and subtitle take `design.title` and `design.subtitle`.',
-	'`design.titleSlide` styles the title and subtitle of a title slide: a slide whose layout record says `titleSlide: true` (the gallery\'s cover, cover-split, section, section-picture, closing and statement). Set on any other slide, it changes nothing, even on a slide without body content; `design.title` and `design.subtitle` style that slide.',
+	'`design.titleSlide` styles the title and subtitle of a title slide: a slide whose layout record\'s `type` is `title` or `section` (the gallery\'s covers and closing, and its sections). Set on any other slide, it changes nothing, even on a `titleOnly` slide (the statement) or a slide without body content; `design.title` and `design.subtitle` style that slide.',
 	{
 		cost: 'composition',
 		standard: 'OPF 0.38 (docs/dynamic-composition.md): the slide\'s own `design.titleSlide` is set and composeSlide resolved the slide as no title slide (`SlideComposition.design.titleSlide`).',

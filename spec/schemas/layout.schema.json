@@ -52,11 +52,20 @@
         "Two equal-width columns under a left-aligned slide title. Use when comparing two ideas, before/after pairs, or paired text + image content."
       ]
     },
-    "titleSlide": {
-      "type": "boolean",
-      "description": "OPF 0.38: true when the layout's slides are title slides: slides whose title is their message, such as a cover, a section, a statement or a closing. On them each level's design.titleSlide comes before its design.title and design.subtitle, and the deck's and the theme's design.title and design.subtitle fontSize and color do not reach them (a slide's own and this record's do). Absent or false: a supporting layout, even for a slide without body content. The gallery's cover, cover-split, section, section-picture, closing and statement set it; a copy keeps it, and a deck's own record joins by setting it.",
+    "type": {
+      "type": "string",
+      "enum": [
+        "title",
+        "section",
+        "titleOnly",
+        "content"
+      ],
+      "default": "content",
+      "description": "OPF 0.38: the kind of slide the layout makes, in PowerPoint's words. 'title' (a cover, a closing) and 'section' (a divider) are title slides: on them each level's design.titleSlide comes before its design.title and design.subtitle, and the deck's and the theme's design.title and design.subtitle fontSize and color do not reach them (a slide's own and this record's do). 'titleOnly' is a heading that stands alone but is no title slide (a statement, a question to the room): it takes design.title, except the deck's and the theme's design.title.fontSize, so its title keeps the engine's grown size unless the slide or this record sets one; design.titleSlide never reaches it. 'content' (the default; leave it out) is every other layout. A slide without a layout and without body content is treated as 'titleOnly'. The PPTX export writes the matching slide layout type: title, secHead, titleOnly (for a record without a body region). A copy of a gallery record keeps its type, and a deck's own record says its own.",
       "examples": [
-        true
+        "title",
+        "section",
+        "titleOnly"
       ]
     },
     "design": {
@@ -445,7 +454,7 @@
         },
         "titleSlide": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TitleSlideStyle",
-          "description": "As design.titleSlide of a deck, for the slides that use this layout when the record says titleSlide: true: the title slide's title and subtitle, each field on its own. A layout record ranks after the slide and before the deck, except its rule, which a rule of the slide, the deck or the theme replaces. On a record that is no title slide it has no effect."
+          "description": "As design.titleSlide of a deck, for the slides that use this layout when the record's type is title or section: the title slide's title and subtitle, each field on its own. A layout record ranks after the slide and before the deck, except its rule, which a rule of the slide, the deck or the theme replaces. On a record that is no title slide it has no effect."
         },
         "subtitle": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/SubtitleStyle",

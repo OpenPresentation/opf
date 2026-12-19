@@ -197,7 +197,8 @@ assert.deepEqual(diagnostics.filter(item => /layout|region|packaging/.test(item.
     assert.deepEqual(tag.regions, Object.fromEntries(Object.entries(indexesOf(record)).map(([name, idx]) => [String(idx), name])), `${tag.id}: region indexes follow the record`);
     byId.set(tag.id, path);
     assert.equal(xml.match(/<p:cSld name="([^"]*)"/)[1], record.name, 'The layout is named by the record');
-    const expectedType = {cover: 'title', section: 'secHead', text: 'obj', list: 'obj', agenda: 'obj', faq: 'obj', 'two-column': 'twoObj', comparison: 'twoObj', 'image-beside': 'picTx'}[tag.id] ?? 'cust';
+    // OPF 0.38: a title slide record's type gives its PowerPoint type (title, secHead); a titleOnly record with a body region (the statement) is cust.
+    const expectedType = {title: 'title', section: 'secHead'}[record.type] ?? {text: 'obj', list: 'obj', agenda: 'obj', faq: 'obj', 'two-column': 'twoObj', comparison: 'twoObj', 'image-beside': 'picTx'}[tag.id] ?? 'cust';
     assert.match(xml, new RegExp(`<p:sldLayout\\b[^>]*\\btype="${expectedType}"`), `${tag.id} is a ${expectedType} layout`);
     // A placeholder per area at composeLayoutAreas' box (bled regions to the slide edge), and RR-11's three footer placeholders.
     const shapes = placeholders(xml), parsed = layoutTemplate(record);

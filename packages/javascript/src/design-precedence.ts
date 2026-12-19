@@ -13,7 +13,7 @@
  */
 import type { JsonPatchOperation } from "./generated/types/finding.js";
 import { isRecord, pointerOf } from "./finding-text-util.js";
-import { DESIGN_HINT_KEYS, FLAT_TITLE_KEYS, isTitleSlideLayout, resolveDesignHints, SUBTITLE_STYLE_KEYS, TAG_STYLE_KEYS, TITLE_STYLE_KEYS } from "./design-hints.js";
+import { DESIGN_HINT_KEYS, FLAT_TITLE_KEYS, layoutType, resolveDesignHints, SUBTITLE_STYLE_KEYS, TAG_STYLE_KEYS, TITLE_STYLE_KEYS } from "./design-hints.js";
 import { layoutVariantApplies } from "./color.js";
 import { type CatalogOptions, resolveReference } from "./catalog-refs.js";
 import { layoutDefault, slideTheme } from "./title-keys.js";
@@ -122,15 +122,15 @@ export function slidePrecedence(document: unknown, index: number, options: Catal
   const own = designOf(slide), deckDesign = designOf(deck), keys = LEGACY_PRECEDENCE_KEYS.filter((key) => resolvedValue(own, key) === undefined);
   const themeReference = own.theme ?? deckDesign.theme, theme = typeof themeReference === "string" ? slideTheme(document, slide, options) : undefined;
   const themeDesign = theme ? designOf(theme.record) : {};
-  const layout = resolve(document, "layouts", slide.layout, options), titleSlide = layout ? isTitleSlideLayout(layout.record) : false;
-  const above = resolveDesignHints({ slide: { design: own }, presentation: { design: deckDesign }, theme: { design: themeDesign }, titleSlide });
+  const layout = resolve(document, "layouts", slide.layout, options), type = layout ? layoutType(layout.record) : undefined, titleSlide = type === "title" || type === "section";
+  const above = resolveDesignHints({ slide: { design: own }, presentation: { design: deckDesign }, theme: { design: themeDesign }, type });
   if (!layout) {
     const kept = Object.fromEntries(keys.filter((key) => resolvedValue(above, key) !== undefined).map((key) => [key, resolvedValue(above, key)]));
     return Object.keys(kept).length ? { unresolved: { slide: index, kind: "layout", reference: slide.layout, keys: kept } } : undefined;
   }
   const record = designOf(layout.record, true);
-  const now = resolveDesignHints({ slide: { design: own }, layout: { design: record }, presentation: { design: deckDesign }, theme: { design: themeDesign }, titleSlide });
-  const recordOnly = resolveDesignHints({ layout: { design: record }, titleSlide });
+  const now = resolveDesignHints({ slide: { design: own }, layout: { design: record }, presentation: { design: deckDesign }, theme: { design: themeDesign }, type });
+  const recordOnly = resolveDesignHints({ layout: { design: record }, type });
   // A theme that does not resolve might have set what the record sets (until 0.37 the theme beat the record); the deck's value beat both.
   if (typeof themeReference === "string" && !theme) {
     const open = keys.filter((key) => resolvedValue(recordOnly, key) !== undefined && resolvedValue(deckDesign, key) === undefined);

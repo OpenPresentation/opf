@@ -184,7 +184,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           },
-          "titleSlide": true
+          "type": "title"
         },
         "statement": {
           "name": "Statement",
@@ -222,7 +222,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
           },
-          "titleSlide": true
+          "type": "titleOnly"
         },
         "section": {
           "name": "Section",
@@ -251,7 +251,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
           },
-          "titleSlide": true
+          "type": "section"
         }
       }
     }
