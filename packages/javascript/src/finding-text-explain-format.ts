@@ -188,6 +188,11 @@ export const FORMAT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { slides: [{ title: "{{deck.nmae}}" }] },
     { name: "Q3 review", slides: [{ title: "{{deck.name}}" }] },
   ),
+  "opf/diagram-highlight-unknown-name": ex(
+    "Name a node or set by its id or label as the diagram draws it, and a link by its two ends.",
+    { title: "Release flow", diagram: { source: "flowchart LR\n  A[Plan] --> B[Build] --> C[Ship]", highlight: { nodes: ["Launch"] } } },
+    { title: "Release flow", diagram: { source: "flowchart LR\n  A[Plan] --> B[Build] --> C[Ship]", highlight: { nodes: ["Ship"] } } },
+  ),
   "opf/chart-highlight-unknown-name": ex(
     "Name a series or category the chart data has in `highlight`; a name that matches nothing highlights nothing.",
     { title: "Revenue", chart: { type: "column", data: { columns: ["Quarter", "Revenue"], rows: [["Q1", 12], ["Q2", 15]] }, highlight: { categories: ["Q9"] } } },

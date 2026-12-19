@@ -14,25 +14,25 @@
       "id": "chord",
       "title": "Platform reviews the most code from other teams",
       "diagram": {
-        "source": "chord-beta\nPlatform,Web,38\nPlatform,Mobile,24\nPlatform,Data,19\nWeb,Mobile,16\nWeb,Payments,12\nData,Search,14\nPayments,Platform,21\nSearch,Web,9\nMobile,Payments,7",
+        "source": "chord\nPlatform,Web,38\nPlatform,Mobile,24\nPlatform,Data,19\nWeb,Mobile,16\nWeb,Payments,12\nData,Search,14\nPayments,Platform,21\nSearch,Web,9\nMobile,Payments,7",
         "alt": "A chord diagram of code reviews between six teams: Platform shares the widest ribbons, with Web (38 reviews), Mobile (24) and Payments (21)."
       }
     },
     {
-      "id": "pack",
+      "id": "circlepack",
       "title": "Compute takes half of the cloud budget",
-      "diagram": "pack-beta\n\"Compute\"\n  \"Web servers\": 42\n  \"Batch jobs\": 18\n  \"Build agents\": 9\n\"Storage\"\n  \"Objects\": 21\n  \"Backups\": 8\n  \"Logs\": 6\n\"Network\"\n  \"CDN\": 12\n  \"Egress\": 7\n\"Other\"\n  \"Support\": 5\n  \"DNS\": 2"
+      "diagram": "circlepack\n\"Compute\"\n  \"Web servers\": 42\n  \"Batch jobs\": 18\n  \"Build agents\": 9\n\"Storage\"\n  \"Objects\": 21\n  \"Backups\": 8\n  \"Logs\": 6\n\"Network\"\n  \"CDN\": 12\n  \"Egress\": 7\n\"Other\"\n  \"Support\": 5\n  \"DNS\": 2"
     },
     {
       "id": "arc",
       "title": "Every order passes through the gateway and auth",
-      "diagram": "arc-beta\nnodes Gateway, Auth, Catalog, Cart, Orders, Payments, Email\nGateway,Auth,40\nGateway,Catalog,32\nGateway,Cart,18\nCart,Orders,15\nAuth,Orders,12\nOrders,Payments,14\nOrders,Email,10\nPayments,Email,6\nCatalog,Cart,8"
+      "diagram": "arc\nnodes Gateway, Auth, Catalog, Cart, Orders, Payments, Email\nGateway,Auth,40\nGateway,Catalog,32\nGateway,Cart,18\nCart,Orders,15\nAuth,Orders,12\nOrders,Payments,14\nOrders,Email,10\nPayments,Email,6\nCatalog,Cart,8"
     },
     {
       "id": "tilemap",
       "title": "California and Washington bring most new sign-ups",
       "diagram": {
-        "source": "tilemap-beta\nAK,1,1,4\nWA,2,2,61\nID,3,2,8\nMT,4,2,5\nOR,2,3,27\nNV,3,3,14\nWY,4,3,3\nCA,2,4,96\nUT,3,4,19\nCO,4,4,33\nAZ,3,5,22\nNM,4,5,7\nHI,1,6,6",
+        "source": "tilemap\nAK,1,1,4\nWA,2,2,61\nID,3,2,8\nMT,4,2,5\nOR,2,3,27\nNV,3,3,14\nWY,4,3,3\nCA,2,4,96\nUT,3,4,19\nCO,4,4,33\nAZ,3,5,22\nNM,4,5,7\nHI,1,6,6",
         "alt": "A tile map of new sign-ups in thirteen western states: California has the most (96), then Washington (61) and Colorado (33)."
       }
     }

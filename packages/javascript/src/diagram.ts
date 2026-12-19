@@ -103,7 +103,7 @@ export const DIAGRAM_SECONDARY_FLOOR = 0.75;
  * `diagrams: "shapes"`: each passed its comparison of PowerPoint's drawing with the preview (docs/diagrams.md#exports). Every other type
  * stays a picture there and reports the info finding `diagram-shapes-unavailable`.
  */
-export const DIAGRAM_SHAPE_FAMILIES: readonly string[] = Object.freeze(['agentflow', 'arc', 'architecture', 'block', 'c4', 'chord', 'class', 'cynefin', 'er', 'eventmodeling', 'flowchart', 'gantt', 'gitGraph', 'ishikawa', 'journey', 'kanban', 'mindmap', 'pack', 'packet', 'pie', 'quadrantChart', 'radar', 'railroad', 'requirement', 'sankey', 'sequence', 'state', 'swimlane', 'tilemap', 'timeline', 'treeView', 'treemap', 'usecase', 'venn', 'wardley', 'xychart']);
+export const DIAGRAM_SHAPE_FAMILIES: readonly string[] = Object.freeze(['agentflow', 'arc', 'architecture', 'block', 'c4', 'chord', 'circlepack', 'class', 'cynefin', 'er', 'eventmodeling', 'flowchart', 'gantt', 'gitGraph', 'ishikawa', 'journey', 'kanban', 'mindmap', 'packet', 'pie', 'quadrantChart', 'radar', 'railroad', 'requirement', 'sankey', 'sequence', 'state', 'swimlane', 'tilemap', 'timeline', 'treeView', 'treemap', 'usecase', 'venn', 'wardley', 'xychart']);
 
 /** The diagram's own size limits, below pele's defaults: a slide holds one readable drawing, not a document (diagram-limits.ts). */
 export { DIAGRAM_MAX_EDGES, DIAGRAM_SOURCE_LIMIT };
@@ -139,7 +139,7 @@ export function checkDiagram(value: unknown): { ok: true; type: string } | { ok:
   if (!payload || !payload.source.trim()) return { ok: false, issue: { code: 'diagram-empty', message: 'The diagram has no source.' } };
   const pele = peleSource(payload);
   if (!pele.ok) return pele;
-  // OPF's own families (chord, pack, arc, tilemap): read by OPF, not pele.
+  // OPF's own families (chord, circlepack, arc, tilemap): read by OPF, not pele.
   const family = pele.translated ? undefined : opfFamilyOf(pele.source);
   if (family) return checkFamily(family, pele.source);
   const unloaded = unloadedType(pele.source);
@@ -322,7 +322,7 @@ function decodeXml(text: string): string {
 }
 
 // pele's diagram types (its registry), as a reader would name them.
-const TYPE_NAMES: Readonly<Record<string, string>> = { chord: 'Chord diagram', pack: 'Circle packing', arc: 'Arc diagram', tilemap: 'Tile map', graph: 'Graph', activity: 'Activity diagram', component: 'Component diagram', agentflow: 'Agent flow', architecture: 'Architecture diagram', block: 'Block diagram', c4: 'C4 diagram', class: 'Class diagram', cynefin: 'Cynefin diagram', er: 'Entity relationship diagram', eventmodeling: 'Event model', flowchart: 'Flowchart', gantt: 'Gantt chart', gitGraph: 'Git graph', info: 'Diagram', ishikawa: 'Ishikawa diagram', journey: 'User journey', kanban: 'Kanban board', mindmap: 'Mind map', packet: 'Packet diagram', pie: 'Pie chart', quadrantChart: 'Quadrant chart', radar: 'Radar chart', railroad: 'Railroad diagram', requirement: 'Requirement diagram', sankey: 'Sankey diagram', sequence: 'Sequence diagram', state: 'State diagram', swimlane: 'Swimlane diagram', timeline: 'Timeline', treeView: 'Tree view', treemap: 'Treemap', usecase: 'Use case diagram', venn: 'Venn diagram', wardley: 'Wardley map', xychart: 'XY chart' };
+const TYPE_NAMES: Readonly<Record<string, string>> = { chord: 'Chord diagram', circlepack: 'Circle packing', arc: 'Arc diagram', tilemap: 'Tile map', graph: 'Graph', activity: 'Activity diagram', component: 'Component diagram', agentflow: 'Agent flow', architecture: 'Architecture diagram', block: 'Block diagram', c4: 'C4 diagram', class: 'Class diagram', cynefin: 'Cynefin diagram', er: 'Entity relationship diagram', eventmodeling: 'Event model', flowchart: 'Flowchart', gantt: 'Gantt chart', gitGraph: 'Git graph', info: 'Diagram', ishikawa: 'Ishikawa diagram', journey: 'User journey', kanban: 'Kanban board', mindmap: 'Mind map', packet: 'Packet diagram', pie: 'Pie chart', quadrantChart: 'Quadrant chart', radar: 'Radar chart', railroad: 'Railroad diagram', requirement: 'Requirement diagram', sankey: 'Sankey diagram', sequence: 'Sequence diagram', state: 'State diagram', swimlane: 'Swimlane diagram', timeline: 'Timeline', treeView: 'Tree view', treemap: 'Treemap', usecase: 'Use case diagram', venn: 'Venn diagram', wardley: 'Wardley map', xychart: 'XY chart' };
 
 /** The default text alternative of a drawing: its kind, then its labels (an OPF family's own list, else the drawing's), at most 400 characters. */
 function derivedAlt(type: string, svg: string, names?: string[]): string {
@@ -424,6 +424,26 @@ export function highlightDiagram(value: unknown, diagram: ComposedDiagram): { di
   try { parsed = parseMermaid(pele.source, { limit: peleLimit(pele.translated), maxEdges: DIAGRAM_MAX_EDGES }); } catch { parsed = undefined; }
   const marked = markDiagramHighlight(diagram.svg, diagram.type, parsed, highlight, { ...(pele.ids ? { ids: pele.ids } : {}), syntax: payload.syntax });
   return marked.marked ? { diagram: { ...diagram, svg: marked.svg }, highlight, issues: marked.issues } : { diagram, issues: marked.issues };
+}
+
+/** A fixed text measure for the name check below: names do not depend on the fonts, so the check never asks the host for one. */
+const namesMeasure: DiagramMeasure = (text, fontSize) => text.length * fontSize * 0.55;
+
+/**
+ * OPF 0.38: the entries of a diagram's `highlight` that name a node, set or link the diagram does not have
+ * (`diagram-highlight-unknown-name`, paths below the diagram value), for the format check: the error is found as
+ * chart.highlight's unknown name is, without a slide layout or the host's fonts. The diagram is drawn once at a fixed size with a
+ * fixed measure, so names are matched against the ids and labels the engines draw. A diagram that cannot be drawn (or whose engine a
+ * browser has not loaded yet) gives none: its own finding says why.
+ */
+export function diagramHighlightNameIssues(value: unknown): DiagramHighlightIssue[] {
+  if (!diagramHighlightOf(value) || !checkDiagram(value).ok) return [];
+  const payload = diagramPayload(value)!;
+  const pele = peleSource(payload);
+  if (!pele.ok) return [];
+  let drawn: Drawn;
+  try { drawn = draw(pele.source, 1280, { measure: namesMeasure, idPrefix: 'opf-names' }, peleLimit(pele.translated)); } catch { return []; }
+  return highlightDiagram(value, drawn as unknown as ComposedDiagram).issues.filter(issue => issue.code === 'diagram-highlight-unknown-name');
 }
 
 const OTHER_DIRECTION: Readonly<Record<string, string>> = { LR: 'TB', TB: 'LR', TD: 'LR', RL: 'BT', BT: 'RL' };

@@ -14,7 +14,7 @@ const DOT = 'digraph G {\n  rankdir=LR\n  "Field team" -> Review -> Approve\n  R
 const composed = (diagram, design) => {
   const result = composeSlide({ title: 'T', diagram }, design ? { design } : {});
   const item = result.items.find(entry => entry.diagram);
-  return { item, diagnostics: result.diagnostics.filter(entry => entry.code === 'diagram-highlight-adapted') };
+  return { item, diagnostics: result.diagnostics.filter(entry => entry.code === 'diagram-highlight-adapted' || entry.code === 'diagram-highlight-unknown-name') };
 };
 const PALETTE = { surface: '#FFFFFF', text: '#1F1F1F', mutedText: '#5A5A5A', colorScheme: { accent1: '#1F6FEB', accent2: '#C2410C' }, fonts: { body: 'Inter', code: 'Courier' } };
 const painted = (item, extra = {}) => paintDiagram(item.diagram, diagramPalette({ ...PALETTE, ...extra, highlight: item.diagram.highlight }), { width: 600, height: 300 }, { classes: true });
@@ -129,15 +129,16 @@ test('venn: nodes name sets by id or label; an overlap is not a set, and a venn 
   assert.deepEqual(sets.A, { fill: muted, stroke: muted });
 });
 
-test('warnings: an unknown name at its entry, an unsupported family at highlight, which is drawn as before', () => {
+test('findings: an unknown name at its entry, an unsupported family at highlight, which is drawn as before', () => {
   const unknown = composed({ source: FLOW, highlight: { nodes: ['Launch'], links: ['A->Launch', 'Plan->Ship'] } });
   assert.deepEqual(unknown.diagnostics.map(entry => entry.path), ['slides.0.diagram.highlight.nodes.0', 'slides.0.diagram.highlight.links.0', 'slides.0.diagram.highlight.links.1']);
+  assert.deepEqual(unknown.diagnostics.map(entry => entry.code), ['diagram-highlight-unknown-name', 'diagram-highlight-unknown-name', 'diagram-highlight-unknown-name']);
   assert.match(unknown.diagnostics[0].message, /"Launch".*A \(Plan\)/);
   assert.match(unknown.diagnostics[2].message, /does not draw/);
   const pie = 'pie title Mix\n  "One" : 60\n  "Two" : 40';
   const plain = composed({ source: pie });
   const ignored = composed({ source: pie, highlight: { nodes: ['One'] } });
-  assert.deepEqual(ignored.diagnostics.map(entry => entry.path), ['slides.0.diagram.highlight']);
+  assert.deepEqual(ignored.diagnostics.map(entry => [entry.code, entry.path]), [['diagram-highlight-adapted', 'slides.0.diagram.highlight']]);
   assert.match(ignored.diagnostics[0].message, /pie diagram takes no highlight/);
   assert.equal(ignored.item.diagram.highlight, undefined);
   assert.equal(ignored.item.diagram.svg, plain.item.diagram.svg);
@@ -145,12 +146,20 @@ test('warnings: an unknown name at its entry, an unsupported family at highlight
   assert.match(plantuml.diagnostics[0].message, /PlantUML/);
 });
 
-test('validate reports opf/diagram-highlight-adapted as a warning at the entry; the schema checks the shape', () => {
+test('validate reports an unknown name as the error opf/diagram-highlight-unknown-name at the entry; the schema checks the shape', () => {
   const report = validateDeck(deck([{ title: 'Flow', diagram: { source: FLOW, highlight: { nodes: ['Launch'] } } }]));
-  const finding = report.findings.find(entry => entry.ruleId === 'opf/diagram-highlight-adapted');
+  const finding = report.findings.find(entry => entry.ruleId === 'opf/diagram-highlight-unknown-name');
   assert.ok(finding, JSON.stringify(report.findings.map(entry => entry.ruleId)));
-  assert.equal(finding.severity, 'warning');
+  assert.equal(finding.severity, 'error');
+  assert.equal(finding.category, 'format');
+  // Found by the format check, without a slide layout, as chart.highlight's unknown name is.
+  assert.deepEqual(validateDeck(deck([{ title: 'Flow', diagram: { source: FLOW, highlight: { nodes: ['Launch'] } } }]), { only: ['format'] }).findings.map(entry => entry.ruleId), ['opf/diagram-highlight-unknown-name']);
   assert.equal(finding.path, '/slides/0/diagram/highlight/nodes/0');
+  assert.equal(report.valid, false);
+  // A family that takes no highlight, and a link on a venn, stay the warning opf/diagram-highlight-adapted.
+  const pie = validateDeck(deck([{ title: 'Mix', diagram: { source: 'pie title Mix\n  "One" : 60\n  "Two" : 40', highlight: { nodes: ['One'] } } }, { title: 'Sets', diagram: { source: VENN, highlight: { links: ['A->B'] } } }]));
+  assert.deepEqual(pie.findings.filter(entry => /diagram-highlight/.test(entry.ruleId)).map(entry => [entry.ruleId, entry.severity, entry.path]), [['opf/diagram-highlight-adapted', 'warning', '/slides/0/diagram/highlight'], ['opf/diagram-highlight-adapted', 'warning', '/slides/1/diagram/highlight/links/0']]);
+  assert.equal(pie.valid, true);
   const clean = validateDeck(deck([{ title: 'Flow', diagram: { source: FLOW, highlight: { nodes: ['Ship'], links: ['Build->Ship'], color: 'highlight', mutedColor: 'muted' } } }]));
   assert.equal(clean.findings.filter(entry => entry.severity === 'error').length, 0, JSON.stringify(clean.findings));
   for (const highlight of [{}, { nodes: ['A'], extra: true }, { links: ['A to B'] }, { links: [{ from: 'A' }] }]) {
@@ -159,11 +168,39 @@ test('validate reports opf/diagram-highlight-adapted as a warning at the entry; 
   }
 });
 
+test('an empty highlight draws as if there were none, as chart.highlight does', () => {
+  for (const source of [FLOW, SANKEY, VENN]) {
+    const plain = composed({ source }).item;
+    for (const highlight of [{ nodes: [] }, { links: [] }, { nodes: [], links: [] }]) {
+      const { item, diagnostics } = composed({ source, highlight });
+      assert.deepEqual(diagnostics, [], JSON.stringify(highlight));
+      assert.equal(item.diagram.svg, plain.diagram.svg, JSON.stringify(highlight));
+      assert.equal(item.diagram.highlight, undefined);
+    }
+  }
+  assert.equal(validateDeck(deck([{ title: 'Flow', diagram: { source: FLOW, highlight: { nodes: [] } } }])).valid, true);
+});
+
+test('an id wins over a label: a name that is one node\'s id and another node\'s label highlights the node with that id', () => {
+  // Node B is labeled "A": the name "A" is node A's id, so A is highlighted and B is not.
+  const { item, diagnostics } = composed({ source: 'flowchart LR\n  A[Start] --> B[A] --> C[End]', highlight: { nodes: ['A'] } });
+  assert.deepEqual(diagnostics, []);
+  const nodes = groupColors(item.diagram.svg, 'node');
+  assert.ok(nodes.A.fill.startsWith('var(--opf-highlight'), JSON.stringify(nodes.A));
+  assert.ok(nodes.B.fill.startsWith('var(--opf-muted'), JSON.stringify(nodes.B));
+  // A label no id carries names every node with that label.
+  const byLabel = composed({ source: 'flowchart LR\n  A[Start] --> B[A] --> C[End]', highlight: { nodes: ['End'] } });
+  assert.ok(groupColors(byLabel.item.diagram.svg, 'node').C.fill.startsWith('var(--opf-highlight'));
+});
+
 test('markDiagramHighlight is pure and leaves group boxes and connector labels alone', () => {
   const { item } = composed({ source: 'flowchart LR\n  subgraph S[Team]\n    A[Plan] --> B[Ship]\n  end' });
-  const marked = markDiagramHighlight(item.diagram.svg, 'flowchart', undefined, { nodes: ['A'] });
-  assert.equal(marked.marked, true);
-  assert.match(/<g class="pele-cluster"[\s\S]*?<\/g>/.exec(marked.svg)[0], /fill="var\(--_a\)"/);
-  // Without a parse the flowchart has no parts to name: every name is reported.
-  assert.equal(marked.issues.length, 1);
+  // Without a parse the flowchart has no parts to name: every name is reported, and a highlight that names nothing leaves the drawing as it is.
+  const unparsed = markDiagramHighlight(item.diagram.svg, 'flowchart', undefined, { nodes: ['A'] });
+  assert.equal(unparsed.marked, false);
+  assert.equal(unparsed.svg, item.diagram.svg);
+  assert.deepEqual(unparsed.issues.map(issue => issue.code), ['diagram-highlight-unknown-name']);
+  const highlighted = composed({ source: 'flowchart LR\n  subgraph S[Team]\n    A[Plan] --> B[Ship]\n  end', highlight: { nodes: ['A'] } });
+  assert.ok(highlighted.item.diagram.highlight);
+  assert.match(/<g class="pele-cluster"[\s\S]*?<\/g>/.exec(highlighted.item.diagram.svg)[0], /fill="var\(--_a\)"/);
 });

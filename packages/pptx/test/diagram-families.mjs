@@ -8,10 +8,10 @@ import {fromPptx, toPptx} from './helpers/default-catalog.mjs';
 
 const FIXED = {seed: 1, timestamp: '2026-01-01T00:00:00Z', zipDate: '2026-01-01T00:00:00Z'};
 let checked = 0;
-const CHORD = {source: 'chord-beta\nDesign,Engineering,18\nEngineering,Support,9\nSupport,Design,6\nSales,Engineering,11', alt: 'Work handed between four teams.'};
-const PACK = 'pack-beta\n"Product"\n  "Search": 14\n  "Editor": 22\n"Platform"\n  "Storage": 12\n  "Billing": 6';
+const CHORD = {source: 'chord\nDesign,Engineering,18\nEngineering,Support,9\nSupport,Design,6\nSales,Engineering,11', alt: 'Work handed between four teams.'};
+const PACK = 'circlepack\n"Product"\n  "Search": 14\n  "Editor": 22\n"Platform"\n  "Storage": 12\n  "Billing": 6';
 const ARC = 'arc\nnodes Plan, Design, Build, Launch\nPlan,Design\nDesign,Build\nPlan,Launch';
-const TILES = {source: 'tilemap-beta\nNorth,2,1,12\nWest,1,2,30\nCenter,2,2,45\nEast,3,2,18\nSouth,2,3,7', alt: 'Five regions; Center has the most.'};
+const TILES = {source: 'tilemap\nNorth,2,1,12\nWest,1,2,30\nCenter,2,2,45\nEast,3,2,18\nSouth,2,3,7', alt: 'Five regions; Center has the most.'};
 const deck = {name: 'Diagram families', language: 'en-US', slides: [
   {title: 'Chord', diagram: CHORD},
   {title: 'Packing', diagram: PACK},

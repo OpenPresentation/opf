@@ -401,12 +401,12 @@ const timelinePeriodShort: RuleText = () => ({
   next: "give the timeline more room, or make its shortest period longer.",
 });
 
-// OPF 0.38: a diagram highlight drawn other than written.
+// OPF 0.38: a diagram highlight drawn other than written: a family that takes none, or a link on a family without links.
 const diagramHighlightAdapted: RuleText = (finding) => {
   const family = /takes no highlight/.test(finding.message);
   return {
-    message: family ? "This kind of diagram takes no highlight, so it is drawn without one." : "The highlight names a part the diagram does not have, so that entry highlights nothing.",
-    next: family ? "remove the highlight, or draw the diagram as a flowchart, graph, sankey or venn diagram." : "name a node or set by its id or label, and a link by its two ends, or remove the entry.",
+    message: family ? "This kind of diagram takes no highlight, so it is drawn without one." : "The highlight names a link, and this diagram has no links, so that entry highlights nothing.",
+    next: family ? "remove the highlight, or draw the diagram as a flowchart, graph, sankey, venn, chord, circle packing, arc or tile map diagram." : "name its parts in highlight.nodes, or remove the entry.",
   };
 };
 
