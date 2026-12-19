@@ -35,13 +35,19 @@ for (const design of [{theme: 'gazette', surface: 'card'}, {theme: 'gazette', va
   }
   assert.equal(word[0], object[0], `${label}: the same slide`);
   if (design.surface === 'card') {
-    // A plain group of a deck with cards is one card too, its short heading a heading at the size of the text under it, not an eyebrow.
+    // A plain group of a deck with cards is one card too (FR-14 q6): its short first line is the eyebrow label of the card, a longer one a
+    // heading at the size of the text under it.
     const plain = draw(undefined)[0];
     for (const index of [0, 1]) {
       const [heading, body] = [0, 1].map((child) => texts(plain, `slides.0.blocks.${index}.blocks.${child}.text`)[0]);
       assert.ok(heading && body, `${label}: group ${index} draws its heading and its text`);
-      assert.equal(heading['font-size'], body['font-size'], `${label}: group ${index}'s heading is no eyebrow`);
-      assert.equal(heading['letter-spacing'], undefined, `${label}: group ${index}'s heading is not spaced as an eyebrow`);
+      if (index === 0) {
+        assert.ok(Number(heading['font-size']) < Number(body['font-size']), `${label}: group 0's short heading is an eyebrow, under the text's size`);
+        assert.notEqual(heading['letter-spacing'], undefined, `${label}: group 0's eyebrow is spaced`);
+      } else {
+        assert.equal(heading['font-size'], body['font-size'], `${label}: group 1's four-word heading is no eyebrow`);
+        assert.equal(heading['letter-spacing'], undefined, `${label}: group 1's heading is not spaced as an eyebrow`);
+      }
     }
   }
   // The variant card: filled in the variant's background, its text readable; a written fill drawn as written.
