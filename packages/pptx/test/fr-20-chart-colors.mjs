@@ -5,7 +5,7 @@
 // gradient writes the colors and the text color its preview draws; number format literals are written as Excel literals.
 import assert from 'node:assert/strict';
 import {unzipSync} from 'fflate';
-import {chartColorForBackdrop, chartColorForFill} from '@openpresentation/opf/composition';
+import {chartColorForBackdrop, chartColorForFill, slideChartBackdrop} from '@openpresentation/opf/composition';
 import {toPptx, fromPptx} from '../dist/index.js';
 
 const decoder = new TextDecoder();
@@ -244,6 +244,19 @@ const hex = color => color.slice(1).toUpperCase();
   const textFills = [...chart.matchAll(/<c:txPr>[\s\S]*?<a:solidFill>([\s\S]*?)<\/a:solidFill>/g)].map(match => match[1]);
   assert.ok(textFills.length > 0, 'the chart writes its text color');
   assert.deepEqual([...new Set(textFills)], ['<a:srgbClr val="FFFFFF"/>'], 'the chart text reads on every stop');
+  checks += 2;
+}
+
+// FR-20 (schema review H1/M2): a chart directly on the slide: adjust writes the shade that holds on every color of the slide gradient, and
+// the colors as written on a slide picture without a whole-frame overlay, as the preview draws them.
+{
+  const stops = ['#F8F5EF', '#29343C'];
+  const onSlide = (background) => ({design: {variant: 'light1', background}, slides: [{title: 'Chart', chart: {type: 'column', data: {columns: ['Month', 'Shop', 'Web'], rows: [['Jan', 42, 31], ['Feb', 47, 36]]}, dataLabels: false, colors: ['#FDE68A', '#FBCFE8'], colorContrast: 'adjust'}}]});
+  const backdrop = slideChartBackdrop({kind: 'gradient', stops: stops.map((color, position) => ({color, position}))});
+  const shaded = seriesOf((await exportDeck(onSlide({type: 'gradient', gradient: {angle: 0, stops: stops.map((color, position) => ({color, position}))}}))).chart).map(seriesFill);
+  assert.deepEqual(shaded, ['#FDE68A', '#FBCFE8'].map(color => hex(chartColorForBackdrop(backdrop, color))), 'adjust writes the shade that holds on the slide gradient');
+  const picture = {type: 'image', src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', fit: 'cover'};
+  assert.deepEqual(seriesOf((await exportDeck(onSlide(picture))).chart).map(seriesFill), ['FDE68A', 'FBCFE8'], 'adjust writes the colors as written on a slide picture');
   checks += 2;
 }
 

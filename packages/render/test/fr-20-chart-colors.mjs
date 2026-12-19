@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { chartColorForFill, colorContrast, isDarkColor } from '@openpresentation/opf/composition';
+import { chartColorForBackdrop, chartColorForFill, colorContrast, isDarkColor, slideChartBackdrop } from '@openpresentation/opf/composition';
 import { resolvePresentation, toSvg } from './catalog-harness.mjs';
 
 // FR-20: chart colors in the preview. Authored colors are drawn as written unless colorContrast is "adjust"; colorBy: category gives each
@@ -134,6 +134,21 @@ let checks = 0;
   const fills = [...new Set([...svg.matchAll(/<text\b([^>]*)>/g)].map(([, attrs]) => attributesOf(attrs)).filter((text) => /^slides\.0\.chart\./.test(text['data-opf-path'] ?? '')).map((text) => text.fill?.toUpperCase()))];
   assert.ok(fills.length > 0, 'the chart draws text');
   for (const fill of fills) for (const stop of stops) assert.ok(colorContrast(fill, stop) >= 4.5, `chart text ${fill} reads on ${stop}`);
+  checks += 2;
+}
+
+// 11. FR-20 (schema review H1/M2): a chart directly on the slide stands on every color of the slide background: on a slide gradient adjust
+// shades against every stop and the blends between them (core slideChartBackdrop), on a slide picture without a whole-frame overlay it draws
+// the colors as written.
+{
+  const stops = ['#F8F5EF', '#29343C'];
+  const onSlide = (background, colorContrast) => ({ design: { variant: 'light1', background }, slides: [{ title: 'Chart', chart: { type: 'column', data: { columns: ['Month', 'Shop', 'Web'], rows: [['Jan', 42, 31], ['Feb', 47, 36]] }, dataLabels: false, colors: ['#FDE68A', '#FBCFE8'], ...(colorContrast ? { colorContrast } : {}) } }] });
+  const fillsOf = (svg) => [...new Set([...svg.matchAll(/<(rect|path)\b([^>]*)\/>/g)].map(([, , attrs]) => attributesOf(attrs)).filter((mark) => /^slides\.0\.chart\.data\.rows\.\d+\.\d+$/.test(mark['data-opf-path'] ?? '')).map((mark) => mark.fill?.toUpperCase()))];
+  const gradient = { type: 'gradient', gradient: { angle: 0, stops: stops.map((color, position) => ({ color, position })) } };
+  const backdrop = slideChartBackdrop({ kind: 'gradient', stops: stops.map((color, position) => ({ color, position })) });
+  assert.deepEqual(fillsOf(toSvg(onSlide(gradient, 'adjust'), 1, { trace: true })), [...new Set(['#FDE68A', '#FBCFE8'].map((color) => chartColorForBackdrop(backdrop, color).toUpperCase()))], 'adjust shades against every color of the slide gradient');
+  const picture = { type: 'image', src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', fit: 'cover' };
+  assert.deepEqual(fillsOf(toSvg(onSlide(picture, 'adjust'), 1, { trace: true })), ['#FDE68A', '#FBCFE8'], 'adjust keeps the colors as written on a slide picture it cannot measure');
   checks += 2;
 }
 

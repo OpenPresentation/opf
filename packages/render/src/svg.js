@@ -1,7 +1,7 @@
 // The layout engine lives in core's `/composition` entry. Every name is a static import, so a core without one fails to
 // load instead of switching a feature (script fonts, right-to-left, patterns, code colors, trend arrows) off.
 import {
-  layoutTable, fitList, fitRichText, composeSlide, emphasisSurface, blockSurfaceLayers, slideChartBackdrop, resolveTextStyle, textWidthMeasurer, fitText, styledText, smallCapsParts, SMALL_CAPS_SCALE, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, textColorForFill, chartColorForFill,
+  layoutTable, fitList, fitRichText, composeSlide, emphasisSurface, blockSurfaceLayers, slideChartBackdrop, chartItemBackdrop, resolveTextStyle, textWidthMeasurer, fitText, styledText, smallCapsParts, SMALL_CAPS_SCALE, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, textColorForFill, chartColorForFill,
   resolveColorRef as resolveCoreColorRef, colorTransform, applyColorTransform, stackedText, resolveScriptFonts, paragraphDirection, physicalAlignment, itemAlignment, patternRuns, isolateNumbers,
   metricTrendMark as coreMetricTrendMark, metricPillFill, metricValueColor, metricGaugeDrawing, tokenizeCode, codeLineRuns, codeSyntaxPaletteForRoles, readableSchemeColor, resolveChartData,
   timelineMarkerShapes, timelineTextColor, layoutWatermark, tableHighlightColor, tableHeaderColor,
@@ -1242,9 +1242,10 @@ function renderSlideContent(bound, width, height, options) {
   const surfaceBounds=surfaceLayers.map(({on})=>on?emphasisBound(bound,on):bound);
   // FR-20 (owner, 2026-12-19): what a chart on a surface stands on (every color of its gradient, pattern, translucent fill or scrim, or
   // 'unmeasurable' for a picture), which colorContrast: adjust shades an authored color against (core chartPaletteForFill's backdrop).
-  const chartBackdropOf=(item)=>item.blockSurface!==undefined&&surfaceLayers[item.blockSurface]?.backdrop!==undefined?{chartBackdrop:surfaceLayers[item.blockSurface].backdrop,chartTextBackdrop:surfaceLayers[item.blockSurface].backdrop}:item.emphasis||(item.frameBox&&item.blockSurface===undefined)?{}:{chartTextBackdrop:slideChartText};
-  // FR-20 (release lead, 2026-12-19): a chart on the slide itself chooses its text color against every color of the slide background
-  // (core slideChartBackdrop and chartTextColor, as the PPTX export and opf/text-contrast do); its marks keep the one background color.
+  // FR-20 (release lead, 2026-12-19): a chart on the slide itself stands on every color of the slide background (core slideChartBackdrop):
+  // its text reads on all of them (core chartTextColor) and adjust shades its authored colors against all of them, or keeps them as written on
+  // a picture without a whole-frame scrim, as the PPTX export and the validator do (core chartItemBackdrop).
+  const chartBackdropOf=(item)=>{ const backdrop=chartItemBackdrop(item,item.blockSurface!==undefined?surfaceLayers[item.blockSurface]?.backdrop:undefined,slideChartText); return backdrop===undefined?{}:{chartBackdrop:backdrop,chartTextBackdrop:backdrop}; };
   const slideChartText=slideChartBackdrop(slideChartPaint(bound));
   let surfacesDrawn=0;
   const drawSurfaces=(upTo)=>{ let drawn=''; for (;surfacesDrawn<=upTo&&surfacesDrawn<blockSurfaces.length;surfacesDrawn++) if (used.has(surfacesDrawn)) drawn+=renderBlockSurface(blockSurfaces[surfacesDrawn],surfaceBounds[surfacesDrawn],bound,width,height,options)+overFrame(blockSurfaces[surfacesDrawn].box); return drawn; };

@@ -383,7 +383,9 @@ const neutrals = bound.design.roles.neutrals;
   const chartTextColor = coreChartTextColor(surface, bound.chartTextBackdrop, neutrals.chartText.hex, bound.design.colors.text);
   // DD-01: the band labels' rule judges the chart-text neutral itself, not its black or white stand-in when it misses 4.5:1 on the surface.
   const chartTextNeutral = neutrals.chartText.hex;
-  const labelColor = coreChartTextColor(surface, bound.chartTextBackdrop, bound.design.colors.text);
+  // FR-20 (schema review L5): the data labels take the chart-text neutral too where the text color does not read on every color, so on a
+  // backdrop no color reads on they are no weaker than the axis text (core chartTextColor).
+  const labelColor = coreChartTextColor(surface, bound.chartTextBackdrop, bound.design.colors.text, [neutrals.chartText.hex]);
   // RR-89: what a chart.colors entry resolves against. FR-20: authored colors are drawn as written unless colorContrast is "adjust".
   const colorContext = { accents: bound.design.roles.map.accents, roles: bound.design.colors, variables: bound.design.variables };
   const asWritten = chartColorsAsWritten(item.value);

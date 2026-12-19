@@ -1,4 +1,4 @@
-import { blockSurfaceLayers, chartTextColor, slideChartBackdrop, colorTransform, readableSchemeColor, CHART_SERIES_MIN_LIGHTNESS_STEP, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, type EmphasisSurface, emphasisSurface, normalizeHexColor, resolveChartColors, resolveColorRoles, tableHeaderColor, CHART_HIGHLIGHT_MUTED_MIN_CONTRAST, chartColorsAsWritten, type ChartBackdrop, chartHighlightAuthored, chartHighlightColors } from './color.js';
+import { blockSurfaceLayers, chartItemBackdrop, chartTextColor, slideChartBackdrop, colorTransform, readableSchemeColor, CHART_SERIES_MIN_LIGHTNESS_STEP, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, type EmphasisSurface, emphasisSurface, normalizeHexColor, resolveChartColors, resolveColorRoles, tableHeaderColor, CHART_HIGHLIGHT_MUTED_MIN_CONTRAST, chartColorsAsWritten, type ChartBackdrop, chartHighlightAuthored, chartHighlightColors } from './color.js';
 import { chartTextSize } from './chart-axis.js';
 import { type ComposedOverlayShape, type LayoutBox, textInkBox } from './composition.js';
 import { metricValueColor } from './metric-trend.js';
@@ -55,7 +55,7 @@ interface TextSample {
 	/** The JSON Pointer of the color value an override lives in, when the sample is an override. */
 	colorPath?: string;
 	label: string;
-	/** FR-20: the text of a chart (its axis, legend and data labels), which gets one note when it stands on a picture that cannot be measured. */
+	/** FR-20: the text of a chart (its axis, legend and data labels): one note when it stands on a picture that cannot be measured, and its own help. */
 	chart?: boolean;
 }
 
@@ -227,8 +227,8 @@ function chartTextSamples(context: RuleSlide, item: NonNullable<RuleSlide['compo
 	// FR-20 (release lead, 2026-12-19): what the chart's text stands on, as the engines choose its color (core chartTextColor): every color of
 	// its surface, else of the slide background (slideChartText); on a card or the emphasis surface the one fill.
 	const surfaceBackdrop = item.blockSurface !== undefined ? layers?.[item.blockSurface]?.backdrop : undefined;
-	const textBackdrop = surfaceBackdrop !== undefined ? surfaceBackdrop : item.emphasis || (item.frameBox && item.blockSurface === undefined) ? undefined : slideChartText(context);
-	const chartText = chartTextColor(fill, textBackdrop, neutral, text), labelText = chartTextColor(fill, textBackdrop, text);
+	const textBackdrop = chartItemBackdrop(item, surfaceBackdrop, slideChartText(context));
+	const chartText = chartTextColor(fill, textBackdrop, neutral, text), labelText = chartTextColor(fill, textBackdrop, text, [neutral]);
 	const sizePx = chartTextSize({ width: item.box.width, height: item.box.height, scale, minFontSizePx: (composition as { minFontSizePx?: number } | undefined)?.minFontSizePx });
 	const samples: TextSample[] = [{ path, color: chartText, sizePx, bold: false, backdrop, source: 'default', label: 'Chart text (axis labels, axis titles and legend)', chart: true }];
 	const labels = chart.dataLabels;
@@ -238,7 +238,7 @@ function chartTextSamples(context: RuleSlide, item: NonNullable<RuleSlide['compo
 	// LH-03: a small chart's default value labels (core chartLayerDataLabels: above a line point, at the outer end of a column) are data labels.
 	const smallLabels = labels === undefined && item.chart?.layer?.small?.labels === true;
 	if (((labels === true || (labels !== null && typeof labels === 'object')) && outside) || smallLabels)
-		samples.push({ path: `${path}/dataLabels`, color: labelText, sizePx, bold: false, backdrop, source: 'default', label: 'Chart data label' });
+		samples.push({ path: `${path}/dataLabels`, color: labelText, sizePx, bold: false, backdrop, source: 'default', label: 'Chart data label', chart: true });
 	return samples;
 }
 
@@ -446,8 +446,9 @@ const contrastRules: ValidationRule[] = [
 						path: sample.path,
 						slide,
 						message: `${sample.label} color ${sample.color} on ${worst.against} has a contrast ratio of ${worst.ratio.toFixed(2)}:1; ${needed}:1 is needed for ${large ? 'large' : 'normal'} text.`,
-						help:
-							sample.source === 'override'
+						help: sample.chart
+							? 'The engines draw the chart\'s text in the color that reads best on everything the chart stands on, and no color reaches the contrast needed on all of it (a backdrop that runs from light to dark). Put the chart on a card or a solid surface to fix it, or give the slide or surface a background of closer colors.'
+							: sample.source === 'override'
 								? 'Pick a color with enough contrast against the background, or remove this color override so the theme chooses a readable text color.'
 								: 'The theme text color is unreadable on this background. Change the slide or deck background, the color scheme (dark1/light1), or give the text an explicit readable color.',
 						measured: { ratio: round(worst.ratio), needed, large, sizePt: round(sample.sizePx * PX_TO_PT), textColor: sample.color, backgroundColor: worst.against },
@@ -773,8 +774,14 @@ function chartBackdrop(slide: RuleSlide, payloadPath: string, compose: boolean):
 		return { fill: card, backdrop: { colors: [card], unknown: false }, card: true };
 	}
 	if (!item) return { fill: background, backdrop: { colors: [background], unknown: false }, card: false };
+	// FR-20 (schema review H1/M2): a chart on the slide stands on every color of the slide background (core chartItemBackdrop and
+	// slideChartBackdrop, as the engines decide it): adjust shades against all of them, or keeps the color as written on a picture without a
+	// whole-frame scrim; with one, the scrim over white and over black is what it is measured against.
+	const engine = chartItemBackdrop(item, undefined, slideChartText(slide));
+	if (engine === 'unmeasurable') return { fill: background, card: false, engine };
+	if (engine && slide.composition?.backgroundImage) return { fill: background, backdrop: { colors: [...engine], unknown: false }, card: false, engine };
 	const backdrop = resolveBackdrop([backLayerSource(slide, (box) => slideBackdrop(slide, box))], item.box);
-	return { fill: background, backdrop: backdrop && !backdrop.unknown ? backdrop : undefined, card: false };
+	return { fill: background, backdrop: backdrop && !backdrop.unknown ? backdrop : undefined, card: false, ...(engine !== undefined ? { engine } : {}) };
 }
 
 /** FR-20: a chart's authored colors with where each one is written: every `colors` entry, then `highlight.color` and `highlight.mutedColor`. */

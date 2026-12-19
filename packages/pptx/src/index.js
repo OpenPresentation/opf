@@ -93,7 +93,7 @@ import { rasterMetadata, pictureTransform, normalizeImageOrientation } from './i
 import {
   CHART_BAR_GAP_WIDTH, catalogRecords, clrMapAttributes, DIAGRAM_SHAPE_FAMILIES, diagramPalette, ensureDiagrams, ensureIcons, ensureShapes, groupsAxisTicks, groupsDataRange, GROUPED_LABEL_CODE, paintDiagram, ENGINE_DEFAULT_COLOR_SCHEME, normalizeColorVariant, chartSchemeSeries, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, chartPaletteForFill, chartColorsAsWritten, funnelPointColorCount, funnelLabelContrastDiagnostic, funnelStepColors, chartHighlightAuthored, chartSeriesLabelColor, chartSoftColors, chartSeriesPalette, chartLayerDataLabels, chartTextSize as coreChartTextSize, codeHighlightBands, codeHighlightColors, codeHighlightLines, codeSyntaxPaletteForRoles, readableSchemeColor, codeLineNumbers, codeLineRuns, codeSyntaxPaletteForScheme, composeSlide, emphasisSurface, blockSurfaceLayers,
   ENGINE_DEFAULT_FONT_SCHEME, bindNoBreak, unbindNoBreak, defaultSlideBackground, fitImage, fitText, intrinsicImageAspect, itemAlignment, pictureOverlay, layoutTable, layoutWatermark, metricPillFill, metricTrendMark, metricValueColor, metricGaugeDrawing, resolveCanvasDimensions, resolveColorRoles, resolveFontFamilies,
-  chartCircleSquare, chartNumberLanguage, chartPlotInset, horizontalBarPlot, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, languageInEffect, quoteLanguage, resolveChartColors, resolveReference, resolveScriptFonts, resolveTextStyle, shapeTextColor, textColorForFill, chartTextColor, slideChartBackdrop, textWidthMeasurer, timelineMarkerShapes, timelineTextColor, tokenizeCode, tableHighlightColor, tableHeaderColor, TABLE_CELL_PADDING, chartWaterfallColors, hairlineColor
+  chartCircleSquare, chartNumberLanguage, chartPlotInset, horizontalBarPlot, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, languageInEffect, quoteLanguage, resolveChartColors, resolveReference, resolveScriptFonts, resolveTextStyle, shapeTextColor, textColorForFill, chartTextColor, chartItemBackdrop, slideChartBackdrop, textWidthMeasurer, timelineMarkerShapes, timelineTextColor, tokenizeCode, tableHighlightColor, tableHeaderColor, TABLE_CELL_PADDING, chartWaterfallColors, hairlineColor
 } from "@openpresentation/opf/composition";
 import { chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_GAP_WIDTH, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX } from "@openpresentation/opf/composition";
 import { chartErrorBarColor, chartErrorBarsSupported, chartOffsetSupported } from "@openpresentation/opf/composition";
@@ -3365,11 +3365,12 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     if (item.blockSurface !== undefined && usedSurfaces.has(item.blockSurface)) for (; surfacesDrawn <= item.blockSurface && surfacesDrawn < blockSurfaces.length; surfacesDrawn++) if (usedSurfaces.has(surfacesDrawn)) await drawSurface(surfacesDrawn);
     const isChart = item.field === 'chart' || item.type === 'chart';
     const surfaceBackdrop = item.blockSurface !== undefined && isChart ? surfaceLayers[item.blockSurface]?.backdrop : undefined;
-    // FR-20 (release lead, 2026-12-19): a chart's text reads on every color it stands on (core chartTextColor): its surface's, else the
-    // slide background's (slideChartText); on a card or the emphasis surface the one fill, as the preview does.
-    const chartText = !isChart ? {} : surfaceBackdrop !== undefined ? {chartTextBackdrop: surfaceBackdrop} : item.emphasis || (item.frameBox && item.blockSurface === undefined) ? {} : slideChartText !== undefined ? {chartTextBackdrop: slideChartText} : {};
-    const baseContext = item.blockSurface !== undefined ? (surfaceBackdrop !== undefined ? {...(surfaceContexts[item.blockSurface] ?? slideContext), chartBackdrop: surfaceBackdrop} : surfaceContexts[item.blockSurface] ?? slideContext) : item.emphasis && emphasisContext ? emphasisContext : item.frameBox ? {...slideContext, textColor: slideContext.colors.text, mutedColor: slideContext.colors.mutedText, ...(cardNeutral ? {cardFill: cardNeutral.hex} : {})} : slideContext;
-    const itemContext = chartText.chartTextBackdrop !== undefined ? {...baseContext, ...chartText} : baseContext;
+    // FR-20 (release lead, 2026-12-19): a chart stands on every color of its surface, else of the slide background (slideChartText); in a card
+    // or on the emphasis surface on the one fill (core chartItemBackdrop, as the preview decides it). Its text reads on all of them (core
+    // chartTextColor) and adjust shades its authored colors against all of them (or keeps them as written on a picture it cannot measure).
+    const chartBackdrop = isChart ? chartItemBackdrop(item, surfaceBackdrop, slideChartText) : undefined;
+    const baseContext = item.blockSurface !== undefined ? surfaceContexts[item.blockSurface] ?? slideContext : item.emphasis && emphasisContext ? emphasisContext : item.frameBox ? {...slideContext, textColor: slideContext.colors.text, mutedColor: slideContext.colors.mutedText, ...(cardNeutral ? {cardFill: cardNeutral.hex} : {})} : slideContext;
+    const itemContext = chartBackdrop !== undefined ? {...baseContext, chartBackdrop, chartTextBackdrop: chartBackdrop} : baseContext;
     if (item.emphasis && emphasisContext && !emphasisDrawn) {
       emphasisDrawn = true;
       const {box, radius, path: emphasisPath} = geometry.emphasis;
@@ -4617,7 +4618,8 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   const labelColor = normalizeHex(chartTextColor(panelFill, context.chartTextBackdrop, neutrals?.chartText?.hex ?? `#${context.colors.text}`, `#${normalizeHex(context.colors.text).slice(0, 6)}`));
   const labelBackground = `#${normalizeHex(context.colors.background).slice(0, 6)}`;
   // Data labels and highlighted marks contrast with their own mark, from the full text color (the chart-text neutral is for axes and legends).
-  const markLabelColor = normalizeHex(chartTextColor(panelFill, context.chartTextBackdrop, `#${context.colors.text}`));
+  // FR-20 (schema review L5): the chart-text neutral is a candidate too, so on a backdrop no color reads on the labels are no weaker than the axis.
+  const markLabelColor = normalizeHex(chartTextColor(panelFill, context.chartTextBackdrop, `#${context.colors.text}`, [neutrals?.chartText?.hex]));
   // DD-28: on a dark surface (the slide, or a card that is not its background) the gridlines and axis lines are a tint of the text over it.
   const gridColor = normalizeHex(neutrals ? hairlineColor('gridline', panelFill, context.roles) : `#${context.colors.border}`), axisLineColor = normalizeHex(neutrals ? hairlineColor('axisLine', panelFill, context.roles) : `#${context.colors.border}`);
   const transparency = /^#[0-9a-f]{8}$/i.test(panelFill) ? (1 - parseInt(panelFill.slice(7), 16) / 255) * 100 : 0;

@@ -1079,6 +1079,19 @@ export function slideChartBackdrop(paint: ChartSlidePaint | undefined): ChartBac
 }
 
 /**
+ * FR-20 (release lead, 2026-12-19, schema review H1/M2): what a chart stands on, for its marks under `colorContrast: adjust`
+ * ({@link chartPaletteForFill}'s `backdrop`) and for its text ({@link chartTextColor}); the preview, the PPTX export and the validator
+ * all decide it here. A chart on a block, group or region surface stands on that surface (`surface`, core blockSurfaceLayers' backdrop);
+ * one in a card or on the emphasis surface on that one fill (undefined); any other on the slide background (`slide`,
+ * {@link slideChartBackdrop}).
+ */
+export function chartItemBackdrop(item: { blockSurface?: number; emphasis?: unknown; frameBox?: unknown }, surface: ChartBackdrop | undefined, slide: ChartBackdrop | undefined): ChartBackdrop | undefined {
+  if (item.blockSurface !== undefined && surface !== undefined) return surface;
+  if (item.emphasis || (item.frameBox && item.blockSurface === undefined)) return undefined;
+  return slide;
+}
+
+/**
  * FR-20 (release lead, 2026-12-19): the color of a chart's text (axis labels and titles, legend, data labels outside their marks, a small
  * chart's value labels) on what the chart stands on; the preview, the PPTX export and opf/text-contrast all call it. On one color (`backdrop`
  * undefined, or only `fill`) it is {@link textColorForFill}. On several (a gradient, a pattern, a translucent fill, a picture's whole-frame

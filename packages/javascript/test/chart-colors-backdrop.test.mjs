@@ -154,3 +154,42 @@ describe('FR-20: chart text reads on every color the chart stands on (release le
 		assert.match(notes[0].message, /cannot be checked/);
 	});
 });
+
+describe('FR-20: a chart directly on the slide stands on every color of the slide background (schema review H1/M2)', () => {
+	const slideDeck = (background, chart = {}) => ({
+		name: 'Slide backdrop',
+		language: 'en-US',
+		design: { variant: 'light1', background },
+		slides: [{ title: 'Orders', chart: { type: 'column', alt: 'Orders by channel.', data: { columns: ['Month', 'Shop', 'Web'], rows: [['Jan', 42, 31], ['Feb', 47, 36]] }, colors: PASTELS, ...chart } }],
+	});
+	const slideGradient = (from, to) => ({ type: 'gradient', gradient: { angle: 0, stops: [{ color: from, position: 0 }, { color: to, position: 1 }] } });
+	test('under adjust on a slide gradient the validator measures the shade against every stop and is silent where it holds', () => {
+		assert.deepEqual(found(slideDeck(slideGradient(LIGHT, '#ECE6DA'), { colorContrast: 'adjust' })), []);
+		const backdrop = slideChartBackdrop({ kind: 'gradient', stops: [{ color: LIGHT, position: 0 }, { color: DARK, position: 1 }] });
+		for (const finding of found(slideDeck(slideGradient(LIGHT, DARK), { colorContrast: 'adjust' }))) {
+			assert.ok(PASTELS.map((color) => chartColorForBackdrop(backdrop, color)).includes(finding.measured.drawn), `${finding.measured.drawn} is the backdrop shade`);
+			assert.doesNotMatch(finding.message, /alone/);
+		}
+		// As written, the pastels are reported against the light end.
+		assert.ok(found(slideDeck(slideGradient(LIGHT, DARK))).length > 0);
+	});
+	test('on a slide picture without a whole-frame overlay adjust keeps the colors as written, reported once as not measurable', () => {
+		for (const chart of [{}, { colorContrast: 'adjust' }]) {
+			const findings = found(slideDeck({ type: 'image', src: PICTURE, fit: 'cover' }, chart));
+			assert.equal(findings.length, 1);
+			assert.match(findings[0].message, /cannot be checked/);
+			if (chart.colorContrast) assert.match(findings[0].message, /draws them as written/);
+		}
+		// A whole-frame overlay makes it measurable: against the overlay over white and over black.
+		const scrimmed = found(slideDeck({ type: 'image', src: PICTURE, fit: 'cover', overlay: { color: '#000000', opacity: 0.6 } }, { colorContrast: 'adjust' }));
+		assert.ok(scrimmed.every((finding) => !/cannot be checked/.test(finding.message)));
+	});
+	test('data labels take the chart-text neutral as a candidate too, so they are never weaker than the axis text', () => {
+		const split = [LIGHT, DARK];
+		const axis = chartTextColor(LIGHT, split, '#607A8C', '#1F2328');
+		const labels = chartTextColor(LIGHT, split, '#1F2328', ['#607A8C']);
+		const weakest = (color) => Math.min(...split.map((on) => colorContrast(color, on)));
+		assert.ok(weakest(labels) >= weakest(axis) - 1e-9);
+		assert.equal(chartTextColor('#FFFFFF', undefined, '#1F2328', ['#607A8C']), '#1F2328', 'on one color the labels keep the text color');
+	});
+});
