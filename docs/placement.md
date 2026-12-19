@@ -9,6 +9,10 @@ This page shows how to put a block where you want it: at the bottom, in the midd
 3. A key on a block is about that block. A key inside its `composition` is about the blocks inside it. Words are moved by `align` and `verticalAlign`, never by `anchor`.
 
 Leave a key out and the engine decides: short blocks often sit in the middle of their space already, so many slides need no placement key at all.
+![A slide with a title and a row of three cards, each card as tall as the row](images/placement/d01-model.png)
+
+*A group of three blocks: each block fills the space its group gives it.*
+
 
 ## 2. Five recipes
 
@@ -28,6 +32,10 @@ A list beside a portrait, with the list at the foot of its space.
 ```
 
 In PowerPoint: Arrange, Align, Align Bottom.
+![Two slides side by side: a list beside a portrait sits in the middle, then at the foot of its space](images/placement/d02-bottom.png)
+
+*Put this at the bottom: the list moves to the foot of its space with `anchor` `y` `bottom`.*
+
 
 ### Center these three
 
@@ -43,6 +51,10 @@ Three lines in the middle of the body, each line centered.
 ```
 
 `anchor` moves the blocks; `align` centers the words in each of them. In PowerPoint: Arrange, Align, Align Middle for the boxes, and Home, Center for the text.
+![Two slides side by side: three left-aligned lines, then the same three lines centered](images/placement/d03-center.png)
+
+*Center these three: the engine already puts short blocks in the middle of their space, so what the keys add here is `align` `center` for the words.*
+
 
 ### Spread these apart
 
@@ -57,6 +69,10 @@ The first block at the top, the last at the foot, and equal gaps between them.
 ```
 
 In PowerPoint: Arrange, Align, Distribute Vertically.
+![Two slides side by side: three lines grouped together, then the first at the top and the last at the foot with equal gaps](images/placement/d04-spread.png)
+
+*Spread these apart: `distribute` `between` puts the first block at the top, the last at the foot and equal gaps between.*
+
 
 ### Make this picture smaller and centered
 
@@ -72,6 +88,10 @@ A picture at 60% of the width it would have, in the middle of its space.
 ```
 
 Side to side a sized picture is centered already; up and down it needs the anchor. In PowerPoint: Format Picture, Size, then Arrange, Align, Align Center and Align Middle.
+![Two slides side by side: a wide picture filling its space, then the same picture at 0.6 of its width, centered](images/placement/d05-picture.png)
+
+*Make this picture smaller and centered: `size` `width` 0.6, and `anchor` `y` `middle` for up and down.*
+
 
 ### Line up the parts of cards in a row
 
@@ -89,6 +109,10 @@ Two cards side by side, each with a name and a price. With `tracks: "shared"` ea
 ```
 
 In PowerPoint there is no single command: you would drag each price to a guide.
+![Two slides side by side: two cards whose prices start at different heights, then at the same height](images/placement/d06-tracks.png)
+
+*Line up the parts of cards in a row: with `tracks` `shared` the two prices start at the same height, though one name wraps.*
+
 
 ## 3. Arrange blocks
 
@@ -113,6 +137,10 @@ New word: **arrangement**, the `composition` of a slide or group.
   "blocks": [{ "text": "The main room holds the mixers, the benches and the stone oven." }, { "text": "The cold room." }]
 }
 ```
+![Three slides side by side: the same four blocks as a row, as a column and as a grid of two columns](images/placement/d07-modes.png)
+
+*The same four blocks with `mode` `row`, `column` and `grid` (`columns` 2).*
+
 
 ## 4. Move one block
 
@@ -136,6 +164,10 @@ New word: **its space**, the room a group gives one block. A block fills its spa
 ```
 
 A chart takes all the height it is given, so `y` cannot move it; give it less height with the group's `weights` instead.
+![A slide with nine cards in three rows of three, each holding a small round shape in a different place](images/placement/d08-nine.png)
+
+*Its space: each card is the space a group gives one block, and the small shape sits at one of nine places, `x` `start`, `center` or `end` by `y` `top`, `middle` or `bottom`.*
+
 
 ## 5. Move all the blocks of a group
 
@@ -157,6 +189,10 @@ On a card the difference shows. Here the first card keeps its full height and it
 ```
 
 A group's `anchor` is not passed on to the groups inside it.
+![A slide with two cards: the left card is full height with its words at its foot, the right card is short and sits at the foot of its space](images/placement/d09-on-or-in.png)
+
+*On or in: in the left card the key is in its `composition` (the card keeps its height, its words go to the foot); on the right card the key is on the card (the card shrinks to its words and sits at the foot of its space).*
+
 
 ## 6. Size
 
@@ -177,6 +213,10 @@ New word: **size**, on pictures and shapes only.
   ]
 }
 ```
+![Two slides side by side: a badge half the width of its space beside text, then a badge 160 pixels wide beside the same text](images/placement/d10-size.png)
+
+*Size: `width` 0.5 is a share of the space the block would fill; `widthPx` 160 is pixels and the text beside it takes the rest.*
+
 
 ## 7. Cards
 
@@ -198,6 +238,10 @@ New word: **card**, a block or group drawn on a surface (`"surface": "card"`).
   ]
 }
 ```
+![A slide with three cards in a row: one as tall as the row, one short at the top, one short at the foot](images/placement/d11-cards.png)
+
+*Cards: the first fills the row, the second hugs its content at the top of its space, the third at the foot.*
+
 
 ## 8. Words in a box
 
@@ -219,6 +263,10 @@ New word: **verticalAlign**. `anchor` moves the box; `verticalAlign` moves the w
 ```
 
 In PowerPoint: Format Shape, Text Box, Vertical alignment.
+![Three slides side by side: a shape with its words in the middle, the whole shape moved to the foot, and the words alone moved to the foot](images/placement/d12-vertical-align.png)
+
+*`anchor` moves the box; `verticalAlign` moves the words in the box.*
+
 
 ## 9. Spacing
 
@@ -236,6 +284,10 @@ New word: **gap**, the distance between blocks.
   "blocks": [{ "text": "Mix" }, { "text": "Rest" }, { "text": "Bake" }]
 }
 ```
+
+![Two slides side by side: two cards with the default distances, then the same slide with wider gap, padding, heading gap and card padding](images/placement/d13-spacing.png)
+
+*The four distances: `gap` between the cards, `padding` around the body, `headingGap` under the title and the card `padding` inside each card (here 0.08, 0.14, 0.12 and 40 pixels).*
 
 ## 10. Layouts
 
@@ -255,6 +307,12 @@ New word: **region**, a named part of a layout.
   ]
 }
 ```
+
+A layout whose body region says `bottom` places a lone block there, and the block's own `anchor` replaces it (the layout is the `note-low` record, `"anchor": { "y": "bottom" }` on its `main` region, embedded under `catalogs.custom.layouts`):
+
+![Two slides side by side: a note at the foot of its region because the layout says bottom, then at the top because the slide says top](images/placement/d14-layout.png)
+
+*A layout that says bottom, and a slide that overrides it.*
 
 More about layouts: [Layouts and named regions](layout-templates.md).
 
@@ -325,18 +383,3 @@ The details behind the rules above, for when a slide does not do what you expect
 - A group with its own `anchor` or `distribute`, or on shared tracks, is arranged as written and is not turned into an automatic person card.
 - None of the composition keys is passed on to nested groups. A layout's own `composition` takes only `gap`, `padding`, `minFontSizePx`, `maxFontSizePx` and `overflow`; a layout places its regions with the record's, a split's and a region's `anchor`.
 - `anchor` is not the picture key `placement`, which bleeds a picture to a slide edge outside the arrangement.
-
-## Pictures to add
-
-TODO: real renders from the engine (PNG, modest size, under `docs/images/placement/`), before and after pairs at one scale, made by a script in `scripts/` so they can be regenerated:
-
-- D1: one slide with a title and three cards; the group outlined, the blocks solid, one dashed outline marked "its space".
-- D2 to D6: before and after for each of the five recipes.
-- D7: the same four blocks as a row, a column and a grid.
-- D8: nine positions of a small shape in its space.
-- D9: "on or in" (the drawing `simplify-2-on-or-in.svg`, as SVG) with the two real renders under it.
-- D10: a share against a pixel width beside text.
-- D11: a card that fills, one that hugs at the top and one that hugs at the foot.
-- D12: a shape's box against its words (`anchor` against `verticalAlign`).
-- D13: the four distances on one slide.
-- D14: a layout that says bottom, and a slide that overrides it.
