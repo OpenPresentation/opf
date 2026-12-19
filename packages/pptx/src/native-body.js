@@ -367,6 +367,9 @@ function nativeNumbering(entries) {
 }
 
 /** Whole authored paragraphs, retaining hard breaks only. Styling uses selected native families. */
+/** FR-13: a letterSpacing in em as PowerPoint's spc in points at `fontSize` points (PptxGenJS charSpacing), on PowerPoint's 0.01 pt grid. */
+const letterSpacingPoints = (em, fontSize) => Math.round(em * fontSize * 100) / 100;
+
 export function addNativeBody(slide, plan, context, options, helpers) {
   const {item, values, list, box, anchor} = plan;
   const base = item.textStyle;
@@ -386,7 +389,10 @@ export function addNativeBody(slide, plan, context, options, helpers) {
         fontWeight: run.bold === undefined ? base.fontWeight : run.bold ? 700 : 400, italic: run.italic ?? base.italic}, options.textMeasurement);
       const hex = helpers.exportColor(run.color, context, context.colors.text);
       const color = helpers.linkColor(run, helpers.nativeColor(run.color, hex, context, context.textColor), context);
-      const runOptions = {...helpers.nativeFontOptions(style), fontSize: run.fontSize ?? item.text.fontSize * .75,
+      const fontSize = run.fontSize ?? item.text.fontSize * .75;
+      // FR-13: the block's letterSpacing (em; a run's own sends the body to measured shapes, richSupported) as spc on every run, in points
+      // at the run's size, as the measured shapes write it. nativeWrapBox measured core's lines with it (textWidthMeasurer adds it).
+      const runOptions = {...helpers.nativeFontOptions(style), fontSize, ...(base.letterSpacing ? {charSpacing: letterSpacingPoints(base.letterSpacing, fontSize)} : {}),
         color, transparency: hex.length === 8 ? (1 - parseInt(hex.slice(6), 16) / 255) * 100 : 0,
         underline: run.underline ? {style: 'sng', color} : {style: 'none'}, strike: run.strikethrough ? 'sngStrike' : undefined,
         hyperlink: exportHyperlink(run.link, context), ...helpers.langOptions(context, run.language)};
@@ -428,8 +434,9 @@ export function addNativeBody(slide, plan, context, options, helpers) {
   slide.addText(runs, {...helpers.textBoxOptions({x: x / 96, y: box.y / 96, w: width / 96, h: box.height / 96}, context, item.text.fontSize * .75),
     ...baseFont, ...paragraphOptions, objectName, align: nativeAlignment(item, list), valign: {top: 'top', middle: 'mid', bottom: 'bottom'}[anchor],
     fit: 'none', wrap: true, lineSpacing: pitch(0), lineSpacingMultiple: undefined, bold: false, italic: false});
-  // Defaults for blank/appended paragraphs must name the selected family too.
-  const defaults = `<a:defRPr sz="${Math.round(item.text.fontSize * 75)}" b="${baseFont.bold ? 1 : 0}" i="${baseFont.italic ? 1 : 0}"><a:solidFill>${helpers.solidColorXml(context.textColor)}</a:solidFill><a:latin typeface="${escapeXml(baseFont.fontFace)}"/></a:defRPr>`;
+  // Defaults for blank/appended paragraphs must name the selected family too, and keep the block's letter spacing.
+  const spc = base.letterSpacing ? ` spc="${Math.round(letterSpacingPoints(base.letterSpacing, item.text.fontSize * .75) * 100)}"` : '';
+  const defaults = `<a:defRPr sz="${Math.round(item.text.fontSize * 75)}" b="${baseFont.bold ? 1 : 0}" i="${baseFont.italic ? 1 : 0}"${spc}><a:solidFill>${helpers.solidColorXml(context.textColor)}</a:solidFill><a:latin typeface="${escapeXml(baseFont.fontFace)}"/></a:defRPr>`;
   return {objectName, defaults};
 }
 

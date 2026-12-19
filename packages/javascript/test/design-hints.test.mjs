@@ -17,7 +17,8 @@ const KEYS = {
   mirror: [true, false],
   listStyle: ['rows', 'stack'],
 };
-// OPF 0.38: the heading style objects resolve per field with the layout record above the deck: slide, layout, deck, theme.
+// OPF 0.38: the heading style objects resolve per field with the layout record above the deck: slide, layout, deck, theme. The one
+// exception (FR-18 Q3): a record's rule is a default, read after the theme's, so the deck's rule replaces it.
 const STYLE_FIELDS = {
   'title.align': ['center', 'end'],
   'title.position': ['start', 'top'],
@@ -92,10 +93,12 @@ for (const [field, [layoutValue, otherValue]] of Object.entries(STYLE_FIELDS)) {
     assert.equal(hints[owner]?.[key], otherValue);
     assert.equal(hints.sources[field], 'deck');
     assert.equal(hints.paths[field], `design.${field}`);
-    // The record beats the deck.
+    // The record beats the deck; a record's rule is a default, which the deck's and the theme's replace.
     hints = resolveDesignHints({slide, layout: record, presentation: {design: at(otherValue)}, slideIndex: 3});
-    assert.equal(hints[owner]?.[key], layoutValue);
-    assert.equal(hints.sources[field], 'layout');
+    assert.equal(hints[owner]?.[key], key === 'rule' ? otherValue : layoutValue);
+    assert.equal(hints.sources[field], key === 'rule' ? 'deck' : 'layout');
+    hints = resolveDesignHints({slide, layout: record, theme: {design: at(otherValue)}, slideIndex: 3});
+    assert.equal(hints.sources[field], key === 'rule' ? 'theme' : 'layout');
     // The slide beats the record.
     hints = resolveDesignHints({slide: {...slide, design: at(otherValue)}, layout: record, presentation: {design: {}}, slideIndex: 3});
     assert.equal(hints[owner]?.[key], otherValue);

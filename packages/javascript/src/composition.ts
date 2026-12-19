@@ -8185,16 +8185,17 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // OPF 0.38: the rules design.title and design.subtitle name (design.opener's first on an opener): 'none', undefined or the normalized rule.
   const titleRuleSpec = normalizeTitleRule(hints.title?.rule), subtitleRuleSpec = normalizeTitleRule(hints.subtitle?.rule);
   /**
-   * The rules a heading group draws. A title rule from the layout record is LH-130's guarded rule `title-rule` (the 0.37 title region's rule):
-   * it draws only where `layoutRule` holds (the headings are the slide's message); every other rule draws wherever its object applies.
+   * The rules a heading group draws. A title or subtitle rule from the layout record is LH-130's guarded rule `title-rule` (the 0.37 title
+   * region's rule): it draws only where `layoutRule` holds (the headings are the slide's message); a rule from the slide, the deck or the
+   * theme draws wherever its object applies.
    */
   const headingRules = (layoutRule: () => boolean): HeadingRules => {
     const rules: HeadingRules = {};
-    if (titleRuleSpec && titleRuleSpec !== 'none') {
-      if (hints.sources['title.rule'] !== 'layout') rules.title = { spec: titleRuleSpec, guarded: false };
-      else if (layoutRule() && ruleOn('title-rule')) rules.title = { spec: titleRuleSpec, guarded: true };
+    for (const [field, spec] of [['title', titleRuleSpec], ['subtitle', subtitleRuleSpec]] as const) {
+      if (!spec || spec === 'none') continue;
+      if (hints.sources[`${field}.rule`] !== 'layout') rules[field] = { spec, guarded: false };
+      else if (layoutRule() && ruleOn('title-rule')) rules[field] = { spec, guarded: true };
     }
-    if (subtitleRuleSpec && subtitleRuleSpec !== 'none') rules.subtitle = { spec: subtitleRuleSpec, guarded: false };
     return rules;
   };
   // FR-16: the slide's mark (`slide.icon`) at the top of the heading group that holds its first heading, by the group's item list: part of
@@ -8278,16 +8279,22 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       keepRule(field, rule, box);
       top += box.height + ruleGap(rule.spec);
     };
-    // FR-18: a rule below stands half a gap (or its own gap) under its text's last line, before what follows.
-    let pendingBelow: 'title' | 'subtitle' | undefined;
-    const placeBelow = () => {
-      if (!pendingBelow) return;
-      const field = pendingBelow, rule = rules[field]!;
-      pendingBelow = undefined;
-      const box = ruleBox(field, rule.spec, top - gap * 0.5 + ruleGap(rule.spec));
-      keepRule(field, rule, box);
-      top = box.y + box.height + gap * 0.5;
+    // FR-18: a rule below stands half a gap (or its own gap) under its text's last line, before what follows. A full-width title rule
+    // (length "full") over a subtitle of the same group waits until after the subtitle: it divides the whole heading from the body, where a
+    // bar of any set length is an accent on the title. A subtitle's own rule below draws first, then the title's under it.
+    let pendingBelow: ('title' | 'subtitle')[] = [];
+    const placeBelow = (keep?: (field: 'title' | 'subtitle') => boolean) => {
+      const waiting: ('title' | 'subtitle')[] = [];
+      for (const field of pendingBelow) {
+        if (keep?.(field)) { waiting.push(field); continue; }
+        const rule = rules[field]!;
+        const box = ruleBox(field, rule.spec, top - gap * 0.5 + ruleGap(rule.spec));
+        keepRule(field, rule, box);
+        top = box.y + box.height + gap * 0.5;
+      }
+      pendingBelow = waiting;
     };
+    const underHeading = (field: 'title' | 'subtitle') => field === 'title' && rules.title?.spec.length === 'full';
     const boxFor = (field: string) => ({ x, y: top, width: areaWidth, height: Math.max(height * (field === 'title' ? 0.26 : field === 'subtitle' ? 0.12 : 0.045), minSize * 1.22 + 2 * rasterPadding) });
     const push = (field: string, value: unknown, itemPath: string, box: LayoutBox, text: TextFit | RichTextFit, titleSplit?: ComposedItem['titleSplit'], requestedSize?: ComposedItem['requestedSize']) => {
       // FR-16: the first heading under a mark moves so the mark's foot is HEADING_MARK_SPACE of a gap above its cap height: the space is
@@ -8314,9 +8321,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       top += box.height + displayDepth(text) + gap * 0.5;
     };
     for (const field of fields) {
-      placeBelow();
+      placeBelow(field === 'subtitle' ? underHeading : undefined);
       placeAbove(field);
-      if ((field === 'title' || field === 'subtitle') && rules[field]?.spec.position === 'below') pendingBelow = field;
+      if ((field === 'title' || field === 'subtitle') && rules[field]?.spec.position === 'below') pendingBelow = field === 'subtitle' ? [field, ...pendingBelow] : [...pendingBelow, field];
       const value = slide[field], text = annotationText(value), fieldPath = `${path}.${field}`, box = boxFor(field);
       // FR-13: the tag's size is design.tag.fontSize (points, 4/3 reference pixels each; EYEBROW_TAG_SIZE by default), which is its display size too.
       const tagSize = hints.tag?.fontSize !== undefined ? hints.tag.fontSize * 4 / 3 : EYEBROW_TAG_SIZE;
@@ -15452,7 +15459,7 @@ export type {DataCellValue,DataColumn,DatasetColumn,DataColumnType,DataColumnRol
 export {chartDrawPlan,chartDrawDiagnostics,isPlaceLabel,markLabelColor,funnelLabelColor,funnelLabelContrastDiagnostic,funnelWrittenLabelColor,funnelStepColors,FUNNEL_WHITE_LABEL_MAX,FUNNEL_DARK_LABEL_MIN,FUNNEL_LABEL_LIGHT_BELOW,FUNNEL_LABEL_MIN_CONTRAST} from './chart-fallback.js';
 export type {ChartDrawPlan,ChartFallback} from './chart-fallback.js';
 
-export { resolveDesignHints, resolveTagStyle, itemAlignment, isOpenerLayout, isListBullet, listBulletStyle, styleValueAllowed, DESIGN_HINT_KEYS, DESIGN_SURFACES, LIST_BULLET_TYPES, LIST_BULLET_SIZE, OPENER_OWN_FIELDS, OPENER_FLOW_FIELDS, STYLE_OBJECTS, TITLE_STYLE_KEYS, SUBTITLE_STYLE_KEYS, FLAT_TITLE_KEYS, TITLE_POSITIONS, TITLE_SIZES, TITLE_SIZE_MAX, type TitleStyle, type SubtitleStyle, type TextLook, type DesignTitleRule, type StyleObject, type StyleField, type DesignTitleSize, type DesignTitlePosition, type DesignSurface, type ListBulletObject, type ListBulletStyle, type ListBulletType, type DesignAlignment, type DesignHints, type DesignHintKey, type DesignHintSource, type ResolvedDesignHints, type ResolveDesignHintsOptions } from './design-hints.js';
+export { resolveDesignHints, resolveTagStyle, itemAlignment, isOpenerLayout, isListBullet, listBulletStyle, styleValueAllowed, DESIGN_HINT_KEYS, DESIGN_SURFACES, LIST_BULLET_TYPES, LIST_BULLET_SIZE, OPENER_OWN_FIELDS, OPENER_FLOW_FIELDS, RECORD_DEFAULT_FIELDS, STYLE_OBJECTS, TITLE_STYLE_KEYS, SUBTITLE_STYLE_KEYS, FLAT_TITLE_KEYS, TITLE_POSITIONS, TITLE_SIZES, TITLE_SIZE_MAX, type TitleStyle, type SubtitleStyle, type TextLook, type DesignTitleRule, type StyleObject, type StyleField, type DesignTitleSize, type DesignTitlePosition, type DesignSurface, type ListBulletObject, type ListBulletStyle, type ListBulletType, type DesignAlignment, type DesignHints, type DesignHintKey, type DesignHintSource, type ResolvedDesignHints, type ResolveDesignHintsOptions } from './design-hints.js';
 export { layoutContent, layoutStructure, LAYOUT_BODY_KINDS, type LayoutContent, type LayoutBodyKind } from './layout-content.js';
 // OPF 0.19 layout templates: the record's grid and regions, content binding and the pure geometry composeSlide uses.
 export { anchorY, HEADING_AREAS, MAX_REGION_BLOCKS, MAX_REGION_DEPTH, MAX_REGION_ENTRIES, MAX_TEMPLATE_TRACKS, OPFLayoutTemplateError, IMPLIED_REGION_KINDS, REGION_ANCHORS, REGION_FLOWS, REGION_KINDS, REGION_ROLES, kindAccepted, RESERVED_REGION_NAMES, TITLE_BESIDE_SHARE, isLayoutTemplate, layoutEntries, layoutRegion, layoutTemplate, layoutTemplateIssues, regionDiagram, regionListColumns, regionSequence, titleBesideTemplate, type LayoutArea, type LayoutEntry, type LayoutRegion, type LayoutTemplate, type LayoutTemplateIssue, type RegionAnchor, type RegionFlow, type RegionKind, type RegionRole } from './layout-template.js';

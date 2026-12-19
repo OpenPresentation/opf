@@ -1,5 +1,6 @@
 // OPF 0.38 title keys: the preview draws a title rule and a subtitle rule (geometry.titleRule, geometry.subtitleRule) where core composes
-// them, a rule's own color when design.title.rule sets one, and a title in design.title.color.
+// them, a rule's own color when design.title.rule sets one, and a title in design.title.color. A full title rule below stands under the
+// subtitle. design.title.color does not reach an opener (the studio section keeps its light title on its green ground); design.opener.title.color does.
 import assert from 'node:assert/strict';
 import {resolvePresentation, toSvg} from './catalog-harness.mjs';
 
@@ -21,4 +22,13 @@ const titleRect = drawn.find(attrs => attr(attrs, 'data-opf-title-rule') === fir
 assert.equal(attr(titleRect, 'fill').toUpperCase(), '#1F7A4D', 'the rule draws in its own color');
 assert.match(svgs[0], /fill="#7A1F5C"/i, 'the title draws in design.title.color');
 assert.equal(rects(svgs[1]).length, 0, "a slide's rule none removes the deck's rules");
+assert.ok(first.titleRule.box.y >= first.items.find(item => item.field === 'subtitle').box.y, 'the full title rule stands under the subtitle');
+const titleFill = (svg, index) => /fill="([^"]+)"/.exec([...svg.matchAll(/<text\b[^>]*>/g)].map(([tag]) => tag).find(tag => tag.includes(`data-opf-path="slides.${index}.title"`)))?.[1]?.toUpperCase();
+const colored = {design: {theme: 'studio', title: {color: 'primary'}}, slides: [{layout: 'section', title: 'Part two'}, {layout: 'cover', title: 'Annual review'}, {title: 'Revenue', items: ['North']}]};
+const plain = toSvg({...colored, design: {theme: 'studio'}}, {trace: true}), drawnColored = toSvg(colored, {trace: true});
+assert.equal(titleFill(drawnColored[0], 0), titleFill(plain[0], 0), 'the section keeps the title color of its ground');
+assert.equal(titleFill(drawnColored[1], 1), titleFill(plain[1], 1), 'the cover keeps the title color of its ground');
+assert.notEqual(titleFill(drawnColored[2], 2), titleFill(plain[2], 2), 'the content slide takes design.title.color');
+const opener = toSvg({...colored, design: {...colored.design, opener: {title: {color: '#C8102E'}}}}, {trace: true});
+assert.equal(titleFill(opener[0], 0), '#C8102E', 'design.opener.title.color colors the section title');
 console.log('title-keys: ok');
