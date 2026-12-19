@@ -274,8 +274,8 @@ _No named properties._
 | `surface` | no | `ref:HexColor` | Abstract role: color for elevated surfaces such as cards and panels (hex). Overrides the default of light2 (dark2 on a dark slide). |
 | `text` | no | `ref:HexColor` | Abstract role: primary body text color (hex). Overrides dark1 on a light slide only; a dark slide always uses light1. |
 | `textSecondary` | no | `ref:HexColor` | Abstract role: the secondary text color, for captions and supporting copy (hex); it is text, so it keeps text contrast. Overrides the default of dark2 (light2 on a dark slide). Not the named color muted, which is a fa... |
-| `good` | no | `ref:NamedColorValue` | Named color for good news (a gain, a target met): a hex color, or the slot or role it takes. A positive metric sentiment draws in it. Default: the engine's green, the color a positive metric trend draws: #15803D on a... |
-| `bad` | no | `ref:NamedColorValue` | Named color for bad news (a loss, a missed target, a risk): a hex color, or the slot or role it takes. A negative metric sentiment draws in it. Default: the engine's red, the color a negative metric trend draws: #B91C... |
+| `positive` | no | `ref:NamedColorValue` | Named color for good news (a gain, a target met): a hex color, or the slot or role it takes. A positive metric sentiment draws in it. Default: the engine's green, the color a positive metric trend draws: #15803D on a... |
+| `negative` | no | `ref:NamedColorValue` | Named color for bad news (a loss, a missed target, a risk): a hex color, or the slot or role it takes. A negative metric sentiment draws in it. Default: the engine's red, the color a negative metric trend draws: #B91C... |
 | `neutral` | no | `ref:NamedColorValue` | Named color for a value that is neither good nor bad, such as an unchanged metric or a baseline series: a hex color, or the slot or role it takes. Default: textSecondary, the secondary text color, which is legible as... |
 | `highlight` | no | `ref:NamedColorValue` | Named color for the one thing to look at (a callout, a word to stress): a hex color, or the slot or role it takes. Default: primary, the slide's primary color (accent1 unless the slide's variant reorders the accents).... |
 | `muted` | no | `ref:NamedColorValue` | Named color for context that steps back, as a fill (the bars around a highlighted one, a quiet band): a hex color, or the slot or role it takes. Default: a gray made from the slide, light on a light slide and dim on a... |
@@ -285,7 +285,7 @@ _No named properties._
 
 - Type: `anyOf:ref:HexColor / ref:SlotOrRoleName`
 - Required fields: none
-- Purpose: The value of a named color (ColorScheme.good, bad, neutral, highlight, muted): a hex color, or the name of a color-scheme slot or role it takes (SlotOrRoleName). A slot or role resolves through the same scheme and color map as a ColorRef that names it; another named color and a 'var:' reference are not allowed, so a named color resolves in one step.
+- Purpose: The value of a named color (ColorScheme.positive, negative, neutral, highlight, muted): a hex color, or the name of a color-scheme slot or role it takes (SlotOrRoleName). A slot or role resolves through the same scheme and color map as a ColorRef that names it; another named color and a 'var:' reference are not allowed, so a named color resolves in one step.
 
 _No named properties._
 
@@ -301,9 +301,9 @@ _No named properties._
 
 ### NamedColorName
 
-- Type: `enum:good | bad | neutral | highlight | muted`
+- Type: `enum:positive | negative | neutral | highlight | muted`
 - Required fields: none
-- Purpose: One of the color scheme's five named colors, which say what a color means (ColorScheme.good, bad, neutral, highlight and muted). A named color is never all hex digits, so it cannot be read as a hex color written without '#' ('bad' is the name, never #BBAADD); a name added later must keep that.
+- Purpose: One of the color scheme's five named colors, which say what a color means (ColorScheme.positive, negative, neutral, highlight and muted). A named color is never all hex digits, so it cannot be read as a hex color written without '#' ('negative' is the name, never #BBAADD); a name added later must keep that.
 
 _No named properties._
 

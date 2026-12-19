@@ -874,7 +874,7 @@ const schemeColorNames = new Set([
   "accent1", "accent2", "accent3", "accent4", "accent5", "accent6",
   "dark1", "dark2", "light1", "light2", "hyperlink", "followedHyperlink",
   "primary", "secondary", "accent", "background", "surface", "text", "textSecondary",
-  "good", "bad", "neutral", "highlight", "muted",
+  "positive", "negative", "neutral", "highlight", "muted",
 ]);
 
 // Visit exactly the schema's ColorRef positions. A key-name walk would also

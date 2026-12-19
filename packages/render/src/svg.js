@@ -1932,7 +1932,7 @@ function renderGauge(item,gauge,bound,backdrop,options) {
 }
 
 // The trend arrow and color for a laid-out metric (core metricTrendMark); undefined without a trend. The sentiment draws in the scheme's
-// good, bad or neutral where the scheme sets it (core metricSentimentColors), else in the engine's color, as the PPTX export does.
+// positive, negative or neutral where the scheme sets it (core metricSentimentColors), else in the engine's color, as the PPTX export does.
 function metricTrendMark(layout,bound,background) {
   const own=metricSentimentColors(bound.design.colorScheme,name=>resolveColorRef(name,bound,undefined));
   return coreMetricTrendMark(layout,{background,...own,neutral:own.neutral??bound.design.roles.neutrals.trendNeutral.hex});
@@ -2546,7 +2546,7 @@ function embeddable(font) {
   return checked.allowed;
 }
 
-// Every supplied face is checked, drawn or not, so a bad entry fails on any slide. The data URI check is remembered per face
+// Every supplied face is checked, drawn or not, so a negative entry fails on any slide. The data URI check is remembered per face
 // object while its dataUrl is unchanged: the handle's list holds the same objects on every slide, and its URIs run to tens of
 // megabytes.
 const checkedDataUrls = new WeakMap();

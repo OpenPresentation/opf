@@ -1028,16 +1028,16 @@ function renderCategoryChart(c, spec) {
   }
 }
 
-// 0.38: a stock chart's colors: the up bars in the named color `good`, the down bars in `bad`, the wicks in `muted` (each as the color scheme
+// 0.38: a stock chart's colors: the up bars in the named color `positive`, the down bars in `negative`, the wicks in `muted` (each as the color scheme
 // sets it, as the PPTX export writes them: a:schemeClr where the name points at a slot).
 function stockColors(c) {
   const ref = (name, fallback) => String(c.resolveColorRef(name, fallback) ?? fallback).slice(0, 7).toUpperCase();
-  return { up: ref("good", c.colors[0]), down: ref("bad", c.colors[1 % c.colors.length]), wick: ref("muted", c.chartTextColor) };
+  return { up: ref("positive", c.colors[0]), down: ref("negative", c.colors[1 % c.colors.length]), wick: ref("muted", c.chartTextColor) };
 }
 
 // 0.38: the stock chart's candlesticks. Each period's wick runs from its low to its high (c:hiLowLines, CHART_STOCK_WICK_WIDTH pt in the
 // muted color) and its body from its open to its close (c:upDownBars at gap width CHART_STOCK_GAP_WIDTH): an up bar (close at or above
-// open) in `good`, a down bar in `bad`. With a highlight, the named periods keep their colors and every other body takes the muted color.
+// open) in `positive`, a down bar in `negative`. With a highlight, the named periods keep their colors and every other body takes the muted color.
 function drawCandles(c, series, { plot, band, at, categorySlot }) {
   const colors = stockColors(c);
   const [open, high, low, close] = series;

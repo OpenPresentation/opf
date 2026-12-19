@@ -557,7 +557,7 @@ export async function toPptx(input, options = {}) {
 }
 
 export async function fromPptx(input, options = {}) {
-  // Opt-in raw shape signals (import-signals.js). Validated first so a bad option fails before any work.
+  // Opt-in raw shape signals (import-signals.js). Validated first so a negative option fails before any work.
   const signalLimits = normalizeSignalOptions(options.signals, (code, message, details) => new OPFPptxError(code, message, details));
   // OPF 0.15 (FA-23): catalogs the host registered (core `Catalog[]`, never fetched). Theme and color-scheme recovery and
   // stored layout ids resolve against them; with none, a color scheme imports inline and no theme id is recovered.
@@ -4726,7 +4726,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     context.chartHeadings.get(objectName).errorBars = {bars: chartData.errorBars, xy: chartData.spec.family === 'xy', colors};
   }
   if (chartData.offset) context.chartHeadings.get(objectName).offset = true;
-  // 0.38: a stock chart's up bars, down bars and wicks (src/chart-stock.js): the named colors good, bad and muted, each a theme color
+  // 0.38: a stock chart's up bars, down bars and wicks (src/chart-stock.js): the named colors positive, negative and muted, each a theme color
   // where the name points at a scheme slot, as the preview draws them.
   if (stockChart) {
     const fillOf = (name, fallback) => {
@@ -4734,7 +4734,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
       const reference = schemeColorValue(name, `#${hex}`, context);
       return reference ? `<a:schemeClr val="${reference}"/>` : `<a:srgbClr val="${hex}"/>`;
     };
-    Object.assign(context.chartHeadings.get(objectName), {stock: {up: fillOf('good', palette[0]), down: fillOf('bad', palette[1 % palette.length]), wick: fillOf('muted', labelColor)}, paletteSchemes: undefined, paletteAlphas: undefined});
+    Object.assign(context.chartHeadings.get(objectName), {stock: {up: fillOf('positive', palette[0]), down: fillOf('negative', palette[1 % palette.length]), wick: fillOf('muted', labelColor)}, paletteSchemes: undefined, paletteAlphas: undefined});
   }
   // LH-105: each series named at its line end in its color (the highlight's, else full strength) made legible as text, as the preview does.
   if (layer?.endLabels) {
@@ -5885,7 +5885,7 @@ function addMetricPayload(slide,value,layout,context,path,options,presentation) 
     const pill=layout.deltaPill.box,objectName=`OPF metric ${group} pill`;
     slide.addShape('roundRect',{objectName,x:pill.x/96,y:pill.y/96,w:pill.width/96,h:pill.height/96,rectRadius:layout.deltaPill.radius/96,fill:{color:normalizeHex(pillFill)},line:{type:'none'}});
   }
-  // The sentiment draws in the scheme's good, bad or neutral where the scheme sets it (core metricSentimentColors), else in the engine's color, as the preview does.
+  // The sentiment draws in the scheme's positive, negative or neutral where the scheme sets it (core metricSentimentColors), else in the engine's color, as the preview does.
   const ownSentiment=metricSentimentColors(context.colorScheme??{},name=>resolveColorRefValue(name,colorContext(context)));
   const neutral=ownSentiment.neutral??context.roles.neutrals?.trendNeutral?.hex;
   const trendMark=metricTrendMark(layout,{background:pillFill??backdrop,...ownSentiment,...(neutral ? {neutral} : {})});

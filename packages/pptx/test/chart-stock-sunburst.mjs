@@ -2,7 +2,7 @@
 // examples/technical/stock-and-sunburst.opf.json (invented data).
 //
 // Asserts the native constructs: c:stockChart with four unlined, unmarked series, then the group's data labels, hiLowLines (1 pt, muted),
-// upDownBars (gap width 70, up bars in the `good` named color and down bars in `bad`: a slot as a scheme color, the default engine green and red, as here, as literals) in CT_StockChart order; a
+// upDownBars (gap width 70, up bars in the `positive` named color and down bars in `negative`: a slot as a scheme color, the default engine green and red, as here, as literals) in CT_StockChart order; a
 // chartex cx:series layoutId="sunburst" with one cx:lvl per ring (leaf first) and one colored cx:dataPt per segment. A stock chart's
 // highlight is preview-only (chart-option-adapted). The round trip restores type, data, mapping and highlight from the data record,
 // and a native-only file (no record) imports as the same types with the same columns.
@@ -46,8 +46,8 @@ for (const [index, xml] of classic.entries()) {
   const order = [...stock.replace(/<c:ser>[\s\S]*?<\/c:ser>/g, '<c:ser/>').replace(/<c:(dLbls|hiLowLines|upDownBars)>[\s\S]*?<\/c:\1>/g, '<c:$1/>').matchAll(/<c:(\w+)\b/g)].map(match => match[1]);
   assert.deepEqual(order, ['ser', 'ser', 'ser', 'ser', 'dLbls', 'hiLowLines', 'upDownBars', 'axId', 'axId'], `stock ${index}: CT_StockChart order`);
   assert.match(stock, /<c:hiLowLines><c:spPr><a:ln w="12700"[^>]*><a:solidFill><a:srgbClr val="[0-9A-F]{6}"\/><\/a:solidFill>/, `stock ${index}: 1 pt high-low lines in the muted color`);
-  assert.match(stock, /<c:upDownBars><c:gapWidth val="70"\/><c:upBars><c:spPr><a:solidFill><a:srgbClr val="15803D"\/><\/a:solidFill><a:ln><a:noFill\/><\/a:ln>/, `stock ${index}: up bars in good (the default engine green)`);
-  assert.match(stock, /<c:downBars><c:spPr><a:solidFill><a:srgbClr val="B91C1C"\/><\/a:solidFill><a:ln><a:noFill\/><\/a:ln>/, `stock ${index}: down bars in bad (the default engine red)`);
+  assert.match(stock, /<c:upDownBars><c:gapWidth val="70"\/><c:upBars><c:spPr><a:solidFill><a:srgbClr val="15803D"\/><\/a:solidFill><a:ln><a:noFill\/><\/a:ln>/, `stock ${index}: up bars in positive (the default engine green)`);
+  assert.match(stock, /<c:downBars><c:spPr><a:solidFill><a:srgbClr val="B91C1C"\/><\/a:solidFill><a:ln><a:noFill\/><\/a:ln>/, `stock ${index}: down bars in negative (the default engine red)`);
   assert.doesNotMatch(xml, /<c:legend>/, `stock ${index}: no legend by default`);
 }
 // The highlight on the second stock chart is drawn only in the preview, and says so.
@@ -105,4 +105,4 @@ assert.deepEqual(native[2].data.columns.map(column => typeof column === 'string'
 assert.deepEqual(native[2].data.rows, source[2].data.rows, 'sunburst: the cells, an empty product as null');
 assert.deepEqual(native[3].data.columns.map(column => typeof column === 'string' ? column : column.name), ['Region', 'Product', 'Units sold'], 'mapped sunburst: the category, the mapped level and the value');
 
-console.log('Stock and sunburst export passed: c:stockChart (four unlined series, hiLowLines, upDownBars in the good and bad named colors in CT_StockChart order, highlight preview-only), chartex sunburst (levels leaf first, per-segment colors with separators, highlight), and both round trips.');
+console.log('Stock and sunburst export passed: c:stockChart (four unlined series, hiLowLines, upDownBars in the positive and negative named colors in CT_StockChart order, highlight preview-only), chartex sunburst (levels leaf first, per-segment colors with separators, highlight), and both round trips.');

@@ -3,7 +3,7 @@ import { chartHighlightColors } from '@openpresentation/opf/composition';
 import { resolvePresentation, toSvg } from '../dist/svg.js';
 
 // 0.38: the stock (open-high-low-close) and sunburst chart types in the preview. A stock chart draws a wick from low to high and a
-// body from open to close for each period: up periods (close at or above open) in the scheme's `good` color, down periods in `bad`.
+// body from open to close for each period: up periods (close at or above open) in the scheme's `positive` color, down periods in `negative`.
 // A sunburst draws one ring per level, the first level innermost, each segment's angle in proportion to the values under it.
 
 const attributesOf = (text) => Object.fromEntries([...text.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));

@@ -41,7 +41,7 @@
 // the 20 ppt/tags/opfLayout*.xml parts of those records differ, each only in its stored record hash (compared part by part with the export of
 // origin/main a1969ceeb: metrics b596fdc6..., rtl c16d8c55...); the exports without a catalog and the SVGs are unchanged.
 // Named colors review (2026-12-18) re-pinned the four drawn with the gallery registered: a metric's sentiment draws in the color scheme's own
-// good, bad and neutral, so studio's positive arrows and values move from the engine green (#137337, #147739) to studio's good (#3D6B4F,
+// positive, negative and neutral, so studio's positive arrows and values move from the engine green (#137337, #147739) to studio's positive (#3D6B4F,
 // #3F6F51); the SVGs differ only in those fills (compared token by token with the preview of origin/main 48e71c348). The two exports without
 // a catalog, which draw the engine defaults, are unchanged.
 import assert from 'node:assert/strict';
