@@ -2428,7 +2428,7 @@ _No named properties._
 | `overflow` | no | `enum:warn \| error` | warn returns diagnostics for content that does not fit; error rejects layout. Content is never silently removed. Default warn. |
 | `anchor` | no | `ref:Anchor` | Where the blocks of this container sit, in two named directions: x side to side and y up and down, the same in every mode. Along the direction the blocks follow one another (y in a column, x in a single row) it places... |
 | `distribute` | no | `ref:BlockDistribute` | between: the room the blocks of this container do not need along the direction they follow one another (down a column, across a single row) goes equally between them, added to the container's gap, which stays the mini... |
-| `tracks` | no | `ref:BlockTracks` | shared: the child groups of this container that sit side by side in one row line up their blocks, each group's n-th block starting at the same height (the tallest n-th block sets the track). Needs child groups (blocks... |
+| `tracks` | no | `ref:BlockTracks` | How the groups of this container that sit side by side in one row line up their blocks. shared: each group's n-th block starts at the same height (the tallest n-th block sets the track); needs groups (blocks that hold... |
 
 
 ### Anchor
@@ -2454,8 +2454,8 @@ _No named properties._
 
 ### BlockTracks
 
-- Type: `enum:shared`
+- Type: `enum:shared | none`
 - Required fields: none
-- Purpose: How sibling groups share their rows: shared lines up their n-th blocks across a row.
+- Purpose: How groups side by side in one row line up their blocks: shared lines up their n-th blocks across the row; none turns that off, also for a row of cards.
 
 _No named properties._

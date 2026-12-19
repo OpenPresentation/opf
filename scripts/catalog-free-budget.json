@@ -97,8 +97,8 @@
       "gzip": 639716
     },
     "precompiled": {
-      "minified": 1712960,
-      "gzip": 266121
+      "minified": 1767559,
+      "gzip": 275117
     },
     "repo-readme": {
       "minified": 19039,
@@ -113,8 +113,8 @@
       "gzip": 166250
     },
     "schema-engine-precompiled": {
-      "minified": 1713007,
-      "gzip": 266153
+      "minified": 1767606,
+      "gzip": 275160
     },
     "schemas": {
       "minified": 469888,
