@@ -87,7 +87,7 @@ export type SubtitleStyle = Omit<TitleStyle, 'position'>;
 /** FR-13: the slide tag's look as a document writes it (design.tag); every field optional. */
 /** OPF 0.38: the chip behind the slide tag (design.tag.chip), as the document gives it; the engines resolve its colors. */
 export interface TagChip { shape?: string; fill?: unknown; color?: unknown }
-export interface TagStyle extends TextLook { fontSize?: number; chip?: TagChip }
+export interface TagStyle extends TextLook { fontSize?: number; chip?: TagChip | 'none' }
 
 /** The fields of design.title. */
 export const TITLE_STYLE_KEYS = ['fontSize', 'fontWeight', 'color', 'letterSpacing', 'caps', 'align', 'position', 'rule'] as const;
@@ -252,8 +252,8 @@ export function styleValueAllowed(owner: StyleObject, key: string, value: unknow
     case 'align': return owner !== 'tag' && ALIGNMENTS.includes(value as string);
     case 'position': return owner === 'title' && (TITLE_POSITIONS as readonly unknown[]).includes(value);
     case 'rule': return owner !== 'tag' && isTitleRule(value);
-    // OPF 0.38: the tag's chip, one value (an object; its shape a preset, its colors as given).
-    case 'chip': return owner === 'tag' && !!value && typeof value === 'object' && !Array.isArray(value) && ((value as { shape?: unknown }).shape === undefined || (PRESET_NAMES as readonly unknown[]).includes((value as { shape?: unknown }).shape));
+    // OPF 0.38: the tag's chip (the schema's Chip): "none", or an object, its shape a preset, its colors as given.
+    case 'chip': return owner === 'tag' && (value === 'none' || (!!value && typeof value === 'object' && !Array.isArray(value) && ((value as { shape?: unknown }).shape === undefined || (PRESET_NAMES as readonly unknown[]).includes((value as { shape?: unknown }).shape))));
     default: return false;
   }
 }

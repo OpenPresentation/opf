@@ -1394,20 +1394,7 @@ _No named properties._
 | `start` | no | `integer` | First number counted at this level. Default 1. Native PowerPoint accepts 1 to 32767. |
 | `suffix` | no | `enum:period \| paren \| paren-both \| none` | Text after the number: period (1.), paren (1)), paren-both ((1)) or none (1, the bare number, as on a badge). Default period. PowerPoint has a plain scheme for arabic numbers only (arabicPlain), so 'none' on a roman o... |
 | `color` | no | `ref:ColorRef` | The number's color at this level, and the default color of the number on its `chip`, drawn as written. Default: the entry's text color. PowerPoint: a:buClr on the auto-number. |
-| `chip` | no | `ref:NumberChip` | A chip behind the number (a badge), centered on a preset shape in the marker column: a NumberChip, not an IconChip. |
-
-
-### NumberChip
-
-- Type: `object`
-- Required fields: none
-- Purpose: A chip behind a list number (a badge), 1.5 times the entry's text size across (wider for a long number), under PowerPoint's auto-number; the hanging indent widens to hold it. Unlike an IconChip it has no `size` or 'none'; its default fill is the solid primary where that stands off the slide. Regions with their own step badges (steps, numbered) ignore it (opf/numbering-adapted). {} is the default badge.
-
-| Field | Required | Type | Notes |
-| --- | --- | --- | --- |
-| `shape` | no | `ref:ShapePreset` | The chip's preset geometry. Default ellipse. |
-| `fill` | no | `ref:ColorRef` | The chip's fill, kept as written. Default: the primary where it reads 3:1 against the slide's ground, else the slide's text color. Measured against the slide's ground color, not a picture; on a picture without an over... |
-| `color` | no | `ref:ColorRef` | The number's color on the chip, kept as written. Default: the level's `color` as written, else the primary where it reads 4.5:1 on the chip, else the scheme color that reads best there (the slide's background or text,... |
+| `chip` | no | `ref:Chip` | A chip behind the number (a badge), centered on a preset shape in the marker column, its default fill the solid primary where that stands off the slide; "none" (or no key) draws none. |
 
 
 ### NumberingSpec
@@ -1577,20 +1564,7 @@ _No named properties._
 | `color` | no | `ref:ColorRef` | The tag's color, drawn as given (engine default: the primary, or the slide's text color where the primary reads under 4.5:1 on the slide). |
 | `letterSpacing` | no | `ref:LetterSpacing` | The tag's letter spacing in em (engine default 0.08 where it is drawn in capitals, else 0). |
 | `caps` | no | `ref:TextCaps` | The tag's capitals (engine default 'all' where its script has case, else as authored). 'none' draws it as authored: a sentence-case eyebrow. |
-| `chip` | no | `ref:TagChip` | A chip behind the tag (OPF 0.38, F5): a filled shape around its text. Resolved as one value from the nearest level that sets it, as the other fields are. Absent: no chip. |
-
-
-### TagChip
-
-- Type: `object`
-- Required fields: none
-- Purpose: A chip behind the slide tag (design.tag.chip, OPF 0.38), with the fields of the NumberChip behind a list number (FR-12): the tag's text inset by half its size at each side and a fifth of it above and below, the chip as wide as the text and that inset, at the side the tag is aligned to (the tag's text moves in by the inset, so the chip's edge, not the text, lines up with the title). The tag keeps its size, and the heading group grows by the inset. {} is the default chip: a rounded rectangle in...
-
-| Field | Required | Type | Notes |
-| --- | --- | --- | --- |
-| `shape` | no | `ref:ShapePreset` | The chip's preset geometry at its default adjustments. Default roundRect. |
-| `fill` | no | `ref:ColorRef` | The chip's fill, a solid color. Default: the primary. |
-| `color` | no | `ref:ColorRef` | The tag's text color on the chip, drawn as given. Default: design.tag.color where it reads 4.5:1 on the fill, else the scheme's light or dark color, whichever reads better on it. A tag run's own color still wins. |
+| `chip` | no | `ref:Chip` | A chip behind the tag (OPF 0.38, F5): a filled shape around its text, as wide as the text and its inset, at the side the tag is aligned to (the tag's text moves in by the inset, so the chip's edge, not the text, lines... |
 
 
 ### Caption
@@ -2257,7 +2231,7 @@ _No named properties._
 | `name` | no | `ref:IconReference` | Which icon: "<set>:<name>", a name from the deck's icons, or an SVG source. |
 | `color` | no | `ref:ColorRef` | The glyph's color, drawn as written. A multicolor icon keeps its own colors. |
 | `size` | no | `number` | How large the icon is drawn, in reference pixels at a 720-pixel short edge: the side of its chip, or the glyph alone where it has no chip. Default: 1.75 times the size of the text it accompanies, or a line of that tex... |
-| `chip` | no | `ref:IconChip` | The filled shape behind the glyph: "none" (the glyph alone) or { shape, fill, color }, each field found as the icon's look is (a nearer chip draws one again under a farther "none" only by setting `shape`). Its `color`... |
+| `chip` | no | `ref:Chip` | The filled shape behind the glyph: "none" (the glyph alone) or { shape, fill, color }, each field found as the icon's look is (a nearer chip draws one again under a farther "none" only by setting `shape`). Its `color`... |
 
 
 ### Icon
@@ -2321,26 +2295,26 @@ _No named properties._
 _No named properties._
 
 
-### IconChip
+### Chip
 
-- Type: `oneOf:const:"none" / ref:IconChipStyle`
+- Type: `oneOf:const:"none" / ref:ChipStyle`
 - Required fields: none
-- Purpose: How an icon's chip is drawn: shape, fill and glyph color, or 'none' (the glyph alone). It is an icon's `chip` (icon.chip on a list entry, a metric, a list, a group, a slide's mark, and design.icon.chip); each field comes from the nearest icon's chip, then design.icon.chip (itself field by field). 'none' is short for { shape: 'none' }: a nearer chip draws one again only by setting `shape`. Its size is the icon's `size`. A shape's icon has no chip (its `icon.color` colors it).
+- Purpose: A filled shape behind an icon's glyph (icon.chip), a list number (numbering[].chip) or the slide tag (design.tag.chip) (OPF 0.38, one definition for the three): "none" (no chip) or { shape, fill, color }, each field optional ({} is the default chip). Where levels merge (an icon's look, design.tag), each field comes from the nearest level that sets it; "none" switches the chip off, and a nearer level draws one again only by setting `shape`. An icon chip's size is its icon's `size`; a number ch...
 
 _No named properties._
 
 
-### IconChipStyle
+### ChipStyle
 
 - Type: `object`
 - Required fields: none
-- Purpose: The object form of an IconChip: shape, fill and glyph color, each optional.
+- Purpose: The object form of a Chip: shape, fill and color, each optional.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `shape` | no | `anyOf:ref:ShapePreset / const:"none"` | The chip's preset geometry, drawn in a square of the icon's `size`: roundRect, rect, hexagon or any other preset. Default ellipse. 'none' draws no chip: the glyph alone fills the square, so it reads larger than on a c... |
-| `fill` | no | `ref:ColorRef` | The chip's fill, a solid color only. Default: a light tint of the primary on a light slide; the primary on the emphasis surface; on a dark slide and on an icon card the primary where it reads 3:1 against that ground (... |
-| `color` | no | `ref:ColorRef` | The glyph's color. Default: the primary where it reads 3:1 against the chip's fill (against the slide behind it when `shape` is 'none'; 4.5:1 on a solid chip measured against its ground), else the scheme color that re... |
+| `shape` | no | `ref:ShapePreset` | The chip's preset geometry at its default adjustments: roundRect, rect, hexagon or any other preset. Default: ellipse behind an icon or a list number, roundRect behind the tag. |
+| `fill` | no | `ref:ColorRef` | The chip's fill, a solid color, kept as written. Default behind an icon: a light tint of the primary on a light slide, the primary on the emphasis surface, and on a dark slide and on an icon card the primary where it... |
+| `color` | no | `ref:ColorRef` | The color of what the chip carries, drawn as given: an icon's glyph, a list number, the tag's text. Default for a glyph: the primary where it reads 3:1 against the fill (4.5:1 on a solid chip measured against its grou... |
 
 
 ### ListBullet

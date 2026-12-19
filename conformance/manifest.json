@@ -106,7 +106,7 @@
       "levels": ["reader", "writer"],
       "expect": { "valid": true },
       "description": "design.icon on the deck (chip none) and a slide, an entry's icon with its chip, a list's icon look (size, chip none), an icon with its color on an overlay shape, the object form of design.listBullet, and numbering per level with a color, suffix none, a number chip and a level left unnumbered.",
-      "basis": "opf.schema.json#/$defs/IconChip, ListBulletStyle, NumberingSpec, Numbering/properties/chip, OverlayShape/properties/icon"
+      "basis": "opf.schema.json#/$defs/Chip, ListBulletStyle, NumberingSpec, Numbering/properties/chip, OverlayShape/properties/icon"
     },
     {
       "id": "core.valid.surfaces",
@@ -602,7 +602,7 @@
       "levels": ["reader"],
       "expect": { "valid": false, "errorAt": "/slides/0/design/icon/chip" },
       "description": "A chip with a property it does not have (radius): a chip has shape, fill and color.",
-      "basis": "opf.schema.json#/$defs/IconChipStyle/additionalProperties"
+      "basis": "opf.schema.json#/$defs/ChipStyle/additionalProperties"
     },
     {
       "id": "core.invalid.list-item-chip-without-icon",

@@ -18,13 +18,15 @@ import { layoutVariantApplies } from "./color.js";
 import { type CatalogOptions, resolveReference } from "./catalog-refs.js";
 import { layoutDefault, slideTheme } from "./title-keys.js";
 
-/** The fields of design.tag.chip, which resolves as one value: a record's chip replaces the deck's whole chip. */
+/** The fields of design.tag.chip (a Chip, "none" or an object), compared field by field on a slide. */
 const CHIP_FIELDS = ["shape", "fill", "color"] as const;
-const styleKeys = (owner: string, keys: readonly string[]) => keys.flatMap((key) => (key === "chip" ? CHIP_FIELDS.map((field) => `${owner}.chip.${field}`) : [`${owner}.${key}`]));
+const styleKeys = (owner: string, keys: readonly string[], chipFields = false) => keys.flatMap((key) => (key === "chip" && chipFields ? CHIP_FIELDS.map((field) => `${owner}.chip.${field}`) : [`${owner}.${key}`]));
+/** Whether a dotted key is one of PRECEDENCE_KEYS or a field of one (a chip's `tag.chip.fill`). */
+const precedenceKey = (key: string) => PRECEDENCE_KEYS.some((known) => key === known || key.startsWith(`${known}.`));
 /**
  * Every design key a layout record and a deck can both set (dotted down to a style field), which resolves slide, layout record, deck,
  * theme: the shared keys, the variant, FR-12's design.icon, and each field of design.title, design.subtitle, design.titleSlide.{title, subtitle}
- * and design.tag (its chip by field). test/precedence-keys.test.mjs derives the same set from the two schemas. Validation reports a deck or theme value
+ * and design.tag (its chip one key, compared field by field). test/precedence-keys.test.mjs derives the same set from the two schemas. Validation reports a deck or theme value
  * a record beats for any of them (opf/design-precedence, info).
  */
 export const PRECEDENCE_KEYS: readonly string[] = Object.freeze([
@@ -101,7 +103,7 @@ function designOf(owner: unknown, layout = false): Record<string, unknown> {
 /** A value at a dotted key (a style field, or a chip field), undefined where a level is missing. */
 const resolvedValue = (resolved: unknown, key: string): unknown => key.split(".").reduce<unknown>((value, segment) => (isRecord(value) ? value[segment] : undefined), resolved);
 /** The resolved fields the order decides on a slide: the shared keys, then each field of the resolved title, subtitle and tag (the chip by field). */
-const RESOLVED_FIELDS: readonly string[] = Object.freeze([...DESIGN_HINT_KEYS, ...styleKeys("title", TITLE_STYLE_KEYS), ...styleKeys("subtitle", SUBTITLE_STYLE_KEYS), ...styleKeys("tag", TAG_STYLE_KEYS)]);
+const RESOLVED_FIELDS: readonly string[] = Object.freeze([...DESIGN_HINT_KEYS, ...styleKeys("title", TITLE_STYLE_KEYS), ...styleKeys("subtitle", SUBTITLE_STYLE_KEYS), ...styleKeys("tag", TAG_STYLE_KEYS, true)]);
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const resolve = (document: unknown, kind: "layouts" | "themes", reference: string, options: CatalogOptions) => {
   try { return resolveReference(document, kind, reference, options); } catch { return undefined; }
@@ -148,7 +150,7 @@ export function slidePrecedence(document: unknown, index: number, options: Catal
     const style = field.split(".")[0]!;
     const titleSlideKey = titleSlide && (style === "title" || style === "subtitle") ? `titleSlide.${field}` : undefined;
     const key = from === "deck" ? paths[chip]!.replace(/^design\./, "") + field.slice(chip.length) : titleSlideKey && resolvedValue(themeDesign, titleSlideKey) !== undefined ? titleSlideKey : field;
-    if (from === "deck" && !PRECEDENCE_KEYS.includes(key)) continue;
+    if (from === "deck" && !precedenceKey(key)) continue;
     const chipKey = key.slice(0, key.length - (field.length - chip.length));
     push(key, value, from, resolvedValue(recordOnly, field), chip === field ? { [key]: value } : { [chipKey]: resolvedValue(above, chip) });
   }

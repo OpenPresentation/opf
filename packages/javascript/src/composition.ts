@@ -8181,7 +8181,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   let titleRule: SlideComposition['titleRule'], subtitleRule: SlideComposition['subtitleRule'], tagChip: SlideComposition['tagChip'];
   // OPF 0.38 (F5): the tag's chip (design.tag.chip), by the group's item list, moved with the group as its rules are.
   const groupChips = new WeakMap<ComposedItem[], Omit<ComposedTagChip, 'path' | 'outline'>>();
-  const tagChipSpec = hints.tag?.chip;
+  // OPF 0.38 (A4): "none" switches the chip off.
+  const tagChipSpec = hints.tag?.chip === 'none' ? undefined : hints.tag?.chip;
   // OPF 0.38: the rules design.title and design.subtitle name (design.titleSlide's first on a title slide): 'none', undefined or the normalized rule.
   const titleRuleSpec = normalizeTitleRule(hints.title?.rule), subtitleRuleSpec = normalizeTitleRule(hints.subtitle?.rule);
   /**

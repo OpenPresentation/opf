@@ -4835,31 +4835,10 @@
           "description": "The number's color at this level, and the default color of the number on its `chip`, drawn as written. Default: the entry's text color. PowerPoint: a:buClr on the auto-number."
         },
         "chip": {
-          "$ref": "#/$defs/NumberChip",
-          "description": "A chip behind the number (a badge), centered on a preset shape in the marker column: a NumberChip, not an IconChip."
+          "$ref": "#/$defs/Chip",
+          "description": "A chip behind the number (a badge), centered on a preset shape in the marker column, its default fill the solid primary where that stands off the slide; \"none\" (or no key) draws none."
         }
       }
-    },
-    "NumberChip": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "A chip behind a list number (a badge), 1.5 times the entry's text size across (wider for a long number), under PowerPoint's auto-number; the hanging indent widens to hold it. Unlike an IconChip it has no `size` or 'none'; its default fill is the solid primary where that stands off the slide. Regions with their own step badges (steps, numbered) ignore it (opf/numbering-adapted). {} is the default badge.",
-      "properties": {
-        "shape": {
-          "$ref": "#/$defs/ShapePreset",
-          "description": "The chip's preset geometry. Default ellipse.",
-          "examples": ["ellipse", "roundRect", "rect"]
-        },
-        "fill": {
-          "$ref": "#/$defs/ColorRef",
-          "description": "The chip's fill, kept as written. Default: the primary where it reads 3:1 against the slide's ground, else the slide's text color. Measured against the slide's ground color, not a picture; on a picture without an overlay set the fill."
-        },
-        "color": {
-          "$ref": "#/$defs/ColorRef",
-          "description": "The number's color on the chip, kept as written. Default: the level's `color` as written, else the primary where it reads 4.5:1 on the chip, else the scheme color that reads best there (the slide's background or text, the scheme's light or dark)."
-        }
-      },
-      "examples": [{ "shape": "ellipse", "fill": "light2" }, { "fill": "accent1", "color": "light1" }]
     },
     "NumberingSpec": {
       "description": "A numbering value: a style name or Numbering object for every level, or an array with one entry per level (at most 9). In the array, 'none' leaves a level unnumbered, drawing the list's bullets (design.listBullet) under a numbered level. At least one level is numbered. A level past the array's end takes its last entry.",
@@ -5274,8 +5253,8 @@
           "description": "The tag's capitals (engine default 'all' where its script has case, else as authored). 'none' draws it as authored: a sentence-case eyebrow."
         },
         "chip": {
-          "$ref": "#/$defs/TagChip",
-          "description": "A chip behind the tag (OPF 0.38, F5): a filled shape around its text. Resolved as one value from the nearest level that sets it, as the other fields are. Absent: no chip."
+          "$ref": "#/$defs/Chip",
+          "description": "A chip behind the tag (OPF 0.38, F5): a filled shape around its text, as wide as the text and its inset, at the side the tag is aligned to (the tag's text moves in by the inset, so the chip's edge, not the text, lines up with the title); the tag keeps its size and the heading group grows by the inset. {} is the default chip: a rounded rectangle in the primary. Resolved field by field from the nearest level that sets each field (slide, layout record, deck, theme); \"none\" switches it off, and a nearer level draws one again only by setting `shape`. Absent: no chip."
         }
       },
       "examples": [
@@ -5283,27 +5262,6 @@
         { "caps": "small", "letterSpacing": 0.12 },
         { "caps": "none", "letterSpacing": 0, "chip": {} }
       ]
-    },
-    "TagChip": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "A chip behind the slide tag (design.tag.chip, OPF 0.38), with the fields of the NumberChip behind a list number (FR-12): the tag's text inset by half its size at each side and a fifth of it above and below, the chip as wide as the text and that inset, at the side the tag is aligned to (the tag's text moves in by the inset, so the chip's edge, not the text, lines up with the title). The tag keeps its size, and the heading group grows by the inset. {} is the default chip: a rounded rectangle in the primary, with the text in the scheme's light or dark color, whichever reads better on it. Both engines draw it, the PPTX export as a native preset shape under the tag's text box.",
-      "properties": {
-        "shape": {
-          "$ref": "#/$defs/ShapePreset",
-          "description": "The chip's preset geometry at its default adjustments. Default roundRect.",
-          "examples": ["roundRect", "rect", "flowChartTerminator"]
-        },
-        "fill": {
-          "$ref": "#/$defs/ColorRef",
-          "description": "The chip's fill, a solid color. Default: the primary."
-        },
-        "color": {
-          "$ref": "#/$defs/ColorRef",
-          "description": "The tag's text color on the chip, drawn as given. Default: design.tag.color where it reads 4.5:1 on the fill, else the scheme's light or dark color, whichever reads better on it. A tag run's own color still wins."
-        }
-      },
-      "examples": [{}, { "fill": "light2", "color": "accent1" }, { "shape": "rect", "fill": "accent2" }]
     },
     "Caption": {
       "description": "A caption for an image, chart, table, video, embed or diagram payload. A string or TextRun[] is the caption text placed below the media; object form adds the position and alignment.",
@@ -6629,7 +6587,7 @@
           "examples": [48, 72]
         },
         "chip": {
-          "$ref": "#/$defs/IconChip",
+          "$ref": "#/$defs/Chip",
           "description": "The filled shape behind the glyph: \"none\" (the glyph alone) or { shape, fill, color }, each field found as the icon's look is (a nearer chip draws one again under a farther \"none\" only by setting `shape`). Its `color` is the glyph's color on it, the default of every icon that chip is drawn under."
         }
       },
@@ -6709,40 +6667,34 @@
       ],
       "examples": ["lucide:compass", { "name": "lucide:compass", "color": "accent2", "size": 64 }, { "name": "lucide:compass", "chip": { "shape": "ellipse", "fill": "light2" } }]
     },
-    "IconChip": {
-      "description": "How an icon's chip is drawn: shape, fill and glyph color, or 'none' (the glyph alone). It is an icon's `chip` (icon.chip on a list entry, a metric, a list, a group, a slide's mark, and design.icon.chip); each field comes from the nearest icon's chip, then design.icon.chip (itself field by field). 'none' is short for { shape: 'none' }: a nearer chip draws one again only by setting `shape`. Its size is the icon's `size`. A shape's icon has no chip (its `icon.color` colors it).",
+    "Chip": {
+      "description": "A filled shape behind an icon's glyph (icon.chip), a list number (numbering[].chip) or the slide tag (design.tag.chip) (OPF 0.38, one definition for the three): \"none\" (no chip) or { shape, fill, color }, each field optional ({} is the default chip). Where levels merge (an icon's look, design.tag), each field comes from the nearest level that sets it; \"none\" switches the chip off, and a nearer level draws one again only by setting `shape`. An icon chip's size is its icon's `size`; a number chip is 1.5 times the entry's text size across (wider for a long number), with the hanging indent widened to hold it; a tag chip insets the tag's text by half its size at each side and a fifth of it above and below. Regions with their own step badges (steps, numbered) ignore a number chip (opf/numbering-adapted). A shape's icon has no chip (its `icon.color` colors it). Both engines draw it, the PPTX export as a native preset shape.",
       "oneOf": [
         { "type": "string", "const": "none" },
-        { "$ref": "#/$defs/IconChipStyle" }
+        { "$ref": "#/$defs/ChipStyle" }
       ],
-      "examples": [
-        { "shape": "roundRect", "fill": "light2", "color": "dark1" },
-        "none"
-      ]
+      "examples": [{ "shape": "roundRect", "fill": "light2", "color": "dark1" }, {}, "none"]
     },
-    "IconChipStyle": {
-      "description": "The object form of an IconChip: shape, fill and glyph color, each optional.",
+    "ChipStyle": {
       "type": "object",
       "additionalProperties": false,
-      "minProperties": 1,
+      "description": "The object form of a Chip: shape, fill and color, each optional.",
       "properties": {
         "shape": {
-          "anyOf": [
-            { "$ref": "#/$defs/ShapePreset" },
-            { "type": "string", "const": "none" }
-          ],
-          "description": "The chip's preset geometry, drawn in a square of the icon's `size`: roundRect, rect, hexagon or any other preset. Default ellipse. 'none' draws no chip: the glyph alone fills the square, so it reads larger than on a chip of the same size.",
-          "examples": ["ellipse", "roundRect", "rect", "none"]
+          "$ref": "#/$defs/ShapePreset",
+          "description": "The chip's preset geometry at its default adjustments: roundRect, rect, hexagon or any other preset. Default: ellipse behind an icon or a list number, roundRect behind the tag.",
+          "examples": ["ellipse", "roundRect", "rect", "flowChartTerminator"]
         },
         "fill": {
           "$ref": "#/$defs/ColorRef",
-          "description": "The chip's fill, a solid color only. Default: a light tint of the primary on a light slide; the primary on the emphasis surface; on a dark slide and on an icon card the primary where it reads 3:1 against that ground (the slide's background or the card), else the ground's text color. That default is measured against the ground's color, not a picture; on a picture without an overlay set the fill. Ignored when `shape` is 'none'."
+          "description": "The chip's fill, a solid color, kept as written. Default behind an icon: a light tint of the primary on a light slide, the primary on the emphasis surface, and on a dark slide and on an icon card the primary where it reads 3:1 against that ground (the slide's background or the card), else the ground's text color. Behind a list number: the primary where it reads 3:1 against the slide's ground, else the slide's text color. Behind the tag: the primary. A default is measured against the ground's color, not a picture; on a picture without an overlay set the fill."
         },
         "color": {
           "$ref": "#/$defs/ColorRef",
-          "description": "The glyph's color. Default: the primary where it reads 3:1 against the chip's fill (against the slide behind it when `shape` is 'none'; 4.5:1 on a solid chip measured against its ground), else the scheme color that reads best there. A shape's icon has no chip and takes its own `icon.color`; a multicolor icon keeps its own colors."
+          "description": "The color of what the chip carries, drawn as given: an icon's glyph, a list number, the tag's text. Default for a glyph: the primary where it reads 3:1 against the fill (4.5:1 on a solid chip measured against its ground), else the scheme color that reads best there; a multicolor icon keeps its own colors. For a number: the level's `color`, else the primary where it reads 4.5:1 on the chip, else the scheme color that reads best there. For the tag: design.tag.color where it reads 4.5:1 on the fill, else the scheme's light or dark color, whichever reads better; a tag run's own color still wins."
         }
-      }
+      },
+      "examples": [{ "shape": "ellipse", "fill": "light2" }, { "fill": "accent1", "color": "light1" }, { "shape": "rect", "fill": "accent2" }]
     },
     "ListBullet": {
       "description": "A list's marker: 'character', 'image' or 'none' (see design.listBullet), or a ListBulletStyle. Numbers take their color from `numbering`.",

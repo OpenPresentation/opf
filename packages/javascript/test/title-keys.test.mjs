@@ -478,7 +478,7 @@ test('a long title under start follows the fit rules of any title: it shrinks to
   assert.ok(findings.some((finding) => finding.ruleId === 'opf/text-overflow' && finding.path === '/slides/0/title'));
 });
 
-// OPF 0.38 (F5): design.tag.chip, a NumberChip-like chip (shape, fill, color) inside the tag's style object.
+// OPF 0.38 (F5): design.tag.chip, a Chip (shape, fill, color, or "none") inside the tag's style object.
 test('design.tag.chip: a chip around the tag text at its aligned side; the text moves in by the inset and the group grows by it', () => {
   const at = (design, extra = {}) => composeSlide({ tag: 'Quarterly review', title: 'Revenue grew', items: ['North', 'South'], design, ...extra }, { slideIndex: 0 });
   const plain = at({}), chipped = at({ tag: { chip: {} } });
@@ -505,7 +505,7 @@ test('design.tag.chip: a chip around the tag text at its aligned side; the text 
   assert.deepEqual([at({ tag: { chip: { fill: 'light2', color: 'accent2' } } }).tagChip.fill, at({ tag: { chip: { fill: 'light2', color: 'accent2' } } }).tagChip.color], ['light2', 'accent2']);
 });
 
-test('design.tag.chip resolves as one value on the one cascade, and the schema takes a NumberChip-like object only', () => {
+test('design.tag.chip resolves on the one cascade, and the schema takes a Chip only', () => {
   const record = { id: 'l', regions: [{ name: 'title' }, { name: 'body', accepts: ['list'] }], design: { tag: { chip: { shape: 'rect' } } } };
   const hints = (slide, presentation = {}) => resolveDesignHints({ slide, layout: record, presentation: { design: presentation } });
   assert.deepEqual(hints({}, { tag: { chip: {} } }).tag.chip, { shape: 'rect' });
@@ -514,7 +514,21 @@ test('design.tag.chip resolves as one value on the one cascade, and the schema t
   const report = (chip) => validate(deck([{ tag: 'Q3', title: 'T', items: ['a'], design: { tag: { chip } } }]));
   assert.equal(report({}).schemaValid, true);
   assert.equal(report({ shape: "flowChartTerminator", fill: "accent1", color: "light1" }).schemaValid, true);
-  for (const chip of [{ size: 40 }, { shape: 'none' }, 'none']) assert.equal(report(chip).schemaValid, false, JSON.stringify(chip));
+  for (const chip of [{ size: 40 }, { shape: 'none' }]) assert.equal(report(chip).schemaValid, false, JSON.stringify(chip));
+  // A4 (OPF 0.38): one Chip for the tag, a list number and an icon; "none" switches the tag's chip off.
+  assert.equal(report('none').schemaValid, true);
+  assert.equal(composeSlide({ tag: 'Q3', title: 'T', items: ['a'], design: { tag: { chip: 'none' } } }, { slideIndex: 0 }).tagChip, undefined);
+  assert.equal(hints({ design: { tag: { chip: 'none' } } }).tag.chip, 'none');
+});
+
+test('A4: numbering[].chip and an icon chip take the same Chip; "none" draws no number chip', () => {
+  const numbered = (chip) => deck([{ title: 'Steps', items: ['Plan', 'Write'], numbering: { chip } }]);
+  for (const chip of [{}, 'none', { shape: 'roundRect', fill: 'accent1', color: 'light1' }]) assert.equal(validate(numbered(chip)).schemaValid, true, JSON.stringify(chip));
+  for (const chip of [{ shape: 'none' }, { size: 40 }]) assert.equal(validate(numbered(chip)).schemaValid, false, JSON.stringify(chip));
+  const entries = (chip) => composeSlide({ title: 'Steps', items: ['Plan', 'Write'], numbering: { chip } }, { slideIndex: 0 }).items.find((item) => item.field === 'items').text.listEntries;
+  assert.ok(entries({}).every((entry) => entry.numberChip));
+  assert.ok(entries('none').every((entry) => !entry.numberChip));
+  assert.equal(validate(deck([{ title: 'T', items: [{ text: 'a', icon: { name: 'lucide:zap', chip: { shape: 'none' } } }] }])).schemaValid, false, 'the shape is a preset; "none" is the chip itself');
 });
 
 // The lead's gating (release operator, 2026-12-16, vetoable; Fable review of opf#1690): validation always reports a deck or theme value

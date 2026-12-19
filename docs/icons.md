@@ -118,7 +118,7 @@ explicit `fill` or `color` is kept. The ground is a color: on a picture backgrou
 
 An icon's look is part of its `icon` (OPF 0.38, [IconStyle](schema-reference.md#iconstyle)): `{ "name", "color", "size", "chip" }`. The
 string form `"lucide:truck"` is short for `{ "name": "lucide:truck" }`. `size` is the side of the chip (or of the glyph alone), `color`
-the glyph's color, and `chip` the filled shape behind it ([IconChip](schema-reference.md#iconchip)): a preset `shape` (default `ellipse`),
+the glyph's color, and `chip` the filled shape behind it ([Chip](schema-reference.md#chip)): a preset `shape` (default `ellipse`),
 a solid `fill` and the glyph's `color` on it, or `"none"` (the glyph alone). `"none"` is short for `{ "shape": "none" }`: a nearer chip
 draws one again only by setting `shape`. At one level the icon's `color` wins over its chip's.
 
