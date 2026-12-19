@@ -22,7 +22,7 @@ const PLACEMENT_FIELDS = [
   ["Across", "anchor", "x", [["auto", "Auto"], ["stretch", "Stretch"], ["start", "Start"], ["center", "Center"], ["end", "End"]]],
   ["Up and down", "anchor", "y", [["auto", "Auto"], ["stretch", "Stretch"], ["top", "Top"], ["middle", "Middle"], ["bottom", "Bottom"]]],
   ["Distribute", "distribute", undefined, [["auto", "Auto"], ["between", "Between"]]],
-  ["Tracks", "tracks", undefined, [["auto", "Auto"], ["shared", "Shared"], ["none", "Own"]]],
+  ["Tracks", "tracks", undefined, [["auto", "Auto"], ["shared", "Shared"], ["none", "None"]]],
 ];
 /** FR-15: `composition` with one field of PLACEMENT_FIELDS set to `value` ("auto" removes it; an anchor with no direction left goes). */
 function withPlacement(composition, key, direction, value) {
