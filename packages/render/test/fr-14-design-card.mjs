@@ -24,11 +24,11 @@ for (const index of [0, 1, 2]) {
 assert.match(surfaceGroup(styled, 'slides.0.blocks.0'), /filter=/, 'the card style\'s shadow');
 assert.doesNotMatch(surfaceGroup(styled, 'slides.0.blocks.2'), /filter=/, 'shadow "none" on the preset card');
 for (const entry of texts(styled, 'slides.0.blocks.')) assert.ok(colorContrast(entry.fill, '#FFFFFF') >= 4.5, `${entry['data-opf-path']} ${entry.fill} reads on the white card`);
-// Without design.card: no surface frame for the string "card", the plain card rectangle.
+// Without design.card: the string "card" draws the card preset's surface, as { preset: "card" } does (FR-14, owner 2026-12-19, surface q1), never a plain card rectangle.
 const [plain] = toSvg(deck({variant: 'dark1'}), {trace: true, catalogs: [defaultCatalog]});
-assert.equal(surfaceGroup(plain, 'slides.0.blocks.0'), undefined);
+assert.ok(surfaceGroup(plain, 'slides.0.blocks.0'), 'the word card is a surface');
 const plainCard = /<rect\b[^>]*data-opf-path="slides\.0\.blocks\.0\.text"/;
-assert.match(plain, plainCard, 'the plain card rectangle');
+assert.doesNotMatch(plain, plainCard, 'no plain card rectangle');
 assert.doesNotMatch(styled, plainCard, 'no plain card rectangle under the styled card');
 assert.ok(surfaceGroup(plain, 'slides.0.blocks.2'), 'the preset card is a surface as before');
 console.log('fr-14 design.card preview: ok');
