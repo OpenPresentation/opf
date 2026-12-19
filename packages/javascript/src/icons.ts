@@ -488,9 +488,9 @@ export function documentIcons(input: unknown): { path: string; value: unknown }[
 }
 
 /**
- * FR-12: the `chip` of a list, a metric block or a group (at any depth, a block in a cell of a slide's grid too) with no `icon` under it,
- * by dotted path: nothing is drawn with it (finding opf/chip-unused). A chip on another kind of block is a format error instead, an
- * entry's or a metric's own `chip` needs its `icon` (the schema), and design.chip is a default, which may style nothing on a slide.
+ * FR-12, OPF 0.38: the nameless `icon` of a list, a metric block or a group (the look of the icons inside it; at any depth, a block in a
+ * cell of a slide's grid too) with no icon under it, by dotted path: nothing is drawn with it (finding opf/chip-unused). A nameless icon on
+ * another kind of block is a format error instead, and design.icon is a default, which may style nothing on a slide.
  */
 export function unusedChips(input: unknown): string[] {
   const found: string[] = [];
@@ -498,14 +498,14 @@ export function unusedChips(input: unknown): string[] {
   const shapeBlock = (value: Record<string, unknown>) => !Array.isArray(value.blocks) && value.image === undefined && (value.type === 'shape' || typeof value.shape === 'string' || value.path !== undefined);
   const hasIcon = (value: unknown, depth: number): boolean => {
     if (!isRec(value) || depth > 40) return false;
-    if ((value.icon !== undefined && !shapeBlock(value)) || (isRec(value.metric) && value.metric.icon !== undefined)) return true;
-    for (const key of ['items', 'bullets']) { const entries = value[key]; if (Array.isArray(entries) && entries.some(entry => isRec(entry) && entry.icon !== undefined)) return true; }
+    if ((iconName(value.icon) !== undefined && !shapeBlock(value)) || (isRec(value.metric) && iconName(value.metric.icon) !== undefined)) return true;
+    for (const key of ['items', 'bullets']) { const entries = value[key]; if (Array.isArray(entries) && entries.some(entry => isRec(entry) && iconName(entry.icon) !== undefined)) return true; }
     return Array.isArray(value.blocks) && value.blocks.some(block => hasIcon(block, depth + 1));
   };
   const payload = (value: unknown, path: string, depth: number) => {
     if (!isRec(value) || depth > 40) return;
     const holds = ['items', 'bullets', 'metric', 'blocks'].some(key => value[key] !== undefined);
-    if (depth > 0 && value.chip !== undefined && holds && !hasIcon(value, depth)) found.push(`${path}.chip`);
+    if (depth > 0 && isRec(value.icon) && value.icon.name === undefined && holds && !hasIcon(value, depth)) found.push(`${path}.icon`);
     if (Array.isArray(value.blocks)) value.blocks.forEach((block, index) => { payload(block, `${path}.blocks.${index}`, depth + 1); });
   };
   const slide = (value: unknown, path: string) => {
@@ -821,24 +821,33 @@ export function iconColors(roles: Pick<ResolvedColorRoles, 'primary' | 'text' | 
 }
 
 /**
- * FR-12: an icon chip as written (`chip` on a list entry, a metric, a list, a group, or design.chip): its preset shape (or `none`), the
- * ColorRefs of its fill and glyph, and its size in reference pixels. composeSlide merges the levels field by field (iconChipAt).
+ * FR-12: the look an icon is drawn with, as one level writes it or as the levels resolve: its chip's preset shape (or `none`), the ColorRefs
+ * of the chip's fill and of the glyph, and the icon's size in reference pixels. composeSlide merges the levels field by field (chipAt).
  */
 export interface IconChipSpec { shape?: string; fill?: unknown; color?: unknown; size?: number }
 /**
- * FR-12: an IconChip value as written, or undefined for anything that is neither an object nor 'none' (the short form of
- * `{ shape: 'none' }`). Fields of the wrong type are left out.
+ * FR-12: a chip value as written (an icon's `chip`): its shape, fill and color, or undefined for anything that is neither an object nor
+ * 'none' (the short form of `{ shape: 'none' }`). Fields of the wrong type are left out.
  */
 export function iconChipSpec(value: unknown): IconChipSpec | undefined {
   if (value === 'none') return { shape: 'none' };
   if (!isRec(value)) return undefined;
-  const size = typeof value.size === 'number' && Number.isFinite(value.size) && value.size > 0 ? value.size : undefined;
-  return { ...(typeof value.shape === 'string' ? { shape: value.shape } : {}), ...(value.fill !== undefined ? { fill: value.fill } : {}), ...(value.color !== undefined ? { color: value.color } : {}), ...(size !== undefined ? { size } : {}) };
+  return { ...(typeof value.shape === 'string' ? { shape: value.shape } : {}), ...(value.fill !== undefined ? { fill: value.fill } : {}), ...(value.color !== undefined ? { color: value.color } : {}) };
 }
-/** FR-12: the chip specs from the nearest (first) to the farthest, merged field by field: the nearest that sets a field wins. */
+/**
+ * OPF 0.38 (A3): the look one `icon` value writes ({ name, color, size, chip }, or design.icon): its chip's fields, its `size`, and its
+ * `color`, which wins over its chip's `color` at the same level. The string form, and anything that is not an object, writes none.
+ */
+export function iconLookSpec(value: unknown): IconChipSpec | undefined {
+  if (!isRec(value)) return undefined;
+  const size = typeof value.size === 'number' && Number.isFinite(value.size) && value.size > 0 ? value.size : undefined;
+  const look: IconChipSpec = { ...iconChipSpec(value.chip), ...(value.color !== undefined ? { color: value.color } : {}), ...(size !== undefined ? { size } : {}) };
+  return Object.keys(look).length ? look : undefined;
+}
+/** FR-12: the looks of an icon's levels (`icon` values) from the nearest (first) to the farthest, merged field by field: the nearest that sets a field wins. */
 export function mergeIconChips(...levels: readonly unknown[]): IconChipSpec | undefined {
   const merged: IconChipSpec = {};
-  for (const level of [...levels].reverse()) Object.assign(merged, iconChipSpec(level) ?? {});
+  for (const level of [...levels].reverse()) Object.assign(merged, iconLookSpec(level) ?? {});
   return Object.keys(merged).length ? merged : undefined;
 }
 /**

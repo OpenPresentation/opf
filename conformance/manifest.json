@@ -105,7 +105,7 @@
       "file": "core/valid/icon-chips-and-markers.opf.json",
       "levels": ["reader", "writer"],
       "expect": { "valid": true },
-      "description": "design.chip on the deck (none) and a slide, a chip on an entry, a chip of shape none on a block, an icon with its color on an overlay shape, the object form of design.listBullet, and numbering per level with a color, suffix none, a number chip and a level left unnumbered.",
+      "description": "design.icon on the deck (chip none) and a slide, an entry's icon with its chip, a list's icon look (size, chip none), an icon with its color on an overlay shape, the object form of design.listBullet, and numbering per level with a color, suffix none, a number chip and a level left unnumbered.",
       "basis": "opf.schema.json#/$defs/IconChip, ListBulletStyle, NumberingSpec, Numbering/properties/chip, OverlayShape/properties/icon"
     },
     {
@@ -600,25 +600,25 @@
       "id": "core.invalid.icon-chip-unknown-property",
       "file": "core/invalid/icon-chip-unknown-property.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/slides/0/design/chip" },
-      "description": "A chip with a property it does not have (radius): a chip has shape, fill, color and size.",
+      "expect": { "valid": false, "errorAt": "/slides/0/design/icon/chip" },
+      "description": "A chip with a property it does not have (radius): a chip has shape, fill and color.",
       "basis": "opf.schema.json#/$defs/IconChipStyle/additionalProperties"
     },
     {
       "id": "core.invalid.list-item-chip-without-icon",
       "file": "core/invalid/list-item-chip-without-icon.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/slides/0/items/0" },
-      "description": "A list entry's chip without an icon: the chip styles the entry's icon, so it needs one.",
-      "basis": "opf.schema.json#/$defs/ListItem/oneOf/2/dependentRequired"
+      "expect": { "valid": false, "errorAt": "/slides/0/items/0/icon" },
+      "description": "A list entry's icon with a chip and no name: an entry's icon names the icon it draws.",
+      "basis": "opf.schema.json#/$defs/NamedIcon"
     },
     {
       "id": "core.invalid.metric-chip-without-icon",
       "file": "core/invalid/metric-chip-without-icon.opf.json",
       "levels": ["reader"],
-      "expect": { "valid": false, "errorAt": "/slides/0/metric" },
-      "description": "A metric's chip without an icon: the chip styles the metric's icon, so it needs one.",
-      "basis": "opf.schema.json#/$defs/Metric/dependentRequired"
+      "expect": { "valid": false, "errorAt": "/slides/0/metric/icon" },
+      "description": "A metric's icon with a chip and no name: a metric's icon names the icon it draws.",
+      "basis": "opf.schema.json#/$defs/NamedIcon"
     },
     {
       "id": "core.invalid.overlay-icon-color-without-name",

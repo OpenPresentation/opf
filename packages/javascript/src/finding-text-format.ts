@@ -122,14 +122,14 @@ const captionUnsupportedPayload: RuleText = (finding) => {
 const chipUnsupportedPayload: RuleText = (finding) => {
   const type = text(params(finding).type) ?? match(finding.message, /; this payload is '(.+?)'/)?.[1];
   return {
-    message: `${code("chip")} styles the icon chips of a list, a metric or a group; this block is ${type ? kindPhrase(type) : "none of them"}.`,
-    next: `remove ${code("chip")}, or put it on the list, metric or group whose icons it styles (a shape's icon takes ${code("icon.color")}).`,
+    message: `An ${code("icon")} with no name styles the icons of a list, a metric or a group; this block is ${type ? kindPhrase(type) : "none of them"}.`,
+    next: `name the icon, or put its look on the list, metric or group whose icons it styles (a shape's icon takes ${code("icon.color")}).`,
   };
 };
 
 const chipUnused: RuleText = () => ({
-  message: `This ${code("chip")} styles no icon: nothing under it has an ${code("icon")}.`,
-  next: `add ${code("icon")} to the entries, the metric or the group it should style, or remove the chip.`,
+  message: `This icon look styles no icon: nothing under it has an ${code("icon")}.`,
+  next: `add ${code("icon")} to the entries, the metric or the group it should style, or remove the look.`,
 });
 
 const imageOptionUnsupportedPayload: RuleText = (finding) => {

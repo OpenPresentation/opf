@@ -15,7 +15,7 @@ const payloadValid=ajv.getSchema(`${schema.$id}#/$defs/ContentPayload`);
 const image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 const samples={align:'center',fit:'cover',focus:{x:.5,y:.5},recolor:'grayscale',overlay:{color:'#000000',opacity:.4},placement:{edge:'top'},portrait:'avatar',aspectRatio:1.5,adjust:{adj:.3},stroke:{width:2},opacity:.5,
  fill:'accent1',style:'subtle',rotate:10,flip:'horizontal',verticalAlign:'top',padding:8,textDirection:'vertical',alt:'A shape',decorative:true,hidden:true,link:'https://example.com',shadow:'soft',innerShadow:{blur:4},glow:{radius:4},softEdge:4,reflection:{size:.3},blur:4,
- path:'M0 0 L10 0 L10 10 Z',caption:'A caption',size:{widthPx:150},chip:{shape:'roundRect'},
+ path:'M0 0 L10 0 L10 10 Z',caption:'A caption',size:{widthPx:150},icon:{chip:{shape:'roundRect'}},
  // FR-13: the typography options of a block's text (fontWeight, letterSpacing, caps also of a list), and the spacing of its text.
  fontWeight:300,letterSpacing:.05,caps:'small',lineSpacing:1.3,paragraphSpacing:.5};
 // FR-12: an option that needs another key beside it is tried with that key (none today).
@@ -26,7 +26,9 @@ const OPTION_RULES=['opf/image-option-unsupported-payload','opf/shape-option-uns
 const formatErrors=block=>validate({name:'Parity',language:'en-US',slides:[{title:'Slide',blocks:[block]}]},{only:['format']}).findings.filter(f=>f.severity==='error');
 
 test('every option the schema ties to a kind has a sample here, and the schema lists no option the check does not know',()=>{
- const dependent=Object.keys(schema.$defs.ContentPayload.dependentSchemas).sort();
+ // OPF 0.38: an icon with no name (the look of the icons inside) is tied to its kinds by an allOf if/then (its key is shared with a group's own icon).
+ const conditional=schema.$defs.ContentPayload.allOf.some(entry=>entry.then?.$ref==='#/$defs/IconChipBlockOption'&&entry.if?.required?.[0]==='icon')?['icon']:[];
+ const dependent=[...Object.keys(schema.$defs.ContentPayload.dependentSchemas),...conditional].sort();
  assert.deepEqual(dependent,Object.keys(samples).sort());
 });
 

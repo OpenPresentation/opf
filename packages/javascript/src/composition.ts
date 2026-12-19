@@ -32,7 +32,7 @@ import {chartNumericAxes} from './chart-numeric-axes.js';
 import {chartDrawPlan} from './chart-fallback.js';
 import {intrinsicImageAspect,intrinsicImageSize} from './image-aspect.js';
 import {embedAspect} from './embed.js';
-import {designChipLevels,isTitleSlideLayout,itemAlignment,listBulletStyle,resolveDesignHints,type DesignAlignment,type DesignSurface,type ResolvedDesignHints,type TitleStyle} from './design-hints.js';
+import {designIconLevels,isTitleSlideLayout,itemAlignment,listBulletStyle,resolveDesignHints,type DesignAlignment,type DesignSurface,type ResolvedDesignHints,type TitleStyle} from './design-hints.js';
 import {normalizeBlockRule,normalizeTitleRule,type BlockRuleSpec,type RulePosition,type TitleRuleSpec} from './title-rule.js';
 import {visualReadingOrder} from './reading-order.js';
 import {isLayoutTemplate,layoutTemplate,regionDiagram,regionListColumns,regionSequence,singleBlockRegion,titleBesideTemplate,withRegionRules,TITLE_BESIDE_SHARE,type LayoutTemplate,type LayoutRegion,type RegionAnchor,type RegionAnchorX,type RegionFlow,type RegionKind,type RegionRole} from './layout-template.js';
@@ -123,9 +123,9 @@ import {OPF_DIAGRAM_FAMILIES} from './diagram-family-names.js';
 import {composeShape,composeStroke,edgeSquaredMask,isPresetShape,isShapeBlock,shapeTextAlignment,presetAspect,presetMask,shapeTextColor,sketchStroke,stackedText,PICTURE_STROKE_WIDTH,SHAPE_BLOCK_KEYS,type ComposedShape,type ComposedStroke} from './shape-block.js';
 import {chartPointGeometry} from './chart-point-anchors.js';
 import {composeOverlayShapes,hasOverlayShapes,outsideCanvas,representableBox,type ComposedOverlayEntry,type ComposedOverlayShape} from './overlay-shapes.js';
-import {ICON_VIEWBOX,chipColors,documentIcons,groundChipColors,iconChipSpec,iconColors,iconName,markColor,mergeIconChips,parseIconReference,placeIconCommands,resolveIcon,type IconChipSpec,type IconCommand,type IconPaint,type IconPart,type ResolvedIcon} from './icons.js';
+import {ICON_VIEWBOX,chipColors,documentIcons,groundChipColors,iconChipSpec,iconColors,iconLookSpec,iconName,markColor,mergeIconChips,parseIconReference,placeIconCommands,resolveIcon,type IconChipSpec,type IconCommand,type IconPaint,type IconPart,type ResolvedIcon} from './icons.js';
 import { displayTracks, letterSpacingDropped } from './text-letter-spacing.js';
-export {CHIP_TEXT_MIN_CONTRAST,ICON_CHIP_TINT,ICON_MIN_CONTRAST,ICON_VIEWBOX,chipColors,documentIcons,embedIcons,ensureIcons,groundChipColors,iconChipSpec,iconColors,iconName,mergeIconChips,iconFromSvg,iconPathCommands,iconPathData,iconsPending,nearIconNames,parseIconReference,placeIconCommands,resolveIcon,type IconChipSpec,type IconCommand,type IconOptions,type IconPaint,type IconPart,type IconReference,type IconResolution,type IconSetIcon,type IconSetLoader,type IconSetRecord,type ResolvedIcon} from './icons.js';
+export {CHIP_TEXT_MIN_CONTRAST,ICON_CHIP_TINT,ICON_MIN_CONTRAST,ICON_VIEWBOX,chipColors,documentIcons,embedIcons,ensureIcons,groundChipColors,iconChipSpec,iconColors,iconLookSpec,iconName,mergeIconChips,iconFromSvg,iconPathCommands,iconPathData,iconsPending,nearIconNames,parseIconReference,placeIconCommands,resolveIcon,type IconChipSpec,type IconCommand,type IconOptions,type IconPaint,type IconPart,type IconReference,type IconResolution,type IconSetIcon,type IconSetLoader,type IconSetRecord,type ResolvedIcon} from './icons.js';
 export {DIAGRAM_BORDER_MIN_CONTRAST,DIAGRAM_LINE_MIN_CONTRAST,DIAGRAM_MAX_EDGES,DIAGRAM_SHAPE_FAMILIES,DIAGRAM_SECONDARY_FLOOR,DIAGRAM_SOURCE_LIMIT,DIAGRAM_SURFACE_ALT_MIX,DIAGRAM_SURFACE_MIX,DIAGRAM_SYNTAXES,checkDiagram,diagramPalette,diagramPayload,diagramsPending,ensureDiagrams,highlightDiagram,layoutDiagram,paintDiagram,paintDiagramGroup} from './diagram.js';
 export {DIAGRAM_HIGHLIGHT_FAMILIES,DIAGRAM_HIGHLIGHT_TOKENS,diagramHighlightColors,diagramHighlightLink,diagramHighlightOf,markDiagramHighlight,type DiagramHighlight,type DiagramHighlightColors,type DiagramHighlightIssue} from './diagram-highlight.js';
 export type {ComposedDiagram,DiagramIssue,DiagramLayoutOptions,DiagramMeasure,DiagramPalette,DiagramPaletteInput,DiagramPayload,DiagramSyntax} from './diagram.js';
@@ -6174,7 +6174,7 @@ const NON_BODY_FIELDS = new Set(['id', 'language', 'type', 'beat', 'layout', 'de
 /** LH-102: whether a body field of the slide (a list entry, a block, a metric) names an `icon`, read from the fields, not from its text. */
 function bodyIcons(input: unknown): boolean {
   const walk = (value: unknown): boolean => Array.isArray(value) ? value.some(walk)
-    : value !== null && typeof value === 'object' ? (value as Record<string, unknown>).icon !== undefined || Object.values(value as Record<string, unknown>).some(walk) : false;
+    : value !== null && typeof value === 'object' ? iconName((value as Record<string, unknown>).icon) !== undefined || Object.values(value as Record<string, unknown>).some(walk) : false;
   return Object.entries(record(input)).some(([key, value]) => !NON_BODY_FIELDS.has(key) && walk(value));
 }
 /**
@@ -6807,7 +6807,7 @@ function withCards(input: unknown, options: ComposeSlideOptions, result: SlideCo
   if ((options as Record<symbol, unknown>)[NO_DRAWING] === true || (options as Record<symbol, unknown>)[NO_STEPS] === true || (options as Record<symbol, unknown>)[LAYOUT_MASTER] === true) return result;
   // Only a slide that may draw them is composed again: a body of one list whose entries all carry an icon, groups that all carry one, or
   // short paragraphs at the root of an automatic slide.
-  const body = result.items.filter(item => !headings.has(item.field) && !item.eyebrow), blocks = record(input).blocks, iconed = (value: unknown) => record(value).icon !== undefined;
+  const body = result.items.filter(item => !headings.has(item.field) && !item.eyebrow), blocks = record(input).blocks, iconed = (value: unknown) => iconName(record(value).icon) !== undefined;
   const list = body.length === 1 && body[0]!.field === 'items' && Array.isArray(body[0]!.value) && body[0]!.value.length >= ICON_CARD_MIN && body[0]!.value.length <= ICON_CARD_MAX && body[0]!.value.every(iconed);
   const groups = Array.isArray(blocks) && blocks.length >= ICON_CARD_MIN && blocks.length <= ICON_CARD_MAX && blocks.every(block => iconed(block) && Array.isArray(record(block).blocks));
   const paragraphs = !result.regions && body.length >= TEXT_TILE_MIN && body.length <= TEXT_TILE_MAX && body.every(item => item.field === 'text');
@@ -7874,17 +7874,15 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // (or the host's resolved deck values), then the theme's design. A title slide (its layout record says titleSlide: true) takes design.titleSlide's
   // title and subtitle before design.title and design.subtitle; a slide without body content on another layout is a supporting slide.
   const hints = resolveDesignHints({ slide, layout, theme: { design: options.themeDesign }, presentation: options.presentation, slideIndex: options.slideIndex, deck: { align: options.align, surface: options.surface }, titleSlide: isTitleSlideLayout(layout) });
-  // FR-12: design.chip's levels, the nearest first (the slide's, the layout record's, the deck's, the theme's), for chipLevels and markChip.
-  const designChips = designChipLevels({ slide, layout, presentation: options.presentation, theme: { design: options.themeDesign }, slideIndex: options.slideIndex });
-  // FR-12 with FR-16: the chip of the slide's mark (`slide.icon`). The mark has no chip unless the slide's own `chip` sets a `shape`; only
-  // then do the fields that `chip` leaves out come from design.chip, field by field. Without a shape only the mark's own look applies, so a
-  // deck-wide chip style (design.chip) cannot recolor or resize a chipless mark. OPF 0.38: the mark's own `icon.color` and `icon.size`
-  // ({ name, color, size }) win over the chip's.
+  // FR-12: design.icon's levels, the nearest first (the slide's, the layout record's, the deck's, the theme's), for chipLevels and markChip.
+  const designIcons = designIconLevels({ slide, layout, presentation: options.presentation, theme: { design: options.themeDesign }, slideIndex: options.slideIndex });
+  // FR-12 with FR-16: the look of the slide's mark (`slide.icon`, OPF 0.38 { name, color, size, chip }). The mark has no chip unless its own
+  // `chip` sets a `shape`; only then do the fields its look leaves out come from design.icon, field by field. Without a shape only the
+  // mark's own color and size apply, so a deck-wide icon style (design.icon) cannot recolor or resize a chipless mark.
   const markChip = (): IconChipSpec => {
-    const own = iconChipSpec(slide.chip), icon = record(slide.icon);
-    const look: IconChipSpec = { ...(icon.color !== undefined ? { color: icon.color } : {}), ...(typeof icon.size === 'number' && Number.isFinite(icon.size) && icon.size > 0 ? { size: icon.size } : {}) };
-    if (own?.shape && own.shape !== 'none') return { ...mergeIconChips(slide.chip, ...designChips.map(([value]) => value)), ...look, shape: own.shape };
-    return { ...own, ...look, shape: 'none' };
+    const own = iconLookSpec(slide.icon);
+    if (own?.shape && own.shape !== 'none') return { ...mergeIconChips(slide.icon, ...designIcons.map(([value]) => value)), shape: own.shape };
+    return { ...own, shape: 'none' };
   };
   // OPF 0.35 design.title.position `start`: the heading group beside the body, in a column of two fifths of the content width at the
   // reading side (titleBesideTemplate; mirrored with the rest of the template). A portrait canvas keeps its title on top: two fifths of a
@@ -8385,24 +8383,32 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   };
   // FR-12 (E4): the floor chips (`icon-floor`) draw the icons too, smaller, where the compact ones (`icons`) would set a block smaller.
   const iconFor = (value: unknown): ResolvedIcon | undefined => ruleOn('icons') || ruleOn('icon-floor') ? resolvedIcon(value) : undefined;
-  // FR-12: the chips an icon is drawn with (`at`, the path of its `icon` field), the nearest first, each with the path it is written at:
-  // the `chip` of its entry or metric, its list or block and the groups around it, then design.chip (designChipLevels: the slide's, the
-  // layout record's, the deck's, the theme's). chipAt merges them field by field, the nearest first (mergeIconChips); undefined where none sets one.
+  // FR-12, OPF 0.38: the looks an icon is drawn with (`at`, the path of its `icon` field), the nearest first, each with the path it is
+  // written at: its own `icon` object, the `icon` of its list or block and of the groups around it, then design.icon (designIconLevels: the
+  // slide's, the layout record's, the deck's, the theme's). chipAt merges them field by field, the nearest first (mergeIconChips); undefined
+  // where none sets one. The string form of an icon writes no look.
   const chipLevels = (at: string): [unknown, string][] => {
     if (!at.startsWith(`${path}.`)) return [];
-    const steps = at.slice(path.length + 1).split('.'), levels: [unknown, string][] = [...designChips].reverse();
+    const steps = at.slice(path.length + 1).split('.'), levels: [unknown, string][] = [...designIcons].reverse();
     let node: unknown = slide, where = path;
     for (const step of steps.slice(0, -1)) {
       node = Array.isArray(node) ? node[Number(step)] : record(node)[step];
       where = `${where}.${step}`;
       if (node === null || typeof node !== 'object') break;
-      if (!Array.isArray(node) && Object.hasOwn(node, 'chip')) levels.push([(node as Record<string, unknown>).chip, `${where}.chip`]);
+      const look = Array.isArray(node) ? undefined : (node as Record<string, unknown>).icon;
+      if (look !== null && typeof look === 'object' && !Array.isArray(look)) levels.push([look, `${where}.icon`]);
     }
     return levels.reverse();
   };
   const chipAt = (at: string): IconChipSpec | undefined => mergeIconChips(...chipLevels(at).map(([value]) => value));
-  // FR-12: where a field of the chip of the icon at `at` is written (the nearest level that sets it), for the notices on it.
-  const chipFieldPath = (at: string, field: keyof IconChipSpec): string | undefined => { const found = chipLevels(at).find(([value]) => iconChipSpec(value)?.[field] !== undefined); return found ? (found[1].endsWith('.theme') || found[1].endsWith('.layout') ? found[1] : `${found[1]}.${field}`) : undefined; };
+  // FR-12: where a field of the look of the icon at `at` is written (the nearest level that sets it), for the notices on it: the icon's
+  // `size` and `color`, else its chip's `color`, `fill` and `shape`.
+  const chipFieldPath = (at: string, field: keyof IconChipSpec): string | undefined => {
+    const found = chipLevels(at).find(([value]) => iconLookSpec(value)?.[field] !== undefined);
+    if (!found) return undefined;
+    if (found[1].endsWith('.theme') || found[1].endsWith('.layout')) return found[1];
+    return field === 'size' || (field === 'color' && record(found[0]).color !== undefined) ? `${found[1]}.${field}` : `${found[1]}.chip.${field}`;
+  };
   const iconRoles = options.roles ?? resolveColorRoles({}, { appearance: options.darkBackground ? 'dark' : 'light' });
   // FR-12: a ColorRef of the author's (a chip's fill or glyph color, an icon's color) as a hex color, by the host's resolver or the slide's roles.
   const colorOf = (reference: unknown): string | undefined => options.resolveColor ? options.resolveColor(reference) : resolveColorRef(reference, { colorScheme: {}, roles: iconRoles, fallback: '' }) || undefined;
@@ -8582,7 +8588,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // Without text, the glyph is centered on the text rectangle at SHAPE_ICON_ALONE of the shape's shorter side. Vertical text leaves no
   // room: the icon is not drawn, with a finding. Call it before fitting the shape's text.
   const shapeIconOf = (host: Record<string, unknown>, shape: ComposedShape, hostPath: string, minFontSizePx: number | undefined, sink: LayoutDiagnostic[]): ComposedIcon | undefined => {
-    if (host.icon === undefined) return undefined;
+    if (iconName(host.icon) === undefined) return undefined;
     const icon = resolvedIcon(host.icon), at = `${hostPath}.icon`;
     if (!icon) return undefined;
     const value = host.text, hasText = !(value === undefined || value === '' || (Array.isArray(value) && value.length === 0));
@@ -10305,7 +10311,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const movable = (node: Pending): boolean => {
     const host = record(node.host ?? node.payload);
     // FR-14 review Q7: a block or group on a surface of its own is placed at the height it needs (placeAcross), so its surface hugs it.
-    if (hasCards || node.cardCell || node.surface !== undefined || node.emphasis !== undefined || host.icon !== undefined || node.caption !== undefined) return false;
+    if (hasCards || node.cardCell || node.surface !== undefined || node.emphasis !== undefined || iconName(host.icon) !== undefined || node.caption !== undefined) return false;
     if (node.children) return node.children.length > 0 && node.children.every(movable);
     return node.field === 'text' || ((node.field === 'items' || node.field === 'bullets') && host.columns === undefined) || (node.field === 'metric' && node.metricGauge === undefined);
   };
@@ -11266,7 +11272,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // LH-186: a long list (more than LH-42's entries) that neither its payload nor a region gave a count, the slide's only list (siblings keep
     // one size, LH-43), of plain entries (no description, icon, step badge or run size of the author's), may take columns (`layout-first`).
     const layoutFirst = mode === undefined && own === undefined && values.length > LIST_WHOLE_ENTRIES && ruleOn('layout-first') && !badgeLists.has(node.path)
-      && values.every(entry => entry === null || typeof entry !== 'object' || Array.isArray(entry) || (record(entry).description === undefined && record(entry).icon === undefined)) && !ownRunSizes(values)
+      && values.every(entry => entry === null || typeof entry !== 'object' || Array.isArray(entry) || (record(entry).description === undefined && iconName(record(entry).icon) === undefined)) && !ownRunSizes(values)
       && (function lists(nodes: Pending[]): number { return nodes.reduce((sum, child) => sum + (child.children ? lists(child.children) : child.field === 'items' || child.field === 'bullets' ? 1 : 0), 0); })(pending) === 1;
     if ((mode === undefined && !layoutFirst) || mode === 1) return undefined;
     // OPF 0.35: the columns a layout region gives a long list by default (no `columns` on the payload) are kept only when they read at
@@ -11620,7 +11626,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // size) to at most LONE_TARGET of the cell, and sets it in the cell's middle; it is never set smaller.
   const textBesideChart = (node: Pending): Pending | undefined => {
     const plain = (entry: Pending) => entry.emphasis === undefined && !entry.eyebrow && !entry.cardCell && !entry.surface;
-    const leaf = node.children?.length === 1 && !node.synthetic && plain(node) && record(node.payload).icon === undefined ? node.children[0]! : node;
+    const leaf = node.children?.length === 1 && !node.synthetic && plain(node) && iconName(record(node.payload).icon) === undefined ? node.children[0]! : node;
     return !leaf.children && (leaf.field === 'text' || leaf.field === 'items' || leaf.field === 'bullets') && leaf.caption === undefined && plain(leaf) ? leaf : undefined;
   };
   // LH-132: a lone quote whose photo may be drawn beside it grows as it would with the avatar (avatarQuotes); when the photo is then drawn
@@ -12158,7 +12164,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (values.length < STEP_PROCESS_MIN || values.length > STEP_PROCESS_MAX) return undefined;
     return values.every(value => {
       const object = record(value), text = flatten(typeof value === 'object' && value !== null && !Array.isArray(value) ? object.text : value).trim();
-      return (object.level ?? 0) === 0 && object.description === undefined && object.icon === undefined && text.length > 0 && text.length <= STEP_PROCESS_CHARACTERS && text.split(/\s+/u).length <= 2;
+      return (object.level ?? 0) === 0 && object.description === undefined && iconName(object.icon) === undefined && text.length > 0 && text.length <= STEP_PROCESS_CHARACTERS && text.split(/\s+/u).length <= 2;
     }) ? unit : undefined;
   };
   const markSteps = (sequence: 'steps' | 'numbered', units: Pending[]): void => {
@@ -14413,7 +14419,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const reason = topology&&!topology.ok?topology.reason:item.payload.numbering !== undefined ? 'a numbered list' : !tree&&values.some(value => (record(value).level ?? 0) !== 0) ? 'nested entries'
         : region.arrangement !== 'org-chart' && values.some(value => record(value).assistant === true) ? 'an assistant (org chart only)'
         : region.arrangement !== 'venn' && overlaps ? 'an overlap label (Venn only)' : overlaps > 1 ? 'more than one overlap label' : overlaps && record(values.at(-1)).overlap !== true ? 'an overlap label that is not last' : overlaps && sets < 2 ? 'an overlap label with fewer than two sets'
-        : values.some(value => record(value).description !== undefined) ? 'descriptions' : values.some(value => record(value).icon !== undefined) ? 'icons'
+        : values.some(value => record(value).description !== undefined) ? 'descriptions' : values.some(value => iconName(record(value).icon) !== undefined) ? 'icons'
           : kind !== 'matrix' && sets > ARRANGEMENT_MAX[kind] ? `more than ${ARRANGEMENT_MAX[kind]} ${SMART_ART_NAMES[kind].nodes}` : values.length > ARRANGEMENT_CARDS_MAX ? `more than ${ARRANGEMENT_CARDS_MAX} entries` : undefined;
       if (reason) { diagnostics.push({ code: 'arrangement-adapted', path: item.path, message: `${kind === 'chevrons' ? 'A row of chevrons' : `A ${kind.replace('-', ' ')}`} draws a list of one level of short entries; this list has ${reason}, so it is drawn as a list.` }); continue; }
       const area = templateRegions.find(entry => entry.name === region.name)?.box ?? item.box;
@@ -14516,7 +14522,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const region = item?.region === undefined ? undefined : template!.regions.find(entry => entry.name === item.region);
     if (!item || !region || regionSequence(region) !== 'steps' || !badgeLists.has(item.path) || item.listColumns || item.caption || item.frameBox || !item.text || !('listEntries' in item.text) || item.text.overflow) return undefined;
     const values = Array.isArray(item.value) ? item.value as ListValue[] : [], count = values.length;
-    if (count < 2 || count > STEP_ROW_MAX || values.some(value => (record(value).level ?? 0) !== 0 || record(value).icon !== undefined)) return undefined;
+    if (count < 2 || count > STEP_ROW_MAX || values.some(value => (record(value).level ?? 0) !== 0 || iconName(record(value).icon) !== undefined)) return undefined;
     const area = templateRegions.find(entry => entry.name === region.name)?.box;
     if (!area) return undefined;
     const base = (item.text as ListFit).fontSize, columnWidth = (area.width - gap * (count - 1)) / count;
@@ -15120,7 +15126,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       chipNotices.set(sizeAt, `The chip is drawn ${round(2 * icon.chip.radius / scale)} px, not ${spec.size} px: ${roomFor(icon.path)} has no room for it at that size.`);
     // A fill written nearer than the `shape: none` (or 'none') that wins: no chip is drawn, so neither is the fill.
     if (spec.shape === 'none' && spec.fill !== undefined) {
-      const levels = chipLevels(icon.path), nearest = (field: keyof IconChipSpec) => levels.findIndex(([value]) => iconChipSpec(value)?.[field] !== undefined);
+      const levels = chipLevels(icon.path), nearest = (field: keyof IconChipSpec) => levels.findIndex(([value]) => iconLookSpec(value)?.[field] !== undefined);
       const fillAt = chipFieldPath(icon.path, 'fill');
       if (fillAt && !chipNotices.has(fillAt) && nearest('fill') < nearest('shape'))
         chipNotices.set(fillAt, `The chip's fill ${JSON.stringify(spec.fill)} is not drawn: a farther chip sets shape 'none', so no chip is drawn. Set \`shape\` here to draw one.`);

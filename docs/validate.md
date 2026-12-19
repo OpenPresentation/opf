@@ -243,7 +243,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/slide-link-unknown`](#opfslide-link-unknown) | Format | error | structure | A link names a slide the document does not have. |
 | [`opf/caption-unsupported-payload`](#opfcaption-unsupported-payload) | Format | error | structure | A caption is on a payload that cannot carry one. |
 | [`opf/image-option-unsupported-payload`](#opfimage-option-unsupported-payload) | Format | error | structure | An image option is on a payload that is not an image. |
-| [`opf/chip-unsupported-payload`](#opfchip-unsupported-payload) | Format | error | structure | An icon chip is on a block that draws no icon chips. |
+| [`opf/chip-unsupported-payload`](#opfchip-unsupported-payload) | Format | error | structure | An icon look with no icon is on a block that draws no icons. |
 | [`opf/text-option-unsupported-payload`](#opftext-option-unsupported-payload) | Format | error | structure | A typography option is on a payload that has no text. |
 | [`opf/align-unsupported-payload`](#opfalign-unsupported-payload) | Format | error | structure | An align option is on a block that has no text alignment. |
 | [`opf/shape-option-unsupported-payload`](#opfshape-option-unsupported-payload) | Format | error | structure | A shape option is on a payload that is not a shape block. |
@@ -290,7 +290,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/unresolved-reference`](#opfunresolved-reference) | References | warning | structure | A content reference resolves nowhere. |
 | [`opf/catalog-record-not-in-source`](#opfcatalog-record-not-in-source) | References | warning | structure | A record embedded under a catalog group is not in that catalog. |
 | [`opf/unused-reference`](#opfunused-reference) | References | warning | structure | A reference is never cited. |
-| [`opf/chip-unused`](#opfchip-unused) | References | warning | structure | A list's or group's chip has no icon under it. |
+| [`opf/chip-unused`](#opfchip-unused) | References | warning | structure | A list's or group's icon look has no icon under it. |
 | [`opf/unused-dataset`](#opfunused-dataset) | References | warning | structure | A dataset is never used. |
 | [`opf/icon-unknown`](#opficon-unknown) | References | warning | structure | An icon names a set or an icon that does not exist. |
 | [`opf/icon-invalid`](#opficon-invalid) | References | warning | structure | The SVG of an icon cannot be drawn as an icon. |
@@ -465,9 +465,9 @@ Default severity: **error**. Cost: structure. An image option is on a payload th
 
 ### `opf/chip-unsupported-payload`
 
-Default severity: **error**. Cost: structure. An icon chip is on a block that draws no icon chips.
+Default severity: **error**. Cost: structure. An icon look with no icon is on a block that draws no icons.
 
-**Why.** Only a list, a metric or a group draws icon chips; a shape's icon has none (its color is `icon.color`).
+**Why.** An `icon` with no name sets the look (color, size, chip) of the icons of a list, a metric or a group; another block has none to style, and a shape's icon has no chip (its color is `icon.color`).
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -858,9 +858,9 @@ Default severity: **warning**. Cost: structure. A reference is never cited.
 
 ### `opf/chip-unused`
 
-Default severity: **warning**. Cost: structure. A list's or group's chip has no icon under it.
+Default severity: **warning**. Cost: structure. A list's or group's icon look has no icon under it.
 
-**Why.** With no `icon` under it, the `chip` of a list, metric block or group styles nothing.
+**Why.** With no named `icon` under it, the nameless `icon` (a look) of a list, metric block or group styles nothing.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -1185,7 +1185,7 @@ Default severity: **info**. Cost: composition. A rule the slide asks for is not 
 
 Default severity: **info**. Cost: composition. An icon chip is drawn otherwise than written.
 
-**Why.** A chip's `size` shrinks where the slide has no room; a fill or glyph color not in the deck is drawn in its default; a multicolor icon draws without a chip. The icon is drawn.
+**Why.** An icon's `size` shrinks where the slide has no room; a fill or glyph color not in the deck is drawn in its default; a multicolor icon draws without a chip. The icon is drawn.
 
 ### `opf/heading-gap-ignored`
 

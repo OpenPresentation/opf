@@ -97,16 +97,18 @@ test("a nested title slide key names its full path, and a custom record's titleS
   assert.deepEqual(found[0].fixes[0].patch, [{ op: 'add', path: '/slides/0/design/titleSlide/title/caps', value: 'all' }]);
 });
 
-test("FR-12's design.chip: a record's chip field beats the deck's; a field the record leaves out still reaches the slide", () => {
-  const catalogs = { custom: { layouts: { pills: { name: 'Pills', design: { chip: { shape: 'roundRect' } }, regions: [{ name: 'title' }, { name: 'body' }] } } } };
+test("FR-12's design.icon: a record's chip field beats the deck's; a field the record leaves out still reaches the slide", () => {
+  const catalogs = { custom: { layouts: { pills: { name: 'Pills', design: { icon: { chip: { shape: 'roundRect' } } }, regions: [{ name: 'title' }, { name: 'body' }] } } } };
   const slide = { layout: 'custom:pills', title: 'Steps', items: [{ text: 'Plan', icon: 'lucide:clock' }] };
-  const found = findings({ catalogs, design: { chip: { shape: 'ellipse', fill: 'accent2' } }, slides: [slide] });
-  assert.deepEqual(found.map((entry) => entry.path), ['/design/chip']);
-  assert.match(found[0].message, /^Layout `custom:pills` sets its own design\.chip/);
-  assert.deepEqual(found[0].fixes.map((fix) => [fix.id, fix.safe, fix.patch]), [['keep-design-keys', false, [{ op: 'add', path: '/slides/0/design', value: { chip: { shape: 'ellipse', fill: 'accent2' } } }]]]);
+  const found = findings({ catalogs, design: { icon: { chip: { shape: 'ellipse', fill: 'accent2' } } }, slides: [slide] });
+  assert.deepEqual(found.map((entry) => entry.path), ['/design/icon']);
+  assert.match(found[0].message, /^Layout `custom:pills` sets its own design\.icon/);
+  assert.deepEqual(found[0].fixes.map((fix) => [fix.id, fix.safe, fix.patch]), [['keep-design-keys', false, [{ op: 'add', path: '/slides/0/design', value: { icon: { chip: { shape: 'ellipse', fill: 'accent2' } } } }]]]);
   // Only fields the record leaves out: nothing is lost, no finding; nor when the slide sets its own chip.
-  assert.deepEqual(findings({ catalogs, design: { chip: { fill: 'accent2' } }, slides: [slide] }), []);
-  assert.deepEqual(findings({ catalogs, design: { chip: { shape: 'ellipse' } }, slides: [{ ...slide, design: { chip: { shape: 'rect' } } }] }), []);
+  assert.deepEqual(findings({ catalogs, design: { icon: { chip: { fill: 'accent2' } } }, slides: [slide] }), []);
+  assert.deepEqual(findings({ catalogs, design: { icon: { chip: { shape: 'ellipse' } } }, slides: [{ ...slide, design: { icon: { chip: { shape: 'rect' } } } }] }), []);
+  // The icon's own fields (color, size) are compared field by field too.
+  assert.deepEqual(findings({ catalogs, design: { icon: { size: 64 } }, slides: [slide] }), []);
   // "none" on either side loses the whole chip.
-  assert.equal(findings({ catalogs, design: { chip: 'none' }, slides: [slide] }).length, 1);
+  assert.equal(findings({ catalogs, design: { icon: { chip: 'none' } }, slides: [slide] }).length, 1);
 });

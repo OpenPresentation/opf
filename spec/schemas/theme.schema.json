@@ -144,9 +144,9 @@
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/ListBullet",
           "description": "As design.listBullet of a deck."
         },
-        "chip": {
-          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/IconChip",
-          "description": "As design.chip of a deck, field by field and the farthest level: below the slide's, the layout record's and the deck's design.chip."
+        "icon": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/DesignIcon",
+          "description": "As design.icon of a deck, field by field and the farthest level: below the slide's, the layout record's and the deck's design.icon."
         },
         "listStyle": {
           "type": "string",

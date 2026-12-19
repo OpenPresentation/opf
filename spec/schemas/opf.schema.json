@@ -895,9 +895,9 @@
           "$ref": "#/$defs/ListBullet",
           "description": "Marker style for items and bullets lists: a type, or an object that also sets the bullet's character, color and size. Effective value: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.listBullet, then 'character'; the object form field by field, a farther object filling the fields a nearer one leaves out down to the first level that writes a type. 'character' (the default) draws the glyph marker. 'image' draws the primary organization's icon logo (or the organization and shape design.logo names; the onDark value on dark backgrounds) as a picture bullet: a square with side 0.65 times the marker's font size whose bottom sits on the marker baseline, so list geometry does not change. Without a logo the glyph is drawn and the engine reports unresolved-content at this field. 'none' draws no marker and no hanging indent, so each entry's text (and its description) starts at the left edge of the list: use it for label-and-description lists such as pillars, team members and questions with answers. Nested levels keep their indent. A list that sets numbering still draws its numbers."
         },
-        "chip": {
-          "$ref": "#/$defs/IconChip",
-          "description": "The default icon chip of the slide or deck (shape, fill, glyph color, size) for every list entry, metric and group icon. Effective value, field by field: the slide's design, then the layout record's design, then the deck's design, then the theme's design.chip. A list's, a group's, an entry's or a metric's own `chip` then overrides it field by field."
+        "icon": {
+          "$ref": "#/$defs/DesignIcon",
+          "description": "The default look of every list entry, metric and group icon of the slide or deck: its color, size and chip (OPF 0.38). Effective value, field by field and the chip's fields one by one: the slide's design, then the layout record's design, then the deck's design, then the theme's design.icon. The `icon` of a list, a group, an entry or a metric then overrides it field by field. A slide's mark takes it only where its own `icon.chip` draws a chip."
         },
         "listStyle": {
           "type": "string",
@@ -3288,7 +3288,6 @@
       "type": "object",
       "description": "A single slide. Content is a full-slide root payload or a list of blocks. On a slide without a layout, blocks may name cells of a 3 x 3 grid with their 'region' ('start', 'center+end', 'top:start'): see ContentPayload.region. The columns of that grid are logical: 'start' is the left column in a left-to-right deck and the right column in a right-to-left one. A key on the slide that names a cell is not OPF: validate reports it (opf/schema) with the safe fix that moves its content into a block with 'region'.",
       "additionalProperties": false,
-      "dependentRequired": { "chip": ["icon"] },
       "dependentSchemas": {
         "caption": {
           "anyOf": [{ "required": ["image"] }, { "required": ["chart"] }, { "required": ["table"] }, { "required": ["video"] }, { "required": ["embed"] }, { "required": ["diagram"] }],
@@ -3361,13 +3360,8 @@
         },
         "icon": {
           "$ref": "#/$defs/MarkIcon",
-          "description": "A mark at the top of the heading group, before the tag or title: an icon, an SVG, or the organization's logo ('var:organization.logo.icon'), or a MarkIcon object that also sets its color and size ({ name, color, size }). It has no chip unless the slide's `chip` sets a shape. It is always drawn, so it takes its room from the body. A one-color mark draws in the primary color. It needs a tag, title or subtitle (opf/icon-dropped). See docs/icons.md.",
-          "examples": ["lucide:compass", "var:organization.logo.icon", "asset:brand-mark", { "name": "lucide:compass", "color": "accent2", "size": 64 }]
-        },
-        "chip": {
-          "$ref": "#/$defs/IconChip",
-          "description": "The chip of the slide's mark (`icon`). The mark has no chip by default; with a `shape`, a one-color mark draws on that chip, and the fields left out come from design.chip, field by field. The mark's own `icon.color` and `icon.size` win over this chip's `color` and `size`. It is not a default for the slide's other icons (that is design.chip). A multicolor mark draws without a chip. Needs `icon`.",
-          "examples": [{ "shape": "ellipse", "fill": "light2" }]
+          "description": "A mark at the top of the heading group, before the tag or title: an icon, an SVG, or the organization's logo ('var:organization.logo.icon'), or a MarkIcon object that also sets its color, size and chip ({ name, color, size, chip }). It has no chip unless its `chip` sets a shape. It is always drawn, so it takes its room from the body. A one-color mark draws in the primary color. It needs a tag, title or subtitle (opf/icon-dropped). See docs/icons.md.",
+          "examples": ["lucide:compass", "var:organization.logo.icon", "asset:brand-mark", { "name": "lucide:compass", "color": "accent2", "size": 64 }, { "name": "lucide:compass", "chip": { "shape": "ellipse", "fill": "light2" } }]
         },
         "text": {
           "oneOf": [
@@ -3517,7 +3511,7 @@
       "anyOf": [{ "required": ["shape"], "not": { "required": ["image"] } }, { "required": ["path"] }]
     },
     "IconChipBlockOption": {
-      "description": "Blocks with icon chips only (chip): the block holds `items`, `bullets`, a `metric` or `blocks` (a group).",
+      "description": "An icon with no name (the look of the icons inside the block) belongs to a block with icons: the block holds `items`, `bullets`, a `metric` or `blocks` (a group).",
       "anyOf": [{ "required": ["items"] }, { "required": ["bullets"] }, { "required": ["metric"] }, { "required": ["blocks"] }]
     },
     "BlockSize": {
@@ -3657,9 +3651,6 @@
         },
         "blur": {
           "$ref": "#/$defs/ShapeBlockOption"
-        },
-        "chip": {
-          "$ref": "#/$defs/IconChipBlockOption"
         },
         "path": {
           "not": {
@@ -4110,12 +4101,8 @@
           "examples": ["emphasis", "card", "none", { "variant": "accent1", "padding": 24 }]
         },
         "icon": {
-          "$ref": "#/$defs/ShapeIcon",
-          "description": "On a group: an icon drawn on a chip at the top of the group, before its heading, as a card of features or topics draws one. Where the slide is tight the chips are drawn smaller, down to the floor chip, at a cost of at most one step of the type scale; past that they are not drawn (finding opf/icon-dropped). On a shape block: the glyph drawn inside the shape, the shape's fill its ground (no chip): centered without text; with text, before it, glyph and text aligned as one group as the text is; its object form { name, color } sets the glyph's color. \"<set>:<name>\" (\"lucide:shield-check\"), a name from the deck's icons, or an SVG source. A list entry and a metric take their own `icon`. See docs/icons.md."
-        },
-        "chip": {
-          "$ref": "#/$defs/IconChip",
-          "description": "How the icon chips inside this list, metric or group are drawn (shape, fill, glyph color, size): on a list the default for its entries' chips, on a group for its own chip and the chips inside it. Only beside `items`, `bullets`, `metric` or `blocks`. A list entry's or a metric's own `chip` overrides it field by field. A chip with no icon under it is reported (finding opf/chip-unused)."
+          "$ref": "#/$defs/Icon",
+          "description": "On a group: an icon drawn on a chip at the top of the group, before its heading, as a card of features or topics draws one; its look (color, size, chip) is also the default of the icons inside the group. On a list or a metric block, an icon with no name: the look of the icons inside it, field by field under their own (finding opf/chip-unused where none has an icon). Where the slide is tight the chips are drawn smaller, down to the floor chip, at a cost of at most one step of the type scale; past that they are not drawn (finding opf/icon-dropped). On a shape block: the glyph drawn inside the shape, the shape's fill its ground (no chip): centered without text; with text, before it, glyph and text aligned as one group as the text is; a ShapeIcon, whose object form { name, color } sets the glyph's color. \"<set>:<name>\" (\"lucide:shield-check\"), a name from the deck's icons, or an SVG source. A list entry and a metric take their own `icon`. See docs/icons.md."
         },
         "rule": {
           "$ref": "#/$defs/BlockRule",
@@ -4123,6 +4110,14 @@
         }
       },
       "allOf": [
+        {
+          "if": { "$ref": "#/$defs/ShapeBlockOption", "properties": { "icon": { "anyOf": [{ "type": "string" }, { "required": ["name"] }] } } },
+          "then": { "properties": { "icon": { "$ref": "#/$defs/ShapeIcon" } } }
+        },
+        {
+          "if": { "required": ["icon"], "properties": { "icon": { "type": "object", "not": { "required": ["name"] } } } },
+          "then": { "$ref": "#/$defs/IconChipBlockOption" }
+        },
         {
           "if": {
             "required": ["type"],
@@ -4507,12 +4502,8 @@
           "description": "Whether the change is good news. Positive draws the trend arrow and the trend and delta text in green, negative in red and neutral in the neutral text color, each kept at 4.5:1 contrast or more against the slide background. When absent the color follows the trend: up is positive, down is negative and flat is neutral. Set it when the direction is not the verdict, for example positive on a falling churn, cost or latency trend. The arrow always keeps the direction of `trend`. Only the trend arrow and the trend and delta text take the color, so sentiment has no visible effect on a metric without a trend."
         },
         "icon": {
-          "$ref": "#/$defs/IconReference",
-          "description": "An icon drawn on a chip above the metric: \"<set>:<name>\" (\"lucide:users\"), a name from the deck's icons, or an SVG source. Where the slide is tight the chip is drawn smaller, down to the floor chip, which may cost the text at most one step of the type scale; where even that does not fit it is not drawn (finding opf/icon-dropped). See docs/icons.md."
-        },
-        "chip": {
-          "$ref": "#/$defs/IconChip",
-          "description": "How this metric's icon chip is drawn (shape, fill, glyph color, size); each field left out comes from the metric's block, the groups around it and design.chip, else the default. Needs `icon`."
+          "$ref": "#/$defs/NamedIcon",
+          "description": "An icon drawn on a chip above the metric: \"<set>:<name>\" (\"lucide:users\"), a name from the deck's icons, or an SVG source, or { name, color, size, chip }; each field of its look left out comes from the metric's block, the groups around it and design.icon, else the default. Where the slide is tight the chip is drawn smaller, down to the floor chip, which may cost the text at most one step of the type scale; where even that does not fit it is not drawn (finding opf/icon-dropped). See docs/icons.md."
         },
         "format": {
           "$ref": "#/$defs/NumberFormat",
@@ -4531,9 +4522,6 @@
           "$ref": "#/$defs/MetricGauge",
           "description": "Draws the metric as a gauge: its value on a half-circle arc from 'min' (left) to 'max' (right), over optional bands, with an optional target tick, and the metric's text under the arc (the value inside the arc's bowl when it fits there). Only a number value draws a gauge; any other value draws the metric without it ('metric-gauge-value' warning). A value outside the range keeps printing its real number while its arc stops at the end ('metric-gauge-range' warning). In a region too small for an arc 96 reference pixels wide the metric is drawn without its gauge. PowerPoint export draws native block arcs."
         }
-      },
-      "dependentRequired": {
-        "chip": ["icon"]
       }
     },
     "Diagram": {
@@ -4753,12 +4741,8 @@
               "description": "venn only, on the last entry: it labels where all the sets overlap and is not a set. See docs/smartart.md."
             },
             "icon": {
-              "$ref": "#/$defs/IconReference",
-              "description": "An icon drawn on a chip at the start of the entry, in place of its bullet: \"<set>:<name>\" (\"lucide:truck\"), a name from the deck's icons, or an SVG source. Drawn on first-level entries of an unnumbered list. Where the slide is tight the chips are drawn smaller, down to the floor chip, which may cost the text at most one step of the type scale; where even that does not fit they are not drawn (finding opf/icon-dropped). See docs/icons.md."
-            },
-            "chip": {
-              "$ref": "#/$defs/IconChip",
-              "description": "How this entry's icon chip is drawn (shape, fill, glyph color, size); each field left out comes from the list's `chip`, the groups around it and design.chip, else the default. Needs `icon`. The list's chips share one column as wide as its largest chip."
+              "$ref": "#/$defs/NamedIcon",
+              "description": "An icon drawn on a chip at the start of the entry, in place of its bullet: \"<set>:<name>\" (\"lucide:truck\"), a name from the deck's icons, or an SVG source, or { name, color, size, chip }; each field of its look left out comes from the list's `icon`, the groups around it and design.icon, else the default. The list's chips share one column as wide as its largest chip. Drawn on first-level entries of an unnumbered list. Where the slide is tight the chips are drawn smaller, down to the floor chip, which may cost the text at most one step of the type scale; where even that does not fit they are not drawn (finding opf/icon-dropped). See docs/icons.md."
             },
             "start": {
               "type": "integer",
@@ -4766,9 +4750,6 @@
               "maximum": 32767,
               "description": "Restart the list's numbering at this number for this item (counted at its level); the entries after it continue from it. Only meaningful when the payload has `numbering`. Paginated continuation pages use it to keep the numbers of the whole list."
             }
-          },
-          "dependentRequired": {
-            "chip": ["icon"]
           }
         }
       ]
@@ -6629,8 +6610,8 @@
     "IconStyle": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name"],
-      "description": "The object form of an icon (OPF 0.38): which icon and how it is drawn. The string form \"lucide:truck\" is short for { \"name\": \"lucide:truck\" }.",
+      "minProperties": 1,
+      "description": "The object form of an icon (OPF 0.38): which icon and how it is drawn, its color, size and chip. The string form \"lucide:truck\" is short for { \"name\": \"lucide:truck\" }. Each field of the look is found on its own, nearest first: the icon's own, then the `icon` of its list or block and of the groups around it, then design.icon (slide, layout record, deck, theme), then the default. At one level the icon's `color` wins over its chip's `color`.",
       "properties": {
         "name": {
           "$ref": "#/$defs/IconReference",
@@ -6644,11 +6625,43 @@
           "type": "number",
           "minimum": 8,
           "maximum": 400,
-          "description": "How large the icon is drawn, in reference pixels at a 720-pixel short edge: the side of its chip, or the glyph's height where it has no chip.",
+          "description": "How large the icon is drawn, in reference pixels at a 720-pixel short edge: the side of its chip, or the glyph alone where it has no chip. Default: 1.75 times the size of the text it accompanies, or a line of that text where the slide has less room. Text beside or under the chip moves to make room for it. Where the slide has no room for this size, the icon is drawn smaller and the engine reports it (finding opf/icon-chip-adapted); an icon card keeps it.",
           "examples": [48, 72]
+        },
+        "chip": {
+          "$ref": "#/$defs/IconChip",
+          "description": "The filled shape behind the glyph: \"none\" (the glyph alone) or { shape, fill, color }, each field found as the icon's look is (a nearer chip draws one again under a farther \"none\" only by setting `shape`). Its `color` is the glyph's color on it, the default of every icon that chip is drawn under."
         }
       },
-      "examples": [{ "name": "lucide:shield-check", "color": "accent2" }, { "name": "lucide:compass", "color": "accent2", "size": 64 }]
+      "examples": [{ "name": "lucide:shield-check", "color": "accent2" }, { "name": "lucide:truck", "size": 72, "chip": { "shape": "hexagon", "fill": "accent1", "color": "light1" } }, { "chip": { "shape": "roundRect", "fill": "light2" } }]
+    },
+    "Icon": {
+      "description": "An icon on a group, or the look of the icons inside a list, a metric block or a group (OPF 0.38): an IconReference, or an IconStyle. With no `name` it draws nothing itself: it sets the color, size and chip of the icons under it, field by field below their own.",
+      "anyOf": [
+        { "$ref": "#/$defs/IconReference" },
+        { "$ref": "#/$defs/IconStyle" }
+      ],
+      "examples": ["lucide:rocket", { "chip": { "shape": "none" }, "size": 56 }]
+    },
+    "NamedIcon": {
+      "description": "The icon of a list entry or a metric (OPF 0.38): an IconReference, or an IconStyle with its `name`.",
+      "anyOf": [
+        { "$ref": "#/$defs/IconReference" },
+        { "$ref": "#/$defs/IconStyle", "required": ["name"] }
+      ],
+      "examples": ["lucide:truck", { "name": "lucide:truck", "chip": { "fill": "accent2" } }]
+    },
+    "DesignIcon": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "description": "design.icon (OPF 0.38): the default color, size and chip of the icons of list entries, metrics and groups, an IconStyle without a name. Put a glyph color meant for a chip in `chip.color`: `color` here reaches every icon, the ones drawn without a chip too.",
+      "properties": {
+        "color": { "$ref": "#/$defs/IconStyle/properties/color" },
+        "size": { "$ref": "#/$defs/IconStyle/properties/size" },
+        "chip": { "$ref": "#/$defs/IconStyle/properties/chip" }
+      },
+      "examples": [{ "chip": { "shape": "roundRect", "fill": "light2" } }, { "size": 72, "chip": { "fill": "accent1", "color": "light1" } }]
     },
     "ShapeIcon": {
       "description": "The icon of a shape block or an overlay shape (OPF 0.38): an IconReference, or { name, color }. The shape's fill is its ground, so it has no chip. `color` is the glyph's color; default: the shape's text color (the style's, or the slide's text or background color where that does not read on the fill).",
@@ -6679,7 +6692,7 @@
       "examples": ["lucide:compass", "var:organization.logo.icon"]
     },
     "MarkIcon": {
-      "description": "A slide's mark (OPF 0.38): a MarkReference, or { name, color, size }. `color` is the glyph's color (default: the primary where it reads 3:1 on the slide, else the text color); `size` its height in reference pixels, 48 by default, or the side of its chip where the slide's `chip` draws one. Neither is taken from design.chip unless the mark is drawn on a chip.",
+      "description": "A slide's mark (OPF 0.38): a MarkReference, or { name, color, size, chip }. `color` is the glyph's color (default: the primary where it reads 3:1 on the slide, else the text color); `size` its height in reference pixels, 48 by default, or the side of its chip. The mark has no chip unless its `chip` sets a `shape`; then a one-color mark draws on that chip and the fields its look leaves out come from design.icon, field by field. Without a chip nothing comes from design.icon. A multicolor mark draws without a chip.",
       "anyOf": [
         { "$ref": "#/$defs/MarkReference" },
         {
@@ -6689,26 +6702,26 @@
           "properties": {
             "name": { "$ref": "#/$defs/MarkReference" },
             "color": { "$ref": "#/$defs/IconStyle/properties/color" },
-            "size": { "$ref": "#/$defs/IconStyle/properties/size" }
+            "size": { "$ref": "#/$defs/IconStyle/properties/size" },
+            "chip": { "$ref": "#/$defs/IconStyle/properties/chip" }
           }
         }
       ],
-      "examples": ["lucide:compass", { "name": "lucide:compass", "color": "accent2", "size": 64 }]
+      "examples": ["lucide:compass", { "name": "lucide:compass", "color": "accent2", "size": 64 }, { "name": "lucide:compass", "chip": { "shape": "ellipse", "fill": "light2" } }]
     },
     "IconChip": {
-      "description": "How an icon's chip is drawn: shape, fill, glyph color and size, or 'none' (the glyph alone). It goes beside `icon` on a list entry or metric, on a list or group for the icons inside, beside a slide's `icon` (its mark), and in design.chip; each field comes from the nearest `chip` on content, then design.chip (itself field by field). 'none' is short for { shape: 'none' }: a nearer chip draws one again only by setting `shape`. A shape's icon has no chip (its `icon.color` colors it).",
+      "description": "How an icon's chip is drawn: shape, fill and glyph color, or 'none' (the glyph alone). It is an icon's `chip` (icon.chip on a list entry, a metric, a list, a group, a slide's mark, and design.icon.chip); each field comes from the nearest icon's chip, then design.icon.chip (itself field by field). 'none' is short for { shape: 'none' }: a nearer chip draws one again only by setting `shape`. Its size is the icon's `size`. A shape's icon has no chip (its `icon.color` colors it).",
       "oneOf": [
         { "type": "string", "const": "none" },
         { "$ref": "#/$defs/IconChipStyle" }
       ],
       "examples": [
-        { "shape": "roundRect", "fill": "light2", "color": "dark1", "size": 72 },
-        { "shape": "none", "color": "accent2", "size": 48 },
+        { "shape": "roundRect", "fill": "light2", "color": "dark1" },
         "none"
       ]
     },
     "IconChipStyle": {
-      "description": "The object form of an IconChip: shape, fill, glyph color and size, each optional.",
+      "description": "The object form of an IconChip: shape, fill and glyph color, each optional.",
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
@@ -6718,7 +6731,7 @@
             { "$ref": "#/$defs/ShapePreset" },
             { "type": "string", "const": "none" }
           ],
-          "description": "The chip's preset geometry, drawn in a square of `size`: roundRect, rect, hexagon or any other preset. Default ellipse. 'none' draws no chip: the glyph alone fills the square, so it reads larger than on a chip of the same size.",
+          "description": "The chip's preset geometry, drawn in a square of the icon's `size`: roundRect, rect, hexagon or any other preset. Default ellipse. 'none' draws no chip: the glyph alone fills the square, so it reads larger than on a chip of the same size.",
           "examples": ["ellipse", "roundRect", "rect", "none"]
         },
         "fill": {
@@ -6728,13 +6741,6 @@
         "color": {
           "$ref": "#/$defs/ColorRef",
           "description": "The glyph's color. Default: the primary where it reads 3:1 against the chip's fill (against the slide behind it when `shape` is 'none'; 4.5:1 on a solid chip measured against its ground), else the scheme color that reads best there. A shape's icon has no chip and takes its own `icon.color`; a multicolor icon keeps its own colors."
-        },
-        "size": {
-          "type": "number",
-          "minimum": 8,
-          "maximum": 400,
-          "description": "The chip's side in reference pixels at a 720-pixel short edge. Default: 1.75 times the size of the text it accompanies, or a line of that text where the slide has less room. Text beside or under the chip moves to make room for it. Where the slide has no room for this size, the chip is drawn smaller and the engine reports it (finding opf/icon-chip-adapted); an icon card keeps it.",
-          "examples": [48, 72]
         }
       }
     },

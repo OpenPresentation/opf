@@ -23,12 +23,12 @@ const CHIP_FIELDS = ["shape", "fill", "color"] as const;
 const styleKeys = (owner: string, keys: readonly string[]) => keys.flatMap((key) => (key === "chip" ? CHIP_FIELDS.map((field) => `${owner}.chip.${field}`) : [`${owner}.${key}`]));
 /**
  * Every design key a layout record and a deck can both set (dotted down to a style field), which resolves slide, layout record, deck,
- * theme: the shared keys, the variant, FR-12's design.chip, and each field of design.title, design.subtitle, design.titleSlide.{title, subtitle}
+ * theme: the shared keys, the variant, FR-12's design.icon, and each field of design.title, design.subtitle, design.titleSlide.{title, subtitle}
  * and design.tag (its chip by field). test/precedence-keys.test.mjs derives the same set from the two schemas. Validation reports a deck or theme value
  * a record beats for any of them (opf/design-precedence, info).
  */
 export const PRECEDENCE_KEYS: readonly string[] = Object.freeze([
-  ...DESIGN_HINT_KEYS, "variant", "chip", ...styleKeys("title", TITLE_STYLE_KEYS), ...styleKeys("subtitle", SUBTITLE_STYLE_KEYS),
+  ...DESIGN_HINT_KEYS, "variant", "icon.color", "icon.size", "icon.chip", ...styleKeys("title", TITLE_STYLE_KEYS), ...styleKeys("subtitle", SUBTITLE_STYLE_KEYS),
   ...styleKeys("titleSlide.title", TITLE_STYLE_KEYS.filter((key) => key !== "position")), ...styleKeys("titleSlide.subtitle", SUBTITLE_STYLE_KEYS), ...styleKeys("tag", TAG_STYLE_KEYS),
 ]);
 /**
@@ -157,20 +157,24 @@ export function slidePrecedence(document: unknown, index: number, options: Catal
   const deckVariant = deckDesign.variant ?? themeDesign.variant;
   if (deckVariant !== undefined && record.variant !== undefined && !same(deckVariant, record.variant) && layoutVariantApplies(own, layout.record, deckDesign, themeDesign.background))
     push("variant", deckVariant, deckDesign.variant !== undefined ? "deck" : "theme", record.variant);
-  // FR-12's design.chip resolves field by field (slide, record, deck, theme; designChipLevels), new in 0.38, so only validation tells of it:
-  // the deck's (else the theme's) chip loses a field where the record sets that field and the slide does not, and loses whole where the
-  // record writes "none" or the deck "none" under a record's chip.
-  const outerChip = deckDesign.chip !== undefined ? { value: deckDesign.chip, from: "deck" as const } : themeDesign.chip !== undefined ? { value: themeDesign.chip, from: "theme" as const } : undefined;
-  if (outerChip && record.chip !== undefined && own.chip === undefined && chipLoses(outerChip.value, record.chip)) push("chip", outerChip.value, outerChip.from, record.chip);
+  // FR-12's design.icon resolves field by field (slide, record, deck, theme; designIconLevels), new in 0.38, so only validation tells of it:
+  // the deck's (else the theme's) icon look loses a field where the record sets that field (its color, size, or a field of its chip) and the
+  // slide does not, and loses its chip whole where the record writes "none" or the deck "none" under a record's chip.
+  const outerIcon = deckDesign.icon !== undefined ? { value: deckDesign.icon, from: "deck" as const } : themeDesign.icon !== undefined ? { value: themeDesign.icon, from: "theme" as const } : undefined;
+  if (outerIcon && record.icon !== undefined && own.icon === undefined && iconLoses(outerIcon.value, record.icon)) push("icon", outerIcon.value, outerIcon.from, record.icon);
   return overrides.length ? { overrides } : undefined;
 }
 
-/** Whether a deck's or theme's design.chip loses a field (or the whole chip) to a layout record's (the record nearer, field by field). */
-function chipLoses(outer: unknown, record: unknown): boolean {
+/** Whether a deck's or theme's design.icon loses a field (or its whole chip) to a layout record's (the record nearer, field by field). */
+function iconLoses(outer: unknown, record: unknown): boolean {
   if (same(outer, record)) return false;
-  if (record === "none" || outer === "none") return true;
   if (!isRecord(outer) || !isRecord(record)) return false;
-  return Object.entries(outer).some(([field, value]) => record[field] !== undefined && !same(record[field], value));
+  const loses = (a: Record<string, unknown>, b: Record<string, unknown>) => Object.entries(a).some(([field, value]) => b[field] !== undefined && !same(b[field], value));
+  const { chip: outerChip, ...outerLook } = outer, { chip: recordChip, ...recordLook } = record;
+  if (loses(outerLook, recordLook)) return true;
+  if (outerChip === undefined || recordChip === undefined || same(outerChip, recordChip)) return false;
+  if (outerChip === "none" || recordChip === "none") return true;
+  return isRecord(outerChip) && isRecord(recordChip) && loses(outerChip, recordChip);
 }
 
 /** Every override and every undecided slide of a deck. */

@@ -12,12 +12,12 @@ const galleryIconSets = gallerySets();
 const deck = {
   name: 'Chips', language: 'en', design: {background: 'light1'},
   slides: [
-    {title: 'What members share', design: {chip: {shape: 'roundRect', fill: {color: 'accent1', lighten: .8}, color: 'accent1'}}, items: [
+    {title: 'What members share', design: {icon: {chip: {shape: 'roundRect', fill: {color: 'accent1', lighten: .8}, color: 'accent1'}}}, items: [
       {text: 'Tool library', description: 'Borrow a tiller for the weekend.', icon: 'lucide:wrench'},
-      {text: 'Seed swap', description: 'Trade the varieties that thrived.', icon: 'lucide:sprout', chip: {fill: 'accent2', color: 'light1'}},
+      {text: 'Seed swap', description: 'Trade the varieties that thrived.', icon: {name: 'lucide:sprout', chip: {fill: 'accent2', color: 'light1'}}},
       {text: 'Repair nights', description: 'Sharpen, oil and fix together.', icon: 'lucide:hammer'},
     ]},
-    {title: 'Why it works', blocks: [{chip: {shape: 'none', size: 56}, items: [
+    {title: 'Why it works', blocks: [{icon: {size: 56, chip: 'none'}, items: [
       {text: 'Members pay one small yearly fee.', icon: 'lucide:wallet'},
       {text: 'Every tool is checked after each loan.', icon: 'lucide:shield-check'},
       {text: 'Volunteers keep the shed open on weekends.', icon: 'lucide:clock'},
@@ -31,7 +31,7 @@ const deck = {
       {shape: 'roundRect', icon: 'lucide:sun', text: 'Open in all weather', style: 'subtle', x: .06, y: .78, width: .32, height: .12},
     ]},
     {title: 'Find the shed', icon: {name: 'lucide:map-pin', color: 'accent2', size: 56}, text: 'Behind the library, past the community garden.'},
-    {title: 'Join the club', icon: 'lucide:users', chip: {shape: 'ellipse', fill: 'accent2', color: 'light1', size: 64}, text: 'Sign up at the front desk.'},
+    {title: 'Join the club', icon: {name: 'lucide:users', size: 64, chip: {shape: 'ellipse', fill: 'accent2', color: 'light1'}}, text: 'Sign up at the front desk.'},
   ],
 };
 const bytes = await toPptx(deck, {catalogs: [gallery, galleryIconSets]});
@@ -71,7 +71,7 @@ assert.ok(calendar, 'the calendar shape is grouped with its glyph');
 assert.match(calendar, /name="OPF icon slides\.5\.shapes\.0\.icon glyph 0"[\s\S]*<a:schemeClr val="accent1"\/>/);
 assert.ok(groups.some(group => group.includes('name="OPF shape slides.5.shapes.1 icon group"')));
 checks += 3;
-// The slide's mark (FR-16): without a chip only its glyph; with the slide's `chip` on that preset in its fill.
+// The slide's mark (FR-16): without a chip only its glyph; with its icon's `chip` on that preset in its fill.
 assert.equal(named(slide(7), /name="OPF icon slides\.6\.icon [^"]*chip"/).length, 0, 'a chipless mark writes no chip');
 assert.ok(named(slide(7), /name="OPF icon slides\.6\.icon glyph 0"/).length === 1, 'the chipless mark\'s glyph');
 const markChips = named(slide(8), /name="OPF icon slides\.7\.icon [^"]*chip"/);
@@ -83,9 +83,9 @@ checks += 4;
 const imported = await fromPptx(bytes, {catalogs: [gallery]});
 const presentation = imported.presentation ?? imported;
 const [features, glyphs, accent, loan, order, open] = presentation.slides;
-assert.deepEqual(features.design.chip, deck.slides[0].design.chip);
-assert.deepEqual(features.items[1].chip, {fill: 'accent2', color: 'light1'});
-assert.deepEqual(glyphs.blocks[0].chip, {shape: 'none', size: 56});
+assert.deepEqual(features.design.icon, deck.slides[0].design.icon);
+assert.deepEqual(features.items[1].icon, deck.slides[0].items[1].icon);
+assert.deepEqual(glyphs.blocks[0].icon, {size: 56, chip: 'none'});
 assert.deepEqual(accent.design.listBullet, {character: '▪', color: 'accent2', size: 1.5});
 assert.deepEqual(loan.numbering, [{suffix: 'none', chip: {shape: 'ellipse'}}, 'none']);
 assert.deepEqual(order.numbering, {color: 'accent2'});
@@ -93,7 +93,7 @@ assert.deepEqual(open.shapes.map(shape => [shape.icon, shape.iconColor, shape.pa
 assert.doesNotMatch(JSON.stringify(presentation), /OPF (?:icon|number chip)/, 'no icon or number chip comes back as content');
 const [found, join] = presentation.slides.slice(6);
 assert.deepEqual([found.icon, found.chip], [{name: 'lucide:map-pin', color: 'accent2', size: 56}, undefined], 'the chipless mark comes back with its own color and size (A2), without a chip');
-assert.deepEqual([join.icon, join.chip], ['lucide:users', deck.slides[7].chip], 'the mark comes back with its chip');
+assert.deepEqual([join.icon, join.chip], [deck.slides[7].icon, undefined], 'the mark comes back with its chip');
 checks += 10;
 // #1626: a number chip's default fill on an accent ground (core groundChipColors) is the slide's text color as its scheme slot (tx1), the
 // digits the primary (accent1) or, where the primary does not read, the scheme's light (bg1 on that slide): never a literal. The import

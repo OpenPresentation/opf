@@ -239,7 +239,7 @@ _No named properties._
 | `surface` | no | `enum:card \| none` | The surface the body blocks are drawn on: 'card' draws each body block on a card in the scheme's card neutral with its border and a small corner radius, its content inset from the card's edges; 'none' draws them on th... |
 | `imageFit` | no | `enum:cover \| contain \| stretch \| auto` | Default fit of image blocks (and Slide.image) that set no fit of their own: 'cover' fills the frame and crops what overflows around the block's focus, 'contain' shows the whole picture in a frame of its own proportion... |
 | `listBullet` | no | `ref:ListBullet` | Marker style for items and bullets lists: a type, or an object that also sets the bullet's character, color and size. Effective value: the slide's design, then the slide's layout record's design, then the deck's desig... |
-| `chip` | no | `ref:IconChip` | The default icon chip of the slide or deck (shape, fill, glyph color, size) for every list entry, metric and group icon. Effective value, field by field: the slide's design, then the layout record's design, then the d... |
+| `icon` | no | `ref:DesignIcon` | The default look of every list entry, metric and group icon of the slide or deck: its color, size and chip (OPF 0.38). Effective value, field by field and the chip's fields one by one: the slide's design, then the lay... |
 | `listStyle` | no | `enum:stack \| rows` | How list entries are arranged. 'stack' draws each entry's text with its description under it, the entries close together, as before. 'rows' draws ruled rows: a hairline between two first-level entries (the scheme's bo... |
 | `mirror` | no | `boolean` | Draw the slide's template layout mirrored: each row's cells and the column sizes reversed, so a 'beside' layout puts its picture, chart or table at the end. Logical: a right-to-left deck mirrors on top. Binding and re... |
 | `tag` | no | `ref:TagStyle` | The look of the slide tag (the eyebrow over the title): fontSize, fontWeight, color, letterSpacing and caps, a run's keys in a run's units, the type keys of design.title and design.subtitle. Each field is resolved on... |
@@ -1069,8 +1069,7 @@ _No named properties._
 | `title` | no | `oneOf:string / array<ref:TextRun>` | Slide-level title content. A v2 layout renders this in its title heading area, or an implicit heading row when that area is absent. Use a string for plain text or TextRun[] for inline rich text (a colored word, bold,... |
 | `subtitle` | no | `oneOf:string / array<ref:TextRun>` | Slide-level subtitle or supporting line. A v2 layout renders this in its subtitle area when present, otherwise in the title heading group. Use a string for plain text or TextRun[] for inline rich text (a colored word,... |
 | `tag` | no | `oneOf:string / array<ref:TextRun>` | Small slide-level label or badge. A v2 layout renders this before the title in its title heading group; tag is not a separate layout area. Engines draw it as an eyebrow: 22 reference pixels, bold, in the primary color... |
-| `icon` | no | `ref:MarkIcon` | A mark at the top of the heading group, before the tag or title: an icon, an SVG, or the organization's logo ('var:organization.logo.icon'), or a MarkIcon object that also sets its color and size ({ name, color, size... |
-| `chip` | no | `ref:IconChip` | The chip of the slide's mark (`icon`). The mark has no chip by default; with a `shape`, a one-color mark draws on that chip, and the fields left out come from design.chip, field by field. The mark's own `icon.color` a... |
+| `icon` | no | `ref:MarkIcon` | A mark at the top of the heading group, before the tag or title: an icon, an SVG, or the organization's logo ('var:organization.logo.icon'), or a MarkIcon object that also sets its color, size and chip ({ name, color,... |
 | `text` | no | `oneOf:string / array<ref:TextRun>` | Full-slide text payload. Use a string for plain text or TextRun[] for inline rich text. TextRun items may be plain strings or formatted run objects. |
 | `items` | no | `array<ref:ListItem>` | Full-slide structured list payload. Presence of this field infers type 'list'. Entries are strings, TextRun[] or objects with `text`, optional `description` (supporting detail under the entry), `level` and `start`. Us... |
 | `bullets` | no | `array<ref:BulletItem>` | Full-slide prose bullet payload: short talking points, each standing alone. Presence of this field infers type 'text', so it may sit beside `text` in one payload. Entries are strings, TextRun[] or objects with `text`,... |
@@ -1158,7 +1157,7 @@ _No named properties._
 
 - Type: `anyOf:schema / schema / schema / schema`
 - Required fields: none
-- Purpose: Blocks with icon chips only (chip): the block holds `items`, `bullets`, a `metric` or `blocks` (a group).
+- Purpose: An icon with no name (the look of the icons inside the block) belongs to a block with icons: the block holds `items`, `bullets`, a `metric` or `blocks` (a group).
 - Conditional requirement: `items` or `bullets` or `metric` or `blocks`
 
 _No named properties._
@@ -1180,7 +1179,7 @@ _No named properties._
 
 ### ContentPayload
 
-- Type: `allOf:schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema`
+- Type: `allOf:schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema + schema`
 - Required fields: none
 - Purpose: A content leaf or recursively composed group. A group contains blocks and optional composition; it cannot mix blocks with leaf payload fields. Groups may nest up to 32 levels.
 
@@ -1246,8 +1245,7 @@ _No named properties._
 | `lineSpacing` | no | `ref:LineSpacing` | Blocks with 'text' (a text block or a shape block's text). Distance from one baseline to the next as a multiple of the size; without it the engine's pitch applies (1.22 for body text). A list keeps its own. |
 | `paragraphSpacing` | no | `ref:ParagraphSpacing` | Blocks with 'text'. Extra space before each paragraph after the first, as a multiple of the size; without it none. |
 | `surface` | no | `ref:Surface` | The surface this block or group is drawn on, in its cell and behind its content, which is inset by the surface's padding: 'card', 'emphasis', 'none' or a SurfaceStyle. It replaces the design's surface (design.surface)... |
-| `icon` | no | `ref:ShapeIcon` | On a group: an icon drawn on a chip at the top of the group, before its heading, as a card of features or topics draws one. Where the slide is tight the chips are drawn smaller, down to the floor chip, at a cost of at... |
-| `chip` | no | `ref:IconChip` | How the icon chips inside this list, metric or group are drawn (shape, fill, glyph color, size): on a list the default for its entries' chips, on a group for its own chip and the chips inside it. Only beside `items`,... |
+| `icon` | no | `ref:Icon` | On a group: an icon drawn on a chip at the top of the group, before its heading, as a card of features or topics draws one; its look (color, size, chip) is also the default of the icons inside the group. On a list or... |
 | `rule` | no | `ref:BlockRule` | A rule in the gap before ('above') or after ('below') this block or group, as wide as the block's cell: a separator between stacked blocks, such as notes or sections. On a block in a row it spans that block's column o... |
 
 
@@ -1296,8 +1294,7 @@ _No named properties._
 | `delta` | no | `oneOf:string / number` | Metric change value. |
 | `trend` | no | `enum:up \| down \| flat` | Metric trend direction. The preview and the PowerPoint export draw it as an arrow that always points the way the trend does (up, down or flat), before the delta on its line (or before the label without a delta), and c... |
 | `sentiment` | no | `enum:positive \| negative \| neutral` | Whether the change is good news. Positive draws the trend arrow and the trend and delta text in green, negative in red and neutral in the neutral text color, each kept at 4.5:1 contrast or more against the slide backg... |
-| `icon` | no | `ref:IconReference` | An icon drawn on a chip above the metric: "<set>:<name>" ("lucide:users"), a name from the deck's icons, or an SVG source. Where the slide is tight the chip is drawn smaller, down to the floor chip, which may cost the... |
-| `chip` | no | `ref:IconChip` | How this metric's icon chip is drawn (shape, fill, glyph color, size); each field left out comes from the metric's block, the groups around it and design.chip, else the default. Needs `icon`. |
+| `icon` | no | `ref:NamedIcon` | An icon drawn on a chip above the metric: "<set>:<name>" ("lucide:users"), a name from the deck's icons, or an SVG source, or { name, color, size, chip }; each field of its look left out comes from the metric's block,... |
 | `format` | no | `ref:NumberFormat` | How a number 'value' is written, the same pattern language as a number variable, a dataset column and a table cell ('0.0%', '$#,##0.0M'). A string 'value' is drawn as written. Absent: a metric linked to data uses its... |
 | `data` | no | `ref:MetricData` | Computes the value and, optionally, the change from a dataset of this deck. While it resolves, engines draw the computed numbers; 'value' and 'delta' are then the last computed numbers, kept for readers that do not co... |
 | `better` | no | `enum:up \| down` | Which direction of change is good news. Without 'sentiment', an up trend is positive and a down trend negative when 'better' is "up" (the default), and the reverse when it is "down"; a flat trend is neutral. An explic... |
@@ -2252,14 +2249,47 @@ _No named properties._
 ### IconStyle
 
 - Type: `object`
-- Required fields: `name`
-- Purpose: The object form of an icon (OPF 0.38): which icon and how it is drawn. The string form "lucide:truck" is short for { "name": "lucide:truck" }.
+- Required fields: none
+- Purpose: The object form of an icon (OPF 0.38): which icon and how it is drawn, its color, size and chip. The string form "lucide:truck" is short for { "name": "lucide:truck" }. Each field of the look is found on its own, nearest first: the icon's own, then the `icon` of its list or block and of the groups around it, then design.icon (slide, layout record, deck, theme), then the default. At one level the icon's `color` wins over its chip's `color`.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `name` | yes | `ref:IconReference` | Which icon: "<set>:<name>", a name from the deck's icons, or an SVG source. |
+| `name` | no | `ref:IconReference` | Which icon: "<set>:<name>", a name from the deck's icons, or an SVG source. |
 | `color` | no | `ref:ColorRef` | The glyph's color, drawn as written. A multicolor icon keeps its own colors. |
-| `size` | no | `number` | How large the icon is drawn, in reference pixels at a 720-pixel short edge: the side of its chip, or the glyph's height where it has no chip. |
+| `size` | no | `number` | How large the icon is drawn, in reference pixels at a 720-pixel short edge: the side of its chip, or the glyph alone where it has no chip. Default: 1.75 times the size of the text it accompanies, or a line of that tex... |
+| `chip` | no | `ref:IconChip` | The filled shape behind the glyph: "none" (the glyph alone) or { shape, fill, color }, each field found as the icon's look is (a nearer chip draws one again under a farther "none" only by setting `shape`). Its `color`... |
+
+
+### Icon
+
+- Type: `anyOf:ref:IconReference / ref:IconStyle`
+- Required fields: none
+- Purpose: An icon on a group, or the look of the icons inside a list, a metric block or a group (OPF 0.38): an IconReference, or an IconStyle. With no `name` it draws nothing itself: it sets the color, size and chip of the icons under it, field by field below their own.
+
+_No named properties._
+
+
+### NamedIcon
+
+- Type: `anyOf:ref:IconReference / ref:IconStyle`
+- Required fields: none
+- Purpose: The icon of a list entry or a metric (OPF 0.38): an IconReference, or an IconStyle with its `name`.
+- Conditional requirement: `name`
+
+_No named properties._
+
+
+### DesignIcon
+
+- Type: `object`
+- Required fields: none
+- Purpose: design.icon (OPF 0.38): the default color, size and chip of the icons of list entries, metrics and groups, an IconStyle without a name. Put a glyph color meant for a chip in `chip.color`: `color` here reaches every icon, the ones drawn without a chip too.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `color` | no | `ref:color` |  |
+| `size` | no | `ref:size` |  |
+| `chip` | no | `ref:chip` |  |
 
 
 ### ShapeIcon
@@ -2285,7 +2315,7 @@ _No named properties._
 
 - Type: `anyOf:ref:MarkReference / object`
 - Required fields: none
-- Purpose: A slide's mark (OPF 0.38): a MarkReference, or { name, color, size }. `color` is the glyph's color (default: the primary where it reads 3:1 on the slide, else the text color); `size` its height in reference pixels, 48 by default, or the side of its chip where the slide's `chip` draws one. Neither is taken from design.chip unless the mark is drawn on a chip.
+- Purpose: A slide's mark (OPF 0.38): a MarkReference, or { name, color, size, chip }. `color` is the glyph's color (default: the primary where it reads 3:1 on the slide, else the text color); `size` its height in reference pixels, 48 by default, or the side of its chip. The mark has no chip unless its `chip` sets a `shape`; then a one-color mark draws on that chip and the fields its look leaves out come from design.icon, field by field. Without a chip nothing comes from design.icon. A multicolor mark d...
 - Conditional requirement: `name`
 
 _No named properties._
@@ -2295,7 +2325,7 @@ _No named properties._
 
 - Type: `oneOf:const:"none" / ref:IconChipStyle`
 - Required fields: none
-- Purpose: How an icon's chip is drawn: shape, fill, glyph color and size, or 'none' (the glyph alone). It goes beside `icon` on a list entry or metric, on a list or group for the icons inside, beside a slide's `icon` (its mark), and in design.chip; each field comes from the nearest `chip` on content, then design.chip (itself field by field). 'none' is short for { shape: 'none' }: a nearer chip draws one again only by setting `shape`. A shape's icon has no chip (its `icon.color` colors it).
+- Purpose: How an icon's chip is drawn: shape, fill and glyph color, or 'none' (the glyph alone). It is an icon's `chip` (icon.chip on a list entry, a metric, a list, a group, a slide's mark, and design.icon.chip); each field comes from the nearest icon's chip, then design.icon.chip (itself field by field). 'none' is short for { shape: 'none' }: a nearer chip draws one again only by setting `shape`. Its size is the icon's `size`. A shape's icon has no chip (its `icon.color` colors it).
 
 _No named properties._
 
@@ -2304,14 +2334,13 @@ _No named properties._
 
 - Type: `object`
 - Required fields: none
-- Purpose: The object form of an IconChip: shape, fill, glyph color and size, each optional.
+- Purpose: The object form of an IconChip: shape, fill and glyph color, each optional.
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `shape` | no | `anyOf:ref:ShapePreset / const:"none"` | The chip's preset geometry, drawn in a square of `size`: roundRect, rect, hexagon or any other preset. Default ellipse. 'none' draws no chip: the glyph alone fills the square, so it reads larger than on a chip of the... |
+| `shape` | no | `anyOf:ref:ShapePreset / const:"none"` | The chip's preset geometry, drawn in a square of the icon's `size`: roundRect, rect, hexagon or any other preset. Default ellipse. 'none' draws no chip: the glyph alone fills the square, so it reads larger than on a c... |
 | `fill` | no | `ref:ColorRef` | The chip's fill, a solid color only. Default: a light tint of the primary on a light slide; the primary on the emphasis surface; on a dark slide and on an icon card the primary where it reads 3:1 against that ground (... |
 | `color` | no | `ref:ColorRef` | The glyph's color. Default: the primary where it reads 3:1 against the chip's fill (against the slide behind it when `shape` is 'none'; 4.5:1 on a solid chip measured against its ground), else the scheme color that re... |
-| `size` | no | `number` | The chip's side in reference pixels at a 720-pixel short edge. Default: 1.75 times the size of the text it accompanies, or a line of that text where the slide has less room. Text beside or under the chip moves to make... |
 
 
 ### ListBullet

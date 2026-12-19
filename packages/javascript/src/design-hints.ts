@@ -171,20 +171,20 @@ export interface ListBulletStyle { type: ListBulletType; character?: string; col
 export const LIST_BULLET_SIZE = { min: .25, max: 4 } as const;
 const bulletCharacter = (value: unknown): value is string => typeof value === 'string' && [...value].length === 1 && /\S/u.test(value);
 /**
- * FR-12: design.chip, the default icon chip, field by field (the one cascade of the design keys, 2026-12-16): the levels that write one,
- * the nearest first: the slide's design, the slide's layout record's design, the deck's design, then the theme's; each with the path it
- * was read at. A value that is neither 'none' nor an object is skipped. composeSlide's chipAt merges them field by field (mergeIconChips)
- * under a list's, a group's, an entry's or a metric's own `chip`.
+ * FR-12, OPF 0.38: design.icon, the default look of the icons (color, size, chip), field by field (the one cascade of the design keys,
+ * 2026-12-16): the levels that write one, the nearest first: the slide's design, the slide's layout record's design, the deck's design,
+ * then the theme's; each with the path it was read at. A value that is not an object is skipped. composeSlide's chipAt merges them field by
+ * field (mergeIconChips) under the `icon` of an entry or a metric and of the lists and groups around it.
  */
-export function designChipLevels(options: { slide?: unknown; layout?: unknown; presentation?: unknown; theme?: unknown; slideIndex?: number }): [unknown, string][] {
+export function designIconLevels(options: { slide?: unknown; layout?: unknown; presentation?: unknown; theme?: unknown; slideIndex?: number }): [unknown, string][] {
   const index = options.slideIndex ?? 0, slideDesign = object(object(options.slide).design);
   const levels: [unknown, string][] = [
-    [slideDesign.chip, `slides.${index}.design.chip`],
-    [object(object(options.layout).design).chip, `slides.${index}.layout`],
-    [object(object(options.presentation).design).chip, 'design.chip'],
-    [object(object(options.theme).design).chip, slideDesign.theme !== undefined ? `slides.${index}.design.theme` : 'design.theme'],
+    [slideDesign.icon, `slides.${index}.design.icon`],
+    [object(object(options.layout).design).icon, `slides.${index}.layout`],
+    [object(object(options.presentation).design).icon, 'design.icon'],
+    [object(object(options.theme).design).icon, slideDesign.theme !== undefined ? `slides.${index}.design.theme` : 'design.theme'],
   ];
-  return levels.filter(([value]) => value === 'none' || (value !== null && typeof value === 'object' && !Array.isArray(value)));
+  return levels.filter(([value]) => value !== null && typeof value === 'object' && !Array.isArray(value));
 }
 /** FR-12: whether a value is a design.listBullet the schema accepts (a type, or the object form with valid fields). */
 export function isListBullet(value: unknown): value is ListBulletType | ListBulletObject {

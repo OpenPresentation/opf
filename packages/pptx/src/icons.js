@@ -63,10 +63,10 @@ const CAPS = {round: 'rnd', square: 'sq', butt: 'flat'};
 export async function addIcons(slide, icons, context, tags, addPicture) {
   if (!icons?.length) return;
   for (const icon of icons) {
-    // FR-12: the record also carries what the import gives back beside the reference: the `chip` values of the icon's levels (`chips`, by the
-    // path of the entry, metric, list, group or slide that writes one) and the `icon` itself where it is written as an object (OPF 0.38:
-    // { name, color, ... }; `reference` is its name).
-    const record = {v: 1, path: icon.path, owner: icon.owner, reference: icon.reference, ...(icon.chips ? {chips: icon.chips} : {}), ...(isObject(icon.written) ? {icon: icon.written} : {}), ...(icon.shapePadding !== undefined ? {shapePadding: icon.shapePadding} : {})};
+    // FR-12, OPF 0.38: the record also carries what the import gives back beside the reference: the looks of the icon's levels (`looks`:
+    // the `icon` objects of the lists and groups around it and the slide's design.icon, by the path of the node that writes one) and the
+    // `icon` itself where it is written as an object ({ name, color, size, chip }; `reference` is its name).
+    const record = {v: 1, path: icon.path, owner: icon.owner, reference: icon.reference, ...(icon.looks ? {looks: icon.looks} : {}), ...(isObject(icon.written) ? {icon: icon.written} : {}), ...(icon.shapePadding !== undefined ? {shapePadding: icon.shapePadding} : {})};
     const box = {x: icon.box.x / 96, y: icon.box.y / 96, w: icon.box.width / 96, h: icon.box.height / 96};
     if (icon.picture) {
       const name = iconShapeName(icon.path, 'picture');
@@ -115,9 +115,9 @@ export function importIconShapes(shapes, relationships, entries) {
           const record = decodeTextTag(tag.val);
           if (record?.v !== 1 || typeof record.path !== 'string' || typeof record.reference !== 'string' || !/\.icon$/.test(record.path)) continue;
           consumed.add(shape);
-          const chips = record.chips && typeof record.chips === 'object' && !Array.isArray(record.chips) ? record.chips : undefined;
+          const looks = isObject(record.looks) ? record.looks : undefined;
           const written = isObject(record.icon) && record.icon.name === record.reference ? record.icon : undefined;
-          references.set(record.path, chips || written || record.shapePadding !== undefined ? {reference: record.reference, ...(chips ? {chips} : {}), ...(written ? {icon: written} : {}), ...(record.shapePadding !== undefined ? {shapePadding: record.shapePadding} : {})} : record.reference);
+          references.set(record.path, looks || written || record.shapePadding !== undefined ? {reference: record.reference, ...(looks ? {looks} : {}), ...(written ? {icon: written} : {}), ...(record.shapePadding !== undefined ? {shapePadding: record.shapePadding} : {})} : record.reference);
         }
       } catch { /* an unreadable tag leaves the shape as ordinary content */ }
     }
@@ -135,18 +135,18 @@ export function restoreIcons(document, references) {
   for (const [path, value] of references) {
     // OPF 0.38: the icon as written, its object form ({ name, color, ... }) where the export recorded one, else its name.
     const reference = typeof value === 'string' ? value : value.icon ? structuredClone(value.icon) : value.reference;
-    // FR-12: each level's `chip` back on its entry, metric, list or group, and the slide's design.chip on its design, where that still is an
-    // object without one.
+    // FR-12, OPF 0.38: each level's look (an `icon` object) back on its list or group, and the slide's design.icon on its design, where that
+    // still is an object without an icon.
     if (typeof value === 'object') {
-      for (const [at, chip] of Object.entries(value.chips ?? {})) {
-        if (!isChipValue(chip)) continue;
+      for (const [at, look] of Object.entries(value.looks ?? {})) {
+        if (!isObject(look)) continue;
         const parts = at.split('.');
         let node = nodeAt(parts);
         if (node === undefined && parts.at(-1) === 'design') {
           const slide = nodeAt(parts.slice(0, -1));
           if (slide && typeof slide === 'object' && !Array.isArray(slide)) node = slide.design = {};
         }
-        if (node && typeof node === 'object' && !Array.isArray(node) && node.chip === undefined) node.chip = structuredClone(chip);
+        if (node && typeof node === 'object' && !Array.isArray(node) && node.icon === undefined) node.icon = structuredClone(look);
       }
       const owner = nodeAt(path.split('.').slice(0, -1));
       // A shape's padding as written: the insets read back hold the room core made for its glyph.
@@ -164,8 +164,8 @@ export function restoreIcons(document, references) {
       if (node === undefined) break;
     }
     if (node === undefined || parent === undefined) continue;
-    if (typeof node === 'string' && keys.at(-2) === 'items') parent[key] = {text: node, icon: reference, ...(typeof value === 'object' && value.chips?.[keys.join('.')] ? {chip: structuredClone(value.chips[keys.join('.')])} : {})};
-    else if ((typeof node === 'string' || typeof node === 'number') && keys.at(-1) === 'metric') parent[key] = {value: node, icon: reference, ...(typeof value === 'object' && value.chips?.[keys.join('.')] ? {chip: structuredClone(value.chips[keys.join('.')])} : {})};
+    if (typeof node === 'string' && keys.at(-2) === 'items') parent[key] = {text: node, icon: reference};
+    else if ((typeof node === 'string' || typeof node === 'number') && keys.at(-1) === 'metric') parent[key] = {value: node, icon: reference};
     else if (node && typeof node === 'object' && !Array.isArray(node)) node.icon = reference;
   }
   return document;
@@ -174,30 +174,24 @@ export function restoreIcons(document, references) {
 /** A plain object (not an array, not null). */
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 
-/** FR-12: a `chip` value: an object of its fields, or "none". */
-const isChipValue = value => value === 'none' || (value !== null && typeof value === 'object' && !Array.isArray(value));
-
 /**
- * FR-12: the `chip` values along an icon's path in the authored slide (the slide's design.chip at `slides.N.design`, the slide's own
- * `chip` for its mark at `slides.N`, then its entry or
- * metric, its list or block and the groups around it), by the path of the level that writes one (`slides.N…`), for the icon's tag;
- * undefined when none does. The deck's and the theme's design.chip travel with the deck's design.
+ * FR-12, OPF 0.38: the looks along an icon's path in the authored slide (the slide's design.icon at `slides.N.design`, then the `icon`
+ * objects of the lists, blocks and groups around the icon; the icon's own is `written`), by the path of the node that writes one
+ * (`slides.N…`), for the icon's tag; undefined when none does. The deck's and the theme's design.icon travel with the deck's design.
  */
 export function iconChipLevels(slide, slideIndex, iconPath) {
   const prefix = `slides.${slideIndex}`;
   if (!iconPath.startsWith(`${prefix}.`) && iconPath !== prefix) return undefined;
-  const chips = {}, steps = iconPath.slice(prefix.length + 1).split('.').slice(0, -1);
+  const looks = {}, steps = iconPath.slice(prefix.length + 1).split('.').slice(0, -2);
   let node = slide, at = prefix;
-  if (isChipValue(slide?.design?.chip)) chips[`${prefix}.design`] = structuredClone(slide.design.chip);
-  // FR-12 with FR-16: the slide's own `chip`, the chip of its mark (`slides.N.icon`).
-  if (iconPath === `${prefix}.icon` && isChipValue(slide?.chip)) chips[prefix] = structuredClone(slide.chip);
+  if (isObject(slide?.design?.icon)) looks[`${prefix}.design`] = structuredClone(slide.design.icon);
   for (const step of steps) {
     node = Array.isArray(node) ? node[Number(step)] : node?.[step];
     at = `${at}.${step}`;
     if (!node || typeof node !== 'object') break;
-    if (!Array.isArray(node) && isChipValue(node.chip)) chips[at] = structuredClone(node.chip);
+    if (!Array.isArray(node) && isObject(node.icon)) looks[at] = structuredClone(node.icon);
   }
-  return Object.keys(chips).length ? chips : undefined;
+  return Object.keys(looks).length ? looks : undefined;
 }
 
 /** OPF 0.38: the `icon` at `iconPath` in the authored slide where it is written as an object ({ name, color, ... }), else undefined. */

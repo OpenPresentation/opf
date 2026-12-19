@@ -3258,9 +3258,9 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     slide.addImage({...resolved, objectName: name, ...area, altText: ''});
     return true;
   };
-  // FR-12: an icon's tag carries the chips of its levels as authored (iconChipLevels) for the import, and the icon as written (OPF 0.38: its
-  // object form { name, color, ... }, writtenIcon).
-  const withChips = icon => { const chips = iconChipLevels(authoredSlide, slideIndex, icon.path), written = writtenIcon(authoredSlide, slideIndex, icon.path); return chips || written ? {...icon, ...(chips ? {chips} : {}), ...(written ? {written} : {})} : icon; };
+  // FR-12: an icon's tag carries the looks of its levels as authored (iconChipLevels) for the import, and the icon as written (OPF 0.38: its
+  // object form { name, color, size, chip }, writtenIcon).
+  const withChips = icon => { const looks = iconChipLevels(authoredSlide, slideIndex, icon.path), written = writtenIcon(authoredSlide, slideIndex, icon.path); return looks || written ? {...icon, ...(looks ? {looks} : {}), ...(written ? {written} : {})} : icon; };
   // SH-04: the back layer of the overlay, after the background, watermark and logo and before every content shape, as the preview draws it.
   await addOverlayShapes(slide, geometry, slideIndex, slideContext, context, 'back', iconPicture);
   const emphasisContext = geometry.emphasis ? emphasisExportContext(slideContext, emphasisSurface(slideContext.colorScheme, slideContext.roles)) : undefined;

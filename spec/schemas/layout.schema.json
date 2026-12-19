@@ -482,9 +482,9 @@
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/ListBullet",
           "description": "Marker style of lists, a type or the object form of opf.schema.json's ListBullet (character, color, size): 'character' draws the glyph, 'image' draws the deck's icon logo as a picture bullet, 'none' draws no marker and no hanging indent (label-and-description lists)."
         },
-        "chip": {
-          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/IconChip",
-          "description": "As design.chip of a deck: the default icon chip of the slides using this layout, field by field below the slide's design.chip and above the deck's and the theme's."
+        "icon": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/DesignIcon",
+          "description": "As design.icon of a deck: the default color, size and chip of the icons of the slides using this layout, field by field below the slide's design.icon and above the deck's and the theme's."
         },
         "listStyle": {
           "type": "string",
