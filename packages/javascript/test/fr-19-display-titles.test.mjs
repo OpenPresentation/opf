@@ -1,5 +1,5 @@
 // FR-19 (decks study F3, E2): a heading keeps the size the author requested. A run `fontSize` on the title, subtitle or tag, and the
-// title's design.title.fontSize (OPF 0.38: `auto` or points; design.opener.title.fontSize on an opener, design.subtitle.fontSize), is honored: the heading box grows to hold it on as many lines as its words
+// title's design.title.fontSize (OPF 0.38: `auto` or points; design.titleSlide.title.fontSize on a title slide, design.subtitle.fontSize), is honored: the heading box grows to hold it on as many lines as its words
 // take, the body composes in the rest, and the fit sets it smaller only when the slide cannot hold it (opf/text-shrunk names both sizes).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -84,21 +84,21 @@ test('design.title.fontSize: a number requests that many points of every title t
   assert.ok(near(long.text.fontSize, 40 * 4 / 3));
 });
 
-test('design.opener.title.fontSize: applies on an opener (a layout record with opener: true, such as a cover or a statement); a slide with a body keeps auto', () => {
+test('design.titleSlide.title.fontSize: applies on a title slide (a layout record with titleSlide: true, such as a cover or a statement); a slide with a body keeps auto', () => {
   const words = 'A longer cover title that takes three lines at display size easily';
-  const cover = title(composeSlide({ title: words, design: { opener: { title: { fontSize: 56.25 } } } }, { layout: gallery.layouts.cover }));
+  const cover = title(composeSlide({ title: words, design: { titleSlide: { title: { fontSize: 56.25 } } } }, { layout: gallery.layouts.cover }));
   assert.ok(near(cover.text.fontSize, HEADING_DISPLAY_SIZES.title));
   assert.ok(lines(cover) >= 3);
-  assert.deepEqual(cover.requestedSize, { size: HEADING_DISPLAY_SIZES.title * 0.75, drawn: HEADING_DISPLAY_SIZES.title * 0.75, path: 'slides.0.design.opener.title.fontSize' });
+  assert.deepEqual(cover.requestedSize, { size: HEADING_DISPLAY_SIZES.title * 0.75, drawn: HEADING_DISPLAY_SIZES.title * 0.75, path: 'slides.0.design.titleSlide.title.fontSize' });
   // auto grows the cover title only while it keeps its lines (LH-129): smaller than display here.
   const automatic = title(composeSlide({ title: words }, { layout: gallery.layouts.cover }));
   assert.ok(automatic.text.fontSize < HEADING_DISPLAY_SIZES.title);
   assert.equal(automatic.requestedSize, undefined);
   // A statement title with no body is its slide's message.
-  const statement = title(composeSlide({ title: 'Trust is earned in small steps', design: { opener: { title: { fontSize: 56.25 } } } }, { layout: gallery.layouts.statement }));
+  const statement = title(composeSlide({ title: 'Trust is earned in small steps', design: { titleSlide: { title: { fontSize: 56.25 } } } }, { layout: gallery.layouts.statement }));
   assert.ok(near(statement.text.fontSize, HEADING_DISPLAY_SIZES.title));
   // A content slide draws as with auto.
-  const content = composeSlide({ title: 'Revenue grew in every region', blocks: [list], design: { opener: { title: { fontSize: 56.25 } } } });
+  const content = composeSlide({ title: 'Revenue grew in every region', blocks: [list], design: { titleSlide: { title: { fontSize: 56.25 } } } });
   const plain = composeSlide({ title: 'Revenue grew in every region', blocks: [list] });
   assert.equal(title(content).requestedSize, undefined);
   assert.deepEqual(title(content).box, title(plain).box);
@@ -138,12 +138,12 @@ test('design.title.fontSize resolves per field; a value the schema refuses is sk
   assert.deepEqual([...TITLE_SIZES], ['auto']);
   assert.equal(TITLE_SIZE_MAX, 4000);
   for (const bad of [0, -12, 5000, 'big', 'display', Number.NaN]) assert.equal(resolveDesignHints({ slide: { design: { title: { fontSize: bad } } } }).title, undefined, String(bad));
-  const hints = resolveDesignHints({ slide: { design: { title: { fontSize: 'auto' } } }, presentation: { design: { title: { fontSize: 60 } } }, theme: { design: { opener: { title: { fontSize: 56.25 } } } }, slideIndex: 2 });
+  const hints = resolveDesignHints({ slide: { design: { title: { fontSize: 'auto' } } }, presentation: { design: { title: { fontSize: 60 } } }, theme: { design: { titleSlide: { title: { fontSize: 56.25 } } } }, slideIndex: 2 });
   assert.equal(hints.title.fontSize, 'auto');
   assert.equal(hints.paths['title.fontSize'], 'slides.2.design.title.fontSize');
-  // design.opener applies only to an opener.
-  assert.equal(resolveDesignHints({ theme: { design: { opener: { title: { fontSize: 56.25 } } } } }).title, undefined);
-  assert.equal(resolveDesignHints({ theme: { design: { opener: { title: { fontSize: 56.25 } } } }, opener: true }).sources['title.fontSize'], 'theme');
+  // design.titleSlide applies only to a title slide.
+  assert.equal(resolveDesignHints({ theme: { design: { titleSlide: { title: { fontSize: 56.25 } } } } }).title, undefined);
+  assert.equal(resolveDesignHints({ theme: { design: { titleSlide: { title: { fontSize: 56.25 } } } }, titleSlide: true }).sources['title.fontSize'], 'theme');
   // The schema: auto and positive points up to PowerPoint's 4000.
   for (const value of ['auto', 12, 4000]) assert.equal(validate(deck([{ title: 'T', design: { title: { fontSize: value } } }])).schemaValid, true, String(value));
   for (const value of ['large', 'display', 0, -1, 4001]) assert.equal(validate(deck([{ title: 'T', design: { title: { fontSize: value } } }])).schemaValid, false, String(value));
@@ -151,36 +151,36 @@ test('design.title.fontSize resolves per field; a value the schema refuses is sk
   for (const [value, valid] of [[4000, true], [4001, false]]) assert.equal(validate(deck([{ title: [{ text: 'T', fontSize: value }] }])).schemaValid, valid, `run ${value}`);
 });
 
-test('Markdown and YAML keep design.title, design.opener and a sized title run', async () => {
+test('Markdown and YAML keep design.title, design.titleSlide and a sized title run', async () => {
   const { fromMarkdown, toMarkdown } = await import('../dist/markdown.js');
   const { fromYaml, toYaml } = await import('../dist/yaml.js');
   const source = deck([
     { layout: 'cover', title: [{ text: 'Annual\nReview', fontSize: 96 }], subtitle: 'What we shipped' },
     { title: 'Revenue grew in every region', design: { title: { fontSize: 40 } }, items: ['North', 'South'] },
-    { layout: 'statement', title: 'Trust is earned in small steps', design: { opener: { title: { fontSize: 56.25 } } } },
-  ], { design: { opener: { title: { fontSize: 56.25 } } } });
+    { layout: 'statement', title: 'Trust is earned in small steps', design: { titleSlide: { title: { fontSize: 56.25 } } } },
+  ], { design: { titleSlide: { title: { fontSize: 56.25 } } } });
   const markdown = fromMarkdown(toMarkdown(source).markdown).presentation;
   const yaml = fromYaml(toYaml(source).yaml).presentation;
   for (const [label, back] of [['markdown', markdown], ['yaml', yaml]]) {
-    assert.deepEqual(back.design.opener.title, { fontSize: 56.25 }, label);
+    assert.deepEqual(back.design.titleSlide.title, { fontSize: 56.25 }, label);
     assert.deepEqual(back.slides[0].title, [{ text: 'Annual\nReview', fontSize: 96 }], label);
     assert.deepEqual(back.slides[1].design.title, { fontSize: 40 }, label);
-    assert.deepEqual(back.slides[2].design.opener.title, { fontSize: 56.25 }, label);
+    assert.deepEqual(back.slides[2].design.titleSlide.title, { fontSize: 56.25 }, label);
     // The heading draws the same after the round trip.
     assert.deepEqual(title(composeSlide(back.slides[0], { layout: gallery.layouts.cover })).requestedSize, title(composeSlide(source.slides[0], { layout: gallery.layouts.cover })).requestedSize, label);
   }
 });
 
-test('opf/opener-style-ignored: design.opener on a slide that is no opener is reported at the slide key only', () => {
+test('opf/title-slide-style-ignored: design.titleSlide on a slide that is no title slide is reported at the slide key only', () => {
   const body = { title: 'Revenue grew in every region', items: ['North', 'South'] };
-  const [finding, ...rest] = findings(deck([{ ...body, design: { opener: { title: { fontSize: 56.25 } } } }]), 'opf/opener-style-ignored');
+  const [finding, ...rest] = findings(deck([{ ...body, design: { titleSlide: { title: { fontSize: 56.25 } } } }]), 'opf/title-slide-style-ignored');
   assert.equal(rest.length, 0);
-  assert.equal(finding.path, '/slides/0/design/opener');
+  assert.equal(finding.path, '/slides/0/design/titleSlide');
   assert.equal(finding.severity, 'info');
-  // On an opener (a cover, a statement), and from the deck, a theme or a layout record, nothing is reported.
-  assert.deepEqual(findings(deck([{ layout: 'cover', title: 'Annual Review', design: { opener: { title: { fontSize: 56.25 } } } }]), 'opf/opener-style-ignored'), []);
-  assert.deepEqual(findings(deck([{ layout: 'statement', title: 'Trust is earned in small steps', design: { opener: { title: { fontSize: 56.25 } } } }]), 'opf/opener-style-ignored'), []);
-  assert.deepEqual(findings(deck([body, { layout: 'cover', title: 'Annual Review' }], { design: { opener: { title: { fontSize: 56.25 } } } }), 'opf/opener-style-ignored'), []);
+  // On a title slide (a cover, a statement), and from the deck, a theme or a layout record, nothing is reported.
+  assert.deepEqual(findings(deck([{ layout: 'cover', title: 'Annual Review', design: { titleSlide: { title: { fontSize: 56.25 } } } }]), 'opf/title-slide-style-ignored'), []);
+  assert.deepEqual(findings(deck([{ layout: 'statement', title: 'Trust is earned in small steps', design: { titleSlide: { title: { fontSize: 56.25 } } } }]), 'opf/title-slide-style-ignored'), []);
+  assert.deepEqual(findings(deck([body, { layout: 'cover', title: 'Annual Review' }], { design: { titleSlide: { title: { fontSize: 56.25 } } } }), 'opf/title-slide-style-ignored'), []);
   // A number of points on the same slide is honored and not reported.
-  assert.deepEqual(findings(deck([{ ...body, design: { title: { fontSize: 44 } } }]), 'opf/opener-style-ignored'), []);
+  assert.deepEqual(findings(deck([{ ...body, design: { title: { fontSize: 44 } } }]), 'opf/title-slide-style-ignored'), []);
 });

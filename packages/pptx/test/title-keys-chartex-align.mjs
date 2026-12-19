@@ -9,13 +9,13 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gallery} from '@openpresentation/gallery';
 import {fix, validate} from '@openpresentation/opf';
-import {isOpenerLayout, resolveDesignHints} from '@openpresentation/opf/composition';
+import {isTitleSlideLayout, resolveDesignHints} from '@openpresentation/opf/composition';
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/chartex-fallback-main.json', import.meta.url), 'utf8'));
 const sealed = fixture.decks['world-category'];
 assert.deepEqual(sealed.design, {fontScheme: 'calibri', contentAlignment: 'center'}, 'the sealed deck is in its 0.37 form');
 
-// The gallery records that set align: statement, closing, the other openers and the beside layouts say start, metrics says center.
+// The gallery records that set align: statement, closing, the other title slides and the beside layouts say start, metrics says center.
 const aligned = Object.keys(gallery.layouts).filter(id => gallery.layouts[id].design?.align !== undefined);
 for (const id of ['statement', 'closing', 'cover', 'section']) assert.equal(gallery.layouts[id].design.align, 'start', id);
 const starts = aligned.filter(id => gallery.layouts[id].design.align !== 'center');
@@ -25,13 +25,13 @@ assert.ok(starts.length >= 8 && starts.length < aligned.length, aligned.join(', 
 const deck = design => ({...structuredClone(sealed), design, slides: [...structuredClone(sealed.slides), ...aligned.map((id, index) => ({id: `s${index}`, layout: id, title: '見出し', text: '本文'}))]});
 const drawn = document => document.slides.map((slide, index) => {
   const record = typeof slide.layout === 'string' ? gallery.layouts[slide.layout] : undefined;
-  return resolveDesignHints({slide, layout: record, presentation: document, slideIndex: index, opener: isOpenerLayout(record)}).align;
+  return resolveDesignHints({slide, layout: record, presentation: document, slideIndex: index, titleSlide: isTitleSlideLayout(record)}).align;
 });
 const options = {catalogs: [gallery], maxRounds: 3};
 const keeps = result => result.applied.filter(entry => entry.fix === 'keep-design-keys');
 const startPaths = starts.map(id => `/slides/${1 + aligned.indexOf(id)}/design/align`);
 
-// Before any fix the 0.38 engine reads no contentAlignment: the records win (the openers and beside layouts draw start) and the chart
+// Before any fix the 0.38 engine reads no contentAlignment: the records win (the title slides and beside layouts draw start) and the chart
 // slide takes the engine default.
 const old = deck(structuredClone(sealed.design));
 assert.deepEqual(drawn(old), [undefined, ...aligned.map(id => gallery.layouts[id].design.align)]);

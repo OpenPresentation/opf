@@ -60,7 +60,7 @@ function checkZoneField(key, value) {
 const ENUMS = Object.freeze({
   "title.align": ["start", "center", "end"],
   "title.position": ["top", "start"],
-  "opener.title.align": ["start", "center", "end"],
+  "titleSlide.title.align": ["start", "center", "end"],
   "subtitle.align": ["start", "center", "end"],
   align: ["start", "center", "end"],
   listBullet: ["character", "image", "none"],
@@ -75,8 +75,8 @@ const TITLE_SIZE_MAX = 4000;
 /**
  * Descriptors for every design option, in the order a panel shows them. `type` is "enum", "boolean", "size" (a style object's
  * `fontSize`: a keyword of `values` or a number of points up to `max`),
- * OPF 0.38: an option whose id has a dot (`title.align`, `opener.title.fontSize`) is one field of a style object (design.title,
- * design.subtitle, design.opener.title for the title of a slide whose layout record is an opener); setting it writes only that field,
+ * OPF 0.38: an option whose id has a dot (`title.align`, `titleSlide.title.fontSize`) is one field of a style object (design.title,
+ * design.subtitle, design.titleSlide.title for the title of a slide whose layout record is a title slide); setting it writes only that field,
  * and removing the last field removes each object it empties.
  * "font", "logo" (`design.logo`: a logo reference or false) or "watermark"; `scopes` says whether
  * the option applies to the deck, one slide, or both.
@@ -85,8 +85,8 @@ export const DESIGN_OPTIONS = Object.freeze([
   { id: "title.align", label: "Title alignment", type: "enum", values: ENUMS["title.align"], scopes: ["deck", "slide"], path: "design.title.align" },
   { id: "title.position", label: "Title position", type: "enum", values: ENUMS["title.position"], scopes: ["deck", "slide"], path: "design.title.position" },
   { id: "title.fontSize", label: "Title size", type: "size", values: TITLE_SIZE_KEYWORDS, max: TITLE_SIZE_MAX, scopes: ["deck", "slide"], path: "design.title.fontSize" },
-  { id: "opener.title.align", label: "Opener title alignment", type: "enum", values: ENUMS["opener.title.align"], scopes: ["deck", "slide"], path: "design.opener.title.align" },
-  { id: "opener.title.fontSize", label: "Opener title size", type: "size", values: TITLE_SIZE_KEYWORDS, max: TITLE_SIZE_MAX, scopes: ["deck", "slide"], path: "design.opener.title.fontSize" },
+  { id: "titleSlide.title.align", label: "Title slide title alignment", type: "enum", values: ENUMS["titleSlide.title.align"], scopes: ["deck", "slide"], path: "design.titleSlide.title.align" },
+  { id: "titleSlide.title.fontSize", label: "Title slide title size", type: "size", values: TITLE_SIZE_KEYWORDS, max: TITLE_SIZE_MAX, scopes: ["deck", "slide"], path: "design.titleSlide.title.fontSize" },
   { id: "subtitle.align", label: "Subtitle alignment", type: "enum", values: ENUMS["subtitle.align"], scopes: ["deck", "slide"], path: "design.subtitle.align" },
   { id: "subtitle.fontSize", label: "Subtitle size", type: "size", values: TITLE_SIZE_KEYWORDS, max: TITLE_SIZE_MAX, scopes: ["deck", "slide"], path: "design.subtitle.fontSize" },
   { id: "align", label: "Text alignment", type: "enum", values: ENUMS.align, scopes: ["deck", "slide"], path: "design.align" },

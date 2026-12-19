@@ -348,15 +348,15 @@ export function removedKeyRepair(finding: Finding, document: unknown, options?: 
     // `fix` keeps it (the key marks the deck as written for 0.37) before this move.
     return { help: flatTitleHelp(flat, value), exclusive: true, dropSuggestions: true, fixes: [patch("move-to-title", `Move to design.${target.object}.${target.field}`, flatTitleKeyOperations(document, segments), true)] };
   }
-  // OPF 0.38: design.opener.title takes no position: the heading group's arrangement is design.title.position, on openers too.
+  // OPF 0.38: design.titleSlide.title takes no position: the heading group's arrangement is design.title.position, on title slides too.
   const positionAt = flat === "position" ? segments : (validation.params as Record<string, unknown>)?.additionalProperty === "position" ? [...segments, "position"] : undefined;
-  if (validation.keyword === "additionalProperties" && positionAt && positionAt.at(-2) === "title" && positionAt.at(-3) === "opener" && positionAt.at(-4) === "design" && readAt(document, positionAt) !== undefined) {
+  if (validation.keyword === "additionalProperties" && positionAt && positionAt.at(-2) === "title" && positionAt.at(-3) === "titleSlide" && positionAt.at(-4) === "design" && readAt(document, positionAt) !== undefined) {
     const designAt = positionAt.slice(0, -3), value = readAt(document, positionAt), title = readAt(document, [...designAt, "title"]);
     const free = !(isRecord(title) && title.position !== undefined);
     const operations: JsonPatchOperation[] = [{ op: "remove", path: pointerOf(positionAt) }, isRecord(title) ? { op: "add", path: pointerOf([...designAt, "title", "position"]), value } : { op: "add", path: pointerOf([...designAt, "title"]), value: { position: value } }];
     return {
-      help: `design.opener.title takes no position: write it at design.title.position, which arranges the heading group beside the body (start) or above it (top) on every slide, openers included. For text alignment use align.`,
-      message: "design.opener.title takes no position; write it at design.title.position",
+      help: `design.titleSlide.title takes no position: write it at design.title.position, which arranges the heading group beside the body (start) or above it (top) on every slide, title slides included. For text alignment use align.`,
+      message: "design.titleSlide.title takes no position; write it at design.title.position",
       exclusive: true,
       dropSuggestions: true,
       fixes: free ? [patch("move-to-title-position", "Move to design.title.position", operations, false, true)] : [],

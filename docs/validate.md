@@ -338,7 +338,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/font-outside-scheme`](#opffont-outside-scheme) | Layout | warning | structure | Text uses a font family that is not in the deck's font scheme. |
 | [`opf/image-resolution`](#opfimage-resolution) | Layout | warning | composition | An image has too few pixels for the size it is shown at. |
 | [`opf/text-shrunk`](#opftext-shrunk) | Layout | info | composition | Text is fitted far below its role's starting size (under 70%). |
-| [`opf/opener-style-ignored`](#opfopener-style-ignored) | Layout | info | composition | A slide sets its own `design.opener` but is no opener, so its title and subtitle take `design.title` and `design.subtitle`. |
+| [`opf/title-slide-style-ignored`](#opftitle-slide-style-ignored) | Layout | info | composition | A slide sets its own `design.titleSlide` but is no title slide, so its title and subtitle take `design.title` and `design.subtitle`. |
 | [`opf/design-precedence`](#opfdesign-precedence) | Layout | info | structure | A deck's or theme's design value does not reach some slides, because their layout record sets the key itself. |
 | [`opf/centered-body`](#opfcentered-body) | Layout | info | composition | A paragraph or list of more than 2 lines or 120 characters is centered. |
 | [`opf/tight-spacing`](#opftight-spacing) | Layout | info | composition | Blocks are closer than 0.25 in to each other or 0.5 in to the slide edge. |
@@ -1179,7 +1179,7 @@ Default severity: **warning**. Cost: composition. An icon is not drawn.
 
 Default severity: **info**. Cost: composition. A rule the slide asks for is not drawn.
 
-**Why.** A slide's own `design.title.rule` (or `design.opener.title.rule`) draws with its title, so on a slide without a title it draws nothing, and a rule above the title gives way to the slide's tag, which stands in its place. A block's `rule` draws beside the block, so a block that is not drawn on the slide takes its rule with it. A layout record's, the deck's or the theme's title rule is a default and is not reported on a slide that does not take it.
+**Why.** A slide's own `design.title.rule` (or `design.titleSlide.title.rule`) draws with its title, so on a slide without a title it draws nothing, and a rule above the title gives way to the slide's tag, which stands in its place. A block's `rule` draws beside the block, so a block that is not drawn on the slide takes its rule with it. A layout record's, the deck's or the theme's title rule is a default and is not reported on a slide that does not take it.
 
 ### `opf/icon-chip-adapted`
 
@@ -1263,23 +1263,23 @@ Default severity: **info**. Cost: composition. Text is fitted far below its role
 
 **Basis.** The type roles of composition (docs/dynamic-composition.md); the fitted size composeSlide computed, compared with 0.7 of the role size.
 
-**Approximations.** Reads the fitted size of text and list blocks, the quote body, the code body and the smallest body cell of a table, on the 720 px reference slide. Metrics and timelines have their own scales and are not checked, nor are headings that request no size. A block whose runs set `fontSize` is the author's choice and is skipped; text that overflows is opf/text-overflow. The rule reports two shapes. Body text: one finding per slide, at the block shrunk the most, in reference pixels (`measured.sizePx`, `rolePx`, `ratio`, `minimumRatio`, and `blocks`, the count of shrunk blocks). Headings (FR-19): a title, subtitle or tag that requests a size (a run's `fontSize`, or `design.title.fontSize`, `design.opener.title.fontSize` or `design.subtitle.fontSize`) is honored, its box growing to hold it; one drawn smaller because the slide cannot hold it is one finding per heading, at the run or the design key that requested the size, in points (`measured.requestedPt`, `drawnPt`, `ratio`).
+**Approximations.** Reads the fitted size of text and list blocks, the quote body, the code body and the smallest body cell of a table, on the 720 px reference slide. Metrics and timelines have their own scales and are not checked, nor are headings that request no size. A block whose runs set `fontSize` is the author's choice and is skipped; text that overflows is opf/text-overflow. The rule reports two shapes. Body text: one finding per slide, at the block shrunk the most, in reference pixels (`measured.sizePx`, `rolePx`, `ratio`, `minimumRatio`, and `blocks`, the count of shrunk blocks). Headings (FR-19): a title, subtitle or tag that requests a size (a run's `fontSize`, or `design.title.fontSize`, `design.titleSlide.title.fontSize` or `design.subtitle.fontSize`) is honored, its box growing to hold it; one drawn smaller because the slide cannot hold it is one finding per heading, at the run or the design key that requested the size, in points (`measured.requestedPt`, `drawnPt`, `ratio`).
 
-### `opf/opener-style-ignored`
+### `opf/title-slide-style-ignored`
 
-Default severity: **info**. Cost: composition. A slide sets its own `design.opener` but is no opener, so its title and subtitle take `design.title` and `design.subtitle`.
+Default severity: **info**. Cost: composition. A slide sets its own `design.titleSlide` but is no title slide, so its title and subtitle take `design.title` and `design.subtitle`.
 
-**Why.** `design.opener` styles the title and subtitle of an opener: a slide whose layout record says `opener: true` (the gallery's cover, cover-split, section, section-picture, closing and statement). Set on any other slide, it changes nothing, even on a slide without body content; `design.title` and `design.subtitle` style that slide.
+**Why.** `design.titleSlide` styles the title and subtitle of a title slide: a slide whose layout record says `titleSlide: true` (the gallery's cover, cover-split, section, section-picture, closing and statement). Set on any other slide, it changes nothing, even on a slide without body content; `design.title` and `design.subtitle` style that slide.
 
-**Basis.** OPF 0.38 (docs/dynamic-composition.md): the slide's own `design.opener` is set and composeSlide resolved the slide as no opener (`SlideComposition.design.opener`).
+**Basis.** OPF 0.38 (docs/dynamic-composition.md): the slide's own `design.titleSlide` is set and composeSlide resolved the slide as no title slide (`SlideComposition.design.titleSlide`).
 
-**Approximations.** Reported only for the key on the slide itself. Set on the deck, a theme or a layout record, `opener` is meant to apply to only some slides, and it stays silent there.
+**Approximations.** Reported only for the key on the slide itself. Set on the deck, a theme or a layout record, `titleSlide` is meant to apply to only some slides, and it stays silent there.
 
 ### `opf/design-precedence`
 
 Default severity: **info**. Cost: structure. A deck's or theme's design value does not reach some slides, because their layout record sets the key itself.
 
-**Why.** Since OPF 0.38 every shared design key resolves slide, layout record, deck, theme, as PowerPoint reads a slide, its layout and its master: a layout record's value of any key a deck can also set beats the deck's and the theme's: `align`, `surface`, `imageFit`, `listBullet`, `listStyle`, `mirror`, `variant` and each field of `design.title`, `design.subtitle`, `design.opener.title`, `design.opener.subtitle` and `design.tag` (its chip by field), except the title's and subtitle's `rule`: a record's rule is a default that the deck's and the theme's replace, so it is never reported. A deck-wide value that does nothing on some slides is otherwise silent, so this names the record, the key and the slides, with the fix (not marked safe) that writes the deck's value on those slides. Until 0.37 the deck and the theme beat the record for the flat keys, `design.title.align` and `design.title.position`: a deck written for OPF 0.37 or earlier keeps those with `opf fix --written-for 0.37`, and `opf fix` does it by itself when the deck carries a key only 0.37 wrote. A record's `variant` beat the deck's before 0.38 too (LH-01; openers keep their own ground, DD-05).
+**Why.** Since OPF 0.38 every shared design key resolves slide, layout record, deck, theme, as PowerPoint reads a slide, its layout and its master: a layout record's value of any key a deck can also set beats the deck's and the theme's: `align`, `surface`, `imageFit`, `listBullet`, `listStyle`, `mirror`, `variant` and each field of `design.title`, `design.subtitle`, `design.titleSlide.title`, `design.titleSlide.subtitle` and `design.tag` (its chip by field), except the title's and subtitle's `rule`: a record's rule is a default that the deck's and the theme's replace, so it is never reported. A deck-wide value that does nothing on some slides is otherwise silent, so this names the record, the key and the slides, with the fix (not marked safe) that writes the deck's value on those slides. Until 0.37 the deck and the theme beat the record for the flat keys, `design.title.align` and `design.title.position`: a deck written for OPF 0.37 or earlier keeps those with `opf fix --written-for 0.37`, and `opf fix` does it by itself when the deck carries a key only 0.37 wrote. A record's `variant` beat the deck's before 0.38 too (LH-01; title slides keep their own ground, DD-05).
 
 **Basis.** OPF 0.38 design order (docs/layout-templates.md#design-keys, docs/migrations/0.38.md): the value the slide's layout record gives against the deck's or theme's.
 

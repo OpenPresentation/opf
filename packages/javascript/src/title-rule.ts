@@ -1,5 +1,5 @@
 /**
- * FR-18 in the title keys (OPF 0.38): the rule a title or a subtitle takes, `design.title.rule`, `design.opener.title.rule` and
+ * FR-18 in the title keys (OPF 0.38): the rule a title or a subtitle takes, `design.title.rule`, `design.titleSlide.title.rule` and
  * `design.subtitle.rule`: 'above', 'below', 'none' or `{ position, length, thickness, color, gap }`. These read a value the schema allows
  * into one normalized form and reject anything else, so the design resolution and composition agree on what a value means. FR-18: a block's
  * rule (`ContentPayload.rule`, BlockRule) is 'above', 'below' or `{ position, thickness, color }`, with the title rule's bounds.

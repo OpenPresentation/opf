@@ -79,7 +79,7 @@ test("a deck's title.rule on cover: no finding, the record's rule is a default t
   assert.deepEqual(findings({ design: { title: { rule: 'none' } }, slides: [{ layout: 'cover', title: 'Harbor walk' }, { title: 'Moorings', items: ['East pier'] }] }), []);
 });
 
-test("a deck's variant on two slides of one opener record: one finding listing both (DD-05: openers keep their own ground)", () => {
+test("a deck's variant on two slides of one title slide record: one finding listing both (DD-05: title slides keep their own ground)", () => {
   const slides = [{ layout: 'section', title: 'Part one' }, { title: 'Body', items: ['a'] }, { layout: 'section', title: 'Part two' }];
   const found = findings({ design: { variant: 'accent2' }, slides });
   assert.equal(found.length, 1, JSON.stringify(found.map((entry) => entry.message)));
@@ -89,12 +89,12 @@ test("a deck's variant on two slides of one opener record: one finding listing b
   assert.equal(findings({ design: { variant: 'accent2' }, slides: [...slides, { layout: 'closing', title: 'Thanks' }] }).length, 2);
 });
 
-test("a nested opener key names its full path, and a custom record's opener.title caps beats the deck's (its rule does not)", () => {
-  const catalogs = { custom: { layouts: { part: { name: 'Part', opener: true, design: { opener: { title: { rule: 'below', caps: 'small' } } } } } } };
-  const found = findings({ catalogs, design: { opener: { title: { rule: 'above', caps: 'all' } } }, slides: [{ layout: 'custom:part', title: 'Part one', design: { opener: { title: { fontWeight: 300 } } } }] });
-  assert.deepEqual(found.map((entry) => [entry.path, entry.message]), [['/design/opener/title/caps', 'Layout `custom:part` sets its own design.opener.title.caps ("small"), so the deck\'s design.opener.title.caps "all" does not reach slide 1. Write design.opener.title.caps on the slide to change it there.']]);
-  // The fix writes it into the slide's own design.opener.title, beside the slide's fontWeight.
-  assert.deepEqual(found[0].fixes[0].patch, [{ op: 'add', path: '/slides/0/design/opener/title/caps', value: 'all' }]);
+test("a nested title slide key names its full path, and a custom record's titleSlide.title caps beats the deck's (its rule does not)", () => {
+  const catalogs = { custom: { layouts: { part: { name: 'Part', titleSlide: true, design: { titleSlide: { title: { rule: 'below', caps: 'small' } } } } } } };
+  const found = findings({ catalogs, design: { titleSlide: { title: { rule: 'above', caps: 'all' } } }, slides: [{ layout: 'custom:part', title: 'Part one', design: { titleSlide: { title: { fontWeight: 300 } } } }] });
+  assert.deepEqual(found.map((entry) => [entry.path, entry.message]), [['/design/titleSlide/title/caps', 'Layout `custom:part` sets its own design.titleSlide.title.caps ("small"), so the deck\'s design.titleSlide.title.caps "all" does not reach slide 1. Write design.titleSlide.title.caps on the slide to change it there.']]);
+  // The fix writes it into the slide's own design.titleSlide.title, beside the slide's fontWeight.
+  assert.deepEqual(found[0].fixes[0].patch, [{ op: 'add', path: '/slides/0/design/titleSlide/title/caps', value: 'all' }]);
 });
 
 test("FR-12's design.chip: a record's chip field beats the deck's; a field the record leaves out still reaches the slide", () => {

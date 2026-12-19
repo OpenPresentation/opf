@@ -388,7 +388,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           },
-          "opener": true
+          "titleSlide": true
         },
         "scorecard": {
           "name": "Scorecard",
@@ -498,7 +498,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
           },
-          "opener": true
+          "titleSlide": true
         },
         "pillars": {
           "name": "Pillars",
@@ -650,7 +650,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
           },
-          "opener": true
+          "titleSlide": true
         }
       },
       "colorSchemes": {

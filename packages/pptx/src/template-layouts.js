@@ -6,7 +6,7 @@
 // the registered catalogs in catalog order, then the templates the document embeds (`custom` first, then the other groups by
 // name), each by id. Automatic slides also get an OPF auto titleOnly layout. Named by the record's `name`, with one placeholder per area of the empty layout that core's
 // `composeLayoutAreas` composes at the deck size (nothing collapsed): `title` (`ctrTitle` with a `subTitle` below it on an
-// opener, `centeredTitle`), `subTitle` for a `subtitle` area, and per body region a placeholder typed by what it accepts
+// title slide, `centeredTitle`), `subTitle` for a `subtitle` area, and per body region a placeholder typed by what it accepts
 // (`placeholderType`). The layout keeps RR-11's date, footer and slide-number placeholders and `p:hf` (it starts as a copy of
 // the layout the slide used), and carries an OPF_LAYOUT_V1 tag in its common slide data: the layout's id, group, source, the
 // reference its first slide wrote, a hash of the record and the placeholder index of every region. Slides relate to it. A
@@ -69,7 +69,7 @@ export const POWERPOINT_LAYOUT_TYPES = Object.freeze({
 const TITLE_ANCHOR = {top: 't', middle: 'ctr', bottom: 'b'};
 
 /**
- * The anchor of PowerPoint's centered title when a record is an opener, else undefined. An opener is decided by the record's
+ * The anchor of PowerPoint's centered title when a record is a title slide, else undefined. A title slide is decided by the record's
  * shape, not its id (LH-200): its first entry is the title region, placed by an explicit `anchor.y` (FR-15), and every other entry is a
  * media region, so the title region carries the slide's whole text, title over subtitle (the gallery's covers and sections, with or
  * without a picture). The title sits at the region's anchor: top `t`, middle `ctr`, bottom `b`.
@@ -234,7 +234,7 @@ export function layoutPlaceholders(template) {
   for (const area of areas) {
     if (area.name === 'title') {
       if (centered && area.parts) {
-        // An opener: PowerPoint's centered title over its subtitle, at core's title and subtitle sub-boxes, anchored as the region.
+        // A title slide: PowerPoint's centered title over its subtitle, at core's title and subtitle sub-boxes, anchored as the region.
         result.push({name: 'Title', type: 'ctrTitle', anchor: centered, ...emu(area.parts.title)});
         result.push({name: 'Subtitle', type: 'subTitle', idx: SUBTITLE_IDX, anchor: 't', ...emu(area.parts.subtitle)});
       } else result.push({name: 'Title', type: centered ? 'ctrTitle' : 'title', ...emu(area.box)});

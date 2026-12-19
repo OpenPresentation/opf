@@ -52,16 +52,16 @@
         "Two equal-width columns under a left-aligned slide title. Use when comparing two ideas, before/after pairs, or paired text + image content."
       ]
     },
-    "opener": {
+    "titleSlide": {
       "type": "boolean",
-      "description": "OPF 0.38: true when the layout's slides are openers: slides whose title is their message, such as a cover, a section, a statement or a closing. On them each level's design.opener comes before its design.title and design.subtitle, and the deck's and the theme's design.title and design.subtitle fontSize and color do not reach them (a slide's own and this record's do). Absent or false: a supporting layout, even for a slide without body content. The gallery's cover, cover-split, section, section-picture, closing and statement set it; a copy keeps it, and a deck's own record joins by setting it.",
+      "description": "OPF 0.38: true when the layout's slides are title slides: slides whose title is their message, such as a cover, a section, a statement or a closing. On them each level's design.titleSlide comes before its design.title and design.subtitle, and the deck's and the theme's design.title and design.subtitle fontSize and color do not reach them (a slide's own and this record's do). Absent or false: a supporting layout, even for a slide without body content. The gallery's cover, cover-split, section, section-picture, closing and statement set it; a copy keeps it, and a deck's own record joins by setting it.",
       "examples": [
         true
       ]
     },
     "design": {
       "$ref": "#/$defs/DesignHints",
-      "description": "The layout's design defaults, with the same keys and values as the deck's design and a slide's design (a slide overrides exactly what its layout sets, by the same name). An absent key means the layout has no opinion. Per key, and per field of a style object, the slide's design wins, then this record's design, then the deck's design, then the resolved theme's design, then the engine default (OPF 0.38: one order for every key, as PowerPoint's slide layout beats its master). One exception: this record's title and subtitle rule (design.title.rule, design.subtitle.rule and design.opener's) ranks last, after the theme's: a rule the slide, the deck or the theme writes replaces it, and 'none' removes it. Composition, the renderer and the PPTX exporter all read the one result."
+      "description": "The layout's design defaults, with the same keys and values as the deck's design and a slide's design (a slide overrides exactly what its layout sets, by the same name). An absent key means the layout has no opinion. Per key, and per field of a style object, the slide's design wins, then this record's design, then the deck's design, then the resolved theme's design, then the engine default (OPF 0.38: one order for every key, as PowerPoint's slide layout beats its master). One exception: this record's title and subtitle rule (design.title.rule, design.subtitle.rule and design.titleSlide's) ranks last, after the theme's: a rule the slide, the deck or the theme writes replaces it, and 'none' removes it. Composition, the renderer and the PPTX exporter all read the one result."
     },
     "direction": {
       "type": "string",
@@ -233,7 +233,7 @@
       "required": [
         "name"
       ],
-      "description": "A reserved heading region: 'title' holds the slide's heading group (tag, title and subtitle, stacked) and 'subtitle' takes the subtitle out of it. A heading region takes a size and an anchor; the content rules belong on body regions, and the title's rule is the record's design.title.rule (or design.opener.title.rule) (OPF 0.38; the region's boolean rule is gone). At most one of each; a 'subtitle' needs a 'title'.",
+      "description": "A reserved heading region: 'title' holds the slide's heading group (tag, title and subtitle, stacked) and 'subtitle' takes the subtitle out of it. A heading region takes a size and an anchor; the content rules belong on body regions, and the title's rule is the record's design.title.rule (or design.titleSlide.title.rule) (OPF 0.38; the region's boolean rule is gone). At most one of each; a 'subtitle' needs a 'title'.",
       "properties": {
         "name": {
           "type": "string",
@@ -443,9 +443,9 @@
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TitleStyle",
           "description": "As design.title of a deck, for the slides that use this layout: the title's size, weight, color, letter spacing, capitals, alignment, position and rule, each field on its own. A layout record ranks after the slide and before the deck, except its rule, which ranks last: a rule of the slide, the deck or the theme replaces it."
         },
-        "opener": {
-          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/OpenerStyle",
-          "description": "As design.opener of a deck, for the slides that use this layout when the record says opener: true: the opener's title and subtitle, each field on its own. A layout record ranks after the slide and before the deck, except its rule, which a rule of the slide, the deck or the theme replaces. On a record that is no opener it has no effect."
+        "titleSlide": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TitleSlideStyle",
+          "description": "As design.titleSlide of a deck, for the slides that use this layout when the record says titleSlide: true: the title slide's title and subtitle, each field on its own. A layout record ranks after the slide and before the deck, except its rule, which a rule of the slide, the deck or the theme replaces. On a record that is no title slide it has no effect."
         },
         "subtitle": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/SubtitleStyle",

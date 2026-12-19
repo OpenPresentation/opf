@@ -40,6 +40,10 @@
 // 2026-12-08 for re-records that move only because gallery layout records changed): the gallery layout records carry the title keys, so only
 // the 20 ppt/tags/opfLayout*.xml parts of those records differ, each only in its stored record hash (compared part by part with the export of
 // origin/main a1969ceeb: metrics b596fdc6..., rtl c16d8c55...); the exports without a catalog and the SVGs are unchanged.
+// The title slide rename re-pinned the two catalog exports (2026-12-18; the owner's standing re-record yes of 2026-12-08 for re-records that move only because
+// gallery layout records changed): the nine title slide records say `titleSlide: true` where they said `opener: true`, so only 9 ppt/tags/opfLayout*.xml parts differ,
+// in their stored record (the key) and its hash (compared part by part with the export of 907d86e16: metrics f33da8f7..., rtl 6ce61e8e...); the exports without a
+// catalog and the SVGs are unchanged.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {gallery} from '@openpresentation/gallery';
@@ -48,10 +52,10 @@ import {toPptx} from '../dist/index.js';
 import {metricsDeck} from './helpers/metrics-deck.mjs';
 
 const BEFORE = {
-  'metrics.pptx': 'f33da8f7a2b3e124968e9574ce8510eda4182b1f16261abd81172689ebedda55',
+  'metrics.pptx': '9967dc9f9e2249d90075fa12232bf93f39fe5e55c2d5d686f43073e0aa9ba7db',
   'metrics.pptx-default': '3eb378e8f7c6ecb0bb08d4c5d7227612085f8c8cd9e534aea4d27c303ccd0222',
   'metrics.svg': 'c01d7d6eaaefa1e9108b55bba39bf3db6b5091d70ba6ac9ff03467c024caa1da',
-  'rtl.pptx': '6ce61e8e69623c70dc6bbc0156bf21aa4e08f658726d3393664e56e7dc6a689b',
+  'rtl.pptx': '1cce02c940076109b85268ecde05df1b089a0a30859600e0189b90d192b4c867',
   'rtl.pptx-default': '5e7b5cb011a359507550b9966521f2ad35b660e6eaa2261a2cae5e2ac63036a1',
   'rtl.svg': 'e1a9bb3661acee3a1fb673227de1792f5ae31b86ce29a5f399470a4398b9bacb',
 };

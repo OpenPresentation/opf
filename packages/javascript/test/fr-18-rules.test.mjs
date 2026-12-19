@@ -132,9 +132,9 @@ describe('opf/rule-not-drawn', () => {
     assert.deepEqual([untitled?.severity, untitled?.path, rest.length], ['info', '/slides/0/design/title/rule', 0]);
     assert.match(untitled.message, /no title/);
   });
-  test('a slide\'s own opener title rule on an opener without a title is reported at design.opener.title.rule', () => {
-    const [untitled, ...rest] = findings({ slides: [{ layout: 'cover', text: slideText, design: { opener: { title: { rule: 'below' } } } }] });
-    assert.deepEqual([untitled?.severity, untitled?.path, rest.length], ['info', '/slides/0/design/opener/title/rule', 0]);
+  test('a slide\'s own title slide title rule on a title slide without a title is reported at design.titleSlide.title.rule', () => {
+    const [untitled, ...rest] = findings({ slides: [{ layout: 'cover', text: slideText, design: { titleSlide: { title: { rule: 'below' } } } }] });
+    assert.deepEqual([untitled?.severity, untitled?.path, rest.length], ['info', '/slides/0/design/titleSlide/title/rule', 0]);
     assert.match(untitled.message, /no title/);
   });
   test('a slide\'s own rule above the title under the slide\'s tag is reported; below it draws and is not', () => {

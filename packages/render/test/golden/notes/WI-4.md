@@ -24,7 +24,7 @@ The `golden` workflow (run 40326170816, pinned Playwright image) changed **365 s
 
 The review sheets were walked. Every changed slide has one of:
 
-- body prose or a subtitle at 28 px instead of 25 px (the "Why This Matters" slides, the covers and section openers, the notes under charts and tables);
+- body prose or a subtitle at 28 px instead of 25 px (the "Why This Matters" slides, the covers and section title slides, the notes under charts and tables);
 - a quote body at 40 px (fitted down in narrow cells) in curly quotes, with an en dash before the source ("Evidence Pack" and "Operating Model" slides);
 - code at 22 px where the column is wide enough, in a panel that hugs the snippet ("Decision Rule");
 - a wrapped title with balanced lines.

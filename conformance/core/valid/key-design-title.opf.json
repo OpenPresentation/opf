@@ -5,7 +5,7 @@
       "fontWeight": 600,
       "rule": "above"
     },
-    "opener": {
+    "titleSlide": {
       "title": {
         "fontSize": 60,
         "align": "center",
@@ -28,7 +28,7 @@
         "opening": {
           "name": "Opening",
           "design": {
-            "opener": {
+            "titleSlide": {
               "title": {
                 "align": "end"
               }

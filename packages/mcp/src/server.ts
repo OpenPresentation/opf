@@ -1263,7 +1263,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 				userText(
 					[
 						"Author an OPF presentation from this brief. Write ordinary JSON (a presentation is { \"name\", \"slides\": [...] }), preserve the facts I give you and invent none, and keep to the format card, the authoring skill and the design standard below.",
-						"Design: name one theme in design.theme (studio is the default; night for a dark deck, gazette for an editorial one), give every slide a layout, and set no colors, font sizes, header or footer. Follow the design standard: 15 to 36 words on a slide, the role layouts for the opener, one divider, one statement and the closing, a picture on at least four slides in ten when I gave you pictures, and no layout twice in a row. Each theme's showcase deck (examples/showcase/<theme>/ in the OPF repository) is the model.",
+						"Design: name one theme in design.theme (studio is the default; night for a dark deck, gazette for an editorial one), give every slide a layout, and set no colors, font sizes, header or footer. Follow the design standard: 15 to 36 words on a slide, the role layouts for the title slide, one divider, one statement and the closing, a picture on at least four slides in ten when I gave you pictures, and no layout twice in a row. Each theme's showcase deck (examples/showcase/<theme>/ in the OPF repository) is the model.",
 						`Brief: ${brief}`,
 						...(audience ? [`Audience: ${audience}`] : []),
 						...(slides ? [`Length or structure: ${slides}`] : []),

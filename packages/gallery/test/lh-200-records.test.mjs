@@ -25,7 +25,7 @@ test('section-centered: the heading group stands centered in the middle of the s
   const record = gallery.layouts['section-centered'];
   // OPF 0.38 (title keys): the title's alignment is design.title.align and its rule design.title.rule; this record sets no rule.
   assert.deepEqual(record.design, { title: { align: 'center' }, align: 'center', variant: 'accent1' });
-  assert.equal(record.opener, true, 'an opener');
+  assert.equal(record.titleSlide, true, 'a title slide');
   assert.equal(record.regions.length, 1);
   assert.equal(record.regions[0].rule, undefined, 'no rule');
   assert.equal(record.design.title.rule, undefined, 'no rule');

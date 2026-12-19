@@ -577,9 +577,9 @@ insertZoneLogo(editor, "header", "start");                                 // th
 
 | Option | Writes | Values |
 | --- | --- | --- |
-| `title.align`, `opener.title.align`, `subtitle.align`, `align` | `design.title.align`, `design.opener.title.align`, `design.subtitle.align`, `design.align` | `start`, `center`, `end` |
+| `title.align`, `titleSlide.title.align`, `subtitle.align`, `align` | `design.title.align`, `design.titleSlide.title.align`, `design.subtitle.align`, `design.align` | `start`, `center`, `end` |
 | `title.position` | `design.title.position` | `top`, `start` |
-| `title.fontSize`, `opener.title.fontSize`, `subtitle.fontSize` | `design.title.fontSize`, `design.opener.title.fontSize` (slides on an opener layout only), `design.subtitle.fontSize` | `auto`, or points up to 4000 |
+| `title.fontSize`, `titleSlide.title.fontSize`, `subtitle.fontSize` | `design.title.fontSize`, `design.titleSlide.title.fontSize` (slides on a title slide layout only), `design.subtitle.fontSize` | `auto`, or points up to 4000 |
 | `listBullet` | `design.listBullet` | `character`, `image` (picture bullets draw the logo), `none` (no marker and no indent) |
 | `surface` | `design.surface` | `card`, `none` |
 | `imageFit` | `design.imageFit` | `cover`, `contain`, `stretch`: the fit of image blocks that choose none |
