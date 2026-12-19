@@ -1167,7 +1167,7 @@ export function createDesignControls(container, options = {}) {
     sizeField("opener.title.fontSize", "Opener title size", "Slides on an opener layout (covers, sections, statements, closings); unset, the opener's own size");
     enumField("subtitle.align", "Subtitle alignment", ["start", "center", "end"], {});
     enumField("align", "Text alignment", ["start", "center", "end"], {}, "Body text, quotes and metrics; the title follows Title alignment");
-    enumField("imageFit", "Image fit", IMAGE_FITS, { cover: "Cover (crop to fill)", contain: "Contain (whole image)", stretch: "Stretch to the frame", auto: "Auto (cover a near fit, else whole)" }, "When an image block sets no fit");
+    enumField("image.fit", "Image fit", IMAGE_FITS, { cover: "Cover (crop to fill)", contain: "Contain (whole image)", stretch: "Stretch to the frame", auto: "Auto (cover a near fit, else whole)" }, "When an image block sets no fit");
     enumField("surface", "Content surface", ["card", "none"], { card: "A card behind each block", none: "No card" }, "Blocks, groups and layout regions can set a surface of their own");
   }
 

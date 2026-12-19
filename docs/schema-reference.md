@@ -237,7 +237,7 @@ _No named properties._
 | `subtitle` | no | `ref:SubtitleStyle` | The subtitle of every slide (OPF 0.38): the keys of design.title without position (the subtitle follows the title, or sits in its layout's subtitle region). Each field is resolved on its own, nearest first: the slide'... |
 | `align` | no | `enum:start \| center \| end` | Default horizontal alignment of the body text: text blocks, quotes and metrics (not the title, which follows design.title.align). The nearest 'align' wins: a run's (for its paragraph), then the block's, then its group... |
 | `surface` | no | `enum:card \| none` | The surface the body blocks are drawn on: 'card' draws each body block on a card in the scheme's card neutral with its border and a small corner radius, its content inset from the card's edges; 'none' draws them on th... |
-| `imageFit` | no | `enum:cover \| contain \| stretch \| auto` | Default fit of image blocks (and Slide.image) that set no fit of their own: 'cover' fills the frame and crops what overflows around the block's focus, 'contain' shows the whole picture in a frame of its own proportion... |
+| `image` | no | `ref:DesignImage` | How the pictures of image blocks are drawn (OPF 0.38; 0.37 wrote design.imageFit): fit, the default fit of a picture that sets none. Each field resolves on its own: the slide's design, then the slide's layout record's... |
 | `list` | no | `ref:DesignList` | How the lists are drawn (OPF 0.38; 0.37 wrote design.listBullet and design.listStyle): bullet, the marker of items and bullets lists, and style, how the entries are arranged. Each field resolves on its own: the slide'... |
 | `chip` | no | `ref:IconChip` | The default icon chip of the slide or deck (shape, fill, glyph color, size) for every list entry, metric and group icon. Effective value, field by field: the slide's design, then the layout record's design, then the d... |
 | `mirror` | no | `boolean` | Draw the slide's template layout mirrored: each row's cells and the column sizes reversed, so a 'beside' layout puts its picture, chart or table at the end. Logical: a right-to-left deck mirrors on top. Binding and re... |
@@ -1093,7 +1093,7 @@ _No named properties._
 | `items` | no | `array<ref:ListItem>` | Full-slide structured list payload. Presence of this field infers type 'list'. Entries are strings, TextRun[] or objects with `text`, optional `description` (supporting detail under the entry), `level` and `start`. Us... |
 | `bullets` | no | `array<ref:BulletItem>` | Full-slide prose bullet payload: short talking points, each standing alone. Presence of this field infers type 'text', so it may sit beside `text` in one payload. Entries are strings, TextRun[] or objects with `text`,... |
 | `numbering` | no | `ref:NumberingSpec` | Number the full-slide `items` or `bullets` instead of bulleting them. A style name (arabic, roman-upper, roman-lower, alpha-upper, alpha-lower) or a Numbering object applies to every list level; an array gives one ent... |
-| `image` | no | `ref:ImagePayload` | Shorthand for one image block: the picture composes as body content, like { type: 'image', image: value }, with the effective design.imageFit. A v2 layout binds it to a compatible body region; a region's bleed setting... |
+| `image` | no | `ref:ImagePayload` | Shorthand for one image block: the picture composes as body content, like { type: 'image', image: value }, with the effective design.image.fit. A v2 layout binds it to a compatible body region; a region's bleed settin... |
 | `video` | no | `ref:Asset` | Full-slide video source. Presence of this field infers type 'video'. Engines do not play video: the preview draws a placeholder (a play badge with the asset's title or source as its caption), and PPTX export draws the... |
 | `embed` | no | `ref:EmbedPayload` | Full-slide embed: a live web page. Presence of this field infers type 'embed'. A web presenter whose host allows the page shows it live; every other output (PDF, PNG, PowerPoint, print, thumbnails) shows a picture of... |
 | `chart` | no | `ref:Chart` | Full-slide chart payload. Presence of this field infers type 'chart'. |
@@ -2310,6 +2310,17 @@ _No named properties._
 | --- | --- | --- | --- |
 | `bullet` | no | `ref:ListBullet` | Marker style for items and bullets lists: a type, or an object that also sets the bullet's character, color and size. Effective value: the slide's design, then the slide's layout record's design, then the deck's desig... |
 | `style` | no | `enum:stack \| rows` | How list entries are arranged. 'stack' draws each entry's text with its description under it, the entries close together, as before. 'rows' draws ruled rows: a hairline between two first-level entries (the scheme's bo... |
+
+
+### DesignImage
+
+- Type: `object`
+- Required fields: none
+- Purpose: How the pictures of a slide's image blocks are drawn (design.image, OPF 0.38): the default fit (fit). Each field resolves on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.
+
+| Field | Required | Type | Notes |
+| --- | --- | --- | --- |
+| `fit` | no | `enum:cover \| contain \| stretch \| auto` | Default fit of image blocks (and Slide.image) that set no fit of their own: 'cover' fills the frame and crops what overflows around the block's focus, 'contain' shows the whole picture in a frame of its own proportion... |
 
 
 ### ListBulletStyle

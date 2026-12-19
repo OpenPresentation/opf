@@ -681,7 +681,9 @@
               "rule": "above"
             },
             "align": "start",
-            "imageFit": "contain",
+            "image": {
+              "fit": "contain"
+            },
             "variant": "brand"
           },
           "direction": "column",

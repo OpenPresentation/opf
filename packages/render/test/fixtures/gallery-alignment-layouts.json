@@ -1241,7 +1241,9 @@
        "surface": "none",
        "align": "center",
        "titleAlignment": "center",
-       "imageFit": "contain",
+       "image": {
+        "fit": "contain"
+       },
        "contentDirection": "horizontal"
       }
      }
@@ -1258,7 +1260,9 @@
          "align": "center",
          "surface": "none",
          "contentDirection": "horizontal",
-         "imageFit": "contain"
+         "image": {
+          "fit": "contain"
+         }
         },
         "groupDefault": false,
         "groupHash": "d4e97da0d18474d8a08d3b5a164a2a76503bc94c9d9327bf89719c6b4a8c1d49",
@@ -1336,7 +1340,9 @@
        "surface": "none",
        "align": "center",
        "titleAlignment": "center",
-       "imageFit": "contain",
+       "image": {
+        "fit": "contain"
+       },
        "contentDirection": "horizontal"
       }
      }
@@ -1353,7 +1359,9 @@
          "align": "center",
          "surface": "none",
          "contentDirection": "horizontal",
-         "imageFit": "contain"
+         "image": {
+          "fit": "contain"
+         }
         },
         "groupDefault": false,
         "groupHash": "013a8df4c4b31eb72fbef27d61d2821c0143994381d157912cae0d7893c21a39",
@@ -1449,7 +1457,9 @@
        "surface": "none",
        "align": "center",
        "titleAlignment": "center",
-       "imageFit": "contain",
+       "image": {
+        "fit": "contain"
+       },
        "contentDirection": "horizontal"
       }
      }
@@ -1466,7 +1476,9 @@
          "align": "center",
          "surface": "none",
          "contentDirection": "horizontal",
-         "imageFit": "contain"
+         "image": {
+          "fit": "contain"
+         }
         },
         "groupDefault": false,
         "groupHash": "ddc0cb31db6ad048a25a4dfbcc9d47702f893d33625ffea9b9ccc7253cea2aa5",

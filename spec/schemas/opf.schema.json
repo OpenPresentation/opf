@@ -886,10 +886,10 @@
           "enum": ["card", "none"],
           "description": "The surface the body blocks are drawn on: 'card' draws each body block on a card in the scheme's card neutral with its border and a small corner radius, its content inset from the card's edges; 'none' draws them on the slide. A block's, a group's or a layout region's own `surface` replaces it there. Effective value: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.surface, then 'none'."
         },
-        "imageFit": {
-          "type": "string",
-          "enum": ["cover", "contain", "stretch", "auto"],
-          "description": "Default fit of image blocks (and Slide.image) that set no fit of their own: 'cover' fills the frame and crops what overflows around the block's focus, 'contain' shows the whole picture in a frame of its own proportions, centered across and placed down the cell by the region's anchor (top by default), 'stretch' scales it to the frame exactly, 'auto' covers when the crop keeps at least 85% of the picture's width or height (its proportions read from the file, EXIF orientation applied) and contains otherwise; an SVG, or a picture whose size cannot be read from the document, is contained. Effective value: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.imageFit, then 'cover'; a slide composed with no layout shows its pictures whole ('contain') instead. Backgrounds set their own fit."
+        "image": {
+          "$ref": "#/$defs/DesignImage",
+          "description": "How the pictures of image blocks are drawn (OPF 0.38; 0.37 wrote design.imageFit): fit, the default fit of a picture that sets none. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's.",
+          "examples": [{ "fit": "contain" }]
         },
         "list": {
           "$ref": "#/$defs/DesignList",
@@ -3415,7 +3415,7 @@
         },
         "image": {
           "$ref": "#/$defs/ImagePayload",
-          "description": "Shorthand for one image block: the picture composes as body content, like { type: 'image', image: value }, with the effective design.imageFit. A v2 layout binds it to a compatible body region; a region's bleed setting may extend its outer edges to the slide edge. For fit, focus, treatments or an explicit placement use an image block in blocks; for a full-slide picture behind the content use design.background. Presence of this field infers type 'image'."
+          "description": "Shorthand for one image block: the picture composes as body content, like { type: 'image', image: value }, with the effective design.image.fit. A v2 layout binds it to a compatible body region; a region's bleed setting may extend its outer edges to the slide edge. For fit, focus, treatments or an explicit placement use an image block in blocks; for a full-slide picture behind the content use design.background. Presence of this field infers type 'image'."
         },
         "video": {
           "$ref": "#/$defs/Asset",
@@ -3835,7 +3835,7 @@
         "fit": {
           "type": "string",
           "enum": ["cover", "contain", "stretch", "auto"],
-          "description": "Image payloads only. How the picture fills its frame: 'cover' fills it and crops what overflows around focus; 'contain' shows the whole picture, in a frame of its own proportions placed at the region's anchor (top by default); 'stretch' scales it to the frame exactly; 'auto' covers when the crop keeps at least 85% of the picture's width or height and contains otherwise (an SVG, or a picture whose size cannot be read from the document, is contained), so a photo close to its frame's shape fills it and any other is shown whole. Default: the effective design.imageFit, else 'cover' in a layout and 'contain' on a slide with no layout."
+          "description": "Image payloads only. How the picture fills its frame: 'cover' fills it and crops what overflows around focus; 'contain' shows the whole picture, in a frame of its own proportions placed at the region's anchor (top by default); 'stretch' scales it to the frame exactly; 'auto' covers when the crop keeps at least 85% of the picture's width or height and contains otherwise (an SVG, or a picture whose size cannot be read from the document, is contained), so a photo close to its frame's shape fills it and any other is shown whole. Default: the effective design.image.fit, else 'cover' in a layout and 'contain' on a slide with no layout."
         },
         "focus": {
           "$ref": "#/$defs/ImageFocus",
@@ -6725,6 +6725,19 @@
         }
       },
       "examples": [{ "bullet": "none" }, { "bullet": { "character": "–", "color": "accent1" } }, { "style": "rows" }]
+    },
+    "DesignImage": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How the pictures of a slide's image blocks are drawn (design.image, OPF 0.38): the default fit (fit). Each field resolves on its own, nearest first: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.",
+      "properties": {
+        "fit": {
+          "type": "string",
+          "enum": ["cover", "contain", "stretch", "auto"],
+          "description": "Default fit of image blocks (and Slide.image) that set no fit of their own: 'cover' fills the frame and crops what overflows around the block's focus, 'contain' shows the whole picture in a frame of its own proportions, centered across and placed down the cell by the region's anchor (top by default), 'stretch' scales it to the frame exactly, 'auto' covers when the crop keeps at least 85% of the picture's width or height (its proportions read from the file, EXIF orientation applied) and contains otherwise; an SVG, or a picture whose size cannot be read from the document, is contained. Effective value: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's design.image.fit, then 'cover'; a slide composed with no layout shows its pictures whole ('contain') instead. Backgrounds set their own fit."
+        }
+      },
+      "examples": [{ "fit": "contain" }, { "fit": "auto" }]
     },
     "ListBulletStyle": {
       "description": "The character bullet of every level: its character, color and size.",

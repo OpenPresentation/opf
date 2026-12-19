@@ -1,4 +1,4 @@
-// LH-104: `fit: "auto"` (and `design.imageFit: "auto"`) covers when the crop keeps at least 85% of the picture along the cropped
+// LH-104: `fit: "auto"` (and `design.image: { fit: "auto" }`) covers when the crop keeps at least 85% of the picture along the cropped
 // dimension and contains otherwise; an SVG and a picture of unknown size are contained. Core decides it (fitImage, composeImage), so
 // the preview and the PPTX export draw the same fit, and the composed image says which fit `auto` took. An LH-80 track keeps its own test and crops an `auto` picture as it crops any.
 import assert from 'node:assert/strict';
@@ -48,7 +48,7 @@ test('LH-104: auto covers when the crop keeps at least 85% of the picture, else 
 
 test('LH-104: a composed image reports the fit auto took, and the frame follows it', () => {
   // Under a title the body is about 2.26:1: a 2.1:1 picture is covered (it fills the frame); a square one is contained in a frame of its own shape.
-  const wide = picture(composeSlide({ title: 'Field context', design: { imageFit: 'auto' }, blocks: [{ image: png(2100, 1000) }] }));
+  const wide = picture(composeSlide({ title: 'Field context', design: { image: { fit: 'auto' } }, blocks: [{ image: png(2100, 1000) }] }));
   assert.equal(wide.fit, 'cover');
   assert.equal(wide.autoFit, true);
   assert.deepEqual(wide.box, wide.region, 'a covered picture fills its frame');
@@ -83,7 +83,7 @@ test('LH-104: a covered auto picture keeps the focus rules: the authored focus, 
 });
 
 test('LH-104: the gallery image layout shows a near-fitting photo full frame and any other picture whole', () => {
-  assert.equal(layouts.image.design.imageFit, 'auto');
+  assert.equal(layouts.image.design.image?.fit, 'auto');
   const slide = (image) => ({ layout: 'image', title: 'Field context', image });
   // Without a title the region is the 16:9 slide: a 16:9 photo fills it. Under a title the region is about 2.24:1, so a 16:9 photo
   // (it would keep 79%) is shown whole and a wider one fills it.
@@ -103,7 +103,7 @@ test('LH-104 with LH-80: a track is a frame the engine chose to crop into, so au
   const plain = composeSlide({ title: 'Signal trend', blocks: blocks({}) });
   assert.equal(plain.track?.kind, 'picture', 'a 16:10 photo takes LH-80 track (it keeps half or more)');
   // An explicit auto, or design.imageFit auto, takes the same track, cover-cropped there with autoFit reported.
-  for (const result of [composeSlide({ title: 'Signal trend', blocks: blocks({ fit: 'auto' }) }), composeSlide({ title: 'Signal trend', design: { imageFit: 'auto' }, blocks: blocks({}) })]) {
+  for (const result of [composeSlide({ title: 'Signal trend', blocks: blocks({ fit: 'auto' }) }), composeSlide({ title: 'Signal trend', design: { image: { fit: 'auto' } }, blocks: blocks({}) })]) {
     assert.deepEqual(result.track, plain.track);
     assert.equal(picture(result).fit, 'cover');
     assert.equal(picture(result).autoFit, true);

@@ -5,7 +5,9 @@
   "language": "en-US",
   "design": {
     "background": "light1",
-    "imageFit": "contain"
+    "image": {
+      "fit": "contain"
+    }
   },
   "assets": {
     "photo": {

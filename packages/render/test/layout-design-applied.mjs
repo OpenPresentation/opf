@@ -45,7 +45,7 @@ for (const [name, deck, expected] of cases) {
 }
 
 // The geometry the preview draws from is the same one every engine reads.
-const bound = resolvePresentation(deckOf(layout({ title: { align: 'center' }, align: 'center', surface: 'card', imageFit: 'cover', list: { bullet: 'character' } }))).slides[0];
+const bound = resolvePresentation(deckOf(layout({ title: { align: 'center' }, align: 'center', surface: 'card', image: { fit: 'cover' }, list: { bullet: 'character' } }))).slides[0];
 assert.deepEqual({ ...bound.geometry.design.sources }, { 'title.align': 'layout', align: 'layout', surface: 'layout', imageFit: 'layout', listBullet: 'layout' });
 
 // surface: the layout asks for cards; since OPF 0.38 the deck's none does not remove them (the layout beats the deck); the slide's does.
@@ -64,10 +64,10 @@ const aspect = (deck) => {
   return attr(image, 'preserveAspectRatio');
 };
 const imageDeck = (design, slide = {}, deckDesign = {}) => deckOf(layout(design, [{ type: 'title' }, { type: 'image' }]), { image: { src: wide, alt: 'Wide' }, ...slide }, deckDesign);
-assert.equal(aspect(imageDeck({ imageFit: 'contain' })), 'xMidYMid meet', 'layout contain');
-assert.equal(aspect(imageDeck({ imageFit: 'contain' }, {}, { imageFit: 'stretch' })), 'xMidYMid meet', 'layout contain over deck stretch');
-assert.equal(aspect(imageDeck({}, {}, { imageFit: 'stretch' })), 'none', 'deck stretch where the layout sets nothing');
-assert.equal(aspect(imageDeck({ imageFit: 'contain' }, { design: { imageFit: 'cover' } })), 'xMidYMid slice', 'slide cover over layout contain');
+assert.equal(aspect(imageDeck({ image: { fit: 'contain' } })), 'xMidYMid meet', 'layout contain');
+assert.equal(aspect(imageDeck({ image: { fit: 'contain' } }, {}, { image: { fit: 'stretch' } })), 'xMidYMid meet', 'layout contain over deck stretch');
+assert.equal(aspect(imageDeck({}, {}, { image: { fit: 'stretch' } })), 'none', 'deck stretch where the layout sets nothing');
+assert.equal(aspect(imageDeck({ image: { fit: 'contain' } }, { design: { image: { fit: 'cover' } } })), 'xMidYMid slice', 'slide cover over layout contain');
 assert.equal(aspect(imageDeck({})), 'xMidYMid slice', 'engine default cover');
 
 // listBullet: the layout's picture bullets draw the organization's icon logo (RR-71); since OPF 0.38 they beat the deck's character.
@@ -78,4 +78,4 @@ assert.equal(bullets(listDeck({ list: { bullet: 'image' } }, { list: { bullet: '
 assert.equal(bullets(listDeck({}, { list: { bullet: 'image' } })), 2, 'deck image where the layout sets nothing');
 assert.equal(bullets(listDeck({})), 0, 'engine default draws glyph markers');
 
-console.log(`Layout design applied: ${checked} text fields at the layout, deck or slide alignment; surface, imageFit and listBullet follow the same merge.`);
+console.log(`Layout design applied: ${checked} text fields at the layout, deck or slide alignment; surface, image.fit and list.bullet follow the same merge.`);

@@ -35,12 +35,12 @@ test('every image item carries its picture geometry; an untreated block draws in
 test('fit: the block, then design.imageFit of the slide, the layout record and the deck, then cover (contain with no layout)', () => {
   const fit = (block, slide, presentation, layout) => imageOf(compose(block, { ...(presentation ? { presentation: { design: presentation } } : {}), ...(layout ? { layout: { design: layout } } : {}) }, slide ? { design: slide } : {})).image.fit;
   assert.equal(fit({}), 'contain');
-  assert.equal(fit({}, undefined, undefined, { imageFit: 'contain' }), 'contain');
-  assert.equal(fit({}, undefined, { imageFit: 'stretch' }, { imageFit: 'contain' }), 'contain');
-  assert.equal(fit({}, undefined, { imageFit: 'stretch' }, {}), 'stretch');
-  assert.equal(fit({}, { imageFit: 'cover' }, { imageFit: 'stretch' }, { imageFit: 'contain' }), 'cover');
-  assert.equal(fit({}, { imageFit: 'cover' }, { imageFit: 'stretch' }), 'cover');
-  assert.equal(fit({ fit: 'contain' }, { imageFit: 'cover' }), 'contain');
+  assert.equal(fit({}, undefined, undefined, { image: { fit: 'contain' } }), 'contain');
+  assert.equal(fit({}, undefined, { image: { fit: 'stretch' } }, { image: { fit: 'contain' } }), 'contain');
+  assert.equal(fit({}, undefined, { image: { fit: 'stretch' } }, {}), 'stretch');
+  assert.equal(fit({}, { image: { fit: 'cover' } }, { image: { fit: 'stretch' } }, { image: { fit: 'contain' } }), 'cover');
+  assert.equal(fit({}, { image: { fit: 'cover' } }, { image: { fit: 'stretch' } }), 'cover');
+  assert.equal(fit({ fit: 'contain' }, { image: { fit: 'cover' } }), 'contain');
   assert.equal(fit({ fit: 'nonsense' }), 'contain');
 });
 

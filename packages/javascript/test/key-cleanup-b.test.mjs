@@ -60,3 +60,12 @@ test('B2: design.listStyle moves into design.list.style, beside a bullet the sam
   assert.deepEqual(document.design, { list: { bullet: 'none', style: 'rows' } });
   assert.deepEqual(document.slides[0].design, { list: { style: 'stack' } });
 });
+
+test('B3: design.imageFit moves into design.image.fit', () => {
+  const deck = { design: { imageFit: 'contain' }, slides: [{ title: 'One', image: 'data:image/png;base64,AAAA', design: { imageFit: 'cover', image: { fit: 'stretch' } } }] };
+  const { fix: move } = safeFix(deck, '/design/imageFit', 'move-into-object');
+  assert.deepEqual(move.patch, [{ op: 'remove', path: '/design/imageFit' }, { op: 'add', path: '/design/image', value: { fit: 'contain' } }]);
+  const document = fixed(deck);
+  assert.deepEqual(document.design, { image: { fit: 'contain' } });
+  assert.deepEqual(document.slides[0].design, { image: { fit: 'stretch' } }, 'a design.image.fit already written wins');
+});

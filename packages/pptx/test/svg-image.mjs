@@ -122,7 +122,7 @@ async function assertNative(entries, index, picture, svgText, label, ours = true
 // contains both kinds (the fitted aspect below).
 for (const [name, svg, raster, aspect] of [['wide', wide, widePng, 2], ['tall', tall, tallPng, .5], ['square', square, squarePng, 1]]) {
   for (const fill of ['contain', 'cover']) {
-    const deck = {design: {background: light}, slides: [{title: 'Picture', layout: 'image', design: {imageFit: fill}, image: {src: svg, alt: `${name} drawing`}}]};
+    const deck = {design: {background: light}, slides: [{title: 'Picture', layout: 'image', design: {image: { fit: fill }}, image: {src: svg, alt: `${name} drawing`}}]};
     const reference = {...deck, slides: [{...deck.slides[0], image: {src: raster, alt: `${name} drawing`}}]};
     const {entries, diagnostics} = await open(deck, {strictAssets: true});
     const {entries: rasterEntries} = await open(reference, {strictAssets: true});
@@ -149,16 +149,16 @@ for (const [name, svg, raster, aspect] of [['wide', wide, widePng, 2], ['tall', 
     const [picture] = pictures(slideXml(entries)).filter(item => item.name === 'OPF image 1');
     return `${picture.xfrm} ${picture.srcRect}`;
   };
-  for (const src of [wide, tall, square, widePng, tallPng, squarePng]) assert.equal(await frames({imageFit: 'contain'}, undefined, src), await frames({}, undefined, src), 'a deck contain draws as the record on image');
-  for (const src of [wide, tall, square]) assert.equal(await frames({imageFit: 'contain'}, undefined, src), await frames({}, {imageFit: 'contain'}, src), 'auto contains an SVG');
-  assert.notEqual(await frames({imageFit: 'contain'}, undefined, widePng), await frames({}, {imageFit: 'contain'}, widePng), 'the deck contain does not reach the wide raster');
-  const deck = {language: 'en', design: {imageFit: 'contain'}, slides: [{title: 'Picture', layout: 'image', image: {src: wide, alt: 'drawing'}}]};
+  for (const src of [wide, tall, square, widePng, tallPng, squarePng]) assert.equal(await frames({image: { fit: 'contain' }}, undefined, src), await frames({}, undefined, src), 'a deck contain draws as the record on image');
+  for (const src of [wide, tall, square]) assert.equal(await frames({image: { fit: 'contain' }}, undefined, src), await frames({}, {image: { fit: 'contain' }}, src), 'auto contains an SVG');
+  assert.notEqual(await frames({image: { fit: 'contain' }}, undefined, widePng), await frames({}, {image: { fit: 'contain' }}, widePng), 'the deck contain does not reach the wide raster');
+  const deck = {language: 'en', design: {image: { fit: 'contain' }}, slides: [{title: 'Picture', layout: 'image', image: {src: wide, alt: 'drawing'}}]};
   const [finding, ...more] = validate(deck, {catalogs, only: ['opf/design-precedence']}).findings;
   assert.deepEqual(more, []);
-  assert.deepEqual([finding.severity, finding.path], ['info', '/design/imageFit']);
-  assert.equal(finding.message, 'Layout `image` sets its own design.imageFit ("auto"), so the deck\'s design.imageFit "contain" does not reach slide 1. Write design.imageFit on the slide to change it there.');
+  assert.deepEqual([finding.severity, finding.path], ['info', '/design/image/fit']);
+  assert.equal(finding.message, 'Layout `image` sets its own design.image.fit ("auto"), so the deck\'s design.image.fit "contain" does not reach slide 1. Write design.image.fit on the slide to change it there.');
   assert.match(finding.help, /The fix writes "contain" on slide 1/);
-  assert.deepEqual(finding.fixes.map(item => [item.id, item.safe, item.patch]), [['keep-design-keys', false, [{op: 'add', path: '/slides/0/design', value: {imageFit: 'contain'}}]]]);
+  assert.deepEqual(finding.fixes.map(item => [item.id, item.safe, item.patch]), [['keep-design-keys', false, [{op: 'add', path: '/slides/0/design', value: {image: { fit: 'contain' }}}]]]);
   checked++;
 }
 
@@ -176,7 +176,7 @@ for (const [name, svg, raster, aspect] of [['wide', wide, widePng, 2], ['tall', 
 
 // ---- 3. Every place an image appears.
 {
-  const logoDeck = {organization: {id: 'acme', name: 'Acme', logo: wide}, design: {imageFit: 'contain', background: light, watermark: {src: square, opacity: 1}, footer: {start: {image: 'var:organization.logo'}}},
+  const logoDeck = {organization: {id: 'acme', name: 'Acme', logo: wide}, design: {image: { fit: 'contain' }, background: light, watermark: {src: square, opacity: 1}, footer: {start: {image: 'var:organization.logo'}}},
     slides: [{title: 'Cover', layout: 'cover'}, {title: 'Body', blocks: [{type: 'text', text: 'Copy'}, {type: 'image', image: {src: wide, alt: 'Wide'}}, {type: 'image', image: tall, placement: {edge: 'end'}}]}]};
   const {entries, diagnostics, bytes} = await open(logoDeck);
   assert.deepEqual(diagnostics.filter(item => item.code === 'unresolved-asset'), []);
@@ -449,7 +449,7 @@ for (const [name, svg, raster, aspect] of [['wide', wide, widePng, 2], ['tall', 
   // The preview draws an SVG data URI as an image in the content box (preserveAspectRatio meet, or slice for cover) once the
   // renderer supports it; the raster of the same proportions is the control either way.
   for (const fill of ['contain', 'cover']) {
-    const make = source => ({design: {imageFit: fill, background: light}, slides: [{title: 'Picture', layout: 'image', image: {src: source, alt: 'x'}}]});
+    const make = source => ({design: {image: { fit: fill }, background: light}, slides: [{title: 'Picture', layout: 'image', image: {src: source, alt: 'x'}}]});
     const preview = toSvg(make(wide), 1, {trace: true}), control = toSvg(make(widePng), 1, {trace: true});
     const draws = /<image\b/.test(preview);
     const {entries} = await open(make(wide));

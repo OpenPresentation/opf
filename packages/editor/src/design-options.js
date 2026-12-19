@@ -64,7 +64,7 @@ const ENUMS = Object.freeze({
   "subtitle.align": ["start", "center", "end"],
   align: ["start", "center", "end"],
   "list.bullet": ["character", "image", "none"],
-  imageFit: ["cover", "contain", "stretch", "auto"],
+  "image.fit": ["cover", "contain", "stretch", "auto"],
   surface: ["card", "none"],
 });
 
@@ -92,7 +92,7 @@ export const DESIGN_OPTIONS = Object.freeze([
   { id: "align", label: "Text alignment", type: "enum", values: ENUMS.align, scopes: ["deck", "slide"], path: "design.align" },
   { id: "list.bullet", label: "List bullets", type: "enum", values: ENUMS["list.bullet"], scopes: ["deck", "slide"], path: "design.list.bullet" },
   { id: "surface", label: "Content surface", type: "enum", values: ENUMS.surface, scopes: ["deck", "slide"], path: "design.surface" },
-  { id: "imageFit", label: "Image fit", type: "enum", values: ENUMS.imageFit, scopes: ["deck", "slide"], path: "design.imageFit" },
+  { id: "image.fit", label: "Image fit", type: "enum", values: ENUMS["image.fit"], scopes: ["deck", "slide"], path: "design.image.fit" },
   { id: "accentFont", label: "Accent font", type: "font", scopes: ["deck", "slide"], path: "design.fontScheme.accent" },
   { id: "logo", label: "Logo", type: "logo", scopes: ["deck", "slide"], path: "design.logo" },
   { id: "watermark", label: "Watermark", type: "watermark", scopes: ["deck", "slide"], path: "design.watermark" },

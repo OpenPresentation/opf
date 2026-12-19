@@ -56,7 +56,7 @@ const svg = (presentation, slideIndex = 0) => toSvg(presentation, slideIndex + 1
 {
   assert.deepEqual(
     DESIGN_OPTIONS.map((option) => option.id),
-    ["title.align", "title.position", "title.fontSize", "opener.title.align", "opener.title.fontSize", "subtitle.align", "subtitle.fontSize", "align", "list.bullet", "surface", "imageFit", "accentFont", "logo", "watermark"],
+    ["title.align", "title.position", "title.fontSize", "opener.title.align", "opener.title.fontSize", "subtitle.align", "subtitle.fontSize", "align", "list.bullet", "surface", "image.fit", "accentFont", "logo", "watermark"],
   );
   const design = schemas.presentation.$defs.Design.properties;
   // OPF 0.38: a style object's field (`title.align`) follows its definition (TitleStyle, SubtitleStyle).
@@ -100,7 +100,7 @@ const cases = [
   // RR-71: design.logo picks the organization and shape that covers, sections and bullets draw; the organization has the logo.
   { option: "logo", value: "var:organization.logo.icon", slide: 0, setup: (editor) => setOrganizationLogo(editor, "all", "asset:logo"), patch: { op: "add", path: "/design/logo", value: "var:organization.logo.icon" } },
   { option: "watermark", value: { src: "asset:mark", opacity: 0.1 }, slide: 1, patch: { op: "add", path: "/design/watermark", value: { src: "asset:mark", opacity: 0.1 } }, preview: true },
-  { option: "imageFit", value: "contain", slide: 2, patch: { op: "add", path: "/design/imageFit", value: "contain" } },
+  { option: "image.fit", value: "contain", slide: 2, patch: { op: "add", path: "/design/image", value: { fit: "contain" } } },
   // list.bullet "image" needs a logo to draw; the fixture gives the organization one first.
   { option: "list.bullet", value: "image", slide: 1, setup: (editor) => setOrganizationLogo(editor, "all", "asset:logo"), patch: { op: "add", path: "/design/list", value: { bullet: "image" } }, preview: true },
   // list.bullet "none" draws no marker and no indent (label-and-description lists) and needs no logo.
@@ -157,9 +157,9 @@ for (const entry of cases) {
   const before = svg(editor.presentation, 2);
   // A slide with no layout gives its one picture among other blocks a cover-cropped track (LH-80), so contain, which keeps it whole in
   // the flow, is the fit that changes the preview.
-  setDesignOption(editor, "imageFit", "contain", { slideIndex: 2 });
-  assert.equal(editor.get("slides.2.design.imageFit"), "contain");
-  assert.notEqual(svg(editor.presentation, 2), before, "imageFit: the preview changes");
+  setDesignOption(editor, "image.fit", "contain", { slideIndex: 2 });
+  assert.equal(editor.get("slides.2.design.image.fit"), "contain");
+  assert.notEqual(svg(editor.presentation, 2), before, "image.fit: the preview changes");
 }
 
 // Slide scope writes the slide, never the deck; null removes it so the deck value shows again.
@@ -239,7 +239,7 @@ for (const entry of cases) {
     ["accentFont", "  ", "invalid-design-value"],
     ["watermark", { src: "asset:mark", opacity: 2 }, "invalid-design-value"],
     ["watermark", { src: "asset:mark", opacity: -1 }, "invalid-design-value"],
-    ["imageFit", "crop", "invalid-design-value"],
+    ["image.fit", "crop", "invalid-design-value"],
     ["slideImage", "asset:photo", "unknown-design-option"],
     ["logo", 4, "invalid-design-value"],
     ["logo", "asset:logo", "invalid-design-value"],

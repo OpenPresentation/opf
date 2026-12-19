@@ -18,7 +18,7 @@ const KEYS = {
   listStyle: ['rows', 'stack'],
 };
 // OPF 0.38 (cleanup B): where a design writes each key, and a design that writes one key.
-const AT = {listBullet: 'list.bullet', listStyle: 'list.style'};
+const AT = {imageFit: 'image.fit', listBullet: 'list.bullet', listStyle: 'list.style'};
 const at = key => AT[key] ?? key;
 const put = (key, value) => at(key).split('.').reduceRight((inner, segment) => ({[segment]: inner}), value);
 // OPF 0.38: the heading style objects resolve per field with the layout record above the deck: slide, layout, deck, theme.
@@ -210,22 +210,22 @@ test('layout listBullet image attaches the organization icon logo, and reports a
 });
 
 test('template geometry is authoritative while design hints retain their precedence', () => {
-  const record = layout('dir')({imageFit: 'contain', list: { bullet: 'character' }});
+  const record = layout('dir')({image: { fit: 'contain' }, list: { bullet: 'character' }});
   const slide = {title: 'T', blocks: [{text: 'First'}, {text: 'Second'}]};
   const control = composeSlide(slide, {layout: record});
-  const overridden = composeSlide({...slide, design: {imageFit: 'stretch', list: { bullet: 'none' }}}, {layout: record});
+  const overridden = composeSlide({...slide, design: {image: { fit: 'stretch' }, list: { bullet: 'none' }}}, {layout: record});
   assert.equal(overridden.design.imageFit, 'stretch');
   assert.equal(overridden.design.listBullet, 'none');
   assert.deepEqual(overridden.items.map(item=>item.box),control.items.map(item=>item.box));
 });
 
 test('the effective imageFit is the fit of every image item that sets none: cover in a layout, contain in automatic composition', () => {
-  const record = layout('contain')({imageFit: 'contain'});
+  const record = layout('contain')({image: { fit: 'contain' }});
   const fit = (slide, options) => composeSlide(slide, options).items.find(item => item.field === 'image').image.fit;
   assert.equal(composeSlide({title: 'T', image: asset('x')}, {layout: record}).design.imageFit, 'contain');
   assert.equal(fit({title: 'T', image: asset('x')}, {layout: record}), 'contain');
-  assert.equal(fit({title: 'T', image: asset('x')}, {layout: record, presentation: {design: {imageFit: 'stretch'}}}), 'contain');
-  assert.equal(fit({title: 'T', image: asset('x'), design: {imageFit: 'stretch'}}, {layout: record}), 'stretch');
+  assert.equal(fit({title: 'T', image: asset('x')}, {layout: record, presentation: {design: {image: { fit: 'stretch' }}}}), 'contain');
+  assert.equal(fit({title: 'T', image: asset('x'), design: {image: { fit: 'stretch' }}}, {layout: record}), 'stretch');
   // WI-3 (P33): a slide with no layout shows its pictures whole; a layout record without an imageFit keeps the engine default.
   assert.equal(fit({title: 'T', image: asset('x')}, {}), 'contain');
   assert.equal(fit({title: 'T', image: asset('x')}, {layout: {id: 'plain', regions: [{name: 'title'}, {name: 'body-1', accepts: ['image'], max: 1}]}}), 'cover');

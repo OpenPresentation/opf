@@ -14,7 +14,9 @@
     },
     "align": "start",
     "surface": "none",
-    "imageFit": "cover",
+    "image": {
+      "fit": "cover"
+    },
     "list": {
       "bullet": "character"
     }
@@ -70,7 +72,9 @@
     {
       "title": "Image Fill Override",
       "design": {
-        "imageFit": "contain"
+        "image": {
+          "fit": "contain"
+        }
       },
       "blocks": [
         {

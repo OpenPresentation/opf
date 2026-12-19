@@ -468,15 +468,9 @@
           ],
           "description": "The surface of the body blocks, as design.surface of a deck: 'card' draws each body block on a card, 'none' on the slide. A region's own surface replaces it in that region."
         },
-        "imageFit": {
-          "type": "string",
-          "enum": [
-            "cover",
-            "contain",
-            "stretch",
-            "auto"
-          ],
-          "description": "Default fit of the slide's image blocks: 'cover' fills the frame and crops around focus, 'contain' shows the whole picture, 'stretch' scales it to the frame, 'auto' covers when the crop keeps at least 85% of the picture and contains otherwise."
+        "image": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/DesignImage",
+          "description": "As design.image of a deck. fit: Default fit of the slide's image blocks: 'cover' fills the frame and crops around focus, 'contain' shows the whole picture, 'stretch' scales it to the frame, 'auto' covers when the crop keeps at least 85% of the picture and contains otherwise."
         },
         "list": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/DesignList",

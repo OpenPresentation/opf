@@ -34,7 +34,7 @@ for (const [width, height] of [[120, 60], [1279, 640], [3, 13], [640, 1279]]) {
 
 const original = await readFile(new URL('fixtures/images/wide.png', import.meta.url));
 const uri = bytes => `data:image/png;base64,${Buffer.from(bytes).toString('base64')}`;
-const source = {design: {fontScheme: {major: 'Arial', minor: 'Arial'}, dimensions: 'widescreen'}, slides: [{layout: 'image', title: 'K08 Replace this picture', image: {src: uri(original), alt: 'Current source image'}, design: {imageFit: 'contain'}, notes: 'Current source notes'}]};
+const source = {design: {fontScheme: {major: 'Arial', minor: 'Arial'}, dimensions: 'widescreen'}, slides: [{layout: 'image', title: 'K08 Replace this picture', image: {src: uri(original), alt: 'Current source image'}, design: {image: { fit: 'contain' }}, notes: 'Current source notes'}]};
 const fonts = await loadFonts({pack: 'office'});
 await fonts.ensure(source, {renderOptions: {catalogs: [gallery]}});
 const options = {catalogs: [gallery], fonts, seed: 86, timestamp: '2026-10-15T00:00:00Z'};
@@ -45,7 +45,7 @@ assert.match(picture, /<a:ext cx="9803014" cy="4901508"\/>/,'Authored contain ex
 const diagnostics = [], unchanged = await fromPptx(zipSync(archive), {...options, onDiagnostic: d => diagnostics.push(d)});
 assert.deepEqual(unchanged.slides[0].image, source.slides[0].image, 'Scalar image remains representable');
 assert.equal(unchanged.slides[0].blocks, undefined);
-assert.equal(unchanged.slides[0].design.imageFit, 'contain');
+assert.equal(unchanged.slides[0].design.image?.fit, 'contain');
 assert.equal(unchanged.slides[0].notes, source.slides[0].notes);
 assert.ok(!diagnostics.some(d => d.code === 'invalid-document-provenance'), 'No false fit invalidates the scalar content');
 
@@ -71,6 +71,6 @@ const cropDiagnostics = [];
 const cropped = await fromPptx(edit({transform: value => value.replace('<a:stretch>', '<a:srcRect l="1000"/><a:stretch>')}), {...options, onDiagnostic: d => cropDiagnostics.push(d)});
 assert.equal(currentImage(cropped).fit, undefined, 'A current crop is not mislabeled as stretch');
 assert.ok(cropDiagnostics.some(d => d.code === 'unsupported-image-crop'), 'Crop fidelity diagnostic remains explicit');
-const cover = structuredClone(source); cover.slides[0].design.imageFit = 'cover';
+const cover = structuredClone(source); cover.slides[0].design.image = { fit: 'cover' };
 assert.deepEqual((await fromPptx(await toPptx(cover, options), options)).slides[0].image, cover.slides[0].image, 'Existing authored cover behavior remains intact');
 console.log('Image fit serialization: exact cells, boundary stretch, unchanged scalar contain, current replacement/text/deletion authority and crop/cover controls passed.');
