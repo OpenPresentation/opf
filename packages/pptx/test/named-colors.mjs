@@ -22,12 +22,13 @@ const colors = imported => imported.slides[0].text.filter(run => typeof run === 
 
 assert.equal(validate(deck(scheme), {only: ['format']}).valid, true);
 
-// Defaults: the names point at slots, so the theme slot is written.
+// Defaults: good and bad are the engine's green and red for the slide's ground (#FAFAFA here: the light pair), written as literals;
+// neutral is the secondary text color and highlight the primary role (accent1 here), written as their theme slots.
 const defaults = await toPptx(deck(scheme), EXPORT);
 let xml = slideXml(defaults);
-assert.equal(runFill(xml, 'good'), 'accent5');
-assert.equal(runFill(xml, 'bad'), 'accent4');
-assert.equal(runFill(xml, 'neutral'), 'accent6');
+assert.equal(runFill(xml, 'good'), '15803D');
+assert.equal(runFill(xml, 'bad'), 'B91C1C');
+assert.equal(runFill(xml, 'neutral'), 'tx2');
 assert.equal(runFill(xml, 'highlight'), 'accent1');
 assert.match(runFill(xml, 'muted'), /^[0-9A-F]{6}$/, 'muted has no slot of its own: its resolved color is written');
 
@@ -44,10 +45,42 @@ for (const bytes of [defaults, own]) {
   assert.deepEqual(colors(imported), [['good', 'good'], ['bad', 'bad'], ['neutral', 'neutral'], ['highlight', 'highlight'], ['muted', 'muted']]);
 }
 
-// Chart colors take the names too: each series is written as the slot its name points at.
+// Chart colors take the names too: each series is written as the color or slot its name resolves to.
 const chartBytes = await toPptx({name: 'Chart', design: {colorScheme: scheme}, slides: [{title: 'Chart', chart: {type: 'column', data: {columns: ['Quarter', 'Up', 'Down', 'Flat'], rows: [['Q1', 3, 2, 1]]}, colors: ['good', 'bad', 'neutral']}}]}, EXPORT);
 const chartParts = unzipSync(chartBytes);
 const chartXml = dec.decode(chartParts[Object.keys(chartParts).find(name => /charts\/chart\d+\.xml$/.test(name))]);
-assert.deepEqual([...chartXml.matchAll(/<c:ser>[\s\S]*?<c:spPr><a:solidFill><a:schemeClr val="(\w+)"\/>/g)].map(match => match[1]), ['accent5', 'accent4', 'accent6']);
+assert.deepEqual([...chartXml.matchAll(/<c:ser>[\s\S]*?<c:spPr><a:solidFill><a:(?:schemeClr|srgbClr) val="(\w+)"\/>/g)].map(match => match[1]), ['15803D', 'B91C1C', 'tx2']);
 
 console.log('Named color checks passed: theme slots and hex values in the export, and the names restored on import.');
+
+// A record's named color that names another named color is ignored (it takes its default) and reported, once per path.
+{
+  const diagnostics = [];
+  const embedded = {name: 'Ignored', catalogs: {custom: {colorSchemes: {brand: {name: 'Brand', ...scheme, good: 'bad'}}}}, design: {colorScheme: 'brand'}, slides: [{title: 'One', subtitle: 'Runs', text: [{text: 'good ', color: 'good'}]}, {title: 'Two'}]};
+  const bytes = await toPptx(embedded, {...EXPORT, onDiagnostic: diagnostic => diagnostics.push(diagnostic)});
+  assert.equal(runFill(slideXml(bytes), 'good'), '15803D', 'the ignored value takes the default green');
+  assert.deepEqual(diagnostics.filter(diagnostic => diagnostic.code === 'named-color-ignored').map(({severity, path, name, value}) => ({severity, path, name, value})), [{severity: 'warning', path: 'design.colorScheme', name: 'good', value: 'bad'}]);
+}
+
+// A record with two ignored named colors reports both, once each over two slides (they share the record's path), and a strict export
+// does not refuse it: the warning is not an unresolved reference.
+{
+  const deck = {name: 'Two ignored', catalogs: {custom: {colorSchemes: {brand: {name: 'Brand', ...scheme, good: 'bad', muted: 'var:quiet'}}}}, design: {colorScheme: 'brand'}, slides: [{title: 'One'}, {title: 'Two'}]};
+  for (const strictReferences of [false, true]) {
+    const diagnostics = [];
+    await toPptx(structuredClone(deck), {...EXPORT, strictReferences, onDiagnostic: diagnostic => diagnostics.push(diagnostic)});
+    assert.deepEqual(diagnostics.filter(diagnostic => diagnostic.code === 'named-color-ignored').map(({path, name, value}) => ({path, name, value})), [
+      {path: 'design.colorScheme', name: 'good', value: 'bad'},
+      {path: 'design.colorScheme', name: 'muted', value: 'var:quiet'},
+    ], `two warnings, strictReferences: ${strictReferences}`);
+  }
+}
+
+// 0.38: chart.highlight starts from the scheme's highlight (written as its slot) and the other marks take the scheme's own muted.
+{
+  const own = {...scheme, highlight: 'accent3', muted: '#C8C8C8'};
+  const bytes = await toPptx({name: 'Highlight', design: {colorScheme: own}, slides: [{title: 'Chart', chart: {type: 'column', data: {columns: ['Quarter', 'North', 'South'], rows: [['Q1', 3, 2]]}, highlight: {series: ['North']}}}]}, EXPORT);
+  const parts = unzipSync(bytes);
+  const xml = dec.decode(parts[Object.keys(parts).find(name => /charts\/chart\d+\.xml$/.test(name))]);
+  assert.deepEqual([...xml.matchAll(/<c:ser>[\s\S]*?<c:spPr><a:solidFill><a:(schemeClr|srgbClr) val="(\w+)"\/>/g)].map(match => match[2]), ['accent3', 'C8C8C8']);
+}

@@ -15,9 +15,9 @@
   "light1": "#F7F7FA",
   "light2": "#E8E9F0",
   "good": "accent4",
-  "bad": "accent1",
+  "bad": "#A00F3A",
   "neutral": "accent5",
-  "highlight": "accent1",
+  "highlight": "primary",
   "summary": "High-energy digital accents for demos and launch moments.",
   "description": "A vivid blue-red digital palette with bright chart accents. Best for product stories that need strong on-screen presence.",
   "tags": [

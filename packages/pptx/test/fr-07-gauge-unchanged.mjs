@@ -40,6 +40,10 @@
 // 2026-12-08 for re-records that move only because gallery layout records changed): the gallery layout records carry the title keys, so only
 // the 20 ppt/tags/opfLayout*.xml parts of those records differ, each only in its stored record hash (compared part by part with the export of
 // origin/main a1969ceeb: metrics b596fdc6..., rtl c16d8c55...); the exports without a catalog and the SVGs are unchanged.
+// Named colors review (2026-12-18) re-pinned the four drawn with the gallery registered: a metric's sentiment draws in the color scheme's own
+// good, bad and neutral, so studio's positive arrows and values move from the engine green (#137337, #147739) to studio's good (#3D6B4F,
+// #3F6F51); the SVGs differ only in those fills (compared token by token with the preview of origin/main 48e71c348). The two exports without
+// a catalog, which draw the engine defaults, are unchanged.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {gallery} from '@openpresentation/gallery';
@@ -48,12 +52,12 @@ import {toPptx} from '../dist/index.js';
 import {metricsDeck} from './helpers/metrics-deck.mjs';
 
 const BEFORE = {
-  'metrics.pptx': 'f33da8f7a2b3e124968e9574ce8510eda4182b1f16261abd81172689ebedda55',
+  'metrics.pptx': 'e3bc5d2e2ad26f47cdd50f9e426dc1eabb82ceb718e34039e8e435c33af3c19d',
   'metrics.pptx-default': '3eb378e8f7c6ecb0bb08d4c5d7227612085f8c8cd9e534aea4d27c303ccd0222',
-  'metrics.svg': 'c01d7d6eaaefa1e9108b55bba39bf3db6b5091d70ba6ac9ff03467c024caa1da',
-  'rtl.pptx': '6ce61e8e69623c70dc6bbc0156bf21aa4e08f658726d3393664e56e7dc6a689b',
+  'metrics.svg': 'dd9a3f3ce00241cafad4810b5d313a7039b17b3f74496a3073f93f0567d99570',
+  'rtl.pptx': '8cbe1a4dbd6693b7f204f5cfa0df17295dfe0ce2bbab04c5db5c4a63d88ddae0',
   'rtl.pptx-default': '5e7b5cb011a359507550b9966521f2ad35b660e6eaa2261a2cae5e2ac63036a1',
-  'rtl.svg': 'e1a9bb3661acee3a1fb673227de1792f5ae31b86ce29a5f399470a4398b9bacb',
+  'rtl.svg': '533339aee61480b22cecd2b1b651b62a0e63b5b199fa6975fd94d76391602e68',
 };
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const now = {};

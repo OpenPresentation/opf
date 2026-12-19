@@ -3,8 +3,8 @@
 import {
   layoutTable, fitList, fitRichText, composeSlide, emphasisSurface, blockSurfaceLayers, slideChartBackdrop, chartItemBackdrop, resolveTextStyle, textWidthMeasurer, fitText, styledText, smallCapsParts, SMALL_CAPS_SCALE, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, textColorForFill, chartColorForFill,
   resolveColorRef as resolveCoreColorRef, colorTransform, applyColorTransform, stackedText, resolveScriptFonts, paragraphDirection, physicalAlignment, itemAlignment, patternRuns, isolateNumbers,
-  metricTrendMark as coreMetricTrendMark, metricPillFill, metricValueColor, metricGaugeDrawing, tokenizeCode, codeLineRuns, codeSyntaxPaletteForRoles, readableSchemeColor, resolveChartData,
-  timelineMarkerShapes, timelineTextColor, layoutWatermark, tableHighlightColor, tableHeaderColor,
+  metricTrendMark as coreMetricTrendMark, metricSentimentColors, metricPillFill, metricValueColor, metricGaugeDrawing, tokenizeCode, codeLineRuns, codeSyntaxPaletteForRoles, readableSchemeColor, resolveChartData,
+  timelineMarkerShapes, timelineTextColor, layoutWatermark, tableHighlightColor, chartHighlightScheme, tableHeaderColor,
   arrangementPaint, colorContrast, hairlineColor,
   codeHighlightLines, codeLineNumbers, codeHighlightBands, codeHighlightColors, fitImage, pictureOverlay, intrinsicImageAspect, intrinsicImageSize, diagramPalette, paintDiagramGroup, iconPathData,
   ENGINE_DEFAULT_THEME, ENGINE_DEFAULT_COLOR_SCHEME, ENGINE_DEFAULT_FONT_SCHEME, ENGINE_DEFAULT_CHART_TYPES
@@ -1961,9 +1961,11 @@ function renderGauge(item,gauge,bound,backdrop,options) {
   return tag('g',{...traceAttrs(options,`${item.path}.gauge`)},out.join('\n'));
 }
 
-// The trend arrow and color for a laid-out metric (core metricTrendMark); undefined without a trend.
+// The trend arrow and color for a laid-out metric (core metricTrendMark); undefined without a trend. The sentiment draws in the scheme's
+// good, bad or neutral where the scheme sets it (core metricSentimentColors), else in the engine's color, as the PPTX export does.
 function metricTrendMark(layout,bound,background) {
-  return coreMetricTrendMark(layout,{background,neutral:bound.design.roles.neutrals.trendNeutral.hex});
+  const own=metricSentimentColors(bound.design.colorScheme,name=>resolveColorRef(name,bound,undefined));
+  return coreMetricTrendMark(layout,{background,...own,neutral:own.neutral??bound.design.roles.neutrals.trendNeutral.hex});
 }
 
 function renderQuote(item, box, bound, options) {
@@ -2054,7 +2056,7 @@ function renderTable(item, box, bound, options) {
   // DD-23: the ground the table sits on: its card's fill in a card, else the slide (or emphasis surface) background.
   const ground = item.frameBox ? bound.design.roles.neutrals.card.hex : bound.design.backgroundColor ?? bound.design.colors.background;
   // LH-113: a highlighted row (table.highlight, or the rows the slide's texts name) draws on an accent tint of the ground.
-  const highlightFill = layout.rows.some((row) => row.cells.some((cell) => cell.highlighted)) ? tableHighlightColor(ground, bound.design.colors.primary, bound.design.colors.text) : undefined;
+  const highlightFill = layout.rows.some((row) => row.cells.some((cell) => cell.highlighted)) ? tableHighlightColor(ground, chartHighlightScheme(bound.design.colorScheme, { accents: bound.design.roles.map.accents, roles: { ...bound.design.colors, textSecondary: bound.design.colors.mutedText }, variables: bound.design.variables }).highlight ?? bound.design.colors.primary, bound.design.colors.text) : undefined;
   // DD-23: the header row is the ground mixed toward the text (core tableHeaderColor); its text keeps the text color.
   const headerFill = tableHeaderColor(ground, bound.design.colors.text);
   // RR-54: a dataset table has no rows or columns of its own to point at; every cell reports the table's authored path.
@@ -2157,7 +2159,7 @@ export function slideDiagramPalette(item, bound) {
   const design = bound.design;
   return diagramPalette({
     surface: diagramSurface(item, bound), text: design.colors.text, mutedText: design.colors.mutedText, colorScheme: design.colorScheme,
-    context: { accents: design.roles.map.accents, roles: design.colors, variables: design.variables },
+    context: { accents: design.roles.map.accents, roles: { ...design.colors, textSecondary: design.colors.mutedText }, variables: design.variables },
     dark: design.colorScheme.dark1 ?? ENGINE_DEFAULT_COLOR_SCHEME.dark1, light: design.colorScheme.light1 ?? ENGINE_DEFAULT_COLOR_SCHEME.light1,
     fonts: { body: design.fonts.body, code: design.fonts.code ?? design.fonts.body },
     // OPF 0.38: a highlighted diagram's drawing names the highlight and muted colors (core diagram-highlight.ts), which the palette carries.
