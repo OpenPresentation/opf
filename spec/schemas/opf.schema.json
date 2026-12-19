@@ -3888,7 +3888,7 @@
         },
         "anchor": {
           "$ref": "#/$defs/Anchor",
-          "description": "Where this block or group sits in its cell, in two named directions: x side to side and y up and down. Overrides its container's composition.anchor for this block. y top, middle or bottom moves the block, at the height it draws, to that part of its cell where the cell is taller than the block (a cell of a row or a grid, a pinned cell, a column with weights, the only block of a layout region); x start, center or end moves a picture or a shape of fixed proportions to that part of its cell where the cell is wider than its frame. Text keeps the whole width of its cell: its alignment lines up its lines. stretch fills the cell in that direction (a picture or shape whose size or proportions keep it smaller cannot fill: the warning opf/anchor-ignored). The block's place never changes its text size. On a slide with a layout, y places the only block of a region instead of the region's anchor (stretch fills the region); in a region of several blocks the region's anchor places them together. A shape block is placed in its cell like a picture (a shape of fixed proportions moves in both directions; a shape whose box fills its cell does not move, the warning opf/anchor-ignored); its text is placed in the shape by verticalAlign. Not the picture key placement, which bleeds a picture to a slide edge. See docs/dynamic-composition.md."
+          "description": "Where this block sits in its space. With top, middle or bottom the block takes the height it needs and sits there (a card hugs it). x moves a picture or a shape that is narrower than its space; text always fills the width. Wins over its group's anchor, and over a layout region's for the region's only block."
         },
         "verticalAlign": {
           "type": "string",
@@ -6837,7 +6837,7 @@
         },
         "anchor": {
           "$ref": "#/$defs/Anchor",
-          "description": "Where the blocks of this container sit, in two named directions: x side to side and y up and down, the same in every mode. Along the direction the blocks follow one another (y in a column, x in a single row) it places them together: they take the room they need and the room left over goes after them (top, start), on both sides (middle, center) or before them (bottom, end); stretch fills: a column's blocks share its height. Across that direction (x in a column, y in a row or a grid, both in a grid of several rows and columns) it places each block in its own cell, as a block's own anchor does, which wins for that block. In a grid of several rows and columns an explicit y top, middle or bottom also moves the rows together: each row takes the height its blocks need, the gap stays between rows and the room left over goes after the rows (top), on both sides (middle) or before them (bottom). A grid that fills its space, or one without an explicit y, does not change, and the type size stays. In a single row a picture or shape of fixed proportions takes only the width its height allows and text takes the rest, so x places the row only when no block is text. A lone block is placed in its cell and keeps the size it has without the key. Not inherited by nested groups. Omitted: the automatic placement (short blocks in full-height cells sit in the middle). See docs/dynamic-composition.md."
+          "description": "Where the blocks of this slide or group sit. They go toward that side: up and down, a column's blocks move together and a row's each move in their own space; side to side it is the other way round. A block's own anchor wins for that block. Not inherited by nested groups."
         },
         "distribute": {
           "$ref": "#/$defs/BlockDistribute",
@@ -6853,7 +6853,7 @@
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
-      "description": "Where something sits in the room it has, in two named directions that read the same in every mode: x side to side and y up and down. On a block or a group: the block in its cell. On a composition: the container's blocks. On a layout record, a split or a body region: the content of the regions. The text inside a box that holds it (a shape, an overlay shape, a table cell) is placed by that box's verticalAlign (up and down) and align (side to side), not by anchor.",
+      "description": "Where blocks sit, in two directions that never change: x side to side (start, center, end), y up and down (top, middle, bottom); stretch fills. Written on a block, it places that block in its space. Written in a composition, or on a layout record, a split or a region, it places the blocks inside. It never moves words: those go by align and verticalAlign.",
       "properties": {
         "x": {
           "type": "string",
