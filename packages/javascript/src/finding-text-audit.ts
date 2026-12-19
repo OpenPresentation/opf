@@ -201,6 +201,12 @@ const chartColorContrast: RuleText = (finding, _context, helpers) => {
   const { shown, muted, label } = chartColorLabel(finding, helpers);
   const contrast = measuredNumber(finding, "contrast");
   const panel = measuredText(finding, "panel");
+  // FR-20 (owner, 2026-12-19): a chart on a picture without a whole-frame overlay cannot be measured; it is reported once.
+  if (/cannot be checked/.test(finding.message))
+    return {
+      message: `The chart's colors can't be checked for contrast: it sits on a picture${/draws them as written/.test(finding.message) ? `, so ${code("colorContrast")}: ${code("adjust")} draws them as written` : ""}.`,
+      next: "give the picture a whole-frame overlay, or put the chart on a solid or gradient surface, and check the chart on the picture yourself until then.",
+    };
   if (contrast === undefined) return undefined;
   const against = /against the card/.test(finding.message) ? "the card" : /under the chart/.test(finding.message) ? "the background under the chart" : "the slide background";
   const where = `${against}${panel ? ` (${code(panel)})` : ""}`;
@@ -210,15 +216,16 @@ const chartColorContrast: RuleText = (finding, _context, helpers) => {
       next: `pick a muted color with at least 1.6:1 contrast against ${panel ? code(panel) : against}, or leave ${code("mutedColor")} out.`,
     };
   // FR-20: an authored color is drawn as written unless the chart asks for `colorContrast: adjust`.
-  if (/drawn as written/.test(finding.message))
+  if (/; it is drawn as written/.test(finding.message))
     return {
       message: `${label} (${code(shown)}) has ${num(contrast, 1)}:1 contrast against ${where}; it is drawn as written, under the 3:1 a chart mark needs.`,
       next: `pick a color with at least 3:1 contrast against ${panel ? code(panel) : against}, or set ${code("colorContrast")} to ${code("adjust")}.`,
     };
-  // Under adjust it is reported only where the chart stands on more than one color, where the one shade may not hold everywhere.
-  const shadedAgainst = match(finding.message, /drawn lighter or darker against (#[0-9A-Fa-f]{6,8})/)?.[1];
+  // FR-20 (owner, 2026-12-19): under adjust the drawn color is measured, and reported only where it is still under 3:1 somewhere.
+  const drawn = measuredText(finding, "drawn") ?? match(finding.message, /is drawn as (#[0-9A-Fa-f]{6,8})/)?.[1];
+  const shadedAgainst = match(finding.message, /shaded against (#[0-9A-Fa-f]{6,8}) alone/)?.[1];
   return {
-    message: `${label} (${code(shown)}) has ${num(contrast, 1)}:1 contrast against ${where}; it is drawn lighter or darker${shadedAgainst ? ` against ${code(shadedAgainst)}` : ""}, but the background varies, so it may stay under 3:1 in places.`,
+    message: `${label} (${code(shown)}) is drawn as ${drawn ? code(drawn) : "a shade of it"} (${code("colorContrast")}: ${code("adjust")}) and has ${num(contrast, 1)}:1 contrast against ${where}; ${shadedAgainst ? `it is shaded against ${code(shadedAgainst)} alone, and the background varies` : `no one shade reaches 3:1 on every part of it${/so it is drawn as written/.test(finding.message) ? " and keeps the series apart, so it is drawn as written" : ""}`}.`,
     next: `pick a color with at least 3:1 contrast against every part of ${against}, or remove ${code("colors")} to use the palette.`,
   };
 };

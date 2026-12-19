@@ -15,10 +15,10 @@ const DEFAULT = {up: 'positive', down: 'negative', flat: 'neutral'};
 // trend neutral (tx2 of the slide's variant, core roles.neutrals.trendNeutral), so the fixed flat colours below are only the pre-RR-96 record.
 const BEFORE = {up: {'#FFFFFF': '#15803D', '#0F172A': '#4ADE80'}, down: {'#FFFFFF': '#B91C1C', '#0F172A': '#F87171'}, flat: {'#FFFFFF': '#475569', '#0F172A': '#CBD5E1'}};
 // Cool Horizon's palette without its named colors (a scheme that sets none keeps the colors above), a dark scheme, and the Cool Horizon
-// record itself, whose good, bad and neutral the sentiment draws in (kept at 4.5:1).
+// record itself, whose positive, negative and neutral the sentiment draws in (kept at 4.5:1).
 const COOL_HORIZON = {accent1: '#36567E', accent2: '#1E9B95', accent3: '#1D5075', accent4: '#35A069', accent5: '#14705F', accent6: '#4D96BF', dark1: '#293038', dark2: '#233657', light1: '#F5F7FA', light2: '#E3EBF0'};
 const designs = [{colorScheme: COOL_HORIZON, background: '#FFFFFF'}, {background: '#0F172A', colorScheme: {light1: '#F8FAFC', dark1: '#0F172A', accent1: '#38BDF8'}}, {colorScheme: 'cool-horizon', background: '#FFFFFF'}];
-const OWN = [{}, {}, {good: '#35A069', bad: '#B3261E', neutral: '#83888D'}];
+const OWN = [{}, {}, {positive: '#35A069', negative: '#B3261E', neutral: '#83888D'}];
 
 let checked = 0;
 for (const trend of ['up', 'down', 'flat']) for (const [index, design] of designs.entries()) {
@@ -26,12 +26,12 @@ for (const trend of ['up', 'down', 'flat']) for (const [index, design] of design
   const own = OWN[index];
   const neutral = own.neutral ?? resolvePresentation(metricDeck({value: 1, label: 'x', trend: 'flat'}, design)).slides[0].design.roles.neutrals.trendNeutral.hex.toUpperCase();
   const colors = {background, ...own, neutral};
-  const COLORS = own.good ? Object.fromEntries(['positive', 'negative', 'neutral'].map(sentiment => [sentiment, {[background]: metricTrendColor(trend, {...colors, sentiment})}])) : {positive: BEFORE.up, negative: BEFORE.down, neutral: {[background]: neutral}};
+  const COLORS = own.positive ? Object.fromEntries(['positive', 'negative', 'neutral'].map(sentiment => [sentiment, {[background]: metricTrendColor(trend, {...colors, sentiment})}])) : {positive: BEFORE.up, negative: BEFORE.down, neutral: {[background]: neutral}};
   const absent = toSvg(metricDeck({value: 3.1, label: 'Churn', delta: '-0.6 pts', trend}, design), 1, {trace: true});
   const base = arrows(absent);
   assert.equal(base.length, 1, `${trend}: one arrow`);
   const backdrop = backdropOf(absent, background);
-  assert.equal(base[0].fill, backdrop !== background || own.good ? metricTrendColor(trend, {...colors, background: backdrop}) : trend === 'flat' ? neutral : BEFORE[trend][background], `${trend} on ${background}: the color drawn before sentiment existed`);
+  assert.equal(base[0].fill, backdrop !== background || own.positive ? metricTrendColor(trend, {...colors, background: backdrop}) : trend === 'flat' ? neutral : BEFORE[trend][background], `${trend} on ${background}: the color drawn before sentiment existed`);
   // An explicit sentiment equal to the trend's default is the absent one, byte for byte.
   assert.equal(toSvg(metricDeck({value: 3.1, label: 'Churn', delta: '-0.6 pts', trend, sentiment: DEFAULT[trend]}, design), 1, {trace: true}), absent, `${trend}: the default sentiment changes nothing`);
   for (const sentiment of ['positive', 'negative', 'neutral']) {

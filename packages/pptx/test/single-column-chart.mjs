@@ -83,7 +83,10 @@ for (const type of types) {
   const binned = native && spec.binning;
   const adapted = result.chartDiagnostics.filter((diagnostic) => diagnostic.code === 'chart-data-adapted');
   assert.deepEqual(adapted.map((diagnostic) => diagnostic.adaptation), binned ? [] : spec.unconfirmed ? ['chartex-fallback', 'row-numbers'] : ['row-numbers'], `${type}: the adaptation is reported`);
-  assert.deepEqual(result.chartDiagnostics.filter((diagnostic) => diagnostic.code !== 'chart-data-adapted'), [], `${type}: no other chart diagnostic by default`);
+  // 0.38: a bubble chart of one column has no size column: every bubble is drawn at one size, and core says so (chart-mapping-adapted).
+  const sizeless = (diagnostic) => type === 'bubble' && diagnostic.code === 'chart-mapping-adapted' && diagnostic.pointer === '/data/columns';
+  assert.deepEqual(result.chartDiagnostics.filter((diagnostic) => diagnostic.code !== 'chart-data-adapted' && !sizeless(diagnostic)), [], `${type}: no other chart diagnostic by default`);
+  if (type === 'bubble') assert.equal(result.chartDiagnostics.filter(sizeless).length, 1, 'bubble: the missing size column is reported');
   if (binned) assert.doesNotMatch(result.chartex, /<cx:strDim/, `${type}: the values are binned, not categorised`);
   else if (result.chartex) assert.match(result.chartex, /<cx:strDim type="cat">[\s\S]*<cx:pt idx="0">1<\/cx:pt>/, `${type}: the chartex categories are the row numbers`);
 }

@@ -23,7 +23,8 @@ There is no owner rule that text never shrinks. The line "never shrink text when
 
 ## Sealed files
 
-- The sealed files (the chart fallback archives, the RR-54 archives, the native-acceptance locks, the pins, the reference route's input and its sealed worker) change only with the owner's word. Ask once per batch, and name exactly which changes the refresh covers. A sealed file that would move for any other reason needs a new ask.
+- The sealed files are the chart fallback archives, the RR-54 archives, the native-acceptance locks, the pins, the reference route's input and its sealed worker. When an intended, reviewed change to what OPF exports moves one of them, refresh it in the same pull request without asking. The owner gave this standing approval on 2026-12-19: "if we change our OPF, obviously we need to change our test PowerPoints". The pull request names each sealed file that moved and the change that moved it, and shows that the old and the new file differ only in the lines that change intends.
+- The owner's word is still needed when a sealed file would move and the pull request cannot name the intended change that moved it, when the reference route's worker changes beyond a new stage that admits a new input, and when a PowerPoint observation does not reproduce. Ask once per batch, and name exactly which changes the refresh covers.
 - A pin that records a PowerPoint observation is never moved without measuring again in PowerPoint. The procedure is [reference-name-remeasure.md](../2026-11-12/reference-name-remeasure.md). It needs the Windows computer.
 - Goldens are regenerated only by `gh workflow run golden.yml --ref <branch>`.
 

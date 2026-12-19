@@ -67,8 +67,8 @@ const expected = {
   doughnut: {element: 'doughnutChart', seriesCount: 1},
   scatter: {element: 'scatterChart', seriesCount: 2, symbol: 'circle'},
   // 0.38: the connected scatter (c:scatterStyle lineMarker, a visible series line) and the bubble chart (mapping.size defaults to the last column).
-  'scatter-lines': {element: 'scatterChart', seriesCount: 2, symbol: 'none'},
-  'scatter-lines-with-markers': {element: 'scatterChart', seriesCount: 2, symbol: 'circle'},
+  'scatter-straight-lines': {element: 'scatterChart', seriesCount: 2, symbol: 'none'},
+  'scatter-straight-lines-with-markers': {element: 'scatterChart', seriesCount: 2, symbol: 'circle'},
   bubble: {element: 'bubbleChart', seriesCount: 1},
   // 0.38: a stock chart is four unlined, unmarked line series in a c:stockChart (high-low lines and up/down bars draw the candles).
   stock: {element: 'stockChart', seriesCount: 4, symbol: 'none'},

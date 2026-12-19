@@ -468,6 +468,10 @@
           ],
           "description": "The surface of the body blocks, as design.surface of a deck: 'card' draws each body block on a card, 'none' on the slide. A region's own surface replaces it in that region."
         },
+        "card": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/CardStyle",
+          "description": "As design.card of a deck: what a card looks like on the slides using this layout, each field on its own, below the slide's design.card and above the deck's and the theme's."
+        },
         "imageFit": {
           "type": "string",
           "enum": [

@@ -3,9 +3,9 @@ import {chartAxisFraction, chartTextSize, type ChartValueAxis} from './chart-axi
 import {chartNumber,type ResolvedChartData} from './chart-data.js';
 import {chartBarGeometry,chartBarSeriesOffset} from './chart-layer.js';
 import type {ChartPlotGeometry} from './chart-plot.js';
-import {CHART_REFERENCE_TYPES} from './chart-reference-types.js';
+import {CHART_REFERENCE_DASHES, CHART_REFERENCE_TYPES, type ChartReferenceDash} from './chart-reference-types.js';
 
-export {CHART_REFERENCE_TYPES};
+export {CHART_REFERENCE_TYPES, type ChartReferenceDash};
 export interface ChartReference {
   value: number;
   axis: 'value' | 'secondary';
@@ -32,9 +32,6 @@ export interface ChartReferenceLine extends ChartReference {
 export interface ChartReferenceDiagnostic {index: number; code: 'chart-reference-label-overflow' | 'chart-reference-label-collision'; message: string}
 export interface ChartLayerReferences {lines: ChartReferenceLine[]; diagnostics: ChartReferenceDiagnostic[]}
 const record=(v: unknown): v is Record<string,unknown>=>typeof v==='object'&&v!==null&&!Array.isArray(v);
-/** The preset dash names of a chart reference line's stroke (the names a shape outline's `Stroke.dash` takes); `dash` is the default. */
-export type ChartReferenceDash = 'solid' | 'dot' | 'dash' | 'longDash' | 'dashDot' | 'longDashDot' | 'longDashDotDot' | 'sysDot' | 'sysDash' | 'sysDashDot' | 'sysDashDotDot';
-const CHART_REFERENCE_DASHES: ReadonlySet<string> = new Set(['solid', 'dot', 'dash', 'longDash', 'dashDot', 'longDashDot', 'longDashDotDot', 'sysDot', 'sysDash', 'sysDashDot', 'sysDashDotDot']);
 /** Read only explicit properties; never parse text, suppress duplicates or impose a line cap. */
 export function chartReferences(chart: unknown): ChartReference[] {
   if(!record(chart)||typeof chart.type!=='string'||!CHART_REFERENCE_TYPES.has(chart.type)||!Array.isArray(chart.referenceLines))return [];
