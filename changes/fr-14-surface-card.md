@@ -1,0 +1,5 @@
+---
+type: changed
+packages: [opf, render, pptx]
+---
+FR-14: the word `surface: "card"` and the object `{ "preset": "card" }` now draw the same card, by one rule, in the preview and the PowerPoint export. A group gets one card: `"card"` on a group in a deck with `design.surface: "card"` drew a card per block and now draws one around the group, and every authored group of a deck with cards is one card too, its first text drawn as a heading on the card where a short one used to become a small eyebrow label above it (and a group whose heading was longer drew two cards). A lone block that fills little of its cell keeps a card that hugs its grown, centered text, with either form. A row of tiles keeps equal, full-height cards: `"card"` on blocks in a row (a deck without cards) used to hug each block's text and now fills the row's height like the object. A card with a `variant` and no `fill` of its own (`{ "preset": "card", "variant": "accent1" }`, or a `design.card` with a variant and no fill) is now filled with the variant's background, so its text reads (it drew light text on the light card, about 1.14:1); a fill the author writes still wins.
