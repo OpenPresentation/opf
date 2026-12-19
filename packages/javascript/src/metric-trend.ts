@@ -5,10 +5,11 @@
  * trend word; this gives the arrow its shape and color so both engines draw it alike. The word
  * stays the text alternative (`ariaLabel`), never rewritten source text. The arrow always points the
  * way the trend does; its color (and the delta text color) follows the sentiment, which defaults
- * to the conventional reading of the trend (up positive, down negative, flat neutral).
+ * to the conventional reading of the trend (up positive, down negative, flat neutral). A sentiment draws in the color scheme's named
+ * color for it (good, bad, neutral) where the scheme sets one, else in the engine's own color, which is that named color's default.
  */
 import type { MetricLayout } from './composition.js';
-import { isDarkColor, surfaceAltColor } from './color.js';
+import { isDarkColor, ownNamedColor, sentimentColor, surfaceAltColor } from './color.js';
 import { contrast, legible, luminance, normalize } from './legible-color.js';
 
 export type MetricTrend = 'up' | 'down' | 'flat';
@@ -47,27 +48,49 @@ export function metricValueColor(color: string, background: string, text?: strin
 export interface MetricTrendColorOptions {
   /** The slide background the metric text sits on. */
   background: string;
-  /** Neutral color for a neutral sentiment (the deck's muted text). */
+  /**
+   * The color of a neutral sentiment: the color scheme's own `neutral` where it sets one ({@link metricSentimentColors}), else the slide's
+   * secondary text slot (tx2: dark2 on a light slide, light2 on a dark one; core's `roles.neutrals.trendNeutral`).
+   */
   neutral?: string;
+  /** The color of a positive sentiment where the color scheme sets `good` itself ({@link metricSentimentColors}); absent, the engine's green ({@link sentimentColor}). */
+  good?: string;
+  /** The color of a negative sentiment where the color scheme sets `bad` itself ({@link metricSentimentColors}); absent, the engine's red ({@link sentimentColor}). */
+  bad?: string;
   /** Whether the change is good news; absent, the trend's default (up positive, down negative, flat neutral). */
   sentiment?: MetricSentiment;
 }
 
-// Positive is green, negative red, neutral the muted text color. Which one a trend gets is the
-// sentiment's call (a falling latency is good news), not the arrow's: the arrow and the word carry
-// the direction, the color carries the verdict.
-const SEMANTIC = {
-  positive: { light: '#15803D', dark: '#4ADE80' },
-  negative: { light: '#B91C1C', dark: '#F87171' },
-} as const;
+// Positive is good news, negative bad, neutral neither: the color scheme's good, bad and neutral, else the engine's green, red and
+// secondary text color. Which one a trend gets is the sentiment's call (a falling latency is good news), not the arrow's: the arrow and
+// the word carry the direction, the color carries the verdict.
 
-/** The color of a trend (or, with `options.sentiment`, of its sentiment), kept at >= 4.5:1 against the slide background. */
+/**
+ * The color of a trend (or, with `options.sentiment`, of its sentiment), kept at >= 4.5:1 against the slide background: `options.good`,
+ * `options.bad` or `options.neutral` where given, else the engine's own ({@link sentimentColor}; a gray for neutral).
+ */
 export function metricTrendColor(trend: MetricTrend, options: MetricTrendColorOptions): string {
   const background = normalize(options.background) ?? '#FFFFFF';
   const sentiment = metricEffectiveSentiment(trend, options.sentiment);
   if (sentiment === 'neutral') return legible(normalize(options.neutral) ?? (luminance(background) < .5 ? '#CBD5E1' : '#475569'), background, METRIC_TREND_MIN_CONTRAST);
-  const pair = SEMANTIC[sentiment];
-  return legible(luminance(background) < .5 ? pair.dark : pair.light, background, METRIC_TREND_MIN_CONTRAST);
+  const own = normalize(sentiment === 'positive' ? options.good : options.bad);
+  return own ? legible(own, background, METRIC_TREND_MIN_CONTRAST) : sentimentColor(sentiment === 'positive' ? 'good' : 'bad', background);
+}
+
+/**
+ * The colors a metric's sentiment takes from `colorScheme`: `good`, `bad` and `neutral` where the scheme sets them itself (core
+ * ownNamedColor), each resolved with `resolve` (the engine's ColorRef resolver for the slide, so a slot or role follows the color map). A
+ * name the scheme leaves out is absent, and the metric draws the engine's own color for it, which is what that name defaults to: so a scheme
+ * without named colors draws its metrics exactly as before named colors existed.
+ */
+export function metricSentimentColors(colorScheme: Record<string, unknown>, resolve: (reference: string) => string | undefined): Pick<MetricTrendColorOptions, 'good' | 'bad' | 'neutral'> {
+  const out: Pick<MetricTrendColorOptions, 'good' | 'bad' | 'neutral'> = {};
+  for (const name of ['good', 'bad', 'neutral'] as const) {
+    if (ownNamedColor(name, colorScheme) === undefined) continue;
+    const hex = normalize(resolve(name));
+    if (hex) out[name] = hex;
+  }
+  return out;
 }
 
 export interface MetricTrendMark {
