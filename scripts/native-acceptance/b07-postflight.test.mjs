@@ -358,7 +358,19 @@ test('reviewed observer source remains exact and B07 source binds actual worker 
   const titleKeysInputWorker=Buffer.from(titleKeysInputState);assert.equal(titleKeysInputWorker.length,93931);assert.equal(digest(titleKeysInputWorker),'371900f304a54a66eca58420d37c3dec1f67d645e20fa4c7cb33e7ccf698cd7f');
   let titleKeysInputInverse=titleKeysInputState;for(const [prior,next]of [...titleKeysInputEdits].reverse()){assert.equal(titleKeysInputInverse.split(next).length-1,1);titleKeysInputInverse=titleKeysInputInverse.replace(next,prior);}
   assert.deepEqual(Buffer.from(titleKeysInputInverse),layoutInputWorker,'Twenty-first-stage inverse preserves all twenty immutable earlier stages');
-  assert.deepEqual(readFileSync(new URL('../../'+worker,import.meta.url)),titleKeysInputWorker);
+  // Stage22 (the owner's standing approval of 2026-12-19 for sealed-file refreshes that an intended export change causes, written down in opf#1773; the release operator's order on opf#1710, 2026-12-19: chart text follows theme fonts)
+  // admits the theme-font reference export (146443 B, 29c3548e...), which differs from the stage-21 input only in ppt/charts/chart1.xml, chart2.xml and chart3.xml, each only in typeface="Figtree" becoming the theme slots +mn-lt/+mn-ea/+mn-cs; its helper series names (Target 80, Floor -10) are unchanged. Its inverse is the exact stage-21 worker.
+  const themeFontInputEdits=[
+  [
+    "if($SourceBytes -ne 146431 -or $SourceHash -cne 'bafa90d0c7bc77246cdd3eb78580e2dec66ec8a0b1888602168aea97dc807d9a'",
+    "if($SourceBytes -ne 146443 -or $SourceHash -cne '29c3548ee5a95c4e0663148daa06f9a2a5166f6aa3a00c9ed755ff965a00134c'"
+  ]
+];
+  let themeFontInputState=titleKeysInputState;for(const [prior,next]of themeFontInputEdits){assert.equal(themeFontInputState.split(prior).length-1,1);themeFontInputState=themeFontInputState.replace(prior,next);}
+  const themeFontInputWorker=Buffer.from(themeFontInputState);assert.equal(themeFontInputWorker.length,93931);assert.equal(digest(themeFontInputWorker),'4883431960d4a184407ae58e87bdb144ddaa247ead95c97c466a7d03f75b7a7c');
+  let themeFontInputInverse=themeFontInputState;for(const [prior,next]of [...themeFontInputEdits].reverse()){assert.equal(themeFontInputInverse.split(next).length-1,1);themeFontInputInverse=themeFontInputInverse.replace(next,prior);}
+  assert.deepEqual(Buffer.from(themeFontInputInverse),titleKeysInputWorker,'Twenty-second-stage inverse preserves all twenty-one immutable earlier stages');
+  assert.deepEqual(readFileSync(new URL('../../'+worker,import.meta.url)),themeFontInputWorker);
   for(const name of ['packages/pptx/test/native-process.ps1','scripts/native-acceptance/reference-chart-worker.ps1'])assert.deepEqual(readFileSync(new URL('../../'+name,import.meta.url)),execFileSync('git',['show','562a04c83f0407a2c395f6a55172b1d8120bd881:'+name],{cwd:root}));
   const runner=readFileSync(new URL('./run-b07-current-profile.ps1',import.meta.url),'utf8');
   assert.ok(runner.indexOf('if(-not $RunOffice)')<runner.indexOf('$checked=& $node $validator verify-postflight'));

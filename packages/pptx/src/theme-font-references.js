@@ -3,9 +3,12 @@
 // heading (major) and body (minor) families, so where a run's family is the one its slide's theme holds in that slot, the run names the
 // slot instead. PowerPoint resolves the reference to the same family, so the text looks the same until the user picks other fonts.
 //
-// Parts: slides (runs, tables, paragraph and list defaults) and the SmartArt data and drawing parts they own; each takes its owner's
-// theme. Chart parts keep their names: FF-08 writes the deck's body face into every chart text element explicitly, so a chart reads the
-// same in any reader (and its embedded workbook, with its own Excel theme, matches it).
+// Parts: slides (runs, tables, paragraph and list defaults) and the SmartArt data and drawing parts they own, and the chart, chartex and
+// chart style parts they own; each takes its owner's theme. Charts (opf#chart-theme-fonts): FF-08 writes the deck's body face into every
+// chart text element, and a chart that names it kept that face when the theme fonts changed, so its labels stayed in the old font while
+// the rest of the slide took the new one. A chart text element whose latin face is its theme's names the slot instead, as PowerPoint's
+// own charts do, and the East Asian and complex-script slots that only repeat that face (FF-08 writes the latin face into all three)
+// name their slots with it. The embedded workbook has its own Excel theme and keeps names.
 // The latin slot is compared with the theme's latin, ea with ea, cs with cs (a script slot only where the deck's script font is the
 // theme's own). A family both slots hold is the heading's in a title or subtitle shape and the body's elsewhere. Other families, a
 // bold face written under its style-link name (Roboto SemiBold) and empty slots keep their names. Layouts and masters already use
@@ -32,7 +35,7 @@ export function themeFontSlots(xml) {
  * One part's text with theme references where a run's family is its theme's. `heading(context)` decides, for a family both slots hold,
  * whether the run is a heading's: the part's shapes are passed one at a time (the whole part when it has none).
  */
-export function referenceThemeFonts(xml, fonts, {isHeading = () => false, keep = () => false} = {}) {
+export function referenceThemeFonts(xml, fonts, {isHeading = () => false, keep = () => false, chart = false} = {}) {
   if (!fonts || !xml.includes('typeface="')) return xml;
   const target = (element, face, heading) => {
     if (!face || face.startsWith('+')) return undefined;
@@ -46,13 +49,19 @@ export function referenceThemeFonts(xml, fonts, {isHeading = () => false, keep =
   // its latin face in cs too), both are referenced or neither is, so the slots never part.
   const properties = (group, heading) => {
     const nodes = [...group.matchAll(font)].map(([node, element, , face]) => ({node, element, face, to: target(element, face, heading)}));
-    const parted = new Set(nodes.filter(a => nodes.some(b => a.face === b.face && a.to !== b.to)).map(node => node.face));
+    // A chart's ea and cs slots that repeat its latin face (no script font of their own) follow the latin slot's reference.
+    const latin = chart ? nodes.find(node => node.element === 'latin' && node.to) : undefined;
+    if (latin) for (const node of nodes) if (node.element !== 'latin' && !node.to && node.face === latin.face) node.to = `${latin.to.slice(0, 4)}${SLOTS[node.element]}`;
+    // In a chart, slots of one face part only where one is referenced and another is not (their references differ by slot by design).
+    const differ = chart ? (a, b) => !a.to !== !b.to : (a, b) => a.to !== b.to;
+    const parted = new Set(nodes.filter(a => nodes.some(b => a.face === b.face && differ(a, b))).map(node => node.face));
     let next = group;
     // Only the typeface changes: the pitch family and character set the writer derived from the family stay with the reference.
     for (const {node, face, to} of nodes) if (to && !parted.has(face)) next = next.replace(node, node.replace(`typeface="${face}"`, `typeface="${to}"`));
     return next;
   };
-  const rewrite = (part, heading) => part.replace(/<a:(rPr|defRPr|endParaRPr)\b[^>]*?(?:\/>|>[\s\S]*?<\/a:\1>)/g, group => properties(group, heading));
+  // A chart style part's entries hold their text properties in cs:defRPr.
+  const rewrite = (part, heading) => part.replace(/<((?:a|cs):(?:rPr|defRPr|endParaRPr))\b[^>]*?(?:\/>|>[\s\S]*?<\/\1>)/g, group => properties(group, heading));
   // Shapes and graphic frames at any depth (a group's own shapes are reached one by one); a part without shapes is one context.
   if (!/<p:(?:sp|graphicFrame|cxnSp)>/.test(xml)) return rewrite(xml, false);
   return xml.replace(/<p:(sp|graphicFrame|cxnSp)>[\s\S]*?<\/p:\1>/g, node => keep(node) ? node : rewrite(node, isHeading(node)));
@@ -103,5 +112,9 @@ export function writeThemeFontReferences(output, {owned = new Set()} = {}) {
     if (!fonts) continue;
     write(slide, fonts, {isHeading: node => HEADING_SHAPE.test(node), keep});
     for (const type of ['diagramData', 'diagramDrawing']) for (const part of targets(output, slide, type)) write(part, fonts);
+    for (const type of ['chart', 'chartEx']) for (const part of targets(output, slide, type)) {
+      write(part, fonts, {chart: true});
+      for (const style of targets(output, part, 'chartStyle')) write(style, fonts, {chart: true});
+    }
   }
 }
