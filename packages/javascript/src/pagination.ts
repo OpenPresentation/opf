@@ -1,4 +1,5 @@
 import {continuationFonts,continuationFontKey,continuationFontCohort} from './continuation-fonts.js';
+import {connectorEndId,connectorEndWithId} from "./connector-end.js";
 import {isShapeBlock} from "./shape-block.js";
 import {isOverlayConnector, slideBlockIds} from "./overlay-shapes.js";
 import { codeHighlightSlice } from './code-highlight.js';
@@ -301,7 +302,7 @@ export function paginateSlide(input: unknown, options: PaginationOptions = {}): 
     for (const entry of slide.shapes) {
       if (!isRecord(entry)) continue;
       if (isRecord(entry.at)) entry.at = {...entry.at, block: follow(entry.at.block)};
-      if (isRecord(entry.connector)) entry.connector = {...entry.connector, from: follow(entry.connector.from), to: follow(entry.connector.to)};
+      if (isRecord(entry.connector)) entry.connector = {...entry.connector, from: connectorEndWithId(entry.connector.from, follow(connectorEndId(entry.connector.from))), to: connectorEndWithId(entry.connector.to, follow(connectorEndId(entry.connector.to)))};
     }
   };
   // SH-04: a page's overlay. A shape placed by fractions of the slide is on every page, as the headings are; a shape placed `at` a block is
@@ -326,9 +327,9 @@ export function paginateSlide(input: unknown, options: PaginationOptions = {}): 
     source.shapes.forEach((entry: unknown, index: number) => {
       if (!isRecord(entry) || !isOverlayConnector(entry)) return;
       const connector = isRecord(entry.connector) ? entry.connector : {};
-      const from = present(connector.from);
+      const from = present(connectorEndId(connector.from));
       if (from) starts.push(index);
-      if (from && present(connector.to)) { kept.add(index); connectors.push(index); }
+      if (from && present(connectorEndId(connector.to))) { kept.add(index); connectors.push(index); }
     });
     const shapes = source.shapes.filter((_: unknown, index: number) => kept.has(index)).map((entry: unknown) => clone(entry));
     return {...(shapes.length ? {shapes} : {}), connectors, starts};
@@ -344,7 +345,7 @@ export function paginateSlide(input: unknown, options: PaginationOptions = {}): 
       if (page < 0) return;
       const connector = isRecord(entry.connector) ? entry.connector : {};
       const target = pages[page]!;
-      target.diagnostics = [...(target.diagnostics ?? []), {code:'connector-split',path:`${sourceBase}.shapes.${index}`,message:`The connector from '${String(connector.from)}' to '${String(connector.to)}' is not drawn: its ends landed on different pages. Keep both of them on one page, or join shapes of one page.`}];
+      target.diagnostics = [...(target.diagnostics ?? []), {code:'connector-split',path:`${sourceBase}.shapes.${index}`,message:`The connector from '${String(connectorEndId(connector.from))}' to '${String(connectorEndId(connector.to))}' is not drawn: its ends landed on different pages. Keep both of them on one page, or join shapes of one page.`}];
     });
   };
 

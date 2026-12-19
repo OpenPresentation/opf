@@ -523,12 +523,12 @@ export function createShapeControls(ctx) {
     route.set(connector.route ?? "straight");
     const ends = listConnectionEnds(editor.presentation, overlay.slideIndex);
     const options = ends.map((end) => ({ value: end.path, label: `${end.label}${end.id ? ` (${end.id})` : " (no id yet)"}`, id: end.id }));
-    for (const [field, id] of [[fromEnd, connector.from], [toEnd, connector.to]]) {
+    for (const [field, id] of [[fromEnd, typeof connector.from === "string" ? connector.from : connector.from?.id], [toEnd, typeof connector.to === "string" ? connector.to : connector.to?.id]]) {
       field.setOptions(options.map(({ value, label }) => ({ value, label })));
       field.set(options.find((option) => option.id === id)?.value ?? "", options.some((option) => option.id === id) ? "" : `${id} is missing`);
     }
-    fromSite.set(show(connector.fromSite));
-    toSite.set(show(connector.toSite));
+    fromSite.set(show(connector.from?.site));
+    toSite.set(show(connector.to?.site));
   }
 
   /** The overlay shape's place: fractions of the slide, or its anchor. */

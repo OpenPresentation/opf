@@ -209,7 +209,7 @@ test('a connector between blocks that are not shapes, and a sketched connector',
 
 test('validation: placements, unknown ids, site ranges and duplicate ids', () => {
   const blocks = [{ id: 'a', text: 'a' }, { id: 'e', shape: 'ellipse' }];
-  assert.deepEqual(findings({ title: 'x', blocks, shapes: [{ id: 's', shape: 'rect', x: 0, y: 0, width: 0.1, height: 0.1 }, { connector: { from: 'a', to: 's', route: 'elbow', fromSite: 3, toSite: 0 } }] }), []);
+  assert.deepEqual(findings({ title: 'x', blocks, shapes: [{ id: 's', shape: 'rect', x: 0, y: 0, width: 0.1, height: 0.1 }, { connector: { from: { id: 'a', site: 3 }, to: { id: 's', site: 0 }, route: 'elbow' } }] }), []);
   assert.deepEqual(findings({ title: 'x', blocks, shapes: [
     { shape: 'rect', x: 0, y: 0, width: 0.1, height: 0.1, at: { block: 'a', edge: 'top' } },
     { shape: 'rect' },
@@ -217,21 +217,21 @@ test('validation: placements, unknown ids, site ranges and duplicate ids', () =>
     { shape: 'rect', at: { block: 'zz', edge: 'top' } },
     { id: 'c', connector: { from: 'a', to: 'nowhere' } },
     { connector: { from: 'c', to: 'a' } },
-    { connector: { from: 'a', to: 'e', fromSite: 4, toSite: 8 } },
+    { connector: { from: { id: 'a', site: 4 }, to: { id: 'e', site: 8 } } },
     { id: 'a', shape: 'rect', x: 0, y: 0, width: 0.1, height: 0.1 },
   ] }), [
     ['opf/schema', '/slides/0/shapes/7/id'],
     ['opf/schema', '/slides/0/shapes/0'],
     ['opf/schema', '/slides/0/shapes/1'],
     ['opf/schema', '/slides/0/shapes/2'],
-    ['opf/schema', '/slides/0/shapes/6/connector/fromSite'],
-    ['opf/schema', '/slides/0/shapes/6/connector/toSite'],
+    ['opf/schema', '/slides/0/shapes/6/connector/from/site'],
+    ['opf/schema', '/slides/0/shapes/6/connector/to/site'],
     ['opf/shape-anchor-missing', '/slides/0/shapes/3/at/block'],
     ['opf/connector-end-missing', '/slides/0/shapes/4/connector/to'],
     ['opf/connector-end-missing', '/slides/0/shapes/5/connector/from'],
   ]);
   // The ellipse has eight sites (0 to 7): 8 is out of range, 7 is not.
-  assert.deepEqual(findings({ title: 'x', blocks, shapes: [{ connector: { from: 'a', to: 'e', toSite: 7 } }] }), []);
+  assert.deepEqual(findings({ title: 'x', blocks, shapes: [{ connector: { from: 'a', to: { id: 'e', site: 7 } } }] }), []);
 });
 
 test('validation: one error for a typo, shape keys on a connector, and the SH-02 checks of overlay shapes', () => {

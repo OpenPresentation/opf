@@ -111,3 +111,14 @@ test('B5: a zone\'s dateFormat moves into date: { format } or { value, format }'
   assert.equal(document.slides[2].design?.footer?.center?.dateFormat, undefined);
   assert.equal(finding({ design: { footer: { start: { date: true } } }, slides: [{ title: 'x' }] }, '/design/footer/start/date'), undefined);
 });
+
+test('B6: a connector\'s fromSite and toSite move into from: { id, site } and to: { id, site }', () => {
+  const deck = (connector) => ({ slides: [{ title: 'Plan', blocks: [{ id: 'plan', shape: 'roundRect', text: 'Plan' }, { id: 'ship', shape: 'roundRect', text: 'Ship' }], shapes: [{ connector }] }] });
+  const both = { from: 'plan', to: 'ship', route: 'elbow', fromSite: 3, toSite: 1 };
+  const { fix: fold } = safeFix(deck(both), '/slides/0/shapes/0/connector/fromSite', 'fold-into-object');
+  assert.deepEqual(fold.patch, [{ op: 'remove', path: '/slides/0/shapes/0/connector/fromSite' }, { op: 'replace', path: '/slides/0/shapes/0/connector/from', value: { id: 'plan', site: 3 } }]);
+  assert.deepEqual(fixed(deck(both)).slides[0].shapes[0].connector, { from: { id: 'plan', site: 3 }, to: { id: 'ship', site: 1 }, route: 'elbow' });
+  assert.deepEqual(fixed(deck({ from: 'plan', to: 'ship', toSite: 0 })).slides[0].shapes[0].connector, { from: 'plan', to: { id: 'ship', site: 0 } });
+  // Without a site an end stays its id.
+  assert.equal(finding(deck({ from: 'plan', to: 'ship' }), '/slides/0/shapes/0/connector/from'), undefined);
+});

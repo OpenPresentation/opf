@@ -3277,35 +3277,43 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["from", "to"],
-      "description": "What a connector joins and how it runs. Each end attaches to a connection site of its shape: a preset's own sites (turned and flipped with the shape), or the four edge midpoints of a block that is not a shape (DrawingML's rect: 0 top, 1 left, 2 bottom, 3 right). Without 'fromSite' and 'toSite' core chooses the pair of sites that face each other with the shortest route.",
+      "description": "What a connector joins and how it runs. Each end attaches to a connection site of its shape: a preset's own sites (turned and flipped with the shape), or the four edge midpoints of a block that is not a shape (DrawingML's rect: 0 top, 1 left, 2 bottom, 3 right). Without a 'site' at an end core chooses the pair of sites that face each other with the shortest route.",
       "properties": {
         "from": {
-          "type": "string",
-          "minLength": 1,
-          "description": "The id of the block or overlay shape on this slide the connector starts at. An id that is not on the slide is a finding (opf/connector-end-missing) and the connector is not drawn."
+          "$ref": "#/$defs/ConnectorEnd",
+          "description": "The id of the block or overlay shape on this slide the connector starts at, or { id, site } to attach to one of its connection sites. An id that is not on the slide is a finding (opf/connector-end-missing) and the connector is not drawn."
         },
         "to": {
-          "type": "string",
-          "minLength": 1,
-          "description": "The id of the block or overlay shape on this slide the connector ends at."
+          "$ref": "#/$defs/ConnectorEnd",
+          "description": "The id of the block or overlay shape on this slide the connector ends at, or { id, site }."
         },
         "route": {
           "type": "string",
           "enum": ["straight", "elbow", "curved"],
           "description": "straight is one segment (straightConnector1); elbow runs horizontally and vertically (bentConnector3, bentConnector2 between perpendicular sites); curved is PowerPoint's curved connector (curvedConnector3, curvedConnector2 between perpendicular sites). Default straight."
-        },
-        "fromSite": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "The connection site index at 'from' (DrawingML's cxn idx), instead of the automatic choice. An index the shape does not have is a validation error."
-        },
-        "toSite": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "The connection site index at 'to', instead of the automatic choice."
         }
       },
-      "examples": [{ "from": "plan", "to": "build", "route": "elbow" }, { "from": "a", "to": "b", "fromSite": 3, "toSite": 1 }]
+      "examples": [{ "from": "plan", "to": "build", "route": "elbow" }, { "from": { "id": "a", "site": 3 }, "to": { "id": "b", "site": 1 } }]
+    },
+    "ConnectorEnd": {
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1, "description": "The id of the block or overlay shape on this slide." },
+            "site": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "The connection site index at this end (DrawingML's cxn idx), instead of the automatic choice. An index the shape does not have is a validation error."
+            }
+          }
+        }
+      ],
+      "description": "One end of a connector: the id of what it joins, or { id, site } to attach to a connection site (OPF 0.38; 0.37 wrote fromSite and toSite beside from and to).",
+      "examples": ["plan", { "id": "a", "site": 3 }]
     },
     "Slide": {
       "type": "object",
