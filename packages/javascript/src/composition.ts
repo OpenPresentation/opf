@@ -10520,7 +10520,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (node.children) {
       // A group drawn on a card sets its blocks inside the card's insets, as naturalHeight measures it: its blocks are measured at the
       // card's inner width, and the card's top and bottom insets are added (a card placed at this height then holds them).
-      const cellInset = cellCardInset(node), ownPad = surfacePad(node), carded = !node.bare && (cards || cardedNode(node) || node.cardSurface === true);
+      const cellInset = cellCardInset(node), ownPad = surfacePad(node), carded = !node.bare && (cards || cardedNode(node));
       const side = cellInset !== undefined ? cellInset : carded ? Math.min(CARD_INSET * scale, width / 4) : 0, cardWidth = Math.max(scale, width - (ownPad?.left ?? side) - (ownPad?.right ?? side));
       const own = inheritedSettings(settings, node.composition), row = modeFor(own) === 'row', sides = compositionInsets(own.padding, cardWidth, 0), inner = Math.max(scale, cardWidth - sides.left - sides.right);
       const between = node.gap ?? (own.gap !== undefined ? own.gap * inner : gap), share = row ? Math.max(scale, (inner - between * (node.children.length - 1)) / node.children.length) : inner;
@@ -10736,7 +10736,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const onCard = (node: Pending): boolean => !insideBare && groupCarded(node);
   // A group whose card is its own (placeNode: a surface of its own, the emphasis, a featured cell, `surface: card` where the slide draws no
   // cards): its blocks sit inside the card's insets. On the slide's cards each block of a plain group is drawn on a card of its own.
-  const groupCarded = (node: Pending): boolean => !node.bare && (cardedNode(node) || (node.cardSurface === true && (!hasCards || insideBare)));
+  const groupCarded = (node: Pending): boolean => !node.bare && cardedNode(node);
   // The area a group's blocks are arranged in (placeNode): inside its card's insets, under its icon and eyebrow bands; and their gap.
   const groupArea = (node: Pending, box: LayoutBox, settings: Composition): { area: LayoutBox; between: number } => {
     const own = groupSettings(node, settings, box), inner = inset(groupCarded(node) ? cellCardPayload(box, node) : box, own);
