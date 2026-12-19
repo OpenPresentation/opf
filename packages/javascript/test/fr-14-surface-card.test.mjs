@@ -49,6 +49,15 @@ describe('the word and the object draw one card', () => {
       assert.ok(Math.abs(box.y + box.height / 2 - (147 + 515 / 2)) < 12, `${JSON.stringify(surface)}: in the middle of the body: ${round(box)}`);
       assert.ok(item.text.fontSize > 37, `${JSON.stringify(surface)}: the text grew: ${item.text.fontSize}`);
     }
+    // Beside a plain paragraph too: the note's card hugs it in the middle of its cell, and the paragraph keeps its size.
+    const lead = 'The north depot closed in March, so every parcel for the coast now starts forty kilometers farther inland.';
+    const beside = (surface) => composeSlide(slide([{ text: lead }, { surface, text: note }]));
+    for (const surface of ['card', { preset: 'card' }]) {
+      const result = beside(surface), [box] = result.blockSurfaces.map((entry) => entry.box);
+      assert.ok(box.height < 0.6 * 515, `${JSON.stringify(surface)} beside a paragraph: the card hugs: ${round(box)}`);
+      assert.ok(Math.abs(box.y + box.height / 2 - (147 + 515 / 2)) < 12, `${JSON.stringify(surface)} beside a paragraph: centered: ${round(box)}`);
+    }
+    assert.deepEqual(drawing(beside('card')), drawing(beside({ preset: 'card' })));
   });
 
   test('a row of tiles keeps equal, full-height cards, whichever form each tile writes', () => {
