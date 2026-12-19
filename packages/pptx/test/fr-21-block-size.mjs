@@ -1,5 +1,5 @@
 // FR-21: a sized picture or shape block exports its geometry only: the native picture and the native shape sit at core's sized frame,
-// centered across its cell and at its region's anchor down it (the top without one). An unchanged picture reads back with its size from its OPF_IMAGE_V1 tag, and an unchanged shape block
+// placed in its cell by its own anchor, its container's or its region's, else where the engine places the cell's other blocks. An unchanged picture reads back with its size from its OPF_IMAGE_V1 tag, and an unchanged shape block
 // from the slide's content topology; a deck without a size exports and imports exactly as before.
 import assert from 'node:assert/strict';
 import {unzipSync} from 'fflate';
@@ -78,6 +78,51 @@ const entries = unzipSync(bytes);
   // Top, middle, bottom: the picture moves down; with no anchor it is at the top.
   assert.ok(tops[0] < tops[1] && tops[1] < tops[2], `tops ${tops}`);
   assert.ok(Math.abs(tops[3] - tops[0]) <= 9525, 'no anchor: the top');
+}
+
+// A sized picture in a region anchored x start and x end: the native frames are core's, at that side of the region.
+{
+  const layout = x => ({name: 'Media beside text', direction: 'column', regions: [{name: 'title'}, {direction: 'row', regions: [{name: 'media', accepts: ['image', 'shape'], max: 1, anchor: {x}}, {name: 'body', accepts: ['text'], max: 1}]}]});
+  const sides = ['start', 'end'];
+  const across = {
+    $schema: 'https://openpresentation.org/schema/opf/v1', name: 'Region sides', language: 'en-US',
+    catalogs: {custom: {layouts: Object.fromEntries(sides.map(x => [`media-${x}`, layout(x)]))}},
+    slides: sides.map(x => ({title: 'Survey site', layout: `media-${x}`, blocks: [{image: {src: png, alt: 'Survey site'}, shape: 'ellipse', size: {widthPx: 150}}, {text: 'Surveyors count every nest from the boat in spring and autumn. The counts go into the site list the same evening.'}]})),
+  };
+  assert.deepEqual(errorsOf(across), []);
+  const files = unzipSync(await toPptx(across));
+  for (const [index, slide] of across.slides.entries()) {
+    const composed = composeSlide(slide, {presentation: across, slideIndex: index, layout: across.catalogs.custom.layouts[slide.layout]});
+    const box = composed.items.find(entry => entry.path === `slides.${index}.blocks.0.image`).image.box, region = composed.regions.find(entry => entry.name === 'media').box;
+    const edge = sides[index] === 'start' ? box.x - region.x : region.x + region.width - box.x - box.width;
+    assert.ok(Math.abs(edge) <= 1, `${sides[index]}: at the region's ${sides[index]}`);
+    const xml = dec.decode(files[`ppt/slides/slide${index + 1}.xml`]);
+    const frame = frameOf(xml, /name="(OPF image \d+)"/.exec(xml)[1]);
+    for (const [key, value] of Object.entries({x: box.x, y: box.y, w: box.width, h: box.height})) assert.ok(Math.abs(frame[key] - emu(value)) <= 9525, `region ${sides[index]} ${key}`);
+  }
+}
+
+// A row anchored y middle and an automatic row of a sized badge and a paragraph: the native frames are core's, in the middle of the
+// row with the text beside them (the container's anchor, and with none the place the engine gives the row's short blocks).
+{
+  const rows = {
+    $schema: 'https://openpresentation.org/schema/opf/v1', name: 'Rows', language: 'en-US',
+    slides: [
+      {title: 'The south marsh site', composition: {mode: 'row', anchor: {y: 'middle'}}, blocks: [{text: 'Eight counting points on the boardwalk.'}, {image: {src: png, alt: 'Hills at the south marsh'}, shape: 'ellipse', size: {widthPx: 200}}]},
+      {title: 'Certified sites', blocks: [{shape: 'star5', size: {widthPx: 140}, text: '42'}, {text: "Forty-two sites passed the season's audit, eight more than last year. Each one has a full set of spring and autumn counts."}]},
+    ],
+  };
+  assert.deepEqual(errorsOf(rows), []);
+  const files = unzipSync(await toPptx(rows));
+  for (const [index, path, name] of [[0, 'slides.0.blocks.1.image', /name="(OPF image \d+)"/], [1, 'slides.1.blocks.0.shape', 'OPF shape slides.1.blocks.0.shape']]) {
+    const composed = composeSlide(rows.slides[index], {presentation: rows, slideIndex: index});
+    const entry = composed.items.find(item => item.path === path), box = entry.image?.box ?? entry.shape.box;
+    const text = composed.items.find(item => item.path.endsWith('.text') && item.path !== path && item.path.includes('.blocks.')).box;
+    assert.ok(Math.abs(box.y + box.height / 2 - (text.y + text.height / 2)) <= 1, `slide ${index + 1}: level with the text`);
+    const xml = dec.decode(files[`ppt/slides/slide${index + 1}.xml`]);
+    const frame = frameOf(xml, typeof name === 'string' ? name : name.exec(xml)[1]);
+    for (const [key, value] of Object.entries({x: box.x, y: box.y, w: box.width, h: box.height})) assert.ok(Math.abs(frame[key] - emu(value)) <= 9525, `row slide ${index + 1} ${key}`);
+  }
 }
 
 // Import: both blocks read back with their sizes.
