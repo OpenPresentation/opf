@@ -29,8 +29,8 @@ opf validate - --from md < deck.txt                      # stdin and other names
 - A command writes Markdown for an output ending `.opf.md` or `--to md`, else the format it read. `opf format` rewrites to the canonical form, so hand layout the dialect treats as equivalent is normalized.
 - A Markdown syntax error exits 2 with `line:column` (`opf validate` reports a `markdown/<rule>` finding and exits 1). When a rewrite has to put content into an `opf-slide` or `opf-block` fence that was not there, the CLI warns on stderr; nothing is lost.
 <!-- /plugin:omit -->
-<!-- plugin:text A file named `*.opf.md` is a Markdown deck: JSON stays canonical, and YAML and Markdown are authoring forms of the same data. `validate_deck` locates its findings at Markdown lines, and the `convert` tool turns a plain outline into a deck. -->
-
+<!-- plugin:text A file named `*.opf.md` is a Markdown deck: JSON stays canonical, and YAML and Markdown are authoring forms of the same data. `validate_deck` locates its findings at Markdown lines, and the `convert` tool turns a plain outline into a deck.
+ -->
 - In code: `parse(text, { filename })` and `stringify(deck, { filename })` from `@openpresentation/opf` read and write JSON, YAML or Markdown by file name (`parse` throws `OPFValidationError` with located findings); `open` and `save` of `@openpresentation/opf` do it for files in Node.
 
 ## The dialect in one screen

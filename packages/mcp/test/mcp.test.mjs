@@ -9,6 +9,14 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { BIN, CLI, connect, failure } from "./helpers/mcp-client.mjs";
 
+// A skill file as the server serves it: the plugin for Claude's markers (scripts/claude-plugin.mjs) taken out, its omitted steps kept.
+const withoutPluginMarkers = (text) =>
+	text
+		.replace(/^<!-- plugin:text (?:(?!-->)[\s\S])*-->\n/gmu, "")
+		.replace(/<!-- plugin:text (?:(?!-->)[\s\S])*-->/gu, "")
+		.replace(/^<!-- \/?plugin:omit -->\n/gmu, "")
+		.replace(/<!-- \/?plugin:omit -->/gu, "");
+
 // `opf-mcp`: the local MCP server over stdio, driven by the official SDK client. The tools return what the CLI commands return
 // (validate, schema, catalog, convert); the resources and prompts teach the format; the process keeps no state and reads no file.
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -407,7 +415,13 @@ describe("opf-mcp", () => {
 			assert.ok(skills.some((resource) => resource.uri === "opf://skills/opf-author/references/content.md"));
 			assert.ok(!skills.some((resource) => /scripts|agents/.test(resource.uri)));
 			const author = (await client.readResource({ uri: "opf://skills/opf-author" })).contents[0].text;
-			assert.equal(author, readFileSync(path.join(root, "skills/opf-author/SKILL.md"), "utf8").replaceAll("\r\n", "\n"));
+			// The repository's text: the plugin for Claude's markers (scripts/claude-plugin.mjs) are taken out, its omitted steps kept.
+			const source = readFileSync(path.join(root, "skills/opf-author/SKILL.md"), "utf8").replaceAll("\r\n", "\n");
+			assert.match(source, /<!-- plugin:omit -->/, "the source skill carries plugin markers");
+			assert.doesNotMatch(author, /plugin:(omit|text)/);
+			assert.equal(author, withoutPluginMarkers(source));
+			assert.match(author, /## CLI workflow/, "a step the plugin leaves out is still served");
+			assert.doesNotMatch(author, /When the user asks to see the deck, call `show_deck`/, "the plugin's own wording is not served");
 		});
 	});
 
@@ -519,7 +533,7 @@ describe("opf-mcp", () => {
 			assert.ok(text.includes("design.theme (studio is the default; night for a dark deck, gazette for an editorial one)"));
 			assert.match(text, /15 to 36 words on a slide/);
 			assert.equal(author.messages.at(-1).content.resource.uri, "opf://skills/opf-author/references/design-standard.md");
-			assert.equal(author.messages.at(-1).content.resource.text, readFileSync(path.join(root, "skills/opf-author/references/design-standard.md"), "utf8").replaceAll("\r\n", "\n"));
+			assert.equal(author.messages.at(-1).content.resource.text, withoutPluginMarkers(readFileSync(path.join(root, "skills/opf-author/references/design-standard.md"), "utf8").replaceAll("\r\n", "\n")));
 			const fix = await client.getPrompt({ name: "fix_validation_findings", arguments: { document: '{"slides":[]}' } });
 			assert.match(fix.messages[0].content.text, /\{"slides":\[\]\}/);
 			const layout = await client.getPrompt({ name: "choose_layout", arguments: { content: "three metrics and a chart" } });
