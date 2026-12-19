@@ -24,7 +24,7 @@ opf validate examples/kinds/chart.opf.json --fail-on warning
 opf convert examples/kinds/chart.opf.json chart.pptx
 ```
 
-The decks are in the repository only: they are not in the examples catalog of `@openpresentation/opf` (`opf create --example`) or in the MCP server, because some carry copies of photographs. When the photo package is published, the decks name its files instead of copies and ship with the other examples.
+The decks are in the examples catalog of `@openpresentation/opf` (`opf create --example`) and the MCP server's `list_examples`, category `kinds`, with the slide kind as the group; the photographs they name ship with them (about 1.1 MB). When the photo package is published, the decks can name its files instead of copies.
 
 Each deck embeds the records it references (`opf embed -i`), so it validates and renders without a registered catalog. After a change to a theme or layout record, run `opf embed -i` on the decks again to take the current records.
 

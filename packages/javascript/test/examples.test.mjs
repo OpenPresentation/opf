@@ -84,6 +84,21 @@ test("getExamplesByCategory returns results for a known category", () => {
   assert.ok(getExamplesByCategory("gallery").length > 0);
 });
 
+// K1: the twelve slide-kind decks of examples/kinds/ are in the catalog, category "kinds", the slide kind as the group.
+test("examples/kinds is published: twelve decks, category kinds, the kind as the group", () => {
+  const kinds = ["title", "agenda", "statement", "metrics", "chart", "list", "cards", "picture-text", "process", "timeline", "diagram", "closing"];
+  const published = getExamplesByCategory("kinds");
+  assert.deepEqual(published.map((example) => example.slug).sort(), [...kinds].sort());
+  for (const example of published) {
+    assert.equal(example.file, `examples/kinds/${example.slug}.opf.json`);
+    assert.equal(example.gallery, example.slug);
+    assert.equal(getExamplesByGallery(example.slug).length, 1);
+    assert.equal(getExample(example.slug), example);
+  }
+  assert.ok(exampleCategories.includes("kinds"));
+  assert.equal(getGallery("chart"), undefined, "kinds are groups of examples, not galleries of examples/gallery/");
+});
+
 describe("bundled docs", () => {
   test("has at least one doc", () => {
     assert.ok(docs.length > 0, "expected at least one doc");
