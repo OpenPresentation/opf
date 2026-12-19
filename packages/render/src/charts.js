@@ -42,7 +42,7 @@ function highlightFor(c, resolved, spec, data) {
   const written = chartHighlightAuthored(c.item.value, c.bound.design.colorScheme, c.colorContext, c.bound.chartBackdrop);
   const scheme = chartHighlightScheme(c.bound.design.colorScheme, c.colorContext);
   const authored = { ...written, ...(!written.mutedColor && scheme.muted ? { mutedColor: scheme.muted } : {}) };
-  return { ...marks, ...chartHighlightColors(c.surface, scheme.highlight ?? c.bound.design.colors.primary, c.labelColor, authored), ...(authored.mutedColor ? { authoredMuted: true } : {}), ...(resolved.highlight.labels ? { labels: true } : {}) };
+  return { ...marks, ...chartHighlightColors(c.surface, scheme.highlight ?? c.bound.design.colors.primary, c.labelColor, authored), ...(authored.mutedColor ? { authoredMuted: true } : {}) };
 }
 
 // FR-07 (supervisor, 2026-11-26): in a chart with bands, the muted marks of a highlight take the neutral at 1.5:1 from the chart's strongest
@@ -160,9 +160,10 @@ export const CHART_TYPES = Object.freeze({
   pie: { kind: "pie" },
   doughnut: { kind: "doughnut" },
   scatter: { kind: "scatter" },
-  // 0.38: points joined in row order (a connected scatter, a step line, a slope), with or without markers, and bubbles sized by mapping.size.
-  "scatter-lines": { kind: "scatter", lines: true, markers: false },
-  "scatter-lines-with-markers": { kind: "scatter", lines: true, markers: true },
+  // 0.38: points joined by straight lines in row order (a connected scatter, a slope; a step outline is two rows per change), without or
+  // with markers, and bubbles sized by mapping.size.
+  "scatter-straight-lines": { kind: "scatter", lines: true, markers: false },
+  "scatter-straight-lines-with-markers": { kind: "scatter", lines: true, markers: true },
   bubble: { kind: "scatter", bubble: true },
   radar: radar("standard"),
   "radar-with-markers": radar("marker"),
@@ -928,7 +929,7 @@ function renderCategoryChart(c, spec) {
   const stackedGrouping = spec.grouping === "stacked" || percent;
   // 0.38: the ends of the error bars too, as core's composed value axis holds them.
   const extents = [...stacks.flat().filter(Boolean).flatMap((point) => spec.kind === "line" || !stackedGrouping ? [point.to] : [point.from, point.to]),
-    ...chartErrorBarExtents(c.errorBars, (bar, row) => series[bar.series]?.values[row] ?? null, "y")];
+    ...chartErrorBarExtents(c.errorBars, (bar, row) => series[bar.series]?.values[row] ?? null, "value")];
   const dataMin = extents.length ? Math.min(...extents, ...((spec.kind === "bar" || spec.kind === "area") ? [0] : [])) : 0, dataMax = extents.length ? Math.max(...extents, ...((spec.kind === "bar" || spec.kind === "area") ? [0] : [])) : 1;
   // 0.38: a stock chart draws no legend unless chart.legend asks for one (placeLegend).
   const legendWidth = spec.stock ? 0 : seriesLegend(c, series, spec.kind === "line" ? "line" : undefined, spec.markers);
@@ -1043,7 +1044,8 @@ function stockColors(c) {
 
 // 0.38: the stock chart's candlesticks. Each period's wick runs from its low to its high (c:hiLowLines, CHART_STOCK_WICK_WIDTH pt in the
 // muted color) and its body from its open to its close (c:upDownBars at gap width CHART_STOCK_GAP_WIDTH): an up bar (close at or above
-// open) in `positive`, a down bar in `negative`. With a highlight, the named periods keep their colors and every other body takes the muted color.
+// open) in `positive`, a down bar in `negative`. A stock chart takes no highlight (PowerPoint's up and down bars have one color each), so every
+// period keeps its color.
 function drawCandles(c, series, { plot, band, at, categorySlot }) {
   const colors = stockColors(c);
   const [open, high, low, close] = series;
@@ -1053,8 +1055,7 @@ function drawCandles(c, series, { plot, band, at, categorySlot }) {
     const h = high?.values[i] ?? null, l = low?.values[i] ?? null, o = open?.values[i] ?? null, k = close?.values[i] ?? null;
     if (h !== null && l !== null) c.mark("line", { x1: mid, y1: at(h), x2: mid, y2: at(l), stroke: colors.wick, "stroke-width": CHART_STOCK_WICK_WIDTH * c.pt }, `${c.path}.data.rows.${i}.${high.column}`);
     if (o === null || k === null) return;
-    const dimmed = c.highlight && !c.highlight.categories[i];
-    const fill = dimmed ? c.highlight.muted : k >= o ? colors.up : colors.down;
+    const fill = k >= o ? colors.up : colors.down;
     const top = at(Math.max(o, k)), bottom = at(Math.min(o, k));
     c.mark("rect", { x: mid - bodyWidth / 2, y: top, width: bodyWidth, height: Math.max(c.pt, bottom - top), fill }, `${c.path}.data.rows.${i}.${close.column}`);
   });
@@ -1062,33 +1063,35 @@ function drawCandles(c, series, { plot, band, at, categorySlot }) {
 
 // 0.38: chart.errorBars (core resolveChartData errorBars). Each side is a line from the point's value to the value plus or minus its
 // length, with round ends, and an end cap: a tick across the bar's end as long as the point's marker (or CHART_ERROR_BAR_CAP pt). The
-// color: as written; else, with an authored highlight, the accent for a highlighted series and the muted color for the rest; else core's
+// stroke's width is in reference pixels (c.u), its dash a preset dash; a width of 0 ('none') draws nothing. The color: as written;
+// else, with an authored highlight, the accent for a highlighted series and the muted color for the rest; else core's
 // chartErrorBarColor (the chart designer's gray on a light chart). The PPTX export writes the same bars as c:errBars.
 function errorBarColor(c, bar, j) {
-  if (bar.color !== undefined) {
-    const authored = resolveChartColors([bar.color], c.bound.design.colorScheme, c.colorContext)[0];
+  if (bar.stroke.color !== undefined) {
+    const authored = resolveChartColors([bar.stroke.color], c.bound.design.colorScheme, c.colorContext)[0];
     if (authored) return authored;
   }
   if (c.errorHighlight) return c.errorHighlight.series[j] ? c.errorHighlight.accents?.[j] ?? c.errorHighlight.accent : c.errorHighlight.muted;
   return chartErrorBarColor(c.surface, c.bound.design.colors.text).hex;
 }
 
-/** Draws series `j`'s error bars in `direction`: `value(row)` is the value a bar starts from, `place(row, value)` its point on the plot. */
-function drawErrorBars(c, j, { value, place, cap = CHART_ERROR_BAR_CAP * c.pt, direction = "y" }) {
+/** Draws series `j`'s error bars along `axis`: `value(row)` is the value a bar starts from, `place(row, value)` its point on the plot. */
+function drawErrorBars(c, j, { value, place, cap = CHART_ERROR_BAR_CAP * c.pt, axis = "value" }) {
   for (const bar of c.errorBars ?? []) {
-    if (bar.series !== j || bar.direction !== direction) continue;
-    const stroke = errorBarColor(c, bar, j), width = bar.width * c.pt, path = `${c.path}.errorBars.${bar.index}`;
+    if (bar.series !== j || bar.axis !== axis || !(bar.stroke.width > 0)) continue;
+    const stroke = errorBarColor(c, bar, j), width = bar.stroke.width * c.u, path = `${c.path}.errorBars.${bar.index}`;
+    const pattern = PRESET_DASHES[bar.stroke.dash], dash = pattern ? { "stroke-dasharray": pattern.map((part) => c.num(part * width)).join(" ") } : {};
     for (let row = 0; row < bar.plusValues.length; row++) {
       const start = value(row);
       if (start === null || start === undefined || !Number.isFinite(start)) continue;
       for (const [length, sign] of [[bar.plusValues[row], 1], [bar.minusValues[row], -1]]) {
         if (length === null || length === undefined || !(length > 0)) continue;
         const [x1, y1] = place(row, start), [x2, y2] = place(row, start + sign * length);
-        c.mark("line", { x1, y1, x2, y2, stroke, "stroke-width": width, "stroke-linecap": "round" }, path);
+        c.mark("line", { x1, y1, x2, y2, stroke, "stroke-width": width, "stroke-linecap": "round", ...dash }, path);
         const span = Math.hypot(x2 - x1, y2 - y1);
         if (!bar.endCap || !(span > 0)) continue;
         const nx = -(y2 - y1) / span * cap / 2, ny = (x2 - x1) / span * cap / 2;
-        c.mark("line", { x1: x2 - nx, y1: y2 - ny, x2: x2 + nx, y2: y2 + ny, stroke, "stroke-width": width, "stroke-linecap": "round" }, path);
+        c.mark("line", { x1: x2 - nx, y1: y2 - ny, x2: x2 + nx, y2: y2 + ny, stroke, "stroke-width": width, "stroke-linecap": "round", ...dash }, path);
       }
     }
   }
@@ -1583,7 +1586,7 @@ function renderScatterChart(c, spec = {}) {
   // 0.38: the scales hold the ends of the error bars, as core's composed axes do.
   const pointValue = (bar, row) => chartNumber(c.rows[row]?.[(c.hasX ? 2 : 1) + bar.series]);
   const xStart = (bar, row) => pointValue(bar, row) === null ? null : (c.hasX ? chartNumber(c.rows[row]?.[1]) : row + 1);
-  ys.push(...chartErrorBarExtents(c.errorBars, pointValue, "y"));
+  ys.push(...chartErrorBarExtents(c.errorBars, pointValue, "value"));
   xs.push(...chartErrorBarExtents(c.errorBars, xStart, "x"));
   // LH-153: both value axes group their thousands (no format, whole numbers, one of four digits); the X axis only over a span of 1000 or more, so a column of years never reads "1,990".
   const yGroup = dataGroup(c, yFormat, ys, { zeroBased: false }), xGroup = c.hasX ? dataGroup(c, xFormat, xs, { zeroBased: false, minRange: 1000 }) : undefined;
@@ -1622,7 +1625,8 @@ function renderScatterChart(c, spec = {}) {
   const markerRadius = (spec.lines ? CHART_CONNECTED_MARKER_SIZE / 2 : 3) * c.pt;
   for (let j = 0; j < series.length; j++) {
     const s = series[j], color = seriesColor(c, j);
-    // 0.38: scatter-lines join the points in row order; a row without a point breaks the line, as PowerPoint draws a gap.
+    // 0.38: the scatter-straight-lines types join the points by straight lines in row order; a row without a point breaks the line, as
+    // PowerPoint draws a gap.
     if (spec.lines) {
       const runs = [];
       let run = [];
@@ -1636,9 +1640,9 @@ function renderScatterChart(c, spec = {}) {
       for (const line of runs) if (line.length > 1) c.mark("polyline", { points: line.map(([x, y]) => `${c.num(x)},${c.num(y)}`).join(" "), fill: "none", stroke: color, "stroke-width": 2 * c.pt, "stroke-linejoin": "round", "stroke-linecap": "round" }, `${c.path}.data.columns.${s.column}`);
     }
     // 0.38: error bars under the markers and bubbles; the end cap as wide as a marker.
-    if (c.errorBars) for (const direction of ["y", "x"]) drawErrorBars(c, j, {
-      direction, value: (row) => direction === "y" ? pointValue({ series: j }, row) : xStart({ series: j }, row),
-      place: (row, v) => direction === "y" ? [xAt(xStart({ series: j }, row)), yAt(v)] : [xAt(v), yAt(pointValue({ series: j }, row))],
+    if (c.errorBars) for (const axis of ["value", "x"]) drawErrorBars(c, j, {
+      axis, value: (row) => axis === "value" ? pointValue({ series: j }, row) : xStart({ series: j }, row),
+      place: (row, v) => axis === "value" ? [xAt(xStart({ series: j }, row)), yAt(v)] : [xAt(v), yAt(pointValue({ series: j }, row))],
       cap: radii ? undefined : markerRadius * 2
     });
     const points = radii ? [...s.points].sort((a, b) => (radii[b.row] ?? 0) - (radii[a.row] ?? 0)) : s.points;
@@ -1654,15 +1658,15 @@ function renderScatterChart(c, spec = {}) {
       }
     }
   }
-  // RR-35: a scatter label shows the Y value, and the X value as its category. 0.38: a bubble or scatter-lines label names its point (the
+  // RR-35: a scatter label shows the Y value, and the X value as its category. 0.38: a bubble or scatter-straight-lines label names its point (the
   // category column) as its category, as the chart designer labels the points it tells the story with.
   // 0.38: a bubble's or connected point's label takes its highlight color when the point is highlighted (the chart designer's named
-  // story points); highlight.labels labels only those points.
+  // story points); dataLabels.marks 'highlighted' labels only the points the authored highlight names (core keeps it only with a highlight).
   if (c.dataLabels) series.forEach((s, j) => {
     for (const point of s.points) {
       if (radii && radii[point.row] === null) continue;
       const highlighted = c.highlight && (c.highlight.series[j] || c.highlight.categories[point.row]);
-      if (c.highlight?.labels && !highlighted) continue;
+      if (c.dataLabels.marks === "highlighted" && c.errorHighlight && !(c.errorHighlight.series[j] || c.errorHighlight.categories[point.row])) continue;
       const category = spec.bubble || spec.lines ? c.label(c.rows[point.row]?.[0]) : formatChartValue(point.x, xFormat, c.language);
       drawPointLabel(c, labelString(c, { category, value: point.y, format: s.format, group: c.group(s.column) }), [xAt(point.x), yAt(point.y)], `${c.path}.data.rows.${point.row}.${s.column}`, undefined, radii ? radii[point.row] : markerRadius, highlighted && (spec.bubble || spec.lines) ? markColor(c, j, point.row) : undefined);
     }

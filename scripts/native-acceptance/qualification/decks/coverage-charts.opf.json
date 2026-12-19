@@ -1800,7 +1800,7 @@
     },
     {
       "id": "relationship-types",
-      "title": "Bubble, connected scatter and step line",
+      "title": "Bubble, connected scatter and a step outline",
       "blocks": [
         {
           "chart": {
@@ -1849,14 +1849,19 @@
             "highlight": {
               "categories": [
                 "Desks"
+              ]
+            },
+            "dataLabels": {
+              "content": [
+                "category"
               ],
-              "labels": true
+              "marks": "highlighted"
             }
           }
         },
         {
           "chart": {
-            "type": "scatter-lines-with-markers",
+            "type": "scatter-straight-lines-with-markers",
             "data": {
               "columns": [
                 "Year",
@@ -1889,13 +1894,14 @@
             "dataLabels": {
               "content": [
                 "category"
-              ]
+              ],
+              "marks": "all"
             }
           }
         },
         {
           "chart": {
-            "type": "scatter-lines",
+            "type": "scatter-straight-lines",
             "data": {
               "columns": [
                 "Point",
@@ -1983,7 +1989,7 @@
             "errorBars": [
               {
                 "series": "Rank",
-                "direction": "x",
+                "axis": "x",
                 "plus": 0,
                 "minus": {
                   "percent": 100
@@ -1991,13 +1997,15 @@
                 "endCap": false
               },
               {
-                "direction": "y",
+                "axis": "value",
                 "plus": {
                   "column": "Spread"
                 },
                 "minus": 0.5,
-                "color": "accent2",
-                "width": 2.5
+                "stroke": {
+                  "color": "accent2",
+                  "width": 3
+                }
               }
             ]
           }
@@ -2123,11 +2131,6 @@
                   14,
                   15
                 ]
-              ]
-            },
-            "highlight": {
-              "categories": [
-                "Wed"
               ]
             }
           }

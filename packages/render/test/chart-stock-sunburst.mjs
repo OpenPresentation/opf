@@ -55,16 +55,15 @@ const prices = { columns: ['Week', 'Open', 'High', 'Low', 'Close'], rows: [['W1'
   assert.deepEqual(bodies.map((body) => upper(body.fill)), traced(render({ type: 'stock', data: prices }), 'rect', /rows\.\d+\.4$/).map((body) => upper(body.fill)), 'the same up and down colors');
 }
 
-// 3. Stock with a highlight: the named period keeps its color, the others are muted.
+// 3. Stock with a highlight: PowerPoint's up and down bars have one color each, so the preview mutes nothing either and says so.
 {
+  const diagnostics = [];
   const chart = { type: 'stock', data: prices, highlight: { categories: ['W3'] } };
-  const svg = render(chart);
+  const svg = toSvg(deck(chart), 1, { trace: true, onDiagnostic: (entry) => diagnostics.push(entry) });
   const bodies = traced(svg, 'rect', /^slides\.0\.chart\.data\.rows\.\d+\.4$/);
-  const design = designOf(chart);
-  const colors = chartHighlightColors(design.backgroundColor ?? design.colors.background, design.colors.primary, design.colors.text);
   const plain = traced(render({ type: 'stock', data: prices }), 'rect', /rows\.\d+\.4$/);
-  assert.equal(upper(bodies[2].fill), upper(plain[2].fill), 'the highlighted period keeps its up color');
-  for (const index of [0, 1, 3]) assert.equal(upper(bodies[index].fill), upper(colors.muted), `period ${index} is muted`);
+  assert.deepEqual(bodies.map((body) => upper(body.fill)), plain.map((body) => upper(body.fill)), 'every period keeps its up or down color');
+  assert.deepEqual(diagnostics.filter((entry) => entry.code === 'chart-option-adapted').map((entry) => [entry.option, entry.path]), [['highlight.categories', 'slides.0.chart.highlight.categories']]);
 }
 
 // 4. Fewer than four value columns is an error: no candlestick can be drawn.

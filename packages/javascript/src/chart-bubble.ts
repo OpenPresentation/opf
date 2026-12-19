@@ -3,8 +3,8 @@
 // largest bubble at a quarter of the plot area's shorter side; every other bubble's area is in proportion to its size. A bubble whose
 // size is zero, negative or not a number is not drawn (showNegBubbles 0).
 //
-// The defaults are the ones in the chart designer sample deck (Zack Mazzoncini's Data Story Academy chart designer): bubbles at 55% of
-// Office's default size, filled at 80% opacity with no outline, and the context bubbles of a highlight at 55% opacity.
+// The defaults are the ones in the chart designer's sample deck: bubbles at 55% of Office's default size, filled at 80% opacity with
+// no outline, and the context bubbles of a highlight at 55% opacity.
 
 /** The c:bubbleScale the PPTX export writes (percent of Office's default bubble size). */
 export const CHART_BUBBLE_SCALE = 55;
@@ -31,7 +31,7 @@ export function chartBubbleRadii(sizes: readonly (number | null)[] | undefined, 
 }
 
 /**
- * 0.38: the marker size, in points, of a scatter-lines chart's points (a connected scatter): the chart designer's 12 pt circles. The
- * PPTX export writes it as `c:marker/c:size`; a plain scatter keeps its 6 pt markers.
+ * 0.38: the marker size, in points, of a scatter-straight-lines-with-markers chart's points (a connected scatter): the chart designer's 12 pt
+ * circles. The PPTX export writes it as `c:marker/c:size`; a plain scatter keeps its 6 pt markers.
  */
 export const CHART_CONNECTED_MARKER_SIZE = 12;

@@ -54,7 +54,7 @@ export function chartNumericAxes(chart: unknown, data: ResolvedChartData, geomet
       const y = chartNumber(data.rows[row]?.[first + bar.series]), x = data.hasX ? chartNumber(data.rows[row]?.[1]) : row + 1;
       return y === null || x === null ? null : {x, y};
     };
-    yValues.push(...chartErrorBarExtents(data.errorBars, (bar, row) => point(bar, row)?.y ?? null, 'y'));
+    yValues.push(...chartErrorBarExtents(data.errorBars, (bar, row) => point(bar, row)?.y ?? null, 'value'));
     xValues.push(...chartErrorBarExtents(data.errorBars, (bar, row) => point(bar, row)?.x ?? null, 'x'));
   }
   const length = Math.max(1, height - 2 * pad - 1.5 * lineHeight);

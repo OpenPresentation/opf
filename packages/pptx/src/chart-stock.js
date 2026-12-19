@@ -11,8 +11,8 @@
 //                  scheme slot (src/theme-colors.js schemeColorValue), else its sRGB value;
 //   c:axId x 2     the category and value axes the line chart already had.
 //
-// CT_StockChart has no c:grouping, c:varyColors or c:marker, and CT_UpDownBars has no per-point fill, so a category highlight cannot
-// be written: the export keeps the up and down colors and reports it (chart-option-adapted). The preview draws the same candles.
+// CT_StockChart has no c:grouping, c:varyColors or c:marker, and CT_UpDownBars has no per-point fill, so a stock chart takes no highlight:
+// core drops it with chart-option-adapted, and neither engine mutes a period. The preview draws the same candles.
 import {CHART_STOCK_GAP_WIDTH, CHART_STOCK_WICK_WIDTH} from '@openpresentation/opf/composition';
 
 const EMU_PER_POINT = 12700;
