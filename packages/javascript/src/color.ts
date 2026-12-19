@@ -781,13 +781,28 @@ export const CARD_STROKE_WIDTH = 1;
 
 /**
  * FR-14: a SurfaceStyle with its `preset` expanded: `preset: "card"` starts from the card (the card neutral's fill, its border at
- * {@link CARD_STROKE_WIDTH}; the card's shape, corner radius and inset are the SurfaceStyle's own defaults) and the style's other keys
- * replace what they name. A style without a preset is returned as it is.
+ * {@link CARD_STROKE_WIDTH}; the card's shape, corner radius and inset are the SurfaceStyle's own defaults), then the slide's resolved
+ * design.card (`card`: every field but padding, which composition applies as every card's inset), and the style's other keys replace
+ * what they name. The corner is one decision: a style that writes `shape` drops the card's radius and adjust, one that writes `radius`
+ * drops the card's adjust and one that writes `adjust` the card's radius. With a `variant` and no fill the card keeps its fill.
+ *
+ * A style without a preset starts from nothing, as before; from design.card it takes only its corner (the card's radius, else its adjust)
+ * where it is drawn as the rounded box and writes no corner of its own (its room comes from the card's inset in composition).
  */
-export function surfacePresetStyle(style: Record<string, unknown>, roles: Pick<ResolvedColorRoles, 'neutrals'>): Record<string, unknown> {
-  if (style.preset !== 'card') return style;
+export function surfacePresetStyle(style: Record<string, unknown>, roles: Pick<ResolvedColorRoles, 'neutrals'>, card?: Record<string, unknown>): Record<string, unknown> {
+  const rounded = (shape: unknown) => shape === undefined || shape === 'roundRect';
+  if (style.preset !== 'card') {
+    if (!card || !rounded(style.shape) || style.adjust !== undefined || style.radius !== undefined || !rounded(card.shape)) return style;
+    return card.radius !== undefined ? { ...style, radius: card.radius } : card.adjust !== undefined ? { ...style, adjust: card.adjust } : style;
+  }
   const { preset: _preset, ...own } = style;
-  return { fill: roles.neutrals.card.hex, stroke: { color: roles.neutrals.cardBorder.hex, width: CARD_STROKE_WIDTH }, ...own };
+  const { padding: _padding, ...frame } = card ?? {};
+  if (own.shape !== undefined) { delete frame.radius; delete frame.adjust; }
+  if (own.radius !== undefined) delete frame.adjust;
+  if (own.adjust !== undefined) delete frame.radius;
+  const merged: Record<string, unknown> = { fill: roles.neutrals.card.hex, stroke: { color: roles.neutrals.cardBorder.hex, width: CARD_STROKE_WIDTH }, ...frame, ...own };
+  if (merged.radius !== undefined && !rounded(merged.shape)) delete merged.radius;
+  return merged;
 }
 
 /** `color` over `behind` at `alpha` (0..1), in sRGB as every renderer composites. */

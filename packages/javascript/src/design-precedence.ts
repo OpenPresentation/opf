@@ -13,7 +13,7 @@
  */
 import type { JsonPatchOperation } from "./generated/types/finding.js";
 import { isRecord, pointerOf } from "./finding-text-util.js";
-import { DESIGN_HINT_KEYS, FLAT_TITLE_KEYS, isOpenerLayout, resolveDesignHints, SUBTITLE_STYLE_KEYS, TAG_STYLE_KEYS, TITLE_STYLE_KEYS } from "./design-hints.js";
+import { CARD_STYLE_KEYS, DESIGN_HINT_KEYS, FLAT_TITLE_KEYS, isOpenerLayout, resolveDesignHints, SUBTITLE_STYLE_KEYS, TAG_STYLE_KEYS, TITLE_STYLE_KEYS } from "./design-hints.js";
 import { layoutVariantApplies } from "./color.js";
 import { type CatalogOptions, resolveReference } from "./catalog-refs.js";
 import { layoutDefault, slideTheme } from "./title-keys.js";
@@ -23,13 +23,14 @@ const CHIP_FIELDS = ["shape", "fill", "color"] as const;
 const styleKeys = (owner: string, keys: readonly string[]) => keys.flatMap((key) => (key === "chip" ? CHIP_FIELDS.map((field) => `${owner}.chip.${field}`) : [`${owner}.${key}`]));
 /**
  * Every design key a layout record and a deck can both set (dotted down to a style field), which resolves slide, layout record, deck,
- * theme: the shared keys, the variant, FR-12's design.chip, and each field of design.title, design.subtitle, design.opener.{title, subtitle}
- * and design.tag (its chip by field). test/precedence-keys.test.mjs derives the same set from the two schemas. Validation reports a deck or theme value
+ * theme: the shared keys, the variant, FR-12's design.chip, and each field of design.title, design.subtitle, design.opener.{title, subtitle},
+ * design.tag (its chip by field) and FR-14's design.card. test/precedence-keys.test.mjs derives the same set from the two schemas. Validation reports a deck or theme value
  * a record beats for any of them (opf/design-precedence, info).
  */
 export const PRECEDENCE_KEYS: readonly string[] = Object.freeze([
   ...DESIGN_HINT_KEYS, "variant", "chip", ...styleKeys("title", TITLE_STYLE_KEYS), ...styleKeys("subtitle", SUBTITLE_STYLE_KEYS),
   ...styleKeys("opener.title", TITLE_STYLE_KEYS.filter((key) => key !== "position")), ...styleKeys("opener.subtitle", SUBTITLE_STYLE_KEYS), ...styleKeys("tag", TAG_STYLE_KEYS),
+  ...styleKeys("card", CARD_STYLE_KEYS),
 ]);
 /**
  * The keys whose winner the 0.38 order changed against 0.37 (slide > deck > theme > record then): the shared keys and the title's align and
@@ -100,8 +101,8 @@ function designOf(owner: unknown, layout = false): Record<string, unknown> {
 
 /** A value at a dotted key (a style field, or a chip field), undefined where a level is missing. */
 const resolvedValue = (resolved: unknown, key: string): unknown => key.split(".").reduce<unknown>((value, segment) => (isRecord(value) ? value[segment] : undefined), resolved);
-/** The resolved fields the order decides on a slide: the shared keys, then each field of the resolved title, subtitle and tag (the chip by field). */
-const RESOLVED_FIELDS: readonly string[] = Object.freeze([...DESIGN_HINT_KEYS, ...styleKeys("title", TITLE_STYLE_KEYS), ...styleKeys("subtitle", SUBTITLE_STYLE_KEYS), ...styleKeys("tag", TAG_STYLE_KEYS)]);
+/** The resolved fields the order decides on a slide: the shared keys, then each field of the resolved title, subtitle, tag (the chip by field) and card. */
+const RESOLVED_FIELDS: readonly string[] = Object.freeze([...DESIGN_HINT_KEYS, ...styleKeys("title", TITLE_STYLE_KEYS), ...styleKeys("subtitle", SUBTITLE_STYLE_KEYS), ...styleKeys("tag", TAG_STYLE_KEYS), ...styleKeys("card", CARD_STYLE_KEYS)]);
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const resolve = (document: unknown, kind: "layouts" | "themes", reference: string, options: CatalogOptions) => {
   try { return resolveReference(document, kind, reference, options); } catch { return undefined; }
@@ -144,6 +145,8 @@ export function slidePrecedence(document: unknown, index: number, options: Catal
     // A chip resolves as one value: its source and path are the chip's.
     const chip = field.startsWith("tag.chip.") ? "tag.chip" : field, from = sources[chip], value = resolvedValue(above, field);
     if (value === undefined || same(value, resolvedValue(now, field)) || (from !== "deck" && from !== "theme")) continue;
+    // design.card.padding resolves side by side: a record that adds sides the deck leaves out takes nothing from it.
+    if (field === "card.padding" && paddingKept(value, resolvedValue(now, field))) continue;
     // The deck key the value came from: on an opener, design.opener.title's field or design.title's (the path names it); a theme's alike.
     const style = field.split(".")[0]!;
     const openerKey = opener && (style === "title" || style === "subtitle") ? `opener.${field}` : undefined;
@@ -163,6 +166,13 @@ export function slidePrecedence(document: unknown, index: number, options: Catal
   const outerChip = deckDesign.chip !== undefined ? { value: deckDesign.chip, from: "deck" as const } : themeDesign.chip !== undefined ? { value: themeDesign.chip, from: "theme" as const } : undefined;
   if (outerChip && record.chip !== undefined && own.chip === undefined && chipLoses(outerChip.value, record.chip)) push("chip", outerChip.value, outerChip.from, record.chip);
   return overrides.length ? { overrides } : undefined;
+}
+
+/** Whether every side of a resolved card padding `outer` is still the side of `nearer` (a number is every side). */
+function paddingKept(outer: unknown, nearer: unknown): boolean {
+  const sides = (value: unknown): Record<string, unknown> => typeof value === "number" ? { top: value, bottom: value, start: value, end: value } : isRecord(value) ? value : {};
+  const a = sides(outer), b = sides(nearer);
+  return Object.entries(a).every(([side, size]) => b[side] === size);
 }
 
 /** Whether a deck's or theme's design.chip loses a field (or the whole chip) to a layout record's (the record nearer, field by field). */

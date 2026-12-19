@@ -1512,6 +1512,90 @@
           }
         }
       ]
+    },
+    {
+      "id": "card-style",
+      "title": "Cards drawn from one card style",
+      "composition": {
+        "mode": "row"
+      },
+      "design": {
+        "card": {
+          "fill": "light2",
+          "stroke": {
+            "color": "accent1",
+            "width": 2
+          },
+          "radius": 16,
+          "shadow": "soft",
+          "padding": 28,
+          "opacity": 0.95,
+          "variant": "light2"
+        }
+      },
+      "blocks": [
+        {
+          "surface": "card",
+          "text": "Harbor map: every berth and crane in one shared view."
+        },
+        {
+          "surface": "card",
+          "text": "Tide feed: live water levels every five minutes."
+        },
+        {
+          "surface": {
+            "preset": "card",
+            "radius": 4,
+            "shadow": "none"
+          },
+          "text": "Crew roster: who is on which quay, shift by shift."
+        }
+      ]
+    },
+    {
+      "id": "card-shape",
+      "title": "Cards with snipped corners on a dark slide",
+      "composition": {
+        "mode": "row"
+      },
+      "design": {
+        "variant": "dark1",
+        "card": {
+          "fill": "#FFFFFF",
+          "shape": "snip1Rect",
+          "adjust": {
+            "adj": 0.12
+          },
+          "shadow": "none",
+          "padding": {
+            "top": 20,
+            "bottom": 20,
+            "start": 28,
+            "end": 28
+          },
+          "variant": {
+            "background": "light1",
+            "accents": [
+              "accent1",
+              "accent2",
+              "accent3",
+              "accent4",
+              "accent5",
+              "accent6"
+            ]
+          }
+        }
+      },
+      "blocks": [
+        {
+          "surface": "card",
+          "text": "White cards keep their fill on the dark slide."
+        },
+        {
+          "surface": "card",
+          "text": "The text on them takes a dark color that reads on white."
+        }
+      ]
     }
   ]
 }
