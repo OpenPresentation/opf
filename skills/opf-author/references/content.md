@@ -92,20 +92,20 @@ A table's text draws at the body size (about 19 pt, next to 24 pt bullets) and t
       "title": "North America leads growth",
       "table": {
         "columns": [
-          {"value": "Region", "style": {"bold": true, "padding": {"top": 12, "right": 16, "bottom": 12, "left": 16}}},
-          {"value": "Q4 revenue", "style": {"bold": true, "align": "end", "padding": {"top": 12, "right": 16, "bottom": 12, "left": 16}}},
-          {"value": "Growth", "style": {"bold": true, "align": "end", "padding": {"top": 12, "right": 16, "bottom": 12, "left": 16}}}
+          {"value": "Region", "style": {"bold": true, "padding": {"top": 12, "bottom": 12, "start": 16, "end": 16}}},
+          {"value": "Q4 revenue", "style": {"bold": true, "align": "end", "padding": {"top": 12, "bottom": 12, "start": 16, "end": 16}}},
+          {"value": "Growth", "style": {"bold": true, "align": "end", "padding": {"top": 12, "bottom": 12, "start": 16, "end": 16}}}
         ],
         "rows": [
           [
-            {"value": "North America", "style": {"padding": {"top": 12, "right": 16, "bottom": 12, "left": 16}}},
-            {"value": "$18.1M", "style": {"align": "end", "padding": {"top": 12, "right": 16, "bottom": 12, "left": 16}}},
-            {"value": [{"text": "+46%", "bold": true, "color": "accent2"}], "style": {"align": "end", "padding": {"top": 12, "right": 16, "bottom": 12, "left": 16}}}
+            {"value": "North America", "style": {"padding": {"top": 12, "bottom": 12, "start": 16, "end": 16}}},
+            {"value": "$18.1M", "style": {"align": "end", "padding": {"top": 12, "bottom": 12, "start": 16, "end": 16}}},
+            {"value": [{"text": "+46%", "bold": true, "color": "accent2"}], "style": {"align": "end", "padding": {"top": 12, "bottom": 12, "start": 16, "end": 16}}}
           ],
           [
-            {"value": "EMEA", "style": {"padding": {"top": 12, "right": 16, "bottom": 12, "left": 16}}},
-            {"value": "$11.5M", "style": {"align": "end", "padding": {"top": 12, "right": 16, "bottom": 12, "left": 16}}},
-            {"value": "+40%", "style": {"align": "end", "padding": {"top": 12, "right": 16, "bottom": 12, "left": 16}}}
+            {"value": "EMEA", "style": {"padding": {"top": 12, "bottom": 12, "start": 16, "end": 16}}},
+            {"value": "$11.5M", "style": {"align": "end", "padding": {"top": 12, "bottom": 12, "start": 16, "end": 16}}},
+            {"value": "+40%", "style": {"align": "end", "padding": {"top": 12, "bottom": 12, "start": 16, "end": 16}}}
           ]
         ],
         "alt": "North America grew 46% to $18.1M in Q4, ahead of EMEA at 40%."
@@ -170,7 +170,7 @@ Do not size a centered box to fake a start-aligned label. `align` (`start`, `cen
 {
   "title": "The rollout runs in three steps",
   "shapes": [
-    { "shape": "rightArrow", "x": 0.06, "y": 0.42, "width": 0.88, "height": 0.2, "align": "start", "padding": { "left": 32 }, "text": "Pilot, then regions, then everyone" }
+    { "shape": "rightArrow", "x": 0.06, "y": 0.42, "width": 0.88, "height": 0.2, "align": "start", "padding": { "start": 32 }, "text": "Pilot, then regions, then everyone" }
   ]
 }
 ```

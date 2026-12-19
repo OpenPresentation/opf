@@ -16,7 +16,7 @@
           "height": 0.2,
           "align": "start",
           "padding": {
-            "left": 32
+            "start": 32
           },
           "text": "Pilot, then regions, then everyone"
         },
@@ -37,7 +37,7 @@
           "height": 0.14,
           "align": "end",
           "padding": {
-            "right": 24
+            "end": 24
           },
           "text": "Owner: regional leads"
         }

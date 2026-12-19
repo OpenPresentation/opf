@@ -393,7 +393,7 @@
           "height": 0.14,
           "fill": "light2",
           "padding": {
-            "left": 20,
+            "start": 20,
             "top": 4
           },
           "verticalAlign": "top",

@@ -98,7 +98,7 @@
               "style": {
                 "align": "left",
                 "borders": {
-                  "left": {
+                  "start": {
                     "color": "accent1",
                     "width": 1
                   }
