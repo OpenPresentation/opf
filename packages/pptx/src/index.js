@@ -3399,7 +3399,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     } else if (nativePlans.some(plan => plan.item === item)) {
       // RR-88: the first native body is the Body placeholder; every further one is an ordinary native text box at its region.
       const plan = nativePlans.find(plan => plan.item === item);
-      const body = addNativeBody(slide, plan, itemContext, options, {textBoxOptions, nativeFontOptions, exportColor, nativeColor, linkColor, langOptions, solidColorXml});
+      const body = addNativeBody(slide, plan, itemContext, options, {textBoxOptions, nativeFontOptions, eyebrowOptions, exportColor, nativeColor, linkColor, langOptions, solidColorXml});
       context.nativeBodies.set(body.objectName, body.defaults);
       if (plan === nativeBody && !plan.carded) context.placeholderBindings.set(body.objectName, {slide: slideIndex, region: nativeBody.region, object: 'body'});
     } else if(['text','title','subtitle','tag'].includes(item.field)&&(item.text?.placement||item.text?.sourceLines)&&!item.text.richLines) {
