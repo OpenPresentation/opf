@@ -62,7 +62,7 @@ test('genuine old registry PPTX imports as the exact current document without re
   assert.equal(back.slides[0].shapes[1].at.height, 0.5);
   assert.deepEqual(back.datasets, old.datasets);
   assert.deepEqual(back.extensions, old.extensions);
-  assert.deepEqual(back.slides[1].table.rows[0][1].style.borders, old.slides[1].table.rows[0][1].style.borders);
+  assert.deepEqual(back.slides[1].table.rows[0][1].style.borders, {start: old.slides[1].table.rows[0][1].style.borders.left});
   assert.equal(diagnostics.some(finding => /invalid-.*provenance|dataset-unavailable/.test(finding.code)), false);
 });
 
