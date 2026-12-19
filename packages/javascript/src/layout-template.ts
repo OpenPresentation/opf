@@ -49,6 +49,16 @@ export const anchorX = (value: unknown): RegionAnchorX | undefined => {
   const x = record(value).x;
   return (REGION_ANCHORS_X as readonly unknown[]).includes(x) ? x as RegionAnchorX : undefined;
 };
+/**
+ * FR-15 (lone): the regions whose `anchor.y` the record wrote (on the region, a split above it or the record), not the default top.
+ * A written anchor places a short body, which LH-48 grows, where the engine otherwise centers it (composition.ts, writtenPlace). Kept
+ * out of LayoutRegion's own keys, so the compiled region reads as the record describes it; keepAnchorWritten carries it to a copy.
+ */
+const writtenAnchors = new WeakSet<LayoutRegion>();
+/** Whether the record wrote the region's `anchor.y` (its own, a split's or the record's). */
+export const anchorWritten = (region: LayoutRegion): boolean => writtenAnchors.has(region);
+/** `copy` of `region` (a region with a rule changed) keeps whether its anchor was written. */
+export const keepAnchorWritten = <T extends LayoutRegion>(region: LayoutRegion, copy: T): T => { if (writtenAnchors.has(region)) writtenAnchors.add(copy); return copy; };
 /** An inherited anchor: each direction by itself. */
 interface InheritedAnchor { y?: RegionAnchor; x?: RegionAnchorX }
 const inheritAnchor = (value: unknown, outer: InheritedAnchor | undefined): InheritedAnchor | undefined => {
@@ -202,7 +212,7 @@ export function layoutRegion(name: string, value: unknown, inherited?: Inherited
   const accepts = Array.isArray(entry.accepts) ? [...new Set(entry.accepts.filter((kind): kind is RegionKind => (REGION_KINDS as readonly unknown[]).includes(kind)))] : [...REGION_KINDS];
   const flow = (REGION_FLOWS as readonly unknown[]).includes(entry.flow) ? entry.flow as RegionFlow : 'auto';
   const max = Number.isInteger(entry.max) && (entry.max as number) >= 1 && (entry.max as number) <= MAX_REGION_BLOCKS ? entry.max as number : 6;
-  return {
+  const region: LayoutRegion = {
     name,
     accepts,
     role: (REGION_ROLES as readonly unknown[]).includes(entry.role) ? entry.role as RegionRole : 'primary',
@@ -216,6 +226,8 @@ export function layoutRegion(name: string, value: unknown, inherited?: Inherited
     empty: entry.empty === 'keep' ? 'keep' : 'collapse',
     ...(entry.bleed !== true && (['card', 'emphasis', 'none'].includes(entry.surface as string) || (entry.surface !== null && typeof entry.surface === 'object' && !Array.isArray(entry.surface))) ? { surface: entry.surface } : {}),
   };
+  if ((anchorY(entry.anchor) ?? inherited?.y) !== undefined) writtenAnchors.add(region);
+  return region;
 }
 
 /** LH-07: the sequence a region draws (its `arrangement` when that is `steps` or `numbered`). */
