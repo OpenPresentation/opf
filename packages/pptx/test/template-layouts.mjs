@@ -262,7 +262,8 @@ assert.deepEqual(diagnostics.filter(item => /layout|region|packaging/.test(item.
     const xml = slideXml(id);
     assert.ok(checkOrder(xml, `${id} slide`) > 3);
     assert.ok([...xml.matchAll(/<p:pic>[\s\S]*?<\/p:pic>/g)].every(([shape]) => !/<p:ph\b/.test(shape) || /<a:picLocks noGrp="1"/.test(shape)), 'A placeholder picture is locked against grouping, as PowerPoint writes it');
-    assert.ok(!/<p:sp>(?:(?!<\/p:sp>)[\s\S])*<p:ph\b(?:(?!<\/p:sp>)[\s\S])*<\/p:sp>/.test(xml.replace(/<p:sp>(?:(?!<\/p:sp>)[\s\S])*type="(?:title|ctrTitle|dt|ftr|sldNum)"[\s\S]*?<\/p:sp>/g, '')),
+    // FR-13 C: a bound subtitle (subTitle) is the slide's subtitle, as a bound title is its title: not an empty region placeholder.
+    assert.ok(!/<p:sp>(?:(?!<\/p:sp>)[\s\S])*<p:ph\b(?:(?!<\/p:sp>)[\s\S])*<\/p:sp>/.test(xml.replace(/<p:sp>(?:(?!<\/p:sp>)[\s\S])*type="(?:title|ctrTitle|subTitle|dt|ftr|sldNum)"[\s\S]*?<\/p:sp>/g, '')),
       `${id}: no empty region placeholder is instantiated on a filled slide (no prompt)`);
   }
   // The content topology names the region each root block was drawn in.
