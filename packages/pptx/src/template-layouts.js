@@ -100,7 +100,7 @@ export function placeholderType(region) {
 }
 
 /** Which slide objects a placeholder of each type takes (binding a `none` region's lone object). */
-const BINDS = {title: ['title'], ctrTitle: ['title'], body: ['body'], pic: ['picture'], chart: ['chart'], tbl: ['table'], obj: ['picture', 'chart', 'table']};
+const BINDS = {title: ['title'], ctrTitle: ['title'], subTitle: ['subtitle'], body: ['body'], pic: ['picture'], chart: ['chart'], tbl: ['table'], obj: ['picture', 'chart', 'table']};
 export const bindsObject = (type, object) => (BINDS[type] ?? []).includes(object);
 
 /** The placeholder index of each region: its kind's base plus its position among the regions of that kind (REGION_IDX_BASE). */
@@ -263,6 +263,17 @@ export function layoutPlaceholders(template) {
     return [...result.filter(placeholder => !regions.has(placeholder.name)), {name: 'Body', type: 'body', idx, anchor: {top: 't', middle: 'ctr', bottom: 'b'}[anchor], ...emu(box), style}];
   }
   return result;
+}
+
+/**
+ * FR-13 C: whether the slide layout of a template slide (`{template, areaOptions}`, as the exporter records it) declares a Subtitle
+ * placeholder (an opener's, or a `subtitle` area's), cached per template key in `cache`.
+ */
+export function layoutHasSubtitle(entry, cache = new Map()) {
+  if (!entry?.template) return false;
+  const key = entry.template.key;
+  if (!cache.has(key)) cache.set(key, layoutPlaceholders({...entry.template, areaOptions: entry.areaOptions}).some(placeholder => placeholder.type === 'subTitle'));
+  return cache.get(key);
 }
 
 const PROMPTS = {title: 'Click to edit Master title style', ctrTitle: 'Click to edit Master title style', subTitle: 'Click to edit Master subtitle style', body: 'Click to edit Master text styles', obj: 'Click to edit Master text styles'};
@@ -454,7 +465,7 @@ export function writeTemplateLayouts(output, slides, templates, bindings = new M
       const placeholder = layout.placeholders.get(binding.region);
       if (!placeholder || !bindsObject(placeholder.type, binding.object)) continue;
       const ph = `<p:ph${placeholder.type === 'obj' ? '' : ` type="${placeholder.type}"`}${placeholder.idx !== undefined ? ` idx="${placeholder.idx}"` : ''}/>`;
-      const element = binding.object === 'picture' ? 'pic' : ['title', 'body'].includes(binding.object) ? 'sp' : 'graphicFrame';
+      const element = binding.object === 'picture' ? 'pic' : ['title', 'subtitle', 'body'].includes(binding.object) ? 'sp' : 'graphicFrame';
       const pattern = new RegExp(`<p:${element}>[\\s\\S]*?<\\/p:${element}>`, 'g');
       slideXml = slideXml.replace(pattern, shape => {
         if (unescapeAttribute(shape.match(/<p:cNvPr\b[^>]*\bname="([^"]*)"/)?.[1] ?? '') !== objectName || /<p:ph\b/.test(shape)) return shape;
