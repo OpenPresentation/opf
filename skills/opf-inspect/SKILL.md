@@ -1,14 +1,18 @@
 ---
 name: opf-inspect
-description: "Inspect OPF schema fields and catalog records or diagnose invalid OPF documents. Use for exact allowed options, schema-versus-reference warnings, and local format validation rather than visual-fidelity certification."
+description: "Fix an OPF deck that has errors or warnings, or will not validate, open or export, and look up exact schema fields and catalog records. Use for allowed options, schema-versus-reference warnings and local format validation rather than visual-fidelity certification."
 license: MIT
 ---
 
 # Inspect and validate OPF locally
 
+## In a conversation with the OPF connector
+
+When the OPF MCP server is connected and nothing is installed locally, check with its tools instead of the helper below: its validation tool (the same check as `opf validate`) returns `{ ok, findings[] }` for the deck, and `show_deck` returns the same findings, each finding with a rule id, a JSON Pointer path and a hint. Fix the errors, then call it again until `ok` is true. `get_schema` returns a schema or one part of it for an exact field, and `get_catalog_record` one catalog record. The server checks against the OPF version it runs: a field it does not know may be newer than that version, so say so rather than guess. Then show the deck with `show_deck`.
+
 Read the actual schema/package version used by the project. Current source is authoritative for this repository; an installed package is authoritative for that consumer. Use the v2 intent layouts (48 in this source) from the installed `@openpresentation/gallery` package that matches the core schema. Avoid using historical documentation or old gallery snippets as a competing schema.
 
-The bundled [inspection helper](scripts/opf-inspect.mjs) reads schemas, catalogs, and documents locally. It does not fetch resources or modify files. Run it with Node 24 from a project that has `@openpresentation/opf` installed, from the OPF checkout after building, or set `OPF_ROOT` to that checkout. Replace the skill path below with the directory where this skill was installed.
+The [inspection helper](https://github.com/OpenPresentation/opf/blob/main/skills/opf-inspect/scripts/opf-inspect.mjs) (`scripts/opf-inspect.mjs` in this skill's folder of the OPF repository; the plugin for Claude leaves it out) reads schemas, catalogs, and documents locally. It does not fetch resources or modify files. Run it with Node 24 from a project that has `@openpresentation/opf` installed, from the OPF checkout after building, or set `OPF_ROOT` to that checkout. Replace the skill path below with the directory where this skill was installed.
 
 ```sh
 node skills/opf-inspect/scripts/opf-inspect.mjs version
