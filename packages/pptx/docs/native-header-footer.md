@@ -20,7 +20,7 @@ speaker) are `{{ }}` variables inside the zone's `text` (FA-31): there are no pe
 | OPF part | PowerPoint object | Notes |
 | --- | --- | --- |
 | `footer.<zone>.text` without a `{{slide.number}}` (the first one, one accepted line) | **Footer placeholder** (`ftr`, layout idx 11) | The dialog's Footer text. |
-| `footer.<zone>.date` (the first one, one line) | **Date placeholder** (`dt`, idx 10) | `date: true` is a live `datetime1`-`datetime7` field ("Update automatically") when a field of the deck's language, else of English (United States), shows its `dateFormat` ([Dates and languages](#dates-and-languages-rr-102)); a fixed or literal date, or a pattern no field shows, is fixed text ("Fixed"). |
+| `footer.<zone>.date` (the first one, one line) | **Date placeholder** (`dt`, idx 10) | `date: true` is a live `datetime1`-`datetime7` field ("Update automatically") when a field of the deck's language, else of English (United States), shows its `format` ([Dates and languages](#dates-and-languages-rr-102)); a fixed or literal date, or a pattern no field shows, is fixed text ("Fixed"). |
 | `footer.<zone>.text` with `{{slide.number}}` (the first one, one line) | **Slide Number placeholder** (`sldNum`, idx 12) | The substituted number is a live `slidenum` field, and words around it (`Page `, ` of 12`) are fixed runs beside it (the default since RR-102). With `slideNumberFields: 'static'` a number with words around it is an ordinary tagged shape with the number as fixed text ([Slide number with words around it](#slide-number-with-words-around-it-rr-91-rr-102)). |
 | every header part (text, socials, date, image) | ordinary tagged shapes, on the slide master or a layout when repeated (RR-72) | PowerPoint slides have no header placeholder (`hdr` exists on notes and handouts only). A header `{{slide.number}}` is still a live field inside its shape, which stays on each slide. |
 | footer socials, image (a logo reference included) | ordinary tagged shapes, on the slide master or a layout when repeated (RR-72) | No native object. |
@@ -69,7 +69,7 @@ the template; a fixed-number export and a live one re-import to the same text).
 A current date (`date: true`) is a PowerPoint date field, which Insert > Header & Footer shows as Date and time, Update
 automatically, with the field type as the selected format and the field's `lang` as the Language. PowerPoint draws a type
 differently in each language (`datetime1` is `11/6/2026` in English (United States), `06/11/2026` in English (United Kingdom),
-`06.11.2026` in German), while OPF draws `dateFormat` with the month and weekday names of the language where the date is drawn (the slide's, else the
+`06.11.2026` in German), while OPF draws a date's `format` with the month and weekday names of the language where the date is drawn (the slide's, else the
 deck's; English when none is declared, FR-10). So the exporter writes the field whose display is OPF's:
 
 1. a field of the deck's language that shows the pattern, with the deck's `lang` (the dialog shows the deck's language);
@@ -101,13 +101,13 @@ language whose month names are not English keeps its numeric patterns.
 A day shown as `6` or `06` and the year's width are observed; a month was `11`, so its width is read as the day's (the language's
 Windows short and long date patterns agree). OPF's default `M/d/yyyy` is therefore an English (United States) field in every deck
 whose language has no such field, en-GB included. Import reads a field's type in its run's `lang` (en-US when absent): a
-`datetime1` field in a German deck returns as `dateFormat: 'dd.MM.yyyy'`, and a field in a language without a list, or a time, keeps
+`datetime1` field in a German deck returns as `date: { format: 'dd.MM.yyyy' }`, and a field in a language without a list, or a time, keeps
 its current words as a literal date.
 
-A **fixed date** is "Fixed" with its words, as OPF draws them: a string with `dateFormat` (an ISO date) is formatted, a string without
+A **fixed date** is "Fixed" with its words, as OPF draws them: `{ value, format }` (an ISO date) is formatted, a string without
 one is kept literally, an ISO string included (`2026-11-05`), because that is what the preview draws (core's rule: without
-`dateFormat` a date string is "literal, editable source text"); formatting it only in PowerPoint would make preview and export
-disagree. Add `dateFormat` to have it formatted in both.
+a `format` a date string is "literal, editable source text"); formatting it only in PowerPoint would make preview and export
+disagree. Write `{ value, format }` to have it formatted in both.
 
 ## Literal footer text as a shape
 
@@ -162,7 +162,7 @@ do not change.
   slides but not by all of them goes on a layout: each distinct set of such parts gets its own layout, a copy of the master's layout
   with RR-11's three placeholders and `p:hf`, named `OPF furniture 1`, `OPF furniture 2`, ..., so a logo with `onLight`/`onDark`
   variants has one layout per background tone and a section's header text one layout per section. A slide that does not show every
-  part on the master (its footer hidden, `design.footer: false`) uses a layout with `showMasterSp="0"` (PowerPoint's Hide
+  part on the master (its footer hidden, `design.footer: "none"`) uses a layout with `showMasterSp="0"` (PowerPoint's Hide
   Background Graphics), carrying whatever shared parts it does show, or none (`OPF no furniture`). A slide that shows exactly the
   master's parts stays on the master's own layout. Lifted shapes are named `OPF furniture <kind> <zone> <field>[ line N]`.
 * **What stays on the slide.** A part drawn on one slide only (nothing repeats; a one-slide deck keeps all its furniture on the slide),
@@ -212,7 +212,7 @@ do not change.
   (`hdr="0"`, `ftr` and `dt` `1` when the deck footer has them). Import reads only the notes body, so these never become speaker
   notes. The handout master is not written: PowerPoint makes one when Handout Master view is opened.
 * **Presentation and "Don't show on title slide".** OPF has no option that hides furniture on covers or title slides: a cover
-  shows the deck's footer unless the slide says `design.footer: false`. So `showSpecialPlsOnTitleSld` is not written: its default
+  shows the deck's footer unless the slide says `design.footer: "none"`. So `showSpecialPlsOnTitleSld` is not written: its default
   shows the placeholders on title layouts (the `cover` template's layout is typed `title`, RR-81), and the dialog's "Don't show
   on title slide" is unchecked (RR-102 COM read: `SlideMaster.HeadersFooters.DisplayOnTitleSlide` is true on every deck).
 * A deck without a native footer part still gets the placeholders, at core's default footer band, with `p:hf sldNum="0" hdr="0"
@@ -256,12 +256,12 @@ is read where the slide manifest says it is:
   * `sldNum` needs a `slidenum` field and imports as the zone's `text`, with each native slide-number field as
     `{{slide.number}}` and the words around it kept (`Page {{slide.number}}`); a count or a section is never inferred
     from a digit or a name;
-  * `dt` with a `datetime1`-`datetime7` field imports as `date: true` (+ `dateFormat` unless M/d/yyyy); fixed text, a time
+  * `dt` with a `datetime1`-`datetime7` field imports as `date: true` (`date: { format }` unless M/d/yyyy); fixed text, a time
     field and `datetimeFigureOut` keep their current words as a literal date string;
   * `ftr` imports its text (paragraphs joined by a newline; a native slide-number field in it is `{{slide.number}}`); an empty
     placeholder is ignored. A footer text and a slide number in the same zone are one `text`: the footer words, then the number's line.
   * The footer most slides share becomes `design.footer` (two or more slides, or a one-slide deck), a slide with no such
-    placeholders becomes `design.footer: false` and a slide that differs keeps its own footer.
+    placeholders becomes `design.footer: "none"` and a slide that differs keeps its own footer.
 * **A tagged deck edited in PowerPoint.** An untagged placeholder on a tagged slide (Apply to All on a deck whose footer was
   hidden, or a removed placeholder added again) merges into that slide's footer by the same rules; a field it would
   duplicate stays ordinary text with `invalid-furniture-provenance`.
@@ -270,10 +270,10 @@ is read where the slide manifest says it is:
 | --- | --- |
 | Slide number unchecked on slide 3 (Apply) | `slides[2].design.footer` without the slide-number text; the other slides keep `design.footer` |
 | Slide number unchecked with Apply to All | `design.footer` loses the slide-number text (no per-slide copies) |
-| Everything unchecked on slide 3 | `slides[2].design.footer: false` |
+| Everything unchecked on slide 3 | `slides[2].design.footer: "none"` |
 | Footer text retyped, Apply to All | `design.footer.<zone>.text` is the new text |
 | Date changed to "Fixed" and typed | `date` is that text (literal) |
-| Date format changed in the dropdown | `dateFormat` is that pattern while it is a `datetime1`-`datetime7` type |
+| Date format changed in the dropdown | `date.format` is that pattern while it is a `datetime1`-`datetime7` type |
 | Slide moved | nothing: the fields renumber in PowerPoint |
 | Footer added to a deck that had none | `design.footer` at the placeholder's zone |
 | Date turned on with Apply to All, every zone already holding a part (RR-102) | `design.footer.<zone>.date: true` in the zone of the master date (beside the footer text) |
@@ -299,7 +299,7 @@ provenance, `provenance: false` and stripped tags, a date format), `test/fixture
    for new slides.
 7. `showSpecialPlsOnTitleSld` is not written: OPF never hides furniture on title slides by itself, so "Don't show on title slide"
    stays unchecked (RR-102). The notes pages follow decision 26.
-8. Import maps a `datetime` field with no OPF pattern to literal text rather than a wrong `dateFormat`, and never infers
+8. Import maps a `datetime` field with no OPF pattern to literal text rather than a wrong `format`, and never infers
    `{{deck.slideCount}}` or `{{slide.section}}` from a digit or a name.
 9. (FA-31) A footer `text` with a slide number is the whole `sldNum` placeholder, words included (`Page 3 of 12`): the dialog's
    Slide number checkbox then adds or removes the whole text, and the dialog never rewrites its words. A zone `text` with two
@@ -357,7 +357,7 @@ provenance, `provenance: false` and stripped tags, a date format), `test/fixture
 24. (RR-102) A date field shows what OPF draws: the deck's language when it has a field for the pattern, else English (United States),
     else fixed text. The alternative, the deck's language for every field, would make PowerPoint draw another date format than the
     preview (an en-GB deck's `M/d/yyyy` as `06/11/2026`).
-25. (RR-102) An ISO date string without `dateFormat` stays literal ("Fixed" with `2026-11-05`), as the preview draws it.
+25. (RR-102) An ISO date string without a `format` stays literal ("Fixed" with `2026-11-05`), as the preview draws it.
 26. (RR-102) Notes pages carry the page number and the deck footer's text and date; the header stays off and no handout master is
     written. A slide whose footer is hidden still has them on its notes page (the dialog's notes settings are deck-wide).
 27. (RR-102) The master placeholders share one baseline, the deck's own date, footer text or number first. In a logo row (RR-72

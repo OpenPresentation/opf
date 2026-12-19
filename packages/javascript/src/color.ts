@@ -1,5 +1,6 @@
 import { ENGINE_DEFAULT_COLOR_SCHEME } from './engine-vocabularies.js';
-import { legible } from './legible-color.js';
+import { mergeCardLine } from './design-hints.js';
+import { legible, luminance as relativeLuminance } from './legible-color.js';
 
 const schemeColorSlots = new Set([
   'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6',
@@ -23,10 +24,11 @@ const defaultRoleSlots: Record<string, string> = {
 /**
  * The five named colors of a color scheme (OPF 0.38): flat keys beside the twelve slots that name what a color means rather than where it
  * sits. Each is a hex color or a reference to a slot or a color role ({@link NamedColorValue}); a scheme that leaves one out takes the
- * default of {@link NAMED_COLOR_DEFAULTS}. Content names them like any color-scheme name (`"good"` in a chart's `colors`, a shape fill or a
- * text run), and they resolve through the effective scheme, so re-theming the deck changes them.
+ * default of {@link NAMED_COLOR_DEFAULTS}. Content names them like any color-scheme name (`"positive"` in a chart's `colors`, a shape fill or a
+ * text run), and they resolve through the effective scheme, so re-theming the deck changes them. No name is all hex digits (a name such as 'bad' would
+ * otherwise read as the shorthand #BBAADD wherever a reader accepts hex without '#'), and a new name must keep it so.
  */
-export const NAMED_COLORS = ['good', 'bad', 'neutral', 'highlight', 'muted'] as const;
+export const NAMED_COLORS = ['positive', 'negative', 'neutral', 'highlight', 'muted'] as const;
 export type NamedColor = typeof NAMED_COLORS[number];
 const namedColorSet = new Set<string>(NAMED_COLORS);
 
@@ -36,31 +38,90 @@ export function isNamedColor(value: unknown): value is NamedColor {
 }
 
 /**
- * The slot a named color takes when its scheme leaves it out: bad is Accent 4, good Accent 5, neutral Accent 6 and highlight Accent 1, as
- * the scheme orders them (not the variant's accent order). `muted` has no slot: its default is color-map aware, the slide background mixed
- * {@link CHART_HIGHLIGHT_MUTED_MIX} of the way towards the text role (tx1 through the color map), so it is a quiet gray on a light slide and a
- * dim one on a dark slide, the same muted color a chart highlight draws by default ({@link chartHighlightColors}).
+ * The engine's positive-news green and negative-news red, one shade for a light background and one for a dark one: what a positive and a negative
+ * metric trend draw ({@link sentimentColor}, metricTrendColor), and so the defaults of the named colors `positive` and `negative`.
  */
-export const NAMED_COLOR_DEFAULTS: Readonly<Record<Exclude<NamedColor, 'muted'>, string>> = Object.freeze({
-  bad: 'accent4',
-  good: 'accent5',
-  neutral: 'accent6',
-  highlight: 'accent1',
+export const SENTIMENT_COLORS = Object.freeze({
+  positive: Object.freeze({ light: '#15803D', dark: '#4ADE80' }),
+  negative: Object.freeze({ light: '#B91C1C', dark: '#F87171' }),
 });
+/** The contrast a sentiment color keeps against its background (WCAG AA for text: the delta beside a metric's trend arrow is text). */
+export const SENTIMENT_MIN_CONTRAST = 4.5;
 
 /**
- * What a named color stands for in `colorScheme`: the scheme's own value when it is a hex color or a slot or role name, else the default
- * slot ({@link NAMED_COLOR_DEFAULTS}). Undefined for `muted` without a value of its own (its default is derived, see {@link resolveColorRef})
- * and for a name that is not a named color. A value naming another named color is ignored, so a scheme can never loop.
+ * The engine's color for good or bad news on `background`: the light shade of {@link SENTIMENT_COLORS} on a light background and the dark
+ * one on a dark background (relative luminance under 0.5), lifted to {@link SENTIMENT_MIN_CONTRAST} against it where it falls short. A
+ * metric's trend draws this when the color scheme sets no `positive` or `negative` of its own, and the two named colors default to it.
+ */
+export function sentimentColor(kind: 'positive' | 'negative', background: string): string {
+  const ground = normalizeHexColor(background) ?? '#FFFFFF';
+  const pair = SENTIMENT_COLORS[kind];
+  return legible(relativeLuminance(ground) < .5 ? pair.dark : pair.light, ground, SENTIMENT_MIN_CONTRAST);
+}
+
+/**
+ * The default of `neutral`, the one switch between its two candidates: `'textSecondary'` (the secondary text color, through the color map:
+ * dark2 on a light slide, light2 on a dark one, or the scheme's own textSecondary) or `'derived'` (a gray made from the slide: the text color
+ * at {@link NEUTRAL_SHARES}.chartText over the background, the gray of chart axis labels). A metric's neutral trend keeps the engine's own
+ * color (the scheme's dark2 or light2 through the map) when the scheme sets no `neutral`.
+ */
+export const NEUTRAL_DEFAULT: 'textSecondary' | 'derived' = 'textSecondary';
+
+/**
+ * The default of each named color, for a scheme that leaves it out: a slot or role it takes, or `'derived'` for a color computed from the
+ * slide's background and text colors (both read through the color map, so it follows a dark slide):
+ * - `positive` and `negative`: the engine's sentiment green and red on the slide background ({@link sentimentColor}), the colors a metric trend draws.
+ * - `neutral`: {@link NEUTRAL_DEFAULT}.
+ * - `highlight`: the `primary` role, the slide's primary color (accent1 unless the slide's variant reorders the accents).
+ * - `muted`: the background mixed {@link CHART_HIGHLIGHT_MUTED_MIX} of the way towards the text color, further until it reaches
+ *   {@link CHART_HIGHLIGHT_MUTED_MIN_CONTRAST} (about 1.6:1) against the background: a fill gray for the marks around a highlight, too faint
+ *   for text (the same muted color a chart highlight draws by default, {@link chartHighlightColors}).
+ */
+export const NAMED_COLOR_DEFAULTS: Readonly<Record<NamedColor, string>> = Object.freeze({
+  positive: 'derived',
+  negative: 'derived',
+  neutral: NEUTRAL_DEFAULT,
+  highlight: 'primary',
+  muted: 'derived',
+});
+
+const HEX_COLOR = /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+
+/**
+ * The value `colorScheme` sets for named color `name` itself, when it is one a named color can take: a hex color or the name of a slot or
+ * role. Undefined when the scheme leaves the name out, when `name` is not a named color, and for a value it cannot take (another named
+ * color, a `var:` reference, any other string): the schema refuses those, and {@link invalidNamedColors} reports them to an engine.
+ */
+export function ownNamedColor(name: unknown, colorScheme: Record<string, unknown> = {}): string | undefined {
+  if (!isNamedColor(name)) return undefined;
+  const own = colorScheme[name];
+  if (typeof own !== 'string') return undefined;
+  const value = own.trim();
+  return HEX_COLOR.test(value) || schemeColorSlots.has(value) || schemeColorRoles.has(value) ? value : undefined;
+}
+
+/** The named colors `colorScheme` sets to a value a named color cannot take, which engines ignore (the default applies). */
+export function invalidNamedColors(colorScheme: Record<string, unknown> = {}): { name: NamedColor; value: unknown }[] {
+  return NAMED_COLORS.filter(name => colorScheme[name] !== undefined && ownNamedColor(name, colorScheme) === undefined).map(name => ({ name, value: colorScheme[name] }));
+}
+
+/**
+ * What a named color stands for in `colorScheme`: the scheme's own value ({@link ownNamedColor}), else the slot or role of its default
+ * ({@link NAMED_COLOR_DEFAULTS}). Undefined for a default that is derived from the slide (see {@link resolveColorRef}) and for a name that is
+ * not a named color. A value the scheme cannot give a named color (another named color, for one) is ignored, so a scheme can never loop.
  */
 export function namedColorReference(name: unknown, colorScheme: Record<string, unknown> = {}): string | undefined {
   if (!isNamedColor(name)) return undefined;
-  const own = colorScheme[name];
-  if (typeof own === 'string') {
-    const value = own.trim();
-    if (/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(value) || schemeColorSlots.has(value) || schemeColorRoles.has(value)) return value;
-  }
-  return name === 'muted' ? undefined : NAMED_COLOR_DEFAULTS[name];
+  const own = ownNamedColor(name, colorScheme);
+  if (own !== undefined) return own;
+  const fallback = NAMED_COLOR_DEFAULTS[name];
+  return fallback === 'derived' ? undefined : fallback;
+}
+
+/** The derived neutral ({@link NEUTRAL_DEFAULT} `'derived'`): `text` at {@link NEUTRAL_SHARES}.chartText over `background`, the chart-text gray. */
+function derivedNeutral(background: string, text: string): string {
+  const back = normalizeHexColor(background) ?? '#FFFFFF', front = normalizeHexColor(text) ?? textColorForFill(back, '#000000');
+  return mixTowardsBackground('tx1', front, back, NEUTRAL_SHARES.chartText).hex;
 }
 
 /** Normalize a literal hex color to uppercase #RRGGBB. */
@@ -159,9 +220,12 @@ export function resolveColorRef(reference: unknown, options: ResolveColorRefOpti
   if (isNamedColor(reference)) {
     const target = namedColorReference(reference, colorScheme);
     if (target !== undefined) return resolveColorRef(target, options);
-    // muted's default: the background mixed towards the text role, both through the color map (the roles), as a chart highlight's muted color.
+    // A derived default, from the slide's background and text roles (both through the color map): positive and negative the engine's sentiment
+    // colors on the background, neutral the chart-text gray, muted the background mixed towards the text as a chart highlight's muted color.
     const background = resolveColorRef('background', { colorScheme, roles, variables, fallback: '#FFFFFF' });
+    if (reference === 'positive' || reference === 'negative') return sentimentColor(reference, background);
     const text = resolveColorRef('text', { colorScheme, roles, variables, fallback: textColorForFill(background, '#000000') });
+    if (reference === 'neutral') return derivedNeutral(background, text);
     return chartHighlightColors(background, '#000000', text).muted;
   }
 
@@ -781,13 +845,32 @@ export const CARD_STROKE_WIDTH = 1;
 
 /**
  * FR-14: a SurfaceStyle with its `preset` expanded: `preset: "card"` starts from the card (the card neutral's fill, its border at
- * {@link CARD_STROKE_WIDTH}; the card's shape, corner radius and inset are the SurfaceStyle's own defaults) and the style's other keys
- * replace what they name. A style without a preset is returned as it is.
+ * {@link CARD_STROKE_WIDTH}; the card's shape, corner radius and inset are the SurfaceStyle's own defaults), then the slide's resolved
+ * design.card (`card`: every field but padding, which composition applies as every card's inset), and the style's other keys replace
+ * what they name; a stroke or a shadow object merges with the one before it field by field (mergeCardLine). The corner is one decision: a style that writes `shape` drops the card's radius and adjust, one that writes `radius`
+ * drops the card's adjust and one that writes `adjust` the card's radius. With a `variant` and no fill the card keeps its fill.
+ *
+ * A style without a preset starts from nothing, as before; from design.card it takes only its corner (the card's radius, else its adjust)
+ * where it is drawn as the rounded box and writes no corner of its own (its room comes from the card's inset in composition).
  */
-export function surfacePresetStyle(style: Record<string, unknown>, roles: Pick<ResolvedColorRoles, 'neutrals'>): Record<string, unknown> {
-  if (style.preset !== 'card') return style;
+export function surfacePresetStyle(style: Record<string, unknown>, roles: Pick<ResolvedColorRoles, 'neutrals'>, card?: Record<string, unknown>): Record<string, unknown> {
+  const rounded = (shape: unknown) => shape === undefined || shape === 'roundRect';
+  if (style.preset !== 'card') {
+    if (!card || !rounded(style.shape) || style.adjust !== undefined || style.radius !== undefined || !rounded(card.shape)) return style;
+    return card.radius !== undefined ? { ...style, radius: card.radius } : card.adjust !== undefined ? { ...style, adjust: card.adjust } : style;
+  }
   const { preset: _preset, ...own } = style;
-  return { fill: roles.neutrals.card.hex, stroke: { color: roles.neutrals.cardBorder.hex, width: CARD_STROKE_WIDTH }, ...own };
+  const { padding: _padding, ...frame } = card ?? {};
+  if (own.shape !== undefined) { delete frame.radius; delete frame.adjust; }
+  if (own.radius !== undefined) delete frame.adjust;
+  if (own.adjust !== undefined) delete frame.radius;
+  // The engine's card, then design.card, then the style's own keys: a stroke or a shadow object merges field by field (mergeCardLine).
+  const engineStroke = { color: roles.neutrals.cardBorder.hex, width: CARD_STROKE_WIDTH };
+  const merged: Record<string, unknown> = { fill: roles.neutrals.card.hex, ...frame, ...own, stroke: mergeCardLine(mergeCardLine(engineStroke, frame.stroke), own.stroke) };
+  const shadow = mergeCardLine(frame.shadow, own.shadow);
+  if (shadow === undefined) delete merged.shadow; else merged.shadow = shadow;
+  if (merged.radius !== undefined && !rounded(merged.shape)) delete merged.radius;
+  return merged;
 }
 
 /** `color` over `behind` at `alpha` (0..1), in sRGB as every renderer composites. */
@@ -1015,6 +1098,127 @@ export function chartColorForFill(fill: string, preferred: string): string {
   return textColorForFill(fill, preferred);
 }
 
+/**
+ * FR-20 (owner, 2026-12-19): what a chart stands on, as the engines shade an authored color against it under `colorContrast: adjust`:
+ * every opaque color of the backdrop (each stop of a gradient, both colors of a pattern, a translucent fill blended over what is behind
+ * it, a picture's whole-frame scrim over white and over black: core blockSurfaceLayers' `backdrop`), or `unmeasurable` when it cannot
+ * be known (a picture without a whole-frame scrim). Undefined (the default) is the one fill the chart is drawn on.
+ */
+export type ChartBackdrop = readonly string[] | 'unmeasurable';
+
+/** FR-20: whether a chart's backdrop is more than its fill: a backdrop of other colors, or one that cannot be measured. */
+export function chartBackdropVaries(fill: string, backdrop: ChartBackdrop | undefined): boolean {
+  if (backdrop === undefined) return false;
+  if (backdrop === 'unmeasurable') return true;
+  const own = normalizeHexColor(fill);
+  return backdrop.some(color => normalizeHexColor(color) !== own);
+}
+
+/**
+ * FR-20 (release lead, 2026-12-19): the slide background a chart stands on directly (no card, emphasis or block surface), with its colors
+ * resolved as the engine draws them: a gradient's stops (`opacity` over `under`, the canvas color it is drawn on), a pattern's two colors, or
+ * a picture with its overlay (core SlideComposition.backgroundImage.overlay, the color resolved).
+ */
+export type ChartSlidePaint =
+  | { kind: 'gradient'; stops: readonly { color: string; position?: number }[]; opacity?: number; under?: string }
+  | { kind: 'pattern'; colors: readonly string[]; opacity?: number; under?: string }
+  | { kind: 'picture'; overlay?: { color: string; opacity: number; edge?: unknown } };
+
+/** Steps sampled between two neighboring gradient stops: a blend can be darker than both ends (red to green), so the stops alone are not enough. */
+const CHART_GRADIENT_STEPS = 8;
+
+/**
+ * FR-20 (release lead, 2026-12-19): the {@link ChartBackdrop} of a chart that stands on the slide background: every color of a gradient
+ * (each stop and the blends between neighbors), both colors of a pattern, a picture's whole-frame overlay over white and over black (the
+ * worst cases of the picture under it); `unmeasurable` for a picture without a whole-frame overlay; undefined for one color (a solid
+ * background, or none).
+ */
+export function slideChartBackdrop(paint: ChartSlidePaint | undefined): ChartBackdrop | undefined {
+  if (!paint) return undefined;
+  const unique = (colors: readonly string[]) => [...new Set(colors.map(color => (normalizeHexColor(color) ?? color).toUpperCase()))];
+  if (paint.kind === 'picture') {
+    const overlay = paint.overlay;
+    if (!overlay || overlay.edge !== undefined) return 'unmeasurable';
+    const own = normalizeHexColor(overlay.color);
+    if (!own) return 'unmeasurable';
+    const alpha = (own.length === 9 ? Number.parseInt(own.slice(7), 16) / 255 : 1) * Math.max(0, Math.min(1, overlay.opacity));
+    const scrim = own.slice(0, 7);
+    return alpha >= 1 ? [scrim.toUpperCase()] : unique([overColor(scrim, '#FFFFFF', alpha), overColor(scrim, '#000000', alpha)]);
+  }
+  const opacity = typeof paint.opacity === 'number' ? Math.max(0, Math.min(1, paint.opacity)) : 1;
+  const over = (color: string) => (paint.under && opacity < 1 ? overColor(color, paint.under, opacity) : normalizeHexColor(color) ?? color);
+  if (paint.kind === 'pattern') return paint.colors.length ? unique(paint.colors.map(over)) : undefined;
+  const stops = paint.stops
+    .map((stop, index) => ({ color: over(stop.color), position: typeof stop.position === 'number' ? stop.position : index / Math.max(1, paint.stops.length - 1) }))
+    .sort((a, b) => a.position - b.position);
+  if (!stops.length) return undefined;
+  const colors: string[] = [stops[0]!.color];
+  for (let index = 1; index < stops.length; index++) {
+    const from = opaqueChannels(stops[index - 1]!.color), to = stops[index]!.color;
+    for (let step = 1; step < CHART_GRADIENT_STEPS && from && opaqueChannels(to); step++) colors.push(mixChannels(from, opaqueChannels(to)!, step / CHART_GRADIENT_STEPS));
+    colors.push(to);
+  }
+  return unique(colors);
+}
+
+/**
+ * FR-20 (release lead, 2026-12-19, schema review H1/M2): what a chart stands on, for its marks under `colorContrast: adjust`
+ * ({@link chartPaletteForFill}'s `backdrop`) and for its text ({@link chartTextColor}); the preview, the PPTX export and the validator
+ * all decide it here. A chart on a block, group or region surface stands on that surface (`surface`, core blockSurfaceLayers' backdrop);
+ * one in a card or on the emphasis surface on that one fill (undefined); any other on the slide background (`slide`,
+ * {@link slideChartBackdrop}).
+ */
+export function chartItemBackdrop(item: { blockSurface?: number; emphasis?: unknown; frameBox?: unknown }, surface: ChartBackdrop | undefined, slide: ChartBackdrop | undefined): ChartBackdrop | undefined {
+  if (item.blockSurface !== undefined && surface !== undefined) return surface;
+  if (item.emphasis || (item.frameBox && item.blockSurface === undefined)) return undefined;
+  return slide;
+}
+
+/**
+ * FR-20 (release lead, 2026-12-19): the color of a chart's text (axis labels and titles, legend, data labels outside their marks, a small
+ * chart's value labels) on what the chart stands on; the preview, the PPTX export and opf/text-contrast all call it. On one color (`backdrop`
+ * undefined, or only `fill`) it is {@link textColorForFill}. On several (a gradient, a pattern, a translucent fill, a picture's whole-frame
+ * overlay: {@link ChartBackdrop}) it follows {@link blockSurfaceColors}: the first of `preferred`, the `fallback` colors, black and white
+ * whose text reaches 4.5:1 on every one of them, else the one whose weakest contrast is highest. On a backdrop that cannot be measured (a
+ * picture without a whole-frame overlay) it is the choice for `fill`, as before.
+ */
+export function chartTextColor(fill: string, backdrop: ChartBackdrop | undefined, preferred: string, fallback?: string | readonly (string | undefined)[]): string {
+  if (backdrop === undefined || backdrop === 'unmeasurable' || !chartBackdropVaries(fill, backdrop) || luminance(preferred) === undefined) return textColorForFill(fill, preferred, fallback);
+  const colors = backdrop.filter(color => luminance(color) !== undefined);
+  if (!colors.length) return textColorForFill(fill, preferred, fallback);
+  const candidates = [preferred, ...(typeof fallback === 'string' ? [fallback] : fallback ?? []).filter((color): color is string => color !== undefined && luminance(color) !== undefined), '#000000', '#FFFFFF'];
+  let best: { color: string; low: number } | undefined;
+  for (const color of candidates) {
+    const low = Math.min(...colors.map(on => colorContrast(color, on) ?? 0));
+    if (low >= 4.5) return color;
+    if (!best || low > best.low) best = { color, low };
+  }
+  return best!.color;
+}
+
+/**
+ * FR-20 (owner, 2026-12-19): an authored chart color under `colorContrast: adjust` on a backdrop of several colors: `preferred` when it
+ * has 3:1 against every one of them, else it mixed towards black or towards white in 1/255 steps, the first step that reaches 3:1 against
+ * every color (the direction that gets there; higher weakest contrast breaks a tie). When no shade reaches 3:1 on all of them (a
+ * backdrop that runs from light to dark), `preferred` as written (release lead, 2026-12-19): series a reader can tell apart matter more
+ * than a shade towards black or white that still fails, and the validator reports it. With one backdrop color it is {@link chartColorForFill}. A translucent or unresolved color, or a backdrop with no opaque color, returns `preferred`.
+ */
+export function chartColorForBackdrop(backdrop: readonly string[], preferred: string): string {
+  const colors = backdrop.flatMap(color => { const hex = normalizeHexColor(color); return hex && colorContrast(hex, hex) !== undefined ? [hex] : []; });
+  const channels = opaqueChannels(preferred);
+  if (!colors.length || !channels) return preferred;
+  const weakest = (color: string) => Math.min(...colors.map(on => colorContrast(color, on) ?? 0));
+  if (weakest(preferred) >= 3) return preferred;
+  for (let step = 1; step <= 255; step++) {
+    const top = [0, 255].map(target => {
+      const color = `#${channels.map(channel => Math.round(channel + (target - channel) * step / 255).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
+      return { color, contrast: weakest(color) };
+    }).sort((a, b) => b.contrast - a.contrast)[0]!;
+    if (top.contrast >= 3) return top.color;
+  }
+  return preferred;
+}
+
 // --------------------------------------------------------------- chart palettes
 
 /** Smallest CIE L* step kept between neighboring series (a printed or grayscale chart tells them apart by lightness alone). */
@@ -1125,6 +1329,13 @@ export interface ChartPaletteOptions {
    * color is drawn lighter or darker until it reaches 3:1 (`colorContrast: adjust`, OPF 0.37's behavior). Needs `legible`.
    */
   asWritten?: boolean;
+  /**
+   * FR-20 (owner, 2026-12-19): every color the chart stands on ({@link ChartBackdrop}) when it is more than `fill` (a gradient, pattern,
+   * translucent or picture surface). Under `colorContrast: adjust` an authored color is then shaded to 3:1 against every one of those
+   * colors ({@link chartColorForBackdrop}) and kept there, or drawn as written when the backdrop is `unmeasurable`; the series from the
+   * scheme are placed around it against `fill`. Needs `legible`. A backdrop of `fill` alone changes nothing.
+   */
+  backdrop?: ChartBackdrop;
 }
 
 /** Series colors for a chart drawn on `fill`: the palette in order, each color adjusted for contrast
@@ -1169,16 +1380,30 @@ export function chartPaletteForFill(fill: string, palette: readonly string[], op
   const floorOf = (index: number) => legibleAt(index) ? CHART_DARK_SERIES_MIN_CONTRAST : 3;
   // FR-20: an authored color is kept as written (colorContrast: as-written).
   const writtenAt = (index: number) => options.asWritten === true && options.legible !== undefined && options.legible[index] !== true;
+  // FR-20 (owner, 2026-12-19): under adjust, on a backdrop of several colors an authored color is shaded against every one of them and kept;
+  // on a backdrop that cannot be measured (a picture) it is drawn as written.
+  const varied = chartBackdropVaries(fill, options.backdrop);
+  const shadedAt = (index: number) => varied && options.asWritten !== true && options.legible !== undefined && options.legible[index] !== true;
+  const shade = (color: string) => options.backdrop === 'unmeasurable' || options.backdrop === undefined ? color : chartColorForBackdrop(options.backdrop, color);
   // Series 1 is lifted first and kept; the other series are placed around it.
   if (legibleAt(0)) palette = [legible(normalizeHexColor(palette[0])!, surface, CHART_DARK_SERIES_MIN_CONTRAST), ...palette.slice(1)];
   // LH-55: series 2 keeps a lightness step of 20 from series 1 when both are the scheme's, so the first two series never read as one blue.
   const leadPair = legibleAt(0) && legibleAt(1);
   const isLeadPair = (a: number, b: number) => leadPair && Math.min(a, b) === 0 && Math.max(a, b) === 1;
   const preferredLab = palette.map(color => { const channels = opaqueChannels(color); return channels ? labOf(channels) : undefined; });
-  const adjusted = palette.map((color, index) => writtenAt(index) ? color : legibleAt(index) ? legible(normalizeHexColor(color)!, surface, CHART_DARK_SERIES_MIN_CONTRAST) : chartColorForFill(fill, color));
+  // FR-20 (fable recheck F1): the shades never draw two series closer together than they were written (CIE76 under the smaller of
+  // CHART_SERIES_MIN_DIFFERENCE and the written difference); if they would, every authored color of the chart is drawn as written.
+  const shadedColors = palette.map((color, index) => shadedAt(index) ? shade(color) : color);
+  const collapsed = palette.some((_, a) => shadedAt(a) && palette.some((_, b) => {
+    if (b <= a || !shadedAt(b)) return false;
+    const writtenA = preferredLab[a], writtenB = preferredLab[b], shadeA = opaqueChannels(shadedColors[a]!), shadeB = opaqueChannels(shadedColors[b]!);
+    return writtenA !== undefined && writtenB !== undefined && shadeA !== undefined && shadeB !== undefined
+      && labDifference(labOf(shadeA), labOf(shadeB)) < Math.min(CHART_SERIES_MIN_DIFFERENCE, labDifference(writtenA, writtenB)) - 1e-9;
+  }));
+  const adjusted = palette.map((color, index) => writtenAt(index) ? color : shadedAt(index) ? (collapsed ? color : shadedColors[index]!) : legibleAt(index) ? legible(normalizeHexColor(color)!, surface, CHART_DARK_SERIES_MIN_CONTRAST) : chartColorForFill(fill, color));
   const adjustedLab = adjusted.map(color => { const channels = opaqueChannels(color); return channels ? labOf(channels) : undefined; });
   // Colors the surface keeps stay put; only the ones it moves are placed again (and series 2 when it sits too close to series 1).
-  const kept = palette.map((color, index) => opaqueFill && preferredLab[index] !== undefined && adjusted[index] === color
+  const kept = palette.map((color, index) => opaqueFill && preferredLab[index] !== undefined && (adjusted[index] === color || shadedAt(index))
     && !(index === 1 && leadPair && Math.abs(adjustedLab[0]![0] - adjustedLab[1]![0]) < CHART_LEAD_LIGHTNESS_STEP));
   const placed: (string | undefined)[] = palette.map((_, index) => kept[index] || !opaqueFill || !preferredLab[index] ? adjusted[index] : undefined);
   const placedLab: (Lab | undefined)[] = placed.map(color => { const channels = color === undefined ? undefined : opaqueChannels(color); return channels ? labOf(channels) : undefined; });
@@ -1373,7 +1598,7 @@ export function softenChartPalette(fill: string, palette: readonly string[], opt
  * drawn at full strength: the PPTX export writes a softened scheme accent as `<a:schemeClr val="accentN"><a:lumMod/><a:lumOff/></a:schemeClr>`.
  */
 export function chartSoftColors(fill: string, palette: readonly string[], options: ChartPaletteOptions = {}): (ChartSoftColor | undefined)[] {
-  const placed = chartPaletteForFill(fill, palette, { legible: options.legible, ...(options.asWritten ? { asWritten: true } : {}) });
+  const placed = chartPaletteForFill(fill, palette, { legible: options.legible, ...(options.asWritten ? { asWritten: true } : {}), ...(options.backdrop !== undefined ? { backdrop: options.backdrop } : {}) });
   const dark = colorContrast(fill, fill) !== undefined && isDarkColor(fill);
   const legibleAt = (index: number) => dark && options.legible?.[index] === true && opaqueChannels(palette[index]!) !== undefined;
   return softTransforms(fill, placed, { legible: options.legible, floor: index => legibleAt(index) ? CHART_DARK_SERIES_MIN_CONTRAST : 3, lead: legibleAt(0) && legibleAt(1) });
@@ -1486,13 +1711,25 @@ export function chartColorsAsWritten(chart: unknown): boolean {
 
 /**
  * FR-20: a chart's authored highlight colors, resolved like `chart.colors` entries (#RRGGBB; undefined for one that is absent or does not
- * resolve), and whether the accent is adjusted to 3:1 (`colorContrast: adjust`). Pass the result to {@link chartHighlightColors}.
+ * resolve), and whether the accent is adjusted to 3:1 (`colorContrast: adjust`). Pass the result to {@link chartHighlightColors}. FR-20: `backdrop`
+ * (see {@link ChartPaletteOptions.backdrop}) is what the adjusted accent is shaded against when the chart stands on more than its fill.
  */
-export function chartHighlightAuthored(chart: unknown, colorScheme: Record<string, unknown> = {}, context: ChartColorContext = {}): { color?: string; mutedColor?: string; adjust: boolean } {
+export function chartHighlightAuthored(chart: unknown, colorScheme: Record<string, unknown> = {}, context: ChartColorContext = {}, backdrop?: ChartBackdrop): { color?: string; mutedColor?: string; adjust: boolean; backdrop?: ChartBackdrop } {
   const highlight = chart !== null && typeof chart === 'object' ? (chart as { highlight?: unknown }).highlight : undefined;
   const record = highlight !== null && typeof highlight === 'object' && !Array.isArray(highlight) ? highlight as { color?: unknown; mutedColor?: unknown } : {};
   const [color, mutedColor] = resolveChartColors([record.color ?? null, record.mutedColor ?? null], colorScheme, context);
-  return { ...(color ? { color } : {}), ...(mutedColor ? { mutedColor } : {}), adjust: !chartColorsAsWritten(chart) };
+  return { ...(color ? { color } : {}), ...(mutedColor ? { mutedColor } : {}), adjust: !chartColorsAsWritten(chart), ...(backdrop !== undefined ? { backdrop } : {}) };
+}
+
+/**
+ * OPF 0.38: the scheme's colors for a highlight (chart.highlight, a table's highlighted rows and, through diagramHighlightColors, a
+ * diagram's): `highlight` is the scheme's highlight named color (the primary color unless the scheme names another), and `muted` its own muted
+ * named color when it sets one, drawn as written like an authored mutedColor; without one, chartHighlightColors mixes the muted color
+ * from the surface. Both resolve as chart colors do (`context`: the slide's roles, variables and accent order).
+ */
+export function chartHighlightScheme(colorScheme: Record<string, unknown> = {}, context: ChartColorContext = {}): { highlight?: string; muted?: string } {
+  const [highlight, muted] = resolveChartColors(['highlight', namedColorReference('muted', colorScheme) !== undefined ? 'muted' : null], colorScheme, context);
+  return { ...(highlight ? { highlight } : {}), ...(muted ? { muted } : {}) };
 }
 
 // --------------------------------------------------------------- chart highlight (FA-14)
@@ -1639,13 +1876,20 @@ function chartContextFloor(from: readonly number[], to: readonly number[], fill:
  *
  * FR-20: `authored` carries the resolved `highlight.color` and `highlight.mutedColor` (#RRGGBB, or #RRGGBBAA with alpha, which is kept as
  * a `chart.colors` entry keeps it). An authored accent is returned as written unless `adjust` (the chart's `colorContrast: adjust`) asks
- * for 3:1, and a translucent one is never shaded; an authored muted color is always returned as written.
+ * for 3:1, and a translucent one is never shaded; an authored muted color is always returned as written. Under `adjust`, `authored.backdrop`
+ * (when it is more than `surface`) is what the accent is shaded against ({@link chartColorForBackdrop}), or it is kept as written when the
+ * backdrop cannot be measured.
  */
-export function chartHighlightColors(surface: string, primary: string, text: string, authored: { color?: string; mutedColor?: string; adjust?: boolean } = {}): { accent: string; muted: string } {
+export function chartHighlightColors(surface: string, primary: string, text: string, authored: { color?: string; mutedColor?: string; adjust?: boolean; backdrop?: ChartBackdrop } = {}): { accent: string; muted: string } {
   const fill = normalizeHexColor(surface) ?? '#FFFFFF';
   const asWritten = (value: unknown) => (typeof value === 'string' && /^#[0-9a-f]{8}$/i.test(value.trim()) ? value.trim().toUpperCase() : normalizeHexColor(value));
   const written = asWritten(authored.color);
-  const accent = written && (!authored.adjust || written.length === 9) ? written : chartColorForFill(fill, written ?? normalizeHexColor(primary) ?? '#000000');
+  // FR-20 (owner, 2026-12-19): an adjusted authored accent on a backdrop of several colors is shaded against every one of them, and drawn
+  // as written on a backdrop that cannot be measured (a picture).
+  const varied = written !== undefined && authored.adjust === true && chartBackdropVaries(fill, authored.backdrop);
+  const accent = written && (!authored.adjust || written.length === 9) ? written
+    : varied ? (authored.backdrop === 'unmeasurable' ? written! : chartColorForBackdrop(authored.backdrop as readonly string[], written!))
+    : chartColorForFill(fill, written ?? normalizeHexColor(primary) ?? '#000000');
   const mutedWritten = asWritten(authored.mutedColor);
   if (mutedWritten) return { accent, muted: mutedWritten };
   const ink = normalizeHexColor(text) ?? textColorForFill(fill, '#000000');

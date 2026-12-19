@@ -19,7 +19,7 @@ The short version: **name a theme, give every slide a layout, write few words, a
 7. **Pictures are architecture.** A picture on at least 4 slides in 10 (designed decks: 5), as a half, a band or a full ground; at least 2 slides where the picture runs to the slide's edge.
 8. **One surface style and one icon style.** Use one icon set, and cards from the layout (`pillars`), not boxes you draw. A designed deck shows 6 to 10 fill colors, all from one ramp: they come from the structures you choose, never from colors you write.
 9. **Data says one thing.** One chart, one highlighted series or bar, the takeaway in a sentence beside it (`chart-beside`).
-10. **Openers, dividers, statements and closings are their own slides.** A cover title of four words or fewer and a lone number draw very large; give them the room.
+10. **Title slides, dividers, statements and closings are their own slides.** A cover title of four words or fewer and a lone number draw very large; give them the room.
 
 ## The three themes
 
@@ -37,7 +37,7 @@ The ground follows the slide's role, and the role is the layout:
 
 | Role | Layouts | Ground it takes |
 | --- | --- | --- |
-| Opener | `cover-split` (with a picture), `cover` | the theme's deep ground |
+| Title slide | `cover-split` (with a picture), `cover` | the theme's deep ground |
 | Divider | `section-picture` (with a picture), `section` | the accent |
 | One message | `statement`, `quote` | a tint one step off the content ground |
 | Content | every other layout | the content ground |
@@ -75,7 +75,7 @@ Each kind of slide has a plain layout and a second treatment. The picture treatm
 
 | Layout | Instead of | Use it when |
 | --- | --- | --- |
-| `cover-split` | `cover` | there is a picture for the opener: picture on one half, title in the middle of the other |
+| `cover-split` | `cover` | there is a picture for the title slide: picture on one half, title in the middle of the other |
 | `section-picture` | `section` | a divider with a picture; give it a title of 2 to 5 words and a one-line subtitle |
 | `agenda-beside` | `agenda` | 3 to 5 parts and a picture; with more parts or no picture use `agenda` |
 | `list-beside` | `list` | 3 to 5 parallel points, each a short label with one line of description, under a short heading |

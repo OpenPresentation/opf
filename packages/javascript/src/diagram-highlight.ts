@@ -296,7 +296,7 @@ export interface DiagramHighlightColors {
 
 /**
  * The colors of a highlighted diagram, decided as chart.highlight decides them (chartHighlightColors) so a diagram and a chart on one slide
- * match: `accent` is `highlight.color` as written, else the scheme's `highlight` named color (Accent 1 unless the scheme names another)
+ * match: `accent` is `highlight.color` as written, else the scheme's `highlight` named color (the primary color unless the scheme names another)
  * kept at 3:1 against the surface; `muted` is `highlight.mutedColor` as written, else the scheme's own `muted` named color when it sets one,
  * else the surface mixed towards the text color (the muted default, color-map aware through the surface and text the slide resolves).
  * Text on each fill is the slide's text color where it keeps 4.5:1, else the scheme's light or dark text, else black or white.

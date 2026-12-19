@@ -98,7 +98,7 @@ describe("LH-142: labels or an axis, not both", () => {
     assert.equal(layerOf({ title: "Titled", chart: bars({ axisTitles: { value: "Requests" } }) }).stack.valueAxis, undefined, "a value axis title keeps the axis");
     assert.equal(layerOf({ title: "Share", chart: bars({}, regions, "100pct-stacked-bar") }).stack.valueAxis, undefined, "a share axis stays");
     assert.equal(layerOf({ title: "Columns", chart: bars({}, regions, "stacked-column") }).stack?.valueAxis, undefined, "columns are not changed");
-    assert.equal(layerOf({ title: "Own labels", chart: bars({ dataLabels: false }) }).stack, undefined, "an explicit option keeps the chart as authored");
+    assert.equal(layerOf({ title: "Own labels", chart: bars({ dataLabels: "none" }) }).stack, undefined, "an explicit option keeps the chart as authored");
   });
 
   test("a small chart keeps dropping its axis through the same answer", () => {

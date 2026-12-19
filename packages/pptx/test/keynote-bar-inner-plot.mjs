@@ -20,22 +20,22 @@ const series = count => ({columns: ['Product', 'Margin', 'Cost'].slice(0, count 
 const longNames = (type, legend) => ({type, legend, data: {columns: ['Product', 'Margin this quarter, all regions', 'Cost this quarter, all regions'], rows: rows.map(row => row.slice(0, 3))}});
 const chart = (type, count, extra = {}) => ({type, data: series(count), ...extra});
 const cases = {
-  'bar with data labels (opf#1492)': chart('bar', 1, {dataLabels: true}),
-  'bar, two series, data labels': chart('bar', 2, {dataLabels: true}),
-  'bar with an axis title and data labels': chart('bar', 1, {dataLabels: true, axisTitles: {category: 'Product'}}),
+  'bar with data labels (opf#1492)': chart('bar', 1, {dataLabels: 'all'}),
+  'bar, two series, data labels': chart('bar', 2, {dataLabels: 'all'}),
+  'bar with an axis title and data labels': chart('bar', 1, {dataLabels: 'all', axisTitles: {category: 'Product'}}),
   'bar with both axis titles': chart('bar', 1, {axisTitles: {category: 'Product', value: 'Margin'}}),
   'bar without data labels': chart('bar', 1),
   'bar, two series': chart('bar', 2),
   'bar with reference lines': chart('bar', 1, {referenceLines: [{value: 10, label: 'Goal'}]}),
-  'bar, highlight and data labels': chart('bar', 1, {dataLabels: true, highlight: {categories: ['Software']}}),
-  'bar with a percent format': {type: 'bar', dataLabels: true, data: {columns: ['Product', {name: 'Share', format: '0%'}], rows: [['A', 0.3], ['B', 0.5], ['C', 1]]}},
-  'bar, twelve rows': {type: 'bar', dataLabels: true, data: {columns: ['Product', 'Margin'], rows: Array.from({length: 12}, (_, index) => [`Item number ${index}`, index * 3 + 1])}},
+  'bar, highlight and data labels': chart('bar', 1, {dataLabels: 'all', highlight: {categories: ['Software']}}),
+  'bar with a percent format': {type: 'bar', dataLabels: 'all', data: {columns: ['Product', {name: 'Share', format: '0%'}], rows: [['A', 0.3], ['B', 0.5], ['C', 1]]}},
+  'bar, twelve rows': {type: 'bar', dataLabels: 'all', data: {columns: ['Product', 'Margin'], rows: Array.from({length: 12}, (_, index) => [`Item number ${index}`, index * 3 + 1])}},
   'bar, legend at the left': chart('bar', 2, {legend: 'left'}),
   'bar, legend at the right': chart('bar', 2, {legend: 'right'}),
   'bar, legend at the top': chart('bar', 2, {legend: 'top'}),
   'bar, legend at the bottom': chart('bar', 2, {legend: 'bottom'}),
-  'bar, legend at the bottom, data labels': chart('bar', 2, {legend: 'bottom', dataLabels: true}),
-  'column with data labels': chart('column', 1, {dataLabels: true}),
+  'bar, legend at the bottom, data labels': chart('bar', 2, {legend: 'bottom', dataLabels: 'all'}),
+  'column with data labels': chart('column', 1, {dataLabels: 'all'}),
   'column without data labels': chart('column', 1),
   'column, two series': chart('column', 2),
   'column with both axis titles': chart('column', 1, {axisTitles: {category: 'Product', value: 'Margin'}}),
@@ -45,22 +45,22 @@ const cases = {
   'column, legend at the bottom': chart('column', 2, {legend: 'bottom'}),
   'column with reference lines': chart('column', 1, {referenceLines: [{value: 10, label: 'Goal'}]}),
   'stacked bar': chart('stacked-bar', 2),
-  'stacked bar with data labels': chart('stacked-bar', 2, {dataLabels: true}),
+  'stacked bar with data labels': chart('stacked-bar', 2, {dataLabels: 'all'}),
   '100% stacked bar': chart('100pct-stacked-bar', 2),
-  '100% stacked bar with data labels': chart('100pct-stacked-bar', 2, {dataLabels: true}),
+  '100% stacked bar with data labels': chart('100pct-stacked-bar', 2, {dataLabels: 'all'}),
   'stacked bar, legend at the bottom': chart('stacked-bar', 2, {legend: 'bottom'}),
   // opf#1513: a chart with a legend option has no header row, and its plot was left to PowerPoint: it is the preview's (long names: a wide side legend).
   'bar with long series names, legend at the left': longNames('bar', 'left'),
   'bar with long series names, legend at the right': longNames('bar', 'right'),
   'bar with long series names, legend at the top': longNames('bar', 'top'),
-  'bar with long series names, legend at the bottom, data labels': {...longNames('bar', 'bottom'), dataLabels: true},
+  'bar with long series names, legend at the bottom, data labels': {...longNames('bar', 'bottom'), dataLabels: 'all'},
   'stacked bar, legend at the right': chart('stacked-bar', 2, {legend: 'right'}),
   '100% stacked bar, legend at the left': chart('100pct-stacked-bar', 2, {legend: 'left'}),
-  '100% stacked bar, legend at the top, data labels': chart('100pct-stacked-bar', 2, {legend: 'top', dataLabels: true}),
+  '100% stacked bar, legend at the top, data labels': chart('100pct-stacked-bar', 2, {legend: 'top', dataLabels: 'all'}),
   'stacked column, legend at the right': chart('stacked-column', 2, {legend: 'right'}),
   'column with long series names, legend at the right': longNames('column', 'right'),
   'stacked column': chart('stacked-column', 2),
-  'stacked column with data labels': chart('stacked-column', 2, {dataLabels: true}),
+  'stacked column with data labels': chart('stacked-column', 2, {dataLabels: 'all'}),
 };
 const deck = {language: 'en-US', slides: Object.keys(cases).map(name => ({title: name, chart: cases[name]}))};
 const parts = unzipSync(await toPptx(deck));
@@ -134,7 +134,7 @@ assert.ok(boxes >= 20, `most of the charts have a manual plot area (${boxes})`);
   const rows = [['Cranes', 14], ['Software', 22], ['Leasing', 6], ['Repairs', 3]];
   const bands = [{to: 10, label: 'Low'}, {to: 20, label: 'Mid'}, {to: 30, label: 'High'}];
   const banded = {};
-  for (const type of ['bar', 'column']) for (const labels of [false, true]) banded[`${type} with three labeled bands${labels ? ' and data labels' : ''}`] = {type, data: {columns: ['Product', 'Margin'], rows}, bands, ...(labels ? {dataLabels: true} : {})};
+  for (const type of ['bar', 'column']) for (const labels of [false, true]) banded[`${type} with three labeled bands${labels ? ' and data labels' : ''}`] = {type, data: {columns: ['Product', 'Margin'], rows}, bands, ...(labels ? {dataLabels: 'all'} : {})};
   const bandDeck = {language: 'en-US', slides: Object.entries(banded).map(([name, chart]) => ({title: name, chart}))};
   const bandParts = unzipSync(await toPptx(bandDeck));
   for (const [index, [name, chart]] of Object.entries(banded).entries()) {
@@ -222,6 +222,6 @@ assert.ok(boxes >= 20, `most of the charts have a manual plot area (${boxes})`);
 const report = written(1);
 assert.ok(report.plot.left - report.frame[0] > 60, 'the category names keep a gutter left of the plot');
 // A chart whose range runs below zero keeps its form from opf#1425: the labeled sides on the preview's plot, the others on the outer box.
-const negative = unzipSync(await toPptx({slides: [{title: 'Below zero', chart: {type: 'bar', data: {columns: ['Product', 'Margin'], rows: [['Cranes', 14], ['Software', 22], ['Leasing', -6], ['Repairs', -3]]}, dataLabels: true}}]}));
+const negative = unzipSync(await toPptx({slides: [{title: 'Below zero', chart: {type: 'bar', data: {columns: ['Product', 'Margin'], rows: [['Cranes', 14], ['Software', 22], ['Leasing', -6], ['Repairs', -3]]}, dataLabels: 'all'}}]}));
 assert.match(strFromU8(negative['ppt/charts/chart1.xml']), /<c:plotArea><c:layout><c:manualLayout><c:layoutTarget val="inner"\/>/);
 console.log(`Keynote: ${boxes} bar and column charts write the preview's plot as an inner box (${automatic} keep an automatic plot area; none an outer box).`);

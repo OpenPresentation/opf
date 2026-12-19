@@ -20,7 +20,7 @@ const axisCodes = xml => [...xml.matchAll(/<cx:axis id="(\d)"[^>]*>[\s\S]*?<\/cx
 // 1. A waterfall of whole numbers with a four-digit value: its signed label format, its totals and its value axis take `#,##0`.
 {
   const rows = [['2023', 12400], ['New', 3200], ['Churn', -1450], ['Upsell', 900], ['2024', 15050]];
-  const {chartex} = await exported({type: 'waterfall', dataLabels: false, data: {columns: ['Step', 'Revenue'], rows}});
+  const {chartex} = await exported({type: 'waterfall', dataLabels: 'none', data: {columns: ['Step', 'Revenue'], rows}});
   check(chartex, 'a chartex part is written');
   check(axisCodes(chartex).some(([id, code]) => id === '1' && code === '#,##0'), `the value axis groups (${JSON.stringify(axisCodes(chartex))})`);
   const labeled = (await exported({type: 'waterfall', data: {columns: ['Step', 'Revenue'], rows}})).chartex;

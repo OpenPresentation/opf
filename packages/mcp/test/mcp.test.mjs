@@ -14,7 +14,10 @@ import { BIN, CLI, connect, failure } from "./helpers/mcp-client.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../../..");
 const examples = path.join(root, "examples");
-const cli = (args, input) => spawnSync(process.execPath, [CLI, ...args], { encoding: "utf8", input, timeout: 120000, maxBuffer: 256 * 1024 * 1024 });
+const cli = (args, input, timeout = 120000) => spawnSync(process.execPath, [CLI, ...args], { encoding: "utf8", input, timeout, maxBuffer: 256 * 1024 * 1024 });
+// `opf validate examples/` checks every example deck in one process: about 45 s on a developer machine, and past 120 s on the
+// slowest leg (Node 22 in the nightly and release gate, run 50413249863), where a killed process left empty stdout behind.
+const VALIDATE_ALL_TIMEOUT = 360000;
 
 const deckFiles = (directory) =>
 	readdirSync(directory, { withFileTypes: true })
@@ -53,7 +56,9 @@ describe("opf-mcp", () => {
 		test("gives the findings of opf validate for every deck in examples/", async () => {
 			const files = deckFiles(examples);
 			assert.ok(files.length >= 100, `${files.length} example decks`);
-			const run = cli(["validate", examples, "--fail-on", "warning"]);
+			const run = cli(["validate", examples, "--fail-on", "warning"], undefined, VALIDATE_ALL_TIMEOUT);
+			assert.ifError(run.error);
+			assert.equal(run.signal, null, `opf validate ended by ${run.signal}`);
 			const reports = JSON.parse(run.stdout).files;
 			assert.equal(reports.length, files.length);
 			for (const report of reports) {
@@ -605,13 +610,15 @@ describe("the bundled sources", () => {
 		// skill +2,300), so the limit comes back to the 3% headroom over the head's bytes, rounded up to 1,000 bytes: 1,646,000.
 		// 2026-12-17 (vetoable): the icon chips (FR-12, #1626) measured 1,616,498 exact bytes after the merge with origin/main 5d9f9d15e (FR-15,
 		// #1711), under the limit; origin/main a1969ceeb (with FR-12 and LH-200 #1668) measures 1,644,393. The title keys (#1690), merged with
-		// it, document design.title, design.subtitle, design.opener and design.tag, the title rule, the one design order, opf/design-precedence
+		// it, document design.title, design.subtitle, design.titleSlide and design.tag, the title rule, the one design order, opf/design-precedence
 		// and opf fix's keep step, and take it to 1,683,393 exact bytes, over 1,646,000, so the limit comes back to the 3% headroom over the
 		// merged tree's bytes, rounded up to 1,000 bytes: 1,734,000.
 		// 2026-12-17: the block rules (FR-18, #1617), merged with origin/main 23e930a90 (1,683,393 exact bytes), document BlockRule, the
 		// block rule paragraph of layout-templates.md, opf/rule-not-drawn (validate.md) and the schema reference rows, and measure
 		// 1,686,303 (+2,910), under the limit, which stays.
-		assert.ok(bytes < 1_734_000, `${bytes} bytes of documentation`);
+		// 2026-12-19 (0.38.0 batch 3, vetoable): the documentation of the cleanup A and B key forms, the placement page, row alignment, the layout
+		// type and the header and footer style measure 1,740,637 exact bytes, over 1,734,000; back to 3% above, rounded up to 1,000 bytes: 1,793,000.
+		assert.ok(bytes < 1_793_000, `${bytes} bytes of documentation`);
 	});
 });
 

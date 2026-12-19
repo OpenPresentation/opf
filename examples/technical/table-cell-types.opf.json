@@ -54,9 +54,9 @@
               "bold": true,
               "padding": {
                 "top": 10,
-                "right": 14,
+                "end": 14,
                 "bottom": 10,
-                "left": 14
+                "start": 14
               }
             }
           },
@@ -67,9 +67,9 @@
               "bold": true,
               "padding": {
                 "top": 10,
-                "right": 14,
+                "end": 14,
                 "bottom": 10,
-                "left": 14
+                "start": 14
               }
             }
           },
@@ -80,9 +80,9 @@
               "bold": true,
               "padding": {
                 "top": 10,
-                "right": 14,
+                "end": 14,
                 "bottom": 10,
-                "left": 14
+                "start": 14
               }
             }
           }
@@ -94,9 +94,9 @@
               "style": {
                 "padding": {
                   "top": 10,
-                  "right": 14,
+                  "end": 14,
                   "bottom": 10,
-                  "left": 14
+                  "start": 14
                 }
               }
             },
@@ -106,9 +106,9 @@
                 "bold": true,
                 "padding": {
                   "top": 10,
-                  "right": 14,
+                  "end": 14,
                   "bottom": 10,
-                  "left": 14
+                  "start": 14
                 }
               }
             },
@@ -123,9 +123,9 @@
               "style": {
                 "padding": {
                   "top": 10,
-                  "right": 14,
+                  "end": 14,
                   "bottom": 10,
-                  "left": 14
+                  "start": 14
                 }
               }
             }
@@ -136,9 +136,9 @@
               "style": {
                 "padding": {
                   "top": 10,
-                  "right": 14,
+                  "end": 14,
                   "bottom": 10,
-                  "left": 14
+                  "start": 14
                 }
               }
             },
@@ -147,9 +147,9 @@
               "style": {
                 "padding": {
                   "top": 10,
-                  "right": 14,
+                  "end": 14,
                   "bottom": 10,
-                  "left": 14
+                  "start": 14
                 }
               }
             },
@@ -161,9 +161,9 @@
               "style": {
                 "padding": {
                   "top": 10,
-                  "right": 14,
+                  "end": 14,
                   "bottom": 10,
-                  "left": 14
+                  "start": 14
                 }
               }
             },
@@ -172,9 +172,9 @@
               "style": {
                 "padding": {
                   "top": 10,
-                  "right": 14,
+                  "end": 14,
                   "bottom": 10,
-                  "left": 14
+                  "start": 14
                 }
               }
             },

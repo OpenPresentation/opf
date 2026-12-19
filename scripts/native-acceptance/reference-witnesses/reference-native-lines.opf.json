@@ -31,7 +31,7 @@
           ]
         },
         "legend": "none",
-        "dataLabels": false,
+        "dataLabels": "none",
         "referenceLines": [
           {
             "value": 80,
@@ -44,8 +44,10 @@
           },
           {
             "value": -10,
-            "label": "Floor -10",
-            "labelPosition": "start",
+            "label": {
+              "text": "Floor -10",
+              "position": "start"
+            },
             "stroke": {
               "color": "#087E8B",
               "width": 1.5,
@@ -80,7 +82,7 @@
           ]
         },
         "legend": "none",
-        "dataLabels": false,
+        "dataLabels": "none",
         "referenceLines": [
           {
             "value": 55
@@ -115,7 +117,7 @@
           ]
         },
         "legend": "none",
-        "dataLabels": false
+        "dataLabels": "none"
       }
     }
   ]

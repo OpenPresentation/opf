@@ -47,7 +47,7 @@ test('a missing runtime point is omitted with a located finding and does not pin
  const findings=validate({language:'en-US',slides:[input]}).findings;assert.ok(findings.some(f=>f.ruleId==='opf/shape-anchor-missing'));
 });
 test('FR-20 (E5): a horizontal bar chart with options (legend, colors, highlight, data labels) takes point anchors, stacked too',()=>{
- for(const type of ['bar','stacked-bar','100pct-stacked-bar'])for(const options of [{legend:'none'},{legend:'none',colors:['#5B8C85','#C9A227']},{highlight:{categories:['FR']},legend:'bottom'},{dataLabels:true},{axisTitles:{value:'Cost'}}]){
+ for(const type of ['bar','stacked-bar','100pct-stacked-bar'])for(const options of [{legend:'none'},{legend:'none',colors:['#5B8C85','#C9A227']},{highlight:{categories:['FR']},legend:'bottom'},{dataLabels:'all'},{axisTitles:{value:'Cost'}}]){
   const input=slide({point:'FR',series:0,edge:'end'});input.blocks[0].chart={type,data:{columns:['Country','A','B'],rows:[['US',20,5],['FR',8,15],['JP',10,25]]},...options};
   const result=composed(input),overlay=result.overlayShapes?.[0],label=type+' '+JSON.stringify(options);
   assert.equal(result.diagnostics.filter(d=>d.code==='shape-anchor-missing').length,0,label);

@@ -123,17 +123,17 @@ test('LH-08: a list of short labels with descriptions is drawn as ruled rows, la
 });
 
 test('LH-08: design.listStyle stack opts out, rows draws any list as ruled rows, numbers stay', () => {
-  const stacked = listOf(composeSlide({title: 'T', items: LABELED, design: {listStyle: 'stack'}}));
+  const stacked = listOf(composeSlide({title: 'T', items: LABELED, design: {list: { style: 'stack' }}}));
   assert.equal(stacked.text.rules, undefined);
   assert.deepEqual(stacked.text.listEntries.map(entry => entry.marker.text), ['•', '•', '•']);
-  const plain = listOf(composeSlide({title: 'Agenda', items: ['Define the problem', 'Review the evidence', 'Agree the decision'], design: {listStyle: 'rows'}}));
+  const plain = listOf(composeSlide({title: 'Agenda', items: ['Define the problem', 'Review the evidence', 'Agree the decision'], design: {list: { style: 'rows' }}}));
   assert.equal(plain.text.rules.length, 2);
   assert.ok(plain.text.listEntries.every(entry => entry.marker.none));
-  const numbered = listOf(composeSlide({title: 'Agenda', numbering: 'arabic', items: ['Define the problem', 'Review the evidence']}, {presentation: {design: {listStyle: 'rows'}, slides: []}}));
+  const numbered = listOf(composeSlide({title: 'Agenda', numbering: 'arabic', items: ['Define the problem', 'Review the evidence']}, {presentation: {design: {list: { style: 'rows' }}, slides: []}}));
   assert.deepEqual(numbered.text.listEntries.map(entry => entry.marker.text), ['1.', '2.']);
   assert.equal(numbered.text.rules.length, 1);
   // The rows are LIST_ROWS_GAP em apart; LH-133: a lone ruled list spreads them over its body, evenly and at most LIST_ROWS_SPREAD em apart.
-  const kept = listOf(composeSlide({title: 'Agenda', items: ['Define the problem', 'Review the evidence', 'Agree the decision'], design: {listStyle: 'rows'}}, {fill: false}));
+  const kept = listOf(composeSlide({title: 'Agenda', items: ['Define the problem', 'Review the evidence', 'Agree the decision'], design: {list: { style: 'rows' }}}, {fill: false}));
   const [first, second] = kept.text.listEntries;
   assert.ok(Math.abs(second.textBox.y - (first.textBox.y + first.text.height) - LIST_ROWS_GAP * kept.text.fontSize) < 1e-6);
   const gaps = plain.text.listEntries.slice(1).map((entry, index) => entry.textBox.y - (plain.text.listEntries[index].textBox.y + plain.text.listEntries[index].text.height));
@@ -164,8 +164,8 @@ test('LH-08: right to left, the label column is at the right', () => {
 });
 
 test('LH-08: listStyle is a design key of the deck, the slide, a theme and a layout', () => {
-  const deck = {$schema: 'https://openpresentation.org/schema/opf/v1', design: {listStyle: 'rows'}, slides: [{title: 'T', design: {listStyle: 'stack'}, items: ['One', 'Two']}]};
+  const deck = {$schema: 'https://openpresentation.org/schema/opf/v1', design: {list: { style: 'rows' }}, slides: [{title: 'T', design: {list: { style: 'stack' }}, items: ['One', 'Two']}]};
   assert.equal(validate(deck).findings.filter(finding => finding.ruleId === 'opf/schema').length, 0);
-  const wrong = {...deck, design: {listStyle: 'grid'}};
+  const wrong = {...deck, design: {list: { style: 'grid' }}};
   assert.ok(validate(wrong).findings.some(finding => finding.ruleId === 'opf/schema'));
 });

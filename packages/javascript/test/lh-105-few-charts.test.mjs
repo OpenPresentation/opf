@@ -100,7 +100,7 @@ describe("title-driven focus (what the slide title names)", () => {
     assert.deepEqual(item.chart.layer.focus, { categories: [0], labeled: true });
     const quarter = chartItems({ title: "Revenue peaked in Q2", chart: { type: "column", data: { columns: ["Quarter", "Revenue"], rows: [["Q1", 4], ["Q2", 9], ["Q3", 6]] } } })[0];
     assert.deepEqual(quarter.chart.layer.focus, { categories: [1], labeled: true });
-    const unlabeled = chartItems({ title: "Revenue peaked in Q2", chart: { type: "column", dataLabels: false, data: { columns: ["Quarter", "Revenue"], rows: [["Q1", 4], ["Q2", 9], ["Q3", 6]] } } })[0];
+    const unlabeled = chartItems({ title: "Revenue peaked in Q2", chart: { type: "column", dataLabels: "none", data: { columns: ["Quarter", "Revenue"], rows: [["Q1", 4], ["Q2", 9], ["Q3", 6]] } } })[0];
     assert.deepEqual(unlabeled.chart.layer.focus, { categories: [1] });
     assert.equal(quarter.chart.layer.small.emphasis, undefined, "the title wins over the last point");
     for (const backdrop of ["#FFFFFF", "#011842", "#F4F4F4"]) assert.ok(colorContrast(chartContextColor(backdrop, lightness(backdrop) > 50 ? "#000000" : "#FFFFFF"), backdrop) >= CHART_CONTEXT_MIN_CONTRAST - 1e-6, backdrop);
@@ -241,7 +241,7 @@ describe("direct labels on line charts", () => {
   test("explicit options, data labels, one series, five series, areas and a series that stops early keep the legend", () => {
     const base = (extra) => ({ type: "line", data: lines(["A", "B"], (index, row) => 10 + row * (2 + index * 3)), ...extra });
     assert.ok(end(base({})));
-    for (const chart of [base({ legend: "bottom" }), base({ legend: "none" }), base({ dataLabels: true }), { ...base({}), type: "area" }, { ...base({}), type: "stacked-area" },
+    for (const chart of [base({ legend: "bottom" }), base({ legend: "none" }), base({ dataLabels: "all" }), { ...base({}), type: "area" }, { ...base({}), type: "stacked-area" },
       { type: "line", data: lines(["A"], (_, row) => row) }, { type: "line", data: lines(["A", "B", "C", "D", "E"], (index, row) => row * (index + 1) * 10) }])
       assert.equal(end(chart), undefined, JSON.stringify({ type: chart.type, legend: chart.legend, dataLabels: chart.dataLabels, series: chart.data.columns.length - 1 }));
     const early = { type: "line", data: { columns: ["Month", "A", "B"], rows: months.map((month, row) => [month, row, row < 11 ? row * 2 : null]) } };
@@ -274,7 +274,7 @@ describe("pie and doughnut: names on the slices", () => {
   test("outside names that would collide keep the legend; explicit options win", () => {
     assert.equal(slices(pie([["Search", 90], ["Referral partners", 2], ["Paid social", 2], ["Newsletter", 2], ["Other sources", 2], ["Events", 2]])), undefined);
     const four = [["A", 4], ["B", 3], ["C", 2], ["D", 1]];
-    for (const extra of [{ legend: "right" }, { legend: "none" }, { dataLabels: true }, { dataLabels: false }]) assert.equal(slices({ ...pie(four), ...extra }), undefined, JSON.stringify(extra));
+    for (const extra of [{ legend: "right" }, { legend: "none" }, { dataLabels: "all" }, { dataLabels: "none" }]) assert.equal(slices({ ...pie(four), ...extra }), undefined, JSON.stringify(extra));
     assert.equal(slices({ type: "doughnut", data: { columns: ["Team", "FY24", "FY25"], rows: four.map(([name, value]) => [name, value, value + 1]) } }), undefined, "nested rings keep their legend");
   });
 

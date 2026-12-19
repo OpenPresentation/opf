@@ -248,13 +248,13 @@ try {
   await page.route(/^https?:/, route => {requests.push(route.request().url()); return route.abort();});
   await page.setContent('<button id="previous">Previous</button><button id="next">Next</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="date">Next host date</button><button id="export">Export</button><div id="canvas" style="width:900px"></div>');
   await page.addScriptTag({content: bundle});
-  const footer = {start: {date: '2026-04-23', dateFormat: 'MMM d, yyyy'}, center: {date: true, dateFormat: 'MMMM d, yyyy'}, end:{text:'{{slide.number}} / {{deck.slideCount}}'}};
+  const footer = {start: {date: { value: '2026-04-23', format: 'MMM d, yyyy' }}, center: {date: { format: 'MMMM d, yyyy' }}, end:{text:'{{slide.number}} / {{deck.slideCount}}'}};
   for (const [name, width, height, paginate, wrapped] of [['wide', 1280, 720, false, false], ['portrait', 720, 1280, false, false],
     ['paginated', 1280, 720, true, false], ['portrait-wrapped', 720, 1280, false, true]]) {
     activeCase = name;
     const deck = {design: {fontScheme: 'roboto', dimensions: {widthInches: width / 96, heightInches: height / 96}, header: {start: {text: '  Review\tcopy  \r\n'}}, footer},
       slides: paginate ? [{title: 'Paginated fields', text: 'First sentence with enough detail. '.repeat(160)}, {title: 'Last slide', text: 'Last source body.'}]
-        : [{title: 'Hidden title footer', text: 'The title still counts.', design: {footer: false}}, {title: 'Second slide', text: 'Authored second body.'}, {title: 'Third slide', text: 'Authored third body.'}]};
+        : [{title: 'Hidden title footer', text: 'The title still counts.', design: {footer: 'none'}}, {title: 'Second slide', text: 'Authored second body.'}, {title: 'Third slide', text: 'Authored third body.'}]};
     if (wrapped) for (const slide of deck.slides.slice(1)) slide.composition = {minFontSizePx: 32, overflow: 'error'};
     Object.assign(deck, withRecords(deck)); // OPF 0.15: the page registers no catalog, so the deck embeds the font scheme it names
     const original = structuredClone(deck);

@@ -8,12 +8,12 @@ const ITEMS = [
   { text: 'Consistent measures', description: 'Track completion and task time against a baseline.' },
 ];
 // Stacked (`listStyle: stack`): a list of short labels with descriptions is otherwise drawn as ruled rows (LH-08), with no bullet either way.
-const deck = (design, extra = {}) => ({ design: { background: { type: 'solid', color: '#FFFFFF' }, listStyle: 'stack', ...design }, slides: [{ title: 'Pillars', items: ITEMS, ...extra }] });
+const deck = (design, extra = {}) => ({ design: { background: { type: 'solid', color: '#FFFFFF' }, ...design, list: { style: 'stack', ...design.list } }, slides: [{ title: 'Pillars', items: ITEMS, ...extra }] });
 // A list marker is the aria-hidden text the renderer draws before an entry (picture bullets are aria-hidden images).
 const markers = svg => [...svg.matchAll(/<text\b[^>]*\baria-hidden="true"[^>]*>([^<]*)<\/text>/g)].map(match => match[1]);
 const textX = (svg, word) => +svg.match(new RegExp(`<text\\b[^>]*\\bx="([\\d.]+)"[^>]*>(?:<tspan[^>]*>)?${word}`))[1];
 
-const bulleted = toSvg(deck({}), 1), none = toSvg(deck({ listBullet: 'none' }), 1);
+const bulleted = toSvg(deck({}), 1), none = toSvg(deck({ list: { bullet: 'none' } }), 1);
 assert.deepEqual(markers(bulleted), ['•', '•'], 'the default draws one glyph per entry');
 assert.deepEqual(markers(none), [], 'none draws no marker element at all');
 assert.ok(none.includes('Clear scope') && none.includes('Consistent measures'), 'the words are drawn');
@@ -23,17 +23,17 @@ const left = textX(none, 'Clear scope');
 assert.equal(textX(none, 'Two teams'), left, 'the description starts under the label');
 assert.ok(textX(bulleted, 'Clear scope') - left > 30, 'the bulleted label sits a marker width to the right');
 // The slide's own hint draws the same.
-const fromSlide = toSvg(deck({}, { design: { listBullet: 'none' } }), 1);
+const fromSlide = toSvg(deck({}, { design: { list: { bullet: 'none' } } }), 1);
 assert.deepEqual(markers(fromSlide), []);
 
 // Numbers are not bullets: numbering wins over none.
-const numbered = toSvg(deck({ listBullet: 'none' }, { numbering: 'arabic' }), 1);
+const numbered = toSvg(deck({ list: { bullet: 'none' } }, { numbering: 'arabic' }), 1);
 assert.deepEqual(markers(numbered), ['1.', '2.']);
 
 // PNG and PDF follow the same composition.
-const pngNone = await toPng(deck({ listBullet: 'none' }), 1), pngBullet = await toPng(deck({}), 1);
+const pngNone = await toPng(deck({ list: { bullet: 'none' } }), 1), pngBullet = await toPng(deck({}), 1);
 assert.ok(!Buffer.from(pngNone).equals(Buffer.from(pngBullet)), 'the PNG differs without markers');
 assert.equal(Buffer.from(pngNone).subarray(1, 4).toString(), 'PNG');
-const pdf = await toPdf(deck({ listBullet: 'none' }));
+const pdf = await toPdf(deck({ list: { bullet: 'none' } }));
 assert.equal(Buffer.from(pdf).subarray(0, 5).toString(), '%PDF-');
 console.log('listBullet none: no marker in SVG, PNG and PDF; no indent; numbering kept.');

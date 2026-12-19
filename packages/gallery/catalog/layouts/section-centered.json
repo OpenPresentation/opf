@@ -27,5 +27,5 @@
   "preview": {
     "vectorSrc": "https://www.pptx.gallery/layout-previews/section-centered.svg"
   },
-  "opener": true
+  "type": "section"
 }

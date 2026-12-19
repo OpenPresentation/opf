@@ -119,7 +119,9 @@
           ],
           "design": {
             "surface": "card",
-            "listBullet": "none"
+            "list": {
+              "bullet": "none"
+            }
           },
           "direction": "column",
           "anchor": {
@@ -153,7 +155,9 @@
             "Text"
           ],
           "design": {
-            "imageFit": "contain",
+            "image": {
+              "fit": "contain"
+            },
             "surface": "card"
           },
           "direction": "column",

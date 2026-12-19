@@ -153,7 +153,7 @@ test('composeSlide numbers items and bullets from the payload field, in every pl
 });
 
 test('composeSlide: a deck without numbering composes exactly as before', () => {
-  const slide = {title: 'Plan', items: [{text: 'a', description: 'b'}, {text: 'c', level: 1}], design: {listBullet: 'image'}};
+  const slide = {title: 'Plan', items: [{text: 'a', description: 'b'}, {text: 'c', level: 1}], design: {list: { bullet: 'image' }}};
   const withField = composeSlide({...slide, numbering: undefined});
   assert.deepEqual(withField, composeSlide(slide));
   const item = composeSlide(slide).items.find(i => i.field === 'items');

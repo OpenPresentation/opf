@@ -45,12 +45,18 @@ export type RenderDiagnostic = LayoutDiagnostic | {
   fontFamily: string;
   message: string;
 } | {
-  /** FR-13: no loaded face of the family has the weight the author asked for; the preview draws the nearest one (once per deck, family and weight). */
+  /**
+   * FR-13: no loaded face of the family has the weight the author asked for; the preview draws the nearest one (once per deck, family and
+   * weight). Where the weight is a named face of its own that is not loaded (Arial 900 is Arial Black), the preview draws the font policy's
+   * stand-in for that face (Montserrat at 900): `weightFace` names the face and `standIn` the family drawn.
+   */
   code: "font-weight-substituted";
   path?: string;
   fontFamily: string;
   weight: number;
   drawnWeight: number;
+  weightFace?: string;
+  standIn?: string;
   message: string;
 } | {
   /** Faces omitted from the SVG because their OS/2 fsType restricts embedding. */

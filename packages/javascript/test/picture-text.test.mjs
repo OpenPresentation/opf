@@ -97,7 +97,7 @@ for (const direction of ['ltr', 'rtl']) {
     const overlaid = compose(cover({ overlay: { color: '#000000', opacity: 0.35 } }), direction, { pictureLuminance: () => grid(() => true) });
     assert.notEqual(overlaid.pictureText.placement, 'panel');
     assert.ok(!overlaid.pictureText.scrim && !overlaid.pictureText.candidates.some((candidate) => candidate.placement === 'panel' || candidate.scrim !== undefined));
-    const offPanel = compose(cover({ overlay: false, textPlacement: 'panel' }), direction);
+    const offPanel = compose(cover({ overlay: 'none', textPlacement: 'panel' }), direction);
     assert.equal(offPanel.pictureText, undefined, 'a panel cannot be drawn with an overlay key, so the layout\'s position stays');
   });
 

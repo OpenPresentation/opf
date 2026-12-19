@@ -9,9 +9,9 @@ const chartOf=deck=>deck.slides[0].chart??deck.slides[0].blocks?.find(block=>blo
 try{
  for(const type of ['column','pie'])for(const [background,surface,text]of [['#000000','#F8FAFC','#000000'],['#FFFFFF','#0F172A','#FFFFFF']]){
   const data={columns:[' Quarter & Ω\t\n ','Current'],rows:[['Q1',2],['Q2',3]]};
-  // LH-03: `dataLabels: false` keeps the value axis of a small chart (one series of two points). LH-105: no chart draws a panel; its text
+  // LH-03: `dataLabels: 'none'` keeps the value axis of a small chart (one series of two points). LH-105: no chart draws a panel; its text
   // and marks are judged against the slide background they stand on.
-  const source={design:{background,colorScheme:{id:'cool-horizon',dark1:'#000000',light1:'#FFFFFF',dark2:surface,light2:surface}},slides:[{chart:{type,data,dataLabels:false}}]},before=JSON.stringify(source);
+  const source={design:{background,colorScheme:{id:'cool-horizon',dark1:'#000000',light1:'#FFFFFF',dark2:surface,light2:surface}},slides:[{chart:{type,data,dataLabels:'none'}}]},before=JSON.stringify(source);
   const bytes=await toPptx(source),imported=await fromPptx(bytes);
   check(validate(imported, {only: ['format']}).valid,'Reimport validates in the browser');
   check(JSON.stringify(chartOf(imported).data)===JSON.stringify(data),'Browser preserves exact heading, labels, series and values');

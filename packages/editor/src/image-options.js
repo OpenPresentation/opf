@@ -1,7 +1,7 @@
 // Image blocks (FA-22/FA-23, OPF 0.15): every content picture is an image block, and its framing lives on the block: fit and
 // focus, the treatments (shape, adjust, stroke, opacity, recolor, overlay, aspect ratio) and placement (bleed to one slide
 // edge, the only thing that moves content aside). Each change is one validated JSON Patch applied as one undoable transaction;
-// the `prepare…` form returns the patch without touching a session. `design.imageFit` (a design option) is the deck or slide
+// the `prepare…` form returns the patch without touching a session. `design.image.fit` (a design option) is the deck or slide
 // default fit.
 import { getValueAtPath, opfPathToJsonPointer, splitOpfPath } from "./index.js";
 import { checkedDocument, fail, same } from "./edit-helpers.js";
@@ -173,7 +173,7 @@ function usedEdges(presentation, parts) {
 /**
  * The image block's framing as a form shows it: `{ path, fit, focus, aspectRatio, shape, adjust, stroke, opacity, recolor,
  * overlay, placement, placeable, usedEdges }`. Fields the block does not set are undefined (the effective fit is then
- * `design.imageFit`, else cover).
+ * `design.image.fit`, else cover).
  */
 export function readImageTreatments(presentation, blockPath) {
   const { parts, payload } = imagePayload(presentation, blockPath);
@@ -187,7 +187,7 @@ export function readImageTreatments(presentation, blockPath) {
 /**
  * LH-126: the fit core composed for the image block at `blockPath`, from a slide's composed geometry (`session.composeSlide(index)`):
  * `{ fit, auto }`, where `fit` is what the picture is drawn with (cover, contain or stretch) and `auto` whether the fit asked for was
- * `auto` (the block's own, `design.imageFit` or the layout's default), which `fit` then resolved for this frame. Undefined when the
+ * `auto` (the block's own, `design.image.fit` or the layout's default), which `fit` then resolved for this frame. Undefined when the
  * geometry holds no such picture, for example a slide that cannot be composed here.
  */
 export function readEffectiveImageFit(geometry, blockPath) {

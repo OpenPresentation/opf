@@ -55,11 +55,12 @@ test('furniture clearance scales with the canvas and respects explicit host padd
 test('whole local overrides and explicit false preserve furniture-free body geometry',()=>{
   const presentation={design:{header:{start:{text:'Inherited'}},footer:{end:{text:'{{slide.number}}'}}}};
   const source={text:'Body',composition:{mode:'row',weights:[2,1]}};
-  const plain=composeSlide(source),disabled=composeSlide({...source,design:{header:false,footer:false}},{presentation});
+  const plain=composeSlide(source),disabled=composeSlide({...source,design:{header:'none',footer:'none'}},{presentation});
   assert.deepEqual(disabled,plain);
-  const empty=composeSlide({...source,design:{header:{},footer:{}}},{presentation});
-  assert.deepEqual(empty.items,plain.items);assert.deepEqual(empty.contentBox,plain.contentBox);assert.equal(empty.furniture.configured,true);assert.deepEqual(empty.furniture.parts,[]);
-  const local=layoutFurniture({...source,design:{header:{end:{text:'Local'}},footer:false}},{presentation,slideIndex:7});
+  // FR-18 (0.38): a slide's header or footer that names no zone keeps the deck's zones (it only restyles them), so {} draws the inherited furniture.
+  const empty=composeSlide({...source,design:{header:{},footer:{}}},{presentation}),inherited=composeSlide(source,{presentation});
+  assert.deepEqual(empty.items,inherited.items);assert.deepEqual(empty.contentBox,inherited.contentBox);assert.deepEqual(empty.furniture.parts,inherited.furniture.parts);
+  const local=layoutFurniture({...source,design:{header:{end:{text:'Local'}},footer:'none'}},{presentation,slideIndex:7});
   assert.equal(local.parts.length,1);assert.equal(local.parts[0].path,'slides.7.design.header.end.text');
 });
 test('images and every authored/generated field coexist without deleting text',()=>{
@@ -139,42 +140,42 @@ test('{{slide.number}} in header/footer text is a live field and {{deck.slideCou
 test('dates are fixed ISO values formatted without a clock, or host-supplied current dates',()=>{
   const part=(content,options={})=>layoutFurniture({design:{footer:{start:content}}},options);
   const text=(content,options)=>part(content,options).parts[0]?.text;
-  assert.equal(text({date:'2026-04-23',dateFormat:'MMM d, yyyy'}),'Apr 23, 2026');
-  assert.equal(text({date:'2026-04-23',dateFormat:'yyyy-MM-dd'}),'2026-04-23');
-  assert.equal(text({date:'2026-04-23',dateFormat:'MMM yyyy'}),'Apr 2026');
-  assert.equal(text({date:'2026-04-03',dateFormat:'EEEE, MMMM d, yyyy'}),'Friday, April 3, 2026');
-  assert.equal(text({date:'2026-04-23',dateFormat:"EEE dd/MM/yy 'at ''Q'''"}),"Thu 23/04/26 at 'Q'");
-  assert.equal(text({date:'2024-02-29',dateFormat:'d MMMM yyyy'}),'29 February 2024');
-  const fixed=part({date:'2026-04-23',dateFormat:'MMM d, yyyy'}).parts[0];
-  assert.equal(fixed.generated,true);assert.equal(fixed.sourcePath,'slides.0.design.footer.start.date');assert.equal(fixed.fields,undefined);
+  assert.equal(text({date:{value:'2026-04-23',format:'MMM d, yyyy'}}),'Apr 23, 2026');
+  assert.equal(text({date:{value:'2026-04-23',format:'yyyy-MM-dd'}}),'2026-04-23');
+  assert.equal(text({date:{value:'2026-04-23',format:'MMM yyyy'}}),'Apr 2026');
+  assert.equal(text({date:{value:'2026-04-03',format:'EEEE, MMMM d, yyyy'}}),'Friday, April 3, 2026');
+  assert.equal(text({date:{value:'2026-04-23',format:"EEE dd/MM/yy 'at ''Q'''"}}),"Thu 23/04/26 at 'Q'");
+  assert.equal(text({date:{value:'2024-02-29',format:'d MMMM yyyy'}}),'29 February 2024');
+  const fixed=part({date:{value:'2026-04-23',format:'MMM d, yyyy'}}).parts[0];
+  assert.equal(fixed.generated,true);assert.equal(fixed.sourcePath,'slides.0.design.footer.start.date.value');assert.equal(fixed.fields,undefined);
   const literal=part({date:' 2026-04-23 '}).parts[0];
   assert.equal(literal.text,' 2026-04-23 ');assert.equal(literal.generated,false);assert.equal(literal.sourcePath,'slides.0.design.footer.start.date');
-  for(const [content,path] of [[{date:'April 2026',dateFormat:'MMM yyyy'},'date'],[{date:'2026-02-29',dateFormat:'yyyy'},'date'],[{date:'2026-04-23',dateFormat:'hh:mm'},'dateFormat'],[{date:'2026-04-23',dateFormat:"'open"},'dateFormat'],[{date:'2026-04-23',dateFormat:''},'dateFormat']]){
+  for(const [content,path] of [[{date:{value:'April 2026',format:'MMM yyyy'}},'date.value'],[{date:{value:'2026-02-29',format:'yyyy'}},'date.value'],[{date:{value:'2026-04-23',format:'hh:mm'}},'date.format'],[{date:{value:'2026-04-23',format:"'open"}},'date.format'],[{date:{value:'2026-04-23',format:''}},'date.format']]){
     const result=part(content);assert.deepEqual(result.parts,[]);assert.deepEqual(result.diagnostics.map(d=>[d.code,d.path]),[['unresolved-content',`slides.0.design.footer.start.${path}`]]);
   }
   const current=part({date:true},{date:'2026-04-23'}).parts[0];
   assert.equal(current.text,'4/23/2026');assert.equal(current.generated,true);assert.equal(current.sourcePath,undefined);
   assert.deepEqual(current.fields,[{type:'date',start:0,end:9,format:'M/d/yyyy'}]);
-  const formatted=part({date:true,dateFormat:'MMMM d, yyyy'},{date:'2026-04-23'}).parts[0];
+  const formatted=part({date:{format:'MMMM d, yyyy'}},{date:'2026-04-23'}).parts[0];
   assert.equal(formatted.text,'April 23, 2026');assert.deepEqual(formatted.fields,[{type:'date',start:0,end:14,format:'MMMM d, yyyy'}]);
   assert.deepEqual(part({date:true}).diagnostics.map(d=>d.path),['slides.0.design.footer.start.date']);
-  assert.deepEqual(part({date:true,dateFormat:'q'},{date:'2026-04-23'}).diagnostics.map(d=>d.path),['slides.0.design.footer.start.dateFormat']);
+  assert.deepEqual(part({date:{format:'q'}},{date:'2026-04-23'}).diagnostics.map(d=>d.path),['slides.0.design.footer.start.date.format']);
   assert.throws(()=>part({date:true},{date:'2026-04-23T00:00:00Z'}),RangeError);
-  assert.throws(()=>part({date:'2026-04-23',dateFormat:7}),TypeError);
+  assert.throws(()=>part({date:{value:'2026-04-23',format:7}}),TypeError);
 });
 test('date and slide number in one zone sit side by side on one line, aligned to the zone edge',()=>{
-  const shared=layoutFurniture({design:{footer:{end:{text:'{{slide.number}}',date:'2026-04-23',dateFormat:'yyyy-MM-dd'}}}},{slideNumber:3});
+  const shared=layoutFurniture({design:{footer:{end:{text:'{{slide.number}}',date:{value:'2026-04-23',format:'yyyy-MM-dd'}}}}},{slideNumber:3});
   assert.deepEqual(shared.diagnostics,[]);assert.deepEqual(shared.parts.map(p=>[p.field,p.text]),[['text','3'],['date','2026-04-23']]);
   const [number,date]=shared.parts;
   assert.equal(number.box.y,date.box.y);assert.ok(Math.abs(date.box.x-(number.box.x+number.box.width+12))<1e-9,'one gap between the parts');
   assert.ok(Math.abs(date.box.x+date.box.width-(1280-.08*720))<1e-9,'the row ends at the content inset');
   for(const part of shared.parts)assert.equal(part.fit.lines.length,1);
-  const split=layoutFurniture({design:{footer:{start:{date:'2026-04-23',dateFormat:'MMM d, yyyy'},end:{text:'{{slide.number}}'}}}},{slideNumber:3});
+  const split=layoutFurniture({design:{footer:{start:{date:{value:'2026-04-23',format:'MMM d, yyyy'}},end:{text:'{{slide.number}}'}}}},{slideNumber:3});
   assert.deepEqual(split.diagnostics,[]);assert.equal(split.parts[0].box.y,split.parts[1].box.y);assert.equal(split.footerTop,shared.footerTop);
 });
 test('whole-deck pagination resolves {{deck.slideCount}} to the final page count',()=>{
   const source='First sentence with enough detail. '.repeat(160);
-  const input={design:{footer:{end:{text:'{{slide.number}} / {{deck.slideCount}}'},start:{date:true,dateFormat:'MMM d, yyyy'}}},slides:[{title:'Title',text:source},{text:'Last slide'}]};
+  const input={design:{footer:{end:{text:'{{slide.number}} / {{deck.slideCount}}'},start:{date:{format:'MMM d, yyyy'}}}},slides:[{title:'Title',text:source},{text:'Last slide'}]};
   const before=structuredClone(input),result=paginate(input,{minFontSizePx:24,date:'2026-04-23'});
   assert.deepEqual(input,before);const total=result.presentation.slides.length;assert.ok(total>2);
   for(const [index,slide]of result.presentation.slides.entries()){

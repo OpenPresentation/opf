@@ -68,7 +68,7 @@ const org = {start: {text: 'Tandem BioSystems'}, center: {text: 'Internal planni
   // spans its zone, and the date follows the name.
   const footer = {start: {image: 'var:organization.logo.icon', text: '{{organization.name}}'}, center: {text: 'Confidential fixture'}, end: {text: '{{slide.number}}'}};
   const organization = {id: 'fixture-org', name: 'Fixture Org', logo: {icon: 'asset:icon'}};
-  const deck = {organization, assets: {icon: './assets/icon.svg'}, design: {fontScheme: 'roboto', footer}, slides: [...slides, {title: 'Hidden', design: {footer: false}}]};
+  const deck = {organization, assets: {icon: './assets/icon.svg'}, design: {fontScheme: 'roboto', footer}, slides: [...slides, {title: 'Hidden', design: {footer: 'none'}}]};
   const {boxes} = await masterBoxes(deck);
   const own = drawn(deck), name = own.find(part => part.text === 'Fixture Org');
   assert.deepEqual(new Set([boxes.dt.y, boxes.ftr.y, boxes.sldNum.y]), new Set([name.y]), 'One baseline: the footer text\'s.');
@@ -79,7 +79,7 @@ const org = {start: {text: 'Tandem BioSystems'}, center: {text: 'Internal planni
 
 {
   // A deck with a current date of its own: the master date is that field, in that pattern, so a date turned on is OPF's date.
-  const {boxes, entries} = await masterBoxes({design: {fontScheme: 'roboto', footer: {start: {date: true, dateFormat: 'MMMM d, yyyy'}, end: {text: 'Page {{slide.number}} of {{deck.slideCount}}'}}}, slides});
+  const {boxes, entries} = await masterBoxes({design: {fontScheme: 'roboto', footer: {start: {date: { format: 'MMMM d, yyyy' }}, end: {text: 'Page {{slide.number}} of {{deck.slideCount}}'}}}, slides});
   assert.equal(boxes.dt.field, 'datetime4');
   assert.match(dec.decode(entries['ppt/slideLayouts/slideLayout1.xml']), /<a:fld [^>]*type="datetime4"><a:rPr lang="en-US"\/><a:t>November 6, 2026<\/a:t>/);
   // The footer text is missing: it goes to the empty center zone, between the date and the number.

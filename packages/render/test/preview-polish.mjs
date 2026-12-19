@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 // The decks name gallery records (the roboto font scheme, every gallery colour scheme), so the host catalog is registered.
 import {defaultCatalog, resolvePresentation, toSvg} from './catalog-harness.mjs';
-import {PATTERN_PRESETS, patternBitmap, patternRuns, colorContrast, metricTrendColor, resolveCodeLanguage} from '@openpresentation/opf/composition';
+import {PATTERN_PRESETS, patternBitmap, patternRuns, colorContrast, metricSentimentColors, metricTrendColor, resolveCodeLanguage} from '@openpresentation/opf/composition';
 
 // RR-07: the preview draws code.language syntax colours, metric.trend arrows and every DrawingML preset pattern.
 // The shared tables live in core (tokenizeCode, metricTrendMark, patternRuns); opf-pptx test/rr-07-preview-polish.mjs
@@ -81,8 +81,12 @@ for (const [trend, geometry] of [['up', 'upArrow'], ['down', 'downArrow'], ['fla
     const background = design.background, backdrop = backdropOf(svg, background);
     assert.ok(colorContrast(found[0].fill, backdrop) >= 4.5, `${trend} ${found[0].fill} on ${background}`);
     // RR-96: a flat trend takes the deck's scheme-derived neutral (core roles.neutrals.trendNeutral) like the export.
-    const neutral = resolvePresentation(metricDeck({value: 1, label: 'x', trend}, design)).slides[0].design.roles.neutrals.trendNeutral.hex;
-    assert.equal(found[0].fill, metricTrendColor(trend, {background: backdrop, neutral}));
+    const resolved = resolvePresentation(metricDeck({value: 1, label: 'x', trend}, design)).slides[0].design;
+    const neutral = resolved.roles.neutrals.trendNeutral.hex;
+    // Named colors review: a scheme that sets positive, negative or neutral itself (cool-horizon does) draws the sentiment in it.
+    const scheme = resolved.colorScheme ?? {};
+    const own = metricSentimentColors(scheme, name => (String(scheme[name]).startsWith('#') ? scheme[name] : scheme[scheme[name]]));
+    assert.equal(found[0].fill, metricTrendColor(trend, {background: backdrop, neutral, ...own}));
     // LH-53: the trend word is not drawn (it is the arrow's text alternative); the delta text takes the arrow's color.
     const delta = svg.match(/<text\b[^>]*data-opf-metric-role="delta"[^>]*>/)[0];
     assert.equal(/\bfill="([^"]*)"/.exec(delta)[1], found[0].fill, `${trend} delta color`);

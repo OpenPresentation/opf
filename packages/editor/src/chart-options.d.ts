@@ -69,7 +69,7 @@ export interface ChartOptionChange {
   /** Combo charts: the line series on the secondary value axis, by name. */
   secondaryAxis?: string[];
   legend?: ChartLegendChoice;
-  dataLabels?: boolean | null | { content?: ChartLabelContent[]; position?: ChartLabelPosition | "auto"; separator?: string };
+  dataLabels?: "all" | "none" | "highlighted" | null | { content?: ChartLabelContent[]; position?: ChartLabelPosition | "auto"; separator?: string };
   /** `null` removes the highlight; a list replaces that part (an empty list removes it) and the other part is kept. */
   highlight?: null | { series?: string[]; categories?: string[] };
   /**

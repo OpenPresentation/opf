@@ -78,7 +78,7 @@ const ruleColors = cell => [cell.borders.T, cell.borders.B];
 // 1. Every catalog color scheme on four theme backgrounds: every named slot or role
 // is a scheme reference for fill, text and all four borders, and resolves to exactly
 // the literal the same slide exports when pinned by a slide-level scheme.
-const authored = name => ({value: name, style: {fill: name, color: name, borders: Object.fromEntries(['top', 'right', 'bottom', 'left'].map(edge => [edge, {color: name, width: 1}]))}});
+const authored = name => ({value: name, style: {fill: name, color: name, borders: Object.fromEntries(['top', 'end', 'bottom', 'start'].map(edge => [edge, {color: name, width: 1}]))}});
 let references = 0;
 for (const record of records.colorSchemes) {
   for (const slot of [undefined, 'dark1', 'light2', 'dark2']) {
@@ -147,7 +147,7 @@ const literalTable = {columns: ['A', 'B'], rows: [
   ['vars', {value: 'variable', style: {fill: 'var:risk', color: 'var:risk', borders: {bottom: {color: 'var:risk', width: 1}}}}],
   ['plain', {value: 'literal fill', style: {fill: '#123456'}}],
   ['mixed', {value: 'named fill, literal text', style: {fill: 'accent3', color: '#FEDCBA'}}],
-  ['alpha', {value: 'translucent', style: {fill: '#4A7C5980', color: 'accent1', borders: {left: {color: 'accent1', width: 1}}}}],
+  ['alpha', {value: 'translucent', style: {fill: '#4A7C5980', color: 'accent1', borders: {start: {color: 'accent1', width: 1}}}}],
 ]};
 const literalDeck = {design: {colorScheme: 'forest-green'}, variables: {risk: '#B42318'}, slides: [{title: 'Literals', table: literalTable}]};
 const literalRows = rowsOf(slideXml(parts(await toPptx(literalDeck))));

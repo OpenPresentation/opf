@@ -90,7 +90,7 @@ export function createIconPicker(container, options = {}) {
   const choose = h("button", { type: "button", class: "secondary", "data-role": "icon-choose", "aria-expanded": "false", "aria-controls": `${uid}-panel` }, "Choose icon…");
   const remove = h("button", { type: "button", class: "quiet", "data-role": "icon-remove" }, "Remove");
   const current = h("div", { class: "opf-ip-current" }, label, h("span", { class: "opf-ip-now" }, preview, value), h("span", { class: "opf-ip-actions" }, choose, remove));
-  // FR-12: the chip of the selection's icon: its shape and its size (reference pixels; empty keeps the design.chip of the slide, deck or theme).
+  // FR-12: the chip of the selection's icon and the icon's size (reference pixels; empty keeps the design.icon of the slide, deck or theme).
   // Colors stay in the source. A chip written "none" reads as the shape none.
   const chipShapeId = `${uid}-chip-shape`, chipSizeId = `${uid}-chip-size`;
   const chipShape = h("select", { id: chipShapeId, "data-role": "icon-chip-shape" }, h("option", { value: "" }, "Default"), ...ICON_CHIP_SHAPES.map((option) => h("option", { value: option.value }, option.label)));
@@ -100,6 +100,7 @@ export function createIconPicker(container, options = {}) {
     const path = state.target?.path;
     if (!path) return;
     const written = readIcon(editor.presentation, path)?.chip, own = written === "none" ? { shape: "none" } : (written ?? {}), size = chipSize.value.trim() === "" ? undefined : Number(chipSize.value);
+    // OPF 0.38: the size is the icon's (icon.size), written with its chip.
     try {
       const change = setIconChip(editor, path, { ...own, shape: chipShape.value === "" ? undefined : chipShape.value, size });
       if (change.changed) say("Chip updated.");
@@ -260,7 +261,7 @@ export function createIconPicker(container, options = {}) {
     chipRow.hidden = read?.icon === undefined;
     const chip = read?.chip === "none" ? { shape: "none" } : read?.chip;
     chipShape.value = typeof chip?.shape === "string" && ICON_CHIP_SHAPES.some((option) => option.value === chip.shape) ? chip.shape : "";
-    chipSize.value = typeof chip?.size === "number" ? String(chip.size) : "";
+    chipSize.value = typeof read?.size === "number" ? String(read.size) : "";
     if (read?.nested && state.open) setOpen(false);
     // A new selection starts closed: the panel belongs to the entry, metric or group it was opened for.
     if (moved) {

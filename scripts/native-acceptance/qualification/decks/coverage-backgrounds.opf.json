@@ -135,7 +135,7 @@
           "alt": "Harbor at dusk",
           "fit": "contain",
           "appearance": "dark",
-          "overlay": false
+          "overlay": "none"
         }
       }
     },

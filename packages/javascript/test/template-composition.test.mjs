@@ -316,7 +316,7 @@ describe('anchor', () => {
 
 describe('design keys: theme level and precedence', () => {
   test('the five keys a theme may carry rank below the layout and the deck, as every design key and heading style field', () => {
-    // OPF 0.38: one order for every design key and style field (title, opener, subtitle, tag): slide, layout record, deck, theme.
+    // OPF 0.38: one order for every design key and style field (title, titleSlide, subtitle, tag): slide, layout record, deck, theme.
     assert.deepEqual([...THEME_DESIGN_KEYS], ['align', 'surface', 'imageFit', 'listBullet', 'listStyle']);
     const layout = { design: { surface: 'none', title: { align: 'end' } } };
     const theme = { design: { surface: 'card', title: { align: 'center' }, mirror: true } };
@@ -397,7 +397,7 @@ describe('composeLayoutAreas: the empty layout, as a PowerPoint slide layout pla
       // Wave 7 (LH-09 with LH-155): a record with a primary region (the statement; a region without role is primary) is laid out as its
       // filled slides draw it, which carry no title rule, so this slide without a body is compared without the rule too.
       const filledRule = record.regions.some((region) => typeof region.name === 'string' && region.name !== 'title' && region.name !== 'subtitle' && (region.role ?? 'primary') === 'primary');
-      // OPF 0.38: the rule is the record's design.title.rule (an opener's design.opener.title.rule).
+      // OPF 0.38: the rule is the record's design.title.rule (a title slide's design.titleSlide.title.rule).
       const unruled = (style) => (style && typeof style === 'object' ? (({ rule, ...rest }) => rest)(style) : style);
       const design = filledRule && record.design ? { ...record.design, ...(record.design.title ? { title: unruled(record.design.title) } : {}), ...(record.design.displayTitle ? { displayTitle: unruled(record.design.displayTitle) } : {}) } : record.design;
       const kept = { ...record, ...(design ? { design } : {}), regions: keepAll(record.regions) };

@@ -54,9 +54,9 @@
       "section": "Suppressed Furniture",
       "title": "Slide Override",
       "design": {
-        "header": false,
-        "footer": false,
-        "watermark": false
+        "header": "none",
+        "footer": "none",
+        "watermark": "none"
       },
       "text": "Slide-level design can suppress inherited repeated furniture."
     }

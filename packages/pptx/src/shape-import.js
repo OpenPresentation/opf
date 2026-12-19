@@ -555,7 +555,8 @@ export function readShape(drawn, context) {
     const padding = {top: inset('top'), right: inset('right'), bottom: inset('bottom'), left: inset('left')};
     const standard = {top: 4.8, right: 9.6, bottom: 4.8, left: 9.6};
     if (Object.keys(padding).some(side => Math.abs(padding[side] - standard[side]) > 0.01)) {
-      fields.padding = Object.values(padding).every(value => value === padding.top) ? padding.top : padding;
+      // OPF 0.38: logical sides; `start` is the right inset in a right-to-left deck.
+      fields.padding = Object.values(padding).every(value => value === padding.top) ? padding.top : {top: padding.top, bottom: padding.bottom, start: context.rtl ? padding.right : padding.left, end: context.rtl ? padding.left : padding.right};
     }
     // RR-105: an exported shape whose one-line text is wider than its text rectangle is written unwrapped and centered (wrap="none" with
     // anchorCtr="1": core's textWrap, a layout result, not an authored field); any other unwrapped text is a dropped property.

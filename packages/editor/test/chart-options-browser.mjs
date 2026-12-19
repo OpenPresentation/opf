@@ -109,11 +109,11 @@ try {
   await step('value axis title', async () => { await field('Value axis title').fill('Revenue ($M)'); await field('Value axis title').blur(); }, current => chartOf(current).axisTitles?.value === 'Revenue ($M)');
   await step('legend position', () => field('Legend').selectOption('bottom'), current => chartOf(current).legend === 'bottom');
   await step('legend off', () => field('Legend').selectOption('none'), current => chartOf(current).legend === 'none');
-  await step('data labels on', () => field('Data labels').check(), current => chartOf(current).dataLabels === true);
+  await step('data labels on', () => field('Data labels').check(), current => chartOf(current).dataLabels === 'all');
 
   // With labels on: content, position and separator.
   await field('Data labels').check();
-  await waitDoc(current => chartOf(current).dataLabels === true, 'labels on for the follow-up steps');
+  await waitDoc(current => chartOf(current).dataLabels === 'all', 'labels on for the follow-up steps');
   await settle();
   assert.deepEqual(await panel.locator('[data-opf-chart-option="dataLabels.position"] option').evaluateAll(options => options.map(option => option.value)), ['auto', 'center', 'inside-end', 'inside-base', 'outside-end']);
   assert.equal(await panel.locator('[data-opf-chart-option="dataLabels.content.percent"]').evaluate(input => input.closest('label').hidden), true, 'percent is not offered on a column chart');

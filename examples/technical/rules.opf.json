@@ -57,7 +57,7 @@
           "rule": {
             "position": "below",
             "length": 64,
-            "thickness": 4
+            "width": 4
           }
         }
       }
@@ -98,7 +98,7 @@
           "rule": {
             "position": "below",
             "length": 64,
-            "thickness": 4
+            "width": 4
           }
         }
       }

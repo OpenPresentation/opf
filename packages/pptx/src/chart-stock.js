@@ -7,12 +7,12 @@
 //   c:ser x 4      the series, each with no line (a:ln a:noFill) and no marker (c:symbol none): PowerPoint draws only the candles;
 //   c:hiLowLines   the wick of each period from its low to its high: CHART_STOCK_WICK_WIDTH pt in the muted color;
 //   c:upDownBars   the body from its open to its close, c:gapWidth CHART_STOCK_GAP_WIDTH (the chart designer's bodies): the up bars
-//                  (close above open) in the named color `good`, the down bars in `bad`, each a:schemeClr where the name points at a
+//                  (close above open) in the named color `positive`, the down bars in `negative`, each a:schemeClr where the name points at a
 //                  scheme slot (src/theme-colors.js schemeColorValue), else its sRGB value;
 //   c:axId x 2     the category and value axes the line chart already had.
 //
-// CT_StockChart has no c:grouping, c:varyColors or c:marker, and CT_UpDownBars has no per-point fill, so a category highlight cannot
-// be written: the export keeps the up and down colors and reports it (chart-option-adapted). The preview draws the same candles.
+// CT_StockChart has no c:grouping, c:varyColors or c:marker, and CT_UpDownBars has no per-point fill, so a stock chart takes no highlight:
+// core drops it with chart-option-adapted, and neither engine mutes a period. The preview draws the same candles.
 import {CHART_STOCK_GAP_WIDTH, CHART_STOCK_WICK_WIDTH} from '@openpresentation/opf/composition';
 
 const EMU_PER_POINT = 12700;

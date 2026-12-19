@@ -404,10 +404,20 @@ async function checkLayoutDesignHints(opfSchema) {
   // variant alone may add its own tone-relative values (LH-01: #/$defs/LayoutVariantRole), so a layout value is a superset there.
   const refs = (schema) => schema.oneOf?.map((entry) => entry.$ref?.replace('https://openpresentation.org/schema/opf/v1', ''));
   const layoutOnly = new Set(['#/$defs/LayoutVariantRole']);
+  // FR-18: a layout record's header and footer are only their text look (HeaderFooterStyle), the fields the deck's HeaderFooter repeats
+  // beside its zones; the zones stay the deck's and the slide's. Each field of the deck's object must point at the same definition.
+  const styleOnly = { header: 'HeaderFooterStyle', footer: 'HeaderFooterStyle' };
   for (const [key, hint] of Object.entries(hints)) {
     const counterpart = design[key];
     if (!counterpart) {
       fail(`[i] layout.schema.json DesignHints.${key} has no counterpart in opf.schema.json Design`);
+      continue;
+    }
+    if (styleOnly[key]) {
+      const style = opfSchema.$defs?.[styleOnly[key]]?.properties, zones = opfSchema.$defs?.HeaderFooter?.properties;
+      const fieldsMatch = style && zones && Object.keys(style).every((field) => zones[field]?.$ref === `#/$defs/${styleOnly[key]}/properties/${field}`);
+      if (hint.$ref !== `https://openpresentation.org/schema/opf/v1#/$defs/${styleOnly[key]}` || !refs(counterpart)?.includes('#/$defs/HeaderFooter') || !fieldsMatch)
+        fail(`[i] DesignHints.${key} must be opf.schema.json's ${styleOnly[key]}, whose fields Design.${key}'s HeaderFooter repeats`);
       continue;
     }
     const hintRefs = refs(hint)?.filter((ref) => !layoutOnly.has(ref));

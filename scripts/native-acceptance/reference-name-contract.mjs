@@ -15,15 +15,15 @@ export const REFERENCE_NAME_POLICY=Object.freeze({policy:'reference-name-exact-o
 export const REFERENCE_NAME_CASE='reference-native-lines';
 // FR-15 (2026-12-16): FR-15 converted the gallery layout records' anchors to { y }, which changes only the record hash in the OPF_LAYOUT_V1 tags:
 // the reference export moved from 137416 B (25d40205...) to 137413 B (ce5f720f...) and differs from the previous input only in 22 ppt/tags/opfLayout*.xml parts, each only in its record hash field (compared part by part with the export of origin/main 306272bd4, which reproduces the previous input); helper series names unchanged. Stage 19 of the worker admits it; the PowerPoint measurement follows.
-export const REFERENCE_NAME_INPUT=Object.freeze({bytes:146431,sha256:'bafa90d0c7bc77246cdd3eb78580e2dec66ec8a0b1888602168aea97dc807d9a'});
+export const REFERENCE_NAME_INPUT=Object.freeze({bytes:146441,sha256:'301d3de5ca7034d73383b55030c64878b9cf08ff1082ca1b9a1254ee3950ab43'});
 export const REFERENCE_NAME_ACTION=Object.freeze({op:'set-chart-series-name',slideIndex:1,chartName:'OPF chart 1',seriesIndex:1,expectedName:'Actual',newName:'Actual edited'});
 export const referenceNamePlan=()=>[{...REFERENCE_NAME_ACTION}];
-// DD-07a (stage 16, owner-approved 2026-12-04): the witness deck names theme studio (minimal was removed), 2392 B.
-const sourceSha='1c31bdcd24517265870e716e57c6b3de8d11d352972d9a0ffb0ecde20007d0d0';
+// DD-07a (stage 16, owner-approved 2026-12-04): the witness deck names theme studio (minimal was removed), 2392 B; 0.38.0 batch 3: dataLabels "none" and a reference line's label { text, position } (the format's own rewrites, opf fix), 2430 B.
+const sourceSha='33ea6eece2f104b7950c6608fb449c24cc0450d1c98ff132b8c38f27941e2743';
 export function assertReferenceNameRequest(request){assert.equal(request.referenceNameEdit,true);assert.deepEqual(request.input,REFERENCE_NAME_INPUT);assert.equal(request.profile,REFERENCE_NAME_PROFILE);assert.deepEqual(request.policy,REFERENCE_NAME_POLICY);assert.equal(request.caseId,REFERENCE_NAME_CASE);assert.equal(request.slideCount,3);assert.equal(request.captureTextFonts,false);assert.equal(request.readOnlySurvey,false);assert.deepEqual(request.actionPlan.actions,referenceNamePlan());}
 export function assertReferenceNameSelection(source,selected,plan){
  assert.equal(selected.id,REFERENCE_NAME_CASE);assert.equal(selected.slideCount,3);assert.equal(selected.automaticControlEligible,false);assert.equal(selected.worker,'furniture');assert.deepEqual(plan,referenceNamePlan());
- const known=readReferenceSources().find(item=>item.id===REFERENCE_NAME_CASE);assert.equal(known.bytes,2392);assert.equal(known.sha256,sourceSha);assert.deepEqual(source,known.document,'Only the exact reviewed whole reference source is admitted');return source;
+ const known=readReferenceSources().find(item=>item.id===REFERENCE_NAME_CASE);assert.equal(known.bytes,2430);assert.equal(known.sha256,sourceSha);assert.deepEqual(source,known.document,'Only the exact reviewed whole reference source is admitted');return source;
 }
 export function createReferenceNameSource(options,root){
  assert.deepEqual(Object.keys(options).sort(),['consumer','expectedManifestSha256','preparationRepository','suiteDirectory','workerRepository']);
@@ -72,7 +72,7 @@ export function assertReferenceNameImportFindings(source,imports,before,resolveC
  const currentOwned=new Set();
  for(const phase of ['original','saved'])source.slides.forEach((slide,index)=>{const actual=chartOf(imports[phase].document.slides[index]),chart=before.slides[index].shapes.find(shape=>shape.kind==='chart').chart;
   for(const [j,reference]of (slide.chart.referenceLines??[]).entries()){const records=chart.ownership.helpers.filter(row=>row.index===j);assert.equal(records.length,1);const record=records[0],owners=chart.groups.flatMap(group=>group.series).filter(series=>series.owner?.id===record.id);assert.equal(owners.length,1);if(typeof record.written!=='string')continue;
-   assert.deepEqual(record.stroke,reference.stroke,'Current authored Line receipt must match this exact source');const value=actual.referenceLines[j];assert.ok(value);assert.equal(value.value,reference.value);assert.equal(value.axis??'value',reference.axis??'value');assert.equal(value.label,reference.label);assert.equal(value.labelPosition??'end',reference.labelPosition??'end');assert.deepEqual(value.stroke,reference.stroke,'Current unchanged paint retains the exact authored Line');currentOwned.add((phase==='saved'?'saved-reopened':phase)+'|'+(index+1)+'|'+j);
+   assert.deepEqual(record.stroke,reference.stroke,'Current authored Line receipt must match this exact source');const value=actual.referenceLines[j];assert.ok(value);assert.equal(value.value,reference.value);assert.equal(value.axis??'value',reference.axis??'value');assert.equal(value.label?.text??value.label,reference.label?.text??reference.label);assert.equal(value.label?.position??'end',reference.label?.position??reference.labelPosition??'end');assert.deepEqual(value.stroke,reference.stroke,'Current unchanged paint retains the exact authored Line');currentOwned.add((phase==='saved'?'saved-reopened':phase)+'|'+(index+1)+'|'+j);
   }
  });
  const findings=compareReferenceWitnessImports(source,{original:imports.original,'saved-reopened':imports.saved},before.canvas,resolveChartData);

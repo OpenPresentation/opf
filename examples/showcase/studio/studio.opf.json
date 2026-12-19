@@ -132,7 +132,7 @@
                 ]
               ]
             },
-            "dataLabels": true,
+            "dataLabels": "all",
             "alt": "Loans per season in year two and year three. Year three: 1,720 in winter, 3,140 in spring, 2,680 in summer and 1,920 in autumn. Every season is above year two, spring by the most."
           }
         },
@@ -380,7 +380,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover-split.svg"
           },
-          "opener": true
+          "type": "title"
         },
         "agenda-beside": {
           "name": "Agenda beside",
@@ -390,7 +390,9 @@
           ],
           "design": {
             "align": "start",
-            "imageFit": "cover"
+            "image": {
+              "fit": "cover"
+            }
           },
           "direction": "row",
           "regions": [
@@ -468,7 +470,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
           },
-          "opener": true
+          "type": "titleOnly"
         },
         "section-picture": {
           "name": "Section picture",
@@ -508,11 +510,11 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/section-picture.svg"
           },
-          "opener": true
+          "type": "section"
         },
         "numbers": {
           "name": "Numbers",
-          "summary": "Three or four bare numbers in one row under the heading and its rule.",
+          "summary": "Three or four bare numbers in one row, in the middle of the space under the heading and its rule.",
           "tags": [
             "Numbers"
           ],
@@ -536,10 +538,7 @@
               ],
               "role": "supporting",
               "flow": "row",
-              "max": 4,
-              "anchor": {
-                "y": "top"
-              }
+              "max": 4
             }
           ],
           "description": "Show a few numbers plainly: a short accent rule, the heading, and one row of numerals with their labels, with no cards. Use three or four numbers that are read together.",
@@ -602,7 +601,9 @@
           ],
           "design": {
             "align": "start",
-            "listStyle": "rows"
+            "list": {
+              "style": "rows"
+            }
           },
           "direction": "row",
           "regions": [
@@ -640,7 +641,9 @@
           ],
           "design": {
             "surface": "card",
-            "listBullet": "none"
+            "list": {
+              "bullet": "none"
+            }
           },
           "direction": "column",
           "anchor": {
@@ -695,7 +698,9 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/image.svg"
           },
           "design": {
-            "imageFit": "auto"
+            "image": {
+              "fit": "auto"
+            }
           }
         },
         "hero": {
@@ -843,7 +848,9 @@
               "rule": "above"
             },
             "align": "start",
-            "imageFit": "contain",
+            "image": {
+              "fit": "contain"
+            },
             "variant": "brand"
           },
           "direction": "column",
@@ -870,7 +877,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
           },
-          "opener": true
+          "type": "title"
         }
       },
       "themes": {

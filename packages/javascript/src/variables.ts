@@ -1,4 +1,5 @@
 import { isRecord, pathFor } from "./content-walk.js";
+import { connectorEndId } from "./connector-end.js";
 import { formatFurnitureDate, parseIsoDate } from "./furniture-fields.js";
 import { longDatePattern } from "./date-names.js";
 import { organizationsOf, primaryOrganization, primarySpeaker, speakersOf } from "./deck-metadata.js";
@@ -964,7 +965,7 @@ function anchoredIds(value: Record<string, unknown>, path: string, context: Cont
     }
   };
   collect(value, 0);
-  const refs = (Array.isArray(shapes) ? shapes : []).flatMap((shape: any) => [shape?.at?.block, shape?.connector?.from, shape?.connector?.to]);
+  const refs = (Array.isArray(shapes) ? shapes : []).flatMap((shape: any) => [shape?.at?.block, connectorEndId(shape?.connector?.from), connectorEndId(shape?.connector?.to)]);
   return [...new Set(refs.filter((ref) => typeof ref === "string" && own.has(ref)))];
 }
 

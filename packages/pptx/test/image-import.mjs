@@ -14,7 +14,7 @@ const raw=bytes=>sharp(bytes).autoOrient().ensureAlpha().raw().toBuffer({resolve
 let cases=0;
 for(const imageFit of ['contain','cover'])for(let orientation=1;orientation<=8;orientation++) {
  const source=await readFile(new URL(`fixtures/images/orientation-${orientation}.jpg`,import.meta.url));
- const deck={design:{imageFit},slides:[{image:{src:'data:image/jpeg;base64,'+source.toString('base64'),alt:'Orientation specimen'}}]};
+ const deck={design:{image:{fit:imageFit}},slides:[{image:{src:'data:image/jpeg;base64,'+source.toString('base64'),alt:'Orientation specimen'}}]};
  const native=await toPptx(deck),before=Buffer.from(native),reports=[];
  const imported=await fromPptx(native,{onDiagnostic:d=>reports.push(d)}),bytes=imageBytes(imported);
  assert.deepEqual(bytes,source,'Restore exact source JPEG metadata without recompressing pixels');
@@ -33,7 +33,7 @@ const direct=importImageOrientation(source,{rot:'5400000'});
 assert.deepEqual(source,originalBuffer,'Buffer input must not be mutated by metadata changes');
 assert.equal(rasterMetadata(direct).orientation,6);
 // 0.15's default fit is cover; contain keeps the picture uncropped, so the only report below is the orientation one.
-const base=await toPptx({design:{imageFit:'contain'},slides:[{image:'data:image/jpeg;base64,'+source.toString('base64')}]});
+const base=await toPptx({design:{image:{fit:'contain'}},slides:[{image:'data:image/jpeg;base64,'+source.toString('base64')}]});
 // Edit actual native transforms. Pixel permutation is independent of EXIF
 // matrix lookup: mirror integer source pixels, then place a quarter-turn.
 const pixels=await raw(source);

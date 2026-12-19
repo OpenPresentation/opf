@@ -64,35 +64,35 @@ test('the band colour follows the theme and is deterministic', () => {
 });
 
 test('validation: schema accepts highlight; warnings name the entry', () => {
-  const document = deck([{ title: 'Code', code: { source: 'a\nb\nc', language: 'ts', highlight: [1, [2, 3]] } }]);
+  const document = deck([{ title: 'Code', code: { source: 'a\nb\nc', language: 'ts', highlight: { lines: [1, [2, 3]] } } }]);
   const ok = check(document);
   assert.equal(ok.valid, true, JSON.stringify(errorsOf(ok)));
   assert.deepEqual(validate(document).findings.filter((issue) => issue.ruleId.startsWith('opf/code-highlight')), []);
 
-  const bad = deck([{ title: 'Code', code: { source: 'a\nb\nc', highlight: [2, 7, [3, 1]] } }]);
+  const bad = deck([{ title: 'Code', code: { source: 'a\nb\nc', highlight: { lines: [2, 7, [3, 1]] } } }]);
   const result = check(bad);
   assert.equal(result.valid, true);
-  assert.deepEqual(issuesOf(bad, 'code-highlight-out-of-range').map((issue) => issue.path), ['/slides/0/code/highlight/1']);
-  assert.deepEqual(issuesOf(bad, 'code-highlight-range-reversed').map((issue) => issue.path), ['/slides/0/code/highlight/2']);
+  assert.deepEqual(issuesOf(bad, 'code-highlight-out-of-range').map((issue) => issue.path), ['/slides/0/code/highlight/lines/1']);
+  assert.deepEqual(issuesOf(bad, 'code-highlight-range-reversed').map((issue) => issue.path), ['/slides/0/code/highlight/lines/2']);
 
-  const nested = deck([{ title: 'T', layout: 'two-column', blocks: [{ code: { source: 'one', highlight: [4] } }] }]);
+  const nested = deck([{ title: 'T', layout: 'two-column', blocks: [{ code: { source: 'one', highlight: { lines: [4] } } }] }]);
   assert.equal(issuesOf(nested, 'code-highlight-out-of-range').length, 1, 'blocks are checked too');
 
-  for (const highlight of [[], [0], [1.5], [[1]], [[1, 2, 3]], 'x']) {
+  for (const highlight of [{ lines: [] }, { lines: [0] }, { lines: [1.5] }, { lines: [[1]] }, { lines: [[1, 2, 3]] }, { lines: 'x' }, {}, { lines: [1], extra: true }, [1], 'x']) {
     assert.equal(check(deck([{ title: 'C', code: { source: 'a', highlight } }])).valid, false, JSON.stringify(highlight));
   }
 });
 
 test('pagination keeps each page\'s marked lines', () => {
   const source = Array.from({ length: 80 }, (_, index) => `line ${index + 1}`).join('\n');
-  const slide = { title: 'Long', code: { source, highlight: [3, [40, 42], 78] } };
+  const slide = { title: 'Long', code: { source, highlight: { lines: [3, [40, 42], 78] } } };
   const pages = paginateSlide(slide, { width: 1280, height: 720 }).slides;
   assert.ok(pages.length > 1, 'the code needs more than one slide');
   const marked = new Set();
   for (const page of pages) {
     const code = page.code ?? page.blocks?.find((block) => block.code)?.code;
     const rows = code.source.split('\n');
-    for (const line of codeHighlightLines(code.highlight, code.source).lines) marked.add(rows[line - 1]);
+    for (const line of codeHighlightLines(code.highlight?.lines, code.source).lines) marked.add(rows[line - 1]);
   }
   // Whatever page a marked line lands on, the same source lines stay marked and no other line becomes marked.
   assert.deepEqual([...marked].filter(Boolean).sort(), ['line 3', 'line 40', 'line 41', 'line 42', 'line 78'].sort());
@@ -100,10 +100,10 @@ test('pagination keeps each page\'s marked lines', () => {
 
 test('layoutCode and composeSlide leave the code geometry unchanged by highlight', () => {
   const plain = layoutCode({ source: 'a\nb\nc', language: 'ts' }, { x: 0, y: 0, width: 600, height: 300 });
-  const marked = layoutCode({ source: 'a\nb\nc', language: 'ts', highlight: [2] }, { x: 0, y: 0, width: 600, height: 300 });
+  const marked = layoutCode({ source: 'a\nb\nc', language: 'ts', highlight: { lines: [2] } }, { x: 0, y: 0, width: 600, height: 300 });
   assert.deepEqual(marked, plain);
   const a = composeSlide({ title: 'T', code: { source: 'a\nb', language: 'ts' } }, { width: 1280, height: 720 });
-  const b = composeSlide({ title: 'T', code: { source: 'a\nb', language: 'ts', highlight: [1] } }, { width: 1280, height: 720 });
+  const b = composeSlide({ title: 'T', code: { source: 'a\nb', language: 'ts', highlight: { lines: [1] } } }, { width: 1280, height: 720 });
   assert.deepEqual(b.items.map((item) => item.box), a.items.map((item) => item.box));
 });
 

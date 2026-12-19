@@ -249,7 +249,7 @@ export function createChartOptionsPanel(host, { editor, getSelectedPath, getGeom
       commit({ lineSeries: line, secondaryAxis: checked("secondaryAxis").filter((name) => line.includes(name)) }, "Changed which series are lines.");
     }],
     [fields.legend, "change", () => commit({ legend: fields.legend.value }, "Changed the legend.")],
-    [fields.labels, "change", () => commit({ dataLabels: fields.labels.checked }, fields.labels.checked ? "Showing data labels." : "Hid the data labels.")],
+    [fields.labels, "change", () => commit({ dataLabels: fields.labels.checked ? "all" : "none" }, fields.labels.checked ? "Showing data labels." : "Hid the data labels.")],
     [fields.position, "change", () => commit({ dataLabels: { position: fields.position.value } }, "Moved the data labels.")],
     [fields.separator, "change", () => commit({ dataLabels: { separator: fields.separator.value } }, "Changed the label separator.")],
     [fields.colors, "click", (event) => {

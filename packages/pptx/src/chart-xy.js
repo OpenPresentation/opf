@@ -1,20 +1,23 @@
-// 0.38: the connected scatter and the bubble chart in the PPTX export (chart types 'scatter-lines', 'scatter-lines-with-markers' and
-// 'bubble', src/chart-types.js).
+// 0.38: the connected scatter and the bubble chart in the PPTX export (chart types 'scatter-straight-lines',
+// 'scatter-straight-lines-with-markers' and 'bubble', src/chart-types.js).
 //
 // Core owns the data (`resolveChartData`: the X column, the Y series and a bubble chart's `mapping.size`) and the defaults the chart
 // designer's sample decks use; the preview (opf-render charts.js) draws the same marks. This module writes them into the generated
 // classic chart part:
 //
-//   scatter-lines              c:scatterStyle lineMarker; each series a 2 pt line with round caps and joins (a:ln w 25400 cap rnd,
-//                              a:round) in the series color, joining the points in row order, and no markers (c:symbol none);
-//   scatter-lines-with-markers the same line with the chart designer's 12 pt circles (c:marker c:symbol circle, c:size 12);
+//   scatter-straight-lines     c:scatterStyle lineMarker; each series a 2 pt line with round caps and joins (a:ln w 25400 cap rnd,
+//                              a:round) in the series color, joining the points by straight lines in row order, and no markers
+//                              (c:symbol none);
+//   ...-with-markers           (scatter-straight-lines-with-markers) the same line with the chart designer's 12 pt circles (c:marker
+//                              c:symbol circle, c:size 12);
 //   bubble                     a c:bubbleChart (PptxGenJS's bubble type, its sizes in the workbook beside each Y series) with
 //                              c:bubbleScale 55, c:showNegBubbles 0 and c:sizeRepresents area, no outline, and the series fill at 80 %
 //                              opacity (55 % for a mark a highlight mutes), as the chart designer draws bubbles;
 //   point names                the labels of a bubble or connected scatter show each point's name (the category column), which
 //                              PowerPoint's own category field (the X value on an XY chart) cannot: one c:dLbl per labeled point with
 //                              its text (c:tx c:rich, c:showCatName 1 marks it as the name) in the series' c:dLbls; a highlighted
-//                              point's label in its highlight color, and with `highlight.labels` only the highlighted points.
+//                              point's label in its highlight color, and with `dataLabels.marks` 'highlighted' only the highlighted
+//                              points (a plain scatter keeps PowerPoint's own labels and deletes the others: deleteUnmarkedLabels).
 import {CHART_BUBBLE_MUTED_OPACITY, CHART_BUBBLE_OPACITY, CHART_BUBBLE_SCALE, CHART_CONNECTED_MARKER_SIZE, chartLabelText, formatChartLabelNumber, formatDataNumber} from '@openpresentation/opf/composition';
 
 const escapeXml = value => String(value).replace(/[&<>"']/g, char => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;'}[char]));
@@ -116,7 +119,7 @@ export function pointLabelText(info, series, row) {
 /**
  * Write the point labels of a bubble or connected scatter (`info`: {labels (core's resolved dataLabels), names, values (per Y series,
  * by row), formats (OPF formats per Y series), language, labelColor (hex), size, font, plan (the highlight plan or undefined),
- * highlightOnly (`highlight.labels`), sizes (a bubble's sizes by row: a point without one is not drawn)}). Each labeled point gets its
+ * highlightOnly (`dataLabels.marks` 'highlighted' with an authored highlight), sizes (a bubble's sizes by row: a point without one is not drawn)}). Each labeled point gets its
  * text; the chart group's own label settings show nothing, so a point added in PowerPoint stays unlabeled.
  */
 export function applyPointNameLabels(xml, info) {
@@ -151,5 +154,28 @@ export function applyPointNameLabels(xml, info) {
     // The group's own label settings: the same text properties, showing nothing.
     const parts = withSeries.split(/(<c:ser>[\s\S]*?<\/c:ser>)/);
     return parts.map((part, at) => at % 2 ? part : part.replace(/<c:dLbls>[\s\S]*?<\/c:dLbls>/, () => `<c:dLbls>${NO_LINE}${textProperties(`<a:srgbClr val="${info.labelColor}"/>`, info.size, info.font)}${HIDDEN}</c:dLbls>`)).join('');
+  });
+}
+
+/**
+ * 0.38: `dataLabels.marks` 'highlighted' on a plain scatter (its labels are PowerPoint's own, written by applyDataLabels as the group's
+ * c:dLbls): each series takes a copy of the group's label settings with a deleted c:dLbl for every point the highlight `plan`
+ * (src/chart-highlight.js) does not name, so only the highlighted points are labeled. `points` is the number of rows.
+ */
+export function deleteUnmarkedLabels(xml, {plan, points}) {
+  if (!plan?.marks) return xml;
+  return xml.replace(/<c:scatterChart>[\s\S]*?<\/c:scatterChart>/, group => {
+    const parts = group.split(/(<c:ser>[\s\S]*?<\/c:ser>)/);
+    const settings = /<c:dLbls>([\s\S]*?)<\/c:dLbls>/.exec(parts.filter((_, at) => at % 2 === 0).join(''))?.[1];
+    if (settings === undefined) return group;
+    let index = 0;
+    return parts.map((part, at) => {
+      if (at % 2 === 0) return part;
+      const series = index++;
+      const deleted = Array.from({length: points}, (_, row) => plan.marks.series[series] || plan.marks.categories[row] ? '' : `<c:dLbl><c:idx val="${row}"/><c:delete val="1"/></c:dLbl>`).join('');
+      const block = `<c:dLbls>${deleted}${settings}</c:dLbls>`;
+      // CT_ScatterSer: ... c:marker, c:dPt*, c:dLbls, c:trendline*, c:errBars*, c:xVal ...
+      return part.replace(/<c:dLbls>[\s\S]*?<\/c:dLbls>/, '').replace(/<c:trendline>|<c:errBars>|<c:xVal>|<c:yVal>/, head => `${block}${head}`);
+    }).join('');
   });
 }

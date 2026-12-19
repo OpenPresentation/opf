@@ -69,7 +69,7 @@ const full = {
   design: {fontScheme: 'roboto',
     header: {start: {text: 'Quarterly review'}, center: {text: '{{organization.name}}'}, end: {text: 'Internal'}},
     footer: {start: {date: true}, center: {text: 'Confidential'}, end: {text: '{{slide.number}}'}}},
-  slides: [{title: 'Cover', design: {footer: false}}, {title: 'Two', text: 'Body'}, {title: 'Three', text: 'Body'}],
+  slides: [{title: 'Cover', design: {footer: 'none'}}, {title: 'Two', text: 'Body'}, {title: 'Three', text: 'Body'}],
 };
 for (const measured of [false, true]) {
   const extra = measured ? fontOptions : {};
@@ -227,27 +227,27 @@ for (const measured of [false, true]) {
   // RR-102: a pattern the deck's language has a field for is that language's field (Insert > Header & Footer shows its Language).
   for (const [language, dateFormat, type, lang] of [['en-GB', 'dd/MM/yyyy', 'datetime1', 'en-GB'], ['en-GB', 'd MMMM, yyyy', 'datetime3', 'en-GB'], ['de-DE', 'dd.MM.yyyy', 'datetime1', 'de-DE'],
     ['ja-JP', 'yyyy年M月d日', 'datetime4', 'ja-JP'], ['ar-SA', 'M/d/yyyy', 'datetime1', 'en-US" altLang="en-US']]) {
-    const {bytes, entries, issues} = await exportDeck({language, design: {fontScheme: 'roboto', footer: {start: {date: true, dateFormat}}}, slides: [{title: 'A', text: 'Body'}]});
+    const {bytes, entries, issues} = await exportDeck({language, design: {fontScheme: 'roboto', footer: {start: {date: { format: dateFormat }}}}, slides: [{title: 'A', text: 'Body'}]});
     assert.deepEqual(issues.filter(issue => issue.code === 'furniture-date-fixed'), [], `${language} ${dateFormat} is a live field`);
     for (const path of [slidePath(1), 'ppt/slideMasters/slideMaster1.xml', 'ppt/slideLayouts/slideLayout1.xml', 'ppt/notesMasters/notesMaster1.xml']) {
       assert.match(text(entries, path), new RegExp(`<a:fld [^>]*type="${type}"><a:rPr lang="${lang}"`), `${language} ${dateFormat} in ${path}`);
     }
     const imported = (await read(bytes)).imported;
-    assert.deepEqual(imported.design.footer.start, {date: true, dateFormat}, `${language} ${dateFormat} returns`);
+    assert.deepEqual(imported.design.footer.start, {date: { format: dateFormat }}, `${language} ${dateFormat} returns`);
   }
   // A pattern no field shows, in the deck's language or en-US, stays fixed text and says so.
-  const fixed = await exportDeck({language: 'en-GB', design: {fontScheme: 'roboto', footer: {start: {date: true, dateFormat: 'MMM d, yyyy'}}}, slides: [{title: 'A', text: 'Body'}]});
+  const fixed = await exportDeck({language: 'en-GB', design: {fontScheme: 'roboto', footer: {start: {date: { format: 'MMM d, yyyy' }}}}, slides: [{title: 'A', text: 'Body'}]});
   assert.match(fixed.issues.find(issue => issue.code === 'furniture-date-fixed')?.message ?? '', /not a PowerPoint date field format in en-GB or en-US/);
   // FR-10: OPF draws a month name in the deck's language, so a pattern with names the deck's language has no field for is fixed text in that
   // language (an en-US field would show English words), and a deck whose names are English still takes the en-US field.
-  const german = await exportDeck({language: 'de-DE', design: {fontScheme: 'roboto', footer: {start: {date: true, dateFormat: 'MMMM d, yyyy'}}}, slides: [{title: 'A', text: 'Body'}]});
+  const german = await exportDeck({language: 'de-DE', design: {fontScheme: 'roboto', footer: {start: {date: { format: 'MMMM d, yyyy' }}}}, slides: [{title: 'A', text: 'Body'}]});
   assert.match(german.issues.find(issue => issue.code === 'furniture-date-fixed')?.message ?? '', /not a PowerPoint date field format in de-DE or en-US/);
-  const english = await exportDeck({language: 'en-GB', design: {fontScheme: 'roboto', footer: {start: {date: true, dateFormat: 'MMMM d, yyyy'}}}, slides: [{title: 'A', text: 'Body'}]});
+  const english = await exportDeck({language: 'en-GB', design: {fontScheme: 'roboto', footer: {start: {date: { format: 'MMMM d, yyyy' }}}}, slides: [{title: 'A', text: 'Body'}]});
   assert.deepEqual(english.issues.filter(issue => issue.code === 'furniture-date-fixed'), []);
   // FR-10: PowerPoint formats a date field by the language of its run, which is the slide's (its declared language, else the deck's), so a deck
   // footer is looked up in each slide's language: a German deck's footer on a French slide is a French field, or fixed text.
   {
-    const mixed = (dateFormat, place = 'footer', slideDesign) => ({language: 'de-DE', design: {fontScheme: 'roboto', [place]: {start: {date: true, dateFormat}}}, slides: [{title: 'A', text: 'Body'}, {language: 'fr-FR', title: 'B', text: 'Body', ...(slideDesign ? {design: slideDesign} : {})}]});
+    const mixed = (dateFormat, place = 'footer', slideDesign) => ({language: 'de-DE', design: {fontScheme: 'roboto', [place]: {start: {date: { format: dateFormat }}}}, slides: [{title: 'A', text: 'Body'}, {language: 'fr-FR', title: 'B', text: 'Body', ...(slideDesign ? {design: slideDesign} : {})}]});
     const fields = (entries, number) => [...text(entries, slidePath(number)).matchAll(/<a:fld [^>]*type="(datetime\d+)"><a:rPr ([^>]*?)\/?>[\s\S]*?<a:t>([^<]*)<\/a:t>/g)].map(match => ({type: match[1], lang: /\blang="([^"]*)"/.exec(match[2])[1], text: match[3]}));
     // dd.MM.yyyy is German's datetime1; no French or en-US field shows it, so on the French slide it is fixed text and the message names fr-FR.
     const german = await exportDeck(mixed('dd.MM.yyyy'));
@@ -267,13 +267,13 @@ for (const measured of [false, true]) {
     for (const [exported, format, fieldSlide, text] of [[german, 'dd.MM.yyyy', 0, '10.09.2026'], [french, 'dd/MM/yyyy', 1, '10/09/2026']]) {
       const {imported} = await read(exported.bytes);
       const footers = imported.slides.map(slide => slide.design?.footer);
-      assert.deepEqual(footers[fieldSlide], {start: {date: true, dateFormat: format}}, `the slide with the ${format} field returns it as authored`);
+      assert.deepEqual(footers[fieldSlide], {start: {date: { format: format }}}, `the slide with the ${format} field returns it as authored`);
       assert.deepEqual(footers[1 - fieldSlide], {start: {date: text}}, `the slide with fixed text returns ${text}`);
     }
     // The same lookup for a header and for a slide-level footer: the slide's language, wherever the part is configured.
     const header = await exportDeck(mixed('dd/MM/yyyy', 'header'));
     assert.deepEqual(fields(header.entries, 2), [{type: 'datetime1', lang: 'fr-FR', text: '10/09/2026'}]);
-    const own = await exportDeck(mixed('dd.MM.yyyy', 'footer', {footer: {start: {date: true, dateFormat: 'dd/MM/yyyy'}}}));
+    const own = await exportDeck(mixed('dd.MM.yyyy', 'footer', {footer: {start: {date: { format: 'dd/MM/yyyy' }}}}));
     assert.deepEqual(fields(own.entries, 2), [{type: 'datetime1', lang: 'fr-FR', text: '10/09/2026'}]);
   }
   // The dialog on such a deck: placeholders it adds have no xfrm and inherit the master's, which names the zones.
@@ -328,20 +328,20 @@ for (const measured of [false, true]) {
 // ---------------------------------------------------------------------------
 {
   const source = {design: {fontScheme: 'roboto', footer: {start: {text: 'Deck footer'}, end: {text: '{{slide.number}}'}}}, slides: [
-    {title: 'A', text: 'Body'}, {title: 'B', text: 'Body', design: {footer: {center: {text: 'Only here'}}}}, {title: 'C', text: 'Body', design: {footer: false}}]};
+    {title: 'A', text: 'Body'}, {title: 'B', text: 'Body', design: {footer: {center: {text: 'Only here'}}}}, {title: 'C', text: 'Body', design: {footer: 'none'}}]};
   const {bytes, entries} = await exportDeck(source);
   assert.deepEqual(['1', '2', '3'].map(index => placeholderShapes(text(entries, slidePath(index))).map(phType)), [['ftr', 'sldNum'], ['ftr'], []]);
   assert.deepEqual(placeholderShapes(text(entries, slidePath(2))).map(runsOf), ['Only here']);
   const {imported, invalid} = await read(bytes);
   assert.deepEqual(invalid, []);
   assert.deepEqual(imported.design.footer, source.design.footer);
-  assert.deepEqual(imported.slides.map(slide => slide.design?.footer), [undefined, {center: {text: 'Only here'}}, false]);
+  assert.deepEqual(imported.slides.map(slide => slide.design?.footer), [undefined, {center: {text: 'Only here'}}, 'none']);
 }
 
 // ---------------------------------------------------------------------------
 // 4. Round trip, with provenance and without it.
 // ---------------------------------------------------------------------------
-const footerOnly = {design: {fontScheme: 'roboto', footer: {start: {date: true, dateFormat: 'MMMM d, yyyy'}, center: {text: 'Confidential'}, end: {text: 'Page {{slide.number}}'}}},
+const footerOnly = {design: {fontScheme: 'roboto', footer: {start: {date: { format: 'MMMM d, yyyy' }}, center: {text: 'Confidential'}, end: {text: 'Page {{slide.number}}'}}},
   slides: [{title: 'A', text: 'Body'}, {title: 'B', text: 'Body'}, {title: 'C', text: 'Body'}]};
 {
   const {bytes, entries} = await exportDeck(footerOnly);
@@ -379,7 +379,7 @@ const footerOnly = {design: {fontScheme: 'roboto', footer: {start: {date: true, 
   for (const base of [none, stripTags(unzipSync(none))]) {
     const {imported, invalid} = await read(base);
     assert.deepEqual(invalid, []);
-    assert.equal(imported.slides[2].design.footer, false);
+    assert.equal(imported.slides[2].design.footer, 'none');
     assert.deepEqual(imported.design.footer, footerOnly.design.footer);
   }
   // Slide number unchecked with Apply to All removes it from every slide: the deck's footer loses it (no per-slide copies).
@@ -422,7 +422,7 @@ const footerOnly = {design: {fontScheme: 'roboto', footer: {start: {date: true, 
   const patterns = {datetime1: 'M/d/yyyy', datetime2: 'EEEE, MMMM d, yyyy', datetime3: 'd MMMM yyyy', datetime4: 'MMMM d, yyyy', datetime5: 'd-MMM-yy', datetime6: 'MMMM yy', datetime7: 'MMM-yy'};
   for (const [type, pattern] of Object.entries(patterns)) {
     const one = await read(inject(unzipSync(noPlaceholders), () => bare('dt', 10, 'half', field(type, 'x'), 'l')));
-    assert.deepEqual(one.imported.design.footer, {start: {date: true, ...(pattern === 'M/d/yyyy' ? {} : {dateFormat: pattern})}}, type);
+    assert.deepEqual(one.imported.design.footer, {start: {date: pattern === 'M/d/yyyy' ? true : {format: pattern}}}, type);
   }
   const time = await read(inject(unzipSync(noPlaceholders), () => bare('dt', 10, 'half', field('datetime10', '14:05'), 'l')));
   assert.deepEqual(time.imported.design.footer, {start: {date: '14:05'}});

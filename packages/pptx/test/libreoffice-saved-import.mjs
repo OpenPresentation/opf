@@ -18,6 +18,8 @@ const seen = new Map();
 const collect = (node, path) => {
   if (Array.isArray(node)) return node.forEach((value, index) => collect(value, `${path}/${index}`));
   if (!node || typeof node !== 'object') return;
+  // FR-19 B6: a connector's `from: { id, site }` and `to: { id, site }` name a block or shape; they are references, not ids of their own.
+  if (/\/connector\/(?:from|to)$/.test(path)) return;
   if (typeof node.id === 'string' && path.startsWith('/slides')) seen.set(node.id, [...(seen.get(node.id) ?? []), path]);
   for (const [key, value] of Object.entries(node)) if (key !== 'extensions') collect(value, `${path}/${key}`);
 };
@@ -31,7 +33,7 @@ const idsOn = slide => {
     if (Array.isArray(node)) return node.forEach(walk);
     if (!node || typeof node !== 'object') return;
     if (typeof node.id === 'string') ids.add(node.id);
-    for (const value of Object.values(node)) walk(value);
+    for (const [key, value] of Object.entries(node)) if (key !== 'connector') walk(value);
   };
   walk(slide);
   return ids;
@@ -40,7 +42,7 @@ const connectors = deck.slides.map(slide => (slide.shapes ?? []).filter(entry =>
 assert.deepEqual(connectors.map(list => list.length), [0, 1, 4, 3, 11, 0]);
 deck.slides.forEach((slide, index) => {
   const ids = idsOn(slide);
-  for (const {connector} of connectors[index]) assert.ok(ids.has(connector.from) && ids.has(connector.to), `slide ${index + 1}: ${connector.from} -> ${connector.to} resolves`);
+  for (const {connector} of connectors[index]) assert.ok(ids.has(connector.from?.id) && ids.has(connector.to?.id), `slide ${index + 1}: ${connector.from?.id} -> ${connector.to?.id} resolves`);
 });
 // Slide 4, the one that collided: its three blocks keep their text and are bound by the three routes.
 const slide4 = JSON.stringify(deck.slides[3]);

@@ -18,7 +18,7 @@ export type ScrimEdge = 'left' | 'right' | 'top' | 'bottom';
 
 /** One automatic scrim of a picture background (SlideComposition.backgroundImage.scrims). */
 export interface ComposedScrim {
-  /** The key that controls it: the background's `overlay` (an overlay of the author's replaces the scrim, `false` turns it off). */
+  /** The key that controls it: the background's `overlay` (an overlay of the author's replaces the scrim, `"none"` turns it off). */
   path: string;
   /** Scrim color: the slide's background color (`roles.background`, bg1 of the slide's variant), opaque `#RRGGBB`. */
   color: string;

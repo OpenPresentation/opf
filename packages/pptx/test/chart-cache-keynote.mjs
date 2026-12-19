@@ -23,7 +23,7 @@ const keynoteCount = xml => xml.replace(/<c:numCache>(\s*<c:formatCode>[^<]*<\/c
 
 test('#1477: a count below the highest index reads by the points\' own indexes (authored null)', async () => {
   const data = {columns: ['Month', 'Visits'], rows: [['Jul', 1200], ['Aug', 1350], ['Sep', null], ['Oct', 1610]]};
-  const entries = await exported(chartDeck(data, {type: 'area', dataLabels: true}));
+  const entries = await exported(chartDeck(data, {type: 'area', dataLabels: 'all'}));
   const [part] = chartParts(entries);
   const edited = edit(entries, part, keynoteCount);
   assert.match(strFromU8(edited[part]), /<c:ptCount val="3"\/><c:pt idx="0">/, 'the fixture has the Keynote count');

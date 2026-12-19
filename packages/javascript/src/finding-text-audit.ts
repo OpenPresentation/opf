@@ -80,7 +80,7 @@ const textOnImage: RuleText = (finding) => {
   if (scrim !== undefined)
     return {
       message: `Text sits on this picture, so a scrim at ${num(scrim * 100)}% is drawn behind it to keep it readable${needed !== undefined ? ` at ${num(needed)}:1` : ""}.`,
-      next: `nothing is needed; to choose your own scrim, set the background's ${code("overlay")}, or ${code("overlay: false")} to show the picture without one.`,
+      next: `nothing is needed; to choose your own scrim, set the background's ${code("overlay")}, or ${code('overlay: "none"')} to show the picture without one.`,
     };
   return {
     message: `Contrast over this picture can't be measured${ratio !== undefined && needed !== undefined ? `: against the lightest or darkest possible pixels it is as low as ${num(ratio, 1)}:1, and ${num(needed)}:1 is needed` : ""}.`,
@@ -201,6 +201,12 @@ const chartColorContrast: RuleText = (finding, _context, helpers) => {
   const { shown, muted, label } = chartColorLabel(finding, helpers);
   const contrast = measuredNumber(finding, "contrast");
   const panel = measuredText(finding, "panel");
+  // FR-20 (owner, 2026-12-19): a chart on a picture without a whole-frame overlay cannot be measured; it is reported once.
+  if (/cannot be checked/.test(finding.message))
+    return {
+      message: `The chart's colors can't be checked for contrast: it sits on a picture${/draws them as written/.test(finding.message) ? `, so ${code("colorContrast")}: ${code("adjust")} draws them as written` : ""}.`,
+      next: "give the picture a whole-frame overlay, or put the chart on a solid or gradient surface, and check the chart on the picture yourself until then.",
+    };
   if (contrast === undefined) return undefined;
   const against = /against the card/.test(finding.message) ? "the card" : /under the chart/.test(finding.message) ? "the background under the chart" : "the slide background";
   const where = `${against}${panel ? ` (${code(panel)})` : ""}`;
@@ -210,15 +216,16 @@ const chartColorContrast: RuleText = (finding, _context, helpers) => {
       next: `pick a muted color with at least 1.6:1 contrast against ${panel ? code(panel) : against}, or leave ${code("mutedColor")} out.`,
     };
   // FR-20: an authored color is drawn as written unless the chart asks for `colorContrast: adjust`.
-  if (/drawn as written/.test(finding.message))
+  if (/; it is drawn as written/.test(finding.message))
     return {
       message: `${label} (${code(shown)}) has ${num(contrast, 1)}:1 contrast against ${where}; it is drawn as written, under the 3:1 a chart mark needs.`,
       next: `pick a color with at least 3:1 contrast against ${panel ? code(panel) : against}, or set ${code("colorContrast")} to ${code("adjust")}.`,
     };
-  // Under adjust it is reported only where the chart stands on more than one color, where the one shade may not hold everywhere.
-  const shadedAgainst = match(finding.message, /drawn lighter or darker against (#[0-9A-Fa-f]{6,8})/)?.[1];
+  // FR-20 (owner, 2026-12-19): under adjust the drawn color is measured, and reported only where it is still under 3:1 somewhere.
+  const drawn = measuredText(finding, "drawn") ?? match(finding.message, /is drawn as (#[0-9A-Fa-f]{6,8})/)?.[1];
+  const shadedAgainst = match(finding.message, /shaded against (#[0-9A-Fa-f]{6,8}) alone/)?.[1];
   return {
-    message: `${label} (${code(shown)}) has ${num(contrast, 1)}:1 contrast against ${where}; it is drawn lighter or darker${shadedAgainst ? ` against ${code(shadedAgainst)}` : ""}, but the background varies, so it may stay under 3:1 in places.`,
+    message: `${label} (${code(shown)}) is drawn as ${drawn ? code(drawn) : "a shade of it"} (${code("colorContrast")}: ${code("adjust")}) and has ${num(contrast, 1)}:1 contrast against ${where}; ${shadedAgainst ? `it is shaded against ${code(shadedAgainst)} alone, and the background varies` : `no one shade reaches 3:1 on every part of it${/so it is drawn as written/.test(finding.message) ? " and keeps the series apart, so it is drawn as written" : ""}`}.`,
     next: `pick a color with at least 3:1 contrast against every part of ${against}, or remove ${code("colors")} to use the palette.`,
   };
 };
@@ -520,9 +527,9 @@ const variableOverflow: RuleText = (finding) => {
   return { message: `Variable ${code(id)} has ${items} items, over its ${code("maxItems")} of ${maxItems}.`, next: `give it ${maxItems} items or fewer, or raise ${code("maxItems")}.` };
 };
 
-// OPF 0.38: a slide's own design.opener on a slide that is no opener.
-const openerStyleIgnored: RuleText = (finding) => ({
-  message: `The title${onSlide(finding)} takes ${code("design.title")}: ${code("design.opener")} styles only an opener (a slide whose layout record says ${code("opener: true")}, such as a cover, section, statement or closing).`,
+// OPF 0.38: a slide's own design.titleSlide on a slide that is no title slide.
+const titleSlideStyleIgnored: RuleText = (finding) => ({
+  message: `The title${onSlide(finding)} takes ${code("design.title")}: ${code("design.titleSlide")} styles only a title slide (a slide whose layout record says ${code('"type": "title"')} or ${code('"type": "section"')}, such as a cover, a section or a closing).`,
   next: `move its keys into ${code("design.title")} and ${code("design.subtitle")} to style this slide, or remove it.`,
 });
 
@@ -702,6 +709,11 @@ const runWeightBold: RuleText = (finding) => {
 const textOptionIgnored: RuleText = (finding) => ({
   message: keep(cap(finding.message)),
   next: /design.tag/.test(finding.message) ? "add a tag to the slide, or remove its `design.tag`." : /no text/.test(finding.message) ? "give the shape text, or remove those keys." : "remove `letterSpacing` from this text.",
+});
+
+const headerFooterSizeRaised: RuleText = (finding) => ({
+  message: keep(cap(finding.message)),
+  next: "raise the `fontSize` of `design.header` or `design.footer` to the floor or more, or lower `composition.minFontSizePx` on the slide.",
 });
 
 const tagSizeRaised: RuleText = (finding) => ({
@@ -932,6 +944,7 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/run-weight-bold": runWeightBold,
   "opf/text-option-ignored": textOptionIgnored,
   "opf/tag-size-raised": tagSizeRaised,
+  "opf/header-footer-size-raised": headerFooterSizeRaised,
   "opf/chart-bands-order": chartBandsOrder,
   "opf/chart-bands-unsupported": chartBandsUnsupported,
   "opf/metric-gauge-range": metricGaugeRange,
@@ -948,7 +961,7 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/empty-slide": emptySlide,
   "opf/language-tag": languageTag,
   "opf/text-shrunk": textShrunk,
-  "opf/opener-style-ignored": openerStyleIgnored,
+  "opf/title-slide-style-ignored": titleSlideStyleIgnored,
   "opf/design-precedence": designPrecedence,
   "opf/variable-overflow": variableOverflow,
   "opf/centered-body": centeredBody,

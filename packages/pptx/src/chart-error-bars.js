@@ -5,9 +5,10 @@
 // (CT_BarSer and CT_LineSer allow only the value direction); a scatter or bubble series takes one per direction, with c:errDir. The
 // amounts are written as PowerPoint's own types where they are one: a fixed amount (c:errValType fixedVal) or a percentage of the value
 // (percentage), on both sides (c:errBarType both) or one (plus, minus); anything else (a column, or two sides that differ) is a custom
-// amount (cust) with each side's lengths in a c:numLit, the chart designer's form. The line is `a:ln w` = width x 12700 EMU with round caps,
-// in the color the export chose (src/index.js: as written, the highlight's colors, else the designer gray: tx1 with lumMod 33508 and
-// lumOff 66492). c:noEndCap is the inverse of endCap.
+// amount (cust) with each side's lengths in a c:numLit, the chart designer's form. The line is the entry's stroke: `a:ln w` = its width in
+// reference pixels x the slide's scale x 9525 EMU (as a reference line's), with round caps, its preset dash (a:prstDash), in the color the
+// export chose (src/index.js: as written, the highlight's colors, else the designer gray: tx1 with lumMod 33508 and lumOff 66492); a width
+// of 0 (stroke 'none') is a line with no fill. c:errDir is 'y' for errorBars.axis 'value' and 'x' for 'x'. c:noEndCap is the inverse of endCap.
 //
 // Offset. The offset column is written as a real series of the stack, first in the part (c:order 0, c:idx 0; every other series moves up
 // one), with no fill and no line, no data labels, no points of its own, and its legend entry deleted. Edit Data shows it as a column of the
@@ -15,8 +16,13 @@
 //
 // Import reads both back (readNativeErrorBars, readNativeOffset): what it cannot hold (a standard error or deviation amount, a theme color
 // other than an accent or the designer gray) is reported and left out.
+import {CHART_ERROR_BAR_WIDTH} from '@openpresentation/opf/composition';
+import {PRESET_DASH_VALUES} from './shape-blocks.js';
 
-export const ERROR_BAR_EMU_PER_POINT = 12700;
+/** EMU per slide pixel (96 per inch): a stroke width in reference pixels is written as width x scale x this. */
+export const EMU_PER_PIXEL = 9525;
+/** a:prstDash values back to the OPF dash names. */
+const DASH_NAMES = Object.freeze(Object.fromEntries(Object.entries(PRESET_DASH_VALUES).map(([name, value]) => [value, name])));
 const DESIGNER = {lumMod: 33508, lumOff: 66492};
 
 const num = (value) => String(Number(Number(value).toPrecision(15)));
@@ -38,9 +44,10 @@ function numLit(values) {
 
 /**
  * One resolved error bar entry (core ResolvedChartErrorBars) as c:errBars, or '' when it draws nothing. `xy` writes c:errDir (a scatter
- * or bubble series); `color` is the a:solidFill child (an a:srgbClr or a:schemeClr element).
+ * or bubble series); `color` is the a:solidFill child (an a:srgbClr or a:schemeClr element); `scale` is the slide's scale (its short edge
+ * in pixels over 720), which turns the stroke's reference pixels into slide pixels.
  */
-export function errorBarsXml(bar, {xy = false, color}) {
+export function errorBarsXml(bar, {xy = false, color, scale = 1}) {
   const plus = amountKind(bar.plus), minus = amountKind(bar.minus);
   if (plus === 'zero' && minus === 'zero') return '';
   const type = plus === 'zero' ? 'minus' : minus === 'zero' ? 'plus' : 'both';
@@ -54,10 +61,12 @@ export function errorBarsXml(bar, {xy = false, color}) {
     if (type !== 'minus') amounts += `<c:plus>${numLit(bar.plusValues)}</c:plus>`;
     if (type !== 'plus') amounts += `<c:minus>${numLit(bar.minusValues)}</c:minus>`;
   }
-  const width = Math.round(bar.width * ERROR_BAR_EMU_PER_POINT);
-  const line = `<a:ln w="${width}" cap="rnd"><a:solidFill>${color}</a:solidFill><a:prstDash val="solid"/><a:round/></a:ln>`;
+  const width = Math.round(bar.stroke.width * scale * EMU_PER_PIXEL);
+  const line = width > 0
+    ? `<a:ln w="${width}" cap="rnd"><a:solidFill>${color}</a:solidFill><a:prstDash val="${PRESET_DASH_VALUES[bar.stroke.dash] ?? 'solid'}"/><a:round/></a:ln>`
+    : '<a:ln><a:noFill/></a:ln>';
   // CT_ErrBars: errDir?, errBarType, errValType, noEndCap?, plus?, minus?, val?, spPr?
-  return `<c:errBars>${xy ? `<c:errDir val="${bar.direction}"/>` : ''}<c:errBarType val="${type}"/>${amounts}<c:spPr><a:noFill/>${line}<a:effectLst/></c:spPr></c:errBars>`;
+  return `<c:errBars>${xy ? `<c:errDir val="${bar.axis === 'x' ? 'x' : 'y'}"/>` : ''}<c:errBarType val="${type}"/>${amounts}<c:spPr><a:noFill/>${line}<a:effectLst/></c:spPr></c:errBars>`;
 }
 
 /** The designer gray (the theme's text color with lumMod 33508 and lumOff 66492) as an a:schemeClr of `slot`. */
@@ -67,16 +76,16 @@ export function designerErrorColor(slot) {
 
 /**
  * Writes each entry's c:errBars into the c:ser at its series position (the plotted series in part order: a scatter's Y series, a bar or
- * line chart's series). `colors[i]` is entry i's fill color element.
+ * line chart's series). `colors[i]` is entry i's fill color element; `scale` the slide's scale (see errorBarsXml).
  */
-export function applyChartErrorBars(xml, {bars, xy = false, colors}) {
+export function applyChartErrorBars(xml, {bars, xy = false, colors, scale = 1}) {
   if (!bars?.length) return xml;
   let position = 0;
   return xml.replace(/<c:ser>[\s\S]*?<\/c:ser>/g, (ser) => {
     const index = position++;
     const own = bars.map((bar, entry) => ({bar, entry})).filter(({bar}) => bar.series === index);
     if (!own.length) return ser;
-    const blocks = own.map(({bar, entry}) => errorBarsXml(bar, {xy, color: colors[entry]})).join('');
+    const blocks = own.map(({bar, entry}) => errorBarsXml(bar, {xy, color: colors[entry], scale})).join('');
     if (!blocks) return ser;
     // Before the series' data: c:cat (bar, line), c:xVal (scatter, bubble) or c:val; c:errBars follows c:trendline and c:dLbls.
     const at = ['<c:cat>', '<c:xVal>', '<c:val>', '<c:yVal>'].map((tag) => ser.indexOf(tag)).filter((i) => i >= 0);
@@ -149,13 +158,15 @@ const values = (node) => {
 /**
  * The c:errBars of a parsed c:ser as chart.errorBars entries without `series` (the caller names it), each with the custom lengths it
  * needs as columns: [{entry, columns: {plus?: number[], minus?: number[]}}]. `xy`: the series is a scatter or bubble series (its
- * c:errDir is kept). `report` takes a note for each bar that cannot be read.
+ * c:errDir is kept, as `axis`). `scale` is the slide's scale: the line width comes back in reference pixels. `report` takes a note for
+ * each bar that cannot be read. Both sides of a bar are written (a one-sided bar has an explicit 0), so the entry reads the same in any
+ * engine.
  */
-export function readNativeErrorBars(ser, {xy = false, report} = {}) {
+export function readNativeErrorBars(ser, {xy = false, scale = 1, report} = {}) {
   const out = [];
   for (const bars of asArray(ser?.['c:errBars'])) {
     if (!record(bars)) continue;
-    const direction = xy && bars['c:errDir']?.val === 'x' ? 'x' : 'y';
+    const axis = xy && bars['c:errDir']?.val === 'x' ? 'x' : 'value';
     const type = bars['c:errBarType']?.val ?? 'both';
     const valueType = bars['c:errValType']?.val ?? 'fixedVal';
     if (!['both', 'plus', 'minus'].includes(type)) continue;
@@ -174,7 +185,7 @@ export function readNativeErrorBars(ser, {xy = false, report} = {}) {
       continue;
     }
     const entry = {};
-    if (direction === 'x') entry.direction = 'x';
+    if (axis === 'x') entry.axis = 'x';
     if (amount !== undefined) {
       if (type === 'both') entry.plus = amount;
       else if (type === 'plus') Object.assign(entry, {plus: amount, minus: 0});
@@ -182,14 +193,21 @@ export function readNativeErrorBars(ser, {xy = false, report} = {}) {
     }
     if (bars['c:noEndCap']?.val === '1' || bars['c:noEndCap']?.val === 1 || bars['c:noEndCap']?.val === 'true') entry.endCap = false;
     const line = bars['c:spPr']?.['a:ln'];
-    const width = Number(line?.w);
-    if (Number.isFinite(width) && width > 0) {
-      const points = Math.round(width / ERROR_BAR_EMU_PER_POINT * 100) / 100;
-      if (points !== 1.5 && points <= 20) entry.width = points;
+    if (record(line) && line['a:noFill'] !== undefined) entry.stroke = 'none';
+    else {
+      const stroke = {};
+      const color = colorOf(line?.['a:solidFill']);
+      if (color && color !== 'designer') stroke.color = color;
+      else if (!color && line?.['a:solidFill'] !== undefined) report?.({option: 'errorBars.stroke.color', message: 'A native error bar color that is neither a literal color, an accent nor the default gray is not imported; the bars take the default color.'});
+      const width = Number(line?.w);
+      if (Number.isFinite(width) && width > 0) {
+        const pixels = Math.round(width / (EMU_PER_PIXEL * scale) * 100) / 100;
+        if (pixels !== CHART_ERROR_BAR_WIDTH && pixels <= 64) stroke.width = pixels;
+      }
+      const dash = DASH_NAMES[line?.['a:prstDash']?.val];
+      if (dash && dash !== 'solid') stroke.dash = dash;
+      if (Object.keys(stroke).length) entry.stroke = stroke;
     }
-    const color = colorOf(line?.['a:solidFill']);
-    if (color && color !== 'designer') entry.color = color;
-    else if (!color && line?.['a:solidFill'] !== undefined) report?.({option: 'errorBars.color', message: 'A native error bar color that is neither a literal color, an accent nor the default gray is not imported; the bars take the default color.'});
     out.push({entry, columns, type});
   }
   return out;

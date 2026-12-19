@@ -13,20 +13,20 @@ const fixture = JSON.parse(readFileSync(new URL("./fixtures/invalid-table-paddin
 const schemaErrors = (deck) => validate(deck, { only: ["format"] }).findings.filter((finding) => finding.ruleId === "opf/schema");
 
 describe("schema errors name the form the value chose", () => {
-  test("padding: 12 in a table cell style is one error per cell, not one per rejected union branch", () => {
+  test("a padding that is neither a number nor an object in a table cell style is one error per cell, not one per rejected union branch", () => {
     const errors = schemaErrors(fixture);
-    // 4 header cells and 12 body cells set padding: 12. Before RR-93 this deck reported about 100 errors, mostly "must be string".
+    // 4 header cells and 12 body cells set a padding that is neither a number nor an object (a number is a Padding too since OPF 0.38). Before RR-93 this deck reported about 100 errors, mostly "must be string".
     assert.equal(errors.length, 16);
     for (const error of errors) {
       assert.match(error.path, /^\/slides\/1\/table\/(columns\/\d|rows\/\d\/\d)\/style\/padding$/);
-      assert.equal(error.message, "must be object");
+      assert.equal(error.message, "must be number or object");
     }
     assert.equal(errors.filter((error) => error.path.includes("/columns/")).length, 4);
     assert.equal(errors.some((error) => /must be (string|number|boolean|null|array)$/.test(error.message)), false);
   });
 
   test("the other forms ride along as one summary line in validation.alternatives", () => {
-    const deck = { name: "One cell", slides: [{ table: { columns: ["A", "B"], rows: [[{ value: "1", style: { padding: 12 } }, "2"]] } }] };
+    const deck = { name: "One cell", slides: [{ table: { columns: ["A", "B"], rows: [[{ value: "1", style: { padding: "12px" } }, "2"]] } }] };
     const [error, ...rest] = schemaErrors(deck);
     assert.equal(rest.length, 0);
     assert.equal(error.path, "/slides/0/table/rows/0/0/style/padding");
