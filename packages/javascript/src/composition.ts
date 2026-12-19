@@ -9777,7 +9777,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // the anchor of the layout region it is placed in, x and y (placeRegion fills regionAnchors). With none it lines up with the text it
   // belongs to (FR-21 Q3): down its cell where the engine places the other blocks of that cell (`placed`: the top, or the middle of a row
   // whose short blocks it centers), and across at the start edge when it is stacked in one column with text that is all start-aligned
-  // (stackStarts, filled by arrange), else centered.
+  // (stackStarts, filled by arrange and placeRegion through markStackStarts), else centered.
   const regionAnchors = new WeakMap<Pending, BlockSizeAnchor>(), containerAnchors = new WeakMap<Pending, BlockSizeAnchor>(), stackStarts = new WeakSet<Pending>();
   const sizedAnchorOf = (node: Pending, placed: RegionAnchor = 'top'): BlockSizeAnchor => {
     const ownX = node.anchor?.x, ownY = node.anchor?.y, container = containerAnchors.get(node), region = regionAnchors.get(node);
@@ -10480,6 +10480,16 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const stackTextSide = (node: Pending): 'left' | 'center' | 'right' | undefined => node.children || node.caption !== undefined ? undefined
     : node.field === 'items' || node.field === 'bullets' ? 'left'
     : node.field === 'text' || node.field === 'quote' || node.field === 'metric' ? authoredAlignment(node) ?? alignmentFor(node.field) : undefined;
+  // FR-21 (Q3): the blocks of one stacked column (a container's, or a layout region's); when it has text and all of it is start-aligned,
+  // its sized blocks take that start edge (a nearer anchor still places them: sizedAnchorOf).
+  const markStackStarts = (nodes: readonly Pending[]): void => {
+    if (nodes.length < 2 || !nodes.some(node => sizeOf(node))) return;
+    const sides = nodes.flatMap(node => { const side = stackTextSide(node); return side ? [side] : []; });
+    if (sides.length && sides.every(side => side === 'left')) for (const node of nodes) if (sizeOf(node)) stackStarts.add(node);
+  };
+  // FR-21: a sized block's own anchor places it in a layout region of several blocks too (sizedAnchorOf), one direction at a time.
+  const sizedOwnAnchor = (node: Pending): boolean => sizeOf(node) !== undefined && node.anchor !== undefined
+    && (['start', 'center', 'end'].includes(node.anchor.x as string) || ['top', 'middle', 'bottom'].includes(node.anchor.y as string));
   const placeAcross = (node: Pending, cell: LayoutBox, settings: Composition, x: BlockPlace | undefined, y: BlockPlace | undefined): void => {
     const side = (place: BlockPlace): RegionAnchor => place === 'start' ? 'top' : place === 'end' ? 'bottom' : 'middle';
     // FR-21: a sized block places itself in its cell by its anchor (sizedAnchorOf): its own, else the container's this call carries.
@@ -10754,10 +10764,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // a metric, directly in the same container). When there is such text and all of it is start-aligned (left to right the left edge, right
     // to left the right edge), the sized block takes that start edge; beside text (a row or a grid) or with any centered text it stays
     // centered.
-    if (!hasRegions && !paragraphs && !lead && cols === 1 && count === nodes.length && nodes.length > 1 && nodes.some(node => sizeOf(node))) {
-      const sides = nodes.flatMap(node => { const side = stackTextSide(node); return side ? [side] : []; });
-      if (sides.length && sides.every(side => side === 'left')) for (const node of nodes) if (sizeOf(node)) stackStarts.add(node);
-    }
+    if (!hasRegions && !paragraphs && !lead && cols === 1 && count === nodes.length) markStackStarts(nodes);
     nodes.forEach((node, index) => {
       const placed = node.region ? mirrored(regionBox(node.region, area, actualGap, regionTracks)) : boxes[index]!;
       const box = regionBand !== undefined && regionBand < placed.height ? { ...placed, y: placed.y + (placed.height - regionBand) / 2, height: regionBand } : placed;
@@ -13125,7 +13132,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // FR-15: the only block of a region placed by its own `anchor` sits there instead of at the region's anchor: y up and down
       // (stretch: the top), x side to side for a picture shown whole or a video (stretch: the middle).
       const own = units.length === 1 ? units[0]!.anchor : undefined, placed = own?.y;
-      if (units.length > 1) for (const unit of units) if (unit.anchor !== undefined) ignoredKey('anchor-ignored', `${blockPathOf(unit)}.anchor`, `anchor has no effect in a layout region that holds several blocks: the region's anchor places them together. Pin the block to a region of its own, or remove its anchor.`);
+      if (units.length > 1) for (const unit of units) if (unit.anchor !== undefined && !sizedOwnAnchor(unit)) ignoredKey('anchor-ignored', `${blockPathOf(unit)}.anchor`, `anchor has no effect in a layout region that holds several blocks: the region's anchor places them together. Pin the block to a region of its own, or remove its anchor.`);
       if (own) shapeFills(units[0]!, area);
       if (placed) region = { ...region, anchor: placed === 'bottom' ? 'bottom' : placed === 'middle' ? 'middle' : 'top' };
       if (own?.x !== undefined) { const { anchorX: _region, ...rest } = region; region = own.x === 'stretch' ? rest : { ...rest, anchorX: own.x }; }
@@ -13183,6 +13190,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         // WI-1: a column stacks its blocks at the heights they need and the region's anchor places the stack (stackedBoxes),
         // instead of giving every block an equal share. A lone block at the top keeps the whole cell, as before.
         const stacked = !bands && arrangement === 'column' && !(units.length === 1 && region.anchor === 'top');
+        // FR-21 (Q3): a sized block stacked in the region's one column over start-aligned text takes its start edge, unless the region's
+        // anchor (or a nearer one) places it.
+        if (stacked) markStackStarts(units);
         // LH-86: a stack of long-text cards shares the region's height (longTextRowBoxes).
         const longRows = stacked && cards && units.length > 1 && units.every(longTextUnit);
         // C02: a lone quote drawn on its own card (LH-78) at a middle or bottom anchor is given the card's insets too, so it keeps its card and mark.

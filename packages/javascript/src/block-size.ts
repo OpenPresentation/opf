@@ -1,9 +1,10 @@
 /**
  * FR-21: the size of an image or shape block in its cell (schema `BlockSize`, the payload key BLOCK_SIZE_KEY). A block with a size is
  * drawn at that size where its anchor puts it (sizedBlockOffset; composition.ts sizedAnchorOf chooses the block's own anchor, its
- * container's, its region's, else where the cell's other blocks sit), and the rest of the cell stays empty; in a column or an automatic row
- * a size that fixes the block's height or width also sets the room the block asks for, so the blocks beside it share the rest
- * (composition.ts). Without the key nothing here runs, so a deck without it composes exactly as before.
+ * container's, its region's, each direction by itself, else where a block without a size would sit and the start edge of start-aligned
+ * text stacked with it), and the rest of the cell stays empty; in a column a size that fixes the block's height, and in a row or a grid one
+ * that fixes its width (narrowSizedColumns: no narrower than its caption needs), also sets the room the block asks for, so the blocks
+ * beside it share the rest (composition.ts). Without the key nothing here runs, so a deck without it composes exactly as before.
  *
  * The key's name is this one constant in code and the one schema `$def` (`BlockSize`), so a rename is mechanical.
  */
@@ -44,8 +45,8 @@ export interface BlockSizeClamp { dimension: 'width' | 'height'; requestedPx: nu
 /**
  * Where a sized block sits in its cell, one value per direction: `x` across the cell (`start` is the edge a line of the deck's
  * direction starts on) and `y` down it. Left out, `x` is centered and `y` is the top. composition.ts (sizedAnchorOf) gives the block's
- * own anchor, else its container's composition.anchor, else its layout region's (x and y), else the place the engine gives the cell's
- * other blocks.
+ * own anchor, else its container's composition.anchor, else its layout region's (each direction by itself), else where a block without a
+ * size would sit (and the start edge of start-aligned text it is stacked with).
  */
 export interface BlockSizeAnchor { x?: 'start' | 'center' | 'end'; y?: 'top' | 'middle' | 'bottom' }
 

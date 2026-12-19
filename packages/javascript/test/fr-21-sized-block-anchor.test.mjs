@@ -129,3 +129,40 @@ describe('with no anchor anywhere, a sized block stacked with start-aligned text
 		near(shape.x + shape.width / 2, (body.x + cellRight) / 2, 'centered in its cell', 3);
 	});
 });
+
+describe('in a layout region whose blocks are stacked in one column (review F1, F4)', () => {
+	const record = (region = {}) => ({ name: 'One body', direction: 'column', regions: [{ name: 'title' }, { name: 'body', flow: 'column', ...region }] });
+	const inRegion = (blocks, region, options = {}) => {
+		const layout = record(region);
+		const deck = { $schema: 'https://openpresentation.org/schema/opf/v1', name: 'Region stack', language: options.direction === 'rtl' ? 'ar' : 'en-US', catalogs: { custom: { layouts: { one: layout } } }, slides: [{ title: 'Survey site', layout: 'one', blocks }] };
+		const composed = composeSlide(deck.slides[0], { presentation: deck, slideIndex: 0, layout, width: 1280, height: 720, ...options });
+		return { deck, composed, region: composed.regions.find((entry) => entry.name === 'body').box };
+	};
+	test('a sized mark over start-aligned text takes the text\'s start edge in the region', () => {
+		const { composed, region } = inRegion([badge(), paragraph]);
+		const shape = boxOf(item(composed, 'slides.0.blocks.0.shape')), text = boxOf(item(composed, 'slides.0.blocks.1.text'));
+		near(shape.x, region.x, 'the region\'s left edge');
+		near(shape.x, text.x, 'the text\'s left edge');
+		assert.ok(shape.y + shape.height <= text.y + 1, 'stacked over the text');
+	});
+	test('right to left, the start edge is the region\'s right edge', () => {
+		const { composed, region } = inRegion([badge(), paragraph], {}, { direction: 'rtl' });
+		const shape = boxOf(item(composed, 'slides.0.blocks.0.shape'));
+		near(shape.x + shape.width, region.x + region.width, 'the region\'s right edge');
+	});
+	test('the region\'s anchor x, or centered text, still places it', () => {
+		const end = inRegion([badge(), paragraph], { anchor: { x: 'end' } }), endShape = boxOf(item(end.composed, 'slides.0.blocks.0.shape'));
+		near(endShape.x + endShape.width, end.region.x + end.region.width, 'region anchored x end');
+		const centered = inRegion([badge(), { ...paragraph, align: 'center' }]), shape = boxOf(item(centered.composed, 'slides.0.blocks.0.shape'));
+		near(shape.x + shape.width / 2, centered.region.x + centered.region.width / 2, 'with centered text: centered');
+	});
+	test('a sized block\'s own anchor in a region of several blocks places it and is not reported as ignored; an unsized block\'s still is', () => {
+		const { deck, composed, region } = inRegion([badge({ anchor: { x: 'end' } }), paragraph]);
+		const shape = boxOf(item(composed, 'slides.0.blocks.0.shape'));
+		near(shape.x + shape.width, region.x + region.width, 'its own end');
+		assert.deepEqual(validate(deck).findings.filter((finding) => finding.ruleId === 'opf/anchor-ignored'), [], 'no anchor-ignored');
+		const unsized = inRegion([badge(), { ...paragraph, anchor: { x: 'end' } }]);
+		assert.deepEqual(validate(unsized.deck).findings.filter((finding) => finding.ruleId === 'opf/anchor-ignored').map((finding) => finding.path), ['/slides/0/blocks/1/anchor'], 'the text\'s anchor is still ignored there');
+	});
+});
+
