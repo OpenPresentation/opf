@@ -39,14 +39,12 @@
           ]
         },
         "legend": "none",
-        "dataLabels": "none",
+        "dataLabels": false,
         "referenceLines": [
           {
             "value": 180,
-            "label": {
-              "text": "Revenue 180",
-              "position": "start"
-            },
+            "label": "Revenue 180",
+            "labelPosition": "start",
             "stroke": {
               "color": "#C44900",
               "width": 2,
@@ -100,14 +98,12 @@
           ]
         },
         "legend": "none",
-        "dataLabels": "none",
+        "dataLabels": false,
         "referenceLines": [
           {
             "value": 0.3,
-            "label": {
-              "text": "Target 30%",
-              "position": "start"
-            },
+            "label": "Target 30%",
+            "labelPosition": "start",
             "stroke": {
               "color": "#7D3C98",
               "width": 2,
@@ -142,7 +138,7 @@
           ]
         },
         "legend": "none",
-        "dataLabels": "none",
+        "dataLabels": false,
         "referenceLines": [
           {
             "value": 8,

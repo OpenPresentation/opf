@@ -359,15 +359,15 @@ test('reviewed observer source remains exact and B07 source binds actual worker 
   let titleKeysInputInverse=titleKeysInputState;for(const [prior,next]of [...titleKeysInputEdits].reverse()){assert.equal(titleKeysInputInverse.split(next).length-1,1);titleKeysInputInverse=titleKeysInputInverse.replace(next,prior);}
   assert.deepEqual(Buffer.from(titleKeysInputInverse),layoutInputWorker,'Twenty-first-stage inverse preserves all twenty immutable earlier stages');
   // Stage22 (the owner's standing approval of 2026-12-19 for sealed-file refreshes that an intended export change causes, written down in opf#1773; the release operator's order on opf#1710, 2026-12-19: chart text follows theme fonts)
-  // admits the theme-font reference export (146443 B, 29c3548e...), which differs from the stage-21 input only in ppt/charts/chart1.xml, chart2.xml and chart3.xml, each only in typeface="Figtree" becoming the theme slots +mn-lt/+mn-ea/+mn-cs; its helper series names (Target 80, Floor -10) are unchanged. Its inverse is the exact stage-21 worker.
+  // admits the 0.38.0 batch-3 reference export (146441 B, 301d3de5...), which differs from the stage-21 input in ppt/charts/chart1.xml, chart2.xml and chart3.xml, each only in typeface="Figtree" becoming the theme slots +mn-lt/+mn-ea/+mn-cs (opf#1710), in six slideLayout parts only in their type attribute (four cust to title, two cust to secHead: the layout record's type, opf#1796) and in 20 ppt/tags/opfLayout*.xml parts only in the stored record hash; its helper series names (Target 80, Floor -10) are unchanged. Its inverse is the exact stage-21 worker.
   const themeFontInputEdits=[
   [
     "if($SourceBytes -ne 146431 -or $SourceHash -cne 'bafa90d0c7bc77246cdd3eb78580e2dec66ec8a0b1888602168aea97dc807d9a'",
-    "if($SourceBytes -ne 146443 -or $SourceHash -cne '29c3548ee5a95c4e0663148daa06f9a2a5166f6aa3a00c9ed755ff965a00134c'"
+    "if($SourceBytes -ne 146441 -or $SourceHash -cne '301d3de5ca7034d73383b55030c64878b9cf08ff1082ca1b9a1254ee3950ab43'"
   ]
 ];
   let themeFontInputState=titleKeysInputState;for(const [prior,next]of themeFontInputEdits){assert.equal(themeFontInputState.split(prior).length-1,1);themeFontInputState=themeFontInputState.replace(prior,next);}
-  const themeFontInputWorker=Buffer.from(themeFontInputState);assert.equal(themeFontInputWorker.length,93931);assert.equal(digest(themeFontInputWorker),'4883431960d4a184407ae58e87bdb144ddaa247ead95c97c466a7d03f75b7a7c');
+  const themeFontInputWorker=Buffer.from(themeFontInputState);assert.equal(themeFontInputWorker.length,93931);assert.equal(digest(themeFontInputWorker),'79e20ab331efc28beca843b9dbfff83ca7d36e850e0ce96bd24fdb43ba7453fe');
   let themeFontInputInverse=themeFontInputState;for(const [prior,next]of [...themeFontInputEdits].reverse()){assert.equal(themeFontInputInverse.split(next).length-1,1);themeFontInputInverse=themeFontInputInverse.replace(next,prior);}
   assert.deepEqual(Buffer.from(themeFontInputInverse),titleKeysInputWorker,'Twenty-second-stage inverse preserves all twenty-one immutable earlier stages');
   assert.deepEqual(readFileSync(new URL('../../'+worker,import.meta.url)),themeFontInputWorker);
