@@ -711,6 +711,11 @@ const textOptionIgnored: RuleText = (finding) => ({
   next: /design.tag/.test(finding.message) ? "add a tag to the slide, or remove its `design.tag`." : /no text/.test(finding.message) ? "give the shape text, or remove those keys." : "remove `letterSpacing` from this text.",
 });
 
+const headerFooterSizeRaised: RuleText = (finding) => ({
+  message: keep(cap(finding.message)),
+  next: "raise the `fontSize` of `design.header` or `design.footer` to the floor or more, or lower `composition.minFontSizePx` on the slide.",
+});
+
 const tagSizeRaised: RuleText = (finding) => ({
   message: keep(cap(finding.message)),
   next: "raise `design.tag.fontSize` to the floor or more, or lower `composition.minFontSizePx` on the slide.",
@@ -939,6 +944,7 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/run-weight-bold": runWeightBold,
   "opf/text-option-ignored": textOptionIgnored,
   "opf/tag-size-raised": tagSizeRaised,
+  "opf/header-footer-size-raised": headerFooterSizeRaised,
   "opf/chart-bands-order": chartBandsOrder,
   "opf/chart-bands-unsupported": chartBandsUnsupported,
   "opf/metric-gauge-range": metricGaugeRange,

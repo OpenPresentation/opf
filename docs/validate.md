@@ -348,6 +348,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/embed-credentials`](#opfembed-credentials) | Content | warning | structure | An embed address carries what looks like a credential. |
 | [`opf/run-weight-bold`](#opfrun-weight-bold) | Content | warning | structure | A run's bold and fontWeight disagree. |
 | [`opf/text-option-ignored`](#opftext-option-ignored) | Content | warning | structure | A text option has nothing to act on. |
+| [`opf/header-footer-size-raised`](#opfheader-footer-size-raised) | Content | warning | structure | The header's or footer's size is under the readability floor. |
 | [`opf/tag-size-raised`](#opftag-size-raised) | Content | warning | structure | The tag's size is under the readability floor. |
 | [`opf/chart-value-not-numeric`](#opfchart-value-not-numeric) | Content | warning | structure | A chart value is text, not a number. |
 | [`opf/data-cell-type`](#opfdata-cell-type) | Content | warning | structure | A data cell does not match its column's declared type. |
@@ -1365,6 +1366,16 @@ Default severity: **warning**. Cost: structure. A text option has nothing to act
 **Why.** An overlay shape's text keys (anchor, padding, textDirection, fontWeight, letterSpacing, caps, lineSpacing, paragraphSpacing) set its text, and a slide's design.tag sets its tag; without the text or the tag they do nothing. An author's letterSpacing is dropped on stacked text, which sets one letter a line, and on text of a script the engine's own letter spacing leaves alone (a joined script such as Arabic, whose joining it would break, or full-width text).
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/header-footer-size-raised`
+
+Default severity: **warning**. Cost: structure. The header's or footer's size is under the readability floor.
+
+**Why.** design.footer.fontSize and design.header.fontSize are in points; a size under the slide's readability floor (composition.minFontSizePx, 16 reference pixels or 12 points by default) is drawn at the floor, so the text is larger than written.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+**Approximations.** Checks the slide's and the deck's design.header and design.footer on the slides that draw them against the slide's own composition.minFontSizePx; a size a theme or layout record sets, and a floor they set, are not checked.
 
 ### `opf/tag-size-raised`
 

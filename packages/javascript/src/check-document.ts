@@ -1206,6 +1206,17 @@ export function referenceFindings(document: unknown, engine: SchemaCheckResult, 
 				lookup: ['opf', 'schema', 'presentation', '/$defs/TagStyle'],
 			}),
 		);
+	// FR-18: a design.header or design.footer size under the readability floor is drawn at the floor.
+	for (const issue of headerFooterSizeRaisedIssues(document))
+		findings.push(
+			finding('opf/header-footer-size-raised', {
+				path: issue.path,
+				message: `The ${issue.kind}'s fontSize of ${issue.size} pt is under the readability floor of ${issue.floor} px (${Math.round(issue.floor * 75) / 100} pt), so the ${issue.kind} is drawn at the floor.`,
+				help: `Set design.${issue.kind}.fontSize to ${Math.round(issue.floor * 75) / 100} or more, or lower composition.minFontSizePx on the slide.`,
+				definition: schemas.presentation.$id + '#/$defs/HeaderFooterStyle',
+				lookup: ['opf', 'schema', 'presentation', '/$defs/HeaderFooterStyle'],
+			}),
+		);
 	// RR-54: a dataset no chart or table references is advisory; reference it or remove it.
 	for (const id of unusedDatasets(document))
 		findings.push(
@@ -1443,6 +1454,41 @@ function textOptionIgnoredIssues(document: unknown): { path: string; message: st
 		visit(own.blocks, `${at}/blocks`, 0);
 		visit(own.shapes, `${at}/shapes`, 0);
 		for (const field of ['title', 'subtitle', 'tag', 'text', 'items', 'bullets', 'quote']) visit(own[field], `${at}/${field}`, 0);
+	});
+	return issues;
+}
+/**
+ * FR-18: header or footer text drawn larger than its design.header.fontSize or design.footer.fontSize (opf/header-footer-size-raised): the
+ * slide's or the deck's size, in points, under the readability floor (the slide's composition.minFontSizePx, 16 reference pixels by
+ * default) on a slide that draws that header or footer. Reported once per object that sets the size.
+ */
+function headerFooterSizeRaisedIssues(document: unknown): { path: string; kind: 'header' | 'footer'; size: number; floor: number }[] {
+	const issues: { path: string; kind: 'header' | 'footer'; size: number; floor: number }[] = [];
+	if (!document || typeof document !== 'object' || Array.isArray(document)) return issues;
+	const root = document as Record<string, unknown>, reported = new Set<string>();
+	const objectOf = (value: unknown): Record<string, unknown> | undefined => (value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : undefined);
+	const sizeOf = (design: unknown, kind: 'header' | 'footer'): number | undefined => {
+		const size = objectOf(objectOf(design)?.[kind])?.fontSize;
+		return typeof size === 'number' && Number.isFinite(size) ? size : undefined;
+	};
+	if (!Array.isArray(root.slides)) return issues;
+	root.slides.forEach((slide, index) => {
+		const own = objectOf(slide);
+		if (!own) return;
+		const composition = objectOf(own.composition) ?? {};
+		const floor = typeof composition.minFontSizePx === 'number' && composition.minFontSizePx > 0 ? composition.minFontSizePx : 16;
+		for (const kind of ['header', 'footer'] as const) {
+			// The zones that draw: the slide's header or footer, else the deck's; false draws none.
+			const local = objectOf(own.design)?.[kind], drawn = local !== undefined ? local : objectOf(root.design)?.[kind];
+			if (!objectOf(drawn)) continue;
+			const slideSize = sizeOf(own.design, kind), size = slideSize ?? sizeOf(root.design, kind);
+			if (size === undefined) continue;
+			const path = slideSize !== undefined ? `/slides/${index}/design/${kind}/fontSize` : `/design/${kind}/fontSize`;
+			if ((size * 4) / 3 < floor - 1e-9 && !reported.has(path)) {
+				reported.add(path);
+				issues.push({ path, kind, size, floor });
+			}
+		}
 	});
 	return issues;
 }
