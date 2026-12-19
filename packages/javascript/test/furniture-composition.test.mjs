@@ -57,8 +57,9 @@ test('whole local overrides and explicit false preserve furniture-free body geom
   const source={text:'Body',composition:{mode:'row',weights:[2,1]}};
   const plain=composeSlide(source),disabled=composeSlide({...source,design:{header:'none',footer:'none'}},{presentation});
   assert.deepEqual(disabled,plain);
-  const empty=composeSlide({...source,design:{header:{},footer:{}}},{presentation});
-  assert.deepEqual(empty.items,plain.items);assert.deepEqual(empty.contentBox,plain.contentBox);assert.equal(empty.furniture.configured,true);assert.deepEqual(empty.furniture.parts,[]);
+  // FR-18 (0.38): a slide's header or footer that names no zone keeps the deck's zones (it only restyles them), so {} draws the inherited furniture.
+  const empty=composeSlide({...source,design:{header:{},footer:{}}},{presentation}),inherited=composeSlide(source,{presentation});
+  assert.deepEqual(empty.items,inherited.items);assert.deepEqual(empty.contentBox,inherited.contentBox);assert.deepEqual(empty.furniture.parts,inherited.furniture.parts);
   const local=layoutFurniture({...source,design:{header:{end:{text:'Local'}},footer:'none'}},{presentation,slideIndex:7});
   assert.equal(local.parts.length,1);assert.equal(local.parts[0].path,'slides.7.design.header.end.text');
 });

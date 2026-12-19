@@ -27,7 +27,7 @@ const formatErrors=block=>validate({name:'Parity',language:'en-US',slides:[{titl
 
 test('every option the schema ties to a kind has a sample here, and the schema lists no option the check does not know',()=>{
  // OPF 0.38: an icon with no name (the look of the icons inside) is tied to its kinds by an allOf if/then (its key is shared with a group's own icon).
- const conditional=schema.$defs.ContentPayload.allOf.some(entry=>entry.then?.$ref==='#/$defs/IconChipBlockOption'&&entry.if?.required?.[0]==='icon')?['icon']:[];
+ const conditional=schema.$defs.ContentPayload.allOf.some(entry=>entry.then?.$ref==='#/$defs/IconLookBlockOption'&&entry.if?.required?.[0]==='icon')?['icon']:[];
  const dependent=[...Object.keys(schema.$defs.ContentPayload.dependentSchemas),...conditional].sort();
  assert.deepEqual(dependent,Object.keys(samples).sort());
 });
