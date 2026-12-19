@@ -268,7 +268,7 @@ assert.deepEqual(LAYOUT_FAMILIES, ['chart', 'code', 'image', 'list', 'metric', '
 const FOOTERS = {
   off: () => ({header: false, footer: false}),
   number: () => ({footer: {end:{text:'{{slide.number}}'}}}),
-  date: () => ({footer: {start: {date: '2026-09-29', dateFormat: 'yyyy-MM-dd'}}}),
+  date: () => ({footer: {start: {date: { value: '2026-09-29', format: 'yyyy-MM-dd' }}}}),
   text: () => ({footer: {center: {text: 'Confidential'}}})
 };
 const BACKGROUNDS = {

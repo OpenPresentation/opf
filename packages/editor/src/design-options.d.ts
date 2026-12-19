@@ -34,7 +34,7 @@ export type LogoShape = (typeof LOGO_SHAPES)[number];
 export declare const LOGO_BACKGROUNDS: readonly ["both", "onLight", "onDark"];
 export type LogoBackground = (typeof LOGO_BACKGROUNDS)[number];
 /** Every field a header or footer zone can hold. The logo is the zone's `image` (`var:organization.logo.icon`, see `insertZoneLogo`). */
-export declare const ZONE_FIELDS: readonly ["text", "image", "date", "dateFormat", "socials"];
+export declare const ZONE_FIELDS: readonly ["text", "image", "date", "socials"];
 /** One entry of a zone's "Insert value" menu: the built-in variable `name`, its menu `label` and the `token` (`{{name}}`) that lands in the zone's `text`. */
 export interface ZoneValue {
   readonly name: "slide.number" | "deck.slideCount" | "slide.section" | "organization.name" | "speaker.name" | "deck.name";
@@ -147,8 +147,8 @@ export declare function readLogoChoice(presentation: unknown, options?: Pick<Des
 export interface HeaderFooterZoneFields {
   text?: string | null;
   image?: string | Record<string, unknown> | null;
-  date?: boolean | string | null;
-  dateFormat?: string | null;
+  /** `true` (the current date), a fixed date as written, `{ format }` (the current date in a pattern) or `{ value, format }` (a fixed ISO date in a pattern). */
+  date?: boolean | string | { value?: string; format?: string } | null;
   socials?: boolean | null;
 }
 export declare function prepareHeaderFooterZone(presentation: unknown, which: "header" | "footer", zone: HeaderFooterZone, fields: HeaderFooterZoneFields, options?: DesignOptionOptions): PreparedDesignOption;

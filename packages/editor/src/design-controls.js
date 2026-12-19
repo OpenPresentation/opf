@@ -881,19 +881,27 @@ export function createDesignControls(container, options = {}) {
     insertLogoButton.dataset.action = "insert-logo";
     insertLogoButton.title = "Uses the organization's logo as this zone's image";
     const logo = { wrap: h("fieldset", { class: "opf-dc-fieldset", "data-role": "hf-logo" }, h("legend", {}, "Logo"), logoShape.wrap, logoOrganization.wrap, h("div", { class: "opf-dc-actions" }, insertLogoButton)) };
+    // The zone's `date` from the three date controls: the current date or a fixed one, with its pattern when it has one.
+    const dateWith = (now, fixed, format) => (now ? (format ? { format } : true) : fixed ? (format ? { value: fixed, format } : fixed) : false);
     const dateNow = checkField("hf-date-now", "Today's date", {
       help: "The host supplies the date when it renders or exports",
-      onChange: (checked) => edit({ date: checked }, `${where()} date ${checked ? "shown" : "removed"}.`),
+      onChange: (checked) => edit({ date: checked ? dateWith(true, "", dateFormat.input.value.trim()) : false }, `${where()} date ${checked ? "shown" : "removed"}.`),
     });
     const dateFixed = textField("hf-date-fixed", "Fixed date", {
       placeholder: "2026-10-01",
       help: "YYYY-MM-DD, or text",
-      onCommit: (value) => edit({ date: value.trim() }, `${where()} date changed.`),
+      onCommit: (value) => edit({ date: dateWith(false, value.trim(), dateFormat.input.value.trim()) }, `${where()} date changed.`),
     });
     const dateFormat = textField("hf-date-format", "Date format", {
       placeholder: "MMMM d, yyyy",
       help: `Tokens: ${DATE_FORMAT_TOKENS.join(", ")}. 'Quoted' text is literal.`,
-      onCommit: (value) => edit({ dateFormat: value.trim() }, `${where()} date format changed.`),
+      onCommit: (value) => {
+        const date = readHeaderFooterZone(editor.presentation, which(), zone(), scoped()).date;
+        const fixed = typeof date === "string" ? date : typeof date?.value === "string" ? date.value : "";
+        const now = date === true || (date !== null && typeof date === "object" && date.value === undefined);
+        // A pattern formats a date, so it waits for one.
+        if (now || fixed) edit({ date: dateWith(now, fixed, value.trim()) }, `${where()} date format changed.`);
+      },
     });
     const socials = checkField("hf-socials", "Social profiles", { onChange: (checked) => edit({ socials: checked }, `${where()} social profiles ${checked ? "shown" : "removed"}.`) });
     let shownContext;
@@ -930,9 +938,11 @@ export function createDesignControls(container, options = {}) {
         logoOrganization.set(shown.organization ?? "");
       }
 
-      dateNow.set(fields.date === true);
-      dateFixed.set(typeof fields.date === "string" ? fields.date : "");
-      dateFormat.set(typeof fields.dateFormat === "string" ? fields.dateFormat : "");
+      const date = fields.date;
+      const dateObject = date !== null && typeof date === "object" ? date : {};
+      dateNow.set(date === true || (date !== null && typeof date === "object" && date.value === undefined));
+      dateFixed.set(typeof date === "string" ? date : typeof dateObject.value === "string" ? dateObject.value : "");
+      dateFormat.set(typeof dateObject.format === "string" ? dateObject.format : "");
       socials.set(fields.socials === true);
       insertValue.set("");
       for (const control of controls) for (const input of control.wrap.querySelectorAll("input,select,textarea,button")) input.disabled = state.hidden;

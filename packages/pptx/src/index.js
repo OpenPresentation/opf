@@ -59,7 +59,7 @@ import {joinWrappedText, rejoinDetachedSpace} from './content-topology.js';
 import {restoreEntryIds, usedIdsOf} from './entry-ids.js';
 import {applyDocumentProvenance, attachDocumentProvenance, documentProvenance, omitRecoveredVariants, recordContentTopology, recordEntryIds, recordListRuns, recordListScalars, recordOverlays, opfSlideOwnership, restoreDocumentProvenance, joinAuthors, splitAuthors, slideListRecord, storedMetadata, exportedThemeView, DEFAULT_AUTHOR, DEFAULT_TITLE, storedSlideIds} from './document-provenance.js';
 import {INVALID_XML_CHARACTER, nativeSections, writeSectionList} from './sections.js';
-import {DEFAULT_DATE_FORMAT, attachFurnitureFields, dateFormatOfField, furniturePartFields, isBareSlideNumber, lineFields, nativeDateField, nativeFieldType} from './furniture-fields.js';
+import {DEFAULT_DATE_FORMAT, attachFurnitureFields, zoneDateParts, dateFormatOfField, furniturePartFields, isBareSlideNumber, lineFields, nativeDateField, nativeFieldType} from './furniture-fields.js';
 import {attachNativePlaceholders, defaultPlaceholderGeometry, nativeDateText, nativeFurnitureParts, nativePlaceholderForPart, writeNativeMasters} from './native-furniture.js';
 import {liftMasterFurniture} from './master-furniture.js';
 import {nameLayouts} from './layout-names.js';
@@ -5625,13 +5625,13 @@ const plainObject = value => value && typeof value === 'object' && !Array.isArra
 // The footer a slide added in PowerPoint would have: the deck's, else the first slide's own.
 const deckFooter = presentation => plainObject(presentation?.design?.footer) ?? (Array.isArray(presentation?.slides) ? presentation.slides : []).map(slide => plainObject(slide?.design?.footer)).find(Boolean) ?? {};
 // The date pattern of the deck footer's date (the default when it has none or a literal one).
-const deckDateFormat = footer => Object.values(footer).map(plainObject).find(zone => zone && (zone.date === true || typeof zone.date === 'string') && typeof zone.dateFormat === 'string')?.dateFormat ?? DEFAULT_DATE_FORMAT;
+const deckDateFormat = footer => Object.values(footer).map(plainObject).find(zone => zone && zoneDateParts(zone.date).flag !== undefined && zoneDateParts(zone.date).format !== undefined)?.date.format ?? DEFAULT_DATE_FORMAT;
 function masterFooterGeometry(composeOptions, {staticNumbers, dateFormat}) {
   const presentation = composeOptions?.presentation;
   if (!presentation) return undefined;
   const base = deckFooter(presentation);
   const footer = Object.fromEntries(['start', 'center', 'end'].filter(zone => plainObject(base[zone])).map(zone => [zone, {...base[zone]}]));
-  const filled = item => item !== undefined && (item.image !== undefined || (typeof item.text === 'string' ? item.text.trim() !== '' : item.text !== undefined) || item.socials === true || item.date === true || typeof item.date === 'string');
+  const filled = item => item !== undefined && (item.image !== undefined || (typeof item.text === 'string' ? item.text.trim() !== '' : item.text !== undefined) || item.socials === true || zoneDateParts(item.date).flag !== undefined);
   // Text widths matter only beside other parts: a deck without a footer (every part alone in its zone) keeps the host's measurer,
   // and its call count, out of this.
   const measurement = Object.keys(footer).length ? composeOptions.textMeasurement : undefined;
@@ -5651,7 +5651,7 @@ function masterFooterGeometry(composeOptions, {staticNumbers, dateFormat}) {
       return [x, x + width];
     };
     const clear = ([start, end]) => drawnParts.every(other => { const [left, right] = span(other); return end <= left || start >= right; });
-    const dateFields = zone => ({...footer[zone], date: SAMPLE_DATE, dateFormat});
+    const dateFields = zone => ({...footer[zone], date: {value: SAMPLE_DATE, format: dateFormat}});
     const datePart = parts => parts.find(part => part.type === 'text' && part.field === 'date');
     let dateAt;
     for (const ph of ['dt', 'ftr', 'sldNum']) {
@@ -5757,7 +5757,7 @@ async function addFurniture(slide,presentation,source,layout,context,options,sli
         // RR-102: a date field whose words are English (United States), not the slide's language, says so in its own `lang`.
         const date=field.type==='date'?nativeDateField(field.format??DEFAULT_DATE_FORMAT,fieldLang):undefined;
         if(nativeType)fields.push({...field,nativeType,...(date&&date.lang!==fieldLang?{lang:date.lang}:{})});
-        else options.onDiagnostic?.({code:'furniture-date-fixed',path:part.path,message:`dateFormat '${field.format}' is not a PowerPoint date field format in ${fieldLang==='en-US'?'en-US':`${fieldLang} or en-US`}; the current date is exported as fixed text that PowerPoint will not update.`});
+        else options.onDiagnostic?.({code:'furniture-date-fixed',path:part.path,message:`The date format '${field.format}' is not a PowerPoint date field format in ${fieldLang==='en-US'?'en-US':`${fieldLang} or en-US`}; the current date is exported as fixed text that PowerPoint will not update.`});
       }
       const liveFields=fields.length?lineFields(part.text,fields,part.fit.sourceLines,part.fit.lines):undefined;
       for(const field of fields.filter(field => !lineFields(part.text,[field],part.fit.sourceLines,part.fit.lines).some(line => line.length))) {

@@ -58,6 +58,7 @@ export function removedDesignKeyOperations(document: unknown, segments: readonly
  */
 export const FOLDED_KEYS: Readonly<Record<string, { into: string; field: string; at: (parent: readonly string[]) => boolean; fold: (value: unknown) => Record<string, unknown> | undefined }>> = Object.freeze({
   labelPosition: { into: "label", field: "position", at: (parent) => parent.at(-2) === "referenceLines", fold: (value) => (typeof value === "string" ? { text: value } : undefined) },
+  dateFormat: { into: "date", field: "format", at: (parent) => parent.at(-2) === "header" || parent.at(-2) === "footer", fold: (value) => (value === true ? {} : typeof value === "string" ? { value } : undefined) },
 });
 
 /** The repair of a FOLDED_KEYS key at `segments`, or undefined when the path is not one. */

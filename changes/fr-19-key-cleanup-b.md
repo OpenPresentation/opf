@@ -9,3 +9,4 @@ FR-19, key cleanup B (breaking, no aliases): keys 0.37 shipped are written anoth
 - `design.imageFit` is `design.image.fit` (a new `DesignImage` definition); the editor's design option is `image.fit`.
 - A chart reference line's `labelPosition` is `label: { text, position }`; the PowerPoint import writes a label at the start that way and one at the end as its text.
 - A code block's `highlight` list is `highlight: { lines }`.
+- A header or footer zone's `dateFormat` is `date: { format }` (`{ value, format }` for a fixed ISO date); a date problem is reported at `date.format` or `date.value`. The editor's `setHeaderFooterZone` takes `date: true | string | { value?, format? }`, and its controls write that form.

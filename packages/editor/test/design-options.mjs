@@ -545,13 +545,13 @@ for (const entry of cases) {
   const editor = session();
   setHeaderFooterZone(editor, "footer", "start", { text: "Acme", socials: true });
   setHeaderFooterZone(editor, "footer", "start", { image: "asset:photo" });
-  setHeaderFooterZone(editor, "footer", "end", { text: "Page {{slide.number}} of {{deck.slideCount}}", date: true, dateFormat: "MMMM d, yyyy" });
+  setHeaderFooterZone(editor, "footer", "end", { text: "Page {{slide.number}} of {{deck.slideCount}}", date: { format: "MMMM d, yyyy" } });
   assert.deepEqual(editor.get("design.footer.start"), { text: "Acme", socials: true, image: "asset:photo" });
-  assert.deepEqual(editor.get("design.footer.end"), { text: "Page {{slide.number}} of {{deck.slideCount}}", date: true, dateFormat: "MMMM d, yyyy" });
+  assert.deepEqual(editor.get("design.footer.end"), { text: "Page {{slide.number}} of {{deck.slideCount}}", date: { format: "MMMM d, yyyy" } });
   // A fixed date replaces the current date; false removes a flag or the date.
   setHeaderFooterZone(editor, "footer", "end", { date: "2026-10-01" });
   assert.equal(editor.get("design.footer.end.date"), "2026-10-01");
-  setHeaderFooterZone(editor, "footer", "end", { date: false, dateFormat: null });
+  setHeaderFooterZone(editor, "footer", "end", { date: false });
   assert.deepEqual(editor.get("design.footer.end"), { text: "Page {{slide.number}} of {{deck.slideCount}}" });
   setHeaderFooterZone(editor, "footer", "start", { socials: false, image: null });
   assert.deepEqual(editor.get("design.footer.start"), { text: "Acme" });
@@ -560,13 +560,14 @@ for (const entry of cases) {
   bad({ logo: true }, /Unknown header\/footer field: logo/);
   bad({ socials: "yes" }, /socials is true or false/);
   bad({ text: 4 }, /Text is a string/);
-  bad({ dateFormat: "  " }, /date format uses tokens/);
-  bad({ date: "Autumn", dateFormat: "yyyy" }, /written YYYY-MM-DD/);
+  bad({ date: { format: "  " } }, /date format uses tokens/);
+  bad({ dateFormat: "yyyy" }, /Unknown header\/footer field: dateFormat\. Write date: \{ format \}/);
+  bad({ date: { value: "Autumn", format: "yyyy" } }, /written YYYY-MM-DD/);
   assert.equal(editor.get("design.footer.center"), undefined);
   // A fixed date that is not ISO is fine as literal text when there is no format; with a format it must be ISO.
   setHeaderFooterZone(editor, "footer", "center", { date: "Autumn 2026" });
   assert.equal(editor.get("design.footer.center.date"), "Autumn 2026");
-  assert.throws(() => setHeaderFooterZone(editor, "footer", "center", { dateFormat: "yyyy" }), (error) => /written YYYY-MM-DD/.test(error.message));
+  assert.throws(() => setHeaderFooterZone(editor, "footer", "center", { date: { value: "Autumn 2026", format: "yyyy" } }), (error) => /written YYYY-MM-DD/.test(error.message));
   setHeaderFooterZone(editor, "footer", "center", { date: null });
   // Warnings for parts with nothing to show.
   const warned = setHeaderFooterZone(editor, "header", "end", { text: "{{organization.name}}", socials: true });

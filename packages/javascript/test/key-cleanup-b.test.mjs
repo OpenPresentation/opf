@@ -91,3 +91,23 @@ test('B11: a code block\'s highlight list moves into highlight: { lines }', () =
   assert.deepEqual(document.slides[0].code.highlight, { lines: [1, [3, 4]] });
   assert.deepEqual(document.slides[1].blocks[0].code.highlight, { lines: [2] });
 });
+
+test('B5: a zone\'s dateFormat moves into date: { format } or { value, format }', () => {
+  const deck = {
+    design: { footer: { start: { date: true, dateFormat: 'MMMM d, yyyy' }, end: { text: '{{slide.number}}' } } },
+    slides: [
+      { title: 'One', design: { header: { end: { date: '2026-12-19', dateFormat: 'yyyy-MM-dd' } } } },
+      { title: 'Two', design: { footer: { center: { date: true, dateFormat: 'd MMMM yyyy' } } } },
+      { title: 'Three', design: { footer: { center: { dateFormat: 'yyyy' } } } },
+    ],
+  };
+  const { fix: fold } = safeFix(deck, '/design/footer/start/dateFormat', 'fold-into-object');
+  assert.deepEqual(fold.patch, [{ op: 'remove', path: '/design/footer/start/dateFormat' }, { op: 'replace', path: '/design/footer/start/date', value: { format: 'MMMM d, yyyy' } }]);
+  const document = fixed(deck);
+  assert.deepEqual(document.design.footer.start, { date: { format: 'MMMM d, yyyy' } });
+  assert.deepEqual(document.slides[0].design.header.end, { date: { value: '2026-12-19', format: 'yyyy-MM-dd' } });
+  assert.deepEqual(document.slides[1].design.footer.center, { date: { format: 'd MMMM yyyy' } });
+  // Without a date there is nothing to format: the fix only removes it. A date with no dateFormat stays as it is.
+  assert.equal(document.slides[2].design?.footer?.center?.dateFormat, undefined);
+  assert.equal(finding({ design: { footer: { start: { date: true } } }, slides: [{ title: 'x' }] }, '/design/footer/start/date'), undefined);
+});

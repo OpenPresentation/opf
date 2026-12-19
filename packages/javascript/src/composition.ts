@@ -63,7 +63,7 @@ export {paragraphDirection,paragraphDirectionAt,physicalAlignment,type PhysicalA
 export {isolateNumbers,numberRanges,numericText} from './number-text.js';
 import {listNumberLabel,listNumbers,sliceNumberedItems,type ListNumber,type NumberingInput,type NumberChip} from './numbering.js';
 export {NUMBERING_STYLES,NUMBERING_SUFFIXES,MAX_NUMBERING_VALUE,MAX_ROMAN_VALUE,MAX_NUMBERING_LEVELS,formatListNumber,listNumberLabel,listNumbers,resolveNumbering,numberingAtLevel,numberingStyleDraws,sliceNumberedItems,type Numbering,type NumberingInput,type NumberingStyleName,type NumberingSuffix,type ResolvedNumbering,type ListNumber} from './numbering.js';
-import {DEFAULT_FURNITURE_DATE_FORMAT,formatFurnitureDate,parseIsoDate,type FurnitureField} from './furniture-fields.js';
+import {DEFAULT_FURNITURE_DATE_FORMAT,formatFurnitureDate,furnitureDateOf,parseIsoDate,type FurnitureField} from './furniture-fields.js';
 import {substituteSlideTokens,usesSlideBuiltin} from './slide-variables.js';
 import {parseLogoName,resolveLogo,resolveOrganizationLogo,type LogoShape,type LogoVariant} from './logos.js';
 export {LOGO_SHAPES,resolveLogo} from './logos.js';
@@ -1946,7 +1946,7 @@ export function layoutFurniture(input: unknown, options: ComposeSlideOptions = {
     const slotOf=(index:number)=>furnitureRtl&&index!==1?2-index:index;
     const hasContent=(zone:'start'|'center'|'end')=>{
       const item=record(record(value)[zone]);
-      return item.image!==undefined||(typeof item.text==='string'?item.text.trim()!=='':item.text!==undefined)||item.socials===true||item.date===true||typeof item.date==='string';
+      return item.image!==undefined||(typeof item.text==='string'?item.text.trim()!=='':item.text!==undefined)||item.socials===true||furnitureDateOf(item.date)!==undefined;
     };
     const slots=(['start','center','end'] as const).map((zone,index)=>({slot:slotOf(index),occupied:hasContent(zone)})).sort((a,b)=>a.slot-b.slot);
     const first=slots.findIndex(entry=>entry.occupied);
@@ -2001,17 +2001,20 @@ export function layoutFurniture(input: unknown, options: ComposeSlideOptions = {
         const links:FurnitureSocialLink[]=Object.entries(record(organization.socials)).filter(([,value])=>typeof value==='string'&&value.trim()).map(([platform,value])=>({platform,sourcePath:`${organizationRoot}.socials.${platform}`,...resolveSocialProfile(platform,value as string,'organization')}));
         if(links.length)add('socials',links.map(link=>link.text).join('\n'),true,`${organizationRoot}.socials`,{links});else error(`${path}.socials`,'Generated social profiles need a primary organization with socials.','unresolved-content');
       }
-      if(content.dateFormat!==undefined&&typeof content.dateFormat!=='string')throw new TypeError(`Furniture setting ${path}.dateFormat requires a string.`);
-      if(content.date===true){
+      const dateSetting=furnitureDateOf(content.date);
+      if(dateSetting?.format!==undefined&&typeof dateSetting.format!=='string')throw new TypeError(`Furniture setting ${path}.date.format requires a string.`);
+      const formatPath=`${path}.date${dateSetting?.object?'.format':''}`;
+      if(dateSetting?.current){
         // A current date is a live field: the host supplies today's calendar date.
-        const format=content.dateFormat??DEFAULT_FURNITURE_DATE_FORMAT;
-        if(options.date===undefined)error(`${path}.date`,'A current date needs a host-supplied ISO date option. For fixed content use a literal date, or an ISO date with dateFormat.','unresolved-content');
-        else{const resolved=formatFurnitureDate(options.date,format,languageInEffect(options.presentation,options.slideIndex));if('error' in resolved)error(`${path}.dateFormat`,resolved.error,'unresolved-content');else add('date',resolved.text,true,undefined,{fields:[{type:'date',start:0,end:resolved.text.length,format}]});}
+        const format=(dateSetting.format as string|undefined)??DEFAULT_FURNITURE_DATE_FORMAT;
+        if(options.date===undefined)error(`${path}.date`,'A current date needs a host-supplied ISO date option. For fixed content use a literal date, or an ISO date with a date format.','unresolved-content');
+        else{const resolved=formatFurnitureDate(options.date,format,languageInEffect(options.presentation,options.slideIndex));if('error' in resolved)error(formatPath,resolved.error,'unresolved-content');else add('date',resolved.text,true,undefined,{fields:[{type:'date',start:0,end:resolved.text.length,format}]});}
       }
-      else if(typeof content.date==='string'){
-        // Without dateFormat a date string stays literal, editable source text.
-        if(content.dateFormat===undefined)add('date',content.date);
-        else{const resolved=formatFurnitureDate(content.date,content.dateFormat,languageInEffect(options.presentation,options.slideIndex));if('error' in resolved)error(`${path}.${parseIsoDate(content.date)?'dateFormat':'date'}`,resolved.error,'unresolved-content');else add('date',resolved.text,true,`${path}.date`);}
+      else if(dateSetting){
+        // Without a format a date string stays literal, editable source text.
+        const value=dateSetting.value as string;
+        if(dateSetting.format===undefined)add('date',value);
+        else{const resolved=formatFurnitureDate(value,dateSetting.format as string,languageInEffect(options.presentation,options.slideIndex));if('error' in resolved)error(parseIsoDate(value)?formatPath:`${path}.date${dateSetting.object?'.value':''}`,resolved.error,'unresolved-content');else add('date',resolved.text,true,`${path}.date${dateSetting.object?'.value':''}`);}
       }
       // Text fitted at a box width, with each source line's ink when outlines are provided.
       const fitPart=(part:PendingText,boxWidth:number)=>{

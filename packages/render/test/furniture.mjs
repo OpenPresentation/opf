@@ -47,7 +47,7 @@ assert.ok(longWordOutcomes.includes('whole')&&longWordOutcomes.includes('overflo
 assert.throws(()=>toSvg({design:{header:{start:{date:true}}},slides:[{text:'Body',composition:{overflow:'error'}}]}, 1),{code:'layout-overflow'});
 // FF-27 / FA-31: slide-number text, fixed formatted dates and host-supplied current dates.
 {
- const deck={design:{fontScheme:'roboto',header:{center:{text:'Internal Use Only'}},footer:{start:{date:'2026-04-23',dateFormat:'MMM d, yyyy'},center:{date:true,dateFormat:'MMMM d, yyyy'},end:{text:'{{slide.number}} / {{deck.slideCount}}'}}},slides:[{title:'Title',design:{header:false,footer:false}},{title:'Two',text:'Body'},{title:'Three',text:'Body'}]};
+ const deck={design:{fontScheme:'roboto',header:{center:{text:'Internal Use Only'}},footer:{start:{date:{value:'2026-04-23',format:'MMM d, yyyy'}},center:{date:{format:'MMMM d, yyyy'}},end:{text:'{{slide.number}} / {{deck.slideCount}}'}}},slides:[{title:'Title',design:{header:false,footer:false}},{title:'Two',text:'Body'},{title:'Three',text:'Body'}]};
  const before=structuredClone(deck),config={trace:true,date:'2026-09-22'},resolved=resolvePresentation(deck,config);
  assert.deepEqual(deck,before);
  assert.deepEqual(resolved.slides.map(slide=>slide.geometry.diagnostics),[[],[],[]]);

@@ -100,8 +100,9 @@
         "text": "Page {{slide.number}} of {{deck.slideCount}}"
       },
       "end": {
-        "date": true,
-        "dateFormat": "d MMMM yyyy"
+        "date": {
+          "format": "d MMMM yyyy"
+        }
       }
     }
   },
@@ -129,8 +130,10 @@
             "text": "{{slide.section}}"
           },
           "end": {
-            "date": "2026-11-12",
-            "dateFormat": "yyyy-MM-dd"
+            "date": {
+              "value": "2026-11-12",
+              "format": "yyyy-MM-dd"
+            }
           }
         }
       }
