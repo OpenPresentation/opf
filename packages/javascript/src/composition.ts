@@ -178,8 +178,12 @@ function anchorOf(value: unknown): Anchor | undefined {
 const placeOfY = (y: Anchor['y']): BlockPlace | undefined => y === 'top' ? 'start' : y === 'middle' ? 'center' : y === 'bottom' ? 'end' : y;
 /** FR-15: the room left over along the direction the blocks follow one another: after, around or before them, or between. */
 type Spread = 'start' | 'center' | 'end' | 'between';
-/** FR-15: the values of Composition.tracks (schema BlockTracks). */
-export const BLOCK_TRACKS = ['shared'] as const;
+/**
+ * FR-15: the values of Composition.tracks (schema BlockTracks). FR-14 (row alignment): `shared` lines up the child groups of a row
+ * whatever they hold; `none` turns off the shared lines a row of cards takes by default. Omitted: a row of cards that hold the same kinds
+ * of blocks in the same order shares its lines, any other row stacks each group by itself.
+ */
+export const BLOCK_TRACKS = ['shared', 'none'] as const;
 export type BlockTracks = typeof BLOCK_TRACKS[number];
 /**
  * FR-16: one inset per side, each a fraction of the container's short edge. `start` and `end` are logical: `start` is the left side in a
@@ -10568,21 +10572,66 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   };
   // Shared tracks: the stacked groups of one row of a container's cells take, for their n-th blocks, the tallest n-th block's need, so
   // every group's n-th block starts at one height; the last block takes the rest of its group.
+  // FR-14 (row alignment): a row of cards shares its lines by default (`automatic`): every block of the row is a group on a card of its
+  // own (`surface: card`, a surface of its own, a featured or emphasized cell; onCard) that stacks the same kinds of blocks in the same order, under
+  // the same icon and eyebrow, and arranges them by itself (no anchor, distribute, weights or row of its own, no person card, no pricing
+  // tier). Any other row packs each group at its top, as before. A track is measured as a stack measures its block (trackNeed), so the
+  // tracks change no type size: a row whose tracks would leave a card's last block less room than it needs at that size is not lined up.
   const sharedTracks = new WeakMap<Pending, number[]>(), trackNeeds = new WeakMap<Pending, number[]>();
-  const shareTracks = (nodes: Pending[], boxes: LayoutBox[], settings: Composition, trackPath: string): void => {
+  // The height a block of a group needs on a track: a measured block as stackedBoxes measures it (so a row whose blocks already share
+  // their heights draws as its stacks do), any other its placed need (a picture of fixed proportions at its width), else its estimate.
+  const trackNeed = (child: Pending, width: number, own: Composition): number => !child.children && measuredNode(child)
+    ? naturalHeight(child, width, hasCards && !insideTier, undefined, own)
+    : placedNeed(child, width, own, false) ?? naturalHeight(child, width, false, undefined, own);
+  // A group drawn on one card of its own, as placeNode draws it: `surface: card`, a surface of its own, a featured or emphasized cell. On
+  // the slide's cards (design.surface card) a plain group draws each of its blocks on a card of its own, so it is not a card of the row.
+  const onCard = (node: Pending): boolean => !insideBare && groupCarded(node);
+  // A group whose card is its own (placeNode: a surface of its own, the emphasis, a featured cell, `surface: card` where the slide draws no
+  // cards): its blocks sit inside the card's insets. On the slide's cards each block of a plain group is drawn on a card of its own.
+  const groupCarded = (node: Pending): boolean => !node.bare && (cardedNode(node) || (node.cardSurface === true && (!hasCards || insideBare)));
+  // The area a group's blocks are arranged in (placeNode): inside its card's insets, under its icon and eyebrow bands; and their gap.
+  const groupArea = (node: Pending, box: LayoutBox, settings: Composition): { area: LayoutBox; between: number } => {
+    const own = groupSettings(node, settings, box), inner = inset(groupCarded(node) ? cellCardPayload(box, node) : box, own);
+    const band = groupChip(node, inner.width) * (1 + ICON_CHIP_GAP) + (node.eyebrow ? groupEyebrow(node, inner.width).band : 0);
+    return { area: { ...inner, y: inner.y + band, height: Math.max(scale, inner.height - band) }, between: node.gap ?? groupGap(own, box) };
+  };
+  // The kinds of a group's blocks in order, with its icon and eyebrow: a row of cards shares its lines only when they are one.
+  const lineKinds = (node: Pending, width: number): string => [groupChip(node, width) > 0 ? 'icon' : '', node.eyebrow ? 'eyebrow' : '', ...node.children!.map(child => child.children ? 'group' : `${child.field}${child.eyebrow ? '+eyebrow' : ''}`)].join('|');
+  const sharesLines = (node: Pending, settings: Composition): boolean => {
+    if (!node.children || node.children.length < 2 || node.synthetic || node.orient || !onCard(node) || personParts.has(node.path) || tierGroups.has(node.path)) return false;
+    const own = node.composition, mode = modeFor(inheritedSettings(settings, own));
+    return mode !== 'row' && mode !== 'grid' && own?.anchor === undefined && own?.distribute === undefined && !own?.weights?.length;
+  };
+  // A block the author places (its own anchor) or sizes (size) keeps its place: its card hugs it (FR-14 review Q7), and it is not one of
+  // the row's lined-up cards; the cards beside it still are.
+  const authorPlaced = (node: Pending): boolean => node.anchor !== undefined || sizeOf(node) !== undefined;
+  const shareTracks = (nodes: Pending[], boxes: LayoutBox[], settings: Composition, trackPath: string, automatic = false): void => {
     const rowsOf = new Map<number, number[]>();
     nodes.forEach((node, index) => {
       const mode = node.children ? modeFor(inheritedSettings(settings, node.composition)) : 'row';
-      if (!node.children || node.children.length < 2 || mode === 'row' || mode === 'grid') return;
+      if (!automatic && (!node.children || node.children.length < 2 || mode === 'row' || mode === 'grid')) return;
       const key = Math.round(boxes[index]!.y);
       rowsOf.set(key, [...rowsOf.get(key) ?? [], index]);
     });
-    if (![...rowsOf.values()].some(members => members.length >= 2) && nodes.some(node => node.children)) ignoredKey('tracks-ignored', `${trackPath}.composition.tracks`, 'composition.tracks: shared has no effect here: no two stacked groups of two or more blocks sit side by side in one row. Set mode row on the container and give each group two or more blocks, or remove tracks.');
-    for (const members of rowsOf.values()) {
+    if (!automatic && ![...rowsOf.values()].some(members => members.length >= 2) && nodes.some(node => node.children)) ignoredKey('tracks-ignored', `${trackPath}.composition.tracks`, 'composition.tracks: shared has no effect here: no two stacked groups of two or more blocks sit side by side in one row. Set mode row on the container and give each group two or more blocks, or remove tracks.');
+    for (const row of rowsOf.values()) {
+      const members = automatic ? row.filter(index => !authorPlaced(nodes[index]!)) : row;
       if (members.length < 2) continue;
-      // A group drawn on a card (the slide's cards, or a surface of its own) sets its blocks inside the card's insets: each is measured there.
-      const needs = members.map(index => { const node = nodes[index]!, own = inheritedSettings(settings, node.composition), carded = !node.bare && ((hasCards && !insideTier) || cardedNode(node) || node.cardSurface === true), width = inset(carded ? cellCardPayload(boxes[index]!, node) : boxes[index]!, own).width; return node.children!.map(child => placedNeed(child, width, own, false) ?? naturalHeight(child, width, false, undefined, own)); });
+      // A group drawn on a card of its own sets its blocks inside the card's insets: each is measured there (on the slide's cards each block
+      // is measured inside its own card's insets, trackNeed).
+      const widths = members.map(index => groupArea(nodes[index]!, boxes[index]!, settings).area.width);
+      if (automatic) {
+        if (!members.every(index => sharesLines(nodes[index]!, settings))) continue;
+        const kinds = members.map((index, member) => lineKinds(nodes[index]!, widths[member]!));
+        if (kinds.some(kind => kind !== kinds[0])) continue;
+      }
+      const needs = members.map((index, member) => { const node = nodes[index]!, own = inheritedSettings(settings, node.composition); return node.children!.map(child => trackNeed(child, widths[member]!, own)); });
       const tracks = Array.from({ length: Math.max(...needs.map(list => list.length)) }, (_, k) => Math.max(...needs.map(list => list[k] ?? 0)));
+      // Shared lines never cost type size: the row is lined up only when every card keeps its last block the room it needs at this size.
+      if (automatic && members.some((index, member) => {
+        const { area, between } = groupArea(nodes[index]!, boxes[index]!, settings), above = tracks.slice(0, -1).reduce((sum, size) => sum + size, 0) + between * (tracks.length - 1);
+        return area.height - above < needs[member]!.at(-1)! - .5;
+      })) continue;
       members.forEach((index, member) => { sharedTracks.set(nodes[index]!, tracks); trackNeeds.set(nodes[index]!, needs[member]!); });
     }
   };
@@ -10765,8 +10814,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (recorded && !hasRegions) flows.push({path: containerPath, box: {...area}, composition: {...settings}, columns: rtl ? grid.columns.map(track => ({offset: area.width - track.offset - track.size, size: track.size})) : grid.columns, rows: grid.rows, gap: grid.gap, itemCount: nodes.length, slotCount: count});
     // LH-43: the cells of a grid are one set across its rows, as the blocks of a stacked column are.
     const stack: number[] = [];
-    if (settings.tracks === 'shared' && recorded) shareTracks(nodes, boxes, settings, containerPath);
-    else if (settings.tracks === 'shared') shareTracks(nodes, boxes, settings, '');
+    // FR-14 (row alignment): written `shared` lines up the row's groups, `none` none, and without the key a row of cards shares its lines.
+    const lines = settings.tracks;
+    if (lines === 'shared' || (lines === undefined && nodes.length > 1)) shareTracks(nodes, boxes, settings, recorded ? containerPath : '', lines === undefined);
     // LH-52 with LH-70 and LH-67: paragraph columns and a lead plus stack keep their own cells; LH-52 centers the scored grid or LH-71's row.
     const filled = !hasRegions && !paragraphs && !lead && count === nodes.length && fillsSplit(nodes, grid.boxes, area, settings, cols);
     // opf#1412 (A7): the blocks of a grid of two or more rows the slide asked for (`mode: "grid"`, or its own column count) sit in the
