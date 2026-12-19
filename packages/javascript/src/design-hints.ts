@@ -47,7 +47,7 @@ export const TITLE_SIZES = ['auto'] as const;
 export const TITLE_SIZE_MAX = 4000;
 
 /** A value of a title or subtitle rule as the document writes it (title-rule.ts `normalizeTitleRule` reads it). */
-export type DesignTitleRule = 'above' | 'below' | 'none' | { position: RulePosition; length?: number | 'full'; thickness?: number; color?: unknown; gap?: number };
+export type DesignTitleRule = 'above' | 'below' | 'none' | { position: RulePosition; length?: number | 'full'; width?: number; color?: unknown; gap?: number };
 
 /** The values of design.surface (OPF 0.38): every body block on a card, or on the slide. */
 export const DESIGN_SURFACES = ['card', 'none'] as const;

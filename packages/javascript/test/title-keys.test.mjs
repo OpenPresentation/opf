@@ -140,11 +140,11 @@ test('behavior change: a deck title.position "top" no longer overrides matrix, c
   assert.deepEqual([...TITLE_POSITIONS], ['top', 'start']);
 });
 
-test("the title rule: above or below, its length, thickness, color and gap; a layout record's rule keeps LH-130's guard", () => {
+test("the title rule: above or below, its length, width, color and gap; a layout record's rule keeps LH-130's guard", () => {
   const above = composeSlide({ title: 'Revenue grew in every region', blocks: [list], design: { title: { rule: 'above' } } });
   assert.equal(above.titleRule.position, 'above');
   assert.ok(above.titleRule.box.y + above.titleRule.box.height <= title(above).box.y + 0.5);
-  const below = composeSlide({ title: 'Revenue grew in every region', blocks: [list], design: { title: { rule: { position: 'below', length: 'full', thickness: 2, color: 'accent2' } } } });
+  const below = composeSlide({ title: 'Revenue grew in every region', blocks: [list], design: { title: { rule: { position: 'below', length: 'full', width: 2, color: 'accent2' } } } });
   const item = title(below);
   assert.equal(below.titleRule.position, 'below');
   assert.equal(below.titleRule.color, 'accent2');
@@ -191,7 +191,7 @@ test("the title's and subtitle's weight, capitals and letter spacing reach the c
 test('the schema: the flat keys are gone, the style objects are closed, design.titleSlide.title takes no position', () => {
   const valid = (design) => validate(deck([{ title: 'T', items: ['a'], design }])).schemaValid;
   for (const key of ['titleAlignment', 'titlePosition', 'titleSize', 'titleRule', 'displayTitle']) assert.equal(valid({ [key]: 'start' }), false, key);
-  assert.equal(valid({ title: { align: 'center', position: 'start', fontSize: 40, fontWeight: 600, color: 'accent1', letterSpacing: 0.02, caps: 'small', rule: { position: 'below', length: 80, thickness: 3, gap: 0.02 } } }), true);
+  assert.equal(valid({ title: { align: 'center', position: 'start', fontSize: 40, fontWeight: 600, color: 'accent1', letterSpacing: 0.02, caps: 'small', rule: { position: 'below', length: 80, width: 3, gap: 0.02 } } }), true);
   assert.equal(valid({ titleSlide: { title: { fontSize: 'auto', align: 'end', rule: 'none' }, subtitle: { fontSize: 28 } } }), true);
   assert.equal(valid({ titleSlide: { title: { position: 'start' } } }), false);
   assert.equal(valid({ titleSlide: { tag: { fontSize: 20 } } }), false);

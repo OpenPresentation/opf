@@ -12,7 +12,7 @@
         "rule": {
           "position": "below",
           "length": 120,
-          "thickness": 4,
+          "width": 4,
           "color": "accent2"
         }
       }

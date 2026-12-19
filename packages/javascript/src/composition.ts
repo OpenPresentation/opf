@@ -6494,7 +6494,7 @@ function addBlockRules(input: unknown, result: SlideComposition, options: Compos
     const top = Math.min(...boxes.map(box => box.y)), bottom = Math.max(...boxes.map(box => box.y + box.height));
     const [left, right] = blockLane(result, blockPath, Math.min(...boxes.map(box => box.x)), Math.max(...boxes.map(box => box.x + box.width)), top, bottom, gap);
     const others = result.items.filter(item => !under(item, blockPath)).map(item => item.frameBox ?? item.box).filter(box => Math.min(right, box.x + box.width) - Math.max(left, box.x) > 1);
-    const thickness = (spec.thickness ?? LIST_RULE_WIDTH) * scale;
+    const thickness = (spec.width ?? LIST_RULE_WIDTH) * scale;
     let center: number;
     if (spec.position === 'above') {
       const before = Math.max(-Infinity, ...others.filter(box => box.y + box.height <= top + .5).map(box => box.y + box.height));
@@ -8261,7 +8261,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     }
     // FR-18: a rule's measures in canvas pixels (TITLE_RULE_SIZE and half a gap unless the rule sets them), at its text's start edge.
     const ruleBox = (field: 'title' | 'subtitle', spec: TitleRuleSpec, at: number): LayoutBox => {
-      const width = spec.length === 'full' ? areaWidth : Math.min(areaWidth, (spec.length ?? TITLE_RULE_SIZE.width) * scale), ruleHeight = (spec.thickness ?? TITLE_RULE_SIZE.height) * scale;
+      const width = spec.length === 'full' ? areaWidth : Math.min(areaWidth, (spec.length ?? TITLE_RULE_SIZE.width) * scale), ruleHeight = (spec.width ?? TITLE_RULE_SIZE.height) * scale;
       const side = physicalAlignment(alignmentFor(field), paragraphDirection(annotationText(slide[field]), deckDirection));
       return { x: side === 'left' ? x : side === 'right' ? x + areaWidth - width : x + (areaWidth - width) / 2, y: at, width, height: ruleHeight };
     };

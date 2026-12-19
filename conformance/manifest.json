@@ -1281,7 +1281,7 @@
       "file": "core/invalid/key-design-title-rule-unknown-key.opf.json",
       "levels": ["reader"],
       "expect": { "valid": false, "errorAt": "/slides/0/design/title/rule" },
-      "description": "A title rule object takes position, length, thickness, color and gap only; its length is `length`, so a `width` (a line's thickness elsewhere) is refused, not misread.",
+      "description": "A title rule object takes position, length, width, color and gap only; its thickness is `width`, as a line's is everywhere in OPF, so a `thickness` is refused, not misread.",
       "basis": "opf.schema.json#/$defs/TitleRule/oneOf/1/additionalProperties"
     },
     {

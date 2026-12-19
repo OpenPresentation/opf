@@ -15,7 +15,7 @@ const sameBox = (shape, box, label) => {
   for (const [actual, expected] of [[frame['a:off'].x, box.x], [frame['a:off'].y, box.y], [frame['a:ext'].cx, box.width], [frame['a:ext'].cy, box.height]]) assert.ok(Math.abs(emu(actual) - expected) < .02, `${label}: ${emu(actual)} vs ${expected}`);
 };
 
-const hairline = {position: 'below', length: 'full', thickness: 1};
+const hairline = {position: 'below', length: 'full', width: 1};
 const deck = {design: {theme: 'studio', title: {rule: hairline}}, slides: [
   {layout: 'cover', title: 'Annual review', subtitle: 'What we shipped this year'},
   {title: 'Revenue grew in every region', subtitle: 'Fiscal year 2026', items: ['North up twelve percent', 'South up nine percent']},

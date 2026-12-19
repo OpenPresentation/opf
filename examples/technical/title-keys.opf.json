@@ -43,7 +43,7 @@
                 "rule": {
                   "position": "below",
                   "length": "full",
-                  "thickness": 2
+                  "width": 2
                 }
               }
             },
@@ -265,7 +265,7 @@
             "rule": {
               "position": "below",
               "length": "full",
-              "thickness": 1
+              "width": 1
             }
           }
         }
@@ -317,7 +317,7 @@
             "rule": {
               "position": "above",
               "length": 120,
-              "thickness": 3,
+              "width": 3,
               "color": "accent1",
               "gap": 0.03
             }

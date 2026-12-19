@@ -28,7 +28,7 @@ const TITLE_SLIDES = ['cover', 'cover-top', 'cover-middle', 'cover-split', 'sect
 const slideOn = (layout) => layout === 'numbers'
   ? { layout, title: 'Where we stand', metrics: [{ value: '12%', label: 'Growth' }, { value: '4', label: 'Regions' }, { value: '98%', label: 'Retention' }] }
   : { layout, title: 'Annual review' };
-const hairline = { position: 'below', length: 'full', thickness: 1 };
+const hairline = { position: 'below', length: 'full', width: 1 };
 
 describe("a layout record's title rule is a default", () => {
   test("a record's subtitle rule is guarded as its title rule is: it draws only on a heading-only slide", () => {
@@ -121,7 +121,7 @@ describe('a full title rule below and a subtitle', () => {
   });
 
   test('a bar of any set length stays between the title and the subtitle, a very long one too', () => {
-    for (const bar of ['below', { position: 'below', length: 160, thickness: 4 }, { position: 'below', length: 1000, thickness: 1 }]) {
+    for (const bar of ['below', { position: 'below', length: 160, width: 4 }, { position: 'below', length: 1000, width: 1 }]) {
       const result = rule(bar), title = item(result, 'title'), subtitle = item(result, 'subtitle');
       assert.ok(result.titleRule.box.y >= bottom(title.box) - 0.5 && bottom(result.titleRule.box) <= subtitle.box.y + 0.5, JSON.stringify(bar));
     }
@@ -141,7 +141,7 @@ describe('a full title rule below and a subtitle', () => {
   });
 
   test('the subtitle that wants the line between writes it on the subtitle', () => {
-    const result = compose({ design: { subtitle: { rule: { position: 'above', length: 'full', thickness: 1 } } }, slides: [content] });
+    const result = compose({ design: { subtitle: { rule: { position: 'above', length: 'full', width: 1 } } }, slides: [content] });
     const title = item(result, 'title'), subtitle = item(result, 'subtitle');
     assert.ok(result.subtitleRule.box.y >= bottom(title.box) - 0.5 && bottom(result.subtitleRule.box) <= subtitle.box.y + 0.5);
   });

@@ -1,8 +1,8 @@
 /**
  * FR-18 in the title keys (OPF 0.38): the rule a title or a subtitle takes, `design.title.rule`, `design.titleSlide.title.rule` and
- * `design.subtitle.rule`: 'above', 'below', 'none' or `{ position, length, thickness, color, gap }`. These read a value the schema allows
+ * `design.subtitle.rule`: 'above', 'below', 'none' or `{ position, length, width, color, gap }`. These read a value the schema allows
  * into one normalized form and reject anything else, so the design resolution and composition agree on what a value means. FR-18: a block's
- * rule (`ContentPayload.rule`, BlockRule) is 'above', 'below' or `{ position, thickness, color }`, with the title rule's bounds.
+ * rule (`ContentPayload.rule`, BlockRule) is 'above', 'below' or `{ position, width, color }`, with the title rule's bounds. OPF 0.38 (A5): a rule's thickness is `width`, as a line's is everywhere.
  */
 
 /** Where a rule stands: before the text ('above') or after it ('below'). */
@@ -13,8 +13,8 @@ export interface TitleRuleSpec {
   position: RulePosition;
   /** Reference pixels (at a 720 px short edge), or the heading area's whole width. */
   length?: number | 'full';
-  /** Reference pixels (at a 720 px short edge). */
-  thickness?: number;
+  /** The bar's thickness, in reference pixels (at a 720 px short edge). */
+  width?: number;
   /** A ColorRef; absent, the tag's color. */
   color?: unknown;
   /** A fraction of the slide's short edge between the rule and the text; absent, half the slide's gap. */
@@ -24,15 +24,15 @@ export interface TitleRuleSpec {
 /** A block's rule as composition reads it (FR-18). */
 export interface BlockRuleSpec {
   position: RulePosition;
-  /** Reference pixels (at a 720 px short edge); absent, composition's LIST_RULE_WIDTH (the hairline between list rows). */
-  thickness?: number;
+  /** The rule's thickness, in reference pixels (at a 720 px short edge); absent, composition's LIST_RULE_WIDTH (the hairline between list rows). */
+  width?: number;
   /** A ColorRef; absent, the scheme's border neutral. */
   color?: unknown;
 }
 
-/** The schema's bounds (BlockRule takes TitleRule's thickness bound). */
-export const RULE_BOUNDS = Object.freeze({ length: 1280, thickness: 20, gap: 0.2 });
-const RULE_KEYS = ['position', 'length', 'thickness', 'color', 'gap'];
+/** The schema's bounds (BlockRule takes TitleRule's width bound). */
+export const RULE_BOUNDS = Object.freeze({ length: 1280, width: 20, gap: 0.2 });
+const RULE_KEYS = ['position', 'length', 'width', 'color', 'gap'];
 
 const object = (value: unknown): Record<string, unknown> | undefined => value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
 const positionOf = (value: unknown): RulePosition | undefined => value === 'above' || value === 'below' ? value : undefined;
@@ -52,13 +52,13 @@ export function normalizeTitleRule(value: unknown): TitleRuleSpec | 'none' | und
   const at = positionOf(entry.position);
   if (!at || Object.keys(entry).some(key => !RULE_KEYS.includes(key))) return undefined;
   if (entry.length !== undefined && entry.length !== 'full' && !measure(entry.length, 0, RULE_BOUNDS.length, true)) return undefined;
-  if (entry.thickness !== undefined && !measure(entry.thickness, 0, RULE_BOUNDS.thickness, true)) return undefined;
+  if (entry.width !== undefined && !measure(entry.width, 0, RULE_BOUNDS.width, true)) return undefined;
   if (entry.color !== undefined && !colorLike(entry.color)) return undefined;
   if (entry.gap !== undefined && !measure(entry.gap, 0, RULE_BOUNDS.gap, false)) return undefined;
   return {
     position: at,
     ...(entry.length !== undefined ? { length: entry.length as number | 'full' } : {}),
-    ...(entry.thickness !== undefined ? { thickness: entry.thickness as number } : {}),
+    ...(entry.width !== undefined ? { width: entry.width as number } : {}),
     ...(entry.color !== undefined ? { color: entry.color } : {}),
     ...(entry.gap !== undefined ? { gap: entry.gap as number } : {}),
   };
@@ -67,7 +67,7 @@ export function normalizeTitleRule(value: unknown): TitleRuleSpec | 'none' | und
 /** Whether a value is a rule the schema allows ('above', 'below', 'none' or the object form). */
 export const isTitleRule = (value: unknown): boolean => normalizeTitleRule(value) !== undefined;
 
-const BLOCK_RULE_KEYS = ['position', 'thickness', 'color'];
+const BLOCK_RULE_KEYS = ['position', 'width', 'color'];
 
 /** A block rule's value, normalized; undefined for a value the schema does not allow (absent included). */
 export function normalizeBlockRule(value: unknown): BlockRuleSpec | undefined {
@@ -77,7 +77,7 @@ export function normalizeBlockRule(value: unknown): BlockRuleSpec | undefined {
   if (!entry) return undefined;
   const at = positionOf(entry.position);
   if (!at || Object.keys(entry).some(key => !BLOCK_RULE_KEYS.includes(key))) return undefined;
-  if (entry.thickness !== undefined && !measure(entry.thickness, 0, RULE_BOUNDS.thickness, true)) return undefined;
+  if (entry.width !== undefined && !measure(entry.width, 0, RULE_BOUNDS.width, true)) return undefined;
   if (entry.color !== undefined && !colorLike(entry.color)) return undefined;
-  return { position: at, ...(entry.thickness !== undefined ? { thickness: entry.thickness as number } : {}), ...(entry.color !== undefined ? { color: entry.color } : {}) };
+  return { position: at, ...(entry.width !== undefined ? { width: entry.width as number } : {}), ...(entry.color !== undefined ? { color: entry.color } : {}) };
 }
