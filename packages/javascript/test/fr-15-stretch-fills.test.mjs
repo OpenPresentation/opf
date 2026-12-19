@@ -81,3 +81,27 @@ test('validate reports a stretch that cannot fill and stays quiet where it fills
   assert.deepEqual(sign({ y: 'stretch' }), []);
   assert.deepEqual(sign({ x: 'stretch' }), ['/slides/0/blocks/0/anchor/x']);
 });
+
+// FR-15 (placement fixes): distribute and an anchor that claim the same direction. distribute wins, as before (the drawing does not
+// change), and the anchor is reported as opf/anchor-ignored: distribute is honored, so it is the anchor that has no effect.
+test('an anchor in the direction distribute places is reported (anchor-ignored); distribute still wins', () => {
+  const findings = (slide) => validate({ slides: [{ title: 'Spread', ...slide }] }).findings.filter((finding) => /-ignored$/.test(finding.ruleId)).map((finding) => `${finding.ruleId} ${finding.path}`);
+  const three = notes.map((text) => ({ text }));
+  // A column: anchor y on the composition and on a block; anchor x goes across and still places.
+  assert.deepEqual(findings({ composition: { mode: 'column', distribute: 'between', anchor: { y: 'middle' } }, blocks: three }), ['opf/anchor-ignored /slides/0/composition/anchor/y']);
+  assert.deepEqual(findings({ composition: { mode: 'column', distribute: 'between' }, blocks: [{ text: 'Mix', anchor: { y: 'bottom' } }, { text: 'Rest' }] }), ['opf/anchor-ignored /slides/0/blocks/0/anchor/y']);
+  assert.deepEqual(findings({ composition: { mode: 'column', distribute: 'between', anchor: { x: 'end' } }, blocks: [{ shape: 'ellipse', aspectRatio: 1, size: { widthPx: 120 } }, { text: 'Rest' }] }).filter((entry) => entry.startsWith('opf/anchor-ignored')), []);
+  // A single row: anchor x; a grid of one column is a column.
+  assert.deepEqual(findings({ composition: { mode: 'row', distribute: 'between', anchor: { x: 'center' } }, blocks: [{ shape: 'ellipse', aspectRatio: 1 }, { shape: 'ellipse', aspectRatio: 1 }] }), ['opf/anchor-ignored /slides/0/composition/anchor/x']);
+  assert.deepEqual(findings({ composition: { mode: 'grid', columns: 1, distribute: 'between', anchor: { y: 'top' } }, blocks: three }), ['opf/anchor-ignored /slides/0/composition/anchor/y']);
+  // An automatic arrangement is found by composition, once: three short notes compose as one row, so x is the direction distribute takes
+  // and y goes across, where it still places.
+  assert.deepEqual(findings({ composition: { distribute: 'between', anchor: { x: 'end' } }, blocks: three }), ['opf/anchor-ignored /slides/0/composition/anchor/x']);
+  assert.deepEqual(findings({ composition: { distribute: 'between', anchor: { y: 'bottom' } }, blocks: three }), []);
+  // The message says distribute wins and names both ways out.
+  const [message] = validate({ slides: [{ title: 'Spread', composition: { mode: 'column', distribute: 'between', anchor: { y: 'middle' } }, blocks: three }] }).findings.filter((finding) => finding.ruleId === 'opf/anchor-ignored').map((finding) => `${finding.message} ${finding.help ?? ''}`);
+  assert.match(message, /distribute/);
+  // distribute still wins: the anchor changes nothing.
+  const boxes = (composition) => notes.map((_, index) => item(compose({ title: 'Spread', composition, blocks: three }), `slides.0.blocks.${index}.text`).box);
+  assert.deepEqual(boxes({ mode: 'column', distribute: 'between', anchor: { y: 'middle' } }), boxes({ mode: 'column', distribute: 'between' }));
+});

@@ -35,6 +35,7 @@ import {embedAspect} from './embed.js';
 import {designChipLevels,isOpenerLayout,itemAlignment,listBulletStyle,resolveDesignHints,type DesignAlignment,type DesignSurface,type ResolvedDesignHints,type TitleStyle} from './design-hints.js';
 import {normalizeBlockRule,normalizeTitleRule,type BlockRuleSpec,type RulePosition,type TitleRuleSpec} from './title-rule.js';
 import {visualReadingOrder} from './reading-order.js';
+import { distributeWins } from './block-place-checks.js';
 import {anchorFills,anchorWritten,isLayoutTemplate,keepAnchorWritten,layoutTemplate,regionDiagram,regionListColumns,regionSequence,singleBlockRegion,titleBesideTemplate,withRegionRules,TITLE_BESIDE_SHARE,type LayoutTemplate,type LayoutRegion,type RegionAnchor,type RegionAnchorX,type RegionFlow,type RegionKind,type RegionRole} from './layout-template.js';
 import {bindRegions,rootNodes,type BoundBlock} from './bind-regions.js';
 import {cellBlocks,cellsInReadingOrder,isGridCell,type CellBlock} from './grid-cells.js';
@@ -10759,6 +10760,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       if (column) { grid.boxes = column.boxes; grid.rows = column.boxes.map(box => ({ offset: box.y - area.y, size: box.height })); spread = true; lifts = column.lifts; }
       else if (recorded && columnFlow && alongKey === 'distribute') ignoredKey('distribute-ignored', `${containerPath}.composition.distribute`, 'composition.distribute has no effect here: a block takes the room it is given (a chart, a video, a picture that covers its cell) or the blocks need more than the column, so the column keeps its automatic heights. Give the blocks room, or remove distribute.');
       else if (singleRow && alongKey !== 'anchor.y') { grid.boxes = distributedRow(nodes, grid.boxes, area, along); grid.columns = grid.boxes.map(box => ({ offset: box.x - area.x, size: box.width })); spread = true; }
+    }
+    // FR-15: a distribute and an anchor that claim the same direction: distribute wins and the anchor there is reported (anchor-ignored).
+    // validate finds it where the mode says the direction (blockPlaceFindings); here in an automatic arrangement that is a column or a row.
+    const distributedAxis = recorded && settings.distribute !== undefined && !hasRegions && (settings.mode === undefined || settings.mode === 'auto') ? columnFlow ? 'y' as const : singleRow ? 'x' as const : undefined : undefined;
+    if (distributedAxis) {
+      if (settings.anchor?.[distributedAxis] !== undefined) ignoredKey('anchor-ignored', `${containerPath}.composition.anchor.${distributedAxis}`, distributeWins(`composition.anchor.${distributedAxis}`, distributedAxis));
+      for (const node of nodes) if (node.anchor?.[distributedAxis] !== undefined && node.anchor[distributedAxis] !== 'stretch') ignoredKey('anchor-ignored', `${blockPathOf(node)}.anchor.${distributedAxis}`, distributeWins(`anchor.${distributedAxis}`, distributedAxis, true));
     }
     // FR-15: a grid of several rows and columns with an explicit anchor.y moves its rows together toward it (packedRows); without one, or
     // when a block takes the room it is given, the grid keeps its rows.
