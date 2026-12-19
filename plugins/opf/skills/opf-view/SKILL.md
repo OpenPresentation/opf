@@ -1,5 +1,5 @@
 ---
-name: opf-show
+name: opf-view
 description: Show a slide deck in the OPF viewer when the user asks to see, preview, open, present, edit or export a deck, slides or a presentation (PowerPoint, PDF, PNG), or says yes when you offer to show one.
 license: MIT
 ---
@@ -12,7 +12,7 @@ Calling `show_deck` or `open_editor` sends the deck to the connector, so open th
 
 ## Show a deck
 
-1. Write the deck as OPF JSON. Use `opf-author` for content, `opf-layout` for arrangement and `opf-presets` for themes and layouts.
+1. Write the deck as OPF JSON. Use `opf-create` for content, `opf-layout` for arrangement and `opf-catalog` for themes and layouts.
 2. Call `validate_deck` with the deck as `document`. Fix every error, then the warnings you can fix without changing what the user asked for. Repeat until it reports no errors.
 3. When the user has asked to see the deck, call `show_deck` with the deck as `document`. Keep the deck's `name` the same across versions, so a later call for the same deck replaces this viewer instead of opening a second one. Pass `view: "source"` or `view: "both"` only when the user asks to see the JSON.
 4. Reply in one or two lines: what the deck covers and that the user can edit it in the viewer or export it from the Export menu. Do not paste the deck JSON into the reply unless the user asks for it.

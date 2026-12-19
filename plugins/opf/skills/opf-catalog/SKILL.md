@@ -1,5 +1,5 @@
 ---
-name: opf-presets
+name: opf-catalog
 description: "Choose and apply OPF themes, layouts, color and font schemes, icons, shapes, narrative and audience presets, or example decks from the default catalog. Use to make a deck look different, find a layout or icon, or apply catalog IDs, inline overrides, design inheritance and font choices."
 license: MIT
 ---
