@@ -47,7 +47,7 @@ const workflows = readdirSync(workflowDir).filter((name) => name.endsWith('.yml'
 // MR-34: the per-repository, merge-queue and cross-repository workflows are gone. A new workflow is a deliberate addition to
 // this list (and to the plan, docs/programs/monorepo/README.md, section 2).
 test('the workflows and actions are the monorepo set; the retired coordination machinery stays deleted', () => {
-  assert.deepEqual(workflows, ['bump-sites.yml', 'ci.yml', 'full-ci.yml', 'golden.yml', 'nightly.yml', 'npm-publish.yml', 'release.yml', 'slow-checks.yml', 'tracker-refresh.yml']);
+  assert.deepEqual(workflows, ['bump-sites.yml', 'ci.yml', 'full-ci.yml', 'golden.yml', 'nightly.yml', 'npm-publish.yml', 'release.yml', 'slow-checks.yml', 'sync-plugin.yml', 'tracker-refresh.yml']);
   // MR-60: the old repositories are archived, so the ecosystem-refs shim and the lock it read are gone too.
   assert.deepEqual(readdirSync(path.join(root, '.github/actions')).sort(), ['setup-workspace']);
   for (const file of ['ecosystem.lock.json', 'scripts/ecosystem-lock.mjs']) assert.equal(existsSync(path.join(root, file)), false, file);

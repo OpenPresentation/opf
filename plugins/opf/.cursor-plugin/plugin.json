@@ -8,5 +8,5 @@
   "repository": "https://github.com/OpenPresentation/opf",
   "license": "MIT",
   "keywords": ["presentations", "slides", "pptx", "powerpoint", "opf", "decks"],
-  "logo": "assets/logo-square.png"
+  "logo": ".cursor-plugin/logo.png"
 }

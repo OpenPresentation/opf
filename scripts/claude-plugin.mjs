@@ -47,6 +47,16 @@ export function listFiles(dir, base = dir, out = []) {
   return out;
 }
 
+/**
+ * The files of a source skill that go into the plugin: all but its `scripts/` folder. Claude's directory takes scripts and other
+ * programs only from Verified organizations, so the plugin carries a skill's instructions, references and assets, and a skill that
+ * has a helper script says where to get it (skills/opf-inspect).
+ */
+export const PLUGIN_EXCLUDED = /^scripts\//u;
+export function skillFiles(dir) {
+  return listFiles(dir).filter(({ rel }) => !PLUGIN_EXCLUDED.test(rel));
+}
+
 /** The names of the source skills: the folders of skills/ that hold a SKILL.md. */
 export function sourceSkills(root) {
   return readdirSync(path.join(root, 'skills'), { withFileTypes: true })
@@ -100,7 +110,7 @@ export function sync(root = REPOSITORY_ROOT) {
     const from = path.join(root, 'skills', name);
     const to = path.join(target, name);
     rmSync(to, { recursive: true, force: true });
-    for (const { rel, link } of listFiles(from)) {
+    for (const { rel, link } of skillFiles(from)) {
       if (link) throw new Error(`skills/${name}/${rel} is a link; the plugin needs real files`);
       mkdirSync(path.dirname(path.join(to, rel)), { recursive: true });
       writeFileSync(path.join(to, rel), readFileSync(path.join(from, rel)));
@@ -137,7 +147,7 @@ export function check(root = REPOSITORY_ROOT) {
       problems.push(`${PLUGIN_DIR}/skills/${name} is missing: run node scripts/claude-plugin.mjs sync`);
       continue;
     }
-    const source = listFiles(path.join(root, 'skills', name));
+    const source = skillFiles(path.join(root, 'skills', name));
     const copy = listFiles(path.join(skillsDir, name));
     const sourceSet = new Set(source.map((file) => file.rel));
     const copySet = new Set(copy.map((file) => file.rel));
