@@ -85,7 +85,7 @@ function deck(c, colorScheme, named = c) {
 		},
 		{ covers: ["OpenerTitleStyle.color"], slide: { layout: "cover", title: "Opener", subtitle: "Styled opener", design: { opener: { title: { color: c } } } } },
 		{
-			covers: ["Chart.colors", "ChartErrorBars.color", "ChartBand.color", "ReferenceLineStroke.color"],
+			covers: ["Chart.colors", "ChartBand.color", "ReferenceLineStroke.color"],
 			slide: {
 				title: "Chart",
 				chart: {
@@ -93,7 +93,7 @@ function deck(c, colorScheme, named = c) {
 					data: { columns: ["Quarter", "Sales", "Spread"], rows: [["Q1", 3, 0.5], ["Q2", 4, 0.4]] },
 					mapping: { category: "Quarter", series: ["Sales"] },
 					colors: [c],
-					errorBars: [{ plus: { column: "Spread" }, color: c }],
+					errorBars: [{ plus: { column: "Spread" }, stroke: { color: c } }],
 					bands: [{ to: 2, color: named }, { to: 5 }],
 					referenceLines: [{ value: 3.5, stroke: { color: c } }],
 				},
