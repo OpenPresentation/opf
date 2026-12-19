@@ -26,6 +26,10 @@ export interface FontResolution {
   /** Measured width difference of the declared replacement against the real font. */
   measured?:FontReplacementMeasurement;
   licenseClass?:FontPolicyEntry['licenseClass']; availability?:FontPolicyEntry['availability'];
+  /** FR-13: an author's weight that the family has only as a face of its own name (Arial at 900 is "Arial Black"): that face's name. */
+  weightFace?:string;
+  /** FR-13: set when that face is not loaded and the font policy's stand-in for it is drawn instead (Arial Black: "Montserrat" at 900). */
+  standIn?:string;
 }
 export interface FontRegistryOptions {
   aliases?: Record<string,string>; fallbackFamily?: string; strictGlyphs?: boolean;

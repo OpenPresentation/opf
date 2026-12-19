@@ -26,6 +26,7 @@ import {
 } from "@openpresentation/opf";
 import { adjustedFontSize, baselineShift, createScriptFonts } from "./script-fonts.js";
 import { isSymbolEncodedFamily } from "./symbol-fonts.js";
+import { hasPolicyWeightFaces } from "./weight-faces.js";
 import { fontPolicyFor } from "@openpresentation/opf/font-policy";
 import { disabledFeaturesStyle, FONT_COMPATIBILITY } from "./font-compatibility.js";
 import { isDatasetChart, isDatasetTable, renderCatalogChart } from "./charts.js";
@@ -488,6 +489,17 @@ function reportWeightSubstitutions(context, geometry, textMeasurement) {
     if (context.weightDiagnostics.has(key)) continue;
     let resolution;
     try { resolution = textMeasurement.resolveFont({ ...style, fontFamily: family, fontWeight: weight }); } catch { continue; }
+    // FR-13 (Q8, option C): a weight drawn with the stand-in of its named face (Arial 900: Arial Black, drawn as Montserrat Black) is
+    // reported with the stand-in's name; the named face itself, where it is loaded, is what PowerPoint draws and is not reported.
+    if (resolution?.standIn && resolution.weightFace) {
+      context.weightDiagnostics.add(key);
+      context.options.onDiagnostic?.({
+        code: "font-weight-substituted", ...(style.path ? { path: style.path } : {}), fontFamily: family, weight, drawnWeight: resolution.resolvedWeight,
+        weightFace: resolution.weightFace, standIn: resolution.standIn,
+        message: `'${family}' at weight ${weight} is the face '${resolution.weightFace}', which the PPTX names and PowerPoint draws. It is not loaded, so the preview draws its stand-in '${resolution.standIn}' at weight ${resolution.resolvedWeight}: about as wide, so lines break as in PowerPoint, but another design. Load '${resolution.weightFace}' (a system font) to preview it exactly.`
+      });
+      continue;
+    }
     if (!Number.isFinite(resolution?.resolvedWeight) || resolution.resolvedWeight === weight) continue;
     context.weightDiagnostics.add(key);
     context.options.onDiagnostic?.({
@@ -673,7 +685,9 @@ function bindSlide(presentation, index, context) {
   // replacement's nearest face as a registry holding every face does, and a run at the role's own weight still draws the alternate.
   // The rule is core's resolveDrawnFontFamilies, which validate and paginate compose with too (WI-1, P24); the renderer decides
   // the exceptions from the font policy and symbol tables it already holds.
-  design.fonts = resolveDrawnFontFamilies(design.fonts, textMeasurement, (named, resolved) => isSymbolEncodedFamily(named) || fontPolicyFor(named)?.replacement?.weight !== undefined && resolved.toLowerCase() !== named.toLowerCase() || resolvedToAlternate(named, resolved));
+  // FR-13 (Q8, option C): so does a family the font policy names weight faces of (Arial: Arial Black), so a run at an author's weight
+  // (Arial at 900) resolves Arial again and finds Arial Black or its stand-in (font-registry.js pickFace); its other runs draw as before.
+  design.fonts = resolveDrawnFontFamilies(design.fonts, textMeasurement, (named, resolved) => isSymbolEncodedFamily(named) || (fontPolicyFor(named)?.replacement?.weight !== undefined || hasPolicyWeightFaces(named)) && resolved.toLowerCase() !== named.toLowerCase() || resolvedToAlternate(named, resolved));
   const geometry = composeSlide(slide, { ...slideContext.options, fontFamilies: design.fonts, textRasterPadding:context.options.textRasterPadding, textMeasurement, ...(typeof context.options.pictureLuminance === "function" ? { pictureLuminance: context.options.pictureLuminance } : {}) });
   reportWeightSubstitutions(context, geometry, textMeasurement);
   return {
