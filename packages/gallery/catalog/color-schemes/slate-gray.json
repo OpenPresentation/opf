@@ -17,7 +17,7 @@
   "good": "#2E7D4F",
   "bad": "#B3261E",
   "neutral": "accent4",
-  "highlight": "accent1",
+  "highlight": "primary",
   "summary": "Slate grays and soft near-black text for understated executive communication.",
   "description": "The catalog's neutral scheme: slate grays with a trace of blue, one warm gray for relief, soft near-black text and a deep slate ground. Use it when the content should feel calm, mature, and analytical, or when color should come only from pictures.",
   "tags": [
