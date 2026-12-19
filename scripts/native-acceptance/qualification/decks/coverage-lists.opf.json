@@ -465,6 +465,31 @@
         "Anchor in the north bay by noon",
         "Return before the wind turns"
       ]
+    },
+    {
+      "id": "list-icon-color",
+      "icon": {
+        "name": "lucide:compass",
+        "color": "accent2",
+        "size": 48
+      },
+      "title": "Icon color set on the deck default and on a mark",
+      "design": {
+        "icon": {
+          "color": "accent1",
+          "size": 40
+        }
+      },
+      "items": [
+        {
+          "text": "Renewals are up in every region",
+          "icon": "lucide:users"
+        },
+        {
+          "text": "Two accounts need a call this week",
+          "icon": "lucide:clock"
+        }
+      ]
     }
   ]
 }

@@ -2189,6 +2189,48 @@
           }
         }
       ]
+    },
+    {
+      "id": "data-labels-highlighted",
+      "title": "Labels on the highlighted marks only",
+      "chart": {
+        "type": "scatter",
+        "data": {
+          "columns": [
+            "Idea",
+            "Effort",
+            "Impact"
+          ],
+          "rows": [
+            [
+              "Search",
+              2,
+              8
+            ],
+            [
+              "Export",
+              5,
+              6
+            ],
+            [
+              "Alerts",
+              1,
+              4
+            ],
+            [
+              "Sharing",
+              7,
+              9
+            ]
+          ]
+        },
+        "highlight": {
+          "categories": [
+            "Sharing"
+          ]
+        },
+        "dataLabels": "highlighted"
+      }
     }
   ]
 }

@@ -222,6 +222,34 @@
           }
         }
       }
+    },
+    {
+      "id": "furniture-text-style",
+      "title": "Header and footer text styled apart from the slide",
+      "text": "The footer is set in a larger, bold, tracked small-capitals style, and the header in a light weight and its own color.",
+      "design": {
+        "header": {
+          "start": {
+            "text": "Harbor Works"
+          },
+          "fontSize": 13,
+          "fontWeight": 300,
+          "color": "accent2"
+        },
+        "footer": {
+          "start": {
+            "text": "Harbor Works quarterly review"
+          },
+          "end": {
+            "text": "Page {{slide.number}}"
+          },
+          "fontSize": 14,
+          "fontWeight": 700,
+          "color": "accent1",
+          "letterSpacing": 0.08,
+          "caps": "small"
+        }
+      }
     }
   ]
 }
