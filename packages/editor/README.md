@@ -1197,7 +1197,7 @@ Arrange mode also shows numbered block handles. Drag to reorder siblings, use ar
 
 Agents can import `prepareBlockMove` and `listBlockContainers` from `@openpresentation/opf-editor/layout`. The prepared result includes a full candidate document, guarded atomic patches, the new block path, and a changed flag. Destination indexes refer to the pre-removal document. Use `canvas.openBlockMenu(path)` for the corresponding browser controls.
 
-The block menu's "Rule" select (OPF 0.38, FR-18) writes the block's `rule`: "No rule", "Rule above" or "Rule below", a hairline in the gap before or after the block. A rule in the object form (`{ position, thickness, color }`) shows its position; choosing a word replaces it. Moves, duplicates, replacement (`prepareBlockReplace` keeps the old block's `rule` when the new block sets none) and conversion keep it.
+The block menu's "Rule" select (OPF 0.38, FR-18) writes the block's `rule`: "No rule", "Rule above" or "Rule below", a hairline in the gap before or after the block. A rule in the object form (`{ position, width, color }`) shows its position; choosing a word replaces it. Moves, duplicates, replacement (`prepareBlockReplace` keeps the old block's `rule` when the new block sets none) and conversion keep it.
 
 ## Styled and merged table cells
 

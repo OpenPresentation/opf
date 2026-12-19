@@ -324,7 +324,7 @@ function isImplicitBlocksComposition(
   return inferred.length > 1;
 }
 
-const TEXT_OPTION_FIELDS = ["fontWeight", "letterSpacing", "caps", "lineSpacing", "paragraphSpacing"] as const;
+const TEXT_OPTION_FIELDS = ["fontWeight", "letterSpacing", "caps", "lineHeight", "paragraphSpacing"] as const;
 
 function validateContentPayload(
   value: Record<string, unknown>,
@@ -347,11 +347,11 @@ function validateContentPayload(
     for (const field of shapeOptionFields) if (hasOwn(value, field) && !(field === "hidden" && options.slideRoot)) issues.push(semanticIssue(pathFor(path, field), `${field} is only valid on a shape block; ${reason}`, { code: "shape-option-unsupported-payload", field, ...params }));
   };
   // FR-13: the typography options belong to a payload with text: fontWeight, letterSpacing and caps to its text, a list or a shape's text;
-  // lineSpacing and paragraphSpacing to its text only (a list keeps its own spacing).
+  // lineHeight and paragraphSpacing to its text only (a list keeps its own spacing).
   const withText = hasOwn(value, "text"), withList = hasOwn(value, "items") || hasOwn(value, "bullets");
   for (const field of TEXT_OPTION_FIELDS) {
     if (!hasOwn(value, field)) continue;
-    const spacing = field === "lineSpacing" || field === "paragraphSpacing";
+    const spacing = field === "lineHeight" || field === "paragraphSpacing";
     if (spacing ? withText : withText || withList) continue;
     const type = hasBlocks || explicitType === "group" ? "group" : isContentKind(explicitType) ? explicitType : inferredKinds(value)[0];
     issues.push(semanticIssue(pathFor(path, field), `${field} is only valid on ${spacing ? "a block with text" : "a block with text or a list"}; ${type ? `this payload is '${type}'` : "this payload has no text"}`, { code: "text-option-unsupported-payload", field, ...(type ? { type } : {}) }));
@@ -450,8 +450,9 @@ function validateContentPayload(
   if (hasOwn(value, "caption") && !captionableKinds.has(resolvedKind)) issues.push(captionIssue(`this payload is '${resolvedKind}'`, { type: resolvedKind }));
   if (resolvedKind !== "image") imageOptionIssues(`this payload is '${resolvedKind}'`, { type: resolvedKind }, resolvedKind === "shape" ? shapeImageFields : undefined);
   if (resolvedKind !== "shape") shapeOptionIssues(`this payload is '${resolvedKind}'`, { type: resolvedKind });
-  // FR-12: `chip` styles the icon chips of a list, a metric or a group (a group's blocks are checked above); nothing else draws one.
-  if (hasOwn(value, "chip") && !options.slideRoot && !hasOwn(value, "items") && !hasOwn(value, "bullets") && !hasOwn(value, "metric")) issues.push(semanticIssue(pathFor(path, "chip"), `chip is only valid on a list, a metric or a group; this payload is '${resolvedKind}'`, { code: "chip-unsupported-payload", field: "chip", type: resolvedKind }));
+  // FR-12, OPF 0.38: an `icon` with no name sets the look of the icons of a list, a metric or a group (a group's blocks are checked above);
+  // nothing else draws one.
+  if (isRecord(value.icon) && value.icon.name === undefined && !options.slideRoot && !hasOwn(value, "items") && !hasOwn(value, "bullets") && !hasOwn(value, "metric")) issues.push(semanticIssue(pathFor(path, "icon"), `an icon with no name (the look of the icons inside) is only valid on a list, a metric or a group; this payload is '${resolvedKind}'`, { code: "chip-unsupported-payload", field: "icon", type: resolvedKind }));
   // SH-02: adjust names and ranges of the preset (an image's mask too), and a link on a hidden shape.
   if (resolvedKind === "shape" || resolvedKind === "image")
     for (const issue of shapeIssues(value, (...keys) => keys.reduce((at, key) => pathFor(at, key), path))) issues.push(semanticIssue(issue.path, issue.message, { code: issue.code, ...issue.params }));

@@ -55,7 +55,7 @@ const textAt = (svg, path) => [...svg.matchAll(/<(text)\b([^>]*)>/g)].filter(([,
 
 // Line and paragraph spacing: the lines of a spaced text keep core's positions.
 {
-  const svg = render({design: {fontScheme: 'aptos', background: white}, slides: [{title: 'T', blocks: [{text: 'First paragraph.\nSecond paragraph.', lineSpacing: 1.5, paragraphSpacing: 1}]}]});
+  const svg = render({design: {fontScheme: 'aptos', background: white}, slides: [{title: 'T', blocks: [{text: 'First paragraph.\nSecond paragraph.', lineHeight: 1.5, paragraphSpacing: 1}]}]});
   const group = svg.match(/<g[^>]*data-opf-path="slides\.0\.blocks\.0\.text"[^>]*data-opf-rich-lines="([^"]*)"/);
   assert.ok(group, 'a spaced text draws as runs with traced lines');
   const lines = JSON.parse(group[1].replaceAll('&quot;', '"'));

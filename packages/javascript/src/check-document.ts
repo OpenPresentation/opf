@@ -611,8 +611,8 @@ function semanticHelp(issue: ValidationIssue): string {
 	if (params.code === 'shape-option-unsupported-payload' && field === 'alt' && params.type === 'image') return 'A picture\'s alt text goes inside its image object: { "image": { "src": "...", "alt": "..." } }.';
 	if (params.code === 'shape-option-unsupported-payload' && field) return `Remove ${quoted}, or draw this as a shape: a shape block ({ "shape": ... } with no "image") or an overlay shape in the slide's "shapes".`;
 	if (params.code === 'number-format-invalid') return "Write a pattern with a numeric part, such as \"0%\", \"0.0\", \"#,##0\" or \"$#,##0.00\", optionally followed by a negative and a zero section after \";\" (\"+0%;-0%\", \"0;(0);0\"; at most three, each with a numeric part). A negative section prints no minus of its own. There is no text section, color or condition. Text in quotes is printed as it is (\"0\\\"m\\\"\" in JSON prints 12m); to print a quote mark itself, put a backslash before it (\"0.0\\\\\\\"\" in JSON prints 12.0\"). opf fix escapes a quote that is not closed.";
-	if (params.code === 'text-option-unsupported-payload' && field) return `Remove ${quoted}, or put it on a block with ${field === 'lineSpacing' || field === 'paragraphSpacing' ? 'text ({ "text": ... })' : 'text or a list ({ "text": ... }, { "items": [...] })'}, or on a run of that text.`;
-	if (params.code === 'chip-unsupported-payload') return 'Remove "chip", or put it on the list, metric or group whose icons it styles; a shape\'s icon has no chip (its color is "iconColor").';
+	if (params.code === 'text-option-unsupported-payload' && field) return `Remove ${quoted}, or put it on a block with ${field === 'lineHeight' || field === 'paragraphSpacing' ? 'text ({ "text": ... })' : 'text or a list ({ "text": ... }, { "items": [...] })'}, or on a run of that text.`;
+	if (params.code === 'chip-unsupported-payload') return 'Name the icon, or put its look on the list, metric or group whose icons it styles; a shape\'s icon has no chip (its color is "icon.color").';
 	if (params.code === 'align-unsupported-payload') return 'Remove "align", or put it on a text, quote, metric, shape or group block. A list and bullets keep their bullets at the start edge: to center a short list of lines, write them as one-line text blocks in a group with "align" (one text block of several lines draws its first line as a lead line).';
 	if (params.code === 'run-align-ignored' && params.container === 'table cell') return 'Align a table cell with style.align on the cell (or on its column); a run\'s align does not apply in a table.';
 	if (params.code === 'run-align-ignored') return 'Remove the run\'s "align", or move the text into the text of a text block, a shape block or an overlay shape; a quote takes "align" on the quote block itself.';
@@ -737,7 +737,8 @@ function collapseAuthoringShapes(document: unknown, findings: Finding[]): void {
 	// The raw copy is a missing kind key at the block ('image', 'shape' or 'path', a captionable payload, FR-12's list, metric or group of a
 	// `chip`, or a block that takes 'align'), or the `not` of "a shape with
 	// no image". After the union errors are reduced nothing in a finding names the definition it came from, so the wording is the test.
-	const optionDefinition = (entry: Finding): boolean => (entry.validation?.keyword === 'required' && /^must have required property '(?:image|shape|path|chart|table|video|embed|diagram|items|bullets|text|metric|quote|blocks)'/.test(entry.message)) || (entry.validation?.keyword === 'not' && entry.message === 'must NOT be valid') || ((entry.validation?.keyword === 'anyOf' || entry.validation?.keyword === 'oneOf') && /must match a schema in anyOf|must match exactly one schema/.test(entry.message));
+	// OPF 0.38: an `icon` with no name on another block fails the `then` of its `if` (IconChipBlockOption), so the `if` half goes too.
+	const optionDefinition = (entry: Finding): boolean => entry.validation?.keyword === 'if' || (entry.validation?.keyword === 'required' && /^must have required property '(?:image|shape|path|chart|table|video|embed|diagram|items|bullets|text|metric|quote|blocks)'/.test(entry.message)) || (entry.validation?.keyword === 'not' && entry.message === 'must NOT be valid') || ((entry.validation?.keyword === 'anyOf' || entry.validation?.keyword === 'oneOf') && /must match a schema in anyOf|must match exactly one schema/.test(entry.message));
 	for (let index = findings.length - 1; index >= 0; index--) {
 		const entry = findings[index];
 		if (!schema(entry) || !optionDefinition(entry)) continue;
@@ -1236,15 +1237,15 @@ export function referenceFindings(document: unknown, engine: SchemaCheckResult, 
 			}),
 		);
 	}
-	// FR-12: a list's, metric block's or group's chip with no icon under it styles nothing.
+	// FR-12: a list's, metric block's or group's nameless icon (a look) with no icon under it styles nothing.
 	for (const path of unusedChips(document))
 		findings.push(
 			finding('opf/chip-unused', {
 				path: pointerPath(path.split('.')),
-				message: 'This chip styles no icon: nothing under it has an icon.',
-				help: 'Add an icon to the entries, the metric or the group the chip should style, or remove the chip.',
-				definition: `${schemas.presentation.$id}#/$defs/IconChip`,
-				lookup: ['opf', 'schema', 'presentation', '/$defs/IconChip'],
+				message: 'This icon look styles no icon: nothing under it has an icon.',
+				help: 'Add an icon to the entries, the metric or the group the look should style, or remove it.',
+				definition: `${schemas.presentation.$id}#/$defs/Icon`,
+				lookup: ['opf', 'schema', 'presentation', '/$defs/Icon'],
 			}),
 		);
 	return findings;
@@ -1380,7 +1381,7 @@ function lastLayoutAutoSite(document: unknown, group: string, options: CatalogOp
 }
 
 /** FR-13: the keys of an overlay shape that set its text; without `text` they do nothing. */
-const OVERLAY_TEXT_KEYS = ['anchor', 'padding', 'textDirection', 'fontWeight', 'letterSpacing', 'caps', 'lineSpacing', 'paragraphSpacing'] as const;
+const OVERLAY_TEXT_KEYS = ['anchor', 'padding', 'textDirection', 'fontWeight', 'letterSpacing', 'caps', 'lineHeight', 'paragraphSpacing'] as const;
 /** FR-13: the characters of a text value (a string, runs, list entries with their descriptions), for the script test of letterSpacing. */
 function plainText(value: unknown, depth = 0): string {
 	if (typeof value === 'string') return value;

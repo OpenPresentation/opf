@@ -13,7 +13,7 @@ const parser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', 
 const deck = {design: {background: 'light1', title: {rule: {position: 'below', length: 64, color: 'accent2'}}}, slides: [
   {title: 'Three notes from the field', blocks: [
     {text: 'First note: the crews finished the north span a week early.', rule: 'below'},
-    {text: 'Second note: the south ramp waits on one permit.', rule: {position: 'below', color: 'accent1', thickness: 2}},
+    {text: 'Second note: the south ramp waits on one permit.', rule: {position: 'below', color: 'accent1', width: 2}},
     {text: 'Third note: the lighting arrives next week.'},
   ]},
   {title: 'Two groups', design: {title: {rule: 'none'}}, blocks: [
@@ -51,7 +51,7 @@ assert.equal(accentLine['p:spPr']['a:ln']['a:solidFill']['a:schemeClr']?.val, 'a
 assert.deepEqual(geometry[1].blockRules.map(rule => [rule.path, rule.position]), [['slides.1.blocks.0', 'above']], 'the group\'s rule spans the group');
 
 // With measured fonts (Aptos, the default this was measured on before DD-07b) a wrapped paragraph takes its reading measure, narrower than its column; the exported line still spans the column.
-const wrapped = {design: {fontScheme: APTOS_FONT_SCHEME}, slides: [{title: 'Notes from the Tuesday site walk', composition: {mode: 'column'}, design: {title: {rule: {position: 'below', length: 64, thickness: 4}}}, blocks: [
+const wrapped = {design: {fontScheme: APTOS_FONT_SCHEME}, slides: [{title: 'Notes from the Tuesday site walk', composition: {mode: 'column'}, design: {title: {rule: {position: 'below', length: 64, width: 4}}}, blocks: [
   {text: 'The north span closed a week ahead of plan; the crane leaves on Friday.', rule: 'below'},
   {text: 'The south ramp waits on one drainage permit, expected by the 14th.', rule: 'below'},
   {text: 'Lighting fixtures arrive next week and go in before the deck is sealed.'},
@@ -82,7 +82,7 @@ for (const provenance of [false, 'references-only']) {
 // both blocks' keys from the content record.
 const pairDeck = {design: {background: 'light1'}, slides: [
   {title: 'Same look', composition: {mode: 'column'}, blocks: [{text: 'First note.', rule: 'below'}, {text: 'Second note.', rule: 'above'}]},
-  {title: 'Two looks', composition: {mode: 'column'}, blocks: [{text: 'First note.', rule: {position: 'below', thickness: 4, color: 'accent1'}}, {text: 'Second note.', rule: {position: 'above', color: 'accent2'}}]},
+  {title: 'Two looks', composition: {mode: 'column'}, blocks: [{text: 'First note.', rule: {position: 'below', width: 4, color: 'accent1'}}, {text: 'Second note.', rule: {position: 'above', color: 'accent2'}}]},
   {title: 'Wide gap', composition: {mode: 'column', distribute: 'between'}, blocks: [{text: 'First note.', rule: 'below'}, {text: 'Second note.', rule: 'above'}]},
 ]};
 const pairBytes = await toPptx(pairDeck), pairZip = unzipSync(pairBytes);

@@ -1,4 +1,4 @@
-// FR-18 (OPF 0.38): rules between blocks. A block or group takes rule 'above' | 'below' | { position, thickness, color }: a hairline in
+// FR-18 (OPF 0.38): rules between blocks. A block or group takes rule 'above' | 'below' | { position, width, color }: a hairline in
 // the gap beside it, as wide as its cell, that moves no block. A block rule on a block that is not drawn is reported (opf/rule-not-drawn).
 // Markdown and YAML keep the key. The title rule (design.title.rule) is the title keys' (title-keys.test.mjs).
 import { gallery } from '@openpresentation/gallery';
@@ -23,22 +23,22 @@ const notes = [
 ];
 
 describe('the values', () => {
-  test('normalizeBlockRule reads above, below and { position, thickness, color }; none is not a block rule', () => {
+  test('normalizeBlockRule reads above, below and { position, width, color }; none is not a block rule', () => {
     assert.deepEqual(normalizeBlockRule('above'), { position: 'above' });
-    assert.deepEqual(normalizeBlockRule({ position: 'below', thickness: 2, color: 'accent1' }), { position: 'below', thickness: 2, color: 'accent1' });
-    for (const value of ['none', true, { position: 'below', length: 10 }, { position: 'below', gap: 0.01 }, { position: 'below', thickness: 21 }, { position: 'below', thickness: 0 }, { position: 'below', color: '' }, { color: 'accent1' }]) assert.equal(normalizeBlockRule(value), undefined, JSON.stringify(value));
-    // The bound is the title rule's (RULE_BOUNDS: thickness above 0, at most 20 reference pixels).
-    assert.deepEqual(normalizeBlockRule({ position: 'above', thickness: RULE_BOUNDS.thickness }), { position: 'above', thickness: 20 });
+    assert.deepEqual(normalizeBlockRule({ position: 'below', width: 2, color: 'accent1' }), { position: 'below', width: 2, color: 'accent1' });
+    for (const value of ['none', true, { position: 'below', length: 10 }, { position: 'below', gap: 0.01 }, { position: 'below', width: 21 }, { position: 'below', width: 0 }, { position: 'below', color: '' }, { color: 'accent1' }]) assert.equal(normalizeBlockRule(value), undefined, JSON.stringify(value));
+    // The bound is the title rule's (RULE_BOUNDS: width above 0, at most 20 reference pixels).
+    assert.deepEqual(normalizeBlockRule({ position: 'above', width: RULE_BOUNDS.width }), { position: 'above', width: 20 });
   });
 
   test('the schema takes a block rule on a block or group, beside design.title.rule', () => {
     const valid = (deck) => validate(deck, { catalogs }).findings.filter((finding) => finding.severity === 'error');
-    assert.deepEqual(valid({ design: { title: { rule: { position: 'below', length: 64, color: 'accent2' } } }, slides: [{ title: 'T', design: { title: { rule: 'none' } }, blocks: [{ text: 'A', rule: 'below' }, { blocks: [{ text: 'B' }], rule: { position: 'above', thickness: 2 } }] }] }), []);
+    assert.deepEqual(valid({ design: { title: { rule: { position: 'below', length: 64, color: 'accent2' } } }, slides: [{ title: 'T', design: { title: { rule: 'none' } }, blocks: [{ text: 'A', rule: 'below' }, { blocks: [{ text: 'B' }], rule: { position: 'above', width: 2 } }] }] }), []);
     for (const [deck, path] of [
       [{ slides: [{ title: 'T', blocks: [{ text: 'A', rule: 'none' }] }] }, '/slides/0/blocks/0/rule'],
       [{ slides: [{ title: 'T', blocks: [{ text: 'A', rule: { position: 'below', length: 80 } }] }] }, '/slides/0/blocks/0/rule'],
-      [{ slides: [{ title: 'T', blocks: [{ text: 'A', rule: { position: 'below', thickness: 21 } }] }] }, '/slides/0/blocks/0/rule'],
-      [{ slides: [{ title: 'T', blocks: [{ blocks: [{ text: 'A' }], rule: { thickness: 2 } }] }] }, '/slides/0/blocks/0/rule'],
+      [{ slides: [{ title: 'T', blocks: [{ text: 'A', rule: { position: 'below', width: 21 } }] }] }, '/slides/0/blocks/0/rule'],
+      [{ slides: [{ title: 'T', blocks: [{ blocks: [{ text: 'A' }], rule: { width: 2 } }] }] }, '/slides/0/blocks/0/rule'],
     ]) assert.ok(valid(deck).some((finding) => finding.path.startsWith(path)), `${path}: ${JSON.stringify(valid(deck).map((finding) => finding.path))}`);
   });
 
@@ -48,7 +48,7 @@ describe('composition', () => {
   test('a block rule is a hairline in the gap beside its block, as wide as its cell, and moves no block', () => {
     const stacked = { composition: { mode: 'column' } };
     const plain = compose({ slides: [{ title: 'Notes', ...stacked, blocks: notes }] });
-    const ruled = compose({ slides: [{ title: 'Notes', ...stacked, blocks: [{ ...notes[0], rule: 'below' }, notes[1], { ...notes[2], rule: { position: 'above', color: 'accent1', thickness: 2 } }] }] });
+    const ruled = compose({ slides: [{ title: 'Notes', ...stacked, blocks: [{ ...notes[0], rule: 'below' }, notes[1], { ...notes[2], rule: { position: 'above', color: 'accent1', width: 2 } }] }] });
     const strip = (result) => JSON.stringify(result.items.map((item) => [item.path, item.box]));
     assert.equal(strip(ruled), strip(plain), 'the blocks keep their boxes');
     const [below, above] = ruled.blockRules;
@@ -66,7 +66,7 @@ describe('composition', () => {
     const pair = (first, second, extra = {}) => compose({ slides: [{ title: 'Notes', ...stacked, ...extra, blocks: [{ ...notes[0], rule: first }, { ...notes[1], rule: second }] }] });
     const same = pair('below', 'above');
     assert.deepEqual(same.blockRules.map((rule) => [rule.path, rule.position]), [['slides.0.blocks.1', 'above']], 'one rule, the later block\'s');
-    const mixed = pair({ position: 'below', thickness: 4, color: 'accent1' }, { position: 'above', color: 'accent2' });
+    const mixed = pair({ position: 'below', width: 4, color: 'accent1' }, { position: 'above', color: 'accent2' });
     assert.deepEqual(mixed.blockRules.map((rule) => [rule.path, rule.box.height, rule.color]), [['slides.0.blocks.1', LIST_RULE_WIDTH, 'accent2']], 'only the later block\'s look');
     const spread = pair('below', 'above', { composition: { mode: 'column', distribute: 'between' } });
     assert.deepEqual(spread.blockRules.map((rule) => rule.path), ['slides.0.blocks.0', 'slides.0.blocks.1'], 'a wide gap keeps both');
@@ -157,7 +157,7 @@ describe('opf/rule-not-drawn', () => {
 describe('Markdown and YAML', () => {
   const deck = {
     design: { title: { rule: { position: 'below', length: 64, color: 'accent2' } } },
-    slides: [{ title: 'Three notes', design: { title: { rule: 'none' } }, blocks: [{ text: 'First note.', rule: 'below' }, { text: 'Second note.', rule: { position: 'above', thickness: 2, color: 'accent1' } }, { blocks: [{ text: 'A' }, { text: 'B' }], rule: 'above' }] }],
+    slides: [{ title: 'Three notes', design: { title: { rule: 'none' } }, blocks: [{ text: 'First note.', rule: 'below' }, { text: 'Second note.', rule: { position: 'above', width: 2, color: 'accent1' } }, { blocks: [{ text: 'A' }, { text: 'B' }], rule: 'above' }] }],
   };
 
   test('Markdown keeps every block rule (and design.title.rule beside them)', () => {
@@ -173,4 +173,11 @@ describe('Markdown and YAML', () => {
     assert.deepEqual(back.findings ?? [], []);
     assert.deepEqual(back.presentation ?? back.document, deck);
   });
+});
+
+test('A5 (OPF 0.38): a rule\'s thickness is `width`; `thickness` is refused on a title rule and a block rule', () => {
+  const errors = (deck) => validate({ language: 'en', ...deck }).findings.filter((finding) => finding.severity === 'error').map((finding) => finding.path);
+  assert.deepEqual(errors({ slides: [{ title: 'T', design: { title: { rule: { position: 'below', width: 2 } } }, blocks: [{ text: 'A', rule: { position: 'below', width: 2 } }] }] }), []);
+  assert.ok(errors({ slides: [{ title: 'T', design: { title: { rule: { position: 'below', thickness: 2 } } } }] }).some((at) => at.startsWith('/slides/0/design/title')));
+  assert.ok(errors({ slides: [{ title: 'T', blocks: [{ text: 'A', rule: { position: 'below', thickness: 2 } }] }] }).some((at) => at.startsWith('/slides/0/blocks/0/rule')));
 });

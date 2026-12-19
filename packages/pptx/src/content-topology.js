@@ -26,7 +26,7 @@ import {BLOCK_SIZE_KEY, gridCells, isGridCell, normalizeBlockRule} from '@openpr
 //   pin = the block's authored `region` (a layout region pin, OPF 0.19 and RR-81, or a cell of the slide grid, OPF 0.35), restored onto the block
 //   surf = the block's or group's authored `surface` (FR-14, OPF 0.38: a preset name or a SurfaceStyle), restored onto it; a 0.37 file's
 //          `emph` (its `emphasis`, LH-06) is read as the surface it became (true `emphasis`, false `none`)
-//   typo = the block's own typography (FR-13): {fontWeight?, letterSpacing?, caps?, lineSpacing?, paragraphSpacing?}, restored onto it; the
+//   typo = the block's own typography (FR-13): {fontWeight?, letterSpacing?, caps?, lineHeight?, paragraphSpacing?}, restored onto it; the
 //          native runs carry the look, so a run key equal to the block's default comes back on the block alone
 //   al  = the authored `align` (start, center or end, FR-17) of a group or of a text, quote or metric block, restored onto it. The native
 //         paragraphs hold only the resolved alignment, which cannot tell a block's own align from its group's or the design's. A shape
@@ -550,7 +550,7 @@ export const TYPOGRAPHY = Object.freeze({
   fontWeight: value => Number.isInteger(value) && value >= 100 && value <= 900 && value % 100 === 0,
   letterSpacing: value => typeof value === 'number' && Number.isFinite(value) && value >= -0.1 && value <= 0.5,
   caps: value => value === 'all' || value === 'small' || value === 'none',
-  lineSpacing: value => typeof value === 'number' && Number.isFinite(value) && value >= 0.7 && value <= 3,
+  lineHeight: value => typeof value === 'number' && Number.isFinite(value) && value >= 0.7 && value <= 3,
   paragraphSpacing: value => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 4,
 });
 export function blockTypography(block) {

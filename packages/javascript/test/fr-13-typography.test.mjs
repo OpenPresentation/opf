@@ -1,4 +1,4 @@
-// FR-13 (docs/rich-text.md, "Typography"): weight, letterSpacing and caps on runs and as block defaults, lineSpacing and paragraphSpacing on
+// FR-13 (docs/rich-text.md, "Typography"): weight, letterSpacing and caps on runs and as block defaults, lineHeight and paragraphSpacing on
 // text, and the eyebrow style design.tag with its chain (slide, deck, theme, layout record, engine default).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -82,9 +82,9 @@ test('a block weight, letterSpacing and caps reach its text, a list and a shape;
   assert.equal(overlay.textStyle.requestedWeight, 300);
 });
 
-test('lineSpacing sets the pitch and paragraphSpacing adds space before each later paragraph; a fitted block measures with them', () => {
+test('lineHeight sets the pitch and paragraphSpacing adds space before each later paragraph; a fitted block measures with them', () => {
   const plain = item(compose({ title: 'T', blocks: [{ text: 'First paragraph.\nSecond paragraph.' }] }), 'slides.0.blocks.0.text');
-  const spaced = item(compose({ title: 'T', blocks: [{ text: 'First paragraph.\nSecond paragraph.', lineSpacing: 1.5, paragraphSpacing: 1 }] }), 'slides.0.blocks.0.text');
+  const spaced = item(compose({ title: 'T', blocks: [{ text: 'First paragraph.\nSecond paragraph.', lineHeight: 1.5, paragraphSpacing: 1 }] }), 'slides.0.blocks.0.text');
   assert.equal(plain.text.richLines, undefined, 'a plain text keeps its plain fit');
   const [first, second] = spaced.text.richLines;
   assert.equal(spaced.text.lineHeight, spaced.text.fontSize * 1.5);
@@ -92,14 +92,14 @@ test('lineSpacing sets the pitch and paragraphSpacing adds space before each lat
   // A text that no longer fits at its size with the wider pitch shrinks.
   const long = 'A sentence that wraps across the column more than once. '.repeat(6);
   const tight = item(compose({ title: 'T', text: long }), 'slides.0.text');
-  const loose = item(compose({ title: 'T', text: long, lineSpacing: 2.5 }), 'slides.0.text');
+  const loose = item(compose({ title: 'T', text: long, lineHeight: 2.5 }), 'slides.0.text');
   assert.ok(loose.text.fontSize <= tight.text.fontSize);
 });
 
 test('the schema: ranges, the bold and weight warning, and where the keys go', () => {
   assert.deepEqual(rules({ slides: [{ title: 'T', text: [{ text: 'a', fontWeight: 450 }] }] }).filter((rule) => !rule.startsWith('opf/missing-language')), ['opf/schema /slides/0/text/0/fontWeight']);
   assert.deepEqual(rules({ slides: [{ title: 'T', text: [{ text: 'a', letterSpacing: 0.6 }] }] }).filter((rule) => !rule.startsWith('opf/missing-language')), ['opf/schema /slides/0/text/0/letterSpacing']);
-  assert.deepEqual(rules({ slides: [{ title: 'T', blocks: [{ items: ['a'], lineSpacing: 1.3 }] }] }).filter((rule) => !rule.startsWith('opf/missing-language')), ['opf/text-option-unsupported-payload /slides/0/blocks/0/lineSpacing']);
+  assert.deepEqual(rules({ slides: [{ title: 'T', blocks: [{ items: ['a'], lineHeight: 1.3 }] }] }).filter((rule) => !rule.startsWith('opf/missing-language')), ['opf/text-option-unsupported-payload /slides/0/blocks/0/lineHeight']);
   assert.deepEqual(rules({ design: { tag: { fontSize: 15, fontWeight: 500, color: 'textSecondary', letterSpacing: 0, caps: 'none' } }, slides: [{ title: 'T', tag: 'Eyebrow' }] }).filter((rule) => !rule.startsWith('opf/missing-language')), []);
   assert.deepEqual(rules({ design: { tag: { chip: true } }, slides: [{ title: 'T' }] }).filter((rule) => !rule.startsWith('opf/missing-language')), ['opf/schema /design/tag/chip']);
 });
@@ -110,7 +110,7 @@ test('Markdown and YAML: run, block and overlay typography and design.tag round-
   const deck = { name: 'Typography', language: 'en-US', design: { tag: { fontSize: 15, fontWeight: 500, color: 'textSecondary', letterSpacing: 0, caps: 'none' } },
     slides: [
       { tag: 'Quarterly review', title: [{ text: 'A quiet title', fontWeight: 300 }], text: [{ text: 'Section label', caps: 'all', letterSpacing: 0.12 }, ' and ', { text: 'Small Caps', caps: 'small', fontWeight: 600 }] },
-      { title: 'Spacing', blocks: [{ text: 'Orders held steady.\nMargins rose.', lineSpacing: 1.3, paragraphSpacing: 0.6, fontWeight: 300 }, { items: ['North', 'South'], caps: 'small' }],
+      { title: 'Spacing', blocks: [{ text: 'Orders held steady.\nMargins rose.', lineHeight: 1.3, paragraphSpacing: 0.6, fontWeight: 300 }, { items: ['North', 'South'], caps: 'small' }],
         shapes: [{ shape: 'rect', x: 0.1, y: 0.8, width: 0.3, height: 0.1, text: 'Draft', fontWeight: 500, letterSpacing: 0.1 }] },
     ] };
   const markdown = toMarkdown(deck).markdown;
@@ -143,8 +143,8 @@ test('a tracked shape text is fitted with the spacing PowerPoint adds after its 
 
 test('a connector takes none of the text keys; an overlay shape without text, a slide design.tag without a tag and dropped letterSpacing warn', () => {
   const findings = (deck) => validate({ name: 'D', language: 'en-US', ...deck }).findings.map((finding) => `${finding.ruleId} ${finding.path}`);
-  const connector = findings({ slides: [{ title: 'T', blocks: [{ id: 'a', text: 'A' }, { id: 'b', text: 'B' }], shapes: [{ connector: { from: 'a', to: 'b' }, fontWeight: 300, lineSpacing: 1.4 }] }] });
-  assert.ok(connector.includes('opf/schema /slides/0/shapes/0/fontWeight') && connector.includes('opf/schema /slides/0/shapes/0/lineSpacing'), connector.join('\n'));
+  const connector = findings({ slides: [{ title: 'T', blocks: [{ id: 'a', text: 'A' }, { id: 'b', text: 'B' }], shapes: [{ connector: { from: 'a', to: 'b' }, fontWeight: 300, lineHeight: 1.4 }] }] });
+  assert.ok(connector.includes('opf/schema /slides/0/shapes/0/fontWeight') && connector.includes('opf/schema /slides/0/shapes/0/lineHeight'), connector.join('\n'));
   const empty = validate({ name: 'D', language: 'en-US', slides: [{ title: 'T', shapes: [{ shape: 'rect', x: 0.1, y: 0.7, width: 0.2, height: 0.1, anchor: 'top', caps: 'all' }] }] }).findings.filter((finding) => finding.ruleId === 'opf/text-option-ignored');
   assert.deepEqual(empty.map((finding) => [finding.path, finding.severity]), [['/slides/0/shapes/0/anchor', 'warning']]);
   assert.match(empty[0].message, /no text, so anchor, caps do nothing/);

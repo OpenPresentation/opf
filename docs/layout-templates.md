@@ -158,7 +158,7 @@ Design sets it, with the section's tag ("Part 1") as its eyebrow.
 
 #### Block rules (FR-18, OPF 0.38)
 
-A block or group takes `rule` (`BlockRule`): `"above"`, `"below"` or `{ "position", "thickness", "color" }` (`thickness` above 0, at
+A block or group takes `rule` (`BlockRule`): `"above"`, `"below"` or `{ "position", "width", "color" }` (`width`, its thickness, above 0, at
 most 20 reference pixels). It is a horizontal rule, a 1-pixel hairline by default, in the gap before or after the block, so it separates
 stacked blocks. On a block in a row it spans that block's column only; set it on the row's group to span the whole row. There is no
 `"none"`: a block without `rule` has no rule. With no neighbor on that side it draws half a gap from the block; when the rule below one block and the rule above the next fall in the same place, only the later block's rule is drawn. It has no `length`, because it is always as wide as the block's
@@ -530,7 +530,7 @@ of names in the engine, and a slide without body content on another layout is no
 | `caps` | `none`, `all`, `small` | Its capitals |
 | `align` | `start`, `center`, `end` | Its horizontal alignment (with the tag over the title) |
 | `position` | `top`, `start` | `design.title` only: the heading group above the body or beside it (see below) |
-| `rule` | `above`, `below`, `none`, or `{ position, length, thickness, color, gap }` | A short rule above or under the heading (FR-18); one value, replaced whole by a nearer level |
+| `rule` | `above`, `below`, `none`, or `{ position, length, width, color, gap }` | A short rule above or under the heading (FR-18); merged field by field over the levels (OPF 0.38), `none` switches it off |
 
 On a title slide each level is read `titleSlide.title` first, then `title`, before the next level, so a layout record's `titleSlide.title.align`
 beats a deck's `title.align` on that layout, and a slide's own `title` beats everything for that slide. `fontSize` and `color` are the
@@ -543,7 +543,7 @@ takes no `position` (the schema refuses it): `design.title.position` arranges ev
 `paths['title.fontSize']`).
 
 A title rule is the short accent rule LH-130 drew above a cover's or section's title: 80 by 5 px at a 720 px short edge (`length` and
-`thickness` in reference pixels, `length: "full"` the heading's width), half a gap (or `gap`, a fraction of the slide's short edge)
+`width` (its thickness) in reference pixels, `length: "full"` the heading's width), half a gap (or `gap`, in reference pixels)
 above the heading's first line or under its last line, at its start edge, in its `color` or the tag's color. A tag takes the place of a
 rule above the title. A rule set by a layout record is a default: a rule the slide, the deck or the theme writes replaces it
 (`design.titleSlide.title.rule` on a title slide, and `"none"`, which removes the bar), the one exception to the record beating the deck

@@ -1,11 +1,11 @@
 {
-  "design": { "listBullet": { "character": "▪", "color": "accent2", "size": 1.5 }, "chip": "none" },
+  "design": { "listBullet": { "character": "▪", "color": "accent2", "size": 1.5 }, "icon": { "chip": "none" } },
   "slides": [
     {
       "title": "Features",
-      "design": { "chip": { "shape": "roundRect", "fill": { "color": "accent1", "lighten": 0.8 }, "color": "accent1" } },
+      "design": { "icon": { "chip": { "shape": "roundRect", "fill": { "color": "accent1", "lighten": 0.8 }, "color": "accent1" } } },
       "items": [
-        { "text": "Offline mode", "icon": "lucide:wifi-off", "chip": { "fill": "accent2" } },
+        { "text": "Offline mode", "icon": { "name": "lucide:wifi-off", "chip": { "fill": "accent2" } } },
         { "text": "Shared folders", "icon": "lucide:folder" }
       ]
     },
@@ -16,8 +16,8 @@
     },
     {
       "title": "Glyphs",
-      "blocks": [{ "chip": { "shape": "none", "size": 48 }, "items": [{ "text": "Fast", "icon": "lucide:zap" }] }],
-      "shapes": [{ "shape": "ellipse", "icon": "lucide:calendar", "iconColor": "accent1", "fill": "light1", "x": 0.8, "y": 0.1, "width": 0.1, "height": 0.18 }]
+      "blocks": [{ "icon": { "size": 48, "chip": "none" }, "items": [{ "text": "Fast", "icon": "lucide:zap" }] }],
+      "shapes": [{ "shape": "ellipse", "icon": { "name": "lucide:calendar", "color": "accent1" }, "fill": "light1", "x": 0.8, "y": 0.1, "width": 0.1, "height": 0.18 }]
     }
   ]
 }

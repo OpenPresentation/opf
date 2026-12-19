@@ -1,4 +1,4 @@
-import { isTitleRule, type RulePosition } from './title-rule.js';
+import { isTitleRule, mergeTitleRules, type RulePosition } from './title-rule.js';
 import { PRESET_NAMES } from './generated/preset-names.js';
 
 /** The `design` keys that a layout record, the deck and a slide all share and that composition resolves per key. */
@@ -47,7 +47,7 @@ export const TITLE_SIZES = ['auto'] as const;
 export const TITLE_SIZE_MAX = 4000;
 
 /** A value of a title or subtitle rule as the document writes it (title-rule.ts `normalizeTitleRule` reads it). */
-export type DesignTitleRule = 'above' | 'below' | 'none' | { position: RulePosition; length?: number | 'full'; thickness?: number; color?: unknown; gap?: number };
+export type DesignTitleRule = 'above' | 'below' | 'none' | { position?: RulePosition; length?: number | 'full'; width?: number; color?: unknown; gap?: number };
 
 /** The values of design.surface (OPF 0.38): every body block on a card, or on the slide. */
 export const DESIGN_SURFACES = ['card', 'none'] as const;
@@ -87,7 +87,7 @@ export type SubtitleStyle = Omit<TitleStyle, 'position'>;
 /** FR-13: the slide tag's look as a document writes it (design.tag); every field optional. */
 /** OPF 0.38: the chip behind the slide tag (design.tag.chip), as the document gives it; the engines resolve its colors. */
 export interface TagChip { shape?: string; fill?: unknown; color?: unknown }
-export interface TagStyle extends TextLook { fontSize?: number; chip?: TagChip }
+export interface TagStyle extends TextLook { fontSize?: number; chip?: TagChip | 'none' }
 
 /** The fields of design.title. */
 export const TITLE_STYLE_KEYS = ['fontSize', 'fontWeight', 'color', 'letterSpacing', 'caps', 'align', 'position', 'rule'] as const;
@@ -287,20 +287,20 @@ export interface ListBulletStyle { type: ListBulletType; character?: string; col
 export const LIST_BULLET_SIZE = { min: .25, max: 4 } as const;
 const bulletCharacter = (value: unknown): value is string => typeof value === 'string' && [...value].length === 1 && /\S/u.test(value);
 /**
- * FR-12: design.chip, the default icon chip, field by field (the one cascade of the design keys, 2026-12-16): the levels that write one,
- * the nearest first: the slide's design, the slide's layout record's design, the deck's design, then the theme's; each with the path it
- * was read at. A value that is neither 'none' nor an object is skipped. composeSlide's chipAt merges them field by field (mergeIconChips)
- * under a list's, a group's, an entry's or a metric's own `chip`.
+ * FR-12, OPF 0.38: design.icon, the default look of the icons (color, size, chip), field by field (the one cascade of the design keys,
+ * 2026-12-16): the levels that write one, the nearest first: the slide's design, the slide's layout record's design, the deck's design,
+ * then the theme's; each with the path it was read at. A value that is not an object is skipped. composeSlide's chipAt merges them field by
+ * field (mergeIconChips) under the `icon` of an entry or a metric and of the lists and groups around it.
  */
-export function designChipLevels(options: { slide?: unknown; layout?: unknown; presentation?: unknown; theme?: unknown; slideIndex?: number }): [unknown, string][] {
+export function designIconLevels(options: { slide?: unknown; layout?: unknown; presentation?: unknown; theme?: unknown; slideIndex?: number }): [unknown, string][] {
   const index = options.slideIndex ?? 0, slideDesign = object(object(options.slide).design);
   const levels: [unknown, string][] = [
-    [slideDesign.chip, `slides.${index}.design.chip`],
-    [object(object(options.layout).design).chip, `slides.${index}.layout`],
-    [object(object(options.presentation).design).chip, 'design.chip'],
-    [object(object(options.theme).design).chip, slideDesign.theme !== undefined ? `slides.${index}.design.theme` : 'design.theme'],
+    [slideDesign.icon, `slides.${index}.design.icon`],
+    [object(object(options.layout).design).icon, `slides.${index}.layout`],
+    [object(object(options.presentation).design).icon, 'design.icon'],
+    [object(object(options.theme).design).icon, slideDesign.theme !== undefined ? `slides.${index}.design.theme` : 'design.theme'],
   ];
-  return levels.filter(([value]) => value === 'none' || (value !== null && typeof value === 'object' && !Array.isArray(value)));
+  return levels.filter(([value]) => value !== null && typeof value === 'object' && !Array.isArray(value));
 }
 /** FR-12: whether a value is a design.listBullet the schema accepts (a type, or the object form with valid fields). */
 export function isListBullet(value: unknown): value is ListBulletType | ListBulletObject {
@@ -368,8 +368,8 @@ export function styleValueAllowed(owner: StyleObject, key: string, value: unknow
     case 'align': return owner !== 'tag' && ALIGNMENTS.includes(value as string);
     case 'position': return owner === 'title' && (TITLE_POSITIONS as readonly unknown[]).includes(value);
     case 'rule': return owner !== 'tag' && isTitleRule(value);
-    // OPF 0.38: the tag's chip, one value (an object; its shape a preset, its colors as given).
-    case 'chip': return owner === 'tag' && !!value && typeof value === 'object' && !Array.isArray(value) && ((value as { shape?: unknown }).shape === undefined || (PRESET_NAMES as readonly unknown[]).includes((value as { shape?: unknown }).shape));
+    // OPF 0.38: the tag's chip (the schema's Chip): "none", or an object, its shape a preset, its colors as given.
+    case 'chip': return owner === 'tag' && (value === 'none' || (!!value && typeof value === 'object' && !Array.isArray(value) && ((value as { shape?: unknown }).shape === undefined || (PRESET_NAMES as readonly unknown[]).includes((value as { shape?: unknown }).shape))));
     default: return false;
   }
 }
@@ -443,6 +443,33 @@ export function resolveDesignHints(options: ResolveDesignHintsOptions = {}): Res
       // A titleOnly slide's title keeps the engine's grown size: the deck's and the theme's design.title.fontSize do not reach it.
       const grown = titleOnly && target === 'title' && key === 'fontSize';
       const order = (RECORD_DEFAULT_FIELDS as readonly string[]).includes(key) ? defaultLevels : levels;
+      // OPF 0.38 (A7): a rule and the tag's chip merge field by field over the levels (mergeLevels); every other field is one value.
+      if (key === 'rule' || key === 'chip') {
+        const found: { value: unknown; source: DesignHintSource; path: string }[] = [];
+        for (const level of order) for (const owner of owners) {
+          const value = styleAt(level.design, owner)[key];
+          if (value !== undefined && styleValueAllowed(owner, key, value)) found.push({ value, source: level.source, path: level.at(owner, key) });
+        }
+        const merge = (values: unknown[]) => key === 'rule' ? mergeTitleRules(values) : mergeChips(values);
+        let merged = merge(found.map(entry => entry.value));
+        if (merged === undefined) continue;
+        // What the nearest level writes alone, as written (its short form kept), where no farther level adds a field.
+        if (JSON.stringify(merge([found[0]!.value])) === JSON.stringify(merged)) merged = found[0]!.value as typeof merged;
+        style[key] = merged;
+        const field = `${target}.${key}` as StyleField;
+        // A rule's source is the level that says where it stands (its position, or 'none'): a layout record's position keeps LH-130's guard.
+        const decides = (key === 'rule' && found.find(entry => typeof entry.value === 'string' || (entry.value as Record<string, unknown>).position !== undefined)) || found[0]!;
+        result.sources[field] = decides.source;
+        result.paths[field] = decides.path;
+        // The tag chip's fields, each with the level it came from (design precedence compares them one by one).
+        if (key === 'chip' && merged !== 'none') for (const name of Object.keys(merged)) {
+          const from = found.find(entry => entry.value !== null && typeof entry.value === 'object' && (entry.value as Record<string, unknown>)[name] !== undefined);
+          if (!from) continue;
+          (result.sources as Record<string, DesignHintSource>)[`${field}.${name}`] = from.source;
+          (result.paths as Record<string, string>)[`${field}.${name}`] = from.source === 'slide' || from.source === 'deck' ? `${from.path}.${name}` : from.path;
+        }
+        continue;
+      }
       search: for (const level of order) for (const owner of (own || grown) && (level.source === 'deck' || level.source === 'theme') ? owners.slice(0, own ? 1 : 0) : owners) {
         const value = styleAt(level.design, owner)[key];
         if (value === undefined || !styleValueAllowed(owner, key, value)) continue;
@@ -466,6 +493,22 @@ export function resolveDesignHints(options: ResolveDesignHintsOptions = {}): Res
   });
   if (card) result.card = card;
   return result;
+}
+
+/**
+ * OPF 0.38 (A7): the tag's chip the levels resolve to, nearest first, field by field. "none" switches it off where no nearer level has set
+ * its shape: a nearer level draws one again only by setting `shape`. `{}` at the nearest level that writes one is the default chip.
+ */
+export function mergeChips(levels: readonly unknown[]): TagChip | 'none' | undefined {
+  const merged: Record<string, unknown> = {};
+  let any = false;
+  for (const value of levels) {
+    if (value === 'none') return merged.shape === undefined ? 'none' : merged as TagChip;
+    if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+    any = true;
+    for (const [field, own] of Object.entries(value)) if (own !== undefined && !(field in merged)) merged[field] = own;
+  }
+  return any ? merged as TagChip : undefined;
 }
 
 /** FR-13: design.tag resolved per field over `levels` (nearest first). Undefined when no level sets any field. */

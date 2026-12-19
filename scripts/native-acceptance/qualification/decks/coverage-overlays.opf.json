@@ -617,8 +617,7 @@
       "shapes": [
         {
           "shape": "ellipse",
-          "icon": "lucide:calendar",
-          "iconColor": "accent1",
+          "icon": { "name": "lucide:calendar", "color": "accent1" },
           "fill": "light2",
           "stroke": "none",
           "x": 0.08,
@@ -650,8 +649,7 @@
         {
           "shape": "roundRect",
           "text": "Book a slot",
-          "icon": "lucide:clock",
-          "iconColor": "accent2",
+          "icon": { "name": "lucide:clock", "color": "accent2" },
           "style": "subtle"
         }
       ]
@@ -690,7 +688,7 @@
           "fontWeight": 600,
           "caps": "all",
           "letterSpacing": 0.08,
-          "lineSpacing": 1.2,
+          "lineHeight": 1.2,
           "paragraphSpacing": 0.4
         }
       ]

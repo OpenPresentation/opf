@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import {resolvePresentation, toSvg} from './catalog-harness.mjs';
 
-const deck = {design: {background: 'light1', title: {color: '#7A1F5C', rule: {position: 'below', length: 'full', thickness: 3, color: '#1F7A4D'}}, subtitle: {rule: 'above'}}, slides: [
+const deck = {design: {background: 'light1', title: {color: '#7A1F5C', rule: {position: 'below', length: 'full', width: 3, color: '#1F7A4D'}}, subtitle: {rule: 'above'}}, slides: [
   {title: 'Revenue grew in every region', subtitle: 'Quarterly review', items: ['North up twelve percent on last year', 'South held steady through the winter']},
   {title: 'Revenue grew in every region', items: ['North up twelve percent on last year'], design: {title: {rule: 'none'}, subtitle: {rule: 'none'}}},
 ]};
