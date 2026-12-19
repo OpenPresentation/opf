@@ -10495,9 +10495,27 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // automatic group is stacked, as it is in its whole cell, not set side by side because its box is now short (its place moves it only).
   // placedLift: how far placeAcross moved such a group down its cell (bodyFill counts its blocks at the cell's top, SPREAD_LIFT).
   const placedAtNeed = new WeakSet<Pending>(), placedLift = new WeakMap<Pending, number>();
+  // FR-14 (row alignment): a card that holds a picture stacks its blocks and packs them at its top (packedStack), as a card of text does,
+  // instead of setting the picture beside its text; its blocks' own arrangement (a mode, weights, columns, anchor or distribute) wins.
+  const packedColumns = new WeakSet<Pending[]>();
+  const pictureCard = (node: Pending): boolean => !!node.children && node.children.length > 1 && !node.synthetic && !node.orient && onCard(node) && !personParts.has(node.path) && !tierGroups.has(node.path)
+    && node.children.some(child => !child.children && child.field === 'image')
+    && ['mode', 'weights', 'columns', 'anchor', 'distribute'].every(key => record(node.composition)[key] === undefined);
   const groupSettings = (node: Pending, settings: Composition, box: LayoutBox): Composition => {
     const own = inheritedSettings(settings, node.orient ? { ...node.composition, mode: pairMode(box) } : node.composition);
-    return placedAtNeed.has(node) && !node.orient && modeFor(own) === 'auto' ? { ...own, mode: 'column' } : own;
+    if (placedAtNeed.has(node) && !node.orient && modeFor(own) === 'auto') return { ...own, mode: 'column' };
+    if (modeFor(own) === 'auto' && pictureCard(node)) { packedColumns.add(node.children!); return { ...own, mode: 'column' }; }
+    return own;
+  };
+  // A card's blocks stacked at the heights they need from its top (a picture at its frame's height, trackNeed), the room left over under
+  // them; undefined (stackedBoxes decides) when they need more than the card.
+  const packedStack = (nodes: Pending[], area: LayoutBox, requestedGap: number, settings: Composition): LayoutBox[] | undefined => {
+    const between = Math.max(0, Math.min(requestedGap, area.width / 2, area.height / (nodes.length * 2)));
+    const needs = nodes.map(node => trackNeed(node, area.width, settings));
+    if (needs.reduce((sum, need) => sum + need, 0) + between * (nodes.length - 1) > area.height + .5) return undefined;
+    for (const node of nodes) if (!node.children) contentSized.add(node);
+    let y = area.y;
+    return needs.map(need => { const box = { x: area.x, y, width: area.width, height: need }; y += need + between; return box; });
   };
   // FR-21 (Q3): the logical side a text block of a stack is set on (left is the start edge): a list keeps its bullets at the start, a text,
   // quote or metric takes its authored align, else the design's; undefined for any other block.
@@ -10775,7 +10793,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // media block sits in the middle of the body.
       // opf#1412 (A5): beside LH-80's picture track the stack sits in the middle of its column as well, as a lone block beside it does.
       const centeredProse = ((options as Record<symbol, unknown>)[CENTER] === true || autoTrack !== undefined) && !pullItem && area === contentBox && nodes.every(proseLeaf);
-      grid.boxes = stackedBoxes(nodes, area, actualGap, settings, undefined, centeredProse ? 'middle' : 'top');
+      grid.boxes = (packedColumns.has(nodes) ? packedStack(nodes, area, actualGap, settings) : undefined) ?? stackedBoxes(nodes, area, actualGap, settings, undefined, centeredProse ? 'middle' : 'top');
       if (centerColumn) grid.boxes = centeredSplitStack(nodes, grid.boxes, area, settings);
       else if (!centeredProse && !pullItem && area === contentBox && splitBlocks(nodes) && !nodes.every(proseLeaf) && splitFill(nodes, grid.boxes, area, settings) < SPLIT_FILL) grid.boxes = centeredSplitStack(nodes, grid.boxes, area, settings);
       grid.rows = grid.boxes.map(box => ({ offset: box.y - area.y, size: box.height }));
