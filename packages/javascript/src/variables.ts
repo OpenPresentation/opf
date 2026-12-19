@@ -522,7 +522,16 @@ export function numberFormatSectionFor(pattern: string, value: number): string {
 
 /** One section of a pattern: the sign, literal prefix, numeric body (ASCII digits, `.` and `,`) and literal suffix a display pattern prints a number as. */
 function sectionNumberParts(value: number, pattern: string, whole: string): { negative: boolean; prefix: string; body: string; suffix: string } | { error: string } {
-  if (!numberPatternChars(pattern)) return { error: numberPatternQuoteError(whole) };
+  const chars = numberPatternChars(pattern);
+  if (!chars) return { error: numberPatternQuoteError(whole) };
+  // A bracketed code ([>=1000], [Red], [$-409]) is Excel's condition, color or locale; NumberFormat has none of them, and read as text it
+  // printed the brackets around the value ('[>=11200]$0.0'). Quoted or escaped, '[' is text like any other character.
+  const bracket = chars.findIndex((entry) => entry.char === "[" && !entry.quoted);
+  if (bracket >= 0) {
+    const close = chars.findIndex((entry, index) => index > bracket && entry.char === "]" && !entry.quoted);
+    const code = chars.slice(bracket, close < 0 ? undefined : close + 1).map((entry) => entry.char).join("");
+    return { error: `Number format '${whole}' has the bracketed code '${code}'; a number format has no condition, color or locale code. Scale the values and use one pattern, or quote the text ("[") to print a bracket.` };
+  }
   const section = numberPatternSection(pattern);
   if (!section) return { error: `Number format '${whole}' needs a numeric part of '#' and '0' characters.` };
   const { numeric } = section;
