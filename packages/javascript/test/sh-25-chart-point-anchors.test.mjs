@@ -56,3 +56,15 @@ test('FR-20 (E5): a horizontal bar chart with options (legend, colors, highlight
   const point=overlay.attachedTo.chartPoint;near(overlay.box.x+overlay.box.width/2,point.position.x);assert.ok(point.position.x>item.box.x&&point.position.x<item.box.x+item.box.width,label);
  }
 });
+test('a callout anchored to a point near the slide edge is moved inside the slide; one wider than the slide keeps its place',()=>{
+ const line={type:'line',data:{columns:['Quarter','Margin'],rows:[['Q1',5],['Q2',13],['Q3',9],['Q4',10]]}};
+ const input=w=>({blocks:[{id:'costs',chart:line}],shapes:[{shape:'rect',fill:'none',stroke:'none',text:'10% in our biggest quarter',at:{block:'costs',edge:'bottom',point:'Q4',offset:30,widthPx:w,heightPx:30}}]});
+ for(const scale of [.75,1,1.5]){
+  const result=composed(input(600),{width:1280*scale,height:720*scale}),overlay=result.overlayShapes[0],point=overlay.attachedTo.chartPoint;
+  assert.ok(point.position.x+300*scale>1280*scale,'the centered frame would cross the right edge');
+  near(overlay.box.x+overlay.box.width,1280*scale);near(overlay.box.width,600*scale);near(overlay.box.y+overlay.box.height/2,point.position.y+30*scale*point.normal.y);
+  const first=composed({...input(600),shapes:[{...input(600).shapes[0],at:{...input(600).shapes[0].at,point:'Q1'}}]},{width:1280*scale,height:720*scale}).overlayShapes[0];
+  assert.ok(first.box.x>=0);
+  const wide=composed(input(1400),{width:1280*scale,height:720*scale}).overlayShapes[0];near(wide.box.x+wide.box.width/2,wide.attachedTo.chartPoint.position.x);
+ }
+});
