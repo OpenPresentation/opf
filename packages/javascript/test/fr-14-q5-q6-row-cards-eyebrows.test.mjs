@@ -42,3 +42,32 @@ test('q6 scope: runs, weights and layout regions draw no eyebrow; a row of cards
   const region = (name, head) => ({region: name, ...card(head, body)});
   assert.equal(count([region('first', 'Plan'), region('second', 'Run'), region('third', 'Review')], {layout: 'three-column'}), 0, 'blocks placed in layout regions draw none');
 });
+
+// FR-14 q6 (lead, 2026-12-19): the eyebrow is added above the body, at its own small size; the body keeps the size it has as the card's plain
+// text (here: the same first line written as a bold run, which stays a heading) and shrinks only when it no longer fits with the label.
+const bodyOf = composed => composed.items.filter(item => item.text && !item.eyebrow && /\.blocks\.\d+\.blocks\.1\.text$/.test(item.path)).map(item => item.text.fontSize);
+const tall = heading => ({title: 'Three ways to start a pilot', design: {surface: 'card'}, composition: {mode: 'row'}, blocks: [
+  ['Shadow', 'One team runs the new process beside the old one for two weeks.'],
+  ['Slice', 'One region moves first; the others follow once its numbers hold.'],
+  ['Switch', 'Everyone moves on one date, with a rollback plan written first.'],
+].map(([head, body]) => ({blocks: [{text: heading(head)}, {text: body}]}))});
+
+test('q6: a tall card with an eyebrow keeps the body size it has without the eyebrow line', () => {
+  const withEyebrow = composeSlide(tall(head => head), size), plain = composeSlide(tall(head => [{text: head, bold: true}]), size);
+  assert.equal(withEyebrow.items.filter(item => item.eyebrow).length, 3, 'each card draws its eyebrow');
+  assert.equal(plain.items.filter(item => item.eyebrow).length, 0, 'a first line written as runs stays a heading');
+  const eyebrowed = bodyOf(withEyebrow), unlabeled = bodyOf(plain);
+  assert.equal(eyebrowed.length, 3);
+  assert.deepEqual(eyebrowed, unlabeled, 'the body keeps its plain size under the eyebrow');
+  for (const item of withEyebrow.items.filter(entry => entry.eyebrow)) assert.ok(item.text.fontSize < eyebrowed[0], 'the eyebrow is smaller than its body');
+});
+
+test('q6: three eyebrow cards in a row share one body size', () => {
+  const composed = composeSlide({title: 'A row of tiles with a short first line', design: {surface: 'card'}, composition: {mode: 'row'}, blocks: [
+    card('Pickup', 'A driver collects the order within two hours.'), card('Sorting', 'Parcels are scanned and routed overnight.'), card('Delivery', 'The parcel reaches the door by evening.'),
+  ]}, size);
+  assert.equal(composed.items.filter(item => item.eyebrow).length, 3);
+  const sizes = bodyOf(composed);
+  assert.equal(sizes.length, 3);
+  assert.equal(new Set(sizes).size, 1, `one body size across the row, not ${sizes.join(' / ')}`);
+});

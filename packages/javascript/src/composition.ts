@@ -7316,10 +7316,15 @@ function composeVariant(input: unknown, options: ComposeSlideOptions, before: Tr
   if (!fired.size || reads(ruled)) return figure(core, ruled);
   // As guardedCompose: without the rules, then each rule that fired added on its own while the arrangement still reads as well.
   let kept: ReadonlySet<GuardedRule> = NO_RULES, best = unruled();
+  // FR-14 q6 (LH-50): an eyebrow takes no width from the text it labels, so in a growth step (growBody's `held`) it reads well when it reads
+  // as well as the same step without it. A step's narrower measure is the growth's own, which the step without eyebrows takes too: judged
+  // against the slide before the step, a card's paragraph under its eyebrow stayed at its starting size while the same card without the
+  // eyebrow grew two steps.
+  const sameStep = (rule: GuardedRule, trial: SlideComposition | undefined) => rule === 'eyebrow' && held?.has(rule) === true && trial !== undefined && best !== undefined && readsAsWell(trackQuality(best, options), trackQuality(trial, options), floor) && portraitsRead(trial);
   for (const rule of GUARDED_RULES) {
     if (!fired.has(rule)) continue;
     const rules = new Set([...kept, rule]), trial = compose(rules);
-    if (reads(trial)) { kept = rules; best = trial; }
+    if (reads(trial) || sameStep(rule, trial)) { kept = rules; best = trial; }
   }
   if (fired.has('portraits') && !kept.has('portraits')) return composeVariant(input, { ...options, [NO_PORTRAITS]: true } as ComposeSlideOptions, before, floor, held);
   // A growth step (growBody) never drops a rule the slide's own composition kept: an arrangement that reads well only without it is refused.
