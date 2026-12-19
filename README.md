@@ -25,6 +25,8 @@ This repository holds the Open Presentation Format (OPF), its JSON Schemas, the 
 claude mcp add --transport http opf https://openpresentation.org/mcp
 ```
 
+In Claude on the web or desktop, add the [OpenPresentation (OPF) connector](https://claude.ai/plugins/id/plugin_01SCGgQbiq3NEM36BDRAAJ3M?via=directory) from Claude's directory instead.
+
 Or run it locally with `npx -y @openpresentation/mcp`. Other clients take the same URL; see [the MCP guide](docs/mcp.md).
 
 **In the browser.** Edit on the slide in the [playground](https://www.openpresentation.org/playground), with nothing to install and no account.
