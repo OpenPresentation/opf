@@ -10069,22 +10069,34 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const key = (box: LayoutBox) => `${Math.round(box.x)}:${Math.round(box.width)}`, columns = new Map<string, number[]>();
     boxes.forEach((box, index) => columns.set(key(box), [...columns.get(key(box)) ?? [], index]));
     if (columns.size < 2) return undefined;
+    // The width a block is drawn at in a cell of the given width (its own surface's padding and a picture's card inset included), or
+    // undefined when its size fixes no width or it places itself across its cell (its own anchor.x keeps the cell it is placed in).
+    const drawnWidth = (node: Pending, cell: LayoutBox, width: number): number | undefined => {
+      const size = sizeOf(node), ownX = node.anchor?.x;
+      if (!size || ownX === 'start' || ownX === 'center' || ownX === 'end') return undefined;
+      const pad = surfacePad(node), card = node.field === 'shape' ? 0 : tableCardInset(), inset = card + (pad?.left ?? 0) + (pad?.right ?? 0);
+      const inner = { x: 0, y: 0, width: Math.max(scale, width - inset), height: Math.max(scale, cell.height - card - (pad?.top ?? 0) - (pad?.bottom ?? 0)) };
+      // The height its frame gets: a caption takes its band from the cell first.
+      const height = Math.max(scale, captionOf(node, inner)?.mediaBox.height ?? inner.height);
+      const fixed = fixedBlockWidth(size, height, scale, sizedAspect(node));
+      if (fixed === undefined) return undefined;
+      // The width it asks for, capped by what that height allows for its proportions and by the cell.
+      const drawn = sizedBox(size, { ...inner, height }, scale, {}, sizesBothSides(size) ? undefined : sizedAspect(node), false).box.width;
+      return Math.min(fixed, drawn) + inset;
+    };
+    // The column's width: the widest its blocks are drawn at. Measured on the cells before narrowing (a grid's rows keep their heights
+    // when a column narrows), then once more at that width, since a caption can wrap to more lines in the narrower column and take
+    // height, and so width, from its picture. Two passes and no more: a third would only move a caption that wraps again.
+    const widestAt = (members: readonly number[], width: (index: number) => number): number => {
+      let widest = 0;
+      for (const index of members) { const drawn = drawnWidth(nodes[index]!, boxes[index]!, width(index)); if (drawn === undefined) return Infinity; widest = Math.max(widest, drawn); }
+      return widest;
+    };
     const target = new Map<string, number>();
     for (const [column, members] of columns) {
-      let widest = 0;
-      for (const index of members) {
-        const node = nodes[index]!, size = sizeOf(node), ownX = node.anchor?.x;
-        // A block its own surface frames claims the surface's padding too.
-        const pad = surfacePad(node), inset = (node.field === 'shape' ? 0 : tableCardInset()) + (pad?.left ?? 0) + (pad?.right ?? 0), cell = boxes[index]!, height = Math.max(scale, cell.height - inset);
-        // A block that places itself across its cell (its own anchor.x) keeps the cell it is placed in.
-        const fixed = size && !(ownX === 'start' || ownX === 'center' || ownX === 'end') ? fixedBlockWidth(size, height, scale, sizedAspect(node)) : undefined;
-        if (fixed === undefined) { widest = Infinity; break; }
-        // The width it is drawn at: a frame of known proportions is narrower when the cell's height holds it.
-        const drawn = sizedBox(size!, { x: 0, y: 0, width: Math.max(scale, cell.width - inset), height }, scale, {}, sizesBothSides(size!) ? undefined : sizedAspect(node), false).box.width;
-        widest = Math.max(widest, Math.min(fixed, drawn) + inset);
-      }
-      const width = boxes[members[0]!]!.width;
-      if (widest < width - scale) target.set(column, widest);
+      const width = boxes[members[0]!]!.width, first = widestAt(members, index => boxes[index]!.width);
+      if (!(first < width - scale)) continue;
+      target.set(column, Math.min(first, widestAt(members, () => first)));
     }
     if (!target.size || target.size === columns.size) return undefined;
     const rowsOf = new Map<number, number[]>();
