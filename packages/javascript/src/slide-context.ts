@@ -1,6 +1,6 @@
 import { OPFUnresolvedReferenceError, checkCatalogsOption, provenanceOf, resolveReference, unresolvedReference, type CatalogOptions, type RecordProvenance, type UnresolvedReferenceDiagnostic } from './catalog-refs.js';
 import { composeSlide, resolveCanvasDimensions, resolveFontFamilies, type ComposeSlideOptions, type Fonts, type MessageSurface } from './composition.js';
-import { layoutVariantApplies, resolveColorRef, resolveColorRoles, type ColorVariant, type ResolvedColorRoles } from './color.js';
+import { invalidNamedColors, layoutVariantApplies, resolveColorRef, resolveColorRoles, type ColorVariant, type NamedColor, type ResolvedColorRoles } from './color.js';
 import { resolveDesignRecords } from './design-records.js';
 import { drawsAccentByDesign, messageDisplayed, resolveMessageSurface } from './message-surface.js';
 import { colorChoice, colorLevels } from './rule-design.js';
@@ -18,8 +18,25 @@ import { resolveSlideVariables } from './slide-variables.js';
 type Rec = Record<string, any>;
 const rec = (value: unknown): Rec => (value && typeof value === 'object' && !Array.isArray(value) ? (value as Rec) : {});
 
-/** A reference that resolves nowhere, so the slide composes with the automatic layout or the engine default. */
-export type SlideContextDiagnostic = UnresolvedReferenceDiagnostic;
+/**
+ * A named color (good, bad, neutral, highlight, muted) that the effective color scheme sets to a value it cannot take: another named color,
+ * a `var:` reference or any other string that is not a hex color, a slot or a role. The schema refuses such a value in a document; a
+ * record can still carry one (`validate` reports it as `opf/catalog-record`). Engines draw the name's default and report this warning.
+ */
+export interface NamedColorIgnoredDiagnostic {
+  code: 'named-color-ignored';
+  severity: 'warning';
+  /** Where the value is written, dotted: `design.colorScheme.good` for an inline scheme, else the color-scheme reference (`design.colorScheme`). */
+  path: string;
+  /** The named color. */
+  name: NamedColor;
+  /** The value as written. */
+  value: unknown;
+  message: string;
+}
+
+/** A reference that resolves nowhere (the slide composes with the automatic layout or the engine default), or a named color that is ignored. */
+export type SlideContextDiagnostic = UnresolvedReferenceDiagnostic | NamedColorIgnoredDiagnostic;
 
 export interface SlideContextOptions extends CatalogOptions {
   /** The fonts handle; core reads its `textMeasurement`. Without it composition uses core's portable estimate. */
@@ -121,7 +138,14 @@ export function resolveSlideContext(presentation: unknown, index: number, option
     }
     else diagnostics.push(unresolvedReference(presentation, 'layouts', slide.layout, `slides.${index}.layout`, catalogs));
   }
-  if (options.strictReferences && diagnostics.length) throw new OPFUnresolvedReferenceError(diagnostics);
+  if (options.strictReferences && diagnostics.length) throw new OPFUnresolvedReferenceError(diagnostics as UnresolvedReferenceDiagnostic[]);
+  // A named color the scheme sets to a value it cannot take is ignored (its default applies), and said so: never silently.
+  const writtenScheme = rec(slide.design).colorScheme ?? rec(deck.design).colorScheme ?? theme.colorScheme;
+  for (const { name, value } of invalidNamedColors(colorScheme)) {
+    const inline = Object.hasOwn(rec(writtenScheme), name);
+    diagnostics.push({ code: 'named-color-ignored', severity: 'warning', path: inline ? `${records.colorSchemePath}.${name}` : records.colorSchemePath, name, value,
+      message: `The color scheme's named color '${name}' is ${JSON.stringify(value)}, which a named color cannot take (a hex color, or a slot or role name); the default of '${name}' is drawn instead.` });
+  }
 
   // RR-96: the roles of this slide, from its variant or background (slide, layout variant, deck, then theme; LH-01); the same record the engines draw with.
   // LH-164: a slide whose whole body is one display message takes the accent surface (the variant of its own, where its layout names none).
