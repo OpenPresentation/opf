@@ -87,3 +87,11 @@ test('a current-candidate OPF record cannot turn a finding into an earlier known
   assert.equal(effective.counts.new, 2);
   assert.equal(finding.class, 'known-present');
 });
+
+test('a Keynote warning needs a known record before replay can accept it', (t) => {
+  const evidence = fixture(t);
+  evidence.classified.files[0].findings[0].kind = 'warning';
+  const candidates = reviewCandidates(evidence);
+  const [, finding] = decisions(candidates);
+  assert.throws(() => applyReview(evidence.classified, candidates, { decisions: [finding] }), /ineligible/);
+});

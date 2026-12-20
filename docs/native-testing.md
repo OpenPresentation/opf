@@ -155,6 +155,13 @@ Open its sheet and decide whose difference it is:
 
 Keep the original run and its build directory together. First check that the requested tier finished on the intended
 commit. If it exited with 2, fix the cause and repeat the tier in a new directory. A partial run cannot qualify.
+Use the same candidate commit when replaying. The execution receipt records the baseline file's digest and the original
+named slides, including any `--look` selections. Replay retains those and can add more. If the original run used a
+nondefault `--baseline`, repeat that option. Keep the original exported files, application pictures and compared previews.
+Release qualification checks that every file's input and slide inventory match its export, even when nothing looks new.
+Only a complete, unfiltered candidate or release run can write a release-named summary for Keynote or PowerPoint.
+The separate Keynote Warnings window review still applies. An unexplained Keynote warning needs a known-differences
+record before it can be accepted.
 
 For an exit of 1, list the items with their review keys. Use a different review file for each tier. For example,
 in a shell where `out` names the candidate output directory, run

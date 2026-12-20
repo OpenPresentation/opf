@@ -54,7 +54,8 @@ export function reviewCandidates({ runDir, run, results, classified, known, rele
       add(slide, { slide: slide.index }, pictures, recordsNaming(records, file, slide.index), Number.isFinite(slide.score) && pictures.native && pictures.preview);
     }
     file.findings.forEach((finding, index) => {
-      add(finding, { finding: finding.kind, index }, null, finding.known, finding.kind === 'warning' || finding.kind === 'outcomes');
+      const reviewableWarning = finding.kind === 'warning' && (run.target !== 'keynote' || finding.known.length > 0);
+      add(finding, { finding: finding.kind, index }, null, finding.known, reviewableWarning || finding.kind === 'outcomes');
     });
   });
   return candidates;
