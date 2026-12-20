@@ -112,6 +112,15 @@ describe("opf validate", () => {
     assert.deepEqual(JSON.parse(run(["validate", file, "--config", only, "--only", "chart-text-alternative"]).stdout).findings.map((d) => d.ruleId), ["opf/chart-text-alternative"]);
   });
 
+  test("configuration selectors apply to CLI asset and font findings", () => {
+    const file = write("asset.opf.json", { name: "Assets", slides: [{ title: "A", image: { src: "./absent.png", alt: "A" } }] });
+    for (const selectors of [{ ignore: ["fonts/script-font-not-installed", "cli/asset-missing"] }, { only: ["format"] }]) {
+      const result = run(["validate", file, "--config", write("selectors.json", selectors)]);
+      assert.equal(result.status, 0, result.stderr);
+      assert.ok(!JSON.parse(result.stdout).findings.some((finding) => finding.ruleId === "cli/asset-missing"));
+    }
+  });
+
   test("a config file carries lint's catalogs and contracts too", () => {
     const raw = '﻿{\r\n  "name" : "Keep  spacing",\r  "slides": [{"title":"Target","layout":"pratner"}]\n}';
     const file = write("target.opf.json", raw);

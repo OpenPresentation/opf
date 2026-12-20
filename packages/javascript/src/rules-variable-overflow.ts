@@ -3,7 +3,7 @@ import type { RuleSlide, ValidationContext, ValidationRule } from './rule-contex
 import { pointerOfDotted } from './rule-content.js';
 import { variableOverflowRule } from './validation-rule-info.js';
 import { buildSlides } from './rule-slides.js';
-import { coerceVariableValue, instantiateForValidation, isTemplate, listVariables, resolveVariables, translationAt, variableDeclarations, type VariableDeclaration, type VariableUse } from './variables.js';
+import { variableMeasurementView, isTemplate, listVariables, resolveVariables, variableDeclarations, type VariableUse } from './variables.js';
 
 /**
  * `opf/variable-overflow` (FR-09): a variable's value is longer than its declaration allows. `maxLength` (characters as a reader sees
@@ -13,15 +13,6 @@ import { coerceVariableValue, instantiateForValidation, isTemplate, listVariable
 
 const plain = (value: unknown): string =>
 	typeof value === 'string' ? value : Array.isArray(value) ? value.map((run) => (typeof run === 'string' ? run : typeof rec(run).text === 'string' ? (rec(run).text as string) : '')).join('') : '';
-
-/** The value the validation view draws for a variable: a value given to the check, the declared value, then the example; undefined when none (a type sample is not measured). */
-function drawnValue(declaration: VariableDeclaration, values: Record<string, unknown>): unknown {
-	if (Object.hasOwn(values, declaration.id) && values[declaration.id] !== null && values[declaration.id] !== undefined) {
-		const coerced = coerceVariableValue(declaration.kind, values[declaration.id]);
-		if (coerced.ok) return coerced.value;
-	}
-	return declaration.value ?? declaration.example;
-}
 
 interface EntryLayout {
 	textPath?: string;
@@ -123,19 +114,15 @@ function overflow(context: ValidationContext): void {
 	const uses = new Map<string, VariableUse[]>();
 	for (const info of listVariables(document, values)) if (info.uses.length && info.maxLines !== undefined && info.kind === 'text') uses.set(info.id, info.uses);
 	if (!uses.size) return;
-	const view = instantiateForValidation(document as Record<string, unknown>, values, template).presentation as Rec;
-	const drawn = buildSlides(view, context.options);
+	const view = variableMeasurementView(document as Record<string, unknown>, values, template);
+	const drawn = buildSlides(view.presentation as Rec, context.options);
 	const seen = new Map<string, number>();
 	for (const declaration of limited) {
-		const value = drawnValue(declaration, values);
 		if (declaration.maxLines === undefined) continue;
 		for (const use of uses.get(declaration.id) ?? []) {
 			const index = slideOf(use.path);
 			if (index === undefined) continue;
-			// FR-10: the text drawn here is the translation the language of this slide selects, unless a value was given to the check.
-			const given = Object.hasOwn(values, declaration.id) && values[declaration.id] !== null && values[declaration.id] !== undefined;
-			const picked = given ? undefined : translationAt(declaration, document, use.path);
-			const drawnHere = picked ? picked.value : value;
+			const drawnHere = view.valueAt(declaration.id, use.path);
 			if (drawnHere === undefined) continue;
 			const text = plain(drawnHere);
 			const slide = drawn[index];
