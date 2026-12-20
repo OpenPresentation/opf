@@ -153,7 +153,12 @@ try {
 	await page.goto(hostUrl);
 	const view = () => page.frameLocator("#view");
 	// Choosing a format keeps the Export panel open: it is opened only when it is closed.
+	const more = async (frame, action) => {
+		await frame.locator("#deck-more").click();
+		await frame.locator(`#deck-menu [data-run="${action}"]`).click();
+	};
 	const openExport = async () => {
+		if (!(await view().locator(".opf-export-panel").isVisible()) && !(await view().locator(".opf-export-trigger").isVisible())) return more(view(), "export");
 		if (!(await view().locator(".opf-export-panel").isVisible())) await view().locator("#deck-export .opf-export-trigger").click();
 	};
 	const hostState = () => page.evaluate(() => window.host);
@@ -250,8 +255,8 @@ try {
 		assert.match(text, /Checks in the viewer: \d+ errors, \d+ warnings/);
 		assert.equal(first.structuredContent.edited, false);
 		assert.equal(first.structuredContent.document, undefined, "an unedited deck is not sent back");
-		// The footer's verdict is the editor's review pill, with the counts of its own review; the slide navigator and the version follow.
-		await view().locator("#deck-verdict .opf-review-pill").waitFor();
+		// The header's verdict is the editor's review pill, with the counts of its own review; the slide navigator and the version follow.
+		await view().locator("#deck-verdict .opf-review-pill").waitFor({ state: "attached" });
 		assert.match(await view().locator(".deck-foot #deck-nav .opf-nav-counter").innerText(), /^0?1 \/ 0?2$/);
 		assert.match(await view().locator("#deck-version").innerText(), /^OPF \d+\.\d+\.\d+/);
 	});
@@ -273,9 +278,48 @@ try {
 		await open({ document: deck });
 	});
 
+	await run("the overview, counter, filmstrip and expanded sidebar share one selection", async () => {
+		const strip = view().locator("#deck-strip");
+		const thumbs = view().locator("#deck-thumbs");
+		const items = thumbs.locator(".opf-thumbs-item");
+		assert.equal(await strip.getAttribute("aria-pressed"), "false");
+		assert.equal(await thumbs.isVisible(), false);
+		await view().locator("#deck-overview").click();
+		await items.first().waitFor();
+		assert.equal(await view().locator("#deck-stage").isVisible(), false);
+		await shoot("overview");
+		await items.nth(1).click();
+		assert.equal(await thumbs.isVisible(), false);
+		assert.equal(await view().locator(".opf-nav-counter").innerText(), "02 / 02");
+		await view().locator(".deck-jump").click();
+		await items.first().click();
+		await view().locator("#deck-overview").click();
+		await view().getByRole("button", { name: "Add slide" }).click();
+		await view().getByRole("menuitem", { name: "Title", exact: true }).click();
+		await view().getByRole("textbox", { name: "Edit title inline" }).press("Escape");
+		await view().locator("#deck-undo").click();
+		assert.equal(await items.count(), 2);
+		await view().locator(".deck-jump").click();
+		await items.first().click();
+		await strip.click();
+		assert.equal(await strip.getAttribute("aria-pressed"), "true");
+		assert.equal(await items.first().getAttribute("aria-current"), "true");
+		await strip.click();
+		await page.evaluate(() => window.hostSetMode("fullscreen"));
+		await items.first().waitFor();
+		const first = await items.first().boundingBox();
+		const second = await items.nth(1).boundingBox();
+		assert.ok(first.y < second.y && first.x === second.x);
+		await shoot("desktop-sidebar");
+		await page.evaluate(() => window.hostSetMode("inline"));
+		await thumbs.waitFor({ state: "hidden" });
+		assert.equal(await strip.getAttribute("aria-pressed"), "false");
+		await open({ document: deck });
+	});
+
 	await run("switches between Preview, Source and Both", async () => {
 		assert.equal(await view().locator("#deck-source").isVisible(), false);
-		await view().locator("#tab-source").click();
+		await more(view(), "source");
 		await view().locator("#deck-source .cm-editor").waitFor();
 		assert.match(await view().locator("#deck-source .cm-content").innerText(), /"Revenue grew 18% in Q3"/);
 		assert.equal(await view().locator(".deck-stage-col").isVisible(), false);
@@ -293,13 +337,13 @@ try {
 
 	await run("manual edits reach the model as context and Ask sends the typed request", async () => {
 		const send = view().locator("#deck-send");
-		assert.equal(await send.isDisabled(), false, "a request can start from the original deck");
+		assert.equal(await send.isVisible(), false, "inline requests use the conversation");
 		assert.equal(await view().locator("#deck-undo").isDisabled(), true);
 		const title = view().locator("#deck-title input");
 		await title.fill("Q3 board update");
 		await title.press("Enter");
 		await page.waitForFunction(() => window.host.context.some((update) => update.structuredContent?.edited), null, { timeout: 15000 });
-		// The footer says where the edits are: with the model, without a click.
+		// Sharing state is available in More without opening the composer.
 		await view().locator('#deck-sync[data-state="shared"]').waitFor({ state: "attached" });
 		assert.equal(await view().locator("#deck-sync").textContent(), "The assistant can see this version");
 		assert.equal(await view().locator("#deck-sync").isVisible(), false);
@@ -307,12 +351,21 @@ try {
 		assert.equal(update.structuredContent.document.name, "Q3 board update");
 		assert.match(update.content[0].text, /The user edited the deck in the OPF viewer/);
 		assert.match(update.content[0].text, /"name": "Q3 board update"/);
-		assert.equal(await send.isVisible(), true);
+		assert.equal(await send.isVisible(), false, "edits do not enable inline Ask");
+		await page.evaluate(() => window.hostSetMode("fullscreen"));
+		await send.waitFor();
 		assert.equal(await send.getAttribute("data-unsent"), "true", "Send is the primary action while there are unsent edits");
 		await send.click();
 		assert.equal(await view().getByRole("textbox", { name: /What should change on slide/ }).evaluate(el => el === document.activeElement), true);
 		assert.equal((await hostState()).messages.length, 0);
 		await view().locator("#deck-instruction").fill("Shorten the title");
+		await page.evaluate(() => window.hostSetMode("inline"));
+		await view().locator("#deck-request").waitFor({ state: "hidden" });
+		assert.equal(await send.isVisible(), false);
+		assert.equal((await hostState()).messages.length, 0);
+		await page.evaluate(() => window.hostSetMode("fullscreen"));
+		await send.click();
+		assert.equal(await view().locator("#deck-instruction").inputValue(), "Shorten the title");
 		await view().locator("#deck-instruction").press("Enter");
 		await page.waitForFunction(() => window.host.messages.length === 1, null, { timeout: 15000 });
 		assert.match((await hostState()).messages[0].content[0].text, /In the open deck, on slide \d+: Shorten the title/);
@@ -320,6 +373,8 @@ try {
 		assert.equal(await view().locator("#deck-status").innerText(), "Sent to the assistant", "another host took it: no more is claimed (in Claude it reads \"Sent to Claude for your approval\")");
 		assert.equal(await send.isDisabled(), false, "Send stays usable, to send again");
 		assert.equal(await send.getAttribute("data-unsent"), "false", "and is no longer the primary action");
+		await page.evaluate(() => window.hostSetMode("inline"));
+		await send.waitFor({ state: "hidden" });
 	});
 
 	await run("Undo and Redo, Find, the Review panel and the Design menu are the editor's own", async () => {
@@ -332,7 +387,7 @@ try {
 		await page.waitForFunction(() => window.host.context.at(-1)?.structuredContent?.document?.name === "Q3 board update", null, { timeout: 15000 });
 
 		assert.equal(await view().locator("#deck-find .opf-find").isVisible(), false);
-		await view().locator("#deck-find-open").click();
+		await more(view(), "find");
 		const field = view().locator("#deck-find input").first();
 		await field.waitFor();
 		await field.fill("churn");
@@ -341,14 +396,14 @@ try {
 		await field.press("Escape");
 		await view().locator("#deck-find .opf-find").waitFor({ state: "hidden" });
 
-		await view().locator("#deck-verdict .opf-review-pill").click();
+		await more(view(), "review");
 		await view().locator("#deck-review").waitFor();
 		assert.ok((await view().locator("#deck-review-panel").innerText()).trim().length > 0, "the Review panel lists its checks");
 		await shoot("review-light");
 		await view().locator("#deck-review-close").click();
 		await view().locator("#deck-review").waitFor({ state: "hidden" });
 
-		await view().locator(".opf-design-menu-trigger").click();
+		await more(view(), "design");
 		await view().locator(".opf-design-menu-popover").waitFor();
 		await shoot("design-light");
 		const theme = view().locator('.opf-design-menu-item[data-section="theme"][aria-checked="false"]').first();
@@ -361,12 +416,14 @@ try {
 		await open({ document: deck }, "light", { hostName: "Claude", download: true });
 		await view().locator("#deck-canvas svg").first().waitFor({ timeout: 60000 });
 		const frame = page.frame({ url: /\/view$/ });
-		// The three buttons are one bordered group of icon buttons.
+		await page.evaluate(() => window.hostSetMode("fullscreen"));
+		await view().locator(".opf-design-menu-trigger").waitFor();
+		// The expanded editor groups the three icon buttons.
 		const group = await frame.evaluate(() => {
 			const box = document.querySelector(".deck-panels");
 			return { label: box.getAttribute("aria-label"), role: box.getAttribute("role"), buttons: [...box.querySelectorAll("button")].filter((button) => button.getClientRects().length).map((button) => button.getAttribute("aria-label") || button.textContent.trim()), border: getComputedStyle(box).borderTopStyle };
 		});
-		assert.deepEqual(group, { label: "Design, find and export", role: "group", buttons: ["Design", "Find and replace", "Export"], border: "solid" });
+		assert.deepEqual(group, { label: "Design, find and export", role: "group", buttons: ["Design", "Find and replace", "Export"], border: "none" });
 		const panelState = () => frame.evaluate(() => {
 			const open = [...document.querySelectorAll(".opf-panel")].filter((panel) => !panel.hidden && panel.getClientRects().length);
 			const bar = document.querySelector(".deck-bar").getBoundingClientRect();
@@ -533,25 +590,28 @@ try {
 		const long = { name: "Field notes", language: "en-US", slides: Array.from({ length: 9 }, (_, index) => ({ id: `s${index + 1}`, title: `Slide number ${index + 1}`, blocks: [{ text: "One line of body text." }] })) };
 		await open({ document: long, slide: 9 }, "dark", { variables, width: 660, hostName: "Claude", download: true });
 		await view().locator("#deck-canvas", { hasText: "Slide number 9" }).waitFor({ timeout: 30000 });
+		assert.equal(await view().locator("#deck-thumbs").isVisible(), false);
+		await view().locator("#deck-strip").click();
+		await view().locator("#deck-thumbs").waitFor();
 		const frame = page.frame({ url: /\/view$/ });
 		const seen = await frame.evaluate(async () => {
 			await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 			const style = (selector) => getComputedStyle(document.querySelector(selector));
 			const strip = document.querySelector("#deck-thumbs .opf-thumbs").getBoundingClientRect();
 			const current = document.querySelector('#deck-thumbs [aria-current="true"]').getBoundingClientRect();
-			return { shell: style("#opf-deck").backgroundColor, text: style("#opf-deck").color, title: style(".deck-foot").color, counter: style(".opf-nav-counter").color, design: style(".opf-design-menu-trigger").color, send: [document.getElementById("deck-send").getAttribute("aria-label"), document.getElementById("deck-send").innerText], strip: [strip.left, strip.right], current: [current.left, current.right], height: document.getElementById("opf-deck").getBoundingClientRect().height };
+			return { shell: style("#opf-deck").backgroundColor, text: style("#opf-deck").color, title: style(".deck-foot").color, counter: style(".opf-nav-counter").color, design: style(".opf-design-menu-trigger").color, strip: [strip.left, strip.right], current: [current.left, current.right], height: document.getElementById("opf-deck").getBoundingClientRect().height };
 		});
 		assert.equal(seen.shell, "rgb(38, 38, 36)", "the view's surface is the host's background");
 		assert.equal(seen.text, "rgb(250, 249, 245)");
 		assert.equal(seen.counter, "rgb(250, 249, 245)", "the editor's own parts take the same text colour");
 		assert.equal(seen.design, "rgb(194, 192, 182)", "and its quiet icon buttons the same muted colour as the viewer's");
 		assert.equal(seen.title, "rgb(194, 192, 182)", "muted text is the host's secondary text");
-		assert.deepEqual(seen.send, ["Ask Claude to edit…", "Ask"], "660px: Ask shares the toolbar with Open and keeps its full accessible name");
+		assert.equal(await view().locator("#deck-send").isVisible(), false, "660px inline chat omits Ask");
 		assert.ok(seen.current[0] >= seen.strip[0] && seen.current[1] <= seen.strip[1] + 1, `the open slide's thumbnail is in the strip's view (${seen.current} in ${seen.strip})`);
 		assert.ok(seen.height < 560, `inline, the view is as tall as its slide needs (${seen.height}px)`);
 		await shoot("chat-dark-preview");
 		// Both in a column this narrow stacks the slide over the source, and Download is offered where the host saves files.
-		await view().locator("#tab-both").click();
+		await more(view(), "both");
 		await view().locator("#deck-source .cm-editor").waitFor();
 		const stacked = await frame.evaluate(() => {
 			const stage = document.querySelector(".deck-stage-col").getBoundingClientRect();
@@ -563,6 +623,8 @@ try {
 		await page.waitForFunction(() => window.host.displayModes.length > 0, null, { timeout: 15000 });
 		assert.deepEqual((await hostState()).displayModes, ["fullscreen"]);
 		await shoot("chat-dark-both-fullscreen");
+		assert.equal(await view().locator("#deck-send").getAttribute("aria-label"), "Ask Claude to edit…");
+		assert.equal(await view().locator("#deck-send").innerText(), "Ask");
 		await view().locator(".opf-source-action-download").click();
 		await page.waitForFunction(() => window.host.downloads.length === 1, null, { timeout: 15000 });
 		assert.match((await hostState()).downloads[0].contents[0].resource.uri, /\.opf\.json$/);
@@ -733,7 +795,7 @@ try {
 	});
 
 
-	await run("on a phone the slide comes first: two rows of chrome, the whole view in one screen, 44px targets, the Design sheet under the slide", async () => {
+	await run("on a phone the slide comes first: one title row, the whole view in one screen, 44px targets, the Design sheet under the slide", async () => {
 		// A touch phone (390 and 375 CSS pixels wide), the view inline at the host's full width, as Claude's iOS app shows it.
 		for (const [width, height] of [[390, 844], [375, 667]]) {
 			const phone = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
@@ -758,21 +820,40 @@ try {
 			});
 			assert.equal(laid.size, "compact narrow tiny");
 			assert.ok(laid.slideTop <= 160, `${width}px: the slide starts ${Math.round(laid.slideTop)}px down the view`);
-			assert.ok(laid.bar <= 100 && laid.rows === 2, `${width}px: two rows of chrome (${laid.rows} rows, ${Math.round(laid.bar)}px)`);
-			assert.ok(laid.view <= 460 && laid.footBottom <= 460, `${width}px: the name, the slide, the strip and the status line fit one phone screen (${Math.round(laid.view)}px)`);
+			assert.ok(laid.bar <= 52 && laid.rows === 1, `${width}px: one title row (${laid.rows} rows, ${Math.round(laid.bar)}px)`);
+			assert.ok(laid.view <= 330 && laid.footBottom <= 330, `${width}px: the title, slide and controls fit a compact card (${Math.round(laid.view)}px)`);
 			assert.deepEqual(laid.small, [], `${width}px: every control is at least 44 by 44`);
-			// Every action stays within two taps: More holds Find, Expand and (where the host saves files) Export.
+			if (shots) await tab.locator("#view").screenshot({ path: path.join(shots, `phone-preview-${width}.png`), scale: "css" });
+			const swipe = (dx, dy) => frame.evaluate(([x, y]) => {
+				const target = document.querySelector("#deck-stage");
+				const touch = (clientX, clientY) => new Touch({ identifier: 1, target, clientX, clientY });
+				target.dispatchEvent(new TouchEvent("touchstart", { touches: [touch(150, 100)] }));
+				target.dispatchEvent(new TouchEvent("touchend", { changedTouches: [touch(150 + x, 100 + y)] }));
+			}, [dx, dy]);
+			await swipe(-65, 110);
+			assert.equal(await inner.locator(".opf-nav-counter").innerText(), "01 / 02");
+			await swipe(-65, 5);
+			assert.equal(await inner.locator(".opf-nav-counter").innerText(), "02 / 02");
+			await inner.locator("#deck-strip").tap();
+			await inner.locator("#deck-thumbs").waitFor();
+			if (shots) await tab.locator("#view").screenshot({ path: path.join(shots, `phone-strip-${width}.png`), scale: "css" });
+			await inner.locator(".opf-thumbs-item").last().dispatchEvent("pointerdown", { pointerType: "touch", isPrimary: true });
+			await inner.getByRole("menuitem", { name: "Duplicate slide" }).press("Escape");
+			await inner.locator("#deck-strip").tap();
+			await swipe(65, 0);
+			assert.equal(await inner.locator(".opf-nav-counter").innerText(), "01 / 02");
+			// Every action stays within two taps.
 			await inner.locator("#deck-more").tap();
 			await inner.locator("#deck-menu").waitFor();
 			const items = await frame.evaluate(() => [...document.querySelectorAll("#deck-menu > :is(button, select)")].filter((item) => item.getClientRects().length).map((item) => [item.textContent, Math.round(item.getBoundingClientRect().height)]));
-			assert.deepEqual(items.map(([text]) => text), ["Find and replace", "Expand"]);
+			assert.deepEqual(items.map(([text]) => text), ["Show filmstrip", "Design", "View source", "Preview and source", "Find and replace", "Expand", "Open another deck…", "Review deck"]);
 			assert.ok(items.every(([, tall]) => tall >= 44), JSON.stringify(items));
 			await inner.locator('#deck-menu [data-run="find"]').tap();
 			await inner.locator("#deck-find input").first().waitFor();
 			assert.equal(await inner.locator("#deck-menu").isVisible(), false, "an item closes the menu");
 			await inner.locator("#deck-find input").first().press("Escape");
 			// The Design sheet: one section at a time with its current choice named, one scroll container, the slide in view above it.
-			await inner.locator(".opf-design-menu-trigger").tap();
+			await more(inner, "design");
 			await inner.locator(".opf-design-menu-popover").waitFor();
 			await tab.waitForTimeout(400);
 			const sheet = await frame.evaluate(() => {
@@ -804,10 +885,17 @@ try {
 		const result = await client.callTool({ name: "open_editor", arguments: {} });
 		await tab.evaluate((setup) => window.startView(setup), { viewUrl, arguments: {}, result, theme: "light", width: 320 });
 		await tab.frameLocator("#view").locator("#deck-canvas svg").first().waitFor({ timeout: 60000 });
-		await tab.frameLocator("#view").locator("#deck-more").tap();
+		const editorFrame = tab.frameLocator("#view");
+		await editorFrame.locator("#deck-thumbs").waitFor();
+		assert.equal(await editorFrame.locator("#deck-send").isVisible(), false, "the inline editor also uses chat");
+		assert.ok(await editorFrame.locator('.deck-quick[data-run="design"]').isVisible());
+		await editorFrame.locator('.deck-quick[data-run="source"]').tap();
+		await editorFrame.locator("#tab-preview").tap();
+		if (shots) await tab.locator("#view").screenshot({ path: path.join(shots, "phone-editor.png") });
+		await editorFrame.locator("#deck-more").tap();
 		const fit = await tab.frame({ url: /\/view$/ }).evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth, menu: [...document.querySelectorAll("#deck-menu > :is(button, select)")].filter((item) => item.getClientRects().length).map((item) => item.id || item.textContent) }));
 		assert.ok(fit.scroll <= fit.client, `320px: the page is ${fit.scroll}px wide in ${fit.client}px`);
-		assert.deepEqual(fit.menu, ["Find and replace", "Expand"]);
+		assert.deepEqual(fit.menu, ["Hide filmstrip", "Preview and source", "Find and replace", "Expand", "Review deck"]);
 		const open = tab.frameLocator("#view").getByRole("button", { name: "Open", exact: true });
 		await open.tap();
 		assert.ok(await tab.frameLocator("#view").getByRole("button", { name: "Open from device…" }).isVisible());
@@ -834,11 +922,13 @@ try {
 				return { selected: document.querySelectorAll("[data-canvas-selected], [data-canvas-editing]").length, active: document.activeElement?.tagName, hover: hover.map(([outer]) => outer?.conditionText ?? null) };
 			});
 			assert.deepEqual(calm, { selected: 0, active: "BODY", hover: ["(hover: hover)"] }, `${width}px: ${JSON.stringify(calm)}`);
-			// An edit: Send appears in the name's row, filled.
-			await inner.locator(".opf-design-menu-trigger").tap();
+			// A phone can be expanded too. Ask follows the host's display mode, not the width.
+			await more(inner, "design");
 			await inner.locator('.opf-design-menu-tab[data-section="colors"]').tap();
 			await inner.locator('.opf-design-menu-item[data-section="colors"][data-value="burnt-orange"]').evaluate((item) => item.click());
 			await inner.locator(".opf-design-menu-close").evaluate((item) => item.click());
+			assert.equal(await inner.locator("#deck-send").isVisible(), false);
+			await tab.evaluate(() => window.hostSetMode("fullscreen"));
 			await inner.locator('#deck-send[data-unsent="true"]').waitFor();
 			const row = await frame.evaluate(() => {
 				const box = (element) => element.getBoundingClientRect();
@@ -853,9 +943,11 @@ try {
 			assert.ok(row.row <= 46 && row.sendHeight >= 44, `${width}px: one row (${row.row}px)`);
 			assert.ok(row.right <= row.client, `${width}px: More ends inside the frame`);
 			await inner.locator("#deck-send").tap();
+			await inner.locator("#deck-scope").selectOption("deck");
 			await inner.locator("#deck-instruction").fill("Tighten the wording");
 			await inner.locator("#deck-request-send").tap();
 			await inner.locator('#deck-sync[data-state="sent"]').waitFor({ state: "attached" });
+			assert.equal(await tab.evaluate(() => window.host.messages.at(-1).content[0].text), "Across the entire open deck: Tighten the wording");
 			const foot = await frame.evaluate(() => {
 				const status = document.getElementById("deck-status");
 				const sync = document.getElementById("deck-sync");
@@ -871,7 +963,7 @@ try {
 		}
 	});
 
-	await run("in a very narrow pane with a mouse (Cursor's IDE chat pane, about 215px): two rows of chrome, nothing outside the frame, every action within two clicks, the Design sheet readable; under 200px the view keeps 200px and scrolls", async () => {
+	await run("in a very narrow pane with a mouse (Cursor's IDE chat pane, about 215px): one title row, nothing outside the frame, every action within two clicks, the Design sheet readable; under 200px the view keeps 200px and scrolls", async () => {
 		const jaguars = { name: "Jaguars of the Americas", language: "en-US", design: { theme: "studio" }, slides: [{ id: "t", title: "Jaguars", blocks: [{ text: "Power, stealth, and the wild heart of the Americas" }] }, { id: "a", title: "What we will cover", blocks: [{ items: ["Who they are", "Where they live"] }] }, { id: "b", title: "Range" }, { id: "c", title: "Conservation" }] };
 		const start = async (width, options = {}) => {
 			const context = await browser.newContext({ viewport: { width: 420, height: 900 }, ...options });
@@ -902,7 +994,7 @@ try {
 				outside: boxes.filter(({ box }) => box.left < -0.5 || box.right > client + 0.5).map(({ name }) => name), overlaps,
 				shown: ["deck-title", "tab-preview", "tab-source", "deck-more"].filter((id) => visible(document.getElementById(id))),
 				small: boxes.filter(({ box }) => box.height < 44).length, slide: Math.round(document.querySelector("#deck-canvas svg").getBoundingClientRect().width),
-				footOneLine: top(".deck-verdict") === top(".deck-nav"), thumbRows: new Set(thumbs).size,
+				footOneLine: top(".deck-browse") === top(".deck-nav"), thumbRows: new Set(thumbs).size,
 			};
 		});
 		for (const width of [215, 240]) {
@@ -911,10 +1003,10 @@ try {
 			assert.equal(laid.size, "compact narrow micro", `${width}px: a mouse keeps the 32px controls`);
 			assert.ok(laid.scroll <= laid.client, `${width}px: nothing scrolls sideways (${laid.scroll} in ${laid.client})`);
 			assert.deepEqual([laid.outside, laid.overlaps], [[], []], `${width}px: every control inside the frame, none over another`);
-			assert.deepEqual(laid.shown, ["deck-title", "tab-preview", "tab-source", "deck-more"], `${width}px: the name, Preview, Source and More are on screen`);
-			assert.ok(laid.rows === 2 && laid.bar <= 80, `${width}px: two rows of chrome (${laid.rows} rows, ${laid.bar}px)`);
+			assert.deepEqual(laid.shown, ["deck-title", "deck-more"], `${width}px: the name and More are on screen`);
+			assert.ok(laid.rows === 1 && laid.bar <= 52, `${width}px: one title row (${laid.rows} rows, ${laid.bar}px)`);
 			assert.ok(laid.slide >= laid.client - 4, `${width}px: the slide is ${laid.slide}px wide in ${laid.client}px`);
-			assert.ok(laid.footOneLine && laid.thumbRows === 1, `${width}px: the footer's verdict and navigator share a line, the thumbnails one row`);
+			assert.ok(laid.footOneLine && laid.thumbRows === 0, `${width}px: one navigation row, collapsed thumbnails`);
 			// More holds what the bar has no room for: Undo and Redo, Find, Expand. A host growing the frame to the view's height leaves it open.
 			await inner.locator("#deck-more").click();
 			await inner.locator("#deck-menu").waitFor();
@@ -922,7 +1014,7 @@ try {
 			await tab.waitForTimeout(300);
 			assert.equal(await inner.locator("#deck-menu").isVisible(), true, `${width}px: a resize that keeps the layout leaves More open`);
 			const items = await frame.evaluate(() => [...document.querySelectorAll("#deck-menu > button")].filter((item) => item.getClientRects().length).map((item) => [item.textContent, item.disabled, item.getBoundingClientRect().right <= document.documentElement.clientWidth]));
-			assert.deepEqual(items, [["Undo", true, true], ["Redo", true, true], ["Find and replace", false, true], ["Expand", false, true]], `${width}px: ${JSON.stringify(items)}`);
+			assert.deepEqual(items, [["Show filmstrip", false, true], ["Design", false, true], ["View source", false, true], ["Preview and source", false, true], ["Undo", true, true], ["Redo", true, true], ["Find and replace", false, true], ["Expand", false, true], ["Open another deck…", false, true], ["Review deck", false, true]], `${width}px: ${JSON.stringify(items)}`);
 			// The host line says what the host announced, each part whole on its line and inside the menu.
 			const about = await frame.evaluate(() => {
 				const line = document.getElementById("deck-about");
@@ -933,7 +1025,7 @@ try {
 			assert.deepEqual(about.parts, Array(5).fill([1, true]), `${width}px: each part wraps whole`);
 			await inner.locator("#deck-more").click();
 			// The Design sheet: one section at a time under the slide, its four segments wide enough to read.
-			await inner.locator(".opf-design-menu-trigger").click();
+			await more(inner, "design");
 			await inner.locator(".opf-design-menu-popover").waitFor();
 			await tab.waitForTimeout(400);
 			const sheet = await frame.evaluate(() => {
@@ -947,10 +1039,11 @@ try {
 			await inner.locator('.opf-design-menu-item[data-section="theme"][data-value="gazette"]').click();
 			await tab.waitForFunction(() => window.host.context.at(-1)?.structuredContent?.document?.design?.theme === "gazette", null, { timeout: 15000 });
 			await inner.locator(".opf-design-menu-close").click();
-			// After the edit Send joins the name's row, and More still ends inside the frame.
-			await inner.locator('#deck-send[data-unsent="true"]').waitFor();
+			// After the edit Ask remains hidden and More still ends inside the frame.
+			await inner.locator('#deck-send[data-unsent="true"]').waitFor({ state: "attached" });
+			assert.equal(await inner.locator("#deck-send").isVisible(), false);
 			const edited = await fit(frame);
-			assert.deepEqual([edited.outside, edited.overlaps, edited.rows], [[], [], 2], `${width}px after an edit: ${JSON.stringify(edited)}`);
+			assert.deepEqual([edited.outside, edited.overlaps, edited.rows], [[], [], 1], `${width}px after an edit: ${JSON.stringify(edited)}`);
 			// Undo from More takes the edit back.
 			await inner.locator("#deck-more").click();
 			await inner.locator('#deck-menu [data-run="undo"]').click();
@@ -966,12 +1059,12 @@ try {
 			if (shots) await tab.locator("#view").screenshot({ path: path.join(shots, `narrow-pane-${width}.png`) });
 			await context.close();
 		}
-		// A finger in the same pane keeps 44px targets, still in two rows inside the frame.
+		// A finger in the same pane keeps 44px targets inside the frame.
 		{
 			const { context, frame } = await start(240, { isMobile: true, hasTouch: true });
 			const laid = await fit(frame);
 			assert.equal(laid.size, "compact narrow tiny micro");
-			assert.deepEqual([laid.outside, laid.overlaps, laid.rows, laid.small], [[], [], 2, 0], `240px with a finger: ${JSON.stringify(laid)}`);
+			assert.deepEqual([laid.outside, laid.overlaps, laid.rows, laid.small], [[], [], 1, 0], `240px with a finger: ${JSON.stringify(laid)}`);
 			await context.close();
 		}
 		// Under 200px the view keeps 200px and the frame scrolls sideways; nothing overlaps.
@@ -1002,6 +1095,7 @@ try {
 		assert.match(canvas, /PantryPilot/, "the footer says the organization's name");
 		assert.match(canvas, /1 \/ 2/, "the slide tokens still resolve");
 		assert.doesNotMatch(canvas, /\{\{/, "no token is drawn as written in the preview");
+		await view().locator("#deck-strip").click();
 		await view().locator("#deck-thumbs svg").first().waitFor({ state: "attached", timeout: 60000 });
 		const thumbs = await view().locator("#deck-thumbs").evaluate((node) => node.textContent);
 		assert.doesNotMatch(thumbs, /\{\{/, "no token is drawn as written in the thumbnails");
