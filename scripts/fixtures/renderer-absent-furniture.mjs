@@ -84,7 +84,7 @@ await group('02','Inherited and local furniture, authored whitespace and metadat
  const source={name:'Furniture source preservation',author:'Probe author',organization:{id:'primary',name:'Probe organization'},design:{fontScheme:'roboto',header:{start:{text:' Authored\twords \r\n\r\nlast  \r'},center:{text:'{{organization.name}}'},end:{text:'{{slide.section}}'}},footer:{start:{date:' 2026-09-14 '},end:{text:'{{slide.number}}'}}},slides:[{title:'Hidden',text:'First body',notes:'First notes',design:{header:'none',footer:'none'}},{title:'Inherited',section:'Section',text:'Keep body words.',notes:'Second notes\nSecond line.'},{title:'Local',text:'Local body',notes:'Third notes',design:{header:{start:{text:'Local header'}},footer:{start:{text:'Local footer'}}}}]};
  const exported=await emit('source',source),{document}=await read('source',exported.bytes);
  assert.deepEqual(document.design.header,source.design.header);assert.deepEqual(document.design.footer,source.design.footer);
- assert.deepEqual(document.slides[0].design.header,false);assert.deepEqual(document.slides[0].design.footer,false);
+ assert.deepEqual(document.slides[0].design.header,'none');assert.deepEqual(document.slides[0].design.footer,'none');
  assert.deepEqual(document.slides[2].design.header,source.slides[2].design.header);assert.deepEqual(document.slides[2].design.footer,source.slides[2].design.footer);
  for(const key of ['name','author','organization'])assert.deepEqual(document[key],source[key]);
  assert.deepEqual(document.slides.map(s=>s.notes),source.slides.map(s=>s.notes));
@@ -95,7 +95,7 @@ await group('02','Inherited and local furniture, authored whitespace and metadat
 await group('03','Formatted date and slide-number fields, determinism and current host date',async()=>{
  const source=deck({start:{date:{value:'2026-04-23',format:'MMM d, yyyy'}},center:{date:{format:'MMMM d, yyyy'}},end:{text:'{{slide.number}} / {{deck.slideCount}}'}});
  const exported=await emit('first',source,{date:'2026-09-22'}),{document}=await read('first',exported.bytes);
- assert.deepEqual(exported.issues,[]);assert.deepEqual(document.design.footer,source.design.footer);assert.deepEqual(document.slides[0].design.footer,false);
+ assert.deepEqual(exported.issues,[]);assert.deepEqual(document.design.footer,source.design.footer);assert.deepEqual(document.slides[0].design.footer,'none');
  const slide=xml(exported.entries);assert.match(slide,/type="datetime4"/);assert.ok(slide.includes('Apr 23, 2026')&&slide.includes('September 22, 2026'));
  // A number with words around it is a live field with fixed runs in older opf-pptx and fixed text in newer ones (Keynote drops the words
  // next to a live field); either way the slide shows the number and ' / 3'. A text that is only the number stays a live slidenum field.

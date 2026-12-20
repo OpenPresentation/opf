@@ -30,7 +30,7 @@ speaker) are `{{ }}` variables inside the zone's `text` (FA-31): there are no pe
 
 Each native shape is the same shape the exporter wrote before (same name `OPF furniture N part K line 0`, same explicit
 `a:xfrm`, runs, fields and `OPF_FURNITURE_V1` tag) plus `<p:ph type=".." sz=".." idx=".."/>` and `a:spLocks noGrp`.
-The footer manifest marks such a part with `ph` (`dt`, `ftr` or `sldNum`). A slide whose `design.footer` is `false`
+The footer manifest marks such a part with `ph` (`dt`, `ftr` or `sldNum`). A slide whose `design.footer` is `"none"`
 (or has no such part) has no placeholder of that type, which the dialog shows as unchecked.
 
 ## Slide number with words around it (RR-91, RR-102)
