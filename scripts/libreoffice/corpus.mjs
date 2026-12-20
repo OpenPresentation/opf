@@ -7,6 +7,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { isExampleBuild } from "../native-acceptance/qualification/examples.mjs";
 import { decksForTier, sourceDecks, sourcesForTier } from "../native-acceptance/qualification/tiers.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -89,8 +90,9 @@ export function qualificationSelection(buildDir, { tier = "release", manifest = 
   const built = new Map(build.decks.map((deck) => [deck.id, deck]));
   const cases = [], failed = [];
   const planned = new Map(decksForTier(manifest, tier).map(({ deck, variants }) => [deck, new Set(variants)]));
-  // An explicit native --decks or --variants selection can name a manifest export outside this tier.
-  for (const deck of manifest.decks) for (const { name } of deck.variants ?? [{ name: "default" }]) {
+  // An explicit native --case can name an export outside this tier or a changelog example from the build.
+  const extra = build.decks.filter((deck) => isExampleBuild(deck) && !manifest.decks.some(({ id }) => id === deck.id));
+  for (const deck of [...manifest.decks, ...extra]) for (const { name } of deck.variants ?? [{ name: "default" }]) {
     if (!ids.includes(`q-${deck.id}${name === "default" ? "" : `~${name}`}`)) continue;
     if (!planned.has(deck.id)) planned.set(deck.id, new Set());
     planned.get(deck.id).add(name);

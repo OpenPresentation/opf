@@ -24,7 +24,7 @@ Editing in the application's user interface is not part of a run.
 | Application | System | How it is driven | Who runs it | State today |
 | --- | --- | --- | --- | --- |
 | Keynote (`keynote`) | macOS | AppleScript through Keynote's own scripting dictionary ([apps/keynote/](../scripts/native-acceptance/apps/keynote/README.md)) | An agent session or the owner on the Mac | The driver is in the repository and tested without Keynote. Not run in Keynote yet |
-| PowerPoint (`powerpoint`) | Windows | COM, one Windows PowerShell process for the whole run, read-only and without a window ([apps/powerpoint/](../scripts/native-acceptance/apps/powerpoint/README.md)) | The release supervisor session on the owner's Windows computer | The driver is in the repository and tested without PowerPoint (NT-16): on Windows `pnpm native powerpoint` runs it, elsewhere `--from-run` classifies its run directory. First runs in PowerPoint 16.0 on 2026-11-27: the smoke tier (13 files) and the release tier (74 files, 242 s in PowerPoint), every file opened, no window, no dialog, inputs unchanged. Not yet reviewed: `known/powerpoint.json` is empty and there is no PowerPoint summary under `runs/` |
+| PowerPoint (`powerpoint`) | Windows | COM, one Windows PowerShell process for the whole run, read-only and without a window ([apps/powerpoint/](../scripts/native-acceptance/apps/powerpoint/README.md)) | The release supervisor session on the owner's Windows computer | The driver is in the repository and tested without PowerPoint (NT-16): on Windows `pnpm native powerpoint` runs it, elsewhere `--from-run` classifies its run directory. First runs in PowerPoint 16.0 on 2026-11-27: the smoke tier (13 files) and the release tier (74 files, 242 s in PowerPoint), every file opened, no window, no dialog, inputs unchanged. The first reviewed baseline is `runs/0.37.0/powerpoint.json` |
 | LibreOffice Impress (`impress`) | Linux, in CI | LibreOffice's headless conversion, `scripts/libreoffice/run.mjs` in `nightly.yml` | GitHub's runners | The runner writes the shared format into its artifact ([libreoffice.md](libreoffice.md)); the first real run is the nightly after that change merges. The nightly does not run the classify step, and there is no `known/impress.json` yet |
 | PowerPoint for Mac (`powerpoint-mac`) | macOS | A reserved slot, no driver (decision D3) | The owner's: it needs a license and an install (opf#1314) | The command says "no driver yet" |
 
@@ -35,7 +35,7 @@ Impress runs on GitHub's runners.
 
 ```sh
 pnpm native <target> [--tier smoke|release|full|candidate] [--decks a,b] [--baseline <opf version>|none] [--out <dir>]
-                     [--from-run <dir>] [--warnings-dir <dir>] [--look deck#slide,...] [--release <x.y.z>]
+                     [--from-run <dir>] [--warnings-dir <dir>] [--look deck#slide,...] [--release <x.y.z>] [--review <file>]
                      [--write-summary] [--force-summary] [--json]
 ```
 
@@ -45,7 +45,7 @@ opens nothing. The full list of flags is in the command's reference.
 | Tier | What it runs today |
 | --- | --- |
 | `smoke` (the default) | About a dozen decks named in `tiers.smoke` of the qualification manifest, plus the decks that unreleased changelog fragments name in `native:` |
-| `release` | Every deck and variant of the qualification corpus (`scripts/native-acceptance/qualification/`), plus the gallery-layout and language decks that a known difference needs (`layouts-lots`, `lang-rtl`, `lang-cjk~native-body`), so every known difference that names a place can show again |
+| `release` | Examples named in changelog fragments, every deck and variant of the qualification corpus (`scripts/native-acceptance/qualification/`), plus the gallery-layout and language decks that a known difference needs (`layouts-lots`, `lang-rtl`, `lang-cjk~native-body`), so every known difference that names a place can show again |
 | `candidate` | For a release candidate: builds the `release` tier, hashes what each file's slides draw, and opens only the `smoke` tier, the files of the slides that fragments or `--look` name, and the files with a slide whose export changed since the baseline (every file of a deck whose masters, layouts or theme changed). It prints the selection before the run |
 | `full` | The corpus, plus every deck of the sources `gallery-layouts` (every gallery layout at three content sizes) and `languages` in every variant. The example decks cannot be built by the runner yet: they are listed as "not run" and the run exits with 2 |
 
@@ -66,7 +66,7 @@ pnpm native powerpoint --from-run D:/opf-work/native/run --inputs D:/opf-work/na
 ```
 
 The baseline is, by default, the newest version under `scripts/native-acceptance/runs/` that has the target, below the
-`--release` version when one is given; today that is 0.36.0 for Keynote. A run is never its own baseline.
+`--release` version when one is given. A run is never its own baseline.
 
 **A release candidate** is built from a workspace that still carries the previous release's version
 (`packages/cli/package.json`). `--release <x.y.z>` names the version the candidate will be released as. The report then names
@@ -131,7 +131,7 @@ summary); only a hidden slide may stay without a comparison.
 - anything on a slide no picture shows: a hidden slide, alt text, tags, names.
 
 This is why a change that alters the exported file names its slide in its changelog fragment (`native: [deck#slide]`,
-[changes/README.md](../changes/README.md)): the named slides are always `new`, so they are always looked at.
+[changes/README.md](../changes/README.md)): the initial classification always flags the named slides as `new`. Review each one in every run.
 
 ## What to do with a new item
 
@@ -151,8 +151,44 @@ Open its sheet and decide whose difference it is:
 4. **A difference that is gone** (`known-gone`, or a `new` slide whose score went down): retire the record (`status: retired`) or
    narrow its `where`.
 
-Then classify again (`pnpm native <target> --from-run <out>/run`, with the same `--release`). A run is clean when it exits
-with 0.
+### Record a review for one run
+
+Keep the original run and its build directory together. First check that the requested tier finished on the intended
+commit. If it exited with 2, fix the cause and repeat the tier in a new directory. A partial run cannot qualify.
+
+For an exit of 1, list the items with their review keys. Use a different review file for each tier. For example,
+in a shell where `out` names the candidate output directory, run
+
+```sh
+pnpm --silent native keynote --from-run "$out/run" --release 0.38.0 --json > "$out/findings.json"
+```
+
+Read each entry in `review.items` alongside its sheet or file evidence. Compare the preview and application pictures at
+the same scale. Keep decisions in `$out/review.json` outside the repository. Copy the exact key from the report and
+explain what you checked in at least five words and 24 characters. A decision for an intended change looks like this.
+
+```json
+{
+  "decisions": [
+    {
+      "key": "<key from review.items>",
+      "disposition": "no-defect",
+      "rationale": "The subtitle moved below the rule in both pictures. Both lines are visible."
+    }
+  ]
+}
+```
+
+Use `application-limit` or `earlier-defect` with the matching open known record's ID in `record` for a documented
+difference. Check the issue and first release for any earlier OPF defect. A new OPF defect goes to the release
+supervisor. Follow the release gate below.
+
+```sh
+pnpm native keynote --from-run "$out/run" --release 0.38.0 --review "$out/review.json"
+```
+
+Use `powerpoint` for PowerPoint. The original findings stay in `classify.json`. Read the replay report for outstanding
+items and the exit code. Retain the review file with the evidence and pass it again when writing the summary.
 
 ## The release gate
 
@@ -190,7 +226,7 @@ fonts. Details: [apps/powerpoint/README.md](../scripts/native-acceptance/apps/po
 - The summary of a release is `scripts/native-acceptance/runs/<version>/<target>.json` (decision D5). It is written from the
   reviewed candidate run, without opening Keynote again:
   `pnpm native keynote --from-run <out>/run --release <version> --write-summary`. Its `opf` is the release's version with the
-  candidate's commit. It is written only for a run that finished (exit 0 or 1), and it never replaces an existing summary unless
+  candidate's commit. With `--release` the run must exit 0. The command never replaces an existing summary unless
   `--force-summary` is given; without it the command says which file it would have replaced and exits with 2.
 - Commit the summary in a small pull request after the release, together with the updated known records: set `lastSeen` (the application's version and the release) on
   every record the run reported, and retire the records that are gone. No tool updates `lastSeen`; it is edited by hand.
