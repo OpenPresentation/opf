@@ -23,7 +23,7 @@ export function addDuration(start: number, duration: unknown): number | undefine
   const match = DURATION.exec(duration.trim());
   if (!match) return undefined;
   const [, years = '0', months = '0', weeks = '0', days = '0', hours = '0', minutes = '0', seconds = '0'] = match;
-  const date = new Date(start);
+  const date = new Date(Math.floor(start));
   const total = date.getUTCFullYear() * 12 + date.getUTCMonth() + Number(years) * 12 + Number(months);
   const year = Math.floor(total / 12), month = total % 12;
   const endOfMonth = new Date(0);

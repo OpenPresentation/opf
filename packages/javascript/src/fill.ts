@@ -163,10 +163,16 @@ function combine(decks: FilledDeck[]): Record<string, unknown> {
 				const follow = (node: unknown, key: string): void => {
 					if (isRecord(node) && typeof node[key] === "string") node[key] = local.get(node[key]) ?? node[key];
 				};
+				const followEnd = (connector: unknown, end: "from" | "to"): void => {
+					if (!isRecord(connector)) return;
+					const target = connector[end];
+					if (isRecord(target)) follow(target, "id");
+					else follow(connector, end);
+				};
 				for (const shape of slide.shapes) if (isRecord(shape)) {
 					follow(shape.at, "block");
-					follow(shape.connector, "from");
-					follow(shape.connector, "to");
+					followEnd(shape.connector, "from");
+					followEnd(shape.connector, "to");
 				}
 			}
 		}

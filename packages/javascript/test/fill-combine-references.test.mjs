@@ -33,3 +33,23 @@ test("combined records keep their datasets and internal slide links", () => {
   assert.equal(presentation.slides[5].blocks[1].chart.data.dataset, "sales-2");
   assert.equal(table.table.dataset, "shared");
 });
+
+test("combined connectors follow both forms of endpoint in each record", () => {
+  const template = {
+    template: true,
+    slides: [{
+      id: "diagram",
+      title: "Diagram",
+      blocks: [{ id: "body", type: "text", text: "Start" }],
+      shapes: [
+        { id: "end", shape: "rect", x: 0.65, y: 0.22, width: 0.16, height: 0.08 },
+        { connector: { from: { id: "body", site: 3 }, to: "end" } },
+      ],
+    }],
+  };
+  const { presentation } = fill(template, [{}, {}], { combine: true });
+  const report = validate(presentation, { only: ["format"] });
+  assert.equal(report.valid, true, JSON.stringify(report.findings));
+  assert.deepEqual(presentation.slides[0].shapes[1].connector, { from: { id: "body", site: 3 }, to: "end" });
+  assert.deepEqual(presentation.slides[1].shapes[1].connector, { from: { id: "body-2", site: 3 }, to: "end-2" });
+});
