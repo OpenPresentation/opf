@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { checkoutLimit, fileLimit, measure, shallowSize } from './check-checkout-size.mjs';
-import { parseLock, restore } from './fetch-assets.mjs';
+import { parseLock, reportLinks, restore } from './fetch-assets.mjs';
 
 function scratch(t) {
   const dir = mkdtempSync(path.join(tmpdir(), 'opf-budget-'));
@@ -58,4 +58,9 @@ test('detached HEAD, history and untracked files, pinned binary restore and offl
   writeFileSync(path.join(dest, file), 'changed');
   assert.throws(() => restore(lock, dest, 'offline'), /checksum mismatch/);
   assert.equal(readFileSync(path.join(dest, file), 'utf8'), 'changed');
+});
+
+test('full reports preserve local and external destinations from their new location', () => {
+  const md = '[audit](inputs/results.json) [doc](readme.md#summary) [top](#top) [site](https://example.org)';
+  assert.equal(reportLinks(md, 'docs/a/report.md'), '[audit](../../docs/a/inputs/results.json) [doc](../../docs/a/readme.md#summary) [top](#top) [site](https://example.org)');
 });

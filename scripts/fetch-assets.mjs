@@ -70,6 +70,15 @@ export function restore({ ref, files }, directory, source = remote) {
   }
 }
 
+// Full reports have moved two directories below the root. Rebase their links
+// from the source program directory, preserving anchors and external URLs.
+export function reportLinks(markdown, original) {
+  return markdown.replace(/\]\((?![a-z]+:|#|\/)([^)]+)\)/gi, (_, link) => {
+    const target = path.posix.join(path.posix.dirname(original), link);
+    return '](' + path.posix.relative('artifacts/trackers', target) + ')';
+  });
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const lock = parseLock(readFileSync(new URL('assets.lock', import.meta.url), 'utf8'));
   const fidelity = process.argv.includes('--fidelity');
@@ -82,6 +91,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const { tracker } = buildTracker();
     writeFileSync(path.join(root, FILES.json), serialize(tracker));
     mkdirSync(path.join(root, 'artifacts/trackers'), { recursive: true });
-    writeFileSync(path.join(root, 'artifacts/trackers', name + '-tracker.md'), renderMarkdown(tracker));
+    const report = path.join(root, 'artifacts/trackers', name + '-tracker.md');
+    writeFileSync(report, reportLinks(renderMarkdown(tracker), FILES.markdown));
   }
 }
