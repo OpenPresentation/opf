@@ -14,6 +14,7 @@
 // native PowerPoint comparison output (overrides.nativeEvidence) and the committed parity results. Authored data:
 // docs/programs/font-fidelity-everywhere/font-tracker.overrides.json (owner plan text, reconciled next
 // actions, evidence keys, classes, scripts, style rules and in-flight candidates).
+import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -1287,10 +1288,22 @@ export function serialize(tracker) {
   return `${JSON.stringify(tracker, null, 2)}\n`;
 }
 
+/** The tracked page stays small. Its digest covers every detail in the local report. */
+export function renderSummary(tracker) {
+  const full = renderMarkdown(tracker);
+  const hash = createHash("sha256").update(serialize(tracker)).digest("hex");
+  const summary = full.slice(full.indexOf("## Summary"), full.indexOf("## Priority queue"));
+  return [
+    full.split("\n")[0], "",
+    "Generated from the [pinned inputs](../../checkout.md). Run `node scripts/fetch-assets.mjs --fidelity` for the full report in `artifacts/trackers/font-tracker.md` and the local `font-tracker.json` beside this page.",
+    "", "JSON SHA-256 `" + hash + "`", "", summary.trimEnd(), "",
+  ].join("\n");
+}
+
 /** Build both outputs in memory and report which committed files differ. */
 export function checkTracker({ root = ROOT } = {}) {
   const { tracker } = buildTracker({ root });
-  const expected = { [FILES.json]: serialize(tracker), [FILES.markdown]: renderMarkdown(tracker) };
+  const expected = { [FILES.json]: serialize(tracker), [FILES.markdown]: renderSummary(tracker) };
   const drift = [];
   for (const [file, text] of Object.entries(expected)) {
     let actual = null;

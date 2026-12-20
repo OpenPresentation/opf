@@ -30,13 +30,13 @@ Each deck embeds the records it references (`opf embed -i`), so it validates and
 
 ## Photographs
 
-The files in [`photos/`](./photos/) are byte-identical copies of photographs in [`packages/photos`](../../packages/photos/README.md), each CC0 or public domain. A deck reads only files beside it, so the decks carry their own copies; the source page, the original file and the license evidence of each are in `packages/photos/photos.manifest.json` under the same file name.
+The files in [`photos/`](https://github.com/OpenPresentation/opf/tree/c705937b24cc3bfc5117cd671cfdc1606470b71e/examples/kinds/photos/) are byte-identical copies of photographs in [`packages/photos`](../../packages/photos/README.md), each CC0 or public domain. A deck reads only files beside it, so the decks carry their own copies; the source page, the original file and the license evidence of each are in `packages/photos/photos.manifest.json` under the same file name.
 
 | File | Author | Source | License |
 | --- | --- | --- | --- |
-| [`coffee-beans-dark.jpg`](./photos/coffee-beans-dark.jpg) | Michelle Grewe from 'Murica | Wikimedia Commons | `CC0-1.0` |
-| [`coffee-beans-on-white.jpg`](./photos/coffee-beans-on-white.jpg) | Raysonho @ Open Grid Scheduler / Grid Engine | Wikimedia Commons | `CC0-1.0` |
-| [`hillside-lane.jpg`](./photos/hillside-lane.jpg) | Bgag | Wikimedia Commons | `CC0-1.0` |
-| [`leaf-veins.jpg`](./photos/leaf-veins.jpg) | SpessiG | Wikimedia Commons | `CC0-1.0` |
-| [`old-laboratory.jpg`](./photos/old-laboratory.jpg) | NPS Photo | Wikimedia Commons | `public-domain` |
-| [`stove-embers.jpg`](./photos/stove-embers.jpg) | Stefano Tübingen | Wikimedia Commons | `CC0-1.0` |
+| [`coffee-beans-dark.jpg`](https://github.com/OpenPresentation/opf/blob/c705937b24cc3bfc5117cd671cfdc1606470b71e/examples/kinds/photos/coffee-beans-dark.jpg) | Michelle Grewe from 'Murica | Wikimedia Commons | `CC0-1.0` |
+| [`coffee-beans-on-white.jpg`](https://github.com/OpenPresentation/opf/blob/c705937b24cc3bfc5117cd671cfdc1606470b71e/examples/kinds/photos/coffee-beans-on-white.jpg) | Raysonho @ Open Grid Scheduler / Grid Engine | Wikimedia Commons | `CC0-1.0` |
+| [`hillside-lane.jpg`](https://github.com/OpenPresentation/opf/blob/c705937b24cc3bfc5117cd671cfdc1606470b71e/examples/kinds/photos/hillside-lane.jpg) | Bgag | Wikimedia Commons | `CC0-1.0` |
+| [`leaf-veins.jpg`](https://github.com/OpenPresentation/opf/blob/c705937b24cc3bfc5117cd671cfdc1606470b71e/examples/kinds/photos/leaf-veins.jpg) | SpessiG | Wikimedia Commons | `CC0-1.0` |
+| [`old-laboratory.jpg`](https://github.com/OpenPresentation/opf/blob/c705937b24cc3bfc5117cd671cfdc1606470b71e/examples/kinds/photos/old-laboratory.jpg) | NPS Photo | Wikimedia Commons | `public-domain` |
+| [`stove-embers.jpg`](https://github.com/OpenPresentation/opf/blob/c705937b24cc3bfc5117cd671cfdc1606470b71e/examples/kinds/photos/stove-embers.jpg) | Stefano Tübingen | Wikimedia Commons | `CC0-1.0` |

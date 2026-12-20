@@ -219,3 +219,7 @@ The published `@openpresentation/opf` package carries the schemas, catalogs, ref
 ## License
 
 MIT. See [LICENSE](./LICENSE).
+
+## Building from a clone
+
+Run `pnpm install --frozen-lockfile` at the repository root to [restore pinned fonts, photos and test data](docs/checkout.md) before building.

@@ -137,6 +137,10 @@ jobs:
 
       # --- lint ---------------------------------------------------------------------------------------------------------------
 
+      - name: Enforce shallow checkout and individual file budgets
+        if: ${{ matrix.job == 'lint' && (matrix.kind == 'static' || matrix.kind == 'docs') }}
+        run: pnpm run check:checkout-size
+
       - name: Checks mapped to the changed docs
         if: ${{ matrix.job == 'lint' && matrix.kind == 'docs' }}
         run: node scripts/check-changed.mjs --base "origin/${{ github.base_ref }}"
