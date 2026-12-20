@@ -385,8 +385,18 @@ test('freshness compares fractional retrieval times and the as-of option rejects
   assert.equal(count('2026-11-25T09:30:00.449Z'), 0);
   assert.equal(count('2026-11-25T09:30:00.450Z'), 0);
   assert.equal(count('2026-11-25T09:30:00.451Z'), 1);
+  assert.equal(count('2026-11-25T09:30:00.4499999Z'), 0);
+  assert.equal(count('2026-11-25T09:30:00.4500001Z'), 1);
   assert.throws(() => count('2026-11-25T09:30:00+24:00'), /asOf/);
   assert.throws(() => count('2026-11-25T09:30:00-01:60'), /asOf/);
+});
+
+test('fractional freshness compares exactly across a whole second', () => {
+  const document = deck({ datasources: { warehouse: { refreshEvery: 'PT0.1S' } }, datasets: { revenue: dataset({ datasource: 'warehouse', retrieved: '2026-11-25T09:30:00.95Z' }) } });
+  const count = (asOf) => rules(run(document, { asOf }), 'opf/dataset-stale').length;
+  assert.equal(count('2026-11-25T09:30:01.0499999Z'), 0);
+  assert.equal(count('2026-11-25T09:30:01.05Z'), 0);
+  assert.equal(count('2026-11-25T09:30:01.0500001Z'), 1);
 });
 
 test('calendar freshness preserves the day of a submillisecond pre-epoch instant', () => {

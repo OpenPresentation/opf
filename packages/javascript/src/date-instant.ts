@@ -1,7 +1,7 @@
 const INSTANT = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(\.\d+)?)?(Z|[+-]\d{2}:\d{2})?)?$/i;
 
 /** Read calendar fields in UTC first, then apply the declared zone. Keep fractional seconds separately for ordering. */
-export function instantParts(text: string): { milliseconds: number; fraction: number } | undefined {
+export function instantParts(text: string): { milliseconds: number; fraction: number; fractionDigits: string } | undefined {
   const match = INSTANT.exec(text.trim());
   if (!match) return undefined;
   const [, year, month, day, hour = '0', minute = '0', second = '0', fraction = '0', zone] = match;
@@ -18,7 +18,7 @@ export function instantParts(text: string): { milliseconds: number; fraction: nu
     if (hours > 23 || minutes > 59) return undefined;
     offset = (zone.startsWith('-') ? -1 : 1) * (hours * 60 + minutes);
   }
-  return { milliseconds: date.getTime() - offset * 60_000, fraction: Number(fraction) };
+  return { milliseconds: date.getTime() - offset * 60_000, fraction: Number(fraction), fractionDigits: fraction.slice(1) };
 }
 
 /** Milliseconds since the epoch. A missing time or zone is read in UTC. */

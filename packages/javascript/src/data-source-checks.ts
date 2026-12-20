@@ -4,7 +4,7 @@
 //
 // Browser-safe and synchronous: no file access, no network, no system clock.
 import type { DataDiagnostic } from './chart-data.js';
-import { parseInstant } from './date-instant.js';
+import { instantParts, parseInstant } from './date-instant.js';
 import { dataSourcesOf, resolveDataSource } from './data-sources.js';
 
 export { parseInstant };
@@ -18,19 +18,38 @@ const at = (base: string, ...keys: (string | number)[]): string => `${base}${key
 
 const DURATION = /^P(?=\d|T\d)(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?(?:T(?=\d)(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?)?$/;
 /** The instant an ISO 8601 duration after `start` (months and years by the calendar, in UTC, a day past the end of the month clamped to its last day); undefined for text that is no duration. */
-export function addDuration(start: number, duration: unknown): number | undefined {
+function addDuration(start: number, duration: unknown): { milliseconds: number; fractionDigits: string } | undefined {
   if (typeof duration !== 'string') return undefined;
   const match = DURATION.exec(duration.trim());
   if (!match) return undefined;
   const [, years = '0', months = '0', weeks = '0', days = '0', hours = '0', minutes = '0', seconds = '0'] = match;
-  const date = new Date(Math.floor(start));
+  const [wholeSeconds, fractionDigits = ''] = seconds.split('.');
+  const date = new Date(start);
   const total = date.getUTCFullYear() * 12 + date.getUTCMonth() + Number(years) * 12 + Number(months);
   const year = Math.floor(total / 12), month = total % 12;
   const endOfMonth = new Date(0);
   endOfMonth.setUTCFullYear(year, month + 1, 0);
   const moved = new Date(date);
   moved.setUTCFullYear(year, month, Math.min(date.getUTCDate(), endOfMonth.getUTCDate()));
-  return moved.getTime() + (start - date.getTime()) + ((Number(weeks) * 7 + Number(days)) * 24 * 60 * 60 + Number(hours) * 3600 + Number(minutes) * 60 + Number(seconds)) * 1000;
+  const milliseconds = moved.getTime() + ((Number(weeks) * 7 + Number(days)) * 24 * 60 * 60 + Number(hours) * 3600 + Number(minutes) * 60 + Number(wholeSeconds)) * 1000;
+  return Number.isSafeInteger(milliseconds) ? { milliseconds, fractionDigits } : undefined;
+}
+
+type InstantWithFraction = { milliseconds: number; fractionDigits: string };
+
+/** Compare within two neighboring whole seconds, keeping the fractional digits out of the epoch number. */
+function isPastDeadline(asOf: InstantWithFraction, retrieved: InstantWithFraction, due: InstantWithFraction): boolean {
+  const elapsedSeconds = (asOf.milliseconds - due.milliseconds) / 1000;
+  if (elapsedSeconds < 0 || elapsedSeconds >= 2) return elapsedSeconds >= 2;
+  const precision = Math.max(asOf.fractionDigits.length, retrieved.fractionDigits.length, due.fractionDigits.length);
+  // Add from right to left. A more significant differing digit replaces the previous comparison.
+  let carry = 0, order = 0;
+  for (let i = precision - 1; i >= 0; i--) {
+    const sum = Number(retrieved.fractionDigits[i] ?? 0) + Number(due.fractionDigits[i] ?? 0) + carry;
+    carry = sum >= 10 ? 1 : 0;
+    order = Number(asOf.fractionDigits[i] ?? 0) - (sum % 10) || order;
+  }
+  return elapsedSeconds === carry ? order > 0 : elapsedSeconds > carry;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -99,9 +118,9 @@ export function provenanceDiagnostics(node: unknown, path: string, document: unk
   if (record(datasource)) credentialDiagnostics(datasource, at(path, 'datasource'), diagnostics);
   if (options.asOf !== undefined && typeof node.retrieved === 'string') {
     const source = resolveDataSource(datasource, document);
-    const asOf = parseInstant(options.asOf), retrieved = parseInstant(node.retrieved);
-    const due = source?.refreshEvery !== undefined && retrieved !== undefined ? addDuration(retrieved, source.refreshEvery) : undefined;
-    if (asOf !== undefined && due !== undefined && due < asOf) {
+    const asOf = typeof options.asOf === 'string' ? instantParts(options.asOf) : undefined, retrieved = instantParts(node.retrieved);
+    const due = source?.refreshEvery !== undefined && retrieved !== undefined ? addDuration(retrieved.milliseconds, source.refreshEvery) : undefined;
+    if (asOf && retrieved && due && isPastDeadline(asOf, retrieved, due)) {
       diagnostics.push({ code: 'dataset-stale', severity: 'warning', path: at(path, 'retrieved'), message: `retrieved ${node.retrieved}, and its data source refreshes every ${source!.refreshEvery}, so as of ${options.asOf} the data is stale; take it from the data source again and update retrieved` });
     }
   }
