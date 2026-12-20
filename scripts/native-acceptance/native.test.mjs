@@ -542,3 +542,36 @@ test('--tier candidate builds the source decks the release tier names (NT-10 gro
   assert.equal(report.selection.total, 4, 'gamma~default is among the hashed release files');
   assert.deepEqual(report.notRun, []);
 });
+
+test('candidate replay applies a completed named-slide review and refuses incomplete evidence', async () => {
+  const { deps, lines, out } = await setup();
+  const release = ['--baseline', 'none', '--tier', 'candidate', '--release', '0.38.0', '--look', 'alpha#1', '--no-sheets'];
+  const live = await runNative(['keynote', '--out', out, ...release, '--write-summary'], deps);
+  assert.equal(live.exit, 1, lines.join('\n'));
+  assert.equal(live.report.summary, undefined);
+  const runDir = path.join(out, 'run');
+  const args = ['keynote', '--from-run', runDir, ...release, '--write-summary'];
+  const unreviewed = await runNative(args, deps);
+  assert.equal(unreviewed.exit, 1, lines.join('\n'));
+  assert.equal(unreviewed.report.summary, undefined);
+  const [item] = unreviewed.report.review.items;
+  assert.equal(item.slide, 1);
+  assert.ok(item.noDefect);
+  const sidecar = path.join(runDir, 'review.json');
+  writeFileSync(sidecar, JSON.stringify({ decisions: [{ key: item.key, disposition: 'no-defect', rationale: 'Native and OPF both show the expected text and positions.' }] }));
+  const reviewed = await runNative([...args, '--review', sidecar], deps);
+  assert.equal(reviewed.exit, 0, lines.join('\n'));
+  assert.equal(reviewed.report.review.applied.length, 1);
+  const summary = JSON.parse(readFileSync(reviewed.report.summary, 'utf8'));
+  assert.equal(summary.files.find(({ id }) => id === 'alpha~default').classes[0], 's');
+  const classified = JSON.parse(readFileSync(path.join(runDir, 'classify.json'), 'utf8'));
+  assert.equal(classified.files.find(({ id }) => id === 'alpha~default').slides[0].class, 'new');
+
+  const resultFile = path.join(runDir, 'files', 'alpha~default', 'result.json');
+  const result = JSON.parse(readFileSync(resultFile, 'utf8'));
+  result.verbs.render.status = 'not-run';
+  writeFileSync(resultFile, JSON.stringify(result));
+  const incomplete = await runNative([...args, '--review', sidecar, '--force-summary'], deps);
+  assert.equal(incomplete.exit, 2);
+  assert.equal(incomplete.report.summary, undefined);
+});
