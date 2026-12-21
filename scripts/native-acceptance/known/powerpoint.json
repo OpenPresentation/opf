@@ -532,6 +532,42 @@
       "skill": false,
       "status": "open",
       "note": "By design: Segoe UI is not bundled; build.json reports Segoe UI Light drawn with Red Hat Display, a visual substitute. The file names Segoe UI Light and Segoe UI Semilight, which PowerPoint reports. Line breaks are the same."
+    },
+    {
+      "id": "kn-pp-sunburst-layout",
+      "title": "Native sunburst layout",
+      "feature": "charts",
+      "sees": "PowerPoint can sort sectors by size, leave a larger center hole and turn labels to fit. The same categories carry the highlights.",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "coverage-charts",
+          "slide": 30
+        },
+        {
+          "deck": "example-884288c2b7be90baf8766e3d",
+          "slide": 3
+        },
+        {
+          "deck": "example-884288c2b7be90baf8766e3d",
+          "slide": 4
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.38.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.38.0"
+      },
+      "issue": null,
+      "skill": false,
+      "status": "open",
+      "note": "PowerPoint 16.0 build 20625.20232. Check each segment by name. A color or highlight on the wrong category is a separate export defect."
     }
   ]
 }

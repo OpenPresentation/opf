@@ -183,6 +183,9 @@ const outsideDataLabels = (spec, options) => Boolean(options?.dataLabels) && !op
   !['center', 'inside-end', 'inside-base'].includes(options.dataLabels.position);
 
 export function chartexLabelColor({spec, series, labelColor, markLabelColor, markLabelBackground, palette, options, waterfall, funnelColors = 0}) {
+  // In PowerPoint 16.0 a chart-wide color in either style entry tints the automatic
+  // sunburst labels red and yellow. Leave both colors unset for dark and light labels.
+  if (spec.layoutId === 'sunburst') return null;
   if (spec.layoutId === 'funnel' && markLabelColor && series[0]) return funnelLabel(series[0].values, palette[0], {palette, markLabelColor, markLabelBackground, funnelColors}).color;
   if (spec.layoutId === 'waterfall' && waterfall?.labels && !options?.dataLabels && !options?.dataLabelsOff) return markLabelColor ?? labelColor;
   if (outsideDataLabels(spec, options)) return markLabelColor ?? labelColor;
@@ -262,7 +265,7 @@ function insideLabels(spec, entry, color, {palette, markLabelColor, markLabelBac
   if (!markLabelColor || (spec.layoutId !== 'treemap' && spec.layoutId !== 'funnel' && spec.layoutId !== 'sunburst')) return undefined;
   if (spec.layoutId === 'sunburst') {
     const field = pointLabelField(options?.dataLabels?.content ?? ['category']);
-    const points = sunburstPoints(sunburst, entry.values.length)
+    const points = sunburstPoints(sunburst)
       .map(({idx, fill}) => `<cx:dataLabel idx="${idx}">${pointTextProperties(insideLabelColor(fill, markLabelColor, markLabelBackground), font, textSize, field)}</cx:dataLabel>`).join('');
     return {text: undefined, points};
   }
@@ -273,19 +276,24 @@ function insideLabels(spec, entry, color, {palette, markLabelColor, markLabelBac
   return {text: undefined, points};
 }
 
-// 0.38: a sunburst's points and their fills (index.js: core chartSunburstPlan and chartSunburstColors, RRGGBB). A leaf is the point of each row
-// it sums (idx = the row); a segment with segments outside it is a point after the rows, numbered in the plan's order (parents before their
-// children, in the order the rows first name them): idx = row count + its place among those segments.
-function sunburstPoints(sunburst, rows) {
+// PowerPoint numbers a sunburst in source row order, before sorting sectors by size. A run of
+// siblings shares its parent, but returning to a branch starts another parent. Each leaf gets
+// a point even when its name repeats. The preview plan groups equal paths across all rows.
+function sunburstPoints(sunburst) {
   if (!sunburst) return [];
-  const points = [];
-  let parent = 0;
+  const paths = [];
   sunburst.plan.nodes.forEach((node, index) => {
-    const fill = sunburst.fills[index];
-    if (node.leaf) for (const row of node.rows) points.push({idx: row, fill});
-    else points.push({idx: rows + parent++, fill});
+    for (const row of node.rows) (paths[row] ??= [])[node.level] = index;
   });
-  return points.sort((a, b) => a.idx - b.idx);
+  const points = [];
+  paths.forEach((path, row) => {
+    path.forEach((index, level) => {
+      if (level === path.length - 1 || paths[row - 1]?.[level] !== index) {
+        points.push({idx: points.length, fill: sunburst.fills[index]});
+      }
+    });
+  });
+  return points;
 }
 
 // The text field a point label's cx:txPr names: the first part the label shows, in PowerPoint's order (series name, category name,
@@ -368,7 +376,7 @@ export function chartexPartXml({spec, series, hasCategories, number, workbookRel
     const color = palette[index % palette.length];
     const letter = columnLetters(index + 1 + valueOffset);
     const pointFills = spec.layoutId === 'sunburst'
-      ? sunburstPoints(sunburst, entry.values.length).map(({idx, fill: pointColor}) => `<cx:dataPt idx="${idx}"><cx:spPr>${solidFill(pointColor)}${separator}</cx:spPr></cx:dataPt>`).join('')
+      ? sunburstPoints(sunburst).map(({idx, fill: pointColor}) => `<cx:dataPt idx="${idx}"><cx:spPr>${solidFill(pointColor)}${separator}</cx:spPr></cx:dataPt>`).join('')
       : chartexPointColors(spec.layoutId, entry.values, palette, waterfall, funnelColors)
         .map((pointColor, row) => pointColor ? `<cx:dataPt idx="${row}"><cx:spPr>${solidFill(pointColor)}${connectors ? '<a:ln><a:noFill/></a:ln>' : ''}</cx:spPr></cx:dataPt>` : '').join('');
     // Box whiskers, median lines and mean markers are drawn with the series line; without one PowerPoint used black (native check 2026-09-30).
@@ -425,14 +433,16 @@ export function chartStyleXml({labelColor = '000000', dataLabelColor = labelColo
   const face = escapeXml(font);
   const faintLine = `<a:ln w="9525" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:srgbClr val="${gridColor}"/></a:solidFill><a:round/></a:ln>`;
   const entry = (name, {fillIdx = '0', fillColor = '', fontColor = textColor, spPr = '', size = '', mods = '', text = labelColor} = {}) =>
-    `<cs:${name}${mods ? ` mods="${mods}"` : ''}><cs:lnRef idx="0"/><cs:fillRef idx="${fillIdx}">${fillColor}</cs:fillRef><cs:effectRef idx="0"/><cs:fontRef idx="minor">${fontColor}</cs:fontRef>${spPr ? `<cs:spPr>${spPr}</cs:spPr>` : ''}${size ? `<cs:defRPr sz="${size}" kern="1200">${solidFill(text)}<a:latin typeface="${face}"/><a:ea typeface="${face}"/><a:cs typeface="${face}"/></cs:defRPr>` : ''}</cs:${name}>`;
+    `<cs:${name}${mods ? ` mods="${mods}"` : ''}><cs:lnRef idx="0"/><cs:fillRef idx="${fillIdx}">${fillColor}</cs:fillRef><cs:effectRef idx="0"/><cs:fontRef idx="minor">${fontColor}</cs:fontRef>${spPr ? `<cs:spPr>${spPr}</cs:spPr>` : ''}${size ? `<cs:defRPr sz="${size}" kern="1200">${text === null ? '' : solidFill(text)}<a:latin typeface="${face}"/><a:ea typeface="${face}"/><a:cs typeface="${face}"/></cs:defRPr>` : ''}</cs:${name}>`;
   const entries = STYLE_ENTRIES.map(name => {
     switch (name) {
       case 'dataPointMarkerLayout': return '<cs:dataPointMarkerLayout symbol="circle" size="5"/>';
       case 'axisTitle': return entry(name, {fontColor: textColor, size: '1000'});
       case 'categoryAxis': case 'valueAxis': case 'seriesAxis': return entry(name, {fontColor: textColor, spPr: faintLine, size: textSize});
       case 'chartArea': return entry(name, {mods: 'allowNoFillOverride allowNoLineOverride', spPr: `<a:solidFill><a:schemeClr val="bg1"/></a:solidFill>${faintLine}`, size: textSize});
-      case 'dataLabel': case 'dataLabelCallout': return entry(name, {fontColor: `<a:srgbClr val="${dataLabelColor}"/>`, text: dataLabelColor, size: textSize});
+      case 'dataLabel': case 'dataLabelCallout':
+        if (dataLabelColor === null) return entry(name, {fontColor: '', text: null, size: textSize});
+        return entry(name, {fontColor: `<a:srgbClr val="${dataLabelColor}"/>`, text: dataLabelColor, size: textSize});
       case 'dataTable': case 'legend': case 'trendlineLabel': return entry(name, {fontColor: textColor, size: textSize});
       case 'dataPoint': case 'dataPoint3D': case 'dataPointWireframe': case 'upBar': case 'floor': case 'wall':
         return entry(name, {fillIdx: '1', fillColor: '<cs:styleClr val="auto"/>', spPr: '<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>'});

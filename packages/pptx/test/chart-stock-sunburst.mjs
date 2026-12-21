@@ -82,13 +82,28 @@ assert.deepEqual(diagnostics.filter(diagnostic => diagnostic.code === 'chart-opt
   const points = [...xml.matchAll(/<cx:dataPt idx="(\d+)"><cx:spPr><a:solidFill><a:srgbClr val="([0-9A-F]{6})"\/><\/a:solidFill><a:ln w="12700"><a:solidFill>[\s\S]*?<\/a:solidFill><\/a:ln><\/cx:spPr><\/cx:dataPt>/g)].map(([, idx, color]) => [Number(idx), color]);
   // 3 channels, 7 departments (Decor has no product) and 10 products: one colored point per segment, each with the 1 pt separator.
   assert.equal(points.length, 20, `one data point per segment (${points.length})`);
-  assert.deepEqual(points.map(([idx]) => idx), Array.from({length: 20}, (_, idx) => idx), 'leaves by row (11), then the inner segments (9)');
+  assert.deepEqual(points.map(([idx]) => idx), Array.from({length: 20}, (_, idx) => idx), 'one contiguous index for each plotted segment');
   assert.match(xml, /<cx:dataLabels pos="ctr">[\s\S]*?<cx:visibility seriesName="0" categoryName="1" value="0"\/>/, 'category-name labels at the center of each segment');
   // The highlighted sunburst: the named product's segments are the accent, every other segment the same muted color.
   const highlighted = chartex[1];
   const fills = [...highlighted.matchAll(/<cx:dataPt idx="\d+"><cx:spPr><a:solidFill>(<a:(?:srgbClr|schemeClr) val="\w+"\/?>)/g)].map(([, color]) => color);
   const counts = fills.reduce((all, color) => ({...all, [color]: (all[color] ?? 0) + 1}), {});
   assert.deepEqual(Object.values(counts).sort((a, b) => a - b), [3, 8], `three Plates segments stand out, eight are muted (${JSON.stringify(counts)})`);
+  // With the parent first, Plates is North's third, South's second and West's first child.
+  const accentPoints = xml => [...xml.matchAll(/<cx:dataPt idx="(\d+)"><cx:spPr><a:solidFill><a:schemeClr val="accent1"/g)].map(match => Number(match[1]));
+  assert.deepEqual(accentPoints(highlighted), [3, 6, 9], 'Plates in every region, not a parent or a sibling');
+  const labels = [...highlighted.matchAll(/<cx:dataLabel idx="(\d+)">[\s\S]*?<a:solidFill><a:srgbClr val="(\w+)"/g)];
+  assert.equal(labels.length, 11);
+  assert.deepEqual(labels.filter(match => match[2] !== labels[0][2]).map(match => Number(match[1])), [3, 6, 9], 'contrasting labels follow the same points');
+
+  // A short branch, a repeated leaf and an intervening branch all change the point numbering.
+  const varied = structuredClone(deck);
+  chartsOf(varied)[3].data.rows = [
+    ['North', 'A', 'Mugs', 5], ['North', 'B', 'Plates', 3], ['North', 'C', 'Plates', 4],
+    ['West', 'D', null, 2], ['North', 'E', 'Plates', 1],
+  ];
+  const variedXml = decoder.decode(unzipSync(await toPptx(varied))['ppt/charts/chartEx2.xml']);
+  assert.deepEqual(accentPoints(variedXml), [2, 3, 6], 'restart the parent after West and number duplicate leaves separately');
 }
 
 // 3. Round trip from the data record: the authored charts come back exactly.

@@ -306,7 +306,13 @@ for (const id of chartexIds) {
   // Pareto and funnel label colours from the style part), every other entry the deck's label colour, never the theme's tx1.
   const dataLabelColor = cx.match(/<cx:dataLabels\b[^>]*>(?:<cx:numFmt [^>]*\/>)?<cx:txPr>[\s\S]*?<a:defRPr [^>]*><a:solidFill>(<a:srgbClr val="\w+"\/>)<\/a:solidFill>/)?.[1] ?? labelColor;
   for (const [, name, body] of style.matchAll(/<cs:(\w+)(?: mods="[^"]*")?>(<cs:lnRef[\s\S]*?)<\/cs:\1>/g)) {
-    const text = name === 'dataLabel' || name === 'dataLabelCallout' ? dataLabelColor : labelColor;
+    const label = name === 'dataLabel' || name === 'dataLabelCallout';
+    if (label && id === 'sunburst') {
+      assert.match(body, /<cs:fontRef idx="minor"><\/cs:fontRef>/, 'automatic sunburst label color');
+      assert.match(body, new RegExp(`<cs:defRPr sz="\\d+" kern="1200">${escapeRegExp(fonts)}</cs:defRPr>`), 'no chart-wide fill overriding label contrast');
+      continue;
+    }
+    const text = label ? dataLabelColor : labelColor;
     assert.match(body, new RegExp(`^<cs:lnRef idx="\\d+"/><cs:fillRef idx="\\d+">(?:<cs:styleClr val="auto"/>)?</cs:fillRef><cs:effectRef idx="\\d+"/><cs:fontRef idx="minor">${escapeRegExp(text)}</cs:fontRef>`), `style entry ${name}`);
     if (body.includes('<cs:defRPr')) assert.match(body, new RegExp(`<cs:defRPr sz="\\d+" kern="1200"><a:solidFill>${escapeRegExp(text)}</a:solidFill>${escapeRegExp(fonts)}</cs:defRPr>`), `style text ${name}`);
   }
