@@ -3,6 +3,9 @@ import { CHART_LEGEND_POSITIONS, readChartOptions, setChartOptions } from "./cha
 import { METRIC_TRENDS, readMetricTrend, setMetricTrend } from "./content-actions.js";
 import { readTableStyleOfTable, setTableStyle, TABLE_STYLE_PRESETS } from "./table-options.js";
 import { createOpfEditor } from "./workspace.js";
+import { listSwitchOptions, switchDimension } from "./switches.js";
+import { setDesignVariant } from "./design-variants.js";
+import { studioDesignKeys } from "./studio-catalog.js";
 
 /** Keep paths in the same dotted notation used by the canvas and the form helpers. */
 export function blockObjects(deck, index, key) {
@@ -43,7 +46,119 @@ function fieldsFor(target, editor, fields, object, entries) {
   });
 }
 
+// Design references are scoped to the deck or one slide. Their stored value can
+// be a bare catalog id or an inline override. Never materialize inherited values
+// into the source merely by opening a Studio or changing another role.
+function designAdapter(kind, controls) {
+  return {
+    kind,
+    objects(deck, index) {
+      const targets = [];
+      for (const [owner, path] of [[deck.slides?.[index], "slides." + index + ".design"], [deck, "design"]]) {
+        for (const [field, type] of Object.entries(studioDesignKeys)) {
+          if (kind === type && owner?.design?.[field] != null) targets.push({ path: path + "." + field, value: owner.design[field] });
+        }
+      }
+      return targets;
+    },
+    controls,
+  };
+}
+
+function schemeAdapter(kind, dimension, label) {
+  return designAdapter(kind, ({ path, value }, editor, select, fields) => {
+    const deck = editor.getDocument();
+    const { session } = editor;
+    const slideIndex = path.startsWith("slides.") ? Number(path.split(".")[1]) : undefined;
+    const catalogs = session.catalogs;
+    const choices = listSwitchOptions(deck, dimension, { catalogs });
+    const ref = typeof value === "string" ? value : value.id;
+    const options = choices.map((choice) => choice.reference);
+    const current = ref ?? "Custom";
+    if (!options.includes(current)) options.unshift(current);
+    select(label, options, current, (next) => {
+      if (next !== "Custom") switchDimension(session, dimension, next, { slideIndex, bundle: false });
+    });
+    if (kind === "theme") {
+      const variants = choices.find((c) => c.reference === ref)?.record?.variants ?? [];
+      if (!variants.length) return;
+      const owner = slideIndex === undefined ? deck : deck.slides[slideIndex];
+      const variant = owner.design.variant;
+      const selected = variants.find((v) => JSON.stringify(v.variant) === JSON.stringify(variant));
+      const names = ["Inherit", ...variants.map((v) => v.name)];
+      if (variant != null && !selected) names.push("Custom");
+      select("Variant", names, selected?.name ?? (variant == null ? "Inherit" : "Custom"), (next) => {
+        if (next !== "Custom") setDesignVariant(session, variants.find((v) => v.name === next)?.variant ?? null, { slideIndex });
+      });
+      return;
+    }
+    const overrides = typeof value === "string" ? { id: value } : value;
+    if (kind === "font-scheme") {
+      const families = [...new Set(choices.flatMap((c) => [c.record.major, c.record.minor]).filter((face) => typeof face === "string"))].sort();
+      for (const [key, role] of [["major", "Heading face"], ["minor", "Body face"]]) {
+        const face = overrides[key];
+        if (face != null && typeof face !== "string") continue;
+        const names = [...new Set([...(ref ? ["Inherit"] : []), ...(face ? [face] : []), ...families])];
+        select(role, names, face ?? "Inherit", (next) => {
+          const scheme = { ...overrides };
+          if (next === "Inherit") delete scheme[key];
+          else scheme[key] = next;
+          session.set(path, Object.keys(scheme).length === 1 && scheme.id ? scheme.id : scheme);
+        });
+      }
+      return;
+    }
+    const base = choices.find((c) => c.reference === ref)?.record ?? {};
+    const colors = { ...base, ...overrides };
+    const slots = ["accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "light1", "light2", "dark1", "dark2"];
+    const entries = slots.filter((key) => /^#[0-9a-f]{6}$/i.test(colors[key])).map((key) => [key, key, colors[key], "color"]);
+    if (entries.length) fields?.(entries, (values) => {
+      const scheme = { ...overrides };
+      for (const [key, color] of Object.entries(values)) {
+        if (colors[key].toUpperCase() === color.toUpperCase()) continue;
+        if (base[key]?.toUpperCase() === color.toUpperCase()) delete scheme[key];
+        else scheme[key] = color.toUpperCase();
+      }
+      session.set(path, Object.keys(scheme).length === 1 && scheme.id ? scheme.id : scheme);
+    });
+  });
+}
+
+function chooseStyle({ path, value }, editor, select, key, label, values) {
+  const current = value[key] == null ? "Inherit" : String(value[key]);
+  const names = ["Inherit", ...values.map(String)];
+  if (!names.includes(current)) names.push(current);
+  select(label, names, current, (choice) => {
+    const style = { ...value };
+    if (choice === "Inherit") delete style[key];
+    else style[key] = values.find((v) => String(v) === choice) ?? value[key];
+    editor.session.set(path, style);
+  });
+}
+
 export const contentStudios = Object.freeze({
+  theme: schemeAdapter("theme", "themes", "Theme"),
+  "color-scheme": schemeAdapter("color-scheme", "color-schemes", "Color scheme"),
+  "font-scheme": schemeAdapter("font-scheme", "font-schemes", "Font scheme"),
+  typography: designAdapter("typography", (target, editor, select) => {
+    chooseStyle(target, editor, select, "fontWeight", "Weight", [100, 200, 300, 400, 500, 600, 700, 800, 900]);
+    chooseStyle(target, editor, select, "fontSize", "Size", [18, 24, 28, 32, 36, 40, 44, 48, 54, 60, 72]);
+    chooseStyle(target, editor, select, "caps", "Capitals", ["none", "small", "all"]);
+    chooseStyle(target, editor, select, "letterSpacing", "Tracking", [-0.02, 0, 0.02, 0.05, 0.1]);
+    if (!target.path.endsWith(".tag")) chooseStyle(target, editor, select, "align", "Alignment", ["start", "center", "end"]);
+  }),
+  surface: contentAdapter("surface", (target, editor, select) => {
+    const { path, value } = target;
+    const presets = ["card", "emphasis", "none"];
+    const custom = typeof value === "object";
+    select("Surface preset", custom ? ["Custom", ...presets] : presets, custom ? "Custom" : value, (next) => {
+      if (next !== "Custom") editor.session.set(path, next);
+    });
+    if (!custom && value !== "card") return;
+    const style = custom ? target : { path, value: { preset: "card" } };
+    if (typeof value.radius !== "object") chooseStyle(style, editor, select, "radius", "Corner radius", [0, 4, 8, 12, 18, 24, 32]);
+    if (typeof value.padding !== "object") chooseStyle(style, editor, select, "padding", "Padding", [0, 8, 12, 16, 24, 32, 48]);
+  }),
   chart: chartStudio,
   table: contentAdapter("table", ({ path, value }, editor, select) => {
     if (!value.rows || !value.columns) return;
@@ -192,10 +307,11 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
       add(pane, "summary", "Edit fields");
       const form = add(pane, "form");
       for (const [key, label, initial, multiline] of entries) {
-        const input = add(add(form, "label", label), multiline ? "textarea" : "input");
+        const input = add(add(form, "label", label), multiline === true ? "textarea" : "input");
+        if (multiline === "color") input.type = "color";
         input.name = key;
         input.value = initial ?? "";
-        if (multiline) input.rows = 5;
+        if (multiline === true) input.rows = 5;
         input.required = key === "source" || key === "text" || key.startsWith("what");
       }
       add(form, "button", "Apply fields").type = "submit";

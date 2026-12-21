@@ -4,7 +4,7 @@ import { gallery } from "@openpresentation/gallery";
 import { validate } from "@openpresentation/opf";
 import { createEditorSession } from "../dist/index.js";
 import { chartStudio, contentStudios, inspectObject } from "../dist/object-studio.js";
-import { studioExamples, studioKinds, studioTitle } from "../dist/studio-catalog.js";
+import { studioDesignKeys, studioExamples, studioKinds, studioTitle } from "../dist/studio-catalog.js";
 
 const catalogs = [gallery];
 for (const name of ["relationship-charts", "stock-and-sunburst", "error-bars-and-offset", "chart-colors-as-written"]) {
@@ -48,7 +48,10 @@ for (const kind of studioKinds) {
     assert.equal(report.valid, true, label);
     assert.equal(report.counts.warning, 0, label);
     const [target] = adapter.objects(document, 0);
-    assert.equal(target.path, "slides.0.blocks.0." + kind);
+    if (document.design) {
+      assert.equal(studioDesignKeys[target.path.split(".").at(-1)], kind);
+      assert.equal(target.path, "design." + Object.keys(document.design)[0]);
+    } else assert.equal(target.path, "slides.0.blocks.0." + kind);
     const edits = [];
     const session = createEditorSession(document, { catalogs, rejectInvalid: true });
     const editor = { session, getDocument: () => session.presentation };
@@ -57,7 +60,7 @@ for (const kind of studioKinds) {
     }, (entries, update) => {
       const values = Object.fromEntries(entries.map(([key, , initial]) => [key, initial ?? ""]));
       const key = kind === "diagram" ? "alt" : entries[0][0];
-      edits.push(() => update({ ...values, [key]: "Changed" }));
+      edits.push(() => update({ ...values, [key]: kind === "color-scheme" ? "#332266" : "Changed" }));
     });
     assert.ok(edits.length, label);
     for (const edit of edits) {
@@ -68,4 +71,21 @@ for (const kind of studioKinds) {
       assert.deepEqual(session.presentation, document, label);
     }
   }
+}
+
+const study = studioExamples("theme")[0].document;
+study.design.fontScheme = "figtree";
+study.slides[0].design = { theme: "gazette" };
+const designSession = createEditorSession(study, { catalogs, rejectInvalid: true });
+const targets = contentStudios.theme.objects(study, 0);
+assert.deepEqual(targets.map((target) => target.path), ["slides.0.design.theme", "design.theme"]);
+for (const target of targets) {
+  contentStudios.theme.controls(target, { session: designSession, getDocument: () => designSession.presentation }, (label, choices, initial, update) => {
+    if (label === "Theme") update("night");
+  });
+  assert.equal(designSession.presentation.design.theme, target === targets[1] ? "night" : "studio");
+  assert.equal(designSession.presentation.slides[0].design.theme, target === targets[0] ? "night" : "gazette");
+  assert.equal(designSession.presentation.design.fontScheme, "figtree");
+  designSession.undo();
+  assert.deepEqual(designSession.presentation, study);
 }

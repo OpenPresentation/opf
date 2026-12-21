@@ -7,7 +7,7 @@ export interface ObjectStudioAdapter {
   kind: string;
   objects(deck: unknown, index: number): StudioTarget[];
   controls?(target: StudioTarget, editor: OpfEditor, select: (label: string, choices: readonly string[], initial: string, update: (value: string) => void) => void,
-    fields?: (entries: [string, string, string | undefined, boolean?][], update: (values: Record<string, string>) => void) => void): void;
+    fields?: (entries: [string, string, string | undefined, (boolean | "color")?][], update: (values: Record<string, string>) => void) => void): void;
 }
 export interface StudioAction {
   label: string;

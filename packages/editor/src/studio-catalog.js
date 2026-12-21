@@ -1,5 +1,26 @@
 // Data only. Hosts can enumerate routes without loading the editor or renderer.
 const shipments = { columns: ["Quarter", "North", "South"], rows: [["Q1", 24, 19], ["Q2", 28, 22], ["Q3", 35, 27], ["Q4", 41, 34]] };
+export const studioDesignKeys = Object.freeze({
+  theme: "theme", colorScheme: "color-scheme", fontScheme: "font-scheme",
+  title: "typography", subtitle: "typography", tag: "typography",
+});
+
+// The same, neutral content for side-by-side design comparisons and for reuse.
+// No content from the source deck is needed to demonstrate a design field.
+export function designStudy(field, value) {
+  if (!Object.hasOwn(studioDesignKeys, field)) throw new Error("Unknown design field.");
+  return {
+    name: "Market deliveries", language: "en-US", design: { [field]: value },
+    slides: [{
+      tag: "Quarterly review", title: "More farms delivered this year",
+      subtitle: "Weekly deliveries to the Saturday market",
+      blocks: [
+        { chart: { type: "column", data: { columns: [...shipments.columns], rows: shipments.rows.map((row) => [...row]) }, alt: "Both regions delivered more each quarter." } },
+        { text: "Three new farms joined the northern route in July. By December, both routes were making more than 30 deliveries a week." },
+      ],
+    }],
+  };
+}
 const samples = {
   chart: ["column", "line", "bar"].map((type) => [type, "Shipments by region", { type, data: shipments, alt: "Shipments rose in both regions, from 24 to 41 in the north and 19 to 34 in the south." }]),
   diagram: [
@@ -26,15 +47,30 @@ const samples = {
     ["JavaScript", "Count the items in each shipment", { language: "js", filename: "items.js", source: "const items = orders.map(order => order.items.length);\nconsole.log(items);" }],
     ["Python", "Find the largest order", { language: "python", filename: "orders.py", source: "orders = [18, 31, 12, 27]\nprint(max(orders))" }],
   ],
+  surface: [
+    ["Rounded card", "A week at the market", { preset: "card", radius: 18, padding: 24 }],
+    ["Soft background", "A week at the market", { fill: "light2", padding: 36, radius: 6 }],
+  ],
+  theme: ["studio", "night", "gazette"].map((id) => [id, "theme", id]),
+  "color-scheme": ["studio", "corporate-blue", "gazette"].map((id) => [id, "colorScheme", id]),
+  "font-scheme": ["figtree", "lora-figtree", "redhat"].map((id) => [id, "fontScheme", id]),
+  typography: [
+    ["Strong heading", "title", { fontSize: 48, fontWeight: 700, align: "start" }],
+    ["Centered heading", "title", { fontSize: 44, fontWeight: 500, align: "center" }],
+    ["Small caps", "tag", { fontWeight: 600, caps: "small", letterSpacing: 0.05 }],
+  ],
 };
 export const studioKinds = Object.freeze(Object.keys(samples));
 export function studioTitle(kind) {
   if (!studioKinds.includes(kind)) throw new Error("Unknown Studio.");
-  return kind[0].toUpperCase() + kind.slice(1) + " Studio";
+  return kind.split("-").map((word) => word[0].toUpperCase() + word.slice(1)).join(" ") + " Studio";
 }
 export function studioExamples(kind) {
   if (!studioKinds.includes(kind)) throw new Error("Unknown Studio.");
-  return samples[kind].map(([label, title, value]) => ({
-    label, document: { name: title, language: "en-US", slides: [{ title, blocks: [{ [kind]: structuredClone(value) }] }] },
-  }));
+  return samples[kind].map(([label, title, value]) => {
+    if (studioDesignKeys[title] === kind) return { label, document: designStudy(title, structuredClone(value)) };
+    const block = { [kind]: structuredClone(value) };
+    if (kind === "surface") block.text = "Saturday deliveries start at 8 am. Pick up your order at the farm stand before noon.";
+    return { label, document: { name: title, language: "en-US", slides: [{ title, blocks: [block] }] } };
+  });
 }
