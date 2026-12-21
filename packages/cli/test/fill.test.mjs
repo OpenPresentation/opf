@@ -158,6 +158,22 @@ describe("opf fill", () => {
     assert.equal(within.stderr.includes("variable-overflow"), false);
   });
 
+  test("overflow follows a filled example and the record translation actually drawn", async () => {
+    const template = await file("translated-limit.opf.json", JSON.stringify({
+      name: "Limit", template: true, language: "en",
+      variables: { headline: { type: "text", example: "Example", maxLength: 4, maxLines: 1 } },
+      slides: [{ title: "{{headline}}" }, { language: "de", title: "{{headline}}" }],
+    }));
+    const example = run(["fill", template, "--examples"]);
+    assert.equal(example.status, 0, example.stderr);
+    assert.match(example.stderr, /warning: opf\/variable-overflow .*maxLength is 4/);
+    const data = await file("translated-limit.json", JSON.stringify({ headline: { value: "Hi", translations: { de: { value: "Ein sehr langer Titel ".repeat(18).trim() } } } }));
+    const result = run(["fill", template, data]);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stderr, /warning: opf\/variable-overflow slide 2 .*maxLines is 1/);
+    assert.doesNotMatch(result.stderr, /warning: opf\/variable-overflow slide 1/);
+  });
+
   test("a value without translations removes a variable's translations and says so; a record may give its own (FR-10)", async () => {
     const bilingual = await file("bilingual.opf.json", JSON.stringify({ name: "Bilingual", language: "de", template: true, variables: { cta: { type: "text", value: "Book a demo", translations: { de: { value: "Demo buchen" } } } }, slides: [{ title: "{{cta}}" }, { language: "en", title: "{{cta}}" }] }));
     const own = run(["fill", bilingual]);
