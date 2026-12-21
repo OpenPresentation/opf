@@ -1,0 +1,20 @@
+import type { Catalog } from "@openpresentation/opf";
+import type { OpfEditor, OpfEditorOptions } from "./workspace.js";
+
+export interface StudioTarget { path: string; value: unknown }
+export interface ObjectStudioAdapter {
+  kind: string;
+  objects(deck: unknown, index: number): StudioTarget[];
+  controls?(target: StudioTarget, editor: OpfEditor, select: (label: string, choices: readonly string[], initial: string, update: (value: string) => void) => void): void;
+}
+export interface StudioAction {
+  label: string;
+  run(snapshot: { deck: unknown; target: StudioTarget; editor: OpfEditor }): Promise<string | void> | string | void;
+}
+export declare function blockObjects(deck: unknown, index: number, key: string): StudioTarget[];
+export declare const chartStudio: ObjectStudioAdapter;
+export declare function inspectObject(deck: unknown, index: number, target: StudioTarget, catalogs?: readonly Catalog[]): Record<string, unknown>;
+export declare function mountObjectStudio(root: HTMLElement, adapter: ObjectStudioAdapter, options: Omit<OpfEditorOptions, "document" | "session" | "actions"> & {
+  examples: { label: string; document: unknown }[];
+  actions?: StudioAction[];
+}): { editor: OpfEditor; destroy(): void };

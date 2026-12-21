@@ -26,6 +26,10 @@
     "LICENSE"
   ],
   "exports": {
+    "./object-studio": {
+      "types": "./dist/object-studio.d.ts",
+      "default": "./dist/object-studio.js"
+    },
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"

@@ -1,0 +1,22 @@
+# Phased roadmap
+
+| Item | State | Exit test |
+| --- | --- | --- |
+| ST-01 Discovery | Proposed design written | Inventory all schema and gallery families, document ownership, permissions and offline contract |
+| ST-02 Pilot | Verified locally on the candidate | Browse 0.38.0 by topic or search, compare authentic captures, copy complete source, deep-link to a chart, edit either pane, inspect, validate and export |
+| ST-03 Archives | Generator and replay tests in place | Post-publish generator produces immutable, replayable tours. Report missing feature mappings, validate version and capture provenance, exercise rerun and repair paths |
+| ST-04 Account pilot | Local tests, hosted verification pending | Save a private chart, reopen a pinned version, publish, discover, fork and revoke. Prove separation with two users and anonymous reads |
+| ST-05 Reuse | Pinned inline charts in progress | Typed API and MCP reads, portable snapshots and lock files. Verify pinning, missing items, conflicts and offline use |
+| ST-06 Visual families | Planned | Migrate existing Layout Studio incrementally. Add data, diagram, composition, theme and drawing adapters with real samples and shared contract tests |
+| ST-07 Remaining inventory | Planned | Content, media, branding, intent, data authoring and portability adapters. Check keyboard, mobile, localization, font fidelity, accessibility and worker budgets |
+| ST-08 Rollout | Planned | Verified previews, historical replay, cross-site navigation, moderation and rollback drills before production |
+
+## Progress
+
+2026-12-21 — Notified the release operator. Isolated the program on local branches. Inspected the candidate demo, current schema, editor, gallery, MCP and both Astro hosts. No change to the release plan.
+
+2026-12-21 — The three branches are named `codex/studios-tours`. The sites are testing the workspace editor, core, renderer, PPTX and gallery through local dependency links. Their published pins remain untouched. Keep the site branches in development until a later release contains the editor's new subpath. The site bump runs tour generation in the regenerable preview step. Before publishing 0.38.0, compare the candidate and tag, supply a curated plan for the released SHA, audit change coverage, and import verified native evidence. The candidate archive must never be relabeled.
+
+The private pilot stores complete embedded decks through the existing authenticated versioned deck service. A chart can be addressed by a pin followed by a JSON Pointer, for example `opf-library:dk_0123456789abcdef01234567@2#/slides/0/blocks/0/chart`. The host helper materializes a normal chart block. Its optional `extensions["org.openpresentation.library"].reference` preserves the pointer for explicit reuse. Offline readers use the chart field. Treat the reference as untrusted input and never auto-fetch it. A plain copy omits the private reference. Dataset-dependent charts still need their complete deck.
+
+The public pilot only accepts a reviewed projection of an inline category chart. Each publication has a separate ID. The pilot proposes an explicit CC0 opt-in and a limit of 50 active publications per account. Review both before rollout. Outstanding work includes collections, conflict detection, version and asset digests, scoped agent access, richer publishing, moderator workflows and hosted end-to-end verification. The cross-site transfer uses the existing compressed OPF fragment format. Keep private links out of public examples and logs.
