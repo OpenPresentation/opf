@@ -5,7 +5,8 @@ import { validate } from "@openpresentation/opf";
 import { createEditorSession } from "../dist/index.js";
 import { chartStudio, contentStudios, inspectObject, studioLayoutRecord } from "../dist/object-studio.js";
 import { sampleDeck, validateLayoutRecord } from "../dist/layout-editor.js";
-import { studioDesignKeys, studioExamples, studioKinds, studioTitle } from "../dist/studio-catalog.js";
+import { searchShapes, setShapePreset } from "../dist/shape-options.js";
+import { drawingObjects, drawingStudy, studioDesignKeys, studioExamples, studioKinds, studioTitle } from "../dist/studio-catalog.js";
 
 const catalogs = [gallery];
 for (const id of Object.keys(gallery.layouts)) {
@@ -66,6 +67,9 @@ for (const kind of studioKinds) {
       const record = inspectObject(document, 0, target, catalogs).Object;
       assert.equal(record.id, document.slides[0].layout);
       assert.equal(record.regions[1].regions[0].name, "results");
+    } else if (target.kind) {
+      assert.equal(target.kind, kind);
+      assert.equal(validate(drawingStudy(kind, target.value), { catalogs }).valid, true);
     } else assert.equal(target.path, "slides.0.blocks.0." + kind);
     const edits = [];
     const session = createEditorSession(document, { catalogs, rejectInvalid: true });
@@ -89,6 +93,25 @@ for (const kind of studioKinds) {
 }
 
 const study = studioExamples("theme")[0].document;
+const marker = studioExamples("shape")[0].document;
+const markerSession = createEditorSession(marker, { catalogs, rejectInvalid: true });
+const presets = searchShapes();
+assert.equal(new Set(presets.map((entry) => entry.name)).size, 187);
+for (const { name } of presets) {
+  setShapePreset(markerSession, "slides.0.blocks.0.shape", name);
+  const [item] = drawingObjects(markerSession.presentation, 0, "shape");
+  assert.equal(item.value.shape, name);
+  assert.equal(item.value.text, "Dispatch");
+  assert.equal(validate(drawingStudy("shape", item.value), { catalogs }).valid, true, name);
+}
+const drawings = { slides: [{
+  blocks: [{ blocks: [{ shape: "roundRect", fill: "accent1", shadow: "soft", glow: { radius: 8 } }] },
+    { image: { src: "photo.png" }, shape: "ellipse", stroke: { width: 1 } }],
+  shapes: [{ shape: "hexagon", x: 0, y: 0, width: 0.2, height: 0.4 }],
+}] };
+assert.deepEqual(drawingObjects(drawings, 0, "shape").map((item) => item.path), ["slides.0.blocks.0.blocks.0.shape", "slides.0.shapes.0.shape"]);
+assert.deepEqual(drawingObjects(drawings, 0, "stroke").map((item) => item.path), ["slides.0.blocks.1.stroke"]);
+assert.deepEqual(drawingObjects(drawings, 0, "effect").map((item) => item.value), [{ shadow: "soft" }, { glow: { radius: 8 } }]);
 study.design.fontScheme = "figtree";
 study.slides[0].design = { theme: "gazette" };
 const designSession = createEditorSession(study, { catalogs, rejectInvalid: true });

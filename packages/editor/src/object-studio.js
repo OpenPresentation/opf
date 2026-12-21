@@ -8,6 +8,7 @@ import { setDesignVariant } from "./design-variants.js";
 import { studioDesignKeys } from "./studio-catalog.js";
 import { LAYOUT_SCHEMA } from "./layout-model.js";
 import { sampleDeck } from "./layout-samples.js";
+import { drawingPicker, drawingStudios } from "./studio-drawing-controls.js";
 
 /** Keep paths in the same dotted notation used by the canvas and the form helpers. */
 export function blockObjects(deck, index, key) {
@@ -170,6 +171,7 @@ function editRegions({ deck, target, editor }) {
 }
 
 export const contentStudios = Object.freeze({
+  ...drawingStudios,
   layout: {
     kind: "layout",
     objects(deck, index) {
@@ -316,6 +318,7 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
   let active = "Object";
   let selected = "";
   let stopped = false;
+  let picker;
   function current() {
     const deck = editor.getDocument();
     const targets = adapter.objects(deck, editor.slideIndex);
@@ -353,6 +356,8 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
   inspector.ontoggle = inspect;
   function refresh() {
     if (stopped) return;
+    picker?.destroy();
+    picker = undefined;
     const { targets, target } = current();
     controls.replaceChildren();
     status.textContent = "";
@@ -404,6 +409,7 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
       editor.select(path);
       refresh();
     });
+    if (adapter.kind === "shape" && target.value.shape) picker = drawingPicker(button(controls, "Shape", null), target, run);
     adapter.controls?.(target, editor, select, fields);
     if (layouts) button(controls, "Edit regions", run(editRegions));
     else button(controls, "Edit " + adapter.kind, () => editor.select(target.path));
@@ -422,5 +428,5 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
     if (match && match.path !== selected) { selected = match.path; refresh(); }
   });
   editor.ready.then(refresh).catch((error) => { if (!stopped) status.textContent = error.message; });
-  return { editor, destroy() { stopped = true; editor.destroy(); bar.remove(); frame.remove(); inspector.remove(); } };
+  return { editor, destroy() { stopped = true; picker?.destroy(); editor.destroy(); bar.remove(); frame.remove(); inspector.remove(); } };
 }

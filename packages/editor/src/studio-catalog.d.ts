@@ -1,4 +1,10 @@
-export type StudioKind = "chart" | "diagram" | "table" | "metric" | "timeline" | "quote" | "code" | "theme" | "font-scheme" | "color-scheme" | "typography" | "surface" | "layout";
+export type DrawingKind = "shape" | "fill" | "stroke" | "effect" | "connector";
+export type StudioKind = "chart" | "diagram" | "table" | "metric" | "timeline" | "quote" | "code" | "theme" | "font-scheme" | "color-scheme" | "typography" | "surface" | "layout" | DrawingKind;
+export declare const studioDrawingKeys: Readonly<Record<string, DrawingKind>>;
+export declare function drawingObjects(deck: unknown, index: number, kind?: DrawingKind): { kind: DrawingKind; path: string; value: Record<string, unknown> }[];
+export declare function drawingStudy(kind: DrawingKind, value: Record<string, unknown>): {
+  name: string; language: string; slides: {title: string; blocks?: Record<string, unknown>[]; shapes?: Record<string, unknown>[]}[];
+};
 export declare const studioDesignKeys: Readonly<{
   theme: "theme"; colorScheme: "color-scheme"; fontScheme: "font-scheme";
   title: "typography"; subtitle: "typography"; tag: "typography";
