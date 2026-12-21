@@ -9,6 +9,7 @@ import { studioDesignKeys } from "./studio-catalog.js";
 import { LAYOUT_SCHEMA } from "./layout-model.js";
 import { sampleDeck } from "./layout-samples.js";
 import { drawingPicker, drawingStudios } from "./studio-drawing-controls.js";
+import { backgroundControls, proseStudios } from "./studio-prose-controls.js";
 
 /** Keep paths in the same dotted notation used by the canvas and the form helpers. */
 export function blockObjects(deck, index, key) {
@@ -171,6 +172,7 @@ function editRegions({ deck, target, editor }) {
 }
 
 export const contentStudios = Object.freeze({
+  ...proseStudios,
   ...drawingStudios,
   layout: {
     kind: "layout",
@@ -196,6 +198,7 @@ export const contentStudios = Object.freeze({
     },
   },
   theme: schemeAdapter("theme", "themes", "Theme"),
+  background: designAdapter("background", backgroundControls),
   "color-scheme": schemeAdapter("color-scheme", "color-schemes", "Color scheme"),
   "font-scheme": schemeAdapter("font-scheme", "font-schemes", "Font scheme"),
   typography: designAdapter("typography", (target, editor, select) => {
@@ -317,6 +320,7 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
   });
   let active = "Object";
   let selected = "";
+  let part;
   let stopped = false;
   let picker;
   function current() {
@@ -396,6 +400,7 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
       const sample = examples.find((e) => e.label === label);
       if (sample) {
         selected = "";
+        part = undefined;
         editor.setDocument(sample.document, { rebase: false });
         editor.setSlide(0);
       }
@@ -410,7 +415,15 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
       refresh();
     });
     if (adapter.kind === "shape" && target.value.shape) picker = drawingPicker(button(controls, "Shape", null), target, run);
-    adapter.controls?.(target, editor, select, fields);
+    function choosePart(label, count) {
+      const index = part?.path === target.path && part.index < count ? part.index : 0;
+      if (count > 1) select(label, Array.from({ length: count }, (_, i) => String(i + 1)), String(index + 1), (choice) => {
+        part = { path: target.path, index: Number(choice) - 1 };
+        refresh();
+      });
+      return index;
+    }
+    adapter.controls?.(target, editor, select, fields, choosePart);
     if (layouts) button(controls, "Edit regions", run(editRegions));
     else button(controls, "Edit " + adapter.kind, () => editor.select(target.path));
     for (const scope of [adapter.kind, "deck"]) button(controls, "Copy " + scope, run(async (snapshot) => {

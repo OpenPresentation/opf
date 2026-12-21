@@ -70,7 +70,8 @@ for (const kind of studioKinds) {
     } else if (target.kind) {
       assert.equal(target.kind, kind);
       assert.equal(validate(drawingStudy(kind, target.value), { catalogs }).valid, true);
-    } else assert.equal(target.path, "slides.0.blocks.0." + kind);
+    } else if (kind === "list") assert.match(target.path, /^slides\.0\.blocks\.0\.(bullets|items)$/);
+    else assert.equal(target.path, "slides.0.blocks.0." + kind);
     const edits = [];
     const session = createEditorSession(document, { catalogs, rejectInvalid: true });
     const editor = { session, getDocument: () => session.presentation };
@@ -79,7 +80,7 @@ for (const kind of studioKinds) {
     }, (entries, update) => {
       const values = Object.fromEntries(entries.map(([key, , initial]) => [key, initial ?? ""]));
       const key = kind === "diagram" ? "alt" : entries[0][0];
-      edits.push(() => update({ ...values, [key]: kind === "color-scheme" ? "#332266" : "Changed" }));
+      edits.push(() => update({ ...values, [key]: kind === "color-scheme" || kind === "background" ? "#332266" : "Changed" }));
     });
     assert.ok(edits.length, label);
     for (const edit of edits) {
@@ -90,6 +91,41 @@ for (const kind of studioKinds) {
       assert.deepEqual(session.presentation, document, label);
     }
   }
+}
+
+const mixed = { name: "Market", slides: [{ blocks: [{ blocks: [{
+  text: [{ text: "Intro", italic: true }, { text: " link", link: "https://example.com/" }],
+  bullets: ["Pack", { text: ["Check ", { text: "dates", bold: true }], level: 1 }],
+  numbering: ["arabic", "none"],
+}] }, { shape: "rect", text: "Shape label" }] }] };
+const mixedSession = createEditorSession(mixed, { catalogs, rejectInvalid: true });
+const mixedEditor = { session: mixedSession, getDocument: () => mixedSession.presentation };
+for (const kind of ["text", "list"]) {
+  const adapter = contentStudios[kind];
+  const targets = adapter.objects(mixed, 0);
+  assert.equal(targets.length, 1);
+  const [target] = targets;
+  assert.equal(target.path, "slides.0.blocks.0.blocks.0." + (kind === "text" ? "text" : "bullets"));
+  assert.deepEqual(Object.keys(target.value), kind === "text" ? ["text"] : ["bullets", "numbering"]);
+  const changes = {};
+  adapter.controls(target, mixedEditor, (name, _choices, _state, update) => { changes[name] = update; },
+    (_fields, update) => { changes.fields = update; }, () => 1);
+  const before = mixed.slides[0].blocks[0].blocks[0];
+  const block = () => mixedSession.presentation.slides[0].blocks[0].blocks[0];
+  if (kind === "text") {
+    changes.Bold("On");
+    assert.deepEqual(block().text, [before.text[0], { ...before.text[1], bold: true }]);
+    assert.deepEqual(block().bullets, before.bullets);
+  } else {
+    changes.fields({ run0: "Verify ", run1: "labels" });
+    assert.deepEqual(block().bullets[1], { text: ["Verify ", { text: "labels", bold: true }], level: 1 });
+    assert.deepEqual(block().text, before.text);
+    mixedSession.undo();
+    changes.Numbering("alpha-upper");
+    assert.deepEqual(block().numbering, ["arabic", "alpha-upper"]);
+  }
+  mixedSession.undo();
+  assert.deepEqual(mixedSession.presentation, mixed);
 }
 
 const study = studioExamples("theme")[0].document;

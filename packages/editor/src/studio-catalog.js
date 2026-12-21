@@ -4,8 +4,30 @@ export { drawingObjects, drawingStudy, studioDrawingKeys } from "./studio-drawin
 const shipments = { columns: ["Quarter", "North", "South"], rows: [["Q1", 24, 19], ["Q2", 28, 22], ["Q3", 35, 27], ["Q4", 41, 34]] };
 export const studioDesignKeys = Object.freeze({
   theme: "theme", colorScheme: "color-scheme", fontScheme: "font-scheme",
-  title: "typography", subtitle: "typography", tag: "typography",
+  title: "typography", subtitle: "typography", tag: "typography", background: "background",
 });
+
+// Keep the written key in the pointer. A paragraph and its bullets can share
+// one block without either copy pulling in the other's content.
+export function proseObjects(deck, index, kind) {
+  const targets = [];
+  function visit(node, path) {
+    if (!node || typeof node !== "object") return;
+    for (const key of ["text", "items", "bullets"]) {
+      const family = key === "text" ? "text" : "list";
+      if ((kind && kind !== family) || node[key] == null || node.shape != null || node.path != null) continue;
+      const value = { [key]: node[key] };
+      if (family === "list" && node.numbering != null) value.numbering = node.numbering;
+      for (const style of ["align", "fontWeight", "caps", "letterSpacing", "lineHeight", "paragraphSpacing"]) {
+        if (node[style] != null) value[style] = node[style];
+      }
+      targets.push({ path: path + "." + key, value, family });
+    }
+    if (Array.isArray(node.blocks)) node.blocks.forEach((child, i) => visit(child, path + ".blocks." + i));
+  }
+  visit(deck?.slides?.[index], "slides." + index);
+  return targets;
+}
 
 // The same, neutral content for side-by-side design comparisons and for reuse.
 // No content from the source deck is needed to demonstrate a design field.
@@ -53,6 +75,22 @@ const samples = {
     ["JavaScript", "Count the items in each shipment", { language: "js", filename: "items.js", source: "const items = orders.map(order => order.items.length);\nconsole.log(items);" }],
     ["Python", "Find the largest order", { language: "python", filename: "orders.py", source: "orders = [18, 31, 12, 27]\nprint(max(orders))" }],
   ],
+  text: [
+    ["Emphasis", "When to pick up your order", { text: [{ text: "Saturday", bold: true }, " from 8 am to noon at the farm stand."] }],
+    ["Plain paragraph", "A shorter route", { text: "Three farms now share one van. The new route saves 42 miles each Saturday." }],
+    ["Linked text", "Where the slides come from", { text: ["See the ", { text: "OpenPresentation guide", link: "https://www.openpresentation.org/", underline: true }, " for examples."] }],
+  ],
+  list: [
+    ["Packing order", "Pack the boxes", { items: ["Check the order", "Weigh the produce", "Label each box"], numbering: "arabic" }],
+    ["Nested bullets", "At the farm stand", { bullets: ["Before opening", { text: "Set out the signs", level: 1 }, { text: "Check the scale", level: 1 }, "Meet the first customers"] }],
+    ["Mixed markers", "The Saturday route", { items: [["Load ", { text: "chilled boxes", italic: true }], { text: "Keep them upright", level: 1 }, "Deliver to the market"], numbering: [{ style: "roman-upper", start: 3 }, "none"] }],
+  ],
+  background: [
+    ["Paper", "background", { type: "solid", color: "#F5F0E9" }],
+    ["Theme slot", "background", "light2"],
+    ["Morning sky", "background", { type: "gradient", gradient: { angle: 90, stops: [{ position: 0, color: "#D6EAF6" }, { position: 1, color: "#FFF5DE" }] } }],
+    ["Fine diagonal", "background", { type: "pattern", pattern: { preset: "ltUpDiag", foregroundColor: "#CBD8DD", backgroundColor: "#F8FAFA" } }],
+  ],
   surface: [
     ["Rounded card", "A week at the market", { preset: "card", radius: 18, padding: 24 }],
     ["Soft background", "A week at the market", { fill: "light2", padding: 36, radius: 6 }],
@@ -92,7 +130,7 @@ export function studioExamples(kind) {
       } };
     }
     if (studioDesignKeys[title] === kind) return { label, document: designStudy(title, structuredClone(value)) };
-    const block = { [kind]: structuredClone(value) };
+    const block = kind === "text" || kind === "list" ? structuredClone(value) : { [kind]: structuredClone(value) };
     if (kind === "surface") block.text = "Saturday deliveries start at 8 am. Pick up your order at the farm stand before noon.";
     return { label, document: { name: title, language: "en-US", slides: [{ title, blocks: [block] }] } };
   });
