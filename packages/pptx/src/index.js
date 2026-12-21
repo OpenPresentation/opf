@@ -6734,6 +6734,16 @@ function toPptxChartData(chart, chartexMode = 'auto', presentation, path = 'char
   // 0.38: a sunburst's hierarchy (the category column, then mapping.levels outwards), one array of cell texts per level, '' for an empty cell.
   // The workbook writes them as its first columns (PptxGenJS multi-level categories, leaf level first) and the chartex part as one cx:strDim.
   const levels = chartex?.levels ? [labels, ...(resolvedData.levels?.values ?? []).map((cells) => cells.map((cell) => cell === null || cell === undefined ? '' : stringifyText(cell)))] : undefined;
+  // chartSunburstPlan stops at the first blank. Clear cells below that gap in the plotted
+  // workbook and cache so PowerPoint cannot create a new branch from an orphaned name.
+  if (levels) {
+    for (let row = 0; row < labels.length; row++) {
+      if (labels[row] === '') for (const entry of series) entry.values[row] = null;
+      for (let level = 1; level < levels.length; level++) {
+        if (levels[level - 1][row] === '') levels[level][row] = '';
+      }
+    }
+  }
   return withFormats({...mapped, series, hasCategories: true, adaptations, notNumeric, ...(spec.bubble && resolvedData.size ? {size: resolvedData.size} : {}), ...(xy ? {xy} : {}), ...(levels && levels.length > 1 ? {levels, levelHeadings: [data.columns[0], ...resolvedData.levels.columns]} : {}),
     ...(offset ? {offset: true} : {}), ...(resolvedData.errorBars?.length && !chartex && !plan.fallback ? {errorBars: resolvedData.errorBars} : {})}, formats);
 }

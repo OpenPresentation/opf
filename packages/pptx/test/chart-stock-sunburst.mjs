@@ -104,6 +104,18 @@ assert.deepEqual(diagnostics.filter(diagnostic => diagnostic.code === 'chart-opt
   ];
   const variedXml = decoder.decode(unzipSync(await toPptx(varied))['ppt/charts/chartEx2.xml']);
   assert.deepEqual(accentPoints(variedXml), [2, 3, 6], 'restart the parent after West and number duplicate leaves separately');
+
+  // A subtotal reuses the active parent. Repeated rows without an outer label share that parent too.
+  const sparse = chartsOf(varied)[3];
+  sparse.data.rows = [
+    ['North', 'A', 'Mugs', 5], ['North', 'B', null, 3], ['North', 'C', 'Plates', 4],
+    ['West', 'D', null, 2], ['West', 'E', null, 5], [null, 'F', 'Orphan', 19], ['South', 'G', 'Plates', 1],
+  ];
+  const sparseBytes = await toPptx(varied);
+  const sparseXml = decoder.decode(unzipSync(sparseBytes)['ppt/charts/chartEx2.xml']);
+  assert.deepEqual(accentPoints(sparseXml), [2, 5], 'a shortened path is not another outer segment');
+  assert.doesNotMatch(sparseXml, /<cx:pt idx="5">/, 'a row without a root has no plotted name or weight');
+  assert.deepEqual(chartsOf(await fromPptx(sparseBytes))[3].data, sparse.data, 'the record retains every authored cell, even in an unplotted row');
 }
 
 // 3. Round trip from the data record: the authored charts come back exactly.

@@ -277,8 +277,8 @@ function insideLabels(spec, entry, color, {palette, markLabelColor, markLabelBac
 }
 
 // PowerPoint numbers a sunburst in source row order, before sorting sectors by size. A run of
-// siblings shares its parent, but returning to a branch starts another parent. Each leaf gets
-// a point even when its name repeats. The preview plan groups equal paths across all rows.
+// siblings shares its parent, but returning to a branch starts another parent. Only names in
+// the outermost column always get a new point. A subtotal reuses its last named parent.
 function sunburstPoints(sunburst) {
   if (!sunburst) return [];
   const paths = [];
@@ -288,7 +288,7 @@ function sunburstPoints(sunburst) {
   const points = [];
   paths.forEach((path, row) => {
     path.forEach((index, level) => {
-      if (level === path.length - 1 || paths[row - 1]?.[level] !== index) {
+      if (level === sunburst.levels.length - 1 || paths[row - 1]?.[level] !== index) {
         points.push({idx: points.length, fill: sunburst.fills[index]});
       }
     });
