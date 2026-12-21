@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { copyFile, readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,7 +18,7 @@ const manifest = JSON.parse(await readFile(new URL('UPSTREAM.json', root), 'utf8
 assert.equal(manifest.name, 'pptxgenjs-plus');
 assert.equal(manifest.version, '4.3.4');
 assert.equal(manifest.license, 'MIT');
-await verify(root, manifest);
+
 
 // RR-20: the browser build of the engine's ZIP dependency (vendor/jszip/UPSTREAM.json). It must be the published
 // lib/index-min.js of exactly the @node-projects/jszip version opf-pptx pins and installs, so browser and Node run the
@@ -27,6 +27,15 @@ const zipRoot = new URL('../vendor/jszip/', import.meta.url);
 const zipManifest = JSON.parse(await readFile(new URL('UPSTREAM.json', zipRoot), 'utf8'));
 const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
 const { text: lockText } = readRepositoryLock(fileURLToPath(new URL('..', import.meta.url)));
+assert.equal(pkg.devDependencies[manifest.name], manifest.version);
+assert.equal(lockedIntegrity(lockText, manifest.name, manifest.version), manifest.integrity);
+const engine = 'pptxgen.es.js';
+// Stage the upstream ESM within our browser mapping. Importing the package
+// directly bypasses that mapping and pulls in Node polyfills (RR-20).
+const source = new URL('../node_modules/pptxgenjs-plus/dist/' + engine, import.meta.url);
+assert.equal(sha256(await readFile(source)), manifest.files[engine].sha256);
+await copyFile(source, new URL(engine, root));
+await verify(root, manifest);
 assert.equal(zipManifest.name, '@node-projects/jszip');
 assert.equal(zipManifest.version, pkg.dependencies['@node-projects/jszip'], 'vendor/jszip matches the pinned @node-projects/jszip dependency');
 assert.equal(zipManifest.integrity, lockedIntegrity(lockText, '@node-projects/jszip', zipManifest.version), 'vendor/jszip comes from the locked archive');

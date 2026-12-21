@@ -214,6 +214,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const files = await buildIconSets();
   const stale = [];
   for (const [name, text] of Object.entries(files)) {
+    if (process.argv.includes("--restore") && (name === NOTICES || name === "index.json")) continue;
     const target = name === NOTICES ? path.join(packageRoot, NOTICES) : path.join(outRoot, name);
     let current;
     try { current = await readFile(target, "utf8"); } catch { current = undefined; }

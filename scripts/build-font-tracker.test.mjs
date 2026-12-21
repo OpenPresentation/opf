@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { CLASSES, FILES, ROOT, STATUSES, buildTracker, checkTracker, licensingSummary, renderMarkdown, serialize, snapshotFromSymbolFonts } from "./build-font-tracker.mjs";
+import { CLASSES, FILES, ROOT, STATUSES, buildTracker, checkTracker, licensingSummary, renderMarkdown, renderSummary, serialize, snapshotFromSymbolFonts } from "./build-font-tracker.mjs";
 
 const read = (file) => JSON.parse(readFileSync(path.join(ROOT, file), "utf8"));
 const policy = read(FILES.policy);
@@ -240,7 +240,7 @@ test("the committed tracker matches a fresh build", () => {
   assert.deepEqual(drift, [], "run node scripts/build-font-tracker.mjs and commit the result");
   const { tracker } = buildTracker();
   assert.equal(serialize(tracker), readFileSync(path.join(ROOT, FILES.json), "utf8"));
-  assert.equal(renderMarkdown(tracker), readFileSync(path.join(ROOT, FILES.markdown), "utf8"));
+  assert.equal(renderSummary(tracker), readFileSync(path.join(ROOT, FILES.markdown), "utf8"));
 });
 
 test("--check detects drift in the tracker files and passes after a rebuild", () => {

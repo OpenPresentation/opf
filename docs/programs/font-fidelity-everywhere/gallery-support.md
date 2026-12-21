@@ -397,7 +397,7 @@ and `PARITY_FONT_HOST=gallery`. Core is one local core: the published `@openpres
 tag `opf-v0.11.3`, and `register-local-opf.mjs` (parity, audit B) and the audit A loader route every engine to it. opf-render, opf-pptx and opf-editor are the
 unpacked npm tarballs (`dist/` also exposed as `src/` for audit A, dependencies and the optional script-font peers installed from the registry, the registry's `gitHead` stamped
 into `package.json` so the heads are recorded). pptx-gallery is main `edb77b2`; the bump PR that follows changes no snippet builder and no catalog record (only the key order of 24 deprecated layout
-records, see below). Raw results: [audit A](gallery-support/audit-a/SUMMARY.md), [audit B](gallery-support/audit-b/results.json),
+records, see below). Raw results: [audit A](gallery-support/audit-a/SUMMARY.md), [audit B](https://github.com/OpenPresentation/opf/blob/c705937b24cc3bfc5117cd671cfdc1606470b71e/docs/programs/font-fidelity-everywhere/gallery-support/audit-b/results.json),
 parity and [PARITY-2026-09-30-published-0.11.6.md](gallery-support/parity/PARITY-2026-09-30-published-0.11.6.md); `support-status.json` is regenerated from them.
 
 **Result.** `pnpm report:works`: **812 of 819 `works` (99.1%)**, from 431 (52.6%) in the committed file (427 at the start of the goal).
@@ -1493,7 +1493,7 @@ The three mismatches of the FF-58 parity run ("text color 000000 vs 2874A6", "00
   Under the owner's definition a gap item is `works` when that nearest composition is
   native: `works` does not mean the mask, blur, duotone or device frame is applied. The
   gallery label and `opfGapNote` are the statement of that gap (they are kept in
-  [`audit-a/results.json`](gallery-support/audit-a/results.json) under `gallery`).
+  [`audit-a/results.json`](https://github.com/OpenPresentation/opf/blob/c705937b24cc3bfc5117cd671cfdc1606470b71e/docs/programs/font-fidelity-everywhere/gallery-support/audit-a/results.json) under `gallery`).
 - **Measured (audit A, 2026-09-30).** 15 of 15 `works`, with and without a supplied
   image (the snippets carry their own images): the preview draws the declared images,
   the export has the same number of native pictures or background blips with the same

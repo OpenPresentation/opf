@@ -26,6 +26,8 @@ pnpm typecheck
 pnpm test
 ```
 
+The first workspace install also [restores the pinned source assets](docs/checkout.md) from GitHub. For tracker work alone, run `node scripts/fetch-assets.mjs --fidelity`.
+
 Run these from the repo root — they fan out to the seven workspace packages. `pnpm build` and `pnpm typecheck` regenerate TypeScript from `spec/` before compiling, so they will pick up any schema or catalog edits automatically. The browser suites of the renderer, PPTX and editor packages run in the pinned Playwright image in CI (one image string in every workflow, kept equal to the Playwright version by `pnpm check:playwright-pin`); locally, install Chromium with `pnpm --filter @openpresentation/opf-render exec playwright install --with-deps chromium`. After each change run `pnpm check:changed`, which checks only what your branch changed; leave the full `pnpm test` to CI and your last run before a PR. For a cheap checkout of one task, `node scripts/agent-worktree.mjs add <task>` makes a small blobless worktree with a shared pnpm store.
 
 Typechecking uses TypeScript 7 through the root `@typescript/native` npm alias
@@ -80,7 +82,7 @@ Raw evidence (archives, screenshots, logs, saved decks, receipts) stays out of t
 
 ### Generated trackers
 
-The gallery tracker (`docs/programs/release-readiness/gallery-tracker.*`) and the font tracker (`docs/programs/font-fidelity-everywhere/font-tracker.*`) are derived from committed data. A pull request does not have to regenerate them: when it changes a tracker input, CI only warns that the committed tracker is stale (`OPF_TRACKER_STALE=warn`), and after the merge the "Tracker refresh" workflow regenerates both and offers the result as one pull request from `bot/tracker-refresh`. Regenerate in your own pull request (`pnpm build:font-tracker`, then `pnpm build:gallery-tracker`) only when that pull request changes a tracker generator, its overrides or its tests. A local `pnpm test` and the CI runs on `main`, tags and releases still fail on a stale tracker; if `main` is red for that reason, merge the refresh pull request.
+The gallery tracker (`docs/programs/release-readiness/gallery-tracker.*`) and the font tracker (`docs/programs/font-fidelity-everywhere/font-tracker.*`) are derived from pinned inputs. Commit the Markdown summaries only. Full reports are available under `artifacts/trackers/` after fetching. A pull request does not have to regenerate them: when it changes a tracker input, CI only warns that the committed tracker is stale (`OPF_TRACKER_STALE=warn`), and after the merge the "Tracker refresh" workflow regenerates both and offers the result as one pull request from `bot/tracker-refresh`. Regenerate in your own pull request (`pnpm build:font-tracker`, then `pnpm build:gallery-tracker`) only when that pull request changes a tracker generator, its overrides or its tests. A local `pnpm test` and the CI runs on `main`, tags and releases still fail on a stale tracker; if `main` is red for that reason, merge the refresh pull request.
 
 ### Releases
 

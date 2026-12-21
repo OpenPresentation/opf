@@ -9,6 +9,7 @@
   "exclude": [
     "check:breaking",
     "check:changed",
+    "check:checkout-size",
     "check:defaults-metrics",
     "check:examples",
     "check:quarantine"

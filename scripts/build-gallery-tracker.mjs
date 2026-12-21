@@ -688,10 +688,22 @@ export function serialize(tracker) {
   return `${top.replace(/"records": \[\]\n\}$/, `"records": [\n${body}\n  ]\n}`)}\n`;
 }
 
+/** The tracked page stays small. Its digest covers every detail in the local report. */
+export function renderSummary(tracker) {
+  const full = renderMarkdown(tracker);
+  const hash = createHash("sha256").update(serialize(tracker)).digest("hex");
+  const summary = full.slice(full.indexOf("## Summary"), full.indexOf("## Columns"));
+  return [
+    full.split("\n")[0], "",
+    "Generated from the [pinned inputs](../../checkout.md). Run `node scripts/fetch-assets.mjs --fidelity` for the full report in `artifacts/trackers/gallery-tracker.md` and the local `gallery-tracker.json` beside this page.",
+    "", "JSON SHA-256 `" + hash + "`", "", summary.trimEnd(), "",
+  ].join("\n");
+}
+
 /** Build both outputs in memory and report which committed files differ. */
 export function checkTracker({ root = ROOT } = {}) {
   const { tracker } = buildTracker({ root });
-  const expected = { [FILES.json]: serialize(tracker), [FILES.markdown]: renderMarkdown(tracker) };
+  const expected = { [FILES.json]: serialize(tracker), [FILES.markdown]: renderSummary(tracker) };
   const drift = [];
   for (const [file, text] of Object.entries(expected)) {
     let actual = null;
