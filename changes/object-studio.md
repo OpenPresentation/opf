@@ -3,6 +3,8 @@ type: added
 packages: [editor]
 ---
 
+Furniture, Logo and Watermark Studios edit repeated headers and footers, page numbering, organization marks and text or image stamps. Local image replacement checks the file before applying it as one undoable edit.
+
 Dataset, Data Source, Variable and Template Studios share the source editor, preview and inspector. Edit a shared row, inspect its consumers and provenance, or copy a filled presentation while keeping the template.
 
 Deck, slide, composition and group Studios edit metadata, speaker notes, spacing, grids and nested block order. Copy a whole presentation or select one slide, group or composition.

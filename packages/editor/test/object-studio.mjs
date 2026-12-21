@@ -11,6 +11,43 @@ import { drawingObjects, drawingStudy, studioDesignKeys, studioExamples, studioK
 
 const catalogs = [gallery];
 {
+  const original = studioExamples("logo")[0].document;
+  original.organization = [{ ...original.organization, id: "market" }, { ...original.organization, id: "partner" }];
+  const session = createEditorSession(original, { catalogs, rejectInvalid: true });
+  const editor = { session, getDocument: () => session.presentation, readSource: () => ({ draft: false, text: JSON.stringify(session.presentation) }) };
+  const targets = contentStudios.logo.objects(original, 0);
+  assert.deepEqual(targets.map(item => item.path), ["organization.0.logo", "organization.1.logo"]);
+  let upload;
+  contentStudios.logo.controls(targets[1], editor, () => {}, undefined, () => 1, (_, change) => { upload = change; });
+  await assert.rejects(upload(new Blob(["not a PNG"], { type: "image/png" })));
+  assert.equal(session.canUndo, false);
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12"><rect width="12" height="12"/></svg>';
+  const pending = upload(new Blob([svg], { type: "image/svg+xml" }));
+  session.set("name", "Newer draft");
+  await assert.rejects(pending, /changed/);
+  session.undo();
+  await upload(new Blob([svg], { type: "image/svg+xml" }));
+  const [market, partner] = session.presentation.organization;
+  assert.deepEqual(market, original.organization[0]);
+  assert.equal(partner.logo.full.onLight.src, market.logo.full.onLight.src);
+  assert.equal(partner.logo.full.onDark, "data:image/svg+xml;base64," + btoa(svg));
+  session.undo();
+  assert.deepEqual(session.presentation, original);
+}
+{
+  const example = studioExamples("furniture")[0].document;
+  example.slides[1].design = { footer: { start: { text: "Local" }, end: { text: "{{slide.number}}" } } };
+  const session = createEditorSession(example, { catalogs, rejectInvalid: true });
+  const targets = contentStudios.furniture.objects(example, 1);
+  assert.deepEqual(targets.map(item => item.path), ["slides.1.design.footer", "design.footer"]);
+  contentStudios.furniture.controls(targets[0], { session }, () => {}, (_, apply) => apply({ text: "Here", date: "" }));
+  assert.equal(session.presentation.slides[1].design.footer.start.text, "Here");
+  assert.deepEqual(session.presentation.slides[1].design.footer.end, example.slides[1].design.footer.end);
+  assert.deepEqual(session.presentation.design, example.design);
+  session.undo();
+  assert.deepEqual(session.presentation, example);
+}
+{
   const source = studioExamples("data-source")[0].document;
   const [target] = contentStudios.dataset.objects(source, 0);
   assert.deepEqual(target.parts, ["datasets", "orders.2026"]);
@@ -106,7 +143,10 @@ for (const kind of studioKinds) {
       assert.ok(report.findings.every(item => item.ruleId === "opf/variable-unfilled"), label);
     } else assert.equal(report.counts.warning, 0, label);
     const [target] = adapter.objects(document, 0);
-    if (["dataset", "data-source", "variable", "template"].includes(kind)) {
+    if (["logo", "furniture", "watermark"].includes(kind)) {
+      assert.equal(target.family, kind);
+      assert.match(target.path, /^(organization\.logo|design\.(header|footer|watermark))$/);
+    } else if (["dataset", "data-source", "variable", "template"].includes(kind)) {
       assert.equal(target.family, kind);
       assert.equal(target.path, target.parts.join("."));
     } else if (["deck", "slide", "group", "composition"].includes(kind)) {

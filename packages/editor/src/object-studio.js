@@ -11,6 +11,8 @@ import { sampleDeck } from "./layout-samples.js";
 import { drawingPicker, drawingStudios } from "./studio-drawing-controls.js";
 import { backgroundControls, proseStudios } from "./studio-prose-controls.js";
 import { structureStudios } from "./studio-structure-controls.js";
+import { brandStudios } from "./studio-brand-controls.js";
+import { IMAGE_ACCEPT } from "./assets.js";
 import { dataStudios, dataSettings, filledExample } from "./studio-data-controls.js";
 
 /** Keep paths in the same dotted notation used by the canvas and the form helpers. */
@@ -176,6 +178,7 @@ function editRegions({ deck, target, editor }) {
 export const contentStudios = Object.freeze({
   ...proseStudios,
   ...structureStudios,
+  ...brandStudios,
   ...dataStudios,
   ...drawingStudios,
   layout: {
@@ -420,15 +423,29 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
       refresh();
     });
     if (adapter.kind === "shape" && target.value.shape) picker = drawingPicker(button(controls, "Shape", null), target, run);
-    function choosePart(label, count) {
+    function choosePart(label, count, names) {
       const index = part?.path === target.path && part.index < count ? part.index : 0;
-      if (count > 1) select(label, Array.from({ length: count }, (_, i) => String(i + 1)), String(index + 1), (choice) => {
-        part = { path: target.path, index: Number(choice) - 1 };
+      const choices = names ?? Array.from({ length: count }, (_, i) => String(i + 1));
+      if (count > 1) select(label, choices, choices[index], (choice) => {
+        part = { path: target.path, index: choices.indexOf(choice) };
         refresh();
       });
       return index;
     }
-    adapter.controls?.(target, editor, select, fields, choosePart);
+    function upload(label, change) {
+      const input = add(controls, "input");
+      input.type = "file";
+      input.hidden = true;
+      input.accept = IMAGE_ACCEPT;
+      input.setAttribute("aria-label", label);
+      input.onchange = run(async () => {
+        const file = input.files[0];
+        input.value = "";
+        if (file) await change(file);
+      });
+      button(controls, label, () => input.click());
+    }
+    adapter.controls?.(target, editor, select, fields, choosePart, upload);
     if (layouts) button(controls, "Edit regions", run(editRegions));
     else if (target.path) button(controls, "Edit " + adapter.kind, () => editor.select(target.parts ?? target.path));
     if (adapter.kind === "data-source") add(controls, "small", "Provenance only. OPF never connects or refreshes. Keep credentials out.");

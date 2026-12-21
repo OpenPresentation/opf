@@ -1,7 +1,11 @@
 export type DrawingKind = "shape" | "fill" | "stroke" | "effect" | "connector";
 export type StructureKind = "deck" | "slide" | "composition" | "group";
 export type DataKind = "dataset" | "data-source" | "variable" | "template";
-export type StudioKind = "chart" | "diagram" | "table" | "metric" | "timeline" | "quote" | "code" | "theme" | "font-scheme" | "color-scheme" | "typography" | "background" | "text" | "list" | "surface" | "layout" | DrawingKind | StructureKind | DataKind;
+export type BrandKind = "furniture" | "logo" | "watermark";
+export type StudioKind = "chart" | "diagram" | "table" | "metric" | "timeline" | "quote" | "code" | "theme" | "font-scheme" | "color-scheme" | "typography" | "background" | "text" | "list" | "surface" | "layout" | DrawingKind | StructureKind | DataKind | BrandKind;
+export declare function brandObjects(deck:unknown, index:number, family?:BrandKind): {family:BrandKind; path:string; key?:"header"|"footer"|"watermark"; organization?:number; value:unknown}[];
+export declare function brandStudy(key:"header"|"footer"|"logo"|"watermark", value:unknown, name:string): Record<string,unknown> & {name:string; language:string; slides:Record<string,unknown>[]};
+export declare function sampleMark(name:"Orchard"|"Harbor", shape?:string, dark?:boolean): {src:string; mediaType:string; alt:string};
 export declare const dataKeys: Readonly<{ datasets:"dataset"; datasources:"data-source"; variables:"variable" }>;
 export declare function dataObjects(deck:unknown, family?:DataKind): {family:DataKind; id?:string; path:string; parts:string[]; value:unknown}[];
 export declare function dataStudy(kind:Exclude<DataKind,"template">, id:string, value:unknown, name:string): Record<string, unknown> & { name:string; language:string; slides:Record<string,unknown>[] };

@@ -6,12 +6,14 @@
 | ST-02 Pilot | Verified locally on the candidate | Browse 0.38.0 by topic or search, compare authentic captures, copy complete source, deep-link to a chart, edit either pane, inspect, validate and export |
 | ST-03 Archives | Generator and replay tests in place | Post-publish generator produces immutable, replayable tours. Report missing feature mappings, validate version and capture provenance, exercise rerun and repair paths |
 | ST-04 Account pilot | Local tests, hosted verification pending | Save a private chart, reopen a pinned version, publish, discover, fork and revoke. Prove separation with two users and anonymous reads |
-| ST-05 Reuse | 25 kinds verified locally through the structure batch, including public pins, API and MCP discovery | Typed API and MCP reads, portable snapshots and lock files. Verify pinning, missing items, conflicts and offline use |
-| ST-06 Visual families | 29 shared adapters including four for data and templates | Keep the standalone layout editor available. Add the remaining families with real samples and shared contract tests |
+| ST-05 Reuse | 29 kinds verified locally through the data batch, including public pins, API and MCP discovery | Typed API and MCP reads, portable snapshots and lock files. Verify pinning, missing items, conflicts and offline use |
+| ST-06 Visual families | 32 shared adapters including three for branding | Keep the standalone layout editor available. Add the remaining families with real samples and shared contract tests |
 | ST-07 Remaining inventory | Timeline, quote and code verified locally. Text, list and background added | Content, media, branding, intent, data authoring and portability adapters. Check keyboard, mobile, localization, font fidelity, accessibility and worker budgets |
 | ST-08 Rollout | Planned | Verified previews, historical replay, cross-site navigation, moderation and rollback drills before production |
 
 ## Progress
+
+2026-12-21 — Furniture edits one header or footer zone at deck or slide scope. Logo edits the selected organization's artwork and light or dark version. Watermark supports text or local images. Replacing an image rejects stale drafts and leaves other organizations and variants intact.
 
 2026-12-21 — Dataset edits one named table for every consumer, including IDs with dots. Data Source edits provenance without contacting any connector. Variable and Template share typed inputs and the core variable resolver. Copy filled example leaves the template untouched.
 

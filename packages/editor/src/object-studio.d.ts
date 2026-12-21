@@ -8,7 +8,8 @@ export interface ObjectStudioAdapter {
   objects(deck: unknown, index: number): StudioTarget[];
   controls?(target: StudioTarget, editor: OpfEditor, select: (label: string, choices: readonly string[], initial: string, update: (value: string) => void) => void,
     fields?: (entries: [string, string, string | undefined, (boolean | "color")?][], update: (values: Record<string, string>) => void) => void,
-    choosePart?: (label: string, count: number) => number): void;
+    choosePart?: (label: string, count: number, names?: readonly string[]) => number,
+    upload?: (label: string, change: (file: File) => Promise<void>) => void): void;
 }
 export interface StudioAction {
   label: string;
