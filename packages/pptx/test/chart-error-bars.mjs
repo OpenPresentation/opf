@@ -61,6 +61,18 @@ for (const [index, name] of [[2, 'Baseline'], [3, 'Starts in week']]) {
 }
 assert.match(/<c:ser>[\s\S]*?<\/c:ser>/.exec(xml[2])[0], /<c:dLbls><c:delete val="1"\/><\/c:dLbls>/, 'a labeled stack deletes the offset\'s labels');
 
+// A hidden offset does not turn a single visible series into a multi-series chart.
+{
+  const floating = structuredClone(deck.slides[3]);
+  const chart = floating.blocks[0].chart;
+  delete chart.legend;
+  const charts = await toPptx({...deck, slides: [floating]});
+  assert.doesNotMatch(decoder.decode(unzipSync(charts)['ppt/charts/chart1.xml']), /<c:legend>/, 'a single visible series needs no default legend');
+  chart.legend = 'right';
+  const explicit = decoder.decode(unzipSync(await toPptx({...deck, slides: [floating]}))['ppt/charts/chart1.xml']);
+  assert.match(explicit, /<c:legend><c:legendPos val="r"\/><c:legendEntry><c:idx val="0"\/><c:delete val="1"\/>/, 'an explicit legend retains only the visible series');
+}
+
 // 4. Round trip: the record restores each chart as authored.
 {
   const restored = chartsOf(await fromPptx(bytes));
