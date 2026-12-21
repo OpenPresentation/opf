@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gallery } from "@openpresentation/gallery";
-import { validate } from "@openpresentation/opf";
+import { inlineDatasets, validate } from "@openpresentation/opf";
+import { filledExample } from "../dist/studio-data-controls.js";
 import { createEditorSession } from "../dist/index.js";
 import { chartStudio, contentStudios, inspectObject, studioLayoutRecord } from "../dist/object-studio.js";
 import { sampleDeck, validateLayoutRecord } from "../dist/layout-editor.js";
@@ -9,6 +10,33 @@ import { searchShapes, setShapePreset } from "../dist/shape-options.js";
 import { drawingObjects, drawingStudy, studioDesignKeys, studioExamples, studioKinds, studioTitle } from "../dist/studio-catalog.js";
 
 const catalogs = [gallery];
+{
+  const source = studioExamples("data-source")[0].document;
+  const [target] = contentStudios.dataset.objects(source, 0);
+  assert.deepEqual(target.parts, ["datasets", "orders.2026"]);
+  const settings = inspectObject(source, 0, target, catalogs).Settings;
+  assert.deepEqual(settings.consumers, ["slides.0.blocks.0.chart", "slides.0.blocks.1.table"]);
+  assert.equal(settings.source.src, "orders.xlsx");
+  const session = createEditorSession(source, { catalogs, rejectInvalid: true });
+  contentStudios.dataset.controls(target, { session, getDocument: () => session.presentation }, () => {}, (entries, apply) => {
+    const initial = Object.fromEntries(entries.map(([key,,value]) => [key, value ?? ""]));
+    assert.throws(() => apply({ ...initial, cell1: "invalid" }), /number/);
+    apply({ ...initial, cell1: "71" });
+  }, () => 1);
+  const [graph, grid] = inlineDatasets(session.presentation).slides[0].blocks;
+  assert.equal(graph.chart.data.rows[1][1], 71);
+  assert.equal(grid.table.rows[1][1], 71);
+  assert.equal(graph.chart.data.query, "Orders!A1:B4");
+  session.undo();
+  assert.deepEqual(session.presentation, source);
+  for (const { document } of studioExamples("template")) {
+    const original = structuredClone(document);
+    const concrete = filledExample(document, catalogs);
+    assert.equal(concrete.template, undefined);
+    assert.deepEqual(validate(concrete, { catalogs }).findings, []);
+    assert.deepEqual(document, original);
+  }
+}
 const nested = studioExamples("group")[1].document;
 const nestedPath = "slides.0.blocks.0.blocks.1";
 assert.deepEqual(contentStudios.group.objects(nested, 0).map(({path}) => path), ["slides.0.blocks.0", nestedPath]);
@@ -74,9 +102,14 @@ for (const kind of studioKinds) {
   for (const { document, label } of examples) {
     const report = validate(document, { catalogs });
     assert.equal(report.valid, true, label);
-    assert.equal(report.counts.warning, 0, label);
+    if (kind === "template") {
+      assert.ok(report.findings.every(item => item.ruleId === "opf/variable-unfilled"), label);
+    } else assert.equal(report.counts.warning, 0, label);
     const [target] = adapter.objects(document, 0);
-    if (["deck", "slide", "group", "composition"].includes(kind)) {
+    if (["dataset", "data-source", "variable", "template"].includes(kind)) {
+      assert.equal(target.family, kind);
+      assert.equal(target.path, target.parts.join("."));
+    } else if (["deck", "slide", "group", "composition"].includes(kind)) {
       assert.equal(target.path, { deck: "", slide: "slides.0", group: "slides.0.blocks.0", composition: "slides.0.composition" }[kind]);
     } else if (document.design) {
       assert.equal(studioDesignKeys[target.path.split(".").at(-1)], kind);

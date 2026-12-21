@@ -1,6 +1,10 @@
 export type DrawingKind = "shape" | "fill" | "stroke" | "effect" | "connector";
 export type StructureKind = "deck" | "slide" | "composition" | "group";
-export type StudioKind = "chart" | "diagram" | "table" | "metric" | "timeline" | "quote" | "code" | "theme" | "font-scheme" | "color-scheme" | "typography" | "background" | "text" | "list" | "surface" | "layout" | DrawingKind | StructureKind;
+export type DataKind = "dataset" | "data-source" | "variable" | "template";
+export type StudioKind = "chart" | "diagram" | "table" | "metric" | "timeline" | "quote" | "code" | "theme" | "font-scheme" | "color-scheme" | "typography" | "background" | "text" | "list" | "surface" | "layout" | DrawingKind | StructureKind | DataKind;
+export declare const dataKeys: Readonly<{ datasets:"dataset"; datasources:"data-source"; variables:"variable" }>;
+export declare function dataObjects(deck:unknown, family?:DataKind): {family:DataKind; id?:string; path:string; parts:string[]; value:unknown}[];
+export declare function dataStudy(kind:Exclude<DataKind,"template">, id:string, value:unknown, name:string): Record<string, unknown> & { name:string; language:string; slides:Record<string,unknown>[] };
 export declare function structureObjects(deck: unknown, index: number, family?: StructureKind): { path: string; value: Record<string, unknown>; family: StructureKind }[];
 export declare function proseObjects(deck: unknown, index: number, kind?: "text" | "list"): { path: string; value: Record<string, unknown>; family: "text" | "list" }[];
 export declare const studioDrawingKeys: Readonly<Record<string, DrawingKind>>;

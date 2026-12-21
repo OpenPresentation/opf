@@ -1,6 +1,8 @@
 // Data only. Hosts can enumerate routes without loading the editor or renderer.
 import { drawingStarters, drawingStudy } from "./studio-drawings.js";
 import { structureStarters } from "./studio-structure.js";
+import { dataStarters } from "./studio-data.js";
+export { dataObjects, dataStudy, dataKeys } from "./studio-data.js";
 export { structureObjects } from "./studio-structure.js";
 export { drawingObjects, drawingStudy, studioDrawingKeys } from "./studio-drawings.js";
 const shipments = { columns: ["Quarter", "North", "South"], rows: [["Q1", 24, 19], ["Q2", 28, 22], ["Q3", 35, 27], ["Q4", 41, 34]] };
@@ -107,6 +109,7 @@ const samples = {
   ],
   ...drawingStarters,
   ...structureStarters,
+  ...dataStarters,
 };
 export const studioKinds = Object.freeze(Object.keys(samples));
 export function studioTitle(kind) {
@@ -115,6 +118,7 @@ export function studioTitle(kind) {
 }
 export function studioExamples(kind) {
   if (!studioKinds.includes(kind)) throw new Error("Unknown Studio.");
+  if (Object.hasOwn(dataStarters, kind)) return samples[kind].map(([label, document]) => ({ label, document: structuredClone(document) }));
   if (Object.hasOwn(structureStarters, kind)) return samples[kind].map(([label, ...slides]) => ({
     label, document: { name: label, language: "en-US", slides: structuredClone(slides) },
   }));

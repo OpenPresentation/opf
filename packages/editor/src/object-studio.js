@@ -11,6 +11,7 @@ import { sampleDeck } from "./layout-samples.js";
 import { drawingPicker, drawingStudios } from "./studio-drawing-controls.js";
 import { backgroundControls, proseStudios } from "./studio-prose-controls.js";
 import { structureStudios } from "./studio-structure-controls.js";
+import { dataStudios, dataSettings, filledExample } from "./studio-data-controls.js";
 
 /** Keep paths in the same dotted notation used by the canvas and the form helpers. */
 export function blockObjects(deck, index, key) {
@@ -175,6 +176,7 @@ function editRegions({ deck, target, editor }) {
 export const contentStudios = Object.freeze({
   ...proseStudios,
   ...structureStudios,
+  ...dataStudios,
   ...drawingStudios,
   layout: {
     kind: "layout",
@@ -278,8 +280,8 @@ export const contentStudios = Object.freeze({
 export function inspectObject(deck, index, target, catalogs) {
   const { resolved } = resolveSlideContext(deck, index, { catalogs });
   return {
-    "Object": target.path.endsWith(".layout") ? studioLayoutRecord(deck, target.value, catalogs) : target.value,
-    "Settings": { design: deck.design, slide: deck.slides[index].design, layout: deck.slides[index].layout },
+    "Object": !target.family && target.path.endsWith(".layout") ? studioLayoutRecord(deck, target.value, catalogs) : target.value,
+    "Settings": { design: deck.design, slide: deck.slides[index].design, layout: deck.slides[index].layout, ...dataSettings(deck, target) },
     "Resolved design": resolved,
     "Catalog records": embed(deck, { catalogs }).document.catalogs ?? {},
     "Complete deck": deck,
@@ -317,6 +319,7 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
   const tabs = add(inspector, "div");
   const code = add(inspector, "pre");
   const editor = createOpfEditor(frame, {
+    ...(adapter.kind === "variable" || adapter.kind === "template" ? { renderOptions: { variables: {} } } : {}),
     layout: "full", panels: { thumbnails: false, review: false, design: false, sorter: false, outline: false, layouts },
     guardUnload: true, ...options, document: examples[0].document,
   });
@@ -413,7 +416,7 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
     }
     if (targets.length > 1) select("Object", targets.map((item) => item.path), target.path, (path) => {
       selected = path;
-      editor.select(path);
+      editor.select(targets.find(item => item.path === path)?.parts ?? path);
       refresh();
     });
     if (adapter.kind === "shape" && target.value.shape) picker = drawingPicker(button(controls, "Shape", null), target, run);
@@ -427,7 +430,12 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
     }
     adapter.controls?.(target, editor, select, fields, choosePart);
     if (layouts) button(controls, "Edit regions", run(editRegions));
-    else if (target.path) button(controls, "Edit " + adapter.kind, () => editor.select(target.path));
+    else if (target.path) button(controls, "Edit " + adapter.kind, () => editor.select(target.parts ?? target.path));
+    if (adapter.kind === "data-source") add(controls, "small", "Provenance only. OPF never connects or refreshes. Keep credentials out.");
+    if (adapter.kind === "template") button(controls, "Copy filled example", run(async ({ deck }) => {
+      await dom.defaultView.navigator.clipboard.writeText(JSON.stringify(filledExample(deck, options.catalogs), null, 2));
+      return "Copied a filled deck using current values and examples.";
+    }));
     for (const scope of new Set([adapter.kind, "deck"])) button(controls, "Copy " + scope, run(async (snapshot) => {
       const value = scope === "deck" ? snapshot.deck : layouts
         ? studioLayoutRecord(snapshot.deck, snapshot.target.value, options.catalogs) : snapshot.target.value;
