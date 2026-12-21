@@ -9,6 +9,23 @@ import { searchShapes, setShapePreset } from "../dist/shape-options.js";
 import { drawingObjects, drawingStudy, studioDesignKeys, studioExamples, studioKinds, studioTitle } from "../dist/studio-catalog.js";
 
 const catalogs = [gallery];
+const nested = studioExamples("group")[1].document;
+const nestedPath = "slides.0.blocks.0.blocks.1";
+assert.deepEqual(contentStudios.group.objects(nested, 0).map(({path}) => path), ["slides.0.blocks.0", nestedPath]);
+assert.deepEqual(contentStudios.composition.objects(nested, 0).map(({path}) => path), ["slides.0.blocks.0.composition", nestedPath + ".composition"]);
+const multi = studioExamples("deck")[0].document;
+multi.slides[1].title = [{ text: "Rich", bold: true }];
+const secondSlide = contentStudios.slide.objects(multi, 1)[0];
+assert.equal(secondSlide.path, "slides.1");
+assert.equal(contentStudios.deck.objects(multi, 1)[0].value, multi);
+const richSession = createEditorSession(multi, { catalogs, rejectInvalid: true });
+contentStudios.slide.controls(secondSlide, { session: richSession }, () => {}, (entries, apply) => {
+  assert.ok(!entries.some(([key]) => key === "title"));
+  apply({ section: "Delivery", notes: "For the presenter" });
+});
+assert.deepEqual(richSession.presentation.slides[1].title, multi.slides[1].title);
+assert.equal(richSession.presentation.slides[1].notes, "For the presenter");
+assert.deepEqual(richSession.presentation.slides[0], multi.slides[0]);
 for (const id of Object.keys(gallery.layouts)) {
   const record = studioLayoutRecord({ slides: [{ layout: id }] }, id, catalogs);
   assert.equal(record.id, id);
@@ -59,7 +76,9 @@ for (const kind of studioKinds) {
     assert.equal(report.valid, true, label);
     assert.equal(report.counts.warning, 0, label);
     const [target] = adapter.objects(document, 0);
-    if (document.design) {
+    if (["deck", "slide", "group", "composition"].includes(kind)) {
+      assert.equal(target.path, { deck: "", slide: "slides.0", group: "slides.0.blocks.0", composition: "slides.0.composition" }[kind]);
+    } else if (document.design) {
       assert.equal(studioDesignKeys[target.path.split(".").at(-1)], kind);
       assert.equal(target.path, "design." + Object.keys(document.design)[0]);
     } else if (kind === "layout") {

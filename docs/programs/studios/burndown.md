@@ -7,11 +7,13 @@
 | ST-03 Archives | Generator and replay tests in place | Post-publish generator produces immutable, replayable tours. Report missing feature mappings, validate version and capture provenance, exercise rerun and repair paths |
 | ST-04 Account pilot | Local tests, hosted verification pending | Save a private chart, reopen a pinned version, publish, discover, fork and revoke. Prove separation with two users and anonymous reads |
 | ST-05 Reuse | Eighteen kinds verified locally, including public pins, API and MCP discovery | Typed API and MCP reads, portable snapshots and lock files. Verify pinning, missing items, conflicts and offline use |
-| ST-06 Visual families | Layout, diagram, metric, table, theme, font and color schemes, heading typography, surface and five drawing Studios verified locally | Keep the standalone layout editor available. Add data, composition, theme and drawing adapters with real samples and shared contract tests |
+| ST-06 Visual families | 25 shared adapters including deck, slide, composition and group | Keep the standalone layout editor available. Add the remaining families with real samples and shared contract tests |
 | ST-07 Remaining inventory | Timeline, quote and code verified locally. Text, list and background added | Content, media, branding, intent, data authoring and portability adapters. Check keyboard, mobile, localization, font fidelity, accessibility and worker budgets |
 | ST-08 Rollout | Planned | Verified previews, historical replay, cross-site navigation, moderation and rollback drills before production |
 
 ## Progress
+
+2026-12-21 — Deck and Slide edit metadata through one undoable patch and preserve rich headings. Composition exposes slide and group arrangements separately. Group edits spacing and block order within the selected parent. The same discovery function supplies the editor, tour and library.
 
 2026-12-21 — Twenty-one shared Studios. Text edits one run at a time, including links. List preserves the written `items` or `bullets` field together with its numbering and offers controls for indentation, levels and restarts. Paragraph and list copies stay separate when both share a block. Background edits the chosen deck or slide design field.
 

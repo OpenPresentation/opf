@@ -10,6 +10,7 @@ import { LAYOUT_SCHEMA } from "./layout-model.js";
 import { sampleDeck } from "./layout-samples.js";
 import { drawingPicker, drawingStudios } from "./studio-drawing-controls.js";
 import { backgroundControls, proseStudios } from "./studio-prose-controls.js";
+import { structureStudios } from "./studio-structure-controls.js";
 
 /** Keep paths in the same dotted notation used by the canvas and the form helpers. */
 export function blockObjects(deck, index, key) {
@@ -173,6 +174,7 @@ function editRegions({ deck, target, editor }) {
 
 export const contentStudios = Object.freeze({
   ...proseStudios,
+  ...structureStudios,
   ...drawingStudios,
   layout: {
     kind: "layout",
@@ -425,8 +427,8 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
     }
     adapter.controls?.(target, editor, select, fields, choosePart);
     if (layouts) button(controls, "Edit regions", run(editRegions));
-    else button(controls, "Edit " + adapter.kind, () => editor.select(target.path));
-    for (const scope of [adapter.kind, "deck"]) button(controls, "Copy " + scope, run(async (snapshot) => {
+    else if (target.path) button(controls, "Edit " + adapter.kind, () => editor.select(target.path));
+    for (const scope of new Set([adapter.kind, "deck"])) button(controls, "Copy " + scope, run(async (snapshot) => {
       const value = scope === "deck" ? snapshot.deck : layouts
         ? studioLayoutRecord(snapshot.deck, snapshot.target.value, options.catalogs) : snapshot.target.value;
       await dom.defaultView.navigator.clipboard.writeText(JSON.stringify(value, null, 2));
@@ -436,8 +438,9 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
   }
   editor.on("source", refresh);
   editor.on("sync", refresh);
+  editor.on("slide", refresh);
   editor.on("selection", ({ path }) => {
-    const match = current().targets.find((item) => path === item.path || path?.startsWith(item.path + "."));
+    const match = current().targets.findLast((item) => path === item.path || path?.startsWith(item.path + "."));
     if (match && match.path !== selected) { selected = match.path; refresh(); }
   });
   editor.ready.then(refresh).catch((error) => { if (!stopped) status.textContent = error.message; });
