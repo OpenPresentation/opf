@@ -6,6 +6,8 @@ import { createOpfEditor } from "./workspace.js";
 import { listSwitchOptions, switchDimension } from "./switches.js";
 import { setDesignVariant } from "./design-variants.js";
 import { studioDesignKeys } from "./studio-catalog.js";
+import { LAYOUT_SCHEMA } from "./layout-model.js";
+import { sampleDeck } from "./layout-samples.js";
 
 /** Keep paths in the same dotted notation used by the canvas and the form helpers. */
 export function blockObjects(deck, index, key) {
@@ -136,7 +138,61 @@ function chooseStyle({ path, value }, editor, select, key, label, values) {
   });
 }
 
+// The slide owns the pointer. Its record may be a private override of a
+// registered layout, so resolve it against the same catalogs as the renderer.
+export function studioLayoutRecord(deck, reference, catalogs) {
+  const choice = listSwitchOptions(deck, "layouts", { catalogs }).find((item) => item.reference === reference);
+  if (!choice?.record) throw new Error("This slide needs a layout record.");
+  return { ...structuredClone(choice.record), $schema: LAYOUT_SCHEMA, id: choice.id.split(":").at(-1) };
+}
+
+function editRegions({ deck, target, editor }) {
+  const ref = target.value;
+  const custom = deck.catalogs?.custom?.layouts ?? {};
+  const record = studioLayoutRecord(deck, ref, editor.session.catalogs);
+  if (!editor.setView("layouts") || !editor.layoutStudio) throw new Error("Open the layout editor to edit regions.");
+  const studio = editor.layoutStudio;
+  if (Object.hasOwn(custom, ref)) {
+    studio.pick.value = ref;
+    studio.load(ref);
+  } else {
+    // Work on a named copy. Do not write the registered record or silently
+    // replace another slide's earlier fork.
+    const base = record.id + "-copy";
+    let id = base;
+    for (let n = 2; Object.hasOwn(custom, id); n++) id = base + "-" + n;
+    studio.pick.value = "";
+    delete record.preview;
+    studio.editor.setRecord({ ...record, id });
+    studio.status.textContent = "Editing a copy of " + ref + ".";
+  }
+  return "Use on this slide applies region edits to the deck. Return to Slide to preview.";
+}
+
 export const contentStudios = Object.freeze({
+  layout: {
+    kind: "layout",
+    objects(deck, index) {
+      const value = deck.slides?.[index]?.layout;
+      return typeof value === "string" ? [{ path: "slides." + index + ".layout", value }] : [];
+    },
+    controls({ value }, editor, select) {
+      const record = editor.getDocument().catalogs?.custom?.layouts?.[value];
+      if (!record) return;
+      const root = "catalogs.custom.layouts." + value;
+      const i = record.regions.findIndex((region) => Array.isArray(region.regions));
+      if (i >= 0 && !record.regions[i].regions.some((entry) => entry.size === "auto")) {
+        select("Split direction", ["row", "column"], record.regions[i].direction, (direction) =>
+          editor.session.set(root + ".regions." + i + ".direction", direction, { rejectInvalid: true }));
+      }
+      select("Vertical anchor", ["Inherit", "top", "middle", "bottom", "stretch"], record.anchor?.y ?? "Inherit", (y) => {
+        const next = { ...record, anchor: { ...record.anchor, y } };
+        if (y === "Inherit") delete next.anchor.y;
+        if (!Object.keys(next.anchor).length) delete next.anchor;
+        editor.session.set(root, next, { rejectInvalid: true });
+      });
+    },
+  },
   theme: schemeAdapter("theme", "themes", "Theme"),
   "color-scheme": schemeAdapter("color-scheme", "color-schemes", "Color scheme"),
   "font-scheme": schemeAdapter("font-scheme", "font-schemes", "Font scheme"),
@@ -215,7 +271,7 @@ export const contentStudios = Object.freeze({
 export function inspectObject(deck, index, target, catalogs) {
   const { resolved } = resolveSlideContext(deck, index, { catalogs });
   return {
-    "Object": target.value,
+    "Object": target.path.endsWith(".layout") ? studioLayoutRecord(deck, target.value, catalogs) : target.value,
     "Settings": { design: deck.design, slide: deck.slides[index].design, layout: deck.slides[index].layout },
     "Resolved design": resolved,
     "Catalog records": embed(deck, { catalogs }).document.catalogs ?? {},
@@ -233,6 +289,16 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
     return el;
   }
   if (!examples.length) throw new Error("Choose a starting example.");
+  const layouts = adapter.kind === "layout";
+  if (layouts) {
+    const choices = listSwitchOptions({ slides: [] }, "layouts", { catalogs: options.catalogs });
+    examples = [...examples, ...choices.filter((item) => item.record).map(({ id, record }) => {
+      const document = sampleDeck({ ...record, id: id.split(":").at(-1) });
+      document.language = "en-US";
+      document.name = record.name || id;
+      return { label: "Gallery · " + id, document };
+    })];
+  }
   const bar = add(root, "div");
   bar.className = "opf-object-bar";
   const controls = add(bar, "span");
@@ -244,7 +310,7 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
   const tabs = add(inspector, "div");
   const code = add(inspector, "pre");
   const editor = createOpfEditor(frame, {
-    layout: "full", panels: { thumbnails: false, review: false, design: false, sorter: false, outline: false, layouts: false },
+    layout: "full", panels: { thumbnails: false, review: false, design: false, sorter: false, outline: false, layouts },
     guardUnload: true, ...options, document: examples[0].document,
   });
   let active = "Object";
@@ -339,9 +405,12 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
       refresh();
     });
     adapter.controls?.(target, editor, select, fields);
-    button(controls, "Edit " + adapter.kind, () => editor.select(target.path));
+    if (layouts) button(controls, "Edit regions", run(editRegions));
+    else button(controls, "Edit " + adapter.kind, () => editor.select(target.path));
     for (const scope of [adapter.kind, "deck"]) button(controls, "Copy " + scope, run(async (snapshot) => {
-      await dom.defaultView.navigator.clipboard.writeText(JSON.stringify(scope === "deck" ? snapshot.deck : snapshot.target.value, null, 2));
+      const value = scope === "deck" ? snapshot.deck : layouts
+        ? studioLayoutRecord(snapshot.deck, snapshot.target.value, options.catalogs) : snapshot.target.value;
+      await dom.defaultView.navigator.clipboard.writeText(JSON.stringify(value, null, 2));
       return "Copied " + scope;
     }));
     for (const action of actions) button(controls, action.label, run(action.run));

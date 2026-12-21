@@ -15,6 +15,7 @@ export interface StudioAction {
 }
 export declare function blockObjects(deck: unknown, index: number, key: string): StudioTarget[];
 export declare const chartStudio: ObjectStudioAdapter;
+export declare function studioLayoutRecord(deck: unknown, reference: unknown, catalogs?: readonly Catalog[]): import("./layout-editor.js").LayoutRecord;
 export declare const contentStudios: Readonly<Record<StudioKind, ObjectStudioAdapter>>;
 export declare function inspectObject(deck: unknown, index: number, target: StudioTarget, catalogs?: readonly Catalog[]): Record<string, unknown>;
 export declare function mountObjectStudio(root: HTMLElement, adapter: ObjectStudioAdapter, options: Omit<OpfEditorOptions, "document" | "session" | "actions"> & {

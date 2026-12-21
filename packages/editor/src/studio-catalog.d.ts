@@ -1,4 +1,4 @@
-export type StudioKind = "chart" | "diagram" | "table" | "metric" | "timeline" | "quote" | "code" | "theme" | "font-scheme" | "color-scheme" | "typography" | "surface";
+export type StudioKind = "chart" | "diagram" | "table" | "metric" | "timeline" | "quote" | "code" | "theme" | "font-scheme" | "color-scheme" | "typography" | "surface" | "layout";
 export declare const studioDesignKeys: Readonly<{
   theme: "theme"; colorScheme: "color-scheme"; fontScheme: "font-scheme";
   title: "typography"; subtitle: "typography"; tag: "typography";

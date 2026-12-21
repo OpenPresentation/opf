@@ -22,6 +22,10 @@ export function designStudy(field, value) {
   };
 }
 const samples = {
+  layout: [
+    ["Chart beside commentary", "market-split", "row"],
+    ["Commentary below chart", "market-stack", "column"],
+  ],
   chart: ["column", "line", "bar"].map((type) => [type, "Shipments by region", { type, data: shipments, alt: "Shipments rose in both regions, from 24 to 41 in the north and 19 to 34 in the south." }]),
   diagram: [
     ["Order flow", "Which orders need a review?", { source: "flowchart LR\n  A[Order] --> B{In stock?}\n  B -->|Yes| C[Ship]\n  B -->|No| D[Review]", alt: "An order ships when in stock and otherwise goes to review." }],
@@ -68,6 +72,21 @@ export function studioTitle(kind) {
 export function studioExamples(kind) {
   if (!studioKinds.includes(kind)) throw new Error("Unknown Studio.");
   return samples[kind].map(([label, title, value]) => {
+    if (kind === "layout") {
+      const record = { name: label, direction: "column", regions: [
+        { name: "title" },
+        { direction: value, regions: [
+          { name: "results", accepts: ["chart"], size: 65, max: 1 },
+          { name: "analysis", accepts: ["text"], size: 35, max: 1 },
+        ] },
+      ] };
+      const { slides: [slide] } = designStudy("theme", "studio");
+      const [chart, text] = slide.blocks;
+      return { label, document: {
+        name: label, language: "en-US", catalogs: { custom: { layouts: { [title]: record } } },
+        slides: [{ layout: title, title: slide.title, blocks: [{ region: "results", ...chart }, { region: "analysis", ...text }] }],
+      } };
+    }
     if (studioDesignKeys[title] === kind) return { label, document: designStudy(title, structuredClone(value)) };
     const block = { [kind]: structuredClone(value) };
     if (kind === "surface") block.text = "Saturday deliveries start at 8 am. Pick up your order at the farm stand before noon.";

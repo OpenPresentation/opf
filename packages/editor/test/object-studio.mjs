@@ -3,10 +3,20 @@ import { readFileSync } from "node:fs";
 import { gallery } from "@openpresentation/gallery";
 import { validate } from "@openpresentation/opf";
 import { createEditorSession } from "../dist/index.js";
-import { chartStudio, contentStudios, inspectObject } from "../dist/object-studio.js";
+import { chartStudio, contentStudios, inspectObject, studioLayoutRecord } from "../dist/object-studio.js";
+import { sampleDeck, validateLayoutRecord } from "../dist/layout-editor.js";
 import { studioDesignKeys, studioExamples, studioKinds, studioTitle } from "../dist/studio-catalog.js";
 
 const catalogs = [gallery];
+for (const id of Object.keys(gallery.layouts)) {
+  const record = studioLayoutRecord({ slides: [{ layout: id }] }, id, catalogs);
+  assert.equal(record.id, id);
+  assert.ok(!validateLayoutRecord(record).some((finding) => finding.severity === "error"), id);
+  const deck = sampleDeck(record);
+  assert.equal(validate(deck, { catalogs: [] }).valid, true, id);
+  assert.equal(studioLayoutRecord(deck, id, []).name, record.name);
+}
+assert.throws(() => studioLayoutRecord({ slides: [] }, "absent", []), /needs a layout/);
 for (const name of ["relationship-charts", "stock-and-sunburst", "error-bars-and-offset", "chart-colors-as-written"]) {
   const deck = JSON.parse(readFileSync(new URL("../../../examples/technical/" + name + ".opf.json", import.meta.url)));
   for (const index of deck.slides.keys()) {
@@ -51,6 +61,11 @@ for (const kind of studioKinds) {
     if (document.design) {
       assert.equal(studioDesignKeys[target.path.split(".").at(-1)], kind);
       assert.equal(target.path, "design." + Object.keys(document.design)[0]);
+    } else if (kind === "layout") {
+      assert.equal(target.path, "slides.0.layout");
+      const record = inspectObject(document, 0, target, catalogs).Object;
+      assert.equal(record.id, document.slides[0].layout);
+      assert.equal(record.regions[1].regions[0].name, "results");
     } else assert.equal(target.path, "slides.0.blocks.0." + kind);
     const edits = [];
     const session = createEditorSession(document, { catalogs, rejectInvalid: true });

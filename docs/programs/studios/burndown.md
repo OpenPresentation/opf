@@ -6,12 +6,14 @@
 | ST-02 Pilot | Verified locally on the candidate | Browse 0.38.0 by topic or search, compare authentic captures, copy complete source, deep-link to a chart, edit either pane, inspect, validate and export |
 | ST-03 Archives | Generator and replay tests in place | Post-publish generator produces immutable, replayable tours. Report missing feature mappings, validate version and capture provenance, exercise rerun and repair paths |
 | ST-04 Account pilot | Local tests, hosted verification pending | Save a private chart, reopen a pinned version, publish, discover, fork and revoke. Prove separation with two users and anonymous reads |
-| ST-05 Reuse | Twelve kinds verified locally | Typed API and MCP reads, portable snapshots and lock files. Verify pinning, missing items, conflicts and offline use |
-| ST-06 Visual families | Diagram, metric, table, theme, font and color schemes, heading typography and surface verified locally | Migrate existing Layout Studio incrementally. Add data, diagram, composition, theme and drawing adapters with real samples and shared contract tests |
+| ST-05 Reuse | Thirteen kinds verified locally | Typed API and MCP reads, portable snapshots and lock files. Verify pinning, missing items, conflicts and offline use |
+| ST-06 Visual families | Layout, diagram, metric, table, theme, font and color schemes, heading typography and surface verified locally | Keep the standalone layout editor available. Add data, composition, theme and drawing adapters with real samples and shared contract tests |
 | ST-07 Remaining inventory | Shared timeline, quote and code adapters verified locally | Content, media, branding, intent, data authoring and portability adapters. Check keyboard, mobile, localization, font fidelity, accessibility and worker budgets |
 | ST-08 Rollout | Planned | Verified previews, historical replay, cross-site navigation, moderation and rollback drills before production |
 
 ## Progress
+
+2026-12-21 — Layout is the thirteenth shared adapter. The standalone .org editor opens a deck at `/layout-studio/deck`, alongside its existing autosave and Playground flow. The shared workspace uses the editor's region designer. All 48 catalog layouts passed record validation, private extraction with offline validation and public projection tests. The reusable object is the layout selected by the pinned slide, with neutral examples in its regions. Public layout examples keep region geometry and omit the original deck's design and content. The .com pilot uses `/layout-studio`.
 
 2026-12-21 — Twelve of the 47 planned Studios have shared adapters. The five design additions passed local browser checks for export, cross-site handoff and reuse. Private design snapshots preserve referenced catalog records from the selected revision. Public design studies permit registered catalog choices and a restricted set of overrides. The account tests use simulated identities. Hosted verification remains open.
 
