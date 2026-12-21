@@ -7,11 +7,13 @@
 | ST-03 Archives | Generator and replay tests in place | Post-publish generator produces immutable, replayable tours. Report missing feature mappings, validate version and capture provenance, exercise rerun and repair paths |
 | ST-04 Account pilot | Local tests, hosted verification pending | Save a private chart, reopen a pinned version, publish, discover, fork and revoke. Prove separation with two users and anonymous reads |
 | ST-05 Reuse | Seven standalone kinds verified locally | Typed API and MCP reads, portable snapshots and lock files. Verify pinning, missing items, conflicts and offline use |
-| ST-06 Visual families | Planned | Migrate existing Layout Studio incrementally. Add data, diagram, composition, theme and drawing adapters with real samples and shared contract tests |
-| ST-07 Remaining inventory | Planned | Content, media, branding, intent, data authoring and portability adapters. Check keyboard, mobile, localization, font fidelity, accessibility and worker budgets |
+| ST-06 Visual families | Shared diagram, metric and table adapters in development | Migrate existing Layout Studio incrementally. Add data, diagram, composition, theme and drawing adapters with real samples and shared contract tests |
+| ST-07 Remaining inventory | Shared timeline, quote and code adapters in development | Content, media, branding, intent, data authoring and portability adapters. Check keyboard, mobile, localization, font fidelity, accessibility and worker budgets |
 | ST-08 Rollout | Planned | Verified previews, historical replay, cross-site navigation, moderation and rollback drills before production |
 
 ## Progress
+
+The editor exports a data-only Studio catalog and a matching adapter registry. Each entry owns its starters and any specialized editing controls. Site routes use the same names. The adapter contract tests validate every starter, apply each control and undo the change. As each family lands, check the two site hosts, public projections and archive handoffs independently.
 
 2026-12-21 — Notified the release operator. Isolated the program on local branches. Inspected the candidate demo, current schema, editor, gallery, MCP and both Astro hosts. No change to the release plan.
 

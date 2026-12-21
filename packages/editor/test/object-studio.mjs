@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import { gallery } from "@openpresentation/gallery";
 import { validate } from "@openpresentation/opf";
 import { createEditorSession } from "../dist/index.js";
-import { chartStudio, inspectObject } from "../dist/object-studio.js";
+import { chartStudio, contentStudios, inspectObject } from "../dist/object-studio.js";
+import { studioExamples, studioKinds, studioTitle } from "../dist/studio-catalog.js";
 
 const catalogs = [gallery];
 for (const name of ["relationship-charts", "stock-and-sunburst", "error-bars-and-offset", "chart-colors-as-written"]) {
@@ -33,3 +34,38 @@ assert.equal(session.presentation.slides[0].blocks[1].chart.legend, "bottom");
 assert.equal(session.presentation.slides[0].blocks[0].blocks[0].chart.legend, undefined);
 session.undo();
 assert.deepEqual(session.presentation, deck);
+
+assert.deepEqual(Object.keys(contentStudios).sort(), [...studioKinds].sort());
+assert.throws(() => studioExamples("__proto__"), /Unknown/);
+for (const kind of studioKinds) {
+  const adapter = contentStudios[kind];
+  assert.equal(adapter.kind, kind);
+  assert.ok(studioTitle(kind).endsWith(" Studio"));
+  const examples = studioExamples(kind);
+  assert.ok(examples.length >= 2);
+  for (const { document, label } of examples) {
+    const report = validate(document, { catalogs });
+    assert.equal(report.valid, true, label);
+    assert.equal(report.counts.warning, 0, label);
+    const [target] = adapter.objects(document, 0);
+    assert.equal(target.path, "slides.0.blocks.0." + kind);
+    const edits = [];
+    const session = createEditorSession(document, { catalogs, rejectInvalid: true });
+    const editor = { session, getDocument: () => session.presentation };
+    adapter.controls(target, editor, (name, choices, initial, update) => {
+      edits.push(() => update(choices.find((choice) => choice !== initial)));
+    }, (entries, update) => {
+      const values = Object.fromEntries(entries.map(([key, , initial]) => [key, initial ?? ""]));
+      const key = kind === "diagram" ? "alt" : entries[0][0];
+      edits.push(() => update({ ...values, [key]: "Changed" }));
+    });
+    assert.ok(edits.length, label);
+    for (const edit of edits) {
+      edit();
+      assert.notDeepEqual(session.presentation, document, label);
+      assert.ok(validate(session.presentation, { catalogs }).valid, label);
+      session.undo();
+      assert.deepEqual(session.presentation, document, label);
+    }
+  }
+}

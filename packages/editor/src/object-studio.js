@@ -1,5 +1,7 @@
 import { embed, resolveSlideContext, validate } from "@openpresentation/opf";
 import { CHART_LEGEND_POSITIONS, readChartOptions, setChartOptions } from "./chart-options.js";
+import { METRIC_TRENDS, readMetricTrend, setMetricTrend } from "./content-actions.js";
+import { readTableStyleOfTable, setTableStyle, TABLE_STYLE_PRESETS } from "./table-options.js";
 import { createOpfEditor } from "./workspace.js";
 
 /** Keep paths in the same dotted notation used by the canvas and the form helpers. */
@@ -23,6 +25,77 @@ export const chartStudio = {
       setChartOptions(editor.session, path, { legend }));
   },
 };
+
+function contentAdapter(kind, controls) {
+  return { kind, objects: (deck, index) => blockObjects(deck, index, kind), controls };
+}
+
+// A field group commits the whole payload once. Shorthand is expanded only
+// when someone applies an edit. Preserve every unedited field and rich run.
+function fieldsFor(target, editor, fields, object, entries) {
+  fields?.(entries, (values) => {
+    const next = structuredClone(object);
+    for (const [key, text] of Object.entries(values)) {
+      if (text === "") delete next[key];
+      else next[key] = text;
+    }
+    editor.session.set(target.path, next, { source: "studio-fields" });
+  });
+}
+
+export const contentStudios = Object.freeze({
+  chart: chartStudio,
+  table: contentAdapter("table", ({ path, value }, editor, select) => {
+    if (!value.rows || !value.columns) return;
+    const { preset } = readTableStyleOfTable(value);
+    const choices = Object.keys(TABLE_STYLE_PRESETS);
+    if (preset === "custom") choices.unshift(preset);
+    select("Table style", choices, preset, (next) => {
+      if (next !== "custom") setTableStyle(editor.session, path, next);
+    });
+  }),
+  metric: contentAdapter("metric", (target, editor, select, fields) => {
+    const owner = target.path.slice(0, -".metric".length);
+    const current = readMetricTrend(editor.getDocument(), owner);
+    if (current) select("Trend", ["none", ...METRIC_TRENDS], current.trend ?? "none", (next) =>
+      setMetricTrend(editor.session, owner, next === "none" ? null : next));
+    const metric = typeof target.value === "object" ? target.value : { value: target.value };
+    fieldsFor(target, editor, fields, metric, [["label", "Metric label", metric.label], ["unit", "Unit", metric.unit]]);
+  }),
+  diagram: contentAdapter("diagram", (target, editor, select, fields) => {
+    const diagram = typeof target.value === "string" ? { source: target.value } : target.value;
+    const flow = /^(\s*(?:graph|flowchart)\s+)(LR|RL|TB|TD|BT)\b/;
+    const direction = diagram.source.match(flow)?.[2];
+    if (direction) select("Direction", ["LR", "RL", "TB", "TD", "BT"], direction, (next) =>
+      editor.session.set(target.path, { ...diagram, source: diagram.source.replace(flow, "$1" + next) }));
+    fieldsFor(target, editor, fields, diagram, [["source", "Diagram source", diagram.source, true], ["alt", "Alternative text", diagram.alt]]);
+  }),
+  code: contentAdapter("code", (target, editor, select, fields) => {
+    const code = typeof target.value === "string" ? { source: target.value } : target.value;
+    fieldsFor(target, editor, fields, code, [["source", "Code sample", code.source, true], ["language", "Language", code.language], ["filename", "Filename", code.filename]]);
+  }),
+  quote: contentAdapter("quote", (target, editor, select, fields) => {
+    const quote = typeof target.value === "string" ? { text: target.value } : target.value;
+    const entries = [["attribution", "Attribution", quote.attribution], ["role", "Role", quote.role]];
+    if (typeof quote.text === "string") entries.unshift(["text", "Quotation", quote.text, true]);
+    fieldsFor(target, editor, fields, quote, entries);
+  }),
+  timeline: contentAdapter("timeline", ({ path, value }, editor, select, fields) => {
+    const events = Array.isArray(value) ? value : value.events;
+    fields?.(events.flatMap((event, i) => [
+      ["when" + i, "Date " + (i + 1), event.when],
+      ["what" + i, "Event " + (i + 1), event.what],
+    ]), (values) => {
+      const updated = events.map((event, i) => {
+        const next = { ...event, what: values["what" + i] };
+        if (values["when" + i]) next.when = values["when" + i];
+        else delete next.when;
+        return next;
+      });
+      editor.session.set(path, Array.isArray(value) ? updated : { ...value, events: updated });
+    });
+  }),
+});
 
 export function inspectObject(deck, index, target, catalogs) {
   const { resolved } = resolveSlideContext(deck, index, { catalogs });
@@ -113,6 +186,25 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
       field.value = initial;
       field.onchange = run(() => { update(field.value); });
     }
+    function fields(entries, update) {
+      const pane = add(controls, "details");
+      pane.className = "opf-object-fields";
+      add(pane, "summary", "Edit fields");
+      const form = add(pane, "form");
+      for (const [key, label, initial, multiline] of entries) {
+        const input = add(add(form, "label", label), multiline ? "textarea" : "input");
+        input.name = key;
+        input.value = initial ?? "";
+        if (multiline) input.rows = 5;
+        input.required = key === "source" || key === "text" || key.startsWith("what");
+      }
+      add(form, "button", "Apply fields").type = "submit";
+      form.onsubmit = (event) => {
+        event.preventDefault();
+        const values = Object.fromEntries(new dom.defaultView.FormData(form));
+        void run(() => { update(values); })();
+      };
+    }
     select("Example", ["Choose…", ...examples.map((e) => e.label)], "Choose…", (label) => {
       const sample = examples.find((e) => e.label === label);
       if (sample) {
@@ -130,7 +222,7 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
       editor.select(path);
       refresh();
     });
-    adapter.controls?.(target, editor, select);
+    adapter.controls?.(target, editor, select, fields);
     button(controls, "Edit " + adapter.kind, () => editor.select(target.path));
     for (const scope of [adapter.kind, "deck"]) button(controls, "Copy " + scope, run(async (snapshot) => {
       await dom.defaultView.navigator.clipboard.writeText(JSON.stringify(scope === "deck" ? snapshot.deck : snapshot.target.value, null, 2));
