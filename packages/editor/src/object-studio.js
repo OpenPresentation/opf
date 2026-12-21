@@ -12,6 +12,7 @@ import { drawingPicker, drawingStudios } from "./studio-drawing-controls.js";
 import { backgroundControls, proseStudios } from "./studio-prose-controls.js";
 import { structureStudios } from "./studio-structure-controls.js";
 import { brandStudios } from "./studio-brand-controls.js";
+import { iconStudios, iconDialog, portableIcons } from "./studio-icon-controls.js";
 import { IMAGE_ACCEPT } from "./assets.js";
 import { dataStudios, dataSettings, filledExample } from "./studio-data-controls.js";
 
@@ -179,6 +180,7 @@ export const contentStudios = Object.freeze({
   ...proseStudios,
   ...structureStudios,
   ...brandStudios,
+  ...iconStudios,
   ...dataStudios,
   ...drawingStudios,
   layout: {
@@ -423,6 +425,7 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
       refresh();
     });
     if (adapter.kind === "shape" && target.value.shape) picker = drawingPicker(button(controls, "Shape", null), target, run);
+    if (adapter.kind === "icon") picker = iconDialog(button(controls, "Icon gallery", null), target, editor);
     function choosePart(label, count, names) {
       const index = part?.path === target.path && part.index < count ? part.index : 0;
       const choices = names ?? Array.from({ length: count }, (_, i) => String(i + 1));
@@ -454,7 +457,7 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
       return "Copied a filled deck using current values and examples.";
     }));
     for (const scope of new Set([adapter.kind, "deck"])) button(controls, "Copy " + scope, run(async (snapshot) => {
-      const value = scope === "deck" ? snapshot.deck : layouts
+      const value = scope === "deck" ? (Object.hasOwn(iconStudios, adapter.kind) ? await portableIcons(snapshot.deck, options.catalogs) : snapshot.deck) : layouts
         ? studioLayoutRecord(snapshot.deck, snapshot.target.value, options.catalogs) : snapshot.target.value;
       await dom.defaultView.navigator.clipboard.writeText(JSON.stringify(value, null, 2));
       return "Copied " + scope;

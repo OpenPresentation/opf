@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gallery } from "@openpresentation/gallery";
+import { galleryIconSets } from "@openpresentation/gallery/icon-sets";
+import { portableIcons } from "../dist/studio-icon-controls.js";
 import { inlineDatasets, validate } from "@openpresentation/opf";
 import { filledExample } from "../dist/studio-data-controls.js";
 import { createEditorSession } from "../dist/index.js";
@@ -10,6 +12,31 @@ import { searchShapes, setShapePreset } from "../dist/shape-options.js";
 import { drawingObjects, drawingStudy, studioDesignKeys, studioExamples, studioKinds, studioTitle } from "../dist/studio-catalog.js";
 
 const catalogs = [gallery];
+{
+  const source = { slides: [{ icon: "lucide:truck", title: "Routes", blocks: [{ blocks: [
+    { items: [{ text: "Waypoints", icon: "tabler:map" }] }, { metric: { value: "4", icon: "lucide:truck" } },
+  ] }] }] };
+  assert.deepEqual(contentStudios.icon.objects(source, 0).map(item => item.path), [
+    "slides.0.icon", "slides.0.blocks.0.blocks.0.items.0.icon", "slides.0.blocks.0.blocks.1.metric.icon",
+  ]);
+  const portable = await portableIcons(source, [galleryIconSets()]);
+  const sets = contentStudios["icon-set"].objects(portable, 0);
+  assert.deepEqual(sets.map(item => [item.id, Object.keys(item.value.icons)]).sort(), [["lucide", ["truck"]], ["tabler", ["map"]]]);
+  assert.equal(source.catalogs, undefined);
+  const deck = studioExamples("icon-set")[0].document;
+  const session = createEditorSession(deck, { catalogs, rejectInvalid: true });
+  const adapter = contentStudios["icon-set"];
+  const [target] = adapter.objects(deck, 0);
+  let submit;
+  adapter.controls(target, { session }, () => {}, (_, apply) => { submit = apply; }, () => 1);
+  assert.throws(() => submit({ name: "Sign", path: "<svg/>" }), /SVG path/);
+  assert.deepEqual(session.presentation, deck);
+  submit({ name: "Sign", path: "M1 2H20" });
+  const [next] = adapter.objects(session.presentation, 0);
+  assert.deepEqual(next.value.icons, { ...target.value.icons, cabin: "M1 2H20" });
+  session.undo();
+  assert.deepEqual(session.presentation, deck);
+}
 {
   const original = studioExamples("logo")[0].document;
   original.organization = [{ ...original.organization, id: "market" }, { ...original.organization, id: "partner" }];
@@ -143,7 +170,10 @@ for (const kind of studioKinds) {
       assert.ok(report.findings.every(item => item.ruleId === "opf/variable-unfilled"), label);
     } else assert.equal(report.counts.warning, 0, label);
     const [target] = adapter.objects(document, 0);
-    if (["logo", "furniture", "watermark"].includes(kind)) {
+    if (kind === "icon" || kind === "icon-set") {
+      assert.equal(target.family, kind);
+      assert.match(target.path, kind === "icon" ? /^slides\.0\.(items\.0\.)?icon$/ : /^catalogs\.custom\.iconSets\.[a-z]+$/);
+    } else if (["logo", "furniture", "watermark"].includes(kind)) {
       assert.equal(target.family, kind);
       assert.match(target.path, /^(organization\.logo|design\.(header|footer|watermark))$/);
     } else if (["dataset", "data-source", "variable", "template"].includes(kind)) {
