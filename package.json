@@ -145,7 +145,7 @@
     "native:prepare": "node scripts/native-acceptance/prepare.mjs",
     "check:native": "node scripts/native-acceptance/check-native.mjs",
     "native": "node scripts/native-acceptance/native.mjs",
-    "check:native-acceptance": "node --test scripts/native-acceptance/*.test.mjs",
+    "check:native-acceptance": "node --test --test-concurrency=1 scripts/native-acceptance/*.test.mjs",
     "check:native-coverage": "node scripts/native-acceptance/core/coverage/check.mjs",
     "report:native-coverage": "node scripts/native-acceptance/core/coverage/report.mjs",
     "check:native-known": "node --test scripts/native-acceptance/known/known.test.mjs && node scripts/native-acceptance/known/build-skill-table.mjs --check",

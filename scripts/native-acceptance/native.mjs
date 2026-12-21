@@ -2,7 +2,7 @@
 // NT-05: one command from OPF's decks to the classified result of one native application.
 //
 //   pnpm native <target> [--tier smoke|release|full|candidate] [--decks a,b] [--variants default,native-body] [--baseline <opf version>|none]
-//                        [--out <dir>] [--from-run <dir>] [--inputs <dir>] [--previews <dir>] [--warnings-dir <dir>]
+//                        [--out <dir>] [--from-run <dir>] [--review <file>] [--inputs <dir>] [--previews <dir>] [--warnings-dir <dir>]
 //                        [--look deck#slide,...] [--no-sheets] [--write-summary] [--release <x.y.z>] [--force-summary] [--json]
 //
 // Targets: keynote, powerpoint, impress, powerpoint-mac. The steps (README.md, "One command: pnpm native"):
@@ -30,14 +30,17 @@ import { fileURLToPath } from 'node:url';
 import { nativeSlides } from '../changelog-fragments.mjs';
 import { buildRun, iso, runFile, writeRun } from './apps/keynote/run-file.mjs';
 import { classifyRun, UnusableRun } from './core/classify/classify.mjs';
+import { applyReview, flagCurrentDefects, reviewCandidates } from './core/classify/review.mjs';
 import { readBaseline, summarize, writeSummary } from './core/classify/summary.mjs';
 import { compareRun } from './core/compare/compare-run.mjs';
 import { slideSheet } from './core/compare/sheet.mjs';
 import { CANDIDATE, exportsOfResults, hasHashes, selectCandidate, selectionTable, smokeIds } from './core/select/select.mjs';
+import { checkExecution, checkReleaseFiles, evidenceDigest, writeExecution } from './core/select/execution.mjs';
 import { exportHashesOfFile } from './core/select/slide-parts.mjs';
 import { fileId, TARGETS } from './core/result/result.mjs';
 import { importResaved } from './core/roundtrip/import.mjs';
 import { roundTripRun } from './core/roundtrip/roundtrip-run.mjs';
+import { resolveExample } from './qualification/examples.mjs';
 import { decksForTier, sourceDecks, sourcesForTier, TIERS } from './qualification/tiers.mjs';
 
 /** The tiers --tier takes: the manifest's, and the release candidate's selection (core/select/select.mjs). */
@@ -47,7 +50,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(here, '../..');
 
 export const USAGE = `usage: pnpm native <${TARGETS.join('|')}> [--tier ${RUN_TIERS.join('|')}] [--decks a,b] [--variants default,native-body]
-                   [--baseline <opf version>|none] [--out <dir>] [--from-run <dir>] [--inputs <dir>] [--previews <dir>]
+                   [--baseline <opf version>|none] [--out <dir>] [--from-run <dir>] [--review <file>] [--inputs <dir>] [--previews <dir>]
                    [--warnings-dir <dir>] [--look deck#slide,...] [--no-sheets] [--write-summary] [--release <x.y.z>] [--force-summary] [--json]`;
 
 /** What a target without a driver on this system says instead of a check (PowerPoint's driver runs on Windows only). */
@@ -71,6 +74,7 @@ export function parseArgs(argv) {
     '--baseline': 'baseline',
     '--out': 'out',
     '--from-run': 'fromRun',
+    '--review': 'review',
     '--inputs': 'inputs',
     '--previews': 'previews',
     '--warnings-dir': 'warningsDir',
@@ -108,6 +112,7 @@ export function parseArgs(argv) {
   if (options.fromRun && options.out) throw new UsageError('--from-run classifies that run directory in place; --out does not apply');
   if (options.fromRun && (options.decks || options.variants)) throw new UsageError('--from-run classifies every file of the run directory; --decks and --variants do not apply');
   if (!options.fromRun && (options.inputs || options.previews)) throw new UsageError('--inputs and --previews go with --from-run');
+  if (options.review && (!options.fromRun || !options.release)) throw new UsageError('--review requires --from-run and --release');
   return options;
 }
 
@@ -120,46 +125,75 @@ const variantsOf = (deck) => (deck.variants ?? [{ name: 'default' }]).map((varia
  * classifier. notRun: [{ what, reason, blocking }]; a blocking entry makes the run exit 2 (a tier source the runner cannot
  * resolve, unless --decks narrowed the run).
  */
-export function selectFiles({ manifest, tier, decks, variants, fragments = [], look = [] }) {
+export function selectFiles({ manifest, tier, decks, variants, fragments = [], look = [], root = ROOT }) {
+  const resolved = resolveLook(manifest, root, fragments, look);
   const byId = new Map(manifest.decks.map((deck) => [deck.id, deck]));
+  const sources = sourcesForTier(manifest, tier);
   const rule = manifest.tiers?.[tier]?.variants ?? 'default';
   const pickVariants = (deck, wanted) => {
     const all = variantsOf(deck);
     if (variants) return all.filter((name) => variants.includes(name));
     return wanted ?? (rule === 'all' ? all : ['default']);
   };
-  const notRun = [];
+  const notRun = decks ? resolved.notRun.map((item) => ({ ...item, blocking: false })) : resolved.notRun;
   const picked = new Map();
   if (decks) {
     for (const id of decks) {
-      const deck = byId.get(id);
+      const deck = byId.get(id) ?? resolved.examples.get(id)?.deck;
       if (!deck) throw new UsageError(`--decks: no deck "${id}" in qualification/manifest.json`);
       picked.set(id, pickVariants(deck));
     }
   } else {
     for (const entry of decksForTier(manifest, tier)) picked.set(entry.deck, pickVariants(byId.get(entry.deck), variants ? undefined : entry.variants));
   }
-  for (const source of sourcesForTier(manifest, tier)) {
-    if (source === 'native-fragments') {
-      for (const { fragment, deck } of fragments) {
-        if (decks || picked.has(deck)) continue;
-        if (byId.has(deck)) picked.set(deck, pickVariants(byId.get(deck), variants ? undefined : ['default']));
-        else notRun.push({ what: `deck ${deck}`, reason: `named by changes/${fragment}.md, but not a deck of qualification/manifest.json (the builder exports the manifest's decks only)`, blocking: !decks });
-      }
-    } else if (sourceDecks(manifest, source).length === 0) {
+  for (const source of sources) {
+    if (source !== 'native-fragments' && sourceDecks(manifest, source).length === 0) {
       // A source that is a group of manifest decks (gallery-layouts, languages) is already in decksForTier's list.
       notRun.push({ what: `source ${source}`, reason: `${manifest.sources?.[source] ?? 'a tier source'} The runner cannot build it yet.${decks ? ' (--decks narrowed the run.)' : ''}`, blocking: !decks });
+    }
+  }
+  for (const item of resolved.look) {
+    const example = resolved.examples.get(item.deck);
+    if (!example && !byId.has(item.deck)) continue;
+    if (!example && (item.reason === '--look' || !sources.includes('native-fragments'))) continue;
+    if (decks && !picked.has(item.deck)) continue;
+    const names = picked.get(item.deck) ?? [];
+    if (example || names.length === 0) {
+      picked.set(item.deck, [...new Set([...names, ...pickVariants(example?.deck ?? byId.get(item.deck), ['default'])])]);
     }
   }
   const files = [];
   for (const [deck, names] of picked) for (const variant of names) files.push({ deck, variant, id: fileId(deck, variant) });
   if (files.length === 0) throw new UsageError(`nothing to run: no selected deck has the variants ${variants?.join(', ')}`);
-  return { files, look: lookSlides(fragments, look), notRun };
+  return { files, look: resolved.look, notRun, examples: [...resolved.examples.values()].filter(({ deck }) => picked.has(deck.id)).map(({ ref }) => ref) };
 }
 
 /** The slides the classifier calls new whatever their score: the fragments' `native:` slides and --look. */
 export function lookSlides(fragments = [], look = []) {
   return [...fragments.map(({ fragment, deck, slide }) => ({ deck, slide, reason: `changes/${fragment}.md` })), ...look.map((item) => ({ deck: item.split('#')[0], slide: Number(item.split('#')[1]), reason: '--look' }))];
+}
+
+function resolveLook(manifest, root, fragments, look) {
+  const examples = new Map();
+  const byRef = new Map();
+  const ids = new Set(manifest.decks.map((deck) => deck.id));
+  const notRun = [];
+  const canonical = lookSlides(fragments, look).map((item) => {
+    if (ids.has(item.deck)) return item;
+    try {
+      if (!byRef.has(item.deck)) byRef.set(item.deck, resolveExample(root, manifest, item.deck));
+      const example = byRef.get(item.deck);
+      if (!Number.isSafeInteger(item.slide) || item.slide < 1 || item.slide > example.slideCount) {
+        throw new Error(`${example.deck.source} has ${example.slideCount} slide(s)`);
+      }
+      examples.set(example.deck.id, { ...example, ref: item.deck });
+      return { ...item, deck: example.deck.id };
+    } catch (problem) {
+      notRun.push({ what: `deck ${item.deck}#${item.slide}`, reason: `${item.reason}: ${problem.code === 'ENOENT' ? 'no exact example file exists' : problem.message}`, blocking: true });
+      return item;
+    }
+  });
+  return { examples, look: canonical, notRun };
 }
 
 /**
@@ -194,6 +228,7 @@ const compareVersions = (a, b) => {
 export function resolveBaseline(target, requested, runsDir, release = null) {
   if (requested === 'none') return null;
   if (requested) {
+    if (release && compareVersions(requested, release) >= 0) throw new UsageError(`--baseline ${requested} must be earlier than ${release}`);
     const file = path.join(runsDir, requested, `${target}.json`);
     if (!existsSync(file)) throw new UsageError(`--baseline ${requested}: there is no runs/${requested}/${target}.json`);
     return { version: requested, file };
@@ -246,8 +281,8 @@ export function defaultOut(target, now, { home = homedir(), temp = tmpdir() } = 
 }
 
 /** The builder, as a process: qualification/build.mjs --out <dir> --only <decks>. Returns { status }. */
-export function buildDecks({ out, decks, root = ROOT, quiet = false }) {
-  const answer = spawnSync(process.execPath, [path.join(root, 'scripts/native-acceptance/qualification/build.mjs'), '--out', out, '--only', decks.join(',')], { cwd: root, stdio: ['ignore', quiet ? 2 : 'inherit', 'inherit'] });
+export function buildDecks({ out, decks, examples = [], root = ROOT, quiet = false }) {
+  const answer = spawnSync(process.execPath, [path.join(root, 'scripts/native-acceptance/qualification/build.mjs'), '--out', out, '--only', decks.join(','), ...examples.flatMap((ref) => ['--example', ref])], { cwd: root, stdio: ['ignore', quiet ? 2 : 'inherit', 'inherit'] });
   if (answer.error) throw answer.error;
   return { status: answer.status };
 }
@@ -354,8 +389,19 @@ export async function runNative(argv, deps = {}) {
   let look = [];
   let stopped = false;
   let baseline;
+  let baselineDigest;
+  const qualifyingTarget = Boolean(options.release && (target === 'keynote' || target === 'powerpoint'));
+  const qualifyingTier = () => report.tier === 'candidate' || report.tier === 'release';
+  const checkSummaryTier = () => {
+    if (qualifyingTarget && options.writeSummary && !qualifyingTier()) {
+      d.error('pnpm native: --release --write-summary requires an unfiltered candidate or release run');
+      return false;
+    }
+    return true;
+  };
   try {
     baseline = resolveBaseline(target, options.baseline, d.runsDir, options.release ?? null);
+    if (qualifyingTarget) baselineDigest = evidenceDigest(baseline?.file);
   } catch (problem) {
     d.error(`pnpm native: ${problem.message}`);
     return finish(2);
@@ -380,22 +426,24 @@ export async function runNative(argv, deps = {}) {
     }
     report.runDir = runDir;
     report.tier = options.tierGiven ? options.tier : (run.tier ?? null);
+    if (!checkSummaryTier()) return finish(2);
     await step('select', (entry) => {
-      look = lookSlides(d.fragments(), options.look);
+      const resolved = resolveLook(manifest, d.root, d.fragments(), options.look);
+      look = resolved.look;
+      report.notRun.push(...resolved.notRun);
       entry.message = `every file of the run directory${look.length ? `, ${look.length} slide(s) to look at` : ''}`;
     });
     const sibling = path.dirname(runDir);
     inputRoot = options.inputs ? path.resolve(options.inputs) : [path.join(sibling, 'build'), path.join(sibling, 'inputs'), path.join(runDir, 'inputs')].find((dir) => existsSync(dir)) ?? null;
     previewRoot = options.previews ? path.resolve(options.previews) : [path.join(runDir, 'preview'), path.join(sibling, 'build', 'preview')].find((dir) => existsSync(dir)) ?? null;
   } else {
+    if (!checkSummaryTier()) return finish(2);
     // a. select
     let selection;
     try {
       selection = await step('select', (entry) => {
         const candidate = options.tier === CANDIDATE;
-        const chosen = selectFiles({ manifest, tier: candidate ? 'release' : options.tier, decks: options.decks, variants: options.variants, fragments: d.fragments(), look: options.look });
-        // A candidate builds the release tier; the smoke tier's own notes (fragments naming no corpus deck) still apply.
-        if (candidate && !options.decks) chosen.notRun.push(...selectFiles({ manifest, tier: 'smoke', fragments: d.fragments() }).notRun);
+        const chosen = selectFiles({ manifest, tier: candidate ? 'release' : options.tier, decks: options.decks, variants: options.variants, fragments: d.fragments(), look: options.look, root: d.root });
         entry.message = `${chosen.files.length} file(s) from ${new Set(chosen.files.map((file) => file.deck)).size} deck(s)${chosen.look.length ? `, ${chosen.look.length} slide(s) to look at` : ''}`;
         return chosen;
       });
@@ -469,7 +517,7 @@ export async function runNative(argv, deps = {}) {
     try {
       built = await step('build', (entry) => {
         mkdirSync(buildDir, { recursive: true });
-        const answer = d.build({ out: buildDir, decks, root: d.root, quiet: options.json });
+        const answer = d.build({ out: buildDir, decks, examples: selection.examples, root: d.root, quiet: options.json });
         const file = path.join(buildDir, 'build.json');
         if (!existsSync(file)) throw new Error(`the builder wrote no build.json (exit ${answer.status})`);
         const record = readJson(file);
@@ -483,6 +531,13 @@ export async function runNative(argv, deps = {}) {
           }
           if (!deck.previewOk) report.notRun.push({ what: `preview of ${chosen.deck}`, reason: "OPF's preview failed, so its slides are not compared", blocking: true });
           inputs.push({ path: path.join(buildDir, variant.pptx), relativePath: variant.pptx, deck: chosen.deck, variant: chosen.variant, id: chosen.id });
+        }
+        for (const item of qualifyingTarget && qualifyingTier() ? [] : look) {
+          if (!decks.includes(item.deck)) continue;
+          const builtDeck = record.decks.find(({ id }) => id === item.deck);
+          if (builtDeck?.previewOk && (!Number.isSafeInteger(item.slide) || item.slide < 1 || item.slide > builtDeck.previewSlides)) {
+            report.notRun.push({ what: `deck ${item.deck}#${item.slide}`, reason: `${item.reason}: the build rendered ${builtDeck.previewSlides} slide(s)`, blocking: true });
+          }
         }
         entry.message = `${inputs.length} file(s), ${record.decks.reduce((sum, deck) => sum + (deck.previewSlides ?? 0), 0)} preview slide(s) in ${buildDir}`;
         if (inputs.length === 0) throw new Error('no file was exported');
@@ -584,6 +639,36 @@ export async function runNative(argv, deps = {}) {
     }
   }
 
+  const releaseRun = qualifyingTarget && qualifyingTier();
+  if (options.review && (!releaseRun || options.decks || options.variants)) {
+    d.error('pnpm native: --review requires an unfiltered candidate or release run with --release');
+    return finish(2);
+  }
+  if (releaseRun) {
+    try {
+      const run = readJson(path.join(runDir, 'run.json'));
+      if (!options.fromRun) {
+        const blocked = report.notRun.filter((item) => item.blocking).map((item) => item.what + ': ' + item.reason);
+        if (stopped) blocked.push('the native driver stopped');
+        if (options.decks || options.variants) blocked.push('the original run used --decks or --variants');
+        writeExecution(runDir, { release: options.release, files: report.files, blocked, baselineDigest, look });
+      }
+      const originalLook = checkExecution(runDir, run, {
+        release: options.release,
+        tier: report.tier,
+        baseline: report.baseline,
+        baselineDigest: evidenceDigest(baseline?.file),
+        commit: d.workspace().commit,
+      });
+      if (options.fromRun) {
+        look = [...new Map([...originalLook, ...look].map((item) => [JSON.stringify(item), item])).values()];
+      }
+    } catch (problem) {
+      d.error('pnpm native: release evidence is incomplete: ' + problem.message);
+      return finish(2);
+    }
+  }
+
   // e. round trip, compare, classify, sheets
   const results = () => readJson(path.join(runDir, 'run.json')).files.map((entry) => readJson(path.join(runDir, entry.result)));
   let classified;
@@ -619,15 +704,40 @@ export async function runNative(argv, deps = {}) {
     // NT-13: the export hashes, from the exported files beside the run (also for a kept run directory).
     const { exports, notes: exportNotes } = exportsOfResults(results(), inputRoot, { hash: d.hashExport ?? exportHashesOfFile, sha256: d.sha256 ?? fileSha256 });
     report.notes.push(...exportNotes);
+    if (releaseRun) {
+      const run = readJson(path.join(runDir, 'run.json'));
+      checkReleaseFiles({ runDir, run, results: results(), exports, look });
+    }
     classified = await step('classify', (entry) => {
       const value = classifyRun({ runDir, known, baseline: baseline ? readBaseline(baseline.file) : null, options: { look: lookForTarget(target, look, manifest), exports } });
       entry.message = `known records: ${known.records.length}; baseline: ${baseline ? `runs/${baseline.version}/${target}.json` : 'none'}`;
-      return value;
+      return options.release ? flagCurrentDefects(value, known, options.release) : value;
     });
   } catch (problem) {
     report.error = problem instanceof UnusableRun ? `the run directory cannot be classified: ${problem.message}` : problem.message;
     d.error(`pnpm native: ${report.error}`);
     return finish(2);
+  }
+
+  if (options.fromRun && options.release) {
+    try {
+      const run = readJson(path.join(runDir, 'run.json'));
+      const { known } = knownFor(target, d.knownDir);
+      const candidates = reviewCandidates({ runDir, run, results: results(), classified, known, release: options.release, baselineFile: baseline?.file, inputRoot });
+      report.review = { items: [...candidates.values()].map(({ detail }) => detail), applied: [] };
+      if (options.review) {
+        const reviewFile = path.resolve(options.review);
+        if (insideRepository(reviewFile, d.root)) throw new Error('--review must be outside the repository');
+        const reviewed = applyReview(classified, candidates, readJson(reviewFile));
+        classified = reviewed.classified;
+        report.review.applied = reviewed.applied;
+        report.notes.push(`applied ${reviewed.applied.length} native review decision(s); classify.json retains the raw classification`);
+      }
+    } catch (problem) {
+      report.error = problem.message;
+      d.error(`pnpm native: ${report.error}`);
+      return finish(2);
+    }
   }
 
   const newItems = [];
@@ -675,7 +785,13 @@ export async function runNative(argv, deps = {}) {
 
   // A verb that did not finish on a file that opened leaves slides uncompared or a copy unchecked: the run did not finish.
   for (const result of all) {
+    if (releaseRun && result.verbs.open.status !== 'done') {
+      report.notRun.push({ what: 'open ' + result.file.id, reason: result.verbs.open.status, blocking: true });
+    }
     if (result.verbs.open.status !== 'done') continue;
+    if (releaseRun && (result.slides.length === 0 || result.verbs.resave.import?.status === 'not-run' || !result.verbs.resave.import)) {
+      report.notRun.push({ what: 'verify ' + result.file.id, reason: 'no slide inventory or unchecked round trip', blocking: true });
+    }
     for (const slide of result.slides) {
       if (!slide.hidden && !Number.isFinite(slide.compare?.score)) report.notRun.push({ what: `compare ${result.file.id} slide ${slide.index}`, reason: slide.compare?.note ?? 'no comparison score', blocking: true });
     }
@@ -688,6 +804,7 @@ export async function runNative(argv, deps = {}) {
   let exit = blocking ? 2 : counts.new > 0 ? 1 : 0;
   if (options.writeSummary) {
     if (exit === 2) report.notes.push('--write-summary: not written, the run did not finish (exit 2)');
+    else if (options.release && exit === 1) report.notes.push('--write-summary: not written, the release run has outstanding findings');
     else {
       // run.json and every result.json keep the workspace's version and commit; a release candidate's summary is named
       // after the release it will become (--release), with the candidate's commit.

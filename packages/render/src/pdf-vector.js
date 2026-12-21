@@ -585,8 +585,10 @@ class Converter {
     const stitched = (channels) => {
       const functions = [], bounds = [], encode = [];
       for (let index = 0; index + 1 < padded.length; index++) {
+        // Coincident SVG stops split adjacent intervals without adding a zero-width PDF interval.
+        if (padded[index].offset === padded[index + 1].offset) continue;
+        if (functions.length) bounds.push(num(padded[index].offset, 5));
         functions.push(`<</FunctionType 2/Domain[0 1]/C0[${channels(padded[index].color)}]/C1[${channels(padded[index + 1].color)}]/N 1>>`);
-        if (index + 2 < padded.length) bounds.push(num(padded[index + 1].offset, 5));
         encode.push("0 1");
       }
       return functions.length === 1 ? functions[0] : `<</FunctionType 3/Domain[0 1]/Functions[${functions.join("")}]/Bounds[${bounds.join(" ")}]/Encode[${encode.join(" ")}]>>`;

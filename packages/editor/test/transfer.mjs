@@ -210,3 +210,32 @@ assert.equal(
 console.log(
   "Transfer: clipboard formats, code fences, fragments, collision-safe insertion, design/assets, undo and explicit gallery fetches passed.",
 );
+
+const linkedDeck = {
+  slides: [
+    { id: "jump", title: "Jump", text: [{ text: "Sibling", link: "slide:target" }, { text: "Self", link: "slide:jump" }, { text: "Web", link: "https://example.com" }], extensions: { custom: { link: "slide:target" } } },
+    { id: "target", title: "Imported target" },
+  ],
+};
+const existingTarget = { slides: [{ id: "target", title: "Destination target" }] };
+const linked = prepareOpfImport(existingTarget, parseOpfTransfer(JSON.stringify(linkedDeck))).presentation;
+assert.equal(linked.slides[1].text[0].link, "slide:target-2");
+assert.equal(linked.slides[2].id, "target-2");
+assert.deepEqual(linked.slides[1].extensions, linkedDeck.slides[0].extensions);
+const alone = parseOpfTransfer(serializeOpfTransfer(linkedDeck, { scope: "slide" })).presentation;
+assert.deepEqual(alone.slides[0].text, [{ text: "Sibling" }, ...linkedDeck.slides[0].text.slice(1)]);
+assert.equal(linkedDeck.slides[0].text[0].link, "slide:target");
+
+const dataset = { columns: ["Month", "Revenue"], rows: [["Jan", 10]], datasource: "system" };
+const currentDataDeck = { slides: [{ title: "Destination" }], datasets: { sales: dataset }, datasources: { system: { src: "asset:report" } }, assets: { report: "a.csv" } };
+const newDataDeck = {
+  ...currentDataDeck,
+  slides: [{ title: "Imported chart", chart: { type: "column", data: { dataset: "sales" } }, extensions: { custom: { datasource: "system", src: "asset:report" } } }],
+  assets: { report: "b.csv" },
+};
+const mergedData = prepareOpfImport(currentDataDeck, parseOpfTransfer(JSON.stringify(newDataDeck))).presentation;
+assert.equal(mergedData.slides[1].chart.data.dataset, "sales-2");
+assert.equal(mergedData.datasets["sales-2"].datasource, "system-2");
+assert.equal(mergedData.datasources["system-2"].src, "asset:report-2");
+assert.equal(mergedData.assets["report-2"], "b.csv");
+assert.deepEqual(mergedData.slides[1].extensions, newDataDeck.slides[0].extensions);
