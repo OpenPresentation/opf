@@ -6,12 +6,14 @@
 | ST-02 Pilot | Verified locally on the candidate | Browse 0.38.0 by topic or search, compare authentic captures, copy complete source, deep-link to a chart, edit either pane, inspect, validate and export |
 | ST-03 Archives | Generator and replay tests in place | Post-publish generator produces immutable, replayable tours. Report missing feature mappings, validate version and capture provenance, exercise rerun and repair paths |
 | ST-04 Account pilot | Local tests, hosted verification pending | Save a private chart, reopen a pinned version, publish, discover, fork and revoke. Prove separation with two users and anonymous reads |
-| ST-05 Reuse | Eighteen kinds verified locally | Typed API and MCP reads, portable snapshots and lock files. Verify pinning, missing items, conflicts and offline use |
+| ST-05 Reuse | Eighteen kinds verified locally, including public pins, API and MCP discovery | Typed API and MCP reads, portable snapshots and lock files. Verify pinning, missing items, conflicts and offline use |
 | ST-06 Visual families | Layout, diagram, metric, table, theme, font and color schemes, heading typography, surface and five drawing Studios verified locally | Keep the standalone layout editor available. Add data, composition, theme and drawing adapters with real samples and shared contract tests |
 | ST-07 Remaining inventory | Shared timeline, quote and code adapters verified locally | Content, media, branding, intent, data authoring and portability adapters. Check keyboard, mobile, localization, font fidelity, accessibility and worker budgets |
 | ST-08 Rollout | Planned | Verified previews, historical replay, cross-site navigation, moderation and rollback drills before production |
 
 ## Progress
+
+2026-12-21 — Public Studio revisions now have an independent publication ID and a digest over the embedded document. Added search and lookup through the account MCP and API, direct reuse from code, and public ZIP downloads. Local browser verification used a simulated public endpoint. It checked that a chart could be opened and downloaded without a private read, then withdrawn without losing an existing draft. Hosted verification, moderation and license review remain open.
 
 2026-12-21 — Shape, connector, fill, stroke and effect use shared discovery on nested blocks and overlays. All 187 presets in the editor's shape gallery passed SVG rendering and editable PowerPoint geometry checks. Native application comparisons remain separate. A picture mask stays with the image. A connector can be reused between two neutral endpoints. Effect references retain the actual OPF field name, including inner shadows, reflections, soft edges and blur.
 
