@@ -13,6 +13,8 @@ import { backgroundControls, proseStudios } from "./studio-prose-controls.js";
 import { structureStudios } from "./studio-structure-controls.js";
 import { brandStudios } from "./studio-brand-controls.js";
 import { iconStudios, iconDialog, portableIcons } from "./studio-icon-controls.js";
+import { addPictureAsset, mediaStudios, mediaSettings } from "./studio-media-controls.js";
+import { describeImage } from "./image-crop.js";
 import { IMAGE_ACCEPT } from "./assets.js";
 import { dataStudios, dataSettings, filledExample } from "./studio-data-controls.js";
 
@@ -181,6 +183,7 @@ export const contentStudios = Object.freeze({
   ...structureStudios,
   ...brandStudios,
   ...iconStudios,
+  ...mediaStudios,
   ...dataStudios,
   ...drawingStudios,
   layout: {
@@ -286,7 +289,7 @@ export function inspectObject(deck, index, target, catalogs) {
   const { resolved } = resolveSlideContext(deck, index, { catalogs });
   return {
     "Object": !target.family && target.path.endsWith(".layout") ? studioLayoutRecord(deck, target.value, catalogs) : target.value,
-    "Settings": { design: deck.design, slide: deck.slides[index].design, layout: deck.slides[index].layout, ...dataSettings(deck, target) },
+    "Settings": { design: deck.design, slide: deck.slides[index].design, layout: deck.slides[index].layout, ...dataSettings(deck, target), ...mediaSettings(deck, target) },
     "Resolved design": resolved,
     "Catalog records": embed(deck, { catalogs }).document.catalogs ?? {},
     "Complete deck": deck,
@@ -415,6 +418,10 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
         editor.setSlide(0);
       }
     });
+    if (adapter.kind === "asset") upload("Add picture and slide", async file => {
+      selected = await addPictureAsset(editor, file);
+      refresh();
+    });
     if (!target) {
       status.textContent = "No " + adapter.kind + " on this slide.";
       return;
@@ -449,6 +456,19 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
       button(controls, label, () => input.click());
     }
     adapter.controls?.(target, editor, select, fields, choosePart, upload);
+    if (adapter.kind === "image") {
+      const image = describeImage(editor.getDocument(), target.path);
+      if (image.error || !image.assetSrc?.startsWith("data:image/")) add(controls, "small", "Use a local PNG or JPEG for pixel cropping.");
+      else button(controls, "Crop picture", run(async () => {
+        if (!await editor.canvas?.cropImage(target.path)) return "Select an embedded picture to crop.";
+      }));
+    }
+    if (adapter.kind === "asset") {
+      const count = mediaSettings(editor.getDocument(), target).references;
+      add(controls, "small", count + (count === 1 ? " reference" : " references") + " in this deck");
+    }
+    if (adapter.kind === "video") add(controls, "small", "Preview and PowerPoint show a play badge. An HTTPS video opens from the exported link.");
+    if (adapter.kind === "embed") add(controls, "small", "Preview and PowerPoint use a linked picture or card. The editor never opens the page.");
     if (layouts) button(controls, "Edit regions", run(editRegions));
     else if (target.path) button(controls, "Edit " + adapter.kind, () => editor.select(target.parts ?? target.path));
     if (adapter.kind === "data-source") add(controls, "small", "Provenance only. OPF never connects or refreshes. Keep credentials out.");

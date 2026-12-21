@@ -9,13 +9,13 @@ function scope(target) {
   return target.path.startsWith("slides.") ? { slideIndex: Number(target.path.split(".")[1]) } : {};
 }
 
-function imageField(editor, upload, label, apply) {
+export function imageField(editor, upload, label, apply) {
   upload?.(label, async (file) => {
     const before = editor.readSource().text;
     const image = await readImageFile(file);
     const after = editor.readSource();
     if (before !== after.text || after.draft) throw new Error("The document changed. Choose the image again.");
-    apply(imageDataUri(image.bytes, image.mediaType));
+    apply(imageDataUri(image.bytes, image.mediaType), image.mediaType);
   });
 }
 

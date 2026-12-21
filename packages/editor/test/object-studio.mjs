@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { gallery } from "@openpresentation/gallery";
 import { galleryIconSets } from "@openpresentation/gallery/icon-sets";
 import { portableIcons } from "../dist/studio-icon-controls.js";
+import { addPictureAsset } from "../dist/studio-media-controls.js";
 import { inlineDatasets, validate } from "@openpresentation/opf";
 import { filledExample } from "../dist/studio-data-controls.js";
 import { createEditorSession } from "../dist/index.js";
@@ -12,6 +13,27 @@ import { searchShapes, setShapePreset } from "../dist/shape-options.js";
 import { drawingObjects, drawingStudy, studioDesignKeys, studioExamples, studioKinds, studioTitle } from "../dist/studio-catalog.js";
 
 const catalogs = [gallery];
+{
+  const deck = studioExamples("asset")[0].document;
+  const [asset] = contentStudios.asset.objects(deck, 0);
+  assert.equal(asset.id, "lake.pm");
+  assert.equal(inspectObject(deck, 0, asset, catalogs).Settings.references, 2);
+  const session = createEditorSession(deck, { catalogs, rejectInvalid: true });
+  let slide;
+  const editor = { session, getDocument: () => session.presentation, setSlide: n => { slide = n; },
+    readSource: () => ({ text: JSON.stringify(session.presentation) }) };
+  const file = new File([atob(asset.value.src.split(",")[1])], "morning.svg", { type: "image/svg+xml" });
+  const path = await addPictureAsset(editor, file);
+  assert.equal(slide, 2);
+  assert.equal(session.presentation.slides[2].blocks[0].image, "asset:" + path.slice(7));
+  assert.deepEqual(session.presentation.assets["lake.pm"], asset.value);
+  session.undo();
+  assert.deepEqual(session.presentation, deck);
+  const stale = addPictureAsset(editor, file);
+  session.set("name", "Later");
+  await assert.rejects(stale, /changed/);
+  assert.equal(session.presentation.slides.length, 2);
+}
 {
   const source = { slides: [{ icon: "lucide:truck", title: "Routes", blocks: [{ blocks: [
     { items: [{ text: "Waypoints", icon: "tabler:map" }] }, { metric: { value: "4", icon: "lucide:truck" } },
@@ -170,7 +192,11 @@ for (const kind of studioKinds) {
       assert.ok(report.findings.every(item => item.ruleId === "opf/variable-unfilled"), label);
     } else assert.equal(report.counts.warning, 0, label);
     const [target] = adapter.objects(document, 0);
-    if (kind === "icon" || kind === "icon-set") {
+    if (["asset", "image", "video", "embed"].includes(kind)) {
+      assert.equal(target.family, kind);
+      if (kind === "asset") assert.deepEqual(target.parts, ["assets", target.id]);
+      else assert.equal(target.path, "slides.0.blocks.0." + kind);
+    } else if (kind === "icon" || kind === "icon-set") {
       assert.equal(target.family, kind);
       assert.match(target.path, kind === "icon" ? /^slides\.0\.(items\.0\.)?icon$/ : /^catalogs\.custom\.iconSets\.[a-z]+$/);
     } else if (["logo", "furniture", "watermark"].includes(kind)) {

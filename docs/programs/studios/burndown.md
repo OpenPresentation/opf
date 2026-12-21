@@ -7,11 +7,13 @@
 | ST-03 Archives | Generator and replay tests in place | Post-publish generator produces immutable, replayable tours. Report missing feature mappings, validate version and capture provenance, exercise rerun and repair paths |
 | ST-04 Account pilot | Local tests, hosted verification pending | Save a private chart, reopen a pinned version, publish, discover, fork and revoke. Prove separation with two users and anonymous reads |
 | ST-05 Reuse | 29 kinds verified locally through the data batch, including public pins, API and MCP discovery | Typed API and MCP reads, portable snapshots and lock files. Verify pinning, missing items, conflicts and offline use |
-| ST-06 Visual families | 34 shared adapters including marks and icon sets | Keep the standalone layout editor available. Add the remaining families with real samples and shared contract tests |
+| ST-06 Visual families | 38 shared adapters including media | Keep the standalone layout editor available. Add the remaining families with real samples and shared contract tests |
 | ST-07 Remaining inventory | Timeline, quote and code verified locally. Text, list and background added | Content, media, branding, intent, data authoring and portability adapters. Check keyboard, mobile, localization, font fidelity, accessibility and worker budgets |
 | ST-08 Rollout | Planned | Verified previews, historical replay, cross-site navigation, moderation and rollback drills before production |
 
 ## Progress
+
+2026-12-21 — Image Studio edits fit, focus, masks, opacity and edge placement on blocks, with pixel cropping for local raster files. Video Studio uses the native linked play badge. Embed Studio edits the page, ratio and static preview without loading the site. Asset Studio edits a shared registry entry and can add a picture and a slide together. A video link still needs connectivity for playback.
 
 2026-12-21 — Icon Studio selects individual slide marks, list items, metrics, groups, shapes and inherited styles. The existing icon picker offers catalog search and SVG import on its supported targets. Icon Set Studio edits embedded sets, including individual SVG paths. Copying a deck embeds referenced gallery glyphs.
 

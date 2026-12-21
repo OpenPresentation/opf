@@ -3,6 +3,8 @@ type: added
 packages: [editor]
 ---
 
+Image, Video, Embed and Asset Studios edit media, captions, framing and shared files. Add a picture and its first slide in one undoable step. Video and embed previews show what PowerPoint exports.
+
 Furniture, Logo and Watermark Studios edit repeated headers and footers, page numbering, organization marks and text or image stamps. Local image replacement checks the file before applying it as one undoable edit.
 
 Dataset, Data Source, Variable and Template Studios share the source editor, preview and inspector. Edit a shared row, inspect its consumers and provenance, or copy a filled presentation while keeping the template.
