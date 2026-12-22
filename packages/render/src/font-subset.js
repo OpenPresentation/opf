@@ -10,6 +10,7 @@
 // (a host's own faces, Carlito, Raleway, ...) is embedded whole, as before.
 
 import { BUNDLED_FONT_MANIFEST } from "./font-manifest.js";
+import { readTables, subsetColorFont } from "./color-subset.js";
 import { sha256Bytes } from "./sha256.js";
 import { fsTypeOf, subsettingAllowed } from "./font-fstype.js";
 
@@ -18,6 +19,7 @@ const HB_MEMORY_MODE_READONLY = 1;
 const HB_SUBSET_SETS_LAYOUT_FEATURE_TAG = 6;
 const HB_SUBSET_FLAGS_GLYPH_NAMES = 0x80;
 const CACHE_LIMIT = 256;
+const SPLIT_VOWELS = { 0x0e33: [0x0e4d, 0x0e32], 0x0eb3: [0x0ecd, 0x0eb2] };
 
 /** The manifest faces that may be subset, by sha256: permissive license, no Reserved Font Name in the family or file name. */
 const SUBSETTABLE = (() => {
@@ -56,46 +58,56 @@ export function createSubsetter(wasm) {
   const instance = wasm instanceof WebAssembly.Instance ? wasm : new WebAssembly.Instance(wasm instanceof WebAssembly.Module ? wasm : new WebAssembly.Module(wasm), {});
   const exports = instance.exports;
   const required = ["memory", "malloc", "free", "hb_blob_create", "hb_blob_destroy", "hb_blob_get_length", "hb_blob_get_data", "hb_face_create", "hb_face_destroy",
-    "hb_face_reference_blob", "hb_set_add", "hb_set_clear", "hb_set_invert", "hb_subset_input_create_or_fail", "hb_subset_input_destroy", "hb_subset_input_unicode_set",
+    "hb_face_reference_blob", "hb_set_add", "hb_set_clear", "hb_set_invert", "hb_subset_input_create_or_fail", "hb_subset_input_destroy", "hb_subset_input_unicode_set", "hb_subset_input_glyph_set",
     "hb_subset_input_set", "hb_subset_input_set_flags", "hb_subset_or_fail"];
   for (const name of required) if (!(name in exports)) throw new Error(`harfbuzz-subset.wasm has no export ${name}.`);
+  const cut = (data, codePoints, glyphs = []) => {
+    const pointer = exports.malloc(data.length);
+    if (!pointer) return null;
+    new Uint8Array(exports.memory.buffer, pointer, data.length).set(data);
+    const blob = exports.hb_blob_create(pointer, data.length, HB_MEMORY_MODE_READONLY, 0, 0);
+    const face = exports.hb_face_create(blob, 0);
+    const input = exports.hb_subset_input_create_or_fail();
+    let result = 0, output = null;
+    try {
+      if (!input) return null;
+      // macOS Chromium small-size rasterization changes when named X/o are absent, even when the text does not draw them.
+      // Keeping names alone or the outlines alone is insufficient: see the exact-pixel subset browser regression.
+      exports.hb_subset_input_set_flags(input, HB_SUBSET_FLAGS_GLYPH_NAMES);
+      const unicodes = exports.hb_subset_input_unicode_set(input);
+      exports.hb_set_add(unicodes, 0x58); // X
+      exports.hb_set_add(unicodes, 0x6f); // o
+      for (const codePoint of codePoints) {
+        exports.hb_set_add(unicodes, codePoint);
+        // The shaper draws the Thai and Lao vowel am as its ring and its long a, which hb-subset does not add.
+        for (const part of SPLIT_VOWELS[codePoint] ?? []) exports.hb_set_add(unicodes, part);
+      }
+      const kept = exports.hb_subset_input_glyph_set(input);
+      for (const glyph of glyphs) exports.hb_set_add(kept, glyph);
+      // Every layout feature, not only HarfBuzz's default list: the browser shapes the subset like the whole face whatever
+      // font-feature-settings the SVG asks for.
+      const features = exports.hb_subset_input_set(input, HB_SUBSET_SETS_LAYOUT_FEATURE_TAG);
+      exports.hb_set_clear(features);
+      exports.hb_set_invert(features);
+      result = exports.hb_subset_or_fail(face, input);
+      if (!result) return null;
+      const subsetBlob = exports.hb_face_reference_blob(result);
+      const length = exports.hb_blob_get_length(subsetBlob), at = exports.hb_blob_get_data(subsetBlob, 0);
+      output = length && at ? new Uint8Array(exports.memory.buffer, at, length).slice() : null;
+      exports.hb_blob_destroy(subsetBlob);
+      return output && glyfBeforeLastTable(output);
+    } finally {
+      if (result) exports.hb_face_destroy(result);
+      if (input) exports.hb_subset_input_destroy(input);
+      exports.hb_face_destroy(face);
+      exports.hb_blob_destroy(blob);
+      exports.free(pointer);
+    }
+  };
   return {
     subset(data, codePoints) {
-      const pointer = exports.malloc(data.length);
-      if (!pointer) return null;
-      new Uint8Array(exports.memory.buffer, pointer, data.length).set(data);
-      const blob = exports.hb_blob_create(pointer, data.length, HB_MEMORY_MODE_READONLY, 0, 0);
-      const face = exports.hb_face_create(blob, 0);
-      const input = exports.hb_subset_input_create_or_fail();
-      let result = 0, output = null;
-      try {
-        if (!input) return null;
-        // macOS Chromium small-size rasterization changes when named X/o are absent, even when the text does not draw them.
-        // Keeping names alone or the outlines alone is insufficient: see the exact-pixel subset browser regression.
-        exports.hb_subset_input_set_flags(input, HB_SUBSET_FLAGS_GLYPH_NAMES);
-        const unicodes = exports.hb_subset_input_unicode_set(input);
-        exports.hb_set_add(unicodes, 0x58); // X
-        exports.hb_set_add(unicodes, 0x6f); // o
-        for (const codePoint of codePoints) exports.hb_set_add(unicodes, codePoint);
-        // Every layout feature, not only HarfBuzz's default list: the browser shapes the subset like the whole face whatever
-        // font-feature-settings the SVG asks for.
-        const features = exports.hb_subset_input_set(input, HB_SUBSET_SETS_LAYOUT_FEATURE_TAG);
-        exports.hb_set_clear(features);
-        exports.hb_set_invert(features);
-        result = exports.hb_subset_or_fail(face, input);
-        if (!result) return null;
-        const subsetBlob = exports.hb_face_reference_blob(result);
-        const length = exports.hb_blob_get_length(subsetBlob), at = exports.hb_blob_get_data(subsetBlob, 0);
-        output = length && at ? new Uint8Array(exports.memory.buffer, at, length).slice() : null;
-        exports.hb_blob_destroy(subsetBlob);
-        return output && glyfBeforeLastTable(output);
-      } finally {
-        if (result) exports.hb_face_destroy(result);
-        if (input) exports.hb_subset_input_destroy(input);
-        exports.hb_face_destroy(face);
-        exports.hb_blob_destroy(blob);
-        exports.free(pointer);
-      }
+      const tables = readTables(data);
+      return tables?.has("COLR") ? subsetColorFont(tables, codePoints, cut) : cut(data, codePoints);
     },
   };
 }
