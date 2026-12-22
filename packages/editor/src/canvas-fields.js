@@ -47,11 +47,13 @@ export function parseCanvasValue(text, type, original) {
   return type === 'string' && typeof original === 'string' ? preserveTextLineEndings(original,String(text)) : text;
 }
 
+/** The document with `value` at `path`, unchecked: for a draft that is drawn at once, where the renderer's own check refuses it. */
+export function draftDocument(presentation, path, value) {
+  return applyJsonPatch(presentation, createValuePatch(presentation, path, value));
+}
+/** The document with `value` at `path`; throws when it is not valid OPF. */
 export function createCanvasDraft(presentation, path, value) {
-  const draft = applyJsonPatch(
-    presentation,
-    createValuePatch(presentation, path, value),
-  );
+  const draft = draftDocument(presentation, path, value);
   const validation = checkFormat(draft);
   if (!validation.valid)
     throw new Error(
