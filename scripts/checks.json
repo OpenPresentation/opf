@@ -9,6 +9,7 @@
   "exclude": [
     "check:breaking",
     "check:changed",
+    "check:checkout-size",
     "check:defaults-metrics",
     "check:examples",
     "check:quarantine"
@@ -27,6 +28,7 @@
       {"match": ["scripts/native-acceptance/known/", "skills/opf-export/SKILL.md"], "run": ["check:native-known"]},
       {"match": ["scripts/native-acceptance/qualification/", "scripts/native-acceptance/known/", "scripts/native-acceptance/core/", "scripts/check-format-coverage.mjs", "scripts/format-coverage-allowlist.json", "spec/schemas/opf.schema.json", "packages/gallery/catalog/layouts/", "examples/"], "run": ["check:native-coverage"]},
       {"match": ["spec/schemas/opf.schema.json", "scripts/native-acceptance/qualification/", "packages/gallery/catalog/layouts/", "examples/"], "run": ["check:format-coverage"]},
+      {"match": ["scripts/output-compare/", "scripts/native-acceptance/core/compare/sheet.mjs", "scripts/native-acceptance/core/select/slide-parts.mjs"], "run": ["check:output-compare"]},
       {"match": ["scripts/libreoffice/", "packages/pptx/test/fixtures/native-long-text/", "spec/reference/font-policy.json"], "run": ["check:libreoffice"]},
       {"match": ["scripts/pack-ecosystem.mjs", "scripts/ecosystem-preview-plan.mjs", "scripts/ecosystem-preview-plan.test.mjs"], "run": ["check:preview-packaging"]},
       {"match": ["scripts/gallery-editor-wasm.mjs", "scripts/gallery-editor-wasm.test.mjs", "scripts/vendor-gallery-editor.mjs", "scripts/prepare-gallery-editor.mjs"], "run": ["check:gallery-editor-wasm"]},

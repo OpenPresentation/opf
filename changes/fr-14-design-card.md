@@ -1,5 +1,0 @@
----
-type: added
-packages: [opf, render, pptx]
----
-FR-14: `design.card`, what a card looks like, set once on a theme, the deck, a layout record or a slide (`CardStyle`: `shape`, `adjust`, `radius`, `fill`, `stroke`, `opacity`, `shadow`, `padding`, `variant`). Each field resolves on its own in the one design order (slide, layout record, deck, theme, engine card), `padding` side by side, and `opf/design-precedence` reports a deck or theme field a layout record overrides. It styles every card: the automatic card of `design.surface: "card"`, `surface: "card"` on a block, group or region, and a surface object with `preset: "card"` (a surface object without the preset takes its padding and corner). The surface object gains `radius`, the rounded box's corner in reference pixels, the same on a surface of any size (the export computes roundRect's `adj` per surface; the schema rejects `radius` with `adjust` or with another shape in one object), and `shadow: "none"` on both turns a card's shadow off. A fixed fill is drawn as written on every slide, with text colors chosen from the fill and checked by `opf/text-contrast`. Without a `design.card` nothing draws differently.

@@ -1,0 +1,17 @@
+{
+  "description": "Known differences between two engines, each for named slides and kinds. An engine's difference from its own approved output is never excused here. One that stops happening is reported so that it can be removed.",
+  "expected": [
+    {"engine": "chromium", "cases": ["emoji-and-scripts-1"], "kinds": ["baseline", "text-extent", "text-color", "glyphs"], "reason": "Browsers draw emoji in color; Node PNG draws them in one color (documented)."},
+    {"engine": "firefox", "cases": ["emoji-and-scripts-1"], "kinds": ["text-color"], "reason": "Firefox draws the blue of the French flag emoji black, with the whole font too."},
+    {"engine": "webkit", "cases": ["emoji-and-scripts-2", "multilingual-slides-2"], "kinds": ["baseline"], "reason": "Playwright's WebKit on Linux raises some Arabic letters, with the whole font too. Not checked in Safari."},
+    {"engine": "chromium", "cases": ["multilingual-slides-4", "typography-2"], "kinds": ["text-extent", "glyphs"], "reason": "Letter-spaced text has no pinned width in the drawing, and Chromium spaces it wider."},
+    {"engine": "firefox", "cases": ["multilingual-slides-4"], "kinds": ["text-extent"], "reason": "The other side of Chromium's wider letter-spaced text; Firefox and WebKit agree with Node PNG."},
+    {"engine": "webkit", "cases": ["multilingual-slides-4"], "kinds": ["text-extent"], "reason": "The other side of Chromium's wider letter-spaced text; Firefox and WebKit agree with Node PNG."},
+    {"engine": "firefox", "cases": ["typography-1", "typography-2"], "kinds": ["glyphs"], "reason": "Firefox places the letters of light Raleway up to 3 px apart from the other engines."},
+    {"engine": "chromium", "cases": ["text-1"], "kinds": ["baseline"], "reason": "Chromium draws underlines thicker."},
+    {"engine": "firefox", "cases": ["text-1"], "kinds": ["baseline"], "reason": "The other side of Chromium's thicker underline."},
+    {"engine": "webkit", "cases": ["text-1"], "kinds": ["baseline"], "reason": "The other side of Chromium's thicker underline."},
+    {"engine": "pdf", "cases": ["images-10", "shape-effects-3"], "kinds": ["drawing"], "reason": "PDFium draws a picture's partly covered edge row as a full row of pixels."},
+    {"engine": "pdf", "cases": ["shape-styles-1"], "kinds": ["glyphs"], "reason": "The label lies on a one-pixel grid pattern, which PDFium smooths differently."}
+  ]
+}

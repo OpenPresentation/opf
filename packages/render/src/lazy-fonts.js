@@ -251,13 +251,19 @@ function slideMemory(contexts = 8) {
  */
 export function createFontAnalysis() {
   const memory = slideMemory(16), stats = { decks: 0, slides: 0, metricSlides: 0, designs: 0 }, checked = new Set();
+  // The deck opened last, for the next pass or call that asks about the same object with the same content and options: one question about a
+  // changed deck runs up to three passes (names, real metrics, families), and each opening checks the whole deck. The object is compared
+  // besides its content because an opened deck reads the object it was opened from, which a host may change in place.
+  let last;
   // The deck behind `keys`, opened (resolved and checked as `toSvg` does) when work is needed or this exact deck was never checked.
   const opener = (presentation, resolveOptions, keys, optionsToken) => {
     const whole = `${optionsToken}\u0001${keys.context}\u0001${keys.slides.join("\u0001")}`;
     let deck;
     const open = () => {
+      if (!deck && last?.presentation === presentation && last.whole === whole) deck = last.deck;
       if (!deck) {
         deck = deckInternals.openDeck(presentation, resolveOptions);
+        last = { presentation, whole, deck };
         stats.decks++;
         checked.delete(whole);
         checked.add(whole);
@@ -315,6 +321,7 @@ export function createFontAnalysis() {
           recorders.get(index).into = made.get(index).drawn;
           opened.render(index);
         }
+        opened.release();
         for (const [index, entry] of made) { slides.set(keys.slides[index], entry); entries[index] = entry; }
         stats[counter] += missing.length;
       } else deck.check();

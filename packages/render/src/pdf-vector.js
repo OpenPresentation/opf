@@ -1,3 +1,4 @@
+import { monochromeColorFonts } from "./color-fonts.js";
 import { loadFontFiles } from './font-files.js';
 import { FontEmbedder, FontLibrary, nominalAdvance } from "./pdf-fonts.js";
 import { actualTextFor, attributeClusters, layoutText } from "./pdf-text.js";
@@ -63,7 +64,7 @@ class Converter {
   constructor(options) {
     this.options = options;
     this.file = new PdfFile({ compress: options.compress !== false });
-    this.fonts = new FontLibrary({
+    this.fonts = new FontLibrary({ monochromeEmoji: true,
       onDiagnostic: (d) => this.diagnostic(d),
       genericFamilies: (generic) => {
         const base = generic === "monospace" || generic === "ui-monospace" ? options.monospaceFamily : generic === "sans-serif" || generic === "system-ui" || generic === "ui-sans-serif" ? options.sansSerifFamily : options.serifFamily ?? options.defaultFontFamily;
@@ -160,7 +161,7 @@ class Converter {
 
   async addPage(source, index) {
     let svg;
-    try { svg = parseXml(source); } catch (error) {
+    try { svg = parseXml(monochromeColorFonts(source)); } catch (error) {
       throw this.error("svg-too-deep", error instanceof Error ? error.message : String(error), {});
     }
     if (!svg) throw this.error("invalid-svg", "SVG input must contain a root <svg> element.", {});
