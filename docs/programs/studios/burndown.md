@@ -13,6 +13,8 @@
 
 ## Progress
 
+2026-12-21 — The site importer matched 321 compared PowerPoint images in 54 public JSON examples from the release-tier run on `bafb34098`. A local rehearsal outside the site checked both generation and late attachment to an immutable archive. No images were approved or published by that rehearsal. Keynote support has fixture coverage pending the revised operator run.
+
 2026-12-21 — Public gallery cards and publication review render OPF locally. The Studio sends the reviewed digest for comparison with the server projection. The real local Convex isolate required OPF precompiled validators and a UI-independent embedding helper. Two synthetic identities and an anonymous reader exercised private bookmarks, publication, search, reporting, hiding, restoration and withdrawal. The separate identity and idempotency suites passed all 16 tests. The Cloudflare and Clerk configuration for a hosted test remains separate.
 
 2026-12-21 — Deck Studio and the account MCP tool `bind_studio_objects` apply an adjacent JSON Pointer map to a copy of a deck. Review the result before accepting it. A separate private lock records the exact inputs and output. Tests cover historical revisions, withdrawal, missing pointers, catalog conflicts, offline replay and keeping the lock out of shared OPF. The test backend uses fixtures. Hosted identity verification remains open.
