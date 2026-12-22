@@ -3,7 +3,7 @@ import {OPFRenderError,packageName,toSvg} from './svg.js';
 import {slideArguments,slideSources} from './slide-sources.js';
 import {separateLigatures} from './font-compatibility.js';
 import {monochromeColorFonts,rasterFontFiles} from './color-fonts.js';
-import {pinScriptClusters} from './raster-text.js';
+import {dropScriptTextLength,pinScriptClusters} from './raster-text.js';
 import {outlineRasterMarkers} from './raster-markers.js';
 import {isConverterMissing,loadConverter} from './converters.js';
 import {drawSvg} from './raster-engine.js';
@@ -147,12 +147,13 @@ async function rasterizeSvg(svgInput, options, {strictMarker=false}={}) {
   };
   const dpi = positiveNumber(options.dpi, "dpi", 96);
 
-  // opf-render#189: complex-script clusters are pinned at HarfBuzz's pens (the browser's shaper) through the fonts handle's shaper,
+  // opf-render#189: Korean graphemes are pinned at HarfBuzz's pens (the browser's shaper) through the fonts handle's shaper,
   // or that of the bundled handle the conversion draws with; at fontkit's when neither has one.
   const shape = options.fonts?.outlines?.shape ?? (settings.useBundledFonts ? (await bundledFonts()).outlines?.shape : undefined);
   const pinning = { ...font, shape };
+  const prepareText = async text => dropScriptTextLength(await pinScriptClusters(text, pinning));
   // An SVG used as an image draws its text with these fonts: resvg gives the nested document none.
-  const nestedSvg = async text => (await drawSvg(await pinScriptClusters(text, pinning), {
+  const nestedSvg = async text => (await drawSvg(await prepareText(text), {
     font,
     dpi,
     background: "rgba(0, 0, 0, 0)",
@@ -160,10 +161,10 @@ async function rasterizeSvg(svgInput, options, {strictMarker=false}={}) {
   })).png;
   // FF-31: resvg ignores the SVG's ligature properties, so separate the letters a Gelasio ligature would join.
   // FF-45: color families (Noto Color Emoji) are drawn with their monochrome stand-in, which resvg can draw.
-  // FF-44: resvg loses the advance of a vowel sign or space inside a complex-script cluster, so pin each cluster (raster-text.js).
+  // FF-44: resvg shapes Korean without its language, so pin each grapheme, and misreads the width of complex scripts (raster-text.js).
   const prepared=separateLigatures(monochromeColorFonts(await prepareRasterImages(normalizeSvgInput(svgInput), { nestedSvg })));
   const markers=await outlineRasterMarkers(prepared,{font,shape,report:options.onDiagnostic,strict:strictMarker,fail:(code,message)=>new OPFRenderError(code,message)});
-  const svg = await pinScriptClusters(markers, pinning);
+  const svg = await prepareText(markers);
 
   try {
     return await drawSvg(svg, { font, scale, dpi, background: options.background ?? DEFAULT_RASTER_BACKGROUND });
