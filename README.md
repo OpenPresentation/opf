@@ -40,6 +40,8 @@ opf convert deck.opf.json deck.pptx
 
 New to OPF? Run the [first deck](docs/first-deck/README.md) end to end, or start from the [developer quickstart](docs/quickstart.md).
 
+A deck without a theme uses **Studio**. Set `design.theme` to `"night"` for dark slides or `"gazette"` for serif headings. The [OPF 0.38 explorer](https://www.openpresentation.org/explore/0.38) pairs each preview with the code that produced it.
+
 ## Why the engine does the layout
 
 Asking a model for slides goes wrong in three ways: it places boxes by coordinates and things overlap, it makes HTML or pictures nobody can edit, or it fills a rigid template that breaks when the content doesn't fit. All three come from making the model do layout. With Open Presentation the model only says what is on the slide. The engine sizes and places it, the validator names anything that doesn't fit and where, and the result opens in PowerPoint as real charts, tables and text.
