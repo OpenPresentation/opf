@@ -13,13 +13,15 @@
 
 ## Progress
 
+2026-12-21 — A local replay of the revised 0.38.0 candidate `bafb34098` covered 62 of 128 change fragments, including all 33 additions. Of these additions, 29 have new renders and four link to recorded candidate walkthroughs. The 1,307 previews include 37 standalone studies. Eighteen warning or asset cases were excluded. The .org generator now groups nested objects, checks reviewed source digests and supports a missed bump from all seven changelogs. A missing version in a Studio link directs readers to the archive. The rehearsal used candidate engines and temporary metadata. Tagged packages, native approvals and the site rollout remain separate.
+
 2026-12-21 — Version history in the account Studios now distinguishes the open revision from the latest. Restore appends a copy only while the displayed latest version is current. Drafts and pinned references stay intact. Sharing shows which revision each active download link exposes and lets the owner revoke that link independently of a gallery publication.
 
 2026-12-21 — Private collections accept saved revisions, exact object pointers and public pins. Each bookmark can carry a private label and a Studio destination. A link to another Studio opens a separate tab. Version links find the first matching slide, while object links open an independent draft. Local Convex and browser tests exercised two identities, labels, filtering, cross-Studio links and withdrawal. The Clerk development scenario in `tests/signed-in/studio-collections.spec.ts` on .com still needs the hosted environment.
 
 2026-12-21 — A shared Studio finder groups all 47 routes into the 12 inventory families and searches by task as well as name. Both sites supply their own links so Layout Studio retains its separate routes.
 
-2026-12-21 — The site importer matched 321 compared PowerPoint images in 54 public JSON examples from the release-tier run on `bafb34098`. A local rehearsal outside the site checked both generation and late attachment to an immutable archive. No images were approved or published by that rehearsal. Keynote support has fixture coverage pending the revised operator run.
+2026-12-21 — The site importer matched 321 compared PowerPoint images in 54 public JSON examples from the release-tier run on `bafb34098`. A local rehearsal outside the site checked both generation and late attachment to an immutable archive. No images were approved or published by that rehearsal. The [Keynote operator review](https://github.com/OpenPresentation/opf/issues/1672#issuecomment-7934585802) passed. Keynote import has fixture coverage only until the run files are available here.
 
 2026-12-21 — Public gallery cards and publication review render OPF locally. The Studio sends the reviewed digest for comparison with the server projection. The real local Convex isolate required OPF precompiled validators and a UI-independent embedding helper. Two synthetic identities and an anonymous reader exercised private bookmarks, publication, search, reporting, hiding, restoration and withdrawal. The separate identity and idempotency suites passed all 16 tests. The Cloudflare and Clerk configuration for a hosted test remains separate.
 
