@@ -4,6 +4,33 @@ Product and architecture proposal · 21 December 2026 · independent of the 0.38
 
 A reader lands on a stable link to a bubble chart in a release tour. They compare the rendered slide with available native captures, inspect the mapping and the deck defaults, open the example in Chart Studio, and change a value. Copy gives them either the object or the working deck. Export uses the editor's engines. Saving to an account is an explicit action. Publishing a revision is a separate decision.
 
+## What should be reusable
+
+**Design proposal.** Give the person editing a chart the same chart controls in a lesson, a slide sidebar and a full Studio. A reader should be able to change a value in the lesson, open the full workspace with that exact draft, then insert the result in a deck. A deck author should be able to select an existing chart and do the same work in place. Opening another view should never reset the draft or start a second undo history.
+
+| Where | What the host mounts | What owns the edit |
+| --- | --- | --- |
+| Release tour or documentation | Archived before view, one live preview, a few controls and Reset | A disposable copy of the example, created on first interaction |
+| Standalone Studio | Gallery, preview, controls, source, inspection and export | A local working deck with the selected object in context |
+| Presentation editor | Controls and inspection beside the existing slide | The host's selection, session, permissions and undo history |
+| Library | Lightweight preview, dependency list and revision comparison | An immutable revision until the user chooses Edit or Fork |
+| Agent or batch process | Typed operations, diagnostics and export with no UI | A caller-owned document and expected revision |
+
+Keep all 47 [direct links](inventory.md). Organize discovery around the twelve families in the inventory. Let a chart author open typography or color controls inline and return to the same chart. A user should never need to know the schema name of a font scheme to change a label.
+
+### Component boundaries
+
+1. A headless session owns the draft, last valid deck, selected object and history. A host can supply a session or request a disposable one. A view detaches without destroying a borrowed session. Separate decks never share mutable selection or draft state.
+2. Each object adapter finds targets, declares capabilities, reads explicit and inherited values, proposes typed edits and lists dependencies. Apply a user gesture as one validated transaction. Resolve the target again before committing asynchronous edits. A removed or ambiguous target asks for reselection. Never silently write to the first remaining chart.
+3. Independently mountable preview, controls, source, inspector, examples and diagnostics subscribe to that session. Ship an accessible, themed default composition and small framework bindings. Load the source editor, export engines and authenticated services only when needed. A page with fifty examples should initially cost about as much as a gallery of static previews.
+4. The host supplies optional persistence, asset resolution, identity and publication actions. Render an anonymous Studio with no service credentials. A library insert previews inherited changes and lets the author choose between adopting the destination theme and carrying a snapshot of the original design. Preserve revision pins across either choice.
+
+### First proof of reuse
+
+Mount the same chart controls in a tour card and an editor sidebar. Change a grid cell and observe one history entry, one preview update and one matching source edit. Open the full Studio without a reload. Enter invalid source and verify that both views keep the draft and identify the error while export stays unavailable. Correct it, change the theme, and inspect which labels inherit the new font. Close both panels, undo from the deck and check that adjacent objects and the user's selection survived. Repeat with two independent decks on the same page and with no UI through the agent API.
+
+The current shared mount and adapters cover full workspaces. The smaller independently mounted views and borrowed-session contract above are the proposed next boundary. Start with the chart proof before making the interface public for every family.
+
 ## Ownership and interfaces
 
 * **openpresentation.org** serves static archives at `/tours/<version>#<example>` and anonymous tools at `/<object>-studio`. Search labels, categories, source keys and change notes. Keep the version and original engine identity visible. Open the source in the current editor only after checking compatibility. Preserve the original on migration. Provide keyboard navigation, readable small screens and text alternatives. No account, cookies for identity, or cloud document upload required.
