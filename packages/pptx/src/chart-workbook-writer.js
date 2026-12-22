@@ -10,41 +10,92 @@ export function columnName(index) {
   return name;
 }
 
-/** The parts of the workbook (path -> XML) for series that share one level of category labels. */
-export function chartWorkbookParts(series) {
-  return {...PACKAGE_PARTS, 'xl/sharedStrings.xml': sharedStrings(series), 'xl/tables/table1.xml': table(series), 'xl/worksheets/sheet1.xml': sheet(series)};
+/**
+ * The parts of the workbook (path -> XML). `kind` is the layout of the sheet: `category` (the labels, then a column per series),
+ * `scatter` (the x values, then a column per series) or `bubble` (the x values, then two columns per series: values and sizes).
+ * The x values are the first series' values.
+ */
+export function chartWorkbookParts(series, kind = 'category') {
+  const {strings, columns, rows, merges = [], tableRows = rows.length} = LAYOUTS[kind](series);
+  return {...PACKAGE_PARTS, 'xl/sharedStrings.xml': sharedStrings(strings), 'xl/tables/table1.xml': table(columns, tableRows), 'xl/worksheets/sheet1.xml': sheet(columns.length, rows, merges)};
 }
 
 const DECLARATION = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 
-// String 0 is blank (the corner cell), then the series names, then the category labels in row order.
-function sharedStrings(series) {
-  const {labels} = series[0], count = series.length + labels.length + 1;
-  return `${DECLARATION}<sst xmlns="${MAIN}" count="${count}" uniqueCount="${count}"><si><t xml:space="preserve"></t></si>` +
-    series.map(({name}) => `<si><t>${escape((name || ' ').replace('X-Axis', 'X-Values'))}</t></si>`).join('') +
-    labels.map(label => `<si><t>${escape(label)}</t></si>`).join('') + '</sst>\n';
+// Zero is a value; a gap (null, or text that is no number) is an empty cell.
+const filled = value => value || value === 0 ? value : '';
+const numeric = value => typeof value === 'number' ? value : '';
+const nameString = ({name}) => (name || ' ').replace('X-Axis', 'X-Values');
+const string = index => ({string: index}), number = value => ({number: value});
+
+// A layout gives the shared strings (`{blank}` is the empty corner's), the table's column names, and the rows: a row is a list of cells, `{string: index of a shared
+// string}`, `{number}` or undefined for none. The first row holds the headings.
+const LAYOUTS = {
+  category(series) {
+    const {labels, levels} = series[0];
+    if (levels) return levelLayout(series, levels);
+    // String 0 is blank (the corner cell), then the series names, then the category labels in row order.
+    return {
+      strings: [{blank: '<t xml:space="preserve"></t>'}, ...series.map(nameString), ...labels],
+      columns: ['Column1', ...series.map(({name}) => name)],
+      rows: [[string(0), ...series.map((_, index) => string(index + 1))], ...labels.map((_, row) => [string(series.length + row + 1), ...series.map(({values}) => number(filled(values[row])))])],
+    };
+  },
+  scatter(series) {
+    return {
+      strings: series.map(nameString),
+      columns: series.map((_, index) => `${index === 0 ? 'X-Values' : 'Y-Value '}${index}`),
+      rows: [series.map((_, index) => string(index)), ...series[0].values.map((x, row) => [number(x), ...series.slice(1).map(({values}) => number(filled(values[row])))])],
+    };
+  },
+  bubble(series) {
+    const bubbles = series.slice(1), count = bubbles.length * 2 + 1;
+    return {
+      strings: ['X-Axis', ...bubbles.flatMap(({name}, index) => [name || `Y-Axis${index + 1}`, `Size${index + 1}`])],
+      columns: ['X-Values', ...bubbles.flatMap(({name}, index) => [name, `Size${index + 1}`])],
+      rows: [Array.from({length: count}, (_, index) => string(index)), ...series[0].values.map((x, row) => [number(x), ...bubbles.flatMap(({values, sizes}) => [number(numeric(values[row])), number(numeric(sizes[row]))])])],
+      // As the fork wrote it: the table is as many rows high as it has columns. No reader uses the table part (the sheet does not name it).
+      tableRows: count,
+    };
+  },
+};
+
+// Several levels of categories: a column per level, the outermost first. A label is written once and merged down to the next one.
+function levelLayout(series, levels) {
+  const outermost = [...levels].reverse(), strings = [{blank: '<t/>'}, ...series.map(nameString)], merges = [];
+  const cells = outermost.map((labels, level) => labels.map((label, row) => {
+    if (!label) return undefined;
+    let end = row + 1;
+    while (end < labels.length && !labels[end]) end += 1;
+    if (level < levels.length - 1 && end - row > 1) merges.push(`${columnName(level + 1)}${row + 2}:${columnName(level + 1)}${end + 1}`);
+    return string(strings.push(label) - 1);
+  }));
+  return {
+    strings, merges,
+    columns: [...levels.map((_, level) => `Column${level + 1}`), ...series.map(({name}) => name)],
+    rows: [[...levels.map(() => string(0)), ...series.map((_, index) => string(index + 1))], ...levels[0].map((_, row) => [...cells.map(labels => labels[row]), ...series.map(({values}) => number(numeric(values[row])))])],
+  };
 }
 
-function table(series) {
-  const columns = series.length + 1;
-  return `${DECLARATION}<table xmlns="${MAIN}" id="1" name="Table1" displayName="Table1" ref="A1:${columnName(columns)}${series[0].labels.length + 1}" totalsRowShown="0">` +
-    `<tableColumns count="${columns}"><tableColumn id="1" name="Column1"/>${series.map(({name}, index) => `<tableColumn id="${index + 2}" name="${escape(name)}"/>`).join('')}</tableColumns>` +
+function sharedStrings(strings) {
+  return `${DECLARATION}<sst xmlns="${MAIN}" count="${strings.length}" uniqueCount="${strings.length}">${strings.map(text => `<si>${text.blank ?? `<t>${escape(text)}</t>`}</si>`).join('')}</sst>\n`;
+}
+
+function table(columns, rows) {
+  return `${DECLARATION}<table xmlns="${MAIN}" id="1" name="Table1" displayName="Table1" ref="A1:${columnName(columns.length)}${rows}" totalsRowShown="0">` +
+    `<tableColumns count="${columns.length}">${columns.map((name, index) => `<tableColumn id="${index + 1}" name="${escape(name)}"/>`).join('')}</tableColumns>` +
     '<tableStyleInfo showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>';
 }
 
-function sheet(series) {
-  const {labels} = series[0], columns = series.length + 1;
-  const row = (index, cells) => `<row r="${index}" spans="1:${columns}">${cells}</row>`;
-  const shared = (column, line, string) => `<c r="${columnName(column)}${line}" t="s"><v>${string}</v></c>`;
+function sheet(columns, rows, merges) {
+  const cell = (value, column, row) => value === undefined ? '' : `<c r="${columnName(column + 1)}${row + 1}"${value.string === undefined ? `><v>${value.number}` : ` t="s"><v>${value.string}`}</v></c>`;
   return `${DECLARATION}<worksheet xmlns="${MAIN}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="x14ac" xmlns:x14ac="http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac">` +
-    `<dimension ref="A1:${columnName(columns)}${labels.length + 1}"/>` +
+    `<dimension ref="A1:${columnName(columns)}${rows.length}"/>` +
     '<sheetViews><sheetView tabSelected="1" workbookViewId="0"><selection activeCell="B1" sqref="B1"/></sheetView></sheetViews><sheetFormatPr baseColWidth="10" defaultRowHeight="16"/><sheetData>' +
-    row(1, shared(1, 1, 0) + series.map((_, index) => shared(index + 2, 1, index + 1)).join('')) +
-    labels.map((_, index) => row(index + 2, shared(1, index + 2, series.length + index + 1) +
-      // Zero is a value; a gap (null, or text that is no number) is an empty cell.
-      series.map(({values}, column) => `<c r="${columnName(column + 2)}${index + 2}"><v>${values[index] || values[index] === 0 ? values[index] : ''}</v></c>`).join(''))).join('') +
-    '</sheetData><pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/></worksheet>\n';
+    rows.map((cells, row) => `<row r="${row + 1}" spans="1:${columns}">${cells.map((value, column) => cell(value, column, row)).join('')}</row>`).join('') + '</sheetData>' +
+    (merges.length ? `<mergeCells count="${merges.length}">${merges.map(ref => `<mergeCell ref="${ref}"/>`).join('')}</mergeCells>` : '') +
+    '<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/></worksheet>\n';
 }
 
 // The parts that do not depend on the data. normalizeNestedZip writes the author, the application and the dates.
