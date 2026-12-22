@@ -1,4 +1,5 @@
 // Data only. Hosts can enumerate routes without loading the editor or renderer.
+export { searchStudios } from "./studio-directory.js";
 import { drawingStarters, drawingStudy } from "./studio-drawings.js";
 import { structureStarters } from "./studio-structure.js";
 import { dataStarters } from "./studio-data.js";

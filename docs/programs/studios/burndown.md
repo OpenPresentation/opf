@@ -13,6 +13,8 @@
 
 ## Progress
 
+2026-12-21 — A shared Studio finder groups all 47 routes into the 12 inventory families and searches by task as well as name. Both sites supply their own links so Layout Studio retains its separate routes.
+
 2026-12-21 — The site importer matched 321 compared PowerPoint images in 54 public JSON examples from the release-tier run on `bafb34098`. A local rehearsal outside the site checked both generation and late attachment to an immutable archive. No images were approved or published by that rehearsal. Keynote support has fixture coverage pending the revised operator run.
 
 2026-12-21 — Public gallery cards and publication review render OPF locally. The Studio sends the reviewed digest for comparison with the server projection. The real local Convex isolate required OPF precompiled validators and a UI-independent embedding helper. Two synthetic identities and an anonymous reader exercised private bookmarks, publication, search, reporting, hiding, restoration and withdrawal. The separate identity and idempotency suites passed all 16 tests. The Cloudflare and Clerk configuration for a hosted test remains separate.

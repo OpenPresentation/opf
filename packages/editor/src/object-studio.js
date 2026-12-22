@@ -1,4 +1,5 @@
 import { embed, resolveSlideContext, validate } from "@openpresentation/opf";
+export { mountStudioFinder } from "./studio-finder.js";
 import { CHART_LEGEND_POSITIONS, readChartOptions, setChartOptions } from "./chart-options.js";
 import { METRIC_TRENDS, readMetricTrend, setMetricTrend } from "./content-actions.js";
 import { readTableStyleOfTable, setTableStyle, TABLE_STYLE_PRESETS } from "./table-options.js";

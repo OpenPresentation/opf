@@ -18,6 +18,7 @@ const doc = read('docs/styling.md');
 
 /** The documented parts: the doc section, the root hook, the modules that build the DOM, the stylesheets that read the tokens and the typings. */
 const PARTS = {
+  'Studio finder': { root: '.opf-finder', js: ['studio-finder.js'], css: ['studio-finder.css'], types: 'object-studio.d.ts' },
   'Toolbar': { root: '.opf-tb', js: ['toolbar.js', 'workspace-shell.js'], css: ['toolbar.css', 'workspace.css'], types: 'toolbar.d.ts' },
   'Deck title': { root: '.opf-title', js: ['deck-title.js'], css: ['deck-title.css'], types: 'deck-title.d.ts' },
   'Expand': { root: '.opf-expand-button', js: ['editor-expand.js', 'workspace.js'], css: ['expand.css'], types: 'editor-expand.d.ts' },

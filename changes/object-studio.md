@@ -3,6 +3,8 @@ type: added
 packages: [editor]
 ---
 
+Search Studios by family, name or task. The shared browser finder uses the host's existing navigation links and supports keyboard navigation.
+
 Catalog Studio traces references, embeds dependencies and edits local copies. Export Studio stores an editable PowerPoint profile in the deck's extensions. Hosts with a PowerPoint reader can compare a file with its source and open the imported copy.
 
 Narrative, Audience, Purpose and Tone Studios show the planning guidance behind a presentation. Edit individual beats and assignments without changing gallery records. Language, Social Platform and Reference Studios preview localized numbers, profiles and source citations.

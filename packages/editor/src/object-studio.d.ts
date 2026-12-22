@@ -2,6 +2,9 @@ import type { Catalog } from "@openpresentation/opf";
 import type { OpfEditor, OpfEditorOptions } from "./workspace.js";
 import type { StudioKind } from "./studio-catalog.js";
 
+/** Enhance the navigation's data-studio-kind links. Returns a cleanup function. */
+export declare function mountStudioFinder(nav: HTMLElement): () => void;
+
 export interface StudioTarget { path: string; value: unknown }
 export interface ObjectStudioAdapter {
   kind: string;

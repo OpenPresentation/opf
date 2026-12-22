@@ -45,4 +45,5 @@ export declare function designStudy(field: keyof typeof studioDesignKeys, value:
 };
 export declare const studioKinds: readonly StudioKind[];
 export declare function studioTitle(kind: StudioKind): string;
+export declare function searchStudios(query?: string): Readonly<{ family: string; kind: StudioKind; description: string }>[];
 export declare function studioExamples(kind: StudioKind): { label: string; document: unknown }[];
