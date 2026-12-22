@@ -36,7 +36,7 @@ Numbering = { style?: NumberingStyle (default "arabic"),
 - Styles draw `1.`, `I.`, `i.`, `A.`, `a.`; the suffix draws `1.` (`period`), `1)` (`paren`), `(1)` (`paren-both`) or `1` (`none`, FR-12). PowerPoint has a plain auto-number for arabic only (`arabicPlain`): another style with `suffix: "none"` draws its period and composition reports `numbering-adapted`.
 - FR-12: an array entry `"none"` leaves its level unnumbered: its entries draw the list's bullet (nothing with `design.list.bullet: "none"`) and do not count. A numbered first level over bulleted sub-items is `["arabic", "none"]`. An array of only `"none"` is an error; leave `numbering` out instead.
 - FR-12: `color` colors the level's numbers (default: the text's color).
-- FR-12: `chip` draws a [NumberChip](schema-reference.md#numberchip) behind each of the level's numbers: a preset `shape` (default `ellipse`) in `fill` (default the primary), the number in `color` (default the level's `color`). `{}` draws the default badge.
+- FR-12: `chip` draws a [Chip](schema-reference.md#chip) behind each of the level's numbers: a preset `shape` (default `ellipse`) in `fill` (default the primary), the number in `color` (default the level's `color`). `{}` draws the default badge.
 - FR-12: a `"none"` level under a chip level keeps its own 1.1 em hanging indent.
 - FR-12: a region that draws its own step badges (`steps`, `numbered`) ignores the first level's `chip` and `color` (`numbering-adapted`).
 - `start` is the first number counted at that level. It is limited to 32767, the largest value `a:buAutoNum@startAt` holds; validation reports a list that would count past it.
