@@ -1,8 +1,0 @@
-{
-  "slides": [
-    {
-      "title": "Hello",
-      "design": { "titleSlide": { "title": { "fontSize": "display" } } }
-    }
-  ]
-}
