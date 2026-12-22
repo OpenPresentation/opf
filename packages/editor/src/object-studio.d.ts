@@ -23,4 +23,6 @@ export declare function inspectObject(deck: unknown, index: number, target: Stud
 export declare function mountObjectStudio(root: HTMLElement, adapter: ObjectStudioAdapter, options: Omit<OpfEditorOptions, "document" | "session" | "actions"> & {
   examples: { label: string; document: unknown }[];
   actions?: StudioAction[];
+  readPptx?(bytes:Uint8Array, diagnostic:(issue:{message:string})=>void):Promise<unknown>;
+  beforeImport?():void;
 }): { editor: OpfEditor; destroy(): void };

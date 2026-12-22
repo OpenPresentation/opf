@@ -5,7 +5,18 @@ export type BrandKind = "furniture" | "logo" | "watermark";
 export type IconKind = "icon" | "icon-set";
 export type MediaKind = "image" | "video" | "embed" | "asset";
 export type IntentKind = "narrative" | "audience" | "purpose" | "tone" | "language" | "social-platform" | "reference";
-export type StudioKind = "chart" | "diagram" | "table" | "metric" | "timeline" | "quote" | "code" | "theme" | "font-scheme" | "color-scheme" | "typography" | "background" | "text" | "list" | "surface" | "layout" | DrawingKind | StructureKind | DataKind | BrandKind | IconKind | MediaKind | IntentKind;
+export type PortabilityKind = "catalog" | "export";
+export type StudioKind = "chart" | "diagram" | "table" | "metric" | "timeline" | "quote" | "code" | "theme" | "font-scheme" | "color-scheme" | "typography" | "background" | "text" | "list" | "surface" | "layout" | DrawingKind | StructureKind | DataKind | BrandKind | IconKind | MediaKind | IntentKind | PortabilityKind;
+export declare const exportKey: "org.openpresentation.export";
+export interface StudioExportPreferences {
+  reader?: "powerpoint" | "keynote"; typefaces?: "selected" | "safe"; embedFonts?: "none" | "open";
+  bodyText?: "measured" | "native"; slideNumberFields?: "live" | "static"; provenance?: "full" | "references-only" | false;
+}
+export declare const catalogFields: Readonly<{ themes:"theme"; colorSchemes:"colorScheme"; fontSchemes:"fontScheme"; layouts:"layout"; narratives:"narrative"; purposes:"purpose"; audiences:"audience"; tones:"tone" }>;
+export declare function exportPreferences(deck:unknown):StudioExportPreferences;
+export declare function withExportSettings<T>(deck:T, settings?:StudioExportPreferences):T & {extensions:Record<string,unknown>};
+export declare function exportStudy(settings:StudioExportPreferences,name?:string): {name:string;language:string;slides:Record<string,unknown>[];extensions:Record<string,unknown>};
+export declare function portabilityObjects(deck:unknown, family?:PortabilityKind): ({path:string;parts:string[];value:unknown} & ({family:"catalog";group:string;kind:keyof typeof catalogFields;id:string}|{family:"export"}))[];
 export declare function intentObjects(deck:unknown, index:number, family?:IntentKind): {family:IntentKind; path:string; owner?:"speaker"|"organization"; platform?:string; value:unknown}[];
 export declare function intentStudy(kind:IntentKind,value:unknown,name:string,owner?:"speaker"|"organization"): Record<string, unknown> & { name:string; language:unknown; slides:Record<string,unknown>[] };
 export declare function mediaObjects(deck:unknown, index:number, family?:MediaKind): {family:MediaKind; path:string; parts?:string[]; owner?:string; id?:string; value:unknown}[];

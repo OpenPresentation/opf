@@ -6,6 +6,8 @@ import { brandStarters, brandStudy } from "./studio-brand.js";
 import { iconStarters } from "./studio-icons.js";
 import { mediaStarters } from "./studio-media.js";
 import { intentStarters } from "./studio-intent.js";
+import { portabilityStarters } from "./studio-portability.js";
+export { catalogFields, exportKey, exportPreferences, exportStudy, portabilityObjects, withExportSettings } from "./studio-portability.js";
 export { intentObjects, intentStudy } from "./studio-intent.js";
 export { mediaObjects, studioLandscape } from "./studio-media.js";
 export { iconObjects, iconSetStudy } from "./studio-icons.js";
@@ -122,6 +124,7 @@ const samples = {
   ...iconStarters,
   ...mediaStarters,
   ...intentStarters,
+  ...portabilityStarters,
 };
 export const studioKinds = Object.freeze(Object.keys(samples));
 export function studioTitle(kind) {
@@ -130,7 +133,7 @@ export function studioTitle(kind) {
 }
 export function studioExamples(kind) {
   if (!studioKinds.includes(kind)) throw new Error("Unknown Studio.");
-  if ([dataStarters, iconStarters, mediaStarters, intentStarters].some(group => Object.hasOwn(group, kind))) return samples[kind].map(([label, document]) => ({ label, document: structuredClone(document) }));
+  if ([dataStarters, iconStarters, mediaStarters, intentStarters, portabilityStarters].some(group => Object.hasOwn(group, kind))) return samples[kind].map(([label, document]) => ({ label, document: structuredClone(document) }));
   if (Object.hasOwn(brandStarters, kind)) return samples[kind].map(([label, key, value]) => ({ label, document: brandStudy(key, structuredClone(value), label) }));
   if (Object.hasOwn(structureStarters, kind)) return samples[kind].map(([label, ...slides]) => ({
     label, document: { name: label, language: "en-US", slides: structuredClone(slides) },

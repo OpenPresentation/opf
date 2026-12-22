@@ -4,6 +4,8 @@ import { gallery } from "@openpresentation/gallery";
 import { galleryIconSets } from "@openpresentation/gallery/icon-sets";
 import { portableIcons } from "../dist/studio-icon-controls.js";
 import { addPictureAsset } from "../dist/studio-media-controls.js";
+import { compareRoundTrip, embedDependencies, makeLocal, readBack, useRecord } from "../dist/studio-portability-controls.js";
+import { exportPreferences, exportKey, portabilityObjects, withExportSettings } from "../dist/studio-catalog.js";
 import { inlineDatasets, validate } from "@openpresentation/opf";
 import { filledExample } from "../dist/studio-data-controls.js";
 import { createEditorSession } from "../dist/index.js";
@@ -13,6 +15,34 @@ import { searchShapes, setShapePreset } from "../dist/shape-options.js";
 import { drawingObjects, drawingStudy, studioDesignKeys, studioExamples, studioKinds, studioTitle } from "../dist/studio-catalog.js";
 
 const catalogs = [gallery];
+{
+  const deck = studioExamples("export")[1].document;
+  const target = portabilityObjects(deck, "export")[0];
+  assert.deepEqual(target.parts, ["extensions", exportKey]);
+  const { pptx } = inspectObject(deck, 0, target, catalogs).Settings;
+  assert.equal(pptx.typefaces, "safe");
+  assert.equal(pptx.slideNumberFields, "static");
+  for (const value of [null, [], { reader: "other" }, { typefaces: "" }, { catalogs: [] }, { provenance: "false" }]) {
+    assert.throws(() => exportPreferences(withExportSettings(deck, value)), /PowerPoint|choose/);
+  }
+  assert.deepEqual(compareRoundTrip({ a: 2, "x/y": [1] }, { "x/y": [2], a: 2 }), { changes: 1, paths: ["/x~1y/0"] });
+  const copy = await readBack(deck, null, { catalogs, export: { exportPptx: () => ({ bytes: Uint8Array.of(1, 2), warnings: ["Export warning"] }) },
+    readPptx: (_, warn) => { warn({ message: "Import warning" }); return { name: "Copy", slides: deck.slides }; } });
+  assert.deepEqual(copy.details.warnings, ["Export warning", "Import warning"]);
+  assert.equal(copy.document.extensions[exportKey].reader, "keynote");
+  const custom = studioExamples("catalog")[1].document;
+  const session = createEditorSession(custom, { catalogs, rejectInvalid: true });
+  const editor = { session, getDocument: () => session.presentation };
+  const color = portabilityObjects(custom)[1];
+  assert.deepEqual(inspectObject(custom, 0, color, catalogs).Settings.uses, ["catalogs.custom.themes.orchard.colorScheme"]);
+  useRecord(editor, color);
+  assert.equal(session.presentation.design.colorScheme, "custom:fruit");
+  session.undo();
+  embedDependencies(editor);
+  assert.ok(session.presentation.catalogs.default.fontSchemes.figtree);
+  session.undo();
+  assert.deepEqual(session.presentation, custom);
+}
 {
   const plan = studioExamples("narrative")[0].document;
   plan.slides[0].beat = ["situation", "question"];
@@ -213,7 +243,10 @@ for (const kind of studioKinds) {
       assert.ok(report.findings.every(item => item.ruleId === "opf/variable-unfilled"), label);
     } else assert.equal(report.counts.warning, 0, label);
     const [target] = adapter.objects(document, 0);
-    if (["narrative", "audience", "purpose", "tone", "language", "social-platform", "reference"].includes(kind)) {
+    if (kind === "catalog" || kind === "export") {
+      assert.equal(target.family, kind);
+      assert.equal(target.path, target.parts.join("."));
+    } else if (["narrative", "audience", "purpose", "tone", "language", "social-platform", "reference"].includes(kind)) {
       assert.equal(target.family, kind);
       assert.ok(inspectObject(document, 0, target, catalogs).Settings);
     } else if (["asset", "image", "video", "embed"].includes(kind)) {
@@ -253,6 +286,10 @@ for (const kind of studioKinds) {
       const values = Object.fromEntries(entries.map(([key, , initial]) => [key, initial ?? ""]));
       const key = kind === "diagram" ? "alt" : entries[0][0];
       edits.push(() => update({ ...values, [key]: kind === "color-scheme" || kind === "background" ? "#332266" : "Changed" }));
+    });
+    if (kind === "catalog" && target.group !== "custom") edits.push(() => {
+      assert.equal(makeLocal(editor, target), "catalogs.custom.colorSchemes.sea");
+      assert.ok(session.presentation.catalogs.custom.colorSchemes.sea);
     });
     assert.ok(edits.length, label);
     for (const edit of edits) {

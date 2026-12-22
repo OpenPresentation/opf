@@ -16,6 +16,8 @@ import { iconStudios, iconDialog, portableIcons } from "./studio-icon-controls.j
 import { addPictureAsset, mediaStudios, mediaSettings } from "./studio-media-controls.js";
 import { intentSettings, intentStudios, intentSummary } from "./studio-intent-controls.js";
 import { referencesSlideFor } from "./annotations.js";
+import { exportKey, exportPreferences } from "./studio-portability.js";
+import { embedDependencies, makeLocal, portabilitySettings, portabilityStudios, readBack, updateRecord, useRecord } from "./studio-portability-controls.js";
 import { describeImage } from "./image-crop.js";
 import { IMAGE_ACCEPT } from "./assets.js";
 import { dataStudios, dataSettings, filledExample } from "./studio-data-controls.js";
@@ -187,6 +189,7 @@ export const contentStudios = Object.freeze({
   ...iconStudios,
   ...mediaStudios,
   ...intentStudios,
+  ...portabilityStudios,
   ...dataStudios,
   ...drawingStudios,
   layout: {
@@ -292,7 +295,7 @@ export function inspectObject(deck, index, target, catalogs) {
   const { resolved } = resolveSlideContext(deck, index, { catalogs });
   return {
     "Object": !target.family && target.path.endsWith(".layout") ? studioLayoutRecord(deck, target.value, catalogs) : target.value,
-    "Settings": { design: deck.design, slide: deck.slides[index].design, layout: deck.slides[index].layout, ...dataSettings(deck, target), ...mediaSettings(deck, target), ...intentSettings(deck, index, target, catalogs) },
+    "Settings": { design: deck.design, slide: deck.slides[index].design, layout: deck.slides[index].layout, ...dataSettings(deck, target), ...mediaSettings(deck, target), ...intentSettings(deck, index, target, catalogs), ...portabilitySettings(deck, target, catalogs) },
     "Resolved design": resolved,
     "Catalog records": embed(deck, { catalogs }).document.catalogs ?? {},
     "Complete deck": deck,
@@ -323,6 +326,9 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
   bar.className = "opf-object-bar";
   const controls = add(bar, "span");
   const status = add(bar, "output");
+  const report = adapter.kind === "export" ? add(root, "div") : null;
+  let sequence = 0;
+  let compared;
   const frame = add(root, "div");
   frame.className = "opf-object-editor";
   const inspector = add(root, "details");
@@ -358,6 +364,7 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
         if (!editor.commit() || editor.readSource().draft) throw new Error("Fix the source errors first.");
         const { deck, target } = current();
         if (!validate(deck, { catalogs: options.catalogs }).valid) throw new Error("Fix the source errors first.");
+        if (adapter.kind === "export") exportPreferences(deck);
         status.textContent = (await action({ deck, target, editor })) ?? "";
       } catch (error) {
         status.textContent = error.message;
@@ -374,12 +381,36 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
     button(tabs, tab, () => { active = tab; inspect(); });
   }
   inspector.ontoggle = inspect;
+  async function compare(file) {
+    const source = editor.readSource().text;
+    const request = ++sequence;
+    report.replaceChildren();
+    status.textContent = file ? "Reading the local file…" : "Exporting and reading back…";
+    const result = await readBack(editor.getDocument(), file, options, () => {});
+    if (stopped || sequence !== request) return;
+    if (source !== editor.readSource().text) throw Error("The source changed. Run the comparison again.");
+    compared = source;
+    const details = add(report, "details");
+    const { bytes, slides, changes } = result.details;
+    add(details, "summary", (file ? "Imported file" : "PowerPoint round trip") + " · " + bytes + " bytes · " + slides + " slides · " + changes + " changed fields");
+    if (result.document) button(details, "Open imported copy", run(() => {
+      if (editor.readSource().text !== source) throw Error("The source changed. Run the comparison again.");
+      options.beforeImport?.();
+      if (!editor.setDocument(result.document, { rebase: false })) throw Error("Cannot open the imported presentation.");
+      editor.setSlide(0);
+      report.replaceChildren();
+      return "Opened the imported copy with your export settings. Undo restores the original.";
+    }));
+    add(details, "pre", JSON.stringify(result.details, null, 2));
+    details.open = true;
+  }
   function refresh() {
     if (stopped) return;
     picker?.destroy();
     picker = undefined;
     const { targets, target } = current();
     controls.replaceChildren();
+    if (report && compared !== editor.readSource().text) report.replaceChildren();
     status.textContent = "";
     inspect();
     if (editor.sourceState?.status.kind !== "valid") {
@@ -425,6 +456,10 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
       selected = await addPictureAsset(editor, file);
       refresh();
     });
+    if (adapter.kind === "catalog") button(controls, "Embed dependencies", run(() => embedDependencies(editor)));
+    if (adapter.kind === "export" && !target) button(controls, "Add export settings", run(({ deck }) => {
+      editor.session.applyPatch([{ op: "add", path: "/extensions", value: { ...deck.extensions, [exportKey]: { reader: "powerpoint" } } }]);
+    }));
     if (!target) {
       status.textContent = "No " + adapter.kind + " on this slide.";
       return;
@@ -445,11 +480,11 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
       });
       return index;
     }
-    function upload(label, change) {
+    function upload(label, change, accept = IMAGE_ACCEPT) {
       const input = add(controls, "input");
       input.type = "file";
       input.hidden = true;
-      input.accept = IMAGE_ACCEPT;
+      input.accept = accept;
       input.setAttribute("aria-label", label);
       input.onchange = run(async () => {
         const file = input.files[0];
@@ -459,6 +494,37 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
       button(controls, label, () => input.click());
     }
     adapter.controls?.(target, editor, select, fields, choosePart, upload);
+    if (adapter.kind === "catalog") {
+      const settings = portabilitySettings(editor.getDocument(), target, options.catalogs);
+      add(controls, "small", settings.group + " · " + settings.kind + " · " + settings.id + " · " +
+        settings.uses.length + " uses · " + settings.missing.length + " unresolved");
+      button(controls, "Use record", run(() => useRecord(editor, target)));
+      if (target.group !== "custom") button(controls, "Make local", run(() => {
+        selected = makeLocal(editor, target);
+        refresh();
+      }));
+      if (settings.updates.length) button(controls, "Review update", run(() => {
+        active = "Settings";
+        inspector.open = true;
+        inspect();
+        if (!controls.querySelector("[data-apply-record]")) {
+          const apply = button(controls, "Apply gallery update", run(() => { updateRecord(editor, target); }));
+          apply.dataset.applyRecord = "";
+        }
+        inspector.scrollIntoView({ block: "nearest" });
+        return "Compare the embedded and current records in Settings before applying the update.";
+      }));
+    }
+    if (adapter.kind === "export") {
+      const { pptx, problem } = portabilitySettings(editor.getDocument(), target, options.catalogs);
+      if (problem) { status.textContent = problem; return; }
+      add(controls, "small", "OPF preview · PPTX uses " + pptx.typefaces + " typefaces and " + pptx.slideNumberFields + " page numbers in phrases." +
+        (pptx.provenance === "full" ? " Full round-trip data includes authoring metadata." : " Reduced round-trip data can lose authoring details."));
+      if (options.readPptx && options.export?.exportPptx) {
+        button(controls, "Compare round trip", run(() => compare()));
+        upload("Import PowerPoint", compare, ".pptx");
+      }
+    }
     if (Object.hasOwn(intentStudios, adapter.kind)) {
       add(controls, "small", intentSummary(editor.getDocument(), editor.slideIndex, target, options.catalogs));
     }
@@ -491,7 +557,7 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
     }));
     for (const scope of new Set([adapter.kind, "deck"])) button(controls, "Copy " + scope, run(async (snapshot) => {
       const value = scope === "deck" ? (Object.hasOwn(iconStudios, adapter.kind) ? await portableIcons(snapshot.deck, options.catalogs)
-        : Object.hasOwn(intentStudios, adapter.kind) ? embed(snapshot.deck, { catalogs: options.catalogs }).document : snapshot.deck) : layouts
+        : Object.hasOwn(intentStudios, adapter.kind) || Object.hasOwn(portabilityStudios, adapter.kind) ? embed(snapshot.deck, { catalogs: options.catalogs }).document : snapshot.deck) : layouts
         ? studioLayoutRecord(snapshot.deck, snapshot.target.value, options.catalogs) : snapshot.target.value;
       await dom.defaultView.navigator.clipboard.writeText(JSON.stringify(value, null, 2));
       return "Copied " + scope;
@@ -506,5 +572,5 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
     if (match && match.path !== selected) { selected = match.path; refresh(); }
   });
   editor.ready.then(refresh).catch((error) => { if (!stopped) status.textContent = error.message; });
-  return { editor, destroy() { stopped = true; picker?.destroy(); editor.destroy(); bar.remove(); frame.remove(); inspector.remove(); } };
+  return { editor, destroy() { stopped = true; picker?.destroy(); editor.destroy(); bar.remove(); report?.remove(); frame.remove(); inspector.remove(); } };
 }

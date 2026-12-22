@@ -6,12 +6,14 @@
 | ST-02 Pilot | Verified locally on the candidate | Browse 0.38.0 by topic or search, compare authentic captures, copy complete source, deep-link to a chart, edit either pane, inspect, validate and export |
 | ST-03 Archives | Generator and replay tests in place | Post-publish generator produces immutable, replayable tours. Report missing feature mappings, validate version and capture provenance, exercise rerun and repair paths |
 | ST-04 Account pilot | Local tests, hosted verification pending | Save a private chart, reopen a pinned version, publish, discover, fork and revoke. Prove separation with two users and anonymous reads |
-| ST-05 Reuse | 29 kinds verified locally through the data batch, including public pins, API and MCP discovery | Typed API and MCP reads, portable snapshots and lock files. Verify pinning, missing items, conflicts and offline use |
-| ST-06 Visual families | 45 shared adapters including intent | Keep the standalone layout editor available. Add the remaining families with real samples and shared contract tests |
-| ST-07 Remaining inventory | Timeline, quote and code verified locally. Text, list and background added | Content, media, branding, intent, data authoring and portability adapters. Check keyboard, mobile, localization, font fidelity, accessibility and worker budgets |
+| ST-05 Reuse | Local pins through intent. Hosted checks and general binding support pending | Typed API and MCP reads, portable snapshots and lock files. Verify pinning, missing items, conflicts and offline use |
+| ST-06 Visual families | 47 shared adapters including Catalog and Export | Keep the standalone layout editor available. Add the remaining families with real samples and shared contract tests |
+| ST-07 Remaining inventory | All families represented. Accessibility, localization and rollout checks continue | Content, media, branding, intent, data authoring and portability adapters. Check keyboard, mobile, localization, font fidelity, accessibility and worker budgets |
 | ST-08 Rollout | Planned | Verified previews, historical replay, cross-site navigation, moderation and rollback drills before production |
 
 ## Progress
+
+2026-12-21 — Catalog Studio inspects eight record kinds, keeps icon sets in their own Studio, traces consumers in the correct namespace and moves a selected record to custom. Export Studio stores options in `extensions["org.openpresentation.export"]`. Only Studio hosts interpret this extension. The comparison reads real PPTX bytes with the OPF importer, lists changed JSON paths and warnings and lets the author open a copy. This checks the engines. Native application testing remains a separate track.
 
 2026-12-21 — Seven intent adapters. Narrative shows coverage by slide and edits a beat in a deck-local plan. Audience, Purpose and Tone show resolved planning guidance alongside the actual slide. Language supports deck tags and slide overrides. Social Platform distinguishes speaker metadata from organization footer links. Reference edits individual rich runs and can append a list of cited sources.
 

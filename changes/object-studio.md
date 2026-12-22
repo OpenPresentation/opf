@@ -3,6 +3,8 @@ type: added
 packages: [editor]
 ---
 
+Catalog Studio traces references, embeds dependencies and edits local copies. Export Studio stores an editable PowerPoint profile in the deck's extensions. Hosts with a PowerPoint reader can compare a file with its source and open the imported copy.
+
 Narrative, Audience, Purpose and Tone Studios show the planning guidance behind a presentation. Edit individual beats and assignments without changing gallery records. Language, Social Platform and Reference Studios preview localized numbers, profiles and source citations.
 
 Image, Video, Embed and Asset Studios edit media, captions, framing and shared files. Add a picture and its first slide in one undoable step. Video and embed previews show what PowerPoint exports.
