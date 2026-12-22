@@ -468,9 +468,10 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
     select("Example", ["Choose…", ...examples.map((e) => e.label)], "Choose…", (label) => {
       const sample = examples.find((e) => e.label === label);
       if (sample) {
+        options.beforeImport?.();
         selected = "";
         part = undefined;
-        editor.setDocument(sample.document, { rebase: false });
+        if (!editor.setDocument(sample.document, { rebase: false })) throw Error("Cannot open the selected example.");
         editor.setSlide(0);
       }
     });

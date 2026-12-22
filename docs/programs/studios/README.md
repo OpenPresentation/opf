@@ -27,6 +27,12 @@ The supplied pilot has 167 examples in 15 topics and 127 change notes from commi
 4. Latest is an explicit lookup that produces a pin. Refresh shows a diff and commits new pins together. Offline opens use the embedded snapshot and flagged stale provenance. Missing, revoked or deleted items leave existing snapshots intact. Fresh resolution fails closed with a uniform unavailable response, never a replacement object. Deletion tombstones IDs. Explain before publishing that revocation cannot retract exports or forks.
 5. Authorize via server identity and tenant membership on every private operation. Public discovery, previews, sharing and forks only expose opted-in revisions. Strip private notes, credentials, external data connections and unrelated slides before publishing, require a preview and validate dependencies and licenses. Store private assets behind equivalent checks. Rate limit resolution and publishing, paginate discovery, support reporting and takedown. Test cross-tenant denial, stale updates, unpublish, offline reopen and exact replay.
 
+### Tracking an object through reordering
+
+The stored pointer addresses a specific revision. Only an explicit comparison reads newer private data. Both Deck Studio and MCP verify the old and proposed revisions against authenticated history. They use the OPF engine’s `toIdPointer` on the older document and `resolveIdPointer` on the newer one. This applies to the object path and to the `from` selection inside a portable example. The proposed lock records numeric pointers at the new pin. The receiving deck’s destination stays fixed.
+
+For example, if the slide named by ID `weekly-orders` moves from first to second, the proposal changes `@1#/slides/0/chart` to `@2#/slides/1/chart`. If the pin selects the whole deck, its `from` pointer changes instead. An ID must remain unique in its original array. Moving an identified block to another parent or removing it stops the comparison. An index without an ID still selects by position. Inspect those positions in the preview and keep IDs stable across edits.
+
 ### Direct references in private OPF source
 
 Deck Studio accepts an ordinary OPF document with an optional top-level `extensions["org.openpresentation.library"]` object. The object contains `format` set to `opf-studio-source/1` and a `bindings` map. For example, attach this extension to a deck whose first slide already contains a chart.
@@ -44,6 +50,8 @@ Deck Studio accepts an ordinary OPF document with an optional top-level `extensi
 ```
 
 The illustrative pin identifies a chart in a saved revision. The `from` pointer selects the chart in the portable example returned by the library. The destination replaces the existing chart in the receiving deck. Downloading a private source freezes both content digests and converts array appends to their resulting positions. Recheck positions after rearranging slides.
+
+Deck Studio can also build these bindings visually. Choose a saved revision or a public example, inspect its objects, choose a destination and review the combined deck before applying it. A source block carries its formatting. A chart directly on a slide can go into a new block by itself. For that operation, use `"from": "/slides/0/chart"` and `"asBlock": true` at destination `/slides/0/blocks/-` in the binding map. The same map works with the authenticated MCP tool `bind_studio_objects`. Inspection and review each check access to the pinned revision. Offline review uses only the ZIPs the user supplies.
 
 A normal OPF reader displays the embedded snapshot. Opening the source in Deck Studio shows the pins locally. Resolving them requires an explicit action in the panel or `useSourceBindings: true` on `bind_studio_objects`. The account checks apply on every fresh read. The embedded copy remains available without those reads. Only the private source and lock should contain the IDs. Keep both private because ordinary tools can preserve extensions. Use the separate materialized deck for sharing after reviewing its content.
 

@@ -27,5 +27,6 @@ export declare function mountObjectStudio(root: HTMLElement, adapter: ObjectStud
   examples: { label: string; document: unknown }[];
   actions?: StudioAction[];
   readPptx?(bytes:Uint8Array, diagnostic:(issue:{message:string})=>void):Promise<unknown>;
+  /** Before opening an example or imported presentation. Clear any save destination, or throw to cancel. */
   beforeImport?():void;
 }): { editor: OpfEditor; destroy(): void };

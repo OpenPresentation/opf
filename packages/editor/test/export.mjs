@@ -4,8 +4,26 @@
 import assert from 'node:assert/strict';
 import { gallery as defaultCatalog } from '@openpresentation/gallery';
 import { loadFonts } from '@openpresentation/opf-render/fonts-node';
-import { EXPORT_FORMATS, convert, embeddableFonts, exportFileName, slidesToConvert } from '../src/export.js';
+import { EXPORT_FORMATS, convert, embeddableFonts, exportFileName, rasterizePptxSvg, slidesToConvert } from '../src/export.js';
 import { crc32, createZip } from '../src/zip.js';
+
+// Match the fallback resolution requested by PowerPoint, including PNG
+// buffers backed by a larger allocation and very small source icons.
+for (const [width, scales] of [[64, [1]], [300, [1, 3]], [4096, [1, 8]]]) {
+  const calls = [];
+  const converters = { async toPng(svg, { scale = 1, background }) {
+    assert.equal(svg, '<svg/>');
+    assert.equal(background, 'transparent');
+    calls.push(scale);
+    const bytes = new Uint8Array(32).subarray(8);
+    new DataView(bytes.buffer, bytes.byteOffset).setUint32(16, 100 * scale);
+    return bytes;
+  } };
+  const png = await rasterizePptxSvg('<svg/>', { width }, { converters });
+  assert.deepEqual(calls, scales);
+  assert.equal(new DataView(png.buffer, png.byteOffset).getUint32(16), 100 * scales.at(-1));
+}
+await assert.rejects(rasterizePptxSvg('<svg/>', { width: 10 }, { converters: { toPng: async () => new Uint8Array() } }), /PNG dimensions/);
 
 // RR-17: jszip is a test dependency of its own (opf-pptx 0.13 no longer installs it).
 import JSZip from 'jszip';

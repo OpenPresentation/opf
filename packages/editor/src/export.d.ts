@@ -10,6 +10,13 @@ export declare const EXPORT_FORMATS: Readonly<Record<ExportFormat, { extension: 
 /** Largest PNG scale offered (4: a 1280 x 720 slide is 5120 x 2880 pixels). */
 export declare const MAX_PNG_SCALE: 4;
 
+/** Browser callback for opf-pptx's svgRasterizer. Draws a transparent PNG fallback for a sanitized SVG. */
+export declare function rasterizePptxSvg(
+  svg: string,
+  size: { width: number },
+  options?: { converters?: { toPng(svg: string, options?: { background?: string; scale?: number }): Promise<Uint8Array> } },
+): Promise<Uint8Array>;
+
 /**
  * The file name: the deck's `filename` (a trailing .pptx, .pdf, .png or .svg dropped), else the slugified `name`, else "presentation",
  * then `suffix` and `.extension`.

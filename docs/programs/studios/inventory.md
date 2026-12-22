@@ -1,6 +1,6 @@
 # Studio inventory
 
-Audit basis is the 17 schema files, all properties of the presentation, Slide, ContentPayload and Design, and 12 gallery directories at 61ab44bb7. Each name below is a route. Nested settings share their parent's editor and a deep link. A separate Studio earns a route when the result can be reused independently or needs a distinctive preview.
+The OPF 0.38.0 audit covers 17 schema files, 188 named definitions, 142 properties across four main objects and 12 gallery directories. Each of the 47 routes below serves a reusable object or a distinct preview. Nested settings share their parent’s editor.
 
 | Family | Studios | Scope |
 | --- | --- | --- |
@@ -18,3 +18,186 @@ Audit basis is the 17 schema files, all properties of the presentation, Slide, C
 | Portability | catalog-studio, export-studio | Catalog namespaces, custom records, missing dependencies, reader options, font embedding, import and round-trip comparison |
 
 Catalog mapping is one to one by singular name except chart-types (chart-studio) and languages (language-studio uses a BCP-47 tag in the deck). Layout-preview-index belongs to layout-studio. Catalog-index and catalog-manifest belong to catalog-studio. Finding is the shared problems inspector. Extensions, IDs, dimensions, accessibility, filename, scalar types, enum values, tagged unions, ordering and validation constraints belong to their consumers. No standalone editor for an index, a diagnostic or a scalar. Re-audit new schema properties and catalog kinds during each bump.
+
+## Schema ownership
+
+Use these tables to find the primary editor for a field. A setting can affect several Studios. For instance, a shape owns its alternative text, Stroke Studio covers a border shared with images, and the chart legend uses typography settings. The assignment identifies where to teach a setting. It does not promise a dedicated visual control or identical output across engines.
+
+Export Studio handles the exporter and reader options outside the presentation schema. The shared inspector handles findings. Template Studio owns the root template field. Nested definitions follow their consuming editor, including scalar types. The schema file table omits the common `.schema.json` suffix.
+
+The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compares the route list with the shared editor registry and checks every row against the workspace schema and gallery. When a new field appears, assign it here and review its editing, rendering and export behavior.
+
+### Presentation
+
+| Studio | Property |
+| --- | --- |
+| asset-studio | `assets` |
+| audience-studio | `audience` |
+| catalog-studio | `catalogs` |
+| data-source-studio | `datasources` |
+| dataset-studio | `datasets` |
+| deck-studio | `$schema`, `id`, `name`, `description`, `filename`, `organization`, `speaker`, `author`, `takeaway`, `duration`, `tags`, `design`, `slides`, `extensions` |
+| icon-set-studio | `icons` |
+| language-studio | `language` |
+| narrative-studio | `narrative` |
+| purpose-studio | `purpose` |
+| reference-studio | `references` |
+| template-studio | `template` |
+| tone-studio | `tone` |
+| variable-studio | `variables` |
+
+### Slide
+
+| Studio | Property |
+| --- | --- |
+| chart-studio | `chart` |
+| code-studio | `code` |
+| composition-studio | `composition` |
+| diagram-studio | `diagram` |
+| embed-studio | `embed` |
+| group-studio | `blocks` |
+| icon-studio | `icon` |
+| image-studio | `image` |
+| language-studio | `language` |
+| layout-studio | `layout` |
+| list-studio | `items`, `bullets`, `numbering` |
+| metric-studio | `metric` |
+| narrative-studio | `beat` |
+| quote-studio | `quote` |
+| shape-studio | `shapes` |
+| slide-studio | `id`, `type`, `notes`, `section`, `hidden`, `extensions` |
+| table-studio | `table` |
+| text-studio | `text` |
+| theme-studio | `design` |
+| timeline-studio | `timeline` |
+| typography-studio | `title`, `subtitle`, `tag`, `caption` |
+| video-studio | `video` |
+
+### Design
+
+| Studio | Property |
+| --- | --- |
+| background-studio | `background` |
+| color-scheme-studio | `colorScheme` |
+| deck-studio | `dimensions` |
+| font-scheme-studio | `fontScheme` |
+| furniture-studio | `header`, `footer` |
+| icon-studio | `icon` |
+| image-studio | `image` |
+| layout-studio | `mirror` |
+| list-studio | `list` |
+| logo-studio | `logo` |
+| surface-studio | `surface`, `card` |
+| theme-studio | `theme`, `variant` |
+| typography-studio | `title`, `titleSlide`, `subtitle`, `align`, `tag` |
+| watermark-studio | `watermark` |
+
+### ContentPayload
+
+| Studio | Property |
+| --- | --- |
+| chart-studio | `chart` |
+| code-studio | `code` |
+| composition-studio | `region`, `size`, `align`, `anchor`, `composition`, `rule` |
+| diagram-studio | `diagram` |
+| effect-studio | `shadow`, `innerShadow`, `glow`, `softEdge`, `reflection`, `blur`, `opacity` |
+| embed-studio | `embed` |
+| fill-studio | `fill` |
+| group-studio | `id`, `extensions`, `type`, `blocks` |
+| icon-studio | `icon` |
+| image-studio | `image`, `fit`, `focus`, `aspectRatio`, `recolor`, `overlay`, `placement`, `portrait` |
+| list-studio | `items`, `bullets`, `numbering`, `columns` |
+| metric-studio | `metric` |
+| quote-studio | `quote` |
+| shape-studio | `shape`, `path`, `style`, `rotate`, `flip`, `adjust`, `verticalAlign`, `padding`, `textDirection`, `alt`, `decorative`, `hidden`, `link` |
+| stroke-studio | `stroke` |
+| surface-studio | `surface` |
+| table-studio | `table` |
+| text-studio | `text` |
+| timeline-studio | `timeline` |
+| typography-studio | `caption`, `fontWeight`, `letterSpacing`, `caps`, `lineHeight`, `paragraphSpacing` |
+| video-studio | `video` |
+
+### $defs
+
+| Studio | Definition |
+| --- | --- |
+| asset-studio | `Assets`, `Asset` |
+| audience-studio | `Audience` |
+| background-studio | `BackgroundShortcut`, `Background`, `SolidBackground`, `GradientBackground`, `ImageBackground`, `PatternBackground` |
+| catalog-studio | `Catalogs`, `CatalogGroup`, `CatalogSource`, `CatalogRecords`, `CatalogReference` |
+| chart-studio | `ReferenceLineStroke`, `ChartReferenceLine`, `ChartBand`, `Chart`, `ChartErrorBars`, `ChartErrorAmount`, `ChartAxisTitles`, `ChartHighlight`, `ChartDataLabels`, `ChartData`, `ChartMapping`, `ChartDataCell` |
+| code-studio | `Code` |
+| color-scheme-studio | `ColorScheme`, `NamedColorValue`, `SlotOrRoleName`, `NamedColorName`, `HexColor`, `ColorRef`, `ColorTransform`, `SchemeColorName` |
+| composition-studio | `Padding`, `BlockSize`, `BlockRule`, `CompositionPadding`, `Composition`, `Anchor`, `BlockDistribute`, `BlockTracks` |
+| connector-studio | `Connector`, `ConnectorEnd` |
+| data-source-studio | `DataSourceId`, `DataSource`, `DataSources`, `DataSourceChoice`, `DataQuery`, `DataRetrieved`, `DataVersion`, `DataSha256`, `DataGenerator` |
+| dataset-studio | `DataColumn`, `DatasetColumn`, `DatasetId`, `DatasetFields`, `Datasets`, `Dataset`, `DatasetRef`, `DataCondition`, `DataFilter`, `DataLink` |
+| deck-studio | `Organization`, `Speaker`, `DimensionPreset`, `Dimensions`, `FiniteNumber` |
+| diagram-studio | `Diagram`, `DiagramHighlight` |
+| effect-studio | `Shadow`, `InnerShadow`, `Glow`, `Reflection` |
+| embed-studio | `EmbedUrl`, `EmbedPayload` |
+| fill-studio | `Gradient`, `Pattern`, `ShapeFill` |
+| font-scheme-studio | `FontScheme` |
+| furniture-studio | `HeaderFooter`, `HeaderFooterItem`, `HeaderFooterStyle` |
+| group-studio | `ContentPayload` |
+| icon-studio | `IconLookBlockOption`, `IconReference`, `IconStyle`, `Icon`, `NamedIcon`, `DesignIcon`, `ShapeIcon`, `MarkReference`, `MarkIcon`, `Chip`, `ChipStyle` |
+| icon-set-studio | `Icons` |
+| image-studio | `ImagePayload`, `ImageCallout`, `ImageSource`, `ImageFocus`, `Overlay`, `ImagePlacement`, `ImageRecolor`, `ImageBlockOption`, `DesignImage` |
+| language-studio | `Language`, `LanguageTag` |
+| list-studio | `ListItem`, `BulletItem`, `NumberingStyle`, `Numbering`, `NumberingSpec`, `ListBullet`, `DesignList`, `ListBulletStyle` |
+| logo-studio | `OrganizationLogo`, `LogoSource` |
+| metric-studio | `Metric`, `MetricGauge`, `MetricData`, `MetricDelta` |
+| purpose-studio | `Purpose` |
+| quote-studio | `Quote` |
+| reference-studio | `Reference` |
+| shape-studio | `ShapePreset`, `ShapePath`, `ShapeAdjust`, `OverlayShape`, `OverlayAnchor`, `ImageOrShapeBlockOption`, `ShapeBlockOption` |
+| slide-studio | `Slide` |
+| social-platform-studio | `Socials` |
+| stroke-studio | `Stroke`, `Arrowhead`, `Line` |
+| surface-studio | `Surface`, `SurfaceStyle`, `CardStyle`, `SurfaceRadius`, `SurfaceRadiusRule`, `SurfaceShadow` |
+| table-studio | `Table`, `TableColorScale`, `TableRow`, `TableCell`, `TableCellValue`, `StyledTableCell`, `TableCellStyle`, `TableCellBorder` |
+| text-studio | `TextBlockOption`, `TextRun` |
+| theme-studio | `Design`, `SlideDesign`, `ColorVariantSlot`, `ColorVariant`, `ThemeBackgroundSlot`, `ThemeBackground` |
+| timeline-studio | `Timeline`, `TimelineEvent` |
+| tone-studio | `Tone` |
+| typography-studio | `TextSpacingOption`, `TextAlignBlockOption`, `FontWeight`, `LetterSpacing`, `TextCaps`, `LineHeight`, `ParagraphSpacing`, `TitleStyle`, `TitleSlideTitleStyle`, `TitlePosition`, `TitleSlideStyle`, `SubtitleStyle`, `TitleRule`, `TagStyle`, `Caption` |
+| variable-studio | `Variables`, `Variable`, `ColorVariable`, `TextVariable`, `NumberVariable`, `NumberFormat`, `DateVariable`, `ImageVariable`, `UrlVariable`, `ListVariable` |
+| watermark-studio | `Watermark` |
+
+### Schema files
+
+| Studio | File stem |
+| --- | --- |
+| audience-studio | `audience` |
+| catalog-studio | `catalog-index`, `catalog-manifest` |
+| chart-studio | `chart-type` |
+| color-scheme-studio | `color-scheme` |
+| deck-studio | `opf` |
+| font-scheme-studio | `font-scheme` |
+| icon-set-studio | `icon-set` |
+| language-studio | `language` |
+| layout-studio | `layout`, `layout-preview-index` |
+| narrative-studio | `narrative` |
+| purpose-studio | `purpose` |
+| shared | `finding` |
+| social-platform-studio | `social-platform` |
+| theme-studio | `theme` |
+| tone-studio | `tone` |
+
+### Gallery directories
+
+| Studio | Directory |
+| --- | --- |
+| audience-studio | `audiences` |
+| chart-studio | `chart-types` |
+| color-scheme-studio | `color-schemes` |
+| font-scheme-studio | `font-schemes` |
+| icon-set-studio | `icon-sets` |
+| language-studio | `languages` |
+| layout-studio | `layouts` |
+| narrative-studio | `narratives` |
+| purpose-studio | `purposes` |
+| social-platform-studio | `social-platforms` |
+| theme-studio | `themes` |
+| tone-studio | `tones` |

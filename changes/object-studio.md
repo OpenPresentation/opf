@@ -1,11 +1,16 @@
 ---
 type: added
 packages: [editor]
+tour: [technical/relationship-charts#1, technical/diagram-families#1, technical/table-and-code#1, technical/shapes#1]
 ---
 
 Search Studios by family, name or task. The shared browser finder uses the host's existing navigation links and supports keyboard navigation.
 
 Studio controls keep keyboard focus after edits. The source inspector identifies the selected view and supports keyboard scrolling of its JSON.
+
+Choosing a Studio example calls the host's `beforeImport` hook so account integrations can start an independent draft or prevent a switch during a save.
+
+Browser hosts can pass `rasterizePptxSvg` from the editor’s `/export` entry to the PowerPoint exporter. SVG logos and watermarks get a transparent PNG fallback for readers that need one.
 
 Catalog Studio traces references, embeds dependencies and edits local copies. Export Studio stores an editable PowerPoint profile in the deck's extensions. Hosts with a PowerPoint reader can compare a file with its source and open the imported copy.
 
