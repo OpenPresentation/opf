@@ -413,6 +413,8 @@ function resolveDesign(presentation, slide, slideContext) {
     theme,
     colorScheme,
     fontScheme,
+    // A `type` written beside the overriding families describes them; one that only the scheme's record gives does not (schemeType).
+    fontTypeAuthored: [slideDesign, deckDesign, theme].some(level => typeof level.fontScheme?.type === "string"),
     dimensions,
     variables,
     background: backgroundDefinition,
@@ -1076,7 +1078,7 @@ function renderSteps(bound, options, layer = 'back', framed) {
   const steps = bound.geometry.steps;
   if (!steps?.length) return '';
   const onFrames = layer === 'back' ? stepFrames(bound) : undefined;
-  const primary = bound.design.colors.primary, numeral = readableSchemeColor(primary, bound.design.roles).hex, family = fontStack(bound.design.fonts.body, bound.design.fontScheme.type);
+  const primary = bound.design.colors.primary, numeral = readableSchemeColor(primary, bound.design.roles).hex, family = fontStack(bound.design.fonts.body, schemeType(bound, bound.design.fonts.body));
   return steps.flatMap((step, sequence) => {
     if (layer === 'framed' && sequence !== framed) return [];
     const parts = [];
@@ -1424,7 +1426,7 @@ function listEntriesSvg(item, fit, bound, options) {
     else if(bullet){const box=entry.bulletBox??{x:entry.marker.x,y:entry.marker.y-entry.marker.fontSize*.65,width:entry.marker.fontSize*.65,height:entry.marker.fontSize*.65};children.push(tag('image',{x:stableNumber(box.x),y:stableNumber(box.y),width:stableNumber(box.width),height:stableNumber(box.height),href:bullet,preserveAspectRatio:'xMidYMid meet','aria-hidden':'true',...(options.trace?{'data-opf-generated':'true'}:{})}));}
     // DD-29 (opf#1636): a bullet character its face lacks is drawn in the face the engines pick for it (scriptFonts.bulletFace), the one the
     // PPTX writes as a:buFont, never in a face the rasterizer or browser would pick itself.
-    else children.push(tag('text',{x:stableNumber(entry.marker.x),y:stableNumber(textMarkerBaseline(entry,bound,arranged,options)),'font-family':fontStack((entry.marker.number?undefined:bound.scriptFonts?.bulletFace?.(entry.marker.text,entry.marker.style)?.drawn)??entry.marker.style.fontFamily,bound.design.fontScheme.type),'font-size':stableNumber(entry.marker.fontSize),...numberMarkerStyle(entry.marker),fill:entry.marker.paint?.hex??bound.design.colors.text,'aria-hidden':'true',...markerDirection(entry)},escapeText(entry.marker.text)));
+    else children.push(tag('text',{x:stableNumber(entry.marker.x),y:stableNumber(textMarkerBaseline(entry,bound,arranged,options)),'font-family':fontStack((entry.marker.number?undefined:bound.scriptFonts?.bulletFace?.(entry.marker.text,entry.marker.style)?.drawn)??entry.marker.style.fontFamily,schemeType(bound,entry.marker.style)),'font-size':stableNumber(entry.marker.fontSize),...numberMarkerStyle(entry.marker),fill:entry.marker.paint?.hex??bound.design.colors.text,'aria-hidden':'true',...markerDirection(entry)},escapeText(entry.marker.text)));
     // LH-133: a glossary's term (entry.accent) draws in the tag's color on its backdrop, as the export writes it.
     // SH-09: an entry of a pyramid or matrix (geometry.arrangements) is centered on its node, as the export writes it.
     const config={path:entry.textPath,align:arranged?'center':'left',fill:entry.accent?eyebrowFill(bound.design,item):bound.design.colors.text,rich:Array.isArray(entry.value),options};
@@ -1821,7 +1823,7 @@ function renderEmbed(item, box, bound, options) {
     children.push(tag("path", { ...HIDDEN, d: `M ${card.icon.points.map(([x, y]) => `${stableNumber(x)} ${stableNumber(y)}`).join(" L ")} Z`, fill: readableSchemeColor(bound.design.colors.primary, bound.design.roles).hex }));
     for (const [text, fill] of [[card.title, bound.design.colors.text], [card.site, bound.design.colors.mutedText]]) {
       if (!text) continue;
-      const family = fontStack(text.style.fontFamily, bound.design.fontScheme.type);
+      const family = fontStack(text.style.fontFamily, schemeType(bound, text.style));
       children.push(tag("g", { "data-opf-embed-text": text === card.title ? "title" : "site" }, text.lines.map((line, index) => tag("text", {
         x: stableNumber(text.box.x + text.box.width / 2), y: stableNumber(text.box.y + text.fontSize + index * text.lineHeight), "text-anchor": "middle", "font-family": family, "font-size": stableNumber(text.fontSize),
         "font-weight": text.style.fontWeight === 400 ? undefined : text.style.fontWeight, fill
@@ -1931,17 +1933,17 @@ function renderMetric(item, box, bound, options) {
       // counts the spacing after the last character toward a middle or end anchor and resvg does not.
       const exactStart=part.style.letterSpacing<0&&!!options.textMeasurement?.measure&&!partRtl(line.start);
       if(factor&&!exactStart&&!line.segments.some(segment=>segment.kind==='tab'))return tag('text',{x:stableNumber(origin.x+line.width*factor),y:stableNumber(origin.baseline),'text-anchor':factor===1?'end':'middle',
-        'font-family':fontStack(part.style.fontFamily,bound.design.fontScheme.type),'font-size':stableNumber(part.fit.fontSize),
+        'font-family':fontStack(part.style.fontFamily,schemeType(bound,part.style)),'font-size':stableNumber(part.fit.fontSize),
         'font-weight':part.style.fontWeight,'font-style':part.style.italic?'italic':undefined,'letter-spacing':part.style.letterSpacing?stableNumber(part.style.letterSpacing*part.fit.fontSize):undefined,
         'xml:space':'preserve',style:'white-space:pre','text-rendering':'geometricPrecision',fill:partFill(part),
         ...traceAttrs(options,part.path),...(options.trace?{'data-opf-metric-role':part.role,'data-opf-text-start':line.start,
           'data-opf-text-end':line.end,'data-opf-text-next-start':line.nextStart,'data-opf-line-boundary':line.boundary}:{}),
       },line.segments.map(segment=>segmentSpan({
         ...(options.trace?{'data-opf-segment':segment.kind,'data-opf-text-start':segment.start,'data-opf-text-end':segment.end}:{}),
-      },segment,styledText(part.text.slice(segment.start,segment.end),part.style),part.style,bound,bound.design.fontScheme.type,{rtl:partRtl(line.start),fontSize:part.fit.fontSize})).join(''));
+      },segment,styledText(part.text.slice(segment.start,segment.end),part.style),part.style,bound,schemeType(bound,part.style),{rtl:partRtl(line.start),fontSize:part.fit.fontSize})).join(''));
       return tag('text',{x:stableNumber(origin.x),y:stableNumber(origin.baseline),'text-anchor':'start',
         ...(exactStart&&factor?{'data-opf-anchor':factor===1?'end':'middle','data-opf-anchor-x':stableNumber(origin.x+line.width*factor)}:{}),
-        'font-family':fontStack(part.style.fontFamily,bound.design.fontScheme.type),'font-size':stableNumber(part.fit.fontSize),
+        'font-family':fontStack(part.style.fontFamily,schemeType(bound,part.style)),'font-size':stableNumber(part.fit.fontSize),
         'font-weight':part.style.fontWeight,'font-style':part.style.italic?'italic':undefined,'letter-spacing':part.style.letterSpacing?stableNumber(part.style.letterSpacing*part.fit.fontSize):undefined,
         'xml:space':'preserve',style:'white-space:pre','text-rendering':'geometricPrecision',fill:partFill(part),
         ...traceAttrs(options,part.path),...(options.trace?{'data-opf-metric-role':part.role,'data-opf-text-start':line.start,
@@ -1949,7 +1951,7 @@ function renderMetric(item, box, bound, options) {
       },line.segments.map(segment=>segmentSpan({x:stableNumber(origin.x+segment.x),
         ...(segment.kind==='tab'?{textLength:stableNumber(segment.width),lengthAdjust:'spacingAndGlyphs'}:{}),
         ...(options.trace?{'data-opf-segment':segment.kind,'data-opf-text-start':segment.start,'data-opf-text-end':segment.end}:{}),
-      },segment,styledText(part.text.slice(segment.start,segment.end),part.style),part.style,bound,bound.design.fontScheme.type,{rtl:partRtl(line.start),fontSize:part.fit.fontSize})).join(''));
+      },segment,styledText(part.text.slice(segment.start,segment.end),part.style),part.style,bound,schemeType(bound,part.style),{rtl:partRtl(line.start),fontSize:part.fit.fontSize})).join(''));
     });
     children.push(tag('g',{...traceAttrs(options,part.path),...(options.trace?{'data-opf-metric-role':part.role,
       'data-opf-box-x':part.box.x,'data-opf-box-y':part.box.y,'data-opf-box-width':part.box.width,'data-opf-box-height':part.box.height}:{}),
@@ -1970,7 +1972,7 @@ function renderGauge(item,gauge,bound,backdrop,options) {
   const drawing=metricGaugeDrawing(gauge,gaugeColors(bound,backdrop)),out=[];
   for (const arc of drawing.arcs) out.push(tag('path',{...HIDDEN,d:arc.d,transform:`translate(${stableNumber(arc.frame.x)} ${stableNumber(arc.frame.y)})`,fill:arc.fill,...(options.trace?{'data-opf-metric-role':'mark','data-opf-gauge-part':arc.part}:{})}));
   if (drawing.target) { const t=drawing.target; out.push(tag('line',{...HIDDEN,x1:stableNumber(t.x1),y1:stableNumber(t.y1),x2:stableNumber(t.x2),y2:stableNumber(t.y2),stroke:t.color,'stroke-width':stableNumber(t.width),...(options.trace?{'data-opf-metric-role':'mark','data-opf-gauge-part':t.part}:{})})); }
-  for (const {part,color,end} of drawing.ends) out.push(tag('text',{x:stableNumber(end.x),y:stableNumber(end.baseline),'text-anchor':'middle','font-family':fontStack(gauge.endStyle.fontFamily,bound.design.fontScheme.type),'font-size':stableNumber(end.fontSize),
+  for (const {part,color,end} of drawing.ends) out.push(tag('text',{x:stableNumber(end.x),y:stableNumber(end.baseline),'text-anchor':'middle','font-family':fontStack(gauge.endStyle.fontFamily,schemeType(bound,gauge.endStyle)),'font-size':stableNumber(end.fontSize),
     'font-weight':gauge.endStyle.fontWeight,'xml:space':'preserve',style:'white-space:pre','text-rendering':'geometricPrecision',fill:color,direction:'ltr',...(options.trace?{'data-opf-metric-role':'mark','data-opf-gauge-part':part}:{})},escapeText(end.text)));
   return tag('g',{...traceAttrs(options,`${item.path}.gauge`)},out.join('\n'));
 }
@@ -2344,7 +2346,7 @@ function renderBranding(bound,presentation,width,height,options) {
       const opacity=typeof design.watermark.opacity==='number'&&Number.isFinite(design.watermark.opacity)?Math.min(1,Math.max(0,design.watermark.opacity)):.08;
       const cx=width/2,cy=height/2;
       pieces.push(tag('g',{...HIDDEN,opacity:stableNumber(opacity),transform:`rotate(${stableNumber(mark.rotation)} ${stableNumber(cx)} ${stableNumber(cy)})`,...traceAttrs(options,rootFor('watermark'))},
-        tag('text',{x:stableNumber(cx),y:stableNumber(cy+mark.fontSize*.35),'text-anchor':'middle','font-family':fontStack(mark.style.fontFamily,bound.design.fontScheme.type),'font-size':stableNumber(mark.fontSize),'font-weight':mark.fontWeight,
+        tag('text',{x:stableNumber(cx),y:stableNumber(cy+mark.fontSize*.35),'text-anchor':'middle','font-family':fontStack(mark.style.fontFamily,schemeType(bound,mark.style)),'font-size':stableNumber(mark.fontSize),'font-weight':mark.fontWeight,
           fill:bound.design.colors.text,'xml:space':'preserve','text-rendering':'geometricPrecision'},escapeText(mark.text))));
     }
   } else if(design.watermark&&design.watermark!=='none'){
@@ -2382,6 +2384,17 @@ function logoLabel(presentation,path){
 // drops the whole font-family in a browser (FF-45). Such names are single-quoted (the attribute is double-quoted).
 const cssIdentifierSequence = /^(?:-?(?:[A-Za-z_ -￿]|\\.)(?:[\w -￿-]|\\.)*)(?: (?:-?(?:[A-Za-z_ -￿]|\\.)(?:[\w -￿-]|\\.)*))*$/;
 const cssFamily = name => cssIdentifierSequence.test(name) && !/^(?:inherit|initial|unset|default|serif|sans-serif|monospace|cursive|fantasy|system-ui)$/i.test(name) ? name : `'${name.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`;
+/**
+ * The generic family a font scheme gives `family` (a name, or a text style, whose authored name counts). A record's `type` describes the
+ * record's own `major` and `minor` faces. A deck that names the record and overrides `heading` or `body` (the consolas scheme with Aptos
+ * text) draws another family, which that type says nothing about, so it falls back to sans-serif, unless the deck writes a `type` too.
+ */
+function schemeType(bound, family) {
+  const { type, major, minor, heading, body } = bound.design.fontScheme;
+  const name = typeof family === "string" ? family : family?.sourceFontFamily ?? family?.fontFamily;
+  const own = [major, minor].filter(value => typeof value === "string");
+  return !bound.design.fontTypeAuthored && own.length && !own.includes(name) && (name === heading || name === body) ? "sans-serif" : type;
+}
 function fontStack(family, type) {
   const fallback = type === "serif" ? "serif" : type === "monospace" ? "monospace" : "sans-serif";
   return `${[family].flat().map(cssFamily).join(", ")}, ${fallback}`;
@@ -2739,7 +2752,7 @@ function renderRichLines(value,fit,box,bound,config) {
     const drawnText=styledText(sourceText,fragment.style),drawnWidth=fragment.width-gap-endGap;
     // FA-13: an inline code run falls back to a monospace face, and a run with its own language declares it.
     const runLang=fragment.kind!=='tab'&&fragment.style.lang?(bound.scriptFontsFor?.(fragment.style.lang)?.profile.bcp47??fragment.style.lang):undefined;
-    const scripted=fragment.kind==='tab'?{content:escapeText(fragment.text)}:scriptLine(drawnText,fragment.style,bound,run.code===true?'monospace':bound.design.fontScheme.type,{rtl:rtl&&!asFlow,numbers:rtl&&run.code!==true,
+    const scripted=fragment.kind==='tab'?{content:escapeText(fragment.text)}:scriptLine(drawnText,fragment.style,bound,run.code===true?'monospace':schemeType(bound,fragment.style),{rtl:rtl&&!asFlow,numbers:rtl&&run.code!==true,
       placement:fixedAdvance&&!asFlow?{x:originX+fragmentX+gap,width:drawnWidth,fontSize:fragment.fontSize}:undefined,
       runPlacement:measuredLine&&!fixedAdvance?{x:originX+fragmentX+gap,width:drawnWidth,fontSize:fragment.fontSize}:undefined,fontSize:fragment.fontSize});
     if(scripted.positioned)fixedAdvance=false;
@@ -2749,11 +2762,11 @@ function renderRichLines(value,fit,box,bound,config) {
     // RR-34: a citation/footnote marker is generated text (no source range): it is traced as a marker
     // segment without text offsets, so editors never read it as part of the run, and it is not linked.
     const marker=fragment.kind==='marker';
-    const rendered=tag(asFlow?'tspan':'text',{...(runLang?{lang:runLang,'xml:lang':runLang}:{}),...(config.options.trace?marker?{'data-opf-segment':'marker','data-opf-marker':fragment.text}:{'data-opf-text-start':runOffsets[fragment.runIndex]+fragment.start,'data-opf-text-end':runOffsets[fragment.runIndex]+fragment.end-trail.length-endTrail.length,'data-opf-segment':fragment.kind}:{}),...position,'xml:space':'preserve','text-rendering':asFlow?undefined:'geometricPrecision',textLength:fixedAdvance&&!tracked&&!fragment.style.smallCaps?stableNumber(drawnWidth):undefined,lengthAdjust:fixedAdvance&&!tracked&&!fragment.style.smallCaps?'spacingAndGlyphs':undefined,'font-family':scripted.family??fontStack(fragment.style.fontFamily,run.code===true?'monospace':bound.design.fontScheme.type),'font-size':stableNumber(adjustedFontSize(fragment.fontSize,scripted.sizeAdjust)),'font-weight':fragment.style.fontWeight,'font-style':fragment.style.italic?'italic':asFlow?'normal':undefined,'letter-spacing':fragment.kind!=='tab'&&fragment.style.letterSpacing?stableNumber(fragment.style.letterSpacing*fragment.fontSize):undefined,'text-decoration':marker||blankEnd?undefined:[run.underline||linked?'underline':'',run.strikethrough?'line-through':''].filter(Boolean).join(' ')||undefined,fill:runFill},content);
+    const rendered=tag(asFlow?'tspan':'text',{...(runLang?{lang:runLang,'xml:lang':runLang}:{}),...(config.options.trace?marker?{'data-opf-segment':'marker','data-opf-marker':fragment.text}:{'data-opf-text-start':runOffsets[fragment.runIndex]+fragment.start,'data-opf-text-end':runOffsets[fragment.runIndex]+fragment.end-trail.length-endTrail.length,'data-opf-segment':fragment.kind}:{}),...position,'xml:space':'preserve','text-rendering':asFlow?undefined:'geometricPrecision',textLength:fixedAdvance&&!tracked&&!fragment.style.smallCaps?stableNumber(drawnWidth):undefined,lengthAdjust:fixedAdvance&&!tracked&&!fragment.style.smallCaps?'spacingAndGlyphs':undefined,'font-family':scripted.family??fontStack(fragment.style.fontFamily,run.code===true?'monospace':schemeType(bound,fragment.style)),'font-size':stableNumber(adjustedFontSize(fragment.fontSize,scripted.sizeAdjust)),'font-weight':fragment.style.fontWeight,'font-style':fragment.style.italic?'italic':asFlow?'normal':undefined,'letter-spacing':fragment.kind!=='tab'&&fragment.style.letterSpacing?stableNumber(fragment.style.letterSpacing*fragment.fontSize):undefined,'text-decoration':marker||blankEnd?undefined:[run.underline||linked?'underline':'',run.strikethrough?'line-through':''].filter(Boolean).join(' ')||undefined,fill:runFill},content);
     // RR-105 (2026-11-13): with a trace, the white space cut from a decorated fragment at a line end keeps a node of its own, undecorated
     // and outside the link, so every source offset still has a traced node whose text is its source text (an editor selects by offset;
     // a selection ending after that space found no node). Without a trace the output is unchanged.
-    const cutSpace=config.options.trace&&endTrail&&!marker?tag(asFlow?'tspan':'text',{'data-opf-text-start':runOffsets[fragment.runIndex]+fragment.end-endTrail.length,'data-opf-text-end':runOffsets[fragment.runIndex]+fragment.end,'data-opf-segment':fragment.kind,...(asFlow?{}:{x:stableNumber(originX+fragmentX+gap+drawnWidth),y:position.y}),'xml:space':'preserve','font-family':scripted.family??fontStack(fragment.style.fontFamily,run.code===true?'monospace':bound.design.fontScheme.type),'font-size':stableNumber(adjustedFontSize(fragment.fontSize,scripted.sizeAdjust)),'font-weight':fragment.style.fontWeight,'font-style':fragment.style.italic?'italic':asFlow?'normal':undefined,fill:runFill},escapeText(endTrail)):'';
+    const cutSpace=config.options.trace&&endTrail&&!marker?tag(asFlow?'tspan':'text',{'data-opf-text-start':runOffsets[fragment.runIndex]+fragment.end-endTrail.length,'data-opf-text-end':runOffsets[fragment.runIndex]+fragment.end,'data-opf-segment':fragment.kind,...(asFlow?{}:{x:stableNumber(originX+fragmentX+gap+drawnWidth),y:position.y}),'xml:space':'preserve','font-family':scripted.family??fontStack(fragment.style.fontFamily,run.code===true?'monospace':schemeType(bound,fragment.style)),'font-size':stableNumber(adjustedFontSize(fragment.fontSize,scripted.sizeAdjust)),'font-weight':fragment.style.fontWeight,'font-style':fragment.style.italic?'italic':asFlow?'normal':undefined,fill:runFill},escapeText(endTrail)):'';
     if(linked)return tag('a',linkAnchorAttrs(run.link,{newTab:true}),rendered)+cutSpace;
     return rendered+cutSpace;
     };
@@ -2772,7 +2785,7 @@ function renderRichLines(value,fit,box,bound,config) {
     const factor=alignment==='right'?1:alignment==='center'?.5:0;
     const x=(alignment==='right'?box.x+box.width:alignment==='center'?box.x+box.width/2:box.x)+hang*(rtl?factor-1:factor);
     const first=line.fragments[0];
-    return tag('text',{x:stableNumber(x),y:stableNumber(baseline),'text-anchor':alignment==='right'?'end':alignment==='center'?'middle':'start','xml:space':'preserve','font-family':fontStack(first?.style.fontFamily??config.fontFamily,bound.design.fontScheme.type),'font-size':stableNumber(first?.fontSize??fit.fontSize),'font-weight':first?.style.fontWeight??config.fontWeight??400,'font-style':first?.style.italic?'italic':undefined,[NO_POLICY_FEATURES]:true},fragments.join(''));
+    return tag('text',{x:stableNumber(x),y:stableNumber(baseline),'text-anchor':alignment==='right'?'end':alignment==='center'?'middle':'start','xml:space':'preserve','font-family':fontStack(first?.style.fontFamily??config.fontFamily,schemeType(bound,first?.style??config.fontFamily)),'font-size':stableNumber(first?.fontSize??fit.fontSize),'font-weight':first?.style.fontWeight??config.fontWeight??400,'font-style':first?.style.italic?'italic':undefined,[NO_POLICY_FEATURES]:true},fragments.join(''));
   });
   let cursor=0;
   const whole=value.map(run=>typeof run==='string'?run:run.text).join('');
@@ -2813,7 +2826,7 @@ function renderTextBox(text, box, bound, config) {
   const startY = config.verticalAlign === "middle"
     ? box.y + Math.max(0, (box.height - totalHeight) / 2) + size : box.y + size;
   const logicalAlignment=fit.placement?.alignment??config.align??itemAlignment(bound.geometry.design.align);
-  const type = config.fontFamily === bound.design.fonts.code ? "monospace" : bound.design.fontScheme.type;
+  const type = config.fontFamily === bound.design.fonts.code ? "monospace" : schemeType(bound, config.fontFamily);
   const source = String(text ?? ""), boxRtl = paragraphRtl(bound, source);
   // LH-76: one part of a split "Topic: qualifier" title traces its source ranges in the authored title, the value at its path.
   const sourceOffset = config.sourceOffset ?? 0;
