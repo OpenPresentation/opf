@@ -335,7 +335,11 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
   const inspector = add(root, "details");
   add(inspector, "summary", "Inspect source and inherited settings");
   const tabs = add(inspector, "div");
+  tabs.setAttribute("role", "group");
+  tabs.setAttribute("aria-label", "Inspection view");
   const code = add(inspector, "pre");
+  code.tabIndex = 0;
+  code.setAttribute("role", "region");
   const editor = createOpfEditor(frame, {
     ...(adapter.kind === "variable" || adapter.kind === "template" ? { renderOptions: { variables: {} } } : {}),
     layout: "full", panels: { thumbnails: false, review: false, design: false, sorter: false, outline: false, layouts },
@@ -354,6 +358,8 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
   }
   function inspect() {
     if (!inspector.open) return;
+    for (const tab of tabs.children) tab.setAttribute("aria-pressed", String(tab.textContent === active));
+    code.setAttribute("aria-label", active + " JSON");
     const { deck, target } = current();
     code.textContent = target && editor.sourceState?.status.kind === "valid"
       ? JSON.stringify(inspectObject(deck, editor.slideIndex, target, options.catalogs)[active], null, 2)
@@ -402,11 +408,25 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
       report.replaceChildren();
       return "Opened the imported copy with your export settings. Undo restores the original.";
     }));
-    add(details, "pre", JSON.stringify(result.details, null, 2));
+    add(details, "pre", JSON.stringify(result.details, null, 2)).tabIndex = 0;
     details.open = true;
   }
   function refresh() {
     if (stopped) return;
+    // Session updates rebuild the controls. Keep keyboard users at the same
+    // setting, without pulling focus from the canvas, source or a host dialog.
+    const focused = dom.activeElement;
+    const inBar = controls.contains(focused);
+    const fields = inBar && focused.closest(".opf-object-fields");
+    const field = inBar && focused.dataset.studioField;
+    renderControls();
+    if (!inBar || dom.activeElement !== dom.body) return;
+    const next = fields ? controls.querySelector(".opf-object-fields summary")
+      : field ? [...controls.querySelectorAll("select")].find((el) => el.dataset.studioField === field)
+      : [...controls.querySelectorAll("button")].find((el) => el.textContent === focused.textContent);
+    (next ?? controls.querySelector("select"))?.focus({ preventScroll: true });
+  }
+  function renderControls() {
     picker?.destroy();
     picker = undefined;
     const { targets, target } = current();
@@ -420,6 +440,7 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
     }
     function select(label, choices, initial, update) {
       const field = add(add(controls, "label", label + " "), "select");
+      field.dataset.studioField = label;
       for (const choice of choices) add(field, "option", choice);
       field.value = initial;
       field.onchange = run(() => { update(field.value); });

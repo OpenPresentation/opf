@@ -27,7 +27,31 @@ The supplied pilot has 167 examples in 15 topics and 127 change notes from commi
 4. Latest is an explicit lookup that produces a pin. Refresh shows a diff and commits new pins together. Offline opens use the embedded snapshot and flagged stale provenance. Missing, revoked or deleted items leave existing snapshots intact. Fresh resolution fails closed with a uniform unavailable response, never a replacement object. Deletion tombstones IDs. Explain before publishing that revocation cannot retract exports or forks.
 5. Authorize via server identity and tenant membership on every private operation. Public discovery, previews, sharing and forks only expose opted-in revisions. Strip private notes, credentials, external data connections and unrelated slides before publishing, require a preview and validate dependencies and licenses. Store private assets behind equivalent checks. Rate limit resolution and publishing, paginate discovery, support reporting and takedown. Test cross-tenant denial, stale updates, unpublish, offline reopen and exact replay.
 
+### Direct references in private OPF source
+
+Deck Studio accepts an ordinary OPF document with an optional top-level `extensions["org.openpresentation.library"]` object. The object contains `format` set to `opf-studio-source/1` and a `bindings` map. For example, attach this extension to a deck whose first slide already contains a chart.
+
+```json
+{
+  "format": "opf-studio-source/1",
+  "bindings": {
+    "/slides/0/chart": {
+      "reference": "opf-library:dk_0123456789abcdef01234567@2#/slides/0/chart",
+      "from": "/slides/0/blocks/0/chart"
+    }
+  }
+}
+```
+
+The illustrative pin identifies a chart in a saved revision. The `from` pointer selects the chart in the portable example returned by the library. The destination replaces the existing chart in the receiving deck. Downloading a private source freezes both content digests and converts array appends to their resulting positions. Recheck positions after rearranging slides.
+
+A normal OPF reader displays the embedded snapshot. Opening the source in Deck Studio shows the pins locally. Resolving them requires an explicit action in the panel or `useSourceBindings: true` on `bind_studio_objects`. The account checks apply on every fresh read. The embedded copy remains available without those reads. Only the private source and lock should contain the IDs. Keep both private because ordinary tools can preserve extensions. Use the separate materialized deck for sharing after reviewing its content.
+
 ## Public revisions in the pilot
+
+The .com directory at `/studio-gallery` lists published examples across all Studios. Share the title search and optional object filter with a URL such as `/studio-gallery?kind=chart&search=Weekly`. Only the browser applies the filters. The directory reads the public projection with no account token. The same filters work through the authenticated API and `search_studio_gallery`. Omit the kind to include all Studios. Visibility applies before pagination and full-text search.
+
+Selecting a card opens its source Studio. **Use in Deck Studio** stages the public reference as an instruction to append its first example slide. The link accepts only a public pin and cannot fetch a private revision. In an existing Deck Studio draft, **Choose a public example** offers the same selection without leaving the page. The user can edit the pointers before review. Applying the reviewed result starts an independent draft.
 
 The public gallery issues `opf-library:pub_<encoded-id>@<sha256>` after projecting one reviewed example and embedding its explicit catalog references. The digest covers the document in canonical JSON key order. The ID identifies this publication, even when two authors publish identical content. A new publication receives a new ID. Withdrawal stops fresh reads of the old ID. Offline copies and independent drafts remain usable. A digest checks the content against an already trusted reference. It makes no claim about authorship or licensing.
 
