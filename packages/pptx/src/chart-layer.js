@@ -22,7 +22,7 @@ import {chartContextColors, chartEmphasisColors, chartFocusContextColors, chartS
 const fraction = value => Number(Math.min(1, Math.max(0, value)).toFixed(4));
 
 /**
- * The PptxGenJS options and the native layout of a chart's layer. `layer` is `ComposedChart.layer`, `region` the chart frame in inches,
+ * The package writer's options and the native layout of a chart's layer. `layer` is `ComposedChart.layer`, `region` the chart frame in inches,
  * `scale` the slide's pixel scale (min(slide width, slide height) in px / 720), `textSize` the chart text size in hundredths of a point, `labelColor` the full text color (RRGGBB), `font` the body font. Returns
  * `{options, layout}`: `options` go into addChart, `layout` (title, legend and plot area fractions) is written by `applyChartLayerLayout`
  * once the part exists; both are empty for a chart without a layer.

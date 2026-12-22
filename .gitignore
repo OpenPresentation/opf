@@ -129,7 +129,6 @@ packages/mcp/app-dist
 /packages/pptx/test/fixtures/sh25-native-area-observations.json
 /packages/pptx/test/fixtures/table-powerpoint-saved.pptx
 /packages/pptx/test/fixtures/table-styles/conditional.pptx
-/packages/pptx/vendor/pptxgenjs/pptxgen.es.js
 /packages/render/fonts/**/*.ttf
 /packages/render/test/fixtures/gallery-alignment-layouts.json
 /packages/render/test/fixtures/harfbuzz-layout-measurement/report.json

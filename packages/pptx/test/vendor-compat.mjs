@@ -1,12 +1,12 @@
-// RR-17 (opf-pptx#162): the pptxgenjs-plus output changes opf-pptx does not take (src/vendor-compat.js,
+// RR-17 (opf-pptx#162): the pptxgenjs-plus output changes opf-pptx does not take (scripts/pptxgenjs-package.mjs,
 // docs/pptxgenjs-plus-migration.md rows 8 to 10), and a raster declared as SVG (row 17).
 import assert from 'node:assert/strict';
 import {strFromU8, unzipSync} from 'fflate';
-import PptxGenJS from '../vendor/pptxgenjs/pptxgen.es.js';
-import {legacyVendorOutput} from '../dist/vendor-compat.js';
+import PptxGenJS from 'pptxgenjs-plus';
+import {legacyVendorOutput} from '../scripts/pptxgenjs-package.mjs';
 import {toPptx} from '../dist/index.js';
 
-// The vendor still writes what the module undoes; if upstream changes it, revisit vendor-compat.js.
+// PptxGenJS still writes what the comparison undoes.
 const pptx = new PptxGenJS();
 const slide = pptx.addSlide();
 slide.addShape('rect', {x: 1, y: 1, w: 2, h: 1, fill: {color: 'FFAA00'}});

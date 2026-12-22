@@ -83,8 +83,8 @@ export function themeSlotColors(colorScheme = {}) {
 const escapeXml = value => String(value).replace(/[&<>"']/g, char => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;'}[char]));
 
 /**
- * Replace the vendored Office clrScheme with the deck scheme. Slots the scheme
- * leaves unset keep the vendored value. With a theme name, rename the theme and
+ * Replace the written Office clrScheme with the deck scheme. Slots the scheme
+ * leaves unset keep the written value. With a theme name, rename the theme and
  * its thm15 theme family so an OPF catalog theme can be recognized on import.
  */
 export function writeThemeColors(xml, {colors, schemeName, themeName}) {
@@ -459,7 +459,7 @@ export function solidColorXml(value) {
 
 /**
  * Give the slide master the deck's theme background and matching default text
- * so slides added in PowerPoint follow the chosen theme. The vendored master
+ * so slides added in PowerPoint follow the chosen theme. The written master
  * has no background (its layout uses the bg1 background style) and tx1 text.
  */
 export function writeMasterBackground(xml, {fill, text}) {
@@ -472,7 +472,7 @@ export function writeMasterBackground(xml, {fill, text}) {
   return result;
 }
 
-/** The vendored layout's own bg1 background would hide the master background. */
+/** The written layout's own bg1 background would hide the master background. */
 export function inheritLayoutBackground(xml) {
   return xml.replace(/<p:bg>[\s\S]*?<\/p:bg>/, '');
 }

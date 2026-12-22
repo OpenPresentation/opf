@@ -1,28 +1,43 @@
-# PptxGenJS runtime provenance
-
-The workspace pins `pptxgenjs-plus@4.3.4` as a development dependency. Each build verifies the installed ESM file against `UPSTREAM.json` and stages it under the browser mapping below. The npm tarball retains that verified copy. The source checkout tracks the license, hashes and mapping.
+# Dependency notes
 
 ## Coordinated `@openpresentation/opf` pin
 
 PPTX 0.11.4 depends on published [`@openpresentation/opf@^0.11.3`](https://www.npmjs.com/package/@openpresentation/opf) (reference layer: ColorRef, document `variables`, exported `resolveColorRef()`). The optional renderer peer is [`@openpresentation/opf-render@^0.11.0`](https://www.npmjs.com/package/@openpresentation/opf-render) so editor 0.10.0 + render 0.11.0 + pptx 0.11.0 install together. CI checks out OPF [`b8a1faf`](https://github.com/OpenPresentation/opf/commit/b8a1faf24203635bd36b09ea19f44bcd53781f16) (`opf-v0.11.0`) for coordinated source linking. Named content colors resolve through core `resolveColorRef()`; eight-digit hex alpha stays a local export concern because core `normalizeHexColor` drops the alpha byte. The deck color scheme is written as the theme `clrScheme`, and named slot and role colors (text, table cells and borders, hyperlinks, backgrounds) are written as `schemeClr` where the deck theme holds exactly that color; card, timeline and media colors, literal hex, variables, translucent colors and slide-override colors stay literal `srgbClr`.
 
-Since RR-17 (opf-pptx#162) the vendored engine is [pptxgenjs-plus](https://github.com/lofcz/pptxgenjs-plus) 4.3.4, the maintained MIT fork of PptxGenJS (same public API and default export): `vendor/pptxgenjs/pptxgen.es.js` is the exact, unmodified `package/dist/pptxgen.es.js` of the npm archive, with its MIT license, the archive's SHA-512 integrity, per-file SHA-256 hashes and the source commit of its npm SLSA provenance (`lofcz/pptxgenjs-plus@ecfa5086`) in `UPSTREAM.json`. Its imports are declared directly and pinned: `@node-projects/jszip` 4.3.0 (replacing `jszip` 3.10.2), `@rgrove/parse-xml` 5.1.0 and `pako` 3.0.2. `@node-projects/jszip` declares `@types/node` as a runtime dependency (type declarations, no code), so it is installed too. opf-pptx's own package reading and writing stays on `fflate`. Every output change and how it was measured is in [docs/pptxgenjs-plus-migration.md](docs/pptxgenjs-plus-migration.md); `src/vendor-compat.js` keeps the PptxGenJS 4.0.1 output where opf-pptx's contracts need it.
+## PptxGenJS
 
-The unreleased 0.34 dependency update selects parse-xml 5.1.0 for its DTD internal-subset boundary correction. Only the direct production dependency changes; the vendored engine and upstream provenance hashes stay byte-exact. PPTX input still rejects DTDs, and malformed markup remains an error. See [the source review and qualification gates](../../docs/handoff/2026-11-10/dependency-integration/README.md).
+OPF writes the PowerPoint package itself since 0.38.1 and ships no third-party code. `src/package-writer.js` receives the slides' objects and writes the package: slides, relationships, media and notes, with the properties, presentation, theme, master and layout parts of `src/package-parts.js`. Each kind of object has its own writer: classic charts and their workbooks `src/chart-writer.js` and `src/chart-workbook-writer.js`, tables `src/table-writer.js`, shapes and text boxes `src/shape-writer.js`, pictures `src/picture-writer.js`, and the text in all of them `src/text-writer.js`. An option or value that a writer does not know is an error with the reason, never an object left out.
 
-The engine is being replaced part by part. Classic charts and their workbooks are written by `src/chart-writer.js` and `src/chart-workbook-writer.js`; the engine still places the chart frame and writes a stand-in part, which `attachOwnChart` replaces. A chart those files do not cover stays with the engine as a whole. `node scripts/compare-chart-writer.mjs` exports every deck in `examples/` with both writers, fails on any difference and counts the charts the engine still writes, with the reason for each. `test/chart-writer.mjs` checks the same on a small set of decks.
+Before, the package was written by [PptxGenJS](https://github.com/gitbrent/PptxGenJS) (4.0.1 from 0.5.1 to 0.12.x) and its fork [pptxgenjs-plus](https://github.com/lofcz/pptxgenjs-plus) 4.3.4 (0.13.0 to 0.38.0), shipped in `vendor/pptxgenjs`; [docs/pptxgenjs-plus-migration.md](docs/pptxgenjs-plus-migration.md) describes that time. The writers' XML is adapted from it, so that exported files stay the same and the rewrites in `src/index.js` find the text they expect. Its license:
 
-Browser builds of the engine's ZIP dependency (RR-20, 0.13.1): `@node-projects/jszip` 4.3.0's `lib/support.js` probes `require("readable-stream")` inside try/catch. Node ESM has no `require`, so the probe always fails there, but bundlers follow the literal: when the consumer's tree holds readable-stream 2 (for example through jszip 3, as in opf-editor's packed consumer), esbuild bundles it and fails on `events` and `buffer`, and Turbopack pulls it in with Node polyfills. `vendor/jszip/index-min.js` is the exact, unmodified `package/lib/index-min.js` of the pinned npm archive (the package's own prepublish bundle of `lib/`, which esbuild 0.28.2 reproduces byte for byte; it calls the probe through a wrapper bundlers do not follow), with its license (`LICENSE.md`, MIT or GPL-3.0-or-later; opf-pptx uses it under MIT), the archive's SHA-512 integrity and per-file SHA-256 hashes in `UPSTREAM.json`. The browser field of `vendor/pptxgenjs/package.json` maps the engine's `@node-projects/jszip` import to it (esbuild, webpack and Turbopack honour it); Node ignores the browser field and keeps the installed package. Every build (`scripts/verify-vendor.mjs`) requires the vendored version to equal the pinned dependency and the lockfile integrity, and its bytes to equal the installed package's bundle, so a dependency bump without re-vendoring fails. Refresh it by copying `node_modules/@node-projects/jszip/lib/index-min.js` and `LICENSE.md` after `npm ci` and updating `UPSTREAM.json`. `test/zip-bundle-boundary.mjs` (offline) and the browser suite `test/packed-bundle-browser.mjs` (packed tarball installed next to readable-stream, bundled with esbuild, the core examples exported in Chromium byte-identical to Node) guard it.
+```text
+The MIT License (MIT)
 
-Before RR-17: OPF PPTX 0.5.1 to 0.12.x ship the exact, unmodified PptxGenJS 4.0.1 ESM distribution in `vendor/pptxgenjs`, with its MIT license, upstream archive integrity and per-file SHA-256 hashes. Its actual JSZip dependency is declared directly. Ordinary npm installations therefore omit the unused image-size parser without requiring consumer overrides. This removes the affected dependency; it does not patch the parser. Published OPF PPTX 0.5.0 retains the older graph.
+Copyright (c) 2015-2022 Brent Ely
+Copyright (c) 2026 lofcz
 
-The inspected PptxGenJS 4.0.1 ESM/CommonJS distributions do not import `image-size`, and neither does pptxgenjs-plus 4.3.4 (no `image-size` dependency). The only sizing-module reference is in a commented, unused helper. OPF supplies image geometry itself. The image-fit follow-up reads bounded PNG/JPEG/GIF/WebP dimension headers and inline JPEG EXIF orientation; it does not load image-size or decode pixels.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-`npm test` requires image-size to be absent, then blocks both ESM and CommonJS loading before running the full model suite and checking image-byte preservation for data URIs, local paths and host-resolved bytes. Browser bundling retains upstream's Node built-in exclusions through the vendor directory's package metadata (pptxgenjs-plus has no static `node:` import; it loads `fs`, `http` and `https` with a runtime `import()` only in Node, for media given by `path`). This is not a guarantee about every upstream PptxGenJS API or future version.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-Every build checks the vendored code and license against `UPSTREAM.json`. `node scripts/vendor-pptxgenjs.mjs` is an explicit maintainer command that fetches the pinned official npm archive, verifies its SHA-512 integrity and reads only the named distribution/license entries. It is never run by builds or installations. Review the upstream source, actual imports, license and audit before changing versions; retain tests and reassess [GHSA-w3rx-r6r6-pgpr](https://github.com/advisories/GHSA-w3rx-r6r6-pgpr) and [GHSA-5p2g-fcmc-qvqq](https://github.com/advisories/GHSA-5p2g-fcmc-qvqq). Do not accept npm's incompatible PptxGenJS downgrade suggestion.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
-Package normalization removes PptxGenJS 4.0.1 content-type declarations for generated slide-master parts that do not exist (pptxgenjs-plus no longer writes them; the filter stays as a guard), without changing the vendor bytes or existing package parts. The smoke regression requires every override to target an actual part. This ports the independently audited correction from [commit 1363a65](https://github.com/OpenPresentation/opf-pptx/commit/1363a653c8b0e80c50d970bc30db3587bcf6f14e). Its notes-master SDK/native-order disagreement remains separate; the native ordering is unchanged.
+`pptxgenjs-plus` 4.3.4 is still a development dependency, for two uses. The import tests read decks that it writes. And `node scripts/compare-writers.mjs` exports every deck in `examples/` with OPF's writer and with PptxGenJS in its place (`scripts/pptxgenjs-package.mjs`) and fails on any difference; `test/chart-writer.mjs`, `test/table-writer.mjs`, `test/shape-writer.mjs`, `test/picture-writer.mjs` and `test/package-writer.mjs` do the same on a small set of decks. Four differences are corrections, which those tests cover: a blank category name keeps its row in a chart's workbook; the colors of a chart with more slices or series than the palette start again in order, not at random; margins under a point are not read as inches; and a position 100 inches or more off the slide is not read as EMU (no exported file shows it: `src/shape-blocks.js` writes the position of a shape anyway).
+
+`npm test` requires image-size to be absent, then blocks both ESM and CommonJS loading before running the full model suite and checking image-byte preservation for data URIs, local paths and host-resolved bytes. OPF supplies image geometry itself: it reads bounded PNG/JPEG/GIF/WebP dimension headers and inline JPEG EXIF orientation, and does not decode pixels.
 
 ## officeParser (`fromOdp`)
 
@@ -56,7 +71,7 @@ SOFTWARE.
 
 Sharp 0.35.5 (Apache-2.0) is pinned for Node-only WebP-to-PNG conversion and loads lazily only when conversion is needed. Its platform packages include libvips and codec licenses; retain the upstream license files distributed by npm. This package requires Node 24 and normal optional-platform dependency installation. Browser builds use the browser's decoder/canvas and a conditional package import; a bundling check rejects Sharp or the Node adapter in browser output. Ordinary/preserved image exports are tested with Sharp loading blocked.
 
-The candidate's complete npm audit reports no known vulnerabilities in the installed graph. npm does not audit vendored source as an installed PptxGenJS package: maintainers must also review upstream PptxGenJS advisories and releases when updating or auditing the vendor directory. The browser bundler esbuild 0.28.2 and Playwright are development-only. No hosted service, paid API or telemetry was added.
+The candidate's complete npm audit reports no known vulnerabilities in the installed graph. The browser bundler esbuild 0.28.2 and Playwright are development-only. No hosted service, paid API or telemetry was added.
 
 ## Repeatable patch comparison
 

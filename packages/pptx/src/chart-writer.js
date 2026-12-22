@@ -1,24 +1,14 @@
-// OPF's own writer for classic chart parts (c:chartSpace) and, with chart-workbook-writer.js, their embedded workbooks. It replaces the
-// output of the vendored PptxGenJS fork one chart family at a time: the fork still places the chart frame and writes a stand-in part,
-// and `attachOwnChart` puts this writer's part and workbook in its place before any other rewrite of the package.
+// OPF's writer for classic chart parts (c:chartSpace) and, with chart-workbook-writer.js, their embedded workbooks: column, bar, line and
+// area charts (clustered or standard, stacked, 100% stacked), alone or combined in one chart on one or two pairs of axes, and radar, pie,
+// doughnut, scatter and bubble charts. `chartWriterPlan` checks every option and value and names what the writer does not know.
 //
-// Covered: column, bar, line and area charts (clustered or standard, stacked, 100% stacked), alone or combined in one chart on one or two
-// pairs of axes, and radar, pie, doughnut, scatter and bubble charts. `chartWriterPlan` names the reason a chart is not covered; a chart is never written half by one writer and half by the other, and test/chart-writer.mjs and
-// scripts/compare-chart-writer.mjs report every chart the fork still writes.
-//
-// The parts are byte-identical to the fork's (pptxgenjs-plus 4.3.4, MIT, vendor/pptxgenjs/LICENSE), its white space included, so the
-// change of writer changes no exported file and every later rewrite in index.js finds the text it expects. One difference is a correction:
-// the fork left a blank category name out of the workbook's strings, so the last category pointed at a string that did not exist and
-// PowerPoint could not open the workbook (Edit Data).
+// The XML, white space included, is that of PptxGenJS (pptxgenjs-plus 4.3.4, MIT; see DEPENDENCY-NOTES.md), which wrote these parts
+// before: the later rewrites in index.js find the text they expect. Two differences are corrections. PptxGenJS left a blank category name
+// out of the workbook's strings, so the last category pointed at a string that did not exist and PowerPoint could not open the workbook
+// (Edit Data); and it picked a random color for a line, dot series or slice past the palette, where this writer starts the palette again.
 import {strToU8, zipSync} from 'fflate';
 import {chartWorkbookParts, columnName} from './chart-workbook-writer.js';
-import {escapeChartText as escape} from './chart-text.js';
-
-/**
- * Internal option of toPptx for the comparison tools, not public API: `{mode: 'own' | 'vendor', report(event)}`. `vendor` leaves every
- * chart to the fork; `report` receives one `{chart, covered, reason}` per classic chart.
- */
-export const CHART_WRITER = Symbol.for('@openpresentation/opf-pptx/chart-writer');
+import {escapeXmlText as escape} from './xml-text.js';
 
 // The axis ids of the primary pair and of a combined chart's second pair.
 const CATEGORY_AXES = ['2094734554', '2094734555'], VALUE_AXES = ['2094734552', '2094734553'];
@@ -33,11 +23,11 @@ const oneOf = (...values) => value => values.includes(value);
 const same = expected => value => JSON.stringify(value) === JSON.stringify(expected);
 const ignored = () => true;
 
-// Every option this writer knows, with the values it writes. An option or value that is not listed leaves the chart to the fork.
+// Every option this writer knows, with the values it writes. Any other is an error (package-writer.js).
 const axisTitle = axis => ({[`show${axis}AxisTitle`]: flag, [`${axis.toLowerCase()}AxisTitle`]: text, [`${axis.toLowerCase()}AxisTitleColor`]: hex, [`${axis.toLowerCase()}AxisTitleFontFace`]: text, [`${axis.toLowerCase()}AxisTitleFontSize`]: size});
 const axisStyle = axis => ({[`${axis}AxisLabelFontFace`]: text, [`${axis}AxisLabelFontSize`]: size, [`${axis}AxisLabelColor`]: hex, [`${axis}AxisLineColor`]: hex, [`${axis}AxisMajorTickMark`]: oneOf('none'), [`${axis}AxisOrientation`]: oneOf('minMax', 'maxMin'), [`${axis}AxisLabelPos`]: oneOf('low', 'high', 'nextTo', 'none')});
 const OPTIONS = {
-  // The fork writes the frame; its name and box are not in the chart part.
+  // The name and box are in the chart's frame (package-writer.js).
   objectName: ignored, x: ignored, y: ignored, w: ignored, h: ignored,
   barDir: oneOf('col', 'bar'), barGrouping: oneOf('clustered', 'standard', 'stacked', 'percentStacked'),
   barGapWidthPct: value => number(value) && value >= 0 && value <= 1000,
@@ -53,7 +43,7 @@ const OPTIONS = {
   catAxisHidden: flag, valAxisHidden: flag, valAxisLabelFormatCode: text, valAxisMinVal: number, valAxisMaxVal: number, valAxisMajorUnit: size,
 };
 
-// The fork's name of each chart type written here (the c:barChart, c:lineChart, ... element) with the options it adds.
+// The name of each chart type written here (the c:barChart, c:lineChart, ... element) with the options it adds.
 const XY = {lineSize: same(0), catGridLine: same({style: 'none'}), catAxisMinVal: number, catAxisMaxVal: number, catAxisMajorUnit: size};
 const SLICES = {dataBorder: value => hex(value?.color) && size(value.pt) && Object.keys(value).length === 2};
 const FAMILIES = {bar: {}, line: {}, area: {}, radar: {radarStyle: oneOf('standard', 'marker', 'filled')}, pie: SLICES, doughnut: SLICES, scatter: XY, bubble: XY};
@@ -61,15 +51,12 @@ const COMBINED = ['bar', 'line', 'area'];
 const isXY = type => type === 'scatter' || type === 'bubble';
 const isCircular = type => type === 'pie' || type === 'doughnut';
 
-// The fork picks a random color for a marker or a slice past the palette, unless there is only one color to pick.
-const pastPalette = (count, colors) => colors.length > 1 && count > colors.length;
-
 // What a combined chart adds: the axis pair of each chart type, and the options of each axis.
 const SECONDARY = {secondaryValAxis: same(true), secondaryCatAxis: same(true)};
 const optionsOfAxis = axis => Object.fromEntries(Object.entries({...OPTIONS, ...axisTitle(axis === 'val' ? 'Val' : 'Cat')}).filter(([key]) => new RegExp(`^(show)?${axis}(Axis|GridLine)`, 'i').test(key)));
 const AXIS_OPTIONS = {cat: optionsOfAxis('cat'), val: optionsOfAxis('val')};
 
-// The first option this writer does not know, or knows without this value: the reason the chart stays with the fork.
+// The first option this writer does not know, or knows without this value: the reason the chart is refused.
 function unknownOption(options, known) {
   for (const [key, value] of Object.entries(options)) {
     if (value === undefined) continue;
@@ -78,7 +65,7 @@ function unknownOption(options, known) {
   }
 }
 
-// The series of a chart as this writer takes them, copied because the fork rewrites the ones it is given: `{series}` or `{reason}`.
+// The series of a chart as this writer takes them, `{series}` or `{reason}`.
 function readSeries(data, known = ['name', 'labels', 'values']) {
   const series = [];
   if (!data.length) return {reason: 'no series'};
@@ -98,7 +85,7 @@ function readSeries(data, known = ['name', 'labels', 'values']) {
 }
 
 /**
- * What the writer needs to write one chart, or why it does not: `{plan}` or `{reason}`. Takes the arguments of the fork's `addChart`.
+ * What the writer needs to write one chart, or why it cannot: `{plan}` or `{reason}`. Takes the arguments of `addChart`.
  * A plan has the chart's `series` and `options`, its `groups` (one per chart type: `{type, series, options, secondary}`, each series
  * with its `index` in the whole chart) and the options of each axis, `axes: {cat: [primary, secondary?], val: [...]}`.
  */
@@ -114,8 +101,6 @@ export function chartWriterPlan(type, data, options) {
   if (series[0].levels && (isXY(type) || isCircular(type))) return {reason: 'several category levels'};
   if (isXY(type) && series.length < 2) return {reason: 'no series'};
   if (type === 'bubble' && series.slice(1).some(entry => !entry.sizes)) return {reason: 'no bubble sizes'};
-  if (isCircular(type) && pastPalette(series[0].labels.length, options.chartColors)) return {reason: 'more slices than colors'};
-  if (['line', 'radar', 'scatter'].includes(type) && pastPalette(series.length - (type === 'scatter' ? 1 : 0), options.chartColors)) return {reason: 'more line series than colors'};
   const own = {...options}, indexed = series.map((entry, index) => ({...entry, index}));
   return {plan: {series, options: own, groups: [{type, series: indexed, options: own, secondary: false}], axes: {cat: [own], val: [own]}}};
 }
@@ -151,7 +136,6 @@ function combinedPlan(types, options) {
     const series = all.series.slice(index, index + data.length).map((entry, position) => ({...entry, index: index + position}));
     index += data.length;
     const group = {type, series, options: {...shared, ...own}, secondary: own.secondaryValAxis === true};
-    if (type === 'line' && series.some(entry => !entry.color && pastPalette(entry.index + 1, group.options.chartColors))) return {reason: 'more line series than colors'};
     if (type === 'bar' && group.options.barGrouping === 'standard') return {reason: 'bar options of another chart type'};
     groups.push(group);
   }
@@ -163,14 +147,10 @@ function combinedPlan(types, options) {
   return {plan: {series: all.series, options: shared, groups, axes: {cat: pairs.map(pair => axis(catAxes, pair)), val: pairs.map(pair => axis(valAxes, pair))}}};
 }
 
-/** Puts the chart part and workbook of `plan` in place of the fork's in the package `entries` (part name -> bytes). */
-export function attachOwnChart(entries, chartPart, plan, {mtime} = {}) {
-  const relationships = entries[chartPart.replace(/([^/]+)$/, '_rels/$1.rels')];
-  const workbook = relationships && /Target="\.\.\/embeddings\/([^"/]+\.xlsx)"/.exec(new TextDecoder().decode(relationships))?.[1];
-  if (!workbook || !entries[`ppt/embeddings/${workbook}`]) throw new Error(`The chart part ${chartPart} has no embedded workbook.`);
-  entries[chartPart] = strToU8(chartXml(plan));
-  const parts = Object.fromEntries(Object.entries(chartWorkbookParts(plan.series, isXY(plan.groups[0].type) ? plan.groups[0].type : 'category')).map(([path, xml]) => [path, strToU8(xml)]));
-  entries[`ppt/embeddings/${workbook}`] = zipSync(parts, {level: 0, ...(mtime ? {mtime} : {})});
+/** The bytes of a plan's chart part and of its workbook; `mtime` dates the workbook's files. */
+export function chartParts(plan, {mtime} = {}) {
+  const sheets = Object.fromEntries(Object.entries(chartWorkbookParts(plan.series, isXY(plan.groups[0].type) ? plan.groups[0].type : 'category')).map(([path, xml]) => [path, strToU8(xml)]));
+  return {chart: strToU8(chartXml(plan)), workbook: zipSync(sheets, {level: 0, ...(mtime ? {mtime} : {})})};
 }
 
 const solid = color => `<a:solidFill><a:srgbClr val="${color.toUpperCase()}"/></a:solidFill>`;
@@ -221,7 +201,7 @@ const stringsXml = labels => labels.map((label, point) => `<c:pt idx="${point}">
 const seriesNameXml = (name, column) => `  <c:tx>    <c:strRef>      <c:f>Sheet1!$${column}$1</c:f>      <c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>${escape(name)}</c:v></c:pt></c:strCache>    </c:strRef>  </c:tx>`;
 
 // `position` is the series' place in its group, which picks its color; `index` its place in the chart, which picks its workbook column
-// and, as in the fork, its marker's color.
+// and its marker's color.
 function seriesXml(type, {name, labels, levels, values, index, color: authored}, position, count, options) {
   const colors = options.chartColors, color = solid(authored ?? colors[position % colors.length]), marker = solid(authored ?? colors[index % colors.length]), outlined = type === 'line' || type === 'radar', depth = levels?.length ?? 1, column = columnName(index + depth + 1), last = labels.length + 1;
   return `<c:ser>  <c:idx val="${index}"/><c:order val="${index}"/>` +

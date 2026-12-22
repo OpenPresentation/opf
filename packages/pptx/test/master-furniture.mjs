@@ -8,7 +8,7 @@ import {unzipSync, zipSync} from 'fflate';
 import {XMLParser} from 'fast-xml-parser';
 import {validate} from '@openpresentation/opf';
 import {toPptx, fromPptx, defaultCatalog} from './helpers/default-catalog.mjs';
-import PptxGenJS from '../vendor/pptxgenjs/pptxgen.es.js';
+import PptxGenJS from 'pptxgenjs-plus';
 import {lifted, relationshipPath, shownFurniture, shownFurnitureParts, slideParts} from './helpers/master-furniture.mjs';
 
 const enc = new TextEncoder(), dec = new TextDecoder();

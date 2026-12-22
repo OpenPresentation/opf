@@ -74,11 +74,16 @@ for(const [repo,tests] of suites){
  }
  const installed=path.dirname(require.resolve('@openpresentation/'+repo+'/package.json'));
  const shipped=JSON.parse(await readFile(path.join(installed,'package.json'),'utf8'));
- // Newer PPTX smoke fixtures reference the shipped, hash-verified vendor code.
+ // The PPTX smoke test reads decks that PptxGenJS writes: the copy opf-pptx shipped up to 0.38.0 (vendor/), linked here.
  // Link the actual installed directory, never a source checkout substitute.
  for(const part of ['dist',...(shipped.files?.includes('vendor')?['vendor']:[])]){
   await symlink(path.join(installed,part),path.join(directory,part),process.platform==='win32'?'junction':'dir').catch(e=>{if(e.code!=='EEXIST')throw e});
   assert.equal(await realpath(path.join(directory,part)),await realpath(path.join(installed,part)),`Test must execute the installed ${part} files`);
+ }
+ // Since 0.38.1 opf-pptx ships no copy; the test's PptxGenJS is this checkout's development dependency.
+ if(repo==='opf-pptx'&&!shipped.files?.includes('vendor')){
+  await mkdir(path.join(directory,'node_modules'),{recursive:true});
+  await symlink(await realpath(path.join(root,'packages/pptx/node_modules/pptxgenjs-plus')),path.join(directory,'node_modules/pptxgenjs-plus'),process.platform==='win32'?'junction':'dir').catch(e=>{if(e.code!=='EEXIST')throw e});
  }
  for(const test of tests){
   const env={...process.env};
