@@ -38,8 +38,13 @@ test('slide false overrides host cards; nested leaves receive one inset and pres
   // Explicit weights keep the column's tracks (WI-1 stacks an unweighted column at its blocks' natural heights).
   const slide={blocks:[{composition:{padding:.1,mode:'column',weights:[1,1]},blocks:[{text:'A'},{text:'B'}]}]};
   const plain=composeSlide(slide),boxed=composeSlide(slide,{surface:'card'});
-  assert.deepEqual(boxed.groups,plain.groups);assert.deepEqual(boxed.flows,plain.flows);
-  assert.deepEqual(boxed.items.map(i=>i.frameBox),plain.items.map(i=>i.box));
+  // FR-14 (owner, 2026-12-19, surface q1): on a slide that draws cards a group is one card around its box, its blocks inset once inside it
+  // (they take no card of their own); the group's box and tracks are the plain slide's, its content box and rows are the card's inset smaller.
+  assert.deepEqual(boxed.groups.map(g=>g.box),plain.groups.map(g=>g.box));
+  assert.deepEqual(boxed.items.map(i=>i.frameBox),plain.items.map(()=>plain.groups[0].box),'one card, the group\'s box');
+  const [inner]=boxed.groups,inset=inner.contentBox.x-inner.box.x-(plain.groups[0].contentBox.x-plain.groups[0].box.x);
+  assert.ok(inset>0&&Math.abs(inner.contentBox.y-plain.groups[0].contentBox.y-inset)<1e-6&&Math.abs(plain.groups[0].contentBox.width-inner.contentBox.width-2*inset)<1e-6,'one inset on every side');
+  assert.deepEqual(boxed.flows[0],plain.flows[0]);
   // The effective design hints differ by construction (they record which level supplied surface); the geometry must not.
   const geometry=({design,...rest})=>rest;
   assert.deepEqual(geometry(composeSlide({...slide,design:{surface:'none'}},{surface:'card'})),geometry(plain));

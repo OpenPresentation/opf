@@ -486,6 +486,7 @@ class Converter {
   }
 
   setPaint(content, paint, kind) {
+    if (paint.mask) { content.states.set(paint.mask.name, paint.mask.object); content.op(`/${paint.mask.name} gs`); }
     if (paint.color) content.op(`${rgb(paint.color)} ${kind === "fill" ? "rg" : "RG"}`);
     else content.op(`/Pattern ${kind === "fill" ? "cs" : "CS"} /${content.pattern(paint.resource, paint.object)} ${kind === "fill" ? "scn" : "SCN"}`);
   }
@@ -559,9 +560,7 @@ class Converter {
     const stops = this.stops(def, ctx);
     if (!stops.length) return null;
     if (stops.length === 1) return { color: stops[0].color };
-    if (stops.some((stop) => stop.color.a < 1)) {
-      this.unsupported("pdf-unsupported-paint", "A gradient with transparent stops is drawn opaque in the vector PDF.", { element: def.attrs.id });
-    }
+    const translucent = stops.some((stop) => stop.color.a < 1);
     const spread = this.inheritedAttribute(def, "spreadMethod", ctx);
     if (spread === "reflect" || spread === "repeat") {
       this.unsupported("pdf-unsupported-paint", `spreadMethod="${spread}" is drawn as pad in the vector PDF.`, { element: def.attrs.id });
@@ -579,29 +578,42 @@ class Converter {
     };
     const transform = parseTransform(this.inheritedAttribute(def, "gradientTransform", ctx));
     const matrix = multiply(multiply(ctx.rel, unitMatrix), transform);
-    const functions = [], bounds = [], encode = [];
     const padded = [...stops];
     if (padded[0].offset > 0) padded.unshift({ offset: 0, color: padded[0].color });
     if (padded.at(-1).offset < 1) padded.push({ offset: 1, color: padded.at(-1).color });
-    for (let index = 0; index + 1 < padded.length; index++) {
-      functions.push(`<</FunctionType 2/Domain[0 1]/C0[${rgb(padded[index].color)}]/C1[${rgb(padded[index + 1].color)}]/N 1>>`);
-      if (index + 2 < padded.length) bounds.push(num(padded[index + 1].offset, 5));
-      encode.push("0 1");
-    }
-    const fn = functions.length === 1 ? functions[0] : `<</FunctionType 3/Domain[0 1]/Functions[${functions.join("")}]/Bounds[${bounds.join(" ")}]/Encode[${encode.join(" ")}]>>`;
-    let shading;
-    if (def.name === "linearGradient") {
-      const coords = [read("x1", 0), read("y1", 0), read("x2", units === "objectBoundingBox" ? 1 : ctx.page.width), read("y2", 0)];
-      shading = `<</ShadingType 2/ColorSpace/DeviceRGB/Coords[${coords.map((value) => num(value, 5)).join(" ")}]/Function ${fn}/Extend[true true]>>`;
-    } else {
+    // The stops as a stitched PDF function; `channels` turns a stop into its C0/C1 values (the color, or the alpha for the mask).
+    const stitched = (channels) => {
+      const functions = [], bounds = [], encode = [];
+      for (let index = 0; index + 1 < padded.length; index++) {
+        // Coincident SVG stops split adjacent intervals without adding a zero-width PDF interval.
+        if (padded[index].offset === padded[index + 1].offset) continue;
+        if (functions.length) bounds.push(num(padded[index].offset, 5));
+        functions.push(`<</FunctionType 2/Domain[0 1]/C0[${channels(padded[index].color)}]/C1[${channels(padded[index + 1].color)}]/N 1>>`);
+        encode.push("0 1");
+      }
+      return functions.length === 1 ? functions[0] : `<</FunctionType 3/Domain[0 1]/Functions[${functions.join("")}]/Bounds[${bounds.join(" ")}]/Encode[${encode.join(" ")}]>>`;
+    };
+    const geometry = (space, fn) => {
+      if (def.name === "linearGradient") {
+        const coords = [read("x1", 0), read("y1", 0), read("x2", units === "objectBoundingBox" ? 1 : ctx.page.width), read("y2", 0)];
+        return `<</ShadingType 2/ColorSpace/${space}/Coords[${coords.map((value) => num(value, 5)).join(" ")}]/Function ${fn}/Extend[true true]>>`;
+      }
       const half = units === "objectBoundingBox" ? 0.5 : ctx.page.width / 2;
       const cx = read("cx", half), cy = read("cy", half), r = read("r", half);
       const fx = read("fx", cx), fy = read("fy", cy);
-      shading = `<</ShadingType 3/ColorSpace/DeviceRGB/Coords[${[fx, fy, 0, cx, cy, r].map((value) => num(value, 5)).join(" ")}]/Function ${fn}/Extend[true true]>>`;
-    }
+      return `<</ShadingType 3/ColorSpace/${space}/Coords[${[fx, fy, 0, cx, cy, r].map((value) => num(value, 5)).join(" ")}]/Function ${fn}/Extend[true true]>>`;
+    };
+    const shading = geometry("DeviceRGB", stitched((color) => rgb(color)));
     const resource = `P${++this.counters.P}`;
     const object = this.file.add(`/Type/Pattern/PatternType 2/Matrix[${matrix.map((value) => num(value, 5)).join(" ")}]/Shading ${shading}`);
-    return { resource, object };
+    if (!translucent) return { resource, object };
+    // Transparent stops: the alpha of the stops is a luminosity soft mask whose gray shading follows the same geometry. The mask
+    // is drawn in the user space the paint is applied in (the CTM at the `gs`), so it takes the gradient's own matrix without `rel`.
+    const maskShading = geometry("DeviceGray", stitched((color) => num(color.a, 5)));
+    const userMatrix = multiply(unitMatrix, transform);
+    const group = this.file.addStream(`/Type/XObject/Subtype/Form/FormType 1/BBox[-100000 -100000 100000 100000]/Group<</S/Transparency/CS/DeviceGray>>/Resources<</Shading<</Sh ${maskShading}>>>>`, `q ${matrixOps(userMatrix)} /Sh sh Q`);
+    const state = this.file.add(`/Type/ExtGState/SMask<</Type/Mask/S/Luminosity/G ${ref(group)}>>`);
+    return { resource, object, mask: { name: `GS${++this.counters.GS}`, object: state } };
   }
 
   async tilingPattern(def, ctx, commands) {

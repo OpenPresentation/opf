@@ -195,7 +195,7 @@ try {
   await step('audiences', () => field(design, 'Audience').selectOption(['executive', 'investor']), current => JSON.stringify(current.audience) === '["executive","investor"]');
   await step('socials', async () => { await field(design, 'Platform').selectOption('linkedin'); const input = field(design, 'Handle or address'); await input.fill('alice-chen'); await input.press('Enter'); }, current => current.speaker.socials?.linkedin === 'alice-chen');
   await step('headers-footers', async () => { const input = field(design, 'Text'); await input.fill('Confidential'); await input.press('Enter'); }, current => current.design.footer?.center?.text === 'Confidential');
-  await step('image fit default', () => field(design, 'Image fit').selectOption('contain'), current => current.design.imageFit === 'contain');
+  await step('image fit default', () => field(design, 'Image fit').selectOption('contain'), current => current.design.image?.fit === 'contain');
   // RR-41: slide size and purpose. The size is one deck-level choice; the preview recomposes at it.
   const previewBox = () => page.locator('#preview svg').first().getAttribute('viewBox');
   assert.equal(await previewBox(), '0 0 1280 720', 'the studio theme composes at widescreen');
@@ -227,7 +227,7 @@ try {
   await field(design, 'Applies to').selectOption('slide');
   await field(design, 'Zone').selectOption('end');
   await step('slide-scope footer keeps the deck zones', () => field(design, 'Insert value').selectOption('slide.number'), current => current.slides[1].design?.footer?.center?.text === 'Confidential' && current.slides[1].design.footer.end?.text === '{{slide.number}}' && current.design.footer.end === undefined);
-  await step('hide the footer on one slide', () => design.getByLabel('Hide it').check(), current => current.slides[1].design?.footer === false && current.design.footer.center.text === 'Confidential');
+  await step('hide the footer on one slide', () => design.getByLabel('Hide it').check(), current => current.slides[1].design?.footer === 'none' && current.design.footer.center.text === 'Confidential');
   await field(design, 'Applies to').selectOption('deck');
   await button('Undo').click();
   await waitDoc(current => current.design.footer === undefined, 'deck footer removed again');
@@ -243,8 +243,8 @@ try {
   await step('title position back on top', () => field(design, 'Title position').selectOption('top'), current => current.design.title?.position === 'top');
   await step('title size auto', () => field(design, 'Title size').selectOption('auto'), current => current.design.title?.fontSize === 'auto');
   await step('title size in points', async () => { const input = field(design, 'Title size in points'); await input.fill('44'); await input.press('Enter'); }, current => current.design.title?.fontSize === 44);
-  await step('opener title size in points', async () => { const input = field(design, 'Opener title size in points'); await input.fill('60'); await input.press('Enter'); }, current => current.design.opener?.title?.fontSize === 60 && current.design.title === undefined); // each step is undone, so the deck has no design.title here: the opener size writes design.opener.title only
-  await step('opener title alignment', () => field(design, 'Opener title alignment').selectOption('center'), current => current.design.opener?.title?.align === 'center');
+  await step('title slide title size in points', async () => { const input = field(design, 'Title slide title size in points'); await input.fill('60'); await input.press('Enter'); }, current => current.design.titleSlide?.title?.fontSize === 60 && current.design.title === undefined); // each step is undone, so the deck has no design.title here: the title slide size writes design.titleSlide.title only
+  await step('title slide title alignment', () => field(design, 'Title slide title alignment').selectOption('center'), current => current.design.titleSlide?.title?.align === 'center');
   await step('text alignment', () => field(design, 'Text alignment').selectOption('center'), current => current.design.align === 'center');
   await step('content surface', () => field(design, 'Content surface').selectOption('card'), current => current.design.surface === 'card');
   await step('accent font', async () => { const input = field(design, 'Accent font'); await input.fill('Georgia'); await input.press('Enter'); }, current => current.design.fontScheme?.accent === 'Georgia');
@@ -280,7 +280,7 @@ try {
   assert.equal(await field(design, 'Logo for covers, sections and bullets').inputValue(), '', 'the primary organization is the default');
   await step('logo: a specific organization', () => field(design, 'Logo for covers, sections and bullets').selectOption('acme'), current => current.design.logo === 'var:organization.acme.logo');
   await step('logo: a shape of the primary organization', () => field(design, 'Shape to draw').selectOption('icon'), current => current.design.logo === 'var:organization.logo.icon');
-  await step('logo: none', () => field(design, 'Logo for covers, sections and bullets').selectOption('none'), current => current.design.logo === false);
+  await step('logo: none', () => field(design, 'Logo for covers, sections and bullets').selectOption('none'), current => current.design.logo === 'none');
   assert.equal(await field(design, 'Watermark opacity').isDisabled(), true, 'the opacity waits for a watermark image');
   await step('watermark', async () => { const input = field(design, 'Watermark source'); await input.fill('asset:mark'); await input.press('Enter'); }, current => current.design.watermark === 'asset:mark', { preview: true });
   await field(design, 'Watermark source').fill('asset:mark');
@@ -291,13 +291,13 @@ try {
   await waitDoc(current => current.design.watermark === undefined, 'watermark removed again');
   await settle();
   // Picture bullets need a logo: without one the panel says so before export.
-  await step('picture bullets', () => field(design, 'List bullets').selectOption('image'), current => current.design.listBullet === 'image');
+  await step('picture bullets', () => field(design, 'List bullets').selectOption('image'), current => current.design.list?.bullet === 'image');
   assert.match(await error() + await status(), /Picture bullets use the organization's icon logo/, 'picture bullets without a logo are explained');
   await page.locator('#design-controls .opf-dc-warnings').first().waitFor({ state: 'attached' });
   mark('picture bullets warn when no logo is set');
   // No bullets: a label-and-description list draws no marker and no indent; it needs no logo, so the picture-bullet warning goes.
   assert.ok((await field(design, 'List bullets').locator('option').allTextContents()).includes('None (no bullets)'), 'the control offers no bullets');
-  await step('no bullets', () => field(design, 'List bullets').selectOption('none'), current => current.design.listBullet === 'none');
+  await step('no bullets', () => field(design, 'List bullets').selectOption('none'), current => current.design.list?.bullet === 'none');
   assert.equal(await page.locator('#design-controls .opf-dc-warnings li').filter({ hasText: /Picture bullets/ }).count(), 0, 'no bullets raise no picture-bullet warning');
   mark('no bullets offered and set');
   // Header and footer zones, with the logo warning (Insert logo writes a var:organization.logo reference as the zone's image).
@@ -412,7 +412,7 @@ try {
   await step('table banded rows', () => selection.getByLabel('Banded rows').check(), current => current.slides[2].blocks[1].table.rows[1][0].style?.fill === 'surfaceAlt', { preview: true });
   await step('table borders', () => selection.getByLabel(label('Borders')).selectOption('none'), current => current.slides[2].blocks[1].table.rows[0][0].style?.borders?.top?.width === 0, { preview: true });
   await selection.getByLabel(label('Borders')).selectOption('grid');
-  await waitDoc(current => current.slides[2].blocks[1].table.rows[0][0].style?.borders?.left?.width === 1, 'grid borders');
+  await waitDoc(current => current.slides[2].blocks[1].table.rows[0][0].style?.borders?.start?.width === 1, 'grid borders');
   await settle();
   await step('table style reset', () => selection.getByRole('button', { name: 'Reset table style' }).click(), current => !JSON.stringify(current.slides[2].blocks[1].table).includes('style'), { preview: true });
   await button('Undo').click();
@@ -631,7 +631,7 @@ try {
     assert.equal(await pick.inputValue(), 'beta', 'a slide shows the presentation setting it inherits');
     assert.ok((await pick.locator('option').allTextContents()).includes("Primary organization (instead of the presentation's setting)"), 'a slide can name the primary organization over the presentation setting');
     await step('slide logo: the primary organization over the presentation setting', () => pick.selectOption('primary'), current => current.slides[0].design?.logo === 'var:organization.logo' && current.design.logo === 'var:organization.beta.logo');
-    await step('slide logo: none', () => pick.selectOption('none'), current => current.slides[0].design?.logo === false && current.design.logo === 'var:organization.beta.logo');
+    await step('slide logo: none', () => pick.selectOption('none'), current => current.slides[0].design?.logo === 'none' && current.design.logo === 'var:organization.beta.logo');
     await field(design, 'Applies to').selectOption('deck');
     await button('Undo').click();
     await waitDoc(current => current.design.logo === undefined, 'the deck logo undone');

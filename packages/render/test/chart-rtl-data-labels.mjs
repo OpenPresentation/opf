@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {toSvg} from '../dist/svg.js';
 const attrs=source=>Object.fromEntries([...source.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([,key,value])=>[key,value]));
 for(const direction of ['ltr','rtl'])for(const type of ['line-with-markers','area','stacked-area']) {
-  const deck={language:direction==='rtl'?'ar':'en',slides:[{chart:{type,dataLabels:true,data:{columns:['Category','Value'],rows:[['First',10],['Last',20]]}}}]};
+  const deck={language:direction==='rtl'?'ar':'en',slides:[{chart:{type,dataLabels:'all',data:{columns:['Category','Value'],rows:[['First',10],['Last',20]]}}}]};
   const svg=toSvg(deck,1,{trace:true});
   const labels=[...svg.matchAll(/<g\b([^>]*data-opf-source-text="true"[^>]*)>([\s\S]*?)<\/g>/g)]
     .map(([,group,body])=>({path:attrs(group)['data-opf-path'],x:Number(attrs(/<text\b([^>]*)>/.exec(body)?.[1]??'').x)})).filter(label=>/rows\.\d+\.1$/.test(label.path));

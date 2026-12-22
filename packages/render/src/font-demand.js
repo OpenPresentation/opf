@@ -152,7 +152,8 @@ export async function createNodeDemand(
         { path: style.path },
       );
     // FR-13: an author's weight (`requestedWeight`) can resolve where the same weight without it cannot (pickFace).
-    const id = key({ family, weight, italic: !!style.italic }) + (style.requestedWeight !== undefined ? '*' : '');
+    // FR-13 (Q8): so can a family resolved for another (Arimo for Arial, sourceFontFamily), whose named weight face pickFace finds.
+    const id = key({ family, weight, italic: !!style.italic }) + (style.requestedWeight !== undefined ? '*' : '') + (style.sourceFontFamily ? '|' + style.sourceFontFamily.toLowerCase() : '');
     let selected = selections.get(id);
     if (!selected) {
       selected = pickFace(metadata.faces, family, style, {

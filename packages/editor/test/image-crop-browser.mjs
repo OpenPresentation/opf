@@ -27,7 +27,7 @@ try {
   const source = {
     name: 'Crop fixture',
     // Cropping is for pictures that fill their frame; with no layout a picture is shown whole by default (WI-3), so the fixture asks for cover.
-    design: { theme: 'studio', fontScheme: 'roboto', imageFit: 'cover' },
+    design: { theme: 'studio', fontScheme: 'roboto', image: { fit: 'cover' } },
     assets: { photo: { src: png, alt: 'A red and blue picture', title: 'photo.png', mediaType: 'image/png' } },
     slides: [
       // `fit: 'contain'` keeps the picture whole in the flow, as the crop tool is tested on it (a cover picture would take a track, LH-80),
@@ -248,7 +248,7 @@ try {
   const parity = async (deck, slideIndex, label) => {
     for (const fill of [undefined, 'cover']) {
       const variant = structuredClone(deck);
-      if (fill) variant.design.imageFit = fill;
+      if (fill) variant.design.image = { fit: fill };
       const svg = toSvg(variant, slideIndex + 1, { trace: true, catalogs: [defaultCatalog] });
       const tag = svg.match(/<image\b[^>]*data-opf-path="slides\.\d+\.(?:blocks\.0\.)?image"[^>]*>/)[0];
       const attr = (name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))[1];

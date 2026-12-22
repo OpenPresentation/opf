@@ -326,9 +326,8 @@ test("LH-110: all seven authored labels keep explicit geometry, native helper pa
 		);
 		assert.equal(reference.length, 1, "Owned helper restores exactly once");
 		assert.equal(reference[0].value, authored[0].value);
-		assert.equal(reference[0].label, authored[0].label);
+		assert.equal(reference[0].label, authored[0].label, "a label at the end (the default) imports as its text");
 		assert.equal(reference[0].axis, "value");
-		assert.equal(reference[0].labelPosition, "end");
 		assert.equal(reference[0].stroke.dash, "dash");
 		assert.deepEqual(
 			reference[0].stroke,

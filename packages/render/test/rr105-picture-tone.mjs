@@ -14,5 +14,5 @@ const duotone = { recolor: { dark: 'dark2', light: 'accent1' }, overlay: { color
 assert.equal(titleFill(deck(duotone)), LIGHT, 'a dark duotone draws light text');
 assert.equal(titleFill(deck({ ...duotone, appearance: 'light' })), DARK, 'an explicit tone wins');
 assert.equal(titleFill(deck({ overlay: { color: 'dark1', opacity: 0.4 } })), LIGHT, 'a dark full-frame overlay draws light text');
-assert.equal(titleFill(deck({ overlay: false })), DARK, 'a photograph with nothing over it keeps dark text');
+assert.equal(titleFill(deck({ overlay: 'none' })), DARK, 'a photograph with nothing over it keeps dark text');
 console.log('rr105-picture-tone: ok');

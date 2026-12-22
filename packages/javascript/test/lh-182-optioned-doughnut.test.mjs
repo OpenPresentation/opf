@@ -19,11 +19,11 @@ test('all explicit legend positions fill the existing optioned square, with unch
   }
 });
 test('label-only options retain the default side legend geometry; values and ring counts do not move the hole', () => {
-  const standard = of({dataLabels: true});
+  const standard = of({dataLabels: 'all'});
   near(standard.hole.cx, 270); near(standard.hole.cy, 200); near(standard.hole.r, 85.5);
   for (const dataLabels of [false, true, {content: ['category', 'percent'], separator: ' / '}]) assert.deepEqual(of({dataLabels}), standard);
   const one = {columns: data.columns.slice(0, 2), rows: data.rows.map(row => row.slice(0, 2))};
-  assert.deepEqual(of({data: one, legend: 'none', dataLabels: true}), of({legend: 'none', dataLabels: true}));
+  assert.deepEqual(of({data: one, legend: 'none', dataLabels: 'all'}), of({legend: 'none', dataLabels: 'all'}));
 });
 test('a wrapping top/bottom legend reserves every row before the hole, at the original chart text size', () => {
   const long = {columns: ['Category', 'Value'], rows: Array.from({length: 5}, (_, index) => ['Category name that occupies its own legend row ' + index, index + 1])};

@@ -396,7 +396,9 @@ test('--release names the summary after the release, keeps the truth in run.json
   mkdirSync(path.join(deps.runsDir, '0.36.0'));
   writeFileSync(path.join(deps.runsDir, '0.36.0', 'keynote.json'), 'the 0.36.0 baseline');
   // The workspace still says 0.37.0 here; the candidate is released as 0.38.0.
-  const { exit, report } = await runNative(['keynote', '--out', out, '--baseline', 'none', '--write-summary', '--release', '0.38.0'], deps);
+  const options = ['--out', out, '--baseline', 'none', '--write-summary', '--release', '0.38.0'];
+  assert.equal((await runNative(['keynote', ...options], deps)).exit, 2, 'a smoke run cannot write a release summary');
+  const { exit, report } = await runNative(['keynote', '--tier', 'release', ...options], deps);
   assert.equal(exit, 0, lines.join('\n'));
   const file = path.join(deps.runsDir, '0.38.0', 'keynote.json');
   assert.equal(report.summary, file);
@@ -433,6 +435,7 @@ test('the default baseline of a release candidate is the newest summary below th
   }
   assert.equal(resolveBaseline('keynote', undefined, runs).version, '0.37.0');
   assert.equal(resolveBaseline('keynote', undefined, runs, '0.37.0').version, '0.36.0');
+  assert.throws(() => resolveBaseline('keynote', '0.37.0', runs, '0.36.0'), /must be earlier/u);
   assert.equal(opfLine({ opf: { version: '0.36.0', commit: '0123456789abcdef' }, release: '0.37.0' }), 'OPF workspace 0.36.0 at 012345678, release candidate 0.37.0');
   assert.equal(opfLine({ opf: { version: '0.36.0' }, release: null }), 'OPF 0.36.0');
 });
@@ -541,4 +544,39 @@ test('--tier candidate builds the source decks the release tier names (NT-10 gro
   assert.deepEqual(build.calls, [['alpha', 'beta', 'gamma']], 'the release tier with its source deck is built');
   assert.equal(report.selection.total, 4, 'gamma~default is among the hashed release files');
   assert.deepEqual(report.notRun, []);
+});
+
+test('candidate replay applies a completed named-slide review and refuses incomplete evidence', async () => {
+  const { deps, lines, out } = await setup();
+  const release = ['--baseline', 'none', '--tier', 'candidate', '--release', '0.38.0', '--look', 'alpha#1', '--no-sheets'];
+  const live = await runNative(['keynote', '--out', out, ...release, '--write-summary'], deps);
+  assert.equal(live.exit, 1, lines.join('\n'));
+  assert.equal(live.report.summary, undefined);
+  const runDir = path.join(out, 'run');
+  const args = ['keynote', '--from-run', runDir, '--baseline', 'none', '--release', '0.38.0', '--no-sheets', '--write-summary'];
+  const differentCheckout = { ...deps, workspace: () => ({ ...deps.workspace(), commit: 'bad1234' }) };
+  assert.equal((await runNative(args, differentCheckout)).exit, 2, 'a different checkout cannot qualify the run');
+  const unreviewed = await runNative(args, deps);
+  assert.equal(unreviewed.exit, 1, lines.join('\n'));
+  assert.equal(unreviewed.report.summary, undefined);
+  const [item] = unreviewed.report.review.items;
+  assert.equal(item.slide, 1);
+  assert.ok(item.noDefect);
+  const sidecar = path.join(runDir, 'review.json');
+  writeFileSync(sidecar, JSON.stringify({ decisions: [{ key: item.key, disposition: 'no-defect', rationale: 'Native and OPF both show the expected text and positions.' }] }));
+  const reviewed = await runNative([...args, '--review', sidecar], deps);
+  assert.equal(reviewed.exit, 0, lines.join('\n'));
+  assert.equal(reviewed.report.review.applied.length, 1);
+  const summary = JSON.parse(readFileSync(reviewed.report.summary, 'utf8'));
+  assert.equal(summary.files.find(({ id }) => id === 'alpha~default').classes[0], 's');
+  const classified = JSON.parse(readFileSync(path.join(runDir, 'classify.json'), 'utf8'));
+  assert.equal(classified.files.find(({ id }) => id === 'alpha~default').slides[0].class, 'new');
+
+  const resultFile = path.join(runDir, 'files', 'alpha~default', 'result.json');
+  const result = JSON.parse(readFileSync(resultFile, 'utf8'));
+  result.verbs.render.status = 'not-run';
+  writeFileSync(resultFile, JSON.stringify(result));
+  const incomplete = await runNative([...args, '--review', sidecar, '--force-summary'], deps);
+  assert.equal(incomplete.exit, 2);
+  assert.equal(incomplete.report.summary, undefined);
 });

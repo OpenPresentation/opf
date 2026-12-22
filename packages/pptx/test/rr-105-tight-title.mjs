@@ -60,5 +60,5 @@ assert.ok(diagnostics.some(value => value.code === 'native-body-fallback' && val
 // Import: the authored titles, no line spacing in the document.
 const imported = await fromPptx(bytes);
 assert.deepEqual(imported.slides.map(slide => slide.title), deck.slides.map(slide => slide.title));
-assert.ok(!JSON.stringify(imported.slides).includes('lineSpacing'), 'the spacing under 100% is not imported as an authored property');
+assert.ok(!JSON.stringify(imported.slides).includes('lineHeight'), 'the spacing under 100% is not imported as an authored property');
 console.log(`RR-105 tight titles passed: ${CASES.length} faces bound at a pitch under the single line, a face not measured falls back, the titles round trip.`);

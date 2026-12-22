@@ -4,7 +4,9 @@
   "description": "Focused technical fixture covering every concrete slide content payload shape.",
   "language": "en-US",
   "design": {
-    "imageFit": "contain"
+    "image": {
+      "fit": "contain"
+    }
   },
   "slides": [
     {

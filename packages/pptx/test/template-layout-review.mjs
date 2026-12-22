@@ -4,7 +4,9 @@ import {unzipSync, zipSync} from 'fflate';
 import {toPptx, fromPptx} from '../dist/index.js';
 import {regionIndexes, foreignLayoutReference} from '../dist/template-layouts.js';
 
-const layouts = JSON.parse(await readFile(new URL('./fixtures/layout-templates-0.19.json', import.meta.url))).layouts;
+const fixtureLayouts = JSON.parse(await readFile(new URL('./fixtures/layout-templates-0.19.json', import.meta.url))).layouts;
+// OPF 0.38 (FR-19): a record names the kind of slide it makes with `type`; the frozen 0.19 records predate it, so the two a foreign title or section layout maps to say theirs.
+const layouts = {...fixtureLayouts, cover: {...fixtureLayouts.cover, type: 'title'}, section: {...fixtureLayouts.section, type: 'section'}};
 const catalogs = [{source: 'pkg:@openpresentation/gallery@2', layouts}];
 const options = {catalogs, seed: 1, timestamp: '2026-01-01T00:00:00Z', strict: false, provenance: 'full'};
 const dec = new TextDecoder(), enc = new TextEncoder();

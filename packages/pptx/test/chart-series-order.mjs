@@ -24,7 +24,7 @@ const chartParts = bytes => {
 
 // 1. Every classic type, plain, with data labels, and with a category highlight (per-point c:dPt), for two series and one.
 for (const type of CLASSIC) {
-  const variants = [{}, {dataLabels: true}, ...(type === 'scatter' ? [] : [{highlight: {categories: ['Q2']}, dataLabels: true}])];
+  const variants = [{}, {dataLabels: 'all'}, ...(type === 'scatter' ? [] : [{highlight: {categories: ['Q2']}, dataLabels: 'all'}])];
   for (const extra of variants) for (const rows of type === 'scatter' ? [scatterData] : [data, single]) {
     const parts = chartParts(await toPptx({slides: [{title: type, chart: {type, data: rows, ...extra}}]}));
     assert.ok(parts.length >= 1, `${type}: a classic chart part`);
@@ -36,7 +36,7 @@ for (const type of CLASSIC) {
 // 2. The issue's repro: a line chart with data labels writes c:marker before c:dLbls in every series, and nothing bar-only.
 {
   for (const type of ['line', 'line-with-markers']) {
-    const [xml] = chartParts(await toPptx({slides: [{title: type, chart: {type, data, dataLabels: true}}]}));
+    const [xml] = chartParts(await toPptx({slides: [{title: type, chart: {type, data, dataLabels: 'all'}}]}));
     const series = [...xml.matchAll(/<c:ser>[\s\S]*?<\/c:ser>/g)].map(match => match[0]);
     assert.equal(series.length, 2);
     for (const ser of series) {

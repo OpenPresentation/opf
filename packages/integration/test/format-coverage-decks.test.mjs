@@ -24,10 +24,8 @@ const EXPECTED_WARNINGS = {
 	"coverage-charts": ["opf/chart-mapping-adapted"],
 	"coverage-template": ["opf/variable-unfilled"],
 	"coverage-warnings": ["opf/shape-off-slide", "opf/shape-anchor-size-unit", "opf/timeline-period-short"],
-	// DD-07 retired the gallery theme `classic`; these pinned qualification decks keep naming it (coverage-design by id, coverage-catalogs
-	// embedded under catalogs.default) until they are resealed.
-	"coverage-catalogs": ["opf/catalog-record-not-in-source"],
-	"coverage-design": ["opf/unresolved-reference"],
+	// coverage-design (by id) and coverage-catalogs (embedded under catalogs.default) name the gallery theme `classic`: DD-07 retired it
+	// and they warned until it was restored on 2026-12-18; now they have no warning, so none is expected.
 	// DD-07b made the engine default font scheme studio's Figtree: coverage-text names no font scheme and sets one run in "Aptos Display" on
 	// purpose, which is outside the default scheme now. The pinned deck keeps it until it is resealed.
 	"coverage-text": ["opf/font-outside-scheme"],

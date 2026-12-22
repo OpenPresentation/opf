@@ -132,7 +132,7 @@ assert.deepEqual(readChartOptions({ type: "column", data: { src: "asset:missing"
   setChartOptions(editor, C, { highlight: { mutedColor: null, color: "#C2410C" } });
   assert.deepEqual(chartNow().highlight, { categories: ["Q3"], color: "#C2410C" }, "one color set, one removed");
   assert.throws(() => setChartOptions(editor, C, { highlight: { color: 7 } }), /must be a color/);
-  setChartOptions(editor, C, { legend: "bottom", dataLabels: true });
+  setChartOptions(editor, C, { legend: "bottom", dataLabels: "all" });
   assert.equal(chartNow().colorBy, "category");
   assert.equal(chartNow().colorContrast, "adjust");
   assert.deepEqual(chartNow().colors, ["#F4C2C2", "#C9E4CA", "#C6D8F0"]);

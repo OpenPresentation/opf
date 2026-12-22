@@ -1,5 +1,5 @@
 // WI-2 (whole-group placement): the single-message layouts place the title and what belongs to it as one group, and
-// the agenda beside its title (0.34 agenda-split, OPF 0.35 agenda with design.title.position start) binds as an opener. Each changed record is checked against the geometry of its 0.26.10 form.
+// the agenda beside its title (0.34 agenda-split, OPF 0.35 agenda with design.title.position start) binds as a title slide. Each changed record is checked against the geometry of its 0.26.10 form.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { composeSlide } from '@openpresentation/opf/composition';
@@ -69,7 +69,7 @@ test('a contact or QR image on the closing is shown whole (contain), not cropped
   const result = compose('closing', { title: 'Agree the pilot team', blocks: [{ image }, { text: 'Continue the conversation' }] });
   const picture = result.items.find((item) => item.field === 'image');
   assert.equal(picture.image.fit, 'contain');
-  assert.equal(gallery.layouts.closing.design.imageFit, 'contain');
+  assert.equal(gallery.layouts.closing.design.image?.fit, 'contain');
 });
 
 test('quote centres the title and the quotation as one group', () => {
@@ -112,5 +112,5 @@ test('the image record says when the picture fills the frame and when it is show
   assert.match(record.description, /whole/);
   assert.match(record.description, /cover/);
   // LH-104: auto covers a near-fitting picture and shows any other whole.
-  assert.equal(record.design.imageFit, 'auto');
+  assert.equal(record.design.image?.fit, 'auto');
 });

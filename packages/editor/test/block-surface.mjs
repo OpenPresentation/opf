@@ -40,7 +40,14 @@ assert.deepEqual(editor.presentation, original);
 
 // An invalid surface is refused before it reaches the document.
 assert.throws(() => prepareSurface(editor.presentation, "slides.0.blocks.2", "glass"), /surface/);
-assert.throws(() => setSurface(editor, "slides.0.blocks.2", { fill: "light2", radius: 12 }));
+// OPF 0.38 (FR-14) made radius a surface key; a key the surface does not declare, or radius beside adjust, is refused.
+assert.throws(() => setSurface(editor, "slides.0.blocks.2", { fill: "light2", cornerRadius: 12 }));
+assert.throws(() => setSurface(editor, "slides.0.blocks.2", { fill: "light2", radius: 12, adjust: { adj: 0.2 } }));
+assert.deepEqual(editor.presentation, original);
+// A radius is a valid surface key: one undo step puts the block back.
+setSurface(editor, "slides.0.blocks.2", { fill: "light2", radius: 12 });
+assert.deepEqual(getSurface(editor.presentation, "slides.0.blocks.2"), { fill: "light2", radius: 12 });
+editor.undo();
 assert.deepEqual(editor.presentation, original);
 
 // A layout region: the path of the region in the deck's copy of the layout record.

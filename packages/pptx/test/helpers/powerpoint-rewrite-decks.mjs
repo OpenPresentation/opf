@@ -18,19 +18,19 @@ const pictures = {'pictures/wide.png': png(4, 1), 'pictures/wide-16x9.png': png(
 export const withPictures = {imageResolver: src => (pictures[src] ? {data: pictures[src], mediaType: 'image/png'} : undefined)};
 
 export const formatsChart = {type: 'stacked-bar', legend: 'none', data: {columns: ['Team', {name: 'Plan', format: '$#,##0'}, {name: 'Actual', format: '#,##0 units'}], rows: [['North', 120, 95], ['South', 80, 102]]}};
-export const labeledChart = {type: 'column', legend: 'none', dataLabels: true, data: {columns: ['Team', {name: 'Plan', format: '$#,##0'}, {name: 'Actual', format: '#,##0 units'}], rows: [['North', 120, 95], ['South', 80, 102]]}};
+export const labeledChart = {type: 'column', legend: 'none', dataLabels: 'all', data: {columns: ['Team', {name: 'Plan', format: '$#,##0'}, {name: 'Actual', format: '#,##0 units'}], rows: [['North', 120, 95], ['South', 80, 102]]}};
 export const breaksChart = {type: 'column', legend: 'none', highlight: {categories: ['Search\nqueries']}, data: {columns: ['Source', 'Visits'], rows: [['Direct\nvisits', 40], ['Search\nqueries', 75], ['Referrals', 22]]}};
 const line = {width: 1, color: '#2E6F95'}, none = {width: 0};
 const cell = (value, borders) => ({value, style: {borders}});
 // Every shared edge stated alike by both cells.
 export const ruledTable = {columns: ['Item', {name: 'Plan', format: '$#,##0'}, {name: 'Actual', format: '$#,##0'}], rows: [
-  [cell('Travel', {right: line, bottom: line}), cell(120, {left: line, right: line, bottom: line}), cell(95, {left: line, bottom: line})],
-  [cell('Venue', {top: line, right: line}), cell(80, {top: line, left: line, right: line}), cell(102, {top: line, left: line})]
+  [cell('Travel', {end: line, bottom: line}), cell(120, {start: line, end: line, bottom: line}), cell(95, {start: line, bottom: line})],
+  [cell('Venue', {top: line, end: line}), cell(80, {top: line, start: line, end: line}), cell(102, {top: line, start: line})]
 ]};
 // Neighboring cells whose styles state different lines for their shared edge.
 export const mixedTable = {columns: ['Item', 'Plan', 'Actual'], rows: [
-  [cell('Travel', {right: none}), cell(120, {left: line, right: none}), cell(95, {left: line})],
-  [cell('Venue', {top: none, right: none}), cell(80, {top: line, left: line}), cell(102, {top: line, left: line})]
+  [cell('Travel', {end: none}), cell(120, {start: line, end: none}), cell(95, {start: line})],
+  [cell('Venue', {top: none, end: none}), cell(80, {top: line, start: line}), cell(102, {top: line, start: line})]
 ]};
 
 export const decks = {

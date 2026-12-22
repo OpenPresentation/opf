@@ -16,7 +16,7 @@ const listShapes = xml => [...xml.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map(([sha
 const listItems = result => (result.slides[0].blocks ?? [result.slides[0]]).find(block => block.items ?? block.type === 'list')?.items ?? result.slides[0].items;
 const plainText = value => typeof value === 'string' ? value : Array.isArray(value) ? value.map(run => run.text ?? run).join('') : value;
 
-const none = {design: {listBullet: 'none'}, slides: [{title: 'Pillars', items: ITEMS}]};
+const none = {design: {list: { bullet: 'none' }}, slides: [{title: 'Pillars', items: ITEMS}]};
 const bulleted = {slides: [{title: 'Pillars', items: ITEMS}]};
 
 // Export: every line is a:buNone, with no character bullet, no auto-number, no picture bullet and no margin or hanging indent.
@@ -41,7 +41,7 @@ const bulleted = {slides: [{title: 'Pillars', items: ITEMS}]};
 
 // Export: numbering still draws native numbers under listBullet none.
 {
-  const numbered = {design: {listBullet: 'none'}, slides: [{title: 'Steps', items: ['One', 'Two'], numbering: 'arabic'}]};
+  const numbered = {design: {list: { bullet: 'none' }}, slides: [{title: 'Steps', items: ['One', 'Two'], numbering: 'arabic'}]};
   const shapes = listShapes(await slideXml(numbered));
   assert.ok(shapes.every(shape => /<a:buAutoNum type="arabicPeriod"/.test(shape)));
 }
@@ -49,7 +49,7 @@ const bulleted = {slides: [{title: 'Pillars', items: ITEMS}]};
 // Round trip: the list comes back as one list of the same entries, with listBullet none.
 {
   const back = await fromPptx(await toPptx(none, {seed: 1}), {});
-  assert.equal(back.design?.listBullet, 'none');
+  assert.equal(back.design?.list?.bullet, 'none');
   const items = listItems(back);
   assert.equal(items.length, 3);
   assert.deepEqual(items.map(item => plainText(typeof item === 'object' && !Array.isArray(item) ? item.text : item)), ['Clear scope', 'Consistent measures', 'A plain entry']);
@@ -59,10 +59,10 @@ const bulleted = {slides: [{title: 'Pillars', items: ITEMS}]};
 
 // Round trip with the hint on the slide only, and with the list's lines edited away: the shapes are not guessed into a list.
 {
-  const slideOnly = {slides: [{title: 'Pillars', items: ITEMS, design: {listBullet: 'none'}}]};
+  const slideOnly = {slides: [{title: 'Pillars', items: ITEMS, design: {list: { bullet: 'none' }}}]};
   const back = await fromPptx(await toPptx(slideOnly, {seed: 1}), {});
   assert.equal(listItems(back).length, 3);
-  assert.equal(back.slides[0].design?.listBullet, 'none');
+  assert.equal(back.slides[0].design?.list?.bullet, 'none');
   const diagnostics = [];
   const xml = await slideXml(none);
   assert.ok(xml.includes('OPF list'));

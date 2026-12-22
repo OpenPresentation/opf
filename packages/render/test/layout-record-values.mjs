@@ -1,7 +1,7 @@
 // OPF 0.38 (title keys, opf#1690): every design value a gallery layout record keeps must change how the record draws. In the single order
 // (slide > layout record > deck > theme) a record's value beats the deck's, so a value that only restates what the engine does without it
 // blocks a deck's own value for nothing (decisions.md, "Title keys", row "Gallery record defaults"). For each record and each value of its
-// design (each field of design.title, design.subtitle and design.opener), the record is drawn with and without that value: its twelve
+// design (each field of design.title, design.subtitle and design.titleSlide), the record is drawn with and without that value: its twelve
 // template slides (layout-template-fixture.mjs), a slide with a title and subtitle only, and one slide per kind (picture, list, metric, text)
 // with a block of that kind in every region that accepts it. A value whose removal leaves every slide byte-identical fails, unless it is an
 // exception below with the decisions.md row that keeps it. The companion layout-record-defaults.mjs proves the values the branch dropped.
@@ -14,7 +14,7 @@ import { payload, templateDeck } from './layout-template-fixture.mjs';
 /** Values kept although no probe slide draws differently without them, each with the decisions.md row that keeps it. */
 const KEPT = {
   // decisions.md, "Title keys", row "Gallery record defaults": `align: "start"` stays on the records that set it (a metric centers by
-  // default, and a deck's centered body must not reach these openers and beside layouts), although their probe slides draw the same; LH-200's cover-top and cover-middle keep the cover's.
+  // default, and a deck's centered body must not reach these title slides and beside layouts), although their probe slides draw the same; LH-200's cover-top and cover-middle keep the cover's.
   align: { value: 'start', records: ['agenda-beside', 'closing', 'cover', 'cover-middle', 'cover-split', 'cover-top', 'list-beside', 'section', 'section-picture'], row: 'Gallery record defaults' },
 };
 
@@ -37,7 +37,7 @@ function draw(id, record) {
   return toSvg(deck, { trace: true });
 }
 
-const STYLE_OBJECTS = new Set(['title', 'subtitle', 'opener']);
+const STYLE_OBJECTS = new Set(['title', 'subtitle', 'titleSlide']);
 const valuesOf = (design) => Object.entries(design).flatMap(([key, value]) => (STYLE_OBJECTS.has(key) && value && typeof value === 'object' ? Object.keys(value).map((field) => [key, field]) : [[key]]));
 const without = (design, [key, field]) => {
   const next = structuredClone(design);

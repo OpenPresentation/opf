@@ -122,14 +122,14 @@ const captionUnsupportedPayload: RuleText = (finding) => {
 const chipUnsupportedPayload: RuleText = (finding) => {
   const type = text(params(finding).type) ?? match(finding.message, /; this payload is '(.+?)'/)?.[1];
   return {
-    message: `${code("chip")} styles the icon chips of a list, a metric or a group; this block is ${type ? kindPhrase(type) : "none of them"}.`,
-    next: `remove ${code("chip")}, or put it on the list, metric or group whose icons it styles (a shape's icon takes ${code("iconColor")}).`,
+    message: `An ${code("icon")} with no name styles the icons of a list, a metric or a group; this block is ${type ? kindPhrase(type) : "none of them"}.`,
+    next: `name the icon, or put its look on the list, metric or group whose icons it styles (a shape's icon takes ${code("icon.color")}).`,
   };
 };
 
 const chipUnused: RuleText = () => ({
-  message: `This ${code("chip")} styles no icon: nothing under it has an ${code("icon")}.`,
-  next: `add ${code("icon")} to the entries, the metric or the group it should style, or remove the chip.`,
+  message: `This icon look styles no icon: nothing under it has an ${code("icon")}.`,
+  next: `add ${code("icon")} to the entries, the metric or the group it should style, or remove the look.`,
 });
 
 const imageOptionUnsupportedPayload: RuleText = (finding) => {
@@ -172,7 +172,7 @@ const textOptionUnsupportedPayload: RuleText = (finding) => {
   const field = text(params(finding).field) ?? match(finding.message, /^(\w+) is only valid on a block with text/)?.[1];
   const type = text(params(finding).type) ?? match(finding.message, /; this payload is '(.+?)'/)?.[1];
   if (!field) return undefined;
-  const spacing = field === "lineSpacing" || field === "paragraphSpacing";
+  const spacing = field === "lineHeight" || field === "paragraphSpacing";
   return {
     message: `${code(field)} only applies to ${spacing ? "text" : "text and lists"}; this block is ${type ? kindPhrase(type) : "not text"}.`,
     next: `remove ${code(field)}, or move it onto a block with ${spacing ? "`text`" : "`text` or `items`"}.`,
@@ -389,6 +389,15 @@ const numberFormatInvalid: RuleText = (finding, _context, helpers) => {
   };
 };
 
+// OPF 0.38: a diagram highlight naming a node, set or link the diagram does not have.
+const diagramHighlightUnknownName: RuleText = (finding) => {
+  const link = /^highlight names link /.test(finding.message);
+  return {
+    message: link ? "The highlight names a link the diagram does not draw, so that entry highlights nothing." : "The highlight names a part the diagram does not have as an id or label, so that entry highlights nothing.",
+    next: "name a node or set by its id or label as the diagram draws it, and a link by its two ends, or remove the entry.",
+  };
+};
+
 const chartHighlightUnknownName: RuleText = (finding) => {
   const series = match(finding.message, /^highlight names series ("(?:[^"\\]|\\.)*"), which the chart data does not have as a column; use one of (.+)$/);
   if (series) {
@@ -565,7 +574,7 @@ const variableReferenceUnknown: RuleText = (finding, _context, helpers) => {
 };
 
 // The names a run `color` may take besides a hex color and a `var:` reference (the color scheme's slots, roles and named colors).
-const SCHEME_COLORS = ["accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "dark1", "dark2", "light1", "light2", "hyperlink", "followedHyperlink", "primary", "secondary", "accent", "background", "surface", "surfaceAlt", "text", "textSecondary", "good", "bad", "neutral", "highlight", "muted"];
+const SCHEME_COLORS = ["accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "dark1", "dark2", "light1", "light2", "hyperlink", "followedHyperlink", "primary", "secondary", "accent", "background", "surface", "surfaceAlt", "text", "textSecondary", "positive", "negative", "neutral", "highlight", "muted"];
 
 const runColorUnrecognized: RuleText = (finding, _context, helpers) => {
   const value = text(params(finding).color) ?? match(finding.message, /^run color '(.+?)' is not/)?.[1] ?? text(helpers.valueAt(helpers.segments));
@@ -934,6 +943,7 @@ export const FORMAT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/variable-invalid-value": variableInvalidValue,
   "opf/variable-unknown-builtin": variableUnknownBuiltin,
   "opf/chart-highlight-unknown-name": chartHighlightUnknownName,
+  "opf/diagram-highlight-unknown-name": diagramHighlightUnknownName,
   "opf/table-highlight-unknown-name": tableHighlightUnknownName,
   "opf/table-color-scale-unknown-column": tableColorScaleUnknownColumn,
   "opf/variable-format": variableFormat,

@@ -16,6 +16,7 @@ import { isShapeBlock, shapeIssues, SHAPE_BLOCK_KEYS } from "./shape-block.js";
 import { BLOCK_SIZE_KEY } from "./block-size.js";
 import { PositionRangeError, connectorAdjustPreset, isOverlayConnector, overlayIssues, representablePositionBox } from "./overlay-shapes.js";
 import { codeHighlightLines } from "./code-highlight.js";
+import { diagramHighlightNameIssues } from "./diagram.js";
 import { entryId, isRecord, pathFor, visitContentPayloads, visitPayloadItems } from "./content-walk.js";
 import { gridCellSpan, isGridCell, nearestGridCell } from "./grid-cells.js";
 import {rowCells, tableGrid} from "./table.js";
@@ -324,7 +325,7 @@ function isImplicitBlocksComposition(
   return inferred.length > 1;
 }
 
-const TEXT_OPTION_FIELDS = ["fontWeight", "letterSpacing", "caps", "lineSpacing", "paragraphSpacing"] as const;
+const TEXT_OPTION_FIELDS = ["fontWeight", "letterSpacing", "caps", "lineHeight", "paragraphSpacing"] as const;
 
 function validateContentPayload(
   value: Record<string, unknown>,
@@ -347,11 +348,11 @@ function validateContentPayload(
     for (const field of shapeOptionFields) if (hasOwn(value, field) && !(field === "hidden" && options.slideRoot)) issues.push(semanticIssue(pathFor(path, field), `${field} is only valid on a shape block; ${reason}`, { code: "shape-option-unsupported-payload", field, ...params }));
   };
   // FR-13: the typography options belong to a payload with text: fontWeight, letterSpacing and caps to its text, a list or a shape's text;
-  // lineSpacing and paragraphSpacing to its text only (a list keeps its own spacing).
+  // lineHeight and paragraphSpacing to its text only (a list keeps its own spacing).
   const withText = hasOwn(value, "text"), withList = hasOwn(value, "items") || hasOwn(value, "bullets");
   for (const field of TEXT_OPTION_FIELDS) {
     if (!hasOwn(value, field)) continue;
-    const spacing = field === "lineSpacing" || field === "paragraphSpacing";
+    const spacing = field === "lineHeight" || field === "paragraphSpacing";
     if (spacing ? withText : withText || withList) continue;
     const type = hasBlocks || explicitType === "group" ? "group" : isContentKind(explicitType) ? explicitType : inferredKinds(value)[0];
     issues.push(semanticIssue(pathFor(path, field), `${field} is only valid on ${spacing ? "a block with text" : "a block with text or a list"}; ${type ? `this payload is '${type}'` : "this payload has no text"}`, { code: "text-option-unsupported-payload", field, ...(type ? { type } : {}) }));
@@ -450,8 +451,9 @@ function validateContentPayload(
   if (hasOwn(value, "caption") && !captionableKinds.has(resolvedKind)) issues.push(captionIssue(`this payload is '${resolvedKind}'`, { type: resolvedKind }));
   if (resolvedKind !== "image") imageOptionIssues(`this payload is '${resolvedKind}'`, { type: resolvedKind }, resolvedKind === "shape" ? shapeImageFields : undefined);
   if (resolvedKind !== "shape") shapeOptionIssues(`this payload is '${resolvedKind}'`, { type: resolvedKind });
-  // FR-12: `chip` styles the icon chips of a list, a metric or a group (a group's blocks are checked above); nothing else draws one.
-  if (hasOwn(value, "chip") && !options.slideRoot && !hasOwn(value, "items") && !hasOwn(value, "bullets") && !hasOwn(value, "metric")) issues.push(semanticIssue(pathFor(path, "chip"), `chip is only valid on a list, a metric or a group; this payload is '${resolvedKind}'`, { code: "chip-unsupported-payload", field: "chip", type: resolvedKind }));
+  // FR-12, OPF 0.38: an `icon` with no name sets the look of the icons of a list, a metric or a group (a group's blocks are checked above);
+  // nothing else draws one.
+  if (isRecord(value.icon) && value.icon.name === undefined && !options.slideRoot && !hasOwn(value, "items") && !hasOwn(value, "bullets") && !hasOwn(value, "metric")) issues.push(semanticIssue(pathFor(path, "icon"), `an icon with no name (the look of the icons inside) is only valid on a list, a metric or a group; this payload is '${resolvedKind}'`, { code: "chip-unsupported-payload", field: "icon", type: resolvedKind }));
   // SH-02: adjust names and ranges of the preset (an image's mask too), and a link on a hidden shape.
   if (resolvedKind === "shape" || resolvedKind === "image")
     for (const issue of shapeIssues(value, (...keys) => keys.reduce((at, key) => pathFor(at, key), path))) issues.push(semanticIssue(issue.path, issue.message, { code: issue.code, ...issue.params }));
@@ -819,7 +821,7 @@ function chartTypeWarnings(
 }
 
 // RR-54: chart and table data. Errors: dataset-unknown, dataset-field-unknown, datasource-unknown (FR-04), data-column-duplicate,
-// chart-mapping-unknown-column, chart-highlight-unknown-name (FA-14), number-format-invalid. Warnings: datasource-credentials and dataset-stale (FR-04), chart-value-not-numeric (not for
+// chart-mapping-unknown-column, chart-highlight-unknown-name (FA-14), diagram-highlight-unknown-name (0.38), number-format-invalid. Warnings: datasource-credentials and dataset-stale (FR-04), chart-value-not-numeric (not for
 // null, "" or a 'var:<id>' cell whose variable is a number), chart-mapping-adapted, chart-highlight-adapted, chart-series-dropped (LH-60),
 // chart-option-adapted (FR-20: colorBy on a chart of several series).
 function dataIssues(value: unknown, asOf?: string): { errors: ValidationIssue[]; warnings: ValidationIssue[] } {
@@ -848,6 +850,11 @@ function dataIssues(value: unknown, asOf?: string): { errors: ValidationIssue[];
       add(chartDrawDiagnostics(node.chart, resolved, pathFor(path, "chart"), { language: typeof value.language === "string" ? value.language : undefined }));
     }
     if (isRecord(node.table)) add(resolveTableData(node.table, value, { path: pathFor(path, "table") }).diagnostics);
+    // OPF 0.38: a diagram highlight that names a node, set or link the diagram does not have (an error, as chart.highlight's is).
+    if (node.diagram !== undefined) {
+      const at = pathFor(path, "diagram");
+      add(diagramHighlightNameIssues(node.diagram).map(issue => ({ code: issue.code as DataDiagnostic["code"], severity: "error" as const, path: issue.path.split(".").reduce(pathFor, at), message: issue.message })));
+    }
     // FR-06: a metric linked to data: its dataset and fields (errors), its aggregate, empty rows, change and stale literals (warnings).
     if (isRecord(node.metric)) add(resolveMetric(node.metric, value, { path: pathFor(path, "metric"), ...(typeof value.language === "string" ? { language: value.language } : {}) }).diagnostics);
   };
@@ -860,7 +867,7 @@ function dataIssues(value: unknown, asOf?: string): { errors: ValidationIssue[];
   return out;
 }
 
-const cellBorderEdges = ["top", "right", "bottom", "left"] as const;
+const cellBorderEdges = ["top", "bottom", "start", "end"] as const;
 
 // Mirrors the id shape shared by ColorRef's 'var:<id>' form and the property
 // names of the variables map: the one id an author could actually declare.
@@ -874,7 +881,7 @@ const schemeColorNames = new Set([
   "accent1", "accent2", "accent3", "accent4", "accent5", "accent6",
   "dark1", "dark2", "light1", "light2", "hyperlink", "followedHyperlink",
   "primary", "secondary", "accent", "background", "surface", "text", "textSecondary",
-  "good", "bad", "neutral", "highlight", "muted",
+  "positive", "negative", "neutral", "highlight", "muted",
 ]);
 
 // Visit exactly the schema's ColorRef positions. A key-name walk would also
@@ -1120,10 +1127,10 @@ function presentationReferenceWarnings(value: unknown, catalogs: readonly Catalo
     // code.highlight: an entry past the last line, or a range written end before start, marks nothing.
     const highlightWarnings = (payload: Record<string, unknown>, path: string): void => {
       const code = payload.code;
-      if (!isRecord(code) || !Array.isArray(code.highlight) || typeof code.source !== "string") return;
-      for (const finding of codeHighlightLines(code.highlight, code.source).issues) {
+      if (!isRecord(code) || !isRecord(code.highlight) || !Array.isArray(code.highlight.lines) || typeof code.source !== "string") return;
+      for (const finding of codeHighlightLines(code.highlight.lines, code.source).issues) {
         if (finding.code === "code-highlight-invalid") continue;
-        issues.push(semanticIssue(pathFor(pathFor(pathFor(path, "code"), "highlight"), String(finding.index)), finding.message, { code: finding.code }));
+        issues.push(semanticIssue(pathFor(pathFor(pathFor(pathFor(path, "code"), "highlight"), "lines"), String(finding.index)), finding.message, { code: finding.code }));
       }
     };
     highlightWarnings(slide, slidePath);

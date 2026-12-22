@@ -198,8 +198,8 @@ slide tag colour rule, quote provenance) stay in the [font burndown](../font-fid
   renderer 0.12.0, PPTX 0.12.2 and editor 0.11.1 (pptx-gallery `c349a61`): no value regressed against the 0.11.4 train
   or the RR-16 candidate run. Results (RR-20 row evidence):
   [audit A](../font-fidelity-everywhere/gallery-support/audit-a/SUMMARY.md),
-  [audit B](../font-fidelity-everywhere/gallery-support/audit-b/results.json) with the
-  [catalog-only values](../font-fidelity-everywhere/gallery-support/audit-b/results-2026-10-02-published-0.12-catalog-only.json),
+  [audit B](https://github.com/OpenPresentation/opf/blob/c705937b24cc3bfc5117cd671cfdc1606470b71e/docs/programs/font-fidelity-everywhere/gallery-support/audit-b/results.json) with the
+  [catalog-only values](https://github.com/OpenPresentation/opf/blob/c705937b24cc3bfc5117cd671cfdc1606470b71e/docs/programs/font-fidelity-everywhere/gallery-support/audit-b/results-2026-10-02-published-0.12-catalog-only.json),
   the [parity run](../font-fidelity-everywhere/gallery-support/parity/PARITY-2026-10-02-published-0.12.md) with its
   [catalog-only run](../font-fidelity-everywhere/gallery-support/parity/PARITY-2026-10-02-published-0.12-catalog-only.md),
   the measurement record in [gallery-support.md](../font-fidelity-everywhere/gallery-support.md), the RR-44 and slot-check

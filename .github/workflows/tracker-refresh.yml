@@ -43,6 +43,7 @@ jobs:
       # The font tracker first: the gallery tracker reads it. Both scripts use only Node and committed data.
       - name: Regenerate
         run: |
+          node scripts/fetch-assets.mjs --fidelity
           node scripts/build-font-tracker.mjs
           node scripts/build-gallery-tracker.mjs
 

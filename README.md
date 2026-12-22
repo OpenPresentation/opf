@@ -10,6 +10,7 @@
 [![npm version](https://img.shields.io/npm/v/@openpresentation/opf?label=npm)](https://www.npmjs.com/package/@openpresentation/opf)
 [![license](https://img.shields.io/npm/l/@openpresentation/opf)](./LICENSE)
 [![CI](https://github.com/OpenPresentation/opf/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/OpenPresentation/opf/actions/workflows/ci.yml)
+[![Follow @OpenPresFormat on X](https://img.shields.io/badge/follow-%40OpenPresFormat-000000?logo=x)](https://x.com/OpenPresFormat)
 
 **Your agent writes the deck; you get a real, editable PowerPoint.**
 
@@ -78,7 +79,7 @@ npx @openpresentation/cli@latest skills install --agent cursor
 
 > **Why I built this:** _TODO(Michael): one or two sentences in your own words._
 
-This repository holds the Open Presentation Format (OPF), its JSON Schemas, the default design catalog, the MCP server and the seven MIT packages that validate, render, edit and export it. Website and docs: [openpresentation.org](https://www.openpresentation.org).
+This repository holds the Open Presentation Format (OPF), its JSON Schemas, the default design catalog, the MCP server and the seven MIT packages that validate, render, edit and export it. Website and docs: [openpresentation.org](https://www.openpresentation.org). News and releases: [@OpenPresFormat](https://x.com/OpenPresFormat) on X.
 
 ## Make a deck three ways
 
@@ -282,3 +283,7 @@ The published `@openpresentation/opf` package carries the schemas, catalogs, ref
 ## License
 
 MIT. See [LICENSE](./LICENSE).
+
+## Building from a clone
+
+Run `pnpm install --frozen-lockfile` at the repository root to [restore pinned fonts, photos and test data](docs/checkout.md) before building.

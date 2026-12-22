@@ -17,7 +17,7 @@
 // first slide's native part sits, else where core draws a default footer.
 
 import {XMLParser} from 'fast-xml-parser';
-import {DEFAULT_DATE_FORMAT, FIELD_LANGUAGE, dateFormatOfField, formatDate, hasSlideNumberField, isBareSlideNumber, slideNumberTemplate} from './furniture-fields.js';
+import {DEFAULT_DATE_FORMAT, FIELD_LANGUAGE, dateFormatOfField, foldZoneDate, formatDate, hasSlideNumberField, isBareSlideNumber, slideNumberTemplate} from './furniture-fields.js';
 
 const enc = new TextEncoder(), dec = new TextDecoder('utf-8', {fatal: true});
 const parser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', parseTagValue: false, trimValues: false});
@@ -128,7 +128,8 @@ export function attachNativePlaceholders(entries, records, bands = new Map(), fo
 // The text style a footer placeholder defaults to: the run properties of the deck's
 // first native footer shape (else its first furniture shape), read from the finished
 // slide (colors already theme references), so a footer added natively matches the
-// exported ones. A hyperlink belongs to one slide's relationships and is dropped.
+// exported ones: its size, its weight (b), its capitals (cap) and letter spacing (spc) (FR-18, design.footer), its fill and
+// its font. A hyperlink belongs to one slide's relationships and is dropped.
 function furnitureRunStyle(slideXmls, names) {
   for (const native of [true, false]) for (const xml of slideXmls) for (const [shape] of xml.matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)) {
     const name = shape.match(/<p:cNvPr\b[^>]*\bname="(OPF furniture \d+ part \d+ line \d+)"/)?.[1];
@@ -136,9 +137,12 @@ function furnitureRunStyle(slideXmls, names) {
     const run = shape.match(/<a:(?:r|fld)\b[^>]*>(<a:rPr\b[^>]*\/>|<a:rPr\b[^>]*>[\s\S]*?<\/a:rPr>)/)?.[1];
     if (!run) continue;
     const sz = run.match(/\bsz="(\d+)"/)?.[1];
+    // FR-18: a bold footer's b="1" and its capitals and letter spacing; a footer without them writes none, as before.
+    const open = run.match(/^<a:rPr\b[^>]*/)[0], attribute = name => open.match(new RegExp(`\\s${name}="(-?\\w+)"`))?.[1];
+    const attributes = (attribute('b') === '1' ? ' b="1"' : '') + ['cap', 'spc'].map(name => attribute(name) === undefined ? '' : ` ${name}="${attribute(name)}"`).join('');
     const inner = (run.match(/^<a:rPr\b[^>]*>([\s\S]*)<\/a:rPr>$/)?.[1] ?? '')
       .replace(/<a:hlink(Click|MouseOver)\b[^>]*\/>|<a:hlink(Click|MouseOver)\b[^>]*>[\s\S]*?<\/a:hlink(?:Click|MouseOver)>/g, '');
-    return {sz: sz ? Number(sz) : undefined, inner};
+    return {sz: sz ? Number(sz) : undefined, attributes, inner};
   }
   return undefined;
 }
@@ -160,7 +164,7 @@ function placeholderGeometry(ph, info) {
 
 function defRunProperties(style, geometry, extra) {
   const sz = style?.sz ?? geometry.sz ?? 1200;
-  return `<a:defRPr sz="${sz}"${extra}>${style?.inner ?? ''}</a:defRPr>`;
+  return `<a:defRPr sz="${sz}"${style?.attributes ?? ''}${extra}>${style?.inner ?? ''}</a:defRPr>`;
 }
 
 // The run properties of a date field: the deck language (written en-US, which the deck-language pass rewrites), or English (United
@@ -396,5 +400,5 @@ export function footerValue(fields) {
     zone[item.field] = item.field === 'text' && typeof zone.text === 'string' ? `${zone.text}\n${item.value}` : item.value;
     Object.assign(zone, item.settings);
   }
-  return Object.fromEntries(ZONES.filter(zone => value[zone]).map(zone => [zone, value[zone]]));
+  return Object.fromEntries(ZONES.filter(zone => value[zone]).map(zone => [zone, foldZoneDate(value[zone])]));
 }

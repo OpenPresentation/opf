@@ -42,7 +42,8 @@ describe('composition', () => {
 
   test('a padding side left out keeps the surface\'s default inset (the card\'s), as CompositionPadding keeps the slide\'s', () => {
     const insets = (surface) => {
-      const result = composeSlide(pair({ surface, text: 'Start with one team.' }));
+      // Without LH-48's growth: a lone card beside plain text hugs its grown text, and its inset follows its size.
+      const result = composeSlide(pair({ surface, text: 'Start with one team.' }), { fill: false });
       const [entry] = result.blockSurfaces, box = leaf(result, 'slides.0.blocks.0.text').box;
       return { top: box.y - entry.box.y, start: box.x - entry.box.x, end: entry.box.x + entry.box.width - box.x - box.width };
     };
@@ -54,20 +55,22 @@ describe('composition', () => {
     assert.ok(near(start.start, 40) && near(start.end, plain.end) && near(start.top, plain.top), JSON.stringify([start, plain]));
   });
 
-  test('surface "card" on one block draws the card the design draws, with its inset; "none" removes it', () => {
+  test('surface "card" on one block draws the card, with its inset, as { preset: "card" } does; "none" removes it', () => {
     const own = composeSlide(pair({ surface: 'card', text: 'Start with one team.' }));
     const item = leaf(own, 'slides.0.blocks.0.text');
-    assert.equal(own.blockSurfaces, undefined, 'in a design without cards the block gets the card cell of LH-131');
+    assert.deepEqual(own.blockSurfaces.map((entry) => entry.path), ['slides.0.blocks.0'], 'the word is the card object (owner, 2026-12-19)');
+    assert.deepEqual(own.blockSurfaces, composeSlide(pair({ surface: { preset: 'card' }, text: 'Start with one team.' })).blockSurfaces);
     assert.ok(item.box.x > item.frameBox.x && item.box.width < item.frameBox.width, 'the card inset is reserved');
     assert.equal(leaf(own, 'slides.0.blocks.1.text').frameBox, undefined, 'the other block has no card');
     // `none` is no surface here: no card, even where the design draws cards (the review's answer to question 1).
     const blocks = [{ text: 'Revenue grew.' }, { text: 'Margins held.' }, { text: 'Costs fell.' }];
     const carded = composeSlide({ title: 'Results', blocks: blocks.map((block, index) => (index === 0 ? { ...block, surface: 'none' } : block)), design: { surface: 'card' } });
     assert.deepEqual(carded.items.filter((item) => item.field === 'text').map((item) => [item.path, Boolean(item.frameBox)]), [['slides.0.blocks.0.text', false], ['slides.0.blocks.1.text', true], ['slides.0.blocks.2.text', true]]);
-    // `card` in a deck with cards keeps the design's card (and keeps the block out of the automatic rules).
+    // `card` in a deck with cards is the card object (and keeps the block out of the automatic rules).
     const same = composeSlide({ title: 'Results', blocks: blocks.map((block, index) => (index === 0 ? { ...block, surface: 'card' } : block)), design: { surface: 'card' } });
     assert.ok(same.items.filter((item) => item.field === 'text').every((item) => item.frameBox), 'every block is on a card');
-    assert.equal(same.blockSurfaces, undefined, 'the card of the design, not a surface of its own');
+    // FR-14 review M2 (owner, 2026-12-19): the bare card of a deck that draws cards is the design card itself, so it has no surface entry.
+    assert.equal(same.blockSurfaces, undefined, 'the word draws the design card, not a card object');
   });
 
   test('"none" on a group or a region takes the cards from its blocks; "card" on a block there gives one back', () => {
@@ -237,10 +240,11 @@ describe('contrast check', () => {
     assert.ok(contrast(nested('dark1')).length > 0, 'dark text on the nearly dark tile');
     assert.deepEqual(contrast(nested('light1')), []);
   });
-  test('a dark variant on the card preset keeps its light text on the light card, and the check reports it', () => {
-    const tile = (variant) => ({ ...deck(undefined), slides: [pair({ surface: { preset: 'card', ...(variant ? { variant } : {}) }, text: 'Start with one team.' })] });
+  test('a dark variant on the card preset fills the card with the variant (owner, 2026-12-19); a light fill written with it is reported', () => {
+    const tile = (variant, fill) => ({ ...deck(undefined), slides: [pair({ surface: { preset: 'card', ...(variant ? { variant } : {}), ...(fill ? { fill } : {}) }, text: 'Start with one team.' })] });
     assert.deepEqual(contrast(tile()), []);
-    assert.ok(contrast(tile('dark1')).length > 0);
+    assert.deepEqual(contrast(tile('dark1')), []);
+    assert.ok(contrast(tile('dark1', 'light1')).length > 0);
   });
   test('text on a gradient is measured on every stop, and not at all when a stop does not resolve', () => {
     const gradient = (second) => ({ fill: { gradient: { stops: [{ color: 'dark1', position: 0 }, { color: second, position: 1 }] } } });

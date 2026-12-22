@@ -13,13 +13,13 @@ opf convert examples/showcase/gazette/gazette.opf.json gazette.pptx
 
 ## Photographs
 
-The files in [`photos/`](./photos/) are byte-identical copies of photographs in [`packages/photos`](../../../packages/photos/README.md), each CC0 or public domain. A deck reads only files beside it, so the deck carries its own copies; the source page, the original file and the license evidence of each are in `packages/photos/photos.manifest.json` under the same file name.
+The files in [`photos/`](https://github.com/OpenPresentation/opf/tree/c705937b24cc3bfc5117cd671cfdc1606470b71e/examples/showcase/gazette/photos/) are byte-identical copies of photographs in [`packages/photos`](../../../packages/photos/README.md), each CC0 or public domain. A deck reads only files beside it, so the deck carries its own copies; the source page, the original file and the license evidence of each are in `packages/photos/photos.manifest.json` under the same file name.
 
 | File | Author | Source | License |
 | --- | --- | --- | --- |
-| [`clay-jar.jpg`](./photos/clay-jar.jpg) | The Metropolitan Museum of Art (photograph of a museum object) | The Met Open Access | `CC0-1.0` |
-| [`field-after-harvest.jpg`](./photos/field-after-harvest.jpg) | Gerda Arendt | Wikimedia Commons | `CC0-1.0` |
-| [`storm-over-meadow.jpg`](./photos/storm-over-meadow.jpg) | USFWS Mountain Prairie | Wikimedia Commons | `public-domain` |
-| [`stubble-close-up.jpg`](./photos/stubble-close-up.jpg) | USDAgov | Wikimedia Commons | `public-domain` |
-| [`wheat-hills.jpg`](./photos/wheat-hills.jpg) | U.S. Department of Agriculture, Agricultural Research Service (photographer not named; ARS image K1441-5) | Wikimedia Commons | `public-domain` |
-| [`woven-basket.jpg`](./photos/woven-basket.jpg) | The Metropolitan Museum of Art (photograph of a museum object) | The Met Open Access | `CC0-1.0` |
+| [`clay-jar.jpg`](https://github.com/OpenPresentation/opf/blob/c705937b24cc3bfc5117cd671cfdc1606470b71e/examples/showcase/gazette/photos/clay-jar.jpg) | The Metropolitan Museum of Art (photograph of a museum object) | The Met Open Access | `CC0-1.0` |
+| [`field-after-harvest.jpg`](https://github.com/OpenPresentation/opf/blob/c705937b24cc3bfc5117cd671cfdc1606470b71e/examples/showcase/gazette/photos/field-after-harvest.jpg) | Gerda Arendt | Wikimedia Commons | `CC0-1.0` |
+| [`storm-over-meadow.jpg`](https://github.com/OpenPresentation/opf/blob/c705937b24cc3bfc5117cd671cfdc1606470b71e/examples/showcase/gazette/photos/storm-over-meadow.jpg) | USFWS Mountain Prairie | Wikimedia Commons | `public-domain` |
+| [`stubble-close-up.jpg`](https://github.com/OpenPresentation/opf/blob/c705937b24cc3bfc5117cd671cfdc1606470b71e/examples/showcase/gazette/photos/stubble-close-up.jpg) | USDAgov | Wikimedia Commons | `public-domain` |
+| [`wheat-hills.jpg`](https://github.com/OpenPresentation/opf/blob/c705937b24cc3bfc5117cd671cfdc1606470b71e/examples/showcase/gazette/photos/wheat-hills.jpg) | U.S. Department of Agriculture, Agricultural Research Service (photographer not named; ARS image K1441-5) | Wikimedia Commons | `public-domain` |
+| [`woven-basket.jpg`](https://github.com/OpenPresentation/opf/blob/c705937b24cc3bfc5117cd671cfdc1606470b71e/examples/showcase/gazette/photos/woven-basket.jpg) | The Metropolitan Museum of Art (photograph of a museum object) | The Met Open Access | `CC0-1.0` |

@@ -12,8 +12,8 @@ const cases=[
 let checked=0;
 for(const fixture of cases)for(const type of ['column','bar','line','area','pie','doughnut','stacked-column']){
  const circular=['pie','doughnut'].includes(type);
- // LH-03: `dataLabels: false` keeps the value axis and the colours of a small chart (two series of two points), which this checks.
- const chart={type,dataLabels:false,data:{columns:circular?['Quarter','Current']:['Quarter','Current','Baseline'],rows:circular?[['Q1',2],['Q2',3]]:[['Q1',2,1],['Q2',3,2]]}};
+ // LH-03: `dataLabels: 'none'` keeps the value axis and the colours of a small chart (two series of two points), which this checks.
+ const chart={type,dataLabels:'none',data:{columns:circular?['Quarter','Current']:['Quarter','Current','Baseline'],rows:circular?[['Q1',2],['Q2',3]]:[['Q1',2,1],['Q2',3,2]]}};
  const input={design:{background:fixture.background,colorScheme:{id:'cool-horizon',dark1:fixture.text,light1:fixture.text,dark2:fixture.surface,light2:fixture.surface}},slides:[{chart}]},original=structuredClone(input);
  const svg=toSvg(input, 1,{trace:true}),bound=resolvePresentation(input).slides[0];
  assert.equal(bound.design.colors.surface,fixture.surface);

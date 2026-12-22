@@ -110,7 +110,9 @@
           ],
           "design": {
             "align": "start",
-            "imageFit": "cover"
+            "image": {
+              "fit": "cover"
+            }
           },
           "direction": "row",
           "regions": [

@@ -40,6 +40,10 @@ const hasLiteral = document => document.slides.some(slide => bodyWords(slide).in
 const fixtures = [];
 // RR-96: a table fill equal to a color of the package theme imports as that slot (the sealed control predates it, so its literals are read the same way).
 const FIXTURE_THEME_SLOTS = {'#2874A6': 'accent1', '#011842': 'light1'};
+// OPF 0.38 (cleanup B, B7 and B8): a cell's padding and borders name the logical sides start and end; the sealed control has left and right.
+const renameSides = (sides, names) => Object.fromEntries(Object.entries(sides).map(([key, value]) => [names[key] ?? key, value]));
+const toLogical = cell => { for (const key of ['padding', 'borders']) cell.style[key] = renameSides(cell.style[key], {left: 'start', right: 'end'}); };
+const toPhysical = cell => { for (const key of ['padding', 'borders']) cell.style[key] = renameSides(cell.style[key], {start: 'left', end: 'right'}); };
 const slotFills = value => {
   if (Array.isArray(value)) return value.map(slotFills);
   if (!value || typeof value !== 'object') return value;
@@ -65,6 +69,7 @@ for (const [index, fixture] of manifest.fixtures.entries()) {
       assert.equal('verticalAlign' in cell.style, false);
       const {anchor, ...style} = cell.style;
       cell.style = Object.fromEntries([...Object.entries(style).map(([key, value]) => [key, key === 'align' ? 'start' : value]), ['verticalAlign', anchor]]);
+      toLogical(cell);
     }
   }
   assert.equal(projectedCells, 12);
@@ -76,6 +81,7 @@ for (const [index, fixture] of manifest.fixtures.entries()) {
     for (const cell of [...table.columns, ...table.rows.flat()]) {
       assert.equal(cell.style.align, 'start');
       assert.equal(cell.style.verticalAlign, 'top'); assert.equal('anchor' in cell.style, false);
+      toPhysical(cell);
       const {verticalAlign, ...style} = cell.style;
       cell.style = Object.fromEntries(Object.entries(style).flatMap(([key, value]) => key === 'align' ? [['align', 'left'], ['anchor', verticalAlign]] : [[key, value]]));
     }
@@ -90,12 +96,12 @@ for (const [index, fixture] of manifest.fixtures.entries()) {
     if (!slide.blocks.length) delete slide.blocks;
   }
   expected.design.footer.start = {text: 'Keynote qualification'};
-  // opf#1431 (owner, 2026-11-24): the K10 column and K11 line charts show no data labels and import as `dataLabels: false`; the sealed
+  // opf#1431 (owner, 2026-11-24): the K10 column and K11 line charts show no data labels and import as `dataLabels: 'none'`; the sealed
   // control predates it and records them without the field (previously the expectation was the control as is).
   for (const slideIndex of [9, 10]) {
     const chart = expected.slides[slideIndex].blocks[0].chart;
     assert.equal(chart.dataLabels, undefined);
-    chart.dataLabels = false;
+    chart.dataLabels = 'none'; // OPF 0.38 (B10): false is "none"
   }
   // I1 (decks study) imported the master's default color map as `design.variant: 'light1'`; since DD-07b studio's light1 is the engine
   // default ground, so that map is implied again and the import states no variant, as the sealed control records.
@@ -262,7 +268,7 @@ assert.deepEqual(classifyNativeFooters(context, new Set([anchor]), accepted, new
 // A current empty cache remains a genuine live number; delete both objects and no inherited footer returns.
 {
   const result = await mutate(entries => {editShape(entries, 0, () => ''); editShape(entries, 1, () => '');});
-  noLiteral(result); assert.equal(footer(result.document), false);
+  noLiteral(result); assert.equal(footer(result.document), 'none'); // OPF 0.38 (B9): false is "none"
   for (const provenance of [undefined, 'references-only', false]) {
     const imported = await read(new Uint8Array(await toPptx(result.document, {...options, provenance})));
     noLiteral(imported); assert.ok(!bodyWords(imported.document.slides[7]).includes('Keynote qualification'));

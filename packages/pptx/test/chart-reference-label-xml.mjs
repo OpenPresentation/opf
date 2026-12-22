@@ -7,7 +7,7 @@ import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 import {fromPptx, toPptx} from '../dist/index.js';
 
 const chart = (label, labelPosition) => ({type: 'line', data: {columns: ['Q', 'V'], rows: [['Q1', 10], ['Q2', 20], ['Q3', 15]]},
-  referenceLines: [{value: 12, label, ...(labelPosition ? {labelPosition} : {})}, {value: 18}]});
+  referenceLines: [{value: 12, label: labelPosition ? {text: label, position: labelPosition} : label}, {value: 18}]});
 const SER = ['idx', 'order', 'tx', 'spPr', 'marker', 'dPt', 'dLbls', 'trendline', 'errBars', 'cat', 'val', 'smooth', 'extLst'];
 const DLBL = ['idx', 'delete', 'layout', 'tx', 'numFmt', 'spPr', 'txPr', 'dLblPos', 'showLegendKey', 'showVal', 'showCatName', 'showSerName', 'showPercent', 'showBubbleSize', 'separator', 'extLst'];
 const DLBLS_GROUP = ['numFmt', 'spPr', 'txPr', 'dLblPos', 'showLegendKey', 'showVal', 'showCatName', 'showSerName', 'showPercent', 'showBubbleSize', 'separator', 'showLeaderLines', 'leaderLines'];

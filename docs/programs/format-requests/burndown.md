@@ -17,16 +17,16 @@ Every item also meets the definition of done in the README; the acceptance colum
 | FR-09 | CR 14: limits on a variable's value | [Below](#fr-09-limits-on-a-variables-value-cr-14) | done |
 | FR-10 | CR 15: translations and localized date names | [Below](#fr-10-translations-and-localized-date-names-cr-15) | done |
 | FR-11 | What a validator says about a key it does not know | [Below](#fr-11-what-a-validator-says-about-a-key-it-does-not-know) | done |
-| FR-12 | F4: Markers and icon chips; icons on shapes; numbering per level | [Below](#fr-12-markers-and-icon-chips-f4) | in-progress |
-| FR-13 | F5: Typography keys (letter spacing, caps, weight, line and paragraph spacing) and the eyebrow style `design.tag` | [Below](#fr-13-typography-keys-and-the-eyebrow-style-f5) | in-progress |
-| FR-14 | F1: A surface on any block, group or layout region; renames `emphasis` and `design.contentBox` to `surface` | [Below](#fr-14-a-surface-on-any-block-group-or-region-f1) | in-progress |
-| FR-15 | F11: One `anchor: { x, y }` for placement (compositions, blocks, shapes, layout records), `verticalAlign` for text in shapes, overlays and cells, `composition.distribute: between`, `composition.tracks: shared`; spans and stagger in phase 2 | [Below](#fr-15-block-anchor-alignment-and-distribution-f11) | in-progress |
-| FR-16 | F19: Heading placement: per-side `composition.padding`, `composition.headingGap`, a mark in the heading group | [Below](#fr-16-heading-placement-f19) | in-progress |
-| FR-17 | F2: Horizontal text alignment on blocks, shape blocks and overlays | [Below](#fr-17-horizontal-text-alignment-f2) | in-progress |
-| FR-18 | F6: Rules under the heading and between blocks (`HeadingRegion.rule` boolean becomes an enum or object, `design.titleRule`, `rule` on a block). Breaking | [Below](#fr-18-rules-under-the-heading-and-between-blocks-f6) | in-progress |
-| FR-19 | F3: Display titles keep their asked size (a behavior change of `Slide.title` fitting; `design.titleSize`) | [Below](#fr-19-display-titles-keep-their-asked-size-f3) | in-progress |
-| FR-20 | F8: Chart colors: author colors drawn as written by default, `colorBy`, highlight colors, export equals preview. A default change | [Below](#fr-20-chart-colors-as-written-f8) | in-progress |
-| FR-21 | F25: A size on picture and shape blocks in a composed slide | [Below](#fr-21-a-size-on-picture-and-shape-blocks-f25) | done |
+| FR-12 | F4: Markers and icon chips; icons on shapes; numbering per level | [Below](#fr-12-markers-and-icon-chips-f4) | done (#1626; the eyebrow chip is `design.tag.chip` in #1690) |
+| FR-13 | F5: Typography keys (letter spacing, caps, weight, line and paragraph spacing) and the eyebrow style `design.tag` | [Below](#fr-13-typography-keys-and-the-eyebrow-style-f5) | done (keys and `design.tag` #1690; `type`, `titleSlide`, `lineHeight`, header and footer text styles and the native body settings in #1803) |
+| FR-14 | F1: A surface on any block, group or layout region; renames `emphasis` and `design.contentBox` to `surface` | [Below](#fr-14-a-surface-on-any-block-group-or-region-f1) | done (`surface` #1622; `design.card` #1800; row alignment #1803; one card per group, a card in a variant, the label and padding fixes #1802) |
+| FR-15 | F11: One `anchor: { x, y }` for placement (compositions, blocks, shapes, layout records), `verticalAlign` for text in shapes, overlays and cells, `composition.distribute: between`, `composition.tracks: shared`; spans and stagger in phase 2 | [Below](#fr-15-block-anchor-alignment-and-distribution-f11) | done (`anchor`, `verticalAlign` and `opf fix` #1693; a lone written anchor and the placement fixes #1803; the placement guide with its pictures #1770) |
+| FR-16 | F19: Heading placement: per-side `composition.padding`, `composition.headingGap`, a mark in the heading group | [Below](#fr-16-heading-placement-f19) | done (#1611) |
+| FR-17 | F2: Horizontal text alignment on blocks, shape blocks and overlays | [Below](#fr-17-horizontal-text-alignment-f2) | done (#1601) |
+| FR-18 | F6: Rules under the heading and between blocks (`HeadingRegion.rule` boolean becomes an enum or object, `design.titleRule`, `rule` on a block). Breaking | [Below](#fr-18-rules-under-the-heading-and-between-blocks-f6) | done (block rule #1617; title rule in #1690) |
+| FR-19 | F3: Display titles keep their asked size (a behavior change of `Slide.title` fitting; `design.titleSize`) | [Below](#fr-19-display-titles-keep-their-asked-size-f3) | done (title keys #1690; `titleSlide` rename, layout `type`, key cleanup A and B #1803) |
+| FR-20 | F8: Chart colors: author colors drawn as written by default, `colorBy`, highlight colors, export equals preview. A default change | [Below](#fr-20-chart-colors-as-written-f8) | done (chart colors as written #1627; contrast fixes, info severity and gradient and picture checks #1800) |
+| FR-21 | F25: A size on picture and shape blocks in a composed slide | [Below](#fr-21-a-size-on-picture-and-shape-blocks-f25) | done (#1613; sized-block anchor follow-up #1803) |
 | FR-22 | F9: Chart axes, gridlines, data labels and chart title. Phase 2 (0.39.0) | [Below](#fr-22-chart-axes-gridlines-data-labels-and-chart-title-f9) | todo |
 | FR-23 | F7: Metric value color, label place, ring and bar gauges. Phase 2 (0.39.0) | [Below](#fr-23-metric-value-color-label-place-and-gauges-f7) | todo |
 | FR-24 | F10: Pictures on the overlay layer and per-side picture inset (breaking: `inset` boolean to number or object). Phase 2 (0.39.0) | [Below](#fr-24-pictures-on-the-overlay-layer-and-per-side-inset-f10) | todo |
@@ -370,6 +370,7 @@ Progress log:
 
 - 2026-12-05: in review, opf#1626 (branch `codex/fr-12-chips`). The schema review of 2026-12-05 renamed `numbering[].marker` to `chip` (`NumberChip`, kept apart from `IconChip`), moved the slide's `chip` to `design.chip`, added `chip: "none"`, required `icon` beside an entry's or metric's `chip` and a shape's `iconColor`, scoped a block's `chip` to lists, metrics and groups (`opf/chip-unsupported-payload`) and added `opf/chip-unused` and the notice `icon-chip-adapted`. A level's `color` is its chip's default color; a region that draws its own step badges reports a level's `chip` or `color` (`numbering-adapted`). The picture review of the same day: the example and the coverage slide use `▪` at size 1.5 (`■` is in Intos and not in Aptos, so PowerPoint drew it 7 px smaller at 1280; the export fallback is a follow-up), a level without a marker under a chip level keeps its own hanging indent, a shape's glyph and its text are aligned as one group, and the number chip stands 0.5 em from its text. E4 holds icons to at most one step of the type scale.
 - 2026-12-16: refreshed on main. `design.chip` resolves field by field on the single cascade (slide, layout record, deck, theme); a layout record takes `chip`; `design.listBullet`'s object merges field by field in the old level order until opf#1690; `slide.chip` styles the slide's mark; the tag chip is left to opf#1690.
+- 2026-12-19: merged in opf#1626 (the eyebrow chip came with the title keys in opf#1690). Status done.
 
 ## FR-13: typography keys and the eyebrow style (F5)
 
@@ -389,6 +390,7 @@ Progress log:
 - 2026-12-05: built in opf#1635 (in review). The five keys on runs and as block defaults, `design.tag` resolved per field with `fontSize` in points, the warnings `run-weight-bold`, `text-option-ignored` and `tag-size-raised`, the preview's `font-weight-substituted` and the export's `export-lossy`. The picture review's fixes (a light title writes `b="0"`, small capitals in PNG, a shape block's `a:spcBef`, the trailing letter spacing in the fit, the example in Raleway and Source Sans 3 with their Light, Medium and Semibold faces) and the schema review's (the rename to `fontWeight`, the tag size unit, letter spacing dropped on joined scripts and stacked text, `cap` and `spc` at every run site including table cells) are in. The chip waits for FR-12.
 - 2026-12-16: the letter spacing key is `letterSpacing` (definition `LetterSpacing`), renamed from the working name before merge with no alias and no `opf fix` rule (no release carried it); decided by Codex on the owner's delegation, "per the recommendations, with letterSpacing" ([decisions](decisions.md)). FR-13 lands through the title-keys pull request opf#1690.
 - 2026-12-16: opf#1635 is folded into the title keys PR opf#1690 (draft), which carries it whole: `design.tag` on the one order (slide, layout record, deck, theme) and its `chip` (F5), modeled on `NumberChip` (decisions, "Title keys").
+- 2026-12-19: merged through opf#1690 (the five keys on runs, `design.tag` with its `chip`, on the one cascade). Still open for 0.38.0: the `titleSlide` rename, title rules and the typography export; the row stays in-progress until they land.
 
 ## FR-14: a surface on any block, group or region (F1)
 
@@ -405,6 +407,7 @@ Acceptance:
 Progress log:
 
 - 2026-12-05: opf#1622 (branch `codex/fr-14-surface`) has the key, the rename with `opf fix`, the contrast check, the PowerPoint export and import and the editor control. The schema review of 2026-12-05 is answered with its recommendations (decisions.md, "0.38.0", FR-14): `"none"` is no surface at every level, honest contrast on translucent, gradient and picture surfaces, `opf/surface-ignored`, `preset: "card"`, logical `BoxPadding`, region emphasis counted, chart colors on the surface. Q1 and Q7 wait for the owner's pictures; the merge waits for the owner and the reseal of the reference route (stage 18, behind FR-18).
+- 2026-12-19: opf#1622 merged (`surface`, the `emphasis` and `design.contentBox` rewrite by `opf fix`, contrast check, PowerPoint, editor). Still open for 0.38.0: `design.card`, row alignment and card fixes.
 
 ## FR-15: block anchor, alignment and distribution (F11)
 
@@ -423,6 +426,8 @@ Progress log:
 
 - 2026-12-04: opf#1609 open. The keys `composition.place`, a block `place`, `composition.distribute` and `composition.tracks: shared` (`$defs/BlockPlace`, `BlockDistribute`, `BlockTracks`), the example deck `block-place-distribute`, the coverage slides `block-place` and `block-distribute`, and the three warnings (127 rules). The schema review's ten findings are applied: the names stay, layouts take none of the keys (decisions, 0.38.0).
 - 2026-12-16: option C on `codex/fr-15-anchor` (Codex's decisions on the owner's delegation, decisions.md): one `anchor` for placement, `verticalAlign` for text, the context-aware `opf fix`, grid rows moved together and `opf/anchor-ignored` for a shape that fills its cell. The pull request carries opf#1609's commits and supersedes it.
+- 2026-12-19: opf#1693 merged (option C: `anchor`, `verticalAlign`, the context-aware `opf fix`, `opf/anchor-ignored`). Still open for 0.38.0: the placement docs page and a finding for stretch and distribute.
+- 2026-12-19: placement guide pictures added (D1–D14), #1770. Status done.
 
 ## FR-16: heading placement (F19)
 
@@ -439,6 +444,7 @@ Acceptance:
 Progress log:
 
 - 2026-12-04: opf#1611 on `codex/fr-16-heading`: the three keys in core, the preview, the PowerPoint export and import and the editor, the example `technical/heading-placement` and conformance cases. The schema review (approve with changes) is applied: logical padding sides, `opf/heading-gap-ignored`, the number 0 as a choice, the organization's logo as the mark, a shorter `slide.icon` description. The picture review is applied: the mark's space measured to the cap height of the next heading, slide 5's cards 0.03 above the edge, the example SVG cropped to its artwork. The merge waits for the owner.
+- 2026-12-19: opf#1611 merged (per-side `composition.padding`, `composition.headingGap`, the heading mark). Status done.
 
 ## FR-17: horizontal text alignment (F2)
 
@@ -455,6 +461,7 @@ Progress log:
 - 2026-12-04: in-progress, PR opf#1601 (text, metric and shape blocks, overlay shapes and a run for its paragraph; render, PPTX export and import, the editor's shape control). The schema review of the same day is applied: lists, bullets and quotes get no `align` yet, the warnings `opf/run-align-ignored` and `opf/run-align-conflict`, and the opf-author skill teaches it.
 - 2026-12-13: owner: 'Yes, just align'. One word on design, group, block and run; `design.contentAlignment` renamed `design.align` (no alias, `opf fix`); quotes and groups take it; a list's own align stays an error.
 - 2026-12-16: the final schema review (Fable) said merge with fixes; applied in opf#1601: the engine default is named (start for text and quotes, a metric centered or start-aligned beside other blocks), `opf/run-align-ignored` names the place it is in, `align` at a slide's root points to `design.align`, `left` and `right` are answered with `start` and `end`, and the PowerPoint tags store the current form (`align`).
+- 2026-12-19: opf#1601 merged (`align` on blocks, shape blocks, overlays and runs; `design.align`). Status done.
 
 ## FR-18: rules under the heading and between blocks (F6)
 
@@ -468,8 +475,9 @@ Acceptance:
 
 Progress log:
 
-- 2026-12-16: the title rule moves to opf#1690 (draft) as the `rule` field of `design.title`, `design.subtitle` and `design.opener` (no flat `titleRule`; the title region's `rule` is removed, `true` moved to the record's `design.title.rule: "above"`); the block rules and `opf/rule-not-drawn` stay in opf#1617, which lands after opf#1690. The reconcile is in the PR.
+- 2026-12-16: the title rule moves to opf#1690 (draft) as the `rule` field of `design.title`, `design.subtitle` and `design.titleSlide` (no flat `titleRule`; the title region's `rule` is removed, `true` moved to the record's `design.title.rule: "above"`); the block rules and `opf/rule-not-drawn` stay in opf#1617, which lands after opf#1690. The reconcile is in the PR.
 - 2026-12-17: opf#1617 refreshed on main 23e930a90 (the title keys, opf#1690): it now adds only the block rule (`ContentPayload.rule`, `$defs/BlockRule`), its native line in PowerPoint, the editor's Rule menu and `opf/rule-not-drawn`, which also reports a slide's own `design.title.rule` that cannot draw. The reference export is unchanged (stage 21).
+- 2026-12-19: opf#1617 merged (block rule, `opf/rule-not-drawn`); the title rule landed in opf#1690. Status done.
 
 ## FR-19: display titles keep their asked size (F3)
 
@@ -485,7 +493,8 @@ Acceptance:
 Progress log:
 
 - 2026-12-04: opf#1607 (`codex/fr-19-display-titles`) implements it, with the schema review applied (`opf/title-size-display-ignored`, `TextRun.fontSize` maximum 4000, "requested" wording) and the exported fixed-break title box sized to its lines. Follow-up, not in this item: the gap between a display title and its subtitle stays the role gap; let it grow with the title size, so a 96 pt cover title does not sit as close to its subtitle as a 54 pt one.
-- 2026-12-16: opf#1607 is folded into opf#1690 (draft): `design.titleSize` is `design.title.fontSize`, `display` is `design.opener.title.fontSize: 56.25`, `displayTitle` is `design.opener` (openers by the record's `opener: true`), `opf/title-size-display-ignored` is `opf/opener-style-ignored`.
+- 2026-12-16: opf#1607 is folded into opf#1690 (draft): `design.titleSize` is `design.title.fontSize`, `display` is `design.titleSlide.title.fontSize: 56.25`, `displayTitle` is `design.titleSlide` (title slides by the record's `titleSlide: true`), `opf/title-size-display-ignored` is `opf/title-slide-style-ignored`.
+- 2026-12-19: display title sizes landed through opf#1690 (`design.title.fontSize`, the opener style later named `design.titleSlide`); opf#1607 was closed without merging. The `titleSlide` rename and title rules landed in 0.38.0 batch 3 (opf#1803).
 
 ## FR-20: chart colors as written (F8)
 
@@ -502,6 +511,7 @@ Progress log:
 
 - 2026-12-05: in review, opf#1627. Colors are drawn as written by default (`colorContrast: as-written | adjust`), with `colorBy`, `highlight.color` and `highlight.mutedColor` (alpha kept), and the export computes against the background the preview uses. The warning is renamed `opf/chart-color-contrast`: it measures against the card the chart sits in, else the slide background under the chart through the backdrop sources of DD-26 (a gradient at its least contrasting point), and holds a muted color to 1.6:1; an unresolved color is `opf/chart-color-unresolved`. The E5 chart defects of the study are fixed in the same pull request, except E5 #8 (the reference line), which moves sealed native-acceptance archives and is opf#1630. Open: the measurement of a `surface` of FR-14 (opf#1622) is closed in whichever of the two pull requests lands second; `opf/chart-color-only` still judges against the slide background (it is a structure-cost rule); the editor has no control for `colorBy` or `colorContrast` yet.
 - 2026-12-16: opf#1627 refreshed on main (studio default, DD-13 corpus, DD-27 rules); contrast is measured against the ground the chart is drawn on, with tests for a dark-variant slide and a chart in a card (FR-14 surfaces when it lands second); under `adjust` the warning is reported only where the chart stands on more than one color (release operator decision, vetoable); `colorContrast` declares its default; the evidence page has A/B pictures on light, dark and stress grounds and a PowerPoint sheet (all 32 bars match on 8 slides). Final schema review: merge with fixes, applied.
+- 2026-12-19: opf#1627 merged (colors as written, `colorBy`, highlight colors, six chart defects, the combo axis scale). Still open for 0.38.0: the chart-contrast fixes (info severity, gradient and picture checks).
 
 ## FR-21: a size on picture and shape blocks (F25)
 
@@ -515,6 +525,7 @@ Acceptance:
 Progress log:
 
 - 2026-12-04: in progress, opf#1613. Built in core, PowerPoint export and import, and the editor, with docs, an example deck, conformance cases and a coverage slide. The picture review and the schema review (both Fable 5.2) asked for changes; they are in the same pull request. The calls are under 0.38.0 in [decisions.md](decisions.md). The merge waits for the owner.
+- 2026-12-19: opf#1613 merged. Open for 0.38.0 as a follow-up: the sized-block x position and Q5.
 
 ## FR-22: chart axes, gridlines, data labels and chart title (F9)
 

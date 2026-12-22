@@ -48,7 +48,7 @@ describe("FR-17 text alignment: composition", () => {
     const slide = {
       title: "Plan",
       blocks: [{ shape: "roundRect", text: "Start", align: "start" }, { shape: "roundRect", text: "Default" }],
-      shapes: [{ shape: "rightArrow", x: 0.04, y: 0.55, width: 0.47, height: 0.12, align: "start", padding: { left: 24 }, text: "Plan the rollout" }, { shape: "rect", x: 0.6, y: 0.55, width: 0.3, height: 0.12, align: "end", text: "At the end" }, { shape: "rect", x: 0.6, y: 0.75, width: 0.3, height: 0.1, text: "Default" }],
+      shapes: [{ shape: "rightArrow", x: 0.04, y: 0.55, width: 0.47, height: 0.12, align: "start", padding: { start: 24 }, text: "Plan the rollout" }, { shape: "rect", x: 0.6, y: 0.55, width: 0.3, height: 0.12, align: "end", text: "At the end" }, { shape: "rect", x: 0.6, y: 0.75, width: 0.3, height: 0.1, text: "Default" }],
     };
     const composed = compose(slide);
     assert.equal(item(composed, "slides.0.blocks.0.shape").alignment, "left");
@@ -247,8 +247,8 @@ describe("FR-17 text alignment: round trips", () => {
   const document = deckOf({
     title: "Plan",
     design: { align: "center" },
-    blocks: [{ align: "start", blocks: [{ text: "Grouped" }, { quote: { text: "Quoted", attribution: "Ada" }, align: "end" }] }, { text: "Aligned at the end", align: "end" }, { metric: { value: "42%", label: "Margin" }, align: "start" }, { shape: "roundRect", text: [{ text: "A quote\n", align: "center" }, { text: "Ada", align: "end" }], align: "start", padding: { left: 24 } }],
-    shapes: [{ shape: "rightArrow", x: 0.04, y: 0.55, width: 0.47, height: 0.12, align: "start", padding: { left: 24 }, text: "Plan the rollout" }],
+    blocks: [{ align: "start", blocks: [{ text: "Grouped" }, { quote: { text: "Quoted", attribution: "Ada" }, align: "end" }] }, { text: "Aligned at the end", align: "end" }, { metric: { value: "42%", label: "Margin" }, align: "start" }, { shape: "roundRect", text: [{ text: "A quote\n", align: "center" }, { text: "Ada", align: "end" }], align: "start", padding: { start: 24 } }],
+    shapes: [{ shape: "rightArrow", x: 0.04, y: 0.55, width: 0.47, height: 0.12, align: "start", padding: { start: 24 }, text: "Plan the rollout" }],
   });
 
   test("YAML keeps every align", () => {

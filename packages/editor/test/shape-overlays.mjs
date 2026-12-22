@@ -164,11 +164,11 @@ const fails = (action, code) => assert.throws(action, (error) => error.code === 
 {
   const editor = session();
   setConnector(editor, "slides.0.shapes.2", { route: "curved", fromSite: 1, toSite: 3 });
-  assert.deepEqual(editor.presentation.slides[0].shapes[2].connector, { from: "alpha", to: "note", route: "curved", fromSite: 1, toSite: 3 });
+  assert.deepEqual(editor.presentation.slides[0].shapes[2].connector, { from: { id: "alpha", site: 1 }, to: { id: "note", site: 3 }, route: "curved" });
   setConnector(editor, "slides.0.shapes.2.stroke", { route: "straight", fromSite: null });
-  assert.deepEqual(editor.presentation.slides[0].shapes[2].connector, { from: "alpha", to: "note", toSite: 3 });
+  assert.deepEqual(editor.presentation.slides[0].shapes[2].connector, { from: "alpha", to: { id: "note", site: 3 } });
   setConnector(editor, "slides.0.shapes.2", { to: "slides.0.shapes.1" });
-  assert.equal(editor.presentation.slides[0].shapes[2].connector.to, "badge");
+  assert.deepEqual(editor.presentation.slides[0].shapes[2].connector.to, { id: "badge", site: 3 }, "the site stays with the end it was set on");
   fails(() => setConnector(editor, "slides.0.shapes.2", { route: "wavy" }), "invalid-overlay");
   fails(() => setConnector(editor, "slides.0.shapes.2", { fromSite: -1 }), "invalid-overlay");
   fails(() => setConnector(editor, "slides.0.shapes.0", { route: "elbow" }), "not-an-overlay");

@@ -1,6 +1,6 @@
 {
   "name": "@openpresentation/opf-pptx",
-  "version": "0.37.1",
+  "version": "0.38.0",
   "description": "Pure local OPF to PPTX export and PPTX to OPF import tooling.",
   "license": "MIT",
   "type": "module",
@@ -102,7 +102,8 @@
     "@openpresentation/opf-render": "workspace:*",
     "@resvg/resvg-js": "2.6.2",
     "esbuild": "0.28.2",
-    "playwright": "1.65.0"
+    "playwright": "1.65.0",
+    "pptxgenjs-plus": "4.3.4"
   },
   "imports": {
     "#image-fallback": {

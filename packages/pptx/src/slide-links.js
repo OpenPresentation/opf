@@ -3,6 +3,8 @@
 // package, which is its position in the exported deck (every slide is written, a hidden one too). A link to an id no slide has leaves the
 // text without a link (validation reports it as opf/slide-link-unknown).
 
+import {usedIdsOf} from './entry-ids.js';
+
 const WEB_LINK = /^(https?:|mailto:|tel:)/i;
 const SLIDE_LINK = /^slide:(.+)$/s;
 
@@ -61,20 +63,18 @@ export function slideLinkResolver({slidePaths, storedIds}) {
       return relationships;
     },
     assignIds(slides) {
-      // Slide, block and overlay ids share one namespace, so a generated id must also differ from every id the restored document carries.
-      const inUse = new Set();
-      const collect = node => {
-        if (Array.isArray(node)) node.forEach(collect);
-        else if (node && typeof node === 'object') for (const [key, value] of Object.entries(node)) { if (key === 'id' && typeof value === 'string') inUse.add(value); else collect(value); }
-      };
-      collect(slides);
+      const inUse = usedIdsOf({slides});
       const renamed = new Map();
       for (const path of used) {
         const slide = slides[slidePaths.indexOf(path)];
-        if (!slide || slide.id !== undefined) continue;
+        if (!slide) continue;
         const first = idOf(path);
+        if (slide.id !== undefined) {
+          if (slide.id !== first) renamed.set(`slide:${first}`, `slide:${slide.id}`);
+          continue;
+        }
         let id = first;
-        for (let n = 2; inUse.has(id); n += 1) id = `${first}-${n}`;
+        for (let n = 2; inUse.has(id) || (id !== first && taken.has(id)); n += 1) id = `${first}-${n}`;
         if (id !== first) { ids.set(path, {id, stored: false}); taken.add(id); renamed.set(`slide:${first}`, `slide:${id}`); }
         inUse.add(id);
         slide.id = id;
@@ -82,7 +82,10 @@ export function slideLinkResolver({slidePaths, storedIds}) {
       if (!renamed.size) return;
       const rewrite = node => {
         if (Array.isArray(node)) node.forEach(rewrite);
-        else if (node && typeof node === 'object') for (const [key, value] of Object.entries(node)) { if (key === 'link' && renamed.has(value)) node[key] = renamed.get(value); else rewrite(value); }
+        else if (node && typeof node === 'object') for (const [key, value] of Object.entries(node)) {
+          if (key === 'link' && renamed.has(value)) node[key] = renamed.get(value);
+          else if (key !== 'extensions') rewrite(value);
+        }
       };
       rewrite(slides);
     },

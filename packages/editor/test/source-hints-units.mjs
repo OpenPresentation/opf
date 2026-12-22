@@ -124,11 +124,11 @@ console.log('Shape hint: slides by layout, other objects by schema, blocks by ty
   const { describeFinding, replacementValues } = await import('../src/source-messages.js');
   const findingFor = (document) => validate(document, { only: ['format'] }).findings.find((entry) => entry.validation?.keyword === 'additionalProperties');
   // 0.38 removed the flat titleAlignment (design.title.align, decisions.md, Title keys, row "The design"): the slip is in a key the design declares.
-  const slip = { slides: [{ title: 'a' }], design: { imageFt: 'contain' } };
+  const slip = { slides: [{ title: 'a' }], design: { mirrr: true } };
   const found = findingFor(slip);
-  assert.match(found.help, /imageFit/);
-  assert.match(describeFinding(found, { document: slip }).next, /did you mean `imageFit`/);
-  assert.deepEqual(replacementValues(found, { document: slip }), ['imageFit']);
+  assert.match(found.help, /mirror/);
+  assert.match(describeFinding(found, { document: slip }).next, /did you mean `mirror`/);
+  assert.deepEqual(replacementValues(found, { document: slip }), ['mirror']);
   const lang = { slides: [{ blocks: [{ type: 'text', text: [{ text: 'hi', lang: 'en' }] }] }] };
   assert.equal(replacementValues(findingFor(lang), { document: lang })[0], 'language');
 }

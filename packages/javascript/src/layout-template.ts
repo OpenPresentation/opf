@@ -30,30 +30,47 @@ export type RegionRole = typeof REGION_ROLES[number];
 /** How several blocks share a region, in the words of `composition.mode` (OPF 0.35: `none` is `max: 1`, singleBlockRegion). */
 export const REGION_FLOWS = ['auto', 'grid', 'row', 'column'] as const;
 export type RegionFlow = typeof REGION_FLOWS[number];
-/** FR-15 (anchor): the up-and-down place of a region's content, `anchor.y` (`stretch` reads as `top`). */
+/** FR-15 (anchor): the up-and-down place of a region's content, `anchor.y` (`stretch` fills the region from its top: anchorFills). */
 export const REGION_ANCHORS = ['top', 'middle', 'bottom'] as const;
 export type RegionAnchor = typeof REGION_ANCHORS[number];
-/** FR-15 (anchor): the side-to-side place of a region's pictures shown whole and videos, `anchor.x` (logical; `stretch` is the automatic middle). */
+/** FR-15 (anchor): the side-to-side place of a region's pictures shown whole and videos, `anchor.x` (logical; `stretch` fills the region's width). */
 export const REGION_ANCHORS_X = ['start', 'center', 'end'] as const;
 export type RegionAnchorX = typeof REGION_ANCHORS_X[number];
 /** FR-15 (anchor): the values an `anchor` object takes (schema Anchor). Text up and down inside a box is `verticalAlign` (0.38). */
 export const ANCHOR_X_VALUES = ['start', 'center', 'end', 'stretch'] as const;
 export const ANCHOR_Y_VALUES = ['top', 'middle', 'bottom', 'stretch'] as const;
-/** The anchor's y as a region reads it: top, middle or bottom (`stretch` is the top); undefined without one. */
+/** The anchor's y as a region reads it: top, middle or bottom (`stretch` starts at the top and fills: anchorFills); undefined without one. */
 export const anchorY = (value: unknown): RegionAnchor | undefined => {
   const y = record(value).y;
   return y === 'stretch' ? 'top' : (REGION_ANCHORS as readonly unknown[]).includes(y) ? y as RegionAnchor : undefined;
 };
-/** The anchor's x as a region reads it: start, center or end; undefined without one (and for `stretch`, the automatic place). */
+/** The anchor's x as a region reads it: start, center or end; undefined without one, and for `stretch`, which keeps the region's whole width. */
 export const anchorX = (value: unknown): RegionAnchorX | undefined => {
   const x = record(value).x;
   return (REGION_ANCHORS_X as readonly unknown[]).includes(x) ? x as RegionAnchorX : undefined;
 };
-/** An inherited anchor: each direction by itself. */
-interface InheritedAnchor { y?: RegionAnchor; x?: RegionAnchorX }
+/**
+ * FR-15 (lone): the regions whose `anchor.y` the record wrote (on the region, a split above it or the record), not the default top.
+ * A written anchor places a short body, which LH-48 grows, where the engine otherwise centers it (composition.ts, writtenPlace). Kept
+ * out of LayoutRegion's own keys, so the compiled region reads as the record describes it; keepAnchorWritten carries it to a copy.
+ */
+const writtenAnchors = new WeakSet<LayoutRegion>();
+/** Whether the record wrote the region's `anchor.y` (its own, a split's or the record's). */
+export const anchorWritten = (region: LayoutRegion): boolean => writtenAnchors.has(region);
+/**
+ * FR-15 (stretch fills): the regions whose effective `anchor.y` is `stretch` (their own, else a split's or the record's). Their content
+ * fills the region up and down: a lone body takes its whole height, a stack shares it. Kept out of LayoutRegion's keys, as writtenAnchors.
+ */
+const fillAnchors = new WeakSet<LayoutRegion>();
+/** Whether the region's content fills it up and down (`anchor.y` `stretch`). */
+export const anchorFills = (region: LayoutRegion): boolean => fillAnchors.has(region);
+/** `copy` of `region` (a region with a rule changed) keeps whether its anchor was written, and whether it fills. */
+export const keepAnchorWritten = <T extends LayoutRegion>(region: LayoutRegion, copy: T): T => { if (writtenAnchors.has(region)) writtenAnchors.add(copy); if (fillAnchors.has(region)) fillAnchors.add(copy); return copy; };
+/** An inherited anchor: each direction by itself (`fill`: the y written is `stretch`). */
+interface InheritedAnchor { y?: RegionAnchor; x?: RegionAnchorX; fill?: boolean }
 const inheritAnchor = (value: unknown, outer: InheritedAnchor | undefined): InheritedAnchor | undefined => {
-  const y = anchorY(value) ?? outer?.y, x = anchorX(value) ?? outer?.x;
-  return y === undefined && x === undefined ? undefined : { ...(y !== undefined ? { y } : {}), ...(x !== undefined ? { x } : {}) };
+  const own = anchorY(value), y = own ?? outer?.y, x = anchorX(value) ?? outer?.x, fill = own !== undefined ? record(value).y === 'stretch' : outer?.fill === true;
+  return y === undefined && x === undefined ? undefined : { ...(y !== undefined ? { y } : {}), ...(x !== undefined ? { x } : {}), ...(fill ? { fill } : {}) };
 };
 /** The two heading regions. They hold the slide's headings, take a `size` and an `anchor` (the `title` also a `rule`), and have no content rules. */
 export const HEADING_AREAS = ['title', 'subtitle'] as const;
@@ -202,7 +219,7 @@ export function layoutRegion(name: string, value: unknown, inherited?: Inherited
   const accepts = Array.isArray(entry.accepts) ? [...new Set(entry.accepts.filter((kind): kind is RegionKind => (REGION_KINDS as readonly unknown[]).includes(kind)))] : [...REGION_KINDS];
   const flow = (REGION_FLOWS as readonly unknown[]).includes(entry.flow) ? entry.flow as RegionFlow : 'auto';
   const max = Number.isInteger(entry.max) && (entry.max as number) >= 1 && (entry.max as number) <= MAX_REGION_BLOCKS ? entry.max as number : 6;
-  return {
+  const region: LayoutRegion = {
     name,
     accepts,
     role: (REGION_ROLES as readonly unknown[]).includes(entry.role) ? entry.role as RegionRole : 'primary',
@@ -216,6 +233,9 @@ export function layoutRegion(name: string, value: unknown, inherited?: Inherited
     empty: entry.empty === 'keep' ? 'keep' : 'collapse',
     ...(entry.bleed !== true && (['card', 'emphasis', 'none'].includes(entry.surface as string) || (entry.surface !== null && typeof entry.surface === 'object' && !Array.isArray(entry.surface))) ? { surface: entry.surface } : {}),
   };
+  if ((anchorY(entry.anchor) ?? inherited?.y) !== undefined) writtenAnchors.add(region);
+  if (anchorY(entry.anchor) !== undefined ? record(entry.anchor).y === 'stretch' : inherited?.fill === true) fillAnchors.add(region);
+  return region;
 }
 
 /** LH-07: the sequence a region draws (its `arrangement` when that is `steps` or `numbered`). */
@@ -329,7 +349,7 @@ function parse(layout: unknown): Parsed {
       names.add(name);
       if (heading) {
         // LH-130: a heading region takes a size and an anchor for its group; content rules belong on a body region. OPF 0.38: the title's rule
-        // is the record's design.title.rule (or design.opener.title.rule; the region's boolean `rule` is gone; opf fix moves it).
+        // is the record's design.title.rule (or design.titleSlide.title.rule; the region's boolean `rule` is gone; opf fix moves it).
         const own = ['name', 'size', 'anchor'];
         for (const key of Object.keys(entry)) if (!own.includes(key)) add('layout-region', `${at}/${key}`, key === 'rule' ? `OPF 0.38 moved the title region's rule into the record's design.title.rule ("above" for true); 'rule' is no region key` : `'${name}' is a heading region and takes only a size and an anchor; '${key}' belongs on a body region`);
         anchorCheck(`${at}/anchor`, entry.anchor, true);

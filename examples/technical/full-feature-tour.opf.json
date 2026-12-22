@@ -191,8 +191,6 @@
           "light2": "#CFE3F2",
           "dark1": "#0B1B2B",
           "dark2": "#13283D",
-          "background": "#0B1B2B",
-          "text": "#E8F1F8",
           "name": "Acme Night"
         }
       }
@@ -481,7 +479,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           },
-          "opener": true
+          "type": "title"
         },
         "text": {
           "name": "Text",
@@ -822,7 +820,9 @@
           "slot": "dark2"
         },
         "colorScheme": "acme-night",
-        "imageFit": "cover"
+        "image": {
+          "fit": "cover"
+        }
       },
       "notes": "Slide-level design override resolving an inline catalog record (acme-night)."
     },

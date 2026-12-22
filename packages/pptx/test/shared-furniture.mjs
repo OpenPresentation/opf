@@ -43,7 +43,7 @@ for(const measured of [false,true])for(const [width,height]of [[1280,720],[720,1
  assert.deepEqual(source,before);assert.equal(hash(await toPptx(source,{...options,strictAssets:true})),hash(bytes));
  results.push({measured,width,height,floor,local,parts:layout.parts.length,textShapes:shapes.length,pictures:pictures.length,sha256:hash(bytes)});
 }
-const disabled={design:{fontScheme:'roboto',header:{start:{text:'Disabled'}},footer:{end:{text:'Disabled'}}},slides:[{text:'Body',design:{header:false,footer:false}}]};
+const disabled={design:{fontScheme:'roboto',header:{start:{text:'Disabled'}},footer:{end:{text:'Disabled'}}},slides:[{text:'Body',design:{header:'none',footer:'none'}}]};
 assert.ok(!decode(unzipSync(await toPptx(disabled))['ppt/slides/slide1.xml']).includes('Disabled'));
 await assert.rejects(toPptx({design:{header:{start:{text:'Line\n'.repeat(100)}}},slides:[{text:'Body',composition:{overflow:'error'}}]}),{code:'layout-overflow'});
 if(process.argv[2]){await mkdir(path.dirname(path.resolve(process.argv[2])),{recursive:true});await writeFile(process.argv[2],JSON.stringify({node:process.version,verifierSha256:hash(await readFile(new URL(import.meta.url))),results,scope:'16 deterministic PPTX exports match accepted core furniture text, fonts, tab source, boxes and fitted images. No semantic reimport or native Office claim; provenance remains separate pending work.'},null,2)+'\n');}

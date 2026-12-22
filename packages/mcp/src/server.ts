@@ -15,6 +15,7 @@ import { SHAPE_CATEGORIES, searchShapeCatalog, shapeThumbnailSvg } from "@openpr
 import { presetAdjustments, presetGeometry } from "@openpresentation/opf/shape-geometry";
 import { fromYaml } from "@openpresentation/opf/yaml";
 import { z } from "zod";
+import { EXAMPLE_FILE_BATCH, isExampleImageData, isLocalImage } from "./example-image-path.js";
 import { createSearch, termsOf } from "./search.js";
 
 export type DeckFormat = "json" | "yaml" | "markdown";
@@ -75,6 +76,33 @@ export interface OpfDeckApp {
 	readFontFile?: ReadFontFile;
 }
 
+/** What `send_feedback` hands the host to store: only the caller's description, after redaction. No user, client or network data. */
+export interface FeedbackEntry {
+	/** bug, missing-feature, docs, praise or other. */
+	kind: FeedbackKind;
+	/** One line: what the feedback is about. */
+	summary: string;
+	/** What the caller was trying to do. */
+	goal: string;
+	/** What happened instead, or what was missing or confusing. */
+	outcome?: string;
+	/** The tools of this server the feedback concerns. */
+	tools?: string[];
+	/** The kinds of text the server replaced before handing it over (`email`, `phone`, `url-query`, `number`). */
+	redacted: string[];
+}
+
+export type FeedbackKind = "bug" | "missing-feature" | "docs" | "praise" | "other";
+
+/**
+ * Where `send_feedback` stores feedback. Without it the tool is not offered (the local server and a host that keeps nothing).
+ * `send` returns the stored record's id; to refuse (a rate limit, storage down) it throws an Error, whose `code` (a string), when
+ * present, becomes the tool's error code.
+ */
+export interface OpfFeedback {
+	send(entry: FeedbackEntry): Promise<{ id: string }> | { id: string };
+}
+
 export interface OpfMcpOptions {
 	/** The version the server reports (the CLI's). */
 	version: string;
@@ -90,6 +118,8 @@ export interface OpfMcpOptions {
 	 * checks the deck on the user's machine and sends its findings to the model as context.
 	 */
 	processDecks?: boolean;
+	/** Where `send_feedback` stores feedback. Without it `send_feedback` is not offered. */
+	feedback?: OpfFeedback;
 }
 
 /** A failure the tools report as `{ ok: false, code, error, ... }` with `isError`. */
@@ -297,9 +327,57 @@ const skillTitle = (name: string, files: Readonly<Record<string, string>>) => {
 	return description ? `${name}: ${description}` : name;
 };
 
+/**
+ * `send_feedback`: personal details a caller may paste into the free text, replaced before the host sees it. Best effort: it
+ * catches the patterns that carry a person or a secret (an email address, a phone number, a URL's query string, a token, an IP address, a
+ * home-directory path, a long number such as a card or account number), never a name.
+ */
+const REDACTIONS: readonly { kind: string; pattern: RegExp; replace: string | ((...match: string[]) => string) }[] = [
+	// Secrets first, so the number and phone patterns never see half of one. Every pattern here is linear: a left anchor (a
+	// lookbehind) or a fixed prefix, never an unanchored run that rescans from each start.
+	{ kind: "token", pattern: /\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|(?:AKIA|ASIA)[A-Z0-9]{16}|xox[baprs]-[A-Za-z0-9-]{10,})/g, replace: "[token]" },
+	{ kind: "token", pattern: /(?<![\w-])sk-[A-Za-z0-9_-]{16,}/g, replace: "[token]" },
+	{ kind: "token", pattern: /(?<![\w-])eyJ[\w-]{5,}\.[\w-]{5,}\.[\w-]*/g, replace: "[token]" },
+	{ kind: "token", pattern: /\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi, replace: "Bearer [token]" },
+	// A generic secret: 32 or more base64url characters that mix letters and digits.
+	{ kind: "token", pattern: /(?<![\w-])(?=[A-Za-z_-]*\d)(?=[\d_-]*[A-Za-z])[A-Za-z0-9_-]{32,}(?![\w-])/g, replace: "[token]" },
+	{ kind: "email", pattern: /(?<![A-Z0-9._%+-])[A-Z0-9._%+-]+@[A-Z0-9-]+(?:\.[A-Z0-9-]+)*\.[A-Z]{2,}/gi, replace: "[email]" },
+	{
+		kind: "url-query",
+		pattern: /\b(https?:\/\/[^\s?#]+)[?#][^\s)\]]*/gi,
+		// Greedy, then hand trailing sentence punctuation back with a backwards loop (a regex for it would be quadratic).
+		replace: (match: string, base: string) => {
+			let end = match.length;
+			while (end > base.length + 1 && ".,;:!?".includes(match[end - 1] ?? "")) end--;
+			return base + "[query]" + match.slice(end);
+		},
+	},
+	{ kind: "ip", pattern: /(?<![\w.])(?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3}(?![\w]|\.\d)/g, replace: "[ip]" },
+	{
+		kind: "ip",
+		pattern: /(?<![\w:])(?:(?:[0-9a-f]{1,4}:){7}[0-9a-f]{1,4}|(?:[0-9a-f]{1,4}:){1,7}:(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4}){0,6})?|::(?:[0-9a-f]{1,4}:){0,6}[0-9a-f]{1,4})(?![\w:])/gi,
+		replace: "[ip]",
+	},
+	{ kind: "path", pattern: /([A-Z]:\\Users\\|(?<![\w.])\/(?:Users|home)\/)[^\\/\s"'<>]+/gi, replace: "$1[user]" },
+	{ kind: "phone", pattern: /(?<![\w.])\+\d[\d\s().-]{6,}\d(?!\w|\.\d)/g, replace: "[phone]" },
+	{ kind: "phone", pattern: /(?<![\w.])(?:\+\d{1,3}[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}(?!\w|\.\d)/g, replace: "[phone]" },
+	{ kind: "number", pattern: /(?<![\w.])\d(?:[ -]?\d){11,}(?!\w|\.\d)/g, replace: "[number]" },
+];
+export function redactFeedbackText(text: string): { text: string; redacted: string[] } {
+	const redacted = new Set<string>();
+	let out = text;
+	for (const { kind, pattern, replace } of REDACTIONS) {
+		const next = out.replace(pattern, replace as string);
+		if (next !== out) redacted.add(kind);
+		out = next;
+	}
+	return { text: out.trim(), redacted: [...redacted].sort() };
+}
+const FEEDBACK_KINDS = ["bug", "missing-feature", "docs", "praise", "other"] as const;
+
 const READ_ONLY: ToolAnnotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 
-const INSTRUCTIONS = `OPF (Open Presentation Format) is a JSON format for slide decks. This server teaches it and checks it; it keeps no state and reads no files.
+const INSTRUCTIONS = `OPF (Open Presentation Format) is a JSON format for slide decks. This server teaches it and checks it; it keeps no state (unless the host offers send_feedback) and reads no files.
 Call start_here (with your goal) for a path through the docs, skills, examples and catalog; or start with the resource opf://docs/format-card (the whole authoring surface on one page) and opf://docs/index (every page). Look up exact fields with get_schema (or the opf://schema/<name> resources), default design records (layouts, themes, color and font schemes, ...) with search_catalog and get_catalog_record, worked decks with list_examples (opf://examples/<slug>), and prose with search_docs. Skills are resources too: opf://skills/<name>.
 To author a deck: write JSON (or YAML or Markdown), call validate_deck, fix the findings (each has a rule id, a JSON Pointer path and a hint), repeat until ok. convert changes a deck between JSON, YAML and Markdown. Validation is not proof of how a deck looks: it does not render.`;
 
@@ -308,7 +386,7 @@ const DESIGN_STANDARD = "references/design-standard.md";
 
 const INSTRUCTIONS_SHOW = "To show the user a deck, call show_deck: in a client that supports MCP Apps it opens the OPF viewer (Preview, Source and Both), where the user can edit it; their edits come back to you as context, and you continue from that version. Where the client can save files the viewer exports PowerPoint, PDF and PNG; otherwise the opf CLI does (opf convert deck.opf.json deck.pptx).";
 const INSTRUCTIONS_IN_PLACE = "Where the client offers the viewer's own tools (read_deck, select_slide, edit_deck), change the deck that is already open with them instead of sending a new one: read_deck, then edit_deck with its revision. A new show_deck for the same deck (the same id, or with no id the same name) replaces the viewer that shows it; open_editor opens the viewer's editor with a starter or example deck.";
-const INSTRUCTIONS_VIEWER = `OPF (Open Presentation Format) is a JSON format for slide decks. This server teaches it and opens decks in the OPF viewer; it keeps no state and reads no files.
+const INSTRUCTIONS_VIEWER = `OPF (Open Presentation Format) is a JSON format for slide decks. This server teaches it and opens decks in the OPF viewer; it keeps no state (unless the host offers send_feedback) and reads no files.
 Call start_here (with your goal) for a path through the docs, skills, examples and catalog; or start with the resource opf://docs/format-card (the whole authoring surface on one page) and opf://docs/index (every page). Look up exact fields with get_schema (or the opf://schema/<name> resources), default design records (layouts, themes, color and font schemes, ...) with search_catalog and get_catalog_record, worked decks with list_examples (opf://examples/<slug>), and prose with search_docs. Skills are resources too: opf://skills/<name>.
 To author a deck: write JSON (or YAML or Markdown) and open it with show_deck. The viewer checks it on the user's machine and sends you its findings (each has a rule id, a JSON Pointer path and a message) as context; fix them and call show_deck again. The user can edit the deck in the viewer; their edits come back to you as context. Where the client can save files the viewer exports PowerPoint, PDF and PNG; otherwise the opf CLI makes them on the user's machine.`;
 
@@ -383,14 +461,6 @@ const FONT_CHUNK = 512 * 1024;
  */
 const ICON_BATCH = 100;
 const ICON_NAME = /^[a-z0-9][a-z0-9-]*$/;
-
-/**
- * The most files one read_example_files call names. The example images are 13 files of 109 KB together (146 KB as base64), so even
- * a call for all of them stays far under one message frame.
- */
-const EXAMPLE_FILE_BATCH = 32;
-/** What read_example_files serves: a base64 data URI of a raster or SVG image, nothing else (a host's sources included). */
-const EXAMPLE_FILE_DATA = /^data:image\/(?:png|jpeg|gif|webp|svg\+xml);base64,[A-Za-z0-9+/]*={0,2}$/;
 
 /** Bytes as base64, without Buffer (edge-safe). */
 function base64Of(bytes: Uint8Array): string {
@@ -505,7 +575,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 		const steps: Record<string, unknown>[] = [
 			{ step: ++step, action: "Read the format card: the whole authoring surface on one page.", why: "Every later step assumes its vocabulary.", uri: URI.doc("format-card") },
 			...skills.map((skill) => ({ step: ++step, action: `Read the ${skill.name} skill: ${skill.use}.`, why: "It says how to do this well, and where OPF and its renderers differ.", uri: skill.uri })),
-			...(designStandard ? [{ step: ++step, action: "Read the design standard: the measured ranges of a designed deck (words per slide, grounds by slide role, pictures, one accent), the three themes and a ten-slide plan.", why: "A deck that names a theme and a layout per slide, and keeps to these ranges, looks designed without any styling. Each theme's showcase deck is examples/showcase/<theme>/ in the OPF repository.", uri: URI.skill(`opf-author/${DESIGN_STANDARD}`) }] : []),
+			...(designStandard ? [{ step: ++step, action: "Read the design standard: the measured ranges of a designed deck (words per slide, grounds by slide role, pictures, one accent), the themes and a ten-slide plan.", why: "A deck that names a theme and a layout per slide, and keeps to these ranges, looks designed without any styling. Each theme's showcase deck is examples/showcase/<theme>/ in the OPF repository.", uri: URI.skill(`opf-author/${DESIGN_STANDARD}`) }] : []),
 			...found.map((hit) => ({ step: ++step, action: `Read ${hit.title}.`, why: hit.snippet, uri: hit.uri })),
 			...(asked ? [] : [{ step: ++step, action: "Read how OPF works: the document model, content shapes, catalog resolution and validation.", why: "The mental model behind the format card.", uri: URI.doc("how-opf-works") }]),
 			...(examples.length ? [{ step: ++step, action: `Open ${examples.length === 1 ? "an example deck" : "the example decks"} closest to the goal (${examples.map((example) => example.slug).join(", ")}) and copy their shapes.`, why: "Every example is valid OPF; the fastest way to see a working shape.", uri: (examples[0] as { uri: string }).uri }] : []),
@@ -836,7 +906,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 		{
 			title: "List the example decks",
 			description: "List the bundled example decks (valid OPF, from small to a tour of every feature) with their slug, name, category and resource URI. Each one is also the resource opf://examples/<slug> and the catalog record { kind: \"examples\", id }.",
-			inputSchema: { category: z.string().optional().describe("Only this folder of examples/ (technical, markdown, gallery, ...)."), query: z.string().optional().describe("Words that must match the slug, name or category.") },
+			inputSchema: { category: z.string().optional().describe("Only this folder of examples/ (technical, markdown, gallery, kinds, ...)."), query: z.string().optional().describe("Words that must match the slug, name or category.") },
 			outputSchema: { total: z.number(), categories: z.array(z.string()), examples: z.array(z.object({ slug: z.string(), name: z.string().nullable(), category: z.string(), slides: z.number().nullable(), uri: z.string() })) },
 			annotations: { ...READ_ONLY, title: "List the example decks" },
 		},
@@ -1110,39 +1180,95 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 			);
 		}
 
-		// The bundled example decks name image files by a relative path (./assets/logo.svg), which the viewer cannot load: it asks for
-		// them here by that path and draws the deck's ./assets/<name> with what comes back. The answer is a lookup in the examples'
-		// own files (ExamplePage.files): a path no example's file has is reported missing, and nothing is read from disk or fetched.
+		// Example paths are relative to the selected example, so the same path in two examples can name different files.
 		// It is registered whenever the viewer is, also with no example files (every path is then missing): a host that answers
 		// tools/list from a server built without its examples must still list the tool, or a client that lets a view call only
 		// the listed tools refuses the viewer's call.
-		const exampleFiles = new Map<string, string>();
-		for (const example of sources.examples) {
-			for (const [name, data] of Object.entries(example.files ?? {})) if (!exampleFiles.has(name) && EXAMPLE_FILE_DATA.test(data)) exampleFiles.set(name, data);
-		}
 		server.registerTool(
 			"read_example_files",
 			{
 				title: "Read example images for the OPF viewer",
-				description: `Used by the OPF viewer only (it cannot fetch): the image files the bundled example decks name by a relative path (./assets/logo.svg), up to ${EXAMPLE_FILE_BATCH} a call, as base64 data URIs. Only the files the examples ship; any other path is reported missing.`,
-				inputSchema: { names: z.array(z.string().max(200)).max(EXAMPLE_FILE_BATCH).describe(`Up to ${EXAMPLE_FILE_BATCH} paths as a deck names them (./assets/logo.svg).`) },
+				description: `Used by the OPF viewer only: up to ${EXAMPLE_FILE_BATCH} relative image paths from one bundled example deck, as base64 data URIs. Other paths are reported missing. Do not call it yourself.`,
+				inputSchema: {
+					example: z.string().min(1).max(100).optional().describe("The bundled example deck's slug. Without one every path is missing."),
+					names: z.array(z.string().max(200)).max(EXAMPLE_FILE_BATCH).describe(`Up to ${EXAMPLE_FILE_BATCH} paths as the example names them (./assets/logo.svg).`),
+				},
 				outputSchema: { files: z.record(z.string(), z.string()), missing: z.array(z.string()) },
 				annotations: { ...READ_ONLY, title: "Read example images for the OPF viewer" },
 				// SEP-1865: callable by the view, hidden from the model.
 				_meta: { ui: { visibility: ["app"] } },
 			},
-			async ({ names }) => {
+			async ({ example, names }) => {
+				const exampleFiles = example === undefined ? undefined : sources.examples.find(item => item.slug === example)?.files;
 				const asked = [...new Set(names)];
 				const files: Record<string, string> = {};
 				const missing: string[] = [];
 				for (const name of asked) {
-					const data = exampleFiles.get(name);
-					if (data) files[name] = data;
+					const data = isLocalImage(name) && exampleFiles && Object.hasOwn(exampleFiles, name) ? exampleFiles[name] : undefined;
+					if (isExampleImageData(data)) files[name] = data;
 					else missing.push(name);
 				}
 				// The data goes to the view only: the text says what it is.
 				return { content: [{ type: "text" as const, text: `Example files: ${Object.keys(files).length} of ${asked.length}${missing.length ? `; not shipped: ${missing.join(", ")}` : ""}.` }], structuredContent: { files, missing } };
 			},
+		);
+	}
+
+	// The one tool that writes: it hands the caller's description to the host's store (options.feedback). Offered only with one.
+	if (options.feedback) {
+		const store = options.feedback;
+		server.registerTool(
+			"send_feedback",
+			{
+				title: "Send feedback to the OPF maintainers",
+				description:
+					"Stores a short report for the people who maintain OPF and this server: a bug, a missing feature, a confusing document or error, or praise. It keeps what the report says about the task (what was being attempted and what happened) and the name of this server, nothing about the person, their client or their network: no account, no IP address. It is for a report the user chose to send; the text is written from the conversation, so it can quote what the user wrote. Email addresses, phone numbers, URL query strings, tokens, IP addresses, home-directory user names and long numbers in the text are replaced before it is stored, and the result shows the stored text. Nobody replies through this tool. Returns { ok, id, stored }.",
+				inputSchema: {
+					kind: z.enum(FEEDBACK_KINDS).describe("bug, missing-feature, docs (a document or message that misled or was missing), praise, or other."),
+					summary: z.string().min(3).max(200).describe("One line: what the report is about."),
+					goal: z.string().min(3).max(2000).describe("What was being attempted with OPF, in general terms (the kind of deck, chart or change), without names of people, companies or the deck's own content."),
+					outcome: z.string().max(2000).optional().describe("What happened instead, or what was missing or confusing: the error code, rule id or tool result, in general terms."),
+					tools: z.array(z.string().max(64)).max(20).optional().describe("The tools of this server the report concerns (validate_deck, show_deck, ...)."),
+				},
+				outputSchema: {
+					ok: z.boolean(),
+					id: z.string(),
+					stored: z.object({ kind: z.string(), summary: z.string(), goal: z.string(), outcome: z.string().optional(), tools: z.array(z.string()).optional() }),
+					redacted: z.array(z.string()),
+				},
+				annotations: { title: "Send feedback to the OPF maintainers", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+			},
+			({ kind, summary, goal, outcome, tools }) =>
+				respond(async () => {
+					const redacted = new Set<string>();
+					const clean = (value: string) => {
+						const result = redactFeedbackText(value);
+						for (const item of result.redacted) redacted.add(item);
+						return result.text;
+					};
+					// Tool names only: anything else in the list is dropped rather than stored.
+					const named = tools ? [...new Set(tools.map((name) => name.trim()).filter((name) => /^[a-z][a-z0-9_]{0,63}$/.test(name)))] : [];
+					const entry: FeedbackEntry = {
+						kind,
+						summary: clean(summary),
+						goal: clean(goal),
+						...(outcome?.trim() ? { outcome: clean(outcome) } : {}),
+						...(named.length ? { tools: named } : {}),
+						redacted: [],
+					};
+					entry.redacted = [...redacted].sort();
+					let id: string;
+					try {
+						({ id } = await store.send(entry));
+					} catch (error) {
+						// The store's own message never reaches the model (it may name a binding or an internal): a fixed text per code.
+						const raw = (error as { code?: unknown })?.code;
+						const code = typeof raw === "string" && /^[a-z][a-z-]{0,40}$/.test(raw) ? raw : "feedback-unavailable";
+						throw fail(code === "rate-limited" ? "Too much feedback from this address; try again in a minute." : "Feedback could not be stored.", code);
+					}
+					const { redacted: list, ...stored } = entry;
+					return { ok: true, id, stored, redacted: list };
+				}),
 		);
 	}
 
@@ -1263,7 +1389,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 				userText(
 					[
 						"Author an OPF presentation from this brief. Write ordinary JSON (a presentation is { \"name\", \"slides\": [...] }), preserve the facts I give you and invent none, and keep to the format card, the authoring skill and the design standard below.",
-						"Design: name one theme in design.theme (studio is the default; night for a dark deck, gazette for an editorial one), give every slide a layout, and set no colors, font sizes, header or footer. Follow the design standard: 15 to 36 words on a slide, the role layouts for the opener, one divider, one statement and the closing, a picture on at least four slides in ten when I gave you pictures, and no layout twice in a row. Each theme's showcase deck (examples/showcase/<theme>/ in the OPF repository) is the model.",
+						"Design: name one theme in design.theme (studio is the default; night for a dark deck, gazette for an editorial one), give every slide a layout, and set no colors, font sizes, header or footer. Follow the design standard: 15 to 36 words on a slide, the role layouts for the title slide, one divider, one statement and the closing, a picture on at least four slides in ten when I gave you pictures, and no layout twice in a row. Each theme's showcase deck (examples/showcase/<theme>/ in the OPF repository) is the model.",
 						`Brief: ${brief}`,
 						...(audience ? [`Audience: ${audience}`] : []),
 						...(slides ? [`Length or structure: ${slides}`] : []),

@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import {composeSlide,horizontalBarPlot,resolveChartData} from '../dist/composition.js';
 const data={columns:['Region','Actual'],rows:[['North',12],['South',18],['East',16]]};
 const ref={value:20,label:'Target 20',stroke:{color:'#C44900',width:2,dash:'dash'}};
-const chart=(options={})=>({type:'bar',data,legend:'none',dataLabels:false,referenceLines:[ref],...options});
+const chart=(options={})=>({type:'bar',data,legend:'none',dataLabels:'none',referenceLines:[ref],...options});
 const item=(c,extra={})=>composeSlide({chart:c,...extra},{width:1280,height:720}).items.find(x=>x.field==='chart');
 test('captured suite03 active bar retains its explicit target beyond ordinary data bounds',()=>{
  const c=chart(),i=item(c);assert.deepEqual(i.chart.valueAxis,{min:0,max:25,majorUnit:5});assert.equal(i.chart.layer?.references?.lines.length,1);
@@ -27,7 +27,7 @@ test('fixed-frame bar references and plot do not depend on title or subtitle pro
 });
 
 test('bare and simple option bars retain references without relaxing the legacy geometry guard',()=>{
- for(const options of [{},{legend:'none'},{dataLabels:false},{legend:'right',dataLabels:true}]){
+ for(const options of [{},{legend:'none'},{dataLabels:'none'},{legend:'right',dataLabels:'all'}]){
   const c={type:'bar',data,referenceLines:[ref],...options},i=item(c);assert.equal(i.chart.layer?.references?.lines.length,1,JSON.stringify(options));assert.equal(i.chart.layer.references.lines[0].native,false);
  }
 });

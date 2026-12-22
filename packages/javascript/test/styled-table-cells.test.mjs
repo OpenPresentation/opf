@@ -9,7 +9,7 @@ const measurement = {measure: (text, size) => [...text].length * size * .5};
 const box = {x: 10, y: 20, width: 600, height: 600};
 const style = {
   fill: '#11223380', color: '#fff', align: 'end', verticalAlign: 'bottom',
-  padding: {top: 12, right: 20, bottom: 6, left: 30},
+  padding: {top: 12, end: 20, bottom: 6, start: 30},
   borders: {top: {color: '#abc', width: 2, dash: 'dash'}, bottom: {color: '#00000000', width: 0}},
 };
 const valid = table => {
@@ -39,7 +39,7 @@ test('schema rejects ambiguous values and unsupported style properties', () => {
   for (const cell of [
     {style}, {value: {text: 'not a scalar or rich array'}}, {value: 'x', colSpan: 0},
     {value: 'x', rowSpan: 1.5}, {value: 'x', style: {fill: 'red'}},
-    {value: 'x', style: {padding: {left: -1}}},
+    {value: 'x', style: {padding: {start: -1}}},
     {value: 'x', style: {borders: {top: {color: '#fff', width: 2, dash: 'unknown'}}}},
     {value: 'x', style: {unknown: true}},
   ]) assert.equal(check({slides: [{table: {rows: [[cell]]}}]}).valid, false, JSON.stringify(cell));
@@ -98,7 +98,7 @@ test('vertical alignment and padding use the full merged rectangle', () => {
     // DD-23: even insets, 6 px top and bottom (TABLE_CELL_PADDING).
     assert.equal(cell.textBox.y, cell.box.y + 6 + spare * ({top: 0, middle: .5, bottom: 1}[anchor]));
   }
-  assert.equal(layoutTable({rows: [[{value: 'A', style: {padding: {left: 200, right: 200}}}]]}, {...box, width: 100}).overflow, true);
+  assert.equal(layoutTable({rows: [[{value: 'A', style: {padding: {start: 200, end: 200}}}]]}, {...box, width: 100}).overflow, true);
 });
 
 test('staggered vertical merges reserve enough space for every anchor', () => {

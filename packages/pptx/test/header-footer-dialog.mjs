@@ -38,9 +38,9 @@ for (const name of ['apply-all', 'apply-all-bare']) {
 {
   // Apply to All: Date and time on, Update automatically, the fourth format (November 6, 2026).
   const {document, footers} = await read('date-format');
-  assert.deepEqual(document.design.footer, {...deckFooter, start: {...deckFooter.start, date: true, dateFormat: 'MMMM d, yyyy'}});
+  assert.deepEqual(document.design.footer, {...deckFooter, start: {...deckFooter.start, date: { format: 'MMMM d, yyyy' }}});
   assert.deepEqual(footers.slice(0, 5), [undefined, undefined, undefined, undefined, undefined]);
-  assert.deepEqual(footers[5], {start: {date: true, dateFormat: 'MMMM d, yyyy'}});
+  assert.deepEqual(footers[5], {start: {date: { format: 'MMMM d, yyyy' }}});
 }
 
 {

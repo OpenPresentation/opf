@@ -17,13 +17,12 @@ test("examples/showcase is in the repository and not in the package", () => {
   assert.ok(existsSync(path.join(sourceRoot, "showcase", "studio", "studio.opf.json")), "the showcase decks exist");
   assert.deepEqual(examples.filter((example) => example.file.startsWith("examples/showcase/")), []);
   assert.equal(existsSync(path.join(root, "showcase")), false, "dist/example-files/showcase");
-  // DD-13: the slide-kind galleries carry photograph copies too.
-  assert.ok(existsSync(path.join(sourceRoot, "kinds", "chart.opf.json")), "the slide-kind galleries exist");
-  assert.deepEqual(examples.filter((example) => example.file.startsWith("examples/kinds/")), []);
-  assert.equal(existsSync(path.join(root, "kinds")), false, "dist/example-files/kinds");
+  // K1: the slide-kind decks (DD-13) are published, with the photographs they name.
+  assert.equal(examples.filter((example) => example.file.startsWith("examples/kinds/")).length, 12);
+  assert.ok(existsSync(path.join(root, "kinds", "photos", "stove-embers.jpg")), "dist/example-files/kinds/photos");
   let bytes = 0;
   for (const name of readdirSync(root, { recursive: true })) { const stat = statSync(path.join(root, name)); if (stat.isFile()) bytes += stat.size; }
-  assert.ok(bytes < 500_000, `dist/example-files is ${bytes} bytes`);
+  assert.ok(bytes < 1_800_000, `dist/example-files is ${bytes} bytes`);
 });
 
 test("every local image an example names, that exists in examples/, is published with the package", () => {

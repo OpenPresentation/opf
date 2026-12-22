@@ -31,7 +31,7 @@ export function assertReferenceSources(sources){
     assert.equal(doc.assets,undefined,'No external/private assets');
     for(const slide of doc.slides){
       const chart=slide.chart;types.add(chart.type);
-      assert.equal(chart.legend,'none');assert.equal(chart.dataLabels,false);
+      assert.equal(chart.legend,'none');assert.equal(chart.dataLabels,'none');
       assert.ok(chart.data.rows.length>=1&&chart.data.rows.length<=3);
       for(const ref of chart.referenceLines??[]){
         assert.ok(Number.isFinite(ref.value),'Only explicit finite raw numeric values');
@@ -57,7 +57,7 @@ export function assertReferenceSources(sources){
     assert.equal(slide.title,undefined,'Keep physical fallback fixtures bare');
     assert.equal(slide.subtitle,undefined);
     assert.equal(slide.chart.referenceLines.length,1);
-    assert.equal(typeof slide.chart.referenceLines[0].label,'string');
+    assert.equal(typeof (slide.chart.referenceLines[0].label?.text ?? slide.chart.referenceLines[0].label),'string');
   }
   assert.equal(sources[2].document.slides[2].chart.data.rows.length,1,'Intentional singleton overlay');
   const singleton=sources[3].document.slides;

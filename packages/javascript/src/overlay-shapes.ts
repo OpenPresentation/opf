@@ -14,6 +14,7 @@
  */
 import type { ComposedItem, LayoutBox, SlideComposition } from './composition.js';
 import { isGridCell } from './grid-cells.js';
+import { connectorEndId, connectorEndSite } from './connector-end.js';
 import {selectChartPoint,type ChartPointGeometry,type ChartPointMissing} from './chart-point-anchors.js';
 import { composeShape, composeStroke, isPresetShape, pathEnds, presetAspect, sketchStroke, type ComposedShape, type ComposedShapePath, type ComposedStroke, type ShapeEnd } from './shape-block.js';
 import type { ShapePathCommand } from './shape-geometry.js';
@@ -253,7 +254,7 @@ export function connectorRoute(route: ConnectorRoute, from: ConnectionSite, to: 
 }
 
 /**
- * The sites a connector joins: `fromSite` and `toSite` where given and in range, else the pair whose route is best: sites that face each
+ * The sites a connector joins: the `site` of each end where given and in range, else the pair whose route is best: sites that face each
  * other (opposite directions) with a proper route (leaving each site outward), then any proper route, then any; the shortest of those.
  * An elbow or curve considers only sites along an axis when the shape has some. `same` is true when both ends are one shape (no site joins itself).
  */
@@ -430,7 +431,7 @@ export function composeOverlayShapes(slide: unknown, composition: SlideCompositi
       return;
     }
     if (!placed) return;
-    const shape = composeShape(host, placed.box, { scale, aspect: 0 });
+    const shape = composeShape(host, placed.box, { scale, aspect: 0, rtl });
     // A shape wholly outside the slide draws nothing: usually a percent or a pixel written where a fraction belongs.
     if (host.hidden !== true && outsideCanvas(placed.box, { width, height }, typeof host.rotate === 'number' && host.rotate % 180 !== 0))
       composition.diagnostics.push({ code: 'shape-off-slide', path, message: placed.attachedTo ? `This shape lies wholly outside the slide where it is attached to '${placed.attachedTo.id}', so nothing of it is drawn.` : `This shape lies wholly outside the slide (x ${host.x}, y ${host.y}), so nothing of it is drawn. x and y are fractions of the slide: 0.2 is 20% of its width, and 20 is twenty slide widths away.` });
@@ -453,12 +454,12 @@ export function composeOverlayShapes(slide: unknown, composition: SlideCompositi
     const host = record(entry);
     if (shapes.has(index)) { out.push(shapes.get(index)!); return; }
     if (!isOverlayConnector(host)) return;
-    const connector = record(host.connector), from = endOf(connector.from), to = endOf(connector.to);
+    const connector = record(host.connector), fromId = connectorEndId(connector.from), toId = connectorEndId(connector.to), from = endOf(fromId), to = endOf(toId);
     if (!from || !to) return;
     const route: ConnectorRoute = (CONNECTOR_ROUTES as readonly unknown[]).includes(connector.route) ? connector.route : 'straight';
     const fromSites = from.sites(), toSites = to.sites();
     if (!fromSites?.length || !toSites?.length) return;
-    const chosen = chooseConnectorSites(route, fromSites, toSites, { fromSite: connector.fromSite, toSite: connector.toSite, scale, same: from.ref === to.ref });
+    const chosen = chooseConnectorSites(route, fromSites, toSites, { fromSite: connectorEndSite(connector.from) as number | undefined, toSite: connectorEndSite(connector.to) as number | undefined, scale, same: from.ref === to.ref });
     if (!chosen) return;
     // An authored adjust keeps the route PowerPoint drew (SH-05 imports it): the sites stay the chosen ones, the middle is the author's.
     const own = record(host.adjust), geometry = Object.keys(own).length ? connectorRoute(route, fromSites[chosen.from]!, toSites[chosen.to]!, scale, own) ?? chosen.geometry : chosen.geometry, frame = geometry.frame;
@@ -470,7 +471,7 @@ export function composeOverlayShapes(slide: unknown, composition: SlideCompositi
       kind: 'connector', path: `${context.path}.shapes.${index}`, index, ...(nonEmpty(host.id) ? { id: host.id } : {}), route, preset: geometry.preset,
       box: frame.box, ...(frame.rotate ? { rotate: frame.rotate } : {}), ...(frame.flipH ? { flipH: true as const } : {}), ...(frame.flipV ? { flipV: true as const } : {}),
       adjust: geometry.adjust, avLst: geometry.avLst, paths, bounds: geometry.bounds,
-      from: end(connector.from, from, chosen.from, fromSites), to: end(connector.to, to, chosen.to, toSites),
+      from: end(fromId!, from, chosen.from, fromSites), to: end(toId!, to, chosen.to, toSites),
       ...(stroke ? { stroke } : {}), ...(typeof host.alt === 'string' ? { alt: host.alt } : {}), ...(host.decorative === true ? { decorative: true as const } : {}), ...(host.hidden === true ? { hidden: true as const } : {}),
     });
   });
@@ -575,7 +576,7 @@ export function representablePositionBox(box: LayoutBox, path: string): LayoutBo
 // --- validation -----------------------------------------------------------------------------------------------------
 
 /** The keys of the overlay vocabulary that only an overlay shape takes (a connector takes id, connector, adjust, stroke, alt, decorative, hidden and extensions). */
-const SHAPE_ONLY_KEYS: ReadonlySet<string> = new Set(['x', 'y', 'width', 'height', 'at', 'layer', 'shape', 'path', 'fill', 'opacity', 'style', 'shadow', 'innerShadow', 'glow', 'softEdge', 'reflection', 'blur', 'rotate', 'flip', 'text', 'align', 'verticalAlign', 'padding', 'textDirection', 'fontWeight', 'letterSpacing', 'caps', 'lineSpacing', 'paragraphSpacing', 'link']);
+const SHAPE_ONLY_KEYS: ReadonlySet<string> = new Set(['x', 'y', 'width', 'height', 'at', 'layer', 'shape', 'path', 'fill', 'opacity', 'style', 'shadow', 'innerShadow', 'glow', 'softEdge', 'reflection', 'blur', 'rotate', 'flip', 'text', 'align', 'verticalAlign', 'padding', 'textDirection', 'fontWeight', 'letterSpacing', 'caps', 'lineHeight', 'paragraphSpacing', 'link']);
 /** A validation issue of a slide's `shapes` (schema-check reports them); `code` absent means an opf/schema error. */
 export interface OverlayIssue { path: string; message: string; code?: 'shape-anchor-missing' | 'connector-end-missing'; params: Record<string, unknown> }
 
@@ -629,16 +630,16 @@ export function overlayIssues(slide: unknown, slidePath: string, presentation?: 
       for (const key of Object.keys(host)) if (SHAPE_ONLY_KEYS.has(key)) issues.push({ path: `${at}/${key}`, message: `${key} does not apply to a connector; a connector takes only id, connector, adjust, stroke, alt, decorative, hidden and extensions`, params: { field: key } });
       const connector = record(host.connector);
       for (const side of ['from', 'to'] as const) {
-        const id = connector[side];
+        const id = connectorEndId(connector[side]);
         if (!nonEmpty(id)) continue;
         if (!blockPaths.has(id) && !overlays.has(id)) {
           issues.push({ path: `${at}/connector/${side}`, code: 'connector-end-missing', message: connectors.has(id) ? `connector ${side} '${id}' names a connector; a connector joins blocks and overlay shapes` : `connector ${side} '${id}' names no block or overlay shape on this slide`, params: { id, side, known } });
           continue;
         }
-        const key = side === 'from' ? 'fromSite' : 'toSite', site = connector[key];
+        const key = 'site', site = connectorEndSite(connector[side]);
         if (typeof site !== 'number' || !Number.isInteger(site) || site < 0) continue;
         const count = siteCount(id, value, blockPaths, overlays, dotted);
-        if (count !== undefined && site >= count) issues.push({ path: `${at}/connector/${key}`, message: `${key} ${site} is out of range: '${id}' has ${count} connection sites (0 to ${count - 1})`, params: { id, site, sites: count } });
+        if (count !== undefined && site >= count) issues.push({ path: `${at}/connector/${side}/site`, message: `${key} ${site} is out of range: '${id}' has ${count} connection sites (0 to ${count - 1})`, params: { id, site, sites: count } });
       }
       return;
     }

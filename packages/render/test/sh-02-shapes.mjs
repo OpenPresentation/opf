@@ -3,7 +3,7 @@
 // text inside the shape, accessibility and links; and the picture stroke (renamed from border).
 import assert from 'node:assert/strict';
 import { composeSlide } from '@openpresentation/opf/composition';
-import { toSvg } from '../dist/index.js';
+import { toPdf, toSvg } from '../dist/index.js';
 import { shadeColor, strokeElements, PRESET_DASHES } from '../dist/shapes.js';
 
 const scheme = { dark1: '#101820', light1: '#FFFFFF', dark2: '#2A3440', light2: '#E8E4DC', accent1: '#1F5AA6', accent2: '#4A7A3A', accent3: '#B05A2A', accent4: '#7A4A9A', accent5: '#C0C8D0', accent6: '#5A8A9A', hyperlink: '#1F5AA6', followedHyperlink: '#7A4A9A' };
@@ -53,6 +53,23 @@ assert.equal(shadeColor('#2874A6', 'norm'), '#2874A6');
   const lines = strokeElements({ color: '#000000', width: 2, dash: 'dot', cap: 'flat', join: 'miter', miterLimit: 8, compound: 'single', align: 'center' }, 'M0 0H10V10H0Z', 'x',
     { box: { x: 0, y: 0, width: 10, height: 10 }, closed: true, helpers: { tag: (name, attrs, children = '') => `<${name} ${Object.entries(attrs).filter(([, v]) => v !== undefined).map(([k, v]) => `${k}="${v}"`).join(' ')}>${children}</${name}>`, resolveColorRef: (value, fallback) => value ?? fallback, colors: { border: '#888888' } } });
   assert.match(lines.elements, /stroke-dasharray="2 6"/);
+}
+
+// Coincident authored stops make a hard edge without blending into the next regular sample.
+{
+  const stops = [
+    { color: 'accent1', position: 0 }, { color: 'accent1', position: 0.01 },
+    { color: 'light2', position: 0.01 }, { color: 'light2', position: 1 },
+  ];
+  const edge = /offset="0\.01" stop-color="#1F5AA6"[^>]*><stop offset="0\.01" stop-color="#E8E4DC"/;
+  for (const type of ['linear', 'radial', 'rectangle', 'shape']) {
+    assert.match(svgOf([{ shape: 'rect', fill: { gradient: { type, angle: 0, stops } } }]), edge, type);
+  }
+  const surface = svgOf([{ text: 'Card', surface: { shape: 'rect', fill: { gradient: { angle: 0, stops } } } }]);
+  assert.match(surface, edge);
+  const pdf = Buffer.from(await toPdf(surface)).toString('latin1');
+  const bounds = /\/Bounds\[([^\]]+)\]/.exec(pdf)?.[1].split(' ');
+  assert.equal(bounds?.filter(offset => Number(offset) === 0.01).length, 1, 'PDF keeps one boundary at the hard edge');
 }
 
 // Fills: gradients sampled as PowerPoint mixes them, patterns, opacity, and lighter colors.

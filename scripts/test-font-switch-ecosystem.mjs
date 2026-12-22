@@ -266,9 +266,9 @@ function layoutSlide(id, layoutId, text) {
 assert.deepEqual(LAYOUT_FAMILIES, ['chart', 'code', 'image', 'list', 'metric', 'quote', 'table', 'text', 'timeline', 'title'], 'the catalog has the expected layout families');
 
 const FOOTERS = {
-  off: () => ({header: false, footer: false}),
+  off: () => ({header: 'none', footer: 'none'}),
   number: () => ({footer: {end:{text:'{{slide.number}}'}}}),
-  date: () => ({footer: {start: {date: '2026-09-29', dateFormat: 'yyyy-MM-dd'}}}),
+  date: () => ({footer: {start: {date: { value: '2026-09-29', format: 'yyyy-MM-dd' }}}}),
   text: () => ({footer: {center: {text: 'Confidential'}}})
 };
 const BACKGROUNDS = {
@@ -328,7 +328,7 @@ const FACTORS = [
   {id: 'socials', levels: ['none', 'profiles'], slots: 1}
 ];
 assert.equal(FACTORS.length, 14, 'the matrix covers the 14 gallery dimensions');
-assert.equal(FACTORS[1].levels.length, 3, 'the catalog has three themes (dark is a variant of each, gallery 4)');
+assert.equal(FACTORS[1].levels.length, 6, 'the catalog has six themes: studio, night, gazette, minimal, classic and bold (dark is a variant of each, gallery 4)');
 
 // ---------------------------------------------------------------------------
 // Seeded pairwise covering array (AETG-style greedy, best of several restarts),
@@ -500,8 +500,8 @@ function buildDeck(name, row, index) {
     slides
   };
   for (const slide of slides) if (slide.design && Object.keys(slide.design).length === 0) delete slide.design;
-  // A gallery layout with picture bullets (design.listBullet: image) draws the organization's icon logo as the marker, so the deck has one (RR-71: logos live on the organization).
-  const pictureBullets = slides.some((slide) => slide.layout && byId('layouts', slide.layout)?.design?.listBullet === 'image');
+  // A gallery layout with picture bullets (design.list.bullet: image) draws the organization's icon logo as the marker, so the deck has one (RR-71: logos live on the organization).
+  const pictureBullets = slides.some((slide) => slide.layout && byId('layouts', slide.layout)?.design?.list?.bullet === 'image');
   if (pictureBullets) deck.organization = {id: 'acme', name: 'Acme', logo: 'asset:hero'};
   if (row.socials === 'profiles') {
     deck.organization = {id: 'acme', name: 'Acme', ...(pictureBullets ? {logo: 'asset:hero'} : {}), socials: {linkedin: 'https://linkedin.com/company/acme', x: '@acme'}};

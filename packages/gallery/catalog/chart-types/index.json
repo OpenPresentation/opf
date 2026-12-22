@@ -3,7 +3,7 @@
   "kind": "chart-types",
   "version": "1",
   "description": "Catalog of chart types available in the pptx.gallery catalog, reduced to the chart types OPF supports natively in its preview and PPTX export, plus the column-and-line combo. Each entry is a lightweight summary; full chart-type records live in the per-id JSON files alongside this index.",
-  "contentSha256": "fdadc47bcb98bf37667cc8a21f34646a9338eee5acac4445b0b885e650568ae9",
+  "contentSha256": "7189dc0a0b51a203af47123b34d7cb848c7763e48bcbf050ce5e3a6e50295bcd",
   "records": [
     {
       "id": "100pct-stacked-area",
@@ -132,16 +132,16 @@
       "file": "scatter.json"
     },
     {
-      "id": "scatter-lines",
+      "id": "scatter-straight-lines",
       "name": "Scatter with Straight Lines",
       "group": "XY (Scatter)",
-      "file": "scatter-lines.json"
+      "file": "scatter-straight-lines.json"
     },
     {
-      "id": "scatter-lines-with-markers",
+      "id": "scatter-straight-lines-with-markers",
       "name": "Scatter with Straight Lines and Markers",
       "group": "XY (Scatter)",
-      "file": "scatter-lines-with-markers.json"
+      "file": "scatter-straight-lines-with-markers.json"
     },
     {
       "id": "stacked-area",

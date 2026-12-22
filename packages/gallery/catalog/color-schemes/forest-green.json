@@ -14,10 +14,10 @@
   "hyperlink": "#396E4A",
   "light1": "#F4F8F5",
   "light2": "#E3EDE6",
-  "good": "accent1",
-  "bad": "#B3261E",
+  "positive": "accent1",
+  "negative": "#B3261E",
   "neutral": "#838984",
-  "highlight": "accent1",
+  "highlight": "primary",
   "summary": "Organic green palette for growth, health, and sustainability stories.",
   "description": "A green and soft-neutral scheme for decks about growth, renewal, wellness, and environmental impact.",
   "tags": [

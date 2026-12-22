@@ -188,6 +188,9 @@ export function issueFinding(
 			: 'Choose one of this schema branch’s allowed values; inspect the other alternatives if the field uses another form.';
 	} else if (issue.keyword === 'dependentRequired')
 		help = `${JSON.stringify(issue.params.property)} only applies together with ${JSON.stringify(issue.params.missingProperty)}: add ${JSON.stringify(issue.params.missingProperty)}, or remove ${JSON.stringify(issue.params.property)}.`;
+	// FR-14: SurfaceRadiusRule forbids adjust beside radius in one surface or card style (a boolean false subschema at the adjust key).
+	else if (issue.keyword === 'false schema' && /\/adjust$/.test(issue.path))
+		help = 'radius and adjust both set the corner: keep radius (reference pixels, the same corner on every size) or adjust (a fraction of the shorter side), not both.';
 	else if (issue.keyword === 'opf') help = semanticHelp(issue);
 	else if ((issue.keyword === 'oneOf' || issue.keyword === 'anyOf') && Array.isArray(issue.params.properties)) help = foreignObjectHelp(issue);
 	const allowed = Array.isArray(issue.params.allowedValues)
@@ -562,7 +565,7 @@ const HELP: Record<string, string> = {
 	'metric-data-stale': "Write the computed number as the metric's value or delta (apply the fix), or change the data link so it computes what the slide says. Readers that do not compute draw the written number.",
 	'metric-data-aggregate': 'Use an aggregate that fits the column (first, last or count work on any column), or link a column typed number.',
 	'metric-data-empty': 'Check the filter and the field: no row meets the filter, or none of the cells is usable for the aggregate. The written value is shown until the link computes a number.',
-	'metric-data-delta': "Give the change something to compare with: two rows for \"previous\", a baseline filter that meets a row, a comparison value other than 0 for a percent, or write the change in a column and use `field`. No change is shown until then.",
+	'metric-data-delta': "Give the change something to compare with: two rows for \"previous\", a baseline filter that meets a row, a comparison value other than 0 for a percent, or write the change in a column and use `field`. Until then, the written change is shown if there is one.",
 	'metric-unit-repeated': "Drop the unit, or take the unit's text out of the number format: the unit is printed after the value, and the format already prints it.",
 	'datasource-credentials': 'Remove the user, password, key or token from the data source and keep the secret in your own store; name the connection in `connector` or `extensions`. A data source never holds credentials.',
 	'dataset-stale': "Take the data from its data source again and update `retrieved`, or change the data source's `refreshEvery` to how often the data really needs taking.",
@@ -589,7 +592,7 @@ const HELP: Record<string, string> = {
 	'variable-reference-unknown': 'Declare the variable in the top-level variables map, or use another color.',
 	'run-color-unrecognized': 'Use a #RRGGBB hex color, a color-scheme name or a var: reference to a declared color variable.',
 	'numbering-start-ignored': "Add a 'numbering' field to the payload, or remove 'start'.",
-	'anchor-ignored': "Remove the key the message names. A picture with placement bleeds to a slide edge, outside the cells anchor places blocks in. A shape block's anchor places the shape in its cell like a picture; when its box fills the cell there is no room to move it: give it a size or an aspectRatio, or place its text up or down inside the shape with verticalAlign.",
+	'anchor-ignored': "Remove the key the message names. A container's distribute wins over an anchor in the same direction: remove the anchor, or remove distribute to place the blocks together. A picture with placement bleeds to a slide edge, outside the cells anchor places blocks in. A shape block's anchor places the shape in its cell like a picture; when its box fills the cell there is no room to move it: give it a size or an aspectRatio, or place its text up or down inside the shape with verticalAlign.",
 	'distribute-ignored': "Use mode column (without weights) or a single row to distribute the blocks, or remove distribute. To center a column's blocks up and down, use composition.anchor: { y: middle }.",
 	'tracks-ignored': 'Put the blocks of each card in a group (a block with blocks) side by side in one row, or remove tracks.',
 	'heading-gap-ignored': "Remove 'headingGap', or set it on the slide's own composition with the title over the body.",
@@ -608,8 +611,8 @@ function semanticHelp(issue: ValidationIssue): string {
 	if (params.code === 'shape-option-unsupported-payload' && field === 'alt' && params.type === 'image') return 'A picture\'s alt text goes inside its image object: { "image": { "src": "...", "alt": "..." } }.';
 	if (params.code === 'shape-option-unsupported-payload' && field) return `Remove ${quoted}, or draw this as a shape: a shape block ({ "shape": ... } with no "image") or an overlay shape in the slide's "shapes".`;
 	if (params.code === 'number-format-invalid') return "Write a pattern with a numeric part, such as \"0%\", \"0.0\", \"#,##0\" or \"$#,##0.00\", optionally followed by a negative and a zero section after \";\" (\"+0%;-0%\", \"0;(0);0\"; at most three, each with a numeric part). A negative section prints no minus of its own. There is no text section, color or condition. Text in quotes is printed as it is (\"0\\\"m\\\"\" in JSON prints 12m); to print a quote mark itself, put a backslash before it (\"0.0\\\\\\\"\" in JSON prints 12.0\"). opf fix escapes a quote that is not closed.";
-	if (params.code === 'text-option-unsupported-payload' && field) return `Remove ${quoted}, or put it on a block with ${field === 'lineSpacing' || field === 'paragraphSpacing' ? 'text ({ "text": ... })' : 'text or a list ({ "text": ... }, { "items": [...] })'}, or on a run of that text.`;
-	if (params.code === 'chip-unsupported-payload') return 'Remove "chip", or put it on the list, metric or group whose icons it styles; a shape\'s icon has no chip (its color is "iconColor").';
+	if (params.code === 'text-option-unsupported-payload' && field) return `Remove ${quoted}, or put it on a block with ${field === 'lineHeight' || field === 'paragraphSpacing' ? 'text ({ "text": ... })' : 'text or a list ({ "text": ... }, { "items": [...] })'}, or on a run of that text.`;
+	if (params.code === 'chip-unsupported-payload') return 'Name the icon, or put its look on the list, metric or group whose icons it styles; a shape\'s icon has no chip (its color is "icon.color").';
 	if (params.code === 'align-unsupported-payload') return 'Remove "align", or put it on a text, quote, metric, shape or group block. A list and bullets keep their bullets at the start edge: to center a short list of lines, write them as one-line text blocks in a group with "align" (one text block of several lines draws its first line as a lead line).';
 	if (params.code === 'run-align-ignored' && params.container === 'table cell') return 'Align a table cell with style.align on the cell (or on its column); a run\'s align does not apply in a table.';
 	if (params.code === 'run-align-ignored') return 'Remove the run\'s "align", or move the text into the text of a text block, a shape block or an overlay shape; a quote takes "align" on the quote block itself.';
@@ -734,7 +737,8 @@ function collapseAuthoringShapes(document: unknown, findings: Finding[]): void {
 	// The raw copy is a missing kind key at the block ('image', 'shape' or 'path', a captionable payload, FR-12's list, metric or group of a
 	// `chip`, or a block that takes 'align'), or the `not` of "a shape with
 	// no image". After the union errors are reduced nothing in a finding names the definition it came from, so the wording is the test.
-	const optionDefinition = (entry: Finding): boolean => (entry.validation?.keyword === 'required' && /^must have required property '(?:image|shape|path|chart|table|video|embed|diagram|items|bullets|text|metric|quote|blocks)'/.test(entry.message)) || (entry.validation?.keyword === 'not' && entry.message === 'must NOT be valid') || ((entry.validation?.keyword === 'anyOf' || entry.validation?.keyword === 'oneOf') && /must match a schema in anyOf|must match exactly one schema/.test(entry.message));
+	// OPF 0.38: an `icon` with no name on another block fails the `then` of its `if` (IconLookBlockOption), so the `if` half goes too.
+	const optionDefinition = (entry: Finding): boolean => entry.validation?.keyword === 'if' || (entry.validation?.keyword === 'required' && /^must have required property '(?:image|shape|path|chart|table|video|embed|diagram|items|bullets|text|metric|quote|blocks)'/.test(entry.message)) || (entry.validation?.keyword === 'not' && entry.message === 'must NOT be valid') || ((entry.validation?.keyword === 'anyOf' || entry.validation?.keyword === 'oneOf') && /must match a schema in anyOf|must match exactly one schema/.test(entry.message));
 	for (let index = findings.length - 1; index >= 0; index--) {
 		const entry = findings[index];
 		if (!schema(entry) || !optionDefinition(entry)) continue;
@@ -1202,6 +1206,17 @@ export function referenceFindings(document: unknown, engine: SchemaCheckResult, 
 				lookup: ['opf', 'schema', 'presentation', '/$defs/TagStyle'],
 			}),
 		);
+	// FR-18: a design.header or design.footer size under the readability floor is drawn at the floor.
+	for (const issue of headerFooterSizeRaisedIssues(document))
+		findings.push(
+			finding('opf/header-footer-size-raised', {
+				path: issue.path,
+				message: `The ${issue.kind}'s fontSize of ${issue.size} pt is under the readability floor of ${issue.floor} px (${Math.round(issue.floor * 75) / 100} pt), so the ${issue.kind} is drawn at the floor.`,
+				help: `Set design.${issue.kind}.fontSize to ${Math.round(issue.floor * 75) / 100} or more, or lower composition.minFontSizePx on the slide.`,
+				definition: schemas.presentation.$id + '#/$defs/HeaderFooterStyle',
+				lookup: ['opf', 'schema', 'presentation', '/$defs/HeaderFooterStyle'],
+			}),
+		);
 	// RR-54: a dataset no chart or table references is advisory; reference it or remove it.
 	for (const id of unusedDatasets(document))
 		findings.push(
@@ -1233,15 +1248,15 @@ export function referenceFindings(document: unknown, engine: SchemaCheckResult, 
 			}),
 		);
 	}
-	// FR-12: a list's, metric block's or group's chip with no icon under it styles nothing.
+	// FR-12: a list's, metric block's or group's nameless icon (a look) with no icon under it styles nothing.
 	for (const path of unusedChips(document))
 		findings.push(
 			finding('opf/chip-unused', {
 				path: pointerPath(path.split('.')),
-				message: 'This chip styles no icon: nothing under it has an icon.',
-				help: 'Add an icon to the entries, the metric or the group the chip should style, or remove the chip.',
-				definition: `${schemas.presentation.$id}#/$defs/IconChip`,
-				lookup: ['opf', 'schema', 'presentation', '/$defs/IconChip'],
+				message: 'This icon look styles no icon: nothing under it has an icon.',
+				help: 'Add an icon to the entries, the metric or the group the look should style, or remove it.',
+				definition: `${schemas.presentation.$id}#/$defs/Icon`,
+				lookup: ['opf', 'schema', 'presentation', '/$defs/Icon'],
 			}),
 		);
 	return findings;
@@ -1377,7 +1392,7 @@ function lastLayoutAutoSite(document: unknown, group: string, options: CatalogOp
 }
 
 /** FR-13: the keys of an overlay shape that set its text; without `text` they do nothing. */
-const OVERLAY_TEXT_KEYS = ['anchor', 'padding', 'textDirection', 'fontWeight', 'letterSpacing', 'caps', 'lineSpacing', 'paragraphSpacing'] as const;
+const OVERLAY_TEXT_KEYS = ['anchor', 'padding', 'textDirection', 'fontWeight', 'letterSpacing', 'caps', 'lineHeight', 'paragraphSpacing'] as const;
 /** FR-13: the characters of a text value (a string, runs, list entries with their descriptions), for the script test of letterSpacing. */
 function plainText(value: unknown, depth = 0): string {
 	if (typeof value === 'string') return value;
@@ -1439,6 +1454,41 @@ function textOptionIgnoredIssues(document: unknown): { path: string; message: st
 		visit(own.blocks, `${at}/blocks`, 0);
 		visit(own.shapes, `${at}/shapes`, 0);
 		for (const field of ['title', 'subtitle', 'tag', 'text', 'items', 'bullets', 'quote']) visit(own[field], `${at}/${field}`, 0);
+	});
+	return issues;
+}
+/**
+ * FR-18: header or footer text drawn larger than its design.header.fontSize or design.footer.fontSize (opf/header-footer-size-raised): the
+ * slide's or the deck's size, in points, under the readability floor (the slide's composition.minFontSizePx, 16 reference pixels by
+ * default) on a slide that draws that header or footer. Reported once per object that sets the size.
+ */
+function headerFooterSizeRaisedIssues(document: unknown): { path: string; kind: 'header' | 'footer'; size: number; floor: number }[] {
+	const issues: { path: string; kind: 'header' | 'footer'; size: number; floor: number }[] = [];
+	if (!document || typeof document !== 'object' || Array.isArray(document)) return issues;
+	const root = document as Record<string, unknown>, reported = new Set<string>();
+	const objectOf = (value: unknown): Record<string, unknown> | undefined => (value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : undefined);
+	const sizeOf = (design: unknown, kind: 'header' | 'footer'): number | undefined => {
+		const size = objectOf(objectOf(design)?.[kind])?.fontSize;
+		return typeof size === 'number' && Number.isFinite(size) ? size : undefined;
+	};
+	if (!Array.isArray(root.slides)) return issues;
+	root.slides.forEach((slide, index) => {
+		const own = objectOf(slide);
+		if (!own) return;
+		const composition = objectOf(own.composition) ?? {};
+		const floor = typeof composition.minFontSizePx === 'number' && composition.minFontSizePx > 0 ? composition.minFontSizePx : 16;
+		for (const kind of ['header', 'footer'] as const) {
+			// The zones that draw: the slide's header or footer, else the deck's; "none" draws none.
+			const local = objectOf(own.design)?.[kind], drawn = local !== undefined ? local : objectOf(root.design)?.[kind];
+			if (!objectOf(drawn)) continue;
+			const slideSize = sizeOf(own.design, kind), size = slideSize ?? sizeOf(root.design, kind);
+			if (size === undefined) continue;
+			const path = slideSize !== undefined ? `/slides/${index}/design/${kind}/fontSize` : `/design/${kind}/fontSize`;
+			if ((size * 4) / 3 < floor - 1e-9 && !reported.has(path)) {
+				reported.add(path);
+				issues.push({ path, kind, size, floor });
+			}
+		}
 	});
 	return issues;
 }
