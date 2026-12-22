@@ -1,21 +1,22 @@
 #!/usr/bin/env node
-// Compares OPF's own writers (src/chart-writer.js, src/table-writer.js, src/shape-writer.js) with the vendored fork's on whole exported files.
+// Compares OPF's own writers (src/chart-writer.js, src/table-writer.js, src/shape-writer.js, src/picture-writer.js) with the vendored fork's on whole exported files.
 //
 //   node scripts/compare-writers.mjs [--shard i/n] [deck.json or folder ...]     (default: the repository's examples/; build first)
 //
-// Every deck is exported as shipped and, when OPF wrote at least one of its charts, tables or shapes, again with all of them left to the fork. The two
+// Every deck is exported as shipped and, when OPF wrote at least one of its charts, tables, shapes or pictures, again with all of them left to the fork. The two
 // files must be byte-identical; a difference is printed per part and the run exits with 1. The report also counts the charts,
-// tables and shapes by writer, with the reason the fork still writes each of the others, so none is left out silently.
+// tables, shapes and pictures by writer, with the reason the fork still writes each of the others, so none is left out silently.
 import {readFileSync, readdirSync, statSync} from 'node:fs';
 import {join, relative} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {strFromU8, unzipSync} from 'fflate';
 import {toPptx} from '../dist/index.js';
 import {CHART_WRITER} from '../dist/chart-writer.js';
+import {PICTURE_WRITER} from '../dist/picture-writer.js';
 import {SHAPE_WRITER} from '../dist/shape-writer.js';
 import {TABLE_WRITER} from '../dist/table-writer.js';
 
-const WRITERS = {chart: CHART_WRITER, table: TABLE_WRITER, shape: SHAPE_WRITER};
+const WRITERS = {chart: CHART_WRITER, table: TABLE_WRITER, shape: SHAPE_WRITER, picture: PICTURE_WRITER};
 
 const equal = (a, b) => a !== undefined && b !== undefined && Buffer.compare(a, b) === 0;
 
@@ -40,7 +41,7 @@ export function packageDifferences(own, vendor, prefix = '') {
 
 /**
  * Exports `deck` with both writers: `{objects, differences}`; `objects` holds one `{kind, name, covered, reason}` per classic
- * chart, table and shape. `only` compares one kind and leaves the others to OPF's writers in both files.
+ * chart, table, shape and picture. `only` compares one kind and leaves the others to OPF's writers in both files.
  */
 export async function compareWriters(deck, options = {}, only) {
   const objects = [];
@@ -84,7 +85,7 @@ async function main(args) {
   console.log(`${decks} decks exported, ${failed} not exported. ${compared} have an object OPF writes itself: ${compared - different} byte-identical, ${different} different.`);
   for (const [kind, {own, reasons}] of Object.entries(counts)) {
     const vendor = [...reasons.values()].reduce((sum, count) => sum + count, 0);
-    console.log(`${own + vendor} ${{chart: 'classic charts', table: 'tables', shape: 'shapes and text boxes'}[kind]}: ${own} written by OPF, ${vendor} by the fork.`);
+    console.log(`${own + vendor} ${{chart: 'classic charts', table: 'tables', shape: 'shapes and text boxes', picture: 'pictures'}[kind]}: ${own} written by OPF, ${vendor} by the fork.`);
     for (const [reason, count] of [...reasons].sort((x, y) => y[1] - x[1])) console.log(`  ${count} ${reason}`);
   }
   if (different || failed) process.exitCode = 1;

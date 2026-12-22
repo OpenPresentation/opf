@@ -15,6 +15,7 @@ import {giveNotesMastersOwnThemes, giveSlidesScriptMasters} from './master-theme
 import {legacyVendorOutput} from './vendor-compat.js';
 import {CHART_WRITER,attachOwnChart,chartWriterPlan} from './chart-writer.js';
 import {SHAPE_WRITER,attachOwnShapes,shapeWriterPlan,shapeXml,standInName,textWriterPlan} from './shape-writer.js';
+import {PICTURE_WRITER,attachOwnPictures,pictureWriterPlan,pictureXml,standInPictureName} from './picture-writer.js';
 import {TABLE_WRITER,attachOwnTables,standInRows,tableWriterPlan,tableXml} from './table-writer.js';
 import {pointSeriesWorkbookReader,readChartCategoryHeading,writeChartCategoryHeading,writeChartWorkbookFormats,repairChartWorkbookRanges} from './chart-workbook.js';
 import {applyChartNumberFormats,chartNumber,groupsThousands,excelCode,formattedColumns,inlineChartData,inlineTableData,isDatasetRef,numericRanges,resolveChartData} from './chart-data.js';
@@ -435,6 +436,8 @@ export async function toPptx(input, options = {}) {
   context.tableWriter = options[TABLE_WRITER];
   context.ownShapes = new Map();
   context.shapeWriter = options[SHAPE_WRITER];
+  context.ownPictures = new Map();
+  context.pictureWriter = options[PICTURE_WRITER];
   context.frameAlts = new Map();
   context.chartFonts = new Map();
   context.chartPalettes = new Map();
@@ -3203,9 +3206,24 @@ function withOwnShapes(slide, context) {
   return slide;
 }
 
+// Every picture of a slide goes through here, as its shapes do; the stand-in holds the image, so the fork stores and numbers it.
+function withOwnPictures(slide, context) {
+  const vendor = slide.addImage.bind(slide);
+  slide.addImage = options => {
+    const {plan, reason} = pictureWriterPlan(options);
+    context.pictureWriter?.report?.({picture: options.objectName, covered: plan !== undefined, ...(reason ? {reason} : {})});
+    if (!plan || context.pictureWriter?.mode === 'vendor') return vendor(options);
+    const name = standInPictureName(context.ownPictures.size + 1), {hyperlink} = plan;
+    vendor({objectName: name, data: options.data, x: 0, y: 0, w: 1, h: 1, ...(hyperlink ? {hyperlink} : {})});
+    context.ownPictures.set(name, (id, image) => pictureXml(plan, id, image, hyperlink?._rId));
+    return slide;
+  };
+  return slide;
+}
+
 async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, options) {
   options = {...options, textMeasurement: slideTextMeasurement(presentation, slideIndex, options)};
-  const slide = withOwnShapes(pptx.addSlide(), context);
+  const slide = withOwnPictures(withOwnShapes(pptx.addSlide(), context), context);
   const slideContext = exportSlideContext(presentation, slideIndex, context, options);
   // FA-31: the slide is composed and drawn with its slide-scoped variables substituted ({{slide.number}}, {{slide.section}},
   // {{deck.slideCount}} for this position in the exported deck, in body text as fixed text). The authored slide still holds the
@@ -7206,9 +7224,13 @@ async function normalizePptxZip(raw, context) {
     });
   }
 
-  if (context.ownTables.size || context.ownShapes.size) {
-    for (const path of Object.keys(entries)) if (/^ppt\/slides\/slide\d+\.xml$/.test(path)) entries[path] = encodeText(attachOwnShapes(attachOwnTables(decodeText(entries[path]), context.ownTables), context.ownShapes));
-    if (context.ownTables.size || context.ownShapes.size) throw new OPFPptxError('packaging-failed', 'A generated table or shape is missing from its slide.');
+  const ownObjects = [context.ownTables, context.ownShapes, context.ownPictures];
+  if (ownObjects.some(waiting => waiting.size)) {
+    for (const path of Object.keys(entries)) if (/^ppt\/slides\/slide\d+\.xml$/.test(path)) {
+      const withTables = attachOwnTables(decodeText(entries[path]), context.ownTables), withShapes = attachOwnShapes(withTables, context.ownShapes);
+      entries[path] = encodeText(attachOwnPictures(withShapes, context.ownPictures));
+    }
+    if (ownObjects.some(waiting => waiting.size)) throw new OPFPptxError('packaging-failed', 'A generated table, shape or picture is missing from its slide.');
   }
 
   // RR-96: slide colors that are scheme colors become schemeClr first, so every fingerprint of a shape's properties (card frames, picture

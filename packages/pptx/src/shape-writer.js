@@ -13,11 +13,12 @@ import {escapeXmlText as escape} from './xml-text.js';
 export const SHAPE_WRITER = Symbol.for('@openpresentation/opf-pptx/shape-writer');
 
 const EMU_PER_INCH = 914400, EMU_PER_POINT = 12700;
-const emu = value => Math.round(value * EMU_PER_INCH), points = value => Math.round(value * EMU_PER_POINT);
+export const emu = value => Math.round(value * EMU_PER_INCH);
+const points = value => Math.round(value * EMU_PER_POINT);
 const degrees = value => Math.round((value > 360 ? value - 360 : value) * 60000);
 
 // The fork reads a length of 100 or more as EMU.
-const isPlace = value => Number.isFinite(value) && Math.abs(value) < 100, isExtent = value => isLength(value) && value < 100;
+export const isPlace = value => Number.isFinite(value) && Math.abs(value) < 100, isExtent = value => isLength(value) && value < 100;
 const isAngle = value => Number.isFinite(value) && Math.abs(value) <= 720;
 const oneOf = (...values) => value => values.includes(value);
 const isFillColor = value => isColor(value) || (hasOnly(value, 'baseColor', 'lumMod', 'lumOff') && isColor(value.baseColor) && !isHex(value.baseColor) && [value.lumMod, value.lumOff].every(part => part === undefined || Number.isFinite(part)));
