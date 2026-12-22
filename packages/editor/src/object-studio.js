@@ -357,6 +357,7 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], initi
   let active = "Object";
   let selected = initialObject ?? "";
   let part;
+  let lastView;
   let stopped = false;
   let picker;
   function openExample(entry) {
@@ -465,8 +466,13 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], initi
     picker = undefined;
     const { targets, target } = current();
     controls.replaceChildren();
-    if (report && compared !== editor.readSource().text) report.replaceChildren();
-    status.textContent = "";
+    const source = editor.readSource().text;
+    if (report && compared !== source) report.replaceChildren();
+    // Fonts and other deferred resources can sync after an action. Keep its
+    // feedback until the document, source validity or selected object changes.
+    const view = [source, editor.sourceState?.status.kind, editor.slideIndex, target?.path, part];
+    if (view.some((value, index) => value !== lastView?.[index])) status.textContent = "";
+    lastView = view;
     inspect();
     if (editor.sourceState?.status.kind !== "valid") {
       tools?.update();
