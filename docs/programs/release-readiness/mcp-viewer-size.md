@@ -156,3 +156,7 @@ Load time: the viewer page of `main` and of the three steps together in Chromium
 
 - **Roboto Regular (the startup face) compressed**: its 159,108 bytes are 212,144 as base64; raw DEFLATE would take that to 126,816 (-85,328) and Brotli (fontkit's decoder is in the viewer) to 103,556 (-108,588). It changes `app/fonts.ts` and was not needed.
 - **Ajv's `inlineRefs: false`** for the precompiled validators: 82,224 bytes less generated source, but the errors would have to be proven equal to Ajv's with its default options again, and it was not needed.
+
+## 2026-12-22: the startup font packed
+
+`main` after 0.38.0 was 85 bytes above the floor, and #1832 crossed it (999,518 bytes of headroom). Roboto Regular, listed above as measured and not taken, is now in the page as raw DEFLATE in base64 and inflated by `app/unpack.js` when the viewer starts; the build stops unless it unpacks to the same file. Frame 9,486,242 to 9,400,316 bytes (-85,926), headroom 1,085,444. The floor stays at 1,000,000.
