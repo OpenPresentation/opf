@@ -466,7 +466,9 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], initi
     picker = undefined;
     const { targets, target } = current();
     controls.replaceChildren();
-    const source = editor.readSource().text;
+    // readSource() flushes pending edits and can emit another source event
+    // while this toolbar is being built. Use the last validation snapshot.
+    const source = editor.sourceState?.text;
     if (report && compared !== source) report.replaceChildren();
     // Fonts and other deferred resources can sync after an action. Keep its
     // feedback until the document, source validity or selected object changes.
