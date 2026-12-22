@@ -62,7 +62,7 @@ const dataExports = (namespace) => Object.entries(namespace).filter(([, value]) 
 
 test("every table is packed once and the bundle carries no copy of it", () => {
 	assert.deepEqual(packed.counts, Object.fromEntries(PACKED_SECTIONS.map((name) => [name, 1])));
-	assert.deepEqual(packed.data, { gallery: 1, "font manifest": 1 });
+	assert.deepEqual(packed.data, { gallery: 1, "font manifest": 1, fontkit: 1 });
 	assert.ok(packed.text.length < plain.text.length - 500_000, "the packed bundle is smaller");
 	// A string of each table appears in the plain bundle and not in the packed one.
 	for (const sample of ["The v1 in the $id is", "proprietary (Unity Progress/Monotype", "Reversible, version-specific code-to-Unicode", "Abgeschlossen"]) {

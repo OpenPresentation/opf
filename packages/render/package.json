@@ -1,6 +1,6 @@
 {
   "name": "@openpresentation/opf-render",
-  "version": "0.37.1",
+  "version": "0.38.0",
   "description": "Deterministic local OPF renderer for SVG, PNG, and PDF output.",
   "license": "MIT",
   "type": "module",
@@ -149,7 +149,7 @@
   "dependencies": {
     "@openpresentation/opf": "workspace:^",
     "bidi-js": "1.1.0",
-    "fontkit": "^3.0.0",
+    "fontkit": "^3.1.1",
     "harfbuzzjs": "1.6.4",
     "pako": "3.0.3"
   },

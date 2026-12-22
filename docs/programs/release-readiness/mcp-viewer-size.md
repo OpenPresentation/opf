@@ -157,6 +157,12 @@ Load time: the viewer page of `main` and of the three steps together in Chromium
 - **Roboto Regular (the startup face) compressed**: its 159,108 bytes are 212,144 as base64; raw DEFLATE would take that to 126,816 (-85,328) and Brotli (fontkit's decoder is in the viewer) to 103,556 (-108,588). It changes `app/fonts.ts` and was not needed.
 - **Ajv's `inlineRefs: false`** for the precompiled validators: 82,224 bytes less generated source, but the errors would have to be proven equal to Ajv's with its default options again, and it was not needed.
 
+## 2026-12-22: fontkit without its web-font readers
+
+fontkit 3.1.1 took `main` at bafb34098 to 9,492,477 frame bytes (993,283 of headroom), 6,717 under the floor of 1,000,000. The viewer build now leaves out fontkit's WOFF and WOFF2 readers and with them its Brotli decoder (`dropWebFontFormats` in `packages/mcp/scripts/app-data.mjs`): frame -100,820, to 9,391,657 (1,094,103 of headroom). Leaving out WOFF2 alone saves 5,613, because the WOFF reader imports the same compression module.
+
+The viewer never reads those formats: every font file it can ask opf-mcp for is TrueType, which `test/app-data.test.mjs` checks. The build stops if fontkit's browser entry changes. Other users of the renderer keep every format. The Brotli form of Roboto Regular, listed above as not taken, would need the decoder back.
+
 ## 2026-12-22: the startup font packed
 
 `main` at bafb3403f had 592 bytes left above the floor (9,485,168 frame bytes, 1,000,592 of headroom). OPF's own chart writer in `packages/pptx` adds 28,931 (to 9,514,099), because the vendored writer stays in the bundle until every chart type and the rest of the package have moved. The build now writes Roboto Regular, the startup face, as the base64 of its raw DEFLATE (`packedBytes` in `scripts/app-packed.mjs`), and `app/fonts.ts` unpacks it with `unpackBytes` (`app/unpack.js`): frame -85,296, to 9,428,803 bytes and 1,056,957 of headroom. The build stops unless the viewer's own code unpacks the same bytes, and the renderer still receives the same file. Brotli would save about 23 KB more, through fontkit's decoder; it is not taken.

@@ -4,11 +4,12 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import * as shippedGallery from "@openpresentation/gallery";
 import { BUNDLED_FONT_MANIFEST } from "@openpresentation/opf-render/fonts-node";
-import { packFontManifestModule, packGalleryModule } from "../scripts/app-data.mjs";
+import { dropWebFontFormats, packFontManifestModule, packGalleryModule } from "../scripts/app-data.mjs";
 import { UNPACK_MODULE } from "../scripts/app-packed.mjs";
 
 const require = createRequire(import.meta.url);
@@ -64,4 +65,29 @@ test("each rewrite stops unless its module has exactly one such value", () => {
 	assert.match(packGalleryModule(`${line}\nexport { data };\n`), /^const data = unpackJson\("[A-Za-z0-9+/]+=*"\);$/m);
 	assert.throws(() => packFontManifestModule("export const BUNDLED_FONT_MANIFEST={};\n"), /found 0/);
 	assert.match(packFontManifestModule('export const BUNDLED_FONT_MANIFEST=freeze({\n  "a": 1\n});\n'), /^export const BUNDLED_FONT_MANIFEST=freeze\(unpackJson\("[A-Za-z0-9+/]+=*"\)\);$/m);
+});
+
+test("the viewer's fontkit reads TrueType without the WOFF readers and their Brotli decoder", async () => {
+	const renderRequire = createRequire(require.resolve("@openpresentation/opf-render/package.json"));
+	const entry = path.join(path.dirname(renderRequire.resolve("fontkit")), "../browser/index.js");
+	const source = readFileSync(entry, "utf8");
+	const rewritten = dropWebFontFormats(source);
+	const removed = source.split("\n").filter((line) => !rewritten.split("\n").includes(line));
+	assert.equal(removed.length, 4);
+	assert.ok(removed.every((line) => /WOFF2?Font/.test(line)) && !/WOFF/.test(rewritten));
+	assert.throws(() => dropWebFontFormats(rewritten), /expected one import \{ WOFFFont \}/);
+	const html = readFileSync(new URL("../app-dist/deck-app.html", import.meta.url), "utf8");
+	assert.ok(!html.includes("Invalid backward reference"), "no Brotli decoder in the viewer");
+});
+
+test("every font file the viewer can ask for is TrueType", async () => {
+	const view = JSON.parse(readFileSync(new URL("../app-dist/deck-fonts.json", import.meta.url), "utf8"));
+	const files = [...view.extra.map((face) => face.file), ...BUNDLED_FONT_MANIFEST.packages.flatMap((pkg) => pkg.faces.map((face) => face.file))];
+	assert.ok(files.length > 200);
+	for (const file of files) assert.match(file, /\.ttf$/);
+	// The names are not proof: the bytes of the vendored faces start with a TrueType signature.
+	const root = path.dirname(require.resolve("@openpresentation/opf-render/package.json"));
+	for (const pkg of BUNDLED_FONT_MANIFEST.packages.filter((item) => item.vendored)) for (const face of pkg.faces) {
+		assert.equal(readFileSync(path.join(root, pkg.vendored, face.file)).readUInt32BE(0), 0x00010000, `${pkg.vendored}/${face.file}`);
+	}
 });

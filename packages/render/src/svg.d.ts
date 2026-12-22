@@ -272,3 +272,16 @@ export type SvgSlide = string | Uint8Array;
 export declare function toSvg(input: unknown, options?: ToSvgOptions): string[];
 export declare function toSvg(input: unknown, slide: number, options?: ToSvgOptions): string;
 export declare function toSvg(input: unknown, slides: Exclude<SlideSelection, number>, options?: ToSvgOptions): string[];
+
+/** A slide as an editor needs it: its SVG and the geometry the SVG was drawn from. */
+export interface DrawnSlide {
+  /** The same string as `toSvg(input, slide, options)`. */
+  svg: string;
+  /** The same geometry as `resolvePresentation(input, options).slides[slide - 1].geometry`. */
+  geometry: SlideComposition;
+}
+/**
+ * Draw one slide (slides count from 1; out of range throws `slide-out-of-range`) and return its geometry with it. The deck is checked and
+ * the slide composed once, so an editor that places targets over its preview does not resolve the slide a second time.
+ */
+export declare function drawSlide(input: unknown, slide: number, options?: ToSvgOptions): DrawnSlide;
