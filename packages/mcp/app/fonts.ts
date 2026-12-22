@@ -3,8 +3,9 @@
 // the app-only tool read_font_file. The renderer still verifies each file against its pinned SHA-256 before it registers it, and it
 // registers fonts as bytes (FontFace from an ArrayBuffer), which needs no font URL and so no font-src in the sandbox's CSP.
 import type { BrowserFontInput } from "@openpresentation/opf-render/fonts-browser";
+import { unpackBytes } from "./unpack.js";
 
-/** A face the build put in the HTML (base64), or one the view can ask the server for (`file`, verified with `sha256`). */
+/** A face the build put in the HTML (base64 of the file's raw DEFLATE form), or one the view can ask the server for (`file`, verified with `sha256`). */
 export interface DeckFontManifest {
 	startup: { family: string; weight: number; italic: boolean; license: string; data: string }[];
 	extra: { family: string; weight: number; italic: boolean; license: number; sha256: string; file: string }[];
@@ -24,7 +25,7 @@ const bytesOf = (base64: string): Uint8Array => Uint8Array.from(atob(base64), (c
 
 /** The faces to start with: what `loadFonts({ faces })` takes. */
 export function startupFaces(): BrowserFontInput[] {
-	return OPF_DECK_FONTS.startup.map((face) => ({ family: face.family, weight: face.weight, italic: face.italic, license: face.license, data: bytesOf(face.data) }));
+	return OPF_DECK_FONTS.startup.map((face) => ({ family: face.family, weight: face.weight, italic: face.italic, license: face.license, data: unpackBytes(face.data) }));
 }
 
 /** The other eager faces of the Office pack, as the renderer's extra lazy faces: loaded the first time a deck draws one. */

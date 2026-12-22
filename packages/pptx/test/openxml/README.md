@@ -77,5 +77,4 @@ Do not discard notes or alter their relationships to bypass this discrepancy.
 
 References: [Microsoft validator API](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.validation.openxmlvalidator?view=openxml-3.0.1),
 [Presentation child elements](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.presentation.presentation?view=openxml-3.0.1),
-and the pinned local `vendor/pptxgenjs/pptxgen.es.js` function `makeXmlPresentation`.
-The shipped vendor file is unchanged and its recorded hash remains authoritative.
+and `makeXmlPresentation` in PptxGenJS, whose order `src/package-parts.js` keeps.

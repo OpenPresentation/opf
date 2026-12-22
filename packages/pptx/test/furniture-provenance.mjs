@@ -4,7 +4,7 @@ import {unzipSync, zipSync} from 'fflate';
 import {toPptx, fromPptx} from './helpers/default-catalog.mjs';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 import {validate} from '@openpresentation/opf';
-import PptxGenJS from '../vendor/pptxgenjs/pptxgen.es.js';
+import PptxGenJS from 'pptxgenjs-plus';
 import {editEverywhere} from './helpers/master-furniture.mjs';
 
 const fonts = await loadFonts({pack: 'office'}), enc = new TextEncoder(), dec = new TextDecoder();

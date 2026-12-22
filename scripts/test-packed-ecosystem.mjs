@@ -299,7 +299,9 @@ console.log('Installed font preparation passed layout, edit/undo, SVG/PNG, edita
   if (verifyFurniture) {
     const furnitureHarness = (await readHarness('opf-pptx', 'test/furniture-provenance.mjs'))
       .replaceAll("'../dist/index.js'", "'@openpresentation/opf-pptx'")
-      .replaceAll("'../vendor/pptxgenjs/pptxgen.es.js'", "'./node_modules/@openpresentation/opf-pptx/vendor/pptxgenjs/pptxgen.es.js'");
+      .replaceAll("'../vendor/pptxgenjs/pptxgen.es.js'", "'./node_modules/@openpresentation/opf-pptx/vendor/pptxgenjs/pptxgen.es.js'")
+      // A development dependency of opf-pptx since 0.38.1, which ships no copy.
+      .replaceAll("'pptxgenjs-plus'", `'${pathToFileURL(createRequire(new URL('../packages/pptx/package.json', import.meta.url)).resolve('pptxgenjs-plus')).href}'`);
     await mkdir(path.join(consumer, 'fixtures/images'), {recursive: true});
     for (const name of ['wide.png', 'tall.png']) await writeFile(path.join(consumer, 'fixtures/images', name),
       await readHarnessBytes('opf-pptx', `test/fixtures/images/${name}`));

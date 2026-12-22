@@ -11,13 +11,13 @@ This is `packages/pptx` of the OpenPresentation/opf monorepo. **Read the reposit
 - `build:deps` builds what this package imports, in order: gallery, core, then the renderer. `test`, `test:contract`, `test:packed` and `test:browser` run it first.
 - Shared scripts live at the repository root and run from this directory as `node ../../scripts/<name>.mjs` (`run-tests.mjs`, `quarantine.mjs --dir packages/pptx`, `flake-repeat.mjs --dir packages/pptx`); the package keeps no copies. The root `check:*` scripts cover changelog fragments, quarantine and font hotlinks. `pnpm check:changed` at the root is the per-change gate.
 - Tests: a new test is one new `test/*.mjs`; `test/suites.json` lists only helpers, fixtures, files another step runs and the `contractExclude` reasons. Browser suites are `*-browser*.mjs` plus `test/browser-suites.json`, run through the root `quarantine.mjs`. `scripts/*.test.mjs` (`check-syntax`, `browser-suites`, `pnpm-lock`) run in `pnpm run check:scripts`, which `test` includes.
-- Lock evidence: the package has no lockfile of its own. `scripts/verify-vendor.mjs` reads the `@node-projects/jszip` integrity from the root `pnpm-lock.yaml`, and the native and comparison tests record the sha256 of the package set that lockfile installs for `packages/pptx` (`scripts/pnpm-lock.mjs`, `test/helpers/lock-evidence.mjs`). Evidence recorded before MR-23c hashed a `package-lock.json` and does not compare equal.
+- Lock evidence: the package has no lockfile of its own. The native and comparison tests record the sha256 of the package set that lockfile installs for `packages/pptx` (`scripts/pnpm-lock.mjs`, `test/helpers/lock-evidence.mjs`). Evidence recorded before MR-23c hashed a `package-lock.json` and does not compare equal.
 - `test:packed` and `test:browser` pack with `pnpm pack` (`scripts/workspace-pack.mjs` at the repository root), install the tarballs of this package and its workspace siblings into an isolated npm consumer and read the packed manifest, never the `workspace:` specs.
 
 ### Windows notes
 
 - This checkout is used with `core.autocrlf=true`. The `test/*.ps1` harnesses are stored LF and check out CRLF; do not commit line-ending-only churn.
-- `.gitattributes` marks `vendor/pptxgenjs/pptxgen.es.js` and `vendor/pptxgenjs/LICENSE` as `-text`. Keep them byte-exact (pptxgenjs-plus 4.3.4 since RR-17); every build runs `scripts/verify-vendor.mjs` against `UPSTREAM.json`. Output differences opf-pptx does not take from the engine are undone in `src/vendor-compat.js` (see `docs/pptxgenjs-plus-migration.md`). See `DEPENDENCY-NOTES.md` before touching the vendored copy.
+- The package is written by `src/package-writer.js` and the writers next to it. After a change to them, run `node scripts/compare-writers.mjs` (it compares every example deck with PptxGenJS, a development dependency; see `DEPENDENCY-NOTES.md`). The rewrites in `src/index.js` match the writers' exact XML, white space included.
 
 ## Native PowerPoint rules
 
