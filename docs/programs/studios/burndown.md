@@ -3,7 +3,7 @@
 | Item | State | Exit test |
 | --- | --- | --- |
 | ST-01 Discovery | Proposed design written | Inventory all schema and gallery families, document ownership, permissions and offline contract |
-| ST-02 Pilot | Tagged 0.38.0 examples verified locally with the post-release Studio editor | Browse 0.38.0 by topic or search, compare authentic captures, copy complete source, deep-link to a chart, edit either pane, inspect, validate and export |
+| ST-02 Pilot | Local 0.38.0 examples and recorded runs cover all 128 notes. Release capture publication and hosted verification pending | Browse 0.38.0 by topic or search, compare authentic captures, copy complete source, deep-link to a chart, edit either pane, inspect, validate and export |
 | ST-03 Archives | Frozen 0.38.0 archive, supplementary lessons and simulated future release verified locally. Site integration pending | Post-publish generator produces immutable, replayable tours. Report missing feature mappings, validate version and capture provenance, exercise rerun and repair paths |
 | ST-04 Account pilot | Checked on the local Convex backend with test identities. Hosted Clerk verification pending | Save a private chart, reopen a pinned version, publish, discover, fork and revoke. Prove separation with two users and anonymous reads |
 | ST-05 Reuse | Local pins, browser ZIP restore and offline composition. Deck Studio and MCP bindings. Hosted checks pending | Typed API and MCP reads, portable snapshots and lock files. Verify pinning, missing items, conflicts and offline use |
@@ -12,6 +12,8 @@
 | ST-08 Rollout | Local report, hide and restore drill passed. Hosted rollout pending | Verified previews, historical replay, cross-site navigation, moderation and rollback drills before production |
 
 ## Progress
+
+2026-12-21 — The 21 remaining notes now have recorded demonstrations from the release tag and published packages. The 13 new slides bring the total to 1,371. Each of the 128 notes has an example or walkthrough. A walkthrough illustrates a specific behavior, and three additions retain their original candidate demonstrations. The recording includes controlled PPTX edits, an ODP import, CLI refusals, an in-memory MCP client, a local browser frame and a 300-slide reorder with undo and redo. The shipped MCP viewer frame measured 9,484,733 bytes with SDK 1.32.2, leaving 1,001,027 bytes. The release note quotes the earlier development build. Both values remain visible. Real native captures and the performance benchmark have separate acceptance criteria.
 
 2026-12-21 — The .org branch preserves the tagged 0.38.0 tour at `93e2ad9c` with 1,347 previews and 209 complete decks. Published packages reproduced the archive byte for byte. The release index and Studio routes at `32eafb69` link the notes, examples and editable copies. A separate guide adds 11 slides with the same pinned runtime. It reproduces both Gallery checklist previews, captures real validator findings and keeps a named layout through two pages of departures. The combined tour has demonstrations for 107 of 128 notes, including all 33 additions. The remaining 21 notes, native capture review and hosted checks stay open. The original release manifest remains unchanged.
 
