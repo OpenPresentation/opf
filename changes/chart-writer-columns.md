@@ -2,4 +2,4 @@
 type: fixed
 packages: [pptx]
 ---
-A column or bar chart with a blank category name keeps its category names in order under PowerPoint's Edit Data. The blank name was left out of the embedded workbook's strings, so every later name moved up a row and the last one was missing. The drawn chart is unchanged.
+A column, bar, line or area chart with a blank category name opens under PowerPoint's Edit Data again, with every name in its row. The blank name was left out of the embedded workbook's strings, so the last category pointed at a string that did not exist and PowerPoint refused to open the workbook. The drawn chart is unchanged.

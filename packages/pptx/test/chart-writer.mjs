@@ -1,4 +1,4 @@
-// OPF's own column and bar chart writer (src/chart-writer.js, src/chart-workbook-writer.js) against the vendored fork: every deck below
+// OPF's own column, bar, line and area chart writer (src/chart-writer.js, src/chart-workbook-writer.js) against the vendored fork: every deck below
 // is exported with both and the two files are byte-identical. scripts/compare-chart-writer.mjs does the same over the example decks.
 import assert from 'node:assert/strict';
 import {strFromU8, unzipSync} from 'fflate';
@@ -31,7 +31,13 @@ const covered = {
   'horizontal, right to left': deck({type: 'bar', data}, {language: 'he'}),
   'dark variant': deck({type: 'column', data}, {design: {variant: 'dark1'}}),
 };
-for (const type of ['stacked-column', '100pct-stacked-column', 'stacked-bar', '100pct-stacked-bar']) covered[type] = deck({type, data: {columns, rows: rows.map(([key], index) => [key, index, index + 2])}});
+for (const type of ['line', 'line-with-markers', 'area']) Object.assign(covered, {
+  [`${type}: blank, zero and negative values`]: deck({type, data}),
+  [`${type}: one series`]: deck({type, data: {columns: columns.slice(0, 2), rows: rows.map(row => row.slice(0, 2))}}),
+  [`${type}: legend, titles and labels`]: deck({type, axisTitles: {category: 'Quarter', value: 'USD "m"'}, legend: 'right', dataLabels: 'all', data}),
+  [`${type}: right to left`]: deck({type, data}, {language: 'ar'}),
+});
+for (const type of ['stacked-column', '100pct-stacked-column', 'stacked-bar', '100pct-stacked-bar', 'stacked-line', 'stacked-line-with-markers', 'stacked-area', '100pct-stacked-area']) covered[type] = deck({type, data: {columns, rows: rows.map(([key], index) => [key, index, index + 2])}});
 
 for (const [name, presentation] of Object.entries(covered)) {
   const {charts, differences} = await compareChartWriters(presentation);
@@ -40,7 +46,7 @@ for (const [name, presentation] of Object.entries(covered)) {
 }
 
 // What is not covered stays with the fork, whole, and says why.
-for (const [type, reason] of [['line', 'chart type line'], ['pie', 'chart type pie'], ['area', 'chart type area'], ['scatter', 'chart type scatter']]) {
+for (const [type, reason] of [['pie', 'chart type pie'], ['radar', 'chart type radar'], ['scatter', 'chart type scatter']]) {
   const {charts} = await compareChartWriters(deck({type, data: {columns: ['K', 'V'], rows: [['1', 1], ['2', 2]]}}));
   assert.deepEqual(charts, [{chart: 'OPF chart 1', covered: false, reason}], type);
 }
@@ -48,17 +54,20 @@ const series = () => [{name: 'V', labels: ['a', 'b'], values: [1, 2]}];
 const options = {barDir: 'col', barGapWidthPct: 150, chartColors: ['112233']};
 assert.ok(chartWriterPlan('bar', series(), options).plan);
 assert.ok(chartWriterPlan('bar', series(), {...options, shadow: undefined}).plan, 'an option that is not set does not count');
-for (const [change, reason] of [[{shadow: {}}, 'option shadow'], [{chartColors: ['accent1']}, 'value of option chartColors'], [{showValue: true}, 'value of option showValue'], [{barGrouping: 'standard'}, 'value of option barGrouping'], [{barGapWidthPct: undefined}, 'missing bar options']]) {
+for (const [change, reason] of [[{shadow: {}}, 'option shadow'], [{chartColors: ['accent1']}, 'value of option chartColors'], [{showValue: true}, 'value of option showValue'], [{barGrouping: 'other'}, 'value of option barGrouping'], [{barGrouping: 'standard'}, 'bar options of another chart type'], [{barGapWidthPct: undefined}, 'missing options']]) {
   assert.deepEqual(chartWriterPlan('bar', series(), {...options, ...change}), {reason});
 }
+assert.deepEqual(chartWriterPlan('line', [...series(), ...series()], {chartColors: ['112233']}), {reason: 'more line series than colors'});
+assert.deepEqual(chartWriterPlan('area', series(), options).plan?.type, 'area');
+assert.deepEqual(chartWriterPlan('area', series(), {...options, barDir: 'bar'}), {reason: 'bar options of another chart type'});
 assert.deepEqual(chartWriterPlan('bar', [], options), {reason: 'no series'});
 assert.deepEqual(chartWriterPlan('bar', [{...series()[0], errorrate: [1]}], options), {reason: 'series errorrate'});
 assert.deepEqual(chartWriterPlan('bar', [{...series()[0], labels: [['a', 'b'], ['x', '']]}], options), {reason: 'several category levels'});
 assert.deepEqual(chartWriterPlan([{type: 'bar'}], {}, undefined), {reason: 'several chart types'});
 
-// A blank category name keeps its row: the fork left it out of the workbook's strings, so later names moved up a row.
-{
-  const presentation = deck({type: 'column', data: {columns: ['Quarter', 'V'], rows: [['Q1', 1], ['', 2], ['Q3', 3], ['Q4', 4]]}});
+// A blank category name keeps its row: the fork left it out of the workbook's strings, and PowerPoint could not open the workbook.
+for (const type of ['column', 'line', 'area']) {
+  const presentation = deck({type, data: {columns: ['Quarter', 'V'], rows: [['Q1', 1], ['', 2], ['Q3', 3], ['Q4', 4]]}});
   const names = async mode => {
     const parts = unzipSync(await toPptx(presentation, {[CHART_WRITER]: {mode}}));
     const workbook = unzipSync(parts[Object.keys(parts).find(path => path.endsWith('.xlsx'))]);
@@ -81,4 +90,4 @@ assert.deepEqual(chartWriterPlan([{type: 'bar'}], {}, undefined), {reason: 'seve
 
 assert.deepEqual([1, 26, 27, 52, 53, 702, 703].map(columnName), ['A', 'Z', 'AA', 'AZ', 'BA', 'ZZ', 'AAA']);
 assert.match(chartWorkbookParts([{name: 'a\u0001<b>', labels: ['\ud800x'], values: [0]}])['xl/sharedStrings.xml'], /<t>a&lt;b&gt;<\/t><\/si><si><t>x<\/t>/, 'characters XML forbids are dropped');
-console.log(`PASS ${Object.keys(covered).length} column and bar charts are byte-identical to the fork's; the others are reported.`);
+console.log(`PASS ${Object.keys(covered).length} column, bar, line and area charts are byte-identical to the fork's; the others are reported.`);
