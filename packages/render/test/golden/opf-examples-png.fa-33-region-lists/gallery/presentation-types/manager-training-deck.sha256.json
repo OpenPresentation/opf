@@ -2,44 +2,34 @@
   "deck": "gallery/presentation-types/manager-training-deck.opf.json",
   "entries": {
     "gallery/presentation-types/manager-training-deck.opf.json#0": {
-      "sha256": "7805491611e6ac0e7441184dc97b18645e7d139e6eeb761d824f6ce47737d99b",
-      "bytes": 5334
+      "sha256": "85edf23b5d1bec5151d7a2f79545b7ea3852d339a027331bf065e6f390dd0b15"
     },
     "gallery/presentation-types/manager-training-deck.opf.json#1": {
-      "sha256": "946abf0d88c95ccaa79d53c407687ff391968df0e72af8ee8e59ab92a5c49ade",
-      "bytes": 11809
+      "sha256": "daa6c656c3541abf212c5be62526c6abdea9220be3f748ea89a5783d6c59be7b"
     },
     "gallery/presentation-types/manager-training-deck.opf.json#2": {
-      "sha256": "ceec7eff05a6e3a1b610d70f086e2621c3ed2dd047c0c614e9ab998d37454ff5",
-      "bytes": 6089
+      "sha256": "8416be247ccd0694b579e135ffa54af9dd3e3fd6d349a143c5aa2d2d6c14a838"
     },
     "gallery/presentation-types/manager-training-deck.opf.json#3": {
-      "sha256": "78be1198441baf013da5481d75c3bc2715cea390c3a59bc0a41a628c4136ccf7",
-      "bytes": 9161
+      "sha256": "988fabc03fc916b4223a8eded24a1cd90da12a1e983e8d27e38bb4f17ce954a3"
     },
     "gallery/presentation-types/manager-training-deck.opf.json#4": {
-      "sha256": "5eee2a573affd3226d08a8ca26c3d99fcf29b64fff3de418d8f686b6fafb3c59",
-      "bytes": 12885
+      "sha256": "510142277da6677ef90c63a6ab15afe7922cc9dc47a442f273c7b747161667b2"
     },
     "gallery/presentation-types/manager-training-deck.opf.json#5": {
-      "sha256": "2f930fc24f636f1b0040dec412c693307e2988cad098fd1d507fc8cb7bef0477",
-      "bytes": 15655
+      "sha256": "442e27400200d5ccc35a51522b4f0c8d80bdc8949edf87afb0ca93d361338f61"
     },
     "gallery/presentation-types/manager-training-deck.opf.json#6": {
-      "sha256": "c0d55385035577f33b0b5b53408e68b5ad1544ec4424e35197bb37f82b1280a7",
-      "bytes": 12804
+      "sha256": "c5721df348438f85f7a5cb2f09c98b77faa72d52e995a705effa8def11cca233"
     },
     "gallery/presentation-types/manager-training-deck.opf.json#7": {
-      "sha256": "f046ab52f52c7db7d7316a2fe52fc229a6101c905dc175fa8a26ea36fc9e1506",
-      "bytes": 15221
+      "sha256": "0efe515b7129fd5d271d51e713b99b35afd695dfee0ea6064242f6f9c611fd4a"
     },
     "gallery/presentation-types/manager-training-deck.opf.json#8": {
-      "sha256": "fe3d033e76d1bb37c472d948ea2534a7e56db438efa133c0fe074a626bc8b785",
-      "bytes": 6790
+      "sha256": "16179846d46e138085ff8a69aca2cdd1c8b00c9345f847323cb73142341ba35b"
     },
     "gallery/presentation-types/manager-training-deck.opf.json#9": {
-      "sha256": "c48c89fd062271f11545f45c1d219bb39a0110bd9c6a3e2666800c992888bdd1",
-      "bytes": 12291
+      "sha256": "5caefd0ce9bab52a5e02938089d78aa7f438aa3c80d3238e915e4b7ac2601af0"
     }
   }
 }

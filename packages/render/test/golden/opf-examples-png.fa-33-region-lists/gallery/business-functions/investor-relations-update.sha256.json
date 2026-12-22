@@ -2,44 +2,34 @@
   "deck": "gallery/business-functions/investor-relations-update.opf.json",
   "entries": {
     "gallery/business-functions/investor-relations-update.opf.json#0": {
-      "sha256": "864e96b3cf404050c0d029c145e16c94fd4f611b0790e07b1e5e2dffbbb8f25a",
-      "bytes": 5932
+      "sha256": "a32fba9b91e83a4089bb9c66409794031cfb604c2cf7e6f8ddc5adbf529eee22"
     },
     "gallery/business-functions/investor-relations-update.opf.json#1": {
-      "sha256": "7938345fc8b97e17241e6c37d47aea80695616d0513e626aa5ef47074dbf0a72",
-      "bytes": 10373
+      "sha256": "4c35ccfba5a7ecaa3265dcaf228c9548aa8e3590a8dec6e8a9e12411225d0b95"
     },
     "gallery/business-functions/investor-relations-update.opf.json#2": {
-      "sha256": "c8b5bd87fa1d1091b3efde8f329d0ea26dbffd83417219ec283856f352b43676",
-      "bytes": 5133
+      "sha256": "a8cdc35eb1a4b66014f9a5bf924ad1ac70e6d21ab03de4b960980cea83a96526"
     },
     "gallery/business-functions/investor-relations-update.opf.json#3": {
-      "sha256": "d21a4f85172f6f9f25a43c1a50fac100e28e459b4f1bbef509018a2c3dbfab4f",
-      "bytes": 8719
+      "sha256": "ef9b7c6e2c416726707767fa963ff4455f9bfba8ce6bb4ff84f79fe0f1596982"
     },
     "gallery/business-functions/investor-relations-update.opf.json#4": {
-      "sha256": "4b106115e1ae7af63ae3206d1afcede99fb35d32a656b1f27436215a3ff2df95",
-      "bytes": 13832
+      "sha256": "5d21c78ba9528589aab0f45fb993f9b4ed9298188bd1dd43e63349603a9f7652"
     },
     "gallery/business-functions/investor-relations-update.opf.json#5": {
-      "sha256": "dac354466e33296901cf0ff32346f50598962aaa008edc56288d66d48883136c",
-      "bytes": 15839
+      "sha256": "4481aa129a3f95f2c7f6f9875ecf3dc5d26b1fe8135c3029d62eb5e4593fb1b4"
     },
     "gallery/business-functions/investor-relations-update.opf.json#6": {
-      "sha256": "1b2cc6f1459902d8106d8101de37058f10327f9060faed0cd35bf44c51daa29e",
-      "bytes": 10012
+      "sha256": "658bac7a03650527e1ba5308ec2e600be5128778854877cfce4775cea1e522f7"
     },
     "gallery/business-functions/investor-relations-update.opf.json#7": {
-      "sha256": "62fc227c2eb2d3b0836d1837c724dd5271d42990a90d3c5bca9b8856794d122b",
-      "bytes": 3342
+      "sha256": "842cb1140a6828e047006d7b90826c9227525b73114a2c9afc1c3c9ccb38076c"
     },
     "gallery/business-functions/investor-relations-update.opf.json#8": {
-      "sha256": "e21cc49582d724c14297a85bdfbfd95079e2722e016ddca5c3649cd8cba3a28a",
-      "bytes": 5948
+      "sha256": "07d18604e41575b3ac2407dfb8253c5f8589b0ce52b7db7c9c7a2c64e7c9e5b4"
     },
     "gallery/business-functions/investor-relations-update.opf.json#9": {
-      "sha256": "5b58fe877b68ed6097d216d8ce1a952dba344e708f62197028fa74682df005fd",
-      "bytes": 10636
+      "sha256": "708c08814e43109461a9961092d101ac57711ca161b295a627ba2586d89ab8e2"
     }
   }
 }

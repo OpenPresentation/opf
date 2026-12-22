@@ -2,48 +2,37 @@
   "deck": "technical/full-feature-tour.opf.json",
   "entries": {
     "technical/full-feature-tour.opf.json#0": {
-      "sha256": "94d1fca0ea7efdad2bc3de42e1aa25418b7143381f322de91f1648a707ca6867",
-      "bytes": 4743
+      "sha256": "0350788c192970857066cada4c1dafbe79b95cce6b5c464447af00ec3a1c3937"
     },
     "technical/full-feature-tour.opf.json#1": {
-      "sha256": "5cc699836000db1945933c5d2e1ba1ed6f7d014aa0742b9b07c9d490f79ef7bd",
-      "bytes": 6891
+      "sha256": "beb66a41b6f486756423474e08e59b49a3a526df4a26b56533a3f19c90f9175a"
     },
     "technical/full-feature-tour.opf.json#2": {
-      "sha256": "8c731bd698d0573c1484ee14796c4516209b6c360d94b3dc03b02bfb539e11c7",
-      "bytes": 7553
+      "sha256": "dc83c441259badcabeec04c8cf3e1ba3873edfcf516faf89b25469a4348abefb"
     },
     "technical/full-feature-tour.opf.json#3": {
-      "sha256": "3e43875ca8a6d509ec5bc4066195a761e50b0f49fc5b9d62cd49911d59955b85",
-      "bytes": 4791
+      "sha256": "32d1f6aa357913b760a1ad6af948b999e03e7569c76171c64cc68e519e07e268"
     },
     "technical/full-feature-tour.opf.json#4": {
-      "sha256": "8d5c6dc931d0cafaaf3ec00ddb31f88f2646581880a01f037355bcba6fba9d03",
-      "bytes": 8484
+      "sha256": "35ddcc72863389b08cacdc9a57283708ec18cf3a17184a609b4587dfca743673"
     },
     "technical/full-feature-tour.opf.json#5": {
-      "sha256": "01f2b8bccd329dc0236f5b0846973b04148b7ed49838de5c2de8cc0d4177fe9a",
-      "bytes": 8594
+      "sha256": "b08fa43553ab8a7d052c6c6a8a3a0bb7e53b32599d729d8ebaf2375504590d5c"
     },
     "technical/full-feature-tour.opf.json#6": {
-      "sha256": "981771be35352a533476ab3fbde2d17e5dcb9bfa183ca0a03af808cfba4eb4c1",
-      "bytes": 6742
+      "sha256": "060b3837fdee23b54c49bcee0332c184a2e4b9dd8c926015773574c2722cdb64"
     },
     "technical/full-feature-tour.opf.json#7": {
-      "sha256": "d8fda03c23f2c97e800cda440455a97652016c7711667e0d79b5e3fe0d0a6813",
-      "bytes": 10850
+      "sha256": "c48f09418bad7959fdabea6e81b56e6c85311c1c4a792231a87c17510f725b41"
     },
     "technical/full-feature-tour.opf.json#8": {
-      "sha256": "ec8dd105772cc0b7ceb465fd88b8429c70318b4fb45cc067ced1f054077edf02",
-      "bytes": 9038
+      "sha256": "51c20aed4388c0452f2f9d37b74613e77db2b5bf291beed4763284be62d30c66"
     },
     "technical/full-feature-tour.opf.json#9": {
-      "sha256": "aa4c866b2ec445ff7423c23ed91e388d97c4724da8c4242b0776b598ebdebb54",
-      "bytes": 3819
+      "sha256": "b59ef1ba0786015f14753796b452391a7456d1c95d71ad78c461553b0755d87b"
     },
     "technical/full-feature-tour.opf.json#10": {
-      "sha256": "bb6e1f740d6c40c6c8db04707836bfd80454c6d9417aa78eb62c70fc092419cf",
-      "bytes": 8299
+      "sha256": "1d5b52896b82db070b7a191203cf1497712df3b7e9c2991502265d0ff559d033"
     }
   }
 }

@@ -2,16 +2,13 @@
   "deck": "kinds/timeline.opf.json",
   "entries": {
     "kinds/timeline.opf.json#0": {
-      "sha256": "7ade3ae6f917414b92beeef0058b60be576704705251ea88dfc7a2e7f74cef50",
-      "bytes": 8589
+      "sha256": "c3db43384e6c6cd96b251d397a7c8f7dbefcf1ccfe004e4b6f6b0b92a9983062"
     },
     "kinds/timeline.opf.json#1": {
-      "sha256": "d1baddd89fe345553f6757b18441eff9d4211cb14863e2411456885cf6415cef",
-      "bytes": 13509
+      "sha256": "fea5f33a71c98ce87b6675002e9d0f863e3c3512607cb7799c6d16292b294cf5"
     },
     "kinds/timeline.opf.json#2": {
-      "sha256": "033d352265730ef6816c963d40fbe283190bb213bb82eedb1619f4fac64354d7",
-      "bytes": 10649
+      "sha256": "7ba5e8b6b74be311ed2de69cbd1ad442d72d6bef2cec79460ba25e3337d1dd70"
     }
   }
 }

@@ -2,28 +2,22 @@
   "deck": "gallery/business-functions/enterprise-account-expansion-plan.opf.json",
   "entries": {
     "gallery/business-functions/enterprise-account-expansion-plan.opf.json#0": {
-      "sha256": "e401e04edbfa13a0631e796c8646c18e9f1c1e2ede49993d3e85ba4ed5789317",
-      "bytes": 5880
+      "sha256": "1c4bb47c318e93f628866d4940e6b3edbdd82a6e16d560776e7ed155767680f8"
     },
     "gallery/business-functions/enterprise-account-expansion-plan.opf.json#1": {
-      "sha256": "6b678cc4da6da219f63e5433199793e872d1c2b0510fd74ef9d0a04b3d7023be",
-      "bytes": 11802
+      "sha256": "6b2c8d42126eaedfe0d6616ed702c5cf3df52e1384dcdc1c4a2260bd30c8949c"
     },
     "gallery/business-functions/enterprise-account-expansion-plan.opf.json#2": {
-      "sha256": "03609ab3875dd79d569ca4a70e856f1307bb7f4d5477f48b393e66aa9539beed",
-      "bytes": 3468
+      "sha256": "230ea16deda5817abc4b1300c6ce9e87d296e6359bb300e8f383fc1d113130d2"
     },
     "gallery/business-functions/enterprise-account-expansion-plan.opf.json#3": {
-      "sha256": "c6cc2cf80c5b086005c6b6a046d3b5028f1c5260ff072985f63f318e389c16f0",
-      "bytes": 8510
+      "sha256": "fc1cd32f371fe28560864b191a538f98686a3b4651113d0766b67da9b1a5c8f6"
     },
     "gallery/business-functions/enterprise-account-expansion-plan.opf.json#4": {
-      "sha256": "28549c6206963f3e464c6a79d927890a9e20283c4eee89761dfb40d43ed8022b",
-      "bytes": 13264
+      "sha256": "0fe005940572bd1a3e413d68f30b58def4e133dc9ec2c8731bbd215d14338bd5"
     },
     "gallery/business-functions/enterprise-account-expansion-plan.opf.json#5": {
-      "sha256": "153a304e340017edf2fe1670403220e066f6c5089d5acd3048d3fd870ba52627",
-      "bytes": 8169
+      "sha256": "a177110725a8011e184fcc4c13602833d655de4d6f6a16e0235c114030d18d2d"
     }
   }
 }

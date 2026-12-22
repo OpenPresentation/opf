@@ -2,44 +2,34 @@
   "deck": "gallery/business-functions/pricing-and-packaging-decision.opf.json",
   "entries": {
     "gallery/business-functions/pricing-and-packaging-decision.opf.json#0": {
-      "sha256": "38aa094a3b4d3bf1aecbd70d6b78fadd53a66fe16475b75e116b2fe5fab61f67",
-      "bytes": 8556
+      "sha256": "a089fb6002a6a70b584a59f52d7195a5f7000589835b9465c8deac0ed6d21ebd"
     },
     "gallery/business-functions/pricing-and-packaging-decision.opf.json#1": {
-      "sha256": "6d3ca0b568f6c9cd0e2596e3d4c22ba98584849cf54bb8b54b7d583efc0e24fb",
-      "bytes": 16272
+      "sha256": "3d17557c5540fa5db20bd1edd41e913b5d73bdaa63902deef6f43d47e50c0bfa"
     },
     "gallery/business-functions/pricing-and-packaging-decision.opf.json#2": {
-      "sha256": "ca2e94dd98516bf7d36060a03c7b365ba9c34c387bfddbc8692efea1abcc032b",
-      "bytes": 5765
+      "sha256": "3c3845e1d18f7b8006459865bdc0ac128b819c56fc1802323151dd581e4d5d14"
     },
     "gallery/business-functions/pricing-and-packaging-decision.opf.json#3": {
-      "sha256": "b964029e1eda46e0404195851d0d93456835e88d33effdbf4d786e333199a051",
-      "bytes": 11687
+      "sha256": "54abdea6706fda796c1ea7fa38296e9e9efecdc6a2af47edd4029873236b315b"
     },
     "gallery/business-functions/pricing-and-packaging-decision.opf.json#4": {
-      "sha256": "710918cb536014cbf0bc6add37e2730ce7e36da9c97c0a9b7d3ed2577e707d63",
-      "bytes": 18658
+      "sha256": "466789282c7e7c531166bb1a14ef2bbb1ae64ae0636809c65ac3947a7b01efa9"
     },
     "gallery/business-functions/pricing-and-packaging-decision.opf.json#5": {
-      "sha256": "013f4379f19fad5907cd332b78b2b9f0ec6d42420f1c1a4571535631559e4447",
-      "bytes": 23424
+      "sha256": "20ea4d8b7749e93bb164121ecaf385860f5a7ae75f6df9571d4a57468aa9e1ed"
     },
     "gallery/business-functions/pricing-and-packaging-decision.opf.json#6": {
-      "sha256": "fff97eb26756b9d3f7111559e99eb8b62537d597d71b87651af182ce28d5bb2d",
-      "bytes": 13823
+      "sha256": "acd7573cb4fee4d63bfd122a625d209b85d1b33ae9125c80d9178f7f1239e220"
     },
     "gallery/business-functions/pricing-and-packaging-decision.opf.json#7": {
-      "sha256": "9d3dde2f14b1126ae7014b20b1351a2bbd54be4150c99e2b3aa17e072919d6e9",
-      "bytes": 4278
+      "sha256": "dc9eb9925020686b5766ee40b0ff54418ce9adde86e3fddd0a123e366385ba8f"
     },
     "gallery/business-functions/pricing-and-packaging-decision.opf.json#8": {
-      "sha256": "f01c8e57d013ab4cef4fd2fbd4dcaaf4753b5964e36a089f709539fb39360805",
-      "bytes": 7931
+      "sha256": "e8e10b9848a17cf636c0baeaa7a8041c7fa44c7618e91dba159e0b563e4174a4"
     },
     "gallery/business-functions/pricing-and-packaging-decision.opf.json#9": {
-      "sha256": "de584e3c7b478c7baf9f2d252df4b79e04876824e720f245ae17caeb519c8be9",
-      "bytes": 17380
+      "sha256": "36bb13caa22c7995df61e524802b38cf4b3c27049be4bcf7721bae65c8865144"
     }
   }
 }

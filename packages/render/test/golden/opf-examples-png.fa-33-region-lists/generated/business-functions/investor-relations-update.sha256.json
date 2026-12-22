@@ -2,36 +2,28 @@
   "deck": "generated/business-functions/investor-relations-update.opf.json",
   "entries": {
     "generated/business-functions/investor-relations-update.opf.json#0": {
-      "sha256": "1ab4d133e6241b89710e278bab8e2c4af3fbf5b047f90e780f0932d6de017dc8",
-      "bytes": 4789
+      "sha256": "eb6772d7531453c4ddc9db5f23b5674a1d661bf5add02b064457063ae42a2a76"
     },
     "generated/business-functions/investor-relations-update.opf.json#1": {
-      "sha256": "1cf7561a66373bcb74e6a1fe29732fbae9d53c57bd0f353eafb587b83fe8ebe6",
-      "bytes": 8468
+      "sha256": "ed2d84ad2b86f47096c364bb62f85993940c55df50073dd8a5e42d776a6569aa"
     },
     "generated/business-functions/investor-relations-update.opf.json#2": {
-      "sha256": "f58b1eb4b006bd101f01d278e116efa118e5fa8f66034891b56c3f67c880c89b",
-      "bytes": 7069
+      "sha256": "6cffc9d1972c0ae0e90b55e95a329f442b92b9558a197754d6357a993e8f78ad"
     },
     "generated/business-functions/investor-relations-update.opf.json#3": {
-      "sha256": "e8bf451d8ea859de463ce0c60ed116e3dcb5566056e035b151ff3410ee659791",
-      "bytes": 3177
+      "sha256": "236d641edf750f4d8e14894862ab9f28ca68982a05487dc478504d32310337f1"
     },
     "generated/business-functions/investor-relations-update.opf.json#4": {
-      "sha256": "6599a72171efe5370d2e4d30d561a941690e27c51970d1c2a436093f73fb9694",
-      "bytes": 9804
+      "sha256": "16d642f1f9612ccffc8681079f74c4832451a80cf5bd7932d347989042174c11"
     },
     "generated/business-functions/investor-relations-update.opf.json#5": {
-      "sha256": "dff3aef5a9ceb20b4379f6c1754c21741afd593291d2ee4e28a2a23cffcba177",
-      "bytes": 8275
+      "sha256": "e6c48a1a4b06e51c97ddaf912fd6c7b15d659bb776fe2e46f5157c1a73097f3f"
     },
     "generated/business-functions/investor-relations-update.opf.json#6": {
-      "sha256": "9879f3a34ae09fe0517f7e8fef0852e2bada297d8d821954723637a7ae2b14b3",
-      "bytes": 8412
+      "sha256": "e9e95f2a5159083f5069068bf659cd5f2b6be5a7ba88f45dc1204cefdfedfdc1"
     },
     "generated/business-functions/investor-relations-update.opf.json#7": {
-      "sha256": "de90deb92c4dcf10247fef3d98e5b02e65880300c85505564af605c74fa52314",
-      "bytes": 6114
+      "sha256": "b0e3bea2b4fe5a046bc8b5abc93b085f5dbe85c9facaa375cfb56b8f21e4da84"
     }
   }
 }

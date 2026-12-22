@@ -2,44 +2,34 @@
   "deck": "gallery/government/recycling-participation-campaign.opf.json",
   "entries": {
     "gallery/government/recycling-participation-campaign.opf.json#0": {
-      "sha256": "907eb544441fe4e73735502dd4f8dce63a5edf62cc3db23e24995eb7108d9b18",
-      "bytes": 6757
+      "sha256": "4b319b788f3c97254952914e54738bf833e822d35391ff44a003538b5a1449ce"
     },
     "gallery/government/recycling-participation-campaign.opf.json#1": {
-      "sha256": "838ff86e48123ddbee062a7e373f478789cbdd7b1aa2fae8751be71a8e13e4c2",
-      "bytes": 10895
+      "sha256": "c47d40a0a156145dab9ea8e3d9f6da679695192e20daff1dacc7bb15b302dfb1"
     },
     "gallery/government/recycling-participation-campaign.opf.json#2": {
-      "sha256": "3f5f21719e1c525e1f5c8d598f92e834fb650c2557de29a37e056e27fab55ab8",
-      "bytes": 5603
+      "sha256": "7ae44c945baa95b58a3b7f96652af79d50b81de555105b750048496bd3d73143"
     },
     "gallery/government/recycling-participation-campaign.opf.json#3": {
-      "sha256": "285f8954ff6acff2e8e22d667d59f4f5847234bbc09e8baff7435a4aa21e5488",
-      "bytes": 9204
+      "sha256": "00db8d937cd2b6c960dd02deefe85140e61b6f10579fde5b9649be0d9048a57e"
     },
     "gallery/government/recycling-participation-campaign.opf.json#4": {
-      "sha256": "9b7528949731b11bc0c8e0452900f1a318d9ebcde738fb29a89355d4dbc89782",
-      "bytes": 13222
+      "sha256": "8cf48b830892531cc5c666c43ff4d20fcf5312dd7b4978c02a55940e4449bd78"
     },
     "gallery/government/recycling-participation-campaign.opf.json#5": {
-      "sha256": "edf7477f801f62d94c68cdc0ca212c3b3ef6fbee55b4b6b3247678ace2ed401b",
-      "bytes": 15990
+      "sha256": "45b4c50cf28382eda6e3e0e8020748b40fd2096960836c40be98fff7eba7696b"
     },
     "gallery/government/recycling-participation-campaign.opf.json#6": {
-      "sha256": "9ef3dfe8fbe42154fc224d13519e4188d068d8cec223d0f3c1eec7ad9594eac1",
-      "bytes": 11683
+      "sha256": "905ff5c08bd45f6da9e74fdf8f3ffe0f60a2b19ab549a5688e21d3ebda7c3e5f"
     },
     "gallery/government/recycling-participation-campaign.opf.json#7": {
-      "sha256": "c148b27c1bd8dc2617ca22b32d3d361780925b57b0de032f233ce3c5ce076d67",
-      "bytes": 14989
+      "sha256": "e1cb12d86825c7ba220d37c16d3c518a9245a28f67931ee64958d1d2aae0f65b"
     },
     "gallery/government/recycling-participation-campaign.opf.json#8": {
-      "sha256": "35077b51b54e7f9f8046e6f96f1edc52e89de42d84ac0d85b5f4e8d475f47853",
-      "bytes": 6966
+      "sha256": "db8154ca5488ed6587fcd5a5a82315f9e95e6fe0814d2add7e90488986510bf0"
     },
     "gallery/government/recycling-participation-campaign.opf.json#9": {
-      "sha256": "ddd482c4f7346be9d184be806e2137e9b03cc988ef3a32fc939833704a7d4358",
-      "bytes": 12559
+      "sha256": "43d2c27a948b168f7d6cbe52bd3c6bf65a9ae13f82a6e4cb2eafe156a37afa94"
     }
   }
 }

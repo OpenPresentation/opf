@@ -2,28 +2,22 @@
   "deck": "gallery/education/advising-retention-review.opf.json",
   "entries": {
     "gallery/education/advising-retention-review.opf.json#0": {
-      "sha256": "c59b6734ad47d14f6221fb38d715ed64431c64bd170c7082a230941df53771a6",
-      "bytes": 11903
+      "sha256": "ad424dcd5a43f696cd365dfd620a8789c77c0cbaf433b2bf7dc3245757b96b3a"
     },
     "gallery/education/advising-retention-review.opf.json#1": {
-      "sha256": "d4dc5489f12edcc127e8f23537f03fe98aa4807bb596e64c840bbee4a81a4e81",
-      "bytes": 15737
+      "sha256": "07d4f149a60bc2fc74f5378f1dba71e003a8c0ccd9174143661a895ecb659ec4"
     },
     "gallery/education/advising-retention-review.opf.json#2": {
-      "sha256": "211eed8a99a5c66c7685696df0b2c5a82372ee9210189099bd112aa6fb70baaf",
-      "bytes": 6110
+      "sha256": "5c41028d0033235450ad04ee05026979656fef365573fa8293613a476c64a666"
     },
     "gallery/education/advising-retention-review.opf.json#3": {
-      "sha256": "b5bd5f59ab82108fb2da7f0627dd8f0e6d1d39fe81dff8e4869e3f00fa4d6f88",
-      "bytes": 10190
+      "sha256": "c6aaec9b583fd3618ccd8c67a67edadebcedb2b2a3f6db3403110ec185ddeebc"
     },
     "gallery/education/advising-retention-review.opf.json#4": {
-      "sha256": "9b5971f6fd7cb57cf9eb27e3f0f398001d9750bb8810f0cffbea8c43fec3b1ed",
-      "bytes": 15967
+      "sha256": "8689221bc15b1b529b2f451c81041551513e7f9e16ebaac5b1ae3d6bc7c9a79b"
     },
     "gallery/education/advising-retention-review.opf.json#5": {
-      "sha256": "8fbc9f8e6eb25481d159c02a5bf278e4a06d0fa96f1849e1a33c81be2e53fd33",
-      "bytes": 12715
+      "sha256": "f328b615308a80462e1da918e91c169cf0e75f7ffb4601c532ebacd5bcfdeab6"
     }
   }
 }

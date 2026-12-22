@@ -2,44 +2,34 @@
   "deck": "gallery/education/workforce-pathway-partnership.opf.json",
   "entries": {
     "gallery/education/workforce-pathway-partnership.opf.json#0": {
-      "sha256": "1f1c7930d2fc2f3b42cc4abdecf6156aec70775db878e5e61be75632e1e3a0fb",
-      "bytes": 6826
+      "sha256": "5e4c173931a4ac734dd7b881019a13f8d7f9b0dc96a6cdc9d3486f802eb149e6"
     },
     "gallery/education/workforce-pathway-partnership.opf.json#1": {
-      "sha256": "0dd0ab27238ca47ae5408578829a09035fb1a259aff83077beb8e801388a5554",
-      "bytes": 9501
+      "sha256": "220d97b1ac848581004f2ab520dcb93cf8d5f9f55bc77b319f05600c3639286e"
     },
     "gallery/education/workforce-pathway-partnership.opf.json#2": {
-      "sha256": "286c835e07402733788c7309cda28d93880a13da58ebbfaea69b5354281fcfbd",
-      "bytes": 4662
+      "sha256": "cceff8940141a091f65bf614181f2440b880e9ce7c37ed2a4222b7e45bc58c46"
     },
     "gallery/education/workforce-pathway-partnership.opf.json#3": {
-      "sha256": "4635a8b1b7ca5744a5506732ba8c76991f3cc958164e458934632119834f4f9e",
-      "bytes": 6998
+      "sha256": "ea03701407f78a74412689630b7eb09e311ece703113dbc757f0161a45a36c1d"
     },
     "gallery/education/workforce-pathway-partnership.opf.json#4": {
-      "sha256": "2c267fa6459c31b50846e0845299c706ca996c011ce9617ffafcc0fe90fd2f3c",
-      "bytes": 11937
+      "sha256": "51f38483ec871a1fea6a65442ca0971171081a9342b9252ce781b2b2d0bcf120"
     },
     "gallery/education/workforce-pathway-partnership.opf.json#5": {
-      "sha256": "414f64fbadc89fe965904db5627dbf2a8fb9f4f36aa16d36f94871e6c91787e0",
-      "bytes": 13979
+      "sha256": "6ef3aee85696fdf66c1dce959f4475d2da0fccdc16a4293644ffc16c62a86c79"
     },
     "gallery/education/workforce-pathway-partnership.opf.json#6": {
-      "sha256": "f15814ddba9dd78c58576d9d7a8036710a6776bd687570bc670125be75889fbf",
-      "bytes": 9290
+      "sha256": "a78ed40ed2cad11728c2213ea67605900813a0b89f94a31473693dd8afd8a4d5"
     },
     "gallery/education/workforce-pathway-partnership.opf.json#7": {
-      "sha256": "877017007beec22511fbbaffe9525a1faeb7bac3ef3ab45b4823d8cb41d0a375",
-      "bytes": 11809
+      "sha256": "2ed313a4b289c02da80721f5ad05666eccde778163c13fbdf3680e0041175efe"
     },
     "gallery/education/workforce-pathway-partnership.opf.json#8": {
-      "sha256": "ca257f34677194dea01372953c096c041a904723ed26f25aee7f1bd124ce622a",
-      "bytes": 5838
+      "sha256": "e09ca721590f4012a0dc530c44bcaf6a197709855f3f4e5c36032d7648fca90d"
     },
     "gallery/education/workforce-pathway-partnership.opf.json#9": {
-      "sha256": "3ce51d85b95b3b2542604e655dc09e3b13159984b13c8e72864738de96232e07",
-      "bytes": 10321
+      "sha256": "9d32d851649dce74792a296b4116879ec4aee40d48cac4538e4db4f67c146353"
     }
   }
 }

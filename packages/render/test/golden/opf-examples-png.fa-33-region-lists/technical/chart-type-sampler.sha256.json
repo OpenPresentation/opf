@@ -2,16 +2,13 @@
   "deck": "technical/chart-type-sampler.opf.json",
   "entries": {
     "technical/chart-type-sampler.opf.json#0": {
-      "sha256": "373f419985728955b1b68c06f24617f93e08d3ac1d07925dc0302aa59cea8a8f",
-      "bytes": 5268
+      "sha256": "07263f9371aa9abbc7b512b28b538b96fc418acb0e3f522201c263da54d50739"
     },
     "technical/chart-type-sampler.opf.json#1": {
-      "sha256": "a6adc0eea963a4069386cdf0542cabe0e49c1f05f734e850abf3915e78b10fb5",
-      "bytes": 5895
+      "sha256": "f62efbfb2fcd4ef1c09790bcb66820e33aec78e6e206544d9b257de245a46278"
     },
     "technical/chart-type-sampler.opf.json#2": {
-      "sha256": "ef2c1c0c30c5c9907a0b7609498f1cd561d963e6a7fe837bfaa9a929d8693667",
-      "bytes": 8015
+      "sha256": "5ad65cfbe24b5c04e94557a9d234c1efb8f9ab4ee18396a51311974071021d74"
     }
   }
 }

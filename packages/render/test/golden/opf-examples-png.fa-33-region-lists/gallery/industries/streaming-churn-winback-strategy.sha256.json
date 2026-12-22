@@ -2,28 +2,22 @@
   "deck": "gallery/industries/streaming-churn-winback-strategy.opf.json",
   "entries": {
     "gallery/industries/streaming-churn-winback-strategy.opf.json#0": {
-      "sha256": "6f3a4783ffe8394b094c672eded6a53f00927e4bdb9d5ee2bc5f3f9092db1595",
-      "bytes": 21504
+      "sha256": "27567711757f072d5f2ed397690a9ae4ebbbeff0625eaf4bf1b5bc9e5c7cb423"
     },
     "gallery/industries/streaming-churn-winback-strategy.opf.json#1": {
-      "sha256": "d51b0590abfc8c3f180088f7a07b7c135a80b808868e55dd693df13e226301f0",
-      "bytes": 25938
+      "sha256": "abab60d4e0648a0314f17fa1d192dccf302ac11870eff64352b48ff53efd9f8e"
     },
     "gallery/industries/streaming-churn-winback-strategy.opf.json#2": {
-      "sha256": "70b1805ac4d30959c3600ea089079ad3dd4b69c85f55e670bd8a62bfe73d0ee2",
-      "bytes": 16395
+      "sha256": "78aec9f57aa438a81bc7affb7057faec5e43127fab0b9fad432b87873c932a2c"
     },
     "gallery/industries/streaming-churn-winback-strategy.opf.json#3": {
-      "sha256": "b981f2cfdcd36c6ea440f83c526da2343cd1645c330e952123092c6d58921453",
-      "bytes": 20483
+      "sha256": "f5a4adffe94c3da0b0345daeffa076d3a79728848be24fdcd8573e9d5a1c3393"
     },
     "gallery/industries/streaming-churn-winback-strategy.opf.json#4": {
-      "sha256": "0a7d0eed4aa11ad6c12dc1c3ed266a31ba2a0ee816ed5bb87a51943d51df29ee",
-      "bytes": 29376
+      "sha256": "679784f14aa920102e62efabce356a0906714667782912db297d2b147b3e740c"
     },
     "gallery/industries/streaming-churn-winback-strategy.opf.json#5": {
-      "sha256": "3eed58c55401ee713a819259ceab0f3cbb678f33ce39ac7d46f9d40861ef66af",
-      "bytes": 22335
+      "sha256": "b65d4672a0594cedbf64de34db9236d33a53f52bc94d7600540409372e5bed6b"
     }
   }
 }

@@ -2,20 +2,16 @@
   "deck": "technical/shape-text-fit.opf.json",
   "entries": {
     "technical/shape-text-fit.opf.json#0": {
-      "sha256": "fbbfcd7383b6489e12daeddb49c3ef89492e5908747f076f3a0f171ae2d08844",
-      "bytes": 4681
+      "sha256": "30afceec5f8b512193970cbb213022a7fd0e21127e4b9b6e9ade4a6729ed15cd"
     },
     "technical/shape-text-fit.opf.json#1": {
-      "sha256": "6b0feb9b3c7debd86488e893d4c56700ad0389622823d769ea61b78cdff7bbcc",
-      "bytes": 4965
+      "sha256": "7614fd1fb6e817735f30452c50389fc6ccab298076e97cfb631733c80d2ca039"
     },
     "technical/shape-text-fit.opf.json#2": {
-      "sha256": "f77f119fc0c6f05df3483c73a4e2f2f2652cdb65e118f0dc183804dc1e06e93d",
-      "bytes": 6547
+      "sha256": "e55a02bcb8029418ab2fb5cd1f1e3eb0df9fcad331bcf4bc92098b0d7a8fa71f"
     },
     "technical/shape-text-fit.opf.json#3": {
-      "sha256": "fe57cbb98a52853b075e679cb18009f64744dadd2aabcd57c13bd02d00eb453d",
-      "bytes": 5596
+      "sha256": "24f593c7528732217575be4c8994aad638539ceb5a0d3b4cc06098b55ac8318b"
     }
   }
 }

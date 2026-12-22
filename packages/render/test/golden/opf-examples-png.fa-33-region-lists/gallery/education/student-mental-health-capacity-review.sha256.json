@@ -2,28 +2,22 @@
   "deck": "gallery/education/student-mental-health-capacity-review.opf.json",
   "entries": {
     "gallery/education/student-mental-health-capacity-review.opf.json#0": {
-      "sha256": "89d0adcd70b527de80260e8b9f4115eeae6e1d660fd85b8aa3b6c2a1d43ddf41",
-      "bytes": 10674
+      "sha256": "8e5219aaf6906f6a34b3497509477b16d6b1261ff753c95d0cb267a4294f2935"
     },
     "gallery/education/student-mental-health-capacity-review.opf.json#1": {
-      "sha256": "de8f01923d5080c26ae7294257b4782a6625779e2281d6db928cb6302d0182c0",
-      "bytes": 14688
+      "sha256": "7192fc30b9494401b32ea062ad9e65bb71910bd68a80ff4bec6a6bb37e66b5e1"
     },
     "gallery/education/student-mental-health-capacity-review.opf.json#2": {
-      "sha256": "5ef92640a01039c4dc8f9bf45a3b5d09baa446f96944fdb57839db970c637c50",
-      "bytes": 7273
+      "sha256": "c7eebe6c002dec5c54b2793bfdb1de7e949cc5949498729a7ab32550f55e0b35"
     },
     "gallery/education/student-mental-health-capacity-review.opf.json#3": {
-      "sha256": "4bca9ff8f6dfee8458623431899fd22737b52b1bdce8ba9f21df2d51abf24c04",
-      "bytes": 9084
+      "sha256": "0cb8321acdfe613cd5373f91e6f1238e41523f3dfd9d9d2f44a1dd2ff12cd01a"
     },
     "gallery/education/student-mental-health-capacity-review.opf.json#4": {
-      "sha256": "7e67de634bb59144eefe94440bc9c0a3ad88e04a4835805660580e0d1e5edf5e",
-      "bytes": 15633
+      "sha256": "6c8c0c4c56f64af32c5599765986a9bd7ceb66be157505d96790ebd8e3914dc7"
     },
     "gallery/education/student-mental-health-capacity-review.opf.json#5": {
-      "sha256": "a6363482d4ecdbae28663f80263f8612ffbe185c8bb184e37d2aa2b96f9b5160",
-      "bytes": 11062
+      "sha256": "e3cade9c0b858f65e535b747cf8f9489a99e5b9e41116b6df8ac60ad1a741e99"
     }
   }
 }

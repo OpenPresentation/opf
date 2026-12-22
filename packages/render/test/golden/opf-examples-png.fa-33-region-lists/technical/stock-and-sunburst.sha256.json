@@ -2,20 +2,16 @@
   "deck": "technical/stock-and-sunburst.opf.json",
   "entries": {
     "technical/stock-and-sunburst.opf.json#0": {
-      "sha256": "3624b6a87448acd7bd8901703b963b3688764d4692f03e8aed1860cca1316c69",
-      "bytes": 8235
+      "sha256": "62d29b2e2078ac59e887b1b12b6fffc4ffb579498df0ef08eaa7f6694c9774f5"
     },
     "technical/stock-and-sunburst.opf.json#1": {
-      "sha256": "af3c3cd268b9b60e3fbccc77fa1f5171d5fdfcb33832e60bffd428f79ee4ec4e",
-      "bytes": 6719
+      "sha256": "e583b33d8ce120905dc1bdc6fb994b4ba0d884e2567e200739184383a2128051"
     },
     "technical/stock-and-sunburst.opf.json#2": {
-      "sha256": "8f992d07d0475602f69a16a916ac7206ca5c830dcffbceede5c1119ac74300dc",
-      "bytes": 15786
+      "sha256": "124ab649a1c9436b8ef8b4cfaa021f1c24d7220a69cd25e8bbfdb4c4dc0f0827"
     },
     "technical/stock-and-sunburst.opf.json#3": {
-      "sha256": "041d2f887631d212f1b6f75f884ea48b06aff4f744d9fc11bc709052c529f2b3",
-      "bytes": 13312
+      "sha256": "abeaafd80e15636d979a3eaad969bd0cc65c5837abb22b8a12dbd754db14b59d"
     }
   }
 }
