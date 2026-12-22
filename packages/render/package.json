@@ -94,7 +94,8 @@
   "unpkg": "dist/opf-render.min.js",
   "jsdelivr": "dist/opf-render.min.js",
   "sideEffects": [
-    "./dist/element-define.js"
+    "./dist/element-define.js",
+    "./dist/opf-render.min.js"
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
