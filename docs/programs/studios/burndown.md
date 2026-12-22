@@ -6,12 +6,14 @@
 | ST-02 Pilot | Verified locally on the candidate | Browse 0.38.0 by topic or search, compare authentic captures, copy complete source, deep-link to a chart, edit either pane, inspect, validate and export |
 | ST-03 Archives | Generator and replay tests in place | Post-publish generator produces immutable, replayable tours. Report missing feature mappings, validate version and capture provenance, exercise rerun and repair paths |
 | ST-04 Account pilot | Local tests, hosted verification pending | Save a private chart, reopen a pinned version, publish, discover, fork and revoke. Prove separation with two users and anonymous reads |
-| ST-05 Reuse | Local pins through intent. Hosted checks and general binding support pending | Typed API and MCP reads, portable snapshots and lock files. Verify pinning, missing items, conflicts and offline use |
+| ST-05 Reuse | Local pins for all families, Deck Studio and MCP bindings. Hosted checks pending | Typed API and MCP reads, portable snapshots and lock files. Verify pinning, missing items, conflicts and offline use |
 | ST-06 Visual families | 47 shared adapters including Catalog and Export | Keep the standalone layout editor available. Add the remaining families with real samples and shared contract tests |
 | ST-07 Remaining inventory | All families represented. Accessibility, localization and rollout checks continue | Content, media, branding, intent, data authoring and portability adapters. Check keyboard, mobile, localization, font fidelity, accessibility and worker budgets |
 | ST-08 Rollout | Planned | Verified previews, historical replay, cross-site navigation, moderation and rollback drills before production |
 
 ## Progress
+
+2026-12-21 — Deck Studio and the account MCP tool `bind_studio_objects` apply an adjacent JSON Pointer map to a copy of a deck. Review the result before accepting it. A separate private lock records the exact inputs and output. Tests cover historical revisions, withdrawal, missing pointers, catalog conflicts, offline replay and keeping the lock out of shared OPF. The test backend uses fixtures. Hosted identity verification remains open.
 
 2026-12-21 — Catalog Studio inspects eight record kinds, keeps icon sets in their own Studio, traces consumers in the correct namespace and moves a selected record to custom. Export Studio stores options in `extensions["org.openpresentation.export"]`. Only Studio hosts interpret this extension. The comparison reads real PPTX bytes with the OPF importer, lists changed JSON paths and warnings and lets the author open a copy. This checks the engines. Native application testing remains a separate track.
 
