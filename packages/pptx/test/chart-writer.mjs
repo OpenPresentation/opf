@@ -74,7 +74,9 @@ covered.bubble = deck({type: 'bubble', data: sizes});
 covered['bubble: titles and labels'] = deck({type: 'bubble', data: sizes, axisTitles, dataLabels: 'all'});
 covered.stock = deck({type: 'stock', data: {columns: ['Day', 'Open', 'High', 'Low', 'Close'], rows: [['a', 1, 4, 0, 2], ['b', 2, 5, 1, 3]]}});
 covered.bullet = deck({type: 'bullet', data: {columns: ['K', 'V', 'Target'], rows: [['a', 3, 4], ['b', 2, 5]]}});
-for (const type of ['column', 'bar', 'stacked-column', 'line', 'area', 'radar']) covered[`${type}: two levels of categories`] = deck({type, data: {columns: ['Region', 'City', 'V', 'W'], rows: [['N', 'a', 1, 2], ['N', 'b', 2, null], ['S', 'c', 3, 0]]}, mapping: {levels: ['Region', 'City']}});
+// Only a sunburst has levels: PowerPoint's own chart part draws it and this writer's workbook holds its data, one column per level.
+const tree = {columns: ['City', 'Region', 'Sales'], rows: [['Oslo', 'North', 4], ['Bergen <b>', 'North', 2], ['Rome', 'South', 5], ['Bari', '', 3]]};
+covered['sunburst: two levels of categories'] = deck({type: 'sunburst', data: tree, mapping: {levels: ['Region']}});
 for (const type of ['stacked-column', '100pct-stacked-column', 'stacked-bar', '100pct-stacked-bar', 'stacked-line', 'stacked-line-with-markers', 'stacked-area', '100pct-stacked-area']) covered[type] = deck({type, data: {columns, rows: rows.map(([key], index) => [key, index, index + 2])}});
 
 for (const [name, presentation] of Object.entries(covered)) {
