@@ -67,14 +67,14 @@ describe("resolveChartOptions", () => {
     assert.equal(fromComposition, resolveChartOptions, "the composition entry exports the same function");
   });
 
-  test("dataLabels: true shows values at the type default position; false and absent show none", () => {
-    const column = resolveChartOptions({ dataLabels: true }, chartOptionTarget("column"));
+  test("dataLabels: all shows values at the type default position; none and absent show none", () => {
+    const column = resolveChartOptions({ dataLabels: "all" }, chartOptionTarget("column"));
     assert.deepEqual(column.dataLabels, { content: ["value"], position: "outside-end", separator: ", " });
-    assert.equal(resolveChartOptions({ dataLabels: true }, chartOptionTarget("stacked-column")).dataLabels.position, "center");
-    assert.equal(resolveChartOptions({ dataLabels: true }, chartOptionTarget("line")).dataLabels.position, "above");
-    assert.equal(resolveChartOptions({ dataLabels: true }, chartOptionTarget("area")).dataLabels.position, null);
-    assert.equal(resolveChartOptions({ dataLabels: false }, chartOptionTarget("column")).dataLabels, undefined);
-    assert.equal(resolveChartOptions({ dataLabels: false }, chartOptionTarget("column")).active, false);
+    assert.equal(resolveChartOptions({ dataLabels: "all" }, chartOptionTarget("stacked-column")).dataLabels.position, "center");
+    assert.equal(resolveChartOptions({ dataLabels: "all" }, chartOptionTarget("line")).dataLabels.position, "above");
+    assert.equal(resolveChartOptions({ dataLabels: "all" }, chartOptionTarget("area")).dataLabels.position, null);
+    assert.equal(resolveChartOptions({ dataLabels: "none" }, chartOptionTarget("column")).dataLabels, undefined);
+    assert.equal(resolveChartOptions({ dataLabels: "none" }, chartOptionTarget("column")).active, false);
   });
 
   test("content keeps the canonical order, drops what the type cannot show and never ends empty", () => {
@@ -89,16 +89,16 @@ describe("resolveChartOptions", () => {
     assert.deepEqual(only.dataLabels.content, ["value"], "a label never ends up with no content");
   });
 
-  test("dataLabels: false removes the labels a construct draws by default, and only those", () => {
+  test("dataLabels none removes the labels a construct draws by default, and only those", () => {
     for (const id of ["funnel", "treemap"]) {
-      const resolved = resolveChartOptions({ dataLabels: false }, chartOptionTarget(id));
+      const resolved = resolveChartOptions({ dataLabels: 'none' }, chartOptionTarget(id));
       assert.equal(resolved.dataLabelsOff, true, id);
       assert.equal(resolved.active, true, id);
       assert.equal(resolved.dataLabels, undefined, id);
       assert.equal(chartOptionSupport(chartOptionTarget(id)).dataLabels.defaultOn, true, id);
     }
-    for (const id of ["column", "pie", "waterfall", "line"]) assert.equal(resolveChartOptions({ dataLabels: false }, chartOptionTarget(id)).dataLabelsOff, undefined, id);
-    assert.equal(resolveChartOptions({ dataLabels: true }, chartOptionTarget("funnel")).dataLabelsOff, undefined);
+    for (const id of ["column", "pie", "waterfall", "line"]) assert.equal(resolveChartOptions({ dataLabels: "none" }, chartOptionTarget(id)).dataLabelsOff, undefined, id);
+    assert.equal(resolveChartOptions({ dataLabels: "all" }, chartOptionTarget("funnel")).dataLabelsOff, undefined);
   });
 
   test("an unsupported position falls back to the default and is reported", () => {
@@ -121,7 +121,7 @@ describe("resolveChartOptions", () => {
     assert.equal(pie.legend, "bottom");
     assert.deepEqual(pie.diagnostics.map((d) => d.option), ["axisTitles.category", "axisTitles.value"]);
     assert.equal(pie.active, true, "the legend still applies");
-    const map = resolveChartOptions({ dataLabels: true, legend: "left" }, chartOptionTarget("world"));
+    const map = resolveChartOptions({ dataLabels: "all", legend: "left" }, chartOptionTarget("world"));
     assert.equal(map.active, true, "0.38: a map draws data labels");
     assert.deepEqual(map.diagnostics.map((d) => d.option), ["legend"]);
     const funnel = resolveChartOptions({ axisTitles: { category: "Stage", value: "Count" } }, chartOptionTarget("funnel"));
@@ -171,8 +171,8 @@ describe("schema and validator", () => {
       legend: "bottom",
       dataLabels: { content: ["category", "value"], position: "outside-end", separator: "; " },
     })).findings, []);
-    assert.equal(check(deck({ dataLabels: true })).valid, true);
-    assert.equal(check(deck({ dataLabels: false })).valid, true);
+    assert.equal(check(deck({ dataLabels: 'all' })).valid, true);
+    assert.equal(check(deck({ dataLabels: 'none' })).valid, true);
     assert.equal(check(deck({ legend: "none" })).valid, true);
   });
 

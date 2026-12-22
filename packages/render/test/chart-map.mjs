@@ -61,7 +61,7 @@ const luminance = (hex) => [1, 3, 5].reduce((sum, at, index) => sum + parseInt(h
 
 // 3. Labels: a label is drawn at its region where it fits; dataLabels.marks chooses the regions.
 {
-  const all = texts(render({ dataLabels: true }));
+  const all = texts(render({ dataLabels: 'all' }));
   assert.ok(['92', '71', '29', '4'].every((value) => all.includes(value)), 'values on the states that hold them');
   const tiered = texts(render({ highlight: { categories: ['Texas'], related: ['Georgia'] }, dataLabels: { marks: 'related' } }));
   assert.deepEqual(tiered.filter((text) => /^\d+$/.test(text)).sort(), ['29', '71'], 'the highlighted and the related state');
@@ -89,7 +89,7 @@ const luminance = (hex) => [1, 3, 5].reduce((sum, at, index) => sum + parseInt(h
   assert.equal(columns.length, 3, 'quarters are drawn as columns');
   assert.equal(new Set(columns.map((rect) => rect.fill)).size, 1, 'and no column is highlighted');
   const provinces = { columns: ['Province', 'Sales'], rows: [['Ontario', 4], ['Quebec', 3], ['Alberta', 2]] };
-  assert.equal(render({ data: provinces, highlight: { categories: ['Quebec'] }, dataLabels: true }), render({ data: provinces }));
+  assert.equal(render({ data: provinces, highlight: { categories: ['Quebec'] }, dataLabels: 'all' }), render({ data: provinces }));
 }
 
 console.log('chart map: outlines, shading, value scale, highlight tiers, labels and fallbacks.');

@@ -10,7 +10,7 @@ const scenarios=[
  ['clustered', {type:'bar',data},'low'],
  ['stacked', {type:'stacked-bar',data},'low'],
  ['all-negative', {type:'bar',data:{columns:['Stage','Current'],rows:[['Lead',-20],['Won',-30]]}},'low'],
- ['authored-options',{type:'bar',axisTitles:{category:'Stage title',value:'Value title'},legend:'bottom',dataLabels:false,data},'low'],
+ ['authored-options',{type:'bar',axisTitles:{category:'Stage title',value:'Value title'},legend:'bottom',dataLabels:'none',data},'low'],
  ['nonnegative',{type:'bar',data:{columns:['Stage','Current'],rows:[['Lead',20],['Won',30]]}},'nextTo'],
  ['percent',{type:'100pct-stacked-bar',data:{columns:['Stage','Current','Expansion'],rows:[['Lead',20,80],['Won',30,70]]}},'nextTo'],
  ['negative-column',{type:'column',data},'low'],
@@ -24,7 +24,7 @@ for(const[name,chart,position]of scenarios){
  }
  if(position==='low')assert.match(xml,/<c:valAx>[\s\S]*?<c:min val="-\d/,name+': same negative numeric bound');
  const back=await fromPptx(bytes),expected=structuredClone(chart);
- // opf#1431: the authored dataLabels: false (no labels on a small chart that labels by default) comes back as written.
+ // opf#1431: the authored dataLabels: 'none' (no labels on a small chart that labels by default) comes back as written.
  assert.deepEqual(back.slides[0].chart,expected,name+': complete data, titles, legend and existing default normalization survive');
 }
 console.log('LH-93 negative category labels: clustered, stacked, all-negative, authored-option and ordinary/percent/column controls pass.');

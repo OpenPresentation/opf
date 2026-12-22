@@ -204,8 +204,23 @@ function masterTheme(entries) {
     }
     return targets.get(path);
   };
+  // A chart, chartex, chart style or SmartArt part takes the theme of the slide that owns it (its own relationships name no theme).
+  let owners;
+  const ownerOf = path => {
+    if (!owners) {
+      owners = new Map();
+      for (const slide of Object.keys(entries).filter(name => /^ppt\/slides\/[^/]+\.xml$/.test(name))) {
+        for (const rel of related(slide)) {
+          if (!/^(?:chart|chartEx|diagramData|diagramDrawing)$/.test(rel.type)) continue;
+          if (!owners.has(rel.path)) owners.set(rel.path, slide);
+          for (const style of related(rel.path)) if (/^chart(?:Style|ColorStyle)$/.test(style.type) && !owners.has(style.path)) owners.set(style.path, slide);
+        }
+      }
+    }
+    return owners.get(path);
+  };
   return part => {
-    let path = part;
+    let path = /^ppt\/(?:charts|diagrams)\//.test(part) ? ownerOf(part) : part;
     for (let depth = 0; depth < 4 && path; depth++) {
       if (!/^ppt\/(?:slides|slideLayouts|slideMasters|notesSlides|notesMasters)\/[^/]+\.xml$/.test(path)) return undefined;
       const rels = related(path);

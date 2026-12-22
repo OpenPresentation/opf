@@ -86,7 +86,7 @@ const textsAt = (svg, path) => [...svg.matchAll(/<g\b([^>]*data-opf-source-text=
 
 // 5. Data labels: columns outside-end in the Revenue format, line points above in the Margin format.
 {
-  const { svg } = render({ secondaryAxis: ["Margin"], dataLabels: true });
+  const { svg } = render({ secondaryAxis: ["Margin"], dataLabels: "all" });
   assert.deepEqual(textsAt(svg, "slides.0.chart.data.rows.0.1").map((label) => label.text), ["$12.4"]);
   assert.deepEqual(textsAt(svg, "slides.0.chart.data.rows.0.2").map((label) => label.text), ["31%"]);
 }

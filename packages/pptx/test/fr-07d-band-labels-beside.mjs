@@ -13,10 +13,13 @@ import {toPptx} from '../dist/index.js';
 // a chart whose labels fit inside exports as before; a chart that names its series beside the last column keeps the legend fallback.
 
 const decks = JSON.parse(readFileSync(new URL('./fixtures/fr-07d-band-label-decks.json', import.meta.url), 'utf8'));
-// The pinned decks name the gallery's former `classic` theme, which DD-07 retired; the test registers that record beside the gallery so
-// the decks and the digests below stay as they were pinned.
+// The pinned decks name the gallery theme `classic`. DD-07 retired it and this test registered the copy in the fixture beside the gallery;
+// since its restoration (2026-12-18) the gallery's own record draws the decks, and its drawing fields must equal that copy, so the decks and
+// the digests below stay as they were pinned.
 const classic = JSON.parse(readFileSync(new URL('./fixtures/retired-theme-classic.json', import.meta.url), 'utf8'));
-const gallery = {...galleryPackage, themes: {...galleryPackage.themes, classic}};
+const drawing = ({background, colorScheme, fontScheme, dimensions, variants}) => ({background, colorScheme, fontScheme, dimensions, variants});
+assert.deepEqual(drawing(galleryPackage.themes.classic), drawing(classic), 'the restored classic draws as the pinned copy');
+const gallery = galleryPackage;
 const fontsFor = presentation => loadFonts({pack: 'office', substitutionPolicy: 'visual', scripts: 'auto', presentation, renderOptions: {catalogs: [gallery]}});
 const exportDeck = async presentation => {
   const diagnostics = [];
@@ -38,12 +41,14 @@ const bandLabels = xml => [...xml.matchAll(/<c:ser>[\s\S]*?<\/c:ser>/g)].flatMap
 // The chart parts of the round-3 decks as main exported them before FR-07d (every part and the preview SVG were compared byte for byte
 // with main b842f86ea when FR-07d was built; these pin the chart parts). DD-01 re-pinned all four: the decks draw with gallery color schemes,
 // whose colors it changed, and again for the chart-text fallback to the primary text (the soft neutral misses 4.5:1 on the reworked grounds);
-// a token diff against main 67ba23113 showed only color values changed, the reference receipt's written color included.
+// a token diff against main 67ba23113 showed only color values changed, the reference receipt's written color included. Chart theme fonts
+// re-pinned all four: chart text names the theme's body font slots (+mn-lt, +mn-ea, +mn-cs) in place of the face, so a theme font change
+// reaches it; a diff against main 542396f8e showed only typeface values changed.
 const INSIDE = {
-  'bands-column': 'a9ab795eaa0b893c5a2902492a6d9701f82e729bb6cfd396cefa3e6bd8bbfe46',
-  'bands-line-reference': '7c40220543069a754417aa26e0c484ab540518a450b40951497d29a78a1c8822',
-  'bullet-kpis': '9704a30a1adf28ec4d3c409dcc0f1847d2c8f3f5874ecb0f590fe415bc03407b',
-  'bullet-rtl': 'a3bd8b19c3d5a20ab7004307f0ce1143b8367a020a56411ebcab3ded7f340938',
+  'bands-column': '11f1a2ce6df9440686494d379238ea4077ff561f1afd615b728e7ddff1b91e17',
+  'bands-line-reference': 'c679ba9d9c16bd303fdb8301a00c12c1426b25821ae66e759221bffebad901d0',
+  'bullet-kpis': '09073653acf9fcfddaa8a01b6c3a1264e50d9d2c6ccd48410ec804e5d5543009',
+  'bullet-rtl': 'c5e20be6df6c528a802965b658d436729db993cbed10deb59c94e8de6e3649e1',
 };
 
 test('labels that fit inside their bands export as before FR-07d', async () => {

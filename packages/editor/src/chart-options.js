@@ -10,7 +10,7 @@
 // axis (`secondaryAxis`) and that axis's title. (RR-96) `colors` edits `chart.colors`, the series (or slice) colors by position, each a hex
 // color, a scheme slot such as `accent3` (it keeps following the deck) or a `var:` color variable.
 import { resolveChartData, resolveSlideContext } from "@openpresentation/opf";
-import { chartOptionSupport, chartOptionTarget, chartSeriesPalette, smallChart } from "@openpresentation/opf/composition";
+import { chartOptionSupport, chartOptionTarget, chartSeriesPalette, dataLabelsForm, smallChart } from "@openpresentation/opf/composition";
 import { getValueAtPath, opfPathToJsonPointer, splitOpfPath } from "./index.js";
 import { checkedDocument, fail, same } from "./edit-helpers.js";
 import { checkFormat } from "./checks.js";
@@ -94,7 +94,7 @@ const contentList = (value) => (typeof value === "string" ? [value] : Array.isAr
  * pass the `presentation` for a dataset-backed chart.
  * LH-100: `options.layer` is the chart layer core composed for the chart (`item.chart.layer` of the slide's composition); a small chart
  * (LH-03) whose value labels core draws by default reads as labeled, so `fields.dataLabels.defaultOn` is true and switching labels off
- * writes `dataLabels: false`. Without a layer the rule is read without the chart's box (counts only, not whether the labels fit).
+ * writes `dataLabels: "none"`. Without a layer the rule is read without the chart's box (counts only, not whether the labels fit).
  */
 export function readChartOptions(chart, presentation, options = {}) {
   const target = chartOptionTarget(chart?.type);
@@ -106,7 +106,7 @@ export function readChartOptions(chart, presentation, options = {}) {
   };
   const support = own.dataLabels.defaultOn || !defaultValueLabels(chart, presentation, options) ? own : { ...own, dataLabels: { ...own.dataLabels, defaultOn: true } };
   const titles = isObject(chart?.axisTitles) ? chart.axisTitles : {};
-  const labels = chart?.dataLabels;
+  const labels = dataLabelsForm(chart?.dataLabels);
   const labelObject = isObject(labels) ? labels : {};
   const combo = target?.kind === "combo" ? comboSeries(chart, presentation) : undefined;
   return {
@@ -131,7 +131,7 @@ export function readChartOptions(chart, presentation, options = {}) {
       axisTitles: { category: typeof titles.category === "string" ? titles.category : "", value: typeof titles.value === "string" ? titles.value : "", secondary: typeof titles.secondary === "string" ? titles.secondary : "" },
       legend: typeof chart?.legend === "string" ? chart.legend : "default",
       dataLabels: {
-        // Funnel and treemap label their marks by default, and so does a small chart (LH-03, LH-100), so `dataLabels: false` is what switches them off.
+        // Funnel and treemap label their marks by default, and so does a small chart (LH-03, LH-100), so `dataLabels: "none"` is what switches them off.
         on: labels === true || isObject(labels) || (labels === undefined && support.dataLabels.defaultOn),
         explicit: labels !== undefined,
         content: contentList(labelObject.content).length ? CONTENT_ORDER.filter((part) => contentList(labelObject.content).includes(part)) : (labels === undefined && support.dataLabels.defaultOn ? [target?.kind === "treemap" ? "category" : "value"] : ["value"]),
@@ -221,22 +221,22 @@ function desired(chart, change, support, choices, current, document, parts) {
   }
   if (change.dataLabels !== undefined) {
     const labels = change.dataLabels;
-    if (labels === null || labels === false || labels === "off") {
-      // false is only meaningful where a construct labels its marks by default; elsewhere no labels is the absence of the field.
-      out.dataLabels = support.dataLabels.defaultOn && labels !== null ? false : undefined;
+    if (labels === null || labels === "none") {
+      // "none" is only meaningful where a construct labels its marks by default; elsewhere no labels is the absence of the field.
+      out.dataLabels = support.dataLabels.defaultOn && labels !== null ? "none" : undefined;
     } else if (!support.dataLabels.supported) {
       out.dataLabels = undefined;
     } else {
-      const base = isObject(chart.dataLabels) ? chart.dataLabels : {};
-      const merged = labels === true ? {} : { ...base, ...labels };
+      const form = dataLabelsForm(chart.dataLabels), base = isObject(form) ? form : {};
+      const merged = labels === "all" ? {} : { ...base, ...dataLabelsForm(labels) };
       const next = {};
       const content = CONTENT_ORDER.filter((part) => contentList(merged.content).includes(part) && support.dataLabels.content.includes(part));
       if (content.length && !(content.length === 1 && content[0] === "value")) next.content = content;
       if (typeof merged.position === "string" && merged.position !== "auto" && support.dataLabels.positions.includes(merged.position)) next.position = merged.position;
       if (typeof merged.separator === "string" && merged.separator !== ", " && merged.separator !== "") next.separator = merged.separator.replace(/[\r\n]+/g, " ");
       // 0.38: which marks carry a label is kept while the other label settings change.
-      if (labels !== true && merged.marks !== undefined && merged.marks !== "all") next.marks = structuredClone(merged.marks);
-      out.dataLabels = Object.keys(next).length ? next : true;
+      if (merged.marks !== undefined && merged.marks !== "all") next.marks = structuredClone(merged.marks);
+      out.dataLabels = Object.keys(next).length ? next : "all";
     }
   }
   if (change.highlight !== undefined) {

@@ -18,7 +18,7 @@ const deck = (language, title = 'T') => ({
     {title, table: {columns: ['A', {name: 'B', format: '#,##0.00'}], rows: VALUES.map(value => [value, value])}},
     {title, items: ['one', 'two', 'three'], numbering: 'arabic'},
     {title, items: ['one', 'two', 'three'], numbering: {style: 'arabic', suffix: 'paren-both'}},
-    {title, chart: {type: 'column', alt: 'Values', data: {columns: ['C', {name: 'V', format: '#,##0.00'}], rows: [['a', 7], ['b', 4500]]}, dataLabels: true}},
+    {title, chart: {type: 'column', alt: 'Values', data: {columns: ['C', {name: 'V', format: '#,##0.00'}], rows: [['a', 7], ['b', 4500]]}, dataLabels: 'all'}},
     {title, chart: {type: 'pie', alt: 'Shares', data: {columns: ['C', 'V'], rows: [['a', 1], ['b', 3]]}, dataLabels: {content: ['percent']}}},
     {title, chart: {type: 'waterfall', alt: 'Bridge', data: {columns: ['Step', {name: 'Value', format: '#,##0.0'}], rows: [['Start', 1200.5], ['Sales', 450.25], ['Costs', -320.75], ['End', 1330]]}}},
   ],

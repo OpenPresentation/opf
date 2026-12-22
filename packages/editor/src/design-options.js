@@ -12,14 +12,14 @@ import { checkFormat } from "./checks.js";
 // RR-71 (OPF 0.18): logos live on the organization. `organization.logo` is one image for every shape, or up to four shapes
 // (full, stacked, icon, wordmark), each one image or an { onLight, onDark } pair. They are placed with whole-field
 // `var:organization(.<id>)?.logo(.<shape>)?` references: in a header or footer zone's `image`, and in `design.logo`, which
-// picks the organization and shape that covers, sections and picture bullets draw (or `false` for none).
+// picks the organization and shape that covers, sections and picture bullets draw (or `"none"` for none).
 export { LOGO_SHAPES };
 /** The backgrounds a logo shape can be split by: one image for both, or one for light and one for dark backgrounds. */
 export const LOGO_BACKGROUNDS = Object.freeze(["both", "onLight", "onDark"]);
 export const HEADER_FOOTER_ZONES = Object.freeze(["start", "center", "end"]);
 // Flag fields of a header/footer zone: false is stored as "absent" (so is a `date` of false).
 const ZONE_FLAGS = ["socials"];
-export const ZONE_FIELDS = Object.freeze(["text", "image", "date", "dateFormat", "socials"]);
+export const ZONE_FIELDS = Object.freeze(["text", "image", "date", "socials"]);
 // FA-31, RR-71: generated values are `{{ }}` variables inside a zone's `text` and the logo is the zone's `image`. The keys 0.16 and 0.17 had for them are gone; say what to write instead.
 const REMOVED_ZONE_FIELDS = Object.freeze({
   logo: "Use Insert logo (insertZoneLogo): the zone's image is var:organization.logo.icon.",
@@ -28,6 +28,7 @@ const REMOVED_ZONE_FIELDS = Object.freeze({
   section: "Write {{slide.section}} in the text.",
   slideNumber: "Write {{slide.number}} in the text.",
   slideNumberFormat: "Write {{slide.number}} and {{deck.slideCount}} in the text.",
+  dateFormat: "Write date: { format } (a current date) or date: { value, format } (a fixed ISO date).",
 });
 /**
  * The values the "Insert value" menu of a header or footer zone offers, in menu order. `token` is what lands in the zone's `text`.
@@ -43,7 +44,7 @@ export const ZONE_VALUES = Object.freeze(
     { name: "deck.name", label: "Deck name" },
   ].map((entry) => Object.freeze({ ...entry, token: `{{${entry.name}}}` })),
 );
-/** Date tokens a `dateFormat` understands (English names, independent of the host locale). */
+/** Date tokens a date `format` understands (English names, independent of the host locale). */
 export const DATE_FORMAT_TOKENS = Object.freeze(["yyyy", "yy", "MMMM", "MMM", "MM", "M", "dd", "d", "EEEE", "EEE"]);
 const ISO_DATE = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
 
@@ -53,18 +54,21 @@ function checkZoneField(key, value) {
   if (ZONE_FLAGS.includes(key) && typeof value !== "boolean") throw bad(`${key} is true or false.`);
   if (key === "text" && typeof value !== "string") throw bad("Text is a string.");
   if (key === "image" && typeof value !== "string" && !isObject(value)) throw bad("An image is a source, an asset reference or an asset object.");
-  if (key === "date" && typeof value !== "boolean" && typeof value !== "string") throw bad("A date is true (the current date) or a fixed date.");
-  if (key === "dateFormat" && (typeof value !== "string" || !value.trim())) throw bad(`A date format uses tokens such as ${DATE_FORMAT_TOKENS.join(", ")}.`);
+  if (key === "date" && isObject(value)) {
+    if (Object.keys(value).some((name) => name !== "value" && name !== "format")) throw bad("A date object is { format } (the current date) or { value, format } (a fixed date).");
+    if (value.value !== undefined && typeof value.value !== "string") throw bad("A fixed date is a string.");
+    if (value.format !== undefined && (typeof value.format !== "string" || !value.format.trim())) throw bad(`A date format uses tokens such as ${DATE_FORMAT_TOKENS.join(", ")}.`);
+  } else if (key === "date" && typeof value !== "boolean" && typeof value !== "string") throw bad("A date is true (the current date), a fixed date, or { value, format }.");
 }
 
 const ENUMS = Object.freeze({
   "title.align": ["start", "center", "end"],
   "title.position": ["top", "start"],
-  "opener.title.align": ["start", "center", "end"],
+  "titleSlide.title.align": ["start", "center", "end"],
   "subtitle.align": ["start", "center", "end"],
   align: ["start", "center", "end"],
-  listBullet: ["character", "image", "none"],
-  imageFit: ["cover", "contain", "stretch", "auto"],
+  "list.bullet": ["character", "image", "none"],
+  "image.fit": ["cover", "contain", "stretch", "auto"],
   surface: ["card", "none"],
 });
 
@@ -75,24 +79,24 @@ const TITLE_SIZE_MAX = 4000;
 /**
  * Descriptors for every design option, in the order a panel shows them. `type` is "enum", "boolean", "size" (a style object's
  * `fontSize`: a keyword of `values` or a number of points up to `max`),
- * OPF 0.38: an option whose id has a dot (`title.align`, `opener.title.fontSize`) is one field of a style object (design.title,
- * design.subtitle, design.opener.title for the title of a slide whose layout record is an opener); setting it writes only that field,
+ * OPF 0.38: an option whose id has a dot (`title.align`, `titleSlide.title.fontSize`) is one field of a style object (design.title,
+ * design.subtitle, design.titleSlide.title for the title of a slide whose layout record is a title slide); setting it writes only that field,
  * and removing the last field removes each object it empties.
- * "font", "logo" (`design.logo`: a logo reference or false) or "watermark"; `scopes` says whether
+ * "font", "logo" (`design.logo`: a logo reference or "none") or "watermark"; `scopes` says whether
  * the option applies to the deck, one slide, or both.
  */
 export const DESIGN_OPTIONS = Object.freeze([
   { id: "title.align", label: "Title alignment", type: "enum", values: ENUMS["title.align"], scopes: ["deck", "slide"], path: "design.title.align" },
   { id: "title.position", label: "Title position", type: "enum", values: ENUMS["title.position"], scopes: ["deck", "slide"], path: "design.title.position" },
   { id: "title.fontSize", label: "Title size", type: "size", values: TITLE_SIZE_KEYWORDS, max: TITLE_SIZE_MAX, scopes: ["deck", "slide"], path: "design.title.fontSize" },
-  { id: "opener.title.align", label: "Opener title alignment", type: "enum", values: ENUMS["opener.title.align"], scopes: ["deck", "slide"], path: "design.opener.title.align" },
-  { id: "opener.title.fontSize", label: "Opener title size", type: "size", values: TITLE_SIZE_KEYWORDS, max: TITLE_SIZE_MAX, scopes: ["deck", "slide"], path: "design.opener.title.fontSize" },
+  { id: "titleSlide.title.align", label: "Title slide title alignment", type: "enum", values: ENUMS["titleSlide.title.align"], scopes: ["deck", "slide"], path: "design.titleSlide.title.align" },
+  { id: "titleSlide.title.fontSize", label: "Title slide title size", type: "size", values: TITLE_SIZE_KEYWORDS, max: TITLE_SIZE_MAX, scopes: ["deck", "slide"], path: "design.titleSlide.title.fontSize" },
   { id: "subtitle.align", label: "Subtitle alignment", type: "enum", values: ENUMS["subtitle.align"], scopes: ["deck", "slide"], path: "design.subtitle.align" },
   { id: "subtitle.fontSize", label: "Subtitle size", type: "size", values: TITLE_SIZE_KEYWORDS, max: TITLE_SIZE_MAX, scopes: ["deck", "slide"], path: "design.subtitle.fontSize" },
   { id: "align", label: "Text alignment", type: "enum", values: ENUMS.align, scopes: ["deck", "slide"], path: "design.align" },
-  { id: "listBullet", label: "List bullets", type: "enum", values: ENUMS.listBullet, scopes: ["deck", "slide"], path: "design.listBullet" },
+  { id: "list.bullet", label: "List bullets", type: "enum", values: ENUMS["list.bullet"], scopes: ["deck", "slide"], path: "design.list.bullet" },
   { id: "surface", label: "Content surface", type: "enum", values: ENUMS.surface, scopes: ["deck", "slide"], path: "design.surface" },
-  { id: "imageFit", label: "Image fit", type: "enum", values: ENUMS.imageFit, scopes: ["deck", "slide"], path: "design.imageFit" },
+  { id: "image.fit", label: "Image fit", type: "enum", values: ENUMS["image.fit"], scopes: ["deck", "slide"], path: "design.image.fit" },
   { id: "accentFont", label: "Accent font", type: "font", scopes: ["deck", "slide"], path: "design.fontScheme.accent" },
   { id: "logo", label: "Logo", type: "logo", scopes: ["deck", "slide"], path: "design.logo" },
   { id: "watermark", label: "Watermark", type: "watermark", scopes: ["deck", "slide"], path: "design.watermark" },
@@ -208,7 +212,7 @@ export function designWarnings(presentation, slideIndex = 0) {
       if (parseLogoReference(image) && !logoResolves(presentation, slide, slideIndex, { reference: image }))
         warnings.push({ code: "unresolved-logo", path: `design.${which}.${zone}.image`, message: `The ${which} ${zone} zone shows ${describeLogoReference(presentation, image)}, but it has no logo. Add the organization's logo.` });
     }
-  if (typeof design.logo === "string" && !logoResolves(presentation, slide, slideIndex, {}))
+  if (typeof design.logo === "string" && design.logo !== "none" && !logoResolves(presentation, slide, slideIndex, {}))
     warnings.push({ code: "unresolved-logo", path: slide?.design?.logo !== undefined ? `slides.${slideIndex}.design.logo` : "design.logo", message: `The logo setting points at ${describeLogoReference(presentation, design.logo)}, but it has no logo, so covers and sections draw none. Add the organization's logo.` });
   const organization = primaryOrganization(presentation);
   let builtins;
@@ -231,8 +235,8 @@ export function designWarnings(presentation, slideIndex = 0) {
           warnings.push({ code: "unresolved-content", path, message: `The ${which} ${zone} zone shows {{${name}}}, but the presentation has no value for it.` });
       }
     }
-  if (design.listBullet === "image" && !logoResolves(presentation, slide, slideIndex, { shape: "icon" }))
-    warnings.push({ code: "unresolved-logo", path: "design.listBullet", message: "Picture bullets use the organization's icon logo, but no logo resolves, so lists draw the character bullet. Add an organization logo." });
+  if (designValue(design, "list.bullet") === "image" && !logoResolves(presentation, slide, slideIndex, { shape: "icon" }))
+    warnings.push({ code: "unresolved-logo", path: "design.list.bullet", message: "Picture bullets use the organization's icon logo, but no logo resolves, so lists draw the character bullet. Add an organization logo." });
   return warnings;
 }
 
@@ -286,9 +290,9 @@ function finish(presentation, patches, extra) {
 // --- per-option value rules ---------------------------------------------------------------------
 
 function mergedWatermark(existing, value) {
-  if (value === null || value === false) return value;
+  if (value === null || value === "none") return value;
   if (typeof value === "string") return value;
-  if (!isObject(value)) throw fail("invalid-design-value", "A watermark is false, an image source, { src, opacity } or { text, opacity }.", { value });
+  if (!isObject(value)) throw fail("invalid-design-value", "A watermark is \"none\", an image source, { src, opacity } or { text, opacity }.", { value });
   const base = typeof existing === "string" ? { src: existing } : isObject(existing) ? { ...existing } : {};
   const merged = { ...base };
   for (const [key, entry] of Object.entries(value)) {
@@ -329,14 +333,14 @@ function fontSchemeWithAccent(presentation, base, family) {
 // --- design option ----------------------------------------------------------------------------
 
 /**
- * The value `design.logo` takes for a choice: `null` (unset), `false`, a `var:` logo reference, or `{ organization?, shape? }`
+ * The value `design.logo` takes for a choice: `null` (unset), `"none"`, a `var:` logo reference, or `{ organization?, shape? }`
  * (an organization id and shape, written as the reference). A reference to an organization the deck does not have is refused.
  */
 function checkedLogoChoice(presentation, value) {
-  if (value === null || value === false) return value;
+  if (value === null || value === "none") return value;
   const reference = isObject(value) ? logoReference(value) : value;
   const parsed = parseLogoReference(reference);
-  if (!parsed) throw fail("invalid-design-value", "The logo is null (the primary organization's), false (none) or a reference such as var:organization.logo.icon or var:organization.beta.logo.", { option: "logo", value });
+  if (!parsed) throw fail("invalid-design-value", "The logo is null (the primary organization's), \"none\" or a reference such as var:organization.logo.icon or var:organization.beta.logo.", { option: "logo", value });
   if (parsed.organization !== undefined && !listOrganizations(presentation).some((entry) => entry.id === parsed.organization))
     throw fail("unknown-organization", `The presentation has no organization with the id '${parsed.organization}'.`, { organization: parsed.organization });
   return reference;
@@ -348,7 +352,7 @@ function checkedLogoChoice(presentation, value) {
  * fields you pass into the existing object; a `null` field removes it.
  * Options: `slideIndex` (one slide instead of the deck) and `clearSlideOverrides` (deck scope: also
  * remove slide-level values that hide it). The `logo` option is `design.logo`: `null` (the primary organization's logo),
- * `false` (no logo), a reference such as `"var:organization.beta.logo.icon"`, or `{ organization?, shape? }` for one.
+ * `"none"` (no logo), a reference such as `"var:organization.beta.logo.icon"`, or `{ organization?, shape? }` for one.
  */
 export function prepareDesignOption(presentation, option, value, options = {}) {
   const descriptor = BY_ID[option];
@@ -416,7 +420,7 @@ export function setDesignOption(editor, option, value, options = {}) {
 /**
  * Read one design option for a panel: `{ value, scope, inherited }` where `scope` is "slide" when the
  * slide's own design sets it, "deck" when the deck does, and "default" when neither does.
- * `accentFont` reads the family name; `logo` reads `design.logo` (a reference, or false).
+ * `accentFont` reads the family name; `logo` reads `design.logo` (a reference, or "none").
  */
 export function getDesignOption(presentation, option, options = {}) {
   const descriptor = BY_ID[option];
@@ -522,14 +526,14 @@ export function readOrganizationLogo(presentation, options = {}) {
 
 /**
  * The `design.logo` choice at a scope as a panel shows it: `{ mode, organization?, shape?, value, scope, inherited }`. `mode` is
- * "primary" (unset), "none" (`false`), "reference" (a `var:` reference to an organization and/or shape) or "custom" (any other value,
+ * "primary" (unset), "none" (`"none"`), "reference" (a `var:` reference to an organization and/or shape) or "custom" (any other value,
  * for example one left over from an older document). `organization` is the id the reference names (absent for the primary one).
  */
 export function readLogoChoice(presentation, options = {}) {
   const option = getDesignOption(presentation, "logo", options);
   const { value } = option;
   if (value === undefined) return { mode: "primary", ...option };
-  if (value === false) return { mode: "none", ...option };
+  if (value === "none") return { mode: "none", ...option };
   const parsed = parseLogoReference(value);
   return parsed ? { mode: "reference", ...parsed, ...option } : { mode: "custom", ...option };
 }
@@ -538,14 +542,14 @@ export function readLogoChoice(presentation, options = {}) {
 
 /**
  * Compute the patch that edits one header or footer zone. `fields` merges into the zone (text,
- * image, date, dateFormat, socials); `null`, `false` for a flag, or an empty string removes a field.
+ * image, date, socials); `null`, `false` for a flag, or an empty string removes a field.
  * Generated values (slide number, slide count, section, organization, speaker, deck name) are `{{ }}`
  * variables in `text` (`ZONE_VALUES`, `insertZoneValue`); the logo is the zone's `image`, a `var:organization.logo.icon`
  * reference (`insertZoneLogo`). A zone left empty is removed, then an empty
  * header or footer, so a slide never carries `{}`. A slide's own header or footer replaces the deck's
  * whole one, so the first edit on a slide that has none of its own starts from a copy of the deck's
- * (the other zones stay); a slide emptied that way hides the furniture (`false`) instead of
- * inheriting it again. Setting a field on a suppressed (`false`) header replaces the suppression.
+ * (the other zones stay); a slide emptied that way hides the furniture (`"none"`) instead of
+ * inheriting it again. Setting a field on a suppressed (`"none"`) header replaces the suppression.
  * An `image` that is a logo reference reports a warning when the organization has no logo.
  */
 export function prepareHeaderFooterZone(presentation, which, zone, fields, options = {}) {
@@ -561,7 +565,7 @@ export function prepareHeaderFooterZone(presentation, which, zone, fields, optio
   const container = isObject(current) ? structuredClone(current) : {};
   const item = isObject(container[zone]) ? container[zone] : {};
   for (const [key, entry] of Object.entries(fields)) {
-    const removes = entry === null || entry === undefined || ((ZONE_FLAGS.includes(key) || key === "date") && entry === false) || entry === "";
+    const removes = entry === null || entry === undefined || ((ZONE_FLAGS.includes(key) || key === "date") && entry === false) || entry === "" || (key === "date" && isObject(entry) && !Object.keys(entry).length);
     if (removes) delete item[key];
     else {
       checkZoneField(key, entry);
@@ -569,12 +573,12 @@ export function prepareHeaderFooterZone(presentation, which, zone, fields, optio
     }
   }
   // A fixed date with a format must be an ISO date (the schema's rule); say so before the generic error.
-  if (typeof item.date === "string" && item.dateFormat && !ISO_DATE.test(item.date)) throw fail("invalid-design-value", "A fixed date with a date format must be written YYYY-MM-DD, for example 2026-10-01.", { field: "date", value: item.date });
+  if (isObject(item.date) && typeof item.date.value === "string" && item.date.format && !ISO_DATE.test(item.date.value)) throw fail("invalid-design-value", "A fixed date with a date format must be written YYYY-MM-DD, for example 2026-10-01.", { field: "date", value: item.date.value });
   if (Object.keys(item).length) container[zone] = item;
   else delete container[zone];
   let next = Object.keys(container).length ? container : null;
   // Emptied: a deck value that would show through again is hidden explicitly; a suppressed header stays suppressed.
-  if (next === null && (own === false || isObject(inherited))) next = false;
+  if (next === null && (own === "none" || isObject(inherited))) next = "none";
   const patches = designPatches(presentation, base, { [which]: next });
   return finish(presentation, patches, { option: which, zone, scope, ...(slideIndex !== undefined ? { slideIndex } : {}), shadowed: [] });
 }
@@ -636,11 +640,11 @@ export function readHeaderFooterZone(presentation, which, zone, options = {}) {
   const effective = own !== undefined ? own : presentation.design?.[which];
   return isObject(effective) && isObject(effective[zone]) ? structuredClone(effective[zone]) : {};
 }
-/** `{ own, inherited, hidden }` for a header or footer at a scope: whether the scope sets it itself, shows the deck's, or hides it with `false`. */
+/** `{ own, inherited, hidden }` for a header or footer at a scope: whether the scope sets it itself, shows the deck's, or hides it with `"none"`. */
 export function headerFooterState(presentation, which, options = {}) {
   const own = options.slideIndex === undefined ? presentation.design?.[which] : presentation.slides?.[options.slideIndex]?.design?.[which];
   const inherited = options.slideIndex !== undefined && own === undefined && presentation.design?.[which] !== undefined;
-  return { own: own !== undefined, inherited, hidden: (own !== undefined ? own : options.slideIndex !== undefined ? presentation.design?.[which] : undefined) === false };
+  return { own: own !== undefined, inherited, hidden: (own !== undefined ? own : options.slideIndex !== undefined ? presentation.design?.[which] : undefined) === "none" };
 }
 
 // --- FR-14: the surface of a block, group or layout region ----------------------------------------------------------

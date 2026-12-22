@@ -48,7 +48,7 @@ describe("small charts (LH-03)", () => {
 
   test("explicit options win", () => {
     const data = quarters(["Revenue"]);
-    assert.equal(smallChart({ type: "column", data, dataLabels: false }, resolveChartData({ type: "column", data })), undefined, "dataLabels false");
+    assert.equal(smallChart({ type: "column", data, dataLabels: "none" }, resolveChartData({ type: "column", data })), undefined, "dataLabels false");
     const explicit = smallChart({ type: "column", data, dataLabels: { position: "inside-end" } }, resolveChartData({ type: "column", data }));
     assert.deepEqual([explicit.labels, explicit.valueAxis], [false, false], "explicit labels draw as written");
     assert.equal(smallChart({ type: "column", data, dataLabels: { content: ["category"] } }, resolveChartData({ type: "column", data })).valueAxis, true, "labels without the value keep the axis");

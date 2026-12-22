@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { gallery } from '@openpresentation/gallery';
 import { createEditorSession } from '../src/index.js';
-import { ICON_CHIP_SHAPES, readIcon, removeIcon, setIconChip } from '../src/icon-options.js';
+import { ICON_CHIP_SHAPES, readIcon, removeIcon, setIcon, setIconChip } from '../src/icon-options.js';
 import { numberingState, numberingValue } from '../src/numbering.js';
 
 // FR-12 in the editor: an icon's chip is set, changed and removed as one undoable step each and read back by readIcon; a chip on an
@@ -9,10 +9,10 @@ import { numberingState, numberingValue } from '../src/numbering.js';
 // survives an unrelated patch.
 const deck = () => ({
   slides: [
-    { id: 'list', title: 'Why us', design: { chip: { shape: 'roundRect' } }, blocks: [{ items: [{ text: 'Fast', icon: 'lucide:zap' }, 'Safe'], chip: { fill: 'accent2' } }] },
+    { id: 'list', title: 'Why us', design: { icon: { chip: { shape: 'roundRect' } } }, blocks: [{ items: [{ text: 'Fast', icon: 'lucide:zap' }, 'Safe'], icon: { chip: { fill: 'accent2' } } }] },
     { id: 'steps', title: 'Steps', items: ['Plan', { text: 'Draft', level: 1 }], numbering: [{ suffix: 'none', color: 'accent1', chip: { shape: 'ellipse' } }, 'none'],
-      design: { listBullet: { character: '▪', color: 'accent2', size: 1.5 } },
-      shapes: [{ shape: 'ellipse', icon: 'lucide:calendar', iconColor: 'accent1', x: 0.8, y: 0.1, width: 0.1, height: 0.1 }] },
+      design: { list: { bullet: { character: '▪', color: 'accent2', size: 1.5 } } },
+      shapes: [{ shape: 'ellipse', icon: { name: 'lucide:calendar', color: 'accent1' }, x: 0.8, y: 0.1, width: 0.1, height: 0.1 }] },
   ],
 });
 const editor = createEditorSession(deck(), { catalogs: [gallery] });
@@ -22,18 +22,26 @@ let checks = 0;
 assert.deepEqual(ICON_CHIP_SHAPES.map(option => option.value), ['ellipse', 'roundRect', 'rect', 'none']);
 const set = setIconChip(editor, 'slides.0.blocks.0.items.0', { shape: 'none', size: 56 });
 assert.equal(set.changed, true);
-assert.deepEqual(editor.presentation.slides[0].blocks[0].items[0].chip, { shape: 'none', size: 56 });
-assert.deepEqual(readIcon(editor.presentation, 'slides.0.blocks.0.items.0').chip, { shape: 'none', size: 56 });
-assert.equal(setIconChip(editor, 'slides.0.blocks.0.items.0', { shape: 'none', size: 56 }).changed, false, 'nothing to do when it already has it');
-// "none", the same as shape none.
-setIconChip(editor, 'slides.0.blocks.0.items.0', 'none');
+assert.deepEqual(editor.presentation.slides[0].blocks[0].items[0].icon, { name: 'lucide:zap', size: 56, chip: 'none' });
 assert.equal(readIcon(editor.presentation, 'slides.0.blocks.0.items.0').chip, 'none');
+assert.equal(readIcon(editor.presentation, 'slides.0.blocks.0.items.0').size, 56);
+assert.equal(readIcon(editor.presentation, 'slides.0.blocks.0.items.0').icon, 'lucide:zap');
+assert.equal(setIconChip(editor, 'slides.0.blocks.0.items.0', { shape: 'none', size: 56 }).changed, false, 'nothing to do when it already has it');
+// "none" sets only the chip and keeps the size; a chip with a fill replaces it.
+setIconChip(editor, 'slides.0.blocks.0.items.0', { fill: 'accent3' });
+assert.deepEqual(editor.presentation.slides[0].blocks[0].items[0].icon, { name: 'lucide:zap', chip: { fill: 'accent3' } });
+setIconChip(editor, 'slides.0.blocks.0.items.0', 'none');
+assert.deepEqual(editor.presentation.slides[0].blocks[0].items[0].icon, { name: 'lucide:zap', chip: 'none' });
 // An entry without an icon takes no chip: it would draw behind nothing (the schema's dependentRequired).
 assert.throws(() => setIconChip(editor, 'slides.0.blocks.0.items.1', { fill: 'accent3' }), /chip draws behind an icon/);
 assert.equal(editor.presentation.slides[0].blocks[0].items[1], 'Safe');
 // Removal.
 setIconChip(editor, 'slides.0.blocks.0.items.0', null);
-assert.equal(editor.presentation.slides[0].blocks[0].items[0].chip, undefined);
+assert.equal(editor.presentation.slides[0].blocks[0].items[0].icon, 'lucide:zap');
+// Renaming an icon keeps its look.
+setIconChip(editor, 'slides.0.blocks.0.items.0', { shape: 'rect', size: 40 });
+setIcon(editor, 'slides.0.blocks.0.items.0', 'lucide:rocket');
+assert.deepEqual(editor.presentation.slides[0].blocks[0].items[0].icon, { name: 'lucide:rocket', size: 40, chip: { shape: 'rect' } });
 // A chip the schema refuses.
 assert.throws(() => setIconChip(editor, 'slides.0.blocks.0.items.0', { radius: 4 }));
 // Removing an icon removes its chip in the same step.
@@ -44,7 +52,7 @@ checks += 10;
 // Every step one undo.
 let steps = 0;
 while (editor.canUndo) { editor.undo(); steps++; }
-assert.equal(steps, 5);
+assert.equal(steps, 8);
 assert.deepEqual(editor.presentation, baseline, 'undo takes every chip back');
 checks += 2;
 
@@ -64,10 +72,10 @@ checks += 9;
 // Every FR-12 key survives a patch elsewhere on its slide.
 editor.applyPatch([{ op: 'replace', path: '/slides/1/title', value: 'Order' }]);
 const after = editor.presentation;
-assert.deepEqual(after.slides[0].design.chip, baseline.slides[0].design.chip);
-assert.deepEqual(after.slides[0].blocks[0].chip, baseline.slides[0].blocks[0].chip);
+assert.deepEqual(after.slides[0].design.icon, baseline.slides[0].design.icon);
+assert.deepEqual(after.slides[0].blocks[0].icon, baseline.slides[0].blocks[0].icon);
 assert.deepEqual(after.slides[1].numbering, baseline.slides[1].numbering);
-assert.deepEqual(after.slides[1].design.listBullet, baseline.slides[1].design.listBullet);
+assert.deepEqual(after.slides[1].design.list, baseline.slides[1].design.list);
 assert.deepEqual(after.slides[1].shapes[0], baseline.slides[1].shapes[0]);
 checks += 5;
 console.log(`FR-12 editor chips and numbering: ${checks} checks (set, change, remove, refuse and undo a chip; numbering levels; keys survive patches).`);

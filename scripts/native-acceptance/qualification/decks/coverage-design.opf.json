@@ -79,7 +79,7 @@
       "id": "named-colors",
       "title": "Every named color in one table",
       "design": {
-        "watermark": false
+        "watermark": "none"
       },
       "table": {
         "columns": [
@@ -697,7 +697,9 @@
       "id": "image-fit-cover",
       "title": "Pictures fit by cover",
       "design": {
-        "imageFit": "cover"
+        "image": {
+          "fit": "cover"
+        }
       },
       "blocks": [
         {
@@ -715,7 +717,9 @@
       "id": "image-fit-contain",
       "title": "Pictures fit by contain",
       "design": {
-        "imageFit": "contain"
+        "image": {
+          "fit": "contain"
+        }
       },
       "blocks": [
         {
@@ -733,7 +737,9 @@
       "id": "image-fit-stretch",
       "title": "Pictures fit by stretch",
       "design": {
-        "imageFit": "stretch"
+        "image": {
+          "fit": "stretch"
+        }
       },
       "blocks": [
         {
@@ -751,7 +757,9 @@
       "id": "image-fit-auto",
       "title": "Pictures fit by auto",
       "design": {
-        "imageFit": "auto"
+        "image": {
+          "fit": "auto"
+        }
       },
       "blocks": [
         {
@@ -798,7 +806,7 @@
       "layout": "section",
       "title": "A section without a logo",
       "design": {
-        "logo": false
+        "logo": "none"
       }
     },
     {
@@ -1350,7 +1358,7 @@
       "layout": "cover",
       "title": "A cover title set at display size on as many lines as it takes",
       "design": {
-        "opener": {
+        "titleSlide": {
           "title": {
             "fontSize": 56.25
           }
@@ -1424,9 +1432,9 @@
           "rule": {
             "position": "above",
             "length": "full",
-            "thickness": 3,
+            "width": 3,
             "color": "accent2",
-            "gap": 0.02
+            "gap": 14.4
           }
         },
         "subtitle": {
@@ -1447,13 +1455,13 @@
       "title": "Part two",
       "subtitle": "The routes in detail",
       "design": {
-        "opener": {
+        "titleSlide": {
           "title": {
             "fontSize": 60,
             "rule": {
               "position": "below",
               "length": 160,
-              "thickness": 4
+              "width": 4
             }
           }
         },
@@ -1476,7 +1484,7 @@
           "text": "Support tickets fell in three of the four regions.",
           "rule": {
             "position": "below",
-            "thickness": 2,
+            "width": 2,
             "color": "accent1"
           }
         },
@@ -1514,6 +1522,90 @@
       ]
     },
     {
+      "id": "card-style",
+      "title": "Cards drawn from one card style",
+      "composition": {
+        "mode": "row"
+      },
+      "design": {
+        "card": {
+          "fill": "light2",
+          "stroke": {
+            "color": "accent1",
+            "width": 2
+          },
+          "radius": 16,
+          "shadow": "soft",
+          "padding": 28,
+          "opacity": 0.95,
+          "variant": "light2"
+        }
+      },
+      "blocks": [
+        {
+          "surface": "card",
+          "text": "Harbor map: every berth and crane in one shared view."
+        },
+        {
+          "surface": "card",
+          "text": "Tide feed: live water levels every five minutes."
+        },
+        {
+          "surface": {
+            "preset": "card",
+            "radius": 4,
+            "shadow": "none"
+          },
+          "text": "Crew roster: who is on which quay, shift by shift."
+        }
+      ]
+    },
+    {
+      "id": "card-shape",
+      "title": "Cards with snipped corners on a dark slide",
+      "composition": {
+        "mode": "row"
+      },
+      "design": {
+        "variant": "dark1",
+        "card": {
+          "fill": "#FFFFFF",
+          "shape": "snip1Rect",
+          "adjust": {
+            "adj": 0.12
+          },
+          "shadow": "none",
+          "padding": {
+            "top": 20,
+            "bottom": 20,
+            "start": 28,
+            "end": 28
+          },
+          "variant": {
+            "background": "light1",
+            "accents": [
+              "accent1",
+              "accent2",
+              "accent3",
+              "accent4",
+              "accent5",
+              "accent6"
+            ]
+          }
+        }
+      },
+      "blocks": [
+        {
+          "surface": "card",
+          "text": "White cards keep their fill on the dark slide."
+        },
+        {
+          "surface": "card",
+          "text": "The text on them takes a dark color that reads on white."
+        }
+      ]
+    },
+    {
       "id": "table-sizes",
       "title": "Table row height and column width",
       "blocks": [
@@ -1533,7 +1625,7 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "right": {
+                      "end": {
                         "color": "light1",
                         "width": 4
                       },
@@ -1541,16 +1633,16 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "left": {
+                      "start": {
                         "color": "light1",
                         "width": 4
                       }
                     },
                     "padding": {
                       "top": 0,
-                      "right": 0,
+                      "end": 0,
                       "bottom": 0,
-                      "left": 0
+                      "start": 0
                     }
                   }
                 },
@@ -1563,7 +1655,7 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "right": {
+                      "end": {
                         "color": "light1",
                         "width": 4
                       },
@@ -1571,16 +1663,16 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "left": {
+                      "start": {
                         "color": "light1",
                         "width": 4
                       }
                     },
                     "padding": {
                       "top": 0,
-                      "right": 0,
+                      "end": 0,
                       "bottom": 0,
-                      "left": 0
+                      "start": 0
                     }
                   }
                 },
@@ -1593,7 +1685,7 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "right": {
+                      "end": {
                         "color": "light1",
                         "width": 4
                       },
@@ -1601,16 +1693,16 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "left": {
+                      "start": {
                         "color": "light1",
                         "width": 4
                       }
                     },
                     "padding": {
                       "top": 0,
-                      "right": 0,
+                      "end": 0,
                       "bottom": 0,
-                      "left": 0
+                      "start": 0
                     }
                   }
                 },
@@ -1623,7 +1715,7 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "right": {
+                      "end": {
                         "color": "light1",
                         "width": 4
                       },
@@ -1631,16 +1723,16 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "left": {
+                      "start": {
                         "color": "light1",
                         "width": 4
                       }
                     },
                     "padding": {
                       "top": 0,
-                      "right": 0,
+                      "end": 0,
                       "bottom": 0,
-                      "left": 0
+                      "start": 0
                     }
                   }
                 },
@@ -1653,7 +1745,7 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "right": {
+                      "end": {
                         "color": "light1",
                         "width": 4
                       },
@@ -1661,16 +1753,16 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "left": {
+                      "start": {
                         "color": "light1",
                         "width": 4
                       }
                     },
                     "padding": {
                       "top": 0,
-                      "right": 0,
+                      "end": 0,
                       "bottom": 0,
-                      "left": 0
+                      "start": 0
                     }
                   }
                 }
@@ -1685,7 +1777,7 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "right": {
+                      "end": {
                         "color": "light1",
                         "width": 4
                       },
@@ -1693,16 +1785,16 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "left": {
+                      "start": {
                         "color": "light1",
                         "width": 4
                       }
                     },
                     "padding": {
                       "top": 0,
-                      "right": 0,
+                      "end": 0,
                       "bottom": 0,
-                      "left": 0
+                      "start": 0
                     }
                   }
                 },
@@ -1715,7 +1807,7 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "right": {
+                      "end": {
                         "color": "light1",
                         "width": 4
                       },
@@ -1723,16 +1815,16 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "left": {
+                      "start": {
                         "color": "light1",
                         "width": 4
                       }
                     },
                     "padding": {
                       "top": 0,
-                      "right": 0,
+                      "end": 0,
                       "bottom": 0,
-                      "left": 0
+                      "start": 0
                     }
                   }
                 },
@@ -1745,7 +1837,7 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "right": {
+                      "end": {
                         "color": "light1",
                         "width": 4
                       },
@@ -1753,16 +1845,16 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "left": {
+                      "start": {
                         "color": "light1",
                         "width": 4
                       }
                     },
                     "padding": {
                       "top": 0,
-                      "right": 0,
+                      "end": 0,
                       "bottom": 0,
-                      "left": 0
+                      "start": 0
                     }
                   }
                 },
@@ -1775,7 +1867,7 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "right": {
+                      "end": {
                         "color": "light1",
                         "width": 4
                       },
@@ -1783,16 +1875,16 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "left": {
+                      "start": {
                         "color": "light1",
                         "width": 4
                       }
                     },
                     "padding": {
                       "top": 0,
-                      "right": 0,
+                      "end": 0,
                       "bottom": 0,
-                      "left": 0
+                      "start": 0
                     }
                   }
                 },
@@ -1805,7 +1897,7 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "right": {
+                      "end": {
                         "color": "light1",
                         "width": 4
                       },
@@ -1813,16 +1905,16 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "left": {
+                      "start": {
                         "color": "light1",
                         "width": 4
                       }
                     },
                     "padding": {
                       "top": 0,
-                      "right": 0,
+                      "end": 0,
                       "bottom": 0,
-                      "left": 0
+                      "start": 0
                     }
                   }
                 }
@@ -1837,7 +1929,7 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "right": {
+                      "end": {
                         "color": "light1",
                         "width": 4
                       },
@@ -1845,16 +1937,16 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "left": {
+                      "start": {
                         "color": "light1",
                         "width": 4
                       }
                     },
                     "padding": {
                       "top": 0,
-                      "right": 0,
+                      "end": 0,
                       "bottom": 0,
-                      "left": 0
+                      "start": 0
                     }
                   }
                 },
@@ -1867,7 +1959,7 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "right": {
+                      "end": {
                         "color": "light1",
                         "width": 4
                       },
@@ -1875,16 +1967,16 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "left": {
+                      "start": {
                         "color": "light1",
                         "width": 4
                       }
                     },
                     "padding": {
                       "top": 0,
-                      "right": 0,
+                      "end": 0,
                       "bottom": 0,
-                      "left": 0
+                      "start": 0
                     }
                   }
                 },
@@ -1897,7 +1989,7 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "right": {
+                      "end": {
                         "color": "light1",
                         "width": 4
                       },
@@ -1905,16 +1997,16 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "left": {
+                      "start": {
                         "color": "light1",
                         "width": 4
                       }
                     },
                     "padding": {
                       "top": 0,
-                      "right": 0,
+                      "end": 0,
                       "bottom": 0,
-                      "left": 0
+                      "start": 0
                     }
                   }
                 },
@@ -1927,7 +2019,7 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "right": {
+                      "end": {
                         "color": "light1",
                         "width": 4
                       },
@@ -1935,16 +2027,16 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "left": {
+                      "start": {
                         "color": "light1",
                         "width": 4
                       }
                     },
                     "padding": {
                       "top": 0,
-                      "right": 0,
+                      "end": 0,
                       "bottom": 0,
-                      "left": 0
+                      "start": 0
                     }
                   }
                 },
@@ -1957,7 +2049,7 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "right": {
+                      "end": {
                         "color": "light1",
                         "width": 4
                       },
@@ -1965,16 +2057,16 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "left": {
+                      "start": {
                         "color": "light1",
                         "width": 4
                       }
                     },
                     "padding": {
                       "top": 0,
-                      "right": 0,
+                      "end": 0,
                       "bottom": 0,
-                      "left": 0
+                      "start": 0
                     }
                   }
                 }
@@ -1989,7 +2081,7 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "right": {
+                      "end": {
                         "color": "light1",
                         "width": 4
                       },
@@ -1997,16 +2089,16 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "left": {
+                      "start": {
                         "color": "light1",
                         "width": 4
                       }
                     },
                     "padding": {
                       "top": 0,
-                      "right": 0,
+                      "end": 0,
                       "bottom": 0,
-                      "left": 0
+                      "start": 0
                     }
                   }
                 },
@@ -2019,7 +2111,7 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "right": {
+                      "end": {
                         "color": "light1",
                         "width": 4
                       },
@@ -2027,16 +2119,16 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "left": {
+                      "start": {
                         "color": "light1",
                         "width": 4
                       }
                     },
                     "padding": {
                       "top": 0,
-                      "right": 0,
+                      "end": 0,
                       "bottom": 0,
-                      "left": 0
+                      "start": 0
                     }
                   }
                 },
@@ -2049,7 +2141,7 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "right": {
+                      "end": {
                         "color": "light1",
                         "width": 4
                       },
@@ -2057,16 +2149,16 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "left": {
+                      "start": {
                         "color": "light1",
                         "width": 4
                       }
                     },
                     "padding": {
                       "top": 0,
-                      "right": 0,
+                      "end": 0,
                       "bottom": 0,
-                      "left": 0
+                      "start": 0
                     }
                   }
                 },
@@ -2079,7 +2171,7 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "right": {
+                      "end": {
                         "color": "light1",
                         "width": 4
                       },
@@ -2087,16 +2179,16 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "left": {
+                      "start": {
                         "color": "light1",
                         "width": 4
                       }
                     },
                     "padding": {
                       "top": 0,
-                      "right": 0,
+                      "end": 0,
                       "bottom": 0,
-                      "left": 0
+                      "start": 0
                     }
                   }
                 },
@@ -2109,7 +2201,7 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "right": {
+                      "end": {
                         "color": "light1",
                         "width": 4
                       },
@@ -2117,16 +2209,16 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "left": {
+                      "start": {
                         "color": "light1",
                         "width": 4
                       }
                     },
                     "padding": {
                       "top": 0,
-                      "right": 0,
+                      "end": 0,
                       "bottom": 0,
-                      "left": 0
+                      "start": 0
                     }
                   }
                 }
@@ -2141,7 +2233,7 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "right": {
+                      "end": {
                         "color": "light1",
                         "width": 4
                       },
@@ -2149,16 +2241,16 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "left": {
+                      "start": {
                         "color": "light1",
                         "width": 4
                       }
                     },
                     "padding": {
                       "top": 0,
-                      "right": 0,
+                      "end": 0,
                       "bottom": 0,
-                      "left": 0
+                      "start": 0
                     }
                   }
                 },
@@ -2171,7 +2263,7 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "right": {
+                      "end": {
                         "color": "light1",
                         "width": 4
                       },
@@ -2179,16 +2271,16 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "left": {
+                      "start": {
                         "color": "light1",
                         "width": 4
                       }
                     },
                     "padding": {
                       "top": 0,
-                      "right": 0,
+                      "end": 0,
                       "bottom": 0,
-                      "left": 0
+                      "start": 0
                     }
                   }
                 },
@@ -2201,7 +2293,7 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "right": {
+                      "end": {
                         "color": "light1",
                         "width": 4
                       },
@@ -2209,16 +2301,16 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "left": {
+                      "start": {
                         "color": "light1",
                         "width": 4
                       }
                     },
                     "padding": {
                       "top": 0,
-                      "right": 0,
+                      "end": 0,
                       "bottom": 0,
-                      "left": 0
+                      "start": 0
                     }
                   }
                 },
@@ -2231,7 +2323,7 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "right": {
+                      "end": {
                         "color": "light1",
                         "width": 4
                       },
@@ -2239,16 +2331,16 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "left": {
+                      "start": {
                         "color": "light1",
                         "width": 4
                       }
                     },
                     "padding": {
                       "top": 0,
-                      "right": 0,
+                      "end": 0,
                       "bottom": 0,
-                      "left": 0
+                      "start": 0
                     }
                   }
                 },
@@ -2261,7 +2353,7 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "right": {
+                      "end": {
                         "color": "light1",
                         "width": 4
                       },
@@ -2269,16 +2361,16 @@
                         "color": "light1",
                         "width": 4
                       },
-                      "left": {
+                      "start": {
                         "color": "light1",
                         "width": 4
                       }
                     },
                     "padding": {
                       "top": 0,
-                      "right": 0,
+                      "end": 0,
                       "bottom": 0,
-                      "left": 0
+                      "start": 0
                     }
                   }
                 }

@@ -10,7 +10,7 @@ const cellEdges = async (borders) => {
   return { bytes, edge: (name) => new RegExp(`<a:${name}\\b[^>]*>[\\s\\S]*?</a:${name}>`).exec(cell)?.[0] };
 };
 test("'none', partial and whole cell borders export natively and import as valid borders", async () => {
-  const { bytes, edge } = await cellEdges({ bottom: 'none', top: { dash: 'dash' }, left: { width: 3 }, right: { color: '#C01234', width: 2 } });
+  const { bytes, edge } = await cellEdges({ bottom: 'none', top: { dash: 'dash' }, start: { width: 3 }, end: { color: '#C01234', width: 2 } });
   assert.match(edge('lnB'), /w="0"[^>]*><a:noFill\/>/);
   // No color: the scheme's border neutral; no width: one slide pixel (9525 EMU at the default slide size).
   assert.match(edge('lnT'), /w="9525"/); assert.match(edge('lnT'), /<a:prstDash val="dash"\/>/); assert.doesNotMatch(edge('lnT'), /noFill|NaN|undefined/);
@@ -18,5 +18,5 @@ test("'none', partial and whole cell borders export natively and import as valid
   assert.match(edge('lnR'), /w="19050"/); assert.match(edge('lnR'), /C01234/i);
   // An unchanged export imports the borders as the document wrote them.
   const back = await fromPptx(bytes, {});
-  assert.deepEqual(back.slides[0].table.rows[0][0].style.borders, { bottom: 'none', top: { dash: 'dash' }, left: { width: 3 }, right: { color: '#C01234', width: 2 } });
+  assert.deepEqual(back.slides[0].table.rows[0][0].style.borders, { bottom: 'none', top: { dash: 'dash' }, start: { width: 3 }, end: { color: '#C01234', width: 2 } });
 });

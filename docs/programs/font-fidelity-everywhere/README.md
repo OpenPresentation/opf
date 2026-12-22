@@ -65,7 +65,7 @@ next goal to get everything to 100% 'works'". It follows the parity goal above
 and is tracked as FF-47 to FF-58 in [burndown.md](burndown.md).
 
 **Definition of done.** Every pptx.gallery config has pipeline status `works`
-in [support-status.json](gallery-support/support-status.json) (the FF-23 audits
+in [support-status.json](https://github.com/OpenPresentation/opf/blob/c705937b24cc3bfc5117cd671cfdc1606470b71e/docs/programs/font-fidelity-everywhere/gallery-support/support-status.json) (the FF-23 audits
 A and B), measured on published packages: the published opf-render, opf-pptx
 and opf-editor releases plus the pptx-gallery main that consumes them, not
 source worktrees. Baseline (core `60e73d4`, whose `support-status.json` was measured on the published set of 2026-09-30): 427
@@ -367,7 +367,7 @@ implement offline items and open PRs. A separate reviewer agent reviews each PR.
 - [Works percent report](gallery-support/works-percent.mjs) (FF-47): `pnpm report:works`, the 100% `works` progress measure
 - [Per-font fidelity tracker (FF-40)](font-tracker.md): one record per font family with route, bundled face, styles,
   measurements, host and native status, parity signals, phase, status and next action, sorted by priority
-  (machine-readable: [font-tracker.json](font-tracker.json))
+  (machine-readable: [font-tracker.json](../../checkout.md))
 - [Windows native handoff](../../handoff/2026-09/handoff-windows-native-2026-09-21-wrap-up.md)
 - [Font fidelity](../../font-fidelity.md)
 - [pptx.gallery support by dimension](gallery-support.md) and its

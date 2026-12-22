@@ -175,14 +175,14 @@ export function chartFocusPlan({layer, data, kind, panelFill, labelColor, strong
 
 /**
  * Import: drop the options an export of the chart layer wrote by default. `chart` is the imported chart (type, data and the options
- * read back). A `dataLabels: true` (the value, at the type's default position) is the small-chart default label, and is removed, on a
+ * read back). A `dataLabels: "all"` (the value, at the type's default position) is the small-chart default label, and is removed, on a
  * chart the small-chart rule covers by type and counts whose chart area has no fill (`unfilled`: the export drew the chart as small; a
  * chart whose labels did not fit keeps its panel, and its labels). The header legend is read as no option by chart-options.js.
  */
 export function withoutLayerDefaults(chart, {unfilled = false} = {}) {
   if (!chart || typeof chart !== 'object') return chart;
   let out = chart;
-  if (out.dataLabels === true && unfilled) {
+  if (out.dataLabels === 'all' && unfilled) {
     const target = chartOptionTarget(out.type);
     const resolved = resolveChartData({type: out.type, data: out.data, ...(out.mapping ? {mapping: out.mapping} : {})});
     const {dataLabels: _labels, ...rest} = out;

@@ -15,9 +15,9 @@
   "light1": "#FAF6F4",
   "light2": "#F1E7E4",
   "positive": "#2E7D4F",
-  "negative": "accent1",
+  "negative": "#8F0F3A",
   "neutral": "#8C8583",
-  "highlight": "accent1",
+  "highlight": "primary",
   "summary": "Confident red and teal accents for urgent, high-salience stories.",
   "description": "A bold red-led scheme with teal and navy support. Use it when the deck needs urgency, contrast, and clear emphasis.",
   "tags": [

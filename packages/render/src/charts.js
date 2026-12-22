@@ -4,7 +4,7 @@
 // The table below is carried here so the preview stays synchronous and self-contained; test/chart-catalog.mjs checks it
 // against core's CHART_TYPES. Each type renders the construct PowerPoint shows for the exported chart; any other value
 // returns null so the caller keeps its legacy single-series preview.
-import { chartMapPlan, chartMapRegionPath, CHART_ERROR_BAR_CAP, CHART_STOCK_GAP_WIDTH, CHART_STOCK_WICK_WIDTH, CHART_SUNBURST_HOLE, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartErrorBarColor, chartErrorBarExtents, resolveChartColors, CHART_CONNECTED_MARKER_SIZE, chartBubbleRadii, CHART_BUBBLE_OPACITY, CHART_BUBBLE_MUTED_OPACITY, chartAxisFraction as axisFraction, chartAxisScale as composedScale, chartBarGeometry, chartBarSeriesOffset, chartDrawPlan, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, histogramBins, paretoPlan, scottBinCount, chartWaterfallColors, waterfallLabelText, markLabelColor, funnelLabelColor, funnelLabelContrastDiagnostic, funnelStepColors, chartEmphasisColors, chartSeriesLabelColor, chartContextColors, chartFocusContextColors, chartSeriesStrokes, chartHighlightColors, chartHighlightAuthored, chartColorsAsWritten, funnelPointColorCount, categoryLabelLines, categoryLabelWidth, chartHighlightMarks, chartLabelMarks, chartLayerDataLabels, chartNumber, chartValueAxisHidden, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette as coreChartSeriesPalette, chartTextSize, CHART_MAX_INTERVALS, chartIntervalsFor, formatDataNumber, groupNumber, groupsAxisTicks, groupsDataRange, groupsThousands, maxIntervalsFor, niceScale, stackCategoryValues, waterfallSteps, numberFormatError, resolveChartData, resolveTextStyle, textColorForFill, textWidthMeasurer, formatNumber, formatPercentNumber, chartNumberLanguage, chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_BAR_SHARE, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX, hairlineColor } from "@openpresentation/opf/composition";
+import { chartMapPlan, chartMapRegionPath, CHART_ERROR_BAR_CAP, CHART_STOCK_GAP_WIDTH, CHART_STOCK_WICK_WIDTH, CHART_SUNBURST_HOLE, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartErrorBarColor, chartErrorBarExtents, resolveChartColors, CHART_CONNECTED_MARKER_SIZE, chartBubbleRadii, CHART_BUBBLE_OPACITY, CHART_BUBBLE_MUTED_OPACITY, chartAxisFraction as axisFraction, chartAxisScale as composedScale, chartBarGeometry, chartBarSeriesOffset, chartDrawPlan, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, histogramBins, paretoPlan, scottBinCount, chartWaterfallColors, waterfallLabelText, markLabelColor, funnelLabelColor, funnelLabelContrastDiagnostic, funnelStepColors, chartEmphasisColors, chartSeriesLabelColor, chartContextColors, chartFocusContextColors, chartSeriesStrokes, chartHighlightColors, chartHighlightAuthored, chartHighlightScheme, chartColorsAsWritten, funnelPointColorCount, categoryLabelLines, categoryLabelWidth, chartHighlightMarks, chartLabelMarks, chartLayerDataLabels, chartNumber, chartValueAxisHidden, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette as coreChartSeriesPalette, chartTextSize, CHART_MAX_INTERVALS, chartIntervalsFor, formatDataNumber, groupNumber, groupsAxisTicks, groupsDataRange, groupsThousands, maxIntervalsFor, niceScale, stackCategoryValues, waterfallSteps, numberFormatError, resolveChartData, resolveTextStyle, textColorForFill, textWidthMeasurer, formatNumber, formatPercentNumber, chartNumberLanguage, chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_BAR_SHARE, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX, hairlineColor, chartTextColor as coreChartTextColor} from "@openpresentation/opf/composition";
 import { PRESET_DASHES } from "./shapes.js";
 import { drawAxisTitles, drawBarLabel, drawCenteredLabel, drawPointLabel, drawSliceLabel, labelFill, labelString, outsideLabelReserve, reportOptionDiagnostics, reserveAxisTitles, resolveOptions } from "./chart-options.js";
 
@@ -16,8 +16,15 @@ import { drawAxisTitles, drawBarLabel, drawCenteredLabel, drawPointLabel, drawSl
 // LH-105: `soften` mixes each scheme series a quarter of the way towards the backdrop (core softenChartPalette), keeping its contrast and its
 // lightness step from its neighbors: ordinary data in soft colors, the full-strength color left for emphasis.
 // FR-20: `asWritten` (the chart's colorContrast: as-written, the default) draws the authored entries exactly as written.
-export function chartSeriesPalette(surface, colorScheme, colors, context, { soften = false, asWritten = false } = {}) {
-  return chartPaletteForFill(surface, coreChartSeriesPalette(colorScheme, colors, context), { legible: chartSchemeSeries(colors, colorScheme, context), soften, asWritten });
+// FR-20 (owner, 2026-12-19): `backdrop` is every color a chart on a surface stands on (or 'unmeasurable'), which an authored color under
+// colorContrast: adjust is shaded against (or left as written on a picture), as the PPTX export and the validator do.
+export function chartSeriesPalette(surface, colorScheme, colors, context, { soften = false, asWritten = false, backdrop } = {}) {
+  return chartPaletteForFill(surface, coreChartSeriesPalette(colorScheme, colors, context), { legible: chartSchemeSeries(colors, colorScheme, context), soften, asWritten, ...(backdrop !== undefined ? { backdrop } : {}) });
+}
+
+// The roles a chart's ColorRef resolves with (core ResolveColorRefRoles): the design's colors, with textSecondary under its own name.
+export function chartRoles(design) {
+  return { ...design.colors, textSecondary: design.colors.mutedText };
 }
 
 // FA-14: chart.highlight. Core resolves which series and categories are named (chartHighlightMarks) and the two colors
@@ -30,8 +37,12 @@ function highlightFor(c, resolved, spec, data) {
   const marks = sunburst ?? chartHighlightMarks(resolved.highlight, { columns: data.columns, hasX: spec.kind === "scatter" && data.hasX, rows: data.rows });
   if (!marks) return undefined;
   // FR-20: highlight.color and highlight.mutedColor, as written (the accent at 3:1 with colorContrast: adjust).
-  const authored = chartHighlightAuthored(c.item.value, c.bound.design.colorScheme, c.colorContext);
-  return { ...marks, ...chartHighlightColors(c.surface, c.bound.design.colors.primary, c.labelColor, authored), ...(authored.mutedColor ? { authoredMuted: true } : {}) };
+  // 0.38: the accent starts from the scheme's highlight named color and the muted color is the scheme's own muted when it sets one
+  // (core chartHighlightScheme), as a diagram's highlight takes them.
+  const written = chartHighlightAuthored(c.item.value, c.bound.design.colorScheme, c.colorContext, c.bound.chartBackdrop);
+  const scheme = chartHighlightScheme(c.bound.design.colorScheme, c.colorContext);
+  const authored = { ...written, ...(!written.mutedColor && scheme.muted ? { mutedColor: scheme.muted } : {}) };
+  return { ...marks, ...chartHighlightColors(c.surface, scheme.highlight ?? c.bound.design.colors.primary, c.labelColor, authored), ...(authored.mutedColor ? { authoredMuted: true } : {}) };
 }
 
 // FR-07 (supervisor, 2026-11-26): in a chart with bands, the muted marks of a highlight take the neutral at 1.5:1 from the chart's strongest
@@ -397,12 +408,18 @@ const neutrals = bound.design.roles.neutrals;
   // The quiet color of axis, legend and category text; `labelColor` stays the full text color (highlight mutes toward it and labels inside
   // marks contrast against it, as the PPTX export draws them).
   // DD-01: a chart-text neutral under 4.5:1 on the surface gives way to the scheme's primary text color, not to pure black or white.
-  const chartTextColor = textColorForFill(surface, neutrals.chartText.hex, bound.design.colors.text);
+  // FR-20 (release lead, 2026-12-19): on a gradient, pattern or scrimmed picture (bound.chartTextBackdrop) the text color reads on every
+  // color of it (core chartTextColor, as the PPTX export and opf/text-contrast choose it).
+  const chartTextColor = coreChartTextColor(surface, bound.chartTextBackdrop, neutrals.chartText.hex, bound.design.colors.text);
   // DD-01: the band labels' rule judges the chart-text neutral itself, not its black or white stand-in when it misses 4.5:1 on the surface.
   const chartTextNeutral = neutrals.chartText.hex;
-  const labelColor = textColorForFill(surface, bound.design.colors.text);
+  // FR-20 (schema review L5): the data labels take the chart-text neutral too where the text color does not read on every color, so on a
+  // backdrop no color reads on they are no weaker than the axis text (core chartTextColor).
+  const labelColor = coreChartTextColor(surface, bound.chartTextBackdrop, bound.design.colors.text, [neutrals.chartText.hex]);
   // RR-89: what a chart.colors entry resolves against. FR-20: authored colors are drawn as written unless colorContrast is "adjust".
-  const colorContext = { accents: bound.design.roles.map.accents, roles: bound.design.colors, variables: bound.design.variables };
+  // The color roles a chart color names: design.colors holds textSecondary as mutedText, so a chart color "textSecondary" (or "neutral",
+  // whose default it is) follows the slide's map as the PPTX export's does.
+  const colorContext = { accents: bound.design.roles.map.accents, roles: chartRoles(bound.design), variables: bound.design.variables };
   const asWritten = chartColorsAsWritten(item.value);
   const style = resolveTextStyle({ fontFamily: bound.design.fonts.body, fontWeight: 400, italic: false, path: item.path }, options.textMeasurement);
   const measure = textWidthMeasurer(style, options.textMeasurement);
@@ -427,9 +444,9 @@ const neutrals = bound.design.roles.neutrals;
     textHeight: fontPx * 1.22,
     labelGap: fontPx * 0.1,
     colorContext,
-    colors: chartSeriesPalette(surface, bound.design.colorScheme, item.value?.colors, colorContext, { soften: true, asWritten }),
+    colors: chartSeriesPalette(surface, bound.design.colorScheme, item.value?.colors, colorContext, { soften: true, asWritten, backdrop: bound.chartBackdrop }),
     // LH-105: the same series at full strength, for emphasis and for the names at the line ends.
-    strongColors: chartSeriesPalette(surface, bound.design.colorScheme, item.value?.colors, colorContext, { asWritten }),
+    strongColors: chartSeriesPalette(surface, bound.design.colorScheme, item.value?.colors, colorContext, { asWritten, backdrop: bound.chartBackdrop }),
     // RR-92: the value axis core composed for a column, bar, line or area chart ({ min, max, majorUnit }); absent for the other types.
     valueAxis: item.chart?.valueAxis,
     secondaryValueAxis:item.chart?.secondaryValueAxis,
@@ -474,7 +491,7 @@ const neutrals = bound.design.roles.neutrals;
   };
   // LH-161: a pie's or doughnut's slices: the series colors, the last slice moved off the first (at most 20 L*) when they would read as one tone,
   // else every slice bordered in the surface color.
-  const slicePlan = chartSlicePlan(surface, c.colors, rows.length, { legible: chartSchemeSeries(item.value?.colors, bound.design.colorScheme, { accents: bound.design.roles.map.accents, roles: bound.design.colors, variables: bound.design.variables }) });
+  const slicePlan = chartSlicePlan(surface, c.colors, rows.length, { legible: chartSchemeSeries(item.value?.colors, bound.design.colorScheme, { accents: bound.design.roles.map.accents, roles: chartRoles(bound.design), variables: bound.design.variables }) });
   c.sliceColors = slicePlan.colors;
   c.sliceBordered = slicePlan.bordered;
   return c;

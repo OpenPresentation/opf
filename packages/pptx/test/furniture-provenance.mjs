@@ -74,15 +74,15 @@ for (const local of [false, true]) {
   matrix++;
 }
 
-const flags = {design: {fontScheme: 'roboto', header: {start: {text: 'Inherited'}}, footer: false}, slides: [
-  {title: 'Disabled', text: 'Body', design: {header: false}},
+const flags = {design: {fontScheme: 'roboto', header: {start: {text: 'Inherited'}}, footer: 'none'}, slides: [
+  {title: 'Disabled', text: 'Body', design: {header: 'none'}},
   {title: 'Empty', text: 'Body', design: {header: {}}},
   {title: 'Inherited', text: 'Body'},
   {title: 'Inactive flags', text: 'Body', design: {header: {start: {}, center: {date: false}}}},
 ]};
 const flagBytes = await exportDeck(flags), flagResult = (await read(flagBytes)).deck;
 assert.deepEqual(flagResult.design.header, flags.design.header);
-assert.equal(flagResult.design.footer, false);
+assert.equal(flagResult.design.footer, 'none');
 for (const index of [0, 1, 3]) assert.deepEqual(flagResult.slides[index].design.header, flags.slides[index].design.header);
 const missingDisabled = (await read(modify(flagBytes, entries => {delete entries[manifestFile];}))).deck;
 assert.equal(missingDisabled.design.header, undefined, 'Missing false marker cannot enable a global inherited header.');

@@ -78,7 +78,7 @@ export function resolveColorRefValue(entry, ctx) {
   }
   if (typeof entry !== "string") return undefined;
   const trimmed = entry.trim();
-  // A named color is a name before it is pptx-internal hex (a name of hex digits alone would otherwise read as a bare hex shorthand).
+  // A named color is a name before it is pptx-internal hex: no current name is all hex digits, and this order keeps a later one safe.
   const literal = isNamedColor(trimmed) ? undefined : literalExportHex(trimmed);
   if (literal) return literal;
   const resolved = resolveCoreColorRef(trimmed, coreOptions(ctx, UNRESOLVED));

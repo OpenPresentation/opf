@@ -5,6 +5,7 @@ import { create } from "fontkit";
 import { FONT_COMPATIBILITY, disabledFeaturesFor } from "./font-compatibility.js";
 import { adjustedFontSize, createScriptFonts, hasSymbolNotation, openTypeLanguage, scriptFontAliases, sizeAdjustFor } from "./script-fonts.js";
 import { fontPolicyFor } from "@openpresentation/opf/font-policy";
+import { hasPolicyWeightFaces, policyWeightFace } from "./weight-faces.js";
 import { ENGINE_DEFAULT_FONT_SCHEME } from "@openpresentation/opf/composition";
 import { BUNDLED_FONT_MANIFEST } from "./font-manifest.js";
 import { SYMBOL_SCRIPT, isSymbolEncodedFamily, symbolEncodingFamily, symbolPreviewFaces } from "./symbol-fonts.js";
@@ -89,10 +90,46 @@ export function pinGlyphCodePoints(font) {
 // DD-29: the families of the engine default font scheme, and the base pack face that previews them visually when they are not held.
 const DEFAULT_SCHEME_FAMILIES = new Set([ENGINE_DEFAULT_FONT_SCHEME.major, ENGINE_DEFAULT_FONT_SCHEME.minor].filter(family => typeof family === "string" && !fontPolicyFor(family)?.replacement).map(family => family.toLowerCase()));
 export const DEFAULT_SCHEME_VISUAL_ALTERNATE = "Roboto";
+
+// The named face where loaded, else its policy stand-in at the declared weight; undefined leaves the family's own resolution.
+function pickWeightFace(findFamily, named, style, policy) {
+  const italic = !!style.italic;
+  const choose = (pool, extra) => {
+    let available = pool.filter(face => face.italic === italic), styleFallback = false;
+    // PowerPoint slants an upright-only face (Arial Black has no italic); the preview does the same where substitution is visual.
+    if (!available.length && italic && policy === "visual") { available = pool.filter(face => !face.italic); styleFallback = available.length > 0; }
+    if (!available.length) return undefined;
+    available.sort((a, b) => Math.abs(a.weight - named.weight) - Math.abs(b.weight - named.weight) || a.weight - b.weight);
+    return {face: available[0], styleFallback, via: "weight-face", weightFace: named.face, ...extra};
+  };
+  const own = choose(findFamily(named.face).filter(face => !face.fallbackOnly), {compatibility: "exact"});
+  if (own) return {...own, ...(own.styleFallback ? {compatibility: "visual"} : {})};
+  const replacement = fontPolicyFor(named.face)?.replacement;
+  if (!replacement?.family || replacement.weight !== named.weight) return undefined;
+  return choose(findFamily(replacement.family).filter(face => !face.fallbackOnly && face.weight === named.weight), {compatibility: "visual", standIn: replacement.family,
+    rule: {requestedFamily: named.face, substitutes: [replacement.family], compatibility: "visual", substituteIndex: 0, ...(replacement.measured ? {measured: replacement.measured} : {}),
+      note: `The font policy's stand-in for '${named.face}' at weight ${named.weight}: about as wide, another design. Load '${named.face}' to draw it exactly.`}});
+}
+
+/** Whether `family` at an author's `weight` draws as `faceFamily`: its named weight face, or that face's stand-in. */
+function weightFaceDraws(family, weight, faceFamily) {
+  const named = policyWeightFace(family, weight), drawn = faceFamily.toLowerCase();
+  return !!named && (named.face.toLowerCase() === drawn || fontPolicyFor(named.face)?.replacement?.family?.toLowerCase() === drawn);
+}
 export function pickFace(faces, family, style, {policy = "none", aliases = new Map(), fallbackFamily} = {}) {
   const findFamily = name => faces.filter(face=>face.family.toLowerCase()===name.toLowerCase() || face.familyGroup.toLowerCase()===name.toLowerCase());
   const weight = style.fontWeight ?? 400;
   let matching = findFamily(family), compatibility = "exact", rule, targetWeight = weight, styleFallback = false, via = "family", encoding;
+  // FR-13: an author's weight that the family has only as a named face (Arial 900 is Arial Black), when no loaded face of the family has
+  // that weight itself, draws that face or its stand-in (POLICY_WEIGHT_FACES). A strict registry (policy none) keeps the family's own.
+  // A style the registry already resolved to the family's replacement (Arial to Arimo) names the family as sourceFontFamily (resolveStyle).
+  const source = style.sourceFontFamily && (style.sourceFontFamily.toLowerCase() === family.toLowerCase() || fontPolicyFor(style.sourceFontFamily)?.replacement?.family?.toLowerCase() === family.toLowerCase()) ? style.sourceFontFamily : family;
+  const named = policy !== "none" && style.requestedWeight !== undefined && style.requestedWeight === weight ? policyWeightFace(source, weight) : undefined;
+  const holds = pool => pool.some(face => !face.fallbackOnly && face.weight === weight && face.italic === !!style.italic);
+  if (named && !holds(matching) && !holds(findFamily(source))) {
+    const picked = pickWeightFace(findFamily, named, style, policy);
+    if (picked) return picked;
+  }
   // FF-45: a symbol-encoded family (Symbol, Wingdings, Wingdings 2, Wingdings 3, Webdings) whose own face is not loaded
   // draws the Unicode equivalent of each code with the first loaded open symbol face (symbol-fonts.js: Noto Sans Symbols 2,
   // Noto Sans Symbols, Noto Sans Math, or the office pack's Noto Sans). The resolved style carries the encoding so the
@@ -255,7 +292,7 @@ export function createFontRegistry(entries, options = {}, {allowEmpty = false, c
     const family = themeKey ? options.themeFonts?.[themeKey] : requested;
     if (!family || family.startsWith("+")) throw new OPFFontError("unresolved-theme-font", `Supply a concrete theme family for '${requested}'.`, {path:style.path});
     validFamily(family);
-    const {face, compatibility, rule, styleFallback, via, encoding} = pickFace(faces, family, style, {policy, aliases, fallbackFamily:options.fallbackFamily});
+    const {face, compatibility, rule, styleFallback, via, encoding, weightFace, standIn} = pickFace(faces, family, style, {policy, aliases, fallbackFamily:options.fallbackFamily});
     // FF-31: `substitute` is true whenever the face is not the chosen family itself (policy
     // replacement, alias, script replacement or fallback). Exporters keep writing sourceFamily.
     const substitute = via!=="family", policyRow = substitute ? fontPolicyFor(family) : undefined;
@@ -263,7 +300,7 @@ export function createFontRegistry(entries, options = {}, {allowEmpty = false, c
     // advances approximate the real font's. It holds only for the face the multiplier was measured on.
     const sizeAdjust = sizeAdjustFor(policyRow, face.family);
     const measured = rule?.measured && rule.substituteIndex===0 ? rule.measured : undefined;
-    const resolution={requestedFamily:requested,sourceFamily:family,resolvedFamily:face.family,requestedWeight:weight,resolvedWeight:face.weight,italic:face.italic,compatibility,substitute,...(styleFallback?{styleFallback:true}:{}),...(face.fontFace?{fontFace:{...face.fontFace}}:{}),...(style.path?{path:style.path}:{}),...(rule?{source:rule.source,note:rule.note,...(rule.decision?{decision:rule.decision}:{})}:{}),...(measured?{measured:{...measured}}:{}),...(policyRow?{licenseClass:policyRow.licenseClass,availability:[...policyRow.availability]}:{}),...(sizeAdjust?{sizeAdjust}:{}),...(encoding?{symbolEncoding:encoding}:{})};
+    const resolution={requestedFamily:requested,sourceFamily:family,resolvedFamily:face.family,requestedWeight:weight,resolvedWeight:face.weight,italic:face.italic,compatibility,substitute,...(styleFallback?{styleFallback:true}:{}),...(face.fontFace?{fontFace:{...face.fontFace}}:{}),...(style.path?{path:style.path}:{}),...(rule?{source:rule.source,note:rule.note,...(rule.decision?{decision:rule.decision}:{})}:{}),...(measured?{measured:{...measured}}:{}),...(policyRow?{licenseClass:policyRow.licenseClass,availability:[...policyRow.availability]}:{}),...(sizeAdjust?{sizeAdjust}:{}),...(encoding?{symbolEncoding:encoding}:{}),...(weightFace?{weightFace}:{}),...(standIn?{standIn}:{})};
     if (face.family.toLowerCase()!==family.toLowerCase() || face.weight!==weight || face.italic!==!!style.italic) substitutions.set(JSON.stringify([requested,weight,!!style.italic,style.path]),resolution);
     return {face,resolution,alternate:via==="replacement"&&rule?.substituteIndex>0};
   };
@@ -274,8 +311,12 @@ export function createFontRegistry(entries, options = {}, {allowEmpty = false, c
     const sourceWeight = fontPolicyFor(resolution.sourceFamily)?.replacement?.weight;
     // FR-13: so does a family drawn with an alternate of its policy row (the declared replacement lacks the weight in this registry):
     // a run at an author's weight resolves the named family again and finds the declared replacement's nearest face.
-    if (resolution.substitute && (sourceWeight && sourceWeight<400 || alternate)) resolved.sourceFontFamily=resolution.sourceFamily;
+    // FR-13: so does a family drawn with its named weight face or that face's stand-in (Arial at 900 drawn as Arial Black or Montserrat).
+    // FR-13: and a substituted family the policy names weight faces of (Arial, drawn as Arimo), so a run at an author's weight inside it
+    // (core builds the run's style from the resolved block style) still finds Arial Black (pickFace reads sourceFontFamily).
+    if (resolution.substitute && (sourceWeight && sourceWeight<400 || alternate || resolution.weightFace || hasPolicyWeightFaces(resolution.sourceFamily))) resolved.sourceFontFamily=resolution.sourceFamily;
     else if (style.sourceFontFamily && fontPolicyFor(style.sourceFontFamily)?.replacement?.family===face.family) resolved.sourceFontFamily=style.sourceFontFamily;
+    else if (style.sourceFontFamily && weightFaceDraws(style.sourceFontFamily, style.requestedWeight, face.family)) resolved.sourceFontFamily=style.sourceFontFamily;
     else delete resolved.sourceFontFamily;
     // Never carry a stale selection from a previously resolved style.
     delete resolved.fontFace;

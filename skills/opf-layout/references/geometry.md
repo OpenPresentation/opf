@@ -44,7 +44,7 @@ Below that level, `composeSlide(slide, { width, height, layout, fontFamilies, te
 
 Core 0.8.0 adds opt-in `explain: true` to these options. `geometry.explanation` reports versioned automatic candidate scores, selected columns, reasons for preserving explicit modes/regions, and paths whose complete internal fit is unmeasured. `textMeasurement: "provided"` means a width provider was supplied, not that shaping or native fidelity was verified. Core 0.7.0 does not include this option. Costs add cell-aspect deviation, font reduction, 1,000 per overflowing text/table/quote leaf, 100 per small cell, and 2 per unused final-row position. Lower is preferred; costs are not quality percentages. Parent scores use geometric seeds for automatic descendants; final child optimization can differ. Explanations do not apply repairs or change content.
 
-`textMeasurement` above is a host input, not an automatic global. In the editor, `editor.composeSlide(index, {fonts})` performs its design resolution. In the renderer, use `resolvePresentation(presentation, {fonts}).slides[index].geometry`.
+`textMeasurement` above is a host input, not an automatic global. In the editor, `editor.composeSlide(index, { fonts })` performs its design resolution. In the renderer, use `resolvePresentation(presentation, { fonts }).slides[index].geometry`.
 
 For explicit page splitting:
 
@@ -137,4 +137,4 @@ When it fits, that size is preserved; dense content can still shrink under the s
 
 ## Title and block rules
 
-`geometry.titleRule` and `geometry.subtitleRule` are `{ path, box, position, color? }`, the rule a slide draws with its title (`design.title.rule`, or `design.opener.title.rule` on an opener) or its subtitle (`design.subtitle.rule`). `geometry.blockRules` lists `{ path, box, position, color? }` for each block or group whose `rule` is `above` or `below`: a hairline as wide as the block's cell, centered in the gap toward its neighbor (half a gap at most); it moves no block. A box's height is the rule's thickness; draw it in `color` or, when absent, the tag's color (title and subtitle) or the scheme's border neutral (block).
+`geometry.titleRule` and `geometry.subtitleRule` are `{ path, box, position, color? }`, the rule a slide draws with its title (`design.title.rule`, or `design.titleSlide.title.rule` on a title slide) or its subtitle (`design.subtitle.rule`). `geometry.blockRules` lists `{ path, box, position, color? }` for each block or group whose `rule` is `above` or `below`: a hairline as wide as the block's cell, centered in the gap toward its neighbor (half a gap at most); it moves no block. A box's height is the rule's thickness; draw it in `color` or, when absent, the tag's color (title and subtitle) or the scheme's border neutral (block).

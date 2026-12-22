@@ -144,7 +144,7 @@
               ]
             },
             "legend": "none",
-            "dataLabels": true,
+            "dataLabels": "all",
             "alt": "Sky brightness straight overhead at Osterly village green, as an index with 2019 at 100: it rises every year and reaches 150 in 2026.",
             "highlight": {
               "categories": [
@@ -366,7 +366,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           },
-          "opener": true
+          "type": "title"
         },
         "agenda-beside": {
           "name": "Agenda beside",
@@ -376,7 +376,9 @@
           ],
           "design": {
             "align": "start",
-            "imageFit": "cover"
+            "image": {
+              "fit": "cover"
+            }
           },
           "direction": "row",
           "regions": [
@@ -454,7 +456,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
           },
-          "opener": true
+          "type": "titleOnly"
         },
         "section-picture": {
           "name": "Section picture",
@@ -494,11 +496,11 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/section-picture.svg"
           },
-          "opener": true
+          "type": "section"
         },
         "numbers": {
           "name": "Numbers",
-          "summary": "Three or four bare numbers in one row under the heading and its rule.",
+          "summary": "Three or four bare numbers in one row, in the middle of the space under the heading and its rule.",
           "tags": [
             "Numbers"
           ],
@@ -522,10 +524,7 @@
               ],
               "role": "supporting",
               "flow": "row",
-              "max": 4,
-              "anchor": {
-                "y": "top"
-              }
+              "max": 4
             }
           ],
           "description": "Show a few numbers plainly: a short accent rule, the heading, and one row of numerals with their labels, with no cards. Use three or four numbers that are read together.",
@@ -644,7 +643,9 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/image.svg"
           },
           "design": {
-            "imageFit": "auto"
+            "image": {
+              "fit": "auto"
+            }
           }
         },
         "chart": {
@@ -690,7 +691,9 @@
           ],
           "design": {
             "surface": "card",
-            "listBullet": "none"
+            "list": {
+              "bullet": "none"
+            }
           },
           "direction": "column",
           "anchor": {
@@ -781,7 +784,9 @@
           ],
           "design": {
             "align": "start",
-            "listStyle": "rows"
+            "list": {
+              "style": "rows"
+            }
           },
           "direction": "row",
           "regions": [
@@ -860,7 +865,9 @@
             "vectorSrc": "https://www.pptx.gallery/layout-previews/image-beside.svg"
           },
           "design": {
-            "imageFit": "contain"
+            "image": {
+              "fit": "contain"
+            }
           }
         },
         "closing": {
@@ -874,7 +881,9 @@
               "rule": "above"
             },
             "align": "start",
-            "imageFit": "contain",
+            "image": {
+              "fit": "contain"
+            },
             "variant": "brand"
           },
           "direction": "column",
@@ -901,7 +910,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
           },
-          "opener": true
+          "type": "title"
         }
       },
       "themes": {

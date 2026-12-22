@@ -28,7 +28,7 @@ test('the object form composes a whole-canvas frame with fit, focus, opacity and
   assert.equal(scrims[0].path, 'slides.0.design.background.overlay');
   assert.deepEqual(picture, { path: 'slides.0.design.background', src: './images/harbour.jpg', alt: 'Container ships at dawn', fit: 'contain', focus: { x: 0.5, y: 0.7 }, box: canvas, opacity: 0.8 });
   // Defaults: cover, centered focus, opacity 1 (not reported).
-  const plain = composeSlide({ title: 'T', design: { background: { type: 'image', src: 'asset:hero', overlay: false } } });
+  const plain = composeSlide({ title: 'T', design: { background: { type: 'image', src: 'asset:hero', overlay: 'none' } } });
   assert.deepEqual(plain.backgroundImage, { path: 'slides.0.design.background', src: 'asset:hero', fit: 'cover', focus: { x: 0.5, y: 0.5 }, box: canvas });
 });
 

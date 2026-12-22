@@ -14,8 +14,12 @@
     },
     "align": "start",
     "surface": "none",
-    "imageFit": "cover",
-    "listBullet": "character"
+    "image": {
+      "fit": "cover"
+    },
+    "list": {
+      "bullet": "character"
+    }
   },
   "slides": [
     {
@@ -68,7 +72,9 @@
     {
       "title": "Image Fill Override",
       "design": {
-        "imageFit": "contain"
+        "image": {
+          "fit": "contain"
+        }
       },
       "blocks": [
         {
@@ -82,7 +88,9 @@
     {
       "title": "No-Bullet Label Lists Override",
       "design": {
-        "listBullet": "none"
+        "list": {
+          "bullet": "none"
+        }
       },
       "items": [
         {

@@ -363,7 +363,14 @@ try {
     });
     await toggle('current date', current => current.design.footer?.end?.date === true, "Today's date");
     await write('fixed date', current => current.design.footer?.end?.date === '2026-10-01', 'Fixed date', '2026-10-01');
-    await write('date format', current => current.design.footer?.end?.dateFormat === 'MMMM d, yyyy', 'Date format', 'MMMM d, yyyy');
+    // 0.38: a pattern formats a date ({ value, format }), so the format step starts from a fixed date and puts it back afterwards.
+    await typeInto(design, 'Fixed date', '2026-10-01');
+    await waitDoc(current => current.design.footer?.end?.date === '2026-10-01', 'a fixed date to format');
+    await settle();
+    await write('date format', current => current.design.footer?.end?.date?.format === 'MMMM d, yyyy' && current.design.footer.end.date.value === '2026-10-01', 'Date format', 'MMMM d, yyyy');
+    await button('Undo').click();
+    await waitDoc(current => current.design.footer === undefined, 'the fixed date undone');
+    await settle();
     mark('every header and footer part (text with the six inserted values, logo, image, date and format) in its zone');
     // A new line is Shift+Enter; Enter commits.
     await zone('center');
@@ -413,7 +420,7 @@ try {
     await field(design, 'Zone').selectOption('end');
     await step('slide scope: a date part keeps the deck zones', () => design.getByLabel("Today's date").check(), current => current.slides[1].design?.footer?.start?.text === 'Acme' && current.slides[1].design.footer.end?.date === true && current.design.footer.end === undefined);
     await field(design, 'Edit').selectOption('header');
-    await step('slide scope: hide the header on this slide', () => design.getByLabel('Hide it').check(), current => current.slides[1].design?.header === false);
+    await step('slide scope: hide the header on this slide', () => design.getByLabel('Hide it').check(), current => current.slides[1].design?.header === 'none');
     await field(design, 'Applies to').selectOption('deck');
     await slide(0);
     await button('Undo').click();

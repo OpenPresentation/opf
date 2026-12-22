@@ -1,0 +1,13 @@
+{
+  "deck": "kinds/closing.opf.json",
+  "entries": {
+    "kinds/closing.opf.json#0": {
+      "sha256": "37020962cbb4dbac80eda88c5485e40bed9926a4a60601514be2fb6f468d3e3a",
+      "bytes": 6938
+    },
+    "kinds/closing.opf.json#1": {
+      "sha256": "d92e5c1b00806f0dfb02c6db0ba01e460a3bb87908fe0b587824559a0605aad4",
+      "bytes": 9039
+    }
+  }
+}

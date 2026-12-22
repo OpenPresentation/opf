@@ -67,22 +67,17 @@ export function shadeColor(hex, mode) {
 // A gradient (core ComposedGradient) in the frame `box` drawn as an SVG paint: linear along its angle across the box, radial (and a shape
 // gradient PowerPoint draws as its circle gradient) as a circle. Rectangle and outline-following shape gradients are fans (fanElements).
 function gradientDef(gradient, id, box, helpers, mode, alpha = 1) {
-  const stop = (offset, t) => {
-    const color = sampleStops(gradient.stops, t, helpers);
-    return helpers.tag("stop", { offset: precise(offset), "stop-color": shadeColor(color.color, mode), "stop-opacity": color.alpha * alpha < 1 ? precise(color.alpha * alpha) : undefined });
-  };
   const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
   if (gradient.type === "linear") {
     // The preview samples the gradient as PowerPoint mixes it (sampleStops) so SVG's straight sRGB mixing between samples stays within
     // a level or two of it.
-    const offsets = [...new Set([...gradient.stops.map(entry => entry.position), ...Array.from({ length: GRADIENT_SAMPLES + 1 }, (_, index) => index / GRADIENT_SAMPLES)])].sort((a, b) => a - b);
     const angle = gradient.angle * Math.PI / 180, cos = Math.cos(angle), sin = Math.sin(angle);
     const half = (Math.abs(box.width * cos) + Math.abs(box.height * sin)) / 2;
-    return helpers.tag("linearGradient", { id, gradientUnits: "userSpaceOnUse", x1: number(cx - half * cos), y1: number(cy - half * sin), x2: number(cx + half * cos), y2: number(cy + half * sin) }, offsets.map(offset => stop(offset, offset)).join(""));
+    return helpers.tag("linearGradient", { id, gradientUnits: "userSpaceOnUse", x1: number(cx - half * cos), y1: number(cy - half * sin), x2: number(cx + half * cos), y2: number(cy + half * sin) }, sampledStops(gradient, helpers, mode, alpha));
   }
   // PowerPoint's circle gradient (a:path circle) is a true circle from the frame's center through its corners (radius half the diagonal,
   // whatever the frame's proportions), eased and mixed as a linear one (measured on PowerPoint 365's export).
-  const samples = Array.from({ length: GRADIENT_SAMPLES + 1 }, (_, index) => index / GRADIENT_SAMPLES).map(offset => stop(offset, offset)).join("");
+  const samples = sampledStops(gradient, helpers, mode, alpha, false);
   return helpers.tag("radialGradient", { id, gradientUnits: "userSpaceOnUse", cx: number(cx), cy: number(cy), r: number(Math.hypot(box.width, box.height) / 2) }, samples);
 }
 const GRADIENT_SAMPLES = 24;
@@ -140,11 +135,19 @@ function fanElements(gradient, outline, id, box, helpers, mode, alpha) {
 }
 
 // The stops of a gradient sampled as PowerPoint mixes them (sampleStops), from offset 0 to 1.
-function sampledStops(gradient, helpers, mode, alpha) {
-  const offsets = [...new Set([...gradient.stops.map(entry => entry.position), ...Array.from({ length: GRADIENT_SAMPLES + 1 }, (_, index) => index / GRADIENT_SAMPLES)])].sort((a, b) => a - b);
-  return offsets.map(offset => {
-    const color = sampleStops(gradient.stops, offset, helpers);
-    return helpers.tag("stop", { offset: precise(offset), "stop-color": shadeColor(color.color, mode), "stop-opacity": color.alpha * alpha < 1 ? precise(color.alpha * alpha) : undefined });
+function sampledStops(gradient, helpers, mode, alpha, exactOffsets = true) {
+  const stopsAt = new Map();
+  for (const { position, color } of gradient.stops) {
+    if (!stopsAt.has(position)) stopsAt.set(position, []);
+    stopsAt.get(position).push(color);
+  }
+  const offsets = new Set(Array.from({ length: GRADIENT_SAMPLES + 1 }, (_, index) => index / GRADIENT_SAMPLES));
+  // Coincident authored stops are a hard edge even between regular samples.
+  for (const [position, colors] of stopsAt) if (exactOffsets || colors.length > 1) offsets.add(position);
+  return [...offsets].sort((a, b) => a - b).map(offset => {
+    const authored = stopsAt.get(offset);
+    const colors = authored?.length > 1 ? authored.map(color => paintOf(color, helpers, "#000000")) : [sampleStops(gradient.stops, offset, helpers)];
+    return colors.map(color => helpers.tag("stop", { offset: precise(offset), "stop-color": shadeColor(color.color, mode), "stop-opacity": color.alpha * alpha < 1 ? precise(color.alpha * alpha) : undefined })).join("");
   }).join("");
 }
 

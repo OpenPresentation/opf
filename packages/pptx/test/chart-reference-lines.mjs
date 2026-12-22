@@ -51,7 +51,7 @@ const editHelpers = (xml, fn) => xml.replace(/<c:ser>[\s\S]*?<\/c:ser>/g, (s) =>
 const nref = (r) => ({
   value: r.value,
   axis: r.axis ?? 'value',
-  ...(r.label ? { label: r.label, labelPosition: r.labelPosition ?? 'end' } : {}),
+  ...(r.label ? { label: r.label } : {}),
   stroke: {
     color: (r.stroke?.color ?? '#BC1234').toUpperCase(),
     width: r.stroke?.width ?? 4 / 3,
@@ -94,7 +94,7 @@ test('solid main line, independent dot/solid/dash refs; optional labels, duplica
   const refs = [
       ref,
       { value: 15, stroke: { color: '#012345', width: 3, dash: 'dot' } },
-      { value: 25, label: 'Other', labelPosition: 'start', stroke: { color: '#654321', width: 1, dash: 'solid' } },
+      { value: 25, label: { text: 'Other', position: 'start' }, stroke: { color: '#654321', width: 1, dash: 'solid' } },
     ],
     e = await exported(doc('line', refs, { legend: 'bottom' })),
     out = await imported(e.bytes),
@@ -184,7 +184,7 @@ test('native constant edits restore CURRENT value/label/style/endpoint; primary 
     out = await imported(bytes);
   assert.deepEqual(out.chart.data, { dataset: 'metrics' });
   assert.deepEqual(out.chart.referenceLines, [
-    { value: 22, axis: 'value', label: 'Revised', labelPosition: 'start', stroke: { color: '#123456', width: 3, dash: 'dot' } },
+    { value: 22, axis: 'value', label: { text: 'Revised', position: 'start' }, stroke: { color: '#123456', width: 3, dash: 'dot' } },
   ]);
   assert.ok(!out.diagnostics.some((d) => d.code === 'chart-data-provenance-changed'));
 });
@@ -393,15 +393,15 @@ test('ColorRef alpha, transform, theme/variable resolution and zero-width are re
 test('RTL start/end native endpoints and singleton overlay labels follow logical category order', async () => {
   for (const type of ['line', 'column', 'bar']) {
     const d = doc(type, [
-      { ...ref, labelPosition: 'start' },
-      { ...ref, value: 15, labelPosition: 'end' },
+      { ...ref, label: { text: ref.label, position: 'start' } },
+      { ...ref, value: 15, label: { text: ref.label, position: 'end' } },
     ]);
     d.language = 'ar';
     if (type === 'column') d.slides[0].chart.data.rows = [['Only', 20]];
     const e = await exported(d),
       out = await imported(e.bytes);
     assert.deepEqual(
-      out.chart.referenceLines.map((r) => r.labelPosition),
+      out.chart.referenceLines.map((r) => r.label.position ?? 'end'),
       ['start', 'end'],
     );
     assert.deepEqual(
@@ -543,7 +543,8 @@ test('native labels carry explicit legible paint/body font on light and dark bac
       run = parser.parse(h)['c:ser']['c:dLbls']['c:dLbl']['c:tx']['c:rich']['a:p']['a:r']['a:rPr'];
     assert.ok(run['a:solidFill']);
     assert.ok(run['a:latin']?.typeface);
-    assert.equal(run['a:latin'].typeface, run['a:ea'].typeface);
+    // The East Asian slot repeats the latin face, or names its theme slot where the latin face is the theme's (+mn-lt, +mn-ea).
+    assert.equal(run['a:ea'].typeface, run['a:latin'].typeface.replace(/^(\+m[jn]-)lt$/, '$1ea'));
     if (background === '#101820') assert.notEqual(run['a:solidFill']?.['a:srgbClr']?.val, '000000');
   }
 });

@@ -77,7 +77,7 @@ export const diagramEnginePlugin = () => ({
     build.onResolve({ filter: /^#diagram-engine$/ }, () => ({ path: path.join(packageRoot, 'src', 'diagram-engine-lazy.ts') }));
     build.onResolve({ filter: /^\.\/chunks\// }, (args) => args.kind === 'dynamic-import' && /[\\/]pele[\\/]/.test(args.importer) ? { path: args.path, external: true } : undefined);
     // SH-13: OPF's PlantUML reader is a chunk of its own too, loaded the first time a deck draws a PlantUML diagram, and so are OPF's own
-    // diagram families (chord, pack, arc, tilemap), loaded the first time a deck draws one.
+    // diagram families (chord, circlepack, arc, tilemap), loaded the first time a deck draws one.
     build.onResolve({ filter: /^\.\/diagram-(plantuml|families)\.js$/ }, (args) => args.kind === 'dynamic-import' && /diagram-engine-lazy\.ts$/.test(args.importer) ? { path: args.path, external: true } : undefined);
   },
 });

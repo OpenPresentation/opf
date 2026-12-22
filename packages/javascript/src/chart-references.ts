@@ -38,7 +38,9 @@ export function chartReferences(chart: unknown): ChartReference[] {
   return chart.referenceLines.flatMap((entry):ChartReference[]=>{
     if(!record(entry)||typeof entry.value!=='number'||!Number.isFinite(entry.value))return [];
     const stroke=entry.stroke==='none'?{width:0}:record(entry.stroke)?entry.stroke:{};
-    return [{value:entry.value,axis:entry.axis==='secondary'?'secondary':'value',...(typeof entry.label==='string'&&entry.label.trim()?{label:entry.label}:{}),labelPosition:entry.labelPosition==='start'?'start':'end',stroke:{...(stroke.color!==undefined?{color:stroke.color}:{}),width:typeof stroke.width==='number'&&Number.isFinite(stroke.width)?stroke.width:4/3,dash:typeof stroke.dash==='string'&&CHART_REFERENCE_DASHES.has(stroke.dash)?stroke.dash as ChartReferenceDash:'dash'},...(entry.stroke!==undefined?{authoredStroke:entry.stroke}:{})}];
+    // OPF 0.38: label is the text, or { text, position } (0.37: labelPosition beside it).
+    const label:Record<string,unknown>=record(entry.label)?entry.label:{text:entry.label};
+    return [{value:entry.value,axis:entry.axis==='secondary'?'secondary':'value',...(typeof label.text==='string'&&label.text.trim()?{label:label.text}:{}),labelPosition:label.position==='start'?'start':'end',stroke:{...(stroke.color!==undefined?{color:stroke.color}:{}),width:typeof stroke.width==='number'&&Number.isFinite(stroke.width)?stroke.width:4/3,dash:typeof stroke.dash==='string'&&CHART_REFERENCE_DASHES.has(stroke.dash)?stroke.dash as ChartReferenceDash:'dash'},...(entry.stroke!==undefined?{authoredStroke:entry.stroke}:{})}];
   });
 }
 /** The authored position (`referenceLines.<n>`) of each reference chartReferences keeps, in its order: an entry without a finite value is skipped. */

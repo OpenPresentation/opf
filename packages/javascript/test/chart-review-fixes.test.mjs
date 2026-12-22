@@ -24,7 +24,7 @@ test('dataLabels.marks: all by default, highlighted labels only the highlighted 
   const target = chartOptionTarget('bubble');
   const plain = resolveChartOptions({ type: 'bubble', data, dataLabels: { content: ['category'] } }, target);
   assert.equal(plain.dataLabels.marks, undefined, "'all' is the default");
-  assert.equal(resolveChartOptions({ type: 'bubble', data, dataLabels: true }, target).dataLabels.marks, undefined, 'true labels every mark');
+  assert.equal(resolveChartOptions({ type: 'bubble', data, dataLabels: 'all' }, target).dataLabels.marks, undefined, 'true labels every mark');
   const marked = resolveChartOptions({ type: 'bubble', data, highlight: { categories: ['Desks'] }, dataLabels: { content: ['category'], position: 'right', marks: 'highlighted' } }, target);
   assert.deepEqual(marked.dataLabels.marks, { tier: 'highlighted', series: [], categories: [] });
   assert.equal(marked.dataLabels.position, 'right', 'the labels keep their own position');
@@ -41,7 +41,7 @@ test('dataLabels.marks: all by default, highlighted labels only the highlighted 
   const waterfall = resolveChartOptions({ type: 'waterfall', data, dataLabels: { marks: { categories: ['Desks'] } } }, chartOptionTarget('waterfall'));
   assert.equal(waterfall.dataLabels.marks, undefined, 'not on the Office 2016 kinds');
   assert.ok(codes(waterfall.diagnostics, 'chart-option-adapted').some((entry) => entry.option === 'dataLabels.marks'));
-  assert.equal(resolveChartOptions({ type: 'bubble', data, highlight: { categories: ['Desks'] }, dataLabels: false }, target).dataLabels, undefined, 'false labels nothing');
+  assert.equal(resolveChartOptions({ type: 'bubble', data, highlight: { categories: ['Desks'] }, dataLabels: 'none' }, target).dataLabels, undefined, 'false labels nothing');
   assert.equal(schemaValid({ type: 'bubble', data, highlight: { categories: ['Desks'], labels: true } }), false, 'highlight.labels is gone');
   assert.equal(schemaValid({ type: 'bubble', data, dataLabels: { marks: 'some' } }), false);
 });
@@ -107,7 +107,7 @@ test('dataLabels.marks by tier and by name: related includes the highlighted mar
   const data = { columns: ['Line', 'Profit', 'Sales'], rows: [['Tables', -18, 40], ['Bookcases', -4, 30], ['Supplies', -1, 20], ['Chairs', 27, 90]] };
   const shape = { columns: data.columns, rows: data.rows };
   const resolved = (dataLabels, highlight = { categories: ['Tables'], related: ['Bookcases'] }) => resolveChartOptions({ type: 'bar', data, highlight, dataLabels }, chartOptionTarget('bar'));
-  assert.equal(chartLabelMarks(resolved(true), shape), undefined, 'all: no mask');
+  assert.equal(chartLabelMarks(resolved('all'), shape), undefined, 'all: no mask');
   assert.equal(chartLabelMarks(resolved({ marks: 'all' }), shape), undefined);
   assert.deepEqual(chartLabelMarks(resolved({ marks: 'highlighted' }), shape), [[true, false, false, false], [true, false, false, false]]);
   assert.deepEqual(chartLabelMarks(resolved({ marks: 'related' }), shape), [[true, true, false, false], [true, true, false, false]]);

@@ -25,7 +25,7 @@ const GOLDEN = {
   "cite-unsupported-location": ["`cite` and `footnote` are drawn only in titles, text, bullets, list items and quotes, not in table cells.", "move the cited run into a text block, or remove the citation here."],
   "caption-unsupported-payload": ["A `caption` belongs to one image, chart, table, video, embed or diagram; this block is text.", "put the `caption` on the image, chart, table, video, embed or diagram it describes, or remove it."],
   "image-option-unsupported-payload": ["`fit` only applies to pictures; this block is a chart.", "remove `fit`, or move it onto an image."],
-  "text-option-unsupported-payload": ["`lineSpacing` only applies to text; this block is a list.", "remove `lineSpacing`, or move it onto a block with `text`."],
+  "text-option-unsupported-payload": ["`lineHeight` only applies to text; this block is a list.", "remove `lineHeight`, or move it onto a block with `text`."],
   "align-unsupported-payload": ["`align` only applies to a text, quote, metric, shape or group block; this block is a list.", "remove `align`: a list keeps its bullets at the start edge. To center a few short lines, write them as one-line text blocks in a group with `align`."],
   "shape-option-unsupported-payload": ["`fill` only applies to shapes; this block is text.", "remove `fill`, or make the block a shape with `shape` (a preset such as roundRect) or `path`."],
   "shape-path-units": ["The `path` spans 100 by 100 units, but a path without a `viewBox` is drawn in a 0 to 1 box, so the outline is far outside its frame.","add a `viewBox` for the grid the path is written on (for example `{ \"d\": ..., \"viewBox\": \"0 0 100 100\" }`), or write its coordinates from 0 to 1."],
@@ -71,7 +71,8 @@ const GOLDEN = {
   "duplicate-slide-title": ["Slides 1 and 3 share the title `results`.", "give one of them a title that tells it apart, so people can find each slide by title."],
   "link-text": ["The link text `click here` doesn't say where it goes.", "say what is at https://example.com/report, for example the page or file name."],
   "chart-color-contrast-kept": ["Chart color 2 (`#7B241C`) has 1.7:1 contrast against the slide background (`#011842`); it is drawn as written, under the 3:1 a chart mark needs.", "pick a color with at least 3:1 contrast against `#011842`, or set `colorContrast` to `adjust`."],
-  "chart-color-contrast-adjust": ["Chart color 2 (`#7B241C`) has 1.2:1 contrast against the background under the chart (`#1A3869`); it is drawn lighter or darker against `#29343C`, but the background varies, so it may stay under 3:1 in places.", "pick a color with at least 3:1 contrast against every part of the background under the chart, or remove `colors` to use the palette."],
+  "chart-color-contrast-adjust": ["Chart color 2 (`#7B241C`) is drawn as `#7B241C` (`colorContrast`: `adjust`) and has 1.3:1 contrast against the background under the chart (`#445471`); no one shade reaches 3:1 on every part of it and keeps the series apart, so it is drawn as written.", "pick a color with at least 3:1 contrast against every part of the background under the chart, or remove `colors` to use the palette."],
+  "chart-color-contrast-picture": ["The chart's colors can't be checked for contrast: it sits on a picture, so `colorContrast`: `adjust` draws them as written.", "give the picture a whole-frame overlay, or put the chart on a solid or gradient surface, and check the chart on the picture yourself until then."],
   "chart-color-contrast-highlight": ["The highlight color (`#7B241C`) has 1.7:1 contrast against the slide background (`#011842`); it is drawn as written, under the 3:1 a chart mark needs.", "pick a color with at least 3:1 contrast against `#011842`, or set `colorContrast` to `adjust`."],
   "chart-text-alternative": ["The chart on slide 1 has no text alternative.", "write the message it carries in `alt`, or add text beside it that states what it shows."],
   "missing-language": ["The deck doesn't declare its language.", "add `\"language\": \"en-US\"` (or the language the text is written in) to the deck."],
@@ -103,7 +104,7 @@ const GOLDEN = {
   "variable-overflow-length": ["Variable `headline` has 63 characters, over its `maxLength` of 24.", "shorten the value to 24 characters or fewer, or raise `maxLength`."],
   "variable-overflow-items": ["Variable `agenda` has 4 items, over its `maxItems` of 3.", "give it 3 items or fewer, or raise `maxItems`."],
   "variable-overflow-lines": ["Variable `headline` takes 3 lines on slide 2, over its `maxLines` of 1.", "shorten the value, draw it in a wider place, or raise `maxLines` if the slide has the room."],
-  "opener-style-ignored": ["The title on slide 1 takes `design.title`: `design.opener` styles only an opener (a slide whose layout record says `opener: true`, such as a cover, section, statement or closing).", "move its keys into `design.title` and `design.subtitle` to style this slide, or remove it."],
+  "title-slide-style-ignored": ["The title on slide 1 takes `design.title`: `design.titleSlide` styles only a title slide (a slide whose layout record says `\"type\": \"title\"` or `\"type\": \"section\"`, such as a cover, a section or a closing).", "move its keys into `design.title` and `design.subtitle` to style this slide, or remove it."],
   "design-precedence-deck": ["Layout `two-column` sets its own `design.surface`, so the deck's does not reach slide 1.", "write it on the slide to change it there, or leave it to take the layout's value; for a deck written for OPF 0.37, run `opf fix --written-for 0.37`."],
   "centered-body": ["A centered list on slide 1 runs 6 lines (275 characters); each line starts at a different place, which is harder to read.", "set `align: \"start\"` in the slide's design, or cut it to a line or two."],
   "tight-spacing-gap": ["Two blocks on slide 1 are 0.08 in apart, closer than 0.25 in, so they read as one crowded block.", "raise `composition.gap`, use fewer blocks or nested groups, or split the slide."],
@@ -123,11 +124,11 @@ const firstOf = (name) => {
 	return { finding: hand.finding, document: hand.document };
 };
 
-test('every case of the corpus triggers its rule, and every one of the 149 rules has a case', () => {
+test('every case of the corpus triggers its rule, and every one of the 151 rules has a case', () => {
 	for (const testCase of CASES) assert.ok(casesFindings(testCase).length > 0, `${testCase.name} does not trigger ${testCase.rule}`);
 	const covered = new Set(describeAll().map((entry) => entry.rule));
 	assert.deepEqual(RULE_IDS.filter((id) => !covered.has(id)), []);
-	assert.equal(RULE_IDS.length, 149);
+	assert.equal(RULE_IDS.length, 151);
 });
 
 test('the text tables have an entry for every rule of the registry and none for a rule that does not exist', () => {

@@ -1,6 +1,7 @@
 import { type ColorMap, type ColorVariant, type SchemeNeutrals, applyColorTransform, colorTransform, deckBackgroundIsChosen, deckBackgroundIsFixed, defaultSlideBackground, layoutColorVariant, normalizeColorVariant, normalizeHexColor, resolveColorRef, resolveColorRoles } from './color.js';
 import { imageBackground, type FontFamilies } from './composition.js';
-import type { SlideContext } from './slide-context.js';
+import type { UnresolvedReferenceDiagnostic } from './catalog-refs.js';
+import type { SlideContext, SlideContextDiagnostic } from './slide-context.js';
 
 /**
  * Design resolution and color math for the accessibility and layout rules of `validate`.
@@ -381,7 +382,7 @@ export function resolveDesign(document: Rec, index: number, context: SlideContex
 	const { options, diagnostics, resolved } = context;
 	const { theme, colorScheme, fontScheme, fontSchemePath } = resolved;
 	const fontPath = `/${fontSchemePath.split('.').join('/')}`;
-	const fontDiagnostic = diagnostics.find((diagnostic) => diagnostic.kind === 'fontSchemes');
+	const fontDiagnostic = diagnostics.find((diagnostic: SlideContextDiagnostic): diagnostic is UnresolvedReferenceDiagnostic => diagnostic.code === 'unresolved-reference' && diagnostic.kind === 'fontSchemes');
 	const dimensions = { width: options.width as number, height: options.height as number };
 	const variables = rec(document.variables);
 	// The preview derives the dark/light decision from one color, before any opacity: see decisionColor.

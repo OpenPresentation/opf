@@ -32,7 +32,7 @@ for (const source of [base64(rect), `data:image/svg+xml;utf8,${encodeURIComponen
 // A contained picture's frame follows its proportions (WI-3), so the two pictures share the SVG's 2:1.
 const raster2to1 = `data:image/png;base64,${(await sharp({create: {width: 120, height: 60, channels: 3, background: {r: 0, g: 204, b: 0}}}).png().toBuffer()).toString('base64')}`;
 for (const fill of ['contain', 'cover', 'stretch']) {
-  const make = source => ({design: {imageFit: fill}, slides: [{title: 'T', layout: 'image-1x', image: {src: source, alt: 'x'}}]});
+  const make = source => ({design: {image: { fit: fill }}, slides: [{title: 'T', layout: 'image-1x', image: {src: source, alt: 'x'}}]});
   const [vector] = images(toSvg(make(base64(rect)), 1, {trace: true})), [bitmap] = images(toSvg(make(raster2to1), 1, {trace: true}));
   for (const name of ['x', 'y', 'width', 'height', 'preserveAspectRatio']) assert.equal(attr(vector, name), attr(bitmap, name), `${fill} ${name}`);
   checked++;
@@ -41,7 +41,7 @@ for (const fill of ['contain', 'cover', 'stretch']) {
 // Every place an image appears.
 {
   const deck = {organization: {id: 'acme', name: 'Acme', logo: base64(rect)}, design: {watermark: {src: base64(rect), opacity: .1}, header: {end: {image: {src: base64(rect), alt: 'Header'}}},
-    listBullet: 'image', background: {type: 'image', src: base64(rect)}}, slides: [{title: 'Cover', layout: 'title'}, {title: 'Items', blocks: [{type: 'image', image: base64(rect), placement: {edge: 'end'}}, {items: ['One', 'Two']}]}]};
+    list: { bullet: 'image' }, background: {type: 'image', src: base64(rect)}}, slides: [{title: 'Cover', layout: 'title'}, {title: 'Items', blocks: [{type: 'image', image: base64(rect), placement: {edge: 'end'}}, {items: ['One', 'Two']}]}]};
   const diagnostics = [];
   const slides = toSvg(deck, {trace: true, strictAssets: true, onDiagnostic: item => diagnostics.push(item)});
   assert.deepEqual(diagnostics.filter(item => item.code === 'unresolved-asset'), []);

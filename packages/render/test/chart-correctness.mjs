@@ -44,7 +44,7 @@ for (const type of ['bar', 'stacked-bar', '100pct-stacked-bar']) {
 //    connector from the step before it. LH-107: the start it runs from is a total too, both in the strong color, the increase in the
 //    accent and the decrease in the context gray. (Without labels the value axis stays, so its end can be read.)
 {
-  const svg = render({ type: 'waterfall', dataLabels: false, data: { columns: ['Step', 'Value'], rows: [['Start', 100], ['Expansion', 24], ['Churn', -8], ['End', 116]] } });
+  const svg = render({ type: 'waterfall', dataLabels: 'none', data: { columns: ['Step', 'Value'], rows: [['Start', 100], ['Expansion', 24], ['Churn', -8], ['End', 116]] } });
   const bar = (row) => rects(svg).find((r) => r['data-opf-path'] === `slides.0.chart.data.rows.${row}.1`);
   const [start, expansion, churn, end] = [0, 1, 2, 3].map(bar);
   const bottom = (r) => Number(r.y) + Number(r.height);
@@ -77,8 +77,8 @@ const shapes = {
 };
 for (const [type, peak] of Object.entries(peaks)) {
   for (const [shape, slide] of Object.entries(shapes)) {
-    // LH-03: `dataLabels: false` keeps the value axis of the small column, bar and line charts, whose end this measures.
-    const svg = toSvg({ slides: [slide({ type, data: quarters, dataLabels: false })] }, 1, { trace: true });
+    // LH-03: `dataLabels: 'none'` keeps the value axis of the small column, bar and line charts, whose end this measures.
+    const svg = toSvg({ slides: [slide({ type, data: quarters, dataLabels: 'none' })] }, 1, { trace: true });
     const { ticks: drawn, end } = axisEnd(svg, shape === 'dashboard' ? 'slides.0.blocks.0.chart' : 'slides.0.chart', type === 'bar');
     assert.ok(end >= peak - 0.5 && end <= peak * 1.25 + 0.5, `${type} (${shape}): the axis ends at ${end.toFixed(2)} for data peaking at ${peak} (ticks ${drawn.join(', ')})`);
     checks++;

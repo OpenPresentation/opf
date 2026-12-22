@@ -333,9 +333,9 @@
           "verticalAlign": "bottom",
           "padding": {
             "top": 4,
-            "right": 24,
+            "end": 24,
             "bottom": 12,
-            "left": 24
+            "start": 24
           }
         },
         {

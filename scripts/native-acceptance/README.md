@@ -13,7 +13,7 @@ it exports the decks, has the application open, draw and resave each file, and s
 ```sh
 pnpm native <target> [--tier smoke|release|full|candidate] [--decks a,b] [--variants default,native-body] [--baseline <opf version>|none]
                      [--out <dir>] [--from-run <dir>] [--inputs <dir>] [--previews <dir>] [--warnings-dir <dir>]
-                     [--look deck#slide,...] [--no-sheets] [--write-summary] [--release <x.y.z>] [--force-summary] [--json]
+                     [--look deck#slide,...] [--review <file>] [--no-sheets] [--write-summary] [--release <x.y.z>] [--force-summary] [--json]
 ```
 
 **Targets.**
@@ -27,8 +27,9 @@ pnpm native <target> [--tier smoke|release|full|candidate] [--decks a,b] [--vari
 
 **Tiers** come from `qualification/manifest.json` (`qualification/README.md`, "Tiers"). `smoke`, the default, runs about
 ten decks and adds the decks that unreleased changelog fragments name in `native:` (`changes/README.md`). `release` runs
-every deck and variant. `full` adds sources the runner cannot build yet (example decks, gallery layouts, language decks):
-they are listed as "not run" and the run exits with 2. `--decks` replaces the tier's decks (the tier still says which
+every release deck and variant, plus examples named in fragments. An example that already belongs to the corpus keeps
+its manifest ID. `full` still reports the sweep of all examples as missing and exits with 2.
+`--decks` replaces the tier's decks (the tier still says which
 variants, unless `--variants` does), and a run narrowed by `--decks` is not stopped by a source it does not run. In every
 tier the slides the fragments name, and `--look deck#slide`, are new whatever their score: someone looks at each one.
 `candidate` (NT-13, `core/select/README.md`) builds the `release` tier and opens only the smoke tier, the files the fragments
@@ -59,9 +60,13 @@ and `--look` name, and the files with a slide whose export hash changed since th
    import-warning lines; with a baseline that has export hashes, the slides whose export changed since it. Then every new item with its reason and its sheet, then what was not run. `--json` prints the
    same as one JSON object on standard output (the step lines go to standard error).
 
+**Review.** On replay, use `--from-run <out>/run --release <version> --json` to list the findings and review keys.
+After reviewing the evidence, repeat with `--review <file>` to apply decisions to this run only. See
+[Record a review for one run](../../docs/native-testing.md#record-a-review-for-one-run) for the file format.
+
 **Exit codes.** 0: nothing new. 1: something new: look at each item, then add or extend a record in `known/<target>.json`
-or fix OPF (`core/classify/README.md`, "When a slide is new"). 2: refused, something not run (a tier source, a deck a
-fragment names that is not in the manifest, a failed export, a verb that did not finish on a file that opened), or the run
+or fix OPF (`core/classify/README.md`, "When a slide is new"). 2: refused, something not run (a tier source, a named
+deck or slide that could not be resolved, a failed export, a verb that did not finish on a file that opened), or the run
 could not finish.
 
 **Where output goes.** `--out <dir>` must be a new or empty folder outside the repository; the command refuses one inside
@@ -69,8 +74,8 @@ it. Without `--out` the run goes to `~/opf-work/native/<target>-<date>-<time>` (
 work folder), else to `<system temp>/opf-native/<target>-<date>-<time>`. `<out>/build` holds the exported files and the
 previews, `<out>/run` the run directory with `classify.json` and the sheets. All of it is evidence and stays out of `main`.
 Nothing is written inside the repository unless `--write-summary` is given: it writes `runs/<version>/<target>.json`
-(`core/classify/summary.mjs`) for a run that finished (exit 0 or 1), prints the path, and notes how many new items the
-summary keeps as new. Commit that one file, and only after review.
+(`core/classify/summary.mjs`) after a clean release run (exit 0). Without `--release`, a finished run can also write a
+summary with new items (exit 1). Commit that one file only after review.
 
 **Summaries of a release candidate.** A candidate is built from a workspace that still carries the previous release's
 version, so without more the summary would be named after that release and replace the baseline the run was classified

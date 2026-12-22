@@ -71,7 +71,7 @@ function referenceSvg(svg, orientation, imageFit, png, {focusY = PORTRAIT_FOCUS_
   if (attribute('preserveAspectRatio') !== aspect) throw new Error('Incorrect fit/crop mode');
   return svg.replace(tag, `<svg x="${attribute('x')}" y="${attribute('y')}" width="${attribute('width')}" height="${attribute('height')}" viewBox="0 0 ${shown.join(' ')}" preserveAspectRatio="${aspect}" overflow="hidden">${oriented(orientation, png)}</svg>`);
 }
-const deck = (jpeg, imageFit) => ({design: {imageFit}, slides: [{blocks: [{type: 'image', image: jpeg, aspectRatio: 1}]}]});
+const deck = (jpeg, imageFit) => ({design: {image: {fit: imageFit}}, slides: [{blocks: [{type: 'image', image: jpeg, aspectRatio: 1}]}]});
 try {
   const originalPng = await toUri('expected-1.png', 'image/png');
   for (let orientation = 1; orientation <= 8; orientation++) {

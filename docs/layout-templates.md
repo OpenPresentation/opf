@@ -78,7 +78,7 @@ picture two thirds as wide, bled to the slide's edges. A heading region may sit 
 | --- | --- |
 | `direction` | `row` (side by side, left to right in reading order) or `column` (stacked, top to bottom). Default `column`. |
 | `regions` | 1 to 12 entries in reading order, each a region or a split. |
-| `anchor` | Where the content of every body region under the record (or split) that does not set its own sits: `{ "x": start | center | end | stretch, "y": top | middle | bottom | stretch }` (OPF 0.38; `opf fix` rewrites the former string `"middle"` as `{ "y": "middle" }`). `y` places the content up and down (`stretch` reads as `top`); `x` places a picture shown whole, a video and an embed side to side. Each direction is inherited on its own, by body regions only, never by `title` or `subtitle`. Exception: on a column record whose entries are all `auto`, it places the whole stack (see Choosing an anchor). |
+| `anchor` | Where the content of every body region under the record (or split) that does not set its own sits: `{ "x": start | center | end | stretch, "y": top | middle | bottom | stretch }` (OPF 0.38; `opf fix` rewrites the former string `"middle"` as `{ "y": "middle" }`). `y` places the content up and down (`stretch` fills the region: a lone body takes its whole height, a stack shares it); `x` places a picture shown whole, a video and an embed side to side. Each direction is inherited on its own, by body regions only, never by `title` or `subtitle`. Exception: on a column record whose entries are all `auto`, it places the whole stack (see Choosing an anchor). |
 | `overflowRegion` | Where content no region accepts goes. Omitted: the first `primary` region that is not a single-block region (`max: 1`). |
 | `design` | The layout's design defaults (below). |
 | `composition` | Only `gap`, `padding`, `minFontSizePx` and `overflow`, with their 0.18 meaning. |
@@ -131,6 +131,8 @@ A region that accepts `video` also accepts `embed` (FR-08): core states the impl
 
 ### Choosing an anchor
 
+How `anchor` works on a block, in a composition and in a layout, with recipes: [Placing things on a slide](placement.md).
+
 A block's `region` selects a named region; that region's `anchor` controls vertical placement inside it. Region names such
 as `main` and `aside` have no special positioning behavior. Declare the names in the layout's region list. Write `anchor`
 once on the record (or on a split) when every region under it shares it: body regions inherit it, a region's own `anchor`
@@ -139,13 +141,16 @@ wins, and the heading regions never inherit it (they set their own, see [Display
 Use middle anchoring for a compact statement, quotation, headline metric or short explanation beside a visual. Keep
 substantial text, lists, charts and tables top-aligned so readers can compare common starting positions. A region's
 anchor never moves the title: it stays in its own heading region. Anchoring does not enlarge short text to fill unused space.
+A short body that grows to fill its room ([LH-48](#a-body-that-fills-too-little-lh-48)) sits where a written anchor says: the
+region's, a split's or the record's `y`, `top` included, so `{ "y": "top" }` is not the same as no anchor. With none written it
+sits in the middle of the space under the headings. A region's only table stays in the middle either way.
 
 #### Display headings (LH-130)
 
 A heading region takes its own `anchor: { "y" }`, which places the heading group (tag, title and subtitle) in a sized area: `middle`
 (the default) centers it, `bottom` sets it at the foot of the area and `top` at its top. An `auto` area is as tall as the
 group, so its anchor changes nothing. A record's `design.title.rule: "above"` (OPF 0.38; 0.37 wrote `rule: true` on the title
-region) draws the title's accent rule: a slide whose headings are its message (no primary region holds a block and nothing sits
+region; a default, which a rule of the slide, the deck or the theme replaces) draws the title's accent rule: a slide whose headings are its message (no primary region holds a block and nothing sits
 below the grid) and that has a title but no tag draws a short accent rule, 80 by 5 px at a 720 px short edge, half a gap above the title at its start edge (the right in a right-to-left
 title). A tag is the group's eyebrow and takes the rule's place. Both engines fill it in the tag's color: the primary, or the
 text color where the primary is under 4.5:1 on the slide (`SlideComposition.titleRule`; the PPTX export writes a native
@@ -155,13 +160,13 @@ Design sets it, with the section's tag ("Part 1") as its eyebrow.
 
 #### Block rules (FR-18, OPF 0.38)
 
-A block or group takes `rule` (`BlockRule`): `"above"`, `"below"` or `{ "position", "thickness", "color" }` (`thickness` above 0, at
+A block or group takes `rule` (`BlockRule`): `"above"`, `"below"` or `{ "position", "width", "color" }` (`width`, its thickness, above 0, at
 most 20 reference pixels). It is a horizontal rule, a 1-pixel hairline by default, in the gap before or after the block, so it separates
 stacked blocks. On a block in a row it spans that block's column only; set it on the row's group to span the whole row. There is no
 `"none"`: a block without `rule` has no rule. With no neighbor on that side it draws half a gap from the block; when the rule below one block and the rule above the next fall in the same place, only the later block's rule is drawn. It has no `length`, because it is always as wide as the block's
 cell (`SlideComposition.blockRules`), and no `gap`, because it is always centered between the block and its nearest neighbor on that side
 (half a gap at most). It defaults to `LIST_RULE_WIDTH` (1 reference px) in the scheme's border neutral, as the rows of
-`listStyle: "rows"`. The rule lives in the gap the composition already keeps, so it moves no block. A block that composition places
+`design.list.style: "rows"`. The rule lives in the gap the composition already keeps, so it moves no block. A block that composition places
 nowhere on the slide draws no rule, and validation reports `opf/rule-not-drawn` (info), as it does for a slide's own
 `design.title.rule` that draws nothing (a slide without a title, or `"above"` where the slide's tag stands; a deck's, a theme's or a
 layout record's rule is a default and is not reported). The preview draws a block rule as a rectangle
@@ -183,7 +188,7 @@ Such a title grows to display size by steps of the type scale (LH-129, up to 75 
 size may take a second line on the way (LH-130) when the two lines read as one balanced block: the shorter at least half the
 longer, and no line but the last ending in a one-letter word or an article. A title that already wraps keeps the breaks its
 role size balanced (LH-148). Nothing is set smaller than without the growth. A title whose run sets a `fontSize`, or a slide whose
-`design.title.fontSize` (`design.opener.title.fontSize` on an opener) requests a size, keeps that size instead (FR-19): its area grows to hold it, on as many lines as it takes.
+`design.title.fontSize` (`design.titleSlide.title.fontSize` on a title slide) requests a size, keeps that size instead (FR-19): its area grows to hold it, on as many lines as it takes.
 
 #### Placing the whole group
 
@@ -244,7 +249,7 @@ height (a few short paragraphs), the cards hug their text instead and the stack 
 The rows are kept only when their smallest body size is at least the one the regions side by side give, or they overflow less;
 otherwise the layout's regions stand.
 
-Pictures shown whole and videos follow the anchor too (WI-3). A picture with `fit: "contain"` (a layout's `imageFit`, or the
+Pictures shown whole and videos follow the anchor too (WI-3). A picture with `fit: "contain"` (a layout's `image.fit`, or the
 block's own, or `auto` that resolves to contain: LH-104, the `image` layout's default) takes a frame of its own proportions, as wide as its cell allows and centered across, and sits at the region's
 anchor down the cell, so a landscape picture beside text starts on the text's first line instead of floating in the middle of
 a tall cell. A video draws in a 16:9 frame, the largest that fits its cell, placed the same way. A frame the block shapes with
@@ -260,7 +265,7 @@ Six gallery records give a second way to draw a slide the catalog already had. T
 | `cover-split` | A picture that fills one side to the slide edges; the title in the middle of the solid side | A row of `title` (size 5, `anchor: { "y": "middle" }`) with `design.title.rule: "above"` and a bled `media` region (size 4), drawn mirrored (`design.mirror`) on the `brand` variant, so the picture is at the start |
 | `section-picture` | A section divider with a picture beside its low title | A row of `title` (size 3, `anchor: { "y": "bottom" }`) with `design.title.rule: "above"` and a bled `media` region (size 2) on `accent1`, as `section` sets its title |
 | `agenda-beside` | A short numbered agenda on a plain side, a picture on the other | A row of a column split (size 3: `title` over a `numbered` `body`, middle-anchored) and a bled `media` region (size 2) |
-| `list-beside` | The heading and its one line in the middle of a start column; the list as ruled rows beside it | A row of `title` (size 3) and `body` (size 5, `flow: "column"`, `anchor: { "y": "middle" }`) with `design.listStyle: "rows"`: a title column of three eighths, narrower than `title.position: "start"` gives (two fifths) |
+| `list-beside` | The heading and its one line in the middle of a start column; the list as ruled rows beside it | A row of `title` (size 3) and `body` (size 5, `flow: "column"`, `anchor: { "y": "middle" }`) with `design.list.style: "rows"`: a title column of three eighths, narrower than `title.position: "start"` gives (two fifths) |
 | `metrics-beside` | The same start column beside two to four numbers, one under another | The same row with a `body` that accepts metrics and stacks them (`flow: "column"`) |
 | `numbers` | Three or four bare numerals in one row under the heading and its accent rule | A column of `title` (with `design.title.rule: "above"`) and a `supporting` `body` (`flow: "row"`, `max: 4`, the record's `overflowRegion`): the numerals support the heading, so the heading keeps its rule |
 
@@ -364,7 +369,7 @@ slide that pins any block with `region` keeps the binding above as written.
    - A lone fixed region arranges pictures as a **mosaic** and text, quotes and metrics as a **lead plus cards**. A
      mosaic is 2 or 3 pictures in a row, and 4 to 6 a lead picture at full height beside the others in two rows (the
      lead as wide as two of their columns); a region taller than wide stacks 2 and sets a lead picture across the top of
-     3 to 6. Mosaic pictures are cropped to fill (`cover`) unless the block, slide, deck or theme sets `imageFit` (the
+     3 to 6. Mosaic pictures are cropped to fill (`cover`) unless the block, slide, deck or theme sets `image.fit` (the
      layout's own `contain` gives way). A lead plus cards is the first block across the region (a short one at the lead
      size) over the others in the balanced grid below, each row at the height it needs, placed by the region's anchor.
    - The closing's `body` region already flows, so its blocks join nothing; it takes the same lead plus cards (the
@@ -502,18 +507,21 @@ the slide as written. See [dynamic composition](dynamic-composition.md#paginatio
 
 OPF 0.38: every shared design key resolves in one order, per key and per field of a style object, nearest first: the slide's
 `design`, the layout record's `design`, the deck's `design`, the theme record's `design`, then the engine default, as PowerPoint
-reads a slide, its layout and its master. The keys are `align`, `surface` (0.37: `contentBox`), `imageFit`, `listBullet`, `listStyle`,
-`mirror` (a theme sets no `mirror`) and the style objects `title`, `subtitle`, `tag` and `opener`. A value a level does not allow
+reads a slide, its layout and its master. The keys are `align`, `surface` (0.37: `contentBox`), `image.fit`, `list.bullet`, `list.style`,
+`mirror` (a theme sets no `mirror`), `chip` and the style objects `title`, `subtitle`, `tag`, `titleSlide` and `card` (FR-14: what a card looks like, its padding side by side; see [Surfaces](content-payloads.md#surfaces)). A value a level does not allow
 is skipped, so the next level answers. Until 0.37 the deck and the theme beat the layout record for the flat keys; a deck that relied on
 that now writes the value on the slide (`opf fix` does it for a 0.37 deck: see the migration note), and the gallery records no longer
-restate an engine default (`imageFit: "cover"`, `surface: "none"`), so a deck's value still reaches `cover-split`, `section-picture`,
+restate an engine default (`design.image.fit: "cover"`, `surface: "none"`), so a deck's value still reaches `cover-split`, `section-picture`,
 `agenda-beside`, `comparison`, `process`, `faq` and `dashboard`.
 
-`design.title`, `design.subtitle` and `design.opener` (OPF 0.38) are the style objects of the slide's headings. `title` and
-`subtitle` style every slide's title and subtitle. `opener.title` and `opener.subtitle` style only an opener and win there. An
-opener is a slide whose layout record says `opener: true`: the gallery's `cover`, `cover-split`, `section`, `section-picture`,
-`statement` and `closing`, and any custom record that sets it. There is no list of names in the engine, and a slide without body
-content on another layout is not an opener. The fields:
+`design.title`, `design.subtitle` and `design.titleSlide` (OPF 0.38) are the style objects of the slide's headings. `title` and
+`subtitle` style every slide's title and subtitle. `titleSlide.title` and `titleSlide.subtitle` style only a title slide and win there. An
+title slide is a slide whose layout record's `type` is `title` or `section`: the gallery's `cover`, `cover-top`, `cover-middle`,
+`cover-split` and `closing` say `title`, its `section`, `section-centered` and `section-picture` say `section`, and any custom record
+can say either. `titleOnly` (the gallery's `statement`) is a heading that stands alone but is no title slide: it takes `design.title`
+except the deck's and the theme's `fontSize`, so its title keeps the engine's grown size, and `design.titleSlide` never reaches it. A
+slide without a layout and without body content is treated as `titleOnly`. `content` is the default and is left out. There is no list
+of names in the engine, and a slide without body content on another layout is not a title slide. The fields:
 
 | Field | Values | What it sets |
 | --- | --- | --- |
@@ -524,21 +532,30 @@ content on another layout is not an opener. The fields:
 | `caps` | `none`, `all`, `small` | Its capitals |
 | `align` | `start`, `center`, `end` | Its horizontal alignment (with the tag over the title) |
 | `position` | `top`, `start` | `design.title` only: the heading group above the body or beside it (see below) |
-| `rule` | `above`, `below`, `none`, or `{ position, length, thickness, color, gap }` | A short rule above or under the heading (FR-18); one value, replaced whole by a nearer level |
+| `rule` | `above`, `below`, `none`, or `{ position, length, width, color, gap }` | A short rule above or under the heading (FR-18); merged field by field over the levels (OPF 0.38), `none` switches it off |
 
-On an opener each level is read `opener.title` first, then `title`, before the next level, so a layout record's `opener.title.align`
-beats a deck's `title.align` on that layout, and a slide's own `title` beats everything for that slide. `fontSize` is the
-exception: `design.title.fontSize` never reaches an opener, whose size comes from `opener.title.fontSize` or the engine's display
-growth. `fontWeight`, `color`, `letterSpacing`, `caps`, `align` and `rule` flow from `title` to openers. `design.opener.title`
+On a title slide each level is read `titleSlide.title` first, then `title`, before the next level, so a layout record's `titleSlide.title.align`
+beats a deck's `title.align` on that layout, and a slide's own `title` beats everything for that slide. `fontSize` and `color` are the
+exceptions: the deck's and the theme's `design.title.fontSize` and `design.title.color` never reach a title slide (the slide's own `design.title` does, before the deck's `design.titleSlide.title`),
+whose size comes from `titleSlide.title.fontSize` or the engine's display growth and whose color from `titleSlide.title.color` or the text
+color of its ground (a deck's primary title would vanish on a primary section). `fontWeight`, `letterSpacing`, `caps`, `align` and
+`rule` flow from `title` to title slides; `design.subtitle` alike. `design.titleSlide.title`
 takes no `position` (the schema refuses it): `design.title.position` arranges every slide. `SlideComposition.design.title` and
 `.subtitle` hold the merged result, and `resolveDesignHints()` names the level and path of each field (`sources['title.align']`,
 `paths['title.fontSize']`).
 
 A title rule is the short accent rule LH-130 drew above a cover's or section's title: 80 by 5 px at a 720 px short edge (`length` and
-`thickness` in reference pixels, `length: "full"` the heading's width), half a gap (or `gap`, a fraction of the slide's short edge)
+`width` (its thickness) in reference pixels, `length: "full"` the heading's width), half a gap (or `gap`, in reference pixels)
 above the heading's first line or under its last line, at its start edge, in its `color` or the tag's color. A tag takes the place of a
-rule above the title. A rule set by a layout record is drawn only where the headings are the slide's message (the guarded rule
-`title-rule`, as LH-130's was); a rule set by the slide, the deck or the theme is drawn on every slide its object reaches.
+rule above the title. A rule set by a layout record is a default: a rule the slide, the deck or the theme writes replaces it
+(`design.titleSlide.title.rule` on a title slide, and `"none"`, which removes the bar), the one exception to the record beating the deck
+and the theme; the subtitle's rule alike. So a deck has one rule: a deck-wide `below` or full hairline lands on the covers and
+sections too, and a deck that wants the bar there keeps it with `design.titleSlide.title.rule: "above"`. A record's rule, title or
+subtitle, is drawn only where the headings are the slide's message (the guarded rule `title-rule`, as LH-130's was); a rule set by the slide, the deck or the
+theme is drawn on every slide its object reaches. A rule below with `length: "full"` divides the heading from the body: with a
+subtitle in the title's group it stands under the subtitle; a bar of any set length stays between the title and the subtitle. A
+subtitle rule below draws first, then the full title rule under it; a line between title and subtitle is the subtitle's rule
+`above`.
 
 The 0.37 keys moved: `titleAlignment` is `title.align`, `titlePosition` is `title.position`, and a layout's title region
 `rule: true` is the record's `design.title.rule: "above"`. `opf fix` moves each of them (the fix `move-to-title`); an embedded copy
@@ -566,8 +583,8 @@ body) whose `design` sets `title.position: "start"`; an `agenda` slide with `des
 beside its title. A slide without `layout` is composed automatically.
 
 `design.title.fontSize` (OPF 0.38, FR-19) is `auto` (the default) or a number of points: the size a slide title requests when
-no run of it sets one, on every slide but an opener; `design.opener.title.fontSize` the same for the opener titles. A layout record may
-set either (a cover record that wants larger titles sets `opener.title.fontSize`). The title area's heading
+no run of it sets one, on every slide but a title slide; `design.titleSlide.title.fontSize` the same for the title slide titles. A layout record may
+set either (a cover record that wants larger titles sets `titleSlide.title.fontSize`). The title area's heading
 row then takes what the requested size needs, up to the whole content box when the headings stand alone and half of it over a body; see
 [dynamic composition](dynamic-composition.md).
 
@@ -642,7 +659,8 @@ Short content steps up instead of sitting small at the top of an empty body, as 
   while it fills at most 60% and every entry stays on one line: one to three entries up to 56 px, four or five up to 49 px, more none
   (`SPARSE_LIST_DISPLAY`); a list with descriptions, drawn as ruled rows, beside
   numerals, with badges or icons, or in a region with an arrangement keeps its size. The block then sits in the middle of
-  the body, its card hugging it; a grown table's rows grow with its type (`items[].tableGrowth`, which both engines pass to
+  the body, or at its top or foot where the layout writes `y` top or bottom (on the region, a split or the record; a table
+  keeps the middle), its card hugging it; a grown table's rows grow with its type (`items[].tableGrowth`, which both engines pass to
   `layoutTable`). A block that fills half the body or more keeps its sizes; a paragraph or list that fills at most 60% of it
   sits in its middle, any more keeps its place.
 - **A body of paragraphs and lists.** Two or more text and list blocks (in a layout's regions, or on a slide without a layout)
@@ -655,9 +673,9 @@ Short content steps up instead of sitting small at the top of an empty body, as 
   short lines of a `text` slide grow together toward the size one reaches); on a layout its paragraphs keep one size, and
   its lists one size, there too. A layout whose regions may draw their content (a sequence's badges, a diagram) keeps the
   three steps. On a layout the body then sits in the
-  middle of the space under the headings: rows that hug
-  their content move down, regions take the height their blocks need in the middle of their cells, and cards hug their
-  text (LH-64's hug, whatever it fills of a card).
+  middle of the space under the headings, or where the layout's written anchor says (FR-15): rows that hug
+  their content move down, regions take the height their blocks need in the middle of their cells (at the end a written `y`
+  names), and cards hug their text (LH-64's hug, whatever it fills of a card). In a row of numbers that hugs its content, the row moves when the regions that hold blocks agree on a written `y`; regions that write nothing follow, and different ones keep the middle. Other regions side by side are each placed by their own written `y`.
 - **A table and the note under it** (a `table` layout's body and aside, TAB-1). The pair grows as a body of paragraphs does, the
   table by the scale's ratio up to its display size and its rows with it, while it covers under three quarters of the body and to
   at most three quarters (`TABLE_NOTE_GROWN_TARGET`, the target of LH-75's pair beside each other), so a third row or a longer note
@@ -716,7 +734,7 @@ Short content steps up instead of sitting small at the top of an empty body, as 
   its description as the label under it at the size the list draws its descriptions. The figures share one size, the smallest any of
   them fits on one line at, never under the list size; a figure that would split there, or a label that overflows its column, keeps the
   list. A list where only some entries lead with a figure, figures without descriptions, a numbered list, a list with icons, columns, a
-  caption or the author's `listStyle` stay lists. The row is drawn at the size the list has after the guard and LH-48's growth, so its
+  caption or the author's `list.style` stay lists. The row is drawn at the size the list has after the guard and LH-48's growth, so its
   labels never read smaller than the list's descriptions; a region that holds only such a list has no card. It is a list in columns
   (`listColumns`, each entry `accent` and `heading`), which both engines draw natively. The guarded rule `figure-row`.
 - **Pillars with one-word titles (LH-136).** A slide whose body is 2 to 5 lists of one entry each, a single word (at most 14
@@ -736,7 +754,7 @@ Short content steps up instead of sitting small at the top of an empty body, as 
   body, its lines in the middle of the panel (`layoutCode`'s `fill`).
 - **A body of other kinds (LH-102).** A body of text, lists, quotes, metrics, code, tables or timelines (a picture only in a bled
   region, such as hero's media) that covers under 60% of the body height after its regions take their need sits in the middle
-  of the space under the headings, as a body of paragraphs does, when it moves as one (a region the layout holds at the foot keeps
+  of the space under the headings (or where the layout's written anchor says), as a body of paragraphs does, when it moves as one (a region the layout holds at the foot keeps
   the body where it is) and no block reads smaller. Pictures, charts and videos in other regions keep the layout's cells.
   Without a layout, a short body of paragraphs and lists that still covers under half of the body after LH-48's three steps
   grows on past a list's display size, as LH-05's compact grid does: step by step up to 56 px, each step larger, nothing

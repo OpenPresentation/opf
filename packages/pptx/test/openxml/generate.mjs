@@ -34,7 +34,7 @@ cases.push(
   {id: 'plain-control', source: {slides: [{title: 'Plain control', text: 'Current content'}]}},
   {id: 'image-control', source: {slides: [{title: 'Image control', image}]}},
   {id: 'empty-furniture', source: {design: {header: {start: {text: ''}}}, slides: [{text: 'Body'}]}},
-  {id: 'disabled-furniture', source: {design: {header: {start: {text: 'Disabled'}}}, slides: [{text: 'Body', design: {header: false, footer: false}}]}},
+  {id: 'disabled-furniture', source: {design: {header: {start: {text: 'Disabled'}}}, slides: [{text: 'Body', design: {header: 'none', footer: 'none'}}]}},
 );
 const manifest = [];
 for (const {id, source, options = {}} of cases) {

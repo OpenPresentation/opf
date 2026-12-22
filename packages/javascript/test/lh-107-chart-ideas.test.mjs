@@ -40,7 +40,7 @@ describe("LH-107: waterfall roles", () => {
     const layer = layerOf({ title: "Price and volume more than offset cost increases", chart: waterfall() });
     assert.deepEqual(layer.waterfall, { roles: ["total", "increase", "increase", "decrease", "decrease", "decrease", "total"], labels: true, valueAxis: false, colors: true });
     assert.equal(layer.header.caption.text, "Operating profit ($M)");
-    const plain = layerOf({ title: "Bridge", chart: waterfall({ dataLabels: false }) });
+    const plain = layerOf({ title: "Bridge", chart: waterfall({ dataLabels: "none" }) });
     assert.equal(plain.waterfall.labels, false);
     assert.equal(plain.waterfall.valueAxis, true, "no labels: the axis stays");
     assert.equal(plain.header, undefined);
@@ -71,7 +71,7 @@ describe("LH-108: the value list beside a pie", () => {
     const narrow = layerOf({ title: "Budget", composition: { mode: "row" }, chart: pie([["Engineering", 45], ["Sales", 25], ["Marketing", 18], ["Support", 12]]), text: "Engineering takes almost half of the budget this year." });
     assert.equal(narrow.valueList, undefined);
     assert.ok(narrow.slices);
-    for (const extra of [{ legend: "right" }, { dataLabels: true }]) assert.equal(layerOf({ title: "Revenue", chart: pie(three, "pie", extra) }).valueList, undefined, JSON.stringify(extra));
+    for (const extra of [{ legend: "right" }, { dataLabels: "all" }]) assert.equal(layerOf({ title: "Revenue", chart: pie(three, "pie", extra) }).valueList, undefined, JSON.stringify(extra));
     const nine = Array.from({ length: 9 }, (_, i) => [`Item ${i + 1}`, 10 + i]);
     assert.equal(layerOf({ title: "Revenue", chart: pie(nine) }).valueList, undefined, "nine categories");
     assert.ok(layerOf({ title: "Tickets", chart: pie([["Resolved on first contact", 6240], ["Resolved after follow-up", 2180], ["Escalated", 890], ["Unresolved", 310]], "doughnut") }).valueList, "a one-series doughnut lists too");
@@ -96,7 +96,7 @@ describe("LH-109: stacked values and names", () => {
     assert.ok(area.values.some((row) => row.some(Boolean)));
     const percent = layerOf({ title: "Mix", chart: stacked("100pct-stacked-column") }).stack;
     assert.ok(percent.values.every((row) => row.every((fits) => !fits)), "raw values would contradict a share axis");
-    for (const extra of [{ dataLabels: true }, { legend: "right" }]) assert.equal(layerOf({ title: "Revenue", chart: stacked("stacked-column", extra) }).stack, undefined, JSON.stringify(extra));
+    for (const extra of [{ dataLabels: "all" }, { legend: "right" }]) assert.equal(layerOf({ title: "Revenue", chart: stacked("stacked-column", extra) }).stack, undefined, JSON.stringify(extra));
   });
 });
 

@@ -15,7 +15,7 @@ try {
   const source=new Uint8Array(await (await fetch('/test/fixtures/images/'+file)).arrayBuffer());
   const expected=await pixels(source,'image/webp');
   for(const mode of ['contain','cover']) {
-   const deck={design:{imageFit:mode},slides:[{image:'https://example.invalid/'+file}]};
+   const deck={design:{image:{fit:mode}},slides:[{image:'https://example.invalid/'+file}]};
    let calls=0;
    const pptx=await toPptx(deck,{imageResolver:()=>{calls++;return source;}});
    check(calls===1,'Resolver called more than once');

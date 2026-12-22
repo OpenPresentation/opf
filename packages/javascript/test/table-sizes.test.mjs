@@ -5,7 +5,7 @@ import { composeSlide, layoutTable } from '../dist/composition.js';
 import { validate } from '../dist/index.js';
 
 const box = { x: 100, y: 50, width: 1000, height: 600 };
-const grid = (extra) => ({ ...extra, rows: Array.from({ length: 4 }, () => Array.from({ length: 5 }, () => ({ value: '', style: { padding: { top: 0, right: 0, bottom: 0, left: 0 } } }))) });
+const grid = (extra) => ({ ...extra, rows: Array.from({ length: 4 }, () => Array.from({ length: 5 }, () => ({ value: '', style: { padding: { top: 0, end: 0, bottom: 0, start: 0 } } }))) });
 const near = (actual, expected, label) => assert.ok(Math.abs(actual - expected) < 0.01, `${label}: ${actual} is not ${expected}`);
 
 test('one columnWidth and a rowHeight draw a grid of equal cells at the start edge', () => {

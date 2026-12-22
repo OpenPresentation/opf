@@ -7,7 +7,9 @@
     "Text"
   ],
   "design": {
-    "imageFit": "contain",
+    "image": {
+      "fit": "contain"
+    },
     "surface": "card"
   },
   "direction": "column",

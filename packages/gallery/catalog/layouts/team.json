@@ -7,7 +7,9 @@
     "Mixed"
   ],
   "design": {
-    "listBullet": "none",
+    "list": {
+      "bullet": "none"
+    },
     "surface": "card"
   },
   "direction": "column",

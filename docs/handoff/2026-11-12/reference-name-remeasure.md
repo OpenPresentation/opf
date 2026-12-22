@@ -7,14 +7,36 @@ again. This is the procedure of 2026-11-13 (PowerPoint 16.0.20527, Windows Power
 
 ## What is sealed
 
-- **Sealed by tests** (change only with the owner's word): the worker `packages/pptx/test/native-furniture-control.ps1`, pinned whole
+- **Sealed by tests:** the worker `packages/pptx/test/native-furniture-control.ps1`, pinned whole
   by `scripts/native-acceptance/b07-postflight.test.mjs`, `packages/pptx/test/native-reference-startup.mjs` and
   `packages/pptx/test/native-reference-startup-check.ps1`. Each test derives every earlier stage of the worker by exact, unique text
   replacements. A new input is a new stage: two literals in the worker (the admitted input's bytes and hash, and the helper series
-  names) and one added stage in each of the three tests. Stage 8 of 2026-11-13 is the model.
+  names) and one added stage in each of the three tests. Stage 8 of 2026-11-13 is the model. A stage that only admits a new input
+  needs no ask; any other change to the worker needs the owner's word (see the next section).
 - **Not sealed, moved by the tool:** every other pin of the input (`reference-name-reseal.mjs seal-input`).
 - **Never moved:** the PowerPoint observations (series type evidence, the name's literal form after the edit, revision 1, 2, 2, the
   workbooks byte-identical). If a run does not reproduce them, that is a finding to review.
+
+## When the owner's word is needed
+
+The owner gave a standing approval on 2026-12-19: "if we change our OPF, obviously we need to change our test PowerPoints". A change
+to what OPF exports moves the reference deck's export, so admitting the new input is part of that change. Do not ask for it again.
+
+No ask is needed when all of these hold:
+
+- The pull request that changes the export is the one that moves the seal. It names the change that moved the input, and it shows
+  that the old and the new export differ only in the lines that change intends.
+- The new worker stage is the two literals and one added stage in each of the three tests, and nothing else.
+- The measurement is taken again in PowerPoint (steps 5 to 8), and the PowerPoint observations reproduce.
+
+The owner's word is still needed when:
+
+- the worker changes in any other way (what it opens, saves, closes or checks);
+- the input moved and the pull request cannot name the intended change that moved it;
+- a PowerPoint observation does not reproduce. That is a finding to review, never a pin to move.
+
+Changing the export is still shown to the owner as before-and-after pictures where the drawing changes; this section is only about
+the seal.
 
 ## Steps
 
@@ -24,7 +46,8 @@ again. This is the procedure of 2026-11-13 (PowerPoint 16.0.20527, Windows Power
    hash and the two helper series names.
 3. **Re-seal.** `... seal-input --export <dir>/reference-native-lines.pptx --write --sealed-out <dir2>` moves the unsealed pins and
    writes the proposed worker and `worker-stage8.json` (the two edit pairs and the new identity).
-4. **Worker stage (owner's word).** Copy the proposed worker over the sealed one and add the stage to the three sealing tests. Then
+4. **Worker stage.** No ask is needed for a stage that only admits the new input (see "When the owner's word is needed"). Copy the
+   proposed worker over the sealed one and add the stage to the three sealing tests. Then
    these must pass: `reference-name-snapshot.test.mjs`, `reference-name-profile.test.mjs`, `b07-postflight.test.mjs`,
    `native-reference-startup.mjs`, `native-series-name.mjs`. Commit.
 5. **Generation checkout and consumer.** A second, detached worktree at the same commit (installed, not built). Pack the six

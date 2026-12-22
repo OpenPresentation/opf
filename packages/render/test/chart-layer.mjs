@@ -27,7 +27,7 @@ let checks = 0;
 
 // 2. Explicit options win: dataLabels false brings the gridlines and the ticks back (LH-105: no chart draws a panel).
 {
-  const svg = toSvg(deck({ type: 'column', data: two, dataLabels: false }), 1, { trace: true });
+  const svg = toSvg(deck({ type: 'column', data: two, dataLabels: 'none' }), 1, { trace: true });
   assert.equal(panel(svg), undefined, 'no panel');
   assert.ok(gridlines(svg).length > 1, 'the gridlines');
   assert.ok(!texts(svg).some((entry) => entry.body === '28'), 'no labels');
@@ -38,16 +38,16 @@ let checks = 0;
 {
   // Two series: the legend names them, so the caption is generated from the value axis title only (LH-81 review).
   // LH-105: a line chart names its series at the line ends instead, so the header legend is shown on a column chart.
-  const plain = toSvg(deck({ type: 'column', data: two, dataLabels: false }), 1, { trace: true });
+  const plain = toSvg(deck({ type: 'column', data: two, dataLabels: 'none' }), 1, { trace: true });
   assert.ok(!texts(plain).some((entry) => / by /.test(entry.body)), 'no caption that repeats the legend');
-  const svg = toSvg(deck({ type: 'column', data: two, dataLabels: false, axisTitles: { value: 'Signal' } }), 1, { trace: true });
+  const svg = toSvg(deck({ type: 'column', data: two, dataLabels: 'none', axisTitles: { value: 'Signal' } }), 1, { trace: true });
   const caption = texts(svg).find((entry) => entry.body === 'Signal by quarter');
   assert.ok(caption, 'the caption, its category in sentence case');
   const legend = texts(svg).filter((entry) => /^slides\.0\.chart\.data\.columns\.\d$/.test(entry['data-opf-path'] ?? ''));
   assert.deepEqual(legend.map((entry) => entry.body), ['Current', 'Baseline']);
   const top = Math.min(...gridlines(svg).map((line) => Number(line.y1)));
   assert.ok(legend.every((entry) => Number(entry.y) < top), 'the legend sits above the plot');
-  const side = toSvg(deck({ type: 'column', data: two, dataLabels: false, legend: 'right' }), 1, { trace: true });
+  const side = toSvg(deck({ type: 'column', data: two, dataLabels: 'none', legend: 'right' }), 1, { trace: true });
   const right = (lines) => Math.max(...lines.map((line) => Number(line.x2)));
   assert.ok(right(gridlines(svg)) > right(gridlines(side)), 'without a side legend the plot keeps the width');
   assert.ok(!texts(side).some((entry) => entry.body === 'Signal by quarter'), 'a legend option draws no header row');

@@ -1,7 +1,7 @@
 # Header & Footer dialog fixtures (RR-102)
 
 PowerPoint-saved decks for `test/header-footer-dialog.mjs`. `source.opf.json` (six slides, a three-zone footer with
-`Page {{slide.number}} of {{deck.slideCount}}`, slide 6 `design.footer: false`) was exported by this branch's opf-pptx twice,
+`Page {{slide.number}} of {{deck.slideCount}}`, slide 6 `design.footer: "none"`) was exported by this branch's opf-pptx twice,
 `source.pptx` (default, full provenance) and `source-bare.pptx` (`provenance: false`), with `date: '2026-11-06'`.
 PowerPoint for Windows (16.0.20527, through COM on 2026-11-06) then opened each export, changed Insert > Header & Footer as
 `plan.json` says, and saved a copy:

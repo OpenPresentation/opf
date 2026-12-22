@@ -4,7 +4,7 @@ import {unzipSync} from 'fflate';
 import {toPptx, fromPptx} from '../dist/index.js';
 
 const EMU = 9525; // one reference pixel of a 1280 px wide slide
-const cell = {value: '', style: {fill: 'accent1', padding: {top: 0, right: 0, bottom: 0, left: 0}}};
+const cell = {value: '', style: {fill: 'accent1', padding: {top: 0, end: 0, bottom: 0, start: 0}}};
 const table = {rowHeight: 44, columnWidth: 44, rows: Array.from({length: 10}, () => Array.from({length: 10}, () => cell))};
 const deck = {name: 'Table sizes', slides: [{title: 'Grid', blocks: [{table}]}, {title: 'Plans', blocks: [{table: {columnWidth: [null, 160, 160], rowHeight: 80, columns: ['Plan', 'Seats', 'Price'], rows: [['Starter', 5, '$19'], ['Team', 25, '$99']]}}]}]};
 const bytes = await toPptx(deck), parts = unzipSync(bytes), text = name => new TextDecoder().decode(parts[name]);

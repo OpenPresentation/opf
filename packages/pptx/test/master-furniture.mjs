@@ -140,7 +140,7 @@ const oneTone = {organization, design: {background: light, header: {end: {text: 
   assert.deepEqual(hidden.invalid, []);
   assert.deepEqual(hidden.imported.design.footer, oneTone.design.footer);
   assert.deepEqual(hidden.imported.slides[1].design.footer, {center: {text: 'Confidential'}, end: {text: '{{slide.number}}'}});
-  assert.equal(hidden.imported.slides[1].design.header, false, 'the master header is hidden on that slide too');
+  assert.equal(hidden.imported.slides[1].design.header, 'none', 'the master header is hidden on that slide too');
   // A damaged tag on the master is damage: reported, and the master's current words stay the part's value.
   const damaged = await read(mutate(entries, Object.fromEntries(Object.keys(entries).filter(path => /^ppt\/tags\/opfFurnitureShared\d+\.xml$/.test(path) && tagData(entries, path).slot === 'header.end.text')
     .map(path => [path, xml => xml.replace(/\bval="[^"]+"/, `val="${Buffer.from(JSON.stringify({...tagData(entries, path), boundary: 'bogus'})).toString('hex').toUpperCase()}"`)]))));
@@ -230,7 +230,7 @@ const oneTone = {organization, design: {background: light, header: {end: {text: 
 // only the footer keeps the master header and draws no footer.
 {
   const deck = {organization, design: {background: light, header: {start: {text: 'Board review'}}, footer: {start: {image: 'var:organization.logo.icon'}, end: {text: '{{slide.number}}'}}}, slides: [
-    {title: 'Cover', layout: 'cover', design: {header: false, footer: false}},
+    {title: 'Cover', layout: 'cover', design: {header: 'none', footer: 'none'}},
     {title: 'Two', text: 'Body.'}, {title: 'Three', text: 'Body.'}]};
   const {entries, bytes: output} = await exportDeck(deck);
   const cover = slideParts(entries, 1);
@@ -245,10 +245,10 @@ const oneTone = {organization, design: {background: light, header: {end: {text: 
   const {imported, invalid} = await read(output);
   assert.deepEqual(invalid, []);
   assert.deepEqual(imported.design.header, deck.design.header); assert.deepEqual(imported.design.footer, deck.design.footer);
-  assert.equal(imported.slides[0].design.header, false); assert.equal(imported.slides[0].design.footer, false);
+  assert.equal(imported.slides[0].design.header, 'none'); assert.equal(imported.slides[0].design.footer, 'none');
   checked++;
 
-  const footerOnly = {...deck, slides: [{title: 'Footer hidden', text: 'Body.', design: {footer: false}}, ...deck.slides.slice(1)]};
+  const footerOnly = {...deck, slides: [{title: 'Footer hidden', text: 'Body.', design: {footer: 'none'}}, ...deck.slides.slice(1)]};
   const result = await exportDeck(footerOnly);
   // The header is on all three slides (master); the logo on two (a layout), so the first slide uses the master's own layout.
   assert.equal(slideParts(result.entries, 1).layout, automaticLayout(result.entries));
@@ -256,7 +256,7 @@ const oneTone = {organization, design: {background: light, header: {end: {text: 
   assert.deepEqual(shownFurniture(result.entries, 2).map(shape => shape.on).sort(), ['layout', 'master', 'slide'], 'its slide number stays a placeholder on the slide');
   const back = await read(result.bytes);
   assert.deepEqual(back.invalid, []);
-  assert.equal(back.imported.slides[0].design.footer, false);
+  assert.equal(back.imported.slides[0].design.footer, 'none');
   assert.deepEqual(back.imported.design.footer, deck.design.footer);
   checked++;
 }

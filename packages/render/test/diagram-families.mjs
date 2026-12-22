@@ -9,16 +9,16 @@ import { openPdf, pageText } from './pdf-helpers.mjs';
 // the slide's palette, plain colors with no CSS variables, named by the alt, in the body font, readable on light and dark slides.
 
 const SOURCES = {
-  chord: 'chord-beta\nDesign,Engineering,18\nEngineering,Support,9\nSupport,Design,6\nSales,Engineering,11',
-  pack: 'pack-beta\n"Product"\n  "Search": 14\n  "Editor": 22\n"Platform"\n  "Storage": 12\n  "Billing": 6',
-  arc: 'arc-beta\nnodes Plan, Design, Build, Launch\nPlan,Design\nDesign,Build\nPlan,Launch',
-  tilemap: 'tilemap-beta\nNorth,2,1,12\nWest,1,2,30\nCenter,2,2,45\nEast,3,2,18\nSouth,2,3,7',
+  chord: 'chord\nDesign,Engineering,18\nEngineering,Support,9\nSupport,Design,6\nSales,Engineering,11',
+  circlepack: 'circlepack\n"Product"\n  "Search": 14\n  "Editor": 22\n"Platform"\n  "Storage": 12\n  "Billing": 6',
+  arc: 'arc\nnodes Plan, Design, Build, Launch\nPlan,Design\nDesign,Build\nPlan,Launch',
+  tilemap: 'tilemap\nNorth,2,1,12\nWest,1,2,30\nCenter,2,2,45\nEast,3,2,18\nSouth,2,3,7',
 };
 const deck = (slides, design = {}) => ({ language: 'en-US', design: { fontScheme: 'roboto', colorScheme: 'corporate-blue', ...design }, slides });
 const slides = variant => Object.entries(SOURCES).map(([family, source]) => ({ title: family, design: { variant }, diagram: source }));
 const ALTS = {
   chord: 'Chord diagram: Design, Engineering, Support, Sales',
-  pack: 'Circle packing: Product, Search, Editor, Platform, Storage, Billing',
+  circlepack: 'Circle packing: Product, Search, Editor, Platform, Storage, Billing',
   arc: 'Arc diagram: Plan, Design, Build, Launch',
   tilemap: 'Tile map: North, West, Center, East, South',
 };
@@ -52,7 +52,7 @@ for (const variant of ['light1', 'dark1']) {
 {
   const svg = toSvg(deck([{ title: 'Tiles', diagram: { source: SOURCES.tilemap, alt: 'Center has the most.' } }]), 1);
   assert.match(svg, /aria-label="Center has the most\." data-opf-diagram="tilemap" role="img"/);
-  const broken = toSvg(deck([{ title: 'Broken', diagram: 'chord-beta\nA,B,lots' }]), 1);
+  const broken = toSvg(deck([{ title: 'Broken', diagram: 'chord\nA,B,lots' }]), 1);
   assert.match(broken, /aria-label="Diagram unavailable: The value is a number: &quot;lots&quot;\." data-opf-diagram-status="unresolved" role="img"/);
 }
 
