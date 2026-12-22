@@ -4,7 +4,7 @@
 //
 // Covered: column, bar, line and area charts (clustered or standard, stacked, 100% stacked), alone or combined in one chart on one or two
 // pairs of axes, and radar, pie, doughnut, scatter and bubble charts. `chartWriterPlan` names the reason a chart is not covered; a chart is never written half by one writer and half by the other, and test/chart-writer.mjs and
-// scripts/compare-chart-writer.mjs report every chart the fork still writes.
+// scripts/compare-writers.mjs report every chart the fork still writes.
 //
 // The parts are byte-identical to the fork's (pptxgenjs-plus 4.3.4, MIT, vendor/pptxgenjs/LICENSE), its white space included, so the
 // change of writer changes no exported file and every later rewrite in index.js finds the text it expects. One difference is a correction:
@@ -12,7 +12,7 @@
 // PowerPoint could not open the workbook (Edit Data).
 import {strToU8, zipSync} from 'fflate';
 import {chartWorkbookParts, columnName} from './chart-workbook-writer.js';
-import {escapeChartText as escape} from './chart-text.js';
+import {escapeXmlText as escape} from './xml-text.js';
 
 /**
  * Internal option of toPptx for the comparison tools, not public API: `{mode: 'own' | 'vendor', report(event)}`. `vendor` leaves every

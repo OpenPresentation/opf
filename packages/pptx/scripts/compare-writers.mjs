@@ -1,17 +1,20 @@
 #!/usr/bin/env node
-// Compares OPF's own chart writer (src/chart-writer.js) with the vendored fork's on whole exported files.
+// Compares OPF's own chart and table writers (src/chart-writer.js, src/table-writer.js) with the vendored fork's on whole exported files.
 //
-//   node scripts/compare-chart-writer.mjs [--shard i/n] [deck.json or folder ...]     (default: the repository's examples/; build first)
+//   node scripts/compare-writers.mjs [--shard i/n] [deck.json or folder ...]     (default: the repository's examples/; build first)
 //
-// Every deck is exported as shipped and, when OPF wrote at least one of its charts, again with every chart left to the fork. The two
-// files must be byte-identical; a difference is printed per part and the run exits with 1. The report also counts the charts by
-// writer, with the reason the fork still writes each of the others, so no chart is left out silently.
+// Every deck is exported as shipped and, when OPF wrote at least one of its charts or tables, again with all of them left to the fork. The two
+// files must be byte-identical; a difference is printed per part and the run exits with 1. The report also counts the charts
+// and tables by writer, with the reason the fork still writes each of the others, so none is left out silently.
 import {readFileSync, readdirSync, statSync} from 'node:fs';
 import {join, relative} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {strFromU8, unzipSync} from 'fflate';
 import {toPptx} from '../dist/index.js';
 import {CHART_WRITER} from '../dist/chart-writer.js';
+import {TABLE_WRITER} from '../dist/table-writer.js';
+
+const WRITERS = {chart: CHART_WRITER, table: TABLE_WRITER};
 
 const equal = (a, b) => a !== undefined && b !== undefined && Buffer.compare(a, b) === 0;
 
@@ -34,13 +37,17 @@ export function packageDifferences(own, vendor, prefix = '') {
   return differences;
 }
 
-/** Exports `deck` with both writers: `{charts, differences}`; `charts` holds one `{chart, covered, reason}` per classic chart. */
-export async function compareChartWriters(deck, options = {}) {
-  const charts = [];
-  const own = await toPptx(deck, {...options, [CHART_WRITER]: {mode: 'own', report: event => charts.push(event)}});
-  if (!charts.some(chart => chart.covered)) return {charts, differences: []};
-  const vendor = await toPptx(deck, {...options, [CHART_WRITER]: {mode: 'vendor'}});
-  return {charts, differences: equal(own, vendor) ? [] : packageDifferences(own, vendor)};
+/**
+ * Exports `deck` with both writers: `{objects, differences}`; `objects` holds one `{kind, name, covered, reason}` per classic chart and
+ * table. `only` compares one kind and leaves the other to OPF's writer in both files.
+ */
+export async function compareWriters(deck, options = {}, only) {
+  const objects = [];
+  const own = await toPptx(deck, {...options, ...Object.fromEntries(Object.entries(WRITERS).map(([kind, option]) => [option, {mode: 'own', report: ({[kind]: name, ...event}) => objects.push({kind, name, ...event})}]))});
+  const compared = only ? [only] : Object.keys(WRITERS);
+  if (!objects.some(({kind, covered}) => covered && compared.includes(kind))) return {objects, differences: []};
+  const vendor = await toPptx(deck, {...options, ...Object.fromEntries(compared.map(kind => [WRITERS[kind], {mode: 'vendor'}]))});
+  return {objects, differences: equal(own, vendor) ? [] : packageDifferences(own, vendor)};
 }
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
@@ -53,29 +60,32 @@ async function main(args) {
   const {loadFonts} = await import('@openpresentation/opf-render/fonts-node');
   const fonts = await loadFonts({pack: 'office', fallbackFamily: 'Roboto', strictGlyphs: false});
   const picture = new Uint8Array(readFileSync(new URL('../test/fixtures/images/wide.png', import.meta.url)));
-  const reasons = new Map();
-  let decks = 0, compared = 0, own = 0, different = 0, failed = 0;
+  const counts = Object.fromEntries(Object.keys(WRITERS).map(kind => [kind, {own: 0, reasons: new Map()}]));
+  let decks = 0, compared = 0, different = 0, failed = 0;
   for (const path of paths) {
     const deck = JSON.parse(readFileSync(path, 'utf8'));
     if (!Array.isArray(deck.slides)) continue;
     let result;
-    try { result = await compareChartWriters(deck, {fonts, imageResolver: async () => picture}); }
+    try { result = await compareWriters(deck, {fonts, imageResolver: async () => picture}); }
     catch (error) { failed += 1; console.log(`NOT EXPORTED ${relative(root, path)}: ${error.code ?? ''} ${error.message}`); continue; }
     decks += 1;
-    const covered = result.charts.filter(chart => chart.covered).length;
-    own += covered;
-    if (covered) compared += 1;
-    for (const {reason} of result.charts.filter(chart => !chart.covered)) reasons.set(reason, (reasons.get(reason) ?? 0) + 1);
+    if (result.objects.some(({covered}) => covered)) compared += 1;
+    for (const {kind, covered, reason} of result.objects) {
+      if (covered) counts[kind].own += 1;
+      else counts[kind].reasons.set(reason, (counts[kind].reasons.get(reason) ?? 0) + 1);
+    }
     if (result.differences.length) {
       different += 1;
       console.log(`DIFFERENT ${relative(root, path)}`);
       for (const difference of result.differences) console.log(`  ${difference.part}\n    own:  ${JSON.stringify(difference.own)}\n    fork: ${JSON.stringify(difference.vendor)}`);
     }
   }
-  const vendor = [...reasons.values()].reduce((sum, count) => sum + count, 0);
-  console.log(`${decks} decks exported, ${failed} not exported. ${compared} have a chart OPF writes itself: ${compared - different} byte-identical, ${different} different.`);
-  console.log(`${own + vendor} classic charts: ${own} written by OPF, ${vendor} by the fork.`);
-  for (const [reason, count] of [...reasons].sort((x, y) => y[1] - x[1])) console.log(`  ${count} ${reason}`);
+  console.log(`${decks} decks exported, ${failed} not exported. ${compared} have a chart or table OPF writes itself: ${compared - different} byte-identical, ${different} different.`);
+  for (const [kind, {own, reasons}] of Object.entries(counts)) {
+    const vendor = [...reasons.values()].reduce((sum, count) => sum + count, 0);
+    console.log(`${own + vendor} ${kind === 'chart' ? 'classic charts' : 'tables'}: ${own} written by OPF, ${vendor} by the fork.`);
+    for (const [reason, count] of [...reasons].sort((x, y) => y[1] - x[1])) console.log(`  ${count} ${reason}`);
+  }
   if (different || failed) process.exitCode = 1;
 }
 

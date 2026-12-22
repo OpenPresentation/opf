@@ -14,6 +14,7 @@ import {PICTURE_SCALE, defaultSlideRasterizer, pictureDeck} from './picture-slid
 import {giveNotesMastersOwnThemes, giveSlidesScriptMasters} from './master-themes.js';
 import {legacyVendorOutput} from './vendor-compat.js';
 import {CHART_WRITER,attachOwnChart,chartWriterPlan} from './chart-writer.js';
+import {TABLE_WRITER,attachOwnTables,standInRows,tableWriterPlan,tableXml} from './table-writer.js';
 import {pointSeriesWorkbookReader,readChartCategoryHeading,writeChartCategoryHeading,writeChartWorkbookFormats,repairChartWorkbookRanges} from './chart-workbook.js';
 import {applyChartNumberFormats,chartNumber,groupsThousands,excelCode,formattedColumns,inlineChartData,inlineTableData,isDatasetRef,numericRanges,resolveChartData} from './chart-data.js';
 import {attachDataProvenance,chartDataRecord,chartEvidence,readDataTag,readDatasetsTag,readDatasourcesTag,recordedSeriesCodes,restoreChartData,restoreTableData,seriesCodesFromRecord,tableDataRecord,tableCellEvidence,tableEnvironmentEvidence} from './data-provenance.js';
@@ -429,6 +430,8 @@ export async function toPptx(input, options = {}) {
   // The charts OPF writes itself (src/chart-writer.js), by object name; the vendored fork writes the others.
   context.ownCharts = new Map();
   context.chartWriter = options[CHART_WRITER];
+  context.ownTables = new Map();
+  context.tableWriter = options[TABLE_WRITER];
   context.frameAlts = new Map();
   context.chartFonts = new Map();
   context.chartPalettes = new Map();
@@ -5092,6 +5095,21 @@ function tableNumberLanguage(presentation, path) {
   return language === undefined ? {} : {language};
 }
 
+// Every table goes through here: the fork places the frame, with a stand-in table when OPF's own writer covers this one, and that
+// writer's table takes its place when the package is normalized (attachOwnTables).
+function placeTable(slide, context, rows, options) {
+  const {plan, reason} = tableWriterPlan(rows, options);
+  context.tableWriter?.report?.({table: options.objectName, covered: plan !== undefined, ...(reason ? {reason} : {})});
+  if (!plan || context.tableWriter?.mode === 'vendor') {
+    slide.addTable(rows, options);
+    return;
+  }
+  const {objectName, x, y, w, h} = options;
+  slide.addTable(standInRows(rows), {objectName, x, y, w, h});
+  // The fork has numbered the links on their own objects.
+  context.ownTables.set(objectName, tableXml(plan, hyperlink => hyperlink._rId));
+}
+
 function addTablePayload(slide, authoredTable, region, context, options, path, presentation) {
   // RR-54: a dataset-backed table is laid out as its inline copy (composition normally hands that over already); core's
   // layout gives each body cell its display text (a number with a format becomes its formatted text) and each DataColumn
@@ -5215,7 +5233,7 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
   // its square dot (sysDot) is one on, one off. A dashed border (four on, three off) is PowerPoint's dash exactly.
   if (layout.rows.some(row => row.cells.some(cell => Object.values(cell.style?.borders ?? {}).some(border => border?.dash === 'dot' && (border.width ?? 1) > 0))))
     options.onDiagnostic?.({code: 'export-lossy', feature: 'border-dot', path, message: 'A dotted table border exports as PowerPoint\'s square dot, one line width on and one off; the preview leaves two widths between dots, so the dots sit closer together in PowerPoint.'});
-  slide.addTable(rows, {
+  placeTable(slide, context, rows, {
     objectName,
     x: region.x,
     y: region.y,
@@ -7158,6 +7176,11 @@ async function normalizePptxZip(raw, context) {
     throw new OPFPptxError("packaging-failed", "Generated PPTX could not be read back as a ZIP.", {
       cause: errorMessage(error)
     });
+  }
+
+  if (context.ownTables.size) {
+    for (const path of Object.keys(entries)) if (/^ppt\/slides\/slide\d+\.xml$/.test(path)) entries[path] = encodeText(attachOwnTables(decodeText(entries[path]), context.ownTables));
+    if (context.ownTables.size) throw new OPFPptxError('packaging-failed', 'Generated table frame is missing.');
   }
 
   // RR-96: slide colors that are scheme colors become schemeClr first, so every fingerprint of a shape's properties (card frames, picture

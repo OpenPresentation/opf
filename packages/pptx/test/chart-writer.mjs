@@ -1,11 +1,11 @@
 // OPF's own chart writer (src/chart-writer.js, src/chart-workbook-writer.js) against the vendored fork: every deck below
-// is exported with both and the two files are byte-identical. scripts/compare-chart-writer.mjs does the same over the example decks.
+// is exported with both and the two files are byte-identical. scripts/compare-writers.mjs does the same over the example decks.
 import assert from 'node:assert/strict';
 import {strFromU8, unzipSync} from 'fflate';
 import {toPptx} from '../dist/index.js';
 import {CHART_WRITER, chartWriterPlan} from '../dist/chart-writer.js';
 import {chartWorkbookParts, columnName} from '../dist/chart-workbook-writer.js';
-import {compareChartWriters, packageDifferences} from '../scripts/compare-chart-writer.mjs';
+import {compareWriters, packageDifferences} from '../scripts/compare-writers.mjs';
 
 const columns = ['Quarter', 'North', 'South & "East"'];
 const rows = [['Q1', 5, 2.5], ['Q2 <late>', 0, -3], ['Q3', null, 4], ['Q4', -1.25, 0], ["Q5's", 'n/a', 1234567]];
@@ -80,15 +80,15 @@ covered['sunburst: two levels of categories'] = deck({type: 'sunburst', data: tr
 for (const type of ['stacked-column', '100pct-stacked-column', 'stacked-bar', '100pct-stacked-bar', 'stacked-line', 'stacked-line-with-markers', 'stacked-area', '100pct-stacked-area']) covered[type] = deck({type, data: {columns, rows: rows.map(([key], index) => [key, index, index + 2])}});
 
 for (const [name, presentation] of Object.entries(covered)) {
-  const {charts, differences} = await compareChartWriters(presentation);
-  assert.deepEqual(charts, [{chart: 'OPF chart 1', covered: true}], `${name}: OPF writes the chart`);
+  const {objects: charts, differences} = await compareWriters(presentation, {}, 'chart');
+  assert.deepEqual(charts, [{kind: 'chart', name: 'OPF chart 1', covered: true}], `${name}: OPF writes the chart`);
   assert.deepEqual(differences, [], `${name}: the file is the fork's, byte for byte`);
 }
 
 // What is not covered stays with the fork, whole, and says why: more lines or slices than colors, which the fork colors at random.
 {
-  const {charts} = await compareChartWriters(deck({type: 'line', data: many}));
-  assert.deepEqual(charts, [{chart: 'OPF chart 1', covered: false, reason: 'more line series than colors'}]);
+  const {objects: charts} = await compareWriters(deck({type: 'line', data: many}), {}, 'chart');
+  assert.deepEqual(charts, [{kind: 'chart', name: 'OPF chart 1', covered: false, reason: 'more line series than colors'}]);
 }
 const series = () => [{name: 'V', labels: ['a', 'b'], values: [1, 2]}];
 const options = {barDir: 'col', barGapWidthPct: 150, chartColors: ['112233']};
@@ -136,7 +136,7 @@ for (const type of ['column', 'line', 'area', 'pie', 'radar']) {
   };
   assert.deepEqual(await names('own'), ['Q1', '', 'Q3', 'Q4']);
   assert.deepEqual(await names('vendor'), ['Q1', 'Q3', 'Q4', undefined], 'the fork still has the fault this writer corrects');
-  const {differences} = await compareChartWriters(presentation);
+  const {differences} = await compareWriters(presentation, {}, 'chart');
   assert.deepEqual(differences.map(({part}) => part.replace(/^.*!/, '')), ['xl/sharedStrings.xml'], 'nothing else differs, the drawn chart included');
 }
 

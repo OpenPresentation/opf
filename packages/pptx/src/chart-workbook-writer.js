@@ -1,7 +1,7 @@
 // The Excel workbook embedded with a chart ("Edit Data" in PowerPoint): one sheet with the categories in column A and a column per
 // series. chart-writer.js puts it in place of the vendored fork's, part for part the same (see there); index.js then names the category
 // column, writes the number formats, blanks the gaps and zips it (normalizeNestedZip).
-import {escapeChartText as escape} from './chart-text.js';
+import {escapeXmlText as escape} from './xml-text.js';
 
 /** The Excel name of a column, from 1: A, B, ..., Z, AA. */
 export function columnName(index) {
