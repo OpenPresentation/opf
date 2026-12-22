@@ -13,6 +13,8 @@
 
 ## Progress
 
+2026-12-21 — Private collections accept saved revisions, exact object pointers and public pins. Each bookmark can carry a private label and a Studio destination. A link to another Studio opens a separate tab. Version links find the first matching slide, while object links open an independent draft. Local Convex and browser tests exercised two identities, labels, filtering, cross-Studio links and withdrawal. The Clerk development scenario in `tests/signed-in/studio-collections.spec.ts` on .com still needs the hosted environment.
+
 2026-12-21 — A shared Studio finder groups all 47 routes into the 12 inventory families and searches by task as well as name. Both sites supply their own links so Layout Studio retains its separate routes.
 
 2026-12-21 — The site importer matched 321 compared PowerPoint images in 54 public JSON examples from the release-tier run on `bafb34098`. A local rehearsal outside the site checked both generation and late attachment to an immutable archive. No images were approved or published by that rehearsal. Keynote support has fixture coverage pending the revised operator run.
