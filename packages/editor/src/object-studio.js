@@ -1,9 +1,13 @@
 import { embed, resolveSlideContext, validate } from "@openpresentation/opf";
 export { mountStudioFinder } from "./studio-finder.js";
+export { studioSelection, studioSelectionParams } from "./studio-navigation.js";
 import { CHART_LEGEND_POSITIONS, readChartOptions, setChartOptions } from "./chart-options.js";
+import { chartTypeControl, createStudioTools } from "./studio-chart-tools.js";
+import { createExampleGallery, indexStudioExamples } from "./studio-examples.js";
 import { METRIC_TRENDS, readMetricTrend, setMetricTrend } from "./content-actions.js";
 import { readTableStyleOfTable, setTableStyle, TABLE_STYLE_PRESETS } from "./table-options.js";
 import { createOpfEditor } from "./workspace.js";
+import { focusStudioError, followStudioCursor, revealStudioObject } from "./studio-navigation.js";
 import { listSwitchOptions, switchDimension } from "./switches.js";
 import { setDesignVariant } from "./design-variants.js";
 import { studioDesignKeys } from "./studio-catalog.js";
@@ -39,6 +43,7 @@ export const chartStudio = {
   kind: "chart",
   objects: (deck, index) => blockObjects(deck, index, "chart"),
   controls({ value, path }, editor, select) {
+    chartTypeControl({ value, path }, editor, select);
     const { fields, state } = readChartOptions(value, editor.getDocument());
     if (fields.legend) select("Legend", CHART_LEGEND_POSITIONS, state.legend, (legend) =>
       setChartOptions(editor.session, path, { legend }));
@@ -304,7 +309,7 @@ export function inspectObject(deck, index, target, catalogs) {
 }
 
 /** A host supplies fonts, catalogs, exporters and optional account actions. Only the session owns a working copy. */
-export function mountObjectStudio(root, adapter, { examples, actions = [], ...options }) {
+export function mountObjectStudio(root, adapter, { examples, actions = [], initialObject, ...options }) {
   const dom = root.ownerDocument;
   function add(parent, tag, text) {
     const el = dom.createElement(tag);
@@ -340,21 +345,50 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
   const code = add(inspector, "pre");
   code.tabIndex = 0;
   code.setAttribute("role", "region");
+  const entries = indexStudioExamples(examples, options.slideIndex);
+  const renderOptions = options.renderOptions ?? (adapter.kind === "variable" || adapter.kind === "template" ? { variables: {} } : {});
   const editor = createOpfEditor(frame, {
-    ...(adapter.kind === "variable" || adapter.kind === "template" ? { renderOptions: { variables: {} } } : {}),
+    renderOptions,
     layout: "full", panels: { thumbnails: false, review: false, design: false, sorter: false, outline: false, layouts },
-    guardUnload: true, ...options, document: examples[0].document,
+    guardUnload: true, ...options, document: entries[0].document, slideIndex: entries[0].slide,
   });
+  const tools = ["chart", "table"].includes(adapter.kind)
+    ? createStudioTools(frame, editor, message => { status.textContent = message; }) : undefined;
   let active = "Object";
-  let selected = "";
+  let selected = initialObject ?? "";
   let part;
   let stopped = false;
   let picker;
+  function openExample(entry) {
+    if (!entry || stopped) return;
+    options.beforeImport?.();
+    selected = "";
+    part = undefined;
+    if (!editor.setDocument(entry.document, { rebase: false })) throw Error("Cannot open the selected example.");
+    editor.setSlide(entry.slide);
+    if (entry === entries[0] && initialObject !== undefined) selectObject(initialObject);
+  }
+  const examplesView = createExampleGallery(root, entries, editor, {
+    ...renderOptions, catalogs: options.catalogs,
+    ...(options.imageResolver ? { imageResolver: options.imageResolver } : {}),
+  }, entry => run(() => openExample(entry))());
   function current() {
     const deck = editor.getDocument();
     const targets = adapter.objects(deck, editor.slideIndex);
     const target = targets.find(({ path }) => path === selected) ?? targets[0];
     return { deck, targets, target };
+  }
+  function selectObject(path) {
+    if (stopped) return false;
+    const target = current().targets.find(item => item.path === path);
+    if (!target) return false;
+    selected = path;
+    if (editor.sourceState?.status.kind === "valid") {
+      if (path.startsWith("slides.")) editor.select(path);
+      if (editor.sourcePane) revealStudioObject(editor.sourcePane, target);
+    }
+    refresh();
+    return true;
   }
   function inspect() {
     if (!inspector.open) return;
@@ -435,7 +469,12 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
     status.textContent = "";
     inspect();
     if (editor.sourceState?.status.kind !== "valid") {
+      tools?.update();
       status.textContent = "Fix the source to resume editing.";
+      if (editor.sourcePane) button(controls, "Show first error", () => {
+        const message = focusStudioError(editor);
+        if (message) status.textContent = message;
+      });
       return;
     }
     function select(label, choices, initial, update) {
@@ -443,7 +482,10 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
       field.dataset.studioField = label;
       for (const choice of choices) add(field, "option", choice);
       field.value = initial;
-      field.onchange = run(() => { update(field.value); });
+      field.onchange = run(() => {
+        try { update(field.value); }
+        catch (error) { field.value = initial; throw error; }
+      });
     }
     function fields(entries, update) {
       const pane = add(controls, "details");
@@ -465,16 +507,8 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
         void run(() => { update(values); })();
       };
     }
-    select("Example", ["Choose…", ...examples.map((e) => e.label)], "Choose…", (label) => {
-      const sample = examples.find((e) => e.label === label);
-      if (sample) {
-        options.beforeImport?.();
-        selected = "";
-        part = undefined;
-        if (!editor.setDocument(sample.document, { rebase: false })) throw Error("Cannot open the selected example.");
-        editor.setSlide(0);
-      }
-    });
+    select("Example", ["Choose…", ...entries.map(e => e.name)], "Choose…", name => openExample(entries.find(e => e.name === name)));
+    if (examplesView) button(controls, "Browse examples", run(examplesView.open)).setAttribute("aria-haspopup", "dialog");
     if (adapter.kind === "asset") upload("Add picture and slide", async file => {
       selected = await addPictureAsset(editor, file);
       refresh();
@@ -484,14 +518,11 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
       editor.session.applyPatch([{ op: "add", path: "/extensions", value: { ...deck.extensions, [exportKey]: { reader: "powerpoint" } } }]);
     }));
     if (!target) {
+      tools?.update();
       status.textContent = "No " + adapter.kind + " on this slide.";
       return;
     }
-    if (targets.length > 1) select("Object", targets.map((item) => item.path), target.path, (path) => {
-      selected = path;
-      editor.select(targets.find(item => item.path === path)?.parts ?? path);
-      refresh();
-    });
+    if (targets.length > 1) select("Object", targets.map((item) => item.path), target.path, selectObject);
     if (adapter.kind === "shape" && target.value.shape) picker = drawingPicker(button(controls, "Shape", null), target, run);
     if (adapter.kind === "icon") picker = iconDialog(button(controls, "Icon gallery", null), target, editor);
     function choosePart(label, count, names) {
@@ -517,6 +548,10 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
       button(controls, label, () => input.click());
     }
     adapter.controls?.(target, editor, select, fields, choosePart, upload);
+    if (adapter.kind === "chart" && !controls.querySelector('[data-studio-field="Chart type"]')) {
+      add(controls, "small", "Only " + target.value.type + " fits these settings. Choose another example to try a different data layout.");
+    }
+    tools?.update(target, (name, toggle) => button(controls, name, run(toggle)));
     if (adapter.kind === "catalog") {
       const settings = portabilitySettings(editor.getDocument(), target, options.catalogs);
       add(controls, "small", settings.group + " · " + settings.kind + " · " + settings.id + " · " +
@@ -573,6 +608,10 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
     if (adapter.kind === "embed") add(controls, "small", "Preview and PowerPoint use a linked picture or card. The editor never opens the page.");
     if (layouts) button(controls, "Edit regions", run(editRegions));
     else if (target.path) button(controls, "Edit " + adapter.kind, () => editor.select(target.parts ?? target.path));
+    if (editor.sourcePane) button(controls, "Show in source", () => {
+      const range = revealStudioObject(editor.sourcePane, target, true);
+      status.textContent = range?.exact ? "" : "This setting has no separate entry in the current source.";
+    });
     if (adapter.kind === "data-source") add(controls, "small", "Provenance only. OPF never connects or refreshes. Keep credentials out.");
     if (adapter.kind === "template") button(controls, "Copy filled example", run(async ({ deck }) => {
       await dom.defaultView.navigator.clipboard.writeText(JSON.stringify(filledExample(deck, options.catalogs), null, 2));
@@ -590,10 +629,26 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
   editor.on("source", refresh);
   editor.on("sync", refresh);
   editor.on("slide", refresh);
+  editor.on("cursor", ({ pointer }) => {
+    if (stopped) return;
+    const match = followStudioCursor(editor, adapter, pointer);
+    if (!match || match.path === selected) return;
+    selected = match.path;
+    if (selected.startsWith("slides.")) editor.select(selected);
+    refresh();
+  });
   editor.on("selection", ({ path }) => {
     const match = current().targets.findLast((item) => path === item.path || path?.startsWith(item.path + "."));
     if (match && match.path !== selected) { selected = match.path; refresh(); }
   });
-  editor.ready.then(refresh).catch((error) => { if (!stopped) status.textContent = error.message; });
-  return { editor, destroy() { stopped = true; picker?.destroy(); editor.destroy(); bar.remove(); report?.remove(); frame.remove(); inspector.remove(); } };
+  editor.ready.then(() => {
+    if (stopped) return;
+    if (initialObject === undefined || !selectObject(initialObject)) refresh();
+  }).catch((error) => { if (!stopped) status.textContent = error.message; });
+  return {
+    editor,
+    get selectedObject() { return stopped ? undefined : current().target?.path; },
+    selectObject,
+    destroy() { stopped = true; picker?.destroy(); examplesView?.destroy(); tools?.destroy(); editor.destroy(); bar.remove(); report?.remove(); frame.remove(); inspector.remove(); },
+  };
 }

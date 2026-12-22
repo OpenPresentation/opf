@@ -19,6 +19,12 @@ Store immutable JSON and rendered assets by version. Reuse a frozen manifest on 
 
 The supplied pilot has 167 examples in 15 topics and 127 change notes from commit `61ab44bb71fafd0d4bab18b623801a666089682a`. Its Keynote-reader export is displayed in PowerPoint. Only label actual Keynote output Keynote.
 
+## Keeping the selected object
+
+The .org handoff sends the embedded deck, zero-based slide number and an escaped JSON Pointer in the URL fragment. The .com Studio matches the pointer against the objects its adapter can edit on that slide. A missing or ambiguous selection stops the import. Old links with only a deck continue to open the first matching object on slide one. The address only selects a field in the transferred copy. It grants no account access.
+
+An explicit sign-in can keep the draft, slide and selected object in session storage in the current tab for up to 30 minutes. Only a short-lived draft ID goes into the redirect URL. Restoring the draft consumes it. Saving a revision or publishing a reviewed copy still requires a separate action.
+
 ## Library reference contract
 
 1. Allocate opaque, permanent object IDs with an immutable kind and owner tenant. Store append-only numbered revisions containing canonical embedded OPF, object pointer, format and engine versions, asset digests, content digest and optional fork origin. Compare the expected head on save. A stale save offers reload or fork. Restore creates a revision. Collections are private membership lists. Publication explicitly selects one revision and reuse license, independently of later saves.
@@ -66,5 +72,7 @@ The public gallery issues `opf-library:pub_<encoded-id>@<sha256>` after projecti
 The account application's browser can read the public projection without a private credential. Its hosted API and MCP keep their existing principal checks and rate limits. Search by kind and title using `search_studio_gallery`, then send the selected reference to `read_studio_object`. JSON source stays ordinary OPF. The application resolves references explicitly, with no fetch during rendering. The public ZIP carries the example, lock and license separately. Public and private references use distinct parsers and data sources.
 
 ## Acceptance and resumption
+
+For pre-release integration, [test both local Workers with packed dependencies](local-testing.md). The archive and the development editor have different provenance requirements.
 
 Read [the inventory](inventory.md) and [roadmap](burndown.md). Inspect all three branch heads and the release operator's latest status before integration. Never update the operator's worktree, pins, gates or native jobs. Completion requires the same edit, validation, copy, render, download and reuse tests across adapters, archived version replay, and account isolation tests on the full application. Production launch follows each site's own preview and verification contract.

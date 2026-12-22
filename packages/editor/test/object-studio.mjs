@@ -6,9 +6,10 @@ import { portableIcons } from "../dist/studio-icon-controls.js";
 import { addPictureAsset } from "../dist/studio-media-controls.js";
 import { compareRoundTrip, embedDependencies, makeLocal, readBack, useRecord } from "../dist/studio-portability-controls.js";
 import { exportPreferences, exportKey, portabilityObjects, withExportSettings } from "../dist/studio-catalog.js";
-import { inlineDatasets, validate } from "@openpresentation/opf";
+import { CHART_TYPES, chartDrawPlan, inlineDatasets, resolveChartData, validate } from "@openpresentation/opf";
 import { filledExample } from "../dist/studio-data-controls.js";
 import { createEditorSession } from "../dist/index.js";
+import { setChartCells } from "../dist/chart-data.js";
 import { chartStudio, contentStudios, inspectObject, studioLayoutRecord } from "../dist/object-studio.js";
 import { sampleDeck, validateLayoutRecord } from "../dist/layout-editor.js";
 import { searchShapes, setShapePreset } from "../dist/shape-options.js";
@@ -218,6 +219,7 @@ assert.equal(first.path, "slides.0.blocks.0.blocks.0.chart");
 assert.equal(second.path, "slides.0.blocks.1.chart");
 assert.ok(inspectObject(deck, 0, second, catalogs)["Catalog records"].default.themes);
 chartStudio.controls(second, {session, getDocument: () => session.presentation}, (label, choices, initial, update) => {
+  if (label === "Chart type") return;
   assert.equal(label, "Legend");
   assert.ok(choices.includes("bottom"));
   assert.equal(initial, "default");
@@ -227,6 +229,43 @@ assert.equal(session.presentation.slides[0].blocks[1].chart.legend, "bottom");
 assert.equal(session.presentation.slides[0].blocks[0].blocks[0].chart.legend, undefined);
 session.undo();
 assert.deepEqual(session.presentation, deck);
+
+// Every chart type has a real editable input. A valid deck that draws as a
+// fallback or loses a series is not a demonstration of the requested type.
+const chartExamples = studioExamples("chart");
+assert.deepEqual(chartExamples.map(item => item.label).sort(), [...CHART_TYPES].sort());
+for (const { label, document } of chartExamples) {
+  const [target] = chartStudio.objects(document, 0);
+  const resolved = resolveChartData(target.value, document);
+  assert.ok(resolved.ok, label);
+  const plan = chartDrawPlan(target.value, resolved);
+  assert.equal(plan.type, label);
+  assert.equal(plan.fallback, undefined, label);
+  assert.deepEqual(plan.dropped, [], label);
+}
+{
+  const control = (item) => {
+    let picker;
+    chartStudio.controls(item, { session, getDocument: () => session.presentation }, (name, options, initial, change) => {
+      if (name === "Chart type") picker = { options, initial, change };
+    });
+    return picker;
+  };
+  const picker = control(second);
+  assert.equal(picker.initial, "column");
+  assert.ok(picker.options.includes("line"));
+  for (const id of ["world", "stock", "bubble"]) assert.ok(!picker.options.includes(id), id);
+  picker.change("line");
+  assert.deepEqual(chartStudio.objects(session.presentation, 0).map(t => t.value.type), ["column", "line"]);
+  session.undo();
+  assert.deepEqual(session.presentation, deck);
+  const protectedChart = { ...second.value, referenceLines: [{ value: 10 }] };
+  session.set(second.path, protectedChart);
+  const limited = control({ ...second, value: protectedChart });
+  assert.ok(limited.options.includes("line"));
+  assert.ok(!limited.options.includes("pie"));
+  session.undo();
+}
 
 assert.deepEqual(Object.keys(contentStudios).sort(), [...studioKinds].sort());
 assert.throws(() => studioExamples("__proto__"), /Unknown/);
@@ -286,6 +325,13 @@ for (const kind of studioKinds) {
       const values = Object.fromEntries(entries.map(([key, , initial]) => [key, initial ?? ""]));
       const key = kind === "diagram" ? "alt" : entries[0][0];
       edits.push(() => update({ ...values, [key]: kind === "color-scheme" || kind === "background" ? "#332266" : "Changed" }));
+    });
+    if (kind === "chart") edits.push(() => {
+      // Some types have neither a legend nor a compatible type switch.
+      // Edit the last data column through the mounted grid's command.
+      const column = target.value.data.columns.length - 1;
+      setChartCells(session, target.path, [{ section: "body", row: 0, column, text: "37" }]);
+      assert.equal(chartStudio.objects(session.presentation, 0)[0].value.data.rows[0][column], 37);
     });
     if (kind === "catalog" && target.group !== "custom") edits.push(() => {
       assert.equal(makeLocal(editor, target), "catalogs.custom.colorSchemes.sea");

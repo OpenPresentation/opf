@@ -1771,6 +1771,48 @@
 
 /* ---------------------------------------------------------------- chart options (opf-chart-*, opf-co-*) */
 
+.opf-studio-tools {
+  min-width: 0;
+  max-width: 100%;
+  margin: 8px 0;
+  padding: 12px;
+  border: 1px solid var(--opf-ui-border);
+  border-radius: 8px;
+  background: var(--opf-ui-surface);
+  color: var(--opf-ui-fg);
+  overflow: auto;
+}
+
+.opf-studio-tools > button {
+  display: block;
+  margin: 0 0 4px auto;
+  padding: 5px 12px;
+  border: 1px solid var(--opf-ui-border);
+  border-radius: 6px;
+  background: var(--opf-ui-bg);
+  color: inherit;
+  cursor: pointer;
+}
+
+.opf-studio-tools .opf-chart-options:not([hidden], .opf-chart-bands) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+  gap: 12px 20px;
+}
+
+.opf-studio-tools .opf-co-title {
+  grid-column: 1 / -1;
+}
+
+.opf-studio-tools .opf-co-group {
+  min-width: 0;
+}
+
+/* The Studio toolbar already exposes the legend position. */
+.opf-studio-tools [data-group="legend"] {
+  display: none;
+}
+
 .opf-chart-options {
   margin: 8px 0;
   padding: 8px 0;

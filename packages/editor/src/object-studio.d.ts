@@ -5,7 +5,11 @@ import type { StudioKind } from "./studio-catalog.js";
 /** Enhance the navigation's data-studio-kind links. Returns a cleanup function. */
 export declare function mountStudioFinder(nav: HTMLElement): () => void;
 
-export interface StudioTarget { path: string; value: unknown }
+export interface StudioTarget { path: string; parts?: readonly string[]; value: unknown }
+/** Carry the current slide and exact object in the deck link's fragment. */
+export declare function studioSelectionParams(slideIndex: number, target: StudioTarget): URLSearchParams;
+/** Resolve an embedded deck link against its Studio, rejecting mismatched targets. */
+export declare function studioSelection(adapter: ObjectStudioAdapter, deck: unknown, params: URLSearchParams): {slideIndex: number; initialObject: string};
 export interface ObjectStudioAdapter {
   kind: string;
   objects(deck: unknown, index: number): StudioTarget[];
@@ -24,9 +28,19 @@ export declare function studioLayoutRecord(deck: unknown, reference: unknown, ca
 export declare const contentStudios: Readonly<Record<StudioKind, ObjectStudioAdapter>>;
 export declare function inspectObject(deck: unknown, index: number, target: StudioTarget, catalogs?: readonly Catalog[]): Record<string, unknown>;
 export declare function mountObjectStudio(root: HTMLElement, adapter: ObjectStudioAdapter, options: Omit<OpfEditorOptions, "document" | "session" | "actions"> & {
-  examples: { label: string; document: unknown }[];
+  /** Menu and visual gallery entries. A zero-based slideIndex selects the slide to show and open. */
+  examples: { label: string; document: unknown; slideIndex?: number }[];
+  /** Adapter path to select in the first example on the initial slide. */
+  initialObject?: string;
   actions?: StudioAction[];
   readPptx?(bytes:Uint8Array, diagnostic:(issue:{message:string})=>void):Promise<unknown>;
   /** Before opening an example or imported presentation. Clear any save destination, or throw to cancel. */
   beforeImport?():void;
-}): { editor: OpfEditor; destroy(): void };
+}): {
+  editor: OpfEditor;
+  /** Current adapter path, suitable for a local draft of this exact document. */
+  readonly selectedObject: string | undefined;
+  /** Select a known target on the current slide, returning false when missing. */
+  selectObject(path: string): boolean;
+  destroy(): void;
+};

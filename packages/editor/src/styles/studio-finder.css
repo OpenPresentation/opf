@@ -99,3 +99,69 @@
   outline: 2px solid var(--opf-ui-ring);
   outline-offset: 2px;
 }
+
+.opf-example-gallery {
+  width: min(1080px, 94vw);
+}
+
+.opf-example-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr));
+  /* Keep room for each slide in a scrollable dialog, even with many rows. */
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 16px;
+  padding: 4px;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.opf-example-results button {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 8px 14px;
+  border-color: var(--opf-ui-border);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.opf-example-results button:is(:hover, :focus-visible) {
+  border-color: var(--opf-ui-accent);
+}
+
+.opf-example-results span {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 5px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--opf-ui-muted);
+  color: var(--opf-ui-muted-fg);
+  font-size: 13px;
+}
+
+.opf-example-results img {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.opf-example-results :is(strong, small) {
+  margin-inline: 5px;
+  max-width: 100%;
+}
+
+.opf-example-results small {
+  color: var(--opf-ui-muted-fg);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+}

@@ -1,6 +1,7 @@
 // Data only. Hosts can enumerate routes without loading the editor or renderer.
 export { searchStudios } from "./studio-directory.js";
 import { drawingStarters, drawingStudy } from "./studio-drawings.js";
+import { chartStarters, shipments } from "./studio-charts.js";
 import { structureStarters } from "./studio-structure.js";
 import { dataStarters } from "./studio-data.js";
 import { brandStarters, brandStudy } from "./studio-brand.js";
@@ -16,7 +17,6 @@ export { brandObjects, brandStudy, sampleMark } from "./studio-brand.js";
 export { dataObjects, dataStudy, dataKeys } from "./studio-data.js";
 export { structureObjects } from "./studio-structure.js";
 export { drawingObjects, drawingStudy, studioDrawingKeys } from "./studio-drawings.js";
-const shipments = { columns: ["Quarter", "North", "South"], rows: [["Q1", 24, 19], ["Q2", 28, 22], ["Q3", 35, 27], ["Q4", 41, 34]] };
 export const studioDesignKeys = Object.freeze({
   theme: "theme", colorScheme: "color-scheme", fontScheme: "font-scheme",
   title: "typography", subtitle: "typography", tag: "typography", background: "background",
@@ -65,7 +65,7 @@ const samples = {
     ["Chart beside commentary", "market-split", "row"],
     ["Commentary below chart", "market-stack", "column"],
   ],
-  chart: ["column", "line", "bar"].map((type) => [type, "Shipments by region", { type, data: shipments, alt: "Shipments rose in both regions, from 24 to 41 in the north and 19 to 34 in the south." }]),
+  chart: chartStarters,
   diagram: [
     ["Order flow", "Which orders need a review?", { source: "flowchart LR\n  A[Order] --> B{In stock?}\n  B -->|Yes| C[Ship]\n  B -->|No| D[Review]", alt: "An order ships when in stock and otherwise goes to review." }],
     ["Review volume", "Which teams review each other’s work?", { source: "chord\nPlatform,Web,38\nPlatform,Mobile,24\nWeb,Mobile,16\nMobile,Platform,21", alt: "Code reviews between three teams." }],

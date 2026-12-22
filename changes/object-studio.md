@@ -6,7 +6,13 @@ tour: [technical/relationship-charts#1, technical/diagram-families#1, technical/
 
 Search Studios by family, name or task. The shared browser finder uses the host's existing navigation links and supports keyboard navigation.
 
-Studio controls keep keyboard focus after edits. The source inspector identifies the selected view and supports keyboard scrolling of its JSON.
+Browse searchable slide previews inside each Studio. The gallery renders visible examples on demand and opens the featured slide as an editable copy.
+
+Chart Studio includes a starter for every chart type, a picker for compatible types, and controls for axes, labels, highlights, colors and bands. Chart and Table Studio share the editor’s data grid, including dataset editing and column mapping.
+
+Studio controls follow the object under the source cursor and keep keyboard focus after edits. Jump to the selected object's source or the first validation error. The source inspector identifies the selected view and supports keyboard scrolling of its JSON.
+
+Studio hosts can carry a slide and object selection between sites using `studioSelectionParams` and restore it with `studioSelection`. The receiving Studio checks the selection against the supplied deck.
 
 Choosing a Studio example calls the host's `beforeImport` hook so account integrations can start an independent draft or prevent a switch during a save.
 

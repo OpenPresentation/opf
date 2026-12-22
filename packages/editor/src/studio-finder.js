@@ -63,7 +63,10 @@ export function mountStudioFinder(nav) {
   search.oninput = filter;
   search.onkeydown = (event) => {
     if (event.isComposing) return;
-    if (event.key === "ArrowDown") {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      dialog.close();
+    } else if (event.key === "ArrowDown") {
       event.preventDefault();
       results.querySelector("a")?.focus();
     } else if (event.key === "Enter" && search.value.trim()) {
