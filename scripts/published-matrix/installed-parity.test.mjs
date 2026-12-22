@@ -6,6 +6,22 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import {linkModules} from './link-modules.mjs';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+
+test('the pinned gallery reproduces the 684 archived examples and their original revision', t => {
+  const work = mkdtempSync(path.join(os.tmpdir(), 'opf-parity-fixture-'));
+  t.after(() => rmSync(work, {recursive: true, force: true}));
+  const env = {...process.env};
+  delete env.GALLERY_DIR;
+  const script = fileURLToPath(new URL('installed-parity.mjs', import.meta.url));
+  execFileSync(process.execPath, [script, 'snippets', '--work', work], {env});
+  const bytes = readFileSync(path.join(work, 'dimension-audit/parity/out/snippets.json'));
+  assert.equal(JSON.parse(bytes).length, 684);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), '235bfa9e64cd15460f844326fdf172e9d93950a5e055c5bdd5f0e08912aa7063');
+  assert.equal(JSON.parse(readFileSync(path.join(work, 'sources/parity-pptx-gallery/package.json'))).gitHead, 'de1ddff');
+});
 
 function pkg(directory, name, version) {
   mkdirSync(path.join(directory, ...name.split('/')), {recursive: true});
