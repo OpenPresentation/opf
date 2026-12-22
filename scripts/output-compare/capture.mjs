@@ -93,7 +93,7 @@ async function browserPngEngine() {
 
 async function nodePngEngine() {
   const { toPng } = await distribution("index.js");
-  return { version: version("@resvg/resvg-js"), draw: (svg, { fontFiles }) => toPng(svg, { scale: 1, fonts: { fontFiles, useBundledFonts: false } }), close() {} };
+  return { version: version("resvg-napi"), draw: (svg, { fontFiles }) => toPng(svg, { scale: 1, fonts: { fontFiles, useBundledFonts: false } }), close() {} };
 }
 
 async function pdfEngine() {
