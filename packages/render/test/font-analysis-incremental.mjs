@@ -213,6 +213,17 @@ const count = big.slides.length;
     const have = new Set(held.map(keyOf));
     return result.value ? { value: result.value.filter(face => poolKeys.has(keyOf(face)) && !have.has(keyOf(face))) } : result;
   };
+  // An edit that no longer composes fails as in a new analysis: the same error, with the same findings, whatever was analyzed before.
+  {
+    const timeline = index => ({ timeline: { name: `Workstream ${index + 1} execution path`, events: ['May', 'Jun', 'Jul', 'Aug'].map(when => ({ when, what: 'Milestone', description: 'Confirm current state, owners, and constraints.' })) } });
+    const strict = count => ({ name: 'Plan', slides: [{ title: 'Execution paths', layout: 'process', composition: { overflow: 'error' }, blocks: Array.from({ length: count }, (_, index) => timeline(index)) }] });
+    const failure = run => { try { run(); } catch (error) { return { code: error.code, message: error.message, paths: error.diagnostics?.map(({ code, path }) => `${code} ${path}`) }; } };
+    const registry = holding(view.faces), warm = createFontAnalysis();
+    warm.faces(strict(1), options, registry);
+    const cold = failure(() => createFontAnalysis().faces(strict(8), options, registry));
+    assert.ok(cold?.paths?.length, 'the edited slide does not fit');
+    assert.deepEqual(failure(() => warm.faces(strict(8), options, registry)), cold);
+  }
   // OPF_FONT_EDIT_SHARD=i/n runs one of n parts; the default is every eighth deck, the whole set takes several minutes.
   const [part, parts] = (process.env.OPF_FONT_EDIT_SHARD ?? '0/8').split('/').map(Number);
   let skipped = 0, asked = 0, tried = 0;

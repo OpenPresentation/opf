@@ -355,8 +355,11 @@ export function createFontAnalysis() {
     // second composition of the edited slide on every keystroke, has nothing to add. A deck seen for the first time starts with
     // the narrow pass, because its faces are usually not held yet and real metrics of a partly held deck are thrown away.
     if (metrics && keys && memory.knows(contextOf(metricTag))) {
-      const real = realPass();
-      if (settled(real)) return sorted(real);
+      // A slide that does not compose fails as it does in a new analysis: the passes below run in their order and throw the first
+      // one's error, whose diagnostics are the ones of the estimated widths.
+      let real;
+      try { real = realPass(); } catch { real = undefined; }
+      if (real && settled(real)) return sorted(real);
     }
     const seen = recordPass(into => recordingMeasurement(settle, into, registry?.coverage), "narrow");
     if (metrics && settled(seen)) for (const [key, face] of realPass()) if (!seen.has(key)) seen.set(key, face);
