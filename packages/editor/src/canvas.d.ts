@@ -147,7 +147,10 @@ export interface CanvasEditor {
   /** Add starter content to a slide/group/region, converting implicit content when needed. */
   openInsertMenu(containerPath?: string,index?: number): void;
   select(path: string): void;
-  /** Start editing with all text selected (keyboard entry). Pointer entry places the caret at the pointer instead. */
+  /**
+   * Start editing with all text selected (keyboard entry). Pointer entry places the caret at the pointer instead. While the slide's fonts
+   * load nothing is drawn yet: the edit opens once the slide is drawn (`editingPath` is null until then).
+   */
   beginEdit(path: string, entry?: { point?: { clientX: number; clientY: number } }): void;
   /** How a pointer enters text editing now; `setTextEntry` changes it without remounting. */
   readonly textEntry: "click" | "dblclick";

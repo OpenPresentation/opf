@@ -101,6 +101,7 @@ export function createCanvasEditor(container, options = {}) {
     renderOptions = { variables: false, ...(options.renderOptions ?? {}) },
     showToken = 0,
     fontsShown = false,
+    pendingEdit = null,
     active = null,
     selectedPath = null,
     disposed = false,
@@ -560,6 +561,7 @@ export function createCanvasEditor(container, options = {}) {
       draft: !!active || !!layoutHandles.editingPath,
     });
     if (!active && !layoutHandles.editingPath && presentation === current()) updatePages(presentation);
+    if (pendingEdit) resumeEdit();
   }
   const coarse = win.matchMedia?.("(pointer: coarse)");
   function touchPad(svg, size) {
@@ -819,8 +821,21 @@ export function createCanvasEditor(container, options = {}) {
   }
   // entry: undefined selects all text (keyboard and programmatic entry); {point} places the caret at a client point;
   // {point, drag} also selects while the pressed pointer moves.
+  // The edit asked for while the slide's fonts were loading. It is dropped when its content changed or the user went on to something else.
+  function resumeEdit() {
+    const { path, entry, base, typed } = pendingEdit;
+    pendingEdit = null;
+    const focused = doc.activeElement;
+    if (active || (focused && focused !== doc.body && !root.contains(focused))) return;
+    if (JSON.stringify(editor.get(path)) !== base) return;
+    startEdit(path, entry);
+    if (!typed || active?.kind !== "text") return;
+    active.input.setRangeText(typed, active.input.selectionStart, active.input.selectionEnd, "end");
+    active.input.dispatchEvent(new win.Event("input", { bubbles: true }));
+  }
   function startEdit(path, entry) {
     if (disposed) return;
+    pendingEdit = null;
     if (active && active.path === path) return;
     if (active && !commit()) return;
     clearNotice();
@@ -831,6 +846,25 @@ export function createCanvasEditor(container, options = {}) {
     const value = editor.get(path);
     if (value === undefined) {
       report(new Error("This content no longer exists."));
+      return;
+    }
+    // Nothing is drawn while the slide's fonts load, so there is no text to type on yet: the edit opens once the slide is drawn.
+    const waiting = preview.querySelector(".opf-canvas-fonts");
+    if (waiting) {
+      const wait = pendingEdit = { path, entry, base: JSON.stringify(value), typed: "" };
+      waiting.tabIndex = -1;
+      waiting.style.outline = "none";
+      // What is typed meanwhile goes into the text once it opens; Escape gives the edit up.
+      waiting.addEventListener("keydown", (event) => {
+        if (pendingEdit !== wait || event.target !== waiting || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.key === "Escape") pendingEdit = null;
+        else if (event.key === "Backspace") wait.typed = [...wait.typed].slice(0, -1).join("");
+        else if ([...event.key].length === 1) wait.typed += event.key;
+        else return;
+        event.preventDefault();
+        event.stopPropagation();
+      });
+      waiting.focus({ preventScroll: true });
       return;
     }
     const target = getTarget(path),
@@ -980,6 +1014,7 @@ export function createCanvasEditor(container, options = {}) {
     return draft;
   }
   function openProperties(path, value) {
+    pendingEdit = null;
     const panel = doc.createElement("form");
     panel.setAttribute("aria-label", "Content properties");
     panel.style.cssText =
@@ -1201,6 +1236,7 @@ export function createCanvasEditor(container, options = {}) {
     }
   }
   function cancel(clear = true) {
+    pendingEdit = null;
     if (blockControls.editingPath) { blockControls.cancel(); render(); return; }
     blockControls.cancel();
     if (layoutHandles.editingPath) { layoutHandles.cancel(clear); return; }
@@ -1230,6 +1266,7 @@ export function createCanvasEditor(container, options = {}) {
     richToolbar.hide();
     imageCropper?.cancel();
     slideIndex = index;
+    pendingEdit = null;
     selectedPath = null;
     imageCropper?.sync(null);
     shapeHandles?.sync(null);
