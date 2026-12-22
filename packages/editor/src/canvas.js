@@ -979,11 +979,8 @@ export function createCanvasEditor(container, options = {}) {
     } else openProperties(path, value);
 
     if (options.titleEnterCommits && /^slides\.\d+\.title$/.test(path) && active?.input) {
-      const hint = doc.createElement("span");
-      hint.className = "opf-title-key-hint";
-      hint.textContent = options.labels?.titleEnterHint ?? "Enter to finish · Shift+Enter for a new line";
-      overlay.append(hint);
-      active.input.setAttribute("aria-description", hint.textContent);
+      // For screen readers only: nothing is drawn over the slide.
+      active.input.setAttribute("aria-description", options.labels?.titleEnterHint ?? "Enter to finish · Shift+Enter for a new line");
       active.input.addEventListener("keydown", event => {
         if (event.key !== "Enter" || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey ||
             event.isComposing || active?.composing || active?.rich?.composing || event.keyCode === 229) return;
