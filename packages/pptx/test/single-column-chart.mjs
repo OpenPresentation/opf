@@ -78,9 +78,9 @@ for (const type of types) {
   // RR-105: a chartex chart has the preview's picture as its fallback and no classic part; every other chart has one classic part.
   assert.equal(result.charts.length, native ? 0 : 1, `${type}: ${native ? 'no classic chart part' : 'a chart part is exported'}`);
   if (type === 'bubble') assert.match(result.chart, /<c:bubbleSize>[\s\S]*?<c:ptCount val="3"\/><c:pt idx="0"><c:v>1<\/c:v>/, 'bubble: every bubble has a size');
-  if (spec.family === 'xy') assert.deepEqual([...result.chart.matchAll(/<c:max val="([^"]*)"\/>/g)].map(([, max]) => Number(max) >= 3), [true, true], `${type}: the axes reach the values and the row numbers`);
   if (native) assert.match(result.slide, pictureFallback, `${type}: the fallback is the preview picture`);
   assert.equal(Boolean(result.chartex), native, `${type}: a chartEx part exactly for confirmed chartex types`);
+  if (spec.family === 'xy') assert.deepEqual([...result.chart.matchAll(/<c:max val="([^"]*)"\/>/g)].map(([, max]) => Number(max) >= 3), [true, true], `${type}: the axes reach the values and the row numbers`);
   // A histogram or Pareto chart bins the values themselves; every other type plots them against row numbers and says so.
   const binned = native && spec.binning;
   const adapted = result.chartDiagnostics.filter((diagnostic) => diagnostic.code === 'chart-data-adapted');
