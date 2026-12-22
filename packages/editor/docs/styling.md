@@ -359,6 +359,33 @@ A strip with a thicker ring and a round add button:
 }
 ```
 
+## Studio finder
+
+When embedding an object Studio on a page that disallows compiling JavaScript from strings, import
+`@openpresentation/opf/precompiled` before validating the initial example. This installs OPF’s build-time
+validators. Bundles that already select the `worker`, `workerd` or `edge-light` condition use them automatically.
+The finder itself needs only the directory and the host's links.
+
+`mountStudioFinder(nav)` from `@openpresentation/opf-editor/object-studio` enhances a navigation element with a search dialog. Give each link a Studio kind and mark the current page. The finder uses the existing destinations. Call the returned cleanup function when unmounting the navigation.
+
+| Hook | Kind | What it is |
+| --- | --- | --- |
+| `.opf-finder` | root | The modal dialog with a search field, result count and grouped links. |
+| `.opf-finder-open` | class | The button that opens the dialog. It sits outside the dialog in the same navigation element. |
+| `.opf-finder-results` | class | Scrollable grid of Studio families. |
+| `data-studio-kind` | attribute | The host link's object name, for example chart. |
+| `aria-current` | attribute | The host marks the active page with `page`. The matching result has the value `true`. |
+| `--opf-ui-muted` | token | Background of the current, hovered or focused result. |
+| `--opf-ui-ring` | token | Keyboard focus outline. |
+
+Use a stronger label for the current Studio while keeping its task description readable.
+
+```css
+.opf-finder a[aria-current] strong {
+  color: var(--opf-ui-accent);
+}
+```
+
 ## The element
 
 `<opf-editor>` is a block element that holds the editor; the editor mounts in a `div` inside it. Its default box (`display: block`, `position: relative`, `height: 600px`, `min-height: 240px`) is written with `:where()`, so any rule of yours wins, and you size and frame it like any block.

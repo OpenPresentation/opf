@@ -1,0 +1,26 @@
+# Phased roadmap
+
+| Item | State | Exit test |
+| --- | --- | --- |
+| ST-01 Discovery | Proposal written. Field and catalog inventory checked against the 47 shared routes | Inventory all schema and gallery families, document ownership, permissions and offline contract |
+| ST-02 Pilot | All 128 notes covered. The local browser pilot passed, including PowerPoint comparison and an edit across both sites. Release capture publication and hosted verification pending | Browse 0.38.0 by topic or search, compare authentic captures, copy complete source, deep-link to a chart, edit either pane, inspect, validate and export |
+| ST-03 Archives | Fresh tag replay with frozen and newly resolved packages, missed releases, archive search and browser checks passed locally. Hosted verification pending | Post-publish generator produces immutable, replayable tours. Report missing feature mappings, validate version and capture provenance, exercise rerun and repair paths |
+| ST-04 Account pilot | Checked on the local Convex backend with test identities. Hosted Clerk verification pending | Save a private chart, reopen a pinned version, publish, discover, fork and revoke. Prove separation with two users and anonymous reads |
+| ST-05 Reuse | Local browser checks passed for all 47 Studios with synthetic account reads. Hosted checks pending | Typed API and MCP reads, portable snapshots and lock files. Verify pinning, missing items, conflicts and offline use |
+| ST-06 Visual families | 47 shared adapters including Catalog and Export | Keep the standalone layout editor available. Add the remaining families with real samples and shared contract tests |
+| ST-07 Remaining inventory | All 47 Studio handoffs verified on local Workers. Accessibility, localization and rollout checks continue | Content, media, branding, intent, data authoring and portability adapters. Check keyboard, mobile, localization, font fidelity, accessibility and worker budgets |
+| ST-08 Rollout | Local report, hide and restore drill passed. Hosted rollout pending | Verified previews, historical replay, cross-site navigation, moderation and rollback drills before production |
+
+## Progress
+
+### 2026-12-22
+
+- **ST-01, ST-06, ST-07.** Mapped 188 definitions, 142 major-object properties, 17 schemas and 12 catalog directories. All 147 starters passed draft import. All 47 local Studios rendered, downloaded and reopened their own files under a strict script policy.
+- **ST-02.** Draft #1843 adds the shared editor. Chart and Table panels run in Deck Studio and disposable tour copies. Verified exact selection, read-only events, independent sessions, undo and invalid drafts. The local Workers passed 136 browser cases, including a 1.66 MB OPF file transfer.
+- **ST-03.** Replayed the release at `2c7d61f936542c68e73139414406d89ee63b3e21` with locked and freshly resolved packages. Reproduced 1,347 previews and 209 decks. Checked 24 additional slides and 21 walkthroughs. Keep 260 matched PowerPoint images private pending approval. Keynote captures remain with the operator.
+- **ST-04, ST-05.** Tested private history, pinned reuse, cross-user denial, publication, fork and withdrawal on local Convex with synthetic identities and in-memory blobs. Verified offline snapshots and explicit updates using stable IDs.
+- **ST-08.** Rebuild both sites after the editor and renderer ship. Verify hosted identities, tenant and asset isolation, rate limits, native approvals, cross-site transfers, moderation and rollback before launch.
+
+### 2026-12-21
+
+Notified the release operator, inspected the original tour and repositories, and separated the 167-example candidate from the release archive. Documented ownership and implemented the pilot independently of release gates.

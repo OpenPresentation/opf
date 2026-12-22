@@ -24,6 +24,23 @@ The editor owns the content of the element you give it (it replaces it, and `des
 
 **Before the parts mount.** The handle is returned at once and every method works from then on. Settings (`setDensity`, `setExportMode`, `setView`, `setSlide`, `setReadOnly`, `setTheme`, `setName`) are kept and used when the parts mount, over the options; calls that act on a part (`select`, `goTo`, `showPanel`, `focus`, `openFind`, `present`, and the Studio's `setLayout`, `setZoom`, `fit`, `openLayout` and `commands.register`) are queued and run, in order, just before `mounted` is emitted, a later call to the same method replacing an earlier one. A React host can therefore pass a `density` that settles in its first effects. Only `setDocument` and `setSourceText` throw before `ready`: their result depends on the document.
 
+## Add Chart or Table controls to an existing editor
+
+Use `mountStudioPanel` to follow a selection in a sidebar or dialog. A panel borrows the editor, including its data grid, catalog context, validation and undo history. Import the editor stylesheet once. Each panel needs a container outside the editor's own canvas.
+
+```js
+import { mountStudioPanel } from "@openpresentation/opf-editor/object-studio";
+
+await editor.ready;
+const panel = mountStudioPanel(sidebar, editor, "chart");
+// Optional. Otherwise select on the canvas or from the panel's Object menu.
+panel.selectObject("slides.0.blocks.1.chart");
+// On close, leave the host editor and its draft in place.
+panel.destroy();
+```
+
+Use `"table"` for tables. Multiple panels can share one editor. Stable slide and block IDs let a panel track objects through reordering. Without IDs paths are positional. When no target matches, the panel asks for a selection. An invalid source draft suspends controls. Setting the editor read-only closes editing tools. Destroying the editor detaches its panels.
+
 ## Layouts and parts
 
 `layout: "full"` (default) builds a toolbar (the deck title, Undo, Redo, Find, the view switch, autosave, Export, Present, expand and ⋯; see [Toolbar and presets](#toolbar-and-presets)), the source pane, the slide, the slide row (previous, counter, next and thumbnails), a status line and a side panel (Review, and Design when on). `"canvas"` builds the slide and its slide row. `"embed"` (CE-28) builds the slide alone under a compact toolbar, for a page that shows a deck (a homepage hero): no source, no slide row, no side panel. `"viewer"` is a deck to look at: read-only (unless you pass `readOnly: false`), the slide with its title, counter, Present and expand, no source, no strip and no Undo keys; Export when the `toolbar` lists it. `"source"` builds only the source pane (its own bar, problems and status; no slide stage, no status line, no slide chunk), which fills the element. `"studio"` is the Presentation and Slide Studio and `"playground"` its first-contact preset, which `editor.setLayout()` switches between in place ([studio.md](studio.md)). `panels` turns any part on or off:

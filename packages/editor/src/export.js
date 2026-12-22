@@ -163,6 +163,17 @@ async function loadConverters(options) {
   }
 }
 
+// PowerPoint keeps the vector picture and needs a bitmap for readers that
+// cannot display it. Use the browser renderer only when an SVG is encountered.
+export async function rasterizePptxSvg(svg, { width }, options = {}) {
+  const { toPng } = await loadConverters(options);
+  const first = await toPng(svg, { background: "transparent" });
+  const own = pngSize(first).width;
+  if (!own) throw exportError("export-unavailable", "The SVG fallback has no PNG dimensions.");
+  if (!(width > own)) return first;
+  return toPng(svg, { background: "transparent", scale: Math.min(8, width / own) });
+}
+
 /**
  * Convert the deck's slides to PDF, PNG or SVG files, in memory. The name and the result are core's in-memory `convert`.
  *

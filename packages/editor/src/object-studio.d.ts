@@ -1,0 +1,49 @@
+import type { Catalog } from "@openpresentation/opf";
+import type { OpfEditor, OpfEditorOptions } from "./workspace.js";
+import type { StudioKind } from "./studio-catalog.js";
+
+/** Enhance the navigation's data-studio-kind links. Returns a cleanup function. */
+export declare function mountStudioFinder(nav: HTMLElement): () => void;
+
+export interface StudioTarget { path: string; parts?: readonly string[]; value: unknown }
+/** Carry the current slide and exact object in the deck link's fragment. */
+export declare function studioSelectionParams(slideIndex: number, target: StudioTarget): URLSearchParams;
+/** Resolve an embedded deck link against its Studio, rejecting mismatched targets. */
+export declare function studioSelection(adapter: ObjectStudioAdapter, deck: unknown, params: URLSearchParams): {slideIndex: number; initialObject: string};
+export interface ObjectStudioAdapter {
+  kind: string;
+  objects(deck: unknown, index: number): StudioTarget[];
+  controls?(target: StudioTarget, editor: OpfEditor, select: (label: string, choices: readonly string[], initial: string, update: (value: string) => void) => void,
+    fields?: (entries: [string, string, string | undefined, (boolean | "color")?][], update: (values: Record<string, string>) => void) => void,
+    choosePart?: (label: string, count: number, names?: readonly string[]) => number,
+    upload?: (label: string, change: (file: File) => Promise<void>) => void): void;
+}
+export interface StudioAction {
+  label: string;
+  run(snapshot: { deck: unknown; target: StudioTarget; editor: OpfEditor }): Promise<string | void> | string | void;
+}
+export declare function blockObjects(deck: unknown, index: number, key: string): StudioTarget[];
+export declare const chartStudio: ObjectStudioAdapter;
+export declare function studioLayoutRecord(deck: unknown, reference: unknown, catalogs?: readonly Catalog[]): import("./layout-editor.js").LayoutRecord;
+export declare const contentStudios: Readonly<Record<StudioKind, ObjectStudioAdapter>>;
+export declare function inspectObject(deck: unknown, index: number, target: StudioTarget, catalogs?: readonly Catalog[]): Record<string, unknown>;
+/** Mount controls and inspection for the host's selection. Destroying this panel leaves the editor running. */
+export declare function mountStudioPanel(root: HTMLElement, editor: OpfEditor, kind: "chart" | "table"): StudioHandle;
+export declare function mountObjectStudio(root: HTMLElement, adapter: ObjectStudioAdapter, options: Omit<OpfEditorOptions, "document" | "session" | "actions"> & {
+  /** Menu and visual gallery entries. A zero-based slideIndex selects the slide to show and open. */
+  examples: { label: string; document: unknown; slideIndex?: number }[];
+  /** Adapter path to select in the first example on the initial slide. */
+  initialObject?: string;
+  actions?: StudioAction[];
+  readPptx?(bytes:Uint8Array, diagnostic:(issue:{message:string})=>void):Promise<unknown>;
+  /** Before opening an example or imported presentation. Clear any save destination, or throw to cancel. */
+  beforeImport?():void;
+}): StudioHandle;
+export interface StudioHandle {
+  editor: OpfEditor;
+  /** Current adapter path, suitable for a local draft of this exact document. */
+  readonly selectedObject: string | undefined;
+  /** Select a known target on the current slide, returning false when missing. */
+  selectObject(path: string): boolean;
+  destroy(): void;
+};
