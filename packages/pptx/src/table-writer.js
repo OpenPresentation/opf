@@ -6,7 +6,8 @@
 // scripts/compare-writers.mjs report every table the fork still writes. The XML is byte-identical to the fork's (pptxgenjs-plus 4.3.4,
 // MIT, vendor/pptxgenjs/LICENSE), its white space included, so the change of writer changes no exported file and every later rewrite
 // in index.js finds the text it expects.
-import {PARAGRAPH_OPTIONS, RUN_OPTIONS, isColor, isPercent, isSize, isText, paragraphsXml, solidFillXml, unknownOption} from './text-writer.js';
+import {PARAGRAPH_OPTIONS, RUN_OPTIONS, endXml, hasOnly, isColor, isPercent, isSize, isText, paragraphsXml, solidFillXml, unknownOption} from './text-writer.js';
+import {escapeXmlText as escape} from './xml-text.js';
 
 /** Internal option of toPptx for the comparison tools, not public API; as CHART_WRITER (chart-writer.js), with `{table, covered, reason}`. */
 export const TABLE_WRITER = Symbol.for('@openpresentation/opf-pptx/table-writer');
@@ -16,13 +17,12 @@ const ANCHOR = {top: 't', middle: 'ctr', bottom: 'b'};
 // The fork reads a length over 100 as EMU and a zero one as absent.
 const inches = value => isSize(value) && value <= 100;
 const emu = value => Math.round(value * EMU_PER_INCH), points = value => Math.round(value * EMU_PER_POINT);
-const only = (value, ...keys) => value !== null && typeof value === 'object' && Object.keys(value).every(key => keys.includes(key));
 
 const {hyperlink: _link, breakLine: _break, ...CELL_TEXT} = RUN_OPTIONS;
 const span = value => Number.isInteger(value) && value > 1;
 const CELL_OPTIONS = {
   ...CELL_TEXT, ...PARAGRAPH_OPTIONS, colspan: span, rowspan: span, valign: value => Object.hasOwn(ANCHOR, value),
-  fill: value => value?.type === 'none' ? only(value, 'type') : only(value, 'color', 'transparency') && isColor(value.color) && (value.transparency === undefined || isPercent(value.transparency)),
+  fill: value => value?.type === 'none' ? hasOnly(value, 'type') : hasOnly(value, 'color', 'transparency') && isColor(value.color) && (value.transparency === undefined || isPercent(value.transparency)),
 };
 const TABLE_OPTIONS = {
   // The fork writes the frame, so its name and box are not in the table.
@@ -30,7 +30,7 @@ const TABLE_OPTIONS = {
   rowH: value => Array.isArray(value) && value.every(inches), colW: value => Array.isArray(value) && value.every(inches),
   fontFace: isText, fontSize: isSize, color: isColor, valign: CELL_OPTIONS.valign,
   // Top, right, bottom, left.
-  border: value => Array.isArray(value) && value.length === 4 && value.every(side => side?.type === 'none' ? only(side, 'type') : side?.type === 'solid' && only(side, 'type', 'color', 'pt') && isColor(side.color) && isSize(side.pt)),
+  border: value => Array.isArray(value) && value.length === 4 && value.every(side => side?.type === 'none' ? hasOnly(side, 'type') : side?.type === 'solid' && hasOnly(side, 'type', 'color', 'pt') && isColor(side.color) && isSize(side.pt)),
   // In points. The fork reads margins as inches when the top one is under a point.
   margin: value => Array.isArray(value) && value.length === 4 && value.every(side => Number.isFinite(side) && side >= 0) && value[0] >= 1,
 };
@@ -75,8 +75,8 @@ export function tableWriterPlan(rows, options) {
   for (const {text, options: cell, ...rest} of rows.flat()) {
     const reason = Object.keys(rest).length ? `cell ${Object.keys(rest)[0]}` : unknownOption(cell, CELL_OPTIONS);
     if (reason) return {reason: reason.replace(/option/, 'cell option')};
-    if (Array.isArray(text) ? text.some(run => !isText(run.text) || run.text.includes('\n')) : !isText(text)) return {reason: 'cell text of another form'};
-    const run = Array.isArray(text) && text.map(({options: style}) => unknownOption(style, RUN_OPTIONS)).find(Boolean);
+    if (Array.isArray(text) ? text.some(run => !isText(run.text)) : !isText(text)) return {reason: 'cell text of another form'};
+    const run = Array.isArray(text) && text.map(({options: style}) => unknownOption(style, {...RUN_OPTIONS, ...PARAGRAPH_OPTIONS})).find(Boolean);
     if (run) return {reason: run.replace(/option/, 'run option')};
   }
   const grid = gridOf(rows, options.colW.length);
@@ -106,9 +106,10 @@ export function tableXml({grid, options}, relationshipOf) {
     if (!entry.cell) return covered(`${spans(undefined, entry.down?.options)} vMerge="1"${entry.across ? ' hMerge="1"' : ''}`);
     const {text, options: own = {}} = entry.cell, style = {...own};
     for (const key of ['color', 'fontFace', 'fontSize', 'valign']) style[key] ||= options[key];
-    const {fill} = style;
+    const {fill} = style, face = escape(style.fontFace);
+    const end = endXml({...style, lang: own.lang}, ['latin', 'ea', 'cs'].map(tag => `<a:${tag} typeface="${face}" charset="0"/>`).join(''));
     const fillXml = !fill ? '' : fill.type === 'none' ? '<a:noFill/>' : solidFillXml(fill.color, fill.transparency);
-    return `<a:tc${spans(own, own)}><a:txBody><a:bodyPr/><a:lstStyle/>${paragraphsXml(text, style, relationshipOf)}</a:txBody><a:tcPr${margins} anchor="${ANCHOR[style.valign]}">${borders}${fillXml}  </a:tcPr> </a:tc>`;
+    return `<a:tc${spans(own, own)}><a:txBody><a:bodyPr/><a:lstStyle/>${paragraphsXml(text, style, relationshipOf, end)}</a:txBody><a:tcPr${margins} anchor="${ANCHOR[style.valign]}">${borders}${fillXml}  </a:tcPr> </a:tc>`;
   };
   return `<a:tbl><a:tblPr/><a:tblGrid>${options.colW.map(width => `<a:gridCol w="${emu(width)}"/>`).join('')}</a:tblGrid>${grid.map((row, index) => `<a:tr h="${emu(options.rowH[index])}">${row.map(cellXml).join('')}</a:tr>`).join('')}      </a:tbl>`;
 }

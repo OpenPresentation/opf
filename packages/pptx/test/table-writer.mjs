@@ -54,7 +54,7 @@ assert.equal(reason(grid, {rowH: [1]}), 'row heights of another table');
 assert.equal(reason([[cell('a', {glow: {}}), cell('b')], grid[1]]), 'cell option glow');
 assert.equal(reason([[cell('a', {color: 'red'}), cell('b')], grid[1]]), 'value of cell option color');
 assert.equal(reason([[cell([{text: 'a', options: {highlight: 'FFFF00'}}]), cell('b')], grid[1]]), 'run option highlight');
-assert.equal(reason([[cell([{text: 'a\nb', options: {}}]), cell('b')], grid[1]]), 'cell text of another form');
+assert.equal(reason([[cell([{text: 5}]), cell('b')], grid[1]]), 'cell text of another form');
 for (const [name, given] of Object.entries({
   'a short row': [grid[0], [cell('c')]], 'a long row': [grid[0], [...grid[1], cell('e')]],
   'a span past the edge': [grid[0], [cell('c'), cell('d', {colspan: 2})]], 'a span over another': [[cell('a'), cell('b', {rowspan: 2})], [cell('c', {colspan: 2})]],

@@ -458,8 +458,8 @@ export function addNativeBody(slide, plan, context, options, helpers) {
     }
   }
   const indent = list ? item.text.listEntries[0].marker.indent * .75 : undefined;
-  const paragraphOptions = !list ? {bullet: false} : plan.numbering ? {bullet: {type: 'number', style: plan.numbering.style, startAt: plan.numbering.startAt, indent}, hanging: indent / 4, indentLevel: 0}
-    : {bullet: {characterCode: '2022', indent}, hanging: indent / 4, indentLevel: 0};
+  const paragraphOptions = !list ? {bullet: false} : plan.numbering ? {bullet: {type: 'number', style: plan.numbering.style, startAt: plan.numbering.startAt, indent}, indentLevel: 0}
+    : {bullet: {characterCode: '2022', indent}, indentLevel: 0};
   // LH-98: core's measured line pitch as exact spacing, as native titles write it, and core's gap between list entries as space before
   // each later entry, so the native body ends where core's body box ends. A multiple (122%) applies to the face's own line height
   // (its ascent plus descent), which draws lines about 20% taller than core measured. A list entry is one paragraph (an entry with a
@@ -484,7 +484,7 @@ export function addNativeBody(slide, plan, context, options, helpers) {
   // RR-105: the box wraps where core wrapped (nativeWrapBox), at the item's columns (a region can be wider than core's measure).
   const {x, width} = plan.wrap;
   slide.addText(runs, {...helpers.textBoxOptions({x: x / 96, y: box.y / 96, w: width / 96, h: box.height / 96}, context, item.text.fontSize * .75),
-    ...baseFont, ...paragraphOptions, objectName, align: nativeAlignment(item, list), valign: {top: 'top', middle: 'mid', bottom: 'bottom'}[anchor],
+    ...baseFont, ...paragraphOptions, objectName, align: nativeAlignment(item, list), valign: {top: 'top', middle: 'middle', bottom: 'bottom'}[anchor],
     fit: 'none', wrap: true, lineSpacing: pitch(0), lineSpacingMultiple: undefined, bold: false, italic: false});
   // Defaults for blank/appended paragraphs must name the selected family too, and keep the block's letter spacing.
   const spc = base.letterSpacing ? ` spc="${Math.round(letterSpacingPoints(base.letterSpacing, item.text.fontSize * .75) * 100)}"` : '';

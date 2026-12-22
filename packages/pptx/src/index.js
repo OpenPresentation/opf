@@ -14,6 +14,7 @@ import {PICTURE_SCALE, defaultSlideRasterizer, pictureDeck} from './picture-slid
 import {giveNotesMastersOwnThemes, giveSlidesScriptMasters} from './master-themes.js';
 import {legacyVendorOutput} from './vendor-compat.js';
 import {CHART_WRITER,attachOwnChart,chartWriterPlan} from './chart-writer.js';
+import {SHAPE_WRITER,attachOwnShapes,shapeWriterPlan,shapeXml,standInName,textWriterPlan} from './shape-writer.js';
 import {TABLE_WRITER,attachOwnTables,standInRows,tableWriterPlan,tableXml} from './table-writer.js';
 import {pointSeriesWorkbookReader,readChartCategoryHeading,writeChartCategoryHeading,writeChartWorkbookFormats,repairChartWorkbookRanges} from './chart-workbook.js';
 import {applyChartNumberFormats,chartNumber,groupsThousands,excelCode,formattedColumns,inlineChartData,inlineTableData,isDatasetRef,numericRanges,resolveChartData} from './chart-data.js';
@@ -432,6 +433,8 @@ export async function toPptx(input, options = {}) {
   context.chartWriter = options[CHART_WRITER];
   context.ownTables = new Map();
   context.tableWriter = options[TABLE_WRITER];
+  context.ownShapes = new Map();
+  context.shapeWriter = options[SHAPE_WRITER];
   context.frameAlts = new Map();
   context.chartFonts = new Map();
   context.chartPalettes = new Map();
@@ -3174,9 +3177,35 @@ async function prepareNativeMeasurements(presentation, options, requests) {
   for (const request of pending) options.nativeMeasurementRequests.add(key(request));
 }
 
+// Every shape and text box of a slide goes through here: the fork places a stand-in when OPF's own writer covers this one, and that
+// writer's shape takes its place when the package is normalized (attachOwnShapes).
+function withOwnShapes(slide, context) {
+  let placed = 0;
+  const place = (method, planOf, kind) => {
+    const vendor = slide[method].bind(slide);
+    slide[method] = (subject, given) => {
+      // A shape without a name takes the fork's: its place among the slide's shapes and text boxes.
+      const options = {...given, objectName: given?.objectName || `${kind} ${placed}`};
+      placed += 1;
+      const {plan, reason} = planOf(subject, options);
+      context.shapeWriter?.report?.({shape: options.objectName, covered: plan !== undefined, ...(reason ? {reason} : {})});
+      if (!plan || context.shapeWriter?.mode === 'vendor') return vendor(subject, options);
+      const name = standInName(context.ownShapes.size + 1), box = {objectName: name, x: 0, y: 0, w: 1, h: 1};
+      // The fork numbers the links on their own objects, and counts the runs for docProps/app.xml.
+      if (Array.isArray(plan.text)) addText(plan.text.map(({options: {hyperlink}}) => ({text: ' ', options: {hyperlink}})), box);
+      else addShape('rect', {...box, hyperlink: plan.options.hyperlink});
+      context.ownShapes.set(name, id => shapeXml(plan, id, hyperlink => hyperlink._rId));
+      return slide;
+    };
+    return vendor;
+  };
+  const addShape = place('addShape', shapeWriterPlan, 'Shape'), addText = place('addText', textWriterPlan, 'Text');
+  return slide;
+}
+
 async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, options) {
   options = {...options, textMeasurement: slideTextMeasurement(presentation, slideIndex, options)};
-  const slide = pptx.addSlide();
+  const slide = withOwnShapes(pptx.addSlide(), context);
   const slideContext = exportSlideContext(presentation, slideIndex, context, options);
   // FA-31: the slide is composed and drawn with its slide-scoped variables substituted ({{slide.number}}, {{slide.section}},
   // {{deck.slideCount}} for this position in the exported deck, in body text as fixed text). The authored slide still holds the
@@ -3883,8 +3912,7 @@ function addListPayload(slide, items, region, context) {
         breakLine: index < list.length - 1 || Boolean(isPlainObject(item) && item.description),
         color: context.textColor,
         fontFace: context.fonts.body,
-        fontSize: 15,
-        hanging: 4 + level * 10
+        fontSize: 15
       }
     });
     if (isPlainObject(item) && item.description) {
@@ -6318,7 +6346,7 @@ function addPlaceholderPayload(slide, label, description, region, context) {
     color: context.mutedColor,
     // RR-104: OPF writes explicit sizes and never asks PowerPoint to shrink text on overflow (no a:normAutofit).
     fit: "none",
-    valign: "mid",
+    valign: "middle",
     align: "center"
   });
 }
@@ -7178,9 +7206,9 @@ async function normalizePptxZip(raw, context) {
     });
   }
 
-  if (context.ownTables.size) {
-    for (const path of Object.keys(entries)) if (/^ppt\/slides\/slide\d+\.xml$/.test(path)) entries[path] = encodeText(attachOwnTables(decodeText(entries[path]), context.ownTables));
-    if (context.ownTables.size) throw new OPFPptxError('packaging-failed', 'Generated table frame is missing.');
+  if (context.ownTables.size || context.ownShapes.size) {
+    for (const path of Object.keys(entries)) if (/^ppt\/slides\/slide\d+\.xml$/.test(path)) entries[path] = encodeText(attachOwnShapes(attachOwnTables(decodeText(entries[path]), context.ownTables), context.ownShapes));
+    if (context.ownTables.size || context.ownShapes.size) throw new OPFPptxError('packaging-failed', 'A generated table or shape is missing from its slide.');
   }
 
   // RR-96: slide colors that are scheme colors become schemeClr first, so every fingerprint of a shape's properties (card frames, picture
