@@ -2,24 +2,19 @@
   "deck": "technical/icon-chips-and-markers.opf.json",
   "entries": {
     "technical/icon-chips-and-markers.opf.json#0": {
-      "sha256": "a5008c76fb512420dcb432ed99ba973f3512fb2d019fe1f4fcb5cd47a406682a",
-      "bytes": 9921
+      "sha256": "3a23e10f8a1159e23f3a95bb2ef4e4be25a84bee2d195d723c8f74804438d32b"
     },
     "technical/icon-chips-and-markers.opf.json#1": {
-      "sha256": "fa301da06dc3a3a2c38cc06718faa00e2d258d8dc00f7f77a5ef04da0511ffb6",
-      "bytes": 8708
+      "sha256": "04bbf14579470ac289b038af680db5be6fcee45c1ee01d88774edc3560b1c5f5"
     },
     "technical/icon-chips-and-markers.opf.json#2": {
-      "sha256": "f10fc6fc2265acb687539b4285697b15bb129c8f40408e6c19a00fffe1861313",
-      "bytes": 10216
+      "sha256": "fe0baf534f51a30c1c2e8bbb5e3cf0c89ab3046b9a51b33227c60a7dce71d037"
     },
     "technical/icon-chips-and-markers.opf.json#3": {
-      "sha256": "22f57ad7f38adf78d3faad62e26264b8c661ac2b5bd84da8881d7f8b7a17cd41",
-      "bytes": 8745
+      "sha256": "c852a71cd0a681c397f49d4c684ab19c8f0e6c65a6c7f46496bdf69125accbf2"
     },
     "technical/icon-chips-and-markers.opf.json#4": {
-      "sha256": "39333ec63c127e55606360e5126f2b4c878935f4ebdea1dc51669d63e370d49b",
-      "bytes": 11154
+      "sha256": "8d2b7812c0411a6062c8d63a36802e13572e4236f7f509beeead488c5f7a34a2"
     }
   }
 }

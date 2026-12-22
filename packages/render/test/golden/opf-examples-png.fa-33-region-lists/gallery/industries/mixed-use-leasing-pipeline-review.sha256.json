@@ -2,44 +2,34 @@
   "deck": "gallery/industries/mixed-use-leasing-pipeline-review.opf.json",
   "entries": {
     "gallery/industries/mixed-use-leasing-pipeline-review.opf.json#0": {
-      "sha256": "46cf333e455dc622090c8e06223e5537e1b9a816fc4f6c36982773bda4cb5dd4",
-      "bytes": 8032
+      "sha256": "18689ae78083a47cd8e1917567b2f1688c6c2855c36f347e6a0afa8bdcead4db"
     },
     "gallery/industries/mixed-use-leasing-pipeline-review.opf.json#1": {
-      "sha256": "42d868c1c69dc4d5b23532eec34a0fc9f675e84b01f7d6870419100512cfeca2",
-      "bytes": 13657
+      "sha256": "081505e5e6aa74f7b35143b952e09483af1903901958966786e77801fe930a2b"
     },
     "gallery/industries/mixed-use-leasing-pipeline-review.opf.json#2": {
-      "sha256": "7499aa6d1cf73e29f614c0d00640aab178ade5adbf72e02465fdfea475dc2c40",
-      "bytes": 6113
+      "sha256": "34e946398b369b11c3b034cc51a3de1aa84992c63c448690f2c29b55205a01e9"
     },
     "gallery/industries/mixed-use-leasing-pipeline-review.opf.json#3": {
-      "sha256": "f7eb3cc3ed561abd2d3f5f58cfd6d15ce1835f60d125dfaf6f1870d361c41987",
-      "bytes": 7985
+      "sha256": "8c6777eb9092b341f761695865c2f496bf7410b71a985b2f9381dfbe24d2e348"
     },
     "gallery/industries/mixed-use-leasing-pipeline-review.opf.json#4": {
-      "sha256": "1cf610e236c0c417a5c981d75cd3e2d9f7e3370d9bc0a85fbccd5ae75cc042c6",
-      "bytes": 14932
+      "sha256": "4cb9a7e9c7be63e2553d7aebb7ef48e98507e01139f7d69a9f7ad76cb66d1b9a"
     },
     "gallery/industries/mixed-use-leasing-pipeline-review.opf.json#5": {
-      "sha256": "5e7148b39d9eccf119d2f1fa5ec54cd435443afafd24ba2e030ff1b41e9ee41c",
-      "bytes": 18390
+      "sha256": "a0cdb0603c0b5d0ebd5a82c4ecdab327ba890433ac5ca6d8b77ae7002fd57945"
     },
     "gallery/industries/mixed-use-leasing-pipeline-review.opf.json#6": {
-      "sha256": "af4e1e09c2ae8f00a7db25dae82091164aa4ca69a5054cce900af84f14a9ce81",
-      "bytes": 10323
+      "sha256": "cf664c86650d72e88648ee3607c2cab8b7d03728e7f7e9cfb5e726234c823721"
     },
     "gallery/industries/mixed-use-leasing-pipeline-review.opf.json#7": {
-      "sha256": "f23f4852c933b8af398979335818c275c0410d1393326fb044153441d7db15fe",
-      "bytes": 3910
+      "sha256": "464fe61a8817aa9d1e1d25a69cf32797d3ef1d47c27b2f46871c0e3424015ff4"
     },
     "gallery/industries/mixed-use-leasing-pipeline-review.opf.json#8": {
-      "sha256": "97991b06b05a3bfe620c0efbc139dc0515d39bf0a32d7ed7795a972f12a312af",
-      "bytes": 7123
+      "sha256": "b44e33c5b69bf96132e8e5c5168c1b353380ef6fe7172a39f2c83b9fba76a881"
     },
     "gallery/industries/mixed-use-leasing-pipeline-review.opf.json#9": {
-      "sha256": "7bfed754903c839119fad467e62afe7cf9af26a4fd0ed21d420d341b5f1b2ee8",
-      "bytes": 12655
+      "sha256": "24b3f0253fe492d5e2a58cc21666c4fa40abb365dc3193893b4921625ea5a131"
     }
   }
 }

@@ -2,44 +2,34 @@
   "deck": "gallery/business-functions/supplier-risk-heatmap.opf.json",
   "entries": {
     "gallery/business-functions/supplier-risk-heatmap.opf.json#0": {
-      "sha256": "3a820cb7208472fdc094a1725009b5e0dbb76bc9c5bb9bbea0b15f481b79a61f",
-      "bytes": 5863
+      "sha256": "be081a9b86da7b7459ca873f73a630d080b28892ff73e96d1337bac192908be3"
     },
     "gallery/business-functions/supplier-risk-heatmap.opf.json#1": {
-      "sha256": "d40ae2ff80999014a8958cf1069809b0c5f6d65e48701d9b5ad40040e5ace3f4",
-      "bytes": 12909
+      "sha256": "59fe545bd5719a4b4cec05c67a6455e7bd09a7769dd01fad7c83214b9c570bbf"
     },
     "gallery/business-functions/supplier-risk-heatmap.opf.json#2": {
-      "sha256": "d0e5a4d4ea1c06a989b54e567a482299be544b21192411d332b2e7d51b83b35f",
-      "bytes": 6718
+      "sha256": "4aedcbbd3162bbf88f998f74169b2f7bb809ce4a98ffb793ea4d313133207b9f"
     },
     "gallery/business-functions/supplier-risk-heatmap.opf.json#3": {
-      "sha256": "726897ac876d12abc7f163ad7e60592fc11aa20f5345db4fd78ac0bbe8916966",
-      "bytes": 7892
+      "sha256": "ef0de104d749902f80ddfe2b76e05e04949a098982cc9bc02a441fdbed35f7f6"
     },
     "gallery/business-functions/supplier-risk-heatmap.opf.json#4": {
-      "sha256": "361b11bc4fd92097d84bf25193155a27a2bf0770ab34b964e7e1d506d25db096",
-      "bytes": 14069
+      "sha256": "968776f9892de000f91ed715fab51c66273133b09717844fee402eaf6f20c9a1"
     },
     "gallery/business-functions/supplier-risk-heatmap.opf.json#5": {
-      "sha256": "6b5e263ab5635c401081d50d3ad61ec3b1a67f5d14dd1bbdb9bf7f16b7a098f8",
-      "bytes": 17901
+      "sha256": "aa7ae71137afc778ed550316ba15ba531c6695a283f9951db924381bee852412"
     },
     "gallery/business-functions/supplier-risk-heatmap.opf.json#6": {
-      "sha256": "724da35ff1d0bdc830fc5b88ad570bf1a62c39f1f96b4dbc47a3016a9daa03c5",
-      "bytes": 11298
+      "sha256": "db74e9354a7911456e70bee60e0a7839ff294644d4301d8e66f87291cae94ce2"
     },
     "gallery/business-functions/supplier-risk-heatmap.opf.json#7": {
-      "sha256": "0939ec0fcc0b26ff5d50e24f60fdf7e4de0ee0621b4ba181f0967e6d5f523e82",
-      "bytes": 16074
+      "sha256": "cf853181c07de946e78b7309a7a2ef77bd518c8c5384f525f85991ffdac1c35f"
     },
     "gallery/business-functions/supplier-risk-heatmap.opf.json#8": {
-      "sha256": "7a402cb7d963397a112c7b48c0af0b8ab714147a16dce1488d81141379ba5c1c",
-      "bytes": 6980
+      "sha256": "46d793ade771cb07fa36a5b659d277b8b7c44875b31b09163fd0792f737cbfb0"
     },
     "gallery/business-functions/supplier-risk-heatmap.opf.json#9": {
-      "sha256": "4ef630b5e68890ec11efa4ebb73c420ae773908355a376c6efaf1ac15f90d5f1",
-      "bytes": 12923
+      "sha256": "0d0d60bdf0df12114382192278cc11db6d96871d3521a106a15e7efddbc2ce25"
     }
   }
 }

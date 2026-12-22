@@ -2,44 +2,34 @@
   "deck": "gallery/government/water-utility-capital-plan.opf.json",
   "entries": {
     "gallery/government/water-utility-capital-plan.opf.json#0": {
-      "sha256": "e4ed758810e060da93166b085b0aca870fe3b96dba58ac153540f7407424a289",
-      "bytes": 14916
+      "sha256": "93e8ec163efda00beecc926e5b6d5aebd9b43978d77a0b3d36780561bb414fd6"
     },
     "gallery/government/water-utility-capital-plan.opf.json#1": {
-      "sha256": "20b432210400c013fb2a6b6a9d5911d5b1e724d58dedfab02807db36a3cd5200",
-      "bytes": 15157
+      "sha256": "ae72620f8da307170f5ed4c47301baeb0d29a1b8ca16149fcce513969bd6d781"
     },
     "gallery/government/water-utility-capital-plan.opf.json#2": {
-      "sha256": "8fd043a38e7e90adbaaefe1a02faadd5962c295787e407bc1c79f3e236b39839",
-      "bytes": 11862
+      "sha256": "cec7cc70bb7945f0c54e188e3eae45f2ef954da70e8daaf4061b7599cb4ec449"
     },
     "gallery/government/water-utility-capital-plan.opf.json#3": {
-      "sha256": "56d9b3149ff6a279c6449e90b0e7d1cf38b3cee07705bb0520e3876117aae92b",
-      "bytes": 11478
+      "sha256": "f1fa7b053682a704e031a2437477604103c7ef1799203704e9e1aecf79c4ee89"
     },
     "gallery/government/water-utility-capital-plan.opf.json#4": {
-      "sha256": "26f854c597804d379c45c119393322fd37719edf69b0813c6315898a66e19536",
-      "bytes": 14052
+      "sha256": "4b60796f4c99b1f7480f98e4ae43dd5681cc6752788c7642ded8b760a310d72b"
     },
     "gallery/government/water-utility-capital-plan.opf.json#5": {
-      "sha256": "0cf3f4f9d4eb21f909271d8c1b3bd28447655cbf29af90da80414cd2fe53a9c2",
-      "bytes": 16585
+      "sha256": "864ecb4adf021bbed8e1ef4331a31854b5ddc3b778c4ad6ccffa98644806c045"
     },
     "gallery/government/water-utility-capital-plan.opf.json#6": {
-      "sha256": "df0b1782eccbf1bdf300796de37805ead636153d0d83e2e76941e26da9abb882",
-      "bytes": 11362
+      "sha256": "9ffa1518e117d299324c4c0fa34a3156becb4c6ebea735b5f76eb95e3d0665f8"
     },
     "gallery/government/water-utility-capital-plan.opf.json#7": {
-      "sha256": "121714c99df633d07c34c36b2c82951349c10e8e61d4d75d8d40fd08509b5300",
-      "bytes": 6610
+      "sha256": "c758b28f4eb1f627b1c31826e0566f8cffe4f73198c8a4970b5213c34e5122b5"
     },
     "gallery/government/water-utility-capital-plan.opf.json#8": {
-      "sha256": "d4a58f3bf1f4cdc1e1c4be03adffc2a332ad83d4c47caff5a161e06cbe048c2f",
-      "bytes": 10095
+      "sha256": "14d4ecb0e14af68eb552b4afd42489351c4db87054c2a68cde57ee198130bdc3"
     },
     "gallery/government/water-utility-capital-plan.opf.json#9": {
-      "sha256": "5d67c6bcbc73314a253be767e37da6d323cf9d0c97e6110ca2d46cd0fd557ad1",
-      "bytes": 14475
+      "sha256": "bc8f6e56594f0bc76b2ef035b9162bbc2c6b5538ee5c07fbc5c5d678053f80e5"
     }
   }
 }

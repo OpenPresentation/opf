@@ -35,7 +35,7 @@ npm install --save-exact @openpresentation/opf \
 # Converters and font packages are optional peers: install the ones you use
 # (here the base font pack, PNG and PDF; add @expo-google-fonts/* office or script packs as needed)
 npm install @expo-google-fonts/roboto@0.4.3 @expo-google-fonts/roboto-mono@0.4.2 \
-  @resvg/resvg-js@^2.6.2 pdf-lib@^1.17.1 sharp@^0.35.5
+  resvg-napi@0.15.2 pdf-lib@^1.17.1 sharp@^0.35.5
 ```
 
 A missing converter or font package is a typed error (`converter-missing`, `font-resource-unavailable`) whose message

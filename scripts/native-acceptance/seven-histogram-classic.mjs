@@ -74,7 +74,9 @@ export const HISTOGRAM_SELECTION=Object.freeze({slideIndex:2,seriesIndex:1,point
 // Previous: {bytes:235890,sha256:'29092051db24a47378656c0ea589ce0c5efcb23e085028e3173a36c5cf54cf3f'}.
 // Title keys (opf#1690, 2026-12-17; the release operator's order for the title keys' reseal, under the standing 0.38.0 reseal yes and the owner's standing re-record yes of 2026-12-08 for re-records that move only because gallery layout records changed): the gallery layout records carry the title keys. Part-by-part comparison with the export of origin/main a1969ceeb (which reproduces the previous pin): only the 20 ppt/tags/opfLayout*.xml parts of those records differ, each only in its stored record hash (decoded); no slide, layout, chart, workbook, media, theme or document part differs.
 // Previous: {bytes:244902,sha256:'729a6f345135d70222a40a1b109e58045b8546a39416ac975dd0451faf555cd6'}.
-export const HISTOGRAM_SOURCE_ARCHIVE=Object.freeze({bytes:244963,sha256:'48bae71da45bc3142f14d76227a707b4258cbe361879f243d8d7d37d6545cf0c'});
+// PNG engine (opf#1833, 2026-12-22; under the owner's standing yes of 2026-12-18 to refresh locked test files that an approved change moves): resvg-napi replaces resvg-js. Part-by-part comparison with an export of the old engine (which reproduces the previous pin): only the fallback pictures ppt/media/image-1-1.png, image-4-1.png, image-5-1.png and image-6-1.png differ, each only in how the PNG file is packed (decoded pixels identical); no slide, layout, chart, workbook, theme or document part differs.
+// Previous: {bytes:244963,sha256:'48bae71da45bc3142f14d76227a707b4258cbe361879f243d8d7d37d6545cf0c'}.
+export const HISTOGRAM_SOURCE_ARCHIVE=Object.freeze({bytes:239947,sha256:'8fbb0079155ccbdd65641ac8c2b8f8dec1644eb5cd39255a645fe6a0892f8502'});
 export const HISTOGRAM_SOURCE_ARCHIVE_BEFORE_RR105_PICTURE=Object.freeze({bytes:184592,sha256:'04c92723efe8485678dc087ab88506486542aee860ad7bc4db11005600ab55fb'});
 const keys=(value,names)=>assert.deepEqual(Object.keys(value).sort(),[...names].sort());
 const modelHash=value=>digest(Buffer.from(JSON.stringify(value)));
