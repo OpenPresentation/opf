@@ -89,6 +89,8 @@ try {
   await toggle.click();
   const panel = page.getByRole("region", {name:"Chart controls"});
   await panel.getByRole("combobox", {name:"Legend"}).selectOption("right", {timeout:5000});
+  assert.equal(await page.getByRole("button", { name: "Copy deck", exact: true }).count(), 1);
+  assert.equal(await page.getByRole("button", { name: "Show in source", exact: true }).count(), 1);
   assert.equal(await ev(() => window.full.editor.getDocument().slides[0].blocks[2].chart.legend), "right");
   await toggle.click();
   assert.equal(await panel.count(), 0);
@@ -97,6 +99,8 @@ try {
   await page.getByRole("button", {name:"Table controls",exact:true}).click();
   await page.getByRole("region", {name:"Table controls"}).getByRole("button", {name:"Edit data"}).click({timeout:5000});
   assert.equal(await page.locator("#deck .opf-object-tools").isVisible(), true);
+  await ev(() => window.full.editor.setSourceText('{"slides":', { rebase: false }));
+  assert.equal(await page.getByRole("button", {name:"Show first error"}).count(), 1);
   await ev(() => window.full.destroy());
   assert.equal(await page.locator("#deck > *").count(), 0);
   assert.deepEqual(errors, []);

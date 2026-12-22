@@ -514,6 +514,8 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
     if (view.some((value, index) => value !== lastView?.[index])) status.textContent = "";
     lastView = view;
     inspect();
+    // The deck owns draft diagnostics. Keep the selected panel for recovery.
+    if (dock) dock.hidden = !valid();
     if (editor.readOnly) {
       closePanel();
       tools?.update();
@@ -685,7 +687,7 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
     if (adapter.kind === "embed") add(controls, "small", "Preview and PowerPoint use a linked picture or card. The editor never opens the page.");
     if (layouts) button(controls, "Edit regions", run(editRegions));
     else if (target.path) button(controls, "Edit " + adapter.kind, () => editor.select(target.parts ?? target.path));
-    if (editor.sourcePane) button(controls, "Show in source", () => {
+    if (editor.sourcePane && !child) button(controls, "Show in source", () => {
       const range = revealStudioObject(editor.sourcePane, target, true);
       status.textContent = range?.exact ? "" : "This setting has no separate entry in the current source.";
     });
@@ -694,7 +696,7 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
       await dom.defaultView.navigator.clipboard.writeText(JSON.stringify(filledExample(deck, options.catalogs), null, 2));
       return "Copied a filled deck using current values and examples.";
     }));
-    for (const scope of new Set([adapter.kind, "deck"])) button(controls, "Copy " + scope, run(async (snapshot) => {
+    for (const scope of host || dock ? [adapter.kind] : [adapter.kind, "deck"]) button(controls, "Copy " + scope, run(async (snapshot) => {
       const value = scope === "deck" ? (Object.hasOwn(iconStudios, adapter.kind) ? await portableIcons(snapshot.deck, options.catalogs)
         : Object.hasOwn(intentStudios, adapter.kind) || Object.hasOwn(portabilityStudios, adapter.kind) ? embed(snapshot.deck, { catalogs: options.catalogs }).document : snapshot.deck) : layouts
         ? studioLayoutRecord(snapshot.deck, snapshot.target.value, options.catalogs) : snapshot.target.value;
