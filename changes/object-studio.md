@@ -6,7 +6,7 @@ tour: [technical/relationship-charts#1, technical/diagram-families#1, technical/
 
 Search Studios by family, name or task. The shared browser finder uses the host's existing navigation links and supports keyboard navigation.
 
-Attach Chart and Table controls to an existing editor with `mountStudioPanel`. Deck Studio uses these panels for in-place edits. Closing a panel preserves the document, selection and undo history. Hosts can subscribe to the editor's `readOnly` event.
+Attach any Studio's controls to an existing editor with `mountStudioPanel`. Deck Studio offers Chart and Table shortcuts and lists other available panels under More controls. Closing a panel preserves the document, selection and undo history. Hosts can subscribe to the editor's `readOnly` event.
 
 Browse searchable slide previews inside each Studio. The gallery renders visible examples on demand and opens the featured slide as an editable copy.
 

@@ -14,7 +14,7 @@ A reader can change a chart in a release tour, inspect the corresponding OPF, co
 
 A host lends an editor session or opens a disposable example. The session owns selection, the editable source, last valid document, diagnostics and undo. Object adapters find targets, propose validated patches, expose starters and project settings, resolved defaults and related records. Use the actual canvas, font loader and exporters. Suspend writes on invalid source or read-only access. Detach views without destroying a borrowed session.
 
-[Chart and Table panels](../../../packages/editor/docs/embedding.md#add-chart-or-table-controls-to-an-existing-editor) run inside Deck Studio and tour drafts. One gesture should yield one undo entry. Preserve selection across expansion and resolve stable IDs again after reordering. Ask for reselection on ambiguity or removal. Extend the same panel contract to other families.
+[Studio panels](../../../packages/editor/docs/embedding.md#add-studio-controls-to-an-existing-editor) share a session with Deck Studio or a tour draft. One gesture should yield one undo entry. Preserve selection across expansion and resolve stable IDs again after reordering. Ask for reselection on ambiguity or removal.
 
 ## Release archive
 

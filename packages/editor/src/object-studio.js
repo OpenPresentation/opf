@@ -8,10 +8,10 @@ import { createExampleGallery, indexStudioExamples } from "./studio-examples.js"
 import { METRIC_TRENDS, readMetricTrend, setMetricTrend } from "./content-actions.js";
 import { readTableStyleOfTable, setTableStyle, TABLE_STYLE_PRESETS } from "./table-options.js";
 import { createOpfEditor } from "./workspace.js";
-import { focusStudioError, followStudioCursor, revealStudioObject } from "./studio-navigation.js";
+import { focusStudioError, followStudioCursor, pointerOf, revealStudioObject } from "./studio-navigation.js";
 import { listSwitchOptions, switchDimension } from "./switches.js";
 import { setDesignVariant } from "./design-variants.js";
-import { studioDesignKeys } from "./studio-catalog.js";
+import { studioDesignKeys, studioKinds, studioTitle } from "./studio-catalog.js";
 import { LAYOUT_SCHEMA } from "./layout-model.js";
 import { sampleDeck } from "./layout-samples.js";
 import { drawingPicker, drawingStudios } from "./studio-drawing-controls.js";
@@ -317,12 +317,12 @@ export function mountObjectStudio(root, adapter, options) {
 /** Attach the same object controls to a live workspace without owning its lifecycle. */
 export function mountStudioPanel(root, editor, kind) {
   if (editor.destroyed) throw Error("The editor has been destroyed.");
-  if (kind !== "chart" && kind !== "table") throw Error("Choose a chart or table panel.");
+  if (!studioKinds.includes(kind)) throw Error("Unknown Studio.");
   const panel = root.ownerDocument.createElement("section");
   panel.className = "opf-ui opf-object-panel";
-  panel.setAttribute("aria-label", kind === "chart" ? "Chart controls" : "Table controls");
+  panel.setAttribute("aria-label", studioTitle(kind).replace(/ Studio$/, " controls"));
   root.append(panel);
-  return mount(panel, contentStudios[kind], {}, editor);
+  return mount(panel, contentStudios[kind], { catalogs: editor.session.catalogs }, editor);
 }
 
 function mount(root, adapter, { examples, actions = [], initialObject, ...options }, host) {
@@ -335,7 +335,7 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
   }
   if (!host && !examples.length) throw new Error("Choose a starting example.");
   const layouts = adapter.kind === "layout";
-  if (layouts) {
+  if (layouts && !host) {
     const choices = listSwitchOptions({ slides: [] }, "layouts", { catalogs: options.catalogs });
     examples = [...examples, ...choices.filter((item) => item.record).map(({ id, record }) => {
       const document = sampleDeck({ ...record, id: id.split(":").at(-1) });
@@ -348,7 +348,7 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
   bar.className = "opf-object-bar";
   const controls = add(bar, "span");
   const status = add(bar, "output");
-  const dock = adapter.kind === "deck" ? add(root, "div") : null;
+  const dock = !host && adapter.kind === "deck" ? add(root, "div") : null;
   let child;
   let childKind;
   function closePanel() {
@@ -372,7 +372,7 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
   const renderOptions = options.renderOptions ?? (adapter.kind === "variable" || adapter.kind === "template" ? { variables: {} } : {});
   const editor = host ?? createOpfEditor(frame, {
     renderOptions,
-    layout: "full", panels: { thumbnails: false, review: false, design: false, sorter: false, outline: false, layouts },
+    layout: "full", panels: { thumbnails: false, review: false, design: false, sorter: false, outline: false, layouts: layouts || !!dock },
     guardUnload: true, ...options, document: entries[0].document, slideIndex: entries[0].slide,
   });
   const tools = ["chart", "table"].includes(adapter.kind)
@@ -383,9 +383,9 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
   function valid() {
     return editor.sourceState ? editor.sourceState.status.kind === "valid" : !editor.sourcePane && editor.session.validation.valid;
   }
-  function remember(path) {
-    selected = path;
-    if (host) anchor = path ? toIdPointer(editor.getDocument(), "/" + path.replaceAll(".", "/")) : undefined;
+  function remember(target) {
+    selected = target?.path ?? "";
+    if (host) anchor = target && toIdPointer(editor.getDocument(), pointerOf(target));
   }
   let part;
   let lastView;
@@ -408,19 +408,22 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
   function current() {
     const deck = editor.getDocument();
     const targets = adapter.objects(deck, editor.slideIndex);
-    let path = selected;
-    if (host && anchor) {
-      try { path = resolveIdPointer(deck, anchor).slice(1).replaceAll("/", "."); }
-      catch { path = ""; }
+    if (host && anchor !== undefined) {
+      // Names such as datasets.orders.2026 can contain literal dots. Match
+      // the adapter's pointer, including map keys, after resolving stable IDs.
+      let pointer;
+      try { pointer = resolveIdPointer(deck, anchor); }
+      catch { return { deck, targets }; }
+      return { deck, targets, target: targets.find(item => pointerOf(item) === pointer) };
     }
-    const target = targets.find(item => item.path === path) ?? (host ? undefined : targets[0]);
+    const target = targets.find(item => item.path === selected) ?? (host ? undefined : targets[0]);
     return { deck, targets, target };
   }
   function selectObject(path) {
     if (stopped) return false;
     const target = current().targets.find(item => item.path === path);
     if (!target) return false;
-    remember(path);
+    remember(target);
     if (valid()) {
       if (path.startsWith("slides.")) editor.select(path);
       if (editor.sourcePane) revealStudioObject(editor.sourcePane, target);
@@ -564,23 +567,31 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
     if (!host) select("Example", ["Choose…", ...entries.map(e => e.name)], "Choose…", name => openExample(entries.find(e => e.name === name)));
     if (examplesView) button(controls, "Browse examples", run(examplesView.open)).setAttribute("aria-haspopup", "dialog");
     if (dock) {
-      for (const kind of ["chart", "table"]) {
-        const objects = contentStudios[kind].objects(deck, editor.slideIndex);
-        if (!objects.length) {
-          if (childKind === kind) closePanel();
-          continue;
+      const available = studioKinds.filter(kind => kind !== "deck" && contentStudios[kind].objects(deck, editor.slideIndex).length);
+      if (childKind && !available.includes(childKind)) closePanel();
+      function show(kind) {
+        closePanel();
+        if (kind) {
+          childKind = kind;
+          child = mountStudioPanel(dock, editor, kind);
+          const objects = contentStudios[kind].objects(editor.getDocument(), editor.slideIndex);
+          if (objects.length === 1) child.selectObject(objects[0].path);
         }
+        refresh();
+      }
+      const shortcuts = ["chart", "table"];
+      for (const kind of shortcuts) {
+        if (!available.includes(kind)) continue;
         const open = childKind === kind;
-        const toggle = button(controls, kind === "chart" ? "Chart controls" : "Table controls", run(() => {
-          closePanel();
-          if (!open) {
-            childKind = kind;
-            child = mountStudioPanel(dock, editor, kind);
-            if (objects.length === 1) child.selectObject(objects[0].path);
-          }
-          refresh();
-        }));
+        const toggle = button(controls, kind === "chart" ? "Chart controls" : "Table controls", run(() => show(open ? undefined : kind)));
         toggle.setAttribute("aria-expanded", String(open));
+      }
+      const more = available.filter(kind => !shortcuts.includes(kind));
+      if (more.length) {
+        const active = more.includes(childKind);
+        const prompt = active ? "Close panel" : "Choose…";
+        select("More controls", [prompt, ...more.map(studioTitle).sort()], active ? studioTitle(childKind) : prompt,
+          title => show(more.find(kind => studioTitle(kind) === title)));
       }
     }
     if (adapter.kind === "asset") upload("Add picture and slide", async file => {
@@ -685,7 +696,7 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
     }
     if (adapter.kind === "video") add(controls, "small", "Preview and PowerPoint show a play badge. An HTTPS video opens from the exported link.");
     if (adapter.kind === "embed") add(controls, "small", "Preview and PowerPoint use a linked picture or card. The editor never opens the page.");
-    if (layouts) button(controls, "Edit regions", run(editRegions));
+    if (layouts && editor.views.includes("layouts")) button(controls, "Edit regions", run(editRegions));
     else if (target.path) button(controls, "Edit " + adapter.kind, () => editor.select(target.parts ?? target.path));
     if (editor.sourcePane && !child) button(controls, "Show in source", () => {
       const range = revealStudioObject(editor.sourcePane, target, true);
@@ -715,7 +726,7 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
     if (stopped) return;
     const match = followStudioCursor(editor, adapter, pointer);
     if (!match || match.path === (host ? current().target?.path : selected)) return;
-    remember(match.path);
+    remember(match);
     if (selected.startsWith("slides.")) editor.select(selected);
     refresh();
   });
@@ -723,7 +734,7 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
     if (stopped) return;
     const match = items?.length > 1 ? undefined : current().targets.findLast(item =>
       path === item.path || path?.startsWith(item.path + ".") || (host && item.path === path + "." + adapter.kind));
-    if (host || (match && match.path !== selected)) { remember(match?.path ?? ""); refresh(); }
+    if (host || (match && match.path !== selected)) { remember(match); refresh(); }
   }
   listen("selection", follow);
   listen("destroy", destroy);

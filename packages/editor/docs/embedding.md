@@ -24,7 +24,7 @@ The editor owns the content of the element you give it (it replaces it, and `des
 
 **Before the parts mount.** The handle is returned at once and every method works from then on. Settings (`setDensity`, `setExportMode`, `setView`, `setSlide`, `setReadOnly`, `setTheme`, `setName`) are kept and used when the parts mount, over the options; calls that act on a part (`select`, `goTo`, `showPanel`, `focus`, `openFind`, `present`, and the Studio's `setLayout`, `setZoom`, `fit`, `openLayout` and `commands.register`) are queued and run, in order, just before `mounted` is emitted, a later call to the same method replacing an earlier one. A React host can therefore pass a `density` that settles in its first effects. Only `setDocument` and `setSourceText` throw before `ready`: their result depends on the document.
 
-## Add Chart or Table controls to an existing editor
+## Add Studio controls to an existing editor
 
 Use `mountStudioPanel` to follow a selection in a sidebar or dialog. A panel borrows the editor, including its data grid, catalog context, validation and undo history. Import the editor stylesheet once. Each panel needs a container outside the editor's own canvas.
 
@@ -39,7 +39,9 @@ panel.selectObject("slides.0.blocks.1.chart");
 panel.destroy();
 ```
 
-Use `"table"` for tables. Multiple panels can share one editor. Stable slide and block IDs let a panel track objects through reordering. Without IDs paths are positional. When no target matches, the panel asks for a selection. An invalid source draft suspends controls. Setting the editor read-only closes editing tools. Destroying the editor detaches its panels.
+Pass any kind from `studioKinds` in `@openpresentation/opf-editor/studio-catalog`. Multiple panels can share one editor. For map keys, pass the exact path from `contentStudios[kind].objects(editor.getDocument(), editor.slideIndex)`. The adapter preserves dots in names. A Layout panel can open the region editor when the host includes the layouts view. The host provides file import and export.
+
+Stable slide and block IDs let a panel track objects through reordering. Without IDs paths are positional. When no target matches, the panel asks for a selection. An invalid source draft suspends controls. Setting the editor read-only closes editing tools. Destroying the editor detaches its panels.
 
 ## Layouts and parts
 

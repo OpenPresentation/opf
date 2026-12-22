@@ -1,6 +1,6 @@
 import { opfPathToJsonPointer } from "./index.js";
 
-const pointerOf = (target) => opfPathToJsonPointer(target.parts ?? target.path);
+export const pointerOf = (target) => opfPathToJsonPointer(target.parts ?? target.path);
 
 // The address belongs to this exact embedded deck. Compare to an adapter's
 // actual targets; never walk an arbitrary path supplied by a link.
