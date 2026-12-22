@@ -2,52 +2,40 @@
   "deck": "generated/industries/boutique-hotel-revenue-recovery.opf.json",
   "entries": {
     "generated/industries/boutique-hotel-revenue-recovery.opf.json#0": {
-      "sha256": "8fcec216535606c8f5955c9e8c5d2cac02b68fe1b5bcb1079ee9b6d5dee4ff0b",
-      "bytes": 5929
+      "sha256": "16861eadc58777fdde9c8f1d5fff0aaa1983c9e92a9b7b9f84d62cdf13e082b6"
     },
     "generated/industries/boutique-hotel-revenue-recovery.opf.json#1": {
-      "sha256": "084ee8aacffb869f4c86c875cd9830e8eafc88011c6230bc1cdecb44dfc55aa8",
-      "bytes": 6442
+      "sha256": "db24bd8943cdecb446a6d25c940b91fa60b1d0b0ad425187f7b7d71809f4952c"
     },
     "generated/industries/boutique-hotel-revenue-recovery.opf.json#2": {
-      "sha256": "f34c05f58656db388ebb2a43218bbd93de05f805c1ff3431f0a269a20e48b8b3",
-      "bytes": 6410
+      "sha256": "bd1f0718e74d5de1435f9f3aea2b6cbf8a25dddf50da5a8ec3ccad8d94360cd3"
     },
     "generated/industries/boutique-hotel-revenue-recovery.opf.json#3": {
-      "sha256": "f1ea680479bea0fd5763186219f26d938afcb090d79e07125888ffca5b31b685",
-      "bytes": 8755
+      "sha256": "cf62783efacb34101977f9f651b0568d1240e477438105fcb823ed666950eab1"
     },
     "generated/industries/boutique-hotel-revenue-recovery.opf.json#4": {
-      "sha256": "e4434e7c694bf04ba1a05dec56c3b67686c460f0205306e1ebc52a9e1575db2f",
-      "bytes": 8987
+      "sha256": "2fa64c87b142ca5556eebeb6c2ac2e68cfa16d20b4947ffabfef158569cd3c03"
     },
     "generated/industries/boutique-hotel-revenue-recovery.opf.json#5": {
-      "sha256": "7d923ee1dd261bbc41ebc74bfebda2ee8c9263ec05399ab0b19064bbff931efb",
-      "bytes": 9407
+      "sha256": "c6007365e1ae87856ab5a740bfeb4981342d18a41b6499fe41c34428d7b7b375"
     },
     "generated/industries/boutique-hotel-revenue-recovery.opf.json#6": {
-      "sha256": "94d47a83db10691fedb8e7353d1e2b933e15e227a8ec6dbfff684ed8e2561665",
-      "bytes": 3520
+      "sha256": "99df94d2266618aec87a346305dee882440de7be3fc71c41f75574339de367a6"
     },
     "generated/industries/boutique-hotel-revenue-recovery.opf.json#7": {
-      "sha256": "700fa64b9c1d7796e469e5cace8eebdda1931f85f6de9e93d79644875fc957e2",
-      "bytes": 11752
+      "sha256": "3392f33a8f82b9da8fa3f7156bc58f1a7c836ee5a20a1934e1733267a3476808"
     },
     "generated/industries/boutique-hotel-revenue-recovery.opf.json#8": {
-      "sha256": "b1da1dd7adc6cd52cf93ac8dc3ce0c54ca63a2f2c5fa9b53bed3cfe4968bcbf0",
-      "bytes": 9426
+      "sha256": "f6b59afad434f325c0a281b762cb1373df456f46f5929ab9533f730d220ae896"
     },
     "generated/industries/boutique-hotel-revenue-recovery.opf.json#9": {
-      "sha256": "364506a0bdf14b8d7e046365678b40cb46f5a0ab1cf984959c9a46d255736ea8",
-      "bytes": 7858
+      "sha256": "957c2bd84504ac5380bdf908eecce73663cd812a9d284b35f4a7fc1c57ef159f"
     },
     "generated/industries/boutique-hotel-revenue-recovery.opf.json#10": {
-      "sha256": "419b4130b8b6223f0d58784dedd69107ca07b65e288973229a7d991e3d7f6a45",
-      "bytes": 6995
+      "sha256": "ad2e4b913fec539b9a1deac6139e1d7775862d9643384c304f61f2b4c9b9b494"
     },
     "generated/industries/boutique-hotel-revenue-recovery.opf.json#11": {
-      "sha256": "21d740fdacd4cbe443f25f1f07f1a4b0198a159fcf4caba2eb87a22cf14f82f0",
-      "bytes": 6055
+      "sha256": "0bae916dd79043fa34b14ad9bb4b5b2a1d10621ea37f5173fc0eafc70bac0b4d"
     }
   }
 }

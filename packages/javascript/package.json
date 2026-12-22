@@ -211,7 +211,7 @@
     "@expo-google-fonts/roboto": "0.4.3",
     "@expo-google-fonts/roboto-mono": "0.4.2",
     "@expo-google-fonts/tinos": "0.4.2",
-    "@resvg/resvg-js": "2.6.2",
+    "resvg-napi": "0.15.2",
     "@types/node": "^24.13.4",
     "json-schema-to-typescript": "^16.0.0",
     "jsonc-parser": "3.3.1",

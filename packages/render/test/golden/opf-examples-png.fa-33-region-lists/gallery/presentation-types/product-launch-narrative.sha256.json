@@ -2,44 +2,34 @@
   "deck": "gallery/presentation-types/product-launch-narrative.opf.json",
   "entries": {
     "gallery/presentation-types/product-launch-narrative.opf.json#0": {
-      "sha256": "0f376332fea91791b3ea4291139ed03f68fcb4e7b1ea805f00a32ddb7a0259a8",
-      "bytes": 8972
+      "sha256": "52c64d7160e4e2e774930a2b81c9e60cc5d497b2c899e472ddfd7a254d5f2a57"
     },
     "gallery/presentation-types/product-launch-narrative.opf.json#1": {
-      "sha256": "76cd5d06d15a7d6b3dab6af91577554315925f8cc7eb6e47499fb85e43226533",
-      "bytes": 14574
+      "sha256": "4de9a1be707043bad449fa5701d62a34aa4db5d45424809ad09c0117e308b7c0"
     },
     "gallery/presentation-types/product-launch-narrative.opf.json#2": {
-      "sha256": "d5c0a0cadcfc66249e3d53f497a3b4c373edfa3d2e1e068bbe7661cff1f551c6",
-      "bytes": 7053
+      "sha256": "fa7a371ae26909e52a5495743b51cb752306b15dec1ad7d6eab4a4b7a6aa805f"
     },
     "gallery/presentation-types/product-launch-narrative.opf.json#3": {
-      "sha256": "5c86ace62144c04d57d1bb1ede75ee920398be3682e3ac364390cfe744390d40",
-      "bytes": 11612
+      "sha256": "b894adb6812182b2c10c1970d624b2620403ea7a5dfa995755b450cf70453cfb"
     },
     "gallery/presentation-types/product-launch-narrative.opf.json#4": {
-      "sha256": "f510d15aae7ac8e25f874111fec7c0b39d50a27a4b007ec5a01a25a518217a3c",
-      "bytes": 16645
+      "sha256": "7f07d4ab17c96992addb3367989b4a92604db5c8704761dae5509b38f536f00f"
     },
     "gallery/presentation-types/product-launch-narrative.opf.json#5": {
-      "sha256": "a83beb6f824af9ede222187a4e2a6476b0172550ea4f7d677a58f2fc31f10f01",
-      "bytes": 18267
+      "sha256": "3a45bc0f3633e0baefa0b4bde1f31c0a9aaa0ff2cdcef8403ba2d1ebf4757f9a"
     },
     "gallery/presentation-types/product-launch-narrative.opf.json#6": {
-      "sha256": "a85a118772785193749742539d6aac122f0e0c9737a59c67d2b2a53dc3334cfe",
-      "bytes": 14277
+      "sha256": "7c38584180726bda79425dd75d9406b109219ec07494ac2c229a7c51f2661d7b"
     },
     "gallery/presentation-types/product-launch-narrative.opf.json#7": {
-      "sha256": "ee3eb331b29d97e0adddfe3ad8cd8ee1f2152887aa4f66b75fe91e105885ecca",
-      "bytes": 14202
+      "sha256": "a90bfa7cd0052021ce141ce97a4001e538d3f5626d6885a6538a805239647a7d"
     },
     "gallery/presentation-types/product-launch-narrative.opf.json#8": {
-      "sha256": "8886ef9e7edba556256992637fcf90768190a3f47b24ff31452c9ce4715d3e74",
-      "bytes": 7798
+      "sha256": "63f46719d90ecafe615d6af80e02d26fab15131ef065be11181f348bbff59329"
     },
     "gallery/presentation-types/product-launch-narrative.opf.json#9": {
-      "sha256": "e6dd380e4c88c82c768dd25d1c39b45f98d458b27efd3518f5eb71a05f44c43f",
-      "bytes": 14942
+      "sha256": "76f8bdccefbb3da903331729b06ff38537e931b0e14d957c9ffeacc6af803678"
     }
   }
 }

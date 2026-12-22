@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import sharp from 'sharp';
-import {Resvg} from '@resvg/resvg-js';
+import {drawSvg} from '../dist/raster-engine.js';
 import {readB07Sources} from '../../../scripts/native-acceptance/b07-current-source.mjs';
 import {toPng,toSvg,resolvePresentation} from '../dist/index.js';
 import {loadFonts} from '../dist/fonts-node.js';
@@ -29,7 +29,7 @@ try{
  assert(marker&&body&&title);
  // Actual visible title/body ink is mandatory BEFORE marker success. The body
  // textBox excludes the marker column, so a marker-only image cannot pass.
- const rasterFonts={loadSystemFonts:false,fontFiles:fonts.fontFiles,fontDirs:[],defaultFontFamily:'Roboto',sansSerifFamily:'Roboto',monospaceFamily:'Roboto Mono'},reference=new Resvg(svg,{fitTo:{mode:'zoom',value:1},background:'#FFFFFF',font:rasterFonts,logLevel:'off'}).render().asPng();
+ const rasterFonts={loadSystemFonts:false,fontFiles:fonts.fontFiles,fontDirs:[],defaultFontFamily:'Roboto',sansSerifFamily:'Roboto',monospaceFamily:'Roboto Mono'},reference=(await drawSvg(svg,{background:'#FFFFFF',font:rasterFonts})).png;
  await writeFile(new URL('case05-unmodified-svg-reference.png',folder),reference);
  const visibility=[];
  for(const [role,box]of [['title',title.box],['body',entry.textBox]]){
@@ -60,7 +60,7 @@ try{
  const outlined=await outlineRasterMarkers(svg,{font:exact,shape:fonts.outlines.shape,report:d=>limited.push(d),fail});assert.deepEqual(limited,[]);assert.match(outlined,/<g[^>]*data-opf-number-marker="rtl"/);assert.doesNotMatch(outlined,/<text[^>]*data-opf-number-marker="rtl"/);assert.equal(textContent(elements(parseXml(outlined)).find(n=>n.name==='g'&&n.attrs['data-opf-path']===entry.textPath)),textContent(group),'all body text survives temporary marker-only outlining');assert.match(svg,/>1\.<\/text>/);assert.match(outlined,/Bonjour/);
  const plain='<svg xmlns="http://www.w3.org/2000/svg" width="200" height="80"><text x="20" y="50" font-family="Roboto" font-size="30">1.</text></svg>';
  const neverRead={get fontFiles(){throw Error('marker-free extra font read');},get loadSystemFonts(){throw Error('noncandidate extra font setting read');}};
- for(const noncandidate of [plain,plain.replace('<text ', '<text data-opf-number-marker="rtl" '),plain.replace('<text ', '<text data-opf-number-marker="rtl" direction="ltr" unicode-bidi="isolate" aria-hidden="true" '),plain.replace('<text ', '<g data-opf-number-marker="rtl" direction="rtl" unicode-bidi="isolate" aria-hidden="true"></g><text '),plain.replace('<text ', '<metadata data-opf-number-marker="rtl">description</metadata><text ')])assert.equal(await outlineRasterMarkers(noncandidate,{font:neverRead,fail}),noncandidate,'noncandidate attribute/metadata stays byte exact without extra font access');const plainActual=await toPng(plain,{fonts}),plainExpected=new Resvg(plain,{fitTo:{mode:'zoom',value:1},background:'#FFFFFF',font:{loadSystemFonts:false,fontFiles:exact.fontFiles,fontDirs:[],defaultFontFamily:'Roboto',sansSerifFamily:'Roboto',monospaceFamily:'Roboto Mono'},logLevel:'off'}).render().asPng();assert.equal(hash(plainActual),hash(plainExpected),'ordinary external PNG bytes unchanged');groups++;
+ for(const noncandidate of [plain,plain.replace('<text ', '<text data-opf-number-marker="rtl" '),plain.replace('<text ', '<text data-opf-number-marker="rtl" direction="ltr" unicode-bidi="isolate" aria-hidden="true" '),plain.replace('<text ', '<g data-opf-number-marker="rtl" direction="rtl" unicode-bidi="isolate" aria-hidden="true"></g><text '),plain.replace('<text ', '<metadata data-opf-number-marker="rtl">description</metadata><text ')])assert.equal(await outlineRasterMarkers(noncandidate,{font:neverRead,fail}),noncandidate,'noncandidate attribute/metadata stays byte exact without extra font access');const plainActual=await toPng(plain,{fonts}),plainExpected=(await drawSvg(plain,{background:'#FFFFFF',font:{loadSystemFonts:false,fontFiles:exact.fontFiles,fontDirs:[],defaultFontFamily:'Roboto',sansSerifFamily:'Roboto',monospaceFamily:'Roboto Mono'}})).png;assert.equal(hash(plainActual),hash(plainExpected),'ordinary external PNG bytes unchanged');groups++;
  // Caller file/folder and no-bundled modes use the exact same selected bytes;
  // no fresh default-font handle can override the custom face.
  const custom=path.join(scratch,'fonts');await mkdir(custom);const files=[];for(const [index,file]of exact.fontFiles.entries()){const target=path.join(custom,`${index}.ttf`);await writeFile(target,await readFile(file));files.push(target);}

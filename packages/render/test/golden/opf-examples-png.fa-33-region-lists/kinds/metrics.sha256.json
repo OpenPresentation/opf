@@ -2,20 +2,16 @@
   "deck": "kinds/metrics.opf.json",
   "entries": {
     "kinds/metrics.opf.json#0": {
-      "sha256": "6a1ca563c27710f8db8c7176a5f6defb2b48478c62fe3aebd10b99644c15a5d4",
-      "bytes": 7386
+      "sha256": "182e22942aa9370c967bb9cbf63986e7b6e6844e97e6eec445e420bbeb262329"
     },
     "kinds/metrics.opf.json#1": {
-      "sha256": "e67ea1d23e69f2e72de522a72d07feeb443353717f5fb142f2cec76a00dedac3",
-      "bytes": 7514
+      "sha256": "7374dfaa12e3f7180c297d379707b82aa382c67db99c2418810651c5f63bfa53"
     },
     "kinds/metrics.opf.json#2": {
-      "sha256": "f4bae3593eaa8949f4d84090110b50458bb8cb499eb999162dc181dc56d5334c",
-      "bytes": 6939
+      "sha256": "bbe1a26457a16f8a6b9937fa31f41eded8c3f7743c9d931df0f386180eda92c5"
     },
     "kinds/metrics.opf.json#3": {
-      "sha256": "a100604c60da5157888b2b3db01cb175f624f4b83886f31812a0e7a77b9c94c2",
-      "bytes": 6262
+      "sha256": "40e698906a097e9888d6d7eb8042c4d44e929d3de3500cf08c854351d65b7aaf"
     }
   }
 }

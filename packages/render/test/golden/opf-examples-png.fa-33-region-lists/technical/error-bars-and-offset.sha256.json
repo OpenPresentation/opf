@@ -2,20 +2,16 @@
   "deck": "technical/error-bars-and-offset.opf.json",
   "entries": {
     "technical/error-bars-and-offset.opf.json#0": {
-      "sha256": "bc743a007d986a140812d897fcf3e9662a5f1658ccf0ff10fa0ac3e9dc419abc",
-      "bytes": 4943
+      "sha256": "1746c1b8a2a891726a095c410aa74b61e4979d4767f539d6ebdec72912a603c4"
     },
     "technical/error-bars-and-offset.opf.json#1": {
-      "sha256": "451f189115068fa54e12b926593846ae8e31d05bc51947263c53022d6639ecac",
-      "bytes": 7719
+      "sha256": "5306aedd235db8ea44a4c09f4d4794503ab30b991cb2fe339926fc9f3ff1423e"
     },
     "technical/error-bars-and-offset.opf.json#2": {
-      "sha256": "09a78baef75734bda08aa83e6ba32abbf9675d828c2c447d8873f5501d64a020",
-      "bytes": 8116
+      "sha256": "d61918e473d99ec8128c51d9c4c034672ab9deeeecca908ce754c586eea72107"
     },
     "technical/error-bars-and-offset.opf.json#3": {
-      "sha256": "395e00e764c3b25cbb683fc756528fee2b2d56552747b4a11c91acf1e61953a5",
-      "bytes": 5279
+      "sha256": "269ace9c20fc331aad9e9513cb13bf003e5c714ec60ce2820b632e3dd8cd43ff"
     }
   }
 }

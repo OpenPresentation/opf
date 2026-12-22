@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {create} from 'fontkit';
 import {loadFonts} from '../dist/fonts-node.js';
-import {Resvg} from '@resvg/resvg-js';
+import {drawSvg} from '../dist/raster-engine.js';
 import sharp from 'sharp';
 import {toPng, toSvg} from '../dist/index.js';
 import {separateLigatures} from '../dist/font-compatibility.js';
@@ -106,7 +106,7 @@ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="60"><rect
 const inkWidth=async png=>{const {data,info}=await sharp(png).greyscale().raw().toBuffer({resolveWithObject:true});let low=Infinity,high=-1;
   for(let y=0;y<info.height;y++)for(let x=0;x<info.width;x++)if(data[y*info.width+x]<128){low=Math.min(low,x);high=Math.max(high,x);}
   return (high-low+1)/scale;};
-const ligated=await inkWidth(new Resvg(svg,{fitTo:{mode:'zoom',value:scale},font:{fontFiles:registry.fontFiles,defaultFontFamily:'Gelasio'}}).render().asPng());
+const ligated=await inkWidth((await drawSvg(svg,{scale,background:'#FFFFFF',font:{fontFiles:registry.fontFiles,fontDirs:[],defaultFontFamily:'Gelasio'}})).png);
 const separated=await inkWidth(await toPng(svg,{ fonts: {fontFiles:registry.fontFiles, useBundledFonts:false},scale}));
 assert.ok(measured-ligated>3,`resvg alone ligates: ink ${ligated} vs measured ${measured}`);
 assert.ok(Math.abs(measured-separated)<1,`rasterizer closes the gap: ink ${separated} vs measured ${measured}`);

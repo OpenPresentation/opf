@@ -525,7 +525,7 @@
     "@expo-google-fonts/tinos": "0.4.2",
     "@openpresentation/opf-pptx": "workspace:*",
     "@openpresentation/opf-render": "workspace:*",
-    "@resvg/resvg-js": "2.6.2",
+    "resvg-napi": "0.15.2",
     "axe-core": "4.14.0",
     "esbuild": "0.28.2",
     "jszip": "3.10.2",

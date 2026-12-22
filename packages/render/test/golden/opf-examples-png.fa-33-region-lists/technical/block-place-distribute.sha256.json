@@ -2,24 +2,19 @@
   "deck": "technical/block-place-distribute.opf.json",
   "entries": {
     "technical/block-place-distribute.opf.json#0": {
-      "sha256": "62f5e679872603420f164c4050ee655324bd7cd9d4a3be2130a99a68fe04694a",
-      "bytes": 7812
+      "sha256": "11df7e35869f6dcca3245d0e95bcd7a6858a8d7e7a59534863ed12edebdad4cf"
     },
     "technical/block-place-distribute.opf.json#1": {
-      "sha256": "7db0558499b00f45dc9caf25c8e1a5d576a8a346f027945688c8883f59c03ba2",
-      "bytes": 7333
+      "sha256": "99bfffcba374c3b4cee51cd8f79b10a53300026014c7c323dd4f1b986a928e85"
     },
     "technical/block-place-distribute.opf.json#2": {
-      "sha256": "a677137d32d43049cd3084e833ff1483fa055e047ce56e999a955ffb90db2245",
-      "bytes": 11514
+      "sha256": "ce891566d53a19f506da0f99306f73c43bd0d63899d2ad138a299c7ba6d16960"
     },
     "technical/block-place-distribute.opf.json#3": {
-      "sha256": "b2c70260774f0e7fdf5ab36aaf913b1aa9347f76d90042d78ea1d0d5e924eaa3",
-      "bytes": 10181
+      "sha256": "1735f4a63997d7e2bbfab5648700b0b8729f1f930fa5f593b4393abafc158805"
     },
     "technical/block-place-distribute.opf.json#4": {
-      "sha256": "0f8a2d20377fbaeb80aa3eee21d7ac0b0372a7fba26d145dc2d4bf3e97fa719a",
-      "bytes": 8444
+      "sha256": "12cbe4284bea8aeaadc0fb7a5f0ecd50343dd5a90ef4ea8927d3dc6baa8ebe76"
     }
   }
 }

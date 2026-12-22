@@ -2,36 +2,28 @@
   "deck": "generated/industries/claims-triage-operating-model.opf.json",
   "entries": {
     "generated/industries/claims-triage-operating-model.opf.json#0": {
-      "sha256": "5c6c467516970e6cb8f9e4710a9b3ddce71dbc9d7500baee1000259dd49f122e",
-      "bytes": 5371
+      "sha256": "3e854ec0989a33f3c640a0c9fe79e608661525f7cc3bd00fcc1518665361b785"
     },
     "generated/industries/claims-triage-operating-model.opf.json#1": {
-      "sha256": "a50b0e73bd6f593524eb543c55b0be48f3c15e27f5f17ffeef1367116b055d17",
-      "bytes": 6733
+      "sha256": "602760e5b859fa98cc7ee953b522d8d638de06a34926ae2ebdcec6c823e27585"
     },
     "generated/industries/claims-triage-operating-model.opf.json#2": {
-      "sha256": "533f8c51146710b5a8312ce657a6716a7a8330e0c2c163ada47b2b188cb5a72d",
-      "bytes": 8727
+      "sha256": "bef083c605a90c16a04b8aea94c4b37e34743adb169ac78e8051401933dfa9c7"
     },
     "generated/industries/claims-triage-operating-model.opf.json#3": {
-      "sha256": "75aabb7f3134ec657504153e8d49b6b221bba52bdafae173b0bebaf5f33da044",
-      "bytes": 2830
+      "sha256": "349fe5c85b5d2948dbdcb0d35c4cbc2bf5bc70857e900f408b3f4db001b5c068"
     },
     "generated/industries/claims-triage-operating-model.opf.json#4": {
-      "sha256": "dc605d5f11aa7a2e3034c89e00500978544a4327707b804d09b65266819ccb53",
-      "bytes": 12423
+      "sha256": "25e19411180c237c4f86785063325bbe89e3f7e699099f7ade86d49301db5b76"
     },
     "generated/industries/claims-triage-operating-model.opf.json#5": {
-      "sha256": "a24c427b990026e85cc365ba02b691dd4764a78f32e48c42e39cf3050a7f70e3",
-      "bytes": 7028
+      "sha256": "13d161099ea6dbde5eabaa83268f00344f1e8ef8faf9f0cae8bc2c6b3e5267ab"
     },
     "generated/industries/claims-triage-operating-model.opf.json#6": {
-      "sha256": "4a947be349d5cca12524c89e33d10232059c5cb5495910d3aea25ba5983a2b0a",
-      "bytes": 9858
+      "sha256": "dadbdc30925a43cc215b66b7c8856da28dc336581715fed8f071bf59989e4e66"
     },
     "generated/industries/claims-triage-operating-model.opf.json#7": {
-      "sha256": "711c37be6787317dd3d05ee25586c188e3487f0e39dbbdf9521c72cbf582c0f6",
-      "bytes": 6051
+      "sha256": "ccfbef251c59edc77365f270089e5c619d8e4fb345d7266e5acdfd6cb4876c8e"
     }
   }
 }

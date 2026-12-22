@@ -2,36 +2,28 @@
   "deck": "generated/business-functions/partner-ecosystem-launch-kit.opf.json",
   "entries": {
     "generated/business-functions/partner-ecosystem-launch-kit.opf.json#0": {
-      "sha256": "e306570226fb7d74d025c9203be4b045d7040e6599ba713e55184a5c8719fe6a",
-      "bytes": 5201
+      "sha256": "4fc741b494abe183efd24a943c6aeee9424cc74a02f4fdbf6e6a5e94b2bf2d2b"
     },
     "generated/business-functions/partner-ecosystem-launch-kit.opf.json#1": {
-      "sha256": "a449bcada230d7f42f302025a5d47e542b048b07c7db7dadc408302d30009283",
-      "bytes": 9469
+      "sha256": "93665329a78ef9ca64c0fd1544bfc6976efe0a39a05093a42043627c75d32a1c"
     },
     "generated/business-functions/partner-ecosystem-launch-kit.opf.json#2": {
-      "sha256": "57d7559923025c4a8d54b25a9539c5b3733fea94f7aa5681fb2548c984b2df73",
-      "bytes": 9092
+      "sha256": "d64bbf41954bd724413171693136dbeea7f2b2abaecf530c326ebd2b728e3471"
     },
     "generated/business-functions/partner-ecosystem-launch-kit.opf.json#3": {
-      "sha256": "75aabb7f3134ec657504153e8d49b6b221bba52bdafae173b0bebaf5f33da044",
-      "bytes": 2830
+      "sha256": "349fe5c85b5d2948dbdcb0d35c4cbc2bf5bc70857e900f408b3f4db001b5c068"
     },
     "generated/business-functions/partner-ecosystem-launch-kit.opf.json#4": {
-      "sha256": "dc605d5f11aa7a2e3034c89e00500978544a4327707b804d09b65266819ccb53",
-      "bytes": 12423
+      "sha256": "25e19411180c237c4f86785063325bbe89e3f7e699099f7ade86d49301db5b76"
     },
     "generated/business-functions/partner-ecosystem-launch-kit.opf.json#5": {
-      "sha256": "a24c427b990026e85cc365ba02b691dd4764a78f32e48c42e39cf3050a7f70e3",
-      "bytes": 7028
+      "sha256": "13d161099ea6dbde5eabaa83268f00344f1e8ef8faf9f0cae8bc2c6b3e5267ab"
     },
     "generated/business-functions/partner-ecosystem-launch-kit.opf.json#6": {
-      "sha256": "ec258d1908ed086919ed290221e178ce24278f42b8877ad8ce8dbb5252e8729d",
-      "bytes": 5729
+      "sha256": "7deaca0068c8e088d0263d636166c6c385378a858f61fc5d5f93caf45b14dfb3"
     },
     "generated/business-functions/partner-ecosystem-launch-kit.opf.json#7": {
-      "sha256": "cba0ed66b924a7b7963336905b2a0ad5bab2e4c783de9533ea5b3bf18156ecf1",
-      "bytes": 6115
+      "sha256": "83acf6de9cf56880ca332a5c385426af7a78c898261052185eaae1e3d1e35691"
     }
   }
 }

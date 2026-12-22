@@ -2,20 +2,16 @@
   "deck": "gallery/business-functions/partner-ecosystem-launch-kit.opf.json",
   "entries": {
     "gallery/business-functions/partner-ecosystem-launch-kit.opf.json#0": {
-      "sha256": "3133d496b4a9acefa8f65db6de55605ee4fda0b607a7fc4f7cbe68f10bde4f1e",
-      "bytes": 5795
+      "sha256": "f565f51ca8872e19b87fee57413b7e6a9ed378cc525610d68b69cacc7f5ed62f"
     },
     "gallery/business-functions/partner-ecosystem-launch-kit.opf.json#1": {
-      "sha256": "e4778dcd3fa6382e4cd19a849380d7f23ce5b17edd121f3aac1b25655b05b1c7",
-      "bytes": 12108
+      "sha256": "d213b805ffee6971d54ca36e97ecdd0f9ba58bb2e479b3b211f7ac8f2736ceb6"
     },
     "gallery/business-functions/partner-ecosystem-launch-kit.opf.json#2": {
-      "sha256": "831955b1351f57f5574d0dabf3974d7e40390c282aab9b7f3cdd94115553a4b3",
-      "bytes": 6569
+      "sha256": "e4557abdf8e45d8a39bb1c64621329c59273d93f2f927ad80398819abe8527c1"
     },
     "gallery/business-functions/partner-ecosystem-launch-kit.opf.json#3": {
-      "sha256": "4e32cd2aaf98a7cb98474fb04dd333b77a8c30b3a9d62b877ba1c9580281cf77",
-      "bytes": 6938
+      "sha256": "cd9fe4137765eb44f0e20d6081a5e6e4de105cec557fddca56fef49b53e62436"
     }
   }
 }

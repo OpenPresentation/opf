@@ -2,12 +2,10 @@
   "deck": "technical/table-and-code.opf.json",
   "entries": {
     "technical/table-and-code.opf.json#0": {
-      "sha256": "9ffde8b87744080af8b78ae46c21ba77d2ce2abf7427733bc80059fbdc548e34",
-      "bytes": 8967
+      "sha256": "3d4e1f5a12a278013d9c545d18088c73e24d16ee990f7b2d154e3c23748101fb"
     },
     "technical/table-and-code.opf.json#1": {
-      "sha256": "30fbcff3a802d40343704b12e5000a659d2282c82339b4168c6e51bbc345f15f",
-      "bytes": 9775
+      "sha256": "f68b0d92791ebddb2e37a3db4eaa4bdec881da1735eb49078596d4c314e1985b"
     }
   }
 }
