@@ -91,6 +91,10 @@ test('large inputs of a release come from its asset lock, at their paths in the 
   writeFileSync(path.join(checkout,'scripts/assets.lock'),`${assets}\n${createHash('sha256').update(bytes).digest('hex')}  ${file}\n`);
   archiveRegistryFidelity({checkout,ref:commit(),repo:'opf-render',directory:output,prefix:'packages/render',source:checkout});
   assert.equal(readFileSync(path.join(output,'test/fixtures/large.json'),'utf8'),bytes);
+  const named=path.join(root,'named');mkdirSync(named);
+  archiveRegistryFidelity({checkout,ref:git('rev-parse','HEAD'),repo:'opf-render',directory:named,prefix:'packages/render',folders:['scripts'],source:checkout});
+  assert.ok(existsSync(path.join(named,'scripts/helper.mjs')));
+  assert.equal(existsSync(path.join(named,'test')),false,'only the named folders are taken');
  } finally {
   rmSync(root,{recursive:true,force:true});
  }
