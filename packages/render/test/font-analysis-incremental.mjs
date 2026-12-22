@@ -177,7 +177,7 @@ const count = big.slides.length;
   class Face { constructor(family, bytes, descriptors) { Object.assign(this, { family, bytes, descriptors }); } async load() { return this; } }
   const set = new Set(); set.ready = Promise.resolve();
   const document = { fonts: set, defaultView: { FontFace: Face } };
-  const eager = office.embeddedFonts.map(face => ({ family: face.family, weight: face.weight, italic: face.italic, data: new Uint8Array(Buffer.from(face.dataUrl.split(',')[1], 'base64')) }));
+  const eager = office.embeddedFonts.filter(face => face.family !== 'Playfair Display').map(face => ({ family: face.family, weight: face.weight, italic: face.italic, data: new Uint8Array(Buffer.from(face.dataUrl.split(',')[1], 'base64')) }));
   const handle = await loadBrowserFonts({ faces: eager, document, fetch: async () => ({ ok: false, status: 404 }), substitutionPolicy: 'visual', renderOptions: options });
   const roboto = { ...structuredClone(big), design: { ...big.design, fontScheme: 'roboto' } };
   for (let call = 0; call < 6; call++) handle.pending(structuredClone(roboto), options);
@@ -189,10 +189,52 @@ const count = big.slides.length;
   assert.equal(stats.strings, new Set(drawnStrings(roboto)).size, 'and scan each drawn string once');
   roboto.slides[0].title = 'Edited';
   handle.pending(roboto, options);
-  assert.equal(handle.analysisStats.slides, count + 1, 'an edit composes the edited slide');
-  assert.equal(handle.analysisStats.metricSlides, count + 1, 'and composes it again with real metrics');
+  assert.equal(handle.analysisStats.metricSlides, count + 1, 'an edit composes the edited slide with real metrics');
+  assert.equal(handle.analysisStats.slides, count, 'and not a second time, because every face it needs is held');
   assert.equal(handle.analysisStats.strings, stats.strings + 1, 'and scans the edited string');
+  // An edit that needs a face the handle does not hold is reported as a new handle reports it.
+  roboto.slides[1].text = [{ text: 'Set in another family', fontFamily: 'Playfair Display', bold: true }];
+  const missing = handle.pending(roboto, options);
+  assert.ok(missing.some(name => /playfair/i.test(name)), `the face of the edit is pending (${missing.join(', ')})`);
+  assert.equal(handle.analysisStats.slides, count + 1 + 1, 'and the narrow pass runs, for the slides it has not seen');
+  const fresh = await loadBrowserFonts({ faces: eager, document, fetch: async () => ({ ok: false, status: 404 }), substitutionPolicy: 'visual', renderOptions: options });
+  assert.deepEqual(missing, fresh.pending(roboto, options), 'as a new handle reports it');
+  fresh.dispose();
   handle.dispose();
 }
 
-console.log('font analysis: 0.28.0 results over every example deck; each slide analyzed once, an edit analyzes its slide, each string scanned once');
+// ---- an edit asks for the same faces as a new analysis, over the first slides of a spread of example decks ----
+{
+  const keyOf = face => `${lc(face.family)}\u0000${face.weight ?? 400}\u0000${!!face.italic}`;
+  const poolKeys = new Set(view.faces.map(keyOf));
+  // The registry view of a handle that holds `held` and could load every other face.
+  const holding = held => ({ ...view, metrics: { measure: office.textMeasurement.measure, outlineBounds: office.textMeasurement.outlineBounds, held } });
+  const missingOf = (result, held) => {
+    const have = new Set(held.map(keyOf));
+    return result.value ? { value: result.value.filter(face => poolKeys.has(keyOf(face)) && !have.has(keyOf(face))) } : result;
+  };
+  // OPF_FONT_EDIT_SHARD=i/n runs one of n parts; the default is every eighth deck, the whole set takes several minutes.
+  const [part, parts] = (process.env.OPF_FONT_EDIT_SHARD ?? '0/8').split('/').map(Number);
+  let skipped = 0, asked = 0, tried = 0;
+  for (const { file, deck: whole } of examples.filter((_, index) => index % parts === part)) {
+    const deck = { ...whole, slides: whole.slides.slice(0, 3) };
+    const warm = createFontAnalysis();
+    // The handle holds what the deck draws before the edit.
+    const settledFaces = outcome(() => createFontAnalysis().faces(deck, options, holding(view.faces)));
+    if (settledFaces.error) continue;
+    const held = settledFaces.value;
+    warm.faces(deck, options, holding(held));
+    const before = warm.stats.slides, edited = structuredClone(deck);
+    // A long title wraps, so real widths take branches the narrow pass does not.
+    edited.slides[0].title = 'A much longer title: it wraps over several lines and is split where it can be split';
+    // Every other edit also adds text in styles the deck may not draw yet.
+    if (tried++ % 2) edited.slides[0].text = [{ text: 'Plain, ' }, { text: 'bold ', bold: true }, { text: 'and italic', italic: true }];
+    const answer = missingOf(outcome(() => warm.faces(edited, options, holding(held))), held);
+    assert.deepEqual(answer, missingOf(outcome(() => createFontAnalysis().faces(edited, options, holding(held))), held), `${file}: the edit needs the faces a new analysis finds`);
+    if (warm.stats.slides === before) skipped++;
+    if (answer.value?.length) asked++;
+  }
+  assert.ok(skipped > 5 && asked > 0, `both ways are taken (${skipped} edits answered by the real pass alone, ${asked} needed a face)`);
+}
+
+console.log('font analysis: 0.28.0 results over every example deck; each slide analyzed once, an edit analyzes its slide once and finds what a new analysis finds, each string scanned once');
