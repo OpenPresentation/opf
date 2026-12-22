@@ -5,13 +5,15 @@
 | ST-01 Discovery | Proposed design written | Inventory all schema and gallery families, document ownership, permissions and offline contract |
 | ST-02 Pilot | Verified locally on the candidate | Browse 0.38.0 by topic or search, compare authentic captures, copy complete source, deep-link to a chart, edit either pane, inspect, validate and export |
 | ST-03 Archives | Generator and replay tests in place | Post-publish generator produces immutable, replayable tours. Report missing feature mappings, validate version and capture provenance, exercise rerun and repair paths |
-| ST-04 Account pilot | Local tests, hosted verification pending | Save a private chart, reopen a pinned version, publish, discover, fork and revoke. Prove separation with two users and anonymous reads |
+| ST-04 Account pilot | Checked on the local Convex backend with test identities. Hosted Clerk verification pending | Save a private chart, reopen a pinned version, publish, discover, fork and revoke. Prove separation with two users and anonymous reads |
 | ST-05 Reuse | Local pins for all families, Deck Studio and MCP bindings. Hosted checks pending | Typed API and MCP reads, portable snapshots and lock files. Verify pinning, missing items, conflicts and offline use |
 | ST-06 Visual families | 47 shared adapters including Catalog and Export | Keep the standalone layout editor available. Add the remaining families with real samples and shared contract tests |
 | ST-07 Remaining inventory | All families represented. Accessibility, localization and rollout checks continue | Content, media, branding, intent, data authoring and portability adapters. Check keyboard, mobile, localization, font fidelity, accessibility and worker budgets |
-| ST-08 Rollout | Planned | Verified previews, historical replay, cross-site navigation, moderation and rollback drills before production |
+| ST-08 Rollout | Local report, hide and restore drill passed. Hosted rollout pending | Verified previews, historical replay, cross-site navigation, moderation and rollback drills before production |
 
 ## Progress
+
+2026-12-21 — Public gallery cards and publication review render OPF locally. The Studio sends the reviewed digest for comparison with the server projection. The real local Convex isolate required OPF precompiled validators and a UI-independent embedding helper. Two synthetic identities and an anonymous reader exercised private bookmarks, publication, search, reporting, hiding, restoration and withdrawal. The separate identity and idempotency suites passed all 16 tests. The Cloudflare and Clerk configuration for a hosted test remains separate.
 
 2026-12-21 — Deck Studio and the account MCP tool `bind_studio_objects` apply an adjacent JSON Pointer map to a copy of a deck. Review the result before accepting it. A separate private lock records the exact inputs and output. Tests cover historical revisions, withdrawal, missing pointers, catalog conflicts, offline replay and keeping the lock out of shared OPF. The test backend uses fixtures. Hosted identity verification remains open.
 
