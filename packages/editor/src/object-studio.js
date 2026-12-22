@@ -14,6 +14,8 @@ import { structureStudios } from "./studio-structure-controls.js";
 import { brandStudios } from "./studio-brand-controls.js";
 import { iconStudios, iconDialog, portableIcons } from "./studio-icon-controls.js";
 import { addPictureAsset, mediaStudios, mediaSettings } from "./studio-media-controls.js";
+import { intentSettings, intentStudios, intentSummary } from "./studio-intent-controls.js";
+import { referencesSlideFor } from "./annotations.js";
 import { describeImage } from "./image-crop.js";
 import { IMAGE_ACCEPT } from "./assets.js";
 import { dataStudios, dataSettings, filledExample } from "./studio-data-controls.js";
@@ -184,6 +186,7 @@ export const contentStudios = Object.freeze({
   ...brandStudios,
   ...iconStudios,
   ...mediaStudios,
+  ...intentStudios,
   ...dataStudios,
   ...drawingStudios,
   layout: {
@@ -289,7 +292,7 @@ export function inspectObject(deck, index, target, catalogs) {
   const { resolved } = resolveSlideContext(deck, index, { catalogs });
   return {
     "Object": !target.family && target.path.endsWith(".layout") ? studioLayoutRecord(deck, target.value, catalogs) : target.value,
-    "Settings": { design: deck.design, slide: deck.slides[index].design, layout: deck.slides[index].layout, ...dataSettings(deck, target), ...mediaSettings(deck, target) },
+    "Settings": { design: deck.design, slide: deck.slides[index].design, layout: deck.slides[index].layout, ...dataSettings(deck, target), ...mediaSettings(deck, target), ...intentSettings(deck, index, target, catalogs) },
     "Resolved design": resolved,
     "Catalog records": embed(deck, { catalogs }).document.catalogs ?? {},
     "Complete deck": deck,
@@ -456,6 +459,16 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
       button(controls, label, () => input.click());
     }
     adapter.controls?.(target, editor, select, fields, choosePart, upload);
+    if (Object.hasOwn(intentStudios, adapter.kind)) {
+      add(controls, "small", intentSummary(editor.getDocument(), editor.slideIndex, target, options.catalogs));
+    }
+    if (adapter.kind === "reference") button(controls, "Add references slide", run(({ deck }) => {
+      const slide = referencesSlideFor(deck);
+      if (!slide.items?.length) throw new Error("Cite a source first.");
+      editor.session.applyPatch([{ op: "add", path: "/slides/-", value: slide }], { rejectInvalid: true });
+      editor.setSlide(deck.slides.length);
+      return "Added a snapshot of the cited sources.";
+    }));
     if (adapter.kind === "image") {
       const image = describeImage(editor.getDocument(), target.path);
       if (image.error || !image.assetSrc?.startsWith("data:image/")) add(controls, "small", "Use a local PNG or JPEG for pixel cropping.");
@@ -477,7 +490,8 @@ export function mountObjectStudio(root, adapter, { examples, actions = [], ...op
       return "Copied a filled deck using current values and examples.";
     }));
     for (const scope of new Set([adapter.kind, "deck"])) button(controls, "Copy " + scope, run(async (snapshot) => {
-      const value = scope === "deck" ? (Object.hasOwn(iconStudios, adapter.kind) ? await portableIcons(snapshot.deck, options.catalogs) : snapshot.deck) : layouts
+      const value = scope === "deck" ? (Object.hasOwn(iconStudios, adapter.kind) ? await portableIcons(snapshot.deck, options.catalogs)
+        : Object.hasOwn(intentStudios, adapter.kind) ? embed(snapshot.deck, { catalogs: options.catalogs }).document : snapshot.deck) : layouts
         ? studioLayoutRecord(snapshot.deck, snapshot.target.value, options.catalogs) : snapshot.target.value;
       await dom.defaultView.navigator.clipboard.writeText(JSON.stringify(value, null, 2));
       return "Copied " + scope;

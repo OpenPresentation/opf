@@ -14,6 +14,27 @@ import { drawingObjects, drawingStudy, studioDesignKeys, studioExamples, studioK
 
 const catalogs = [gallery];
 {
+  const plan = studioExamples("narrative")[0].document;
+  plan.slides[0].beat = ["situation", "question"];
+  const session = createEditorSession(plan, { catalogs, rejectInvalid: true });
+  const adapter = contentStudios.narrative;
+  const [item] = adapter.objects(plan, 0);
+  assert.deepEqual(inspectObject(plan, 0, item, catalogs).Settings.coverage[2].slides, [1, 3]);
+  const editor = { session, getDocument: () => session.presentation };
+  adapter.controls(item, editor, () => {}, (_, save) => save({ name: "New question", description: "Which farms?" }), () => 1);
+  assert.equal(session.presentation.catalogs.custom.narratives["my-scqa"].beats[2].name, "New question");
+  assert.equal(session.presentation.narrative, "custom:my-scqa");
+  session.undo();
+  assert.deepEqual(session.presentation, plan);
+  const source = studioExamples("reference")[1].document;
+  const [ref] = contentStudios.reference.objects(source, 0);
+  assert.deepEqual(inspectObject(source, 0, ref, catalogs).Settings.citedOn, [1]);
+  const rich = createEditorSession(source, { catalogs });
+  contentStudios.reference.controls(ref, { session: rich, getDocument: () => rich.presentation }, () => {},
+    (_, save) => save({ text: "Trip log" }), () => 1);
+  assert.deepEqual(rich.presentation.references[0].text, ["Market team, ", { text: "Trip log", italic: true }]);
+}
+{
   const deck = studioExamples("asset")[0].document;
   const [asset] = contentStudios.asset.objects(deck, 0);
   assert.equal(asset.id, "lake.pm");
@@ -192,7 +213,10 @@ for (const kind of studioKinds) {
       assert.ok(report.findings.every(item => item.ruleId === "opf/variable-unfilled"), label);
     } else assert.equal(report.counts.warning, 0, label);
     const [target] = adapter.objects(document, 0);
-    if (["asset", "image", "video", "embed"].includes(kind)) {
+    if (["narrative", "audience", "purpose", "tone", "language", "social-platform", "reference"].includes(kind)) {
+      assert.equal(target.family, kind);
+      assert.ok(inspectObject(document, 0, target, catalogs).Settings);
+    } else if (["asset", "image", "video", "embed"].includes(kind)) {
       assert.equal(target.family, kind);
       if (kind === "asset") assert.deepEqual(target.parts, ["assets", target.id]);
       else assert.equal(target.path, "slides.0.blocks.0." + kind);
