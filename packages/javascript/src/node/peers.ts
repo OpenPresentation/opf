@@ -118,7 +118,7 @@ export const RENDER_EXTRAS = {
 	/** The font packages of the base and office packs. A deck needs only the ones its faces use (opf-render loads faces on demand); `opf doctor <deck>` names them. */
 	fonts: ["@expo-google-fonts/roboto@0.4.3", "@expo-google-fonts/roboto-mono@0.4.2", "@expo-google-fonts/caladea@0.4.2", "@expo-google-fonts/arimo@0.4.3", "@expo-google-fonts/tinos@0.4.2", "@expo-google-fonts/cousine@0.4.3", "@expo-google-fonts/gelasio@0.4.1", "@expo-google-fonts/noto-sans@0.4.2"],
 	/** PNG output (and raster fallbacks): the SVG rasterizer, and sharp for WebP and rotated JPEG pictures. */
-	png: ["@resvg/resvg-js@^2.6.2", "sharp@^0.35.5"],
+	png: ["resvg-napi@0.15.2", "sharp@^0.35.5"],
 	/** PDF: vector mode (the default) needs nothing for text; raster mode needs pdf-lib; pictures in a vector PDF need sharp. */
 	pdfRaster: ["pdf-lib@^1.17.1"],
 	pdfPictures: ["sharp@^0.35.5"],
@@ -230,7 +230,7 @@ function requireFeature(peer: Peer<unknown>, names: string[]) {
 
 /**
  * The missing-peer error for a renderer failure that says a package it loads lazily is absent (RR-63): `converter-missing` (pdf-lib,
- * @resvg/resvg-js, sharp) or `font-resource-unavailable` naming font packages. The renderer's message, with its install command, is kept;
+ * resvg-napi, sharp) or `font-resource-unavailable` naming font packages. The renderer's message, with its install command, is kept;
  * `details` has `package` (or `packages`), `range`, `install` and `purpose` where the renderer gave them. A converter that is installed but
  * did not load is `peer-load-failed`. Undefined for any other error.
  */

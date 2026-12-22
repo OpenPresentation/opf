@@ -2,44 +2,34 @@
   "deck": "gallery/industries/tailings-monitoring-investment-brief.opf.json",
   "entries": {
     "gallery/industries/tailings-monitoring-investment-brief.opf.json#0": {
-      "sha256": "d2e9cee4b0f7e1195e66465778fc0db02d96c114e51e2e9e95b22bdcbf3941b8",
-      "bytes": 6529
+      "sha256": "1386b4b2dca0d547db53ab09459ca4794c0e28bceef6454082a67f0ebc6a99e0"
     },
     "gallery/industries/tailings-monitoring-investment-brief.opf.json#1": {
-      "sha256": "e1ce38145c1755287f8079f4b264bcb23fa23e6fc0674f19208c1684d5de3501",
-      "bytes": 12094
+      "sha256": "47dc2f59bac06f827791f1779e7cee33b46b036c819a3a6342ef6b2d853de0e8"
     },
     "gallery/industries/tailings-monitoring-investment-brief.opf.json#2": {
-      "sha256": "66fcd88516e076049db1dd2d13aff3c49b89527f53d85b34ea33742bfabf7cfd",
-      "bytes": 4900
+      "sha256": "5b8ded617c0bd32504c14f4e730fe6fbab5e92fcc8c5584ab4aa72732115ad6b"
     },
     "gallery/industries/tailings-monitoring-investment-brief.opf.json#3": {
-      "sha256": "e818f7803d0b75ed4755b9db58bf7e1cef94808c53ba9079c3fc7bc7cabfbebb",
-      "bytes": 8702
+      "sha256": "1664bfdd2883a205f0baf3578046f0f76894baf066971370ac95533d89948390"
     },
     "gallery/industries/tailings-monitoring-investment-brief.opf.json#4": {
-      "sha256": "3bc51498b1b0e1f96b9ad683418ff7347a81d75e3359f790e9455056f402e0fd",
-      "bytes": 14195
+      "sha256": "412dfeab20bbce94f80922374e15cec9aea68c81ddd042b55279db2c7bd0a4b7"
     },
     "gallery/industries/tailings-monitoring-investment-brief.opf.json#5": {
-      "sha256": "052d806a3a0e2e272fdbfa18ad48ef9df76419c7aaec6f1df36721f3b828a81a",
-      "bytes": 16051
+      "sha256": "d7405bd7363e4b18b653a868da8858ed7ccec40e5b68c2316893893d6b1cc63e"
     },
     "gallery/industries/tailings-monitoring-investment-brief.opf.json#6": {
-      "sha256": "2975d59abfd6bcd7fd01737fc59b75757bbd666f99ccf8d11276c348e6e11390",
-      "bytes": 10498
+      "sha256": "30434f6fde068050440e9e1fbb0d7f285b6270019e69edad530e37a8251c5c43"
     },
     "gallery/industries/tailings-monitoring-investment-brief.opf.json#7": {
-      "sha256": "259b7c8e2d38ba94588715f6f39ac90fd4c8de562e32dc121ef206778d8da60c",
-      "bytes": 3256
+      "sha256": "7baceb95f255cf4f8583936322015a4f3c8f080ca15019028b2563535ef93ad1"
     },
     "gallery/industries/tailings-monitoring-investment-brief.opf.json#8": {
-      "sha256": "4e4541aa15e9bca05f866df3702d125be33017bea0eb947b214d501b54c40550",
-      "bytes": 6067
+      "sha256": "31041d9ff2a2a9e377c1b35021d24a078fb12b5523023600c79b1b79156225a8"
     },
     "gallery/industries/tailings-monitoring-investment-brief.opf.json#9": {
-      "sha256": "8b676f5fecdd34f792eed1c661ccd0b01fbe48fa35f368713982a8f38bbe231a",
-      "bytes": 11044
+      "sha256": "447ff4b5eadcc4877f16bc59ba5ca302a98063744d5f1a1629ed94a2e3021c1c"
     }
   }
 }

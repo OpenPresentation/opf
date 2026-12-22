@@ -38,7 +38,7 @@ for (const [name, version] of Object.entries(planned)) assert.match(version ?? '
 const consumerPlan = consumerDependencies(planned, plan.independentPackages);
 
 // The renderer's optional peers are its offline font packs and, from opf-render 0.16.0 (RR-63), its converters (sharp,
-// @resvg/resvg-js, pdf-lib): the matrix draws every script and rasterizes, so the consumer installs them all.
+// resvg-napi, pdf-lib; @resvg/resvg-js before 0.38.1): the matrix draws every script and rasterizes, so the consumer installs them all.
 const npmView = (spec) => {
   const result = spawnSync(npm, ['view', spec, 'peerDependencies', '--json'], {encoding: 'utf8', shell: true});
   assert.equal(result.status, 0, `npm view ${spec} failed: ${result.stderr}`);

@@ -11,11 +11,13 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { deflateRawSync } from "node:zlib";
 import { build } from "esbuild";
+import { unpackBytes } from "../app/unpack.js";
 import { assertAppResourceFrame } from "./app-resource-frame.mjs";
 import { minifyAppCss } from "./app-css.mjs";
 import { compactDataPlugin } from "./app-data.mjs";
-import { packedBytes, packedDataPlugin } from "./app-packed.mjs";
+import { packedDataPlugin } from "./app-packed.mjs";
 import { assertSameProgram, cheaperQuotes } from "./app-quotes.mjs";
 
 const require = createRequire(import.meta.url);
@@ -26,7 +28,7 @@ const manifest = JSON.parse(await readFile(new URL("package.json", here), "utf8"
 /** The file name read_font_file serves an eager Office face under (src/stdio.ts names them the same way). */
 export const embeddedFontFile = (face) => `embedded/${face.family.replace(/[^A-Za-z0-9]+/g, "-")}-${face.weight}-${face.italic ? "italic" : "normal"}.ttf`;
 
-// The fonts: Roboto Regular (the renderer's fallback face) in the page, compressed; the other eager faces of the Office pack by file and
+// The fonts: Roboto Regular (the renderer's fallback face) in the page; the other eager faces of the Office pack by file and
 // pinned SHA-256, so the view asks for one only when a deck draws it. The vendored faces (Intos, the open families) and the script
 // faces are the renderer's own manifests, which the bundle already carries.
 const renderFonts = await import("@openpresentation/opf-render/fonts-node");
@@ -39,9 +41,13 @@ const licenseIndex = (text) => {
 };
 const fonts = { startup: [], extra: [], licenses };
 for (const face of office.registry.embeddedFonts) {
-	const data = face.dataUrl.slice(face.dataUrl.indexOf(",") + 1);
-	if (isStartup(face)) fonts.startup.push({ family: face.family, weight: face.weight, italic: Boolean(face.italic), license: face.license, data: packedBytes(Buffer.from(data, "base64"), "Roboto Regular") });
-	else fonts.extra.push({ family: face.family, weight: face.weight, italic: Boolean(face.italic), license: licenseIndex(face.license), sha256: createHash("sha256").update(Buffer.from(data, "base64")).digest("hex"), file: embeddedFontFile(face) });
+	const file = Buffer.from(face.dataUrl.slice(face.dataUrl.indexOf(",") + 1), "base64");
+	if (isStartup(face)) {
+		// In the page as raw DEFLATE, about 40% smaller; the view inflates it with this same function (app/fonts.ts).
+		const data = deflateRawSync(file, { level: 9 }).toString("base64");
+		if (!file.equals(unpackBytes(data))) throw new Error("build-app: the startup font does not unpack to the file it was packed from.");
+		fonts.startup.push({ family: face.family, weight: face.weight, italic: Boolean(face.italic), license: face.license, data });
+	} else fonts.extra.push({ family: face.family, weight: face.weight, italic: Boolean(face.italic), license: licenseIndex(face.license), sha256: createHash("sha256").update(file).digest("hex"), file: embeddedFontFile(face) });
 }
 if (fonts.startup.length !== 1) throw new Error("The Office font pack has no Roboto Regular face to start the deck view with.");
 

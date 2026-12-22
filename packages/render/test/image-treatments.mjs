@@ -78,7 +78,8 @@ for (const treatment of TREATMENTS) {
     assert.deepEqual(outlinePoints(background.overlay?.shape.path), outlinePoints(expected.frame.overlay), `${slug}: overlay outline`);
   }
 
-  // Pixels: exactly the 0.14 render at the same scale, with the bundled fonts.
+  // Pixels: the 0.14 render at the same scale, with the bundled fonts, to one level of 255 (0.14 drew with an older resvg, which
+  // rounded a few edge pixels the other way).
   const actual = await pixels(await toPng(svg, { scale: reference.scale }));
   const wanted = await pixels(readFileSync(new URL(`${slug}.png`, directory)));
   assert.deepEqual([actual.info.width, actual.info.height], [wanted.info.width, wanted.info.height], `${slug}: raster size`);
@@ -87,7 +88,7 @@ for (const treatment of TREATMENTS) {
     const delta = Math.abs(actual.data[index] - wanted.data[index]);
     if (delta) { differing++; worst = Math.max(worst, delta); }
   }
-  if (differing) {
+  if (worst > 1) {
     failures.push(`${slug}: ${differing} channel values differ (largest ${worst})`);
     const out = new URL('../artifacts/image-treatments/', import.meta.url);
     mkdirSync(out, { recursive: true });

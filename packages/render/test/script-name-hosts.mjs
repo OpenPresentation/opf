@@ -214,7 +214,7 @@ for (const name of NAMES) {
       const colourFace = family === 'Noto Color Emoji';
       const text = codeTable ? mappedText(name, script.faces[family].split(" ").slice(0, 8).join(" ")) : script.samples[0].text;
       const lang = codeTable ? null : script.samples[0].lang;
-      const probe = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="80"><rect width="900" height="80" fill="white"/><text x="8" y="56" font-family="${family}" font-size="40" fill="black"${lang ? ` xml:lang="${lang}"` : ''}>${escapeXml(text)}</text></svg>`;
+      const probe = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="80"><rect width="900" height="80" fill="white"/><text x="8" y="56" font-family="'${family}'" font-size="40" fill="black"${lang ? ` xml:lang="${lang}"` : ''}>${escapeXml(text)}</text></svg>`;
       const drawn = colourFace ? monochromeColorFonts(probe) : probe;
       const loaded = rasterFontFiles(prepared.fontFiles);
       const painter = colourFace ? loaded.find(file => slash(file).endsWith('/noto-emoji/400Regular/NotoEmoji_400Regular.ttf')) : own;

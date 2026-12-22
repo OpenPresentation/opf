@@ -1,0 +1,52 @@
+// The one place that talks to the SVG rasterizer (`resvg-napi`, the resvg crates for Node). Everything else asks for `drawSvg`.
+import { loadConverter } from "./converters.js";
+
+// A font database per set of font files and family names: loading the files takes longer than drawing a slide. A deck uses one set,
+// so a few are enough.
+const DATABASES = 4;
+const databases = new Map();
+
+/**
+ * Draws `svg` to PNG at `scale` over `background` (any CSS color), with the faces of `font`: `{ fontFiles, fontDirs,
+ * loadSystemFonts, defaultFontFamily }`. The picture is the drawing's size times the scale, rounded to whole
+ * pixels. Pictures come from `data:` URLs only: the drawing never reads a file.
+ */
+export async function drawSvg(svg, { font, scale = 1, background, dpi = 96 }) {
+  const { fontdb, guard, resvg, svgtypes, tiny_skia, usvg } = await loadConverter("resvg-napi");
+  const owned = [];
+  const own = value => (owned.push(value), value);
+  try {
+    const tree = own(usvg.Tree.fromStr(svg, {
+      dpi,
+      fontdb: fontDatabase(fontdb, font),
+      fontFamily: font.defaultFontFamily,
+      imageHrefResolver: own(new guard.ImageHrefResolver()),
+    }));
+    const size = own(tree.size());
+    const width = Math.round(size.width() * scale), height = Math.round(size.height() * scale);
+    const pixmap = own(new tiny_skia.Pixmap(width, height));
+    const { red, green, blue, alpha } = own(svgtypes.Color.fromStr(background));
+    pixmap.fill(own(tiny_skia.Color.fromRgba8(red, green, blue, alpha)));
+    resvg.render(tree, own(tiny_skia.Transform.fromScale(width / size.width(), height / size.height())), pixmap);
+    return { png: new Uint8Array(pixmap.encodePng()), width, height };
+  } finally {
+    for (const value of owned) value.dispose();
+  }
+}
+
+function fontDatabase(fontdb, { fontFiles, fontDirs, loadSystemFonts, defaultFontFamily }) {
+  const key = JSON.stringify([fontFiles, fontDirs, loadSystemFonts, defaultFontFamily]);
+  let database = databases.get(key);
+  databases.delete(key);
+  if (!database) {
+    database = new fontdb.Database();
+    if (loadSystemFonts) database.loadSystemFonts();
+    // A file that is missing or is no font is left out, as a folder scan leaves it out.
+    for (const file of fontFiles) try { database.loadFontFile(file); } catch {}
+    for (const directory of fontDirs) database.loadFontsDir(directory);
+    for (const generic of ["Serif", "SansSerif", "Cursive", "Fantasy", "Monospace"]) database[`set${generic}Family`](defaultFontFamily);
+    if (databases.size >= DATABASES) databases.delete(databases.keys().next().value);
+  }
+  databases.set(key, database);
+  return database;
+}

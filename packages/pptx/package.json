@@ -97,7 +97,7 @@
     "@expo-google-fonts/roboto-mono": "0.4.2",
     "@expo-google-fonts/tinos": "0.4.2",
     "@openpresentation/opf-render": "workspace:*",
-    "@resvg/resvg-js": "2.6.2",
+    "resvg-napi": "0.15.2",
     "esbuild": "0.28.2",
     "playwright": "1.65.0",
     "pptxgenjs-plus": "4.3.4"

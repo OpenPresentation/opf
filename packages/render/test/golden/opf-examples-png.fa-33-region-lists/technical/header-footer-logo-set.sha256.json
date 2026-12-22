@@ -2,12 +2,10 @@
   "deck": "technical/header-footer-logo-set.opf.json",
   "entries": {
     "technical/header-footer-logo-set.opf.json#0": {
-      "sha256": "3f3e1eab9641a3a73f0a9f9183b4aaa9b4284b9423d1b787f4f5d6a5e9c4ed3f",
-      "bytes": 13035
+      "sha256": "c02552f5ba34d20216d8b3555b721cd4133ac3c9c1419960a97167e67d5ad7d9"
     },
     "technical/header-footer-logo-set.opf.json#1": {
-      "sha256": "58f90b9be4bcb40828f41f09704b7cc9d7a3290a978358a16022641095f9e2f2",
-      "bytes": 6073
+      "sha256": "b26504d76d93c139452588943e5531b5c07e41066f3373566b99d98a9752e2e3"
     }
   }
 }

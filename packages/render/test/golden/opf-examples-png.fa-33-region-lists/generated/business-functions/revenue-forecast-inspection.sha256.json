@@ -2,36 +2,28 @@
   "deck": "generated/business-functions/revenue-forecast-inspection.opf.json",
   "entries": {
     "generated/business-functions/revenue-forecast-inspection.opf.json#0": {
-      "sha256": "82651c94a5cd3ca48ebdd2604e3a7ac881f4851ca5945f947561f9c3d010f573",
-      "bytes": 5078
+      "sha256": "21b0d9ca93b6a6c632ab88a6a70e11eea3976c8405e328b92056865c9c2327cc"
     },
     "generated/business-functions/revenue-forecast-inspection.opf.json#1": {
-      "sha256": "ecd8ee244290bdcece609ef818379dfddb78aec1add716df8c5ee46a13b29f4f",
-      "bytes": 5679
+      "sha256": "c533db34da6ee0189d63b75310d379583be39e866390df258024b5ae67afb80a"
     },
     "generated/business-functions/revenue-forecast-inspection.opf.json#2": {
-      "sha256": "7de5886f1f65b515f6d195baeb712b17b17026e2ef2fbf7bf6c9a4edd528908d",
-      "bytes": 7270
+      "sha256": "5f3561190cf88e6bcba882654f32b3e5ea31a04ed8583bcc6b2eff0ba56bd627"
     },
     "generated/business-functions/revenue-forecast-inspection.opf.json#3": {
-      "sha256": "6ae3b74ab6d742fd1002e8adcc6fad7839a72231a101569e95e4fb1e786a1efd",
-      "bytes": 4527
+      "sha256": "7799a76492aa59a5ba0c625e1e87595dd9e7ed5a451391c076ab2b1024514b56"
     },
     "generated/business-functions/revenue-forecast-inspection.opf.json#4": {
-      "sha256": "d6e9efb279e30c0d90702d6d9f7b76157e1c1ae40d3844cef1f0b5af0afaa87a",
-      "bytes": 3577
+      "sha256": "c1df9096c8fed024a08ac6f8de2c6e9235cd729fff6e5e48cd703dd5a1c06a48"
     },
     "generated/business-functions/revenue-forecast-inspection.opf.json#5": {
-      "sha256": "24cf6bef44fc8a38b9541bec1112f7ad445f446760ff550efedd54207a9739b4",
-      "bytes": 12174
+      "sha256": "e606bb0b357062af1d73f513a5c8e8787ab22ee05293d9098ff5e007690ad56f"
     },
     "generated/business-functions/revenue-forecast-inspection.opf.json#6": {
-      "sha256": "631689eb5ffd9a6ac95a29c299abe4042f274ea6323c6f98dc292808cb694b81",
-      "bytes": 10225
+      "sha256": "f8c0d76468efca5d9ab684a9caa58ac3352349b143c193ca227406aa1413247a"
     },
     "generated/business-functions/revenue-forecast-inspection.opf.json#7": {
-      "sha256": "39e5dd435f47744b6f558bd7f1bba25e9572778499458163d670e3b3d0dfb120",
-      "bytes": 6124
+      "sha256": "8d78114a0bfe5aaa9d065e2e200a0b330aabc8e64958ec6ba444f9de4356ce54"
     }
   }
 }

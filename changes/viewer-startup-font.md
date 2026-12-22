@@ -2,4 +2,5 @@
 type: changed
 packages: [mcp]
 ---
-The deck viewer carries its startup font (Roboto Regular) compressed, which makes the viewer about 85 KB smaller. The font it draws with is the same file.
+
+The OPF viewer page is about 86 KB smaller: its startup font is compressed in the page and unpacked when the viewer opens.

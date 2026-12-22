@@ -122,7 +122,7 @@ console.log('Packed consumer: isolated production parser, no shipped third-party
   // does not install. The copied tests load fonts and rasterize through render, so add them at the versions this package tests with
   // (render 0.15 lists the same versions as dependencies, so this adds nothing there).
   // pptxgenjs-plus makes the foreign decks that the copied import tests read.
-  const testPackages=['pptxgenjs-plus','@resvg/resvg-js','@expo-google-fonts/arimo','@expo-google-fonts/caladea','@expo-google-fonts/cousine','@expo-google-fonts/gelasio','@expo-google-fonts/noto-sans','@expo-google-fonts/roboto','@expo-google-fonts/roboto-mono','@expo-google-fonts/tinos'];
+  const testPackages=['pptxgenjs-plus','resvg-napi','@expo-google-fonts/arimo','@expo-google-fonts/caladea','@expo-google-fonts/cousine','@expo-google-fonts/gelasio','@expo-google-fonts/noto-sans','@expo-google-fonts/roboto','@expo-google-fonts/roboto-mono','@expo-google-fonts/tinos'];
   for(const name of testPackages)assert.ok(manifest.devDependencies[name],`package.json devDependencies must pin ${name} for the packed consumer`);
   npm(['install','--ignore-scripts','--no-fund','--no-audit',...testPackages.map(name=>`${name}@${manifest.devDependencies[name]}`)],consumer);
   const lock=JSON.parse(await readFile(path.join(consumer,'package-lock.json'),'utf8')),dependencies={};

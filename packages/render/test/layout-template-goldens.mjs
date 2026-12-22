@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { toPng, toSvg } from '../dist/index.js';
 import {layoutMetric} from '@openpresentation/opf/composition';
 import {chartTextSizeDefault, readTemplateBaseline, schemeNeutralsDerived, colorVariantsDerived, tableTextSize} from '../scripts/template-baseline.mjs';
+import { pixelHash } from './golden-store.mjs';
 import { featureDecks, fixture, layouts, paginatedDecks, templateDeck } from './layout-template-fixture.mjs';
 
 // OPF 0.19 (RR-81): SVG and PNG goldens of the 48 built-in layout templates, each with 1 to 6 blocks of short and of long
@@ -13,7 +14,7 @@ import { featureDecks, fixture, layouts, paginatedDecks, templateDeck } from './
 // in columns, bled regions beside cards, mirrored templates) and the pages core's paginate makes of every sample slide
 // that overflows (the paginated group), at 1280 x 720 with bundled
 // fonts and core's estimated measurement. The SVG hash is of the traced SVG (trace: true), so it also pins the region
-// tags and list-column groups; the PNG hash is resvg's raster at the golden scale. Exact hashes, no tolerance.
+// tags and list-column groups; the `png` hash is of the decoded pixels of resvg's raster at the golden scale. Exact hashes, no tolerance.
 //
 // The 0.18 example corpus stays in test/golden.mjs and does not move: templates are additive until RR-80/RR-83 swap the
 // default catalog. A change to these hashes is a change to how every 0.19 template slide draws:
@@ -33,7 +34,7 @@ assert.equal(ids.length, 48, 'the built-in set has 48 layouts (DD-09 added six, 
 const next = {
   version: 1,
   source: { fixture: '@openpresentation/gallery layouts (see layout-template-fixture.mjs)', sha256: sha256(JSON.stringify(fixture)), templates: ids.length },
-  format: 'svg-png-sha256', scale, systemFonts: false, trace: true, entries: {},
+  format: 'svg-pixels-sha256', scale, systemFonts: false, trace: true, entries: {},
 };
 const metricDefault = layoutMetric(1, {x: 0, y: 0, width: 400, height: 300}).alignment;
 const {selected, comparison, previous} = readTemplateBaseline(root, metricDefault, {update, tableSize: tableTextSize(), chartSize: chartTextSizeDefault(), neutrals: schemeNeutralsDerived(), variants: colorVariantsDerived()});
@@ -45,7 +46,7 @@ for (const { keys, deck } of [...ids.map(templateDeck), ...features, ...paginate
   assert.equal(svgs.length, keys.length, `${keys[0]}: slide count`);
   for (const [index, svg] of svgs.entries()) {
     const png = await toPng(svg, { scale });
-    const entry = { svg: sha256(svg), png: sha256(png), bytes: png.byteLength };
+    const entry = { svg: sha256(svg), png: await pixelHash(png) };
     next.entries[keys[index]] = entry;
     if (JSON.stringify(previous?.entries?.[keys[index]]) !== JSON.stringify(entry)) changed.push({ key: keys[index], png });
   }

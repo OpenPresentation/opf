@@ -4,7 +4,7 @@ import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { deflateRawSync } from "node:zlib";
-import { unpackBytes, unpackJson } from "../app/unpack.js";
+import { unpackJson } from "../app/unpack.js";
 
 const require = createRequire(import.meta.url);
 
@@ -49,20 +49,11 @@ export function assertJsonTree(value, what) {
 	visit(value, "");
 }
 
-const deflated = (bytes) => deflateRawSync(bytes, { level: 9, memLevel: 9 }).toString("base64");
-
-/** `bytes` (a Buffer) as the base64 of raw DEFLATE; throws unless the viewer's own code unpacks the same bytes. */
-export function packedBytes(bytes, what) {
-	const base64 = deflated(bytes);
-	if (!bytes.equals(unpackBytes(base64))) throw new Error(`app-packed: ${what} does not unpack to the same bytes.`);
-	return base64;
-}
-
 /** The expression `unpackJson("<base64>")` for `value`; throws unless it unpacks to the same value. */
 export function packedExpression(value, what) {
 	assertJsonTree(value, what);
 	const text = JSON.stringify(value);
-	const base64 = deflated(Buffer.from(text, "utf8"));
+	const base64 = deflateRawSync(Buffer.from(text, "utf8"), { level: 9, memLevel: 9 }).toString("base64");
 	const back = unpackJson(base64);
 	if (JSON.stringify(back) !== text || !isDeepStrictEqual(back, value)) throw new Error(`app-packed: ${what} does not unpack to the same value.`);
 	return `unpackJson("${base64}")`;

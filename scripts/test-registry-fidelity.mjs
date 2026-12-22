@@ -67,6 +67,12 @@ for(const [repo,tests] of suites){
  const directory=path.join(consumer,'fidelity',repo);await mkdir(directory,{recursive:true});
  const prefix=SET.find(item=>item.key===repo).directory;
  const archive=archiveRegistryFidelity({checkout:root,ref,repo,directory,prefix});
+ // Since 0.38.0 the renderer's goldens read the frozen decks of packages/integration, beside the package as in the monorepo.
+ const shared='packages/integration/fixtures';
+ if(repo==='opf-render'&&execFileSync('git',['ls-tree',ref,shared],{cwd:root,encoding:'utf8'})){
+  const integration=path.join(consumer,'fidelity','integration');await mkdir(integration,{recursive:true});
+  await rm(archiveRegistryFidelity({checkout:root,ref,repo:'integration',directory:integration,prefix:'packages/integration',folders:['fixtures']}));
+ }
  const version=plan.packages.find(item=>item.name==='@openpresentation/'+repo).version;
  for(const [test,fix] of Object.entries(CORRECTED_TESTS[repo+'@'+version]??{})){
   await writeFile(path.join(directory,'test',test),execFileSync('git',['show',`${fix}:${prefix.replace(/\/+$/,'')}/test/${test}`],{cwd:root}));

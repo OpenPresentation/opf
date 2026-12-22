@@ -1,11 +1,11 @@
-// FF-44 (RR-17): the script corpora through the raster path (resvg-js, which draws PNG and the PDF built from it).
+// FF-44 (RR-17): the script corpora through the raster path (resvg, which draws PNG and the PDF built from it).
 // Each regular-weight sample is drawn twice with resvg from the same pinned face and compared:
 //   - reference: HarfBuzz (harfbuzzjs) shapes the text with the sample's language and every glyph is drawn as an SVG path;
-//   - drawn: the same text as an ordinary SVG <text> element through toPng, which rewrites complex-script text cluster by cluster
-//     before resvg shapes it (src/raster-text.js).
+//   - drawn: the same text as an ordinary SVG <text> element through toPng, which places Korean grapheme by grapheme
+//     (src/raster-text.js) and leaves every other script to resvg.
 // Ink width and the mean absolute pixel difference of the two ink boxes say whether the raster equals HarfBuzz's shaping. Every script
 // must agree (ink width within 2 percent, mean pixel difference at most 40), except the fixture's `rasterLimits`:
-//   - `scripts` lists scripts resvg still mis-shapes (none since the per-cluster rewrite; a listed script must still deviate so that a
+//   - `scripts` lists scripts resvg still mis-shapes (none; a listed script must still deviate so that a
 //     resvg release that fixes it is noticed);
 //   - `languageDependent` lists Korean: resvg ignores the SVG lang, so the rewrite places Hangul clusters at the KOR advances (ink width
 //     equal to HarfBuzz's within 0.5 percent) while the KOR punctuation forms stay resvg's default forms (bounded pixel difference, and at

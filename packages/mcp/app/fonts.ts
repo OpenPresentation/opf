@@ -5,7 +5,7 @@
 import type { BrowserFontInput } from "@openpresentation/opf-render/fonts-browser";
 import { unpackBytes } from "./unpack.js";
 
-/** A face the build put in the HTML (base64 of raw DEFLATE), or one the view can ask the server for (`file`, verified with `sha256`). */
+/** A face the build put in the HTML (base64 of the file's raw DEFLATE form), or one the view can ask the server for (`file`, verified with `sha256`). */
 export interface DeckFontManifest {
 	startup: { family: string; weight: number; italic: boolean; license: string; data: string }[];
 	extra: { family: string; weight: number; italic: boolean; license: number; sha256: string; file: string }[];

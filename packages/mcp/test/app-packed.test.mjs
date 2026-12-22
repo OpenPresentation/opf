@@ -9,11 +9,12 @@ import path from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
+import { deflateRawSync } from "node:zlib";
 import { loadFonts } from "@openpresentation/opf-render/fonts-node";
 import { build } from "esbuild";
 import { unpackBytes, unpackJson } from "../app/unpack.js";
 import { compactDataPlugin } from "../scripts/app-data.mjs";
-import { assertJsonTree, PACKED_SECTIONS, packCoreModule, packedBytes, packedDataPlugin, packedExpression } from "../scripts/app-packed.mjs";
+import { assertJsonTree, PACKED_SECTIONS, packCoreModule, packedDataPlugin, packedExpression } from "../scripts/app-packed.mjs";
 
 const here = fileURLToPath(new URL("..", import.meta.url));
 const scratch = await mkdtemp(path.join(tmpdir(), "opf-app-packed-"));
@@ -183,7 +184,7 @@ test("the startup font is packed, and the served viewer unpacks the same file", 
 	const office = await loadFonts({ pack: "office" });
 	const face = office.registry.embeddedFonts.find((entry) => entry.family === "Roboto" && entry.weight === 400 && !entry.italic);
 	const plain = face.dataUrl.slice(face.dataUrl.indexOf(",") + 1);
-	const packed = packedBytes(Buffer.from(plain, "base64"), "Roboto Regular");
+	const packed = deflateRawSync(Buffer.from(plain, "base64"), { level: 9 }).toString("base64");
 	assert.ok(packed.length < plain.length - 80_000, "the packed font is smaller");
 	const bytes = unpackBytes(packed);
 	assert.equal(Buffer.from(bytes).toString("base64"), plain);

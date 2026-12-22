@@ -169,10 +169,8 @@ Cutting color fonts added code to the renderer's subsetter and took the frame to
 
 ## 2026-12-22: the startup font packed
 
-`main` at bafb3403f had 592 bytes left above the floor (9,485,168 frame bytes, 1,000,592 of headroom). OPF's own chart writer in `packages/pptx` adds 28,931 (to 9,514,099), because the vendored writer stays in the bundle until every chart type and the rest of the package have moved. The build now writes Roboto Regular, the startup face, as the base64 of its raw DEFLATE (`packedBytes` in `scripts/app-packed.mjs`), and `app/fonts.ts` unpacks it with `unpackBytes` (`app/unpack.js`): frame -85,296, to 9,428,803 bytes and 1,056,957 of headroom. The build stops unless the viewer's own code unpacks the same bytes, and the renderer still receives the same file. Brotli would save about 23 KB more, through fontkit's decoder; it is not taken.
-
-When the vendored writer is removed, its 556,185 bytes of script leave the viewer with it.
+#1832 was measured on a `main` without the two cuts of 2026-12-22 above, which it took 482 bytes under the floor. Roboto Regular, listed above as measured and not taken, is now in the page as raw DEFLATE in base64 and inflated by `app/unpack.js` when the viewer starts; the build stops unless it unpacks to the same file. Frame -85,926 (9,486,242 to 9,400,316). With those cuts the viewer is 9,304,249 bytes, 1,181,511 of headroom. The floor stays at 1,000,000.
 
 ## 2026-12-22: PptxGenJS removed
 
-With the shapes, pictures and file package written by OPF's own code too, the viewer had 1,009,959 bytes of headroom left. `packages/pptx` no longer ships PptxGenJS and its ZIP library: the headroom is 1,651,712 bytes.
+With the shapes, pictures and file package written by OPF's own code too, the viewer had 1,009,959 bytes of headroom left. `packages/pptx` no longer ships PptxGenJS and its ZIP library: the headroom is 1,746,484 bytes, measured with the cuts above.
