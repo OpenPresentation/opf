@@ -6,12 +6,16 @@
 | ST-02 Pilot | Verified locally on the candidate | Browse 0.38.0 by topic or search, compare authentic captures, copy complete source, deep-link to a chart, edit either pane, inspect, validate and export |
 | ST-03 Archives | Generator and replay tests in place | Post-publish generator produces immutable, replayable tours. Report missing feature mappings, validate version and capture provenance, exercise rerun and repair paths |
 | ST-04 Account pilot | Checked on the local Convex backend with test identities. Hosted Clerk verification pending | Save a private chart, reopen a pinned version, publish, discover, fork and revoke. Prove separation with two users and anonymous reads |
-| ST-05 Reuse | Local pins for all families, Deck Studio and MCP bindings. Hosted checks pending | Typed API and MCP reads, portable snapshots and lock files. Verify pinning, missing items, conflicts and offline use |
+| ST-05 Reuse | Local pins, browser ZIP restore and offline composition. Deck Studio and MCP bindings. Hosted checks pending | Typed API and MCP reads, portable snapshots and lock files. Verify pinning, missing items, conflicts and offline use |
 | ST-06 Visual families | 47 shared adapters including Catalog and Export | Keep the standalone layout editor available. Add the remaining families with real samples and shared contract tests |
 | ST-07 Remaining inventory | All families represented. Accessibility, localization and rollout checks continue | Content, media, branding, intent, data authoring and portability adapters. Check keyboard, mobile, localization, font fidelity, accessibility and worker budgets |
 | ST-08 Rollout | Local report, hide and restore drill passed. Hosted rollout pending | Verified previews, historical replay, cross-site navigation, moderation and rollback drills before production |
 
 ## Progress
+
+2026-12-21 — The .com Studios can reopen an original download with its lock after the site has loaded. A local check compares the document and media against the lock. Review precedes any edit, and opening a copy disconnects it from the saved ID. Deck Studio can compose from up to eight downloaded examples without making account requests. A missing revision or conflicting digest stops the operation. Uncached fonts, external media and a fresh site load can still need a connection.
+
+2026-12-21 — A rehearsal with the seven assembled package changelogs on `bafb34098` found eight Gallery drawing declarations and one multi-bullet migration. The site now retains all 128 changes, all 33 demonstrated additions and all 1,307 previews, with package filtering and searchable record IDs. The 13 font pairings opened with working previews and source. This remains a candidate rehearsal.
 
 2026-12-21 — A local replay of the revised 0.38.0 candidate `bafb34098` covered 62 of 128 change fragments, including all 33 additions. Of these additions, 29 have new renders and four link to recorded candidate walkthroughs. The 1,307 previews include 37 standalone studies. Eighteen warning or asset cases were excluded. The .org generator now groups nested objects, checks reviewed source digests and supports a missed bump from all seven changelogs. A missing version in a Studio link directs readers to the archive. The rehearsal used candidate engines and temporary metadata. Tagged packages, native approvals and the site rollout remain separate.
 
