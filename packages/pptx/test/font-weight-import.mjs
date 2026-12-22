@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {unzipSync, zipSync} from 'fflate';
 import {validate} from '@openpresentation/opf';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
-import PptxGenJS from '../vendor/pptxgenjs/pptxgen.es.js';
+import PptxGenJS from 'pptxgenjs-plus';
 import {toPptx, fromPptx} from './helpers/default-catalog.mjs';
 import {FONT_WEIGHT_WORDS, isFaceStyleSuffix, splitWeightFace} from '../src/font-weights.js';
 

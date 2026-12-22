@@ -23,7 +23,7 @@ export function slideLinkNumber(link, context) {
   return id === undefined ? undefined : context?.slideLinkTargets?.get(id);
 }
 
-/** The PptxGenJS hyperlink option for a link, or undefined when the text is not linked: `{url}` outside the deck, `{slide}` inside it. */
+/** The package writer's hyperlink option for a link, or undefined when the text is not linked: `{url}` outside the deck, `{slide}` inside it. */
 export function exportHyperlink(link, context) {
   if (typeof link !== 'string') return undefined;
   if (WEB_LINK.test(link)) return {url: link};

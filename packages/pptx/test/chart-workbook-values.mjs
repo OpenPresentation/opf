@@ -7,7 +7,7 @@
 // it gives for an X gap (normalizeNestedZip).
 import assert from 'node:assert/strict';
 import {strFromU8, unzipSync} from 'fflate';
-import PptxGenJS from '../vendor/pptxgenjs/pptxgen.es.js';
+import PptxGenJS from 'pptxgenjs-plus';
 import {toPptx} from '../dist/index.js';
 
 const sheetCells = sheet => new Map([...sheet.matchAll(/<c r="([A-Z]+)(\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)]

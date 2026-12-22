@@ -89,7 +89,7 @@ const NUMBER = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
 // exporter writes no CR, so the hashes it stores do not move.
 const canonicalValue = text => NUMBER.test(text.trim()) && Number.isFinite(Number(text)) ? String(Number(Number(text).toPrecision(15))) : text.replace(/\r\n/g, '\n');
 // A General format code is left out: on a plain save PowerPoint writes <c:formatCode>General</c:formatCode> into every
-// cache that has none (PptxGenJS writes none on pie and doughnut series), so General and no code are the same evidence.
+// cache that has none (the package writer writes none on pie and doughnut series), so General and no code are the same evidence.
 const generalCode = code => /^\s*general\s*$/i.test(code);
 // A format code is hashed in core's canonical form (fromExcelNumberFormat), because a plain PowerPoint save re-spells codes
 // without changing what they show: `$#,##0.0` becomes `\$#,##0.0` and `#,##0 "units"` becomes `#,##0\ "units"` (native
@@ -226,7 +226,7 @@ function sharedEdges(rows) {
 // marL 0, indent 0, algn l), whitespace between child elements, and the a16:colId / a16:rowId extensions PowerPoint adds to a:gridCol and a:tr are not content.
 // Attribute order never mattered (canonical sorts keys). Records written before this fix hash the raw XML (legacy), and the
 // importer still accepts that form for a file nobody changed.
-// What this exporter wrote on every cell before the evidence read defaults: anchor on a:tcPr, and the whitespace PptxGenJS leaves
+// What this exporter wrote on every cell before the evidence read defaults: anchor on a:tcPr, and the whitespace the package writer leaves
 // after a:tcPr's children and after a:tcPr. A PowerPoint save removes all three; putting them back reproduces the recorded hash.
 function exporterForm(value) {
   const cleaned = nativeDefaults(value, false);

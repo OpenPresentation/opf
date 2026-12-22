@@ -5,7 +5,7 @@ import {resolvePresentation} from '@openpresentation/opf-render/svg';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 import {validate} from '@openpresentation/opf';
 import {toPptx,fromPptx} from '../dist/index.js';
-import PptxGenJS from '../vendor/pptxgenjs/pptxgen.es.js';
+import PptxGenJS from 'pptxgenjs-plus';
 const parser=new XMLParser({ignoreAttributes:false,attributeNamePrefix:'',parseTagValue:false,trimValues:false});
 const all=(node,name)=>!node||typeof node!=='object'?[]:Object.entries(node).flatMap(([key,value])=>[...(key===name?[value].flat():[]),...all(value,name)]);
 const text=value=>typeof value==='string'?value:value?.['#text']??'';

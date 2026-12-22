@@ -29,7 +29,7 @@ for(const name of ['@openpresentation/opf','@openpresentation/opf-render','@open
   for(const file of files)await visit(file);
   runtime[name+'/package.json']=hash(await readFile(path.join(root,'package.json')));
 }
-for(const file of ['test/native-code.mjs','test/native-code.ps1','test/native-deck.ps1','test/native-process.ps1','vendor/pptxgenjs/pptxgen.es.js'])runtime[file]=hash(await readFile(new URL('../'+file,import.meta.url)));
+for(const file of ['test/native-code.mjs','test/native-code.ps1','test/native-deck.ps1','test/native-process.ps1'])runtime[file]=hash(await readFile(new URL('../'+file,import.meta.url)));
 {const [lockKey,lockHash]=lockEvidence(new URL('../',import.meta.url));runtime[lockKey]=lockHash;}
 if(mode==='generate') {
   assert.equal(process.platform,'win32');

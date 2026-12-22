@@ -10,11 +10,11 @@ const relsOf = path => path.replace(/([^/]+)$/, '_rels/$1.rels');
 
 /**
  * FF-05 (font-fidelity-everywhere). PptxGenJS 4.0.1 points the notes master at the slide master's theme part (and
- * vendor-compat.js points pptxgenjs-plus's notes master back there, replacing its default Office notes theme)
+ * scripts/pptxgenjs-package.mjs points pptxgenjs-plus's notes master back there, replacing its default Office notes theme)
  * (`ppt/theme/theme1.xml`). Every master owns its theme part in a PowerPoint package (theme1 for the slide master,
  * theme2 for the notes master, theme3 for a handout master), and PowerPoint refuses to read a package whose notes
  * master it recognizes when that master shares the slide theme ("The file or directory is corrupted and unreadable",
- * 0x80070570). The vendored `p:notesMasterIdLst` sits after `p:sldIdLst` (see presentationInSchemaOrder in index.js),
+ * 0x80070570). PptxGenJS's `p:notesMasterIdLst` sat after `p:sldIdLst` (see presentationInSchemaOrder in index.js),
  * which PowerPoint ignored; it then synthesized a default notes master with the default Office theme, and that
  * made the default font (Aptos) appear in Presentation.Fonts although no part names it.
  *
