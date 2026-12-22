@@ -100,6 +100,12 @@ export declare function loadFonts(
      * Node handle always uses HarfBuzz).
      */
     shapeWasm?: string | URL | ArrayBuffer | ArrayBufferView | WebAssembly.Module;
+    /**
+     * Receives `harfbuzz-unavailable` when `subsetWasm` or `shapeWasm` (`file`) cannot be fetched or compiled, for example offline or
+     * under a Content-Security-Policy without `'wasm-unsafe-eval'`. The handle still loads, without that engine: whole faces are
+     * embedded, or fontkit shapes the text. An aborted call or a source of the wrong type still rejects.
+     */
+    onDiagnostic?: (diagnostic: { code: "harfbuzz-unavailable"; package: string; file: string; message: string }) => void;
     crypto?: { subtle: SubtleCrypto };
     /** Script faces to load once the registry exists: "auto" (with `presentation`), "all" or ISO 15924 codes. Needs `scriptBaseUrl`. */
     scripts?: ScriptSelection | "auto";
