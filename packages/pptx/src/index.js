@@ -65,7 +65,7 @@ import {liftMasterFurniture} from './master-furniture.js';
 import {nameLayouts} from './layout-names.js';
 import {gallery} from '@openpresentation/gallery';
 import {applyTemplateLayouts, deckTemplates, foreignLayoutReference, layoutHasSubtitle, placeholderRegion, readLayoutTag, regularRunsStateWeight, slideTemplate, writeTemplateLayouts} from './template-layouts.js';
-import {importImageOrientation} from './image-import.js';
+import {importImageOrientation, pictureSource} from './image-import.js';
 import {extractSignals, normalizeSignalOptions, themeFactsFor} from './import-signals.js';
 import {currentTags} from './legacy-tags.js';
 import {recordableImageSource, placeImages, pictureFrame, importImages, importImagePlaceholders, isImagePlaceholderGroup, samePictureAspect, imageName, imageOverlayName, imagePlaceholderGroupName, backgroundImageName, backgroundOverlayName, IMAGE_TREATMENT_KEYS, BACKGROUND_IMAGE_KEYS, IMAGE_PLACEHOLDER_TAG} from './image-provenance.js';
@@ -85,7 +85,7 @@ import {connectorName, connectorRecord, writeConnectors} from './connectors.js';
 import {themeSlotColors, schemeColorTable, surfaceSchemeColors, addTransformedColors, writeSchemeColors, writeChartexSchemeColors, authoredLiteralColors, writeThemeColors, schemeColorValue, schemeBackgroundFill, schemeBackgroundValue, defaultTextSchemeValues, tableTextSchemeValue, solidColorXml, writeMasterBackground, inheritLayoutBackground, readThemeSlotColors, recoverColorScheme, recoverTheme, presentationThemePath, variantFromColorMap} from './theme-colors.js';
 import {dropLanguagesReadFromText, languageDiagnostics, leftToRightPieces, observeLanguage, observedRtl, partScriptFonts, physicalAlignment, planScriptFonts, planSlideThemes, reconcileLanguage, reportPerSlideNotesScriptFonts, runLanguageFonts, runLanguageTag, stripRunScriptFonts, themeEastAsianFromLatin} from './script-fonts.js';
 import { webpToPng, svgToPng, readLocalFile, localFileReadable } from '#image-fallback';
-import { prepareSvg, svgDataUriBytes, svgRasterScale, svgBlipRelationship, attachSvgPictures } from './svg-image.js';
+import { prepareSvg, svgDataUriBytes, svgRasterScale, attachSvgPictures } from './svg-image.js';
 import { DIAGRAM_UNAVAILABLE, diagramName, diagramPlaceholderName, importDiagramGroups, importDiagrams, tagDiagrams } from './diagram-provenance.js';
 import { DIAGRAM_BASELINE_SHARE, DIAGRAM_MIN_PITCH, diagramShapes, writeDiagramGroups } from './diagram-shapes.js';
 import { chartPaletteSchemes, applyChartSchemeColors, chartPaletteAlphas, applyChartSeriesAlpha } from './chart-scheme-colors.js';
@@ -1611,6 +1611,17 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
       continue;
     }
     const fallback = asArray(alternate?.["mc:Fallback"]).map((node) => node?.["p:graphicFrame"]).find(Boolean);
+    if (!choice && !fallback) {
+      // Only picture alternatives. Never import the preview of a chart or SmartArt as a second image.
+      const pictures = [...asArray(alternate?.['mc:Choice']), ...asArray(alternate?.['mc:Fallback'])]
+        .map(node => node?.['p:pic']).filter(Boolean);
+      if (pictures.length) {
+        const report = diagnostic => options.onDiagnostic?.({...diagnostic, path: `slides.${slideIndex}.pictures.alt${alternateIndex}`});
+        const picture = importPicture(entries, pictures[0], slidePath, relationships, report, pictures.slice(1));
+        if (picture.payload) items.push({...picture, sources: [`alt:${alternateIndex}`]});
+      }
+      continue;
+    }
     // PowerPoint also wraps a whole table for an a14:m equation. Prefer the readable
     // Choice over a picture fill, using the same branch for bounds and cell data.
     const readFrame = (frame, branch) => importGraphicFrame(entries, frame, slidePath, relationships,
@@ -1778,29 +1789,15 @@ function visualBounds(xfrm) {
   return { x: bounds.x + bounds.w / 2 - bounds.h / 2, y: bounds.y + bounds.h / 2 - bounds.w / 2, w: bounds.h, h: bounds.w };
 }
 
-function importPicture(entries, picture, slidePath, relationships, report) {
+function importPicture(entries, picture, slidePath, relationships, report, alternatives = []) {
   const bounds = shapeBounds(picture["p:spPr"]?.["a:xfrm"]);
   const name = scalarText(picture["p:nvPicPr"]?.["p:cNvPr"]?.name).trim();
   // PptxGenJS (and so exports before this fix) wrote `preencoded.<ext>` for a picture with no alt text; that is no authored description.
   const authoredAlt = scalarText(picture["p:nvPicPr"]?.["p:cNvPr"]?.descr);
   const alt = /^preencoded\.[a-z0-9]+$/i.test(authoredAlt.trim()) ? "" : authoredAlt;
   const title = scalarText(picture["p:nvPicPr"]?.["p:cNvPr"]?.title);
-  const relId = picture["p:blipFill"]?.["a:blip"]?.["r:embed"];
-  const relationship = relationships.get(relId);
-  let bytes = relationship?.path ? entries[relationship.path] : null;
-  // A picture PowerPoint stores as SVG carries the SVG beside its PNG fallback: the SVG is the image.
-  let svg = null;
-  const svgRelationship = relationships.get(svgBlipRelationship(picture["p:blipFill"]?.["a:blip"]));
-  if (svgRelationship && svgRelationship.targetMode !== "External" && entries[svgRelationship.path]) {
-    const prepared = prepareSvg(entries[svgRelationship.path]);
-    if (prepared.error) report({code: "invalid-svg-image", message: `A picture's SVG was not imported (${prepared.error.message}); its PNG fallback was imported instead (none: the picture has no image).`});
-    else {
-      svg = prepared.bytes;
-      if (prepared.removed.length) report({code: "svg-sanitized", message: `The SVG had ${prepared.removed.join(", ")} removed on import.`});
-    }
-  }
-  // PowerPoint can save an SVG picture with no PNG fallback at all (an a:blip with no r:embed): the SVG alone is the image.
-  if (!bytes && !svg) {
+  const source = pictureSource(entries, relationships, [picture, ...alternatives], bounds, report);
+  if (!source) {
     return {
       kind: "unknown",
       bounds,
@@ -1810,14 +1807,14 @@ function importPicture(entries, picture, slidePath, relationships, report) {
   }
 
   const crop = picture["p:blipFill"]?.["a:srcRect"];
-  if (crop && ['l','r','t','b'].some(key => Number(crop[key] ?? 0) !== 0)) {
+  if (!source.placeholder && crop && ['l','r','t','b'].some(key => Number(crop[key] ?? 0) !== 0)) {
     report({code: 'unsupported-image-crop', message: 'Native picture crop is not represented by the imported OPF asset; the full image was retained.'});
   }
-  bytes = importImageOrientation(svg ?? bytes, picture["p:spPr"]?.["a:xfrm"], report);
+  const bytes = source.placeholder ? source.bytes : importImageOrientation(source.bytes, picture["p:spPr"]?.["a:xfrm"], report);
 
   return {
     kind: "image",
-    nativeStretch: nativePictureStretch(picture, bytes, bounds, Boolean(svg)),
+    nativeStretch: nativePictureStretch(picture, bytes, bounds, source.mediaType === 'image/svg+xml'),
     nativeFitUnsupported: picture['p:blipFill']?.['a:tile']!==undefined || ['l','r','t','b'].some(key=>Number(picture['p:blipFill']?.['a:stretch']?.['a:fillRect']?.[key]??0)!==0),
     bounds,
     visualBounds: visualBounds(picture["p:spPr"]?.["a:xfrm"]),
@@ -1825,7 +1822,7 @@ function importPicture(entries, picture, slidePath, relationships, report) {
     payload: {
       type: "image",
       image: {
-        src: `data:${svg ? "image/svg+xml" : rasterMetadata(bytes)?.mediaType ?? mediaTypeForPath(relationship?.path)};base64,${bytesToBase64(bytes)}`,
+        src: `data:${source.mediaType};base64,${bytesToBase64(bytes)}`,
         ...(alt ? { alt } : {}),
         ...(title && alt ? { title } : {})
       }
@@ -2693,15 +2690,6 @@ function comparePositionedItems(left, right) {
 
 function firstLine(value) {
   return String(value ?? "").split(/\r?\n/).find((line) => line.trim())?.trim() ?? "";
-}
-
-function mediaTypeForPath(path) {
-  const ext = path.toLowerCase().split(".").pop();
-  if (ext === "jpg" || ext === "jpeg") return "image/jpeg";
-  if (ext === "gif") return "image/gif";
-  if (ext === "webp") return "image/webp";
-  if (ext === "svg") return "image/svg+xml";
-  return "image/png";
 }
 
 function isFullSlide(bounds, dimensions) {
