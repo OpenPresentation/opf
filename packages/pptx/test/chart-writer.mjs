@@ -1,4 +1,4 @@
-// OPF's own column, bar, line and area chart writer (src/chart-writer.js, src/chart-workbook-writer.js) against the vendored fork: every deck below
+// OPF's own column, bar, line, area and combined chart writer (src/chart-writer.js, src/chart-workbook-writer.js) against the vendored fork: every deck below
 // is exported with both and the two files are byte-identical. scripts/compare-chart-writer.mjs does the same over the example decks.
 import assert from 'node:assert/strict';
 import {strFromU8, unzipSync} from 'fflate';
@@ -37,6 +37,24 @@ for (const type of ['line', 'line-with-markers', 'area']) Object.assign(covered,
   [`${type}: legend, titles and labels`]: deck({type, axisTitles: {category: 'Quarter', value: 'USD "m"'}, legend: 'right', dataLabels: 'all', data}),
   [`${type}: right to left`]: deck({type, data}, {language: 'ar'}),
 });
+// Several chart types in one chart, on one pair of axes or two.
+const plain = {columns: ['Month', 'North', 'South'], rows: [['Jan', 92, 88], ['Feb', 96, 91], ['Mar', null, 95], ['Apr', 98, 97]]};
+const target = {value: 95, label: 'Target 95', stroke: {color: 'accent2', width: 2, dash: 'dash'}};
+const bands = [{to: 90, label: 'Low', color: 'accent3'}, {to: 100, label: 'High'}];
+const combo = {type: 'combo', data: plain, lineSeries: ['South']};
+Object.assign(covered, {
+  'combo, one value axis': deck(combo),
+  'combo, two value axes': deck({...combo, secondaryAxis: ['South'], legend: 'top', dataLabels: 'all', axisTitles: {category: 'Month', value: 'Units', secondary: 'Share & "more"'}}),
+  'combo, right to left': deck({...combo, secondaryAxis: ['South']}, {language: 'ar'}),
+  'pareto': deck({type: 'pareto', data: {columns: ['Cause', 'Count'], rows: [['a', 40], ['b', 25], ['c', 5]]}}),
+  'column with a reference line': deck({type: 'column', data: plain, referenceLines: [target]}),
+  'bar with a reference line': deck({type: 'bar', data: plain, referenceLines: [target]}),
+  'line with two reference lines': deck({type: 'line', data: plain, referenceLines: [target, {value: 90, label: 'Floor'}]}),
+  'area with a reference line': deck({type: 'area', data: plain, referenceLines: [target]}),
+  'column with bands': deck({type: 'column', data: plain, bands}),
+  'bar with bands': deck({type: 'bar', data: plain, bands}),
+  'line with bands and a reference line': deck({type: 'line', data: plain, bands, referenceLines: [target]}),
+});
 for (const type of ['stacked-column', '100pct-stacked-column', 'stacked-bar', '100pct-stacked-bar', 'stacked-line', 'stacked-line-with-markers', 'stacked-area', '100pct-stacked-area']) covered[type] = deck({type, data: {columns, rows: rows.map(([key], index) => [key, index, index + 2])}});
 
 for (const [name, presentation] of Object.entries(covered)) {
@@ -57,13 +75,25 @@ assert.ok(chartWriterPlan('bar', series(), {...options, shadow: undefined}).plan
 for (const [change, reason] of [[{shadow: {}}, 'option shadow'], [{chartColors: ['accent1']}, 'value of option chartColors'], [{showValue: true}, 'value of option showValue'], [{barGrouping: 'other'}, 'value of option barGrouping'], [{barGrouping: 'standard'}, 'bar options of another chart type'], [{barGapWidthPct: undefined}, 'missing options']]) {
   assert.deepEqual(chartWriterPlan('bar', series(), {...options, ...change}), {reason});
 }
-assert.deepEqual(chartWriterPlan('line', [...series(), ...series()], {chartColors: ['112233']}), {reason: 'more line series than colors'});
-assert.deepEqual(chartWriterPlan('area', series(), options).plan?.type, 'area');
+assert.deepEqual(chartWriterPlan('line', [...series(), ...series(), ...series()], {chartColors: ['112233', '445566']}), {reason: 'more line series than colors'});
+assert.deepEqual(chartWriterPlan('area', series(), options).plan?.groups[0].type, 'area');
 assert.deepEqual(chartWriterPlan('area', series(), {...options, barDir: 'bar'}), {reason: 'bar options of another chart type'});
 assert.deepEqual(chartWriterPlan('bar', [], options), {reason: 'no series'});
 assert.deepEqual(chartWriterPlan('bar', [{...series()[0], errorrate: [1]}], options), {reason: 'series errorrate'});
 assert.deepEqual(chartWriterPlan('bar', [{...series()[0], labels: [['a', 'b'], ['x', '']]}], options), {reason: 'several category levels'});
-assert.deepEqual(chartWriterPlan([{type: 'bar'}], {}, undefined), {reason: 'several chart types'});
+{
+  const shared = {chartColors: ['112233', '445566']}, bar = {type: 'bar', data: series()}, line = {type: 'line', data: series()}, second = {secondaryValAxis: true, secondaryCatAxis: true};
+  const reason = (types, change = {}) => chartWriterPlan(types, {...shared, ...change}, undefined).reason;
+  assert.equal(reason([bar, line]), undefined);
+  assert.equal(reason([bar, {...line, options: second}], {valAxes: [{}, {}], catAxes: [{}, {}]}), undefined);
+  assert.equal(reason([bar, {type: 'scatter', data: series()}]), 'chart type scatter in a combined chart');
+  assert.equal(reason([bar, {...line, options: {shadow: {}}}]), 'option shadow of a chart type');
+  assert.equal(reason([bar, {...line, options: second}]), 'axes that no chart type uses');
+  assert.equal(reason([bar, line], {valAxes: [{}, {}], catAxes: [{}, {}]}), 'axes that no chart type uses');
+  assert.equal(reason([{...line, options: second}], {valAxes: [{}, {}], catAxes: [{}, {}]}), 'no chart type on the primary axes');
+  assert.equal(reason([bar, {...line, options: second}], {valAxes: [{}, {valAxisLogScaleBase: 10}], catAxes: [{}, {}]}), 'option valAxisLogScaleBase of an axis');
+  assert.equal(reason([bar, line, line]), 'more line series than colors');
+}
 
 // A blank category name keeps its row: the fork left it out of the workbook's strings, and PowerPoint could not open the workbook.
 for (const type of ['column', 'line', 'area']) {
@@ -90,4 +120,4 @@ for (const type of ['column', 'line', 'area']) {
 
 assert.deepEqual([1, 26, 27, 52, 53, 702, 703].map(columnName), ['A', 'Z', 'AA', 'AZ', 'BA', 'ZZ', 'AAA']);
 assert.match(chartWorkbookParts([{name: 'a\u0001<b>', labels: ['\ud800x'], values: [0]}])['xl/sharedStrings.xml'], /<t>a&lt;b&gt;<\/t><\/si><si><t>x<\/t>/, 'characters XML forbids are dropped');
-console.log(`PASS ${Object.keys(covered).length} column, bar, line and area charts are byte-identical to the fork's; the others are reported.`);
+console.log(`PASS ${Object.keys(covered).length} column, bar, line, area and combined charts are byte-identical to the fork's; the others are reported.`);
