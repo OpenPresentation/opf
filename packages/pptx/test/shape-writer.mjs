@@ -2,7 +2,7 @@
 // with both and the two files are byte-identical. scripts/compare-writers.mjs does the same over the example decks.
 import assert from 'node:assert/strict';
 import {toPptx} from '../dist/index.js';
-import {SHAPE_WRITER, attachOwnShapes, shapeWriterPlan, shapeXml, standInName, textWriterPlan} from '../dist/shape-writer.js';
+import {SHAPE_WRITER, shapeWriterPlan, shapeXml, textWriterPlan} from '../dist/shape-writer.js';
 import {compareWriters} from '../scripts/compare-writers.mjs';
 
 const deck = (slide, extra = {}) => ({name: 'Shape writer', ...extra, slides: [{title: 'Shapes & "text" <here>', ...slide}]});
@@ -61,14 +61,10 @@ const inches = [{x: 0, y: 0}, {x: 1, y: 0.5}, {close: true}], EMU = 914400;
 const drawn = options => shapeXml(shapeWriterPlan('custGeom', {...box, ...options}).plan, 2);
 assert.equal(drawn({points: inches}), drawn({paths: [[{x: 0, y: 0}, {x: EMU, y: EMU / 2}, {close: true}]], pathW: 2 * EMU, pathH: EMU}));
 
-// Characters XML forbids are dropped, and a shape replaces the stand-in of its own name only.
+// Characters XML forbids are dropped.
 assert.match(shapeXml(textWriterPlan('a\u0001<b>$&', frame).plan, 3), /<a:t>a&lt;b&gt;\$&amp;<\/a:t>/);
-const standIn = (id, name) => `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${name}"/></p:nvSpPr></p:sp>`;
-const waiting = new Map([[standInName(1), id => `[${id} $&]`], [standInName(11), () => '']]);
-assert.equal(attachOwnShapes(standIn(4, 'Title') + standIn(5, standInName(1)), waiting), `${standIn(4, 'Title')}[5 $&]`);
-assert.deepEqual([...waiting.keys()], [standInName(11)], 'a shape without its stand-in is left over, which fails the export');
 
-// An uncovered shape is reported by toPptx too, and the option does not change the file.
+// toPptx reports every shape by name.
 const events = [];
 await toPptx(covered.quote, {[SHAPE_WRITER]: {mode: 'own', report: event => events.push(event)}});
 assert.ok(events.length && events.every(({shape, covered: own}) => typeof shape === 'string' && own));

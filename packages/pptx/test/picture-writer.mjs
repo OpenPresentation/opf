@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {toPptx} from '../dist/index.js';
-import {PICTURE_WRITER, attachOwnPictures, pictureWriterPlan, pictureXml, standInPictureName} from '../dist/picture-writer.js';
+import {PICTURE_WRITER, pictureWriterPlan, pictureXml} from '../dist/picture-writer.js';
 import {compareWriters} from '../scripts/compare-writers.mjs';
 
 const file = (name, type) => `data:image/${type};base64,${readFileSync(new URL(`fixtures/images/${name}`, import.meta.url)).toString('base64')}`;
@@ -40,13 +40,9 @@ assert.equal(reason({data: svg}), 'value of option data', 'an SVG takes two rela
 assert.equal(reason({data: undefined}), 'no option data');
 assert.equal(reason({objectName: undefined}), 'no option objectName');
 
-// A link's number is the slide's, and a picture replaces the stand-in of its own name only.
+// The image's and the link's relationship numbers are the slide's.
 const {plan} = pictureWriterPlan({...options, hyperlink: {url: 'https://example.com/'}});
 assert.match(pictureXml(plan, 7, 3, 4), /<p:cNvPr id="7" name="P" descr="preencoded.png"><a:hlinkClick r:id="rId4"[^>]*\/><\/p:cNvPr>[\s\S]*<a:blip r:embed="rId3">/);
-const standIn = (id, name, image) => `<p:pic>  <p:nvPicPr><p:cNvPr id="${id}" name="${name}"/></p:nvPicPr><p:blipFill><a:blip r:embed="rId${image}"></a:blip></p:blipFill></p:pic>`;
-const waiting = new Map([[standInPictureName(1), (id, image) => `[${id} ${image} $&]`], [standInPictureName(11), () => '']]);
-assert.equal(attachOwnPictures(standIn(4, 'Logo', 1) + standIn(5, standInPictureName(1), 2), waiting), `${standIn(4, 'Logo', 1)}[5 2 $&]`);
-assert.deepEqual([...waiting.keys()], [standInPictureName(11)], 'a picture without its stand-in is left over, which fails the export');
 
 const events = [];
 await toPptx(covered.PNG, {[PICTURE_WRITER]: {mode: 'own', report: event => events.push(event)}});

@@ -124,4 +124,4 @@ await copyFile(new URL('src/embed-fonts.js', root), new URL('embed-fonts.js', di
 for (const name of ['odp-read.js', 'odp-import.js']) await copyFile(new URL(`src/${name}`, root), new URL(name, dist));
 
 // OPF's own chart parts, their workbooks, tables and shapes, on their own line for the same reason.
-for (const name of ['chart-writer.js', 'chart-workbook-writer.js', 'xml-text.js', 'text-writer.js', 'table-writer.js', 'shape-writer.js', 'picture-writer.js']) await copyFile(new URL(`src/${name}`, root), new URL(name, dist));
+for (const name of ['chart-writer.js', 'chart-workbook-writer.js', 'xml-text.js', 'text-writer.js', 'table-writer.js', 'shape-writer.js', 'picture-writer.js', 'package-parts.js', 'package-writer.js']) await copyFile(new URL(`src/${name}`, root), new URL(name, dist));

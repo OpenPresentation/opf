@@ -1,6 +1,6 @@
 // OPF's own writer for classic chart parts (c:chartSpace) and, with chart-workbook-writer.js, their embedded workbooks. It replaces the
-// output of the vendored PptxGenJS fork one chart family at a time: the fork still places the chart frame and writes a stand-in part,
-// and `attachOwnChart` puts this writer's part and workbook in its place before any other rewrite of the package.
+// output of the vendored PptxGenJS fork (src/package-writer.js writes the chart's frame). In a deck that the fork still writes,
+// `attachOwnChart` puts this writer's part and workbook in place of the fork's before any other rewrite of the package.
 //
 // Covered: column, bar, line and area charts (clustered or standard, stacked, 100% stacked), alone or combined in one chart on one or two
 // pairs of axes, and radar, pie, doughnut, scatter and bubble charts. `chartWriterPlan` names the reason a chart is not covered; a chart is never written half by one writer and half by the other, and test/chart-writer.mjs and
@@ -37,7 +37,7 @@ const ignored = () => true;
 const axisTitle = axis => ({[`show${axis}AxisTitle`]: flag, [`${axis.toLowerCase()}AxisTitle`]: text, [`${axis.toLowerCase()}AxisTitleColor`]: hex, [`${axis.toLowerCase()}AxisTitleFontFace`]: text, [`${axis.toLowerCase()}AxisTitleFontSize`]: size});
 const axisStyle = axis => ({[`${axis}AxisLabelFontFace`]: text, [`${axis}AxisLabelFontSize`]: size, [`${axis}AxisLabelColor`]: hex, [`${axis}AxisLineColor`]: hex, [`${axis}AxisMajorTickMark`]: oneOf('none'), [`${axis}AxisOrientation`]: oneOf('minMax', 'maxMin'), [`${axis}AxisLabelPos`]: oneOf('low', 'high', 'nextTo', 'none')});
 const OPTIONS = {
-  // The fork writes the frame; its name and box are not in the chart part.
+  // The name and box are in the chart's frame (package-writer.js).
   objectName: ignored, x: ignored, y: ignored, w: ignored, h: ignored,
   barDir: oneOf('col', 'bar'), barGrouping: oneOf('clustered', 'standard', 'stacked', 'percentStacked'),
   barGapWidthPct: value => number(value) && value >= 0 && value <= 1000,
@@ -163,14 +163,20 @@ function combinedPlan(types, options) {
   return {plan: {series: all.series, options: shared, groups, axes: {cat: pairs.map(pair => axis(catAxes, pair)), val: pairs.map(pair => axis(valAxes, pair))}}};
 }
 
+/** The bytes of a plan's chart part and of its workbook; `mtime` dates the workbook's files. */
+export function chartParts(plan, {mtime} = {}) {
+  const sheets = Object.fromEntries(Object.entries(chartWorkbookParts(plan.series, isXY(plan.groups[0].type) ? plan.groups[0].type : 'category')).map(([path, xml]) => [path, strToU8(xml)]));
+  return {chart: strToU8(chartXml(plan)), workbook: zipSync(sheets, {level: 0, ...(mtime ? {mtime} : {})})};
+}
+
 /** Puts the chart part and workbook of `plan` in place of the fork's in the package `entries` (part name -> bytes). */
-export function attachOwnChart(entries, chartPart, plan, {mtime} = {}) {
+export function attachOwnChart(entries, chartPart, plan, options) {
   const relationships = entries[chartPart.replace(/([^/]+)$/, '_rels/$1.rels')];
-  const workbook = relationships && /Target="\.\.\/embeddings\/([^"/]+\.xlsx)"/.exec(new TextDecoder().decode(relationships))?.[1];
-  if (!workbook || !entries[`ppt/embeddings/${workbook}`]) throw new Error(`The chart part ${chartPart} has no embedded workbook.`);
-  entries[chartPart] = strToU8(chartXml(plan));
-  const parts = Object.fromEntries(Object.entries(chartWorkbookParts(plan.series, isXY(plan.groups[0].type) ? plan.groups[0].type : 'category')).map(([path, xml]) => [path, strToU8(xml)]));
-  entries[`ppt/embeddings/${workbook}`] = zipSync(parts, {level: 0, ...(mtime ? {mtime} : {})});
+  const name = relationships && /Target="\.\.\/embeddings\/([^"/]+\.xlsx)"/.exec(new TextDecoder().decode(relationships))?.[1];
+  if (!name || !entries[`ppt/embeddings/${name}`]) throw new Error(`The chart part ${chartPart} has no embedded workbook.`);
+  const {chart, workbook} = chartParts(plan, options);
+  entries[chartPart] = chart;
+  entries[`ppt/embeddings/${name}`] = workbook;
 }
 
 const solid = color => `<a:solidFill><a:srgbClr val="${color.toUpperCase()}"/></a:solidFill>`;

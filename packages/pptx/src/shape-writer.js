@@ -1,6 +1,5 @@
-// OPF's own writer for shapes and text boxes (p:sp). It replaces the output of the vendored PptxGenJS fork: the fork still gives every
-// object its place in the slide, its id and the relationships of its links, from a stand-in shape, and `attachOwnShapes` puts this
-// writer's shape in its place before any other rewrite of the slide.
+// OPF's own writer for shapes and text boxes (p:sp). It replaces the output of the vendored PptxGenJS fork.
+// src/package-writer.js gives every shape its id and numbers its links.
 //
 // A shape is written whole by one writer. `shapeWriterPlan` and `textWriterPlan` name the reason a shape is not covered, and
 // test/shape-writer.mjs and scripts/compare-writers.mjs report every shape the fork still writes. The XML is byte-identical to the
@@ -122,17 +121,4 @@ export function shapeXml({shape, options, text}, id, relationshipOf) {
   return `<p:sp><p:nvSpPr>${hyperlink ? `<p:cNvPr ${name}>${linkXml(hyperlink, relationshipOf(hyperlink))}</p:cNvPr>` : `<p:cNvPr ${name}/>`}<p:cNvSpPr${options.isTextBox ? ' txBox="1"' : ''}/><p:nvPr></p:nvPr></p:nvSpPr>`
     + `<p:spPr><a:xfrm${options.flipH ? ' flipH="1"' : ''}${options.flipV ? ' flipV="1"' : ''}${rotate ? ` rot="${degrees(rotate)}"` : ''}><a:off x="${x}" y="${y}"/><a:ext cx="${width}" cy="${height}"/></a:xfrm>`
     + `${geometryXml(shape, options, width, height)}${fillXml(options.fill)}${outlineXml(options.line)}</p:spPr>${text === undefined ? '' : textBodyXml(text, options, relationshipOf)}</p:sp>`;
-}
-
-const STAND_IN = 'OPF stand-in ';
-export const standInName = number => `${STAND_IN}${number}`;
-
-/** Puts OPF's own shapes (`shapes`: from a stand-in's name to the function that writes the shape with an id) in the place of their stand-ins, in one slide's XML; takes each out of `shapes`. */
-export function attachOwnShapes(xml, shapes) {
-  return xml.replace(/<p:sp><p:nvSpPr><p:cNvPr id="(\d+)" name="(OPF stand-in \d+)"[\s\S]*?<\/p:sp>/g, (standIn, id, name) => {
-    const write = shapes.get(name);
-    if (!write) return standIn;
-    shapes.delete(name);
-    return write(id);
-  });
 }

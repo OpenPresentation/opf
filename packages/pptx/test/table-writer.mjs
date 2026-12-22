@@ -1,9 +1,7 @@
 // OPF's own table writer (src/table-writer.js, src/text-writer.js) against the vendored fork: every deck below is exported with both
 // and the two files are byte-identical. scripts/compare-writers.mjs does the same over the example decks.
 import assert from 'node:assert/strict';
-import {strFromU8, unzipSync} from 'fflate';
-import {toPptx} from '../dist/index.js';
-import {TABLE_WRITER, attachOwnTables, standInRows, tableWriterPlan, tableXml} from '../dist/table-writer.js';
+import {tableWriterPlan, tableXml} from '../dist/table-writer.js';
 import {compareWriters} from '../scripts/compare-writers.mjs';
 
 const deck = (table, extra = {}) => ({name: 'Table writer', ...extra, slides: [{title: 'Table', table}]});
@@ -60,16 +58,6 @@ for (const [name, given] of Object.entries({
   'a span past the edge': [grid[0], [cell('c'), cell('d', {colspan: 2})]], 'a span over another': [[cell('a'), cell('b', {rowspan: 2})], [cell('c', {colspan: 2})]],
 })) assert.equal(reason(given), 'cells that do not fill the grid', name);
 
-// Characters XML forbids are dropped, and a table replaces the stand-in of its own name only.
-const xml = tableXml(tableWriterPlan([[cell('a\u0001<b>$&'), cell('b')], grid[1]], options).plan);
-assert.match(xml, /<a:t>a&lt;b&gt;\$&amp;<\/a:t>/);
-const frame = name => `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="2" name="${name}"/></p:nvGraphicFramePr><a:tbl>stand-in</a:tbl></p:graphicFrame>`;
-const waiting = new Map([['T', xml], ['U', '']]);
-assert.equal(attachOwnTables(frame('S') + frame('T'), waiting), frame('S') + frame('T').replace('<a:tbl>stand-in</a:tbl>', () => xml));
-assert.deepEqual([...waiting.keys()], ['U'], 'a table without its frame is left over, which fails the export');
-
-// The stand-in carries each link once, in reading order.
-const [one, two] = [{url: 'https://example.com/1'}, {slide: 2}];
-assert.deepEqual(standInRows([[cell([{text: 'a', options: {hyperlink: one}}, {text: 'b', options: {hyperlink: one}}]), cell([{text: 'c', options: {hyperlink: two}}])]])[0][0].text.map(run => run.options.hyperlink), [one, two]);
-assert.doesNotMatch(strFromU8(unzipSync(await toPptx(covered['one cell'], {[TABLE_WRITER]: {mode: 'own'}}))['ppt/slides/slide1.xml']), /<a:t> <\/a:t>/, 'no stand-in is left');
+// Characters XML forbids are dropped.
+assert.match(tableXml(tableWriterPlan([[cell('a\u0001<b>$&'), cell('b')], grid[1]], options).plan), /<a:t>a&lt;b&gt;\$&amp;<\/a:t>/);
 console.log(`PASS ${Object.keys(covered).length} decks with tables are byte-identical to the fork's; the others are reported.`);

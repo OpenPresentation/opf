@@ -13,10 +13,11 @@ import {officeSafeTypeface, safeMeasurement, sameMetrics, typefaceClasses, unsaf
 import {PICTURE_SCALE, defaultSlideRasterizer, pictureDeck} from './picture-slides.js';
 import {giveNotesMastersOwnThemes, giveSlidesScriptMasters} from './master-themes.js';
 import {legacyVendorOutput} from './vendor-compat.js';
-import {CHART_WRITER,attachOwnChart,chartWriterPlan} from './chart-writer.js';
-import {SHAPE_WRITER,attachOwnShapes,shapeWriterPlan,shapeXml,standInName,textWriterPlan} from './shape-writer.js';
-import {PICTURE_WRITER,attachOwnPictures,pictureWriterPlan,pictureXml,standInPictureName} from './picture-writer.js';
-import {TABLE_WRITER,attachOwnTables,standInRows,tableWriterPlan,tableXml} from './table-writer.js';
+import {CHART_WRITER,attachOwnChart} from './chart-writer.js';
+import {PACKAGE_WRITER,PackageWriter} from './package-writer.js';
+import {SHAPE_WRITER} from './shape-writer.js';
+import {PICTURE_WRITER} from './picture-writer.js';
+import {TABLE_WRITER} from './table-writer.js';
 import {pointSeriesWorkbookReader,readChartCategoryHeading,writeChartCategoryHeading,writeChartWorkbookFormats,repairChartWorkbookRanges} from './chart-workbook.js';
 import {applyChartNumberFormats,chartNumber,groupsThousands,excelCode,formattedColumns,inlineChartData,inlineTableData,isDatasetRef,numericRanges,resolveChartData} from './chart-data.js';
 import {attachDataProvenance,chartDataRecord,chartEvidence,readDataTag,readDatasetsTag,readDatasourcesTag,recordedSeriesCodes,restoreChartData,restoreTableData,seriesCodesFromRecord,tableDataRecord,tableCellEvidence,tableEnvironmentEvidence} from './data-provenance.js';
@@ -431,13 +432,6 @@ export async function toPptx(input, options = {}) {
   context.chartHeadings = new Map();
   // The charts OPF writes itself (src/chart-writer.js), by object name; the vendored fork writes the others.
   context.ownCharts = new Map();
-  context.chartWriter = options[CHART_WRITER];
-  context.ownTables = new Map();
-  context.tableWriter = options[TABLE_WRITER];
-  context.ownShapes = new Map();
-  context.shapeWriter = options[SHAPE_WRITER];
-  context.ownPictures = new Map();
-  context.pictureWriter = options[PICTURE_WRITER];
   context.frameAlts = new Map();
   context.chartFonts = new Map();
   context.chartPalettes = new Map();
@@ -522,8 +516,7 @@ export async function toPptx(input, options = {}) {
   context.linkSentinels = linkSentinels(presentation);
   // FR-03: the slide number of each slide id, for a `slide:<id>` link (PowerPoint's slide jump).
   context.slideLinkTargets = slideLinkTargets(presentation);
-  const pptx = new PptxGenJS();
-  configurePresentation(pptx, presentation, {...context,fonts:exportSlideContext(presentation,0,context,options).fonts});
+  const pptx = new PackageWriter(packageProperties(presentation, {...context,fonts:exportSlideContext(presentation,0,context,options).fonts}), objectReport(options));
 
   for (let index = 0; index < presentation.slides.length; index += 1) {
     await addSlide(pptx, presentation, presentation.slides[index], index, context, options);
@@ -557,19 +550,42 @@ export async function toPptx(input, options = {}) {
   // I1: a stated variant the written color maps give back on import needs no record.
   omitRecoveredVariants(context.documentProvenance, index => recoveredVariant(presentation, index, context, options));
 
-  let raw;
+  let entries;
   try {
-    // The package is unzipped and re-zipped by normalizePptxZip, so the intermediate ZIP is stored uncompressed.
-    raw = await withDeterministicRandom(context.seed, () => pptx.write({
-      outputType: "uint8array"
-    }));
+    entries = await packageEntries(pptx, context, options);
   } catch (error) {
     throw new OPFPptxError("pptxgen-failed", "PPTX generation failed.", {
       cause: errorMessage(error)
     });
   }
 
-  return normalizePptxZip(asUint8Array(raw), context);
+  return normalizePptxZip(entries, context);
+}
+
+const OBJECT_WRITERS = {addChart: ['chart', CHART_WRITER], addTable: ['table', TABLE_WRITER], addShape: ['shape', SHAPE_WRITER], addText: ['shape', SHAPE_WRITER], addImage: ['picture', PICTURE_WRITER]};
+
+// The report of each object for the comparison tools (scripts/compare-writers.mjs).
+const objectReport = options => ({method, name, reason}) => {
+  const [kind, writer] = OBJECT_WRITERS[method] ?? [];
+  if (kind) options[writer]?.report?.({[kind]: name, covered: !reason, ...(reason ? {reason} : {})});
+};
+
+// The parts of the package before normalizePptxZip. OPF's own writer makes them; a deck with an object it does not cover is written by the
+// vendored fork as a whole, except for the charts that OPF covers (attachOwnChart).
+async function packageEntries(pptx, context, options) {
+  const [reason] = pptx.uncovered, vendor = writer => options[writer]?.mode === 'vendor';
+  options[PACKAGE_WRITER]?.report?.({package: 'pptx', covered: !reason, ...(reason ? {reason} : {})});
+  if (!reason && ![PACKAGE_WRITER, CHART_WRITER, TABLE_WRITER, SHAPE_WRITER, PICTURE_WRITER].some(vendor)) return pptx.entries({mtime: context.zipDate});
+  if (!vendor(CHART_WRITER)) context.ownCharts = pptx.chartPlans;
+  const {properties} = pptx, {keywords, language} = properties, presentation = new PptxGenJS();
+  presentation.defineLayout({name: context.layoutName, width: properties.width, height: properties.height});
+  Object.assign(presentation, {layout: context.layoutName, title: properties.title, subject: properties.subject, author: properties.author, company: properties.company, revision: '1', theme: {headFontFace: properties.headingFont, bodyFontFace: properties.bodyFont}});
+  if (keywords || language) presentation.documentProps = {...(keywords ? {keywords} : {}), ...(language ? {language} : {})};
+  pptx.replay(presentation);
+  // The package is unzipped and re-zipped by normalizePptxZip, so the intermediate ZIP is stored uncompressed.
+  const raw = await withDeterministicRandom(context.seed, () => presentation.write({outputType: 'uint8array'}));
+  // RR-17: the pptxgenjs-plus output changes opf-pptx does not take (src/vendor-compat.js).
+  return legacyVendorOutput(unzipSync(asUint8Array(raw)));
 }
 
 export async function fromPptx(input, options = {}) {
@@ -3144,30 +3160,25 @@ function importThemeDesign(entries, presentationRoot, presentationRels, catalogs
   return {design: recoveredTheme.id ? {theme: recoveredTheme.id, ...design} : design, diagnostics};
 }
 
-function configurePresentation(pptx, presentation, context) {
-  pptx.defineLayout({
-    name: context.layoutName,
-    width: context.dimensions.widthInches,
-    height: context.dimensions.heightInches
-  });
-  pptx.layout = context.layoutName;
-  pptx.author = normalizeAuthor(presentation.author) ?? DEFAULT_AUTHOR;
+// What the package says about the deck itself: its size, its file properties and the theme's fonts.
+function packageProperties(presentation, context) {
   // RR-105 (#1290): File > Info > Company is the deck's primary organization (role 'primary', else the first, as a logo
   // reference picks it), not a fixed name; a deck with no organization name writes no Company (normalizePartBytes).
   const organizations = asArray(presentation.organization).filter(isPlainObject);
   const company = (organizations.find(item => item.role === "primary") ?? organizations[0])?.name;
-  pptx.company = typeof company === "string" ? company : "";
-  pptx.subject = presentation.description ?? "";
-  pptx.title = presentation.name ?? presentation.filename ?? "OPF Presentation";
-  pptx.revision = "1";
-  // RR-105 (#1290): File > Info > Tags and Language. Tags join with "; " (import splits on ";"); the language is the BCP-47 tag
-  // of an authored language only, so an unstated language stays the engine's default and is not written.
-  const keywords = Array.isArray(presentation.tags) ? presentation.tags.filter(tag => typeof tag === "string" && tag.trim()).join("; ") : "";
-  const language = typeof presentation.language === "string" ? presentation.language : typeof presentation.language?.bcp47 === "string" ? presentation.language.bcp47 : "";
-  if (keywords || language) pptx.documentProps = {...(keywords ? {keywords} : {}), ...(language ? {language} : {})};
-  pptx.theme = {
-    headFontFace: context.fonts.heading,
-    bodyFontFace: context.fonts.body
+  return {
+    width: context.dimensions.widthInches,
+    height: context.dimensions.heightInches,
+    author: normalizeAuthor(presentation.author) ?? DEFAULT_AUTHOR,
+    company: typeof company === "string" ? company : "",
+    subject: presentation.description ?? "",
+    title: presentation.name ?? presentation.filename ?? "OPF Presentation",
+    // RR-105 (#1290): File > Info > Tags and Language. Tags join with "; " (import splits on ";"); the language is the BCP-47 tag
+    // of an authored language only, so an unstated language stays the engine's default and is not written.
+    keywords: Array.isArray(presentation.tags) ? presentation.tags.filter(tag => typeof tag === "string" && tag.trim()).join("; ") : "",
+    language: typeof presentation.language === "string" ? presentation.language : typeof presentation.language?.bcp47 === "string" ? presentation.language.bcp47 : "",
+    headingFont: context.fonts.heading,
+    bodyFont: context.fonts.body
   };
 }
 
@@ -3180,50 +3191,9 @@ async function prepareNativeMeasurements(presentation, options, requests) {
   for (const request of pending) options.nativeMeasurementRequests.add(key(request));
 }
 
-// Every shape and text box of a slide goes through here: the fork places a stand-in when OPF's own writer covers this one, and that
-// writer's shape takes its place when the package is normalized (attachOwnShapes).
-function withOwnShapes(slide, context) {
-  let placed = 0;
-  const place = (method, planOf, kind) => {
-    const vendor = slide[method].bind(slide);
-    slide[method] = (subject, given) => {
-      // A shape without a name takes the fork's: its place among the slide's shapes and text boxes.
-      const options = {...given, objectName: given?.objectName || `${kind} ${placed}`};
-      placed += 1;
-      const {plan, reason} = planOf(subject, options);
-      context.shapeWriter?.report?.({shape: options.objectName, covered: plan !== undefined, ...(reason ? {reason} : {})});
-      if (!plan || context.shapeWriter?.mode === 'vendor') return vendor(subject, options);
-      const name = standInName(context.ownShapes.size + 1), box = {objectName: name, x: 0, y: 0, w: 1, h: 1};
-      // The fork numbers the links on their own objects, and counts the runs for docProps/app.xml.
-      if (Array.isArray(plan.text)) addText(plan.text.map(({options: {hyperlink}}) => ({text: ' ', options: {hyperlink}})), box);
-      else addShape('rect', {...box, hyperlink: plan.options.hyperlink});
-      context.ownShapes.set(name, id => shapeXml(plan, id, hyperlink => hyperlink._rId));
-      return slide;
-    };
-    return vendor;
-  };
-  const addShape = place('addShape', shapeWriterPlan, 'Shape'), addText = place('addText', textWriterPlan, 'Text');
-  return slide;
-}
-
-// Every picture of a slide goes through here, as its shapes do; the stand-in holds the image, so the fork stores and numbers it.
-function withOwnPictures(slide, context) {
-  const vendor = slide.addImage.bind(slide);
-  slide.addImage = options => {
-    const {plan, reason} = pictureWriterPlan(options);
-    context.pictureWriter?.report?.({picture: options.objectName, covered: plan !== undefined, ...(reason ? {reason} : {})});
-    if (!plan || context.pictureWriter?.mode === 'vendor') return vendor(options);
-    const name = standInPictureName(context.ownPictures.size + 1), {hyperlink} = plan;
-    vendor({objectName: name, data: options.data, x: 0, y: 0, w: 1, h: 1, ...(hyperlink ? {hyperlink} : {})});
-    context.ownPictures.set(name, (id, image) => pictureXml(plan, id, image, hyperlink?._rId));
-    return slide;
-  };
-  return slide;
-}
-
 async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, options) {
   options = {...options, textMeasurement: slideTextMeasurement(presentation, slideIndex, options)};
-  const slide = withOwnPictures(withOwnShapes(pptx.addSlide(), context), context);
+  const slide = pptx.addSlide();
   const slideContext = exportSlideContext(presentation, slideIndex, context, options);
   // FA-31: the slide is composed and drawn with its slide-scoped variables substituted ({{slide.number}}, {{slide.section}},
   // {{deck.slideCount}} for this position in the exported deck, in body text as fixed text). The authored slide still holds the
@@ -4648,16 +4618,6 @@ function circularPlot(chart, chartData, layer, plot, region, {scale, context, op
   return {x: fraction((square.x - box.x) / box.width), y: fraction((square.y - box.y) / box.height), w: fraction(square.width / box.width), h: fraction(square.height / box.height), target: 'inner'};
 }
 
-// Every classic chart goes through here: the fork places the frame and writes its part, and a chart OPF's own writer covers is replaced
-// when the package is normalized (attachOwnChart).
-function placeChart(slide, context, objectName, type, data, options) {
-  const {plan, reason} = chartWriterPlan(type, data, options);
-  if (plan && context.chartWriter?.mode !== 'vendor') context.ownCharts.set(objectName, plan);
-  context.chartWriter?.report?.({chart: objectName, covered: plan !== undefined, ...(reason ? {reason} : {})});
-  if (options === undefined) slide.addChart(type, data);
-  else slide.addChart(type, data, options);
-}
-
 function addChartPayload(slide, chart, region, context, options = {}, path = "chart", presentation, chartLayout) {
   const chartData = toPptxChartData(chart, context.chartexMode, presentation, path);
   if (!chartData.series) {
@@ -5074,11 +5034,11 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     // the axes, so barDir undefined on a line chart replaced the chart's 'col' and laid the axes out as for a horizontal bar (category
     // axis left, value axis bottom), which Keynote refuses to open.
     const base=comboArgs?.[0]??[{type:chartData.type,data:chartData.series,options:Object.fromEntries(Object.entries({lineDataSymbol:chartOptionsXml.lineDataSymbol,barDir:chartData.barDir,barGrouping:chartData.barGrouping}).filter(([,value])=>value!==undefined))}];
-    placeChart(slide, context, objectName, bandTypes(referenceChartTypes(base,chartData.series,referenceLines,{key:objectName,path:path+'.referenceLines',reserved:[chartData.heading]})),bandOptions(comboArgs?.[1]??chartOptionsXml));
+    slide.addChart(bandTypes(referenceChartTypes(base,chartData.series,referenceLines,{key:objectName,path:path+'.referenceLines',reserved:[chartData.heading]})),bandOptions(comboArgs?.[1]??chartOptionsXml));
     addReferenceOverlays(slide,referenceLines,{key:objectName,tags:context.referenceTags,context:{...context},color:labelColor,labelColor:markLabelColor,font:context.fonts.body,size:textSize/100,surface:normalizeHex(panelFill).slice(0,6)});
     return;
   }
-  if(comboArgs){placeChart(slide, context, objectName, ...comboArgs);addReferenceOverlays(slide,referenceLines,{key:objectName,tags:context.referenceTags,context:{...context},color:labelColor,labelColor:markLabelColor,font:context.fonts.body,size:textSize/100,surface:normalizeHex(panelFill).slice(0,6)});return;}
+  if(comboArgs){slide.addChart(...comboArgs);addReferenceOverlays(slide,referenceLines,{key:objectName,tags:context.referenceTags,context:{...context},color:labelColor,labelColor:markLabelColor,font:context.fonts.body,size:textSize/100,surface:normalizeHex(panelFill).slice(0,6)});return;}
   // LH-108 to LH-110: the period band under the chart frame, then the chart, then its reference lines, value list and stacked names over it.
   const marks = layer && (layer.references || layer.valueList || layer.doughnut || layer.stack?.names || layer.stack?.ends) ? {chart: objectName, font: context.fonts.body, size: textSize / 100, scale, rtl: context.direction === 'rtl', tags: context.chartMarkTags,
     paint: {text: markLabelColor, chartText: labelColor, grid: gridColor, surface: panelFill.slice(0, 7),
@@ -5088,9 +5048,9 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
       onSeries: index => normalizeHex(textColorForFill(`#${(highlight ? highlight.seriesFills : palette)[index % (highlight ? highlight.seriesFills : palette).length]}`, `#${markLabelColor}`, labelBackground)),
       hole: row => normalizeHex(chartSeriesLabelColor(panelFill, `#${(highlight?.pointFills(0) ?? palette)[row % (highlight?.pointFills(0) ?? palette).length]}`))}} : undefined;
   if (marks) addChartMarks(slide, layer, 'under', marks);
-  if (bands || targetSeries) placeChart(slide, context, objectName, bandTypes([{type: chartData.type, data: targetSeries ? [...chartData.series, targetSeries] : chartData.series, options: Object.fromEntries(Object.entries({barDir: chartData.barDir, barGrouping: chartData.barGrouping, lineDataSymbol: chartOptionsXml.lineDataSymbol}).filter(([, value]) => value !== undefined))}]), bandOptions(chartOptionsXml));
+  if (bands || targetSeries) slide.addChart(bandTypes([{type: chartData.type, data: targetSeries ? [...chartData.series, targetSeries] : chartData.series, options: Object.fromEntries(Object.entries({barDir: chartData.barDir, barGrouping: chartData.barGrouping, lineDataSymbol: chartOptionsXml.lineDataSymbol}).filter(([, value]) => value !== undefined))}]), bandOptions(chartOptionsXml));
   // 0.38: a bubble chart is generated as PptxGenJS's bubble type from the same scatter data, with each Y series' sizes.
-  else placeChart(slide, context, objectName, chartData.spec.bubble ? 'bubble' : chartData.type, chartData.levels ? chartData.series.map((entry) => ({...entry, labels: [...chartData.levels].reverse()})) : chartData.series, chartOptionsXml);
+  else slide.addChart(chartData.spec.bubble ? 'bubble' : chartData.type, chartData.levels ? chartData.series.map((entry) => ({...entry, labels: [...chartData.levels].reverse()})) : chartData.series, chartOptionsXml);
   if (marks) addChartMarks(slide, layer, 'over', marks);
   addReferenceOverlays(slide,referenceLines,{key:objectName,tags:context.referenceTags,context:{...context},color:labelColor,labelColor:markLabelColor,font:context.fonts.body,size:textSize/100,surface:normalizeHex(panelFill).slice(0,6)});
 }
@@ -5139,21 +5099,6 @@ function tableNumberLanguage(presentation, path) {
   const index = /^slides\.(\d+)(?:\.|$)/.exec(String(path ?? ''))?.[1];
   const language = languageInEffect(presentation, index === undefined ? undefined : Number(index));
   return language === undefined ? {} : {language};
-}
-
-// Every table goes through here: the fork places the frame, with a stand-in table when OPF's own writer covers this one, and that
-// writer's table takes its place when the package is normalized (attachOwnTables).
-function placeTable(slide, context, rows, options) {
-  const {plan, reason} = tableWriterPlan(rows, options);
-  context.tableWriter?.report?.({table: options.objectName, covered: plan !== undefined, ...(reason ? {reason} : {})});
-  if (!plan || context.tableWriter?.mode === 'vendor') {
-    slide.addTable(rows, options);
-    return;
-  }
-  const {objectName, x, y, w, h} = options;
-  slide.addTable(standInRows(rows), {objectName, x, y, w, h});
-  // The fork has numbered the links on their own objects.
-  context.ownTables.set(objectName, tableXml(plan, hyperlink => hyperlink._rId));
 }
 
 function addTablePayload(slide, authoredTable, region, context, options, path, presentation) {
@@ -5279,7 +5224,7 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
   // its square dot (sysDot) is one on, one off. A dashed border (four on, three off) is PowerPoint's dash exactly.
   if (layout.rows.some(row => row.cells.some(cell => Object.values(cell.style?.borders ?? {}).some(border => border?.dash === 'dot' && (border.width ?? 1) > 0))))
     options.onDiagnostic?.({code: 'export-lossy', feature: 'border-dot', path, message: 'A dotted table border exports as PowerPoint\'s square dot, one line width on and one off; the preview leaves two widths between dots, so the dots sit closer together in PowerPoint.'});
-  placeTable(slide, context, rows, {
+  slide.addTable(rows, {
     objectName,
     x: region.x,
     y: region.y,
@@ -7213,26 +7158,7 @@ function writeNativeFurnitureMasters(output, context) {
   }
 }
 
-async function normalizePptxZip(raw, context) {
-  let entries;
-  try {
-    // RR-17: the pptxgenjs-plus output changes opf-pptx does not take (src/vendor-compat.js).
-    entries = legacyVendorOutput(unzipSync(raw));
-  } catch (error) {
-    throw new OPFPptxError("packaging-failed", "Generated PPTX could not be read back as a ZIP.", {
-      cause: errorMessage(error)
-    });
-  }
-
-  const ownObjects = [context.ownTables, context.ownShapes, context.ownPictures];
-  if (ownObjects.some(waiting => waiting.size)) {
-    for (const path of Object.keys(entries)) if (/^ppt\/slides\/slide\d+\.xml$/.test(path)) {
-      const withTables = attachOwnTables(decodeText(entries[path]), context.ownTables), withShapes = attachOwnShapes(withTables, context.ownShapes);
-      entries[path] = encodeText(attachOwnPictures(withShapes, context.ownPictures));
-    }
-    if (ownObjects.some(waiting => waiting.size)) throw new OPFPptxError('packaging-failed', 'A generated table, shape or picture is missing from its slide.');
-  }
-
+async function normalizePptxZip(entries, context) {
   // RR-96: slide colors that are scheme colors become schemeClr first, so every fingerprint of a shape's properties (card frames, picture
   // manifests) records the final XML.
   for (const path of Object.keys(entries)) {

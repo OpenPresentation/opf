@@ -1,6 +1,5 @@
-// OPF's own writer for pictures (p:pic). It replaces the output of the vendored PptxGenJS fork: the fork still stores the image, gives
-// the picture its place in the slide, its id and the relationships of its image and link, from a stand-in picture, and
-// `attachOwnPictures` puts this writer's picture in its place before any other rewrite of the slide.
+// OPF's own writer for pictures (p:pic). It replaces the output of the vendored PptxGenJS fork. src/package-writer.js stores the
+// image, gives the picture its id and numbers its image and link.
 //
 // A picture is written whole by one writer. `pictureWriterPlan` names the reason a picture is not covered, and
 // test/picture-writer.mjs and scripts/compare-writers.mjs report every picture the fork still writes. The XML is byte-identical to the
@@ -38,16 +37,4 @@ export function pictureXml({objectName, altText, hyperlink, ...box}, id, image, 
   return `<p:pic>  <p:nvPicPr>${hyperlink ? `${properties}>${linkXml(hyperlink, link)}</p:cNvPr>` : `${properties}/>`}    <p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr></p:nvPr>  </p:nvPicPr>`
     + `<p:blipFill><a:blip r:embed="rId${image}"></a:blip>  <a:stretch><a:fillRect/></a:stretch></p:blipFill>`
     + `<p:spPr> <a:xfrm>  <a:off x="${x}" y="${y}"/>  <a:ext cx="${width}" cy="${height}"/> </a:xfrm> <a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`;
-}
-
-export const standInPictureName = number => `OPF stand-in picture ${number}`;
-
-/** Puts OPF's own pictures (`pictures`: from a stand-in's name to the function that writes the picture with an id and an image) in the place of their stand-ins, in one slide's XML; takes each out of `pictures`. */
-export function attachOwnPictures(xml, pictures) {
-  return xml.replace(/<p:pic>\s*<p:nvPicPr><p:cNvPr id="(\d+)" name="(OPF stand-in picture \d+)"[\s\S]*?<a:blip r:embed="rId(\d+)"[\s\S]*?<\/p:pic>/g, (standIn, id, name, image) => {
-    const write = pictures.get(name);
-    if (!write) return standIn;
-    pictures.delete(name);
-    return write(id, image);
-  });
 }

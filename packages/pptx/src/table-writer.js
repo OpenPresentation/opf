@@ -1,6 +1,5 @@
-// OPF's own writer for tables (a:tbl). It replaces the output of the vendored PptxGenJS fork: the fork still places the table's frame
-// and gives its links their relationships, from a stand-in table of one cell, and `attachOwnTables` puts this writer's table in it
-// before any other rewrite of the slide.
+// OPF's own writer for tables (a:tbl). It replaces the output of the vendored PptxGenJS fork. src/package-writer.js writes the table's
+// frame and numbers its links.
 //
 // A table is written whole by one writer. `tableWriterPlan` names the reason a table is not covered, and test/table-writer.mjs and
 // scripts/compare-writers.mjs report every table the fork still writes. The XML is byte-identical to the fork's (pptxgenjs-plus 4.3.4,
@@ -25,7 +24,7 @@ const CELL_OPTIONS = {
   fill: value => value?.type === 'none' ? hasOnly(value, 'type') : hasOnly(value, 'color', 'transparency') && isColor(value.color) && (value.transparency === undefined || isPercent(value.transparency)),
 };
 const TABLE_OPTIONS = {
-  // The fork writes the frame, so its name and box are not in the table.
+  // The name and box are in the table's frame (package-writer.js).
   objectName: isText, x: Number.isFinite, y: Number.isFinite, w: isSize, h: isSize, autoPage: value => value === false,
   rowH: value => Array.isArray(value) && value.every(inches), colW: value => Array.isArray(value) && value.every(inches),
   fontFace: isText, fontSize: isSize, color: isColor, valign: CELL_OPTIONS.valign,
@@ -83,12 +82,6 @@ export function tableWriterPlan(rows, options) {
   return grid ? {plan: {grid, options}} : {reason: 'cells that do not fill the grid'};
 }
 
-/** The links of a table in reading order, one entry per link object: the stand-in table carries them, so that the fork numbers them. */
-export function standInRows(rows) {
-  const links = new Set(rows.flat().flatMap(({text}) => Array.isArray(text) ? text.map(run => run.options?.hyperlink).filter(Boolean) : []));
-  return [[{text: links.size ? [...links].map(hyperlink => ({text: ' ', options: {hyperlink}})) : ' '}]];
-}
-
 function borderXml(name, {type, color, pt}) {
   const head = `<a:${name} w="${type === 'none' ? 0 : points(pt)}" cap="flat" cmpd="sng" algn="ctr">`;
   return type === 'none' ? `${head}<a:noFill/></a:${name}>` : `${head}${solidFillXml(color)}<a:prstDash val="solid"/><a:round/><a:headEnd type="none" w="med" len="med"/><a:tailEnd type="none" w="med" len="med"/></a:${name}>`;
@@ -112,14 +105,4 @@ export function tableXml({grid, options}, relationshipOf) {
     return `<a:tc${spans(own, own)}><a:txBody><a:bodyPr/><a:lstStyle/>${paragraphsXml(text, style, relationshipOf, end)}</a:txBody><a:tcPr${margins} anchor="${ANCHOR[style.valign]}">${borders}${fillXml}  </a:tcPr> </a:tc>`;
   };
   return `<a:tbl><a:tblPr/><a:tblGrid>${options.colW.map(width => `<a:gridCol w="${emu(width)}"/>`).join('')}</a:tblGrid>${grid.map((row, index) => `<a:tr h="${emu(options.rowH[index])}">${row.map(cellXml).join('')}</a:tr>`).join('')}      </a:tbl>`;
-}
-
-/** Puts OPF's own tables (`tables`, by object name) in the frames of their stand-ins, in one slide's XML; takes each out of `tables`. */
-export function attachOwnTables(xml, tables) {
-  return xml.replace(/<p:graphicFrame>[\s\S]*?<\/p:graphicFrame>/g, frame => {
-    const name = /<p:cNvPr\b[^>]*\bname="([^"]*)"/.exec(frame)?.[1], table = tables.get(name);
-    if (table === undefined) return frame;
-    tables.delete(name);
-    return frame.replace(/<a:tbl>[\s\S]*<\/a:tbl>/, () => table);
-  });
 }
