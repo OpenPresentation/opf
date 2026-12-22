@@ -3,8 +3,8 @@
 | Item | State | Exit test |
 | --- | --- | --- |
 | ST-01 Discovery | Proposed design written | Inventory all schema and gallery families, document ownership, permissions and offline contract |
-| ST-02 Pilot | Verified locally on the candidate | Browse 0.38.0 by topic or search, compare authentic captures, copy complete source, deep-link to a chart, edit either pane, inspect, validate and export |
-| ST-03 Archives | Generator and replay tests in place | Post-publish generator produces immutable, replayable tours. Report missing feature mappings, validate version and capture provenance, exercise rerun and repair paths |
+| ST-02 Pilot | Tagged 0.38.0 examples verified locally with the post-release Studio editor | Browse 0.38.0 by topic or search, compare authentic captures, copy complete source, deep-link to a chart, edit either pane, inspect, validate and export |
+| ST-03 Archives | Tagged replay and simulated future release verified locally. Site integration pending | Post-publish generator produces immutable, replayable tours. Report missing feature mappings, validate version and capture provenance, exercise rerun and repair paths |
 | ST-04 Account pilot | Checked on the local Convex backend with test identities. Hosted Clerk verification pending | Save a private chart, reopen a pinned version, publish, discover, fork and revoke. Prove separation with two users and anonymous reads |
 | ST-05 Reuse | Local pins, browser ZIP restore and offline composition. Deck Studio and MCP bindings. Hosted checks pending | Typed API and MCP reads, portable snapshots and lock files. Verify pinning, missing items, conflicts and offline use |
 | ST-06 Visual families | 47 shared adapters including Catalog and Export | Keep the standalone layout editor available. Add the remaining families with real samples and shared contract tests |
@@ -12,6 +12,10 @@
 | ST-08 Rollout | Local report, hide and restore drill passed. Hosted rollout pending | Verified previews, historical replay, cross-site navigation, moderation and rollback drills before production |
 
 ## Progress
+
+2026-12-21 — The .org site bump now recovers author-selected slides and change types from the release parent. A simulated patch linked an unchanged chart and flagged a missing demonstration for site review. Tag `2c7d61f93` matched all 128 fragments and yielded 1,313 previews in 23 topics. Of 64 notes with demonstrations, 33 were additions. Thirty additions had fresh renders, and the plugin, feedback tool and plugin synchronization kept their original walkthroughs. Replay verified 1,488 files. Private review paired 260 PowerPoint screenshots with the tagged slides. The remaining 64 notes, 18 excluded examples, Keynote captures, publication approvals and deployed verification remain open.
+
+2026-12-21 — Deck Studio and the account MCP can compare private revisions while keeping public pins fixed. Applying the proposal reuses the exact reviewed revisions and original input. Local tests covered stale drafts, offline isolation, an intervening save and avoiding duplicate appended slides. Hosted verification is pending.
 
 2026-12-21 — The .com Studios can reopen an original download with its lock after the site has loaded. A local check compares the document and media against the lock. Review precedes any edit, and opening a copy disconnects it from the saved ID. Deck Studio can compose from up to eight downloaded examples without making account requests. A missing revision or conflicting digest stops the operation. Uncached fonts, external media and a fresh site load can still need a connection.
 
