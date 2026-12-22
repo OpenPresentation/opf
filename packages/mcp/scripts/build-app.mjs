@@ -66,6 +66,20 @@ const zodEnglishOnly = {
 	},
 };
 
+// The font subsetter works only with HarfBuzz's WASM, which the view never loads (the sandbox forbids it, see above), so its code
+// is left out: in its place are two functions that throw. The build stops when the module was not met, and
+// test/app-font-subset.test.mjs fails if the view's own code ever passes subsetWasm.
+let fontSubsetters = 0;
+const noFontSubsetter = {
+	name: "no-font-subsetter",
+	setup(context) {
+		context.onLoad({ filter: /[\\/]render[\\/]dist[\\/]font-subset\.js$/ }, () => {
+			fontSubsetters += 1;
+			return { contents: 'const refuse = () => { throw new Error("The deck view has no font subsetter."); };\nexport { refuse as createSubsetter, refuse as fontSubsets };\n', loader: "js" };
+		});
+	},
+};
+
 // The gallery's records and the renderer's font manifest packed instead of JSON text (app-data.mjs, app-packed.mjs): the same
 // values, fewer frame bytes.
 const dataModules = {};
@@ -74,7 +88,7 @@ const packedSections = {};
 
 const profile = process.env.OPF_MCP_APP_PROFILE;
 const bundle = await build({
-	plugins: [zodEnglishOnly, compactDataPlugin(dataModules), packedDataPlugin(packedSections)],
+	plugins: [zodEnglishOnly, noFontSubsetter, compactDataPlugin(dataModules), packedDataPlugin(packedSections)],
 	metafile: true,
 	// A path, not URL.pathname, which on Windows is "/C:/..." and does not resolve.
 	entryPoints: [fileURLToPath(new URL("app/main.ts", here))],
@@ -96,6 +110,7 @@ const bundle = await build({
 });
 for (const [name, count] of Object.entries(packedSections)) if (count !== 1) throw new Error(`build-app: core's ${name} tables were packed ${count} times, not once; review app-packed.mjs.`);
 for (const [name, count] of Object.entries(dataModules)) if (count !== 1) throw new Error(`build-app: the ${name} module was rewritten ${count} times, not once; review app-data.mjs.`);
+if (fontSubsetters !== 1) throw new Error(`build-app: the renderer's font subsetter (font-subset.js) was replaced ${fontSubsetters} times, not once; review the rule.`);
 if (zodLocaleIndexes === 0) throw new Error("build-app: zod's locale index (zod/v4/locales/index.js) was not in the bundle, so the English-only rule no longer applies. Review the rule.");
 const otherLocales = Object.keys(bundle.metafile.inputs).filter((input) => /[\\/]zod[\\/]v4[\\/]locales[\\/](?!en\.js$|index\.js$)[^\\/]+$/.test(input));
 if (otherLocales.length) throw new Error(`build-app: zod locale modules other than English are in the bundle: ${otherLocales.join(", ")}.`);

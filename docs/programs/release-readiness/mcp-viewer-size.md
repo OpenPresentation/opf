@@ -163,6 +163,10 @@ fontkit 3.1.1 took `main` at bafb34098 to 9,492,477 frame bytes (993,283 of head
 
 The viewer never reads those formats: every font file it can ask opf-mcp for is TrueType, which `test/app-data.test.mjs` checks. The build stops if fontkit's browser entry changes. Other users of the renderer keep every format. The Brotli form of Roboto Regular, listed above as not taken, would need the decoder back.
 
+## 2026-12-22: the font subsetter left out
+
+Cutting color fonts added code to the renderer's subsetter and took the frame to 9,492,123 bytes, 993,637 of headroom, under the floor. The subsetter runs only with HarfBuzz's WASM, which the viewer never loads because its sandbox forbids it. The viewer build now leaves `font-subset.js` (and the `color-subset.js` it imports) out and puts two functions that throw in its place: 9,481,636 frame bytes, 1,004,124 of headroom. `test/app-font-subset.test.mjs` fails if the viewer's own code starts to pass `subsetWasm`. With fontkit's web-font readers left out as well, the frame is 9,389,503 bytes, with 1,096,257 of headroom.
+
 ## 2026-12-22: the startup font packed
 
-#1832 was measured on a `main` without the cut above, which it took 482 bytes under the floor. Roboto Regular, listed above as measured and not taken, is now in the page as raw DEFLATE in base64 and inflated by `app/unpack.js` when the viewer starts; the build stops unless it unpacks to the same file. Frame -85,926 (9,486,242 to 9,400,316). With the cut above the viewer is 9,307,243 bytes, 1,178,517 of headroom. The floor stays at 1,000,000.
+#1832 was measured on a `main` without the two cuts of 2026-12-22 above, which it took 482 bytes under the floor. Roboto Regular, listed above as measured and not taken, is now in the page as raw DEFLATE in base64 and inflated by `app/unpack.js` when the viewer starts; the build stops unless it unpacks to the same file. Frame -85,926 (9,486,242 to 9,400,316). With those cuts the viewer is 9,304,249 bytes, 1,181,511 of headroom. The floor stays at 1,000,000.
