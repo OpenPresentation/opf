@@ -1,7 +1,7 @@
 // FR-25 (0.38): table.rowHeight and table.columnWidth in the shared table layout.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { layoutTable } from '../dist/composition.js';
+import { composeSlide, layoutTable } from '../dist/composition.js';
 import { validate } from '../dist/index.js';
 
 const box = { x: 100, y: 50, width: 1000, height: 600 };
@@ -44,6 +44,25 @@ test('rowHeight replaces the default row but never cuts text off', () => {
   const tight = layoutTable({ rowHeight: 10, rows: [['a', 'b']] }, box);
   assert.ok(tight.rows[0].box.height > 10 && tight.rows[0].box.height < 54, 'a row is at least as tall as its text and padding');
   assert.equal(tight.overflow, false);
+});
+
+test('a row height does not change the text size of a lone table', () => {
+  const table = { columns: ['Plan', 'Seats', 'Price'], rows: [['Starter', 5, '$19'], ['Team', 25, '$99'], ['Enterprise', 500, '$1,500']] };
+  const drawn = (extra) => {
+    const item = composeSlide({ title: 'Plans', table: { ...table, ...extra } }).items.find((entry) => entry.field === 'table');
+    const layout = layoutTable(item.value, item.box, { growth: item.tableGrowth, rowHeight: item.tableRowHeight });
+    return { size: layout.rows[0].cells[0].fit.fontSize, heights: layout.rows.map((row) => row.box.height) };
+  };
+  const plain = drawn({});
+  for (const extra of [{ rowHeight: 80 }, { rowHeight: 100 }, { rowHeight: 80, columnWidth: [null, 160, 160] }]) {
+    const sized = drawn(extra);
+    assert.equal(sized.size, plain.size, JSON.stringify(extra));
+    for (const height of sized.heights) near(height, extra.rowHeight, 'row height');
+  }
+  // Text never grows past a short row: the authored height holds.
+  const short = drawn({ rowHeight: 44 });
+  assert.ok(short.size < plain.size, 'smaller text in a short row');
+  for (const height of short.heights) near(height, 44, 'short row height');
 });
 
 test('the sizes scale with the canvas', () => {

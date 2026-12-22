@@ -274,7 +274,7 @@ Since 0.38 a table can set its own sizes, in reference pixels (the unit of a cel
 - `columnWidth` is one number for every column, or a list with one entry per column, where `null` (or a missing entry at the end) leaves a column to be sized from its content. The automatic columns share the width the fixed ones leave.
 - When every column has a width, the table is as wide as their total and sits at the start edge of its region (the right edge in a right-to-left deck); a total wider than the region is scaled down. Otherwise the table fills its region as before.
 - Together they draw a grid of equal cells, such as a 10 by 10 grid of filled cells that shows 37 of 100. Give each cell a `style.fill`, and `style.borders` in the background color for the gaps.
-- A lone table grows its type only while it fills little of the slide, so a table with tall rows keeps its normal type size.
+- A lone table grows its type as the same table without `rowHeight` does. Type never grows so far that a row becomes taller than the set height.
 
 Core's `layoutTable` applies both, so the preview and the PPTX export draw the same sizes. In PowerPoint they are the table's own columns and rows (`a:gridCol w`, `a:tr h`), and the two keys come back on import.
 

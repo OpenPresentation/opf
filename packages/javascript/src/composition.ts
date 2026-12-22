@@ -11508,12 +11508,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // `naturalHeight`, are its need; the widths it asks for), or, `atFloor`, in a box too short for it, which steps its type to the floor
   // and keeps every row at its floor (its line height plus its insets). Undefined for a table layoutTable rejects; the caller keeps its estimate.
   const tableMeasures = new WeakMap<Pending, Map<string, TableLayout | undefined>>();
-  const measureTable = (node: Pending, width: number, settings: Composition, atFloor = false): TableLayout | undefined => {
-    const cache = tableMeasures.get(node) ?? new Map<string, TableLayout | undefined>(), key = `${round(width)}:${settings.minFontSizePx ?? 16}:${atFloor}:${growthOf.get(node) ?? 1}:${rowHeightOf.get(node) ?? 0}`;
+  // FR-25: `automatic` measures it without its authored row height (table.rowHeight), as the same table that sets none.
+  const measureTable = (node: Pending, width: number, settings: Composition, atFloor = false, automatic = false): TableLayout | undefined => {
+    const cache = tableMeasures.get(node) ?? new Map<string, TableLayout | undefined>(), key = `${round(width)}:${settings.minFontSizePx ?? 16}:${atFloor}:${growthOf.get(node) ?? 1}:${rowHeightOf.get(node) ?? 0}:${automatic}`;
     tableMeasures.set(node, cache);
     if (!cache.has(key)) {
       let measured: TableLayout | undefined;
-      try { measured = width > 0 ? layoutTable(node.value, { x: 0, y: 0, width, height: atFloor ? scale : 1e6 }, { scale, minFontSizePx: settings.minFontSizePx, fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, path: node.path, presentation: options.presentation, ...numberLanguage(options), ...grownOptions(node), ...(rowHeightOf.has(node) ? { rowHeight: rowHeightOf.get(node)! } : {}) }) : undefined; }
+      try { measured = width > 0 ? layoutTable(automatic ? { ...record(node.value), rowHeight: undefined } : node.value, { x: 0, y: 0, width, height: atFloor ? scale : 1e6 }, { scale, minFontSizePx: settings.minFontSizePx, fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, path: node.path, presentation: options.presentation, ...numberLanguage(options), ...grownOptions(node), ...(rowHeightOf.has(node) ? { rowHeight: rowHeightOf.get(node)! } : {}) }) : undefined; }
       catch { measured = undefined; }
       cache.set(key, measured);
     }
@@ -11663,6 +11664,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       try { return need(); } finally { if (badged) badgeLists.add(node.path); if (numerals) numeralLists.set(node.path, numerals); chiplessLists.delete(node.path); }
     };
     let best = plainNeed();
+    // FR-25: a table that sets its row height grows its type as the same table with automatic rows does: tall rows are room for the text,
+    // not text that already fills the body. A step that would make a row taller than it is at the role size is refused, so the authored
+    // height holds.
+    const ownRows = node.field === 'table' && typeof record(node.value).rowHeight === 'number';
+    const automaticNeed = () => (measureTable(node, inner.width, settings, false, true)?.height ?? Infinity) + slack;
+    const ownHeights = ownRows ? measureTable(node, inner.width, settings)?.rows.map(row => row.box.height) : undefined;
+    if (ownRows && best > inner.height) return undefined;
     // LH-101: a lone code panel grows its code in type-scale steps as the other blocks do (up to LONE_DISPLAY_SIZES.code) and hugs it in
     // the middle of the body. Only code that then fills at least LONE_TARGET of the body takes the whole cell, its lines in the middle of
     // the panel (layoutCode's `fill`): a five-line snippet on a full-body panel left most of a dark panel empty (wave 4 golden review).
@@ -11716,7 +11724,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // LH-114: with a pull line the block and the pull line are one stack at the top of the body (pullStack).
       return { ...cell, y: pullItem ? cell.y : cell.y + (cell.height - height) / 2, height };
     };
-    if (best >= (panel ? LONE_TARGET : LONE_FILL) * inner.height) {
+    if ((ownRows ? automaticNeed() : best) >= (panel ? LONE_TARGET : LONE_FILL) * inner.height) {
       if (fillsPanel()) { growPanel(); return wholePanel(); }
       if (ruled) return spreadCell();
       // DD-23: a lone table that fits its cell at its role size sits in its middle, as a grown one does, its rows stretched when it covers
@@ -11823,7 +11831,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         if (node.field === 'table') {
           // A table keeps its words whole and every cell at the grown size.
           const table = measureTable(node, inner.width, settings), size = gridFontSize(grownRoleSize(TABLE_NOMINAL_SIZE, growth, LONE_DISPLAY_SIZES.table) * scale, floor);
-          fits = !!table && !table.overflow && !table.splitsWords && table.rows.every(row => row.cells.every(cell => cell.fit.fontSize >= size - 1e-9 || Array.isArray(cell.value)));
+          fits = !!table && !table.overflow && !table.splitsWords && table.rows.every(row => row.cells.every(cell => cell.fit.fontSize >= size - 1e-9 || Array.isArray(cell.value)))
+            && (!ownHeights || height <= inner.height && table.rows.every((row, index) => row.box.height <= (ownHeights[index] ?? 0) + 1e-6));
         } else {
           const layout = node.field === 'quote' ? measureQuote(node, inner, settings) : node.field === 'code' ? measureCode(node, inner, settings) : measureMetric(node, inner, settings);
           fits = !layout.overflow && (layout.parts as readonly { fit?: { fontSize: number }; requestedFontSize: number; visible?: boolean }[]).every(part => part.visible === false || (part.fit !== undefined && part.fit.fontSize >= part.requestedFontSize - 1e-9));
@@ -11836,7 +11845,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
           if (quoteBody?.fit && quoteBody.fit.fontSize > LONE_DISPLAY_SIZES.quote * scale + FONT_GRID_EPSILON && quoteLines !== undefined && fitLines(quoteBody.fit) > quoteLines && stubLine(quoteBody.fit)) fits = false;
           if (fits && quoteBody?.fit) quoteLines = fitLines(quoteBody.fit);
         }
-        if (height > target * inner.height || !fits) break;
+        if ((ownRows ? automaticNeed() : height) > target * inner.height || !fits) break;
         chosen = growth; best = height;
       }
       if (chosen === undefined) growthOf.delete(node); else { growthOf.set(node, chosen); loneGrowth = true; }
