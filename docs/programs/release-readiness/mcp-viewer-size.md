@@ -162,3 +162,7 @@ Load time: the viewer page of `main` and of the three steps together in Chromium
 fontkit 3.1.1 took `main` at bafb34098 to 9,492,477 frame bytes (993,283 of headroom), 6,717 under the floor of 1,000,000. The viewer build now leaves out fontkit's WOFF and WOFF2 readers and with them its Brotli decoder (`dropWebFontFormats` in `packages/mcp/scripts/app-data.mjs`): frame -100,820, to 9,391,657 (1,094,103 of headroom). Leaving out WOFF2 alone saves 5,613, because the WOFF reader imports the same compression module.
 
 The viewer never reads those formats: every font file it can ask opf-mcp for is TrueType, which `test/app-data.test.mjs` checks. The build stops if fontkit's browser entry changes. Other users of the renderer keep every format. The Brotli form of Roboto Regular, listed above as not taken, would need the decoder back.
+
+## 2026-12-22: the font subsetter left out
+
+Cutting color fonts added code to the renderer's subsetter and took the frame to 9,492,123 bytes, 993,637 of headroom, under the floor. The subsetter runs only with HarfBuzz's WASM, which the viewer never loads because its sandbox forbids it. The viewer build now leaves `font-subset.js` (and the `color-subset.js` it imports) out and puts two functions that throw in its place: 9,481,636 frame bytes, 1,004,124 of headroom. `test/app-font-subset.test.mjs` fails if the viewer's own code starts to pass `subsetWasm`. With fontkit's web-font readers left out as well, the frame is 9,389,503 bytes, with 1,096,257 of headroom.
