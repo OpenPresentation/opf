@@ -7,7 +7,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { JOB_SHAPE, LEG_PLAN, TARGET_GRAPH, scope } from './ci-scope.mjs';
+import { GATE_JOBS, JOB_SHAPE, LEG_PLAN, TARGET_GRAPH, scope } from './ci-scope.mjs';
 import { shardTests, suiteWeights } from './quarantine.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -65,7 +65,7 @@ test('every job has a timeout-minutes (a hung job must not hold a runner for six
 });
 
 // A change that runs everything (a tooling path): every key the scope can ever name.
-const everything = scope({ files: ['scripts/anything.mjs'], graph: TARGET_GRAPH });
+const everything = scope({ files: ['scripts/run-tests.mjs'], graph: TARGET_GRAPH });
 
 test('ci.yml: pull_request, push to main and workflow_dispatch only: no merge queue, no labeled type, a run per pull request', () => {
   const triggers = triggersOf(ci);
@@ -74,7 +74,7 @@ test('ci.yml: pull_request, push to main and workflow_dispatch only: no merge qu
   assert.match(triggers, /^ {2}workflow_dispatch:/mu);
   assert.doesNotMatch(triggers, /merge_group/u, 'there is no merge queue (D15)');
   assert.doesNotMatch(triggers, /labeled|types:/u, 'an unrelated label must not re-run, and so possibly replace, a required check');
-  assert.match(ci, /group: ci-\$\{\{ github\.event\.pull_request\.number \|\| github\.sha \}\}/u);
+  assert.match(ci, /group: ci-\$\{\{ github\.event\.pull_request\.number \|\| \(github\.event_name == 'push' && 'main'\) \|\| github\.sha \}\}/u, 'merges to main queue behind one run, and only the newest waits');
   assert.match(ci, /cancel-in-progress: \$\{\{ github\.event_name == 'pull_request' \}\}/u);
   assert.match(ci, /^permissions:\n {2}contents: read$/mu);
 });
@@ -126,8 +126,9 @@ test('every job and leg kind the scope can emit has a step that runs it, and eve
   const unguarded = steps.filter((step) => !/\bif: /u.test(step)).map((step) => step.split('\n')[0]);
   assert.deepEqual(unguarded, ['name: Checkout', 'uses: ./.github/actions/setup-workspace'], 'only the checkout and the setup are common to every leg');
   for (const key of Object.keys(everything.jobs)) {
-    assert.ok(check.includes(`matrix.job == '${key}'`), `the matrix job has steps for ${key}`);
-    assert.ok(everything.legs.some((leg) => leg.job === key) || key === 'audit', `a forced run has legs of ${key}`);
+    const guard = GATE_JOBS.includes(key) ? `if: \${{ !cancelled() && steps.build.outcome == 'success' && contains(matrix.jobs, '${key}') }}` : `matrix.job == '${key}'`;
+    assert.ok(check.includes(guard), `the matrix job has steps for ${key}`);
+    assert.ok(everything.legs.some((leg) => leg.jobs.includes(key)) || key === 'audit', `a forced run has legs of ${key}`);
   }
   assert.deepEqual(Object.keys(JOB_SHAPE).filter((key) => !check.includes(`matrix.job == '${key}'`)), [], 'every job of the plan has steps');
   // Each kind a plan names is handled by a step of its job (a step that names no kind runs for every leg of the job).
@@ -137,7 +138,7 @@ test('every job and leg kind the scope can emit has a step that runs it, and eve
       assert.ok(steps.some((step) => handles(step, id, kind)), `${id} has a step for its ${kind} leg`);
     }
   }
-  assert.match(check, /name: Audit the dependencies\n\s+if: \$\{\{ matrix\.job == 'audit' \}\}\n\s+run: pnpm audit/u);
+  assert.match(check, /name: Audit the dependencies\n\s+if: \$\{\{ !cancelled\(\) && steps\.build\.outcome == 'success' && contains\(matrix\.jobs, 'audit'\) \}\}\n\s+run: pnpm audit/u);
 });
 
 test('the legs of the browser jobs run in the Playwright image and the others do not', () => {
@@ -168,7 +169,7 @@ test('full-ci.yml: the label full-ci runs the slow set in a workflow of its own,
   assert.match(call.text, /issues: write/u, 'the called nightly report job asks for it, so the caller grants it');
   assert.match(fullCi, /^permissions:\n {2}contents: read$/mu);
   assert.match(nightly, /^ {2}workflow_call:/mu);
-  assert.match(read('scripts/ci-scope.mjs'), /label full-ci/u, 'the label still makes ci.yml run everything at full');
+  assert.doesNotMatch(ci, /--labels|issues\/\$NUMBER\/labels/u, 'the label does not widen ci.yml');
 });
 
 test('every third-party action is pinned to a commit and every composite run step names its shell', () => {
@@ -326,10 +327,10 @@ test('a pnpm filter that matches no package must fail: pnpm exits 0 on an empty 
   }
 });
 
-test('lint has a docs leg without a build, and audit is a leg that exists only when the scope selects it', () => {
+test('lint has a docs leg without a build, and audit runs only when the scope selects it', () => {
   const check = job(ci, 'check').text;
   assert.match(check, /matrix\.job == 'lint' && matrix\.kind == 'docs'[^\n]*\n\s+run: node scripts\/check-changed\.mjs --base "origin\/\$\{\{ github\.base_ref \}\}"/u);
-  assert.match(check, /name: Build every package\n\s+if: \$\{\{ \(matrix\.job == 'lint' && matrix\.kind != 'docs'\) \|\| matrix\.job == 'pack-shape' \}\}/u, 'the docs leg does not build');
+  assert.match(check, /name: Build every package\n\s+id: build\n\s+if: \$\{\{ \(matrix\.job == 'lint' && matrix\.kind != 'docs'\) \|\| matrix\.job == 'gates' \}\}/u, 'the docs leg does not build');
   assert.match(check, /pnpm audit/u);
   assert.match(job(nightly, 'audit').text, /pnpm audit/u, 'and the nightly audits every night');
   assert.match(nightly, /name: editor playground on macOS \(\$\{\{ matrix\.shard \}\}\/2\)/u, 'macOS legs: 1 + 1 + 2 + 1 = 5, the account limit');

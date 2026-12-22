@@ -3,23 +3,27 @@
 // (docs/programs/monorepo/README.md, section 4, "verify contents", step 1: `scope`).
 //
 // Input: a base and a head (git), or a list of changed paths. Output: JSON, a text summary or GitHub step outputs.
-//   node scripts/ci-scope.mjs --base HEAD^1 --head HEAD --event pull_request --labels full-ci
+//   node scripts/ci-scope.mjs --base HEAD^1 --head HEAD --event pull_request
 //   node scripts/ci-scope.mjs --files packages/render/src/charts.js spec/README.md --format text
 //   node scripts/ci-scope.mjs --base origin/main --github-output --summary     # inside GitHub Actions
 //
 // How it decides (fails closed: a path or case it cannot classify runs everything):
 //   1. Every changed path is classified (classifyPath): a package directory, a core input (spec/, examples/, skills/,
-//      the docs core embeds), program or evidence documentation (no package), or tooling (scripts/, workflows, the
-//      lockfile, root configuration: everything runs). Anything else is unclassified and runs everything.
+//      the docs core embeds), a file only some suites read (SUITE_RULES: the prose core embeds, the native qualification corpus),
+//      a file only the root checks read (ROOT_ONLY: the plugin, the output comparison, other workflows), program or evidence
+//      documentation (no package), or tooling (scripts/, ci.yml, the lockfile, root configuration: everything runs). Anything else
+//      is unclassified and runs everything.
 //   2. The directly changed packages run the `full` tier. Their transitive dependents, through the workspace graph, run the
-//      `contract` tier (RR-53). A forced run (tooling, an unclassified path, the label `full-ci`, any event other than a
-//      pull request) runs every package at `full`.
+//      `contract` tier (RR-53). A forced run (tooling, an unclassified path, any event other than a pull request) runs
+//      every package at `full`. The label `full-ci` does not force one: it only starts the slow set (full-ci.yml).
 //   3. Legs: ci.yml has ONE job, `check`, whose matrix is `legs` (`fromJSON(needs.scope.outputs.legs)`): one entry per leg of
 //      every selected job, so a job the scope did not select has no entry and GitHub shows no "skipped" check for it. LEG_PLAN says
 //      how many shards each package's tests get per tier and which browser suites run (`full` only; the editor's playground only
 //      when the editor itself changed, not in a forced run: DIRECT_ONLY_KINDS, opf#1319); JOB_SHAPE says how each job
 //      runs (container, checkout depth, timeout, what to build first), and each leg carries both. `lint` always has legs, so the
 //      matrix is never empty (an empty matrix would make the whole job a skipped check).
+//      The short jobs (GATE_JOBS, each under a minute of work) share ONE leg, `gates`: a leg each spent more time on setup than on
+//      the check. Its `jobs` lists the ones the scope selected, and every step in ci.yml is guarded by `contains(matrix.jobs, ...)`.
 //   4. Extra jobs: `goldens` when a golden input changed, `gallery-gates` (check:previews and check:stability, which run
 //      in packages/integration) when gallery, core or render changed (the one edge the manifests cannot express: gallery
 //      has no workspace dependency on an engine), `pack-shape` when any package changed, `audit` when the lockfile, the
@@ -71,14 +75,11 @@ export const LEG_PLAN = Object.freeze({
   // change (class `docs`, nothing forced) the one `docs` leg runs the checks mapped to the changed paths (scripts/check-changed.mjs:
   // Biome, check:text and the rest of scripts/checks.json "changed" rules); a push to main runs the full lint.
   lint: { full: [["static", 1], ["checks", 2]], docs: [["docs", 1]] },
-  gallery: { full: [["tests", 1]], contract: [["tests", 1]] },
   core: { full: [["tests", 1]], contract: [["tests", 1]] },
   cli: { full: [["tests", 1]], contract: [["tests", 1]] },
   // The deck view (show_deck's MCP App) runs in Chromium under the sandbox an MCP Apps host applies: one browser leg, full tier only.
   mcp: { full: [["tests", 1], ["browser", 1]], contract: [["tests", 1]] },
   integration: { full: [["tests", 1]], contract: [["tests", 1]] },
-  // DD-10: the photographs and their manifest; nothing depends on the package yet, so it runs only when it changed.
-  photos: { full: [["tests", 1]], contract: [["tests", 1]] },
   render: { full: [["tests", 5], ["browser", 1]], contract: [["tests", 4]] },
   pptx: { full: [["tests", 8], ["browser", 1]], contract: [["tests", 7]] },
   editor: { full: [["tests", 2], ["playground", 4], ["browser", 4]], contract: [["tests", 2]] },
@@ -86,14 +87,20 @@ export const LEG_PLAN = Object.freeze({
 
 /**
  * opf#1319: leg kinds that run only when the package itself changed, not when a run is forced (a tooling path, an unclassified
- * path, the label full-ci, a push to main) without a change to it. The editor's playground suite (4 legs, about 22 runner minutes)
+ * path, a push to main) without a change to it. The editor's playground suite (4 legs, about 22 runner minutes)
  * exercises the editor's own playground, so a pull request that changes packages/editor runs it; a run forced from elsewhere leaves it
  * to nightly.yml (editor-linux on Linux, editor-macos and editor-windows), which the release gate and the label full-ci also run.
  */
 export const DIRECT_ONLY_KINDS = Object.freeze({ editor: ["playground"] });
 
 /** The jobs that are not packages and have one `tests` leg (they have no tiers: a skipped one has no leg at all). */
-export const SINGLE_JOBS = ["audit", "goldens", "gallery-gates", "pack-shape", "defaults-metrics"];
+export const SINGLE_JOBS = ["goldens"];
+
+/**
+ * The short jobs that share the one leg `gates` (measured 2026-12-22: 1 to 50 s of work each, after 25 to 60 s of setup in a leg of
+ * its own). The leg builds every package once and runs the steps of the jobs the scope selected; a failed step does not hide the next.
+ */
+export const GATE_JOBS = ["audit", "gallery", "photos", "gallery-gates", "pack-shape", "defaults-metrics"];
 
 /**
  * How each job runs, besides what it runs (LEG_PLAN): `browser` jobs run in the pinned Playwright image (the image string
@@ -103,9 +110,8 @@ export const SINGLE_JOBS = ["audit", "goldens", "gallery-gates", "pack-shape", "
  */
 export const JOB_SHAPE = Object.freeze({
   lint: { history: true, timeout: 20, reuse: true, artifacts: "artifacts/checks/*.log" },
-  audit: { timeout: 10 },
-  // The gallery has no workspace dependency, its engine-dependent tests resolve core and the renderer from the root devDependencies.
-  gallery: { history: true, timeout: 20, buildDeps: "@openpresentation/opf-render" },
+  // GATE_JOBS: ci.yml builds every package once, then runs the selected jobs' steps (the stability gate reads the release tags).
+  gates: { history: true, timeout: 25, reuse: true },
   // Core's tests load the renderer and PPTX (its optional peers) from their built dist.
   core: { history: true, timeout: 20, buildDeps: "@openpresentation/opf", buildAlso: "@openpresentation/opf-render @openpresentation/opf-pptx", reuse: true },
   cli: { history: true, timeout: 20, buildDeps: "@openpresentation/cli", reuse: true },
@@ -115,26 +121,22 @@ export const JOB_SHAPE = Object.freeze({
   pptx: { browser: true, timeout: 30, buildDeps: "@openpresentation/opf-pptx", artifacts: "packages/pptx/artifacts/**" },
   editor: { browser: true, timeout: 30, buildDeps: "@openpresentation/opf-editor", artifacts: "packages/editor/artifacts/**" },
   integration: { history: true, timeout: 25, buildDeps: "@openpresentation/integration", reuse: true },
-  photos: { timeout: 10 },
   goldens: { browser: true, timeout: 20, buildDeps: "@openpresentation/opf-render", artifacts: "packages/render/artifacts/golden/**" },
-  "gallery-gates": { history: true, timeout: 20, buildDeps: "@openpresentation/opf-render" },
-  "pack-shape": { timeout: 20, reuse: true },
-  // DD-15: draws the gated decks with the workspace engine (core's conversion engine and the renderer) and the starter with the built CLI.
-  "defaults-metrics": { timeout: 15, buildAlso: "@openpresentation/cli @openpresentation/opf-render" },
 });
 
 /** The order of the legs in the matrix (and of the checks in a pull request). */
-export const JOB_ORDER = ["lint", "audit", "gallery", "core", "cli", "mcp", "render", "pptx", "editor", "integration", "photos", "goldens", "gallery-gates", "pack-shape", "defaults-metrics"];
+export const JOB_ORDER = ["lint", "gates", "core", "cli", "mcp", "render", "pptx", "editor", "integration", "goldens"];
 
 /**
  * The legs of one job at one tier, with everything the single matrix job needs:
- * [{ id, job, name, kind, index, count, tier, browser, fetchDepth, filter, timeout, buildDeps, buildAlso, reuse, artifacts }].
+ * [{ id, job, jobs, name, kind, index, count, tier, browser, fetchDepth, filter, timeout, buildDeps, buildAlso, reuse, artifacts }].
  * `id` is unique in a run (the artifact and the build-reuse token use it), `name` is the check name: `render (tests 1/4)`, `lint
- * (static)`, and just the job name (`core`) when the job has one leg. [] for a skipped job.
+ * (static)`, and just the job name (`core`) when the job has one leg. [] for a skipped job. `jobs` is what the leg answers for in
+ * `verify`: its own job, or the selected GATE_JOBS for the leg `gates`.
  */
-export function legsFor(job, tier) {
+export function legsFor(job, tier, jobs = [job]) {
   if (tier === "skip") return [];
-  const plan = SINGLE_JOBS.includes(job) ? [["tests", 1]] : LEG_PLAN[job][tier];
+  const plan = SINGLE_JOBS.includes(job) || job === "gates" ? [["tests", 1]] : LEG_PLAN[job][tier];
   const shape = JOB_SHAPE[job];
   const total = plan.reduce((sum, [, count]) => sum + count, 0);
   return plan.flatMap(([kind, count]) =>
@@ -143,6 +145,7 @@ export function legsFor(job, tier) {
       return {
         id: `${job}-${leg.replace("/", "-").replace(" ", "-")}`,
         job,
+        jobs,
         name: total > 1 || job === "lint" ? `${job} (${leg})` : job,
         kind,
         index: position + 1,
@@ -279,21 +282,49 @@ const TOOLING_FILES = new Set([
   ".npmrc",
   ".gitignore",
 ]);
+/**
+ * Root files that only the root checks read (`lint` runs every one of them): no package source, package test or other leg of ci.yml
+ * does. scripts/ci-scope.test.mjs proves it for this list, so add a path only when that test accepts it. The other workflows are here
+ * because `verify` runs none of them; ci.yml and the setup action stay tooling.
+ */
+export const ROOT_ONLY_PREFIXES = ["plugins/", ".claude-plugin/", "conformance/", "scripts/output-compare/", ".github/workflows/", ".github/ISSUE_TEMPLATE/"];
+export const ROOT_ONLY_FILES = new Set([".gitignore", ".github/dependabot.yml", ".github/CODEOWNERS", ".github/PULL_REQUEST_TEMPLATE.md"]);
+/**
+ * The files directly in scripts/ that package code or a leg of ci.yml other than `lint` runs, imports or reads: a change to one runs
+ * everything. Every other file directly in scripts/ is a tool or a root check, which the full `lint` covers. The test in
+ * scripts/ci-scope.test.mjs finds the readers in the sources and fails when one is missing here (`lint` runs that test on every code
+ * change). A directory under scripts/ runs everything unless a rule above or below names it.
+ */
+export const SHARED_SCRIPTS = new Set(["archive-tar.mjs", "assets.lock", "changelog-fragments.mjs", "check-font-hotlinks.mjs", "check-one-core.mjs", "check-picture-licenses.mjs", "check-picture-licenses.test.mjs", "ci-report-issue.mjs", "ci-scope.mjs", "ci-test-shards.mjs", "ci-test-weights.json", "ci-test-weights.mjs", "ci-verify.mjs", "defaults-metrics.mjs", "defaults-metrics.test.mjs", "defaults-targets.json", "font-hotlink-allowlist.json", "gallery-editor-imports.mjs", "gallery-stability-fixtures.mjs", "gallery-stability.mjs", "global-prefix.mjs", "isolated-core.mjs", "package-manager.mjs", "quarantine.mjs", "registry-plan.mjs", "reuse-build.mjs", "run-tests.mjs", "stub-peers.mjs", "typecheck.mjs", "version-shapes.mjs", "workspace-pack.mjs", "workspace-packages.mjs"]);
+/**
+ * Files that some suites read and the others cannot see, with the tier of each suite they select (and nothing else but lint and
+ * `pack-shape`). `content` is the prose the core build embeds and the CLI and the MCP server serve: no engine reads it.
+ * `coreTests` is CORE_TEST_SCRIPTS. `native` is the native qualification corpus and harness: tests of these packages load its decks and helpers (never one that their
+ * contract tier leaves out, scripts/ci-scope.test.mjs checks both).
+ */
+export const SUITE_RULES = Object.freeze({
+  content: { core: "full", cli: "contract", mcp: "contract" },
+  coreTests: { core: "full" },
+  native: { core: "full", render: "contract", pptx: "contract", editor: "contract", integration: "contract" },
+});
+/** Files directly in scripts/ that only core's tests load (the same test checks it): they select core and the full `lint`. */
+export const CORE_TEST_SCRIPTS = new Set(["build-validate-docs.mjs", "catalog-free-budget.json", "check-catalog-free.mjs", "check-packed-types.mjs", "generate-example-suite.mjs", "link-ecosystem.mjs"]);
+const isContent = (rel) => rel === "README.md" || rel.startsWith("skills/") || /^docs\/[^/]+\.md$/.test(rel) || /^docs\/(quickstart|first-deck)\/.*\.md$/.test(rel);
 // Documentation, records and tracking that no package or script reads at run time. `lint` (the root check:* suite) still
 // runs for them, and it is what gates them.
 const DOCS_FILES = new Set(["AGENTS.md", "CONTRIBUTING.md", "PRODUCT.md", "SECURITY.md", "CODE_OF_CONDUCT.md", "LICENSE", "CHANGELOG.md", "llms.txt", ".mailmap", ".git-blame-ignore-revs"]);
 const DOCS_PREFIXES = ["changes/", "legacy/", ".claude/", "docs/programs/"];
-// Core inputs: its build embeds spec/, examples/, the top-level docs/*.md and the root README.md, the skills ship with it,
-// docs/fixtures/ holds decks the packages' tests load, and docs/quickstart/ and docs/first-deck/ are the decks and commands
+// Core inputs that the engines read too: spec/, examples/, docs/fixtures/ holds decks the packages' tests load, and docs/quickstart/ and docs/first-deck/ are the decks and commands
 // that the quickstart tests and check:first-deck run. Every other deck (*.opf.json) under docs/ is an input too.
-const CORE_PREFIXES = ["spec/", "examples/", "skills/", "docs/fixtures/", "docs/quickstart/", "docs/first-deck/"];
-const CORE_FILES = new Set(["README.md"]);
+const CORE_PREFIXES = ["spec/", "examples/", "docs/fixtures/", "docs/quickstart/", "docs/first-deck/"];
 
 const isEvidence = (rel) => rel.startsWith("docs/evidence/") && !rel.endsWith(".opf.json");
 
 /**
  * Classify one changed path (repository-relative, forward slashes).
  *   { kind: "package", package: id }   a package directory, or a core input (package: "core")
+ *   { kind: "suites", rule }           only the suites of SUITE_RULES[rule] read it
+ *   { kind: "root" }                   only the root checks read it (the full `lint`)
  *   { kind: "docs" }                   no package is affected; `lint` gates it
  *   { kind: "all", reason }            everything runs at `full` (tooling, workflows, root configuration, anything unknown)
  */
@@ -307,11 +338,15 @@ export function classifyPath(file) {
   }
   if (rel.startsWith("packages/")) return { kind: "all", reason: `unknown package directory ${rel.split("/").slice(0, 2).join("/")}` };
   if (rel.startsWith("docs/evidence/")) return isEvidence(rel) ? { kind: "docs" } : { kind: "package", package: "core" };
-  if (rel.startsWith(".github/workflows/")) return { kind: "all", reason: "workflow" };
+  if (rel === ".github/workflows/ci.yml") return { kind: "all", reason: "workflow" };
+  if (ROOT_ONLY_FILES.has(rel) || ROOT_ONLY_PREFIXES.some((prefix) => rel.startsWith(prefix))) return { kind: "root" };
+  if (rel.startsWith("scripts/") && CORE_TEST_SCRIPTS.has(rel.slice("scripts/".length))) return { kind: "suites", rule: "coreTests" };
+  if (/^scripts\/[^/]+$/.test(rel) && !SHARED_SCRIPTS.has(rel.slice("scripts/".length))) return { kind: "root" };
+  if (rel.startsWith("scripts/native-acceptance/") || rel.startsWith("scripts/libreoffice/")) return { kind: "suites", rule: "native" };
+  if (isContent(rel)) return { kind: "suites", rule: "content" };
   if (TOOLING_FILES.has(rel) || TOOLING_PREFIXES.some((prefix) => rel.startsWith(prefix))) return { kind: "all", reason: "tooling" };
-  if (CORE_FILES.has(rel) || CORE_PREFIXES.some((prefix) => rel.startsWith(prefix))) return { kind: "package", package: "core" };
-  // The core build embeds docs/*.md (top level only); other documentation is not read by a package.
-  if (/^docs\/[^/]+\.md$/.test(rel) || (rel.startsWith("docs/") && rel.endsWith(".opf.json") && !rel.startsWith("docs/programs/"))) return { kind: "package", package: "core" };
+  if (CORE_PREFIXES.some((prefix) => rel.startsWith(prefix))) return { kind: "package", package: "core" };
+  if (rel.startsWith("docs/") && rel.endsWith(".opf.json") && !rel.startsWith("docs/programs/")) return { kind: "package", package: "core" };
   if (rel.startsWith("docs/") || DOCS_FILES.has(rel) || DOCS_PREFIXES.some((prefix) => rel.startsWith(prefix))) return { kind: "docs" };
   return { kind: "all", reason: "unclassified" };
 }
@@ -340,31 +375,30 @@ export const isDefaultsMetricsInput = (file) => DEFAULTS_METRICS_INPUT_PREFIXES.
 // --- The decision -----------------------------------------------------------------------------------------------------
 
 /** Overall change class, the rows of the plan's target table (section 4). */
-const classOf = ({ forced, changed }) => {
+const classOf = ({ forced, changed, suites, root }) => {
   if (forced) return "all";
   if (changed.includes("core") || changed.includes("gallery")) return "core";
   if (changed.includes("render") || changed.includes("pptx")) return "engine";
   if (changed.length > 0) return "leaf";
+  if (suites.size > 0) return "suites";
+  if (root > 0) return "root";
   return "docs";
 };
 
 /**
  * The decision for one change.
- * @param {{ files: string[], graph: Record<string, string[]>, event?: string, labels?: string[] }} input
+ * @param {{ files: string[], graph: Record<string, string[]>, event?: string }} input
  */
-export function scope({ files, graph, event = "pull_request", labels = [] }) {
+export function scope({ files, graph, event = "pull_request" }) {
   const reasons = [];
   const changed = new Set();
   const unclassified = [];
-  const classes = { package: {}, docs: 0, all: [] };
+  const suites = new Set();
+  const classes = { package: {}, docs: 0, root: 0, all: [] };
   let forced = false;
   if (event !== "pull_request") {
     forced = true;
     reasons.push(`${event} runs always run everything`);
-  }
-  if (labels.includes("full-ci")) {
-    forced = true;
-    reasons.push("the pull request carries the label full-ci");
   }
   if (files.length === 0) {
     forced = true;
@@ -376,6 +410,8 @@ export function scope({ files, graph, event = "pull_request", labels = [] }) {
       changed.add(result.package);
       classes.package[result.package] = (classes.package[result.package] ?? 0) + 1;
     } else if (result.kind === "docs") classes.docs += 1;
+    else if (result.kind === "root") classes.root += 1;
+    else if (result.kind === "suites") suites.add(result.rule);
     else {
       classes.all.push(file);
       forced = true;
@@ -385,16 +421,20 @@ export function scope({ files, graph, event = "pull_request", labels = [] }) {
   if (classes.all.length > 0) reasons.push(`${classes.all.length} changed path${classes.all.length === 1 ? "" : "s"} run everything (${[...new Set(classes.all.map((file) => classifyPath(file).reason))].join(", ")}): ${classes.all.slice(0, 3).join(", ")}${classes.all.length > 3 ? ", ..." : ""}`);
 
   const changedIds = PACKAGE_IDS.filter((id) => changed.has(id));
-  const affected = forced ? PACKAGE_IDS.slice() : withDependents(graph, changedIds);
-  const tiers = Object.fromEntries(PACKAGE_IDS.map((id) => [id, forced || changed.has(id) ? "full" : affected.includes(id) ? "contract" : "skip"]));
-  if (!forced && changedIds.length === 0) reasons.push(`all ${files.length} changed paths are documentation or records that no package reads`);
+  const dependents = withDependents(graph, changedIds);
+  const suiteTier = (id) => [...suites].map((rule) => SUITE_RULES[rule][id]).sort().at(-1); // "full" sorts after "contract"
+  const tiers = Object.fromEntries(PACKAGE_IDS.map((id) => [id, forced || changed.has(id) || suiteTier(id) === "full" ? "full" : dependents.includes(id) || suiteTier(id) ? "contract" : "skip"]));
+  const affected = PACKAGE_IDS.filter((id) => tiers[id] !== "skip");
+  const lintOnly = !forced && changedIds.length === 0 && suites.size === 0;
+  if (lintOnly) reasons.push(classes.root > 0 ? "only the root checks read the changed paths" : `all ${files.length} changed paths are documentation or records that no package reads`);
+  for (const rule of suites) reasons.push(`paths of the class ${rule} select only the suites that read them (${Object.keys(SUITE_RULES[rule]).join(", ")})`);
 
   const goldens = forced || files.some(isGoldenInput);
   const galleryGates = forced || ["gallery", "core", "render"].some((id) => changed.has(id));
-  const packShape = forced || changedIds.length > 0;
+  const packShape = forced || affected.length > 0;
   const defaultsMetrics = forced || files.some(isDefaultsMetricsInput);
   // `audit` (pnpm audit): when the lockfile, the workspace file or a package manifest changed, and on every push (to main). A new
-  // advisory must not fail an unrelated pull request, so the label full-ci or a tooling path does not select it (the nightly audits
+  // advisory must not fail an unrelated pull request, so a tooling path does not select it (the nightly audits
   // every night).
   const audit = event === "push" || files.some(isDependencyFile);
   const jobs = {
@@ -406,18 +446,21 @@ export function scope({ files, graph, event = "pull_request", labels = [] }) {
     "pack-shape": packShape ? "full" : "skip",
     "defaults-metrics": defaultsMetrics ? "full" : "skip",
   };
+  const gates = GATE_JOBS.filter((job) => jobs[job] !== "skip");
+  // A docs-only change has the one light leg; a file of the root checks needs all of them.
+  const lintTier = lintOnly && classes.root === 0 ? "docs" : "full";
   return {
     event,
     files: files.length,
     forced,
-    tier: classOf({ forced, changed: changedIds }),
+    tier: classOf({ forced, changed: changedIds, suites, root: classes.root }),
     changed: changedIds,
     affected,
     packages: tiers,
     jobs,
     required: Object.entries(jobs).filter(([, tier]) => tier !== "skip").map(([name]) => name),
     skipped: Object.entries(jobs).filter(([, tier]) => tier === "skip").map(([name]) => name),
-    legs: JOB_ORDER.flatMap((job) => legsFor(job, job === "lint" ? (!forced && changedIds.length === 0 ? "docs" : "full") : (jobs[job] ?? "skip")).filter((leg) => changed.has(job) || !DIRECT_ONLY_KINDS[job]?.includes(leg.kind))),
+    legs: JOB_ORDER.flatMap((job) => (job === "gates" ? legsFor(job, gates.length > 0 ? "full" : "skip", gates) : legsFor(job, job === "lint" ? lintTier : jobs[job]))).filter((leg) => changed.has(leg.job) || !DIRECT_ONLY_KINDS[leg.job]?.includes(leg.kind)),
     unclassified,
     reasons,
   };
@@ -460,7 +503,7 @@ export function renderMarkdown(decision) {
 }
 
 function parseArgs(argv) {
-  const options = { format: "json", labels: [], files: null };
+  const options = { format: "json", files: null };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     const value = () => {
@@ -471,7 +514,6 @@ function parseArgs(argv) {
     if (arg === "--base") options.base = value();
     else if (arg === "--head") options.head = value();
     else if (arg === "--event") options.event = value();
-    else if (arg === "--labels") options.labels = value().split(",").map((label) => label.trim()).filter(Boolean);
     else if (arg === "--graph") options.graph = value();
     else if (arg === "--format") options.format = value();
     else if (arg === "--github-output") options.githubOutput = true;
@@ -502,7 +544,7 @@ export function run(argv, env = process.env, cwd = process.cwd()) {
     }
   }
   const { graph, source } = loadGraph(repoRoot, options.graph ?? "union");
-  const decision = scope({ files, graph, event, labels: options.labels });
+  const decision = scope({ files, graph, event });
   if (listError) decision.reasons.unshift(`could not list the changed paths (${listError})`);
   decision.graph = source;
   const text = options.format === "text" ? renderText(decision) : options.format === "markdown" ? renderMarkdown(decision) : JSON.stringify(decision, null, 2);
