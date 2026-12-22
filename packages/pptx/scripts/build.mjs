@@ -122,3 +122,6 @@ await copyFile(new URL('src/embed-fonts.js', root), new URL('embed-fonts.js', di
 
 // fromOdp: the OpenDocument presentation reader (adapted from officeParser, MIT) and its mapping to OPF, on their own line.
 for (const name of ['odp-read.js', 'odp-import.js']) await copyFile(new URL(`src/${name}`, root), new URL(name, dist));
+
+// OPF's own chart parts and their workbooks, on their own line for the same reason.
+for (const name of ['chart-writer.js', 'chart-workbook-writer.js', 'chart-text.js']) await copyFile(new URL(`src/${name}`, root), new URL(name, dist));

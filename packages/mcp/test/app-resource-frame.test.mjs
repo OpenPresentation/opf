@@ -32,6 +32,8 @@ test("the exact escaped viewer frame fits the unchanged default SDK transport",(
 // compressed with raw DEFLATE, unpacked when the module loads; scripts/app-packed.mjs), proven identical. Main at 61666026e goes
 // from 9,453,136 frame bytes (1,032,624 of headroom) to 8,805,471 (1,680,289), and the worst case with every open 0.38.0 format
 // change is measured in docs/programs/release-readiness/mcp-viewer-size.md. The floor is 1,000,000 again.
+// 2026-12-22: OPF's own chart writer (packages/pptx) took the viewer from 9,485,168 frame bytes (1,000,592 of headroom) to 9,514,099;
+// the startup font is packed like the tables, which leaves 9,428,803 (1,056,957). The floor is unchanged.
 const FRAME_HEADROOM_FLOOR=1_000_000;
 test("the viewer frame keeps its headroom floor under the stdio limit",()=>{
   const {bytes,headroom}=assertAppResourceFrame(DECK_APP_HTML);

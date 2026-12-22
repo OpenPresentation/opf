@@ -9,10 +9,11 @@ import path from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
+import { loadFonts } from "@openpresentation/opf-render/fonts-node";
 import { build } from "esbuild";
-import { unpackJson } from "../app/unpack.js";
+import { unpackBytes, unpackJson } from "../app/unpack.js";
 import { compactDataPlugin } from "../scripts/app-data.mjs";
-import { assertJsonTree, PACKED_SECTIONS, packCoreModule, packedDataPlugin, packedExpression } from "../scripts/app-packed.mjs";
+import { assertJsonTree, PACKED_SECTIONS, packCoreModule, packedBytes, packedDataPlugin, packedExpression } from "../scripts/app-packed.mjs";
 
 const here = fileURLToPath(new URL("..", import.meta.url));
 const scratch = await mkdtemp(path.join(tmpdir(), "opf-app-packed-"));
@@ -176,4 +177,19 @@ test("the served viewer carries the unpacker and its packed tables", async () =>
 	// One string of each table: the schemas' $comment, the font policy, the symbol encodings, a timeline status word of the engine data's languages.
 	for (const sample of ["The v1 in the $id is", "proprietary (Unity Progress/Monotype", "Reversible, version-specific code-to-Unicode", "Abgeschlossen"]) assert.ok(!html.includes(sample), sample);
 	assert.match(html, /\(['"][A-Za-z0-9+/]{1000,}={0,2}['"]\)/, "a packed table is in the script");
+});
+
+test("the startup font is packed, and the served viewer unpacks the same file", async () => {
+	const office = await loadFonts({ pack: "office" });
+	const face = office.registry.embeddedFonts.find((entry) => entry.family === "Roboto" && entry.weight === 400 && !entry.italic);
+	const plain = face.dataUrl.slice(face.dataUrl.indexOf(",") + 1);
+	const packed = packedBytes(Buffer.from(plain, "base64"), "Roboto Regular");
+	assert.ok(packed.length < plain.length - 80_000, "the packed font is smaller");
+	const bytes = unpackBytes(packed);
+	assert.equal(Buffer.from(bytes).toString("base64"), plain);
+	// The renderer registers the font from its bytes: they own their buffer.
+	assert.equal(bytes.byteLength, bytes.buffer.byteLength);
+	const html = await readFile(new URL("../app-dist/deck-app.html", import.meta.url), "utf8");
+	assert.ok(html.includes(packed), "the viewer carries the packed font");
+	assert.ok(!html.includes(plain.slice(0, 1000)), "and not the plain one");
 });

@@ -13,6 +13,7 @@ import {officeSafeTypeface, safeMeasurement, sameMetrics, typefaceClasses, unsaf
 import {PICTURE_SCALE, defaultSlideRasterizer, pictureDeck} from './picture-slides.js';
 import {giveNotesMastersOwnThemes, giveSlidesScriptMasters} from './master-themes.js';
 import {legacyVendorOutput} from './vendor-compat.js';
+import {CHART_WRITER,attachOwnChart,chartWriterPlan} from './chart-writer.js';
 import {pointSeriesWorkbookReader,readChartCategoryHeading,writeChartCategoryHeading,writeChartWorkbookFormats,repairChartWorkbookRanges} from './chart-workbook.js';
 import {applyChartNumberFormats,chartNumber,groupsThousands,excelCode,formattedColumns,inlineChartData,inlineTableData,isDatasetRef,numericRanges,resolveChartData} from './chart-data.js';
 import {attachDataProvenance,chartDataRecord,chartEvidence,readDataTag,readDatasetsTag,readDatasourcesTag,recordedSeriesCodes,restoreChartData,restoreTableData,seriesCodesFromRecord,tableDataRecord,tableCellEvidence,tableEnvironmentEvidence} from './data-provenance.js';
@@ -425,6 +426,9 @@ export async function toPptx(input, options = {}) {
   context.metricTags = new Map();
   context.metricDescriptions = new Map();
   context.chartHeadings = new Map();
+  // The charts OPF writes itself (src/chart-writer.js), by object name; the vendored fork writes the others.
+  context.ownCharts = new Map();
+  context.chartWriter = options[CHART_WRITER];
   context.frameAlts = new Map();
   context.chartFonts = new Map();
   context.chartPalettes = new Map();
@@ -4595,6 +4599,16 @@ function circularPlot(chart, chartData, layer, plot, region, {scale, context, op
   return {x: fraction((square.x - box.x) / box.width), y: fraction((square.y - box.y) / box.height), w: fraction(square.width / box.width), h: fraction(square.height / box.height), target: 'inner'};
 }
 
+// Every classic chart goes through here: the fork places the frame and writes its part, and a chart OPF's own writer covers is replaced
+// when the package is normalized (attachOwnChart).
+function placeChart(slide, context, objectName, type, data, options) {
+  const {plan, reason} = chartWriterPlan(type, data, options);
+  if (plan && context.chartWriter?.mode !== 'vendor') context.ownCharts.set(objectName, plan);
+  context.chartWriter?.report?.({chart: objectName, covered: plan !== undefined, ...(reason ? {reason} : {})});
+  if (options === undefined) slide.addChart(type, data);
+  else slide.addChart(type, data, options);
+}
+
 function addChartPayload(slide, chart, region, context, options = {}, path = "chart", presentation, chartLayout) {
   const chartData = toPptxChartData(chart, context.chartexMode, presentation, path);
   if (!chartData.series) {
@@ -5011,11 +5025,11 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     // the axes, so barDir undefined on a line chart replaced the chart's 'col' and laid the axes out as for a horizontal bar (category
     // axis left, value axis bottom), which Keynote refuses to open.
     const base=comboArgs?.[0]??[{type:chartData.type,data:chartData.series,options:Object.fromEntries(Object.entries({lineDataSymbol:chartOptionsXml.lineDataSymbol,barDir:chartData.barDir,barGrouping:chartData.barGrouping}).filter(([,value])=>value!==undefined))}];
-    slide.addChart(bandTypes(referenceChartTypes(base,chartData.series,referenceLines,{key:objectName,path:path+'.referenceLines',reserved:[chartData.heading]})),bandOptions(comboArgs?.[1]??chartOptionsXml));
+    placeChart(slide, context, objectName, bandTypes(referenceChartTypes(base,chartData.series,referenceLines,{key:objectName,path:path+'.referenceLines',reserved:[chartData.heading]})),bandOptions(comboArgs?.[1]??chartOptionsXml));
     addReferenceOverlays(slide,referenceLines,{key:objectName,tags:context.referenceTags,context:{...context},color:labelColor,labelColor:markLabelColor,font:context.fonts.body,size:textSize/100,surface:normalizeHex(panelFill).slice(0,6)});
     return;
   }
-  if(comboArgs){slide.addChart(...comboArgs);addReferenceOverlays(slide,referenceLines,{key:objectName,tags:context.referenceTags,context:{...context},color:labelColor,labelColor:markLabelColor,font:context.fonts.body,size:textSize/100,surface:normalizeHex(panelFill).slice(0,6)});return;}
+  if(comboArgs){placeChart(slide, context, objectName, ...comboArgs);addReferenceOverlays(slide,referenceLines,{key:objectName,tags:context.referenceTags,context:{...context},color:labelColor,labelColor:markLabelColor,font:context.fonts.body,size:textSize/100,surface:normalizeHex(panelFill).slice(0,6)});return;}
   // LH-108 to LH-110: the period band under the chart frame, then the chart, then its reference lines, value list and stacked names over it.
   const marks = layer && (layer.references || layer.valueList || layer.doughnut || layer.stack?.names || layer.stack?.ends) ? {chart: objectName, font: context.fonts.body, size: textSize / 100, scale, rtl: context.direction === 'rtl', tags: context.chartMarkTags,
     paint: {text: markLabelColor, chartText: labelColor, grid: gridColor, surface: panelFill.slice(0, 7),
@@ -5025,9 +5039,9 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
       onSeries: index => normalizeHex(textColorForFill(`#${(highlight ? highlight.seriesFills : palette)[index % (highlight ? highlight.seriesFills : palette).length]}`, `#${markLabelColor}`, labelBackground)),
       hole: row => normalizeHex(chartSeriesLabelColor(panelFill, `#${(highlight?.pointFills(0) ?? palette)[row % (highlight?.pointFills(0) ?? palette).length]}`))}} : undefined;
   if (marks) addChartMarks(slide, layer, 'under', marks);
-  if (bands || targetSeries) slide.addChart(bandTypes([{type: chartData.type, data: targetSeries ? [...chartData.series, targetSeries] : chartData.series, options: Object.fromEntries(Object.entries({barDir: chartData.barDir, barGrouping: chartData.barGrouping, lineDataSymbol: chartOptionsXml.lineDataSymbol}).filter(([, value]) => value !== undefined))}]), bandOptions(chartOptionsXml));
+  if (bands || targetSeries) placeChart(slide, context, objectName, bandTypes([{type: chartData.type, data: targetSeries ? [...chartData.series, targetSeries] : chartData.series, options: Object.fromEntries(Object.entries({barDir: chartData.barDir, barGrouping: chartData.barGrouping, lineDataSymbol: chartOptionsXml.lineDataSymbol}).filter(([, value]) => value !== undefined))}]), bandOptions(chartOptionsXml));
   // 0.38: a bubble chart is generated as PptxGenJS's bubble type from the same scatter data, with each Y series' sizes.
-  else slide.addChart(chartData.spec.bubble ? 'bubble' : chartData.type, chartData.levels ? chartData.series.map((entry) => ({...entry, labels: [...chartData.levels].reverse()})) : chartData.series, chartOptionsXml);
+  else placeChart(slide, context, objectName, chartData.spec.bubble ? 'bubble' : chartData.type, chartData.levels ? chartData.series.map((entry) => ({...entry, labels: [...chartData.levels].reverse()})) : chartData.series, chartOptionsXml);
   if (marks) addChartMarks(slide, layer, 'over', marks);
   addReferenceOverlays(slide,referenceLines,{key:objectName,tags:context.referenceTags,context:{...context},color:labelColor,labelColor:markLabelColor,font:context.fonts.body,size:textSize/100,surface:normalizeHex(panelFill).slice(0,6)});
 }
@@ -7192,6 +7206,10 @@ async function normalizePptxZip(raw, context) {
       if(!context.chartHeadings.has(name))continue;
       const id=frame.match(/<c:chart\b[^>]*\br:id="([^"]+)"/)?.[1],chartPart=relationships.get(id)?.path;
       if(!chartPart)throw new OPFPptxError('packaging-failed','Generated chart relationship is missing.');
+      if(context.ownCharts.has(name)){
+        try{attachOwnChart(entries,chartPart,context.ownCharts.get(name),{mtime:context.zipDate});}
+        catch(error){throw new OPFPptxError('packaging-failed',`Chart could not be written: ${errorMessage(error)}`);}
+      }
       const {heading,labelColor,markLabelColor,labelBackground,spec,textSize,layerLayout}=context.chartHeadings.get(name);
       // 0.38: a sunburst's level columns are named in the workbook's header row too (the category column's name in A1, each level's after it).
       const {levelHeadings}=context.chartHeadings.get(name);

@@ -166,3 +166,9 @@ The viewer never reads those formats: every font file it can ask opf-mcp for is 
 ## 2026-12-22: the font subsetter left out
 
 Cutting color fonts added code to the renderer's subsetter and took the frame to 9,492,123 bytes, 993,637 of headroom, under the floor. The subsetter runs only with HarfBuzz's WASM, which the viewer never loads because its sandbox forbids it. The viewer build now leaves `font-subset.js` (and the `color-subset.js` it imports) out and puts two functions that throw in its place: 9,481,636 frame bytes, 1,004,124 of headroom. `test/app-font-subset.test.mjs` fails if the viewer's own code starts to pass `subsetWasm`. With fontkit's web-font readers left out as well, the frame is 9,389,503 bytes, with 1,096,257 of headroom.
+
+## 2026-12-22: the startup font packed
+
+`main` at bafb3403f had 592 bytes left above the floor (9,485,168 frame bytes, 1,000,592 of headroom). OPF's own chart writer in `packages/pptx` adds 28,931 (to 9,514,099), because the vendored writer stays in the bundle until every chart type and the rest of the package have moved. The build now writes Roboto Regular, the startup face, as the base64 of its raw DEFLATE (`packedBytes` in `scripts/app-packed.mjs`), and `app/fonts.ts` unpacks it with `unpackBytes` (`app/unpack.js`): frame -85,296, to 9,428,803 bytes and 1,056,957 of headroom. The build stops unless the viewer's own code unpacks the same bytes, and the renderer still receives the same file. Brotli would save about 23 KB more, through fontkit's decoder; it is not taken.
+
+When the vendored writer is removed, its 556,185 bytes of script leave the viewer with it.
