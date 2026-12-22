@@ -6735,8 +6735,9 @@ function toPptxChartData(chart, chartexMode = 'auto', presentation, path = 'char
     const labels = plottedPoints.map((point) => String(point.row));
     const numbers = plottedPoints.map((point) => point.value);
     const scatter = mapped.type === "scatter";
+    // A bubble chart has no size column here either: every bubble is drawn at one size, as below.
     const series = scatter
-      ? [{name: "Row", labels, values: plottedPoints.map((point) => point.row)}, {name: heading, labels, values: numbers}]
+      ? [{name: "Row", labels, values: plottedPoints.map((point) => point.row)}, {name: heading, labels, values: numbers, ...(mapped.spec.bubble ? {sizes: numbers.map(() => 1)} : {})}]
       : [{name: heading, labels, values: numbers}];
     const formats = {series: [columnCodes[0]]};
     // A native histogram or Pareto chart bins the values themselves (PowerPoint's automatic bins); only its classic fallback plots them against row numbers.
