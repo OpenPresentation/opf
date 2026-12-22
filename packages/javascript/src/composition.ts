@@ -5615,7 +5615,11 @@ export function layoutTable(value: unknown, box: LayoutBox, options: TableLayout
   return {rows,columnCount,height:sum(heights),overflow,columnWidths:[...columnWidths],splitsWords:false,naturalWidth,minimumWidth,naturalHeight:naturalTotal};
   };
   // Largest size first, one reference pixel at a time: the first size at which the text and rows fit the box is the table's size.
-  for(let step=0;;step++){
+  // A floor probe uses a one-pixel box. When even the insets of a cell exceed the entire height,
+  // every trial overflows. Skip straight to the same last trial (including its text fits and row heights).
+  const floorOnly = !options.textMeasurement && box.y === 0 && box.height === scale
+    && cells.some(cell => (cell.padding.top + cell.padding.bottom) * scale > box.height + .01);
+  for(let step=floorOnly?64:0;;step++){
     const raw=requested-step*scale,last=step===64||raw<=minimum;
     trial=last?snapFontSizeUp(minimum):gridFontSize(raw,minimum);
     sizeColumns();
@@ -5627,8 +5631,29 @@ export function layoutTable(value: unknown, box: LayoutBox, options: TableLayout
 }
 /** LH-106: the language a slide draws its generated numbers in (table cells, list numerals), as a layout option. */
 const numberLanguage=(options:ComposeSlideOptions):{language?:string}=>{const language=languageInEffect(options.presentation,options.slideIndex);return language===undefined?{}:{language};};
+// Alternative arrangements of a slide try the same table in the same box repeatedly. Only reuse
+// these internal, read-only measurements during one composeSlide and with the built-in measurer.
+// The presentation (including datasets) is fixed for that call. A new inline table is a cache miss.
+const TABLE_MEASUREMENTS = Symbol('opf.tableMeasurements');
+type TableMeasurements = WeakMap<object, Map<string, TableLayout>>;
 function composedTable(value: unknown, box: LayoutBox, scale: number, settings: Composition, options: ComposeSlideOptions, path?: string, growth?: number, rowHeight?: number): TableLayout | undefined {
-  return box.width <= 0 || box.height <= 0 ? undefined : layoutTable(value,box,{scale,minFontSizePx:settings.minFontSizePx,fontFamily:options.fontFamilies?.body,...(options.fontFamilies?.code?{codeFontFamily:options.fontFamilies.code}:{}),textMeasurement:options.textMeasurement,path,presentation:options.presentation, ...numberLanguage(options),...(growth?{growth}:{}),...(rowHeight?{rowHeight}:{})});
+  if (box.width <= 0 || box.height <= 0) return undefined;
+  const sizing = {scale, minFontSizePx: settings.minFontSizePx, fontFamily: options.fontFamilies?.body,
+    ...(options.fontFamilies?.code ? {codeFontFamily: options.fontFamilies.code} : {}), path, ...numberLanguage(options),
+    ...(growth ? {growth} : {}), ...(rowHeight ? {rowHeight} : {})};
+  const measure = () => layoutTable(value, box, {...sizing, textMeasurement: options.textMeasurement, presentation: options.presentation});
+  const memo = (options as Record<symbol, unknown>)[TABLE_MEASUREMENTS] as TableMeasurements | undefined;
+  if (!memo || !value || typeof value !== 'object') return measure();
+  const fits = memo.get(value) ?? new Map<string, TableLayout>();
+  const key = JSON.stringify([box.x, box.y, box.width, box.height, sizing]);
+  const known = fits.get(key);
+  if (known) return known;
+  const fit = measure();
+  if (fits.size < 16) {
+    fits.set(key, fit);
+    memo.set(value, fits);
+  }
+  return fit;
 }
 function tableOverflows(value: unknown, box: LayoutBox, scale: number, settings: Composition, options: ComposeSlideOptions, path?: string, growth?: number, rowHeight?: number): boolean {
   return composedTable(value,box,scale,settings,options,path,growth,rowHeight)?.overflow ?? true;
@@ -6497,6 +6522,7 @@ function authoredObjects(value: unknown, into = new WeakSet<object>(), depth = 0
   return into;
 }
 export function composeSlide(input: unknown, options: ComposeSlideOptions = {}): SlideComposition {
+  if (!options.textMeasurement) options = {...options, [TABLE_MEASUREMENTS]: new WeakMap()} as ComposeSlideOptions;
   // OPF 0.35 removed the slide keys that named cells (`start`, `top:start`, ...; validate reports each with the fix that moves it into a
   // block): a slide that still has one draws without it.
   const own = record(input);
@@ -11906,7 +11932,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     tableMeasures.set(node, cache);
     if (!cache.has(key)) {
       let measured: TableLayout | undefined;
-      try { measured = width > 0 ? layoutTable(node.value, { x: 0, y: 0, width, height: atFloor ? scale : 1e6 }, { scale, minFontSizePx: settings.minFontSizePx, fontFamily: options.fontFamilies?.body, ...(options.fontFamilies?.code ? { codeFontFamily: options.fontFamilies.code } : {}), textMeasurement: options.textMeasurement, path: node.path, presentation: options.presentation, ...numberLanguage(options), ...grownOptions(node), ...(rowHeightOf.has(node) ? { rowHeight: rowHeightOf.get(node)! } : {}) }) : undefined; }
+      try { measured = composedTable(node.value, { x: 0, y: 0, width, height: atFloor ? scale : 1e6 }, scale, settings, options, node.path, grownOptions(node).growth, rowHeightOf.get(node)); }
       catch { measured = undefined; }
       cache.set(key, measured);
     }

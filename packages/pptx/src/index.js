@@ -2169,12 +2169,11 @@ function showsNativeLabels(plotArea) {
   return Object.entries(plotArea ?? {}).some(([name, groups]) => /^c:\w+Chart$/.test(name) && asArray(groups).some(group => block(group?.['c:dLbls']) || asArray(group?.['c:ser']).some(ser => block(ser?.['c:dLbls']))));
 }
 
-// opf#1431: a chart imported with a `dataLabels: "none"` (chartFromRelationship) keeps it only where it changes the next export: core
-// composes the slide with the charts' `dataLabels` left out and with `false`, and a chart keeps `false` when its chart layer differs
-// between the two (the default value labels of a small chart, a stacked chart's segment values, a pie's value list: what the export
-// draws from the layer). A chart whose default labels would not fit composes the same either way, exports the same file, and comes back
-// without the option, as before. A slide that does not compose keeps the `false`, which draws what the file shows. Every `false` on
-// these types is settled this way.
+// opf#1431: keep "none" when leaving it out would change the chart. Start with the default.
+// A small chart's labels, a stack, slice labels or a value list cannot be composed with "none"
+// (core's smallChart, stackCandidate, chartSliceLabels and chartValueList). These layers prove a
+// difference without a second slide layout. Otherwise compare both full compositions as before:
+// e.g. bar labels can affect row alignment with a neighboring table.
 function settleDefaultLabels(imported, options) {
   const at = path => String(path).split('.').reduce((value, key) => value?.[key], imported);
   const chartsIn = value => {
@@ -2186,21 +2185,27 @@ function settleDefaultLabels(imported, options) {
   for (const [index, slide] of imported.slides.entries()) {
     const charts = chartsIn(slide);
     if (!charts.length) continue;
-    // The chart layer of each chart item, by the chart object it composes.
     const layers = () => {
       const core = resolveCoreSlideContext(imported, index, options.catalogs !== undefined ? {catalogs: options.catalogs} : {});
-      return new Map(composeSlide(core.slide, core.options).items.filter(item => item.field === 'chart' || item.chart).map(item => [at(item.path), JSON.stringify(item.chart ?? null)]));
+      return new Map(composeSlide(core.slide, core.options).items.filter(item => item.field === 'chart' || item.chart).map(item => [at(item.path), item.chart ?? null]));
     };
-    let kept = new Set(charts);
     try {
-      const off = layers();
       for (const chart of charts) delete chart.dataLabels;
       const plain = layers();
-      kept = new Set(charts.filter(chart => !off.has(chart) || !plain.has(chart) || off.get(chart) !== plain.get(chart)));
+      for (const chart of charts) chart.dataLabels = 'none';
+      const uncertain = charts.filter(chart => {
+        const layer = plain.get(chart)?.layer;
+        return plain.has(chart) && !(layer?.small || layer?.stack || layer?.slices || layer?.valueList);
+      });
+      if (!uncertain.length) continue;
+      const off = layers();
+      for (const chart of uncertain) {
+        if (off.has(chart) && JSON.stringify(off.get(chart)) === JSON.stringify(plain.get(chart))) delete chart.dataLabels;
+      }
     } catch {
-      // The `false` stays: it draws what the file shows.
+      // When either layout fails, preserve the file's hidden labels.
+      for (const chart of charts) chart.dataLabels = 'none';
     }
-    for (const chart of charts) if (kept.has(chart)) chart.dataLabels = 'none';
   }
 }
 
@@ -2264,7 +2269,7 @@ function chartFromRelationship(entries, slidePath, relationships, relId, report,
     const read = chart && Object.keys(options).length ? withoutLayerDefaults({...chart, ...options}, {unfilled}) : chart;
     // opf#1431: a chart of a type whose export can label its marks by default (a small chart's values, LH-03; a stacked chart's
     // segment values, LH-109) that shows no label at all was exported with `dataLabels: "none"`, or its default labels did not fit.
-    // It imports as `false`; settleDefaultLabels (after the whole deck is read) drops the `false` where the next export would draw no labels without it.
+    // It imports as `"none"`; settleDefaultLabels (after the whole deck is read) drops it where the next export would draw no labels without it.
     return read && !marked && !direct && read.dataLabels === undefined && DEFAULT_LABEL_TYPES.has(read.type) && !showsNativeLabels(plotArea) ? {...read, dataLabels: 'none'} : read;
   };
   if (xyChart) {
