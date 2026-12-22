@@ -11,7 +11,9 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { deflateRawSync } from "node:zlib";
 import { build } from "esbuild";
+import { unpackBytes } from "../app/unpack.js";
 import { assertAppResourceFrame } from "./app-resource-frame.mjs";
 import { minifyAppCss } from "./app-css.mjs";
 import { compactDataPlugin } from "./app-data.mjs";
@@ -39,9 +41,13 @@ const licenseIndex = (text) => {
 };
 const fonts = { startup: [], extra: [], licenses };
 for (const face of office.registry.embeddedFonts) {
-	const data = face.dataUrl.slice(face.dataUrl.indexOf(",") + 1);
-	if (isStartup(face)) fonts.startup.push({ family: face.family, weight: face.weight, italic: Boolean(face.italic), license: face.license, data });
-	else fonts.extra.push({ family: face.family, weight: face.weight, italic: Boolean(face.italic), license: licenseIndex(face.license), sha256: createHash("sha256").update(Buffer.from(data, "base64")).digest("hex"), file: embeddedFontFile(face) });
+	const file = Buffer.from(face.dataUrl.slice(face.dataUrl.indexOf(",") + 1), "base64");
+	if (isStartup(face)) {
+		// In the page as raw DEFLATE, about 40% smaller; the view inflates it with this same function (app/fonts.ts).
+		const data = deflateRawSync(file, { level: 9 }).toString("base64");
+		if (!file.equals(unpackBytes(data))) throw new Error("build-app: the startup font does not unpack to the file it was packed from.");
+		fonts.startup.push({ family: face.family, weight: face.weight, italic: Boolean(face.italic), license: face.license, data });
+	} else fonts.extra.push({ family: face.family, weight: face.weight, italic: Boolean(face.italic), license: licenseIndex(face.license), sha256: createHash("sha256").update(file).digest("hex"), file: embeddedFontFile(face) });
 }
 if (fonts.startup.length !== 1) throw new Error("The Office font pack has no Roboto Regular face to start the deck view with.");
 
