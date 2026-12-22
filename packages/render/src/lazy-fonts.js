@@ -349,7 +349,7 @@ export function createFontAnalysis() {
     // A face outside the pool cannot be prepared (drawing reports it); every other face must be held.
     const settled = seen => ![...seen.keys()].some(key => pool.has(key) && !held.has(key));
     const metricTag = metrics && `metrics${[...held].sort().join("")}`;
-    const realPass = () => recordPass(into => metricMeasurement(settle, into, registry.coverage, metrics, held), metricTag, "metricSlides");
+    const realPass = (coverage = registry.coverage) => recordPass(into => metricMeasurement(settle, into, coverage, metrics, held), metricTag, "metricSlides");
     // An edit of a deck whose faces are held already: slides of this deck were measured with these faces before. The real pass
     // measures what drawing the deck measures, so when it needs only held faces the answer is complete and the narrow pass, a
     // second composition of the edited slide on every keystroke, has nothing to add. A deck seen for the first time starts with
@@ -357,8 +357,11 @@ export function createFontAnalysis() {
     if (metrics && keys && memory.knows(contextOf(metricTag))) {
       // A slide that does not compose fails as it does in a new analysis: the passes below run in their order and throw the first
       // one's error, whose diagnostics are the ones of the estimated widths.
-      let real;
-      try { real = realPass(); } catch { real = undefined; }
+      // An error of the coverage probe (a host's own measurement) is thrown at once: both passes probe, so the narrow pass would only
+      // call the host again to fail the same way.
+      let real, probeError;
+      const probe = registry.coverage && ((...args) => { try { return registry.coverage(...args); } catch (error) { probeError = error; throw error; } });
+      try { real = realPass(probe); } catch (error) { if (probeError !== undefined && error === probeError) throw error; }
       if (real && settled(real)) return sorted(real);
     }
     const seen = recordPass(into => recordingMeasurement(settle, into, registry?.coverage), "narrow");
