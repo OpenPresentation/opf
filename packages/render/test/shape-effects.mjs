@@ -1,7 +1,8 @@
 // SH-03: the shape effects as SVG filters (src/effects.js): the filters PowerPoint's effects map to, the order they are drawn in,
 // and a raster check through resvg that each one lands where PowerPoint draws it (docs/shape-effects.md has the measurements).
 import assert from "node:assert/strict";
-import { Resvg } from "@resvg/resvg-js";
+import sharp from "sharp";
+import { drawSvg } from "../dist/raster-engine.js";
 import { EFFECT_DEFAULTS, SHADOW_PRESETS, effectsSvg, normalizeEffects } from "../dist/effects.js";
 
 const hex = (ref) => ({ accent: "#ED7D31", primary: "#4472C4" })[ref] ?? ref;
@@ -65,44 +66,45 @@ assert.deepEqual(normalizeEffects({ reflection: { size: 3, opacity: -1 } }).refl
 
 // Raster: draw each effect with resvg and look at the pixels around the shape.
 const W = 400, H = 360;
-function raster(effects, { geometry = rect, text = "" } = {}) {
+async function raster(effects, { geometry = rect, text = "" } = {}) {
   const fx = effectsSvg(effects, box, hex, { id: "t" });
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#FFFFFF"/><defs>${fx.defs}</defs>${fx.wrap(geometry, text)}</svg>`;
-  const { pixels } = new Resvg(svg, { font: { loadSystemFonts: false } }).render();
+  const { png } = await drawSvg(svg, { background: "#FFFFFF", font: { fontFiles: [], fontDirs: [], defaultFontFamily: "Roboto" } });
+  const pixels = await sharp(png).ensureAlpha().raw().toBuffer();
   return (x, y) => [...pixels.subarray((y * W + x) * 4, (y * W + x) * 4 + 3)];
 }
 const blue = [68, 114, 196], white = [255, 255, 255];
 const near = (actual, expected, tolerance = 6, label = "") => assert.ok(actual.every((value, index) => Math.abs(value - expected[index]) <= tolerance), `${label}: ${actual} is not near ${expected}`);
 {
-  const px = raster({ shadow: { color: "#000000", opacity: 1, blur: 0, distance: 20, angle: 45 } });
+  const px = await raster({ shadow: { color: "#000000", opacity: 1, blur: 0, distance: 20, angle: 45 } });
   near(px(200, 160), blue, 2, "shape");
   near(px(305, 225), [0, 0, 0], 2, "hard shadow down and to the right");
   near(px(95, 95), white, 2, "nothing up and to the left");
 }
 {
-  const px = raster({ shadow: { color: "#000000", opacity: 1, blur: 20, distance: 0 } });
+  const px = await raster({ shadow: { color: "#000000", opacity: 1, blur: 20, distance: 0 } });
   const edge = px(300, 160)[0];
   assert.ok(edge > 100 && edge < 160, `a centered blur is half dark at the edge (${edge})`);
   near(px(322, 160), white, 4, "a blur of 20 reaches about 20 out");
 }
 {
-  const px = raster({ glow: { color: "#FF0000", opacity: 1, radius: 20 } });
+  const px = await raster({ glow: { color: "#FF0000", opacity: 1, radius: 20 } });
   near(px(302, 160), [255, 0, 0], 10, "a glow is the full color next to the edge");
   near(px(330, 160), white, 4, "and gone a radius out");
   near(px(200, 160), blue, 2, "behind the shape");
 }
 {
-  const px = raster({ softEdge: 20 });
+  const px = await raster({ softEdge: 20 });
   near(px(200, 160), blue, 2, "a soft edge leaves the middle");
   near(px(102, 160), white, 6, "and fades the edge out");
 }
 {
-  const px = raster({ innerShadow: { color: "#000000", opacity: 1, blur: 0, distance: 15, angle: 45 } });
+  const px = await raster({ innerShadow: { color: "#000000", opacity: 1, blur: 0, distance: 15, angle: 45 } });
   near(px(295, 160), [0, 0, 0], 2, "the inner shadow lies along the right edge for 45 degrees");
   near(px(105, 160), blue, 2, "not along the left edge");
 }
 {
-  const px = raster({ reflection: { opacity: 1, size: 1, distance: 10, blur: 0 } });
+  const px = await raster({ reflection: { opacity: 1, size: 1, distance: 10, blur: 0 } });
   near(px(200, 225), white, 2, "the distance leaves a gap");
   const top = px(200, 232)[0], bottom = px(200, 345)[0];
   assert.ok(top < 110 && bottom > 230, `the reflection fades from ${top} to ${bottom}`);
@@ -110,9 +112,9 @@ const near = (actual, expected, tolerance = 6, label = "") => assert.ok(actual.e
 {
   // Text in a shape without fill casts the shadow; the glow and soft edge never touch it.
   const text = `<rect x="180" y="140" width="40" height="40" fill="#4472C4"/>`;
-  const shadowed = raster({ shadow: { color: "#000000", opacity: 1, blur: 0, distance: 10, angle: 0 } }, { geometry: "", text });
+  const shadowed = await raster({ shadow: { color: "#000000", opacity: 1, blur: 0, distance: 10, angle: 0 } }, { geometry: "", text });
   near(shadowed(225, 160), [0, 0, 0], 2, "the text casts the shadow");
-  const soft = raster({ softEdge: 30 }, { geometry: rect, text });
+  const soft = await raster({ softEdge: 30 }, { geometry: rect, text });
   near(soft(181, 141), blue, 2, "the soft edge leaves the text");
 }
 

@@ -1,4 +1,4 @@
-// RR-63: the PDF/PNG converters (pdf-lib, @resvg/resvg-js, sharp) and the @expo-google-fonts packages are optional peers, loaded on first use.
+// RR-63: the PDF/PNG converters (pdf-lib, resvg-napi, sharp) and the @expo-google-fonts packages are optional peers, loaded on first use.
 // An isolated copy of dist with only the hard dependencies proves: SVG output and the vector PDF of text and shapes need none of them; an export
 // that does need one rejects with `OPFRenderError` code `converter-missing` naming the package to install; a font pack names every missing
 // font package at once; and the `/png` and `/pdf` entries resolve from the package. Offline and deterministic.
@@ -13,7 +13,7 @@ const pkg = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
 const link = (name, into) => symlink(path.join(root, 'node_modules', name), path.join(into, 'node_modules', name), process.platform === 'win32' ? 'junction' : 'dir');
 
 // The metadata: nothing heavy is a runtime dependency; every optional piece is an optional peer, installed for tests.
-for (const name of ['pdf-lib', '@resvg/resvg-js', 'sharp']) {
+for (const name of ['pdf-lib', 'resvg-napi', 'sharp']) {
   assert.equal(pkg.dependencies[name], undefined, `${name} is not a runtime dependency`);
   assert.equal(pkg.peerDependenciesMeta[name]?.optional, true, `${name} is an optional peer`);
   assert.ok(pkg.devDependencies[name], `${name} is installed for tests`);
@@ -74,7 +74,7 @@ try {
   const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
   const withImage = text.replace('</svg>', `<image x="0" y="0" width="10" height="10" href="data:image/png;base64,${png}"/></svg>`);
   const withFilter = text.replace('</svg>', '<defs><filter id="f"><feGaussianBlur stdDeviation="2"/></filter></defs><rect width="50" height="50" fill="#d03030" filter="url(#f)" data-opf-path="slides.0.shape"/></svg>');
-  await converterMissing(index.toPng(text), '@resvg/resvg-js', 'npm install @resvg/resvg-js@^2.6.2');
+  await converterMissing(index.toPng(text), 'resvg-napi', 'npm install resvg-napi@0.15.2');
   // The vector PDF (the default) of text and shapes needs none of the three.
   const pdf = await index.toPdf(text);
   assert.equal(Buffer.from(pdf.subarray(0, 5)).toString('latin1'), '%PDF-');
@@ -83,14 +83,14 @@ try {
   assert.ok(!diagnostics.some(code => code === 'pdf-image-skipped' || code === 'pdf-raster-fallback'));
   // Pictures need sharp (not a silently picture-less PDF), a filter needs resvg, the raster mode needs pdf-lib.
   await converterMissing(index.toPdf(withImage), 'sharp', 'npm install sharp@^0.35.5');
-  await converterMissing(index.toPdf(withFilter), '@resvg/resvg-js', 'npm install @resvg/resvg-js@^2.6.2');
+  await converterMissing(index.toPdf(withFilter), 'resvg-napi', 'npm install resvg-napi@0.15.2');
   await converterMissing(index.toPdf(text, {raster: true}), 'pdf-lib', 'npm install pdf-lib@^1.17.1');
   // A bad option is still reported before any converter is needed.
   await assert.rejects(index.toPdf(text, {raster: 'tiff'}), {code: 'invalid-conversion-option'});
   await assert.rejects(index.toPdf([]), {code: 'empty-pdf'});
 
   // With resvg present and sharp absent, a WebP picture asks for sharp instead of reporting a broken image.
-  await link('@resvg', temporary);
+  await link('resvg-napi', temporary);
   const webp = Buffer.concat([Buffer.from('RIFF'), Buffer.alloc(4), Buffer.from('WEBP'), Buffer.alloc(8)]).toString('base64');
   await converterMissing(index.toPng(text.replace('</svg>', `<image x="0" y="0" width="10" height="10" href="data:image/webp;base64,${webp}"/></svg>`)), 'sharp', 'npm install sharp@^0.35.5');
   assert.ok((await index.toPng(text)).byteLength > 100, 'with resvg installed the PNG converts');

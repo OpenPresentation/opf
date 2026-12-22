@@ -168,10 +168,12 @@ export async function loadEngines(root = repoRoot) {
     const renderPackage = path.dirname(require.resolve("@openpresentation/opf-render/package.json"));
     const fontDir = path.join(renderPackage, "fonts");
     const fontFiles = existsSync(fontDir) ? readdirSync(fontDir, { recursive: true }).map(String).filter((name) => /\.(ttf|otf)$/i.test(name)).map((name) => path.join(fontDir, name)) : [];
-    const { Resvg } = createRequire(path.join(renderPackage, "package.json"))("@resvg/resvg-js");
-    const raster = (svg) => {
-      const image = new Resvg(svg, { fitTo: { mode: "width", value: 960 }, font: { loadSystemFonts: false, fontFiles } }).render();
-      return { width: image.width, height: image.height, pixels: image.pixels };
+    const { drawSvg } = await import(pathToFileURL(path.join(renderPackage, "dist/raster-engine.js")).href);
+    const sharp = createRequire(path.join(renderPackage, "package.json"))("sharp");
+    const font = { loadSystemFonts: false, fontFiles, fontDirs: [], defaultFontFamily: "Roboto" };
+    const raster = async (svg) => {
+      const { png, width, height } = await drawSvg(svg, { font, background: "rgba(0, 0, 0, 0)", scale: (size) => 960 / size.width });
+      return { width, height, pixels: await sharp(png).ensureAlpha().raw().toBuffer() };
     };
     // The renderer's core reads a baseline release's records through its rename table, so a key a later release renamed (OPF 0.38's
     // design.contentAlignment, now design.align) draws as it did there, not as an unknown key.
@@ -190,9 +192,9 @@ function draw(toSvg, deck, catalog) {
   }
 }
 
-function differingPixels(raster, a, b) {
-  const x = raster(a);
-  const y = raster(b);
+async function differingPixels(raster, a, b) {
+  const x = await raster(a);
+  const y = await raster(b);
   if (x.width !== y.width || x.height !== y.height) return x.width * x.height;
   let count = 0;
   for (let at = 0; at < x.pixels.length; at += 4) {
@@ -215,7 +217,7 @@ function describePixels(pixels) {
  * Returns { previous, candidate, schema, schemaChanged, engines, kinds: { <kind>: { compared, changed: [{ id, slides, pixels }],
  * removed, added } }, content: { <kind>: [ids whose record changed] }, renders, ms }. It judges nothing: `judge` does.
  */
-export function compareReleases(previous, candidate, engines) {
+export async function compareReleases(previous, candidate, engines) {
   const started = Date.now();
   // A baseline record is read as the current core reads an old record (renameRecordKeys, when the engines have it), so a renamed key is not
   // counted as a drawing change.
@@ -247,7 +249,7 @@ export function compareReleases(previous, candidate, engines) {
         const y = b.svgs[slide];
         if (x !== undefined && y !== undefined && sha256(x) === sha256(y)) continue;
         slides.push(slide + 1);
-        pixels += x === undefined || y === undefined ? Number.NaN : differingPixels(engines.raster, x, y);
+        pixels += x === undefined || y === undefined ? Number.NaN : await differingPixels(engines.raster, x, y);
       }
       if (slides.length) entry.changed.push({ id, slides, pixels });
     }
@@ -427,7 +429,7 @@ export async function main(argv = process.argv.slice(2), deps = {}) {
   const previous = await loadPackage(baseline.dir);
   const config = loadConfig(root);
   const fragments = config.targets?.gallery === undefined ? [] : [...readFragments(root, config), ...releaseDeclarations(root, candidate.version)];
-  const result = compareReleases(previous, candidate, deps.engines ?? (await loadEngines(repoRoot)));
+  const result = await compareReleases(previous, candidate, deps.engines ?? (await loadEngines(repoRoot)));
   const verdict = judge(result, fragments);
   const bump = minimumBump({ fragments, stability: result });
   const json = option(argv, "--json");

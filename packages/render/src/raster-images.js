@@ -38,10 +38,10 @@ export async function prepareRasterImages(svg, {nestedSvg} = {}) {
   return output + svg.slice(end);
 }
 
-// The HSL stop forms resvg reads as a browser does (measured with resvg 2.6.2): an integer hue without a unit, integer
+// The HSL stop forms resvg reads as a browser does: an integer hue without a unit, integer
 // percentages, commas or spaces between them and an optional alpha number after a fourth comma. resvg draws every other valid
 // form black or not at all (the slash alpha, number-only, a hue unit, decimals, a percentage alpha), so only those are converted:
-// a form resvg draws keeps its bytes and its pixels (resvg truncates where the conversion rounds, a one-level difference).
+// a form resvg draws keeps its bytes and its pixels.
 const RESVG_HSL = /^hsla?\(\s*[+-]?\d+\s*(?:,\s*|\s+)\d+%\s*(?:,\s*|\s+)\d+%\s*(?:,\s*(?:\d+(?:\.\d*)?|\.\d+)\s*)?\)$/i;
 
 // An SVG picture that draws text is rendered to PNG here (transparent, up to 4x its size) so its text uses the render's fonts;

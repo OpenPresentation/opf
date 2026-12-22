@@ -64,7 +64,8 @@ try {
   // ones this workflow uses (the base font pack, PNG and PDF), at the renderer's declared ranges, as docs/quickstart.md says.
   const render = installed.find((item) => item.name === '@openpresentation/opf-render');
   const renderPeers = render ? JSON.parse((await run('npm', ['view', `${render.name}@${render.version}`, 'peerDependencies', 'peerDependenciesMeta', '--json'], {cwd: projectDir})).stdout || '{}') : {};
-  const QUICKSTART_PEERS = ['@expo-google-fonts/roboto', '@expo-google-fonts/roboto-mono', '@resvg/resvg-js', 'pdf-lib', 'sharp'];
+  // Releases before resvg-napi declare @resvg/resvg-js instead; the filter keeps the one the installed release names.
+  const QUICKSTART_PEERS = ['@expo-google-fonts/roboto', '@expo-google-fonts/roboto-mono', '@resvg/resvg-js', 'resvg-napi', 'pdf-lib', 'sharp'];
   const peerSpecs = QUICKSTART_PEERS.filter((name) => renderPeers.peerDependenciesMeta?.[name]?.optional && renderPeers.peerDependencies?.[name]).map((name) => `${name}@${renderPeers.peerDependencies[name]}`);
   const specs = [...installed.map((item) => `${item.name}@${item.version}`), ...peerSpecs];
   await run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', ...specs], {cwd: projectDir});

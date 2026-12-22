@@ -11,7 +11,7 @@
 //            that every image URL points at counts zero requests and zero connections.
 //
 // OPF_TEST_BIN is required: the installed binary (a global prefix, an `npm install` consumer or an npx install) whose node_modules
-// holds opf-render, opf-pptx, sharp, @resvg/resvg-js, pdf-lib, the render font packages and @expo-google-fonts/noto-sans-jp and
+// holds opf-render, opf-pptx, sharp, resvg-napi, pdf-lib, the render font packages and @expo-google-fonts/noto-sans-jp and
 // noto-sans-sc beside it. It is run by packed-files.mjs (candidate CLI and core tarballs; `pnpm test:cli:packed:peers`, which the CLI
 // publish workflow runs) and by scripts/test-packed-ecosystem.mjs --registry (the published set). It is not part of `pnpm test:cli`
 // (test/suites.json): the workspace has no Noto script package.

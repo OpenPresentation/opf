@@ -104,7 +104,7 @@ carry that one command for the format asked for. What each output needs beside `
 | Output | Also install |
 | --- | --- |
 | a drawn format, for the font packages the deck's faces use (`opf doctor deck` names them; all of them are) | `@expo-google-fonts/roboto@0.4.3 @expo-google-fonts/roboto-mono@0.4.2 @expo-google-fonts/caladea@0.4.2 @expo-google-fonts/arimo@0.4.3 @expo-google-fonts/tinos@0.4.2 @expo-google-fonts/cousine@0.4.3 @expo-google-fonts/gelasio@0.4.1 @expo-google-fonts/noto-sans@0.4.2` |
-| `png` | `@resvg/resvg-js@^2.6.2 sharp@^0.35.5` |
+| `png` | `resvg-napi@0.15.2 sharp@^0.35.5` |
 | `pdf` | nothing for text in the default vector mode; `pdf-lib@^1.17.1` for `--raster`; `sharp@^0.35.5` when the deck has pictures |
 | `svg` | the deck's font packages only |
 | `pptx`, a `.pptx` input | `@openpresentation/opf-pptx` |

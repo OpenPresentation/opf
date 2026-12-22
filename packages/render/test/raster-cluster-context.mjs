@@ -52,6 +52,9 @@ assert.equal(typeof shape, 'function', 'the Node fonts handle has HarfBuzz');
   assert.equal(await pinScriptClusters(svg(nukta), {fontFiles: [face.file]}), fresh, 'a nukta after outlined nukta letters pins as in a fresh process');
 }
 
+// Where the lines start. At a whole pixel a stem of the 25 px Thai line falls exactly on a sample boundary, where 0.0002 px decides ten pixels.
+const START = 10.03;
+
 // HarfBuzz's pen at the start of each cluster (UTF-16 offset), and its glyphs as outlines, for `text` at `size` from x = 10.
 function harfBuzz(face, text, lang, size, y) {
   const buffer = new hb.Buffer();
@@ -59,7 +62,7 @@ function harfBuzz(face, text, lang, size, y) {
   hb.shape(face.hbFont, buffer);
   const infos = buffer.getGlyphInfos(), positions = buffer.getGlyphPositions(), scale = size / face.hbFace.upem;
   const starts = new Map();
-  let x = 10, paths = '';
+  let x = START, paths = '';
   for (const [index, info] of infos.entries()) {
     if (!starts.has(info.cluster)) starts.set(info.cluster, x);
     const outline = face.hbFont.glyphToPath(info.codepoint);
@@ -80,7 +83,7 @@ for (const size of [25, 60]) {
     const files = {fontFiles: [face.file], ...(shaper === 'harfbuzz' ? {shape} : {})};
     // Thai and Lao clusters are graphemes, HarfBuzz's clusters: each pinned piece starts at HarfBuzz's pen for its first character.
     if (line.script === 'Thai' || line.script === 'Laoo') {
-      const pinned = await pinScriptClusters(`<svg><text x="10" y="${y}" font-family="${face.family}" font-size="${size}" lang="${line.lang}" xml:space="preserve">${escape(line.text)}</text></svg>`, files);
+      const pinned = await pinScriptClusters(`<svg><text x="${START}" y="${y}" font-family="${face.family}" font-size="${size}" lang="${line.lang}" xml:space="preserve">${escape(line.text)}</text></svg>`, files);
       let offset = 0, checked = 0;
       for (const [, x, piece] of pinned.matchAll(/<text x="(-?[\d.]+)" [^>]*>([^<]*)<\/text>/g)) {
         const expected = reference.starts.get(offset);
@@ -93,7 +96,7 @@ for (const size of [25, 60]) {
     // The raster draws the line as HarfBuzz's outlines through the same resvg: no channel off by more than 64, mean under 0.01.
     const options = {fonts: {fontFiles: [face.file], useBundledFonts: false, ...(shaper === 'harfbuzz' ? {outlines: {shape}} : {})}};
     const [drawn, outlines] = await Promise.all([
-      toPng(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="#fff"/><text x="10" y="${y}" font-family="${face.family}" font-size="${size}" lang="${line.lang}" xml:space="preserve" fill="#000">${escape(line.text)}</text></svg>`, options),
+      toPng(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="#fff"/><text x="${START}" y="${y}" font-family="${face.family}" font-size="${size}" lang="${line.lang}" xml:space="preserve" fill="#000">${escape(line.text)}</text></svg>`, options),
       toPng(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="#fff"/><g fill="#000">${reference.paths}</g></svg>`, options),
     ]);
     const [a, b] = await Promise.all([sharp(drawn).greyscale().raw().toBuffer(), sharp(outlines).greyscale().raw().toBuffer()]);
