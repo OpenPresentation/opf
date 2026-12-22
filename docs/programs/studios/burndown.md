@@ -15,7 +15,7 @@
 
 ### 2026-12-22
 
-- **ST-02 and ST-07.** Draft #1843 covers the shared editor and tour selection metadata. Kept action feedback through font refreshes and used the validated source snapshot to avoid triggering a second toolbar render while typing. The [component proposal](README.md#what-should-be-reusable) describes a borrowed editor session for future inline panels.
+- **ST-02 and ST-07.** Draft #1843 covers the shared editor and tour selection metadata. Kept feedback through font refreshes and avoided nested validation. Deck Studio now borrows the same session for Chart and Table controls. Browser tests cover two synchronized panels, an independent deck, read-only mode, invalid source, ID-based selection after reordering, removal, cleanup and undo.
 
 - **ST-01, ST-06 and ST-07.** The [inventory](inventory.md) assigns all 188 definitions and 142 properties across four major objects, covering 17 schema files and 12 catalog directories. The editor checks assignments and adapter coverage. These assignments identify where to learn a setting. Renderer and export fidelity require separate checks. Packed consumers loaded all 47 adapters and 146 starters. The shared directory groups them into 12 families.
 - **ST-02.** [Rehearsed both Workers with local packages](local-testing.md). The .org tour can open 1,747 object and slide combinations. An example may belong to several Studios. All 47 Studios transferred edits across the local Workers. A two-chart test verified that the second chart stayed selected and the first stayed unchanged. The editor offers 33 chart types, grid editing, axis controls and source diagnostics. Keyboard checks cover focus, example selection, Escape, undo and redo.

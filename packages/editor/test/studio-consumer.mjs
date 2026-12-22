@@ -7,7 +7,7 @@ import { build } from "esbuild";
 import { gallery } from "@openpresentation/gallery";
 import { galleryIconSets } from "@openpresentation/gallery/icon-sets";
 import { ensureIcons, resolveVariables, validate } from "@openpresentation/opf";
-import { contentStudios, inspectObject, mountObjectStudio, mountStudioFinder } from "@openpresentation/opf-editor/object-studio";
+import { contentStudios, inspectObject, mountObjectStudio, mountStudioFinder, mountStudioPanel } from "@openpresentation/opf-editor/object-studio";
 import { exportPreferences, searchStudios, studioExamples, studioKinds } from "@openpresentation/opf-editor/studio-catalog";
 
 // The canvas loads the renderer lazily. A Node import alone cannot detect
@@ -35,6 +35,7 @@ for (const entry of ["studio-catalog", "object-studio"]) {
 
 const catalogs = [gallery, galleryIconSets()];
 assert.equal(typeof mountObjectStudio, "function");
+assert.equal(typeof mountStudioPanel, "function");
 assert.equal(typeof mountStudioFinder, "function");
 assert.deepEqual(searchStudios().map(item => item.kind).sort(), [...studioKinds].sort());
 assert.deepEqual(Object.keys(contentStudios).sort(), [...studioKinds].sort());

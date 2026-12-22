@@ -29,7 +29,7 @@ Keep all 47 [direct links](inventory.md). Organize discovery around the twelve f
 
 Mount the same chart controls in a tour card and an editor sidebar. Change a grid cell and observe one history entry, one preview update and one matching source edit. Open the full Studio without a reload. Enter invalid source and verify that both views keep the draft and identify the error while export stays unavailable. Correct it, change the theme, and inspect which labels inherit the new font. Close both panels, undo from the deck and check that adjacent objects and the user's selection survived. Repeat with two independent decks on the same page and with no UI through the agent API.
 
-The current shared mount and adapters cover full workspaces. The smaller independently mounted views and borrowed-session contract above are the proposed next boundary. Start with the chart proof before making the interface public for every family.
+Deck Studio uses the [Chart and Table panels](../../../packages/editor/docs/embedding.md#add-chart-or-table-controls-to-an-existing-editor) to edit an existing selection. These panels share the editor's session and detach independently. Opening an inline lesson in the full workspace and extending the panel contract to the other families remain next steps.
 
 ## Ownership and interfaces
 

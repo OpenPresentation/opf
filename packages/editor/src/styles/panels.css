@@ -1771,6 +1771,49 @@
 
 /* ---------------------------------------------------------------- chart options (opf-chart-*, opf-co-*) */
 
+.opf-object-panel {
+  padding: 12px;
+  border: 1px solid var(--opf-ui-border);
+  border-radius: 8px;
+  background: var(--opf-ui-surface);
+  color: var(--opf-ui-fg);
+  font: 14px var(--opf-ui-font);
+  min-width: 0;
+}
+
+.opf-object-panel :is(.opf-object-bar > span, details > div) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.opf-object-panel :is(.opf-object-bar, details) :is(button, select) {
+  max-width: 100%;
+  min-height: 40px;
+  border: 1px solid var(--opf-ui-border-strong);
+  border-radius: 6px;
+  padding: 6px 10px;
+  color: inherit;
+  background: var(--opf-ui-bg);
+  cursor: pointer;
+}
+
+.opf-object-panel :is(label, pre) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.opf-object-panel pre {
+  max-height: 40vh;
+  overflow: auto;
+}
+
+.opf-object-panel summary {
+  cursor: pointer;
+  padding-block: 12px;
+}
+
 .opf-object-tools {
   min-width: 0;
   max-width: 100%;

@@ -43,8 +43,18 @@ const stand = {
     { composition: { mode: "column" }, blocks: [{ text: "Weigh each basket" }, { text: "Write the prices" }] },
   ] }],
 };
+const sales = {
+  id: "market", title: "Saturday sales and next week's orders",
+  composition: { mode: "row", gap: 0.04 },
+  blocks: [
+    { id: "sales", chart: { type: "column", legend: "bottom", data: {
+      columns: ["Fruit", "Sales ($)"], rows: [["Apples", 380], ["Pears", 245], ["Plums", 190]],
+    } } },
+    { id: "orders", table: { columns: ["Fruit", "Crates to order"], rows: [["Apples", "12"], ["Pears", "8"], ["Plums", "6"]] } },
+  ],
+};
 export const structureStarters = {
-  deck: [["Market guide", harvest, route], ["Opening day", stand, harvest, route]],
+  deck: [["Market guide", harvest, route], ["Opening day", stand, harvest, route], ["Sales chart and order table", sales]],
   slide: [["Seasonal produce", harvest], ["Morning checklist", stand]],
   composition: [["Two columns", harvest], ["Two stops", route]],
   group: [["Paired cards", route], ["Nested steps", stand]],

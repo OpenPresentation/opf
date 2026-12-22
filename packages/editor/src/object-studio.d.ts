@@ -27,6 +27,8 @@ export declare const chartStudio: ObjectStudioAdapter;
 export declare function studioLayoutRecord(deck: unknown, reference: unknown, catalogs?: readonly Catalog[]): import("./layout-editor.js").LayoutRecord;
 export declare const contentStudios: Readonly<Record<StudioKind, ObjectStudioAdapter>>;
 export declare function inspectObject(deck: unknown, index: number, target: StudioTarget, catalogs?: readonly Catalog[]): Record<string, unknown>;
+/** Mount controls and inspection for the host's selection. Destroying this panel leaves the editor running. */
+export declare function mountStudioPanel(root: HTMLElement, editor: OpfEditor, kind: "chart" | "table"): StudioHandle;
 export declare function mountObjectStudio(root: HTMLElement, adapter: ObjectStudioAdapter, options: Omit<OpfEditorOptions, "document" | "session" | "actions"> & {
   /** Menu and visual gallery entries. A zero-based slideIndex selects the slide to show and open. */
   examples: { label: string; document: unknown; slideIndex?: number }[];
@@ -36,7 +38,8 @@ export declare function mountObjectStudio(root: HTMLElement, adapter: ObjectStud
   readPptx?(bytes:Uint8Array, diagnostic:(issue:{message:string})=>void):Promise<unknown>;
   /** Before opening an example or imported presentation. Clear any save destination, or throw to cancel. */
   beforeImport?():void;
-}): {
+}): StudioHandle;
+export interface StudioHandle {
   editor: OpfEditor;
   /** Current adapter path, suitable for a local draft of this exact document. */
   readonly selectedObject: string | undefined;
