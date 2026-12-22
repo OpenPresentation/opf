@@ -380,7 +380,7 @@ function readStroke(ln, context, drop, scale) {
   }
   if (object(ln['a:round'])) stroke.join = 'round';
   else if (object(ln['a:bevel'])) stroke.join = 'bevel';
-  else if (object(ln['a:miter'])) { const limit = number(ln['a:miter'].lim); if (limit !== undefined && Math.abs(limit - 800000) > 1) stroke.miterLimit = round(limit / 100000); }
+  else if (object(ln['a:miter'])) { const limit = number(ln['a:miter'].lim); if (limit !== undefined && Math.abs(limit - 800000) > 1) stroke.miterLimit = Math.max(1, round(limit / 100000)); }
   for (const [name, key] of [['a:headEnd', 'start'], ['a:tailEnd', 'end']]) {
     const end = ln[name];
     if (!object(end) || !end.type || end.type === 'none') continue;
