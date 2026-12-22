@@ -2,28 +2,22 @@
   "deck": "gallery/business-functions/scope-3-reporting-readiness.opf.json",
   "entries": {
     "gallery/business-functions/scope-3-reporting-readiness.opf.json#0": {
-      "sha256": "79f280680a7cf962efb6b38fc03f77367feeb6bf6830973cf99fc67fb4f010c5",
-      "bytes": 5871
+      "sha256": "bf6e02e60a7143748352f895d10f70fa45ba9ead2d1761467af4493eac084707"
     },
     "gallery/business-functions/scope-3-reporting-readiness.opf.json#1": {
-      "sha256": "3ccb869f683e84772a25504a612893437cd0905b16be31bb29655be20f2044ab",
-      "bytes": 8802
+      "sha256": "0e95b8c420546e77060153f38ee39ae06f0af34b8fd455f7dc91539c9227bb01"
     },
     "gallery/business-functions/scope-3-reporting-readiness.opf.json#2": {
-      "sha256": "7281e4c7019fe8df104c04ca094c8760fa6c47043f4b532f5561680e60e4c386",
-      "bytes": 7971
+      "sha256": "132c869d9936c8249bb5dadf93b73c4c622d392eb6450cfec53845a504a82e56"
     },
     "gallery/business-functions/scope-3-reporting-readiness.opf.json#3": {
-      "sha256": "f1debfd87a19d5c650dc6f058bcec34faea32ad0d724574edb3035230d9d8309",
-      "bytes": 7970
+      "sha256": "82cd6957d17cd891e1ddeef19f0d991e83674c081cbf49348e96e3e2c175b807"
     },
     "gallery/business-functions/scope-3-reporting-readiness.opf.json#4": {
-      "sha256": "a94d9f8870609e5af3140fd722693d5848ab89738c5935c355e3582ead58a7c1",
-      "bytes": 11575
+      "sha256": "6e6fadb5202a8bd9c63afec85169110971942e156ba03282dbb057e6d57eb1c4"
     },
     "gallery/business-functions/scope-3-reporting-readiness.opf.json#5": {
-      "sha256": "cf4a5e8104415114aa6df4cfb1026fcb39c247751cfb9074d846d46fefe2f19a",
-      "bytes": 6580
+      "sha256": "1c9282c9734ffa6f0647204b8631992ada9099b6bfd0912258833b89a658ad84"
     }
   }
 }

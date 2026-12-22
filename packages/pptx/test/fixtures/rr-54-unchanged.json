@@ -660,9 +660,9 @@
         "scope": "Exact bare toPptx caller; every old archive hash, byte length, part count and applicable native-slide digest reproduced before generating a review candidate."
       },
       {
-        "baselineExportRef": "20b35f89666b567e6ba7f6383144d62e478b72a2",
-        "baselineBuildHead": "20b35f89666b567e6ba7f6383144d62e478b72a2",
-        "candidateHead": "d69c62c4deb0f80f3296f7319fdd46c898c99db7",
+        "baselineExportRef": "bdeff171b62c556befd2954016f51720fbe64908",
+        "baselineBuildHead": "bdeff171b62c556befd2954016f51720fbe64908",
+        "candidateHead": "805ae9fe1a247964da02a131c4b5f6b81facb3ac",
         "exportCaller": {
           "api": "toPptx",
           "input": "structuredClone(entry.deck)",
@@ -670,14 +670,14 @@
           "catalogs": "not registered"
         },
         "evidence": {
-          "directory": "/tmp/rr54-review2",
+          "directory": "/tmp/rr54-review3",
           "reviewFile": "review.json"
         },
         "sourceEvidence": {
-          "directory": "/tmp/rr54-review2",
-          "baselineSourceTrees": "100644 blob cb4e62677ebfac12c6b77f8c41a8193b163859fd\tpackage.json\n040000 tree 8b952c23ebd0962ccd168525b7258657cbb3a5a4\tpackages/gallery\n040000 tree e51a718b473344acc9ec46b81619cf54e55123e4\tpackages/javascript\n040000 tree bc179c8224e25f27b4562a6e25a7ffecf53edfc9\tpackages/pptx\n040000 tree 307473bb42799414fee3b86edd605fcf58c4039a\tpackages/render\n100644 blob b9ee364828cec1a5a7660300122d6768b62338d8\tpnpm-lock.yaml\n100644 blob 592f7a9be539e33c47aa9b19939cc45cb9eca1d8\tpnpm-workspace.yaml\n040000 tree aca71256cc8c4f2ef7f88efc04f02ff8636a6828\tspec",
-          "candidateSourceTrees": "100644 blob 619f25e5e078b6c43c9dfeccf9f5a43a9016932f\tpackage.json\n040000 tree afbbdd59c038371bf59348b37864bd1307e90cbb\tpackages/gallery\n040000 tree 618caf3ca1d38fc1bc7e6d0f6cd7619860ba1eec\tpackages/javascript\n040000 tree a1ec2fc0544374bed8466dbcfe36daf66e771af5\tpackages/pptx\n040000 tree ecafcce2d7ecc45338901724bb0398ce0eabd5f7\tpackages/render\n100644 blob b1e64aaf6416593e667fffe894772943062f48cf\tpnpm-lock.yaml\n100644 blob 592f7a9be539e33c47aa9b19939cc45cb9eca1d8\tpnpm-workspace.yaml\n040000 tree 483c19b47c5c408104cb498d209f826c93d64f99\tspec",
-          "fixtureSha256": "266ecd320ba2195b939435dbfb83a5e60a86246c51c678902cac7b0bdc271b36",
+          "directory": "/tmp/rr54-review3",
+          "baselineSourceTrees": "100644 blob cb4e62677ebfac12c6b77f8c41a8193b163859fd\tpackage.json\n040000 tree f73be90c0d62a15846dcfc9cba628af0892f35de\tpackages/gallery\n040000 tree 47ebc2e6509537e08382190fe7ee3a5b63155e37\tpackages/javascript\n040000 tree cd7c5cfb21659b7d5f305dd7170ce68b12d7c8f8\tpackages/pptx\n040000 tree da1e23593330a4a2635791a0d1c64c6df40f6e25\tpackages/render\n100644 blob d56c2b53c3c39e145a95dfc3e6a029762801f9de\tpnpm-lock.yaml\n100644 blob 592f7a9be539e33c47aa9b19939cc45cb9eca1d8\tpnpm-workspace.yaml\n040000 tree aca71256cc8c4f2ef7f88efc04f02ff8636a6828\tspec",
+          "candidateSourceTrees": "100644 blob cb4e62677ebfac12c6b77f8c41a8193b163859fd\tpackage.json\n040000 tree 8b952c23ebd0962ccd168525b7258657cbb3a5a4\tpackages/gallery\n040000 tree 38b8814675a1c07942064db4932932e65abf4262\tpackages/javascript\n040000 tree d5cd8d07adbdffa0832507323c5d0d7c133ac922\tpackages/pptx\n040000 tree 546bdd94ea852b3b7d8ad056b83d26f571a6ad69\tpackages/render\n100644 blob b9ee364828cec1a5a7660300122d6768b62338d8\tpnpm-lock.yaml\n100644 blob 592f7a9be539e33c47aa9b19939cc45cb9eca1d8\tpnpm-workspace.yaml\n040000 tree be99b013148b31386960ab8e7b713dfc24a31155\tspec",
+          "fixtureSha256": "14c941bd315a44450d1178d5a6956262e6277dc26c38c0ec330ac21d025ad16d",
           "reviewerSha256": "9a2a066909e61c6982f5869d098b8e23ae82f4ecc7416416734ef10cecadbd63",
           "candidateHelperSha256": "3baf818c1cfea66a9917aae8d32c0904bc018aa35f2437210a26728e397f99a1"
         },
@@ -2670,14 +2670,14 @@
           }
         ]
       },
-      "sha256": "8d5c432237d05c5c42a811e4e229f9c31c95d727e77795bf42afd0ad890327c1",
+      "sha256": "e1f26a145787d28fa51eb8ea5b5cd6e18d1ea7d35997155e1eb4310f5cb3cfb6",
       "rr105PicturePreviousSha256": "a9eddb4cda9b184d0f5abe2d26c6f0f3735230ef36aaa7ba109459d8597732c7",
       "rr105PicturePreviousBytes": 29003,
       "rr105PictureReview": "Keynote fix 4 (2026-11-12): default fallback changed from a classic chart to a picture of OPF's own preview, 2026-11-12, supervisor decision for the owner, vetoable. Verified part by part against a build of 4748ce45c: ppt/charts/chart1.xml and its relationships are removed, ppt/media/image-1-1.png and svg-1-1.svg are added, and only [Content_Types].xml, ppt/slides/_rels/slide1.xml.rels and ppt/slides/slide1.xml change; outside the mc:AlternateContent the slide is identical, the mc:Choice is identical but for its chartEx relationship id, and the chartEx, style, colors and workbook parts are byte-identical.",
       "rr81PreviousSha256": "94207febff494aa3726d8c29013f11b1d6a6c951554df30b29bc5b790f571e15",
       "rr20PreviousSha256": "c927127b53a5c6b1a77baee28c0b7c17aeb7ae1b1b13d48c2adc835f1d355203",
       "rr20PartCount": 34,
-      "rr20Bytes": 36315,
+      "rr20Bytes": 35243,
       "rr90PreviousSha256": "00fc9d12f7b08be9f89c8c58e0ffe23541415fdbee6efce073d9d16c52395630",
       "rr90PreviousBytes": 28870,
       "wi5PreviousSha256": "7a658703a76437437afa25183d786b73e0db5f699ff262f61ee16c1313f6b55b",
@@ -2792,14 +2792,14 @@
           }
         ]
       },
-      "sha256": "9991cd6deffde89eb9c95580598fb32a9217bbfb479cc9823f1bbd1356f26044",
+      "sha256": "2993439ec49569560cfc31c65b07a3d10f199ff33db6c3470d7ba23731cce73d",
       "rr105PicturePreviousSha256": "c7039df1d94a74f39cb2eb60fd6f7d1357324fa9072c76d5b36b253129a88382",
       "rr105PicturePreviousBytes": 28917,
       "rr105PictureReview": "Keynote fix 4 (2026-11-12): default fallback changed from a classic chart to a picture of OPF's own preview, 2026-11-12, supervisor decision for the owner, vetoable. Verified part by part against a build of 4748ce45c: ppt/charts/chart1.xml and its relationships are removed, ppt/media/image-1-1.png and svg-1-1.svg are added, and only [Content_Types].xml, ppt/slides/_rels/slide1.xml.rels and ppt/slides/slide1.xml change; outside the mc:AlternateContent the slide is identical, the mc:Choice is identical but for its chartEx relationship id, and the chartEx, style, colors and workbook parts are byte-identical.",
       "rr81PreviousSha256": "a08a0d0fd687e9b672cdc95973a800ceb9cfee1acc6d3c584e0f1d44183d9c3b",
       "rr20PreviousSha256": "248252f14f0ad427c628777a97719e94288cfceacc9c8ddfe7b693c640d7d40e",
       "rr20PartCount": 34,
-      "rr20Bytes": 31171,
+      "rr20Bytes": 30668,
       "rr90PreviousSha256": "ee6e4ccedda6b72d051f0f69aee35bb479459d3a60d67ff010d6cecf44afa1f4",
       "rr90PreviousBytes": 28686,
       "wi5PreviousSha256": "3b2020f7dd95168de8a9acd2984fa1fc209236d0d4d20e24c0607c4dd1f79e50",
@@ -2912,14 +2912,14 @@
           }
         ]
       },
-      "sha256": "b8b0058638a6cd0f1e9fa8832b8f5979eb199119e0f3b7bdf8acec04d0c45168",
+      "sha256": "a3e089009c237b5183042e97b2f3b4d730a0bb0d75db44977b4a867e5cc89de3",
       "rr105PicturePreviousSha256": "caa2617fa6211bbed90a032c393df8318d3533c76bb1b436b5499f0588e22bb4",
       "rr105PicturePreviousBytes": 28926,
       "rr105PictureReview": "Keynote fix 4 (2026-11-12): default fallback changed from a classic chart to a picture of OPF's own preview, 2026-11-12, supervisor decision for the owner, vetoable. Verified part by part against a build of 4748ce45c: ppt/charts/chart1.xml and its relationships are removed, ppt/media/image-1-1.png and svg-1-1.svg are added, and only [Content_Types].xml, ppt/slides/_rels/slide1.xml.rels and ppt/slides/slide1.xml change; outside the mc:AlternateContent the slide is identical, the mc:Choice is identical but for its chartEx relationship id, and the chartEx, style, colors and workbook parts are byte-identical.",
       "rr81PreviousSha256": "4d82a4539fd94b5292bf557f14810e7110b84a1dc49ac71d84e83e1b7211f7b9",
       "rr20PreviousSha256": "85709dcc4c70c5a485bd70a8814bb6cbb8d4a8a493e6093234efc9ec7ffc9fab",
       "rr20PartCount": 34,
-      "rr20Bytes": 42000,
+      "rr20Bytes": 39822,
       "rr90PreviousSha256": "660b43ce01cbc87cb5d0d832af6ff2196fa9bc05b86b0afcd27ffada570d2c08",
       "rr90PreviousBytes": 28777,
       "wi5PreviousSha256": "397052a755399c5786ebaeb411f8acec38d530b05a649e1302e16c89b1ed31e7",

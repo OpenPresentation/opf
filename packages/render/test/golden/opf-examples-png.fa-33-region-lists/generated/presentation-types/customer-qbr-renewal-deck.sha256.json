@@ -2,40 +2,31 @@
   "deck": "generated/presentation-types/customer-qbr-renewal-deck.opf.json",
   "entries": {
     "generated/presentation-types/customer-qbr-renewal-deck.opf.json#0": {
-      "sha256": "014dd8a7f635c1216fcbcd28303c272682c6621689f5b2a903475e12305a24d6",
-      "bytes": 5489
+      "sha256": "29afaa330dc813d499d48aee9a98e299b582177621076dbdd3bc396542d77a73"
     },
     "generated/presentation-types/customer-qbr-renewal-deck.opf.json#1": {
-      "sha256": "0689087b12a8527a7e2996de1ab6f8e5958e7734dd946f51f90c7790d2799554",
-      "bytes": 8009
+      "sha256": "a6079ee4ec642ae36f7c1061b645d872a05e7ce8c38c93c5b3c4cf780f383cf9"
     },
     "generated/presentation-types/customer-qbr-renewal-deck.opf.json#2": {
-      "sha256": "374cd99eab8b36c2b417ea700701575565cd19351ef63cc3422e939059767495",
-      "bytes": 5579
+      "sha256": "774e38f1d068b8b48ae9f4b175ad66db27d9fa04e23df61340960ba376a02c06"
     },
     "generated/presentation-types/customer-qbr-renewal-deck.opf.json#3": {
-      "sha256": "3a5854d914e54aa5011638ad55b128072286b4525c13f4771a4147dd655265ad",
-      "bytes": 7523
+      "sha256": "d391093761e642d8438ef35e5b14475ac97d1cfca18dbc4decb610ab49ee6f67"
     },
     "generated/presentation-types/customer-qbr-renewal-deck.opf.json#4": {
-      "sha256": "6ae3b74ab6d742fd1002e8adcc6fad7839a72231a101569e95e4fb1e786a1efd",
-      "bytes": 4527
+      "sha256": "7799a76492aa59a5ba0c625e1e87595dd9e7ed5a451391c076ab2b1024514b56"
     },
     "generated/presentation-types/customer-qbr-renewal-deck.opf.json#5": {
-      "sha256": "d6e9efb279e30c0d90702d6d9f7b76157e1c1ae40d3844cef1f0b5af0afaa87a",
-      "bytes": 3577
+      "sha256": "c1df9096c8fed024a08ac6f8de2c6e9235cd729fff6e5e48cd703dd5a1c06a48"
     },
     "generated/presentation-types/customer-qbr-renewal-deck.opf.json#6": {
-      "sha256": "90d40b970178a367cb5d2e8fecbfb9be560844611a4c0830bc7e66bb79c05656",
-      "bytes": 10014
+      "sha256": "2f7f3b4cb35eb769b6fd67781d051d7096f0d877af711c4a4681e05549c77438"
     },
     "generated/presentation-types/customer-qbr-renewal-deck.opf.json#7": {
-      "sha256": "4bc114ece53717644f7567114cc53200e660557a71890378395a6a8ff247323d",
-      "bytes": 6917
+      "sha256": "51763ec6b88514f8d1c17217c067bb6fdec79f59405ad467e5d8e88eeb074806"
     },
     "generated/presentation-types/customer-qbr-renewal-deck.opf.json#8": {
-      "sha256": "a8803b52c385360b0fa5ce9f132fead18f4b93b146e4981ecf12b34c0e5c51be",
-      "bytes": 6359
+      "sha256": "82a538e262b0f64d48d7fcd7d857a6159362c387f45e1b2fc8da5ac034e4836a"
     }
   }
 }

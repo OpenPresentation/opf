@@ -2,40 +2,31 @@
   "deck": "generated/industries/veterinary-staffing-stabilization.opf.json",
   "entries": {
     "generated/industries/veterinary-staffing-stabilization.opf.json#0": {
-      "sha256": "1cb14f05f81f9384eb4a6b78955746e1cddd320449da3d70f4765b0a50369659",
-      "bytes": 6134
+      "sha256": "0b07e6e5b0df620b16f0bb952cb7db4082dea2edfca35f7e805f02b337548f77"
     },
     "generated/industries/veterinary-staffing-stabilization.opf.json#1": {
-      "sha256": "0689087b12a8527a7e2996de1ab6f8e5958e7734dd946f51f90c7790d2799554",
-      "bytes": 8009
+      "sha256": "a6079ee4ec642ae36f7c1061b645d872a05e7ce8c38c93c5b3c4cf780f383cf9"
     },
     "generated/industries/veterinary-staffing-stabilization.opf.json#2": {
-      "sha256": "febe5ced7be102eed12956ca86ac991a1292cb47649c99efbed01b0564ed313a",
-      "bytes": 5278
+      "sha256": "e0c5c24f5d307058f40e8c744f5755cf9f931415d8a03f737dbce351f7af5d80"
     },
     "generated/industries/veterinary-staffing-stabilization.opf.json#3": {
-      "sha256": "e0e8c9b2e48d54c99b82b9ce0c0d6578a82256f7f124eff010dbe220f45ba4c9",
-      "bytes": 7378
+      "sha256": "c95d2936b4fde5de0563db54728c96f893c4679dcd582c58006dd777167566bb"
     },
     "generated/industries/veterinary-staffing-stabilization.opf.json#4": {
-      "sha256": "6ae3b74ab6d742fd1002e8adcc6fad7839a72231a101569e95e4fb1e786a1efd",
-      "bytes": 4527
+      "sha256": "7799a76492aa59a5ba0c625e1e87595dd9e7ed5a451391c076ab2b1024514b56"
     },
     "generated/industries/veterinary-staffing-stabilization.opf.json#5": {
-      "sha256": "d6e9efb279e30c0d90702d6d9f7b76157e1c1ae40d3844cef1f0b5af0afaa87a",
-      "bytes": 3577
+      "sha256": "c1df9096c8fed024a08ac6f8de2c6e9235cd729fff6e5e48cd703dd5a1c06a48"
     },
     "generated/industries/veterinary-staffing-stabilization.opf.json#6": {
-      "sha256": "90d40b970178a367cb5d2e8fecbfb9be560844611a4c0830bc7e66bb79c05656",
-      "bytes": 10014
+      "sha256": "2f7f3b4cb35eb769b6fd67781d051d7096f0d877af711c4a4681e05549c77438"
     },
     "generated/industries/veterinary-staffing-stabilization.opf.json#7": {
-      "sha256": "9879f3a34ae09fe0517f7e8fef0852e2bada297d8d821954723637a7ae2b14b3",
-      "bytes": 8412
+      "sha256": "e9e95f2a5159083f5069068bf659cd5f2b6be5a7ba88f45dc1204cefdfedfdc1"
     },
     "generated/industries/veterinary-staffing-stabilization.opf.json#8": {
-      "sha256": "aa458358b47511dd3c46e02bc06bbbfec7cc5f2240d8d2282f9b8ce32c1824c3",
-      "bytes": 6409
+      "sha256": "98d5df667287230382da28021d6c2e7068dc156761b1938336ba205db941fde0"
     }
   }
 }

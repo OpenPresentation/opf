@@ -35,13 +35,13 @@ const moveTwoColumn = (gallery) => {
   gallery.layouts["two-column"].regions[1].regions[0].size = 2;
 };
 
-test("the fixtures cover exactly the kinds a fragment may declare", () => {
+test("the fixtures cover exactly the kinds a fragment may declare", async () => {
   const compared = [...VISUAL_KINDS.map(({ kind }) => kind), ...OTHER_KINDS, ...Object.keys(built.catalogDisplay)];
   assert.deepEqual([...compared].sort(), [...DRAWING_KINDS].sort());
 });
 
-test("an unchanged candidate draws every existing record the same and needs only a patch", () => {
-  const result = compareReleases(baseline, release("0.26.1"), engines);
+test("an unchanged candidate draws every existing record the same and needs only a patch", async () => {
+  const result = await compareReleases(baseline, release("0.26.1"), engines);
   const verdict = judge(result, []);
   assert.equal(verdict.ok, true, formatResult(result, verdict, minimumBump({ stability: result })));
   assert.deepEqual(verdict.changes, []);
@@ -51,8 +51,8 @@ test("an unchanged candidate draws every existing record the same and needs only
   assert.deepEqual(minimumBump({ fragments: [], stability: result }), { bump: "patch", reasons: [] });
 });
 
-test("an undeclared drawing change fails; declaring it passes and forces a minor train", () => {
-  const result = compareReleases(baseline, release("0.26.1", moveTwoColumn), engines);
+test("an undeclared drawing change fails; declaring it passes and forces a minor train", async () => {
+  const result = await compareReleases(baseline, release("0.26.1", moveTwoColumn), engines);
   assert.deepEqual(result.kinds.layouts.changed.map((change) => change.id), ["two-column"]);
   const undeclared = judge(result, []);
   assert.equal(undeclared.ok, false);
@@ -70,7 +70,7 @@ test("an undeclared drawing change fails; declaring it passes and forces a minor
   assert.equal(minimumBump({ fragments: [declaredBy] }).bump, "minor", "the declaration alone is enough when the comparison did not run");
 });
 
-test("a changed region is caught on the filled slide and a collapse change on the empty one", () => {
+test("a changed region is caught on the filled slide and a collapse change on the empty one", async () => {
   const region = (layout, name) => {
     const find = (list) => {
       for (const entry of list) {
@@ -80,26 +80,26 @@ test("a changed region is caught on the filled slide and a collapse change on th
     };
     return find(layout.regions);
   };
-  const flow = compareReleases(baseline, release("0.26.1", (gallery) => { region(gallery.layouts.metrics, "body").flow = "column"; }), engines);
+  const flow = await compareReleases(baseline, release("0.26.1", (gallery) => { region(gallery.layouts.metrics, "body").flow = "column"; }), engines);
   assert.deepEqual(flow.kinds.layouts.changed.map((change) => [change.id, change.slides]), [["metrics", [1]]]);
-  const keep = compareReleases(baseline, release("0.26.1", (gallery) => { region(gallery.layouts.metrics, "aside").empty = "keep"; }), engines);
+  const keep = await compareReleases(baseline, release("0.26.1", (gallery) => { region(gallery.layouts.metrics, "aside").empty = "keep"; }), engines);
   assert.ok(keep.kinds.layouts.changed.some((change) => change.id === "metrics" && change.slides.includes(2)));
 });
 
-test("color and font scheme changes are caught, through the themes that use them too", () => {
-  const color = compareReleases(baseline, release("0.26.1", (gallery) => { gallery.colorSchemes.studio.accent1 = "#AA0000"; }), engines);
+test("color and font scheme changes are caught, through the themes that use them too", async () => {
+  const color = await compareReleases(baseline, release("0.26.1", (gallery) => { gallery.colorSchemes.studio.accent1 = "#AA0000"; }), engines);
   const verdict = judge(color, []);
   assert.ok(verdict.undeclared.some((change) => change.key === "colorSchemes:studio"));
   assert.deepEqual(verdict.undeclared.map((change) => change.key).sort(), ["colorSchemes:studio", "themes:studio"], "the studio theme uses the studio color scheme, so it draws differently too and must be declared");
   const declare = fragment("mr-99-color", 'drawing: ["colorSchemes:studio", "themes:studio"]');
   assert.equal(judge(color, [declare]).ok, true);
-  const font = compareReleases(baseline, release("0.26.1", (gallery) => { gallery.fontSchemes.aptos.major = "Georgia"; }), engines);
+  const font = await compareReleases(baseline, release("0.26.1", (gallery) => { gallery.fontSchemes.aptos.major = "Georgia"; }), engines);
   assert.ok(font.kinds.fontSchemes.changed.some((change) => change.id === "aptos"), "a family change is a change even when the raster falls back to the same face");
   assert.equal(judge(font, []).ok, false);
 });
 
-test("a removed id fails until declared, and forces a minor train even when the stability run is all there is", () => {
-  const result = compareReleases(baseline, release("0.26.1", (gallery) => { delete gallery.tones.formal; }), engines);
+test("a removed id fails until declared, and forces a minor train even when the stability run is all there is", async () => {
+  const result = await compareReleases(baseline, release("0.26.1", (gallery) => { delete gallery.tones.formal; }), engines);
   const verdict = judge(result, []);
   assert.deepEqual(verdict.undeclared.map((change) => [change.key, change.removed]), [["tones:formal", true]]);
   assert.match(verdict.problems[0], /^tones:formal: removed; declare it/);
@@ -108,12 +108,12 @@ test("a removed id fails until declared, and forces a minor train even when the 
   assert.equal(judge(result, declared).ok, true);
   assert.equal(minimumBump({ fragments: declared, stability: result }).bump, "minor");
   // The display kinds count too.
-  const chart = compareReleases(baseline, release("0.26.1", (_, display) => { delete display.chartTypes[Object.keys(display.chartTypes)[0]]; }), engines);
+  const chart = await compareReleases(baseline, release("0.26.1", (_, display) => { delete display.chartTypes[Object.keys(display.chartTypes)[0]]; }), engines);
   assert.equal(judge(chart, []).ok, false);
 });
 
-test("new ids, display text and narrative content never fail and need no minor", () => {
-  const result = compareReleases(baseline, release("0.26.1", (gallery) => {
+test("new ids, display text and narrative content never fail and need no minor", async () => {
+  const result = await compareReleases(baseline, release("0.26.1", (gallery) => {
     gallery.layouts["two-column-copy"] = structuredClone(gallery.layouts["two-column"]);
     gallery.layouts["two-column"].name = "Two columns side by side";
     gallery.tones.formal = { ...gallery.tones.formal, description: "Reworded." };
@@ -125,8 +125,8 @@ test("new ids, display text and narrative content never fail and need no minor",
   assert.equal(minimumBump({ stability: result }).bump, "patch");
 });
 
-test("a declared id that did not change warns and does not fail", () => {
-  const result = compareReleases(baseline, release("0.26.1"), engines);
+test("a declared id that did not change warns and does not fail", async () => {
+  const result = await compareReleases(baseline, release("0.26.1"), engines);
   const verdict = judge(result, [fragment("mr-99-nothing", 'drawing: ["layouts:hero", "tones:formal"]')]);
   assert.equal(verdict.ok, true);
   assert.deepEqual(verdict.stale, ["layouts:hero", "tones:formal"]);
@@ -135,12 +135,12 @@ test("a declared id that did not change warns and does not fail", () => {
   // The declaration still counts for the release type: a declared drawing change is a minor train.
   assert.equal(minimumBump({ fragments: [fragment("mr-99-nothing", 'drawing: ["layouts:hero"]')], stability: result }).bump, "minor");
   // A narrative whose content changed is touched, so declaring it is no stale entry.
-  const reworded = compareReleases(baseline, release("0.26.1", (gallery) => { gallery.tones.formal = { ...gallery.tones.formal, description: "Reworded." }; }), engines);
+  const reworded = await compareReleases(baseline, release("0.26.1", (gallery) => { gallery.tones.formal = { ...gallery.tones.formal, description: "Reworded." }; }), engines);
   assert.deepEqual(judge(reworded, [fragment("mr-99-tone", 'drawing: ["tones:formal"]')]).stale, []);
 });
 
-test("a CATALOG_SCHEMA change is a new baseline: nothing fails, and the release is a minor one", () => {
-  const result = compareReleases(baseline, release("0.26.1", (gallery) => { delete gallery.layouts.hero; moveTwoColumn(gallery); }, 5), engines);
+test("a CATALOG_SCHEMA change is a new baseline: nothing fails, and the release is a minor one", async () => {
+  const result = await compareReleases(baseline, release("0.26.1", (gallery) => { delete gallery.layouts.hero; moveTwoColumn(gallery); }, 5), engines);
   assert.deepEqual(result.schema, { previous: 4, candidate: 5 });
   assert.equal(result.schemaChanged, true);
   const verdict = judge(result, []);
@@ -151,10 +151,10 @@ test("a CATALOG_SCHEMA change is a new baseline: nothing fails, and the release 
   const bump = minimumBump({ stability: result });
   assert.equal(bump.bump, "minor");
   assert.match(bump.reasons.join(), /CATALOG_SCHEMA 4 -> 5/);
-  assert.equal(minimumBump({ stability: compareReleases(baseline, release("0.26.1", () => {}, 3), engines) }).bump, "minor", "a lower schema is a change too");
+  assert.equal(minimumBump({ stability: await compareReleases(baseline, release("0.26.1", () => {}, 3), engines) }).bump, "minor", "a lower schema is a change too");
 });
 
-test("gateVersion refuses a patch when the release needs a minor, and the first shared train is a minor over 0.25.0", () => {
+test("gateVersion refuses a patch when the release needs a minor, and the first shared train is a minor over 0.25.0", async () => {
   const declared = [fragment("mr-99-two-column", 'drawing: ["layouts:two-column"]')];
   const gate = (previousVersion, version, fragments = []) => gateVersion({ previousVersion, version, fragments });
   assert.equal(gate("0.26.0", "0.26.1").ok, true, "nothing declared: a patch is fine");
@@ -170,18 +170,18 @@ test("gateVersion refuses a patch when the release needs a minor, and the first 
   assert.throws(() => satisfiesBump("5.0.0", "0.26.0", "patch"), /0\.x rule/);
 });
 
-test("the removed-id and schema reasons need no fragment: the release type reads the comparison", () => {
-  const removed = compareReleases(baseline, release("0.26.1", (gallery) => { delete gallery.themes.night; }), engines);
+test("the removed-id and schema reasons need no fragment: the release type reads the comparison", async () => {
+  const removed = await compareReleases(baseline, release("0.26.1", (gallery) => { delete gallery.themes.night; }), engines);
   assert.equal(gateVersion({ previousVersion: "0.26.0", version: "0.26.1", stability: removed }).ok, false);
   assert.equal(gateVersion({ previousVersion: "0.26.0", version: "0.27.0", stability: removed }).ok, true);
 });
 
-test("declaredDrawing counts only gallery fragments and names every declaring fragment", () => {
+test("declaredDrawing counts only gallery fragments and names every declaring fragment", async () => {
   const declared = declaredDrawing([fragment("a", 'drawing: ["layouts:hero"]'), fragment("b", 'drawing: ["layouts:hero", "tones:formal"]'), { slug: "c", packages: ["opf"], drawing: ["themes:night"] }]);
   assert.deepEqual([...declared], [["layouts:hero", ["changes/a.md", "changes/b.md"]], ["tones:formal", ["changes/b.md"]]]);
 });
 
-test("a prepared release's recorded declarations count like its fragments, and only for that version", () => {
+test("a prepared release's recorded declarations count like its fragments, and only for that version", async () => {
   const root = mkdtempSync(path.join(tmpdir(), "opf-release-drawing-"));
   try {
     mkdirSync(path.join(root, "packages", "gallery"), { recursive: true });
@@ -220,7 +220,7 @@ const writePackage = (dir, version, edit = () => {}, catalogSchema = built.CATAL
   return dir;
 };
 
-test("the baseline is the latest dist-tag, never the highest semver, and is cached by version", () => {
+test("the baseline is the latest dist-tag, never the highest semver, and is cached by version", async () => {
   const cache = path.join(scratch, "cache-latest");
   const calls = [];
   const deps = {
@@ -243,7 +243,7 @@ test("the baseline is the latest dist-tag, never the highest semver, and is cach
   assert.deepEqual([offline.version, offline.source], ["0.26.0", "cache"], "offline uses the version the last online run resolved");
 });
 
-test("offline without a cached baseline fails with the way out; an explicit directory or version needs no registry", () => {
+test("offline without a cached baseline fails with the way out; an explicit directory or version needs no registry", async () => {
   const cache = path.join(scratch, "cache-empty");
   assert.throws(() => resolveBaseline({ cacheDir: cache, offline: true }), /--offline needs a cached baseline.*--baseline-dir/);
   assert.throws(() => resolveBaseline({ cacheDir: cache, offline: true, baselineVersion: "0.26.0" }), /not in the baseline cache/);
@@ -324,7 +324,7 @@ test("the command: an invalid fragment fails the run instead of being ignored", 
   await assert.rejects(runMain("cmd-invalid", { fragments: { "mr-99-bad.md": gal('drawing: ["layouts"]') } }), /not <kind>:<id>/);
 });
 
-test("without a tracked packages/gallery the command checks nothing and exits 0", () => {
+test("without a tracked packages/gallery the command checks nothing and exits 0", async () => {
   const root = repo("cmd-untracked");
   const result = spawnSync(process.execPath, [SCRIPT, "--dir", root], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr);

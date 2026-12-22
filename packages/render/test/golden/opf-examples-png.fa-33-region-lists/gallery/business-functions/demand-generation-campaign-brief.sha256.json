@@ -2,44 +2,34 @@
   "deck": "gallery/business-functions/demand-generation-campaign-brief.opf.json",
   "entries": {
     "gallery/business-functions/demand-generation-campaign-brief.opf.json#0": {
-      "sha256": "06c686254f146a9275bc738a8ac580d90b8a8e11c522f7014c599486b667ef91",
-      "bytes": 6606
+      "sha256": "88e573c0aa1e0284f5f6cebc8a81ee869e6c3782354b2393859d4cb1e249d9de"
     },
     "gallery/business-functions/demand-generation-campaign-brief.opf.json#1": {
-      "sha256": "cad0707d4604d4d11de8302944fa0d4481db510a9291c36330780ea1f4dbac3d",
-      "bytes": 9604
+      "sha256": "3f9e9b62cc33e69b101d8c661367d1925af20bb217e99323d2f1d9939142834e"
     },
     "gallery/business-functions/demand-generation-campaign-brief.opf.json#2": {
-      "sha256": "03123fa87781df990f1395e06a1fe74734feb6a0ad153834f908ed6a24e960b0",
-      "bytes": 4122
+      "sha256": "0e6cd9d50c38b7e31b5e214c1279569929fbb38ac3bdcf12fc6ddeddfc8cdeb0"
     },
     "gallery/business-functions/demand-generation-campaign-brief.opf.json#3": {
-      "sha256": "ba9d031d3f3b16d696243b07bc50421ed3a007f4a6ecd5484c9417f44e4d4d8e",
-      "bytes": 8257
+      "sha256": "7b0ec19992e4b8d15432589def7bae39b8fd6d206fd219cb8a1538390287e37a"
     },
     "gallery/business-functions/demand-generation-campaign-brief.opf.json#4": {
-      "sha256": "d3edd4f2a66877d193bbeb3d14e4a80a6ac55eb2126391bec7eb76df46b33afd",
-      "bytes": 12094
+      "sha256": "72a6332d7eaed3a2531c786787ddd5a2fe60e8e999ec1662d8c710bae35aec28"
     },
     "gallery/business-functions/demand-generation-campaign-brief.opf.json#5": {
-      "sha256": "973eda15dcc1a0e492097d5b718b18ac229bc1e6a6d4a664c9ed4af05c1c4d49",
-      "bytes": 14354
+      "sha256": "1f5b665a6519342327aa1d8189b339ec9d24963bf6e70d55e6fbc85a8b893962"
     },
     "gallery/business-functions/demand-generation-campaign-brief.opf.json#6": {
-      "sha256": "624c48b4c5f8136f4a233db7cbfa9bb4b7829e6d679b7fb4c6171ed887330e99",
-      "bytes": 13267
+      "sha256": "fb84a64d8291f66034a0348cf6d8ec1ab01f0b4e1e4deaa2a7e36b7ed60da40c"
     },
     "gallery/business-functions/demand-generation-campaign-brief.opf.json#7": {
-      "sha256": "272295507dd1fe38bab766d6174478e5492324566bf738b5c5968dd9e1c1e9b7",
-      "bytes": 11865
+      "sha256": "cb8de7cae485d13007598ad5261f1e55caa7de122ecb868073bed755e5c7b402"
     },
     "gallery/business-functions/demand-generation-campaign-brief.opf.json#8": {
-      "sha256": "bc496c2e9b45574b78c0552bcf1e1687be32a819f1e38cf6410209da7caeea2e",
-      "bytes": 5913
+      "sha256": "87397661abd713371e7d29c4b1dcb5de816b58b77e866257d98f416b04a097b4"
     },
     "gallery/business-functions/demand-generation-campaign-brief.opf.json#9": {
-      "sha256": "33d4a3fa1ae77f8dc0d2289e101ec9234256c9231b7148e34468a003df835bd2",
-      "bytes": 10994
+      "sha256": "4a361eca1bc6c4146234f9ebd0478bf18037c73a385ecde5004f6b80bd090cd2"
     }
   }
 }

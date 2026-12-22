@@ -2,44 +2,34 @@
   "deck": "gallery/government/tax-portal-modernization.opf.json",
   "entries": {
     "gallery/government/tax-portal-modernization.opf.json#0": {
-      "sha256": "17117e9848e9ab2c880164bf8efaa9daa90ed94e140c9b5cc6aa8ff11b46e258",
-      "bytes": 10810
+      "sha256": "abfa3b7045de40fc062b8b1ccc4bd3b58bc45c577bcb5a322b37a9f9fc0df557"
     },
     "gallery/government/tax-portal-modernization.opf.json#1": {
-      "sha256": "baa14825404c998f67fe6aa74d436c53bf9d9704cd5b6b6949230c75cbc6f56a",
-      "bytes": 14127
+      "sha256": "cd69885efd2c1384410e004244245f9157333d549486ae5df453c7e53b428ef0"
     },
     "gallery/government/tax-portal-modernization.opf.json#2": {
-      "sha256": "bc7b0697cb942c90d03a846def4523735ad1ed2dab736409ec7f2c892021ac51",
-      "bytes": 4755
+      "sha256": "0c108916302d0f9ec076086770707e517887c253989a87620988dbeaee130d14"
     },
     "gallery/government/tax-portal-modernization.opf.json#3": {
-      "sha256": "194492be900c617978f1ad7108fede49748178a785816b8d0ef0a2fbf89a51ab",
-      "bytes": 10556
+      "sha256": "654039c8f11e57f2e1ad8c4df0add84162e9d488c24210fe44cb5e3369c14d45"
     },
     "gallery/government/tax-portal-modernization.opf.json#4": {
-      "sha256": "6ed9a74da10403d263c55a17aeb5528d3f83bc2f5650d7acae1469d38506462a",
-      "bytes": 14656
+      "sha256": "5f1b9e6bd94947cc0948a6e825959f043315eee9cfd6922497fac713bc9bfa6f"
     },
     "gallery/government/tax-portal-modernization.opf.json#5": {
-      "sha256": "51bf3c926bb8c33557d4f3c75b3e69f0ea3d2474811fb51f768e539cde29bf4d",
-      "bytes": 18350
+      "sha256": "dc7fafaa657a93a8b176745d2f4b2c626dbde6f99005257d79c52995c2fdf453"
     },
     "gallery/government/tax-portal-modernization.opf.json#6": {
-      "sha256": "5416fa8dab0e2ca1468711a695b3945a9c931153d75c1b2440e11b5d003620d9",
-      "bytes": 11852
+      "sha256": "3ac729658650b443b34d9141e57785d2b35d398bafef1e50c1474c125d0dbce5"
     },
     "gallery/government/tax-portal-modernization.opf.json#7": {
-      "sha256": "bbbabc68ca53d8fa2fa2c269657986e5a577bb2ebd080c630d6336d243e26b82",
-      "bytes": 22677
+      "sha256": "578b829864b29b5c91202bd4ffb5a95910a65353db6706a99f1425e652e12312"
     },
     "gallery/government/tax-portal-modernization.opf.json#8": {
-      "sha256": "397034a5c8abd88874c59fb27d47d691c8e6c5e770d65053681e1330755c69fe",
-      "bytes": 7805
+      "sha256": "edf81d81b7a582b59580927c976789251210657e0bbbedd3f9e8cb8a7249c6b3"
     },
     "gallery/government/tax-portal-modernization.opf.json#9": {
-      "sha256": "14dffefcd27e1c2cf2281db232ee48bd4ef4777a2b75cb90b6febc425fe69fc6",
-      "bytes": 13159
+      "sha256": "6f510278d870cb032c1ef68fd2932b128227c845bd0cb85c570b87af5db6c38e"
     }
   }
 }

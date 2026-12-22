@@ -177,9 +177,9 @@ describe("a missing peer", () => {
     // A copy outside node_modules is a project: npm install without -g, the renderer, its fonts, and the PNG converters.
     const prefix = `npm install @openpresentation/opf-render@${renderRange} `;
     assert.equal(missing.error.install.startsWith(prefix),true);
-    assert.match(missing.error.install.slice(prefix.length), /^@expo-google-fonts\/roboto@0\.4\.3 .*@resvg\/resvg-js@\^2\.6\.2 sharp@\^0\.35\.5$/);
+    assert.match(missing.error.install.slice(prefix.length), /^@expo-google-fonts\/roboto@0\.4\.3 .*resvg-napi@0\.15\.2 sharp@\^0\.35\.5$/);
     assert.ok(missing.error.error.includes(missing.error.install));
-    assert.ok(missing.error.missing.includes("@resvg/resvg-js@^2.6.2"));
+    assert.ok(missing.error.missing.includes("resvg-napi@0.15.2"));
     // A vector PDF needs sharp only when the deck has pictures; a raster PDF needs pdf-lib.
     assert.doesNotMatch(run(["convert", "deck.opf.json", "deck.pdf"], { cwd: isolated, bin: bin(), status: 2 }).error.install, /sharp|pdf-lib/);
     assert.match(run(["convert", "picture.opf.json", "deck.pdf"], { cwd: isolated, bin: bin(), status: 2 }).error.install, /sharp@/);

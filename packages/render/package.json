@@ -202,7 +202,7 @@
     "@expo-google-fonts/roboto-mono": "0.4.2",
     "@expo-google-fonts/stix-two-math": "0.4.0",
     "@expo-google-fonts/tinos": "0.4.2",
-    "@resvg/resvg-js": "^2.6.2",
+    "resvg-napi": "0.15.2",
     "pdf-lib": "^1.17.1",
     "sharp": "^0.35.5"
   },
@@ -339,7 +339,7 @@
     "@expo-google-fonts/tinos": {
       "optional": true
     },
-    "@resvg/resvg-js": {
+    "resvg-napi": {
       "optional": true
     },
     "pdf-lib": {
@@ -398,7 +398,7 @@
     "@hyzyla/pdfium": "3.0.0",
     "@jspawn/qpdf-wasm": "0.0.2",
     "@napi-rs/canvas": "1.1.1",
-    "@resvg/resvg-js": "2.6.2",
+    "resvg-napi": "0.15.2",
     "axe-core": "4.14.0",
     "esbuild": "0.28.2",
     "pdf-lib": "1.17.1",

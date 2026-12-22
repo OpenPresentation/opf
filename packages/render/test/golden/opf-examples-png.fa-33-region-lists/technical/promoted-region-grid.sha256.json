@@ -2,16 +2,13 @@
   "deck": "technical/promoted-region-grid.opf.json",
   "entries": {
     "technical/promoted-region-grid.opf.json#0": {
-      "sha256": "de2ee657e9c1f41a75356308c2ed5b2576fc44f64ae2dd170f295ae46417bb80",
-      "bytes": 6559
+      "sha256": "c3b9c2855040c340df860a0e689b89c5fd17cb801669e3714b483efd5b711645"
     },
     "technical/promoted-region-grid.opf.json#1": {
-      "sha256": "1f88441f2f0ebc765b3634d604ec7687bdb6ba8818fcbd6b2add40fb65ac1f32",
-      "bytes": 5779
+      "sha256": "d596de71c316a37f82f6d19fcf5fc20bf0eca158d16e928ea49a8291e2ef29cb"
     },
     "technical/promoted-region-grid.opf.json#2": {
-      "sha256": "eb0e7d967697ece757e9e335823cbdb3bcd6e7b416c72ca75abb33d0d22329f7",
-      "bytes": 4588
+      "sha256": "2ac0770241fcd4a318f4d052e3e7745a4c1c74a66dcff97674baff5ca89efebf"
     }
   }
 }

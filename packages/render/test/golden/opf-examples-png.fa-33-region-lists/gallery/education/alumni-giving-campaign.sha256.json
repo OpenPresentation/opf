@@ -2,28 +2,22 @@
   "deck": "gallery/education/alumni-giving-campaign.opf.json",
   "entries": {
     "gallery/education/alumni-giving-campaign.opf.json#0": {
-      "sha256": "c6cc160c89d542edc310e3b0ceb53b1ff413e367649c65e2c901c5278d236115",
-      "bytes": 9539
+      "sha256": "4262644d0bb0c41517933aced0a74d68fb282c8e3d15c79089dc52c583e3c78d"
     },
     "gallery/education/alumni-giving-campaign.opf.json#1": {
-      "sha256": "33aea18e811e612b2bbcbace6fb89a4e7ee267ec354d245ff5212bb71249c641",
-      "bytes": 14019
+      "sha256": "a063527e6ddf7b29e79ee8972265e8530acfe0751ac4083a1579faed673f1d32"
     },
     "gallery/education/alumni-giving-campaign.opf.json#2": {
-      "sha256": "f36d3a453ab7a42f600428675e1bde12fc00747137585af5a74f88f0f9eb64af",
-      "bytes": 12259
+      "sha256": "b7206020b31d792eed0d5001cdda5400e06b8102a71025fab39624324642afd4"
     },
     "gallery/education/alumni-giving-campaign.opf.json#3": {
-      "sha256": "02270e81f7c58b15f2df56ae4a29e3e4df88c1a674dc00428940ce94560ba94f",
-      "bytes": 11585
+      "sha256": "f0bedd444baeac539016fa3e6163b00de22957a9184d6db6f167eae0eb582316"
     },
     "gallery/education/alumni-giving-campaign.opf.json#4": {
-      "sha256": "b554b1349c50800638e99ef404f24587b50aaaa3c80b24fda32be5ff4b5cfc4d",
-      "bytes": 17172
+      "sha256": "c01932df2ade97da36518491670ce79e023ff9e8b3b267d44331b8de27d9b2fe"
     },
     "gallery/education/alumni-giving-campaign.opf.json#5": {
-      "sha256": "71c83f917c3134282588d9f59200d2537db2757cee759c8d164a2be3be87c060",
-      "bytes": 10920
+      "sha256": "1c34fdf6c3bcc7e7ee1675053ed3dd3029e566d110261521660661a5cd166f1a"
     }
   }
 }

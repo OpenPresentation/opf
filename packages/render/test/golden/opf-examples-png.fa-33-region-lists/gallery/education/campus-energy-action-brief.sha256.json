@@ -2,28 +2,22 @@
   "deck": "gallery/education/campus-energy-action-brief.opf.json",
   "entries": {
     "gallery/education/campus-energy-action-brief.opf.json#0": {
-      "sha256": "61481d9c3f0edd20f45df8000fb24d87d12db6c14856993ef65435d005625a90",
-      "bytes": 6848
+      "sha256": "27b77ab8181f45381dcddeb3fbeae0cbee33ea8ca051f6894f1a1856276d57bb"
     },
     "gallery/education/campus-energy-action-brief.opf.json#1": {
-      "sha256": "9962523500a3a516c54f80308aa8172ff8fc8ddbf4750525c0b013b13aa83147",
-      "bytes": 10815
+      "sha256": "31673b5896e4bd12080c31d276d5caa005260f7d36ef84238e543a5b2ed0c80e"
     },
     "gallery/education/campus-energy-action-brief.opf.json#2": {
-      "sha256": "9f36586cf382ec5c8e9b7fcb654b56009c7c44ff8278c4e9242677ed45f6477c",
-      "bytes": 3851
+      "sha256": "ac0aeb10a3efa9da57bba32181ea71f42af9ea9655d99dc6205c4751bf842b2d"
     },
     "gallery/education/campus-energy-action-brief.opf.json#3": {
-      "sha256": "23ee98520803d9be9f216c714d8240afbf5ae41d2d3e74817a0e7e02a9bfee07",
-      "bytes": 8211
+      "sha256": "9e1a2a64570eb2bf1da87f41f4af84550e89fb9708ca04f1b78dd5b7de7927cf"
     },
     "gallery/education/campus-energy-action-brief.opf.json#4": {
-      "sha256": "1d83a1bb1bd89368c04c8965cd345fe4dc4eb4e310e9ab9f018543df55c8dc19",
-      "bytes": 13374
+      "sha256": "9ad8ce9384595f48d3b28893502579a31f0e74580fe912aa92ef064b5f0789aa"
     },
     "gallery/education/campus-energy-action-brief.opf.json#5": {
-      "sha256": "62485e4e946a40fbd8001d3bad59c74def9cf432aa7f20edf4148d9559eed5ee",
-      "bytes": 8169
+      "sha256": "63f2402d6f32ff18b5a180f30a0c29d51288a6c31fc93907e1943fc3e73a2846"
     }
   }
 }

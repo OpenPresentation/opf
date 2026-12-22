@@ -6,7 +6,7 @@ import { OPFRenderError } from "./svg.js";
 
 /** What each converter is for and the range the renderer is tested with (the same ranges as `peerDependencies` in package.json). */
 export const CONVERTERS = Object.freeze({
-  "@resvg/resvg-js": { range: "^2.6.2", purpose: "PNG output, raster-mode PDF and the raster fallback of vector PDF", load: () => import("@resvg/resvg-js") },
+  "resvg-napi": { range: "0.15.2", purpose: "PNG output, raster-mode PDF and the raster fallback of vector PDF", load: () => import("resvg-napi") },
   sharp: { range: "^0.35.5", purpose: "decoding WebP and rotated JPEG pictures for PNG output, and pictures in vector PDF output", load: () => import("sharp") },
   "pdf-lib": { range: "^1.17.1", purpose: "raster-mode PDF output (`mode: \"raster\"`)", load: () => import("pdf-lib") },
 });

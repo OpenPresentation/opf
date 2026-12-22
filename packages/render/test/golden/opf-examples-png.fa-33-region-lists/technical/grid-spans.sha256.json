@@ -2,12 +2,10 @@
   "deck": "technical/grid-spans.opf.json",
   "entries": {
     "technical/grid-spans.opf.json#0": {
-      "sha256": "71ef348e1cfedb9a5e441472dffc4040c8c4c571e6fa3b17e517067cf43c3a25",
-      "bytes": 6023
+      "sha256": "ecdb23983355c4cbe97d4b71ee2cb23c33261cee02fe4b15b2644cbfb26a2f18"
     },
     "technical/grid-spans.opf.json#1": {
-      "sha256": "e69760acb270d59dddb4e2caea78bd4e195a4e59535db7bee7119ba527fe8be2",
-      "bytes": 8053
+      "sha256": "06d460139090e3b0a622c4bf5385e63d8f8b9bccbdd8bac78fb8c0fc2d9b0def"
     }
   }
 }
