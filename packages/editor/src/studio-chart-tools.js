@@ -41,8 +41,8 @@ let nextId = 0;
 export function createStudioTools(host, editor, onStatus) {
   const doc = host.ownerDocument;
   const area = doc.createElement("section");
-  area.id = "opf-studio-tools-" + ++nextId;
-  area.className = "opf-ui opf-studio-tools";
+  area.id = "opf-object-tools-" + ++nextId;
+  area.className = "opf-ui opf-object-tools";
   area.hidden = true;
   const close = doc.createElement("button");
   close.type = "button";
