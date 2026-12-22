@@ -1,7 +1,7 @@
 {
   "description": "Known differences between two engines, each for named slides and kinds. An engine's difference from its own approved output is never excused here. One that stops happening is reported so that it can be removed.",
   "expected": [
-    {"engine": "chromium", "cases": ["emoji-and-scripts-1"], "kinds": ["baseline", "text-extent", "text-color", "glyphs"], "reason": "Browsers draw emoji in color; Node PNG draws them in one color (documented)."},
+    {"engine": "pdf", "cases": ["emoji-and-scripts-1"], "kinds": ["baseline", "clipping", "text-color", "glyphs"], "reason": "The vector PDF draws emoji in one color (documented); browsers and Node PNG draw them in color."},
     {"engine": "firefox", "cases": ["emoji-and-scripts-1"], "kinds": ["text-color"], "reason": "Firefox draws the blue of the French flag emoji black, with the whole font too."},
     {"engine": "webkit", "cases": ["emoji-and-scripts-2", "multilingual-slides-2"], "kinds": ["baseline"], "reason": "Playwright's WebKit on Linux raises some Arabic letters, with the whole font too. Not checked in Safari."},
     {"engine": "chromium", "cases": ["multilingual-slides-4", "typography-2"], "kinds": ["text-extent", "glyphs"], "reason": "Letter-spaced text has no pinned width in the drawing, and Chromium spaces it wider."},

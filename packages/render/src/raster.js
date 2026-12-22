@@ -2,7 +2,7 @@ import {prepareRasterImages} from './raster-images.js';
 import {OPFRenderError,packageName,toSvg} from './svg.js';
 import {slideArguments,slideSources} from './slide-sources.js';
 import {separateLigatures} from './font-compatibility.js';
-import {monochromeColorFonts,rasterFontFiles} from './color-fonts.js';
+import {addMonochromeFallback,outlineFontFiles,separateFadedColorText} from './color-fonts.js';
 import {dropScriptTextLength,pinScriptClusters} from './raster-text.js';
 import {outlineRasterMarkers} from './raster-markers.js';
 import {isConverterMissing,loadConverter} from './converters.js';
@@ -131,12 +131,11 @@ async function rasterizeSvg(svgInput, options, {strictMarker=false}={}) {
   // First, so a missing rasterizer is what a lean install hears about, not the fonts it would need next.
   await loadConverter("resvg-napi");
   const scale = positiveNumber(options.scale, "scale", DEFAULT_RASTER_SCALE);
-  // FF-45: resvg draws no COLRv1 or OT-SVG color glyphs; the color faces stay out of its font list (see color-fonts.js).
   const settings = fontSettings(options);
-  const fontFiles = rasterFontFiles([
+  const fontFiles = [
     ...(settings.useBundledFonts ? await bundledFontFiles() : []),
     ...settings.fontFiles
-  ]);
+  ];
   const font = {
     loadSystemFonts: settings.loadSystemFonts,
     fontFiles,
@@ -145,20 +144,22 @@ async function rasterizeSvg(svgInput, options, {strictMarker=false}={}) {
     sansSerifFamily: options.sansSerifFamily ?? options.defaultFontFamily ?? "Roboto",
     monospaceFamily: options.monospaceFamily ?? "Roboto Mono"
   };
+  // The steps that read glyph outlines work without the color faces, which have none (color-fonts.js).
+  const outlineFont = { ...font, fontFiles: outlineFontFiles(fontFiles) };
   const dpi = positiveNumber(options.dpi, "dpi", 96);
 
   // opf-render#189: Korean graphemes are pinned at HarfBuzz's pens (the browser's shaper) through the fonts handle's shaper,
   // or that of the bundled handle the conversion draws with; at fontkit's when neither has one.
   const shape = options.fonts?.outlines?.shape ?? (settings.useBundledFonts ? (await bundledFonts()).outlines?.shape : undefined);
-  const pinning = { ...font, shape };
+  const pinning = { ...outlineFont, shape };
   const prepareText = async text => dropScriptTextLength(await pinScriptClusters(text, pinning));
   // An SVG used as an image draws its text with the slide's fonts, so its text is prepared the same way.
-  const nestedSvg = text => prepareText(separateLigatures(monochromeColorFonts(text)));
+  const nestedSvg = text => prepareText(separateLigatures(addMonochromeFallback(separateFadedColorText(text))));
   // FF-31: resvg ignores the SVG's ligature properties, so separate the letters a Gelasio ligature would join.
-  // FF-45: color families (Noto Color Emoji) are drawn with their monochrome stand-in, which resvg can draw.
+  // FF-45: a color family (Noto Color Emoji) draws with its monochrome stand-in when only that is loaded.
   // FF-44: resvg shapes Korean without its language, so pin each grapheme, and misreads the width of complex scripts (raster-text.js).
-  const prepared=separateLigatures(monochromeColorFonts(await prepareRasterImages(normalizeSvgInput(svgInput), { nestedSvg })));
-  const markers=await outlineRasterMarkers(prepared,{font,shape,report:options.onDiagnostic,strict:strictMarker,fail:(code,message)=>new OPFRenderError(code,message)});
+  const prepared=separateLigatures(addMonochromeFallback(separateFadedColorText(await prepareRasterImages(normalizeSvgInput(svgInput), { nestedSvg }))));
+  const markers=await outlineRasterMarkers(prepared,{font:outlineFont,shape,report:options.onDiagnostic,strict:strictMarker,fail:(code,message)=>new OPFRenderError(code,message)});
   const svg = await prepareText(markers);
 
   try {
