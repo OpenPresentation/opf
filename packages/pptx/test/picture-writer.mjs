@@ -1,9 +1,9 @@
-// OPF's own picture writer (src/picture-writer.js) against the vendored fork: every deck below is exported with both and the two files
+// OPF's own picture writer (src/picture-writer.js) against PptxGenJS: every deck below is exported with both and the two files
 // are byte-identical. scripts/compare-writers.mjs does the same over the example decks.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {toPptx} from '../dist/index.js';
-import {PICTURE_WRITER, pictureWriterPlan, pictureXml} from '../dist/picture-writer.js';
+import {pictureWriterPlan, pictureXml} from '../dist/picture-writer.js';
+import {readImageFile} from '../dist/image-fallback-browser.js';
 import {compareWriters} from '../scripts/compare-writers.mjs';
 
 const file = (name, type) => `data:image/${type};base64,${readFileSync(new URL(`fixtures/images/${name}`, import.meta.url)).toString('base64')}`;
@@ -21,22 +21,16 @@ const covered = {
   'quote photo': deck({quote: {text: 'Said so', attribution: 'Someone', photo: {src: png}}}),
 };
 
-for (const [name, presentation] of Object.entries(covered)) {
-  const {objects, differences} = await compareWriters(presentation, {}, 'picture');
-  const pictures = objects.filter(({kind}) => kind === 'picture');
-  assert.ok(pictures.length, `${name}: there is a picture`);
-  assert.deepEqual(pictures.filter(picture => !picture.covered), [], `${name}: OPF writes every picture`);
-  assert.deepEqual(differences, [], `${name}: the file is the fork's, byte for byte`);
-}
+for (const [name, presentation] of Object.entries(covered)) assert.deepEqual(await compareWriters(presentation), [], `${name}: the file is PptxGenJS's, byte for byte`);
 
-// What is not covered stays with the fork, whole, and says why.
+// An option or value that the writer does not know has a reason, and toPptx refuses it (test/package-writer.mjs).
 const options = {objectName: 'P', data: png, x: 1, y: 1, w: 2, h: 1, altText: ''};
 const reason = changed => pictureWriterPlan({...options, ...changed}).reason;
 assert.equal(reason({}), undefined);
 assert.equal(reason({sizing: undefined}), undefined, 'an option that is not set does not count');
 assert.equal(reason({sizing: {type: 'cover'}}), 'option sizing');
-assert.equal(reason({w: 0}), 'value of option w', 'the fork draws a picture without a width one inch wide');
-assert.equal(reason({data: svg}), 'value of option data', 'an SVG takes two relationships');
+assert.equal(reason({w: 0}), 'value of option w');
+assert.equal(reason({data: svg}), 'value of option data', 'index.js adds an SVG itself');
 assert.equal(reason({data: undefined}), 'no option data');
 assert.equal(reason({objectName: undefined}), 'no option objectName');
 
@@ -44,7 +38,14 @@ assert.equal(reason({objectName: undefined}), 'no option objectName');
 const {plan} = pictureWriterPlan({...options, hyperlink: {url: 'https://example.com/'}});
 assert.match(pictureXml(plan, 7, 3, 4), /<p:cNvPr id="7" name="P" descr="preencoded.png"><a:hlinkClick r:id="rId4"[^>]*\/><\/p:cNvPr>[\s\S]*<a:blip r:embed="rId3">/);
 
-const events = [];
-await toPptx(covered.PNG, {[PICTURE_WRITER]: {mode: 'own', report: event => events.push(event)}});
-assert.ok(events.length && events.every(({picture, covered: own}) => typeof picture === 'string' && own));
-console.log(`PASS ${Object.keys(covered).length} decks with pictures are byte-identical to the fork's; the others are reported.`);
+// In a browser a picture by path is a file of the page's own site.
+{
+  const {fetch} = globalThis;
+  try {
+    globalThis.fetch = async path => path === '/logo.png' ? new Response(new Uint8Array([1, 2, 3])) : new Response('', {status: 404});
+    assert.deepEqual([...await readImageFile('/logo.png')], [1, 2, 3]);
+    await assert.rejects(readImageFile('/missing.png'), /could not be loaded \(404\)/);
+  } finally { globalThis.fetch = fetch; }
+}
+
+console.log(`PASS ${Object.keys(covered).length} decks with pictures are byte-identical to PptxGenJS's; what the writer does not know has a reason.`);

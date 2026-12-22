@@ -1,20 +1,12 @@
-// OPF's own writer for tables (a:tbl). It replaces the output of the vendored PptxGenJS fork. src/package-writer.js writes the table's
-// frame and numbers its links.
-//
-// A table is written whole by one writer. `tableWriterPlan` names the reason a table is not covered, and test/table-writer.mjs and
-// scripts/compare-writers.mjs report every table the fork still writes. The XML is byte-identical to the fork's (pptxgenjs-plus 4.3.4,
-// MIT, vendor/pptxgenjs/LICENSE), its white space included, so the change of writer changes no exported file and every later rewrite
-// in index.js finds the text it expects.
+// OPF's writer for tables (a:tbl). src/package-writer.js writes the table's frame and numbers its links. `tableWriterPlan` checks every
+// option and value and names what the writer does not know. The XML, white space included, is that of PptxGenJS (pptxgenjs-plus 4.3.4,
+// MIT; see DEPENDENCY-NOTES.md), which wrote tables before: the later rewrites in index.js find the text they expect. One difference is a
+// correction: PptxGenJS read cell margins under a point as inches, which filled a very small slide's table with empty space.
 import {PARAGRAPH_OPTIONS, RUN_OPTIONS, endXml, hasOnly, isColor, isPercent, isSize, isText, paragraphsXml, solidFillXml, unknownOption} from './text-writer.js';
 import {escapeXmlText as escape} from './xml-text.js';
 
-/** Internal option of toPptx for the comparison tools, not public API; as CHART_WRITER (chart-writer.js), with `{table, covered, reason}`. */
-export const TABLE_WRITER = Symbol.for('@openpresentation/opf-pptx/table-writer');
-
 const EMU_PER_INCH = 914400, EMU_PER_POINT = 12700;
 const ANCHOR = {top: 't', middle: 'ctr', bottom: 'b'};
-// The fork reads a length over 100 as EMU and a zero one as absent.
-const inches = value => isSize(value) && value <= 100;
 const emu = value => Math.round(value * EMU_PER_INCH), points = value => Math.round(value * EMU_PER_POINT);
 
 const {hyperlink: _link, breakLine: _break, ...CELL_TEXT} = RUN_OPTIONS;
@@ -26,12 +18,12 @@ const CELL_OPTIONS = {
 const TABLE_OPTIONS = {
   // The name and box are in the table's frame (package-writer.js).
   objectName: isText, x: Number.isFinite, y: Number.isFinite, w: isSize, h: isSize, autoPage: value => value === false,
-  rowH: value => Array.isArray(value) && value.every(inches), colW: value => Array.isArray(value) && value.every(inches),
+  rowH: value => Array.isArray(value) && value.every(isSize), colW: value => Array.isArray(value) && value.every(isSize),
   fontFace: isText, fontSize: isSize, color: isColor, valign: CELL_OPTIONS.valign,
   // Top, right, bottom, left.
   border: value => Array.isArray(value) && value.length === 4 && value.every(side => side?.type === 'none' ? hasOnly(side, 'type') : side?.type === 'solid' && hasOnly(side, 'type', 'color', 'pt') && isColor(side.color) && isSize(side.pt)),
-  // In points. The fork reads margins as inches when the top one is under a point.
-  margin: value => Array.isArray(value) && value.length === 4 && value.every(side => Number.isFinite(side) && side >= 0) && value[0] >= 1,
+  // In points.
+  margin: value => Array.isArray(value) && value.length === 4 && value.every(side => Number.isFinite(side) && side >= 0),
 };
 
 // Each row's cells by grid column: a cell, `{across}` or `{down}` where one from the left or from above spans over it. Undefined where
@@ -64,7 +56,7 @@ function gridOf(rows, columnCount) {
   return grid;
 }
 
-/** What the writer needs to write one table, or why it does not: `{plan}` or `{reason}`. Takes the arguments of the fork's `addTable`. */
+/** What the writer needs to write one table, or why it cannot: `{plan}` or `{reason}`. Takes the arguments of `addTable`. */
 export function tableWriterPlan(rows, options) {
   const unknown = unknownOption(options, TABLE_OPTIONS);
   if (unknown) return {reason: unknown};

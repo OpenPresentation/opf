@@ -1,10 +1,9 @@
-// OPF's own package writer (src/package-writer.js, src/package-parts.js) against the vendored fork: every deck below is exported with
+// OPF's own package writer (src/package-writer.js, src/package-parts.js) against PptxGenJS: every deck below is exported with
 // both and the two files are byte-identical. scripts/compare-writers.mjs does the same over the example decks.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {strFromU8, unzipSync} from 'fflate';
-import {toPptx} from '../dist/index.js';
-import {PACKAGE_WRITER, PackageWriter} from '../dist/package-writer.js';
+import {strFromU8} from 'fflate';
+import {PackageWriter} from '../dist/package-writer.js';
 import {compareWriters} from '../scripts/compare-writers.mjs';
 
 const file = (name, type) => `data:image/${type};base64,${readFileSync(new URL(`fixtures/images/${name}`, import.meta.url)).toString('base64')}`;
@@ -27,36 +26,22 @@ const covered = {
   'more than nine slides': {name: 'Many', slides: Array.from({length: 11}, (_, index) => ({title: `Slide ${index + 1}`, chart}))},
 };
 
-for (const [name, presentation] of Object.entries(covered)) {
-  const {objects, differences} = await compareWriters(presentation);
-  assert.deepEqual(objects.filter(object => !object.covered), [], `${name}: OPF writes everything`);
-  assert.deepEqual(objects.filter(({kind}) => kind === 'package').length, 1, name);
-  assert.deepEqual(differences, [], `${name}: the file is the fork's, byte for byte`);
-}
+for (const [name, presentation] of Object.entries(covered)) assert.deepEqual(await compareWriters(presentation), [], `${name}: the file is PptxGenJS's, byte for byte`);
 
-// A deck with one object that is not covered is the fork's as a whole, with the reason.
-const box = {objectName: 'S', x: 1, y: 1, w: 1, h: 1}, writer = new PackageWriter({width: 10, height: 5, title: 't'}), slide = writer.addSlide();
-slide.background = {color: 'FFFFFF'};
-slide.addShape('rect', box).addShape('rect', {...box, shadow: {}});
-slide.addNotes('n');
-assert.throws(() => { slide.transition = {}; }, TypeError, 'a property the writer does not know is not lost');
-assert.deepEqual(writer.uncovered, ['option shadow']);
-const calls = [], vendor = {addShape: (...args) => calls.push(['addShape', ...args]), addNotes: text => calls.push(['addNotes', text])};
-writer.replay({addSlide: () => vendor});
-assert.deepEqual(vendor.background, {color: 'FFFFFF'});
-assert.deepEqual(calls, [['addShape', 'rect', box], ['addShape', 'rect', {...box, shadow: {}}], ['addNotes', 'n']]);
+// What a writer does not know is an error with the reason, not a file without it.
+const box = {objectName: 'S', x: 1, y: 1, w: 1, h: 1}, slide = new PackageWriter({width: 10, height: 5, title: 't'}).addSlide();
+assert.throws(() => slide.addShape('rect', {...box, shadow: {}}), {message: '"S" on slide 1 cannot be written: option shadow.'});
+assert.throws(() => slide.addChart('area3D', [], {...box, objectName: 'C'}), {message: '"C" on slide 1 cannot be written: chart type area3D.'});
+assert.throws(() => { slide.background = {path: 'a.png'}; }, {message: 'The background of slide 1 cannot be written.'});
+assert.throws(() => { slide.transition = {}; }, TypeError);
 
 // A link object used twice is one relationship, and identical pictures are one part.
 const own = new PackageWriter({width: 10, height: 5, title: 't', headingFont: 'A & B', bodyFont: 'C'}), page = own.addSlide(), hyperlink = {url: 'https://example.com/?a&b'};
 for (const objectName of ['one', 'two']) page.addImage({...box, objectName, data: png, hyperlink});
 const entries = own.entries(), relationships = strFromU8(entries['ppt/slides/_rels/slide1.xml.rels']);
-assert.deepEqual(own.uncovered, []);
 assert.equal(relationships.match(/relationships\/hyperlink"/g).length, 1);
 assert.equal(relationships.match(/Target="\.\.\/media\/image-1-1\.png"/g).length, 2);
 assert.deepEqual(Object.keys(entries).filter(path => path.startsWith('ppt/media/')), ['ppt/media/image-1-1.png']);
 assert.match(strFromU8(entries['ppt/theme/theme1.xml']), /<a:latin typeface="A &amp; B"\/>/);
 
-const events = [];
-unzipSync(await toPptx(covered['one empty slide'], {[PACKAGE_WRITER]: {mode: 'own', report: event => events.push(event)}}));
-assert.deepEqual(events, [{package: 'pptx', covered: true}]);
-console.log(`PASS ${Object.keys(covered).length} decks are byte-identical to the fork's as whole packages.`);
+console.log(`PASS ${Object.keys(covered).length} decks are byte-identical to PptxGenJS's as whole packages.`);

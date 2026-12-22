@@ -182,7 +182,7 @@ function planOne(item, geometry, automatic, reject, textMeasurement, collectMeas
 }
 
 /**
- * The text's own height as PowerPoint stacks it (px): each line at its paragraph's exact spacing (a:lnSpc a:spcPts, which PptxGenJS
+ * The text's own height as PowerPoint stacks it (px): each line at its paragraph's exact spacing (a:lnSpc a:spcPts, which the package writer
  * writes in whole hundredths of a point) and each later list entry's space before (a:spcBef), with no space after and no insets
  * (addNativeBody and nativeBodyDefaults write both as 0). It is what PowerPoint centers in a box anchored in the middle, and what it
  * puts against the bottom of one anchored at the bottom.
@@ -413,7 +413,7 @@ function nativeNumbering(entries) {
 }
 
 /** Whole authored paragraphs, retaining hard breaks only. Styling uses selected native families. */
-/** FR-13: a letterSpacing in em as PowerPoint's spc in points at `fontSize` points (PptxGenJS charSpacing), on PowerPoint's 0.01 pt grid. */
+/** FR-13: a letterSpacing in em as PowerPoint's spc in points at `fontSize` points (the package writer's charSpacing), on PowerPoint's 0.01 pt grid. */
 const letterSpacingPoints = (em, fontSize) => Math.round(em * fontSize * 100) / 100;
 
 export function addNativeBody(slide, plan, context, options, helpers) {
@@ -544,7 +544,7 @@ const zeroParagraphSpace = pPr => {
 };
 
 /**
- * opf#1552: the weight and slant of every run, written (`b="0"` and `i="0"` too). The vendored writer emits `b` and `i` only when set, so a
+ * opf#1552: the weight and slant of every run, written (`b="0"` and `i="0"` too). The package writer emits `b` and `i` only when set, so a
  * regular run carried neither and read them from a level-1 paragraph's chain: the shape's list style (`a:lvl1pPr`), then the layout's
  * placeholder, which is bold where the layout's sample text was (template-layouts.js writes `b="1"` into every level). The list style's
  * `a:defPPr` is not one of the level styles and never reached the runs. Every other run property the layout's placeholder can set (size,

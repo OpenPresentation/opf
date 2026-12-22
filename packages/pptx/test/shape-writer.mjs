@@ -1,8 +1,7 @@
-// OPF's own shape and text box writer (src/shape-writer.js, src/text-writer.js) against the vendored fork: every deck below is exported
+// OPF's own shape and text box writer (src/shape-writer.js, src/text-writer.js) against PptxGenJS: every deck below is exported
 // with both and the two files are byte-identical. scripts/compare-writers.mjs does the same over the example decks.
 import assert from 'node:assert/strict';
-import {toPptx} from '../dist/index.js';
-import {SHAPE_WRITER, shapeWriterPlan, shapeXml, textWriterPlan} from '../dist/shape-writer.js';
+import {shapeWriterPlan, shapeXml, textWriterPlan} from '../dist/shape-writer.js';
 import {compareWriters} from '../scripts/compare-writers.mjs';
 
 const deck = (slide, extra = {}) => ({name: 'Shape writer', ...extra, slides: [{title: 'Shapes & "text" <here>', ...slide}]});
@@ -27,21 +26,15 @@ const covered = {
   'dark variant': deck({items}, {design: {variant: 'dark1'}}),
 };
 
-for (const [name, presentation] of Object.entries(covered)) {
-  const {objects, differences} = await compareWriters(presentation, {}, 'shape');
-  const shapes = objects.filter(({kind}) => kind === 'shape');
-  assert.ok(shapes.length, `${name}: there is a shape`);
-  assert.deepEqual(shapes.filter(shape => !shape.covered), [], `${name}: OPF writes every shape`);
-  assert.deepEqual(differences, [], `${name}: the file is the fork's, byte for byte`);
-}
+for (const [name, presentation] of Object.entries(covered)) assert.deepEqual(await compareWriters(presentation), [], `${name}: the file is PptxGenJS's, byte for byte`);
 
-// What is not covered stays with the fork, whole, and says why.
+// An option or value that the writer does not know has a reason, and toPptx refuses it (test/package-writer.mjs).
 const box = {objectName: 'S', x: 1, y: 1, w: 2, h: 1}, frame = {...box, color: '112233', fontFace: 'Arial', fontSize: 12, margin: 0};
 const shapeReason = (changed, shape = 'rect') => shapeWriterPlan(shape, {...box, ...changed}).reason;
 assert.equal(shapeReason({}), undefined);
 assert.equal(shapeReason({shadow: undefined}), undefined, 'an option that is not set does not count');
 assert.equal(shapeReason({shadow: {}}), 'option shadow');
-assert.equal(shapeReason({x: 100}), 'value of option x', 'the fork reads 100 inches or more as EMU');
+assert.match(shapeXml(shapeWriterPlan('rect', {...box, x: 150}).plan, 2), /<a:off x="137160000" y="914400"\/>/, 'a place far off the slide is in inches (PptxGenJS read EMU)');
 assert.equal(shapeReason({fill: {color: 'red'}}), 'value of option fill');
 assert.equal(shapeReason({line: {color: '112233', glow: 1}}), 'value of option line');
 assert.equal(shapeReason({w: undefined}), 'no option w');
@@ -50,7 +43,7 @@ assert.equal(shapeReason({}, 'a"b'), 'shape name');
 const textReason = (text, changed = {}) => textWriterPlan(text, {...frame, ...changed}).reason;
 assert.equal(textReason('a'), undefined);
 assert.equal(textReason('a', {glow: {}}), 'option glow');
-assert.equal(textReason('a', {margin: 0.5}), 'value of option margin', 'the fork reads margins under a point as inches');
+assert.match(shapeXml(textWriterPlan('a', {...frame, margin: 0.5}).plan, 2), /lIns="6350"/, 'a margin under a point is in points (PptxGenJS read inches)');
 assert.equal(textReason('a', {fit: 'shrink'}), 'value of option fit');
 assert.equal(textReason('a', {fontSize: undefined}), 'no option fontSize');
 assert.equal(textReason(5), 'text of another form');
@@ -64,8 +57,4 @@ assert.equal(drawn({points: inches}), drawn({paths: [[{x: 0, y: 0}, {x: EMU, y: 
 // Characters XML forbids are dropped.
 assert.match(shapeXml(textWriterPlan('a\u0001<b>$&', frame).plan, 3), /<a:t>a&lt;b&gt;\$&amp;<\/a:t>/);
 
-// toPptx reports every shape by name.
-const events = [];
-await toPptx(covered.quote, {[SHAPE_WRITER]: {mode: 'own', report: event => events.push(event)}});
-assert.ok(events.length && events.every(({shape, covered: own}) => typeof shape === 'string' && own));
-console.log(`PASS ${Object.keys(covered).length} decks with shapes and text boxes are byte-identical to the fork's; the others are reported.`);
+console.log(`PASS ${Object.keys(covered).length} decks with shapes and text boxes are byte-identical to PptxGenJS's; what the writer does not know has a reason.`);

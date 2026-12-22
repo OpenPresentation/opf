@@ -1,5 +1,5 @@
 // The Excel workbook embedded with a chart ("Edit Data" in PowerPoint): one sheet with the categories in column A and a column per
-// series. chart-writer.js puts it in place of the vendored fork's, part for part the same (see there); index.js then names the category
+// series. Its parts are those PptxGenJS wrote (see chart-writer.js); index.js names the category
 // column, writes the number formats, blanks the gaps and zips it (normalizeNestedZip).
 import {escapeXmlText as escape} from './xml-text.js';
 
@@ -55,7 +55,7 @@ const LAYOUTS = {
       strings: ['X-Axis', ...bubbles.flatMap(({name}, index) => [name || `Y-Axis${index + 1}`, `Size${index + 1}`])],
       columns: ['X-Values', ...bubbles.flatMap(({name}, index) => [name, `Size${index + 1}`])],
       rows: [Array.from({length: count}, (_, index) => string(index)), ...series[0].values.map((x, row) => [number(x), ...bubbles.flatMap(({values, sizes}) => [number(numeric(values[row])), number(numeric(sizes[row]))])])],
-      // As the fork wrote it: the table is as many rows high as it has columns. No reader uses the table part (the sheet does not name it).
+      // As PptxGenJS wrote it: the table is as many rows high as it has columns. No reader uses the table part (the sheet does not name it).
       tableRows: count,
     };
   },

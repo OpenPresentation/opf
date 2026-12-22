@@ -64,12 +64,12 @@ export function excelCode(format) {
 export function applyChartNumberFormats(xml, {series = [], x, xAxis, axis, secondaryAxis, groups = [], labels = true, scatter = false}) {
   // The code of a series' labels: its own format, else the grouped General form of a series that groups.
   const labelCodes = series.map((code, index) => code ?? (groups[index] ? GROUPED_LABEL_CODE : undefined));
-  // CT_NumData: formatCode is the cache's first child (PptxGenJS writes none on pie and doughnut series).
+  // CT_NumData: formatCode is the cache's first child (the package writer writes none on pie and doughnut series).
   const formatCode = (text, code) => code === undefined ? text : /<c:formatCode>/.test(text)
     ? text.replace(/<c:formatCode>[^<]*<\/c:formatCode>/g, `<c:formatCode>${escapeXml(code)}</c:formatCode>`)
     : text.replace(/<c:numCache>/g, `<c:numCache><c:formatCode>${escapeXml(code)}</c:formatCode>`);
   const labelFormats = (text, code) => code === undefined || !labels ? text : text.replace(/<c:dLbls>[\s\S]*?<\/c:dLbls>/g, block => block.replace(/<c:numFmt\b[^>]*\/>/g, `<c:numFmt formatCode="${escapeXml(code)}" sourceLinked="0"/>`));
-  // Radar and scatter series carry no labels of their own (PptxGenJS writes the chart group's only), so every series would
+  // Radar and scatter series carry no labels of their own (the package writer writes the chart group's only), so every series would
   // show the first series' format. When shown labels differ by series, each series gets a copy of the group's labels,
   // in the CT_RadarSer / CT_ScatterSer position (before trendline, errBars, cat, val, xVal and yVal).
   const group = xml.split(/<c:ser>[\s\S]*?<\/c:ser>/).join('').match(/<c:dLbls>[\s\S]*?<\/c:dLbls>/)?.[0];

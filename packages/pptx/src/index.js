@@ -12,12 +12,7 @@ import {createNativeScalarFragments,readNativeScalarGroups,adoptNativeScalarGrou
 import {officeSafeTypeface, safeMeasurement, sameMetrics, typefaceClasses, unsafeTypefacesIn, writeSafeTypefaces} from './safe-typefaces.js';
 import {PICTURE_SCALE, defaultSlideRasterizer, pictureDeck} from './picture-slides.js';
 import {giveNotesMastersOwnThemes, giveSlidesScriptMasters} from './master-themes.js';
-import {legacyVendorOutput} from './vendor-compat.js';
-import {CHART_WRITER,attachOwnChart} from './chart-writer.js';
 import {PACKAGE_WRITER,PackageWriter} from './package-writer.js';
-import {SHAPE_WRITER} from './shape-writer.js';
-import {PICTURE_WRITER} from './picture-writer.js';
-import {TABLE_WRITER} from './table-writer.js';
 import {pointSeriesWorkbookReader,readChartCategoryHeading,writeChartCategoryHeading,writeChartWorkbookFormats,repairChartWorkbookRanges} from './chart-workbook.js';
 import {applyChartNumberFormats,chartNumber,groupsThousands,excelCode,formattedColumns,inlineChartData,inlineTableData,isDatasetRef,numericRanges,resolveChartData} from './chart-data.js';
 import {attachDataProvenance,chartDataRecord,chartEvidence,readDataTag,readDatasetsTag,readDatasourcesTag,recordedSeriesCodes,restoreChartData,restoreTableData,seriesCodesFromRecord,tableDataRecord,tableCellEvidence,tableEnvironmentEvidence} from './data-provenance.js';
@@ -89,7 +84,7 @@ import {lineXml, linkShapeBlocks, shapeBlockRecord, writeShapeBlocks} from './sh
 import {connectorName, connectorRecord, writeConnectors} from './connectors.js';
 import {themeSlotColors, schemeColorTable, surfaceSchemeColors, addTransformedColors, writeSchemeColors, writeChartexSchemeColors, authoredLiteralColors, writeThemeColors, schemeColorValue, schemeBackgroundFill, schemeBackgroundValue, defaultTextSchemeValues, tableTextSchemeValue, solidColorXml, writeMasterBackground, inheritLayoutBackground, readThemeSlotColors, recoverColorScheme, recoverTheme, presentationThemePath, variantFromColorMap} from './theme-colors.js';
 import {dropLanguagesReadFromText, languageDiagnostics, leftToRightPieces, observeLanguage, observedRtl, partScriptFonts, physicalAlignment, planScriptFonts, planSlideThemes, reconcileLanguage, reportPerSlideNotesScriptFonts, runLanguageFonts, runLanguageTag, stripRunScriptFonts, themeEastAsianFromLatin} from './script-fonts.js';
-import { webpToPng, svgToPng, readLocalFile, localFileReadable } from '#image-fallback';
+import { webpToPng, svgToPng, readLocalFile, readImageFile } from '#image-fallback';
 import { prepareSvg, svgDataUriBytes, svgRasterScale, svgBlipRelationship, attachSvgPictures } from './svg-image.js';
 import { DIAGRAM_UNAVAILABLE, diagramName, diagramPlaceholderName, importDiagramGroups, importDiagrams, tagDiagrams } from './diagram-provenance.js';
 import { DIAGRAM_BASELINE_SHARE, DIAGRAM_MIN_PITCH, diagramShapes, writeDiagramGroups } from './diagram-shapes.js';
@@ -104,7 +99,6 @@ import { chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLa
 import { chartErrorBarColor, chartErrorBarsSupported, chartOffsetSupported } from "@openpresentation/opf/composition";
 import { bandPlan, bandChartType, bandAxisOptions, applyChartBands, applyBulletTarget, readNativeBands } from "./chart-bands.js";
 import { colorContext, resolveColorRefValue, resolveExportColor, resolveVariableColors } from "./color-ref.js";
-import PptxGenJS from "../vendor/pptxgenjs/pptxgen.es.js";
 import { unzipSync, zipSync } from "fflate";
 import { XMLParser } from "fast-xml-parser";
 import {
@@ -185,7 +179,7 @@ export const runtimePolicy = Object.freeze({
 });
 
 const FIXED_TIMESTAMP = "1980-01-01T00:00:00Z";
-// RR-105 (#1290): the neutral author and application name of the parts OPF writes instead of the vendored writer's own.
+// RR-105 (#1290): the neutral author and application name of the parts OPF writes instead of the package writer's own.
 const WORKBOOK_AUTHOR = "OPF";
 const APPLICATION_NAME = "OPF";
 // fflate derives the DOS zip date from local-time fields, so build this from
@@ -195,7 +189,6 @@ const FIXED_ZIP_DATE = new Date(1980, 0, 1, 0, 0, 0);
 // Explicit stamps overwrite these fields after ZIP generation. Keep the
 // temporary instant well inside fflate's range even if the host changes TZ.
 const EXPLICIT_ZIP_SENTINEL = new Date('2000-01-01T12:00:00Z');
-const DEFAULT_SEED = 0x4f504658;
 const CANONICAL_SCHEMA = "https://openpresentation.org/schema/opf/v1";
 const EMUS_PER_INCH = 914400;
 
@@ -430,8 +423,6 @@ export async function toPptx(input, options = {}) {
   context.metricTags = new Map();
   context.metricDescriptions = new Map();
   context.chartHeadings = new Map();
-  // The charts OPF writes itself (src/chart-writer.js), by object name; the vendored fork writes the others.
-  context.ownCharts = new Map();
   context.frameAlts = new Map();
   context.chartFonts = new Map();
   context.chartPalettes = new Map();
@@ -516,7 +507,8 @@ export async function toPptx(input, options = {}) {
   context.linkSentinels = linkSentinels(presentation);
   // FR-03: the slide number of each slide id, for a `slide:<id>` link (PowerPoint's slide jump).
   context.slideLinkTargets = slideLinkTargets(presentation);
-  const pptx = new PackageWriter(packageProperties(presentation, {...context,fonts:exportSlideContext(presentation,0,context,options).fonts}), objectReport(options));
+  const properties = packageProperties(presentation, {...context,fonts:exportSlideContext(presentation,0,context,options).fonts});
+  const pptx = options[PACKAGE_WRITER]?.(properties) ?? new PackageWriter(properties);
 
   for (let index = 0; index < presentation.slides.length; index += 1) {
     await addSlide(pptx, presentation, presentation.slides[index], index, context, options);
@@ -552,7 +544,7 @@ export async function toPptx(input, options = {}) {
 
   let entries;
   try {
-    entries = await packageEntries(pptx, context, options);
+    entries = await pptx.entries({mtime: context.zipDate});
   } catch (error) {
     throw new OPFPptxError("pptxgen-failed", "PPTX generation failed.", {
       cause: errorMessage(error)
@@ -560,32 +552,6 @@ export async function toPptx(input, options = {}) {
   }
 
   return normalizePptxZip(entries, context);
-}
-
-const OBJECT_WRITERS = {addChart: ['chart', CHART_WRITER], addTable: ['table', TABLE_WRITER], addShape: ['shape', SHAPE_WRITER], addText: ['shape', SHAPE_WRITER], addImage: ['picture', PICTURE_WRITER]};
-
-// The report of each object for the comparison tools (scripts/compare-writers.mjs).
-const objectReport = options => ({method, name, reason}) => {
-  const [kind, writer] = OBJECT_WRITERS[method] ?? [];
-  if (kind) options[writer]?.report?.({[kind]: name, covered: !reason, ...(reason ? {reason} : {})});
-};
-
-// The parts of the package before normalizePptxZip. OPF's own writer makes them; a deck with an object it does not cover is written by the
-// vendored fork as a whole, except for the charts that OPF covers (attachOwnChart).
-async function packageEntries(pptx, context, options) {
-  const [reason] = pptx.uncovered, vendor = writer => options[writer]?.mode === 'vendor';
-  options[PACKAGE_WRITER]?.report?.({package: 'pptx', covered: !reason, ...(reason ? {reason} : {})});
-  if (!reason && ![PACKAGE_WRITER, CHART_WRITER, TABLE_WRITER, SHAPE_WRITER, PICTURE_WRITER].some(vendor)) return pptx.entries({mtime: context.zipDate});
-  if (!vendor(CHART_WRITER)) context.ownCharts = pptx.chartPlans;
-  const {properties} = pptx, {keywords, language} = properties, presentation = new PptxGenJS();
-  presentation.defineLayout({name: context.layoutName, width: properties.width, height: properties.height});
-  Object.assign(presentation, {layout: context.layoutName, title: properties.title, subject: properties.subject, author: properties.author, company: properties.company, revision: '1', theme: {headFontFace: properties.headingFont, bodyFontFace: properties.bodyFont}});
-  if (keywords || language) presentation.documentProps = {...(keywords ? {keywords} : {}), ...(language ? {language} : {})};
-  pptx.replay(presentation);
-  // The package is unzipped and re-zipped by normalizePptxZip, so the intermediate ZIP is stored uncompressed.
-  const raw = await withDeterministicRandom(context.seed, () => presentation.write({outputType: 'uint8array'}));
-  // RR-17: the pptxgenjs-plus output changes opf-pptx does not take (src/vendor-compat.js).
-  return legacyVendorOutput(unzipSync(asUint8Array(raw)));
 }
 
 export async function fromPptx(input, options = {}) {
@@ -2862,7 +2828,6 @@ function resolvePresentationContext(presentation, options, core = coreContext({.
   const textColor = normalizeHex(roles.text);
 
   return {
-    seed: Number.isInteger(options.seed) ? options.seed : DEFAULT_SEED,
     timestamp: options.timestamp ?? FIXED_TIMESTAMP,
     zipDate: options.zipDate === undefined ? FIXED_ZIP_DATE : EXPLICIT_ZIP_SENTINEL,
     zipDateStamp: resolveZipDateStamp(options.zipDate),
@@ -2892,14 +2857,14 @@ function exportColor(entry, context, fallback) {
   return resolveExportColor(entry, colorContext(context, fallback));
 }
 
-// PptxGenJS color for a document color reference: a theme scheme value when the
+// The package writer's color for a document color reference: a theme scheme value when the
 // reference names a scheme slot or role that the deck theme holds exactly,
 // otherwise the resolved literal RRGGBB. Alpha stays in the caller's transparency.
 function nativeColor(reference, hex, context, fallback) {
   if (fallback !== undefined && (reference === undefined || reference === null || reference === '')) return pptxColor(fallback);
   const value = schemeColorValue(reference, hex, context, {vendor: true});
   if (value) return value;
-  // PptxGenJS cannot write hlink or folHlink: a reserved literal stands in and
+  // The package writer cannot write hlink or folHlink: a reserved literal stands in and
   // is rewritten to the scheme color in the finished slide part.
   const link = schemeColorValue(reference, hex, context);
   return (link && context.linkSentinels?.[link]) ?? normalizeHex(hex);
@@ -3039,7 +3004,7 @@ function writeColorMap(xml, attributes) {
   return xml.replace(/<p:clrMap\b[^>]*\/>/, `<p:clrMap${Object.entries(attributes).map(([role, slot]) => ` ${role}="${slot}"`).join('')}/>`);
 }
 
-// PptxGenJS color option: a scheme value it can emit (tx1, bg2, ...) or RRGGBB.
+// The package writer's color option: a scheme value it can emit (tx1, bg2, ...) or RRGGBB.
 function pptxColor(value) {
   return /^(?:tx[12]|bg[12]|accent[1-6])$/.test(value) ? value : normalizeHex(value);
 }
@@ -3052,7 +3017,7 @@ function paintXml(paint, context) {
   return `<a:schemeClr val="${value.baseColor}">${value.lumMod !== undefined ? `<a:lumMod val="${Math.round(value.lumMod * 1000)}"/>` : ''}${value.lumOff !== undefined ? `<a:lumOff val="${Math.round(value.lumOff * 1000)}"/>` : ''}</a:schemeClr>`;
 }
 
-// Deck-level background for the slide master, so slides added in PowerPoint match. The vendored layout already uses bg1, so a theme
+// Deck-level background for the slide master, so slides added in PowerPoint match. The written layout already uses bg1, so a theme
 // background on another slot (dark themes, light2, accents) changes the master, and so does a fixed background (LH-139): a hex color, a
 // gradient or a pattern is the same native fill the slides write (a slide's own background still overrides it), and a picture is a picture
 // fill of the media a slide of the deck embeds (`image`, completed at packaging by masterPictureBackground). The layouts then inherit the
@@ -3796,7 +3761,7 @@ function richLineRuns(line,color,native,context,path) {
 // by geometry, so lines of an overflowing list that fall below its box still
 // belong to it.
 // design.list.bullet: image (core's item.bulletImage, the deck's icon logo) makes every entry marker a native picture bullet.
-// PptxGenJS embeds the media and its relationship through one picture per slide (OPF bullet image); packaging removes
+// The package writer embeds the media and its relationship through one picture per slide (OPF bullet image); packaging removes
 // that picture and points each marker paragraph at the relationship with a:buBlip. An icon that cannot be embedded
 // keeps the character bullets, as the preview does.
 async function addMeasuredList(slide,fit,context,path,bulletImage,presentation,slideIndex,options,numbered=false,align,keepLevels=false) {
@@ -3860,7 +3825,7 @@ async function addMeasuredList(slide,fit,context,path,bulletImage,presentation,s
         const runs=richLineRuns(line,color,native,context,path);
         if(!runs.length)runs.push({text:'',options:{}});
         // Keep paragraph intent identical across runs. ZIP normalization below
-        // removes the duplicate paragraph-property nodes emitted by PptxGenJS.
+        // removes the duplicate paragraph-property nodes emitted by the package writer.
         for(const run of runs)Object.assign(run.options,paragraph,lineDirection==='rtl'?{rtlMode:true}:{});
         slide.addText(runs,{...textBoxOptions(region,context,text.fontSize*.75),fontFace:nativeFontOptions(entry.marker.style).fontFace,objectName,align:lineAlign,fit:'none',wrap:false,lineSpacingMultiple:1,...paragraph});
       });
@@ -3996,7 +3961,7 @@ function shapePalette(context) {
   return { primary: normalizeHex(context.roles?.primary ?? context.colors.accent), background: normalizeHex(context.colors.background), border: normalizeHex(context.roles?.neutrals?.border?.hex ?? `#${context.colors.border}`) };
 }
 
-// SH-02: a shape block (core ComposedItem.shape) as one native shape (src/shape-blocks.js): PptxGenJS writes the shape and its runs at
+// SH-02: a shape block (core ComposedItem.shape) as one native shape (src/shape-blocks.js): the package writer writes the shape and its runs at
 // core's fitted size, centered, with the text color that reads on the drawn fill; writeShapeBlocks then writes core's geometry, fill,
 // line, style and text body. The style's derived colors (a darker accent line, a lighter fill) are written as theme colors with
 // a:lumMod and a:lumOff, as the authored ones are.
@@ -4020,7 +3985,7 @@ async function addShapeItem(slide, item, slideIndex, context, deck, addPicture, 
   const lineHeight = fit ? (fit.richLines?.[0]?.height ?? fit.lineHeight ?? fit.fontSize * 1.22) * .75 : undefined;
   const value = item.payload?.text, runs = [];
   // FR-17: a shape's text is centered unless the shape or a run asks otherwise (`align`). Then every run carries its paragraph's alignment
-  // (PptxGenJS starts a paragraph where the alignment changes, so the runs of one paragraph must agree): the physical edge of the logical
+  // (the package writer starts a paragraph where the alignment changes, so the runs of one paragraph must agree): the physical edge of the logical
   // alignment, with rtl="1" for a right-to-left paragraph of a right-to-left deck. A shape with none of them is written as before.
   const aligned = item.payload?.align !== undefined || (Array.isArray(value) && value.some(run => run && typeof run === 'object' && run.align !== undefined));
   const paragraphAligns = [], paragraphStarts = [];
@@ -4387,7 +4352,7 @@ async function addBackgroundImage(slide, presentation, background, slideIndex, s
       useFallbackBackground(slide, presentation, background, slideIndex, slideContext, context, options);
       return;
     }
-    // PptxGenJS embeds the raster and its relationship; packaging replaces its stretched fill with the fitted native fill.
+    // The package writer embeds the raster and its relationship; packaging replaces its stretched fill with the fitted native fill.
     slide.background = { ...resolved };
     context.backgroundFills.set(part, { image: {
       fit: background.fit, focus: background.focus, opacity: background.opacity ?? 1, recolor: effects.recolor, path: background.path,
@@ -4460,7 +4425,7 @@ const backgroundUnresolved = path => ({code: 'unresolved-asset', path, reason: '
 // design.watermark: one native picture per slide, added after the slide image
 // (and its overlay) and before all content, the preview's paint order. The
 // slide's own design.watermark replaces the deck's, and "none" suppresses it.
-// Frame, fit and opacity are written after PptxGenJS embeds the bytes.
+// Frame, fit and opacity are written after the package writer embeds the bytes.
 // LH-164: on the accent surface of a message-only slide an image watermark is drawn in the slide's text color (a duotone of one color on the
 // blip, the preview's feColorMatrix), so a mark made for the deck's plain surface still reads there.
 async function addWatermark(slide, presentation, opfSlide, slideIndex, slideContext, context, options, onSurface = false) {
@@ -4510,7 +4475,7 @@ function addTextWatermark(slide, watermark, slideIndex, size, slideContext, cont
 // The deck logo (design.logo, a slide's own logo or the primary organization's) on a cover or section slide: one native
 // picture per slide at core's geometry.logo box, fitted without cropping, anchored left and vertically centered, after
 // the watermark and before content (the preview's paint order). The frame and the provenance tag are written after
-// PptxGenJS embeds the bytes. An unresolved source draws the preview's "Image unavailable" panel in the logo box.
+// The package writer embeds the bytes. An unresolved source draws the preview's "Image unavailable" panel in the logo box.
 async function addLogo(slide, presentation, logo, slideIndex, slideContext, context, options) {
   const region = {x: logo.box.x / 96, y: logo.box.y / 96, w: logo.box.width / 96, h: logo.box.height / 96};
   const outcome = {box: region};
@@ -4540,7 +4505,7 @@ function chartTextHundredths(context, region) {
   return Math.max(Math.ceil(floor * scale * 75 - 1e-6), Math.floor(px * scale * 75 + 1e-6));
 }
 
-// Every c:txPr of a generated classic chart carries the chart text size: PptxGenJS writes no size on the legend (PowerPoint's
+// Every c:txPr of a generated classic chart carries the chart text size: the package writer writes no size on the legend (PowerPoint's
 // 18 pt default) and hardcodes 18 pt on pie and doughnut data labels. Only the size changes; faces and colors stay as written.
 function applyChartTextSize(xml, size) {
   return xml.replace(/<c:txPr>[\s\S]*?<\/c:txPr>/g, properties => properties.replace(/<a:defRPr\b([^>]*?)(\/?)>/g, (match, attributes, close) =>
@@ -4728,14 +4693,14 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     chartSoftColors(panelFill, preferredPalette, {legible: legibleSeries, asWritten, ...backdrop}));
   slicePalette.forEach((color, index) => { if (color !== adjustedPalette[index]) paletteSchemes[index] = undefined; });
   Object.assign(context.chartHeadings.get(objectName), {palette, paletteSchemes, circular, ...(layer?.rings ? {ringNames: layer.rings} : {}),
-    // FR-20 (E5): the alpha of a series color written with one ('#FFFFFF00'), added to its fill after PptxGenJS wrote the part.
+    // FR-20 (E5): the alpha of a series color written with one ('#FFFFFF00'), added to its fill after the package writer wrote the part.
     ...(chartPaletteAlphas(slicePalette) ? {paletteAlphas: chartPaletteAlphas(slicePalette)} : {}),
     // LH-105: the series names at the line ends and the category names on the slices (src/chart-direct-labels.js).
     ...(layer?.slices && !chartOptions.dataLabels ? {sliceLabels: layer.slices} : {}),
     ...(stackLabels ? {stackValues: layer.stack.values} : {}),
     // LH-125: a stacked area runs edge to edge (the value axis crosses on the tick marks).
     ...(layer?.stack?.edge ? {stackEdge: true} : {})});
-  // LH-60: a doughnut of several series (core's nested rings) gets its further rings after PptxGenJS wrote the first.
+  // LH-60: a doughnut of several series (core's nested rings) gets its further rings after the package writer wrote the first.
   if (chartData.type === 'doughnut' && chartData.series.length > 1) context.chartHeadings.get(objectName).rings = chartData.series.map((entry) => ({name: entry.name, values: [...entry.values]}));
   // FA-14: chart.highlight. A highlighted chart writes accent and muted colors over the series palette, and its data labels
   // contrast with those colors (src/chart-highlight.js).
@@ -4810,7 +4775,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     // The native chartex part is added when the package is normalized (attachChartexParts). RR-105: its mc:Fallback is a picture of
     // OPF's preview of the chart (chartexFallback), and the classic chart below is dropped then, its embedded workbook kept for the
     // chartex part; only when that picture cannot be drawn does the classic chart stay as the fallback.
-    // PptxGenJS rewrites the series it is given (labels become nested levels), so the chartex part keeps its own copy.
+    // The package writer rewrites the series it is given (labels become nested levels), so the chartex part keeps its own copy.
     const series = chartData.series.map((entry) => ({name: entry.name, labels: [...entry.labels], values: [...entry.values]}));
     // LH-107: core's waterfall roles, signed labels, dropped value axis and caption (src/chartex.js), in the role colors the preview draws.
     const waterfall = chartLayout?.layer?.waterfall;
@@ -4842,10 +4807,10 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   }
   const percent = chartData.spec.grouping === 'percentStacked';
   // RR-36: a series has one color, as the preview draws it (opf-render paints series j with palette color j; only pie,
-  // doughnut and treemap slices take a color per category). PptxGenJS writes a c:dPt per point, cycling the palette, for a
+  // doughnut and treemap slices take a color per category). The package writer writes a c:dPt per point, cycling the palette, for a
   // bar chart with one series whenever chartColors is a custom array of more than one color, so PowerPoint drew each
   // column of a single-series column or bar chart in a different color. One color for that series writes no c:dPt.
-  // FR-20: colorBy category asks for exactly those points: PptxGenJS writes a c:dPt per bar in palette order.
+  // FR-20: colorBy category asks for exactly those points: the package writer writes a c:dPt per bar in palette order.
   const chartColors = chartData.type === 'bar' && chartData.series.length === 1 && !context.chartHeadings.get(objectName).colorBy ? palette.slice(0, 1) : palette;
   const scale = Math.min(context.dimensions.widthInches, context.dimensions.heightInches) * 96 / 720;
   const layerXml = chartLayerOptions(layer, {region, scale, textSize, labelColor: markLabelColor, font: context.fonts.body, chart, rtl: context.direction === 'rtl'});
@@ -4965,7 +4930,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     // LH-59: a horizontal bar chart lists its categories top to bottom in data order, as the preview draws it: the category axis runs
     // from the top (c:catAx orientation maxMin) and the value axis crosses it at the last category (c:valAx crosses max), so the value
     // labels stay at the bottom.
-    // LH-125: its value labels sit next to that axis (the bottom), not 'low' (PptxGenJS's default for a bar chart), which on a reversed category axis is the top.
+    // LH-125: its value labels sit next to that axis (the bottom), not 'low' (the package writer's default for a bar chart), which on a reversed category axis is the top.
     // LH-93: preview category names sit at the low-value edge. On a negative range Office's nextTo default attaches them to zero.
     // Low moves only the labels to the reserved gutter; it preserves the axis crossing, numeric bounds, data and authored options.
     ...(chartData.type === 'bar' && chartData.barDir === 'bar' ? { catAxisOrientation: 'maxMin', catAxisCrossesAt: 'max', valAxisLabelPos: 'nextTo',
@@ -4975,7 +4940,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     ...(layer?.references?.lines?.length && ['category', 'combo'].includes(chartData.spec.family) && chartData.barDir !== 'bar' && chartLayout?.valueAxis?.min < 0 ? {catAxisLabelPos: 'low'} : {}),
     ...(percent ? { valAxisLabelFormatCode: '0%' } : {}),
     ...(chartData.spec.markers === undefined ? {} : { lineDataSymbol: chartData.spec.markers ? 'circle' : 'none' }),
-    // RR-105: a gap (an empty c:pt) breaks a line and ends an area at its neighbors, as the preview draws it (PptxGenJS defaults to span,
+    // RR-105: a gap (an empty c:pt) breaks a line and ends an area at its neighbors, as the preview draws it (the package writer defaults to span,
     // which joins the neighbors across the gap). A stacked area draws its blank as a layer of zero thickness.
     ...(chartData.type === 'line' || chartData.type === 'area' ? { displayBlanksAs: 'gap' } : {}),
     ...(chartData.spec.radarStyle ? { radarStyle: chartData.spec.radarStyle } : {}),
@@ -5030,7 +4995,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   const secondary=chartLayout?.secondaryValueAxis;
   if(comboArgs&&secondary)comboArgs[1].valAxes=[{valAxisMinVal:chartLayout.valueAxis.min,valAxisMaxVal:chartLayout.valueAxis.max,valAxisMajorUnit:chartLayout.valueAxis.majorUnit},{...comboArgs[1].valAxes?.[1],valAxisMinVal:secondary.min,valAxisMaxVal:secondary.max,valAxisMajorUnit:secondary.majorUnit}];
   if(referenceLines.some(l=>l.native)){
-    // LH-110: an absent option is left out, not written as undefined: PptxGenJS spreads the first type's options over the chart's for
+    // LH-110: an absent option is left out, not written as undefined: the package writer spreads the first type's options over the chart's for
     // the axes, so barDir undefined on a line chart replaced the chart's 'col' and laid the axes out as for a horizontal bar (category
     // axis left, value axis bottom), which Keynote refuses to open.
     const base=comboArgs?.[0]??[{type:chartData.type,data:chartData.series,options:Object.fromEntries(Object.entries({lineDataSymbol:chartOptionsXml.lineDataSymbol,barDir:chartData.barDir,barGrouping:chartData.barGrouping}).filter(([,value])=>value!==undefined))}];
@@ -5049,15 +5014,15 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
       hole: row => normalizeHex(chartSeriesLabelColor(panelFill, `#${(highlight?.pointFills(0) ?? palette)[row % (highlight?.pointFills(0) ?? palette).length]}`))}} : undefined;
   if (marks) addChartMarks(slide, layer, 'under', marks);
   if (bands || targetSeries) slide.addChart(bandTypes([{type: chartData.type, data: targetSeries ? [...chartData.series, targetSeries] : chartData.series, options: Object.fromEntries(Object.entries({barDir: chartData.barDir, barGrouping: chartData.barGrouping, lineDataSymbol: chartOptionsXml.lineDataSymbol}).filter(([, value]) => value !== undefined))}]), bandOptions(chartOptionsXml));
-  // 0.38: a bubble chart is generated as PptxGenJS's bubble type from the same scatter data, with each Y series' sizes.
+  // 0.38: a bubble chart is generated as the package writer's bubble type from the same scatter data, with each Y series' sizes.
   else slide.addChart(chartData.spec.bubble ? 'bubble' : chartData.type, chartData.levels ? chartData.series.map((entry) => ({...entry, labels: [...chartData.levels].reverse()})) : chartData.series, chartOptionsXml);
   if (marks) addChartMarks(slide, layer, 'over', marks);
   addReferenceOverlays(slide,referenceLines,{key:objectName,tags:context.referenceTags,context:{...context},color:labelColor,labelColor:markLabelColor,font:context.fonts.body,size:textSize/100,surface:normalizeHex(panelFill).slice(0,6)});
 }
 
-// FA-15: a combo chart is one PptxGenJS multi-type chart: a clustered column c:barChart on the primary axes, a c:lineChart with
+// FA-15: a combo chart is one multi-type chart: a clustered column c:barChart on the primary axes, a c:lineChart with
 // markers for the primary-axis lines, and one for the secondary-axis lines on a second c:valAx (at the right, crossing at the
-// maximum of a deleted second c:catAx). Each series keeps its palette color by its index in the whole chart (PptxGenJS restarts
+// maximum of a deleted second c:catAx). Each series keeps its palette color by its index in the whole chart (the package writer restarts
 // the color cycle per chart type), and the embedded workbook holds every series. The secondary axis has no gridlines and only
 // its own title; applyComboConstruct puts the line groups into schema order afterwards.
 function comboChart(chartData, options, {palette, chartOptions, labelColor, font, textSize}) {
@@ -5066,12 +5031,12 @@ function comboChart(chartData, options, {palette, chartOptions, labelColor, font
   const bars = part('bar'), primaryLines = part('line', 'primary'), secondaryLines = part('line', 'secondary');
   const lineOptions = {lineDataSymbol: chartData.paretoCombo ? 'none' : 'circle'};
   const types = [
-    // The column group's own color list: with one column series, a longer list would make PptxGenJS color each column (c:dPt, RR-36).
+    // The column group's own color list: with one column series, a longer list would make the package writer color each column (c:dPt, RR-36).
     ...(bars.length ? [{type: 'bar', data: bars, options: {barDir: 'col', barGrouping: 'clustered', chartColors: bars.map((entry) => entry.color)}}] : []),
     ...(primaryLines.length ? [{type: 'line', data: primaryLines, options: lineOptions}] : []),
     ...(secondaryLines.length ? [{type: 'line', data: secondaryLines, options: {...lineOptions, secondaryValAxis: true, secondaryCatAxis: true}}] : []),
   ];
-  // A gap in a line series breaks the line, as the preview draws it (PptxGenJS defaults to span).
+  // A gap in a line series breaks the line, as the preview draws it (the package writer defaults to span).
   const {barGrouping: _grouping, ...rest} = options;
   const shared = {...rest, displayBlanksAs: 'gap'};
   if (!secondaryLines.length) return [types, {...shared, barDir: 'col'}];
@@ -5179,7 +5144,7 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
         hyperlink:exportHyperlink(run.link, context),
         ...langOptions(context, run.language),
       };
-      // PptxGenJS marks every part of a newline-containing run as a paragraph
+      // The package writer marks every part of a newline-containing run as a paragraph
       // break, including its final part. Split explicitly so the next styled
       // run stays on that final line, and preserve empty/trailing lines.
       // LH-11: PowerPoint wraps a table cell itself, so the spaces core's line breaker never breaks at are no-break spaces (import writes them back).
@@ -5193,7 +5158,7 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
       options: {
         ...nativeFontOptions(style),
         fontSize: fit.fontSize * 0.75,
-        // PptxGenJS fills falsy run options from cell defaults. Rich runs
+        // The package writer fills falsy run options from cell defaults. Rich runs
         // carry their resolved weight, so a bold header default must not turn
         // an explicit bold:false run back on.
         ...(rich ? {bold:false,italic:false} : {}),
@@ -5206,7 +5171,7 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
         ...(cell.rowSpan > 1 ? {rowspan:cell.rowSpan} : {}),
         color: nativeColor(textReference, baseColor, context, defaultText),
         // Rich runs carry resolved alpha. A translucent cell default would
-        // overwrite an explicit opaque run because PptxGenJS inherits falsy 0.
+        // overwrite an explicit opaque run because the package writer inherits falsy 0.
         ...(cellStyle.color && !rich ? {transparency:alpha(baseColor)} : {}),
         fill: fillReference === undefined ? {type: 'none'} : { color: tinted ? highlightHex : nativeColor(fillReference, baseFill, context), ...(cellStyle.fill ? {transparency:alpha(baseFill)} : {}) },
       },
@@ -5288,7 +5253,7 @@ function addRichFitLines(slide, fit, box, context, {value, path, alignment: logi
     const dropped = dropHang && tag && index < count - 1 && !hardBreak ? droppedHang(lineText, {hang: placed ? placed.hang : line.hang, rtlDeck: !!fit.directions}) : '';
     const anchor = paragraphAnchor({placed, line, text: lineText, box, factor, directions: fit.directions, index, dropHang: dropped !== ''});
     const area = placed ? {...region, x: (anchor - box.width * factor) / 96, y: placed.y / 96, h: placed.height / 96} : {...region, x: (anchor - box.width * factor) / 96, y: region.y + line.y / 96, h: line.height / 96};
-    // PptxGenJS reads the paragraph direction from the first run's options, not from the shape options.
+    // The package writer reads the paragraph direction from the first run's options, not from the shape options.
     if (fit.directions?.[index] === 'rtl') for (const run of runs) run.options.rtlMode = true;
     let name;
     if (tag) {
@@ -6538,7 +6503,7 @@ function textBoxOptions(region, context, fontSize) {
     fontSize,
     color: context.textColor,
     breakLine: false,
-    // RR-104: autofit off (PptxGenJS writes no autofit element, which is off): PowerPoint never refits OPF text.
+    // RR-104: autofit off (the package writer writes no autofit element, which is off): PowerPoint never refits OPF text.
     fit: "none",
     valign: "top"
   };
@@ -6680,8 +6645,9 @@ function toPptxChartData(chart, chartexMode = 'auto', presentation, path = 'char
     const labels = plottedPoints.map((point) => String(point.row));
     const numbers = plottedPoints.map((point) => point.value);
     const scatter = mapped.type === "scatter";
+    // A bubble chart has no size column here either: every bubble is drawn at one size, as below.
     const series = scatter
-      ? [{name: "Row", labels, values: plottedPoints.map((point) => point.row)}, {name: heading, labels, values: numbers}]
+      ? [{name: "Row", labels, values: plottedPoints.map((point) => point.row)}, {name: heading, labels, values: numbers, ...(mapped.spec.bubble ? {sizes: numbers.map(() => 1)} : {})}]
       : [{name: heading, labels, values: numbers}];
     const formats = {series: [columnCodes[0]]};
     // A native histogram or Pareto chart bins the values themselves (PowerPoint's automatic bins); only its classic fallback plots them against row numbers.
@@ -6744,7 +6710,7 @@ function toPptxChartData(chart, chartexMode = 'auto', presentation, path = 'char
     series = [...series, {name: offset.column, labels, values: offset.values}];
     codes = [...codes, offset.format === undefined ? undefined : excelCode(offset.format)];
   }
-  // A scatter chart's first series is its X values (PptxGenJS writes one c:ser per Y series, each with c:xVal).
+  // A scatter chart's first series is its X values (the package writer writes one c:ser per Y series, each with c:xVal).
   const formats = spec.family === 'xy' ? {series: codes.slice(1), x: codes[0]} : {series: codes};
   const plottedSeries = spec.family === 'xy' ? series.slice(1) : series;
   formats.groups = formats.series.map((code, index) => code === undefined && groupsThousands(plottedSeries[index].values.map(chartNumber)));
@@ -6755,7 +6721,7 @@ function toPptxChartData(chart, chartexMode = 'auto', presentation, path = 'char
   // 0.38: a bubble or connected scatter names its points (the category column) in its labels; src/chart-xy.js writes them as text.
   const xy = spec.bubble || spec.lines ? {names: labels, formats: (plan.formats ?? []).slice(plan.hasX ? 2 : 1), language, ...(sizes ? {sizes} : {})} : undefined;
   // 0.38: a sunburst's hierarchy (the category column, then mapping.levels outwards), one array of cell texts per level, '' for an empty cell.
-  // The workbook writes them as its first columns (PptxGenJS multi-level categories, leaf level first) and the chartex part as one cx:strDim.
+  // The workbook writes them as its first columns (the package writer's multi-level categories, leaf level first) and the chartex part as one cx:strDim.
   const levels = chartex?.levels ? [labels, ...(resolvedData.levels?.values ?? []).map((cells) => cells.map((cell) => cell === null || cell === undefined ? '' : stringifyText(cell)))] : undefined;
   // chartSunburstPlan stops at the first blank. Clear cells below that gap in the plotted
   // workbook and cache so PowerPoint cannot create a new branch from an orphaned name.
@@ -6817,20 +6783,20 @@ function histogramBins(values) {
   }
 }
 
-// Embedded bytes must be a raster the exporter can measure and PptxGenJS can embed (PNG, JPEG, GIF, WebP), or an SVG,
+// Embedded bytes must be a raster the exporter can measure and the package writer can embed (PNG, JPEG, GIF, WebP), or an SVG,
 // which exports as a native SVG picture over a PNG fallback raster (see resolveSvgImage). Bytes that are no readable
 // image would otherwise fail deep inside packaging. Like an unresolved asset they are not exported as a picture: the
 // caller draws the preview's placeholder (or omits the picture) and one `unresolved-asset` diagnostic names the cause;
 // `strictAssets` keeps the `unsupported-image-dimensions` error. `outcome.reported` tells a caller that the diagnostic
 // was already emitted. `outcome.box` (inches, in) sizes an SVG's fallback raster; `outcome.svg` (out) carries the SVG to
-// attach to the picture the caller adds. Local paths are read by PptxGenJS and checked after embedding.
+// attach to the picture the caller adds. Local paths are read here.
 async function resolveImage(asset, presentation, options, path, outcome = {}) {
   const result = await resolveImageBytes(asset, presentation, options, path, outcome);
   // I4 (decks study): the bytes a relative source resolved to, so the document records store the picture, not a path that resolves
   // only beside the source deck (src/document-provenance.js `storable`).
   const source = dereferenceAsset(asset, presentation, path);
   const src = typeof source === 'string' ? source : source?.src;
-  if (typeof src === 'string' && relativeImageSource(src) && typeof result?.data === 'string') {
+  if (typeof src === 'string' && relativeImageSource(src) && !outcome.localFile && typeof result?.data === 'string') {
     const data = outcome.svg ? `data:image/svg+xml;base64,${bytesToBase64(outcome.svg.bytes)}` : result.data;
     resolvedSources.get(presentation)?.set(src, data);
   }
@@ -6841,8 +6807,7 @@ const resolvedSources = new WeakMap();
 const relativeImageSource = src => !/^[A-Za-z][A-Za-z0-9+.-]*:/.test(src) && src.length > 0;
 
 async function resolveImageBytes(asset, presentation, options, path, outcome = {}) {
-  const resolved = await resolveImageSource(asset, presentation, options, path, outcome);
-  // A local SVG file is read here (PptxGenJS cannot size it); a raster path is read by PptxGenJS itself.
+  let resolved = await resolveImageSource(asset, presentation, options, path, outcome);
   if (resolved?.path && /\.svg$/i.test(resolved.path)) {
     let file;
     try { file = await readLocalFile(resolved.path); }
@@ -6854,20 +6819,26 @@ async function resolveImageBytes(asset, presentation, options, path, outcome = {
     }
     return resolveSvgImage(file, options, path, outcome);
   }
-  // opf-pptx#210: a local raster PptxGenJS cannot read used to fail the whole export (pptxgen-failed) on every picture path.
-  // It is unresolved like any other source: the placeholder (or the path's own fallback) and one diagnostic.
-  if (resolved?.path && !(await localFileReadable(resolved.path))) {
-    if (options.strictAssets) throw new OPFPptxError("missing-asset", "The local image file could not be read.", { path, src: resolved.path, reason: "file-unreadable" });
-    options.onDiagnostic?.({ code: "unresolved-asset", path, reason: "file-unreadable", message: "The local image file could not be read; the image exports as the unavailable-image placeholder (or the picture's fallback)." });
-    outcome.reported = true;
-    return null;
+  // opf-pptx#210: a local file that cannot be read is unresolved like any other source: the placeholder (or the path's own fallback) and
+  // one diagnostic.
+  if (resolved?.path) {
+    let file;
+    try { file = await readImageFile(resolved.path); }
+    catch {
+      if (options.strictAssets) throw new OPFPptxError("missing-asset", "The local image file could not be read.", { path, src: resolved.path, reason: "file-unreadable" });
+      options.onDiagnostic?.({ code: "unresolved-asset", path, reason: "file-unreadable", message: "The local image file could not be read; the image exports as the unavailable-image placeholder (or the picture's fallback)." });
+      outcome.reported = true;
+      return null;
+    }
+    // The document records keep the path, not the bytes.
+    outcome.localFile = true;
+    resolved = {data: `data:${mediaTypeForPath(resolved.path)};base64,${bytesToBase64(file)}`};
   }
   if (!resolved?.data) return resolved;
   const bytes = dataUriBytes(resolved.data);
   const raster = bytes && rasterMetadata(bytes);
   // A raster declared as another type (for example a host that resolves an SVG asset to PNG bytes) is embedded as the
-  // raster it is. PptxGenJS treats an image/svg+xml data URI as an SVG picture and adds its own fallback, a broken-image
-  // placeholder in Node (pptxgenjs-plus; PptxGenJS 4.0.1 pointed the svgBlip at the raster itself).
+  // raster it is. An SVG picture takes another way (resolveSvgImage).
   if (raster) return dataUriMediaType(resolved.data) === raster.mediaType ? resolved : {...resolved, data: `data:${raster.mediaType};base64,${bytesToBase64(bytes)}`};
   const svg = svgDataUriBytes(resolved.data);
   if (svg) return resolveSvgImage(svg, options, path, outcome);
@@ -7016,7 +6987,7 @@ function dereferenceAsset(asset, presentation, path, seen = new Set()) {
   return asset;
 }
 
-// PptxGenJS writes its own stand-in (`preencoded.png`, or the local file path) as the picture's description when it is
+// The package writer writes its own stand-in (`preencoded.png`, or the local file path) as the picture's description when it is
 // given no alt text. The package writes only what the document authored: the alt text as `descr`, and a distinct asset
 // `title` as the native `title` attribute (a picture's tooltip and Alt Text title).
 function pictureText(alt, asset, presentation) {
@@ -7204,10 +7175,6 @@ async function normalizePptxZip(entries, context) {
       if(!context.chartHeadings.has(name))continue;
       const id=frame.match(/<c:chart\b[^>]*\br:id="([^"]+)"/)?.[1],chartPart=relationships.get(id)?.path;
       if(!chartPart)throw new OPFPptxError('packaging-failed','Generated chart relationship is missing.');
-      if(context.ownCharts.has(name)){
-        try{attachOwnChart(entries,chartPart,context.ownCharts.get(name),{mtime:context.zipDate});}
-        catch(error){throw new OPFPptxError('packaging-failed',`Chart could not be written: ${errorMessage(error)}`);}
-      }
       const {heading,labelColor,markLabelColor,labelBackground,spec,textSize,layerLayout}=context.chartHeadings.get(name);
       // 0.38: a sunburst's level columns are named in the workbook's header row too (the category column's name in A1, each level's after it).
       const {levelHeadings}=context.chartHeadings.get(name);
@@ -7233,7 +7200,7 @@ async function normalizePptxZip(entries, context) {
         const {paletteAlphas}=context.chartHeadings.get(name);
         if(paletteAlphas)entries[chartPart]=encodeText(applyChartSeriesAlpha(decodeText(entries[chartPart]),palette,paletteAlphas,{byPoint:circular||colorBy==='category'}));
       }
-      // PptxGenJS hardcodes a black fallback in pie/doughnut label properties.
+      // The package writer hardcodes a black fallback in pie/doughnut label properties.
       // Normalize only our generated chart text styles; point/series fills stay intact.
       entries[chartPart]=encodeText(decodeText(entries[chartPart]).replace(/<c:txPr>[\s\S]*?<\/c:txPr>/g,properties=>properties.replace(/<a:solidFill>[\s\S]*?<\/a:solidFill>/g,()=>`<a:solidFill><a:srgbClr val="${labelColor}"/></a:solidFill>`)));
       entries[chartPart]=encodeText(applyChartTextSize(decodeText(entries[chartPart]),textSize));
@@ -7313,7 +7280,7 @@ async function normalizePptxZip(entries, context) {
     if(ordered!==xml)entries[part]=encodeText(ordered);
   }
   applyChartFonts(entries,context.chartFonts,parseRelationships);
-  // LH-81: PptxGenJS copies a chart title onto its frame's cNvPr as the alt-text title; the header caption is the chart's own text, not
+  // LH-81: the package writer copies a chart title onto its frame's cNvPr as the alt-text title; the header caption is the chart's own text, not
   // the frame's alt text, so the frame keeps only its name and descr (FA-09).
   for (const [part, bytes] of Object.entries(entries)) {
     if (!/^ppt\/slides\/slide\d+\.xml$/.test(part)) continue;
@@ -7618,7 +7585,7 @@ function preserveCarriageReturns(xml, textElements) {
 const CORE_TEXT_ELEMENTS = new Set(['dc:title', 'dc:subject', 'dc:description', 'dc:creator']);
 
 function preserveGeneratedNotes(xml, notes, path) {
-  // PptxGenJS changes LF to CRLF. For authored CR, write the original text into
+  // The package writer changes LF to CRLF. For authored CR, write the original text into
   // its one generated native notes body; nothing is retained in hidden tags.
   const text = notes.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;').replace(/'/g, '&apos;').replace(/\r/g, '&#13;');
@@ -7674,7 +7641,7 @@ function normalizePartBytes(path, bytes, context, renameMaps, entries, imageMeta
     if (context.masterBackground && path === 'ppt/slideMasters/slideMaster1.xml') xml = writeMasterBackground(xml, context.masterBackground);
     if (context.masterBackground && /^ppt\/slideLayouts\/slideLayout\d+\.xml$/.test(path)) xml = inheritLayoutBackground(xml);
     if (path === 'ppt/presentation.xml') xml = standardNotesPage(presentationInSchemaOrder(xml));
-    // RR-105 (#1290): File > Info names the application that wrote the file; the vendored writer claims PowerPoint.
+    // RR-105 (#1290): File > Info names the application that wrote the file; the package writer claims PowerPoint.
     if (path === 'docProps/app.xml') xml = neutralApplication(xml).replace(/\s*<Company><\/Company>/, '');
     if (path === 'ppt/theme/theme1.xml') xml = writeThemeColors(xml, {colors: context.themeColors, schemeName: context.schemeName, themeName: context.themeName});
     if (/^ppt\/slides\/slide\d+\.xml$/.test(path)) {
@@ -7684,7 +7651,7 @@ function normalizePartBytes(path, bytes, context, renameMaps, entries, imageMeta
       const fill = context.backgroundFills.get(path);
       if (typeof fill === 'string') xml = xml.replace(/<p:bg>[\s\S]*?<\/p:bg>/, `<p:bg><p:bgPr>${fill}<a:effectLst/></p:bgPr></p:bg>`);
       else if (fill?.image) {
-        // Fit the exact raster PptxGenJS embedded for this slide background.
+        // Fit the exact raster the package writer embedded for this slide background.
         const backgroundRelationships = parseRelationships(entries, path);
         xml = xml.replace(/<p:bg>[\s\S]*?<\/p:bg>/, background => {
           const id = background.match(/<a:blip\b[^>]*r:embed="([^"]+)"/)?.[1];
@@ -7694,7 +7661,7 @@ function normalizePartBytes(path, bytes, context, renameMaps, entries, imageMeta
           return `<p:bg><p:bgPr>${nativeImageBackgroundFill(id, metadata, {...fill.image, fitImage})}<a:effectLst/></p:bgPr></p:bg>`;
         });
       }
-      // PptxGenJS table IDs can collide with other objects on the same slide.
+      // The package writer's table IDs can collide with other objects on the same slide.
       // Preserve existing IDs and allocate unused IDs only for duplicates. This
       // export path creates no connector attachments or animation ID references.
       const objectIds = [...xml.matchAll(/<p:cNvPr\b[^>]*\bid="(\d+)"/g)].map(match => Number(match[1]));
@@ -7770,7 +7737,7 @@ function normalizePartBytes(path, bytes, context, renameMaps, entries, imageMeta
           });
         });
       });
-      // Image data is already resolved and embedded by PptxGenJS. Read those
+      // Image data is already resolved and embedded by the package writer. Read those
       // exact bytes instead of fetching or resolving the source a second time.
       const relationships = parseRelationships(entries, path);
       let bulletRelationship;
@@ -7820,7 +7787,7 @@ function normalizePartBytes(path, bytes, context, renameMaps, entries, imageMeta
         if(autoNumber.test(shape))return shape.replace(autoNumber,(_,type,startAt)=>`<a:buClr>${color}</a:buClr><a:buSzPts val="${Math.round(marker.fontSize*100)}"/><a:buFont typeface="${family}"/><a:buAutoNum type="${type}"${startAt==='1'?'':` startAt="${startAt}"`}/>`);
         return shape.replace(/<a:buSzPct val="100000"\/>/g,`<a:buClr>${color}</a:buClr><a:buSzPts val="${Math.round(marker.fontSize*100)}"/><a:buFont typeface="${family}"/>`);
       });
-      // PptxGenJS gives shapes no alternative text. An unavailable image's panel
+      // The package writer gives shapes no alternative text. An unavailable image's panel
       // carries the accessible name the preview gives its group.
       const escapes={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;','\r':'&#13;','\n':'&#10;','\t':'&#9;'};
       const describe=description=>description.replace(/[&<>"'\r\n\t]/g,char=>escapes[char]);
@@ -7829,7 +7796,7 @@ function normalizePartBytes(path, bytes, context, renameMaps, entries, imageMeta
         if(description===undefined)return node;
         // opf-pptx#221: a grouped placeholder's accessible name is on its group (below), as the preview names its <g>. The empty panel
         // then has no alt text of its own, so it is marked decorative (the adec:decorative extension, "Mark as decorative"), or
-        // PowerPoint's Accessibility Checker flags it. The text lines carry text and are not marked. PptxGenJS writes this cNvPr self-closing.
+        // PowerPoint's Accessibility Checker flags it. The text lines carry text and are not marked. The package writer writes this cNvPr self-closing.
         if(context.imagePlaceholderGroups.has(name))return close?writeFrameAlt(node,''):node;
         return `<p:cNvPr id="${id}" name="${name}" descr="${describe(description)}"${close}>`;
       });
@@ -7869,7 +7836,7 @@ function normalizePartBytes(path, bytes, context, renameMaps, entries, imageMeta
   return bytes;
 }
 
-// The vendored PptxGenJS master (4.0.1 and pptxgenjs-plus 4.3.4) hard-codes Arial as the bullet font on
+// The master (as PptxGenJS wrote it) hard-codes Arial as the bullet font on
 // all nine bodyStyle levels, while each level's text already uses +mn-lt.
 // Point those bullets at the same theme minor (body) font so a document's
 // fontScheme also governs master bullets. a:buFont is CT_TextFont, like
@@ -7920,8 +7887,8 @@ function presentationInSchemaOrder(xml) {
   return xml.replace(notes, '').replace('</p:sldMasterIdLst>', `</p:sldMasterIdLst>${notes}`);
 }
 
-// RR-105 (#1290, ribbon audit gap 16): the vendored writer gives p:notesSz the slide size turned on its side (7.5 x 13.33 in for
-// 16:9), so View > Notes Page and printed notes pages lay out on an odd page. The notes master's placeholders (vendor-compat.js) are
+// RR-105 (#1290, ribbon audit gap 16): the package writer gives p:notesSz the slide size turned on its side (7.5 x 13.33 in for
+// 16:9), so View > Notes Page and printed notes pages lay out on an odd page. The notes master's placeholders (package-parts.js) are
 // placed on the standard portrait notes page, 7.5 x 10 in, which is what PowerPoint itself writes; nothing reads the value back.
 const NOTES_PAGE = '<p:notesSz cx="6858000" cy="9144000"/>';
 function standardNotesPage(xml) {
@@ -7995,7 +7962,7 @@ function normalizeNestedZip(bytes, context) {
     // engine writes a scatter (and bubble) X gap as `<v>${val}</v>`, so a null X value became `<v>null</v>`, a numeric cell
     // that is no number; it is a gap too. Zero values are kept as `<v>0</v>` (pptxgenjs-plus fixed the `values[idx] || ''`
     // of PptxGenJS 4.0.1, upstream issue #1430; test/chart-workbook-values.mjs).
-    // RR-105 (#1290): Excel's File > Info shows the workbook's author and application; the vendored writer names itself there.
+    // RR-105 (#1290): Excel's File > Info shows the workbook's author and application; the package writer names itself there.
     const entryBytes = path === "docProps/core.xml"
       ? encodeText(workbookCoreProperties(normalizeCoreProperties(decodeText(entries[path]), context.timestamp), context.workbookAuthor ?? WORKBOOK_AUTHOR))
       : path === "docProps/app.xml"
@@ -8090,21 +8057,6 @@ function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-async function withDeterministicRandom(seed, callback) {
-  const originalRandom = Math.random;
-  let state = seed >>> 0;
-  Math.random = () => {
-    state = (1664525 * state + 1013904223) >>> 0;
-    return state / 0x100000000;
-  };
-
-  try {
-    return await callback();
-  } finally {
-    Math.random = originalRandom;
-  }
-}
-
 function asUint8Array(value) {
   if (value instanceof Uint8Array) return value;
   if (value instanceof ArrayBuffer) return new Uint8Array(value);
@@ -8122,7 +8074,7 @@ function stringifyText(value) {
   return String(value);
 }
 
-// PptxGenJS writes a gap (null) as `<c:pt idx="n"><c:v></c:v></c:pt>`. A native gap is a numeric cache with no point at that
+// The package writer writes a gap (null) as `<c:pt idx="n"><c:v></c:v></c:pt>`. A native gap is a numeric cache with no point at that
 // index (ptCount keeps the row count); an empty value is not a number, so drop those points, leaving the index unwritten.
 function omitEmptyNumberPoints(xml) {
   return xml.replace(/<c:numCache>[\s\S]*?<\/c:numCache>/g, cache => cache.replace(/<c:pt idx="\d+"><c:v><\/c:v><\/c:pt>/g, ""));

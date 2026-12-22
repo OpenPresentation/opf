@@ -2,7 +2,7 @@ import {unzipSync, zipSync} from 'fflate';
 import {inventoryTypefaces, packageFontsUsed, headingPairs, titlesOfParts} from './typeface-inventory.js';
 
 // Package-level font post-processing (FF-08, font-fidelity-everywhere). The
-// vendored PptxGenJS bytes stay untouched; these passes rewrite its output so
+// the package writer's bytes stay untouched; these passes rewrite its output so
 // the package names only the fonts the document chose:
 // - chart text properties (data labels, axes, legend, titles) use the chart's
 //   body font in latin/ea/cs instead of the hard-coded Arial;
@@ -24,7 +24,7 @@ export const PITCH_FAMILY = Object.freeze({monospace: 49, serif: 18, 'sans-serif
 // family -> pitchFamily. A scheme's type describes its major/minor families,
 // not inline heading/body overrides. Each slide's resolved scheme wins, then
 // catalog records where every record agrees, then the code role (monospace).
-// Families with no known type keep the vendor value.
+// Families with no known type keep the written value.
 export function fontPitchFamilies(slideFonts, records) {
   const pitch = new Map();
   const typed = record => [record?.major, record?.minor].filter(family => typeof family === 'string' && family).map(family => [family, PITCH_FAMILY[record.type]]);

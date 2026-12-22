@@ -1,16 +1,14 @@
-// OPF's own chart writer (src/chart-writer.js, src/chart-workbook-writer.js) against the vendored fork: every deck below
+// OPF's own chart writer (src/chart-writer.js, src/chart-workbook-writer.js) against PptxGenJS: every deck below
 // is exported with both and the two files are byte-identical. scripts/compare-writers.mjs does the same over the example decks.
 import assert from 'node:assert/strict';
 import {strFromU8, unzipSync} from 'fflate';
 import {toPptx} from '../dist/index.js';
-import {CHART_WRITER, chartWriterPlan} from '../dist/chart-writer.js';
+import {chartParts, chartWriterPlan} from '../dist/chart-writer.js';
 import {chartWorkbookParts, columnName} from '../dist/chart-workbook-writer.js';
+import {PACKAGE_WRITER} from '../dist/package-writer.js';
 import {compareWriters, packageDifferences} from '../scripts/compare-writers.mjs';
+import {pptxgenjsPackage} from '../scripts/pptxgenjs-package.mjs';
 
-const compareCharts = async deck => {
-  const {objects, differences} = await compareWriters(deck, {}, 'chart');
-  return {charts: objects.filter(({kind}) => kind === 'chart'), differences};
-};
 const columns = ['Quarter', 'North', 'South & "East"'];
 const rows = [['Q1', 5, 2.5], ['Q2 <late>', 0, -3], ['Q3', null, 4], ['Q4', -1.25, 0], ["Q5's", 'n/a', 1234567]];
 const data = {columns, rows};
@@ -83,17 +81,19 @@ const tree = {columns: ['City', 'Region', 'Sales'], rows: [['Oslo', 'North', 4],
 covered['sunburst: two levels of categories'] = deck({type: 'sunburst', data: tree, mapping: {levels: ['Region']}});
 for (const type of ['stacked-column', '100pct-stacked-column', 'stacked-bar', '100pct-stacked-bar', 'stacked-line', 'stacked-line-with-markers', 'stacked-area', '100pct-stacked-area']) covered[type] = deck({type, data: {columns, rows: rows.map(([key], index) => [key, index, index + 2])}});
 
-for (const [name, presentation] of Object.entries(covered)) {
-  const {charts, differences} = await compareCharts(presentation);
-  assert.deepEqual(charts, [{kind: 'chart', name: 'OPF chart 1', covered: true}], `${name}: OPF writes the chart`);
-  assert.deepEqual(differences, [], `${name}: the file is the fork's, byte for byte`);
+for (const [name, presentation] of Object.entries(covered)) assert.deepEqual(await compareWriters(presentation), [], `${name}: the file is PptxGenJS's, byte for byte`);
+
+// Past the palette the colors start again, in the order of the preview. PptxGenJS picked them at random.
+{
+  const chartColors = ['112233', '445566'], labels = ['a', 'b', 'c', 'd', 'e'], many = labels.map(name => ({name, labels: ['x'], values: [1]}));
+  const colors = (type, data, more, element) => [...strFromU8(chartParts(chartWriterPlan(type, data, {chartColors, ...more}).plan).chart).matchAll(new RegExp(`<c:${element}>[\\s\\S]*?</c:${element}>`, 'g'))].map(([part]) => part.match(/<a:srgbClr val="(\w+)"/)[1]);
+  const again = ['112233', '445566', '112233', '445566', '112233'];
+  assert.deepEqual(colors('pie', [{name: 'V', labels, values: [1, 2, 3, 4, 5]}], {}, 'dPt'), again);
+  assert.deepEqual(colors('line', many, {}, 'marker'), again);
+  assert.deepEqual(colors('scatter', [{name: 'X', labels: ['x'], values: [1]}, ...many], {lineSize: 0}, 'marker'), again);
 }
 
-// What is not covered stays with the fork, whole, and says why: more lines or slices than colors, which the fork colors at random.
-{
-  const {charts} = await compareCharts(deck({type: 'line', data: many}));
-  assert.deepEqual(charts, [{kind: 'chart', name: 'OPF chart 1', covered: false, reason: 'more line series than colors'}]);
-}
+// An option or value that the writer does not know has a reason, and toPptx refuses it (test/package-writer.mjs).
 const series = () => [{name: 'V', labels: ['a', 'b'], values: [1, 2]}];
 const options = {barDir: 'col', barGapWidthPct: 150, chartColors: ['112233']};
 assert.ok(chartWriterPlan('bar', series(), options).plan);
@@ -101,7 +101,6 @@ assert.ok(chartWriterPlan('bar', series(), {...options, shadow: undefined}).plan
 for (const [change, reason] of [[{shadow: {}}, 'option shadow'], [{chartColors: ['accent1']}, 'value of option chartColors'], [{showValue: true}, 'value of option showValue'], [{barGrouping: 'other'}, 'value of option barGrouping'], [{barGrouping: 'standard'}, 'bar options of another chart type'], [{barGapWidthPct: undefined}, 'missing options']]) {
   assert.deepEqual(chartWriterPlan('bar', series(), {...options, ...change}), {reason});
 }
-assert.deepEqual(chartWriterPlan('line', [...series(), ...series(), ...series()], {chartColors: ['112233', '445566']}), {reason: 'more line series than colors'});
 assert.deepEqual(chartWriterPlan('area', series(), options).plan?.groups[0].type, 'area');
 assert.deepEqual(chartWriterPlan('area', series(), {...options, barDir: 'bar'}), {reason: 'bar options of another chart type'});
 assert.deepEqual(chartWriterPlan('bar', [], options), {reason: 'no series'});
@@ -110,7 +109,6 @@ assert.deepEqual(chartWriterPlan('bar', [{...series()[0], labels: [['a', 'b'], [
 assert.deepEqual(chartWriterPlan('bar', [{...series()[0], labels: [['a', 'b'], ['x']]}], options), {reason: 'category levels of different lengths'});
 const colors = {chartColors: ['112233', '445566']};
 assert.equal(chartWriterPlan('area3D', series(), colors).reason, 'chart type area3D');
-assert.equal(chartWriterPlan('pie', [{name: 'V', labels: ['a', 'b', 'c'], values: [1, 2, 3]}], colors).reason, 'more slices than colors');
 assert.equal(chartWriterPlan('scatter', [...series(), ...series()], colors).reason, 'missing options', 'a scatter with lines');
 assert.equal(chartWriterPlan('scatter', series(), {...colors, lineSize: 0}).reason, 'no series');
 assert.equal(chartWriterPlan('bubble', [...series(), ...series()], {...colors, lineSize: 0}).reason, 'no bubble sizes');
@@ -126,21 +124,20 @@ assert.equal(chartWriterPlan('radar', series(), {...colors, dataBorder: {}}).rea
   assert.equal(reason([bar, line], {valAxes: [{}, {}], catAxes: [{}, {}]}), 'axes that no chart type uses');
   assert.equal(reason([{...line, options: second}], {valAxes: [{}, {}], catAxes: [{}, {}]}), 'no chart type on the primary axes');
   assert.equal(reason([bar, {...line, options: second}], {valAxes: [{}, {valAxisLogScaleBase: 10}], catAxes: [{}, {}]}), 'option valAxisLogScaleBase of an axis');
-  assert.equal(reason([bar, line, line]), 'more line series than colors');
 }
 
-// A blank category name keeps its row: the fork left it out of the workbook's strings, and PowerPoint could not open the workbook.
+// A blank category name keeps its row: PptxGenJS left it out of the workbook's strings, and PowerPoint could not open the workbook.
 for (const type of ['column', 'line', 'area', 'pie', 'radar']) {
   const presentation = deck({type, data: {columns: ['Quarter', 'V'], rows: [['Q1', 1], ['', 2], ['Q3', 3], ['Q4', 4]]}});
-  const names = async mode => {
-    const parts = unzipSync(await toPptx(presentation, {[CHART_WRITER]: {mode}}));
+  const names = async options => {
+    const parts = unzipSync(await toPptx(presentation, options));
     const workbook = unzipSync(parts[Object.keys(parts).find(path => path.endsWith('.xlsx'))]);
     const strings = [...strFromU8(workbook['xl/sharedStrings.xml']).matchAll(/<t[^>]*>([^<]*)<\/t>/g)].map(match => match[1]);
     return [...strFromU8(workbook['xl/worksheets/sheet1.xml']).matchAll(/<c r="A(?!1")\d+" t="s"><v>(\d+)<\/v>/g)].map(match => strings[Number(match[1])]);
   };
-  assert.deepEqual(await names('own'), ['Q1', '', 'Q3', 'Q4']);
-  assert.deepEqual(await names('vendor'), ['Q1', 'Q3', 'Q4', undefined], 'the fork still has the fault this writer corrects');
-  const {differences} = await compareCharts(presentation);
+  assert.deepEqual(await names({}), ['Q1', '', 'Q3', 'Q4']);
+  assert.deepEqual(await names({[PACKAGE_WRITER]: pptxgenjsPackage}), ['Q1', 'Q3', 'Q4', undefined], 'PptxGenJS has the fault this writer corrects');
+  const differences = await compareWriters(presentation);
   assert.deepEqual(differences.map(({part}) => part.replace(/^.*!/, '')), ['xl/sharedStrings.xml'], 'nothing else differs, the drawn chart included');
 }
 
@@ -154,4 +151,4 @@ for (const type of ['column', 'line', 'area', 'pie', 'radar']) {
 
 assert.deepEqual([1, 26, 27, 52, 53, 702, 703].map(columnName), ['A', 'Z', 'AA', 'AZ', 'BA', 'ZZ', 'AAA']);
 assert.match(chartWorkbookParts([{name: 'a\u0001<b>', labels: ['\ud800x'], values: [0]}])['xl/sharedStrings.xml'], /<t>a&lt;b&gt;<\/t><\/si><si><t>x<\/t>/, 'characters XML forbids are dropped');
-console.log(`PASS ${Object.keys(covered).length} charts are byte-identical to the fork's; the others are reported.`);
+console.log(`PASS ${Object.keys(covered).length} charts are byte-identical to PptxGenJS's; what the writer does not know has a reason.`);

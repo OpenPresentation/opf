@@ -22,17 +22,13 @@ const toPptx = (presentation, options = {}) => exportPptx(presentation, {catalog
 // resolve to them, empty theme ea/cs slots (FF-05) and the documented theme
 // script supplements.
 
-const vendor = await readFile(new URL('../vendor/pptxgenjs/pptxgen.es.js', import.meta.url), 'utf8');
+const [chartWriter, workbookWriter, packageParts] = await Promise.all(['chart-writer', 'chart-workbook-writer', 'package-parts'].map(name => readFile(new URL(`../src/${name}.js`, import.meta.url), 'utf8')));
 const count = (source, needle) => source.split(needle).length - 1;
-// Vendor-shape guards: these are the hard-coded defaults the export rewrites.
-// A vendor update that changes them must revisit src/package-fonts.js.
-// pptxgenjs-plus 4.3.4 shapes (PptxGenJS 4.0.1 had 5 data-label fallbacks; 7 here, the chartex one included and a latin/cs-only legend).
-assert.equal(count(vendor, "encodeXmlEntities(opts.dataLabelFontFace) || 'Arial'"), 7, 'chart data-label Arial fallbacks');
-assert.equal(count(vendor, '<a:solidFill><a:srgbClr val="000000"/></a:solidFill><a:latin typeface="${encodeXmlEntities(opts.dataLabelFontFace) || \'Arial\'}"/>'), 1, 'pie data-label Arial');
-assert.equal(count(vendor, '<a:ea    typeface="\' + encodeXmlEntities(rel.opts.legendFontFace)'), 1, 'legend writes latin/ea/cs');
-assert.match(vendor, /<vt:lpstr>Arial<\/vt:lpstr>\s*<vt:lpstr>Calibri<\/vt:lpstr>/, 'app.xml fixed fonts');
-assert.match(vendor, /<name val="Geneva"\/>/, 'workbook styles font');
-assert.match(vendor, /<a:latin typeface="Calibri Light" panose="020F0302020204030204"\/>/, 'workbook theme font');
+// The writers' fixed fonts, which the export rewrites (src/package-fonts.js): a change here needs a change there.
+assert.equal(count(chartWriter, '<a:latin typeface="Arial"/>'), 4, 'data labels');
+assert.match(packageParts, /<vt:lpstr>Arial<\/vt:lpstr>\s*<vt:lpstr>Calibri<\/vt:lpstr>/, 'app.xml fixed fonts');
+assert.match(workbookWriter, /<name val="Geneva"\/>/, 'workbook styles font');
+assert.match(workbookWriter, /<a:latin typeface="Calibri Light" panose="020F0302020204030204"\/>/, 'workbook theme font');
 
 const parts = bytes => unzipSync(new Uint8Array(bytes));
 const text = (entries, name) => strFromU8(entries[name]);
@@ -52,7 +48,7 @@ const fontsUsed = entries => {
   return titles.slice(0, Number(pairs[1]));
 };
 
-// The documented supplements are exactly the vendored theme's script list.
+// The documented supplements are exactly the theme's script list.
 const plain = parts(await toPptx({slides: [{title: 'Plain', text: 'Body'}]}, {strictAssets: true}));
 const theme = text(plain, 'ppt/theme/theme1.xml');
 for (const role of ['major', 'minor']) {

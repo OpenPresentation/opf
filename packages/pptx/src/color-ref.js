@@ -1,5 +1,5 @@
 // Export ColorRef through published core resolveColorRef(). Keep 8-digit hex
-// alpha locally: normalizeHexColor() strips the AA byte, which PptxGenJS needs.
+// alpha locally: normalizeHexColor() strips the AA byte, which the package writer needs.
 
 import { resolveColorRef as resolveCoreColorRef, colorTransform, applyColorTransform, isNamedColor } from "@openpresentation/opf/composition";
 
@@ -95,7 +95,7 @@ export function colorContext(context, fallback) {
   };
 }
 
-/** PptxGenJS export color: six or eight uppercase hex digits without '#'. */
+/** The package writer's color: six or eight uppercase hex digits without '#'. */
 export function resolveExportColor(entry, ctx) {
   const fallback = ctx.fallback ?? ctx.colors?.text ?? "000000";
   const resolved = resolveColorRefValue(entry, ctx);

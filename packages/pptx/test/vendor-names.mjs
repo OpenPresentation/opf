@@ -1,26 +1,17 @@
-// RR-105 (#1290, ribbon audit gap 14): no exported part names a vendored library, and the workbook embedded in every chart
+// RR-105 (#1290, ribbon audit gap 14): no exported part names a third-party library, and the workbook embedded in every chart
 // names the deck's author (else a neutral "OPF") as its creator and last editor, with a neutral application name. Excel's
-// File > Info (Chart Design > Edit Data > Edit in Excel) shows these values; the vendored writer used to name itself there.
+// File > Info (Chart Design > Edit Data > Edit in Excel) shows these values; PptxGenJS named itself there.
 //
-// RR-103 removed third-party names from the repository; this extends that rule to the bytes OPF writes. The names are read
-// from the vendored packages' own UPSTREAM.json records, so the check follows a vendor change and this file names none.
+// RR-103 removed third-party names from the repository; this extends that rule to the bytes OPF writes. PptxGenJS wrote the package before
+// 0.38.1 and its texts are the model of OPF's, so its name and its ZIP library's are the ones to look for.
 import assert from 'node:assert/strict';
-import {readdir, readFile} from 'node:fs/promises';
+import {readFile} from 'node:fs/promises';
 // DD-13: the generated gallery decks in their frozen 0.37 form (packages/integration/fixtures/corpus-0.37).
 import { regressionExamples as examples } from '../../integration/fixtures/corpus-0.37/index.mjs';
 import {strFromU8, unzipSync} from 'fflate';
 import {toPptx} from '../dist/index.js';
 
-const vendorDirectory = new URL('../vendor/', import.meta.url);
-const vendorNames = [];
-for (const entry of await readdir(vendorDirectory, {withFileTypes: true})) {
-  if (!entry.isDirectory()) continue;
-  const upstream = JSON.parse(await readFile(new URL(`${entry.name}/UPSTREAM.json`, vendorDirectory), 'utf8'));
-  // "@scope/name-suffix" -> "name": the library's own name without scope or fork suffix.
-  vendorNames.push(upstream.name.split('/').pop().split('-')[0]);
-}
-assert.ok(vendorNames.length >= 2, 'every vendored library records its upstream name');
-const vendorPattern = new RegExp(vendorNames.map(name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'i');
+const libraryNames = /pptxgenjs|jszip/i;
 
 // Every part, and every part of a nested package (the chart workbooks), with its path.
 function* packageParts(bytes, prefix = '') {
@@ -29,7 +20,7 @@ function* packageParts(bytes, prefix = '') {
     else yield [`${prefix}${path}`, data];
   }
 }
-const vendorHits = bytes => [...packageParts(bytes)].filter(([, data]) => vendorPattern.test(strFromU8(data, true))).map(([path]) => path);
+const libraryHits = bytes => [...packageParts(bytes)].filter(([, data]) => libraryNames.test(strFromU8(data, true))).map(([path]) => path);
 const workbooks = bytes => Object.entries(unzipSync(bytes)).filter(([path]) => /^ppt\/embeddings\/.*\.xlsx$/.test(path))
   .map(([path, data]) => {
     const parts = unzipSync(data);
@@ -54,19 +45,19 @@ for (const [author, expected] of [[undefined, 'OPF'], ['Ada Lovelace', 'Ada Love
     // The deterministic dates stay (normalizeNestedZip).
     assert.match(core, /<dcterms:created xsi:type="dcterms:W3CDTF">1980-01-01T00:00:00Z<\/dcterms:created>/, `${path}: created stamp`);
   }
-  assert.deepEqual(vendorHits(bytes), [], 'no part of the chart deck names a vendored library');
+  assert.deepEqual(libraryHits(bytes), [], 'no part of the chart deck names a third-party library');
   checks++;
 }
 
-// 2. Every bundled example (charts, tables, pictures, SmartArt, notes, footers, sections): no part names a vendored library.
+// 2. Every bundled example (charts, tables, pictures, SmartArt, notes, footers, sections): no part names a third-party library.
 const image = new Uint8Array(await readFile(new URL('./fixtures/images/wide.png', import.meta.url)));
 const failures = [];
 for (const {file, deck} of examples) {
   const bytes = await toPptx(deck, {imageResolver: async () => image});
-  const hits = vendorHits(bytes);
+  const hits = libraryHits(bytes);
   if (hits.length) failures.push({file, hits});
   checks++;
 }
-assert.deepEqual(failures, [], 'no exported part names a vendored library');
+assert.deepEqual(failures, [], 'no exported part names a third-party library');
 
 console.log(`vendor-names: ${checks} exports checked (${examples.length} examples)`);

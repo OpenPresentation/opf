@@ -1,4 +1,4 @@
-// OPF's own table writer (src/table-writer.js, src/text-writer.js) against the vendored fork: every deck below is exported with both
+// OPF's own table writer (src/table-writer.js, src/text-writer.js) against PptxGenJS: every deck below is exported with both
 // and the two files are byte-identical. scripts/compare-writers.mjs does the same over the example decks.
 import assert from 'node:assert/strict';
 import {tableWriterPlan, tableXml} from '../dist/table-writer.js';
@@ -28,15 +28,9 @@ const covered = {
   'dark variant': deck({columns, rows}, {design: {variant: 'dark1'}}),
 };
 
-for (const [name, presentation] of Object.entries(covered)) {
-  const {objects, differences} = await compareWriters(presentation, {}, 'table');
-  const tables = objects.filter(({kind}) => kind === 'table');
-  assert.ok(tables.length, `${name}: there is a table`);
-  assert.deepEqual(tables.filter(table => !table.covered), [], `${name}: OPF writes every table`);
-  assert.deepEqual(differences, [], `${name}: the file is the fork's, byte for byte`);
-}
+for (const [name, presentation] of Object.entries(covered)) assert.deepEqual(await compareWriters(presentation), [], `${name}: the file is PptxGenJS's, byte for byte`);
 
-// What is not covered stays with the fork, whole, and says why.
+// An option or value that the writer does not know has a reason, and toPptx refuses it (test/package-writer.mjs).
 const line = {type: 'solid', color: '112233', pt: 0.75}, none = {type: 'none'};
 const options = {objectName: 'T', x: 0, y: 0, w: 2, h: 1, rowH: [0.5, 0.5], colW: [1, 1], autoPage: false, fontFace: 'Arial', fontSize: 12, color: 'tx1', border: [line, none, line, none], margin: [4, 6, 4, 6], valign: 'middle'};
 const cell = (text, own = {}) => ({text, options: own});
@@ -46,7 +40,7 @@ assert.equal(reason(grid), undefined);
 assert.equal(reason(grid, {tableStyleId: undefined}), undefined, 'an option that is not set does not count');
 assert.equal(reason(grid, {bandRow: true}), 'option bandRow');
 assert.equal(reason(grid, {autoPage: true}), 'value of option autoPage');
-assert.equal(reason(grid, {margin: [0.9, 6, 0.9, 6]}), 'value of option margin', 'the fork reads margins under a point as inches');
+assert.match(tableXml(tableWriterPlan(grid, {...options, margin: [0.5, 6, 0.5, 6]}).plan), /marL="76200" marR="76200" marT="6350" marB="6350"/, 'a margin under a point is in points (PptxGenJS read inches)');
 assert.equal(reason(grid, {rowH: undefined}), 'no option rowH');
 assert.equal(reason(grid, {rowH: [1]}), 'row heights of another table');
 assert.equal(reason([[cell('a', {glow: {}}), cell('b')], grid[1]]), 'cell option glow');
@@ -60,4 +54,4 @@ for (const [name, given] of Object.entries({
 
 // Characters XML forbids are dropped.
 assert.match(tableXml(tableWriterPlan([[cell('a\u0001<b>$&'), cell('b')], grid[1]], options).plan), /<a:t>a&lt;b&gt;\$&amp;<\/a:t>/);
-console.log(`PASS ${Object.keys(covered).length} decks with tables are byte-identical to the fork's; the others are reported.`);
+console.log(`PASS ${Object.keys(covered).length} decks with tables are byte-identical to PptxGenJS's; what the writer does not know has a reason.`);

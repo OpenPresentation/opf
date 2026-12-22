@@ -1,23 +1,16 @@
-// OPF's own writer for shapes and text boxes (p:sp). It replaces the output of the vendored PptxGenJS fork.
-// src/package-writer.js gives every shape its id and numbers its links.
-//
-// A shape is written whole by one writer. `shapeWriterPlan` and `textWriterPlan` name the reason a shape is not covered, and
-// test/shape-writer.mjs and scripts/compare-writers.mjs report every shape the fork still writes. The XML is byte-identical to the
-// fork's (pptxgenjs-plus 4.3.4, MIT, vendor/pptxgenjs/LICENSE) after src/vendor-compat.js, its white space included, so the change of
-// writer changes no exported file and every later rewrite in index.js finds the text it expects.
+// OPF's writer for shapes and text boxes (p:sp). src/package-writer.js gives every shape its id and numbers its links. `shapeWriterPlan`
+// and `textWriterPlan` check every option and value and name what the writer does not know. The XML, white space included, is that of
+// PptxGenJS (pptxgenjs-plus 4.3.4, MIT; see DEPENDENCY-NOTES.md), which wrote shapes before: the later rewrites in index.js find the text
+// they expect. PptxGenJS read a length of 100 inches or more as EMU, so a shape far off the slide landed in its corner; here it stays off.
 import {PARAGRAPH_OPTIONS, RUN_OPTIONS, hasOnly, isColor, isFlag, isHex, isLength, isLink, isPercent, isSize, isText, linkXml, paragraphsXml, solidFillXml, unknownOption} from './text-writer.js';
 import {escapeXmlText as escape} from './xml-text.js';
-
-/** Internal option of toPptx for the comparison tools, not public API; as CHART_WRITER (chart-writer.js), with `{shape, covered, reason}`. */
-export const SHAPE_WRITER = Symbol.for('@openpresentation/opf-pptx/shape-writer');
 
 const EMU_PER_INCH = 914400, EMU_PER_POINT = 12700;
 export const emu = value => Math.round(value * EMU_PER_INCH);
 const points = value => Math.round(value * EMU_PER_POINT);
 const degrees = value => Math.round((value > 360 ? value - 360 : value) * 60000);
 
-// The fork reads a length of 100 or more as EMU.
-export const isPlace = value => Number.isFinite(value) && Math.abs(value) < 100, isExtent = value => isLength(value) && value < 100;
+export const isPlace = value => Number.isFinite(value), isExtent = value => isLength(value);
 const isAngle = value => Number.isFinite(value) && Math.abs(value) <= 720;
 const oneOf = (...values) => value => values.includes(value);
 const isFillColor = value => isColor(value) || (hasOnly(value, 'baseColor', 'lumMod', 'lumOff') && isColor(value.baseColor) && !isHex(value.baseColor) && [value.lumMod, value.lumOff].every(part => part === undefined || Number.isFinite(part)));
@@ -39,24 +32,24 @@ const SHAPE_OPTIONS = {
   ...BOX, hyperlink: isLink, pathW: isSize, pathH: isSize, paths: value => Array.isArray(value) && value.every(path => Array.isArray(path) && path.every(isPoint)),
   // One path in inches, in the shape's own box, in place of `paths`.
   points: value => Array.isArray(value) && value.every(point => isPoint(point) && (point.close || (point.curve === undefined && isPlace(point.x) && isPlace(point.y)))),
-  // The fork writes no description on a shape.
+  // Not written: index.js adds the description of a shape that has one.
   altText: isText,
 };
 const FRAME = {
   isTextBox: isFlag, wrap: isFlag, fit: oneOf('none'), valign: oneOf('top', 'middle', 'bottom'),
-  // In points; the fork reads a margin under a point as inches.
-  margin: value => value === 0 || (isLength(value) && value >= 1),
+  // In points.
+  margin: isLength,
 };
 const {hyperlink: _link, ...TEXT} = RUN_OPTIONS;
 const TEXT_OPTIONS = {...BOX, ...FRAME, ...TEXT, ...PARAGRAPH_OPTIONS, shape: isText};
-// A run may carry its text box's options too; the fork reads none of them from a run.
+// A run may carry its text box's options too; none of them applies to a run.
 const ignored = Object.fromEntries(Object.keys({...BOX, ...FRAME}).map(key => [key, () => true]));
 const RUN = {...ignored, ...RUN_OPTIONS, ...PARAGRAPH_OPTIONS};
 
 const missingOption = (options, ...keys) => keys.find(key => options[key] === undefined);
 const PRESET = /^[a-zA-Z0-9]+$/;
 
-/** What the writer needs to write a shape without text, or why it does not: `{plan}` or `{reason}`. Takes the arguments of `addShape`. */
+/** What the writer needs to write a shape without text, or why it cannot: `{plan}` or `{reason}`. Takes the arguments of `addShape`. */
 export function shapeWriterPlan(shape, options = {}) {
   if (!isText(shape) || !PRESET.test(shape)) return {reason: 'shape name'};
   const unknown = unknownOption(options, SHAPE_OPTIONS);
@@ -84,7 +77,7 @@ export function textWriterPlan(text, options = {}) {
   if (Array.isArray(text) ? text.some(run => !hasOnly(run, 'text', 'options') || !isText(run.text)) : !isText(text)) return {reason: 'text of another form'};
   const run = Array.isArray(text) && text.map(({options: style}) => unknownOption(style, RUN)).find(Boolean);
   if (run) return {reason: `run ${run}`};
-  // Copied, because the fork writes into the options it is given. The text's color goes to every run without one, a link's too.
+  // The text's color goes to every run without one, a link's too.
   const runs = Array.isArray(text) ? (text.length ? text : [{text: ''}]).map(({text: value, options: style}) => ({text: value, options: {...style, color: style?.color || options.color}})) : text;
   return {plan: {shape, options: {...options, line: options.line ?? {}}, text: runs}};
 }

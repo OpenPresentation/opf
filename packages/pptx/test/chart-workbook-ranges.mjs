@@ -5,7 +5,7 @@
 // sheet dimension to the cell range the sheet holds.
 import assert from 'node:assert/strict';
 import {unzipSync,strFromU8,strToU8,zipSync} from 'fflate';
-import PptxGenJS from '../vendor/pptxgenjs/pptxgen.es.js';
+import PptxGenJS from 'pptxgenjs-plus';
 import {repairChartWorkbookRanges,usedRange} from '../dist/chart-workbook.js';
 import {CHART_TYPES} from '../dist/chart-types.js';
 import {toPptx} from '../dist/index.js';

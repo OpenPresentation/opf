@@ -3,7 +3,7 @@ import {unzipSync,zipSync} from 'fflate';
 import {toPptx, fromPptx, resolvePresentation} from './helpers/default-catalog.mjs';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 import {ENGINE_DEFAULT_COLOR_SCHEME} from '@openpresentation/opf/composition';
-import PptxGenJS from '../vendor/pptxgenjs/pptxgen.es.js';
+import PptxGenJS from 'pptxgenjs-plus';
 const fonts=await loadFonts({pack: 'office'}),enc=new TextEncoder(),dec=new TextDecoder();
 const deck={design:{fontScheme:'roboto',dimensions:{widthInches:5.625,heightInches:10}},slides:[{tag:'Source',title:'A complete heading with enough words to wrap across lines',subtitle:'Supporting text',text:'Body remains present'}]};
 const bytes=await toPptx(deck,{fonts}),initial=(await fromPptx(bytes)).slides[0];

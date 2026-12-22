@@ -1,7 +1,6 @@
-// OPF's own writer for the text of a DrawingML text body: paragraphs (a:p), runs (a:r) and their properties. Table cells
-// (table-writer.js) and shapes (shape-writer.js) use it. Its XML is byte-identical to that of the vendored PptxGenJS fork (pptxgenjs-plus 4.3.4, MIT,
-// vendor/pptxgenjs/LICENSE) for the options listed here; an option or value that is not listed has no plan, and its caller leaves the
-// whole object to the fork.
+// OPF's writer for the text of a DrawingML text body: paragraphs (a:p), runs (a:r) and their properties. Table cells (table-writer.js) and
+// shapes (shape-writer.js) use it. The XML is that of PptxGenJS (pptxgenjs-plus 4.3.4, MIT; see DEPENDENCY-NOTES.md) for the options listed
+// here; any other option or value is refused.
 import {escapeXmlText as escape} from './xml-text.js';
 
 const HEX = /^[0-9a-f]{6}$/i, SCHEME = /^(?:tx[12]|bg[12]|dk[12]|lt[12]|accent[1-6]|hlink|folHlink)$/;
@@ -15,8 +14,8 @@ export const isFlag = value => typeof value === 'boolean';
 export const isPercent = value => isLength(value) && value <= 100;
 export const hasOnly = (value, ...keys) => value !== null && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).every(key => keys.includes(key));
 
-/** Every link this writer knows: a web address or a slide number. The fork keeps the slide's relationship number on it (`_rId`). */
-export const isLink = value => hasOnly(value, 'url', 'slide', '_rId') && (value.slide === undefined ? isText(value.url) && value.url !== '' : value.url === undefined && Number.isInteger(value.slide) && value.slide > 0);
+/** Every link this writer knows: a web address or a slide number. */
+export const isLink = value => hasOnly(value, 'url', 'slide') && (value.slide === undefined ? isText(value.url) && value.url !== '' : value.url === undefined && Number.isInteger(value.slide) && value.slide > 0);
 
 /** Every run option this writer knows, with the values it writes. */
 export const RUN_OPTIONS = {
@@ -34,12 +33,12 @@ const isBullet = value => value === false || (hasOnly(value, 'type', 'style', 's
 export const PARAGRAPH_OPTIONS = {
   align: value => Object.hasOwn(ALIGN, value), rtlMode: isFlag, indentLevel: value => Number.isInteger(value) && value >= 0 && value <= 8,
   lineSpacing: isSize, lineSpacingMultiple: isSize, paraSpaceBefore: isLength, paraSpaceAfter: isLength, bullet: isBullet,
-  tabStops: value => Array.isArray(value) && value.every(stop => hasOnly(stop, 'position', 'alignment') && isSize(stop.position) && stop.position <= 100 && stop.alignment === 'l'),
+  tabStops: value => Array.isArray(value) && value.every(stop => hasOnly(stop, 'position', 'alignment') && isSize(stop.position) && stop.alignment === 'l'),
 };
 // What a run takes from the text around it where it has none of its own (or an empty, zero or false one).
 const INHERITED_PARAGRAPH = ['align', 'lineSpacing', 'lineSpacingMultiple', 'indentLevel', 'paraSpaceBefore', 'paraSpaceAfter'];
 
-/** The first option that `known` does not list, or lists without this value, as the reason an object stays with the fork. */
+/** The first option that `known` does not list, or lists without this value, as the reason an object is refused. */
 export function unknownOption(options, known) {
   for (const [key, value] of Object.entries(options ?? {})) {
     if (value === undefined) continue;

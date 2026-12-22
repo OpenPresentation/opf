@@ -1,9 +1,12 @@
-// RR-17 (opf-pptx#162): opf-pptx exports through pptxgenjs-plus 4.3.4 (vendor/pptxgenjs, UPSTREAM.json), the maintained
-// PptxGenJS fork. A few of its output changes are not correctness fixes for opf-pptx and would change what PowerPoint shows
-// or what the exporter's own contracts guarantee; this module puts those parts back to the PptxGenJS 4.0.1 output that the
-// native PowerPoint, Keynote and parity evidence was gathered on. It runs on the raw package, before any other
-// normalization. Every rule names the upstream change it undoes; docs/pptxgenjs-plus-migration.md lists all output changes.
-import {NOTES_MASTER} from './package-parts.js';
+// PptxGenJS (pptxgenjs-plus 4.3.4, a development dependency) in the place of OPF's own package writer, for scripts/compare-writers.mjs
+// and the tests that compare the two. toPptx takes it through the internal option PACKAGE_WRITER; no shipped code uses it.
+//
+// OPF's writer took over the output of PptxGenJS after the corrections below, which put a few parts of pptxgenjs-plus back to the
+// PptxGenJS 4.0.1 output that the native PowerPoint, Keynote and parity evidence was gathered on (RR-17). Every rule names the upstream
+// change it undoes; docs/pptxgenjs-plus-migration.md lists all output changes.
+import PptxGenJS from 'pptxgenjs-plus';
+import {unzipSync} from 'fflate';
+import {NOTES_MASTER} from '../dist/package-parts.js';
 
 const decoder = new TextDecoder(), encoder = new TextEncoder();
 const text = bytes => decoder.decode(bytes);
@@ -40,4 +43,24 @@ export function legacyVendorOutput(entries) {
     }
   }
   return entries;
+}
+
+// A fixed sequence: PptxGenJS picks a random color for a line or slice past the palette.
+async function withFixedRandom(callback) {
+  const random = Math.random;
+  let state = 1;
+  Math.random = () => (state = (1664525 * state + 1013904223) >>> 0) / 0x100000000;
+  try { return await callback(); } finally { Math.random = random; }
+}
+
+/** The package writer that toPptx uses for `{[PACKAGE_WRITER]: pptxgenjsPackage}`: PptxGenJS's own slides, and its parts as `entries`. */
+export function pptxgenjsPackage({width, height, title, subject, author, company, keywords, language, headingFont, bodyFont}) {
+  const pptx = new PptxGenJS();
+  pptx.defineLayout({name: 'OPF', width, height});
+  Object.assign(pptx, {layout: 'OPF', title, subject, author, company, revision: '1', theme: {headFontFace: headingFont, bodyFontFace: bodyFont}});
+  if (keywords || language) pptx.documentProps = {...(keywords ? {keywords} : {}), ...(language ? {language} : {})};
+  return {
+    addSlide: () => pptx.addSlide(),
+    entries: async () => legacyVendorOutput(unzipSync(await withFixedRandom(() => pptx.write({outputType: 'uint8array'})))),
+  };
 }
