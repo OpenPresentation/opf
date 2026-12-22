@@ -152,13 +152,8 @@ async function rasterizeSvg(svgInput, options, {strictMarker=false}={}) {
   const shape = options.fonts?.outlines?.shape ?? (settings.useBundledFonts ? (await bundledFonts()).outlines?.shape : undefined);
   const pinning = { ...font, shape };
   const prepareText = async text => dropScriptTextLength(await pinScriptClusters(text, pinning));
-  // An SVG used as an image draws its text with these fonts: resvg gives the nested document none.
-  const nestedSvg = async text => (await drawSvg(await prepareText(text), {
-    font,
-    dpi,
-    background: "rgba(0, 0, 0, 0)",
-    scale: ({ width, height }) => Math.min(4, Math.max(1, 2048 / Math.max(width, height)))
-  })).png;
+  // An SVG used as an image draws its text with the slide's fonts, so its text is prepared the same way.
+  const nestedSvg = text => prepareText(separateLigatures(monochromeColorFonts(text)));
   // FF-31: resvg ignores the SVG's ligature properties, so separate the letters a Gelasio ligature would join.
   // FF-45: color families (Noto Color Emoji) are drawn with their monochrome stand-in, which resvg can draw.
   // FF-44: resvg shapes Korean without its language, so pin each grapheme, and misreads the width of complex scripts (raster-text.js).

@@ -172,7 +172,7 @@ export async function loadEngines(root = repoRoot) {
     const sharp = createRequire(path.join(renderPackage, "package.json"))("sharp");
     const font = { loadSystemFonts: false, fontFiles, fontDirs: [], defaultFontFamily: "Roboto" };
     const raster = async (svg) => {
-      const { png, width, height } = await drawSvg(svg, { font, background: "rgba(0, 0, 0, 0)", scale: (size) => 960 / size.width });
+      const { png, width, height } = await drawSvg(svg, { font, background: "rgba(0, 0, 0, 0)", scale: 960 / Number(/ width="([\d.]+)"/.exec(svg)[1]) });
       return { width, height, pixels: await sharp(png).ensureAlpha().raw().toBuffer() };
     };
     // The renderer's core reads a baseline release's records through its rename table, so a key a later release renamed (OPF 0.38's

@@ -2,10 +2,10 @@ import {svgHslStopsToSrgb} from '@openpresentation/opf/composition';
 import {OPFRenderError} from './svg.js';
 import {isConverterMissing,loadConverter} from './converters.js';
 
-// Resvg does not decode WebP or apply JPEG EXIF orientation, and draws no text of an SVG used as an image (its nested
-// document has no fonts). Replace only affected embedded image hrefs in the private
-// rasterization copy; preserve SVG text, attributes, comments and source bytes.
-// `nestedSvg(text)` renders an SVG picture that draws text to PNG bytes with the caller's fonts.
+// Resvg applies no EXIF orientation and draws nothing, silently, for a WebP it cannot decode, so sharp decodes WebP and rotated JPEG
+// pictures. The text of an SVG used as an image needs the same preparation as the slide's own. Replace only affected embedded image
+// hrefs in the private rasterization copy; preserve SVG text, attributes, comments and source bytes.
+// `nestedSvg(text)` prepares the source of an SVG picture that draws text.
 export async function prepareRasterImages(svg, {nestedSvg} = {}) {
   if (!/webp|jpeg|svg\+xml|&#/i.test(svg)) return svg;
   const cache = new Map();
@@ -44,10 +44,9 @@ export async function prepareRasterImages(svg, {nestedSvg} = {}) {
 // a form resvg draws keeps its bytes and its pixels.
 const RESVG_HSL = /^hsla?\(\s*[+-]?\d+\s*(?:,\s*|\s+)\d+%\s*(?:,\s*|\s+)\d+%\s*(?:,\s*(?:\d+(?:\.\d*)?|\.\d+)\s*)?\)$/i;
 
-// An SVG picture that draws text is rendered to PNG here (transparent, up to 4x its size) so its text uses the render's fonts;
-// one without text stays vector for resvg. Either way the HSL gradient stops resvg cannot read are first converted to sRGB
-// (opf#1438, the conversion the PPTX export applies), so the PNG draws what a browser draws. A picture with nothing to convert
-// keeps its bytes.
+// An SVG picture stays vector; one that draws text has it prepared for resvg first. The HSL gradient stops resvg cannot read are
+// converted to sRGB (opf#1438, the conversion the PPTX export applies), so the PNG draws what a browser draws. A picture with nothing
+// to convert keeps its bytes.
 async function prepareSvgImage(uri, nestedSvg) {
   const comma = uri.indexOf(',');
   const header = uri.slice(0, comma), data = uri.slice(comma + 1);
@@ -55,10 +54,10 @@ async function prepareSvgImage(uri, nestedSvg) {
   try {
     source = /;base64$/i.test(header) ? Buffer.from(decodeURIComponent(data).replace(/\s/g, ''), 'base64').toString('utf8') : decodeURIComponent(data);
   } catch { return null; }
-  const text = svgHslStopsToSrgb(source, {keep: value => RESVG_HSL.test(value)});
+  let text = svgHslStopsToSrgb(source, {keep: value => RESVG_HSL.test(value)});
   if (nestedSvg && /<(?:[A-Za-z_][\w.-]*:)?text[\s>/]/.test(text)) {
-    // A document resvg cannot read stays as it is: resvg then draws nothing for it, as for any broken picture.
-    try { return 'data:image/png;base64,' + Buffer.from(await nestedSvg(text)).toString('base64'); } catch { return null; }
+    // A document that cannot be prepared stays as it is.
+    try { text = await nestedSvg(text); } catch { return null; }
   }
   return text === source ? null : 'data:image/svg+xml;base64,' + Buffer.from(text, 'utf8').toString('base64');
 }

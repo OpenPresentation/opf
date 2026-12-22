@@ -8,8 +8,8 @@ const databases = new Map();
 
 /**
  * Draws `svg` to PNG at `scale` over `background` (any CSS color), with the faces of `font`: `{ fontFiles, fontDirs,
- * loadSystemFonts, defaultFontFamily }`. `scale` may be a function of the drawing's own size. The picture is the drawing's size
- * times the scale, rounded to whole pixels. Pictures come from `data:` URLs only: the drawing never reads a file.
+ * loadSystemFonts, defaultFontFamily }`. The picture is the drawing's size times the scale, rounded to whole
+ * pixels. Pictures come from `data:` URLs only: the drawing never reads a file.
  */
 export async function drawSvg(svg, { font, scale = 1, background, dpi = 96 }) {
   const { fontdb, guard, resvg, svgtypes, tiny_skia, usvg } = await loadConverter("resvg-napi");
@@ -23,8 +23,7 @@ export async function drawSvg(svg, { font, scale = 1, background, dpi = 96 }) {
       imageHrefResolver: own(new guard.ImageHrefResolver()),
     }));
     const size = own(tree.size());
-    const zoom = typeof scale === "function" ? scale({ width: Math.round(size.width()), height: Math.round(size.height()) }) : scale;
-    const width = Math.round(size.width() * zoom), height = Math.round(size.height() * zoom);
+    const width = Math.round(size.width() * scale), height = Math.round(size.height() * scale);
     const pixmap = own(new tiny_skia.Pixmap(width, height));
     const { red, green, blue, alpha } = own(svgtypes.Color.fromStr(background));
     pixmap.fill(own(tiny_skia.Color.fromRgba8(red, green, blue, alpha)));
