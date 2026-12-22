@@ -7,7 +7,7 @@ import {tar} from './archive-tar.mjs';
 // remains the separately verified registry installation linked by the caller.
 // `prefix` is the package's directory inside the checkout (MR-34: `packages/render` in this repository, where the old
 // repositories' commits are imported under packages/<directory>/); without it the package is the checkout's root.
-export function archiveRegistryFidelity({checkout, ref, repo, directory, prefix = ''}) {
+export function archiveRegistryFidelity({checkout, ref, repo, directory, prefix = '', source}) {
  const archive=path.join(directory,'tests.tar');
  const base=prefix?prefix.replace(/\/+$/,'')+'/':'';
  execFileSync('git',['archive',ref,base+'test',...(repo==='opf-render'?[base+'scripts']:[]),'--output',archive],{cwd:checkout});
@@ -16,7 +16,7 @@ export function archiveRegistryFidelity({checkout, ref, repo, directory, prefix 
  if (prefix && spawnSync('git', ['cat-file', '-e', ref + ':scripts/assets.lock'], {cwd:checkout}).status === 0) {
    const lock = parseLock(execFileSync('git', ['show', ref + ':scripts/assets.lock'], {cwd:checkout, encoding:'utf8', maxBuffer:8*1024*1024}));
    lock.files = new Map([...lock.files].filter(([file]) => file.startsWith(base+'test/')).map(([file, hash]) => [file.slice(base.length), hash]));
-   restore(lock, directory);
+   restore({...lock, prefix: base}, directory, source);
  }
  return archive;
 }

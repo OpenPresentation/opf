@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
@@ -67,6 +68,29 @@ test('a package of the monorepo is archived from its directory at the release co
   assert.equal(existsSync(path.join(output,'dist')),false,'runtime output is never taken from the commit');
   assert.equal(existsSync(path.join(output,'packages')),false,'the package directory is stripped');
   assert.equal(existsSync(path.join(output,'test/other.mjs')),false,'another package is not archived');
+ } finally {
+  rmSync(root,{recursive:true,force:true});
+ }
+});
+
+test('large inputs of a release come from its asset lock, at their paths in the monorepo', () => {
+ const root=mkdtempSync(path.join(tmpdir(),'registry-fidelity-assets-'));
+ try {
+  const checkout=path.join(root,'source'), output=path.join(root,'verification');
+  for(const folder of [output,path.join(checkout,'packages/render/test/fixtures'),path.join(checkout,'packages/render/scripts'),path.join(checkout,'scripts')])mkdirSync(folder,{recursive:true});
+  const git=(...args)=>execFileSync('git',args,{cwd:checkout,encoding:'utf8',stdio:'pipe'}).trim();
+  const commit=()=>{git('add','--all');git('-c','user.name=Registry fidelity test','-c','user.email=registry-fidelity@example.invalid','commit','--quiet','-m','immutable fixture');return git('rev-parse','HEAD');};
+  git('init','--quiet');
+  git('config','--local','core.autocrlf','false');git('config','--local','core.eol','lf');
+  const file='packages/render/test/fixtures/large.json', bytes='{"large":true}\n';
+  writeFileSync(path.join(checkout,file),bytes);
+  writeFileSync(path.join(checkout,'packages/render/scripts/helper.mjs'),'export {};\n');
+  const assets=commit();
+  rmSync(path.join(checkout,file));
+  writeFileSync(path.join(checkout,'packages/render/test/golden.mjs'),'export {};\n');
+  writeFileSync(path.join(checkout,'scripts/assets.lock'),`${assets}\n${createHash('sha256').update(bytes).digest('hex')}  ${file}\n`);
+  archiveRegistryFidelity({checkout,ref:commit(),repo:'opf-render',directory:output,prefix:'packages/render',source:checkout});
+  assert.equal(readFileSync(path.join(output,'test/fixtures/large.json'),'utf8'),bytes);
  } finally {
   rmSync(root,{recursive:true,force:true});
  }
