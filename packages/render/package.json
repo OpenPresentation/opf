@@ -64,6 +64,7 @@
       "types": "./dist/svg.d.ts",
       "default": "./dist/svg.js"
     },
+    "./opf-render.min.js": "./dist/opf-render.min.js",
     "./player": {
       "types": "./dist/player.d.ts",
       "default": "./dist/player.js"
@@ -90,8 +91,11 @@
     }
   },
   "types": "./dist/index.d.ts",
+  "unpkg": "dist/opf-render.min.js",
+  "jsdelivr": "dist/opf-render.min.js",
   "sideEffects": [
-    "./dist/element-define.js"
+    "./dist/element-define.js",
+    "./dist/opf-render.min.js"
   ],
   "scripts": {
     "build": "node scripts/build.mjs",

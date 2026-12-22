@@ -339,6 +339,26 @@ Measured on 2026-10-02 on a Mac (opf-render#118, `docs/evidence/mac-checks-20261
 - **When this matters:** a host that needs WebKit to place every glyph exactly as Chromium and PowerPoint do should draw with `text: "paths"` (see [Text as outlines](#scope)). The renderer positions each glyph itself, with HarfBuzz's kerned advances, so no browser text layout is involved. The invisible text layer still serves selection, copy and screen readers (the structure; not tested with assistive technology). The editing canvas stays on real text.
 - **Default output:** the renderer does not write per-glyph `x` or `dx` positions into `<text>` to work around WebKit. It would make every SVG larger and change the selection and editing paths of every browser, for a difference `textLength` already holds to the line.
 
+## One file for a `<script>` tag
+
+`dist/opf-render.min.js` is the SVG renderer as one classic script, for a page that can load a single file and nothing else: a widget inside a chat, a notebook cell, or a page under a strict Content Security Policy. It defines the global `OPFRender` with what the `/svg` entry exports (`toSvg`, `resolvePresentation`, `measurePictures`, `OPFRenderError`).
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/@openpresentation/opf-render@X.Y.Z/dist/opf-render.min.js"></script>
+<script>
+  const deck = { slides: [{ title: "Revenue grew 18% in Q3", blocks: [{ type: "text", text: "Driven by the enterprise plan." }] }] };
+  document.getElementById("slide").innerHTML = OPFRender.toSvg(deck, 1);
+</script>
+```
+
+- **Pin the version** (`@X.Y.Z`), and serve the file from your own origin when you can: the package publishes it, so `node_modules/@openpresentation/opf-render/dist/opf-render.min.js` is the same file. The package's `unpkg` and `jsdelivr` fields name it, so those hosts serve it for the bare package URL too.
+- **No `unsafe-eval`.** The file generates no code at run time: it validates the deck with core's precompiled validators, so `toSvg` refuses an invalid deck with `invalid-opf` under `script-src` without `'unsafe-eval'`. It makes no network request.
+- **One request, about 4.6 MB (1.2 MB gzipped).** It holds core, the renderer, the validators, and the diagram and shape engines, so diagrams and preset shapes draw on the first `toSvg` call with nothing to await. The file is ASCII, so it needs no `charset`, and it ends with the licenses of the packages it includes. `import "@openpresentation/opf-render/opf-render.min.js"` defines the same global and has no named exports. A page that already bundles its scripts should import `@openpresentation/opf-render/svg` instead, which tree-shakes.
+- **Fonts and catalogs are the host's, as everywhere.** With no `fonts` option the layout is estimated and text draws in the page's fonts ([Pass `fonts`, otherwise the estimate](#pass-fonts-otherwise-the-estimate)); a deck that names gallery records or set icons (`lucide:rocket`) needs them passed as `catalogs` or embedded in the deck (`opf embed`).
+- It draws slides only. PNG, PDF and the player are the module entries above.
+
+`test/standalone-build.mjs` loads the file in a context where `eval` throws, and keeps it under a size ceiling.
+
 ## Player and `<opf-deck>` (RR-28)
 
 A slideshow player and an embeddable web component, both built on `toSvg`: the slide a page shows is the slide the preview, the editor and the PDF show, with no second layout engine. They are plain ES modules, typed, framework-free and tree-shakeable, and importing them touches no DOM, so they are safe in Next.js and other server renderers.
