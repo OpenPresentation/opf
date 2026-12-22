@@ -156,3 +156,7 @@ Load time: the viewer page of `main` and of the three steps together in Chromium
 
 - **Roboto Regular (the startup face) compressed**: its 159,108 bytes are 212,144 as base64; raw DEFLATE would take that to 126,816 (-85,328) and Brotli (fontkit's decoder is in the viewer) to 103,556 (-108,588). It changes `app/fonts.ts` and was not needed.
 - **Ajv's `inlineRefs: false`** for the precompiled validators: 82,224 bytes less generated source, but the errors would have to be proven equal to Ajv's with its default options again, and it was not needed.
+
+## 2026-12-22: the font subsetter left out
+
+Cutting color fonts added code to the renderer's subsetter and took the frame to 9,492,123 bytes, 993,637 of headroom, under the floor. The subsetter runs only with HarfBuzz's WASM, which the viewer never loads because its sandbox forbids it. The viewer build now leaves `font-subset.js` (and the `color-subset.js` it imports) out and puts two functions that throw in its place: 9,481,636 frame bytes, 1,004,124 of headroom. `test/app-font-subset.test.mjs` fails if the viewer's own code starts to pass `subsetWasm`. Only about 4 KB is left above the floor, so the next change that adds viewer code needs one of the larger steps above.
