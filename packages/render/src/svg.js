@@ -765,15 +765,30 @@ export function toSvg(input, slides, options) {
     if (typeof slides === "number") return new Set([slides - 1]);
     try { return new Set(selectSlides(slides, count).map((number) => number - 1)); } catch { return new Set(); }
   });
+  if (typeof slides === "number") return renderNumberedSlide(resolved, slides, drawn);
   const count = resolved.slides.length;
-  if (typeof slides === "number") {
-    if (!Number.isInteger(slides) || slides < 1 || slides > count) throw new OPFRenderError("slide-out-of-range", `Slide ${slides} is not in the presentation, which has ${count} slide${count === 1 ? "" : "s"} (slides count from 1).`, { slide: slides, slideCount: count });
-    return renderResolvedSlide(resolved, slides - 1, drawn);
-  }
   const numbers = slides === undefined
     ? resolved.slides.map((_, index) => index + 1).filter(number => !(options?.skipHidden === true && resolved.presentation.slides[number - 1]?.hidden === true))
     : selectSlides(slides, count);
   return numbers.map(number => renderResolvedSlide(resolved, number - 1, drawn));
+}
+
+/**
+ * One slide drawn for an editor: its SVG, byte for byte `toSvg(input, slide, options)`, and the geometry that SVG was drawn from,
+ * `resolvePresentation(...).slides[slide - 1].geometry`. The deck is checked and the slide composed once, where the two calls do each twice.
+ */
+export function drawSlide(input, slide, options) {
+  const drawn = normalizeOptions(options ?? {});
+  const resolved = resolveDeck(input, drawn, () => new Set([slide - 1]));
+  const svg = renderNumberedSlide(resolved, slide, drawn);
+  return { svg, geometry: resolved.slides[slide - 1].geometry };
+}
+
+// One slide by its public number (from 1).
+function renderNumberedSlide(resolved, slide, options) {
+  const count = resolved.slides.length;
+  if (!Number.isInteger(slide) || slide < 1 || slide > count) throw new OPFRenderError("slide-out-of-range", `Slide ${slide} is not in the presentation, which has ${count} slide${count === 1 ? "" : "s"} (slides count from 1).`, { slide, slideCount: count });
+  return renderResolvedSlide(resolved, slide - 1, options);
 }
 
 // FR-03: the ids the slide links of the deck name, collected once per resolved deck.
@@ -3018,7 +3033,7 @@ function tag(name, attrs = {}, children = "") {
 // - `design(index)` is the slide's design as `bindSlide` resolves it, without composing the slide. Its font families do not depend
 //   on composition: without a measurement (the analysis passes none) the drawn families are the scheme's.
 // - `bind(index, textMeasurement)` composes the slide with that measurement, which `render(index)` then draws with too, exactly as
-//   `toSvg` measures each slide.
+//   `toSvg` measures each slide. `release()` drops the bound slides of a deck that is kept.
 // - `variablesIdle(deck, variables)`: the `variables` option leaves this deck as it is (a deck that is no template and has no content
 //   variables, with `variables` false, absent or empty; see `resolveTemplateInput`), so an analysis need not tell those options apart.
 deckInternals.variablesIdle = (input, variables) =>
@@ -3039,5 +3054,6 @@ deckInternals.openDeck = (input, options = {}) => {
       resolved.slides[index] = bindSlide(presentation, index, { presentation, options: { ...drawn, textMeasurement }, mapInputFamily, resolveInputStyle });
     },
     render(index) { return renderResolvedSlide(resolved, index, { ...drawn, textMeasurement: measurements[index] }); },
+    release() { resolved.slides.length = 0; measurements.length = 0; },
   };
 };
