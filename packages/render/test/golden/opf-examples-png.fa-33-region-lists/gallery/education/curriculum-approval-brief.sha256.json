@@ -2,7 +2,7 @@
   "deck": "gallery/education/curriculum-approval-brief.opf.json",
   "entries": {
     "gallery/education/curriculum-approval-brief.opf.json#0": {
-      "sha256": "ed34ae42b7e44d3011da9546070112bd9f414ff884170325300b63cbbd7abd23"
+      "sha256": "95efd9acd380ae11a369686999e89c1778608f881729afff3c7efe249cb04ccf"
     },
     "gallery/education/curriculum-approval-brief.opf.json#1": {
       "sha256": "84d9cbd84bf21cc4b4285cb387bf15a25bb7607f2207364c3e74dd645552517c"
@@ -29,7 +29,7 @@
       "sha256": "8dab51118d37eeca952e99404025bc38143726b09575049bd2fa414e98a674d5"
     },
     "gallery/education/curriculum-approval-brief.opf.json#9": {
-      "sha256": "8aeb7bfb21ced0fa3a83a32c0e16203488cb80259a017f68ddf2ffc9879e77c8"
+      "sha256": "aa9f1924511e28bdaa9f0fbe13863e7f9ebb436cd0e1273b3f767720c98aa54a"
     }
   }
 }
