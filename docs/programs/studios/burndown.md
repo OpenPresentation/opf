@@ -13,6 +13,8 @@
 
 ## Progress
 
+2026-12-21 — Version history in the account Studios now distinguishes the open revision from the latest. Restore appends a copy only while the displayed latest version is current. Drafts and pinned references stay intact. Sharing shows which revision each active download link exposes and lets the owner revoke that link independently of a gallery publication.
+
 2026-12-21 — Private collections accept saved revisions, exact object pointers and public pins. Each bookmark can carry a private label and a Studio destination. A link to another Studio opens a separate tab. Version links find the first matching slide, while object links open an independent draft. Local Convex and browser tests exercised two identities, labels, filtering, cross-Studio links and withdrawal. The Clerk development scenario in `tests/signed-in/studio-collections.spec.ts` on .com still needs the hosted environment.
 
 2026-12-21 — A shared Studio finder groups all 47 routes into the 12 inventory families and searches by task as well as name. Both sites supply their own links so Layout Studio retains its separate routes.
