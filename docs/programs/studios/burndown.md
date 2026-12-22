@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | ST-01 Discovery | Proposed design written | Inventory all schema and gallery families, document ownership, permissions and offline contract |
 | ST-02 Pilot | Tagged 0.38.0 examples verified locally with the post-release Studio editor | Browse 0.38.0 by topic or search, compare authentic captures, copy complete source, deep-link to a chart, edit either pane, inspect, validate and export |
-| ST-03 Archives | Tagged replay and simulated future release verified locally. Site integration pending | Post-publish generator produces immutable, replayable tours. Report missing feature mappings, validate version and capture provenance, exercise rerun and repair paths |
+| ST-03 Archives | Frozen 0.38.0 archive, supplementary lessons and simulated future release verified locally. Site integration pending | Post-publish generator produces immutable, replayable tours. Report missing feature mappings, validate version and capture provenance, exercise rerun and repair paths |
 | ST-04 Account pilot | Checked on the local Convex backend with test identities. Hosted Clerk verification pending | Save a private chart, reopen a pinned version, publish, discover, fork and revoke. Prove separation with two users and anonymous reads |
 | ST-05 Reuse | Local pins, browser ZIP restore and offline composition. Deck Studio and MCP bindings. Hosted checks pending | Typed API and MCP reads, portable snapshots and lock files. Verify pinning, missing items, conflicts and offline use |
 | ST-06 Visual families | 47 shared adapters including Catalog and Export | Keep the standalone layout editor available. Add the remaining families with real samples and shared contract tests |
@@ -12,6 +12,8 @@
 | ST-08 Rollout | Local report, hide and restore drill passed. Hosted rollout pending | Verified previews, historical replay, cross-site navigation, moderation and rollback drills before production |
 
 ## Progress
+
+2026-12-21 — The .org branch preserves the tagged 0.38.0 tour at `93e2ad9c` with 1,347 previews and 209 complete decks. Published packages reproduced the archive byte for byte. The release index and Studio routes at `32eafb69` link the notes, examples and editable copies. A separate guide adds 11 slides with the same pinned runtime. It reproduces both Gallery checklist previews, captures real validator findings and keeps a named layout through two pages of departures. The combined tour has demonstrations for 107 of 128 notes, including all 33 additions. The remaining 21 notes, native capture review and hosted checks stay open. The original release manifest remains unchanged.
 
 2026-12-21 — The .org site bump now recovers author-selected slides and change types from the release parent. A simulated patch linked an unchanged chart and flagged a missing demonstration for site review. Tag `2c7d61f93` matched all 128 fragments and yielded 1,313 previews in 23 topics. Of 64 notes with demonstrations, 33 were additions. Thirty additions had fresh renders, and the plugin, feedback tool and plugin synchronization kept their original walkthroughs. Replay verified 1,488 files. Private review paired 260 PowerPoint screenshots with the tagged slides. The remaining 64 notes, 18 excluded examples, Keynote captures, publication approvals and deployed verification remain open.
 
