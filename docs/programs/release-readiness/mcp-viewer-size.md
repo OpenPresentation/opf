@@ -156,3 +156,9 @@ Load time: the viewer page of `main` and of the three steps together in Chromium
 
 - **Roboto Regular (the startup face) compressed**: its 159,108 bytes are 212,144 as base64; raw DEFLATE would take that to 126,816 (-85,328) and Brotli (fontkit's decoder is in the viewer) to 103,556 (-108,588). It changes `app/fonts.ts` and was not needed.
 - **Ajv's `inlineRefs: false`** for the precompiled validators: 82,224 bytes less generated source, but the errors would have to be proven equal to Ajv's with its default options again, and it was not needed.
+
+## 2026-12-22: the startup font packed
+
+`main` at bafb3403f had 592 bytes left above the floor (9,485,168 frame bytes, 1,000,592 of headroom). OPF's own chart writer in `packages/pptx` adds 28,931 (to 9,514,099), because the vendored writer stays in the bundle until every chart type and the rest of the package have moved. The build now writes Roboto Regular, the startup face, as the base64 of its raw DEFLATE (`packedBytes` in `scripts/app-packed.mjs`), and `app/fonts.ts` unpacks it with `unpackBytes` (`app/unpack.js`): frame -85,296, to 9,428,803 bytes and 1,056,957 of headroom. The build stops unless the viewer's own code unpacks the same bytes, and the renderer still receives the same file. Brotli would save about 23 KB more, through fontkit's decoder; it is not taken.
+
+When the vendored writer is removed, its 556,185 bytes of script leave the viewer with it.
