@@ -15,6 +15,8 @@
 
 ### 2026-12-23
 
+- **ST-04, ST-05.** Application commit `b9e2c13` resolves linked metrics before pinning and publishing. A metric displaying 21 used to publish its stale fallback of 999. Verified the current value, change and gauge with matching SVG output across English, German and French destinations. Nested charts, tables and metrics reuse the selected data. An inline chart no longer retains a query when no source ID is present. All 1,098 Studio tests passed, along with focused type checks and lint. A separate local Convex test verified private denial, publication, fork, withdrawal and continued access to the fork with two synthetic identities. Hosted checks remain open.
+
 - **ST-02, ST-05.** Reproduced missing datasets after pasting a linked chart and table into a new presentation. **Copy block with data** includes the selected fields in dataset reference order, omits provenance and checks the block in a new deck. The existing copy actions keep their links. The shared panel browser test passed. In the installed offline review, both copies preserved visible rectangle geometry, fills and text in a fresh deck. Browser checks used a simulated clipboard.
 
 - **ST-02, ST-07.** The editor now offers column names for bubble size, bullet targets, stacked offsets, sunburst levels and error amounts. Completion respects selected dataset fields. The chart inspector and completion list share the engine's category labels across all sunburst rings. Column definitions followed the correct dataset in JSON and YAML. All 322 JSON keyboard cases and 28 source and chart checks passed. Verified source error recovery, preview and downloaded values for three charts in the installed offline review. All 47 Studio drafts reopened under the restrictive script policy.
