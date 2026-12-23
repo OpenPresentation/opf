@@ -1,3 +1,4 @@
+import { stillLoadingAnswers } from './still-loading.js';
 import type { ComposeSlideOptions, SlideComposition, TextMeasurement, TextStyle } from './composition.js';
 
 /**
@@ -13,8 +14,9 @@ import type { ComposeSlideOptions, SlideComposition, TextMeasurement, TextStyle 
  *   differs, the questions asked until then are the ones the composition itself asks first.
  * The caller gets its own copy of the result, whose references into the slide and the options are the caller's own objects.
  *
- * Anything the copy cannot hold faithfully (class instances, functions, cycles, private option symbols) and every composition that throws
- * is composed as if there were no cache.
+ * Anything the copy cannot hold faithfully (class instances, functions, cycles, private option symbols), every composition that throws and
+ * every one that drew something as still loading (a browser loads diagram types and shapes when a deck first has one) is composed as if
+ * there were no cache.
  */
 const MAX_ENTRIES = 512;
 /** Retained nodes, logged questions and list slots of all entries together: a bound on memory, about 40 MB at most. */
@@ -238,14 +240,14 @@ export function cachedComposition(input: unknown, options: ComposeSlideOptions, 
 		return new Copier(graph).copy(entry.result);
 	}
 
-	const recorder = new Recorder(), watched = slides && watchedSlides(slides);
+	const recorder = new Recorder(), watched = slides && watchedSlides(slides), loading = stillLoadingAnswers();
 	const result = compose(input, {
 		...options,
 		...(textMeasurement ? { textMeasurement: recorder.measurement(textMeasurement) } : {}),
 		...(watched ? { presentation: { ...deck, slides: watched.slides } as ComposeSlideOptions['presentation'] } : {}),
 		...Object.fromEntries(OPTION_CALLS.flatMap(name => typeof options[name] === 'function' ? [[name, recorder.option(name, options[name] as (subject: never) => unknown)]] : [])),
 	});
-	if (!recorder.failed) try {
+	if (!recorder.failed && loading === stillLoadingAnswers()) try {
 		const copier = new Copier(new Map(), watched?.slides);
 		let kept = context;
 		if (deck !== undefined) {

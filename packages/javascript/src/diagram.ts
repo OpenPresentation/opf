@@ -7,6 +7,7 @@ import type { TextMeasurer } from 'pele';
 // The engine is chosen by export condition (package.json "imports"): every type registered at load in Node and edge runtimes, pele's
 // core with each type loaded on demand in browsers (diagram-engine-eager.ts, diagram-engine-lazy.ts).
 import { PeleError, detectType, familyEngine, loadDiagramType, loadFamilyEngine, loadPlantumlReader, parse as parseMermaid, plantumlReader, registered, render as renderMermaid } from '#diagram-engine';
+import { stillLoading } from './still-loading.js';
 import { OPF_DIAGRAM_FAMILIES, opfFamilyOf } from './diagram-family-names.js';
 import { dotToMermaid } from './diagram-dot.js';
 import { DIAGRAM_MAX_EDGES, DIAGRAM_SOURCE_LIMIT, DIAGRAM_TRANSLATED_LIMIT } from './diagram-limits.js';
@@ -177,7 +178,7 @@ function checkFamily(family: string, source: string): { ok: true; type: string }
 function unloadedType(source: string): string | undefined {
   try {
     const type = detectType(source);
-    return type !== null && !registered(type) ? type : undefined;
+    return type !== null && !registered(type) ? (stillLoading(), type) : undefined;
   } catch {
     return undefined;
   }

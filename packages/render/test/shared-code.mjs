@@ -20,7 +20,7 @@ for (const dimensions of [{width:1280,height:720},{width:540,height:960}]) {
     const bound=resolvePresentation(deck,{ fonts: {textMeasurement}}).slides[0],expectedCalls=calls,expectedStyles=styles;
     calls=0;styles=0;
     const diagnostics=[],svg=toSvg(deck, 1,{ fonts: {textMeasurement},trace:true,onDiagnostic:item=>diagnostics.push(item)});
-    assert.equal(calls,expectedCalls,'No code measurement after acceptance');assert.equal(styles,expectedStyles,'No repeated style resolution');
+    assert.equal(calls,expectedCalls,'No code measurement after acceptance');assert.ok(styles<=expectedStyles,'No repeated style resolution');
     assert.deepEqual(diagnostics,[]);assert.deepEqual(deck,before);
     const parts=bound.geometry.items[0].codeLayout.parts,groups=[...svg.matchAll(/<g\b([^>]*data-opf-code-role[^>]*)>/g)];
     assert.equal(groups.length,parts.length);

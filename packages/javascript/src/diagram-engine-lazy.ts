@@ -10,12 +10,13 @@ export { PeleError, detectType, parse, registered, render, load as loadDiagramTy
 // deck draws a PlantUML diagram: `ensureDiagrams` loads it, then the pele type the diagram is drawn as. Until then such a diagram is
 // loading, as an unloaded pele type is.
 import type { plantumlToMermaid } from './diagram-plantuml.js';
+import { stillLoading } from './still-loading.js';
 
 let reader: typeof plantumlToMermaid | undefined;
 let loading: Promise<boolean> | undefined;
 
 /** The PlantUML reader, or undefined until `loadPlantumlReader` has resolved. */
-export const plantumlReader = (): typeof plantumlToMermaid | undefined => reader;
+export const plantumlReader = (): typeof plantumlToMermaid | undefined => reader ?? stillLoading();
 
 /** Load the PlantUML reader once; later calls return the same promise. */
 export function loadPlantumlReader(): Promise<boolean> {
@@ -31,7 +32,7 @@ let families: { readFamily: typeof readFamily; drawFamily: typeof drawFamily } |
 let loadingFamilies: Promise<boolean> | undefined;
 
 /** OPF's family reader and layout, or undefined until `loadFamilyEngine` has resolved. */
-export const familyEngine = (): typeof families => families;
+export const familyEngine = (): typeof families => families ?? stillLoading();
 
 /** Load OPF's families once; later calls return the same promise. */
 export function loadFamilyEngine(): Promise<boolean> {
