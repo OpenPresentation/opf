@@ -281,7 +281,9 @@ function collectSamples(context: RuleSlide): TextSample[] {
 			// and legend sample, with DD-26's UNMEASURABLE backdrop), not dropped as other text there is.
 			if (onSurface?.backdrop === UNMEASURABLE) samples.push(...chartTextSamples(context, item, UNMEASURABLE, scale, emphasis).slice(0, 1));
 			const chartBackdropSample = onSurface?.backdrop === UNMEASURABLE ? undefined : resolveBackdrop(chartSources, item.box);
-			if (chartBackdropSample) samples.push(...chartTextSamples(context, item, chartBackdropSample, scale, emphasis));
+			// #1778: a slide picture without an overlay cannot be measured either: the chart's text gets the note its marks get.
+			if (chartBackdropSample?.unknown && slideChartText(context) === 'unmeasurable') samples.push(...chartTextSamples(context, item, UNMEASURABLE, scale, emphasis).slice(0, 1));
+			else if (chartBackdropSample) samples.push(...chartTextSamples(context, item, chartBackdropSample, scale, emphasis));
 			continue;
 		}
 		if (['image', 'video', 'embed', 'code'].includes(item.field) || item.type === 'image' || item.type === 'video' || item.type === 'embed' || item.type === 'code') continue;
@@ -374,6 +376,45 @@ function collectSamples(context: RuleSlide): TextSample[] {
 	return samples;
 }
 
+/**
+ * #1639: the surfaces whose picture is under their text with nothing that bounds its colors (no whole-frame overlay, and no fill that shows
+ * around it): one entry per surface, at the surface, or at its first text where a layout record's region has it. A chart there has its own note.
+ */
+function textOnPictureSurfaces(context: RuleSlide): string[] {
+	const { design, composition } = context;
+	if (!composition?.blockSurfaces?.length) return [];
+	const layers = blockSurfaceLayers(design.colorScheme, resolveColorRoles(design.colorScheme, { variant: design.variant, background: design.colors.background }), composition.blockSurfaces, design.variables);
+	const found = new Map<number, string>();
+	for (const item of composition.items) {
+		const index = item.blockSurface;
+		if (index === undefined || found.has(index) || layers[index]!.backdrop !== 'unmeasurable' || !item.text && !item.quoteLayout && !item.metricLayout && !item.timelineLayout && item.field !== 'table') continue;
+		const entry = composition.blockSurfaces[index]!;
+		if (rec(entry.surface).image === undefined) continue;
+		found.set(index, entry.region === undefined ? `${pointerOfDotted(entry.path)}/surface` : pointerOfDotted(item.path));
+	}
+	return [...found.values()];
+}
+
+/**
+ * #1697: the first chip of a slide that sits on a background picture shown without an overlay (`overlay: "none"`) in a color OPF chose: a tag's,
+ * a number's or an icon's chip without a `fill` (its paint is then no authored reference, role `ref`) takes its color from the slide's ground
+ * color, which the picture hides. A chip on a card or
+ * another surface is on that surface's fill.
+ */
+function chipOnPicture(context: RuleSlide): { path: string; color: string } | undefined {
+	const { design, composition } = context, image = composition?.backgroundImage;
+	if (!composition || !image || image.overlay || image.scrims?.length || (image.opacity ?? 1) <= 0) return undefined;
+	if (composition.tagChip && composition.tagChip.fill === undefined) return { path: pointerOfDotted(composition.tagChip.path), color: design.colors.primary };
+	const onSlide = new Set(composition.items.filter((item) => item.blockSurface === undefined && !item.emphasis && !item.frameBox).map((item) => item.path));
+	for (const item of composition.items) {
+		if (!onSlide.has(item.path) || !item.text || !('listEntries' in item.text)) continue;
+		for (const entry of item.text.listEntries) if (entry.numberChip && entry.numberChip.colors.chip.role !== 'ref') return { path: `${pointerOfDotted(item.path)}/${entry.index}`, color: entry.numberChip.colors.chip.hex };
+	}
+	for (const icon of composition.icons ?? [])
+		if (icon.chip.shape !== 'none' && icon.colors.chip.role !== 'ref' && [...onSlide].some((path) => icon.owner === path || icon.owner.startsWith(`${path}.`))) return { path: pointerOfDotted(icon.path), color: icon.colors.chip.hex };
+	return undefined;
+}
+
 const contrastRules: ValidationRule[] = [
 	{
 		info: contrastRule,
@@ -458,6 +499,23 @@ const contrastRules: ValidationRule[] = [
 					});
 					if (sample.source === 'default') aggregated.set(key, { diagnostic, extra: 0 });
 				}
+				for (const path of textOnPictureSurfaces(slide))
+					context.report(onImageRule, {
+						path,
+						slide,
+						message: 'The text on this picture surface cannot be checked for contrast: the document does not give the colors of the picture under it.',
+						help: 'Give the surface a whole-frame overlay (a scrim), or a fill with the picture at fit "contain" beside the text, so its text can be measured; until then check the text on the picture yourself.',
+						measured: { ratio: null, needed: thresholds.contrastNormal },
+					});
+				const chip = chipOnPicture(slide);
+				if (chip)
+					context.report(onImageRule, {
+						path: chip.path,
+						slide,
+						message: `The chip's color ${chip.color} was chosen for the slide's background color, not for the background picture it sits on, so it may not stand out there.`,
+						help: "Set the chip's fill to a color that stands out on the picture, or give the background picture a whole-frame overlay.",
+						measured: { ratio: null, needed: thresholds.contrastLarge, chipColor: chip.color },
+					});
 				// LH-02: text on a picture with core's automatic scrim reads at 4.5:1; the note says so, and how to choose otherwise.
 				const scrim = slide.composition?.backgroundImage?.scrims?.[0];
 				if (scrim && !imageReported.done) {

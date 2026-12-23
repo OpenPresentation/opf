@@ -82,6 +82,12 @@ const textOnImage: RuleText = (finding) => {
       message: `Text sits on this picture, so a scrim at ${num(scrim * 100)}% is drawn behind it to keep it readable${needed !== undefined ? ` at ${num(needed)}:1` : ""}.`,
       next: `nothing is needed; to choose your own scrim, set the background's ${code("overlay")}, or ${code('overlay: "none"')} to show the picture without one.`,
     };
+  if (/^The chart's text/.test(finding.message))
+    return { message: "The chart's text sits on a picture, so its contrast can't be measured.", next: `add a full-frame ${code("overlay")} to the picture, or put the chart on a card or a solid surface.` };
+  if (/^The text on this picture surface/.test(finding.message))
+    return { message: "The text on this surface sits on its picture, so its contrast can't be measured.", next: `add a full-frame ${code("overlay")} to the surface, or check the text on the picture yourself.` };
+  if (/^The chip's color/.test(finding.message))
+    return { message: "This chip's color was chosen for the slide's background color, not for the picture behind it.", next: `set the chip's ${code("fill")}, or add a full-frame ${code("overlay")} to the background image.` };
   return {
     message: `Contrast over this picture can't be measured${ratio !== undefined && needed !== undefined ? `: against the lightest or darkest possible pixels it is as low as ${num(ratio, 1)}:1, and ${num(needed)}:1 is needed` : ""}.`,
     next: `add a full-frame ${code("overlay")} to the background image, so the text stays readable on any picture.`,
