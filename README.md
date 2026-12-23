@@ -83,6 +83,10 @@ grok plugin install OpenPresentation/opf#plugins/opf --trust
 
 To save the PowerPoint file from a terminal, also install the [command-line tool](#make-a-deck-three-ways).
 
+> **Why I built this:** AI got very good at writing text and code, and PowerPoint files are neither. So I made a presentation format that is, and that still gives you a real PowerPoint. [The longer story](#why-i-built-this)
+>
+> [Michael](https://github.com/michaeljgrimm), creator of Open Presentation
+
 This repository holds the Open Presentation Format (OPF), its JSON Schemas, the default design catalog, the MCP server and the seven MIT packages that validate, render, edit and export it. Website and docs: [openpresentation.org](https://www.openpresentation.org). News and releases: [@OpenPresFormat](https://x.com/OpenPresFormat) on X.
 
 ## Make a deck three ways
@@ -113,6 +117,25 @@ That install covers PowerPoint, PDF and SVG. For PNG, run `opf doctor`: it print
 New to OPF? Run the [first deck](docs/first-deck/README.md) end to end, or start from the [developer quickstart](docs/quickstart.md).
 
 A deck without a theme uses **Studio**. Set `design.theme` to `"night"` for dark slides or `"gazette"` for serif headings. The [OPF 0.38 explorer](https://www.openpresentation.org/explore/0.38) pairs each preview with the code that produced it.
+
+## Why I built this
+
+Before ChatGPT came out, I was already trying to get AI to make presentations. That was the vision for my company, [STORYD](https://storyd.ai). The hard part turned out to be the PowerPoint file.
+
+People couldn't read the format, and neither could AI. The tools that could write it were expensive, had to run in containers, and were hard to install. Running them in production for hundreds or thousands of users was harder still.
+
+But PowerPoint is how people get things done at work, so walking away from it was never an option. The format we write in had to change instead. I was coding with AI every day and could see how good it was at text and code. So I asked: what if a presentation were text too?
+
+That is Open Presentation:
+
+- **Light enough to run anywhere.** It is built for the web and runs in a browser or on a laptop, with no office suite behind it.
+- **Good slides from the start.** Layouts, colors and type look right before you touch them, and your fonts show in the browser even where they aren't installed.
+- **Real PowerPoint at the end.** Or a PDF, or just an image.
+- **Yours to keep.** A deck is a text file. Save it in your codebase and share it on the web, and nobody needs to buy Office or install an app to see it.
+
+I also wanted the format to hold the thinking, not only what is on the screen. A deck can say who it is for, what it should achieve, the story it follows and the one thing people should remember. AI can use that to plan the story, work with the data and apply your way of communicating. And when the deck has to change next quarter, the reasons behind it are still there.
+
+[Michael](https://github.com/michaeljgrimm)
 
 ## Why the engine does the layout
 
