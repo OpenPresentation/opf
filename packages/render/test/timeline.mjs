@@ -29,6 +29,9 @@ for (const count of [1, 2, 4, 8]) {
       // a guessed weight (for example a 400-weight description vs a 500-weight event time).
       const width = Number(/textLength="([^"]+)"/.exec(attributes)?.[1]);
       assert.ok(Number.isFinite(x) && Number.isFinite(width) && width > 0 && text.length > 0, 'Timeline text pins its nonempty measured advance');
+      // A wrapped line keeps the space it broke at, which hangs past the last letter and draws nothing.
+      const size = Number(/font-size="([^"]+)"/.exec(attributes)[1]);
+      const hanging = fonts.textMeasurement.measure(' ', size, { fontFamily: 'Roboto', fontWeight: 400 }) * (text.length - text.trimEnd().length);
       const anchor = /(?:^|\s)text-anchor="([^"]+)"/.exec(attributes)?.[1] ?? 'start';
       const direction = /(?:^|\s)direction="([^"]+)"/.exec(attributes)?.[1] ?? bound.geometry.direction ?? 'ltr';
       assert.ok(['start', 'middle', 'end'].includes(anchor), 'Timeline text has a known SVG anchor');
@@ -36,7 +39,7 @@ for (const count of [1, 2, 4, 8]) {
       // A vertical rail uses start-aligned labels; a horizontal band centers them. Test the full measured advance interval for either.
       const factor = anchor === 'middle' ? 0.5 : anchor === 'start' ? (direction === 'rtl' ? 1 : 0) : (direction === 'rtl' ? 0 : 1);
       assert.ok(x - width * factor >= box.x - 0.1, 'First event text must not spill past the left edge');
-      assert.ok(x + width * (1 - factor) <= box.x + box.width + 0.1, 'Last event text must not spill past the right edge');
+      assert.ok(x + width * (1 - factor) - hanging <= box.x + box.width + 0.1, 'Last event text must not spill past the right edge');
     }
     assert.ok(labels >= count, 'Every event must render measurable label text');
   }
