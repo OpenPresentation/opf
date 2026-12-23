@@ -13,6 +13,7 @@ import { findNodeAtLocation, getNodeValue } from "jsonc-parser";
 import { contextAt, nextSignificant, nodeAt, skeleton, tokenAt } from "./source-json.js";
 import { GRID_CELL_WORDS, beatsOf, builtinVariables, columnSourceFor, factsOf, jsonDeckParts, layoutKeys, referenceSiteAt, regionNames, slidePath, valueAt, variableNames, yamlDeckParts } from "./source-references.js";
 import { beginUndoGroup, finishUndoGroup, takeUndoGroup } from "./source-undo-groups.js";
+import { highlightChoices } from "./chart-highlight-choices.js";
 import { scalarValue, yamlContextAt } from "./source-yaml.js";
 import { markdownContextAt, markdownOptions, markdownPlan, markdownHoverAt } from "./source-markdown.js";
 import { childDoc, docNode, docText, fieldDoc } from "./source-docs.js";
@@ -241,7 +242,7 @@ export function referenceScope(context, text, format) {
   };
 }
 
-const REFERENCE_LABELS = { asset: "asset", dataset: "dataset", datasource: "data source", datasetColumn: "dataset column", cite: "reference", beat: "narrative beat", region: "layout region", color: "color variable" };
+const REFERENCE_LABELS = { asset: "asset", dataset: "dataset", datasource: "data source", datasetColumn: "dataset column", chartCategory: "chart category", cite: "reference", beat: "narrative beat", region: "layout region", color: "color variable" };
 const referenceOption = (id, value, extra) => literalOption(id, JSON.stringify(value), { type: "reference", value, ...extra });
 
 function referenceOptions(site, context, catalogs, scope) {
@@ -262,7 +263,18 @@ function referenceOptions(site, context, catalogs, scope) {
     case "datasetColumn": {
       const source = columnSourceFor(site, (path) => scope.read(path));
       const columns = source?.dataset !== undefined ? facts.datasets.find((entry) => entry.id === source.dataset)?.columns : source?.inline;
-      for (const column of columns ?? []) add(column, column, { detail: source.dataset !== undefined ? `column of ${source.dataset}` : "column" });
+      const selected = source?.fields && new Set(source.fields);
+      for (const column of columns ?? []) {
+        if (!selected || selected.has(column)) add(column, column, { detail: source.dataset !== undefined ? `column of ${source.dataset}` : "column" });
+      }
+      break;
+    }
+    case "chartCategory": {
+      // Only materialize rows for this chart and its referenced dataset.
+      const chart = scope.read(site.path.slice(0, -2));
+      const id = chart?.data?.dataset;
+      const document = typeof id === "string" ? { datasets: { [id]: scope.read(["datasets", id]) } } : undefined;
+      for (const name of highlightChoices(chart, document).categories) add(name, name, { detail: "category label" });
       break;
     }
     case "cite":

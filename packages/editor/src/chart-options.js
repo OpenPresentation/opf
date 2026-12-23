@@ -15,6 +15,7 @@ import { getValueAtPath, opfPathToJsonPointer, splitOpfPath } from "./index.js";
 import { checkedDocument, fail, same } from "./edit-helpers.js";
 import { checkFormat } from "./checks.js";
 import { isColorRef } from "./background-options.js";
+import { highlightChoices } from "./chart-highlight-choices.js";
 
 export const CHART_LEGEND_POSITIONS = Object.freeze(["default", "none", "top", "bottom", "left", "right"]);
 export const CHART_LABEL_CONTENT = Object.freeze(["category", "value", "percent"]);
@@ -44,18 +45,6 @@ function chartAt(presentation, chartPath) {
   const chart = getValueAtPath(presentation, parts);
   if (!isObject(chart) || typeof chart.type !== "string") throw fail("chart-not-found", "Choose a chart (a path ending in .chart).", { chartPath });
   return { parts, chart };
-}
-
-// The names a highlight can take, from the chart's resolved data: the plotted series (the columns after the category and, on a
-// scatter chart, the X column) and the distinct non-empty row labels. Empty when the data does not resolve.
-function highlightChoices(chart, document) {
-  const none = { series: [], categories: [] };
-  let resolved;
-  try { resolved = resolveChartData(chart, document); } catch { return none; }
-  if (!resolved?.ok || resolved.columns.length < 2) return none;
-  const first = resolved.hasX ? 2 : 1;
-  const label = (cell) => (cell === null || cell === undefined ? "" : String(cell));
-  return { series: resolved.columns.slice(first), categories: [...new Set(resolved.rows.map((row) => label(row[0])).filter(Boolean))] };
 }
 
 // RR-96: what `chart.colors` positions mean on a chart. A series chart colors its plotted series, a pie, doughnut, treemap or funnel

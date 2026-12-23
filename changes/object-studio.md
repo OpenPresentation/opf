@@ -8,6 +8,8 @@ Search Studios by family, name or task. The shared browser finder uses the host'
 
 Timeline Studio lets you mark events as done, current or planned and clear a status. Applying several changes together creates one undo step.
 
+Chart autocomplete offers columns for bubble sizes, bullet targets, stacked offsets, sunburst levels and error bars. Highlight categories come from the chart's resolved data, including labels on every sunburst ring.
+
 Studios follow a selected block by ID when you reorder blocks in source. An unnamed block can also move if its contents still match exactly one block. When the selection is lost or ambiguous, choose an object again before copying or downloading a draft.
 
 Font Scheme Studio edits heading, body, accent and code faces. Where an OPF role overrides a PowerPoint font pair, changing the role preserves the underlying pair.
