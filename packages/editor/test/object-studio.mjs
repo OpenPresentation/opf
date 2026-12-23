@@ -386,6 +386,28 @@ for (const kind of studioKinds) {
   }
 }
 
+for (const wrapped of [true, false]) {
+  const events = [{ id: "launch", when: "Q3", what: "Pilot", status: "current", description: "One team" },
+    { what: "Rollout", status: "planned" }, { when: "", what: "Review" }];
+  const timeline = wrapped ? { name: "Plans", events } : events;
+  const original = { slides: [{ blocks: [{ timeline }] }] };
+  const session = createEditorSession(original, { catalogs, rejectInvalid: true });
+  const adapter = contentStudios.timeline;
+  const [target] = adapter.objects(original, 0);
+  adapter.controls(target, { session }, assert.fail, (entries, apply) => {
+    const statuses = entries.filter(([key]) => key.startsWith("status"));
+    assert.deepEqual(statuses.map(([, , value]) => value), ["current", "planned", undefined]);
+    for (const [, , , choices] of statuses) assert.deepEqual(choices, ["", "done", "current", "planned"]);
+    const values = Object.fromEntries(entries.map(([key, , value]) => [key, value ?? ""]));
+    apply({ ...values, status0: "done", status1: "", status2: "current" });
+  });
+  const expected = [{ ...events[0], status: "done" }, { what: "Rollout" }, { ...events[2], status: "current" }];
+  assert.deepEqual(session.presentation.slides[0].blocks[0].timeline, wrapped ? { name: "Plans", events: expected } : expected);
+  assert.ok(validate(session.presentation, { catalogs }).valid);
+  session.undo();
+  assert.deepEqual(session.presentation, original);
+}
+
 const mixed = { name: "Market", slides: [{ blocks: [{ blocks: [{
   text: [{ text: "Intro", italic: true }, { text: " link", link: "https://example.com/" }],
   bullets: ["Pack", { text: ["Check ", { text: "dates", bold: true }], level: 1 }],

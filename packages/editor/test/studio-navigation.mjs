@@ -5,7 +5,36 @@ import { opfPathToJsonPointer, splitOpfPath } from "../dist/index.js";
 import { chartStudio, contentStudios, studioSelection, studioSelectionParams } from "../dist/object-studio.js";
 import { locateText } from "../dist/source-ranges.js";
 import { studioExamples, studioKinds } from "../dist/studio-catalog.js";
-import { focusStudioError, followStudioCursor, revealStudioObject } from "../dist/studio-navigation.js";
+import { focusStudioError, followStudioCursor, resolveStudioPointer, revealStudioObject } from "../dist/studio-navigation.js";
+
+test("unnamed objects follow unique moves and keep ordinary edits at their own position", () => {
+  const a = { chart: { type: "column", title: "Orders" } };
+  const b = { chart: { type: "column", title: "Returns" } };
+  const c = { chart: { title: "Returns", type: "column" } };
+  const doc = (...blocks) => ({ slides: [{ blocks }] });
+  const path = "/slides/0/blocks/1/chart";
+  const from = doc(a, b);
+  assert.equal(resolveStudioPointer(from, doc(c, a), path), "/slides/0/blocks/0/chart");
+  assert.equal(resolveStudioPointer(from, doc({}, a, c), path), "/slides/0/blocks/2/chart");
+  assert.equal(resolveStudioPointer(from, doc(a, { chart: { title: "Refunds" } }), path), path);
+  assert.equal(resolveStudioPointer(from, doc(a), path), undefined);
+  assert.equal(resolveStudioPointer(from, doc(c, b), path), undefined);
+  assert.equal(resolveStudioPointer(doc(c, b), doc(a, b, c), path), undefined);
+  assert.equal(resolveStudioPointer(from, doc({ chart: { title: "Refunds" } }, a), path), undefined);
+});
+
+test("a nested move can mix IDs with unnamed items without rewriting numeric record keys", () => {
+  const wrap = blocks => ({ id: "root", blocks });
+  const a = { text: "note" }, b = { chart: { title: "Sales" } };
+  const deck = (...blocks) => ({ slides: [{ id: "start", blocks }] });
+  const path = "/slides/0/blocks/0/blocks/1/chart";
+  const from = deck(wrap([a, b]));
+  assert.equal(resolveStudioPointer(from, deck(a, wrap([b, a])), path), "/slides/0/blocks/1/blocks/0/chart");
+  assert.equal(resolveStudioPointer(from, deck({ blocks: [a, b] }), path), undefined);
+  assert.equal(resolveStudioPointer(from, deck(wrap([a, b]), wrap([a, b])), path), undefined);
+  const key = "/datasets/2026/rows";
+  assert.equal(resolveStudioPointer({ datasets: { 2026: {} } }, { datasets: { 2026: { rows: [] } } }, key), key);
+});
 
 function workspace() {
   const input = {};

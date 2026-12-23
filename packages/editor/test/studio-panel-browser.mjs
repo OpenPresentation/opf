@@ -91,6 +91,9 @@ try {
   await ev(async document => {
     const pair = structuredClone(document);
     pair.slides.unshift({ title: "Opening" });
+    const anonymous = structuredClone(document);
+    for (const block of anonymous.slides[0].blocks) delete block.id;
+    anonymous.slides[0].blocks[2].chart.legend = "right";
     window.imports = 0;
     window.galleryStudio = window.chartGallery({
       examples: [
@@ -98,6 +101,7 @@ try {
         { label: "Revenue", document: pair, slideIndex: 1, initialObject: "slides.1.blocks.0.chart" },
         { label: "Costs", document: pair, slideIndex: 1, initialObject: "slides.1.blocks.2.chart" },
         { label: "Removed", document: pair, slideIndex: 1, initialObject: "slides.1.blocks.3.chart" },
+        { label: "Anonymous", document: anonymous, initialObject: "slides.0.blocks.2.chart" },
       ],
       beforeImport() { window.imports++; },
     });
@@ -121,8 +125,55 @@ try {
   const edited = await ev(() => window.galleryStudio.editor.getDocument().slides[1].blocks);
   assert.equal(edited[2].chart.legend, "left");
   assert.deepEqual(edited[0], blocks[0]);
+  // Standalone controls and downloads must follow the same ID as embedded panels.
+  const reorder = await ev(() => {
+    const doc = structuredClone(window.galleryStudio.editor.getDocument());
+    doc.slides[1].blocks.reverse();
+    return JSON.stringify(doc);
+  });
+  const replaceSource = async text => {
+    await gallery.locator(".cm-content").first().focus();
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.insertText(text);
+  };
+  await replaceSource(reorder);
+  await page.waitForFunction(() => window.galleryStudio.editor.getDocument().slides[1].blocks[0].id === "second");
+  assert.deepEqual(await selection(), ["slides.1.blocks.0.chart", 1, 2]);
+  assert.equal(await field("gallery").inputValue(), "left");
+  const removed = JSON.parse(reorder);
+  removed.slides[1].blocks.shift();
+  await replaceSource(JSON.stringify(removed));
+  await page.waitForFunction(() => window.galleryStudio.editor.getDocument().slides[1].blocks.length === 2);
+  assert.deepEqual(await selection(), [undefined, 1, 2]);
+  assert.equal(await gallery.getByRole("button", { name: "Copy chart", exact: true }).count(), 0);
+  const pick = gallery.locator("select[data-studio-field=Object]");
+  assert.equal(await pick.inputValue(), "Choose…");
+  await ev(() => window.galleryStudio.editor.undo());
+  assert.deepEqual(await selection(), ["slides.1.blocks.0.chart", 1, 2]);
+  await ev(() => window.galleryStudio.editor.redo());
+  await pick.selectOption("slides.1.blocks.1.chart");
+  assert.deepEqual(await selection(), ["slides.1.blocks.1.chart", 1, 2]);
   await example.selectOption("Opening");
   assert.deepEqual(await selection(), [path, 0, 3]);
+  await example.selectOption("Anonymous");
+  const anonymous = await ev(() => window.galleryStudio.editor.getDocument());
+  anonymous.slides[0].blocks.reverse();
+  await replaceSource(JSON.stringify(anonymous));
+  await page.waitForFunction(() => window.galleryStudio.editor.getDocument().slides[0].blocks[0].chart.legend === "right");
+  assert.deepEqual(await selection(), ["slides.0.blocks.0.chart", 0, 4]);
+  anonymous.slides[0].blocks.push(anonymous.slides[0].blocks[0]);
+  await replaceSource(JSON.stringify(anonymous));
+  await page.waitForFunction(() => window.galleryStudio.editor.getDocument().slides[0].blocks.length === 4);
+  assert.deepEqual(await selection(), [undefined, 0, 4]);
+  assert.equal(await pick.inputValue(), "Choose…");
+  assert.deepEqual(await ev(() => window.galleryStudio.editor.getDocument()), anonymous);
+  await pick.selectOption("slides.0.blocks.0.chart");
+  assert.equal(await ev(() => window.galleryStudio.selectObject(null)), true);
+  assert.equal(await pick.inputValue(), "Choose…");
+  assert.deepEqual(await selection(), [undefined, 0, 4]);
+  assert.deepEqual(await ev(() => window.galleryStudio.editor.getDocument()), anonymous);
+  await pick.selectOption("slides.0.blocks.0.chart");
+  assert.deepEqual(await selection(), ["slides.0.blocks.0.chart", 0, 4]);
   await ev(() => window.galleryStudio.destroy());
   await ev(async doc => {
     window.full = window.deckStudio(doc);

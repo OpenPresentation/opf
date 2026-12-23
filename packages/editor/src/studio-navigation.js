@@ -1,6 +1,42 @@
+import { resolveIdPointer, toIdPointer } from "@openpresentation/opf/ids";
+import { formatPointer, jsonEqual, parsePointer, readPointer } from "@openpresentation/opf/patch";
 import { opfPathToJsonPointer } from "./index.js";
 
 export const pointerOf = (target) => opfPathToJsonPointer(target.parts ?? target.path);
+
+// An unnamed block has no durable identity. An ordinary edit can change it
+// in place. Across a structural edit, only follow an unchanged, unique item.
+function anonymousIndex(before, after, index) {
+  if (!Array.isArray(after)) return -1;
+  if (before === after || (before.length === after.length &&
+      before.every((value, i) => i === index || jsonEqual(value, after[i])))) return index;
+  const original = before[index];
+  if (before.some((value, i) => i !== index && jsonEqual(value, original))) return -1;
+  const found = after.findIndex(value => jsonEqual(value, original));
+  if (found < 0 || after.some((value, i) => i !== found && jsonEqual(value, original))) return -1;
+  return found;
+}
+
+/** Follow a selection between immutable editor snapshots, without writing IDs into the user's source. */
+export function resolveStudioPointer(previous, deck, pointer) {
+  if (previous === deck) return pointer;
+  const tokens = parsePointer(toIdPointer(previous, pointer));
+  const next = [];
+  for (const [i, token] of tokens.entries()) {
+    if (/^(0|[1-9]\d*)$/.test(token)) {
+      const before = readPointer(previous, tokens.slice(0, i)).value;
+      if (Array.isArray(before)) {
+        const index = anonymousIndex(before, readPointer(deck, next).value, Number(token));
+        if (index < 0) return undefined;
+        next.push(String(index));
+        continue;
+      }
+    }
+    next.push(token);
+  }
+  try { return resolveIdPointer(deck, formatPointer(next)); }
+  catch { return undefined; }
+}
 
 // The address belongs to this exact embedded deck. Compare to an adapter's
 // actual targets; never walk an arbitrary path supplied by a link.

@@ -22,7 +22,7 @@ export interface ObjectStudioAdapter {
   kind: string;
   objects(deck: unknown, index: number): StudioTarget[];
   controls?(target: StudioTarget, editor: OpfEditor, select: (label: string, choices: readonly string[], initial: string, update: (value: string) => void) => void,
-    fields?: (entries: [string, string, string | undefined, (boolean | "color")?][], update: (values: Record<string, string>) => void) => void,
+    fields?: (entries: [string, string, string | undefined, (boolean | "color" | readonly string[])?][], update: (values: Record<string, string>) => void) => void,
     choosePart?: (label: string, count: number, names?: readonly string[]) => number,
     upload?: (label: string, change: (file: File) => Promise<void>) => void): void;
 }
@@ -49,9 +49,9 @@ export declare function mountObjectStudio(root: HTMLElement, adapter: ObjectStud
 }): StudioHandle;
 export interface StudioHandle {
   editor: OpfEditor;
-  /** Current adapter path, suitable for a local draft of this exact document. */
+  /** Current adapter path after resolving IDs or unique moves. Undefined when the selection is lost. */
   readonly selectedObject: string | undefined;
-  /** Select a known target on the current slide, returning false when missing. */
-  selectObject(path: string): boolean;
+  /** Select a known target, returning false when missing or ambiguous. Null clears the Studio target until the user chooses again. */
+  selectObject(path: string | null): boolean;
   destroy(): void;
 };

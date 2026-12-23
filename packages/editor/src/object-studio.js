@@ -1,5 +1,4 @@
 import { embed, resolveSlideContext, validate } from "@openpresentation/opf";
-import { resolveIdPointer, toIdPointer } from "@openpresentation/opf/ids";
 export { mountStudioFinder } from "./studio-finder.js";
 import { studioSelection, studioSelectionParams } from "./studio-navigation.js";
 export { studioSelection, studioSelectionParams };
@@ -9,7 +8,7 @@ import { checkExampleSelection, createExampleGallery, indexStudioExamples } from
 import { METRIC_TRENDS, readMetricTrend, setMetricTrend } from "./content-actions.js";
 import { readTableStyleOfTable, setTableStyle, TABLE_STYLE_PRESETS } from "./table-options.js";
 import { createOpfEditor } from "./workspace.js";
-import { focusStudioError, followStudioCursor, pointerOf, revealStudioObject } from "./studio-navigation.js";
+import { focusStudioError, followStudioCursor, pointerOf, resolveStudioPointer, revealStudioObject } from "./studio-navigation.js";
 import { listSwitchOptions, switchDimension } from "./switches.js";
 import { setDesignVariant } from "./design-variants.js";
 import { studioDesignKeys, studioKinds, studioTitle } from "./studio-catalog.js";
@@ -291,11 +290,15 @@ export const contentStudios = Object.freeze({
     fields?.(events.flatMap((event, i) => [
       ["when" + i, "Date " + (i + 1), event.when],
       ["what" + i, "Event " + (i + 1), event.what],
+      ["status" + i, "Status " + (i + 1), event.status, ["", "done", "current", "planned"]],
     ]), (values) => {
       const updated = events.map((event, i) => {
         const next = { ...event, what: values["what" + i] };
         if (values["when" + i]) next.when = values["when" + i];
-        else delete next.when;
+        else if (event.when) delete next.when;
+        const progress = values["status" + i];
+        if (progress === "") delete next.status;
+        else if (progress !== undefined) next.status = progress;
         return next;
       });
       editor.session.set(path, Array.isArray(value) ? updated : { ...value, events: updated });
@@ -442,7 +445,7 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
   }
   function remember(target) {
     selected = target?.path ?? "";
-    if (host) anchor = target && toIdPointer(editor.getDocument(), pointerOf(target));
+    anchor = target && { deck: editor.getDocument(), pointer: pointerOf(target) };
   }
   let part;
   let lastView;
@@ -453,7 +456,7 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
     checkExampleSelection(adapter, entry);
     options.beforeImport?.();
     closePanel();
-    selected = "";
+    remember();
     part = undefined;
     if (!editor.setDocument(entry.document, { rebase: false })) throw Error("Cannot open the selected example.");
     editor.setSlide(entry.slide);
@@ -466,21 +469,33 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
   function current() {
     const deck = editor.getDocument();
     const targets = adapter.objects(deck, editor.slideIndex);
-    if (host && anchor !== undefined) {
+    // A resumed draft can deliberately have no selection. Only a fresh
+    // workspace (undefined) may adopt its first object automatically.
+    if (anchor === null) return { deck, targets };
+    if (anchor !== undefined) {
       // Names such as datasets.orders.2026 can contain literal dots. Match
       // the adapter's pointer, including map keys, after resolving stable IDs.
-      let pointer;
-      try { pointer = resolveIdPointer(deck, anchor); }
-      catch { return { deck, targets }; }
-      return { deck, targets, target: targets.find(item => pointerOf(item) === pointer) };
+      const pointer = resolveStudioPointer(anchor.deck, deck, anchor.pointer);
+      if (pointer === undefined) return { deck, targets };
+      const matches = targets.filter(item => pointerOf(item) === pointer);
+      if (matches.length !== 1) return { deck, targets };
+      if (anchor.deck !== deck) anchor = { deck, pointer };
+      return { deck, targets, target: matches[0] };
     }
     const target = targets.find(item => item.path === selected) ?? (host ? undefined : targets[0]);
     return { deck, targets, target };
   }
   function selectObject(path) {
     if (stopped) return false;
-    const target = current().targets.find(item => item.path === path);
-    if (!target) return false;
+    if (path === null) {
+      remember(null);
+      part = undefined;
+      refresh();
+      return true;
+    }
+    const matches = current().targets.filter(item => item.path === path);
+    if (matches.length !== 1) return false;
+    const [target] = matches;
     remember(target);
     if (valid()) {
       if (path.startsWith("slides.")) editor.select(path);
@@ -551,6 +566,9 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
     // fonts, images or the same selection must leave native input state
     // (including an unfinished IME composition) and open pickers intact.
     const state = current();
+    // The first visible object is also the default for copy and handoff.
+    // Keep even a lone chart selected if a second is inserted ahead of it.
+    if (!host && anchor === undefined && state.target) remember(state.target);
     const view = [state.deck, editor.session.catalogs, editor.slideIndex, state.target?.path, part, childKind,
       editor.readOnly, editor.sourceState?.text, editor.sourceState?.status.kind, valid(), !!editor.sourcePane];
     if (lastView && view.every((value, index) => value === lastView[index])) return;
@@ -610,12 +628,15 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
       pane.className = "opf-object-fields";
       add(pane, "summary", "Edit fields");
       const form = add(pane, "form");
-      for (const [key, label, initial, multiline] of entries) {
-        const input = add(add(form, "label", label), multiline === true ? "textarea" : "input");
-        if (multiline === "color") input.type = "color";
+      for (const [key, label, initial, mode] of entries) {
+        const input = add(add(form, "label", label), Array.isArray(mode) ? "select" : mode === true ? "textarea" : "input");
+        if (Array.isArray(mode)) {
+          for (const choice of mode) add(input, "option", choice || "Not set").value = choice;
+        }
+        if (mode === "color") input.type = "color";
         input.name = key;
         input.value = initial ?? "";
-        if (multiline === true) input.rows = 5;
+        if (mode === true) input.rows = 5;
         input.required = key === "source" || key === "text" || key.startsWith("what");
       }
       add(form, "button", "Apply fields").type = "submit";
@@ -660,8 +681,7 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
       }
     }
     if (adapter.kind === "asset") upload("Add picture and slide", async file => {
-      selected = await addPictureAsset(editor, file);
-      refresh();
+      selectObject(await addPictureAsset(editor, file));
     });
     if (adapter.kind === "catalog") button(controls, "Embed dependencies", run(() => embedDependencies(editor)));
     if (adapter.kind === "export" && !target) button(controls, "Add export settings", run(({ deck }) => {
@@ -669,7 +689,7 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
     }));
     if (!target) {
       tools?.update();
-      if (host && targets.length) {
+      if (targets.length) {
         select("Object", ["Choose…", ...targets.map(item => item.path)], "Choose…", selectObject);
         status.textContent = "Select a " + adapter.kind + " to edit.";
         return;
@@ -716,8 +736,7 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
         settings.uses.length + " uses · " + settings.missing.length + " unresolved");
       button(controls, "Use record", run(() => useRecord(editor, target)));
       if (target.group !== "custom") button(controls, "Make local", run(() => {
-        selected = makeLocal(editor, target);
-        refresh();
+        selectObject(makeLocal(editor, target));
       }));
       if (settings.updates.length) button(controls, "Review update", run(() => {
         active = "Settings";
@@ -788,21 +807,25 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
   const listen = (event, handler) => subscriptions.push(editor.on(event, handler));
   listen("source", refresh);
   listen("sync", refresh);
-  listen("slide", refresh);
+  listen("slide", () => {
+    if (!host) remember();
+    refresh();
+  });
   listen("readOnly", refresh);
   listen("cursor", ({ pointer }) => {
     if (stopped) return;
     const match = followStudioCursor(editor, adapter, pointer);
-    if (!match || match.path === (host ? current().target?.path : selected)) return;
+    if (!match || match.path === current().target?.path) return;
     remember(match);
     if (selected.startsWith("slides.")) editor.select(selected);
     refresh();
   });
   function follow({ path, items }) {
     if (stopped) return;
-    const match = items?.length > 1 ? undefined : current().targets.findLast(item =>
+    const { targets, target } = current();
+    const match = items?.length > 1 ? undefined : targets.findLast(item =>
       path === item.path || path?.startsWith(item.path + ".") || (host && item.path === path + "." + adapter.kind));
-    if (host || (match && match.path !== selected)) { remember(match); refresh(); }
+    if (host || (match && match.path !== target?.path)) { remember(match); refresh(); }
   }
   listen("selection", follow);
   listen("destroy", destroy);
