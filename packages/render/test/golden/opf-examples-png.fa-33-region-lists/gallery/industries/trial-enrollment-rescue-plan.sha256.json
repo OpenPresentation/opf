@@ -2,28 +2,22 @@
   "deck": "gallery/industries/trial-enrollment-rescue-plan.opf.json",
   "entries": {
     "gallery/industries/trial-enrollment-rescue-plan.opf.json#0": {
-      "sha256": "db8782cfcb944a6e65c263a89dc2f8bacc59df6d24d218837081aee309f37bed",
-      "bytes": 5777
+      "sha256": "1e32bda76622e15dfda5c1e3106466b6f326d7ae51b5b48a9b2ef5fa15ffdce5"
     },
     "gallery/industries/trial-enrollment-rescue-plan.opf.json#1": {
-      "sha256": "050a56ec17fabbe66fbdce0554d3b01755dc1376af9987fd6fff57ae91346670",
-      "bytes": 11105
+      "sha256": "a6961389cbb04e9841fce39ac4f2ce5c69888881cc5b1a32f7b0f975cbc3be9a"
     },
     "gallery/industries/trial-enrollment-rescue-plan.opf.json#2": {
-      "sha256": "d2c3f65d4ec9a2b2ca16619afdbe5e36fc2813545977f729bd2c8d017e5414fc",
-      "bytes": 5223
+      "sha256": "8f97b239d41ae52842cf970a932ac7b8f82731792af0786f22565ef0346dfa30"
     },
     "gallery/industries/trial-enrollment-rescue-plan.opf.json#3": {
-      "sha256": "68595b11ab1a99fae24e85db177f18c2d8f651b3056e74ce27b6f745f6394b86",
-      "bytes": 8159
+      "sha256": "f49932410b719fb8dd0c457dfcb8671baabaa9b227881235b2718b42d86e44f1"
     },
     "gallery/industries/trial-enrollment-rescue-plan.opf.json#4": {
-      "sha256": "8b8ddb1be4cd3ced13308c158ee4c025b6abc8998381f7fa1e27963d73385c71",
-      "bytes": 12911
+      "sha256": "3cedf295137746636e42040fb1ff720a6451896265531fae09d3de1cc237c364"
     },
     "gallery/industries/trial-enrollment-rescue-plan.opf.json#5": {
-      "sha256": "816c74b31c971f7440c9a30267f42a9f148cf72311938d8c42887778f97b688c",
-      "bytes": 8351
+      "sha256": "7daa0f3ca5f72d9785c9de7afa5dffc13e2427343b417466f6b9738183811e88"
     }
   }
 }

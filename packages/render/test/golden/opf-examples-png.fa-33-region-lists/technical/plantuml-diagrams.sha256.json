@@ -2,36 +2,28 @@
   "deck": "technical/plantuml-diagrams.opf.json",
   "entries": {
     "technical/plantuml-diagrams.opf.json#0": {
-      "sha256": "a4878fb3a3eda32b89bf9e00e1a3fed654385208f3e374367b823ace9dd2ed27",
-      "bytes": 8933
+      "sha256": "5d4d2cd423270b97b4cb1261fd7366f6a47362928ff534b3f07242df985022b2"
     },
     "technical/plantuml-diagrams.opf.json#1": {
-      "sha256": "3a4bbe323c6d0af66c26879bf7330f5ac16acbeb11f1596c2e32c568a19f20db",
-      "bytes": 6757
+      "sha256": "40c9658e7b62ba3febe29ef4ad06311101808fceba6ebc652f91756176f63b81"
     },
     "technical/plantuml-diagrams.opf.json#2": {
-      "sha256": "f802c35c5436782165456eb3637671b438ef262d946e58d7b6309eb5fc717173",
-      "bytes": 6512
+      "sha256": "e9740952d66a3d9ca16701aa1bb11840bb32fd93f2446887de43f8d186c81570"
     },
     "technical/plantuml-diagrams.opf.json#3": {
-      "sha256": "f185addd5b3855c5d080d5912228a5bc8d399e9f90d4a08f06c9b3bbce7aff4c",
-      "bytes": 7372
+      "sha256": "a733bb7778af4489b66a648cc9b23c669efddb8ef10f18cbae0c7ac7d74c4b8c"
     },
     "technical/plantuml-diagrams.opf.json#4": {
-      "sha256": "9e1fe380a9651427f2d60d4a5fa905741ee3d6818fa2f7f126bb41f5f84dcebc",
-      "bytes": 11076
+      "sha256": "6d8df3dab97e82ddc117f11758b645874ba21b83d7d85a8fda97edde1db39653"
     },
     "technical/plantuml-diagrams.opf.json#5": {
-      "sha256": "88239a186f3e15d9363703b7e987ec7234a8872c9dfdd43cd35d61150bddf67b",
-      "bytes": 10173
+      "sha256": "2bef94aa772032d6d946d05adb673d0671b957837694d727125e4915e1656b3a"
     },
     "technical/plantuml-diagrams.opf.json#6": {
-      "sha256": "56590c7bc5e91a1d9a1f1586bb037a9f7c7d1bb5c1491ea0642f51e1175230cf",
-      "bytes": 9172
+      "sha256": "37d0f45d240756c1e5ac1ad63a757fd4d8cadc5b083786cb38a42fdb43a302c6"
     },
     "technical/plantuml-diagrams.opf.json#7": {
-      "sha256": "d9ab64aec5785ec000d96a76014f5b83d8c8edfddd2ded26350124afab5a1f87",
-      "bytes": 7417
+      "sha256": "659624c6b6a3004643474b500d4a2056b4c52f42b77c01da22d7121101c5ec6e"
     }
   }
 }

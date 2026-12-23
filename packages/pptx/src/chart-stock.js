@@ -1,7 +1,7 @@
 // 0.38: the stock chart in the PPTX export (chart type 'stock', src/chart-types.js): open-high-low-close candlesticks as a native
 // c:stockChart.
 //
-// PptxGenJS writes no stock chart, so the chart is written as a line chart of its four series (open, high, low and close, core's
+// The package writer writes no stock chart, so the chart is written as a line chart of its four series (open, high, low and close, core's
 // resolveChartData order) and this module rewrites the generated c:lineChart into a c:stockChart, in CT_StockChart's order:
 //
 //   c:ser x 4      the series, each with no line (a:ln a:noFill) and no marker (c:symbol none): PowerPoint draws only the candles;

@@ -17,3 +17,11 @@ test('RR-105: scatter axes include all valid series and preserve numeric X gaps'
  assert.ok(axes.value.min <= -20 && axes.value.max >= 70 && axes.value.max < 10000);
  assert.ok(axes.category.min <= -100 && axes.category.max >= 200);
 });
+test('A scatter or bubble chart with one column of values has axes for the values and their row numbers', () => {
+ for (const type of ['scatter', 'bubble']) {
+  const chart = {type, data: {columns: ['Orders'], rows: [[30], [52], [41], [80], [66]]}};
+  const axes = chartNumericAxes(chart, resolveChartData(chart), {box: {x: 0, y: 0, width: 600, height: 400}, scale: 1, measure: (text, size) => text.length * size * .5});
+  assert.deepEqual([axes.value.min, axes.value.max], [0, 100], type);
+  assert.deepEqual([axes.category.min, axes.category.max], [0, 6], type);
+ }
+});

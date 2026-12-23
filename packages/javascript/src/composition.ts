@@ -452,6 +452,7 @@ function memoizedMeasurement(measurement: TextMeasurement): TextMeasurement {
     return width;
   };
   memoSources.set(memo, measurement);
+  tableLayoutMemos.set(memo, new Map());
   return memo;
 }
 /** The host measurement a composeSlide memo measures with (itself for any other measurement), for caches kept across calls. */
@@ -5458,6 +5459,24 @@ export interface TableLayout {
  * All dimensions are canvas pixels; minFontSizePx is an unscaled canvas size.
  */
 export function layoutTable(value: unknown, box: LayoutBox, options: TableLayoutOptions = {}): TableLayout {
+  const known = options.textMeasurement && tableLayoutMemos.get(options.textMeasurement);
+  if (!known || value === null || typeof value !== 'object') return measureTableLayout(value, box, options);
+  const { textMeasurement: _measurement, presentation, ...rest } = options;
+  let layouts = known.get(value);
+  if (!layouts) known.set(value, layouts = new Map());
+  const key = JSON.stringify([box.x, box.y, box.width, box.height, rest]), kept = layouts.get(key);
+  if (kept && kept.presentation === presentation) return kept.layout;
+  const layout = measureTableLayout(value, box, options);
+  layouts.set(key, { presentation, layout });
+  return layout;
+}
+/**
+ * The table layouts of one composeSlide call, by its measurement memo (`memoizedMeasurement`): the guards that compare arrangements lay
+ * the same table out in the same box again and again. They live as long as that memo, so never across calls, and any other caller
+ * gets a layout of its own. Composition only reads a layout, so the kept one is shared; a layout that throws is not kept.
+ */
+const tableLayoutMemos = new WeakMap<TextMeasurement, Map<object, Map<string, { presentation: TableLayoutOptions['presentation']; layout: TableLayout }>>>();
+function measureTableLayout(value: unknown, box: LayoutBox, options: TableLayoutOptions): TableLayout {
   const scale = options.scale ?? 1, minimum = snapFontSizeUp((options.minFontSizePx ?? 16) * scale), requested = gridFontSize(grownRoleSize(contentNominalSize('table'), options.growth, LONE_DISPLAY_SIZES.table) * scale,minimum);
   // LH-48: a grown table's rows grow with its type.
   const preferredRow = 54 * scale * Math.max(1, requested / gridFontSize(contentNominalSize('table') * scale, minimum));

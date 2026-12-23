@@ -2,28 +2,22 @@
   "deck": "gallery/presentation-types/customer-qbr-renewal-deck.opf.json",
   "entries": {
     "gallery/presentation-types/customer-qbr-renewal-deck.opf.json#0": {
-      "sha256": "b1111dedf48b0f16d51bf2f08190409dfb46349a5ea1cad61adfdc3aaa8d78a3",
-      "bytes": 6324
+      "sha256": "ccde2094b6f50ca2555c86bbcb926534862d93c909386e6bf1dff37651de6587"
     },
     "gallery/presentation-types/customer-qbr-renewal-deck.opf.json#1": {
-      "sha256": "395d22fbe585579395bde4dbca7e476eb3fb1d77c2aa23ba2befe967f4a1a02d",
-      "bytes": 12304
+      "sha256": "374e5460a98d0539668921deba2fbd1efb14d770a8049f12f377042df9892ac5"
     },
     "gallery/presentation-types/customer-qbr-renewal-deck.opf.json#2": {
-      "sha256": "cd7da72b17ec3eda492cf1eccf39e59456d7127aba29b08b250b43e44c9dc2a6",
-      "bytes": 5028
+      "sha256": "97f798341fce11d96d7a89a97317311c64c34c27789ca815782290bb8dbcff10"
     },
     "gallery/presentation-types/customer-qbr-renewal-deck.opf.json#3": {
-      "sha256": "7141a7980557bcd881316d3dd9e0d21263d8281eda1ef810eb81f103a6964e1b",
-      "bytes": 9429
+      "sha256": "49d2025a0e927d64512e9e848b233b6b337df50194960f6407e9d2d39c5a0788"
     },
     "gallery/presentation-types/customer-qbr-renewal-deck.opf.json#4": {
-      "sha256": "0e70437e38d9ef9b1e9468b6e5f8fd4644693c08f59df8d331adfef4ef84d3db",
-      "bytes": 13445
+      "sha256": "c7c7a566595aa40b1d2eaea36bb652e6b8c2eb7568b1df618a29ff8d47d9d867"
     },
     "gallery/presentation-types/customer-qbr-renewal-deck.opf.json#5": {
-      "sha256": "c7115bb07bab8602603089e64a06228564aadf6abfe364b1446f43736ff4fb7b",
-      "bytes": 8581
+      "sha256": "7c92917ee5d56fa94f8726a33f1360dc30c8f818c91f2384cce1ee312a177fb3"
     }
   }
 }

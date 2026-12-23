@@ -2,16 +2,13 @@
   "deck": "technical/typed-columns.opf.json",
   "entries": {
     "technical/typed-columns.opf.json#0": {
-      "sha256": "f7434d607b1feae304872f0be433bfddc648aee29e2f0153c3fe13f84af416da",
-      "bytes": 4678
+      "sha256": "fc98c78ecd80633920ceb32971c2ef30ca4e3ecf1a4eaac1754d021dafcba6ef"
     },
     "technical/typed-columns.opf.json#1": {
-      "sha256": "49b8101df71bd61a13ead4efc1433935bbd776c274287446d5d59958ee7c9ea2",
-      "bytes": 6728
+      "sha256": "e45867d310800bb5b607e5bd98b75c69c6dd8c2c374653d75a4b8514725cbd7a"
     },
     "technical/typed-columns.opf.json#2": {
-      "sha256": "bac4762ce0bbf82f1cf094fcfaf51c4554d1a260c05e198ce1780197af13d9cc",
-      "bytes": 3808
+      "sha256": "4d7e9635451463dff196bbb3804cd5b5129c2cfc6a6af88ba2835b5b53a20453"
     }
   }
 }

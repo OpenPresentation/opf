@@ -1,5 +1,4 @@
 import { copyFile, mkdir, rm } from "node:fs/promises";
-import './verify-vendor.mjs';
 
 const root = new URL("../", import.meta.url);
 const dist = new URL("dist/", root);
@@ -83,7 +82,6 @@ await copyFile(new URL('src/svg-image.js', root), new URL('svg-image.js', dist))
 await copyFile(new URL('src/diagram-provenance.js', root), new URL('diagram-provenance.js', dist));
 await copyFile(new URL('src/diagram-shapes.js', root), new URL('diagram-shapes.js', dist));
 await copyFile(new URL('src/master-themes.js', root), new URL('master-themes.js', dist));
-await copyFile(new URL('src/vendor-compat.js', root), new URL('vendor-compat.js', dist));
 for (const name of ['image-fallback-node.js', 'image-fallback-browser.js']) {
   await copyFile(new URL(`src/${name}`, root), new URL(name, dist));
 }
@@ -122,3 +120,6 @@ await copyFile(new URL('src/embed-fonts.js', root), new URL('embed-fonts.js', di
 
 // fromOdp: the OpenDocument presentation reader (adapted from officeParser, MIT) and its mapping to OPF, on their own line.
 for (const name of ['odp-read.js', 'odp-import.js']) await copyFile(new URL(`src/${name}`, root), new URL(name, dist));
+
+// The package writer and the writers of its charts, workbooks, tables, shapes and pictures, on their own line for the same reason.
+for (const name of ['chart-writer.js', 'chart-workbook-writer.js', 'xml-text.js', 'text-writer.js', 'table-writer.js', 'shape-writer.js', 'picture-writer.js', 'package-parts.js', 'package-writer.js']) await copyFile(new URL(`src/${name}`, root), new URL(name, dist));

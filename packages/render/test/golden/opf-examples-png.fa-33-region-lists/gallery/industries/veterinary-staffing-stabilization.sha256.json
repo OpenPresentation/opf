@@ -2,28 +2,22 @@
   "deck": "gallery/industries/veterinary-staffing-stabilization.opf.json",
   "entries": {
     "gallery/industries/veterinary-staffing-stabilization.opf.json#0": {
-      "sha256": "f82a15b55040b6f3a8fcd7f13a5ca35fd56f8b1e1b1fdc3cd39acae08c016c4c",
-      "bytes": 11779
+      "sha256": "423ab7bce6dc7b5338fd39520a88a91708e18f8d1da13da63c718e2aa8b97ea4"
     },
     "gallery/industries/veterinary-staffing-stabilization.opf.json#1": {
-      "sha256": "1aa2c7e7c63ebb310d4947722295392bcd43734277c498309dd37a82a4e53ffa",
-      "bytes": 18226
+      "sha256": "78afb4df04542f00f769db75130cdf4b1207c1a0cf28a6796d2dad2c13104691"
     },
     "gallery/industries/veterinary-staffing-stabilization.opf.json#2": {
-      "sha256": "ea146e0830da16a4ccf67e6022fb89ec931a3848d35ab0a0d8d1859fc7077dac",
-      "bytes": 9646
+      "sha256": "eefbf2c2e728cc1ec41d20ae9d108950097a8113bbc8efc908d1de3fb2f8e384"
     },
     "gallery/industries/veterinary-staffing-stabilization.opf.json#3": {
-      "sha256": "037309a2d627b137d9c94a7c641dc3ca6501b14371d94a14dd819c2f98861b14",
-      "bytes": 11985
+      "sha256": "4e3b60c05a436fcbc5d025de7be70261979457f85ebe5e7303f8864841644209"
     },
     "gallery/industries/veterinary-staffing-stabilization.opf.json#4": {
-      "sha256": "d074ac6c858cf3e5e9c7c9eb70df8a437864ec98c3e5693b8a9607c095a01eb5",
-      "bytes": 19648
+      "sha256": "af85b006cb76f8790a38508cb597afa192e4e1795e18aa41722d6c1c247178e5"
     },
     "gallery/industries/veterinary-staffing-stabilization.opf.json#5": {
-      "sha256": "28f31b91a8919838cf2c4bc2c4cfba9f0543dd9f272b49ac954efa3e4aa13bda",
-      "bytes": 14729
+      "sha256": "5c7e42e9a397863b534ccacce1b30f582287c088cf565d26028eaee036d91dc8"
     }
   }
 }

@@ -8,6 +8,8 @@ license: MIT
 
 Work on the supplied OPF document without silently rewriting or dropping content. Use the installed OPF schema to check available composition options; older package versions may not contain the current composition/pagination APIs.
 
+**In a conversation with the OPF connector.** `show_deck` (and `read_deck` or `edit_deck` when the deck is open in the OPF viewer) returns the deck's findings, overflow included, each with a rule id and a path. Use them as the diagnostics of the repair loop below, fix the slide they name, and show the deck again until they are gone. With the viewer's tools, repair one slide per `edit_deck` call and use `select_slide` to show the user the slide you changed; without them, call `show_deck` with the repaired deck and the same `id`. Split a slide in the deck itself, so that what the user sees is what exports.
+
 <!-- glossary:start -->
 **Words these skills use**
 

@@ -2,36 +2,28 @@
   "deck": "generated/education/workforce-pathway-partnership.opf.json",
   "entries": {
     "generated/education/workforce-pathway-partnership.opf.json#0": {
-      "sha256": "cecf8f3e10c1dde27b7d8239974c141f8b11b3f28a598b0850b5f6a510664b40",
-      "bytes": 5923
+      "sha256": "e4e820513c0cbe27c2ebaea65bea8f22e13808d0c871534b14f4a98729a8fbda"
     },
     "generated/education/workforce-pathway-partnership.opf.json#1": {
-      "sha256": "71b2282b950293c7556835405bf77cb5a26fcc21b32c679168e46c29a8058f67",
-      "bytes": 6055
+      "sha256": "a140006c3192b11511676fa16aa840607f0776a7f62fd1fd2069073c3dbe2141"
     },
     "generated/education/workforce-pathway-partnership.opf.json#2": {
-      "sha256": "46185a7af8c17d5057f23dcda83556c39cca52e5c258be15e8ab27a9cf28d43f",
-      "bytes": 8409
+      "sha256": "128e8e795f8864c26f9b620c33697314b41aa421861e29f91da0c85a4ef261bb"
     },
     "generated/education/workforce-pathway-partnership.opf.json#3": {
-      "sha256": "e4434e7c694bf04ba1a05dec56c3b67686c460f0205306e1ebc52a9e1575db2f",
-      "bytes": 8987
+      "sha256": "2fa64c87b142ca5556eebeb6c2ac2e68cfa16d20b4947ffabfef158569cd3c03"
     },
     "generated/education/workforce-pathway-partnership.opf.json#4": {
-      "sha256": "94d47a83db10691fedb8e7353d1e2b933e15e227a8ec6dbfff684ed8e2561665",
-      "bytes": 3520
+      "sha256": "99df94d2266618aec87a346305dee882440de7be3fc71c41f75574339de367a6"
     },
     "generated/education/workforce-pathway-partnership.opf.json#5": {
-      "sha256": "dc605d5f11aa7a2e3034c89e00500978544a4327707b804d09b65266819ccb53",
-      "bytes": 12423
+      "sha256": "25e19411180c237c4f86785063325bbe89e3f7e699099f7ade86d49301db5b76"
     },
     "generated/education/workforce-pathway-partnership.opf.json#6": {
-      "sha256": "b1da1dd7adc6cd52cf93ac8dc3ce0c54ca63a2f2c5fa9b53bed3cfe4968bcbf0",
-      "bytes": 9426
+      "sha256": "f6b59afad434f325c0a281b762cb1373df456f46f5929ab9533f730d220ae896"
     },
     "generated/education/workforce-pathway-partnership.opf.json#7": {
-      "sha256": "89099cd9f503f6b38075a53ce7c8075af44534ae1fd9ae374932f02d60ef856b",
-      "bytes": 6119
+      "sha256": "f8457d812a0026511253ed542b1b0e404ed3df8302d79822f92bbe5e84938213"
     }
   }
 }

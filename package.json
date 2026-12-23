@@ -151,6 +151,8 @@
     "check:native-known": "node --test scripts/native-acceptance/known/known.test.mjs && node scripts/native-acceptance/known/build-skill-table.mjs --check",
     "build:native-known": "node scripts/native-acceptance/known/build-skill-table.mjs",
     "check:format-coverage": "node --test scripts/check-format-coverage.test.mjs && node scripts/check-format-coverage.mjs",
+    "compare:output": "node scripts/output-compare/run.mjs",
+    "check:output-compare": "node --test scripts/output-compare/*.test.mjs",
     "check:libreoffice": "node --test scripts/libreoffice/*.test.mjs",
     "qualify:libreoffice": "node scripts/libreoffice/run.mjs",
     "native:compare:tables": "node scripts/native-acceptance/compare-tables.mjs",

@@ -28,7 +28,8 @@ function verify(bytes, hash, file) {
   if (sha256(bytes) !== hash) throw new Error('Asset checksum mismatch for ' + file + '. Preserve local edits elsewhere and remove this file before retrying.');
 }
 
-export function restore({ ref, files }, directory, source = remote) {
+// `prefix` is the directory at `ref` that `directory` holds, when `files` are relative to it.
+export function restore({ ref, files, prefix = '' }, directory, source = remote) {
   directory = path.resolve(directory);
   const missing = [];
   for (const [file, hash] of files) {
@@ -49,7 +50,7 @@ export function restore({ ref, files }, directory, source = remote) {
     git(['fetch', '--quiet', '--depth=1', '--no-tags', '--no-recurse-submodules', source, ref]);
     // Read blobs without checkout filters, archive attributes or line-ending conversions.
     const data = git(['cat-file', '--batch'], {
-      input: missing.map(file => ref + ':' + file + '\n').join(''),
+      input: missing.map(file => ref + ':' + prefix + file + '\n').join(''),
       maxBuffer: 160 * 1024 * 1024,
     });
     let offset = 0;

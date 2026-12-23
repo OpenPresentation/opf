@@ -2,36 +2,28 @@
   "deck": "generated/business-functions/onboarding-experience-redesign.opf.json",
   "entries": {
     "generated/business-functions/onboarding-experience-redesign.opf.json#0": {
-      "sha256": "51def5a67180909cc56eb7307ec2ab12c056cb7523363fa3643ca475ad074f69",
-      "bytes": 5787
+      "sha256": "6b0c507693269adcd36a9b410a916877e98cbecb1d20e6937ee1e49b657e732b"
     },
     "generated/business-functions/onboarding-experience-redesign.opf.json#1": {
-      "sha256": "352e91afe0b15b456c83d2c1c05a2e5f6b49ee4eec8019eaa5a4b593d2d13a0c",
-      "bytes": 7863
+      "sha256": "8c012c6929b91ae0dd1f8f538f289f67ed60f7c50750b215c09b587b41b5620d"
     },
     "generated/business-functions/onboarding-experience-redesign.opf.json#2": {
-      "sha256": "d22c2197f9a80dd47c5248312b7b2f9a6ba3fde37a3b9d2918c9bf0928bda177",
-      "bytes": 7041
+      "sha256": "f367cc9b95a67facfe580ab61db9aa85c4e6d785dd0aa2ae4f976b8300547c84"
     },
     "generated/business-functions/onboarding-experience-redesign.opf.json#3": {
-      "sha256": "e8bf451d8ea859de463ce0c60ed116e3dcb5566056e035b151ff3410ee659791",
-      "bytes": 3177
+      "sha256": "236d641edf750f4d8e14894862ab9f28ca68982a05487dc478504d32310337f1"
     },
     "generated/business-functions/onboarding-experience-redesign.opf.json#4": {
-      "sha256": "24cf6bef44fc8a38b9541bec1112f7ad445f446760ff550efedd54207a9739b4",
-      "bytes": 12174
+      "sha256": "e606bb0b357062af1d73f513a5c8e8787ab22ee05293d9098ff5e007690ad56f"
     },
     "generated/business-functions/onboarding-experience-redesign.opf.json#5": {
-      "sha256": "dff3aef5a9ceb20b4379f6c1754c21741afd593291d2ee4e28a2a23cffcba177",
-      "bytes": 8275
+      "sha256": "e6c48a1a4b06e51c97ddaf912fd6c7b15d659bb776fe2e46f5157c1a73097f3f"
     },
     "generated/business-functions/onboarding-experience-redesign.opf.json#6": {
-      "sha256": "35bbe32724db27b859a3783e0e4627c1014e6309bf0e340c5c88a05b8907832c",
-      "bytes": 9691
+      "sha256": "4b710ccbcb670b1c3d21dacfeed9a48e5fa92c612f686c076670e087b4a1ddf9"
     },
     "generated/business-functions/onboarding-experience-redesign.opf.json#7": {
-      "sha256": "438b7856533d965408b456f921fda6ce090716fc9b59201ca0a576e9ad1e3966",
-      "bytes": 6097
+      "sha256": "061cce44bf6af925ac249bdb427e18e13481d24b2c1c3b7691093a68b167ecc2"
     }
   }
 }

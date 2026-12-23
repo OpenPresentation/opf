@@ -2,36 +2,28 @@
   "deck": "generated/industries/managed-detection-market-update.opf.json",
   "entries": {
     "generated/industries/managed-detection-market-update.opf.json#0": {
-      "sha256": "d6538f78e2068c514cb06363e93c4962c98e6c0c2a022cbf1aaa828b052997d8",
-      "bytes": 6121
+      "sha256": "147aac4ec5105edb6773c33737e81cc1114ee275d64c25b89fdc862491675305"
     },
     "generated/industries/managed-detection-market-update.opf.json#1": {
-      "sha256": "1fd76bbd1ac4eee7f2c63dfbd047dfa10db13cab52b42a60969559da1e8e9db0",
-      "bytes": 9199
+      "sha256": "359ed2e15a2dcf413f8cd7228a557ca87898755ec74e84b2b81aa8afcaef4a7d"
     },
     "generated/industries/managed-detection-market-update.opf.json#2": {
-      "sha256": "90381b69ab4ac69bad9d143d2031196527e1daf64db628092c836f4826b96370",
-      "bytes": 9773
+      "sha256": "546cb2ceb700853294d8e63444f68b3e252577068da7b955124fc736d0cd1b5e"
     },
     "generated/industries/managed-detection-market-update.opf.json#3": {
-      "sha256": "57626ac3629a9009ce625a29a882ebe7f2028f3489afc8a8374df393bb74dca5",
-      "bytes": 3228
+      "sha256": "061ecd7ebcd10dd172ec044368f64ad3f7308c28f5cb1864262b4b696c6437d7"
     },
     "generated/industries/managed-detection-market-update.opf.json#4": {
-      "sha256": "b8fb2c2efc4fdc3245adc1efa6d2f89701ad2617a3dc79a5e3da24d56746b94f",
-      "bytes": 12197
+      "sha256": "7204b8514c7bf5619b524f6642c5949fbd2893fb831944b2a087cfcb442e636e"
     },
     "generated/industries/managed-detection-market-update.opf.json#5": {
-      "sha256": "ce7e71eb8b3ddbcbf6341b8752dfded2ffc67322926025dffdf8ab354ed3e03a",
-      "bytes": 8010
+      "sha256": "11435f6473369f5fc9555aa18222ee48e962f00f12af5679f20987542a6bd9b7"
     },
     "generated/industries/managed-detection-market-update.opf.json#6": {
-      "sha256": "0a654af14aa0ee524cb4a2f41fb1ceb5f75cb302b3cba3b0170c17be2d92957d",
-      "bytes": 9410
+      "sha256": "37072e26e3d6108e6a5ead8b300d58016495281e5c36fdbb163a4ced2f57578f"
     },
     "generated/industries/managed-detection-market-update.opf.json#7": {
-      "sha256": "748bd2f4557649268a5be47caf414f1fa0b4eaee0149f7bb0ce8bda4c96b1833",
-      "bytes": 6610
+      "sha256": "996f96d37056c7acf900a7956b9adc3d2845d488db4a22bfe2a6cc96e5777262"
     }
   }
 }

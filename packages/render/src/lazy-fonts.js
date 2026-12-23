@@ -214,7 +214,7 @@ export function deckKeys(presentation) {
  */
 function slideMemory(contexts = 8) {
   const byContext = new Map();
-  return (context, slides) => {
+  const memory = (context, slides) => {
     let entries = byContext.get(context);
     if (entries) byContext.delete(context);
     else entries = new Map();
@@ -233,6 +233,9 @@ function slideMemory(contexts = 8) {
       },
     };
   };
+  // Whether slides were kept in this context before.
+  memory.knows = context => (byContext.get(context)?.size ?? 0) > 0;
+  return memory;
 }
 
 /**
@@ -251,13 +254,19 @@ function slideMemory(contexts = 8) {
  */
 export function createFontAnalysis() {
   const memory = slideMemory(16), stats = { decks: 0, slides: 0, metricSlides: 0, designs: 0 }, checked = new Set();
+  // The deck opened last, for the next pass or call that asks about the same object with the same content and options: one question about a
+  // changed deck runs up to three passes (names, real metrics, families), and each opening checks the whole deck. The object is compared
+  // besides its content because an opened deck reads the object it was opened from, which a host may change in place.
+  let last;
   // The deck behind `keys`, opened (resolved and checked as `toSvg` does) when work is needed or this exact deck was never checked.
   const opener = (presentation, resolveOptions, keys, optionsToken) => {
     const whole = `${optionsToken}\u0001${keys.context}\u0001${keys.slides.join("\u0001")}`;
     let deck;
     const open = () => {
+      if (!deck && last?.presentation === presentation && last.whole === whole) deck = last.deck;
       if (!deck) {
         deck = deckInternals.openDeck(presentation, resolveOptions);
+        last = { presentation, whole, deck };
         stats.decks++;
         checked.delete(whole);
         checked.add(whole);
@@ -282,6 +291,8 @@ export function createFontAnalysis() {
       resolveInputStyle: style => { try { return view(style, true); } catch { return { ...style }; } },
     } : undefined;
     const keys = deckKeys(presentation);
+    const optionsToken = keys && optionsKey(resolveOptions, presentation);
+    const contextOf = tag => `faces${tag}${optionsToken}${registry ? registryKey(registry) : ""}${keys.context}`;
     // One recording pass over the deck: every slide composed, then drawn, with the measurement `recorder(into)` makes. `tag`
     // separates the per-slide memory of passes that measure differently.
     const recordPass = (recorder, tag, counter = "slides") => {
@@ -297,8 +308,7 @@ export function createFontAnalysis() {
         stats.decks++;
         return seen;
       }
-      const optionsToken = optionsKey(resolveOptions, presentation);
-      const slides = memory(`faces${tag}${optionsToken}${registry ? registryKey(registry) : ""}${keys.context}`, keys.slides.length);
+      const slides = memory(contextOf(tag), keys.slides.length);
       const deck = opener(presentation, resolveOptions, keys, optionsToken);
       const entries = keys.slides.map(slides.get);
       const missing = entries.flatMap((entry, index) => entry === undefined ? [index] : []);
@@ -315,6 +325,7 @@ export function createFontAnalysis() {
           recorders.get(index).into = made.get(index).drawn;
           opened.render(index);
         }
+        opened.release();
         for (const [index, entry] of made) { slides.set(keys.slides[index], entry); entries[index] = entry; }
         stats[counter] += missing.length;
       } else deck.check();
@@ -323,9 +334,9 @@ export function createFontAnalysis() {
       for (const phase of ["composed", "drawn"]) for (const entry of entries) for (const [key, face] of entry[phase]) if (!seen.has(key)) seen.set(key, face);
       return seen;
     };
-    const seen = recordPass(into => recordingMeasurement(settle, into, registry?.coverage), "narrow");
+    const sorted = seen => [...seen.values()].sort(byFace).map(face => ({ ...face }));
     // RR-105, the preparation invariant: the faces a handle prepares for a deck cover every face the deck's real-metrics
-    // composition and drawing measure. The narrow pass above measures every string as almost nothing, so it never takes a
+    // composition and drawing measure. The narrow pass measures every string as almost nothing, so it never takes a
     // branch that only real widths take (a title that wraps and splits at its colon, text that overflows into another
     // arrangement, a continuation slide), and such a branch can measure a face the narrow pass never asked for. With
     // `registry.metrics` (the registry's own measurement and the faces it holds) a second pass composes and draws the deck
@@ -333,16 +344,29 @@ export function createFontAnalysis() {
     // measures as in the narrow pass and is recorded. A loader that loads what this returns and asks again reaches the
     // fixpoint: a call that returns only held faces means the real pass measured nothing else (`ensure` bounds the rounds).
     const metrics = registry?.metrics;
-    if (metrics) {
-      const keyOf = face => faceKey(face.family, face.weight ?? 400, face.italic === true);
-      const pool = new Set(registry.faces.map(keyOf)), held = new Set([...metrics.held].map(keyOf));
-      // A face outside the pool cannot be prepared (drawing reports it); every other narrow face must be held first.
-      if (![...seen.keys()].some(key => pool.has(key) && !held.has(key))) {
-        const real = recordPass(into => metricMeasurement(settle, into, registry.coverage, metrics, held), `metrics${[...held].sort().join("")}`, "metricSlides");
-        for (const [key, face] of real) if (!seen.has(key)) seen.set(key, face);
-      }
+    const keyOf = face => faceKey(face.family, face.weight ?? 400, face.italic === true);
+    const pool = metrics && new Set(registry.faces.map(keyOf)), held = metrics && new Set([...metrics.held].map(keyOf));
+    // A face outside the pool cannot be prepared (drawing reports it); every other face must be held.
+    const settled = seen => ![...seen.keys()].some(key => pool.has(key) && !held.has(key));
+    const metricTag = metrics && `metrics${[...held].sort().join("")}`;
+    const realPass = (coverage = registry.coverage) => recordPass(into => metricMeasurement(settle, into, coverage, metrics, held), metricTag, "metricSlides");
+    // An edit of a deck whose faces are held already: slides of this deck were measured with these faces before. The real pass
+    // measures what drawing the deck measures, so when it needs only held faces the answer is complete and the narrow pass, a
+    // second composition of the edited slide on every keystroke, has nothing to add. A deck seen for the first time starts with
+    // the narrow pass, because its faces are usually not held yet and real metrics of a partly held deck are thrown away.
+    if (metrics && keys && memory.knows(contextOf(metricTag))) {
+      // A slide that does not compose fails as it does in a new analysis: the passes below run in their order and throw the first
+      // one's error, whose diagnostics are the ones of the estimated widths.
+      // An error of the coverage probe (a host's own measurement) is thrown at once: both passes probe, so the narrow pass would only
+      // call the host again to fail the same way.
+      let real, probeError;
+      const probe = registry.coverage && ((...args) => { try { return registry.coverage(...args); } catch (error) { probeError = error; throw error; } });
+      try { real = realPass(probe); } catch (error) { if (probeError !== undefined && error === probeError) throw error; }
+      if (real && settled(real)) return sorted(real);
     }
-    return [...seen.values()].sort(byFace).map(face => ({ ...face }));
+    const seen = recordPass(into => recordingMeasurement(settle, into, registry?.coverage), "narrow");
+    if (metrics && settled(seen)) for (const [key, face] of realPass()) if (!seen.has(key)) seen.set(key, face);
+    return sorted(seen);
   }
 
   function families(presentation, options = {}) {

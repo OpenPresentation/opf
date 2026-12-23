@@ -76,7 +76,7 @@ const xml = slideXml(bytes);
 
 // 3. A native file: cap, spc and a policy weight face on a plain text box read as run caps, letterSpacing and family.
 {
-  const PptxGenJS = (await import('../vendor/pptxgenjs/pptxgen.es.js')).default;
+  const PptxGenJS = (await import('pptxgenjs-plus')).default;
   const pptx = new PptxGenJS();
   pptx.layout = 'LAYOUT_WIDE';
   pptx.addSlide().addText([

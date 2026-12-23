@@ -118,7 +118,7 @@ which the package exports under the `node` condition for the CLI only; it is not
 
 ```sh
 npm install @openpresentation/opf @openpresentation/opf-render @openpresentation/opf-pptx \
-  @resvg/resvg-js sharp pdf-lib \
+  resvg-napi@0.15.2 sharp pdf-lib \
   @expo-google-fonts/roboto@0.4.3 @expo-google-fonts/roboto-mono@0.4.2 @expo-google-fonts/caladea@0.4.2 \
   @expo-google-fonts/arimo@0.4.3 @expo-google-fonts/tinos@0.4.2 @expo-google-fonts/cousine@0.4.3 \
   @expo-google-fonts/gelasio@0.4.1 @expo-google-fonts/noto-sans@0.4.2
@@ -128,7 +128,7 @@ npm install @openpresentation/opf @openpresentation/opf-render @openpresentation
 for you, and an application that only reads, validates or converts between deck forms needs neither. Core loads them the
 first time a call needs them, from core's own install location and then from the working directory; a missing one throws
 `peer-not-installed` with the install command. What each output needs is listed in [the CLI reference](cli.md#install): PNG
-needs `@resvg/resvg-js` and `sharp`, raster PDF `pdf-lib`, pictures in a PDF `sharp`, every drawn format the font packages its deck's faces use, and
+needs `resvg-napi` and `sharp`, raster PDF `pdf-lib`, pictures in a PDF `sharp`, every drawn format the font packages its deck's faces use, and
 `.pptx` input or output `@openpresentation/opf-pptx`.
 
 ## `convert(input, output, options?)`

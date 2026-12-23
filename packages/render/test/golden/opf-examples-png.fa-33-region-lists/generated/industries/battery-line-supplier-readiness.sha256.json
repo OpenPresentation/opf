@@ -2,36 +2,28 @@
   "deck": "generated/industries/battery-line-supplier-readiness.opf.json",
   "entries": {
     "generated/industries/battery-line-supplier-readiness.opf.json#0": {
-      "sha256": "8fffe1f75b94d64abcf01c846a533123ccfe03e21c0a2270083b947713cebaad",
-      "bytes": 6081
+      "sha256": "3f54a4c76137012910d6ee8619ce7bb9c1068a38ac25d263c3cfc94726345baa"
     },
     "generated/industries/battery-line-supplier-readiness.opf.json#1": {
-      "sha256": "01b7267fd2ace624a94ca804de923b971cce131d6246b04e8926b3af1c3eab3b",
-      "bytes": 5363
+      "sha256": "054c9d9c971461a0c5311b0a9c6f7e8f098a44d0b8817cfe1db01289e4c5b350"
     },
     "generated/industries/battery-line-supplier-readiness.opf.json#2": {
-      "sha256": "adeff500efb2a9e6fbdb90d7e5d9b375daaa6f80c1f28f7b21bad190b6f0a384",
-      "bytes": 8678
+      "sha256": "34881be342f111cf58fba20904f2bb047406405af95af1495a53976142696a34"
     },
     "generated/industries/battery-line-supplier-readiness.opf.json#3": {
-      "sha256": "c02c4eca4478c155a36e41103cb698e9af749a475c543c77fd7e45ee68e1dc80",
-      "bytes": 8230
+      "sha256": "efe76844766e32afdffd14672d6f79f89e0cbfddcfe0b2da7caf45dd42181dc7"
     },
     "generated/industries/battery-line-supplier-readiness.opf.json#4": {
-      "sha256": "d6e9efb279e30c0d90702d6d9f7b76157e1c1ae40d3844cef1f0b5af0afaa87a",
-      "bytes": 3577
+      "sha256": "c1df9096c8fed024a08ac6f8de2c6e9235cd729fff6e5e48cd703dd5a1c06a48"
     },
     "generated/industries/battery-line-supplier-readiness.opf.json#5": {
-      "sha256": "24cf6bef44fc8a38b9541bec1112f7ad445f446760ff550efedd54207a9739b4",
-      "bytes": 12174
+      "sha256": "e606bb0b357062af1d73f513a5c8e8787ab22ee05293d9098ff5e007690ad56f"
     },
     "generated/industries/battery-line-supplier-readiness.opf.json#6": {
-      "sha256": "35bbe32724db27b859a3783e0e4627c1014e6309bf0e340c5c88a05b8907832c",
-      "bytes": 9691
+      "sha256": "4b710ccbcb670b1c3d21dacfeed9a48e5fa92c612f686c076670e087b4a1ddf9"
     },
     "generated/industries/battery-line-supplier-readiness.opf.json#7": {
-      "sha256": "82420d5c04c7eb6d15fac30f7655eb65c74eb6a849d81d144f99648d7209f7ad",
-      "bytes": 6191
+      "sha256": "da2e104fecbb9ba3e1ffefa4eb64b8381db5a9fc55964680a5f3e6cc8f467984"
     }
   }
 }

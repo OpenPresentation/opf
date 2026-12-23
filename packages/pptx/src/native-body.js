@@ -182,7 +182,7 @@ function planOne(item, geometry, automatic, reject, textMeasurement, collectMeas
 }
 
 /**
- * The text's own height as PowerPoint stacks it (px): each line at its paragraph's exact spacing (a:lnSpc a:spcPts, which PptxGenJS
+ * The text's own height as PowerPoint stacks it (px): each line at its paragraph's exact spacing (a:lnSpc a:spcPts, which the package writer
  * writes in whole hundredths of a point) and each later list entry's space before (a:spcBef), with no space after and no insets
  * (addNativeBody and nativeBodyDefaults write both as 0). It is what PowerPoint centers in a box anchored in the middle, and what it
  * puts against the bottom of one anchored at the bottom.
@@ -413,7 +413,7 @@ function nativeNumbering(entries) {
 }
 
 /** Whole authored paragraphs, retaining hard breaks only. Styling uses selected native families. */
-/** FR-13: a letterSpacing in em as PowerPoint's spc in points at `fontSize` points (PptxGenJS charSpacing), on PowerPoint's 0.01 pt grid. */
+/** FR-13: a letterSpacing in em as PowerPoint's spc in points at `fontSize` points (the package writer's charSpacing), on PowerPoint's 0.01 pt grid. */
 const letterSpacingPoints = (em, fontSize) => Math.round(em * fontSize * 100) / 100;
 
 export function addNativeBody(slide, plan, context, options, helpers) {
@@ -458,8 +458,8 @@ export function addNativeBody(slide, plan, context, options, helpers) {
     }
   }
   const indent = list ? item.text.listEntries[0].marker.indent * .75 : undefined;
-  const paragraphOptions = !list ? {bullet: false} : plan.numbering ? {bullet: {type: 'number', style: plan.numbering.style, startAt: plan.numbering.startAt, indent}, hanging: indent / 4, indentLevel: 0}
-    : {bullet: {characterCode: '2022', indent}, hanging: indent / 4, indentLevel: 0};
+  const paragraphOptions = !list ? {bullet: false} : plan.numbering ? {bullet: {type: 'number', style: plan.numbering.style, startAt: plan.numbering.startAt, indent}, indentLevel: 0}
+    : {bullet: {characterCode: '2022', indent}, indentLevel: 0};
   // LH-98: core's measured line pitch as exact spacing, as native titles write it, and core's gap between list entries as space before
   // each later entry, so the native body ends where core's body box ends. A multiple (122%) applies to the face's own line height
   // (its ascent plus descent), which draws lines about 20% taller than core measured. A list entry is one paragraph (an entry with a
@@ -484,7 +484,7 @@ export function addNativeBody(slide, plan, context, options, helpers) {
   // RR-105: the box wraps where core wrapped (nativeWrapBox), at the item's columns (a region can be wider than core's measure).
   const {x, width} = plan.wrap;
   slide.addText(runs, {...helpers.textBoxOptions({x: x / 96, y: box.y / 96, w: width / 96, h: box.height / 96}, context, item.text.fontSize * .75),
-    ...baseFont, ...paragraphOptions, objectName, align: nativeAlignment(item, list), valign: {top: 'top', middle: 'mid', bottom: 'bottom'}[anchor],
+    ...baseFont, ...paragraphOptions, objectName, align: nativeAlignment(item, list), valign: {top: 'top', middle: 'middle', bottom: 'bottom'}[anchor],
     fit: 'none', wrap: true, lineSpacing: pitch(0), lineSpacingMultiple: undefined, bold: false, italic: false});
   // Defaults for blank/appended paragraphs must name the selected family too, and keep the block's letter spacing.
   const spc = base.letterSpacing ? ` spc="${Math.round(letterSpacingPoints(base.letterSpacing, item.text.fontSize * .75) * 100)}"` : '';
@@ -544,7 +544,7 @@ const zeroParagraphSpace = pPr => {
 };
 
 /**
- * opf#1552: the weight and slant of every run, written (`b="0"` and `i="0"` too). The vendored writer emits `b` and `i` only when set, so a
+ * opf#1552: the weight and slant of every run, written (`b="0"` and `i="0"` too). The package writer emits `b` and `i` only when set, so a
  * regular run carried neither and read them from a level-1 paragraph's chain: the shape's list style (`a:lvl1pPr`), then the layout's
  * placeholder, which is bold where the layout's sample text was (template-layouts.js writes `b="1"` into every level). The list style's
  * `a:defPPr` is not one of the level styles and never reached the runs. Every other run property the layout's placeholder can set (size,

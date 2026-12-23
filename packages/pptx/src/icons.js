@@ -26,7 +26,7 @@ const EMU = 914400;
 export const iconShapeName = (path, role) => `OPF icon ${path} ${role}`;
 
 /**
- * A core IconPaint as a PptxGenJS color: the theme slot it names where the deck theme holds that exact color (the primary as accent1,
+ * A core IconPaint as a package writer color: the theme slot it names where the deck theme holds that exact color (the primary as accent1,
  * `bg1`, `tx1`), with core's luminance transform, so a theme edit recolors the icon; the literal color core computed otherwise.
  */
 export function iconColor(paint, context) {
@@ -40,7 +40,7 @@ export function iconColor(paint, context) {
   return paint.lumMod !== undefined || paint.lumOff !== undefined ? {baseColor: slot, ...(paint.lumMod !== undefined ? {lumMod: paint.lumMod / 1000} : {}), ...(paint.lumOff !== undefined ? {lumOff: paint.lumOff / 1000} : {})} : slot;
 }
 
-/** Core's path commands (canvas pixels) as PptxGenJS custGeom points in EMU, relative to `origin` (canvas pixels). */
+/** Core's path commands (canvas pixels) as the package writer's custGeom points in EMU, relative to `origin` (canvas pixels). */
 function geometryPoints(commands, origin) {
   const x = value => Math.round((value - origin.x) / 96 * EMU), y = value => Math.round((value - origin.y) / 96 * EMU);
   const points = [];

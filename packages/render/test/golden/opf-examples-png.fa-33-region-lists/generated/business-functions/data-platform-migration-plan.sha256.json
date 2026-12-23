@@ -2,36 +2,28 @@
   "deck": "generated/business-functions/data-platform-migration-plan.opf.json",
   "entries": {
     "generated/business-functions/data-platform-migration-plan.opf.json#0": {
-      "sha256": "0b5d9a24fb71c6449edfeac376478f667e6b69c13b05807d500ef5907c7a35cc",
-      "bytes": 5014
+      "sha256": "35f15e69ea39dd874a4e39898f945bc4a1b4757a4cdc7a8235327e632e1b5d0d"
     },
     "generated/business-functions/data-platform-migration-plan.opf.json#1": {
-      "sha256": "57cdbdfa9a347f0b6f241b778ef2f928e26d925035f8cd9b0a3ff331f33fb80d",
-      "bytes": 7832
+      "sha256": "d1bc11c3863a3f44581af1b3bec693ebccd5253ef9eccb3ecaf4baceb8a117af"
     },
     "generated/business-functions/data-platform-migration-plan.opf.json#2": {
-      "sha256": "2d236bc45f99c85e31ec1d5380edcfdd6116848d0affac51c8c6bfe08d253f7d",
-      "bytes": 9789
+      "sha256": "d26ac1e103a299edfc2ca6bd2a22291049c1225cb4828ee36ac48ade4cb853e4"
     },
     "generated/business-functions/data-platform-migration-plan.opf.json#3": {
-      "sha256": "57626ac3629a9009ce625a29a882ebe7f2028f3489afc8a8374df393bb74dca5",
-      "bytes": 3228
+      "sha256": "061ecd7ebcd10dd172ec044368f64ad3f7308c28f5cb1864262b4b696c6437d7"
     },
     "generated/business-functions/data-platform-migration-plan.opf.json#4": {
-      "sha256": "7fd3645d8d126c4e75930e125a5c6d098a7519130902afcf36f9eeb3864a2024",
-      "bytes": 9783
+      "sha256": "b9aff1130198993fe168ce7ea1e1555c7d46cb992c84fad01089ad189b819836"
     },
     "generated/business-functions/data-platform-migration-plan.opf.json#5": {
-      "sha256": "ce7e71eb8b3ddbcbf6341b8752dfded2ffc67322926025dffdf8ab354ed3e03a",
-      "bytes": 8010
+      "sha256": "11435f6473369f5fc9555aa18222ee48e962f00f12af5679f20987542a6bd9b7"
     },
     "generated/business-functions/data-platform-migration-plan.opf.json#6": {
-      "sha256": "57e4aa1ad8cd43a42ad4b0f1486cfe26b39ef8734f74ce6090560b891d45592f",
-      "bytes": 10060
+      "sha256": "d28b3d4c8c9e583d3829eaa1896f7d71ea9cf2a22edd420ab9110860e394d205"
     },
     "generated/business-functions/data-platform-migration-plan.opf.json#7": {
-      "sha256": "b7cd36d0eb3312ae04ec8e9f3fb79574f6db9df7fc5c560593212784f6850c1b",
-      "bytes": 6197
+      "sha256": "8b3cf4690558408566112f7a62a0e43dc9c6c4822b77c614334f438f5d21531f"
     }
   }
 }

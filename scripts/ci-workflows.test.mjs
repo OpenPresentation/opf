@@ -206,7 +206,7 @@ test('nightly.yml: schedule, dispatch and call; never a pull request or push; ev
   assert.doesNotMatch(triggers, /pull_request|push:|merge_group/u);
   assert.match(nightly, /os: \[windows-latest, macos-latest\]/u);
   assert.match(nightly, /node: \[22, 26\]/u);
-  for (const id of ['cli-portability', 'installed', 'pptx-windows', 'editor-macos', 'editor-windows', 'editor-linux', 'node-range', 'packed-linux', 'registry', 'npm12-consumer', 'audit', 'platform-residual', 'libreoffice', 'flake', 'report']) assert.ok(jobsOf(nightly).some((entry) => entry.id === id), `nightly.yml has ${id}`);
+  for (const id of ['cli-portability', 'installed', 'pptx-windows', 'editor-macos', 'editor-windows', 'editor-linux', 'node-range', 'packed-linux', 'registry', 'npm12-consumer', 'audit', 'platform-residual', 'libreoffice', 'output-comparison', 'flake', 'report']) assert.ok(jobsOf(nightly).some((entry) => entry.id === id), `nightly.yml has ${id}`);
   assert.match(nightly, /name: Installed candidates \(\$\{\{ matrix\.os \}\}\)/u, 'the old check name is kept');
   assert.match(job(nightly, 'pptx-windows').text, /native-tab-control-v2\.ps1 -PureRegression/u);
   assert.match(job(nightly, 'editor-macos').text, /runs-on: macos-15/u);
@@ -268,7 +268,7 @@ test('nightly.yml reports only a scheduled run or one that asked for it, ignores
   const report = job(nightly, 'report');
   assert.match(report.text, /if: \$\{\{ always\(\) && \(github\.event_name == 'schedule' \|\| inputs\.report == true\) \}\}/u);
   assert.match(report.text, /--label nightly-red/u);
-  assert.match(report.text, /--ignore platform-residual,libreoffice,flake$/mu, 'the advisory jobs, LibreOffice until its baseline is promoted (docs/libreoffice.md)');
+  assert.match(report.text, /--ignore platform-residual,libreoffice,output-comparison,flake$/mu, 'the advisory jobs, LibreOffice until its baseline is promoted (docs/libreoffice.md)');
   const legs = jobsOf(nightly).map((entry) => entry.id).filter((id) => !['plan', 'report'].includes(id));
   assert.deepEqual(needsOf(report).sort(), legs.sort(), 'the report waits for every leg');
   assert.match(nightly, /report:\n {8}description: [^\n]*\n {8}type: boolean\n {8}default: false/u, 'a call reports nothing by default (a release gate stops the release, it opens no issue)');
@@ -277,6 +277,12 @@ test('nightly.yml reports only a scheduled run or one that asked for it, ignores
   assert.match(job(nightly, 'libreoffice').text, /^ {4}if: \$\{\{ github\.event_name == 'schedule' \|\| inputs\.libreoffice == true \}\}$/mu);
   assert.match(job(nightly, 'libreoffice').text, /^ {4}continue-on-error: true$/mu);
   assert.equal([...nightly.matchAll(/libreoffice:\n {8}description: [^\n]*\n {8}type: boolean\n {8}default: true/gu)].length, 2, 'a dispatch and a call both run it by default');
+  // The full-resolution output comparison is report-only too (docs/output-comparison.md); a call, the release gate included, has to ask for it.
+  const comparison = job(nightly, 'output-comparison').text;
+  assert.match(comparison, /^ {4}if: \$\{\{ github\.event_name == 'schedule' \|\| inputs\.output-comparison == true \}\}$/mu);
+  assert.match(comparison, /^ {4}continue-on-error: true$/mu);
+  for (const flag of ['--prove', '--repeat']) assert.ok(comparison.includes(`pnpm compare:output ${flag}`), `it runs ${flag}`);
+  assert.deepEqual([...nightly.matchAll(/output-comparison:\n {8}description: [^\n]*\n {8}type: boolean\n {8}default: (true|false)/gu)].map((match) => match[1]), ['true', 'false'], 'a dispatch runs it, a call does not');
 });
 
 test('slow-checks.yml: weekly, on demand, or by the label slow-checks; its jobs run for no other label', () => {

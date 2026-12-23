@@ -1,5 +1,0 @@
----
-type: fixed
-packages: [opf]
----
-Card rows (output-changing for rows of cards with a placement key only): a row of cards whose text grows one body step together (LH-48) kept that growth only without placement keys. A card's `composition.anchor` (middle, bottom) or `composition.distribute` measured the moved blocks where they sat, so the body read as full and the whole row stayed at the role size (28 px instead of 37 px on a 1280 x 720 slide), and `composition.tracks: "shared"` reported a false `small-cell` for every one-line track, which also counts as overflow and stopped the growth. A card's own `anchor.y` set its blocks side by side in the short box it was placed in, and measured them without the card's insets. Now a spread or tracked column and a card placed at the height it needs are measured where they sit without the key, a block on a shared track is sized by its content (no `small-cell`), the tracks are measured inside the card's insets, and a placed card keeps its blocks stacked: the keys move boxes and never change the row's type size.

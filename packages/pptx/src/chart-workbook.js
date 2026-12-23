@@ -132,7 +132,7 @@ export function writeChartCategoryHeading(entries,chartPart,heading,level){
 // RR-54: the number formats of a generated chart's value cells, so Edit Data in PowerPoint shows them as the chart does.
 // `ranges` are the chart's numeric series ranges with their Excel codes ([{formula: "Sheet1!$B$2:$B$5", code}]). Each
 // distinct code becomes a custom numFmt (ids from 164) and a cellXfs entry; every cell of its range (blank gap cells too)
-// takes that style. PptxGenJS writes no cellXfs, so the default style 0 is written with them. A chart without formats is
+// takes that style. The package writer writes no cellXfs, so the default style 0 is written with them. A chart without formats is
 // never passed here, and its workbook keeps its bytes.
 export function writeChartWorkbookFormats(entries,chartPart,ranges){
  if(!ranges.length)return;
@@ -165,7 +165,7 @@ export function writeChartWorkbookFormats(entries,chartPart,ranges){
 }
 
 // PptxGenJS 4.0.1 wrote broken range metadata into chart workbooks (upstream gitbrent/PptxGenJS#1531). pptxgenjs-plus
-// 4.3.4 (vendored) fixed the category and scatter tables; its bubble table still takes its last row from the column
+// 4.3.4 fixed the category and scatter tables; its bubble table still takes its last row from the column
 // count (lofcz/pptxgenjs-plus#15). The 4.0.1 shapes: the
 // category-chart branch (bar, line, area, pie, doughnut, radar, and the classic fallback of chartex charts) ends the
 // table ref with a stray apostrophe (ref="A1:C7'"), the bubble branch takes the table's last row from its column
@@ -197,7 +197,7 @@ export function repairChartWorkbookRanges(workbook){
    const ref=relationship(workbook,sheetPart,rel.Id);
    if(!ref?.type?.endsWith('/table')||!workbook[ref.path])continue;
    const table=decoder.decode(workbook[ref.path]);
-   // Only a table anchored at the sheet's first data cell (every PptxGenJS chart table) is resized.
+   // Only a table anchored at the sheet's first data cell (every chart table) is resized.
    const start=/<table\b[^>]*\bref="\$?([A-Z]+)\$?(\d+)/.exec(table);
    if(!start||`${start[1]}${start[2]}`!==range.start)continue;
    const fixed=table.replace(/(<(?:table|autoFilter)\b[^>]*\bref=")[^"]*(")/g,(_match,prefix,suffix)=>`${prefix}${range.ref}${suffix}`);
