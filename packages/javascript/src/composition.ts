@@ -6011,10 +6011,13 @@ const HEADING_MESSAGES = new WeakSet<SlideComposition>();
 const HEADINGS_OFF_SCALE = new WeakSet<SlideComposition>();
 /** SH-08: the share of the slide the front overlay shapes' bounds must cover to be the slide's body (overlaysDrawBody). */
 export const OVERLAY_BODY_SHARE = 0.2;
+/** #1612: a drawing under that share is the body too where it stands across a cover's headings: at least this wide, in the band around the slide's middle. */
+const OVERLAY_ACROSS = { width: 0.5, top: 0.45, bottom: 0.55 } as const;
 /**
  * SH-08: whether a slide's overlay shapes draw its body: the bounds of its front-layer shapes placed by fractions (connectors and shapes
- * anchored `at` a block left out) cover at least OVERLAY_BODY_SHARE of the slide. Such a slide (a SmartArt drawing imported as overlay
- * shapes) composes its headings as a content slide's, on top.
+ * anchored `at` a block left out) cover at least OVERLAY_BODY_SHARE of the slide, or run across its middle (OVERLAY_ACROSS: a low row of
+ * chevrons), where a cover's centered headings would be drawn under them. Such a slide (a SmartArt drawing imported as overlay shapes)
+ * composes its headings as a content slide's, on top.
  */
 export function overlaysDrawBody(shapes: unknown): boolean {
   if (!Array.isArray(shapes)) return false;
@@ -6023,7 +6026,8 @@ export function overlaysDrawBody(shapes: unknown): boolean {
   if (!boxes.length) return false;
   const left = Math.min(...boxes.map(box => box.x as number)), top = Math.min(...boxes.map(box => box.y as number));
   const right = Math.max(...boxes.map(box => (box.x as number) + (box.width as number))), bottom = Math.max(...boxes.map(box => (box.y as number) + (box.height as number)));
-  return Math.max(0, right - left) * Math.max(0, bottom - top) >= OVERLAY_BODY_SHARE - 1e-9;
+  const width = Math.max(0, right - left);
+  return width * Math.max(0, bottom - top) >= OVERLAY_BODY_SHARE - 1e-9 || (width >= OVERLAY_ACROSS.width - 1e-9 && top < OVERLAY_ACROSS.bottom && bottom > OVERLAY_ACROSS.top);
 }
 /**
  * OPF 0.38: whether a slide has body content, read from the document alone: a payload field, a block that is not a picture placed on a slide edge,
