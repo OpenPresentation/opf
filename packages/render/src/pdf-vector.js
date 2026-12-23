@@ -992,11 +992,22 @@ class Converter {
     const rootAttrs = page.svg.attrs;
     const standalone = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${page.width}" height="${page.height}" viewBox="${escapeAttribute(rootAttrs.viewBox ?? `0 0 ${page.width} ${page.height}`)}">${defs.join("")}${open}${serialize(node, onlyLocalReferences)}${"</g>".repeat(chain.length)}</svg>`;
     const scale = this.options.rasterFallbackScale;
-    const { png } = await this.options.rasterize(standalone, scale);
-    const { data, info } = await requireCodec(this.options).rgba(png, { orient: false });
-    let minX = info.width, minY = info.height, maxX = -1, maxY = -1;
-    for (let y = 0; y < info.height; y++) for (let x = 0; x < info.width; x++) {
-      if (data[(y * info.width + x) * 4 + 3]) { if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; }
+    // The Node rasterizer gives the pixels; the browser's canvas gives a PNG.
+    const drawn = await this.options.rasterize(standalone, scale);
+    const { data, info } = drawn.pixels ? { data: drawn.pixels, info: { width: drawn.width, height: drawn.height } } : await requireCodec(this.options).rgba(drawn.png, { orient: false });
+    // The box of the pixels that hold anything: the element is a small part of the page, so each row is read only up to the box known so far.
+    let minX = info.width, minY = -1, maxX = -1, maxY = -1;
+    for (let y = 0; y < info.height; y++) {
+      const row = y * info.width * 4 + 3;
+      let from = 0;
+      while (from < info.width && !data[row + from * 4]) from++;
+      if (from === info.width) continue;
+      if (minY < 0) minY = y;
+      maxY = y;
+      if (from < minX) minX = from;
+      let to = info.width - 1;
+      while (to > maxX && !data[row + to * 4]) to--;
+      if (to > maxX) maxX = to;
     }
     if (maxX < 0) return;
     const w = maxX - minX + 1, h = maxY - minY + 1;

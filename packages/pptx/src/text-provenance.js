@@ -1,4 +1,4 @@
-import {XMLParser} from 'fast-xml-parser';
+import {XMLParser} from './xml.js';
 import {attachTextTags,decodeTextTag,groupUnchanged} from './code-provenance.js';
 import {NATIVE_LANGUAGE_TAG} from './native-language-provenance.js';
 import {joinRichLines} from './rich-heading.js';

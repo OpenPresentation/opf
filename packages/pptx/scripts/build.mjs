@@ -91,6 +91,7 @@ await copyFile(new URL('src/background.js', root), new URL('background.js', dist
 await copyFile(new URL('src/background-import.js', root), new URL('background-import.js', dist));
 await copyFile(new URL('src/image-import.js', root), new URL('image-import.js', dist));
 await copyFile(new URL('src/import-signals.js', root), new URL('import-signals.js', dist));
+await copyFile(new URL('src/source-arrangement.js', root), new URL('source-arrangement.js', dist));
 
 await copyFile(new URL('src/table-import.js', root), new URL('table-import.js', dist));
 for (const name of ['native-text-style.js', 'native-autofit.js', 'body-text-import.js', 'font-weights.js']) await copyFile(new URL(`src/${name}`, root), new URL(name, dist));
@@ -124,3 +125,6 @@ for (const name of ['odp-read.js', 'odp-import.js']) await copyFile(new URL(`src
 
 // The package writer and the writers of its charts, workbooks, tables, shapes and pictures, on their own line for the same reason.
 for (const name of ['chart-writer.js', 'chart-workbook-writer.js', 'xml-text.js', 'text-writer.js', 'table-writer.js', 'shape-writer.js', 'picture-writer.js', 'package-parts.js', 'package-writer.js']) await copyFile(new URL(`src/${name}`, root), new URL(name, dist));
+
+// The XML parser that every reader of a file shares.
+await copyFile(new URL('src/xml.js', root), new URL('xml.js', dist));

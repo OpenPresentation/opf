@@ -5,7 +5,7 @@ import type { SchemaEngine } from "./schema-engine.js";
 import { schemas, type SchemaName } from "./schemas.js";
 
 /**
- * The precompiled build of the schema engine (CE-01): the `workerd`, `worker`, `edge-light` and `browser` conditions of
+ * The precompiled build of the schema engine (CE-01): the `node`, `workerd`, `worker` and `edge-light` conditions of
  * `#schema-engine`. The validators are Ajv's standalone output, generated at build time by scripts/validators-codegen.mjs from the
  * same schemas, options and formats as `schema-engine-ajv.ts`; nothing here compiles code, so it runs where `new Function` is
  * refused. An error's `parentSchema` is the object in `schemas`, as in the Ajv build.

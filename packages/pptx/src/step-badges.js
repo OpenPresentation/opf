@@ -14,7 +14,7 @@
 // sequence's path and the shape's role, and import consumes the tagged shapes: they are the layout's drawing of the sequence, which a
 // reflowed document gets back from its layout, not content. A badge that draws a list entry's number in place of its marker (core
 // `badge.list`) records that number, and import gives it back to the entry (restoreStepNumbers), so the list keeps its numbering.
-import {XMLParser} from 'fast-xml-parser';
+import {XMLParser} from './xml.js';
 import {readableSchemeColor} from '@openpresentation/opf/composition';
 import {attachTextTags, decodeTextTag} from './code-provenance.js';
 import {autoNumScheme} from './numbered-list.js';

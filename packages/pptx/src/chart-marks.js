@@ -20,7 +20,7 @@
 // The shapes do not follow the chart if it is moved by hand in PowerPoint: they are drawn for the plot core pinned. Each carries an
 // OPF_CHART_MARK_V1 tag naming its chart and role, and import consumes the tagged shapes (they are the chart's defaults, not content);
 // the chart itself imports without an option for them (chart-direct-labels.js `directLabelDefaults`, chart-options.js).
-import {XMLParser} from 'fast-xml-parser';
+import {XMLParser} from './xml.js';
 import {attachTextTags, decodeTextTag} from './code-provenance.js';
 
 export const CHART_MARK_TAG = 'OPF_CHART_MARK_V1';

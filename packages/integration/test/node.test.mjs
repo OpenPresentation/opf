@@ -308,7 +308,7 @@ describe("the renderer's 0.18 API, through stub peers", () => {
     assert.equal(callsOf(out.paths, "loadFonts")[0].args[0].embedScriptFonts, false, "no embedded-face bookkeeping for outlines");
 
     assert.equal(callsOf(out.png, "toSvg").length, 2);
-    assert.deepEqual(callsOf(out.png, "toPng").map((item) => item.args[0].scale), [2, 2]);
+    assert.deepEqual(callsOf(out.png, "toPng").map((item) => [item.args[0].scale, item.args[1]]), [[2, 2]], "the SVG slides go to toPng together");
     assert.equal(callsOf(out.pdf, "toPdf")[0].args[0], 2, "the SVG slides go to toPdf, a page each");
     assert.equal("raster" in callsOf(out.pdf, "toPdf")[0].args[1], false, "vector is the renderer's default");
     assert.equal(callsOf(out.raster, "toPdf")[0].args[1].raster, true);

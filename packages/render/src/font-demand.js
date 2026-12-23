@@ -86,7 +86,7 @@ export async function createNodeDemand(
   const callerFaceKeys = new Set(registry.describeFaces().map(key));
   const ownedMeasurement = registry.textMeasurement;
   // The registry's own metrics, before the preparation guard below wraps them: the analysis measures held faces with them (RR-105).
-  const ownedMetrics = { measure: ownedMeasurement.measure, outlineBounds: ownedMeasurement.outlineBounds };
+  const ownedMetrics = { measure: ownedMeasurement.measure, outlineBounds: ownedMeasurement.outlineBounds, resolveStyle: registry.previewStyle };
   let ownedMeasure = ownedMeasurement.measure, prepareCoverage;
   const coverage = (text,size,style) => {
     // A caller replacement/accessor keeps its original full measurement and this binding.

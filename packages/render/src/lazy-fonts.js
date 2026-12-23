@@ -144,7 +144,7 @@ function recordingMeasurement(settle, into, coverage) {
  * as the narrow pass does and has no outline, so a branch that a held face's real width takes is taken and the faces it asks
  * for are recorded.
  */
-function metricMeasurement(settle, into, coverage, metrics, held) {
+function metricMeasurement(settle, into, coverage, metrics, held, encoded) {
   const record = recordingMeasurement(settle, into, coverage), recording = record.textMeasurement, estimate = recording.measure;
   const soft = new Set(["missing-glyph", "font-unavailable", "font-style-unavailable"]);
   const physical = (text, style) => {
@@ -167,6 +167,18 @@ function metricMeasurement(settle, into, coverage, metrics, held) {
       try { return metrics.outlineBounds(text, size, settled); }
       catch (error) { if (soft.has(error?.code)) return null; throw error; }
     },
+    // The style as the registry resolves it for the drawing (its face's linking name included), where that is the same
+    // held face: the slide's composition here is then the one the drawing asks for, which core keeps (composition-cache.ts). A family
+    // with a symbol encoding keeps the analysis's own answer: which symbol faces it asks for depends on it. `encoded` hears of it.
+    ...(typeof metrics.resolveStyle === "function" ? { resolveStyle(style) {
+      const settled = physical("resolve", style);
+      if (settled) try {
+        const drawn = metrics.resolveStyle(style);
+        if (drawn.symbolEncoding) encoded?.();
+        else if (faceKey(drawn.fontFamily, drawn.fontWeight, drawn.italic) === faceKey(settled.fontFamily, settled.fontWeight ?? 400, settled.italic === true)) return drawn;
+      } catch { /* the analysis's own answer, below */ }
+      return settle(style);
+    } } : {}),
   };
   return record;
 }
@@ -233,8 +245,6 @@ function slideMemory(contexts = 8) {
       },
     };
   };
-  // Whether slides were kept in this context before.
-  memory.knows = context => (byContext.get(context)?.size ?? 0) > 0;
   return memory;
 }
 
@@ -294,15 +304,16 @@ export function createFontAnalysis() {
     const optionsToken = keys && optionsKey(resolveOptions, presentation);
     const contextOf = tag => `faces${tag}${optionsToken}${registry ? registryKey(registry) : ""}${keys.context}`;
     // One recording pass over the deck: every slide composed, then drawn, with the measurement `recorder(into)` makes. `tag`
-    // separates the per-slide memory of passes that measure differently.
-    const recordPass = (recorder, tag, counter = "slides") => {
+    // separates the per-slide memory of passes that measure differently. `stop` (asked with the faces of each slide as it is made)
+    // ends the pass, which then answers undefined and keeps nothing.
+    const recordPass = (recorder, tag, counter = "slides", binding = inputBinding, stop = () => false) => {
       if (!keys) {
         // Not a deck object: one whole-deck pass, kept nowhere.
         const seen = new Map();
         const measurement = recorder(seen).textMeasurement;
-        if (inputBinding) {
+        if (binding) {
           const opened = deckInternals.openDeck(presentation, resolveOptions);
-          for (let index = 0; index < opened.presentation.slides.length; index++) opened.bind(index, measurement, inputBinding);
+          for (let index = 0; index < opened.presentation.slides.length; index++) opened.bind(index, measurement, binding);
           for (let index = 0; index < opened.presentation.slides.length; index++) if (resolveOptions.skipHidden !== true || !opened.presentation.slides[index].hidden) opened.render(index);
         } else toSvg(presentation, { ...resolveOptions, fonts: { textMeasurement: measurement } });
         stats.decks++;
@@ -317,13 +328,17 @@ export function createFontAnalysis() {
         const opened = deck.open();
         const made = new Map(missing.map(index => [index, { composed: new Map(), drawn: new Map() }]));
         const recorders = new Map(missing.map(index => [index, recorder(made.get(index).composed)]));
-        for (const index of missing) opened.bind(index, recorders.get(index).textMeasurement, inputBinding);
+        for (const [done, index] of missing.entries()) {
+          opened.bind(index, recorders.get(index).textMeasurement, binding);
+          if (stop(made.get(index).composed)) { opened.release(); stats[counter] += done + 1; return undefined; }
+        }
         // A slide is drawn with the measurement it was composed with; what it measures from here on is its drawing. `skipHidden`
         // leaves hidden slides undrawn (they are still composed), as in `toSvg`.
         for (const index of missing) {
           if (resolveOptions.skipHidden === true && opened.presentation.slides[index]?.hidden === true) continue;
           recorders.get(index).into = made.get(index).drawn;
           opened.render(index);
+          if (stop(made.get(index).drawn)) { opened.release(); stats[counter] += missing.length; return undefined; }
         }
         opened.release();
         for (const [index, entry] of made) { slides.set(keys.slides[index], entry); entries[index] = entry; }
@@ -349,19 +364,32 @@ export function createFontAnalysis() {
     // A face outside the pool cannot be prepared (drawing reports it); every other face must be held.
     const settled = seen => ![...seen.keys()].some(key => pool.has(key) && !held.has(key));
     const metricTag = metrics && `metrics${[...held].sort().join("")}`;
-    const realPass = (coverage = registry.coverage) => recordPass(into => metricMeasurement(settle, into, coverage, metrics, held), metricTag, "metricSlides");
-    // An edit of a deck whose faces are held already: slides of this deck were measured with these faces before. The real pass
-    // measures what drawing the deck measures, so when it needs only held faces the answer is complete and the narrow pass, a
-    // second composition of the edited slide on every keystroke, has nothing to add. A deck seen for the first time starts with
-    // the narrow pass, because its faces are usually not held yet and real metrics of a partly held deck are thrown away.
-    if (metrics && keys && memory.knows(contextOf(metricTag))) {
+    // The exporter keeps the registry's own answer for a family it draws itself (its face's linking name included), so its slide's
+    // composition is this one too.
+    let symbols = false;
+    const realBinding = inputBinding && typeof metrics?.resolveStyle === "function" ? { ...inputBinding, resolveInputStyle(style) {
+      const chosen = inputBinding.resolveInputStyle(style);
+      try {
+        const face = view(style), key = faceKey(face.fontFamily, face.fontWeight, face.italic === true);
+        if (!held.has(key) || key !== faceKey(chosen.fontFamily, chosen.fontWeight ?? 400, chosen.italic === true)) return chosen;
+        const drawn = metrics.resolveStyle(style);
+        if (drawn.symbolEncoding) symbols = true;
+        return !drawn.symbolEncoding && faceKey(drawn.fontFamily, drawn.fontWeight, drawn.italic) === key ? drawn : chosen;
+      } catch { return chosen; }
+    } } : inputBinding;
+    const realPass = (coverage = registry.coverage, stop) => recordPass(into => metricMeasurement(settle, into, coverage, metrics, held, () => { symbols = true; }), metricTag, "metricSlides", realBinding, stop);
+    // A registry that holds faces: an edit, the next deck of a shared handle, or the round after its faces were loaded. The real pass
+    // measures what drawing the deck measures, so when it needs only held faces the answer is complete and the narrow pass, a second
+    // composition of every slide, has nothing to add. It ends at the first slide that needs another face, usually the first slide of a
+    // deck whose fonts are not loaded yet, or that names a symbol family, whose faces the narrow pass finds. A registry that holds none starts with the narrow pass, which finds the same.
+    if (metrics && keys && held.size) {
       // A slide that does not compose fails as it does in a new analysis: the passes below run in their order and throw the first
       // one's error, whose diagnostics are the ones of the estimated widths.
       // An error of the coverage probe (a host's own measurement) is thrown at once: both passes probe, so the narrow pass would only
       // call the host again to fail the same way.
       let real, probeError;
       const probe = registry.coverage && ((...args) => { try { return registry.coverage(...args); } catch (error) { probeError = error; throw error; } });
-      try { real = realPass(probe); } catch (error) { if (probeError !== undefined && error === probeError) throw error; }
+      try { real = realPass(probe, seen => symbols || !settled(seen)); } catch (error) { if (probeError !== undefined && error === probeError) throw error; }
       if (real && settled(real)) return sorted(real);
     }
     const seen = recordPass(into => recordingMeasurement(settle, into, registry?.coverage), "narrow");
@@ -480,7 +508,7 @@ export function lazyFacesNeeded(presentation, renderOptions, { lazy, held, loade
   // `analysis` (from `createFontAnalysis`) keeps each slide's faces between calls, so a fonts handle redoes only changed slides.
   const drawn = new Set((analysis ?? createFontAnalysis()).faces(presentation, renderOptions, { faces: pool, policy, aliases, fallbackFamily, mapFamily, preserveChosenFamilies,
     // RR-105: with the registry's measurement, the faces real widths ask for too (see `faces`).
-    ...(metrics ? { metrics: { measure: metrics.measure, outlineBounds: metrics.outlineBounds, held: heldFaces } } : {}) }).map(faceKeyOf));
+    ...(metrics ? { metrics: { measure: metrics.measure, outlineBounds: metrics.outlineBounds, resolveStyle: metrics.resolveStyle, held: heldFaces } } : {}) }).map(faceKeyOf));
   // Requests already use the exporter's chosen/safe family. Keep them separate
   // from SVG analysis and its cache identity; only actual measurement adds a face.
   for (const request of fontMeasurementRequests(measurementRequests)) if (request.text !== '')

@@ -1,4 +1,5 @@
-import {XMLParser,XMLValidator} from 'fast-xml-parser';
+import {XMLValidator} from 'fast-xml-parser';
+import {XMLParser} from './xml.js';
 import {numberRanges,textWidthMeasurer,paragraphDirection,itemizeScripts} from '@openpresentation/opf/composition';
 import {nativeLatinRanges} from './native-latin-slots.js';
 import {attachTextTags,decodeTextTag,groupUnchanged,nativeTextHash} from './code-provenance.js';

@@ -191,6 +191,19 @@ The first importer is mechanical and schema-compatible:
 
 There is no AI classification pass in the OSS runtime. Hosts can run optional cleanup or semantic remapping after `fromPptx` returns. A host that wants to rebuild structure (code, metrics, quotes, timelines, regions) in a deck that did not come from OPF can ask for the raw shape facts such a step needs; see [Import signals](#import-signals).
 
+## Keep or restyle the arrangement
+
+A slide made in PowerPoint keeps its arrangement on import: `fromPptx` turns the positions of its title and blocks into a layout record embedded in `catalogs.custom.layouts` (`arrangement-1`, ...) and pins each block to its region, so every block stays an ordinary editable block and composes where it was. Slides with the same arrangement share one record. Positions are read after group transforms and quarter-turns, a placeholder without a position of its own takes its layout's or master's, and a text keeps its vertical anchor and the number of columns of its text box.
+
+A layout is a grid, so a slide whose objects overlap, or whose objects no straight cuts separate, cannot keep its arrangement: its content goes on a standard layout, with nothing dropped, and `onDiagnostic` receives `arrangement-not-kept` with the reason. Boxes that only just meet are cut at the line between them, and a text frame gives up to about a third of its size to an object it runs under.
+
+```js
+await fromPptx(bytes); // arrangement: 'keep', the default
+await fromPptx(bytes, { arrangement: 'restyle' }); // every slide's content on a standard layout
+```
+
+Slides this package exported import from their provenance tags and are the same either way. Text formatting inherited from the slide layout and master, and the logos and pictures drawn there, are not part of the arrangement.
+
 ## Import signals
 
 A deck exported by this package carries OPF provenance tags, so its structure returns exactly. A deck from anywhere else does not: a code panel is a text box with a monospace font, a metric is a large number over a small label, a quote is italic text over an attribution, and `fromPptx` imports each as plain text, because telling them apart takes judgment. That judgment is not made here. `fromPptx` only reports what is in the package, so a host can run its own classifier (a model, a rules engine, a person) over it. The runtime policy is unchanged: no network, no models, no clock, no randomness, nothing fabricated.

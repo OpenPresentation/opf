@@ -15,7 +15,7 @@
 // that no part of that chain states is omitted rather than defaulted, except
 // paragraph alignment (PowerPoint's own default, left).
 
-import {XMLParser} from 'fast-xml-parser';
+import {XMLParser} from './xml.js';
 import {drawingObject, readSlideTheme} from './background-import.js';
 import {readBackgroundColor} from './background.js';
 import {mergeNativeRunProperties} from './native-text-style.js';
@@ -571,6 +571,56 @@ function indexByTag(nodes, tag) {
   };
   visit(nodes);
   return map;
+}
+
+const inset = (value, fallback) => (number(value) ?? fallback) / EMU_PER_PX;
+
+/**
+ * Where PowerPoint draws each native shape of a slide, in reference px, keyed as the importer's recorded sources (`sp:N`, `pic:N`,
+ * `frame:N`, `alt:N`): group transforms applied, and a placeholder with no box of its own in its layout's or its master's. A text
+ * shape also has its vertical anchor and its insets, inherited the same way. A shape without a readable box is left out.
+ */
+export function slideShapeBoxes(slidePath, archive) {
+  const boxes = new Map(), context = buildContext(slidePath, archive);
+  const slideNode = archive.part(slidePath, parser).find(node => Object.hasOwn(node, 'p:sld'));
+  const treeKids = kidsOf(findKid(kidsOf(findKid(kidsOf(slideNode), 'p:cSld')), 'p:spTree'));
+  const spIndex = indexByTag(treeKids, 'p:sp'), picIndex = indexByTag(treeKids, 'p:pic');
+  let frames = 0, alternates = 0;
+  const add = (key, node, tag, transform) => {
+    const props = propsOf(node) ?? {}, {ph} = nvOf(node);
+    const layoutPh = ph && findPlaceholder(context.layoutPlaceholders, ph)?.sp;
+    const masterPh = ph && findPlaceholder(context.masterPlaceholders, findPlaceholder(context.layoutPlaceholders, ph)?.ph ?? ph)?.sp;
+    const own = readXfrm(tag === 'p:graphicFrame' ? props['p:xfrm'] : props['p:spPr']?.['a:xfrm']);
+    const xfrm = own ?? readXfrm(layoutPh?.['p:spPr']?.['a:xfrm']) ?? readXfrm(masterPh?.['p:spPr']?.['a:xfrm']);
+    if (!xfrm) return;
+    const box = {...boxOf(xfrm, own ? transform : IDENTITY, 'own').px, rotation: xfrm.rot / 60000, approximate: own !== null && transform.approximate};
+    if (tag === 'p:sp') {
+      const bodies = [props, layoutPh, masterPh].map(shape => shape?.['p:txBody']?.['a:bodyPr']);
+      const value = key => bodies.map(body => body?.[key]).find(item => item !== undefined);
+      box.anchor = {ctr: 'middle', b: 'bottom'}[value('anchor')] ?? 'top';
+      box.columns = number(value('numCol')) ?? 1;
+      box.insets = {left: inset(value('lIns'), 91440), top: inset(value('tIns'), 45720), right: inset(value('rIns'), 91440), bottom: inset(value('bIns'), 45720)};
+    }
+    boxes.set(key, box);
+  };
+  const walk = (nodes, transform, topLevel) => {
+    for (const node of nodes) {
+      const tag = tagOf(node);
+      if (tag === 'p:sp') add(`sp:${spIndex.get(node)}`, node, tag, transform);
+      else if (tag === 'p:pic') add(`pic:${picIndex.get(node)}`, node, tag, transform);
+      else if (tag === 'p:graphicFrame' && topLevel) add(`frame:${frames++}`, node, tag, transform);
+      else if (tag === 'mc:AlternateContent' && topLevel) {
+        const key = `alt:${alternates++}`;
+        const inner = [findKid(kidsOf(node), 'mc:Choice'), findKid(kidsOf(node), 'mc:Fallback')].flatMap(branch => kidsOf(branch)).find(child => tagOf(child)?.startsWith('p:'));
+        if (inner) add(key, inner, tagOf(inner), transform);
+      } else if (tag === 'p:grpSp') {
+        const xfrm = readXfrm(propsOf(findKid(kidsOf(node), 'p:grpSpPr'))?.['a:xfrm']);
+        walk(kidsOf(node), xfrm ? childTransform(transform, xfrm) : transform, false);
+      }
+    }
+  };
+  walk(treeKids, IDENTITY, true);
+  return boxes;
 }
 
 function nvOf(node) {

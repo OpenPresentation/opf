@@ -1,4 +1,4 @@
-import {XMLParser} from 'fast-xml-parser';
+import {XMLParser} from './xml.js';
 import {attachTextTags, decodeTextTag} from './code-provenance.js';
 import {blipFillIdentity, canonical} from './image-provenance.js';
 import {mediaKey} from './media-dedupe.js';
