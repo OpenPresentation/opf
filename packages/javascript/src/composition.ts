@@ -10807,13 +10807,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   };
   // The kinds of a group's blocks in order, with its icon and eyebrow: a row of cards shares its lines only when they are one.
   const lineKinds = (node: Pending, width: number): string => [groupChip(node, width) > 0 ? 'icon' : '', node.eyebrow ? 'eyebrow' : '', ...node.children!.map(child => child.children ? 'group' : `${child.field}${child.eyebrow ? '+eyebrow' : ''}`)].join('|');
-  const sharesLines = (node: Pending, settings: Composition): boolean => {
-    if (!node.children || node.children.length < 2 || node.synthetic || node.orient || !onCard(node) || personParts.has(node.path) || tierGroups.has(node.path)) return false;
-    const own = node.composition, mode = modeFor(inheritedSettings(settings, own));
-    return mode !== 'row' && mode !== 'grid' && own?.anchor === undefined && own?.distribute === undefined && !own?.weights?.length;
+  const lineCard = (node: Pending): boolean => !!node.children && node.children.length >= 2 && !node.synthetic && !node.orient && onCard(node) && !personParts.has(node.path) && !tierGroups.has(node.path);
+  // A card that sets its own internal arrangement keeps that arrangement. Like
+  // an explicitly positioned card, it leaves its neighbors free to line up.
+  const arrangesOwnBlocks = (node: Pending): boolean => {
+    const own = node.composition;
+    return lineCard(node) && (own?.mode === 'row' || own?.mode === 'grid' || own?.anchor !== undefined || own?.distribute !== undefined || !!own?.weights?.length);
   };
-  // A block the author places (its own anchor) or sizes (size) keeps its place: its card hugs it (FR-14 review Q7), and it is not one of
-  // the row's lined-up cards; the cards beside it still are.
   const authorPlaced = (node: Pending): boolean => node.anchor !== undefined || sizeOf(node) !== undefined;
   const shareTracks = (nodes: Pending[], boxes: LayoutBox[], settings: Composition, trackPath: string, automatic = false): void => {
     const rowsOf = new Map<number, number[]>();
@@ -10825,13 +10825,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     });
     if (!automatic && ![...rowsOf.values()].some(members => members.length >= 2) && nodes.some(node => node.children)) ignoredKey('tracks-ignored', `${trackPath}.composition.tracks`, 'composition.tracks: shared has no effect here: no two stacked groups of two or more blocks sit side by side in one row. Set mode row on the container and give each group two or more blocks, or remove tracks.');
     for (const row of rowsOf.values()) {
-      const members = automatic ? row.filter(index => !authorPlaced(nodes[index]!)) : row;
+      const members = automatic ? row.filter(index => !authorPlaced(nodes[index]!) && !arrangesOwnBlocks(nodes[index]!)) : row;
       if (members.length < 2) continue;
       // A group drawn on a card of its own sets its blocks inside the card's insets: each is measured there (on the slide's cards each block
       // is measured inside its own card's insets, trackNeed).
       const widths = members.map(index => groupArea(nodes[index]!, boxes[index]!, settings).area.width);
       if (automatic) {
-        if (!members.every(index => sharesLines(nodes[index]!, settings))) continue;
+        if (!members.every(index => lineCard(nodes[index]!))) continue;
         const kinds = members.map((index, member) => lineKinds(nodes[index]!, widths[member]!));
         if (kinds.some(kind => kind !== kinds[0])) continue;
       }
