@@ -38,9 +38,9 @@ export declare function inspectObject(deck: unknown, index: number, target: Stud
 /** Mount a registered Studio's controls and inspector. Destroying this panel leaves the host editor running. */
 export declare function mountStudioPanel(root: HTMLElement, editor: OpfEditor, kind: StudioKind): StudioHandle;
 export declare function mountObjectStudio(root: HTMLElement, adapter: ObjectStudioAdapter, options: Omit<OpfEditorOptions, "document" | "session" | "actions"> & {
-  /** Menu and visual gallery entries. A zero-based slideIndex selects the slide to show and open. */
-  examples: { label: string; document: unknown; slideIndex?: number }[];
-  /** Adapter path to select in the first example on the initial slide. */
+  /** Each example can name a zero-based slide and an exact adapter path on that slide. */
+  examples: { label: string; document: unknown; slideIndex?: number; initialObject?: string }[];
+  /** Override the first example's initialObject, including when it is reopened. */
   initialObject?: string;
   actions?: StudioAction[];
   readPptx?(bytes:Uint8Array, diagnostic:(issue:{message:string})=>void):Promise<unknown>;

@@ -99,7 +99,9 @@ export function ChartLesson({ fonts, catalogs, onEdit }) {
 
 The panel waits for its host and follows the selected object. Unmount the panel to hide it. Its host owns read-only access, exports and document lifetime.
 
-The standalone component owns its editor. Pass `examples={[{ label, document, slideIndex }]}` to open a complete OPF deck, with an optional zero-based slide index. Pass `initialObject` to select an adapter path. Read-only state and event callbacks follow React updates. Other options initialize the draft once. Changing `kind` or the React `key` discards that draft and starts another. Use the same host and panel for a draft that must survive switching tools.
+The standalone component owns its editor. Pass `examples={[{ label, document, slideIndex, initialObject }]}` to open a complete OPF deck. Each entry can name a zero-based slide and an adapter path such as `slides.1.blocks.2.chart`. The dropdown and gallery restore that selection whenever the example opens. The top-level `initialObject` overrides the first entry. A missing or ambiguous selection stops the switch before the host's `beforeImport` callback runs.
+
+Read-only state and event callbacks follow React updates. Other options initialize the draft once. Changing `kind` or the React `key` discards that draft and starts another. Use the same host and panel for a draft that must survive switching tools.
 
 ## Layouts and parts
 

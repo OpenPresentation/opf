@@ -14,7 +14,7 @@ Use `createStudioDraft` and `readStudioDraft` from `@openpresentation/opf-editor
 
 Attach any Studio's controls to an existing editor with `mountStudioPanel`. Deck Studio offers Chart and Table shortcuts and lists other available panels under More controls. Closing a panel preserves the document, selection and undo history. Hosts can subscribe to the editor's `readOnly` event.
 
-Browse searchable slide previews inside each Studio. The gallery renders visible examples on demand and opens the featured slide as an editable copy.
+Browse searchable slide previews inside each Studio. The gallery renders visible examples on demand and opens the featured slide as an editable copy. Each example can select its own object on that slide.
 
 Chart Studio includes a starter for every chart type, a picker for compatible types, and controls for axes, labels, highlights, colors and bands. Chart and Table Studio share the editor’s data grid, including dataset editing and column mapping.
 

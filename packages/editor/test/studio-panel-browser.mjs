@@ -6,6 +6,9 @@ const bundle = { extraEntry: `
   import { studioKinds, studioExamples } from './src/studio-catalog.js';
   window.catalog = { studioKinds, studioExamples, contentStudios };
   window.panel = mountStudioPanel;
+  window.chartGallery = options => mountObjectStudio(window.makeHost("gallery"), contentStudios.chart, {
+    ...window.base(), ...options
+  });
   window.deckStudio = document => mountObjectStudio(window.makeHost("deck"), contentStudios.deck, {
     ...window.base(), examples: [{label:"Test",document}]
   });
@@ -83,6 +86,44 @@ try {
   assert.equal(await field("b").count(), 0);
   await ev(() => { window.ed.destroy(); });
   assert.equal(await page.locator("#b > *, #c > *").count(), 0);
+  // The same slide can advertise two different charts in the example gallery.
+  // A broken selection must not disconnect the account's current save target.
+  await ev(async document => {
+    const pair = structuredClone(document);
+    pair.slides.unshift({ title: "Opening" });
+    window.imports = 0;
+    window.galleryStudio = window.chartGallery({
+      examples: [
+        { label: "Opening", document, initialObject: "slides.0.blocks.2.chart" },
+        { label: "Revenue", document: pair, slideIndex: 1, initialObject: "slides.1.blocks.0.chart" },
+        { label: "Costs", document: pair, slideIndex: 1, initialObject: "slides.1.blocks.2.chart" },
+        { label: "Removed", document: pair, slideIndex: 1, initialObject: "slides.1.blocks.3.chart" },
+      ],
+      beforeImport() { window.imports++; },
+    });
+    await window.galleryStudio.editor.ready;
+  }, deck);
+  const gallery = page.locator("#gallery");
+  const example = gallery.locator("select[data-studio-field=Example]");
+  const selection = () => ev(() => [window.galleryStudio.selectedObject, window.galleryStudio.editor.slideIndex, window.imports]);
+  assert.deepEqual(await selection(), [path, 0, 0]);
+  await example.selectOption("Revenue");
+  assert.deepEqual(await selection(), ["slides.1.blocks.0.chart", 1, 1]);
+  await gallery.getByRole("button", { name: "Browse examples" }).click();
+  const search = gallery.getByRole("searchbox", { name: "Search examples" });
+  await search.fill("Costs");
+  await search.press("Enter");
+  assert.deepEqual(await selection(), ["slides.1.blocks.2.chart", 1, 2]);
+  await field("gallery").selectOption("left");
+  await example.selectOption("Removed");
+  assert.match(await gallery.locator(".opf-object-bar > output").innerText(), /selection is unavailable/);
+  assert.deepEqual(await selection(), ["slides.1.blocks.2.chart", 1, 2]);
+  const edited = await ev(() => window.galleryStudio.editor.getDocument().slides[1].blocks);
+  assert.equal(edited[2].chart.legend, "left");
+  assert.deepEqual(edited[0], blocks[0]);
+  await example.selectOption("Opening");
+  assert.deepEqual(await selection(), [path, 0, 3]);
+  await ev(() => window.galleryStudio.destroy());
   await ev(async doc => {
     window.full = window.deckStudio(doc);
     await window.full.editor.ready;

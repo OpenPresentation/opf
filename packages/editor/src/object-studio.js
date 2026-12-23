@@ -5,7 +5,7 @@ import { studioSelection, studioSelectionParams } from "./studio-navigation.js";
 export { studioSelection, studioSelectionParams };
 import { CHART_LEGEND_POSITIONS, readChartOptions, setChartOptions } from "./chart-options.js";
 import { chartTypeControl, createStudioTools } from "./studio-chart-tools.js";
-import { createExampleGallery, indexStudioExamples } from "./studio-examples.js";
+import { checkExampleSelection, createExampleGallery, indexStudioExamples } from "./studio-examples.js";
 import { METRIC_TRENDS, readMetricTrend, setMetricTrend } from "./content-actions.js";
 import { readTableStyleOfTable, setTableStyle, TABLE_STYLE_PRESETS } from "./table-options.js";
 import { createOpfEditor } from "./workspace.js";
@@ -399,6 +399,8 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
       return { label: "Gallery · " + id, document };
     })];
   }
+  const entries = host ? [] : indexStudioExamples(examples, options.slideIndex, initialObject);
+  if (!host) checkExampleSelection(adapter, entries[0]);
   const bar = add(root, "div");
   bar.className = "opf-object-bar";
   const controls = add(bar, "span");
@@ -424,7 +426,6 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
   const code = add(inspector, "pre");
   code.tabIndex = 0;
   code.setAttribute("role", "region");
-  const entries = host ? [] : indexStudioExamples(examples, options.slideIndex);
   const renderOptions = options.renderOptions ?? (adapter.kind === "variable" || adapter.kind === "template" ? { variables: {} } : {});
   const editor = host ?? createOpfEditor(frame, {
     renderOptions,
@@ -434,7 +435,7 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
   const tools = ["chart", "table"].includes(adapter.kind)
     ? createStudioTools(frame ?? inspector, editor, message => { status.textContent = message; }) : undefined;
   let active = "Object";
-  let selected = initialObject ?? "";
+  let selected = entries[0]?.object ?? "";
   let anchor;
   function valid() {
     return editor.sourceState ? editor.sourceState.status.kind === "valid" : !editor.sourcePane && editor.session.validation.valid;
@@ -449,13 +450,14 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
   let picker;
   function openExample(entry) {
     if (!entry || stopped) return;
+    checkExampleSelection(adapter, entry);
     options.beforeImport?.();
     closePanel();
     selected = "";
     part = undefined;
     if (!editor.setDocument(entry.document, { rebase: false })) throw Error("Cannot open the selected example.");
     editor.setSlide(entry.slide);
-    if (entry === entries[0] && initialObject !== undefined) selectObject(initialObject);
+    if (entry.object !== undefined) selectObject(entry.object);
   }
   const examplesView = host ? null : createExampleGallery(root, entries, editor, {
     ...renderOptions, catalogs: options.catalogs,
@@ -810,7 +812,8 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
       const item = editor.selection;
       if (item && !anchor) return follow(Array.isArray(item) ? { items: item, path: item[0]?.path } : item);
     }
-    if (initialObject === undefined || !selectObject(initialObject)) refresh();
+    const first = entries[0]?.object;
+    if (first === undefined || !selectObject(first)) refresh();
   }).catch((error) => { if (!stopped) status.textContent = error.message; });
   return {
     editor,

@@ -5,9 +5,9 @@ const normalize = text => text.toLowerCase().replaceAll("%", "pct").replace(/[-_
 
 // Example names need not be unique (especially in release archives). Give
 // the menu and gallery the same unambiguous choices without touching a deck.
-export function indexStudioExamples(examples, initialSlide = 0) {
+export function indexStudioExamples(examples, initialSlide = 0, initialObject) {
   const labels = new Set(["Choose…"]);
-  return examples.map(({ label, document, slideIndex }, index) => {
+  return examples.map(({ label, document, slideIndex, initialObject: featured }, index) => {
     let name = label;
     for (let n = 2; labels.has(name); n++) name = label + " (" + n + ")";
     labels.add(name);
@@ -15,8 +15,19 @@ export function indexStudioExamples(examples, initialSlide = 0) {
     const slide = Number.isSafeInteger(requested) && requested >= 0 && document.slides?.[requested] ? requested : 0;
     const title = document.slides?.[slide]?.title;
     const caption = [title, document.name].find(value => typeof value === "string" && value && value !== name) ?? "";
-    return { name, caption, document, slide, search: normalize([name, caption, document.name].join(" ")) };
+    const object = index === 0 ? initialObject ?? featured : featured;
+    return { name, caption, document, slide, requested, object, search: normalize([name, caption, document.name].join(" ")) };
   });
+}
+
+// Resolve at open time, before the host can detach a saved revision.
+// Two gallery cards can point at different objects on the same slide.
+export function checkExampleSelection(adapter, entry) {
+  if (entry.object === undefined) return;
+  const targets = adapter.objects(entry.document, entry.slide);
+  if (entry.requested !== entry.slide || targets.filter(item => item.path === entry.object).length !== 1) {
+    throw Error("This example’s selection is unavailable. Choose another example.");
+  }
 }
 
 export function matchingExamples(entries, query) {
