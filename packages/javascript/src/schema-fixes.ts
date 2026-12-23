@@ -17,6 +17,7 @@ import type { CatalogOptions } from "./catalog-refs.js";
 import { resolvesToValidRecord } from "./record-validity.js";
 import { LOOKS_LIKE_HOST_AND_PATH, renamedKeyAt, renamedKeyMessage, renamedScriptGroupValue, renamedSince, renamedValueMessage } from "./renamed-keys.js";
 import { resolveSlideDirection } from "./script-fonts.js";
+import { guessedKeyRepair } from "./guessed-keys.js";
 
 /** The most "Change to ..." fixes one enum finding carries. */
 const MAX_CHANGES = 5;
@@ -561,7 +562,7 @@ export function removedKeyRepair(finding: Finding, document: unknown, options?: 
   if (validation.keyword === "additionalProperties") {
     const name = segments.at(-1) ?? "";
     if (name === "listColumns" && segments.at(-3) === "regions" && readAt(document, segments) !== undefined) return { help: REMOVED_LIST_COLUMNS, fixes: [patch("remove:listColumns", "Delete listColumns", [{ op: "remove", path: finding.path }], true, listColumnsChangeDrawing(readAt(document, segments.slice(0, -1))))] };
-    if (segments.at(-2) !== "design" || !Object.hasOwn(REMOVED_DESIGN_KEYS, name) || readAt(document, segments) === undefined) return undefined;
+    if (segments.at(-2) !== "design" || !Object.hasOwn(REMOVED_DESIGN_KEYS, name) || readAt(document, segments) === undefined) return guessedKeyRepair(finding, document);
     const marks = REMOVED_DESIGN_KEY_FIXES[name] ?? { safe: true, changesDrawing: () => true };
     return { help: REMOVED_DESIGN_KEYS[name]!, fixes: [patch(`remove:${name}`, `Delete design.${name}`, removedDesignKeyOperations(document, segments), marks.safe, marks.changesDrawing(segments))] };
   }
@@ -576,7 +577,8 @@ export function removedKeyRepair(finding: Finding, document: unknown, options?: 
     if (!isRecord(region) || (region.max !== undefined && region.max !== 1)) return { help, fixes: [] };
     return { help, fixes: [patch("use-max-1", "Write max 1 (a region of one block)", [{ op: "remove", path: finding.path }, { op: "add", path: pointerOf([...parent, "max"]), value: 1 }], true)] };
   }
-  return undefined;
+  // A key that was never OPF but sounds right (a slide's `list`, a metric's `value` beside `metric`): where its content goes.
+  return guessedKeyRepair(finding, document);
 }
 
 /** The fields that make a slide hold root content: with any of them, a slide had no promoted regions to move. */
