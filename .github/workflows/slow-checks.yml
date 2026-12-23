@@ -221,6 +221,9 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
 
+      - name: Restore the pinned gallery value documents
+        run: node scripts/fetch-assets.mjs
+
       - name: Install the published packages and lay out the harness
         run: node scripts/published-matrix/installed-parity.mjs prepare
 

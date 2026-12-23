@@ -34,11 +34,32 @@ for (const language of ['en-US', 'fr-FR']) {
   assert.deepEqual(back.slides[0].blocks[1].table.rows, slide.blocks[1].table.rows);
 }
 
+// The phrases never change the language the import reads for the deck, with or without the export's own records.
+for (const [provenance, language] of [['full', 'en-US'], ['full', undefined], [false, 'en-US']]) {
+  const deck = {name: 'phrases', ...(language ? {language} : {}), slides: [{title: 'עמדות החנות', blocks: [{items: ['שלום עולם', 'ערב טוב', 'Two words here']}]}]};
+  const back = await fromPptx(await toPptx(deck, {...options, provenance}), options);
+  assert.equal(back.language ?? 'en-US', 'en-US', `provenance ${provenance}, language ${language}`);
+  const text = value => [value].flat().map(run => run.text ?? run).join('');
+  assert.deepEqual((back.slides[0].items ?? back.slides[0].blocks[0].items).map(text), deck.slides[0].blocks[0].items);
+}
+
 // Words with a style or a language of their own keep it, and only those.
 {
   const text = ['Say ', {text: 'שלום', language: 'he-IL'}, ' and ', {text: 'one עולם two', bold: true}, ' now'];
   const [back] = await slidesOf({name: 'own', language: 'en-US', slides: [{title: 'Words', blocks: [{text}]}]});
   assert.deepEqual((back.text ?? back.blocks[0].text).map(run => run.language || run.bold ? run : run.text), text);
+}
+
+// A wrapped line with a phrase leaves out the space at its end and stands in the box of the other lines, as an English line does.
+{
+  const text = 'The Haifa team calls the new gate plan תוכנית השערים החדשה and the Dubai team calls it خطة البوابات الجديدة, and both teams report the same drop in waiting time after the first month.';
+  const bytes = await toPptx({name: 'wrap', language: 'en-US', slides: [{title: 'Gates', blocks: [{text}], design: {align: 'end'}}]}, options);
+  const lines = [...xmlOf(bytes).matchAll(/<p:sp>[\s\S]*?<\/p:sp>/g)].map(([shape]) => shape).filter(shape => /name="OPF text /.test(shape));
+  assert.ok(lines.length > 2, 'the text wraps');
+  assert.equal(new Set(lines.map(shape => /<a:off x="(-?\d+)"/.exec(shape)[1])).size, 1, 'one box position');
+  assert.ok(lines.every(shape => !/\s<\/a:t><\/a:r>(?:<a:endParaRPr\b[^>]*\/>)?<\/a:p>/.test(shape)), 'no space at a line end');
+  const [back] = (await fromPptx(bytes, options)).slides;
+  assert.equal(back.text ?? back.blocks[0].text, text);
 }
 
 // An edit in PowerPoint is kept: the changed words come back, joined to the rest of the line.

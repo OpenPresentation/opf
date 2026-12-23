@@ -350,7 +350,7 @@ This slide is valid and draws as without the anchor; `validate` reports `opf/anc
 | `composition.anchor` | a slide or group | the same | the engine's place |
 | `anchor` | a layout record, split or region | the same | the top; a short body that grows sits in the middle |
 | `composition.distribute` | a slide or group | `between` | the blocks keep the gap |
-| `composition.tracks` | a slide or group | `shared`, `none` | a row of cards that hold the same kinds of blocks in the same order shares its lines; any other row stacks each card by itself (`none` turns the shared lines off) |
+| `composition.tracks` | a slide or group | `shared`, `none` | a row of cards that hold the same kinds of blocks in the same order shares its lines, unless one heading is three or more lines longer than another; any other row stacks each card by itself (`none` turns the shared lines off) |
 | `composition.mode` | a slide or group | `auto`, `row`, `column`, `grid` | `auto` |
 | `composition.columns` | a slide or group | a number | the engine's count |
 | `composition.weights` | a slide or group | numbers | equal shares |

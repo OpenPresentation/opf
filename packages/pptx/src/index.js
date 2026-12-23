@@ -16,6 +16,7 @@ import {PACKAGE_WRITER,PackageWriter} from './package-writer.js';
 import {pointSeriesWorkbookReader,readChartCategoryHeading,writeChartCategoryHeading,writeChartWorkbookFormats,repairChartWorkbookRanges} from './chart-workbook.js';
 import {applyChartNumberFormats,chartNumber,groupsThousands,excelCode,formattedColumns,inlineChartData,inlineTableData,isDatasetRef,numericRanges,resolveChartData} from './chart-data.js';
 import {attachDataProvenance,chartDataRecord,chartEvidence,readDataTag,readDatasetsTag,readDatasourcesTag,recordedSeriesCodes,restoreChartData,restoreTableData,seriesCodesFromRecord,tableDataRecord,tableCellEvidence,tableEnvironmentEvidence} from './data-provenance.js';
+import {restoreChartLook} from './chart-look.js';
 import {CHARTEX_FALLBACK,resolveChartType,chartTypeFromNative,applyChartConstruct,comboFromNative,NATIVE_CHART_ELEMENTS} from './chart-types.js';
 import {paragraphDirection, paragraphDirectionAt, paretoPlan, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartHighlightColors as coreChartHighlightColors} from '@openpresentation/opf/composition';
 import {attachChartexFallbacks,attachChartexParts,chartexFallbackName,chartFromChartex,CHARTEX_GRAPHIC_DATA_URI,funnelLabel} from './chartex.js';
@@ -747,6 +748,7 @@ async function readDeck(input, options) {
   // here instead of writing a second slide tag.
   let slideProvenance = slidePaths.map(() => ({structure: "untagged"}));
   let restoredGroups = [], statedVariants = {};
+  const statedLabelKeys = takeStatedLabels(imported);
   try {
     const restored = restoreDocumentProvenance(imported, {entries, presentationRoot, presentationRels,
       // Stored layout ids also resolve in the host's registered catalogs (FA-23).
@@ -811,7 +813,7 @@ async function readDeck(input, options) {
   // OPF 0.35: a list drawn on native arrangement nodes comes back without the node text color the export wrote on its runs.
   restoreArrangementPaint(imported, new Map(furnitureContexts.flatMap(context => [...(context.arrangementPaint ?? [])])));
   // opf#1431: a chart without labels keeps `dataLabels: "none"` only where the next export would draw default labels without it.
-  settleDefaultLabels(imported, options);
+  settleDefaultLabels(imported, options, statedLabelKeys);
   // FR-02: the ids of list items, bullets, timeline events and table rows return while their entries are still recognizable.
   restoreItemIds(imported, slideProvenance, restoredGroups, report);
   // Links can come from overlays, and a generated destination must leave room for every restored id.
@@ -1886,22 +1888,36 @@ function importGraphicFrame(entries, frame, slidePath, relationships, importedTa
   const chartRelId = graphicData?.["c:chart"]?.["r:id"] ?? chartExRelId;
   if (chartRelId) {
     const referenceState={};
+    // opf#1847: what the reading adapted is reported once it is known whether the chart's stated colors return: a line series' own paint is
+    // then no loss.
+    const notes = [];
+    const flushNotes = keep => notes.splice(0).filter(keep).forEach(note => report?.(note));
     // opf#1477, opf#1478: a chart part is untrusted input; one that cannot be read costs that chart (its placeholder and a diagnostic), never the deck.
     let imported;
     try {
       imported = chartExRelId
         ? chartexFromRelationship(entries, relationships, chartExRelId, report)
-        : chartFromRelationship(entries, slidePath, relationships, chartRelId, report, {marked: data.markedCharts?.has(name) === true, referenceContext:data.referenceContext, referenceState});
+        : chartFromRelationship(entries, slidePath, relationships, chartRelId, note => notes.push(note), {marked: data.markedCharts?.has(name) === true, referenceContext:data.referenceContext, referenceState});
     } catch (error) {
+      flushNotes(() => true);
       data.report?.('chart', {code: 'chart-unreadable', reason: error instanceof OPFPptxError ? error.code : 'error', ...(error instanceof OPFPptxError && error.path ? {location: error.path} : {}), detail: errorMessage(error), message: `The chart ${JSON.stringify(name || chartRelId)} could not be read (${errorMessage(error)}${error instanceof OPFPptxError && error.path ? ` at ${error.path}` : ''}); it imports as a text placeholder and the rest of the deck is unchanged.`});
       imported = null;
     }
     const stored = imported && record('chart');
+    if (!stored?.options) flushNotes(() => true);
     const part = relationships.get(chartRelId)?.path;
-    const restored = stored && part && entries[part]
+    const restored = stored && !stored.lookOnly && part && entries[part]
       ? restore('chart', imported, () => restoreChartData(imported, stored, chartDataEvidence(decodeText(entries[part]), referenceState.xml, data.referenceContext, recordedSeriesCodes(stored, {type: imported.type, datasets: data.datasets})), {datasets: data.datasets, datasources: data.datasources, report: diagnostic => data.report?.('chart', diagnostic)}))
       : imported;
-    let chart = restored?.type === 'combo' ? elideComboDefault(restored, data.datasets) : restored;
+    // opf#1847: the stated colors, data labels and legend return while the part shows them as exported (src/chart-look.js).
+    let keptLook = [];
+    const looked = stored?.options && restored && part && entries[part] ? restore('chart', restored, () => {
+      const {chart: next, kept} = restoreChartLook({...restored, data: imported.data}, stored, decodeText(entries[part]), {report: diagnostic => data.report?.('chart', diagnostic), mapping: data.referenceContext?.colors?.mapping});
+      keptLook = kept;
+      return {...next, data: restored.data, ...(kept.includes('dataLabels') ? {[statedLabels]: true} : {})};
+    }) : restored;
+    flushNotes(({option}) => !keptLook.includes(/^series\.\d+\.line\.color$/.test(String(option)) ? 'colors' : String(option).split('.')[0]));
+    let chart = looked?.type === 'combo' ? elideComboDefault(looked, data.datasets) : looked;
     const references=[...(referenceState.references??[]),...(data.referenceOverlays?.get(part)??[])].sort((a,b)=>a.index-b.index).map(({index:_index,...ref})=>ref);
     if(chart&&references.length)chart={...chart,referenceLines:references};
     // FA-09: the frame's descr (or PowerPoint's decorative marker) is the chart's text alternative.
@@ -1940,7 +1956,11 @@ function importPicture(entries, picture, slidePath, relationships, report, alter
   const name = scalarText(picture["p:nvPicPr"]?.["p:cNvPr"]?.name).trim();
   // PptxGenJS (and so exports before this fix) wrote `preencoded.<ext>` for a picture with no alt text; that is no authored description.
   const authoredAlt = scalarText(picture["p:nvPicPr"]?.["p:cNvPr"]?.descr);
-  const alt = /^preencoded\.[a-z0-9]+$/i.test(authoredAlt.trim()) ? "" : authoredAlt;
+  // opf#1479: Keynote writes the object's name as its description too, with the title (if any) in front: the name OPF gave the picture is no
+  // authored description either.
+  const nameAsAlt = authoredAlt.trim() !== '' && authoredAlt.trim() === name && /OPF (?:image \d+|smartart (?:fallback )?slides\.\d+\.\S+)$/.test(name);
+  if (nameAsAlt) report({code: 'generated-alt-dropped', message: `The description of the picture ${JSON.stringify(name)} is only the object name OPF gave it, which another app copied there (Keynote does); it is not imported as alt text. Write the picture's alt text again.`});
+  const alt = nameAsAlt || /^preencoded\.[a-z0-9]+$/i.test(authoredAlt.trim()) ? "" : authoredAlt;
   const title = scalarText(picture["p:nvPicPr"]?.["p:cNvPr"]?.title);
   const source = pictureSource(entries, relationships, [picture, ...alternatives], bounds, report);
   if (!source) {
@@ -2326,16 +2346,31 @@ function showsNativeLabels(plotArea) {
 // (core's smallChart, stackCandidate, chartSliceLabels and chartValueList). These layers prove a
 // difference without a second slide layout. Otherwise compare both full compositions as before:
 // e.g. bar labels can affect row alignment with a neighboring table.
-function settleDefaultLabels(imported, options) {
+// opf#1847: a chart whose stated data labels returned keeps them as written. It is marked where it is read; the document records copy the
+// slides, so the marks are taken off first and kept as keys, per slide, of the chart's type and data.
+const statedLabels = Symbol('statedLabels');
+const statedLabelKey = chart => JSON.stringify([chart.type, chart.data]);
+function takeStatedLabels(imported) {
+  const take = (value, keys) => {
+    if (Array.isArray(value)) value.forEach(item => take(item, keys));
+    else if (isPlainObject(value)) {
+      if (value[statedLabels]) { delete value[statedLabels]; keys.add(statedLabelKey(value)); }
+      Object.values(value).forEach(item => take(item, keys));
+    }
+    return keys;
+  };
+  return imported.slides.map(slide => take(slide, new Set()));
+}
+function settleDefaultLabels(imported, options, stated = []) {
   const at = path => String(path).split('.').reduce((value, key) => value?.[key], imported);
-  const chartsIn = value => {
-    if (Array.isArray(value)) return value.flatMap(chartsIn);
+  const chartsIn = (value, kept) => {
+    if (Array.isArray(value)) return value.flatMap(item => chartsIn(item, kept));
     if (!isPlainObject(value)) return [];
-    if (value.dataLabels === 'none' && DEFAULT_LABEL_TYPES.has(value.type) && value.data !== undefined) return [value];
-    return Object.values(value).flatMap(chartsIn);
+    if (value.dataLabels === 'none' && DEFAULT_LABEL_TYPES.has(value.type) && value.data !== undefined) return kept?.has(statedLabelKey(value)) ? [] : [value];
+    return Object.values(value).flatMap(item => chartsIn(item, kept));
   };
   for (const [index, slide] of imported.slides.entries()) {
-    const charts = chartsIn(slide);
+    const charts = chartsIn(slide, stated[index]);
     if (!charts.length) continue;
     const layers = () => {
       const core = resolveCoreSlideContext(imported, index, options.catalogs !== undefined ? {catalogs: options.catalogs} : {});

@@ -7076,7 +7076,7 @@
         },
         "tracks": {
           "$ref": "#/$defs/BlockTracks",
-          "description": "How the groups of this container that sit side by side in one row line up their blocks. shared: each group's n-th block starts at the same height (the tallest n-th block sets the track); needs groups (blocks that hold blocks). none: each group stacks its blocks by itself. Omitted: groups that each sit on a card of their own and hold the same kinds of blocks in the same order line up as shared does, unless that would need smaller type; any other row stacks. A block with its own anchor or size is left out, and the rest still line up. Not inherited by nested groups. See docs/dynamic-composition.md."
+          "description": "How the groups of this container that sit side by side in one row line up their blocks. shared: each group's n-th block starts at the same height (the tallest n-th block sets the track); needs groups (blocks that hold blocks). none: each group stacks its blocks by itself. Omitted: groups that each sit on a card of their own and hold the same kinds of blocks in the same order line up as shared does, unless that would need smaller type or one heading is three or more lines longer than another; any other row stacks. A block with its own anchor or size is left out, and the rest still line up. Not inherited by nested groups. See docs/dynamic-composition.md."
         }
       }
     },
