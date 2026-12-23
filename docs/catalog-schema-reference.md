@@ -417,8 +417,8 @@ _No named properties._
 | `icon` | no | `ref:DesignIcon` | As design.icon of a deck: the default color, size and chip of the icons of the slides using this layout, field by field below the slide's design.icon and above the deck's and the theme's. |
 | `mirror` | no | `boolean` | Draw the layout mirrored: each row's cells and the column sizes reversed, so a 'beside' layout puts its picture, chart or table at the end. Logical: a right-to-left deck mirrors on top. Binding and reading order do no... |
 | `tag` | no | `ref:TagStyle` | As design.tag of a deck: the look of the slide tag on slides using this layout (fontSize, fontWeight, color, letterSpacing, caps, chip), each field on its own. |
-| `header` | no | `ref:HeaderFooterStyle` | The look of the header text on slides using this layout (fontSize, fontWeight, color, letterSpacing, caps), each field on its own, below the slide's design.header and above the deck's and the theme's. Only the text lo... |
-| `footer` | no | `ref:HeaderFooterStyle` | The look of the footer text on slides using this layout (fontSize, fontWeight, color, letterSpacing, caps), each field on its own, below the slide's design.footer and above the deck's and the theme's. Only the text lo... |
+| `header` | no | `oneOf:const:"none" / ref:HeaderFooterStyle` | The look of the header text on slides using this layout (fontSize, fontWeight, color, letterSpacing, caps), each field on its own, below the slide's design.header and above the deck's and the theme's. Use 'none' to hi... |
+| `footer` | no | `oneOf:const:"none" / ref:HeaderFooterStyle` | The look of the footer text on slides using this layout (fontSize, fontWeight, color, letterSpacing, caps), each field on its own, below the slide's design.footer and above the deck's and the theme's. Use 'none' to hi... |
 | `variant` | no | `oneOf:ref:ColorVariantSlot / ref:ColorVariant / ref:LayoutVariantRole` | The color variant slides on this layout draw on: a background slot ('accent1', 'dark1', ...) or the ColorVariant object, as design.variant, or a value relative to the deck's own variant (LayoutVariantRole: 'surface',... |
 
 #### LayoutVariantRole

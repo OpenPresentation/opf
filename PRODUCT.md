@@ -22,13 +22,28 @@ OpenPresentation publishes open-source code and documentation. The engine runs i
 - **Relationship to downstream applications:** Integrators can use OPF and the toolkit to build hosted services, chatbot or agent workflows, custom editors, internal automation, and self-hosted systems without depending on OpenPresentation-hosted functions.
 - **Relationship to hosted services:** Hosted services are downstream products. They may consume OPF, run the renderer or converters, store files, manage users, or provide workflow UX, but those service layers are outside the OpenPresentation OSS boundary.
 
+## Origin
+
+OPF came out of STORYD, where the goal, from before ChatGPT, was to have AI make presentations. The PowerPoint format was the obstacle. The [founder's account](README.md#why-i-built-this) is in the README; the product consequences are:
+
+| The old way | What OPF does |
+|---|---|
+| A file that people and models can't read | Plain text: JSON, YAML or Markdown, with a schema |
+| Expensive tools that run in containers and are hard to install | MIT packages that run in a browser, on a laptop or on a server |
+| Production scale means running a fleet of converters | The same engine draws one deck or ten thousand, with no fee per deck |
+| Slides look right only after someone designs them | Layouts, colors and type that look right by default, with the deck's fonts loaded in the browser |
+| Office or a desktop app to see a deck | A deck in a repository, viewable on the web |
+| The file holds the slides and loses the reasoning | Audience, purpose, narrative, takeaway and notes are saved with the slides |
+
+PowerPoint stays the output, because it is what people use at work. The format that comes before it is what changed.
+
 ## Vision
 
 **The portable, LLM-native document format for slide decks.** `.pptx` is a zipped XML bundle that humans can't diff, LLMs can't reliably write, and git can't track. OPF is plain JSON — a real document format that models can *author*, not just decorate. Every agent, IDE, chat surface, or shell can read and write OPF, then render or convert it locally with OSS tooling or hand it to downstream applications.
 
 ## Target Users
 
-1. **AI agent developers** building tools that generate or edit presentations programmatically (Claude Code, Cursor, Codex, LangChain, LlamaIndex, custom agents).
+1. **AI agent developers** building tools that generate or edit presentations programmatically (Claude Code, Grok Build, Codex, LangChain, LlamaIndex, custom agents).
 2. **Developers** embedding presentation workflows in SaaS, notebooks, CI/CD, internal systems, or content pipelines.
 3. **Application builders** who want durable, versionable deck artifacts without shipping their own presentation schema.
 

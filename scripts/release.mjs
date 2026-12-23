@@ -218,7 +218,7 @@ export async function planPrepare({ root, input, previous: previousOption, stabi
     writes.push({ file, text: next });
   }
   const peers = existsSync(path.join(root, PEERS_FILE)) ? setPeerHintsText(readText(root, PEERS_FILE), version) : null;
-  // The plugin (for Claude and for Grok Build) carries the same version (scripts/claude-plugin.mjs, check:claude-plugin).
+  // The plugin (for Claude, Grok Build and ChatGPT) carries the same version (scripts/claude-plugin.mjs, check:claude-plugin).
   for (const file of PLUGIN_MANIFESTS) if (existsSync(path.join(root, file))) writes.push({ file, text: setManifestVersion(readText(root, file), version) });
   if (peers !== null) writes.push({ file: PEERS_FILE, text: peers });
 

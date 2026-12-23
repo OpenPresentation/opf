@@ -74,7 +74,7 @@ Short paragraphs without icons draw as tiles (LH-162, see [Dynamic composition](
 
 - **`<set>:<name>`**, an icon of a set: `lucide:truck`, `tabler:rocket`. The gallery (`@openpresentation/gallery`) bundles
   [Lucide](https://lucide.dev) (ISC, `lucide-static` 1.72.0, about 2,000 icons, the default set) and
-  [Tabler outline](https://tabler.io/icons) (MIT, `@tabler/icons` 3.51.0, about 5,200 icons). The MCP's `search_icons` tool
+  [Tabler outline](https://tabler.io/icons) (MIT, `@tabler/icons` 3.60.0, about 5,700 icons). The MCP's `search_icons` tool
   finds names by keyword (and by a former name: see below); never guess one.
   **Renamed icons.** A set renames icons between versions. OPF has one name for each icon, so an old name does not draw; the set lists its former names (`renamed`, from the aliases the pinned `lucide-static` ships; Tabler's package ships none), so `opf/icon-unknown` for one says it was renamed and gives the new name with a fix, and `search_icons` finds the icon by it.
 - **a bare name**, an icon of the deck's own `icons` map: an author's or an LLM's SVG, written once and named anywhere in the deck.

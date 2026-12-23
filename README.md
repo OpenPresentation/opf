@@ -8,19 +8,96 @@
 # Open Presentation
 
 [![npm version](https://img.shields.io/npm/v/@openpresentation/opf?label=npm)](https://www.npmjs.com/package/@openpresentation/opf)
-[![npm downloads](https://img.shields.io/npm/dw/@openpresentation/opf)](https://www.npmjs.com/package/@openpresentation/opf)
 [![license](https://img.shields.io/npm/l/@openpresentation/opf)](./LICENSE)
 [![CI](https://github.com/OpenPresentation/opf/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/OpenPresentation/opf/actions/workflows/ci.yml)
-[![nightly](https://github.com/OpenPresentation/opf/actions/workflows/nightly.yml/badge.svg?branch=main)](https://github.com/OpenPresentation/opf/actions/workflows/nightly.yml)
 [![Follow @OpenPresFormat on X](https://img.shields.io/badge/follow-%40OpenPresFormat-000000?logo=x)](https://x.com/OpenPresFormat)
 
-**Make presentations programmatically.** Describe a deck in YAML, JSON or Markdown. An open engine designs every slide and exports real PowerPoint, with native charts, tables and text you can edit. Use it from an AI assistant, in the browser or from code.
+**Your agent writes the deck; you get a real, editable PowerPoint.**
+
+The agent writes Open Presentation Format (OPF): what each slide says, in YAML, JSON or Markdown. The engine lays the slides out and exports native charts, tables and text you can edit in PowerPoint.
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://www.openpresentation.org/examples/gallery/design-and-media/data-story-academy-corporate-programs">
+        <img src="docs/images/readme/data-story-academy-corporate-programs.png" alt="Three cards: find, design and present">
+      </a>
+      <br>
+      <a href="https://www.openpresentation.org/examples/gallery/design-and-media/data-story-academy-corporate-programs">Data Story Academy</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://www.openpresentation.org/examples/gallery/presentation-types/monthly-board-update">
+        <img src="docs/images/readme/monthly-board-update.png" alt="Stacked column chart of planned and unplanned work beside one sentence">
+      </a>
+      <br>
+      <a href="https://www.openpresentation.org/examples/gallery/presentation-types/monthly-board-update">Board update</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://www.openpresentation.org/examples/gallery/presentation-types/customer-qbr-renewal-deck">
+        <img src="docs/images/readme/customer-qbr-renewal-deck.png" alt="Dark slide with a bar chart of four sites before and after">
+      </a>
+      <br>
+      <a href="https://www.openpresentation.org/examples/gallery/presentation-types/customer-qbr-renewal-deck">Customer QBR</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://www.openpresentation.org/examples/gallery/presentation-types/seed-pitch-for-climate-risk-api">
+        <img src="docs/images/readme/seed-pitch-for-climate-risk-api.png" alt="Three large numbers from the first phase">
+      </a>
+      <br>
+      <a href="https://www.openpresentation.org/examples/gallery/presentation-types/seed-pitch-for-climate-risk-api">Seed pitch</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://www.openpresentation.org/examples/gallery/presentation-types/product-launch-narrative">
+        <img src="docs/images/readme/product-launch-narrative.png" alt="Timeline of the next four quarters">
+      </a>
+      <br>
+      <a href="https://www.openpresentation.org/examples/gallery/presentation-types/product-launch-narrative">Product launch</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://www.openpresentation.org/examples/gallery/presentation-types/developer-conference-talk">
+        <img src="docs/images/readme/developer-conference-talk.png" alt="Three-step process diagram">
+      </a>
+      <br>
+      <a href="https://www.openpresentation.org/examples/gallery/presentation-types/developer-conference-talk">Conference talk</a>
+    </td>
+  </tr>
+</table>
+
+One slide from each of six example decks. Click one to open the whole deck.
+
+**Claude Code:** add the plugin, then ask for a deck.
+
+```
+/plugin install opf --marketplace OpenPresentation/opf
+```
+
+**Grok Build:** install the same plugin, then ask for a deck.
+
+```sh
+grok plugin install OpenPresentation/opf#plugins/opf --trust
+```
+
+**Google Antigravity:** install it with Antigravity's command-line tool.
+
+```sh
+agy plugin install https://github.com/OpenPresentation/opf-plugin
+```
+
+The plugin adds OPF's skills and its hosted MCP server. It has no hooks or scripts; `--trust` is how Grok Build asks you to confirm.
+
+To save the PowerPoint file from a terminal, also install the [command-line tool](#make-a-deck-three-ways).
+
+> **Why I built this:** AI got very good at writing text and code, and PowerPoint files are neither. So I made a presentation format that is, and that still gives you a real PowerPoint. [The longer story](#why-i-built-this)
+>
+> [Michael](https://github.com/michaeljgrimm), creator of Open Presentation
 
 This repository holds the Open Presentation Format (OPF), its JSON Schemas, the default design catalog, the MCP server and the seven MIT packages that validate, render, edit and export it. Website and docs: [openpresentation.org](https://www.openpresentation.org). News and releases: [@OpenPresFormat](https://x.com/OpenPresFormat) on X.
 
 ## Make a deck three ways
 
-**From your assistant.** Add the MCP server and ask for a deck. It writes it, validates it and shows it in the conversation. The hosted server needs no account or key:
+**From your assistant.** Add the MCP server and ask for a deck. It writes it, validates it and shows it in the conversation. The hosted server needs no account or key. The plugin above already includes it; to add only the server:
 
 ```sh
 claude mcp add --transport http opf https://openpresentation.org/mcp
@@ -47,6 +124,27 @@ New to OPF? Run the [first deck](docs/first-deck/README.md) end to end, or start
 
 A deck without a theme uses **Studio**. Set `design.theme` to `"night"` for dark slides or `"gazette"` for serif headings. The [OPF 0.38 explorer](https://www.openpresentation.org/explore/0.38) pairs each preview with the code that produced it.
 
+## Why I built this
+
+Before ChatGPT came out, I was already trying to get AI to make presentations. That was the vision for my company, [STORYD](https://storyd.ai). The hard part turned out to be the PowerPoint file.
+
+People couldn't read the format, and neither could AI. The tools that could write it were expensive, had to run in containers, and were hard to install. Running them in production for hundreds or thousands of users was harder still.
+
+But PowerPoint is how people get things done at work, so walking away from it was never an option. The format we write in had to change instead. I was coding with AI every day and could see how good it was at text and code. So I asked: what if a presentation were text too?
+
+That is Open Presentation:
+
+- **Light enough to run anywhere.** It is built for the web and runs in a browser or on a laptop, with no office suite behind it.
+- **Good slides from the start.** Layouts, colors and type look right before you touch them, and your fonts show in the browser even where they aren't installed.
+- **Real PowerPoint at the end.** Or a PDF, or just an image.
+- **Yours to keep.** A deck is a text file. Save it in your codebase and share it on the web, and nobody needs to buy Office or install an app to see it.
+
+I also wanted the format to hold the thinking, not only what is on the screen. A deck can say who it is for, what it should achieve, the story it follows and the one thing people should remember. AI can use that to plan the story, work with the data and apply your way of communicating. And when the deck has to change next quarter, the reasons behind it are still there.
+
+**What I'm working on next.** I'm still building my vision for data storytelling at work, at [STORYD](https://storyd.ai). I'm also building a developer platform around OPF at [openpresentation.com](https://openpresentation.com), to make the compute, storage and AI around your decks easy. The format and the tools in this repository stay open source, and you don't need either product to use them.
+
+[Michael](https://github.com/michaeljgrimm)
+
 ## Why the engine does the layout
 
 Asking a model for slides goes wrong in three ways: it places boxes by coordinates and things overlap, it makes HTML or pictures nobody can edit, or it fills a rigid template that breaks when the content doesn't fit. All three come from making the model do layout. With Open Presentation the model only says what is on the slide. The engine sizes and places it, the validator names anything that doesn't fit and where, and the result opens in PowerPoint as real charts, tables and text.
@@ -65,7 +163,7 @@ MIT for personal and commercial use: every package and every feature, with no ac
 
 Open Presentation is pre-1.0: expect breaking changes between minor versions until 1.0. See [schema versioning](docs/schema-versioning.md).
 
-Stewarded by Data Advantage. Sponsored by pptx.dev. The engine and every package here run without either.
+Stewarded by Data Advantage. Sponsored by [storyd.ai](https://www.storyd.ai), [openpresentation.com](https://openpresentation.com) and [pptx.dev](https://www.pptx.dev). The engine and every package here run without any of them.
 
 ## For agents
 

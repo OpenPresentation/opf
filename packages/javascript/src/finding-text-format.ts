@@ -383,6 +383,7 @@ const numberFormatInvalid: RuleText = (finding, _context, helpers) => {
   const value = helpers.valueAt(helpers.segments);
   const reason = match(finding.message, /^Number format '.*?' ((?:needs|scales|has|uses|asks|allows|is)\b.+)$/)?.[1];
   const subject = typeof value === "string" && value ? `${code(value)} is not a number format OPF can read` : "This is not a number format OPF can read";
+  if (typeof value === "string" && /short/.test(value)) return { message: `${subject} here. ${code("short")} works only in the format of a metric.`, next: `write a format such as ${code("#,##0")}, or show the number in a metric.` };
   return {
     message: `${subject}.${reason ? ` It ${sentence(reason)}` : ""}`,
     next: `write a format such as ${code("0.0")}, ${code("#,##0")}, ${code("0%")} or ${code("$#,##0.00")}.`,

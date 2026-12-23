@@ -65,6 +65,22 @@ test('PRECEDENCE_KEYS is every design key a layout record and a deck can both se
 
 const findings = (deck) => validate({ language: 'en', ...deck }, { catalogs: [gallery], only: ['opf/design-precedence'] }).findings;
 
+test("a layout hiding the deck's zones offers to restore only content and preserves slide styling", () => {
+  for (const kind of ['header', 'footer']) {
+    const catalogs = { custom: { layouts: { quiet: { name: 'Quiet', direction: 'column', regions: [{ name: 'body' }], design: { [kind]: 'none' } } } } };
+    const slide = { layout: 'custom:quiet', blocks: [{ text: 'Example', region: 'body' }] };
+    const slides = [{ fontSize: 18 }, { start: { text: 'Local' } }, 'none'].map(value => ({ ...slide, design: { [kind]: value } }));
+    const center = { text: 'Repeated content' };
+    const [item, ...others] = findings({ catalogs, design: { [kind]: { center, fontSize: 14 } }, slides });
+    assert.deepEqual(others, []);
+    assert.equal(item.path, '/design/' + kind);
+    assert.doesNotMatch([item.message, item.help, item.fixes[0].title].join(' '), /Repeated content/);
+    assert.equal(item.fixes[0].safe, false);
+    assert.deepEqual(item.fixes[0].patch, [{ op: 'add', path: '/slides/0/design/' + kind + '/center', value: center }]);
+    assert.deepEqual(findings({ catalogs, design: { [kind]: { fontSize: 14 } }, slides }), []);
+  }
+});
+
 test("a deck's title.caps on a record that sets caps: one finding naming the record, in words that read as information", () => {
   const catalogs = { custom: { layouts: { plain: { name: 'Plain', design: { title: { caps: 'all' } }, regions: [{ name: 'title' }, { name: 'body' }] } } } };
   const [finding, ...more] = findings({ catalogs, design: { title: { caps: 'none' } }, slides: [{ layout: 'custom:plain', title: 'Harbor walk', items: ['East pier'] }, { title: 'Moorings', items: ['East pier'] }] });

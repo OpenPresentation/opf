@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  resolveChartData, resolveChartOptions, chartOptionTarget, chartValueAxis, stackCategoryValues, chartErrorBarColor, chartErrorBarExtents, chartErrorBarLengths,
+  resolveChartData, resolveChartOptions, chartLayerDataLabels, chartOptionTarget, chartValueAxis, stackCategoryValues, chartErrorBarColor, chartErrorBarExtents, chartErrorBarLengths,
   chartErrorBarsSupported, chartOffsetSupported, CHART_ERROR_BAR_WIDTH, CHART_ERROR_BAR_MUTED_LUMINANCE
 } from '../dist/composition.js';
 import { validate } from '../dist/index.js';
@@ -102,4 +102,16 @@ test('mapping.offset: an invisible first layer of a stack', () => {
   assert.ok(percent.diagnostics.some((entry) => entry.code === 'chart-mapping-adapted'), 'a 100% stack has no offset');
   assert.equal(percent.offset, undefined);
   assert.ok(resolveChartData({ type: 'stacked-bar', data, mapping: { offset: 'Nope' } }).diagnostics.some((entry) => entry.code === 'chart-mapping-unknown-column' && entry.path === '/mapping/offset'), 'an unknown offset column');
+});
+
+test('labels of a column or bar chart with error bars sit at the foot by default', () => {
+  const position = (chart) => resolveChartOptions({ dataLabels: 'all', data: dots, errorBars: [{ plus: 5 }], ...chart }, chartOptionTarget(chart.type)).dataLabels.position;
+  assert.equal(position({ type: 'column' }), 'inside-base');
+  assert.equal(position({ type: 'bar' }), 'inside-base');
+  assert.equal(position({ type: 'column', errorBars: undefined }), 'outside-end');
+  assert.equal(position({ type: 'column', dataLabels: { position: 'outside-end' } }), 'outside-end', 'an authored position is kept');
+  assert.equal(position({ type: 'line' }), 'above');
+  const small = (chart) => chartLayerDataLabels(resolveChartOptions(chart, chartOptionTarget('column')), { small: { labels: true } }, 'bar').dataLabels.position;
+  assert.equal(small({ type: 'column', data: dots, errorBars: [{ plus: 5 }] }), 'inside-base');
+  assert.equal(small({ type: 'column', data: dots }), 'outside-end');
 });

@@ -151,12 +151,12 @@
           "description": "As design.tag of a deck: the look of the slide tag (fontSize, fontWeight, color, letterSpacing, caps, chip), each field on its own."
         },
         "header": {
-          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/HeaderFooterStyle",
-          "description": "The look of the header text of a deck that uses this theme (fontSize, fontWeight, color, letterSpacing, caps), each field on its own, below the slide's, the layout record's and the deck's design.header. Only the text look: the zones are the deck's or the slide's."
+          "oneOf": [{ "const": "none" }, { "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/HeaderFooterStyle" }],
+          "description": "The look of the header text of a deck that uses this theme (fontSize, fontWeight, color, letterSpacing, caps), each field on its own, below the slide's, the layout record's and the deck's design.header. Use 'none' to switch this part off at theme level. The deck and slide can still supply zones."
         },
         "footer": {
-          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/HeaderFooterStyle",
-          "description": "The look of the footer text of a deck that uses this theme (fontSize, fontWeight, color, letterSpacing, caps), each field on its own, below the slide's, the layout record's and the deck's design.footer. Only the text look: the zones are the deck's or the slide's."
+          "oneOf": [{ "const": "none" }, { "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/HeaderFooterStyle" }],
+          "description": "The look of the footer text of a deck that uses this theme (fontSize, fontWeight, color, letterSpacing, caps), each field on its own, below the slide's, the layout record's and the deck's design.footer. Use 'none' to switch this part off at theme level. The deck and slide can still supply zones."
         }
       },
       "examples": [

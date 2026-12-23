@@ -8,6 +8,7 @@ import { DECK_APP_HTML, DECK_APP_URI, MCP_APP_MIME_TYPE, createOpfServer } from 
 import { createOpfMcpServer } from "../dist/server.js";
 import { installedFontFiles } from "../dist/stdio.js";
 import { failure } from "./helpers/mcp-client.mjs";
+const DECK_WIDGET_DESCRIPTION = "The OPF viewer is showing the deck: slides (Preview), its OPF source, or both. The user can edit it here and export PowerPoint, PDF and PNG where the device saves files. Do not repeat the deck's content; say in a line or two what it covers.";
 
 // The deck view (an MCP App, SEP-1865): show_deck opens ui://opf/deck, read_font_file feeds it fonts, and a server that does no
 // deck work (processDecks: false) leaves the checks to the view. test/deck-app-browser.mjs runs the view itself in Chromium.
@@ -67,7 +68,7 @@ describe("the deck view", () => {
 			const [content] = (await client.readResource({ uri })).contents;
 			assert.equal(content.uri, uri);
 			assert.equal(content.text, DECK_APP_HTML, uri);
-			assert.deepEqual(content._meta, { ui: { prefersBorder: false, preferredDisplayMode: "fullscreen" } });
+			assert.deepEqual(content._meta, { ui: { prefersBorder: false, preferredDisplayMode: "fullscreen", csp: { connectDomains: [], resourceDomains: [] } }, "openai/widgetDomain": "https://openpresentation.org", "openai/widgetDescription": DECK_WIDGET_DESCRIPTION });
 		}
 		await assert.rejects(client.readResource({ uri: "ui://opf/other" }), /not found/i);
 		await client.close();
@@ -81,7 +82,7 @@ describe("the deck view", () => {
 		assert.equal(content.mimeType, "text/html;profile=mcp-app");
 		assert.equal(content.text, DECK_APP_HTML);
 		// The content item asks for the side panel; the list entry keeps only the border preference.
-		assert.deepEqual(content._meta, { ui: { prefersBorder: false, preferredDisplayMode: "fullscreen" } });
+		assert.deepEqual(content._meta, { ui: { prefersBorder: false, preferredDisplayMode: "fullscreen", csp: { connectDomains: [], resourceDomains: [] } }, "openai/widgetDomain": "https://openpresentation.org", "openai/widgetDescription": DECK_WIDGET_DESCRIPTION });
 		assert.deepEqual(listed._meta, { ui: { prefersBorder: false } });
 		assert.match(content.text, /^<!doctype html>/);
 		// Nothing for the sandbox to load: no external script, stylesheet, image or font, and no font CDN.
