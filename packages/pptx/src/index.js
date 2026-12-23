@@ -3,7 +3,7 @@ import {addNativeBody, nativeBodyDefaults, nativeSubtitles, nativeTitleAutofit, 
 import {attachNumberChipTags, autoNumScheme, deriveListNumbering, importNumberChips, restoreNumberChips, withDisplayedNumbers} from './numbered-list.js';
 import {applyNumeralShapes, stripNumeralShape} from './numeral-shapes.js';
 import {isFaceStyleSuffix, policyWeightFace, splitWeightFace, weightFace} from './font-weights.js';
-import {importTableFrames} from './table-import.js';
+import {tableFrameReader} from './table-import.js';
 import {applyChartFonts, applyPitchFamilies, finalizeFontsUsed, fontPitchFamilies} from './package-fonts.js';
 import {embedOpenFonts, embeddedTypefacesIn, openFaceRequests} from './embed-fonts.js';
 import {createNativeLatinSlots} from './native-latin-slots.js';
@@ -65,7 +65,7 @@ import {liftMasterFurniture} from './master-furniture.js';
 import {nameLayouts} from './layout-names.js';
 import {gallery} from '@openpresentation/gallery';
 import {applyTemplateLayouts, deckTemplates, foreignLayoutReference, layoutHasSubtitle, placeholderRegion, readLayoutTag, regularRunsStateWeight, slideTemplate, writeTemplateLayouts} from './template-layouts.js';
-import {importImageOrientation} from './image-import.js';
+import {importImageOrientation, pictureSource} from './image-import.js';
 import {extractSignals, normalizeSignalOptions, themeFactsFor} from './import-signals.js';
 import {currentTags} from './legacy-tags.js';
 import {recordableImageSource, placeImages, pictureFrame, importImages, importImagePlaceholders, isImagePlaceholderGroup, samePictureAspect, imageName, imageOverlayName, imagePlaceholderGroupName, backgroundImageName, backgroundOverlayName, IMAGE_TREATMENT_KEYS, BACKGROUND_IMAGE_KEYS, IMAGE_PLACEHOLDER_TAG} from './image-provenance.js';
@@ -85,7 +85,7 @@ import {connectorName, connectorRecord, writeConnectors} from './connectors.js';
 import {themeSlotColors, schemeColorTable, surfaceSchemeColors, addTransformedColors, writeSchemeColors, writeChartexSchemeColors, authoredLiteralColors, writeThemeColors, schemeColorValue, schemeBackgroundFill, schemeBackgroundValue, defaultTextSchemeValues, tableTextSchemeValue, solidColorXml, writeMasterBackground, inheritLayoutBackground, readThemeSlotColors, recoverColorScheme, recoverTheme, presentationThemePath, variantFromColorMap} from './theme-colors.js';
 import {dropLanguagesReadFromText, languageDiagnostics, leftToRightPieces, observeLanguage, observedRtl, partScriptFonts, physicalAlignment, planScriptFonts, planSlideThemes, reconcileLanguage, reportPerSlideNotesScriptFonts, runLanguageFonts, runLanguageTag, stripRunScriptFonts, themeEastAsianFromLatin} from './script-fonts.js';
 import { webpToPng, svgToPng, readLocalFile, readImageFile } from '#image-fallback';
-import { prepareSvg, svgDataUriBytes, svgRasterScale, svgBlipRelationship, attachSvgPictures } from './svg-image.js';
+import { prepareSvg, svgDataUriBytes, svgRasterScale, attachSvgPictures } from './svg-image.js';
 import { DIAGRAM_UNAVAILABLE, diagramName, diagramPlaceholderName, importDiagramGroups, importDiagrams, tagDiagrams } from './diagram-provenance.js';
 import { DIAGRAM_BASELINE_SHARE, DIAGRAM_MIN_PITCH, diagramShapes, writeDiagramGroups } from './diagram-shapes.js';
 import { chartPaletteSchemes, applyChartSchemeColors, chartPaletteAlphas, applyChartSeriesAlpha } from './chart-scheme-colors.js';
@@ -1554,10 +1554,15 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
   const frames = asArray(tree?.["p:graphicFrame"]);
   // RR-35: what a chart's axis titles, legend and data labels cannot express in OPF is reported on the chart's path.
   const chartReport = label => diagnostic => options.onDiagnostic?.({code: 'chart-option-adapted', ...diagnostic, path: `slides.${slideIndex}.${label}.${diagnostic.option}`});
-  const tables = frames.some(frame => frame['a:graphic']?.['a:graphicData']?.['a:tbl'])
-    ? importTableFrames(slidePath, {
+  let readTable;
+  const tableAt = (frame, index, branch) => {
+    if (!frame['a:graphic']?.['a:graphicData']?.['a:tbl']) return undefined;
+    readTable ??= tableFrameReader(slidePath, {
       part: (path, parser) => parseRequiredXml(entries, path, parser), relationships: path => parseRelationships(entries, path), bytes: path => entries[path]
-    }, relationships, (frame, cell, code, message) => options.onDiagnostic?.({code, message, path: `slides.${slideIndex}.tables.${frame}${cell ? '.' + cell : ''}`}), dimensions, {rtlDeck: options.rtlDeck === true, deckLang: options.deckLang}) : [];
+    }, relationships, (frame, cell, code, message) => options.onDiagnostic?.({code, message, path: `slides.${slideIndex}.tables.${frame}${cell ? '.' + cell : ''}`}), dimensions, {rtlDeck: options.rtlDeck === true, deckLang: options.deckLang});
+    return readTable(index, branch);
+  };
+  const tables = frames.map((frame, index) => tableAt(frame, index));
   // RR-54: chart and table data records (OPF_DATA_V1) restore against the stored datasets; their diagnostics name the frame.
   const dataContext = label => ({datasets: options.dataProvenance?.datasets, datasources: options.dataProvenance?.datasources, markedCharts: chartMarks.charts, referenceContext, referenceOverlays: referenceOverlays.byPart, report: (kind, diagnostic) => options.onDiagnostic?.({...diagnostic, path: `slides.${slideIndex}.${kind === 'table' ? 'tables' : 'charts'}.${label}`})});
   // SH-09: a Basic Pyramid or Basic Matrix SmartArt (OPF's or PowerPoint's) is its list again, on the pyramid or matrix layout (src/smart-art.js);
@@ -1601,8 +1606,23 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
       continue;
     }
     const fallback = asArray(alternate?.["mc:Fallback"]).map((node) => node?.["p:graphicFrame"]).find(Boolean);
-    const chosen = choice ? importGraphicFrame(entries, choice, slidePath, relationships, undefined, chartReport(`charts.alt${alternateIndex}`), dataContext(`alt${alternateIndex}`)) : null;
-    const item = chosen?.payload?.type === "chart" ? chosen : fallback ? importGraphicFrame(entries, fallback, slidePath, relationships, undefined, chartReport(`charts.alt${alternateIndex}`), dataContext(`alt${alternateIndex}`)) : chosen;
+    if (!choice && !fallback) {
+      // Only picture alternatives. Never import the preview of a chart or SmartArt as a second image.
+      const pictures = [...asArray(alternate?.['mc:Choice']), ...asArray(alternate?.['mc:Fallback'])]
+        .map(node => node?.['p:pic']).filter(Boolean);
+      if (pictures.length) {
+        const report = diagnostic => options.onDiagnostic?.({...diagnostic, path: `slides.${slideIndex}.pictures.alt${alternateIndex}`});
+        const picture = importPicture(entries, pictures[0], slidePath, relationships, report, pictures.slice(1));
+        if (picture.payload) items.push({...picture, sources: [`alt:${alternateIndex}`]});
+      }
+      continue;
+    }
+    // PowerPoint also wraps a whole table for an a14:m equation. Prefer the readable
+    // Choice over a picture fill, using the same branch for bounds and cell data.
+    const readFrame = (frame, branch) => importGraphicFrame(entries, frame, slidePath, relationships,
+      tableAt(frame, alternateIndex, branch), chartReport(`charts.alt${alternateIndex}`), dataContext(`alt${alternateIndex}`));
+    const chosen = choice ? readFrame(choice, 'mc:Choice') : null;
+    const item = chosen?.payload?.type === 'chart' || chosen?.kind === 'table' || !fallback ? chosen : readFrame(fallback, 'mc:Fallback');
     if (item && item.kind !== "unknown") items.push({...item, sources: [`alt:${alternateIndex}`]});
   }
 
@@ -1764,29 +1784,15 @@ function visualBounds(xfrm) {
   return { x: bounds.x + bounds.w / 2 - bounds.h / 2, y: bounds.y + bounds.h / 2 - bounds.w / 2, w: bounds.h, h: bounds.w };
 }
 
-function importPicture(entries, picture, slidePath, relationships, report) {
+function importPicture(entries, picture, slidePath, relationships, report, alternatives = []) {
   const bounds = shapeBounds(picture["p:spPr"]?.["a:xfrm"]);
   const name = scalarText(picture["p:nvPicPr"]?.["p:cNvPr"]?.name).trim();
   // PptxGenJS (and so exports before this fix) wrote `preencoded.<ext>` for a picture with no alt text; that is no authored description.
   const authoredAlt = scalarText(picture["p:nvPicPr"]?.["p:cNvPr"]?.descr);
   const alt = /^preencoded\.[a-z0-9]+$/i.test(authoredAlt.trim()) ? "" : authoredAlt;
   const title = scalarText(picture["p:nvPicPr"]?.["p:cNvPr"]?.title);
-  const relId = picture["p:blipFill"]?.["a:blip"]?.["r:embed"];
-  const relationship = relationships.get(relId);
-  let bytes = relationship?.path ? entries[relationship.path] : null;
-  // A picture PowerPoint stores as SVG carries the SVG beside its PNG fallback: the SVG is the image.
-  let svg = null;
-  const svgRelationship = relationships.get(svgBlipRelationship(picture["p:blipFill"]?.["a:blip"]));
-  if (svgRelationship && svgRelationship.targetMode !== "External" && entries[svgRelationship.path]) {
-    const prepared = prepareSvg(entries[svgRelationship.path]);
-    if (prepared.error) report({code: "invalid-svg-image", message: `A picture's SVG was not imported (${prepared.error.message}); its PNG fallback was imported instead (none: the picture has no image).`});
-    else {
-      svg = prepared.bytes;
-      if (prepared.removed.length) report({code: "svg-sanitized", message: `The SVG had ${prepared.removed.join(", ")} removed on import.`});
-    }
-  }
-  // PowerPoint can save an SVG picture with no PNG fallback at all (an a:blip with no r:embed): the SVG alone is the image.
-  if (!bytes && !svg) {
+  const source = pictureSource(entries, relationships, [picture, ...alternatives], bounds, report);
+  if (!source) {
     return {
       kind: "unknown",
       bounds,
@@ -1796,14 +1802,14 @@ function importPicture(entries, picture, slidePath, relationships, report) {
   }
 
   const crop = picture["p:blipFill"]?.["a:srcRect"];
-  if (crop && ['l','r','t','b'].some(key => Number(crop[key] ?? 0) !== 0)) {
+  if (!source.placeholder && crop && ['l','r','t','b'].some(key => Number(crop[key] ?? 0) !== 0)) {
     report({code: 'unsupported-image-crop', message: 'Native picture crop is not represented by the imported OPF asset; the full image was retained.'});
   }
-  bytes = importImageOrientation(svg ?? bytes, picture["p:spPr"]?.["a:xfrm"], report);
+  const bytes = source.placeholder ? source.bytes : importImageOrientation(source.bytes, picture["p:spPr"]?.["a:xfrm"], report);
 
   return {
     kind: "image",
-    nativeStretch: nativePictureStretch(picture, bytes, bounds, Boolean(svg)),
+    nativeStretch: nativePictureStretch(picture, bytes, bounds, source.mediaType === 'image/svg+xml'),
     nativeFitUnsupported: picture['p:blipFill']?.['a:tile']!==undefined || ['l','r','t','b'].some(key=>Number(picture['p:blipFill']?.['a:stretch']?.['a:fillRect']?.[key]??0)!==0),
     bounds,
     visualBounds: visualBounds(picture["p:spPr"]?.["a:xfrm"]),
@@ -1811,7 +1817,7 @@ function importPicture(entries, picture, slidePath, relationships, report) {
     payload: {
       type: "image",
       image: {
-        src: `data:${svg ? "image/svg+xml" : rasterMetadata(bytes)?.mediaType ?? mediaTypeForPath(relationship?.path)};base64,${bytesToBase64(bytes)}`,
+        src: `data:${source.mediaType};base64,${bytesToBase64(bytes)}`,
         ...(alt ? { alt } : {}),
         ...(title && alt ? { title } : {})
       }
@@ -2164,12 +2170,11 @@ function showsNativeLabels(plotArea) {
   return Object.entries(plotArea ?? {}).some(([name, groups]) => /^c:\w+Chart$/.test(name) && asArray(groups).some(group => block(group?.['c:dLbls']) || asArray(group?.['c:ser']).some(ser => block(ser?.['c:dLbls']))));
 }
 
-// opf#1431: a chart imported with a `dataLabels: "none"` (chartFromRelationship) keeps it only where it changes the next export: core
-// composes the slide with the charts' `dataLabels` left out and with `false`, and a chart keeps `false` when its chart layer differs
-// between the two (the default value labels of a small chart, a stacked chart's segment values, a pie's value list: what the export
-// draws from the layer). A chart whose default labels would not fit composes the same either way, exports the same file, and comes back
-// without the option, as before. A slide that does not compose keeps the `false`, which draws what the file shows. Every `false` on
-// these types is settled this way.
+// opf#1431: keep "none" when leaving it out would change the chart. Start with the default.
+// A small chart's labels, a stack, slice labels or a value list cannot be composed with "none"
+// (core's smallChart, stackCandidate, chartSliceLabels and chartValueList). These layers prove a
+// difference without a second slide layout. Otherwise compare both full compositions as before:
+// e.g. bar labels can affect row alignment with a neighboring table.
 function settleDefaultLabels(imported, options) {
   const at = path => String(path).split('.').reduce((value, key) => value?.[key], imported);
   const chartsIn = value => {
@@ -2181,21 +2186,27 @@ function settleDefaultLabels(imported, options) {
   for (const [index, slide] of imported.slides.entries()) {
     const charts = chartsIn(slide);
     if (!charts.length) continue;
-    // The chart layer of each chart item, by the chart object it composes.
     const layers = () => {
       const core = resolveCoreSlideContext(imported, index, options.catalogs !== undefined ? {catalogs: options.catalogs} : {});
-      return new Map(composeSlide(core.slide, core.options).items.filter(item => item.field === 'chart' || item.chart).map(item => [at(item.path), JSON.stringify(item.chart ?? null)]));
+      return new Map(composeSlide(core.slide, core.options).items.filter(item => item.field === 'chart' || item.chart).map(item => [at(item.path), item.chart ?? null]));
     };
-    let kept = new Set(charts);
     try {
-      const off = layers();
       for (const chart of charts) delete chart.dataLabels;
       const plain = layers();
-      kept = new Set(charts.filter(chart => !off.has(chart) || !plain.has(chart) || off.get(chart) !== plain.get(chart)));
+      for (const chart of charts) chart.dataLabels = 'none';
+      const uncertain = charts.filter(chart => {
+        const layer = plain.get(chart)?.layer;
+        return plain.has(chart) && !(layer?.small || layer?.stack || layer?.slices || layer?.valueList);
+      });
+      if (!uncertain.length) continue;
+      const off = layers();
+      for (const chart of uncertain) {
+        if (off.has(chart) && JSON.stringify(off.get(chart)) === JSON.stringify(plain.get(chart))) delete chart.dataLabels;
+      }
     } catch {
-      // The `false` stays: it draws what the file shows.
+      // When either layout fails, preserve the file's hidden labels.
+      for (const chart of charts) chart.dataLabels = 'none';
     }
-    for (const chart of charts) if (kept.has(chart)) chart.dataLabels = 'none';
   }
 }
 
@@ -2259,7 +2270,7 @@ function chartFromRelationship(entries, slidePath, relationships, relId, report,
     const read = chart && Object.keys(options).length ? withoutLayerDefaults({...chart, ...options}, {unfilled}) : chart;
     // opf#1431: a chart of a type whose export can label its marks by default (a small chart's values, LH-03; a stacked chart's
     // segment values, LH-109) that shows no label at all was exported with `dataLabels: "none"`, or its default labels did not fit.
-    // It imports as `false`; settleDefaultLabels (after the whole deck is read) drops the `false` where the next export would draw no labels without it.
+    // It imports as `"none"`; settleDefaultLabels (after the whole deck is read) drops it where the next export would draw no labels without it.
     return read && !marked && !direct && read.dataLabels === undefined && DEFAULT_LABEL_TYPES.has(read.type) && !showsNativeLabels(plotArea) ? {...read, dataLabels: 'none'} : read;
   };
   if (xyChart) {
@@ -3474,6 +3485,8 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
         value: item.runs ?? item.value, path: item.path, alignment: item.text.placement?.alignment ?? item.alignment ?? 'left', dropHang: heading || !!item.runs,
         fallback: item.field === 'tag' ? slideTagColor(itemContext) : item.eyebrow ? eyebrowColor(itemContext) : headingColor(itemContext, item.field),
         ...(heading ? {
+          // Every line receives a heading tag, including a blank line between runs.
+          keepEmpty: true,
           objectName: index => `OPF heading ${item.path} line ${index}`,
           tag: (name, index, count, boundary) => context.headingTags.set(name, {v: 1, group: item.path, field: item.field, line: index, count, ...boundary, base: richBase(item.text, item.textStyle, item.field === 'tag' ? slideTagHex(itemContext) : headingHex(itemContext, item.field) ?? itemContext.colors.text)})
         } : {}),

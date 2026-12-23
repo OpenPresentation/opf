@@ -1,4 +1,48 @@
 import {rasterMetadata} from './image-geometry.js';
+import {prepareSvg, svgBlipRelationship} from './svg-image.js';
+
+// A file name is useful for diagnostics, never proof of the media type.
+function pictureFormat(bytes, path) {
+  if (bytes.length >= 44 && bytes[0] === 1 && String.fromCharCode(...bytes.subarray(40, 44)) === ' EMF') return 'EMF';
+  if (bytes[0] === 0xd7 && bytes[1] === 0xcd && bytes[2] === 0xc6 && bytes[3] === 0x9a) return 'WMF';
+  // A non-placeable WMF starts directly with METAHEADER.
+  if ([1, 2].includes(bytes[0]) && bytes[1] === 0 && bytes[2] === 9 && bytes[3] === 0 && bytes[4] === 0 && [1, 3].includes(bytes[5])) return 'WMF';
+  return /\.(\w{1,8})$/.exec(path)?.[1].toUpperCase() ?? 'unknown';
+}
+
+// An SVG extension can be the only source or sit beside a raster fallback.
+// A picture in mc:AlternateContent may also have an older, readable version.
+export function pictureSource(entries, relationships, pictures, bounds, report) {
+  let unsupported;
+  for (const picture of pictures) {
+    const blip = picture['p:blipFill']?.['a:blip'];
+    const svg = svgBlipRelationship(blip);
+    for (const id of [svg, blip?.['r:embed'], blip?.['r:link']]) {
+      const rel = id && relationships.get(id);
+      if (!rel?.path || rel.targetMode === 'External') continue;
+      const bytes = entries[rel.path];
+      if (!bytes) continue;
+      const raster = rasterMetadata(bytes);
+      if (raster) return {bytes, mediaType: raster.mediaType};
+      if (id === svg || /\.svg$/i.test(rel.path) || bytes[0] === 60) {
+        const prepared = prepareSvg(bytes);
+        if (!prepared.error) {
+          if (prepared.removed.length) report({code: 'svg-sanitized', message: `The SVG had ${prepared.removed.join(', ')} removed on import.`});
+          return {bytes: prepared.bytes, mediaType: 'image/svg+xml'};
+        }
+        report({code: 'invalid-svg-image', message: `A picture's SVG was not imported (${prepared.error.message}).`});
+      }
+      unsupported ??= pictureFormat(bytes, rel.path);
+    }
+  }
+  if (!unsupported) return undefined;
+  report({code: 'unsupported-image-format', message: `The ${unsupported} picture has no readable SVG or raster alternative. A placeholder keeps its place and alternative text.`});
+  // Keep a valid, offline image in the same frame. Use only numeric dimensions,
+  // never XML or text from the presentation, to build the crossed panel.
+  const w = bounds?.w > 0 ? bounds.w * 96 : 96, h = bounds?.h > 0 ? bounds.h * 96 : 96;
+  const panel = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="#f1f3f5"/><path d="M0 0L${w} ${h}M0 ${h}L${w} 0" stroke="#adb5bd"/></svg>`;
+  return {bytes: new TextEncoder().encode(panel), mediaType: 'image/svg+xml', placeholder: true};
+}
 
 // Centered, normalized source coordinates: [a,b,c,d] maps (x,y) to
 // (a*x+b*y,c*x+d*y). These are the eight JPEG EXIF orientation transforms.

@@ -56,6 +56,22 @@ What each class of change runs (from `ci-scope.mjs`, graph = the plan's target g
 
 (`*` = contract tier.)
 
+### Narrowed on 2026-12-22
+
+Measured over 2026-12-20 to 2026-12-22 (198 runs): a full run is 38 to 42 jobs and about 215 runner minutes, 20 jobs run at once, and a few merges in a row left pull requests waiting for hours. The tables above are the original design; these rules replace the rows they touch.
+
+| What | Before | Now |
+| --- | --- | --- |
+| Files only the root checks read (every file directly in `scripts/` that no package and no other leg uses, `plugins/`, `conformance/`, `scripts/output-compare/`, `.gitignore`, workflows other than `ci.yml`) | everything at full | the full `lint` (3 legs) |
+| Prose: `README.md`, `docs/*.md`, `skills/` | core and every dependent (22 legs) | `lint`, `gates`, core, CLI, MCP server (7 legs) |
+| The six scripts only core's tests load (`CORE_TEST_SCRIPTS`) | everything at full | core, `gates` and the full `lint` |
+| `scripts/native-acceptance/`, `scripts/libreoffice/` | everything at full | core, and the contract tier of render, PPTX, the editor and integration |
+| `audit`, `gallery`, `photos`, `gallery-gates`, `pack-shape`, `defaults-metrics` | a leg each | one leg, `gates`, with the steps of the selected ones |
+| Pushes to `main` | one full run per merge | the run in progress finishes and the newest merge waits; a run it replaces is cancelled before it starts |
+| The label `full-ci` | the slow set, and everything at full in `ci.yml` | the slow set only |
+
+The lists are `SHARED_SCRIPTS`, `ROOT_ONLY_PREFIXES`, `ROOT_ONLY_FILES`, `CORE_TEST_SCRIPTS` and `SUITE_RULES` in `scripts/ci-scope.mjs`. `scripts/ci-scope.test.mjs` scans the sources of the packages and the steps of `ci.yml` for readers and fails when a list is wrong; it runs in `lint`, so on every change to code.
+
 ## No skipped checks
 
 GitHub lists a job whose `if:` is false as a **skipped** check, so the first version of `ci.yml` (one job per package, each with an `if:`) showed up to ten "skipped" entries on a pull request that touched one package, plus `audit`, `slow set (full-ci)` and `report main` on every pull request. They were harmless (`verify` is the only required check and counted skipped-by-scope as success) and noisy. What a pull request shows now is what ran, and nothing else:

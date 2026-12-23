@@ -1,4 +1,5 @@
 import {unbindNoBreak} from '@openpresentation/opf/composition';
+import {mathText} from './code-provenance.js';
 import {nativeRunLanguage, nativeRunStyle as runStyle, mergeNativeRunProperties as mergeProperties} from './native-text-style.js';
 import {nativeAutofit, scaledNativeRun, reportNativeAutofit} from './native-autofit.js';
 import {drawingObject, readSlideTheme} from './background-import.js';
@@ -31,6 +32,15 @@ function cellText(body, context, relationships, report, header, tableDefaults, d
     const level = Number(pPr.lvl ?? 0) + 1;
     const defaults = mergeProperties(header ? {b:'0'} : undefined, tableDefaults, listStyle['a:defPPr']?.['a:defRPr'], listStyle[`a:lvl${level}pPr`]?.['a:defRPr'], pPr['a:defRPr']);
     for (const node of content) {
+      // A table wrapped at the frame level has the equation directly in the paragraph.
+      if (node['a14:m']) {
+        const value = mathText(node['a14:m']);
+        append(value);
+        report('math-equation-flattened', value
+          ? 'OPF keeps the equation text in this cell without its layout.'
+          : 'The equation in this cell has no text that OPF can keep.');
+        continue;
+      }
       const tag = ['a:r', 'a:fld', 'a:br'].find(tag => Object.hasOwn(node, tag));
       if (!tag) continue;
       const properties = mergeProperties(defaults, drawingObject(node[tag])['a:rPr']);
@@ -125,15 +135,20 @@ function conditionalProperties(style, properties, row, column, rowCount, columnC
   return {text:tableTextProperties(textStyle, context),cell:{...cellStyle,...nativeBorderProperties(borders,extent)}};
 }
 
-// Use the same direct graphic-frame ordering as the slide collector. The ordered
-// reader retains interleaved runs, fields, breaks, empty paragraphs and spaces.
-export function importTableFrames(slidePath, archive, relationships, report, dimensions, {rtlDeck = false, deckLang} = {}) {
+// Keep the slide collector's two index spaces separate. The ordered reader
+// retains interleaved runs, fields, breaks, empty paragraphs and spaces.
+export function tableFrameReader(slidePath, archive, relationships, report, dimensions, {rtlDeck = false, deckLang} = {}) {
   const context = readSlideTheme(slidePath, archive);
   const scale = Math.min(dimensions.widthInches,dimensions.heightInches) * 96 / 720;
   const root = child(context.parsedPart(slidePath)?.tree, 'p:sld');
   const tree = child(child(root, 'p:cSld'), 'p:spTree');
-  return nodes(tree, 'p:graphicFrame').map((frame, frameIndex) => {
-    const table = child(child(child(frame['p:graphicFrame'], 'a:graphic'), 'a:graphicData'), 'a:tbl');
+  const frames = nodes(tree, 'p:graphicFrame'), alternates = nodes(tree, 'mc:AlternateContent');
+  return (index, branch) => {
+    const frameIndex = branch ? `alt${index}` : index;
+    const frame = branch
+      ? nodes(alternates[index]?.['mc:AlternateContent'], branch).map(node => child(node[branch], 'p:graphicFrame')).find(Boolean)
+      : frames[index]?.['p:graphicFrame'];
+    const table = child(child(child(frame, 'a:graphic'), 'a:graphicData'), 'a:tbl');
     if (!table) return undefined;
     const props = child(table, 'a:tblPr');
     const style = tableStyle(props, archive, context, (code, message) => report(frameIndex, '', code, message));
@@ -163,5 +178,5 @@ export function importTableFrames(slidePath, archive, relationships, report, dim
     }));
     const grid = nativeTableGrid(rows,columnCount,headers,(cell,code,message)=>report(frameIndex,cell,code,message),rtlDeck);
     return grid.headers && grid.rows.length ? {columns:grid.rows[0], rows:grid.rows.slice(1)} : {rows:grid.rows};
-  });
+  };
 }
