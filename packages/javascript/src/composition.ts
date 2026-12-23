@@ -11425,7 +11425,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       layer = {...layer, focus: {...layer.focus, ...(labeled ? {labeled} : {})}};
     }
     // A combo draws on its composed primary and secondary scales in both engines (FR-20, P7); one with reference lines (LH-110) on its
-    // composed plot too, one without them in each engine's own plot.
+    // composed plot too, one without them on the preview's plot,
+    // which the PPTX export writes as well (opf#1563).
     const secondaryValueAxis=drawn.data.ok&&drawn.data.combo?chartComboAxes(drawn.chart,drawn.data,{width:box.width,height:Math.max(1,box.height-(layer?.header?.height??0)),scale,minFontSizePx:settings.minFontSizePx,language})?.secondary:undefined;
     if(drawn.data.ok&&drawn.data.combo&&references.length&&valueAxis&&!layer?.plot){const plot=chartPlotInset(drawn.chart,drawn.data,{valueAxis,...(secondaryValueAxis?{secondaryValueAxis}:{}),...(layer?{layer}:{})},{...geometry,measure:(text:string,size:number)=>measure(text,size,400)});if(plot)layer={...layer,plot};}
     return valueAxis || layer ? {...(valueAxis ? {valueAxis} : {}),...(secondaryValueAxis?{secondaryValueAxis}:{}), ...(layer ? {layer} : {})} : undefined;

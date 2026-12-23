@@ -4796,7 +4796,7 @@ function applyChartTextSize(xml, size) {
 // the room for those names out of an outer box, but Keynote leaves none and draws them past the chart frame, cut off ("Cranes" read
 // "ranes"); outside an inner plot both draw them whole. opf#1554: the plot of such a chart ended at the outer box on the sides without axis
 // labels, so its bars were about 5% longer (columns 10% taller) than the preview's, which keeps the value labels' room there.
-function previewPlot(chart, chartData, layer, valueAxis, region, {scale, context, options, presentation}) {
+function previewPlot(chart, chartData, layer, valueAxis, region, {scale, secondaryValueAxis, context, options, presentation}) {
   const data = resolveChartData(isDatasetRef(chart?.data) ? inlineChartData(chart, presentation) : chart, presentation);
   if (!data.ok) return undefined;
   const box = {x: region.x * 96, y: region.y * 96, width: region.w * 96, height: region.h * 96};
@@ -4809,7 +4809,7 @@ function previewPlot(chart, chartData, layer, valueAxis, region, {scale, context
   // preview's plot of a bar chart with options, keeps none).
   // (An outer plot area written below a header row is replaced by the preview's plot all the same, opf#1492: Keynote reads a manual box as the
   // inner plot, and cuts the category names of a chart left on the outer box.)
-  const inset = barInset ?? chartPlotInset(chart, data, {valueAxis, ...(layer ? {layer} : {})}, {...geometry, box});
+  const inset = barInset ?? chartPlotInset(chart, data, {valueAxis, ...(secondaryValueAxis ? {secondaryValueAxis} : {}), ...(layer ? {layer} : {})}, {...geometry, box});
   if (!inset) return undefined;
   const fraction = value => Number(Math.min(1, Math.max(0, value)).toFixed(4));
   const left = inset.left / box.width, top = inset.top / box.height, right = 1 - inset.right / box.width, bottom = 1 - inset.bottom / box.height;
@@ -5088,12 +5088,17 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   // the tallest column (or longest bar) keeps the room the preview gives it. opf#1554: so does a chart with negative values, whose category
   // names stand at the low edge, outside the inner plot (Keynote reads them so too).
   if (!layerXml.layout.plot?.target && ['bar', 'line', 'area'].includes(chartData.type) && !chartData.combo
-    && (layerXml.layout.plot || (chartData.type === 'bar' && layerXml.options.valAxisHidden === true && chartOptions.dataLabels)
-      // opf#1513: a chart with a legend option has no header row (the author chose its legend), so no plot area of core's: it is the preview's.
-      // Only where the option shows a legend: a chart with `legend: "none"` keeps the plot it had (PowerPoint's own for a column chart
-      // without labels), which the reference Name measurement of scripts/native-acceptance was taken with (its export is pinned there).
-      || (chartData.type === 'bar' && typeof chart?.legend === 'string' && chart.legend !== 'none'))) {
+    // opf#1277: with or without a header row or a legend, whatever its options. One chart is left out: a column or bar chart with
+    // `legend: "none"` and no data labels keeps PowerPoint's own plot, which the reference Name measurement of scripts/native-acceptance was
+    // taken with (its export is pinned there; opf#1536).
+    && !(chartData.type === 'bar' && !layerXml.layout.plot && chart?.legend === 'none' && !chartOptions.dataLabels)) {
     const plotBox = previewPlot(chart, chartData, layer, chartLayout?.valueAxis, region, {scale, context, options, presentation});
+    if (plotBox) layerXml.layout.plot = plotBox;
+  }
+  // opf#1563: so has a combo chart, whose outer or automatic plot PowerPoint sized itself, and below which Keynote drew the category names.
+  // (A Pareto chart drawn as a combo keeps its own axes, which core does not compose.)
+  else if (!layerXml.layout.plot?.target && chartData.combo && !chartData.paretoCombo && chartLayout?.valueAxis) {
+    const plotBox = previewPlot(chart, chartData, layer, chartLayout.valueAxis, region, {scale, secondaryValueAxis: chartLayout.secondaryValueAxis, context, options, presentation});
     if (plotBox) layerXml.layout.plot = plotBox;
   }
   // opf#1430: a pie or doughnut has the preview's square (circularPlot).
