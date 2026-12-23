@@ -24,7 +24,7 @@ type Target = { kind: "deck"; format: DeckFormat } | { kind: "export"; format: E
 const MD_INPUT = ["split", "title"] as const;
 const YAML_INPUT = ["aliases"] as const;
 const PPTX_INPUT = ["signals"] as const;
-const EXPORT_ONLY = ["slides", "include-hidden", "paginate", "keep-slides", "scale", "raster", "text", "charts", "diagrams", "provenance", "images", "body-text", "smart-art", "slide-numbers", "typefaces", "reader", "embed-fonts", "as", "date", "asset-dir", "fonts"] as const;
+const EXPORT_ONLY = ["slides", "include-hidden", "paginate", "keep-slides", "scale", "raster", "text", "charts", "diagrams", "provenance", "images", "body-text", "smart-art", "slide-numbers", "typefaces", "reader", "embed-fonts", "as", "date", "asset-dir", "offline", "fonts"] as const;
 const MEDIA: Record<string, string> = { svg: "image/svg+xml", png: "image/png", pdf: "application/pdf", pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation", zip: "application/zip" };
 
 export const spec: CommandSpec = {
@@ -35,7 +35,7 @@ export const spec: CommandSpec = {
 	positional: [2, 2],
 	values: ["from", "to", "fail-on", "split", "title", "signals", "slides", "scale", "text", "charts", "diagrams", "provenance", "images", "body-text", "smart-art", "slide-numbers", "typefaces", "reader", "embed-fonts", "as", "date", "asset-dir"],
 	repeated: ["fonts"],
-	flags: ["force", "aliases", "schema-comment", "drop-unsupported", "include-hidden", "paginate", "keep-slides", "raster"],
+	flags: ["force", "aliases", "schema-comment", "drop-unsupported", "include-hidden", "paginate", "keep-slides", "raster", "offline"],
 	help: `Formats. Input: .json, .opf.yaml/.yaml/.yml, .opf.md and a plain .md (OPF Markdown, an outline included), .pptx, or -
 (stdin: --from json|yaml|md|pptx, else text starting with { or [ is JSON). Output: .json, .opf.yaml/.yml, .opf.md, .pdf, .pptx,
 .png and .svg (one file per slide beside the output: slides/deck.png gives slides/deck-1.png, padded to the largest slide
@@ -54,7 +54,7 @@ Flags, each only where its format is involved (otherwise exit 2):
   Markdown output  --drop-unsupported             leave out what the dialect has no syntax for (listed as loss) instead of
                                                   embedding it as YAML in a fence
   pdf, png, svg    --slides <1,3-5>  --include-hidden
-  pdf, png, svg,   --date <YYYY-MM-DD>  --fonts <dir>... (.ttf and .otf files)  --asset-dir <dir>
+  pdf, png, svg,   --date <YYYY-MM-DD>  --fonts <dir>... (.ttf and .otf files)  --asset-dir <dir>  --offline
   and pptx         --paginate                     split every slide that overflows, as opf paginate does. Without it a slide
                                                   of sibling blocks of one kind (eight timelines) that overflows continues on
                                                   further slides between whole blocks (slide-continued, report continued)
@@ -331,6 +331,7 @@ async function exportDeck(
 			assetDir: text("asset-dir") ?? (inputFile === "-" ? process.cwd() : path.dirname(path.resolve(inputFile))),
 			text: text("text"),
 			raster: options.raster === true ? true : undefined,
+			offline: options.offline === true ? true : undefined,
 			charts: text("charts"),
 			diagrams: text("diagrams"),
 			provenance: text("provenance"),

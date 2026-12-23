@@ -22,7 +22,8 @@ import {
   resolveDrawnFontFamilies,
   resolveSlideContext,
   resolveVariables,
-  validate
+  validate,
+  assetSource, clipValue
 } from "@openpresentation/opf";
 import { adjustedFontSize, baselineShift, createScriptFonts } from "./script-fonts.js";
 import { isSymbolEncodedFamily } from "./symbol-fonts.js";
@@ -1504,7 +1505,9 @@ function resolveImageSource(item, bound, options) {
   // An SVG data URI (base64 or text, any encoding) is drawn as an image too, as a base64 URI: an SVG used as an image never
   // runs scripts or loads anything outside itself, in a browser or in the PNG/PDF rasterizer.
   const svg = typeof source === "string" ? svgImageSource(source) : null;
-  const drawable = svg !== null || (typeof source === "string" && /^data:image\/(png|jpeg|gif|webp);base64,/i.test(source));
+  // opf#1865: a page that shows the SVG inline (`live`) lets the browser load the pictures: an https address, or whatever address the host resolved.
+  const linked = options.live === true && typeof source === "string" && (/^https:/i.test(source) || (source !== asset.src && /^(?:https?|blob):/i.test(source)));
+  const drawable = svg !== null || linked || (typeof source === "string" && /^data:image\/(png|jpeg|gif|webp);base64,/i.test(source));
   return { asset, source: svg ?? source, drawable, missingReference };
 }
 
@@ -1765,6 +1768,16 @@ function mediaAsset(value, assets) {
 
 function renderMedia(item, box, bound, options) {
   const asset = mediaAsset(item.value, bound.assets);
+  const clip = clipValue(item.value), preview = clipPreview(clip, item, bound, options);
+  // opf#1865: what a presenter needs to play the clip over this drawing. Only a live page gets it: an exported SVG plays nothing.
+  const live = options.live === true && clip ? { "data-opf-video": item.path, "data-opf-video-clip": JSON.stringify({ ...clip, src: assetSource({ assets: bound.assets }, clip.src),
+    ...(typeof clip.captions === "string" ? { captions: assetSource({ assets: bound.assets }, clip.captions) } : {}), title: asset.title, alt: asset.alt, fill: bound.design.colors.surface }) } : {};
+  const area = options.live === true && clip ? [tag("rect", { ...HIDDEN, "data-opf-video-area": "true", x: box.x, y: box.y, width: box.width, height: box.height, fill: "none", "pointer-events": "all" })] : [];
+  if (preview !== undefined) return tag("g", { ...traceAttrs(options, item.path), ...live, role: "img", "aria-label": asset.alt || asset.title || "Video" }, [
+    tag("rect", { ...HIDDEN, x: box.x, y: box.y, width: box.width, height: box.height, fill: bound.design.colors.surface, ...traceAttrs(options, item.path) }),
+    tag("image", { ...HIDDEN, href: preview, x: box.x, y: box.y, width: box.width, height: box.height, preserveAspectRatio: "xMidYMid meet" }),
+    ...area
+  ].join("\n"));
   const iconBox = centeredBox(box, 72, 72);
   const children = [
     tag("rect", {
@@ -1801,9 +1814,22 @@ function renderMedia(item, box, bound, options) {
       fill: bound.design.colors.mutedText,
       options,
       align: "center"
-    })
+    }),
+    ...area
   ];
-  return tag("g", traceAttrs(options, item.path), children.join("\n"));
+  return tag("g", { ...traceAttrs(options, item.path), ...live }, children.join("\n"));
+}
+
+// The drawable source of a clip's `preview`, or undefined (reported once) so the media placeholder is drawn instead.
+function clipPreview(clip, item, bound, options) {
+  if (clip?.preview === undefined) return undefined;
+  const resolved = resolveImageSource({ value: clip.preview, path: item.path }, bound, options);
+  if (resolved.drawable) return resolved.source;
+  const reason = resolved.missingReference ? "missing-reference" : "unsupported-source";
+  const message = unresolvedImageMessage("Video preview", clip.preview, resolved.missingReference, "the preview draws the video placeholder instead");
+  if (options.strictAssets) throw new OPFRenderError("unresolved-asset", message, { path: `${item.path}.preview`, reason });
+  reportDiagnostic({ code: "unresolved-asset", path: `${item.path}.preview`, message, reason, source: clip.preview, assetId: resolved.missingReference, description: clip.title ?? clip.alt ?? "Video", placeholder: "video" }, options);
+  return undefined;
 }
 
 // FR-08: an embed is drawn as its static form, wherever the page is not shown live: the `preview` picture whole (contain) on the scheme's

@@ -187,7 +187,7 @@ function targetOf(output: string | undefined, options: ConvertOptions, flags: bo
 }
 
 /** The options of an export output. A deck output takes none of them. */
-const EXPORT_ONLY = ["slides", "includeHidden", "paginate", "scale", "raster", "text", "charts", "diagrams", "provenance", "images", "bodyText", "smartArt", "slideNumbers", "typefaces", "reader", "embedFonts", "as", "date", "fonts", "assetDir"] as const;
+const EXPORT_ONLY = ["slides", "includeHidden", "paginate", "scale", "raster", "text", "charts", "diagrams", "provenance", "images", "bodyText", "smartArt", "slideNumbers", "typefaces", "reader", "embedFonts", "as", "date", "fonts", "assetDir", "offline"] as const;
 const given = (value: unknown) => value !== undefined && value !== false && !(Array.isArray(value) && value.length === 0);
 
 /** Which option applies to which format (`opf convert`'s rule), with each option named as the command's flag when `flags` is set. */

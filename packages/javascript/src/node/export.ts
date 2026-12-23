@@ -5,6 +5,7 @@
 //
 // Output is deterministic: no network, no system fonts, no clock unless `date` is given, bundled fonts plus the files the
 // caller names, so the same presentation gives the same bytes on every machine.
+import { remoteAssetSources } from "../stats.js";
 import { statSync } from "node:fs";
 import path from "node:path";
 import { ensureIcons } from "../icons.js";
@@ -118,6 +119,11 @@ export interface ExportOptions {
 	date?: string;
 	/** The directory a presentation's relative image paths resolve against. Omitted: no local file is read (data URIs and remote references work as the engines handle them). */
 	assetDir?: string;
+	/**
+	 * opf#1865: pictures at https addresses are downloaded and put into the output (at most 32 MB each; no address inside a private
+	 * network, no cookies or credentials). `true` downloads nothing: such a picture is drawn as its placeholder and reported.
+	 */
+	offline?: boolean;
 	/**
 	 * LH-145: read the pixels of the picture backgrounds (data URIs, `asset:` references and local files, each decoded once) so the automatic
 	 * scrim under text on a picture is sized for the picture in every format: none on a dark photo under light text. Default true. `false`
@@ -324,6 +330,7 @@ export async function runExport(presentation: unknown, options: ResolvedExportOp
 	const userFonts = options.fonts ? [] : (ctx.userFonts ?? (await listFontDirectories(options.fontFolders, ctx.flags ? "--fonts" : "fonts")));
 
 	const resolver = createImageResolver(assetRoot(options.assetDir, ctx.flags), reporter, ctx.flags ? "pass --asset-dir" : "pass assetDir");
+	await resolver.prefetch(remoteAssetSources(presentation), { offline: options.offline === true });
 	// LH-14: the icon sets the deck names (the gallery loads each set on first use) and its icons' SVG files, read as its images are (the
 	// asset directory only; nothing is fetched), before anything composes the deck.
 	await ensureIcons(presentation, { catalogs, readSource: iconSourceReader(undefined, resolver) });

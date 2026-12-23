@@ -1,13 +1,17 @@
 // RR-28: the slideshow player. `present()` takes a deck over the screen (full-screen, keyboard and swipe driven) and can open a
 // speaker view in a second window with the current and next slide, plain-text notes, a timer and the clock. Every window
 // shows the renderer's own SVG; windows of one deck follow each other over a BroadcastChannel (same origin). Hidden
-// slides are skipped. No transitions or builds (deferred, opf#250) and no rich notes (opf#251): notes are plain text.
+// slides are skipped. The audience window plays the slides' clips, timers and transitions (opf#1865); the speaker view only follows.
+// No builds and no rich notes (opf#251): notes are plain text.
 import {
   DeckError, counterText, createCursor, createDeckStore, createSync, createTimer, deckChannelName, formatDuration, localIsoDate, newSurfaceId,
   linkAt, parseDeckDocument, plainText, presentableIndexes, prepareSlideSvg, sanitizeSvgTree, slideIndexById, slideLabel, stateWins, svgDimensions,
 } from "./deck-runtime.js";
 import { loadPreviewFonts } from "./preview-fonts.js";
 import { mountLiveEmbeds } from "./live-embeds.js";
+import { mountLiveClips } from "./live-clips.js";
+import { createSlideClock } from "./slide-clock.js";
+import { clipLength } from "@openpresentation/opf";
 
 export { DeckError } from "./deck-runtime.js";
 
@@ -29,6 +33,11 @@ const AUDIENCE_CSS = `
 .hud button:hover { background: rgb(255 255 255 / 0.3); }
 .hud button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .hud button[aria-disabled="true"] { opacity: 0.4; cursor: default; }
+.hud .views { display: flex; gap: 0; border-radius: 8px; overflow: hidden; border: 1px solid rgb(255 255 255 / 0.5); }
+.hud .views button { border: 0; border-radius: 0; }
+.hud .views button[aria-pressed="true"] { background: #fff; color: #000; }
+.leaving { position: absolute; inset: 0; pointer-events: none; }
+.leaving svg.opf-slide { display: block; width: 100%; height: 100%; }
 .hud .counter { min-width: 5em; text-align: center; font-variant-numeric: tabular-nums; }
 .player.idle .hud:not(:focus-within) { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) { .hud { transition: opacity 200ms; } }
@@ -131,6 +140,8 @@ function keyAction(event, buffer) {
     case "w": case "W": case ",": return { type: "blank", mode: "white" };
     case "s": case "S": return { type: "speaker" };
     case "f": case "F": return { type: "fullscreen" };
+    case "k": case "K": return { type: "playback" };
+    case "v": case "V": return { type: "view" };
     default: return undefined;
   }
 }
@@ -143,6 +154,8 @@ class Surface {
   constructor({ role, doc, win, store, cursor, session, view, channelName }) {
     Object.assign(this, { role, doc, win, store, cursor, session, view });
     this.blank = "none";
+    // opf#1865: the label of the view a viewer switched to on this slide; undefined shows the first.
+    this.shown = undefined;
     this.digits = "";
     this.id = newSurfaceId();
     // The revision of the state this window shows (-1: nothing has been agreed yet) and whether it still waits for an answer to its hello.
@@ -159,7 +172,7 @@ class Surface {
   }
 
   // LH-99: the page of a slide the export continues travels with the slide, so every window shows the same step.
-  state() { return { index: this.cursor.index, page: this.cursor.page, blank: this.blank, rev: this.rev }; }
+  state() { return { index: this.cursor.index, page: this.cursor.page, blank: this.blank, shown: this.shown, rev: this.rev }; }
 
   /** Say hello: the other windows of the show answer with where it is, and this window takes the first answer. */
   join() { this.joining = true; this.sync.hello(); }
@@ -174,15 +187,21 @@ class Surface {
   }
 
   /** Move to a state. `broadcast` is false for a state that came from another window. */
-  apply({ index, page, blank }, { broadcast = true } = {}) {
+  apply({ index, page, blank, shown }, { broadcast = true } = {}) {
+    const before = { position: this.cursor.position, page: this.cursor.page };
     const moved = index !== undefined ? this.cursor.gotoIndex(index, page ?? 0) : false;
     const blankChanged = blank !== undefined && blank !== this.blank;
     if (blankChanged) this.blank = blank;
-    if (!moved && !blankChanged) return false;
+    // A move opens the slide on its first view, unless the window that moved says which one it shows.
+    const wanted = index === undefined && !moved ? (shown ?? this.shown) : shown;
+    const viewChanged = wanted !== this.shown && !(moved && wanted === undefined);
+    this.shown = wanted;
+    if (!moved && !blankChanged && !viewChanged) return false;
     if (broadcast) { this.rev += 1; this.joining = false; }
     if (moved) this.setDigits("");
-    this.view.render(this);
-    this.session.notify(this, { moved, blankChanged });
+    const forward = moved && (this.cursor.position > before.position);
+    this.view.render(this, { moved, forward, viewChanged });
+    this.session.notify(this, { moved, blankChanged, viewChanged });
     if (broadcast) {
       this.sync.post(this.state());
       // Without BroadcastChannel the windows of one show still follow each other directly.
@@ -205,6 +224,13 @@ class Surface {
   first() { return this.navigate(0); }
   last() { const position = this.cursor.total - 1; return this.navigate(position, this.store.pages(this.cursor.sequence[position]) - 1); }
   goto(number) { return this.navigate(number - 1); }
+  /** opf#1865: show the view with this label, or the next one. Returns whether the slide has another view to show. */
+  setView(label) {
+    const labels = this.store.views(this.cursor.index);
+    if (labels.length < 2) return false;
+    const next = label ?? labels[(labels.indexOf(this.shown ?? labels[0]) + 1) % labels.length];
+    return labels.includes(next) && next !== (this.shown ?? labels[0]) ? this.apply({ shown: next }) : false;
+  }
   setBlank(mode) { return this.apply({ blank: this.blank === mode ? "none" : mode }); }
   /**
    * FR-03: the slide a `slide:<id>` link names, on its first page. A hidden slide is not in the sequence the show plays (`includeHidden`
@@ -242,6 +268,8 @@ class Surface {
       case "exit": this.session.exit(this); break;
       case "speaker": this.session.openPresenterView(); break;
       case "fullscreen": this.session.toggleFullscreen(); break;
+      case "playback": this.session.togglePlayback(); break;
+      case "view": this.setView(); break;
       default:
         this.setDigits("");
         if (this.blank !== "none") this.apply({ blank: "none" });
@@ -282,25 +310,48 @@ function mountAudience({ doc, win, container, session, embeds }) {
   parts.counter = el("span", { class: "counter" }, parts.counterText);
   parts.speaker = el("button", { type: "button", "aria-label": "Open speaker view (S)" }, "Speaker view");
   parts.exit = el("button", { type: "button", "aria-label": "Exit slideshow (Escape)" }, "Exit");
-  parts.hud = el("div", { class: "hud", role: "group", "aria-label": "Slideshow controls" }, parts.prev, parts.counter, parts.next, parts.speaker, parts.exit);
+  parts.playback = el("button", { type: "button", "aria-label": "Pause (K)" }, "Pause");
+  parts.playback.hidden = true;
+  parts.views = el("div", { class: "views", role: "group", "aria-label": "Views" });
+  parts.views.hidden = true;
+  parts.hud = el("div", { class: "hud", role: "group", "aria-label": "Slideshow controls" }, parts.prev, parts.counter, parts.next, parts.views, parts.playback, parts.speaker, parts.exit);
   parts.goto = el("div", { class: "goto", role: "status" });
   parts.goto.hidden = true;
   parts.live = el("div", { class: "sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" });
   parts.root = el("div", { class: "player", role: "dialog", "aria-modal": "true", "aria-label": "Slideshow", tabindex: "-1" }, parts.stage, parts.blank, parts.message, parts.hud, parts.goto, parts.live);
   root.append(parts.root);
 
+  const clock = createSlideClock({ now: () => win.performance.now(), setTimeout: win.setTimeout.bind(win), clearTimeout: win.clearTimeout.bind(win) });
+  const reduced = () => win.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+  let motion, drawnKey;
+  const settle = () => { motion?.finish(); motion = undefined; };
   const view = {
+    clock, clips: undefined, paused: false,
     host, parts, surface: undefined, idleTimer: undefined, swiped: false, start: undefined, previouslyInert: [], drawn: false, returnFocus: undefined,
     setName(name) { parts.root.setAttribute("aria-label", `Slideshow: ${name}`); },
     failed(message) { parts.message.setAttribute("role", "alert"); parts.message.hidden = false; parts.message.textContent = message; },
-    render(surface) {
+    render(surface, change = {}) {
       const { cursor, store } = surface;
       const info = store.info(cursor.index);
+      const key = `${cursor.index}:${cursor.page}:${surface.shown ?? ""}`;
+      // A blank screen covers the slide and stops what plays on it; the slide itself stays as it is.
+      if (key === drawnKey && !change.redraw) { view.cover(surface); return; }
       let svg;
-      try { svg = store.svg(cursor.index, cursor.page); } catch (error) { view.failed(error.message); return; }
+      try { svg = store.svg(cursor.index, cursor.page, surface.shown); } catch (error) { view.failed(error.message); return; }
       parts.message.hidden = true;
+      settle();
+      const leaving = drawnKey === undefined ? [] : [parts.slide.firstElementChild, view.clips?.freeze()].filter(Boolean);
+      drawnKey = key;
       view.live?.destroy();
+      view.clips?.destroy();
+      clock.stop();
       const { width, height } = drawInto(parts.slide, svg, doc);
+      view.afterClip = undefined;
+      if (change.moved && view.paused) { view.paused = false; view.holds.delete("paused"); clock.release("paused"); }
+      view.clips = mountLiveClips({
+        host: parts.slide, svg: parts.slide.firstElementChild, baseUrl: store.baseUrl, document: doc, autoplay: false,
+        onstate: () => view.showPlayback(), onend: (clip) => view.clipEnded(clip), onerror: (clip, message) => session.report("clip-failed", message, clip.path),
+      });
       // FR-08: the pages the host allows (the `embeds` option) are shown live over their static form; none by default.
       view.live = mountLiveEmbeds({ host: parts.slide, svg: parts.slide.firstElementChild, embeds, document: doc });
       parts.frame.style.setProperty("--ratio", `${width} / ${height}`);
@@ -310,14 +361,102 @@ function mountAudience({ doc, win, container, session, embeds }) {
       parts.counterText.textContent = counterText(cursor.number, cursor.total, cursor.page + 1, cursor.pages);
       parts.prev.setAttribute("aria-disabled", String(cursor.atStart));
       parts.next.setAttribute("aria-disabled", String(cursor.atEnd));
-      parts.blank.hidden = surface.blank === "none";
-      parts.blank.className = `blank ${surface.blank === "white" ? "white" : "black"}`;
-      // Announce a new slide, and a blank screen; not the first draw.
-      if (view.drawn) parts.live.textContent = surface.blank !== "none" ? `${surface.blank === "white" ? "White" : "Black"} screen` : label;
+      const labels = store.views(cursor.index), shown = surface.shown ?? labels[0];
+      parts.views.hidden = labels.length < 2;
+      // The switch keeps its buttons while the slide stays, so the pressed one keeps focus.
+      if (parts.views.dataset.slide !== String(cursor.index)) {
+        parts.views.dataset.slide = String(cursor.index);
+        parts.views.replaceChildren(...(labels.length < 2 ? [] : labels.map((name) => { const button = el("button", { type: "button" }, name); button.addEventListener("click", () => view.surface?.setView(name)); return button; })));
+      }
+      [...parts.views.children].forEach((button, index) => button.setAttribute("aria-pressed", String(labels[index] === shown)));
+      if (view.drawn) parts.live.textContent = change.viewChanged && !change.moved ? `${shown} view` : label;
       view.drawn = true;
+      view.cover(surface);
+      const transition = change.moved && change.forward && leaving.length && surface.blank === "none" && !reduced() ? store.transition(cursor.index) : undefined;
+      // Pages of one continued slide follow each other with a cut.
+      if (transition && transition.type !== "none" && cursor.page === 0) view.arrive(transition, leaving, () => view.begin(surface));
+      else view.begin(surface);
       this.renderDigits(surface);
       const next = cursor.peek(1);
       if (next) win.setTimeout(() => { try { store.svg(next.index, next.page); } catch { /* shown (and reported) when reached */ } }, 0);
+    },
+    /** Show or remove the blank screen; under one, clips and the slide's clock wait. */
+    cover(surface) {
+      const blank = surface.blank !== "none", was = !parts.blank.hidden;
+      parts.blank.hidden = !blank;
+      parts.blank.className = `blank ${surface.blank === "white" ? "white" : "black"}`;
+      if (blank) parts.live.textContent = `${surface.blank === "white" ? "White" : "Black"} screen`;
+      else if (was) parts.live.textContent = parts.slide.getAttribute("aria-label");
+      view.hold("blank", blank);
+    },
+    /** Stop, or let go on, everything that runs on the slide, for one reason among several. */
+    hold(reason, held) {
+      if (held) { if (!view.holds.size) view.clips?.pause(); view.holds.add(reason); clock.hold(reason); }
+      else if (view.holds.delete(reason)) { clock.release(reason); if (!view.holds.size) view.clips?.resume(); }
+    },
+    holds: new Set(),
+    /** The slide arrives over the one that leaves; its clips and clock start when it is there. */
+    arrive({ type, duration }, leaving, done) {
+      const old = el("div", { class: "leaving", "aria-hidden": "true" });
+      old.append(...leaving);
+      const rtl = /^(?:ar|he|iw|fa|ur|ps|sd|ug|yi|dv|ckb)(?:-|$)/i.test(String(view.surface?.store.document.language ?? "")) ? -1 : 1, timing = { duration: duration * 1000, easing: "ease-in-out", fill: "both" };
+      // A cover and a push come in over or beside the old slide; the others draw the new slide on top of it.
+      parts.frame.insertBefore(old, parts.slide);
+      const enter = { fade: [{ opacity: 0 }, { opacity: 1 }], wipe: [{ clipPath: rtl > 0 ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)" }, { clipPath: "inset(0)" }], push: [{ transform: `translateX(${100 * rtl}%)` }, { transform: "none" }], cover: [{ transform: `translateX(${100 * rtl}%)` }, { transform: "none" }] }[type];
+      const animations = [parts.slide.animate(enter, timing)];
+      if (type === "push") animations.push(old.animate([{ transform: "none" }, { transform: `translateX(${-100 * rtl}%)` }], timing));
+      parts.frame.style.overflow = "hidden";
+      let ended = false;
+      const finish = () => { if (ended) return; ended = true; for (const animation of animations) animation.cancel(); old.remove(); parts.frame.style.overflow = ""; };
+      motion = { finish };
+      animations[0].finished.then(() => { if (ended) return; finish(); motion = undefined; done(); }, () => {});
+    },
+    /** Start the slide: its clips that play by themselves, and its clock. */
+    begin(surface) {
+      const still = reduced();
+      if (!still) for (const entry of view.clips.clips) if (entry.clip.play !== "click") entry.play();
+      if (view.holds.size) view.clips.pause();
+      view.schedule(surface, still);
+      view.showPlayback();
+    },
+    /**
+     * `design.advance`: a slide that moves on by time counts its `after` and `hold`, split evenly between the pages it continues on, as
+     * the recorded timeline does. One that waits for its clip moves on when the clip ends. A viewer who switched the view is exploring:
+     * the slide then waits for them, as does one whose clip does not load.
+     */
+    schedule(surface, still) {
+      const { on, after, hold } = surface.store.advance(surface.cursor.index);
+      if (on === "click" || after === undefined || surface.shown !== undefined || !surface.cursor.peek(1)) return;
+      const step = () => { if (!surface.next()) view.showPlayback(); };
+      if (typeof after === "number") { clock.start(((after + hold) * 1000) / surface.cursor.pages, step); return; }
+      const first = view.clips.clips[0];
+      if (!first) return;
+      view.afterClip = { entry: first, hold: hold * 1000, step };
+      // Reduced motion keeps the schedule without the movement: the clip's length is counted instead of played.
+      if (still) {
+        const count = () => { if (view.afterClip?.entry === first && Number.isFinite(first.video.duration)) { view.afterClip = undefined; clock.start(clipLength(first.clip, first.video.duration) + hold * 1000, step); view.showPlayback(); } };
+        if (first.video.readyState >= 1) count(); else first.video.addEventListener("loadedmetadata", count, { once: true });
+      }
+    },
+    clipEnded(entry) {
+      const waiting = view.afterClip;
+      if (waiting?.entry !== entry) return;
+      view.afterClip = undefined;
+      clock.start(waiting.hold, waiting.step);
+    },
+    /** The Pause button shows while something runs, or is paused, on the slide. */
+    showPlayback() {
+      const running = view.clips?.playing || clock.active;
+      parts.playback.hidden = !running && !view.paused;
+      parts.playback.textContent = view.paused ? "Play" : "Pause";
+      parts.playback.setAttribute("aria-label", `${view.paused ? "Play" : "Pause"} (K)`);
+    },
+    togglePlayback() {
+      if (view.paused) { view.paused = false; view.hold("paused", false); }
+      else if (view.clips?.playing || clock.active) { view.paused = true; view.hold("paused", true); }
+      else if (!view.clips?.toggle()) return false;
+      view.showPlayback();
+      return true;
     },
     renderDigits(surface) {
       parts.goto.hidden = !surface.digits;
@@ -344,7 +483,11 @@ function mountAudience({ doc, win, container, session, embeds }) {
     },
     dispose() {
       win.clearTimeout(view.idleTimer);
+      doc.removeEventListener("visibilitychange", onVisibility);
+      settle();
+      clock.stop();
       view.live?.destroy();
+      view.clips?.destroy();
       for (const node of view.previouslyInert) node.inert = false;
       view.previouslyInert = [];
       host.remove();
@@ -353,6 +496,16 @@ function mountAudience({ doc, win, container, session, embeds }) {
     },
   };
 
+  // A page in the background shows nobody the slide, so it does not move on by itself.
+  const onVisibility = () => view.hold("hidden", doc.visibilityState === "hidden");
+  doc.addEventListener("visibilitychange", onVisibility);
+  // A picture whose address does not load is drawn as the placeholder.
+  root.addEventListener("error", (event) => {
+    if (event.target?.localName !== "image" || !view.surface) return;
+    const url = event.target.getAttribute("href");
+    if (view.surface.store.fail(url)) { session.report("asset-failed", `The picture at ${url} could not be loaded.`); view.render(view.surface, { redraw: true }); }
+  }, true);
+  parts.playback.addEventListener("click", () => view.togglePlayback());
   parts.prev.addEventListener("click", () => view.surface?.previous());
   parts.next.addEventListener("click", () => view.surface?.next());
   parts.speaker.addEventListener("click", () => session.openPresenterView());
@@ -378,7 +531,7 @@ function mountAudience({ doc, win, container, session, embeds }) {
   // Keep Tab inside the dialog.
   parts.root.addEventListener("keydown", (event) => {
     if (event.key !== "Tab") return;
-    const buttons = [...parts.hud.querySelectorAll("button")];
+    const buttons = [...parts.root.querySelectorAll("button")].filter((button) => button.offsetParent !== null || button === root.activeElement);
     const at = buttons.indexOf(root.activeElement);
     if (event.shiftKey && at <= 0) { event.preventDefault(); buttons[buttons.length - 1].focus(); }
     else if (!event.shiftKey && at === buttons.length - 1) { event.preventDefault(); buttons[0].focus(); }
@@ -451,7 +604,7 @@ function mountPresenter({ doc, win, name, session, now, duration, parent, target
       const { cursor, store } = surface;
       const info = store.info(cursor.index);
       let svg;
-      try { svg = store.svg(cursor.index, cursor.page); } catch (error) { parts.currentSlide.textContent = error.message; return; }
+      try { svg = store.svg(cursor.index, cursor.page, surface.shown); } catch (error) { parts.currentSlide.textContent = error.message; return; }
       const { width, height } = drawInto(parts.currentSlide, svg, doc);
       parts.root.style.setProperty("--ratio", `${width} / ${height}`);
       const label = slideLabel(info, cursor.number, cursor.total, cursor.page + 1, cursor.pages);
@@ -554,12 +707,23 @@ export class PlayerSession extends EventTarget {
   /** Black or white screen; `"none"` shows the slide again. */
   blank(mode = "black") { return this.primary?.apply({ blank: mode }) ?? false; }
 
-  notify(surface, { moved, blankChanged }) {
+  /** The labels of the showing slide's views (opf#1865), and the one that is shown; an empty list on a slide without `views`. */
+  get views() { return this.primary?.store.views(this.primary.cursor.index) ?? []; }
+  get view() { return this.primary?.shown ?? this.views[0]; }
+  /** Show the view with this label. */
+  setView(label) { return this.primary?.setView(label) ?? false; }
+  /** Pause, or go on with, the clips and the timer of the showing slide. */
+  togglePlayback() { return this.primary?.view.togglePlayback?.() ?? false; }
+
+  report(code, message, path) { if (!this.closed) this.dispatchEvent(new CustomEvent("diagnostic", { detail: { code, message, ...(path ? { path } : {}) } })); }
+
+  notify(surface, { moved, blankChanged, viewChanged }) {
     if (this.closed || surface !== this.primary) return;
     if (moved) {
       const info = surface.store.info(surface.cursor.index);
       this.dispatchEvent(new CustomEvent("slidechange", { detail: { slide: surface.cursor.number, total: surface.cursor.total, index: info.index, page: surface.cursor.page + 1, pages: surface.cursor.pages, id: info.id, title: info.title, notes: info.notes, section: info.section } }));
     }
+    if (viewChanged) this.dispatchEvent(new CustomEvent("viewchange", { detail: { view: this.view } }));
     if (blankChanged) this.dispatchEvent(new CustomEvent("blank", { detail: { mode: surface.blank } }));
   }
 
@@ -603,6 +767,7 @@ export class PlayerSession extends EventTarget {
     const surface = new Surface({ role: "presenter", doc, win, store, cursor, session: this, view, channelName: this.channelName });
     view.surface = surface;
     surface.blank = this.primary.blank;
+    surface.shown = this.primary.shown;
     this.surfaces.add(surface);
     this.presenter = surface;
     doc.addEventListener("keydown", surface.keydown, true);
@@ -648,6 +813,8 @@ export class PlayerSession extends EventTarget {
 const shows = new WeakMap();
 
 const isNodeLike = (value) => value && typeof value === "object" && typeof value.nodeType === "number";
+
+const sourceUrl = (source, doc) => (typeof source === "string" && !/^\s*\{/.test(source) ? new URL(source, doc.baseURI).href : isNodeLike(source) && source.src ? new URL(source.src, doc.baseURI).href : doc.baseURI);
 
 async function readSource(source, signal) {
   if (typeof source === "string") {
@@ -706,11 +873,11 @@ export async function present(source, options = {}) {
     let fonts = options.fonts;
     if (typeof fonts === "string") { try { fonts = await loadPreviewFonts(fonts, { signal: abort.signal }); } catch { fonts = undefined; } }
     const date = options.renderOptions?.date ?? localIsoDate();
-    const continuation = options.continuation !== false;
-    store = options.store ?? createDeckStore({ document: deck, fonts, renderOptions: options.renderOptions ?? {}, date, continuation });
+    const continuation = options.continuation !== false, baseUrl = options.baseUrl ?? sourceUrl(source, doc);
+    store = options.store ?? createDeckStore({ document: deck, fonts, renderOptions: options.renderOptions ?? {}, date, continuation, baseUrl });
     try { await store.ready(abort.signal); } catch (error) {
       if (!fonts || options.store) throw error;
-      store = createDeckStore({ document: deck, renderOptions: options.renderOptions ?? {}, date, continuation });
+      store = createDeckStore({ document: deck, renderOptions: options.renderOptions ?? {}, date, continuation, baseUrl });
     }
     abort.signal.throwIfAborted?.();
     session.name = plainText(deck.name) || "Presentation";

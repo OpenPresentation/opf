@@ -339,8 +339,17 @@ export function stats(presentation: unknown, options: StatsOptions = {}): Presen
  * a host with a file system checks that they exist (`opf validate` does, against the folder `opf convert` reads).
  */
 export function localAssetSources(presentation: unknown): string[] {
+  return drawnSources(presentation, 'file');
+}
+
+/** opf#1865: the web addresses of the pictures the deck draws (`http:` too, which a loader refuses with a reason), as `localAssetSources` finds the files. */
+export function remoteAssetSources(presentation: unknown): string[] {
+  return drawnSources(presentation, 'remote');
+}
+
+function drawnSources(presentation: unknown, form: 'file' | 'remote'): string[] {
   const found = new Set<string>();
-  compute(presentation, {}, (src) => found.add(src));
+  compute(presentation, {}, (src) => { if (assetForm(src) === form) found.add(src); });
   return [...found];
 }
 
@@ -363,13 +372,14 @@ function compute(presentation: unknown, options: StatsOptions, onFile?: (src: st
     if (onFile && !video) {
       let source: string | undefined = src;
       for (let hop = 0; source !== undefined && assetForm(source) === 'reference' && hop < 8; hop++) source = srcOf(registry[source.slice('asset:'.length)]);
-      if (source !== undefined && assetForm(source) === 'file' && !source.includes('{{')) onFile(source);
+      if (source !== undefined && !source.includes('{{')) onFile(source);
     }
     const form = assetForm(src);
     uses.total++;
     uses[form === 'reference' ? 'references' : form === 'embedded' ? 'embedded' : form === 'remote' ? 'remote' : 'files']++;
     if (form === 'embedded') embeddedTotal += embeddedBytes(src);
   };
+  const clipPreview = (video: unknown): void => { if (isRecord(video) && typeof video.preview === 'string') useAsset(video.preview); };
   const registryFacts = { entries: 0, embedded: 0, files: 0, remote: 0 };
   for (const entry of Object.values(registry)) {
     const src = srcOf(entry);
@@ -532,10 +542,10 @@ function compute(presentation: unknown, options: StatsOptions, onFile?: (src: st
         for (const event of events) if (isRecord(event)) { run(event.when); run(event.what); run(event.description); }
       }
       if (node.image !== undefined) slideImages += contentImage(node.image);
-      if (node.video !== undefined) { useAsset(node.video, true); images.videos++; }
+      if (node.video !== undefined) { useAsset(node.video, true); images.videos++; clipPreview(node.video); }
       for (const view of viewsOf(node)) {
         if (view.kind === 'image') slideImages += contentImage(view.value);
-        if (view.kind === 'video') { useAsset(view.value, true); images.videos++; }
+        if (view.kind === 'video') { useAsset(view.value, true); images.videos++; clipPreview(view.value); }
       }
       if (node.embed !== undefined) { const preview = embedValue(node.embed)?.preview; if (preview !== undefined) useAsset(preview); }
       if (isRecord(node.chart)) {
