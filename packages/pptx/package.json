@@ -100,7 +100,7 @@
     "resvg-napi": "0.15.2",
     "esbuild": "0.28.2",
     "playwright": "1.66.1",
-    "pptxgenjs-plus": "4.3.4"
+    "pptxgenjs-plus": "4.4.2"
   },
   "imports": {
     "#image-fallback": {
