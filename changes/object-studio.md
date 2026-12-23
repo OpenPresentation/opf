@@ -6,6 +6,8 @@ tour: [technical/relationship-charts#1, technical/diagram-families#1, technical/
 
 Search Studios by family, name or task. The shared browser finder uses the host's existing navigation links and supports keyboard navigation.
 
+Font Scheme Studio edits heading, body, accent and code faces. Where an OPF role overrides a PowerPoint font pair, changing the role preserves the underlying pair.
+
 React apps can embed any Studio with `OpfObjectStudio` or attach `OpfStudioPanel` to their own editor. The optional `@openpresentation/opf-editor/object-studio/react` entry loads the editor only on mount.
 
 Use `createStudioDraft` and `readStudioDraft` from `@openpresentation/opf-editor/object-studio` to move a working deck, slide and selected object between editors as a local OPF JSON file.

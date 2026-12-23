@@ -17,6 +17,44 @@ import { drawingObjects, drawingStudy, studioDesignKeys, studioExamples, studioK
 
 const catalogs = [gallery];
 {
+  const adapter = contentStudios["font-scheme"];
+  for (const [scheme, label, key, initial] of [
+    [{ id: "consolas", heading: "Aptos Display", major: "Lora" }, "Heading face", "heading", "Aptos Display"],
+    [{ heading: "Inter", body: "Inter" }, "Body face", "body", "Inter"],
+    [{ major: "Inter", minor: "Lora" }, "Heading face", "major", "Inter"],
+    [{ major: "Inter", minor: "Lora" }, "Body face", "minor", "Lora"],
+    [{ id: "consolas", code: "Consolas" }, "Code face", "code", "Consolas"],
+    [{ id: "figtree" }, "Accent face", "accent", "Inherit"],
+    ["consolas", "Body face", "body", "Inherit"],
+  ]) {
+    const deck = { name: "Terminal", design: { fontScheme: scheme }, slides: [{ title: "Departures", text: "Gate A12" }] };
+    const session = createEditorSession(deck, { catalogs, rejectInvalid: true });
+    const editor = { session, getDocument: () => session.presentation };
+    const control = () => {
+      const target = adapter.objects(session.presentation, 0)[0];
+      let field;
+      adapter.controls(target, editor, (name, choices, value, update) => {
+        if (name === label) field = { choices, value, update };
+      });
+      return field;
+    };
+    const original = typeof scheme === "string" ? { id: scheme } : scheme;
+    assert.equal(control().value, initial);
+    assert.ok(control().choices.includes("Figtree"));
+    control().update("Figtree");
+    assert.deepEqual(session.presentation.design.fontScheme, { ...original, [key]: "Figtree" });
+    assert.equal(control().value, "Figtree");
+    control().update("Inherit");
+    const remaining = { ...original };
+    delete remaining[key];
+    assert.deepEqual(session.presentation.design.fontScheme, remaining.id && Object.keys(remaining).length === 1 ? remaining.id : remaining);
+    if (original.heading && original.major) assert.equal(control().value, "Lora");
+    session.undo();
+    session.undo();
+    assert.deepEqual(session.presentation, deck);
+  }
+}
+{
   const deck = studioExamples("export")[1].document;
   const target = portabilityObjects(deck, "export")[0];
   assert.deepEqual(target.parts, ["extensions", exportKey]);

@@ -15,6 +15,9 @@
 
 ### 2026-12-23
 
+- **ST-03, ST-06.** Rehearsed the 26 pending notes at OPF `41fd8d601` on prepared development packages. Fourteen have examples, including two new Font Scheme Studio drafts for three notes. One checks SVG families and embedded PDF fonts. One compares Inter widths with and without HarfBuzz and checks the complete fonts in the offline SVG. Twelve notes still need examples. The 0.38.0 tour stays frozen.
+- **ST-05.** Private source downloads on the account branch `e1d8b88` follow receiving slide and block IDs. Deck Studio and MCP reject ambiguous or missing destinations before reading pins. A valid embedded deck remains available offline. Passed 558 Studio and MCP tests, the separate local account backend test and 16 Edge cases.
+
 - **ST-06, ST-07.** Composition and Group Studios edit measured track weights. The embedded panel follows source edits, rejects stale form submissions and commits a ratio in one undo step. Offline Edge checks at 320 and 1360 pixels covered the harbor repair draft, a nested group and draft export. The archived slide `example-76e77d25a613-47` also opened with its original 3:2 split and exported an edited 1:1 split.
 - **ST-07.** Rehearsed edit, clear and undo for 39 targets in the 147 starters and 60 in the release archive. The other 104 archived targets had a single track or used a layout record. The offline 320-pixel Edge check found 484 visible toolbar controls with disclosures closed and 615 with them open. All 47 pages fit the viewport in both states.
 - **ST-03.** Rehearsed pending tour inputs from OPF `951acdc3a` with local development packages. All three additions, five of thirteen changes and three of eight fixes had verified demonstrations. The other thirteen notes still need examples. The new walkthroughs check a viewer overflow repair and compare the approved chart label measurements across six engines. The rehearsal left the published 0.38.0 archive unchanged.
