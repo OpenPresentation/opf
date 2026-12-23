@@ -13051,6 +13051,10 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const groupHeight = (list: ComposedItem[]) => { if (!list.length) return 0; const span = groupSpan(list); return span.bottom - span.top; };
     // The arrangement of a region's blocks: its flow (`auto` is a grid unless a block is long; `row` keeps one row). A single-block
     // region (max: 1) stacks its block, and blocks that joined it flow by its flow.
+    // OPF 0.38.2: whether a grid arranges its blocks as in a cell wider than tall. On a slide taller than it is wide every cell counts as
+    // tall, even the short one a centered region gets, so two or three figures stack at the slide's width instead of standing in columns
+    // too narrow for them. Pictures and videos, which scale to any cell, still go by the cell.
+    const wideCell = (units: Pending[], cell: LayoutBox) => cell.width >= cell.height && (height <= width || units.every(unit => !unit.children && (unit.field === 'image' || unit.field === 'video' || unit.field === 'embed')));
     const arrangementOf = (region: LayoutRegion, units: Pending[], cell: LayoutBox): 'grid' | 'row' | 'column' => {
       if (region.name === longTextRegion) return 'column';
       // LH-135: pricing tiers are compared side by side, in one row of equal cards.
@@ -13061,7 +13065,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const flow = singleBlockRegion(region) && units.length <= 1 ? 'column' : region.flow;
       if (flow === 'column') return 'column';
       if (flow === 'grid') return 'grid';
-      const shape = gridFlowShape(units.length, cell.width >= cell.height);
+      const shape = gridFlowShape(units.length, wideCell(units, cell));
       const cards = regionCards(region);
       const cellWidth = (cell.width - gap * (shape.columns - 1)) / shape.columns - (cards ? 2 * Math.min(cardInsetPx, cell.width / 4) : 0);
       return units.some(unit => isLong(unit, cellWidth)) ? 'column' : 'grid';
@@ -13190,7 +13194,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         return atFloor ? floor : Math.max(floor, Math.min(movedNeed(units, areaWidth, cards), MOVED_SHARE * frame.height));
       }
       if (binding.arrangements.get(name) === 'lead') return leadNeeds(units, areaWidth, regionCards(region), atFloor).reduce((sum, need) => sum + need, 0) + gap * Math.max(0, leadRows(units.length, true).length - 1);
-      const shape = listGridOf(region, units, areaWidth) ?? flowShape(arrangementOf(region, units, { x: 0, y: 0, width: areaWidth, height: areaWidth / 4 }), units.length, true);
+      const shape = listGridOf(region, units, areaWidth) ?? flowShape(arrangementOf(region, units, { x: 0, y: 0, width: areaWidth, height: areaWidth / 4 }), units.length, wideCell(units, { x: 0, y: 0, width: areaWidth, height: areaWidth / 4 }));
       const cellWidth = (areaWidth - gap * (shape.columns - 1)) / shape.columns, cards = regionCards(region);
       let total = 0, index = 0;
       for (const count of shape.perRow) {
@@ -13591,7 +13595,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         const arrangement = bands ? bandColumnCount === 1 ? 'column' : 'grid' : listGrid ? 'grid' : paragraphs ? paragraphs.shape.rows === 1 ? 'row' : 'grid' : lead ? 'row' : joined ? joined.shape.rows === 1 ? 'row' : 'grid' : arrangementOf(region, units, cell);
         if (paragraphs) for (const unit of units) paragraphStarts.set(unit, paragraphs.size);
         if (lead && units[lead.lead]!.field === 'text') paragraphStarts.set(units[lead.lead]!, LEAD_NOMINAL_SIZE * scale);
-        const shape = paragraphs?.shape ?? (lead ? { columns: 2, rows: 1, perRow: [2] } : undefined) ?? listGrid ?? joined?.shape ?? flowShape(arrangement, units.length, cell.width >= cell.height);
+        const shape = paragraphs?.shape ?? (lead ? { columns: 2, rows: 1, perRow: [2] } : undefined) ?? listGrid ?? joined?.shape ?? flowShape(arrangement, units.length, wideCell(units, cell));
         // LH-43: a grid of text and lists over several rows shares one size, so its rows are sized jointly, as a list grid's are. With
         // LH-47 the grid's rows are balanced and a short last row stretches to the full width before the rows are sized; a joined
         // layout (LH-46, LH-82) keeps its own cells.

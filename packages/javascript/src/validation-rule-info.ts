@@ -637,6 +637,18 @@ export const textShrunkRule = rule(
 		approximations: 'Reads the fitted size of text and list blocks, the quote body, the code body and the smallest body cell of a table, on the 720 px reference slide. Metrics and timelines have their own scales and are not checked, nor are headings that request no size. A block whose runs set `fontSize` is the author\'s choice and is skipped; text that overflows is opf/text-overflow. The rule reports two shapes. Body text: one finding per slide, at the block shrunk the most, in reference pixels (`measured.sizePx`, `rolePx`, `ratio`, `minimumRatio`, and `blocks`, the count of shrunk blocks). Headings (FR-19): a title, subtitle or tag that requests a size (a run\'s `fontSize`, or `design.title.fontSize`, `design.titleSlide.title.fontSize` or `design.subtitle.fontSize`) is honored, its box growing to hold it; one drawn smaller because the slide cannot hold it is one finding per heading, at the run or the design key that requested the size, in points (`measured.requestedPt`, `drawnPt`, `ratio`).',
 	},
 );
+export const wordSplitRule = rule(
+	'word-split',
+	'layout',
+	'warning',
+	'A word or a number does not fit on one line and is split in the middle.',
+	'Text wraps between words. A word wider than its column is cut between two letters instead, which reads as a mistake ("Bottleneck" over "s", "27" over "%"). It happens where blocks stand side by side in narrow columns, most of all on a slide taller than it is wide.',
+	{
+		cost: 'composition',
+		standard: 'The line breaks composeSlide computed: a soft break between two letters or digits of one word, or inside a figure or between a figure and its sign.',
+		approximations: 'Reads titles, text, lists and the parts of metrics, quotes and timelines, with the fonts the check measures with. Code, tables, charts and diagrams are not read. A break after a hyphen, an at sign or a full stop inside a long address is not reported, nor is text in a script written without spaces (Chinese, Japanese, Thai). One finding per slide, at the first split word (`measured.splits` counts the texts with one).',
+	},
+);
 export const titleSlideStyleIgnoredRule = rule(
 	'title-slide-style-ignored',
 	'layout',
@@ -816,6 +828,7 @@ const implementedRules: ValidationRuleInfo[] = [
 	emptySlideRule,
 	languageTagRule,
 	textShrunkRule,
+	wordSplitRule,
 	titleSlideStyleIgnoredRule,
 	designPrecedenceRule,
 	centeredBodyRule,

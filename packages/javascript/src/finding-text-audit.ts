@@ -505,6 +505,16 @@ const textShrunk: RuleText = (finding) => {
   };
 };
 
+const wordSplit: RuleText = (finding) => {
+  const parts = match(finding.message, /^'(.+?)' does not fit on a line and is split as '(.+?)' and '(.+?)'\./);
+  if (!parts) return undefined;
+  const more = (measuredNumber(finding, "splits") ?? 1) - 1;
+  return {
+    message: `"${parts[1]}"${onSlide(finding)} does not fit on a line and is split as "${parts[2]}" and "${parts[3]}"${more > 0 ? ` (and ${more} more text${more === 1 ? "" : "s"})` : ""}.`,
+    next: "give the block more width (fewer blocks side by side), set a smaller size, or use a shorter word.",
+  };
+};
+
 const variableOverflow: RuleText = (finding) => {
   const id = match(finding.message, /^'([a-z][a-z0-9-]*)'/)?.[1];
   if (!id) return undefined;
@@ -966,6 +976,7 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/empty-slide": emptySlide,
   "opf/language-tag": languageTag,
   "opf/text-shrunk": textShrunk,
+  "opf/word-split": wordSplit,
   "opf/title-slide-style-ignored": titleSlideStyleIgnored,
   "opf/design-precedence": designPrecedence,
   "opf/variable-overflow": variableOverflow,
