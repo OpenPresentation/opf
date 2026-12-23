@@ -8,10 +8,15 @@
 | ST-04 Account pilot | Checked on the local Convex backend with test identities. Hosted Clerk verification pending | Save a private chart, reopen a pinned version, publish, discover, fork and revoke. Prove separation with two users and anonymous reads |
 | ST-05 Reuse | Local browser checks passed for all 47 Studios with synthetic account reads. Hosted checks pending | Typed API and MCP reads, portable snapshots and lock files. Verify pinning, missing items, conflicts and offline use |
 | ST-06 Visual families | All 47 adapters and embeddable panels passed local checks, including Catalog and Export | Keep the standalone layout editor available. Add the remaining families with real samples and shared contract tests |
-| ST-07 Remaining inventory | All 47 Studio handoffs verified on local Workers. Accessibility, localization and rollout checks continue | Content, media, branding, intent, data authoring and portability adapters. Check keyboard, mobile, localization, font fidelity, accessibility and worker budgets |
+| ST-07 Remaining inventory | All 47 Studio handoffs and draft downloads verified on local Workers. Unsaved return trip checked in Chart Studio. Accessibility, localization and rollout checks continue | Content, media, branding, intent, data authoring and portability adapters. Check keyboard, mobile, localization, font fidelity, accessibility and worker budgets |
 | ST-08 Rollout | Local report, hide and restore drill passed. Hosted rollout pending | Verified previews, historical replay, cross-site navigation, moderation and rollback drills before production |
 
 ## Progress
+
+### 2026-12-23
+
+- **ST-05, ST-07.** Added shared draft import and export to the editor. A Studio can transfer an unsaved deck with its exact slide and object without an account. The receiving host reviews the copy and owns its undo and save behavior. Files keep the existing version 1 JSON format.
+- **ST-07.** All 147 starter drafts reopened at their selected targets. In Edge, the 14-slide Gazette file returned from the account site to the public site with a new, unsaved legend on slide six. The account URL and write count stayed fixed. The 47 local account-site checks used simulated private reads and confirmed that draft files retained notes without adding the account ID. Hosted verification remains open.
 
 ### 2026-12-22
 

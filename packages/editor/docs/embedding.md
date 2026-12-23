@@ -45,6 +45,30 @@ Stable slide and block IDs let a panel track objects through reordering. Without
 
 **Edit fields** holds a local draft until **Apply fields** commits it. Refreshing images or finishing a font load preserves that draft and the text selection. Apply changes before switching objects or replacing the document. A submit from an outdated form cannot overwrite newer source. With a coarse pointer the toolbar and inspector use 44px minimum touch targets, including when the panel is inside a host dialog.
 
+## Transfer a Studio draft between hosts
+
+Use the Studio's action snapshot to download the current valid edit. A draft includes the entire OPF document with its embedded catalog records, notes, hidden slides and authored references. Treat it as private. A download leaves the editor's dirty state and save destination unchanged.
+
+```js
+import { createStudioDraft, readStudioDraft } from "@openpresentation/opf-editor/object-studio";
+
+// Use this action with a Chart Studio. download is the host's file-saving function.
+const downloadChart = {
+  label: "Download Studio draft",
+  async run({ deck, target, editor }) {
+    const file = await createStudioDraft("chart", deck, editor.slideIndex, target, editor.session.catalogs);
+    download(file, "chart-studio.opf.json");
+  },
+};
+
+// A file picker can open the same file in another Chart Studio.
+const { document: deck, slideIndex, initialObject } = await readStudioDraft(file, "chart");
+```
+
+The 50 MiB OPF JSON file uses the `org.openpresentation.studio` extension for a versioned selection. The reader removes that marker, checks dependencies without external catalogs, and accepts only an exact adapter target. It returns the deck and selection without applying them. A file carries no account authority or proof of origin.
+
+Show a preview of the selected slide and ask before replacing the user's work. Check for invalid source, a changed draft or an outstanding save again after review. For one undoable replacement, call `editor.setDocument(deck, { rebase: false })`. Only on success clear the prior save destination, call `editor.setSlide(slideIndex)`, then `handle.selectObject(initialObject)`. Handle a failed selection explicitly. Never use a file to choose a save destination.
+
 ## Embed an object Studio with React
 
 Use React 18 or later. Import the stylesheet once. The components load their browser code on mount. Both accept a React ref to a `StudioHandle`. The ref is null until the component mounts. Await `handle.editor.ready` before inspecting the rendered slide.

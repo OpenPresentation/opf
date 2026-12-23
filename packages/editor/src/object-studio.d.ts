@@ -10,6 +10,14 @@ export interface StudioTarget { path: string; parts?: readonly string[]; value: 
 export declare function studioSelectionParams(slideIndex: number, target: StudioTarget): URLSearchParams;
 /** Resolve an embedded deck link against its Studio, rejecting mismatched targets. */
 export declare function studioSelection(adapter: ObjectStudioAdapter, deck: unknown, params: URLSearchParams): {slideIndex: number; initialObject: string};
+/** Downloadable OPF JSON including the complete embedded deck and selected object, up to 50 MiB. */
+export declare function createStudioDraft(kind: StudioKind, deck: unknown, slideIndex: number, target: StudioTarget, catalogs?: readonly Catalog[]): Promise<Blob>;
+/** Validate a draft locally and remove its transport marker. The caller decides whether to apply the result. */
+export declare function readStudioDraft(file: Blob, kind: StudioKind): Promise<{
+  document: {name?: string; slides: unknown[]; [key: string]: unknown};
+  slideIndex: number;
+  initialObject: string;
+}>;
 export interface ObjectStudioAdapter {
   kind: string;
   objects(deck: unknown, index: number): StudioTarget[];

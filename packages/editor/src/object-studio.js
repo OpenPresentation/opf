@@ -1,7 +1,8 @@
 import { embed, resolveSlideContext, validate } from "@openpresentation/opf";
 import { resolveIdPointer, toIdPointer } from "@openpresentation/opf/ids";
 export { mountStudioFinder } from "./studio-finder.js";
-export { studioSelection, studioSelectionParams } from "./studio-navigation.js";
+import { studioSelection, studioSelectionParams } from "./studio-navigation.js";
+export { studioSelection, studioSelectionParams };
 import { CHART_LEGEND_POSITIONS, readChartOptions, setChartOptions } from "./chart-options.js";
 import { chartTypeControl, createStudioTools } from "./studio-chart-tools.js";
 import { createExampleGallery, indexStudioExamples } from "./studio-examples.js";
@@ -297,6 +298,56 @@ export const contentStudios = Object.freeze({
     });
   }),
 });
+
+const draftKey = "org.openpresentation.studio";
+const draftFormat = "opf-studio-draft/1";
+const maxDraftSize = 50 * 1024 * 1024;
+
+/** Transport only the working OPF and the exact selection. The host owns save destinations. */
+export async function createStudioDraft(kind, deck, slideIndex, target, catalogs = []) {
+  if (!studioKinds.includes(kind)) throw Error("Choose a registered Studio.");
+  if (Object.hasOwn(deck?.extensions ?? {}, draftKey)) {
+    throw Error("This deck already contains a Studio selection. Use Export to keep it unchanged.");
+  }
+  const params = studioSelectionParams(slideIndex, target);
+  const adapter = contentStudios[kind];
+  studioSelection(adapter, deck, params);
+  const saved = embed(await portableIcons(deck, catalogs), { catalogs });
+  if (saved.unresolved.length) throw Error("Resolve missing records before transferring the deck.");
+  const document = saved.document;
+  studioSelection(adapter, document, params);
+  const marker = { format: draftFormat, kind, slide: slideIndex, object: params.get("object") };
+  const draft = { ...document, extensions: { ...document.extensions, [draftKey]: marker } };
+  if (!validate(draft, { catalogs: [] }).valid) throw Error("Resolve the deck’s dependencies before downloading this draft.");
+  const file = new Blob([JSON.stringify(draft)], { type: "application/json" });
+  if (file.size > maxDraftSize) throw Error("Reduce the deck to 50 MiB or less to open a Studio draft.");
+  return file;
+}
+
+/** No host callbacks or remote lookups. The file's pointer must match a real adapter target. */
+export async function readStudioDraft(file, kind) {
+  if (file.size > maxDraftSize) throw Error("Choose a Studio draft up to 50 MiB.");
+  let document;
+  try {
+    document = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer()));
+  } catch {
+    throw Error("Choose a valid Studio draft in OPF JSON format.");
+  }
+  const extensions = document?.extensions;
+  const marker = extensions?.[draftKey];
+  if (marker?.format !== draftFormat || !studioKinds.includes(marker.kind) ||
+    !Number.isSafeInteger(marker.slide) || marker.slide < 0 || typeof marker.object !== "string") {
+    throw Error("Choose the OPF file created by Download Studio draft.");
+  }
+  if (marker.kind !== kind) throw Error("Open this draft in " + studioTitle(marker.kind) + ".");
+  delete extensions[draftKey];
+  if (!Object.keys(extensions).length) delete document.extensions;
+  if (!validate(document, { catalogs: [] }).valid || embed(document, { catalogs: [] }).unresolved.length) {
+    throw Error("The Studio draft needs a valid embedded deck.");
+  }
+  const params = new URLSearchParams({ slide: String(marker.slide), object: marker.object });
+  return { document, ...studioSelection(contentStudios[kind], document, params) };
+}
 
 export function inspectObject(deck, index, target, catalogs) {
   const { resolved } = resolveSlideContext(deck, index, { catalogs });

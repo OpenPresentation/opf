@@ -8,6 +8,8 @@ Search Studios by family, name or task. The shared browser finder uses the host'
 
 React apps can embed any Studio with `OpfObjectStudio` or attach `OpfStudioPanel` to their own editor. The optional `@openpresentation/opf-editor/object-studio/react` entry loads the editor only on mount.
 
+Use `createStudioDraft` and `readStudioDraft` from `@openpresentation/opf-editor/object-studio` to move a working deck, slide and selected object between editors as a local OPF JSON file.
+
 Attach any Studio's controls to an existing editor with `mountStudioPanel`. Deck Studio offers Chart and Table shortcuts and lists other available panels under More controls. Closing a panel preserves the document, selection and undo history. Hosts can subscribe to the editor's `readOnly` event.
 
 Browse searchable slide previews inside each Studio. The gallery renders visible examples on demand and opens the featured slide as an editable copy.
