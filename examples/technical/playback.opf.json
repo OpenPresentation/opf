@@ -1,0 +1,70 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "From orbit to silicon",
+  "description": "Views, clips, slide timing and transitions: how a satellite's camera turns light into a picture.",
+  "language": "en-US",
+  "design": {
+    "advance": { "on": "click", "after": 6 },
+    "transition": { "type": "fade", "duration": 0.6 }
+  },
+  "assets": {
+    "orbit": { "src": "./assets/orbit.mp4", "alt": "A satellite passes over Earth and follows one patch of ground" },
+    "orbit-still": { "src": "./assets/orbit.jpg", "alt": "A satellite above Earth" },
+    "sensor": { "src": "./assets/sensor.mp4", "alt": "Red, green and blue pixels rise and fall with the light" },
+    "sensor-still": { "src": "./assets/sensor.jpg", "alt": "A grid of red, green and blue pixels" }
+  },
+  "slides": [
+    {
+      "id": "title",
+      "layout": "cover-split",
+      "title": "From orbit to silicon",
+      "subtitle": "How a satellite's camera turns light into a picture",
+      "notes": "Every slide here shows one part of playback. Press V on the next slide to switch from the film to the diagram."
+    },
+    {
+      "id": "orbit",
+      "title": "A satellite photographs Earth",
+      "notes": "The film plays once and the show moves on. Press V for the diagram.",
+      "views": [
+        { "label": "Film", "video": { "src": "asset:orbit", "preview": "asset:orbit-still", "captions": "./assets/orbit.vtt", "muted": true } },
+        { "label": "Diagram", "diagram": "flowchart LR\n  Sun[Sunlight] --> Ground --> Lens --> Sensor" }
+      ],
+      "design": {
+        "advance": { "on": "click-or-time", "after": "video", "hold": 1 },
+        "transition": { "type": "push", "duration": 0.8 }
+      }
+    },
+    {
+      "id": "sensor",
+      "title": "Each pixel counts one color of light",
+      "notes": "This clip repeats until you click.",
+      "composition": { "mode": "row" },
+      "blocks": [
+        { "video": { "src": "asset:sensor", "preview": "asset:sensor-still", "loop": true, "muted": true } },
+        {
+          "items": [
+            "Half of the pixels see green",
+            "A quarter see red, and a quarter see blue",
+            "The brighter the light, the higher the count"
+          ]
+        }
+      ],
+      "design": { "transition": "cover" }
+    },
+    {
+      "id": "path",
+      "title": "The counts become a picture on the ground",
+      "notes": "This slide moves on by itself after five seconds.",
+      "diagram": "flowchart LR\n  Count[Counts] --> Chip --> Radio --> Picture",
+      "design": {
+        "advance": { "on": "time", "after": 5 },
+        "transition": "wipe"
+      }
+    },
+    {
+      "id": "end",
+      "title": "The lens finds the light. The chip makes the picture.",
+      "layout": "closing"
+    }
+  ]
+}
