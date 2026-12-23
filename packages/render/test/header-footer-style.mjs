@@ -47,3 +47,18 @@ const zones = { start: { text: 'Harbor' }, end: { text: '{{slide.number}}' } };
   assert.match(svg, />Harbor<\/text>/);
 }
 console.log('header-footer-style: ok');
+
+{
+  const quiet = {name: 'Quiet', direction: 'column', regions: [{name: 'body'}], design: {header: 'none', footer: 'none'}};
+  const slide = {layout: 'house:quiet', blocks: [{text: 'Body', region: 'body'}]};
+  const [hidden, visible, custom] = svgOf({
+    name: 'Repeated text', language: 'en', design: {theme: 'studio', header: {start: {text: 'Top'}}, footer: zones},
+    catalogs: {house: {source: 'pkg:@example/house', layouts: {quiet}}},
+    slides: [slide, {title: 'Ordinary'}, {...slide, design: {footer: {center: {text: 'Local'}}}}],
+  });
+  assert.doesNotMatch(hidden, /data-opf-furniture-kind=/);
+  assert.match(visible, /data-opf-furniture-kind="header"/);
+  assert.match(visible, /data-opf-furniture-kind="footer"/);
+  assert.doesNotMatch(custom, /data-opf-furniture-kind="header"/);
+  assert.match(custom, /data-opf-furniture-kind="footer"/);
+}

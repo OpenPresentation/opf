@@ -32,7 +32,7 @@ import {chartNumericAxes} from './chart-numeric-axes.js';
 import {chartDrawPlan} from './chart-fallback.js';
 import {intrinsicImageAspect,intrinsicImageSize} from './image-aspect.js';
 import {embedAspect} from './embed.js';
-import {designIconLevels,isTitleSlideLayout,itemAlignment,layoutType,listBulletStyle,resolveDesignHints,type DesignAlignment,type DesignSurface,type ResolvedDesignHints,type TitleStyle} from './design-hints.js';
+import {designIconLevels,isTitleSlideLayout,itemAlignment,layoutType,listBulletStyle,resolveDesignHints,resolveFurnitureContent,type DesignAlignment,type DesignSurface,type ResolvedDesignHints,type TitleStyle} from './design-hints.js';
 import {normalizeBlockRule,normalizeTitleRule,type BlockRuleSpec,type RulePosition,type TitleRuleSpec} from './title-rule.js';
 import {visualReadingOrder} from './reading-order.js';
 import { distributeWins } from './block-place-checks.js';
@@ -1948,12 +1948,11 @@ export function layoutFurniture(input: unknown, options: ComposeSlideOptions = {
   const insets=compositionInsets(settings.padding,Math.min(width,height),.08,furnitureRtl);
   const edge=Math.min(insets.top,width*.25)/2,footEdge=Math.min(insets.bottom,width*.25)/2;
   const error=(path:string,message:string,code:LayoutDiagnostic['code']='text-overflow')=>diagnostics.push({code,path,message});
-  // FR-18: the text fields of design.header and design.footer, each resolved on its own (slide, layout record, deck, theme); the zones that
-  // draw are the slide's header or footer when it names a zone (start, center, end) or is "none", else the deck's, so a slide that only
-  // restyles its footer keeps the deck's zones.
+  // Resolve the text style independently of the zones and their visibility.
   const looks=resolveDesignHints({slide,layout:options.layout,theme:{design:options.themeDesign},presentation:options.presentation,slideIndex:options.slideIndex});
   for(const kind of ['header','footer'] as const){
-    const own=record(slide.design)[kind],local=own==='none'||(own!==null&&typeof own==='object'&&!Array.isArray(own)&&['start','center','end'].some(zone=>(own as Record<string,unknown>)[zone]!==undefined)),value=local?own:options.presentation?.design?.[kind];
+    const {source,value}=resolveFurnitureContent(record(slide.design)[kind],record(record(options.layout).design)[kind],options.presentation?.design?.[kind],record(options.themeDesign)[kind]);
+    const local=source==='slide';
     if(value===undefined||value==='none')continue;
     // FR-18: design.footer.fontSize (points, 4/3 reference pixels each) replaces the 13 px default; either is raised to the readability floor.
     const look=looks[kind],size=look?.fontSize!==undefined?gridFontSize(look.fontSize*4/3*scale,minimum):defaultSize;
@@ -16039,6 +16038,6 @@ export { EYEBROW_LABEL_CHARS, EYEBROW_LABEL_WORDS, EYEBROW_TEXT_KIND, eyebrowLab
 export { bindRegions, blockKind, placedImageBlocks, regionAccepts, regionRoleRank, rootNodes, type BindRegionsOptions, type BoundBlock, type RegionBinding, type RegionBindingDiagnostic, type RegionBindingResult } from './bind-regions.js';
 export { cellBlocks, cellsInReadingOrder, gridCells, isGridCell, type CellBlock, type GridCell } from './grid-cells.js';
 export { allocateRows, gridFlowShape, LIST_WHOLE_ENTRIES, listColumnBreaks, listGridShape, shareHeights, type FlowShape, type RowDemand } from './template-geometry.js';
-export { THEME_DESIGN_KEYS } from './design-hints.js';
+export { THEME_DESIGN_KEYS, resolveFurnitureContent } from './design-hints.js';
 export { isTitleRule, normalizeBlockRule, normalizeTitleRule, RULE_BOUNDS, type BlockRuleSpec, type RulePosition, type TitleRuleSpec } from './title-rule.js';
 export { FEATURED_LABEL_MAX_CHARACTERS, FEATURED_LABEL_MAX_WORDS, FEATURED_MARK_MAX_CHARACTERS, FEATURED_MAX_CELLS, featuredCells, type FeaturedCells, type FeaturedKind } from './featured-cards.js';

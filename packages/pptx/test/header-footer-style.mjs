@@ -78,4 +78,31 @@ const plainFooter = placeholder(dec.decode(plain['ppt/slides/slide1.xml']), 'ftr
 assert.doesNotMatch(runProperties(plainFooter)[0], /\b(?:b="1"|cap|spc)=?/);
 assert.match(plainFooter, /<a:schemeClr val="tx2"\/>/);
 assert.match(dec.decode(plain['ppt/slideMasters/slideMaster1.xml']), /<a:defRPr sz="1200">/);
+
+// A hidden layout needs no furniture geometry, even on the first slide. No master
+// placeholder may leak onto it. A later slide still draws the deck's own zones.
+const quiet = {name: 'Quiet', direction: 'column', regions: [{name: 'body'}], design: {header: 'none', footer: 'none'}};
+const quietSlide = {layout: 'house:quiet', blocks: [{text: 'Example', region: 'body'}]};
+const hiddenDeck = {
+  name: 'Quiet layout', language: 'en',
+  catalogs: {house: {source: 'pkg:@example/house', layouts: {quiet}}},
+  design: {fontScheme: 'roboto', header: {start: {text: 'Deck header'}}, footer: {center: {text: 'Deck footer'}}},
+  slides: [quietSlide, {title: 'Ordinary', items: ['Example']}, {...quietSlide, design: {footer: {center: {text: 'Local footer'}}}}],
+};
+const quietBytes = await toPptx(hiddenDeck, options);
+const quietFiles = unzipSync(quietBytes);
+const slideXml = n => dec.decode(quietFiles['ppt/slides/slide' + n + '.xml']);
+assert.doesNotMatch(slideXml(1), /Deck header|Deck footer|type="ftr"/);
+assert.match(slideXml(2), /Deck header/);
+assert.match(slideXml(2), /Deck footer/);
+assert.match(slideXml(3), /Local footer/);
+assert.doesNotMatch(slideXml(3), /Deck header|Deck footer/);
+const restored = await fromPptx(quietBytes);
+assert.equal(restored.slides[0].design?.header, 'none');
+assert.equal(restored.slides[0].design?.footer, 'none');
+assert.equal(restored.slides[2].design?.footer.center.text, 'Local footer');
+// A slide style has no zones of its own when the deck supplies none.
+const styleOnly = {...quietSlide, design: {footer: {fontSize: 16}}};
+const noDeckZones = unzipSync(await toPptx({...hiddenDeck, design: {fontScheme: 'roboto'}, slides: [styleOnly]}, options));
+assert.doesNotMatch(dec.decode(noDeckZones['ppt/slides/slide1.xml']), /type="ftr"/);
 console.log('header-footer-style: ok');

@@ -1,3 +1,4 @@
+import { resolveFurnitureContent } from './design-hints.js';
 import {
 	catalogGroupDeclared,
 	catalogGroupSource,
@@ -1208,7 +1209,7 @@ export function referenceFindings(document: unknown, engine: SchemaCheckResult, 
 			}),
 		);
 	// FR-18: a design.header or design.footer size under the readability floor is drawn at the floor.
-	for (const issue of headerFooterSizeRaisedIssues(document))
+	for (const issue of headerFooterSizeRaisedIssues(document, options))
 		findings.push(
 			finding('opf/header-footer-size-raised', {
 				path: issue.path,
@@ -1463,7 +1464,7 @@ function textOptionIgnoredIssues(document: unknown): { path: string; message: st
  * slide's or the deck's size, in points, under the readability floor (the slide's composition.minFontSizePx, 16 reference pixels by
  * default) on a slide that draws that header or footer. Reported once per object that sets the size.
  */
-function headerFooterSizeRaisedIssues(document: unknown): { path: string; kind: 'header' | 'footer'; size: number; floor: number }[] {
+function headerFooterSizeRaisedIssues(document: unknown, options: CatalogOptions): { path: string; kind: 'header' | 'footer'; size: number; floor: number }[] {
 	const issues: { path: string; kind: 'header' | 'footer'; size: number; floor: number }[] = [];
 	if (!document || typeof document !== 'object' || Array.isArray(document)) return issues;
 	const root = document as Record<string, unknown>, reported = new Set<string>();
@@ -1479,11 +1480,12 @@ function headerFooterSizeRaisedIssues(document: unknown): { path: string; kind: 
 		const composition = objectOf(own.composition) ?? {};
 		const floor = typeof composition.minFontSizePx === 'number' && composition.minFontSizePx > 0 ? composition.minFontSizePx : 16;
 		for (const kind of ['header', 'footer'] as const) {
-			// The zones that draw: the slide's header or footer, else the deck's; "none" draws none.
-			const local = objectOf(own.design)?.[kind], drawn = local !== undefined ? local : objectOf(root.design)?.[kind];
-			if (!objectOf(drawn)) continue;
 			const slideSize = sizeOf(own.design, kind), size = slideSize ?? sizeOf(root.design, kind);
 			if (size === undefined) continue;
+			const layout = resolveReference(root, 'layouts', own.layout, options)?.record;
+			const look = objectOf(objectOf(layout)?.design)?.[kind];
+			const { value } = resolveFurnitureContent(objectOf(own.design)?.[kind], look, objectOf(root.design)?.[kind], undefined);
+			if (!objectOf(value)) continue;
 			const path = slideSize !== undefined ? `/slides/${index}/design/${kind}/fontSize` : `/design/${kind}/fontSize`;
 			if ((size * 4) / 3 < floor - 1e-9 && !reported.has(path)) {
 				reported.add(path);
