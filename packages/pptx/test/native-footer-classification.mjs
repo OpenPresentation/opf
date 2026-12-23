@@ -103,6 +103,14 @@ for (const [index, fixture] of manifest.fixtures.entries()) {
     assert.equal(chart.dataLabels, undefined);
     chart.dataLabels = 'none'; // OPF 0.38 (B10): false is "none"
   }
+  // opf#1479: Keynote wrote the two pictures' object names as their descriptions. The sealed control has them as alt text; now they are reported.
+  for (const slideIndex of [7, 8]) {
+    const {image} = expected.slides[slideIndex].blocks[0];
+    assert.equal(image.alt, `OPF image ${slideIndex - 6}`);
+    delete image.alt;
+  }
+  assert.deepEqual(current.issues.filter(value => value.code === 'generated-alt-dropped').map(value => value.path), ['slides.7.pictures.0', 'slides.8.pictures.0']);
+  current.issues = current.issues.filter(value => value.code !== 'generated-alt-dropped');
   // I1 (decks study) imported the master's default color map as `design.variant: 'light1'`; since DD-07b studio's light1 is the engine
   // default ground, so that map is implied again and the import states no variant, as the sealed control records.
   assert.equal(expected.design.variant, undefined);
