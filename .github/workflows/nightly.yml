@@ -363,7 +363,7 @@ jobs:
   editor-linux:
     name: editor browser suites on Linux (${{ matrix.suite }} ${{ matrix.shard }})
     runs-on: ubuntu-24.04
-    container: mcr.microsoft.com/playwright:v1.65.0-noble@sha256:6e3fb709361521eb27161606e6da6d2674e5e89fa16516cb37d6fdd91372273d
+    container: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -409,7 +409,7 @@ jobs:
   node-range:
     name: Node ${{ matrix.node }} (engines range, ${{ matrix.leg }})
     runs-on: ubuntu-24.04
-    container: mcr.microsoft.com/playwright:v1.65.0-noble@sha256:6e3fb709361521eb27161606e6da6d2674e5e89fa16516cb37d6fdd91372273d
+    container: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
     timeout-minutes: 40
     strategy:
       fail-fast: false
@@ -462,7 +462,7 @@ jobs:
   packed-linux:
     name: Packed install (Linux)
     runs-on: ubuntu-24.04
-    container: mcr.microsoft.com/playwright:v1.65.0-noble@sha256:6e3fb709361521eb27161606e6da6d2674e5e89fa16516cb37d6fdd91372273d
+    container: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
     timeout-minutes: 45
     env:
       OPF_REUSE_BUILD: ${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
@@ -519,7 +519,7 @@ jobs:
   registry:
     name: Registry consumers
     runs-on: ubuntu-24.04
-    container: mcr.microsoft.com/playwright:v1.65.0-noble@sha256:6e3fb709361521eb27161606e6da6d2674e5e89fa16516cb37d6fdd91372273d
+    container: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
     timeout-minutes: 45
     env:
       OPF_REUSE_BUILD: ${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
@@ -606,7 +606,7 @@ jobs:
         include:
           - platform: linux
             os: ubuntu-24.04
-            container: mcr.microsoft.com/playwright:v1.65.0-noble@sha256:6e3fb709361521eb27161606e6da6d2674e5e89fa16516cb37d6fdd91372273d
+            container: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
           - platform: macos
             os: macos-latest
             container: ''
@@ -688,7 +688,7 @@ jobs:
     name: LibreOffice qualification (experimental)
     if: ${{ github.event_name == 'schedule' || inputs.libreoffice == true }}
     runs-on: ubuntu-24.04
-    container: mcr.microsoft.com/playwright:v1.65.0-noble@sha256:6e3fb709361521eb27161606e6da6d2674e5e89fa16516cb37d6fdd91372273d
+    container: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
     continue-on-error: true
     # 60 minutes (was 45; 2026-12-17). The 2026-12-15 nightly passed in 41.5 minutes (build 15.9, LibreOffice 23.9); the
     # 2026-12-16 nightly and a full-ci run of opf#1705 hit 45 with the build at 22-23 minutes, and the rerun passed in 35. The same
@@ -696,7 +696,7 @@ jobs:
     # cause is runner variance, not the engine. 60 keeps the measured worst case (build 23 + LibreOffice 24) with room.
     timeout-minutes: 60
     env:
-      OPF_LIBREOFFICE_IMAGE: mcr.microsoft.com/playwright:v1.65.0-noble@sha256:6e3fb709361521eb27161606e6da6d2674e5e89fa16516cb37d6fdd91372273d
+      OPF_LIBREOFFICE_IMAGE: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
     defaults:
       run:
         shell: bash
@@ -755,7 +755,7 @@ jobs:
     name: Output comparison (report-only)
     if: ${{ github.event_name == 'schedule' || inputs.output-comparison == true }}
     runs-on: ubuntu-24.04
-    container: mcr.microsoft.com/playwright:v1.65.0-noble@sha256:6e3fb709361521eb27161606e6da6d2674e5e89fa16516cb37d6fdd91372273d
+    container: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
     continue-on-error: true
     timeout-minutes: 45
     defaults:
@@ -771,6 +771,12 @@ jobs:
           container: 'true'
           build-also: '@openpresentation/opf-pptx @openpresentation/opf-render'
 
+      # The container's mounted home can belong to a different user. Firefox requires a home owned by its caller.
+      - name: Give the comparison browsers a private home
+        run: |
+          home=$(mktemp -d "$RUNNER_TEMP/opf-compare.XXXXXXXX")
+          echo "HOME=$home" >> "$GITHUB_ENV"
+
       - name: Prove that seeded faults are found
         run: pnpm compare:output --prove --out "$RUNNER_TEMP/faults"
 
@@ -784,7 +790,7 @@ jobs:
           code=0
           pnpm compare:output --out artifacts/output-comparison || code=$?
           if [ -f artifacts/output-comparison/summary.md ]; then cat artifacts/output-comparison/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
-          if [ "$code" = 1 ]; then echo "::warning title=Output comparison::Slides are drawn differently; see the summary and the sheets."; code=0; fi
+          if [ "$code" = 1 ] && [ -f artifacts/output-comparison/summary.md ]; then echo "::warning title=Output comparison::Slides are drawn differently; see the summary and the sheets."; code=0; fi
           exit "$code"
 
       - name: Preserve the results
@@ -802,7 +808,7 @@ jobs:
     needs: plan
     if: ${{ needs.plan.outputs.flake == 'true' }}
     runs-on: ubuntu-24.04
-    container: mcr.microsoft.com/playwright:v1.65.0-noble@sha256:6e3fb709361521eb27161606e6da6d2674e5e89fa16516cb37d6fdd91372273d
+    container: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
     continue-on-error: true
     timeout-minutes: 120
     strategy:

@@ -134,3 +134,18 @@ test('no reading-order warning for a card the author placed at the foot of its r
     assert.deepEqual(validate({ slides: [row(inside)] }).findings.filter((entry) => entry.ruleId === 'opf/reading-order'), [], `composition anchor y ${y}`);
   }
 });
+
+test('a card with its own arrangement leaves its neighbors on their shared lines', () => {
+  const last = card(heading('Quay'), { text: 'Closed on Sundays.' });
+  for (const composition of [{ anchor: { y: 'bottom' } }, { distribute: 'between' }, { weights: [1, 2] }, { mode: 'row' }, { mode: 'grid', columns: 2 }]) {
+    const cards = [...textCards, { ...last, composition }];
+    const result = compose(row(cards));
+    const off = compose(row(cards, { tracks: 'none' }));
+    const baseline = [0, 1, 2].map(i => at(off, i, 1).box.y);
+    const aligned = [0, 1, 2].map(i => at(result, i, 1).box.y);
+    assert.ok(Math.max(...baseline) - Math.min(...baseline) > 5, 'the control has a wrapped heading');
+    assert.ok(aligned.every(y => near(y, aligned[0])), JSON.stringify({composition, aligned}));
+    for (const block of [0, 1]) assert.deepEqual(at(result, 3, block).box, at(off, 3, block).box);
+    assert.deepEqual(sizes(result), sizes(off));
+  }
+});

@@ -30,7 +30,7 @@ A titles-only deck validates; it is a plan, not a deliverable.
 
 ## 2. One idea per slide, in the structure that shows it
 
-A slide carries one message. Pick the structure from the content, not from habit. Layout ids are the built-in catalog's (`opf catalog layouts`).
+A slide carries one message. Pick the structure from the content, not from habit. Layout ids are the built-in catalog's (`search_catalog`).
 
 | The content is | Use |
 | --- | --- |
@@ -73,7 +73,7 @@ A figure in a paragraph is a missed `metric`; three parallel sentences with a bo
 }
 ```
 
-How much a slide can hold before it is too full is in the opf-layout skill's vertical budget ("Vertical budget" in its geometry reference): about 10 one-line list entries, 6 entries with descriptions, 10 table rows or 4 paragraphs at the default size. Check it before you cram; split the slide, or run `opf paginate deck.opf.json --check` to see which slides the engine would split.
+How much a slide can hold before it is too full is in the opf-layout skill's vertical budget ("Vertical budget" in its geometry reference): about 10 one-line list entries, 6 entries with descriptions, 10 table rows or 4 paragraphs at the default size. Check it before you cram; split the slide.
 
 ## 3. Never invent a figure or a quote
 
@@ -83,7 +83,7 @@ A placeholder for a missing figure looks like `[€__]`, `[__]%`, `[month]` or `
 
 **How this interacts with `opf/placeholder-text`.** That rule is a scaffolding detector. It warns on `lorem ipsum`, template prompts ("Click to add title"), a bracket that starts with `insert`, `add`, `your`, `enter`, `name`, `title`, `date`, `company`, `tbd`, `tbc`, `todo` or `placeholder` (`[Name]`, `[Date]`, `[Insert figure]`, `[TBD]`), and the capital markers `TBD`, `TBC`, `TODO`, `FIXME`, `XXX`. So:
 
-- `[€__]`, `[__]%`, `[month]` and `[Quote from ...]` pass the rule. A deck that still has them can pass `opf validate --fail-on warning`, so a clean validation does not mean the figures are in. Keep your own list, and search the deck for the underscore form (`__`) before you hand it over.
+- `[€__]`, `[__]%`, `[month]` and `[Quote from ...]` pass the rule. A deck that still has them can pass validation with `failOn: "warning"`, so a clean validation does not mean the figures are in. Keep your own list, and search the deck for the underscore form (`__`) before you hand it over.
 - `[Name]`, `[Date]`, `[TBD]` and `[Insert ...]` are reported as warnings (`/slides/N/...`), and `--fail-on warning` fails while one is left. Use them when the deck must not ship until it is filled; do not use them in a draft the user asked you to deliver.
 - Never silence the rule with `ignorePaths` to get a pass, and never replace a placeholder with an invented value to clear a warning. The fix for a warning is the real content, or deleting the element.
 

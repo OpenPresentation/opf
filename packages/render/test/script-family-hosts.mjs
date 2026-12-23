@@ -9,8 +9,7 @@
 //   - draw every run of the deck in the family, strictly (`glyphFallback: 'none'`: a missing glyph raises, and no fallback note is made),
 //     with textLength equal to the file's advance of that run within 0.1 px, and
 //   - paint through resvg with that file: the same pixels with only the family's file loaded as with every face, different pixels without
-//     it. The colour emoji face is the one exception the renderer documents (resvg draws neither COLRv1 nor OT-SVG): the raster path
-//     draws its monochrome stand-in Noto Emoji, and the fixture checks that route instead.
+//     it.
 // It writes artifacts/script-family-hosts/node.json (per family: package, files, bytes, samples) for the evidence behind the tracker.
 import assert from 'node:assert/strict';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
@@ -21,7 +20,6 @@ import * as core from '@openpresentation/opf/composition';
 import {toPng, toSvg} from '../dist/index.js';
 import {loadFonts} from '../dist/fonts-node.js';
 import {createScriptTextMeasurement} from '../dist/fonts.js';
-import {monochromeColorFonts, rasterFontFiles} from '../dist/color-fonts.js';
 import {PROBE_SIZE, drawnRuns, expectedWeight, packageBytes, root, scriptDeck, scriptFamilies} from './script-family-fixture.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -113,26 +111,18 @@ for (const entry of families) {
   }
   // Paint: resvg draws the family from its file, and not another one.
   const sample = decks[0].sample;
-  const colourFace = entry.color !== null;
   for (const face of entry.faces) {
-    const target = colourFace ? 'Noto Emoji' : entry.family;
     const text = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="80"><rect width="900" height="80" fill="white"/><text x="8" y="56" font-family="${entry.family}" font-weight="${face.weight}" font-style="${face.italic ? 'italic' : 'normal'}" font-size="40" fill="black"${sample.lang ? ` xml:lang="${sample.lang}"` : ''}>${sample.text}</text></svg>`;
-    const drawn = colourFace ? monochromeColorFonts(text) : text;
-    if (colourFace) {
-      assert.ok(drawn.includes(`font-family="${target}"`), `${where}: the raster path names ${target}`);
-      assert.ok(rasterFontFiles(prepared.fontFiles).length === prepared.fontFiles.length - 1, `${where}: the colour file never reaches resvg`);
-    }
-    const loaded = rasterFontFiles(prepared.fontFiles);
-    const own = loaded.find(file => slash(file).endsWith(colourFace ? '/noto-emoji/400Regular/NotoEmoji_400Regular.ttf' : `/${face.served}`));
-    assert.ok(own, `${where}: ${colourFace ? 'the Noto Emoji stand-in' : face.served} is among the registry's font files`);
-    const everything = sha(await toPng(drawn, rasterOptions(loaded)));
-    assert.equal(everything, sha(await toPng(drawn, rasterOptions([own]))), `${where} ${face.weight}: resvg draws ${target} from ${path.basename(own)}`);
-    assert.notEqual(everything, sha(await toPng(drawn, rasterOptions(loaded.filter(file => file !== own)))), `${where} ${face.weight}: ${path.basename(own)} is what paints`);
+    const own = prepared.fontFiles.find(file => slash(file).endsWith(`/${face.served}`));
+    assert.ok(own, `${where}: ${face.served} is among the registry's font files`);
+    const everything = sha(await toPng(text, rasterOptions(prepared.fontFiles)));
+    assert.equal(everything, sha(await toPng(text, rasterOptions([own]))), `${where} ${face.weight}: resvg draws ${entry.family} from ${path.basename(own)}`);
+    assert.notEqual(everything, sha(await toPng(text, rasterOptions(prepared.fontFiles.filter(file => file !== own)))), `${where} ${face.weight}: ${path.basename(own)} is what paints`);
     paintChecks += 1;
   }
   report.push({
     family: entry.family, route: entry.family, package: entry.packageShort, version: entry.version, scripts: entry.scripts, files: entry.files, lazyBytes: await packageBytes(entry),
-    samples: decks.map(({sample}) => sample.id), weights: entry.weights, ...(colourFace ? {raster: 'Noto Emoji (resvg draws neither COLRv1 nor OT-SVG; the renderer documents the monochrome stand-in)'} : {}),
+    samples: decks.map(({sample}) => sample.id), weights: entry.weights,
   });
 }
 

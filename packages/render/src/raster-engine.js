@@ -1,4 +1,6 @@
 // The one place that talks to the SVG rasterizer (`resvg-napi`, the resvg crates for Node). Everything else asks for `drawSvg`.
+import { isColorFamily } from "./color-fonts.js";
+import { repairColorFont } from "./color-glyphs.js";
 import { loadConverter } from "./converters.js";
 
 // A font database per set of font files and family names: loading the files takes longer than drawing a slide. A deck uses one set,
@@ -44,9 +46,23 @@ function fontDatabase(fontdb, { fontFiles, fontDirs, loadSystemFonts, defaultFon
     // A file that is missing or is no font is left out, as a folder scan leaves it out.
     for (const file of fontFiles) try { database.loadFontFile(file); } catch {}
     for (const directory of fontDirs) database.loadFontsDir(directory);
+    repairColorFaces(database);
     for (const generic of ["Serif", "SansSerif", "Cursive", "Fantasy", "Monospace"]) database[`set${generic}Family`](defaultFontFamily);
     if (databases.size >= DATABASES) databases.delete(databases.keys().next().value);
   }
   databases.set(key, database);
   return database;
+}
+
+function repairColorFaces(database) {
+  for (const face of database.faces()) {
+    if (face.families.some(([name]) => isColorFamily(name))) {
+      const repaired = repairColorFont(database.withFaceData(face.id)[0]);
+      if (repaired) {
+        database.removeFace(face.id);
+        database.loadFontData(repaired);
+      }
+    }
+    face.dispose();
+  }
 }

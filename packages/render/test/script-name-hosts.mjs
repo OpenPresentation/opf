@@ -11,7 +11,7 @@
 //     sizeAdjust row, at the adjusted size;
 //   - for a code table, draw every code core's symbol-font encodings map with the chain face the fixture names for it (no placeholder);
 //   - draw the route from its pinned file: the registry's file has the manifest SHA-256, and resvg paints the same pixels with only that
-//     file loaded as with every face, different pixels without it (the colour emoji face draws through its documented monochrome stand-in).
+//     file loaded as with every face, different pixels without it.
 // The exhaustive per-code checks of the symbol fonts stay in test/symbol-fonts.mjs. It writes artifacts/script-name-hosts/node.json.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -22,7 +22,6 @@ import * as coreSymbols from '@openpresentation/opf/symbol-font-encodings';
 import {toPng, toSvg} from '../dist/index.js';
 import {BUNDLED_FONT_MANIFEST, loadFonts} from '../dist/fonts-node.js';
 import {SCRIPT_FONT_FAMILIES, SYMBOL_PREVIEW_FACES, adjustedFontSize, createScriptTextMeasurement, fontPolicyFor} from '../dist/fonts.js';
-import {monochromeColorFonts, rasterFontFiles} from '../dist/color-fonts.js';
 import {loadCorpora} from '../scripts/script-corpora.mjs';
 import {covers, directAdvance, drawnRuns, expectedWeight, root, scriptFamilies, shortName} from './script-family-fixture.mjs';
 
@@ -211,17 +210,12 @@ for (const name of NAMES) {
       assert.ok(own, `${where}: ${face.served} is among the registry's font files`);
       assert.equal(sha(await readFile(own)), face.sha256, `${where}: ${face.served} is the pinned file`);
       if (!row.files.includes(face.served)) row.files.push(face.served);
-      const colourFace = family === 'Noto Color Emoji';
       const text = codeTable ? mappedText(name, script.faces[family].split(" ").slice(0, 8).join(" ")) : script.samples[0].text;
       const lang = codeTable ? null : script.samples[0].lang;
       const probe = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="80"><rect width="900" height="80" fill="white"/><text x="8" y="56" font-family="'${family}'" font-size="40" fill="black"${lang ? ` xml:lang="${lang}"` : ''}>${escapeXml(text)}</text></svg>`;
-      const drawn = colourFace ? monochromeColorFonts(probe) : probe;
-      const loaded = rasterFontFiles(prepared.fontFiles);
-      const painter = colourFace ? loaded.find(file => slash(file).endsWith('/noto-emoji/400Regular/NotoEmoji_400Regular.ttf')) : own;
-      assert.ok(painter && loaded.includes(painter), `${where}: ${path.basename(painter ?? own)} reaches resvg`);
-      const everything = sha(await toPng(drawn, rasterOptions(loaded)));
-      assert.equal(everything, sha(await toPng(drawn, rasterOptions([painter]))), `${where} ${family}: resvg draws it from ${path.basename(painter)}`);
-      assert.notEqual(everything, sha(await toPng(drawn, rasterOptions(loaded.filter(file => file !== painter)))), `${where} ${family}: ${path.basename(painter)} is what paints`);
+      const everything = sha(await toPng(probe, rasterOptions(prepared.fontFiles)));
+      assert.equal(everything, sha(await toPng(probe, rasterOptions([own]))), `${where} ${family}: resvg draws it from ${path.basename(own)}`);
+      assert.notEqual(everything, sha(await toPng(probe, rasterOptions(prepared.fontFiles.filter(file => file !== own)))), `${where} ${family}: ${path.basename(own)} is what paints`);
       paintChecks += 1;
     }
     row.scripts.push(scriptRow);
