@@ -610,7 +610,8 @@ export function stackedLayout(layout: unknown, fills: (region: LayoutRegion) => 
     return { ...own, direction: 'column', regions: [...picture, ...sized] };
   };
   const next = stack(layout);
-  return turned ? next : layout;
+  // A grid of many cells would stack to more rows than a template may have: it stays a grid.
+  return turned && !layoutTemplateIssues(next).length ? next : layout;
 }
 
 /** Parse, check and compile a template record. Throws OPFLayoutTemplateError for a record with a `layout-template` or `layout-region` issue. */
