@@ -28,3 +28,18 @@ test('opf#1661: texts under a banner share one top', () => {
     assert.ok(Math.abs(items.box.y - text.box.y) <= 0.51, `banner ${banner}: ${items.box.y} and ${text.box.y}`);
   }
 });
+
+test('opf#1684: a wider heading gap moves a short list down and keeps its size', () => {
+  for (const count of [3, 4]) {
+    const slide = (headingGap) => item({ title: 'Spring timetable', ...(headingGap === undefined ? {} : { composition: { headingGap } }), items: list.slice(0, count) }, 'items');
+    const usual = slide(undefined);
+    let before = usual.box.y;
+    for (const gap of [0.0667, 0.1, 0.15, 0.2]) {
+      const wider = slide(gap);
+      assert.equal(wider.text.fontSize, usual.text.fontSize, `${count} entries, gap ${gap}`);
+      assert.ok(wider.box.y > before, 'the list sits lower');
+      assert.ok(wider.box.y + wider.box.height <= 720 * 0.92 + 0.51, 'and inside the slide padding');
+      before = wider.box.y;
+    }
+  }
+});

@@ -8430,6 +8430,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   let headingMark: LayoutBox | undefined;
   // FR-16: why a composition.headingGap moved nothing (reported as heading-gap-ignored); a title beside the body is a static warning instead.
   let headingGapIgnored: string | undefined;
+  // opf#1684: the height a composition.headingGap wider than the gap between blocks takes from the body.
+  let headingRoom = 0;
   const firstHeading = (['tag', 'title', 'subtitle'] as const).find(field => slide[field] && !(Array.isArray(slide[field]) && !annotationText(slide[field])));
   /** The vertical extent of a heading group with its mark and its rules. */
   const groupSpan = (list: ComposedItem[]): { top: number; bottom: number } => {
@@ -9249,6 +9251,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // FR-16: composition.headingGap is the space between the headings and the body under them (the gap otherwise: half after the last
       // heading, half here).
       y = groupSpan(headingItems).bottom + headingGap;
+      headingRoom = Math.max(0, headingGap - gap);
     } else y += gap * 0.5;
     keepRules(headingItems, headingShift);
   } else if (!useTemplate && headingGap !== undefined) headingGapIgnored = 'this slide has no tag, title or subtitle, so there is no heading group to set the body under';
@@ -12280,7 +12283,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // LH-114: with a pull line the block and the pull line are one stack at the top of the body (pullStack).
       return huggedCell({ ...cell, y: pullItem ? cell.y : cell.y + (cell.height - height) / 2, height }, cell);
     };
-    if ((ownRows ? automaticNeed() : best) >= (panel ? LONE_TARGET : LONE_FILL) * inner.height) {
+    if ((ownRows ? automaticNeed() : best) >= (panel ? LONE_TARGET : LONE_FILL) * (inner.height + (prose ? headingRoom : 0))) {
       if (fillsPanel()) { growPanel(); return wholePanel(); }
       if (ruled) return spreadCell();
       // DD-23: a lone table that fits its cell at its role size sits in its middle, as a grown one does, its rows stretched when it covers
@@ -12293,6 +12296,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     }
     const floor = snapFontSizeUp((settings.minFontSizePx ?? 16) * scale);
     if (prose) {
+      // opf#1684: a wider heading gap moves the block down; it does not make it smaller while it still fits.
+      const most = Math.min(inner.height, LONE_TARGET * (inner.height + headingRoom));
       const start = proseMeasure(node, inner.width).size, display = (node.field === 'text' ? LONE_DISPLAY_SIZES.text : LONE_DISPLAY_SIZES.list) * scale;
       let chosen: number | undefined;
       for (let size = start; ; ) {
@@ -12301,7 +12306,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         proseGrowth.set(node, step);
         const height = plainNeed(), measure = proseMeasure(node, inner.width);
         const fit = fitContent(node.field, node.value, contentText(node.field, node.value) ?? '', { ...inner, width: measure.width }, step, floor, node.path, node.payload.numbering);
-        if (height > LONE_TARGET * inner.height || fit.overflow || fit.fontSize < step - 1e-9) break;
+        if (height > most || fit.overflow || fit.fontSize < step - 1e-9) break;
         chosen = step; best = height; size = step;
       }
       if (chosen === undefined) proseGrowth.delete(node); else { proseGrowth.set(node, chosen); loneGrowth = true; }
@@ -12311,7 +12316,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // longer sit at list size in an empty body beside the display size of the same words written as one text. A list that is or may be
       // drawn keeps its drawing and its size: ruled rows or entries with descriptions (LH-133), badges, icons, a region's arrangement, or
       // check tiles, which grow with the list while their text takes no more lines than at the list size (tileGrowth, DD-45).
-      if (node.field !== 'text' && !ruled && !(Array.isArray(node.value) && node.value.some(entry => (node.payload.numbering === undefined && resolvedIcon(record(entry).icon) !== undefined) || record(entry).description !== undefined)) && !badgeLists.has(node.path) && !drawnLoneLists.has(node.path) && chosen !== undefined && best < LONE_FILL * inner.height) {
+      if (node.field !== 'text' && !ruled && !(Array.isArray(node.value) && node.value.some(entry => (node.payload.numbering === undefined && resolvedIcon(record(entry).icon) !== undefined) || record(entry).description !== undefined)) && !badgeLists.has(node.path) && !drawnLoneLists.has(node.path) && chosen !== undefined && best < LONE_FILL * (inner.height + headingRoom)) {
         const lines = (size: number) => fitLines(fitContent(node.field, node.value, contentText(node.field, node.value) ?? '', { ...inner, width: proseMeasure(node, inner.width).width }, size, floor, node.path, node.payload.numbering));
         // The cap by the list's first-level entries (SPARSE_LIST_DISPLAY): one to three up to the compact display size, four or five a step
         // of the type scale lower, six or more none past the list display size.
@@ -12328,7 +12333,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
           proseGrowth.set(node, step);
           const height = plainNeed(), measure = proseMeasure(node, inner.width);
           const fit = fitContent(node.field, node.value, contentText(node.field, node.value) ?? '', { ...inner, width: measure.width }, step, floor, node.path, node.payload.numbering);
-          if (height > LONE_TARGET * inner.height || fit.overflow || fit.fontSize < step - 1e-9 || fitLines(fit) > oneLine) break;
+          if (height > most || fit.overflow || fit.fontSize < step - 1e-9 || fitLines(fit) > oneLine) break;
           further = step; best = height; size = step;
         }
         proseGrowth.set(node, further ?? chosen);
@@ -13276,6 +13281,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // FR-16: the body rows under heading rows that drew start `headingExtra` lower (headingGap in place of the gap).
     const headingDrawn = heights.slice(0, headingRows).some(size => size > 0) && heights.slice(headingRows).some(size => size > 0);
     const headingShift = headingExtra !== 0 && headingDrawn ? headingExtra : 0;
+    headingRoom = Math.max(0, headingShift);
     if (headingShift) for (let row = headingRows; row < rowY.length; row++) rowY[row] = rowY[row]! + headingShift;
     if (headingGap !== undefined && !(headingApplies && headingDrawn) && !titleStart) {
       const shared = [...new Set(collapsed.grid.slice(0, headingRows).flat().filter(name => name !== 'title' && name !== 'subtitle' && name !== '.'))];
