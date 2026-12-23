@@ -15,6 +15,8 @@
 
 ### 2026-12-23
 
+- **ST-08.** Application commit `91bb2d3` adds an isolated gallery check for app pull requests. It shares the pinned local backend with identity integration and builds the Worker for loopback only. The disposable backend passed the private library test and seeded seven examples. All three workflow checks passed in both the app and a clean packaged consumer. Playwright listed eight cases. Separate control runs confirmed the report check rejects an expected failure even when Playwright counts eight expected results. The full Worker build is queued. The eight gallery cases, GitHub workflow and hosted authentication still need verification. No OPF release workflow changed.
+
 - **ST-03.** Tour-only commit `8742763f` and combined site commit `7648c6b8` preserve release-note links when a different deck changes during release stamping. Confirmed the prior loss on two synthetic releases. Verified partial selections, changed alias targets, local artwork and byte-stable replay. All 73 focused tests passed in the tour branch and 74 in the combined branch. Both readers matched the saved 128 change fragments and 89 original slide references from the actual 0.38.0 tag. The release and frozen archives were unchanged.
 
 - **ST-05.** Application commit `e98a3d1` offers a local ZIP check against an unavailable public pin. A temporary request failure exposes retry and returns 503 to agents. Missing or unverifiable versions return 404. Two Edge tests exercised link reuse, simulated connection loss, withdrawal, rejection of a different ZIP and recovery of the matching offline copy. The local Convex integration, 1,137 Studio, storage and OpenAPI tests, application and packaged type checks and lint passed. The full Worker build remains queued.
