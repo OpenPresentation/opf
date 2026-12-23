@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { startStudioPage, studioDeck } from "./support/studio-page.mjs";
 
-const app = await startStudioPage({ bundle: { extraEntry: `
+const bundle = { extraEntry: `
   import { mountStudioPanel, mountObjectStudio, contentStudios } from './src/object-studio.js';
   import { studioKinds, studioExamples } from './src/studio-catalog.js';
   window.catalog = { studioKinds, studioExamples, contentStudios };
@@ -9,7 +9,8 @@ const app = await startStudioPage({ bundle: { extraEntry: `
   window.deckStudio = document => mountObjectStudio(window.makeHost("deck"), contentStudios.deck, {
     ...window.base(), examples: [{label:"Test",document}]
   });
-` } });
+` };
+const app = await startStudioPage({ bundle });
 const { page, errors } = app;
 const ev = (fn, arg) => page.evaluate(fn, arg);
 try {
@@ -88,6 +89,35 @@ try {
     window.full.editor.select("slides.0.blocks.2.chart");
   }, deck);
   const toggle = page.getByRole("button", {name:"Chart controls",exact:true});
+  // A host can refresh images or finish loading fonts during a keyboard edit.
+  // Keep the live input, including its selection and any IME composition.
+  const deckFields = page.locator("#deck .opf-object-fields").first();
+  await deckFields.locator("summary").click();
+  const name = deckFields.getByRole("textbox", { name: "Deck name" });
+  await name.fill("Draft title");
+  await name.evaluate(input => {
+    window.draftInput = input;
+    input.setSelectionRange(1, 4);
+  });
+  await ev(() => window.full.editor.refresh({ images: true }));
+  assert.deepEqual(await ev(() => [
+    document.activeElement === window.draftInput, window.draftInput.isConnected,
+    window.draftInput.selectionStart, window.draftInput.selectionEnd,
+  ]), [true, true, 1, 4]);
+  assert.equal(await name.inputValue(), "Draft title");
+  assert.equal(await ev(() => window.full.editor.session.canUndo), false);
+  await deckFields.getByRole("button", { name: "Apply fields" }).click();
+  assert.equal(await ev(() => window.full.editor.getDocument().name), "Draft title");
+  await ev(() => window.full.editor.undo());
+  assert.deepEqual(await ev(() => window.full.editor.getDocument()), deck);
+  // A late submit from a detached form must never overwrite newer source.
+  await ev(() => {
+    const old = window.draftInput.form;
+    old.dispatchEvent(new Event("submit", { cancelable: true }));
+  });
+  assert.match(await page.locator("#deck .opf-object-bar output").first().innerText(), /selection or source changed/);
+  assert.deepEqual(await ev(() => window.full.editor.getDocument()), deck);
+  assert.equal(await ev(() => window.full.editor.session.canUndo), false);
   await toggle.click();
   const panel = page.getByRole("region", {name:"Chart controls"});
   await panel.getByRole("combobox", {name:"Legend"}).selectOption("right", {timeout:5000});
@@ -132,6 +162,9 @@ try {
       if (!panel.selectObject(target.path)) throw Error("Selection failed for " + kind);
       await Promise.resolve();
       if (panel.selectedObject !== target.path) throw Error("Lost selection for " + kind);
+      const control = root.querySelector(".opf-object-bar :is(select, button, input, textarea)");
+      await ed.refresh();
+      if (!control?.isConnected || panel.selectedObject !== target.path) throw Error("Rebuilt unchanged " + kind);
       const inspector = root.querySelector(".opf-object-panel > details");
       inspector.open = true;
       inspector.dispatchEvent(new Event("toggle"));
@@ -148,3 +181,45 @@ try {
   assert.deepEqual(errors, []);
   console.log("Studio panels share selection, drafts, inspection and undo without owning the host.");
 } finally { await app.close(); }
+
+// Hosts load either the normal or the layered stylesheet. Their compact
+// desktop rules also apply on phones unless the editor keeps the touch sizes.
+const phone = await startStudioPage({
+  bundle, layered: true, viewport: { width: 320, height: 720 }, context: { hasTouch: true, isMobile: true },
+});
+try {
+  await phone.page.addStyleTag({ content: `
+    .opf-object-bar :is(button, select), .opf-object-fields textarea { font-size: 13px }
+    .opf-object-fields input { min-height: 32px }
+  ` });
+  await phone.page.evaluate(async doc => {
+    window.full = window.deckStudio(doc);
+    document.querySelector("#deck").style.width = "320px";
+    await window.full.editor.ready;
+    const root = window.makeHost("slide", 320, 720);
+    const dialog = document.createElement("dialog");
+    document.body.append(dialog);
+    dialog.append(root);
+    dialog.show();
+    const panel = window.panel(root, window.full.editor, "slide");
+    panel.selectObject("slides.0");
+    for (const details of document.querySelectorAll("#deck > details, .opf-object-panel > details, .opf-object-fields")) {
+      details.open = true;
+    }
+  }, studioDeck());
+  const sizes = await phone.page.evaluate(() => {
+    const list = document.querySelectorAll(
+      ":is(.opf-object-bar, #deck > details, .opf-object-panel > details) :is(select, button, input, textarea, summary)");
+    return [...list].filter(el => el.checkVisibility()).map(el => ({
+      name: el.name || el.dataset.studioField || el.textContent,
+      height: el.getBoundingClientRect().height,
+      width: el.getBoundingClientRect().width,
+      font: el.matches("input, select, textarea") ? parseFloat(getComputedStyle(el).fontSize) : null,
+    }));
+  });
+  for (const name of ["name", "notes", "Example", "In slideshow", "Complete deck"]) {
+    assert.ok(sizes.some(entry => entry.name === name), name);
+  }
+  assert.deepEqual(sizes.filter(s => s.height < 44 || s.width < 44 || (s.font !== null && s.font < 16)), []);
+  assert.deepEqual(phone.errors, []);
+} finally { await phone.close(); }

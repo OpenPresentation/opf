@@ -12,7 +12,7 @@ Browse searchable slide previews inside each Studio. The gallery renders visible
 
 Chart Studio includes a starter for every chart type, a picker for compatible types, and controls for axes, labels, highlights, colors and bands. Chart and Table Studio share the editor’s data grid, including dataset editing and column mapping.
 
-Studio controls follow the object under the source cursor and keep keyboard focus after edits. Jump to the selected object's source or the first validation error. The source inspector identifies the selected view and supports keyboard scrolling of its JSON.
+Studio controls follow the object under the source cursor and keep keyboard focus after edits. Redrawing images or fonts preserves unfinished fields and text selection. Touchscreens get larger controls and 16px fields. Jump to the selected object's source or the first validation error. The source inspector identifies the selected view and supports keyboard scrolling of its JSON.
 
 Studio hosts can carry a slide and object selection between sites using `studioSelectionParams` and restore it with `studioSelection`. The receiving Studio checks the selection against the supplied deck.
 

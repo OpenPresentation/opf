@@ -361,6 +361,7 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
   const frame = host ? null : add(root, "div");
   if (frame) frame.className = "opf-object-editor";
   const inspector = add(root, "details");
+  inspector.className = "opf-object-inspector";
   add(inspector, "summary", "Inspect source and inherited settings");
   const tabs = add(inspector, "div");
   tabs.setAttribute("role", "group");
@@ -489,33 +490,36 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
   }
   function refresh() {
     if (stopped) return;
+    // The session reuses its frozen deck until a real edit. A redraw for
+    // fonts, images or the same selection must leave native input state
+    // (including an unfinished IME composition) and open pickers intact.
+    const state = current();
+    const view = [state.deck, editor.session.catalogs, editor.slideIndex, state.target?.path, part, childKind,
+      editor.readOnly, editor.sourceState?.text, editor.sourceState?.status.kind, valid(), !!editor.sourcePane];
+    if (lastView && view.every((value, index) => value === lastView[index])) return;
+    lastView = view;
+    status.textContent = "";
     // Session updates rebuild the controls. Keep keyboard users at the same
     // setting, without pulling focus from the canvas, source or a host dialog.
     const focused = dom.activeElement;
     const inBar = controls.contains(focused);
     const fields = inBar && focused.closest(".opf-object-fields");
     const field = inBar && focused.dataset.studioField;
-    renderControls();
+    renderControls(state);
     if (!inBar || dom.activeElement !== dom.body) return;
     const next = fields ? controls.querySelector(".opf-object-fields summary")
       : field ? [...controls.querySelectorAll("select")].find((el) => el.dataset.studioField === field)
       : [...controls.querySelectorAll("button")].find((el) => el.textContent === focused.textContent);
     (next ?? controls.querySelector("select"))?.focus({ preventScroll: true });
   }
-  function renderControls() {
+  function renderControls({ deck, targets, target }) {
     picker?.destroy();
     picker = undefined;
-    const { deck, targets, target } = current();
     controls.replaceChildren();
     // readSource() flushes pending edits and can emit another source event
     // while this toolbar is being built. Use the last validation snapshot.
     const source = editor.sourceState?.text;
     if (report && compared !== source) report.replaceChildren();
-    // Fonts and other deferred resources can sync after an action. Keep its
-    // feedback until the document, source validity or selected object changes.
-    const view = [source, editor.sourceState?.status.kind, editor.slideIndex, target?.path, part, editor.readOnly];
-    if (view.some((value, index) => value !== lastView?.[index])) status.textContent = "";
-    lastView = view;
     inspect();
     // The deck owns draft diagnostics. Keep the selected panel for recovery.
     if (dock) dock.hidden = !valid();
@@ -561,7 +565,11 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
       form.onsubmit = (event) => {
         event.preventDefault();
         const values = Object.fromEntries(new dom.defaultView.FormData(form));
-        void run(() => { update(values); })();
+        void run(() => {
+          // Committing a pending source edit can replace the form.
+          if (!controls.contains(form)) throw Error("The selection or source changed. Review the fields and try again.");
+          update(values);
+        })();
       };
     }
     if (!host) select("Example", ["Choose…", ...entries.map(e => e.name)], "Choose…", name => openExample(entries.find(e => e.name === name)));
@@ -755,6 +763,7 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
   function destroy() {
     if (stopped) return;
     stopped = true;
+    lastView = undefined;
     for (const off of subscriptions) off();
     closePanel();
     picker?.destroy(); examplesView?.destroy(); tools?.destroy();

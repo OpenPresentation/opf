@@ -6,6 +6,21 @@
  * Tokens only, no color literals (test/styles.mjs).
  */
 @media (pointer: coarse) {
+  /* Object Studios also mount outside .opf-ui. Keep the touch minimums
+     above compact host styles even when the editor is in a cascade layer.
+     Pickers inside dialogs have their own sizing. */
+  :is(.opf-object-bar, .opf-object-inspector) :is(button, select, summary, input, textarea):not(.opf-object-bar dialog *) {
+    min-height: 44px !important;
+    min-width: 44px;
+    box-sizing: border-box;
+  }
+  .opf-object-bar :is(input, select, textarea):not(.opf-object-bar dialog *) {
+    font-size: 16px !important;
+  }
+  .opf-object-bar select:not(.opf-object-bar dialog *) {
+    height: 44px;
+  }
+
   /* ---- fields: 16px, 44px ------------------------------------------------------------------------------------------------------ */
   :is(.opf-ui, .opf-source, .opf-json, .opf-code, .opf-shortcuts, .opf-quickpick, .opf-sym)
     :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="button"], [type="submit"], [type="reset"], [type="image"]), select, textarea):not(.opf-inline-input, .opf-rich-input) {
