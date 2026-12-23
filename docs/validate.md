@@ -358,6 +358,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/metric-data-empty`](#opfmetric-data-empty) | Content | warning | structure | A metric's data link gives no value. |
 | [`opf/metric-data-delta`](#opfmetric-data-delta) | Content | warning | structure | A metric's change cannot be computed. |
 | [`opf/metric-unit-repeated`](#opfmetric-unit-repeated) | Content | warning | structure | A metric's unit is already printed by its number format. |
+| [`opf/number-format-scale`](#opfnumber-format-scale) | Content | warning | structure | A number format ends its digits with commas that do not scale the number. |
 | [`opf/metric-format-unscaled`](#opfmetric-format-unscaled) | Content | warning | structure | A metric's number format prints K, M or B without scaling the number. |
 | [`opf/datasource-credentials`](#opfdatasource-credentials) | Content | warning | structure | A data source holds a credential. |
 | [`opf/dataset-stale`](#opfdataset-stale) | Content | warning | structure | A dataset is older than its data source says it should be. |
@@ -1454,6 +1455,14 @@ Default severity: **warning**. Cost: structure. A metric's unit is already print
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
+### `opf/number-format-scale`
+
+Default severity: **warning**. Cost: structure. A number format ends its digits with commas that do not scale the number.
+
+**Why.** In Excel each comma after the last digit divides the number by 1,000, so `0.0,,"M"` shows 1284500 as 1.3M. OPF does not scale a number by its format: the commas are printed or dropped and the full number is drawn beside the letter.
+
+**Basis.** Excel number format codes, as far as OPF supports them
+
 ### `opf/metric-format-unscaled`
 
 Default severity: **warning**. Cost: structure. A metric's number format prints K, M or B without scaling the number.
@@ -1614,7 +1623,7 @@ Default severity: **warning**. Cost: structure. An inline narrative duration ran
 
 Default severity: **warning**. Cost: structure. An authored chart color cannot be resolved.
 
-**Why.** `chart.colors`, `chart.highlight.color` and `chart.highlight.mutedColor` take a color reference. One that cannot be resolved (a `var:` color variable the deck does not define, or a name that is not a color) is ignored: the palette color of that position, the primary color or the default muted color is drawn instead of what was written.
+**Why.** `chart.colors`, `chart.highlight.color`, `chart.highlight.mutedColor` and the `stroke` of a reference line or error bars take a color reference. One that cannot be resolved (a `var:` color variable the deck does not define, or a name that is not a color) is ignored: the palette color of that position, the primary color, the default muted color or the default line color is drawn instead of what was written.
 
 **Approximations.** Resolves each entry like any color reference (hex, color-scheme slot or role, `var:` variable, a lighter or darker transform) against the slide's scheme and variables.
 

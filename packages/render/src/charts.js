@@ -1175,8 +1175,10 @@ function drawLines(c, spec, series, stacks, { plot, band, at, categorySlot = (i)
     // 0.38: error bars over the line and under its markers; the end cap as wide as a marker.
     if (c.errorBars) drawErrorBars(c, j, { value: (i) => stacks[j][i]?.to ?? null, place: (i, v) => [plot.x + (categorySlot(i) + 0.5) * band, at(v)], cap: spec.markers ? radius * 2 : undefined });
     // FA-14: with a highlight each point takes its own color, and a line without markers marks the highlighted categories' points.
-    if (spec.markers || c.highlight?.categories.some(Boolean) || c.highlight?.relatedCategories?.some(Boolean)) stacks[j].forEach((point, i) => {
-      if (!point || (!spec.markers && !c.highlight.categories[i] && !c.highlight.relatedCategories?.[i])) return;
+    // opf#1306: a point with a blank on each side has no line segment, so it is marked too; before, it was not drawn at all.
+    stacks[j].forEach((point, i) => {
+      const lone = !stacks[j][i - 1] && !stacks[j][i + 1];
+      if (!point || (!spec.markers && !lone && !c.highlight?.categories[i] && !c.highlight?.relatedCategories?.[i])) return;
       const fill = markColor(c, j, i);
       c.mark("circle", { cx: plot.x + (categorySlot(i) + 0.5) * band, cy: at(point.to), r: radius, fill, stroke: fill, "stroke-width": 0.75 * c.pt }, `${c.path}.data.rows.${i}.${s.column}`);
     });

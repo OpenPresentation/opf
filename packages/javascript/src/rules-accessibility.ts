@@ -1019,13 +1019,20 @@ const chartRules: ValidationRule[] = [
 			for (const slide of context.slides)
 				for (const payload of slidePayloads(slide.slide, slide.path)) {
 					const chart = rec(payload.node.chart);
-					const entries = authoredChartColors(chart, payload.path === slide.path ? slide.path : payload.path);
+					const root = payload.path === slide.path ? slide.path : payload.path;
+					// #1737: the strokes of reference lines and error bars name a color too.
+					const strokes = (['referenceLines', 'errorBars'] as const).flatMap((field) =>
+						(Array.isArray(chart[field]) ? chart[field] : []).flatMap((line, index) => {
+							const color = rec(rec(line).stroke).color;
+							return color === undefined ? [] : [{ entry: color, path: `${root}/chart/${field}/${index}/stroke/color`, label: `The stroke color of ${field === 'errorBars' ? 'error bars' : 'reference line'} ${index + 1}`, muted: false, stroke: true }];
+						}));
+					const entries = [...authoredChartColors(chart, root).map((entry) => ({ ...entry, stroke: false })), ...strokes];
 					if (!entries.length) continue;
 					const resolved = resolveChartColors(entries.map(({ entry }) => entry), slide.design.colorScheme, chartColorContext(chartDesign(slide, payload.path)));
 					resolved.forEach((color, index) => {
 						if (color !== undefined) return;
-						const { entry, path, label, muted } = entries[index]!;
-						const instead = muted ? 'the default muted color is used' : label === 'The highlight color' ? 'the primary color is used' : 'the palette color of that position is used';
+						const { entry, path, label, muted, stroke } = entries[index]!;
+						const instead = stroke ? 'the default line color is used' : muted ? 'the default muted color is used' : label === 'The highlight color' ? 'the primary color is used' : 'the palette color of that position is used';
 						context.report(chartColorUnresolvedRule, {
 							path,
 							slide,

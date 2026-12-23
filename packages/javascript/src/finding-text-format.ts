@@ -491,6 +491,8 @@ const variableUnknownBuiltin: RuleText = (finding) => {
 
 const variableFormat: RuleText = (finding, _context, helpers) => {
   const id = text(params(finding).id);
+  // #1308: commas that would scale the number in Excel; the message says what is drawn.
+  if (/ divides by 1,000 in Excel; /.test(finding.message)) return { message: finding.message, next: `store the value in the unit to show, such as 1.3 with ${code('0.0"M"')}, or quote a comma that is text.` };
   const declared = id ? helpers.valueAt(["variables", id, "format"]) : undefined;
   const reason = match(finding.message, /^(?:Number|Date) format '.*?' (.+)$/)?.[1];
   const kind = id ? helpers.valueAt(["variables", id, "type"]) : undefined;

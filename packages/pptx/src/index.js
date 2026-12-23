@@ -84,6 +84,7 @@ import {applyStockConstruct} from './chart-stock.js';
 import {applyChartErrorBars, applyChartOffset, designerErrorColor, readNativeErrorBars, readNativeOffset} from './chart-error-bars.js';
 import {joinPointSeries, splitPointSeries, writePointSeriesWorkbook} from './chart-point-series.js';
 import {orderChartSeries} from './chart-order.js';
+import {markLoneLinePoints} from './chart-lone-points.js';
 import {lineXml, linkShapeBlocks, shapeBlockRecord, writeShapeBlocks} from './shape-blocks.js';
 import {connectorName, connectorRecord, writeConnectors} from './connectors.js';
 import {themeSlotColors, schemeColorTable, surfaceSchemeColors, addTransformedColors, writeSchemeColors, writeChartexSchemeColors, authoredLiteralColors, writeThemeColors, schemeColorValue, schemeBackgroundFill, schemeBackgroundValue, defaultTextSchemeValues, tableTextSchemeValue, solidColorXml, writeMasterBackground, inheritLayoutBackground, readThemeSlotColors, recoverColorScheme, recoverTheme, presentationThemePath, variantFromColorMap} from './theme-colors.js';
@@ -7554,7 +7555,7 @@ async function normalizePptxZip(entries, context) {
   // on one line, as the preview draws it (chart-options.js noWrapDataLabels).
   for(const part of Object.keys(entries)){
     if(!/^ppt\/charts\/chart\d+\.xml$/.test(part))continue;
-    const xml=decodeText(entries[part]),ordered=orderChartSeries(noWrapDataLabels(xml));
+    const xml=decodeText(entries[part]),ordered=orderChartSeries(markLoneLinePoints(noWrapDataLabels(xml)));
     if(ordered!==xml)entries[part]=encodeText(ordered);
   }
   applyChartFonts(entries,context.chartFonts,parseRelationships);

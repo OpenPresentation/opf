@@ -196,6 +196,14 @@ const chartColorLabel = (finding: Finding, helpers: Parameters<RuleText>[2]) => 
 };
 
 const chartColorUnresolved: RuleText = (finding, _context, helpers) => {
+  const stroke = match(finding.message, /^(The stroke color of (?:error bars|reference line) \d+) \(/)?.[1];
+  if (stroke) {
+    const value = helpers.valueAt(helpers.segments);
+    return {
+      message: `${stroke}${isText(value) ? ` (${code(value)})` : ""} can't be resolved, so the default line color is used.`,
+      next: `write a hex color like ${code("#1F4E79")}, a scheme color such as ${code("accent1")}, or a ${code("var:")} reference to a declared variable.`,
+    };
+  }
   const { shown, muted, highlight, label } = chartColorLabel(finding, helpers);
   return {
     message: `${label} (${code(shown)}) can't be resolved, so ${muted ? "the default muted color" : highlight ? "the primary color" : "the palette color of that position"} is used.`,
@@ -697,6 +705,11 @@ const metricFormatUnscaled: RuleText = (finding) => ({
   next: "write that format, or write the value in the unit the format prints.",
 });
 
+const numberFormatScale: RuleText = (finding) => ({
+  message: keep(cap(finding.message)),
+  next: `write the value in the unit to show, such as 1.3 with ${code('0.0"M"')}, or use a metric with the format ${code("short")}. Quote a comma that is text.`,
+});
+
 const chartMappingAdapted: RuleText = (finding) => ({
   message: keep(cap(finding.message)),
   next: "remove that mapping entry, or name a different column.",
@@ -951,6 +964,7 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/metric-data-empty": metricDataEmpty,
   "opf/metric-data-delta": metricDataDelta,
   "opf/metric-unit-repeated": metricUnitRepeated,
+  "opf/number-format-scale": numberFormatScale,
   "opf/metric-format-unscaled": metricFormatUnscaled,
   "opf/chart-highlight-adapted": chartHighlightAdapted,
   "opf/table-color-scale-no-data": tableColorScaleNoData,

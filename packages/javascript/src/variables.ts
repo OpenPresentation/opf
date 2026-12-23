@@ -511,6 +511,24 @@ export function numberPatternSection(section: string): NumberPatternSection | un
 }
 
 /**
+ * #1308: why a pattern's commas after its last digit do not do what they do in Excel, or undefined when it has none. Excel divides the
+ * number by 1,000 for each (`0.0,,"M"` shows 1284500 as 1.3M); OPF never scales a number by its format: it prints a comma that follows
+ * decimals and drops one that follows whole digits. A comma that starts a phrase (`0.0, net`) or is quoted is text.
+ */
+export function numberFormatScaleCommas(format: string): string | undefined {
+  const scaled = (numberPatternSections(format) ?? []).some((pattern) => {
+    const section = numberPatternSection(pattern), after = section?.suffix[0];
+    return !!section && (section.numeric.endsWith(",") || (!!after && !after.quoted && /^,+(?!,|\s)/.test(after.text)));
+  });
+  return scaled ? `Number format '${format}' ends its digits with a comma, which divides by 1,000 in Excel; OPF does not scale the number, so 1284500 is drawn as '${numberFormatSample(format)}'.` : undefined;
+}
+
+const numberFormatSample = (format: string): string => {
+  const formatted = formatVariableNumber(1284500, format);
+  return "text" in formatted ? formatted.text : "1284500";
+};
+
+/**
  * The section of a display pattern that formats `value`, as `formatVariableNumber` chooses it: the pattern itself with one section, else the
  * first for a positive number (and zero, with two sections), the second for a negative one, the third for exact zero.
  */
@@ -676,6 +694,8 @@ function inlineText(effective: Effective, format: string | undefined, path: stri
         diag(context, { code: "variable-format", severity: "error", path, id: declaration.id, message: formatted.error }, `fmt:${declaration.id}:${format ?? ""}`);
         return String(value);
       }
+      const scaled = pattern ? numberFormatScaleCommas(pattern) : undefined;
+      if (scaled) diag(context, { code: "variable-format", severity: "warning", path, id: declaration.id, message: scaled }, `fmt:${declaration.id}:${format ?? ""}`);
       return formatted.text;
     }
     case "date": {
