@@ -23,7 +23,7 @@ export const PLUGIN_ONLY_SKILLS = ['opf-view'];
 /**
  * The plugin's name of a source skill, where it differs. The copy's folder, its front matter `name` and every mention of a skill name
  * in the plugin's skills use the plugin name; a path or URI (`skills/opf-author/...`, `opf://skills/opf-presets`) keeps the source
- * name, because it names the repository folder or the connector's resource. `opf-show` was the plugin-only skill's name before 0.38.
+ * name, because it names the repository folder or the connector's resource. `opf-show` was the plugin-only skill's name through 0.38.0.
  */
 export const PLUGIN_NAMES = { 'opf-author': 'opf-create', 'opf-presets': 'opf-catalog', 'opf-show': 'opf-view' };
 export const pluginName = (name) => PLUGIN_NAMES[name] ?? name;
