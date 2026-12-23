@@ -278,6 +278,7 @@ _No named properties._
 | `negative` | no | `ref:NamedColorValue` | Named color for bad news (a loss, a missed target, a risk), whatever the sign of the number: a hex color, or the slot or role it takes. A negative metric sentiment draws in it. Default: the engine's red, the color a n... |
 | `neutral` | no | `ref:NamedColorValue` | Named color for a value that is neither good nor bad, such as an unchanged metric or a baseline series: a hex color, or the slot or role it takes. Default: textSecondary, the secondary text color, which is legible as... |
 | `highlight` | no | `ref:NamedColorValue` | Named color for the one thing to look at (a callout, a word to stress): a hex color, or the slot or role it takes. Default: primary, the slide's primary color (accent1 unless the slide's variant reorders the accents).... |
+| `related` | no | `ref:NamedColorValue` | Named color for the things that belong with the highlight (the peers of a highlighted bar): a hex color, or the slot or role it takes. Default: derived, the highlight color mixed halfway towards the slide background,... |
 | `muted` | no | `ref:NamedColorValue` | Named color for context that steps back, as a fill (the bars around a highlighted one, a quiet band): a hex color, or the slot or role it takes. Default: a gray made from the slide, light on a light slide and dim on a... |
 
 
@@ -285,7 +286,7 @@ _No named properties._
 
 - Type: `anyOf:ref:HexColor / ref:SlotOrRoleName`
 - Required fields: none
-- Purpose: The value of a named color (ColorScheme.positive, negative, neutral, highlight, muted): a hex color, or the name of a color-scheme slot or role it takes (SlotOrRoleName). A slot or role resolves through the same scheme and color map as a ColorRef that names it; another named color and a 'var:' reference are not allowed, so a named color resolves in one step.
+- Purpose: The value of a named color (ColorScheme.positive, negative, neutral, highlight, related, muted): a hex color, or the name of a color-scheme slot or role it takes (SlotOrRoleName). A slot or role resolves through the same scheme and color map as a ColorRef that names it; another named color and a 'var:' reference are not allowed, so a named color resolves in one step.
 
 _No named properties._
 
@@ -301,9 +302,9 @@ _No named properties._
 
 ### NamedColorName
 
-- Type: `enum:positive | negative | neutral | highlight | muted`
+- Type: `enum:positive | negative | neutral | highlight | related | muted`
 - Required fields: none
-- Purpose: One of the color scheme's five named colors, which say what a color means (ColorScheme.positive, negative, neutral, highlight and muted). No named color is all hex digits, so none can be read as a hex color written without '#'; a name added later must keep that.
+- Purpose: One of the color scheme's six named colors, which say what a color means (ColorScheme.positive, negative, neutral, highlight, related and muted). No named color is all hex digits, so none can be read as a hex color written without '#'; a name added later must keep that.
 
 _No named properties._
 
@@ -1745,7 +1746,7 @@ _No named properties._
 | `bands` | no | `array<ref:ChartBand>` | Ranges of the value axis shaded behind the data, in increasing order: each band runs from the previous band's 'to' (the first from the axis minimum) to its own 'to'. Colors come from the scheme's neutrals, darkest fir... |
 | `axisTitles` | no | `ref:ChartAxisTitles` | Optional axis titles. Absent keeps today's untitled axes. Supported on the chart types that have a category/value (or X/Y) axis pair (column, bar, line, area, stock, the XY charts scatter, scatter-straight-lines, scat... |
 | `legend` | no | `enum:none \| top \| bottom \| left \| right` | Optional legend position. 'none' hides the legend. Absent leaves it to the engines: a line chart of two to four series names its series at the line ends and a pie or one-series doughnut names its slices, with no legen... |
-| `dataLabels` | no | `oneOf:enum:none \| all \| highlighted / ref:ChartDataLabels` | Optional data labels. "all" shows value labels on every mark at each type's default position (the same as { marks: "all" }), "highlighted" on the highlighted marks only (the same as { marks: "highlighted" }) and "none... |
+| `dataLabels` | no | `oneOf:enum:none \| all \| highlighted \| related / ref:ChartDataLabels` | Optional data labels. "all" shows value labels on every mark at each type's default position (the same as { marks: "all" }), "highlighted" on the highlighted marks only (the same as { marks: "highlighted" }), "related... |
 | `alt` | no | `string` | Text alternative for the chart: what the data shows (the point and the key numbers), not 'a chart' or 'bar chart'. The preview exposes it as the chart's accessible name (role img with aria-label) and the PowerPoint ex... |
 | `colors` | no | `array<ref:ColorRef>` | Optional series colors, by position: entry i replaces palette color i, the color of series i (the i-th plotted value column), of slice or category i on a pie, doughnut, treemap or funnel chart, of top-level branch i o... |
 | `colorBy` | no | `enum:series \| category` | What one color stands for. 'series' (the default for every type that has series): each series takes one color, every mark of it alike. 'category': a column or bar chart of one series colors each category's bar with it... |
@@ -1806,6 +1807,8 @@ _No named properties._
 | `categories` | no | `array<string>` | Categories (row labels) to highlight: the marks of each named category (a column or bar of every series, a line's points, an XY chart's point or bubble, a pie or doughnut slice, and on a sunburst a segment at any ring... |
 | `color` | no | `ref:ColorRef` | The color of the highlighted marks, drawn as written (see the chart's 'colorContrast'), alpha included. Absent, or a value that cannot be resolved (opf/chart-color-unresolved): the color scheme's 'highlight' named col... |
 | `mutedColor` | no | `ref:ColorRef` | The color of every mark that is not highlighted, drawn as written, alpha included; under 1.6:1 against what the chart stands on, the validator reports it as info (opf/chart-color-contrast). Absent, or a value that can... |
+| `related` | no | `array<string>` | Series and categories that belong with the highlight, the second tier of the story (the peers of the highlighted mark): their marks take the related color, between the highlight color and the muted color. A name is a... |
+| `relatedColor` | no | `ref:ColorRef` | The color of the marks 'related' names, drawn as written, alpha included. Absent, or a value that cannot be resolved (opf/chart-color-unresolved): the color scheme's own 'related' named color when it sets one, else th... |
 
 
 ### ChartDataLabels
@@ -1816,10 +1819,10 @@ _No named properties._
 
 | Field | Required | Type | Notes |
 | --- | --- | --- | --- |
-| `content` | no | `array<enum:value \| percent \| category>` | Which parts a label shows. Defaults to ['value']. 'percent' is the share of the total and exists only on pie and doughnut charts. 'category' is the row's category: its name on most types; the X value on a plain scatte... |
+| `content` | no | `oneOf:enum:value \| percent \| category / array<enum:value \| percent \| category>` | Which parts a label shows. Defaults to ['value']. 'percent' is the share of the total and exists only on pie and doughnut charts. 'category' is the row's category: its name on most types; the X value on a plain scatte... |
 | `position` | no | `enum:auto \| center \| inside-end \| inside-base \| outside-end \| above \| below \| left \| right` | Where a label sits relative to its mark. 'auto' (the default) is the type's default: outside-end for clustered columns and bars, pie slices and the histogram, pareto and waterfall constructs; center for stacked column... |
 | `separator` | no | `string` | Text between the parts of a label that shows more than one. Defaults to ', '. |
-| `marks` | no | `enum:all \| highlighted` | Which marks carry a label. 'all' (the default): every mark that has a value. 'highlighted': only the marks the chart's 'highlight' names (by series or by category), with this object's content, position and separator.... |
+| `marks` | no | `oneOf:enum:all \| highlighted \| related / object` | Which marks carry a label: a tier of the chart's 'highlight', or the tier plus marks named here. A label never changes a mark's color: 'highlight' says what the story is about, 'marks' says which numbers the reader ne... |
 
 
 ### Table
@@ -1836,6 +1839,8 @@ _No named properties._
 | `dataset` | no | `ref:DatasetId` | Id of a top-level dataset that supplies this table's headers, rows and column formats. Excludes 'rows' and 'columns'. An unknown id is a 'dataset-unknown' error. |
 | `fields` | no | `ref:DatasetFields` | Dataset tables only: the dataset columns to show, by name and in order. Absent shows every column. An unknown name is a 'dataset-field-unknown' error. |
 | `alt` | no | `string` | Text alternative for the table: what it shows (the point and the key numbers), not 'a table'. The preview exposes it as the table's accessible name (role group with aria-label; the cells stay readable) and the PowerPo... |
+| `rowHeight` | no | `number` | Height of every row in reference pixels. A row whose text needs more is taller. |
+| `columnWidth` | no | `oneOf:number / array<oneOf:number / null>` | Column width in reference pixels: one number for every column, or one entry per column (null: sized from content). When every column has a width the table is as wide as their total. |
 | `highlight` | no | `object` | Optional emphasis: the body rows that carry the message, named by their first-column (key) text exactly as 'chart.highlight' names categories, as text; a key shared by several rows highlights each of them. The engines... |
 | `colorScale` | no | `ref:TableColorScale` | Shades the number cells of the named columns by value, between scheme colors. Engines compute each cell's fill; the text color follows it for contrast. |
 

@@ -575,6 +575,7 @@ const HELP: Record<string, string> = {
 	'metric-gauge-range': "Write the gauge's max above its min, and keep the value, the target and each band's to between them. A value outside the range still prints its real number; its arc stops at the end.",
 	'metric-gauge-value': 'Give the metric a number value (a number, or a data link that computes one), or remove the gauge.',
 	'chart-stock-series': 'Give the stock chart four value columns, open, high, low and close in that order (or name them in mapping.series), or choose another chart type.',
+	'chart-map-unknown-place': 'Name a region of the map the chart draws: a US state or its postal code, or a country or its ISO 3166-1 alpha-2 code. A row whose place is not on the map is not drawn.',
 	'chart-series-dropped': 'The chart type plots one series. Use a chart type that plots every series (column, bar, line), or one chart per series.',
 	'chart-highlight-adapted': 'The highlight is adapted by every engine. Name a series or category the chart type can emphasize, or remove the entry.',
 	'table-color-scale-no-data': 'Name columns that hold numbers, or remove the color scale. A cell is shaded only when its value is a finite number.',

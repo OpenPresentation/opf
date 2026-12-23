@@ -31,6 +31,7 @@ const INFO = new Set([
 	"media-provenance-omitted",
 	"picture-not-measured",
 	"diagram-shapes-unavailable",
+	"chart-map-shapes-unavailable",
 	"smartart-unavailable",
 	"arrangement-adapted",
 	"prepared-late",
@@ -79,6 +80,7 @@ const HELP: Record<string, string> = {
 	"unsupported-pattern": "Only the background color was exported: this pattern has no DrawingML preset. Use one of DrawingML's presets (such as pct20, ltUpDiag or smGrid; see docs/shapes.md) for a native pattern, or accept the plain color.",
 	"numbering-unsupported-core": "The installed @openpresentation/opf is too old to compose numbered lists, so the list was exported with bullets. Install the @openpresentation/opf of the same version as @openpresentation/opf-pptx (they are released together), then export again.",
 	"chartex-fallback-picture-unavailable": "Nothing needs to change in the deck: apps without extended charts show the clustered column fallback instead of a picture of the preview chart. The reason says why no picture was drawn; when it names a missing @openpresentation/opf-render, install it to get the picture.",
+	"chart-map-shapes-unavailable": "The map could not be written as shapes (the message says why), so PowerPoint shows the same data as a clustered column chart. When the reason names a missing @openpresentation/opf-render, install it and export again.",
 	"chart-map-geodata": "PowerPoint fetches the region shapes of a map chart from its online map service, so the chart draws only when it is online. Use another chart type if the deck must open offline.",
 	"chart-reference-overlay": "These reference lines and labels are editable shapes over the chart, not part of it: they do not follow the chart when it is moved or its data or axis is edited in PowerPoint. To change a reference line, change it in the OPF source and export again.",
 	"chart-mapping-adapted": "The chart's data mapping was adapted to draw the chart (the message says how). Choose a chart type or mapping that fits the data if the result is not what you meant.",
@@ -110,6 +112,7 @@ const HELP: Record<string, string> = {
 	"data-provenance-omitted": "Nothing needs to change for the values, which export and import as native data; only the dataset references, mapping and formats were not stored, because the record exceeds the tag limit. Make the data smaller to keep them, or keep the OPF source as the master copy.",
 	"document-provenance-omitted": "The field the message names was not stored for import (the message says why), so a reimport keeps the values the PPTX shows instead. Keep the OPF source as the master copy if that field matters.",
 	"media-provenance-omitted": "The OPF video value was not stored in the PPTX (the message says why), so a reimport keeps the current native link and caption instead. Keep the OPF source as the master copy if the video value matters.",
+	"map-chart-renderer-unavailable": "Writing a map chart as shapes needs the optional peer @openpresentation/opf-render; install it (npm install @openpresentation/opf-render) and export again.",
 	"smartart-renderer-unavailable": "The SmartArt fallback picture needs the optional peer @openpresentation/opf-render; install it (npm install @openpresentation/opf-render) and export again.",
 
 	// opf-pptx: import findings.
@@ -228,6 +231,7 @@ const HELP: Record<string, string> = {
 	"odp-chart-skipped": "The ODP chart is of a kind OPF cannot draw (such as stock, bubble or surface) or holds no data table, so it was left out. Rebuild it in OPF from its data with a chart type OPF has.",
 	"odp-chart-combo-flattened": "The ODP chart mixes series types (such as columns and a line), and fromOdp imported it as one chart type. Review the chart; an OPF combo chart (chart type combo with lineSeries) draws columns and lines together.",
 	"table-header-in-body": "A merge crosses the first row, so the table imports without a repeated header row; the first row keeps its formatting as a body row.",
+	"unsupported-image-format": "Replace the placeholder with a PNG, JPEG, GIF, WebP or SVG version of the picture, or embed one of those formats in PowerPoint and import the deck again.",
 	"unsupported-image-orientation": "The picture was imported without its rotation or mirroring, which OPF cannot express; the original image bytes were kept. Rotate or mirror the image file itself if it matters.",
 	"unsupported-image-fit": "Review the imported image: PowerPoint's tiling or offset stretch has no form on an OPF image block, so it fills its frame by an OPF fit instead. Set fit (cover, contain, stretch or auto) if the result differs.",
 	"unsupported-image-crop": "The full image was imported without PowerPoint's crop, which OPF cannot express. Crop the image file itself if only part of it should show.",

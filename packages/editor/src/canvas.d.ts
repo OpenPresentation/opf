@@ -65,9 +65,9 @@ export interface CanvasEditorOptions {
    * their properties on double-click.
    */
   textEntry?: "click" | "dblclick";
-  /** Commit an inline slide title with Enter. Shift+Enter keeps a line break. A short hint saying so shows while the title is edited. */
+  /** Commit an inline slide title with Enter. Shift+Enter keeps a line break. Screen readers hear a short hint saying so; nothing shows on the slide. */
   titleEnterCommits?: boolean;
-  /** Text the canvas draws itself. `titleEnterHint` is the hint of `titleEnterCommits` (default "Enter to finish · Shift+Enter for a new line"). */
+  /** Words of the canvas. `titleEnterHint` is what screen readers hear for `titleEnterCommits` (default "Enter to finish · Shift+Enter for a new line"). */
   labels?: { titleEnterHint?: string };
   /**
    * CE-20: "interactive" (default) makes each piece of content a focusable button on the slide. "passive" is for a host that draws its own
@@ -147,7 +147,10 @@ export interface CanvasEditor {
   /** Add starter content to a slide/group/region, converting implicit content when needed. */
   openInsertMenu(containerPath?: string,index?: number): void;
   select(path: string): void;
-  /** Start editing with all text selected (keyboard entry). Pointer entry places the caret at the pointer instead. */
+  /**
+   * Start editing with all text selected (keyboard entry). Pointer entry places the caret at the pointer instead. While the slide's fonts
+   * load nothing is drawn yet: the edit opens once the slide is drawn (`editingPath` is null until then).
+   */
   beginEdit(path: string, entry?: { point?: { clientX: number; clientY: number } }): void;
   /** How a pointer enters text editing now; `setTextEntry` changes it without remounting. */
   readonly textEntry: "click" | "dblclick";

@@ -7,7 +7,7 @@ import {resolvePresentation, toSvg} from './catalog-harness.mjs'; // FA-23: regi
 // highlight the primary role (accent1 here) and muted a faint tint of the text color through the color map. No named color is all hex
 // digits, so none is read as a hex color.
 const scheme = {accent1: '#112233', accent2: '#224466', accent3: '#336699', accent4: '#AA2200', accent5: '#118833', accent6: '#777777', dark1: '#101010', dark2: '#303030', light1: '#FAFAFA', light2: '#E0E0E0'};
-const runs = ['positive', 'negative', 'neutral', 'highlight', 'muted'].map(color => ({text: `${color} `, color}));
+const runs = ['positive', 'negative', 'neutral', 'highlight', 'related', 'muted'].map(color => ({text: `${color} `, color}));
 const deck = (colorScheme, design = {}) => ({name: 'Named colors', design: {colorScheme, fontScheme: 'aptos', ...design}, slides: [
   {title: 'Named colors', subtitle: 'Runs', text: runs},
   {title: 'Chart', chart: {type: 'column', data: {columns: ['Quarter', 'Up', 'Down', 'Flat'], rows: [['Q1', 3, 2, 1], ['Q2', 4, 1, 1]]}, colors: ['positive', 'negative', 'neutral']}},

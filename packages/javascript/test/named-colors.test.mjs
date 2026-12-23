@@ -12,8 +12,8 @@ const resolve = (name, colorScheme = scheme, extra = {}) => resolveColorRef(name
 const deck = (colorScheme, color = 'positive') => ({ name: 'Named colors', design: { colorScheme }, slides: [{ title: 'Named', text: [{ text: 'Up 12%', color }] }] });
 
 test('the five names and their defaults', () => {
-  assert.deepEqual([...NAMED_COLORS], ['positive', 'negative', 'neutral', 'highlight', 'muted']);
-  assert.deepEqual({ ...NAMED_COLOR_DEFAULTS }, { positive: 'derived', negative: 'derived', neutral: NEUTRAL_DEFAULT, highlight: 'primary', muted: 'derived' });
+  assert.deepEqual([...NAMED_COLORS], ['positive', 'negative', 'neutral', 'highlight', 'related', 'muted']);
+  assert.deepEqual({ ...NAMED_COLOR_DEFAULTS }, { positive: 'derived', negative: 'derived', neutral: NEUTRAL_DEFAULT, highlight: 'primary', related: 'derived', muted: 'derived' });
   assert.equal(resolve('positive'), '#15803D', 'the light green on a light slide');
   assert.equal(resolve('negative'), '#B91C1C', 'the light red on a light slide');
   assert.equal(resolve('neutral'), NEUTRAL_DEFAULT === 'textSecondary' ? '#303030' : resolve('neutral'), 'neutral is the secondary text color');

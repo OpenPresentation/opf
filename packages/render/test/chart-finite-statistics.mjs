@@ -24,7 +24,8 @@ assert.equal(boxStatistics([null]),null);
 // LH-105: no chart draws a panel and the scheme series are softened towards the slide background, so both moved again.
 // DD-07b: a deck that names no theme draws as studio (light ground, studio's scheme, Figtree), which changes both charts' bytes; re-pinned to
 // the measured values.
-const ordinary={'box-and-whisker':'c01722dbc5558662cc4a4c7b038de4f71c31113972ff2ee7b518f69c79038687',world:'d2dcd3dfb9a5e0b52f8df85110710d4f7bcc9d579a5c236809d4cf7052a64d04'};
+// 0.38: a world chart over countries is the world map (core chartMapPlan), so the world capture moved to the map's bytes.
+const ordinary={'box-and-whisker':'c01722dbc5558662cc4a4c7b038de4f71c31113972ff2ee7b518f69c79038687',world:'6a87b6c8d42680d4864f063ec98a21955a15f40f17772474503a4d27c0a6afd0'};
 const labels={'box-and-whisker':['A','B'],world:['DE','FR']};
 for(const [type,expected] of Object.entries(ordinary)) {
   const [a,b]=labels[type];

@@ -17,7 +17,7 @@
 // formatting a Mermaid label does not carry) is a finding naming it.
 import {XMLParser} from 'fast-xml-parser';
 import {SMART_ART_LAYOUTS} from '@openpresentation/opf/composition';
-import {drawsLook, importNativeShape, loadedShapeGeometry, placement, readColor, readDrawnShapes} from './shape-import.js';
+import {drawsLook, importNativeShape, loadedShapeGeometry, placement, readColor, readDrawnShapes, shapePadding} from './shape-import.js';
 import {opfLayoutKind} from './smart-art-layouts.js';
 
 const ordered = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', preserveOrder: true, parseAttributeValue: false, parseTagValue: false, trimValues: false});
@@ -354,7 +354,7 @@ export function importSmartArtShapes(result, {context, z = 0}) {
         right: frame.x + own.x + own.width - (box.x + box.cx - inset('r')), bottom: frame.y + own.y + own.height - (box.y + box.cy - inset('b'))};
       if (Object.values(sides).every(value => value >= -EMU_PER_PX)) {
         const padding = Object.fromEntries(Object.entries(sides).map(([side, value]) => [side, px(value)]));
-        overlay.entry.padding = Object.values(padding).every(value => value === padding.top) ? padding.top : {top: padding.top, right: padding.right, bottom: padding.bottom, left: padding.left};
+        overlay.entry.padding = shapePadding(padding, context.rtl);
       } else if (look.visible) {
         // The text lies outside the shape's text rectangle: a text-only overlay at PowerPoint's.
         delete overlay.entry.text;
@@ -362,7 +362,7 @@ export function importSmartArtShapes(result, {context, z = 0}) {
         const padding = {top: px(inset('t')), right: px(inset('r')), bottom: px(inset('b')), left: px(inset('l'))};
         const anchor = {t: 'top', b: 'bottom'}[bodyPr.anchor];
         context.state.overlays.push({z: overlay.z + 0.0005, name: `${name} text`, frame: box, opaque: false,
-          entry: {...place, shape: 'rect', fill: 'none', stroke: 'none', style: 'none', text, ...(anchor ? {verticalAlign: anchor} : {}), padding: Object.values(padding).every(value => value === padding.top) ? padding.top : padding}});
+          entry: {...place, shape: 'rect', fill: 'none', stroke: 'none', style: 'none', text, ...(anchor ? {verticalAlign: anchor} : {}), padding: shapePadding(padding, context.rtl)}});
       }
     }
     if (outline && overlay.entry.alt === undefined && !overlay.entry.decorative) { overlay.entry.alt = outline; outline = undefined; }

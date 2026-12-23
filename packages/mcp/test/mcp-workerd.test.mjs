@@ -100,7 +100,10 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// 1,000 bytes: 8,856,000, 5,688,000 and 1,492,000. The gzip ceiling's +68,000 over 1,424,000 is the +65,688 of growth from 1,382,312
 	// to 1,448,000 listed above plus 3% of it, rounded up. The block rules (2026-12-17) fit under all three, which stay: the growth
 	// listed from 1,382,312 is +68,138 (to 1,450,450), 41,550 bytes under 1,492,000.
-	assert.ok(lean.bytes < 8_856_000, `${lean.bytes} unminified bytes`);
+	// 2026-12-22 (vetoable): the shaded map's state and country outlines (about 27 KB gzipped), the related tier, dataLabels.marks by tier
+	// and by name and the table's rowHeight and columnWidth measure 8,904,926 / 5,736,484 / 1,499,541 bytes (no MCP source changed). The
+	// unminified and gzip ceilings come back to 3% above, rounded up to 1,000 bytes: 9,173,000 and 1,545,000. The minified ceiling holds.
+	assert.ok(lean.bytes < 9_173_000, `${lean.bytes} unminified bytes`);
 	const production = await bundleWorker("mcp-worker-lean.mjs", { minify: true });
 	assert.deepEqual(retainedData(production), [], "production also excludes every data source");
 	const compressed = gzipSync(production.text, { level: 9 }).length;
@@ -132,7 +135,7 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// colors: ColorRef names in the schema and their resolution). No MCP source changed. The gzip ceiling comes back to the 3% headroom
 	// over the head's bytes, rounded up to 1,000 bytes: 1,424,000. The unminified and minified ceilings still hold.
 	// The title keys (#1690) set it to 1,492,000 on 2026-12-17 (see the unminified ceiling above).
-	assert.ok(compressed < 1_492_000, `${compressed} gzip bytes`);
+	assert.ok(compressed < 1_545_000, `${compressed} gzip bytes`);
 });
 
 describe("the MCP server in workerd", { skip: !available && "the workerd package has no binary for this platform" }, () => {

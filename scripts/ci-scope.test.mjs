@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { JOB_ORDER, JOB_SHAPE, LEG_PLAN, PACKAGE_IDS, SINGLE_JOBS, PACKAGES, TARGET_GRAPH, changedFiles, classifyPath, findCycle, isDependencyFile, isGoldenInput, legsFor, loadGraph, readManifestGraph, renderMarkdown, renderText, run, scope, withDependents } from './ci-scope.mjs';
+import { CORE_TEST_SCRIPTS, GATE_JOBS, JOB_ORDER, JOB_SHAPE, LEG_PLAN, PACKAGE_IDS, ROOT_ONLY_FILES, ROOT_ONLY_PREFIXES, SHARED_SCRIPTS, SINGLE_JOBS, PACKAGES, SUITE_RULES, TARGET_GRAPH, changedFiles, classifyPath, findCycle, isDependencyFile, isGoldenInput, legsFor, loadGraph, readManifestGraph, renderMarkdown, renderText, run, scope, withDependents } from './ci-scope.mjs';
 
 const byId = Object.fromEntries(PACKAGES.map((pkg) => [pkg.id, pkg]));
 const targetScope = (files, extra = {}) => scope({ files, graph: TARGET_GRAPH, ...extra });
+// It names npm-publish.yml to ask GitHub about that workflow's runs; it never reads the file.
+const NAMES_ONLY = new Set(['scripts/release-registry.mjs']);
 const tiersOf = (decision) => Object.fromEntries(Object.entries(decision.packages).filter(([, tier]) => tier !== 'skip'));
 
 function write(file, value) {
@@ -160,14 +162,14 @@ test('classifyPath: package directories, core inputs, documentation, tooling and
     ['spec/README.md', { kind: 'package', package: 'core' }],
     ['spec/schemas/opf.schema.json', { kind: 'package', package: 'core' }],
     ['examples/minimal.opf.json', { kind: 'package', package: 'core' }],
-    ['skills/opf-author/SKILL.md', { kind: 'package', package: 'core' }],
-    ['README.md', { kind: 'package', package: 'core' }],
-    ['docs/cli.md', { kind: 'package', package: 'core' }],
+    ['skills/opf-author/SKILL.md', { kind: 'suites', rule: 'content' }],
+    ['README.md', { kind: 'suites', rule: 'content' }],
+    ['docs/cli.md', { kind: 'suites', rule: 'content' }],
     ['docs/fixtures/color-references.opf.json', { kind: 'package', package: 'core' }],
     ['docs/evidence/native/deck.opf.json', { kind: 'package', package: 'core' }],
     ['docs/evidence/native/shot.png', { kind: 'docs' }],
     ['docs/programs/monorepo/README.md', { kind: 'docs' }],
-    ['docs/quickstart/step.md', { kind: 'package', package: 'core' }],
+    ['docs/quickstart/step.md', { kind: 'suites', rule: 'content' }],
     ['docs/first-deck/deck.opf.json', { kind: 'package', package: 'core' }],
     ['docs/demos/partner/partner-demo.opf.json', { kind: 'package', package: 'core' }],
     ['docs/demos/partner/verification.json', { kind: 'docs' }],
@@ -177,6 +179,7 @@ test('classifyPath: package directories, core inputs, documentation, tooling and
     ['CHANGELOG.md', { kind: 'docs' }],
     ['changes/mr-14-ci-scope.md', { kind: 'docs' }],
     ['.claude/settings.json', { kind: 'docs' }],
+    ['scripts/fetch-assets.mjs', { kind: 'all', reason: 'tooling' }],
     ['scripts/run-tests.mjs', { kind: 'all', reason: 'tooling' }],
     ['test/quarantine.json', { kind: 'all', reason: 'tooling' }],
     ['pnpm-lock.yaml', { kind: 'all', reason: 'tooling' }],
@@ -187,7 +190,18 @@ test('classifyPath: package directories, core inputs, documentation, tooling and
     ['.gitattributes', { kind: 'all', reason: 'tooling' }],
     ['.github/workflows/ci.yml', { kind: 'all', reason: 'workflow' }],
     ['.github/actions/x/action.yml', { kind: 'all', reason: 'tooling' }],
-    ['.github/dependabot.yml', { kind: 'all', reason: 'tooling' }],
+    ['.github/dependabot.yml', { kind: 'root' }],
+    ['.github/workflows/nightly.yml', { kind: 'root' }],
+    ['.gitignore', { kind: 'root' }],
+    ['scripts/release.mjs', { kind: 'root' }],
+    ['scripts/a-new-tool.mjs', { kind: 'root' }],
+    ['scripts/check-catalog-free.mjs', { kind: 'suites', rule: 'coreTests' }],
+    ['scripts/libreoffice/corpus.mjs', { kind: 'suites', rule: 'native' }],
+    ['scripts/published-matrix/run.mjs', { kind: 'all', reason: 'tooling' }],
+    ['plugins/opf/skills/opf-edit/SKILL.md', { kind: 'root' }],
+    ['scripts/output-compare/expected.json', { kind: 'root' }],
+    ['conformance/manifest.json', { kind: 'root' }],
+    ['scripts/native-acceptance/qualification/manifest.json', { kind: 'suites', rule: 'native' }],
     ['packages/newthing/package.json', { kind: 'all', reason: 'unknown package directory packages/newthing' }],
     ['somewhere/else.txt', { kind: 'all', reason: 'unclassified' }],
     ['./spec/README.md', { kind: 'package', package: 'core' }],
@@ -325,11 +339,15 @@ test('edge case: docs only (programs, evidence, root documents, changes) runs li
   assert.deepEqual(decision.legs.map((leg) => leg.name), ['lint (docs)'], 'the one docs leg and no other entry');
 });
 
-test('edge case: a docs/*.md file is a core input (the core build embeds it), an evidence deck too', () => {
-  const doc = targetScope(['docs/cli.md']);
-  assert.deepEqual(doc.changed, ['core']);
-  assert.equal(doc.packages.core, 'full');
-  assert.equal(doc.jobs.goldens, 'skip', 'a markdown file is not a golden input');
+test('edge case: prose the core build embeds runs core, the CLI and the MCP server, and no engine; an evidence deck is a core input', () => {
+  for (const file of ['docs/cli.md', 'README.md', 'skills/opf-author/SKILL.md']) {
+    const doc = targetScope([file]);
+    assert.deepEqual(tiersOf(doc), { core: 'full', cli: 'contract', mcp: 'contract' }, file);
+    assert.equal(doc.tier, 'suites');
+    assert.deepEqual(doc.legs.map((leg) => leg.name), ['lint (static)', 'lint (checks 1/2)', 'lint (checks 2/2)', 'gates', 'core', 'cli', 'mcp'], file);
+    assert.deepEqual(doc.legs.find((leg) => leg.job === 'gates').jobs, ['pack-shape']);
+  }
+  assert.equal(targetScope(['docs/cli.md', 'packages/javascript/src/a.ts']).packages.render, 'contract', 'a core change next to it still selects the engines');
   const deck = targetScope(['docs/evidence/native/a.opf.json']);
   assert.deepEqual(deck.changed, ['core']);
 });
@@ -358,6 +376,83 @@ test('edge case: lockfile only, root configuration, scripts and workflows run ev
   }
 });
 
+test('a file only the root checks read adds the full lint and nothing else, alone or next to a package change', () => {
+  for (const file of ['.gitignore', 'plugins/opf/skills/opf-edit/SKILL.md', 'scripts/output-compare/expected.json', '.github/workflows/nightly.yml']) {
+    const alone = targetScope([file, 'docs/programs/a.md']);
+    assert.equal(alone.forced, false, file);
+    assert.equal(alone.tier, 'root', file);
+    assert.deepEqual(alone.legs.map((leg) => leg.name), ['lint (static)', 'lint (checks 1/2)', 'lint (checks 2/2)'], file);
+    const names = (files) => targetScope(files).legs.map((leg) => leg.name);
+    assert.deepEqual(names([file, 'packages/render/src/a.js']), names(['packages/render/src/a.js']), `${file} does not widen a renderer change`);
+  }
+});
+
+test('the native qualification corpus selects the suites that load it, and a changed package next to it stays full', () => {
+  const native = targetScope(['scripts/native-acceptance/qualification/manifest.json']);
+  assert.deepEqual(tiersOf(native), { core: 'full', render: 'contract', pptx: 'contract', editor: 'contract', integration: 'contract' });
+  assert.equal(native.legs.some((leg) => leg.kind === 'browser'), false);
+  assert.equal(targetScope(['scripts/native-acceptance/a.mjs', 'packages/pptx/src/a.js']).packages.pptx, 'full');
+});
+
+// The two lists above are claims about who reads a file. This reads the sources: every tracked code file of the packages, the setup
+// action, and the scripts they reach, must not name a root-only path; and a package test that names the native corpus must belong to a
+// suite its rule selects, at a tier that runs it.
+test('ROOT_ONLY and SUITE_RULES are true: no package code names a root-only path, and who reads the native corpus or the prose is selected', () => {
+  const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const tracked = (...dirs) => spawnSync('git', ['ls-files', ...dirs], { cwd: repo, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).stdout.split('\n').filter(Boolean);
+  const source = (file) => (existsSync(path.join(repo, file)) ? readFileSync(path.join(repo, file), 'utf8').split('\n').filter((line) => !/^\s*(\/\/|\*|\/\*|#)/.test(line)).join('\n') : '');
+  const packageFiles = tracked('packages').filter((file) => /\.(mjs|cjs|js|ts|mts|ps1|py)$/.test(file) && !/\/(vendor|docs|catalog)\//.test(file) || /^packages\/[^/]+\/(package|test\/[^/]+)\.json$/.test(file));
+  assert.ok(packageFiles.length > 500, 'the package sources were listed');
+  // The steps of ci.yml outside `lint` (which runs every root check), with the root package scripts they call spelled out.
+  const rootScripts = JSON.parse(readFileSync(path.join(repo, 'package.json'), 'utf8')).scripts;
+  const ciSteps = source('.github/workflows/ci.yml').split(/\n {6}- /).filter((step) => !step.includes("matrix.job == 'lint'") || step.includes("'gates'")).join('\n');
+  const called = [...ciSteps.matchAll(/^.*?pnpm (?:run )?((?:check|test):[\w:-]+)/gm)].map(([, name]) => rootScripts[name] ?? '').join('\n');
+  // Top-level scripts that package code or those steps run, import or read, transitively.
+  const scripts = tracked('scripts').filter((file) => /^scripts\/[^/]+$/.test(file));
+  const texts = new Map([...packageFiles, '.github/actions/setup-workspace/action.yml'].map((file) => [file, source(file)]));
+  texts.set('.github/workflows/ci.yml', `${ciSteps}\n${called}`);
+  // setup-workspace runs pnpm install. Its workspace lifecycle hooks run in every leg,
+  // even though their commands do not appear in the workflow YAML.
+  const lifecycle = ['pnpm:devPreinstall', 'preinstall', 'install', 'postinstall', 'prepare'];
+  texts.set('package.json', lifecycle.map((name) => rootScripts[name]).filter(Boolean).join('\n'));
+  const reached = new Set();
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const script of scripts) {
+      if (reached.has(script)) continue;
+      const base = path.basename(script).replaceAll('.', '\\.');
+      const named = new RegExp(`['"\`/]${base}['"\`]`);
+      if (![...texts].some(([file, text]) => text.includes(script) || (reached.has(file) && named.test(text)))) continue;
+      reached.add(script);
+      texts.set(script, source(script));
+      grew = true;
+    }
+  }
+  assert.ok(reached.has('scripts/run-tests.mjs'), 'the packages reach the shared runner');
+  const unlisted = [...reached].filter((file) => !SHARED_SCRIPTS.has(path.basename(file)) && !CORE_TEST_SCRIPTS.has(path.basename(file)) && !NAMES_ONLY.has(file)).sort();
+  assert.deepEqual(unlisted, [], 'package code or a CI step reaches these scripts, so SHARED_SCRIPTS in scripts/ci-scope.mjs must list them');
+  for (const name of CORE_TEST_SCRIPTS) {
+    const readers = [...texts].filter(([file, text]) => (text.includes(`scripts/${name}`) || (reached.has(file) && new RegExp(`['"\`/]${name.replaceAll('.', '\\.')}['"\`]`).test(text))) && !file.startsWith('packages/javascript/') && !CORE_TEST_SCRIPTS.has(path.basename(file))).map(([file]) => file);
+    assert.deepEqual(readers, [], `scripts/${name} is read outside core's tests: move it to SHARED_SCRIPTS`);
+  }
+  const rootOnly = [...ROOT_ONLY_PREFIXES, ...ROOT_ONLY_FILES].filter((entry) => entry.includes('/'));
+  for (const entry of rootOnly) {
+    if (!entry.endsWith('/')) assert.ok(statSync(path.join(repo, entry)).isFile(), `${entry} exists`);
+    const readers = [...texts].filter(([file, text]) => !NAMES_ONLY.has(file) && new RegExp(`(^|[^\\w-])${entry.replaceAll('.', '\\.')}`, 'm').test(text)).map(([file]) => file);
+    assert.deepEqual(readers, [], `${entry} is read outside the root checks`);
+  }
+  const idOf = (file) => PACKAGES.find((pkg) => file.startsWith(`${pkg.dir}/`))?.id;
+  for (const file of packageFiles.filter((name) => texts.get(name).includes('scripts/native-acceptance') && /\/test\//.test(name))) {
+    const id = idOf(file);
+    assert.ok(SUITE_RULES.native[id], `${file} reads the native corpus, so SUITE_RULES.native must select ${id}`);
+    const suites = path.join(repo, byId[id].dir, 'test/suites.json');
+    const excluded = existsSync(suites) ? Object.keys(JSON.parse(readFileSync(suites, 'utf8')).contractExclude ?? {}) : [];
+    if (SUITE_RULES.native[id] === 'contract') assert.equal(excluded.includes(path.basename(file)), false, `${file} must run in the contract tier`);
+  }
+  // Prose: a reader of the repository's docs/, skills/ or README.md (three levels up from a package's test/ or scripts/).
+  for (const file of packageFiles.filter((name) => /\.\.\/\.\.\/\.\.\/(docs\/[^/'"`]+\.md|skills\/|README\.md)/.test(texts.get(name)))) assert.ok(SUITE_RULES.content[idOf(file)], `${file} reads prose, so SUITE_RULES.content must select ${idOf(file)}`);
+});
+
 test('edge case: unclassified paths and unknown package directories fail closed and are reported', () => {
   const decision = targetScope(['somewhere/else.txt', 'packages/newthing/index.js', 'docs/programs/a.md']);
   assert.equal(decision.forced, true);
@@ -380,18 +475,13 @@ test('edge case: package evidence logs are documentation, a package change in th
   assert.deepEqual(mixed.changed, ['pptx']);
 });
 
-test('edge case: events other than a pull request, the label full-ci and an empty diff run everything', () => {
+test('edge case: events other than a pull request and an empty diff run everything', () => {
   for (const event of ['push', 'schedule', 'workflow_dispatch', 'release']) {
     const decision = targetScope(['docs/programs/a.md'], { event });
     assert.equal(decision.forced, true, event);
     assert.equal(decision.tier, 'all', event);
     assert.deepEqual(decision.skipped.filter((job) => job !== 'audit'), [], event);
   }
-  const labelled = targetScope(['packages/editor/src/a.js'], { labels: ['full-ci'] });
-  assert.equal(labelled.forced, true);
-  assert.equal(labelled.packages.core, 'full');
-  assert.equal(targetScope(['packages/editor/src/a.js'], { labels: ['bug'] }).forced, false);
-  assert.equal('slow' in labelled, false, 'the slow set is its own workflow (full-ci.yml), the scope only forces the full tier');
   const empty = targetScope([]);
   assert.equal(empty.forced, true);
   assert.match(empty.reasons.join(' '), /no changed paths/);
@@ -400,13 +490,14 @@ test('edge case: events other than a pull request, the label full-ci and an empt
 test('required and skipped partition the jobs; the legs name the jobs that run', () => {
   const decision = targetScope(['packages/render/src/a.js']);
   assert.deepEqual([...decision.required, ...decision.skipped].sort(), Object.keys(decision.jobs).sort());
-  assert.deepEqual([...new Set(decision.legs.map((leg) => leg.job))], ['lint', 'cli', 'mcp', 'render', 'pptx', 'editor', 'integration', 'goldens', 'gallery-gates', 'pack-shape', 'defaults-metrics']);
+  assert.deepEqual([...new Set(decision.legs.map((leg) => leg.job))], ['lint', 'gates', 'cli', 'mcp', 'render', 'pptx', 'editor', 'integration', 'goldens']);
+  assert.deepEqual([...new Set(decision.legs.flatMap((leg) => leg.jobs))].sort(), [...decision.required].sort(), 'and together they answer for every required job');
   assert.equal(decision.jobs.lint, 'full', 'lint always runs');
 });
 
 test('legs: every package has a plan for both tiers, a skipped job has no legs, browser suites only run at full', () => {
-  assert.deepEqual(Object.keys(LEG_PLAN).sort(), ['lint', ...PACKAGE_IDS].sort());
-  assert.deepEqual(Object.keys(JOB_SHAPE).sort(), [...Object.keys(LEG_PLAN), ...SINGLE_JOBS].sort(), 'every job has a shape');
+  assert.deepEqual([...Object.keys(LEG_PLAN), ...GATE_JOBS.filter((id) => PACKAGE_IDS.includes(id))].sort(), ['lint', ...PACKAGE_IDS].sort());
+  assert.deepEqual(Object.keys(JOB_SHAPE).sort(), [...Object.keys(LEG_PLAN), ...SINGLE_JOBS, 'gates'].sort(), 'every job has a shape');
   assert.deepEqual([...JOB_ORDER].sort(), Object.keys(JOB_SHAPE).sort(), 'and a place in the matrix');
   for (const id of Object.keys(LEG_PLAN)) {
     assert.deepEqual(legsFor(id, 'skip'), []);
@@ -430,8 +521,8 @@ test('legs: every package has a plan for both tiers, a skipped job has no legs, 
 });
 
 test('a leg carries everything the matrix job needs, and its id is unique', () => {
-  const keys = ['artifacts', 'browser', 'buildAlso', 'buildDeps', 'count', 'fetchDepth', 'filter', 'id', 'index', 'job', 'kind', 'name', 'reuse', 'tier', 'timeout'];
-  const all = targetScope(['scripts/anything.mjs']).legs;
+  const keys = ['artifacts', 'browser', 'buildAlso', 'buildDeps', 'count', 'fetchDepth', 'filter', 'id', 'index', 'job', 'jobs', 'kind', 'name', 'reuse', 'tier', 'timeout'];
+  const all = targetScope(['scripts/run-tests.mjs']).legs;
   for (const leg of all) {
     assert.deepEqual(Object.keys(leg).sort(), keys, leg.name);
     assert.equal(typeof leg.timeout, 'number', leg.name);
@@ -452,39 +543,38 @@ test('DD-15: the defaults-metrics leg runs when an input of the measured decks c
   for (const file of ['docs/programs/a.md', 'packages/editor/src/a.js', 'packages/pptx/src/a.js', 'packages/cli/src/convert.ts', 'packages/mcp/src/a.ts']) {
     assert.equal(runs([file]), 'skip', file);
   }
-  assert.deepEqual(legsFor('defaults-metrics', 'full').map((leg) => [leg.name, leg.buildAlso]), [['defaults-metrics', '@openpresentation/cli @openpresentation/opf-render']]);
 });
 
 test('legs follow the decision: only jobs that run have legs, forced runs have every leg, and the matrix is never empty', () => {
   const jobsOf = (decision) => [...new Set(decision.legs.map((leg) => leg.job))];
+  const gatesOf = (decision) => decision.legs.find((leg) => leg.job === 'gates')?.jobs ?? [];
   const engine = targetScope(['packages/render/src/a.js']);
-  assert.deepEqual(jobsOf(engine), ['lint', 'cli', 'mcp', 'render', 'pptx', 'editor', 'integration', 'goldens', 'gallery-gates', 'pack-shape', 'defaults-metrics']);
-  assert.deepEqual(jobsOf(targetScope(['packages/editor/src/a.js'])), ['lint', 'mcp', 'editor', 'pack-shape'], 'an editor-only change runs no cli, integration, goldens or gallery leg (the MCP server bundles the editor)');
+  assert.deepEqual(jobsOf(engine), ['lint', 'gates', 'cli', 'mcp', 'render', 'pptx', 'editor', 'integration', 'goldens']);
+  assert.deepEqual(gatesOf(engine), ['gallery-gates', 'pack-shape', 'defaults-metrics']);
+  assert.deepEqual(jobsOf(targetScope(['packages/editor/src/a.js'])), ['lint', 'gates', 'mcp', 'editor'], 'an editor-only change runs no cli, integration, goldens or gallery leg (the MCP server bundles the editor)');
   assert.equal(engine.legs.filter((leg) => leg.job === 'render').length, 6);
   assert.equal(engine.legs.filter((leg) => leg.job === 'lint').length, 3, 'lint always has its legs');
   assert.equal(engine.legs.filter((leg) => leg.job === 'pptx').length, 7, 'a dependent runs its contract suite in seven shards');
-  assert.equal(engine.legs.some((leg) => leg.job === 'gallery' || leg.job === 'core' || leg.job === 'audit'), false);
-  const forced = targetScope(['scripts/anything.mjs']);
+  assert.equal(engine.legs.some((leg) => leg.jobs.includes('gallery') || leg.job === 'core' || leg.jobs.includes('audit')), false);
+  const forced = targetScope(['scripts/run-tests.mjs']);
   assert.equal(forced.legs.filter((leg) => leg.job === 'render').length, 6);
   // opf#1319: the editor's playground legs run when the editor itself changed, not in a forced run (nightly.yml runs them).
   assert.deepEqual(forced.legs.filter((leg) => leg.job === 'editor').map((leg) => leg.kind), ['tests', 'tests', 'browser', 'browser', 'browser', 'browser']);
-  assert.deepEqual(targetScope(['docs/programs/a.md'], { labels: ['full-ci'] }).legs.filter((leg) => leg.kind === 'playground'), [], 'the label full-ci runs them in full-ci.yml');
   assert.deepEqual(targetScope(['docs/programs/a.md'], { event: 'push' }).legs.filter((leg) => leg.kind === 'playground'), []);
-  for (const files of [['packages/editor/src/a.js'], ['packages/editor/test/browser-suites.json', 'scripts/a.mjs']]) {
+  for (const files of [['packages/editor/src/a.js'], ['packages/editor/test/browser-suites.json', 'scripts/run-tests.mjs']]) {
     assert.deepEqual(targetScope(files).legs.filter((leg) => leg.job === 'editor').map((leg) => leg.kind), ['tests', 'tests', 'playground', 'playground', 'playground', 'playground', 'browser', 'browser', 'browser', 'browser'], files.join());
   }
   assert.equal(targetScope(['packages/javascript/src/a.ts']).legs.some((leg) => leg.kind === 'playground'), false, 'a dependent never ran them');
-  assert.equal(forced.legs.filter((leg) => leg.job === 'gallery').length, 1);
-  assert.deepEqual(jobsOf(forced), JOB_ORDER.filter((job) => job !== 'audit'), 'every job but the audit');
+  assert.deepEqual(gatesOf(forced), GATE_JOBS.filter((job) => job !== 'audit'), 'every short job but the audit');
+  assert.deepEqual(jobsOf(forced), JOB_ORDER);
   const docs = targetScope(['docs/programs/monorepo/README.md']);
   assert.deepEqual(jobsOf(docs), ['lint'], 'a docs-only change runs lint and nothing else');
   assert.deepEqual(docs.legs.map((leg) => leg.kind), ['docs'], 'and lint is the one lightweight docs leg');
   const lintKinds = (decision) => decision.legs.filter((leg) => leg.job === 'lint').map((leg) => leg.kind);
   assert.deepEqual(lintKinds(targetScope(['packages/editor/src/a.js'])), ['static', 'checks', 'checks']);
   assert.deepEqual(lintKinds(targetScope(['docs/programs/a.md'], { event: 'push' })), ['static', 'checks', 'checks'], 'a push to main runs the full lint');
-  assert.deepEqual(lintKinds(targetScope(['docs/programs/a.md'], { labels: ['full-ci'] })), ['static', 'checks', 'checks']);
   // Whatever the change, lint has legs: an empty matrix would make the one matrix job a skipped check.
-  for (const files of [['docs/a.md'], ['packages/cli/src/a.ts'], ['scripts/a.mjs'], ['somewhere/else.txt'], []]) assert.ok(targetScope(files).legs.length > 0, files.join());
+  for (const files of [['docs/a.md'], ['packages/cli/src/a.ts'], ['scripts/run-tests.mjs'], ['somewhere/else.txt'], []]) assert.ok(targetScope(files).legs.length > 0, files.join());
 });
 
 test('audit runs when the lockfile, the workspace file or a package manifest changed, and on a push; not because a run was forced otherwise', () => {
@@ -493,11 +583,11 @@ test('audit runs when the lockfile, the workspace file or a package manifest cha
   assert.equal(targetScope(['pnpm-lock.yaml']).jobs.audit, 'full');
   assert.equal(targetScope(['pnpm-workspace.yaml']).jobs.audit, 'full');
   assert.equal(targetScope(['packages/editor/package.json', 'packages/editor/src/a.js']).jobs.audit, 'full');
-  assert.deepEqual(targetScope(['pnpm-lock.yaml']).legs.filter((leg) => leg.job === 'audit').map((leg) => leg.name), ['audit'], 'an audit leg, not a step of another leg');
-  for (const input of [{ files: ['packages/editor/src/a.js'] }, { files: ['docs/a.md'] }, { files: ['scripts/a.mjs'] }, { files: ['packages/editor/src/a.js'], event: 'workflow_dispatch' }, { files: ['packages/editor/src/a.js'], labels: ['full-ci'] }]) {
+  assert.deepEqual(targetScope(['pnpm-lock.yaml']).legs.filter((leg) => leg.jobs.includes('audit')).map((leg) => leg.name), ['gates'], 'the leg of the short jobs audits');
+  for (const input of [{ files: ['packages/editor/src/a.js'] }, { files: ['docs/a.md'] }, { files: ['scripts/run-tests.mjs'] }, { files: ['packages/editor/src/a.js'], event: 'workflow_dispatch' }]) {
     const decision = targetScope(input.files, input);
     assert.equal(decision.jobs.audit, 'skip', JSON.stringify(input));
-    assert.equal(decision.legs.some((leg) => leg.job === 'audit'), false, `${JSON.stringify(input)}: no leg, so no skipped check`);
+    assert.equal(decision.legs.some((leg) => leg.jobs.includes('audit')), false, `${JSON.stringify(input)}: no leg carries it`);
   }
   assert.equal(targetScope(['docs/a.md'], { event: 'push' }).jobs.audit, 'full', 'always on a push to main');
 });

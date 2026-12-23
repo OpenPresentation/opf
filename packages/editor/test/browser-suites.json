@@ -210,6 +210,10 @@
           "command": "node test/canvas-single-draw-browser.mjs"
         },
         {
+          "id": "browser:edit-before-draw",
+          "command": "node test/edit-before-draw-browser.mjs"
+        },
+        {
           "id": "browser:metric",
           "command": "pnpm run test:metric-browser"
         },

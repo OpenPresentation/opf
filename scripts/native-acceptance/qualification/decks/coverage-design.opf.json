@@ -1604,6 +1604,320 @@
           "text": "The text on them takes a dark color that reads on white."
         }
       ]
+    },
+    {
+      "id": "table-sizes",
+      "title": "Table row height and column width",
+      "blocks": [
+        {
+          "table": {
+            "alt": "A grid of 9 cells, some of them filled",
+            "rowHeight": 44,
+            "columnWidth": 44,
+            "rows": [
+              [
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "accent1",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "end": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "start": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "end": 0,
+                      "bottom": 0,
+                      "start": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "accent1",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "end": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "start": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "end": 0,
+                      "bottom": 0,
+                      "start": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "accent1",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "end": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "start": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "end": 0,
+                      "bottom": 0,
+                      "start": 0
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "accent1",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "end": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "start": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "end": 0,
+                      "bottom": 0,
+                      "start": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "accent1",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "end": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "start": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "end": 0,
+                      "bottom": 0,
+                      "start": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "accent1",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "end": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "start": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "end": 0,
+                      "bottom": 0,
+                      "start": 0
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "light2",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "end": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "start": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "end": 0,
+                      "bottom": 0,
+                      "start": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "light2",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "end": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "start": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "end": 0,
+                      "bottom": 0,
+                      "start": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "light2",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "end": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "start": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "end": 0,
+                      "bottom": 0,
+                      "start": 0
+                    }
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "table": {
+            "rowHeight": 72,
+            "columnWidth": [
+              null,
+              140
+            ],
+            "columns": [
+              "Plan",
+              "Seats"
+            ],
+            "rows": [
+              [
+                "Starter",
+                5
+              ],
+              [
+                "Team",
+                25
+              ]
+            ]
+          }
+        }
+      ]
     }
   ]
 }
