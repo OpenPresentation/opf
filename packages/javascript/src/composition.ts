@@ -12453,24 +12453,44 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // A filled card starts CARD_FILL_SPACE of a gap down (placeNode), and the placed text keeps its raster padding. A card's text is
     // measured inside payloadBox's inset for a card at least as tall as wide, its largest, so the need is never short.
     const slack = 2 * rasterPadding + scale + (cards ? gap * CARD_FILL_SPACE : 0);
-    const inset = (width: number) => cards ? Math.min(cardInsetPx, Math.max(12 * scale, width / 16), width / 4) : 0;
+    const inset = (width: number, height = width) => cards ? Math.min(cardInsetPx, Math.max(12 * scale, Math.min(width, height) / 16), width / 4, height / 4) : 0;
     const starts = units.map((unit, index) => proseMeasure(unit, cells[index]!.width - 2 * inset(cells[index]!.width)).size);
-    let needs: number[] = [];
-    for (const trial of scaleSizes(Math.max(...starts), settings.minFontSizePx ?? 16)) {
-      needs = Array.from({ length: rows }, () => 0);
+    const sumOf = (values: number[]) => values.reduce((sum, value) => sum + value, 0);
+    const measured = (trial: number, rowHeights?: number[]) => {
+      const found = Array.from({ length: rows }, () => 0);
       units.forEach((unit, index) => {
-        const width = cells[index]!.width, pad = inset(width), row = rowOf[index]!;
-        needs[row] = Math.max(needs[row]!, naturalHeight(unit, width - 2 * pad, false, undefined, settings, false, Math.min(trial, starts[index]!)) + 2 * pad + slack);
+        const width = cells[index]!.width, row = rowOf[index]!, side = inset(width, rowHeights && rowHeights[row]! - gap * CARD_FILL_SPACE);
+        found[row] = Math.max(found[row]!, naturalHeight(unit, width - 2 * side, false, undefined, settings, false, Math.min(trial, starts[index]!)) + 2 * inset(width) + slack);
       });
-      if (needs.reduce((sum, need) => sum + need, 0) <= space + 1e-6) { halfTrial(trial, settings.minFontSizePx ?? 16); break; }
+      return found;
+    };
+    let needs: number[] = [], fitted = 0;
+    for (const trial of scaleSizes(Math.max(...starts), settings.minFontSizePx ?? 16)) {
+      needs = measured(trial);
+      if (sumOf(needs) <= space + 1e-6) { fitted = trial; halfTrial(trial, settings.minFontSizePx ?? 16); break; }
     }
-    const total = needs.reduce((sum, need) => sum + need, 0), spare = Math.max(0, space - total);
     // LH-05: short text cells hug. Rows whose texts need under COMPACT_GRID_FILL of the area (or that LH-48 found under-filled and grows) stay
     // one gap apart and sit in the middle of the area, as growBody's centered body does; spread over the area they left a row of one-line
     // texts at the top and the next two thirds of a body away. Rows that need more keep LH-43's spread, which only trims their slack.
-    const hug = compact && ruleOn('compact-grid') && rows > 1 && total <= space + 1e-6 && (bodySteps > 0 || (options as Record<symbol, unknown>)[CENTER] === true || total + between * (rows - 1) < COMPACT_GRID_FILL * area.height);
+    const share = (needs: number[]) => {
+      const total = sumOf(needs), spare = Math.max(0, space - total);
+      const hug = compact && ruleOn('compact-grid') && rows > 1 && total <= space + 1e-6 && (bodySteps > 0 || (options as Record<symbol, unknown>)[CENTER] === true || total + between * (rows - 1) < COMPACT_GRID_FILL * area.height);
+      return { hug, spare, heights: total > space + 1e-6 ? needs.map(need => need * space / total) : spread && !hug ? needs.map(need => need + spare * need / total) : needs };
+    };
+    // #1694: a low, wide card is drawn with a smaller inset than the one measured above, so a text that only just fits its card can take a line
+    // less and leave its row a line too tall. The rows are shared again by what their cards need at the inset of the height they get, from
+    // the smallest inset up; when that does not settle, the first needs stay.
+    let shared = share(needs);
+    if (cards && fitted) {
+      let own = measured(fitted, needs.map(() => 192 * scale));
+      for (let pass = 0; pass < 5; pass++) {
+        const closer = share(own), drawn = measured(fitted, closer.heights);
+        if (drawn.every((need, row) => Math.abs(need - own[row]!) <= 1e-6)) { if (sumOf(own) <= space + 1e-6) shared = closer; break; }
+        own = drawn;
+      }
+    }
+    const { hug, spare, heights } = shared;
     if (hug) { fire('compact-grid'); compactGrid = true; for (const unit of units) contentSized.add(unit); }
-    const heights = total > space + 1e-6 ? needs.map(need => need * space / total) : spread && !hug ? needs.map(need => need + spare * need / total) : needs;
     const rowY: number[] = [], shift = spread && !hug ? 0 : anchor === 'middle' || hug ? spare / 2 : anchor === 'bottom' ? spare : 0;
     heights.reduce((y, height) => { rowY.push(y); return y + height + between; }, area.y + shift);
     return cells.map((box, index) => ({ ...box, y: rowY[rowOf[index]!]!, height: heights[rowOf[index]!]! }));
