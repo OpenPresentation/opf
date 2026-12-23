@@ -532,7 +532,8 @@ function sectionNumberParts(value: number, pattern: string, whole: string): { ne
   // as text it printed the brackets around the value ('[>=11200]$0.0'). Any other closed bracket ('0 [kg]', '[0]') stays text, as before;
   // quoted or escaped, '[' is text like any other character.
   for (let index = 0; index < chars.length; index++) {
-    if (chars[index].char !== "[" || chars[index].quoted) continue;
+    const cell = chars[index];
+    if (!cell || cell.char !== "[" || cell.quoted) continue;
     const close = chars.findIndex((entry, at) => at > index && entry.char === "]" && !entry.quoted);
     const code = chars.slice(index, close < 0 ? undefined : close + 1).map((entry) => entry.char).join("");
     if (close < 0 || EXCEL_BRACKET_CODE.test(code.slice(1, -1))) {
