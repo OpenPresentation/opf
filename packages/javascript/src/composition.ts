@@ -75,7 +75,7 @@ export {DATE_NAMES,DATE_NAMES_MISSING,DATE_NAME_SOURCE,DATE_PATTERNS} from './da
 export {ENGLISH_DATE_NAMES,dateNamesOf,longDatePattern,type DateNames} from './date-names.js';
 export {tableGrid,tableRowBoundaries,type TableCellStyle,type TableBorder,type TableGrid,type TableGridCell,type TableGridIssue} from './table.js';
 import {legible, luminance as legibleLuminance, normalize as legibleHex} from './legible-color.js';
-import {applyColorTransform,colorContrast,colorTransform,layoutVariantApplies,normalizeColorVariant,normalizeHexColor,resolveColorRef,resolveColorRoles,surfacePresetStyle,type ColorVariant,type ResolvedColorRoles} from './color.js';
+import {applyColorTransform,chartItemBackdrop,chartTextColor,slideChartBackdrop,colorContrast,colorTransform,layoutVariantApplies,normalizeColorVariant,normalizeHexColor,resolveColorRef,resolveColorRoles,surfacePresetStyle,type ColorVariant,type ResolvedColorRoles} from './color.js';
 import {pictureScrims,SCRIM_MARGIN,SCRIM_TARGET_CONTRAST,type ComposedScrim,type PictureLuminance,type ScrimBox,type ScrimEdge} from './picture-scrim.js';
 export {pictureScrims,luminanceGrid,scrimOpacity,scrimGeometry,sampledGrays,sampledWeight,grayOfLuminance,SCRIM_TARGET_CONTRAST,SCRIM_MARGIN,SCRIM_FADE,type ComposedScrim,type PictureLuminance,type PictureWeights,type ScrimEdge} from './picture-scrim.js';
 import {choosePictureText,scorePictureText,PICTURE_PANEL_SHARES,PICTURE_TEXT_COLUMNS,PICTURE_TEXT_PLACEMENTS,type PictureText,type PictureTextAlignment,type PictureTextAnchor,type PictureTextCandidate,type PictureTextInput,type PictureTextPlacement} from './picture-text.js';
@@ -98,7 +98,7 @@ export type {ComposedConnector, ComposedOverlayEntry, ComposedOverlayShape, Conn
 export {applyLuminance, applyColorTransform, colorTransform, clrMapAttributes, colorMapFor, deckBackgroundIsFixed, isColorVariant, isFixedBackground, layoutColorVariant, layoutVariantApplies, normalizeColorVariant, readableSchemeColor, NEUTRAL_SHARES, DARK_HAIRLINE_SHARES, hairlineColor, type HairlineKind} from './color.js';
 export {resolveTableColorScale,pinTableColorScale,tableColorScaleText,tableColorScaleOf,SCHEME_COLOR_NAMES,type TableColorScaleColors,type TableColorScaleCell,type TableColorScaleRange,type TableColorScaleResult,type TableColorScaleSpec,type SchemeColorName} from './table-color-scale.js';
 export {mixOklab,srgbToOklab,oklabToSrgb} from './oklab.js';
-export {colorContrast, textColorForFill, chartColorForFill, chartPaletteForFill, chartSlicePlan, CHART_SLICE_MAX_SHIFT, CHART_SLICE_SEPARATOR_PX, type ChartSlicePlan, chartSchemeSeries, chartSeriesPalette, resolveChartColors, chartColorsAsWritten, funnelPointColorCount, chartHighlightAuthored, chartHighlightScheme, chartHighlightColors, chartRelatedColor, CHART_HIGHLIGHT_RELATED_MIX, CHART_HIGHLIGHT_RELATED_NEUTRAL_MIX, chartEmphasisColors, softenChartPalette, chartSoftColors, applyHslTransforms, type ChartSoftColor, chartSeriesLabelColor, CHART_SERIES_SOFT_MIX, CHART_EMPHASIS_MIN_CONTRAST, CHART_EMPHASIS_MIN_LIGHTNESS_STEP, CHART_SERIES_TINT_MIX, CHART_DARK_SERIES_MIN_CONTRAST, CHART_LEAD_LIGHTNESS_STEP, normalizeHexColor, resolveColorRef, NAMED_COLORS, NAMED_COLOR_DEFAULTS, NEUTRAL_DEFAULT, SENTIMENT_COLORS, SENTIMENT_MIN_CONTRAST, sentimentColor, isNamedColor, namedColorReference, ownNamedColor, invalidNamedColors, resolveColorRoles, defaultSlideBackground, isDarkColor, surfaceAltColor, tableHighlightColor, TABLE_HIGHLIGHT_MIX, tableHeaderColor, TABLE_HEADER_MIX, CHART_SERIES_MIN_LIGHTNESS_STEP, CHART_SERIES_MIN_DIFFERENCE, CHART_SERIES_TIER_SIZE, CHART_HIGHLIGHT_MUTED_MIX, CHART_HIGHLIGHT_MUTED_MIN_CONTRAST, DARK_BACKGROUND_LUMINANCE, SURFACE_ALT_MIX, SURFACE_ALT_MIN_CONTRAST, CARD_SURFACE_MIX, CARD_SURFACE_MIN_CONTRAST, CARD_TEXT_MIN_CONTRAST, CARD_BORDER_MIX, CODE_PANEL_DARK_SHADE, chartColorForBackdrop, chartBackdropVaries, chartTextColor, chartItemBackdrop, slideChartBackdrop, type ChartBackdrop, type ChartSlidePaint} from './color.js';
+export {colorContrast, textColorForFill, chartColorForFill, chartPaletteForFill, chartSlicePlan, CHART_SLICE_MAX_SHIFT, CHART_SLICE_SEPARATOR_PX, type ChartSlicePlan, chartSchemeSeries, chartSeriesPalette, resolveChartColors, chartColorsAsWritten, funnelPointColorCount, chartHighlightAuthored, chartHighlightScheme, chartHighlightColors, chartRelatedColor, CHART_HIGHLIGHT_RELATED_MIX, CHART_HIGHLIGHT_RELATED_NEUTRAL_MIX, chartEmphasisColors, softenChartPalette, chartSoftColors, applyHslTransforms, type ChartSoftColor, chartSeriesLabelColor, CHART_SERIES_SOFT_MIX, CHART_EMPHASIS_MIN_CONTRAST, CHART_EMPHASIS_MIN_LIGHTNESS_STEP, CHART_SERIES_TINT_MIX, CHART_DARK_SERIES_MIN_CONTRAST, CHART_LEAD_LIGHTNESS_STEP, normalizeHexColor, resolveColorRef, NAMED_COLORS, NAMED_COLOR_DEFAULTS, NEUTRAL_DEFAULT, SENTIMENT_COLORS, SENTIMENT_MIN_CONTRAST, sentimentColor, isNamedColor, namedColorReference, ownNamedColor, invalidNamedColors, resolveColorRoles, defaultSlideBackground, isDarkColor, surfaceAltColor, tableHighlightColor, TABLE_HIGHLIGHT_MIX, tableHeaderColor, TABLE_HEADER_MIX, CHART_SERIES_MIN_LIGHTNESS_STEP, CHART_SERIES_MIN_DIFFERENCE, CHART_SERIES_TIER_SIZE, CHART_HIGHLIGHT_MUTED_MIX, CHART_HIGHLIGHT_MUTED_MIN_CONTRAST, DARK_BACKGROUND_LUMINANCE, SURFACE_ALT_MIX, SURFACE_ALT_MIN_CONTRAST, CARD_SURFACE_MIX, CARD_SURFACE_MIN_CONTRAST, CARD_TEXT_MIN_CONTRAST, CARD_BORDER_MIX, CODE_PANEL_DARK_SHADE, chartColorForBackdrop, chartBackdropVaries, chartTextColor, chartTextBackdrop, chartItemBackdrop, slideChartBackdrop, type ChartBackdrop, type ChartSlidePaint} from './color.js';
 export type {NamedColor, ChartColorContext, ChartPaletteOptions, ColorAccentSlot, ColorBaseSlot, ColorMap, LayoutVariantDeck, LayoutVariantRole, ColorVariant, ColorVariantBackground, ColorVariantInput, SchemeColor, SchemeNeutrals, ResolveColorRefOptions, ResolveColorRefRoles, ResolveColorRolesOptions, ResolvedColorRoles} from './color.js';
 export {resolveScriptFonts, resolveSlideDirection, scriptFontRole} from './script-fonts.js';
 export {itemizeScripts, scriptOfCharacter, type ScriptTextRun, type ScriptItemizationProfile} from './script-itemization.js';
@@ -1300,6 +1300,12 @@ export interface SlideComposition {
   design: ResolvedDesignHints;
   /** Picture background of this slide; absent when the effective background is not an image. */
   backgroundImage?: ComposedBackgroundImage;
+  /**
+   * opf#1783: the automatic scrims over a gradient background, drawn directly above it and beneath furniture and content. Present when a chart
+   * stands on a gradient that no text color reads on at 4.5:1 (it runs from light to dark), unless the chart writes
+   * `colorContrast: "as-written"`.
+   */
+  backgroundScrims?: ComposedScrim[];
   /** Deck logo on a cover or section slide; absent on content slides and when no logo resolves. */
   logo?: ComposedLogo;
   /**
@@ -6749,6 +6755,10 @@ function composeGrid(input: unknown, options: ComposeSlideOptions): SlideComposi
   if (hasOverlayShapes(input)) {
     composeLayout(input, { ...options, [OVERLAY_ONTO]: result } as ComposeSlideOptions);
     // E7: the automatic scrim was measured before the overlay existed; text on an opaque shape of the overlay needs none, so it is measured again.
+    if (result.backgroundScrims && result.overlayShapes?.some(entry => entry.kind === 'shape' && opaqueBackdrop(entry))) {
+      delete result.backgroundScrims;
+      withPictureScrim(input, options, result);
+    }
     if (result.backgroundImage?.scrims && result.overlayShapes?.some(entry => entry.kind === 'shape' && opaqueBackdrop(entry))) {
       const { scrims: _scrims, ...background } = result.backgroundImage;
       result.backgroundImage = background;
@@ -6919,9 +6929,53 @@ function opaqueBackdrop(entry: ComposedOverlayShape): boolean {
  */
 function withPictureScrim(input: unknown, options: ComposeSlideOptions, result: SlideComposition): SlideComposition {
   const background = result.backgroundImage;
-  if (!background) return result;
+  const roles = options.roles ?? resolveColorRoles({}, { appearance: options.darkBackground ? 'dark' : 'light' });
+  if (!background) {
+    const gradient = unreadableGradient(input, options, result, roles);
+    if (!gradient) return result;
+    const { groups, texts, line } = scrimTexts(options, result, roles);
+    const scrims = pictureScrims({ path: gradient.path, width: result.width, height: result.height, groups, texts, color: roles.background, bases: [roles.background], pixels: gradient.colors, scale: Math.min(result.width, result.height) / 720, ...(line ? { line } : {}) });
+    if (scrims.length) result.backgroundScrims = scrims;
+    return result;
+  }
   const authored = background.path === 'theme' ? options.themeBackground : background.path === 'design.background' ? record(record(options.presentation).design).background : record(record(input).design).background;
   if (background.overlay || record(authored).overlay !== undefined) return result;
+  const panel = result.pictureText?.panel, { groups, texts, line } = scrimTexts(options, result, roles);
+  // A recolored picture's pixels are not the ones measured, so it is bounded by the worst case.
+  const luminance = background.recolor ? undefined : options.pictureLuminance?.(background.src);
+  const scrims = pictureScrims({
+    path: background.path, width: result.width, height: result.height, groups, texts, color: roles.background, bases: [roles.background, '#FFFFFF'],
+    ...(background.opacity !== undefined ? { opacity: background.opacity } : {}), ...(background.picture ? { picture: background.picture.image } : {}),
+    ...(luminance ? { luminance } : {}), scale: Math.min(result.width, result.height) / 720, ...(line ? { line } : {}),
+  });
+  // The panel is drawn first, as an opaque scrim in the slide background color: the same native rectangle in both engines.
+  if (panel) {
+    const color = roles.background.slice(0, 7).toUpperCase(), reached = colorContrast(roles.text, color) ?? 21;
+    scrims.unshift({ path: `${background.path}.textPlacement`, color, opacity: 1, form: 'panel', edge: panel.edge, box: panel.box, axis: 'horizontal', stops: [{ position: 0, opacity: 1 }, { position: 1, opacity: 1 }], text: panel.box, contrast: Math.round(reached * 100) / 100, target: SCRIM_TARGET_CONTRAST, basis: 'worst-case' });
+  }
+  if (scrims.length) result.backgroundImage = { ...background, scrims };
+  return result;
+}
+/**
+ * opf#1783: the gradient background under a chart that no text color reads on: a chart drawn straight on the slide, and neither the chart's
+ * text colors nor black or white at 4.5:1 on every color of the gradient. `colors` is every color of it (slideChartBackdrop).
+ */
+function unreadableGradient(input: unknown, options: ComposeSlideOptions, result: SlideComposition, roles: NonNullable<ComposeSlideOptions['roles']>): { path: string; colors: readonly string[] } | undefined {
+  const charts = result.items.filter(item => item.field === 'chart' && chartItemBackdrop(item, 'unmeasurable', ['#000000']) !== undefined && item.blockSurface === undefined);
+  if (!charts.length || charts.some(item => record(item.value).colorContrast === 'as-written')) return undefined;
+  const own = record(record(input).design), deck = record(record(options.presentation).design);
+  if (layoutVariantApplies(own, options.layout, deck, options.themeBackground)) return undefined;
+  const [value, path] = own.background !== undefined ? [own.background, `slides.${options.slideIndex ?? 0}.design.background`] : deck.background !== undefined ? [deck.background, 'design.background'] : [options.themeBackground, 'theme'];
+  const background = record(value);
+  if (background.type !== 'gradient') return undefined;
+  const stops = record(background.gradient).stops, colorOf = (reference: unknown) => (options.resolveColor ? options.resolveColor(reference) : resolveColorRef(reference, { colorScheme: {}, roles: options.roles, fallback: '' })) || roles.background;
+  const colors = slideChartBackdrop({ kind: 'gradient', stops: (Array.isArray(stops) ? stops : []).map(stop => ({ color: colorOf(record(stop).color), ...(typeof record(stop).position === 'number' ? { position: record(stop).position as number } : {}) })), under: roles.background, ...(typeof background.opacity === 'number' ? { opacity: background.opacity } : {}) });
+  if (!colors || colors === 'unmeasurable') return undefined;
+  const text = chartTextColor(roles.background, colors, roles.neutrals?.chartText.hex ?? roles.text, roles.text);
+  return colors.some((color: string) => (colorContrast(text, color) ?? 21) < 4.5) ? { path, colors } : undefined;
+}
+/** The text of a slide that is drawn straight on its background, in the groups that get a scrim each, with the colors it is drawn in. */
+function scrimTexts(options: ComposeSlideOptions, result: SlideComposition, roles: NonNullable<ComposeSlideOptions['roles']>): { groups: LayoutBox[][]; texts: { color: string; target: number }[]; line: number } {
   // The body and headings, the header and the footer each get a scrim of their own, so header and footer text at the slide's edges
   // does not stretch the body's scrim over the whole picture.
   const body: LayoutBox[] = [], header: LayoutBox[] = [], footer: LayoutBox[] = [];
@@ -6942,22 +6996,8 @@ function withPictureScrim(input: unknown, options: ComposeSlideOptions, result: 
     if (item.metricLayout || item.timelineLayout) accent = true;
   }
   for (const part of result.furniture?.parts ?? []) if (part.type === 'text') { (part.kind === 'header' ? header : footer).push(part.box); muted = true; }
-  const roles = options.roles ?? resolveColorRoles({}, { appearance: options.darkBackground ? 'dark' : 'light' });
   const texts = [{ color: roles.text, target: 4.5 }, ...(muted ? [{ color: roles.textSecondary, target: 4.5 }] : []), ...(accent ? [{ color: roles.primary, target: 3 }] : [])];
-  // A recolored picture's pixels are not the ones measured, so it is bounded by the worst case.
-  const luminance = background.recolor ? undefined : options.pictureLuminance?.(background.src);
-  const scrims = pictureScrims({
-    path: background.path, width: result.width, height: result.height, groups: [body, header, footer], texts, color: roles.background, bases: [roles.background, '#FFFFFF'],
-    ...(background.opacity !== undefined ? { opacity: background.opacity } : {}), ...(background.picture ? { picture: background.picture.image } : {}),
-    ...(luminance ? { luminance } : {}), scale: Math.min(result.width, result.height) / 720, ...(line ? { line } : {}),
-  });
-  // The panel is drawn first, as an opaque scrim in the slide background color: the same native rectangle in both engines.
-  if (panel) {
-    const color = roles.background.slice(0, 7).toUpperCase(), reached = colorContrast(roles.text, color) ?? 21;
-    scrims.unshift({ path: `${background.path}.textPlacement`, color, opacity: 1, form: 'panel', edge: panel.edge, box: panel.box, axis: 'horizontal', stops: [{ position: 0, opacity: 1 }, { position: 1, opacity: 1 }], text: panel.box, contrast: Math.round(reached * 100) / 100, target: SCRIM_TARGET_CONTRAST, basis: 'worst-case' });
-  }
-  if (scrims.length) result.backgroundImage = { ...background, scrims };
-  return result;
+  return { groups: [body, header, footer], texts, line };
 }
 
 /**
