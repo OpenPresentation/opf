@@ -15,6 +15,9 @@
 
 ### 2026-12-23
 
+- **ST-03, ST-06, ST-07.** Rehearsed the same 26 notes from `41fd8d601` with locally prepared packages. Twenty now have demonstrations. All 17 Studio drafts reopened at their intended objects. Six notes still need examples for title editing, font handling and PowerPoint import. The release tour branch is at `c1ef292d` and the combined site branch at `baabc824`. Neither changes the 0.38.0 archive.
+- **ST-03.** In Edge, the text and artwork PNG downloads matched their originals at 390 and 1360 pixels. The PowerPoint checks compare all 14 chart slices, six cells on a two-inch slide and two export seeds. The summer timetable kept identical SVG bytes while requests for its first header style fell from 330 to 168. Keyboard selection boxes matched the drawing at 320, 390 and 1360 pixels. The viewer chart measures 85,960 fewer bytes of base64 text for Roboto Regular and verifies the unpacked font.
+
 - **ST-03, ST-06.** Rehearsed the 26 pending notes at OPF `41fd8d601` on prepared development packages. Fourteen have examples, including two new Font Scheme Studio drafts for three notes. One checks SVG families and embedded PDF fonts. One compares Inter widths with and without HarfBuzz and checks the complete fonts in the offline SVG. Twelve notes still need examples. The 0.38.0 tour stays frozen.
 - **ST-05.** Private source downloads on the account branch `e1d8b88` follow receiving slide and block IDs. Deck Studio and MCP reject ambiguous or missing destinations before reading pins. A valid embedded deck remains available offline. Passed 558 Studio and MCP tests, the separate local account backend test and 16 Edge cases.
 
