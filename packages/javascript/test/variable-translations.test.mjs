@@ -234,3 +234,15 @@ test('a deck-level header and footer are drawn in the language of each slide the
   plain.design = { footer: { start: { text: 'Hello' } } };
   assert.equal(drawn(plain).slides[1].design, undefined);
 });
+
+test('a slide whose layout record hides the footer gets no translated copy of it (opf#1801)', () => {
+  const deck = bilingual();
+  const quiet = { name: 'Quiet', direction: 'column', regions: [{ name: 'title' }, { name: 'body' }], design: { footer: 'none' } };
+  deck.catalogs = { custom: { layouts: { quiet } } };
+  deck.design = { footer: { start: { text: '{{cta}} {{event-date|yyyy}}' } }, header: { start: { text: '{{cta}}' } } };
+  deck.slides = [{ language: 'fr', layout: 'custom:quiet', title: 'x' }, { language: 'fr', title: 'y' }];
+  const [hidden, shown] = resolveVariables(deck).presentation.slides;
+  assert.equal(hidden.design.footer, undefined);
+  assert.equal(hidden.design.header.start.text, 'Réserver une démo');
+  assert.equal(shown.design.footer.start.text, 'Réserver une démo 2026');
+});
