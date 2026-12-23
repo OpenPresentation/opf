@@ -13,6 +13,35 @@ const pair = (first, second = { text: 'The second option keeps the old process r
 const SCHEME = { dark1: '#1A1A1A', light1: '#FFFFFF', dark2: '#2E3440', light2: '#EEF1F5', accent1: '#1F5FA8', accent2: '#C2410C', accent3: '#15803D', accent4: '#7C3AED', accent5: '#0E7490', accent6: '#B45309', hyperlink: '#1F5FA8', followedHyperlink: '#7C3AED' };
 
 describe('composition', () => {
+  test('#1638: the padding of a surface that is not a box is measured from its text rectangle', () => {
+    const at = (surface, block = { text: 'Start with one team.' }) => {
+      const result = composeSlide(pair({ surface: { fill: 'light2', padding: 24, ...surface }, ...block }));
+      const frame = result.blockSurfaces[0].box, inner = result.items.filter((item) => item.path.startsWith('slides.0.blocks.0.'));
+      return { frame, left: Math.min(...inner.map((item) => item.box.x)) - frame.x, top: Math.min(...inner.map((item) => item.box.y)) - frame.y };
+    };
+    const box = at({ shape: 'rect' });
+    assert.ok(near(box.left, 24) && near(box.top, 24));
+    assert.ok(near(at({}).left, 24), 'the card\'s corner keeps the box');
+    assert.ok(near(at({ radius: 8 }).left, 24));
+    const ellipse = at({ shape: 'ellipse' }), share = (1 - Math.SQRT1_2) / 2;
+    assert.ok(near(ellipse.left, 24 + share * ellipse.frame.width) && near(ellipse.top, 24 + share * ellipse.frame.height), JSON.stringify(ellipse));
+    for (const corner of [{ adjust: { adj: .25 } }, { radius: 90 }]) {
+      const round = at(corner), radius = corner.radius ?? .25 * Math.min(round.frame.width, round.frame.height);
+      assert.ok(near(round.left, 24 + .29289 * radius) && near(round.top, 24 + .29289 * radius), JSON.stringify(round));
+    }
+    const group = at({ shape: 'ellipse' }, { blocks: [{ text: 'Heading' }, { text: 'A line under it.' }] });
+    assert.ok(near(group.left, 24 + share * group.frame.width), 'a group too');
+  });
+
+  test('#1638: a stacked surface is tall enough for its text inside the shape', () => {
+    for (const shape of ['ellipse', 'hexagon', 'triangle']) {
+      const result = composeSlide({ title: 'Stack', composition: { mode: 'column' }, blocks: [{ surface: { fill: 'light2', shape, padding: 4 }, text: 'One line.' }, { text: 'After' }] });
+      const text = leaf(result, 'slides.0.blocks.0.text'), frame = result.blockSurfaces[0].box;
+      assert.ok(text.text.lines.length * text.text.lineHeight <= text.box.height + 1, `${shape}: ${JSON.stringify([text.box, frame])}`);
+      assert.deepEqual(result.diagnostics.filter((entry) => entry.code === 'text-overflow'), []);
+    }
+  });
+
   test('a surface reserves its padding inside the block\'s cell and is reported behind the block', () => {
     const result = composeSlide(pair({ surface: { fill: 'light2', padding: 30 }, text: 'Start with one team.' }));
     assert.equal(result.blockSurfaces?.length, 1);
