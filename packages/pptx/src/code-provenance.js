@@ -1,4 +1,4 @@
-import { XMLParser } from 'fast-xml-parser';
+import { XMLParser } from './xml.js';
 import { withDisplayedNumbers } from './numbered-list.js';
 import { unbindNoBreak } from '@openpresentation/opf/composition';
 
@@ -14,10 +14,15 @@ const ordered = new XMLParser({ignoreAttributes:false, attributeNamePrefix:'', p
 // normalization. Decode once while parsing notes, never again on parsed text.
 const orderedNotes = new XMLParser({ignoreAttributes:false, attributeNamePrefix:'', parseTagValue:false, trimValues:false, preserveOrder:true, htmlEntities:true});
 const array = value => value === undefined ? [] : Array.isArray(value) ? value : [value];
-const hex = value => [...enc.encode(JSON.stringify(value))].map(byte=>byte.toString(16).padStart(2,'0')).join('').toUpperCase();
+const HEX = Array.from({length:256},(_,byte)=>byte.toString(16).padStart(2,'0').toUpperCase());
+const hex = value => { let text = ''; for (const byte of enc.encode(JSON.stringify(value))) text += HEX[byte]; return text; };
+// The value of a hexadecimal digit's character code (0-9, A-F, a-f).
+const digit = code => code < 58 ? code - 48 : (code & 15) + 9;
 function unhex(value) {
   if (typeof value !== 'string' || !/^(?:[0-9A-Fa-f]{2})+$/.test(value)) throw new Error('Invalid code tag encoding.');
-  return JSON.parse(dec.decode(Uint8Array.from(value.match(/../g),byte=>parseInt(byte,16))));
+  const bytes = new Uint8Array(value.length / 2);
+  for (let index = 0; index < bytes.length; index++) bytes[index] = digit(value.charCodeAt(2 * index)) << 4 | digit(value.charCodeAt(2 * index + 1));
+  return JSON.parse(dec.decode(bytes));
 }
 
 export function codeManifest(value, layout, group, bands) {

@@ -33,7 +33,8 @@ import { isDatasetChart, isDatasetTable, renderCatalogChart } from "./charts.js"
 import { renderCaption, renderFootnotes } from "./annotations.js";
 import { linkAnchorAttrs, renderConnector, renderShapeBlock, strokeElements } from "./shapes.js";
 import { drawnFaces } from "./drawn-faces.js";
-import { dataUrlFsType, embeddingAllowed } from "./font-fstype.js";
+import { dataUrlFsType, fsTypeOf, embeddingAllowed } from "./font-fstype.js";
+import { embeddedSource, withFields } from "./embedded-face.js";
 import { rejectRenamedOptions, selectSlides } from "./slide-sources.js";
 import { deckInternals } from "./svg-internals.js";
 
@@ -2607,7 +2608,7 @@ function embeddedFontsFor(fonts = [], content, subsets, report = () => {}) {
   if (!subsets) return used;
   return used.map(font => {
     const points = characters.get(String(font.family).toLowerCase());
-    return points?.size ? { ...font, dataUrl: subsets.subsetDataUrl(font, points) } : font;
+    return points?.size ? withFields(font, { dataUrl: subsets.subsetDataUrl(font, points) }) : font;
   });
 }
 
@@ -2617,6 +2618,11 @@ function embeddedFontsFor(fonts = [], content, subsets, report = () => {}) {
 const embeddingChecked = new WeakMap();
 function embeddable(font) {
   let checked = embeddingChecked.get(font);
+  const own = embeddedSource(font);
+  if (own) {
+    if (checked?.data !== own.data) { const fsType = fsTypeOf(own.data); checked = { data: own.data, fsType, allowed: embeddingAllowed(fsType) }; embeddingChecked.set(font, checked); }
+    return checked.allowed;
+  }
   if (!checked || checked.dataUrl !== font.dataUrl) { const fsType = dataUrlFsType(font.dataUrl); checked = { dataUrl: font.dataUrl, fsType, allowed: embeddingAllowed(fsType) }; embeddingChecked.set(font, checked); }
   return checked.allowed;
 }
@@ -2625,22 +2631,25 @@ function embeddable(font) {
 // object while its dataUrl is unchanged: the handle's list holds the same objects on every slide, and its URIs run to tens of
 // megabytes.
 const checkedDataUrls = new WeakMap();
+const notBase64 = /[^A-Za-z0-9+/=]/g;
 function isFontDataUrl(value) {
-  // The MIME prefix has a fixed maximum length. Scan the unbounded payload without a regexp stack or a suffix copy.
+  // The MIME prefix has a fixed maximum length. The unbounded payload is searched from there for one character that
+  // is not base64: a search for a single character keeps no regexp stack, and nothing is copied.
   // exec's input retains the same coercion (and throwing conversions) as the former whole-URI RegExp.test.
   const prefix = /^data:font\/(ttf|otf|woff|woff2);base64,/.exec(value);
   if (!prefix || prefix[0].length === prefix.input.length) return false;
-  for (let index = prefix[0].length; index < prefix.input.length; index++) {
-    const code = prefix.input.charCodeAt(index);
-    if (!((code >= 65 && code <= 90) || (code >= 97 && code <= 122) || (code >= 48 && code <= 57) || code === 43 || code === 47 || code === 61)) return false;
-  }
-  return true;
+  notBase64.lastIndex = prefix[0].length;
+  const refused = notBase64.test(prefix.input);
+  notBase64.lastIndex = 0;
+  return !refused;
 }
 function assertEmbeddableFont(font) {
+  // The registry's own face: its URL is a font data URI by construction, encoded only when a slide embeds the whole face.
+  const own = embeddedSource(font) !== undefined;
   const valid = typeof font?.family === "string" && !/[\u0000-\u001f"'\\<>;]/.test(font.family) && Number.isInteger(font.weight) && font.weight >= 1 && font.weight <= 1000
-    && (checkedDataUrls.get(font) === font.dataUrl || isFontDataUrl(font.dataUrl));
+    && (own || checkedDataUrls.get(font) === font.dataUrl || isFontDataUrl(font.dataUrl));
   if (!valid) throw new OPFRenderError("invalid-embedded-font", "Embedded fonts require a plain family name, valid weight, and a font data URI.");
-  checkedDataUrls.set(font, font.dataUrl);
+  if (!own) checkedDataUrls.set(font, font.dataUrl);
 }
 
 function renderEmbeddedFonts(fonts = []) {

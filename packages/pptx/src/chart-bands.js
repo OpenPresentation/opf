@@ -17,7 +17,7 @@
 //
 // Import. readNativeBands strips the owned band group (and the target), points the data back at the visible axes, and returns the ordinary
 // chart XML with the bands and the targets it read (the native truth: band labels and ends from the cached values).
-import { XMLParser } from 'fast-xml-parser';
+import { XMLParser } from './xml.js';
 import { encodeTextTag, decodeTextTag } from './code-provenance.js';
 
 export const BANDS_URI = 'urn:openpresentation:chart-bands:v1';

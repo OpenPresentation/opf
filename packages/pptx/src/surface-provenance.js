@@ -7,7 +7,7 @@
 // OPF_SLIDE_V1 record; a region's in the layout record), so import consumes these shapes as its drawing, not as content: the name must be
 // the one the exporter gives that role and path, and the tag the shape's only OPF tag. An edited fill or frame is not read back (the
 // stored surface wins); a shape whose tag or name does not match is imported as an ordinary shape and reported.
-import {XMLParser} from 'fast-xml-parser';
+import {XMLParser} from './xml.js';
 import {attachTextTags, decodeTextTag} from './code-provenance.js';
 
 const TAG = 'OPF_SURFACE_V1', REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/tags';

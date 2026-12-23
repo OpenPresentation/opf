@@ -1,5 +1,5 @@
 import {unzipSync,zipSync} from 'fflate';
-import {XMLParser} from 'fast-xml-parser';
+import {XMLParser} from './xml.js';
 import {readNestedInputZip} from './input-safety.js';
 const parser=new XMLParser({ignoreAttributes:false,attributeNamePrefix:'',parseTagValue:false,trimValues:false,removeNSPrefix:true,htmlEntities:{amp:'&',lt:'<',gt:'>',quot:'"',apos:"'"}});
 const decoder=new TextDecoder('utf-8',{fatal:true}),encoder=new TextEncoder();

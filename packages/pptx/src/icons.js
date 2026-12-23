@@ -12,7 +12,7 @@
 // lumMod and lumOff for the chip's tint), so the icon recolors with the theme in PowerPoint; a literal sRGB otherwise. Every shape carries
 // an OPF_ICON_V1 tag naming the `icon` field's path, the reference as written and the shape's role. Import consumes the tagged shapes
 // (they are the drawing of an `icon`, not content) and gives each reference back to its list entry, metric or group (restoreIcons).
-import {XMLParser} from 'fast-xml-parser';
+import {XMLParser} from './xml.js';
 import {attachTextTags, decodeTextTag} from './code-provenance.js';
 import {schemeColorValue} from './theme-colors.js';
 

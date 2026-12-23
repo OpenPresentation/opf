@@ -4,27 +4,46 @@
 // skills have another name in the plugin (PLUGIN_NAMES): skills/opf-author is opf-create, skills/opf-presets is opf-catalog.
 // A plugin's folder is all that is installed, so the copies are real files, never links.
 // Grok Build reads .cursor-plugin/plugin.json and mcp.json from that folder and .cursor-plugin/marketplace.json at the root.
+// The same folder is the OPF plugin for ChatGPT: plugin.json at its root and .openai/mcp.json (packed as mcp.json) are the Agent Plugins manifests that
+// OpenAI's plugin upload reads (extensions.com.openai holds the listing, the review test cases and the release notes); Claude
+// and Grok Build ignore them. OpenAI's limits are from developers.openai.com/plugins/deploy/submission.
 //
-//   node scripts/claude-plugin.mjs sync     copy skills/<name>/ into plugins/opf/skills/<name>/ and set the plugin's version
+//   node scripts/claude-plugin.mjs sync     copy skills/<name>/ into plugins/opf/skills/<name>/ and set both manifests' version
 //                                           to the shared package version
 //   node scripts/claude-plugin.mjs check    fail when a copy differs from skills/, the version is behind, or the plugin breaks
 //                                           a rule of the plugin directory's validation (README, license, icon, file kinds and sizes)
+//                                           or of OpenAI's plugin submission (field limits, URLs, icons, 5 + 3 review cases)
+//   node scripts/claude-plugin.mjs pack [out.zip]   write the ZIP to upload at platform.openai.com/plugins (default
+//                                           dist/opf-chatgpt-plugin.zip): plugin.json, mcp.json, skills/ and the icon as assets/icon.png
 //
 // `pnpm check:claude-plugin` runs the check; `scripts/release.mjs prepare` sets the plugin's version with the packages'.
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { deflateRawSync } from 'node:zlib';
 
 export const REPOSITORY_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const PLUGIN_DIR = 'plugins/opf';
 export const MANIFEST = `${PLUGIN_DIR}/.claude-plugin/plugin.json`;
+/** The Agent Plugins manifest and MCP configuration that OpenAI's plugin upload reads. */
+export const OPENAI_MANIFEST = `${PLUGIN_DIR}/plugin.json`;
+export const OPENAI_MCP = `${PLUGIN_DIR}/.openai/mcp.json`;
+/** What goes into the ChatGPT ZIP: the portable components only (no Claude manifests, README or license needed there). */
+export const OPENAI_PACKAGE = ['plugin.json', 'skills'];
+/**
+ * Files the ZIP carries under another path: the one icon lives at .claude-plugin/icon.png for Claude, and OpenAI's guide puts
+ * icons under ./assets/, which is where plugin.json's logo and composerIcon point; and mcp.json at the root is Grok Build's, so OpenAI's is .openai/mcp.json. ZIP path -> path in the plugin folder.
+ */
+export const OPENAI_RENAMED = { 'assets/icon.png': '.claude-plugin/icon.png', 'mcp.json': '.openai/mcp.json' };
+/** The file in the plugin folder that a ZIP path comes from. */
+const packedSource = (rel) => OPENAI_RENAMED[rel] ?? rel;
 export const MARKETPLACE = '.claude-plugin/marketplace.json';
 /** The same plugin for Grok Build (the former Cursor marketplace): its own manifest and MCP file beside Claude's, same skills. */
 export const BUILD_MANIFEST = `${PLUGIN_DIR}/.cursor-plugin/plugin.json`;
 export const BUILD_MCP = `${PLUGIN_DIR}/mcp.json`;
 export const BUILD_MARKETPLACE = '.cursor-plugin/marketplace.json';
 /** Every manifest that carries the packages' version. */
-export const MANIFESTS = [MANIFEST, BUILD_MANIFEST];
+export const MANIFESTS = [MANIFEST, BUILD_MANIFEST, OPENAI_MANIFEST];
 /** Skills that exist only in the plugin. */
 export const PLUGIN_ONLY_SKILLS = ['opf-view'];
 /**
@@ -312,6 +331,10 @@ export function check(root = REPOSITORY_ROOT) {
     else if (path.posix.normalize(entry.source ?? '') !== PLUGIN_DIR) problems.push(`${BUILD_MARKETPLACE}: source of ${entry.name} is ${entry.source}, not ./${PLUGIN_DIR}`);
   }
 
+  // The ChatGPT manifests.
+  const openai = json(OPENAI_MANIFEST);
+  if (openai) problems.push(...checkOpenAI(openai, json(OPENAI_MCP), { pluginRoot, version: JSON.parse(read(VERSION_SOURCE)).version }));
+
   // README, license and the files the directory accepts.
   const readme = path.join(pluginRoot, 'README.md');
   if (!existsSync(readme)) problems.push(`${PLUGIN_DIR}/README.md is missing`);
@@ -330,6 +353,148 @@ export function check(root = REPOSITORY_ROOT) {
   return problems;
 }
 
+const HTTPS = /^https:\/\/[^/@\s]+(\/\S*)?$/;
+/** The size of a square PNG, JPEG, WebP or SVG icon OpenAI accepts, or a problem string. */
+function iconProblem(file, rel) {
+  if (!existsSync(file)) return `${rel} is not a file in the plugin`;
+  const bytes = readFileSync(file);
+  if (bytes.length > 5 * 1024 * 1024) return `${rel} is over 5 MiB`;
+  if (/\.svg$/i.test(rel)) return null;
+  const size = pngSize(bytes);
+  if (!size) return `${rel} is not a PNG (this check reads PNG only)`;
+  if (size.width !== size.height || size.width < 48 || size.width > 4096) return `${rel} is ${size.width}x${size.height}; OpenAI wants a square of 48 to 4096 px`;
+  return null;
+}
+
+/**
+ * Problems with the ChatGPT manifests (plugin.json and mcp.json, Agent Plugins 1.0.0), as strings: the public-submission limits of
+ * developers.openai.com/plugins/deploy/submission ("Manifest fields") and the plugin guidelines' naming rules.
+ */
+export function checkOpenAI(manifest, mcp, { pluginRoot, version }) {
+  const problems = [];
+  const where = OPENAI_MANIFEST;
+  const text = (value, max, field) => {
+    if (typeof value !== 'string' || !value.trim()) problems.push(`${where}: ${field} is missing`);
+    else if ([...value].length > max) problems.push(`${where}: ${field} is ${[...value].length} characters; OpenAI allows ${max}`);
+  };
+  if (manifest.$schema !== 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json') problems.push(`${where}: $schema is not the Agent Plugins 1.0.0 schema`);
+  if (!NAME.test(manifest.name ?? '') || /--/.test(manifest.name)) problems.push(`${where}: name ${JSON.stringify(manifest.name)} is not lowercase letters, digits and single hyphens`);
+  if (manifest.version !== version) problems.push(`${where}: version ${manifest.version} is not the packages' ${version}: run node scripts/claude-plugin.mjs sync`);
+  if ((manifest.keywords ?? []).length > 25) problems.push(`${where}: more than 25 keywords`);
+  for (const key of Object.keys(manifest)) {
+    if (!['$schema', 'name', 'version', 'description', 'author', 'homepage', 'repository', 'license', 'keywords', 'extensions'].includes(key)) problems.push(`${where}: ${key} is not an Agent Plugins field`);
+  }
+  const ext = manifest.extensions?.['com.openai'];
+  if (!ext) return [...problems, `${where}: extensions.com.openai is missing`];
+  if ('hooks' in ext || 'apps' in ext) problems.push(`${where}: hooks and app references keep a plugin out of the public directory`);
+  if (JSON.stringify(manifest).match(/test_credentials|reviewer_instructions/)) problems.push(`${where}: reviewer credentials and instructions go in the dashboard, never in the ZIP`);
+  const ui = ext.interface ?? {};
+  text(ui.displayName, 30, 'interface.displayName');
+  text(ui.shortDescription, 30, 'interface.shortDescription');
+  text(ui.longDescription, 4000, 'interface.longDescription');
+  text(ui.developerName, 80, 'interface.developerName');
+  text(ui.category, 80, 'interface.category');
+  if (/\b(MCP|plugin)\b/i.test(ui.displayName ?? '')) problems.push(`${where}: interface.displayName must not say MCP or Plugin`);
+  const caps = ui.capabilities ?? [];
+  if (caps.length > 20 || caps.some((cap) => typeof cap !== 'string' || cap.length > 120)) problems.push(`${where}: interface.capabilities takes at most 20 labels of at most 120 characters`);
+  for (const key of ['websiteURL', 'supportURL', 'privacyPolicyURL', 'termsOfServiceURL']) {
+    if (!HTTPS.test(ui[key] ?? '') || ui[key].length > 1024) problems.push(`${where}: interface.${key} must be an https:// URL (required for MCP review)`);
+  }
+  const prompts = ui.defaultPrompt === undefined ? [] : [ui.defaultPrompt].flat();
+  if (prompts.length > 3 || prompts.some((prompt) => prompt.length > 128) || new Set(prompts).size !== prompts.length) problems.push(`${where}: interface.defaultPrompt takes up to three different prompts of at most 128 characters`);
+  if (ui.brandColor !== undefined && !/^#[0-9A-Fa-f]{6}$/.test(ui.brandColor)) problems.push(`${where}: interface.brandColor is not #RRGGBB`);
+  for (const key of ['logo', 'composerIcon']) {
+    const rel = ui[key];
+    if (typeof rel !== 'string' || !rel.startsWith('./')) {
+      problems.push(`${where}: interface.${key} must be a ./ path in the plugin`);
+      continue;
+    }
+    const source = packedSource(rel.slice(2));
+    const file = path.join(pluginRoot, source);
+    if (!file.startsWith(pluginRoot + path.sep)) problems.push(`${where}: interface.${key} leaves the plugin`);
+    else if (!OPENAI_PACKAGE.some((part) => source === part || source.startsWith(`${part}/`)) && !(rel.slice(2) in OPENAI_RENAMED)) problems.push(`${where}: interface.${key} ${rel} is not in the ZIP`);
+    else {
+      const problem = iconProblem(file, `${PLUGIN_DIR}/${source}`);
+      if (problem) problems.push(`${where}: interface.${key}: ${problem}`);
+    }
+  }
+  const cases = ext.review?.test_cases ?? {};
+  if ((cases.positive ?? []).length !== 5) problems.push(`${where}: review.test_cases.positive needs exactly 5 cases for the first MCP review`);
+  if ((cases.negative ?? []).length !== 3) problems.push(`${where}: review.test_cases.negative needs exactly 3 cases`);
+  for (const [kind, list] of Object.entries(cases)) {
+    for (const [index, item] of (list ?? []).entries()) {
+      const fields = kind === 'positive' ? ['description', 'prompt', 'tools_triggered', 'expected_behavior'] : ['description', 'prompt'];
+      for (const field of fields) if (typeof item[field] !== 'string' || !item[field].trim()) problems.push(`${where}: review.test_cases.${kind}[${index}].${field} is missing`);
+    }
+  }
+  // mcp.json: one remote server, no sign-in, no headers.
+  if (!mcp) return [...problems, `${OPENAI_MCP} is missing`];
+  if (mcp.$schema !== 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json') problems.push(`${OPENAI_MCP}: $schema is not the Agent Plugins 1.0.0 MCP schema`);
+  const servers = Object.entries(mcp.mcpServers ?? {});
+  if (servers.length !== 1) problems.push(`${OPENAI_MCP}: plugin-level test cases need exactly one MCP server`);
+  for (const [name, server] of servers) {
+    if (server.type !== 'streamable-http') problems.push(`${OPENAI_MCP}: ${name} type is ${JSON.stringify(server.type)}, not streamable-http`);
+    if (!HTTPS.test(server.url ?? '')) problems.push(`${OPENAI_MCP}: ${name} url is not https://`);
+    if (server.headers && Object.keys(server.headers).length) problems.push(`${OPENAI_MCP}: ${name} has headers; public servers take none`);
+    if (!['none', 'oauth', 'mixed'].includes(server.extensions?.['com.openai']?.auth?.type)) problems.push(`${OPENAI_MCP}: ${name} needs extensions.com.openai.auth.type`);
+  }
+  return problems;
+}
+
+const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
+  let c = n;
+  for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+  return c >>> 0;
+});
+const crc32 = (bytes) => {
+  let c = 0xffffffff;
+  for (const byte of bytes) c = CRC_TABLE[(c ^ byte) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+};
+
+/** The ChatGPT ZIP as bytes: OPENAI_PACKAGE's files, deflated, in a fixed order with a fixed date, so the same tree gives the same ZIP. */
+export function packOpenAI(root = REPOSITORY_ROOT) {
+  const pluginRoot = path.join(root, PLUGIN_DIR);
+  const files = [
+    ...listFiles(pluginRoot).filter(({ rel }) => OPENAI_PACKAGE.some((part) => rel === part || rel.startsWith(`${part}/`))),
+    ...Object.keys(OPENAI_RENAMED).map((rel) => ({ rel })),
+  ].sort((a, b) => a.rel.localeCompare(b.rel));
+  const locals = [];
+  const centrals = [];
+  let offset = 0;
+  for (const { rel, link } of files) {
+    if (link) throw new Error(`${PLUGIN_DIR}/${rel} is a link`);
+    const data = readFileSync(path.join(pluginRoot, packedSource(rel)));
+    const packed = deflateRawSync(data, { level: 9 });
+    const name = Buffer.from(rel, 'utf8');
+    const crc = crc32(data);
+    const head = (signature, central) => {
+      const buffer = Buffer.alloc(central ? 46 : 30);
+      let at = 0;
+      const u32 = (value) => { buffer.writeUInt32LE(value >>> 0, at); at += 4; };
+      const u16 = (value) => { buffer.writeUInt16LE(value, at); at += 2; };
+      u32(signature);
+      if (central) u16(20);
+      u16(20); u16(0x0800); u16(8); u16(0); u16(0x5b21); // version, UTF-8 names, deflate, 00:00, 2025-09-01
+      u32(crc); u32(packed.length); u32(data.length); u16(name.length); u16(0);
+      if (central) { u16(0); u16(0); u16(0); u32(0); u32(offset); }
+      return buffer;
+    };
+    const local = Buffer.concat([head(0x04034b50, false), name, packed]);
+    centrals.push(Buffer.concat([head(0x02014b50, true), name]));
+    locals.push(local);
+    offset += local.length;
+  }
+  const directory = Buffer.concat(centrals);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(files.length, 8);
+  end.writeUInt16LE(files.length, 10);
+  end.writeUInt32LE(directory.length, 12);
+  end.writeUInt32LE(offset, 16);
+  return { bytes: Buffer.concat([...locals, directory, end]), files: files.map(({ rel }) => rel) };
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const [command] = process.argv.slice(2);
   if (command === 'sync') {
@@ -342,8 +507,19 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
       process.exit(1);
     }
     console.log(`check:claude-plugin: ${PLUGIN_DIR} matches skills/ and passes the directory's file rules`);
+  } else if (command === 'pack') {
+    const problems = check();
+    if (problems.length) {
+      console.error(`pack: fix these first\n  - ${problems.join('\n  - ')}`);
+      process.exit(1);
+    }
+    const out = path.resolve(process.argv[3] ?? path.join(REPOSITORY_ROOT, 'dist/opf-chatgpt-plugin.zip'));
+    const { bytes, files } = packOpenAI();
+    mkdirSync(path.dirname(out), { recursive: true });
+    writeFileSync(out, bytes);
+    console.log(`pack: ${out} (${files.length} files, ${bytes.length} bytes) for platform.openai.com/plugins`);
   } else {
-    console.error('usage: node scripts/claude-plugin.mjs sync|check');
+    console.error('usage: node scripts/claude-plugin.mjs sync|check|pack [out.zip]');
     process.exit(2);
   }
 }

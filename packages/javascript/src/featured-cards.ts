@@ -65,6 +65,8 @@ const escapePattern = (word: string) => word.replace(/[.*+?^${}()|[\]\\]/gu, '\\
 const matchers = new Map<string, RegExp>();
 function names(text: string, word: string): boolean {
   if (UNSPACED.test(word)) return text.includes(word);
+  // Most words are nowhere in the text, which a plain search tells much sooner than the pattern.
+  if (!text.includes(word)) return false;
   let pattern = matchers.get(word);
   if (!pattern) { pattern = new RegExp(`(?:^|[^\\p{L}\\p{N}])${escapePattern(word)}(?:$|[^\\p{L}\\p{N}])`, 'u'); matchers.set(word, pattern); }
   return pattern.test(text);

@@ -1,5 +1,5 @@
 import {nativeRunStyleEvidence, hasSourceRunStyles} from './source-run-styles.js';
-import {XMLParser} from 'fast-xml-parser';
+import {XMLParser} from './xml.js';
 import {decodeTextTag, encodeTextTag} from './code-provenance.js';
 import {currentTag, legacyRegionOrder, upgradeTag} from './legacy-tags.js';
 import {contentTopology, rebuildContent, validateTopology, listLineBreaks, validateListBreaks, validateListRuns, validateListScalars, listLineRoles, validateListRoles, MAX_LIST_PATHS} from './content-topology.js';

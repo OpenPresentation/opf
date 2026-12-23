@@ -182,21 +182,22 @@ const count = big.slides.length;
   const roboto = { ...structuredClone(big), design: { ...big.design, fontScheme: 'roboto' } };
   for (let call = 0; call < 6; call++) handle.pending(structuredClone(roboto), options);
   const stats = handle.analysisStats;
-  assert.equal(stats.slides, count, 'six pending calls compose each slide once');
-  // RR-105: the deck's faces are held, so its slides are composed once more with real metrics, and only once.
-  assert.equal(stats.metricSlides, count, 'and compose each slide once with real metrics');
+  // RR-105: the deck's faces are held, so the pass with real metrics is complete and the pass with estimated widths adds nothing.
+  assert.equal(stats.metricSlides, count, 'six pending calls compose each slide once, with real metrics');
+  assert.equal(stats.slides, 0, 'and not a second time with estimated widths');
   assert.ok(stats.designs <= count, 'and resolve each slide design at most once');
   assert.equal(stats.strings, new Set(drawnStrings(roboto)).size, 'and scan each drawn string once');
   roboto.slides[0].title = 'Edited';
   handle.pending(roboto, options);
   assert.equal(handle.analysisStats.metricSlides, count + 1, 'an edit composes the edited slide with real metrics');
-  assert.equal(handle.analysisStats.slides, count, 'and not a second time, because every face it needs is held');
+  assert.equal(handle.analysisStats.slides, 0, 'and not a second time, because every face it needs is held');
   assert.equal(handle.analysisStats.strings, stats.strings + 1, 'and scans the edited string');
   // An edit that needs a face the handle does not hold is reported as a new handle reports it.
   roboto.slides[1].text = [{ text: 'Set in another family', fontFamily: 'Playfair Display', bold: true }];
   const missing = handle.pending(roboto, options);
   assert.ok(missing.some(name => /playfair/i.test(name)), `the face of the edit is pending (${missing.join(', ')})`);
-  assert.equal(handle.analysisStats.slides, count + 1 + 1, 'and the narrow pass runs, for the slides it has not seen');
+  assert.equal(handle.analysisStats.slides, count, 'and the narrow pass runs, for the slides it has not seen');
+  assert.equal(handle.analysisStats.metricSlides, count + 2, 'after the pass with real metrics ended at the edited slide');
   const fresh = await loadBrowserFonts({ faces: eager, document, fetch: async () => ({ ok: false, status: 404 }), substitutionPolicy: 'visual', renderOptions: options });
   assert.deepEqual(missing, fresh.pending(roboto, options), 'as a new handle reports it');
   fresh.dispose();
