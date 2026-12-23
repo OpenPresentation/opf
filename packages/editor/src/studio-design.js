@@ -200,7 +200,7 @@ export function createStudioDesign(container, { dom, ui, studio, catalogs, desig
     modeWrap.append(el("span", `${p}-field-label`, { text: "Arrangement" }), segmented);
     body.append(modeWrap);
     if (mode === "grid") body.append(numberField("Columns", current.columns ?? container.columns, { min: 1, max: 6, name: "columns", onCommit: (value) => write({ ...current, columns: value, weights: undefined }, `Columns set to ${value ?? "auto"}`) }));
-    body.append(numberField("Gap", current.gap, { min: 0, max: 0.5, step: 0.01, name: "gap", help: "Share of the container's shorter side (0 to 0.5)", onCommit: (value) => write({ ...current, gap: value }, `Gap set to ${value ?? "auto"}`) }));
+    body.append(numberField("Gap", current.gap, { min: 0, max: 0.1, step: 0.01, name: "gap", help: "Share of the container's shorter side (0 to 0.1)", onCommit: (value) => write({ ...current, gap: value }, `Gap set to ${value ?? "auto"}`) }));
     // FR-16: padding is one number or one inset per side ({ top, bottom, start, end }; an omitted side keeps the default). The sides are
     // logical: start is the left in a left-to-right deck and the right in a right-to-left one.
     const padding = current.padding;

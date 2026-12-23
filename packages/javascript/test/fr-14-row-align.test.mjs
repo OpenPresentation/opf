@@ -60,14 +60,14 @@ test('shared lines change no type size: the row reads at the size its cards have
 });
 
 test('a long heading wraps and leaves its hole: it is never set smaller than its neighbors', () => {
-  const long = card(heading('The glaze room, the drying racks and the clay store behind the loading door'), { text: 'Staff only.' });
+  const long = card(heading('The glaze room, the drying racks and the clay'), { text: 'Staff only.' });
   const result = compose(row([textCards[0], long, textCards[2]]));
   const heads = [0, 1, 2].map((index) => at(result, index, 0)), bodies = [0, 1, 2].map((index) => at(result, index, 1));
   assert.ok(heads[1].text.lines.length >= 3, `the long heading wraps (${heads[1].text.lines.length} lines)`);
   assert.ok(heads.every((entry) => entry.text.fontSize === heads[0].text.fontSize), 'one heading size');
   assert.ok(bodies.every((entry) => near(entry.box.y, bodies[0].box.y)), 'the bodies still share their line');
   const hole = bodies[0].box.y - (heads[0].box.y + heads[0].text.lines.length * heads[0].text.lineHeight);
-  assert.ok(hole > 2 * heads[0].text.lineHeight, 'a short heading leaves the long one\'s lines empty under it');
+  assert.ok(hole >= 2 * heads[0].text.lineHeight, 'a short heading leaves the long one\'s lines empty under it');
 });
 
 test('a mixed row packs each card at its top with no shared lines; its picture card stacks', () => {
@@ -148,4 +148,28 @@ test('a card with its own arrangement leaves its neighbors on their shared lines
     for (const block of [0, 1]) assert.deepEqual(at(result, 3, block).box, at(off, 3, block).box);
     assert.deepEqual(sizes(result), sizes(off));
   }
+});
+
+test('a heading three or more lines longer than its shortest neighbor turns the shared lines off; two lines keep them (opf#1780)', () => {
+  const names = ['The glaze room, the drying racks and the clay', 'The glaze room, the drying racks and the clay store behind the', 'The glaze room, the drying racks and the clay store behind the loading door by the'];
+  const cards = (name) => [card(heading('Kiln'), { text: 'Fired twice a week.' }), card(heading(name), { text: 'Staff only.' }), card(heading('Wheel'), { text: 'Six wheels.' })];
+  for (const [index, name] of names.entries()) {
+    const result = compose(row(cards(name))), heads = [0, 1, 2].map((entry) => at(result, entry, 0)), bodies = [0, 1, 2].map((entry) => at(result, entry, 1));
+    assert.equal(heads[1].text.lines.length - heads[0].text.lines.length, index + 2, `heading ${index} is ${index + 2} lines longer`);
+    assert.equal(near(bodies[0].box.y, bodies[1].box.y), index === 0, `the bodies ${index === 0 ? 'share their line' : 'follow their own headings'}`);
+    assert.ok(near(bodies[0].box.y, bodies[2].box.y), 'cards with equal headings stay level');
+    assert.deepEqual(sizes(result), sizes(compose(row(cards(name), { tracks: 'none' }))), 'the type size is the same');
+    const forced = compose(row(cards(name), { tracks: 'shared' }));
+    assert.ok(near(at(forced, 0, 1).box.y, at(forced, 1, 1).box.y), 'written shared still lines the row up');
+  }
+});
+
+test('the heading of a metric card counts, its number does not; a long body before a last line keeps the shared lines (opf#1780)', () => {
+  const long = 'The glaze room, the drying racks and the clay store behind the loading door by the old yard, with its key at the desk';
+  const metric = (name) => card({ metric: { value: '42', label: 'visits a day' } }, heading(name), { text: 'Opens at seven.' });
+  const metrics = compose(row([metric('Kiln'), metric(long), metric('Wheel')]));
+  assert.ok(!near(at(metrics, 0, 2).box.y, at(metrics, 1, 2).box.y), 'the texts follow their own headings');
+  const three = (body) => card(heading('Kiln'), { text: body }, { text: 'Open daily.' });
+  const bodies = compose(row([three('Fired twice a week.'), three(long), three('Six wheels.')]));
+  assert.ok(near(at(bodies, 0, 2).box.y, at(bodies, 1, 2).box.y), 'the last lines stay level');
 });

@@ -201,9 +201,9 @@ workflows are owner steps O4 and O8 (`docs/programs/monorepo/owner-steps.md`); t
 
 ### After a release: the plugin repository
 
-Claude's plugin directory and the Cursor marketplace read a plugin from a GitHub repository, and this one is too large for them.
+Claude's plugin directory and the Grok Build and Antigravity marketplaces take a plugin from a GitHub repository, and this one is too large for them.
 After a **stable** release, `release.yml` also calls `.github/workflows/sync-plugin.yml`, which copies `plugins/opf` at the tag to
-the root of `OpenPresentation/opf-plugin` and pushes one commit to its `main` (nothing when the copy is unchanged). Both directories
+the root of `OpenPresentation/opf-plugin` and pushes one commit to its `main` (nothing when the copy is unchanged). The directories
 follow that branch. The copy keeps that repository's own `CONTRIBUTING.md`, which sends changes here. It uses the release App's token
 for `opf-plugin` only, so the App needs access to that repository (an owner step). A failed copy is an error annotation on the run and
 never fails the release; to copy again, use Actions, **Sync the plugin repository**, **Run workflow** with a tag or `main`.

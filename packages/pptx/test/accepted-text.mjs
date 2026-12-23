@@ -76,7 +76,7 @@ for(const text of ['Full source\nSecond paragraph.', ['Exact spacing ',{text:'wi
       const fragment=rich?.fragments[j],style=fragment?.style??item.textStyle;
       assert.equal(run['a:rPr']['a:latin'].typeface,style.fontFamily);
       assert.equal(run['a:rPr'].b==='1',style.fontWeight>=600);
-      assert.ok(Math.abs(Number(run['a:rPr'].sz)/100-(fragment?.fontSize??item.text.fontSize)*.75)<.011);
+      assert.ok(Math.abs(Number(run['a:rPr'].sz)/100-(fragment?.nominalSize??fragment?.fontSize??item.text.fontSize)*.75)<.011);
     }
     lines++;
   }

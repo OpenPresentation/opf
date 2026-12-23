@@ -16,6 +16,7 @@ import {PACKAGE_WRITER,PackageWriter} from './package-writer.js';
 import {pointSeriesWorkbookReader,readChartCategoryHeading,writeChartCategoryHeading,writeChartWorkbookFormats,repairChartWorkbookRanges} from './chart-workbook.js';
 import {applyChartNumberFormats,chartNumber,groupsThousands,excelCode,formattedColumns,inlineChartData,inlineTableData,isDatasetRef,numericRanges,resolveChartData} from './chart-data.js';
 import {attachDataProvenance,chartDataRecord,chartEvidence,readDataTag,readDatasetsTag,readDatasourcesTag,recordedSeriesCodes,restoreChartData,restoreTableData,seriesCodesFromRecord,tableDataRecord,tableCellEvidence,tableEnvironmentEvidence} from './data-provenance.js';
+import {restoreChartLook} from './chart-look.js';
 import {CHARTEX_FALLBACK,resolveChartType,chartTypeFromNative,applyChartConstruct,comboFromNative,NATIVE_CHART_ELEMENTS} from './chart-types.js';
 import {paragraphDirection, paragraphDirectionAt, paretoPlan, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartHighlightColors as coreChartHighlightColors} from '@openpresentation/opf/composition';
 import {attachChartexFallbacks,attachChartexParts,chartexFallbackName,chartFromChartex,CHARTEX_GRAPHIC_DATA_URI,funnelLabel} from './chartex.js';
@@ -747,6 +748,7 @@ async function readDeck(input, options) {
   // here instead of writing a second slide tag.
   let slideProvenance = slidePaths.map(() => ({structure: "untagged"}));
   let restoredGroups = [], statedVariants = {};
+  const statedLabelKeys = takeStatedLabels(imported);
   try {
     const restored = restoreDocumentProvenance(imported, {entries, presentationRoot, presentationRels,
       // Stored layout ids also resolve in the host's registered catalogs (FA-23).
@@ -811,7 +813,7 @@ async function readDeck(input, options) {
   // OPF 0.35: a list drawn on native arrangement nodes comes back without the node text color the export wrote on its runs.
   restoreArrangementPaint(imported, new Map(furnitureContexts.flatMap(context => [...(context.arrangementPaint ?? [])])));
   // opf#1431: a chart without labels keeps `dataLabels: "none"` only where the next export would draw default labels without it.
-  settleDefaultLabels(imported, options);
+  settleDefaultLabels(imported, options, statedLabelKeys);
   // FR-02: the ids of list items, bullets, timeline events and table rows return while their entries are still recognizable.
   restoreItemIds(imported, slideProvenance, restoredGroups, report);
   // Links can come from overlays, and a generated destination must leave room for every restored id.
@@ -1886,22 +1888,36 @@ function importGraphicFrame(entries, frame, slidePath, relationships, importedTa
   const chartRelId = graphicData?.["c:chart"]?.["r:id"] ?? chartExRelId;
   if (chartRelId) {
     const referenceState={};
+    // opf#1847: what the reading adapted is reported once it is known whether the chart's stated colors return: a line series' own paint is
+    // then no loss.
+    const notes = [];
+    const flushNotes = keep => notes.splice(0).filter(keep).forEach(note => report?.(note));
     // opf#1477, opf#1478: a chart part is untrusted input; one that cannot be read costs that chart (its placeholder and a diagnostic), never the deck.
     let imported;
     try {
       imported = chartExRelId
         ? chartexFromRelationship(entries, relationships, chartExRelId, report)
-        : chartFromRelationship(entries, slidePath, relationships, chartRelId, report, {marked: data.markedCharts?.has(name) === true, referenceContext:data.referenceContext, referenceState});
+        : chartFromRelationship(entries, slidePath, relationships, chartRelId, note => notes.push(note), {marked: data.markedCharts?.has(name) === true, referenceContext:data.referenceContext, referenceState});
     } catch (error) {
+      flushNotes(() => true);
       data.report?.('chart', {code: 'chart-unreadable', reason: error instanceof OPFPptxError ? error.code : 'error', ...(error instanceof OPFPptxError && error.path ? {location: error.path} : {}), detail: errorMessage(error), message: `The chart ${JSON.stringify(name || chartRelId)} could not be read (${errorMessage(error)}${error instanceof OPFPptxError && error.path ? ` at ${error.path}` : ''}); it imports as a text placeholder and the rest of the deck is unchanged.`});
       imported = null;
     }
     const stored = imported && record('chart');
+    if (!stored?.options) flushNotes(() => true);
     const part = relationships.get(chartRelId)?.path;
-    const restored = stored && part && entries[part]
+    const restored = stored && !stored.lookOnly && part && entries[part]
       ? restore('chart', imported, () => restoreChartData(imported, stored, chartDataEvidence(decodeText(entries[part]), referenceState.xml, data.referenceContext, recordedSeriesCodes(stored, {type: imported.type, datasets: data.datasets})), {datasets: data.datasets, datasources: data.datasources, report: diagnostic => data.report?.('chart', diagnostic)}))
       : imported;
-    let chart = restored?.type === 'combo' ? elideComboDefault(restored, data.datasets) : restored;
+    // opf#1847: the stated colors, data labels and legend return while the part shows them as exported (src/chart-look.js).
+    let keptLook = [];
+    const looked = stored?.options && restored && part && entries[part] ? restore('chart', restored, () => {
+      const {chart: next, kept} = restoreChartLook({...restored, data: imported.data}, stored, decodeText(entries[part]), {report: diagnostic => data.report?.('chart', diagnostic), mapping: data.referenceContext?.colors?.mapping});
+      keptLook = kept;
+      return {...next, data: restored.data, ...(kept.includes('dataLabels') ? {[statedLabels]: true} : {})};
+    }) : restored;
+    flushNotes(({option}) => !keptLook.includes(/^series\.\d+\.line\.color$/.test(String(option)) ? 'colors' : String(option).split('.')[0]));
+    let chart = looked?.type === 'combo' ? elideComboDefault(looked, data.datasets) : looked;
     const references=[...(referenceState.references??[]),...(data.referenceOverlays?.get(part)??[])].sort((a,b)=>a.index-b.index).map(({index:_index,...ref})=>ref);
     if(chart&&references.length)chart={...chart,referenceLines:references};
     // FA-09: the frame's descr (or PowerPoint's decorative marker) is the chart's text alternative.
@@ -1940,7 +1956,11 @@ function importPicture(entries, picture, slidePath, relationships, report, alter
   const name = scalarText(picture["p:nvPicPr"]?.["p:cNvPr"]?.name).trim();
   // PptxGenJS (and so exports before this fix) wrote `preencoded.<ext>` for a picture with no alt text; that is no authored description.
   const authoredAlt = scalarText(picture["p:nvPicPr"]?.["p:cNvPr"]?.descr);
-  const alt = /^preencoded\.[a-z0-9]+$/i.test(authoredAlt.trim()) ? "" : authoredAlt;
+  // opf#1479: Keynote writes the object's name as its description too, with the title (if any) in front: the name OPF gave the picture is no
+  // authored description either.
+  const nameAsAlt = authoredAlt.trim() !== '' && authoredAlt.trim() === name && /OPF (?:image \d+|smartart (?:fallback )?slides\.\d+\.\S+)$/.test(name);
+  if (nameAsAlt) report({code: 'generated-alt-dropped', message: `The description of the picture ${JSON.stringify(name)} is only the object name OPF gave it, which another app copied there (Keynote does); it is not imported as alt text. Write the picture's alt text again.`});
+  const alt = nameAsAlt || /^preencoded\.[a-z0-9]+$/i.test(authoredAlt.trim()) ? "" : authoredAlt;
   const title = scalarText(picture["p:nvPicPr"]?.["p:cNvPr"]?.title);
   const source = pictureSource(entries, relationships, [picture, ...alternatives], bounds, report);
   if (!source) {
@@ -2326,16 +2346,31 @@ function showsNativeLabels(plotArea) {
 // (core's smallChart, stackCandidate, chartSliceLabels and chartValueList). These layers prove a
 // difference without a second slide layout. Otherwise compare both full compositions as before:
 // e.g. bar labels can affect row alignment with a neighboring table.
-function settleDefaultLabels(imported, options) {
+// opf#1847: a chart whose stated data labels returned keeps them as written. It is marked where it is read; the document records copy the
+// slides, so the marks are taken off first and kept as keys, per slide, of the chart's type and data.
+const statedLabels = Symbol('statedLabels');
+const statedLabelKey = chart => JSON.stringify([chart.type, chart.data]);
+function takeStatedLabels(imported) {
+  const take = (value, keys) => {
+    if (Array.isArray(value)) value.forEach(item => take(item, keys));
+    else if (isPlainObject(value)) {
+      if (value[statedLabels]) { delete value[statedLabels]; keys.add(statedLabelKey(value)); }
+      Object.values(value).forEach(item => take(item, keys));
+    }
+    return keys;
+  };
+  return imported.slides.map(slide => take(slide, new Set()));
+}
+function settleDefaultLabels(imported, options, stated = []) {
   const at = path => String(path).split('.').reduce((value, key) => value?.[key], imported);
-  const chartsIn = value => {
-    if (Array.isArray(value)) return value.flatMap(chartsIn);
+  const chartsIn = (value, kept) => {
+    if (Array.isArray(value)) return value.flatMap(item => chartsIn(item, kept));
     if (!isPlainObject(value)) return [];
-    if (value.dataLabels === 'none' && DEFAULT_LABEL_TYPES.has(value.type) && value.data !== undefined) return [value];
-    return Object.values(value).flatMap(chartsIn);
+    if (value.dataLabels === 'none' && DEFAULT_LABEL_TYPES.has(value.type) && value.data !== undefined) return kept?.has(statedLabelKey(value)) ? [] : [value];
+    return Object.values(value).flatMap(item => chartsIn(item, kept));
   };
   for (const [index, slide] of imported.slides.entries()) {
-    const charts = chartsIn(slide);
+    const charts = chartsIn(slide, stated[index]);
     if (!charts.length) continue;
     const layers = () => {
       const core = resolveCoreSlideContext(imported, index, options.catalogs !== undefined ? {catalogs: options.catalogs} : {});
@@ -4746,22 +4781,33 @@ function applyChartTextSize(xml, size) {
     `<a:defRPr${/\bsz="[^"]*"/.test(attributes) ? attributes.replace(/\bsz="[^"]*"/, `sz="${size}"`) : `${attributes} sz="${size}"`}${close}>`));
 }
 
-// Keynote: a bar or column chart whose value range runs below zero writes its category names at the low edge of the plot (c:catAx
-// c:tickLblPos low), not at the zero line. Below a header row its plot area is an outer box (src/chart-layer.js); PowerPoint takes the room
-// for those names out of the box, but Keynote leaves none and draws them past the chart frame, cut off ("Cranes" read "ranes"). The plot
-// area is written as the plot itself (layoutTarget inner) with the names outside it: each side where PowerPoint draws axis labels (the
-// category names; the value tick labels unless the value axis is deleted) ends where the preview's plot ends (core horizontalBarPlot or
-// chartPlotInset), and the other sides stay on the outer box, where PowerPoint's plot already reaches. `outer` is that box (fractions of
-// the chart frame); undefined when core lays out no plot.
+// Whether a chart's category names have to stand upright under its inner plot (a word wider than its category, and the category wide enough
+// for a line of text), and the plot height that leaves them their length, at most 41% of the chart frame.
+function uprightCategoryNames(chartData, plot, region, fontPx, context, options) {
+  const measure = textWidthMeasurer(resolveTextStyle({fontFamily: context.fonts.body, fontWeight: 400, italic: false}, options.textMeasurement), options.textMeasurement);
+  const names = (chartData.series[0]?.labels ?? []).map(String), step = plot.w * region.w * 96 / Math.max(1, names.length), frame = region.h * 96;
+  const word = Math.max(0, ...names.flatMap(name => name.split(/\s+/).map(part => measure(part, fontPx))));
+  if (word <= step || step < fontPx) return {upright: false};
+  const room = Math.min(Math.max(...names.map(name => measure(name, fontPx))) + fontPx, frame * 0.41);
+  return {upright: true, height: Number(Math.min(plot.h, Math.max(0.1, 1 - plot.y - room / frame)).toFixed(4))};
+}
+
+// The plot area of a bar, line or area chart as the preview draws it, written as the plot itself (layoutTarget inner, fractions of the chart
+// frame); undefined when core lays out no plot.
 //
-// opf#1415, `whole`: the plot area is the preview's plot on every side (layoutTarget inner). Below a header row the export wrote an outer
-// plot area from the header's bottom edge (src/chart-layer.js), and PowerPoint started the plot right there: higher and taller than the
-// preview, which keeps its padding and half a text line (the top tick label's half) under the heading, or a whole line for the value label
-// of a small chart's tallest column (core chartPlotInset). Since a small column chart's axis ends at its tallest column (0.35.2, the column
-// plot gap), that label stood on the heading's line, or over the heading on a narrow chart. PowerPoint also keeps no room in an outer or
-// automatic plot area for a label outside a mark, so a small column or bar chart (no value axis, labeled marks) without a header gets the
-// preview's plot too, a horizontal bar chart with the widest label's room beyond its end (core horizontalBarPlot's labelRoom).
-function lowLabelPlot(chart, chartData, layer, valueAxis, outer, region, {scale, valueAxisHidden, context, options, presentation, whole = false}) {
+// opf#1415: below a header row the export wrote an outer plot area from the header's bottom edge (src/chart-layer.js), and PowerPoint
+// started the plot right there: higher and taller than the preview, which keeps its padding and half a text line (the top tick label's
+// half) under the heading, or a whole line for the value label of a small chart's tallest column (core chartPlotInset). Since a small
+// column chart's axis ends at its tallest column (0.35.2, the column plot gap), that label stood on the heading's line, or over the heading
+// on a narrow chart. PowerPoint also keeps no room in an outer or automatic plot area for a label outside a mark, so a small column or bar
+// chart (no value axis, labeled marks) without a header gets the preview's plot too, a horizontal bar chart with the widest label's room
+// beyond its end (core horizontalBarPlot's labelRoom).
+//
+// Negative values: the category names stand at the low edge of the plot (c:catAx c:tickLblPos low), not at the zero line. PowerPoint takes
+// the room for those names out of an outer box, but Keynote leaves none and draws them past the chart frame, cut off ("Cranes" read
+// "ranes"); outside an inner plot both draw them whole. opf#1554: the plot of such a chart ended at the outer box on the sides without axis
+// labels, so its bars were about 5% longer (columns 10% taller) than the preview's, which keeps the value labels' room there.
+function previewPlot(chart, chartData, layer, valueAxis, region, {scale, context, options, presentation}) {
   const data = resolveChartData(isDatasetRef(chart?.data) ? inlineChartData(chart, presentation) : chart, presentation);
   if (!data.ok) return undefined;
   const box = {x: region.x * 96, y: region.y * 96, width: region.w * 96, height: region.h * 96};
@@ -4776,18 +4822,9 @@ function lowLabelPlot(chart, chartData, layer, valueAxis, outer, region, {scale,
   // inner plot, and cuts the category names of a chart left on the outer box.)
   const inset = barInset ?? chartPlotInset(chart, data, {valueAxis, ...(layer ? {layer} : {})}, {...geometry, box});
   if (!inset) return undefined;
-  if (whole) {
-    const fraction = value => Number(Math.min(1, Math.max(0, value)).toFixed(4));
-    const left = inset.left / box.width, top = inset.top / box.height, right = 1 - inset.right / box.width, bottom = 1 - inset.bottom / box.height;
-    if (!(right > left && bottom > top)) return undefined;
-    return {x: fraction(left), y: fraction(top), w: fraction(right - left), h: fraction(bottom - top), target: 'inner'};
-  }
-  // The labeled sides: a horizontal bar chart's category names at the left and value ticks at the bottom; a column chart's names at the
-  // bottom and value ticks at the left (the right when its categories run right to left).
-  const labeled = horizontal ? {left: true, bottom: !valueAxisHidden} : {bottom: true, [rtl ? 'right' : 'left']: !valueAxisHidden};
-  const left = labeled.left ? inset.left / box.width : outer.x, top = outer.y;
-  const right = labeled.right ? 1 - inset.right / box.width : outer.x + outer.w, bottom = labeled.bottom ? 1 - inset.bottom / box.height : outer.y + outer.h;
   const fraction = value => Number(Math.min(1, Math.max(0, value)).toFixed(4));
+  const left = inset.left / box.width, top = inset.top / box.height, right = 1 - inset.right / box.width, bottom = 1 - inset.bottom / box.height;
+  if (!(right > left && bottom > top)) return undefined;
   return {x: fraction(left), y: fraction(top), w: fraction(right - left), h: fraction(bottom - top), target: 'inner'};
 }
 
@@ -5057,21 +5094,37 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   const chartColors = chartData.type === 'bar' && chartData.series.length === 1 && !context.chartHeadings.get(objectName).colorBy ? palette.slice(0, 1) : palette;
   const scale = Math.min(context.dimensions.widthInches, context.dimensions.heightInches) * 96 / 720;
   const layerXml = chartLayerOptions(layer, {region, scale, textSize, labelColor: markLabelColor, font: context.fonts.body, chart, rtl: context.direction === 'rtl'});
-  // Keynote: the category names of a negative range at the low edge, outside an inner plot area (lowLabelPlot).
-  if (layerXml.layout.plot && !layerXml.layout.plot.target && chartData.type === 'bar' && !chartData.combo && chartLayout?.valueAxis?.min < 0) {
-    const plotBox = lowLabelPlot(chart, chartData, layer, chartLayout.valueAxis, layerXml.layout.plot, region, {scale, valueAxisHidden: layerXml.options.valAxisHidden === true, context, options, presentation});
-    if (plotBox) layerXml.layout.plot = plotBox;
-  }
+  // A scatter chart's X values and a stack's invisible offset are not legend entries.
+  const plottedCount = chartData.series.length - (chartData.type === 'scatter' || chartData.offset ? 1 : 0);
+  // LH-105: a line chart that names its series at the line ends and a pie that names its slices draw no legend.
+  // LH-108, LH-109: nor does a pie with its value list, or a stacked chart that names its series beside the last column.
+  const showLegend = !chartData.paretoCombo && !chartData.spec.stock && !layer?.endLabels && !(layer?.slices && !chartOptions.dataLabels) && !layer?.valueList && !layer?.stack?.names && (circular || plottedCount > 1);
+  // The side of the preview's legend beside a bar or column chart: the author's, or the right, where a chart whose series do not fit a header
+  // row keeps its own (opf#1874). Bands, references and an invisible offset add or hide entries, so those charts keep PowerPoint's own box.
+  const plainLegend = chart?.legend === undefined && showLegend && !layer?.header?.legend && !chartData.combo && !chartData.offset && !layer?.bandLabels && !layer?.references && !chart?.bands;
+  const sideLegend = circular || context.direction === 'rtl' || chartData.series.length < 2 ? undefined
+    : chartData.type === 'bar' && ['left', 'right'].includes(chart?.legend) ? chart.legend
+    : plainLegend && ['bar', 'line', 'area'].includes(chartData.type) ? 'right' : undefined;
+  let uprightNames = false;
   // opf#1415: a column, bar, line or area chart below a header row, and a small column or bar chart (no value axis, labeled marks) with or
-  // without one, has the preview's plot (lowLabelPlot, whole): the plot starts where the preview's does under the heading, and the label of
-  // the tallest column (or longest bar) keeps the room the preview gives it.
-  else if (!layerXml.layout.plot?.target && ['bar', 'line', 'area'].includes(chartData.type) && !chartData.combo
+  // without one, has the preview's plot (previewPlot): the plot starts where the preview's does under the heading, and the label of
+  // the tallest column (or longest bar) keeps the room the preview gives it. opf#1554: so does a chart with negative values, whose category
+  // names stand at the low edge, outside the inner plot (Keynote reads them so too).
+  if (!layerXml.layout.plot?.target && ['bar', 'line', 'area'].includes(chartData.type) && !chartData.combo
     && (layerXml.layout.plot || (chartData.type === 'bar' && layerXml.options.valAxisHidden === true && chartOptions.dataLabels)
       // opf#1513: a chart with a legend option has no header row (the author chose its legend), so no plot area of core's: it is the preview's.
       // Only where the option shows a legend: a chart with `legend: "none"` keeps the plot it had (PowerPoint's own for a column chart
       // without labels), which the reference Name measurement of scripts/native-acceptance was taken with (its export is pinned there).
-      || (chartData.type === 'bar' && typeof chart?.legend === 'string' && chart.legend !== 'none'))) {
-    const plotBox = lowLabelPlot(chart, chartData, layer, chartLayout?.valueAxis, layerXml.layout.plot, region, {scale, valueAxisHidden: layerXml.options.valAxisHidden === true, context, options, presentation, whole: true});
+      || (chartData.type === 'bar' && typeof chart?.legend === 'string' && chart.legend !== 'none')
+      // opf#1874: a chart with no header row and its legend at the side: beside PowerPoint's own plot the legend box has no fixed room.
+      || sideLegend)) {
+    const plotBox = previewPlot(chart, chartData, layer, chartLayout?.valueAxis, region, {scale, context, options, presentation});
+    // opf#1874: the preview names only some categories of such a crowded chart; PowerPoint, which made room for all of them under its own plot,
+    // slants and drops names under a fixed one. They stand upright, each one written, in the room PowerPoint took (at most 41% of the chart).
+    if (plotBox && !layerXml.layout.plot && plainLegend && chartData.barDir !== 'bar') {
+      const {upright, height} = uprightCategoryNames(chartData, plotBox, region, textSize / 75, context, options);
+      if (upright) { uprightNames = true; plotBox.h = height; }
+    }
     if (plotBox) layerXml.layout.plot = plotBox;
   }
   // opf#1430: a pie or doughnut has the preview's square (circularPlot).
@@ -5099,33 +5152,40 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   // the entry (and 1 px for the entry's own margin). The box therefore hugs what is drawn: the longest name as the preview draws it plus
   // those 26 px, placed so PowerPoint's key lands on the preview's: 6.5 px left of it (the preview's key is a pad in from the frame's edge
   // on the left, and the legend's width and a pad in from the right edge on the right). An error in the name's width moves the key by half of
-  // it. y and height are the preview's rows (a line and a half tall each, centered on the frame). A name wider than the preview's legend
+  // it. y and height are the preview's rows (a line and a half tall each, centered on the frame below its header row). A name wider than the preview's legend
   // (at most 45% of the chart) is wrapped or cut there; the box keeps that width. Top and bottom legends are PowerPoint's own, as before.
-  if (chartData.type === 'bar' && !circular && ['left', 'right'].includes(chart?.legend) && layerXml.layout.plot?.target === 'inner' && context.direction !== 'rtl' && chartData.series.length >= 2) {
+  // opf#1874: the legend a chart keeps at the right without a `legend` option is written the same way, centered below the header row's caption.
+  // Without a box PowerPoint wrapped its names in a small chart and left the last one out. A line's key is 0.8 text sizes longer than a swatch.
+  if (sideLegend && layerXml.layout.plot?.target === 'inner') {
     const frameW = region.w * 96, frameH = region.h * 96, fontPx = textSize / 75, pad = 10 * scale, k = fontPx / 20;
     const measure = textWidthMeasurer(resolveTextStyle({fontFamily: context.fonts.body, fontWeight: 400, italic: false}, options.textMeasurement), options.textMeasurement);
     const names = chartData.series.map(entry => String(entry.name ?? ''));
-    const nameWidth = Math.min(Math.max(0, ...names.map(name => measure(name, fontPx))), frameW * 0.45 - fontPx * 1.5);
-    const drawn = Math.min(frameW * 0.45, fontPx * 0.6 + fontPx * 0.4 + nameWidth + fontPx * 0.5), height = names.length * fontPx * 1.5;
-    const key = chart.legend === 'left' ? pad : frameW - pad - drawn;
+    const longest = Math.max(0, ...names.map(name => measure(name, fontPx)));
+    const nameWidth = Math.min(longest, frameW * 0.45 - fontPx * 1.5);
+    const lineKey = chartData.type === 'line' ? fontPx * 0.8 : 0;
+    const drawn = Math.min(frameW * 0.45, lineKey + fontPx * 0.6 + fontPx * 0.4 + nameWidth + fontPx * 0.5), top = layer?.header?.height ?? 0, height = Math.min(names.length * fontPx * 1.5, frameH - top);
+    const key = sideLegend === 'left' ? pad : frameW - pad - drawn;
     // PowerPoint needs 25.7 px + 1.0115 x the name for an entry (measured), and wraps one that does not fit: so 6% of the name and 4 px of slack. The entries
     // are centered, so the slack moves the box left by half of it; the frame's edges cut it to what they hold.
     const slack = Math.max(0, Math.min(0.06 * nameWidth + 4 * k, 2 * (key - 6.5 * k), 2 * (frameW - key - nameWidth - 19.5 * k)));
-    const width = nameWidth + 26 * k + slack, left = key - 6.5 * k - slack / 2;
-    layerXml.layout.legend = {x: Number((left / frameW).toFixed(4)), y: Number(((frameH - height) / 2 / frameH).toFixed(4)), w: Number((width / frameW).toFixed(4)), h: Number((height / frameH).toFixed(4))};
+    const boxed = nameWidth + lineKey + 26 * k + slack;
+    // A name longer than that whole box (the preview wraps it at 45% of the chart) gets up to half the chart: LibreOffice wraps it otherwise and
+    // leaves the last name out.
+    const long = plainLegend && longest > boxed;
+    const width = long ? Math.max(boxed, Math.min(longest + lineKey + 26 * k, frameW * 0.5)) : boxed, left = Math.min(key - 6.5 * k - slack / 2, frameW - width);
+    // A line's entry, or such a name, can be wider than the preview's legend: the plot ends where its box starts.
+    const plot = layerXml.layout.plot, end = left - (long ? fontPx * 0.4 : 0);
+    if ((lineKey || long) && (plot.x + plot.w) * frameW > end) plot.w = Number(Math.max(0.1, end / frameW - plot.x).toFixed(4));
+    layerXml.layout.legend = {x: Number((left / frameW).toFixed(4)), y: Number(((frameH + top - height) / 2 / frameH).toFixed(4)), w: Number((width / frameW).toFixed(4)), h: Number((height / frameH).toFixed(4))};
   }
   if (Object.keys(layerXml.layout).length) context.chartHeadings.get(objectName).layerLayout = layerXml.layout;
-  // A scatter chart's X values and a stack's invisible offset are not legend entries.
-  const plottedCount = chartData.series.length - (chartData.type === 'scatter' || chartData.offset ? 1 : 0);
   const chartOptionsXml = {
     objectName,
     x: region.x,
     y: region.y,
     w: region.w,
     h: region.h,
-    // LH-105: a line chart that names its series at the line ends and a pie that names its slices draw no legend.
-    // LH-108, LH-109: nor does a pie with its value list, or a stacked chart that names its series beside the last column.
-    showLegend: !chartData.paretoCombo && !chartData.spec.stock && !layer?.endLabels && !(layer?.slices && !chartOptions.dataLabels) && !layer?.valueList && !layer?.stack?.names && (circular || plottedCount > 1),
+    showLegend,
     ...classicChartOptions(chartOptions, {labelColor, font: context.fonts.body, textSize}),
     showTitle: false,
     chartColors,
@@ -5134,6 +5194,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     plotArea: {fill:{color:null}},
     catAxisLabelFontFace: context.fonts.body,
     catAxisLabelFontSize: textSize / 100,
+    ...(uprightNames ? {catAxisLabelUpright: true} : {}),
     catAxisLabelColor: labelColor,
     valAxisLabelFontFace: context.fonts.body,
     valAxisLabelFontSize: textSize / 100,
@@ -5381,9 +5442,9 @@ function addTablePayload(slide, authoredTable, region, context, options, path, p
       const color = nativeColor(run.color !== undefined && run.color !== '' ? run.color : textReference, rawColor, context, defaultText), transparency = rawColor.length === 8 ? (1 - parseInt(rawColor.slice(6), 16) / 255) * 100 : 0;
       const runOptions = {
         // FR-13: a run's capitals and letterSpacing (core's fragment style) as cap and spc, as every other text path writes them.
-        ...nativeFontOptions(runStyle),...eyebrowOptions(runStyle, fragment?.nominalSize ?? fragment?.fontSize ?? fit.fontSize),fontSize:fragment ? fragment.fontSize * .75 : fit.fontSize * .75,
+        ...nativeFontOptions(runStyle),...eyebrowOptions(runStyle, fragment?.nominalSize ?? fragment?.fontSize ?? fit.fontSize),fontSize:(fragment?.nominalSize ?? fragment?.fontSize ?? fit.fontSize) * .75,
         underline:run.underline ? {style:'sng',color:linkColor(run,color,context)} : undefined,strike:run.strikethrough ? 'sngStrike' : undefined,
-        color:linkColor(run,color,context),transparency,baseline:fragment?.baselineShift ? -fragment.baselineShift / fragment.fontSize * 2000 : undefined,
+        color:linkColor(run,color,context),transparency,baseline:fragment?.baselineShift ? -fragment.baselineShift / (fragment.nominalSize ?? fragment.fontSize) * 2000 : undefined,
         hyperlink:exportHyperlink(run.link, context),
         ...langOptions(context, run.language),
       };

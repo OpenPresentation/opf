@@ -10,6 +10,7 @@ import {XMLParser} from 'fast-xml-parser';
 import {chartOptionSupport, chartOptionTarget} from '@openpresentation/opf/composition';
 import {toSvg} from '@openpresentation/opf-render';
 import {toPptx, fromPptx} from '../dist/index.js';
+import {withoutChartLook} from './helpers/without-chart-look.mjs';
 
 const decoder = new TextDecoder();
 const data = {columns: ['Quarter', 'North', 'South'], rows: [['Q1', 10, 5], ['Q2', 20, 8], ['Q3', 15, 12], ['Q4', 22, 9]]};
@@ -25,7 +26,8 @@ async function exportDeck(chart, options = {}) {
   const bytes = await toPptx({design: {fontScheme: 'roboto'}, slides: [{title: 'Chart', chart}]}, {onDiagnostic: d => diagnostics.push(d), ...options});
   const entries = unzipSync(bytes);
   const parts = Object.fromEntries(Object.entries(entries).filter(([name]) => /^ppt\/charts\/(chart|chartEx)\d+\.xml$/.test(name)).map(([name, bytes]) => [name, decoder.decode(bytes)]));
-  const imported = (await fromPptx(bytes, {onDiagnostic: d => diagnostics.push({...d, phase: 'import'})})).slides[0];
+  // What the native chart shows; the stated options its data record returns are test/import-chart-look.mjs's (opf#1847).
+  const imported = (await fromPptx(withoutChartLook(bytes), {onDiagnostic: d => diagnostics.push({...d, phase: 'import'})})).slides[0];
   return {bytes, entries, parts, classic: parts['ppt/charts/chart1.xml'], chartex: parts['ppt/charts/chartEx1.xml'], diagnostics, imported: imported.chart ?? imported.blocks?.find(block => block.chart)?.chart};
 }
 
@@ -84,7 +86,8 @@ for (const type of ['column', 'bar', 'line', 'area', 'pie', 'doughnut', 'scatter
   // Inert option values change nothing, byte for byte (`dataLabels: 'none'` on a chart that is not small).
   const plain = await exportDeck({type: 'area', data}), inert = await exportDeck({type: 'area', data, dataLabels: 'none', axisTitles: {}});
   assert.equal(inert.classic, plain.classic);
-  assert.deepEqual(Object.keys(inert.entries).sort(), Object.keys(plain.entries).sort());
+  // The stated option is in the chart's data record (opf#1847), the only part it adds.
+  assert.deepEqual(Object.keys(inert.entries).filter(name => !/^ppt\/tags\/opfData\d+\.xml$/.test(name)).sort(), Object.keys(plain.entries).sort());
   // LH-03: on a small chart `dataLabels: 'none'` is explicit: no labels, and the value axis and its gridlines stay.
   const small = await exportDeck({type: 'column', data}), off = await exportDeck({type: 'column', data, dataLabels: 'none'});
   assert.match(small.classic, /<c:valAx>(?:(?!<\/c:valAx>)[\s\S])*<c:delete val="1"\/>/);

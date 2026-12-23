@@ -1,4 +1,4 @@
-// NT-03: write the Keynote table of skills/opf-export/SKILL.md from scripts/native-acceptance/known/keynote.json.
+// NT-03: write the Keynote table of skills/opf-export/references/keynote.md from scripts/native-acceptance/known/keynote.json.
 //
 //   node scripts/native-acceptance/known/build-skill-table.mjs           rewrite the text between the native-known markers
 //   node scripts/native-acceptance/known/build-skill-table.mjs --check   fail when it differs from a fresh build (drift)

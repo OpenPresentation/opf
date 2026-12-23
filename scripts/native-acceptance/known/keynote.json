@@ -790,6 +790,10 @@
           "slide": 22
         },
         {
+          "deck": "coverage-charts",
+          "slide": 32
+        },
+        {
           "deck": "bands-and-bullet",
           "slide": 1
         },
@@ -812,7 +816,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.0"
+        "opf": "0.38.1"
       },
       "issue": "OpenPresentation/opf#1541",
       "skill": true,
@@ -1503,6 +1507,18 @@
           "slide": 26
         },
         {
+          "deck": "coverage-charts",
+          "slide": 29
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 32
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 34
+        },
+        {
           "deck": "coverage-size-16x9",
           "slide": 2
         },
@@ -1557,7 +1573,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "skill": true,
@@ -1902,11 +1918,11 @@
         },
         {
           "deck": "coverage-charts",
-          "slide": 29
+          "slide": 31
         },
         {
           "deck": "coverage-charts",
-          "slide": 31
+          "slide": 32
         },
         {
           "deck": "example-59b3fbb0d8db21a4fe3cdd02",
@@ -1931,12 +1947,12 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "skill": true,
       "status": "open",
-      "note": "Keynote 16.0 with OPF 0.36.0 still draws per-point bar colors in the series color; the language's digits and a right-to-left chart's value axis were not in the round's decks (not checked)."
+      "note": "Keynote 16.0 with OPF 0.36.0 still draws per-point bar colors in the series color; the language's digits and a right-to-left chart's value axis were not in the round's decks (not checked). With OPF 0.38.1, Keynote draws the colors on coverage-charts slides 29 and 34, whose files carry a label entry for each point."
     },
     {
       "id": "kn-shape-effects",
@@ -2288,7 +2304,7 @@
       "id": "kn-label-category-dropped",
       "title": "Data labels with the category name; pie labels with a separator",
       "feature": "charts",
-      "sees": "The category is dropped (\"42\" for \"North: 42\"); a pie label loses its separator and takes two lines",
+      "sees": "The category is dropped (\"42\" for \"North: 42\"), so a label that is only the category name is not drawn; a pie label loses its separator and takes two lines",
       "workaround": "Name the category on the axis or in the legend",
       "workaroundTried": false,
       "whose": "application",
@@ -2301,6 +2317,10 @@
         {
           "deck": "m-charts",
           "slide": 12
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 33
         }
       ],
       "firstSeen": {
@@ -2309,7 +2329,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.36.0"
+        "opf": "0.38.1"
       },
       "issue": null,
       "finding": "MX-05",
@@ -4179,6 +4199,70 @@
         "application": "16.0",
         "opf": "0.38.0"
       },
+      "skill": false,
+      "status": "open"
+    },
+    {
+      "id": "kn-point-labels-spread-bars",
+      "title": "Bars with a label entry for each point",
+      "feature": "charts",
+      "sees": "The bars are spread out to the edges of the plot, so the first and last bar sit closer to its ends. The values, labels and names stay with their bars.",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "coverage-charts",
+          "slide": 29
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 34
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.38.1"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.38.1"
+      },
+      "issue": null,
+      "note": "The file places bars between the tick marks (crossBetween \"between\"). Slide 29 had the usual spacing in OPF 0.38.0, before the export wrote a label entry for each bar.",
+      "skill": false,
+      "status": "open"
+    },
+    {
+      "id": "kn-axis-step",
+      "title": "Axis step that does not divide the axis range",
+      "feature": "charts",
+      "sees": "Keynote divides the range evenly and rounds the numbers: 0, 18, 35, 53, 70 for a step of 20 up to 70, and 0, 6, 12 for a step of 5 up to 12.",
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "coverage-charts",
+          "slide": 28
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 29
+        }
+      ],
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.38.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.38.1"
+      },
+      "issue": null,
+      "note": "The file writes the step (majorUnit) and the maximum. The values are drawn at the right place.",
       "skill": false,
       "status": "open"
     }
