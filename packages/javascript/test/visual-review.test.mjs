@@ -70,3 +70,12 @@ test('a line that says something after its colon stays text over a list, and a p
   assert.deepEqual(eyebrows('One bake a day'), ['slides.0.blocks.0.text']);
   assert.deepEqual(eyebrows('Item 1: Persian number'), []);
 });
+
+test('an icon over a card heading never costs the card its text size', () => {
+  const cards = [['By the bag', 'At the counter, roasted this week.'], ['By subscription', 'A bag at your door every second Friday.'], ['Wholesale', 'Cafes and offices, from five kilos.']];
+  const sizes = icon => compose({ layout: 'pillars', title: 'Three ways to buy', blocks: cards.map(([text, description]) => ({ items: [{ text, description, ...(icon ? { icon: 'lucide:repeat' } : {}) }] })) })
+    .items.filter(item => item.field === 'items').map(item => item.text.listEntries[0]).map(entry => ({ size: entry.description.fontSize, over: entry.icon ? entry.icon.cy < entry.textBox.y : undefined }));
+  const iconed = sizes(true);
+  assert.deepEqual(iconed.map(entry => entry.over), [true, true, true]);
+  assert.deepEqual(iconed.map(entry => entry.size), sizes(false).map(entry => entry.size));
+});

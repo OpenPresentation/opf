@@ -6317,8 +6317,11 @@ function bodyFill(result: SlideComposition, options: ComposeSlideOptions = {}): 
       return [item.box.y, item.box.y + Math.min(item.box.height, table?.height ?? item.box.height)];
     }
     if (item.field === 'code') return [item.box.y, item.box.y + item.box.height];
-    return [item.box.y, item.box.y + (item.text ? height(item.text) : item.box.height)];
+    // Nor does the chip a pillar's icon stands on over its label, in one row of cards: the text keeps the size it has with the icon beside it.
+    const first = item.text && 'listEntries' in item.text ? (item.text as ListFit).listEntries[0] : undefined, chip = first?.icon && oneRow && first.icon.cy + first.icon.diameter / 2 <= first.textBox.y ? first.textBox.y - item.box.y : 0;
+    return [item.box.y, item.box.y + (item.text ? height(item.text) - chip : item.box.height)];
   };
+  const oneRow = new Set(body.map(item => Math.round(item.box.y))).size === 1;
   const top = Math.min(...body.map(item => extentOf(item)[0])), bottom = Math.max(...body.map(item => extentOf(item)[1]));
   const above = result.items.filter(item => headings.has(item.field) && item.box.y + item.box.height <= top + 1e-6);
   const bodyTop = Math.max(result.contentBox.y, ...above.map(item => item.box.y + item.box.height)), bodyBottom = result.contentBox.y + result.contentBox.height;
