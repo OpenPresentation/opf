@@ -1094,7 +1094,9 @@ function renderSteps(bound, options, layer = 'back', framed) {
   const steps = bound.geometry.steps;
   if (!steps?.length) return '';
   const onFrames = layer === 'back' ? stepFrames(bound) : undefined;
-  const primary = bound.design.colors.primary, numeral = readableSchemeColor(primary, bound.design.roles).hex, family = fontStack(bound.design.fonts.body, schemeType(bound, bound.design.fonts.body));
+  const primary = bound.design.colors.primary, numeral = readableSchemeColor(primary, bound.design.roles).hex, type = schemeType(bound, bound.design.fonts.body);
+  // The numerals are bold: a family the font policy keeps by name for its weights (Calibri, Aptos) resolves to the face drawn for 700, as the text beside them does.
+  const family = fontStack(resolveTextStyle({ fontFamily: bound.design.fonts.body, fontWeight: 700, path: bound.path }, options.textMeasurement).fontFamily, type);
   return steps.flatMap((step, sequence) => {
     if (layer === 'framed' && sequence !== framed) return [];
     const parts = [];
@@ -2209,7 +2211,7 @@ function renderDiagram(item, box, bound, options) {
     const message = loading ? label : diagram?.issue ? `Diagram unavailable: ${diagram.issue.message}` : "Diagram unavailable";
     return tag("g", { ...traceAttrs(options, item.path), "data-opf-diagram-status": loading ? "loading" : "unresolved", role: "img", "aria-label": message }, [
       tag("rect", { x: area.x, y: area.y, width: area.width, height: area.height, fill: "none", stroke: bound.design.roles.neutrals.border.hex, "stroke-width": scale, "stroke-dasharray": `${4 * scale} ${3 * scale}` }),
-      tag("text", { x: area.x + area.width / 2, y: area.y + area.height / 2, "text-anchor": "middle", "dominant-baseline": "middle", "font-family": fontStack(bound.design.fonts.body), "font-size": 20 * scale, fill: bound.design.colors.mutedText }, label),
+      tag("text", { x: area.x + area.width / 2, y: area.y + area.height / 2, "text-anchor": "middle", "dominant-baseline": "middle", "font-family": fontStack(resolveTextStyle({ fontFamily: bound.design.fonts.body, fontWeight: 400, path: item.path }, options.textMeasurement).fontFamily), "font-size": 20 * scale, fill: bound.design.colors.mutedText }, label),
     ].join("\n"));
   }
   const painted = paintDiagramGroup(diagram, slideDiagramPalette(item, bound), diagram.box);
