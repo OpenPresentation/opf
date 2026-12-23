@@ -53,6 +53,21 @@ const paragraphProps = shape => [...shape.matchAll(/<a:pPr\b[^>]*>([\s\S]*?)<\/a
 // The look of a run as both exports write it: face, bold, capitals and letter spacing.
 const look = run => `${run.face}|${run.bold}|${run.cap ?? ''}|${run.spc ?? ''}`;
 
+// An explicit reset is a DrawingML value even when the surrounding text already uses sentence case.
+{
+  const reset = {...deck, slides: [undefined, 'all', 'small'].map(caps => ({
+    blocks: [{...(caps ? {caps} : {}), text: ['Before ', {text: 'As Written', caps: 'none'}, ' after']}],
+  }))};
+  const entries = unzipSync(await toPptx(reset, {fonts, bodyText: 'native'}));
+  for (const [index, expected] of [undefined, 'all', 'small'].entries()) {
+    const bodies = nativeBodies(entries, index);
+    assert.equal(bodies.length, 1);
+    assert.deepEqual(runProps(bodies[0]).map(run => [run.text.trim(), run.cap]), [
+      ['Before', expected], ['As Written', 'none'], ['after', expected],
+    ]);
+  }
+}
+
 const diagnostics = [];
 const native = unzipSync(await toPptx(deck, {fonts, bodyText: 'native', onDiagnostic: diagnostic => diagnostics.push(diagnostic)}));
 const measuredDiagnostics = [];

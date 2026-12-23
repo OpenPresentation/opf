@@ -100,11 +100,11 @@ async function main() {
     if (!directory || !existsSync(directory)) throw new Error(`--import ${name}: no directory ${directory}`);
     cpSync(directory, path.join(out, "captures", name), { recursive: true });
   }
-  const pptx = args["no-pptx"] ? null : exportRecords(list);
-  const captured = await captureAll(engines, cases, out), failures = failuresOf(captured);
+  // Observe both promises immediately. A failed export must reach the CLI's error handler even if a browser fails first.
+  const [captured, exports] = await Promise.all([captureAll(engines, cases, out), args["no-pptx"] ? null : exportRecords(list)]);
+  const failures = failuresOf(captured);
   const versions = { ...Object.fromEntries(Object.entries(captured).map(([engine, { version }]) => [engine, version])), ...Object.fromEntries(Object.keys(imports).map((name) => [name, "imported"])) };
   const { findings, records } = await compareRun({ run: out, cases, engines, imports, before: args.before });
-  const exports = await pptx;
   if (exports) findings.push(...compareExports(list, readApproved("pptx").exports ?? {}, exports));
   const exceptions = readJson(path.join(here, "expected.json")).expected.filter((entry) => engines.includes(entry.engine) && [entry.cases].flat().some((id) => list.some((candidate) => candidate.id === id)));
   const stale = applyExceptions(findings, exceptions), fresh = findings.filter((finding) => finding.status === "new");
