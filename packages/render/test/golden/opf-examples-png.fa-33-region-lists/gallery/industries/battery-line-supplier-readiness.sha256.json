@@ -2,44 +2,34 @@
   "deck": "gallery/industries/battery-line-supplier-readiness.opf.json",
   "entries": {
     "gallery/industries/battery-line-supplier-readiness.opf.json#0": {
-      "sha256": "00af7bb8f504d16552a425bf1c488874de09f9bf22b92f8fa31b0d1772c7448a",
-      "bytes": 7586
+      "sha256": "1efdf7650477d5bc245b2fc6b548a88c868ff9a43f6e2e0753d760082620a921"
     },
     "gallery/industries/battery-line-supplier-readiness.opf.json#1": {
-      "sha256": "37b6c61b74c9b2f95cd8d0a25f73e5707f718f700bb01258fa58ad69c8ab2bc4",
-      "bytes": 10757
+      "sha256": "61a2856a8246bfaf54232cc41cde2be3210983858e52f6766cec880f24c2f961"
     },
     "gallery/industries/battery-line-supplier-readiness.opf.json#2": {
-      "sha256": "791f01379150444f1c0da4000b24dc8265d6cccad3d07c2c06b701e9aa76f5c2",
-      "bytes": 9521
+      "sha256": "5383a57928c24345512767309aa419934335be20e178560e89100ae60d599ee7"
     },
     "gallery/industries/battery-line-supplier-readiness.opf.json#3": {
-      "sha256": "149b4465b59cd9d5c7656e53ba5e9bc93661b0fd708f7852e95107e21e1dafa6",
-      "bytes": 8293
+      "sha256": "480ee9be821481c5d43187d23e2ac806462da86610b802f706eb70bdedff3bb8"
     },
     "gallery/industries/battery-line-supplier-readiness.opf.json#4": {
-      "sha256": "22d1103bcaee566321e74572dec426c3b775f33f9ef2a87ba3c5a32d77630533",
-      "bytes": 13510
+      "sha256": "ec17959d6749d20066d97c643d44a316d74cae6387b70ca95ef2e0f6b5637271"
     },
     "gallery/industries/battery-line-supplier-readiness.opf.json#5": {
-      "sha256": "4e61f44c77a961cd44acdf8769dc2b03784bb956e3ef8a8a8dfa2d6e81395433",
-      "bytes": 16254
+      "sha256": "8784f35204c4d6e8900d26931200d39e75e71a81ed0eb9ff9cfae00a1f654b84"
     },
     "gallery/industries/battery-line-supplier-readiness.opf.json#6": {
-      "sha256": "66b72109a39bc47789b892c8ad5957d7eab6ccb6163c7315250acef0e6aee7ab",
-      "bytes": 10660
+      "sha256": "67c15fcac1b191dddba90d8a2f006dca16abcbbd77efdec1df0157c12b7946ca"
     },
     "gallery/industries/battery-line-supplier-readiness.opf.json#7": {
-      "sha256": "0df3024cfc7df53cc9ca5c3e755b336cb71951837f801f621184f48b75a5363b",
-      "bytes": 14409
+      "sha256": "e97b9ab3793055309e9fa166ca6b94994ff52551721243588e82f8bed3782239"
     },
     "gallery/industries/battery-line-supplier-readiness.opf.json#8": {
-      "sha256": "6a87251b7f3d8e5d78491267e7aa2b3367a5d1a4abbe6d2b8abb51c1ea7a80f1",
-      "bytes": 6916
+      "sha256": "954847dfe465679a2e7d30d6ccb37e218585cf2f7016841af7615822c29ae060"
     },
     "gallery/industries/battery-line-supplier-readiness.opf.json#9": {
-      "sha256": "9064e24d65e67a8abc86fe6e1c411406d2ff845c8030c3a9acdccdcf4a97decf",
-      "bytes": 12082
+      "sha256": "ce268e4a1a7aa4c6b33d3d1a379e91bf6fb48ef2253ae90055593b1971fb6370"
     }
   }
 }

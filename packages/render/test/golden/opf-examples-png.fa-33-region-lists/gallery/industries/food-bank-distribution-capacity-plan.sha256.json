@@ -2,20 +2,16 @@
   "deck": "gallery/industries/food-bank-distribution-capacity-plan.opf.json",
   "entries": {
     "gallery/industries/food-bank-distribution-capacity-plan.opf.json#0": {
-      "sha256": "eb1c3054a5adafccb0ec1b4ea1be792803cc7e8000a2d5bee92ffbaf65c7549d",
-      "bytes": 5570
+      "sha256": "b16e93f62b1d561ce2481a7d58030a7f765d2b3dfad896f164aab34f29ec1172"
     },
     "gallery/industries/food-bank-distribution-capacity-plan.opf.json#1": {
-      "sha256": "cccde1c12288a2840825c88d0f67b3d4006411cbc6795a2cb95d51b6cc435741",
-      "bytes": 9955
+      "sha256": "ea1b79bb96828f824b4c42b29050717290bdca8fe7528b8b499c4ead35e77aac"
     },
     "gallery/industries/food-bank-distribution-capacity-plan.opf.json#2": {
-      "sha256": "1756cb8df8fae8a3101c33f2c414f5a65539e045ac72e7c67dfaaf94ccdcb8a7",
-      "bytes": 3740
+      "sha256": "b132f248aac94542fac7f8275fb6fa64610779e075066f8aff439c3237c47d6d"
     },
     "gallery/industries/food-bank-distribution-capacity-plan.opf.json#3": {
-      "sha256": "a72b3b09a63945dde8a01a4bbc8db8e2ae6d3e27e89a09c60058254b63c4ec16",
-      "bytes": 6007
+      "sha256": "0a5bc9ced6b71cf96e4b04eb702078d2bcb5b1b4a10521f4fa2e1edc412799ac"
     }
   }
 }

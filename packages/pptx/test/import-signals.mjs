@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {unzipSync, zipSync} from 'fflate';
 import {rebuildContent} from '../dist/content-topology.js';
-import PptxGenJS from '../vendor/pptxgenjs/pptxgen.es.js';
+import PptxGenJS from 'pptxgenjs-plus';
 import {buildThirdPartyDeck} from './signals-deck.mjs';
 const {fromPptx, toPptx, DEFAULT_SIGNAL_LIMITS, SIGNALS_VERSION, isMonospaceFamily, runtimePolicy} = await import(process.env.OPF_TEST_PPTX_MODULE ?? '../dist/index.js');
 

@@ -2,44 +2,34 @@
   "deck": "gallery/business-functions/revenue-forecast-inspection.opf.json",
   "entries": {
     "gallery/business-functions/revenue-forecast-inspection.opf.json#0": {
-      "sha256": "2c925d1fdefbcce732d3f6235504ee55c4edd7ca1c9d655010a5ec3a5833e959",
-      "bytes": 11132
+      "sha256": "9a4d0d65a088e58651a83f024ada2e8b20011739b03c0a2281ffac03d6674db9"
     },
     "gallery/business-functions/revenue-forecast-inspection.opf.json#1": {
-      "sha256": "f6f1be7473597aed607c708dec06b337749c5e6cbc04a4d400e43b133f794aa7",
-      "bytes": 18263
+      "sha256": "f395bad6071934020147e11e5ac59f437d610f2e642c4ba702256d2c4daecd97"
     },
     "gallery/business-functions/revenue-forecast-inspection.opf.json#2": {
-      "sha256": "9a31c019c44c22ff31b0f7d245d6ff419a1ca5aa4cdb300ca5bb6f6bad1180bb",
-      "bytes": 7947
+      "sha256": "2f0fb9c723e8a677c4c432d84b23e140e9799fc35c5c68a875e124954df53375"
     },
     "gallery/business-functions/revenue-forecast-inspection.opf.json#3": {
-      "sha256": "72bb72a05a29c8663edaf3505ea3654b84d3a30cadba3261fcbeeb227b358d55",
-      "bytes": 12142
+      "sha256": "c72b9e213e710f81004e621d81588df419d542dd329865010f81a2a5ffe9c9c5"
     },
     "gallery/business-functions/revenue-forecast-inspection.opf.json#4": {
-      "sha256": "42f3518d6b8aa908a4618d2e54ae94746ab7f94b5e0f484ce3fd6e9fd3bf824d",
-      "bytes": 19496
+      "sha256": "6219ca06a013b04af3d7723236c093ab3c6d89e960de49c68b41fb2fcac60bbf"
     },
     "gallery/business-functions/revenue-forecast-inspection.opf.json#5": {
-      "sha256": "52e799a540e07c898df948cb5c0dca2305fb23c4d62c20f9c8269026e3c698ad",
-      "bytes": 22158
+      "sha256": "330a4ef2bd78582dc3ee22d9acbc941c76e0f6e001cc09cc2a36bc49a3fe3a09"
     },
     "gallery/business-functions/revenue-forecast-inspection.opf.json#6": {
-      "sha256": "4c2912ef73f350806bb0f25fb0bd4cd04e0f2d2dd9d02ecdaf42dbd9c279bc3d",
-      "bytes": 15480
+      "sha256": "e288d451a1adf8e7510bbbbad3676273a0f29dfcb11209f9e2ee2a1b516ac721"
     },
     "gallery/business-functions/revenue-forecast-inspection.opf.json#7": {
-      "sha256": "832820b02f8b1463bd099b2c7d3c41c93f49427dae0694c7a6f16be14034535a",
-      "bytes": 17264
+      "sha256": "cab20807b35ffffa979dfe67b936478ebcea9ae29410c065b95d7eaf25351b1b"
     },
     "gallery/business-functions/revenue-forecast-inspection.opf.json#8": {
-      "sha256": "e663b8caa06548fd5d43ef7f9080d86ca46bf6b4ea24de38cb6c953bc2f22202",
-      "bytes": 9201
+      "sha256": "239012e67727b531c859ff504235945728edcee36f91b670f20b3bc5eda50ec3"
     },
     "gallery/business-functions/revenue-forecast-inspection.opf.json#9": {
-      "sha256": "7e6a0e20461e675340499216cb06bb139bf7e6c699eb48528b558e88e36a4507",
-      "bytes": 17728
+      "sha256": "a9b5f7697d978b3d658fa8995f5a5c1629321f23eb650be29c5423c28884e26b"
     }
   }
 }

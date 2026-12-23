@@ -2,28 +2,22 @@
   "deck": "gallery/government/court-backlog-reduction-plan.opf.json",
   "entries": {
     "gallery/government/court-backlog-reduction-plan.opf.json#0": {
-      "sha256": "9b84b3292ef775f6e764828efadde5b3b1580d3e678163eddf94f963fe70c84a",
-      "bytes": 6671
+      "sha256": "7d19459c9f4845515c9b9f11373f45c6f11c6754b7f0728e28112c68a4b69ddb"
     },
     "gallery/government/court-backlog-reduction-plan.opf.json#1": {
-      "sha256": "bab1d78fc3dedae97f4bd907d88e66aaf376f1ceb2f510b7efc68927e1f495ac",
-      "bytes": 10780
+      "sha256": "43256963a9619620a6e4d9fb1455af56d6272206235ad3e1ad0ce409e8502168"
     },
     "gallery/government/court-backlog-reduction-plan.opf.json#2": {
-      "sha256": "d0b79bfbe1d1e75f79eadd23515f9aafc57d33efd7d7b9d258776590bfdc5b96",
-      "bytes": 4950
+      "sha256": "dd2d01756ac67cdb4396d4c6c42f75abb96c1536abe707b37fc4e24e2f006f05"
     },
     "gallery/government/court-backlog-reduction-plan.opf.json#3": {
-      "sha256": "71b5c3b772ba613bbb040fd197b86d97388ff2b98bba74fc0d31f787aaea62c8",
-      "bytes": 8211
+      "sha256": "673a6dea3b04222eefd756440d20145fb43a558c066c2a9db423a6c6ac85bd08"
     },
     "gallery/government/court-backlog-reduction-plan.opf.json#4": {
-      "sha256": "9e339a0bcf18ead43146ad3c41eea3a93700d8116594749dcea8d5183d7b6446",
-      "bytes": 14307
+      "sha256": "6d24b686f5acc6d241048233f11f9d63a943c28c35246154314f22c1da485634"
     },
     "gallery/government/court-backlog-reduction-plan.opf.json#5": {
-      "sha256": "aae7fa0ebe34b912b8f95f30ee7f61dabd520cb5a8f48d696933ab37344db5f5",
-      "bytes": 7578
+      "sha256": "43b26df3336bcf6f08a434632c169341788c9a434d63e7b21150e8e076c7e040"
     }
   }
 }

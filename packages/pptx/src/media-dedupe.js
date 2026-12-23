@@ -1,4 +1,4 @@
-// PptxGenJS embeds one media part per picture, so a picture repeated on many
+// The package writer embeds one media part per picture, so a picture repeated on many
 // slides repeats its bytes. Identical media parts collapse into the first one
 // (in path order); every relationship that pointed at a removed part is
 // re-targeted, so each slide still owns its own relationship and picture.

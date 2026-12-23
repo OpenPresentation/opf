@@ -131,7 +131,7 @@ export function chartTypeFromNative(element, node) {
       return 'doughnut';
     case 'scatterChart': {
       // 0.38: a scatter whose points are joined (c:scatterStyle line or lineMarker, with a visible series line) is a connected scatter;
-      // a style that joins nothing (a:ln noFill, as PptxGenJS writes a plain scatter) stays a scatter.
+      // a style that joins nothing (a:ln noFill, as the package writer writes a plain scatter) stays a scatter.
       const style = attr('scatterStyle');
       const joined = (style === 'line' || style === 'lineMarker') && series.some((ser) => {
         const line = ser?.['c:spPr']?.['a:ln'];
@@ -184,11 +184,11 @@ function asArray(value) {
   return value === undefined ? [] : Array.isArray(value) ? value : [value];
 }
 
-// PptxGenJS omits or cannot express parts of these constructs. Rewrite only
+// The package writer omits or cannot express parts of these constructs. Rewrite only
 // the generated chart-type element so the part states the exact grouping.
 export function applyChartConstruct(xml, spec) {
   if (spec?.family === 'combo') return applyComboConstruct(xml);
-  // ScatterWithMarkers: the core catalog records scatterStyle "marker" (markers, no connecting line). PptxGenJS writes lineMarker and relies on the series line being noFill.
+  // ScatterWithMarkers: the core catalog records scatterStyle "marker" (markers, no connecting line). The package writer writes lineMarker and relies on the series line being noFill.
   // 0.38: a connected scatter keeps lineMarker with its line, a bubble chart gets its scale (src/chart-xy.js).
   if (spec?.family === 'xy') return applyXyConstruct(xml, spec);
   if (!spec || spec.family !== 'category') return xml;
@@ -213,7 +213,7 @@ export function applyChartConstruct(xml, spec) {
   return xml.slice(0, start) + open + body + xml.slice(end);
 }
 
-// FA-15: PptxGenJS writes each c:lineChart of a multi-type chart without the c:grouping CT_LineChart requires, gives its series
+// FA-15: the package writer writes each c:lineChart of a multi-type chart without the c:grouping CT_LineChart requires, gives its series
 // the bar-only c:invertIfNegative, and writes c:dLbls before c:marker (CT_LineSer orders marker, dPt, dLbls). Rewrite every line
 // group of a combo chart into schema order; the c:barChart already states barDir and grouping.
 export function applyComboConstruct(xml) {

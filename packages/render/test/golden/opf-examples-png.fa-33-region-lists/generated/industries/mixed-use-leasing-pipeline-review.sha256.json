@@ -2,36 +2,28 @@
   "deck": "generated/industries/mixed-use-leasing-pipeline-review.opf.json",
   "entries": {
     "generated/industries/mixed-use-leasing-pipeline-review.opf.json#0": {
-      "sha256": "024a30c7b6d74df019459645050a0ba61f2d345f9085573b7ae0e95132df905d",
-      "bytes": 6050
+      "sha256": "fabedce8fcd5b8a0841de5c78064a11e060361e221c6f3efcb35f9b0359a480c"
     },
     "generated/industries/mixed-use-leasing-pipeline-review.opf.json#1": {
-      "sha256": "9e417af704493fd0eea50d018e73063aa52256465d417c7ba29cd6aacaf810ab",
-      "bytes": 9252
+      "sha256": "fc909f519d848ad5615bb6f38018a5d7fee5bc2d90b9b1dee03a54b72570da9b"
     },
     "generated/industries/mixed-use-leasing-pipeline-review.opf.json#2": {
-      "sha256": "2d236bc45f99c85e31ec1d5380edcfdd6116848d0affac51c8c6bfe08d253f7d",
-      "bytes": 9789
+      "sha256": "d26ac1e103a299edfc2ca6bd2a22291049c1225cb4828ee36ac48ade4cb853e4"
     },
     "generated/industries/mixed-use-leasing-pipeline-review.opf.json#3": {
-      "sha256": "57626ac3629a9009ce625a29a882ebe7f2028f3489afc8a8374df393bb74dca5",
-      "bytes": 3228
+      "sha256": "061ecd7ebcd10dd172ec044368f64ad3f7308c28f5cb1864262b4b696c6437d7"
     },
     "generated/industries/mixed-use-leasing-pipeline-review.opf.json#4": {
-      "sha256": "7fd3645d8d126c4e75930e125a5c6d098a7519130902afcf36f9eeb3864a2024",
-      "bytes": 9783
+      "sha256": "b9aff1130198993fe168ce7ea1e1555c7d46cb992c84fad01089ad189b819836"
     },
     "generated/industries/mixed-use-leasing-pipeline-review.opf.json#5": {
-      "sha256": "ce7e71eb8b3ddbcbf6341b8752dfded2ffc67322926025dffdf8ab354ed3e03a",
-      "bytes": 8010
+      "sha256": "11435f6473369f5fc9555aa18222ee48e962f00f12af5679f20987542a6bd9b7"
     },
     "generated/industries/mixed-use-leasing-pipeline-review.opf.json#6": {
-      "sha256": "fe8963c52625c33b2cae6c8bd2c44b57e2daea3f2680b402582d4f9008cd3874",
-      "bytes": 8712
+      "sha256": "9b383163a2a9c231917cca7fb760ca5f0ca08ae273ed202349377fbfc516c309"
     },
     "generated/industries/mixed-use-leasing-pipeline-review.opf.json#7": {
-      "sha256": "6eda309cf26721697b1ba76c5981779bc29ef714c0c96e48f346d0e2181b41c7",
-      "bytes": 6517
+      "sha256": "e873713c660ca9daea3ffa5f1f25700a61b46ad321b94b7e74b7ab96a58a3545"
     }
   }
 }

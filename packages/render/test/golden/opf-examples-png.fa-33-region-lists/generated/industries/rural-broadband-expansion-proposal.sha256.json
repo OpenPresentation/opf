@@ -2,44 +2,34 @@
   "deck": "generated/industries/rural-broadband-expansion-proposal.opf.json",
   "entries": {
     "generated/industries/rural-broadband-expansion-proposal.opf.json#0": {
-      "sha256": "db14d518c02d7b813ea88d5c433a2407eefb179da7d5399f648b59002a7299bc",
-      "bytes": 6043
+      "sha256": "da796bc584b5e172425edfa76e0510b88b4562ad92afd9c4d705382d3b8c1723"
     },
     "generated/industries/rural-broadband-expansion-proposal.opf.json#1": {
-      "sha256": "0689087b12a8527a7e2996de1ab6f8e5958e7734dd946f51f90c7790d2799554",
-      "bytes": 8009
+      "sha256": "a6079ee4ec642ae36f7c1061b645d872a05e7ce8c38c93c5b3c4cf780f383cf9"
     },
     "generated/industries/rural-broadband-expansion-proposal.opf.json#2": {
-      "sha256": "b4f51d07ae2d948b2d2edbd716e36f8d8b64a19048323e117107ef1c3f6e2b71",
-      "bytes": 5863
+      "sha256": "304ece036597a92d78c7ded133cd4eeb5700cbb381b6cc45fde44cf21f43f8d6"
     },
     "generated/industries/rural-broadband-expansion-proposal.opf.json#3": {
-      "sha256": "3a7ee2755fde3384c4da90052b584b12972758200d4c0dd31fb0d7a346ddb2ae",
-      "bytes": 7995
+      "sha256": "6a9241d9b35338fee8dd71cb99c1cc0e16d0d71e1494a8cb0ade62505697b5bc"
     },
     "generated/industries/rural-broadband-expansion-proposal.opf.json#4": {
-      "sha256": "6ae3b74ab6d742fd1002e8adcc6fad7839a72231a101569e95e4fb1e786a1efd",
-      "bytes": 4527
+      "sha256": "7799a76492aa59a5ba0c625e1e87595dd9e7ed5a451391c076ab2b1024514b56"
     },
     "generated/industries/rural-broadband-expansion-proposal.opf.json#5": {
-      "sha256": "d6e9efb279e30c0d90702d6d9f7b76157e1c1ae40d3844cef1f0b5af0afaa87a",
-      "bytes": 3577
+      "sha256": "c1df9096c8fed024a08ac6f8de2c6e9235cd729fff6e5e48cd703dd5a1c06a48"
     },
     "generated/industries/rural-broadband-expansion-proposal.opf.json#6": {
-      "sha256": "75e1edd801c7a1031e743f7d68f8a692ec6e161b8e3c7d8f6a3fdbecb9722286",
-      "bytes": 11446
+      "sha256": "0f077671e995cea81b02826baa4a1f90b21a6c7cc2079d664b62e5e85bafa32d"
     },
     "generated/industries/rural-broadband-expansion-proposal.opf.json#7": {
-      "sha256": "35bbe32724db27b859a3783e0e4627c1014e6309bf0e340c5c88a05b8907832c",
-      "bytes": 9691
+      "sha256": "4b710ccbcb670b1c3d21dacfeed9a48e5fa92c612f686c076670e087b4a1ddf9"
     },
     "generated/industries/rural-broadband-expansion-proposal.opf.json#8": {
-      "sha256": "309a9b936a3d2950e4f6eada267a9f0c140bdc8dac678c1a9a503c825ab97f5b",
-      "bytes": 10597
+      "sha256": "fb76919024b956d3e5edc2d51649b7e2cd8e11538dbb0b22088fa6ad26299ac0"
     },
     "generated/industries/rural-broadband-expansion-proposal.opf.json#9": {
-      "sha256": "8d91f9f412849bb77e5f541eb99ee27dd9a97d304c0c33658bd7587ce4675632",
-      "bytes": 6133
+      "sha256": "f0581e35bfe810ae8437fd2aae4ee8346bda61c3fcf11a75ab17d63341b4e8a8"
     }
   }
 }

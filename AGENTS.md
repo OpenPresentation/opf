@@ -24,7 +24,7 @@ Use only the skills relevant to the user's task; ordinary repository maintenance
 | `packages/cli` | `@openpresentation/cli` | The `opf` command |
 | `packages/mcp` | `@openpresentation/mcp` | The MCP server for learning and validating OPF (`npx -y @openpresentation/mcp`): tools, resources and prompts over the bundled docs, schemas, catalog, examples and skills, and `show_deck`, which opens the OPF viewer (an MCP App built from `packages/mcp/app` with the editor and renderer) in clients such as Claude. Edge-safe library entries (`.`, `./server`) and a stdio bin; `opf mcp` runs it when installed. Docs: `docs/mcp.md` |
 | `packages/render` | `@openpresentation/opf-render` | SVG, PNG and PDF rendering; the font packs; the golden corpus (`packages/render/test/golden/`) |
-| `packages/pptx` | `@openpresentation/opf-pptx` | PPTX export and import (vendored PptxGenJS, byte-exact) |
+| `packages/pptx` | `@openpresentation/opf-pptx` | PPTX export and import (its own PowerPoint writer) |
 | `packages/editor` | `@openpresentation/opf-editor` | The headless editor and its browser playground |
 | `packages/integration` | private, never published | The tests that need several packages at once |
 | `packages/photos` | `@openpresentation/photos`, private until its first publish (DD-10) | The default photographs (CC0 and U.S. public domain only) with `photos.manifest.json`; `pnpm check:picture-licenses` keeps the files and their license records equal |

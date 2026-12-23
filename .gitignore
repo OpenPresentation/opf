@@ -121,7 +121,6 @@ packages/mcp/app-dist
 /packages/pptx/test/fixtures/reference-secondary-overlays/legacy-original.pptx
 /packages/pptx/test/fixtures/registry033-schema/registry033.pptx
 /packages/pptx/test/fixtures/rr-105-chartex-choice.json
-/packages/pptx/test/fixtures/rr-54-unchanged.json
 /packages/pptx/test/fixtures/rr105-tag-ownership/07-input.pptx
 /packages/pptx/test/fixtures/rr105-tag-ownership/07-saved.pptx
 /packages/pptx/test/fixtures/rr105-tag-ownership/11-input.pptx
@@ -129,7 +128,6 @@ packages/mcp/app-dist
 /packages/pptx/test/fixtures/sh25-native-area-observations.json
 /packages/pptx/test/fixtures/table-powerpoint-saved.pptx
 /packages/pptx/test/fixtures/table-styles/conditional.pptx
-/packages/pptx/vendor/pptxgenjs/pptxgen.es.js
 /packages/render/fonts/**/*.ttf
 /packages/render/test/fixtures/gallery-alignment-layouts.json
 /packages/render/test/fixtures/harfbuzz-layout-measurement/report.json

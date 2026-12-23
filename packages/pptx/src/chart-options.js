@@ -3,7 +3,7 @@
 // Core owns the normalization and the per-type support table (`resolveChartOptions`, `chartOptionSupport`); the preview
 // (opf-render) reads the same resolved options. This module writes them natively and reads them back:
 //
-//   classic charts   c:catAx/c:title and c:valAx/c:title (through PptxGenJS options), c:legend/c:legendPos (through PptxGenJS
+//   classic charts   c:catAx/c:title and c:valAx/c:title (through the package writer's options), c:legend/c:legendPos (through the package writer's
 //                    options), and a c:dLbls block per series and per chart group (post-processed XML, see `applyDataLabels`);
 //   chartex charts   cx:axis/cx:title, cx:legend pos and cx:dataLabels pos (see chartex.js, which calls the helpers here).
 //
@@ -26,7 +26,7 @@ export function reportChartOptionDiagnostics(resolved, path, onDiagnostic) {
 const LEGEND_POS = Object.freeze({top: 't', bottom: 'b', left: 'l', right: 'r'});
 const LEGEND_POS_BACK = Object.freeze({t: 'top', b: 'bottom', l: 'left', r: 'right'});
 
-/** PptxGenJS addChart options for the legend and the axis titles; `{}` for a chart that uses neither. */
+/** The package writer's addChart options for the legend and the axis titles; `{}` for a chart that uses neither. */
 export function classicChartOptions(resolved, {labelColor, font, textSize}) {
   const out = {};
   if (resolved.legend === 'none') out.showLegend = false;
@@ -68,7 +68,7 @@ const dLbl = (index, color, labels, {size, font}) =>
   `<c:dLbl><c:idx val="${index}"/><c:numFmt formatCode="General" sourceLinked="0"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>${labelText(color, size, font)}${labelFlags(labels, {leaderLines: false})}</c:dLbl>`;
 
 /**
- * Rewrite the c:dLbls of a generated classic chart for the resolved data labels. PptxGenJS writes labels per series and per
+ * Rewrite the c:dLbls of a generated classic chart for the resolved data labels. The package writer writes labels per series and per
  * chart group, with a "General" or "#,##0" number format that differs by type and, on pie and doughnut charts, per point
  * overrides that hide every label; this writes one consistent block everywhere:
  *
@@ -211,7 +211,7 @@ export function chartOptionsFromClassic(chartSpace, {chartNode, target, seriesCo
 
 function classicDataLabels(chartNode, target, notes, seriesFormats = [], combo) {
   const series = asArray(chartNode?.['c:ser']);
-  // The labels the chart shows: the first series' block when it has one (PptxGenJS writes pie and doughnut visibility as per
+  // The labels the chart shows: the first series' block when it has one (the package writer writes pie and doughnut visibility as per
   // point overrides), else the chart group's block.
   const serLabels = series.map(entry => entry?.['c:dLbls']).find(block => block !== undefined);
   const block = serLabels ?? chartNode?.['c:dLbls'];

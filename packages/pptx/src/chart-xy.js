@@ -10,7 +10,7 @@
 //                              (c:symbol none);
 //   ...-with-markers           (scatter-straight-lines-with-markers) the same line with the chart designer's 12 pt circles (c:marker
 //                              c:symbol circle, c:size 12);
-//   bubble                     a c:bubbleChart (PptxGenJS's bubble type, its sizes in the workbook beside each Y series) with
+//   bubble                     a c:bubbleChart (the package writer's bubble type, its sizes in the workbook beside each Y series) with
 //                              c:bubbleScale 55, c:showNegBubbles 0 and c:sizeRepresents area, no outline, and the series fill at 80 %
 //                              opacity (55 % for a mark a highlight mutes), as the chart designer draws bubbles;
 //   point names                the labels of a bubble or connected scatter show each point's name (the category column), which

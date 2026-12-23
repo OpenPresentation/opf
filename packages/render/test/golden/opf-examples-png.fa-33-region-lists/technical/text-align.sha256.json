@@ -2,20 +2,16 @@
   "deck": "technical/text-align.opf.json",
   "entries": {
     "technical/text-align.opf.json#0": {
-      "sha256": "8b0577eee2f3540efd0ec7bc5ea0a68931dc9b1737a10be3356f58677496a24f",
-      "bytes": 6415
+      "sha256": "07156544f31d49d362030085e9de3e6366eef0f77e4e61f33c683f9d552fb8e7"
     },
     "technical/text-align.opf.json#1": {
-      "sha256": "856d87ee41a863ec13ea591dadda2f4c942d691496fce62a1516db6670ffb418",
-      "bytes": 6479
+      "sha256": "7b5b0dbb68368078ec1f28a0829c30ab4845bf95298d1f252d0a977cb350ddd9"
     },
     "technical/text-align.opf.json#2": {
-      "sha256": "2917534406ec20ff320cab1383e880b485d4bba4e3348aeb3f78c6ac0a906175",
-      "bytes": 8380
+      "sha256": "2a04cd1065ebe173cdf8770f1e36dc91c1e4a94369059c0cbd17d383d711e7a0"
     },
     "technical/text-align.opf.json#3": {
-      "sha256": "a38555f1dee8a348c783d4a3e94eb96343d44ee24fcd6b4a10d2a41ab69566ac",
-      "bytes": 8636
+      "sha256": "d11c04c6de5ac6f360c98672a5d98739b3598d0eb0be3621d4ec830c8d32e08e"
     }
   }
 }

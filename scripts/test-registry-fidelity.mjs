@@ -67,6 +67,12 @@ for(const [repo,tests] of suites){
  const directory=path.join(consumer,'fidelity',repo);await mkdir(directory,{recursive:true});
  const prefix=SET.find(item=>item.key===repo).directory;
  const archive=archiveRegistryFidelity({checkout:root,ref,repo,directory,prefix});
+ // Since 0.38.0 the renderer's goldens read the frozen decks of packages/integration, beside the package as in the monorepo.
+ const shared='packages/integration/fixtures';
+ if(repo==='opf-render'&&execFileSync('git',['ls-tree',ref,shared],{cwd:root,encoding:'utf8'})){
+  const integration=path.join(consumer,'fidelity','integration');await mkdir(integration,{recursive:true});
+  await rm(archiveRegistryFidelity({checkout:root,ref,repo:'integration',directory:integration,prefix:'packages/integration',folders:['fixtures']}));
+ }
  const version=plan.packages.find(item=>item.name==='@openpresentation/'+repo).version;
  for(const [test,fix] of Object.entries(CORRECTED_TESTS[repo+'@'+version]??{})){
   await writeFile(path.join(directory,'test',test),execFileSync('git',['show',`${fix}:${prefix.replace(/\/+$/,'')}/test/${test}`],{cwd:root}));
@@ -74,11 +80,16 @@ for(const [repo,tests] of suites){
  }
  const installed=path.dirname(require.resolve('@openpresentation/'+repo+'/package.json'));
  const shipped=JSON.parse(await readFile(path.join(installed,'package.json'),'utf8'));
- // Newer PPTX smoke fixtures reference the shipped, hash-verified vendor code.
+ // The PPTX smoke test reads decks that PptxGenJS writes: the copy opf-pptx shipped up to 0.38.0 (vendor/), linked here.
  // Link the actual installed directory, never a source checkout substitute.
  for(const part of ['dist',...(shipped.files?.includes('vendor')?['vendor']:[])]){
   await symlink(path.join(installed,part),path.join(directory,part),process.platform==='win32'?'junction':'dir').catch(e=>{if(e.code!=='EEXIST')throw e});
   assert.equal(await realpath(path.join(directory,part)),await realpath(path.join(installed,part)),`Test must execute the installed ${part} files`);
+ }
+ // Since 0.38.1 opf-pptx ships no copy; the test's PptxGenJS is this checkout's development dependency.
+ if(repo==='opf-pptx'&&!shipped.files?.includes('vendor')){
+  await mkdir(path.join(directory,'node_modules'),{recursive:true});
+  await symlink(await realpath(path.join(root,'packages/pptx/node_modules/pptxgenjs-plus')),path.join(directory,'node_modules/pptxgenjs-plus'),process.platform==='win32'?'junction':'dir').catch(e=>{if(e.code!=='EEXIST')throw e});
  }
  for(const test of tests){
   const env={...process.env};

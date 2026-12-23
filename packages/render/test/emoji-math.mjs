@@ -242,17 +242,17 @@ assert.equal(monochromeColorFonts('<svg><text font-family="Roboto, sans-serif">x
 const png = await toPng(svg, {fonts: fonts});
 assert.deepEqual(await toPng(svg, {fonts: fonts}), png, 'deterministic raster');
 assert.deepEqual(await toPng(svg, { fonts: {...fonts, fontFiles: rasterFontFiles(fonts.fontFiles)}}), png, 'the colour file never reaches resvg');
-// A minimal emoji-only SVG on white: ink, monochrome; the same text in a face resvg cannot draw would be blank.
+// A minimal emoji-only SVG on white: ink, monochrome; the same text in the colour face would be coloured.
 const probe = text => `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="120" viewBox="0 0 400 120"><rect width="400" height="120" fill="#fff"/><text x="10" y="90" font-family="Noto Color Emoji, sans-serif" font-size="80" fill="#000">${text}</text></svg>`;
 for (const [name, text] of Object.entries(EMOJI)) {
   const ink = await inkOf(await toPng(probe(text), {fonts: fonts}));
   assert.ok(ink.ink > 500, `${name}: the raster draws a silhouette (${ink.ink} px)`);
-  assert.equal(ink.colour, 0, `${name}: the raster is monochrome (documented limit: resvg has no COLRv1 or OT-SVG support)`);
+  assert.equal(ink.colour, 0, `${name}: the raster is monochrome (the documented stand-in)`);
 }
 {
-  const {Resvg} = await import('@resvg/resvg-js');
-  const blank = new Resvg(probe(EMOJI.grinning), {font: {fontFiles: [colorFile], defaultFontFamily: 'Noto Color Emoji'}, logLevel: 'off'}).render().asPng();
-  assert.equal((await inkOf(blank)).ink, 0, 'resvg 2.6.2 paints nothing from the COLRv1 and SVG tables: the reason for the monochrome stand-in');
+  const {drawSvg} = await import('../dist/raster-engine.js');
+  const {png: blank} = await drawSvg(probe(EMOJI.grinning), {background: '#FFFFFF', font: {fontFiles: [colorFile], fontDirs: [], defaultFontFamily: 'Noto Color Emoji'}});
+  assert.ok((await inkOf(blank)).colour > 500, 'the rasterizer itself paints the colour face: the monochrome stand-in is what keeps the emoji above monochrome');
 }
 const mathDeck = deck('\u2211 \u222B \u221A \u{1D44E} \u211D \u2264 \u221E', 'f(x) = \u222B g(t) dt', scheme('Cambria Math'));
 const mathSvg = toSvg(mathDeck, 1, svgOptions(mathDeck));

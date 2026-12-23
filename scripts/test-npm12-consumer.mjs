@@ -48,7 +48,7 @@ assert.deepEqual(problems, [], `packed manifests need install scripts or a git o
 // The renderer's converters and the font packages of its default (`office`) pack are optional peers, which npm does not install; a deck
 // converts to PNG and PDF only with the converters, and to anything with the fonts. Ask for the ranges the packed renderer declares.
 const render = packed.find((item) => item.name === '@openpresentation/opf-render');
-const OPTIONAL_PEERS = ['@resvg/resvg-js', 'sharp', 'pdf-lib', ...['roboto', 'roboto-mono', 'caladea', 'arimo', 'tinos', 'cousine', 'gelasio', 'noto-sans'].map((name) => `@expo-google-fonts/${name}`)];
+const OPTIONAL_PEERS = ['resvg-napi', 'sharp', 'pdf-lib', ...['roboto', 'roboto-mono', 'caladea', 'arimo', 'tinos', 'cousine', 'gelasio', 'noto-sans'].map((name) => `@expo-google-fonts/${name}`)];
 const peers = OPTIONAL_PEERS.map((name) => {
   const range = render.manifest.peerDependencies?.[name];
   assert.ok(range && render.manifest.peerDependenciesMeta?.[name]?.optional === true, `the packed renderer declares no optional ${name} peer`);
