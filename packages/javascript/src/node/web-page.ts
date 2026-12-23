@@ -131,7 +131,8 @@ export async function writeWebPage(run: WebPageRun): Promise<ExportFile> {
 			if (!bytes) { missing.push(source); return undefined; }
 			const type = clipType(bytes, kind);
 			if (!type) throw notA(source, kind);
-			if (!folder && kind === "video" && (carried += bytes.length) > PAGE_CLIPS) throw new Error(`The clips are over ${PAGE_CLIPS / MEGABYTE} MB together, too much for one page; export a package instead (a .zip output with format html).`);
+			if (!folder && kind === "video") carried += bytes.length;
+			if (carried > PAGE_CLIPS) throw new Error(`The clips are over ${PAGE_CLIPS / MEGABYTE} MB together, too much for one page; export a package instead (a .zip output with format html).`);
 			clip = { bytes, ...type };
 		} catch (error) {
 			missing.push(source);

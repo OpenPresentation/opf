@@ -4,14 +4,32 @@
   "description": "Views, clips, slide timing and transitions: how a satellite's camera turns light into a picture.",
   "language": "en-US",
   "design": {
-    "advance": { "on": "click", "after": 6 },
-    "transition": { "type": "fade", "duration": 0.6 }
+    "advance": {
+      "on": "click",
+      "after": 6
+    },
+    "transition": {
+      "type": "fade",
+      "duration": 0.6
+    }
   },
   "assets": {
-    "orbit": { "src": "./assets/orbit.mp4", "alt": "A satellite passes over Earth and follows one patch of ground" },
-    "orbit-still": { "src": "./assets/orbit.jpg", "alt": "A satellite above Earth" },
-    "sensor": { "src": "./assets/sensor.mp4", "alt": "Red, green and blue pixels rise and fall with the light" },
-    "sensor-still": { "src": "./assets/sensor.jpg", "alt": "A grid of red, green and blue pixels" }
+    "orbit": {
+      "src": "./assets/orbit.mp4",
+      "alt": "A satellite passes over Earth and follows one patch of ground"
+    },
+    "orbit-still": {
+      "src": "./assets/orbit.jpg",
+      "alt": "A satellite above Earth"
+    },
+    "sensor": {
+      "src": "./assets/sensor.mp4",
+      "alt": "Red, green and blue pixels rise and fall with the light"
+    },
+    "sensor-still": {
+      "src": "./assets/sensor.jpg",
+      "alt": "A grid of red, green and blue pixels"
+    }
   },
   "slides": [
     {
@@ -26,21 +44,48 @@
       "title": "A satellite photographs Earth",
       "notes": "The film plays once and the show moves on. Press V for the diagram.",
       "views": [
-        { "label": "Film", "video": { "src": "asset:orbit", "preview": "asset:orbit-still", "captions": "./assets/orbit.vtt", "muted": true } },
-        { "label": "Diagram", "diagram": "flowchart LR\n  Sun[Sunlight] --> Ground --> Lens --> Sensor" }
+        {
+          "label": "Film",
+          "video": {
+            "src": "asset:orbit",
+            "preview": "asset:orbit-still",
+            "captions": "./assets/orbit.vtt",
+            "muted": true
+          }
+        },
+        {
+          "label": "Diagram",
+          "diagram": "flowchart LR\n  Sun[Sunlight] --> Ground --> Lens --> Sensor"
+        }
       ],
       "design": {
-        "advance": { "on": "click-or-time", "after": "video", "hold": 1 },
-        "transition": { "type": "push", "duration": 0.8 }
+        "advance": {
+          "on": "click-or-time",
+          "after": "video",
+          "hold": 1
+        },
+        "transition": {
+          "type": "push",
+          "duration": 0.8
+        }
       }
     },
     {
       "id": "sensor",
       "title": "Each pixel counts one color of light",
       "notes": "This clip repeats until you click.",
-      "composition": { "mode": "row" },
+      "composition": {
+        "mode": "row"
+      },
       "blocks": [
-        { "video": { "src": "asset:sensor", "preview": "asset:sensor-still", "loop": true, "muted": true } },
+        {
+          "video": {
+            "src": "asset:sensor",
+            "preview": "asset:sensor-still",
+            "loop": true,
+            "muted": true
+          }
+        },
         {
           "items": [
             "Half of the pixels see green",
@@ -49,7 +94,9 @@
           ]
         }
       ],
-      "design": { "transition": "cover" }
+      "design": {
+        "transition": "cover"
+      }
     },
     {
       "id": "path",
@@ -57,7 +104,10 @@
       "notes": "This slide moves on by itself after five seconds.",
       "diagram": "flowchart LR\n  Count[Counts] --> Chip --> Radio --> Picture",
       "design": {
-        "advance": { "on": "time", "after": 5 },
+        "advance": {
+          "on": "time",
+          "after": 5
+        },
         "transition": "wipe"
       }
     },
@@ -66,5 +116,95 @@
       "title": "The lens finds the light. The chip makes the picture.",
       "layout": "closing"
     }
-  ]
+  ],
+  "catalogs": {
+    "default": {
+      "source": "https://www.pptx.gallery",
+      "layouts": {
+        "cover-split": {
+          "name": "Cover split",
+          "summary": "An opening slide in two parts: a picture on one side, the title in the middle of the other.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "title": {
+              "rule": "above"
+            },
+            "align": "start",
+            "mirror": true,
+            "variant": "brand"
+          },
+          "direction": "row",
+          "regions": [
+            {
+              "name": "title",
+              "size": 5,
+              "anchor": {
+                "y": "middle"
+              }
+            },
+            {
+              "name": "media",
+              "size": 4,
+              "accepts": [
+                "image",
+                "video"
+              ],
+              "role": "media",
+              "max": 1,
+              "bleed": true
+            }
+          ],
+          "description": "Open a presentation with a picture that fills one side of the slide to its edges and the title standing in the middle of the solid side. Without a picture the title takes the whole slide.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/cover-split.svg"
+          },
+          "type": "title"
+        },
+        "closing": {
+          "name": "Closing",
+          "summary": "The last slide: thanks, the call to action and contact details.",
+          "tags": [
+            "Openers and closers"
+          ],
+          "design": {
+            "title": {
+              "rule": "above"
+            },
+            "align": "start",
+            "image": {
+              "fit": "contain"
+            },
+            "variant": "brand"
+          },
+          "direction": "column",
+          "anchor": {
+            "y": "bottom"
+          },
+          "regions": [
+            {
+              "name": "title"
+            },
+            {
+              "name": "body",
+              "size": "auto",
+              "accepts": [
+                "text",
+                "list",
+                "image"
+              ],
+              "role": "supporting",
+              "flow": "auto"
+            }
+          ],
+          "description": "End with the action the audience should take. Include contact details or a brief thank-you when useful.",
+          "preview": {
+            "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
+          },
+          "type": "title"
+        }
+      }
+    }
+  }
 }
