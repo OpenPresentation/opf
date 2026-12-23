@@ -98,6 +98,8 @@ try {
   await page.keyboard.press('ArrowRight');
   await page.waitForFunction(() => window.log.filter(entry => entry.type === 'diagnostic').length >= 2);
   assert.deepEqual((await page.evaluate(() => window.log.filter(entry => entry.type === 'diagnostic').map(entry => entry.code))).sort(), ['asset-failed', 'clip-failed']);
+  // The slide says that its video did not play, and a press there still moves the show on.
+  assert.deepEqual(await page.locator('[data-opf-clip-failed]').evaluateAll(notes => notes.map(note => [note.textContent, note.parentElement.querySelector('video'), getComputedStyle(note.parentElement).pointerEvents])), [['This video can’t play here', null, 'none']]);
   assert.ok(await page.evaluate(() => Boolean(window.player.querySelector('[data-opf-asset-status="unresolved"]'))));
   await page.keyboard.press('ArrowRight');
   assert.equal(await page.evaluate(() => window.player.querySelectorAll('.frame section image').length), 0, 'an address on another site that is not https is not loaded');

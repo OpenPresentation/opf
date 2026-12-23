@@ -1,7 +1,7 @@
 // opf#1865: the playing clips of a web presenter. The renderer draws a clip as its static form (the preview picture, or the media
 // placeholder) and marks it with `data-opf-video`; engines never play a file. A presenter calls `mountLiveClips` after it draws a slide:
-// a <video> goes over the static form of each clip, which stays visible until the first frame is ready, and stays for good when the
-// file does not load. Trim, speed, loop and sound follow the document; a clip that waits for the viewer shows a play button.
+// a <video> goes over the static form of each clip, which stays visible until the first frame is ready, and stays for good, with a note,
+// when the file does not load. Trim, speed, loop and sound follow the document; a clip that waits for the viewer shows a play button.
 
 /** The clips an SVG slide draws: `{ path, clip, area }`, `clip` the authored values with defaults, `area` the element whose box is the frame. */
 export function clipsOf(svg) {
@@ -101,7 +101,14 @@ export function mountLiveClips({ host, svg, baseUrl, resolve = (source) => playa
     entry.pause = () => { entry.wanted = false; video.pause(); paint(); };
     const fail = () => {
       if (entry.failed || destroyed) return;
-      entry.failed = true; entry.wanted = false; box.remove(); onstate?.(entry); onerror?.(entry, `The clip ${clip.src.slice(0, 120)} could not be played; its preview is shown instead.`);
+      entry.failed = true; entry.wanted = false;
+      // Say so on the slide: a viewer that blocks video would otherwise look like a deck with a still picture.
+      const note = doc.createElement("div");
+      note.setAttribute("role", "note"); note.setAttribute("data-opf-clip-failed", "");
+      note.textContent = "This video can’t play here";
+      note.style.cssText = "position:absolute;inset-inline-start:12px;top:12px;max-width:calc(100% - 24px);padding:6px 12px;border-radius:16px;background:rgb(0 0 0 / .7);color:#fff;font:14px/20px system-ui";
+      box.style.pointerEvents = "none";
+      box.replaceChildren(note); onstate?.(entry); onerror?.(entry, `The clip ${clip.src.slice(0, 120)} could not be played; its preview is shown instead.`);
     };
     // The trim's end: checked on every frame the browser draws, since `timeupdate` runs only about four times a second.
     const watch = () => {
