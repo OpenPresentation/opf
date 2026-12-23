@@ -1,7 +1,7 @@
 import { blockSurfaceLayers, chartItemBackdrop, chartTextColor, slideChartBackdrop, colorTransform, readableSchemeColor, CHART_SERIES_MIN_LIGHTNESS_STEP, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, type EmphasisSurface, emphasisSurface, normalizeHexColor, resolveChartColors, resolveColorRoles, tableHeaderColor, CHART_HIGHLIGHT_MUTED_MIN_CONTRAST, chartColorsAsWritten, type ChartBackdrop, chartHighlightAuthored, chartHighlightColors } from './color.js';
 import { chartTextSize } from './chart-axis.js';
 import { chartLabelsAtFoot, chartOptionTarget, dataLabelsForm } from './chart-options.js';
-import { type ComposedOverlayShape, type LayoutBox, textInkBox } from './composition.js';
+import { type ComposedItem, type ComposedOverlayShape, type ComposedShape, type LayoutBox, textInkBox } from './composition.js';
 import { metricValueColor } from './metric-trend.js';
 import type { ResolvedDesign } from './rule-design.js';
 import { readingRows, visualReadingOrder } from './reading-order.js';
@@ -120,7 +120,7 @@ function colorAlpha(reference: unknown, design: ResolvedDesign): number {
  * DD-26: the colors a back-layer shape paints, each as [color, opacity]: a solid fill's color, a gradient's stops, a pattern's two colors.
  * `undefined` when the fill cannot be read (a picture, an unresolvable color): the backdrop is then unknown. `[]` for no fill.
  */
-function shapePaint(entry: ComposedOverlayShape, design: ResolvedDesign): [string, number][] | undefined {
+function shapePaint(entry: { shape: ComposedShape }, design: ResolvedDesign): [string, number][] | undefined {
 	const fill = entry.shape.fill, opacity = (fill as { opacity?: number }).opacity ?? 1;
 	const paint = (reference: unknown): [string, number] | undefined => {
 		const color = resolveTextColor(reference, design, '');
@@ -244,6 +244,26 @@ function chartTextSamples(context: RuleSlide, item: NonNullable<RuleSlide['compo
 	return samples;
 }
 
+/**
+ * #1595: the runs of a shape's text that name their own color, judged on the shape's fill as the engines choose the color of the rest
+ * (core `textBackdrop`: a gradient's middle stop, a pattern's background). The rest needs no sample: core picks its color for the fill. A
+ * fill that lets through what is behind it is read over `beneath`; without that (an overlay may lie on anything), the text is not judged.
+ */
+function shapeTextSamples(context: RuleSlide, item: ComposedOverlayShape | (ComposedItem & { shape: ComposedShape }), text: unknown, textPath: string, scale: number, beneath?: BackdropSample): TextSample[] {
+	if (!Array.isArray(text) || item.shape.hidden) return [];
+	const { design } = context, painted = shapePaint(item, design);
+	if (!painted) return [];
+	const on = resolveTextColor(item.shape.textBackdrop, design, '');
+	const colors = painted.length && painted.every(([, alpha]) => alpha >= 1) && on ? [on]
+		: beneath && !beneath.unknown ? (painted.length ? painted.flatMap(([color, alpha]) => beneath.colors.map((under) => blend(color, under, alpha))) : beneath.colors) : [];
+	if (!colors.length) return [];
+	const size = (item.text?.fontSize ?? 25 * scale) / scale;
+	return runsOf({ path: textPath, value: text, role: 'body', payload: context.path, field: 'text' }).flatMap((run) => {
+		const color = run.text.trim() && run.style.color ? resolveTextColor(run.style.color, design, '') : '';
+		return color ? [{ path: `${run.path}/color`, color, sizePx: typeof run.style.fontSize === 'number' ? run.style.fontSize / PX_TO_PT : size, bold: Boolean(run.style.bold) || item.shape.textBold, backdrop: { colors, unknown: false }, source: 'override' as const, colorPath: `${run.path}/color`, label: 'Colored text' }] : [];
+	});
+}
+
 function collectSamples(context: RuleSlide): TextSample[] {
 	const measurement = context.measurement;
 	const { design, composition } = context;
@@ -269,6 +289,7 @@ function collectSamples(context: RuleSlide): TextSample[] {
 	});
 	const scale = Math.min(design.dimensions.width, design.dimensions.height) / 720;
 	const panels = backLayerSource(context, (box) => slideBackdrop(context, box));
+	const slideTexts = composition.items.some((item) => item.shape) ? textValues(context.slide, context.path) : [];
 	for (const item of composition.items) {
 		// LH-06: an item on the emphasis surface is drawn in the surface's roles on its fill.
 		const onSurface = item.blockSurface !== undefined ? blockSurfaces[item.blockSurface] : undefined;
@@ -292,8 +313,13 @@ function collectSamples(context: RuleSlide): TextSample[] {
 		// surface's own frame, not a card).
 		const sources: BackdropSource[] = onSurface ? [() => onSurface.backdrop, panels] : [() => (item.emphasis ? emphasisBackdrop : undefined), () => (item.frameBox ? surface : undefined), panels];
 		const backdrop = resolveBackdrop(sources, textInkBox(item, measurement));
-		if (!backdrop) continue;
 		const itemPath = pointerOfDotted(item.path);
+		if (item.shape) {
+			const textPath = itemPath.replace(/\/shape$/, '/text');
+			samples.push(...shapeTextSamples(context, item as ComposedItem & { shape: ComposedShape }, slideTexts.find((entry) => entry.path === textPath)?.value, textPath, scale, backdrop));
+			continue;
+		}
+		if (!backdrop) continue;
 		const heading = item.field === 'title' || item.field === 'subtitle' || item.field === 'tag';
 		const baseSize = (item.text?.fontSize ?? 25 * scale) / scale;
 		const bold = item.field === 'title';
@@ -341,15 +367,14 @@ function collectSamples(context: RuleSlide): TextSample[] {
 				});
 			}
 		else parts.push({ path: itemPath, sizePx: baseSize, color: itemDesign.colors.text, label: heading || item.field === 'text' ? label : item.field === 'items' || item.field === 'bullets' ? 'List text' : label });
-		for (const part of parts) samples.push({ path: part.path, color: part.color, sizePx: part.sizePx, bold, backdrop, source: 'default', label: part.label });
 		// Explicit run colors in rich text, list entries and similar.
-		const owners = textValues({ [item.field]: item.value }, '');
+		const owners = textValues({ [item.field]: item.value }, '').map((owner) => ({ ...owner, path: pointer(...splitPointer(itemPath), ...splitPointer(owner.path).slice(1)) }));
+		// #1595: a text whose every run names its own color draws nothing in the theme's color, so only those runs are judged.
+		const recolored = new Set(owners.filter((owner) => typeof owner.value !== 'string' && runsOf(owner).every((run) => !run.text.trim() || !!run.style.color && !!resolveTextColor(run.style.color, itemDesign, ''))).map((owner) => owner.path));
+		for (const part of parts) if (!recolored.has(part.path)) samples.push({ path: part.path, color: part.color, sizePx: part.sizePx, bold, backdrop, source: 'default', label: part.label });
 		for (const owner of owners) {
 			if (typeof owner.value === 'string') continue;
-			// Re-root: owners are paths inside a synthetic slide; rebuild against the item's pointer.
-			const relative = splitPointer(owner.path).slice(1);
-			const base = pointer(...splitPointer(itemPath), ...relative);
-			for (const run of runsOf({ ...owner, path: base })) {
+			for (const run of runsOf(owner)) {
 				if (run.style.color == null || run.style.color === '') continue;
 				const color = resolveTextColor(run.style.color, itemDesign, itemDesign.colors.text);
 				if (!color) continue;
@@ -358,6 +383,8 @@ function collectSamples(context: RuleSlide): TextSample[] {
 			}
 		}
 	}
+	for (const entry of composition.overlayShapes ?? [])
+		if (entry.kind === 'shape') samples.push(...shapeTextSamples(context, entry, rec((context.slide.shapes as unknown[] | undefined)?.[entry.index]).text, `${context.path}/shapes/${entry.index}/text`, scale));
 	// DD-26: the numeral of a step badge is drawn in the color readable on the primary, on a circle in the primary (renderSteps). A badge
 	// with a check mark has no numeral; a ruled row's numeral (`numeral`) is text on the slide in the tag color, and is not a circle.
 	const numeralColor = readableSchemeColor(design.colors.primary, { neutrals: design.neutrals, text: design.colors.text, background: design.colors.background }).hex;
