@@ -4802,13 +4802,23 @@ function richTextLayouter(input: readonly (string | RichTextRun)[], box: LayoutB
     }
     if(hangFrom>=0)hung.set(ranges.length,hangFrom);
     ranges.push({start:lineStart,end:lineEnd});
+    // #1590: a paragraph's pitch follows its largest run (a superscript counts at its full size), not the size of its role: smaller authored
+    // text is not spread out, and every line of the paragraph keeps one pitch. An empty paragraph keeps the role's size.
+    const paragraphSizes:number[]=[];
+    for(let first=0;first<ranges.length;){
+      let last=first;
+      while(last+1<ranges.length&&!/[\r\n]/.test(whole[ranges[last+1]!.start-1]??''))last++;
+      const start=ranges[first]!.start,end=ranges[last]!.end,sizes=source.flatMap(entry=>Math.min(end,entry.end)>Math.max(start,entry.start)?[entry.run.fontSize!==undefined?paint(entry.run.fontSize*4/3*ratio):fontSize]:[]);
+      const size=sizes.length?Math.max(...sizes):fontSize;
+      for(;first<=last;first++)paragraphSizes.push(size);
+    }
     let y=0;
     const richLines=ranges.map((range,rangeIndex)=>{
       // LH-189: a display line's leading below the baseline is DISPLAY_LINE_PITCH less one em; a body line's BODY_LINE_PITCH less one em.
       // FR-13: an authored line spacing's less one em.
       const lead=spacing!==undefined?spacing-1:tight?DISPLAY_LINE_PITCH-1:.22;
       if(paragraphGap&&rangeIndex>0&&/[\r\n]/.test(whole[range.start-1]??''))y+=paragraphGap;
-      const parts=fragments(range.start,range.end),shown=hung.get(rangeIndex)??range.end,ascent=Math.max(fontSize,...parts.map(part=>part.fontSize-part.baselineShift)),descent=Math.max(fontSize*lead,...parts.map(part=>part.fontSize*lead+part.baselineShift));
+      const parts=fragments(range.start,range.end),shown=hung.get(rangeIndex)??range.end,base=paragraphSizes[rangeIndex]!,ascent=Math.max(base,...parts.map(part=>part.fontSize-part.baselineShift)),descent=Math.max(base*lead,...parts.map(part=>part.fontSize*lead+part.baselineShift));
       // The whitespace that ends a soft-wrapped line hangs at the wrap, fit or not: drawing aligns the line by its glyphs (TextLineSource.hang).
       const advance=parts.reduce((sum,p)=>sum+p.width,0),soft=rangeIndex<ranges.length-1&&!/[\r\n]/.test(whole[range.end]??'\n');
       const hang=soft?hangingAdvance(parts,(kept,index)=>textWidthMeasurer(parts[index]!.style,options.textMeasurement)(kept,parts[index]!.fontSize)):0;
