@@ -78,7 +78,6 @@ packages/mcp/app-dist
 /packages/javascript/test/fixtures/sh21-venn-native-geometry.json
 /packages/javascript/test/fixtures/sh26-readable-continuations.json
 /packages/photos/photos/*.jpg
-/packages/pptx/test/fixtures/chartex-fallback-main.json
 /packages/pptx/test/fixtures/fr-07d-band-label-decks.json
 /packages/pptx/test/fixtures/header-footer-dialog/apply-all-bare.pptx
 /packages/pptx/test/fixtures/header-footer-dialog/apply-all.pptx
@@ -192,3 +191,4 @@ packages/mcp/app-dist
 /scripts/native-acceptance/test-fixtures/seven-chart/chart-mode-all-seven-auto.pptx
 /scripts/native-acceptance/test-fixtures/seven-chart/chart-mode-all-seven-fallback.pptx
 /scripts/native-acceptance/test-fixtures/seven-chart/chart-mode-all-seven-native.pptx
+/scripts/published-matrix/fixtures/gallery-snippets-de1ddff.json.gz

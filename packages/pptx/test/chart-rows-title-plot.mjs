@@ -1,6 +1,6 @@
 // opf#1437 with opf#1415: a horizontal bar chart below a heading, beside a table of the same keys (LH-115, the plot on the table's rows),
 // with a value-axis title and with a category-axis title as well. Its plot area is the inner box chart-layer.js writes for the rows (with
-// the rotated category title's band, opf#1437); the preview-plot pass of index.js (lowLabelPlot, whole) leaves a plot that already has its
+// the rotated category title's band, opf#1437); the preview-plot pass of index.js (previewPlot) leaves a plot that already has its
 // own target alone. Pins that box against the preview's SVG on all four sides, so neither change can move it away from the preview.
 import assert from 'node:assert/strict';
 import {unzipSync} from 'fflate';
