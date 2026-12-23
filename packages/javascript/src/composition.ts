@@ -11145,7 +11145,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // LH-102: promoted regions that each run the body's full height (`start`, `center+end`), holding paragraphs and lists that fill too
     // little of it (LH-48's growBody composes them with CENTER), set their blocks as one band in the middle of the body, each at the height
     // the tallest of them needs, instead of each at the top of its column over an empty foot.
-    const proseColumns = hasRegions && nodes.every(node => node.region?.[0].length === rows.length && proseLeaf(node));
+    const proseColumns = hasRegions && columnsOnly && nodes.every(node => proseLeaf(node));
     const regionBand = (options as Record<symbol, unknown>)[CENTER] === true && proseColumns && !pullItem && area === contentBox
       ? Math.max(...nodes.map(node => naturalHeight(node, regionBox(node.region!, area, actualGap, regionTracks).width, hasCards && !insideTier, undefined, settings) + 2 * rasterPadding + scale)) : undefined;
     const spans: (readonly [number, number])[] = [];

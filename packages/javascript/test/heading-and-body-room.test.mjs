@@ -17,3 +17,14 @@ test('opf#1660: a heading beside a side picture is not smaller than the list und
   const longList = { region: 'center+end', items: Array.from({ length: 8 }, (_, index) => `Check that every deck on boat ${index + 1} is swept before the first crossing`) };
   assert.ok(item({ title: 'Crews keep the harbor moving safely', blocks: [blocks[0], longList] }, 'title').text.fontSize < 54, 'a title larger than its body still steps down to one line');
 });
+
+test('opf#1661: texts under a banner share one top', () => {
+  const slide = (banner) => composeSlide({ title: 'Spring', blocks: [
+    ...(banner ? [{ image: picture, region: 'top', placement: { edge: 'top', size: 0.34 } }] : []),
+    { region: 'middle+bottom:start', items: list },
+    { region: 'middle+bottom:center+end', text: 'Agreed by the board in March.' }] }, canvas);
+  for (const banner of [true, false]) {
+    const [items, text] = ['items', 'text'].map((field) => slide(banner).items.find((entry) => entry.field === field));
+    assert.ok(Math.abs(items.box.y - text.box.y) <= 0.51, `banner ${banner}: ${items.box.y} and ${text.box.y}`);
+  }
+});
