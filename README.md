@@ -163,7 +163,7 @@ MIT for personal and commercial use: every package and every feature, with no ac
 
 Open Presentation is pre-1.0: expect breaking changes between minor versions until 1.0. See [schema versioning](docs/schema-versioning.md).
 
-Stewarded by Data Advantage. Sponsored by pptx.dev. The engine and every package here run without either.
+Stewarded by Data Advantage. Sponsored by [storyd.ai](https://www.storyd.ai), [openpresentation.com](https://openpresentation.com) and [pptx.dev](https://www.pptx.dev). The engine and every package here run without any of them.
 
 ## For agents
 
