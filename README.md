@@ -79,7 +79,13 @@ One slide from each of six example decks. Click one to open the whole deck.
 grok plugin install OpenPresentation/opf#plugins/opf --trust
 ```
 
-`--trust` is Grok Build's confirmation. The plugin adds OPF's skills and its hosted MCP server; it has no hooks or scripts.
+**Google Antigravity:** install it with Antigravity's command-line tool.
+
+```sh
+agy plugin install https://github.com/OpenPresentation/opf-plugin
+```
+
+The plugin adds OPF's skills and its hosted MCP server. It has no hooks or scripts; `--trust` is how Grok Build asks you to confirm.
 
 To save the PowerPoint file from a terminal, also install the [command-line tool](#make-a-deck-three-ways).
 
