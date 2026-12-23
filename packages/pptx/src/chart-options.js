@@ -9,7 +9,7 @@
 //
 // A chart that carries none of the three fields resolves to `active: false`; nothing below runs and its parts are unchanged.
 import {stripNumeralShape} from './numeral-shapes.js';
-import {CHART_HEADER_MAX_LEGEND, chartOptionSupport, chartOptionTarget, resolveChartOptions, textColorForFill} from '@openpresentation/opf/composition';
+import {CHART_HEADER_MAX_LEGEND, chartLabelsAtFoot, chartOptionSupport, chartOptionTarget, resolveChartOptions, textColorForFill} from '@openpresentation/opf/composition';
 
 const INACTIVE = Object.freeze({active: false, axisTitles: {}, diagnostics: []});
 
@@ -246,7 +246,10 @@ function classicDataLabels(chartNode, target, notes, seriesFormats = [], combo) 
     if (['below', 'left', 'right'].includes(linePosition)) position = linePosition;
   }
   const supported = support?.dataLabels.positions ?? [];
-  if (position && position !== support?.dataLabels.defaultPosition) {
+  // Under error bars the labels of a clustered column or bar chart sit at the foot by default (core chartLabelsAtFoot).
+  const errorBars = series.flatMap(entry => asArray(entry?.['c:errBars']));
+  const defaultPosition = chartLabelsAtFoot({errorBars}, target) ? 'inside-base' : support?.dataLabels.defaultPosition;
+  if (position && position !== defaultPosition) {
     if (!support || supported.includes(position)) out.position = position;
     else notes.push({option: 'dataLabels.position', message: `The label position '${position}' is not available on this chart type; it imports as the default.`});
   }

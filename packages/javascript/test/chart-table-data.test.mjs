@@ -55,6 +55,22 @@ describe("number format sections (positive;negative;zero)", () => {
     assert.equal(numberFormatError("+0%;-0%"), undefined);
     assert.equal(numberFormatError("0;(0);0"), undefined);
   });
+  test("a condition, color or locale code is an error; other brackets are text", () => {
+    for (const format of ['[>=1000]$0.0,"T";$0"B"', "[Red]0", "0;[Red]0", "[$-409]0", "[Color12]0", "[=0]0", "0[<0]", "[0", "0 [kg"]) {
+      assert.ok(numberFormatError(format), format);
+      assert.ok(!("text" in formatVariableNumber(1, format)), format);
+    }
+    assert.match(numberFormatError("[>=1000]0"), /'\[>=1000\]'/);
+    assert.equal(numberFormatError('"["0"]"'), undefined);
+    assert.equal(show(12, '"["0"]"'), "[12]");
+    assert.equal(show(12, "\\[0\\]"), "[12]");
+    // Any other closed bracket is text, as before: units and bracketed values keep validating.
+    for (const format of ["0 [kg]", "[0]", "0 [m/s]"]) assert.equal(numberFormatError(format), undefined, format);
+    assert.equal(show(12, "0 [kg]"), "12 [kg]");
+    assert.equal(show(12, "[0]"), "[12]");
+    const found = validate({ slides: [{ title: "Sales", chart: { type: "column", data: { columns: ["Item", { name: "Sales", format: '[>=1000]$0.0,"T";$0"B"' }], rows: [["A", 11200]] } } }] });
+    assert.ok(found.findings.some((entry) => entry.ruleId === "opf/number-format-invalid" && entry.severity === "error"), JSON.stringify(found.findings));
+  });
   test("validate reports the error with a hint that says what is allowed", () => {
     const found = validate({ slides: [{ title: "Growth", chart: { type: "column", data: { columns: ["Month", { name: "Growth", format: "0;0;0;0" }], rows: [["Jan", 0.12]] } } }] });
     const finding = found.findings.find((entry) => entry.ruleId === "opf/number-format-invalid");

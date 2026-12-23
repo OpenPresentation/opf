@@ -239,7 +239,7 @@ export function renderCatalogChart(item, box, bound, options, svg) {
   // as nested rings); the options stay resolved against the authored type, as the validator and the PPTX export resolve them.
   const spec = data?.type && CHART_TYPES[data.type] ? CHART_TYPES[data.type] : authoredSpec;
   const render = spec && RENDERERS[spec.kind];
-  if (!render || !data || !data.rows.length || data.columns.length < (CHARTEX_KINDS.has(spec.kind) ? 1 : 2)) return null;
+  if (!render || !data || !data.rows.length || data.columns.length < (CHARTEX_KINDS.has(spec.kind) || spec.kind === "scatter" ? 1 : 2)) return null;
   // LH-03, LH-81: the chart layer composition decided (core chart-layer.ts): a small chart's labels, axis, panel and emphasis, and the
   // header row. A chart without one draws as before. Core decides it for the construct drawn (a map drawn as columns is a column chart).
   const layer = item.chart?.layer;
@@ -1588,7 +1588,9 @@ function slicePath(c, cx, cy, r, inner, start, end) {
 export function scatterSeries(rows, columns, formats = [], hasX = columns.length > 2) {
   const numericX = hasX;
   const xs = rows.map((row, i) => numericX ? chartNumber(row[1]) : i + 1);
-  const first = numericX ? 2 : 1;
+  // A lone column is Y, with no category column. Keep the authored column
+  // index for labels, trace paths and error bars, as in core's chartNumericAxes.
+  const first = numericX ? 2 : columns.length > 1 ? 1 : 0;
   const series = columns.slice(first).map((name, offset) => ({
     name: name === null || name === undefined ? "" : String(name), column: first + offset, index: offset,
     ...(formats[first + offset] !== undefined ? { format: formats[first + offset] } : {}),
@@ -1604,7 +1606,7 @@ function renderScatterChart(c, spec = {}) {
   const points = series.flatMap((s) => s.points);
   const xs = points.map((p) => p.x), ys = points.map((p) => p.y);
   // 0.38: the scales hold the ends of the error bars, as core's composed axes do.
-  const pointValue = (bar, row) => chartNumber(c.rows[row]?.[(c.hasX ? 2 : 1) + bar.series]);
+  const pointValue = (bar, row) => chartNumber(c.rows[row]?.[series[bar.series]?.column]);
   const xStart = (bar, row) => pointValue(bar, row) === null ? null : (c.hasX ? chartNumber(c.rows[row]?.[1]) : row + 1);
   ys.push(...chartErrorBarExtents(c.errorBars, pointValue, "value"));
   xs.push(...chartErrorBarExtents(c.errorBars, xStart, "x"));
@@ -1687,7 +1689,7 @@ function renderScatterChart(c, spec = {}) {
       if (radii && radii[point.row] === null) continue;
       const highlighted = c.highlight && (c.highlight.series[j] || c.highlight.categories[point.row]);
       if (!labeled(c, j, point.row)) continue;
-      const category = spec.bubble || spec.lines ? c.label(c.rows[point.row]?.[0]) : formatChartValue(point.x, xFormat, c.language);
+      const category = (spec.bubble || spec.lines) && c.columns.length > 1 ? c.label(c.rows[point.row]?.[0]) : formatChartValue(point.x, xFormat, c.language);
       drawPointLabel(c, labelString(c, { category, value: point.y, format: s.format, group: c.group(s.column) }), [xAt(point.x), yAt(point.y)], `${c.path}.data.rows.${point.row}.${s.column}`, undefined, radii ? radii[point.row] : markerRadius, highlighted && (spec.bubble || spec.lines) ? markColor(c, j, point.row) : undefined);
     }
   });

@@ -1,6 +1,16 @@
 import { isTitleRule, mergeTitleRules, type RulePosition } from './title-rule.js';
 import { PRESET_NAMES } from './generated/preset-names.js';
 
+/** Repeated content and its source. Style fields cascade separately. Only a slide or deck supplies zones. */
+export function resolveFurnitureContent(slide: unknown, layout: unknown, deck: unknown, theme: unknown) {
+  const local = slide === 'none' || (slide !== null && typeof slide === 'object' && !Array.isArray(slide) &&
+    ['start', 'center', 'end'].some(zone => (slide as Record<string, unknown>)[zone] !== undefined));
+  if (local) return { source: 'slide' as const, value: slide };
+  if (layout === 'none') return { source: 'layout' as const, value: 'none' };
+  if (deck !== undefined) return { source: 'deck' as const, value: deck };
+  return { source: 'theme' as const, value: theme === 'none' ? 'none' : undefined };
+}
+
 /** The `design` keys that a layout record, the deck and a slide all share and that composition resolves per key. */
 export const DESIGN_HINT_KEYS = ['align', 'surface', 'imageFit', 'listBullet', 'listStyle', 'mirror'] as const;
 export type DesignHintKey = typeof DESIGN_HINT_KEYS[number];
@@ -529,7 +539,7 @@ export function resolveDesignHints(options: ResolveDesignHintsOptions = {}): Res
   });
   if (card) result.card = card;
   // FR-18: design.header and design.footer hold zones and text fields side by side; only the text fields resolve here (a "none" header or
-  // footer is no object and sets none). Which zones draw is layoutFurniture's: the slide's header or footer, else the deck's.
+  // footer is no object and sets none). resolveFurnitureContent handles visibility and zones.
   resolveStyle('header', HEADER_FOOTER_STYLE_KEYS, ['header']);
   resolveStyle('footer', HEADER_FOOTER_STYLE_KEYS, ['footer']);
   return result;

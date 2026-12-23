@@ -1,3 +1,4 @@
+import { resolveReference } from "./catalog-refs.js";
 import { isRecord, pathFor } from "./content-walk.js";
 import { connectorEndId } from "./connector-end.js";
 import { formatFurnitureDate, parseIsoDate } from "./furniture-fields.js";
@@ -521,9 +522,26 @@ export function numberFormatSectionFor(pattern: string, value: number): string {
   return sections[0] ?? pattern;
 }
 
+/** The inside of an Excel bracket code: a condition, one of the eight color names or ColorN, or a locale/currency tag. */
+const EXCEL_BRACKET_CODE = /^(?:[<>=]|\$|(?:black|blue|cyan|green|magenta|red|white|yellow|color\d+)$)/iu;
+
 /** One section of a pattern: the sign, literal prefix, numeric body (ASCII digits, `.` and `,`) and literal suffix a display pattern prints a number as. */
 function sectionNumberParts(value: number, pattern: string, whole: string): { negative: boolean; prefix: string; body: string; suffix: string } | { error: string } {
-  if (!numberPatternChars(pattern)) return { error: numberPatternQuoteError(whole) };
+  const chars = numberPatternChars(pattern);
+  if (!chars) return { error: numberPatternQuoteError(whole) };
+  // A bracketed Excel code (a condition [>=1000], a color [Red] or [Color12], a locale or currency [$-409]) has no meaning in NumberFormat, and read
+  // as text it printed the brackets around the value ('[>=11200]$0.0'). Any other closed bracket ('0 [kg]', '[0]') stays text, as before;
+  // quoted or escaped, '[' is text like any other character.
+  for (let index = 0; index < chars.length; index++) {
+    const cell = chars[index];
+    if (!cell || cell.char !== "[" || cell.quoted) continue;
+    const close = chars.findIndex((entry, at) => at > index && entry.char === "]" && !entry.quoted);
+    const code = chars.slice(index, close < 0 ? undefined : close + 1).map((entry) => entry.char).join("");
+    if (close < 0 || EXCEL_BRACKET_CODE.test(code.slice(1, -1))) {
+      return { error: `Number format '${whole}' has the bracketed code '${code}'; a number format has no condition, color or locale code. Scale the values and use one pattern, or quote the text ("[") to print a bracket.` };
+    }
+    index = close;
+  }
   const section = numberPatternSection(pattern);
   if (!section) return { error: `Number format '${whole}' needs a numeric part of '#' and '0' characters.` };
   const { numeric } = section;
@@ -1206,7 +1224,7 @@ function slideSectionDiagnostics(presentation: Record<string, unknown>, uses: Va
     if (!isRecord(slide) || (typeof slide.section === "string" && slide.section !== "")) return;
     const own = `/slides/${index}/`;
     const design = isRecord(slide.design) ? slide.design : {};
-    const inherited = (["header", "footer"] as const).filter((kind) => design[kind] === undefined).map((kind) => `/design/${kind}/`);
+    const inherited = (["header", "footer"] as const).filter((kind) => design[kind] === undefined && !layoutHides(presentation, slide, kind)).map((kind) => `/design/${kind}/`);
     const where = paths.find((path) => path.startsWith(own) || inherited.some((prefix) => path.startsWith(prefix)));
     if (where === undefined) return;
     out.push({ code: "variable-builtin-missing", severity: "warning", path: `/slides/${index}`, id: "slide.section", message: `Slide ${index + 1} has no section, so '{{slide.section}}' (used at ${where}) resolves to nothing on it; give the slide a section or remove the token.` });
@@ -1214,11 +1232,19 @@ function slideSectionDiagnostics(presentation: Record<string, unknown>, uses: Va
   return out;
 }
 
+/** True when the slide's layout record, embedded in the document, hides the deck's header or footer (`design.footer: "none"`). */
+function layoutHides(presentation: Record<string, unknown>, slide: Record<string, unknown>, kind: "header" | "footer"): boolean {
+  if (typeof slide.layout !== "string") return false;
+  const record = resolveReference(presentation, "layouts", slide.layout)?.record;
+  return isRecord(record) && isRecord(record.design) && record.design[kind] === "none";
+}
+
 /**
  * FR-10: the deck's header and footer are drawn on every slide, so a variable in them takes the language of the slide it is drawn on, not
  * only the deck's. The deck-level furniture is resolved once, in the deck's language; a slide that declares another language, whose design
  * does not set that header or footer itself, gets a resolved copy of it (the same furniture, in that slide's language). Only furniture that
- * uses a variable with translations or a date, on a deck where a slide's language differs from the deck's, is copied. Undefined when no
+ * uses a variable with translations or a date, on a deck where a slide's language differs from the deck's, is copied, and never onto a slide
+ * whose layout record hides it (the slide's own zones would bring it back). Undefined when no
  * slide changes.
  */
 function slideFurniture(presentation: Record<string, unknown>, walked: Record<string, unknown>, context: Context): unknown[] | undefined {
@@ -1242,7 +1268,7 @@ function slideFurniture(presentation: Record<string, unknown>, walked: Record<st
     if (!dependent) continue;
     for (const index of differing) {
       const slide = (slides ?? walked.slides)[index];
-      if (!isRecord(slide) || (isRecord(slide.design) && slide.design[kind] !== undefined)) continue;
+      if (!isRecord(slide) || (isRecord(slide.design) && slide.design[kind] !== undefined) || layoutHides(presentation, slide, kind)) continue;
       slides ??= [...walked.slides];
       slides[index] = { ...slide, design: { ...(isRecord(slide.design) ? slide.design : {}), [kind]: walk(clone(raw), `/slides/${index}/design/${kind}`, false, context) } };
     }

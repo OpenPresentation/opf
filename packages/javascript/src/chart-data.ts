@@ -78,6 +78,7 @@ export type DataDiagnosticCode =
   | 'metric-data-empty'
   | 'metric-data-delta'
   | 'metric-unit-repeated'
+  | 'metric-format-unscaled'
   | 'metric-gauge-range'
   | 'metric-gauge-value';
 

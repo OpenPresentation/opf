@@ -67,8 +67,9 @@ import {nameLayouts} from './layout-names.js';
 import {gallery} from '@openpresentation/gallery';
 import {applyTemplateLayouts, deckTemplates, foreignLayoutReference, layoutHasSubtitle, placeholderRegion, readLayoutTag, regularRunsStateWeight, slideTemplate, writeTemplateLayouts} from './template-layouts.js';
 import {importImageOrientation, pictureSource} from './image-import.js';
-import {extractSignals, normalizeSignalOptions, themeFactsFor, slideShapeBoxes} from './import-signals.js';
+import {extractSignals, inheritedTextFormatting, normalizeSignalOptions, themeFactsFor, slideShapeBoxes} from './import-signals.js';
 import {arrangeSlide} from './source-arrangement.js';
+import {applyInherited, takeInherited, withoutInherited} from './source-formatting.js';
 import {currentTags} from './legacy-tags.js';
 import {recordableImageSource, placeImages, pictureFrame, importImages, importImagePlaceholders, isImagePlaceholderGroup, samePictureAspect, imageName, imageOverlayName, imagePlaceholderGroupName, backgroundImageName, backgroundOverlayName, IMAGE_TREATMENT_KEYS, BACKGROUND_IMAGE_KEYS, IMAGE_PLACEHOLDER_TAG} from './image-provenance.js';
 import {dedupeMedia, mediaKey} from './media-dedupe.js';
@@ -93,7 +94,7 @@ import { DIAGRAM_BASELINE_SHARE, DIAGRAM_MIN_PITCH, diagramShapes, writeDiagramG
 import { chartPaletteSchemes, applyChartSchemeColors, chartPaletteAlphas, applyChartSeriesAlpha } from './chart-scheme-colors.js';
 import { rasterMetadata, pictureTransform, normalizeImageOrientation } from './image-geometry.js';
 import {
-  CHART_BAR_GAP_WIDTH, catalogRecords, clrMapAttributes, DIAGRAM_SHAPE_FAMILIES, diagramPalette, ensureDiagrams, ensureIcons, ensureShapes, groupsAxisTicks, groupsDataRange, GROUPED_LABEL_CODE, paintDiagram, ENGINE_DEFAULT_COLOR_SCHEME, normalizeColorVariant, chartSchemeSeries, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, chartPaletteForFill, chartColorsAsWritten, funnelPointColorCount, funnelLabelContrastDiagnostic, funnelStepColors, chartHighlightAuthored, chartHighlightScheme, chartLabelMarks, chartSeriesLabelColor, chartSoftColors, chartSeriesPalette, chartLayerDataLabels, chartTextSize as coreChartTextSize, codeHighlightBands, codeHighlightColors, codeHighlightLines, codeSyntaxPaletteForRoles, readableSchemeColor, codeLineNumbers, codeLineRuns, codeSyntaxPaletteForScheme, composeSlide, emphasisSurface, blockSurfaceLayers,
+  CHART_BAR_GAP_WIDTH, catalogRecords, clrMapAttributes, DIAGRAM_SHAPE_FAMILIES, diagramPalette, ensureDiagrams, ensureIcons, ensureShapes, groupsAxisTicks, groupsDataRange, GROUPED_LABEL_CODE, paintDiagram, ENGINE_DEFAULT_COLOR_SCHEME, normalizeColorVariant, chartSchemeSeries, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, chartPaletteForFill, chartColorsAsWritten, funnelPointColorCount, funnelLabelContrastDiagnostic, funnelStepColors, chartHighlightAuthored, chartHighlightScheme, chartLabelMarks, chartSeriesLabelColor, chartSoftColors, chartSeriesPalette, chartLayerDataLabels, chartTextSize as coreChartTextSize, codeHighlightBands, codeHighlightColors, codeHighlightLines, codeSyntaxPaletteForRoles, readableSchemeColor, codeLineNumbers, codeLineRuns, codeSyntaxPaletteForScheme, composeSlide, resolveFurnitureContent, emphasisSurface, blockSurfaceLayers,
   ENGINE_DEFAULT_FONT_SCHEME, bindNoBreak, unbindNoBreak, defaultSlideBackground, fitImage, fitText, intrinsicImageAspect, itemAlignment, pictureOverlay, layoutTable, layoutWatermark, metricPillFill, metricSentimentColors, metricTrendMark, metricValueColor, metricGaugeDrawing, resolveCanvasDimensions, resolveColorRoles, resolveFontFamilies,
   chartCircleSquare, chartNumberLanguage, chartPlotInset, horizontalBarPlot, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, languageInEffect, quoteLanguage, resolveChartColors, resolveReference, resolveScriptFonts, resolveTextStyle, shapeTextColor, textColorForFill, textWidthMeasurer, timelineMarkerShapes, timelineTextColor, tokenizeCode, tableHighlightColor, tableHeaderColor, TABLE_CELL_PADDING, chartWaterfallColors, hairlineColor, chartTextColor, chartItemBackdrop, slideChartBackdrop,
 } from "@openpresentation/opf/composition";
@@ -666,7 +667,9 @@ async function readDeck(input, options) {
     if (!root) throw new OPFPptxError('invalid-pptx', `PPTX slide is not a PresentationML slide: ${slidePath}.`, {path: slidePath});
     const tree = root['p:cSld']?.['p:spTree'], relationships = slideLinks.attach(parseRelationships(entries, slidePath));
     const layoutPath = relatedPath(slidePath, 'slideLayout'), layoutTag = layoutTagOf(layoutPath, index);
-    return {root, relationships, shapes: nativeTextShapes(tree), pictures: nativePictures(tree), layoutTag, nativeLayoutType: cachedPart(layoutPath)?.['p:sldLayout']?.type, foreignLayout: layoutTag ? undefined : foreignLayoutReference(cachedPart(layoutPath)?.['p:sldLayout'], options.catalogs),
+    return {root, relationships, shapes: nativeTextShapes(tree), pictures: nativePictures(tree), layoutTag, nativeLayoutType: cachedPart(layoutPath)?.['p:sldLayout']?.type,
+      // opf#1828: a slide PowerPoint made. A slide OPF exported whose tags no longer read is still OPF's own.
+      foreignSlide: !layoutTag && ![...relationships.values()].some(({path}) => /^ppt\/tags\/opf/i.test(path ?? '')), foreignLayout: layoutTag ? undefined : foreignLayoutReference(cachedPart(layoutPath)?.['p:sldLayout'], options.catalogs),
       // RR-81: a region placeholder typed into in PowerPoint has no xfrm of its own; it sits where the template layout puts it.
       layoutBounds: layoutTag ? shape => {
         const ph = shape?.['p:nvSpPr']?.['p:nvPr']?.['p:ph'];
@@ -714,6 +717,7 @@ async function readDeck(input, options) {
   for (let index = 0; index < slidePaths.length; index += 1) {
     furnitureContexts[index].mediaRegistry = mediaRegistry;
     const slideLanguage = observedLanguage.slides?.[index] ?? observedLanguage;
+    furnitureContexts[index].keepFormatting = arrangement === 'keep' && furnitureContexts[index].foreignSlide;
     furnitureContexts[index].rtlSlide = observedRtl(slideLanguage) === true;
     imported.slides.push(importSlide(entries, slidePaths[index], index, dimensions, {...options, hasOpfTags, nativeScalars,nativeLanguages, rtlDeck: observedRtl(slideLanguage), deckLang: slideLanguage.lang, codeFamily: hasOpfTags ? importedCodeFamily(imported, options.catalogs) : undefined, dataProvenance: {datasets, datasources}}, furniture.slides[index], furnitureContexts[index]));
     if (slideLanguage.language !== undefined && slideLanguage.language !== observedLanguage.language) imported.slides[index].language = slideLanguage.language;
@@ -835,45 +839,127 @@ async function readDeck(input, options) {
 
 // opf#1828: 'keep' (the default) draws a slide PowerPoint made where its objects were; 'restyle' puts its content on a standard layout.
 const ARRANGEMENT_MODES = ['keep', 'restyle'];
+const FILLS_ITS_BOX = /^(?:rect|ellipse|round\w*Rect|snip\w*Rect|flowChartProcess)$/;
 const LIST_ONE_COLUMN = 6; // the engine keeps a list of this many entries or fewer in one column
+
+// Whether a heading with a size of its own could be taller than its frame, by a generous estimate, so that only such a slide is composed to know.
+function mayOverflow(slide, field, box, scale) {
+  const runs = asArray(slide[field]), size = Math.max((slide.design?.[field]?.fontSize ?? 0) * scale, ...runs.map(run => run?.fontSize ?? 0)) * 4 / 3;
+  if (!size || !box) return false;
+  const text = runs.map(run => run?.text ?? run).join('');
+  const lines = text.split('\n').reduce((sum, line) => sum + Math.max(1, Math.ceil([...line].reduce((width, char) => width + (char.codePointAt(0) >= 0x2e80 ? 1 : 0.65), 0) * size / Math.max(1, box.w - 19))), 0);
+  return lines * size * 1.25 > box.h - 9;
+}
+
+function withoutTrailingLines(heading) {
+  if (!Array.isArray(heading)) return heading.trimEnd();
+  const runs = [...heading], text = run => run?.text ?? run;
+  while (runs.length > 1 && !text(runs.at(-1)).trim()) runs.pop();
+  const last = runs.at(-1);
+  return [...runs.slice(0, -1), typeof last === 'string' ? last.trimEnd() : {...last, text: last.text.trimEnd()}];
+}
 
 function keepArrangements(imported, {contexts, slideProvenance, entries, slidePaths, dimensions, options, report}) {
   const taken = new Set(Object.keys(imported.catalogs?.custom?.layouts ?? {})), layouts = {}, idOf = new Map();
   if (imported.catalogs?.custom === false || imported.catalogs?.custom?.source !== undefined) return;
   const archive = {part: (path, parser) => parseRequiredXml(entries, path, parser), relationships: path => parseRelationships(entries, path), bytes: path => entries[path]};
-  const size = {width: dimensions.widthInches * 96, height: dimensions.heightInches * 96};
+  const size = {width: dimensions.widthInches * 96, height: dimensions.heightInches * 96}, scale = Math.min(size.width, size.height) / 720, kept = [];
+  const contextOf = (index, deck = imported) => resolveCoreSlideContext(deck, index, options.catalogs !== undefined ? {catalogs: options.catalogs} : {});
+  const boxesOf = index => (contexts[index].nativeBoxes ??= slideShapeBoxes(slidePaths[index], archive));
+  const arrange = (index, core, heights) => arrangeSlide(imported.slides[index], {sources: contexts[index].signalSources, boxes: boxesOf(index), size, core,
+    type: {title: 'title', secHead: 'section'}[contexts[index].nativeLayoutType], rtl: contexts[index].rtlSlide, heights});
+  // Slides with the same arrangement share one embedded record.
+  const use = (slide, record) => {
+    const key = JSON.stringify(record);
+    if (!idOf.has(key)) {
+      let number = idOf.size + 1;
+      while (taken.has(`arrangement-${number}`)) number += 1;
+      taken.add(`arrangement-${number}`);
+      idOf.set(key, `arrangement-${number}`);
+      layouts[`arrangement-${number}`] = {name: `Arrangement ${number}`, ...record};
+      imported.catalogs = {...imported.catalogs, custom: {...imported.catalogs?.custom, layouts: {...imported.catalogs?.custom?.layouts, ...layouts}}};
+    }
+    slide.layout = `custom:${idOf.get(key)}`;
+  };
   for (const [index, context] of contexts.entries()) {
     const slide = imported.slides[index];
     // A slide with OPF's own tags, or on OPF's own PowerPoint layout, is read by them; a SmartArt that is a layout of its own keeps that layout.
-    if (context.layoutTag || context.smartArtLayout !== undefined || slideProvenance[index]?.structure !== 'untagged' || slide.layout !== undefined) continue;
-    // A slide OPF exported whose tags no longer read is still OPF's own, not one PowerPoint arranged.
-    if ([...archive.relationships(slidePaths[index]).values()].some(({path}) => /^ppt\/tags\/opf/i.test(path ?? ''))) continue;
+    if (!context.foreignSlide || context.smartArtLayout !== undefined || slideProvenance[index]?.structure !== 'untagged' || slide.layout !== undefined) continue;
     if (slide.title === undefined && slide.subtitle === undefined && !slide.blocks?.length) continue;
-    const core = resolveCoreSlideContext(imported, index, options.catalogs !== undefined ? {catalogs: options.catalogs} : {});
-    const type = {title: 'title', secHead: 'section'}[context.nativeLayoutType];
-    const result = arrangeSlide(slide, {sources: context.signalSources, boxes: slideShapeBoxes(slidePaths[index], archive), size, core, type, rtl: context.rtlSlide});
+    const core = contextOf(index);
+    const result = arrange(index, core);
     if (!result.record) {
       report({code: 'arrangement-not-kept', path: `slides.${index}.layout`, message: `The slide does not keep its PowerPoint arrangement because ${result.reason}; its content is on a standard layout instead.`});
       continue;
     }
-    const key = JSON.stringify(result.record);
-    if (!idOf.has(key)) {
-      let number = idOf.size + 1;
-      while (taken.has(`arrangement-${number}`)) number += 1;
-      const id = `arrangement-${number}`;
-      taken.add(id);
-      idOf.set(key, id);
-      layouts[id] = {name: `Arrangement ${number}`, ...result.record};
-    }
-    slide.layout = `custom:${idOf.get(key)}`;
+    use(slide, result.record);
     slide.blocks?.forEach((block, position) => {
       if (result.regions[position]) block.region = result.regions[position];
       // A long list would flow into columns of its own accord; it keeps the columns its text box has.
       const columns = Math.min(3, result.columns[position] ?? 1);
       if (block.type === 'list' && block.columns === undefined && (columns > 1 || block.items?.length > LIST_ONE_COLUMN)) block.columns = columns;
     });
+    kept.push(index);
   }
-  if (idOf.size) imported.catalogs = {...imported.catalogs, custom: {...imported.catalogs?.custom, layouts: {...imported.catalogs?.custom?.layouts, ...layouts}}};
+  // Part 2: the kept slides take their inherited text formatting; the others import without it, for a standard layout has other sizes and grounds.
+  const theme = kept.length ? readSlideTheme(slidePaths[kept[0]], archive).fonts : undefined;
+  const [major, minor] = ['a:majorFont', 'a:minorFont'].map(font => theme?.[font]?.['a:latin']?.typeface?.trim()).map(font => (font && !font.startsWith('+') ? font : undefined));
+  if ((major || minor) && imported.design?.theme === undefined && imported.design?.fontScheme === undefined) imported.design = {...imported.design, fontScheme: {...(major ? {major} : {}), ...(minor ? {minor} : {})}};
+  const colorOf = colorResolver(imported, options);
+  for (const [index, context] of contexts.entries()) {
+    const slide = imported.slides[index];
+    if (!context.keepFormatting || !kept.includes(index)) continue;
+    const core = contextOf(index), boxes = boxesOf(index), sources = context.signalSources, overlays = context.shapeImport?.overlays ?? [];
+    const plain = {...slide, design: slide.design && {...slide.design}}; // the slide's colors before a title color is written
+    const resolve = name => colorOf(plain, name);
+    // The solid color a text stands on: the nearest filled shape drawn under its middle, else the slide's background.
+    const backdrop = field => {
+      const box = boxes.get((typeof field === 'number' ? sources.blocks[field]?.sources : sources[field])?.[0]);
+      const x = box && (box.x + box.w / 2) / size.width, y = box && (box.y + box.h / 2) / size.height;
+      const under = box && overlays.map(overlay => overlay.entry).filter(shape => FILLS_ITS_BOX.test(shape.shape ?? '') && shape.fill !== undefined && shape.fill !== 'none' && x >= shape.x && x <= shape.x + shape.width && y >= shape.y && y <= shape.y + shape.height).at(-1);
+      const fill = under ? under.fill : slide.design?.background ?? imported.design?.background;
+      if (under ? typeof fill === 'object' && fill.color === undefined : fill !== undefined && !['solid', 'theme'].includes(fill?.type)) return undefined;
+      return under ? resolve(fill) : resolve(fill?.color ?? fill?.slot ?? 'background');
+    };
+    let lost = false;
+    applyInherited(slide, {texts: context.inheritedTexts, headings: context.headingRuns, families: core.options.fontFamilies ?? {}, scale, resolve, backdrop, lost: () => { lost = true; }});
+    // A title in its own size can be taller than its frame: PowerPoint draws it past the frame. It gets that room, or the size that fits.
+    const sized = ['title', 'subtitle'].filter(field => mayOverflow(slide, field, boxes.get(sources[field]?.[0]), scale));
+    const tall = (lines = 1) => {
+      // Its blocks have no part in the size of a heading: a word stands for each, so that measuring costs a heading and not a slide.
+      // Empty lines after a heading take room in neither program.
+      const light = {...slide, ...Object.fromEntries(sized.map(field => [field, withoutTrailingLines(slide[field])])), blocks: slide.blocks?.map(block => (block.region ? {type: 'text', text: 'x', region: block.region} : block))};
+      const {slide: composed, options: composeOptions} = contextOf(index, {...imported, slides: imported.slides.map((other, at) => (at === index ? light : other))}), drawn = composeSlide(composed, {...composeOptions, fill: false}), pixels = size.height / drawn.height;
+      return Object.fromEntries(sized.flatMap(field => {
+        const item = drawn.items.find(entry => entry.path === `slides.${index}.${field}`), area = drawn.headingAreas?.find(entry => entry.name === field);
+        return item && area && item.box.height > area.box.height + 1 && (item.text?.richLines ?? item.text?.lines ?? []).length >= lines ? [[field, item.box.height * pixels * 1.02]] : [];
+      }));
+    };
+    const heights = sized.length ? tall() : {};
+    if (Object.keys(heights).length) {
+      const roomier = arrange(index, core, heights), before = slide.layout;
+      if (roomier.record) use(slide, roomier.record);
+      if (!roomier.record || Object.keys(tall()).length) slide.layout = before;
+      let left = Object.keys(tall(2)); // one line a little taller than its frame reads as it does in PowerPoint
+      // No room: the largest size that fits, down to six tenths. OPF's own size for a heading is no way out, for it does not shrink to a frame.
+      const whole = Object.fromEntries(left.map(field => [field, {look: slide.design?.[field]?.fontSize, runs: slide[field]}]));
+      for (const share of [0.9, 0.8, 0.7, 0.6]) {
+        if (!left.length) break;
+        const scaled = value => Math.round(value * share * 2) / 2;
+        for (const field of left) {
+          const {look, runs} = whole[field];
+          if (look !== undefined) slide.design[field].fontSize = scaled(look);
+          if (Array.isArray(runs)) slide[field] = runs.map(run => (run?.fontSize ? {...run, fontSize: scaled(run.fontSize)} : run));
+        }
+        const over = tall(2);
+        left = left.filter(field => over[field]);
+      }
+    }
+    if (lost) report({code: 'inherited-color-not-kept', path: `slides.${index}`, message: 'A text color of the slide layout or master would not be readable on what the import has behind the text (its picture or shape on the layout or master is not imported), so the text takes the slide\'s own text color.'});
+  }
+  // A record only a first try used is not part of the deck.
+  const used = new Set(imported.slides.map(slide => slide.layout));
+  for (const id of idOf.values()) if (!used.has(`custom:${id}`)) delete imported.catalogs.custom.layouts[id];
 }
 
 // RR-08: run colors named by a ColorRef (variable, scheme slot, role) come back as that name where the document's own
@@ -1314,9 +1400,11 @@ function importSlide(entries, slidePath, slideIndex, presentationDimensions, opt
   // FA-10: a heading is its plain text, or TextRun[] when its native runs are formatted differently from one another (the way
   // body text reads current native runs). A tagged line group brings its own value; one native shape (a title placeholder, or the
   // shape the importer took for the title) is read through the native body reader.
-  const headingText = item => {
+  const headingText = (item, field) => {
     const key = item.sources?.length === 1 ? /^sp:(\d+)$/.exec(item.sources[0]) : null;
-    const parts = item.richText === undefined && key ? joinRichLines([{index: Number(key[1])}], nativeContext.readBody, () => '') : undefined;
+    const read = item.richText === undefined && key ? joinRichLines([{index: Number(key[1])}], index => nativeContext.readBody(index, {formatting: nativeContext.keepFormatting}), () => '') : undefined;
+    if (field && read && nativeContext.keepFormatting) (nativeContext.headingRuns ??= {})[field] = read;
+    const parts = read && nativeContext.keepFormatting ? withoutInherited(read) : read;
     const value = item.richText ?? (parts ? headingValue(parts) : undefined);
     // Only when it reads as the same words as the plain path: the native text is authoritative.
     return Array.isArray(value) && value.map(run => typeof run === 'string' ? run : run.text).join('') === item.text ? value : item.text;
@@ -1324,9 +1412,9 @@ function importSlide(entries, slidePath, slideIndex, presentationDimensions, opt
   const tagItem=heading('tag');
   if(tagItem)slide.tag=headingText(tagItem);
   const titleItem = heading('title')??takeTitleItem(items, dimensions, inferHeadings);
-  if (titleItem) slide.title = headingText(titleItem);
+  if (titleItem) slide.title = headingText(titleItem, 'title');
   const subtitleItem = heading('subtitle')??takeSubtitleItem(items, titleItem, dimensions, inferHeadings);
-  if (subtitleItem) slide.subtitle = headingText(subtitleItem);
+  if (subtitleItem) slide.subtitle = headingText(subtitleItem, 'subtitle');
   // OPF 0.38: a foreign file's title placeholder (title or ctrTitle) maps back to design.title: its fields other than the size reach an
   // title slide too, so a centered ctrTitle stays centered on any layout.
   const titleStyle = !options.hasOpfTags && inferHeadings ? titleStyleOf(titleItem, options.rtlDeck) : undefined;
@@ -1388,6 +1476,7 @@ function importSlide(entries, slidePath, slideIndex, presentationDimensions, opt
     }
   }
   if (blocks.length > 0) slide.blocks = blocks;
+  if (nativeContext.keepFormatting) nativeContext.inheritedTexts = takeInherited(slide);
   // Native bounds of each block in reference px, for content topology matching (document provenance).
   // Which native shapes fed each field and block (import signals); never part of the document.
   nativeContext.signalSources = {tag: tagItem?.sources ?? [], title: titleItem?.sources ?? [], subtitle: subtitleItem?.sources ?? [],
@@ -1422,7 +1511,8 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
   nativeContext.signalRoles = roles;
   const readBody = nativeBodyReader(slidePath, {
     part: (path, parser) => options.nativeLanguages?.has(path) ? parser.parse(decodeText(options.nativeLanguages.get(path))) : parseRequiredXml(entries, path, parser), relationships: path => parseRelationships(entries, path), bytes: path => entries[path]
-  }, relationships, diagnostic => options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}.${diagnostic.path}`}), {deckLang: options.deckLang, codeFamily: options.codeFamily, rtlDeck: options.rtlDeck === true});
+  }, relationships, diagnostic => options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}.${diagnostic.path}`}), {deckLang: options.deckLang, codeFamily: options.codeFamily, rtlDeck: options.rtlDeck === true,
+    ...(nativeContext.keepFormatting ? {inherited: inheritedTextFormatting(slidePath, {part: (path, parser) => parseRequiredXml(entries, path, parser), relationships: path => parseRelationships(entries, path), bytes: path => entries[path]})} : {})});
   const scalarScan=options.nativeScalars?.get(slidePath);let rawScalarReader;
   const rawBody=(...args)=>{if(!scalarScan?.tagged.size)return undefined;rawScalarReader??=nativeBodyReader(slidePath,{part:(path,parser)=>parseRequiredXml(entries,path,parser),relationships:path=>parseRelationships(entries,path),bytes:path=>entries[path]},relationships,diagnostic=>options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}.${diagnostic.path}`}),{deckLang:options.deckLang,codeFamily:options.codeFamily,rtlDeck:options.rtlDeck===true});return rawScalarReader(...args);};
   const adoptedScalars=adoptNativeScalarGroups(scalarScan,shapes,rawBody,({group,indexes,carrier,value})=>{
@@ -1579,7 +1669,7 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
     if(item&&scalarFallback){item.v2Fallback=true;item.sourceText=true;}
     if (item && ordinaryBody) {
       const bodyReader=scalarFallback?rawBody:readBody,currentBody = bodyReader(index, {onlyScaled: true});
-      item.readNativeBody = () => currentBody ?? bodyReader(index);
+      item.readNativeBody = () => (nativeContext.keepFormatting && !scalarFallback ? bodyReader(index, {formatting: true}) : currentBody ?? bodyReader(index));
       // A saved scale also governs native heading/list size comparisons. Only
       // scaled bodies use resolved sizes here; ordinary classification is unchanged.
       if (currentBody?.some(paragraph => paragraph.nativeFontScale !== undefined)) {
@@ -3594,7 +3684,15 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   // Core composes furniture above all content and opf-render paints it last, so
   // spTree order (PowerPoint's z-order) matches: header/footer parts come after
   // every content item, and an overlapping footer stays visible over content.
-  await addFurniture(slide,presentation,authoredSlide,geometry.furniture,slideContext,options,slideIndex);
+  // A layout can hide the deck's zones. Preserve that omission as a local override
+  // in the exported furniture record even when the imported deck has no such layout.
+  const hidden = {};
+  for (const kind of ['header', 'footer']) {
+    const {source} = resolveFurnitureContent(authoredSlide.design?.[kind], composeOptions.layout?.design?.[kind], presentation.design?.[kind], composeOptions.themeDesign?.[kind]);
+    if (source === 'layout' && presentation.design?.[kind] !== undefined) hidden[kind] = 'none';
+  }
+  const furnitureSlide = Object.keys(hidden).length ? {...authoredSlide, design: {...authoredSlide.design, ...hidden}} : authoredSlide;
+  await addFurniture(slide,presentation,furnitureSlide,geometry.furniture,slideContext,options,slideIndex);
   // SH-04: the slide's overlay (core geometry.overlayShapes) over everything else, in array order, as the preview draws it.
   await addOverlayShapes(slide, geometry, slideIndex, slideContext, context, 'front', iconPicture);
   // RR-105: each chartex chart's fallback picture, cut from this slide's preview (drawn once, shared with the SmartArt fallbacks). It is
@@ -5897,7 +5995,12 @@ async function addFurniture(slide,presentation,source,layout,context,options,sli
   const drawn = [];
   context.furnitureParts[slideIndex] = {path: `ppt/slides/slide${slideIndex + 1}.xml`, parts: drawn};
   if(!layout){
-    if(['header','footer'].some(kind=>{const furniture=source.design?.[kind]??presentation.design?.[kind];return furniture&&furniture!=='none'}))throw new OPFPptxError('missing-furniture-layout','Header/footer export requires coordinated core furniture geometry.',{path:`slides.${slideIndex}.design`});
+    const coreOptions = context.core.options;
+    const visible = ['header', 'footer'].some(kind => {
+      const {value} = resolveFurnitureContent(source.design?.[kind], coreOptions.layout?.design?.[kind], presentation.design?.[kind], coreOptions.themeDesign?.[kind]);
+      return value && value !== 'none';
+    });
+    if (visible) throw new OPFPptxError('missing-furniture-layout','Header/footer export requires coordinated core furniture geometry.',{path:`slides.${slideIndex}.design`});
     const manifest = furnitureManifest(presentation, source, {parts: []}, slideIndex, undefined, undefined, authoredFurniture(context, slideIndex));
     if (manifest) context.furnitureManifests.set(`ppt/slides/slide${slideIndex + 1}.xml`, manifest);
     return;

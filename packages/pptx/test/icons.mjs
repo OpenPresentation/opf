@@ -57,4 +57,10 @@ assert.equal(presentation.icons?.multi, MULTI);
 const text = JSON.stringify(presentation);
 assert.doesNotMatch(text, /OPF icon/, 'no icon shape comes back as content');
 checks += 5;
+// An icon whose path draws on after a close (the scales) needs a moveTo there: PowerPoint shows nothing for the shape without one.
+const scales = await toPptx({name: 'Scales', language: 'en', slides: [{title: 'Weigh the bins', items: [{text: 'Weigh', description: 'Every bin.', icon: 'lucide:scale'}, {text: 'Share', description: 'Every shop.', icon: 'lucide:users'}]}]}, {catalogs: [gallery, galleryIconSets]});
+const scaleGlyphs = shapes(strFromU8(unzipSync(scales)['ppt/slides/slide1.xml']), 'glyph');
+assert.ok(scaleGlyphs.some(glyph => /<a:close \/><a:moveTo>/.test(glyph)), 'the scales draw on from a new start point');
+for (const glyph of scaleGlyphs) assert.doesNotMatch(glyph, /<a:close \/><a:(?:lnTo|cubicBezTo)>/, 'no segment follows a close without a start point');
+checks += 1 + scaleGlyphs.length;
 console.log(`icons passed: ${checks} checks (native theme-colored glyphs, an SVG picture for a multicolor icon, tags, and the round trip).`);

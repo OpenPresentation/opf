@@ -111,6 +111,12 @@ function analyze(engine: SchemaEngine, rootId: string, union: ErrorObject): Anal
 		results.push({ label: branchLabel(branch as Record<string, unknown>, index), errors: raw, branch: branch as Record<string, unknown> });
 	}
 	const span = new Set([key(union), ...results.flatMap((result) => result.errors.map(key))]);
+	// In a catalog header or footer, an object can only be a style. Keep the
+	// exact offending field (for example footer.start) when the other form is "none".
+	if (isObject(union.data) && results.length === 2 && results.some(result => result.branch.const === "none")) {
+		const style = results.find(result => result.label === "HeaderFooterStyle");
+		if (style) return { union, span, replacement: bestMatchErrors(engine, rootId, style.errors) };
+	}
 	const reduced = results.map((result) => ({ label: result.label, branch: result.branch, errors: bestMatchErrors(engine, rootId, result.errors) }));
 	const mismatch = (error: ErrorObject) => {
 		const level = depth(error.instancePath) - base;
