@@ -6,7 +6,6 @@ import { execFileSync } from 'node:child_process';
 import sharp from 'sharp';
 import { loadFonts, BUNDLED_FONT_MANIFEST, scriptFontPackages } from '../dist/fonts-node.js';
 import { toSvg, toPng, toPdf, catalogs } from './catalog-harness.mjs';
-import { rasterFontFiles } from '../dist/color-fonts.js';
 
 const options = { pack: 'office', substitutionPolicy: 'visual', fallbackFamily: 'Roboto' };
 const renderOptions = { catalogs };
@@ -44,19 +43,22 @@ test('the same demand handle preserves color SVG and exact PNG/raster-PDF compan
   assert.deepEqual(await toPdf(svg, { fonts, raster: true, scale: 0.5 }), await toPdf(svg, { fonts: eager, raster: true, scale: 0.5 }));
 });
 
-test('demand raster paints the pinned monochrome glyph, not a blank or another font fallback', async () => {
-  const fonts = await loadFonts(request(emoji())), mono = fonts.fontFiles.find(isMono);
-  assert(mono);
+test('demand raster paints the pinned color glyph, and the monochrome companion where the color face is missing', async () => {
+  const fonts = await loadFonts(request(emoji())), mono = fonts.fontFiles.find(isMono), color = fonts.fontFiles.find(isColor);
+  assert(mono && color);
+  const only = (file) => ({ fonts: { fontFiles: [file], useBundledFonts: false, loadSystemFonts: false } });
+  const without = (file) => ({ fonts: { ...fonts, fontFiles: fonts.fontFiles.filter((item) => item !== file) } });
   const png = await toPng(emojiOnly, { fonts });
-  const reference = await toPng(emojiOnly, { fonts: { fontFiles: [mono], useBundledFonts: false, loadSystemFonts: false } });
-  assert.deepEqual(png, reference, 'independent mono-only file list proves the exact paint source');
-  assert.notDeepEqual(png, await toPng(emojiOnly, { fonts: { ...fonts, fontFiles: fonts.fontFiles.filter((file) => file !== mono) } }), 'removing the companion changes the raster');
-  const { data, info } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-  let ink = 0;
-  for (let i = 0; i < data.length; i += info.channels) if (Math.min(data[i], data[i + 1], data[i + 2]) < 245) ink++;
-  assert(ink > 500, 'existing emoji silhouette criterion on an explicit white background');
-  assert.equal(rasterFontFiles(fonts.fontFiles).some(isColor), false);
-  assert.equal(rasterFontFiles(fonts.fontFiles).filter(isMono).length, 1);
+  assert.deepEqual(png, await toPng(emojiOnly, only(color)), 'independent color-only file list proves the exact paint source');
+  const silhouette = await toPng(emojiOnly, without(color));
+  assert.deepEqual(silhouette, await toPng(emojiOnly, only(mono)), 'independent mono-only file list proves the exact fallback');
+  assert.notDeepEqual(png, silhouette);
+  for (const bytes of [png, silhouette]) {
+    const { data, info } = await sharp(bytes).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    let ink = 0;
+    for (let i = 0; i < data.length; i += info.channels) if (Math.min(data[i], data[i + 1], data[i + 2]) < 245) ink++;
+    assert(ink > 500, 'existing emoji silhouette criterion on an explicit white background');
+  }
 });
 
 test('plain documents do not resolve/read color dependencies or load unrelated scripts/styles', async () => {

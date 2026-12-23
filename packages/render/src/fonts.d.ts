@@ -194,7 +194,7 @@ export declare function hasMathNotation(text: string): boolean;
 export declare function hasSymbolNotation(text: string): boolean;
 /** DD-29 (opf#1636): the family a bullet its own face lacks tries first, PowerPoint's own bullet face (Arial). */
 export declare const BULLET_FONT_FAMILY: "Arial";
-/** Color faces of the manifest: resvg draws their monochrome stand-in (`rasterFamily`); browsers draw them in color. */
+/** Color faces of the manifest: browsers and PNG files draw them in color, or PNG files with the monochrome stand-in (`rasterFamily`) where only that is loaded. */
 export declare const COLOR_FONT_FACES: readonly { family: string; file: string; package: string; format: string; rasterFamily: string }[];
 /** opf#1472: glyphs a bundled face draws wrongly; the preview draws each from the first loaded family of `replacement` at the bad glyph's advance. */
 export declare const GLYPH_DEFECTS: readonly Readonly<{family:string;weight:number;italic:boolean;file:string;sha256:string;repository:string;commit:string;release:string;defect:string;codePoints:readonly number[];replacement:readonly string[];issue:string}>[];
