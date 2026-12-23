@@ -15,6 +15,9 @@
 
 ### 2026-12-23
 
+- **ST-03, ST-06, ST-07.** Rehearsed all 30 pending notes at `f85dcc655` using local development packages. Twenty-eight have examples across 32 slides. The two remaining notes cover editing a title while fonts load and keeping its keyboard hint accessible. The eight latest illustrated notes replayed offline with 15 examples. New archives record the intended Studio object. Older archives still replay without that field. The tour branch is at `505a9a99` and the combined branch at `51c3b98d`.
+- **ST-03, ST-07.** In Edge, all 15 new embedded drafts retained their exact selection. At 390 and 1360 pixels the embedded and standalone editors both chose the intended shape from three shapes and the font scheme from the deck. The font example uses Roboto as its fallback. Two identical SVG renders each requested a font 651 times, with three searches on the first render and none on the second. Title edits with both faces available needed one measured pass. The missing-face check still requested Playfair Display Bold.
+
 - **ST-03, ST-06, ST-07.** Rehearsed the same 26 notes from `41fd8d601` with locally prepared packages. Twenty now have demonstrations. All 17 Studio drafts reopened at their intended objects. Six notes still need examples for title editing, font handling and PowerPoint import. The release tour branch is at `c1ef292d` and the combined site branch at `baabc824`. Neither changes the 0.38.0 archive.
 - **ST-03.** In Edge, the text and artwork PNG downloads matched their originals at 390 and 1360 pixels. The PowerPoint checks compare all 14 chart slices, six cells on a two-inch slide and two export seeds. The summer timetable kept identical SVG bytes while requests for its first header style fell from 330 to 168. Keyboard selection boxes matched the drawing at 320, 390 and 1360 pixels. The viewer chart measures 85,960 fewer bytes of base64 text for Roboto Regular and verifies the unpacked font.
 
