@@ -162,4 +162,26 @@ for (const [index, factor] of [[0, 1], [1, .5]]) {
   for (const text of ['with planning, ', 'with planning. ', 'with "planning" ', 'with planning: ', 'with planning']) assert.equal(counts(text), false, JSON.stringify(text));
   cases++;
 }
+// opf#1458: a wrapped header or footer of a right-to-left deck. PowerPoint counts the whitespace that ends a right-to-left line at the
+// line's left: a left-aligned box starts that much before the glyphs, and a right-aligned one ends at them. Every line is flush.
+for (const [language, words] of [
+  ['he-IL', 'סקירה רבעונית של הכנסות החברה ושל תוצאות הפעילות בכל אזורי המכירה בישראל ובחוץ לארץ לשנת הכספים הנוכחית כולל תחזית מעודכנת לרבעון'],
+  ['ar', 'نظرة عامة ربع سنوية على إيرادات الشركة ونتائج النشاط في جميع مناطق المبيعات في المنطقة وخارجها للسنة المالية الحالية مع توقعات محدثة'],
+]) for (const zones of [['start', 'end'], ['center']]) {
+  const rtlDeck = {language, design: {fontScheme: 'roboto', footer: Object.fromEntries(zones.map(zone => [zone, {text: zones.length > 1 ? words : `${words} ${words}`}]))}, slides: [{title: words.split(' ')[0]}]};
+  const rtlFonts = await loadFonts({pack: 'office', substitutionPolicy: 'visual', scripts: 'auto', presentation: rtlDeck, renderOptions: {catalogs: [gallery]}});
+  const parts = resolvePresentation(rtlDeck, {fonts: rtlFonts, catalogs: [gallery]}).slides[0].geometry.furniture.parts;
+  const xml = strFromU8(unzipSync(new Uint8Array(await toPptx(rtlDeck, {...base, fonts: rtlFonts})))['ppt/slides/slide1.xml']);
+  assert.equal(parts.length, zones.length);
+  for (const [index, part] of parts.entries()) {
+    const placed = part.fit.placement.lines, factor = {left: 0, center: .5, right: 1}[part.alignment];
+    assert.ok(placed.length >= 2 && placed[0].hang > 0, 'the footer wraps and its first line ends in a hanging space');
+    for (const [line, place] of placed.entries()) {
+      const box = frame(named(xml, `OPF furniture 0 part ${index} line ${line}`));
+      near(box.x + box.width * factor + (place.hang ?? 0) * (1 - factor), part.box.x + part.box.width * factor, `${language} ${part.zone} line ${line}: the glyphs are on the zone's edge`, 2);
+    }
+  }
+  cases++;
+}
+
 console.log(`aligned line hang (pptx): ${cases} cases`);
