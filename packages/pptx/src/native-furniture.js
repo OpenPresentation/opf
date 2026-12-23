@@ -16,7 +16,7 @@
 // footer, on one baseline (RR-102, index.js masterFooterGeometry), else where the
 // first slide's native part sits, else where core draws a default footer.
 
-import {XMLParser} from 'fast-xml-parser';
+import {XMLParser} from './xml.js';
 import {DEFAULT_DATE_FORMAT, FIELD_LANGUAGE, dateFormatOfField, foldZoneDate, formatDate, hasSlideNumberField, isBareSlideNumber, slideNumberTemplate} from './furniture-fields.js';
 
 const enc = new TextEncoder(), dec = new TextDecoder('utf-8', {fatal: true});

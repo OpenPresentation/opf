@@ -1,6 +1,6 @@
 // Current ordinary native body text only. This reader never reads OPF tags or
 // recovers authoring boundaries across separate native text shapes.
-import {XMLParser} from 'fast-xml-parser';
+import {XMLParser} from './xml.js';
 import {DISPLAY_LETTER_SPACING, EYEBROW_LETTER_SPACING, unbindNoBreak} from '@openpresentation/opf/composition';
 import {drawingObject, readSlideTheme} from './background-import.js';
 import {readBackgroundColor} from './background.js';

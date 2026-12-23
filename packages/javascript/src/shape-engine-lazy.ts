@@ -4,12 +4,13 @@
 // built-in masks (rect, roundRect, ellipse, hexagon): `ensureShapes` loads it, as `ensureDiagrams` loads diagram types. A host that
 // never draws a shape does not carry it. Until it is loaded, composition draws such a shape as loading (no outline) and reports nothing.
 import type * as Geometry from './shape-engine-module.js';
+import { stillLoading } from './still-loading.js';
 
 let loaded: typeof Geometry | undefined;
 let loading: Promise<typeof Geometry> | undefined;
 
 /** The loaded shape geometry module, or undefined until `loadShapeGeometry` has resolved. */
-export const shapeGeometry = (): typeof Geometry | undefined => loaded;
+export const shapeGeometry = (): typeof Geometry | undefined => loaded ?? stillLoading();
 
 /** Load the shape geometry once; later calls return the same promise. */
 export function loadShapeGeometry(): Promise<typeof Geometry> {

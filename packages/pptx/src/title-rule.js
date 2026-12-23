@@ -8,7 +8,7 @@
 // FR-18: a block's rule (`SlideComposition.blockRules`) is a native line through the middle of core's box, as thick as the box, in the
 // rule's own color or the scheme's border neutral (as list rows' rules). Each carries an OPF_BLOCK_RULE_V1 tag naming its block's path;
 // import consumes the tagged lines (the block's `rule` returns with the slide's content record, which keeps it on its block).
-import {XMLParser} from 'fast-xml-parser';
+import {XMLParser} from './xml.js';
 import {attachTextTags, decodeTextTag} from './code-provenance.js';
 
 const RULE_TAG = 'OPF_TITLE_RULE_V1', BLOCK_RULE_TAG = 'OPF_BLOCK_RULE_V1', REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/tags';

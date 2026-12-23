@@ -9,6 +9,8 @@ import {isConverterMissing,loadConverter} from './converters.js';
 import {drawSvg} from './raster-engine.js';
 const DEFAULT_DIMENSIONS = { width: 1280, height: 720 };
 const DEFAULT_RASTER_SCALE = 1;
+// As many as Node's thread pool has threads by default.
+const DRAWINGS_AT_ONCE = 4;
 const DEFAULT_RASTER_BACKGROUND = "#FFFFFF";
 let bundledFontsCache=null;
 
@@ -31,8 +33,21 @@ function fontSettings(options) {
 export async function toPng(source, slides, options) {
   ({ slides, options } = slideArguments(slides, options));
   const { svgs, one } = slideSources(source, slides, options, toSvg);
+  // The slides are prepared one after the other and drawn several at a time, off the main thread. An earlier slide's error comes first.
+  const drawings = [];
+  try {
+    for (const svg of svgs) {
+      if (drawings.length >= DRAWINGS_AT_ONCE) await drawings[drawings.length - DRAWINGS_AT_ONCE];
+      const draw = await prepareDrawing(svg, options, { aside: svgs.length > 1 }), drawing = draw();
+      drawing.catch(() => {});
+      drawings.push(drawing);
+    }
+  } catch (error) {
+    for (const drawing of drawings) await drawing;
+    throw error;
+  }
   const pngs = [];
-  for (const svg of svgs) pngs.push((await rasterizeSvg(svg, options)).png);
+  for (const drawing of drawings) pngs.push((await drawing).png);
   return one ? pngs[0] : pngs;
 }
 
@@ -110,7 +125,7 @@ async function vectorPdf(inputs, options) {
     onProgress: typeof options.onProgress === "function" ? options.onProgress : undefined,
     producer: packageName,
     ErrorClass: OPFRenderError,
-    rasterize: (svg, factor) => rasterizeSvg(svg, { ...options, scale: factor, background: "rgba(0, 0, 0, 0)" }, {strictMarker:options.strict===true})
+    rasterize: (svg, factor) => rasterizeSvg(svg, { ...options, scale: factor, background: "rgba(0, 0, 0, 0)" }, {strictMarker:options.strict===true,pixels:true})
   });
 }
 
@@ -127,7 +142,10 @@ function sharpImageCodec() {
   };
 }
 
-async function rasterizeSvg(svgInput, options, {strictMarker=false}={}) {
+const rasterizeSvg = async (svg, options, settings) => (await prepareDrawing(svg, options, settings))();
+
+/** Everything a drawing of `svgInput` needs, as a function that draws it. `pixels` and `aside`: see drawSvg. */
+async function prepareDrawing(svgInput, options, {strictMarker=false,pixels=false,aside=false}={}) {
   // First, so a missing rasterizer is what a lean install hears about, not the fonts it would need next.
   await loadConverter("resvg-napi");
   const scale = positiveNumber(options.scale, "scale", DEFAULT_RASTER_SCALE);
@@ -162,14 +180,16 @@ async function rasterizeSvg(svgInput, options, {strictMarker=false}={}) {
   const markers=await outlineRasterMarkers(prepared,{font:outlineFont,shape,report:options.onDiagnostic,strict:strictMarker,fail:(code,message)=>new OPFRenderError(code,message)});
   const svg = await prepareText(markers);
 
-  try {
-    return await drawSvg(svg, { font, scale, dpi, background: options.background ?? DEFAULT_RASTER_BACKGROUND });
-  } catch (error) {
-    if (isConverterMissing(error)) throw error;
-    throw new OPFRenderError("png-render-failed", "SVG to PNG conversion failed.", {
-      cause: error instanceof Error ? error.message : String(error)
-    });
-  }
+  return async () => {
+    try {
+      return await drawSvg(svg, { font, scale, dpi, background: options.background ?? DEFAULT_RASTER_BACKGROUND, pixels, aside });
+    } catch (error) {
+      if (isConverterMissing(error)) throw error;
+      throw new OPFRenderError("png-render-failed", "SVG to PNG conversion failed.", {
+        cause: error instanceof Error ? error.message : String(error)
+      });
+    }
+  };
 }
 
 const loadPdfLib = () => loadConverter("pdf-lib");

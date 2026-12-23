@@ -62,7 +62,7 @@ console.log('PASS per-face caches and added caller-face selection');
 
 const retained='oldest bounded cache entry';
 measure(retained);
-for(let i=0;i<600;i++)measure('entry-'+i);
+for(let i=0;i<8200;i++)measure('entry-'+i);
 let before=calls.length;measure(retained);assert.equal(calls.length,before+1,'Old measurements are evicted at the existing bound');
 const long='a'.repeat(2049);before=calls.length;measure(long);measure(long);assert.equal(calls.length,before+2,'Long inputs are not retained');
 multiplier=2;
