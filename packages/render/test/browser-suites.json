@@ -25,6 +25,14 @@
           "command": "pnpm run test:player-browser"
         },
         {
+          "id": "browser:playback-browser",
+          "command": "pnpm run test:playback-browser"
+        },
+        {
+          "id": "browser:web-page-browser",
+          "command": "pnpm run test:web-page-browser"
+        },
+        {
           "id": "browser:preview-a11y-browser",
           "command": "pnpm run test:preview-a11y-browser"
         },

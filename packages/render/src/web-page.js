@@ -4,7 +4,7 @@
 import { selectViews, slideAdvance, slideTransition } from "@openpresentation/opf";
 import { continuationPages, continueOverfull } from "@openpresentation/opf/pagination";
 import { parseDeckDocument, presentableIndexes, slideInfo, slideViewLabels, svgDimensions } from "./deck-runtime.js";
-import { clipsOfMarkup } from "./clip-sources.js";
+import { mapClipsOfMarkup } from "./clip-sources.js";
 import { drawnFaces } from "./drawn-faces.js";
 import { toSvg } from "./svg.js";
 import { runtime, runtimeHash } from "./web-page-runtime.js";
@@ -42,10 +42,12 @@ export async function toWebPage(input, { fonts, renderOptions = {}, date, contin
     let svg = toSvg(view === undefined ? drawnDeck : selectViews(drawnDeck, { view }), output + 1, { ...renderOptions, live: true, fonts, subsetFonts: false, ...(date ? { date } : {}) });
     drawnFaces(svg, characters);
     svg = svg.replace(/<style>(@font-face[\s\S]*?)<\/style>/g, (_, css) => { for (const rule of css.split("\n")) rules.add(rule); return ""; });
-    for (const clip of clipsOfMarkup(svg)) {
-      if (!clips.has(clip.src)) clips.set(clip.src, { path: `slides.${index}`, kind: "video" });
-      if (typeof clip.captions === "string" && !clips.has(clip.captions)) clips.set(clip.captions, { path: `slides.${index}`, kind: "captions" });
-    }
+    // The page numbers its clips: where the author keeps them is not the reader's business.
+    const number = (source, kind) => {
+      if (!clips.has(source)) clips.set(source, { name: `clip:${clips.size}`, path: `slides.${index}`, kind });
+      return clips.get(source).name;
+    };
+    svg = mapClipsOfMarkup(svg, ({ preview, ...clip }) => ({ ...clip, src: number(clip.src, "video"), ...(typeof clip.captions === "string" ? { captions: number(clip.captions, "captions") } : {}) }));
     return svg.replace(/"(data:[^"]+)"/g, (whole, uri) => (uri.length < SHARED_FROM ? whole : `"${keep(uri)}"`));
   };
   const slides = deck.slides.map((slide, index) => {
@@ -60,10 +62,10 @@ export async function toWebPage(input, { fonts, renderOptions = {}, date, contin
     };
   });
   const media = {};
-  for (const [source, context] of clips) {
+  for (const [source, { name, ...context }] of clips) {
     let address;
     try { address = await mediaResolver?.(source, context); } catch (error) { onDiagnostic?.({ code: "clip-not-embedded", path: context.path, message: `${error?.message ?? error} The page shows the clip's picture.` }); continue; }
-    if (address) media[source] = address;
+    if (address) media[name] = address;
     else onDiagnostic?.({ code: "clip-not-embedded", path: context.path, message: `The ${context.kind === "video" ? "clip" : "captions file"} "${source.length > 80 ? `${source.slice(0, 77)}...` : source}" is not in the page. ${context.kind === "video" ? "The page shows its picture." : "The clip plays without captions."}` });
   }
   const subsets = renderOptions.subsetFonts === false ? undefined : fonts?.subsets;

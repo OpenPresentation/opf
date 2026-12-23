@@ -64,7 +64,10 @@ function mediaFolder() {
 const WORDS = new Set(["text", "title", "subtitle", "tag", "notes", "name", "label", "alt", "description", "caption", "link", "source", "code", "id", "section", "author", "company"]);
 /** The deck with the sources in `paths` pointing at the package's own files. */
 function withPaths(value: unknown, paths: ReadonlyMap<string, string>): unknown {
-	if (typeof value === "string") return paths.get(value) ?? value;
+	if (typeof value === "string") {
+		const path = paths.get(value);
+		return path === undefined ? value : `./${path}`; // A picture's path starts with `./` in the format.
+	}
 	if (Array.isArray(value)) return value.map((entry) => withPaths(entry, paths));
 	if (!value || typeof value !== "object") return value;
 	return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, WORDS.has(key) && typeof entry === "string" ? entry : withPaths(entry, paths)]));
