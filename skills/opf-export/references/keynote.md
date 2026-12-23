@@ -5,7 +5,7 @@ A PPTX opened in Keynote is not drawn like OPF's preview or PowerPoint. The 0.34
 Keynote's exported images carry a Display P3 profile and an alpha channel. A comparison that ignores the profile reads colors as grayer and a gradient as shifted, and one that drops alpha without compositing reads a transparent fill as opaque. The first pass did both, so its "gradients shift" and "saturated fills grayer" rows are not differences and are not listed; no remaining row about color has evidence that survives the correction.
 
 <!-- native-known:keynote:start -->
-These rows were seen in Keynote 15.1.1 and 16.0, opening the PPTX export of OPF 0.34.0 to 0.38.0.
+These rows were seen in Keynote 15.1.1 and 16.0, opening the PPTX export of OPF 0.34.0 to 0.38.1.
 
 | What the deck has | What an author sees in Keynote | What to do |
 | --- | --- | --- |
@@ -37,7 +37,7 @@ These rows were seen in Keynote 15.1.1 and 16.0, opening the PPTX export of OPF 
 | Fonts the Mac lacks (Aptos without Office) | Helvetica, which is wider: long titles gain a line over the content, side-by-side text touches, table headers break mid-word, bullet dots are smaller; the Warnings window names the missing fonts | Export with `--typefaces safe` (it removes the warning; whether it removes the overlaps is not yet measured), or install the fonts on the Mac. A Keynote export profile is planned (OpenPresentation/opf#1298) |
 | Hidden slides and a live slide number | The number skips each hidden slide | Export with `--slide-numbers static` (not yet tried in Keynote) |
 | Footer over a full-bleed picture | The footer text is drawn behind the picture | Keep the footer off full-bleed pictures (not yet tried in Keynote) |
-| Data labels with the category name; pie labels with a separator | The category is dropped ("42" for "North: 42"); a pie label loses its separator and takes two lines | Name the category on the axis or in the legend (not yet tried in Keynote) |
+| Data labels with the category name; pie labels with a separator | The category is dropped ("42" for "North: 42"), so a label that is only the category name is not drawn; a pie label loses its separator and takes two lines | Name the category on the axis or in the legend (not yet tried in Keynote) |
 | Long category names on a column chart | Every other name is drawn, each on one line | Shorter names, or a bar chart (not yet tried in Keynote) |
 | Labels on some points of a stacked area chart | The labels between the labeled points are dropped in every series | Label every point or none (not yet tried in Keynote) |
 | Long legend entries | The legend leaves the chart frame, over the block beside it, or is cut | Shorter series names, or the legend at the bottom (not yet tried in Keynote) |
