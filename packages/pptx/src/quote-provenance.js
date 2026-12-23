@@ -1,4 +1,4 @@
-import {XMLParser} from 'fast-xml-parser';
+import {XMLParser} from './xml.js';
 import {isValidFormat} from './format-check.js';
 import {authoredAlt,photoAlt} from './default-alt.js';
 import {attachTextTags,decodeTextTag,groupUnchanged} from './code-provenance.js';

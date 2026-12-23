@@ -570,12 +570,14 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 
 		// svg or png: one file per slide, or one zip.
 		const items: ExportFile[] = [];
-		for (const item of svgs) {
+		// All slides in one call, so the renderer draws several at a time.
+		const pngs = format === "png" ? await renderer.render.module.toPng(svgs.map((item) => item.svg), { fonts: handle, scale }) : [];
+		for (const [index, item] of svgs.entries()) {
 			if (format === "svg") {
 				const bytes = new TextEncoder().encode(item.svg);
 				items.push({ name: name(item.slide, "svg"), type: MEDIA.svg, bytes, slide: item.slide, ...(item.id === undefined ? {} : { id: item.id }), ...svgSize(item.svg) });
 			} else {
-				const bytes = await renderer.render.module.toPng(item.svg, { fonts: handle, scale });
+				const bytes = pngs[index] as Uint8Array;
 				items.push({ name: name(item.slide, "png"), type: MEDIA.png, bytes, slide: item.slide, ...(item.id === undefined ? {} : { id: item.id }), ...pngSize(bytes) });
 			}
 		}

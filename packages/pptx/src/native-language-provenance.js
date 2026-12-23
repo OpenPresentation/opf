@@ -1,4 +1,4 @@
-import {XMLParser} from 'fast-xml-parser';
+import {XMLParser} from './xml.js';
 import {resolveScriptFonts} from '@openpresentation/opf/composition';
 import {attachTextTags,decodeTextTag,nativeTextHash} from './code-provenance.js';
 

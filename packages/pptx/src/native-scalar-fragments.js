@@ -1,6 +1,7 @@
 // Private V2 owner for complete measured body scalars. Nativebody and V1 are
 // independent. Tags never provide words or style values to the importer.
-import {XMLParser,XMLValidator} from 'fast-xml-parser';
+import {XMLValidator} from 'fast-xml-parser';
+import {XMLParser} from './xml.js';
 import {itemizeScripts,paragraphDirection,physicalAlignment} from '@openpresentation/opf/composition';
 import {attachTextTags,decodeTextTag,nativeTextHash,groupUnchanged,nativeShapeParagraphs} from './code-provenance.js';
 import {nativeFragmentPropertiesHash,planNativeUnicodeIntervals} from './native-text-fragments.js';

@@ -1,5 +1,6 @@
 import { selectionFamilyGroup } from "./font-selection.js";
 import { sha256Bytes } from "./sha256.js";
+import { embeddedFace } from "./embedded-face.js";
 import bidiFactory from "bidi-js";
 import { create } from "fontkit";
 import { FONT_COMPATIBILITY, disabledFeaturesFor } from "./font-compatibility.js";
@@ -18,11 +19,6 @@ export class OPFFontError extends Error {
 }
 const bidi = bidiFactory();
 const key = (family, weight, italic) => `${family.toLowerCase()}:${weight}:${!!italic}`;
-function base64(data) {
-  let binary = "";
-  for (let i = 0; i < data.length; i += 32768) binary += String.fromCharCode(...data.subarray(i, i + 32768));
-  return btoa(binary);
-}
 function validFamily(family) {
   if (typeof family !== "string" || !family.trim() || /[\u0000-\u001f"'\\<>;]/.test(family)) throw new OPFFontError("invalid-font-family", "Font family must be a nonempty plain name.");
   return family;
@@ -238,6 +234,8 @@ export function createFontRegistry(entries, options = {}, {allowEmpty = false, c
         return hash;
       },license:entry.license,embed:entry.embed,scripts,fallbackOnly:entry.fallbackOnly===true,cache:new Map()};
   };
+  // The texts whose advance a face keeps. A deck measures some thousands (every word, and every line start tried), in more than one pass.
+  const MAX_FACE_METRICS = 8192;
   let shaper, ownedShaper, ownedBackend = true;
   const faces = [], duplicates = new Set(), familySlots = new Map();
   // Bumped whenever the held faces or what selection reads of them (their scripts, fallbackOnly) change: addFaces, activateScriptFamilies.
@@ -301,7 +299,8 @@ export function createFontRegistry(entries, options = {}, {allowEmpty = false, c
     }
     return picked;
   };
-  const resolve = style => {
+  // `record: false` leaves no substitution behind: a question of the font preparation, not of a drawing.
+  const resolve = (style, record = true) => {
     const requested = validFamily(style?.fontFamily);
     const weight = style.fontWeight ?? 400;
     if (!Number.isFinite(weight) || weight < 1 || weight > 1000) throw new OPFFontError("invalid-font-weight", "Font weight must be between 1 and 1000.");
@@ -320,12 +319,13 @@ export function createFontRegistry(entries, options = {}, {allowEmpty = false, c
     const sizeAdjust = sizeAdjustFor(policyRow, face.family);
     const measured = rule?.measured && rule.substituteIndex===0 ? rule.measured : undefined;
     const resolution={requestedFamily:requested,sourceFamily:family,resolvedFamily:face.family,requestedWeight:weight,resolvedWeight:face.weight,italic:face.italic,compatibility,substitute,...(styleFallback?{styleFallback:true}:{}),...(face.fontFace?{fontFace:{...face.fontFace}}:{}),...(style.path?{path:style.path}:{}),...(rule?{source:rule.source,note:rule.note,...(rule.decision?{decision:rule.decision}:{})}:{}),...(measured?{measured:{...measured}}:{}),...(policyRow?{licenseClass:policyRow.licenseClass,availability:[...policyRow.availability]}:{}),...(sizeAdjust?{sizeAdjust}:{}),...(encoding?{symbolEncoding:encoding}:{}),...(weightFace?{weightFace}:{}),...(standIn?{standIn}:{})};
-    if (face.family.toLowerCase()!==family.toLowerCase() || face.weight!==weight || face.italic!==!!style.italic) substitutions.set(JSON.stringify([requested,weight,!!style.italic,style.path]),resolution);
+    if (record && (face.family.toLowerCase()!==family.toLowerCase() || face.weight!==weight || face.italic!==!!style.italic)) substitutions.set(JSON.stringify([requested,weight,!!style.italic,style.path]),resolution);
     return {face,resolution,alternate:via==="replacement"&&rule?.substituteIndex>0};
   };
   const resolveFace = style => resolve(style).face;
-  const resolveStyle = style => {
-    const {face,resolution,alternate}=resolve(style),resolved={...style,fontFamily:face.family,fontWeight:face.weight,italic:face.italic};
+  const resolveStyle = style => resolvedStyle(style, true);
+  const resolvedStyle = (style, record) => {
+    const {face,resolution,alternate}=resolve(style,record),resolved={...style,fontFamily:face.family,fontWeight:face.weight,italic:face.italic};
     // A rich run's explicit bold flag must link from the named lightweight family, not its parent replacement.
     const sourceWeight = fontPolicyFor(resolution.sourceFamily)?.replacement?.weight;
     // FR-13: so does a family drawn with an alternate of its policy row (the declared replacement lacks the weight in this registry):
@@ -428,7 +428,7 @@ export function createFontRegistry(entries, options = {}, {allowEmpty = false, c
         else value.outline=null;
       }
       if (text.length<=2048) {
-        if (face.cache.size>=512&&!face.cache.has(key)) face.cache.delete(face.cache.keys().next().value);
+        if (face.cache.size>=MAX_FACE_METRICS&&!face.cache.has(key)) face.cache.delete(face.cache.keys().next().value);
         face.cache.set(key,value);
       }
     }
@@ -483,6 +483,8 @@ export function createFontRegistry(entries, options = {}, {allowEmpty = false, c
   };
   // Not part of the public registry (like fontNames): the number lazyFontNames compares to know the face pool changed.
   Object.defineProperty(registry, "facesGeneration", { get: () => generation });
+  // What `textMeasurement.resolveStyle` answers, without recording a substitution: the analysis's real-metrics pass (lazy-fonts.js).
+  Object.defineProperty(registry, "previewStyle", { value: style => resolvedStyle(style, false) });
   return registry;
-  function embedded(predicate) { return faces.filter(face=>predicate({family:face.family,weight:face.weight,italic:face.italic,scripts:face.scripts,embed:face.embed,fallbackOnly:face.fallbackOnly})).map(face=>({family:face.family,weight:face.weight,italic:face.italic,...(face.license ? {license:face.license} : {}),...(face.embed ? {embed:face.embed} : {}),dataUrl:`data:font/${face.format};base64,${base64(face.data)}`})); }
+  function embedded(predicate) { return faces.filter(face=>predicate({family:face.family,weight:face.weight,italic:face.italic,scripts:face.scripts,embed:face.embed,fallbackOnly:face.fallbackOnly})).map(face=>embeddedFace({family:face.family,weight:face.weight,italic:face.italic,...(face.license ? {license:face.license} : {}),...(face.embed ? {embed:face.embed} : {})},face)); }
 }
