@@ -1,4 +1,4 @@
-import { embed, resolveSlideContext, validate } from "@openpresentation/opf";
+import { embed, inlineChartData, inlineTableData, resolveSlideContext, validate } from "@openpresentation/opf";
 export { mountStudioFinder } from "./studio-finder.js";
 import { studioSelection, studioSelectionParams } from "./studio-navigation.js";
 export { studioSelection, studioSelectionParams };
@@ -39,6 +39,23 @@ export function blockObjects(deck, index, key) {
   }
   visit(deck.slides?.[index], "slides." + index);
   return found;
+}
+
+// Resolve the selected fields in the engine's order. A chart inherits the
+// dataset's provenance too, so only carry its columns and rows across decks.
+function standaloneBlock(kind, value, deck) {
+  let block;
+  if (kind === "chart") {
+    const { columns, rows } = inlineChartData(value, deck).data;
+    block = { chart: { ...value, data: { columns, rows } } };
+  } else {
+    block = { table: inlineTableData(value, deck) };
+  }
+  const sample = { name: "Example", slides: [{ blocks: [block] }] };
+  if (!validate(sample, { catalogs: [] }).valid) {
+    throw Error("This " + kind + " still needs other parts of the presentation. Copy the complete deck instead.");
+  }
+  return block;
 }
 
 export const chartStudio = {
@@ -801,6 +818,13 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
       await dom.defaultView.navigator.clipboard.writeText(JSON.stringify(value, null, 2));
       return "Copied " + scope;
     }));
+    if (adapter.kind === "chart" || adapter.kind === "table") {
+      button(controls, "Copy block with data", run(async (snapshot) => {
+        const block = standaloneBlock(adapter.kind, snapshot.target.value, snapshot.deck);
+        await dom.defaultView.navigator.clipboard.writeText(JSON.stringify(block, null, 2));
+        return "Copied the " + adapter.kind + " with inline data. Paste it into a slide’s blocks array.";
+      })).title = "Include all rows and the selected dataset fields, or all columns if no fields are specified. Omit data source details.";
+    }
     for (const action of actions) button(controls, action.label, run(action.run));
   }
   const subscriptions = [];

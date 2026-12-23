@@ -15,6 +15,8 @@
 
 ### 2026-12-23
 
+- **ST-02, ST-05.** Reproduced missing datasets after pasting a linked chart and table into a new presentation. **Copy block with data** includes the selected fields in dataset reference order, omits provenance and checks the block in a new deck. The existing copy actions keep their links. The shared panel browser test passed. In the installed offline review, both copies preserved visible rectangle geometry, fills and text in a fresh deck. Browser checks used a simulated clipboard.
+
 - **ST-02, ST-07.** The editor now offers column names for bubble size, bullet targets, stacked offsets, sunburst levels and error amounts. Completion respects selected dataset fields. The chart inspector and completion list share the engine's category labels across all sunburst rings. Column definitions followed the correct dataset in JSON and YAML. All 322 JSON keyboard cases and 28 source and chart checks passed. Verified source error recovery, preview and downloaded values for three charts in the installed offline review. All 47 Studio drafts reopened under the restrictive script policy.
 
 - **ST-04, ST-05.** Application branch `f5e3a17` opens a public or private copy at its first matching slide and requests a selection when several objects match there. Verified the same two charts online and offline with simulated account responses. A legacy gallery example opened on slide two and saved as a separate deck. All 149 draft tests and 47 offline reuse checks passed. Hosted verification remains open.

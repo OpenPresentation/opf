@@ -10,6 +10,8 @@ Timeline Studio lets you mark events as done, current or planned and clear a sta
 
 Chart autocomplete offers columns for bubble sizes, bullet targets, stacked offsets, sunburst levels and error bars. Highlight categories come from the chart's resolved data, including labels on every sunburst ring.
 
+Chart and Table Studios can copy a block with inline data for another deck. The copy keeps the selected columns in order and leaves out source queries and locations. Copy chart and Copy table keep the original data binding.
+
 Studios follow a selected block by ID when you reorder blocks in source. An unnamed block can also move if its contents still match exactly one block. When the selection is lost or ambiguous, choose an object again before copying or downloading a draft.
 
 Font Scheme Studio edits heading, body, accent and code faces. Where an OPF role overrides a PowerPoint font pair, changing the role preserves the underlying pair.

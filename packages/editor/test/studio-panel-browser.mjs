@@ -84,6 +84,42 @@ try {
   await ev(() => window.ed.session.applyPatch([{ op: "remove", path: "/slides/0/blocks/0" }]));
   assert.equal(await ev(() => window.b.selectedObject), undefined);
   assert.equal(await field("b").count(), 0);
+  // The raw payload keeps its link. A block for a different presentation
+  // contains only the requested fields, in order, without source metadata.
+  const revenue = { name: "Revenue", type: "number", format: "$#,##0", role: "measure", unit: "USD" };
+  const ref = { dataset: "sales", fields: ["Quarter", "Revenue"] };
+  const linked = {
+    name: "Sales",
+    datasets: { sales: {
+      columns: [revenue, "Internal", "Quarter"], rows: [[12, "private", "Q1"], [24, "hidden", "Q2"]],
+      datasource: { src: "./internal.csv" }, query: "Internal!A1",
+    } },
+    slides: [{ title: "Sales", blocks: [{ chart: { type: "column", data: ref } }, { table: ref }] }],
+  };
+  await ev(doc => {
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
+      writeText: async text => { window.copied = JSON.parse(text); },
+    } });
+    window.ed.setSourceText(JSON.stringify(doc), { rebase: false });
+  }, linked);
+  assert.equal(await ev(() => window.b.selectObject("slides.0.blocks.0.chart")), true);
+  const copy = async (panel, name) => {
+    await page.locator("#" + panel).getByRole("button", { name, exact: true }).click({ timeout: 5000 });
+    return ev(() => window.copied);
+  };
+  const rows = [["Q1", 12], ["Q2", 24]];
+  assert.deepEqual(await copy("b", "Copy chart"), linked.slides[0].blocks[0].chart);
+  const chartBlock = await copy("b", "Copy block with data");
+  assert.deepEqual(chartBlock, { chart: { type: "column", data: { columns: ["Quarter", revenue], rows } } });
+  assert.equal(await ev(() => window.c.selectObject("slides.0.blocks.1.table")), true);
+  assert.deepEqual(await copy("c", "Copy table"), ref);
+  const tableBlock = await copy("c", "Copy block with data");
+  assert.deepEqual(tableBlock, { table: { columns: ["Quarter", { name: "Revenue", format: "$#,##0" }], rows } });
+  assert.deepEqual(await ev(() => window.ed.getDocument()), linked);
+  const fresh = { name: "Fresh", slides: [{ title: "Sales", blocks: [chartBlock, tableBlock] }] };
+  await ev(doc => window.ed.setSourceText(JSON.stringify(doc), { rebase: false }), fresh);
+  assert.deepEqual(await ev(() => window.ed.getDocument()), fresh);
+  assert.equal(await ev(() => window.ed.session.validation.valid), true);
   await ev(() => { window.ed.destroy(); });
   assert.equal(await page.locator("#b > *, #c > *").count(), 0);
   // The same slide can advertise two different charts in the example gallery.
