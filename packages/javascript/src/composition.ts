@@ -9387,6 +9387,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const note = (): { block: number; shape: 'band'; note: true } | undefined => ruleOn('note-band') && closingNote(flowed, last) ? { block: last.index, shape: 'band', note: true } : undefined;
     const text = ruleOn('emphasis-band') ? plainText(last.block) : undefined;
     if (text === undefined) return note();
+    // opf#1747: a picture or shape the author sized (a badge) and the short text right after it are one statement: the text stays beside it.
+    const previous = record(flowed[flowed.length - 2]!.block);
+    if ((previous.shape !== undefined || previous.image !== undefined) && !Array.isArray(previous.blocks) && blockSize(previous) !== undefined) return undefined;
     const length = [...text].length, before = flowed.slice(0, -1).map((entry: { block: unknown }) => plainText(entry.block));
     const long = (other: string | undefined) => other === undefined || [...other].length > EMPHASIS_BAND_MAX_CHARACTERS;
     if (before.length === 1 && before[0] !== undefined && long(before[0]) && length <= EMPHASIS_PILL_MAX_CHARACTERS) return { block: last.index, shape: 'pill', follows: flowed[0]!.index };
