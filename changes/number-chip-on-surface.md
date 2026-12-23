@@ -1,6 +1,10 @@
 ---
-type: fixed
-packages: [opf, render, pptx]
+type: changed
+packages: [opf, render, pptx, editor]
 ---
 
-A number chip (`numbering.chip`) with no `fill` of its own, in a list on a card or another surface, takes a color that reads on that surface. It was chosen for the slide's background, so on a light card of a dark slide the chip was light on light. The preview and the PowerPoint export draw the same colors; a chip's own `fill` and `color` stay as written.
+Number badges are softer by default, and one on a card always shows.
+
+- A list number on a badge (`numbering[].chip` without a `fill`) is now a pale tint of the primary color with the number in the primary on a light ground, and a muted tone with a light number on a dark one, instead of a solid block. The colors are matched to the card, group or region behind the list, not only to the slide, so a badge no longer vanishes on a card that contrasts with its slide.
+- An arabic number on a badge has no period by default. Write `"suffix": "period"` to keep it.
+- The PowerPoint export writes the badge as a theme color, so it follows a theme change, and the import gives the badge back as written. Colors you set yourself stay as they are.

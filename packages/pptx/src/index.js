@@ -3207,11 +3207,11 @@ function pptxColor(value) {
 }
 
 // FR-12: a core IconPaint (a list marker's or a chip's color) as DrawingML color XML: the theme slot it names where the theme holds it
-// (with core's luminance transform), else the literal color (iconColor of src/icons.js).
+// (with core's saturation and luminance transforms), else the literal color (iconColor of src/icons.js).
 function paintXml(paint, context) {
   const value = iconColor(paint, context);
   if (typeof value === 'string') return solidColorXml(value);
-  return `<a:schemeClr val="${value.baseColor}">${value.lumMod !== undefined ? `<a:lumMod val="${Math.round(value.lumMod * 1000)}"/>` : ''}${value.lumOff !== undefined ? `<a:lumOff val="${Math.round(value.lumOff * 1000)}"/>` : ''}</a:schemeClr>`;
+  return `<a:schemeClr val="${value.baseColor}">${value.satMod !== undefined ? `<a:satMod val="${Math.round(value.satMod * 1000)}"/>` : ''}${value.lumMod !== undefined ? `<a:lumMod val="${Math.round(value.lumMod * 1000)}"/>` : ''}${value.lumOff !== undefined ? `<a:lumOff val="${Math.round(value.lumOff * 1000)}"/>` : ''}</a:schemeClr>`;
 }
 
 // Deck-level background for the slide master, so slides added in PowerPoint match. The written layout already uses bg1, so a theme

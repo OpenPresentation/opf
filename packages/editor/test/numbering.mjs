@@ -51,6 +51,12 @@ assert.equal(numberingValue([{ style: "roman-lower" }]), "roman-lower");
 assert.deepEqual(numberingValue([{ start: 3 }]), { start: 3 });
 assert.deepEqual(numberingValue([{ style: "alpha-upper", suffix: "paren" }]), { style: "alpha-upper", suffix: "paren" });
 assert.deepEqual(numberingValue([{ style: "arabic" }, { style: "arabic" }]), "arabic", "equal levels are one entry");
+// #1698: on a badge arabic numbers have no period by default, so only a written one is kept; the other styles keep theirs.
+assert.deepEqual(numberingValue([{ style: "arabic", chip: {} }]), { chip: {} });
+assert.deepEqual(numberingValue([{ style: "arabic", suffix: "none", chip: {} }]), { chip: {} });
+assert.deepEqual(numberingValue([{ style: "arabic", suffix: "period", chip: {} }]), { suffix: "period", chip: {} });
+assert.deepEqual(numberingValue([{ style: "alpha-upper", chip: {} }]), { style: "alpha-upper", chip: {} });
+assert.deepEqual(numberingState({ slides: [{ items: ["a"], numbering: { chip: {} } }] }, "slides.0.items").levels, [{ style: "arabic", start: 1, suffix: "none", chip: {} }]);
 assert.deepEqual(numberingValue([{ style: "arabic" }, { style: "alpha-lower", suffix: "paren" }, { style: "alpha-lower", suffix: "paren" }]), ["arabic", { style: "alpha-lower", suffix: "paren" }], "the last entry repeats");
 assert.deepEqual(numberingValue([{ style: "arabic" }, { style: "arabic", start: 2 }]), ["arabic", { start: 2 }]);
 for (const bad of [[], [{ style: "greek" }], [{ suffix: "colon" }], [{ start: 0 }], [{ start: 1.5 }], [{ start: 32768 }], Array.from({ length: MAX_NUMBERING_LEVELS + 1 }, (_, index) => ({ start: index + 1 }))])

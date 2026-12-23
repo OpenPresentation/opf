@@ -105,10 +105,13 @@ export function deriveListNumbering(paragraphs) {
   return {numbering: entries.length === 1 && entries[0] !== 'none' ? entries[0] : entries, starts, diagnostics};
 }
 
+/** The suffix core draws for a level that writes none: nothing for arabic numbers on a chip, else a period (core defaultNumberingSuffix). */
+const defaultSuffix = (style, chip) => chip && typeof chip === 'object' && style === 'arabic' ? 'none' : 'period';
+
 /** A canonical form of an authored `numbering`, for comparing two spellings of the same numbering. */
 export function canonicalNumbering(numbering) {
   const list = Array.isArray(numbering) ? numbering : [numbering];
-  const resolved = list.map(entry => entry === 'none' && Array.isArray(numbering) ? 'none' : typeof entry === 'string' ? {style: entry, start: 1, suffix: 'period'} : {style: entry?.style ?? 'arabic', start: entry?.start ?? 1, suffix: entry?.suffix ?? 'period', ...(entry?.color !== undefined ? {color: entry.color} : {}), ...(entry?.marker !== undefined ? {marker: entry.marker} : {})});
+  const resolved = list.map(entry => entry === 'none' && Array.isArray(numbering) ? 'none' : typeof entry === 'string' ? {style: entry, start: 1, suffix: 'period'} : {style: entry?.style ?? 'arabic', start: entry?.start ?? 1, suffix: entry?.suffix ?? defaultSuffix(entry?.style ?? 'arabic', entry?.chip), ...(entry?.color !== undefined ? {color: entry.color} : {}), ...(entry?.marker !== undefined ? {marker: entry.marker} : {})});
   while (resolved.length > 1 && JSON.stringify(resolved.at(-1)) === JSON.stringify(resolved.at(-2))) resolved.pop();
   return JSON.stringify(resolved);
 }
@@ -182,6 +185,11 @@ export function restoreNumberChips(document, records) {
     if (entry === 'none' || (typeof entry === 'object' && entry?.[key] !== undefined)) continue;
     // A style name becomes its object form; arabic, the default style, is left out as the import writes defaults.
     const next = typeof entry === 'string' ? {...(entry === 'arabic' ? {} : {style: entry}), [key]: structuredClone(value)} : {...entry, [key]: structuredClone(value)};
+    if (key === 'chip') {
+      // The number read from the file has the suffix it was drawn with: on a chip the default is left out, and a period is written.
+      const style = next.style ?? 'arabic', drawn = next.suffix ?? 'period';
+      if (drawn === defaultSuffix(style, next.chip)) delete next.suffix; else next.suffix = drawn;
+    }
     if (!Array.isArray(payload.numbering) && level === 0) { payload.numbering = next; continue; }
     // A level past the array's end takes the last entry: write the levels out to this one, so the chip stays on its own level.
     while (list.length <= level) list.push(list.at(-1));

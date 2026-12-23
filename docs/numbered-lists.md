@@ -36,7 +36,7 @@ Numbering = { style?: NumberingStyle (default "arabic"),
 - Styles draw `1.`, `I.`, `i.`, `A.`, `a.`; the suffix draws `1.` (`period`), `1)` (`paren`), `(1)` (`paren-both`) or `1` (`none`, FR-12). PowerPoint has a plain auto-number for arabic only (`arabicPlain`): another style with `suffix: "none"` draws its period and composition reports `numbering-adapted`.
 - FR-12: an array entry `"none"` leaves its level unnumbered: its entries draw the list's bullet (nothing with `design.list.bullet: "none"`) and do not count. A numbered first level over bulleted sub-items is `["arabic", "none"]`. An array of only `"none"` is an error; leave `numbering` out instead.
 - FR-12: `color` colors the level's numbers (default: the text's color).
-- FR-12: `chip` draws a [Chip](schema-reference.md#chip) behind each of the level's numbers: a preset `shape` (default `ellipse`) in `fill` (default the primary), the number in `color` (default the level's `color`). `{}` draws the default badge.
+- FR-12: `chip` draws a [Chip](schema-reference.md#chip) behind each of the level's numbers: a preset `shape` (default `ellipse`) in `fill`, the number in `color` (default the level's `color`). `{}` draws the default badge: soft colors matched to the card or slide behind it ([Icons](icons.md) has the rule), and arabic numbers without a period (`suffix` defaults to `none` there; write `"suffix": "period"` to keep it).
 - FR-12: a `"none"` level under a chip level keeps its own 1.1 em hanging indent.
 - FR-12: a region that draws its own step badges (`steps`, `numbered`) ignores the first level's `chip` and `color` (`numbering-adapted`).
 - `start` is the first number counted at that level. It is limited to 32767, the largest value `a:buAutoNum@startAt` holds; validation reports a list that would count past it.
@@ -78,7 +78,7 @@ The exporter writes, per entry marker line, `a:buAutoNum` with the scheme that m
 
 FR-12: `suffix: "none"` writes `arabicPlain`. A level's `color` writes `a:buClr` on its paragraphs. A `chip` writes a tagged preset shape (`a:prstGeom`) behind each number, which stays the paragraph's auto-number in the chip's color. A `"none"` level's paragraphs carry the list's bullet. Such a list is always written as measured text, never as the layout's native body.
 
-Import maps `a:buAutoNum` back to `numbering` (`type` to style and suffix, `startAt` to `start`, per level to an array, uniform to a single object or a style name) and a list whose counted numbers differ from the plain count to per-entry `start`. A scheme OPF has no equivalent for (for example the East Asian, Hebrew or Arabic numbering schemes) imports as `arabic` with a specific diagnostic. FR-12: `arabicPlain` imports as `suffix: "none"`, a level whose paragraphs all carry a bullet in a numbered list imports as `"none"`, and a tagged number chip gives its level its `chip` back.
+Import maps `a:buAutoNum` back to `numbering` (`type` to style and suffix, `startAt` to `start`, per level to an array, uniform to a single object or a style name) and a list whose counted numbers differ from the plain count to per-entry `start`. A scheme OPF has no equivalent for (for example the East Asian, Hebrew or Arabic numbering schemes) imports as `arabic` with a specific diagnostic. FR-12: `arabicPlain` imports as `suffix: "none"`, a level whose paragraphs all carry a bullet in a numbered list imports as `"none"`, and a tagged number chip gives its level its `chip` back (with `suffix: "period"` where its numbers carry one).
 
 ## Pagination
 

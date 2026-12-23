@@ -7,6 +7,7 @@ import {
   MAX_NUMBERING_START,
   NUMBERING_STYLE_OPTIONS,
   NUMBERING_SUFFIX_OPTIONS,
+  defaultSuffix,
   findNumberableLists,
   numberingState,
   numberingValue,
@@ -71,7 +72,7 @@ export function createNumberingPanel(container, options) {
     const prefix = `${id}-l${index}`, none = level.none === true;
     const style = h(doc, "select", { id: `${prefix}-style`, "data-field": "style", "data-level": index, disabled: !enabled }, ...optionElements(unnumberable ? [...NUMBERING_STYLE_OPTIONS, NONE_OPTION] : NUMBERING_STYLE_OPTIONS, none ? "none" : level.style));
     const start = h(doc, "input", { id: `${prefix}-start`, type: "number", min: 1, max: MAX_NUMBERING_START, step: 1, value: level.start ?? 1, "data-field": "start", "data-level": index, disabled: !enabled || none });
-    const suffix = h(doc, "select", { id: `${prefix}-suffix`, "data-field": "suffix", "data-level": index, disabled: !enabled || none }, ...optionElements(NUMBERING_SUFFIX_OPTIONS, level.suffix ?? "period"));
+    const suffix = h(doc, "select", { id: `${prefix}-suffix`, "data-field": "suffix", "data-level": index, disabled: !enabled || none }, ...optionElements(NUMBERING_SUFFIX_OPTIONS, level.suffix ?? defaultSuffix(level)));
     const badge = h(doc, "input", { id: `${prefix}-badge`, type: "checkbox", "data-field": "chip", "data-level": index, disabled: !enabled || none });
     badge.checked = level.chip !== undefined && level.chip !== "none";
     return h(doc, "div", { class: "opf-numbering-level", role: "group", "aria-label": label },
@@ -88,13 +89,15 @@ export function createNumberingPanel(container, options) {
       const own = state.levels[Math.min(index, state.levels.length - 1)] ?? {}, style = row.querySelector('[data-field="style"]').value;
       if (style === "none") return { none: true };
       const badge = row.querySelector('[data-field="chip"]').checked;
-      return {
+      const next = {
         style,
         start: Number(row.querySelector('[data-field="start"]').value),
-        suffix: row.querySelector('[data-field="suffix"]').value,
         ...(own.color !== undefined ? { color: own.color } : {}),
-        ...(badge ? { chip: own.chip ?? {} } : {}),
+        ...(badge ? { chip: own.chip && own.chip !== "none" ? own.chip : {} } : {}),
       };
+      // A suffix left at the default follows the default: putting the numbers on a badge drops their period, taking them off gives it back.
+      const suffix = row.querySelector('[data-field="suffix"]').value, before = own.suffix ?? defaultSuffix(own);
+      return { ...next, suffix: suffix === before && before === defaultSuffix(own) ? defaultSuffix(next) : suffix };
     }).slice(0, state.perLevel ? MAX_NUMBERING_LEVELS : 1);
   }
 
