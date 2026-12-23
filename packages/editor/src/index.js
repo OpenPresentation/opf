@@ -250,12 +250,14 @@ export function createEditorSession(input, options = {}) {
     if (patches.every(patch => patch.op === "test")) return {
       presentation: clone(presentation), patches: clonePatchOperations(patches), inversePatches: [], validation: nextValidation
     };
+    // Everything that can throw comes before the first change of state: a failed edit leaves the session, and its cached snapshot, as they were.
+    const ids = idForms({ patches: [before, patches], inversePatches: [next, inversePatches] });
+    const entry = { patches: clonePatchOperations(patches), inversePatches, meta };
     if (ownsName) followOpeningTitle = false;
     presentation = next;
     validation = nextValidation;
-    undoStack.push({ patches: clonePatchOperations(patches), inversePatches, meta });
+    undoStack.push(entry);
     redoStack.length = 0;
-    const ids = idForms({ patches: [before, patches], inversePatches: [next, inversePatches] });
     emit({
       type: "patch",
       patches: clonePatchOperations(patches),
@@ -457,13 +459,15 @@ export function createEditorSession(input, options = {}) {
       return { presentation: clone(presentation), patches: [], validation };
     },
     undo(meta = {}) {
-      const entry = undoStack.pop();
+      const entry = undoStack.at(-1);
       if (!entry) return null;
-      const before = presentation;
-      presentation = applyJsonPatch(presentation, entry.inversePatches);
-      validation = check(presentation);
+      const next = applyJsonPatch(presentation, entry.inversePatches);
+      const nextValidation = check(next);
+      const ids = idForms({ patches: [presentation, entry.inversePatches], redoPatches: [next, entry.patches] });
+      presentation = next;
+      validation = nextValidation;
+      undoStack.pop();
       redoStack.push(entry);
-      const ids = idForms({ patches: [before, entry.inversePatches], redoPatches: [presentation, entry.patches] });
       emit({
         type: "undo",
         patches: clonePatchOperations(entry.inversePatches),
@@ -481,13 +485,15 @@ export function createEditorSession(input, options = {}) {
       };
     },
     redo(meta = {}) {
-      const entry = redoStack.pop();
+      const entry = redoStack.at(-1);
       if (!entry) return null;
-      const before = presentation;
-      presentation = applyJsonPatch(presentation, entry.patches);
-      validation = check(presentation);
+      const next = applyJsonPatch(presentation, entry.patches);
+      const nextValidation = check(next);
+      const ids = idForms({ patches: [presentation, entry.patches], inversePatches: [next, entry.inversePatches] });
+      presentation = next;
+      validation = nextValidation;
+      redoStack.pop();
       undoStack.push(entry);
-      const ids = idForms({ patches: [before, entry.patches], inversePatches: [presentation, entry.inversePatches] });
       emit({
         type: "redo",
         patches: clonePatchOperations(entry.patches),
