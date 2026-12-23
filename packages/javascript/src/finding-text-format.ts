@@ -201,7 +201,14 @@ const shapeAdjustRange: RuleText = (finding) => {
 };
 
 const surfaceIgnored: RuleText = (finding) => {
-  const { reason } = params(finding);
+  const { reason, shape, source } = params(finding);
+  if (reason === "radius") {
+    const owner = { slide: "the slide's `design.card`", layout: "the slide's layout", deck: "the deck's `design.card`", theme: "the theme" }[text(source) ?? ""];
+    return {
+      message: `This ${code("radius")} changes nothing: the card's shape is ${text(shape) ?? "not roundRect"}${owner ? `, set by ${owner}` : ""}, and a radius rounds only a roundRect card.`,
+      next: `remove ${code("radius")}, or add ${code('"shape": "roundRect"')} next to it.`,
+    };
+  }
   if (reason === "emphasis") return { message: "This surface is inside a block or group on the emphasis surface, so it is not drawn.", next: "remove the surface, or move the block out of the group with `surface: emphasis`." };
   if (reason === "shape") return { message: "A shape block draws its own fill and outline, so its `surface` is not drawn.", next: "remove the surface and set the shape's `fill` and `stroke`." };
   if (reason === "placement") return { message: "A placed block is drawn at the slide's edge, so its `surface` is not drawn.", next: "remove the surface, or remove `placement`." };

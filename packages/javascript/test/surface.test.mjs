@@ -277,6 +277,34 @@ describe('surfaces that are not drawn are reported', () => {
   });
 });
 
+describe('a card corner is checked against the card\'s resolved shape (#1763)', () => {
+  const block = (surface = 'card') => ({ text: 'Harbor', surface });
+  const findings = (document, options = {}) => validate({ name: 'Corner', slides: [{ title: 'Plan', blocks: [block()] }], ...document }, { only: ['format'], ...options }).findings.map((finding) => [finding.ruleId, finding.path]);
+  const ellipse = { design: { card: { shape: 'ellipse' } } };
+  test('a radius under another level\'s shape changes nothing and is reported once, where it is written', () => {
+    assert.deepEqual(findings({ ...ellipse, slides: [{ title: 'Plan', design: { card: { radius: 12 } }, blocks: [block()] }] }), [['opf/surface-ignored', '/slides/0/design/card/radius']]);
+    assert.deepEqual(findings({ ...ellipse, slides: [{ title: 'Plan', blocks: [block({ preset: 'card', radius: 12 })] }] }), [['opf/surface-ignored', '/slides/0/blocks/0/surface/radius']]);
+    const theme = { name: 'Oval', colorScheme: 'office', fontScheme: 'office', design: { card: { shape: 'ellipse' } } };
+    const slide = { title: 'Plan', blocks: [block()] };
+    assert.deepEqual(findings({ catalogs: { custom: { themes: { oval: theme } } }, design: { theme: 'custom:oval', card: { radius: 12 } }, slides: [slide, slide] }).filter(([rule]) => rule === 'opf/surface-ignored'), [['opf/surface-ignored', '/design/card/radius']]);
+  });
+  test('the finding names the shape and the level that set it', () => {
+    const [finding] = validate({ name: 'Corner', ...ellipse, slides: [{ title: 'Plan', design: { card: { radius: 12 } }, blocks: [block()] }] }, { only: ['format'] }).findings;
+    assert.match(finding.message, /ellipse \(set by the deck's design\.card\)/);
+  });
+  test('an adjust value is checked against the shape another level set', () => {
+    assert.deepEqual(findings({ ...ellipse, slides: [{ title: 'Plan', design: { card: { adjust: { adj: 0.1 } } }, blocks: [block()] }] }), [['opf/shape-adjust-unknown', '/slides/0/design/card/adjust/adj']]);
+    assert.deepEqual(findings({ ...ellipse, slides: [{ title: 'Plan', blocks: [block({ preset: 'card', adjust: { adj: 0.1 } })] }] }), [['opf/shape-adjust-unknown', '/slides/0/blocks/0/surface/adjust/adj']]);
+    assert.deepEqual(findings({ slides: [{ title: 'Plan', blocks: [block({ preset: 'card', adjust: { adj: 0.9 } })] }] }), [['opf/shape-adjust-range', '/slides/0/blocks/0/surface/adjust/adj']]);
+  });
+  test('a corner that is drawn, or that a nearer level replaces, is not reported', () => {
+    assert.deepEqual(findings({ design: { card: { radius: 12 } } }), []);
+    assert.deepEqual(findings({ design: { card: { radius: 12 } }, slides: [{ title: 'Plan', design: { card: { shape: 'ellipse' } }, blocks: [block()] }] }), []);
+    assert.deepEqual(findings({ ...ellipse, slides: [{ title: 'Plan', design: { card: { shape: 'roundRect', radius: 12 } }, blocks: [block()] }] }), []);
+    assert.deepEqual(findings({ ...ellipse, slides: [{ title: 'Plan', blocks: [block({ preset: 'card', shape: 'roundRect', radius: 12 }), block({ fill: 'light2', radius: 12 })] }] }), []);
+  });
+});
+
 describe('fix: emphasis and design.contentBox became surface', () => {
   const rewrite = (document) => fix(document).document;
   test('emphasis: true is surface "emphasis"; false is "none" in a deck without cards and "card" in a deck with cards', () => {
