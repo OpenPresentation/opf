@@ -3,7 +3,7 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } 
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { check, frontMatter, localCode, pluginName, pluginText, renameSkills, pngSize, readmeWords, REPOSITORY_ROOT, setManifestVersion, sync } from './claude-plugin.mjs';
+import { ANTIGRAVITY_MANIFEST, ANTIGRAVITY_MCP, check, frontMatter, localCode, MAX_SKILL_BODY_BYTES, pluginName, pluginText, renameSkills, pngSize, readmeWords, REPOSITORY_ROOT, setManifestVersion, sync } from './claude-plugin.mjs';
 
 test('the plugin in this checkout passes', () => {
   assert.deepEqual(check(REPOSITORY_ROOT), []);
@@ -78,6 +78,26 @@ test('localCode names steps that install or run code on the device', () => {
   assert.deepEqual(localCode('run `opf fix deck.opf.json -i`'), ['an opf CLI command']);
   assert.deepEqual(localCode('node skills/opf-inspect/scripts/opf-inspect.mjs version'), ['a node script']);
   assert.deepEqual(localCode('```sh\nls\n```'), ['a shell block']);
+});
+
+test('the check covers the Antigravity manifest, its MCP file and the length of a skill', () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'opf-plugin-'));
+  try {
+    for (const part of ['skills', 'plugins', '.claude-plugin', '.cursor-plugin', 'packages/mcp/package.json']) cpSync(path.join(REPOSITORY_ROOT, part), path.join(dir, part), { recursive: true });
+    const manifest = path.join(dir, ANTIGRAVITY_MANIFEST);
+    writeFileSync(manifest, setManifestVersion(readFileSync(manifest, 'utf8'), '0.0.1').replace('assets/logo.png', 'assets/none.png'));
+    writeFileSync(path.join(dir, ANTIGRAVITY_MCP), '{ "mcpServers": { "opf": { "serverUrl": "https://example.com/mcp" } } }\n');
+    writeFileSync(path.join(dir, 'skills/opf-edit/SKILL.md'), `---\nname: opf-edit\ndescription: long\n---\n${'x'.repeat(MAX_SKILL_BODY_BYTES + 1)}\n`);
+    const problems = check(dir).join('\n');
+    assert.match(problems, /\.antigravity-plugin\/plugin\.json: version "0\.0\.1"/);
+    assert.match(problems, /\.antigravity-plugin\/plugin\.json: logo "assets\/none\.png"/);
+    assert.match(problems, /mcp_config\.json names opf https:\/\/example\.com\/mcp/);
+    sync(dir);
+    assert.match(check(dir).join('\n'), /opf-edit\/SKILL\.md: the text is \d+ bytes and Antigravity loads the first 24000/);
+    assert.doesNotMatch(check(dir).join('\n'), /version "0\.0\.1"/, 'sync sets the version of every manifest');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('a command left unmarked in a source skill fails the check of the plugin copy', () => {

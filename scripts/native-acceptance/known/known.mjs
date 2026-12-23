@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 export const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(HERE, '../../..');
 export const SCHEMA_FILE = path.join(HERE, 'known.schema.json');
-export const SKILL_FILE = path.join(ROOT, 'skills/opf-export/SKILL.md');
+export const SKILL_FILE = path.join(ROOT, 'skills/opf-export/references/keynote.md');
 export const markers = (target) => ({ start: `<!-- native-known:${target}:start -->`, end: `<!-- native-known:${target}:end -->` });
 
 const require = createRequire(path.join(ROOT, 'packages/javascript/package.json'));

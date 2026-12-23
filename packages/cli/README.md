@@ -41,16 +41,16 @@ The CLI installs all six bundled skill folders into the current project's `.agen
 inspection scripts. It requires no paid service, provider account or symlink privileges. Once the CLI is installed, these commands
 work offline.
 
-Use `--agent codex --global` for personal Codex skills, `--agent claude-code` or `--agent cursor` for those project skill
-directories, or `--directory <path>` for another compatible agent. The default `universal` target uses `.agents/skills`; its global
-target is `~/.agents/skills`. See [agent skill installation](https://github.com/OpenPresentation/opf/blob/main/docs/agent-skills.md)
+Use `--agent codex --global` for personal Codex skills, `--agent claude-code` for its project skill
+directory, or `--directory <path>` for another compatible agent. The default `universal` target uses `.agents/skills`; its global
+target is `~/.agents/skills`. Google Antigravity and the Grok Build desktop app read both; the Grok Build terminal app reads the global one. See [agent skill installation](https://github.com/OpenPresentation/opf/blob/main/docs/agent-skills.md)
 for the complete target mapping and update behavior. The installer preserves AGENTS.md and unrelated configuration and refuses to
 overwrite locally modified or unmanaged folders. `status` compares against the invoked CLI's bundled version without a network lookup.
 
 ## Use OPF from an MCP client
 
 ```sh
-claude mcp add opf -- npx -y @openpresentation/mcp     # Claude Code; Cursor and others: command npx, args -y @openpresentation/mcp
+claude mcp add opf -- npx -y @openpresentation/mcp     # Claude Code; others: command npx, args -y @openpresentation/mcp
 ```
 
 The MCP server for OPF is its own package, [`@openpresentation/mcp`](https://github.com/OpenPresentation/opf/blob/main/docs/mcp.md),

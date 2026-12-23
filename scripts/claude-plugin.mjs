@@ -4,6 +4,7 @@
 // skills have another name in the plugin (PLUGIN_NAMES): skills/opf-author is opf-create, skills/opf-presets is opf-catalog.
 // A plugin's folder is all that is installed, so the copies are real files, never links.
 // Grok Build reads .cursor-plugin/plugin.json and mcp.json from that folder and .cursor-plugin/marketplace.json at the root.
+// Google Antigravity reads .antigravity-plugin/plugin.json and mcp_config.json from that folder.
 //
 //   node scripts/claude-plugin.mjs sync     copy skills/<name>/ into plugins/opf/skills/<name>/ and set the plugin's version
 //                                           to the shared package version
@@ -19,12 +20,17 @@ export const REPOSITORY_ROOT = path.resolve(path.dirname(fileURLToPath(import.me
 export const PLUGIN_DIR = 'plugins/opf';
 export const MANIFEST = `${PLUGIN_DIR}/.claude-plugin/plugin.json`;
 export const MARKETPLACE = '.claude-plugin/marketplace.json';
-/** The same plugin for Grok Build (the former Cursor marketplace): its own manifest and MCP file beside Claude's, same skills. */
+/** The same plugin for Grok Build (Cursor until 2026-11-30): its own manifest and MCP file beside Claude's, same skills. */
 export const BUILD_MANIFEST = `${PLUGIN_DIR}/.cursor-plugin/plugin.json`;
 export const BUILD_MCP = `${PLUGIN_DIR}/mcp.json`;
 export const BUILD_MARKETPLACE = '.cursor-plugin/marketplace.json';
+/** The same plugin for Google Antigravity: its own manifest and MCP file (a remote server's address is `serverUrl` there), same skills. */
+export const ANTIGRAVITY_MANIFEST = `${PLUGIN_DIR}/.antigravity-plugin/plugin.json`;
+export const ANTIGRAVITY_MCP = `${PLUGIN_DIR}/mcp_config.json`;
+/** Antigravity loads only this much of a skill's text after the front matter; `agy plugin validate` warns above it. */
+export const MAX_SKILL_BODY_BYTES = 24_000;
 /** Every manifest that carries the packages' version. */
-export const MANIFESTS = [MANIFEST, BUILD_MANIFEST];
+export const MANIFESTS = [MANIFEST, BUILD_MANIFEST, ANTIGRAVITY_MANIFEST];
 /** Skills that exist only in the plugin. */
 export const PLUGIN_ONLY_SKILLS = ['opf-view'];
 /**
@@ -231,6 +237,8 @@ export function check(root = REPOSITORY_ROOT) {
       if (fields.name !== name) problems.push(`${PLUGIN_DIR}/skills/${name}/SKILL.md: name is ${JSON.stringify(fields.name)}, not ${name}`);
       if (!fields.description) problems.push(`${PLUGIN_DIR}/skills/${name}/SKILL.md has no description`);
     }
+    const body = Buffer.byteLength(readFileSync(file, 'utf8').replace(/^---\n[\s\S]*?\n---\n/u, ''));
+    if (body > MAX_SKILL_BODY_BYTES) problems.push(`${PLUGIN_DIR}/skills/${name}/SKILL.md: the text is ${body} bytes and Antigravity loads the first ${MAX_SKILL_BODY_BYTES}: move detail into the source skill's references/`);
     const stale = Object.keys(PLUGIN_NAMES).filter((old) => new RegExp(`(?<![\\w/.-])${old}(?![\\w/-])`, 'u').test(readFileSync(file, 'utf8')));
     if (stale.length) problems.push(`${PLUGIN_DIR}/skills/${name}/SKILL.md names ${stale.join(', ')}; the plugin calls it ${stale.map(pluginName).join(', ')}`);
   }
@@ -310,6 +318,23 @@ export function check(root = REPOSITORY_ROOT) {
     const entry = (buildMarketplace.plugins ?? []).find((plugin) => plugin.name === build?.name);
     if (!entry) problems.push(`${BUILD_MARKETPLACE} does not list the plugin ${build?.name}`);
     else if (path.posix.normalize(entry.source ?? '') !== PLUGIN_DIR) problems.push(`${BUILD_MARKETPLACE}: source of ${entry.name} is ${entry.source}, not ./${PLUGIN_DIR}`);
+  }
+
+  // The Antigravity manifest and MCP file: the same plugin, name, version and server as Claude's.
+  const antigravity = json(ANTIGRAVITY_MANIFEST);
+  if (antigravity && manifest) {
+    for (const key of ['name', 'version', 'license']) if (antigravity[key] !== manifest[key]) problems.push(`${ANTIGRAVITY_MANIFEST}: ${key} ${JSON.stringify(antigravity[key])} is not ${MANIFEST}'s ${JSON.stringify(manifest[key])}: run node scripts/claude-plugin.mjs sync`);
+    for (const key of ['displayName', 'description', 'author', 'suggestedPrompts']) if (!antigravity[key]) problems.push(`${ANTIGRAVITY_MANIFEST}: ${key} is missing (the Antigravity Marketplace requires it)`);
+    if ((antigravity.suggestedPrompts ?? []).length > 3) problems.push(`${ANTIGRAVITY_MANIFEST}: at most 3 suggestedPrompts`);
+    const logo = antigravity.logo ?? '';
+    if (!logo || logo.startsWith('/') || logo.split('/').includes('..') || !existsSync(path.join(pluginRoot, logo))) problems.push(`${ANTIGRAVITY_MANIFEST}: logo ${JSON.stringify(logo)} is not a relative path to a file in the plugin`);
+  }
+  const antigravityMcp = json(ANTIGRAVITY_MCP);
+  if (antigravityMcp && mcp) {
+    const claude = Object.entries(mcp.mcpServers ?? {}).map(([name, server]) => `${name} ${server.url}`).sort().join(', ');
+    const own = Object.entries(antigravityMcp.mcpServers ?? {}).map(([name, server]) => `${name} ${server.serverUrl}`).sort().join(', ');
+    if (own !== claude) problems.push(`${ANTIGRAVITY_MCP} names ${own || 'no server'}, not ${PLUGIN_DIR}/.mcp.json's ${claude}`);
+    for (const [name, server] of Object.entries(antigravityMcp.mcpServers ?? {})) if (server.command || server.headers) problems.push(`${ANTIGRAVITY_MCP}: ${name} must be a remote server with no command and no headers`);
   }
 
   // README, license and the files the directory accepts.
