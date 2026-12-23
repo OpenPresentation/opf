@@ -542,8 +542,16 @@ export async function verifyRelease(deps, version, { tag = defaultTag(version), 
 export const RELEASE_BODY_LIMIT = 120_000;
 const REPOSITORY_URL = 'https://github.com/OpenPresentation/opf';
 
+/** The release's highlights, docs/releases/<version>.md, with `{tag}` and `{images}` filled in; '' when the release has none. */
+export function releaseHighlights(root, version) {
+  const file = path.join(root, 'docs', 'releases', `${version}.md`);
+  if (!existsSync(file)) return '';
+  const images = `https://raw.githubusercontent.com/OpenPresentation/opf/${tagOf(version)}/docs/images/releases/${version}`;
+  return readFileSync(file, 'utf8').replace(/\r\n/g, '\n').replaceAll('{images}', images).replaceAll('{tag}', tagOf(version)).trim();
+}
+
 /**
- * The GitHub release body: the package changelog sections grouped by package, then the packages released with no change. Notes longer
+ * The GitHub release body: the highlights (releaseHighlights), then the package changelog sections grouped by package, then the packages released with no change. Notes longer
  * than `limit` (0.32.0's were 303,081 characters, and GitHub refused them) become a list of each package's changelog at the tag, or of
  * the release's fragments for a prerelease, so the release is always created.
  */
@@ -568,12 +576,14 @@ export function releaseNotes(root, version, { date = new Date().toISOString().sl
     else sections.push(`## ${name}\n\n${body}`);
   }
   if (unchanged.length) sections.push(`Released with the set, no changes: ${unchanged.map((name) => `\`${name}\``).join(', ')}.`);
+  const highlights = releaseHighlights(root, version);
+  const lead = highlights ? `${highlights}\n\n` : '';
   const body = `${sections.join('\n\n')}\n`;
-  if (body.length <= limit) return body;
+  if (lead.length + body.length <= limit) return `${lead}${body}`;
   const links = prerelease
     ? [`- [The release's changelog fragments](${REPOSITORY_URL}/tree/${tagOf(version)}/changes)`]
     : PACKAGES.map(({ key, name }) => `- [${name}](${REPOSITORY_URL}/blob/${tagOf(version)}/${config.targets[key].split(path.sep).join('/')})`);
-  return `The notes of ${version} are longer than a GitHub release allows (${body.length.toLocaleString('en-US')} characters), so they are in ${prerelease ? 'the fragments' : "each package's changelog"} at ${tagOf(version)}:\n\n${links.join('\n')}\n`;
+  return `${lead}${lead ? '## Full changelog\n\n' : ''}The notes of ${version} are longer than a GitHub release allows (${body.length.toLocaleString('en-US')} characters), so they are in ${prerelease ? 'the fragments' : "each package's changelog"} at ${tagOf(version)}:\n\n${links.join('\n')}\n`;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -658,6 +668,7 @@ export async function main(argv = process.argv.slice(2), deps = defaultDeps()) {
     const body = releaseNotes(path.resolve(options.dir ?? REPOSITORY_ROOT), version);
     if (options.out) writeFileSync(options.out, body);
     else process.stdout.write(body);
+    if (body.startsWith('The notes of ')) console.error(`::warning::The release page of ${version} holds only changelog links: write docs/releases/${version}.md (docs/releases/README.md).`);
     return body;
   }
   if (command === 'order') {
