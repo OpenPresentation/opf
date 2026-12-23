@@ -71,7 +71,7 @@ test('drift warns only past half the plan and two minutes, and never fails', () 
 });
 
 test('the committed weights and LEG_PLAN plan every leg of a full run at under nine minutes', () => {
-  const decision = scope({ files: ['scripts/a.mjs'], graph: loadGraph(process.cwd()).graph });
+  const decision = scope({ files: ['scripts/run-tests.mjs'], graph: loadGraph(process.cwd()).graph });
   const plan = planDecision(decision);
   assert.equal(plan.legs.length, decision.legs.length);
   for (const leg of plan.legs) assert.notEqual(leg.minutes, null, `${leg.name} has planned minutes`);
