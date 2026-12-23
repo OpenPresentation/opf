@@ -1,4 +1,4 @@
-import {XMLParser} from 'fast-xml-parser';
+import {XMLParser} from './xml.js';
 import {attachTextTags,decodeTextTag} from './code-provenance.js';
 
 const TAG='OPF_CARD_V1',REL='http://schemas.openxmlformats.org/officeDocument/2006/relationships/tags';

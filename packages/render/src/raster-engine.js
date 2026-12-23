@@ -11,9 +11,10 @@ const databases = new Map();
 /**
  * Draws `svg` to PNG at `scale` over `background` (any CSS color), with the faces of `font`: `{ fontFiles, fontDirs,
  * loadSystemFonts, defaultFontFamily }`. The picture is the drawing's size times the scale, rounded to whole
- * pixels. Pictures come from `data:` URLs only: the drawing never reads a file.
+ * pixels. Pictures come from `data:` URLs only: the drawing never reads a file. With `pixels` it gives the picture's RGBA bytes
+ * (`{ pixels, width, height }`, the ones the PNG would hold) and writes no PNG. Drawing and encoding run off the main thread.
  */
-export async function drawSvg(svg, { font, scale = 1, background, dpi = 96 }) {
+export async function drawSvg(svg, { font, scale = 1, background, dpi = 96, pixels = false }) {
   const { fontdb, guard, resvg, svgtypes, tiny_skia, usvg } = await loadConverter("resvg-napi");
   const owned = [];
   const own = value => (owned.push(value), value);
@@ -29,8 +30,8 @@ export async function drawSvg(svg, { font, scale = 1, background, dpi = 96 }) {
     const pixmap = own(new tiny_skia.Pixmap(width, height));
     const { red, green, blue, alpha } = own(svgtypes.Color.fromStr(background));
     pixmap.fill(own(tiny_skia.Color.fromRgba8(red, green, blue, alpha)));
-    resvg.render(tree, own(tiny_skia.Transform.fromScale(width / size.width(), height / size.height())), pixmap);
-    return { png: new Uint8Array(pixmap.encodePng()), width, height };
+    await resvg.renderAsync(tree, own(tiny_skia.Transform.fromScale(width / size.width(), height / size.height())), pixmap);
+    return pixels ? { pixels: new Uint8Array(pixmap.takeDemultiplied()), width, height } : { png: new Uint8Array(await pixmap.encodePngAsync()), width, height };
   } finally {
     for (const value of owned) value.dispose();
   }

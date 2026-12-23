@@ -101,7 +101,7 @@ import { chartErrorBarColor, chartErrorBarsSupported, chartMapPlan, chartOffsetS
 import { bandPlan, bandChartType, bandAxisOptions, applyChartBands, applyBulletTarget, readNativeBands } from "./chart-bands.js";
 import { colorContext, resolveColorRefValue, resolveExportColor, resolveVariableColors } from "./color-ref.js";
 import { unzipSync, zipSync } from "fflate";
-import { XMLParser } from "fast-xml-parser";
+import { XMLParser, keepParsedXml } from "./xml.js";
 import {
   hasContentVariables,
   isTemplate,
@@ -251,6 +251,10 @@ export {READERS, readerOptions} from './reader-options.js';
 export {fromOdp} from './odp-import.js';
 
 export async function toPptx(input, options = {}) {
+  return keepParsedXml(() => writeDeck(input, options));
+}
+
+async function writeDeck(input, options) {
   options = withReader(options);
   if (options.bodyText !== undefined && !['measured', 'native'].includes(options.bodyText)) {
     throw new OPFPptxError('invalid-body-text-mode', 'bodyText must be measured or native.', {path: 'options.bodyText'});
@@ -559,6 +563,10 @@ export async function toPptx(input, options = {}) {
 }
 
 export async function fromPptx(input, options = {}) {
+  return keepParsedXml(() => readDeck(input, options));
+}
+
+async function readDeck(input, options) {
   // Opt-in raw shape signals (import-signals.js). Validated first so a bad option fails before any work.
   const signalLimits = normalizeSignalOptions(options.signals, (code, message, details) => new OPFPptxError(code, message, details));
   // OPF 0.15 (FA-23): catalogs the host registered (core `Catalog[]`, never fetched). Theme and color-scheme recovery and

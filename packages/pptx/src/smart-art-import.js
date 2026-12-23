@@ -15,7 +15,7 @@
 //
 // Text is never lost silently: what none of these keeps (a transition's text, a node no connection reaches, a node's picture, run
 // formatting a Mermaid label does not carry) is a finding naming it.
-import {XMLParser} from 'fast-xml-parser';
+import {XMLParser} from './xml.js';
 import {SMART_ART_LAYOUTS} from '@openpresentation/opf/composition';
 import {drawsLook, importNativeShape, loadedShapeGeometry, placement, readColor, readDrawnShapes, shapePadding} from './shape-import.js';
 import {opfLayoutKind} from './smart-art-layouts.js';

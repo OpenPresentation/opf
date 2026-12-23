@@ -1,5 +1,5 @@
 // CE-01: the validators generated at build time (scripts/validators-codegen.mjs) give the same verdicts and the same errors as
-// Ajv compiling the schemas at runtime, and they are what the worker conditions (and `@openpresentation/opf/precompiled`) load.
+// Ajv compiling the schemas at runtime, and they are what the `node` and worker conditions (and `@openpresentation/opf/precompiled`) load.
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
@@ -156,11 +156,11 @@ describe('the engine a host gets', { concurrency: true }, () => {
 			return { status: error.code ?? 1, stderr: String(error.stderr ?? error.message) };
 		}
 	};
-	const expected = run('ajv', []);
+	const expected = run('ajv', [], ['ajv']);
 
-	test('the default build compiles with Ajv, and a host that forbids code generation cannot run it', async () => {
+	test('the browser engine compiles with Ajv, and a host that forbids code generation cannot run it', async () => {
 		assert.equal((await expected).status, 0, (await expected).stderr.slice(0, 2000));
-		const denied = await run('denied', [NO_CODEGEN], [], { OPF_EDGE_LIMIT: '3' });
+		const denied = await run('denied', [NO_CODEGEN], ['ajv'], { OPF_EDGE_LIMIT: '3' });
 		assert.equal(denied.status, 0, denied.stderr.slice(0, 2000));
 		const messages = Object.values(denied.results).map((entry) => entry.error ?? '');
 		assert.equal(messages.length, 3);
@@ -171,7 +171,8 @@ describe('the engine a host gets', { concurrency: true }, () => {
 		['workerd', ['--conditions=workerd'], []],
 		['worker', ['--conditions=worker'], []],
 		['edge-light', ['--conditions=edge-light'], []],
-		['the precompiled import', [], ['precompiled']],
+		['node', [], []],
+		['the precompiled import', [], ['ajv-precompiled']],
 	]) {
 		test(`${name}: validates the examples with no code generation, with the verdicts and findings of Ajv`, async () => {
 			const result = await run(name.replaceAll(' ', '-'), [NO_CODEGEN, ...flags], args);

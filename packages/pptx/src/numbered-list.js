@@ -8,7 +8,7 @@
 // shallower or unnumbered paragraph ends the deeper sequences), then the numbers of the whole list are expressed as the
 // shortest `numbering` plus per-entry `start` values that reproduce them.
 
-import {XMLParser} from 'fast-xml-parser';
+import {XMLParser} from './xml.js';
 import {attachTextTags, decodeTextTag} from './code-provenance.js';
 
 const STYLES = ['arabic', 'roman-upper', 'roman-lower', 'alpha-upper', 'alpha-lower'];

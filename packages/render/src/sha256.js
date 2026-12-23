@@ -1,5 +1,5 @@
-// SHA-256 in plain JavaScript (FIPS 180-4), so the vector PDF writer needs neither node:crypto nor Web Crypto (which is
-// asynchronous) and runs the same in Node and in a browser. Returns the 32-byte digest.
+// SHA-256 in plain JavaScript (FIPS 180-4), so the vector PDF writer needs no Web Crypto (which is asynchronous) and
+// runs the same in Node and in a browser. Returns the 32-byte digest.
 
 const K = new Uint32Array([
   0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
@@ -8,8 +8,26 @@ const K = new Uint32Array([
   0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
 ]);
 
+// Node's own SHA-256 where the runtime hands it out (process.getBuiltinModule: no import a browser bundle would have to resolve). The
+// digest is the same; a font file takes a hundredth of the time.
+let native;
+const nativeHash = () => {
+  if (native === undefined) {
+    native = null;
+    try { native = globalThis.process?.getBuiltinModule?.("node:crypto")?.createHash ?? null; } catch { /* the JavaScript below */ }
+  }
+  return native;
+};
+
 export function sha256Bytes(input) {
   const data = input instanceof Uint8Array ? input : new Uint8Array(input);
+  const createHash = nativeHash();
+  if (createHash) return new Uint8Array(createHash("sha256").update(data).digest());
+  return sha256Script(data);
+}
+
+/** The digest in plain JavaScript. `data` is a Uint8Array. */
+export function sha256Script(data) {
   const length = data.length;
   const padded = new Uint8Array(((length + 9 + 63) >> 6) << 6);
   padded.set(data);

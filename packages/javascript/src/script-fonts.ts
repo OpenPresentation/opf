@@ -252,6 +252,8 @@ function inferScript(tag: string): string | undefined {
   }
 }
 
+/** The vocabulary by canonical lower-case tag; the first entry of a tag wins. */
+let vocabularyByTag: Map<string, LanguageVocabulary> | undefined;
 /**
  * Match a BCP-47 tag to the engine's language vocabulary without locale data: an exact (case-insensitive,
  * deprecated subtags replaced) tag first, then the same language and script preferring the same region, then an
@@ -261,7 +263,8 @@ function matchLanguageTag(tag: string): LanguageVocabulary | undefined {
   const wanted = splitTag(tag);
   if (!wanted) return undefined;
   const key = canonicalTag(tag).toLowerCase();
-  const exact = LANGUAGES.find((entry) => canonicalTag(entry.tag).toLowerCase() === key);
+  vocabularyByTag ??= new Map([...LANGUAGES].reverse().map((entry) => [canonicalTag(entry.tag).toLowerCase(), entry]));
+  const exact = vocabularyByTag.get(key);
   if (exact) return exact;
   const language = matchingLanguages[wanted.language] ?? wanted.language;
   const script = wanted.script ?? vendoredScript(language, wanted.region);

@@ -1,4 +1,4 @@
-import {XMLParser} from 'fast-xml-parser';
+import {XMLParser} from './xml.js';
 import {rowCells} from '@openpresentation/opf';
 import {checkFormat, checkImportedFormat, isValidFormat} from './format-check.js';
 import {stripNumeralShape} from './numeral-shapes.js';
