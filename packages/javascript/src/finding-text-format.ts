@@ -790,10 +790,11 @@ const unresolvedReference: RuleText = (finding, _context, helpers) => {
   const suggestions = (finding.suggestions ?? []).slice(0, 5).map((entry) => String(entry.value));
   if (embedded) {
     // OPF 0.35: an embedded copy of a built-in layout from before 0.35 carries the fix that takes the current record.
+    const moved = (finding.fixes ?? []).some((fix) => fix.id === "move-title-keys");
     const current = (finding.fixes ?? []).some((fix) => fix.id === "use-current-record" || fix.id === "rename-layout");
     return {
       message: `${noun} ${code(reference)} is embedded, but the record is invalid.`,
-      next: current ? `take the current record (the fix does, as do ${code("opf fix -i")} and ${code("opf embed -i")}).` : `fix the record named in the other problems, or remove the reference.`,
+      next: moved ? `move its title keys to the 0.38 form (the fix does, as do ${code("opf fix -i")} and ${code("opf embed -i")}).` : current ? `take the current record (the fix does, as do ${code("opf fix -i")} and ${code("opf embed -i")}).` : `fix the record named in the other problems, or remove the reference.`,
     };
   }
   const message =
