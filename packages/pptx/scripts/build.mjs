@@ -70,6 +70,7 @@ await copyFile(new URL('src/entry-ids.js', root), new URL('entry-ids.js', dist))
 await copyFile(new URL('src/connectors.js', root), new URL('connectors.js', dist));
 await copyFile(new URL('src/chart-scheme-colors.js', root), new URL('chart-scheme-colors.js', dist));
 await copyFile(new URL('src/chart-order.js', root), new URL('chart-order.js', dist));
+await copyFile(new URL('src/chart-look.js', root), new URL('chart-look.js', dist));
 await copyFile(new URL('src/chart-fallback.js', root), new URL('chart-fallback.js', dist));
 await copyFile(new URL('src/data-provenance.js', root), new URL('data-provenance.js', dist));
 await copyFile(new URL("src/index.d.ts", root), new URL("index.d.ts", dist));
