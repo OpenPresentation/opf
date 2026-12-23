@@ -2,9 +2,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { gallery } from '@openpresentation/gallery';
-import { allocateRows, arrangementPaint, colorContrast, composeSlide, cycleLoop } from '../dist/composition.js';
-import { resolveChartData } from '../dist/index.js';
+import { galleryIconSets } from '@openpresentation/gallery/icon-sets';
+import { allocateRows, arrangementPaint, colorContrast, composeSlide, cycleLoop, ensureIcons } from '../dist/composition.js';
+import { resolveChartData, resolveSlideContext } from '../dist/index.js';
 
+const catalogs = [gallery, galleryIconSets()];
 const compose = (slide, options = {}) => composeSlide(slide, { layout: gallery.layouts[slide.layout], ...options });
 const bottom = box => box.y + box.height;
 
@@ -71,11 +73,12 @@ test('a line that says something after its colon stays text over a list, and a p
   assert.deepEqual(eyebrows('Item 1: Persian number'), []);
 });
 
-test('an icon over a card heading never costs the card its text size', () => {
+test('an icon over a card heading never makes the card text smaller than it is with the icon beside it', async () => {
   const cards = [['By the bag', 'At the counter, roasted this week.'], ['By subscription', 'A bag at your door every second Friday.'], ['Wholesale', 'Cafes and offices, from five kilos.']];
-  const sizes = icon => compose({ layout: 'pillars', title: 'Three ways to buy', blocks: cards.map(([text, description]) => ({ items: [{ text, description, ...(icon ? { icon: 'lucide:repeat' } : {}) }] })) })
-    .items.filter(item => item.field === 'items').map(item => item.text.listEntries[0]).map(entry => ({ size: entry.description.fontSize, over: entry.icon ? entry.icon.cy < entry.textBox.y : undefined }));
-  const iconed = sizes(true);
-  assert.deepEqual(iconed.map(entry => entry.over), [true, true, true]);
-  assert.deepEqual(iconed.map(entry => entry.size), sizes(false).map(entry => entry.size));
+  const deck = { $schema: 'https://openpresentation.org/schema/opf/v1', design: { theme: 'studio' }, slides: [{ layout: 'pillars', title: 'Three ways to buy', blocks: cards.map(([text, description]) => ({ items: [{ text, description, icon: 'lucide:repeat' }] })) }] };
+  await ensureIcons(deck, { catalogs });
+  const context = resolveSlideContext(deck, 0), composed = composeSlide(context.slide, context.options);
+  const entries = composed.items.filter(item => item.field === 'items').map(item => item.text.listEntries[0]).map(entry => ({ size: entry.description.fontSize, over: entry.icon?.cy < entry.textBox.y }));
+  // 37 px is the size with the icon beside the heading; the chip's own row once stopped the text a step short of it, at 32.
+  assert.deepEqual(entries, Array(3).fill({ size: 37, over: true }));
 });
