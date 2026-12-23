@@ -13778,6 +13778,20 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       item.frameBox = acceptedBox({ ...frame, height: Math.min(frame.height, bottom - frame.y + (item.box.y - frame.y)) });
     }
   };
+  // The top and bottom of what a metric draws. Its icon chip is drawn over its visible parts at the end (placeIcons), in the band its cell
+  // reserved above them: the chip and ICON_CHIP_GAP of it. The band is part of the metric's content here, so a moved row never sets its chip
+  // on the row above.
+  const metricExtent = (item: ComposedItem, layout: MetricLayout): [number, number] => {
+    const chip = pendingIcons.find(pending => pending.metric && pending.members[0] === item), band = chip ? chip.diameter * (1 + ICON_CHIP_GAP) : 0;
+    const boxes = [layout.bounds, ...layout.parts.filter(part => part.visible).map(part => part.box), ...(layout.trendBox ? [layout.trendBox] : []), ...(layout.deltaPill ? [layout.deltaPill.box] : [])];
+    const top = Math.min(...boxes.map(box => box.y)), drawn = layout.parts.filter(part => part.visible && part.fit).map(part => part.box.y);
+    return [band ? Math.min(top, (drawn.length ? Math.min(...drawn) : item.box.y) - band) : top, Math.max(...boxes.map(box => box.y + box.height))];
+  };
+  /** Whether a metric laid out in a moved cell draws the same parts at the same sizes on the same lines. */
+  const sameMetricParts = (before: MetricLayout, after: MetricLayout): boolean => {
+    const sizes = (layout: MetricLayout) => layout.parts.map(part => `${part.role}:${part.visible}:${part.fit?.fontSize ?? 0}:${part.fit?.lines.length ?? 0}`).join('|');
+    return !after.overflow && after.diagnostics.length <= before.diagnostics.length && sizes(after) === sizes(before) && after.arrangement === before.arrangement;
+  };
   // RR-105 (coverage finding 03): a body of metrics alone in two or more rows of equal cells, drawn without cards, spaces its rows evenly: each
   // row's metrics are top-anchored in their cells, so a row of bare values left a wide gap under it and the row of values with labels and
   // deltas sat low. The rows' contents (the tallest metric of each) are set with one gap above, between and below them in the rows' area,
@@ -13788,16 +13802,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (regions.length || body.length < 3 || !body.every(({ item, index }) => item.metricLayout && !item.metricLayout.overflow && !item.frameBox && !item.emphasis && metricMoves.has(index))) return;
     const rows = [...new Set(body.map(({ item }) => round(item.box.y)))].sort((a, b) => a - b);
     if (rows.length < 2 || new Set(body.map(({ item }) => round(item.box.height))).size !== 1) return;
-    // A metric's icon chip is drawn over its visible parts at the end (placeIcons), in the band its cell reserved above them: the chip and
-    // ICON_CHIP_GAP of it. The band is part of the metric's content here, so a moved row never sets its chip on the row above.
-    const chipBands = new Map(pendingIcons.filter(pending => pending.metric).map(pending => [pending.members[0]!, pending.diameter * (1 + ICON_CHIP_GAP)] as const));
-    const extent = (item: ComposedItem, layout: MetricLayout): [number, number] => {
-      const boxes = [layout.bounds, ...layout.parts.filter(part => part.visible).map(part => part.box), ...(layout.trendBox ? [layout.trendBox] : []), ...(layout.deltaPill ? [layout.deltaPill.box] : [])];
-      const top = Math.min(...boxes.map(box => box.y)), band = chipBands.get(item) ?? 0, drawn = layout.parts.filter(part => part.visible && part.fit).map(part => part.box.y);
-      return [band ? Math.min(top, (drawn.length ? Math.min(...drawn) : item.box.y) - band) : top, Math.max(...boxes.map(box => box.y + box.height))];
-    };
     const rowOf = (item: ComposedItem) => rows.indexOf(round(item.box.y));
-    const spans = rows.map((_, row) => body.filter(({ item }) => rowOf(item) === row).map(({ item }) => extent(item, item.metricLayout!)));
+    const spans = rows.map((_, row) => body.filter(({ item }) => rowOf(item) === row).map(({ item }) => metricExtent(item, item.metricLayout!)));
     const tops = spans.map(span => Math.min(...span.map(([top]) => top))), heights = spans.map((span, row) => Math.max(...span.map(([, bottom]) => bottom)) - tops[row]!);
     // The area starts at the first row's cells, their chip bands included.
     const areaTop = Math.min(rows[0]!, tops[0]!), areaBottom = Math.max(...body.map(({ item }) => item.box.y + item.box.height));
@@ -13814,8 +13820,29 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const roleSizes = Object.fromEntries(layout.parts.filter(part => part.fit).map(part => [part.role, part.fit!.fontSize]));
       return { item, layout: metricMoves.get(index)!(box, roleSizes, layout.deltaPill?.placement === 'above' ? 'above' : undefined), box };
     });
-    const sizes = (layout: MetricLayout) => layout.parts.map(part => `${part.role}:${part.visible}:${part.fit?.fontSize ?? 0}:${part.fit?.lines.length ?? 0}`).join('|');
-    if (moved.some(({ item, layout }) => layout.overflow || layout.diagnostics.length > item.metricLayout!.diagnostics.length || sizes(layout) !== sizes(item.metricLayout!) || layout.arrangement !== item.metricLayout!.arrangement)) return;
+    if (moved.some(({ item, layout }) => !sameMetricParts(item.metricLayout!, layout))) return;
+    for (const { item, layout, box } of moved) { item.box = box; item.metricLayout = layout; item.text = layout.parts.find(part => part.role === 'value')?.fit ?? item.text; }
+  };
+  // One row of bare metrics over or under other content (a dashboard's headline numbers above its chart) is top-anchored in its cells, so it
+  // stood close under the title with all the free height of its band below it. The row's contents (as tall as its tallest metric) sit in the
+  // middle of the band, every metric moved by the same distance so the values keep one line; a place the author wrote is kept.
+  const centerMetricRow = (): void => {
+    const body = items.map((item, index) => ({ item, index })).filter(({ item }) => !headings.has(item.field) && !item.eyebrow);
+    const row = body.filter(({ item, index }) => item.metricLayout && metricMoves.has(index)), first = row[0]?.item;
+    if (regions.length || !first || row.length < 2 || row.length === body.length) return;
+    const top = first.box.y, bottom = top + first.box.height;
+    if (row.some(({ item }) => item.metricLayout!.overflow || item.frameBox || item.emphasis || item.metricLayout!.gauge || PLACED_CELLS.has(item) || Math.abs(item.box.y - top) > .5 || Math.abs(item.box.height - first.box.height) > .5)) return;
+    if (body.some(({ item }) => !row.some(entry => entry.item === item) && item.box.y < bottom - .5 && item.box.y + item.box.height > top + .5)) return;
+    const extents = row.map(({ item }) => metricExtent(item, item.metricLayout!));
+    const dy = round((bottom - Math.max(...extents.map(([, end]) => end)) - (Math.min(...extents.map(([start]) => start)) - top)) / 2);
+    // A row already about in the middle (within half a gap) keeps its place.
+    if (dy < gap / 2) return;
+    const moved = row.map(({ item, index }) => {
+      const layout = item.metricLayout!, box = acceptedBox({ ...item.box, y: item.box.y + dy, height: item.box.height - dy });
+      const sizes = Object.fromEntries(layout.parts.filter(part => part.fit).map(part => [part.role, part.fit!.fontSize]));
+      return { item, box, layout: metricMoves.get(index)!(box, sizes, layout.deltaPill?.placement === 'above' ? 'above' : undefined) };
+    });
+    if (moved.some(({ item, layout }) => !sameMetricParts(item.metricLayout!, layout))) return;
     for (const { item, layout, box } of moved) { item.box = box; item.metricLayout = layout; item.text = layout.parts.find(part => part.role === 'value')?.fit ?? item.text; }
   };
   // A table and the one text under it (a table layout's note region at the foot, or a stack of the two) leave no empty band between them:
@@ -14207,6 +14234,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   alignHeadingTracks();
   alignGroupTracks();
   spaceMetricRows();
+  centerMetricRow();
   closeTableNote();
   // LH-06: the automatic foot band or pill is the last block, so its text is the last body item (reading order).
   // LH-06: a pill follows its long text, one gap under the text's last line, at the start of the text's own box (its column and

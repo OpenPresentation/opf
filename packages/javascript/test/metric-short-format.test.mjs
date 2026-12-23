@@ -3,6 +3,7 @@ import { describe, test } from 'node:test';
 import { composeSlide } from '../dist/composition.js';
 import { resolveMetric } from '../dist/data.js';
 import { validate } from '../dist/index.js';
+import { gallery } from '@openpresentation/gallery';
 
 
 const draw = (value, format, extra = {}) => resolveMetric({ value, format, ...extra }, {}).metric;
@@ -65,9 +66,21 @@ test('big numbers side by side shrink together instead of breaking', () => {
     { title: 'Quarter', layout: 'dashboard', blocks: ['48,200', '1,250,000', '93%', '14'].map((value, index) => ({ region: 'lead', metric: { value, label: `Metric ${index + 1}` } })) },
     { title: 'Quarter', layout: 'metrics', blocks: ['$1,250,000', '$1,084,000', '$166,000'].map((value, index) => ({ metric: { value, label: `Metric ${index + 1}` } })) },
   ]) {
-    const composed = composeSlide(slide, { presentation: { name: 'Q', slides: [slide] } });
+    const composed = composeSlide(slide, { presentation: { name: 'Q', slides: [slide] }, layout: gallery.layouts[slide.layout] });
     const values = composed.items.filter((item) => item.field === 'metric');
     assert.equal(values.length, slide.blocks.length);
     for (const item of values) assert.equal(item.text.lines.length, 1, `${item.value.value}: ${item.text.lines.join(' / ')}`);
   }
+});
+
+test('a row of bare numbers over a chart sits in the middle of its band', () => {
+  const metrics = ['93%', '14', '6.2'].map((value, index) => ({ region: 'lead', metric: { value, label: `Metric ${index + 1}` } }));
+  const chart = { region: 'body', chart: { type: 'column', data: { columns: ['Quarter', 'Revenue'], rows: [['Q1', 98], ['Q2', 104], ['Q3', 113], ['Q4', 125]] } } };
+  const slide = { title: 'Quarter', layout: 'dashboard', blocks: [...metrics, chart] };
+  const { items } = composeSlide(slide, { presentation: { name: 'Q', slides: [slide] }, layout: gallery.layouts.dashboard });
+  const of = (field) => items.filter((item) => item.field === field);
+  const [title] = of('title'), [plot] = of('chart'), row = of('metric').map((item) => item.metricLayout.bounds);
+  assert.equal(new Set(row.map((bounds) => bounds.y)).size, 1, 'the values keep one line');
+  const above = row[0].y - (title.box.y + title.box.height), below = plot.box.y - (row[0].y + row[0].height);
+  assert.ok(Math.abs(above - below) < 2, `${above} above, ${below} below`);
 });
