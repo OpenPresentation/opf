@@ -36,26 +36,45 @@ export const rtlLanguage=value=>{
 };
 /** How many language tags the cache holds (a test reads it). */
 export const rtlLanguageCacheSize=()=>rtlTags.size;
-export const latinNumericText=value=>{
+// Latin text, with or without digits, punctuation, symbols and spaces and with no letter of another script (opf#1873: a line without a digit
+// kept the deck's language, and PowerPoint drew its words from right to left).
+export const latinText=value=>{
  if(typeof value!=='string')return false;
  // Normalize only the eligibility probe; native/source characters stay exact.
  const normalized=value.normalize('NFC');
- return /\p{Script=Latin}/u.test(normalized)&&/[0-9]/.test(normalized)&&/^[\p{Script=Latin}0-9\p{P}\p{S}\p{Z}]*$/u.test(normalized);
+ return /\p{Script=Latin}/u.test(normalized)&&/^[\p{Script=Latin}0-9\p{P}\p{S}\p{Z}]*$/u.test(normalized);
 };
 const pairBase=properties=>attribute(properties,'lang')==='en-US'&&attribute(properties,'altLang')!=='en-US'&&rtlLanguage(attribute(properties,'altLang'))?attribute(properties,'altLang'):undefined;
 
-// Only inherited proofing on measured body/list shapes is adapted. Explicit
-// run languages have altLang already, including an explicit choice of the base.
+// Another part this exporter names: a heading, metric, quote, caption, timeline or code line, or a table's frame.
+const partName=value=>/^OPF /.test(value)&&!ownedName(value);
+const latinLine=paragraph=>attribute(paragraph.match(/<a:pPr\b[^>]*>/)?.[0]??'','rtl')==='0'&&latinText(paragraphText(paragraph));
+
+// Only inherited proofing on the shapes and table frames this exporter names (OPF ...) is adapted: a left-to-right paragraph of Latin text is
+// written as English beside the deck's language (altLang), since PowerPoint orders the words of a run by the run's language. Explicit run
+// languages have altLang already, including an explicit choice of the base.
 export function protectNativeLatinText(xml,base){
- return xml.replace(/<p:sp>[\s\S]*?<\/p:sp>/g,shape=>{
-  const name=attribute(shape.match(/<p:cNvPr\b[^>]*>/)?.[0]??'','name');
-  if(!ownedName(name??''))return shape;
-  return shape.replace(/<a:p>[\s\S]*?<\/a:p>/g,paragraph=>{
-   if(attribute(paragraph.match(/<a:pPr\b[^>]*>/)?.[0]??'','rtl')!=='0'||!latinNumericText(paragraphText(paragraph)))return paragraph;
-   return paragraph.replace(/<a:rPr\b[^>]*>/g,properties=>attribute(properties,'altLang')!==undefined?properties:properties.replace(/\slang="[^"]*"/,' lang="en-US" altLang="'+base+'"'));
-  });
+ return xml.replace(/<p:(sp|graphicFrame)>[\s\S]*?<\/p:\1>/g,shape=>{
+  if(!/^OPF /.test(attribute(shape.match(/<p:cNvPr\b[^>]*>/)?.[0]??'','name')??''))return shape;
+  return shape.replace(/<a:p>[\s\S]*?<\/a:p>/g,paragraph=>!latinLine(paragraph)?paragraph
+   :paragraph.replace(/<a:rPr\b[^>]*>/g,properties=>attribute(properties,'altLang')!==undefined?properties:properties.replace(/\slang="[^"]*"/,' lang="en-US" altLang="'+base+'"')));
  });
 }
+
+// The read side of the parts without a record of their own: their name and a Latin line's pair say that its English is the exporter's.
+const restorePart=(shape,left)=>shape.replace(/<a:p>[\s\S]*?<\/a:p>/g,paragraph=>!latinLine(paragraph)?paragraph
+ :paragraph.replace(/<a:rPr\b[^>]*>/g,run=>{const base=pairBase(run);return base&&!left(base)?run.replace(/\slang="en-US"/,' lang="'+base+'"').replace(/\saltLang="[^"]*"/,''):run;}));
+// A deck whose text was set to English in PowerPoint has left its language: no run carries it any more, and words that did are plain English.
+const leftLanguage=(entries,paths)=>{
+ const known=new Map();let runs;
+ return base=>{
+  if(!known.has(base)){
+   runs??=paths.flatMap(path=>[...decoder.decode(entries[path]).matchAll(/<a:r><a:rPr\b([^>]*)>(?:(?!<\/a:r>)[\s\S])*?<a:t>([^<]*)<\/a:t>/g)]);
+   known.set(base,!runs.some(([,run])=>attribute(run,'lang')===base)&&runs.some(([,run,text])=>attribute(run,'lang')==='en-US'&&attribute(run,'altLang')===undefined&&/\p{L}/u.test(decode(text))));
+  }
+  return known.get(base);
+ };
+};
 
 export function attachNativeLanguageTags(entries,slotGroups=new Map(),excludedNames=new Set()){
  const records=new Map();
@@ -71,7 +90,7 @@ export function attachNativeLanguageTags(entries,slotGroups=new Map(),excludedNa
    for(const [index,match]of [...shape.matchAll(/<a:p>[\s\S]*?<\/a:p>/g)].entries()){
     const text=paragraphText(match[0]);
     const bases=[...new Set([...match[0].matchAll(/<a:rPr\b[^>]*>/g)].map(([p])=>pairBase(p)).filter(Boolean))];
-    if(bases.length===1&&latinNumericText(text))paragraphs.push({index,text,base:bases[0]});
+    if(bases.length===1&&latinText(text))paragraphs.push({index,text,base:bases[0]});
    }
    if(paragraphs.length||validSlots?.length)records.set(name,{v:1,name:decode(name),paragraphs,...(validSlots?.length?{latinSlots:validSlots}:{})});
   }
@@ -82,10 +101,12 @@ export function attachNativeLanguageTags(entries,slotGroups=new Map(),excludedNa
 // Return a read view only: existing native/provenance fingerprint checks must
 // retain the original ZIP parts. A pair by itself never erases foreign language.
 export function nativeLanguageReadView(entries,parseRelationships,report=()=>{},excludedNames=new Map()){
- const result=new Map();
- for(const path of Object.keys(entries).filter(p=>/^ppt\/slides\/slide\d+\.xml$/.test(p))){
+ const result=new Map(),paths=Object.keys(entries).filter(p=>/^ppt\/slides\/slide\d+\.xml$/.test(p)),left=leftLanguage(entries,paths);
+ for(const path of paths){
   const xml=decoder.decode(entries[path]),rels=parseRelationships(entries,path);
-  const normalized=xml.replace(/<p:sp>[\s\S]*?<\/p:sp>/g,shape=>{
+  const normalized=xml.replace(/<p:(sp|graphicFrame)>[\s\S]*?<\/p:\1>/g,shape=>{
+   if(partName(attribute(shape.match(/<p:cNvPr\b[^>]*>/)?.[0]??'','name')??''))return restorePart(shape,left);
+   if(shape.startsWith('<p:graphicFrame>'))return shape;
    if(excludedNames.get(path)?.size&&excludedNames.get(path).has(parser.parse(shape)['p:sp']?.['p:nvSpPr']?.['p:cNvPr']?.name))return shape;
    const parsed=parser.parse(shape)['p:sp'],tags=[];
    for(const link of array(parsed?.['p:nvSpPr']?.['p:nvPr']?.['p:custDataLst']?.['p:tags'])){
@@ -121,7 +142,7 @@ export function nativeLanguageReadView(entries,parseRelationships,report=()=>{},
     }
     seen.clear();
     for(const p of record.paragraphs){
-     if(!Number.isSafeInteger(p.index)||p.index<0||p.index>=paragraphs.length||seen.has(p.index)||typeof p.text!=='string'||p.text.length>16000||!latinNumericText(p.text)||!rtlLanguage(p.base))throw Error('Invalid automatic-language paragraph.');
+     if(!Number.isSafeInteger(p.index)||p.index<0||p.index>=paragraphs.length||seen.has(p.index)||typeof p.text!=='string'||p.text.length>16000||!latinText(p.text)||!rtlLanguage(p.base))throw Error('Invalid automatic-language paragraph.');
      seen.add(p.index);
      const current=paragraphs[p.index];
      if(paragraphText(current)!==p.text||attribute(current.match(/<a:pPr\b[^>]*>/)?.[0]??'','rtl')!=='0'||![...current.matchAll(/<a:rPr\b[^>]*>/g)].some(([r])=>pairBase(r)===p.base))throw Error('Current text, direction or proofing language changed.');

@@ -40,7 +40,7 @@ const OPTIONS = {
   valGridLine: value => same({style: 'none'})(value) || (value && Object.keys(value).every(key => ['color', 'size'].includes(key)) && hex(value.color) && size(value.size)),
   ...axisTitle('Cat'), ...axisTitle('Val'), ...axisStyle('cat'), ...axisStyle('val'),
   catAxisCrossesAt: oneOf('autoZero', 'min', 'max'),
-  catAxisHidden: flag, valAxisHidden: flag, valAxisLabelFormatCode: text, valAxisMinVal: number, valAxisMaxVal: number, valAxisMajorUnit: size,
+  catAxisHidden: flag, catAxisLabelUpright: flag, valAxisHidden: flag, valAxisLabelFormatCode: text, valAxisMinVal: number, valAxisMaxVal: number, valAxisMajorUnit: size,
 };
 
 // The name of each chart type written here (the c:barChart, c:lineChart, ... element) with the options it adds.
@@ -280,10 +280,10 @@ function categoryAxisXml(options, pair, type) {
     `  <c:numFmt formatCode="${(xy && escape(options.valAxisLabelFormatCode)) || 'General'}" sourceLinked="0"/>  <c:majorTickMark val="${scatter ? 'none' : options.catAxisMajorTickMark ?? 'out'}"/>  <c:minorTickMark val="none"/>` +
     `  <c:tickLblPos val="${options.catAxisLabelPos ?? (column && !scatter ? 'low' : 'nextTo')}"/>` +
     `  <c:spPr>    ${axisLine(options.catAxisLineColor)}      <a:prstDash val="solid"/>      <a:round/>    </a:ln>  </c:spPr>` +
-    '  <c:txPr><a:bodyPr/>    <a:lstStyle/>    <a:p>    <a:pPr>' +
+    `  <c:txPr>${options.catAxisLabelUpright ? '<a:bodyPr rot="-5400000" vert="horz"/>' : '<a:bodyPr/>'}    <a:lstStyle/>    <a:p>    <a:pPr>` +
     `      <a:defRPr sz="${hundredths(options.catAxisLabelFontSize ?? 12)}" b="0" i="0" u="none" strike="noStrike">      ${solid(options.catAxisLabelColor ?? '000000')}` +
     `      <a:latin typeface="${face}"/>      <a:ea typeface="${face}"/>   </a:defRPr>  </a:pPr>  <a:endParaRPr lang="en-US"/>  </a:p> </c:txPr>` +
-    ` <c:crossAx val="${VALUE_AXES[pair]}"/> <c:crosses val="autoZero"/> <c:auto val="1"/> <c:lblAlgn val="ctr"/> <c:noMultiLvlLbl val="1"/>${xy && options.catAxisMajorUnit !== undefined ? `<c:majorUnit val="${options.catAxisMajorUnit}"/>` : ''}</${element}>`;
+    ` <c:crossAx val="${VALUE_AXES[pair]}"/> <c:crosses val="autoZero"/> <c:auto val="1"/> <c:lblAlgn val="ctr"/> ${options.catAxisLabelUpright ? '<c:tickLblSkip val="1"/> ' : ''}<c:noMultiLvlLbl val="1"/>${xy && options.catAxisMajorUnit !== undefined ? `<c:majorUnit val="${options.catAxisMajorUnit}"/>` : ''}</${element}>`;
 }
 
 function valueAxisXml(options, pair, type) {
