@@ -365,6 +365,8 @@ This slide is valid and draws as without the anchor; `validate` reports `opf/anc
 
 ## 13. Coming from 0.37
 
+When neighboring regions in a row use `{ "y": "middle" }`, the row centers as a group. Its columns start at the same height, even if one has fewer lines. A block with its own vertical anchor still follows that anchor.
+
 In OPF 0.37 `anchor` on a shape was a string that placed the shape's words (`"anchor": "middle"`). In 0.38 that is `verticalAlign`, and `anchor` places the shape itself. On a layout record, a split and a region the 0.37 string placed the content, so it becomes `{ "y": "middle" }`. `opf fix` rewrites both, and a fixed deck draws as it did.
 
 ## 14. How the engine places blocks
