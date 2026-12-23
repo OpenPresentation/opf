@@ -99,6 +99,13 @@ const slug = name => String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').repl
 const MAX_OVERLAYS = 1000;
 const MAX_ID = 256;
 const clone = value => JSON.parse(JSON.stringify(value));
+/** Runs with, of size and face, only the `keys` their text stated. */
+const withKeys = (text, keys) => !Array.isArray(text) ? text : text.map(run => {
+  if (!object(run)) return run;
+  const own = {...run};
+  for (const key of ['fontSize', 'fontFamily']) if (!keys.includes(key)) delete own[key];
+  return Object.keys(own).length === 1 ? own.text : own;
+});
 
 /**
  * The record an exported slide stores for its overlay: `[[index, {id?, at?}]]`, one row per entry of `slide.shapes` that has an id (a connector
@@ -115,6 +122,9 @@ export function overlayRecord(slide) {
     // FR-13: the overlay's own typography (fontWeight, letterSpacing, caps, lineHeight, paragraphSpacing); its runs carry the look natively.
     const typo = blockTypography(entry);
     if (typo) row.typo = typo;
+    // Which of size and face the text states on its runs: the export writes both on every run, so the native text cannot tell.
+    const sized = ['fontSize', 'fontFamily'].filter(key => Array.isArray(entry.text) && entry.text.some(run => run?.[key] !== undefined));
+    if (sized.length) row.sized = sized;
     if (object(entry.connector) && object(entry.adjust) && Object.values(entry.adjust).every(Number.isFinite)) row.adjust = clone(entry.adjust);
     if (object(entry.at) && typeof entry.at.block === 'string' && entry.at.block.length <= MAX_ID) row.at = clone(entry.at);
     // A connector's sites are the pair that face each other unless it names them: which of the two it named (a row for every connector also says its route is the export's own, not PowerPoint's).
@@ -131,7 +141,8 @@ export function validateOverlayRecord(value) {
   for (const row of value) {
     if (!Array.isArray(row) || row.length !== 2 || !Number.isSafeInteger(row[0]) || row[0] <= previous || !object(row[1]) || !Object.keys(row[1]).length) throw Error('Invalid overlay record row.');
     previous = row[0];
-    const {id, at, sites, layer, adjust, typo, ...rest} = row[1];
+    const {id, at, sites, layer, adjust, typo, sized, ...rest} = row[1];
+    if (sized !== undefined && (!Array.isArray(sized) || !sized.length || new Set(sized).size !== sized.length || !sized.every(key => ['fontSize', 'fontFamily'].includes(key)))) throw Error('Invalid overlay text sizes.');
     if (typo !== undefined && (!object(typo) || !Object.keys(typo).length || Object.entries(typo).some(([key, value]) => !TYPOGRAPHY[key]?.(value)))) throw Error('Invalid overlay typography.');
     if (adjust !== undefined && (!object(adjust) || !Object.values(adjust).every(Number.isFinite))) throw Error('Invalid overlay adjust.');
     if (layer !== undefined && layer !== 'back') throw Error('Invalid overlay layer.');
@@ -228,6 +239,7 @@ export function assembleOverlayShapes(imported, contexts, restored, records = []
       const entry = overlay.entry;
       if (overlay.id !== undefined) entry.id = overlay.id;
       if (row?.layer === 'back') entry.layer = 'back';
+      if (row?.sized !== undefined && entry.text !== undefined) entry.text = withKeys(overlay.sizedText?.() ?? entry.text, row.sized);
       if (row?.typo !== undefined) restoreTypography(entry, row.typo);
       // An anchor returns only where the block it names is there: the native frame is where composition put the shape.
       if (row?.at !== undefined && slideBlockIds(slide, 'slides.' + index).has(row.at.block)) {

@@ -70,6 +70,7 @@ import {applyTemplateLayouts, deckTemplates, foreignLayoutReference, layoutHasSu
 import {importImageOrientation, pictureSource} from './image-import.js';
 import {extractSignals, inheritedTextFormatting, normalizeSignalOptions, themeFactsFor, slideShapeBoxes} from './import-signals.js';
 import {arrangeSlide} from './source-arrangement.js';
+import {floatText, keepShapeSizes, mayFloat, pictureBackground, sizedShapeText, textRoom} from './floating-text.js';
 import {applyInherited, takeInherited, withoutInherited} from './source-formatting.js';
 import {currentTags} from './legacy-tags.js';
 import {recordableImageSource, placeImages, pictureFrame, importImages, importImagePlaceholders, isImagePlaceholderGroup, samePictureAspect, imageName, imageOverlayName, imagePlaceholderGroupName, backgroundImageName, backgroundOverlayName, IMAGE_TREATMENT_KEYS, BACKGROUND_IMAGE_KEYS, IMAGE_PLACEHOLDER_TAG} from './image-provenance.js';
@@ -842,6 +843,7 @@ async function readDeck(input, options) {
 
 // opf#1828: 'keep' (the default) draws a slide PowerPoint made where its objects were; 'restyle' puts its content on a standard layout.
 const ARRANGEMENT_MODES = ['keep', 'restyle'];
+const SUPERSCRIPT = 600, SUBSCRIPT = -500; // a native baseline of 30% and -25%, in the writer's fiftieths
 const FILLS_ITS_BOX = /^(?:rect|ellipse|round\w*Rect|snip\w*Rect|flowChartProcess)$/;
 const LIST_ONE_COLUMN = 6; // the engine keeps a list of this many entries or fewer in one column
 
@@ -869,7 +871,8 @@ function keepArrangements(imported, {contexts, slideProvenance, entries, slidePa
   const size = {width: dimensions.widthInches * 96, height: dimensions.heightInches * 96}, scale = Math.min(size.width, size.height) / 720, kept = [];
   const contextOf = (index, deck = imported) => resolveCoreSlideContext(deck, index, options.catalogs !== undefined ? {catalogs: options.catalogs} : {});
   const boxesOf = index => (contexts[index].nativeBoxes ??= slideShapeBoxes(slidePaths[index], archive));
-  const arrange = (index, core, heights) => arrangeSlide(imported.slides[index], {sources: contexts[index].signalSources, boxes: boxesOf(index), size, core,
+  const arrange = (index, core, heights, floating) => arrangeSlide(imported.slides[index], {sources: contexts[index].signalSources, boxes: boxesOf(index), size, core, floating, behind: contexts[index].behind, room: (block, width) => textRoom(contexts[index].inheritedTexts, block, width),
+    mayFloat: contexts[index].keepFormatting && !floating ? mayFloat(imported.slides[index], {sources: contexts[index].signalSources, boxes: boxesOf(index), texts: contexts[index].inheritedTexts}) : undefined,
     type: {title: 'title', secHead: 'section'}[contexts[index].nativeLayoutType], rtl: contexts[index].rtlSlide, heights});
   // Slides with the same arrangement share one embedded record.
   const use = (slide, record) => {
@@ -889,6 +892,8 @@ function keepArrangements(imported, {contexts, slideProvenance, entries, slidePa
     // A slide with OPF's own tags, or on OPF's own PowerPoint layout, is read by them; a SmartArt that is a layout of its own keeps that layout.
     if (!context.foreignSlide || context.smartArtLayout !== undefined || slideProvenance[index]?.structure !== 'untagged' || slide.layout !== undefined) continue;
     if (slide.title === undefined && slide.subtitle === undefined && !slide.blocks?.length) continue;
+    const ground = context.keepFormatting ? pictureBackground(slide, {sources: context.signalSources, boxes: boxesOf(index), size}) : undefined;
+    context.behind = ground?.index;
     const core = contextOf(index);
     const result = arrange(index, core);
     if (!result.record) {
@@ -896,6 +901,8 @@ function keepArrangements(imported, {contexts, slideProvenance, entries, slidePa
       continue;
     }
     use(slide, result.record);
+    context.floating = result.floating;
+    if (ground) slide.design = {...slide.design, background: ground.background};
     slide.blocks?.forEach((block, position) => {
       if (result.regions[position]) block.region = result.regions[position];
       // A long list would flow into columns of its own accord; it keeps the columns its text box has.
@@ -913,11 +920,14 @@ function keepArrangements(imported, {contexts, slideProvenance, entries, slidePa
     const slide = imported.slides[index];
     if (!context.keepFormatting || !kept.includes(index)) continue;
     const core = contextOf(index), boxes = boxesOf(index), sources = context.signalSources, overlays = context.shapeImport?.overlays ?? [];
+    const floating = new Set(context.floating), pictures = sources.blocks.flatMap((block, at) => (block.type !== 'text' && !floating.has(at) ? block.sources.map(key => boxes.get(key)).filter(Boolean) : []));
     const plain = {...slide, design: slide.design && {...slide.design}}; // the slide's colors before a title color is written
     const resolve = name => colorOf(plain, name);
     // The solid color a text stands on: the nearest filled shape drawn under its middle, else the slide's background.
     const backdrop = field => {
       const box = boxes.get((typeof field === 'number' ? sources.blocks[field]?.sources : sources[field])?.[0]);
+      // Text over a picture or a chart stands on whatever that shows.
+      if (floating.has(field) && pictures.some(other => other.z < box.z && box.x + box.w / 2 >= other.x && box.x + box.w / 2 <= other.x + other.w && box.y + box.h / 2 >= other.y && box.y + box.h / 2 <= other.y + other.h)) return undefined;
       const x = box && (box.x + box.w / 2) / size.width, y = box && (box.y + box.h / 2) / size.height;
       const under = box && overlays.map(overlay => overlay.entry).filter(shape => FILLS_ITS_BOX.test(shape.shape ?? '') && shape.fill !== undefined && shape.fill !== 'none' && x >= shape.x && x <= shape.x + shape.width && y >= shape.y && y <= shape.y + shape.height).at(-1);
       const fill = under ? under.fill : slide.design?.background ?? imported.design?.background;
@@ -931,7 +941,7 @@ function keepArrangements(imported, {contexts, slideProvenance, entries, slidePa
     const tall = (lines = 1) => {
       // Its blocks have no part in the size of a heading: a word stands for each, so that measuring costs a heading and not a slide.
       // Empty lines after a heading take room in neither program.
-      const light = {...slide, ...Object.fromEntries(sized.map(field => [field, withoutTrailingLines(slide[field])])), blocks: slide.blocks?.map(block => (block.region ? {type: 'text', text: 'x', region: block.region} : block))};
+      const light = {...slide, ...Object.fromEntries(sized.map(field => [field, withoutTrailingLines(slide[field])])), blocks: slide.blocks?.filter((_, at) => !floating.has(at) && at !== context.behind).map(block => (block.region ? {type: 'text', text: 'x', region: block.region} : block))};
       const {slide: composed, options: composeOptions} = contextOf(index, {...imported, slides: imported.slides.map((other, at) => (at === index ? light : other))}), drawn = composeSlide(composed, {...composeOptions, fill: false}), pixels = size.height / drawn.height;
       return Object.fromEntries(sized.flatMap(field => {
         const item = drawn.items.find(entry => entry.path === `slides.${index}.${field}`), area = drawn.headingAreas?.find(entry => entry.name === field);
@@ -940,7 +950,7 @@ function keepArrangements(imported, {contexts, slideProvenance, entries, slidePa
     };
     const heights = sized.length ? tall() : {};
     if (Object.keys(heights).length) {
-      const roomier = arrange(index, core, heights), before = slide.layout;
+      const roomier = arrange(index, core, heights, context.floating), before = slide.layout;
       if (roomier.record) use(slide, roomier.record);
       if (!roomier.record || Object.keys(tall()).length) slide.layout = before;
       let left = Object.keys(tall(2)); // one line a little taller than its frame reads as it does in PowerPoint
@@ -958,6 +968,8 @@ function keepArrangements(imported, {contexts, slideProvenance, entries, slidePa
         left = left.filter(field => over[field]);
       }
     }
+    keepShapeSizes(context.shapeImport);
+    floatText(slide, context, context.floating, {boxes, size, rtl: context.rtlSlide, behind: context.behind});
     if (lost) report({code: 'inherited-color-not-kept', path: `slides.${index}`, message: 'A text color of the slide layout or master would not be readable on what the import has behind the text (its picture or shape on the layout or master is not imported), so the text takes the slide\'s own text color.'});
   }
   // A record only a first try used is not part of the deck.
@@ -1660,6 +1672,8 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
     const shapeKind = drawnShape&&(referenceDrawing||referenceOverlays.preserved.has(shape)||chartMarks.preserved.has(shape))?'overlay':drawnShape ? shapeRole(drawnShape, {hasText: (paragraphs[index] ?? []).some(paragraph => paragraph.text)}) : 'text';
     if (shapeKind !== 'text') {
       const shapeBody = readBody(index, {shapeLink: false});
+      // Text with sizes and faces as the file has them, for a slide that keeps its arrangement and for an exported shape whose text states them.
+      shapeContext.sizedText = shapeKind === 'overlay' ? () => sizedShapeText(nativeContext.keepFormatting ? readBody(index, {shapeLink: false, formatting: true}) : shapeBody) : undefined;
       const imported = importNativeShape(drawnShape, shapeKind, {...shapeContext, text: shapeText(shapeBody, diagnostic => options.onDiagnostic?.({...diagnostic, path: `slides.${slideIndex}.shapes.${index}.text`})), align: shapeAlign(shapeBody)});
       roles.set(shapeKeys.get(shape), shapeKind === 'block' ? 'shape' : 'overlay');
       if (imported) items.push({...imported, sources: [`sp:${index}`]});
@@ -4243,7 +4257,7 @@ async function addShapeItem(slide, item, slideIndex, context, deck, addPicture, 
     lines.forEach((line, index) => {
       const own = {...base, ...runTypography(run, style, fit?.fontSize ?? 24), ...(run.bold !== undefined && run.fontWeight === undefined ? {bold: run.bold} : {}), ...(run.italic !== undefined ? {italic: run.italic} : {}), ...(run.underline ? {underline: {style: 'sng'}} : {}), ...(run.strikethrough ? {strike: 'sngStrike'} : {}),
         ...(run.color !== undefined && run.color !== '' ? {color: exportColor(run.color, context, textHex).slice(0, 6)} : {}), ...(exportHyperlink(run.link, context) ? {hyperlink: exportHyperlink(run.link, context), color: linkColor(run, run.color !== undefined && run.color !== '' ? exportColor(run.color, context, textHex).slice(0, 6) : textHex, context)} : {}),
-        ...(typeof run.fontFamily === 'string' ? {fontFace: run.fontFamily} : {}), ...(writtenAt(at) !== undefined ? {fontSize: drawnSize(at)} : {}), ...(run.superscript ? {superscript: true} : {}), ...(run.subscript ? {subscript: true} : {}),
+        ...(typeof run.fontFamily === 'string' ? {fontFace: run.fontFamily} : {}), ...(writtenAt(at) !== undefined ? {fontSize: drawnSize(at)} : {}), ...(run.superscript ? {baseline: SUPERSCRIPT} : run.subscript ? {baseline: SUBSCRIPT} : {}),
         ...(aligned ? alignOf(Math.min(paragraph, Math.max(0, paragraphAligns.length - 1))) : {}),
         ...(index < lines.length - 1 ? {breakLine: true} : {}), ...(paragraphStart && paragraphGap ? {paraSpaceBefore: paragraphGap} : {})};
       paragraphStart = index < lines.length - 1;

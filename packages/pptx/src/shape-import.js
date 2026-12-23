@@ -675,14 +675,18 @@ export function shapeAlign(paragraphs) {
   return first === undefined || first === 'center' ? undefined : first;
 }
 
-/** A shape's text from the native body reader's paragraphs: OPF text with the run emphasis, links and colors; sizes and faces are the composition's. */
-export function shapeText(paragraphs, report = () => {}) {
+/**
+ * A shape's text from the native body reader's paragraphs: OPF text with the run emphasis, links and colors; sizes and faces are the
+ * composition's, unless `keep` names them (`fontSize`, `fontFamily`).
+ */
+export function shapeText(paragraphs, report = () => {}, keep = []) {
   if (!paragraphs?.length) return undefined;
   if (paragraphs.some(paragraph => paragraph.nativeFontScale !== undefined)) report({code: 'scaled-shape-text-reflow', message: 'The native shape has saved fontScale. Shape text retains its words and supported emphasis, but uses OPF composition sizes instead of the saved effective native points; review the imported shape.'});
   const runs = paragraphs.flatMap((paragraph, index) => [...(index ? ['\n'] : []), ...(Array.isArray(paragraph.richText) ? paragraph.richText : [paragraph.richText ?? paragraph.text])]);
   const cleaned = runs.map(run => {
     if (typeof run === 'string') return run;
     const {fontSize: _size, fontFamily: _family, ...rest} = run;
+    for (const key of keep) if (run[key] !== undefined) rest[key] = run[key];
     return Object.keys(rest).length === 1 && typeof rest.text === 'string' ? rest.text : rest;
   });
   // FR-17: a paragraph whose alignment differs from the block's (the first paragraph's, or center) says so on its first run with text.
@@ -751,7 +755,7 @@ export function importNativeShape(entry, role, context) {
   const shape = {...placement(frame, context, context.report, name, context.slideIndex), ...fields};
   // Whether it hides what is under it: an opaque fill (its own, or its style's).
   const opaque = fields.fill !== 'none' && (fields.fill !== undefined || (fields.style ?? 'moderate') !== 'none') && (fields.opacity ?? 1) > 0.5;
-  context.state.overlays.push({z: entry.z, nativeId, name, entry: shape, index: exportedShape(name)?.index, frame, opaque});
+  context.state.overlays.push({z: entry.z, nativeId, name, entry: shape, index: exportedShape(name)?.index, frame, opaque, sizedText: context.sizedText});
   return undefined;
 }
 

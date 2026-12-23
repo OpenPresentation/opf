@@ -8936,6 +8936,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // floor (the start itself when it is already under the floor).
     const smallest = written ? Math.min(...written.sizes, ...(written.unsized ? [start] : [])) : start;
     const lowest = written ? Math.min(start, start * floor / smallest) : floor;
+    // A raised or lowered run is painted at 0.7 of its size: the least size painted at the start is the minimum that holds a fit at the start
+    // (richMinimum), so a superscript never makes the text around it larger.
+    const scripts = written && Array.isArray(drawn) ? drawn.filter((run): run is RichTextRun => typeof run === 'object' && run !== null && !!((run as RichTextRun).superscript || (run as RichTextRun).subscript) && /\S/u.test(String((run as RichTextRun).text ?? '')))
+      .map(run => (run.fontSize === undefined ? start : run.fontSize * 4 / 3) * .7) : [];
+    const least = Math.min(smallest, ...scripts);
     // FR-13: PowerPoint sets a tracked run's spacing after its last character too, so a tracked line needs that much more room there than
     // core measures (core counts the spacing between characters). Tracked text is fitted in boxes that much narrower on their trailing side,
     // at the size fitted from (the start size, the largest a shrinking fit reaches; a grown size its own), so a line the preview draws whole
@@ -8945,7 +8950,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const room = trimmed(written && horizontal ? shapeRoom(shape) : shape.textBox);
     // A fit at exactly the base size `size`, its written runs scaled with it (`size / start` of their size); the size the engine shrinks or grows from.
     const at = (box: LayoutBox, size: number): TextFit | RichTextFit => written
-      ? fitContent('text', scaleRunSizes(drawn, size / start), plainText, box, size, smallest * size / start, textPath, undefined, alignment)
+      ? fitContent('text', scaleRunSizes(drawn, size / start), plainText, box, size, least * size / start, textPath, undefined, alignment)
       : fitContent('text', drawn, plainText, box, size, size, textPath, undefined, alignment);
     const smaller = (size: number) => Math.max(lowest, gridFontSize(size - scale, lowest));
     let text: TextFit | RichTextFit;
