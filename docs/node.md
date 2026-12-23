@@ -156,6 +156,8 @@ await opf.convert("deck.opf.md", "slides.zip", { format: "svg" });
 | Output | Written as |
 | --- | --- |
 | `.pdf`, `.pptx` | one file |
+| `.html` | one web page that presents the deck from any disk, without a network: slides, fonts, clips and speaker notes are inside it |
+| `.zip` with `format: "html"` | an offline package: that page as `index.html`, `deck.opf.json`, the pictures and clips in `media/`, and `inventory.json` with the size and SHA-256 of every file |
 | `.png`, `.svg` | one file per slide, named after the output: `slides/deck.png` gives `slides/deck-1.png`, `-2`, ... (the numbers are the deck's slide numbers, padded with zeros to the width of the largest number written: `deck-01.png` from ten slides, `deck-001.png` from a hundred; `slides: "2,5"` gives `deck-2.png` and `deck-5.png`). When one slide is selected (or the deck has one), it is written to the output name itself, as `opf convert deck.opf.json slide.png --slides 2` does. With `{n}` in the output (`"slides/slide-{n}.png"`) the files are always numbered, even for one slide, and `{n}` is the slide number padded by the same rule. `{n}` is the only placeholder: any other `{key}`, and `{n}` in a `.pdf`, `.pptx`, `.zip` or deck-form output, rejects with `invalid-option`. |
 | `.zip` | one archive of the slides, its entries named as the plain `.png` and `.svg` files above (`slides.zip` holds `slides-1.png`, ...; always numbered; the archive's own name takes no `{n}`). The slides are PNG unless `format: "svg"`. |
 | `.opf.md`, `.yaml`, `.yml`, `.json` | the deck in that form |
@@ -190,7 +192,9 @@ commands apply without `--force`. A symlink, a directory or another non-regular 
 is `{ files: [{ name, path, type, bytes, ... }], findings }`, with the slide number, id and size of each picture and the pages of a PDF.
 
 **Images.** When `input` is a path, a deck's relative image paths resolve against the input file's folder, from any working
-directory; `assetDir` replaces that folder. Only image files inside it are read, and URLs are never fetched.
+directory; `assetDir` replaces that folder. Only image, clip and caption files inside it are read. Pictures and clips at
+https addresses are downloaded and put into the output, within size limits and never from a private network address; `offline: true`
+downloads nothing.
 
 **Chaining.** A `.pptx` input is imported, checked and then exported or written. `findings` holds both steps: the importer's
 diagnostics carry the `import/` rule prefix, the format and references check `opf/`, and the engines `render/`, `pptx/`,
@@ -232,7 +236,7 @@ Drawing uses the renderer's bundled open font pack (the office pack with visual 
 system fonts. The pack is prepared once per process and reused by every call that passes no `fonts` (with `fonts` folders, once per
 list of files); a deck that draws a script beyond Latin, Greek and Cyrillic gets a handle with its script
 faces. Concurrent calls share the one preparation and draw one at a time on it. The output is the same bytes as with a handle
-of the caller's own. Nothing is fetched and no clock is read: the same input, options and installed versions give the same
+of the caller's own. Only the https files the deck names are downloaded (none with `offline: true`) and no clock is read: the same input, files, options and installed versions give the same
 bytes on every machine.
 
 ## Reading and writing text without files

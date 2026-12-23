@@ -101,8 +101,8 @@ Flags, each only where its format is involved (otherwise exit 2):
   svg              --text <fonts|system|paths>    embed the faces the slide uses (fonts), none (system), or draw outlines (paths)
 
 The deck is checked (format and references) first; findings at or above --fail-on (default error) write nothing (exit 1). An
-existing output needs --force. Drawing never loads system fonts and never fetches URLs; images resolve next to the input unless
---asset-dir. PDF, PNG, SVG, HTML and PPTX need the optional @openpresentation/opf-render (and opf-pptx for .pptx); a missing one is
+existing output needs --force. Drawing never loads system fonts; images and clips resolve next to the input unless --asset-dir,
+and those at https addresses are downloaded into the output unless --offline. PDF, PNG, SVG, HTML and PPTX need the optional @openpresentation/opf-render (and opf-pptx for .pptx); a missing one is
 exit 2 with the one command that installs it (see opf doctor). The report: { command, ok, input, outputs: [{ file, sha256,
 bytes, mediaType }], findings, counts, format, ... }, on stderr when the output is stdout.
 

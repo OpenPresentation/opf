@@ -15,7 +15,7 @@ installed package versions give the same bytes on every operating system.
 | --- | --- |
 | `opf create [output] [--title <text> [--language <tag>] \| --example <slug>]` | The seven-slide starter deck (language `en-US` unless `--language`), or one of core's bundled examples with the image files it names copied into `assets/` (`opf catalog examples` lists them). |
 | `opf validate <file\|dir\|->...` | The one checker: format, references, policy, accessibility, layout, content. Several files, folders and stdin in one run; `--format json\|text\|github`. |
-| `opf convert <input> <output>` | Any change of format: `.json`, `.opf.yaml`, `.opf.md` (and a plain `.md` input), `.pptx`, `.pdf`, `.png`, `.svg`, `.zip`, or stdin and stdout. |
+| `opf convert <input> <output>` | Any change of format: `.json`, `.opf.yaml`, `.opf.md` (and a plain `.md` input), `.pptx`, `.pdf`, `.png`, `.svg`, `.html`, `.zip`, or stdin and stdout. |
 | `opf edit <file> [output] --patch <patch>` | A JSON Patch, applied whole or not at all, the result checked. |
 | `opf format <file>... [output]` | Canonical key order and layout, in the form the file has. |
 | `opf diff <a> <b>` | What changed between two decks (`--format text\|json\|patch`). |
@@ -150,12 +150,16 @@ opf convert deck.opf.md slides.zip --to svg
 opf convert deck.pptx deck.opf.md --signals signals.json
 opf convert outline.md deck.opf.yaml                                 # a plain .md input is OPF Markdown
 opf convert deck.opf.json deck.opf.yaml --schema-comment
+opf convert deck.opf.md deck.html
+opf convert deck.opf.md deck.zip --to html
 opf convert deck.opf.md - --to pdf > deck.pdf
 ```
 
 | Output | Written as |
 | --- | --- |
 | `.pdf`, `.pptx` | one file |
+| `.html` | one web page that presents the deck from any disk, without a network: slides, fonts, clips and speaker notes are inside it |
+| `.zip` with `--to html` | an offline package: that page as `index.html`, `deck.opf.json`, the pictures and clips in `media/`, and `inventory.json` with the size and SHA-256 of every file |
 | `.png`, `.svg` | one file per slide beside the output, named after it: `slides/deck.png` writes `slides/deck-1.png`, `-2`, ... (the deck's slide numbers). One selected slide, or a one-slide deck, is written to the output itself. The extension is the format: `deck.png` is always PNG. With `{n}` in the output (`"slides/slide-{n}.png"`) the files are always numbered, even for one slide or one selected slide, and `{n}` is the deck's slide number (2 and 5 with `--slides 2,5`). `{n}` is the only placeholder: any other `{key}`, and `{n}` in `.pdf`, `.pptx`, `.zip` or a deck form, is a usage error (exit 2, `invalid-option`). |
 
 Numbers are padded with zeros to the width of the largest number written: `1`...`9` for slides 1 to 9, `01`...`99` up to 99, `001` from 100. With `--slides` the width comes from the largest slide selected (`--slides 2,5` gives `deck-2.png`, `deck-5.png`). The same rule pads `{n}` in `opf fill` (the largest record number) and the zip entries below.
@@ -290,7 +294,8 @@ as glyph outlines (the real text kept invisible beside it for selection and sear
 
 Relative image paths and `file:` paths resolve against the input's folder (or `--asset-dir`). Only `.png`, `.jpg`, `.jpeg`,
 `.gif`, `.webp` and `.svg` files whose content matches are read, and only inside that folder (symlinks are resolved first). URLs
-are never fetched. For SVG and PNG an unreadable image draws the renderer's placeholder with an `unresolved-asset` or
+at https addresses are downloaded and put into the output, for clips too (at most 32 MB for a picture and 512 MB for a clip, never from
+a private network address, with no cookies or credentials); `--offline` downloads nothing. For SVG and PNG an unreadable image draws the renderer's placeholder with an `unresolved-asset` or
 `cli/asset-blocked` warning. For PPTX (opf-pptx 0.24.1 and later) an unreadable or blocked local path and an unresolved remote URL
 are one case: the deck exports without that image (an unavailable-image placeholder, or the fallback background for a background
 picture) and the report carries a `pptx/unresolved-asset` warning. Use `--fail-on warning` to reject that output before any file is
