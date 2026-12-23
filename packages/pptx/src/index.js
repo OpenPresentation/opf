@@ -77,7 +77,7 @@ import {placeLogos, importLogo, importLogoPlaceholders, logoName, LOGO_TAG} from
 import {nativeBackgroundFill, nativeImageBackgroundFill, nativePatternPreset, readBackgroundColor} from './background.js';
 import {importBackground, readSlideTheme} from './background-import.js';
 import {chartHighlightPlan, applyChartHighlight} from './chart-highlight.js';
-import {applyBubbleOpacity, applyPointNameLabels, deleteUnmarkedLabels} from './chart-xy.js';
+import {applyBubbleOpacity, applyFilledRadarOpacity, applyPointNameLabels, deleteUnmarkedLabels} from './chart-xy.js';
 import {applyStockConstruct} from './chart-stock.js';
 import {applyChartErrorBars, applyChartOffset, designerErrorColor, readNativeErrorBars, readNativeOffset} from './chart-error-bars.js';
 import {joinPointSeries, splitPointSeries, writePointSeriesWorkbook} from './chart-point-series.js';
@@ -3078,7 +3078,7 @@ function pptxColor(value) {
 function paintXml(paint, context) {
   const value = iconColor(paint, context);
   if (typeof value === 'string') return solidColorXml(value);
-  return `<a:schemeClr val="${value.baseColor}">${value.lumMod !== undefined ? `<a:lumMod val="${Math.round(value.lumMod * 1000)}"/>` : ''}${value.lumOff !== undefined ? `<a:lumOff val="${Math.round(value.lumOff * 1000)}"/>` : ''}</a:schemeClr>`;
+  return `<a:schemeClr val="${value.baseColor}">${value.satMod !== undefined ? `<a:satMod val="${Math.round(value.satMod * 1000)}"/>` : ''}${value.lumMod !== undefined ? `<a:lumMod val="${Math.round(value.lumMod * 1000)}"/>` : ''}${value.lumOff !== undefined ? `<a:lumOff val="${Math.round(value.lumOff * 1000)}"/>` : ''}</a:schemeClr>`;
 }
 
 // Deck-level background for the slide master, so slides added in PowerPoint match. The written layout already uses bg1, so a theme
@@ -4892,7 +4892,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     context.chartHeadings.get(objectName).errorBars = {bars: chartData.errorBars, xy: chartData.spec.family === 'xy', colors, scale};
   }
   if (chartData.offset) context.chartHeadings.get(objectName).offset = true;
-  // 0.38: a stock chart's up bars, down bars and wicks (src/chart-stock.js): the named colors positive, negative and muted, each a theme color
+  // 0.38: a stock chart's up bars, down bars and wicks (src/chart-stock.js): the named colors positive, negative and neutral, each a theme color
   // where the name points at a scheme slot, as the preview draws them.
   if (stockChart) {
     const fillOf = (name, fallback) => {
@@ -4900,7 +4900,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
       const reference = schemeColorValue(name, `#${hex}`, context);
       return reference ? `<a:schemeClr val="${reference}"/>` : `<a:srgbClr val="${hex}"/>`;
     };
-    Object.assign(context.chartHeadings.get(objectName), {stock: {up: fillOf('positive', palette[0]), down: fillOf('negative', palette[1 % palette.length]), wick: fillOf('muted', labelColor)}, paletteSchemes: undefined, paletteAlphas: undefined});
+    Object.assign(context.chartHeadings.get(objectName), {stock: {up: fillOf('positive', palette[0]), down: fillOf('negative', palette[1 % palette.length]), wick: fillOf('neutral', labelColor)}, paletteSchemes: undefined, paletteAlphas: undefined});
   }
   // LH-105: each series named at its line end in its color (the highlight's, else full strength) made legible as text, as the preview does.
   if (layer?.endLabels) {
@@ -7346,6 +7346,7 @@ async function normalizePptxZip(entries, context) {
       entries[chartPart]=encodeText(applyChartTextSize(decodeText(entries[chartPart]),textSize));
       // 0.38: a bubble chart's fills at the chart designer's opacity, after the highlight and theme colors (src/chart-xy.js).
       if(spec?.bubble)entries[chartPart]=encodeText(applyBubbleOpacity(decodeText(entries[chartPart]),highlight));
+      if(spec?.radarStyle==='filled')entries[chartPart]=encodeText(applyFilledRadarOpacity(decodeText(entries[chartPart])));
       // RR-35: data labels last, so their own text colors (contrast inside a mark) are not normalized away.
       const {options:chartOptions,kind:optionKind,pointCount}=context.chartHeadings.get(name);
       // LH-92: a pie drawn as nested rings (LH-60) labels inside its rings, as a doughnut does: no c:dLblPos (a doughnut has none) and the

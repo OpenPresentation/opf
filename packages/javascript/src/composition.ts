@@ -40,7 +40,7 @@ import {anchorFills,anchorWritten,isLayoutTemplate,keepAnchorWritten,layoutTempl
 import {bindRegions,rootNodes,type BoundBlock} from './bind-regions.js';
 import {cellBlocks,cellsInReadingOrder,isGridCell,type CellBlock} from './grid-cells.js';
 import {featuredCells,type FeaturedCells} from './featured-cards.js';
-import {EYEBROW_LABEL_CHARS,EYEBROW_TEXT_KIND,eyebrowLabel,isLabelText,rowLabel,groupBinding,JOINED_FIXED_MAX,majorityKind,PAIR_LENGTH_RATIO,repeatedPairs,textLength,type GroupedBinding} from './block-grouping.js';
+import {EYEBROW_LABEL_CHARS,EYEBROW_TEXT_KIND,eyebrowLabel,isHeadingLabel,isLabelText,rowLabel,groupBinding,JOINED_FIXED_MAX,majorityKind,PAIR_LENGTH_RATIO,repeatedPairs,textLength,type GroupedBinding} from './block-grouping.js';
 import {allocateRows,areaRects,collapseAreas,columnWidths,flowCells,flowShape,gridFlowShape,LIST_WHOLE_ENTRIES,listColumnBreaks,listGridShape,shareHeights,type CellRect,type FlowShape,type RowDemand} from './template-geometry.js';
 import {METRIC_TREND_ARROW_GAP,METRIC_TREND_ARROW_SIZE,type MetricSentiment} from './metric-trend.js';
 export {visualReadingOrder,type ReadingBox} from './reading-order.js';
@@ -3812,6 +3812,8 @@ export type TimelineStatus = 'done' | 'current' | 'planned';
 const TIMELINE_STATUS_VALUES: readonly string[] = ['done', 'current', 'planned'];
 /** WI-5 (P22): an event narrower than this many ems of the label size is composed vertically instead. */
 const TIMELINE_NARROW_EM = 8;
+/** The same limit in a wide cell (at least twice as wide as high), where labels alternate above and below the line and each has two events' width. */
+const TIMELINE_NARROW_WIDE_EM = 5;
 /** WI-5 (P22): the vertical arrangement of a narrow timeline may reduce its text by up to this many reference pixels before the usual search. */
 const TIMELINE_NARROW_REDUCTIONS = 4;
 /** The 'current' ring is this multiple of the marker radius. */
@@ -4019,7 +4021,7 @@ export function layoutTimeline(value: readonly TimelineEvent[] | TimelineContent
   // the size offset, so a timeline measured at the floor has the arrangement it is placed in.
   const count=events.length,labelSize=gridFontSize(roles.what*scale,minimum);
   const bandStep=box.width/count;
-  const narrow=!options.horizontal&&count>1&&(box.width/Math.max(2,count)<TIMELINE_NARROW_EM*labelSize||!!durations&&!options.intrinsic&&box.height>box.width*1.15);
+  const narrow=!options.horizontal&&count>1&&(box.width/Math.max(2,count)<(box.width>=2*box.height&&!durations?TIMELINE_NARROW_WIDE_EM:TIMELINE_NARROW_EM)*labelSize||!!durations&&!options.intrinsic&&box.height>box.width*1.15);
   const bandWidth=count>1?Math.max(scale,bandStep-Math.min(16*scale,bandStep/4)):box.width;
   const bandWidthAt=(_index:number)=>bandWidth;
   const centerAt=(index:number)=>box.x+bandStep/2+(rtl?count-1-index:index)*bandStep;
@@ -4961,6 +4963,8 @@ export interface ListFitOptions extends RichTextOptions {
   icons?:boolean;
   /** LH-14: the chip's size in em of the list size: ICON_CHIP (the default), ICON_CHIP_COMPACT or FR-12's ICON_CHIP_FLOOR. */
   iconScale?:number;
+  /** Allows a heading list's icon to stand over its label in a narrow box; called when it does. Without it the icon stands beside the label. */
+  iconOver?:()=>void;
   /**
    * FR-12: the side of each entry's chip in canvas pixels, by entry index, where its `chip` sets a `size` (undefined keeps `iconScale`).
    * With full chips (`iconScale` ICON_CHIP) an entry's chip takes its own size; with the compact or floor chips at most theirs. The chips
@@ -5030,6 +5034,8 @@ export const LIST_DISPLAY_SCALE=2.3, LIST_DISPLAY_RULE=.14, LIST_DISPLAY_GAP=.3;
  * 28 px step text).
  */
 export const STEP_BADGE=1.75;
+/** The narrowest box, in ems of the list's size, in which a heading list's icon chip stands beside its label; in a narrower one it stands over it, down to HEADING_ICON_OVER ems (narrower still, the row is too tight for cards). */
+export const HEADING_ICON_BESIDE=15, HEADING_ICON_OVER=7;
 /** LH-07: the space between a badge and its step's text, and the least space between two badges of a column, as a share of its diameter. */
 export const STEP_BADGE_GAP=.4;
 /**
@@ -5113,6 +5119,10 @@ export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=c
   const hasIcon=(index:number)=>{const value=input[index];return typeof value==='object'&&!Array.isArray(value)&&value!==null&&(value as {icon?:unknown}).icon!==undefined;};
   const drawsIcon=(item:typeof source[number])=>item.level===0&&hasIcon(item.index);
   const iconed=options.icons===true&&!numbers&&!badged&&source.some(drawsIcon);
+  // A pillar's icon (a heading list's one entry) stands over its label in a box narrower than HEADING_ICON_BESIDE ems of the list's size, where a
+  // chip column beside the label would leave the text too few words a line; the label and description then start at the box's edge.
+  const iconOver=options.iconOver!==undefined&&iconed&&heading&&options.display!==true&&box.width<HEADING_ICON_BESIDE*requestedSize&&box.width>=HEADING_ICON_OVER*requestedSize;
+  if(iconOver)options.iconOver?.();
   // FR-12: an entry's chip side at `fontSize` (ListFitOptions.chipSizes), and the chip column of the list: its largest chip.
   const chipFor=(index:number,fontSize:number):number=>{
     const rule=fontSize*(options.iconScale??ICON_CHIP),own=options.chipSizes?.[index];
@@ -5253,7 +5263,7 @@ export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=c
     const chipNumbers=numbers?Math.max(0,...numbers.map((_,index)=>numberChipSide(index,fontSize,markerWidths[index]!))):0;
     // LH-77: the one described entry of a heading list draws without a marker or an indent, bold and a step up over its description.
     // LH-14: an icon list's chips take the badge column (ICON_CHIP is STEP_BADGE), every entry drawn without a bullet.
-    const chipped=badged||iconed,diameter=badged?fontSize*STEP_BADGE:iconed?chipColumn(fontSize):0;
+    const chipped=badged||(iconed&&!iconOver),diameter=badged?fontSize*STEP_BADGE:iconed?chipColumn(fontSize):0;
     const none=((options.bullet==='none'||heading)&&!numbers)||chipped;
     // LH-07: a badge column is the badge and half an em before the text. FR-12: a number chip is half an em before the text too.
     const hanging=chipped?diameter+fontSize*.5:numbers?Math.max(fontSize*1.1,Math.max(0,...markerWidths)+fontSize*.3,chipNumbers+fontSize*.5):bulletIndent(fontSize,options.style);
@@ -5271,13 +5281,15 @@ export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=c
     const levelOffset=(level:number)=>{let sum=0;for(let at=0;at<level;at++)sum+=levelHanging?levelHanging(at):hanging;return sum;};
     for(const [position,item] of source.entries()){
       const rtl=item.direction==='rtl';
+      const over=iconOver&&drawsIcon(item)?chipFor(item.index,fontSize):0,overTop=y;
+      if(over)y+=over*(1+ICON_CHIP_GAP);
       // RR-105: a nested entry of an icon list draws no chip: its bullet (unless the design asks for none) stands under its entry's text,
       // a nested list's hanging indent of 1.1 em, and each deeper level steps in by that much.
       const nested=iconed&&item.level>0,nestedBullet=nested&&options.bullet!=='none',chipRow=chipped&&!nested;
       // No marker: no hanging indent either; a nested level still steps in by one marker width.
       const indent=nested?(nestedBullet?fontSize*1.1:0):none&&!chipped?0:levelHanging?levelHanging(item.level):hanging,offset=heading?0:Math.min(box.width,nested?hanging+(item.level-1)*fontSize*1.1:levelOffset(item.level)),x=rtl?box.x:box.x+offset+indent,width=Math.max(1,rtl?box.width-offset-indent:box.x+box.width-x);
       if(offset+indent>=box.width)overflow=true;
-      const textBox={x,y,width,height:box.height};
+      const textBox={x,y,width,height:over?Math.max(1,box.height-(y-box.y)):box.height};
       const style={...options.style,path:item.textPath};
       // LH-136: a display heading under an accent rule across the box: the word at LIST_DISPLAY_SCALE times the list size, stepped down to one line.
       const displayed=heading&&options.display===true,labelRatio=displayed&&options.labelScale!==undefined?options.labelScale:1;
@@ -5329,7 +5341,7 @@ export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=c
       const shift=own?.shift??numberChip?.shift??0,bulleted=!number&&!unmarked,paint=number&&!badged?numberPaint(number):bulleted?bulletPaint:undefined;
       const marker={text:number&&!badged?number.text:own?own.text:unmarked?'':bulletText(item.level),x:rtl?startEdge-shift:startEdge+shift,y:textBox.y+(text.richLines[0]?.baseline??fontSize),fontSize:bulleted?bulletSize(fontSize):fontSize,style:number?markerStyles[item.index]!:resolveTextStyle(style,options.textMeasurement),indent:indent-shift,...(number?{number,width:markerWidths[item.index]!}:{}),...(unmarked?{none:true as const}:{}),...(rtl?{anchor:'end' as const}:{}),...(paint?{paint}:{})},side=fontSize*PICTURE_BULLET_SCALE;
       const badge=badged&&number?{cx:rtl?marker.x-diameter/2:marker.x+diameter/2,cy:textBox.y+center,diameter,label:listNumberLabel(number,options.language),fontSize}:undefined;
-      const icon=iconed&&drawsIcon(item)?{cx:rtl?marker.x-diameter/2:marker.x+diameter/2,cy:textBox.y+center,diameter:ownChip}:undefined;
+      const icon=over?{cx:rtl?box.x+box.width-over/2:box.x+over/2,cy:overTop+over/2,diameter:over}:iconed&&drawsIcon(item)?{cx:rtl?marker.x-diameter/2:marker.x+diameter/2,cy:textBox.y+center,diameter:ownChip}:undefined;
       entries.push({index:item.index,level:item.level,value:item.value,descriptionValue:item.descriptionValue,textPath:item.textPath,descriptionPath:item.descriptionPath,text,textBox,description,descriptionBox,marker,...(heading?{heading:true as const}:{}),...(badge?{badge}:{}),...(icon?{icon}:{}),...(numberChip?{numberChip:numberChip.chip}:{}),
         ...(item.direction?{direction:item.direction}:{}),
         ...(options.bulletImage&&!number&&!unmarked?{bulletImage:options.bulletImage,bulletBox:{x:rtl?marker.x-side:marker.x,y:marker.y-side,width:side,height:side}}:{})});
@@ -5935,6 +5947,8 @@ const AVATAR_QUOTES = Symbol('opf.avatarQuotes');
  * through every other step exactly as a slide without a team or a quote photo does (main's composition, not a rule-by-rule variant of it).
  */
 const NO_PORTRAITS = Symbol('opf.noPortraits');
+/** A composition whose card icons over their headings read less well than none: it is composed again with the icons beside them. */
+const NO_ICON_OVER = Symbol('opf.noIconOver');
 /** LH-132: whether a composition draws a quote's photo as a portrait beside it (QuoteLayout.photo.focus). */
 const portraitQuotes = (composed: SlideComposition): boolean => composed.items.some(item => item.quoteLayout?.photo?.focus !== undefined);
 /** LH-132: the grown slide (`grown`, composed with AVATAR_QUOTES) with its quotes' portraits again, at the same step (`extra`), where that adds no finding and sets no block smaller. */
@@ -6069,13 +6083,13 @@ const RULES = Symbol('opf.rules'), FIRED = Symbol('opf.fired');
  */
 /** How a layout region lays a long list out (composeLayout's listColumnsOf): LH-184's `auto` columns, `auto` columns kept only when they read at least as large as one column (OPF 0.35), or one column. */
 type RegionListColumns = 'auto' | 'guarded' | 1;
-type GuardedRule = 'half-steps' | 'nested-gaps' | 'empty-columns' | 'centered-column' | 'region-measure' | 'mixed-cards' | 'short-row' | 'metric-start' | 'quote-beside' | 'quote-card' | 'emphasis-band' | 'featured-card' | 'pull-quote' | 'timeline-status' | 'metric-tiles' | 'long-text-rows' | 'reading-measure' | 'lead-stack' | 'paragraph-columns' | 'bar-chart-share' | 'metric-figure' | 'metric-display' | 'eyebrow' | 'list-rows' | 'pair-rows' | 'step-badges' | 'numerals' | 'delta-pill' | 'check-tiles' | 'tier-cards' | 'pillar-words' | 'icon-floor' | 'icons' | 'icon-chips' | 'icon-cards' | 'text-tiles' | 'title-rule' | 'statement-message' | 'display-message' | 'table-note' | 'compact-grid' | 'portraits' | 'heading-tracks' | 'note-band' | 'figure-row' | 'run-in' | 'layout-first' | 'closing-lead' | 'placed-tiles' | 'list-words';
+type GuardedRule = 'half-steps' | 'nested-gaps' | 'empty-columns' | 'centered-column' | 'region-measure' | 'mixed-cards' | 'short-row' | 'metric-start' | 'quote-beside' | 'quote-card' | 'emphasis-band' | 'featured-card' | 'pull-quote' | 'timeline-status' | 'metric-tiles' | 'long-text-rows' | 'reading-measure' | 'lead-stack' | 'paragraph-columns' | 'bar-chart-share' | 'metric-figure' | 'metric-display' | 'eyebrow' | 'list-rows' | 'pair-rows' | 'step-badges' | 'numerals' | 'delta-pill' | 'check-tiles' | 'tier-cards' | 'pillar-words' | 'icon-floor' | 'icons' | 'icon-chips' | 'icon-over' | 'icon-cards' | 'text-tiles' | 'title-rule' | 'statement-message' | 'display-message' | 'table-note' | 'compact-grid' | 'portraits' | 'heading-tracks' | 'note-band' | 'figure-row' | 'run-in' | 'layout-first' | 'closing-lead' | 'placed-tiles' | 'list-words';
 /**
  * The guarded rules, tried in this order when the full set does not pass the guard: the smallest change first. LH-112's display size is
  * tried last, so it never displaces an arrangement of wave 3 or 4 (a lead plus stack, paragraph columns, a pull line) that reads well
  * without it.
  */
-const GUARDED_RULES: readonly GuardedRule[] = ['half-steps', 'nested-gaps', 'empty-columns', 'centered-column', 'region-measure', 'mixed-cards', 'short-row', 'metric-start', 'metric-figure', 'quote-beside', 'quote-card', 'emphasis-band', 'featured-card', 'pull-quote', 'timeline-status', 'metric-tiles', 'long-text-rows', 'reading-measure', 'lead-stack', 'paragraph-columns', 'bar-chart-share', 'list-words', 'metric-display', 'eyebrow', 'list-rows', 'pair-rows', 'step-badges', 'numerals', 'delta-pill', 'check-tiles', 'tier-cards', 'pillar-words', 'icon-floor', 'icons', 'icon-chips', 'icon-cards', 'text-tiles', 'title-rule', 'statement-message', 'display-message', 'table-note', 'compact-grid', 'portraits', 'heading-tracks', 'note-band', 'figure-row', 'run-in', 'layout-first', 'closing-lead', 'placed-tiles'];
+const GUARDED_RULES: readonly GuardedRule[] = ['half-steps', 'nested-gaps', 'empty-columns', 'centered-column', 'region-measure', 'mixed-cards', 'short-row', 'metric-start', 'metric-figure', 'quote-beside', 'quote-card', 'emphasis-band', 'featured-card', 'pull-quote', 'timeline-status', 'metric-tiles', 'long-text-rows', 'reading-measure', 'lead-stack', 'paragraph-columns', 'bar-chart-share', 'list-words', 'metric-display', 'eyebrow', 'list-rows', 'pair-rows', 'step-badges', 'numerals', 'delta-pill', 'check-tiles', 'tier-cards', 'pillar-words', 'icon-floor', 'icons', 'icon-chips', 'icon-over', 'icon-cards', 'text-tiles', 'title-rule', 'statement-message', 'display-message', 'table-note', 'compact-grid', 'portraits', 'heading-tracks', 'note-band', 'figure-row', 'run-in', 'layout-first', 'closing-lead', 'placed-tiles'];
 const NO_RULES: ReadonlySet<GuardedRule> = new Set();
 /**
  * LH-131, LH-137: the guarded rules that only draw (a featured card, a delta pill, check-mark tiles), held to the slide without them.
@@ -6331,11 +6345,11 @@ function growBody(input: unknown, options: ComposeSlideOptions, result: SlideCom
     for (let next = 1; next <= limit; next++) {
       const grown = attempt({ [GROW]: next, ...extra }), fill = grown && bodyFill(grown, options);
       // LH-173: a step that breaks more words than the body had (a label or description of a list included) is no growth.
-      if (!grown || !fill || overflowCount(grown) > 0 || fill.fill > (fill.target ?? LONE_TARGET) || smallest(grown) <= smallest(best) + FONT_GRID_EPSILON || shrinks(grown, best, options) || !accept(grown) || !runInIntact(grown) || bodyReadability(grown, options).splitWords + listSplitWords(grown) > bodyReadability(best, options).splitWords + listSplitWords(best)) break;
+      if (!grown || !fill || overflowCount(grown) > 0 || fill.fill > (fill.target ?? LONE_TARGET) || smallest(grown) <= smallest(best) + FONT_GRID_EPSILON || shrinks(grown, best, options) || dropsWrappedSteps(from, grown) || !accept(grown) || !runInIntact(grown) || bodyReadability(grown, options).splitWords + listSplitWords(grown) > bodyReadability(best, options).splitWords + listSplitWords(best)) break;
       best = grown; steps = next;
     }
     const centered = pulled || (past && !steps) ? undefined : attempt({ [GROW]: steps, [CENTER]: true, ...extra }), fill = centered && bodyFill(centered, options);
-    if (centered && fill && overflowCount(centered) === 0 && !shrinks(centered, best, options)) { stepsOf.set(centered, { [GROW]: steps, [CENTER]: true, ...extra }); return centered; }
+    if (centered && fill && overflowCount(centered) === 0 && !shrinks(centered, best, options) && !dropsWrappedSteps(best, centered)) { stepsOf.set(centered, { [GROW]: steps, [CENTER]: true, ...extra }); return centered; }
     if (best !== from) stepsOf.set(best, { [GROW]: steps, ...extra });
     return best;
   };
@@ -6985,7 +6999,7 @@ function guardedRules(input: unknown, options: ComposeSlideOptions): SlideCompos
     try { base = composeArranged(input, ruled(NO_RULES)); } catch (error) { if (!(error instanceof OPFCompositionError) || !result) throw error; KEPT_RULES.set(result, { rules: CORE_RULES, seeds: {} }); return result; }
     const scale = Math.min(base.width, base.height) / 720, floor = snapFontSizeUp((base.composition.minFontSizePx ?? 16) * scale), before = trackQuality(base, options);
     // LH-132 review: a slide whose portraits fired also keeps every picture at least as large as without the rules (picturesShrink).
-    const readsWell = (next: SlideComposition | undefined): next is SlideComposition => next !== undefined && readsAsWell(before, trackQuality(next, options), floor) && !(fired.has('portraits') && (picturesShrink(next, base) || PORTRAIT_FALLBACK.has(next)));
+    const readsWell = (next: SlideComposition | undefined): next is SlideComposition => next !== undefined && readsAsWell(wrappedStepQuality(before, next), trackQuality(next, options), floor) && !(fired.has('portraits') && (picturesShrink(next, base) || PORTRAIT_FALLBACK.has(next)));
     // LH-68, LH-06: a tile metric starts every role at its stacked size in `base`, and a band or pill text at its block's size there.
     const seeds: Record<symbol, unknown> = {};
     if (fired.has('metric-tiles')) seeds[TILE_FLOORS] = new Map(base.items.filter(item => item.metricLayout).map(item => [item.path, Object.fromEntries(item.metricLayout!.parts.filter(part => part.visible && part.fit).map(part => [part.role, part.fit!.fontSize]))]));
@@ -6993,6 +7007,8 @@ function guardedRules(input: unknown, options: ComposeSlideOptions): SlideCompos
     const bandSize = surface !== undefined ? base.items.find(item => item.path === `${surface}.text`)?.text?.fontSize : undefined;
     if (bandSize !== undefined) seeds[EMPHASIS_SIZE] = Math.max(bandSize, Number((options as Record<symbol, unknown>)[EMPHASIS_SIZE] ?? 0));
     if (Object.getOwnPropertySymbols(seeds).length) result = attempt(ruled(CORE_RULES, seeds));
+    // Icons over their headings cost height, icons beside them width: when the first reads less well, the slide is composed with the second.
+    if (fired.has('icon-over') && !readsWell(result)) return guardedRules(input, { ...options, [NO_ICON_OVER]: true } as ComposeSlideOptions);
     let keptRules: ReadonlySet<GuardedRule> = CORE_RULES;
     const drewIcons = (result?.icons?.length ?? 0) > 0;
     if (!readsWell(result)) {
@@ -7371,6 +7387,7 @@ function composeVariant(input: unknown, options: ComposeSlideOptions, before: Tr
     return next && collect.has('metric-figure') && readsAsWellFigure(before, trackQuality(next, options), floor) ? next : current;
   };
   if (!fired.size || reads(ruled)) return figure(core, ruled);
+  if (fired.has('icon-over')) return composeVariant(input, { ...options, [NO_ICON_OVER]: true } as ComposeSlideOptions, before, floor, held && new Set([...held].filter(rule => rule !== 'icon-over')));
   // As guardedCompose: without the rules, then each rule that fired added on its own while the arrangement still reads as well.
   let kept: ReadonlySet<GuardedRule> = NO_RULES, best = unruled();
   // FR-14 q6 (LH-50): an eyebrow takes no width from the text it labels, so in a growth step (growBody's `held`) it reads well when it reads
@@ -7397,6 +7414,8 @@ function composeVariant(input: unknown, options: ComposeSlideOptions, before: Tr
       if (trial?.icons?.length && readsAsWell(iconless, trackQuality(trial, options), floor)) { kept = rules; best = trial; }
     }
   }
+  // A growth step never buys larger text with the author's icons: it is refused when it loses a chip the arrangement draws with every rule.
+  if (held && (ruled?.icons?.length ?? 0) > (best?.icons?.length ?? 0)) return undefined;
   return figure(kept, best);
 }
 /**
@@ -7499,7 +7518,7 @@ function layoutFirstKeeps(next: SlideComposition, base: SlideComposition, shrunk
   const was = codes(base);
   if ([...codes(next)].some(([code, count]) => count > (was.get(code) ?? 0))) return false;
   const scale = Math.min(base.width, base.height) / 720, floor = snapFontSizeUp((base.composition.minFontSizePx ?? 16) * scale), after = trackQuality(next, options);
-  if (shrinks(next, base, options) || !readsAsWell(trackQuality(base, options), after, floor)) return false;
+  if (dropsWrappedSteps(base, next) || shrinks(next, base, options) || !readsAsWell(trackQuality(base, options), after, floor)) return false;
   // LH-184's prose measure holds here too: a list in columns that the new arrangement sets in one column whose lines run past
   // PROSE_MEASURE_CHARS stays in columns unless the one column is a type-scale step (10%) larger (a paginated FAQ page keeps its columns).
   for (const item of next.items) {
@@ -7771,7 +7790,24 @@ function drawnQuality(result: SlideComposition, options: ComposeSlideOptions): T
 }
 /** LH-168: the badges' decision (composeSlide): the steps read as well as the slide without them by base size (readsAsWell, as before) or by the smallest size drawn (drawnQuality). */
 function stepsRead(plain: SlideComposition, steps: SlideComposition, options: ComposeSlideOptions, floor: number): boolean {
-  return readsAsWell(trackQuality(plain, options), trackQuality(steps, options), floor) || readsAsWell(drawnQuality(plain, options), drawnQuality(steps, options), floor);
+  return readsAsWell(wrappedStepQuality(trackQuality(plain, options), steps), trackQuality(steps, options), floor) || readsAsWell(wrappedStepQuality(drawnQuality(plain, options), steps), drawnQuality(steps, options), floor);
+}
+const stepRows = (composed: SlideComposition) => composed.steps?.filter(entry => entry.form === 'row') ?? [];
+const wrapsSteps = (rows: readonly ComposedSteps[]) => rows.some((entry, index) => rows.findIndex(other => other.region === entry.region) !== index);
+/** Whether a larger body gives up the numbers of steps that wrap to rows, which carry their reading order. */
+const dropsWrappedSteps = (from: SlideComposition, next: SlideComposition): boolean => wrapsSteps(stepRows(from)) && !stepRows(next).length;
+/** The smallest size (at the 720 px reference) steps that wrap to rows are set at to make room for their numbers. */
+const WRAPPED_STEP_SIZE = 24;
+/**
+ * The sizes a slide with steps side by side is held to when its steps wrap to two or more rows (a narrow slide): there the numbers carry the
+ * reading order, across or down, so the steps give up size for them, down to WRAPPED_STEP_SIZE.
+ */
+function wrappedStepQuality(before: TrackQuality, steps: SlideComposition): TrackQuality {
+  const rows = stepRows(steps);
+  if (!wrapsSteps(rows)) return before;
+  const body = WRAPPED_STEP_SIZE * Math.min(steps.width, steps.height) / 720, own = rows.flatMap(entry => entry.badges.map(badge => badge.path));
+  const blocks = new Map([...before.blocks].map(([path, size]) => [path, own.some(step => path.startsWith(`${step}.`)) ? Math.min(size, body) : size]));
+  return { ...before, blocks, size: Math.min(before.size, ...blocks.values()) };
 }
 /**
  * Wave 3: `after` reads as well as `before`: no more findings, no more words split (LH-39: nor figures split across lines), no more prose under the minimum measure and none
@@ -7972,7 +8008,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const recomposing = (options as Record<symbol, unknown>)[RECOMPOSE] === true;
   // Wave 3: the guarded rules composeSlide asks for (all when unset), and the ones that changed something (composeSlide's guard).
   const ruleSet = (options as Record<symbol, unknown>)[RULES] as ReadonlySet<GuardedRule> | undefined, firedRules = (options as Record<symbol, unknown>)[FIRED] as Set<GuardedRule> | undefined;
-  const ruleOn = (rule: GuardedRule) => (!ruleSet || ruleSet.has(rule)) && !(rule === 'region-measure' && (options as Record<symbol, unknown>)[NO_REGION_MEASURE] === true) && !(rule === 'compact-grid' && (options as Record<symbol, unknown>)[NO_COMPACT_GRID] === true) && !((rule === 'step-badges' || rule === 'numerals' || rule === 'icon-cards' || rule === 'text-tiles' || rule === 'placed-tiles') && (options as Record<symbol, unknown>)[NO_STEPS] === true) && !((options as Record<symbol, unknown>)[NO_DRAWING] === true && DRAWING_RULES.includes(rule)) && !(rule === 'portraits' && (options as Record<symbol, unknown>)[NO_PORTRAITS] === true) && !(rule === 'note-band' && (options as Record<symbol, unknown>)[NO_NOTE_BAND] === true) && !(rule === 'layout-first' && !layoutFirstOn(options)), fire = (rule: GuardedRule) => { firedRules?.add(rule); };
+  const ruleOn = (rule: GuardedRule) => (!ruleSet || ruleSet.has(rule)) && !(rule === 'icon-over' && (options as Record<symbol, unknown>)[NO_ICON_OVER] === true) && !(rule === 'region-measure' && (options as Record<symbol, unknown>)[NO_REGION_MEASURE] === true) && !(rule === 'compact-grid' && (options as Record<symbol, unknown>)[NO_COMPACT_GRID] === true) && !((rule === 'step-badges' || rule === 'numerals' || rule === 'icon-cards' || rule === 'text-tiles' || rule === 'placed-tiles') && (options as Record<symbol, unknown>)[NO_STEPS] === true) && !((options as Record<symbol, unknown>)[NO_DRAWING] === true && DRAWING_RULES.includes(rule)) && !(rule === 'portraits' && (options as Record<symbol, unknown>)[NO_PORTRAITS] === true) && !(rule === 'note-band' && (options as Record<symbol, unknown>)[NO_NOTE_BAND] === true) && !(rule === 'layout-first' && !layoutFirstOn(options)), fire = (rule: GuardedRule) => { firedRules?.add(rule); };
   let regionMeasured = false, compactGrid = false, cardGrid = false, placedTiled = false;
   const width = options.width ?? 1280, height = options.height ?? 720;
   if (![width, height].every(value => Number.isFinite(value) && value > 0)) throw new RangeError("Canvas dimensions must be finite and positive.");
@@ -8694,7 +8730,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // LH-106: list numerals and badges are in the numbering system of the slide's language.
     const listed = {...listOptionsOf(field, path, numbering, value), ...numberLanguage(options)};
     // LH-14: an icon list (never a badge list, a step heading or numerals) draws its icons on chips in the marker column.
-    const own = field === 'items' && !badgeLists.has(path) && !stepHeadings.has(path) && !numeralLists.has(path) && !chiplessLists.has(path) && iconList(value, numbering) ? (() => { const chipSizes = listChipSizes(path, value); return { ...listed, icons: true, iconScale: chipScale, ...(chipSizes ? { chipSizes } : {}) }; })() : listed;
+    const own = field === 'items' && !badgeLists.has(path) && !stepHeadings.has(path) && !numeralLists.has(path) && !chiplessLists.has(path) && iconList(value, numbering) ? (() => { const chipSizes = listChipSizes(path, value); return { ...listed, icons: true, iconScale: chipScale, ...(ruleOn('icon-over') ? { iconOver: () => fire('icon-over') } : {}), ...(chipSizes ? { chipSizes } : {}) }; })() : listed;
     return own.rows && spreadLists.has(path) ? { ...own, spread: true } : own;
   };
   const listOptionsOf = (field: string, path: string, numbering: unknown, value?: unknown): ListFitOptions => stepHeadings.has(path) ? {...richOptions(styleFor(field,path)),heading:true,...(aloneHeadings.has(path)?{headingAlone:true}:{}),bullet:'none',...(headingCaps.has(path)?{headingMax:headingCaps.get(path)!}:{})}
@@ -9224,12 +9260,14 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // eyebrow. A root label before a root list stays a block on a layout with a `sequence` region, whose lists draw step badges (LH-07).
   // `eyebrowHosts`: the block paths of every label drawn as an eyebrow, which are no block of the body.
   const eyebrowOf = new Map<string, { path: string; value: unknown }>(), eyebrowBlocks = new Set<number>(), eyebrowHosts = new Set<string>();
-  if (ruleOn('eyebrow') && (options as Record<symbol, unknown>)[LAYOUT_MASTER] !== true && !regions.length && Array.isArray(slide.blocks) && !slide.blocks.some((block: unknown) => record(block).region !== undefined)) {
+  if (ruleOn('eyebrow') && (options as Record<symbol, unknown>)[LAYOUT_MASTER] !== true && !regions.length && Array.isArray(slide.blocks)) {
+    // A slide that pins its blocks to regions keeps each root block where it is pinned; the labels inside its groups still head them.
+    const pinned = slide.blocks.some((block: unknown) => record(block).region !== undefined);
     const plainBlock = (host: Record<string, any>) => host.text !== undefined && host.caption === undefined && host.surface === undefined && !Array.isArray(host.blocks) && fields.every(field => field === 'text' || host[field] === undefined);
     const listBlock = (host: Record<string, any>) => (host.items !== undefined || host.bullets !== undefined) && host.caption === undefined && host.surface === undefined && !Array.isArray(host.blocks) && fields.every(field => field === 'items' || field === 'bullets' || host[field] === undefined);
     const groupBlock = (host: Record<string, any>) => Array.isArray(host.blocks) && host.surface === undefined;
     const sequence = template?.regions.some(region => regionSequence(region) !== undefined) === true;
-    const label = (host: Record<string, any>) => plainBlock(host) && isLabelText(host.text);
+    const label = (host: Record<string, any>) => plainBlock(host) && isHeadingLabel(host.text);
     const mark = (labelBase: string, owner: string, value: unknown) => {
       const labelPath = `${labelBase}.text`;
       eyebrowHosts.add(labelBase);
@@ -9246,12 +9284,12 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const scan = (blocks: unknown[], base: string, nested: boolean, depth: number, arranged: boolean, shared = false, carded = false): void => {
       const flowed: { host: Record<string, any>; index: number }[] = blocks.flatMap((block: unknown, index: number) => (!nested && placedBlocks.has(index)) || emptyHost(record(block)) ? [] : [{ host: record(block), index }]);
       if (nested && !arranged && flowed.length >= 3 && label(flowed[0]!.host) && !flowed.slice(1).some(entry => label(entry.host))) mark(`${base}.blocks.${flowed[0]!.index}`, base, flowed[0]!.host.text);
-      else if (!(nested && arranged)) for (let at = 0; at + 1 < flowed.length; at++) {
+      else if (!(nested ? arranged : pinned)) for (let at = 0; at + 1 < flowed.length; at++) {
         const first = flowed[at]!, next = flowed[at + 1]!;
         // A heading the author set in runs (bold, a color) on a card stays the heading it was written as.
         if (!plainBlock(first.host) || (carded && Array.isArray(first.host.text))) continue;
         const paragraph = plainBlock(next.host) && eyebrowLabel(first.host.text, next.host.text);
-        if (!paragraph && !(!arranged && isLabelText(first.host.text) && (nested || !sequence) && (listBlock(next.host) || (groupBlock(next.host) && content(next.host, depth))))) continue;
+        if (!paragraph && !(!arranged && isHeadingLabel(first.host.text) && (nested || !sequence) && (listBlock(next.host) || (groupBlock(next.host) && content(next.host, depth))))) continue;
         mark(`${base}.blocks.${first.index}`, `${base}.blocks.${next.index}`, first.host.text);
         if (!nested) eyebrowBlocks.add(first.index);
         at++;
@@ -9629,7 +9667,10 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // LH-131: the plain card of the cell of a featured set being placed (placeNode), which every block of the cell shares.
   let insideCard: LayoutBox | undefined;
   // LH-131: a block or group drawn as one card whatever the design's cards: the emphasis surface's, or a cell of a featured set.
-  const cardedNode = (node: Pending): boolean => (node.emphasis !== undefined && node.emphasis === chosenEmphasis) || node.cardCell === true || node.surface !== undefined || (hasCards && !!node.children && !node.synthetic && !node.bare && !tierGroups.has(node.path) && !tierOf(node) && !node.children.some(child => child.field === 'image' && !child.children));
+  // A picture with one block of its own (a person's name, a caption-like line) keeps the cards those pairs are placed with. A picture with two
+  // or more blocks (a portrait, a name and a role) is one card, as every other group of a slide with cards is, not a card per line.
+  const loosePicture = (node: Pending): boolean => node.children!.some(child => child.field === 'image' && !child.children) && (node.children!.length < 3 || node.children!.every(child => child.field === 'image' && !child.children));
+  const cardedNode = (node: Pending): boolean => (node.emphasis !== undefined && node.emphasis === chosenEmphasis) || node.cardCell === true || node.surface !== undefined || (hasCards && !!node.children && !node.synthetic && !node.bare && !tierGroups.has(node.path) && !tierOf(node) && !loosePicture(node));
   // FR-14: the authored surfaces placed so far (outer before inner) and the one whose group is being placed (placeNode), and a group of
   // `surface: none` being placed (its blocks take no cards). `surfacePad`: a surface's authored padding in canvas pixels, per side.
   const blockSurfaces: { path: string; region?: string; parent?: number; box: LayoutBox; surface: Record<string, unknown> | 'card' | 'emphasis' }[] = [];
@@ -11459,7 +11500,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // `surface: none`, nor a tier, a person or a group the engine made). FR-14 q5 (owner, 2026-12-19): a row of two or more blocks side by side
     // draws no strip of its own: each block of it is a card.
     const ownCard = !insideEmphasis && !insideEmphasisRegion && !insideCard && (node.cardCell === true
-      || (cards && !!node.children && !node.synthetic && !node.bare && !insideBare && !insideTier && !node.children.some(child => child.field === 'image' && !child.children) && !(node.composition?.mode === 'row' && node.children.length > 1) && node.emphasis === undefined && !tierGroups.has(node.path) && !tierOf(node)));
+      || (cards && !!node.children && !node.synthetic && !node.bare && !insideBare && !insideTier && !loosePicture(node) && !(node.composition?.mode === 'row' && node.children.length > 1) && node.emphasis === undefined && !tierGroups.has(node.path) && !tierOf(node)));
     // The block's own path: a leaf's node path names its payload field (`slides.0.blocks.1.text`).
     const ignoredAt = `${node.surface?.path ?? (!node.children && node.field && node.path.endsWith(`.${node.field}`) ? node.path.slice(0, -node.field.length - 1) : node.path)}.surface`;
     if (insideEmphasisRegion && node.surface !== undefined && !diagnostics.some(entry => entry.code === 'surface-ignored' && entry.path === ignoredAt)) diagnostics.push({ code: 'surface-ignored', path: ignoredAt, message: 'surface is not drawn: the block is in a layout region on the emphasis surface, and nothing on that surface takes a surface of its own.' });
@@ -12924,7 +12965,15 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const wide = Math.min(3, Math.sqrt(ratio));
       return lengths.map(length => length === Math.max(...lengths) ? wide : 1);
     })();
-    let keptWidths = columnWidths(optionWeights ?? plan.columns.filter((_, column) => !vacated[column]), frame.width, gap);
+    // Text needs more air beside a neighbor than two cards do: columns drawn without cards stand twice the gap apart (one and a half between
+    // three or more), so a line's end and the next column's start (a picture, a chart, another text) never read as one.
+    const keptColumns = plan.columns.filter((_, column) => !vacated[column]).length, carded = plan.regions.some(region => unitsOf(region.name).length > 0 && regionCards(region));
+    // A diagram carries its own margins, and a narrower column would make its circles boxes.
+    const diagram = plan.regions.some(region => region.arrangement !== undefined && unitsOf(region.name).length > 0);
+    // A title in a column of its own (a cover, a title at the side) keeps the gap: it is short, and a narrower column would break it worse.
+    const titleColumn = cells.some(row => row.some(name => name === 'title' || name === 'subtitle') && new Set(row.filter((name, column) => name !== '.' && !vacated[column])).size > 1);
+    const columnGap = keptColumns < 2 || carded || diagram || titleColumn || (composition.gap !== undefined && record(slide.composition).gap !== undefined) ? gap : gap * (keptColumns === 2 ? 2 : 1.5);
+    let keptWidths = columnWidths(optionWeights ?? plan.columns.filter((_, column) => !vacated[column]), frame.width, columnGap);
     // COL-2 (0.35.2): a layout of columns (each body region in one column of its own) whose one table does not fit its column's width at
     // its starting size (a four-column table in a third of the slide was set at the 16 px floor, its header split over three lines) takes
     // the width it needs, as LH-44 gives an automatic slide's table its natural width (at most TABLE_MAX_SHARE of the row, at least its
@@ -12949,7 +12998,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     }
     const widths = plan.columns.map((_, column) => vacated[column] ? 0 : keptWidths[vacated.slice(0, column).filter(gone => !gone).length]!);
     const columnX: number[] = [];
-    widths.reduce((x, size, column) => { const kept = !vacated[column], start = kept && widths.slice(0, column).some((_, before) => !vacated[before]) ? x + gap : x; columnX.push(start); return kept ? start + size : x; }, 0);
+    widths.reduce((x, size, column) => { const kept = !vacated[column], start = kept && widths.slice(0, column).some((_, before) => !vacated[before]) ? x + columnGap : x; columnX.push(start); return kept ? start + size : x; }, 0);
     const spanWidth = (rect: CellRect) => columnX[rect.column + rect.columnSpan - 1]! + widths[rect.column + rect.columnSpan - 1]! - columnX[rect.column]!;
     // LH-51: a content slide's title sits in a title area of auto rows above the body; a cover, a section (a title area in a
     // sized row, centered) and a stacked record (statement, quote, closing) keep the role size. LH-76 splits a title only into
@@ -12972,13 +13021,17 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const groupHeight = (list: ComposedItem[]) => { if (!list.length) return 0; const span = groupSpan(list); return span.bottom - span.top; };
     // The arrangement of a region's blocks: its flow (`auto` is a grid unless a block is long; `row` keeps one row). A single-block
     // region (max: 1) stacks its block, and blocks that joined it flow by its flow.
+    const rowSplitsWord = (units: Pending[], width: number): boolean => units.some(unit => !unit.children && ['text', 'items', 'bullets'].includes(unit.field)
+      && (contentText(unit.field, unit.value) ?? '').split(/\s+/u).some(word => word !== '' && !UNSPACED_SCRIPT.test(word) && textWidthMeasurer(resolveTextStyle({ ...styleFor(unit.field, unit.path), fontWeight: 700 }, options.textMeasurement), options.textMeasurement)(word, Math.max(PROSE_NOMINAL_SIZE * scale, proseMeasure(unit, width).size)) > width));
     const arrangementOf = (region: LayoutRegion, units: Pending[], cell: LayoutBox): 'grid' | 'row' | 'column' => {
       if (region.name === longTextRegion) return 'column';
       // LH-135: pricing tiers are compared side by side, in one row of equal cards.
       if (units.length > 1 && units.every(unit => tierGroups.has(unit.path))) return 'row';
       // LH-132: a team's portrait cards: up to PORTRAIT_TOP_MAX across the top in one row, otherwise a grid.
       if (units.length && units.every(unit => personParts.has(unit.path))) return (portraitMode === 'top' || teamAvatar) && units.length <= PORTRAIT_TOP_MAX ? 'row' : 'grid';
-      if (region.flow === 'row') return 'row';
+      // A row whose columns are narrower than its longest word at the steps' size (six steps on a 4:3 or portrait slide) wraps to a grid, so no
+      // word breaks in two.
+      if (region.flow === 'row') return units.length > 3 && rowSplitsWord(units, (cell.width - gap * (units.length - 1)) / units.length) ? 'grid' : 'row';
       const flow = singleBlockRegion(region) && units.length <= 1 ? 'column' : region.flow;
       if (flow === 'column') return 'column';
       if (flow === 'grid') return 'grid';
@@ -13135,12 +13188,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         if (size !== 'auto' && rect.rowSpan > 1 && rowSizes.slice(rect.row, rect.row + rect.rowSpan).some(entry => entry === 'auto')) continue;
         const value = areaNeed(name, rect, joint?.has(name) ? trial : undefined) / (autoSpan ? 1 : rect.rowSpan);
         // WI-1: how far a body auto row can shrink, its content at the minimum font size (allocateRows, shareHeights).
-        if (size === 'auto' && name !== 'title' && name !== 'subtitle') floor = Math.max(floor, regionNeed(name, spanWidth(rect), true));
+        // A numeric row names one only for a table, whose rows spill over what follows when they are given less (a chart or a text shrinks or pages).
+        if (name !== 'title' && name !== 'subtitle' && (size === 'auto' || unitsOf(name).some(unit => unit.field === 'table'))) floor = Math.max(floor, regionNeed(name, spanWidth(rect), true) / (size === 'auto' ? 1 : rect.rowSpan));
         if (value > need) { need = value; heading = name === 'title' || name === 'subtitle'; below = name === BELOW; }
       }
       // FR-19: a heading row whose headings stand alone and request a size of their own may take the whole content box.
       const whole = heading && headingsAlone() && [...rects.keys()].some(name => (name === 'title' ? titleFields : name === 'subtitle' ? subtitleFields : []).some(field => requestedRunSize(slide[field]) !== undefined || ((field === 'title' || field === 'subtitle') && typeof hints[field]?.fontSize === 'number')));
-      return { size, need, ...(size === 'auto' && !heading ? { floor } : {}), kind: heading ? 'heading' : below ? 'below' : 'body', ...(whole ? { whole: true as const } : {}) };
+      return { size, need, ...(!heading ? { floor } : {}), kind: heading ? 'heading' : below ? 'below' : 'body', ...(whole ? { whole: true as const } : {}) };
     });
     // FR-16: composition.headingGap replaces the gap between the heading rows on top (rows that hold only the title and subtitle areas)
     // and the first body row: the body rows take `headingExtra` less height and sit that much lower. 0 without a headingGap.
@@ -14668,6 +14722,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const frame = cycleFrame(area, count), basic = cycleNodes(frame, count, rtl), own = [cycleRing(area, count, gap, rtl), cycleLoop(area, count, gap, rtl), cycleLoop(area, count, gap, rtl, 3)];
       designs.push({ design: 'smartart', frame, ...basic, margin: ARRANGEMENT_TEXT_MARGIN.cycle, align: 'center', paint: 'primary', text: 'node', lineWidth: primaryLine });
       own.forEach((shapes, at) => { if (shapes) designs.push({ design: 'opf', frame: area, ...shapes, margin: CYCLE_RING_MARGIN, align: 'center', paint: 'primary', text: 'node', lineWidth: primaryLine, layout: { design: (['cycle-ring', 'cycle-loop', 'cycle-loop-3'] as const)[at]!, area, gap, rtl } }); });
+      // Long entries in a narrow region: the loops again with closer nodes (half the room for the arrows), only when no design holds the entries.
+      for (const rows of [2, 3]) { const shapes = cycleLoop(area, count, gap / 2, rtl, rows); if (shapes) designs.push({ design: 'opf', frame: area, ...shapes, margin: CYCLE_RING_MARGIN, align: 'center', paint: 'primary', text: 'node', lineWidth: primaryLine, last: true, layout: { design: rows === 3 ? 'cycle-loop-3' : 'cycle-loop', area, gap: gap / 2, rtl } }); }
     } else if (isLinearArrangement(kind)) {
       // SH-17: PowerPoint's Basic Chevron Process, Basic Process or Vertical Process in the region, then OPF's own design filling it.
       // OPF's in one to four rows (columns, a vertical flow), whichever holds the entries at the largest size (one line on a tie).
@@ -15989,7 +16045,7 @@ export type {ChartErrorAmount,ChartErrorBarAxis,ChartErrorBarStroke,ResolvedChar
 export type {ChartNumericAxes} from './chart-numeric-axes.js';
 export {chartHistogram,histogramBins,paretoPlan,scottBinCount,histogramEdgeDecimals,histogramEdgeFormat,histogramEdgeText,HISTOGRAM_LABEL_SLOT,HISTOGRAM_MIN_BINS} from './chart-histogram.js';
 export type {ChartLayerHistogram,HistogramBin} from './chart-histogram.js';
-export {chartLayer,chartHeader,chartHeaderCaption,chartRingLabels,smallChart,chartLayerDataLabels,SMALL_CHART_MAX_SERIES,SMALL_CHART_MAX_POINTS,CHART_HEADER_MAX_LEGEND,CHART_HEADER_LEGEND_ROWS,chartValueAxisHidden,chartBarGeometry,chartBarSeriesOffset,CHART_BAR_GAP_WIDTH} from './chart-layer.js';
+export {CHART_FILLED_RADAR_OPACITY,chartLayer,chartHeader,chartHeaderCaption,chartRingLabels,smallChart,chartLayerDataLabels,SMALL_CHART_MAX_SERIES,SMALL_CHART_MAX_POINTS,CHART_HEADER_MAX_LEGEND,CHART_HEADER_LEGEND_ROWS,chartValueAxisHidden,chartBarGeometry,chartBarSeriesOffset,CHART_BAR_GAP_WIDTH} from './chart-layer.js';
 export {chartRadarLayout,RADAR_BOTTOM_LEGEND_GAIN} from './chart-radar.js';
 export type {ChartLayerRadar} from './chart-radar.js';
 export type {ChartLayer,ChartBarGeometry,ChartLayerSmall,ChartLayerHeader,ChartLayerRing,ChartPlotInset,ChartHeaderLegendEntry,ChartLayerGeometry,ChartEndLabel,ChartLayerEndLabels,ChartSliceLabel,ChartLayerSlices} from './chart-layer.js';
@@ -15997,7 +16053,7 @@ export {chartEndLabels,chartSliceLabels,endLabelText,placeEndLabels,refreshEndLa
 export {chartCategoriesInTime,isTimeFieldTitle,isTimeLabel,monthOf} from './chart-time-order.js';
 export {chartTitleFocus,chartSlideFocus,slideFocusSources,tableSlideFocus,tableHighlightRows,focusHits,type ChartLayerFocus,type FocusSource} from './chart-focus.js';
 export {alignBarRows,type ChartLayerRows} from './chart-rows.js';
-export {chartWaterfallColors,chartContextColor,chartContextColors,chartFocusContextColors,chartSeriesStrokes,CHART_CONTEXT_MIN_CONTRAST,CHART_CONTEXT_LABELED_MIN_CONTRAST,CHART_CONTEXT_FOCUS_DIFFERENCE} from './color.js';
+export {chartHighlightContextColors,chartWaterfallColors,chartContextColor,chartContextColors,chartFocusContextColors,chartSeriesStrokes,CHART_CONTEXT_MIN_CONTRAST,CHART_CONTEXT_LABELED_MIN_CONTRAST,CHART_CONTEXT_FOCUS_DIFFERENCE} from './color.js';
 export type {ChartOptionKind,ChartOptionTarget,ChartOptionSupport,ChartOptionDiagnostic,ChartLegendPosition,ChartLabelContent,ChartLabelPosition,ResolvedChartDataLabels,ResolvedChartHighlight,ChartHighlightMarks,ResolvedChartOptions} from './chart-options.js';
 // RR-54: chart and table data resolution, for engines that import the composition entry.
 export {chartNumber,formatDataNumber,numberFormatError,toExcelNumberFormat,fromExcelNumberFormat,inlineDatasets,inlineTableData,inlineChartData,isDatasetRef,isXYChartType,resolveChartData,resolveTableData,tableCellDisplayValue,tableKeyText} from './chart-data.js';
@@ -16011,7 +16067,7 @@ export { resolveDesignHints, resolveTagStyle, resolveCardStyle, cardValueAllowed
 export { layoutContent, layoutStructure, LAYOUT_BODY_KINDS, type LayoutContent, type LayoutBodyKind } from './layout-content.js';
 // OPF 0.19 layout templates: the record's grid and regions, content binding and the pure geometry composeSlide uses.
 export { anchorY, HEADING_AREAS, MAX_REGION_BLOCKS, MAX_REGION_DEPTH, MAX_REGION_ENTRIES, MAX_TEMPLATE_TRACKS, OPFLayoutTemplateError, IMPLIED_REGION_KINDS, REGION_ANCHORS, REGION_FLOWS, REGION_KINDS, REGION_ROLES, kindAccepted, RESERVED_REGION_NAMES, TITLE_BESIDE_SHARE, isLayoutTemplate, layoutEntries, layoutRegion, layoutTemplate, layoutTemplateIssues, regionDiagram, regionListColumns, regionSequence, titleBesideTemplate, type LayoutArea, type LayoutEntry, type LayoutRegion, type LayoutTemplate, type LayoutTemplateIssue, type RegionAnchor, type RegionFlow, type RegionKind, type RegionRole } from './layout-template.js';
-export { EYEBROW_LABEL_CHARS, EYEBROW_LABEL_WORDS, EYEBROW_TEXT_KIND, eyebrowLabel, isLabelText, rowLabel, ROW_LABEL_CHARS, ROW_LABEL_WORDS, groupBinding, groupingNode, JOINED_FIXED_MAX, majorityKind, MOVED_ROW_MAX, PAIR_FIGURE_KINDS, PAIR_LENGTH_RATIO, repeatedPairs, textLength, type GroupedBinding, type GroupingNode, type JoinedArrangement } from './block-grouping.js';
+export { EYEBROW_LABEL_CHARS, EYEBROW_LABEL_WORDS, EYEBROW_TEXT_KIND, eyebrowLabel, HEADING_LABEL_WORDS, isHeadingLabel, isLabelText, rowLabel, ROW_LABEL_CHARS, ROW_LABEL_WORDS, groupBinding, groupingNode, JOINED_FIXED_MAX, majorityKind, MOVED_ROW_MAX, PAIR_FIGURE_KINDS, PAIR_LENGTH_RATIO, repeatedPairs, textLength, type GroupedBinding, type GroupingNode, type JoinedArrangement } from './block-grouping.js';
 export { bindRegions, blockKind, placedImageBlocks, regionAccepts, regionRoleRank, rootNodes, type BindRegionsOptions, type BoundBlock, type RegionBinding, type RegionBindingDiagnostic, type RegionBindingResult } from './bind-regions.js';
 export { cellBlocks, cellsInReadingOrder, gridCells, isGridCell, type CellBlock, type GridCell } from './grid-cells.js';
 export { allocateRows, gridFlowShape, LIST_WHOLE_ENTRIES, listColumnBreaks, listGridShape, shareHeights, type FlowShape, type RowDemand } from './template-geometry.js';

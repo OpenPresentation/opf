@@ -126,6 +126,15 @@ export function referenceChartTypes(base, series, lines, options) {
   }
   return types;
 }
+/**
+ * A series' labels outside its marks on a fill of the chart's surface: a reference line that runs through a value stops at it. PowerPoint
+ * draws every label above every series, the helper lines included. Labels inside their marks keep no fill.
+ */
+function plateLabels(ser, surface) {
+  if (!surface) return ser;
+  return ser.replace(/<c:dLbls>[\s\S]*?<\/c:dLbls>/, (labels) => /<c:dLblPos val="(?:outEnd|t|b|l|r)"\/>/.test(labels) && !/<c:dLblPos val="(?:ctr|inEnd|inBase)"\/>/.test(labels)
+    ? labels.replace(/<c:spPr>\s*<a:noFill\/>/g, `<c:spPr><a:solidFill><a:srgbClr val="${surface}"/></a:solidFill>`) : labels);
+}
 /** Patch only generated helper series after ordinary chart formatting; never modify the package writer. */
 export function applyReferenceSeries(xml, info, binding) {
   const refs = info.lines.filter((l) => l.native),
@@ -135,7 +144,7 @@ export function applyReferenceSeries(xml, info, binding) {
   let out = applyComboConstruct(xml).replace(/<c:ser>[\s\S]*?<\/c:ser>/g, (ser) => {
     const index = ordinal++ - info.primaryCount;
     // FR-07: a chart's band series follow its helpers (src/chart-bands.js rewrites them afterwards).
-    if (index < 0) return ser;
+    if (index < 0) return info.bandCount ? ser : plateLabels(ser, info.surface);
     if (index >= ordered.length && index < ordered.length + (info.bandCount ?? 0)) return ser;
     const line = ordered[index];
     if (!line) throw Error('Unexpected reference helper series.');

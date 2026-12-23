@@ -18,7 +18,7 @@
 //                              its text (c:tx c:rich, c:showCatName 1 marks it as the name) in the series' c:dLbls; a highlighted
 //                              point's label in its highlight color, and with `dataLabels.marks` 'highlighted' only the highlighted
 //                              points (a plain scatter keeps PowerPoint's own labels and deletes the others: deleteUnmarkedLabels).
-import {CHART_BUBBLE_MUTED_OPACITY, CHART_BUBBLE_OPACITY, CHART_BUBBLE_SCALE, CHART_CONNECTED_MARKER_SIZE, chartLabelText, formatChartLabelNumber, formatDataNumber} from '@openpresentation/opf/composition';
+import {CHART_FILLED_RADAR_OPACITY, CHART_BUBBLE_MUTED_OPACITY, CHART_BUBBLE_OPACITY, CHART_BUBBLE_SCALE, CHART_CONNECTED_MARKER_SIZE, chartLabelText, formatChartLabelNumber, formatDataNumber} from '@openpresentation/opf/composition';
 
 const escapeXml = value => String(value).replace(/[&<>"']/g, char => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;'}[char]));
 const NO_LINE = '<c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>';
@@ -84,7 +84,7 @@ export function applyBubbleOpacity(xml, plan) {
     let index = 0;
     return group.replace(/<c:ser>[\s\S]*?<\/c:ser>/g, ser => {
       const series = index++;
-      const mutedSeries = plan ? plan.seriesColor(series) === plan.muted : false;
+      const mutedSeries = plan ? !plan.marks.series[series] && !plan.marks.relatedSeries?.[series] : false;
       const own = seriesSpPr(ser);
       let out = ser;
       if (own) {
@@ -93,12 +93,23 @@ export function applyBubbleOpacity(xml, plan) {
       }
       return out.replace(/<c:dPt>([\s\S]*?)<\/c:dPt>/g, (point, inner) => {
         const row = Number(/<c:idx val="(\d+)"\/>/.exec(inner)?.[1]);
-        const muted = plan ? plan.markColor(series, row) === plan.muted : false;
+        const muted = plan ? ![plan.accent, plan.related].includes(plan.markColor(series, row)) : false;
         const fill = fillOf(inner);
         return fill ? point.replace(fill, withAlpha(fill, percent(muted ? CHART_BUBBLE_MUTED_OPACITY : CHART_BUBBLE_OPACITY))) : point;
       });
     });
   });
+}
+
+/** A filled radar's series: the fill at core's CHART_FILLED_RADAR_OPACITY inside an outline of the series color, as the preview draws it. */
+export function applyFilledRadarOpacity(xml) {
+  return xml.replace(/<c:radarChart>[\s\S]*?<\/c:radarChart>/, group => !group.includes('<c:radarStyle val="filled"/>') ? group : group.replace(/<c:ser>[\s\S]*?<\/c:ser>/g, ser => {
+    const own = seriesSpPr(ser), fill = own && fillOf(own.xml);
+    if (!fill) return ser;
+    const line = `<a:ln w="25400" cap="rnd">${fill}<a:round/></a:ln>`;
+    const properties = own.xml.replace(/<a:ln\b[\s\S]*?<\/a:ln>|<a:ln\b[^>]*\/>/, '').replace(fill, () => `${withAlpha(fill, percent(CHART_FILLED_RADAR_OPACITY))}${line}`);
+    return ser.slice(0, own.at) + properties + ser.slice(own.end);
+  }));
 }
 
 function textProperties(paint, size, font) {
