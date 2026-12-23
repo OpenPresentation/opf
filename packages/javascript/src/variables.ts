@@ -1,3 +1,4 @@
+import { resolveReference } from "./catalog-refs.js";
 import { isRecord, pathFor } from "./content-walk.js";
 import { connectorEndId } from "./connector-end.js";
 import { formatFurnitureDate, parseIsoDate } from "./furniture-fields.js";
@@ -1206,7 +1207,7 @@ function slideSectionDiagnostics(presentation: Record<string, unknown>, uses: Va
     if (!isRecord(slide) || (typeof slide.section === "string" && slide.section !== "")) return;
     const own = `/slides/${index}/`;
     const design = isRecord(slide.design) ? slide.design : {};
-    const inherited = (["header", "footer"] as const).filter((kind) => design[kind] === undefined).map((kind) => `/design/${kind}/`);
+    const inherited = (["header", "footer"] as const).filter((kind) => design[kind] === undefined && !layoutHides(presentation, slide, kind)).map((kind) => `/design/${kind}/`);
     const where = paths.find((path) => path.startsWith(own) || inherited.some((prefix) => path.startsWith(prefix)));
     if (where === undefined) return;
     out.push({ code: "variable-builtin-missing", severity: "warning", path: `/slides/${index}`, id: "slide.section", message: `Slide ${index + 1} has no section, so '{{slide.section}}' (used at ${where}) resolves to nothing on it; give the slide a section or remove the token.` });
@@ -1214,11 +1215,19 @@ function slideSectionDiagnostics(presentation: Record<string, unknown>, uses: Va
   return out;
 }
 
+/** True when the slide's layout record, embedded in the document, hides the deck's header or footer (`design.footer: "none"`). */
+function layoutHides(presentation: Record<string, unknown>, slide: Record<string, unknown>, kind: "header" | "footer"): boolean {
+  if (typeof slide.layout !== "string") return false;
+  const record = resolveReference(presentation, "layouts", slide.layout)?.record;
+  return isRecord(record) && isRecord(record.design) && record.design[kind] === "none";
+}
+
 /**
  * FR-10: the deck's header and footer are drawn on every slide, so a variable in them takes the language of the slide it is drawn on, not
  * only the deck's. The deck-level furniture is resolved once, in the deck's language; a slide that declares another language, whose design
  * does not set that header or footer itself, gets a resolved copy of it (the same furniture, in that slide's language). Only furniture that
- * uses a variable with translations or a date, on a deck where a slide's language differs from the deck's, is copied. Undefined when no
+ * uses a variable with translations or a date, on a deck where a slide's language differs from the deck's, is copied, and never onto a slide
+ * whose layout record hides it (the slide's own zones would bring it back). Undefined when no
  * slide changes.
  */
 function slideFurniture(presentation: Record<string, unknown>, walked: Record<string, unknown>, context: Context): unknown[] | undefined {
@@ -1242,7 +1251,7 @@ function slideFurniture(presentation: Record<string, unknown>, walked: Record<st
     if (!dependent) continue;
     for (const index of differing) {
       const slide = (slides ?? walked.slides)[index];
-      if (!isRecord(slide) || (isRecord(slide.design) && slide.design[kind] !== undefined)) continue;
+      if (!isRecord(slide) || (isRecord(slide.design) && slide.design[kind] !== undefined) || layoutHides(presentation, slide, kind)) continue;
       slides ??= [...walked.slides];
       slides[index] = { ...slide, design: { ...(isRecord(slide.design) ? slide.design : {}), [kind]: walk(clone(raw), `/slides/${index}/design/${kind}`, false, context) } };
     }
