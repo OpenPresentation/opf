@@ -28,7 +28,7 @@
 import {decodeTextTag, encodeTextTag} from './code-provenance.js';
 import {children, SERIES_SEQUENCES} from './chart-order.js';
 import {REFERENCE_URI} from './chart-references.js';
-import {XMLParser} from 'fast-xml-parser';
+import {XMLParser} from './xml.js';
 
 export const POINT_SERIES_URI = 'urn:openpresentation:chart-point-series:v1';
 // The chart groups where PowerPoint lists the points of a lone series with a formatted point and OPF writes such points: column and

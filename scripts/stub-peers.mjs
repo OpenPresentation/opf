@@ -2,7 +2,7 @@
 // location (packages/javascript/src/node/peers.ts), so a copy of core in a tree of its own (scripts/isolated-core.mjs) with these two
 // beside it runs against them whatever renderer is installed in the workspace. The stubs draw nothing: every call appends one JSON line
 // `{ call, args }` to `log.jsonl` in the working directory (the catalogs, which are large, are left out), so a test reads what the
-// engine asked of the renderer: `toSvg(deck, slide, options)` with slides counted from 1, `toPng(svg, options)`, `toPdf(svgs, options)`,
+// engine asked of the renderer: `toSvg(deck, slide, options)` with slides counted from 1, `toPng(svgs, options)`, `toPdf(svgs, options)`,
 // `loadFonts(options)` and, for opf-pptx, `toPptx(deck, options)`. They provide the 0.18 API of opf-render and the 0.17 API of opf-pptx.
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -17,7 +17,7 @@ const LOG = [
 const RENDER = [
   ...LOG,
   'export const toSvg = (deck, slide, options) => (log("toSvg", slide, options), `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"></svg>`);',
-  'export const toPng = async (svg, options) => (log("toPng", options), new Uint8Array(40));',
+  'export const toPng = async (svgs, options) => (log("toPng", options, svgs.length), svgs.map(() => new Uint8Array(40)));',
   'export const toPdf = async (svgs, options) => (log("toPdf", svgs.length, options), new TextEncoder().encode("%PDF-stub"));',
 ];
 

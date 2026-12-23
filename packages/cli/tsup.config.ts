@@ -14,15 +14,18 @@ function skillFiles(directory:string,prefix=''):Record<string,string>{
 const skillRoot=fileURLToPath(new URL('../../skills/',import.meta.url));
 const skills=Object.fromEntries(['opf-author','opf-layout','opf-presets','opf-edit','opf-export','opf-inspect'].map(name=>[name,skillFiles(path.join(skillRoot,name))]));
 
-// One entry: `index` is the `opf` command. Core (`@openpresentation/opf`) is a regular dependency and stays external, so the
-// command runs core's own engine (`@openpresentation/opf/internal/engine`, behind the `node` condition) and an application beside it runs the same single copy. The
-// `#!` line is in src/index.ts.
+// `index` is the `opf` executable: it only turns on Node's compile cache and loads `main`, the command, which must be a file of its own
+// so the cache covers it. Core (`@openpresentation/opf`) is a regular dependency and stays external, so the command runs core's own
+// engine (`@openpresentation/opf/internal/engine`, behind the `node` condition) and an application beside it runs the same single copy.
+// The `#!` line is in src/index.ts.
 export default defineConfig({
-  entry: { index: "src/index.ts" },
+  entry: { index: "src/index.ts", main: "src/main.ts" },
   format: ["esm"],
+  external: ["./main.js"],
   define: { CLI_VERSION: JSON.stringify(manifest.version), OPF_SKILLS:JSON.stringify(skills) },
   sourcemap: true,
   clean: true,
+  splitting: false,
   target: "node24",
   platform: "node",
 });
