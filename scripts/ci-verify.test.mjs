@@ -36,6 +36,12 @@ test('a selected job without a leg fails verify, and so does a leg of a job the 
   const extra = verdict({ needs: needsOf(green), jobs, legs: [...legs, { job: 'editor' }] });
   assert.equal(extra.ok, false);
   assert.match(extra.problems.join(' '), /editor: expected no leg \(skipped by scope\), got 1 leg/);
+  // The leg `gates` answers for each job it lists, and for no other.
+  const gates = { job: 'gates', jobs: ['pack-shape', 'gallery'] };
+  const short = { ...jobs, 'pack-shape': 'full', gallery: 'full' };
+  assert.equal(verdict({ needs: needsOf(green), jobs: short, legs: [...legs, gates] }).ok, true);
+  assert.equal(verdict({ needs: needsOf(green), jobs: { ...short, photos: 'full' }, legs: [...legs, gates] }).ok, false, 'a selected short job no leg lists');
+  assert.equal(verdict({ needs: needsOf(green), jobs: { ...short, gallery: 'skip' }, legs: [...legs, gates] }).ok, false, 'a skipped one that a leg lists');
   const unknown = verdict({ needs: needsOf(green), jobs, legs: [...legs, { job: 'mystery' }] });
   assert.equal(unknown.ok, false);
   assert.match(unknown.problems.join(' '), /mystery/);
@@ -86,7 +92,7 @@ test('with a real scope decision: a docs-only change passes with the one lint le
 });
 
 test('with a real scope decision: every selected job has a leg for each kind of change', () => {
-  for (const files of [['packages/render/src/a.js'], ['packages/javascript/package.json'], ['scripts/a.mjs'], ['packages/editor/test/a.mjs']]) {
+  for (const files of [['packages/render/src/a.js'], ['packages/javascript/package.json'], ['scripts/run-tests.mjs'], ['packages/editor/test/a.mjs']]) {
     const decision = scope({ files, graph: TARGET_GRAPH });
     assert.equal(verdict({ needs: needsOf(green), jobs: decision.jobs, legs: decision.legs }).ok, true, files.join());
   }
