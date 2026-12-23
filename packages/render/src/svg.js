@@ -526,6 +526,12 @@ function reportLanguageDiagnostic(context, diagnostic) {
  * so a bundled face that has them draws those characters. The PPTX still names the chosen font.
  */
 function reportGlyphFallback(context, note) {
+  // #1530: a space the face lacks (U+202F in a date or a grouped number) draws nothing, so there is nothing to tell the author.
+  if (!Array.isArray(note.codes)) {
+    const characters = [...note.characters].filter(character => !/^\p{Zs}$/u.test(character));
+    if (!characters.length) return;
+    note = { ...note, characters };
+  }
   context.glyphFallbackDiagnostics ??= new Set();
   const key = `${note.fontFamily}\u0000${note.fallbackFamily}\u0000${note.placeholder ?? ""}\u0000${note.path ?? ""}`;
   if (context.glyphFallbackDiagnostics.has(key)) return;
