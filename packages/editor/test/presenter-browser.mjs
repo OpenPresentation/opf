@@ -17,7 +17,7 @@ try {
   const counter = () => page.locator('.opf-presenter-counter').textContent();
   const live = () => page.locator('.opf-presenter-live').textContent();
   const log = () => page.evaluate(() => structuredClone(window.log));
-  const title = () => page.evaluate(() => document.querySelector('.opf-presenter-slide svg')?.getAttribute('aria-label'));
+  const title = () => page.evaluate(() => [...document.querySelectorAll('.opf-presenter-slide svg text')][0]?.textContent.trim());
   // The shown slide once it is `index`: touch events reach the page a little later on a slow machine.
   const shownBecomes = async (index, message) => {
     await page.waitForFunction((wanted) => window.presenter.getSlide() === wanted, index, { timeout: 3000 }).catch(() => {});
@@ -100,7 +100,7 @@ try {
   mark('the slide fills the viewport and letterboxes on black');
 
   // ---- keys ---------------------------------------------------------------------------------------------------------------------------------
-  assert.equal(await counter(), '01 / 03', 'hidden slides are not counted');
+  assert.equal(await counter(), '1 / 3', 'hidden slides are not counted');
   for (const key of ['ArrowRight', ' ', 'PageDown', 'Enter']) {
     await page.evaluate(() => window.presenter.goTo(0));
     await press(key);
@@ -115,7 +115,7 @@ try {
   assert.equal(await shown(), 0, 'Home goes to the first slide');
   await press('End');
   assert.equal(await shown(), 3, 'End goes to the last slide that is not hidden');
-  assert.equal(await counter(), '03 / 03');
+  assert.equal(await counter(), '3 / 3');
   assert.equal(await live(), 'Slide 3 of 3');
   await press('ArrowRight');
   assert.equal(await shown(), 3, 'forward stops at the last slide');
@@ -205,29 +205,26 @@ try {
   await page.evaluate(() => window.presenter.goTo(0));
   await page.mouse.move(10, 10); // park the pointer, then wait for the counter to hide
   await page.waitForFunction(() => document.querySelector('.opf-presenter').dataset.chrome === 'hidden', undefined, { timeout: 4000 });
-  const opacity = () => page.evaluate(() => getComputedStyle(document.querySelector('.opf-presenter-counter')).opacity);
-  await page.waitForFunction(() => getComputedStyle(document.querySelector('.opf-presenter-counter')).opacity === '0'); // the fade is 120ms
+  const opacity = () => page.evaluate(() => getComputedStyle(document.querySelector('.opf-presenter .hud')).opacity);
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.opf-presenter .hud')).opacity === '0'); // the fade is 120ms
   assert.equal(await page.locator('.opf-presenter-counter').getAttribute('aria-hidden'), 'true', 'the live region announces; the counter is only for the eyes');
   assert.equal(await opacity(), '0', 'the counter is hidden until the pointer moves');
-  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.opf-presenter')).cursor), 'none', 'the cursor hides with it');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.opf-presenter .player')).cursor), 'none', 'the cursor hides with it');
   await page.mouse.move(400, 300); await page.mouse.move(420, 310);
-  await page.waitForFunction(() => getComputedStyle(document.querySelector('.opf-presenter-counter')).opacity === '1');
-  assert.equal(await counter(), '01 / 03', 'the counter reads like the navigator: 01 / 03');
-  const chip = await page.evaluate(() => { const style = getComputedStyle(document.querySelector('.opf-presenter-counter')); return { family: style.fontFamily, size: style.fontSize }; });
-  assert.match(chip.family, /Geist Mono|ui-monospace|Menlo|monospace/, 'in the mono face');
-  assert.equal(chip.size, '11.5px');
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.opf-presenter .hud')).opacity === '1');
+  assert.equal(await counter(), '1 / 3', 'the counter reads as in the web viewer');
   await page.waitForTimeout(1200);
-  assert.equal(await opacity(), '1', 'still shown before the 2 seconds are up');
-  await page.mouse.move(430, 320); // moving again restarts the 2 seconds
+  assert.equal(await opacity(), '1', 'still shown before the time is up');
+  await page.mouse.move(430, 320); // moving again restarts the time
   await page.waitForTimeout(1200);
   assert.equal(await opacity(), '1', 'a new move restarts the timer');
   await page.waitForFunction(() => document.querySelector('.opf-presenter').dataset.chrome === 'hidden', undefined, { timeout: 4000 });
-  await page.waitForFunction(() => getComputedStyle(document.querySelector('.opf-presenter-counter')).opacity === '0');
-  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.opf-presenter')).cursor), 'none');
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.opf-presenter .hud')).opacity === '0');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.opf-presenter .player')).cursor), 'none');
   await page.evaluate(() => window.presenter.goTo(3));
-  assert.equal(await counter(), '03 / 03', 'the counter text follows the slide while hidden');
+  assert.equal(await counter(), '3 / 3', 'the counter text follows the slide while hidden');
   assert.equal(await opacity(), '0', 'moving slides by key does not show it');
-  mark('the counter shows on pointer move, hides after 2 seconds, and the cursor hides with it');
+  mark('the counter shows on pointer move, hides after a moment, and the cursor hides with it');
 
   // ---- preloading ---------------------------------------------------------------------------------------------------------------------
   await page.evaluate(() => window.presenter.stop());
@@ -245,7 +242,7 @@ try {
   const instant = await page.evaluate(() => {
     window.svgCalls = [];
     window.presenter.goTo(2);
-    return { calls: window.svgCalls.length, hasSvg: document.querySelector('.opf-presenter-slide svg')?.getAttribute('aria-label') === 'Slide 3' };
+    return { calls: window.svgCalls.length, hasSvg: [...document.querySelectorAll('.opf-presenter-slide svg text')][0]?.textContent.trim() === 'Slide 3' };
   });
   assert.equal(instant.calls, 0, 'advancing to a preloaded slide draws nothing');
   assert.equal(instant.hasSvg, true);
@@ -447,7 +444,7 @@ try {
   await mount(3);
   await open(0);
   await page.mouse.move(500, 300); await page.mouse.move(520, 310);
-  await page.waitForFunction(() => getComputedStyle(document.querySelector('.opf-presenter-counter')).opacity === '1');
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.opf-presenter .hud')).opacity === '1');
   await page.addScriptTag({ content: axeSource });
   const axe = await page.evaluate(() => window.axe.run({ include: [['.opf-presenter']] }, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } }));
   assert.deepEqual(axe.violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(' ')).join(' | ')}`), [], 'axe: the presenter dialog');
@@ -484,13 +481,15 @@ try {
   await mount(3);
   await page.evaluate(() => { Element.prototype.requestFullscreen = () => Promise.reject(new Error('no')); });
   await open(0);
+  const focusedControl = () => page.evaluate(() => document.activeElement.getAttribute('aria-label'));
   await page.keyboard.press('Tab');
-  assert.equal(await page.evaluate(() => document.activeElement.className), 'opf-presenter-close', 'Tab reaches the exit button');
-  await page.waitForFunction(() => getComputedStyle(document.activeElement).opacity === '1', undefined, { timeout: 2000 }); // which shows while it has focus (a 120ms fade)
-  await page.keyboard.press('Tab');
-  assert.equal(await page.evaluate(() => document.activeElement === window.presenter.element), true, 'Tab stays inside the dialog');
+  assert.equal(await focusedControl(), 'Previous slide', 'Tab reaches the controls');
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.opf-presenter .hud')).opacity === '1', undefined, { timeout: 2000 }); // they show while one has focus
   await page.keyboard.press('Shift+Tab');
-  assert.equal(await page.evaluate(() => document.activeElement.className), 'opf-presenter-close');
+  assert.equal(await focusedControl(), 'Exit presentation', 'Tab stays inside the dialog');
+  await page.keyboard.press('Tab');
+  assert.equal(await focusedControl(), 'Previous slide');
+  await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Enter');
   assert.deepEqual(await exits(), [0], 'Enter on the exit button exits (it does not advance)');
   await open(0);
@@ -524,7 +523,7 @@ try {
   await open(0);
   assert.match(await page.locator('.opf-presenter-message').innerText(), /No visible slides/);
   assert.equal(await shown(), -1);
-  assert.equal(await counter(), '00 / 00');
+  assert.equal(await page.locator('.opf-presenter-counter').count(), 0);
   await press('ArrowRight');
   await press('Escape');
   assert.deepEqual(await exits(), [-1], 'with nothing shown, onExit says -1');

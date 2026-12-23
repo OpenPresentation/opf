@@ -111,6 +111,28 @@ export declare class PlayerSession extends EventTarget {
   addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
 }
 
+/** The parts of the show whose class names a shell may add to. */
+export type ShowPart = "slide" | "message" | "counterText" | "exit" | "live";
+export interface ShowOptions extends Pick<PresentOptions, "renderOptions" | "continuation" | "includeHidden" | "embeds" | "baseUrl" | "channel"> {
+  document: unknown;
+  /** The document index of the slide to open on, and its 0-based page. */
+  index?: number;
+  page?: number;
+  fonts?: BrowserFontsHandle;
+  date?: string;
+  names?: Partial<Record<ShowPart, string>>;
+  text?: { exit?: string; exitTitle?: string; position?(number: number, total: number, page: number, pages: number): string };
+  /** The exit button, or Escape. */
+  onclose?(): void;
+  /** The full screen button, or its key. */
+  onfullscreen?(): void;
+}
+/**
+ * The slideshow inside a dialog of your own: `shell` is the dialog, which you open, close, focus and give full screen. Hand it the key presses
+ * with `key`, and a changed deck with `replace`. `<opf-deck>` and most pages want `present` instead.
+ */
+export declare function mountShow(shell: HTMLElement, options: ShowOptions): { readonly session: PlayerSession; key(event: KeyboardEvent): void; replace(document: unknown): void; dispose(): void };
+
 /**
  * Start a slideshow over the page. `source` is an OPF document (object or JSON text), the URL of one, or an `<opf-deck>`
  * element. Keys: arrows, Page Up/Down, Space, Enter, N and P (next, previous), Home/End, a slide number then Enter, B and W

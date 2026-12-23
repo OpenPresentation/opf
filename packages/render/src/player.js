@@ -115,6 +115,16 @@ function drawInto(host, svg, doc, { aria } = {}) {
   return svgDimensions(svg);
 }
 
+/** The show's styles for an element of the page, nested under it so they touch nothing else. Once for each document or shadow root. */
+const shellStyles = new WeakSet();
+function adoptShellStyles(win, doc, shell) {
+  const scope = shell.getRootNode();
+  shell.setAttribute("data-opf-show", "");
+  if (shellStyles.has(scope)) return;
+  shellStyles.add(scope);
+  adoptStyles(win, doc, scope, `[data-opf-show] {${AUDIENCE_CSS}\n.player.inside { position: absolute; z-index: auto; }\nbutton { margin: 0; box-shadow: none; text-transform: none; letter-spacing: normal; }\n}`);
+}
+
 /** Adopt a stylesheet (not subject to a page's style-src for inline styles); a <style> element where that is unavailable. */
 function adoptStyles(win, doc, node, css) {
   try {
@@ -223,10 +233,25 @@ class Surface {
     this.apply(state, { broadcast: false });
   }
 
+  /**
+   * The slides this window steps through while the slide at `index` shows. A hidden slide is reached only by a link to it, as in PowerPoint:
+   * it stands in its place among the others while it shows, and leaves again with the next move.
+   */
+  include(index) {
+    this.presented ??= this.cursor.sequence;
+    const { cursor, presented, store } = this;
+    const wanted = presented.includes(index) ? presented : [...presented, index].sort((a, b) => a - b);
+    if (cursor.total === wanted.length && cursor.sequence.every((value, at) => value === wanted[at])) return;
+    const page = cursor.page, at = wanted.indexOf(cursor.index);
+    this.cursor = createCursor(wanted, at < 0 ? Math.max(0, wanted.findIndex((value) => value > cursor.index) - 1) : at, { pagesOf: (value) => store.pages(value) });
+    this.cursor.set(this.cursor.position, page);
+  }
   /** Move to a state. `broadcast` is false for a state that came from another window. */
   apply({ index, page, blank, shown }, { broadcast = true } = {}) {
-    const before = { position: this.cursor.position, page: this.cursor.page };
-    const moved = index !== undefined ? this.cursor.gotoIndex(index, page ?? 0) : false;
+    const before = { index: this.cursor.index, page: this.cursor.page };
+    if (index !== undefined && this.store.document.slides[index]) this.include(index);
+    if (index !== undefined) this.cursor.gotoIndex(index, page ?? 0);
+    const moved = this.cursor.index !== before.index || this.cursor.page !== before.page;
     const blankChanged = blank !== undefined && blank !== this.blank;
     if (blankChanged) this.blank = blank;
     // A move opens the slide on its first view, unless the window that moved says which one it shows.
@@ -236,7 +261,7 @@ class Surface {
     if (!moved && !blankChanged && !viewChanged) return false;
     if (broadcast) { this.rev += 1; this.joining = false; }
     if (moved) this.setDigits("");
-    const forward = moved && (this.cursor.position > before.position);
+    const forward = moved && this.cursor.index > before.index;
     this.view.render(this, { moved, forward, viewChanged });
     this.session.notify(this, { moved, blankChanged, viewChanged });
     if (broadcast) {
@@ -279,8 +304,8 @@ class Surface {
    * puts it there), so a link to one goes nowhere; an unknown id goes nowhere too. Returns whether the show moved.
    */
   gotoSlideId(id) {
-    const position = this.cursor.sequence.indexOf(slideIndexById(this.store.document, id));
-    return position < 0 ? false : this.navigate(position);
+    const index = slideIndexById(this.store.document, id);
+    return index < 0 || index === undefined ? false : this.apply({ index, page: 0 });
   }
 
   setDigits(value) {
@@ -337,12 +362,17 @@ class Surface {
 
 // --- the audience view: the full-screen overlay ---------------------------------------------------------------------------
 
-function mountAudience({ doc, win, container, session, embeds }) {
+/**
+ * `shell`: an element of the host page that is the dialog itself (the editor's presenter): the show is drawn straight into it, under the class
+ * names in `names`, and the host keeps the focus, the full screen and the rest of its page. `text` replaces the words of the controls.
+ */
+function mountAudience({ doc, win, container, session, embeds, shell, names = {}, text = {} }) {
   const el = makeElement(doc);
-  const host = doc.createElement("div");
-  host.setAttribute("data-opf-player", "");
-  const root = host.attachShadow({ mode: "open" });
-  adoptStyles(win, doc, root, AUDIENCE_CSS);
+  const host = shell ?? doc.createElement("div");
+  if (!shell) host.setAttribute("data-opf-player", "");
+  const root = shell ?? host.attachShadow({ mode: "open" });
+  if (shell) adoptShellStyles(win, doc, shell); else adoptStyles(win, doc, root, AUDIENCE_CSS);
+  const focused = () => (shell ? shell.getRootNode() : root).activeElement;
   const parts = {};
   parts.frame = el("div", { class: "frame" });
   parts.slide = el("section", { role: "group", "aria-roledescription": "slide" });
@@ -382,7 +412,14 @@ function mountAudience({ doc, win, container, session, embeds }) {
   parts.goto.hidden = true;
   parts.live = el("div", { class: "sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" });
   parts.root = el("div", { class: "player", role: "dialog", "aria-modal": "true", "aria-label": "Slideshow", tabindex: "-1" }, parts.stage, parts.blank, parts.message, parts.hud, parts.goto, parts.overview, parts.live);
+  if (shell) {
+    for (const name of ["role", "aria-modal", "aria-label", "tabindex"]) parts.root.removeAttribute(name);
+    parts.root.classList.add("inside");
+    for (const [part, name] of Object.entries(names)) parts[part].classList.add(name);
+    if (text.exit) { parts.exit.setAttribute("aria-label", text.exit); parts.exit.title = text.exitTitle ?? text.exit; }
+  }
   root.append(parts.root);
+  const dialog = shell ?? parts.root;
 
   const clock = createSlideClock({ now: () => win.performance.now(), setTimeout: win.setTimeout.bind(win), clearTimeout: win.clearTimeout.bind(win) });
   const reduced = () => win.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
@@ -401,7 +438,7 @@ function mountAudience({ doc, win, container, session, embeds }) {
       // A blank screen covers the slide and stops what plays on it; the slide itself stays as it is.
       if (key === drawnKey && !change.redraw) { view.cover(surface); return; }
       let svg;
-      try { svg = store.svg(cursor.index, cursor.page, surface.shown); } catch (error) { view.failed(error.message); return; }
+      try { svg = store.svg(cursor.index, cursor.page, surface.shown); } catch (error) { settle(); view.live?.destroy(); view.clips?.destroy(); view.clips = undefined; clock.stop(); parts.slide.replaceChildren(); drawnKey = undefined; view.failed(error.message); return; }
       parts.message.hidden = true;
       settle();
       const leaving = drawnKey === undefined ? [] : [parts.slide.firstElementChild, view.clips?.freeze()].filter(Boolean);
@@ -415,14 +452,14 @@ function mountAudience({ doc, win, container, session, embeds }) {
       view.afterClip = undefined;
       if (change.moved && view.paused) { view.paused = false; view.holds.delete("paused"); clock.release("paused"); }
       view.clips = mountLiveClips({
-        host: parts.slide, svg: parts.slide.firstElementChild, baseUrl: store.baseUrl, document: doc, autoplay: false,
+        host: parts.slide, svg: parts.slide.firstElementChild, baseUrl: store.baseUrl, ...(store.address ? { resolve: store.address } : {}), document: doc, autoplay: false,
         onstate: () => view.showPlayback(), onend: (clip) => view.clipEnded(clip), onerror: (clip, message) => session.report("clip-failed", message, clip.path),
       });
       // FR-08: the pages the host allows (the `embeds` option) are shown live over their static form; none by default.
       view.live = mountLiveEmbeds({ host: parts.slide, svg: parts.slide.firstElementChild, embeds, document: doc });
       parts.frame.style.setProperty("--ratio", `${width} / ${height}`);
       parts.frame.style.setProperty("--ratio-n", String(width / height));
-      const label = slideLabel(info, cursor.number, cursor.total, cursor.page + 1, cursor.pages);
+      const label = text.position?.(cursor.number, cursor.total, cursor.page + 1, cursor.pages) ?? slideLabel(info, cursor.number, cursor.total, cursor.page + 1, cursor.pages);
       parts.slide.setAttribute("aria-label", label);
       parts.counterText.textContent = counterText(cursor.number, cursor.total, cursor.page + 1, cursor.pages);
       parts.prev.setAttribute("aria-disabled", String(cursor.atStart));
@@ -435,7 +472,7 @@ function mountAudience({ doc, win, container, session, embeds }) {
         parts.views.replaceChildren(...(labels.length < 2 ? [] : labels.map((name) => { const button = el("button", { type: "button" }, name); button.addEventListener("click", () => view.surface?.setView(name)); return button; })));
       }
       [...parts.views.children].forEach((button, index) => button.setAttribute("aria-pressed", String(labels[index] === shown)));
-      if (view.drawn) parts.live.textContent = change.viewChanged && !change.moved ? `${shown} view` : label;
+      if (view.drawn || shell) parts.live.textContent = change.viewChanged && !change.moved ? `${shown} view` : label;
       view.drawn = true;
       view.cover(surface);
       const transition = change.moved && change.forward && leaving.length && surface.blank === "none" && !reduced() ? store.transition(cursor.index) : undefined;
@@ -443,8 +480,11 @@ function mountAudience({ doc, win, container, session, embeds }) {
       if (transition && transition.type !== "none" && cursor.page === 0) view.arrive(transition, leaving, () => view.begin(surface));
       else view.begin(surface);
       this.renderDigits(surface);
-      const next = cursor.peek(1);
-      if (next) win.setTimeout(() => { try { store.svg(next.index, next.page); } catch { /* shown (and reported) when reached */ } }, 0);
+      // The slides on both sides are drawn ahead, so a move shows at once.
+      win.setTimeout(() => {
+        if (session.closed || drawnKey !== key || surface.store !== store) return;
+        for (const near of [cursor.peek(1), cursor.peek(-1)]) if (near) try { store.svg(near.index, near.page); } catch { /* shown (and reported) when reached */ }
+      }, 20);
     },
     /** Show or remove the blank screen; under one, clips and the slide's clock wait. */
     cover(surface) {
@@ -534,7 +574,7 @@ function mountAudience({ doc, win, container, session, embeds }) {
       parts.overview.hidden = !open;
       parts.stage.inert = open; parts.hud.inert = open;
       view.hold("overview", open);
-      if (!open) { thumbs?.disconnect(); thumbs = undefined; parts.root.focus({ preventScroll: true }); view.wake(); return; }
+      if (!open) { thumbs?.disconnect(); thumbs = undefined; dialog.focus({ preventScroll: true }); view.wake(); return; }
       const { cursor, store } = view.surface;
       // A slide is drawn when it comes into sight, so a long deck opens at once.
       thumbs = new win.IntersectionObserver((entries) => { for (const entry of entries) if (entry.isIntersecting) { thumbs?.unobserve(entry.target); try { drawInto(entry.target, store.svg(Number(entry.target.dataset.index), 0), doc, { aria: "hidden" }); } catch { /* the name stays */ } } }, { root: parts.grid, rootMargin: "200px" });
@@ -554,7 +594,7 @@ function mountAudience({ doc, win, container, session, embeds }) {
     },
     onOverviewKey(event, action) {
       if (parts.overview.hidden) return false;
-      const buttons = [...parts.grid.children], at = buttons.indexOf(root.activeElement);
+      const buttons = [...parts.grid.children], at = buttons.indexOf(focused());
       if (action.type === "overview" || action.type === "exit") { event.preventDefault(); view.toggleOverview(false); return true; }
       if (event.key === "Enter" || event.key === " ") return true; // the focused slide's own click opens it
       const columns = Math.max(1, buttons.filter((button) => button.offsetTop === buttons[0]?.offsetTop).length);
@@ -568,9 +608,10 @@ function mountAudience({ doc, win, container, session, embeds }) {
     },
     wake() {
       parts.root.classList.remove("idle");
+      if (shell) shell.dataset.chrome = "visible";
       win.clearTimeout(view.idleTimer);
       if (clock.running) view.showPlayback();
-      view.idleTimer = win.setTimeout(() => parts.root.classList.add("idle"), 2500);
+      view.idleTimer = win.setTimeout(() => { parts.root.classList.add("idle"); if (shell) shell.dataset.chrome = "hidden"; }, 2500);
     },
     attach(returnFocus) {
       view.returnFocus = returnFocus;
@@ -583,7 +624,7 @@ function mountAudience({ doc, win, container, session, embeds }) {
         }
         node = node.parentElement;
       }
-      parts.root.focus({ preventScroll: true });
+      dialog.focus({ preventScroll: true });
       view.wake();
     },
     dispose() {
@@ -598,7 +639,7 @@ function mountAudience({ doc, win, container, session, embeds }) {
       view.clips?.destroy();
       for (const node of view.previouslyInert) node.inert = false;
       view.previouslyInert = [];
-      host.remove();
+      if (shell) { root.removeEventListener("error", onImageError, true); shell.removeEventListener("keydown", onTab); parts.root.remove(); } else host.remove();
       const target = view.returnFocus;
       if (target && target.isConnected) target.focus?.({ preventScroll: true });
     },
@@ -608,11 +649,12 @@ function mountAudience({ doc, win, container, session, embeds }) {
   const onVisibility = () => view.hold("hidden", doc.visibilityState === "hidden");
   doc.addEventListener("visibilitychange", onVisibility);
   // A picture whose address does not load is drawn as the placeholder.
-  root.addEventListener("error", (event) => {
+  const onImageError = (event) => {
     if (event.target?.localName !== "image" || !view.surface) return;
     const url = event.target.getAttribute("href");
     if (view.surface.store.fail(url)) { session.report("asset-failed", `The picture at ${url} could not be loaded.`); view.render(view.surface, { redraw: true }); view.redrawThumbs(url); }
-  }, true);
+  };
+  root.addEventListener("error", onImageError, true);
   parts.playback.addEventListener("click", () => view.togglePlayback());
   parts.overviewButton.addEventListener("click", () => view.toggleOverview(true));
   parts.overviewClose.addEventListener("click", () => view.toggleOverview(false));
@@ -630,7 +672,7 @@ function mountAudience({ doc, win, container, session, embeds }) {
     const start = view.start; view.start = undefined;
     if (!start || start.id !== event.pointerId || !view.surface) return;
     const dx = event.clientX - start.x, dy = event.clientY - start.y;
-    if (Math.abs(dx) >= 40 && Math.abs(dx) >= Math.abs(dy) * 1.5) { view.swiped = true; if (dx < 0) view.surface.next(); else view.surface.previous(); }
+    if (Math.abs(dx) >= 48 && Math.abs(dx) >= Math.abs(dy) * 1.5) { view.swiped = true; if (dx < 0) view.surface.next(); else view.surface.previous(); }
   });
   parts.root.addEventListener("click", (event) => {
     if (view.swiped) { view.swiped = false; return; }
@@ -643,14 +685,15 @@ function mountAudience({ doc, win, container, session, embeds }) {
     if (event.clientX - box.left < box.width / 3) view.surface.previous(); else view.surface.next();
   });
   // Keep Tab inside the dialog.
-  parts.root.addEventListener("keydown", (event) => {
+  dialog.addEventListener("keydown", onTab);
+  return view;
+  function onTab(event) {
     if (event.key !== "Tab") return;
     const buttons = [...parts.root.querySelectorAll("button")].filter((button) => (button.checkVisibility?.() ?? button.offsetParent !== null) && !button.closest("[inert]"));
-    const at = buttons.indexOf(root.activeElement);
+    const at = buttons.indexOf(focused());
     if (event.shiftKey && at <= 0) { event.preventDefault(); buttons[buttons.length - 1].focus(); }
     else if (!event.shiftKey && at === buttons.length - 1) { event.preventDefault(); buttons[0].focus(); }
-  });
-  return view;
+  }
 }
 
 // --- the speaker view ------------------------------------------------------------------------------------------------
@@ -860,6 +903,7 @@ export class PlayerSession extends EventTarget {
   }
 
   toggleFullscreen() {
+    if (this.shell) { this.shell.onfullscreen?.(); return; }
     if (!this.audienceHost) return;
     // Leaving full screen with the key keeps the show running; leaving it any other way (Escape) ends it.
     if (this.doc.fullscreenElement) { this.enteredFullscreen = false; this.doc.exitFullscreen?.()?.catch?.(() => {}); }
@@ -892,6 +936,7 @@ export class PlayerSession extends EventTarget {
     cursor.set(this.primary.cursor.position, this.primary.cursor.page);
     const surface = new Surface({ role: "presenter", doc, win, store, cursor, session: this, view, channelName: this.channelName });
     view.surface = surface;
+    surface.presented = this.primary.presented;
     surface.blank = this.primary.blank;
     surface.shown = this.primary.shown;
     for (const draw of this.primary.view.tools?.snapshot() ?? []) surface.view.tools?.receive(draw);
@@ -1037,4 +1082,54 @@ export async function present(source, options = {}) {
   session.markReady(session);
   if (options.presenterView && role === "audience") session.openPresenterView();
   return session;
+}
+
+/**
+ * The show inside an element of the host page: the editor's presenter. The host opens and closes `shell` (its dialog), gives it full screen and
+ * focus, and hands it the key presses (`show.key(event)`); everything on the slide is the slideshow's own. `document` is the deck, `index` the
+ * slide to open, `onclose` and `onfullscreen` the exit and the full screen buttons. Returns `{ session, key, replace, dispose }`.
+ */
+export function mountShow(shell, { document: deck, index = 0, page = 0, fonts, renderOptions = {}, date, continuation = true, baseUrl, includeHidden, embeds, channel = false, names, text, onclose, onfullscreen }) {
+  const doc = shell.ownerDocument, win = doc.defaultView;
+  const session = new PlayerSession({ doc, win, now: () => Date.now(), abort: undefined });
+  session.shell = { onfullscreen };
+  const store = (source) => createDeckStore({ document: source, fonts, renderOptions, date, continuation, baseUrl });
+  const cursorOf = (drawn, at, pageOf) => {
+    const sequence = presentableIndexes(drawn.document, { includeHidden });
+    if (!sequence.length) throw new DeckError("no-slides", "The deck has no slides to present: every slide is hidden.");
+    const cursor = createCursor(sequence, Math.max(0, sequence.findIndex((value) => value >= at)), { pagesOf: (value) => drawn.pages(value) });
+    if (!sequence.some((value) => value >= at)) cursor.set(sequence.length - 1);
+    cursor.set(cursor.position, pageOf);
+    return cursor;
+  };
+  const first = store(deck), cursor = cursorOf(first, index, page);
+  const view = mountAudience({ doc, win, container: shell, session, embeds, shell, names, text });
+  Object.assign(session, { name: plainText(first.document.name) || "Presentation", duration: Number(first.document.duration), audienceHost: shell });
+  session.channelName = channel === false ? "" : (channel ?? deckChannelName(first.document));
+  const surface = new Surface({ role: "audience", doc, win, store: first, cursor, session, view, channelName: session.channelName });
+  view.surface = surface;
+  session.primary = surface;
+  session.surfaces.add(surface);
+  session.markReady(session);
+  session.addEventListener("close", () => onclose?.());
+  view.render(surface);
+  view.wake();
+  return {
+    session,
+    key: (event) => surface.onKey(event),
+    /** The deck changed under the show: draw from the new one, on the same slide where there still is one. */
+    replace(next) {
+      const drawn = store(next), at = surface.cursor.index, pageOf = surface.cursor.page;
+      // A hidden slide that a link opened stays while it shows.
+      const linked = Boolean(surface.presented && !surface.presented.includes(at) && drawn.document.slides[at]);
+      const cursors = [...session.surfaces].map((window) => [window, cursorOf(drawn, at, pageOf)]);
+      for (const [window, moved] of cursors) {
+        Object.assign(window, { store: drawn, presented: undefined, cursor: moved });
+        if (linked) { window.include(at); window.cursor.gotoIndex(at, pageOf); }
+        if (window.shown !== undefined && !drawn.views(window.cursor.index).includes(window.shown)) window.shown = undefined;
+        window.view.render(window, { redraw: true });
+      }
+    },
+    dispose() { session.close(); },
+  };
 }

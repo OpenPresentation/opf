@@ -1,27 +1,13 @@
 // RR-98: the presenter and the Present button. `createPresenter` shows the deck full screen (the Fullscreen API on its own element, with a fixed
-// overlay when the browser refuses), one slide at a time, letterboxed on black. Slides are drawn by the renderer the canvas and the thumbnails
-// use (`toSvg` with the host's one fonts handle and catalogs); the next and previous slides are drawn ahead, so advancing is instant. Hidden
-// slides are skipped, as the exports skip them (`slidesToConvert`). `createPresentButton` is the icon-only trigger and `bindPresentShortcut`
-// binds F5. Plain DOM, no framework, no network; styles in src/styles/presenter.css (classes `opf-presenter-*` and `opf-present-button`).
-import { toSvg } from "@openpresentation/opf-render/svg";
-import { mountLiveEmbeds } from "@openpresentation/opf-render/live-embeds";
-import { linkAt } from "./view-links.js";
+// overlay when the browser refuses). opf#1865: the slideshow itself is the viewer's (`mountShow` of the renderer's player), so a deck presents the
+// same from the editor and from a web page: clips, views, timers, transitions, the overview, the pointer and the pen. This module owns what belongs
+// to the editor: the dialog, its focus and full screen, the fonts a deck still needs, and the deck changing while it shows. `createPresentButton`
+// is the icon-only trigger and `bindPresentShortcut` binds F5. Styles in src/styles/presenter.css (`opf-presenter*`, `opf-present-button`).
+import { mountShow } from "@openpresentation/opf-render/player";
 import { mergeCatalogs } from "./catalogs.js";
 import { el, icon } from "./export-dom.js";
 import { whenFontsReady } from "./font-gate.js";
 import { normalizeIcons, resolveIcon } from "./icons.js";
-import { formatSlideCounter } from "./slide-navigator.js";
-import { continuationOf, pageCount } from "./continuation.js";
-
-const COUNTER_MS = 2000;
-const PRELOAD_DELAY_MS = 20;
-const SWIPE_MIN = 48;
-const SWIPE_MAX_MS = 800;
-const TAP_SLOP = 10;
-const TAP_MAX_MS = 600;
-const CLICK_GUARD_MS = 450;
-const NEXT_KEYS = new Set(["ArrowRight", " ", "PageDown", "Enter"]);
-const PREVIOUS_KEYS = new Set(["ArrowLeft", "PageUp", "Backspace"]);
 
 // Full screen belongs to the document, not to one presenter, and the browser answers a request later than it was made. Two things follow, and
 // both are kept per document so that presenters (any number can be mounted) see the same facts.
@@ -117,29 +103,22 @@ export function createPresenter(container, options = {}) {
   // The snapshot is cached between edits, so reading it on every move is cheap.
   const deckNow = () => (editor ? (editor.snapshot?.().presentation ?? editor.presentation) : typeof source === "function" ? source() : source);
   const resolveOptions = () => ({ ...(options.renderOptions ?? {}), catalogs: mergeCatalogs(editor?.catalogs, options.renderOptions?.catalogs) });
-  const drawOptions = () => ({ ...resolveOptions(), fonts: options.fonts, text: "system", trace: false });
-  // Drawn slides by deck index and page, for the deck object they were drawn from: a new snapshot (an edit) or a new start() draws again.
-  let drawn = new Map(), drawnFor;
-  // LH-99: the export's continuation of the deck, measured with the fonts the slides draw with. When a slide continues, every slide is
-  // drawn from the export's deck, so each page and its slide number are the ones the PDF and the PPTX draw.
-  const continuationNow = (deck) => (options.continuation === false ? null : continuationOf(deck, { fonts: options.fonts, catalogs: resolveOptions().catalogs, date: options.renderOptions?.date, exact: true }));
-  const pagesOf = (deck, index) => pageCount(continuationNow(deck), index);
-  const stepKey = (index, page) => `${index}:${page}`;
 
-  let active = false, destroyed = false, current = -1, currentPage = 0, opener = null, enteredFullscreen = false, returnTo = null, pendingRequests = 0;
-  let counterTimer, preloadTimer, renderToken = 0, swipe = null, clickGuardUntil = 0;
+  let active = false, destroyed = false, opener = null, enteredFullscreen = false, returnTo = null, pendingRequests = 0;
+  // The running show, the deck object it draws, and the slide and page the host was last told about.
+  let show, shownDeck, current = -1, currentPage = 0, renderToken = 0, wantedIndex = 0, unsubscribe;
 
   // ---- the DOM ----------------------------------------------------------------------------------------------------------------------------
-  const slide = el(doc, "div", { class: "opf-presenter-slide" });
-  const message = el(doc, "p", { class: "opf-presenter-message", hidden: true });
-  const counter = el(doc, "span", { class: "opf-presenter-counter", "aria-hidden": "true" });
-  const closeButton = el(doc, "button", { type: "button", class: "opf-presenter-close", "aria-label": labels.exit, title: labels.exitTitle }, icon(doc, "X", 18));
-  const live = el(doc, "div", { class: "opf-presenter-live", role: "status", "aria-live": "polite", "aria-atomic": "true" });
+  // The cover stands in while there is no slide to show: the fonts load, or every slide is hidden.
+  const message = el(doc, "p", { class: "opf-presenter-message", role: "status" });
+  const coverClose = el(doc, "button", { type: "button", class: "opf-presenter-close", "aria-label": labels.exit, title: labels.exitTitle }, icon(doc, "X", 18));
+  const cover = el(doc, "div", { class: "opf-presenter-cover" }, message, coverClose);
   const root = el(doc, "div", {
     class: "opf-presenter opf-ui", role: "dialog", "aria-modal": "true", "aria-label": labels.dialog, tabindex: "-1", hidden: true,
     "data-density": density, "data-mode": "overlay", "data-chrome": "hidden",
-  }, slide, message, counter, closeButton, live);
+  });
   container.append(root);
+  coverClose.addEventListener("click", () => stop());
 
   // ---- slides -----------------------------------------------------------------------------------------------------------------------------
   /** The slide to show for a requested index: that slide, else the next one that is not hidden, else the last one before it. -1: none. */
@@ -149,130 +128,79 @@ export function createPresenter(container, options = {}) {
     const target = clampIndex(deck, wanted);
     return shown.find((index) => index >= target) ?? shown[shown.length - 1];
   }
+  function endShow() {
+    const ending = show;
+    show = undefined;
+    ending?.dispose();
+  }
   function showMessage(text) {
-    clearLive();
-    slide.replaceChildren();
+    endShow();
     message.textContent = text;
-    message.hidden = false;
+    if (!cover.isConnected) root.append(cover);
   }
-  // FR-08: the live frames of the slide shown (the host's `embeds` option; none by default), over the static form the renderer drew.
-  let liveEmbeds;
-  function clearLive() { liveEmbeds?.destroy(); liveEmbeds = undefined; }
-  function paint(html) {
-    clearLive();
-    if (typeof html === "string" && /^\s*<svg[\s>]/.test(html)) {
-      message.hidden = true;
-      slide.innerHTML = html;
-      if (typeof options.embeds === "function") liveEmbeds = mountLiveEmbeds({ host: slide, svg: slide.firstElementChild, embeds: options.embeds, document: doc });
-    } else showMessage(typeof html === "string" ? html : "Preview unavailable");
+  /** Tell the host which slide and page show, when they changed. */
+  function moved(index, page, notify = true) {
+    const changed = index !== current, pageChanged = changed || page !== currentPage;
+    current = index;
+    currentPage = page;
+    if (index < 0 || !notify) return;
+    if (changed) options.onSlideChange?.(index);
+    if (pageChanged) options.onPageChange?.(index, page);
   }
-  // Draw the listed steps (`[index, page]`) that are not drawn yet, in one renderer call (it composes the deck once). A slide that cannot be drawn keeps the renderer's message.
-  function draw(deck, steps) {
-    if (deck !== drawnFor) { drawn = new Map(); drawnFor = deck; }
-    const missing = steps.filter(([index, page]) => !drawn.has(stepKey(index, page)));
-    if (!missing.length) return;
-    const options = drawOptions();
-    const continuation = continuationNow(deck);
-    const source = continuation ? continuation.presentation : deck;
-    const numberOf = ([index, page]) => (continuation ? continuation.pages[index][Math.min(page, continuation.pages[index].length - 1)] : index) + 1;
-    try {
-      const images = toSvg(source, missing.map(numberOf), options);
-      missing.forEach((step, position) => drawn.set(stepKey(...step), images[position]));
-    } catch {
-      // One bad slide must not hide the others.
-      for (const step of missing) {
-        try { drawn.set(stepKey(...step), toSvg(source, numberOf(step), options)); } catch (error) { drawn.set(stepKey(...step), error?.message ?? "Preview unavailable"); }
-      }
-    }
-  }
-  /** The step before and after `[index, page]` among the slides shown: the pages of a continued slide, then the next slide. */
-  function neighbors(deck, shown, index, page) {
-    const at = shown.indexOf(index);
-    const before = page > 0 ? [index, page - 1] : shown[at - 1] !== undefined ? [shown[at - 1], pagesOf(deck, shown[at - 1]) - 1] : undefined;
-    const after = page + 1 < pagesOf(deck, index) ? [index, page + 1] : shown[at + 1] !== undefined ? [shown[at + 1], 0] : undefined;
-    return [before, after].filter(Boolean);
-  }
-  function preload(deck, shown, index, page) {
-    win.clearTimeout(preloadTimer);
-    const wanted = neighbors(deck, shown, index, page);
-    if (!wanted.length) return;
-    preloadTimer = win.setTimeout(() => {
-      if (active) draw(deck, wanted);
-    }, PRELOAD_DELAY_MS);
-  }
-  // Draw the slide once the faces its deck needs are loaded (a deck in loaded faces draws synchronously).
-  function render(index, page = 0) {
-    const token = ++renderToken;
-    const deck = deckNow();
-    const renderOptions = resolveOptions();
-    return whenFontsReady(options.fonts, deck, {
+  /** Where the running show is; a deck that changed under it can have moved it. */
+  const settle = () => { if (show) { const { cursor } = show.session.primary; moved(cursor.index, cursor.page); } };
+
+  /** Show the deck as it is now, on slide `index`, once the faces it needs are loaded (a deck in loaded faces shows at once). */
+  function open(index) {
+    const token = ++renderToken, deck = deckNow(), renderOptions = resolveOptions();
+    shownDeck = deck;
+    if (index < 0) { moved(-1, 0); showMessage(labels.empty); return; }
+    whenFontsReady(options.fonts, deck, {
       renderOptions,
       isCurrent: () => active && token === renderToken,
       loading: () => showMessage(labels.loading),
-      ready: () => {
-        // The pages are known once the faces are: a slide shown before that is shown again on its page.
-        const pages = pagesOf(deck, index);
-        const shownPage = Math.min(page, pages - 1);
-        if (index === current && shownPage !== currentPage) currentPage = shownPage;
-        announce(deck, index, shownPage, pages);
-        draw(deck, [[index, shownPage]]);
-        paint(drawn.get(stepKey(index, shownPage)));
-        preload(deck, visibleIndices(deck, includeHidden), index, shownPage);
-      },
       failed: (error) => showMessage(error?.message ?? "Preview unavailable"),
+      ready: () => {
+        try {
+          if (show) { show.replace(deck); settle(); return; }
+          cover.remove();
+          show = mountShow(root, {
+            document: deck, index, fonts: options.fonts, renderOptions: { ...renderOptions, text: "system", trace: false }, date: options.renderOptions?.date,
+            continuation: options.continuation !== false, baseUrl: options.baseUrl ?? doc.baseURI, includeHidden,
+            ...(typeof options.embeds === "function" ? { embeds: options.embeds } : {}),
+            names: { slide: "opf-presenter-slide", message: "opf-presenter-message", counterText: "opf-presenter-counter", exit: "opf-presenter-close", live: "opf-presenter-live" },
+            text: { exit: labels.exit, exitTitle: labels.exitTitle, position: (position, count, page, pages) => `${labels.position(position, count)}${pages > 1 ? labels.page(page, pages) : ""}` },
+            onclose: () => { if (show) stop(); },
+            onfullscreen: toggleFullscreen,
+          });
+          show.session.addEventListener("slidechange", settle);
+        } catch (error) { showMessage(error?.message ?? "Preview unavailable"); }
+      },
     });
   }
-  function announce(deck, index, page = 0, pages = 1) {
-    const shown = visibleIndices(deck, includeHidden);
-    const position = shown.indexOf(index);
-    counter.textContent = `${formatSlideCounter(Math.max(0, position), shown.length)}${pages > 1 ? ` \u00B7 ${page + 1}/${pages}` : ""}`;
-    live.textContent = position < 0 ? "" : `${labels.position(position + 1, shown.length)}${pages > 1 ? labels.page(page + 1, pages) : ""}`;
+  /** Take in a deck that changed since it was drawn: the show stays on its slide. */
+  function refresh() {
+    if (!active || deckNow() === shownDeck) return;
+    const deck = deckNow(), at = current < 0 ? wantedIndex : current;
+    // A hidden slide that a link opened stays while it shows, unless nothing is left to present.
+    const index = resolve(deck, at);
+    if (!show && index >= 0) moved(index, 0, current >= 0);
+    open(index);
   }
-
-  function show(wanted, { notify = true, page = 0, exact = false } = {}) {
-    const deck = deckNow();
-    // `exact`: that slide even when it is hidden (a slide link to it); a number past the end still resolves to the nearest shown slide.
-    const index = exact && Number.isInteger(wanted) && deck?.slides?.[wanted] ? wanted : resolve(deck, wanted);
-    if (index < 0) {
-      current = -1;
-      currentPage = 0;
-      renderToken++;
-      showMessage(labels.empty);
-      counter.textContent = formatSlideCounter(0, 0);
-      live.textContent = labels.empty;
-      return false;
-    }
+  function goTo(wanted) {
+    refresh();
+    const index = resolve(deckNow(), wanted);
+    if (index < 0) return false;
+    if (show) return show.session.primary.apply({ index, page: 0 });
     const changed = index !== current;
-    const pageChanged = changed || page !== currentPage;
-    current = index;
-    currentPage = page;
-    announce(deck, index);
-    render(index, page);
-    if (changed && notify) options.onSlideChange?.(index);
-    if (pageChanged && notify) options.onPageChange?.(index, page);
-    return pageChanged;
+    moved(index, 0);
+    if (changed) open(index);
+    return changed;
   }
   function move(step) {
-    if (!active || current < 0) return false;
-    const deck = deckNow();
-    // LH-99: the pages of a slide the export continues are steps of that slide.
-    const pages = pagesOf(deck, current);
-    if (step > 0 && currentPage + 1 < pages) return show(current, { page: currentPage + 1 });
-    if (step < 0 && currentPage > 0) return show(current, { page: Math.min(currentPage, pages) - 1 });
-    const shown = visibleIndices(deck, includeHidden);
-    const at = shown.indexOf(current);
-    // The shown slide can be gone (the deck changed under it): step from where it was.
-    const target = at >= 0 ? shown[at + step] : step > 0 ? shown.find((index) => index > current) : [...shown].reverse().find((index) => index < current);
-    // Back from a slide lands on the last page of the slide before, as reading backwards does.
-    return target === undefined ? false : show(target, { page: step < 0 ? pagesOf(deck, target) - 1 : 0 });
-  }
-
-  // ---- the counter ------------------------------------------------------------------------------------------------------------------------
-  function showCounter() {
-    if (!active) return;
-    root.dataset.chrome = "visible";
-    win.clearTimeout(counterTimer);
-    counterTimer = win.setTimeout(() => { root.dataset.chrome = "hidden"; }, COUNTER_MS);
+    if (!active) return false;
+    refresh();
+    return show ? (step > 0 ? show.session.next() : show.session.previous()) : false;
   }
 
   // ---- full screen ------------------------------------------------------------------------------------------------------------------------
@@ -344,82 +272,33 @@ export function createPresenter(container, options = {}) {
       if (active && enteredFullscreen) { enteredFullscreen = false; root.dataset.mode = "overlay"; }
       return;
     }
-    if (active && enteredFullscreen) stop();
+    if (!active || !enteredFullscreen) return;
+    // Opening the speaker view takes the focus, and in some browsers full screen with it: the show goes on over the page.
+    if (show && win.performance.now() < show.session.keepUntil) { enteredFullscreen = false; root.dataset.mode = "overlay"; return; }
+    stop();
+  }
+
+  /** The full screen control: leaving with it keeps the show running over the page. */
+  function toggleFullscreen() {
+    if (doc.fullscreenElement !== root) { enterFullscreen(); return; }
+    enteredFullscreen = false;
+    root.dataset.mode = "overlay";
+    leaveFullscreen();
   }
 
   // ---- input ------------------------------------------------------------------------------------------------------------------------------
+  // The keys are the show's while it is open; a key it does not use, and one held with Ctrl, Alt or Meta, goes on to the page and the browser.
   function onKeydown(event) {
-    if (!active || event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
-    const key = event.key;
-    const onButton = event.target === closeButton;
-    let handled = true;
-    if (key === "Escape") stop();
-    else if (key === "Tab") (doc.activeElement === closeButton ? root : closeButton).focus();
-    else if (onButton && (key === "Enter" || key === " ")) handled = false; // the button's own click exits
-    else if (key === "Enter" && onLink(event.target)) handled = false; // a focused link: Enter follows it and the slide stays
-    else if (NEXT_KEYS.has(key)) move(1);
-    else if (PREVIOUS_KEYS.has(key)) move(-1);
-    else if (key === "Home") show(0);
-    else if (key === "End") { const deck = deckNow(), last = resolve(deck, Number.MAX_SAFE_INTEGER); show(last, { page: last < 0 ? 0 : pagesOf(deck, last) - 1 }); }
-    else handled = false;
-    if (handled) { event.preventDefault(); event.stopPropagation(); }
-  }
-  // A link in a slide (a text run, a shape, a table cell is drawn as an `a`): activating it follows the link and does not move the slide.
-  function onLink(target) {
-    return !!linkAt(target, root);
-  }
-  // A press on the left third goes back, anywhere else forward.
-  function byZone(clientX) {
-    const box = root.getBoundingClientRect();
-    return move(clientX < box.left + box.width / 3 ? -1 : 1);
-  }
-  // FR-03: the id of the slide a `slide:<id>` link names (the renderer marks its anchor with `data-opf-slide-link`). It is the one link the presenter
-  // follows itself: it goes to that slide, a hidden one included (the way PowerPoint jumps to a hidden slide), and an id no slide has goes nowhere.
-  function slideLinkAt(target) {
-    return linkAt(target, root)?.slide;
-  }
-  function followSlideLink(id) {
-    const index = (deckNow()?.slides ?? []).findIndex((entry) => entry && entry.id === id);
-    return index < 0 ? false : show(index, { exact: true });
-  }
-  function onClick(event) {
-    if (!active || closeButton.contains(event.target)) return;
-    const slideId = slideLinkAt(event.target);
-    if (slideId !== undefined) { event.preventDefault(); followSlideLink(slideId); return; }
-    if (onLink(event.target)) return;
-    // A touch is handled on pointerup (below); the click the browser adds after it must not move a second time.
-    if (win.performance.now() < clickGuardUntil) return;
-    byZone(event.clientX);
-  }
-  function onPointerdown(event) {
-    showCounter();
-    swipe = event.pointerType === "mouse" ? null : { id: event.pointerId, x: event.clientX, y: event.clientY, at: win.performance.now() };
-  }
-  // Touch and pen: a swipe moves, and a tap uses the click zones. Both are read here, so they do not depend on the browser's click for touch.
-  function onPointerup(event) {
-    const start = swipe;
-    swipe = null;
-    if (!active || !start || start.id !== event.pointerId) return;
-    const dx = event.clientX - start.x, dy = event.clientY - start.y, now = win.performance.now(), elapsed = now - start.at;
-    if (Math.abs(dx) >= SWIPE_MIN && Math.abs(dx) >= Math.abs(dy) * 1.5 && elapsed <= SWIPE_MAX_MS) {
-      clickGuardUntil = now + CLICK_GUARD_MS;
-      move(dx < 0 ? 1 : -1);
-    } else if (Math.abs(dx) <= TAP_SLOP && Math.abs(dy) <= TAP_SLOP && elapsed <= TAP_MAX_MS && !closeButton.contains(event.target) && !onLink(event.target)) {
-      clickGuardUntil = now + CLICK_GUARD_MS;
-      byZone(event.clientX);
-    }
+    if (!active || event.isComposing) return;
+    refresh();
+    if (show) show.key(event);
+    else if (event.key === "Escape") { event.preventDefault(); stop(); }
+    if (event.defaultPrevented) event.stopPropagation();
   }
   // Focus stays inside the dialog: the page behind it is not reachable while it is open.
   function onFocusin(event) {
     if (active && !root.contains(event.target)) root.focus({ preventScroll: true });
   }
-
-  root.addEventListener("click", onClick);
-  root.addEventListener("pointermove", showCounter);
-  root.addEventListener("pointerdown", onPointerdown);
-  root.addEventListener("pointerup", onPointerup);
-  root.addEventListener("pointercancel", () => { swipe = null; });
-  closeButton.addEventListener("click", () => stop());
   // Always listening: the exit that stop() asks for arrives after stop() returned.
   doc.addEventListener("fullscreenchange", onFullscreenChange);
   doc.addEventListener("webkitfullscreenchange", onFullscreenChange);
@@ -428,14 +307,11 @@ export function createPresenter(container, options = {}) {
   function start(slideIndex) {
     if (destroyed) return Promise.resolve("overlay");
     const wanted = slideIndex ?? options.slideIndex ?? 0;
-    if (active) { show(wanted); return Promise.resolve(root.dataset.mode); }
+    if (active) { goTo(wanted); return Promise.resolve(root.dataset.mode); }
     active = true;
     returnTo = null;
     opener = doc.activeElement && doc.activeElement !== doc.body ? doc.activeElement : null;
-    current = -1;
-    currentPage = 0;
-    drawn = new Map();
-    drawnFor = undefined;
+    wantedIndex = wanted;
     root.hidden = false;
     root.dataset.mode = "overlay";
     root.dataset.chrome = "hidden";
@@ -444,9 +320,13 @@ export function createPresenter(container, options = {}) {
     // Full screen must be requested inside the user's gesture, so before anything is drawn.
     const entering = enterFullscreen();
     root.focus({ preventScroll: true });
-    show(wanted, { notify: false });
+    const deck = deckNow(), index = resolve(deck, wanted);
+    current = index;
+    currentPage = 0;
+    unsubscribe = editor?.subscribe(() => refresh());
+    open(index);
     // The host asked for a slide that is hidden: tell it which slide the presentation really opened on.
-    if (current >= 0 && current !== clampIndex(deckNow(), wanted)) options.onSlideChange?.(current);
+    if (index >= 0 && index !== clampIndex(deck, wanted)) options.onSlideChange?.(index);
     return entering;
   }
   function stop() {
@@ -455,15 +335,15 @@ export function createPresenter(container, options = {}) {
     active = false;
     enteredFullscreen = false;
     renderToken++;
-    win.clearTimeout(counterTimer);
-    win.clearTimeout(preloadTimer);
+    unsubscribe?.();
+    unsubscribe = undefined;
     doc.removeEventListener("keydown", onKeydown, true);
     doc.removeEventListener("focusin", onFocusin, true);
     const fullscreen = doc.fullscreenElement === root;
     root.hidden = true;
-    clearLive();
-    slide.replaceChildren();
-    swipe = null;
+    endShow();
+    cover.remove();
+    shownDeck = undefined;
     returnTo = opener;
     opener = null;
     restoreFocus();
@@ -483,7 +363,7 @@ export function createPresenter(container, options = {}) {
     /** Show the previous slide that is not hidden. Returns false at the start. */
     previous: () => move(-1),
     /** Show a slide by its deck index; a hidden slide shows the next one that is not hidden. Returns false when the slide did not change. */
-    goTo: (index) => (active ? show(index) : false),
+    goTo: (index) => (active ? goTo(index) : false),
     /** The deck index of the shown slide (-1 when stopped or empty). */
     getSlide: () => (active ? current : -1),
     /** LH-99: the 0-based page shown of a slide the export continues (0 for every other slide, and when stopped). */
