@@ -38,7 +38,7 @@ export async function toPng(source, slides, options) {
   try {
     for (const svg of svgs) {
       if (drawings.length >= DRAWINGS_AT_ONCE) await drawings[drawings.length - DRAWINGS_AT_ONCE];
-      const draw = await prepareDrawing(svg, options), drawing = draw();
+      const draw = await prepareDrawing(svg, options, { aside: svgs.length > 1 }), drawing = draw();
       drawing.catch(() => {});
       drawings.push(drawing);
     }
@@ -144,8 +144,8 @@ function sharpImageCodec() {
 
 const rasterizeSvg = async (svg, options, settings) => (await prepareDrawing(svg, options, settings))();
 
-/** Everything a drawing of `svgInput` needs, as a function that draws it. `pixels`: see drawSvg. */
-async function prepareDrawing(svgInput, options, {strictMarker=false,pixels=false}={}) {
+/** Everything a drawing of `svgInput` needs, as a function that draws it. `pixels` and `aside`: see drawSvg. */
+async function prepareDrawing(svgInput, options, {strictMarker=false,pixels=false,aside=false}={}) {
   // First, so a missing rasterizer is what a lean install hears about, not the fonts it would need next.
   await loadConverter("resvg-napi");
   const scale = positiveNumber(options.scale, "scale", DEFAULT_RASTER_SCALE);
@@ -182,7 +182,7 @@ async function prepareDrawing(svgInput, options, {strictMarker=false,pixels=fals
 
   return async () => {
     try {
-      return await drawSvg(svg, { font, scale, dpi, background: options.background ?? DEFAULT_RASTER_BACKGROUND, pixels });
+      return await drawSvg(svg, { font, scale, dpi, background: options.background ?? DEFAULT_RASTER_BACKGROUND, pixels, aside });
     } catch (error) {
       if (isConverterMissing(error)) throw error;
       throw new OPFRenderError("png-render-failed", "SVG to PNG conversion failed.", {
