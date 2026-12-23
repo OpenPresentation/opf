@@ -61,5 +61,5 @@ test('a soft tint is the plain mix with white, not a brighter color', () => {
   assert.equal(tint.lumMod, 60000);
   assert.equal(tint.lumOff, 40000);
   const channels = [1, 3, 5].map(at => parseInt(tint.hex.slice(at, at + 2), 16)), mix = [0x04, 0x6b, 0x56].map(value => value + (255 - value) * 0.4);
-  channels.forEach((value, index) => assert.ok(Math.abs(value - mix[index]) <= 3, `${tint.hex} against ${mix.map(Math.round)}`));
+  channels.forEach((value, index) => { assert.ok(Math.abs(value - mix[index]) <= 3, `${tint.hex} against ${mix.map(Math.round)}`); });
 });
