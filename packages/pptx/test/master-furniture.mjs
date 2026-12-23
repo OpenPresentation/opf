@@ -330,7 +330,7 @@ const oneTone = {organization, design: {background: light, header: {end: {text: 
   assert.equal(imported.design?.header, undefined); assert.equal(imported.design?.footer, undefined);
   assert.ok(!JSON.stringify(imported).includes('data:image/png'), 'the master picture is not imported');
   assert.ok(!JSON.stringify(imported).includes('Template footer'), 'nor the master text');
-  assert.deepEqual(imported.slides.map(slide => slide.title), ['First', 'Second']);
+  assert.deepEqual(imported.slides.map(slide => slide.title.map(run => run.text).join('')), ['First', 'Second']);
   assert.deepEqual(reports.filter(item => /furniture/.test(item.code)), []);
   // An OPF export with every tag removed is a plain PowerPoint file: the same rule. (Furniture tags are written whatever the
   // provenance option, so `provenance: false` still reads the master furniture back; without the stored organization the logo is

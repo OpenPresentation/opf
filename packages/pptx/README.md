@@ -195,6 +195,8 @@ There is no AI classification pass in the OSS runtime. Hosts can run optional cl
 
 A slide made in PowerPoint keeps its arrangement on import: `fromPptx` turns the positions of its title and blocks into a layout record embedded in `catalogs.custom.layouts` (`arrangement-1`, ...) and pins each block to its region, so every block stays an ordinary editable block and composes where it was. Slides with the same arrangement share one record. Positions are read after group transforms and quarter-turns, a placeholder without a position of its own takes its layout's or master's, and a text keeps its vertical anchor and the number of columns of its text box.
 
+A kept slide also keeps the text formatting it inherits from its shapes' list styles, the slide layout, the master and the deck's defaults, where OPF would draw something else: the color, size, weight, letter spacing, capitals and alignment of a heading become `design.title` or `design.subtitle` of the slide, other text carries them on its runs, and the theme's two fonts become `design.fontScheme`. Formatting set on the text itself always wins. A title that wraps past its frame gets the free space beside it, or the largest size that fits (down to 60%). A color that could not be read on what the import has behind the text, such as white text over a picture of the slide master, is left out and reported as `inherited-color-not-kept`. A slide on a standard layout takes OPF's own text styles.
+
 A layout is a grid, so a slide whose objects overlap, or whose objects no straight cuts separate, cannot keep its arrangement: its content goes on a standard layout, with nothing dropped, and `onDiagnostic` receives `arrangement-not-kept` with the reason. Boxes that only just meet are cut at the line between them, and a text frame gives up to about a third of its size to an object it runs under.
 
 ```js
@@ -202,7 +204,7 @@ await fromPptx(bytes); // arrangement: 'keep', the default
 await fromPptx(bytes, { arrangement: 'restyle' }); // every slide's content on a standard layout
 ```
 
-Slides this package exported import from their provenance tags and are the same either way. Text formatting inherited from the slide layout and master, and the logos and pictures drawn there, are not part of the arrangement.
+Slides this package exported import from their provenance tags and are the same either way. Logos and pictures drawn on the slide layout and master are not part of the arrangement.
 
 ## Import signals
 
