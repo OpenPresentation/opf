@@ -95,3 +95,18 @@ test('views compose as the view shown, at the authored path, and switching never
 test('paginate keeps the authored views', () => {
   assert.deepEqual(paginate(deck()).presentation.slides[0].views, deck().slides[0].views);
 });
+
+test("moving content between slides, blocks and regions keeps views whole", async () => {
+  const { mergeSlides, readContent } = await import("../dist/convert.js");
+  const { regionAccepts, blockKind } = await import("../dist/composition.js");
+  const views = [{ label: "Film", video: "./a.mp4" }, { label: "Plan", image: "./a.png" }];
+  assert.deepEqual({ ...readContent({ views }) }, { key: "views", kind: "views", content: views });
+  const merged = mergeSlides({ slides: [{ title: "A", views }, { title: "B", text: "Words" }] }, 0);
+  const slide = (merged.presentation ?? merged).slides[0];
+  assert.deepEqual(slide.blocks.find((block) => block.views)?.views, views);
+  // A block of views goes where its first view, the one that is drawn, may go.
+  assert.equal(blockKind({ type: "views", views }), "video");
+  assert.equal(blockKind({ views: views.toReversed() }), "image");
+  assert.equal(regionAccepts({ accepts: ["image"] }, { views }), false);
+  assert.equal(regionAccepts({ accepts: ["image", "video"] }, { views }), true);
+});

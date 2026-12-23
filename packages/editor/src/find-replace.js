@@ -125,6 +125,11 @@ function payloadFields(fields, state, base, payload, prefix = "") {
   }
   if (isObject(payload.image)) field(fields, state, at("image", "alt"), payload.image.alt, `${prefix}Image alt text`, "alt");
   if (isObject(payload.video)) field(fields, state, at("video", "alt"), payload.video.alt, `${prefix}Video alt text`, "alt");
+  if (Array.isArray(payload.views)) payload.views.forEach((view, index) => {
+    if (!isObject(view)) return;
+    field(fields, state, at("views", String(index), "label"), view.label, `${prefix}View ${index + 1} label`);
+    payloadFields(fields, state, at("views", String(index)), view, `${prefix}View ${index + 1} · `);
+  });
   if (Array.isArray(payload.blocks)) payload.blocks.forEach((block, index) => payloadFields(fields, state, at("blocks", String(index)), block, `${prefix}Block ${index + 1} · `));
 }
 

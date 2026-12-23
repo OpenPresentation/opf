@@ -216,7 +216,7 @@ export function prepareOpfImport(
       if (key === "extensions") return [key, child];
       if (key === "dataset" && datasetMap.has(child)) return [key, datasetMap.get(child)];
       if (key === "datasource" && sourceMap.has(child)) return [key, sourceMap.get(child)];
-      if (["src", "image", "video", "poster", "background"].includes(key) && typeof child === "string") return [key, rewriteAsset(child)];
+      if (["src", "image", "video", "poster", "preview", "captions", "background"].includes(key) && typeof child === "string") return [key, rewriteAsset(child)];
       return [key, rewrite(child)];
     }));
   };
