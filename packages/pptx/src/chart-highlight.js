@@ -32,7 +32,7 @@ const srgb = hex => {
  *
  * Colors are `{hex, xml}`: `hex` (RRGGBB) feeds the data label contrast, `xml` is the DrawingML color element.
  */
-export function chartHighlightPlan({options, data, kind, panelFill, labelColor, primary, schemeFor, muted: bandMuted, authored}) {
+export function chartHighlightPlan({options, data, kind, panelFill, labelColor, primary, schemeFor, relatedSchemeFor, muted: bandMuted, authored}) {
   if (!options?.highlight || !data) return undefined;
   const marks = chartHighlightMarks(options.highlight, data);
   if (!marks) return undefined;
@@ -44,15 +44,23 @@ export function chartHighlightPlan({options, data, kind, panelFill, labelColor, 
   // FR-07: a chart with bands passes its muted color (core chartBandMutedColor).
   const mutedColor = bandMuted ?? colors.muted;
   const muted = {hex: mutedColor.replace(/^#/, '').toUpperCase().slice(0, 6), xml: srgb(mutedColor)};
-  const seriesColor = index => marks.series[index] ? accent : muted;
-  const markColor = (series, row) => marks.series[series] || marks.categories[row] ? accent : muted;
+  // 0.38: the related tier (highlight.related): `highlight.relatedColor` or the scheme's `related` color, written as its theme color
+  // when the theme holds it exactly; the derived default is a mix, an sRGB literal like the muted color.
+  const relatedHex = colors.related.replace(/^#/, '').toUpperCase();
+  const relatedScheme = authored?.relatedColor && relatedHex.length === 6 ? relatedSchemeFor?.(colors.related) : undefined;
+  const related = {hex: relatedHex.slice(0, 6), xml: relatedScheme ? `<a:schemeClr val="${relatedScheme}"/>` : srgb(relatedHex)};
+  const seriesColor = index => marks.series[index] ? accent : marks.relatedSeries?.[index] ? related : muted;
+  const markColor = (series, row) => marks.series[series] || marks.categories[row] ? accent : marks.relatedSeries?.[series] || marks.relatedCategories?.[row] ? related : muted;
+  const sliceColor = row => marks.categories[row] ? accent : marks.relatedCategories?.[row] ? related : muted;
+  // The rows whose marks can differ from their series' color: highlighted and related categories.
+  const pointRows = marks.categories.map((highlighted, row) => highlighted || Boolean(marks.relatedCategories?.[row]));
   const circular = kind === 'pie' || kind === 'doughnut';
   return {
-    kind, marks, accent, muted, seriesColor, markColor, circular,
+    kind, marks, accent, muted, related, seriesColor, markColor, pointRows, circular, ...(marks.relatedCategories ? {sliceColor} : {}),
     // The series colors (data label contrast of a series-level label) and, where marks differ within a series, the point colors.
     seriesFills: Array.from({length: marks.series.length}, (_, index) => seriesColor(index).hex),
-    pointFills: series => circular ? marks.categories.map(row => (row ? accent : muted).hex)
-      : kind === 'bar' && marks.categories.some(Boolean) ? marks.categories.map((_, row) => markColor(series, row).hex) : undefined,
+    pointFills: series => circular ? marks.categories.map((_, row) => sliceColor(row).hex)
+      : kind === 'bar' && pointRows.some(Boolean) ? marks.categories.map((_, row) => markColor(series, row).hex) : undefined,
   };
 }
 
@@ -87,6 +95,8 @@ const linePoint = (row, color, size = 6) => `<c:dPt><c:idx val="${row}"/><c:mark
  */
 export function applyChartHighlight(xml, plan) {
   const {kind, marks, accent, muted} = plan;
+  // A derived plan (src/chart-layer.js) has no related tier: its point rows are its highlighted categories.
+  const pointRows = plan.pointRows ?? marks.categories;
   // 0.38: a bubble chart and a connected scatter (src/chart-xy.js) take a category highlight point by point, as a column chart does.
   const bubble = /<c:bubbleChart>/.test(xml), connected = /<c:scatterStyle val="lineMarker"\/>/.test(xml);
   let seriesIndex = 0;
@@ -103,20 +113,20 @@ export function applyChartHighlight(xml, plan) {
     }
     if (index >= marks.series.length) return ser;
     let out = recolorSeries(ser, plan.seriesColor(index));
-    if (kind === 'bar' && marks.categories.some(Boolean)) {
+    if (kind === 'bar' && pointRows.some(Boolean)) {
       const points = marks.categories.flatMap((_, row) => plan.markColor(index, row) === plan.seriesColor(index) ? [] : [barPoint(row, plan.markColor(index, row))]).join('');
       if (points) out = out.replace(/<c:dLbls>|<c:cat>/, anchor => `${points}${anchor}`);
-    } else if (kind === 'scatter' && bubble && marks.categories.some(Boolean)) {
+    } else if (kind === 'scatter' && bubble && pointRows.some(Boolean)) {
       // CT_BubbleSer: idx, order, tx, spPr, invertIfNegative, dPt*, dLbls, trendline, errBars, xVal ...
       const points = marks.categories.flatMap((_, row) => plan.markColor(index, row) === plan.seriesColor(index) ? [] : [barPoint(row, plan.markColor(index, row))]).join('');
       if (points) out = out.replace(/<c:dLbls>|<c:trendline>|<c:errBars>|<c:xVal>/, anchor => `${points}${anchor}`);
-    } else if ((kind === 'line' || kind === 'scatter') && marks.categories.some(Boolean)) {
+    } else if ((kind === 'line' || kind === 'scatter') && pointRows.some(Boolean)) {
       // A line shows a marker at every highlighted category: on a line with markers only where the series color is not already the
       // accent, on a line without markers (symbol none) at every highlighted point.
       const hasMarkers = !/<c:marker>\s*<c:symbol val="none"\/>/.test(out);
       // A scatter point keeps its series' marker size; a connected scatter's highlighted point is the chart designer's 12 pt circle.
       const size = kind === 'scatter' ? (connected && !hasMarkers ? 12 : Number(/<c:marker>[\s\S]*?<c:size val="(\d+)"\/>/.exec(out)?.[1] ?? 6)) : 6;
-      const points = marks.categories.flatMap((highlighted, row) => highlighted && (!hasMarkers || plan.markColor(index, row) !== plan.seriesColor(index)) ? [linePoint(row, plan.markColor(index, row), size)] : []).join('');
+      const points = pointRows.flatMap((highlighted, row) => highlighted && (!hasMarkers || plan.markColor(index, row) !== plan.seriesColor(index)) ? [linePoint(row, plan.markColor(index, row), size)] : []).join('');
       if (points) {
         // CT_LineSer: marker, dPt, dLbls, trendline, errBars, cat. The generator writes c:dLbls before c:marker; it moves behind the points.
         const labels = /<c:dLbls>[\s\S]*?<\/c:dLbls>/.exec(out);

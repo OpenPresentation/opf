@@ -7,6 +7,7 @@
 // Browser-safe and synchronous. The place names come from the runtime's CLDR region names (Intl.DisplayNames), in English and in the deck
 // language, so a right-to-left or CJK deck's country names count as places too.
 import { chartOptionTarget, type ChartOptionKind } from './chart-options.js';
+import {chartMapMatch} from './chart-map.js';
 import { colorContrast, isDarkColor, shadeToLuminance, textColorForFill } from './color.js';
 import type { DataCellValue, DataColumnType, DataDiagnostic, ResolvedChartData } from './chart-data.js';
 
@@ -195,13 +196,28 @@ export function chartDrawDiagnostics(chart: unknown, resolved: ResolvedChartData
     code: 'chart-mapping-adapted', severity: 'warning', path: `${path}/type`,
     message: 'a Pareto chart sorts one numeric series and draws its cumulative share; several numeric series are drawn as clustered columns in data order, with every series preserved; use one numeric series for a Pareto chart',
   }];
-  if (!plan.dropped.length) return [];
+  // 0.38: a drawn map leaves out the rows whose label is not one of its regions.
+  const places: DataDiagnostic[] = [];
+  // A `world` chart that is not drawn as a map (columns, or the tiles of places neither bundled map holds) draws no highlight.
+  const authoredMap = chartOptionTarget(typeId(chart))?.kind === 'map';
+  const map = plan.kind === 'map' && plan.columns.length > 1 ? chartMapMatch(plan.rows.map(row => row[0]), options.language) : undefined;
+  if (authoredMap && !map && chart !== null && typeof chart === 'object' && typeof (chart as { highlight?: unknown }).highlight === 'object' && (chart as { highlight?: unknown }).highlight !== null) places.push({
+    code: 'chart-highlight-adapted', severity: 'warning', path: `${path}/highlight`,
+    message: 'the highlight of a map chart colors the regions of the US states or world countries map; this chart is not drawn as one of them (its labels are not states or countries), so the highlight is not drawn',
+  });
+  if (map) {
+    for (const row of map.unmatched) places.push({
+      code: 'chart-map-unknown-place', severity: 'warning', path: `${path}/data/rows/${row}/0`,
+      message: `${JSON.stringify(label(plan.rows[row]![0]))} is not a region of the ${map.map === 'us-states' ? 'US states' : 'world countries'} map this chart draws, so the row is not drawn; name a ${map.map === 'us-states' ? 'state (or its postal code)' : 'country (or its ISO 3166-1 alpha-2 code)'}`,
+    });
+  }
+  if (!plan.dropped.length) return places;
   const type = typeId(chart);
   const message = plan.fallback === 'scatter-by-position'
     ? `the X column ${quoted(plan.dropped)} of this scatter chart holds no numbers, so its series are plotted against the category position (1, 2, 3, ...) and that column is not drawn; give the X column numbers, or use a line or column chart`
     : type === 'stock' ? `a stock chart plots four series (open, high, low and close), so ${quoted(plan.dropped)} ${plan.dropped.length === 1 ? 'is' : 'are'} not drawn; map the four with mapping.series`
     : `a '${type}' chart plots one series, so ${quoted(plan.dropped)} ${plan.dropped.length === 1 ? 'is' : 'are'} not drawn; use a chart type that plots several series (column, bar, line) or one chart per series`;
-  return [{ code: 'chart-series-dropped', severity: 'warning', path: `${path}/type`, message }];
+  return [...places, { code: 'chart-series-dropped', severity: 'warning', path: `${path}/type`, message }];
 }
 
 /**

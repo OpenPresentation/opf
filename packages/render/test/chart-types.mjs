@@ -272,12 +272,13 @@ for(const id of CHARTEX){
   checks++;
 }
 {
-  // Region map: an honest non-geographic tile grid shaded by value, with region names and values.
-  const svg=render('world',{columns:['Country','Value'],rows:[['Brazil',10],['Chile',40],['Peru',25]]}),tiles=marks(svg,'rect',/rows\.\d+\.1$/);
+  // Region map over places of neither bundled map (provinces): a non-geographic tile grid shaded by value, with region names and values.
+  // Countries and US states are drawn as the map (test/chart-map.mjs).
+  const svg=render('world',{columns:['Region','Value'],rows:[['Ontario',10],['Quebec',40],['Alberta',25]]}),tiles=marks(svg,'rect',/rows\.\d+\.1$/);
   assert.equal(tiles.length,3,'one tile per region');
   assert.equal(tiles[1].fill,palette[0],'the largest value takes the series colour');
   assert.equal(new Set(tiles.map(t=>t.fill)).size,3,'shades differ by value');
-  assert.ok(['Brazil','Chile','Peru','10','40','25'].every(t=>texts(svg).includes(t)),'names and values');
+  assert.ok(['Ontario','Quebec','Alberta','10','40','25'].every(t=>texts(svg).includes(t)),'names and values');
   assert.doesNotMatch(svg,/<path/,'no geography is drawn');
   assert.equal(mixHex('#000000','#FFFFFF',0.5),'#808080');
   assert.equal(mixHex('#102030','#FFFFFF',0),'#102030');

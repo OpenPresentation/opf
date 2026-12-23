@@ -97,7 +97,7 @@ export type {ComposedConnector, ComposedOverlayEntry, ComposedOverlayShape, Conn
 export {applyLuminance, applyColorTransform, colorTransform, clrMapAttributes, colorMapFor, deckBackgroundIsFixed, isColorVariant, isFixedBackground, layoutColorVariant, layoutVariantApplies, normalizeColorVariant, readableSchemeColor, NEUTRAL_SHARES, DARK_HAIRLINE_SHARES, hairlineColor, type HairlineKind} from './color.js';
 export {resolveTableColorScale,pinTableColorScale,tableColorScaleText,tableColorScaleOf,SCHEME_COLOR_NAMES,type TableColorScaleColors,type TableColorScaleCell,type TableColorScaleRange,type TableColorScaleResult,type TableColorScaleSpec,type SchemeColorName} from './table-color-scale.js';
 export {mixOklab,srgbToOklab,oklabToSrgb} from './oklab.js';
-export {colorContrast, textColorForFill, chartColorForFill, chartPaletteForFill, chartSlicePlan, CHART_SLICE_MAX_SHIFT, CHART_SLICE_SEPARATOR_PX, type ChartSlicePlan, chartSchemeSeries, chartSeriesPalette, resolveChartColors, chartColorsAsWritten, funnelPointColorCount, chartHighlightAuthored, chartHighlightScheme, chartHighlightColors, chartEmphasisColors, softenChartPalette, chartSoftColors, applyHslTransforms, type ChartSoftColor, chartSeriesLabelColor, CHART_SERIES_SOFT_MIX, CHART_EMPHASIS_MIN_CONTRAST, CHART_EMPHASIS_MIN_LIGHTNESS_STEP, CHART_SERIES_TINT_MIX, CHART_DARK_SERIES_MIN_CONTRAST, CHART_LEAD_LIGHTNESS_STEP, normalizeHexColor, resolveColorRef, NAMED_COLORS, NAMED_COLOR_DEFAULTS, NEUTRAL_DEFAULT, SENTIMENT_COLORS, SENTIMENT_MIN_CONTRAST, sentimentColor, isNamedColor, namedColorReference, ownNamedColor, invalidNamedColors, resolveColorRoles, defaultSlideBackground, isDarkColor, surfaceAltColor, tableHighlightColor, TABLE_HIGHLIGHT_MIX, tableHeaderColor, TABLE_HEADER_MIX, CHART_SERIES_MIN_LIGHTNESS_STEP, CHART_SERIES_MIN_DIFFERENCE, CHART_SERIES_TIER_SIZE, CHART_HIGHLIGHT_MUTED_MIX, CHART_HIGHLIGHT_MUTED_MIN_CONTRAST, DARK_BACKGROUND_LUMINANCE, SURFACE_ALT_MIX, SURFACE_ALT_MIN_CONTRAST, CARD_SURFACE_MIX, CARD_SURFACE_MIN_CONTRAST, CARD_TEXT_MIN_CONTRAST, CARD_BORDER_MIX, CODE_PANEL_DARK_SHADE, chartColorForBackdrop, chartBackdropVaries, chartTextColor, chartItemBackdrop, slideChartBackdrop, type ChartBackdrop, type ChartSlidePaint} from './color.js';
+export {colorContrast, textColorForFill, chartColorForFill, chartPaletteForFill, chartSlicePlan, CHART_SLICE_MAX_SHIFT, CHART_SLICE_SEPARATOR_PX, type ChartSlicePlan, chartSchemeSeries, chartSeriesPalette, resolveChartColors, chartColorsAsWritten, funnelPointColorCount, chartHighlightAuthored, chartHighlightScheme, chartHighlightColors, chartRelatedColor, CHART_HIGHLIGHT_RELATED_MIX, CHART_HIGHLIGHT_RELATED_NEUTRAL_MIX, chartEmphasisColors, softenChartPalette, chartSoftColors, applyHslTransforms, type ChartSoftColor, chartSeriesLabelColor, CHART_SERIES_SOFT_MIX, CHART_EMPHASIS_MIN_CONTRAST, CHART_EMPHASIS_MIN_LIGHTNESS_STEP, CHART_SERIES_TINT_MIX, CHART_DARK_SERIES_MIN_CONTRAST, CHART_LEAD_LIGHTNESS_STEP, normalizeHexColor, resolveColorRef, NAMED_COLORS, NAMED_COLOR_DEFAULTS, NEUTRAL_DEFAULT, SENTIMENT_COLORS, SENTIMENT_MIN_CONTRAST, sentimentColor, isNamedColor, namedColorReference, ownNamedColor, invalidNamedColors, resolveColorRoles, defaultSlideBackground, isDarkColor, surfaceAltColor, tableHighlightColor, TABLE_HIGHLIGHT_MIX, tableHeaderColor, TABLE_HEADER_MIX, CHART_SERIES_MIN_LIGHTNESS_STEP, CHART_SERIES_MIN_DIFFERENCE, CHART_SERIES_TIER_SIZE, CHART_HIGHLIGHT_MUTED_MIX, CHART_HIGHLIGHT_MUTED_MIN_CONTRAST, DARK_BACKGROUND_LUMINANCE, SURFACE_ALT_MIX, SURFACE_ALT_MIN_CONTRAST, CARD_SURFACE_MIX, CARD_SURFACE_MIN_CONTRAST, CARD_TEXT_MIN_CONTRAST, CARD_BORDER_MIX, CODE_PANEL_DARK_SHADE, chartColorForBackdrop, chartBackdropVaries, chartTextColor, chartItemBackdrop, slideChartBackdrop, type ChartBackdrop, type ChartSlidePaint} from './color.js';
 export type {NamedColor, ChartColorContext, ChartPaletteOptions, ColorAccentSlot, ColorBaseSlot, ColorMap, LayoutVariantDeck, LayoutVariantRole, ColorVariant, ColorVariantBackground, ColorVariantInput, SchemeColor, SchemeNeutrals, ResolveColorRefOptions, ResolveColorRefRoles, ResolveColorRolesOptions, ResolvedColorRoles} from './color.js';
 export {resolveScriptFonts, resolveSlideDirection, scriptFontRole} from './script-fonts.js';
 export {itemizeScripts, scriptOfCharacter, type ScriptTextRun, type ScriptItemizationProfile} from './script-itemization.js';
@@ -5515,6 +5515,12 @@ function measureTableLayout(value: unknown, box: LayoutBox, options: TableLayout
     return {...cell,padding,width,textStyle:style,alignment};
   });
   const columnWidths=Array<number>(columnCount).fill(box.width/columnCount);
+  // FR-25 (0.38): the authored sizes, in reference pixels. A fixed column keeps its width (never grown by the table's spare width);
+  // an authored row height replaces the preferred row.
+  const authored=value&&typeof value==='object'&&!Array.isArray(value)?value as {rowHeight?:unknown;columnWidth?:unknown}:{};
+  const positive=(entry:unknown)=>typeof entry==='number'&&Number.isFinite(entry)&&entry>0?entry*scale:undefined;
+  const fixedWidths=Array.from({length:columnCount},(_,column)=>positive(Array.isArray(authored.columnWidth)?authored.columnWidth[column]:authored.columnWidth));
+  const authoredRow=positive(authored.rowHeight);
   // E3: a rich cell whose every visible run has a written size draws its lines at the height of those runs (its base size, which sets the
   // line height, is its largest written size, `cellBase`), and a written size under the floor is drawn as written (`cellLeast`: the
   // table never shrinks it, and opf/min-font-size reports it). The cell keeps the table's one trial size: its runs scale with `trial`.
@@ -5564,9 +5570,13 @@ function measureTableLayout(value: unknown, box: LayoutBox, options: TableLayout
     }});
     const total=box.width,sum=(values:number[])=>values.reduce((a,b)=>a+b,0);
     for(let column=0;column<columnCount;column++)max[column]=Math.max(max[column]!,min[column]!,1);
-    const minTotal=sum(min),maxTotal=sum(max);
+    // FR-25: a fixed column asks for exactly its width.
+    const fixed=fixedWidths.map(width=>width!==undefined);
+    fixedWidths.forEach((width,column)=>{if(width!==undefined)min[column]=max[column]=width;});
+    const minTotal=sum(min),maxTotal=sum(max),openMax=sum(max.filter((_,column)=>!fixed[column]));
     let widths:number[];
-    if(maxTotal<=total)widths=max.map(value=>value+(total-maxTotal)*value/maxTotal);
+    // Spare width goes to the columns sized from content; a table of fixed columns only is as wide as their total.
+    if(maxTotal<=total)widths=max.map((value,column)=>fixed[column]?value:value+(total-maxTotal)*value/openMax);
     else if(minTotal<=total){
       // Short columns keep what they ask for and the long ones share the rest evenly: one level, clamped to each column's [minimum, maximum].
       let low=0,high=total;
@@ -5574,7 +5584,7 @@ function measureTableLayout(value: unknown, box: LayoutBox, options: TableLayout
       widths=min.map((value,column)=>Math.min(max[column]!,Math.max(value,low)));
       const rest=total-sum(widths),open=widths.map((value,column)=>value>min[column]!+1e-9&&value<max[column]!-1e-9);
       const target=open.indexOf(true);
-      if(target>=0)widths[target]!+=rest;else widths[widths.indexOf(Math.max(...widths))]!+=rest;
+      if(target>=0)widths[target]!+=rest;else{const free=widths.map((value,column)=>fixed[column]?-1:value),widest=free.indexOf(Math.max(...free));if(widest>=0&&free[widest]!>=0)widths[widest]!+=rest;}
     }
     else widths=min.map(value=>value*total/Math.max(minTotal,Number.EPSILON));
     columnWidths.splice(0,columnCount,...widths);
@@ -5604,7 +5614,7 @@ function measureTableLayout(value: unknown, box: LayoutBox, options: TableLayout
     for(let r=cell.row;r<cell.row+cell.rowSpan;r++)heights[r]!+=extra;
   }
   // DD-23: a main-block table's rows are at least options.rowHeight tall.
-  const preferred=natural.map(height=>Math.max(preferredRow,options.rowHeight??0,height));
+  const preferred=natural.map(height=>authoredRow!==undefined?Math.max(authoredRow,height):Math.max(preferredRow,options.rowHeight??0,height));
   for(let r=0;r<needed.length;r++)needed[r]=Math.min(preferred[r]!,needed[r]!);
   const sum=(values:number[])=>values.reduce((a,b)=>a+b,0);
   const preferredTotal=sum(preferred),naturalTotal=sum(natural),neededTotal=sum(needed);
@@ -5617,11 +5627,13 @@ function measureTableLayout(value: unknown, box: LayoutBox, options: TableLayout
     : needed[r]!);
   const ys=[box.y];for(const height of heights)ys.push(ys.at(-1)!+height);
   let overflow=false;
-  const rows:TableRowLayout[]=heights.map((height,r)=>({box:{x:box.x,y:ys[r]!,width:box.width,height},cells:[]}));
+  // FR-25: a table of fixed columns can be narrower than its box; it sits at the start edge (the right edge of a right-to-left table).
+  const tableWidth=Math.min(box.width,columnWidths.reduce((a,b)=>a+b,0)),startX=box.x+(options.direction==='rtl'?box.width-tableWidth:0);
+  const rows:TableRowLayout[]=heights.map((height,r)=>({box:{x:startX,y:ys[r]!,width:tableWidth,height},cells:[]}));
   for(const cell of cells){
     // Physical position: a right-to-left table starts at the right edge, so the columns after the cell's span come first.
     const before=options.direction==='rtl'?columnWidths.slice(cell.column+cell.colSpan):columnWidths.slice(0,cell.column);
-    const cellBox={x:box.x+before.reduce((a,b)=>a+b,0),y:ys[cell.row]!,width:columnWidths.slice(cell.column,cell.column+cell.colSpan).reduce((a,b)=>a+b,0),height:ys[cell.row+cell.rowSpan]!-ys[cell.row]!};
+    const cellBox={x:startX+before.reduce((a,b)=>a+b,0),y:ys[cell.row]!,width:columnWidths.slice(cell.column,cell.column+cell.colSpan).reduce((a,b)=>a+b,0),height:ys[cell.row+cell.rowSpan]!-ys[cell.row]!};
     const available=cellBox.height-(cell.padding.top+cell.padding.bottom)*scale;
     const fit=fitCell(cell,available),height=textHeight(fit);
     // DD-23: a cell with no anchor of its own sets its text in the middle of its row, as PowerPoint does with the export's `anchor="ctr"`.
@@ -11946,12 +11958,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // `naturalHeight`, are its need; the widths it asks for), or, `atFloor`, in a box too short for it, which steps its type to the floor
   // and keeps every row at its floor (its line height plus its insets). Undefined for a table layoutTable rejects; the caller keeps its estimate.
   const tableMeasures = new WeakMap<Pending, Map<string, TableLayout | undefined>>();
-  const measureTable = (node: Pending, width: number, settings: Composition, atFloor = false): TableLayout | undefined => {
-    const cache = tableMeasures.get(node) ?? new Map<string, TableLayout | undefined>(), key = `${round(width)}:${settings.minFontSizePx ?? 16}:${atFloor}:${growthOf.get(node) ?? 1}:${rowHeightOf.get(node) ?? 0}`;
+  // FR-25: `automatic` measures it without its authored row height (table.rowHeight), as the same table that sets none.
+  const measureTable = (node: Pending, width: number, settings: Composition, atFloor = false, automatic = false): TableLayout | undefined => {
+    const cache = tableMeasures.get(node) ?? new Map<string, TableLayout | undefined>(), key = `${round(width)}:${settings.minFontSizePx ?? 16}:${atFloor}:${growthOf.get(node) ?? 1}:${rowHeightOf.get(node) ?? 0}:${automatic}`;
     tableMeasures.set(node, cache);
     if (!cache.has(key)) {
       let measured: TableLayout | undefined;
-      try { measured = composedTable(node.value, { x: 0, y: 0, width, height: atFloor ? scale : 1e6 }, scale, settings, options, node.path, grownOptions(node).growth, rowHeightOf.get(node)); }
+      try { measured = composedTable(automatic ? { ...record(node.value), rowHeight: undefined } : node.value, { x: 0, y: 0, width, height: atFloor ? scale : 1e6 }, scale, settings, options, node.path, grownOptions(node).growth, rowHeightOf.get(node)); }
       catch { measured = undefined; }
       cache.set(key, measured);
     }
@@ -12106,6 +12119,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       try { return need(); } finally { if (badged) badgeLists.add(node.path); if (numerals) numeralLists.set(node.path, numerals); chiplessLists.delete(node.path); }
     };
     let best = plainNeed();
+    // FR-25: a table that sets its row height grows its type as the same table with automatic rows does: tall rows are room for the text,
+    // not text that already fills the body. A step that would make a row taller than it is at the role size is refused, so the authored
+    // height holds.
+    const ownRows = node.field === 'table' && typeof record(node.value).rowHeight === 'number';
+    const automaticNeed = () => (measureTable(node, inner.width, settings, false, true)?.height ?? Infinity) + slack;
+    const ownHeights = ownRows ? measureTable(node, inner.width, settings)?.rows.map(row => row.box.height) : undefined;
+    if (ownRows && best > inner.height) return undefined;
     // LH-101: a lone code panel grows its code in type-scale steps as the other blocks do (up to LONE_DISPLAY_SIZES.code) and hugs it in
     // the middle of the body. Only code that then fills at least LONE_TARGET of the body takes the whole cell, its lines in the middle of
     // the panel (layoutCode's `fill`): a five-line snippet on a full-body panel left most of a dark panel empty (wave 4 golden review).
@@ -12159,7 +12179,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       // LH-114: with a pull line the block and the pull line are one stack at the top of the body (pullStack).
       return huggedCell({ ...cell, y: pullItem ? cell.y : cell.y + (cell.height - height) / 2, height }, cell);
     };
-    if (best >= (panel ? LONE_TARGET : LONE_FILL) * inner.height) {
+    if ((ownRows ? automaticNeed() : best) >= (panel ? LONE_TARGET : LONE_FILL) * inner.height) {
       if (fillsPanel()) { growPanel(); return wholePanel(); }
       if (ruled) return spreadCell();
       // DD-23: a lone table that fits its cell at its role size sits in its middle, as a grown one does, its rows stretched when it covers
@@ -12266,7 +12286,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         if (node.field === 'table') {
           // A table keeps its words whole and every cell at the grown size.
           const table = measureTable(node, inner.width, settings), size = gridFontSize(grownRoleSize(TABLE_NOMINAL_SIZE, growth, LONE_DISPLAY_SIZES.table) * scale, floor);
-          fits = !!table && !table.overflow && !table.splitsWords && table.rows.every(row => row.cells.every(cell => cell.fit.fontSize >= size - 1e-9 || Array.isArray(cell.value)));
+          fits = !!table && !table.overflow && !table.splitsWords && table.rows.every(row => row.cells.every(cell => cell.fit.fontSize >= size - 1e-9 || Array.isArray(cell.value)))
+            && (!ownHeights || height <= inner.height && table.rows.every((row, index) => row.box.height <= (ownHeights[index] ?? 0) + 1e-6));
         } else {
           const layout = node.field === 'quote' ? measureQuote(node, inner, settings) : node.field === 'code' ? measureCode(node, inner, settings) : measureMetric(node, inner, settings);
           fits = !layout.overflow && (layout.parts as readonly { fit?: { fontSize: number }; requestedFontSize: number; visible?: boolean }[]).every(part => part.visible === false || (part.fit !== undefined && part.fit.fontSize >= part.requestedFontSize - 1e-9));
@@ -12279,7 +12300,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
           if (quoteBody?.fit && quoteBody.fit.fontSize > LONE_DISPLAY_SIZES.quote * scale + FONT_GRID_EPSILON && quoteLines !== undefined && fitLines(quoteBody.fit) > quoteLines && stubLine(quoteBody.fit)) fits = false;
           if (fits && quoteBody?.fit) quoteLines = fitLines(quoteBody.fit);
         }
-        if (height > target * inner.height || !fits) break;
+        if ((ownRows ? automaticNeed() : height) > target * inner.height || !fits) break;
         chosen = growth; best = height;
       }
       if (chosen === undefined) growthOf.delete(node); else { growthOf.set(node, chosen); loneGrowth = true; }
@@ -15942,7 +15963,7 @@ export function resolveCanvasDimensions(input: unknown): { width: number; height
 // RR-92: the value axis (scale, intervals and the axis of a category chart), shared by the preview and the PPTX export.
 export {chartAxisFraction,chartAxisScale,niceScale,maxIntervalsFor,stackCategoryValues,waterfallSteps,CHART_AXIS_MAX_OVERSHOOT,CHART_LABELED_ZERO_SHARE,chartValueAxis,chartComboAxes,shareSiblingChartAxes,chartTextSize,chartIntervalsFor,CHART_TEXT_PX,CHART_TEXT_FLOOR_PX,CHART_MIN_TICK_SPACING_PX,CHART_MAX_INTERVALS} from './chart-axis.js';
 export type {ChartScale,ChartValueAxis,ChartAxisGeometry,WaterfallStep} from './chart-axis.js';
-export {chartOptionSupport,chartOptionTarget,resolveChartOptions,dataLabelsForm,chartHighlightMarks,formatChartLabelNumber,formatChartLabelPercent,chartNumberLanguage,chartLabelText,DEFAULT_CHART_LABEL_SEPARATOR} from './chart-options.js';
+export {chartOptionSupport,chartOptionTarget,resolveChartOptions,dataLabelsForm,chartHighlightMarks,chartLabelMarks,formatChartLabelNumber,formatChartLabelPercent,chartNumberLanguage,chartLabelText,DEFAULT_CHART_LABEL_SEPARATOR} from './chart-options.js';
 export {groupNumber,groupsThousands,groupsAxisTicks,groupsDataRange,NUMBER_GROUPING_MIN,GROUPED_LABEL_CODE} from './number-grouping.js';
 export {formatNumber,formatPercentNumber,localizeDigits,localizeNumberText,localizeNumberParts,localizePatternNumber,numberLocale,numberingSystemOf,numberingSystemExtension,isSupportedNumberingSystem,supportedNumberingSystems,plainLanguageTag,languageInEffect,numeralScripts,asciiDigits,NUMERAL_SHAPES,numeralShapePrefix,type NumberLocale} from './numerals.js';
 export {NUMBER_LOCALES,NUMBER_SEPARATOR_OVERRIDES,NUMBERING_SYSTEMS,NUMBER_LOCALE_SOURCE} from './number-locale-data.js';
@@ -15981,6 +16002,8 @@ export type {ChartOptionKind,ChartOptionTarget,ChartOptionSupport,ChartOptionDia
 // RR-54: chart and table data resolution, for engines that import the composition entry.
 export {chartNumber,formatDataNumber,numberFormatError,toExcelNumberFormat,fromExcelNumberFormat,inlineDatasets,inlineTableData,inlineChartData,isDatasetRef,isXYChartType,resolveChartData,resolveTableData,tableCellDisplayValue,tableKeyText} from './chart-data.js';
 export type {DataCellValue,DataColumn,DatasetColumn,DataColumnType,DataColumnRole,DataSource,DataGenerator,DataProvenance,Dataset,DatasetRef,ChartMapping,ChartComboSeries,DataTableCell,DataTableHeader,DataDiagnostic,ResolvedChartData,ResolvedTableData} from './chart-data.js';
+export {chartMapMatch,type ChartMapId,type ChartMapMatch} from './chart-map.js';
+export {chartMapPlan,chartMapRegionPath,type ChartMapPlan,type ChartMapRegion} from './chart-map-plan.js';
 export {chartDrawPlan,chartDrawDiagnostics,isPlaceLabel,markLabelColor,funnelLabelColor,funnelLabelContrastDiagnostic,funnelWrittenLabelColor,funnelStepColors,FUNNEL_WHITE_LABEL_MAX,FUNNEL_DARK_LABEL_MIN,FUNNEL_LABEL_LIGHT_BELOW,FUNNEL_LABEL_MIN_CONTRAST} from './chart-fallback.js';
 export type {ChartDrawPlan,ChartFallback} from './chart-fallback.js';
 

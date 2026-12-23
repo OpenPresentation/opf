@@ -18,7 +18,13 @@ const marks = (svg, name) => [...svg.matchAll(new RegExp(`<${name}\\b([^>]*)/>`,
   assert.deepEqual([...new Set(bars.map((bar) => bar['data-opf-path'].replace(/^slides\.0\.chart\.data\.rows\.\d+\./, '')))].sort(), ['1', '2'], 'both series drawn');
   assert.equal(bars.length, 8, 'one column per series and quarter');
   const countries = { columns: ['Country', 'Sales'], rows: [['Germany', 4], ['France', 3], ['Spain', 2]] };
-  assert.equal(marks(render({ type: 'world', data: countries }), 'rect').length, 3, 'a map of places keeps its tiles');
+  // 0.38: countries (or US states) are drawn as the map: one outline per named region, and the regions no row names.
+  const map = render({ type: 'world', data: countries });
+  assert.equal(marks(map, 'path').length, 3, 'a map of countries draws its three named regions');
+  assert.equal(marks(map, 'rect').length, 0, 'and no tiles');
+  // Places of neither bundled map (provinces) keep the non-geographic tiles.
+  const provinces = { columns: ['Province', 'Sales'], rows: [['Ontario', 4], ['Quebec', 3], ['Alberta', 2]] };
+  assert.equal(marks(render({ type: 'world', data: provinces }), 'rect').length, 3, 'a map of other places keeps its tiles');
 }
 
 // A pie of two series draws two rings of four slices each, the first series inside.

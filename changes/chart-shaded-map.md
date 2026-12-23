@@ -1,0 +1,5 @@
+---
+type: added
+packages: [opf, render, pptx]
+---
+A `world` chart whose rows name US states or countries now draws the map itself, shaded by value with a five-step scale, instead of tiles: states match by English name or postal code, countries by name in the deck language and 21 common languages, by ISO two-letter code or by a common short name. `highlight.categories`, `highlight.related` and `dataLabels` (with `marks`) work on the map. The PPTX export writes it by default as one group of editable native shapes that needs no online map service and imports back as the same chart; `chartex: "native"` still writes PowerPoint's own map chart and `"fallback"` the column chart. A row that is not on the map is the new warning `opf/chart-map-unknown-place`, and a highlight on a `world` chart that is not drawn as a map is `chart-highlight-adapted`. Core exports `chartMapMatch`, and `/composition` also `chartMapPlan` and `chartMapRegionPath`. The outlines (public-domain US Census and Natural Earth data, about 27 KB gzip) are bundled; places of no bundled map, such as Canadian provinces, keep their tiles.

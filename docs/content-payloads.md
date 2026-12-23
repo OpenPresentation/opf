@@ -284,6 +284,23 @@ Table-specific fields are grouped under `table`. Do not put loose `columns` or `
 
 A table may instead show a dataset: `"table": { "dataset": "revenue", "fields": ["Quarter", "Revenue"] }` (no `rows` or `columns`); it takes its headers, rows and column formats from the dataset, and per-cell styles need an inline table. A column header may be a `DataColumn` (`{ "name": "Revenue", "format": "$#,##0.0" }`) and a styled header or body cell takes a `format`; a number cell displays formatted (the body cell's own format wins over the column's), and `layoutTable` measures the formatted text. See [Chart and table data](chart-table-data.md).
 
+### Row height and column width
+
+Since 0.38 a table can set its own sizes, in reference pixels (the unit of a cell's `padding`; the slide is 1280 wide):
+
+```json
+"table": { "rowHeight": 44, "columnWidth": 44, "rows": [ ["", "", ""], ["", "", ""], ["", "", ""] ] }
+"table": { "rowHeight": 80, "columnWidth": [null, 160, 160], "columns": ["Plan", "Seats", "Price"], "rows": [["Team", 25, "$99"]] }
+```
+
+- `rowHeight` is the height of every row, the header row included. It replaces the default row (54 px). A row whose text and padding need more is taller, so no text is cut off; a cell's `style.padding` of 0 lets a row be as short as its text line.
+- `columnWidth` is one number for every column, or a list with one entry per column, where `null` (or a missing entry at the end) leaves a column to be sized from its content. The automatic columns share the width the fixed ones leave.
+- When every column has a width, the table is as wide as their total and sits at the start edge of its region (the right edge in a right-to-left deck); a total wider than the region is scaled down. Otherwise the table fills its region as before.
+- Together they draw a grid of equal cells, such as a 10 by 10 grid of filled cells that shows 37 of 100. Give each cell a `style.fill`, and `style.borders` in the background color for the gaps.
+- A lone table grows its type as the same table without `rowHeight` does. Type never grows so far that a row becomes taller than the set height.
+
+Core's `layoutTable` applies both, so the preview and the PPTX export draw the same sizes. In PowerPoint they are the table's own columns and rows (`a:gridCol w`, `a:tr h`), and the two keys come back on import.
+
 ### Highlighted rows
 
 `table.highlight` names the body rows that carry the message by the text of their first cell, as `chart.highlight` names categories: `"highlight": { "rows": ["Southeast", "Southwest"] }`. The preview and the PPTX export draw those rows on an accent tint of the table surface (15% of the color scheme's `highlight` named color, the primary color unless the scheme names another, mixed less where the cell text would fall under 4.5:1, core `tableHighlightColor`); a cell with its own `style.fill` keeps it. The export writes the tint as each cell's fill, and import restores the list. A name no row has is the validation error `table-highlight-unknown-name`.

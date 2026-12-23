@@ -277,7 +277,9 @@ export function smallChart(chart: unknown, data: ResolvedChartData, geometry?: C
   if (!values.some(row => row.some(value => value !== null))) return undefined;
   const explicit = chart.dataLabels !== undefined;
   // An explicit label that does not show the value keeps the value axis, and so does a value axis title.
-  const showsValue = !explicit || labelsForm === true || (record(labelsForm) && (!Array.isArray(labelsForm.content) || labelsForm.content.includes('value')));
+  const showsValue = !explicit || labelsForm === true || (record(labelsForm) && (typeof labelsForm.content === 'string' ? labelsForm.content === 'value' : !Array.isArray(labelsForm.content) || labelsForm.content.includes('value'))
+    // 0.38: labels on some marks only (dataLabels.marks) leave the other marks without a value, so the value axis stays.
+    && (labelsForm.marks === undefined || labelsForm.marks === 'all'));
   const titled = record(chart.axisTitles) && nonBlank(chart.axisTitles.value) !== undefined;
   if (geometry && !explicit) {
     const {box, scale} = geometry;

@@ -148,7 +148,7 @@ describe('FR-20: authored colors as written', () => {
 	test('highlight.color and highlight.mutedColor are drawn as written; adjust lifts the accent to 3:1', () => {
 		const authored = chartHighlightAuthored({ highlight: { series: ['A'], color: 'accent2', mutedColor: '#EEEEEE' } }, scheme);
 		assert.deepEqual(authored, { color: '#F5B041', mutedColor: '#EEEEEE', adjust: false });
-		assert.deepEqual(chartHighlightColors('#FFFFFF', '#7B241C', '#000000', authored), { accent: '#F5B041', muted: '#EEEEEE' });
+		assert.deepEqual(chartHighlightColors('#FFFFFF', '#7B241C', '#000000', authored), { accent: '#F5B041', muted: '#EEEEEE', related: '#737373' });
 		const adjusted = chartHighlightColors('#FFFFFF', '#7B241C', '#000000', { ...authored, adjust: true });
 		assert.ok(colorContrast(adjusted.accent, '#FFFFFF') >= 3);
 		assert.equal(adjusted.muted, '#EEEEEE');
@@ -158,7 +158,7 @@ describe('FR-20: authored colors as written', () => {
 	test('a highlight color with alpha keeps it, as a chart.colors entry does, and adjust leaves it as written', () => {
 		const authored = chartHighlightAuthored({ highlight: { series: ['A'], color: '#C2410C80', mutedColor: '#d6d3d140' } }, scheme);
 		assert.deepEqual(authored, { color: '#C2410C80', mutedColor: '#D6D3D140', adjust: false });
-		assert.deepEqual(chartHighlightColors('#FFFFFF', '#7B241C', '#000000', authored), { accent: '#C2410C80', muted: '#D6D3D140' });
+		assert.deepEqual(chartHighlightColors('#FFFFFF', '#7B241C', '#000000', authored), { accent: '#C2410C80', muted: '#D6D3D140', related: '#E1A086' });
 		assert.equal(chartHighlightColors('#FFFFFF', '#7B241C', '#000000', { ...authored, adjust: true }).accent, '#C2410C80');
 	});
 });

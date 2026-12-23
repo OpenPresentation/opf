@@ -691,6 +691,10 @@ const chartMappingAdapted: RuleText = (finding) => ({
   next: "remove that mapping entry, or name a different column.",
 });
 
+const chartMapUnknownPlace: RuleText = (finding) => ({
+  message: keep(cap(finding.message)),
+  next: "name a region of the map, or remove the row.",
+});
 const chartSeriesDropped: RuleText = (finding) => ({
   message: keep(cap(finding.message)),
   next: "use a chart type that plots every series, or one chart per series.",
@@ -939,6 +943,7 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/chart-highlight-adapted": chartHighlightAdapted,
   "opf/table-color-scale-no-data": tableColorScaleNoData,
   "opf/table-color-scale-range": tableColorScaleRange,
+  "opf/chart-map-unknown-place": chartMapUnknownPlace,
   "opf/chart-series-dropped": chartSeriesDropped,
   "opf/embed-credentials": embedCredentials,
   "opf/run-weight-bold": runWeightBold,

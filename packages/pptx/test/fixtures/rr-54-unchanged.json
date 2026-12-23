@@ -658,6 +658,30 @@
           "candidateHelperSha256": "3baf818c1cfea66a9917aae8d32c0904bc018aa35f2437210a26728e397f99a1"
         },
         "scope": "Exact bare toPptx caller; every old archive hash, byte length, part count and applicable native-slide digest reproduced before generating a review candidate."
+      },
+      {
+        "baselineExportRef": "bdeff171b62c556befd2954016f51720fbe64908",
+        "baselineBuildHead": "bdeff171b62c556befd2954016f51720fbe64908",
+        "candidateHead": "805ae9fe1a247964da02a131c4b5f6b81facb3ac",
+        "exportCaller": {
+          "api": "toPptx",
+          "input": "structuredClone(entry.deck)",
+          "options": "omitted",
+          "catalogs": "not registered"
+        },
+        "evidence": {
+          "directory": "/tmp/rr54-review3",
+          "reviewFile": "review.json"
+        },
+        "sourceEvidence": {
+          "directory": "/tmp/rr54-review3",
+          "baselineSourceTrees": "100644 blob cb4e62677ebfac12c6b77f8c41a8193b163859fd\tpackage.json\n040000 tree f73be90c0d62a15846dcfc9cba628af0892f35de\tpackages/gallery\n040000 tree 47ebc2e6509537e08382190fe7ee3a5b63155e37\tpackages/javascript\n040000 tree cd7c5cfb21659b7d5f305dd7170ce68b12d7c8f8\tpackages/pptx\n040000 tree da1e23593330a4a2635791a0d1c64c6df40f6e25\tpackages/render\n100644 blob d56c2b53c3c39e145a95dfc3e6a029762801f9de\tpnpm-lock.yaml\n100644 blob 592f7a9be539e33c47aa9b19939cc45cb9eca1d8\tpnpm-workspace.yaml\n040000 tree aca71256cc8c4f2ef7f88efc04f02ff8636a6828\tspec",
+          "candidateSourceTrees": "100644 blob cb4e62677ebfac12c6b77f8c41a8193b163859fd\tpackage.json\n040000 tree 8b952c23ebd0962ccd168525b7258657cbb3a5a4\tpackages/gallery\n040000 tree 38b8814675a1c07942064db4932932e65abf4262\tpackages/javascript\n040000 tree d5cd8d07adbdffa0832507323c5d0d7c133ac922\tpackages/pptx\n040000 tree 546bdd94ea852b3b7d8ad056b83d26f571a6ad69\tpackages/render\n100644 blob b9ee364828cec1a5a7660300122d6768b62338d8\tpnpm-lock.yaml\n100644 blob 592f7a9be539e33c47aa9b19939cc45cb9eca1d8\tpnpm-workspace.yaml\n040000 tree be99b013148b31386960ab8e7b713dfc24a31155\tspec",
+          "fixtureSha256": "14c941bd315a44450d1178d5a6956262e6277dc26c38c0ec330ac21d025ad16d",
+          "reviewerSha256": "9a2a066909e61c6982f5869d098b8e23ae82f4ecc7416416734ef10cecadbd63",
+          "candidateHelperSha256": "3baf818c1cfea66a9917aae8d32c0904bc018aa35f2437210a26728e397f99a1"
+        },
+        "scope": "Exact bare toPptx caller; every old archive hash, byte length, part count and applicable native-slide digest reproduced before generating a review candidate."
       }
     ]
   },
@@ -2519,11 +2543,11 @@
           }
         ]
       },
-      "sha256": "fe8f44d03b13dab44e419598079957bdec3cb5ce0d65b00757570d3c95bce6a4",
+      "sha256": "a27f0191304dc8cfaba74276027b82d1bd49cc258ae26c0474f3c6f13f849d91",
       "rr81PreviousSha256": "f1be128128cf4c62067070de0f37f61f04cc85743797a1af745f0d2c8fec9849",
       "rr20PreviousSha256": "a6419c39cdc7fc66a32d77f0db2fe181bf9d35ad56ef96330e6edb827889317d",
-      "rr20PartCount": 30,
-      "rr20Bytes": 25866,
+      "rr20PartCount": 28,
+      "rr20Bytes": 78892,
       "rr90PreviousSha256": "d060611796845bedebd39d8b61bed229755f93aa93f0f505d863c9334a303d4f",
       "rr90PreviousBytes": 25830,
       "wi5PreviousSha256": "b8fd7037f3a48bc001644141092fcad2f36b5c78cc464b8288b49169d22f7e73",
@@ -2595,6 +2619,12 @@
           "bytes": 25860,
           "partCount": 30,
           "reviewIndex": 17
+        },
+        {
+          "sha256": "fe8f44d03b13dab44e419598079957bdec3cb5ce0d65b00757570d3c95bce6a4",
+          "bytes": 25866,
+          "partCount": 30,
+          "reviewIndex": 18
         }
       ]
     },
