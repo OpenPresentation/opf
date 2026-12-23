@@ -19,7 +19,7 @@ Every item also meets the definition of done in the README; the acceptance colum
 | FR-11 | What a validator says about a key it does not know | [Below](#fr-11-what-a-validator-says-about-a-key-it-does-not-know) | done |
 | FR-12 | F4: Markers and icon chips; icons on shapes; numbering per level | [Below](#fr-12-markers-and-icon-chips-f4) | done (#1626; the eyebrow chip is `design.tag.chip` in #1690) |
 | FR-13 | F5: Typography keys (letter spacing, caps, weight, line and paragraph spacing) and the eyebrow style `design.tag` | [Below](#fr-13-typography-keys-and-the-eyebrow-style-f5) | done (keys and `design.tag` #1690; `type`, `titleSlide`, `lineHeight`, header and footer text styles and the native body settings in #1803) |
-| FR-14 | F1: A surface on any block, group or layout region; renames `emphasis` and `design.contentBox` to `surface` | [Below](#fr-14-a-surface-on-any-block-group-or-region-f1) | done (`surface` #1622; `design.card` #1800; row alignment #1803; one card per group, a card in a variant, the label and padding fixes #1802) |
+| FR-14 | F1: A surface on any block, group or layout region; renames `emphasis` and `design.contentBox` to `surface` | [Below](#fr-14-a-surface-on-any-block-group-or-region-f1) | done (`surface` #1622; `design.card` #1800; row alignment #1803; one card per group, a card in a variant, the label and padding fixes #1802). Follow-up #1781 in review |
 | FR-15 | F11: One `anchor: { x, y }` for placement (compositions, blocks, shapes, layout records), `verticalAlign` for text in shapes, overlays and cells, `composition.distribute: between`, `composition.tracks: shared`; spans and stagger in phase 2 | [Below](#fr-15-block-anchor-alignment-and-distribution-f11) | done (`anchor`, `verticalAlign` and `opf fix` #1693; a lone written anchor and the placement fixes #1803; the placement guide with its pictures #1770) |
 | FR-16 | F19: Heading placement: per-side `composition.padding`, `composition.headingGap`, a mark in the heading group | [Below](#fr-16-heading-placement-f19) | done (#1611) |
 | FR-17 | F2: Horizontal text alignment on blocks, shape blocks and overlays | [Below](#fr-17-horizontal-text-alignment-f2) | done (#1601) |
@@ -408,6 +408,8 @@ Progress log:
 
 - 2026-12-05: opf#1622 (branch `codex/fr-14-surface`) has the key, the rename with `opf fix`, the contrast check, the PowerPoint export and import and the editor control. The schema review of 2026-12-05 is answered with its recommendations (decisions.md, "0.38.0", FR-14): `"none"` is no surface at every level, honest contrast on translucent, gradient and picture surfaces, `opf/surface-ignored`, `preset: "card"`, logical `BoxPadding`, region emphasis counted, chart colors on the surface. Q1 and Q7 wait for the owner's pictures; the merge waits for the owner and the reseal of the reference route (stage 18, behind FR-18).
 - 2026-12-19: opf#1622 merged (`surface`, the `emphasis` and `design.contentBox` rewrite by `opf fix`, contrast check, PowerPoint, editor). Still open for 0.38.0: `design.card`, row alignment and card fixes.
+
+- 2026-12-23: Follow-up opf#1781 keeps matching cards aligned when another card arranges its own blocks. The four-card regression covers anchors, distribution, weights, rows and grids. Explicit tracks are unchanged.
 
 ## FR-15: block anchor, alignment and distribution (F11)
 
