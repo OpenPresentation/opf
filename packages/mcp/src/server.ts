@@ -470,9 +470,24 @@ function base64Of(bytes: Uint8Array): string {
 }
 
 
+/**
+ * A skill file as the repository reads it: the plugin for Claude's markers (scripts/claude-plugin.mjs) taken out. Text marked
+ * `<!-- plugin:omit -->` stays (it is for a local install, which a reader of these resources may have); the plugin's own wording,
+ * `<!-- plugin:text ... -->`, goes.
+ */
+export function repositorySkillText(text: string): string {
+	if (!text.includes("<!-- plugin:")) return text;
+	return text
+		.replace(/^<!-- plugin:text (?:(?!-->)[\s\S])*-->\n/gmu, "")
+		.replace(/<!-- plugin:text (?:(?!-->)[\s\S])*-->/gu, "")
+		.replace(/^<!-- \/?plugin:omit -->\n/gmu, "")
+		.replace(/<!-- \/?plugin:omit -->/gu, "");
+}
+
 /** Build the server. Connect it to a transport (`server.connect(...)`): stdio for `opf mcp`, Streamable HTTP for a hosted one. */
 export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
-	const { sources, version, deckApp } = options;
+	const { version, deckApp } = options;
+	const sources: OpfMcpSources = { ...options.sources, skills: Object.fromEntries(Object.entries(options.sources.skills).map(([name, files]) => [name, Object.fromEntries(Object.entries(files).map(([path, text]) => [path, repositorySkillText(text)]))])) };
 	// A server that does no deck work (a thin hosted one) leaves the checks to the deck view.
 	const processDecks = options.processDecks !== false;
 	if (!processDecks && !deckApp) throw new TypeError("processDecks: false needs deckApp: without the deck view nothing would check a deck.");

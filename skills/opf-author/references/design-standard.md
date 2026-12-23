@@ -1,11 +1,13 @@
 # Design standard: what a designed deck measures
 
-Use this when you write a deck from a brief, after the titles are outlined ([storyline guide](storyline.md)) and before you fill the slides. The numbers come from measuring 200 professionally designed decks; sizes are points on a slide 540 pt high. They are ranges to land in, not content to copy. `pnpm check:defaults-metrics` in the OPF repository measures a deck against them.
+Use this when you write a deck from a brief, after the titles are outlined ([storyline guide](storyline.md)) and before you fill the slides. The numbers come from measuring 200 professionally designed decks; sizes are points on a slide 540 pt high. They are ranges to land in, not content to copy.<!-- plugin:omit --> `pnpm check:defaults-metrics` in the OPF repository measures a deck against them.<!-- /plugin:omit -->
 
 The short version: **name a theme, give every slide a layout, write few words, and set nothing else about design.** No colors, no font sizes, no `design.variant`, no header or footer. The theme and the layout records draw the look. The one design key you write is `mirror`, to move a picture and its title to the other side (see Pictures).
 
 ```json
-{ "name": "Harbor ferry: winter timetable", "design": { "theme": "studio" }, "slides": [] }
+{ "name": "Harbor ferry: winter timetable", "design": { "theme": "studio" }, "slides": [
+  { "layout": "cover-middle", "title": "Winter ferry timetable" }
+] }
 ```
 
 ## Ten principles, each with its number
@@ -87,26 +89,32 @@ Each kind of slide has a plain layout and a second treatment. The picture treatm
 The blocks name their regions (`get_catalog_record` shows each layout's):
 
 ```json
-{ "layout": "cover-split", "title": "Slow water", "subtitle": "Canal freight, year one",
-  "blocks": [{ "region": "media", "image": { "src": "./photos/lock-gate.jpg", "alt": "A wooden lock gate half open." } }] }
+{ "slides": [
+  { "layout": "cover-split", "title": "Slow water", "subtitle": "Canal freight, year one",
+    "blocks": [{ "region": "media", "image": { "src": "./photos/lock-gate.jpg", "alt": "A wooden lock gate half open." } }] }
+] }
 ```
 
 ```json
-{ "layout": "list-beside", "title": "What crews asked for", "subtitle": "From 60 logbook notes.",
-  "blocks": [{ "region": "body", "items": [
-    { "text": "Night moorings", "description": "Two more lit berths below the weir." },
-    { "text": "One radio channel", "description": "Locks and depots still use three." },
-    { "text": "Earlier tide tables", "description": "A week ahead, not a day." }
-  ] }] }
+{ "slides": [
+  { "layout": "list-beside", "title": "What crews asked for", "subtitle": "From 60 logbook notes.",
+    "blocks": [{ "region": "body", "items": [
+      { "text": "Night moorings", "description": "Two more lit berths below the weir." },
+      { "text": "One radio channel", "description": "Locks and depots still use three." },
+      { "text": "Earlier tide tables", "description": "A week ahead, not a day." }
+    ] }] }
+] }
 ```
 
 ```json
-{ "layout": "numbers", "title": "Year one in three numbers",
-  "blocks": [
-    { "region": "body", "metric": { "value": "[__]", "label": "Barges a week", "description": "Up from [__]" } },
-    { "region": "body", "metric": { "value": "[__]", "label": "Tons of freight moved" } },
-    { "region": "body", "metric": { "value": "[__]%", "label": "On-time arrivals" } }
-  ] }
+{ "slides": [
+  { "layout": "numbers", "title": "Year one in three numbers",
+    "blocks": [
+      { "region": "body", "metric": { "value": "[__]", "label": "Barges a week", "description": "Up from [__]" } },
+      { "region": "body", "metric": { "value": "[__]", "label": "Tons of freight moved" } },
+      { "region": "body", "metric": { "value": "[__]%", "label": "On-time arrivals" } }
+    ] }
+] }
 ```
 
 A metric's `value` is the figure alone, with at most a symbol (`64`, `91%`, `$2`, `1,284`): a unit word belongs in the `label` (`"value": "71", "label": "Minutes to reach the casualty"`), so the figure draws as a numeral. `metrics-beside` takes the same metric blocks with a `subtitle`; `agenda-beside` takes one `items` list of plain strings in `body` and an image in `media`; `section-picture` takes a `subtitle` and an image in `media`.
