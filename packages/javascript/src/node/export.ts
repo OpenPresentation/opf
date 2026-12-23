@@ -5,7 +5,7 @@
 //
 // Output is deterministic: no network, no system fonts, no clock unless `date` is given, bundled fonts plus the files the
 // caller names, so the same presentation gives the same bytes on every machine.
-import { remoteAssetSources } from "../stats.js";
+import { localAssetSources, remoteAssetSources } from "../stats.js";
 import { statSync } from "node:fs";
 import path from "node:path";
 import { ensureIcons } from "../icons.js";
@@ -16,12 +16,13 @@ import { OPFApiError } from "../api-errors.js";
 import { embeddedFor, leaseSharedFonts, listFontDirectories, prepareFonts, reportSubstitutions, substitutionRows } from "./fonts.js";
 import { type SlideSelection, parseSlideSelection } from "../slide-selection.js";
 import { deckStem, padNumber } from "./files.js";
-import { type Diagnostic, type FontsHandle, PPTX_PACKAGE, type Peer, type PptxModule, RENDER_PACKAGE, type Renderer, loadPptx, loadRenderer, missingPeerFrom, requirePptxOptions } from "./peers.js";
+import { type Diagnostic, type FontsHandle, PPTX_PACKAGE, type Peer, type PptxModule, RENDER_PACKAGE, type Renderer, loadPptx, loadRenderer, loadWebPage, missingPeerFrom, requirePptxOptions } from "./peers.js";
 import { type Reporter, reportThrown } from "./reporter.js";
+import { type WebPageModule, writeWebPage } from "./web-page.js";
 import { createZip } from "./zip.js";
 
-export type ExportFormat = "svg" | "png" | "pdf" | "pptx";
-export const EXPORT_FORMATS: readonly ExportFormat[] = ["svg", "png", "pdf", "pptx"];
+export type ExportFormat = "svg" | "png" | "pdf" | "pptx" | "html";
+export const EXPORT_FORMATS: readonly ExportFormat[] = ["svg", "png", "pdf", "pptx", "html"];
 /** How an SVG carries its text (RR-74): the faces the slide uses embedded (`fonts`, the default), none (`system`) or glyph outlines (`paths`). */
 export type ExportText = "fonts" | "system" | "paths";
 export const EXPORT_TEXT: readonly ExportText[] = ["fonts", "system", "paths"];
@@ -30,7 +31,10 @@ export const EXPORT_TEXT: readonly ExportText[] = ["fonts", "system", "paths"];
 const NO_FONTS = { fontFiles: [], useBundledFonts: false, loadSystemFonts: false } as const;
 
 export interface ExportOptions {
-	/** What to write. `svg` and `png` give one file per slide (or one zip), `pdf` and `pptx` one file. */
+	/**
+	 * What to write. `svg` and `png` give one file per slide (or one zip), `pdf` and `pptx` one file. `html` (opf#1865) is one web page that presents
+	 * the deck without a network: its slides, fonts, clips and speaker notes are inside it, and hidden slides stay reachable by a link.
+	 */
 	format: ExportFormat;
 	/**
 	 * The fonts: a prepared handle (`loadFonts()` of `@openpresentation/opf-render/fonts-node`), reused across calls, or a folder or
@@ -130,7 +134,7 @@ export interface ExportOptions {
 	 * sizes every scrim for any picture from black to white, which is what a machine without the optional `sharp` peer draws.
 	 */
 	measurePictures?: boolean;
-	/** `svg` and `png`: one zip of the slides instead of one file per slide. */
+	/** `svg` and `png`: one zip of the slides instead of one file per slide. `html`: an offline package, a zip of the page, the deck, its media and an inventory with checksums. */
 	zip?: boolean;
 	/** The base name of the files (`name-1.png` for slide 1, padded to the largest slide number written; `name.pdf`). Omitted: the presentation's `filename`, else its slugified `name`, else `deck`. */
 	name?: string;
@@ -257,10 +261,10 @@ const isHandle = (value: unknown): value is FontsHandle => !!value && typeof val
 
 /** The options of a call, checked against each other. Throws `invalid-option` (an OPFApiError) for a value out of range or an option that does not apply to the format. */
 export function resolveExportOptions(options: ExportOptions): ResolvedExportOptions {
-	if (!options || typeof options !== "object") throw invalid("An export needs options with a format: svg, png, pdf or pptx.");
+	if (!options || typeof options !== "object") throw invalid("An export needs options with a format: svg, png, pdf, pptx or html.");
 	checkRenamedOptions(options);
 	const format = oneOf("format", options.format, EXPORT_FORMATS);
-	if (!format) throw invalid("An export needs options.format: svg, png, pdf or pptx.");
+	if (!format) throw invalid("An export needs options.format: svg, png, pdf, pptx or html.");
 	if (options.raster !== undefined && typeof options.raster !== "boolean") throw invalid("raster must be true or false.");
 	if (options.paginate !== undefined && typeof options.paginate !== "boolean" && options.paginate !== "blocks") throw invalid('paginate must be true, false or "blocks".');
 	const charts = oneOf("charts", options.charts, ["auto", "native", "picture"] as const);
@@ -282,8 +286,9 @@ export function resolveExportOptions(options: ExportOptions): ResolvedExportOpti
 	if (options.scale !== undefined && format !== "png" && format !== "pdf" && !(format === "pptx" && as === "images")) throw invalid("scale applies to format png (and raster pdf, and pptx with as: \"images\").");
 	if (options.includeHidden && format === "pptx") throw invalid("includeHidden applies to per-slide image and PDF output; the PPTX keeps a hidden slide as a hidden slide.");
 	if (options.slides !== undefined && format === "pptx") throw invalid("slides is not available for pptx: the whole presentation is exported.");
+	if (format === "html" && (options.includeHidden || options.slides !== undefined)) throw invalid(`${options.includeHidden ? "includeHidden" : "slides"} is not available for html: the page has the whole presentation, and a hidden slide opens only from a link to it.`);
 	if (text !== undefined && format !== "svg") throw invalid("text applies to format svg.");
-	if (options.zip && format !== "svg" && format !== "png") throw invalid("zip applies to format svg and png.");
+	if (options.zip && format !== "svg" && format !== "png" && format !== "html") throw invalid("zip applies to format svg, png and html.");
 	if (options.slides !== undefined && typeof options.slides !== "string" && !(typeof options.slides === "number" && Number.isInteger(options.slides) && options.slides >= 1) && !(Array.isArray(options.slides) && options.slides.every((n) => Number.isInteger(n) && n >= 1))) throw invalid("slides must be a slide number, an array of slide numbers counted from 1, or a selection such as \"1,3-5\".");
 	const scale = checkScale(options.scale);
 	checkDate(options.date);
@@ -312,7 +317,7 @@ const svgSize = (svg: string) => {
 };
 const pngSize = (bytes: Uint8Array) => (bytes.length > 24 ? { width: new DataView(bytes.buffer, bytes.byteOffset).getUint32(16), height: new DataView(bytes.buffer, bytes.byteOffset).getUint32(20) } : {});
 
-const MEDIA = { svg: "image/svg+xml", png: "image/png", pdf: "application/pdf", pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation", zip: "application/zip" } as const;
+const MEDIA = { svg: "image/svg+xml", png: "image/png", pdf: "application/pdf", pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation", zip: "application/zip", html: "text/html" } as const;
 
 /**
  * Draw a presentation that has already passed the format and references check (`ctx.reporter` holds that check's findings).
@@ -326,6 +331,7 @@ export async function runExport(presentation: unknown, options: ResolvedExportOp
 	const catalogs = options.catalogs ?? defaultCatalogs();
 	const date = checkDate(options.date);
 	const renderer = ctx.renderer ?? (await loadRenderer());
+	const webPage = format === "html" ? await loadWebPage() : undefined;
 	const pptx = format === "pptx" ? (ctx.pptx ?? (await loadPptx())) : undefined;
 	const userFonts = options.fonts ? [] : (ctx.userFonts ?? (await listFontDirectories(options.fontFolders, ctx.flags ? "--fonts" : "fonts")));
 
@@ -337,12 +343,12 @@ export async function runExport(presentation: unknown, options: ResolvedExportOp
 	// RR-59: a standalone SVG (text "fonts") carries the installed script faces its text draws; raster, PDF and PPTX read
 	// them from the font files, so they skip the script data URLs. Without `fonts`, a deck the process's shared handle serves
 	// unchanged borrows it (the pack is prepared once per process); any other deck gets a handle of its own.
-	const embedScripts = format === "svg" && options.text === "fonts";
+	const embedScripts = (format === "svg" && options.text === "fonts") || format === "html";
 	const lease = options.fonts ? undefined : await leaseSharedFonts(renderer, presentation, userFonts, reporter, embedScripts, { catalogs, ...(date ? { date } : {}) });
 	try {
 		const handle: FontsHandle = options.fonts ?? lease?.handle ?? (await prepareFonts(renderer, presentation, userFonts, reporter, embedScripts, { catalogs, ...(date ? { date } : {}) })).handle;
 		if(options.fonts && handle.registry?.fontNames)await handle.ensure?.(presentation,{renderOptions:{catalogs,...(date?{date}:{})}});
-		const environment: DrawEnvironment = { reporter, catalogs, date, renderer, ...(pptx ? { pptx } : {}), userFonts, resolver };
+		const environment: DrawEnvironment = { reporter, catalogs, date, renderer, ...(pptx ? { pptx } : {}), ...(webPage ? { webPage } : {}), userFonts, resolver };
 		// RR-105, second line of defense: `ensure` prepares every face the deck's real-metrics composition measures (the font
 		// analysis's fixpoint), but the exporters also compose with what the analysis does not see (the PPTX exporter's own
 		// options, real image sizes, the picture sampler). When drawing fails only because one face was not prepared, that face
@@ -402,6 +408,7 @@ interface DrawEnvironment {
 	date: string | undefined;
 	renderer: Renderer;
 	pptx?: Peer<PptxModule>;
+	webPage?: WebPageModule;
 	userFonts: string[];
 	resolver: ReturnType<typeof createImageResolver>;
 }
@@ -542,6 +549,20 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 					"info",
 				);
 			return run({ files: [{ name: `${stem}.pptx`, type: MEDIA.pptx, bytes }], skippedHidden: [] });
+		}
+
+		if (format === "html") {
+			const file = await writeWebPage({
+				// The page splits an overfull slide itself, into steps of that slide; a deck that was paginated is drawn as it is.
+				presentation: options.paginate === true ? deck : presentation, continuation: options.paginate !== true && options.paginate !== false,
+				stem, zip: options.zip === true, module: environment.webPage as WebPageModule, catalogs, ...(date ? { date } : {}),
+				fonts: { textMeasurement: handle.textMeasurement, embeddedFonts: embeddedFor(handle), subsets: handle.subsets },
+				renderOptions: { imageResolver: resolver.forSvg, ...(pictureLuminance ? { pictureLuminance } : {}), onDiagnostic: (diagnostic: Diagnostic) => reporter.add("render", diagnostic) },
+				pictures: [...localAssetSources(presentation), ...remoteAssetSources(presentation)], picture: resolver.picture,
+				clip: (source: string) => resolver.clip(source, { offline: options.offline === true }),
+				report: (diagnostic: Diagnostic) => reporter.add("html", diagnostic),
+			});
+			return run({ files: [file] });
 		}
 
 		// One fonts handle for every call: layout and SVG read its measurement and the faces to embed, PNG and PDF its font files.

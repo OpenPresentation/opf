@@ -13,6 +13,10 @@ for (const name of ["svg.js","svg.d.ts","slide-sources.js","drawn-faces.js","cha
 // RR-28: the player and the <opf-deck> element (`/player`, `/element`, `/element/define`), kept on their own line so other work on the list above does not collide.
 for (const name of ["deck-runtime.js","live-clips.js","slide-clock.js","slide-tools.js","preview-fonts.js","preview-fonts-node.js","preview-fonts-cli.js","element.js","element.d.ts","element-define.js","element-define.d.ts","player.js","player.d.ts","live-embeds.js","live-embeds.d.ts","preview-fonts.d.ts","preview-fonts-node.d.ts"]) await copyFile(new URL(`src/${name}`,root),new URL(name,dist));
 
+// opf#1865: a deck as a web page that presents itself (`/web-page`), with the slideshow it carries.
+for (const name of ["web-page.js","web-page.d.ts","web-page-player.js","clip-sources.js"]) await copyFile(new URL(`src/${name}`,root),new URL(name,dist));
+await (await import("./build-web-page.mjs")).buildWebPage();
+
 // RR-63: the lazy converter loader and the PNG and PDF format entries (`/png`, `/pdf`).
 for (const name of ["converters.js","png.js","png.d.ts","pdf.js","pdf.d.ts"]) await copyFile(new URL(`src/${name}`,root),new URL(name,dist));
 

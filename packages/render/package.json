@@ -69,6 +69,10 @@
       "types": "./dist/player.d.ts",
       "default": "./dist/player.js"
     },
+    "./web-page": {
+      "types": "./dist/web-page.d.ts",
+      "default": "./dist/web-page.js"
+    },
     "./live-embeds": {
       "types": "./dist/live-embeds.d.ts",
       "default": "./dist/live-embeds.js"
@@ -148,6 +152,7 @@
     "test:player": "node test/player-unit.mjs",
     "test:player-browser": "node test/player-browser.mjs artifacts/player",
     "test:playback-browser": "node test/playback-browser.mjs",
+    "test:web-page-browser": "node test/web-page-browser.mjs",
     "test:preview-a11y-browser": "node test/preview-a11y-browser.mjs",
     "test:forced-colors-browser": "node test/forced-colors-browser.mjs artifacts/forced-colors"
   },

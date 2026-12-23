@@ -13,7 +13,7 @@ const rank: Record<FindingSeverity, number> = { error: 3, warning: 2, info: 1 };
 /** True when any finding is at or above the level (the `--fail-on` rule). */
 export const reaches = (findings: readonly { severity: FindingSeverity }[], level: FindingSeverity): boolean => findings.some((finding) => rank[finding.severity] >= rank[level]);
 
-export type Source = "render" | "pptx" | "pdf" | "fonts" | "import" | "cli";
+export type Source = "render" | "pptx" | "pdf" | "html" | "fonts" | "import" | "cli";
 
 /** Codes that only note a harmless substitution or a note about what was embedded; everything else a library reports is a warning. */
 const INFO = new Set([
@@ -78,7 +78,7 @@ const HELP: Record<string, string> = {
 	"shape-not-imported": "A filled shape across the whole slide is a background, and an overlay shape is drawn over the content; set the slide's background in OPF instead.",
 	// opf-pptx: export findings.
 	"views-first-only": "Nothing needs to change: the web viewer shows every view. To show another one in PowerPoint, put it first in `views`, or give each view a slide of its own.",
-	"clip-not-embedded": "Save the clip as an MP4 file beside the deck or give its https address, and export without `offline`, so that PowerPoint can play it from inside the file.",
+	"clip-not-embedded": "Save the clip as an MP4 file beside the deck or give its https address, and export without `offline`, so that the output can play it from inside the file.",
 	"clip-speed-dropped": "Nothing needs to change if normal speed is fine; otherwise change the speed of the clip file itself before the export.",
 	"clip-captions-dropped": "In PowerPoint, select the video and choose Playback, Insert Captions, then the deck's captions file.",
 	"slide-timing-dropped": "Embed the clip the slide waits for, or set `design.advance.after` to a number of seconds.",

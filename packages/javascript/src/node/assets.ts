@@ -140,6 +140,11 @@ export function createImageResolver(root: string | undefined, reporter: Reporter
 			const outcome = read(source);
 			return "problem" in outcome ? outcome : undefined;
 		},
+		/** opf#1865: a picture that was read, as a file of an offline package. */
+		picture: (source: string): ResolvedImage | undefined => {
+			const outcome = read(source);
+			return "image" in outcome ? outcome.image : undefined;
+		},
 		/** opf-render: a data URI string, or null for the placeholder (a missing file is reported by the renderer as unresolved-asset). */
 		forSvg: (source: string | undefined, context: { path: string }): string | null => {
 			if (!source) return null;
