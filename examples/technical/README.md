@@ -6,9 +6,11 @@ Use these examples when testing validators, renderers, catalog resolution, regio
 
 Start with [`full-feature-tour.opf.json`](./full-feature-tour.opf.json): a single self-contained deck (every image is an embedded data URI) that exercises every major schema surface — intent metadata, organizations and speakers, a custom narrative record, design with slide-level overrides, assets, inline catalog records, all ten content payload kinds, blocks, regions, hidden slides, and extensions.
 
-The relative image paths these fixtures name (`./assets/logo.svg`, `./assets/cover.png`) exist in [`assets/`](./assets/): original abstract artwork, MIT licensed with this repository, written by `scripts/generate-technical-example-assets.mjs`, so `opf convert` of every fixture finds its images. The fixtures' `./media/demo.mp4` and `./data/pipeline.csv` references stay authoring examples: no conversion reads a video or a data file.
+The relative image paths these fixtures name (`./assets/logo.svg`, `./assets/cover.png`) exist in [`assets/`](./assets/): original abstract artwork (the two photographs of `portrait-slides.opf.json` aside), MIT licensed with this repository, written by `scripts/generate-technical-example-assets.mjs`, so `opf convert` of every fixture finds its images. The fixtures' `./media/demo.mp4` and `./data/pipeline.csv` references stay authoring examples: no conversion reads a video or a data file.
 
 [`layout-sampler.opf.json`](./layout-sampler.opf.json) has one slide for each of the 48 default layouts and 14 dynamic compositions (one of them puts its title beside its list with `design.title.position: "start"`), on one fictional pilot story. Use it to review a layout change: `node scripts/render-layout-sampler.mjs <dir>` renders it against this checkout's gallery (ignoring the records it embeds), one PNG per slide, and `node scripts/layout-sampler-sheet.mjs <dir> <sheet.png>` tiles the PNGs into a labeled contact sheet.
+
+[`portrait-slides.opf.json`](./portrait-slides.opf.json) is ten slides at 9:16, the shape of a phone held upright. Its slides name the same built-in layouts as a 16:9 deck (one names none), and only `design.dimensions` differs: see [Slides taller than wide](../../docs/slide-sizes.md#slides-taller-than-wide). Its two photographs, [`assets/cherries.jpg`](./assets/cherries.jpg) (Peggy Greb, USDA ARS, public domain) and [`assets/woven-basket.jpg`](./assets/woven-basket.jpg) (The Metropolitan Museum of Art, CC0-1.0), are copies of the files of [`packages/photos`](../../packages/photos/README.md).
 
 ## Coverage Areas
 

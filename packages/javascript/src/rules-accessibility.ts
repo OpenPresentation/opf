@@ -623,8 +623,10 @@ const readingOrderRules: ValidationRule[] = [
 				// Above means over the title's own columns: content in a column beside the title (a title and a list side by side) is
 				// read after it left to right, whatever its height.
 				const isAbove = (item: (typeof body)[number]) => item.box.y + item.box.height <= title!.box.y + 1 && item.box.x < title!.box.x + title!.box.width && title!.box.x < item.box.x + item.box.width;
-				if (title && body.some(isAbove)) {
-					const above = body.find(isAbove)!;
+				// OPF 0.38.2: a layout with a picture at the slide's edge beside its title puts it at the top of a slide taller than it is wide.
+				const isTopPicture = (item: (typeof body)[number]) => composition.height > composition.width && (item.field === 'image' || item.field === 'video') && item.box.y <= 0 && item.box.x <= 0 && item.box.width >= composition.width;
+				const above = title && body.find((item) => isAbove(item) && !isTopPicture(item));
+				if (above) {
 					context.report(readingOrderRule, {
 						path: pointerOfDotted(above.path),
 						slide,

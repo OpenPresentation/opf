@@ -41,6 +41,25 @@ PowerPoint preset with a similar name differ. The values come from:
   8.2677 in, 10692000 x 7560000 EMU), so the `a4` slide is about 0.07 mm narrower and 0.06 mm taller than the paper.
 - `1:1`, `4:5` and `9:16` keep the widescreen short edge of 7.5 in.
 
+## Slides taller than wide
+
+OPF 0.38.2: a deck names the same layouts at every size. On a slide taller than it is wide (`9:16`, `4:5` or custom inches), what a
+layout sets side by side is stacked from top to bottom at the full width of the slide:
+
+- A `row` split and a region of `flow: "row"` run down the slide. The regions keep their names and what they accept, so every
+  block stays in its region.
+- A picture at the slide's edge beside the title (`cover`, `hero`) goes to the top, over the title.
+- Text, tables and figures take the height they need; a chart or a picture takes the rest.
+- The steps of a `process` read downwards, each number beside its step. A timeline runs downwards, a pyramid has taller steps, and
+  a chart may be taller than it is wide.
+
+A slide without a `layout` stacks the same way. A block whose slide places it by hand (`composition.mode: "row"`, a grid `region`)
+stays where the author put it. A slide as wide as it is tall, or wider, is composed as before.
+
+`opf validate` reports a word or a number that a narrow column splits in the middle
+([`opf/word-split`](validate.md#opfword-split)). The example deck is
+[`examples/technical/portrait-slides.opf.json`](../examples/technical/portrait-slides.opf.json).
+
 ## PowerPoint presets
 
 PowerPoint's Design > Slide Size > Custom Slide Size dialog offers named sizes under "Slides sized for". The table
