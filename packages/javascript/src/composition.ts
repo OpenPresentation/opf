@@ -75,7 +75,7 @@ export {DATE_NAMES,DATE_NAMES_MISSING,DATE_NAME_SOURCE,DATE_PATTERNS} from './da
 export {ENGLISH_DATE_NAMES,dateNamesOf,longDatePattern,type DateNames} from './date-names.js';
 export {tableGrid,tableRowBoundaries,type TableCellStyle,type TableBorder,type TableGrid,type TableGridCell,type TableGridIssue} from './table.js';
 import {legible, luminance as legibleLuminance, normalize as legibleHex} from './legible-color.js';
-import {applyColorTransform,colorContrast,colorTransform,layoutVariantApplies,normalizeColorVariant,normalizeHexColor,resolveColorRef,resolveColorRoles,surfacePresetStyle,type ColorVariant,type ResolvedColorRoles} from './color.js';
+import {applyColorTransform,blockSurfaceLayers,colorContrast,colorTransform,emphasisSurface,layoutVariantApplies,normalizeColorVariant,normalizeHexColor,resolveColorRef,resolveColorRoles,surfacePresetStyle,type ColorVariant,type ResolvedColorRoles} from './color.js';
 import {pictureScrims,SCRIM_MARGIN,SCRIM_TARGET_CONTRAST,type ComposedScrim,type PictureLuminance,type ScrimBox,type ScrimEdge} from './picture-scrim.js';
 export {pictureScrims,luminanceGrid,scrimOpacity,scrimGeometry,sampledGrays,sampledWeight,grayOfLuminance,SCRIM_TARGET_CONTRAST,SCRIM_MARGIN,SCRIM_FADE,type ComposedScrim,type PictureLuminance,type PictureWeights,type ScrimEdge} from './picture-scrim.js';
 import {choosePictureText,scorePictureText,PICTURE_PANEL_SHARES,PICTURE_TEXT_COLUMNS,PICTURE_TEXT_PLACEMENTS,type PictureText,type PictureTextAlignment,type PictureTextAnchor,type PictureTextCandidate,type PictureTextInput,type PictureTextPlacement} from './picture-text.js';
@@ -1465,7 +1465,7 @@ export interface ComposeSlideOptions {
    * LH-02: the slide's resolved color roles the automatic scrim of a picture background reads (the text colors and the scrim's,
    * the slide background). `resolveSlideContext` passes them; without them the default scheme's roles for `darkBackground` apply.
    */
-  roles?: { text: string; textSecondary: string; primary: string; background: string; /** FR-14: the slide's neutrals, for a surface of `preset: "card"`. */ neutrals?: ResolvedColorRoles['neutrals'] };
+  roles?: { text: string; textSecondary: string; primary: string; background: string; /** FR-14: the slide's neutrals, for a surface of `preset: "card"`. */ neutrals?: ResolvedColorRoles['neutrals'] } & /** #1698: the rest of the slide's roles, which the fill of a surface resolves with. */ Partial<ResolvedColorRoles>;
   /**
    * LH-02: a host that can read a picture's pixels returns its luminance grid (WCAG relative luminance per cell, row order), and the
    * automatic scrim is then sized for the picture under the text instead of for any picture. Engines that draw the same slide must be
@@ -8208,7 +8208,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   const listBullet = bulletStyle ? { value: bulletStyle.type, path: hints.paths.listBullet! } : undefined;
   const noListBullet = listBullet?.value === 'none';
   // FR-12: what fitList needs to style markers: the bullet's character, size and color, a resolver for an author's ColorRef, and a number
-  // chip's colors (#1626: groundChipColors on the slide's background, under the chip's own fill and color, the level's color as the chip's).
+  // chip's colors (#1626: groundChipColors on the slide's background, a surface's at the end (#1698), under the chip's own fill and color, the level's color as the chip's).
   const markerOptions = (): Pick<ListFitOptions, 'bulletStyle' | 'paint' | 'numberChipColors'> => ({
     ...(bulletStyle && (bulletStyle.character !== undefined || bulletStyle.size !== undefined || bulletStyle.color !== undefined) ? { bulletStyle: { ...(bulletStyle.character !== undefined ? { character: bulletStyle.character } : {}), ...(bulletStyle.size !== undefined ? { size: bulletStyle.size } : {}), ...(bulletStyle.color !== undefined ? { color: bulletStyle.color } : {}) } } : {}),
     paint: (reference: unknown) => { const hex = normalizeHexColor(colorOf(reference)); return hex ? { hex, role: 'ref' as const, ref: reference } : undefined; },
@@ -16000,6 +16000,46 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     }
     return { path: entry.path, ...(entry.region !== undefined ? { region: entry.region } : {}), ...nested, box, surface: style, items: drawn };
   });
+  // #1698: a number chip on a card, on the emphasis surface or on an authored surface is measured against that surface's fill, as an icon
+  // card's chip is, not against the slide it was fitted on. Only its colors change, so the list keeps its layout.
+  const chipped = (fit: ComposedItem['text']): fit is ListFit => !!fit && 'listEntries' in fit && fit.listEntries.some(entry => entry.numberChip);
+  if (items.some(item => chipped(item.text) && (item.frameBox || item.emphasis || item.blockSurface !== undefined))) {
+    // The slide's scheme, slot by slot, as its colors resolve; without the slide's full roles (a caller's own few) only the card is known.
+    const slideRoles = 'map' in iconRoles ? iconRoles as ResolvedColorRoles : undefined;
+    const scheme = Object.fromEntries((slideRoles ? ['light1', 'dark1', 'light2', 'dark2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6'] : []).flatMap(slot => { const hex = colorOf(slot); return hex ? [[slot, hex]] : []; }));
+    const layers = slideRoles && blockSurfaces.length ? blockSurfaceLayers(scheme, slideRoles, blockSurfaces, record(record(options.presentation).variables)) : [];
+    const neutral = (iconRoles as Partial<Pick<ResolvedColorRoles, 'neutrals'>>).neutrals?.card.hex;
+    // The colors under an item: a gradient's or scrim's several, of which the chip is measured on the one the primary reads worst on.
+    const under = (item: ComposedItem): readonly string[] => {
+      if (item.blockSurface !== undefined) {
+        const layer = layers[item.blockSurface];
+        if (!layer) return blockSurfaces[item.blockSurface]!.surface === 'card' && neutral ? [neutral] : [];
+        return layer.backdrop === 'unmeasurable' ? [] : layer.backdrop ?? [layer.behind];
+      }
+      if (item.emphasis) return slideRoles ? [emphasisSurface(scheme, slideRoles).fill] : [];
+      return item.frameBox && neutral ? [neutral] : [];
+    };
+    const onPrimary = (color: string) => colorContrast(iconRoles.primary, color) ?? 0;
+    for (const item of items) {
+      if (!chipped(item.text)) continue;
+      const colors = under(item);
+      if (!colors.length) continue;
+      const ground = colors.reduce((worst, color) => onPrimary(color) < onPrimary(worst) ? color : worst), seen = new Map<ListEntryLayout, ListEntryLayout>();
+      const recolor = (entry: ListEntryLayout): ListEntryLayout => {
+        const number = entry.marker.number;
+        if (!entry.numberChip || !number?.chip) return entry;
+        let next = seen.get(entry);
+        if (!next) {
+          const { fill, color = number.color } = number.chip, paint = groundChipColors(iconRoles, ground, { ...(fill !== undefined ? { fill } : {}), ...(color !== undefined ? { color } : {}) }, colorOf);
+          next = { ...entry, numberChip: { ...entry.numberChip, colors: paint }, marker: { ...entry.marker, paint: paint.glyph } };
+          seen.set(entry, next);
+        }
+        return next;
+      };
+      item.text = { ...item.text, listEntries: item.text.listEntries.map(recolor) };
+      if (item.listColumns) item.listColumns = item.listColumns.map(column => ({ ...column, text: { ...column.text, listEntries: column.text.listEntries.map(recolor) } }));
+    }
+  }
   // FR-18: the slide's own title rule (design.title.rule, or design.titleSlide.title.rule on a title slide) that draws nothing is reported with its
   // reason (opf/rule-not-drawn); a layout record's, the deck's or the theme's rule is a default that a slide without a title, or with a tag
   // where a rule above would stand, simply does not take.
