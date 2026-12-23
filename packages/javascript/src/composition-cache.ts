@@ -1,3 +1,4 @@
+import { iconReads, iconRegistryState } from './icons.js';
 import { stillLoadingAnswers } from './still-loading.js';
 import type { ComposeSlideOptions, SlideComposition, TextMeasurement, TextStyle } from './composition.js';
 
@@ -171,6 +172,8 @@ class Recorder {
 }
 const styleKey = (style: TextStyle): string => !style || typeof style !== 'object' ? String(style) : JSON.stringify(style);
 
+const sameList = (a: unknown[], b: unknown[]): boolean => a.length === b.length && a.every((value, index) => value === b[index]);
+
 /** Which of the deck's slides a composition read (its language, citations of slides before it), so an entry compares only those. */
 function watchedSlides(slides: unknown[]): { slides: unknown[]; read: Set<number>; counted: () => boolean } {
 	const read = new Set<number>();
@@ -198,6 +201,8 @@ interface Entry {
 	slides: Map<number, unknown>;
 	count: number | undefined;
 	log: Question[];
+	/** The icon registry's state when the composition drew an icon: the same icons draw, or fail, only while it is unchanged. */
+	icons: unknown[] | undefined;
 	result: SlideComposition;
 	weight: number;
 }
@@ -229,6 +234,7 @@ export function cachedComposition(input: unknown, options: ComposeSlideOptions, 
 		const entry = entries[index]!;
 		if (entry.context !== context || entry.calls !== calls || entry.options.slideIndex !== rest.slideIndex || !same(entry.options, rest) || !same(entry.input, input)) continue;
 		if (entry.count !== undefined && entry.count !== slides?.length || ![...entry.slides].every(([at, slide]) => same(slide, slides?.[at]))) continue;
+		if (entry.icons && !sameList(entry.icons, iconRegistryState())) continue;
 		if (!replays(entry.log, options)) continue;
 		entries.splice(index, 1);
 		entries.push(entry);
@@ -240,7 +246,7 @@ export function cachedComposition(input: unknown, options: ComposeSlideOptions, 
 		return new Copier(graph).copy(entry.result);
 	}
 
-	const recorder = new Recorder(), watched = slides && watchedSlides(slides), loading = stillLoadingAnswers();
+	const recorder = new Recorder(), watched = slides && watchedSlides(slides), loading = stillLoadingAnswers(), icons = iconReads();
 	const result = compose(input, {
 		...options,
 		...(textMeasurement ? { textMeasurement: recorder.measurement(textMeasurement) } : {}),
@@ -268,7 +274,7 @@ export function cachedComposition(input: unknown, options: ComposeSlideOptions, 
 			context: kept, calls, input: copier.copy(input), options: copier.copy(rest) as Record<string, unknown>,
 			slides: new Map([...watched?.read ?? []].map(at => [at, copier.copy(slides![at])])),
 			count: watched?.counted() ? slides!.length : undefined,
-			log: recorder.log, result: copier.copy(result), weight: 0,
+			log: recorder.log, icons: icons === iconReads() ? undefined : iconRegistryState(), result: copier.copy(result), weight: 0,
 		};
 		entry.weight = copier.nodes + entry.log.length;
 		if (entry.weight <= MAX_WEIGHT / 4) {
