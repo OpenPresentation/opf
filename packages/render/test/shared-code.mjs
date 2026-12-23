@@ -17,10 +17,12 @@ for (const dimensions of [{width:1280,height:720},{width:540,height:960}]) {
     const deck={design:{dimensions:{widthInches:dimensions.width/96,heightInches:dimensions.height/96},fontScheme:'roboto'},slides:[{composition:{mode:'column',minFontSizePx:24},blocks:[{blocks:[{code}]}]}]};
     const before=structuredClone(deck);let calls=0,styles=0;
     const textMeasurement={measure:(...args)=>{calls++;return fonts.textMeasurement.measure(...args);},resolveStyle:style=>{styles++;return fonts.textMeasurement.resolveStyle(style);}};
+    // The composition is kept after the first call: the second asks the host only what a kept composition asks, and painting adds nothing.
+    resolvePresentation(deck,{ fonts: {textMeasurement}});calls=0;styles=0;
     const bound=resolvePresentation(deck,{ fonts: {textMeasurement}}).slides[0],expectedCalls=calls,expectedStyles=styles;
     calls=0;styles=0;
     const diagnostics=[],svg=toSvg(deck, 1,{ fonts: {textMeasurement},trace:true,onDiagnostic:item=>diagnostics.push(item)});
-    assert.equal(calls,expectedCalls,'No code measurement after acceptance');assert.ok(styles<=expectedStyles,'No repeated style resolution');
+    assert.equal(calls,expectedCalls,'No code measurement after acceptance');assert.equal(styles,expectedStyles,'No repeated style resolution');
     assert.deepEqual(diagnostics,[]);assert.deepEqual(deck,before);
     const parts=bound.geometry.items[0].codeLayout.parts,groups=[...svg.matchAll(/<g\b([^>]*data-opf-code-role[^>]*)>/g)];
     assert.equal(groups.length,parts.length);
