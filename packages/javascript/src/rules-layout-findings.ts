@@ -12,6 +12,7 @@ import {
 import type { RuleSlide, ValidationRule } from './rule-context.js';
 import { plainText, pointerOfDotted } from './rule-content.js';
 import { type Rec, rec } from './rule-design.js';
+import { slideAdvance, slideClips } from './playback.js';
 import { type DesignOverride, designPrecedence as precedence, keepOperations, LEGACY_PRECEDENCE_KEYS } from './design-precedence.js';
 import {
 	CENTERED_BODY_CHARACTERS,
@@ -27,6 +28,7 @@ import {
 	titleSlideStyleIgnoredRule,
 	tightSpacingRule,
 	designPrecedenceRule,
+	slideTimingRule,
 } from './validation-rule-info.js';
 
 /**
@@ -291,7 +293,7 @@ const tightSpacing: ValidationRule = {
 // ------------------------------------------------------------------ layout-monotony
 
 /** A slide with body content: anything besides the title, subtitle and tag. */
-const hasBody = (slide: RuleSlide): boolean => slide.payloads.some((payload) => ['text', 'items', 'bullets', 'image', 'video', 'embed', 'chart', 'table', 'code', 'metric', 'quote', 'timeline', 'diagram', 'blocks'].some((field) => {
+const hasBody = (slide: RuleSlide): boolean => slide.payloads.some((payload) => ['text', 'items', 'bullets', 'image', 'video', 'views', 'embed', 'chart', 'table', 'code', 'metric', 'quote', 'timeline', 'diagram', 'blocks'].some((field) => {
 	const value = payload.node[field];
 	return value !== undefined && value !== null && !(Array.isArray(value) && value.length === 0) && !(typeof value === 'string' && value.trim() === '');
 }));
@@ -371,4 +373,28 @@ const designPrecedence: ValidationRule = {
 	},
 };
 
-export const layoutFindingRules: ValidationRule[] = [textShrunk, titleSlideStyleIgnored, designPrecedence, centeredBody, tightSpacing, layoutMonotony];
+/** opf#1865: a slide that moves on by time needs a length. Hidden slides are not played. */
+const slideTiming: ValidationRule = {
+	info: slideTimingRule,
+	run(context) {
+		const options = context.options.catalogs ? { catalogs: context.options.catalogs } : {};
+		for (const slide of context.slides) {
+			if (slide.slide.hidden === true) continue;
+			const { on, after } = slideAdvance(context.document, slide.index, options), name = `Slide ${slide.index + 1}`;
+			const clip = after === 'video' ? slideClips(slide.slide)[0] : undefined;
+			const problem = after === undefined ? (on === 'click' ? undefined : `${name} moves on by time, but nothing says after how long.`)
+				: after !== 'video' ? undefined
+				: !clip ? `${name} waits for its video, but it has none.`
+				: clip.loop ? `${name} waits for a video that loops, so it never ends.` : undefined;
+			if (!problem) continue;
+			const own = rec(slide.slide.design).advance !== undefined;
+			context.report(slideTimingRule, {
+				path: own ? `${slide.path}/design/advance` : slide.path,
+				slide,
+				message: problem,
+				help: after === undefined ? 'Set design.advance.after to a number of seconds, or to "video" on a slide with a clip.' : !clip ? 'Set design.advance.after to a number of seconds, or add the clip.' : 'Remove loop from the clip, or set design.advance.after to a number of seconds.',
+			});
+		}
+	},
+};
+export const layoutFindingRules: ValidationRule[] = [slideTiming, textShrunk, titleSlideStyleIgnored, designPrecedence, centeredBody, tightSpacing, layoutMonotony];

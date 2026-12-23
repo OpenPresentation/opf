@@ -897,6 +897,8 @@
           "description": "How the pictures of image blocks are drawn (OPF 0.38; 0.37 wrote design.imageFit): fit, the default fit of a picture that sets none. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's.",
           "examples": [{ "fit": "contain" }]
         },
+        "advance": { "$ref": "#/$defs/Advance" },
+        "transition": { "$ref": "#/$defs/Transition" },
         "list": {
           "$ref": "#/$defs/DesignList",
           "description": "How the lists are drawn (OPF 0.38; 0.37 wrote design.listBullet and design.listStyle): bullet, the marker of items and bullets lists, and style, how the entries are arranged. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's.",
@@ -1873,6 +1875,136 @@
         "https://app.example.com/dashboards/revenue",
         { "src": "https://app.example.com/dashboards/revenue", "title": "Revenue dashboard", "aspectRatio": 1.6, "preview": "asset:revenue-dashboard" }
       ]
+    },
+    "VideoPayload": {
+      "description": "A recorded clip. A string is shorthand for { \"src\": value }. A web presenter plays it; PDF, PNG and thumbnails draw 'preview', or the media placeholder without one. 'src' is a file: a path relative to the OPF file, an https address or an 'asset:<id>' reference. The address of a video page (YouTube, Vimeo) is not a file and stays a linked picture. Times are in seconds.",
+      "oneOf": [
+        { "type": "string", "examples": ["asset:demo-video", "./media/demo.mp4"] },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["src"],
+          "properties": {
+            "src": {
+              "type": "string",
+              "description": "The clip's file: an 'asset:<id>' reference, a relative path resolved against the OPF file location, or an https address. A data URI is valid but is not played (opf/video-data-uri)."
+            },
+            "alt": {
+              "type": "string",
+              "description": "Text alternative: what the clip shows."
+            },
+            "title": {
+              "type": "string",
+              "description": "Human-readable title: the caption of the placeholder, and the accessible name of the player."
+            },
+            "description": {
+              "type": "string",
+              "description": "Optional notes about the clip's contents, provenance or intended use."
+            },
+            "mediaType": {
+              "type": "string",
+              "description": "Optional MIME media type when it cannot be inferred from src.",
+              "examples": ["video/mp4", "video/webm"]
+            },
+            "preview": {
+              "$ref": "#/$defs/ImageSource",
+              "description": "A picture shown before playback, for reduced motion, and wherever the clip is not played: PDF, PNG and thumbnails. Absent: the media placeholder."
+            },
+            "captions": {
+              "$ref": "#/$defs/Asset",
+              "description": "A WebVTT caption file for the clip.",
+              "examples": ["./media/demo.vtt"]
+            },
+            "play": {
+              "type": "string",
+              "enum": ["auto", "click"],
+              "description": "When playback starts: 'auto' with the slide, 'click' when the viewer starts it. Absent: 'auto'."
+            },
+            "trim": { "$ref": "#/$defs/VideoTrim" },
+            "speed": {
+              "type": "number",
+              "minimum": 0.25,
+              "maximum": 4,
+              "description": "Playback rate: 2 plays twice as fast. Absent: 1."
+            },
+            "loop": {
+              "type": "boolean",
+              "description": "Whether the clip starts again at its end. A slide whose design.advance waits for this clip ('after': 'video') cannot loop it. Absent: false."
+            },
+            "muted": {
+              "type": "boolean",
+              "description": "Whether the clip plays without sound. Absent: false."
+            }
+          }
+        }
+      ],
+      "examples": [
+        "./media/demo.mp4",
+        {
+          "src": "asset:orbit",
+          "preview": "asset:orbit-still",
+          "trim": { "from": 1, "to": 8.5 },
+          "muted": true
+        }
+      ]
+    },
+    "VideoTrim": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "description": "The part of the clip that plays, in seconds of the original clip, before 'speed' applies. 'to' is after 'from'.",
+      "properties": {
+        "from": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Where playback starts. Absent: the start of the clip."
+        },
+        "to": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Where playback stops. Absent: the end of the clip."
+        }
+      },
+      "examples": [{ "from": 1, "to": 8.5 }]
+    },
+    "Views": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/View" },
+      "description": "Two or more views that share one frame: a viewer switches between them while the slide's title and text stay where they are. The first view is the default: it opens first and is the one PDF, PNG and PowerPoint show. Labels are unique within the list.",
+      "examples": [
+        [
+          { "label": "3D", "video": { "src": "asset:orbit", "preview": "asset:orbit-still" } },
+          { "label": "Diagram", "image": "asset:orbit-diagram" }
+        ]
+      ]
+    },
+    "View": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label"],
+      "oneOf": [{ "required": ["image"] }, { "required": ["video"] }, { "required": ["diagram"] }],
+      "description": "One view of 'views': a label and one image, video or diagram.",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The name on the view switch, and how an export selects this view.",
+          "examples": ["3D", "Diagram", "Before"]
+        },
+        "image": {
+          "$ref": "#/$defs/ImagePayload",
+          "description": "A still picture."
+        },
+        "video": {
+          "$ref": "#/$defs/VideoPayload",
+          "description": "A recorded clip: a moving 3D or 2D view."
+        },
+        "diagram": {
+          "oneOf": [{ "type": "string" }, { "$ref": "#/$defs/Diagram" }],
+          "description": "A diagram, as a block's 'diagram'."
+        }
+      }
     },
     "ColorVariant": {
       "type": "object",
@@ -3410,8 +3542,8 @@
       "additionalProperties": false,
       "dependentSchemas": {
         "caption": {
-          "anyOf": [{ "required": ["image"] }, { "required": ["chart"] }, { "required": ["table"] }, { "required": ["video"] }, { "required": ["embed"] }, { "required": ["diagram"] }],
-          "description": "A slide's caption belongs to its root image, chart, table, video, embed or diagram."
+          "anyOf": [{ "required": ["image"] }, { "required": ["chart"] }, { "required": ["table"] }, { "required": ["video"] }, { "required": ["views"] }, { "required": ["embed"] }, { "required": ["diagram"] }],
+          "description": "A slide's caption belongs to its root image, chart, table, video, views, embed or diagram."
         }
       },
       "properties": {
@@ -3427,7 +3559,7 @@
         },
         "type": {
           "type": "string",
-          "enum": ["text", "list", "image", "chart", "table", "video", "embed", "code", "metric", "quote", "timeline", "diagram"],
+          "enum": ["text", "list", "image", "chart", "table", "video", "views", "embed", "code", "metric", "quote", "timeline", "diagram"],
           "description": "Optional full-slide content kind. When omitted, engines infer the kind from root payload fields."
         },
         "beat": {
@@ -3513,8 +3645,12 @@
           "description": "Shorthand for one image block: the picture composes as body content, like { type: 'image', image: value }, with the effective design.image.fit. A v2 layout binds it to a compatible body region; a region's bleed setting may extend its outer edges to the slide edge. For fit, focus, treatments or an explicit placement use an image block in blocks; for a full-slide picture behind the content use design.background. Presence of this field infers type 'image'."
         },
         "video": {
-          "$ref": "#/$defs/Asset",
-          "description": "Full-slide video source. Presence of this field infers type 'video'. Engines do not play video: the preview draws a placeholder (a play badge with the asset's title or source as its caption), and PPTX export draws the same placeholder as native shapes linked to an http(s) source, with no embedded media. Native playback is out of scope (docs/programs/release-readiness)."
+          "$ref": "#/$defs/VideoPayload",
+          "description": "Full-slide clip. Presence of this field infers type 'video'. Where it is not played, engines draw its 'preview', or a placeholder (a play badge with the clip's title or source as its caption) without one. See VideoPayload."
+        },
+        "views": {
+          "$ref": "#/$defs/Views",
+          "description": "Views that share this frame, such as a moving 3D view and a diagram; the viewer switches between them. Presence of this field infers type 'views'. See Views."
         },
         "embed": {
           "$ref": "#/$defs/EmbedPayload",
@@ -3563,7 +3699,7 @@
         },
         "caption": {
           "$ref": "#/$defs/Caption",
-          "description": "Caption for the slide's root image, chart, table, video, embed or diagram payload. Valid only when the slide root holds exactly one of those payloads."
+          "description": "Caption for the slide's root image, chart, table, video, views, embed or diagram payload. Valid only when the slide root holds exactly one of those payloads."
         },
         "blocks": {
           "type": "array",
@@ -3819,6 +3955,11 @@
             },
             {
               "required": [
+                "views"
+              ]
+            },
+            {
+              "required": [
                 "embed"
               ]
             },
@@ -3828,7 +3969,7 @@
               ]
             }
           ],
-          "description": "A caption belongs to an image, chart, table, video, embed or diagram."
+          "description": "A caption belongs to an image, chart, table, video, views, embed or diagram."
         }
       },
       "properties": {
@@ -3849,7 +3990,7 @@
         },
         "type": {
           "type": "string",
-          "enum": ["text", "list", "image", "chart", "table", "video", "embed", "code", "metric", "quote", "timeline", "diagram", "shape", "group"],
+          "enum": ["text", "list", "image", "chart", "table", "video", "views", "embed", "code", "metric", "quote", "timeline", "diagram", "shape", "group"],
           "description": "Optional content kind. When omitted, engines infer the kind from the fields present: a block with 'shape' and no 'image', or with 'path', is a shape block."
         },
         "text": {
@@ -4079,12 +4220,13 @@
           "examples": ["top", "side", "avatar"]
         },
         "video": {
-          "$ref": "#/$defs/Asset",
-          "description": "Source for a video item. Engines do not play video: the preview draws a placeholder (a play badge with the asset's title or source as its caption), and PPTX export draws the same placeholder as native shapes linked to an http(s) source, with no embedded media. Native playback is out of scope (docs/programs/release-readiness).",
-          "examples": [
-            "asset:demo-video",
-            "./media/demo.mp4"
-          ]
+          "$ref": "#/$defs/VideoPayload",
+          "description": "Clip of a video item. Presence of this field infers type 'video'. Where it is not played, engines draw its 'preview', or a placeholder (a play badge with the clip's title or source as its caption) without one. See VideoPayload.",
+          "examples": ["asset:demo-video", "./media/demo.mp4"]
+        },
+        "views": {
+          "$ref": "#/$defs/Views",
+          "description": "Views that share this frame, such as a moving 3D view and a diagram; the viewer switches between them. Presence of this field infers type 'views'. See Views."
         },
         "embed": {
           "$ref": "#/$defs/EmbedPayload",
@@ -4181,7 +4323,7 @@
         },
         "caption": {
           "$ref": "#/$defs/Caption",
-          "description": "Caption for an image, chart, table, video, embed or diagram payload, composed inside the block's region (below the media by default). Invalid on other payload kinds and on groups."
+          "description": "Caption for an image, chart, table, video, views, embed or diagram payload, composed inside the block's region (below the media by default). Invalid on other payload kinds and on groups."
         },
         "blocks": {
           "type": "array",
@@ -4301,6 +4443,19 @@
           },
           "then": {
             "required": ["video"]
+          }
+        },
+        {
+          "if": {
+            "required": ["type"],
+            "properties": {
+              "type": {
+                "const": "views"
+              }
+            }
+          },
+          "then": {
+            "required": ["views"]
           }
         },
         {
@@ -4448,6 +4603,9 @@
                 },
                 {
                   "required": ["video"]
+                },
+                {
+                  "required": ["views"]
                 },
                 {
                   "required": ["embed"]
@@ -5430,7 +5588,7 @@
       ]
     },
     "Caption": {
-      "description": "A caption for an image, chart, table, video, embed or diagram payload. A string or TextRun[] is the caption text placed below the media; object form adds the position and alignment.",
+      "description": "A caption for an image, chart, table, video, views, embed or diagram payload. A string or TextRun[] is the caption text placed below the media; object form adds the position and alignment.",
       "oneOf": [
         { "type": "string" },
         { "type": "array", "items": { "$ref": "#/$defs/TextRun" } },
@@ -6931,6 +7089,57 @@
         }
       },
       "examples": [{ "fit": "contain" }, { "fit": "auto" }]
+    },
+    "Advance": {
+      "description": "When a slide moves on. A string is shorthand for { \"on\": value }. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's.",
+      "oneOf": [
+        { "type": "string", "enum": ["click", "time", "click-or-time"] },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "on": {
+              "type": "string",
+              "enum": ["click", "time", "click-or-time"],
+              "description": "'click' waits for the presenter, 'time' moves on by itself, 'click-or-time' does whichever comes first. Absent: 'click'."
+            },
+            "after": {
+              "oneOf": [{ "type": "number", "exclusiveMinimum": 0 }, { "type": "string", "const": "video" }],
+              "description": "How long the slide lasts, in seconds, or 'video' for the length of the first clip on the slide after its trim and speed. Required for a slide that moves on by time."
+            },
+            "hold": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Extra seconds after 'after'. Absent: 0."
+            }
+          }
+        }
+      ],
+      "examples": ["click", { "on": "click-or-time", "after": "video", "hold": 0.5 }]
+    },
+    "Transition": {
+      "description": "How a slide arrives. A string is shorthand for { \"type\": value }. Each field resolves on its own: the slide's design, then the slide's layout record's design, then the deck's design, then the theme's. The first slide has none. A viewer who asks for reduced motion sees a cut on the same schedule.",
+      "oneOf": [
+        { "type": "string", "enum": ["none", "fade", "push", "wipe", "cover"] },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["none", "fade", "push", "wipe", "cover"],
+              "description": "Absent: 'none'."
+            },
+            "duration": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 10,
+              "description": "Seconds. Absent: 0.5."
+            }
+          }
+        }
+      ],
+      "examples": ["fade", { "type": "push", "duration": 0.8 }]
     },
     "ListBulletStyle": {
       "description": "The character bullet of every level: its character, color and size.",

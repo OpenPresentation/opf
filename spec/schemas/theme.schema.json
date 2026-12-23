@@ -138,6 +138,14 @@
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/DesignImage",
           "description": "As design.image of a deck."
         },
+        "advance": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/Advance",
+          "description": "As design.advance of a deck."
+        },
+        "transition": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/Transition",
+          "description": "As design.transition of a deck."
+        },
         "list": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/DesignList",
           "description": "As design.list of a deck."

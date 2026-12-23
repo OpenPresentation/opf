@@ -21,6 +21,8 @@ import { layoutDefault, slideTheme } from "./title-keys.js";
 /** The fields of design.tag.chip (a Chip, "none" or an object), compared field by field on a slide. */
 const CHIP_FIELDS = ["shape", "fill", "color"] as const;
 const styleKeys = (owner: string, keys: readonly string[], chipFields = false) => keys.flatMap((key) => (key === "chip" && chipFields ? CHIP_FIELDS.map((field) => `${owner}.chip.${field}`) : [`${owner}.${key}`]));
+/** design.advance and design.transition (opf#1865), each with the field its string form sets; their fields resolve each on its own. */
+const PLAYBACK_KEYS = { advance: "on", transition: "type" } as const;
 /** Whether a dotted key is one of PRECEDENCE_KEYS or a field of one (a chip's `tag.chip.fill`). */
 const precedenceKey = (key: string) => PRECEDENCE_KEYS.some((known) => key === known || key.startsWith(`${known}.`));
 /**
@@ -32,7 +34,7 @@ const precedenceKey = (key: string) => PRECEDENCE_KEYS.some((known) => key === k
 export const PRECEDENCE_KEYS: readonly string[] = Object.freeze([
   ...DESIGN_HINT_KEYS.map(designHintPath), "variant", "icon.color", "icon.size", "icon.chip", ...styleKeys("title", TITLE_STYLE_KEYS), ...styleKeys("subtitle", SUBTITLE_STYLE_KEYS),
   ...styleKeys("titleSlide.title", TITLE_STYLE_KEYS.filter((key) => key !== "position")), ...styleKeys("titleSlide.subtitle", SUBTITLE_STYLE_KEYS), ...styleKeys("tag", TAG_STYLE_KEYS),
-  ...styleKeys("card", CARD_STYLE_KEYS),
+  ...styleKeys("card", CARD_STYLE_KEYS), "advance", "transition",
 ]);
 /**
  * The keys whose winner the 0.38 order changed against 0.37 (slide > deck > theme > record then): the shared keys and the title's align and
@@ -181,6 +183,13 @@ export function slidePrecedence(document: unknown, index: number, options: Catal
   // slide does not, and loses its chip whole where the record writes "none" or the deck "none" under a record's chip.
   const outerIcon = deckDesign.icon !== undefined ? { value: deckDesign.icon, from: "deck" as const } : themeDesign.icon !== undefined ? { value: themeDesign.icon, from: "theme" as const } : undefined;
   if (outerIcon && record.icon !== undefined && own.icon === undefined && iconLoses(outerIcon.value, record.icon)) push("icon", outerIcon.value, outerIcon.from, record.icon);
+  // opf#1865: design.advance and design.transition are new in 0.38.2, so only validation tells of one that loses a field to the record's.
+  for (const [key, short] of Object.entries(PLAYBACK_KEYS)) {
+    const fields = (value: unknown): Record<string, unknown> => (typeof value === "string" ? { [short]: value } : isRecord(value) ? value : {});
+    const outer = deckDesign[key] ?? themeDesign[key], mine = fields(own[key]), records = fields(record[key]);
+    const lost = Object.entries(fields(outer)).some(([field, value]) => mine[field] === undefined && records[field] !== undefined && !same(records[field], value));
+    if (lost && own[key] === undefined) push(key, outer, deckDesign[key] !== undefined ? "deck" : "theme", record[key]);
+  }
   return overrides.length ? { overrides } : undefined;
 }
 

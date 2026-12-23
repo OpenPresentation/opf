@@ -1,4 +1,5 @@
 import {nativeTreeGeometry,opfTreeGeometry,type NativeTreeConnector,type NativeTreeGeometry} from './native-tree-arrangement.js';
+import { slideWithViews } from './playback.js';
 import {HALF_STEPPED} from './composition-metadata.js';
 import { cachedComposition } from './composition-cache.js';
 import {arrangementTree} from './tree-arrangement.js';
@@ -6619,9 +6620,13 @@ function composeSlideAfresh(input: unknown, options: ComposeSlideOptions): Slide
   // block): a slide that still has one draws without it.
   const own = record(input);
   if (Object.keys(own).some(isGridCell)) input = Object.fromEntries(Object.entries(own).filter(([key]) => !isGridCell(key)));
+  // opf#1865: a slide's `views` compose as the view shown, the first unless the host lowered another (selectViews); the paths stay the author's.
+  const views = slideWithViews(input, `slides.${options.slideIndex ?? 0}`);
+  if (views) input = views.slide;
   const cells = cellComposition(input, options);
   const result = cells ? composeGrid(cells.slide, options) : composeGrid(input, options);
   if (cells) rewritePaths(result, cells.path, authoredObjects(input));
+  if (views) rewritePaths(result, views.path, authoredObjects(input));
   addBlockRules(input, result, options);
   return result;
 }

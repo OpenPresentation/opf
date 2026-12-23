@@ -413,6 +413,8 @@ _No named properties._
 | `surface` | no | `enum:card \| none` | The surface of the body blocks, as design.surface of a deck: 'card' draws each body block on a card, 'none' on the slide. A region's own surface replaces it in that region. |
 | `card` | no | `ref:CardStyle` | As design.card of a deck: what a card looks like on the slides using this layout, each field on its own, below the slide's design.card and above the deck's and the theme's. |
 | `image` | no | `ref:DesignImage` | As design.image of a deck: fit is the default fit of the slide's image blocks: 'cover' fills the frame and crops around focus, 'contain' shows the whole picture, 'stretch' scales it to the frame, 'auto' covers when th... |
+| `advance` | no | `ref:Advance` | As design.advance of a deck. |
+| `transition` | no | `ref:Transition` | As design.transition of a deck. |
 | `list` | no | `ref:DesignList` | As design.list of a deck: the lists of the slides using this layout. style is 'stack' or 'rows' (ruled rows); bullet is the marker, a type or the object form of opf.schema.json's ListBullet (character, color, size): '... |
 | `icon` | no | `ref:DesignIcon` | As design.icon of a deck: the default color, size and chip of the icons of the slides using this layout, field by field below the slide's design.icon and above the deck's and the theme's. |
 | `mirror` | no | `boolean` | Draw the layout mirrored: each row's cells and the column sizes reversed, so a 'beside' layout puts its picture, chart or table at the end. Logical: a right-to-left deck mirrors on top. Binding and reading order do no... |

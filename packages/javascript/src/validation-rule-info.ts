@@ -51,6 +51,9 @@ const formatRules: ValidationRuleInfo[] = [
 	rule('cite-unknown-reference', 'format', 'error', 'A citation names a reference that does not exist.', 'A cited id with no entry in `references` has nothing to show in the footnote area.', { standard: SCHEMA }),
 	rule('cite-unsupported-location', 'format', 'error', 'A citation or footnote sits where no engine draws it.', '`cite` and `footnote` apply to runs in text, bullets and list items; table cells, captions, and reference and footnote texts have no marker.', { standard: SCHEMA }),
 	rule('embed-credentials', 'content', 'warning', 'An embed address carries what looks like a credential.', 'An embed `src` is stored in the deck and linked from every export, so anyone who has the deck can read a user name and password in it, or a query parameter named like a secret (`key`, `token`, `secret`, `password`, `sig`, `signature`, `auth`, alone or in a longer name such as `api_key`). Put the secret where the host that shows the page holds it.', { standard: SCHEMA, approximations: 'Matches the parameter names by word, not by letters: `api_key` and `accessToken` match, `monkey` does not. The value is never read, and nothing is fetched.' }),
+	rule('view-label-duplicate', 'format', 'error', 'Two views of one frame share a label.', 'The label is the name on the view switch and how an export selects a view, so two views with one label cannot be told apart.', { standard: SCHEMA }),
+	rule('video-trim-order', 'format', 'error', "A clip's trim stops before it starts.", 'A trim plays the clip from `from` to `to`; when `to` is not after `from`, nothing is left to play.', { standard: SCHEMA }),
+	rule('video-data-uri', 'content', 'warning', 'A clip is written into the document as a data URI.', 'A clip in the document makes it large and slow to open, compare and send, so no engine plays it: the slide shows its `preview`. Keep the clip as a file beside the document or at an https address.', { standard: SCHEMA }),
 	rule('slide-link-unknown', 'format', 'error', 'A link names a slide the document does not have.', 'A `slide:<id>` link jumps to the slide with that `id`; an id no slide has leaves the link with nowhere to go in the preview, in PDF and in PowerPoint. A slide with no `id` cannot be linked to; `assignIds` gives every slide one.', { standard: SCHEMA }),
 	rule('caption-unsupported-payload', 'format', 'error', 'A caption is on a payload that cannot carry one.', 'A caption belongs to exactly one image, chart, table, video or diagram; a group, text or code block has no place to draw it.', { standard: SCHEMA }),
 	rule('image-option-unsupported-payload', 'format', 'error', 'An image option is on a payload that is not an image.', '`fit`, `focus`, the image treatments (`shape`, `adjust`, `stroke`, `opacity`, `recolor`, `overlay`, `aspectRatio`), `size`, `placement` and `portrait` describe how a picture is drawn; a group, text or chart block has no picture for them to apply to. A shape block takes `shape`, `adjust`, `stroke`, `opacity`, `aspectRatio` and `size` too.', { standard: SCHEMA }),
@@ -649,6 +652,17 @@ export const titleSlideStyleIgnoredRule = rule(
 		approximations: 'Reported only for the key on the slide itself. Set on the deck, a theme or a layout record, `titleSlide` is meant to apply to only some slides, and it stays silent there.',
 	},
 );
+export const slideTimingRule = rule(
+	'slide-timing',
+	'content',
+	'error',
+	'A slide that moves on by time has no length.',
+	"`design.advance` with `on: \"time\"` or `\"click-or-time\"` moves on after `after`: a number of seconds, or `\"video\"` for the length of the slide's first clip. Without a length, or waiting for a clip the slide does not have or one that loops, no engine can say when the slide ends, and none makes a length up.",
+	{
+		standard: "opf#1865: the slide's effective design.advance (slide, layout record, deck, theme), its clips in source order.",
+		approximations: 'The length of the clip file itself is not read: a player or a recording reports a clip it cannot measure.',
+	},
+);
 export const designPrecedenceRule = rule(
 	'design-precedence',
 	'layout',
@@ -817,6 +831,7 @@ const implementedRules: ValidationRuleInfo[] = [
 	languageTagRule,
 	textShrunkRule,
 	titleSlideStyleIgnoredRule,
+	slideTimingRule,
 	designPrecedenceRule,
 	centeredBodyRule,
 	tightSpacingRule,

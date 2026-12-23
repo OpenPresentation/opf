@@ -23,7 +23,7 @@ const GOLDEN = {
   "reference-id-duplicate": ["Two references use the id `a` (references 1 and 2).", "give the later one another id (for example `a-2`); runs cite references by id."],
   "cite-unknown-reference": ["`cite: \"smth\"` names a reference that does not exist.", "did you mean `smith`? Or add a reference with the id `smth` under `references`."],
   "cite-unsupported-location": ["`cite` and `footnote` are drawn only in titles, text, bullets, list items and quotes, not in table cells.", "move the cited run into a text block, or remove the citation here."],
-  "caption-unsupported-payload": ["A `caption` belongs to one image, chart, table, video, embed or diagram; this block is text.", "put the `caption` on the image, chart, table, video, embed or diagram it describes, or remove it."],
+  "caption-unsupported-payload": ["A `caption` belongs to one image, chart, table, video, views, embed or diagram; this block is text.", "put the `caption` on the image, chart, table, video, views, embed or diagram it describes, or remove it."],
   "image-option-unsupported-payload": ["`fit` only applies to pictures; this block is a chart.", "remove `fit`, or move it onto an image."],
   "text-option-unsupported-payload": ["`lineHeight` only applies to text; this block is a list.", "remove `lineHeight`, or move it onto a block with `text`."],
   "align-unsupported-payload": ["`align` only applies to a text, quote, metric, shape or group block; this block is a list.", "remove `align`: a list keeps its bullets at the start edge. To center a few short lines, write them as one-line text blocks in a group with `align`."],
@@ -124,11 +124,11 @@ const firstOf = (name) => {
 	return { finding: hand.finding, document: hand.document };
 };
 
-test('every case of the corpus triggers its rule, and every one of the 151 rules has a case', () => {
+test('every case of the corpus triggers its rule, and every one of the 155 rules has a case', () => {
 	for (const testCase of CASES) assert.ok(casesFindings(testCase).length > 0, `${testCase.name} does not trigger ${testCase.rule}`);
 	const covered = new Set(describeAll().map((entry) => entry.rule));
 	assert.deepEqual(RULE_IDS.filter((id) => !covered.has(id)), []);
-	assert.equal(RULE_IDS.length, 151);
+	assert.equal(RULE_IDS.length, 155);
 });
 
 test('the text tables have an entry for every rule of the registry and none for a rule that does not exist', () => {

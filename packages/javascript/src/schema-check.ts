@@ -1,5 +1,6 @@
 import type { ErrorObject, ValidateFunction } from "ajv/dist/2020.js";
 
+import { playbackIssues } from "./playback.js";
 import type { Catalog } from "./catalog-refs.js";
 import { catalogSchemaNames, type CatalogRecordKind } from "./catalog-schemas.js";
 import { resolveDesignRecords } from "./design-records.js";
@@ -95,6 +96,7 @@ const rootPayloadFields = [
   "bullets",
   "image",
   "video",
+  "views",
   "embed",
   "chart",
   "table",
@@ -114,6 +116,7 @@ type ContentKind =
   | "chart"
   | "table"
   | "video"
+  | "views"
   | "embed"
   | "code"
   | "metric"
@@ -155,6 +158,10 @@ const contentKindSpecs: Record<ContentKind, ContentKindSpec> = {
     fields: ["video"],
     required: ["video"],
   },
+  views: {
+    fields: ["views"],
+    required: ["views"],
+  },
   embed: {
     fields: ["embed"],
     required: ["embed"],
@@ -188,7 +195,7 @@ const contentKindSpecs: Record<ContentKind, ContentKindSpec> = {
 };
 
 // RR-34: payload kinds whose blocks may carry a caption.
-const captionableKinds = new Set<ContentKind>(["image", "chart", "table", "video", "embed", "diagram"]);
+const captionableKinds = new Set<ContentKind>(["image", "chart", "table", "video", "views", "embed", "diagram"]);
 // FA-22: fit, focus, the image treatments and placement belong to image payloads only (LH-132: and a person's `portrait`).
 const imageOptionFields = ["fit", "focus", "aspectRatio", "shape", "adjust", "stroke", "opacity", "recolor", "overlay", "placement", "portrait", BLOCK_SIZE_KEY] as const;
 // SH-02: the image options a shape block also takes (FR-21: and its size), and the keys only a shape block takes.
@@ -301,6 +308,7 @@ function inferredKinds(value: Record<string, unknown>): ContentKind[] {
   if (hasOwn(value, "items")) kinds.push("list");
   if (hasOwn(value, "image")) kinds.push("image");
   if (hasOwn(value, "video")) kinds.push("video");
+  if (hasOwn(value, "views")) kinds.push("views");
   if (hasOwn(value, "embed")) kinds.push("embed");
   if (hasOwn(value, "chart")) kinds.push("chart");
   if (hasOwn(value, "table")) kinds.push("table");
@@ -336,8 +344,8 @@ function validateContentPayload(
   const explicitType = value.type;
   const payloadFields = presentFields(value, rootPayloadFields);
   const hasBlocks = hasOwn(value, "blocks");
-  // RR-34: a caption belongs to exactly one image, chart, table, video, embed or diagram payload of this host.
-  const captionIssue = (reason: string, params: Record<string, unknown> = {}) => semanticIssue(pathFor(path, "caption"), `caption is only valid on an image, chart, table, video, embed or diagram payload; ${reason}`, { code: "caption-unsupported-payload", ...params });
+  // RR-34: a caption belongs to exactly one image, chart, table, video, views, embed or diagram payload of this host.
+  const captionIssue = (reason: string, params: Record<string, unknown> = {}) => semanticIssue(pathFor(path, "caption"), `caption is only valid on an image, chart, table, video, views, embed or diagram payload; ${reason}`, { code: "caption-unsupported-payload", ...params });
   // FA-22: image options on anything but an image payload, and a placement anywhere but a top-level block.
   const imageOptionIssues = (reason: string, params: Record<string, unknown> = {}, except: ReadonlySet<string> = new Set()) => {
     for (const field of imageOptionFields) if (hasOwn(value, field) && !except.has(field)) issues.push(semanticIssue(pathFor(path, field), `${field} is only valid on ${shapeImageFields.has(field) ? "an image or shape block" : "an image payload"}; ${reason}`, { code: "image-option-unsupported-payload", field, ...params }));
@@ -690,6 +698,12 @@ function presentationSemanticIssues(value: unknown, catalogs?: readonly Catalog[
       };
       payloadEmbedIssues(slide, slidePath);
       visitContentPayloads(slide, slidePath, payloadEmbedIssues);
+      // opf#1865: view labels, a clip's trim, and a clip written into the document.
+      const payloadPlaybackIssues = (payload: Record<string, unknown>, path: string): void => {
+        for (const issue of playbackIssues(payload, value)) issues.push(semanticIssue(issue.keys.reduce(pathFor, path), issue.message, { code: issue.code }));
+      };
+      payloadPlaybackIssues(slide, slidePath);
+      visitContentPayloads(slide, slidePath, payloadPlaybackIssues);
     }
   });
   // RR-34: reference ids, cited ids and where cite/footnote may appear.
