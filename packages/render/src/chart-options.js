@@ -148,20 +148,52 @@ export function drawBarLabel(c, text, rect, direction, path, fill, weight = 400)
   drawLabel(c, text, { x, y, width, height }, path, labelFill(c, position, fill), weight);
 }
 
-/** A label beside a point mark (line and scatter): above, below, left, right or centered on it. `position` overrides the chart's (a combo chart's line series). */
-export function drawPointLabel(c, text, point, path, position = c.dataLabels.position ?? "above", markRadius = 3 * c.pt, color = c.labelColor) {
-  const { width, height } = labelSize(c, text);
-  // 0.38: a bubble's label stands off the bubble's edge (`markRadius` is the bubble's radius); every other point marker is 3 pt.
-  const gap = markRadius + c.fontPx * 0.25;
-  const [px, py] = point;
-  const at = {
+/** `text` broken at spaces into lines at most `limit` wide (a longer word keeps its own line). */
+function wrapLabel(c, text, limit) {
+  const lines = [];
+  for (const word of String(text).split(" ")) {
+    const joined = lines.length ? `${lines.at(-1)} ${word}` : word;
+    if (lines.length && c.width(joined) <= limit) lines[lines.length - 1] = joined;
+    else lines.push(word);
+  }
+  return lines;
+}
+
+/**
+ * Where a point's label is drawn (#1735): at its position beside the mark, moved inside the chart's own box (`c.frame`) where it would cross
+ * an edge, as PowerPoint moves it. A label that would cover its mark there takes the opposite side when that one stays clear of it.
+ */
+function pointLabelRect(c, { width, height }, [px, py], position, gap, markRadius) {
+  const frame = c.frame;
+  const beside = {
     above: [px - width / 2, py - gap - height],
     below: [px - width / 2, py + gap],
     left: [px - gap - width, py - height / 2],
     right: [px + gap, py - height / 2],
     center: [px - width / 2, py - height / 2],
-  }[position] ?? [px - width / 2, py - gap - height];
-  drawLabel(c, text, { x: at[0], y: at[1], width, height }, path, color);
+  };
+  const inside = ([x, y]) => [Math.max(frame.x, Math.min(x, frame.x + frame.width - width)), Math.max(frame.y, Math.min(y, frame.y + frame.height - height))];
+  const covers = ([x, y]) => x < px + markRadius && x + width > px - markRadius && y < py + markRadius && y + height > py - markRadius;
+  const wanted = beside[position] ?? beside.above, kept = inside(wanted);
+  if (position === "center" || !covers(kept) || covers(wanted)) return kept;
+  const other = inside(beside[{ below: "above", left: "right", right: "left" }[position] ?? "below"]);
+  return covers(other) ? kept : other;
+}
+
+/** A label beside a point mark (line and scatter): above, below, left, right or centered on it. `position` overrides the chart's (a combo chart's line series). */
+export function drawPointLabel(c, text, point, path, position = c.dataLabels.position ?? "above", markRadius = 3 * c.pt, color = c.labelColor) {
+  if (!text) return;
+  let { width, height } = labelSize(c, text);
+  // A label wider than the whole chart is set on as many lines as it needs.
+  if (width > c.frame.width) {
+    const lines = wrapLabel(c, text, c.frame.width - c.fontPx * 0.5);
+    text = lines.join("\n");
+    width = c.frame.width;
+    height = c.lineHeight * lines.length;
+  }
+  // 0.38: a bubble's label stands off the bubble's edge (`markRadius` is the bubble's radius); every other point marker is 3 pt.
+  const [x, y] = pointLabelRect(c, { width, height }, point, position, markRadius + c.fontPx * 0.25, markRadius);
+  drawLabel(c, text, { x, y, width, height }, path, color);
 }
 
 /** A label at the middle of an area (or any mark with no position choice), centered on (x, y). */
