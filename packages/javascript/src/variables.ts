@@ -520,17 +520,24 @@ export function numberFormatSectionFor(pattern: string, value: number): string {
   return sections[0] ?? pattern;
 }
 
+/** The inside of an Excel bracket code: a condition, one of the eight color names or ColorN, or a locale/currency tag. */
+const EXCEL_BRACKET_CODE = /^(?:[<>=]|\$|(?:black|blue|cyan|green|magenta|red|white|yellow|color\d+)$)/iu;
+
 /** One section of a pattern: the sign, literal prefix, numeric body (ASCII digits, `.` and `,`) and literal suffix a display pattern prints a number as. */
 function sectionNumberParts(value: number, pattern: string, whole: string): { negative: boolean; prefix: string; body: string; suffix: string } | { error: string } {
   const chars = numberPatternChars(pattern);
   if (!chars) return { error: numberPatternQuoteError(whole) };
-  // A bracketed code ([>=1000], [Red], [$-409]) is Excel's condition, color or locale; NumberFormat has none of them, and read as text it
-  // printed the brackets around the value ('[>=11200]$0.0'). Quoted or escaped, '[' is text like any other character.
-  const bracket = chars.findIndex((entry) => entry.char === "[" && !entry.quoted);
-  if (bracket >= 0) {
-    const close = chars.findIndex((entry, index) => index > bracket && entry.char === "]" && !entry.quoted);
-    const code = chars.slice(bracket, close < 0 ? undefined : close + 1).map((entry) => entry.char).join("");
-    return { error: `Number format '${whole}' has the bracketed code '${code}'; a number format has no condition, color or locale code. Scale the values and use one pattern, or quote the text ("[") to print a bracket.` };
+  // A bracketed Excel code (a condition [>=1000], a color [Red] or [Color12], a locale or currency [$-409]) has no meaning in NumberFormat, and read
+  // as text it printed the brackets around the value ('[>=11200]$0.0'). Any other closed bracket ('0 [kg]', '[0]') stays text, as before;
+  // quoted or escaped, '[' is text like any other character.
+  for (let index = 0; index < chars.length; index++) {
+    if (chars[index].char !== "[" || chars[index].quoted) continue;
+    const close = chars.findIndex((entry, at) => at > index && entry.char === "]" && !entry.quoted);
+    const code = chars.slice(index, close < 0 ? undefined : close + 1).map((entry) => entry.char).join("");
+    if (close < 0 || EXCEL_BRACKET_CODE.test(code.slice(1, -1))) {
+      return { error: `Number format '${whole}' has the bracketed code '${code}'; a number format has no condition, color or locale code. Scale the values and use one pattern, or quote the text ("[") to print a bracket.` };
+    }
+    index = close;
   }
   const section = numberPatternSection(pattern);
   if (!section) return { error: `Number format '${whole}' needs a numeric part of '#' and '0' characters.` };
