@@ -15,6 +15,8 @@
 
 ### 2026-12-22
 
+- **ST-06.** Added standalone and borrowed React components for all registered Studio kinds. Tested Chart Studio under React 18 and 19 Strict Mode. Switching a shared panel to Table and back kept the editor, and one undo reverted the chart edit after detaching the panel.
+
 - **ST-07.** All 47 panels kept their controls through a host redraw in Edge. Verified draft text, selection, one-step undo and rejection of stale form submissions in Deck Studio. At a simulated 320px phone width, the 47 offline Studios showed 605 toolbar controls with fields expanded. All met the 44px touch minimum and fields used at least 16px text. Real-device and hosted checks remain open.
 - **ST-06.** Mounted all 47 panel kinds in a host editor with the new PowerPoint writer. Verified selection, inspection and clean detachment. Deck Studio offers More controls for available objects. The tour can switch panels on one draft. All 137 paired browser cases passed, including a diagram edit, a slide edit, undo and transfer to Diagram Studio. Local package checks passed.
 - **ST-01, ST-06, ST-07.** Mapped 188 definitions, 142 major-object properties, 17 schemas and 12 catalog directories. All 147 starters passed draft import. All 47 local Studios rendered, downloaded and reopened their own files under a strict script policy.

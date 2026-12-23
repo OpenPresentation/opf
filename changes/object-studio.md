@@ -6,6 +6,8 @@ tour: [technical/relationship-charts#1, technical/diagram-families#1, technical/
 
 Search Studios by family, name or task. The shared browser finder uses the host's existing navigation links and supports keyboard navigation.
 
+React apps can embed any Studio with `OpfObjectStudio` or attach `OpfStudioPanel` to their own editor. The optional `@openpresentation/opf-editor/object-studio/react` entry loads the editor only on mount.
+
 Attach any Studio's controls to an existing editor with `mountStudioPanel`. Deck Studio offers Chart and Table shortcuts and lists other available panels under More controls. Closing a panel preserves the document, selection and undo history. Hosts can subscribe to the editor's `readOnly` event.
 
 Browse searchable slide previews inside each Studio. The gallery renders visible examples on demand and opens the featured slide as an editable copy.

@@ -4,6 +4,9 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
+import { createElement } from "react";
+import { renderToString } from "react-dom/server";
+import { OpfObjectStudio, OpfStudioPanel } from "@openpresentation/opf-editor/object-studio/react";
 import { gallery } from "@openpresentation/gallery";
 import { galleryIconSets } from "@openpresentation/gallery/icon-sets";
 import { ensureIcons, resolveVariables, validate } from "@openpresentation/opf";
@@ -12,7 +15,7 @@ import { exportPreferences, searchStudios, studioExamples, studioKinds } from "@
 
 // The canvas loads the renderer lazily. A Node import alone cannot detect
 // missing names in the browser entry, so link the complete browser graph.
-for (const entry of ["studio-catalog", "object-studio"]) {
+for (const entry of ["studio-catalog", "object-studio", "object-studio/react"]) {
   const specifier = "@openpresentation/opf-editor/" + entry;
   const result = await build({
     absWorkingDir: import.meta.dirname,
@@ -33,6 +36,9 @@ for (const entry of ["studio-catalog", "object-studio"]) {
   }
 }
 
+// Server rendering must not create an editor or require browser globals.
+assert.match(renderToString(createElement(OpfObjectStudio, { kind: "chart" })), /data-opf-object-studio="chart"/);
+assert.equal(renderToString(createElement(OpfStudioPanel, { kind: "chart", editor: null })), "<div></div>");
 const catalogs = [gallery, galleryIconSets()];
 assert.equal(typeof mountObjectStudio, "function");
 assert.equal(typeof mountStudioPanel, "function");

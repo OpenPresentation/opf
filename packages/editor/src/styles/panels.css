@@ -1771,6 +1771,15 @@
 
 /* ---------------------------------------------------------------- chart options (opf-chart-*, opf-co-*) */
 
+[data-opf-object-studio] > .opf-object-editor {
+  height: clamp(490px, 68vh, 940px);
+}
+
+[data-opf-object-studio] > .opf-object-inspector pre {
+  max-height: 40vh;
+  overflow: auto;
+}
+
 .opf-object-panel {
   padding: 12px;
   border: 1px solid var(--opf-ui-border);
@@ -1781,6 +1790,7 @@
   min-width: 0;
 }
 
+[data-opf-object-studio] > :is(.opf-object-bar, .opf-object-inspector) > :is(span, div),
 .opf-object-panel :is(.opf-object-bar > span, details > div) {
   display: flex;
   flex-wrap: wrap;

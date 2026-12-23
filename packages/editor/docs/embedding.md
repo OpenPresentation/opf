@@ -45,6 +45,38 @@ Stable slide and block IDs let a panel track objects through reordering. Without
 
 **Edit fields** holds a local draft until **Apply fields** commits it. Refreshing images or finishing a font load preserves that draft and the text selection. Apply changes before switching objects or replacing the document. A submit from an outdated form cannot overwrite newer source. With a coarse pointer the toolbar and inspector use 44px minimum touch targets, including when the panel is inside a host dialog.
 
+## Embed an object Studio with React
+
+Use React 18 or later. Import the stylesheet once. The components load their browser code on mount. Both accept a React ref to a `StudioHandle`. The ref is null until the component mounts. Await `handle.editor.ready` before inspecting the rendered slide.
+
+```jsx
+import "@openpresentation/opf/precompiled";
+import "@openpresentation/opf-editor/styles.css";
+import { useState } from "react";
+import { OpfEditor } from "@openpresentation/opf-editor/react";
+import { OpfStudioPanel, OpfObjectStudio } from "@openpresentation/opf-editor/object-studio/react";
+
+// Change kind to switch inspectors while keeping the same selection and undo stack.
+export function Report({ document, fonts, catalogs, kind = "chart" }) {
+  const [editor, setEditor] = useState(null);
+  return <>
+    <OpfEditor document={document} fonts={fonts} catalogs={catalogs}
+      style={{ height: 640 }} onEditor={setEditor} />
+    <OpfStudioPanel kind={kind} editor={editor} />
+  </>;
+}
+
+// Start a separate draft from the built-in examples.
+export function ChartLesson({ fonts, catalogs, onEdit }) {
+  return <OpfObjectStudio kind="chart" fonts={fonts} catalogs={catalogs}
+    onChange={({ document }) => onEdit(document)} />;
+}
+```
+
+The panel waits for its host and follows the selected object. Unmount the panel to hide it. Its host owns read-only access, exports and document lifetime.
+
+The standalone component owns its editor. Pass `examples={[{ label, document, slideIndex }]}` to open a complete OPF deck, with an optional zero-based slide index. Pass `initialObject` to select an adapter path. Read-only state and event callbacks follow React updates. Other options initialize the draft once. Changing `kind` or the React `key` discards that draft and starts another. Use the same host and panel for a draft that must survive switching tools.
+
 ## Layouts and parts
 
 `layout: "full"` (default) builds a toolbar (the deck title, Undo, Redo, Find, the view switch, autosave, Export, Present, expand and ⋯; see [Toolbar and presets](#toolbar-and-presets)), the source pane, the slide, the slide row (previous, counter, next and thumbnails), a status line and a side panel (Review, and Design when on). `"canvas"` builds the slide and its slide row. `"embed"` (CE-28) builds the slide alone under a compact toolbar, for a page that shows a deck (a homepage hero): no source, no slide row, no side panel. `"viewer"` is a deck to look at: read-only (unless you pass `readOnly: false`), the slide with its title, counter, Present and expand, no source, no strip and no Undo keys; Export when the `toolbar` lists it. `"source"` builds only the source pane (its own bar, problems and status; no slide stage, no status line, no slide chunk), which fills the element. `"studio"` is the Presentation and Slide Studio and `"playground"` its first-contact preset, which `editor.setLayout()` switches between in place ([studio.md](studio.md)). `panels` turns any part on or off:
