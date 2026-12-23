@@ -13548,6 +13548,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
             return {...box,y:box.y+(region.anchor==='middle'?spare/2:spare),height:cards?rowHeight:height};
           });
         }
+        const sharedHeight = middleHeights.get(region.name);
+        if (stacked && sharedHeight !== undefined && boxes.length) {
+          const top = cell.y + Math.max(0, cell.height - sharedHeight) / 2;
+          const shift = Math.min(0, top - boxes[0]!.y);
+          if (boxes.length === 1 && cards && !units[0]!.children) boxes = [{ ...cell, y: top, height: Math.min(cell.height, sharedHeight) }];
+          else if (shift) boxes = boxes.map(box => ({ ...box, y: box.y + shift }));
+        }
         // LH-64, LH-04: the rows of cards of a grid (a lone block's card was planned with its neighbors' regions, `lone`).
         const planned: (CardPlacement | undefined)[] = lone ? [lone] : [];
         if (!lone && cards && !bands && !lead && (arrangement === 'grid' || arrangement === 'row')) {
@@ -13587,7 +13594,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
           const drop = gap * CARD_FILL_SPACE;
           if (tile) { wordmarks.add(unit); placeNode(unit, tile, settings, true, undefined, undefined, 'middle', { ...tile, y: tile.y - drop, height: tile.height + drop }); }
           else placeNode(unit, boxes[index]!, settings, cards, listGrid ? 1 : listColumnsOf(region), region.anchor === 'top' || stacked || planned[index] ? undefined : referenceHeights[index], region.anchor, !cards || bands ? undefined : planned[index] ? frames[index] : !stacked ? cellBoxes[index] : units.length === 1 ? cell : undefined);
-          const shift = tile ? undefined : planned[index]?.shift;
+          const shift = tile || (lone && sharedHeight !== undefined) ? undefined : planned[index]?.shift;
           if (shift) for (const item of items.slice(first)) if (item.text && (item.field === 'text' || item.field === 'items' || item.field === 'bullets')) {
             item.box = { ...item.box, y: item.box.y + shift, height: Math.max(scale, item.box.height - shift) };
             item.text = 'listEntries' in item.text ? translateListFit(item.text as ListFit, shift) : translateTextFit(item.text, shift);
@@ -13622,6 +13629,23 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const headingBelow = (rect: CellRect): boolean => [...rects].some(([name, other]) => (name === 'title' || name === 'subtitle') && other.row >= rect.row + rect.rowSpan
       && other.column < rect.column + rect.columnSpan && other.column + other.columnSpan > rect.column);
     // FR-15 (lone): a region under a written anchor takes its need at that end of its cell (writtenPlace).
+    // #1769: middle-aligned siblings center as one row. Their stacks start at the top
+    // of the tallest stack, including when the anchor came from the split or layout.
+    // A block with its own vertical anchor still places itself independently.
+    const middleRows = new Map<string, LayoutRegion[]>();
+    const middleHeights = new Map<string, number>();
+    for (const region of plan.regions) {
+      const rect = rects.get(region.name), units = unitsOf(region.name);
+      if (!rect || region.bleed || writtenPlace(region) !== 'middle' || (units.length === 1 && units[0]!.anchor?.y !== undefined)) continue;
+      // Elastic media occupy the cell. Tier groups already align their frames and prices.
+      if (!units.every(measuredNode) || units.some(unit => tierGroups.has(unit.path))) continue;
+      const key = rect.row + ':' + rect.rowSpan;
+      middleRows.set(key, [...middleRows.get(key) ?? [], region]);
+    }
+    for (const row of middleRows.values()) if (row.length > 1) {
+      const tallest = Math.max(...row.map(region => regionNeed(region.name, spanWidth(rects.get(region.name)!))));
+      for (const region of row) middleHeights.set(region.name, tallest);
+    }
     const regionCell = (rect: CellRect, region: LayoutRegion): LayoutBox => {
       const cell = physical(logical(rect)), need = centerNeeds.get(`${rect.row}:${rect.rowSpan}`), place = writtenPlace(region);
       return need !== undefined && need < cell.height - 1e-6 ? { ...cell, y: cell.y + (cell.height - need) * (place === 'top' ? 0 : place === 'bottom' ? 1 : .5), height: need } : cell;
@@ -13668,11 +13692,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const firstItem = items.length;
       try { arrangement = units.length && rect ? placeRegion(whole ? { ...region, anchor: 'middle' } : region, units, cell, loneCards.get(region.name)) : undefined; }
       finally { currentSurface = outerSurface; insideBare = outerBare; insideEmphasisRegion = outerEmphasisRegion; }
-      // FR-15 (lone), review F1: the blocks a written top or bottom moved up or down are a block placed in its cell (PLACED_CELLS, as a
+      // FR-15 (lone), #1769: mark content placed by a written vertical anchor as placed in its cell (PLACED_CELLS, as a
       // block's own anchor places one): growBody counts them with their height, not their place, and their top is not a row of the body
       // (shapeOf). Without it a region written top beside one that writes nothing read as two rows, and the growth they share stopped.
       const writtenAt = rect && !region.bleed && !whole ? writtenPlace(region) : undefined;
-      if ((writtenAt === 'top' || writtenAt === 'bottom') && !(units.length === 1 && units[0]!.anchor?.y !== undefined)) {
+      if (writtenAt !== undefined && !(units.length === 1 && units[0]!.anchor?.y !== undefined)) {
         const block = items.slice(firstItem), regionBox = physical(logical(rect!));
         for (const item of block) if (!PLACED_CELLS.has(item)) PLACED_CELLS.set(item, { cell: regionBox, block });
       }
