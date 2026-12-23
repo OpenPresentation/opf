@@ -522,7 +522,11 @@ function overlayBox(host: Rec, context: { path: string; width: number; height: n
   const offset = (finite(at.offset, -720, 720) ?? 0) * scale;
   if (point) {
     const {ok: _ok, ...chartPoint} = point;
-    return {box: representablePositionBox({x: point.position.x + point.normal.x * offset - w! / 2, y: point.position.y + point.normal.y * offset - h! / 2, width: w!, height: h!}, context.path), attachedTo: {id: at.block, ref: block.chart!.path, edge: 'center', chartPoint}};
+    // A callout centered on a mark near the slide's edge (the last point of a line) would be cut off there: a frame that fits the slide is
+    // moved inside it along each axis, so its text stays readable; one larger than the slide keeps its centered place.
+    const inside = (start: number, size: number, room: number): number => size <= room ? Math.min(Math.max(start, 0), room - size) : start;
+    const x = inside(point.position.x + point.normal.x * offset - w! / 2, w!, width), y = inside(point.position.y + point.normal.y * offset - h! / 2, h!, height);
+    return {box: representablePositionBox({x, y, width: w!, height: h!}, context.path), attachedTo: {id: at.block, ref: block.chart!.path, edge: 'center', chartPoint}};
   }
   const edge = at.edge === 'start' ? (rtl ? 'right' : 'left') : at.edge === 'end' ? (rtl ? 'left' : 'right') : at.edge as 'top' | 'bottom' | 'center';
   const middleX = target.x + (target.width - w!) / 2, middleY = target.y + (target.height - h!) / 2;
