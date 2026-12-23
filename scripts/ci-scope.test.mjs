@@ -179,6 +179,7 @@ test('classifyPath: package directories, core inputs, documentation, tooling and
     ['CHANGELOG.md', { kind: 'docs' }],
     ['changes/mr-14-ci-scope.md', { kind: 'docs' }],
     ['.claude/settings.json', { kind: 'docs' }],
+    ['scripts/fetch-assets.mjs', { kind: 'all', reason: 'tooling' }],
     ['scripts/run-tests.mjs', { kind: 'all', reason: 'tooling' }],
     ['test/quarantine.json', { kind: 'all', reason: 'tooling' }],
     ['pnpm-lock.yaml', { kind: 'all', reason: 'tooling' }],
@@ -410,6 +411,10 @@ test('ROOT_ONLY and SUITE_RULES are true: no package code names a root-only path
   const scripts = tracked('scripts').filter((file) => /^scripts\/[^/]+$/.test(file));
   const texts = new Map([...packageFiles, '.github/actions/setup-workspace/action.yml'].map((file) => [file, source(file)]));
   texts.set('.github/workflows/ci.yml', `${ciSteps}\n${called}`);
+  // setup-workspace runs pnpm install. Its workspace lifecycle hooks run in every leg,
+  // even though their commands do not appear in the workflow YAML.
+  const lifecycle = ['pnpm:devPreinstall', 'preinstall', 'install', 'postinstall', 'prepare'];
+  texts.set('package.json', lifecycle.map((name) => rootScripts[name]).filter(Boolean).join('\n'));
   const reached = new Set();
   for (let grew = true; grew; ) {
     grew = false;
