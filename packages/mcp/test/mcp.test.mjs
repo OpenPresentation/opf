@@ -135,6 +135,18 @@ describe("opf-mcp", () => {
 			const object = await client.callTool({ name: "validate_deck", arguments: { document: { name: "x", slides: [] }, format: "yaml" } });
 			assert.equal(failure(object).code, "invalid-input");
 		});
+
+		test("convert names its own from argument when it cannot tell the form", async () => {
+			const result = await client.callTool({ name: "convert", arguments: { document: "name: Y\nslides: []\n", to: "json" } });
+			assert.equal(result.isError, true);
+			const error = failure(result);
+			assert.equal(error.code, "unknown-input-format");
+			assert.equal(error.argument, "from");
+			assert.match(error.error, /Pass from:/);
+			const ok = (await client.callTool({ name: "convert", arguments: { document: "name: Y\nslides:\n  - title: A\n", from: "yaml", to: "json" } })).structuredContent;
+			assert.equal(ok.ok, true);
+			assert.equal(JSON.parse(ok.text).slides[0].title, "A");
+		});
 	});
 
 	describe("get_schema", () => {

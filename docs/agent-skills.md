@@ -71,6 +71,10 @@ The hosted server is listed as the connector **OpenPresentation (OPF)** (slug `o
 - **Icon** at `plugins/opf/.claude-plugin/icon.png` (a square PNG of at least 512 px), named by `icon` in `plugin.json` with the listing's `documentationUrl`, `supportUrl`, `privacyPolicyUrl` and `termsOfServiceUrl` (Claude Code ignores those fields; the directory reads them).
 - **Tool descriptions** of the server say what a tool does, not how the model should behave: Claude's review rejects descriptions that give the model orders.
 
+### The plugin for ChatGPT
+
+The same folder is the plugin for ChatGPT's plugin directory: `plugins/opf/plugin.json` and `plugins/opf/.openai/mcp.json` (Agent Plugins 1.0.0; the root `mcp.json` is Grok Build's) hold the listing, the five positive and three negative review cases and the release notes that OpenAI's upload reads, with `auth.type` `none` for `https://openpresentation.org/mcp`. `node scripts/claude-plugin.mjs pack` writes the ZIP to upload at platform.openai.com/plugins (`plugin.json`, `mcp.json`, `skills/` and the icon as `assets/icon.png`), and `pnpm check:claude-plugin` checks OpenAI's field limits, URLs, icon and case counts.
+
 ## The plugin for Google Antigravity
 
 The same folder is a plugin for Google Antigravity: `.antigravity-plugin/plugin.json`, `mcp_config.json` (the hosted server under `serverUrl`) and `assets/logo.png` beside Claude's files, with the same seven skills. Install it from the small plugin repository:
@@ -81,7 +85,7 @@ agy plugin install https://github.com/OpenPresentation/opf-plugin
 
 The app and the CLI share installed plugins. The server needs no sign-in. A plugin folder can also be placed by hand in a project's `.agents/plugins/` or in `~/.gemini/config/plugins/`.
 
-`agy plugin validate plugins/opf` checks the folder with Google's own loader and needs no account. It should report exactly two warnings, for `.mcp.json` and `mcp.json`: they belong to Claude and Grok Build, and Google's guide calls that expected in a folder shared by several tools. Antigravity loads only the first 24,000 bytes of a skill's text, so `pnpm check:claude-plugin` fails when a skill in the plugin is longer; move detail into the source skill's `references/`.
+`agy plugin validate plugins/opf` checks the folder with Google's own loader and needs no account. It should report exactly three warnings, for `.mcp.json`, `mcp.json` and the root `plugin.json`: they belong to Claude, Grok Build and ChatGPT, and Google's guide calls that expected in a folder shared by several tools. Antigravity loads only the first 24,000 bytes of a skill's text, so `pnpm check:claude-plugin` fails when a skill in the plugin is longer; move detail into the source skill's `references/`.
 
 Google's Marketplace lists partner plugins, reviewed after its [intake form](https://antigravity.google/docs/build-plugins/) and with no promised date. The plugin is not submitted yet.
 
