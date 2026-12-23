@@ -44,8 +44,12 @@ export function iconColor(paint, context) {
 function geometryPoints(commands, origin) {
   const x = value => Math.round((value - origin.x) / 96 * EMU), y = value => Math.round((value - origin.y) / 96 * EMU);
   const points = [];
+  let start, closed = false;
   for (const command of commands) {
-    if (command[0] === 'M') points.push({x: x(command[1]), y: y(command[2]), moveTo: true});
+    // An SVG path may draw on after a close, from the closed subpath's start. PowerPoint drops the whole shape without a moveTo there.
+    if (closed && start && command[0] !== 'M' && command[0] !== 'Z') points.push(start);
+    closed = command[0] === 'Z';
+    if (command[0] === 'M') points.push(start = {x: x(command[1]), y: y(command[2]), moveTo: true});
     else if (command[0] === 'L') points.push({x: x(command[1]), y: y(command[2])});
     else if (command[0] === 'C') points.push({x: x(command[5]), y: y(command[6]), curve: {type: 'cubic', x1: x(command[1]), y1: y(command[2]), x2: x(command[3]), y2: y(command[4])}});
     else points.push({close: true});
