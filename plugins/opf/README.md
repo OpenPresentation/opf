@@ -21,6 +21,8 @@ Write, check and show slide decks in the [Open Presentation Format](https://www.
 
 In a terminal client the viewer is not drawn; the tools still check and convert decks and return text.
 
+The same folder is a plugin for Grok Build: it adds the same skills and connector. In Grok on the web, add the connector by its address (`https://openpresentation.org/mcp`, no sign-in) as a custom connector; where a client does not draw the viewer, `show_deck` still checks the deck and returns its text.
+
 ## What it sends, fetches and runs
 
 - The plugin runs no code on your device and installs nothing. It has no hooks and no commands, and its skills never ask Claude to install a package or run a command.
