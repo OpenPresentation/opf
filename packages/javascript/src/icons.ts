@@ -810,8 +810,8 @@ export function embedIcons(document: unknown, options: IconOptions = {}): { docu
  * which the export writes as the theme color it names where the theme holds it.
  */
 export interface IconPaint { hex: string; role: 'primary' | 'bg1' | 'tx1' | 'ref'; satMod?: number; lumMod?: number; lumOff?: number; ref?: unknown }
-/** LH-14: on a light slide the chip is the primary lightened to 20% of its luminance plus 80% (PowerPoint's "Lighter 80%"). */
-export const ICON_CHIP_TINT = { lumMod: 20000, lumOff: 80000 } as const;
+/** LH-14: on a light slide the chip is the primary mixed with 75% white (softTint): at 80% it fell within the noise of the card it stands on in most schemes. */
+export const ICON_CHIP_TINT = { lumMod: 25000, lumOff: 75000 } as const;
 /** The least contrast of an icon's glyph against its chip (WCAG 1.4.11, graphical objects). */
 export const ICON_MIN_CONTRAST = 3;
 

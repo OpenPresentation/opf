@@ -36,7 +36,7 @@ for (const chip of chips) assert.match(chip, /<a:prstGeom prst="ellipse">[\s\S]*
 for (const glyph of glyphs) assert.match(glyph, /<a:custGeom>[\s\S]*<a:moveTo>[\s\S]*<a:cubicBezTo>/, 'the glyph is a native custom geometry with curves');
 const metricChips = shapes(slide(2), 'chip"'), metricGlyphs = shapes(slide(2), 'glyph 0"');
 assert.equal(metricChips.length, 2, 'each metric has a chip');
-for (const chip of metricChips) assert.match(chip, /<a:prstGeom prst="ellipse">[\s\S]*<a:solidFill><a:schemeClr val="accent1"><a:satMod val="\d+"\/><a:lumMod val="20000"\/><a:lumOff val="80000"\/><\/a:schemeClr><\/a:solidFill>/, 'a metric chip is a tint of accent1');
+for (const chip of metricChips) assert.match(chip, /<a:prstGeom prst="ellipse">[\s\S]*<a:solidFill><a:schemeClr val="accent1"><a:satMod val="\d+"\/><a:lumMod val="25000"\/><a:lumOff val="75000"\/><\/a:schemeClr><\/a:solidFill>/, 'a metric chip is a tint of accent1');
 for (const glyph of metricGlyphs) assert.match(glyph, /<a:noFill\/><a:ln w="\d+" cap="rnd"><a:solidFill><a:schemeClr val="accent1"\/><\/a:solidFill>[\s\S]*<a:round\/><\/a:ln>/, 'a stroke icon is a round-capped line in accent1, unfilled');
 checks += 6 + glyphs.length + metricGlyphs.length;
 const third = slide(3);

@@ -104,7 +104,7 @@ that is not a fragment makes it `opf/icon-invalid`, as does text that is not wel
 
 ## Colors
 
-The chip is a light tint of the primary (its luminance times 20% plus 80%, PowerPoint's "Lighter 80%") with the glyph in the primary;
+The chip is a light tint of the primary (the primary mixed with 75% white) with the glyph in the primary;
 on a dark slide or the emphasis surface the inverse, a primary chip with the glyph in the scheme color that reads best on it. A glyph
 under 3:1 against its chip takes the text color. Core computes the colors (`iconColors`); both engines draw core's.
 
