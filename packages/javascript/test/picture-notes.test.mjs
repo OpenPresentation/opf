@@ -28,6 +28,19 @@ test('text on a picture surface with nothing over the picture gets one note at t
   assert.deepEqual(notes({ title: 'Harbor', blocks: [{ surface: { image: PICTURE }, chart }] }, about), [], 'a chart there has its own note');
 });
 
+test('#1807: text wholly inside an edge band of a picture surface is measured on the band', () => {
+  const slide = (overlay, color) => ({ design: { variant: 'light1' }, title: 'Harbor', blocks: [{ surface: { image: PICTURE, overlay, shape: 'rect' }, text: color ? [{ text: 'One line.', color }] : 'One line.' }] });
+  const found = (overlay, color) => validate({ language: 'en-US', slides: [slide(overlay, color)] }, { only: ['accessibility'] }).findings.filter((finding) => finding.path.startsWith('/slides/0/blocks') && /text-contrast|text-on-image/.test(finding.ruleId)).map((finding) => [finding.ruleId, finding.path]);
+  const note = [['opf/text-on-image', '/slides/0/blocks/0/surface']], band = (opacity, size = 1) => ({ color: '#000000', opacity, edge: 'bottom', size });
+  // The band covers the text: a strong one carries light text and not dark text; a weak one carries neither for certain.
+  assert.deepEqual(found(band(0.9), '#FFFFFF'), []);
+  assert.deepEqual(found(band(0.9), '#222222'), [['opf/text-contrast', '/slides/0/blocks/0/text/0/color']]);
+  assert.deepEqual(found(band(0.2), '#FFFFFF'), [['opf/text-contrast', '/slides/0/blocks/0/text/0/color']]);
+  // Part of the text, or none of it: it cannot be measured, and the note says so.
+  assert.deepEqual(found(band(0.9, 0.5), '#FFFFFF'), note);
+  assert.deepEqual(found(band(0.9, 0.05), '#FFFFFF'), note);
+});
+
 test('a chip without a fill on a picture shown bare gets one note; a fill or an overlay removes it', () => {
   const about = /^The chip's color/;
   const numbered = (chip, overlay = 'none') => ({ title: 'Growth', design: background(overlay), items: ['Collect', 'Draft'], numbering: [{ style: 'arabic', suffix: 'none', chip: { shape: 'roundRect', ...chip } }] });

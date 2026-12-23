@@ -245,6 +245,30 @@ function chartTextSamples(context: RuleSlide, item: NonNullable<RuleSlide['compo
 }
 
 /**
+ * #1807: what text on a picture surface stands on where the picture's overlay is an edge band: the band's color over white and over black
+ * (the worst cases of the picture under it) when the band covers the whole of the text, undefined when it covers part of it or none. A
+ * surface that paints nothing of its own is read through to the surface it lies on.
+ */
+function pictureBand(context: RuleSlide, index: number, box: LayoutBox | undefined): BackdropSample | undefined {
+	const { design } = context, surfaces = context.composition?.blockSurfaces ?? [];
+	for (let at: number | undefined = index; at !== undefined; at = surfaces[at]!.parent) {
+		const surface = surfaces[at]!.surface;
+		if (typeof surface === 'string') return undefined;
+		if (surface.image === undefined) {
+			if (surface.fill !== undefined && surface.fill !== 'none') return undefined;
+			continue;
+		}
+		// The scrim is a shape of its own above the picture (ComposedBlockSurface.items), over the band where the overlay has an edge.
+		const overlay = rec(surface.overlay), scrim = surfaces[at]!.items.find((item) => item.path.endsWith('.surface.scrim'));
+		const color = overlay.edge !== undefined && scrim && box && within(box, scrim.box) ? resolveTextColor(overlay.color, design, '') : '';
+		if (!color) return undefined;
+		const alpha = Number(overlay.opacity) * colorAlpha(overlay.color, design);
+		return { colors: [...new Set(['#FFFFFF', '#000000'].map((under) => blend(color, under, alpha)))], unknown: false };
+	}
+	return undefined;
+}
+
+/**
  * #1595: the runs of a shape's text that name their own color, judged on the shape's fill as the engines choose the color of the rest
  * (core `textBackdrop`: a gradient's middle stop, a pattern's background). The rest needs no sample: core picks its color for the fill. A
  * fill that lets through what is behind it is read over `beneath`; without that (an overlay may lie on anything), the text is not judged.
@@ -311,7 +335,7 @@ function collectSamples(context: RuleSlide): TextSample[] {
 		// DD-26: one list of backdrop sources (see BackdropSource); an unmeasurable backdrop (a picture panel) drops the item's samples.
 		// FR-14: an item on an authored surface is judged on the surface's fill or, with none, on what is behind it (its frameBox is the
 		// surface's own frame, not a card).
-		const sources: BackdropSource[] = onSurface ? [() => onSurface.backdrop, panels] : [() => (item.emphasis ? emphasisBackdrop : undefined), () => (item.frameBox ? surface : undefined), panels];
+		const sources: BackdropSource[] = onSurface ? [(box) => (onSurface.backdrop === UNMEASURABLE ? pictureBand(context, item.blockSurface!, box) : undefined), () => onSurface.backdrop, panels] : [() => (item.emphasis ? emphasisBackdrop : undefined), () => (item.frameBox ? surface : undefined), panels];
 		const backdrop = resolveBackdrop(sources, textInkBox(item, measurement));
 		const itemPath = pointerOfDotted(item.path);
 		if (item.shape) {
@@ -405,7 +429,7 @@ function collectSamples(context: RuleSlide): TextSample[] {
 
 /**
  * #1639: the surfaces whose picture is under their text with nothing that bounds its colors (no whole-frame overlay, and no fill that shows
- * around it): one entry per surface, at the surface, or at its first text where a layout record's region has it. A chart there has its own note.
+ * around it, and no edge band over the whole text): one entry per surface, at the surface, or at its first text where a layout record's region has it. A chart there has its own note.
  */
 function textOnPictureSurfaces(context: RuleSlide): string[] {
 	const { design, composition } = context;
@@ -416,7 +440,7 @@ function textOnPictureSurfaces(context: RuleSlide): string[] {
 		const index = item.blockSurface;
 		if (index === undefined || found.has(index) || layers[index]!.backdrop !== 'unmeasurable' || !item.text && !item.quoteLayout && !item.metricLayout && !item.timelineLayout && item.field !== 'table') continue;
 		const entry = composition.blockSurfaces[index]!;
-		if (rec(entry.surface).image === undefined) continue;
+		if (rec(entry.surface).image === undefined || pictureBand(context, index, textInkBox(item, context.measurement))) continue;
 		found.set(index, entry.region === undefined ? `${pointerOfDotted(entry.path)}/surface` : pointerOfDotted(item.path));
 	}
 	return [...found.values()];
