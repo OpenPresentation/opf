@@ -59,6 +59,25 @@ A deck has a name and a filename, and neither says "this is the same deck". The 
 - **The MCP viewer** keys an editing session on the id when the deck has one, so two decks that are both called "Untitled" no longer share a session; a deck without an id still falls back to its name.
 - **Editing, `diff` and `merge`.** Edits keep the id. `diff` reports a changed id as a metadata change at `/id`. `merge` treats `/id` like any other field: if both sides carry different ids that are not the base's id, it reports a `modify-modify` (or `add-add`) conflict at `/id` and keeps ours (or theirs with `prefer: "theirs"`); if only one side changed it, that change applies.
 
+## The thinking stays with the deck
+
+A slide shows the result of a lot of decisions: who it is for, what they should do next, which story gets them there. Most file formats lose that when the deck is saved. OPF has fields for it, beside the slides:
+
+```json
+{
+  "name": "Q3 business review",
+  "audience": "board",
+  "purpose": { "id": "decide", "outcome": "The board approves the expanded rollout." },
+  "narrative": "business-review",
+  "takeaway": "The pilot paid for itself. Fund the next four sites.",
+  "slides": [
+    { "title": "The pilot paid for itself", "metric": { "value": "$1.9M", "label": "Savings found so far" }, "notes": "Pause here. This is the number they asked for." }
+  ]
+}
+```
+
+None of these fields is drawn on a slide. They are for whoever writes the next version, a person or an agent: a reviewer can check the slides against the takeaway, and an agent asked to update the deck can read what it was meant to do before it changes a word. Your own methodology fits too. A narrative, audience, purpose or tone can be a record from your company's catalog, so every deck starts from the way your team tells a story.
+
 ## Slides and content
 
 A slide carries its content in one of three shapes. Pick the loosest shape that says what you mean — engines handle placement.

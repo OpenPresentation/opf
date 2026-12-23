@@ -4,6 +4,10 @@ OpenPresentation's format, schemas, presets, libraries, CLI, agent skills, and d
 
 OPF files are ordinary JSON. No AI model, provider account, hosted service, API key, or paid subscription is required to author, validate, edit, preview, or export them with the local tools. An agent can use raw schemas, Markdown instructions, the CLI's JSON reports, or library APIs according to its capabilities. Do not assume every agent implements a skill discovery convention; supply a SKILL.md path or its instructions directly when needed.
 
+## Why it exists
+
+OPF came out of building STORYD, an AI presentation product started before ChatGPT. People and AI could not read the PowerPoint file, and the tools that wrote it were expensive, had to run in containers and were hard to run for many users. But PowerPoint is what people use at work, so the output had to stay PowerPoint. OPF changes the part that comes before it: the deck is text, light enough to draw in a browser, and a real `.pptx` is one export away. The [founder's account](../README.md#why-i-built-this) is in the README.
+
 ## Public surfaces
 
 - `openpresentation.org` explains and showcases the format and ecosystem, with human-readable guides and raw files for agents.
@@ -16,7 +20,7 @@ Public documentation should be generated from a recorded source snapshot, link t
 
 ## Commercial applications
 
-Commercial applications may use the MIT-licensed foundation, subject to license notices and third-party terms. [pptx.dev](https://www.pptx.dev) is the sponsor of OPF and makes PowerPoint files in a browser tab on the same open format and public libraries. The developer platform with its hosted API, AI and file services is being built at openpresentation.com. Application accounts, model orchestration, billing and hosted storage belong in that separate platform, not in the libraries. Nothing in OPF requires pptx.dev or openpresentation.com: the open-source tools, the specification and the skills work without an account, a hosted service or an AI model.
+Commercial applications may use the MIT-licensed foundation, subject to license notices and third-party terms. OPF is sponsored by [storyd.ai](https://www.storyd.ai), [openpresentation.com](https://openpresentation.com) and [pptx.dev](https://www.pptx.dev). pptx.dev makes PowerPoint files in a browser tab on the same open format and public libraries. The developer platform with its hosted API, AI and file services is being built at openpresentation.com. Application accounts, model orchestration, billing and hosted storage belong in that separate platform, not in the libraries. Nothing in OPF requires a sponsor's product: the open-source tools, the specification and the skills work without an account, a hosted service or an AI model.
 
 ## Agent workflow
 

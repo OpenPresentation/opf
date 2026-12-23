@@ -28,6 +28,39 @@ They work the same way: they read the spec, pin a schema, run a validator in CI,
 one exists, and trust the project only when its governance is written down and followed. The
 brand is built for that way of working: documents first, marketing never.
 
+## The origin story
+
+Told by Michael on 2026-12-23. This section is his account and may be used as it stands; the rest of
+this file keeps its own status. The first-person version is
+["Why I built this"](../../README.md#why-i-built-this) in the README.
+
+1. **The vision came first.** STORYD set out to have AI make presentations before ChatGPT came out.
+2. **The file was the obstacle.** People and AI couldn't read the PowerPoint format. The tools that
+   wrote it were expensive, ran in containers, and were hard to install and harder to run for
+   hundreds or thousands of users.
+3. **PowerPoint still mattered.** It is how people get their work done at their companies, so full
+   PowerPoint output was never optional.
+4. **AI was good at text and code.** So the answer was a modern, text-based format: readable like
+   code, light enough for a browser, good-looking by default, with real PowerPoint at the end.
+5. **A file can hold the thinking.** Who a deck is for, what it should achieve and the story it
+   follows are saved with the slides, so AI can apply a team's own methodology and the deck can
+   change over time without losing its reasons.
+
+How to tell it:
+
+- First person ("I", "we") only where Michael is named as the author: the README, a blog post, a
+  talk. Elsewhere, tell it in the third person, in two or three sentences.
+- Name STORYD as where the problem was met, once, as a fact. It is not a call to action.
+- Say "expensive tools", never which ones.
+- Struggle first, then the change, then what a reader can do now. Keep each to a sentence or two.
+
+Two messages come from it:
+
+| Message | Short form | Backed by |
+| --- | --- | --- |
+| The deck is text, and PowerPoint is an export | "What if a presentation were text too?" | JSON, YAML and Markdown; PPTX, PDF, PNG and SVG export |
+| The file holds the thinking | "Save the reasons with the slides." | `audience`, `purpose`, `narrative`, `beat`, `takeaway`, `tone`, `notes` |
+
 ## The one-liner
 
 > A slide deck is locked inside a zipped bundle of vendor XML that people can't diff, models can't
