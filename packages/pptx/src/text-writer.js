@@ -21,7 +21,7 @@ export const isLink = value => hasOnly(value, 'url', 'slide') && (value.slide ==
 export const RUN_OPTIONS = {
   fontFace: value => isText(value) && value !== '', bold: isFlag, italic: isFlag, fontSize: isSize, color: isColor, transparency: isPercent, lang: isText,
   underline: value => hasOnly(value, 'style', 'color') && ['sng', 'none'].includes(value.style) && (value.color === undefined || isColor(value.color)),
-  strike: value => value === 'sngStrike', baseline: Number.isFinite, charSpacing: Number.isFinite, caps: value => value === 'all' || value === 'small',
+  strike: value => value === 'sngStrike', baseline: Number.isFinite, charSpacing: Number.isFinite, caps: value => value === 'all' || value === 'small' || value === 'none',
   hyperlink: isLink, breakLine: isFlag,
 };
 

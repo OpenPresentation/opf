@@ -771,6 +771,12 @@ jobs:
           container: 'true'
           build-also: '@openpresentation/opf-pptx @openpresentation/opf-render'
 
+      # The container's mounted home can belong to a different user. Firefox requires a home owned by its caller.
+      - name: Give the comparison browsers a private home
+        run: |
+          home=$(mktemp -d "$RUNNER_TEMP/opf-compare.XXXXXXXX")
+          echo "HOME=$home" >> "$GITHUB_ENV"
+
       - name: Prove that seeded faults are found
         run: pnpm compare:output --prove --out "$RUNNER_TEMP/faults"
 
@@ -784,7 +790,7 @@ jobs:
           code=0
           pnpm compare:output --out artifacts/output-comparison || code=$?
           if [ -f artifacts/output-comparison/summary.md ]; then cat artifacts/output-comparison/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
-          if [ "$code" = 1 ]; then echo "::warning title=Output comparison::Slides are drawn differently; see the summary and the sheets."; code=0; fi
+          if [ "$code" = 1 ] && [ -f artifacts/output-comparison/summary.md ]; then echo "::warning title=Output comparison::Slides are drawn differently; see the summary and the sheets."; code=0; fi
           exit "$code"
 
       - name: Preserve the results

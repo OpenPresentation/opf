@@ -282,6 +282,10 @@ test('nightly.yml reports only a scheduled run or one that asked for it, ignores
   const comparison = job(nightly, 'output-comparison').text;
   assert.match(comparison, /^ {4}if: \$\{\{ github\.event_name == 'schedule' \|\| inputs\.output-comparison == true \}\}$/mu);
   assert.match(comparison, /^ {4}continue-on-error: true$/mu);
+  const homeStep = comparison.indexOf('home=$(mktemp -d "$RUNNER_TEMP/opf-compare.XXXXXXXX")');
+  const homeExport = comparison.indexOf('echo "HOME=$home" >> "$GITHUB_ENV"');
+  assert.ok(homeStep >= 0 && homeStep < homeExport && homeExport < comparison.indexOf('pnpm compare:output'), 'all comparison steps use the container user’s own home');
+  assert.ok(comparison.includes('if [ "$code" = 1 ] && [ -f artifacts/output-comparison/summary.md ]; then'), 'only a completed comparison can report differences');
   for (const flag of ['--prove', '--repeat']) assert.ok(comparison.includes(`pnpm compare:output ${flag}`), `it runs ${flag}`);
   assert.deepEqual([...nightly.matchAll(/output-comparison:\n {8}description: [^\n]*\n {8}type: boolean\n {8}default: (true|false)/gu)].map((match) => match[1]), ['true', 'false'], 'a dispatch runs it, a call does not');
 });
