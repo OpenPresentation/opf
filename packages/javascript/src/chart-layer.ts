@@ -486,9 +486,9 @@ export function chartRingLabels(chart: unknown, data: ResolvedChartData): ChartL
 
 /**
  * The data labels a chart draws with its layer: its own (`resolveChartOptions(...).dataLabels`), else the small-chart default, the value
- * at the type's default position (outside the end of a column or bar, above a line point).
+ * at the type's default position (outside the end of a column or bar, or at its foot under error bars; above a line point).
  */
-export function chartLayerDataLabels<T extends {dataLabels?: unknown}>(resolved: T, layer: ChartLayer | undefined, kind: 'bar' | 'line' | string): T {
+export function chartLayerDataLabels<T extends {dataLabels?: unknown; labelsAtFoot?: boolean}>(resolved: T, layer: ChartLayer | undefined, kind: 'bar' | 'line' | string): T {
   // A doughnut's authored labels that do not fit their ring (chartDoughnut): both engines draw the reduced content, or none.
   const fit = layer?.doughnut?.labels;
   if (fit && resolved.dataLabels !== undefined) {
@@ -497,5 +497,5 @@ export function chartLayerDataLabels<T extends {dataLabels?: unknown}>(resolved:
       : {...resolved, dataLabels: {...(resolved.dataLabels as object), content: fit.content}};
   }
   if (resolved.dataLabels !== undefined || !layer?.small?.labels) return resolved;
-  return {...resolved, active: true, dataLabels: {content: ['value'], position: kind === 'line' ? 'above' : 'outside-end', separator: ', '}};
+  return {...resolved, active: true, dataLabels: {content: ['value'], position: kind === 'line' ? 'above' : resolved.labelsAtFoot ? 'inside-base' : 'outside-end', separator: ', '}};
 }
