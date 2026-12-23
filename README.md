@@ -141,6 +141,8 @@ That is Open Presentation:
 
 I also wanted the format to hold the thinking, not only what is on the screen. A deck can say who it is for, what it should achieve, the story it follows and the one thing people should remember. AI can use that to plan the story, work with the data and apply your way of communicating. And when the deck has to change next quarter, the reasons behind it are still there.
 
+**What I'm working on next.** I'm still building my vision for data storytelling at work, at [STORYD](https://storyd.ai). I'm also building a developer platform around OPF at [openpresentation.com](https://openpresentation.com), to make the compute, storage and AI around your decks easy. The format and the tools in this repository stay open source, and you don't need either product to use them.
+
 [Michael](https://github.com/michaeljgrimm)
 
 ## Why the engine does the layout
