@@ -82,3 +82,17 @@ test('an icon over a card heading never makes the card text smaller than it is w
   // 37 px is the size with the icon beside the heading; the chip's own row once stopped the text a step short of it, at 32.
   assert.deepEqual(entries, Array(3).fill({ size: 37, over: true }));
 });
+
+test('two plain columns stand twice the gap apart, and a column on a surface of its own keeps the plain gap', () => {
+  const layout = gallery.layouts.comparison, text = 'Every shop keeps its own count of loaves and writes it down at four each day.';
+  const gapOf = surface => {
+    const used = structuredClone(layout);
+    const visit = region => { if (region.name === 'second' && surface) region.surface = surface; (region.regions ?? []).forEach(visit); };
+    used.regions.forEach(visit);
+    const composed = composeSlide({ layout: 'comparison', title: 'Numbers', blocks: [{ text }, { text }] }, { layout: used });
+    const [first, second] = ['first', 'second'].map(name => composed.regions.find(region => region.name === name).box);
+    return second.x - first.x - first.width;
+  };
+  const plain = gapOf(), beside = gapOf('card');
+  assert.ok(beside > 0 && Math.abs(plain - 2 * beside) < 1, `plain ${plain}, beside a card ${beside}`);
+});
