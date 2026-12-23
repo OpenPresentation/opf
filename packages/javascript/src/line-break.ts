@@ -60,14 +60,27 @@ const startsNumber = (word: string | undefined): boolean => word !== undefined &
 const ratio = (first: string | undefined, slash: string | undefined, last: string | undefined): boolean => first !== undefined && endsNumber(first) && slash !== undefined && RATIO_SLASHES.has(slash) && startsNumber(last);
 
 /** A token of the prose line breaker: its source offset and text, the shape of a `matchAll` result (`index`, `[0]`). */
-export interface ProseToken { index: number; 0: string }
+export interface ProseToken { readonly index: number; readonly 0: string }
 const PROSE_TOKENS = /\r\n|\r|\n|[^\S\r\n\u00a0\u202f\ufeff]+|(?:[^\s]|\u00a0|\u202f|\ufeff)+/gu;
 
 /**
  * The tokens of prose in source order: line breaks, whitespace runs and words, where a word bound to the next one by the rules above
  * ("26 %") is one token with its space inside. Concatenated, the tokens are the text.
  */
-export function proseTokens(text: string): ProseToken[] {
+export function proseTokens(text: string): readonly ProseToken[] {
+  let tokens = knownTokens.get(text);
+  if (!tokens) {
+    tokens = tokenize(text);
+    if (text.length > KNOWN_TOKENS_MAX_LENGTH) return tokens;
+    if (knownTokens.size >= KNOWN_TOKENS_LIMIT) knownTokens.clear();
+    knownTokens.set(text, tokens);
+  }
+  return tokens;
+}
+/** A text is broken again at every size and width tried for it, so the tokens of the last texts are kept (up to about 8 MB of text). */
+const KNOWN_TOKENS_LIMIT = 2000, KNOWN_TOKENS_MAX_LENGTH = 2000;
+const knownTokens = new Map<string, readonly ProseToken[]>();
+function tokenize(text: string): ProseToken[] {
   const tokens: ProseToken[] = [];
   const raw = [...text.matchAll(PROSE_TOKENS)];
   for (let index = 0; index < raw.length; index++) {

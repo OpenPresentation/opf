@@ -12,6 +12,8 @@ for(const outlines of [false,true])for(const {id,deck} of acceptedTextFixtures()
   const options={trace:true,fonts:{textMeasurement:{measure(...args){calls++;return fonts.textMeasurement.measure(...args);},
     resolveStyle(style){styles++;return fonts.textMeasurement.resolveStyle(style);},
     ...(outlines?{outlineBounds(...args){inkCalls++;return fonts.textMeasurement.outlineBounds(...args);}}:{})}}};
+  // The composition is kept after the first call: the second asks the host only what a kept composition asks, and painting adds nothing.
+  resolvePresentation(deck,options);calls=0;styles=0;inkCalls=0;
   const bound=resolvePresentation(deck,options).slides[0],expectedCalls=calls,expectedStyles=styles,expectedInkCalls=inkCalls;
   calls=0;styles=0;inkCalls=0;
   const diagnostics=[],svg=toSvg(deck, 1,{...options,onDiagnostic:issue=>diagnostics.push(issue)});

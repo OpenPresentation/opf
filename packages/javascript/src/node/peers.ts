@@ -85,6 +85,7 @@ export interface RenderModule {
 	toSvg(presentation: unknown, slide: number, options?: Record<string, unknown>): string;
 	/** One SVG slide as PNG. */
 	toPng(svg: string, options?: Record<string, unknown>): Promise<Uint8Array>;
+	toPng(svgs: string[], options?: Record<string, unknown>): Promise<Uint8Array[]>;
 	/** SVG slides as one PDF, a page each. */
 	toPdf(svgs: string[], options?: Record<string, unknown>): Promise<Uint8Array>;
 	/** LH-145: the luminance sampler of the deck's picture backgrounds (`pictureLuminance`). Absent from releases before LH-145. */

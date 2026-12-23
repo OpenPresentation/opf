@@ -430,6 +430,17 @@ const registry = (): IconRegistry => {
 const loadedSets = () => registry().loadedSets;
 const failedIcons = () => registry().failedIcons;
 const sourceTexts = () => registry().sourceTexts;
+let reads = 0;
+/** How many icons this copy of core has resolved: whether a composition drew any (composition-cache.ts). */
+export const iconReads = (): number => reads;
+/** What the registry answers with, one value after the other: a new set, a failure or a source text makes a list that differs. */
+export const iconRegistryState = (): unknown[] => {
+  const state: unknown[] = [];
+  for (const [id, set] of loadedSets()) state.push(id, set);
+  for (const [id, names] of failedIcons()) for (const [name, message] of names) state.push(id, name, message);
+  for (const [source, text] of sourceTexts()) state.push(source, text);
+  return state;
+};
 const failureOf = (set: string, name: string): string | undefined => failedIcons().get(set)?.get(name);
 /** Every icon name of a set: its `names` when it is loaded one icon at a time, else its icons. */
 const setNames = (set: IconSetRecord & { names?: readonly string[] }): readonly string[] => Array.isArray(set.names) ? set.names : Object.keys(set.icons);
@@ -583,6 +594,7 @@ export interface IconOptions {
  * ensureIcons has not loaded yet (not a problem of the document).
  */
 export function resolveIcon(document: unknown, input: unknown, options: IconOptions = {}): IconResolution {
+  reads++;
   const value = iconName(input), reference = parseIconReference(value);
   if (!reference) return { ok: false, code: 'icon-invalid', message: `${JSON.stringify(value)} is not an icon: write "<set>:<name>" (such as "lucide:truck"), a name from the document's icons, or an SVG source ("asset:<id>", "./icon.svg").` };
   const written = String(value).trim();

@@ -1068,6 +1068,19 @@ export function readableSchemeColor(fill: string, roles: Pick<ResolvedColorRoles
  */
 function luminance(value: string): number | undefined {
   if (typeof value !== 'string') return undefined;
+  if (value.length > 9) return measuredLuminance(value);
+  let known = luminances.get(value);
+  if (known === undefined && !luminances.has(value)) {
+    known = measuredLuminance(value);
+    if (luminances.size >= LUMINANCES_LIMIT) luminances.clear();
+    luminances.set(value, known);
+  }
+  return known;
+}
+const LUMINANCES_LIMIT = 10_000;
+/** The luminance of each color as it was written: contrast is asked for the same few colors thousands of times a slide. */
+const luminances = new Map<string, number | undefined>();
+function measuredLuminance(value: string): number | undefined {
   let hex = value.trim();
   if (/^#[0-9a-f]{3}$/i.test(hex)) hex = `#${[...hex.slice(1)].map(c => c + c).join('')}`;
   if (/^#[0-9a-f]{6}ff$/i.test(hex)) hex = hex.slice(0, 7);
@@ -1394,6 +1407,20 @@ export interface ChartPaletteOptions {
  * and preview and export (which both call this function) draw the same ones.
  */
 export function chartPaletteForFill(fill: string, palette: readonly string[], options: ChartPaletteOptions = {}): string[] {
+  // The same few palettes are placed for every chart of a deck, and again for its export, so the last ones are kept by what was asked.
+  if (typeof fill !== 'string' || !Array.isArray(palette) || !palette.every(color => typeof color === 'string')) return placeChartPalette(fill, palette, options);
+  const key = JSON.stringify([fill, palette, options]);
+  let placed = placedPalettes.get(key);
+  if (!placed) {
+    placed = placeChartPalette(fill, palette, options);
+    if (placedPalettes.size >= PLACED_PALETTES_LIMIT) placedPalettes.clear();
+    placedPalettes.set(key, placed);
+  }
+  return [...placed];
+}
+const PLACED_PALETTES_LIMIT = 500;
+const placedPalettes = new Map<string, readonly string[]>();
+function placeChartPalette(fill: string, palette: readonly string[], options: ChartPaletteOptions): string[] {
   const opaqueFill = colorContrast(fill, fill) !== undefined;
   // WI-5 and LH-55: on a dark surface a series from the scheme reaches 4.5:1 (the default blues on navy were 3.42:1 and 3.0:1); any other series, and every
   // series on a light surface, 3:1.

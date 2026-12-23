@@ -1,5 +1,6 @@
 import {nativeTreeGeometry,opfTreeGeometry,type NativeTreeConnector,type NativeTreeGeometry} from './native-tree-arrangement.js';
 import {HALF_STEPPED} from './composition-metadata.js';
+import { cachedComposition } from './composition-cache.js';
 import {arrangementTree} from './tree-arrangement.js';
 import {vennNodes} from './venn-arrangement.js';
 import {fitVennShapes} from './venn-editable.js';
@@ -415,12 +416,15 @@ export function textWidthMeasurer(style: TextStyle, measurement?: TextMeasuremen
     if (!Number.isFinite(width) || width < 0) throw new RangeError('Text measurement must return a finite, nonnegative width.');
     return width;
   };
+  // Within one composeSlide call the line breaks of a text are kept per style (fitCache), as its widths are.
+  const fits = measurement && memoStates.get(measurement);
+  const kept = (measure: MeasureTextWidth): MeasureTextWidth => { if (fits) fitCaches.set(measure, () => fits(style)); return measure; };
   // LH-32: an eyebrow is measured as drawn: its capitals, plus its letterSpacing between characters.
-  if (!style.caps && !style.smallCaps && !style.letterSpacing) return base;
+  if (!style.caps && !style.smallCaps && !style.letterSpacing) return kept(base);
   // FR-13: small capitals are measured as drawn: the lower-case letters' capitals at SMALL_CAPS_SCALE of the size.
   const drawn: MeasureTextWidth = style.smallCaps ? (text, size) => smallCapsParts(text).reduce((sum, part) => sum + base(part.text, part.small ? size * SMALL_CAPS_SCALE : size), 0) : (text, size) => base(styledText(text, style), size);
   // LH-189: negative letterSpacing never gives a negative advance (a part a missing face measures at nothing).
-  return (text, size) => Math.max(0, drawn(text, size) + letterSpacingWidth(text, size, style));
+  return kept((text, size) => Math.max(0, drawn(text, size) + letterSpacingWidth(text, size, style)));
 }
 /**
  * One composeSlide call measures the same strings at the same sizes and styles many times: every size a fit tries, every arrangement the
@@ -432,25 +436,57 @@ export function textWidthMeasurer(style: TextStyle, measurement?: TextMeasuremen
  */
 const MEASUREMENT_MEMO_LIMIT = 200_000;
 const memoSources = new WeakMap<TextMeasurement, TextMeasurement>();
+/** What one composeSlide call knows of a style: the widths the host gave by size and text, and the line breaks found with them. */
+interface StyleMemo extends FitCache { widths: Map<number, Map<string, number>> }
+/** The StyleMemo of a style, for each memo measurement. */
+const memoStates = new WeakMap<TextMeasurement, (style: TextStyle) => StyleMemo>();
+function styleMemos(): (style: TextStyle) => StyleMemo {
+  // A style is known by its content on every request, never by the object: a style object changed in place between two requests must not
+  // answer with the width of what it was. An object seen before is compared with the copy of its fields taken then, which is cheaper than
+  // writing it out again; a field that holds an object is always written out.
+  const byContent = new Map<string, StyleMemo>(), seen = new WeakMap<object, { fields: Record<string, unknown>; count: number; memo: StyleMemo }>();
+  return style => {
+    const object = style !== null && typeof style === 'object';
+    if (object) {
+      const known = seen.get(style);
+      if (known) {
+        let count = 0, same = true;
+        for (const field in style) { count++; if (known.fields[field] !== (style as unknown as Record<string, unknown>)[field]) { same = false; break; } }
+        if (same && count === known.count) return known.memo;
+      }
+    }
+    const key = object ? JSON.stringify(style) : String(style);
+    let memo = byContent.get(key);
+    if (!memo) byContent.set(key, memo = { widths: new Map(), ...newFitCache() });
+    if (object) {
+      const fields: Record<string, unknown> = Object.create(null);
+      let count = 0, plain = true;
+      for (const field in style) { const value = (style as unknown as Record<string, unknown>)[field]; fields[field] = value; count++; if (value !== null && typeof value === 'object') plain = false; }
+      if (plain) seen.set(style, { fields, count, memo });
+    }
+    return memo;
+  };
+}
 function memoizedMeasurement(measurement: TextMeasurement): TextMeasurement {
   if (memoSources.has(measurement)) return measurement;
-  const widths = new Map<string, number>();
-  // The style is keyed by its content on every request, never by the object: a style object changed in place between two requests
-  // must not answer with the width of what it was.
-  const styleKey = (style: TextStyle): string => !style || typeof style !== 'object' ? String(style) : JSON.stringify(style);
+  let states = styleMemos(), count = 0;
   // The host's other methods run on the host object itself (a host class with private fields would throw on any other receiver).
   const memo = Object.create(measurement) as TextMeasurement;
   if (typeof measurement.resolveStyle === 'function') memo.resolveStyle = style => measurement.resolveStyle!(style);
   if (typeof measurement.outlineBounds === 'function') memo.outlineBounds = (text, size, style) => measurement.outlineBounds!(text, size, style);
   if (typeof measurement.forScripts === 'function') memo.forScripts = profile => measurement.forScripts!(profile);
   memo.measure = (text, size, style) => {
-    const key = `${size}\u0000${styleKey(style)}\u0000${text}`, known = widths.get(key);
+    const { widths } = states(style);
+    let sized = widths.get(size);
+    const known = sized?.get(text);
     if (known !== undefined) return known;
     const width = measurement.measure(text, size, style);
-    if (widths.size >= MEASUREMENT_MEMO_LIMIT) widths.clear();
-    widths.set(key, width);
+    if (++count > MEASUREMENT_MEMO_LIMIT) { states = styleMemos(); count = 0; return width; }
+    if (!sized) widths.set(size, sized = new Map());
+    sized.set(text, width);
     return width;
   };
+  memoStates.set(memo, style => states(style));
   memoSources.set(memo, measurement);
   tableLayoutMemos.set(memo, new Map());
   return memo;
@@ -2631,7 +2667,11 @@ export { displayTracks, letterSpacingDropped };
 function displayMeasure(measure: MeasureTextWidth, text: string, from: number): MeasureTextWidth {
   if (!Number.isFinite(from) || !displayTracks(text)) return measure;
   // Never a negative advance: a part with no advance of its own (a mark) takes no letterSpacing.
-  return (part, size) => { const width = measure(part, size); return width > 0 && linePitch(size, from) === DISPLAY_LINE_PITCH ? Math.max(0, width + letterSpacingWidth(part, size, { letterSpacing: DISPLAY_LETTER_SPACING })) : width; };
+  const display: MeasureTextWidth = (part, size) => { const width = measure(part, size); return width > 0 && linePitch(size, from) === DISPLAY_LINE_PITCH ? Math.max(0, width + letterSpacingWidth(part, size, { letterSpacing: DISPLAY_LETTER_SPACING })) : width; };
+  // The breaks found with it are kept beside the measure's own, for each size display text starts at.
+  const cache = fitCacheOf(measure);
+  if (cache) fitCaches.set(display, () => { const own = cache(); let spaced = own.display.get(from); if (!spaced) own.display.set(from, spaced = newFitCache()); return spaced; });
+  return display;
 }
 /**
  * LH-189: a title, a subtitle or a message text (`display`: the fields and paths composeLayout's fitter measures as display text) fitted at
@@ -4282,25 +4322,41 @@ function fitCodeText(text:string,box:LayoutBox,size:number,minimum:number,step:n
 /**
  * The line breaks of a text depend only on the text, the width measure, the size, the box width and the prose and direction flags, and
  * composition asks for the same ones many times (every arrangement a slide is compared in, every trial size of a grid). Those of core's own
- * estimates (measureText, measureMonospaceText, pure functions of the text) are kept, up to LINE_BREAK_CACHE_LIMIT per measure; a host
- * measurement is never cached, since its widths change as its fonts load. A hit returns copies, so a caller may change what it gets.
+ * estimates (measureText, measureMonospaceText, pure functions of the text) are kept, up to LINE_BREAK_CACHE_LIMIT per measure. Those of a
+ * host measurement are kept only for the length of one composeSlide call, per style (memoizedMeasurement): its widths change as its fonts
+ * load, but never within the call. A hit returns copies, so a caller may change what it gets.
  */
-const lineBreakCache = new WeakMap<MeasureTextWidth, Map<string, CodeTextFit>>();
+interface FitCache {
+  fits: Map<string, CodeTextFit>;
+  /** The breaks the balancer chose for a text (balancedBreaks), null where it kept the greedy ones. */
+  breaks: Map<string, ReadonlySet<number> | null>;
+  /** The caches of the measures that add display letter spacing from a size on (displayMeasure), by that size. */
+  display: Map<number, FitCache>;
+}
+const newFitCache = (): FitCache => ({ fits: new Map(), breaks: new Map(), display: new Map() });
+/** The cache of a width measure, asked for at each use: a style changed in place since has another. */
+const fitCaches = new WeakMap<MeasureTextWidth, () => FitCache>();
+function fitCacheOf(measure: MeasureTextWidth): (() => FitCache) | undefined {
+  let cache = fitCaches.get(measure);
+  if (!cache && (measure === measureText || measure === measureMonospaceText)) { const own = newFitCache(); fitCaches.set(measure, cache = () => own); }
+  return cache;
+}
 const LINE_BREAK_CACHE_LIMIT = 10000;
 const copyTextFit = (fit: CodeTextFit, width: number, height: number): CodeTextFit => ({ ...fit, lines: [...fit.lines], sourceLines: fit.sourceLines.map(line => ({ ...line, segments: line.segments.map(segment => ({ ...segment })) })), ...(fit.directions ? { directions: [...fit.directions] } : {}),
   overflow: fit.sourceLines.length * fit.lineHeight > height + .01 || fit.sourceLines.some(line => line.width > width + .01) });
 /** Retain exact source ranges and position tabs without passing control characters to a font shaper. */
 function fitSourceText(text:string,box:LayoutBox,size:number,minimum:number,step:number,measure:MeasureTextWidth,prose=false,snap=true,direction?:TextDirection,balance=false,displayFrom=Infinity):SourceTextFit {
   const directionAt=direction==='rtl'?paragraphDirectionAt(text,'rtl'):undefined;
-  let cache = lineBreakCache.get(measure);
-  if (!cache && (measure === measureText || measure === measureMonospaceText)) { cache = new Map(); lineBreakCache.set(measure, cache); }
+  const cache = fitCacheOf(measure)?.();
+  const keyOf=(fontSize:number)=>`${prose?1:0}${direction==='rtl'?'r':'l'}${fontSize}|${box.width}|${linePitch(fontSize,displayFrom)}|${text}`;
   const layout=(fontSize:number,forced?:ReadonlySet<number>):CodeTextFit=>{
-    if (forced || !cache) return breakLines(fontSize,forced);
-    const key=`${prose?1:0}${direction==='rtl'?'r':'l'}${fontSize}|${box.width}|${linePitch(fontSize,displayFrom)}|${text}`, known=cache!.get(key);
+    if (!cache) return breakLines(fontSize,forced);
+    // The balancer's breaks follow from the greedy ones, so the text set with them is known by the same key.
+    const key=forced?`b${keyOf(fontSize)}`:keyOf(fontSize), known=cache.fits.get(key);
     if (known) return copyTextFit(known,box.width,box.height);
-    const fit=breakLines(fontSize);
-    if (cache!.size>=LINE_BREAK_CACHE_LIMIT) cache!.clear();
-    cache!.set(key,copyTextFit(fit,box.width,Infinity));
+    const fit=breakLines(fontSize,forced);
+    if (cache.fits.size>=LINE_BREAK_CACHE_LIMIT) cache.fits.clear();
+    cache.fits.set(key,copyTextFit(fit,box.width,Infinity));
     return fit;
   };
   const breakLines=(fontSize:number,forced?:ReadonlySet<number>):CodeTextFit=>{
@@ -4373,7 +4429,9 @@ function fitSourceText(text:string,box:LayoutBox,size:number,minimum:number,step
     const greedy=layout(fontSize);
     if (!balance||greedy.overflow||greedy.sourceLines.length<2) return greedy;
     const widthOf=(start:number,end:number)=>{let x=0;for (const [index,segment] of text.slice(start,end).split('\t').entries()) {if(index)x=(Math.floor(x/(measure(' ',fontSize)*4)+1e-9)+1)*measure(' ',fontSize)*4;if(segment)x+=measure(segment,fontSize);}return x;};
-    const forced=balancedBreaks(text,greedy.sourceLines.map(line=>({start:line.start,end:line.end,hard:line.boundary!=='soft'})),widthOf,box.width);
+    const key=cache&&keyOf(fontSize), known=key===undefined?undefined:cache!.breaks.get(key);
+    const forced=known===undefined?balancedBreaks(text,greedy.sourceLines.map(line=>({start:line.start,end:line.end,hard:line.boundary!=='soft'})),widthOf,box.width):known??undefined;
+    if (known===undefined&&key!==undefined) {if(cache!.breaks.size>=LINE_BREAK_CACHE_LIMIT)cache!.breaks.clear();cache!.breaks.set(key,forced??null);}
     const result=forced?layout(fontSize,forced):greedy;
     return result.sourceLines.length===greedy.sourceLines.length&&!result.overflow?result:greedy;
   };
@@ -6567,6 +6625,9 @@ function authoredObjects(value: unknown, into = new WeakSet<object>(), depth = 0
   return into;
 }
 export function composeSlide(input: unknown, options: ComposeSlideOptions = {}): SlideComposition {
+  return cachedComposition(input, options, composeSlideAfresh);
+}
+function composeSlideAfresh(input: unknown, options: ComposeSlideOptions): SlideComposition {
   if (!options.textMeasurement) options = {...options, [TABLE_MEASUREMENTS]: new WeakMap()} as ComposeSlideOptions;
   // OPF 0.35 removed the slide keys that named cells (`start`, `top:start`, ...; validate reports each with the fix that moves it into a
   // block): a slide that still has one draws without it.

@@ -73,7 +73,8 @@ export function embeddableFonts(registry, onSkip) {
   const kept = [];
   for (const face of faces) {
     if (face.license && !PERMISSIVE_LICENSE.test(face.license)) { onSkip?.(face); continue; }
-    kept.push({ ...face, embed: "used" });
+    // The descriptors, not a spread: the registry encodes a face's file only when its `dataUrl` is read.
+    kept.push(Object.defineProperties({}, { ...Object.getOwnPropertyDescriptors(face), embed: { value: "used", enumerable: true, configurable: true, writable: true } }));
   }
   return kept;
 }

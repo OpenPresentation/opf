@@ -1,5 +1,5 @@
 // LH-110: explicit reference series/overlays. Ownership identifies generated furniture; CURRENT XML owns values and paint.
-import { XMLParser } from 'fast-xml-parser';
+import { XMLParser } from './xml.js';
 import { OPFPptxError } from './errors.js';
 import { attachTextTags, decodeTextTag, encodeTextTag } from './code-provenance.js';
 import { readBackgroundColor, colorTransforms } from './background.js';

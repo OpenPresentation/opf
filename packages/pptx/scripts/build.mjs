@@ -125,3 +125,6 @@ for (const name of ['odp-read.js', 'odp-import.js']) await copyFile(new URL(`src
 
 // The package writer and the writers of its charts, workbooks, tables, shapes and pictures, on their own line for the same reason.
 for (const name of ['chart-writer.js', 'chart-workbook-writer.js', 'xml-text.js', 'text-writer.js', 'table-writer.js', 'shape-writer.js', 'picture-writer.js', 'package-parts.js', 'package-writer.js']) await copyFile(new URL(`src/${name}`, root), new URL(name, dist));
+
+// The XML parser that every reader of a file shares.
+await copyFile(new URL('src/xml.js', root), new URL('xml.js', dist));

@@ -11,7 +11,7 @@
 //
 // The readers here work on the order-preserving parse of the slide part, so the z order across tags (p:sp, p:cxnSp, p:pic) and
 // the transforms of the groups a shape sits in are known; a color is read with its transforms in document order.
-import {XMLParser} from 'fast-xml-parser';
+import {XMLParser} from './xml.js';
 import {applyColorTransform, colorTransform, presetAspect} from '@openpresentation/opf/composition';
 import {drawingObject, pathCommands} from './background-import.js';
 import {colorTransforms, presetPatterns, readBackgroundColor} from './background.js';

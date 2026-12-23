@@ -12,6 +12,8 @@
 import { BUNDLED_FONT_MANIFEST } from "./font-manifest.js";
 import { readTables, subsetColorFont } from "./color-subset.js";
 import { sha256Bytes } from "./sha256.js";
+import { base64 } from "./base64.js";
+import { dataUrlLength, embeddedSource } from "./embedded-face.js";
 import { fsTypeOf, subsettingAllowed } from "./font-fstype.js";
 
 const SUBSET_LICENSES = new Set(["OFL-1.1", "Apache-2.0", "MIT", "UFL-1.0"]);
@@ -166,26 +168,20 @@ export function fontSubsets(registry, subsetter) {
   return Object.freeze({
     subsetDataUrl(font, codePoints) {
       const points = [...new Set(codePoints)].sort((a, b) => a - b);
-      const key = `${font.family}|${font.weight}|${font.italic ? 1 : 0}|${font.dataUrl.length}|${points.join(",")}`;
+      const key = `${font.family}|${font.weight}|${font.italic ? 1 : 0}|${dataUrlLength(font)}|${points.join(",")}`;
       if (cache.has(key)) return cache.get(key);
       const data = bytesOf(font);
-      let url = font.dataUrl;
+      let url;
       if (data) {
         let allowed = permitted.get(data);
         if (allowed === undefined) { allowed = subsetPermitted(data); permitted.set(data, allowed); }
         const subset = allowed ? subsetter.subset(data, points) : null;
-        if (subset && subset.length < data.length) url = `${font.dataUrl.slice(0, font.dataUrl.indexOf(",") + 1)}${base64(subset)}`;
+        if (subset && subset.length < data.length) url = `${embeddedSource(font)?.prefix ?? font.dataUrl.slice(0, font.dataUrl.indexOf(",") + 1)}${base64(subset)}`;
       }
+      url ??= font.dataUrl;
       if (cache.size >= CACHE_LIMIT) cache.delete(cache.keys().next().value);
       cache.set(key, url);
       return url;
     },
   });
-}
-
-function base64(bytes) {
-  if (typeof Buffer !== "undefined") return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString("base64");
-  let binary = "";
-  for (let index = 0; index < bytes.length; index += 0x8000) binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000));
-  return btoa(binary);
 }

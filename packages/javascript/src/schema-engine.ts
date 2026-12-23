@@ -3,12 +3,12 @@ import type { SchemaName } from "./schemas.js";
 
 /**
  * CE-01: what `validate` needs from the JSON Schema validator, so the package can ship two of them. `schema-engine-ajv.ts` runs
- * Ajv, which compiles each schema to JavaScript with `new Function` the first time it is used (Node, Bun, Deno).
+ * Ajv, which compiles each schema to JavaScript with `new Function` the first time it is used (browsers).
  * `schema-engine-precompiled.ts` serves validators that were generated at build time (scripts/validators-codegen.mjs) and
- * never compiles anything: Cloudflare Workers, Vercel Edge and a page under a strict Content-Security-Policy refuse code
+ * never compiles anything: Node, Bun and Deno start several hundred milliseconds sooner with it, and Cloudflare Workers, Vercel Edge and a page under a strict Content-Security-Policy refuse code
  * generation from strings. The `#schema-engine` import in package.json `imports` picks one by export condition (`workerd`,
- * `worker` and `edge-light` get the precompiled one), so a host needs no alias; a host whose bundler resolves the `node` build
- * for a worker imports `@openpresentation/opf/precompiled` once instead. Both give the same verdicts and the same verbose
+ * `worker`, `edge-light` and `node` get the precompiled one), so a host needs no alias; a browser page that refuses code
+ * generation imports `@openpresentation/opf/precompiled` once instead. Both give the same verdicts and the same verbose
  * errors (test/precompiled-validators.test.mjs).
  */
 export interface SchemaEngine {
