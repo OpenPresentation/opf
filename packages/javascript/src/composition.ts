@@ -13028,9 +13028,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     })();
     // Text needs more air beside a neighbor than two cards do: columns drawn without cards stand twice the gap apart (one and a half between
     // three or more), so a line's end and the next column's start (a picture, a chart, another text) never read as one.
-    const keptColumns = plan.columns.filter((_, column) => !vacated[column]).length, carded = plan.regions.some(region => unitsOf(region.name).length > 0 && regionCards(region));
+    const keptColumns = plan.columns.filter((_, column) => !vacated[column]).length, filledRegions = plan.regions.filter(region => unitsOf(region.name).length > 0);
+    // The empty layout (composeLayoutAreas) has the columns its filled slide will have, so its placeholders sit where the slide's content does.
+    const drawnRegions = filledRegions.length ? filledRegions : plan.regions, carded = drawnRegions.some(regionCards);
     // A diagram carries its own margins, and a narrower column would make its circles boxes.
-    const diagram = plan.regions.some(region => region.arrangement !== undefined && unitsOf(region.name).length > 0);
+    const diagram = drawnRegions.some(region => region.arrangement !== undefined);
     // A title in a column of its own (a cover, a title at the side) keeps the gap: it is short, and a narrower column would break it worse.
     const titleColumn = cells.some(row => row.some(name => name === 'title' || name === 'subtitle') && new Set(row.filter((name, column) => name !== '.' && !vacated[column])).size > 1);
     const columnGap = keptColumns < 2 || carded || diagram || titleColumn || (composition.gap !== undefined && record(slide.composition).gap !== undefined) ? gap : gap * (keptColumns === 2 ? 2 : 1.5);

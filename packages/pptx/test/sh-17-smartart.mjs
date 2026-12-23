@@ -53,7 +53,7 @@ const live = await exported(deck);
     }
     // OPF's colors: the arrows (sibTrans2D1) in the primary lightened 40%, without an outline; the nodes as SH-09's.
     const colors = text(`ppt/diagrams/colors${part}.xml`);
-    assert.match(colors, /<dgm:styleLbl name="sibTrans2D1"><dgm:fillClrLst meth="repeat"><a:schemeClr val="accent1"><a:lumMod val="60000"\/><a:lumOff val="40000"\/><\/a:schemeClr><\/dgm:fillClrLst><dgm:linClrLst meth="repeat"><a:schemeClr val="bg1"><a:alpha val="0"\/>/);
+    assert.match(colors, /<dgm:styleLbl name="sibTrans2D1"><dgm:fillClrLst meth="repeat"><a:schemeClr val="accent1"><a:satMod val="\d+"\/><a:lumMod val="60000"\/><a:lumOff val="40000"\/><\/a:schemeClr><\/dgm:fillClrLst><dgm:linClrLst meth="repeat"><a:schemeClr val="bg1"><a:alpha val="0"\/>/);
     assert.match(text(`ppt/diagrams/quickStyle${part}.xml`), /<dgm:styleLbl name="sibTrans2D1">[\s\S]*?<a:lnRef idx="0">/);
   }
   // The fallback picture's alt text is the outline, in order.

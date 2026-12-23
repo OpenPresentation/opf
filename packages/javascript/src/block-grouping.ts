@@ -101,9 +101,12 @@ const plainOf = (value: unknown): string | undefined => typeof value === 'string
 export function isLabelText(value: unknown): boolean {
   return labelWithin(value, EYEBROW_LABEL_WORDS, EYEBROW_LABEL_CHARS);
 }
-/** A label that heads the content after it: as isLabelText, with up to HEADING_LABEL_WORDS words ("One bake a day"). */
+/**
+ * A label that heads the content after it: as isLabelText, with up to HEADING_LABEL_WORDS words ("One bake a day"). A longer one whose colon
+ * has text after it ("Item 1: Persian number") says something of its own and stays text.
+ */
 export function isHeadingLabel(value: unknown): boolean {
-  return labelWithin(value, HEADING_LABEL_WORDS, EYEBROW_LABEL_CHARS);
+  return isLabelText(value) || (labelWithin(value, HEADING_LABEL_WORDS, EYEBROW_LABEL_CHARS) && !/:\s+\S|\uFF1A\s*\S/u.test(plainOf(value)!.trim()));
 }
 /** A one-line label of 2 to `chars` characters and at most `words` words, with no full stop at its end (isLabelText, rowLabel). */
 function labelWithin(value: unknown, words: number, chars: number): boolean {

@@ -63,3 +63,10 @@ test('a soft tint is the plain mix with white, not a brighter color', () => {
   const channels = [1, 3, 5].map(at => parseInt(tint.hex.slice(at, at + 2), 16)), mix = [0x04, 0x6b, 0x56].map(value => value + (255 - value) * 0.4);
   channels.forEach((value, index) => { assert.ok(Math.abs(value - mix[index]) <= 3, `${tint.hex} against ${mix.map(Math.round)}`); });
 });
+
+test('a line that says something after its colon stays text over a list, and a plain heading of five words is its label', () => {
+  const eyebrows = heading => compose({ layout: 'two-column', title: 'Numbers', blocks: [{ text: heading }, { items: ['One early shift', 'Shelves full at eight'] }, { text: 'Every shop keeps its own count.' }] })
+    .items.filter(item => item.eyebrow).map(item => item.path);
+  assert.deepEqual(eyebrows('One bake a day'), ['slides.0.blocks.0.text']);
+  assert.deepEqual(eyebrows('Item 1: Persian number'), []);
+});

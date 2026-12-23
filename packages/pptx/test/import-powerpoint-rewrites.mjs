@@ -200,10 +200,11 @@ let checks = 0;
   const BEFORE = {
     // Chart theme fonts: chart text names the theme's body font slots (+mn-lt, +mn-ea, +mn-cs) in place of the face, so a theme font
     // change reaches it; only typeface values in the chart parts moved (charts, breaks).
-    charts: 'f094f591d006be666611e33e674cb8b19c49a12f3c82da00e53e62acff8c30e3',
+    // The visual review's wider bars re-pinned charts and breaks: only a chart's gap width moved (80, was 150).
+    charts: 'f288308af33acfb0170f9e4ac0e5d8ef4077f6d778e5bacda3318a16b7e7b5eb',
     // FR-20 (E5): the categories' written line breaks start new lines, so the plot's manual layout leaves them two lines (c:h 0.8446 to
     // 0.7973); nothing else in the deck moves.
-    breaks: 'c8dcae2841b08c4d960d237de1d933a5bde11c13385a22b0fdade2493dfd99f6',
+    breaks: 'a573e30c242727cd336e73c3d0a4fac816165b9048e620b9b6d66569f33b027a',
     tables: '39c61ad285de11b73939510425277b39f3c0bcb6b86445d05c3b17868e98a8d1',
     backgrounds: 'f9231ac12ee6f84ce957ec0a4c39d0cb2a558cf21abe2cacb2701f1f6afd032c'
   };
