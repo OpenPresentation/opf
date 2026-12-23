@@ -207,15 +207,18 @@ async function readReport(raw: string, format: DeckFormat, options: ValidateOpti
 	return loaded > 0 ? readText(raw, format, options).report : first.report;
 }
 
-/** The form of the text a tool was given: the `format` argument; else JSON for an object or text that starts with `{` or `[`. */
-function inputOf(document: string | Record<string, unknown>, format: DeckFormat | undefined): { raw: string; format: DeckFormat } {
+/**
+ * The form of the text a tool was given: the argument named `argument` (`format`, or convert's `from`); else JSON for an object or
+ * text that starts with `{` or `[`. Errors name that argument, so the model passes the one the tool takes.
+ */
+function inputOf(document: string | Record<string, unknown>, format: DeckFormat | undefined, argument: "format" | "from" = "format"): { raw: string; format: DeckFormat } {
 	if (typeof document !== "string") {
-		if (format !== undefined && format !== "json") throw fail(`document is an object, which is JSON; format ${format} needs the text of a ${format} deck.`, "invalid-input", { argument: "format" });
+		if (format !== undefined && format !== "json") throw fail(`document is an object, which is JSON; ${argument} ${format} needs the text of a ${format} deck.`, "invalid-input", { argument });
 		return { raw: `${JSON.stringify(document, null, 2)}\n`, format: "json" };
 	}
 	if (format) return { raw: document, format };
 	if (/^[\s﻿]*[[{]/.test(document)) return { raw: document, format: "json" };
-	throw fail("Cannot tell the form of the document: JSON starts with { or [. Pass format: \"yaml\" or \"markdown\" (or \"json\").", "unknown-input-format", { argument: "format" });
+	throw fail(`Cannot tell the form of the document: JSON starts with { or [. Pass ${argument}: "yaml" or "markdown" (or "json").`, "unknown-input-format", { argument });
 }
 
 const documentSchema = z.union([z.string(), z.record(z.string(), z.unknown())]).describe("The deck: a JSON object, or the text of a deck in JSON, YAML or OPF Markdown (then pass format unless it is JSON).");
@@ -409,10 +412,19 @@ export const MCP_APP_MIME_TYPE = "text/html;profile=mcp-app";
 
 /**
  * The `_meta` of the `resources/read` content item of ui://opf/deck. `preferredDisplayMode` asks Claude to open the viewer in its
- * side panel (a non-standard extension; the host decides, and it never forces full screen). The view declares no `csp`, `domain`
- * or `permissions`; any of them would go here too, on the content item, where the host reads `_meta.ui` once it is set.
+ * side panel (a non-standard extension; the host decides, and it never forces full screen). `csp` says, with empty lists, that the
+ * viewer loads nothing and connects nowhere (it is one self-contained page; fonts, icons and example images come through app-only
+ * tools): the same as declaring none, but ChatGPT's plugin review asks for it. ChatGPT's review also requires an app domain: it is
+ * given only as ChatGPT's own alias `openai/widgetDomain` (used for "Open in app" and links), not as the standard `ui.domain`, which
+ * Claude reads as a request for a fixed sandbox origin. `openai/widgetDescription` is what ChatGPT tells the model once the viewer is
+ * open, so it does not describe the deck again. The view declares no `permissions`.
  */
-export const DECK_APP_CONTENT_META = { ui: { prefersBorder: false, preferredDisplayMode: "fullscreen" } } as const;
+export const DECK_APP_CONTENT_META = {
+	ui: { prefersBorder: false, preferredDisplayMode: "fullscreen", csp: { connectDomains: [], resourceDomains: [] } },
+	"openai/widgetDomain": "https://openpresentation.org",
+	"openai/widgetDescription":
+		"The OPF viewer is showing the deck: slides (Preview), its OPF source, or both. The user can edit it here and export PowerPoint, PDF and PNG where the device saves files. Do not repeat the deck's content; say in a line or two what it covers.",
+} as const;
 
 /** A session key the caller passes (read_deck's `session`, or its own): letters, digits and - _ . : only. Anything else is ignored. */
 const SESSION_KEY = /^[A-Za-z0-9._:-]{1,64}$/;
@@ -431,7 +443,8 @@ const hex = (bytes: ArrayBuffer) => [...new Uint8Array(bytes)].map((byte) => byt
  * identity (its `id`, else its name: `deck-` and 32 hex digits of its SHA-256), so a newer view of the same deck replaces the older one
  * while a deck with another id (or name) stays independent, even when two decks share a name; a deck with neither gets a random key. `createdAt` (the server's clock) and a
  * random `tie` order the views of a session, compared only with other server-minted keys. Views of one session meet on a channel
- * named by `session`; the view's origin is per conversation because the viewer declares no `ui.domain`.
+ * named by `session`; in Claude the view's origin is per conversation because the viewer declares no `ui.domain` (ChatGPT derives
+ * it from the server URL, so there views of one session can meet across conversations in one browser; docs/mcp.md says so).
  */
 async function viewerKey(session: string | undefined, id: unknown, name: unknown): Promise<{ session: string; createdAt: number; tie: number }> {
 	const identity = deckIdentity(id, name);
@@ -868,13 +881,13 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 			title: "Convert a deck between JSON, YAML and Markdown",
 			description:
 				"Change a deck between the three text forms (JSON is canonical; YAML and OPF Markdown are authoring forms), like `opf convert`. The deck must be valid (format and references) or nothing is converted and the findings are returned. Text formats only: PDF, PPTX and images need the local opf command. Returns the converted text.",
-			inputSchema: { document: documentSchema, from: formatSchema.optional().describe("The form of the document text. Default: JSON for an object or text that starts with { or [."), to: formatSchema },
+			inputSchema: { document: documentSchema.describe("The deck: a JSON object, or the text of a deck in JSON, YAML or OPF Markdown (then pass from unless it is JSON)."), from: formatSchema.optional().describe("The form of the document text. Default: JSON for an object or text that starts with { or [."), to: formatSchema },
 			outputSchema: { ok: z.boolean(), from: formatSchema, to: formatSchema, text: z.string(), counts: countsSchema, findings: z.array(findingSchema), markdown: z.record(z.string(), z.unknown()).optional(), opfVersion: z.string().optional() },
 			annotations: { ...READ_ONLY, title: "Convert a deck between JSON, YAML and Markdown" },
 		},
 		({ document, from, to }) =>
 			respond(() => {
-				const input = inputOf(document, from);
+				const input = inputOf(document, from, "from");
 				let report: ValidationReport & { presentation?: unknown };
 				if (input.format === "markdown") report = fromMarkdown(input.raw, { catalogs: CATALOGS, validate: WRITE_CHECK }) as typeof report;
 				else if (input.format === "yaml") report = fromYaml(input.raw, { catalogs: CATALOGS, validate: WRITE_CHECK, aliases: false }) as typeof report;
