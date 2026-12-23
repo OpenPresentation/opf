@@ -185,6 +185,7 @@ export class OPFLayoutTemplateError extends RangeError {
 
 const NAME = /^[a-z][a-z0-9-]*$/;
 const record = (value: unknown): Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
+const list = (value: unknown): readonly unknown[] => Array.isArray(value) ? value : [];
 const reserved: ReadonlySet<string> = new Set(RESERVED_REGION_NAMES);
 const headingNames: ReadonlySet<string> = new Set(HEADING_AREAS);
 const positive = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value > 0;
@@ -563,6 +564,53 @@ export function titleBesideTemplate(plan: LayoutTemplate): LayoutTemplate | unde
     subtitle: false,
     ...(anchors ? { headingAnchors: anchors } : {}),
   };
+}
+
+/** The kinds that fill the cell they get; every other kind has a height of its own. */
+export const FILLING_KINDS: ReadonlySet<string> = new Set(['image', 'video', 'embed', 'chart', 'diagram', 'shape', 'group']);
+
+/**
+ * OPF 0.38.2: the record as a slide taller than it is wide composes it. What a record sets side by side (a split of `direction: "row"`, a
+ * region of `flow: "row"`) stacks from the top at the slide's full width, as automatic composition does on such a slide: two columns of a
+ * 720 px wide slide leave text two or three words a line and pictures a stamp. The regions, their names and what they accept stay, so
+ * every block keeps its region.
+ *
+ *  - A picture that bleeds beside the heading (a cover, a hero) goes to the top, over the text, whichever side it had.
+ *  - A heading beside a body takes the height it needs, as a heading above a body does; over or under a bled picture it keeps its share.
+ *  - A picture region over a text region keeps its share, its picture at the foot of it and the text at the top of its own, so they meet.
+ *  - Elsewhere a region whose content has a height of its own (text, a table, figures: `fills` says no) takes that height,
+ *    and a chart or another region that fills its cell takes the rest, so a note sits under its chart. Without `fills` (an empty slide)
+ *    a region is judged by the kinds it accepts.
+ *
+ * The same object for a record that sets nothing side by side, and for a value that is no template record.
+ */
+export function stackedLayout(layout: unknown, fills: (region: LayoutRegion) => boolean = region => region.accepts.some(kind => FILLING_KINDS.has(kind))): unknown {
+  if (!isLayoutTemplate(layout)) return layout;
+  let turned = false;
+  const bled = (entry: unknown) => record(entry).bleed === true && !Array.isArray(record(entry).regions);
+  const heads = (entry: unknown): boolean => headingNames.has(record(entry).name as string) || list(record(entry).regions).some(heads);
+  const stack = (entry: unknown): unknown => {
+    const own = record(entry);
+    if (!Array.isArray(own.regions)) {
+      if (own.flow !== 'row') return entry;
+      turned = true;
+      return { ...own, flow: 'column' };
+    }
+    const children = own.regions.map(stack);
+    if (own.direction !== 'row') return { ...own, regions: children };
+    turned = true;
+    const picture = children.some(heads) ? children.filter(bled) : [], rest = children.filter(child => !picture.includes(child));
+    const media = !picture.length && children[0] !== undefined && record(children[0]).role === 'media' && !bled(children[0]);
+    const sized = rest.map(child => {
+      const region = record(child);
+      if (headingNames.has(region.name as string) && !picture.length) return { ...region, size: 'auto' };
+      if (media) return { ...region, anchor: { ...record(region.anchor), y: region.role === 'media' ? 'bottom' : 'top' } };
+      return typeof region.name === 'string' && !headingNames.has(region.name) && !fills(layoutRegion(region.name, region)) ? { ...region, size: 'auto' } : child;
+    });
+    return { ...own, direction: 'column', regions: [...picture, ...sized] };
+  };
+  const next = stack(layout);
+  return turned ? next : layout;
 }
 
 /** Parse, check and compile a template record. Throws OPFLayoutTemplateError for a record with a `layout-template` or `layout-region` issue. */
