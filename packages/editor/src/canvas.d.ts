@@ -35,7 +35,7 @@ export interface CanvasEditorOptions {
   /** FR-03: show the slide read only: no editing targets or handles, and its links work through `onLink`. Default false. */
   readOnly?: boolean;
   /**
-   * FR-03: a link of the slide was followed (a click or Enter in a read-only canvas, Ctrl or Cmd with a click in an editable one): `{ slide }` for a
+   * FR-03: a link of the slide was followed (Enter on a focused link, a click in a read-only canvas or Ctrl or Cmd with a click in an editable one): `{ slide }` for a
    * `slide:<id>` link, `{ href }` for any other. The canvas never navigates its frame itself.
    */
   onLink?: (link: { slide: string; href?: undefined } | { href: string; slide?: undefined }, event: MouseEvent) => void;

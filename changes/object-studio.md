@@ -6,6 +6,8 @@ tour: [technical/relationship-charts#1, technical/diagram-families#1, technical/
 
 Search Studios by family, name or task. The shared browser finder uses the host's existing navigation links and supports keyboard navigation.
 
+The editor keeps a diagram's description and labels available to screen readers. Use Tab to move from an embed's edit button to its link, then Enter to follow the link.
+
 Timeline Studio lets you mark events as done, current or planned and clear a status. Applying several changes together creates one undo step.
 
 Chart autocomplete offers columns for bubble sizes, bullet targets, stacked offsets, sunburst levels and error bars. Highlight categories come from the chart's resolved data, including labels on every sunburst ring.
