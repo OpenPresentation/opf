@@ -1,0 +1,14 @@
+{
+  "deck": "kinds/diagram.opf.json",
+  "entries": {
+    "kinds/diagram.opf.json#0": {
+      "sha256": "99f50a070b76c11b29dee4ef09897971989aefe0521f66502cbe47066c833fb2"
+    },
+    "kinds/diagram.opf.json#1": {
+      "sha256": "96610fac452a06e0286b20b4ddeab51cff02e5ded6352bea40a7066aa9fe5fc7"
+    },
+    "kinds/diagram.opf.json#2": {
+      "sha256": "bf20ad3d91cf44c62c9cfd357af183c6267006629b1376fdf76f31a6816acf4e"
+    }
+  }
+}

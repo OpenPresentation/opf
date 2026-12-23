@@ -55,7 +55,7 @@ test("a 0.37 corpus deck read without the safe fixes is refused, and with only t
 test("a 0.37 corpus deck after the safe fixes keeps its cards and its cropped picture", () => {
 	const deck = frozenDeck(file);
 	assert.deepEqual(deck.slides[DASHBOARD].design, { surface: "card" });
-	assert.deepEqual(deck.slides[IMAGE].design, { imageFit: "cover" });
+	assert.deepEqual(deck.slides[IMAGE].design, { image: { fit: "cover" } });
 	const fixed = drawn(deck);
 	assert.deepEqual(fixed.cards, [true, true, true]);
 	assert.equal(fixed.fit, "cover");

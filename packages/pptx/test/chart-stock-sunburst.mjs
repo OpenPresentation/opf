@@ -2,9 +2,9 @@
 // examples/technical/stock-and-sunburst.opf.json (invented data).
 //
 // Asserts the native constructs: c:stockChart with four unlined, unmarked series, then the group's data labels, hiLowLines (1 pt, muted),
-// upDownBars (gap width 70, up bars in the `good` slot and down bars in the `bad` slot as scheme colors) in CT_StockChart order; a
-// chartex cx:series layoutId="sunburst" with one cx:lvl per ring (leaf first) and one colored cx:dataPt per segment. A stock chart's
-// highlight is preview-only (chart-option-adapted). The round trip restores type, data, mapping and highlight from the data record,
+// upDownBars (gap width 70, up bars in the `positive` named color and down bars in `negative`: a slot as a scheme color, the default engine green and red, as here, as literals) in CT_StockChart order; a
+// chartex cx:series layoutId="sunburst" with one cx:lvl per ring (leaf first) and one colored cx:dataPt per segment. A stock chart
+// takes no highlight (chart-option-adapted, in both engines). The round trip restores type, data, mapping and highlight from the data record,
 // and a native-only file (no record) imports as the same types with the same columns.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -46,15 +46,23 @@ for (const [index, xml] of classic.entries()) {
   const order = [...stock.replace(/<c:ser>[\s\S]*?<\/c:ser>/g, '<c:ser/>').replace(/<c:(dLbls|hiLowLines|upDownBars)>[\s\S]*?<\/c:\1>/g, '<c:$1/>').matchAll(/<c:(\w+)\b/g)].map(match => match[1]);
   assert.deepEqual(order, ['ser', 'ser', 'ser', 'ser', 'dLbls', 'hiLowLines', 'upDownBars', 'axId', 'axId'], `stock ${index}: CT_StockChart order`);
   assert.match(stock, /<c:hiLowLines><c:spPr><a:ln w="12700"[^>]*><a:solidFill><a:srgbClr val="[0-9A-F]{6}"\/><\/a:solidFill>/, `stock ${index}: 1 pt high-low lines in the muted color`);
-  assert.match(stock, /<c:upDownBars><c:gapWidth val="70"\/><c:upBars><c:spPr><a:solidFill><a:schemeClr val="accent5"\/><\/a:solidFill><a:ln><a:noFill\/><\/a:ln>/, `stock ${index}: up bars in good (Accent 5)`);
-  assert.match(stock, /<c:downBars><c:spPr><a:solidFill><a:schemeClr val="accent4"\/><\/a:solidFill><a:ln><a:noFill\/><\/a:ln>/, `stock ${index}: down bars in bad (Accent 4)`);
+  assert.match(stock, /<c:upDownBars><c:gapWidth val="70"\/><c:upBars><c:spPr><a:solidFill><a:srgbClr val="15803D"\/><\/a:solidFill><a:ln><a:noFill\/><\/a:ln>/, `stock ${index}: up bars in positive (the default engine green)`);
+  assert.match(stock, /<c:downBars><c:spPr><a:solidFill><a:srgbClr val="B91C1C"\/><\/a:solidFill><a:ln><a:noFill\/><\/a:ln>/, `stock ${index}: down bars in negative (the default engine red)`);
   assert.doesNotMatch(xml, /<c:legend>/, `stock ${index}: no legend by default`);
 }
-// The highlight on the second stock chart is drawn only in the preview, and says so.
-const adapted = diagnostics.filter(diagnostic => diagnostic.code === 'chart-option-adapted');
-assert.equal(adapted.length, 1, 'one adaptation, for the highlighted stock chart');
-assert.match(adapted[0].message, /stock chart's up and down bars have one color each/);
-assert.equal(adapted[0].path, 'slides.1.blocks.0.chart.highlight');
+// The example writes no stock highlight; one is dropped, with its up and down colors kept, and the export says so.
+assert.deepEqual(diagnostics.filter(diagnostic => diagnostic.code === 'chart-option-adapted'), [], 'the example adapts nothing');
+{
+  const notes = [];
+  const stock = deck.slides[0].blocks[0].chart;
+  const highlighted = unzipSync(await toPptx({slides: [{title: 'Stock', chart: {...stock, highlight: {categories: [stock.data.rows[1][0]]}}}]}, {onDiagnostic: note => notes.push(note)}));
+  const plain = unzipSync(await toPptx({slides: [{title: 'Stock', chart: stock}]}));
+  const part = files => decoder.decode(files[Object.keys(files).find(name => /^ppt\/charts\/chart\d+\.xml$/.test(name))]);
+  assert.equal(part(highlighted).replace(/<c:upDownBars>[\s\S]*$/, ''), part(plain).replace(/<c:upDownBars>[\s\S]*$/, ''), 'no period is muted');
+  const adapted = notes.filter(note => note.code === 'chart-option-adapted');
+  assert.deepEqual(adapted.map(note => [note.option, note.path]), [['highlight.categories', 'slides.0.chart.highlight.categories']]);
+  assert.match(adapted[0].message, /stock chart's up and down bars have one color each/);
+}
 
 // 2. Sunburst: the chartex construct.
 {
@@ -74,13 +82,40 @@ assert.equal(adapted[0].path, 'slides.1.blocks.0.chart.highlight');
   const points = [...xml.matchAll(/<cx:dataPt idx="(\d+)"><cx:spPr><a:solidFill><a:srgbClr val="([0-9A-F]{6})"\/><\/a:solidFill><a:ln w="12700"><a:solidFill>[\s\S]*?<\/a:solidFill><\/a:ln><\/cx:spPr><\/cx:dataPt>/g)].map(([, idx, color]) => [Number(idx), color]);
   // 3 channels, 7 departments (Decor has no product) and 10 products: one colored point per segment, each with the 1 pt separator.
   assert.equal(points.length, 20, `one data point per segment (${points.length})`);
-  assert.deepEqual(points.map(([idx]) => idx), Array.from({length: 20}, (_, idx) => idx), 'leaves by row (11), then the inner segments (9)');
+  assert.deepEqual(points.map(([idx]) => idx), Array.from({length: 20}, (_, idx) => idx), 'one contiguous index for each plotted segment');
   assert.match(xml, /<cx:dataLabels pos="ctr">[\s\S]*?<cx:visibility seriesName="0" categoryName="1" value="0"\/>/, 'category-name labels at the center of each segment');
   // The highlighted sunburst: the named product's segments are the accent, every other segment the same muted color.
   const highlighted = chartex[1];
   const fills = [...highlighted.matchAll(/<cx:dataPt idx="\d+"><cx:spPr><a:solidFill>(<a:(?:srgbClr|schemeClr) val="\w+"\/?>)/g)].map(([, color]) => color);
   const counts = fills.reduce((all, color) => ({...all, [color]: (all[color] ?? 0) + 1}), {});
   assert.deepEqual(Object.values(counts).sort((a, b) => a - b), [3, 8], `three Plates segments stand out, eight are muted (${JSON.stringify(counts)})`);
+  // With the parent first, Plates is North's third, South's second and West's first child.
+  const accentPoints = xml => [...xml.matchAll(/<cx:dataPt idx="(\d+)"><cx:spPr><a:solidFill><a:schemeClr val="accent1"/g)].map(match => Number(match[1]));
+  assert.deepEqual(accentPoints(highlighted), [3, 6, 9], 'Plates in every region, not a parent or a sibling');
+  const labels = [...highlighted.matchAll(/<cx:dataLabel idx="(\d+)">[\s\S]*?<a:solidFill><a:srgbClr val="(\w+)"/g)];
+  assert.equal(labels.length, 11);
+  assert.deepEqual(labels.filter(match => match[2] !== labels[0][2]).map(match => Number(match[1])), [3, 6, 9], 'contrasting labels follow the same points');
+
+  // A short branch, a repeated leaf and an intervening branch all change the point numbering.
+  const varied = structuredClone(deck);
+  chartsOf(varied)[3].data.rows = [
+    ['North', 'A', 'Mugs', 5], ['North', 'B', 'Plates', 3], ['North', 'C', 'Plates', 4],
+    ['West', 'D', null, 2], ['North', 'E', 'Plates', 1],
+  ];
+  const variedXml = decoder.decode(unzipSync(await toPptx(varied))['ppt/charts/chartEx2.xml']);
+  assert.deepEqual(accentPoints(variedXml), [2, 3, 6], 'restart the parent after West and number duplicate leaves separately');
+
+  // A subtotal reuses the active parent. Repeated rows without an outer label share that parent too.
+  const sparse = chartsOf(varied)[3];
+  sparse.data.rows = [
+    ['North', 'A', 'Mugs', 5], ['North', 'B', null, 3], ['North', 'C', 'Plates', 4],
+    ['West', 'D', null, 2], ['West', 'E', null, 5], [null, 'F', 'Orphan', 19], ['South', 'G', 'Plates', 1],
+  ];
+  const sparseBytes = await toPptx(varied);
+  const sparseXml = decoder.decode(unzipSync(sparseBytes)['ppt/charts/chartEx2.xml']);
+  assert.deepEqual(accentPoints(sparseXml), [2, 5], 'a shortened path is not another outer segment');
+  assert.doesNotMatch(sparseXml, /<cx:pt idx="5">/, 'a row without a root has no plotted name or weight');
+  assert.deepEqual(chartsOf(await fromPptx(sparseBytes))[3].data, sparse.data, 'the record retains every authored cell, even in an unplotted row');
 }
 
 // 3. Round trip from the data record: the authored charts come back exactly.
@@ -105,4 +140,4 @@ assert.deepEqual(native[2].data.columns.map(column => typeof column === 'string'
 assert.deepEqual(native[2].data.rows, source[2].data.rows, 'sunburst: the cells, an empty product as null');
 assert.deepEqual(native[3].data.columns.map(column => typeof column === 'string' ? column : column.name), ['Region', 'Product', 'Units sold'], 'mapped sunburst: the category, the mapped level and the value');
 
-console.log('Stock and sunburst export passed: c:stockChart (four unlined series, hiLowLines, upDownBars with scheme colors in CT_StockChart order, highlight preview-only), chartex sunburst (levels leaf first, per-segment colors with separators, highlight), and both round trips.');
+console.log('Stock and sunburst export passed: c:stockChart (four unlined series, hiLowLines, upDownBars in the positive and negative named colors in CT_StockChart order, no highlight), chartex sunburst (levels leaf first, per-segment colors with separators, highlight), and both round trips.');

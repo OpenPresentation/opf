@@ -5,14 +5,14 @@
       "fontWeight": 600,
       "rule": "above"
     },
-    "opener": {
+    "titleSlide": {
       "title": {
         "fontSize": 60,
         "align": "center",
         "rule": {
           "position": "below",
           "length": 120,
-          "thickness": 4,
+          "width": 4,
           "color": "accent2"
         }
       }
@@ -28,7 +28,7 @@
         "opening": {
           "name": "Opening",
           "design": {
-            "opener": {
+            "titleSlide": {
               "title": {
                 "align": "end"
               }

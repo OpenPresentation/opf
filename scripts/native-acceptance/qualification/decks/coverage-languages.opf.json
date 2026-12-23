@@ -48,7 +48,7 @@
               ]
             },
             "legend": "top",
-            "dataLabels": true
+            "dataLabels": "all"
           }
         }
       ]

@@ -2,28 +2,22 @@
   "deck": "gallery/business-functions/defect-escape-reduction-review.opf.json",
   "entries": {
     "gallery/business-functions/defect-escape-reduction-review.opf.json#0": {
-      "sha256": "d74202cec36b3cc74348a881cfd5cc015b33ba398219758744aa4149e917bb83",
-      "bytes": 6578
+      "sha256": "1b592c479bb506c3eda82a135ba8a24a8146fc20a838f9169f64d276e13ade9c"
     },
     "gallery/business-functions/defect-escape-reduction-review.opf.json#1": {
-      "sha256": "b9a4822c9e8529de2c025338d9609251ff0a936e245e3f9daa33fac9fde356ec",
-      "bytes": 11179
+      "sha256": "0e99f7d251cd5158c06297fa8d126300837ac867d365ea7caef41684b9050c08"
     },
     "gallery/business-functions/defect-escape-reduction-review.opf.json#2": {
-      "sha256": "c50b291294975c54c32bc377830d05ddb4f67e85efd25529a7e2235e8f06f03b",
-      "bytes": 9601
+      "sha256": "d99b2e68732cfa590134dbbaba34baa49a486cc484f5132cbf09e740c9b44b0e"
     },
     "gallery/business-functions/defect-escape-reduction-review.opf.json#3": {
-      "sha256": "d87f95e0de409cf18a1de1580407981c68f2d331e9bf51c8805de433c6788b8b",
-      "bytes": 8363
+      "sha256": "004f60909f777b1c28cff979cba93496b9bbfe2b7f80163113ad399d383588dd"
     },
     "gallery/business-functions/defect-escape-reduction-review.opf.json#4": {
-      "sha256": "5e19e0a75c1e4881c77b989c255319af902e7a8fc38e8b91fe54c4afa16739a9",
-      "bytes": 12978
+      "sha256": "aca96bcc68979ac91bef0f3f8deb42ece79115b64b7aa7818a5ffaa0dd9cade5"
     },
     "gallery/business-functions/defect-escape-reduction-review.opf.json#5": {
-      "sha256": "2682685381659887f79bc538f1b01f511a1d93b540a8028803592b863249ab82",
-      "bytes": 8440
+      "sha256": "be7772031d87a5139058145ebec9b7972389a5e27736d57167525e9d6b8c42af"
     }
   }
 }

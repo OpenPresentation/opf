@@ -2,28 +2,22 @@
   "deck": "gallery/presentation-types/executive-workshop-facilitation.opf.json",
   "entries": {
     "gallery/presentation-types/executive-workshop-facilitation.opf.json#0": {
-      "sha256": "002097862d0ad7180ffa6f0cbea014b8281fe815686f733465bb0cb5933ae78f",
-      "bytes": 6029
+      "sha256": "05ee4e836dffcf8379e8b7e88d8815aabd3913c6ec31810f571d66495d6638ad"
     },
     "gallery/presentation-types/executive-workshop-facilitation.opf.json#1": {
-      "sha256": "8ef4d5847577cf55ec38f0322dbc46a0b67a896d1cf3b4788636034531604b0d",
-      "bytes": 10852
+      "sha256": "a2c30779ccd28b44ae750bed9f09ec5ade85df617baa0de55fa753f27460bd13"
     },
     "gallery/presentation-types/executive-workshop-facilitation.opf.json#2": {
-      "sha256": "008e123fb638050e302255ba11bf5ae34c29970fc4ada9d771a7250af48de9d6",
-      "bytes": 4149
+      "sha256": "9a8d5993027abef6af4a25e30c9ec3dc12187426205850322689a5494b47c42d"
     },
     "gallery/presentation-types/executive-workshop-facilitation.opf.json#3": {
-      "sha256": "1ccf6ae389332eff1ba3f493d1dc852705ee647eda87d60f387acf6cc796ca80",
-      "bytes": 8068
+      "sha256": "c569a6de5d2ecf8ade7681ddbc00401a48ab2907ea5c1540b884ae7d9954becc"
     },
     "gallery/presentation-types/executive-workshop-facilitation.opf.json#4": {
-      "sha256": "1cce7bd17767a7b4cfa932bb970701bbea7a2d488a4ccbd62310b84b43b60191",
-      "bytes": 12642
+      "sha256": "f0d451d3d8b9d8bc3563ae5f8800612604ab8b94a709405ed0a243389f9d7d21"
     },
     "gallery/presentation-types/executive-workshop-facilitation.opf.json#5": {
-      "sha256": "de8927ecce8e2ef0cdf3258d8f630b3353dc3b7154d0bda791d7a12fb8b0277a",
-      "bytes": 8372
+      "sha256": "9920b93ed3eace0cd64825e7bec68f170355213dc6935081b47f446ac07165c0"
     }
   }
 }

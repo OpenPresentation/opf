@@ -39,7 +39,7 @@ assert.equal(api.runtimePolicy.deterministicLocalExecution, true);
 
 // RR-28: the player and the <opf-deck> element are public entry points; importing them on a server defines nothing.
 for (const key of ["./player", "./element", "./element/define", "./preview-fonts", "./preview-fonts-node"]) assert.ok(pkg.exports[key], `Missing export ${key}`);
-assert.deepEqual(pkg.sideEffects, ["./dist/element-define.js"], "Only the tag registration file may have side effects");
+assert.deepEqual(pkg.sideEffects, ["./dist/element-define.js", "./dist/opf-render.min.js"], "Only the tag registration file and the one-file build (it defines the global OPFRender) may have side effects");
 const element = await import(new URL("../dist/element.js", import.meta.url));
 assert.equal(typeof element.defineOpfDeck, "function");
 assert.equal(typeof element.toHtml, "function");
@@ -47,7 +47,7 @@ assert.equal(element.defineOpfDeck(), undefined);
 assert.equal(typeof (await import(new URL("../dist/player.js", import.meta.url))).present, "function");
 
 // RR-63: the converters and the font packages are optional peers, never runtime dependencies: an SVG-only install holds none of them.
-for (const name of ["pdf-lib", "@resvg/resvg-js", "sharp"]) {
+for (const name of ["pdf-lib", "resvg-napi", "sharp"]) {
   assert.equal(pkg.dependencies[name], undefined, `${name} must not be a runtime dependency`);
   assert.ok(pkg.peerDependencies[name], `${name} must be a peer dependency`);
   assert.equal(pkg.peerDependenciesMeta[name]?.optional, true, `${name} must be an optional peer`);

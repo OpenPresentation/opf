@@ -19,13 +19,13 @@ const THEME_REFERENCE = /^\+(mj|mn)-(lt|ea|cs)$/;
 const THEME_SLOT = {lt: 'latin', ea: 'ea', cs: 'cs'};
 const FIXED_PITCH = 1;
 
-// Per-script theme fonts (`<a:font script="…">`) written by the vendored
+// Per-script theme fonts (`<a:font script="…">`) written by the
 // PptxGenJS theme (4.0.1 and pptxgenjs-plus 4.3.4). They are Office's defaults for scripts the deck
 // declares no font for. PowerPoint uses one only for text in that script, and
 // it does not list them in "Fonts Used". The check allows exactly these
 // script/typeface pairs in the presentation theme; any other supplement fails
 // unless it names a chosen font. test/typeface-inventory.mjs pins this list to
-// the vendored theme.
+// the written theme.
 const supplement = entries => Object.freeze(Object.fromEntries(entries.split('|').map(pair => pair.split('='))));
 const SHARED_SCRIPTS = 'Hang=맑은 고딕|Hant=新細明體|Ethi=Nyala|Beng=Vrinda|Gujr=Shruti|Knda=Tunga|Guru=Raavi|Cans=Euphemia|Cher=Plantagenet Cherokee|Yiii=Microsoft Yi Baiti|Tibt=Microsoft Himalaya|Thaa=MV Boli|Deva=Mangal|Telu=Gautami|Taml=Latha|Syrc=Estrangelo Edessa|Orya=Kalinga|Mlym=Kartika|Laoo=DokChampa|Sinh=Iskoola Pota|Mong=Mongolian Baiti|Uigh=Microsoft Uighur|Geor=Sylfaen|Armn=Arial|Bugi=Leelawadee UI|Bopo=Microsoft JhengHei|Java=Javanese Text|Lisu=Segoe UI|Mymr=Myanmar Text|Nkoo=Ebrima|Olck=Nirmala UI|Osma=Ebrima|Phag=Phagspa|Syrn=Estrangelo Edessa|Syrj=Estrangelo Edessa|Syre=Estrangelo Edessa|Sora=Nirmala UI|Tale=Microsoft Tai Le|Talu=Microsoft New Tai Lue|Tfng=Ebrima';
 export const THEME_SCRIPT_SUPPLEMENTS = Object.freeze({
@@ -204,8 +204,23 @@ function masterTheme(entries) {
     }
     return targets.get(path);
   };
+  // A chart, chartex, chart style or SmartArt part takes the theme of the slide that owns it (its own relationships name no theme).
+  let owners;
+  const ownerOf = path => {
+    if (!owners) {
+      owners = new Map();
+      for (const slide of Object.keys(entries).filter(name => /^ppt\/slides\/[^/]+\.xml$/.test(name))) {
+        for (const rel of related(slide)) {
+          if (!/^(?:chart|chartEx|diagramData|diagramDrawing)$/.test(rel.type)) continue;
+          if (!owners.has(rel.path)) owners.set(rel.path, slide);
+          for (const style of related(rel.path)) if (/^chart(?:Style|ColorStyle)$/.test(style.type) && !owners.has(style.path)) owners.set(style.path, slide);
+        }
+      }
+    }
+    return owners.get(path);
+  };
   return part => {
-    let path = part;
+    let path = /^ppt\/(?:charts|diagrams)\//.test(part) ? ownerOf(part) : part;
     for (let depth = 0; depth < 4 && path; depth++) {
       if (!/^ppt\/(?:slides|slideLayouts|slideMasters|notesSlides|notesMasters)\/[^/]+\.xml$/.test(path)) return undefined;
       const rels = related(path);

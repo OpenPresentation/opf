@@ -54,9 +54,9 @@ export const FORMAT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "Revenue", image: IMG("team"), fit: "cover" },
   ),
   "opf/chip-unsupported-payload": ex(
-    "Put the chip on the list, metric or group whose icons it styles, or remove it. A shape's icon has no chip; its color is `iconColor`.",
-    { title: "Plan", blocks: [{ text: "Launch in March", chip: { shape: "roundRect" } }] },
-    { title: "Plan", blocks: [{ items: ["Launch in March", "Grow in April"], chip: { shape: "roundRect" } }] },
+    "Put the icon look on the list, metric or group whose icons it styles, or remove it. A shape's icon has no chip; its color is `icon.color`.",
+    { title: "Plan", blocks: [{ text: "Launch in March", icon: { chip: { shape: "roundRect" } } }] },
+    { title: "Plan", blocks: [{ items: ["Launch in March", "Grow in April"], icon: { chip: { shape: "roundRect" } } }] },
   ),
   "opf/align-unsupported-payload": ex(
     "Put `align` on a text, quote, metric, shape or group block, or remove it: a list keeps its bullets at the start edge, so centered lines are written as one-line text blocks in a group with `align`.",
@@ -187,6 +187,11 @@ export const FORMAT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     "Use a built-in that exists (`deck.name`, `deck.description`, `deck.author`, `speaker.name`, `organization.name`, `slide.number`, ...), or declare your own variable under `variables`.",
     { slides: [{ title: "{{deck.nmae}}" }] },
     { name: "Q3 review", slides: [{ title: "{{deck.name}}" }] },
+  ),
+  "opf/diagram-highlight-unknown-name": ex(
+    "Name a node or set by its id or label as the diagram draws it, and a link by its two ends.",
+    { title: "Release flow", diagram: { source: "flowchart LR\n  A[Plan] --> B[Build] --> C[Ship]", highlight: { nodes: ["Launch"] } } },
+    { title: "Release flow", diagram: { source: "flowchart LR\n  A[Plan] --> B[Build] --> C[Ship]", highlight: { nodes: ["Ship"] } } },
   ),
   "opf/chart-highlight-unknown-name": ex(
     "Name a series or category the chart data has in `highlight`; a name that matches nothing highlights nothing.",

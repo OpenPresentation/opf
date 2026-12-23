@@ -35,7 +35,7 @@ for (const [name, values] of ordinary) {
   for (const type of ["column", "bar", "line-with-markers"]) {
     const label = `${name}/${type}`;
     const horizontal = type === "bar";
-    const input = { slides: [{ title: name, chart: { type, dataLabels: false, data: { columns: ["Category", "Value"], rows: values.map((v, i) => [`Item ${i + 1}`, v]) } } }] };
+    const input = { slides: [{ title: name, chart: { type, dataLabels: "none", data: { columns: ["Category", "Value"], rows: values.map((v, i) => [`Item ${i + 1}`, v]) } } }] };
     const before = JSON.stringify(input);
     assert.equal(validate(input, { only: ['format'] }).valid, true, `${label}: valid source`);
     const svg = toSvg(input, 1, { trace: true });
@@ -106,7 +106,7 @@ for (const [name, values, dropsZero, edge] of autoZero) {
   for (const type of ["column", "bar", "line", "line-with-markers", "area"]) {
     const label = `${name}/${type}`;
     const horizontal = type === "bar";
-    const input = { slides: [{ title: name, chart: { type, dataLabels: false, data: { columns: ["Category", "Value"], rows: values.map((v, i) => [`Item ${i + 1}`, v]) } } }] };
+    const input = { slides: [{ title: name, chart: { type, dataLabels: "none", data: { columns: ["Category", "Value"], rows: values.map((v, i) => [`Item ${i + 1}`, v]) } } }] };
     const svg = toSvg(input, 1, { trace: true });
     assert.equal(toSvg(input, 1, { trace: true }), svg, `${label}: deterministic bytes`);
     const lines = [...svg.matchAll(/<line\b([^>]*)\/>/g)].map(([, a]) => attributesOf(a));

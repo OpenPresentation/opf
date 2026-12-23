@@ -1,6 +1,6 @@
 {
   "name": "@openpresentation/opf-render",
-  "version": "0.37.1",
+  "version": "0.38.0",
   "description": "Deterministic local OPF renderer for SVG, PNG, and PDF output.",
   "license": "MIT",
   "type": "module",
@@ -64,6 +64,7 @@
       "types": "./dist/svg.d.ts",
       "default": "./dist/svg.js"
     },
+    "./opf-render.min.js": "./dist/opf-render.min.js",
     "./player": {
       "types": "./dist/player.d.ts",
       "default": "./dist/player.js"
@@ -90,8 +91,11 @@
     }
   },
   "types": "./dist/index.d.ts",
+  "unpkg": "dist/opf-render.min.js",
+  "jsdelivr": "dist/opf-render.min.js",
   "sideEffects": [
-    "./dist/element-define.js"
+    "./dist/element-define.js",
+    "./dist/opf-render.min.js"
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
@@ -149,7 +153,7 @@
   "dependencies": {
     "@openpresentation/opf": "workspace:^",
     "bidi-js": "1.1.0",
-    "fontkit": "^3.0.0",
+    "fontkit": "^3.1.1",
     "harfbuzzjs": "1.6.4",
     "pako": "3.0.3"
   },
@@ -198,7 +202,7 @@
     "@expo-google-fonts/roboto-mono": "0.4.2",
     "@expo-google-fonts/stix-two-math": "0.4.0",
     "@expo-google-fonts/tinos": "0.4.2",
-    "@resvg/resvg-js": "^2.6.2",
+    "resvg-napi": "0.15.2",
     "pdf-lib": "^1.17.1",
     "sharp": "^0.35.5"
   },
@@ -335,7 +339,7 @@
     "@expo-google-fonts/tinos": {
       "optional": true
     },
-    "@resvg/resvg-js": {
+    "resvg-napi": {
       "optional": true
     },
     "pdf-lib": {
@@ -394,12 +398,12 @@
     "@hyzyla/pdfium": "3.0.0",
     "@jspawn/qpdf-wasm": "0.0.2",
     "@napi-rs/canvas": "1.1.1",
-    "@resvg/resvg-js": "2.6.2",
+    "resvg-napi": "0.15.2",
     "axe-core": "4.14.0",
     "esbuild": "0.28.2",
     "pdf-lib": "1.17.1",
     "pdfjs-dist": "6.5.438",
-    "playwright": "1.65.0",
+    "playwright": "1.66.1",
     "sharp": "0.35.5"
   },
   "bin": {

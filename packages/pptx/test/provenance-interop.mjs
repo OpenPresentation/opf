@@ -77,18 +77,18 @@ try {
   const deck = {name: 'Interop', filename: 'interop-deck', extensions: {'x-vendor': {a: 1}}, tone: 'formal', purpose: 'inform',
     organization: {id: 'acme', name: 'Acme', logo: png}, assets: {spare: png},
     design: {fontScheme: 'arial', logo: 'var:organization.acme.logo'},
-    slides: [{id: 'one', layout: 'cover', title: 'One', subtitle: 'Two', section: 'Intro', extensions: {'x-s': true}, design: {logo: false}},
+    slides: [{id: 'one', layout: 'cover', title: 'One', subtitle: 'Two', section: 'Intro', extensions: {'x-s': true}, design: {logo: 'none'}},
       {title: 'Two', section: 'Intro', blocks: [{type: 'group', id: 'g', blocks: [{type: 'text', text: 'a'}, {type: 'text', text: 'b'}]}]}]};
   const bytes = await toPptx(deck, {timestamp: '2026-01-01T00:00:00Z', seed: 1});
   const entries = unzipSync(bytes);
   const tagValue = part => JSON.parse(Buffer.from(dec.decode(entries[part]).match(/\bval="([^"]+)"/)[1], 'hex').toString('utf8'));
   const document = tagValue('ppt/tags/opfDocument.xml'), slide = tagValue('ppt/tags/opfSlide1.xml');
   assert.deepEqual(Object.keys(document.supplement), ['design', 'metadata'], 'new document keys live under supplement');
-  // design.logo is a logo reference or false (RR-71); the logo itself is the organization's.
+  // design.logo is a logo reference or "none" (RR-71; "none" since 0.38); the logo itself is the organization's.
   assert.deepEqual(Object.keys(document.supplement.design), ['logo']); assert.equal(document.supplement.design.logo, 'var:organization.acme.logo', 'the deck logo reference is stored');
   assert.deepEqual(Object.keys(document.supplement.metadata).sort(), ['extensions', 'filename']);
   assert.equal(document.design.logo, undefined); assert.equal(document.metadata.filename, undefined);
-  assert.deepEqual(Object.keys(slide.supplement), ['design']); assert.equal(slide.supplement.design.logo, false, 'the slide logo is stored'); assert.equal(slide.design?.logo, undefined, 'the slide logo is not in the plain design (the slide has no other design key)');
+  assert.deepEqual(Object.keys(slide.supplement), ['design']); assert.equal(slide.supplement.design.logo, 'none', 'the slide logo is stored'); assert.equal(slide.design?.logo, undefined, 'the slide logo is not in the plain design (the slide has no other design key)');
 
   // The published importer keeps known provenance; v2 cover has no v1 alias and is reported once.
   const issues = [];
@@ -109,7 +109,7 @@ try {
   const current = await fromPptx(bytes);
   assert.equal(current.slides[0].layout,'cover','current importer restores the v2 layout identity');
   assert.equal(current.filename, 'interop-deck'); assert.deepEqual(current.extensions, {'x-vendor': {a: 1}});
-  assert.equal(current.design.logo, 'var:organization.acme.logo'); assert.equal(current.slides[0].design.logo, false);
+  assert.equal(current.design.logo, 'var:organization.acme.logo'); assert.equal(current.slides[0].design.logo, 'none');
   assert.deepEqual(current.organization, {id: 'acme', name: 'Acme', logo: png});
   assert.deepEqual(current.slides.map(item => item.section), ['Intro', 'Intro']);
   assert.equal(current.slides[1].blocks[0].type, 'group');
@@ -147,7 +147,7 @@ try {
     const square = png;
     const p2 = {name: 'Interop P2', narrative: 'problem-solution', audience: 'Executives',
       organization: {id: 'acme', name: 'Acme', role: 'primary', logo: square},
-      design: {fontScheme: {id: 'aptos'}, listBullet: 'image', background: {type: 'solid', color: '#FFFFFF'},
+      design: {fontScheme: {id: 'aptos'}, list: { bullet: 'image' }, background: {type: 'solid', color: '#FFFFFF'},
         header: {end: {image: 'var:organization.logo.icon'}}, footer: {start: {image: 'var:organization.logo.icon'}, center: {text: 'Confidential'}, end: {text: '{{slide.number}}'}}},
       slides: [{tag: 'Eyebrow', title: 'Cover', subtitle: 'Subtitle', layout: 'cover'},
         {title: 'Section', layout: 'section', section: 'Part one'},
@@ -165,7 +165,8 @@ try {
     assertNativeWords(parts, older);
     assert.equal(older.narrative, 'problem-solution'); assert.equal(older.audience, 'Executives');
     assert.deepEqual(older.design.fontScheme, {id: 'aptos'});
-    assert.equal(older.design.listBullet, 'image');
+    // design.list is new in 0.38 (0.37: listBullet), stored under supplement, which the published importer ignores.
+    assert.equal(older.design.list, undefined);
     // The old reader does not restore current logical zones or the authored token.
     // Its ordinary current content must include every displayed footer and cached slide number.
     for (let index = 0; index < 4; index++) {assert.ok(publicSlideText(older, index).includes('Confidential')); assert.deepEqual(nativeSlide(parts, index).fields.filter(field => field.type === 'slidenum').map(field => field.text), [String(index + 1)]);}
@@ -174,7 +175,7 @@ try {
     for (const entry of ['Alpha', 'Beta', 'Gamma']) assert.ok(JSON.stringify(older.slides[2]).includes(entry), `${entry} is kept`);
     const newer = await fromPptx(exported);
     assert.deepEqual(newer.design.fontScheme, {id: 'aptos'});
-    assert.equal(newer.design.listBullet, 'image');
+    assert.equal(newer.design.list?.bullet, 'image');
     assert.equal(newer.organization.logo, square);
     assert.deepEqual(newer.design.footer?.end, {text: '{{slide.number}}'}); assert.deepEqual(newer.design.footer?.center, {text: 'Confidential'});
     if (rich) {

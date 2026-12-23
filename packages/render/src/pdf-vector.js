@@ -1,3 +1,4 @@
+import { monochromeColorFonts } from "./color-fonts.js";
 import { loadFontFiles } from './font-files.js';
 import { FontEmbedder, FontLibrary, nominalAdvance } from "./pdf-fonts.js";
 import { actualTextFor, attributeClusters, layoutText } from "./pdf-text.js";
@@ -63,7 +64,7 @@ class Converter {
   constructor(options) {
     this.options = options;
     this.file = new PdfFile({ compress: options.compress !== false });
-    this.fonts = new FontLibrary({
+    this.fonts = new FontLibrary({ monochromeEmoji: true,
       onDiagnostic: (d) => this.diagnostic(d),
       genericFamilies: (generic) => {
         const base = generic === "monospace" || generic === "ui-monospace" ? options.monospaceFamily : generic === "sans-serif" || generic === "system-ui" || generic === "ui-sans-serif" ? options.sansSerifFamily : options.serifFamily ?? options.defaultFontFamily;
@@ -160,7 +161,7 @@ class Converter {
 
   async addPage(source, index) {
     let svg;
-    try { svg = parseXml(source); } catch (error) {
+    try { svg = parseXml(monochromeColorFonts(source)); } catch (error) {
       throw this.error("svg-too-deep", error instanceof Error ? error.message : String(error), {});
     }
     if (!svg) throw this.error("invalid-svg", "SVG input must contain a root <svg> element.", {});
@@ -486,6 +487,7 @@ class Converter {
   }
 
   setPaint(content, paint, kind) {
+    if (paint.mask) { content.states.set(paint.mask.name, paint.mask.object); content.op(`/${paint.mask.name} gs`); }
     if (paint.color) content.op(`${rgb(paint.color)} ${kind === "fill" ? "rg" : "RG"}`);
     else content.op(`/Pattern ${kind === "fill" ? "cs" : "CS"} /${content.pattern(paint.resource, paint.object)} ${kind === "fill" ? "scn" : "SCN"}`);
   }
@@ -559,9 +561,7 @@ class Converter {
     const stops = this.stops(def, ctx);
     if (!stops.length) return null;
     if (stops.length === 1) return { color: stops[0].color };
-    if (stops.some((stop) => stop.color.a < 1)) {
-      this.unsupported("pdf-unsupported-paint", "A gradient with transparent stops is drawn opaque in the vector PDF.", { element: def.attrs.id });
-    }
+    const translucent = stops.some((stop) => stop.color.a < 1);
     const spread = this.inheritedAttribute(def, "spreadMethod", ctx);
     if (spread === "reflect" || spread === "repeat") {
       this.unsupported("pdf-unsupported-paint", `spreadMethod="${spread}" is drawn as pad in the vector PDF.`, { element: def.attrs.id });
@@ -579,29 +579,42 @@ class Converter {
     };
     const transform = parseTransform(this.inheritedAttribute(def, "gradientTransform", ctx));
     const matrix = multiply(multiply(ctx.rel, unitMatrix), transform);
-    const functions = [], bounds = [], encode = [];
     const padded = [...stops];
     if (padded[0].offset > 0) padded.unshift({ offset: 0, color: padded[0].color });
     if (padded.at(-1).offset < 1) padded.push({ offset: 1, color: padded.at(-1).color });
-    for (let index = 0; index + 1 < padded.length; index++) {
-      functions.push(`<</FunctionType 2/Domain[0 1]/C0[${rgb(padded[index].color)}]/C1[${rgb(padded[index + 1].color)}]/N 1>>`);
-      if (index + 2 < padded.length) bounds.push(num(padded[index + 1].offset, 5));
-      encode.push("0 1");
-    }
-    const fn = functions.length === 1 ? functions[0] : `<</FunctionType 3/Domain[0 1]/Functions[${functions.join("")}]/Bounds[${bounds.join(" ")}]/Encode[${encode.join(" ")}]>>`;
-    let shading;
-    if (def.name === "linearGradient") {
-      const coords = [read("x1", 0), read("y1", 0), read("x2", units === "objectBoundingBox" ? 1 : ctx.page.width), read("y2", 0)];
-      shading = `<</ShadingType 2/ColorSpace/DeviceRGB/Coords[${coords.map((value) => num(value, 5)).join(" ")}]/Function ${fn}/Extend[true true]>>`;
-    } else {
+    // The stops as a stitched PDF function; `channels` turns a stop into its C0/C1 values (the color, or the alpha for the mask).
+    const stitched = (channels) => {
+      const functions = [], bounds = [], encode = [];
+      for (let index = 0; index + 1 < padded.length; index++) {
+        // Coincident SVG stops split adjacent intervals without adding a zero-width PDF interval.
+        if (padded[index].offset === padded[index + 1].offset) continue;
+        if (functions.length) bounds.push(num(padded[index].offset, 5));
+        functions.push(`<</FunctionType 2/Domain[0 1]/C0[${channels(padded[index].color)}]/C1[${channels(padded[index + 1].color)}]/N 1>>`);
+        encode.push("0 1");
+      }
+      return functions.length === 1 ? functions[0] : `<</FunctionType 3/Domain[0 1]/Functions[${functions.join("")}]/Bounds[${bounds.join(" ")}]/Encode[${encode.join(" ")}]>>`;
+    };
+    const geometry = (space, fn) => {
+      if (def.name === "linearGradient") {
+        const coords = [read("x1", 0), read("y1", 0), read("x2", units === "objectBoundingBox" ? 1 : ctx.page.width), read("y2", 0)];
+        return `<</ShadingType 2/ColorSpace/${space}/Coords[${coords.map((value) => num(value, 5)).join(" ")}]/Function ${fn}/Extend[true true]>>`;
+      }
       const half = units === "objectBoundingBox" ? 0.5 : ctx.page.width / 2;
       const cx = read("cx", half), cy = read("cy", half), r = read("r", half);
       const fx = read("fx", cx), fy = read("fy", cy);
-      shading = `<</ShadingType 3/ColorSpace/DeviceRGB/Coords[${[fx, fy, 0, cx, cy, r].map((value) => num(value, 5)).join(" ")}]/Function ${fn}/Extend[true true]>>`;
-    }
+      return `<</ShadingType 3/ColorSpace/${space}/Coords[${[fx, fy, 0, cx, cy, r].map((value) => num(value, 5)).join(" ")}]/Function ${fn}/Extend[true true]>>`;
+    };
+    const shading = geometry("DeviceRGB", stitched((color) => rgb(color)));
     const resource = `P${++this.counters.P}`;
     const object = this.file.add(`/Type/Pattern/PatternType 2/Matrix[${matrix.map((value) => num(value, 5)).join(" ")}]/Shading ${shading}`);
-    return { resource, object };
+    if (!translucent) return { resource, object };
+    // Transparent stops: the alpha of the stops is a luminosity soft mask whose gray shading follows the same geometry. The mask
+    // is drawn in the user space the paint is applied in (the CTM at the `gs`), so it takes the gradient's own matrix without `rel`.
+    const maskShading = geometry("DeviceGray", stitched((color) => num(color.a, 5)));
+    const userMatrix = multiply(unitMatrix, transform);
+    const group = this.file.addStream(`/Type/XObject/Subtype/Form/FormType 1/BBox[-100000 -100000 100000 100000]/Group<</S/Transparency/CS/DeviceGray>>/Resources<</Shading<</Sh ${maskShading}>>>>`, `q ${matrixOps(userMatrix)} /Sh sh Q`);
+    const state = this.file.add(`/Type/ExtGState/SMask<</Type/Mask/S/Luminosity/G ${ref(group)}>>`);
+    return { resource, object, mask: { name: `GS${++this.counters.GS}`, object: state } };
   }
 
   async tilingPattern(def, ctx, commands) {
@@ -979,11 +992,22 @@ class Converter {
     const rootAttrs = page.svg.attrs;
     const standalone = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${page.width}" height="${page.height}" viewBox="${escapeAttribute(rootAttrs.viewBox ?? `0 0 ${page.width} ${page.height}`)}">${defs.join("")}${open}${serialize(node, onlyLocalReferences)}${"</g>".repeat(chain.length)}</svg>`;
     const scale = this.options.rasterFallbackScale;
-    const { png } = await this.options.rasterize(standalone, scale);
-    const { data, info } = await requireCodec(this.options).rgba(png, { orient: false });
-    let minX = info.width, minY = info.height, maxX = -1, maxY = -1;
-    for (let y = 0; y < info.height; y++) for (let x = 0; x < info.width; x++) {
-      if (data[(y * info.width + x) * 4 + 3]) { if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; }
+    // The Node rasterizer gives the pixels; the browser's canvas gives a PNG.
+    const drawn = await this.options.rasterize(standalone, scale);
+    const { data, info } = drawn.pixels ? { data: drawn.pixels, info: { width: drawn.width, height: drawn.height } } : await requireCodec(this.options).rgba(drawn.png, { orient: false });
+    // The box of the pixels that hold anything: the element is a small part of the page, so each row is read only up to the box known so far.
+    let minX = info.width, minY = -1, maxX = -1, maxY = -1;
+    for (let y = 0; y < info.height; y++) {
+      const row = y * info.width * 4 + 3;
+      let from = 0;
+      while (from < info.width && !data[row + from * 4]) from++;
+      if (from === info.width) continue;
+      if (minY < 0) minY = y;
+      maxY = y;
+      if (from < minX) minX = from;
+      let to = info.width - 1;
+      while (to > maxX && !data[row + to * 4]) to--;
+      if (to > maxX) maxX = to;
     }
     if (maxX < 0) return;
     const w = maxX - minX + 1, h = maxY - minY + 1;

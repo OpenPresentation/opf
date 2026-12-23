@@ -62,9 +62,9 @@
           "appearance": "light",
           "src": "asset:bg-cover",
           "fit": "cover",
-          "overlay": false
+          "overlay": "none"
         },
-        "footer": false
+        "footer": "none"
       },
       "blocks": [
         {
@@ -209,7 +209,7 @@
           "appearance": "light",
           "src": "asset:bg-why",
           "fit": "cover",
-          "overlay": false
+          "overlay": "none"
         },
         "footer": {
           "start": {
@@ -405,7 +405,7 @@
           "appearance": "light",
           "src": "asset:bg-cost",
           "fit": "cover",
-          "overlay": false
+          "overlay": "none"
         },
         "footer": {
           "start": {
@@ -693,7 +693,7 @@
           "appearance": "light",
           "src": "asset:bg-gap",
           "fit": "cover",
-          "overlay": false
+          "overlay": "none"
         },
         "footer": {
           "start": {
@@ -942,9 +942,9 @@
           "appearance": "light",
           "src": "asset:bg-ai",
           "fit": "cover",
-          "overlay": false
+          "overlay": "none"
         },
-        "footer": false
+        "footer": "none"
       },
       "blocks": [
         {
@@ -1079,7 +1079,7 @@
           "appearance": "light",
           "src": "asset:bg-different",
           "fit": "cover",
-          "overlay": false
+          "overlay": "none"
         }
       },
       "blocks": [
@@ -1219,7 +1219,7 @@
           "appearance": "light",
           "src": "asset:bg-method",
           "fit": "cover",
-          "overlay": false
+          "overlay": "none"
         }
       },
       "blocks": [
@@ -1486,7 +1486,7 @@
           "appearance": "light",
           "src": "asset:bg-programs",
           "fit": "cover",
-          "overlay": false
+          "overlay": "none"
         }
       },
       "blocks": [
@@ -1845,7 +1845,7 @@
           "appearance": "light",
           "src": "asset:bg-makeover",
           "fit": "cover",
-          "overlay": false
+          "overlay": "none"
         }
       },
       "blocks": [
@@ -2345,7 +2345,7 @@
           "appearance": "light",
           "src": "asset:bg-formats",
           "fit": "cover",
-          "overlay": false
+          "overlay": "none"
         }
       },
       "notes": "Most clients combine two or three of these. A kickoff workshop, a cohort for the core team, and coaching for the leaders who present most often.",
@@ -2708,7 +2708,7 @@
           "appearance": "light",
           "src": "asset:bg-included",
           "fit": "cover",
-          "overlay": false
+          "overlay": "none"
         }
       },
       "notes": "Every learner leaves with more than notes from a session: three courses, twenty practice challenges, a sixty-page workbook, twenty templates, a visualization guide and our three frameworks.",
@@ -2882,9 +2882,9 @@
           "appearance": "light",
           "src": "asset:bg-case",
           "fit": "cover",
-          "overlay": false
+          "overlay": "none"
         },
-        "footer": false
+        "footer": "none"
       },
       "blocks": [
         {
@@ -3283,7 +3283,7 @@
           "appearance": "light",
           "src": "asset:bg-voices",
           "fit": "cover",
-          "overlay": false
+          "overlay": "none"
         }
       },
       "notes": "In their own words. The theme is the same across finance, supply chain and sales: practical, immediate, and it spreads across the team.",
@@ -3446,7 +3446,7 @@
           "appearance": "light",
           "src": "asset:bg-plan",
           "fit": "cover",
-          "overlay": false
+          "overlay": "none"
         }
       },
       "blocks": [
@@ -3745,7 +3745,7 @@
           "appearance": "light",
           "src": "asset:bg-next",
           "fit": "cover",
-          "overlay": false
+          "overlay": "none"
         }
       },
       "blocks": [
@@ -4020,9 +4020,9 @@
           "appearance": "light",
           "src": "asset:bg-closing",
           "fit": "cover",
-          "overlay": false
+          "overlay": "none"
         },
-        "footer": false
+        "footer": "none"
       },
       "blocks": [
         {

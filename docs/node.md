@@ -70,9 +70,9 @@ The condition also decides how `validate` runs the JSON Schemas; see [Edge runti
 ## Edge runtimes: validators that never compile code
 
 `validate` checks a document against the JSON Schemas with Ajv, and Ajv compiles each schema to JavaScript with `new Function` the
-first time it is used. Cloudflare Workers, Vercel Edge and a page under a Content-Security-Policy without `unsafe-eval` refuse
-code generation from strings (Workers: "Code generation from strings disallowed for this context", while a request is handled), so
-on those hosts the package ships the same validators compiled at build time (Ajv's standalone code generation, `scripts/validators-codegen.mjs`).
+first time it is used. That takes several hundred milliseconds in every new process, and Cloudflare Workers, Vercel Edge and a page
+under a Content-Security-Policy without `unsafe-eval` refuse code generation from strings (Workers: "Code generation from strings
+disallowed for this context", while a request is handled). So the package also ships the same validators compiled at build time (Ajv's standalone code generation, `scripts/validators-codegen.mjs`).
 They give the same verdicts and the same findings: `test/precompiled-validators.test.mjs` compares them with Ajv on every example deck,
 on catalog records and on random mutants of both, and on every `oneOf` and `anyOf` branch of the schemas.
 
@@ -81,13 +81,13 @@ host needs no alias, no build step and no option:
 
 | Condition | Validators |
 | --- | --- |
-| `workerd` (Cloudflare Workers), `worker`, `edge-light` (Vercel Edge) | precompiled; no code is generated at runtime |
-| `node`, `bun`, `deno`, `browser`, `default` | Ajv, compiled on the first `validate` of the process |
+| `node` (Node, Bun and Deno), `workerd` (Cloudflare Workers), `worker`, `edge-light` (Vercel Edge) | precompiled; no code is generated at runtime |
+| `browser`, `default` | Ajv, compiled on the first `validate` of the process |
 
 Wrangler and OpenNext set `workerd`, `worker` and `browser` when they bundle a Worker, and the Edge runtime of Next.js sets `edge-light`,
-so a Worker needs nothing from you. Two cases do not get them by condition. Code that runs on a worker but was bundled for Node (a
-Next.js route handler that Turbopack or webpack resolved with the `node` condition before OpenNext packaged it, for one), and a browser
-page under a strict Content-Security-Policy. Import the precompiled validators once, before the first `validate`:
+so a Worker needs nothing from you. Code that runs on a worker but was
+bundled for Node (a Next.js route handler that OpenNext packaged) gets them through the `node` condition. One case does not get them by
+condition: a browser page under a strict Content-Security-Policy. Import the precompiled validators once, before the first `validate`:
 
 ```ts
 import "@openpresentation/opf/precompiled"; // installs the build-time validators for this process; it exports nothing
@@ -96,7 +96,7 @@ import "@openpresentation/opf/precompiled"; // installs the build-time validator
 The price is size: the precompiled validators add about 78 KB gzipped (1.4 MB minified, mostly generated code) to the browser-safe
 build, which is why the browser keeps Ajv by default. In the package they are one minified chunk of `dist/` (1.5 MB, 121 KB gzipped;
 the schemas are shared with the rest of the package, not copied), which adds about 125 KB to the tarball. On the first `validate` they save the time Ajv spends compiling the schemas
-(the first `validate` took about 100 ms with Ajv and about 10 ms precompiled in Node). A schema you compile yourself with Ajv is not covered: the precompiled build validates the OPF schemas that
+(several hundred milliseconds in a new Node process, about 10 ms precompiled). A schema you compile yourself with Ajv is not covered: the precompiled build validates the OPF schemas that
 ship in the package.
 
 The `workerd` CI lane (`packages/javascript/test/workerd.test.mjs`, in the core job of `ci.yml`) bundles the package the way Wrangler
@@ -118,7 +118,7 @@ which the package exports under the `node` condition for the CLI only; it is not
 
 ```sh
 npm install @openpresentation/opf @openpresentation/opf-render @openpresentation/opf-pptx \
-  @resvg/resvg-js sharp pdf-lib \
+  resvg-napi@0.15.2 sharp pdf-lib \
   @expo-google-fonts/roboto@0.4.3 @expo-google-fonts/roboto-mono@0.4.2 @expo-google-fonts/caladea@0.4.2 \
   @expo-google-fonts/arimo@0.4.3 @expo-google-fonts/tinos@0.4.2 @expo-google-fonts/cousine@0.4.3 \
   @expo-google-fonts/gelasio@0.4.1 @expo-google-fonts/noto-sans@0.4.2
@@ -128,7 +128,7 @@ npm install @openpresentation/opf @openpresentation/opf-render @openpresentation
 for you, and an application that only reads, validates or converts between deck forms needs neither. Core loads them the
 first time a call needs them, from core's own install location and then from the working directory; a missing one throws
 `peer-not-installed` with the install command. What each output needs is listed in [the CLI reference](cli.md#install): PNG
-needs `@resvg/resvg-js` and `sharp`, raster PDF `pdf-lib`, pictures in a PDF `sharp`, every drawn format the font packages its deck's faces use, and
+needs `resvg-napi` and `sharp`, raster PDF `pdf-lib`, pictures in a PDF `sharp`, every drawn format the font packages its deck's faces use, and
 `.pptx` input or output `@openpresentation/opf-pptx`.
 
 ## `convert(input, output, options?)`

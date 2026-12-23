@@ -182,7 +182,7 @@ export function resolveLogo(presentation: unknown, slide: unknown, options: Reso
     [isRecord(presentation) && isRecord(presentation.design) ? presentation.design.logo : undefined, "design.logo"],
   ];
   for (const [value, path] of levels) {
-    if (value === false) return null;
+    if (value === "none") return null;
     if (typeof value !== "string") continue;
     const parsed = parseLogoName(value, presentation);
     if (!parsed || "error" in parsed || !value.startsWith("var:")) continue;

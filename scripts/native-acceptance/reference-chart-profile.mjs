@@ -831,15 +831,15 @@ export function assertReferenceWitnessSource(archive, source) {
         if (ref.label !== undefined) {
           assert.equal(
             String(labels[0]["c:idx"]?.val),
-            String(ref.labelPosition === "start" ? 0 : wanted.data.rows.length - 1),
+            String((ref.label?.position ?? ref.labelPosition) === "start" ? 0 : wanted.data.rows.length - 1),
             "Label endpoint differs",
           );
-          assert.equal(richText(labels[0]["c:tx"]), ref.label, "Verbatim native label differs");
+          assert.equal(richText(labels[0]["c:tx"]), ref.label?.text ?? ref.label, "Verbatim native label differs");
         }
       } else {
         assert.equal(owned.value, ref.value, "Bound overlay authored value differs");
         assert.equal(owned.axis, ref.axis ?? "value");
-        assert.equal(owned.labelPosition, ref.labelPosition ?? "end");
+        assert.equal(owned.labelPosition, (ref.label?.position ?? ref.labelPosition) ?? "end");
         if (singletonPairs) {
           const {category,value} = singletonPairs[ref.axis === 'secondary' ? 'secondary' : 'value'];
           assert.deepEqual(Object.keys(owned.axisIds ?? {}).sort(), ['category','value'], 'Explicit singleton axis IDs missing');
@@ -855,7 +855,7 @@ export function assertReferenceWitnessSource(archive, source) {
           "Bound overlay line missing/duplicate",
         );
         assert.equal(
-          slide.shapes.filter((x) => x.name === owned.id + " label" && x.text === ref.label).length,
+          slide.shapes.filter((x) => x.name === owned.id + " label" && x.text === (ref.label?.text ?? ref.label)).length,
           ref.label === undefined ? 0 : 1,
           "Bound overlay label missing/duplicate",
         );
@@ -943,8 +943,8 @@ function compareReferenceImports(source, imported, sourceCanvas, resolveChartDat
           mismatch =
             a.value !== w.value ||
             (a.axis ?? "value") !== (w.axis ?? "value") ||
-            a.label !== w.label ||
-            (w.label !== undefined && (a.labelPosition ?? "end") !== (w.labelPosition ?? "end")) ||
+            (a.label?.text ?? a.label) !== (w.label?.text ?? w.label) ||
+            (w.label !== undefined && (a.label?.position ?? a.labelPosition ?? "end") !== (w.label?.position ?? w.labelPosition ?? "end")) ||
             (current?.[phase].styles.has((i + 1) + '|' + j)
               ? Object.hasOwn(a, 'stroke') !== Object.hasOwn(w, 'stroke') || !isDeepStrictEqual(a.stroke, w.stroke)
               : a.stroke?.width !== canonicalWidth ||

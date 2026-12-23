@@ -2,44 +2,34 @@
   "deck": "gallery/business-functions/compliance-readiness-review.opf.json",
   "entries": {
     "gallery/business-functions/compliance-readiness-review.opf.json#0": {
-      "sha256": "3b6800d5d09c98e2b61f57179fbd882f3659fcd4ccd206e777012509a37c7c99",
-      "bytes": 6013
+      "sha256": "a3f0f4cfbe6c127fc3cc158aadba6153a3f9ebc8cb81ba42380b1c3753dac1fa"
     },
     "gallery/business-functions/compliance-readiness-review.opf.json#1": {
-      "sha256": "a3328044895491c29c1d62fa266abbb3840201c5ce16a77019e424754ade4281",
-      "bytes": 10882
+      "sha256": "014661bacabbced2a170aafe04f4709e9e0d3d27688249abdd38c9364c200d30"
     },
     "gallery/business-functions/compliance-readiness-review.opf.json#2": {
-      "sha256": "75ac49ee46683f0e6e6c8d6c0427a0046e0ea98184242b2ec84dbd5ed00754d8",
-      "bytes": 4832
+      "sha256": "3c74fcaf75c6311f27bd4e1ca5431bbe186bd84cd85c32a89b3d8e9aa7fdf2f3"
     },
     "gallery/business-functions/compliance-readiness-review.opf.json#3": {
-      "sha256": "2a086b02f0c5e07fa62809c4abfc109584de6c1b3fef5d31b5ed62561329592f",
-      "bytes": 8065
+      "sha256": "7c10ec8fc3f59fa10f9b9d92bdac4d2ce9ddb08e4e61e54bf9d5684adc2e7e64"
     },
     "gallery/business-functions/compliance-readiness-review.opf.json#4": {
-      "sha256": "9103e69be6bebf6bfdc3a2d4db1d6cb65fb9cda5109c3f07af32087a34e75f6c",
-      "bytes": 12736
+      "sha256": "1846bd50cdba7c12fdf2c4ff1551a8a7f036ffafef8fc8736f8f78a9a90a94bb"
     },
     "gallery/business-functions/compliance-readiness-review.opf.json#5": {
-      "sha256": "abd829f3dfa78f985189910fb55496ea68384329b34cccbb95effeadea300170",
-      "bytes": 15748
+      "sha256": "7c1b76aaf16a92cd3a914e6ef2f09ee58da8912f49bf0b00c39dec4600eb4aae"
     },
     "gallery/business-functions/compliance-readiness-review.opf.json#6": {
-      "sha256": "f3d25bff2b561911be68a05e1e69ea7f5fd3371201b4274c85b9162413d67a7e",
-      "bytes": 10077
+      "sha256": "62774214dc1eb412f6da22400aa67efc6ba4e11b1c47718f8caf901a6117355f"
     },
     "gallery/business-functions/compliance-readiness-review.opf.json#7": {
-      "sha256": "76b0893bcdeb6e153ae76958879eaeb7d89243e7d7ca5498a6a0315992b2574e",
-      "bytes": 14784
+      "sha256": "5f5795cd96c13ba557afacb3f8f357128defa80aad1fc57243eacc36763bf6ab"
     },
     "gallery/business-functions/compliance-readiness-review.opf.json#8": {
-      "sha256": "2ec5408d829843ed4beeafa8f8370e8fe3aa0a10aac8604b6a8cd5beb7e8d605",
-      "bytes": 5453
+      "sha256": "2344a041dbb4ada0d71f971f7d68d0d6896834da9ae3717c243cb94d51401f41"
     },
     "gallery/business-functions/compliance-readiness-review.opf.json#9": {
-      "sha256": "cd269537c5cc46a7f6f4e2b5925bf3222138706438d18b7c159abe8163e0f2ad",
-      "bytes": 11155
+      "sha256": "2c1d2decea9ed786c1712e6c2097acd75f1dfef439e38da2c5c48bc332859feb"
     }
   }
 }

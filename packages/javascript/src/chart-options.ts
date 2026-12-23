@@ -17,9 +17,9 @@ export interface ChartOptionTarget {
   kind: ChartOptionKind;
   /** Stacked and 100% stacked columns, bars, lines and areas: their data labels have no outside-end position. */
   stacked?: boolean;
-  /** XY charts whose points are joined in row order (scatter-lines, scatter-lines-with-markers). */
+  /** XY charts whose points are joined in row order (scatter-straight-lines, scatter-straight-lines-with-markers). */
   lines?: boolean;
-  /** False: an XY chart that draws no marker at its points (scatter-lines). Undefined: a marker at each point (scatter; a bubble's marker is its bubble). */
+  /** False: an XY chart that draws no marker at its points (scatter-straight-lines). Undefined: a marker at each point (scatter; a bubble's marker is its bubble). */
   markers?: boolean;
   /** Bubble charts: each point is a bubble sized by `mapping.size` (core resolveChartData `size`). */
   bubble?: boolean;
@@ -34,7 +34,7 @@ export type ChartLabelPosition = 'center' | 'inside-end' | 'inside-base' | 'outs
 
 export interface ChartOptionDiagnostic {
   code: 'chart-option-adapted';
-  /** The option that was adapted: `axisTitles.category`, `axisTitles.value`, `axisTitles.secondary`, `legend`, `dataLabels`, `dataLabels.content`, `dataLabels.position`, `dataLabels.separator`, `line`, `secondaryAxis`, `highlight.series`, `highlight.categories`, `highlight.labels`, `colorBy`, `errorBars` or `errorBars.<n>.direction`. */
+  /** The option that was adapted: `axisTitles.category`, `axisTitles.value`, `axisTitles.secondary`, `legend`, `dataLabels`, `dataLabels.content`, `dataLabels.position`, `dataLabels.separator`, `line`, `secondaryAxis`, `dataLabels.marks`, `highlight.series`, `highlight.categories`, `highlight.related`, `colorBy`, `errorBars` or `errorBars.<n>.axis`. */
   option: string;
   reason: 'unsupported-type' | 'unsupported-content' | 'unsupported-position';
   message: string;
@@ -48,6 +48,19 @@ export interface ResolvedChartDataLabels {
   /** Combo charts only: the concrete position of the line series' labels (`position` is the column series' one). */
   linePosition?: ChartLabelPosition;
   separator: string;
+  /**
+   * 0.38: `dataLabels.marks`: which marks carry labels (their content, position and separator are the ones above). Absent: every mark
+   * is labeled. `tier` is the highlight tier whose marks are labeled (kept only with a highlight that names something; `related`
+   * includes the highlighted marks); `series` and `categories` name further marks. Pass it with the data to {@link chartLabelMarks}.
+   */
+  marks?: ResolvedChartLabelMarks;
+}
+
+/** 0.38: the resolved `dataLabels.marks` of a chart type that can label some of its marks. */
+export interface ResolvedChartLabelMarks {
+  tier?: 'highlighted' | 'related';
+  series: string[];
+  categories: string[];
 }
 
 /** FA-14: the series and category names `chart.highlight` keeps for a chart type (what the type cannot highlight is dropped, with a diagnostic). */
@@ -57,11 +70,10 @@ export interface ResolvedChartHighlight {
   /** Category (row label) names whose marks take the accent color. */
   categories: string[];
   /**
-   * 0.38: `highlight.labels: true` on a scatter, bubble or scatter-lines chart: only the highlighted marks carry data labels, drawn in
-   * the highlight color (the chart designer's way of naming the points a story is about). With no `dataLabels` the labels show the
-   * category (a bubble's or connected point's name, a plain scatter's X value) at the type's default position.
+   * 0.38: `highlight.related`: the series and category names whose marks take the related color, the second tier of a story (the
+   * peers of the highlighted mark). A name that is also highlighted is highlighted. Absent when the chart names none or cannot draw them.
    */
-  labels?: boolean;
+  related?: string[];
 }
 
 export interface ResolvedChartOptions {
@@ -72,7 +84,7 @@ export interface ResolvedChartOptions {
   /** Undefined = no legend option: each engine keeps its default (a right legend on multi-series, pie and doughnut charts). */
   legend?: ChartLegendPosition;
   dataLabels?: ResolvedChartDataLabels;
-  /** True when `dataLabels: false` switches off the labels a construct draws by default (funnel values, treemap category names). */
+  /** True when `dataLabels: "none"` switches off the labels a construct draws by default (funnel values, treemap category names). */
   dataLabelsOff?: boolean;
   /**
    * FA-14: the names `chart.highlight` keeps; undefined when the chart has no highlight or its type can highlight nothing it names.
@@ -96,7 +108,7 @@ export interface ChartOptionSupport {
   /** FR-20: `chart.colorBy: category` (a color per category of a one-series column or bar chart, not stacked). */
   colorBy: boolean;
   /**
-   * 0.38: `chart.errorBars` (clustered columns and bars, lines that are not stacked, and the XY types); `x`: bars in the X direction too
+   * 0.38: `chart.errorBars` (clustered columns and bars, lines that are not stacked, and the XY types); `x`: bars along the X axis too
    * (the XY types only).
    */
   errorBars: {supported: boolean; x: boolean};
@@ -109,7 +121,7 @@ export interface ChartOptionSupport {
     positions: readonly ChartLabelPosition[];
     /** The position `auto` resolves to; null with no positions. */
     defaultPosition: ChartLabelPosition | null;
-    /** True for the constructs that label their marks by default (funnel, treemap): `dataLabels: false` removes those labels. */
+    /** True for the constructs that label their marks by default (funnel, treemap): `dataLabels: "none"` removes those labels. */
     defaultOn: boolean;
   };
 }
@@ -131,9 +143,12 @@ const legendKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'area'
 // FA-14: columns, bars, lines (a category highlight marks its points), scatter points, pie and doughnut slices take category highlights; columns, bars,
 // lines, areas, scatter and radar take series highlights. The chartex constructs take neither (docs/chart-options.md).
 const highlightSeriesKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'area', 'scatter', 'radar']);
+// 0.38: the kinds whose labels are one per mark in both engines, so `dataLabels.marks` can label some of them.
+const labelMarksKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'area', 'pie', 'doughnut', 'scatter', 'radar', 'map']);
 // 0.38: a scatter's categories are its point names (the category column): a category highlight colors those points.
-// 0.38: a stock chart's categories are its periods; a sunburst's are the labels of its branches and leaves, at any level.
-const highlightCategoryKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'pie', 'doughnut', 'scatter', 'stock', 'sunburst']);
+// 0.38: a sunburst's categories are the labels of its branches and leaves, at any level. A stock chart takes no highlight: PowerPoint's up
+// and down bars have one color each, so neither engine mutes its periods.
+const highlightCategoryKinds: ReadonlySet<ChartOptionKind> = new Set(['bar', 'line', 'pie', 'doughnut', 'scatter', 'sunburst', 'map']);
 
 function labelSupport(target: ChartOptionTarget): ChartOptionSupport['dataLabels'] {
   const none: ChartOptionSupport['dataLabels'] = {supported: true, content: VALUE_CATEGORY, positions: NONE, defaultPosition: null, defaultOn: false};
@@ -153,7 +168,9 @@ function labelSupport(target: ChartOptionTarget): ChartOptionSupport['dataLabels
     // 0.38: a sunburst names its segments as a treemap names its tiles.
     case 'sunburst': return {...none, defaultOn: true};
     case 'area':
-    case 'radar': return none;
+    case 'radar':
+    // 0.38: a map labels a region at its label point, where the label fits.
+    case 'map': return none;
     case 'histogram':
     case 'pareto':
     case 'waterfall': return {...none, positions: END_POSITIONS, defaultPosition: 'outside-end'};
@@ -192,9 +209,9 @@ const KEPT: Readonly<Record<string, ChartOptionTarget>> = {
   pie: {kind: 'pie'},
   doughnut: {kind: 'doughnut'},
   scatter: {kind: 'scatter'},
-  // 0.38: Zack's connected scatter, step line and lollipop are c:scatterChart lineMarker and line; the bubble is a c:bubbleChart.
-  'scatter-lines': {kind: 'scatter', lines: true, markers: false},
-  'scatter-lines-with-markers': {kind: 'scatter', lines: true, markers: true},
+  // 0.38: points joined by straight lines in row order, without or with markers (c:scatterChart lineMarker), and bubbles (c:bubbleChart).
+  'scatter-straight-lines': {kind: 'scatter', lines: true, markers: false},
+  'scatter-straight-lines-with-markers': {kind: 'scatter', lines: true, markers: true},
   bubble: {kind: 'scatter', bubble: true},
   radar: {kind: 'radar'},
   'radar-with-markers': {kind: 'radar'},
@@ -228,6 +245,18 @@ const LEGEND_POSITIONS: ReadonlySet<string> = new Set(['none', 'top', 'bottom', 
 const CONTENT_ORDER: readonly ChartLabelContent[] = ['category', 'value', 'percent'];
 const POSITIONS: ReadonlySet<string> = new Set(['auto', 'center', 'inside-end', 'inside-base', 'outside-end', 'above', 'below', 'left', 'right']);
 export const DEFAULT_CHART_LABEL_SEPARATOR = ', ';
+
+/**
+ * The form the engines work with for a chart's `dataLabels` (OPF 0.38): the word `"all"` is `true`, `"none"` is `false`, `"highlighted"` is
+ * `{ marks: 'highlighted' }`, an object stays; anything else (absent, or a value the schema refuses) is `undefined`.
+ */
+export function dataLabelsForm(value: unknown): boolean | Record<string, unknown> | undefined {
+  if (value === 'all') return true;
+  if (value === 'none') return false;
+  if (value === 'highlighted') return {marks: 'highlighted'};
+  if (value === 'related') return {marks: 'related'};
+  return record(value) ? value : undefined;
+}
 
 /**
  * Normalize a chart's `axisTitles`, `legend` and `dataLabels` against what its type can show. `target` is undefined for a chart type
@@ -272,7 +301,7 @@ export function resolveChartOptions(chart: unknown, target?: ChartOptionTarget):
     else result.legend = chart.legend as ChartLegendPosition;
   }
 
-  const labels = chart.dataLabels;
+  const labels = dataLabelsForm(chart.dataLabels);
   if (labels === false && support?.dataLabels.defaultOn) result.dataLabelsOff = true;
   if (labels === true || record(labels)) {
     const options = record(labels) ? labels : {};
@@ -280,7 +309,9 @@ export function resolveChartOptions(chart: unknown, target?: ChartOptionTarget):
       adapt('dataLabels', 'unsupported-type', `A '${kind}' chart has no data label option; data labels are not drawn or exported.`);
     } else {
       const allowed = support?.dataLabels.content ?? ALL_CONTENT;
-      const requested = Array.isArray(options.content) ? options.content.filter((part): part is ChartLabelContent => typeof part === 'string' && (CONTENT_ORDER as readonly string[]).includes(part)) : ['value' as const];
+      // 0.38: one part can be a bare string (`content: "category"` is `["category"]`).
+      const authoredContent = typeof options.content === 'string' ? [options.content] : options.content;
+      const requested = Array.isArray(authoredContent) ? authoredContent.filter((part): part is ChartLabelContent => typeof part === 'string' && (CONTENT_ORDER as readonly string[]).includes(part)) : ['value' as const];
       const content = CONTENT_ORDER.filter(part => requested.includes(part) && allowed.includes(part));
       for (const part of CONTENT_ORDER) {
         if (requested.includes(part) && !allowed.includes(part)) adapt('dataLabels.content', 'unsupported-content', `A '${kind}' chart cannot label '${part}'${part === 'percent' ? ' (percent exists only on pie and doughnut charts)' : ''}; it is dropped from the data labels.`);
@@ -311,6 +342,16 @@ export function resolveChartOptions(chart: unknown, target?: ChartOptionTarget):
         adapt('dataLabels.separator', 'unsupported-content', 'A data label is one line; the line break in the separator is replaced with a space.');
       }
       result.dataLabels = {content, position, separator, ...(linePosition ? {linePosition} : {})};
+      // 0.38: a tier of the highlight ('highlighted', 'related'), or `{tier?, series?, categories?}` naming further marks.
+      const listed = (value: unknown): string[] => Array.isArray(value) ? [...new Set(value.filter((entry): entry is string => typeof entry === 'string'))] : [];
+      const tierOf = (value: unknown): 'highlighted' | 'related' | undefined => value === 'highlighted' || value === 'related' ? value : undefined;
+      const wanted: ResolvedChartLabelMarks | undefined = record(options.marks)
+        ? {...(tierOf(options.marks.tier) ? {tier: tierOf(options.marks.tier)} : {}), series: listed(options.marks.series), categories: listed(options.marks.categories)}
+        : tierOf(options.marks) ? {tier: tierOf(options.marks), series: [], categories: []} : undefined;
+      if (wanted && (wanted.tier || wanted.series.length || wanted.categories.length)) {
+        if (support && !labelMarksKinds.has(kind as ChartOptionKind)) adapt('dataLabels.marks', 'unsupported-type', `A '${kind}' chart cannot label only some of its marks; every mark is labeled.`);
+        else result.dataLabels.marks = wanted;
+      }
     }
   }
 
@@ -322,20 +363,35 @@ export function resolveChartOptions(chart: unknown, target?: ChartOptionTarget):
       if (!requested.length) continue;
       if (support && !support.highlight[part]) {
         const alternative = part === 'series' ? (support.highlight.categories ? ' (name categories instead)' : '') : (support.highlight.series ? ' (name series instead)' : '');
-        adapt(`highlight.${part}`, 'unsupported-type', `A '${kind}' chart cannot highlight ${part}${alternative}; the highlighted ${part} are ignored.`);
+        adapt(`highlight.${part}`, 'unsupported-type', kind === 'stock'
+          ? "A stock chart's up and down bars have one color each in PowerPoint, so neither the preview nor the export mutes its periods; the highlight is ignored."
+          : `A '${kind}' chart cannot highlight ${part}${alternative}; the highlighted ${part} are ignored.`);
       } else kept[part] = requested;
     }
-    if (chart.highlight.labels === true) {
-      if (kind !== 'scatter' && support) adapt('highlight.labels', 'unsupported-type', `A '${kind}' chart cannot label only its highlighted marks; highlight.labels is ignored.`);
-      else if (kept.series.length || kept.categories.length) {
-        kept.labels = true;
-        result.dataLabels ??= {content: ['category'], position: support?.dataLabels.defaultPosition ?? null, separator: DEFAULT_CHART_LABEL_SEPARATOR};
-      }
-    }
+    // 0.38: the related tier needs a highlight to be second to. A stock chart and a sunburst draw two colors only.
+    const related = names(chart.highlight.related);
+    if (related.length) {
+      if (!(kept.series.length || kept.categories.length)) adapt('highlight.related', 'unsupported-content', 'The highlight names no series or category, so there is nothing for the related marks to be second to; highlight.related is ignored.');
+      else if (kind === 'stock' || kind === 'sunburst') adapt('highlight.related', 'unsupported-type', `A '${kind}' chart draws highlighted and muted marks only; highlight.related is ignored.`);
+      else kept.related = related;
+    } else if (chart.highlight.relatedColor !== undefined && (kept.series.length || kept.categories.length))
+      adapt('highlight.relatedColor', 'unsupported-content', 'The highlight names no related series or category, so its related color is not drawn.');
     if (kept.series.length || kept.categories.length) result.highlight = kept;
     // FR-20: a highlight that names nothing (empty lists switch emphasis off) draws neither of its colors.
     else if (!names(chart.highlight.series).length && !names(chart.highlight.categories).length && (chart.highlight.color !== undefined || chart.highlight.mutedColor !== undefined))
       adapt(chart.highlight.color !== undefined ? 'highlight.color' : 'highlight.mutedColor', 'unsupported-content', 'The highlight names no series or category, so it highlights nothing and its colors are not drawn.');
+  }
+
+  // 0.38: labels on the highlighted marks only need a highlight that names something; without one every mark is labeled.
+  if (result.dataLabels?.marks?.tier && !result.highlight) {
+    const {tier, series, categories} = result.dataLabels.marks;
+    if (series.length || categories.length) {
+      result.dataLabels.marks = {series, categories};
+      adapt('dataLabels.marks', 'unsupported-content', `dataLabels.marks names the tier '${tier}', but the chart's highlight names no series or category; only the named marks are labeled.`);
+    } else {
+      delete result.dataLabels.marks;
+      adapt('dataLabels.marks', 'unsupported-content', `dataLabels.marks is '${tier}', but the chart's highlight names no series or category; every mark is labeled.`);
+    }
   }
 
   // FR-20: a color per category, on the column and bar charts that are not stacked. The highlight wins over it (the engines draw
@@ -353,7 +409,7 @@ export function resolveChartOptions(chart: unknown, target?: ChartOptionTarget):
   if (Array.isArray(chart.errorBars) && chart.errorBars.length) {
     if (support && !support.errorBars.supported) adapt('errorBars', 'unsupported-type', `A '${kind}'${target?.stacked ? ' stacked' : ''} chart draws no error bars (only column, bar, line, line-with-markers and the XY types do); errorBars is ignored.`);
     else if (support && !support.errorBars.x) chart.errorBars.forEach((entry, index) => {
-      if (record(entry) && entry.direction === 'x') adapt(`errorBars.${index}.direction`, 'unsupported-type', `A '${kind}' chart has no X value axis; its error bars are drawn along the value axis ('y').`);
+      if (record(entry) && entry.axis === 'x') adapt(`errorBars.${index}.axis`, 'unsupported-type', `A '${kind}' chart has no X value axis; its error bars are drawn along the value axis.`);
     });
   }
 
@@ -386,6 +442,10 @@ export interface ChartHighlightMarks {
   series: boolean[];
   /** One flag per data row: the marks of that category are highlighted. */
   categories: boolean[];
+  /** 0.38: one flag per plotted series: `highlight.related` names it and it is not highlighted. Absent when nothing is related. */
+  relatedSeries?: boolean[];
+  /** 0.38: one flag per data row: `highlight.related` names its category and the category is not highlighted. Absent when nothing is related. */
+  relatedCategories?: boolean[];
 }
 
 /**
@@ -396,6 +456,9 @@ export interface ChartHighlightMarks {
  * matches `""`), every row that carries the label. Returns undefined when there is no highlight or it names nothing the chart plots (a
  * name that matches no column or label is the `chart-highlight-unknown-name` validation error), so the engines then draw the chart as if
  * it had none.
+ *
+ * 0.38: `highlight.related` names series and categories alike. A mark that is not highlighted takes the related color when
+ * `relatedSeries[s] || relatedCategories[i]`; a highlighted name is never related.
  */
 export function chartHighlightMarks(
   highlight: ResolvedChartHighlight | undefined,
@@ -406,7 +469,31 @@ export function chartHighlightMarks(
   const series = data.columns.slice(first).map(name => highlight.series.includes(name));
   const label = (cell: unknown): string => cell === null || cell === undefined ? '' : String(cell);
   const categories = data.columns.length > 1 ? data.rows.map(row => highlight.categories.includes(label(row[0]))) : data.rows.map(() => false);
-  return series.some(Boolean) || categories.some(Boolean) ? {series, categories} : undefined;
+  if (!(series.some(Boolean) || categories.some(Boolean))) return undefined;
+  const related = highlight.related ?? [];
+  const relatedSeries = data.columns.slice(first).map((name, index) => !series[index] && related.includes(name));
+  const relatedCategories = data.columns.length > 1 ? data.rows.map((row, index) => !categories[index] && related.includes(label(row[0]))) : data.rows.map(() => false);
+  return relatedSeries.some(Boolean) || relatedCategories.some(Boolean) ? {series, categories, relatedSeries, relatedCategories} : {series, categories};
+}
+
+/**
+ * 0.38: which marks of a chart carry a data label (`dataLabels.marks`): `labeled[series][row]`, in the order of the resolved chart data
+ * (as {@link chartHighlightMarks}). Undefined when every mark is labeled. A mark is labeled when the tier names it (`highlighted`: the
+ * highlighted marks; `related`: those and the related marks) or when its series or its category is named.
+ */
+export function chartLabelMarks(
+  options: {dataLabels?: {marks?: ResolvedChartLabelMarks}; highlight?: ResolvedChartHighlight} | undefined,
+  data: {columns: readonly string[]; hasX?: boolean; rows: readonly (readonly unknown[])[]},
+): boolean[][] | undefined {
+  const marks = options?.dataLabels?.marks;
+  if (!marks) return undefined;
+  const tier = marks.tier ? chartHighlightMarks(options?.highlight, data) : undefined;
+  const first = data.columns.length > 1 ? (data.hasX ? 2 : 1) : 0;
+  const label = (cell: unknown): string => cell === null || cell === undefined ? '' : String(cell);
+  const lone = data.columns.length <= 1;
+  return data.columns.slice(first).map((name, series) => data.rows.map((row, index) =>
+    marks.series.includes(name) || (!lone && marks.categories.includes(label(row[0])))
+    || Boolean(tier && (tier.series[series] || tier.categories[index] || (marks.tier === 'related' && (tier.relatedSeries?.[series] || tier.relatedCategories?.[index]))))));
 }
 
 /** LH-106: the chart kinds PowerPoint draws with its second chart engine (chartex), whose numbers it draws in Latin digits. */

@@ -1,5 +1,4 @@
 import { copyFile, mkdir, rm } from "node:fs/promises";
-import './verify-vendor.mjs';
 
 const root = new URL("../", import.meta.url);
 const dist = new URL("dist/", root);
@@ -58,6 +57,7 @@ await copyFile(new URL('src/chart-references.js', root), new URL('chart-referenc
 await copyFile(new URL('src/step-badges.js', root), new URL('step-badges.js', dist));
 await copyFile(new URL('src/smart-art.js', root), new URL('smart-art.js', dist));
 await copyFile(new URL('src/preview-region.js', root), new URL('preview-region.js', dist));
+await copyFile(new URL('src/map-chart.js', root), new URL('map-chart.js', dist));
 await copyFile(new URL('src/smart-art-layouts.js', root), new URL('smart-art-layouts.js', dist));
 await copyFile(new URL('src/smart-art-import.js', root), new URL('smart-art-import.js', dist));
 await copyFile(new URL('src/icons.js', root), new URL('icons.js', dist));
@@ -83,7 +83,6 @@ await copyFile(new URL('src/svg-image.js', root), new URL('svg-image.js', dist))
 await copyFile(new URL('src/diagram-provenance.js', root), new URL('diagram-provenance.js', dist));
 await copyFile(new URL('src/diagram-shapes.js', root), new URL('diagram-shapes.js', dist));
 await copyFile(new URL('src/master-themes.js', root), new URL('master-themes.js', dist));
-await copyFile(new URL('src/vendor-compat.js', root), new URL('vendor-compat.js', dist));
 for (const name of ['image-fallback-node.js', 'image-fallback-browser.js']) {
   await copyFile(new URL(`src/${name}`, root), new URL(name, dist));
 }
@@ -92,6 +91,7 @@ await copyFile(new URL('src/background.js', root), new URL('background.js', dist
 await copyFile(new URL('src/background-import.js', root), new URL('background-import.js', dist));
 await copyFile(new URL('src/image-import.js', root), new URL('image-import.js', dist));
 await copyFile(new URL('src/import-signals.js', root), new URL('import-signals.js', dist));
+await copyFile(new URL('src/source-arrangement.js', root), new URL('source-arrangement.js', dist));
 
 await copyFile(new URL('src/table-import.js', root), new URL('table-import.js', dist));
 for (const name of ['native-text-style.js', 'native-autofit.js', 'body-text-import.js', 'font-weights.js']) await copyFile(new URL(`src/${name}`, root), new URL(name, dist));
@@ -122,3 +122,9 @@ await copyFile(new URL('src/embed-fonts.js', root), new URL('embed-fonts.js', di
 
 // fromOdp: the OpenDocument presentation reader (adapted from officeParser, MIT) and its mapping to OPF, on their own line.
 for (const name of ['odp-read.js', 'odp-import.js']) await copyFile(new URL(`src/${name}`, root), new URL(name, dist));
+
+// The package writer and the writers of its charts, workbooks, tables, shapes and pictures, on their own line for the same reason.
+for (const name of ['chart-writer.js', 'chart-workbook-writer.js', 'xml-text.js', 'text-writer.js', 'table-writer.js', 'shape-writer.js', 'picture-writer.js', 'package-parts.js', 'package-writer.js']) await copyFile(new URL(`src/${name}`, root), new URL(name, dist));
+
+// The XML parser that every reader of a file shares.
+await copyFile(new URL('src/xml.js', root), new URL('xml.js', dist));

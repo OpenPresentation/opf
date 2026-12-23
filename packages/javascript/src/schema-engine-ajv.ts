@@ -6,7 +6,7 @@ import { installedSchemaEngine, type SchemaEngine } from "./schema-engine.js";
 import { schemas, type SchemaName } from "./schemas.js";
 
 /**
- * The Ajv build of the schema engine: Node, Bun and Deno (the `default` of `#schema-engine`). Ajv compiles each schema to
+ * The Ajv build of the schema engine: browsers (the `default` of `#schema-engine`), where its smaller size counts. Ajv compiles each schema to
  * JavaScript with `new Function` on first use, so the first `validate` of a process pays for it, and a host that refuses code
  * generation cannot run it: those hosts get `schema-engine-precompiled.ts` through the package's export conditions.
  * The Ajv options equal `ajvOptions` in scripts/validators-codegen.mjs.
@@ -17,7 +17,7 @@ let owners: WeakMap<object, string> | undefined;
 
 /**
  * The $id of the schema each branch object was written in. A union reached through a reference into another schema (a layout
- * record's design.listBullet is opf.schema.json's ListBullet) holds local references of that schema, so its branches are qualified
+ * record's design.list.bullet is opf.schema.json's ListBullet) holds local references of that schema, so its branches are qualified
  * with that schema's $id, not the document's (FR-12); scripts/validators-codegen.mjs qualifies them the same way.
  */
 function ownerOf(branch: object): string | undefined {

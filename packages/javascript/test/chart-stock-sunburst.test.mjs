@@ -42,7 +42,7 @@ test('stock: fewer than four value columns is an error', () => {
   assert.deepEqual(mapped.map((finding) => [finding.ruleId, finding.path]), [['opf/chart-stock-series', '/slides/0/chart/mapping/series']]);
 });
 
-test('stock: a category value axis like a line chart, highlights by period, no legend by default', () => {
+test('stock: a category value axis like a line chart, no highlight, no legend by default', () => {
   const chart = { type: 'stock', data: prices };
   const axis = chartValueAxis(chart, resolveChartData(chart), { width: 800, height: 450, scale: 1 });
   assert.ok(axis, 'a value axis');
@@ -50,8 +50,8 @@ test('stock: a category value axis like a line chart, highlights by period, no l
   const target = chartOptionTarget('stock');
   assert.deepEqual(target, { kind: 'stock' });
   const resolved = resolveChartOptions({ type: 'stock', data: prices, highlight: { categories: ['W3'] } }, target);
-  assert.deepEqual(resolved.highlight.categories, ['W3']);
-  assert.deepEqual(resolved.diagnostics, []);
+  assert.equal(resolved.highlight, undefined, 'the highlight is dropped in both engines');
+  assert.deepEqual(resolved.diagnostics.map((entry) => [entry.code, entry.option]), [['chart-option-adapted', 'highlight.categories']]);
 });
 
 test('sunburst: the text columns after the category are its levels; the value column is never a level', () => {

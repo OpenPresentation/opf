@@ -473,8 +473,8 @@
   "lh-182-doughnut-hole.mjs": 1.3,
   "lh-182-optioned-doughnut.mjs": 2.6,
   "lh-189-display-export.mjs": 3.3,
-  "lh-200-all-openers.mjs": 1.9,
-  "lh-200-opener-layouts.mjs": 1.4,
+  "lh-200-all-title-slides.mjs": 1.9,
+  "lh-200-title-slide-layouts.mjs": 1.4,
   "lh-200-region-depth.mjs": 1.1,
   "lh-34-image-callouts.mjs": 4.4,
   "lh-34-native-panels.mjs": 1.3,
@@ -724,7 +724,6 @@
   "watermark.mjs": 2.4,
   "wave-6-interactions.mjs": 1.7,
   "xml-parser-dependency.mjs": 1,
-  "zip-bundle-boundary.mjs": 1.4,
   "zip-date.mjs": 11
  },
  "opf-render": {

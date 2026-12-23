@@ -25,7 +25,7 @@ const check = (condition, message) => { assert.ok(condition, message); checks++;
 
 // 1b. The value axis groups its ticks by the same rule: no format of its own, whole-number ticks of four digits, not a share axis.
 {
-  const slide = (columns, type = 'line') => ({ title: 'Orders grew', chart: { type, dataLabels: false, data: { columns, rows: [['Jan', 4120], ['Feb', 5240], ['Mar', 6240]] } } });
+  const slide = (columns, type = 'line') => ({ title: 'Orders grew', chart: { type, dataLabels: 'none', data: { columns, rows: [['Jan', 4120], ['Feb', 5240], ['Mar', 6240]] } } });
   const ticks = (svg) => texts(svg).filter((text) => /^[0-9][0-9,.]*$/.test(text) && Number(text.replace(/[,.]/g, '')) % 2000 === 0 && Number(text.replace(/[,.]/g, '')) >= 2000);
   const english = ticks(toSvg(deck(slide(['Month', 'Orders'])), 1));
   check(english.includes('2,000') && english.includes('6,000') && !english.includes('6000'), `English ticks group (${english})`);

@@ -13,7 +13,8 @@ const INACTIVE = Object.freeze({ active: false, axisTitles: {}, diagnostics: [] 
 export function resolveOptions(chart, spec) {
   if (!chart || typeof chart !== "object") return INACTIVE;
   // FR-07: a bullet chart takes a horizontal bar chart's options (core chartOptionTarget('bullet') is a bar).
-  return resolveChartOptions(chart, { kind: spec.kind === "bullet" ? "bar" : spec.kind, stacked: spec.grouping === "stacked" || spec.grouping === "percentStacked" });
+  // 0.38: a stock chart is drawn as a line chart, but takes a stock chart's options (no highlight, no data labels), as the PPTX export does.
+  return resolveChartOptions(chart, { kind: spec.kind === "bullet" ? "bar" : spec.stock ? "stock" : spec.kind, stacked: spec.grouping === "stacked" || spec.grouping === "percentStacked" });
 }
 
 export function reportOptionDiagnostics(c, resolved) {

@@ -2,36 +2,28 @@
   "deck": "generated/design-and-media/kiosk-orientation-deck.opf.json",
   "entries": {
     "generated/design-and-media/kiosk-orientation-deck.opf.json#0": {
-      "sha256": "6ee8ba6ba6d823796775870dcdfe58e97714411b85f6210ce624fe9b5ef27b24",
-      "bytes": 4951
+      "sha256": "9895bc8b83328763b4f5e4be09e08910b9fe0869127a0d9ac6e06a6903a3fd60"
     },
     "generated/design-and-media/kiosk-orientation-deck.opf.json#1": {
-      "sha256": "49035fac9a9568e432f9aa99be30c836a8b9ef33132c12d8e4a2048bacf02abc",
-      "bytes": 7315
+      "sha256": "4d1efcf35d3ed6e391d092412e0970988b7d9779d6c7dcb51fa04d0cae9e56a6"
     },
     "generated/design-and-media/kiosk-orientation-deck.opf.json#2": {
-      "sha256": "2d236bc45f99c85e31ec1d5380edcfdd6116848d0affac51c8c6bfe08d253f7d",
-      "bytes": 9789
+      "sha256": "d26ac1e103a299edfc2ca6bd2a22291049c1225cb4828ee36ac48ade4cb853e4"
     },
     "generated/design-and-media/kiosk-orientation-deck.opf.json#3": {
-      "sha256": "57626ac3629a9009ce625a29a882ebe7f2028f3489afc8a8374df393bb74dca5",
-      "bytes": 3228
+      "sha256": "061ecd7ebcd10dd172ec044368f64ad3f7308c28f5cb1864262b4b696c6437d7"
     },
     "generated/design-and-media/kiosk-orientation-deck.opf.json#4": {
-      "sha256": "7fd3645d8d126c4e75930e125a5c6d098a7519130902afcf36f9eeb3864a2024",
-      "bytes": 9783
+      "sha256": "b9aff1130198993fe168ce7ea1e1555c7d46cb992c84fad01089ad189b819836"
     },
     "generated/design-and-media/kiosk-orientation-deck.opf.json#5": {
-      "sha256": "ce7e71eb8b3ddbcbf6341b8752dfded2ffc67322926025dffdf8ab354ed3e03a",
-      "bytes": 8010
+      "sha256": "11435f6473369f5fc9555aa18222ee48e962f00f12af5679f20987542a6bd9b7"
     },
     "generated/design-and-media/kiosk-orientation-deck.opf.json#6": {
-      "sha256": "0a654af14aa0ee524cb4a2f41fb1ceb5f75cb302b3cba3b0170c17be2d92957d",
-      "bytes": 9410
+      "sha256": "37072e26e3d6108e6a5ead8b300d58016495281e5c36fdbb163a4ced2f57578f"
     },
     "generated/design-and-media/kiosk-orientation-deck.opf.json#7": {
-      "sha256": "aa1bc0ff9f1cd435d9166fb865ffcb11700514355e82db8a26b8fefb0e4d8492",
-      "bytes": 6348
+      "sha256": "442c763792709a1794399d2e616348a429c18e530578fdd2abb9deb92816a036"
     }
   }
 }

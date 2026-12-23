@@ -3,9 +3,9 @@ import {chartAxisFraction, chartTextSize, type ChartValueAxis} from './chart-axi
 import {chartNumber,type ResolvedChartData} from './chart-data.js';
 import {chartBarGeometry,chartBarSeriesOffset} from './chart-layer.js';
 import type {ChartPlotGeometry} from './chart-plot.js';
-import {CHART_REFERENCE_TYPES} from './chart-reference-types.js';
+import {CHART_REFERENCE_DASHES, CHART_REFERENCE_TYPES, type ChartReferenceDash} from './chart-reference-types.js';
 
-export {CHART_REFERENCE_TYPES};
+export {CHART_REFERENCE_TYPES, type ChartReferenceDash};
 export interface ChartReference {
   value: number;
   axis: 'value' | 'secondary';
@@ -32,16 +32,15 @@ export interface ChartReferenceLine extends ChartReference {
 export interface ChartReferenceDiagnostic {index: number; code: 'chart-reference-label-overflow' | 'chart-reference-label-collision'; message: string}
 export interface ChartLayerReferences {lines: ChartReferenceLine[]; diagnostics: ChartReferenceDiagnostic[]}
 const record=(v: unknown): v is Record<string,unknown>=>typeof v==='object'&&v!==null&&!Array.isArray(v);
-/** The preset dash names of a chart reference line's stroke (the names a shape outline's `Stroke.dash` takes); `dash` is the default. */
-export type ChartReferenceDash = 'solid' | 'dot' | 'dash' | 'longDash' | 'dashDot' | 'longDashDot' | 'longDashDotDot' | 'sysDot' | 'sysDash' | 'sysDashDot' | 'sysDashDotDot';
-const CHART_REFERENCE_DASHES: ReadonlySet<string> = new Set(['solid', 'dot', 'dash', 'longDash', 'dashDot', 'longDashDot', 'longDashDotDot', 'sysDot', 'sysDash', 'sysDashDot', 'sysDashDotDot']);
 /** Read only explicit properties; never parse text, suppress duplicates or impose a line cap. */
 export function chartReferences(chart: unknown): ChartReference[] {
   if(!record(chart)||typeof chart.type!=='string'||!CHART_REFERENCE_TYPES.has(chart.type)||!Array.isArray(chart.referenceLines))return [];
   return chart.referenceLines.flatMap((entry):ChartReference[]=>{
     if(!record(entry)||typeof entry.value!=='number'||!Number.isFinite(entry.value))return [];
     const stroke=entry.stroke==='none'?{width:0}:record(entry.stroke)?entry.stroke:{};
-    return [{value:entry.value,axis:entry.axis==='secondary'?'secondary':'value',...(typeof entry.label==='string'&&entry.label.trim()?{label:entry.label}:{}),labelPosition:entry.labelPosition==='start'?'start':'end',stroke:{...(stroke.color!==undefined?{color:stroke.color}:{}),width:typeof stroke.width==='number'&&Number.isFinite(stroke.width)?stroke.width:4/3,dash:typeof stroke.dash==='string'&&CHART_REFERENCE_DASHES.has(stroke.dash)?stroke.dash as ChartReferenceDash:'dash'},...(entry.stroke!==undefined?{authoredStroke:entry.stroke}:{})}];
+    // OPF 0.38: label is the text, or { text, position } (0.37: labelPosition beside it).
+    const label:Record<string,unknown>=record(entry.label)?entry.label:{text:entry.label};
+    return [{value:entry.value,axis:entry.axis==='secondary'?'secondary':'value',...(typeof label.text==='string'&&label.text.trim()?{label:label.text}:{}),labelPosition:label.position==='start'?'start':'end',stroke:{...(stroke.color!==undefined?{color:stroke.color}:{}),width:typeof stroke.width==='number'&&Number.isFinite(stroke.width)?stroke.width:4/3,dash:typeof stroke.dash==='string'&&CHART_REFERENCE_DASHES.has(stroke.dash)?stroke.dash as ChartReferenceDash:'dash'},...(entry.stroke!==undefined?{authoredStroke:entry.stroke}:{})}];
   });
 }
 /** The authored position (`referenceLines.<n>`) of each reference chartReferences keeps, in its order: an entry without a finite value is skipped. */

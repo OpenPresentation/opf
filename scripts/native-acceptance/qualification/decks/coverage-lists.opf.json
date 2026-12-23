@@ -265,8 +265,7 @@
       "id": "list-image-bullets",
       "title": "Picture bullets in rows",
       "design": {
-        "listBullet": "image",
-        "listStyle": "rows"
+        "list": { "bullet": "image", "style": "rows" }
       },
       "items": [
         {
@@ -287,8 +286,7 @@
       "id": "list-no-bullets",
       "title": "A stacked list without bullet marks",
       "design": {
-        "listBullet": "none",
-        "listStyle": "stack"
+        "list": { "bullet": "none", "style": "stack" }
       },
       "items": [
         "Every request gets an owner",
@@ -300,7 +298,7 @@
       "id": "list-character-bullets",
       "title": "Character bullets, the default",
       "design": {
-        "listBullet": "character"
+        "list": { "bullet": "character" }
       },
       "bullets": [
         "One shared backlog",
@@ -315,14 +313,16 @@
       "id": "list-icon-chips",
       "title": "Icon chips in a rounded square, one in its own color",
       "design": {
-        "chip": {
-          "shape": "roundRect",
-          "fill": {
-            "color": "accent1",
-            "lighten": 0.8
-          },
-          "color": "accent1",
-          "size": 48
+        "icon": {
+          "size": 48,
+          "chip": {
+            "shape": "roundRect",
+            "fill": {
+              "color": "accent1",
+              "lighten": 0.8
+            },
+            "color": "accent1"
+          }
         },
         "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" },
         "fontScheme": { "major": "Aptos Display", "minor": "Aptos" }
@@ -334,11 +334,13 @@
         },
         {
           "text": "Two accounts need a call this week",
-          "icon": "lucide:clock",
-          "chip": {
-            "shape": "ellipse",
-            "fill": "accent2",
-            "color": "light1"
+          "icon": {
+            "name": "lucide:clock",
+            "chip": {
+              "shape": "ellipse",
+              "fill": "accent2",
+              "color": "light1"
+            }
           }
         },
         {
@@ -353,7 +355,9 @@
       "design": { "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" }, "fontScheme": { "major": "Aptos Display", "minor": "Aptos" } },
       "blocks": [
         {
-          "chip": "none",
+          "icon": {
+            "chip": "none"
+          },
           "items": [
             {
               "text": "Every release ships behind a flag",
@@ -361,10 +365,10 @@
             },
             {
               "text": "Every incident gets a review",
-              "icon": "lucide:search",
-              "chip": {
-                "shape": "none",
-                "size": 40
+              "icon": {
+                "name": "lucide:search",
+                "size": 40,
+                "chip": "none"
               }
             }
           ]
@@ -373,9 +377,11 @@
           "metric": {
             "value": "99.9%",
             "label": "Uptime this quarter",
-            "icon": "lucide:activity",
-            "chip": {
-              "shape": "hexagon"
+            "icon": {
+              "name": "lucide:activity",
+              "chip": {
+                "shape": "hexagon"
+              }
             }
           }
         }
@@ -385,10 +391,12 @@
       "id": "list-styled-bullets",
       "title": "Small square bullets in the accent, a size larger",
       "design": {
-        "listBullet": {
-          "character": "▪",
-          "color": "accent2",
-          "size": 1.5
+        "list": {
+          "bullet": {
+            "character": "▪",
+            "color": "accent2",
+            "size": 1.5
+          }
         },
         "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" },
         "fontScheme": { "major": "Aptos Display", "minor": "Aptos" }
@@ -448,8 +456,7 @@
     },
     {
       "id": "list-mark-chip",
-      "icon": "lucide:compass",
-      "chip": { "shape": "ellipse", "fill": "accent1", "color": "light1", "size": 56 },
+      "icon": { "name": "lucide:compass", "size": 56, "chip": { "shape": "ellipse", "fill": "accent1", "color": "light1" } },
       "tag": "Route",
       "title": "A slide mark on its own chip",
       "design": { "colorScheme": { "accent1": "#2874A6", "accent2": "#1B4F72", "accent3": "#5499C7", "accent4": "#7BDBB2", "accent5": "#3AC67A", "accent6": "#24A89E", "dark1": "#000000", "dark2": "#011842", "light1": "#FFFFFF", "light2": "#F0F0F0", "hyperlink": "#0000EE", "followedHyperlink": "#551A8B" }, "fontScheme": { "major": "Aptos Display", "minor": "Aptos" } },
@@ -457,6 +464,31 @@
         "Leave the harbor at first light",
         "Anchor in the north bay by noon",
         "Return before the wind turns"
+      ]
+    },
+    {
+      "id": "list-icon-color",
+      "icon": {
+        "name": "lucide:compass",
+        "color": "accent2",
+        "size": 48
+      },
+      "title": "Icon color set on the deck default and on a mark",
+      "design": {
+        "icon": {
+          "color": "accent1",
+          "size": 40
+        }
+      },
+      "items": [
+        {
+          "text": "Renewals are up in every region",
+          "icon": "lucide:users"
+        },
+        {
+          "text": "Two accounts need a call this week",
+          "icon": "lucide:clock"
+        }
       ]
     }
   ]

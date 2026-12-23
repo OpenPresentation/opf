@@ -709,6 +709,29 @@ test('notes: a body longer than a GitHub release allows becomes links to each pa
   }
 });
 
+test('notes: the highlights of docs/releases lead the page, whole or as links, with their addresses at the tag', async () => {
+  const { root, cleanup } = fixture({ fragments: { a: fragment('added', ['opf'], 'Shared.') } });
+  try {
+    const plan = await planPrepare({ root, input: '0.26.0', stability: noStability, registry: fakeRegistry(), date: '2026-10-23' });
+    for (const { file, text } of plan.writes) writeFileSync(path.join(root, file), text);
+    const plain = releaseNotes(root, '0.26.0');
+    mkdirSync(path.join(root, 'docs', 'releases'), { recursive: true });
+    writeFileSync(path.join(root, 'docs', 'releases', '0.26.0.md'), '## What is new\n\n![a]({images}/a.jpg) [guide](https://example.com/{tag})\n');
+    const lead = '## What is new\n\n![a](https://raw.githubusercontent.com/OpenPresentation/opf/v0.26.0/docs/images/releases/0.26.0/a.jpg) [guide](https://example.com/v0.26.0)\n\n';
+    assert.equal(releaseNotes(root, '0.26.0'), `${lead}${plain}`);
+    const short = releaseNotes(root, '0.26.0', { limit: 10 });
+    assert.ok(short.startsWith(`${lead}## Full changelog\n\nThe notes of 0.26.0 are longer than a GitHub release allows`), short);
+    // Even oversized highlights cannot prevent creation of the release.
+    writeFileSync(path.join(root, 'docs', 'releases', '0.26.0.md'), 'x'.repeat(RELEASE_BODY_LIMIT));
+    const linksOnly = releaseNotes(root, '0.26.0');
+    assert.ok(linksOnly.length <= RELEASE_BODY_LIMIT);
+    assert.ok(linksOnly.startsWith('The notes of 0.26.0'));
+    assert.ok(linksOnly.includes('github.com/OpenPresentation/opf/blob/v0.26.0/CHANGELOG.md'));
+  } finally {
+    cleanup();
+  }
+});
+
 test('smoke installs the seven tarballs together with overrides to themselves, then renders, resolves and runs the CLI and the MCP server', () => {
   const { dir, cleanup } = tarballs();
   const deck = path.join(dir, 'deck.json');

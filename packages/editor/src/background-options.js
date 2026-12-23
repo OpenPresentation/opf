@@ -19,7 +19,7 @@ export const IMAGE_SOURCE = /^(?:asset:|https:\/\/|data:|\.\/|\.\.\/)/;
 export const COLOR_NAMES = Object.freeze([
   "accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "dark1", "dark2", "light1", "light2", "hyperlink", "followedHyperlink",
   "primary", "secondary", "accent", "background", "surface", "surfaceAlt", "text", "textSecondary",
-  "good", "bad", "neutral", "highlight", "muted",
+  "positive", "negative", "neutral", "highlight", "related", "muted",
 ]);
 /**
  * The 54 DrawingML preset patterns (ECMA-376 ST_PresetPatternVal) by family. PPTX export writes them as
@@ -106,8 +106,8 @@ export function normalizeBackground(spec) {
         }
       };
       const focus = spec.focus === undefined || spec.focus === null ? undefined : wrap(() => normalizeFocus(spec.focus));
-      // LH-02: `false` turns off core's automatic scrim behind text on the picture.
-      const overlay = spec.overlay === undefined || spec.overlay === null ? undefined : spec.overlay === false ? false : wrap(() => normalizeOverlay(spec.overlay));
+      // LH-02: `"none"` turns off core's automatic scrim behind text on the picture.
+      const overlay = spec.overlay === undefined || spec.overlay === null ? undefined : spec.overlay === "none" ? "none" : wrap(() => normalizeOverlay(spec.overlay));
       const recolor = spec.recolor === undefined || spec.recolor === null || spec.recolor === "" ? undefined : wrap(() => normalizeRecolor(spec.recolor));
       // LH-158: where the heading group goes on the picture; absent, core picks it from the measured picture.
       const textPlacement = spec.textPlacement === undefined || spec.textPlacement === null || spec.textPlacement === "" ? undefined : spec.textPlacement;
@@ -159,7 +159,7 @@ export function readBackground(presentation, { slideIndex } = {}) {
   if (value.type === "theme") return { ...base, slot: value.slot };
   if (value.type === "solid") return { ...base, color: value.color };
   if (value.type === "gradient") return { ...base, angle: value.gradient?.angle, stops: structuredClone(value.gradient?.stops ?? []) };
-  if (value.type === "image") return { ...base, src: value.src, alt: value.alt, fit: value.fit, focus: value.focus && { ...value.focus }, recolor: value.recolor && structuredClone(value.recolor), overlay: value.overlay === false ? false : value.overlay && { ...value.overlay }, textPlacement: value.textPlacement };
+  if (value.type === "image") return { ...base, src: value.src, alt: value.alt, fit: value.fit, focus: value.focus && { ...value.focus }, recolor: value.recolor && structuredClone(value.recolor), overlay: value.overlay === "none" ? "none" : value.overlay && { ...value.overlay }, textPlacement: value.textPlacement };
   if (value.type === "pattern") return { ...base, preset: value.pattern?.preset, foregroundColor: value.pattern?.foregroundColor, backgroundColor: value.pattern?.backgroundColor };
   return base;
 }

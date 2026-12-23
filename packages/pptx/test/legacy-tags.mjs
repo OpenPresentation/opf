@@ -56,10 +56,10 @@ assert.equal(upgradedDocument.catalogs.custom.themes.sample.design.title?.align,
 assert.deepEqual(upgradedDocument.metadata.extensions, arbitrary);
 assert.deepEqual(upgradedDocument.catalogs.custom.themes.sample.extensions, arbitrary);
 
-const data = {v: 1, kind: 'table', authored: {columns: ['Field'], rows: [[literal, {value: [{text: literal, lang: 'fr-FR'}], style: {align: 'left', borders: {left: {width: 1}}}}]]}, extensions: arbitrary};
+const data = {v: 1, kind: 'table', authored: {columns: ['Field'], rows: [[literal, {value: [{text: literal, lang: 'fr-FR'}], style: {align: 'left', borders: {start: {width: 1}}}}]]}, extensions: arbitrary};
 const upgradedData = upgradeTag(data, 'data');
 assert.equal(upgradedData.authored.rows[0][0], literal);
-assert.deepEqual(upgradedData.authored.rows[0][1], {value: [{text: literal, language: 'fr-FR'}], style: {align: 'start', borders: {left: {width: 1}}}});
+assert.deepEqual(upgradedData.authored.rows[0][1], {value: [{text: literal, language: 'fr-FR'}], style: {align: 'start', borders: {start: {width: 1}}}});
 assert.deepEqual(upgradedData.extensions, arbitrary);
 assert.deepEqual(upgradeTag({[literal]: {columns: [literal], rows: [[literal]]}}, 'datasets'), {[literal]: {columns: [literal], rows: [[literal]]}});
 assert.deepEqual(upgradeTag({vocabulary: {columns: ['Field'], rows: [[literal]]}}, 'datasets'), {vocabulary: {columns: ['Field'], rows: [[literal]]}});

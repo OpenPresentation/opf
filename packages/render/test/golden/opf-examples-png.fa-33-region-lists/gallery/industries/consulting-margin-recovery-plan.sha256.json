@@ -2,28 +2,22 @@
   "deck": "gallery/industries/consulting-margin-recovery-plan.opf.json",
   "entries": {
     "gallery/industries/consulting-margin-recovery-plan.opf.json#0": {
-      "sha256": "b557a2245837a4da735ee78337460a2a309792489ae197a65eec9f4e876e7689",
-      "bytes": 11070
+      "sha256": "ce4db84efaa824a47703878bc05bc3792ee77124ede3528ba20d3d5374e457d8"
     },
     "gallery/industries/consulting-margin-recovery-plan.opf.json#1": {
-      "sha256": "2d90ac8ba4d647e01fd0dcd492a1413dd8453e62cc5eeaba13c082337ba33a70",
-      "bytes": 14018
+      "sha256": "ed6de69e8c508b0a5619fa9f8a5b2f80ef185e3b2c461df252ff5e7692a80b23"
     },
     "gallery/industries/consulting-margin-recovery-plan.opf.json#2": {
-      "sha256": "f253e73d4f22259c72c0a460f5bfbf6795bd795fd7aa3bd65f4b8574a03099d6",
-      "bytes": 8030
+      "sha256": "30cb4d4eae10c49710c883c5e1b39af9743f15adede939a87b989e988bf5ea94"
     },
     "gallery/industries/consulting-margin-recovery-plan.opf.json#3": {
-      "sha256": "100bb55a028054b1949499348dee3c2805891687f81905d116262d998fe966e9",
-      "bytes": 10555
+      "sha256": "cbc001af9fff1ef635530e62dda3b72912dc2db63c2b947209614b8e9f5a0ea1"
     },
     "gallery/industries/consulting-margin-recovery-plan.opf.json#4": {
-      "sha256": "4e1df8362c09e48851eff7438fe003eefd74346a227fc764064de935f04f38f6",
-      "bytes": 16973
+      "sha256": "8cde5ed5cde0049f67de80d56015db62a5f75f88ccbabfda1f41b07406a016af"
     },
     "gallery/industries/consulting-margin-recovery-plan.opf.json#5": {
-      "sha256": "6a213d07f2fe753f7dc29fc5d66e7f0be092a2875a37b04d23142f1aba7cf415",
-      "bytes": 10979
+      "sha256": "b61dfa3b361084d3e18e3afd84e60325a8ba58763c097582410da57184591fe5"
     }
   }
 }

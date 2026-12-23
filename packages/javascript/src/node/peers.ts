@@ -12,7 +12,7 @@ import { OPFApiError } from "../api-errors.js";
 export const RENDER_PACKAGE = "@openpresentation/opf-render";
 export const PPTX_PACKAGE = "@openpresentation/opf-pptx";
 /** Peer ranges. The CLI checks the features it calls rather than the version, so a newer release in range keeps working. */
-export const PEER_RANGES = { [RENDER_PACKAGE]: "^0.37.1", [PPTX_PACKAGE]: "^0.37.1" } as const;
+export const PEER_RANGES = { [RENDER_PACKAGE]: "^0.38.0", [PPTX_PACKAGE]: "^0.38.0" } as const;
 
 /** The first opf-pptx that reads `bodyText` and `slideNumberFields`. An older one would ignore them silently. */
 export const PPTX_TEXT_OPTIONS_FROM = "0.22.0";
@@ -85,6 +85,7 @@ export interface RenderModule {
 	toSvg(presentation: unknown, slide: number, options?: Record<string, unknown>): string;
 	/** One SVG slide as PNG. */
 	toPng(svg: string, options?: Record<string, unknown>): Promise<Uint8Array>;
+	toPng(svgs: string[], options?: Record<string, unknown>): Promise<Uint8Array[]>;
 	/** SVG slides as one PDF, a page each. */
 	toPdf(svgs: string[], options?: Record<string, unknown>): Promise<Uint8Array>;
 	/** LH-145: the luminance sampler of the deck's picture backgrounds (`pictureLuminance`). Absent from releases before LH-145. */
@@ -118,7 +119,7 @@ export const RENDER_EXTRAS = {
 	/** The font packages of the base and office packs. A deck needs only the ones its faces use (opf-render loads faces on demand); `opf doctor <deck>` names them. */
 	fonts: ["@expo-google-fonts/roboto@0.4.3", "@expo-google-fonts/roboto-mono@0.4.2", "@expo-google-fonts/caladea@0.4.2", "@expo-google-fonts/arimo@0.4.3", "@expo-google-fonts/tinos@0.4.2", "@expo-google-fonts/cousine@0.4.3", "@expo-google-fonts/gelasio@0.4.1", "@expo-google-fonts/noto-sans@0.4.2"],
 	/** PNG output (and raster fallbacks): the SVG rasterizer, and sharp for WebP and rotated JPEG pictures. */
-	png: ["@resvg/resvg-js@^2.6.2", "sharp@^0.35.5"],
+	png: ["resvg-napi@0.15.2", "sharp@^0.35.5"],
 	/** PDF: vector mode (the default) needs nothing for text; raster mode needs pdf-lib; pictures in a vector PDF need sharp. */
 	pdfRaster: ["pdf-lib@^1.17.1"],
 	pdfPictures: ["sharp@^0.35.5"],
@@ -230,7 +231,7 @@ function requireFeature(peer: Peer<unknown>, names: string[]) {
 
 /**
  * The missing-peer error for a renderer failure that says a package it loads lazily is absent (RR-63): `converter-missing` (pdf-lib,
- * @resvg/resvg-js, sharp) or `font-resource-unavailable` naming font packages. The renderer's message, with its install command, is kept;
+ * resvg-napi, sharp) or `font-resource-unavailable` naming font packages. The renderer's message, with its install command, is kept;
  * `details` has `package` (or `packages`), `range`, `install` and `purpose` where the renderer gave them. A converter that is installed but
  * did not load is `peer-load-failed`. Undefined for any other error.
  */

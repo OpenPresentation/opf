@@ -742,9 +742,9 @@
           "verticalAlign": "middle",
           "padding": {
             "top": 4,
-            "right": 24,
+            "end": 24,
             "bottom": 4,
-            "left": 24
+            "start": 24
           },
           "text": "Middle, wide sides"
         },

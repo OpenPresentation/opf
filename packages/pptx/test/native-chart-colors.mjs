@@ -20,7 +20,7 @@ for(const name of ['@openpresentation/opf','@openpresentation/opf-pptx']){
  for(const file of name==='@openpresentation/opf'?['composition.js','validator.js','catalogs.js']:(await readdir(path.join(root,'dist'))).filter(file=>file.endsWith('.js')).sort())await visit(file);
  runtime[name+'/package.json']=hash(await readFile(path.join(root,'package.json')));
 }
-for(const file of ['test/native-chart-colors.mjs','test/native-chart-colors.ps1','test/native-chart-cache.mjs','test/native-process.ps1','vendor/pptxgenjs/pptxgen.es.js'])runtime[file]=hash(await readFile(new URL('../'+file,import.meta.url)));
+for(const file of ['test/native-chart-colors.mjs','test/native-chart-colors.ps1','test/native-chart-cache.mjs','test/native-process.ps1'])runtime[file]=hash(await readFile(new URL('../'+file,import.meta.url)));
 {const [lockKey,lockHash]=lockEvidence(new URL('../',import.meta.url));runtime[lockKey]=lockHash;}
 if(mode==='generate'){
  const slides=[],expected=[];

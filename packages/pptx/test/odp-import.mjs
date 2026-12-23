@@ -187,7 +187,7 @@ assert.equal(aside.align, 'end');
 assert.deepEqual(aside.text, [{text: 'Owner\nDue\nملاحظة\n'}, {text: 'Note', align: 'start'}]);
 assert.deepEqual(polyline.path, {d: 'M0 0 L2000 0 L2000 2000', viewBox: '0 0 2000 2000'});
 assert.deepEqual([polyline.fill, polyline.stroke], ['none', {color: '#3465A4', end: {type: 'triangle'}}]);
-assert.deepEqual(connector, {connector: {from: 'odp-3-a', to: 'odp-3-b', route: 'straight', fromSite: 3, toSite: 1}, stroke: {color: '#3465A4', end: {type: 'triangle'}}});
+assert.deepEqual(connector, {connector: {from: { id: 'odp-3-a', site: 3 }, to: { id: 'odp-3-b', site: 1 }, route: 'straight'}, stroke: {color: '#3465A4', end: {type: 'triangle'}}});
 assert.equal(label.text, '[1]');
 assert.equal(label.y, cm(6, 5.625), 'the label starts at the line and sits below it, not over it');
 assert.deepEqual(bent.path, {d: 'M12000 7000v1000h-9000v-1000', viewBox: '3000 7000 9000 1000'});

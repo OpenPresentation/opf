@@ -9,8 +9,9 @@ import {
 import {
   isOpenableLink,
   toSvg,
-  resolvePresentation,
+  drawSlide,
 } from "@openpresentation/opf-render/svg";
+import { jsonEqual } from "@openpresentation/opf/patch";
 import {
   getEditableFields,
   emptyLike,
@@ -18,6 +19,7 @@ import {
   isDiagramSource,
   parseCanvasValue,
   createCanvasDraft,
+  draftDocument,
 } from "./canvas-fields.js";
 import { createBlockControls } from "./block-controls.js";
 import { createLayoutHandles } from "./layout-handles.js";
@@ -99,10 +101,13 @@ export function createCanvasEditor(container, options = {}) {
     renderOptions = { variables: false, ...(options.renderOptions ?? {}) },
     showToken = 0,
     fontsShown = false,
+    pendingEdit = null,
     active = null,
     selectedPath = null,
     disposed = false,
     frame = 0,
+    // The geometry of the slide in the preview: what its SVG was drawn from, so the text input is placed without composing the slide again.
+    shownGeometry = null,
     committing = false,
     pointerTaken = null,
     handledPointer = null,
@@ -177,7 +182,7 @@ export function createCanvasEditor(container, options = {}) {
     onTyping: beginEdit,
     onProperties(path) { if (commit()) openProperties(path, editor.get(path)); },
     validateChange(path, value) {
-      validateRender(createCanvasDraft(editor.presentation, path, value));
+      validateRender(draftDocument(current(), path, value));
     },
     onChange(path) { clearNotice(); options.onCommit?.({path, editor}); }
   });
@@ -273,9 +278,22 @@ export function createCanvasEditor(container, options = {}) {
     );
     throw fontsPendingError(pending);
   }
+  // The renderer checks the whole deck before it draws, so a draft is not checked before that as well (a long deck pays for each check on
+  // every keystroke). An edit it refuses is reported in the words of its first finding, as every refused edit is.
+  function draw(presentation) {
+    return drawSlide(presentation, slideIndex + 1, drawOptions({ trace: true }));
+  }
+  function drawDraft(presentation) {
+    try {
+      return draw(presentation);
+    } catch (error) {
+      if (error?.code !== "invalid-opf") throw error;
+      throw Object.assign(new Error(firstErrorMessage(error, "This change is not valid OPF.")), { code: error.code, cause: error });
+    }
+  }
   function validateRender(presentation) {
     requireFonts(presentation);
-    return toSvg(presentation, slideIndex + 1, drawOptions());
+    return drawDraft(presentation);
   }
   function fontsState(kind, detail) {
     fontsShown = true;
@@ -300,6 +318,7 @@ export function createCanvasEditor(container, options = {}) {
       box.append(retry);
     }
     preview.replaceChildren(box);
+    shownGeometry = null;
     if (kind === "error") options.onError?.(detail);
     options.onFonts?.(kind === "error" ? { state: "error", error: detail } : { state: "loading", pending: detail });
   }
@@ -349,14 +368,18 @@ export function createCanvasEditor(container, options = {}) {
     const x = Math.min(...parts.map((part) => part.box.x)), y = Math.min(...parts.map((part) => part.box.y));
     return { x, y, width: Math.max(...parts.map((part) => part.box.x + part.box.width)) - x, height: Math.max(...parts.map((part) => part.box.y + part.box.height)) - y };
   }
-  function render(presentation = current()) {
+  // `drawn` is a drawing of this very document made in the same call, its fonts loaded (a draft, or the check `commit` makes): shown as it is.
+  function render(presentation = current(), drawn) {
     if (disposed) return;
-    requireFonts(presentation);
+    if (!drawn) requireFonts(presentation);
     showToken++;
     const slides = presentation.slides ?? [];
     slideIndex = Math.max(0, Math.min(slideIndex, slides.length - 1));
-    const svgText = toSvg(presentation, slideIndex + 1, drawOptions({ trace: true }));
+    // Only the slide on show is bound (CE-20): a long deck is not composed slide by slide for one draw. The markup and the geometry come
+    // from one composition.
+    const { svg: svgText, geometry } = drawn ?? draw(presentation);
     preview.innerHTML = svgText;
+    shownGeometry = geometry;
     pictures?.update(presentation, resolveOptions());
     const svg = preview.querySelector("svg");
     if (!readOnly) {
@@ -370,11 +393,6 @@ export function createCanvasEditor(container, options = {}) {
       svg.removeAttribute("aria-roledescription");
       svg.removeAttribute("aria-labelledby");
     }
-    // Only the slide on show is bound (CE-20): a long deck is not composed slide by slide for one draw. DD-46: `toSvg` above validated this
-    // very document with the same catalogs (it throws on a document the renderer refuses), so its geometry is not validated a second time.
-    const geometry = resolvePresentation(presentation, drawOptions({ validate: false }), { slides: [slideIndex] }).slides[
-      slideIndex
-    ].geometry;
     const candidates = readOnly ? [] : [...svg.querySelectorAll("[data-opf-path]")];
     const seen = new Set();
     for (const node of candidates) {
@@ -543,6 +561,7 @@ export function createCanvasEditor(container, options = {}) {
       draft: !!active || !!layoutHandles.editingPath,
     });
     if (!active && !layoutHandles.editingPath && presentation === current()) updatePages(presentation);
+    if (pendingEdit) resumeEdit();
   }
   const coarse = win.matchMedia?.("(pointer: coarse)");
   function touchPad(svg, size) {
@@ -590,12 +609,13 @@ export function createCanvasEditor(container, options = {}) {
       }
       try {
         const value = active.kind === "rich-text" ? active.rich.value : parseCanvasValue(active.input.value, active.type, active.originalValue);
-        const draft = createCanvasDraft(editor.presentation, active.path, value);
+        const draft = draftDocument(current(), active.path, value);
         if (deferDraft(draft)) return;
+        const drawn = drawDraft(draft);
         clearNotice();
         active.valid = true;
         active.draft = draft;
-        render(draft);
+        render(draft, drawn);
         options.onDraft?.({ presentation: draft, path: active.path, value });
       } catch (error) {
         active.valid = false;
@@ -625,11 +645,7 @@ export function createCanvasEditor(container, options = {}) {
     const richLines = target.hasAttribute("data-opf-rich-text") ? JSON.parse(target.getAttribute("data-opf-rich-lines") ?? "[]") : [];
     const font = win.getComputedStyle(richLines.length && allText.length ? allText[allText.length - 1] : text),
       fontSize = parseFloat(font.fontSize),
-      geometry = resolvePresentation(
-        active.draft ?? editor.presentation,
-        drawOptions(),
-        { slides: [slideIndex] },
-      ).slides[slideIndex].geometry;
+      geometry = shownGeometry;
     const item = geometry.items.find((item) => item.path === active.path);
     // LH-76: a split title is edited as the whole authored title. The textarea shows it, at the title's size, over both parts.
     const split = splitBox(geometry, active.path), parts = split ? splitParts(target, active.path) : [];
@@ -805,8 +821,21 @@ export function createCanvasEditor(container, options = {}) {
   }
   // entry: undefined selects all text (keyboard and programmatic entry); {point} places the caret at a client point;
   // {point, drag} also selects while the pressed pointer moves.
+  // The edit asked for while the slide's fonts were loading. It is dropped when its content changed or the user went on to something else.
+  function resumeEdit() {
+    const { path, entry, base, typed } = pendingEdit;
+    pendingEdit = null;
+    const focused = doc.activeElement;
+    if (active || (focused && focused !== doc.body && !root.contains(focused))) return;
+    if (JSON.stringify(editor.get(path)) !== base) return;
+    startEdit(path, entry);
+    if (!typed || active?.kind !== "text") return;
+    active.input.setRangeText(typed, active.input.selectionStart, active.input.selectionEnd, "end");
+    active.input.dispatchEvent(new win.Event("input", { bubbles: true }));
+  }
   function startEdit(path, entry) {
     if (disposed) return;
+    pendingEdit = null;
     if (active && active.path === path) return;
     if (active && !commit()) return;
     clearNotice();
@@ -817,6 +846,25 @@ export function createCanvasEditor(container, options = {}) {
     const value = editor.get(path);
     if (value === undefined) {
       report(new Error("This content no longer exists."));
+      return;
+    }
+    // Nothing is drawn while the slide's fonts load, so there is no text to type on yet: the edit opens once the slide is drawn.
+    const waiting = preview.querySelector(".opf-canvas-fonts");
+    if (waiting) {
+      const wait = pendingEdit = { path, entry, base: JSON.stringify(value), typed: "" };
+      waiting.tabIndex = -1;
+      waiting.style.outline = "none";
+      // What is typed meanwhile goes into the text once it opens; Escape gives the edit up.
+      waiting.addEventListener("keydown", (event) => {
+        if (pendingEdit !== wait || event.target !== waiting || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.key === "Escape") pendingEdit = null;
+        else if (event.key === "Backspace") wait.typed = [...wait.typed].slice(0, -1).join("");
+        else if ([...event.key].length === 1) wait.typed += event.key;
+        else return;
+        event.preventDefault();
+        event.stopPropagation();
+      });
+      waiting.focus({ preventScroll: true });
       return;
     }
     const target = getTarget(path),
@@ -931,11 +979,8 @@ export function createCanvasEditor(container, options = {}) {
     } else openProperties(path, value);
 
     if (options.titleEnterCommits && /^slides\.\d+\.title$/.test(path) && active?.input) {
-      const hint = doc.createElement("span");
-      hint.className = "opf-title-key-hint";
-      hint.textContent = options.labels?.titleEnterHint ?? "Enter to finish · Shift+Enter for a new line";
-      overlay.append(hint);
-      active.input.setAttribute("aria-description", hint.textContent);
+      // For screen readers only: nothing is drawn over the slide.
+      active.input.setAttribute("aria-description", options.labels?.titleEnterHint ?? "Enter to finish · Shift+Enter for a new line");
       active.input.addEventListener("keydown", event => {
         if (event.key !== "Enter" || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey ||
             event.isComposing || active?.composing || active?.rich?.composing || event.keyCode === 229) return;
@@ -966,6 +1011,7 @@ export function createCanvasEditor(container, options = {}) {
     return draft;
   }
   function openProperties(path, value) {
+    pendingEdit = null;
     const panel = doc.createElement("form");
     panel.setAttribute("aria-label", "Content properties");
     panel.style.cssText =
@@ -1146,8 +1192,11 @@ export function createCanvasEditor(container, options = {}) {
       else if (edit.kind === "text")
         value = parseCanvasValue(edit.input.value, edit.type, edit.originalValue);
       else value = propertyDraft(edit);
-      if (edit.kind === "text" || edit.kind === "rich-text")
-        validateRender(createCanvasDraft(editor.presentation, edit.path, value));
+      let checked;
+      if (edit.kind === "text" || edit.kind === "rich-text") {
+        const draft = draftDocument(current(), edit.path, value);
+        checked = { draft, slideIndex, renderOptions, catalogs: editor.catalogs, drawn: validateRender(draft) };
+      }
       committing = true;
       if ((edit.kind === "text" || edit.kind === "rich-text") && JSON.stringify(value) !== edit.base)
         editor.set(edit.path, value, { source: "canvas", rejectInvalid: true });
@@ -1169,7 +1218,11 @@ export function createCanvasEditor(container, options = {}) {
       overlay.replaceChildren();
       options.propertiesContainer?.replaceChildren();
       clearNotice();
-      render();
+      // The check above drew the edited document: it is drawn again only when the session holds something else now (it forked a catalog
+      // record or renamed the deck, or a listener changed the slide, the catalogs or the options).
+      const document = current();
+      const same = checked && checked.slideIndex === slideIndex && checked.renderOptions === renderOptions && checked.catalogs === editor.catalogs && jsonEqual(checked.draft, document);
+      render(document, same ? checked.drawn : undefined);
       focusTarget(getTarget(edit.path));
       options.onCommit?.({ path: edit.path, editor });
       return true;
@@ -1180,6 +1233,7 @@ export function createCanvasEditor(container, options = {}) {
     }
   }
   function cancel(clear = true) {
+    pendingEdit = null;
     if (blockControls.editingPath) { blockControls.cancel(); render(); return; }
     blockControls.cancel();
     if (layoutHandles.editingPath) { layoutHandles.cancel(clear); return; }
@@ -1209,6 +1263,7 @@ export function createCanvasEditor(container, options = {}) {
     richToolbar.hide();
     imageCropper?.cancel();
     slideIndex = index;
+    pendingEdit = null;
     selectedPath = null;
     imageCropper?.sync(null);
     shapeHandles?.sync(null);
@@ -1360,7 +1415,7 @@ export function createCanvasEditor(container, options = {}) {
     },
     commit,
     cancel,
-    render,
+    render: (presentation) => render(presentation),
     setSlide,
     reveal,
     get textEntry() { return textEntry; },

@@ -1,6 +1,6 @@
 // Language tags, right-to-left paragraphs and East Asian/complex-script fonts
 // (font-fidelity-everywhere FF-07). Core's resolveScriptFonts() owns the model;
-// this module only writes its result into the package PptxGenJS generated, and
+// this module only writes its result into the package the package writer generated, and
 // reads it back on import. Design: core docs/programs/font-fidelity-everywhere/
 // script-font-model.md ("OOXML mapping").
 //
@@ -234,7 +234,7 @@ function contentEastAsianFonts(presentation, deck, report, catalogs) {
 // family in Presentation.Fonts, so the Office default (Viet: Times New Roman / Arial) named a font the deck never uses.
 // The deck's own language entry names the family the deck uses for its text: the theme latin family (major latin in
 // majorFont, minor latin in minorFont); for Uyghur, the complex-script family when the deck selects one. Entries for
-// other languages stay as vendored.
+// other languages stay as written.
 const LANGUAGE_SCRIPT_SUPPLEMENTS = [[/^vi(?:-|$)/i, "Viet"], [/^ug(?:-|$)/i, "Uigh"]];
 function languageScriptSupplement(deck) {
   const match = LANGUAGE_SCRIPT_SUPPLEMENTS.find(([tag]) => tag.test(String(deck.lang ?? "")));
@@ -249,13 +249,13 @@ const escapeAttribute = value => String(value).replace(/[&<>"']/g, char => ({"&"
 /**
  * Theme major/minor ea/cs from the resolved heading/body slots, and the
  * language's own per-script supplement. Only the supplement's script entry
- * changes; the rest of the vendored per-script list is FF-08's call.
+ * changes; the rest of the written per-script list is FF-08's call.
  *
  * FF-49: a slot is written only when a script font is actually selected for it,
  * that is when the resolver's source for that slot is not `latin`: the design
  * font scheme's explicit `eastAsian`/`complexScript`, the scheme's own script
  * family, or the language's script font (Model C). Every other slot keeps the
- * vendored empty typeface, exactly as Office's own themes leave it, so PowerPoint
+ * empty typeface, exactly as Office's own themes leave it, so PowerPoint
  * picks its per-language default for script text typed later and the package
  * names nothing the author did not select (core script-font-model.md, "Theme
  * slots (FF-49)"). Latin, Cyrillic and Greek decks keep both slots empty, and a
@@ -289,7 +289,7 @@ export function themeScriptFonts(xml, plan) {
   return xml;
 }
 
-// PptxGenJS writes run fonts as latin/ea/cs triples naming one face (charts
+// The package writer writes run fonts as latin/ea/cs triples naming one face (charts
 // may omit ea). Theme references (+mj-lt, +mn-ea) are left alone.
 const RUN_FONTS = /(<a:latin typeface="([^"]*)"[^>]*\/>)(\s*)(<a:ea typeface="([^"]*)"[^>]*\/>)?(\s*)(<a:cs\s+typeface="([^"]*)"[^>]*\/>)?/g;
 
@@ -306,7 +306,7 @@ function runScriptFonts(xml, resolved, headingShape) {
     const isHeading = escapeAttribute(resolved.heading.latin) === latin, isBody = escapeAttribute(resolved.body.latin) === latin;
     const slots = isHeading !== isBody ? (isHeading ? resolved.heading : resolved.body) : headingShape ? resolved.heading : resolved.body;
     // Only a slot that repeats the run's face and has a script-specific choice
-    // changes; it then drops PptxGenJS's pitch/charset hints for that face.
+    // changes; it then drops the package writer's pitch/charset hints for that face.
     const slot = (element, key, face, original) => {
       const target = escapeAttribute(slots[key]);
       return face === latin && resolved.sources[key] !== "latin" && target !== face ? `<a:${element} typeface="${target}"/>` : original;
@@ -665,7 +665,7 @@ function themeScriptMismatches(theme, resolved) {
 }
 
 /**
- * FF-05: PptxGenJS writes every run's East Asian and complex-script font as a copy of the Latin face, with the
+ * FF-05: the package writer writes every run's East Asian and complex-script font as a copy of the Latin face, with the
  * charsets of other scripts (-122, -120). PowerPoint lists such a run font as an empty-name font in
  * Presentation.Fonts and hides the real one (the charset is not the cause: a bare typeface does the same).
  * PowerPoint's own runs name only the Latin face; East Asian and complex-script faces come from the paragraph or

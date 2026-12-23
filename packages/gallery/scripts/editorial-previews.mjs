@@ -295,7 +295,7 @@ const SLIDES = {
       { region: 'body', chart: {
         type: 'bar',
         data: { columns: ['Gate', { name: 'Walkers', format: '#,##0' }], rows: [['Scar Cove', 13800], ['Skerry Harbor', 11900], ['Tern Head', 9200], ['Harlmouth', 6300]] },
-        dataLabels: true,
+        dataLabels: 'all',
         alt: 'Walkers counted at each gate in 2026: Scar Cove 13,800, Skerry Harbor 11,900, Tern Head 9,200 and Harlmouth 6,300.',
       } },
       { region: 'aside', text: 'One walker in three passes Scar Cove. Next year\'s stone goes there first.' },

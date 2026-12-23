@@ -1,5 +1,5 @@
 // Export ColorRef through published core resolveColorRef(). Keep 8-digit hex
-// alpha locally: normalizeHexColor() strips the AA byte, which PptxGenJS needs.
+// alpha locally: normalizeHexColor() strips the AA byte, which the package writer needs.
 
 import { resolveColorRef as resolveCoreColorRef, colorTransform, applyColorTransform, isNamedColor } from "@openpresentation/opf/composition";
 
@@ -78,7 +78,7 @@ export function resolveColorRefValue(entry, ctx) {
   }
   if (typeof entry !== "string") return undefined;
   const trimmed = entry.trim();
-  // 'bad' is also the bare hex shorthand #BBAADD: a named color is a name before it is pptx-internal hex.
+  // A named color is a name before it is pptx-internal hex: no current name is all hex digits, and this order keeps a later one safe.
   const literal = isNamedColor(trimmed) ? undefined : literalExportHex(trimmed);
   if (literal) return literal;
   const resolved = resolveCoreColorRef(trimmed, coreOptions(ctx, UNRESOLVED));
@@ -95,7 +95,7 @@ export function colorContext(context, fallback) {
   };
 }
 
-/** PptxGenJS export color: six or eight uppercase hex digits without '#'. */
+/** The package writer's color: six or eight uppercase hex digits without '#'. */
 export function resolveExportColor(entry, ctx) {
   const fallback = ctx.fallback ?? ctx.colors?.text ?? "000000";
   const resolved = resolveColorRefValue(entry, ctx);

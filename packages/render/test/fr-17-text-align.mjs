@@ -31,7 +31,7 @@ const line = (svg, text) => lines(svg).find((entry) => entry.text.includes(text)
 // A shape block and an overlay shape: centered by default, at the start or end edge of the text rectangle with `align`, off the shape's edge by the padding.
 {
   const slide = { title: 'Plan', shapes: [
-    { shape: 'rightArrow', x: 0.04, y: 0.55, width: 0.47, height: 0.12, align: 'start', padding: { left: 24 }, text: 'Plan the rollout' },
+    { shape: 'rightArrow', x: 0.04, y: 0.55, width: 0.47, height: 0.12, align: 'start', padding: { start: 24 }, text: 'Plan the rollout' },
     { shape: 'rect', x: 0.55, y: 0.55, width: 0.4, height: 0.12, align: 'end', text: 'At the end' },
     { shape: 'rect', x: 0.55, y: 0.75, width: 0.4, height: 0.12, text: 'In the middle' },
   ] };

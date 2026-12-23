@@ -30,7 +30,7 @@
       ]
      ]
     },
-    "dataLabels": true,
+    "dataLabels": "all",
     "alt": "Margin by product; leasing and repairs below zero"
    },
    "notes": "M71 slide 1. Negative-value bar chart, four short category names (Cranes, Software, Leasing, Repairs), two values below zero, data labels. Look at the category names left of the bars: every name whole ('Cranes', not 'ranes'), inside the chart frame, at the low edge of the plot (not at the zero line)."
@@ -63,7 +63,7 @@
       ]
      ]
     },
-    "dataLabels": true,
+    "dataLabels": "all",
     "alt": "Margin by product line; leasing and repairs below zero"
    },
    "notes": "M71 slide 2. Negative-value bar chart with four long category names of four to five words. Look at the names left of the bars: whole, wrapped if needed, none cut at the frame edge."
@@ -160,7 +160,7 @@
       ]
      ]
     },
-    "dataLabels": true,
+    "dataLabels": "all",
     "alt": "Margin by product; leasing and repairs below zero"
    },
    "notes": "M71 slide 4. Negative-value column chart, four short category names (Cranes, Software, Leasing, Repairs), two values below zero, data labels. Look at the category names under the plot: every name whole ('Cranes', not 'ranes'), inside the chart frame, at the low edge of the plot (not at the zero line)."
@@ -193,7 +193,7 @@
       ]
      ]
     },
-    "dataLabels": true,
+    "dataLabels": "all",
     "alt": "Margin by product line; leasing and repairs below zero"
    },
    "notes": "M71 slide 5. Negative-value column chart with four long category names of four to five words. Look at the names under the plot: whole, wrapped if needed, none cut at the frame edge."
@@ -332,7 +332,7 @@
       ]
      ]
     },
-    "dataLabels": true,
+    "dataLabels": "all",
     "alt": "Margin by product, all positive"
    },
    "notes": "M71 slide 8. Control: the same short names, all values positive. 0.36.0 keeps the outer plot area here; names beside the bars as before."

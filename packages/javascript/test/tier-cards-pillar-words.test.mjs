@@ -79,11 +79,11 @@ test('LH-135: the size guard keeps the plain cards where a wide price would read
 
 test('LH-135: only a set of 2 to 5 labeled tiers is drawn as cards', () => {
   const cardsOf = (result) => new Set(result.items.filter((item) => item.frameBox).map((item) => `${item.frameBox.x},${item.frameBox.y}`)).size;
-  const own = (result) => result.items.filter((item) => item.field !== 'title');
-  // A group without a label keeps a card for each of its blocks.
+  // A group without a label is no tier: on a card deck it is one plain card (FR-14, owner 2026-12-19, surface q1).
   const unlabeled = [tier(undefined, '$12', 'per month', ['A', 'B']), tier(undefined, '$29', 'per month', ['C', 'D'])].map((block) => { delete block.blocks[0].metric.label; return block; });
   const plain = composeSlide({ title: 'Plans', blocks: inRegions(unlabeled) }, { layout: layouts['three-column'] });
-  assert.equal(cardsOf(plain), own(plain).length, 'one card per block');
+  assert.equal(cardsOf(plain), unlabeled.length, 'one card per group');
+  assert.equal(metrics(plain).some((item) => item.metricLayout.eyebrow), false, 'no tier eyebrow');
   // Six tiers are not a comparison.
   const many = Array.from({ length: 6 }, (_, index) => tier(`Tier ${index + 1}`, `$${index + 1}`, 'per month', ['A', 'B']));
   const six = composeSlide({ title: 'Plans', blocks: pillars(many) }, { layout: layouts.pillars });

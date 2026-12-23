@@ -2,7 +2,8 @@
  * Line emphasis for code blocks (`code.highlight`), shared by the SVG preview, the PPTX export and the
  * validator so they cannot disagree.
  *
- * `code.highlight` lists 1-based source lines: a line number or an inclusive `[start, end]` range.
+ * `code.highlight.lines` lists 1-based source lines: a line number or an inclusive `[start, end]` range (OPF 0.38; 0.37 wrote the list as
+ * `code.highlight`). The functions here take that list.
  * Lines are counted by line break in `code.source`, so a soft-wrapped line is still one line and every
  * displayed line of it takes the same number (`codeLineNumbers`). Engines draw one band behind each
  * run of marked displayed lines (`codeHighlightBands`) and set the unmarked lines in a slightly dimmed
@@ -13,12 +14,12 @@
 import { contrast, fromHsl, legible, normalize, toHex, toHsl, channels } from './legible-color.js';
 import { CODE_PANEL_BACKGROUND, CODE_SYNTAX_MIN_CONTRAST, codeSyntaxPaletteForScheme, type CodeSyntaxPalette } from './code-syntax.js';
 
-/** One `code.highlight` entry: a line number or an inclusive `[start, end]` range. */
+/** One `code.highlight.lines` entry: a line number or an inclusive `[start, end]` range. */
 export type CodeHighlightEntry = number | [number, number];
 
 export interface CodeHighlightIssue {
   code: 'code-highlight-out-of-range' | 'code-highlight-range-reversed' | 'code-highlight-invalid';
-  /** Index of the entry in `code.highlight`. */
+  /** Index of the entry in `code.highlight.lines`. */
   index: number;
   message: string;
 }
@@ -45,7 +46,7 @@ export function codeLineCount(source: string): number {
 
 const isLine = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value) && value >= 1;
 
-/** Resolve `code.highlight` against its source: the marked lines, and the entries that are ignored. */
+/** Resolve `code.highlight.lines` against its source: the marked lines, and the entries that are ignored. */
 export function codeHighlightLines(highlight: unknown, source: string): CodeHighlightLines {
   const lineCount = codeLineCount(source), marked = new Set<number>(), issues: CodeHighlightIssue[] = [];
   if (!Array.isArray(highlight)) return { lineCount, lines: [], issues };
@@ -66,7 +67,7 @@ export function codeHighlightLines(highlight: unknown, source: string): CodeHigh
   return { lineCount, lines: [...marked].sort((a, b) => a - b), issues };
 }
 
-/** Marked lines as the shortest `code.highlight` list: single numbers and inclusive ranges. */
+/** Marked lines as the shortest `code.highlight.lines` list: single numbers and inclusive ranges. */
 export function codeHighlightList(lines: readonly number[]): CodeHighlightEntry[] {
   const sorted = [...new Set(lines)].sort((a, b) => a - b), out: CodeHighlightEntry[] = [];
   for (let index = 0; index < sorted.length;) {
@@ -104,7 +105,7 @@ export function codeHighlightBands(sourceLines: readonly { boundary: 'soft' | 'h
   return bands;
 }
 
-/** `code.highlight` for the page that holds `source.slice(start, end)` of a paginated block: kept lines renumbered from 1. */
+/** `code.highlight.lines` for the page that holds `source.slice(start, end)` of a paginated block: kept lines renumbered from 1. */
 export function codeHighlightSlice(highlight: unknown, source: string, start: number, end: number): CodeHighlightEntry[] | undefined {
   const { lines } = codeHighlightLines(highlight, source);
   if (!lines.length) return undefined;

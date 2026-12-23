@@ -2,20 +2,16 @@
   "deck": "gallery/business-functions/fy27-budget-tradeoff-deck.opf.json",
   "entries": {
     "gallery/business-functions/fy27-budget-tradeoff-deck.opf.json#0": {
-      "sha256": "480cae969a4bee0bd2b7d6558d2e50c9348317240cfe91808155ae80f21b1882",
-      "bytes": 4849
+      "sha256": "56b5176c47d16fb1743b92ab506ae44fbd11b19e7bd1448e5896de423fe5ffa0"
     },
     "gallery/business-functions/fy27-budget-tradeoff-deck.opf.json#1": {
-      "sha256": "2709aa38fa8dd607ed4a102787be5f5ceeda97c932c63c644d0d8abfb91df18e",
-      "bytes": 12235
+      "sha256": "82af2b9a4f214ddd0a74ce20f966e261d6da9bd0d4ec200f8a9c1c516eaf76ea"
     },
     "gallery/business-functions/fy27-budget-tradeoff-deck.opf.json#2": {
-      "sha256": "ee089bb2149decf3cf0d7f33ce42c1e0e67be4d6ffd5601f66b8764c8ebc7dc4",
-      "bytes": 4076
+      "sha256": "1bc4762d1e873b0713faf7065ff96a15d4eadf64e0057500bae94eb44d7c52fc"
     },
     "gallery/business-functions/fy27-budget-tradeoff-deck.opf.json#3": {
-      "sha256": "5a1cc31d39162c91412ce56f72d4cfa64a8fd34063a21cc612908a780de614f8",
-      "bytes": 7590
+      "sha256": "41a1d5882d57b2e206ef7879fc430f06c86ce183f664309dc4d50f307e339f87"
     }
   }
 }

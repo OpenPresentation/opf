@@ -67,9 +67,9 @@ describe("opf validate: local images", () => {
   });
 
   test("a schema error is printed with one line naming the other forms", async () => {
-    const bad = { name: "Padding", slides: [{ table: { columns: ["A"], rows: [[{ value: "1", style: { padding: 12 } }]] } }] };
+    const bad = { name: "Padding", slides: [{ table: { columns: ["A"], rows: [[{ value: "1", style: { padding: "12px" } }]] } }] };
     const text = run(["validate", "-", "--format", "text"], { input: JSON.stringify(bad), status: 1 }).stdout;
-    assert.match(text, /^stdin:1:\d+ {2}error {3}opf\/schema {2}must be object$/m);
+    assert.match(text, /^stdin:1:\d+ {2}error {3}opf\/schema {2}must be number or object$/m);
     assert.match(text, /^ {4}\/slides\/0\/table\/rows\/0\/0\/style\/padding {2}\(slide 1\)$/m);
     assert.match(text, /^ {4}other forms: TableCellValue: must be string, number, boolean, null or array$/m);
     assert.equal(text.split("\n").filter((line) => line.includes("opf/schema")).length, 1);

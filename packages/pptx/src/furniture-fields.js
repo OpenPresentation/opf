@@ -19,6 +19,31 @@ export const NATIVE_DATE_FIELDS = Object.freeze({
   'MMM-yy': 'datetime7',
 });
 export const DEFAULT_DATE_FORMAT = 'M/d/yyyy';
+
+// OPF 0.38: a zone's `date` is true, a fixed date, `{ format }` (the current date in a pattern) or `{ value, format }` (a fixed ISO date in a
+// pattern). The exporter and the importer work with the flag (true or the fixed date) and the pattern apart, as the manifest keeps them.
+const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+/** A zone's date as `{flag, format}`: `flag` is true or the fixed date's text (undefined for no date), `format` the pattern. */
+export function zoneDateParts(date) {
+  if (date === true || typeof date === 'string') return {flag: date};
+  if (isObject(date)) return {flag: typeof date.value === 'string' ? date.value : true, ...(typeof date.format === 'string' ? {format: date.format} : {})};
+  return {};
+}
+/** The zone with its `date` as the flag and its pattern as `dateFormat`, the pair the exporter and the importer work with. */
+export function unfoldZoneDate(zone) {
+  if (!isObject(zone) || !isObject(zone.date)) return zone;
+  const {flag, format} = zoneDateParts(zone.date);
+  return {...zone, date: flag, ...(format !== undefined ? {dateFormat: format} : {})};
+}
+/** The same pair written as the OPF `date` (mutates the zone): a pattern with no date to format is dropped. */
+export function foldZoneDate(zone) {
+  if (!isObject(zone) || !Object.hasOwn(zone, 'dateFormat')) return zone;
+  const format = zone.dateFormat;
+  delete zone.dateFormat;
+  if (zone.date === true) zone.date = {format};
+  else if (typeof zone.date === 'string') zone.date = {value: zone.date, format};
+  return zone;
+}
 export const DEFAULT_SLIDE_NUMBER_FORMAT = '{current}';
 
 // RR-102: what PowerPoint shows for `datetime1`..`datetime7` in each language (the field's `lang` picks the list, and Insert >

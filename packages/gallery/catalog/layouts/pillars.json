@@ -8,7 +8,9 @@
   ],
   "design": {
     "surface": "card",
-    "listBullet": "none"
+    "list": {
+      "bullet": "none"
+    }
   },
   "direction": "column",
   "anchor": {

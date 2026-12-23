@@ -20,8 +20,8 @@ let measurer;
 const widthOf = (text, size) => (measurer ??= textWidthMeasurer(resolveTextStyle({ fontFamily: 'Aptos', fontWeight: 400, italic: false }, undefined), undefined))(text, size);
 
 function render(type, rows, { columns = ['Category', 'Value'], onlyPath = true } = {}) {
-  // LH-03: `dataLabels: false` keeps a small chart's value gridlines, which locate the plot here.
-  const input = { slides: [{ title: 't', chart: { type, dataLabels: false, data: { columns, rows } } }] };
+  // LH-03: `dataLabels: 'none'` keeps a small chart's value gridlines, which locate the plot here.
+  const input = { slides: [{ title: 't', chart: { type, dataLabels: 'none', data: { columns, rows } } }] };
   const before = JSON.stringify(input);
   const diagnostics = [];
   const svg = toSvg(input, 1, { trace: true, onDiagnostic: (diagnostic) => diagnostics.push(diagnostic) });
@@ -273,7 +273,7 @@ for (const count of [12, 49]) {
   assert.ok(rendered.labels.some((entry) => entry.lines.length === 2), 'radar spoke labels wrap at spaces onto two lines');
   assert.ok(rendered.labels.every((entry) => entry.lines.join(' ') === names[entry.row]), 'radar two-line labels keep whole words');
   // LH-105: no chart draws a panel; the chart's frame is the box composition gave it.
-  const input = { slides: [{ title: 't', chart: { type: 'radar', dataLabels: false, data: { columns: ['Category', 'Value'], rows: names.map((name, i) => [name, 5 + i]) } } }] };
+  const input = { slides: [{ title: 't', chart: { type: 'radar', dataLabels: 'none', data: { columns: ['Category', 'Value'], rows: names.map((name, i) => [name, 5 + i]) } } }] };
   const { x, y, width, height } = composeSlide(input.slides[0], { width: 1280, height: 720, presentation: input, slideIndex: 0 }).items.find((item) => item.field === 'chart').box;
   for (const entry of rendered.labels) for (const [px, py] of polygon(entry)) {
     assert.ok(px >= Number(x) && px <= Number(x) + Number(width) && py >= Number(y) && py <= Number(y) + Number(height), `radar: label ${entry.row} lies inside the chart`);

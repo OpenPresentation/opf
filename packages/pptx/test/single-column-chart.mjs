@@ -77,13 +77,18 @@ for (const type of types) {
   const native = spec.family === 'chartex' && !spec.unconfirmed;
   // RR-105: a chartex chart has the preview's picture as its fallback and no classic part; every other chart has one classic part.
   assert.equal(result.charts.length, native ? 0 : 1, `${type}: ${native ? 'no classic chart part' : 'a chart part is exported'}`);
+  if (type === 'bubble') assert.match(result.chart, /<c:bubbleSize>[\s\S]*?<c:ptCount val="3"\/><c:pt idx="0"><c:v>1<\/c:v>/, 'bubble: every bubble has a size');
   if (native) assert.match(result.slide, pictureFallback, `${type}: the fallback is the preview picture`);
   assert.equal(Boolean(result.chartex), native, `${type}: a chartEx part exactly for confirmed chartex types`);
+  if (spec.family === 'xy') assert.deepEqual([...result.chart.matchAll(/<c:max val="([^"]*)"\/>/g)].map(([, max]) => Number(max) >= 3), [true, true], `${type}: the axes reach the values and the row numbers`);
   // A histogram or Pareto chart bins the values themselves; every other type plots them against row numbers and says so.
   const binned = native && spec.binning;
   const adapted = result.chartDiagnostics.filter((diagnostic) => diagnostic.code === 'chart-data-adapted');
   assert.deepEqual(adapted.map((diagnostic) => diagnostic.adaptation), binned ? [] : spec.unconfirmed ? ['chartex-fallback', 'row-numbers'] : ['row-numbers'], `${type}: the adaptation is reported`);
-  assert.deepEqual(result.chartDiagnostics.filter((diagnostic) => diagnostic.code !== 'chart-data-adapted'), [], `${type}: no other chart diagnostic by default`);
+  // 0.38: a bubble chart of one column has no size column: every bubble is drawn at one size, and core says so (chart-mapping-adapted).
+  const sizeless = (diagnostic) => type === 'bubble' && diagnostic.code === 'chart-mapping-adapted' && diagnostic.pointer === '/data/columns';
+  assert.deepEqual(result.chartDiagnostics.filter((diagnostic) => diagnostic.code !== 'chart-data-adapted' && !sizeless(diagnostic)), [], `${type}: no other chart diagnostic by default`);
+  if (type === 'bubble') assert.equal(result.chartDiagnostics.filter(sizeless).length, 1, 'bubble: the missing size column is reported');
   if (binned) assert.doesNotMatch(result.chartex, /<cx:strDim/, `${type}: the values are binned, not categorised`);
   else if (result.chartex) assert.match(result.chartex, /<cx:strDim type="cat">[\s\S]*<cx:pt idx="0">1<\/cx:pt>/, `${type}: the chartex categories are the row numbers`);
 }

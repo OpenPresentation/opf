@@ -11,10 +11,10 @@
 //                         at the start of a row above the plot and its series legend (two to four swatches) in that row or the next,
 //                         instead of a legend at the side, so the plot keeps the chart's whole width.
 //
-// An explicit option always wins: `dataLabels: false` keeps the value axis and no labels, a value axis title keeps the value axis,
+// An explicit option always wins: `dataLabels: "none"` keeps the value axis and no labels, a value axis title keeps the value axis,
 // `legend` keeps the chart's own legend and draws no header row, `highlight` and `colors` keep their colors, and a payload `caption` replaces the
 // header caption. PPTX import does not write these defaults back as options (src/chart-options.js in opf-pptx).
-import {chartOptionTarget, chartLabelText, formatChartLabelNumber} from './chart-options.js';
+import {chartOptionTarget, chartLabelText, dataLabelsForm, formatChartLabelNumber} from './chart-options.js';
 import {chartTextSize} from './chart-axis.js';
 import {chartBands} from './chart-bands.js';
 import type {ChartLayerBandLabels} from './chart-band-labels.js';
@@ -262,7 +262,7 @@ export function columnValueLabel(data: ResolvedChartData, column: number, value:
 
 /**
  * LH-03: the small-chart treatment of a chart, or undefined. A clustered column, bar or line chart (with or without markers) of one or
- * two series, each of at most SMALL_CHART_MAX_POINTS (16) points, whose `dataLabels` is not `false`. With a geometry, the value labels must also fit beside
+ * two series, each of at most SMALL_CHART_MAX_POINTS (16) points, whose `dataLabels` is not `"none"`. With a geometry, the value labels must also fit beside
  * each other: a column or line label no wider than the room between neighboring marks, a bar label no taller than its bar's slot.
  */
 export function smallChart(chart: unknown, data: ResolvedChartData, geometry?: ChartLayerGeometry): ChartLayerSmall | undefined {
@@ -271,12 +271,15 @@ export function smallChart(chart: unknown, data: ResolvedChartData, geometry?: C
   if (!spec?.clustered || spec.kind === 'area' || spec.kind === 'combo') return undefined;
   const seriesCount = data.columns.length - 1, count = data.rows.length;
   if (seriesCount < 1 || seriesCount > SMALL_CHART_MAX_SERIES || count < 1 || count > SMALL_CHART_MAX_POINTS) return undefined;
-  if (chart.dataLabels === false) return undefined;
+  const labelsForm = dataLabelsForm(chart.dataLabels);
+  if (labelsForm === false) return undefined;
   const values = data.rows.map(row => row.slice(1).map(chartNumber));
   if (!values.some(row => row.some(value => value !== null))) return undefined;
   const explicit = chart.dataLabels !== undefined;
   // An explicit label that does not show the value keeps the value axis, and so does a value axis title.
-  const showsValue = !explicit || chart.dataLabels === true || (record(chart.dataLabels) && (!Array.isArray(chart.dataLabels.content) || chart.dataLabels.content.includes('value')));
+  const showsValue = !explicit || labelsForm === true || (record(labelsForm) && (typeof labelsForm.content === 'string' ? labelsForm.content === 'value' : !Array.isArray(labelsForm.content) || labelsForm.content.includes('value'))
+    // 0.38: labels on some marks only (dataLabels.marks) leave the other marks without a value, so the value axis stays.
+    && (labelsForm.marks === undefined || labelsForm.marks === 'all'));
   const titled = record(chart.axisTitles) && nonBlank(chart.axisTitles.value) !== undefined;
   if (geometry && !explicit) {
     const {box, scale} = geometry;

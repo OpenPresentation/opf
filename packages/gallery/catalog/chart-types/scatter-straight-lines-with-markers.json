@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf-chart-type/v1",
+  "id": "scatter-straight-lines-with-markers",
+  "name": "Scatter with Straight Lines and Markers",
+  "mappings": {
+    "openxml": {
+      "element": "scatterChart",
+      "scatterStyle": "lineMarker",
+      "marker": true,
+      "composition": "single"
+    }
+  },
+  "group": "XY (Scatter)",
+  "groupSort": 8,
+  "series": 2,
+  "complexity": "simple"
+}

@@ -11,7 +11,7 @@
 //
 // The readers here work on the order-preserving parse of the slide part, so the z order across tags (p:sp, p:cxnSp, p:pic) and
 // the transforms of the groups a shape sits in are known; a color is read with its transforms in document order.
-import {XMLParser} from 'fast-xml-parser';
+import {XMLParser} from './xml.js';
 import {applyColorTransform, colorTransform, presetAspect} from '@openpresentation/opf/composition';
 import {drawingObject, pathCommands} from './background-import.js';
 import {colorTransforms, presetPatterns, readBackgroundColor} from './background.js';
@@ -380,7 +380,7 @@ function readStroke(ln, context, drop, scale) {
   }
   if (object(ln['a:round'])) stroke.join = 'round';
   else if (object(ln['a:bevel'])) stroke.join = 'bevel';
-  else if (object(ln['a:miter'])) { const limit = number(ln['a:miter'].lim); if (limit !== undefined && Math.abs(limit - 800000) > 1) stroke.miterLimit = round(limit / 100000); }
+  else if (object(ln['a:miter'])) { const limit = number(ln['a:miter'].lim); if (limit !== undefined && Math.abs(limit - 800000) > 1) stroke.miterLimit = Math.max(1, round(limit / 100000)); }
   for (const [name, key] of [['a:headEnd', 'start'], ['a:tailEnd', 'end']]) {
     const end = ln[name];
     if (!object(end) || !end.type || end.type === 'none') continue;
@@ -474,6 +474,12 @@ function readStyle(style, context) {
 // ---------------------------------------------------------------------------
 // One shape
 
+// OPF 0.38: a shape's start edge is on the right in a right-to-left deck.
+export function shapePadding({top, bottom, left, right}, rtl) {
+  if (top === bottom && top === left && top === right) return top;
+  return {top, bottom, start: rtl ? right : left, end: rtl ? left : right};
+}
+
 const PADDING = {left: 91440, top: 45720, right: 91440, bottom: 45720};
 const TEXT_DIRECTIONS = {horz: 'horizontal', vert: 'vertical', vert270: 'vertical270', wordArtVert: 'stacked', eaVert: 'vertical', mongolianVert: 'vertical'};
 
@@ -555,7 +561,7 @@ export function readShape(drawn, context) {
     const padding = {top: inset('top'), right: inset('right'), bottom: inset('bottom'), left: inset('left')};
     const standard = {top: 4.8, right: 9.6, bottom: 4.8, left: 9.6};
     if (Object.keys(padding).some(side => Math.abs(padding[side] - standard[side]) > 0.01)) {
-      fields.padding = Object.values(padding).every(value => value === padding.top) ? padding.top : padding;
+      fields.padding = shapePadding(padding, context.rtl);
     }
     // RR-105: an exported shape whose one-line text is wider than its text rectangle is written unwrapped and centered (wrap="none" with
     // anchorCtr="1": core's textWrap, a layout result, not an authored field); any other unwrapped text is a dropped property.

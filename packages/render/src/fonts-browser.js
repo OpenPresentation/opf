@@ -209,7 +209,7 @@ async function loadRegistry(entries, options = {}, startup = {}) {
   // Face level (FF-41): the faces the document draws, resolved as the registry resolves them with every vendored face loaded.
   // A document that does not resolve throws what `toSvg` throws for it.
   const neededLazy = (presentation, callOptions) => lazyFacesNeeded(presentation, renderOptionsFor(callOptions), { lazy, held: registry.describeFaces(callOptions?.preserveChosenFamilies||callOptions?.measurementRequests?.length?{selection:true}:undefined), loaded: lazyLoaded, policy, aliases: aliasTargets, fallbackFamily: options.fallbackFamily, analysis: fontAnalysis,
-    metrics: registry.textMeasurement,
+    metrics: { ...registry.textMeasurement, resolveStyle: registry.previewStyle },
     mapFamily:callOptions?.mapFamily,preserveChosenFamilies:callOptions?.preserveChosenFamilies,measurementRequests:callOptions?.measurementRequests });
   Object.defineProperty(registry,'fontNames',{value:lazyFontNames({lazy,describeFaces:registry.describeFaces,generation:()=>registry.facesGeneration,policy,aliases:aliasTargets,fallbackFamily:options.fallbackFamily})});
   const lazyBaseUrl = () => {
@@ -310,6 +310,26 @@ async function browserShaper(source, fetchImpl, signal) {
   return instantiateShaper(source instanceof WebAssembly.Module || source instanceof ArrayBuffer || ArrayBuffer.isView(source) ? source : await fetchWasm(source, fetchImpl, signal, "harfbuzz.wasm"));
 }
 
+// A browser can fail to load either module (offline, a missing file, a Content-Security-Policy without 'wasm-unsafe-eval'). As with the
+// Node handle, that never stops fonts from loading: the handle goes on without the engine and `onDiagnostic` receives
+// `harfbuzz-unavailable`. An aborted call and a source of the wrong type (the caller's mistake) still reject.
+const HARFBUZZ = {
+  subsetWasm: { file: "harfbuzzjs/dist/harfbuzz-subset.wasm", load: browserSubsetter, without: "standalone SVG embeds whole faces instead of subsets" },
+  shapeWasm: { file: "harfbuzzjs/dist/harfbuzz.wasm", load: browserShaper, without: "text is measured and outlined with fontkit instead of HarfBuzz" },
+};
+async function optionalHarfbuzz(option, source, { fetch: fetchImpl, signal, onDiagnostic }) {
+  if (source === undefined) return null;
+  const { file, load, without } = HARFBUZZ[option];
+  try {
+    return await load(source, fetchImpl, signal);
+  } catch (error) {
+    signal?.throwIfAborted?.();
+    if (error?.code === "invalid-font-source") throw error;
+    onDiagnostic?.({ code: "harfbuzz-unavailable", package: "harfbuzzjs", file, message: `${option} could not be loaded (${error?.message ?? error}), so ${without}.` });
+    return null;
+  }
+}
+
 async function fetchWasm(source, fetchImpl, signal, name) {
   if (typeof source !== "string" && !(source instanceof URL)) throw new OPFFontError("invalid-font-source", `${name} must be given as a URL, its bytes or a compiled WebAssembly.Module.`);
   const response = await (fetchImpl ?? globalThis.fetch)(String(source), { signal });
@@ -318,14 +338,14 @@ async function fetchWasm(source, fetchImpl, signal, name) {
 }
 
 export async function loadFonts({ faces = [], subsetWasm, shapeWasm, ...options } = {}) {
-  // A sibling WASM failure must reject promptly even if a host font request/ready promise
-  // never settles. The private startup guard removes registered faces now and prevents
+  // An aborted or invalid WASM source must reject promptly even if a host font request/ready promise
+  // never settles; a WASM file that cannot be loaded does not reject (optionalHarfbuzz). The private startup guard removes registered faces now and prevents
   // any pending face load from registering later; successful startup stays parallel.
   const startup = {};
   let registry, subsetter, shaper;
   try {
-    [registry, subsetter, shaper] = await Promise.all([loadRegistry(faces, options, startup), subsetWasm === undefined ? null : browserSubsetter(subsetWasm, options.fetch, options.signal),
-      shapeWasm === undefined ? null : browserShaper(shapeWasm, options.fetch, options.signal)]);
+    [registry, subsetter, shaper] = await Promise.all([loadRegistry(faces, options, startup), optionalHarfbuzz("subsetWasm", subsetWasm, options),
+      optionalHarfbuzz("shapeWasm", shapeWasm, options)]);
   } catch (error) {
     startup.failed = true;
     startup.dispose?.();

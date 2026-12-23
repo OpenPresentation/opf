@@ -26,6 +26,7 @@ name: Nightly
 #   audit               `pnpm audit` (a new advisory must not fail an unrelated pull request, so it moved off verify)
 #   platform-residual   opf-render `platform-residual` (non-blocking, as before)
 #   libreoffice         LibreOffice interoperability of the PPTX export (opf#926, docs/libreoffice.md; experimental, report-only)
+#   output-comparison   full-size pictures of 49 slides in six engines (docs/output-comparison.md; report-only)
 #   flake               the four per-repository flake-repeat workflows (advisory, Sundays and on demand)
 # Slower checks of the published packages (published matrix, installed parity, determinism grid, full goldens) are in slow-checks.yml.
 on:
@@ -48,6 +49,10 @@ on:
         description: Run the report-only LibreOffice qualification.
         type: boolean
         default: true
+      output-comparison:
+        description: Run the report-only full-resolution output comparison.
+        type: boolean
+        default: true
   workflow_call:
     inputs:
       report:
@@ -62,6 +67,10 @@ on:
         description: Run the report-only LibreOffice qualification (false for the release gate, which it can never fail).
         type: boolean
         default: true
+      output-comparison:
+        description: Run the report-only full-resolution output comparison (off unless a caller asks for it).
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -354,7 +363,7 @@ jobs:
   editor-linux:
     name: editor browser suites on Linux (${{ matrix.suite }} ${{ matrix.shard }})
     runs-on: ubuntu-24.04
-    container: mcr.microsoft.com/playwright:v1.65.0-noble@sha256:6e3fb709361521eb27161606e6da6d2674e5e89fa16516cb37d6fdd91372273d
+    container: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -400,7 +409,7 @@ jobs:
   node-range:
     name: Node ${{ matrix.node }} (engines range, ${{ matrix.leg }})
     runs-on: ubuntu-24.04
-    container: mcr.microsoft.com/playwright:v1.65.0-noble@sha256:6e3fb709361521eb27161606e6da6d2674e5e89fa16516cb37d6fdd91372273d
+    container: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
     timeout-minutes: 40
     strategy:
       fail-fast: false
@@ -453,7 +462,7 @@ jobs:
   packed-linux:
     name: Packed install (Linux)
     runs-on: ubuntu-24.04
-    container: mcr.microsoft.com/playwright:v1.65.0-noble@sha256:6e3fb709361521eb27161606e6da6d2674e5e89fa16516cb37d6fdd91372273d
+    container: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
     timeout-minutes: 45
     env:
       OPF_REUSE_BUILD: ${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
@@ -510,7 +519,7 @@ jobs:
   registry:
     name: Registry consumers
     runs-on: ubuntu-24.04
-    container: mcr.microsoft.com/playwright:v1.65.0-noble@sha256:6e3fb709361521eb27161606e6da6d2674e5e89fa16516cb37d6fdd91372273d
+    container: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
     timeout-minutes: 45
     env:
       OPF_REUSE_BUILD: ${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
@@ -597,7 +606,7 @@ jobs:
         include:
           - platform: linux
             os: ubuntu-24.04
-            container: mcr.microsoft.com/playwright:v1.65.0-noble@sha256:6e3fb709361521eb27161606e6da6d2674e5e89fa16516cb37d6fdd91372273d
+            container: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
           - platform: macos
             os: macos-latest
             container: ''
@@ -679,7 +688,7 @@ jobs:
     name: LibreOffice qualification (experimental)
     if: ${{ github.event_name == 'schedule' || inputs.libreoffice == true }}
     runs-on: ubuntu-24.04
-    container: mcr.microsoft.com/playwright:v1.65.0-noble@sha256:6e3fb709361521eb27161606e6da6d2674e5e89fa16516cb37d6fdd91372273d
+    container: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
     continue-on-error: true
     # 60 minutes (was 45; 2026-12-17). The 2026-12-15 nightly passed in 41.5 minutes (build 15.9, LibreOffice 23.9); the
     # 2026-12-16 nightly and a full-ci run of opf#1705 hit 45 with the build at 22-23 minutes, and the rerun passed in 35. The same
@@ -687,7 +696,7 @@ jobs:
     # cause is runner variance, not the engine. 60 keeps the measured worst case (build 23 + LibreOffice 24) with room.
     timeout-minutes: 60
     env:
-      OPF_LIBREOFFICE_IMAGE: mcr.microsoft.com/playwright:v1.65.0-noble@sha256:6e3fb709361521eb27161606e6da6d2674e5e89fa16516cb37d6fdd91372273d
+      OPF_LIBREOFFICE_IMAGE: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
     defaults:
       run:
         shell: bash
@@ -737,13 +746,69 @@ jobs:
           retention-days: 30
           if-no-files-found: warn
 
+  # Full-resolution output comparison (docs/output-comparison.md): draws the slide set at scale 1 in Chromium, Firefox, WebKit, Node
+  # PNG, browser PNG and the PDF, and compares each with its approved output and with the other engines. Report-only: a difference
+  # is a warning, the summary and an artifact with before/after sheets. The job is red only when the comparison itself does not
+  # work (a slide not drawn, a seeded fault missed, a control that does not repeat), and continue-on-error keeps that from failing
+  # the run. Single checks are promoted one at a time under docs/ci-cd.md. A caller has to ask for it, so the release gate never does.
+  output-comparison:
+    name: Output comparison (report-only)
+    if: ${{ github.event_name == 'schedule' || inputs.output-comparison == true }}
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
+    continue-on-error: true
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-workspace
+        with:
+          container: 'true'
+          build-also: '@openpresentation/opf-pptx @openpresentation/opf-render'
+
+      # The container's mounted home can belong to a different user. Firefox requires a home owned by its caller.
+      - name: Give the comparison browsers a private home
+        run: |
+          home=$(mktemp -d "$RUNNER_TEMP/opf-compare.XXXXXXXX")
+          echo "HOME=$home" >> "$GITHUB_ENV"
+
+      - name: Prove that seeded faults are found
+        run: pnpm compare:output --prove --out "$RUNNER_TEMP/faults"
+
+      - name: Prove that the controls repeat
+        if: ${{ !cancelled() }}
+        run: pnpm compare:output --repeat --out "$RUNNER_TEMP/repeat"
+
+      - name: Compare the slide set
+        if: ${{ !cancelled() }}
+        run: |
+          code=0
+          pnpm compare:output --out artifacts/output-comparison || code=$?
+          if [ -f artifacts/output-comparison/summary.md ]; then cat artifacts/output-comparison/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+          if [ "$code" = 1 ] && [ -f artifacts/output-comparison/summary.md ]; then echo "::warning title=Output comparison::Slides are drawn differently; see the summary and the sheets."; code=0; fi
+          exit "$code"
+
+      - name: Preserve the results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: output-comparison
+          path: artifacts/output-comparison/**
+          retention-days: 30
+          if-no-files-found: warn
+
   # Flake measurement: each browser suite repeated, advisory (never part of the report). Sundays, on demand, and when asked for.
   flake:
     name: Flake measurement (${{ matrix.name }})
     needs: plan
     if: ${{ needs.plan.outputs.flake == 'true' }}
     runs-on: ubuntu-24.04
-    container: mcr.microsoft.com/playwright:v1.65.0-noble@sha256:6e3fb709361521eb27161606e6da6d2674e5e89fa16516cb37d6fdd91372273d
+    container: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
     continue-on-error: true
     timeout-minutes: 120
     strategy:
@@ -807,7 +872,7 @@ jobs:
   # Opens or updates the one nightly-red issue on a red run and closes it on a green one. GITHUB_TOKEN only; no App, no polling.
   report:
     name: report
-    needs: [cli-portability, installed, pptx-windows, editor-macos, editor-windows, editor-linux, node-range, packed-linux, registry, npm12-consumer, audit, platform-residual, libreoffice, flake]
+    needs: [cli-portability, installed, pptx-windows, editor-macos, editor-windows, editor-linux, node-range, packed-linux, registry, npm12-consumer, audit, platform-residual, libreoffice, output-comparison, flake]
     if: ${{ always() && (github.event_name == 'schedule' || inputs.report == true) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -823,7 +888,7 @@ jobs:
           sparse-checkout-cone-mode: true
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
 
@@ -832,4 +897,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           NEEDS: ${{ toJSON(needs) }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: node scripts/ci-report-issue.mjs --label nightly-red --title "Nightly checks are red" --ignore platform-residual,libreoffice,flake
+        run: node scripts/ci-report-issue.mjs --label nightly-red --title "Nightly checks are red" --ignore platform-residual,libreoffice,output-comparison,flake

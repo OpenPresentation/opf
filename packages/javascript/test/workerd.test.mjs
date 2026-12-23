@@ -2,7 +2,7 @@
 // request, and Ajv compiles every schema with `new Function`, so a Worker can validate only with validators generated at build time.
 // The package's export conditions (`workerd`, `worker`) route a Worker to them. This test bundles the package the way Wrangler does,
 // runs the bundle in workerd with no Cloudflare account, validates every example deck of examples/ (and mutants of them, which reach
-// the error paths), and requires the findings to equal the ones Node produces with Ajv.
+// the error paths), and requires the findings to equal Node's (test/precompiled-validators.test.mjs compares those with Ajv's).
 //
 // It also proves the lane can fail: a Worker bundled without the worker conditions runs Ajv, and workerd must refuse it. If the
 // default validators went back to runtime compilation (the `#schema-engine` map in package.json, `src/schema-engine-*.ts`), the

@@ -629,7 +629,7 @@ export interface OpfEditor {
   /** Show slide `index` (0-based). Commits an open canvas edit first. */
   setSlide(index: number): boolean;
   /** Run the update again now: the parts redraw and `sync` is emitted once the fonts are ready. Resolves when it is done. */
-  refresh(): Promise<void>;
+  refresh(options?: { /** Redraw pictures when the host changed its image resolver's results. */ images?: boolean }): Promise<void>;
   /** Resolves when the latest update has finished (fonts loaded, parts redrawn). */
   whenIdle(): Promise<void>;
   /** Show a slide and select the content at `path` on it. */

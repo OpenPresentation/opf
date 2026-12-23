@@ -302,7 +302,7 @@ const furniture = (value: unknown): HeaderFooterFact => {
       const present = FURNITURE_FIELDS.filter((field) => item[field] !== undefined && item[field] !== false);
       if (present.length) { zones.push(zone); for (const field of present) fields.add(field); }
     }
-  return { configured: isRecord(value), suppressed: value === false, zones, fields: FURNITURE_FIELDS.filter((field) => fields.has(field)) };
+  return { configured: isRecord(value), suppressed: value === "none", zones, fields: FURNITURE_FIELDS.filter((field) => fields.has(field)) };
 };
 
 /** Visit every text run of a text-bearing value: a string, a number, a run array, a run, a list item, a styled cell or a column. */
@@ -411,7 +411,7 @@ function compute(presentation: unknown, options: StatsOptions, onFile?: (src: st
     });
   };
   const watermarkOf = (value: unknown): boolean => {
-    if (value === undefined || value === false) return false;
+    if (value === undefined || value === "none") return false;
     if (srcOf(value) !== undefined) useAsset(value);
     return srcOf(value) !== undefined;
   };
@@ -601,7 +601,7 @@ function compute(presentation: unknown, options: StatsOptions, onFile?: (src: st
       withOwnDesign++;
       designAssets(slideDesign, 'slide');
       for (const kind of ['header', 'footer'] as const) {
-        if (slideDesign[kind] === false) headerOverrides[`${kind}Suppressed`]++;
+        if (slideDesign[kind] === "none") headerOverrides[`${kind}Suppressed`]++;
         else if (isRecord(slideDesign[kind])) headerOverrides[kind]++;
       }
       // A slide's own scheme wins; its own theme supplies one only when the deck names no scheme (slide design overrides deck design per field).

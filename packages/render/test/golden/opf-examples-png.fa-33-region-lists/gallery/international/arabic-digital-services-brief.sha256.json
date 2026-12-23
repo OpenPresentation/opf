@@ -2,28 +2,22 @@
   "deck": "gallery/international/arabic-digital-services-brief.opf.json",
   "entries": {
     "gallery/international/arabic-digital-services-brief.opf.json#0": {
-      "sha256": "779363405bae38a2ca31e4c32ad71dd64c658bf4915533599e7020258886de4f",
-      "bytes": 11618
+      "sha256": "c2ad563eccec460d3fd3000e2724f587fddde14858d5b4b4c853e063b46c4395"
     },
     "gallery/international/arabic-digital-services-brief.opf.json#1": {
-      "sha256": "3f93fc17f392eb8d39cda576ae47731769b82bf2b3b4bfd12208ab5a92d2180a",
-      "bytes": 16165
+      "sha256": "baf1e27fa11cf2c295f372b09cfbfa17a1b5ee58f33cf780f629359a5c325aff"
     },
     "gallery/international/arabic-digital-services-brief.opf.json#2": {
-      "sha256": "fe1318d60256b6d04bd5cf7271c1105dc083f835f4a638e6bbbc30a3a92a3b52",
-      "bytes": 9413
+      "sha256": "b1fbbce0ad766bf2e126e64b8d4622028557f78df653c4529a35e4ab1eecfe84"
     },
     "gallery/international/arabic-digital-services-brief.opf.json#3": {
-      "sha256": "e91b84d0d9a067640af3e051e11a5f7d8abe726d1e19dac9d541b61b499547ae",
-      "bytes": 11991
+      "sha256": "acbdba769faaf812dfbf60026d7070b81df9c2f4f4f144a8b3a7a4ac212db37d"
     },
     "gallery/international/arabic-digital-services-brief.opf.json#4": {
-      "sha256": "6773d7f7dc5def2f9a2712f75b902cb26b61ba0c658f46f9121fd267bab6e87c",
-      "bytes": 19677
+      "sha256": "6a512d7317cf9bcb7294fb8f845cc36e6ed603b8fc6f72e564054c32ea05762b"
     },
     "gallery/international/arabic-digital-services-brief.opf.json#5": {
-      "sha256": "f2470a14ef2e17c368485782eb3636d67b8f0d6f6d8b19c9d11499cd5dbe835c",
-      "bytes": 12957
+      "sha256": "7b7d13f04c7ad22f3be7d1060a6db10a6ae621828cac5f6653723379c60b898e"
     }
   }
 }

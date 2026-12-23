@@ -32,12 +32,14 @@
           ]
         },
         "legend": "none",
-        "dataLabels": false,
+        "dataLabels": "none",
         "referenceLines": [
           {
             "value": 8,
-            "label": "Target 8",
-            "labelPosition": "start",
+            "label": {
+              "text": "Target 8",
+              "position": "start"
+            },
             "stroke": {
               "color": "#C44900",
               "width": 2,
@@ -72,7 +74,7 @@
           ]
         },
         "legend": "none",
-        "dataLabels": false,
+        "dataLabels": "none",
         "referenceLines": [
           {
             "value": 20,
@@ -103,12 +105,14 @@
           ]
         },
         "legend": "none",
-        "dataLabels": false,
+        "dataLabels": "none",
         "referenceLines": [
           {
             "value": 10,
-            "label": "Target 10",
-            "labelPosition": "start",
+            "label": {
+              "text": "Target 10",
+              "position": "start"
+            },
             "stroke": {
               "color": "#087E8B",
               "width": 2,

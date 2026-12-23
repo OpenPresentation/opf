@@ -10,12 +10,13 @@ export { PeleError, detectType, parse, registered, render, load as loadDiagramTy
 // deck draws a PlantUML diagram: `ensureDiagrams` loads it, then the pele type the diagram is drawn as. Until then such a diagram is
 // loading, as an unloaded pele type is.
 import type { plantumlToMermaid } from './diagram-plantuml.js';
+import { stillLoading } from './still-loading.js';
 
 let reader: typeof plantumlToMermaid | undefined;
 let loading: Promise<boolean> | undefined;
 
 /** The PlantUML reader, or undefined until `loadPlantumlReader` has resolved. */
-export const plantumlReader = (): typeof plantumlToMermaid | undefined => reader;
+export const plantumlReader = (): typeof plantumlToMermaid | undefined => reader ?? stillLoading();
 
 /** Load the PlantUML reader once; later calls return the same promise. */
 export function loadPlantumlReader(): Promise<boolean> {
@@ -23,7 +24,7 @@ export function loadPlantumlReader(): Promise<boolean> {
   return loading;
 }
 
-// OPF's own diagram families (chord, pack, arc, tilemap) are a module of their own that a bundler splits into a chunk, loaded the first
+// OPF's own diagram families (chord, circlepack, arc, tilemap) are a module of their own that a bundler splits into a chunk, loaded the first
 // time a deck draws one of them: `ensureDiagrams` loads it, as it loads the PlantUML reader.
 import type { drawFamily, readFamily } from './diagram-families.js';
 
@@ -31,7 +32,7 @@ let families: { readFamily: typeof readFamily; drawFamily: typeof drawFamily } |
 let loadingFamilies: Promise<boolean> | undefined;
 
 /** OPF's family reader and layout, or undefined until `loadFamilyEngine` has resolved. */
-export const familyEngine = (): typeof families => families;
+export const familyEngine = (): typeof families => families ?? stillLoading();
 
 /** Load OPF's families once; later calls return the same promise. */
 export function loadFamilyEngine(): Promise<boolean> {

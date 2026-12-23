@@ -13,7 +13,7 @@ import {readFileSync} from 'node:fs';
 import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
 import {XMLValidator} from 'fast-xml-parser';
 import {catalogDisplay} from '@openpresentation/gallery';
-import {ENGINE_DEFAULT_COLOR_SCHEME, chartDrawPlan, resolveChartData} from '@openpresentation/opf/composition';
+import {ENGINE_DEFAULT_COLOR_SCHEME, chartDrawPlan, chartMapPlan, resolveChartData} from '@openpresentation/opf/composition';
 import {fromPptx, toPptx} from './helpers/default-catalog.mjs';
 import {colorsInXml, themeColorsOf, clrMapOf} from './helpers/scheme-colors.mjs';
 import {packageIntegrity} from './helpers/package-integrity.mjs';
@@ -32,7 +32,9 @@ const singleData = {columns: ['Sample'], rows: [[3], [5], [8], [13], [5.5], [9]]
 const chartexIds = Object.keys(CHART_TYPES).filter((id) => CHART_TYPES[id].family === 'chartex');
 assert.deepEqual(chartexIds, ['treemap', 'sunburst', 'histogram', 'pareto', 'box-and-whisker', 'waterfall', 'funnel', 'world']);
 // LH-60: a map plots places; over other categories (North, South) it is drawn as clustered columns.
-const mapData = {columns: ['Country', 'Value'], rows: [['Germany', 42], ['France', 31], ['Spain', -8], ['Italy', 19]]};
+// 0.38: countries and US states are drawn as the bundled map, written as shapes (test/chart-map.mjs); places of neither map
+// (provinces) are still PowerPoint's own map chart, which this file covers.
+const mapData = {columns: ['Province', 'Value'], rows: [['Ontario', 42], ['Quebec', 31], ['Alberta', -8], ['Manitoba', 19]]};
 // RR-105: valid native aggregation control; the exact negative case is retained in histogram-negative-category.mjs.
 const histogramData = {...categoryData, rows: categoryData.rows.map(([label, value]) => [label, Math.abs(value)])};
 // Native aggregation controls use supported nonnegative categories; signed Pareto has its own strict combo controls.
@@ -277,9 +279,12 @@ for (const id of chartexIds) {
   } else {
     assert.deepEqual(pointFills, [], `${id}: series colour only`);
   }
-  const face = classic.match(/<a:latin typeface="([^"]+)"/)[1];
+  // The chart text names the theme's body slots (+mn-lt, +mn-ea, +mn-cs), as the classic part does, so a theme font change restyles it.
+  const [face, eaFace, csFace] = ['latin', 'ea', 'cs'].map((name) => classic.match(new RegExp(`<a:${name} typeface="([^"]+)"`))[1]);
+  assert.deepEqual([face, eaFace, csFace], ['+mn-lt', '+mn-ea', '+mn-cs'], `${id}: chart text names the theme's body slots`);
+  const fonts = `<a:latin typeface="${face}"/><a:ea typeface="${eaFace}"/><a:cs typeface="${csFace}"/>`;
   // Every text element (chart space, each axis, data labels, legend) carries the same explicit label colour, font and size (FF-62, RR-90: the preview's 15 pt on the default slide).
-  const textProperties = `<cx:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1500"><a:solidFill>${labelColor}</a:solidFill><a:latin typeface="${face}"/><a:ea typeface="${face}"/><a:cs typeface="${face}"/></a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></cx:txPr>`;
+  const textProperties = `<cx:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1500"><a:solidFill>${labelColor}</a:solidFill>${fonts}</a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></cx:txPr>`;
   // LH-56: the labels inside treemap tiles take a colour per fill and a funnel's one colour for its bars (DD-31); every other text element
   // keeps the deck's label colour.
   // LH-107: a waterfall's default labels sit outside its bars in the full text color, as the preview draws value labels.
@@ -303,9 +308,15 @@ for (const id of chartexIds) {
   // Pareto and funnel label colours from the style part), every other entry the deck's label colour, never the theme's tx1.
   const dataLabelColor = cx.match(/<cx:dataLabels\b[^>]*>(?:<cx:numFmt [^>]*\/>)?<cx:txPr>[\s\S]*?<a:defRPr [^>]*><a:solidFill>(<a:srgbClr val="\w+"\/>)<\/a:solidFill>/)?.[1] ?? labelColor;
   for (const [, name, body] of style.matchAll(/<cs:(\w+)(?: mods="[^"]*")?>(<cs:lnRef[\s\S]*?)<\/cs:\1>/g)) {
-    const text = name === 'dataLabel' || name === 'dataLabelCallout' ? dataLabelColor : labelColor;
+    const label = name === 'dataLabel' || name === 'dataLabelCallout';
+    if (label && id === 'sunburst') {
+      assert.match(body, /<cs:fontRef idx="minor"><\/cs:fontRef>/, 'automatic sunburst label color');
+      assert.match(body, new RegExp(`<cs:defRPr sz="\\d+" kern="1200">${escapeRegExp(fonts)}</cs:defRPr>`), 'no chart-wide fill overriding label contrast');
+      continue;
+    }
+    const text = label ? dataLabelColor : labelColor;
     assert.match(body, new RegExp(`^<cs:lnRef idx="\\d+"/><cs:fillRef idx="\\d+">(?:<cs:styleClr val="auto"/>)?</cs:fillRef><cs:effectRef idx="\\d+"/><cs:fontRef idx="minor">${escapeRegExp(text)}</cs:fontRef>`), `style entry ${name}`);
-    if (body.includes('<cs:defRPr')) assert.match(body, new RegExp(`<cs:defRPr sz="\\d+" kern="1200"><a:solidFill>${escapeRegExp(text)}</a:solidFill><a:latin typeface="${face}"/><a:ea typeface="${face}"/><a:cs typeface="${face}"/></cs:defRPr>`), `style text ${name}`);
+    if (body.includes('<cs:defRPr')) assert.match(body, new RegExp(`<cs:defRPr sz="\\d+" kern="1200"><a:solidFill>${escapeRegExp(text)}</a:solidFill>${escapeRegExp(fonts)}</cs:defRPr>`), `style text ${name}`);
   }
   const colors = part('ppt/charts/colors1.xml');
   assert.equal(XMLValidator.validate(colors), true);
@@ -416,8 +427,8 @@ function repack(parts, edits) {
   const powerpointShape = repack(parts, {'ppt/slides/slide1.xml': textFallback});
   assert.deepEqual(await importedChart(powerpointShape), {type: 'treemap', data: categoryData}, 'the choice is read even with a text fallback');
   const unknown = repack(parts, {'ppt/charts/chartEx1.xml': (xml) => xml.replace('layoutId="treemap"', 'layoutId="futureLayout"')});
-  // opf#1431: the classic frame is a small column chart without labels, which reads as `dataLabels: false` (without it, the next export would label it).
-  assert.deepEqual(await importedChart(unknown), {type: 'column', data: categoryData, dataLabels: false}, 'an unknown layout falls back to the classic chart frame');
+  // opf#1431: the classic frame is a small column chart without labels, which reads as `dataLabels: 'none'` (without it, the next export would label it).
+  assert.deepEqual(await importedChart(unknown), {type: 'column', data: categoryData, dataLabels: 'none'}, 'an unknown layout falls back to the classic chart frame');
   const unknownText = repack(parts, {'ppt/charts/chartEx1.xml': (xml) => xml.replace('layoutId="treemap"', 'layoutId="futureLayout"'), 'ppt/slides/slide1.xml': textFallback});
   const slide = (await fromPptx(unknownText)).slides[0];
   const texts = JSON.stringify(slide);
@@ -536,6 +547,9 @@ const classicNumbers = (xml, tag) => [...xml.matchAll(new RegExp(`<c:${tag}>([\\
     // LH-60: a world chart over places is a map; over other categories (North, South) every mode draws it as clustered columns.
     const maps = deck.slides.filter((slide) => slide.chart.type === 'world' && chartDrawPlan(slide.chart, resolveChartData(slide.chart)).type === 'world').length;
     const mapColumns = deck.slides.filter((slide) => slide.chart.type === 'world').length - maps;
+    // 0.38: a map of countries or US states is written as the shapes of the bundled map by default ('auto'): no chart part and no
+    // fallback notice. 'fallback' keeps its clustered columns and 'native' PowerPoint's own map chart.
+    const shapeMaps = deck.slides.filter((slide) => slide.chart.type === 'world' && chartDrawPlan(slide.chart, resolveChartData(slide.chart)).type === 'world' && chartMapPlan(slide.chart.data.rows.map((row) => row[0]))).length;
     // LH-175: a Pareto chart of several series is core's pareto-as-columns fallback, clustered columns in every mode.
     const multiPareto = deck.slides.filter(slide => slide.chart.type === 'pareto' && slide.chart.data.columns.length > 2).length;
     // RR-105: these fixture rows remain unchanged; negative categorical histograms now keep their reviewed classic bytes in every mode.
@@ -553,13 +567,15 @@ const classicNumbers = (xml, tag) => [...xml.matchAll(new RegExp(`<c:${tag}>([\\
     if (maps === 0) assert.deepEqual(digest(auto.bytes), digest(native.bytes), `${name}: auto equals native without a map`);
     else {
       assert.notEqual(digest(auto.bytes), digest(native.bytes), `${name}: the map differs between auto and native`);
-      assert.deepEqual(auto.diagnostics.filter((d) => d.endsWith('/chartex-fallback')).length, maps + negativeHistograms, `${name} (auto): map and negative histogram report fallback`);
+      assert.deepEqual(auto.diagnostics.filter((d) => d.endsWith('/chartex-fallback')).length, maps - shapeMaps + negativeHistograms, `${name} (auto): map and negative histogram report fallback`);
+      assert.equal(auto.slides.filter((slide) => /<p:grpSp><p:nvGrpSpPr><p:cNvPr id="\d+" name="OPF map chart \d+"/.test(slide)).length, shapeMaps, `${name} (auto): each map of countries or states is one group of shapes`);
       assert.ok(!auto.diagnostics.includes('chart-map-geodata') && native.diagnostics.includes('chart-map-geodata'), `${name}: geodata notice only when the map is native`);
     }
-    assert.equal(auto.diagnostics.filter(d => d.endsWith('/chartex-fallback')).length, maps + negativeHistograms, `${name}: every unsupported construct or data domain reports fallback`);
+    assert.equal(auto.diagnostics.filter(d => d.endsWith('/chartex-fallback')).length, maps - shapeMaps + negativeHistograms, `${name}: every unsupported construct or data domain reports fallback`);
     assert.equal(native.diagnostics.filter(d => d.endsWith('/chart-fallback')).length >= multiPareto, true, `${name}: a Pareto chart of several series reports its column fallback`);
     assert.ok(!auto.diagnostics.includes('chart-data-adapted/series-dropped'), `${name}: no Pareto series are dropped`);
-    if (maps === deck.slides.length) assert.deepEqual(digest(auto.bytes), fixture.entries[name].sha256, `${name} (auto): a map-only deck keeps the reviewed fallback bytes`);
+    if (shapeMaps) assert.notEqual(digest(auto.bytes), fixture.entries[name].sha256, `${name} (auto): the map is shapes, not the fallback's column chart`);
+    else if (maps === deck.slides.length) assert.deepEqual(digest(auto.bytes), fixture.entries[name].sha256, `${name} (auto): a map-only deck keeps the reviewed fallback bytes`);
     else assert.ok(auto.diagnostics.every((d) => d !== 'chart-data-adapted/histogram-binned'), `${name} (auto): histograms bin natively`);
   }
   await assert.rejects(toPptx({slides: [{title: 't', chart: {type: 'treemap', data: categoryData}}]}, {chartex: 'maybe'}), (error) => error.code === 'invalid-chartex-mode' && error.details?.path === 'options.chartex');

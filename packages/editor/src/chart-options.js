@@ -10,7 +10,7 @@
 // axis (`secondaryAxis`) and that axis's title. (RR-96) `colors` edits `chart.colors`, the series (or slice) colors by position, each a hex
 // color, a scheme slot such as `accent3` (it keeps following the deck) or a `var:` color variable.
 import { resolveChartData, resolveSlideContext } from "@openpresentation/opf";
-import { chartOptionSupport, chartOptionTarget, chartSeriesPalette, smallChart } from "@openpresentation/opf/composition";
+import { chartOptionSupport, chartOptionTarget, chartSeriesPalette, dataLabelsForm, smallChart } from "@openpresentation/opf/composition";
 import { getValueAtPath, opfPathToJsonPointer, splitOpfPath } from "./index.js";
 import { checkedDocument, fail, same } from "./edit-helpers.js";
 import { checkFormat } from "./checks.js";
@@ -82,6 +82,8 @@ function colorPositions(chart, target, document, combo) {
 }
 
 const names = (value) => (Array.isArray(value) ? [...new Set(value.filter((entry) => typeof entry === "string"))] : []);
+// 0.38: `dataLabels.content` is a list of parts, or one part as a bare string.
+const contentList = (value) => (typeof value === "string" ? [value] : Array.isArray(value) ? value : []);
 
 /**
  * What the chart options offer for `chart`, and the form state of the fields. `presentation` (optional) resolves a dataset-backed
@@ -92,7 +94,7 @@ const names = (value) => (Array.isArray(value) ? [...new Set(value.filter((entry
  * pass the `presentation` for a dataset-backed chart.
  * LH-100: `options.layer` is the chart layer core composed for the chart (`item.chart.layer` of the slide's composition); a small chart
  * (LH-03) whose value labels core draws by default reads as labeled, so `fields.dataLabels.defaultOn` is true and switching labels off
- * writes `dataLabels: false`. Without a layer the rule is read without the chart's box (counts only, not whether the labels fit).
+ * writes `dataLabels: "none"`. Without a layer the rule is read without the chart's box (counts only, not whether the labels fit).
  */
 export function readChartOptions(chart, presentation, options = {}) {
   const target = chartOptionTarget(chart?.type);
@@ -104,7 +106,7 @@ export function readChartOptions(chart, presentation, options = {}) {
   };
   const support = own.dataLabels.defaultOn || !defaultValueLabels(chart, presentation, options) ? own : { ...own, dataLabels: { ...own.dataLabels, defaultOn: true } };
   const titles = isObject(chart?.axisTitles) ? chart.axisTitles : {};
-  const labels = chart?.dataLabels;
+  const labels = dataLabelsForm(chart?.dataLabels);
   const labelObject = isObject(labels) ? labels : {};
   const combo = target?.kind === "combo" ? comboSeries(chart, presentation) : undefined;
   return {
@@ -129,10 +131,10 @@ export function readChartOptions(chart, presentation, options = {}) {
       axisTitles: { category: typeof titles.category === "string" ? titles.category : "", value: typeof titles.value === "string" ? titles.value : "", secondary: typeof titles.secondary === "string" ? titles.secondary : "" },
       legend: typeof chart?.legend === "string" ? chart.legend : "default",
       dataLabels: {
-        // Funnel and treemap label their marks by default, and so does a small chart (LH-03, LH-100), so `dataLabels: false` is what switches them off.
+        // Funnel and treemap label their marks by default, and so does a small chart (LH-03, LH-100), so `dataLabels: "none"` is what switches them off.
         on: labels === true || isObject(labels) || (labels === undefined && support.dataLabels.defaultOn),
         explicit: labels !== undefined,
-        content: Array.isArray(labelObject.content) && labelObject.content.length ? CONTENT_ORDER.filter((part) => labelObject.content.includes(part)) : (labels === undefined && support.dataLabels.defaultOn ? [target?.kind === "treemap" ? "category" : "value"] : ["value"]),
+        content: contentList(labelObject.content).length ? CONTENT_ORDER.filter((part) => contentList(labelObject.content).includes(part)) : (labels === undefined && support.dataLabels.defaultOn ? [target?.kind === "treemap" ? "category" : "value"] : ["value"]),
         position: typeof labelObject.position === "string" ? labelObject.position : "auto",
         separator: typeof labelObject.separator === "string" ? labelObject.separator : ", ",
       },
@@ -219,20 +221,22 @@ function desired(chart, change, support, choices, current, document, parts) {
   }
   if (change.dataLabels !== undefined) {
     const labels = change.dataLabels;
-    if (labels === null || labels === false || labels === "off") {
-      // false is only meaningful where a construct labels its marks by default; elsewhere no labels is the absence of the field.
-      out.dataLabels = support.dataLabels.defaultOn && labels !== null ? false : undefined;
+    if (labels === null || labels === "none") {
+      // "none" is only meaningful where a construct labels its marks by default; elsewhere no labels is the absence of the field.
+      out.dataLabels = support.dataLabels.defaultOn && labels !== null ? "none" : undefined;
     } else if (!support.dataLabels.supported) {
       out.dataLabels = undefined;
     } else {
-      const base = isObject(chart.dataLabels) ? chart.dataLabels : {};
-      const merged = labels === true ? {} : { ...base, ...labels };
+      const form = dataLabelsForm(chart.dataLabels), base = isObject(form) ? form : {};
+      const merged = labels === "all" ? {} : { ...base, ...dataLabelsForm(labels) };
       const next = {};
-      const content = Array.isArray(merged.content) ? CONTENT_ORDER.filter((part) => merged.content.includes(part) && support.dataLabels.content.includes(part)) : [];
+      const content = CONTENT_ORDER.filter((part) => contentList(merged.content).includes(part) && support.dataLabels.content.includes(part));
       if (content.length && !(content.length === 1 && content[0] === "value")) next.content = content;
       if (typeof merged.position === "string" && merged.position !== "auto" && support.dataLabels.positions.includes(merged.position)) next.position = merged.position;
       if (typeof merged.separator === "string" && merged.separator !== ", " && merged.separator !== "") next.separator = merged.separator.replace(/[\r\n]+/g, " ");
-      out.dataLabels = Object.keys(next).length ? next : true;
+      // 0.38: which marks carry a label is kept while the other label settings change.
+      if (merged.marks !== undefined && merged.marks !== "all") next.marks = structuredClone(merged.marks);
+      out.dataLabels = Object.keys(next).length ? next : "all";
     }
   }
   if (change.highlight !== undefined) {
@@ -250,7 +254,15 @@ function desired(chart, change, support, choices, current, document, parts) {
         next[part] = listed;
       }
       // FR-20: the highlight's own colors are kept (or set: a ColorRef string; null or "" removes it) while the names change.
-      if (Object.keys(next).length) for (const key of ["color", "mutedColor"]) {
+      // 0.38: the related names are kept (or set: a list of names; null or an empty list removes them) while the highlight has names.
+      if (Object.keys(next).length) {
+        const related = Object.hasOwn(change.highlight, "related") ? change.highlight.related : chart?.highlight?.related;
+        if (related !== null && related !== undefined) {
+          if (!Array.isArray(related) || related.some((entry) => typeof entry !== "string")) throw fail("invalid-chart-option", "Highlight related must be a list of names.", { part: "related" });
+          if (related.length) next.related = names(related);
+        }
+      }
+      if (Object.keys(next).length) for (const key of ["color", "mutedColor", "relatedColor"]) {
         const requested = Object.hasOwn(change.highlight, key) ? change.highlight[key] : chart?.highlight?.[key];
         if (requested === null || requested === undefined || (typeof requested === "string" && !requested.trim())) continue;
         if (typeof requested !== "string") throw fail("invalid-chart-option", `Highlight ${key} must be a color.`, { part: key });
@@ -302,7 +314,7 @@ function paletteOf(document, parts) {
  * removes it), `decorative: true` writes the empty alt (and wins over `alt`), `decorative: false` removes an empty alt; `axisTitles` entries are strings (empty removes a title),
  * `legend` is `"default"` (remove the field), `"none"`, `"top"`, `"bottom"`, `"left"` or `"right"`, and `dataLabels` is
  * `true`, `false` (or `null`, which removes the field), or `{ content?, position?, separator? }` merged over the current labels, and
- * `highlight` is `null` (remove the field) or `{ series?, categories?, color?, mutedColor? }` (FR-20: the two colors are kept unless the change
+ * `highlight` is `null` (remove the field) or `{ series?, categories?, related?, color?, mutedColor?, relatedColor? }` (FR-20: the colors and the related names are kept unless the change
  * names them; `null` removes one): each list replaces that part (an empty list removes it, a name the
  * chart does not have is refused) and the other part is kept. On a combo chart (FA-15), `lineSeries` lists the series drawn as lines and
  * `secondaryAxis` the lines on the secondary value axis, by name; at least one series stays columns and at least one is a line, `line`

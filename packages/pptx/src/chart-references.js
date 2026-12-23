@@ -1,5 +1,5 @@
 // LH-110: explicit reference series/overlays. Ownership identifies generated furniture; CURRENT XML owns values and paint.
-import { XMLParser } from 'fast-xml-parser';
+import { XMLParser } from './xml.js';
 import { OPFPptxError } from './errors.js';
 import { attachTextTags, decodeTextTag, encodeTextTag } from './code-provenance.js';
 import { readBackgroundColor, colorTransforms } from './background.js';
@@ -102,7 +102,7 @@ export function referenceHelperNames(series, lines, reserved = []) {
   return names;
 }
 
-/** Add helpers through the ordinary vendor writer, including their editable workbook columns. */
+/** Add helpers through the ordinary package writer, including their editable workbook columns. */
 export function referenceChartTypes(base, series, lines, options) {
   assertReferenceExportBudget(series, lines, options);
   const types = [...base];
@@ -126,7 +126,7 @@ export function referenceChartTypes(base, series, lines, options) {
   }
   return types;
 }
-/** Patch only generated helper series after ordinary chart formatting; never modify the vendored writer. */
+/** Patch only generated helper series after ordinary chart formatting; never modify the package writer. */
 export function applyReferenceSeries(xml, info, binding) {
   const refs = info.lines.filter((l) => l.native),
     ordered = ['value', 'secondary'].flatMap((a) => refs.filter((l) => l.axis === a));
@@ -288,7 +288,8 @@ function authoredReference(ref, owned, key, report) {
     index: ref.index,
     value: ref.value,
     axis: ref.axis,
-    ...(ref.label !== undefined ? { label: ref.label, labelPosition: ref.labelPosition } : {}),
+    // OPF 0.38: a label at the start is label: { text, position: 'start' }; one at the end (the default) is the text.
+    ...(ref.label !== undefined ? { label: ref.labelPosition === 'start' ? { text: ref.label, position: 'start' } : ref.label } : {}),
     ...(stroke !== undefined ? { stroke } : {}),
   };
 }

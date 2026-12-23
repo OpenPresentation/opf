@@ -80,7 +80,7 @@ The licenses are in `THIRD-PARTY-NOTICES.md`. See [icons](https://github.com/Ope
 
 A slide names a layout by intent; its content flows into the layout's regions, so no layout fixes a block count.
 Variants are design settings on the slide or the deck, not layout ids: cards (`design.surface`), title and content alignment (`design.title.align`, `align`), picture fit
-(`imageFit`) and image bullets (`listBullet`), which a theme can also set, and a mirrored side (`mirror`). A slide with no layout composes
+(`image.fit`) and image bullets (`list.bullet`), which a theme can also set, and a mirrored side (`mirror`). A slide with no layout composes
 automatically. A deck's own layouts are records of the same schema under `catalogs.custom.layouts`.
 
 | Layout | When to use it |
@@ -201,8 +201,9 @@ A theme record has a `variants` list: `{ "id", "name", "variant" }`, where `vari
 OPF core 0.23.0): a background slot (`"light1"`, `"light2"`, `"dark1"`, `"dark2"`) or `{ "background", "accents" }` with a
 permutation of `accent1` to `accent6` to reorder the accents. A variant is a map over the theme's one color scheme, as
 PowerPoint's color map is, never a second scheme: dark is the same twelve slots with the text and background roles swapped.
-Every theme offers `light`, `light-alt`, `dark` and `dark-alt`; the variant whose background is the theme's own `background`
-is the theme's look (Night's own is `dark1`, so its `dark` is `dark1`). A host applies a variant by writing its `variant`
+Every theme offers a light and a dark variant: `studio`, `night` and `gazette` name theirs for their grounds, and `minimal`,
+`classic` and `bold` offer `light`, `light-alt`, `dark` and `dark-alt`; the variant whose background is the theme's own
+`background` is the theme's look (Night's own is `dark1`, so its `dark` is `dark1`; Minimal's is `dark2`). A host applies a variant by writing its `variant`
 value to `design.variant`. There is no separate dark theme: the `dark` theme of 3.x is the `dark` variant of any theme.
 
 ## Contributing a layout

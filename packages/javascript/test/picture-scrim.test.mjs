@@ -4,7 +4,7 @@ import { colorContrast, composeSlide, luminanceGrid, sampledGrays, scrimGeometry
 import { resolveSlideContext, validate } from '../dist/index.js';
 
 // LH-02: text on a picture background gets an automatic scrim in the slide background color, at the lowest opacity that keeps the text
-// at 4.5:1 over any picture (the gray ramp from black to white), unless the author set an overlay or turned it off with `overlay: false`.
+// at 4.5:1 over any picture (the gray ramp from black to white), unless the author set an overlay or turned it off with `overlay: 'none'`.
 
 const deck = (slides, design = {}) => ({ $schema: 'https://openpresentation.org/schema/opf/v1', name: 'Scrims', language: 'en-US', design, slides });
 const picture = (extra = {}) => ({ background: { type: 'image', src: 'https://example.com/photo.jpg', ...extra } });
@@ -74,17 +74,17 @@ test('the form follows where the text sits: a gradient from the bottom, the top 
   assert.deepEqual([side.edge, side.axis, side.box.x, side.box.height], ['left', 'horizontal', 0, 720]);
 });
 
-test('an overlay of the author\'s, full-frame or a band, replaces the scrim, and overlay: false turns it off; neither moves content', () => {
+test('an overlay of the author\'s, full-frame or a band, replaces the scrim, and overlay: none turns it off; neither moves content', () => {
   const slide = (background) => [{ title: 'Quarterly results', text: 'Revenue rose', design: picture(background) }];
-  for (const background of [{ overlay: { color: 'dark1', opacity: 0.2 } }, { overlay: { color: 'dark1', opacity: 0.7, edge: 'bottom' } }, { overlay: false }])
+  for (const background of [{ overlay: { color: 'dark1', opacity: 0.2 } }, { overlay: { color: 'dark1', opacity: 0.7, edge: 'bottom' } }, { overlay: 'none' }])
     assert.equal(composed(deck(slide(background))).result.backgroundImage.scrims?.[0], undefined, JSON.stringify(background));
-  assert.equal(validate(deck(slide({ overlay: false }))).valid, true, 'overlay: false is valid');
+  assert.equal(validate(deck(slide({ overlay: 'none' }))).valid, true, 'overlay none is valid');
   assert.equal(validate(deck(slide({ overlay: true }))).valid, false, 'only false');
-  const plain = composed(deck(slide({ overlay: false }))).result, scrimmed = composed(deck(slide())).result;
+  const plain = composed(deck(slide({ overlay: 'none' }))).result, scrimmed = composed(deck(slide())).result;
   assert.ok(scrimmed.backgroundImage.scrims?.[0]);
   assert.deepEqual(scrimmed.items.map((item) => [item.box, item.text?.fontSize]), plain.items.map((item) => [item.box, item.text?.fontSize]), 'the scrim moves and resizes nothing');
   // A deck-level picture is controlled by the deck's overlay.
-  assert.equal(composed(deck([{ title: 'T' }], { background: { type: 'image', src: 'asset:x', overlay: false } })).result.backgroundImage.scrims?.[0], undefined);
+  assert.equal(composed(deck([{ title: 'T' }], { background: { type: 'image', src: 'asset:x', overlay: 'none' } })).result.backgroundImage.scrims?.[0], undefined);
   assert.equal(composed(deck([{ title: 'T' }], { background: { type: 'image', src: 'asset:x' } })).result.backgroundImage.scrims?.[0].path, 'design.background.overlay');
 });
 
@@ -136,9 +136,9 @@ test('opf/text-on-image notes the scrim, and says contrast cannot be guaranteed 
   assert.equal(note.path, '/slides/0/design/background');
   assert.ok(note.measured.scrimOpacity > 0 && note.measured.ratio >= 4.5);
   assert.equal(findings({}).length, 1, 'one note, and no contrast finding');
-  const [off] = findings({ overlay: false });
+  const [off] = findings({ overlay: 'none' });
   assert.match(off.message, /cannot be guaranteed/);
-  assert.match(off.help, /overlay: false/);
+  assert.match(off.help, /overlay: "none"/);
   // The rule reads the slide's own tone: light text on a dark-toned picture.
   const [toned] = findings({ appearance: 'dark' });
   assert.equal(toned.measured.textColor.toUpperCase(), '#F8F5EF', 'light1 of the engine default scheme (studio)');

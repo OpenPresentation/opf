@@ -176,7 +176,7 @@ a new artifact).
 | `publish <version> --dir <dir> [--tag t] [--dry-run] [--wait minutes] [--poll seconds] [--expect-staged]` | the gate, then `npm publish` in dependency order: npm's output is printed; after all seven uploads each package gets one registry look (`--wait`, default 0, polls longer) and one not served yet is logged **pending**, never a failure; a staged result fails unless `--expect-staged` |
 | `await-registry <version> [--wait minutes] [--poll seconds] [--max-poll seconds]` | waits (default 60 min, backoff 15 s to 120 s, cache-busting) until the registry serves all seven; fails only when the budget is spent |
 | `verify <version> [--tag t] [--commit sha] [--wait minutes]` | the registry and provenance check (a prerelease has no changelog section to check) |
-| `notes <version> [--out file]` | the GitHub release body |
+| `notes <version> [--out file]` | the GitHub release body: the highlights of `docs/releases/<version>.md` ([how to write them](releases/README.md)), then the changelogs, or links to them when they are too long |
 | `order` | the publish order |
 
 ### After a release: the sites

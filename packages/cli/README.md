@@ -14,10 +14,13 @@ is not visual verification. PDF, PPTX, PNG and SVG use the optional peers `@open
 ## Install
 
 ```sh
-npm install -g @openpresentation/cli
+npm install -g @openpresentation/cli @openpresentation/opf-render @openpresentation/opf-pptx
 opf --version
 opf --help             # every command; opf <command> --help (or -h) for one
 ```
+
+The two engines beside the CLI write PowerPoint, PDF and SVG. The CLI alone creates, checks and edits decks. PNG needs more packages:
+`opf doctor` prints the one install line for whatever is missing.
 
 Or install it as a development dependency and use `npx --no-install opf`. [The compatibility matrix](../../docs/compatibility-matrix.md)
 names the library releases that go with each CLI. Applications use core's functions instead of the command: see [From code](#from-code).

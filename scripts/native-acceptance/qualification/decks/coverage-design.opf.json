@@ -28,8 +28,8 @@
       "light2": "#EEF2F7",
       "hyperlink": "#1D4ED8",
       "followedHyperlink": "#6D28D9",
-      "good": "accent3",
-      "bad": "#B91C1C",
+      "positive": "accent3",
+      "negative": "#B91C1C",
       "neutral": "textSecondary",
       "highlight": "accent1",
       "muted": "#64748B",
@@ -79,7 +79,7 @@
       "id": "named-colors",
       "title": "Every named color in one table",
       "design": {
-        "watermark": false
+        "watermark": "none"
       },
       "table": {
         "columns": [
@@ -697,7 +697,9 @@
       "id": "image-fit-cover",
       "title": "Pictures fit by cover",
       "design": {
-        "imageFit": "cover"
+        "image": {
+          "fit": "cover"
+        }
       },
       "blocks": [
         {
@@ -715,7 +717,9 @@
       "id": "image-fit-contain",
       "title": "Pictures fit by contain",
       "design": {
-        "imageFit": "contain"
+        "image": {
+          "fit": "contain"
+        }
       },
       "blocks": [
         {
@@ -733,7 +737,9 @@
       "id": "image-fit-stretch",
       "title": "Pictures fit by stretch",
       "design": {
-        "imageFit": "stretch"
+        "image": {
+          "fit": "stretch"
+        }
       },
       "blocks": [
         {
@@ -751,7 +757,9 @@
       "id": "image-fit-auto",
       "title": "Pictures fit by auto",
       "design": {
-        "imageFit": "auto"
+        "image": {
+          "fit": "auto"
+        }
       },
       "blocks": [
         {
@@ -798,7 +806,7 @@
       "layout": "section",
       "title": "A section without a logo",
       "design": {
-        "logo": false
+        "logo": "none"
       }
     },
     {
@@ -905,16 +913,16 @@
     {
       "id": "named-colors-text",
       "tag": "Color",
-      "title": "Named colors in text: good, bad, neutral, highlight, muted",
+      "title": "Named colors in text: positive, negative, neutral, highlight, muted",
       "text": [
         {
           "text": "Revenue up 12%",
-          "color": "good"
+          "color": "positive"
         },
         ", ",
         {
           "text": "churn up 2 points",
-          "color": "bad"
+          "color": "negative"
         },
         ", ",
         {
@@ -936,7 +944,7 @@
     {
       "id": "named-color-scales",
       "tag": "Color",
-      "title": "Named colors in color scales: bad to good, muted to highlight",
+      "title": "Named colors in color scales: negative to positive, muted to highlight",
       "blocks": [
         {
           "table": {
@@ -966,9 +974,9 @@
                 "YoY"
               ],
               "colors": [
-                "bad",
+                "negative",
                 "neutral",
-                "good"
+                "positive"
               ],
               "center": 0
             }
@@ -1045,8 +1053,8 @@
           ]
         },
         "colors": [
-          "good",
-          "bad",
+          "positive",
+          "negative",
           "neutral",
           "highlight",
           "muted"
@@ -1059,8 +1067,8 @@
       "title": "Named colors that name a slot or role: accent2, accent4, accent5, accent6, dark1",
       "design": {
         "colorScheme": {
-          "good": "accent2",
-          "bad": "accent4",
+          "positive": "accent2",
+          "negative": "accent4",
           "neutral": "accent5",
           "highlight": "accent6",
           "muted": "dark1"
@@ -1074,22 +1082,22 @@
         ],
         "rows": [
           [
-            "good",
+            "positive",
             "Slot accent2",
             {
               "value": "",
               "style": {
-                "fill": "good"
+                "fill": "positive"
               }
             }
           ],
           [
-            "bad",
+            "negative",
             "Slot accent4",
             {
               "value": "",
               "style": {
-                "fill": "bad"
+                "fill": "negative"
               }
             }
           ],
@@ -1132,8 +1140,8 @@
       "title": "Named colors that name a slot or role: dark2, light1, light2, hyperlink, followedHyperlink",
       "design": {
         "colorScheme": {
-          "good": "dark2",
-          "bad": "light1",
+          "positive": "dark2",
+          "negative": "light1",
           "neutral": "light2",
           "highlight": "hyperlink",
           "muted": "followedHyperlink"
@@ -1147,22 +1155,22 @@
         ],
         "rows": [
           [
-            "good",
+            "positive",
             "Slot dark2",
             {
               "value": "",
               "style": {
-                "fill": "good"
+                "fill": "positive"
               }
             }
           ],
           [
-            "bad",
+            "negative",
             "Slot light1",
             {
               "value": "",
               "style": {
-                "fill": "bad"
+                "fill": "negative"
               }
             }
           ],
@@ -1205,8 +1213,8 @@
       "title": "Named colors that name a slot or role: primary, secondary, accent, background, surface",
       "design": {
         "colorScheme": {
-          "good": "primary",
-          "bad": "secondary",
+          "positive": "primary",
+          "negative": "secondary",
           "neutral": "accent",
           "highlight": "background",
           "muted": "surface"
@@ -1220,22 +1228,22 @@
         ],
         "rows": [
           [
-            "good",
+            "positive",
             "Role primary",
             {
               "value": "",
               "style": {
-                "fill": "good"
+                "fill": "positive"
               }
             }
           ],
           [
-            "bad",
+            "negative",
             "Role secondary",
             {
               "value": "",
               "style": {
-                "fill": "bad"
+                "fill": "negative"
               }
             }
           ],
@@ -1278,8 +1286,8 @@
       "title": "Named colors that name a slot or role: surfaceAlt, text, accent2, accent4, accent5",
       "design": {
         "colorScheme": {
-          "good": "surfaceAlt",
-          "bad": "text",
+          "positive": "surfaceAlt",
+          "negative": "text",
           "neutral": "accent2",
           "highlight": "accent4",
           "muted": "accent5"
@@ -1293,22 +1301,22 @@
         ],
         "rows": [
           [
-            "good",
+            "positive",
             "Role surfaceAlt",
             {
               "value": "",
               "style": {
-                "fill": "good"
+                "fill": "positive"
               }
             }
           ],
           [
-            "bad",
+            "negative",
             "Role text",
             {
               "value": "",
               "style": {
-                "fill": "bad"
+                "fill": "negative"
               }
             }
           ],
@@ -1350,7 +1358,7 @@
       "layout": "cover",
       "title": "A cover title set at display size on as many lines as it takes",
       "design": {
-        "opener": {
+        "titleSlide": {
           "title": {
             "fontSize": 56.25
           }
@@ -1424,9 +1432,9 @@
           "rule": {
             "position": "above",
             "length": "full",
-            "thickness": 3,
+            "width": 3,
             "color": "accent2",
-            "gap": 0.02
+            "gap": 14.4
           }
         },
         "subtitle": {
@@ -1447,13 +1455,13 @@
       "title": "Part two",
       "subtitle": "The routes in detail",
       "design": {
-        "opener": {
+        "titleSlide": {
           "title": {
             "fontSize": 60,
             "rule": {
               "position": "below",
               "length": 160,
-              "thickness": 4
+              "width": 4
             }
           }
         },
@@ -1476,7 +1484,7 @@
           "text": "Support tickets fell in three of the four regions.",
           "rule": {
             "position": "below",
-            "thickness": 2,
+            "width": 2,
             "color": "accent1"
           }
         },
@@ -1509,6 +1517,404 @@
           "text": "Both report weekly to the steering group.",
           "rule": {
             "position": "above"
+          }
+        }
+      ]
+    },
+    {
+      "id": "card-style",
+      "title": "Cards drawn from one card style",
+      "composition": {
+        "mode": "row"
+      },
+      "design": {
+        "card": {
+          "fill": "light2",
+          "stroke": {
+            "color": "accent1",
+            "width": 2
+          },
+          "radius": 16,
+          "shadow": "soft",
+          "padding": 28,
+          "opacity": 0.95,
+          "variant": "light2"
+        }
+      },
+      "blocks": [
+        {
+          "surface": "card",
+          "text": "Harbor map: every berth and crane in one shared view."
+        },
+        {
+          "surface": "card",
+          "text": "Tide feed: live water levels every five minutes."
+        },
+        {
+          "surface": {
+            "preset": "card",
+            "radius": 4,
+            "shadow": "none"
+          },
+          "text": "Crew roster: who is on which quay, shift by shift."
+        }
+      ]
+    },
+    {
+      "id": "card-shape",
+      "title": "Cards with snipped corners on a dark slide",
+      "composition": {
+        "mode": "row"
+      },
+      "design": {
+        "variant": "dark1",
+        "card": {
+          "fill": "#FFFFFF",
+          "shape": "snip1Rect",
+          "adjust": {
+            "adj": 0.12
+          },
+          "shadow": "none",
+          "padding": {
+            "top": 20,
+            "bottom": 20,
+            "start": 28,
+            "end": 28
+          },
+          "variant": {
+            "background": "light1",
+            "accents": [
+              "accent1",
+              "accent2",
+              "accent3",
+              "accent4",
+              "accent5",
+              "accent6"
+            ]
+          }
+        }
+      },
+      "blocks": [
+        {
+          "surface": "card",
+          "text": "White cards keep their fill on the dark slide."
+        },
+        {
+          "surface": "card",
+          "text": "The text on them takes a dark color that reads on white."
+        }
+      ]
+    },
+    {
+      "id": "table-sizes",
+      "title": "Table row height and column width",
+      "blocks": [
+        {
+          "table": {
+            "alt": "A grid of 9 cells, some of them filled",
+            "rowHeight": 44,
+            "columnWidth": 44,
+            "rows": [
+              [
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "accent1",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "end": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "start": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "end": 0,
+                      "bottom": 0,
+                      "start": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "accent1",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "end": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "start": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "end": 0,
+                      "bottom": 0,
+                      "start": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "accent1",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "end": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "start": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "end": 0,
+                      "bottom": 0,
+                      "start": 0
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "accent1",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "end": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "start": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "end": 0,
+                      "bottom": 0,
+                      "start": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "accent1",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "end": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "start": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "end": 0,
+                      "bottom": 0,
+                      "start": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "accent1",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "end": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "start": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "end": 0,
+                      "bottom": 0,
+                      "start": 0
+                    }
+                  }
+                }
+              ],
+              [
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "light2",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "end": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "start": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "end": 0,
+                      "bottom": 0,
+                      "start": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "light2",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "end": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "start": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "end": 0,
+                      "bottom": 0,
+                      "start": 0
+                    }
+                  }
+                },
+                {
+                  "value": "",
+                  "style": {
+                    "fill": "light2",
+                    "borders": {
+                      "top": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "end": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "bottom": {
+                        "color": "light1",
+                        "width": 4
+                      },
+                      "start": {
+                        "color": "light1",
+                        "width": 4
+                      }
+                    },
+                    "padding": {
+                      "top": 0,
+                      "end": 0,
+                      "bottom": 0,
+                      "start": 0
+                    }
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "table": {
+            "rowHeight": 72,
+            "columnWidth": [
+              null,
+              140
+            ],
+            "columns": [
+              "Plan",
+              "Seats"
+            ],
+            "rows": [
+              [
+                "Starter",
+                5
+              ],
+              [
+                "Team",
+                25
+              ]
+            ]
           }
         }
       ]

@@ -1,4 +1,4 @@
-import {XMLParser} from 'fast-xml-parser';
+import {XMLParser} from './xml.js';
 import {rowCells} from '@openpresentation/opf';
 import {checkFormat, checkImportedFormat, isValidFormat} from './format-check.js';
 import {stripNumeralShape} from './numeral-shapes.js';
@@ -89,7 +89,7 @@ const NUMBER = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
 // exporter writes no CR, so the hashes it stores do not move.
 const canonicalValue = text => NUMBER.test(text.trim()) && Number.isFinite(Number(text)) ? String(Number(Number(text).toPrecision(15))) : text.replace(/\r\n/g, '\n');
 // A General format code is left out: on a plain save PowerPoint writes <c:formatCode>General</c:formatCode> into every
-// cache that has none (PptxGenJS writes none on pie and doughnut series), so General and no code are the same evidence.
+// cache that has none (the package writer writes none on pie and doughnut series), so General and no code are the same evidence.
 const generalCode = code => /^\s*general\s*$/i.test(code);
 // A format code is hashed in core's canonical form (fromExcelNumberFormat), because a plain PowerPoint save re-spells codes
 // without changing what they show: `$#,##0.0` becomes `\$#,##0.0` and `#,##0 "units"` becomes `#,##0\ "units"` (native
@@ -226,7 +226,7 @@ function sharedEdges(rows) {
 // marL 0, indent 0, algn l), whitespace between child elements, and the a16:colId / a16:rowId extensions PowerPoint adds to a:gridCol and a:tr are not content.
 // Attribute order never mattered (canonical sorts keys). Records written before this fix hash the raw XML (legacy), and the
 // importer still accepts that form for a file nobody changed.
-// What this exporter wrote on every cell before the evidence read defaults: anchor on a:tcPr, and the whitespace PptxGenJS leaves
+// What this exporter wrote on every cell before the evidence read defaults: anchor on a:tcPr, and the whitespace the package writer leaves
 // after a:tcPr's children and after a:tcPr. A PowerPoint save removes all three; putting them back reproduces the recorded hash.
 function exporterForm(value) {
   const cleaned = nativeDefaults(value, false);
@@ -297,7 +297,7 @@ const datasetHash = (datasets, id) => own(datasets, id) ? hash(canonical(dataset
 // counts, so restoring raw samples would give the imported column chart other data.
 /** Authored chart data whose source form the native cache alone cannot preserve. */
 // 0.38: a connected scatter and a bubble chart cache only coordinates (and sizes) too; their point names come back from the record.
-const XY_TYPES = new Set(['scatter', 'scatter-lines', 'scatter-lines-with-markers', 'bubble']);
+const XY_TYPES = new Set(['scatter', 'scatter-straight-lines', 'scatter-straight-lines-with-markers', 'bubble']);
 
 export function chartDataRecord(chart, datasets, {rowNumbers = false, fallback = false} = {}) {
   // LH-60: a chart drawn as core's fallback (a box per series writes its rows as one group) records its authored data, so import restores it.
@@ -310,7 +310,10 @@ export function chartDataRecord(chart, datasets, {rowNumbers = false, fallback =
   if (!XY_TYPES.has(chart?.type) && !rowNumbers && !fallback && !banded && !extras && !chartUsesDataFields(chart) && !object(chart?.highlight)) return undefined;
   const dataset = isDatasetRef(chart.data) ? datasetHash(datasets, chart.data.dataset) : undefined;
   return {v: 1, kind: 'chart', data: clone(chart.data), ...(chart.mapping !== undefined ? {mapping: clone(chart.mapping)} : {}), ...(object(chart.highlight) ? {highlight: clone(chart.highlight)} : {}), ...(dataset ? {dataset} : {}),
-    ...(chart.type === 'bullet' ? {type: 'bullet'} : {}), ...(Array.isArray(chart.bands) ? {bands: clone(chart.bands)} : {}), ...(Array.isArray(chart.errorBars) ? {errorBars: clone(chart.errorBars)} : {})};
+    ...(chart.type === 'bullet' ? {type: 'bullet'} : {}), ...(Array.isArray(chart.bands) ? {bands: clone(chart.bands)} : {}), ...(Array.isArray(chart.errorBars) ? {errorBars: clone(chart.errorBars)} : {}),
+    // 0.38: dataLabels.marks (the labels the native part holds are those of the chosen marks only).
+    ...(chart.dataLabels === 'highlighted' || chart.dataLabels === 'related' ? {labelMarks: chart.dataLabels}
+      : object(chart.dataLabels) && (chart.dataLabels.marks === 'highlighted' || chart.dataLabels.marks === 'related' || object(chart.dataLabels.marks)) ? {labelMarks: clone(chart.dataLabels.marks)} : {})};
 }
 
 /**
@@ -534,6 +537,7 @@ export function readDataTag(entries, frame, relationships) {
   if (record.kind === 'chart' && record.dataset !== undefined && typeof record.dataset !== 'string') throw Error('Invalid chart data record.');
   if (record.kind === 'chart' && record.highlight !== undefined && !object(record.highlight)) throw Error('Invalid chart data record.');
   if (record.kind === 'chart' && record.errorBars !== undefined && !(Array.isArray(record.errorBars) && record.errorBars.every(object))) throw Error('Invalid chart data record.');
+  if (record.kind === 'chart' && record.labelMarks !== undefined && record.labelMarks !== 'highlighted' && record.labelMarks !== 'related' && !object(record.labelMarks)) throw Error('Invalid chart data record.');
   if (record.kind === 'table' && !(object(record.table) || (Array.isArray(record.headers) && Array.isArray(record.cells)))) throw Error('Invalid table data record.');
   // Inline table entries are [column, header, text] and [row, column, value, format, text]; their indices are array
   // indices (non-negative integers), never a key such as "__proto__" or "length".
@@ -580,10 +584,15 @@ export function restoreChartData(chart, record, evidence, {datasets, datasources
     // 0.38: the recorded error bars while the part still has error bars (removed in PowerPoint, they stay removed); a chart recorded
     // without them keeps the ones the part now holds.
     ...(Array.isArray(record.errorBars) ? (nativeErrorBars !== undefined ? {errorBars: clone(record.errorBars)} : {}) : nativeErrorBars !== undefined ? {errorBars: nativeErrorBars} : {})};
-  // 0.38: highlight.labels without dataLabels labels the highlighted points by name; the labels that export wrote read back as that
-  // default ({content: ['category']}), which the restored highlight already says.
-  if (restored.highlight?.labels === true && restored.dataLabels && typeof restored.dataLabels === 'object' && Object.keys(restored.dataLabels).length === 1
-    && Array.isArray(restored.dataLabels.content) && restored.dataLabels.content.length === 1 && restored.dataLabels.content[0] === 'category') delete restored.dataLabels;
+  // 0.38: dataLabels.marks comes back while the part still has labels (removed in PowerPoint, they stay removed).
+  // A small column, bar or line chart labels its values by default, so the import reads its labels as no `dataLabels` at all (and as
+  // `"none"` once they are removed): there the absent field still means the part has labels.
+  const labelsByDefault = () => {
+    if (restored.dataLabels !== undefined || !/^(?:column|bar|line|line-with-markers)$/.test(String(restored.type))) return false;
+    const resolved = resolveChartData({type: restored.type, data: restored.data, ...(restored.mapping !== undefined ? {mapping: restored.mapping} : {})}, {datasets});
+    return resolved?.ok === true && resolved.columns.length - 1 <= 2 && resolved.rows.length <= 16;
+  };
+  if (record.labelMarks !== undefined && restored.dataLabels !== 'none' && (restored.dataLabels !== undefined || labelsByDefault())) restored.dataLabels = {...(object(restored.dataLabels) ? restored.dataLabels : {}), marks: clone(record.labelMarks)};
   if (!validWith({chart: restored}, isDatasetRef(record.data) ? datasets : undefined, datasources)) {
     report({code: 'invalid-data-provenance', message: 'The chart data recorded at export does not form a valid chart; the chart imports the values it shows.'});
     return chart;

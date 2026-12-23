@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { unzipSync, zipSync } from "fflate";
-import { legacyVendorOutput } from "../dist/vendor-compat.js";
-import PptxGenJS from "../vendor/pptxgenjs/pptxgen.es.js";
+import { legacyVendorOutput } from "../scripts/pptxgenjs-package.mjs";
+import PptxGenJS from 'pptxgenjs-plus';
 import { validate } from "@openpresentation/opf";
 import { fromPptx, OPFPptxError, runtimePolicy, toPptx } from "../dist/index.js";
 
@@ -147,7 +147,7 @@ async function makeComplexPptx() {
     fill: { color: "FFAA00" },
     line: { color: "C2410C" }
   });
-  // pptxgenjs-plus writes an empty p:txBody into a shape without text; a non-text shape has none (vendor-compat.js).
+  // pptxgenjs-plus writes an empty p:txBody into a shape without text; a non-text shape has none (scripts/pptxgenjs-package.mjs).
   return zipSync(legacyVendorOutput(unzipSync(await pptx.write({ outputType: "uint8array" }))));
 }
 

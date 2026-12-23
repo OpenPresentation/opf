@@ -1,3 +1,4 @@
+import { isColorFamily } from "./color-fonts.js";
 import { create } from "fontkit";
 import { isTrueTypeOutlines, subsetTrueType } from "./pdf-subset.js";
 import { hex, name, num, sha256, textString, utf16Hex } from "./pdf-writer.js";
@@ -77,7 +78,8 @@ export class FontLibrary {
   }
 
   usable() {
-    return this.faces.filter((face) => face.embeddable);
+    // `monochromeEmoji` (the PDF): a color face is never picked, not even as the fallback for a character.
+    return this.faces.filter((face) => face.embeddable && !(this.options.monochromeEmoji && face.color));
   }
 
   /**
@@ -137,6 +139,8 @@ function parseFace(data, hash, origin) {
     // A corrupt loca/glyf/hmtx fails here, as an unreadable font, not later as a RangeError.
     if (!unusable) subsetTrueType(data, [0]);
     return {
+      // The letters of a color face have empty outlines; its monochrome stand-in is drawn (color-fonts.js).
+      color: [...names].some(isColorFamily),
       hash, data, font, origin, names, weight, italic, unusable,
       upem: font.unitsPerEm, postscriptName: font.postscriptName || [...names][0] || "Font",
       embeddable: !unusable, subsettable: !fsType.noSubsetting, fsType: fsTypeBits(fsType),

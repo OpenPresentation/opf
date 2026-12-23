@@ -2,44 +2,34 @@
   "deck": "gallery/industries/port-dwell-time-improvement-plan.opf.json",
   "entries": {
     "gallery/industries/port-dwell-time-improvement-plan.opf.json#0": {
-      "sha256": "af98dbfdd6e0c40ed10a15b71ea185dcb71f28f93875721baef9a88dc985afa1",
-      "bytes": 11001
+      "sha256": "5bf0483b984628de646fb12c37dff4c8d94a5a1b831afca3352e126c06a924fd"
     },
     "gallery/industries/port-dwell-time-improvement-plan.opf.json#1": {
-      "sha256": "07d44951248ebad1ff791a811ad51bd8ff1135d09737515b55bd3823180faa4a",
-      "bytes": 14310
+      "sha256": "46dac0f011a1fd677b41e71efe2b19e3f47fff5b1f4ef8bdee8b3e258e6a155b"
     },
     "gallery/industries/port-dwell-time-improvement-plan.opf.json#2": {
-      "sha256": "eea8d635f410199b153a7fd3d90eac7ed5249a039c8d76441cada4f0ebed63ac",
-      "bytes": 5862
+      "sha256": "22536c25a2e80c563668d45785c5f005ca849b9515aababefac09d12fd7fc5e9"
     },
     "gallery/industries/port-dwell-time-improvement-plan.opf.json#3": {
-      "sha256": "3e1c462652573809d58af75ca338c36d650ce38e729ed3f7033dc93e76ba1e8a",
-      "bytes": 10453
+      "sha256": "dfb83c218aa1483a22b8eca19920ed0ff4150c5d84e5d984308fec21ebbb7850"
     },
     "gallery/industries/port-dwell-time-improvement-plan.opf.json#4": {
-      "sha256": "8a15e78a6b634b9a13a5c437a9e2042e0e63d760e721bed1bffce8fe46c2f389",
-      "bytes": 14446
+      "sha256": "26db40c167b1ff1b17db22b08f520077618c87e3205ecf7ae3d71a8b50018bd2"
     },
     "gallery/industries/port-dwell-time-improvement-plan.opf.json#5": {
-      "sha256": "beae5b1303d577eeeaa1593fe318020436a6615be1b3f033ec5d1e390e29a84a",
-      "bytes": 18922
+      "sha256": "00ae63ac03adff2a6078ee6f3fda2ea7c4e3fabc355c24bb13deab2698378615"
     },
     "gallery/industries/port-dwell-time-improvement-plan.opf.json#6": {
-      "sha256": "6ce8be2dc966a027d234d0d51d18775668f5d8c1ec06ac187ebbc99c9dc126fe",
-      "bytes": 14608
+      "sha256": "16feff922abea23e88f3923eee4c1aa2d85d058ab9beb274c9a3abb11030533c"
     },
     "gallery/industries/port-dwell-time-improvement-plan.opf.json#7": {
-      "sha256": "c71bc34ea582a966fcde7130be12c94c46a92a6c0326e19ea6a31812400b2f52",
-      "bytes": 22454
+      "sha256": "3e3243ed95acf74a187ca12a07d2001910698a85d1bf72e37dabe2a6974fd225"
     },
     "gallery/industries/port-dwell-time-improvement-plan.opf.json#8": {
-      "sha256": "aa5e95708e78a30936db4bd809a5bb467995223f4084f9ac0f4470e355bcc71f",
-      "bytes": 7974
+      "sha256": "8a92ea653182c54f1652284019b625591aa717fb581eb4f5ea354a844a7ab7ce"
     },
     "gallery/industries/port-dwell-time-improvement-plan.opf.json#9": {
-      "sha256": "930434288e064e69417e5c6c3ea840fd9b71759c5ea301280f8affb87ae2f642",
-      "bytes": 13519
+      "sha256": "63404562db7bffe6eb48e4853f2d90535c67941f18ae27b883c1056436219a1e"
     }
   }
 }

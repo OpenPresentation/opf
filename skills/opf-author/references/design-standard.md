@@ -1,11 +1,13 @@
 # Design standard: what a designed deck measures
 
-Use this when you write a deck from a brief, after the titles are outlined ([storyline guide](storyline.md)) and before you fill the slides. The numbers come from measuring 200 professionally designed decks; sizes are points on a slide 540 pt high. They are ranges to land in, not content to copy. `pnpm check:defaults-metrics` in the OPF repository measures a deck against them.
+Use this when you write a deck from a brief, after the titles are outlined ([storyline guide](storyline.md)) and before you fill the slides. The numbers come from measuring 200 professionally designed decks; sizes are points on a slide 540 pt high. They are ranges to land in, not content to copy.<!-- plugin:omit --> `pnpm check:defaults-metrics` in the OPF repository measures a deck against them.<!-- /plugin:omit -->
 
 The short version: **name a theme, give every slide a layout, write few words, and set nothing else about design.** No colors, no font sizes, no `design.variant`, no header or footer. The theme and the layout records draw the look. The one design key you write is `mirror`, to move a picture and its title to the other side (see Pictures).
 
 ```json
-{ "name": "Harbor ferry: winter timetable", "design": { "theme": "studio" }, "slides": [] }
+{ "name": "Harbor ferry: winter timetable", "design": { "theme": "studio" }, "slides": [
+  { "layout": "cover-middle", "title": "Winter ferry timetable" }
+] }
 ```
 
 ## Ten principles, each with its number
@@ -19,9 +21,9 @@ The short version: **name a theme, give every slide a layout, write few words, a
 7. **Pictures are architecture.** A picture on at least 4 slides in 10 (designed decks: 5), as a half, a band or a full ground; at least 2 slides where the picture runs to the slide's edge.
 8. **One surface style and one icon style.** Use one icon set, and cards from the layout (`pillars`), not boxes you draw. A designed deck shows 6 to 10 fill colors, all from one ramp: they come from the structures you choose, never from colors you write.
 9. **Data says one thing.** One chart, one highlighted series or bar, the takeaway in a sentence beside it (`chart-beside`).
-10. **Openers, dividers, statements and closings are their own slides.** A cover title of four words or fewer and a lone number draw very large; give them the room.
+10. **Title slides, dividers, statements and closings are their own slides.** A cover title of four words or fewer and a lone number draw very large; give them the room.
 
-## The three themes
+## The themes
 
 | Theme | What it draws | Use it for |
 | --- | --- | --- |
@@ -29,7 +31,9 @@ The short version: **name a theme, give every slide a layout, write few words, a
 | `night` | Charcoal slides with off-white text, a lighter panel for cover, statement, quote and closing, one citron accent; the divider is the one bright slide | Talks in a dim room, technical and product subjects, data shown on screens |
 | `gazette` | Paper-cream slides, a deep moss cover and closing, a brick divider; serif headings over a sans body | Reports, essays, annual and field reports, anything that should read like print |
 
-A deck that names no theme draws as `studio`. Themes are catalog records: check the ids with `search_catalog { kind: "themes" }` before you write one. Each theme has a showcase deck of 14 slides in the OPF repository, `examples/showcase/<theme>/<theme>.opf.json`, which names only the theme and a layout per slide; copy its shapes.
+The gallery also keeps its earlier themes `minimal` (a dark ground, Aptos), `classic` (a light ground, Tenorite) and `bold` (burnt orange, Impact headings). They were made before this standard, have no showcase deck and are not measured against it: name one when the brief asks for that look.
+
+A deck that names no theme draws as `studio`. Themes are catalog records: check the ids with `search_catalog { kind: "themes" }` before you write one. Each of the three themes in the table has a showcase deck of 14 slides in the OPF repository, `examples/showcase/<theme>/<theme>.opf.json`, which names only the theme and a layout per slide; copy its shapes.
 
 ## What a deck of N slides looks like
 
@@ -37,7 +41,7 @@ The ground follows the slide's role, and the role is the layout:
 
 | Role | Layouts | Ground it takes |
 | --- | --- | --- |
-| Opener | `cover-split` (with a picture), `cover` | the theme's deep ground |
+| Title slide | `cover-split` (with a picture), `cover` | the theme's deep ground |
 | Divider | `section-picture` (with a picture), `section` | the accent |
 | One message | `statement`, `quote` | a tint one step off the content ground |
 | Content | every other layout | the content ground |
@@ -75,7 +79,7 @@ Each kind of slide has a plain layout and a second treatment. The picture treatm
 
 | Layout | Instead of | Use it when |
 | --- | --- | --- |
-| `cover-split` | `cover` | there is a picture for the opener: picture on one half, title in the middle of the other |
+| `cover-split` | `cover` | there is a picture for the title slide: picture on one half, title in the middle of the other |
 | `section-picture` | `section` | a divider with a picture; give it a title of 2 to 5 words and a one-line subtitle |
 | `agenda-beside` | `agenda` | 3 to 5 parts and a picture; with more parts or no picture use `agenda` |
 | `list-beside` | `list` | 3 to 5 parallel points, each a short label with one line of description, under a short heading |
@@ -85,26 +89,32 @@ Each kind of slide has a plain layout and a second treatment. The picture treatm
 The blocks name their regions (`get_catalog_record` shows each layout's):
 
 ```json
-{ "layout": "cover-split", "title": "Slow water", "subtitle": "Canal freight, year one",
-  "blocks": [{ "region": "media", "image": { "src": "./photos/lock-gate.jpg", "alt": "A wooden lock gate half open." } }] }
+{ "slides": [
+  { "layout": "cover-split", "title": "Slow water", "subtitle": "Canal freight, year one",
+    "blocks": [{ "region": "media", "image": { "src": "./photos/lock-gate.jpg", "alt": "A wooden lock gate half open." } }] }
+] }
 ```
 
 ```json
-{ "layout": "list-beside", "title": "What crews asked for", "subtitle": "From 60 logbook notes.",
-  "blocks": [{ "region": "body", "items": [
-    { "text": "Night moorings", "description": "Two more lit berths below the weir." },
-    { "text": "One radio channel", "description": "Locks and depots still use three." },
-    { "text": "Earlier tide tables", "description": "A week ahead, not a day." }
-  ] }] }
+{ "slides": [
+  { "layout": "list-beside", "title": "What crews asked for", "subtitle": "From 60 logbook notes.",
+    "blocks": [{ "region": "body", "items": [
+      { "text": "Night moorings", "description": "Two more lit berths below the weir." },
+      { "text": "One radio channel", "description": "Locks and depots still use three." },
+      { "text": "Earlier tide tables", "description": "A week ahead, not a day." }
+    ] }] }
+] }
 ```
 
 ```json
-{ "layout": "numbers", "title": "Year one in three numbers",
-  "blocks": [
-    { "region": "body", "metric": { "value": "[__]", "label": "Barges a week", "description": "Up from [__]" } },
-    { "region": "body", "metric": { "value": "[__]", "label": "Tons of freight moved" } },
-    { "region": "body", "metric": { "value": "[__]%", "label": "On-time arrivals" } }
-  ] }
+{ "slides": [
+  { "layout": "numbers", "title": "Year one in three numbers",
+    "blocks": [
+      { "region": "body", "metric": { "value": "[__]", "label": "Barges a week", "description": "Up from [__]" } },
+      { "region": "body", "metric": { "value": "[__]", "label": "Tons of freight moved" } },
+      { "region": "body", "metric": { "value": "[__]%", "label": "On-time arrivals" } }
+    ] }
+] }
 ```
 
 A metric's `value` is the figure alone, with at most a symbol (`64`, `91%`, `$2`, `1,284`): a unit word belongs in the `label` (`"value": "71", "label": "Minutes to reach the casualty"`), so the figure draws as a numeral. `metrics-beside` takes the same metric blocks with a `subtitle`; `agenda-beside` takes one `items` list of plain strings in `body` and an image in `media`; `section-picture` takes a `subtitle` and an image in `media`.

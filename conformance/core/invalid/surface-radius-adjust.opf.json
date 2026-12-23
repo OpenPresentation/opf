@@ -1,0 +1,19 @@
+{
+  "slides": [
+    {
+      "title": "Tile",
+      "blocks": [
+        {
+          "surface": {
+            "fill": "light2",
+            "radius": 12,
+            "adjust": {
+              "adj": 0.2
+            }
+          },
+          "text": "A card with two corners"
+        }
+      ]
+    }
+  ]
+}

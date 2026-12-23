@@ -516,7 +516,7 @@ export function createOpfEditor(element, options = {}) {
     reviewSnapshot = undefined;
     review?.invalidate();
   }
-  function refresh(navigation) {
+  function refresh(navigation, { images = false } = {}) {
     if (!mounted || destroyed) return Promise.resolve();
     const token = ++refreshToken;
     let loaded = false;
@@ -540,6 +540,7 @@ export function createOpfEditor(element, options = {}) {
           if (/Loading fonts/.test(statusText)) say(options.labels?.ready ?? MESSAGES.ready);
         }
         try {
+          if (images && !canvas?.editingPath) canvas?.render();
           sync(navigation);
         } catch (error) {
           report(error);
@@ -1998,8 +1999,15 @@ export function createOpfEditor(element, options = {}) {
     present,
     undo,
     redo,
-    /** Run the update again now (the parts redraw, `sync` is emitted once the fonts are ready). Resolves when it is done. */
-    refresh: () => refresh(),
+    /** Run the update again now. Invalidate rendered pictures when the host changed its image resolver's results. */
+    refresh({ images = false } = {}) {
+      if (images) {
+        thumbnailCache?.clear();
+        strip?.refresh({ clear: true });
+        invalidateReview();
+      }
+      return refresh(undefined, { images });
+    },
     /** Resolves when the latest update has finished (fonts loaded, parts redrawn). */
     whenIdle() {
       return lastRefresh;

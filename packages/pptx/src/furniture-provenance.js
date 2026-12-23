@@ -1,8 +1,8 @@
-import {XMLParser} from 'fast-xml-parser';
+import {XMLParser} from './xml.js';
 import {attachTextTags, decodeTextTag, encodeTextTag, groupUnchanged} from './code-provenance.js';
 import {currentTag, currentTags, upgradeTag} from './legacy-tags.js';
 import {sourceLineParagraphs} from './text-provenance.js';
-import {DEFAULT_DATE_FORMAT, NATIVE_DATE_FIELDS, dateFormatOfField, isBuiltinTemplate, mentionsSlideToken, parseDate, slideNumberTemplate} from './furniture-fields.js';
+import {DEFAULT_DATE_FORMAT, NATIVE_DATE_FIELDS, dateFormatOfField, foldZoneDate, isBuiltinTemplate, mentionsSlideToken, parseDate, slideNumberTemplate, unfoldZoneDate} from './furniture-fields.js';
 import {schemas} from '@openpresentation/opf';
 import {resolveLogo} from '@openpresentation/opf/composition';
 import {mediaKey} from './media-dedupe.js';
@@ -20,6 +20,14 @@ const array = value => value === undefined ? [] : Array.isArray(value) ? value :
 const kinds = ['header', 'footer'], zones = ['start', 'center', 'end'];
 const fields = ['text', 'image', 'socials', 'date'];
 const settings = ['dateFormat'];
+// FR-18: the text fields of a header or footer (design.footer.fontSize ...), beside its zones. Their effect is on the shapes' runs; the
+// values return from the manifest's `styles` (keyed by kind), as design.tag's return from the document record.
+const styleFields = ['fontSize', 'fontWeight', 'color', 'letterSpacing', 'caps'];
+const styleValue = (field, value) => field === 'fontSize' ? typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= 4000
+  : field === 'fontWeight' ? Number.isInteger(value) && value >= 100 && value <= 900 && value % 100 === 0
+  : field === 'color' ? (typeof value === 'string' && value.length > 0 && value.length <= 200) || object(value)
+  : field === 'letterSpacing' ? typeof value === 'number' && Number.isFinite(value) && value >= -0.1 && value <= 0.5
+  : field === 'caps' && ['all', 'small', 'none'].includes(value);
 // Platform keys follow the Socials schema's propertyNames pattern exactly, so
 // every key a valid document can carry re-imports (and nothing else does).
 const platformId = new RegExp(schemas.presentation.$defs.Socials.propertyNames.pattern, 'u'), schemes = ['', 'https://'];
@@ -82,25 +90,30 @@ function unchangedStaticDate(marker, format, ordered, paragraphs) {
 // shapes supply all words, image bytes and alt text, even after edits; a recorded format, template or logo reference is kept
 // only while the current text or picture still matches it exactly.
 export function furnitureManifest(presentation, slide, layout, slideIndex, staticDates = new Map(), natives = new Map(), authored) {
-  const definitions = {}, formats = {}, templates = {}, images = {};
+  const definitions = {}, formats = {}, templates = {}, images = {}, styles = {}, ownStyles = {};
   for (const kind of kinds) {
-    const local = slide.design?.[kind] !== undefined;
+    // FR-18: a slide's header or footer draws its own zones only when it names one (or is "none"); a style-only object keeps the deck's.
+    const own = slide.design?.[kind];
+    const local = own === 'none' || (own !== null && typeof own === 'object' && !Array.isArray(own) && ['start', 'center', 'end'].some(zone => own[zone] !== undefined));
     const source = local ? slide.design[kind] : presentation.design?.[kind];
+    // A slide object with only text fields (or none) is drawn with the deck's zones; it is stored on its own so import gives it back.
+    if (own !== null && typeof own === 'object' && !Array.isArray(own) && !local) ownStyles[kind] = Object.fromEntries(styleFields.filter(field => own[field] !== undefined).map(field => [field, own[field]]));
     if (source === undefined) continue;
-    const value = source === false ? false : {};
-    if (value !== false) for (const zone of zones) if (source[zone] !== undefined) {
+    const value = source === 'none' ? 'none' : {};
+    if (value !== 'none') for (const zone of zones) if (source[zone] !== undefined) {
+      const zoneSource = unfoldZoneDate(source[zone]);
       value[zone] = {};
       // An organization logo reference (`var:organization.logo.icon`): core lays out an image part with `reference`; the manifest keeps
       // the authored string. With no part (the organization has no logo) the reference is all there is, and import restores it.
-      const reference = isLogoReference(source[zone].image) ? source[zone].image : undefined;
+      const reference = isLogoReference(zoneSource.image) ? zoneSource.image : undefined;
       const imagePart = layout.parts.find(part => part.kind === kind && part.zone === zone && part.type === 'image');
       if (reference !== undefined) images[`${kind}.${zone}`] = imagePart ? {reference} : {reference, drawn: false};
-      for (const field of fields) if (source[zone][field] !== undefined) {
-        const current = source[zone][field];
+      for (const field of fields) if (zoneSource[field] !== undefined) {
+        const current = zoneSource[field];
         if (field === 'image' && reference !== undefined && !imagePart) continue;
         value[zone][field] = field === 'image' ? 'native' : typeof current === 'string' ? 'literal' : current;
       }
-      const format = Object.fromEntries(settings.filter(setting => typeof source[zone][setting] === 'string').map(setting => [setting, source[zone][setting]]));
+      const format = Object.fromEntries(settings.filter(setting => typeof zoneSource[setting] === 'string').map(setting => [setting, zoneSource[setting]]));
       if (Object.keys(format).length) formats[`${kind}.${zone}`] = format;
       // The authored text with its built-in tokens, so import restores them while the words still match this slide:
       // {{slide.number}} is a native field; {{deck.slideCount}} and {{slide.section}} are fixed words; the deck-wide built-ins
@@ -108,15 +121,19 @@ export function furnitureManifest(presentation, slide, layout, slideIndex, stati
       // round-trips); then only a slide-scoped token in the resolved text is.
       const original = (local ? authored?.slide?.design?.[kind] : authored?.presentation?.design?.[kind])?.[zone]?.text;
       if (isBuiltinTemplate(original)) templates[`${kind}.${zone}`] = original;
-      else if (mentionsSlideToken(source[zone].text)) templates[`${kind}.${zone}`] = source[zone].text;
+      else if (mentionsSlideToken(zoneSource.text)) templates[`${kind}.${zone}`] = zoneSource.text;
     }
-    definitions[kind] = {scope: local ? 'local' : 'global', value};
+    // The stored manifest keeps its 0.37 encoding of a hidden kind (false), so exported archives stay byte-identical.
+    definitions[kind] = {scope: local ? 'local' : 'global', value: value === 'none' ? false : value};
+    // FR-18: the header's or footer's own text fields, as written on this level (a farther level's come back with that level).
+    const style = value === 'none' ? {} : Object.fromEntries(styleFields.filter(field => source[field] !== undefined).map(field => [field, source[field]]));
+    if (Object.keys(style).length) styles[kind] = style;
   }
   if (!Object.keys(definitions).length) return null;
   const organizations = array(presentation.organization);
   const organization = organizations.find(item => item.role === 'primary') ?? organizations[0];
-  return {v: 1, role: 'slide', group: String(slideIndex), definitions, ...(Object.keys(formats).length ? {formats} : {}),
-    ...(Object.keys(templates).length ? {templates} : {}), ...(Object.keys(images).length ? {images} : {}),
+  return {v: 1, role: 'slide', group: String(slideIndex), definitions, ...(Object.keys(formats).length ? {formats} : {}), ...(Object.keys(styles).length ? {styles} : {}),
+    ...(Object.keys(templates).length ? {templates} : {}), ...(Object.keys(images).length ? {images} : {}), ...(Object.keys(ownStyles).length ? {ownStyles} : {}),
     ...(layout.parts.some(part => part.field === 'socials') ? {organizationId: organization?.id} : {}),
     parts: layout.parts.map((part, index) => ({kind: part.kind, zone: part.zone, field: part.field,
       type: part.type, count: part.type === 'image' ? 1 : part.fit.lines.length,
@@ -230,6 +247,8 @@ function withSharedParts(manifest) {
 }
 
 function validateManifest(manifest) {
+  // A stored hidden kind is false (the manifest's own encoding); the rest of the import reads it as 'none'.
+  if (object(manifest?.definitions)) for (const definition of Object.values(manifest.definitions)) if (object(definition) && definition.value === false) definition.value = 'none';
   check(manifest?.v === 1 && manifest.role === 'slide' && /^\d{1,10}$/.test(manifest.group), 'Invalid slide identity.');
   check(object(manifest.definitions) && Object.keys(manifest.definitions).length > 0 && Object.keys(manifest.definitions).every(kind => kinds.includes(kind)), 'Invalid furniture definitions.');
   check(Array.isArray(manifest.parts) && manifest.parts.length <= 36, 'Invalid furniture parts.');
@@ -237,8 +256,8 @@ function validateManifest(manifest) {
   for (const [kind, definition] of Object.entries(manifest.definitions)) {
     check(object(definition) && ['global', 'local'].includes(definition.scope), 'Invalid furniture scope.');
     const value = definition.value;
-    check(value === false || object(value), 'Invalid furniture definition.');
-    if (value === false) continue;
+    check(value === 'none' || object(value), 'Invalid furniture definition.');
+    if (value === 'none') continue;
     check(Object.keys(value).every(zone => zones.includes(zone)), 'Invalid furniture zone.');
     for (const [zone, content] of Object.entries(value)) {
       check(object(content) && Object.keys(content).every(field => fields.includes(field)), 'Invalid furniture fields.');
@@ -268,6 +287,17 @@ function validateManifest(manifest) {
       check(extra === undefined && manifest.definitions[kind]?.value?.[zone]?.text === 'literal' && typeof template === 'string' &&
         template.length <= 100000 && template.includes('{{'), 'Invalid furniture text.');
     }
+  }
+  if (manifest.styles !== undefined) {
+    check(object(manifest.styles), 'Invalid furniture styles.');
+    for (const [kind, style] of Object.entries(manifest.styles))
+      check(object(manifest.definitions[kind]?.value) && object(style) && Object.keys(style).length > 0 &&
+        Object.entries(style).every(([field, value]) => styleFields.includes(field) && styleValue(field, value)), 'Invalid furniture style.');
+  }
+  if (manifest.ownStyles !== undefined) {
+    check(object(manifest.ownStyles), 'Invalid furniture slide styles.');
+    for (const [kind, style] of Object.entries(manifest.ownStyles))
+      check(kinds.includes(kind) && object(style) && Object.entries(style).every(([field, value]) => styleFields.includes(field) && styleValue(field, value)), 'Invalid furniture slide style.');
   }
   if (manifest.formats !== undefined) {
     check(object(manifest.formats), 'Invalid furniture formats.');
@@ -386,17 +416,19 @@ function readSlide(context, entries, slideIndex, slideCount, report, taggedText,
     const definition = manifest.definitions[kind];
     if (!definition) continue;
     try {
-      const value = definition.value === false ? false : {};
+      const value = definition.value === 'none' ? 'none' : {};
       let removedNative = false;
-      if (value !== false) for (const zone of zones) if (definition.value[zone] !== undefined) {
+      // FR-18: the text fields first, then the zones, in the schema's order.
+      if (value !== 'none' && manifest.styles?.[kind]) Object.assign(value, manifest.styles[kind]);
+      if (value !== 'none') for (const zone of zones) if (definition.value[zone] !== undefined) {
         value[zone] = Object.fromEntries(Object.entries(definition.value[zone]).filter(([, flag]) => flag === false));
       }
       // RR-94: pristine while every tagged text shape still has the geometry and text it was exported with (a picture is not compared).
-      const candidate = {scope: definition.scope, value, text: [], pictures: [], socials: [], pristine: true};
+      const candidate = {scope: definition.scope, value, text: [], pictures: [], socials: [], pristine: true, own: manifest.ownStyles?.[kind]};
       // A logo reference with no part (the organization had no logo to draw) returns as the reference.
       for (const [slot, entry] of Object.entries(manifest.images ?? {})) {
         const [slotKind, slotZone] = slot.split('.');
-        if (slotKind === kind && entry.drawn === false && !definition.value?.[slotZone]?.image && value !== false) value[slotZone].image = entry.reference;
+        if (slotKind === kind && entry.drawn === false && !definition.value?.[slotZone]?.image && value !== 'none') value[slotZone].image = entry.reference;
       }
       for (const [partIndex, part] of manifest.parts.entries()) {
         if (part.kind !== kind) continue;
@@ -461,15 +493,17 @@ function readSlide(context, entries, slideIndex, slideCount, report, taggedText,
           }
         }
       }
+      if (value !== 'none') for (const zone of zones) foldZoneDate(value[zone]);
       check(new Set(candidate.text).size === candidate.text.length && new Set(candidate.pictures).size === candidate.pictures.length, 'Repeated furniture shape identity.');
       if (removedNative) {
         // The slide no longer follows the deck's definition: it is its own override, and the other slides can still agree.
         candidate.scope = 'local';
         candidate.derived = true;
         candidate.pristine = false;
-        if (value !== false) {
-          for (const zone of Object.keys(value)) if (!Object.keys(value[zone]).length) delete value[zone];
-          if (!Object.keys(value).length) candidate.value = false;
+        if (value !== 'none') {
+          for (const zone of zones) if (value[zone] !== undefined && !Object.keys(value[zone]).length) delete value[zone];
+          // FR-18: text fields alone draw nothing: with no zone left the slide has no footer.
+          if (!zones.some(zone => value[zone] !== undefined)) candidate.value = 'none';
         }
       }
       candidates[kind] = candidate;
@@ -534,7 +568,7 @@ export function importFurniture(contexts, entries, onDiagnostic, {sections = [],
     const fields = readNativePlaceholders(context, claimed, context.relationshipsOf, context.readPart);
     const existing = slide.footer, accepted = [];
     for (const item of fields) {
-      const current = existing && existing.value !== false ? existing.value[item.zone]?.[item.field] : undefined;
+      const current = existing && existing.value !== 'none' ? existing.value[item.zone]?.[item.field] : undefined;
       if (existing) existing.pristine = false;
       if (current !== undefined && current !== false) report(index, `footer.${item.zone}.${item.field}: A native PowerPoint placeholder duplicates a furniture part already read; it stays ordinary current text.`);
       else accepted.push(item);
@@ -546,7 +580,7 @@ export function importFurniture(contexts, entries, onDiagnostic, {sections = [],
     const merged = footerValue(accepted), indexes = accepted.map(item => item.index);
     if (!existing) slide.footer = {scope: 'native', value: merged, text: indexes, pictures: [], socials: []};
     else {
-      if (existing.value === false) existing.value = {};
+      if (existing.value === 'none') existing.value = {};
       for (const zone of Object.keys(merged)) existing.value[zone] = {...existing.value[zone], ...merged[zone]};
       existing.text.push(...indexes);
     }
@@ -570,6 +604,9 @@ export function importFurniture(contexts, entries, onDiagnostic, {sections = [],
       candidates.forEach((slide, index) => delete result.slides[index].design[kind]);
     }
   }
+  // FR-18: a slide's own header or footer that names no zone (text fields only) comes back as written over the deck's zones; where
+  // the deck's could not be restored, its text fields go over the zones the slide drew.
+  candidates.forEach((slide, index) => { for (const kind of kinds) if (slide[kind]?.own !== undefined && slide[kind].scope === 'global') result.slides[index].design[kind] = result.design[kind] !== undefined ? {...slide[kind].own} : {...result.slides[index].design[kind], ...slide[kind].own}; });
   // RR-102: Insert > Header & Footer changed the footers of a deck that had one (Apply to All of a date, a slide's footer turned on,
   // one slide's text retyped) so that no deck value is left that every inheriting slide agrees on: the footer most slides now share
   // (two or more) is the deck's footer again, and every other slide keeps its own.
@@ -577,14 +614,14 @@ export function importFurniture(contexts, entries, onDiagnostic, {sections = [],
   if (result.design.footer === undefined && footers.some(candidate => candidate?.scope === 'global' || candidate?.derived) &&
     footers.some(candidate => candidate && candidate.pristine !== true)) {
     const counts = new Map();
-    for (const candidate of footers) if (candidate && candidate.value !== false) {
+    for (const candidate of footers) if (candidate && candidate.value !== 'none') {
       const found = counts.get(canonical(candidate.value)) ?? {value: candidate.value, count: 0};
       counts.set(canonical(candidate.value), {...found, count: found.count + 1});
     }
     const best = [...counts.entries()].sort((a, b) => b[1].count - a[1].count)[0];
     if (best && best[1].count >= 2) {
       result.design.footer = best[1].value;
-      footers.forEach((candidate, index) => { if (candidate && candidate.value !== false && canonical(candidate.value) === best[0]) delete result.slides[index].design.footer; });
+      footers.forEach((candidate, index) => { if (candidate && candidate.value !== 'none' && canonical(candidate.value) === best[0]) delete result.slides[index].design.footer; });
     }
   }
   // A deck with no OPF footer provenance (PowerPoint's Header & Footer dialog, another tool): the footer most slides share is the
@@ -592,7 +629,7 @@ export function importFurniture(contexts, entries, onDiagnostic, {sections = [],
   const nativeFooters = candidates.map(slide => slide.footer);
   if (nativeFooters.some(Boolean) && nativeFooters.every(candidate => !candidate || candidate.scope === 'native')) {
     const counts = new Map();
-    for (const candidate of nativeFooters) if (candidate && candidate.value !== false) {
+    for (const candidate of nativeFooters) if (candidate && candidate.value !== 'none') {
       const found = counts.get(canonical(candidate.value)) ?? {value: candidate.value, count: 0};
       counts.set(canonical(candidate.value), {...found, count: found.count + 1});
     }
@@ -600,7 +637,7 @@ export function importFurniture(contexts, entries, onDiagnostic, {sections = [],
     if (best && (best[1].count >= 2 || contexts.length === 1)) {
       result.design.footer = best[1].value;
       nativeFooters.forEach((candidate, index) => {
-        if (!candidate) result.slides[index].design.footer = false;
+        if (!candidate) result.slides[index].design.footer = 'none';
         else if (canonical(candidate.value) === best[0]) delete result.slides[index].design.footer;
       });
     }

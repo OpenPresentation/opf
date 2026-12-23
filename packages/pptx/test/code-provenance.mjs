@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {unzipSync,zipSync} from 'fflate';
 import {toPptx,fromPptx} from '../dist/index.js';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
-import PptxGenJS from '../vendor/pptxgenjs/pptxgen.es.js';
+import PptxGenJS from 'pptxgenjs-plus';
 const enc=new TextEncoder(),dec=new TextDecoder(),fonts=await loadFonts({pack: 'office'});
 const deck=code=>({design:{fontScheme:'roboto',dimensions:{widthInches:540/96,heightInches:960/96}},slides:[{code}]});
 const source='  const word = "two  spaces";\r\n'+ 'longtoken'.repeat(25)+'\n\r\n\treturn word;  \r';

@@ -42,10 +42,10 @@ for (const treatment of TREATMENTS) {
   const slug = treatment.slug, expected = reference.treatments[slug];
   const document = treatmentDocument(treatment, picture);
   // LH-02: the 0.14 renders predate core's automatic scrim behind text on a background picture without an overlay, so it is set aside here.
-  for (const slide of document.slides) { const background = slide.design?.background; if (background && typeof background === 'object' && background.overlay === undefined) background.overlay = false; }
+  for (const slide of document.slides) { const background = slide.design?.background; if (background && typeof background === 'object' && background.overlay === undefined) background.overlay = 'none'; }
   // RR-105: the 0.14 renders also predate the tone a dark overlay implies (light text over text-overlay's darkened picture); they drew the
   // text of a light picture, stated here as the background's tone.
-  for (const slide of document.slides) { const background = slide.design?.background; if (background && typeof background === 'object' && background.appearance === undefined && background.overlay) background.appearance = 'light'; }
+  for (const slide of document.slides) { const background = slide.design?.background; if (background && typeof background === 'object' && background.appearance === undefined && background.overlay && background.overlay !== 'none') background.appearance = 'light'; }
   // RR-105: and the step a short message beside a picture now grows to where its lines keep the minimum measure; the 0.14 renders set it at
   // the lone text's display size, stated here as the slide's largest body size.
   if (['side-by-side', 'rounded-card'].includes(slug)) for (const slide of document.slides) slide.composition = { ...slide.composition, maxFontSizePx: LONE_DISPLAY_SIZES.text };
@@ -78,7 +78,8 @@ for (const treatment of TREATMENTS) {
     assert.deepEqual(outlinePoints(background.overlay?.shape.path), outlinePoints(expected.frame.overlay), `${slug}: overlay outline`);
   }
 
-  // Pixels: exactly the 0.14 render at the same scale, with the bundled fonts.
+  // Pixels: the 0.14 render at the same scale, with the bundled fonts, to one level of 255 (0.14 drew with an older resvg, which
+  // rounded a few edge pixels the other way).
   const actual = await pixels(await toPng(svg, { scale: reference.scale }));
   const wanted = await pixels(readFileSync(new URL(`${slug}.png`, directory)));
   assert.deepEqual([actual.info.width, actual.info.height], [wanted.info.width, wanted.info.height], `${slug}: raster size`);
@@ -87,7 +88,7 @@ for (const treatment of TREATMENTS) {
     const delta = Math.abs(actual.data[index] - wanted.data[index]);
     if (delta) { differing++; worst = Math.max(worst, delta); }
   }
-  if (differing) {
+  if (worst > 1) {
     failures.push(`${slug}: ${differing} channel values differ (largest ${worst})`);
     const out = new URL('../artifacts/image-treatments/', import.meta.url);
     mkdirSync(out, { recursive: true });

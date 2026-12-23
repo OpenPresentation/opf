@@ -28,6 +28,13 @@ for (const shape of expected.slides[0].shapes) {
 const cell = expected.slides[1].table.rows[0][1];
 assert.equal(cell.style.align, 'left'); cell.style.align = 'start';
 cell.value = cell.value.map(({lang, ...run}) => ({...run, language: lang}));
+// OPF 0.38 writes a cell's padding and borders with logical sides (start, end); the stored 0.33 record has left and right.
+for (const slide of expected.slides) for (const entry of [...(slide.table?.rows ?? []).flat(), ...(slide.table?.columns ?? [])]) for (const key of ['padding', 'borders']) {
+  const sides = entry?.style?.[key];
+  if (!sides || typeof sides !== 'object') continue;
+  const {left, right, ...rest} = sides;
+  entry.style[key] = {...rest, ...(left === undefined ? {} : {start: left}), ...(right === undefined ? {} : {end: right})};
+}
 const importDeck = (bytes, diagnostics = []) => fromPptx(bytes, {catalogs: [gallery], onDiagnostic: finding => diagnostics.push(finding)});
 const plain = value => typeof value === 'string' ? value : value.map(run => typeof run === 'string' ? run : run.text).join('');
 
@@ -55,7 +62,7 @@ test('genuine old registry PPTX imports as the exact current document without re
   assert.equal(back.slides[0].shapes[1].at.height, 0.5);
   assert.deepEqual(back.datasets, old.datasets);
   assert.deepEqual(back.extensions, old.extensions);
-  assert.deepEqual(back.slides[1].table.rows[0][1].style.borders, old.slides[1].table.rows[0][1].style.borders);
+  assert.deepEqual(back.slides[1].table.rows[0][1].style.borders, {start: old.slides[1].table.rows[0][1].style.borders.left});
   assert.equal(diagnostics.some(finding => /invalid-.*provenance|dataset-unavailable/.test(finding.code)), false);
 });
 
@@ -86,7 +93,7 @@ test('current text, rich table text and cache edits in an old registry PPTX are 
   assert.equal(editedCell.style.align, 'start');
   const accent = /<a:accent1>\s*<a:srgbClr val="([0-9A-Fa-f]+)"/.exec(strFromU8(entries['ppt/theme/theme1.xml']))?.[1];
   assert.ok(accent);
-  assert.deepEqual(editedCell.style.borders.left, {color: '#' + accent.toUpperCase(), width: 1});
+  assert.deepEqual(editedCell.style.borders.start, {color: '#' + accent.toUpperCase(), width: 1});
   assert.deepEqual(back.slides[0].shapes.map(shape => shape.at), expected.slides[0].shapes.map(shape => shape.at));
   assert.deepEqual(back.datasets, expected.datasets);
   assert.deepEqual(back.extensions, expected.extensions);

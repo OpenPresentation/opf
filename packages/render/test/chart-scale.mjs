@@ -71,8 +71,8 @@ for (const [name, values] of ranges) {
     const data = type === "scatter"
       ? { columns: ["Category", "X", "Y"], rows: values.map((v, i) => [`point ${i}`, v, v]) }
       : { columns: ["Category", "Value"], rows: values.map((v, i) => [`point ${i}`, v]) };
-    // LH-03: `dataLabels: false` keeps the value axis of a small chart (one series of three points).
-    const input = { slides: [{ chart: { type, data, dataLabels: false } }] };
+    // LH-03: `dataLabels: 'none'` keeps the value axis of a small chart (one series of three points).
+    const input = { slides: [{ chart: { type, data, dataLabels: 'none' } }] };
     const { svg, error } = await render(input);
     assert.equal(error, undefined, `${type}/${name}: finite input renders`);
     const { shapes, frame } = finiteGeometry(svg, input);

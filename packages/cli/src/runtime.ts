@@ -13,7 +13,7 @@ import { type Finding, type FindingSeverity, validate } from "@openpresentation/
 import { FAIL_ON_MESSAGE, WRITE_CHECK, parseFailOn, reaches } from "./check.js";
 import { DECK_MEDIA, type DeckFormat, type DeckSource, commentWarning, decode, fenceWarning, inputFormatOf, namedFormatOf, outputFormatOf, serialize } from "./deck.js";
 import { CliError, usage } from "./errors.js";
-import { byteLength, checkOutput, json, readText, samePath, saveText, sha256 } from "./io.js";
+import { type PlannedFile, byteLength, checkOutput, json, readText, samePath, saveText, sha256, writeFiles } from "./io.js";
 
 export type Options = Record<string, string | true>;
 
@@ -159,6 +159,10 @@ export function destinationOf(command: string, input: string, output: string | u
 	return { file, inPlace, check, overwrite: inPlace || options.force === true };
 }
 
+export interface CompanionFile extends PlannedFile {
+	mediaType: string;
+}
+
 export interface WriteDeckOptions {
 	/** The deck that was read: its form is the default output form, and its raw text guards an in-place rewrite. */
 	source?: DeckSource;
@@ -181,8 +185,8 @@ export interface WriteDeckOptions {
 	validated?: { findings: Finding[]; ok: boolean };
 	/** Prints the report (default printReport: JSON). */
 	print?: (report: Report, toStderr: boolean) => void;
-	/** Runs after the deck is written and before the report; the files it wrote are listed in the report's outputs. */
-	afterWrite?: () => Promise<OutputFact[]>;
+	/** Files staged with the deck and published before it. */
+	companions?: CompanionFile[];
 }
 
 /**
@@ -199,7 +203,8 @@ export async function writeDeck(command: string, document: unknown, destination:
 	if (fences) process.stderr.write(fences);
 	const sameFile = options.inputFile !== undefined && options.inputFile !== "-" && !toStdout && samePath(options.inputFile, destination.file);
 	if (toStdout) process.stdout.write(text);
+	else if (options.companions?.length) await writeFiles([...options.companions, { file: destination.file, bytes: Buffer.from(text) }], destination.overwrite);
 	else await saveText(destination.file, text, destination.overwrite, sameFile && options.source ? { file: options.inputFile as string, raw: options.source.raw } : undefined);
-	const more = (await options.afterWrite?.()) ?? [];
+	const more = (options.companions ?? []).map(({ file, bytes, mediaType }) => outputFact(file, bytes, mediaType));
 	(options.print ?? printReport)(envelope(command, { ok: options.validated?.ok ?? true, input: options.input ?? null, outputs: [outputFact(destination.file, text, DECK_MEDIA[format]), ...more], findings, ...options.extra }), toStdout);
 }

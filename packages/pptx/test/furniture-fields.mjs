@@ -6,7 +6,7 @@ import {validate} from '@openpresentation/opf';
 
 const enc = new TextEncoder(), dec = new TextDecoder();
 const options = {slideNumberFields: 'live', seed: 1, timestamp: '2026-01-01T00:00:00Z', zipDate: '2026-01-01T00:00:00Z'};
-const deck = footer => ({design: {footer}, slides: [{title: 'Title', design: {footer: false}}, {title: 'Two'}, {title: 'Three'}]});
+const deck = footer => ({design: {footer}, slides: [{title: 'Title', design: {footer: 'none'}}, {title: 'Two'}, {title: 'Three'}]});
 const exportDeck = async (source, extra = {}) => {
   const before = structuredClone(source), issues = [];
   const bytes = await toPptx(source, {...options, ...extra, onDiagnostic: issue => issues.push(issue)});
@@ -41,7 +41,7 @@ const edit = (entries, index, mutate) => {
   const {imported, invalid} = await read(bytes);
   assert.deepEqual(invalid, []);
   assert.deepEqual(imported.design.footer, footer);
-  assert.deepEqual(imported.slides.map(slide => slide.design?.footer), [false, undefined, undefined]);
+  assert.deepEqual(imported.slides.map(slide => slide.design?.footer), ['none', undefined, undefined]);
   // A cached number that disagrees with the slide position (as after a move PowerPoint has not yet refreshed) is still a
   // live field: it imports as {{slide.number}}, and the fixed count beside it is now the words as they stand.
   const moved = await read(edit(entries, 2, xml => xml.replace(/(<a:fld\b[^>]*type="slidenum">[\s\S]*?<a:t>)2</, '$18<')));
@@ -65,7 +65,7 @@ const edit = (entries, index, mutate) => {
 
 // Fixed dates are formatted text; their ISO value and pattern return while the text round-trips.
 {
-  const footer = {start: {date: '2026-04-23', dateFormat: 'MMM d, yyyy'}, center: {text: 'v0.8'}, end: {text: '{{slide.number}}'}};
+  const footer = {start: {date: { value: '2026-04-23', format: 'MMM d, yyyy' }}, center: {text: 'v0.8'}, end: {text: '{{slide.number}}'}};
   const {bytes, issues, entries} = await exportDeck(deck(footer));
   assert.deepEqual(issues, []);
   assert.deepEqual(furnitureParagraphs(slideXml(entries, 2)).map(runs), ['Apr 23, 2026', 'v0.8', '[slidenum:2]']);
@@ -73,10 +73,10 @@ const edit = (entries, index, mutate) => {
   assert.deepEqual((await read(bytes)).imported.design.footer, footer);
   const rewritten = await read(edit(entries, 2, xml => xml.replace('Apr 23, 2026', 'Apr 24, 2026')));
   assert.deepEqual(rewritten.invalid, []);
-  assert.deepEqual(rewritten.imported.slides[1].design.footer.start, {dateFormat: 'MMM d, yyyy', date: '2026-04-24'});
+  assert.deepEqual(rewritten.imported.slides[1].design.footer.start, {date: { value: '2026-04-24', format: 'MMM d, yyyy' }});
   const words = await read(edit(entries, 2, xml => xml.replace('Apr 23, 2026', 'Spring 2026')));
   assert.deepEqual(words.imported.slides[1].design.footer.start, {date: 'Spring 2026'}, 'Unparseable current words stay a literal date.');
-  const month = await exportDeck(deck({center: {date: '2026-04-23', dateFormat: 'MMM yyyy'}}));
+  const month = await exportDeck(deck({center: {date: { value: '2026-04-23', format: 'MMM yyyy' }}}));
   assert.deepEqual((await read(month.bytes)).imported.design.footer, {center: {date: 'Apr 2026'}}, 'A pattern without a day cannot recover the ISO date.');
   const literal = await exportDeck(deck({start: {date: ' 2026-09-14 '}}));
   assert.deepEqual((await read(literal.bytes)).imported.design.footer, {start: {date: ' 2026-09-14 '}});
@@ -84,7 +84,7 @@ const edit = (entries, index, mutate) => {
 
 // Current dates are live PowerPoint date fields whose cached text is the host-supplied date.
 {
-  const footer = {start: {date: true, dateFormat: 'MMMM d, yyyy'}, center: {date: true}, end: {text: '{{slide.number}}'}};
+  const footer = {start: {date: { format: 'MMMM d, yyyy' }}, center: {date: true}, end: {text: '{{slide.number}}'}};
   const {bytes, issues, entries} = await exportDeck(deck(footer), {date: '2026-09-22'});
   assert.deepEqual(issues, []);
   assert.deepEqual(furnitureParagraphs(slideXml(entries, 2)).map(runs), ['[datetime4:September 22, 2026]', '[datetime1:9/22/2026]', '[slidenum:2]']);
@@ -93,7 +93,7 @@ const edit = (entries, index, mutate) => {
   assert.deepEqual(imported.design.footer, footer);
   // PowerPoint's Date and Time dialog can change the field type; the current type wins.
   const retyped = await read(edit(entries, 2, xml => xml.replace('type="datetime4"', 'type="datetime3"')));
-  assert.deepEqual(retyped.imported.slides[1].design.footer.start, {dateFormat: 'd MMMM yyyy', date: true});
+  assert.deepEqual(retyped.imported.slides[1].design.footer.start, {date: { format: 'd MMMM yyyy' }});
   // A field replaced by typed text is a literal date.
   const typed = await read(edit(entries, 2, xml => xml.replace(/<a:fld\b[^>]*type="datetime1">(<a:rPr\b[^>]*>[\s\S]*?<\/a:rPr>)<a:t>[^<]*<\/a:t><\/a:fld>/, '<a:r>$1<a:t>Monday</a:t></a:r>')));
   assert.deepEqual(typed.imported.slides[1].design.footer.center, {date: 'Monday'});
@@ -101,7 +101,7 @@ const edit = (entries, index, mutate) => {
   const missing = await exportDeck(deck(footer));
   assert.ok(missing.issues.some(issue => issue.code === 'unresolved-content' && issue.path === 'design.footer.start.date'));
   // A pattern without an en-US field type is exported as fixed text, with a diagnostic.
-  const iso = await exportDeck(deck({start: {date: true, dateFormat: 'yyyy-MM-dd'}}), {date: '2026-09-22'});
+  const iso = await exportDeck(deck({start: {date: { format: 'yyyy-MM-dd' }}}), {date: '2026-09-22'});
   assert.deepEqual(furnitureParagraphs(slideXml(iso.entries, 2)).map(runs), ['2026-09-22']);
   assert.deepEqual(iso.issues.map(issue => [issue.code, issue.path]), [['furniture-date-fixed', 'design.footer.start.date'], ['furniture-date-fixed', 'design.footer.start.date']]);
   await assert.rejects(exportDeck(deck(footer), {date: '22/09/2026'}), RangeError);

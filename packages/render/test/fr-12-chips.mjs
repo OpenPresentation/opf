@@ -12,15 +12,15 @@ const galleryIconSets = gallerySets();
 const deck = {
   name: 'Chips', language: 'en', design: {background: 'light1'},
   slides: [
-    {title: 'What members share', design: {chip: {shape: 'roundRect', fill: 'accent2', color: 'light1'}}, items: [
+    {title: 'What members share', design: {icon: {chip: {shape: 'roundRect', fill: 'accent2', color: 'light1'}}}, items: [
       {text: 'Tool library', description: 'Borrow a tiller for the weekend.', icon: 'lucide:wrench'},
       {text: 'Seed swap', description: 'Trade the varieties that thrived.', icon: 'lucide:sprout'},
       {text: 'Repair nights', description: 'Sharpen, oil and fix together.'},
     ]},
-    {title: 'Why it works', blocks: [{chip: {shape: 'none'}, items: [{text: 'One small fee.', icon: 'lucide:wallet'}, {text: 'Checked tools.', icon: 'lucide:shield-check'}, {text: 'Open on weekends.'}]}]},
-    {title: 'Before spring', design: {listBullet: {character: '▪', color: 'accent2', size: 1.5}}, items: ['Replace the blades', 'Label the shelves']},
+    {title: 'Why it works', blocks: [{icon: {chip: 'none'}, items: [{text: 'One small fee.', icon: 'lucide:wallet'}, {text: 'Checked tools.', icon: 'lucide:shield-check'}, {text: 'Open on weekends.'}]}]},
+    {title: 'Before spring', design: {list: {bullet: {character: '▪', color: 'accent2', size: 1.5}}}, items: ['Replace the blades', 'Label the shelves']},
     {title: 'How a loan works', items: ['Reserve the tool', 'Collect it'], numbering: {suffix: 'none', chip: {shape: 'roundRect'}}},
-    {title: 'Open every Saturday', shapes: [{shape: 'ellipse', icon: 'lucide:calendar', iconColor: 'accent1', fill: 'light1', x: .8, y: .1, width: .1, height: .178}]},
+    {title: 'Open every Saturday', shapes: [{shape: 'ellipse', icon: {name: 'lucide:calendar', color: 'accent1'}, fill: 'light1', x: .8, y: .1, width: .1, height: .178}]},
   ],
 };
 await ensureIcons(deck, {catalogs: [gallery, galleryIconSets]});
@@ -60,7 +60,7 @@ const shape = composed(4).overlayShapes[0];
 assert.ok(shape.shapeIcon);
 const shapeGroup = iconGroup(svgs[4], shape.shapeIcon.path);
 assert.ok(shapeGroup, 'the shape\'s icon is drawn');
-assert.match(shapeGroup, new RegExp(`stroke="${shape.shapeIcon.colors.glyph.hex}"`, 'i'), 'in its iconColor');
+assert.match(shapeGroup, new RegExp(`stroke="${shape.shapeIcon.colors.glyph.hex}"`, 'i'), 'in its icon.color');
 assert.doesNotMatch(shapeGroup, /<circle|<rect/, 'without a chip');
 checks += 4;
 console.log(`fr-12-chips passed: ${checks} checks (preset and absent chips, styled bullets, number chips and shape icons in the preview).`);

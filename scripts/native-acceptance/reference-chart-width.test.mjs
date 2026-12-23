@@ -44,7 +44,7 @@ test("actual plus1EMU reference style edit stays current and refuses the source-
   assert.equal(charts(current.document).referenceLines[1].stroke.width,14289/9525);
   assert.deepEqual(charts(current.document).data,source.slides[0].chart.data);
   assert.equal(charts(current.document).referenceLines[1].value,-10);
-  assert.equal(charts(current.document).referenceLines[1].label,"Floor -10");
+  assert.deepEqual(charts(current.document).referenceLines[1].label,{text:"Floor -10",position:"start"});
   assert.throws(()=>assertReferenceWitnessSource(inspectReferenceArchive(mutated,archiveDependencies()),source),/line width differs/);
   const findings=compareImports(source,{original:unchanged,"saved-reopened":current},archive.canvas);
   assert.ok(findings.some(f=>f.phase==="saved-reopened"&&f.reference===1&&f.code==="import-reference-value-label-style-differs"));

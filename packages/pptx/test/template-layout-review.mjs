@@ -4,7 +4,9 @@ import {unzipSync, zipSync} from 'fflate';
 import {toPptx, fromPptx} from '../dist/index.js';
 import {regionIndexes, foreignLayoutReference} from '../dist/template-layouts.js';
 
-const layouts = JSON.parse(await readFile(new URL('./fixtures/layout-templates-0.19.json', import.meta.url))).layouts;
+const fixtureLayouts = JSON.parse(await readFile(new URL('./fixtures/layout-templates-0.19.json', import.meta.url))).layouts;
+// OPF 0.38 (FR-19): a record names the kind of slide it makes with `type`; the frozen 0.19 records predate it, so the two a foreign title or section layout maps to say theirs.
+const layouts = {...fixtureLayouts, cover: {...fixtureLayouts.cover, type: 'title'}, section: {...fixtureLayouts.section, type: 'section'}};
 const catalogs = [{source: 'pkg:@openpresentation/gallery@2', layouts}];
 const options = {catalogs, seed: 1, timestamp: '2026-01-01T00:00:00Z', strict: false, provenance: 'full'};
 const dec = new TextDecoder(), enc = new TextEncoder();
@@ -69,7 +71,7 @@ for (const [type, name, expected] of [['title', 'Foreign', 'cover'], ['secHead',
   let xml = dec.decode(copy[layoutPath]).replace(/<p:sldLayout\b[^>]*>/, open => open.replace(/\s+type="[^"]*"/, '') .replace(/>$/, ` type="${type}">`));
   xml = xml.replace(/<p:cSld\b[^>]*>/, open => open.replace(/\s+name="[^"]*"/, '').replace(/>$/, ` name="${name}">`));
   copy[layoutPath] = enc.encode(xml);
-  const imported = await fromPptx(zipSync(copy), options);
+  const imported = await fromPptx(zipSync(copy), {...options, arrangement: 'restyle'});
   assert.equal(imported.slides[0].layout, expected === undefined ? expected : `default:${expected}`, `${type}/${name}: foreign layout maps by type or built-in name`);
 }
 console.log('Template layout review: 144 region identities, native plain titles, prompt typography and foreign layout mapping passed. Native Office acceptance remains pending.');
@@ -81,15 +83,15 @@ assert.equal(foreignLayoutReference({type: 'title'}, []), undefined);
 const competing = [{source: 'first', layouts: {cover: {...layouts.cover, name: 'First cover'}}}, {source: 'second', layouts: {cover: {...layouts.cover, name: 'Second cover'}}}];
 assert.equal(foreignLayoutReference({type: 'cust', 'p:cSld': {name: 'Second cover'}}, competing), undefined, 'a shadowed host record cannot supply a misleading match');
 assert.equal(foreignLayoutReference({type: 'cust', 'p:cSld': {name: 'First cover'}}, competing), 'default:cover');
-assert.equal((await fromPptx(zipSync(foreign))).slides[0].layout, undefined, 'normal import maps a foreign titleOnly to no layout without options');
-assert.equal((await fromPptx(zipSync(foreign), {catalogs: []})).slides[0].layout, undefined, 'explicitly empty catalogs retain automatic mapping');
+assert.equal((await fromPptx(zipSync(foreign), {arrangement: 'restyle'})).slides[0].layout, undefined, 'normal import maps a foreign titleOnly to no layout without options');
+assert.equal((await fromPptx(zipSync(foreign), {arrangement: 'restyle', catalogs: []})).slides[0].layout, undefined, 'explicitly empty catalogs retain automatic mapping');
 
 const nativeCover = {...foreign};
 nativeCover[layoutPath] = enc.encode(dec.decode(nativeCover[layoutPath]).replace(/type="titleOnly"/, 'type="title"'));
-const normalCover = await fromPptx(zipSync(nativeCover));
+const normalCover = await fromPptx(zipSync(nativeCover), {arrangement: 'restyle'});
 assert.equal(normalCover.slides[0].layout, 'default:cover', 'normal import maps foreign title via gallery2 defaults');
 assert.equal(normalCover.catalogs.default.source, 'https://www.pptx.gallery', 'foreign reference records its selected source');
-assert.equal((await fromPptx(zipSync(nativeCover), {catalogs: []})).slides[0].layout, undefined, 'empty catalogs opt out of foreign built-in mapping');
+assert.equal((await fromPptx(zipSync(nativeCover), {arrangement: 'restyle', catalogs: []})).slides[0].layout, undefined, 'empty catalogs opt out of foreign built-in mapping');
 
 // Damaged native metadata must never manufacture invalid catalog provenance.
 const {decodeTextTag, encodeTextTag} = await import('../dist/code-provenance.js');
@@ -111,7 +113,7 @@ for (const [label, mutate] of [
       (_, before, value, after) => before + encodeTextTag(mutate(decodeTextTag(value))) + after));
   }
   const diagnostics = [];
-  const imported = await fromPptx(zipSync(copy), {...options, onDiagnostic: item => diagnostics.push(item)});
+  const imported = await fromPptx(zipSync(copy), {arrangement: 'restyle', ...options, onDiagnostic: item => diagnostics.push(item)});
   assert.ok(validate(imported).schemaValid, `${label} cannot produce schema-invalid OPF`);
   assert.ok(diagnostics.some(item => /layout.*tag.*damaged/i.test(item.message)), `${label} reports damaged native metadata`);
 }
@@ -131,7 +133,7 @@ for (const [path, bytes] of Object.entries(optedOut)) {
     (_, before, value, after) => before + encodeTextTag({...decodeTextTag(value), group: 'default', reference: 'default:text', source: 'https://example.org'}) + after));
 }
 const optOutDiagnostics = [];
-const optOutImport = await fromPptx(zipSync(optedOut), {catalogs: [], onDiagnostic: item => optOutDiagnostics.push(item)});
+const optOutImport = await fromPptx(zipSync(optedOut), {arrangement: 'restyle', catalogs: [], onDiagnostic: item => optOutDiagnostics.push(item)});
 assert.equal(optOutImport.catalogs.default, false, 'damaged native tags cannot replace document default:false');
 assert.equal(optOutImport.slides[0].layout, 'custom:text', 'valid authored layout survives conflicting native provenance');
 assert.ok(validate(optOutImport).schemaValid);
@@ -144,6 +146,6 @@ for (const [path, bytes] of Object.entries(foreignOptOut)) {
   foreignOptOut[path] = enc.encode(dec.decode(bytes).replace(/(<p:tag name="OPF_LAYOUT_V1" val=")([^"]+)("\/\>)/g,
     (_, before, value, after) => before + encodeTextTag({...decodeTextTag(value), source: 'http://invalid.example'}) + after));
 }
-const foreignOptOutImport = await fromPptx(zipSync(foreignOptOut));
+const foreignOptOutImport = await fromPptx(zipSync(foreignOptOut), {arrangement: 'restyle'});
 assert.equal(foreignOptOutImport.catalogs.default, false, 'foreign fallback preserves default:false after tag rejection');
 assert.ok(validate(foreignOptOutImport).schemaValid);

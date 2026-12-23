@@ -1,5 +1,5 @@
 // CE-01: the validators generated at build time (scripts/validators-codegen.mjs) give the same verdicts and the same errors as
-// Ajv compiling the schemas at runtime, and they are what the worker conditions (and `@openpresentation/opf/precompiled`) load.
+// Ajv compiling the schemas at runtime, and they are what the `node` and worker conditions (and `@openpresentation/opf/precompiled`) load.
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
@@ -131,10 +131,14 @@ describe('the precompiled schema engine', () => {
 		// relationship charts, #1715's error bars and stack offsets, #1718's stock and sunburst, #1720's diagram.highlight, #1721's diagram
 		// families), took the chunk to 1,193,140 bytes with the chip schema (IconChip, NumberChip, the shape's icon and iconColor and their
 		// checks). The title keys (#1690), merged with origin/main a1969ceeb (FR-12 #1626 and LH-200 #1668 on top of that), add the style
-		// objects design.title, design.subtitle, design.opener and design.tag (TitleStyle, OpenerTitleStyle, SubtitleStyle, TitleRule,
+		// objects design.title, design.subtitle, design.titleSlide and design.tag (TitleStyle, TitleSlideTitleStyle, SubtitleStyle, TitleRule,
 		// TagStyle with its chip) at the deck, theme, record and slide levels, and take it to 1,273,657 bytes, so the bound is that size plus
-		// 3%, rounded up to 1,000 bytes.
-		assert.ok(source.length < 1_312_000, `the precompiled chunk is ${source.length} bytes; it should be minified`);
+		// 3%, rounded up to 1,000 bytes. FR-14's card style (2026-12-18, vetoable) adds design.card (CardStyle, SurfaceRadius, SurfaceRadiusRule,
+		// SurfaceShadow, the surface's radius) at the deck, theme, record and slide levels and takes the chunk to 1,318,321 bytes, so the bound
+		// is that size plus 3%, rounded up to 1,000 bytes. 2026-12-22 (vetoable): the related tier (highlight.related, relatedColor, the
+		// `related` named color), dataLabels.marks by tier and by name, the bare-string dataLabels.content and the table's rowHeight and
+		// columnWidth take the chunk to 1,377,093 bytes, so the bound is that size plus 3%, rounded up to 1,000 bytes.
+		assert.ok(source.length < 1_419_000, `the precompiled chunk is ${source.length} bytes; it should be minified`);
 		assert.ok(!source.includes('Open-source JSON format for describing PowerPoint'), 'the chunk embeds a copy of the presentation schema');
 	});
 });
@@ -152,11 +156,11 @@ describe('the engine a host gets', { concurrency: true }, () => {
 			return { status: error.code ?? 1, stderr: String(error.stderr ?? error.message) };
 		}
 	};
-	const expected = run('ajv', []);
+	const expected = run('ajv', [], ['ajv']);
 
-	test('the default build compiles with Ajv, and a host that forbids code generation cannot run it', async () => {
+	test('the browser engine compiles with Ajv, and a host that forbids code generation cannot run it', async () => {
 		assert.equal((await expected).status, 0, (await expected).stderr.slice(0, 2000));
-		const denied = await run('denied', [NO_CODEGEN], [], { OPF_EDGE_LIMIT: '3' });
+		const denied = await run('denied', [NO_CODEGEN], ['ajv'], { OPF_EDGE_LIMIT: '3' });
 		assert.equal(denied.status, 0, denied.stderr.slice(0, 2000));
 		const messages = Object.values(denied.results).map((entry) => entry.error ?? '');
 		assert.equal(messages.length, 3);
@@ -167,7 +171,8 @@ describe('the engine a host gets', { concurrency: true }, () => {
 		['workerd', ['--conditions=workerd'], []],
 		['worker', ['--conditions=worker'], []],
 		['edge-light', ['--conditions=edge-light'], []],
-		['the precompiled import', [], ['precompiled']],
+		['node', [], []],
+		['the precompiled import', [], ['ajv-precompiled']],
 	]) {
 		test(`${name}: validates the examples with no code generation, with the verdicts and findings of Ajv`, async () => {
 			const result = await run(name.replaceAll(' ', '-'), [NO_CODEGEN, ...flags], args);

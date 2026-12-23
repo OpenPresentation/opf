@@ -1,5 +1,5 @@
 import {unzipSync,zipSync} from 'fflate';
-import {XMLParser} from 'fast-xml-parser';
+import {XMLParser} from './xml.js';
 import {readNestedInputZip} from './input-safety.js';
 const parser=new XMLParser({ignoreAttributes:false,attributeNamePrefix:'',parseTagValue:false,trimValues:false,removeNSPrefix:true,htmlEntities:{amp:'&',lt:'<',gt:'>',quot:'"',apos:"'"}});
 const decoder=new TextDecoder('utf-8',{fatal:true}),encoder=new TextEncoder();
@@ -20,7 +20,7 @@ function relationship(entries,source,id){
  }
  return {path:pieces.join('/'),type:rel.Type};
 }
-function workbookContext(entries,chartPart,level){
+function embeddedWorkbook(entries,chartPart){
  const chart=xml(entries,chartPart)?.chartSpace;
  // A classic part keeps c:externalData under c:chartSpace; a chartex part keeps cx:externalData under cx:chartData.
  const ref=relationship(entries,chartPart,(chart?.externalData??chart?.chartData?.externalData)?.id);
@@ -32,6 +32,12 @@ function workbookContext(entries,chartPart,level){
   if(!/^xl\/(workbook\.xml|_rels\/workbook\.xml\.rels|sharedStrings\.xml|worksheets\/[^/]+\.xml)$/.test(name))return false;
   size+=bytes.length;if(size>16*1024*1024)throw Error('Chart workbook metadata exceeds the limit.');return true;
  }));
+ return {chart, workbook, workbookPart:ref.path};
+}
+function workbookContext(entries,chartPart,level){
+ const context=embeddedWorkbook(entries,chartPart);
+ if(!context)return undefined;
+ const {chart,workbook}=context;
  // The category range: c:cat/c:xVal references, or the chartex cx:strDim type="cat" formula.
  const category=find(chart,'cat')[0]??find(chart,'xVal')[0]??find(chart,'strDim').find(dim=>dim?.type==='cat'),formula=category?.strRef?.f??category?.multiLvlStrRef?.f??category?.numRef?.f??(category?.type==='cat'?category?.f:undefined);
  // Infer a heading only for one contiguous vertical category range with a row
@@ -51,7 +57,41 @@ function workbookContext(entries,chartPart,level){
  if(!sheetRef?.type?.endsWith('/worksheet')||!workbook[sheetRef.path])return undefined;
  const cellRef=`${column}${Number(range[4])-1}`;
  const cell=find(xml(workbook,sheetRef.path)?.worksheet,'c').find(cell=>cell.r===cellRef);
- return {workbookPart:ref.path,workbook,sheetPart:sheetRef.path,cellRef,cell,firstColumn:range[3].toUpperCase()};
+ return {...context,sheetPart:sheetRef.path,cellRef,cell,firstColumn:range[3].toUpperCase()};
+}
+
+/** A reader for numeric marker-series ranges. A missing workbook leaves the chart caches as the available evidence. */
+export function pointSeriesWorkbookReader(entries, chartPart) {
+ const context = embeddedWorkbook(entries, chartPart);
+ if (!context) return undefined;
+ const {workbook} = context, cached = new Map();
+ const sheets = array(xml(workbook, 'xl/workbook.xml')?.workbook?.sheets?.sheet);
+ return ({sheet, column, first, last}) => {
+  if (first < 1 || last < first || last > 1048576) throw Error('invalid marker series workbook range');
+  if (!cached.has(sheet)) {
+   const ref = relationship(workbook, 'xl/workbook.xml', sheets.find(item => item.name === sheet)?.id);
+   if (!ref?.type?.endsWith('/worksheet') || !workbook[ref.path]) throw Error('a marker series worksheet cannot be read');
+   const columns = new Map();
+   for (const cell of find(xml(workbook, ref.path)?.worksheet, 'c')) {
+    const address = /^([A-Z]{1,3})(\d+)$/.exec(cell.r);
+    if (!address) continue;
+    if (!columns.has(address[1])) columns.set(address[1], []);
+    columns.get(address[1]).push({cell, row: Number(address[2])});
+   }
+   cached.set(sheet, columns);
+  }
+  const values = new Map();
+  for (const {cell, row} of cached.get(sheet).get(column) ?? []) {
+   if (row < first || row > last) continue;
+   if (cell.v === undefined && cell.f === undefined && cell.is === undefined) continue;
+   const raw = text(cell.v).trim();
+   if (cell.f !== undefined || (cell.t !== undefined && cell.t !== 'n') || !raw || !Number.isFinite(Number(raw)) || values.has(row - first)) {
+    throw Error('a marker series workbook cell is not a literal number');
+   }
+   values.set(row - first, Number(raw));
+  }
+  return values;
+ };
 }
 export function readChartCategoryHeading(entries,chartPart,level){
  try{
@@ -92,7 +132,7 @@ export function writeChartCategoryHeading(entries,chartPart,heading,level){
 // RR-54: the number formats of a generated chart's value cells, so Edit Data in PowerPoint shows them as the chart does.
 // `ranges` are the chart's numeric series ranges with their Excel codes ([{formula: "Sheet1!$B$2:$B$5", code}]). Each
 // distinct code becomes a custom numFmt (ids from 164) and a cellXfs entry; every cell of its range (blank gap cells too)
-// takes that style. PptxGenJS writes no cellXfs, so the default style 0 is written with them. A chart without formats is
+// takes that style. The package writer writes no cellXfs, so the default style 0 is written with them. A chart without formats is
 // never passed here, and its workbook keeps its bytes.
 export function writeChartWorkbookFormats(entries,chartPart,ranges){
  if(!ranges.length)return;
@@ -125,7 +165,7 @@ export function writeChartWorkbookFormats(entries,chartPart,ranges){
 }
 
 // PptxGenJS 4.0.1 wrote broken range metadata into chart workbooks (upstream gitbrent/PptxGenJS#1531). pptxgenjs-plus
-// 4.3.4 (vendored) fixed the category and scatter tables; its bubble table still takes its last row from the column
+// 4.3.4 fixed the category and scatter tables; its bubble table still takes its last row from the column
 // count (lofcz/pptxgenjs-plus#15). The 4.0.1 shapes: the
 // category-chart branch (bar, line, area, pie, doughnut, radar, and the classic fallback of chartex charts) ends the
 // table ref with a stray apostrophe (ref="A1:C7'"), the bubble branch takes the table's last row from its column
@@ -157,7 +197,7 @@ export function repairChartWorkbookRanges(workbook){
    const ref=relationship(workbook,sheetPart,rel.Id);
    if(!ref?.type?.endsWith('/table')||!workbook[ref.path])continue;
    const table=decoder.decode(workbook[ref.path]);
-   // Only a table anchored at the sheet's first data cell (every PptxGenJS chart table) is resized.
+   // Only a table anchored at the sheet's first data cell (every chart table) is resized.
    const start=/<table\b[^>]*\bref="\$?([A-Z]+)\$?(\d+)/.exec(table);
    if(!start||`${start[1]}${start[2]}`!==range.start)continue;
    const fixed=table.replace(/(<(?:table|autoFilter)\b[^>]*\bref=")[^"]*(")/g,(_match,prefix,suffix)=>`${prefix}${range.ref}${suffix}`);

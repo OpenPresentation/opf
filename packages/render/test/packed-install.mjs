@@ -26,7 +26,7 @@ try{
   const packedManifestBytes=packed.entries.get('package.json'),packedManifest=packed.manifest;
   assert.ok(!JSON.stringify(packedManifest).includes('workspace:'),'The packed manifest carries no workspace: specifier');
   assert.equal(packedManifest.dependencies['@openpresentation/opf'],`^${corePacked.version}`);
-  for(const absent of ['sharp','@resvg','pdf-lib','@expo-google-fonts','@img'])assert.ok(!existsSync(path.join(lean,'node_modules',absent)),`The lean install holds no ${absent}`);
+  for(const absent of ['sharp','resvg-napi','pdf-lib','@expo-google-fonts','@img'])assert.ok(!existsSync(path.join(lean,'node_modules',absent)),`The lean install holds no ${absent}`);
   await writeFile(path.join(lean,'lean.mjs'),`import assert from 'node:assert/strict';
 import {toSvg} from '@openpresentation/opf-render/svg';
 import {toPng} from '@openpresentation/opf-render/png';
@@ -34,7 +34,7 @@ import {toPdf} from '@openpresentation/opf-render/pdf';
 import {loadFonts} from '@openpresentation/opf-render/fonts-node';
 const svg=toSvg({slides:[{title:'Lean'}]})[0];
 assert.match(svg,/^<svg /);
-await assert.rejects(toPng(svg),error=>error.code==='converter-missing'&&error.details.package==='@resvg/resvg-js'&&error.message.includes('npm install @resvg/resvg-js@'));
+await assert.rejects(toPng(svg),error=>error.code==='converter-missing'&&error.details.package==='resvg-napi'&&error.message.includes('npm install resvg-napi@'));
 await assert.rejects(toPdf(svg,{raster: true}),error=>error.code==='converter-missing'&&error.details.package==='pdf-lib');
 await assert.rejects(loadFonts(),error=>error.code==='font-resource-unavailable'&&error.message.includes('npm install @expo-google-fonts/roboto@'));
 console.log('Lean install: SVG works; PNG, raster PDF and font packs name what to install.');
@@ -47,7 +47,7 @@ console.log('Lean install: SVG works; PNG, raster PDF and font packs name what t
   // Core is a direct dependency at this package's range, so npm keeps the one core at the top level next to it.
   const coreName='@openpresentation/opf';
   await writeFile(path.join(consumer,'package.json'),JSON.stringify({private:true,type:'module',dependencies:{[rootManifest.name]:`file:${packed.tarball}`,[coreName]:`file:${corePacked.tarball}`,'@openpresentation/gallery':`file:${galleryPacked.tarball}`},overrides:{[rootManifest.name]:`$${rootManifest.name}`}}));
-  const peers=[...Object.keys(rootManifest.peerDependencies)].filter(name=>/^@expo-google-fonts\/(roboto|roboto-mono|arimo|caladea|cousine|gelasio|tinos|noto-sans)$/.test(name)||['sharp','@resvg/resvg-js','pdf-lib'].includes(name)).map(name=>`${name}@${rootManifest.devDependencies[name]}`);
+  const peers=[...Object.keys(rootManifest.peerDependencies)].filter(name=>/^@expo-google-fonts\/(roboto|roboto-mono|arimo|caladea|cousine|gelasio|tinos|noto-sans)$/.test(name)||['sharp','resvg-napi','pdf-lib'].includes(name)).map(name=>`${name}@${rootManifest.devDependencies[name]}`);
   assert.equal(peers.length,11);
   npm(['install','--ignore-scripts','--no-fund','--no-audit',...peers],consumer);
   const galleryRoot=path.join(consumer,'node_modules/@openpresentation/gallery');

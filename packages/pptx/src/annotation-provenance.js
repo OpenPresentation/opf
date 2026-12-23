@@ -15,7 +15,7 @@
 // note that was edited natively, plus any reference the stored list does not hold. Without tags
 // nothing is guessed: a superscript number stays a superscript run and a text box stays a text block.
 // Tags are untrusted input: every field is checked before use and the result still validates.
-import {XMLParser} from 'fast-xml-parser';
+import {XMLParser} from './xml.js';
 import {attachTextTags, decodeTextTag} from './code-provenance.js';
 import {currentTags, upgradeTag} from './legacy-tags.js';
 import {appendInlineWhitespace} from './rich-heading.js';

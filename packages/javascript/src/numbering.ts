@@ -15,7 +15,7 @@ export type NumberingStyleName = typeof NUMBERING_STYLES[number];
 export const NUMBERING_SUFFIXES = ['period', 'paren', 'paren-both', 'none'] as const;
 export type NumberingSuffix = typeof NUMBERING_SUFFIXES[number];
 
-/** FR-12: a chip drawn behind a level's numbers (a badge; `numbering[].chip`). Every field is optional; composition resolves the colors. Not an icon chip: no size, no `none`. */
+/** FR-12: a chip drawn behind a level's numbers (a badge; `numbering[].chip`, the schema's Chip). Every field is optional; composition resolves the colors. The chip "none" is read as no chip. */
 export interface NumberChip {
   /** A ShapePreset name. Default `ellipse`. */
   shape?: string;
@@ -84,8 +84,8 @@ function resolveEntry(entry: unknown, label: string, array = false): ResolvedNum
   if (typeof style !== 'string' || !styleSet.has(style)) throw new RangeError(`${label}.style must be one of ${NUMBERING_STYLES.join(', ')}.`);
   if (typeof suffix !== 'string' || !suffixSet.has(suffix)) throw new RangeError(`${label}.suffix must be one of ${NUMBERING_SUFFIXES.join(', ')}.`);
   if (typeof start !== 'number' || !Number.isInteger(start) || start < 1 || start > MAX_NUMBERING_VALUE) throw new RangeError(`${label}.start must be an integer from 1 to ${MAX_NUMBERING_VALUE}.`);
-  if (chip !== undefined && !isObject(chip)) throw new TypeError(`${label}.chip must be an object.`);
-  return { style: style as NumberingStyleName, start, suffix: suffix as NumberingSuffix, ...(color !== undefined ? { color } : {}), ...(chip !== undefined ? { chip: chip as NumberChip } : {}) };
+  if (chip !== undefined && chip !== 'none' && !isObject(chip)) throw new TypeError(`${label}.chip must be an object or "none".`);
+  return { style: style as NumberingStyleName, start, suffix: suffix as NumberingSuffix, ...(color !== undefined ? { color } : {}), ...(isObject(chip) ? { chip: chip as NumberChip } : {}) };
 }
 
 /**

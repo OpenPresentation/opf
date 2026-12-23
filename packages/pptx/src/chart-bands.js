@@ -1,6 +1,6 @@
 // FR-07 (CR 5): bands on value axes and the bullet chart, as native, editable PowerPoint chart parts.
 //
-// Export. A chart with bands gets one extra chart group, written by the vendored writer as a further chart type (so its series are
+// Export. A chart with bands gets one extra chart group, written by the package writer as a further chart type (so its series are
 // ordinary workbook columns after the data, which Edit Data shows) and then rewritten here:
 //   - bar and column charts: a stacked c:barChart (gap width 0, overlap 100, the data's c:barDir); line and area charts: a stacked c:areaChart;
 //   - the bands on the PRIMARY axes (the visible ones, with the composed fixed scale) and the data on the SECONDARY axes (deleted, fixed to the
@@ -17,11 +17,11 @@
 //
 // Import. readNativeBands strips the owned band group (and the target), points the data back at the visible axes, and returns the ordinary
 // chart XML with the bands and the targets it read (the native truth: band labels and ends from the cached values).
-import { XMLParser } from 'fast-xml-parser';
+import { XMLParser } from './xml.js';
 import { encodeTextTag, decodeTextTag } from './code-provenance.js';
 
 export const BANDS_URI = 'urn:openpresentation:chart-bands:v1';
-/** The vendored writer's axis ids (pptxgen.es.js), and the ids of the bullet target's own axes. */
+/** The package writer's axis ids (chart-writer.js), and the ids of the bullet target's own axes. */
 const AXIS = Object.freeze({ value: '2094734552', valueSecondary: '2094734553', category: '2094734554', categorySecondary: '2094734555', targetX: '2094734560', targetY: '2094734561' });
 
 const hex6 = (color) => String(color).replace(/^#/, '').slice(0, 6).toUpperCase();
@@ -68,7 +68,7 @@ export function bandPlan(ranges, fills, axis, { reserved = [], kind = 'bar' } = 
   };
 }
 
-/** The chart type the vendored writer appends for the bands: one series per band part, every category value the part's value. */
+/** The chart type the package writer appends for the bands: one series per band part, every category value the part's value. */
 export function bandChartType(plan, labels, { kind, barDir }) {
   return {
     type: kind === 'bar' ? 'bar' : 'area',
@@ -77,7 +77,7 @@ export function bandChartType(plan, labels, { kind, barDir }) {
   };
 }
 
-/** The vendored writer's axis options for a chart with bands: the second pair deleted, its value axis fixed to the composed bounds. */
+/** The package writer's axis options for a chart with bands: the second pair deleted, its value axis fixed to the composed bounds. */
 export function bandAxisOptions(plan, { catAxisOrientation, valAxisOrientation } = {}) {
   return {
     valAxes: [{}, { valAxisHidden: true, valAxisMinVal: plan.axis.min, valAxisMaxVal: plan.axis.max, valGridLine: { style: 'none' }, showValAxisTitle: false, ...(valAxisOrientation ? { valAxisOrientation } : {}) }],
@@ -146,7 +146,7 @@ function setScaling(axis, { min, max, orientation }) {
 const axisXml = (body, id) => new RegExp(`<c:(?:valAx|catAx)>\\s*<c:axId val="${id}"\\/>[\\s\\S]*?<\\/c:(?:valAx|catAx)>`).exec(body)?.[0];
 
 /**
- * Rewrite the band group the vendored writer appended (on the second axis pair): stacked, gap 0 and overlap 100 for bars, its series painted,
+ * Rewrite the band group the package writer appended (on the second axis pair): stacked, gap 0 and overlap 100 for bars, its series painted,
  * moved before the data's groups; then the bands take the first (visible) axis pair and every data group the second, which is deleted and fixed
  * to the visible value axis's bounds and orientation. `info`: {plan, edge, hiddenLegend}.
  */
@@ -210,7 +210,7 @@ export function applyChartBands(xml, info) {
 }
 
 /**
- * The bullet chart's target: the target series the vendored writer wrote as the measure group's second series becomes a c:scatterChart without
+ * The bullet chart's target: the target series the package writer wrote as the measure group's second series becomes a c:scatterChart without
  * markers on the MEASURE's axis pair (X its value axis, Y its reversed category axis, where Y = j is category j's center: PowerPoint maps a scatter's
  * Y on a shared category axis after the axis's reversal), whose fixed Y error bars (both directions, a third of a row each, no end caps) are the
  * tick. A row without a target has no point. Native check 2026-11-25: a scatter on a third axis pair (or a third value axis) makes PowerPoint

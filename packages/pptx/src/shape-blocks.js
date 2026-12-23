@@ -7,9 +7,9 @@
 // p:style with the theme references of the shape's style, so PowerPoint shows the style as applied. The text is the shape's own
 // p:txBody: core's fitted size and font, centered, at core's anchor (a:bodyPr anchor), insets (lIns, tIns, rIns, bIns) and direction
 // (vert), wrapped by PowerPoint in the same text rectangle, and never autofit. Alt text is p:cNvPr descr, decorative the adec extension,
-// hidden p:cNvPr hidden and the click link a:hlinkClick (PptxGenJS writes its relationship).
+// hidden p:cNvPr hidden and the click link a:hlinkClick (the package writer writes its relationship).
 //
-// PptxGenJS writes the shape with its runs (escaping, languages and run links stay its job); writeShapeBlocks then replaces its
+// The package writer writes the shape with its runs (escaping, languages and run links stay its job); writeShapeBlocks then replaces its
 // p:spPr, a:bodyPr and p:cNvPr in the finished slide part, before RR-96 turns the literal scheme colors into a:schemeClr (with
 // a:lumMod and a:lumOff for the lighter and darker colors, theme-colors.js addTransformedColors).
 import { effectsXml } from './effects.js';
@@ -177,7 +177,7 @@ const HYPERLINK = 'http://schemas.openxmlformats.org/officeDocument/2006/relatio
 const SLIDE_REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide';
 /**
  * Give every recorded shape block with a `link` its click link: an external hyperlink relationship in its slide's rels part and
- * a:hlinkClick in its p:cNvPr (PptxGenJS links a text shape's runs, not the shape). `entries` is the package (part name to bytes).
+ * a:hlinkClick in its p:cNvPr (the package writer links a text shape's runs, not the shape). `entries` is the package (part name to bytes).
  */
 export function linkShapeBlocks(entries, records, {decode, encode}) {
   const linked = [...(records?.entries() ?? [])].filter(([, record]) => record.link || record.slide);
@@ -207,7 +207,7 @@ export function linkShapeBlocks(entries, records, {decode, encode}) {
   }
 }
 
-/** Replace the parts PptxGenJS wrote for every recorded shape block (`records`: Map of object name to shapeBlockRecord) in a slide part. */
+/** Replace the parts the package writer wrote for every recorded shape block (`records`: Map of object name to shapeBlockRecord) in a slide part. */
 export function writeShapeBlocks(xml, records) {
   if (!records?.size) return xml;
   return xml.replace(/<p:sp>[\s\S]*?<\/p:sp>/g, shape => {
@@ -220,7 +220,7 @@ export function writeShapeBlocks(xml, records) {
     next = next.replace(/<a:bodyPr\b[^>]*\/>|<a:bodyPr\b[^>]*>[\s\S]*?<\/a:bodyPr>/, () => record.bodyPr);
     // No text: an empty body keeps the shape's text editable in PowerPoint at its anchor and insets.
     if (!/<p:txBody>/.test(next)) next = next.replace(/<\/p:sp>$/, () => `<p:txBody>${record.bodyPr}<a:lstStyle/><a:p><a:endParaRPr lang="en-US" dirty="0"/></a:p></p:txBody></p:sp>`);
-    // A shape is a shape, not a text box: PptxGenJS marks text frames txBox="1".
+    // A shape is a shape, not a text box: the package writer marks text frames txBox="1".
     next = next.replace(/<p:cNvSpPr txBox="1"/, '<p:cNvSpPr');
     if (record.hidden) next = next.replace(/<p:cNvPr\b([^>]*?)(\/?)>/, (match, attributes, close) => /\bhidden=/.test(attributes) ? match : `<p:cNvPr${attributes} hidden="1"${close}>`);
     if (record.decorative) next = writeFrameAlt(next, '');

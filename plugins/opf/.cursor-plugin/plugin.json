@@ -1,0 +1,12 @@
+{
+  "name": "opf",
+  "version": "0.38.0",
+  "displayName": "OpenPresentation (OPF)",
+  "description": "Write, check and show slide decks in the Open Presentation Format. Opens a deck in the OPF viewer in the chat, with the slides, the source and PowerPoint, PDF and PNG export.",
+  "author": { "name": "OpenPresentation", "url": "https://www.openpresentation.org" },
+  "homepage": "https://www.openpresentation.org",
+  "repository": "https://github.com/OpenPresentation/opf",
+  "license": "MIT",
+  "keywords": ["presentations", "slides", "pptx", "powerpoint", "opf", "decks"],
+  "logo": ".cursor-plugin/logo.png"
+}

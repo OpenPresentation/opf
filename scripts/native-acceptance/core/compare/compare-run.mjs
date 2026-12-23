@@ -54,9 +54,10 @@ export async function compareResult(result, { fileDir, runDir, previews, copy = 
     const preview = pair.preview === null ? null : runPreviewPath(deck, path.basename(previews[pair.preview - 1]));
     if (preview && copy) {
       const target = path.join(runDir, preview);
-      if (!existsSync(target)) {
+      const source = previews[pair.preview - 1];
+      if (path.resolve(source) !== path.resolve(target)) {
         mkdirSync(path.dirname(target), { recursive: true });
-        copyFileSync(previews[pair.preview - 1], target);
+        copyFileSync(source, target);
       }
     }
     let compare;

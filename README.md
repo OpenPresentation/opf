@@ -12,10 +12,11 @@
 [![license](https://img.shields.io/npm/l/@openpresentation/opf)](./LICENSE)
 [![CI](https://github.com/OpenPresentation/opf/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/OpenPresentation/opf/actions/workflows/ci.yml)
 [![nightly](https://github.com/OpenPresentation/opf/actions/workflows/nightly.yml/badge.svg?branch=main)](https://github.com/OpenPresentation/opf/actions/workflows/nightly.yml)
+[![Follow @OpenPresFormat on X](https://img.shields.io/badge/follow-%40OpenPresFormat-000000?logo=x)](https://x.com/OpenPresFormat)
 
 **Make presentations programmatically.** Describe a deck in YAML, JSON or Markdown. An open engine designs every slide and exports real PowerPoint, with native charts, tables and text you can edit. Use it from an AI assistant, in the browser or from code.
 
-This repository holds the Open Presentation Format (OPF), its JSON Schemas, the default design catalog, the MCP server and the seven MIT packages that validate, render, edit and export it. Website and docs: [openpresentation.org](https://www.openpresentation.org).
+This repository holds the Open Presentation Format (OPF), its JSON Schemas, the default design catalog, the MCP server and the seven MIT packages that validate, render, edit and export it. Website and docs: [openpresentation.org](https://www.openpresentation.org). News and releases: [@OpenPresFormat](https://x.com/OpenPresFormat) on X.
 
 ## Make a deck three ways
 
@@ -25,6 +26,8 @@ This repository holds the Open Presentation Format (OPF), its JSON Schemas, the 
 claude mcp add --transport http opf https://openpresentation.org/mcp
 ```
 
+In Claude on the web or desktop, add the [OpenPresentation (OPF) connector](https://claude.ai/plugins/id/plugin_01SCGgQbiq3NEM36BDRAAJ3M?via=directory) from Claude's directory instead.
+
 Or run it locally with `npx -y @openpresentation/mcp`. Other clients take the same URL; see [the MCP guide](docs/mcp.md).
 
 **In the browser.** Edit on the slide in the [playground](https://www.openpresentation.org/playground), with nothing to install and no account.
@@ -32,12 +35,17 @@ Or run it locally with `npx -y @openpresentation/mcp`. Other clients take the sa
 **As code.** Keep the deck as a text file: review it in a pull request, diff it, generate it from your data.
 
 ```sh
-npm install -g @openpresentation/cli
+npm install -g @openpresentation/cli @openpresentation/opf-render @openpresentation/opf-pptx
+opf create deck.opf.json
 opf validate deck.opf.json --fail-on warning
 opf convert deck.opf.json deck.pptx
 ```
 
+That install covers PowerPoint, PDF and SVG. For PNG, run `opf doctor`: it prints the one install line for whatever is missing.
+
 New to OPF? Run the [first deck](docs/first-deck/README.md) end to end, or start from the [developer quickstart](docs/quickstart.md).
+
+A deck without a theme uses **Studio**. Set `design.theme` to `"night"` for dark slides or `"gazette"` for serif headings. The [OPF 0.38 explorer](https://www.openpresentation.org/explore/0.38) pairs each preview with the code that produced it.
 
 ## Why the engine does the layout
 
@@ -219,3 +227,7 @@ The published `@openpresentation/opf` package carries the schemas, catalogs, ref
 ## License
 
 MIT. See [LICENSE](./LICENSE).
+
+## Building from a clone
+
+Run `pnpm install --frozen-lockfile` at the repository root to [restore pinned fonts, photos and test data](docs/checkout.md) before building.

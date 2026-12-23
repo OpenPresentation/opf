@@ -219,7 +219,8 @@ const tagValue = xml => JSON.parse(Buffer.from(xml.match(/\bval="([^"]+)"/)[1], 
     for (const path of Object.keys(entries).filter(path => /^ppt\/(presentation|slides\/slide\d+|slideLayouts\/slideLayout\d+)\.xml$/.test(path))) text(entries, path, xml => xml.replace(/<p:custDataLst>[\s\S]*?<\/p:custDataLst>/g, ''));
   }));
   assert.deepEqual(foreign.provenance, []);
-  assert.equal(foreign.deck.slides[0].layout, undefined, 'Foreign blank layouts map to automatic composition: no layout');
+  // 0.38: a record's `type` picks PowerPoint's layout type, so the hero title (type title) is a foreign Title Slide layout: the cover.
+  assert.equal(foreign.deck.slides[0].layout, 'default:cover', 'A foreign Title Slide layout maps to the default cover');
   assert.deepEqual(foreign.deck.catalogs, {default: {source: defaultCatalog.source}});
 
   const damaged = await read(modify(exported, entries => text(entries, 'ppt/tags/opfDocument.xml', xml => xml.replace(/val="[0-9A-F]{8}/, 'val="ZZZZZZZZ'))));

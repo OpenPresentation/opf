@@ -35,8 +35,9 @@ const part = (out, path) => strFromU8(out.entries[path]);
   assert.equal(referenceThemeFonts(xml, slots, {keep: () => true}), xml);
 }
 
-// 2. A deck: titles name the heading slot, body text, lists and tables the body slot; no slide names a theme family by name. Charts keep
-// the family by name (FF-08: every chart text element names the deck's body face itself).
+// 2. A deck: titles name the heading slot, body text, lists and tables the body slot; no slide names a theme family by name. Chart text
+// names the body slot too (FF-08 writes the deck's body face into every chart text element; a name kept the old face after a theme font
+// change), with its East Asian and complex-script copies of that face naming their slots.
 const deck = {design: {fontScheme: {major: 'Montserrat', minor: 'Work Sans'}}, slides: [
   {title: 'Quarterly results show steady growth in every region', items: ['First point', 'Second point'], notes: 'Speaker notes'},
   {title: 'A table', table: {columns: ['Metric', 'Value'], rows: [['Growth', '24%'], ['Margin', '31%']]}},
@@ -58,8 +59,8 @@ const deck = {design: {fontScheme: {major: 'Montserrat', minor: 'Work Sans'}}, s
   assert.match(slide1, /<a:latin typeface="\+mn-lt"/, 'the body names the body font');
   assert.match(part(out, 'ppt/slides/slide2.xml'), /<a:tbl>[\s\S]*<a:latin typeface="\+mn-lt"/, 'table cells name the body font');
   const chart = Object.keys(out.entries).find(path => /^ppt\/charts\/chart\d+\.xml$/.test(path));
-  assert.match(part(out, chart), /<a:latin typeface="Work Sans"\/>/, 'chart text names the body face');
-  assert.doesNotMatch(part(out, chart), /typeface="\+m[jn]-/, 'no theme reference in a chart');
+  assert.match(part(out, chart), /<a:latin typeface="\+mn-lt"\/><a:ea typeface="\+mn-ea"\/><a:cs typeface="\+mn-cs"\/>/, 'chart text names the body slot');
+  assert.doesNotMatch(part(out, chart), /typeface="Work Sans"/, 'no chart text names the body face');
   const back = await fromPptx(out.bytes);
   assert.deepEqual(back.slides.map(slide => slide.title), deck.slides.map(slide => slide.title), 'titles round trip');
   assert.deepEqual(back.design?.fontScheme, deck.design.fontScheme, 'the font scheme round trips');

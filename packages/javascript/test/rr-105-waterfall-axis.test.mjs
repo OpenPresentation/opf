@@ -21,7 +21,7 @@ test('RR-105: qualification freight waterfall keeps its reviewed ten-million max
 });
 test('RR-105: visible/titled waterfall and lone-column data keep finite numeric axes',()=>{
  for(const data of [{columns:['Stage','Cost'],rows:[['A',8],['B',null],['C',-3],['D',null],['E',5]]},{columns:['Cost'],rows:[[8],[null],[-3],[null],[5]]}]){
-  const chart={type:'waterfall',data,dataLabels:false,axisTitles:{category:'Stage',value:'Cost'}};
+  const chart={type:'waterfall',data,dataLabels:'none',axisTitles:{category:'Stage',value:'Cost'}};
   assert.deepEqual(chartNumericAxes(chart,resolveChartData(chart),geometry,{waterfall:{valueAxis:true,roles:[],labels:false,colors:true}}),{value:{min:0,max:10,majorUnit:2}});
  }
  const huge={type:'waterfall',data:{columns:['Cost'],rows:[[1e308],[1e308]]}};

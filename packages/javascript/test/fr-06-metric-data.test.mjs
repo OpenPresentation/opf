@@ -219,15 +219,16 @@ describe('what is drawn when the link does not resolve', () => {
     assert.deepEqual(nulls.diagnostics.map((entry) => entry.code), ['metric-data-empty']);
   });
 
-  test('a change that cannot be computed is a warning and no change is drawn; the value is still drawn', () => {
+  test('a change that cannot be computed is a warning and keeps the written change when present', () => {
     const one = resolve({ value: 4.4, delta: '+9%', data: link({ filter: [{ field: 'Month', op: '=', value: '2026-11' }], delta: { compare: 'previous' } }) });
     assert.equal(one.metric.value, '$4.4M');
     assert.equal(one.metric.delta, '+9%');
     assert.equal(one.metric.trend, undefined);
     assert.deepEqual(one.diagnostics.map((entry) => [entry.code, entry.path]), [['metric-data-delta', '/slides/0/metric/data/delta']]);
-    assert.match(one.diagnostics[0].message, /^The change cannot be computed: .*\. No change is shown\.$/);
+    assert.match(one.diagnostics[0].message, /^The change cannot be computed: .*\. The written change is shown\.$/);
     const zero = resolve({ value: 4.4, data: link({ delta: { compare: { value: 0 }, as: 'percent' } }) });
     assert.deepEqual(zero.diagnostics.map((entry) => entry.code), ['metric-data-delta']);
+    assert.match(zero.diagnostics[0].message, /No change is shown\.$/);
     const text = resolve({ value: 'x', data: link({ field: 'Region', aggregate: 'last', delta: { compare: 'previous' } }) });
     assert.match(text.diagnostics[0].message, /the value is not a number/);
     const baseline = resolve({ value: 4.4, data: link({ delta: { compare: { filter: [{ field: 'Month', op: '=', value: '2025-01' }] } } }) });
@@ -413,4 +414,59 @@ describe('fill', () => {
     assert.equal(result.decks[0].presentation.slides[0].metric.delta, 0.2);
     assert.equal(updateMetricLiterals(result.decks[0].presentation), result.decks[0].presentation);
   });
+});
+
+test('large columns compute metric and table extrema without a spread-call limit', () => {
+  const rows = Array.from({ length: 150_000 }, (_, value) => [value]);
+  const data = { n: { columns: ['V'], rows } };
+  for (const [aggregate, value] of [['min', 0], ['max', rows.length - 1]]) {
+    assert.equal(drawn({ value, data: { dataset: 'n', field: 'V', aggregate } }, data).value, value);
+  }
+  assert.equal(validate({
+    datasets: data,
+    slides: [{ title: 'Scale', table: { dataset: 'n', colorScale: { columns: ['V'], colors: ['accent1', 'accent2', 'accent3'] } } }],
+  }, { only: ['format'] }).valid, true);
+});
+
+test('a bare map can have a dataset called datasets and an empty filter keeps the literal', () => {
+  const column = { columns: ['V'], rows: [[1]] };
+  const data = { datasets: column, n: column };
+  const metric = { value: 100, data: { dataset: 'n', field: 'V', aggregate: 'count', filter: [{ field: 'V', op: '=', value: 0 }] } };
+  assert.equal(resolveMetric(metric, data).metric.value, 100);
+  assert.equal(resolveMetric({ value: 0, data: { ...metric.data, dataset: 'datasets', filter: undefined } }, data).metric.value, 1);
+});
+
+test('extreme means are finite, overflowing sums have no writeback fix, and failed deltas identify their fallback', () => {
+  const rows = [[Number.MAX_VALUE], [Number.MAX_VALUE]];
+  const metric = { value: 5, delta: 'Written delta', data: { dataset: 'n', field: 'V', aggregate: 'mean', delta: { compare: { value: -Number.MAX_VALUE } } } };
+  const data = { n: { columns: ['V'], rows } };
+  const mean = resolve(metric, data);
+  assert.ok(Math.abs(mean.metric.value / Number.MAX_VALUE - 1) < 1e-11);
+  assert.equal(mean.metric.delta, metric.delta);
+  assert.match(mean.diagnostics.find((finding) => finding.code === 'metric-data-delta').message, /The written change is shown/);
+  const sum = resolve({ ...metric, data: { ...metric.data, aggregate: 'sum' } }, data);
+  assert.equal(sum.metric.value, 5);
+  assert.equal(sum.diagnostics.some((finding) => finding.fix), false);
+  assert.ok(sum.diagnostics.some((finding) => finding.code === 'metric-data-aggregate'));
+  const percent = resolve({ ...metric, data: { ...metric.data, delta: { ...metric.data.delta, as: 'percent' } } }, data);
+  assert.equal(percent.delta.number, 2);
+});
+
+test('localized literal values and deltas matching their displayed text are current', () => {
+  const data = { n: { columns: ['V'], rows: [[1.5]] } };
+  const authored = { value: 1.5, format: '0.0', data: { dataset: 'n', field: 'V', aggregate: 'last', delta: { compare: { value: 1 } } } };
+  const resolved = resolveMetric(authored, data, { language: 'de' });
+  assert.equal(resolved.value.text, '1,5');
+  assert.equal(resolved.delta.text, '+0,5');
+  const localized = resolveMetric({ ...authored, value: resolved.value.text, delta: resolved.delta.text }, data, { language: 'de' });
+  assert.equal(localized.diagnostics.some((finding) => finding.code === 'metric-data-stale'), false);
+});
+
+test('date extrema and filters compare fractional instants across timezone spellings', () => {
+  const early = '2026-03-15T09:00:00.0001Z';
+  const late = '2026-03-15T10:00:00.0002+01:00';
+  const data = { n: { columns: [{ name: 'V', type: 'date' }], rows: [[late], [early]] } };
+  const link = { dataset: 'n', field: 'V' };
+  assert.equal(drawn({ value: '', data: { ...link, aggregate: 'min' } }, data).value, early);
+  assert.equal(drawn({ value: 0, data: { ...link, aggregate: 'count', filter: [{ field: 'V', op: '>', value: early }] } }, data).value, 1);
 });

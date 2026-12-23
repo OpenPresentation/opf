@@ -1,4 +1,5 @@
 import { isRecord, pathFor } from "./content-walk.js";
+import { connectorEndId } from "./connector-end.js";
 import { formatFurnitureDate, parseIsoDate } from "./furniture-fields.js";
 import { longDatePattern } from "./date-names.js";
 import { organizationsOf, primaryOrganization, primarySpeaker, speakersOf } from "./deck-metadata.js";
@@ -980,7 +981,7 @@ function anchoredIds(value: Record<string, unknown>, path: string, context: Cont
     }
   };
   collect(value, 0);
-  const refs = (Array.isArray(shapes) ? shapes : []).flatMap((shape: any) => [shape?.at?.block, shape?.connector?.from, shape?.connector?.to]);
+  const refs = (Array.isArray(shapes) ? shapes : []).flatMap((shape: any) => [shape?.at?.block, connectorEndId(shape?.connector?.from), connectorEndId(shape?.connector?.to)]);
   return [...new Set(refs.filter((ref) => typeof ref === "string" && own.has(ref)))];
 }
 
@@ -1357,6 +1358,21 @@ export function instantiateForValidation(presentation: Record<string, unknown>, 
   // Unfilled variables take their example or a type sample here; the validator reports them under its own rules.
   const options = { template, shape: true, partial: true };
   return finish(presentation, plan(presentation, values, options), options);
+}
+
+/** The projection used to measure a text variable, with the same language selection as the composed slide. */
+export function variableMeasurementView(presentation: Record<string, unknown>, values: VariableValues, template: boolean) {
+  const options = { template, shape: true, partial: true };
+  const built = plan(presentation, values, options);
+  return {
+    presentation: finish(presentation, built, options).presentation,
+    valueAt(id: string, path: string): unknown {
+      const entry = built.context.effective.get(id);
+      if (!entry) return undefined;
+      const resolved = atPlace(entry, path, built.context);
+      return resolved.status === "unfilled" ? resolved.declaration.example : resolved.value;
+    },
+  };
 }
 
 export interface VariableInfo extends VariableDeclaration {

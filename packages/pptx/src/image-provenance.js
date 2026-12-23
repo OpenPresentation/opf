@@ -1,4 +1,4 @@
-import {XMLParser} from 'fast-xml-parser';
+import {XMLParser} from './xml.js';
 import {normalizeCrop, withoutSvgBlip} from './svg-image.js';
 import {attachTextTags, decodeTextTag} from './code-provenance.js';
 import {currentTags, upgradeTag} from './legacy-tags.js';
@@ -26,7 +26,7 @@ const parser = new XMLParser({ignoreAttributes:false, attributeNamePrefix:'', pa
 const decoder = new TextDecoder('utf-8', {fatal:true}), encoder = new TextEncoder();
 const array = value => value === undefined ? [] : Array.isArray(value) ? value : [value];
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
-// Whitespace-only text between elements is not identity: the vendored writer indents, PowerPoint drops it on save.
+// Whitespace-only text between elements is not identity: the package writer indents, PowerPoint drops it on save.
 export const canonical = value => JSON.stringify(value, (_key, item) => item && typeof item === 'object' && !Array.isArray(item)
   ? Object.fromEntries(Object.keys(item).sort().filter(key => !(key === '#text' && typeof item[key] === 'string' && !item[key].trim())).map(key => [key, item[key]])) : item);
 
@@ -147,7 +147,7 @@ export function pictureFrame(metadata, {box, fit, focus = {x: .5, y: .5}, shrink
 
 /**
  * Place each generated image picture at its frame, write its treatment, place its overlay shape, then bind the tagged
- * ones to their manifests. Runs after PptxGenJS embedded the bytes (the frame needs the raster's own size).
+ * ones to their manifests. Runs after the package writer embedded the bytes (the frame needs the raster's own size).
  * images: Map<objectName, {slide, role: 'block' | 'background', path, box (inches), fit, focus, shrink, effects, treatment}>;
  * `treatment` (the authored fields) is stored in OPF_IMAGE_V1 when present.
  * overlays: Map<objectName, {slide, owner, box (reference px), shape, hex, alpha, opacity, overlay}>; `owner` is the

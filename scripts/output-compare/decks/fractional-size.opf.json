@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openpresentation.org/schema/opf/v1",
+  "name": "Output comparison: a page size that is not a whole number of pixels",
+  "design": { "theme": "studio", "dimensions": { "widthInches": 11.693, "heightInches": 8.268 }, "footer": { "start": { "text": "Edge text" }, "end": { "text": "{{slide.number}}" } } },
+  "slides": [
+    { "title": "A page of 11.693 by 8.268 inches", "items": ["The right and bottom edges fall inside a pixel", "Text and shapes keep their place"] },
+    { "title": "Visits by quarter", "chart": { "type": "column", "data": { "columns": ["Quarter", "Visits"], "rows": [["Q1", 120], ["Q2", 180], ["Q3", 160], ["Q4", 240]] } } }
+  ]
+}

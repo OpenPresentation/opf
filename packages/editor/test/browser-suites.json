@@ -206,6 +206,14 @@
           "command": "pnpm run test:canvas-a11y-browser"
         },
         {
+          "id": "browser:canvas-single-draw",
+          "command": "node test/canvas-single-draw-browser.mjs"
+        },
+        {
+          "id": "browser:edit-before-draw",
+          "command": "node test/edit-before-draw-browser.mjs"
+        },
+        {
           "id": "browser:metric",
           "command": "pnpm run test:metric-browser"
         },
