@@ -9,7 +9,7 @@ Run `pnpm install --frozen-lockfile` from the workspace root. The private worksp
 - For audits and trackers alone, run `node scripts/fetch-assets.mjs --fidelity` with Git and Node. This also prepares the standalone tracker workflow.
 - For all pinned data, run `pnpm fetch:assets`. If lifecycle scripts are disabled, also run `node packages/gallery/scripts/build-icon-sets.mjs --restore` after installation.
 - Run `pnpm build` for the packages. The PPTX build stages the exact ESM file from its pinned npm development dependency, checks the lock integrity, length and SHA-256, and preserves the browser ZIP mapping.
-- Run `pnpm check:checkout-size` on a committed change. It measures a fresh depth-one clone of HEAD, including Git metadata. CI runs it for code and documentation changes. The limits are 90,000,000 bytes in total and 5,000,000 bytes per tracked file. A reviewed exact path in `scripts/check-checkout-size.mjs` can exempt one file from the latter. Its bytes still count toward the total.
+- Run `pnpm check:checkout-size` on a committed change. It measures a fresh depth-one clone of HEAD, including Git metadata. CI runs it for code and documentation changes. The limits are 92,000,000 bytes in total and 5,000,000 bytes per tracked file. A reviewed exact path in `scripts/check-checkout-size.mjs` can exempt one file from the latter. Its bytes still count toward the total.
 
 ## Data and provenance
 

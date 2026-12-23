@@ -6,6 +6,7 @@
 // verdict from the `needs` context, the scope's `jobs` map and its `legs` (scripts/ci-scope.mjs):
 //   - a job the scope selected (tier full or contract) must have at least one leg in the matrix, and `check`, the aggregate of
 //     every leg, must have succeeded (one red, cancelled or skipped leg makes it not succeed);
+//     A leg answers for every job in its `jobs` (the leg `gates` carries several short jobs, ci-scope.mjs GATE_JOBS), else for `job`;
 //   - a job the scope skipped must have no leg (a leg for it means the workflow and the scope drifted apart);
 //   - any other job in `needs` (a job added to ci.yml later: a new job is a gate until someone says otherwise) must have succeeded;
 //   - `scope` itself must have succeeded, `check` must be a dependency, and the scope's outputs must parse: anything unreadable
@@ -18,7 +19,7 @@ import { appendFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 /**
- * @param {{ needs: Record<string, { result: string }>, jobs: Record<string, string>|null, legs: { job: string }[]|null }} input
+ * @param {{ needs: Record<string, { result: string }>, jobs: Record<string, string>|null, legs: { job: string, jobs?: string[] }[]|null }} input
  * @returns {{ ok: boolean, problems: string[], rows: { job: string, expected: string, result: string, ok: boolean }[] }}
  */
 export function verdict({ needs, jobs, legs }) {
@@ -42,14 +43,15 @@ export function verdict({ needs, jobs, legs }) {
   if (unreadable) return { ok: false, problems, rows };
   if (legs.length === 0) problems.push('the scope selected no leg at all (an empty matrix runs nothing)');
   if (!('check' in (needs ?? {}))) problems.push('check: not a dependency of verify');
+  const covers = (leg) => (Array.isArray(leg.jobs) ? leg.jobs : [leg.job]);
   const checkResult = resultOf('check');
   for (const [job, tier] of Object.entries(jobs)) {
-    const count = legs.filter((leg) => leg.job === job).length;
+    const count = legs.filter((leg) => covers(leg).includes(job)).length;
     if (tier === 'skip') record(job, 'no leg (skipped by scope)', count === 0 ? 'no leg' : `${count} leg${count === 1 ? '' : 's'}`, count === 0);
     else if (count === 0) record(job, 'success', 'no leg in the matrix', false);
     else record(job, 'success', checkResult, checkResult === 'success');
   }
-  for (const job of new Set(legs.map((leg) => leg.job))) {
+  for (const job of new Set(legs.flatMap(covers))) {
     if (!(job in jobs)) record(job, 'a job the scope names', 'a leg of a job it does not', false);
   }
   for (const job of Object.keys(needs ?? {})) {
