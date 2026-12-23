@@ -10,6 +10,8 @@ import { startStudioPage } from './support/studio-page.mjs';
 const checks = [];
 const mark = (name) => checks.push(name);
 const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+const { minimum, maximum } = JSON.parse(readFileSync(new URL('../../../spec/schemas/opf.schema.json', import.meta.url), 'utf8')).$defs.Composition.properties.gap;
+const gapRange = [minimum, maximum];
 const deck = {
   name: 'Growth review',
   language: 'en-US',
@@ -108,6 +110,7 @@ try {
     assert.deepEqual(await helperText(), [], `${scheme}: a selected group shows no helper paragraphs`);
     assert.deepEqual(await panel.getByRole('group', { name: 'Arrangement' }).getByRole('button').evaluateAll((nodes) => nodes.map((node) => [node.getAttribute('aria-label'), node.title, node.getAttribute('aria-pressed')])), [['Auto', 'Auto', 'false'], ['Grid', 'Grid', 'false'], ['Row', 'Row', 'true'], ['Column', 'Column', 'false']], 'the arrangement is four named icon segments');
     assert.match(await panel.locator('[data-field="gap"]').getAttribute('title'), /shorter side/, 'the gap unit is a tooltip');
+    assert.deepEqual(await panel.locator('[data-field="gap"]').evaluate((input) => [Number(input.min), Number(input.max)]), gapRange, 'the gap field offers what the schema accepts');
     const groupTools = await panel.locator('[data-role="arrange"] button').evaluateAll((nodes) => Object.fromEntries(nodes.map((node) => [node.getAttribute('aria-label'), node.getAttribute('aria-disabled') === 'true'])));
     assert.equal(groupTools.Ungroup, false, 'a selected group can be ungrouped from the toolbar');
     assert.equal(groupTools['Group with the next block'], true, 'the last block has nothing to group with');
