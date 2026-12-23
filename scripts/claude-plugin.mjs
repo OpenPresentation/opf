@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // The OPF plugin for Claude (plugins/opf/, listed by .claude-plugin/marketplace.json at the repository root): the hosted OPF
-// connector (.mcp.json), the skill opf-show (only here) and copies of the six skills of skills/, which stays the one source.
+// connector (.mcp.json), the skill opf-view (only here) and copies of the six skills of skills/, which stays the one source. Three
+// skills have another name in the plugin (PLUGIN_NAMES): skills/opf-author is opf-create, skills/opf-presets is opf-catalog.
 // A plugin's folder is all that is installed, so the copies are real files, never links.
 //
 //   node scripts/claude-plugin.mjs sync     copy skills/<name>/ into plugins/opf/skills/<name>/ and set the plugin's version
@@ -18,7 +19,19 @@ export const PLUGIN_DIR = 'plugins/opf';
 export const MANIFEST = `${PLUGIN_DIR}/.claude-plugin/plugin.json`;
 export const MARKETPLACE = '.claude-plugin/marketplace.json';
 /** Skills that exist only in the plugin. */
-export const PLUGIN_ONLY_SKILLS = ['opf-show'];
+export const PLUGIN_ONLY_SKILLS = ['opf-view'];
+/**
+ * The plugin's name of a source skill, where it differs. The copy's folder, its front matter `name` and every mention of a skill name
+ * in the plugin's skills use the plugin name; a path or URI (`skills/opf-author/...`, `opf://skills/opf-presets`) keeps the source
+ * name, because it names the repository folder or the connector's resource. `opf-show` was the plugin-only skill's name before 0.38.
+ */
+export const PLUGIN_NAMES = { 'opf-author': 'opf-create', 'opf-presets': 'opf-catalog', 'opf-show': 'opf-view' };
+export const pluginName = (name) => PLUGIN_NAMES[name] ?? name;
+const SKILL_NAME = new RegExp(`(?<![\\w/.-])(${Object.keys(PLUGIN_NAMES).join('|')})(?![\\w/-])`, 'gu');
+/** `text` with each source skill name that the plugin renames replaced by its plugin name, outside paths and URIs. */
+export function renameSkills(text) {
+  return text.replace(SKILL_NAME, (name) => PLUGIN_NAMES[name]);
+}
 /** The package whose version the plugin carries (all seven share one). */
 export const VERSION_SOURCE = 'packages/mcp/package.json';
 
@@ -48,6 +61,47 @@ export function listFiles(dir, base = dir, out = []) {
 export const PLUGIN_EXCLUDED = /^scripts\//u;
 export function skillFiles(dir) {
   return listFiles(dir).filter(({ rel }) => !PLUGIN_EXCLUDED.test(rel));
+}
+
+/**
+ * The plugin copy of a skill's Markdown file. The plugin runs no code on the user's device, so a source skill marks what is for a
+ * local install (a CLI command, an npm or npx install, a helper script) and the copy leaves it out:
+ *
+ *   <!-- plugin:omit -->text for a local install<!-- /plugin:omit -->   dropped from the copy, inline or across lines
+ *   <!-- plugin:text what the plugin copy says instead -->              hidden in the source, plain text in the copy
+ *
+ * Every other file is copied byte for byte.
+ */
+const OMIT = /<!-- plugin:omit -->[\s\S]*?<!-- \/plugin:omit -->/gu;
+const PLUGIN_TEXT = /<!-- plugin:text ([\s\S]*?) -->/gu;
+export function pluginText(text) {
+  if (!text.includes('<!-- plugin:')) return text;
+  const out = text
+    .replace(OMIT, '')
+    .replace(PLUGIN_TEXT, '$1')
+    .replace(/\n{3,}/gu, '\n\n');
+  if (/<!-- \/?plugin:/u.test(out)) throw new Error('an unmatched plugin:omit marker');
+  return out;
+}
+export function pluginCopy(rel, bytes) {
+  if (/\.md$/u.test(rel)) return Buffer.from(renameSkills(pluginText(bytes.toString('utf8'))));
+  if (/\.ya?ml$/u.test(rel)) return Buffer.from(renameSkills(bytes.toString('utf8')));
+  return bytes;
+}
+
+/**
+ * Text in the plugin's skills that tells Claude to install or run code on the device: the plugin directory refuses a plugin that does
+ * so without a person's approval, and the plugin's README says it runs none.
+ */
+export const LOCAL_CODE = [
+  [/\bnpx\s/u, 'an npx command'],
+  [/\b(?:npm\s+(?:i|add|install|exec|run)|pnpm\s+[\w:-]+|yarn\s+[\w:-]+)\b/u, 'a package install or run'],
+  [/`opf\s+[a-z-]+/u, 'an opf CLI command'],
+  [/\bnode\s+[\w./-]+\.m?js\b/u, 'a node script'],
+  [/```(?:sh|bash|shell|console|zsh|powershell)\b/u, 'a shell block'],
+];
+export function localCode(text) {
+  return LOCAL_CODE.filter(([pattern]) => pattern.test(text)).map(([, what]) => what);
 }
 
 /** The names of the source skills: the folders of skills/ that hold a SKILL.md. */
@@ -97,16 +151,16 @@ export function sync(root = REPOSITORY_ROOT) {
   mkdirSync(target, { recursive: true });
   const names = sourceSkills(root);
   for (const entry of readdirSync(target, { withFileTypes: true })) {
-    if (entry.isDirectory() && !names.includes(entry.name) && !PLUGIN_ONLY_SKILLS.includes(entry.name)) rmSync(path.join(target, entry.name), { recursive: true });
+    if (entry.isDirectory() && !names.map(pluginName).includes(entry.name) && !PLUGIN_ONLY_SKILLS.includes(entry.name)) rmSync(path.join(target, entry.name), { recursive: true });
   }
   for (const name of names) {
     const from = path.join(root, 'skills', name);
-    const to = path.join(target, name);
+    const to = path.join(target, pluginName(name));
     rmSync(to, { recursive: true, force: true });
     for (const { rel, link } of skillFiles(from)) {
       if (link) throw new Error(`skills/${name}/${rel} is a link; the plugin needs real files`);
       mkdirSync(path.dirname(path.join(to, rel)), { recursive: true });
-      writeFileSync(path.join(to, rel), readFileSync(path.join(from, rel)));
+      writeFileSync(path.join(to, rel), pluginCopy(rel, readFileSync(path.join(from, rel))));
     }
   }
   const version = JSON.parse(readFileSync(path.join(root, VERSION_SOURCE), 'utf8')).version;
@@ -134,26 +188,29 @@ export function check(root = REPOSITORY_ROOT) {
   const skillsDir = path.join(pluginRoot, 'skills');
   const present = existsSync(skillsDir) ? readdirSync(skillsDir).sort() : [];
   for (const name of names) {
-    if (!present.includes(name)) {
-      problems.push(`${PLUGIN_DIR}/skills/${name} is missing: run node scripts/claude-plugin.mjs sync`);
+    const copyName = pluginName(name);
+    const at = `${PLUGIN_DIR}/skills/${copyName}`;
+    if (!present.includes(copyName)) {
+      problems.push(`${at} is missing: run node scripts/claude-plugin.mjs sync`);
       continue;
     }
     const source = skillFiles(path.join(root, 'skills', name));
-    const copy = listFiles(path.join(skillsDir, name));
+    const copy = listFiles(path.join(skillsDir, copyName));
     const sourceSet = new Set(source.map((file) => file.rel));
     const copySet = new Set(copy.map((file) => file.rel));
     for (const { rel } of source) {
-      if (!copySet.has(rel)) problems.push(`${PLUGIN_DIR}/skills/${name}/${rel} is missing: run node scripts/claude-plugin.mjs sync`);
-      else if (!readFileSync(path.join(root, 'skills', name, rel)).equals(readFileSync(path.join(skillsDir, name, rel)))) {
-        problems.push(`${PLUGIN_DIR}/skills/${name}/${rel} differs from skills/${name}/${rel}: edit skills/, then run node scripts/claude-plugin.mjs sync`);
+      if (!copySet.has(rel)) problems.push(`${at}/${rel} is missing: run node scripts/claude-plugin.mjs sync`);
+      else if (!pluginCopy(rel, readFileSync(path.join(root, 'skills', name, rel))).equals(readFileSync(path.join(skillsDir, copyName, rel)))) {
+        problems.push(`${at}/${rel} differs from skills/${name}/${rel}: edit skills/, then run node scripts/claude-plugin.mjs sync`);
       }
     }
-    for (const { rel } of copy) if (!sourceSet.has(rel)) problems.push(`${PLUGIN_DIR}/skills/${name}/${rel} is not in skills/${name}: run node scripts/claude-plugin.mjs sync`);
+    for (const { rel } of copy) if (!sourceSet.has(rel)) problems.push(`${at}/${rel} is not in skills/${name}: run node scripts/claude-plugin.mjs sync`);
   }
+  const copies = names.map(pluginName);
   for (const name of present) {
-    if (!names.includes(name) && !PLUGIN_ONLY_SKILLS.includes(name)) problems.push(`${PLUGIN_DIR}/skills/${name} is neither in skills/ nor a plugin-only skill`);
+    if (!copies.includes(name) && !PLUGIN_ONLY_SKILLS.includes(name)) problems.push(`${PLUGIN_DIR}/skills/${name} is neither a copy of a skill of skills/ nor a plugin-only skill`);
   }
-  for (const name of [...names, ...PLUGIN_ONLY_SKILLS]) {
+  for (const name of [...copies, ...PLUGIN_ONLY_SKILLS]) {
     const file = path.join(skillsDir, name, 'SKILL.md');
     if (!existsSync(file)) {
       problems.push(`${PLUGIN_DIR}/skills/${name}/SKILL.md is missing`);
@@ -164,6 +221,18 @@ export function check(root = REPOSITORY_ROOT) {
     else {
       if (fields.name !== name) problems.push(`${PLUGIN_DIR}/skills/${name}/SKILL.md: name is ${JSON.stringify(fields.name)}, not ${name}`);
       if (!fields.description) problems.push(`${PLUGIN_DIR}/skills/${name}/SKILL.md has no description`);
+    }
+    const stale = Object.keys(PLUGIN_NAMES).filter((old) => new RegExp(`(?<![\\w/.-])${old}(?![\\w/-])`, 'u').test(readFileSync(file, 'utf8')));
+    if (stale.length) problems.push(`${PLUGIN_DIR}/skills/${name}/SKILL.md names ${stale.join(', ')}; the plugin calls it ${stale.map(pluginName).join(', ')}`);
+  }
+
+  // No step that installs or runs code on the device, in any skill of the plugin.
+  for (const name of present) {
+    for (const { rel, link } of listFiles(path.join(skillsDir, name))) {
+      if (link || !/\.(md|ya?ml|txt)$/u.test(rel)) continue;
+      for (const what of localCode(readFileSync(path.join(skillsDir, name, rel), 'utf8'))) {
+        problems.push(`${PLUGIN_DIR}/skills/${name}/${rel} has ${what}: mark it <!-- plugin:omit --> in the source skill (the plugin runs no code on the device)`);
+      }
     }
   }
 

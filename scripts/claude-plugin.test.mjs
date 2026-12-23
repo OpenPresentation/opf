@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { check, frontMatter, pngSize, readmeWords, REPOSITORY_ROOT, setManifestVersion, sync } from './claude-plugin.mjs';
+import { check, frontMatter, localCode, pluginName, pluginText, renameSkills, pngSize, readmeWords, REPOSITORY_ROOT, setManifestVersion, sync } from './claude-plugin.mjs';
 
 test('the plugin in this checkout passes', () => {
   assert.deepEqual(check(REPOSITORY_ROOT), []);
@@ -35,7 +35,7 @@ test('a skill edited in skills/ but not synced fails, and sync repairs it', () =
   try {
     for (const part of ['skills', 'plugins', '.claude-plugin', 'packages/mcp/package.json']) cpSync(path.join(REPOSITORY_ROOT, part), path.join(dir, part), { recursive: true });
     writeFileSync(path.join(dir, 'skills/opf-author/SKILL.md'), '---\nname: opf-author\ndescription: changed\n---\n# Changed\n');
-    assert.match(check(dir).join('\n'), /opf-author\/SKILL\.md differs from skills/);
+    assert.match(check(dir).join('\n'), /opf-create\/SKILL\.md differs from skills\/opf-author/);
     sync(dir);
     assert.deepEqual(check(dir), []);
     writeFileSync(path.join(dir, 'packages/mcp/package.json'), '{ "version": "9.9.9" }\n');
@@ -58,4 +58,55 @@ test("a skill's scripts/ folder stays out of the plugin (Claude's directory take
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('pluginText leaves out what a skill marks for a local install and shows the plugin text instead', () => {
+  const source = 'Validate it<!-- plugin:omit --> with `opf validate deck.opf.json`<!-- /plugin:omit --><!-- plugin:text  with `validate_deck` -->.\n\n<!-- plugin:omit -->\n```sh\nnpm install -g @openpresentation/cli\n```\n<!-- /plugin:omit -->\n\n## Next\n';
+  assert.equal(pluginText(source), 'Validate it with `validate_deck`.\n\n## Next\n');
+  assert.equal(pluginText('Unmarked.\n\n\n\nText'), 'Unmarked.\n\n\n\nText', 'a file with no marker is copied unchanged');
+  assert.throws(() => pluginText('<!-- plugin:omit -->open'), /unmatched/);
+});
+
+test('localCode names steps that install or run code on the device', () => {
+  assert.deepEqual(localCode('Call `validate_deck` and `show_deck`; the `opf/unresolved-reference` finding.'), []);
+  assert.deepEqual(localCode('run `npx -y @openpresentation/mcp`'), ['an npx command']);
+  assert.deepEqual(localCode('npm install -g @openpresentation/cli'), ['a package install or run']);
+  assert.deepEqual(localCode('run `opf fix deck.opf.json -i`'), ['an opf CLI command']);
+  assert.deepEqual(localCode('node skills/opf-inspect/scripts/opf-inspect.mjs version'), ['a node script']);
+  assert.deepEqual(localCode('```sh\nls\n```'), ['a shell block']);
+});
+
+test('a command left unmarked in a source skill fails the check of the plugin copy', () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'opf-plugin-'));
+  try {
+    for (const part of ['skills', 'plugins', '.claude-plugin', 'packages/mcp/package.json']) cpSync(path.join(REPOSITORY_ROOT, part), path.join(dir, part), { recursive: true });
+    writeFileSync(path.join(dir, 'skills/opf-layout/references/extra.md'), 'Run `opf paginate deck.opf.json -i`.\n');
+    sync(dir);
+    assert.match(check(dir).join('\n'), /opf-layout\/references\/extra\.md has an opf CLI command/);
+    writeFileSync(path.join(dir, 'skills/opf-layout/references/extra.md'), 'Split the slide<!-- plugin:omit -->, or run `opf paginate deck.opf.json -i`<!-- /plugin:omit -->.\n');
+    sync(dir);
+    assert.deepEqual(check(dir), []);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('three skills have another name in the plugin; paths and resource URIs keep the repository name', () => {
+  assert.equal(pluginName('opf-author'), 'opf-create');
+  assert.equal(pluginName('opf-presets'), 'opf-catalog');
+  assert.equal(pluginName('opf-layout'), 'opf-layout');
+  assert.equal(
+    renameSkills('name: opf-author\nUse `opf-author` and the opf-presets skill; see opf://skills/opf-author and skills/opf-presets/SKILL.md, opf-authoring.'),
+    'name: opf-create\nUse `opf-create` and the opf-catalog skill; see opf://skills/opf-author and skills/opf-presets/SKILL.md, opf-authoring.',
+  );
+  for (const name of ['opf-create', 'opf-catalog', 'opf-view']) assert.ok(existsSync(path.join(REPOSITORY_ROOT, 'plugins/opf/skills', name, 'SKILL.md')), name);
+  for (const name of ['opf-author', 'opf-presets', 'opf-show']) assert.ok(!existsSync(path.join(REPOSITORY_ROOT, 'plugins/opf/skills', name)), name);
+});
+
+test('data import options stay in the local skill and the hosted copy keeps the content guidance', () => {
+  const local = readFileSync(path.join(REPOSITORY_ROOT, 'skills/opf-author/SKILL.md'), 'utf8');
+  const hosted = readFileSync(path.join(REPOSITORY_ROOT, 'plugins/opf/skills/opf-create/SKILL.md'), 'utf8');
+  assert.match(local, /--dataset/);
+  assert.match(hosted, /references\/content\.md/);
+  assert.doesNotMatch(hosted, /--(?:dataset|date|into|id)\b/);
 });
