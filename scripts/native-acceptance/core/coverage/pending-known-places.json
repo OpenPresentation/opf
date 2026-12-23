@@ -1,4 +1,15 @@
 {
   "description": "NT-12 rule (a): known records whose places are all on decks the release tier does not run yet, each with the item that brings its deck into the corpus. check:native-coverage fails for a record without such a place that is not listed here, and for a listed record that no longer needs to be (NT-10 moves the round decks into the corpus and empties this list). Ids per application file of scripts/native-acceptance/known/.",
-  "records": []
+  "records": [
+    {
+      "application": "keynote",
+      "id": "kn-table-header-split",
+      "reason": "The 0.38.0 review found the header words whole on the layout-sampler and layout-harvest slides, so only sweep-tables places remain, a deck the release tier does not run. OpenPresentation/opf#1867 gives it a permanent slide."
+    },
+    {
+      "application": "keynote",
+      "id": "kn-legend-wrap",
+      "reason": "Seen only on an example deck that a 0.38.0 changelog fragment named, which the release tier does not run on its own. OpenPresentation/opf#1867 gives it a permanent slide."
+    }
+  ]
 }

@@ -29,6 +29,10 @@ name: Nightly
 #   output-comparison   full-size pictures of 49 slides in six engines (docs/output-comparison.md; report-only)
 #   flake               the four per-repository flake-repeat workflows (advisory, Sundays and on demand)
 # Slower checks of the published packages (published matrix, installed parity, determinism grid, full goldens) are in slow-checks.yml.
+#
+# macOS runs on GitHub's Intel image (macos-15-intel) since 2026-12-23: GitHub had too few Apple silicon machines and most of these
+# legs never started. To switch back, put macos-latest (editor-macos: macos-15) in the four places here and the two in slow-checks.yml,
+# and in the two assertions of scripts/ci-workflows.test.mjs.
 on:
   schedule:
     - cron: '17 2 * * *'
@@ -106,7 +110,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: [windows-latest, macos-15-intel]
     defaults:
       run:
         shell: bash
@@ -141,7 +145,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: [windows-latest, macos-15-intel]
     defaults:
       run:
         shell: bash
@@ -261,7 +265,7 @@ jobs:
   # runners; with the two portability legs and platform residual this is exactly five).
   editor-macos:
     name: editor playground on macOS (${{ matrix.shard }}/2)
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 40
     strategy:
       fail-fast: false
@@ -608,7 +612,7 @@ jobs:
             os: ubuntu-24.04
             container: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
           - platform: macos
-            os: macos-latest
+            os: macos-15-intel
             container: ''
     env:
       REPORT_DIR: artifacts/platform-residual/${{ matrix.platform }}
