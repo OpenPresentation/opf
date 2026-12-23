@@ -11,6 +11,7 @@ import { loadPreviewFonts } from "./preview-fonts.js";
 import { mountLiveEmbeds } from "./live-embeds.js";
 import { mountLiveClips } from "./live-clips.js";
 import { createSlideClock } from "./slide-clock.js";
+import { mountSlideTools } from "./slide-tools.js";
 import { clipLength } from "@openpresentation/opf";
 
 export { DeckError } from "./deck-runtime.js";
@@ -28,14 +29,30 @@ const AUDIENCE_CSS = `
 .blank[hidden] { display: none; }
 .blank.black { background: #000; }
 .blank.white { background: #fff; }
-.hud { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; background: linear-gradient(transparent, rgb(0 0 0 / 0.7)); }
-.hud button { font: inherit; color: #fff; background: rgb(255 255 255 / 0.16); border: 1px solid rgb(255 255 255 / 0.5); border-radius: 6px; min-width: 40px; min-height: 40px; padding: 4px 12px; cursor: pointer; }
-.hud button:hover { background: rgb(255 255 255 / 0.3); }
-.hud button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.hud { position: absolute; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: 2px; width: max-content; max-width: calc(100% - 16px); padding: 4px; border-radius: 14px; background: rgb(20 22 26 / 0.88); border: 1px solid rgb(255 255 255 / 0.22); box-shadow: 0 6px 24px rgb(0 0 0 / 0.45); overflow: hidden; }
+.hud button, .overview button.close { display: inline-grid; place-items: center; font: inherit; font-size: 14px; color: #fff; background: transparent; border: 0; border-radius: 10px; min-width: 44px; min-height: 44px; padding: 0 10px; cursor: pointer; flex: none; }
+.hud button[hidden], .hud [hidden] { display: none; }
+.hud button svg, .overview button.close svg { width: 20px; height: 20px; display: block; }
+.hud button:hover, .overview button.close:hover { background: rgb(255 255 255 / 0.16); }
+.hud button:focus-visible, .overview button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
 .hud button[aria-disabled="true"] { opacity: 0.4; cursor: default; }
-.hud .views { display: flex; gap: 0; border-radius: 8px; overflow: hidden; border: 1px solid rgb(255 255 255 / 0.5); }
-.hud .views button { border: 0; border-radius: 0; }
-.hud .views button[aria-pressed="true"] { background: #fff; color: #000; }
+.hud button[aria-pressed="true"] { background: #fff; color: #14161a; }
+.hud .rule { flex: none; width: 1px; height: 24px; margin: 0 4px; background: rgb(255 255 255 / 0.25); }
+.hud .views { display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.hud .views button { white-space: nowrap; padding: 0 12px; }
+.hud .time { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: #8ab4ff; transform-origin: 0 50%; transform: scaleX(var(--done, 0)); }
+.overview { position: absolute; inset: 0; background: #14161a; display: flex; flex-direction: column; touch-action: auto; }
+.overview[hidden] { display: none; }
+.overview header { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 20px; }
+.overview h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.overview .grid { flex: 1; overflow: auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 42vw), 1fr)); gap: 16px; align-content: start; padding: 8px 20px 24px; touch-action: pan-y; }
+.overview .grid button { font: inherit; text-align: start; color: #e8eaed; background: transparent; border: 0; padding: 6px; border-radius: 10px; cursor: pointer; min-width: 0; }
+.overview .grid button:hover { background: rgb(255 255 255 / 0.1); }
+.overview .grid button[aria-current="true"] { background: #fff; color: #14161a; }
+.overview .thumb { display: block; position: relative; aspect-ratio: var(--ratio, 16 / 9); background: #2a2e34; border-radius: 6px; overflow: hidden; }
+.overview .thumb svg { display: block; width: 100%; height: 100%; }
+.overview .name { display: block; margin-top: 6px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 640px) { .hud .wide { display: none !important; } .hud .counter { min-width: 0; padding: 0 6px; } .hud { flex-wrap: wrap; } .hud .views { order: -1; flex: 1 0 100%; justify-content: center; } }
 .leaving { position: absolute; inset: 0; pointer-events: none; }
 .leaving svg.opf-slide { display: block; width: 100%; height: 100%; }
 .hud .counter { min-width: 5em; text-align: center; font-variant-numeric: tabular-nums; }
@@ -120,6 +137,20 @@ function makeElement(doc) {
   };
 }
 
+/** The icons of the controls, drawn on a 24 by 24 grid. */
+const ICONS = {
+  previous: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7", play: "M8 5l11 7-11 7z", pause: "M8 5v14M16 5v14", overview: "M4 5h6v6H4zM14 5h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
+  laser: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21", pen: "M4 20l1-4L16.5 4.5l3 3L8 19z", erase: "M8.5 19L4 14.5 14 4.5l6 6L11.5 19zM8.5 19H20",
+  speaker: "M3 5h18v11H3zM8 20h8M12 16v4", fullscreen: "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5", exit: "M6 6l12 12M18 6L6 18",
+};
+function icon(doc, name) {
+  const svg = doc.createElementNS("http://www.w3.org/2000/svg", "svg"), path = doc.createElementNS("http://www.w3.org/2000/svg", "path");
+  for (const [key, value] of [["viewBox", "0 0 24 24"], ["fill", "none"], ["stroke", "currentColor"], ["stroke-width", "2"], ["stroke-linecap", "round"], ["stroke-linejoin", "round"], ["aria-hidden", "true"]]) svg.setAttribute(key, value);
+  path.setAttribute("d", ICONS[name]);
+  svg.append(path);
+  return svg;
+}
+
 /** The keys both windows understand. Returns an action, or undefined when the key is not ours. */
 function keyAction(event, buffer) {
   if (event.ctrlKey || event.altKey || event.metaKey) return undefined;
@@ -142,6 +173,10 @@ function keyAction(event, buffer) {
     case "f": case "F": return { type: "fullscreen" };
     case "k": case "K": return { type: "playback" };
     case "v": case "V": return { type: "view" };
+    case "o": case "O": return { type: "overview" };
+    case "l": case "L": return { type: "tool", tool: "laser" };
+    case "d": case "D": return { type: "tool", tool: "pen" };
+    case "e": case "E": return { type: "erase-ink" };
     default: return undefined;
   }
 }
@@ -165,6 +200,8 @@ class Surface {
     this.sync = createSync({
       name: channelName, id: this.id, BroadcastChannelImpl: session.win.BroadcastChannel,
       onState: (state) => this.receive(state),
+      onTool: (draw) => this.view.tools?.receive(draw),
+      onHello: () => { for (const draw of this.view.tools?.snapshot() ?? []) this.sync.tool(draw); },
       getState: () => this.state(),
     });
     this.keydown = (event) => this.onKey(event);
@@ -231,6 +268,11 @@ class Surface {
     const next = label ?? labels[(labels.indexOf(this.shown ?? labels[0]) + 1) % labels.length];
     return labels.includes(next) && next !== (this.shown ?? labels[0]) ? this.apply({ shown: next }) : false;
   }
+  /** What this window draws over the slide, for the others. */
+  sendTool(draw) {
+    if (this.sync.active) this.sync.tool(draw);
+    else for (const peer of this.session.surfaces) if (peer !== this) peer.view.tools?.receive(draw);
+  }
   setBlank(mode) { return this.apply({ blank: this.blank === mode ? "none" : mode }); }
   /**
    * FR-03: the slide a `slide:<id>` link names, on its first page. A hidden slide is not in the sequence the show plays (`includeHidden`
@@ -255,6 +297,9 @@ class Surface {
     if (target?.closest?.("input, textarea, select")) return;
     const action = keyAction(event, this.digits);
     if (!action) return;
+    // The overview has the keys while it is open; Escape puts a tool away before it ends the show.
+    if (this.view.onOverviewKey?.(event, action)) return;
+    if (action.type === "exit" && this.view.tools?.busy) { event.preventDefault(); this.view.tools.set("none"); return; }
     // A focused button handles its own Enter and Space, and a focused link its own Enter (a slide link then jumps, in the click handler).
     if (action.type === "next" && (event.key === "Enter" || event.key === " ") && target?.localName === "button") return;
     if (action.type === "next" && event.key === "Enter" && linkAt(target)) return;
@@ -270,6 +315,9 @@ class Surface {
       case "fullscreen": this.session.toggleFullscreen(); break;
       case "playback": this.session.togglePlayback(); break;
       case "view": this.setView(); break;
+      case "overview": this.session.toggleOverview(); break;
+      case "tool": this.view.tools?.set(action.tool); break;
+      case "erase-ink": this.view.tools?.clear(); break;
       default:
         this.setDigits("");
         if (this.blank !== "none") this.apply({ blank: "none" });
@@ -304,29 +352,45 @@ function mountAudience({ doc, win, container, session, embeds }) {
   parts.stage = el("div", { class: "stage" }, parts.frame);
   parts.blank = el("div", { class: "blank", "aria-hidden": "true" });
   parts.blank.hidden = true;
-  parts.prev = el("button", { type: "button", "aria-label": "Previous slide" }, "◀");
-  parts.next = el("button", { type: "button", "aria-label": "Next slide" }, "▶");
+  const control = (name, label, extra = {}) => el("button", { type: "button", "aria-label": label, title: label, ...extra }, icon(doc, name));
+  parts.prev = control("previous", "Previous slide");
+  parts.next = control("next", "Next slide");
+  parts.overviewButton = control("overview", "All slides (O)");
+  parts.laser = control("laser", "Laser pointer (L)", { "aria-pressed": "false", class: "wide" });
+  parts.pen = control("pen", "Pen (D)", { "aria-pressed": "false", class: "wide" });
+  parts.erase = control("erase", "Erase drawing (E)", { class: "wide" });
+  parts.erase.hidden = true;
+  parts.fullscreen = control("fullscreen", "Full screen (F)", { class: "wide" });
   parts.counterText = el("span", { "aria-hidden": "true" });
   parts.counter = el("span", { class: "counter" }, parts.counterText);
-  parts.speaker = el("button", { type: "button", "aria-label": "Open speaker view (S)" }, "Speaker view");
-  parts.exit = el("button", { type: "button", "aria-label": "Exit slideshow (Escape)" }, "Exit");
-  parts.playback = el("button", { type: "button", "aria-label": "Pause (K)" }, "Pause");
+  parts.speaker = control("speaker", "Open speaker view (S)", { class: "wide" });
+  parts.exit = control("exit", "Exit slideshow (Escape)");
+  parts.playback = control("pause", "Pause (K)");
   parts.playback.hidden = true;
   parts.views = el("div", { class: "views", role: "group", "aria-label": "Views" });
   parts.views.hidden = true;
-  parts.hud = el("div", { class: "hud", role: "group", "aria-label": "Slideshow controls" }, parts.prev, parts.counter, parts.next, parts.views, parts.playback, parts.speaker, parts.exit);
+  parts.hud = el("div", { class: "hud", role: "group", "aria-label": "Slideshow controls" }, parts.prev, parts.counter, parts.next, parts.playback, parts.views, el("span", { class: "rule wide" }), parts.overviewButton, parts.laser, parts.pen, parts.erase, parts.speaker, parts.fullscreen, parts.exit);
+  // The time left on a slide that moves on by itself.
+  parts.time = el("span", { class: "time", "aria-hidden": "true" });
+  parts.time.hidden = true;
+  parts.hud.append(parts.time);
+  parts.grid = el("div", { class: "grid" });
+  parts.overviewClose = el("button", { type: "button", class: "close", "aria-label": "Close all slides" }, icon(doc, "exit"));
+  parts.overview = el("div", { class: "overview", role: "group", "aria-label": "All slides" }, el("header", {}, el("h2", {}, "All slides"), parts.overviewClose), parts.grid);
+  parts.overview.hidden = true;
   parts.goto = el("div", { class: "goto", role: "status" });
   parts.goto.hidden = true;
   parts.live = el("div", { class: "sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" });
-  parts.root = el("div", { class: "player", role: "dialog", "aria-modal": "true", "aria-label": "Slideshow", tabindex: "-1" }, parts.stage, parts.blank, parts.message, parts.hud, parts.goto, parts.live);
+  parts.root = el("div", { class: "player", role: "dialog", "aria-modal": "true", "aria-label": "Slideshow", tabindex: "-1" }, parts.stage, parts.blank, parts.message, parts.hud, parts.goto, parts.overview, parts.live);
   root.append(parts.root);
 
   const clock = createSlideClock({ now: () => win.performance.now(), setTimeout: win.setTimeout.bind(win), clearTimeout: win.clearTimeout.bind(win) });
   const reduced = () => win.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
-  let motion, drawnKey;
+  let motion, drawnKey, thumbs;
+  const tools = mountSlideTools({ host: parts.frame, document: doc, send: (draw) => view.surface?.sendTool(draw), onchange: (tool) => { parts.laser.setAttribute("aria-pressed", String(tool === "laser")); parts.pen.setAttribute("aria-pressed", String(tool === "pen")); parts.erase.hidden = !tools?.drawn; } });
   const settle = () => { motion?.finish(); motion = undefined; };
   const view = {
-    clock, clips: undefined, paused: false,
+    clock, tools, clips: undefined, paused: false,
     host, parts, surface: undefined, idleTimer: undefined, swiped: false, start: undefined, previouslyInert: [], drawn: false, returnFocus: undefined,
     setName(name) { parts.root.setAttribute("aria-label", `Slideshow: ${name}`); },
     failed(message) { parts.message.setAttribute("role", "alert"); parts.message.hidden = false; parts.message.textContent = message; },
@@ -342,6 +406,8 @@ function mountAudience({ doc, win, container, session, embeds }) {
       settle();
       const leaving = drawnKey === undefined ? [] : [parts.slide.firstElementChild, view.clips?.freeze()].filter(Boolean);
       drawnKey = key;
+      tools.show(key);
+      parts.erase.hidden = !tools.drawn;
       view.live?.destroy();
       view.clips?.destroy();
       clock.stop();
@@ -448,14 +514,52 @@ function mountAudience({ doc, win, container, session, embeds }) {
     showPlayback() {
       const running = view.clips?.playing || clock.active;
       parts.playback.hidden = !running && !view.paused;
-      parts.playback.textContent = view.paused ? "Play" : "Pause";
-      parts.playback.setAttribute("aria-label", `${view.paused ? "Play" : "Pause"} (K)`);
+      const label = `${view.paused ? "Play" : "Pause"} (K)`;
+      if (parts.playback.getAttribute("aria-label") !== label) { parts.playback.replaceChildren(icon(doc, view.paused ? "play" : "pause")); parts.playback.setAttribute("aria-label", label); parts.playback.title = label; }
+      parts.time.hidden = !clock.active;
+      win.cancelAnimationFrame(view.timeFrame);
+      const advance = () => { parts.time.style.setProperty("--done", String(clock.progress)); if (clock.running && !parts.root.classList.contains("idle")) view.timeFrame = win.requestAnimationFrame(advance); };
+      if (clock.active) advance();
     },
     togglePlayback() {
       if (view.paused) { view.paused = false; view.hold("paused", false); }
       else if (view.clips?.playing || clock.active) { view.paused = true; view.hold("paused", true); }
       else if (!view.clips?.toggle()) return false;
       view.showPlayback();
+      return true;
+    },
+    /** All slides at a glance; the show waits while they are open. */
+    toggleOverview(open = parts.overview.hidden) {
+      if (open === !parts.overview.hidden) return;
+      parts.overview.hidden = !open;
+      parts.stage.inert = open; parts.hud.inert = open;
+      view.hold("overview", open);
+      if (!open) { thumbs?.disconnect(); thumbs = undefined; parts.root.focus({ preventScroll: true }); view.wake(); return; }
+      const { cursor, store } = view.surface;
+      // A slide is drawn when it comes into sight, so a long deck opens at once.
+      thumbs = new win.IntersectionObserver((entries) => { for (const entry of entries) if (entry.isIntersecting) { thumbs?.unobserve(entry.target); try { drawInto(entry.target, store.svg(Number(entry.target.dataset.index), 0), doc, { aria: "hidden" }); } catch { /* the name stays */ } } }, { root: parts.grid, rootMargin: "200px" });
+      parts.grid.replaceChildren(...cursor.sequence.map((index, position) => {
+        const thumb = el("span", { class: "thumb", "data-index": String(index) }), info = store.info(index);
+        const button = el("button", { type: "button", "aria-label": slideLabel(info, position + 1, cursor.total), "aria-current": index === cursor.index ? "true" : undefined }, thumb, el("span", { class: "name" }, `${position + 1}  ${info.title ?? ""}`));
+        button.addEventListener("click", () => { view.toggleOverview(false); view.surface.goto(position + 1); });
+        thumbs.observe(thumb);
+        return button;
+      }));
+      const current = parts.grid.querySelector("[aria-current]");
+      current?.scrollIntoView({ block: "center" });
+      current?.focus({ preventScroll: true });
+    },
+    redrawThumbs(url) {
+      for (const thumb of parts.grid.querySelectorAll(".thumb")) if ([...thumb.querySelectorAll("image")].some((image) => image.getAttribute("href") === url)) drawInto(thumb, view.surface.store.svg(Number(thumb.dataset.index), 0), doc, { aria: "hidden" });
+    },
+    onOverviewKey(event, action) {
+      if (parts.overview.hidden) return false;
+      const buttons = [...parts.grid.children], at = buttons.indexOf(root.activeElement);
+      if (action.type === "overview" || action.type === "exit") { event.preventDefault(); view.toggleOverview(false); return true; }
+      if (event.key === "Enter" || event.key === " ") return true; // the focused slide's own click opens it
+      const columns = Math.max(1, buttons.filter((button) => button.offsetTop === buttons[0]?.offsetTop).length);
+      const target = { ArrowRight: at + 1, ArrowLeft: at - 1, ArrowDown: at + columns, ArrowUp: at - columns, Home: 0, End: buttons.length - 1 }[event.key];
+      if (target !== undefined) { event.preventDefault(); buttons[Math.min(buttons.length - 1, Math.max(0, target))]?.focus(); }
       return true;
     },
     renderDigits(surface) {
@@ -465,6 +569,7 @@ function mountAudience({ doc, win, container, session, embeds }) {
     wake() {
       parts.root.classList.remove("idle");
       win.clearTimeout(view.idleTimer);
+      if (clock.running) view.showPlayback();
       view.idleTimer = win.setTimeout(() => parts.root.classList.add("idle"), 2500);
     },
     attach(returnFocus) {
@@ -486,6 +591,9 @@ function mountAudience({ doc, win, container, session, embeds }) {
       doc.removeEventListener("visibilitychange", onVisibility);
       settle();
       clock.stop();
+      win.cancelAnimationFrame(view.timeFrame);
+      thumbs?.disconnect();
+      tools.destroy();
       view.live?.destroy();
       view.clips?.destroy();
       for (const node of view.previouslyInert) node.inert = false;
@@ -503,15 +611,21 @@ function mountAudience({ doc, win, container, session, embeds }) {
   root.addEventListener("error", (event) => {
     if (event.target?.localName !== "image" || !view.surface) return;
     const url = event.target.getAttribute("href");
-    if (view.surface.store.fail(url)) { session.report("asset-failed", `The picture at ${url} could not be loaded.`); view.render(view.surface, { redraw: true }); }
+    if (view.surface.store.fail(url)) { session.report("asset-failed", `The picture at ${url} could not be loaded.`); view.render(view.surface, { redraw: true }); view.redrawThumbs(url); }
   }, true);
   parts.playback.addEventListener("click", () => view.togglePlayback());
+  parts.overviewButton.addEventListener("click", () => view.toggleOverview(true));
+  parts.overviewClose.addEventListener("click", () => view.toggleOverview(false));
+  parts.laser.addEventListener("click", () => tools.set("laser"));
+  parts.pen.addEventListener("click", () => tools.set("pen"));
+  parts.erase.addEventListener("click", () => { tools.clear(); parts.pen.focus(); });
+  parts.fullscreen.addEventListener("click", () => session.toggleFullscreen());
   parts.prev.addEventListener("click", () => view.surface?.previous());
   parts.next.addEventListener("click", () => view.surface?.next());
   parts.speaker.addEventListener("click", () => session.openPresenterView());
   parts.exit.addEventListener("click", () => session.close());
   parts.root.addEventListener("pointermove", () => view.wake());
-  parts.root.addEventListener("pointerdown", (event) => { view.swiped = false; view.start = { x: event.clientX, y: event.clientY, id: event.pointerId }; view.wake(); });
+  parts.root.addEventListener("pointerdown", (event) => { view.swiped = false; view.start = tools.busy || !parts.overview.hidden ? undefined : { x: event.clientX, y: event.clientY, id: event.pointerId }; view.wake(); });
   parts.root.addEventListener("pointerup", (event) => {
     const start = view.start; view.start = undefined;
     if (!start || start.id !== event.pointerId || !view.surface) return;
@@ -520,7 +634,7 @@ function mountAudience({ doc, win, container, session, embeds }) {
   });
   parts.root.addEventListener("click", (event) => {
     if (view.swiped) { view.swiped = false; return; }
-    if (!view.surface || event.composedPath().includes(parts.hud)) return;
+    if (!view.surface || tools.busy || event.composedPath().includes(parts.hud) || event.composedPath().includes(parts.overview)) return;
     // FR-03: a slide link jumps to its slide; any other link is the browser's and does not move the show.
     const hit = linkAt(event.composedPath?.()[0] ?? event.target);
     if (hit && view.surface.blank === "none") { if (hit.slide) { event.preventDefault(); view.surface.gotoSlideId(hit.slide); } return; }
@@ -531,7 +645,7 @@ function mountAudience({ doc, win, container, session, embeds }) {
   // Keep Tab inside the dialog.
   parts.root.addEventListener("keydown", (event) => {
     if (event.key !== "Tab") return;
-    const buttons = [...parts.root.querySelectorAll("button")].filter((button) => button.offsetParent !== null || button === root.activeElement);
+    const buttons = [...parts.root.querySelectorAll("button")].filter((button) => (button.checkVisibility?.() ?? button.offsetParent !== null) && !button.closest("[inert]"));
     const at = buttons.indexOf(root.activeElement);
     if (event.shiftKey && at <= 0) { event.preventDefault(); buttons[buttons.length - 1].focus(); }
     else if (!event.shiftKey && at === buttons.length - 1) { event.preventDefault(); buttons[0].focus(); }
@@ -574,12 +688,15 @@ function mountPresenter({ doc, win, name, session, now, duration, parent, target
   parts.next = el("button", { type: "button" }, "Next ▶");
   parts.black = el("button", { type: "button", "aria-pressed": "false", title: "Black screen (B)" }, "Black screen");
   parts.white = el("button", { type: "button", "aria-pressed": "false", title: "White screen (W)" }, "White screen");
+  parts.laser = el("button", { type: "button", "aria-pressed": "false", title: "Laser pointer (L)" }, "Laser pointer");
+  parts.pen = el("button", { type: "button", "aria-pressed": "false", title: "Pen (D)" }, "Pen");
+  parts.erase = el("button", { type: "button", title: "Erase drawing (E)" }, "Erase");
   parts.smaller = el("button", { type: "button", "aria-label": "Smaller notes text" }, "A−");
   parts.larger = el("button", { type: "button", "aria-label": "Larger notes text" }, "A+");
   parts.goto = el("span", { class: "muted", role: "status" });
   parts.live = el("div", { class: "sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" });
   parts.grow = el("span", { class: "grow" });
-  parts.footer = el("footer", {}, parts.prev, parts.next, parts.black, parts.white, parts.grow, parts.goto, parts.smaller, parts.larger);
+  parts.footer = el("footer", {}, parts.prev, parts.next, parts.black, parts.white, parts.laser, parts.pen, parts.erase, parts.grow, parts.goto, parts.smaller, parts.larger);
   parts.heading = el("h1", { class: "sr-only" }, `Speaker view: ${name}`);
   parts.header.prepend(parts.heading);
   parts.root = el("div", { class: "pv" }, parts.header, parts.main, parts.footer, parts.live);
@@ -592,8 +709,10 @@ function mountPresenter({ doc, win, name, session, now, duration, parent, target
   const clockFormat = (() => { try { return new win.Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }); } catch { return undefined; } })();
   let fontSize = 20;
   const synced = new WeakSet();
+  // Pointing and drawing on the current slide here shows on the audience's.
+  const tools = mountSlideTools({ host: parts.currentBox, document: doc, send: (draw) => view.surface?.sendTool(draw), onchange: (tool) => { parts.laser.setAttribute("aria-pressed", String(tool === "laser")); parts.pen.setAttribute("aria-pressed", String(tool === "pen")); } });
   const view = {
-    parts, surface: undefined, drawn: false, interval: undefined, timer,
+    parts, tools, surface: undefined, drawn: false, interval: undefined, timer,
     // Fonts live in the document that loaded them; the speaker view's own document gets the same faces.
     syncFonts() {
       if (doc === parent) return;
@@ -606,6 +725,7 @@ function mountPresenter({ doc, win, name, session, now, duration, parent, target
       let svg;
       try { svg = store.svg(cursor.index, cursor.page, surface.shown); } catch (error) { parts.currentSlide.textContent = error.message; return; }
       const { width, height } = drawInto(parts.currentSlide, svg, doc);
+      tools.show(`${cursor.index}:${cursor.page}:${surface.shown ?? ""}`);
       parts.root.style.setProperty("--ratio", `${width} / ${height}`);
       const label = slideLabel(info, cursor.number, cursor.total, cursor.page + 1, cursor.pages);
       parts.currentSlide.setAttribute("aria-label", label);
@@ -639,13 +759,16 @@ function mountPresenter({ doc, win, name, session, now, duration, parent, target
       const date = new Date(now());
       parts.clock.textContent = clockFormat ? clockFormat.format(date) : date.toTimeString().slice(0, 5);
     },
-    dispose() { win.clearInterval(view.interval); },
+    dispose() { win.clearInterval(view.interval); tools.destroy(); },
   };
   view.interval = win.setInterval(() => view.tick(), 1000);
   parts.prev.addEventListener("click", () => view.surface?.previous());
   parts.next.addEventListener("click", () => view.surface?.next());
   parts.black.addEventListener("click", () => view.surface?.setBlank("black"));
   parts.white.addEventListener("click", () => view.surface?.setBlank("white"));
+  parts.laser.addEventListener("click", () => tools.set("laser"));
+  parts.pen.addEventListener("click", () => tools.set("pen"));
+  parts.erase.addEventListener("click", () => tools.clear());
   parts.toggle.addEventListener("click", () => { timer.toggle(); view.tick(); });
   parts.reset.addEventListener("click", () => { timer.reset(); view.tick(); });
   const resize = (delta) => { fontSize = Math.min(48, Math.max(12, fontSize + delta)); parts.notes.style.setProperty("--notes-size", `${fontSize}px`); };
@@ -715,6 +838,9 @@ export class PlayerSession extends EventTarget {
   /** Pause, or go on with, the clips and the timer of the showing slide. */
   togglePlayback() { return this.primary?.view.togglePlayback?.() ?? false; }
 
+  /** Show or leave the overview of all slides. */
+  toggleOverview() { this.primary?.view.toggleOverview?.(); }
+
   report(code, message, path) { if (!this.closed) this.dispatchEvent(new CustomEvent("diagnostic", { detail: { code, message, ...(path ? { path } : {}) } })); }
 
   notify(surface, { moved, blankChanged, viewChanged }) {
@@ -768,6 +894,7 @@ export class PlayerSession extends EventTarget {
     view.surface = surface;
     surface.blank = this.primary.blank;
     surface.shown = this.primary.shown;
+    for (const draw of this.primary.view.tools?.snapshot() ?? []) surface.view.tools?.receive(draw);
     this.surfaces.add(surface);
     this.presenter = surface;
     doc.addEventListener("keydown", surface.keydown, true);

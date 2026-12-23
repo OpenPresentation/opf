@@ -118,6 +118,44 @@ try {
   assert.equal(await page.evaluate(() => window.session.view), 'Film');
   await page.close();
 
+  // The pen and the laser pointer draw over the slide and do not move the show; every slide keeps its own drawing.
+  page = await open();
+  await show(page, 3);
+  const strokes = () => page.evaluate(() => window.player.querySelectorAll('.frame polyline').length);
+  const drag = async () => { await page.mouse.move(200, 200); await page.mouse.down(); await page.mouse.move(300, 260, {steps: 4}); await page.mouse.up(); };
+  await page.keyboard.press('d'); await drag();
+  assert.deepEqual([await strokes(), await page.evaluate(() => window.session.slide)], [1, 3], 'a stroke is drawn and the slide stays');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.evaluate(() => window.session.closed), false, 'Escape puts the pen away before it ends the show');
+  await page.keyboard.press('ArrowRight'); assert.equal(await strokes(), 0);
+  await page.keyboard.press('ArrowLeft'); assert.equal(await strokes(), 1);
+  await page.keyboard.press('e'); assert.equal(await strokes(), 0);
+  await page.keyboard.press('l'); await page.mouse.move(400, 300);
+  assert.equal(await page.evaluate(() => window.player.querySelector('[data-laser]').hidden), false);
+  await page.keyboard.press('l');
+  // The overview: arrow keys, Enter opens the slide, and focus returns to the show.
+  await page.keyboard.press('o');
+  await page.waitForFunction(() => window.player.querySelectorAll('.thumb svg').length === 5);
+  await page.waitForFunction(() => window.player.querySelectorAll('.thumb')[3].querySelector('[data-opf-asset-status="unresolved"]'));
+  assert.equal(await page.evaluate(() => window.player.activeElement.getAttribute('aria-current')), 'true');
+  await page.keyboard.press('Home'); await page.keyboard.press('ArrowRight'); await page.keyboard.press('Enter');
+  assert.deepEqual(await page.evaluate(() => [window.session.slide, window.player.querySelector('.overview').hidden]), [2, true]);
+  await page.close();
+  // A phone: every control fits the screen and is big enough to touch.
+  page = await open({viewport: {width: 375, height: 667}, hasTouch: true});
+  await show(page);
+  const boxes = await page.evaluate(() => [...window.player.querySelectorAll('.hud button')].filter(node => node.checkVisibility()).map(node => { const box = node.getBoundingClientRect(); return [node.getAttribute('aria-label') ?? node.textContent, box.left, box.right, box.width, box.height]; }));
+  for (const [name, left, right, width, height] of boxes) assert.ok(left >= 0 && right <= 375 && width >= 43 && height >= 43, `${name}: ${[left, right, width, height]}`);
+  assert.ok(await page.evaluate(() => window.player.querySelector('.hud').getBoundingClientRect().height) < 110, 'one row of controls and one of views');
+  if (process.argv[2]) { await page.waitForTimeout(400); await page.screenshot({path: path.join(process.argv[2], 'phone.png')}); }
+  await page.close();
+  if (process.argv[2]) {
+    page = await open({deviceScaleFactor: 2}); await show(page); await page.waitForTimeout(600);
+    await page.mouse.move(500, 300); await page.screenshot({path: path.join(process.argv[2], 'controls.png')});
+    await page.keyboard.press('o'); await page.waitForTimeout(300); await page.screenshot({path: path.join(process.argv[2], 'overview.png')});
+    await page.close();
+  }
+
   // Reduced motion: no clip plays and no slide slides in, on the same schedule.
   page = await open({reducedMotion: 'reduce'});
   await show(page);

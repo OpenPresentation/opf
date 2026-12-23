@@ -416,12 +416,12 @@ export function stateWins(remote, local) {
 
 /**
  * A BroadcastChannel carrying the one thing windows share: which slide is showing and whether the screen is blanked.
- * Messages are `{ v, type: "state" | "hello", from, rev, index, page, blank, view?, reply? }` (`view`: the label a viewer switched to). A window ignores its own messages and keeps
+ * Messages are `{ v, type: "state" | "hello" | "tool", from, rev, index, page, blank, view?, reply? }` (`view`: the label a viewer switched to). A window ignores its own messages and keeps
  * a state only when it wins (`stateWins`); a new window says hello and the others answer with their state (`reply`), which
  * the newcomer takes. Malformed or foreign messages are ignored. Without BroadcastChannel it does nothing (`active` is false).
  */
-export function createSync({ name, id, onState, BroadcastChannelImpl = globalThis.BroadcastChannel, getState }) {
-  if (typeof BroadcastChannelImpl !== "function" || !name) return { active: false, post() {}, hello() {}, close() {} };
+export function createSync({ name, id, onState, onTool = () => {}, onHello = () => {}, BroadcastChannelImpl = globalThis.BroadcastChannel, getState }) {
+  if (typeof BroadcastChannelImpl !== "function" || !name) return { active: false, post() {}, tool() {}, hello() {}, close() {} };
   const channel = new BroadcastChannelImpl(name);
   // LH-99: `page` (0-based) is the page of a slide the export continues; a message without one (an older window) means the first.
   const send = (state, reply) => channel.postMessage({ v: SYNC_VERSION, type: "state", from: id, rev: state.rev, index: state.index, page: state.page ?? 0, blank: state.blank, ...(state.shown !== undefined ? { view: state.shown } : {}), ...(reply ? { reply: true } : {}) });
@@ -429,11 +429,14 @@ export function createSync({ name, id, onState, BroadcastChannelImpl = globalThi
     const message = event.data;
     if (!isObject(message) || message.v !== SYNC_VERSION || message.from === id) return;
     if (message.type === "state" && Number.isInteger(message.index) && Number.isInteger(message.rev) && ["none", "black", "white"].includes(message.blank)) onState({ index: message.index, ...(typeof message.view === "string" ? { shown: message.view } : {}), page: Number.isInteger(message.page) && message.page >= 0 ? message.page : 0, blank: message.blank, rev: message.rev, from: String(message.from), reply: message.reply === true });
-    else if (message.type === "hello") { const state = getState?.(); if (state) send(state, true); }
+    else if (message.type === "hello") { const state = getState?.(); if (state) send(state, true); onHello(); }
+    // What a presenter draws over the slide (slide-tools.js checks its shape).
+    else if (message.type === "tool" && isObject(message.draw)) onTool(message.draw);
   };
   return {
     active: true,
     post: (state) => send(state, false),
+    tool(draw) { channel.postMessage({ v: SYNC_VERSION, type: "tool", from: id, draw }); },
     hello() { channel.postMessage({ v: SYNC_VERSION, type: "hello", from: id }); },
     close() { channel.onmessage = null; channel.close(); },
   };

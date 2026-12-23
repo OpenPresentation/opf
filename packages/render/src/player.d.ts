@@ -86,6 +86,8 @@ export declare class PlayerSession extends EventTarget {
   setView(label: string): boolean;
   /** Pause the showing slide's clips and timer, or go on with them. */
   togglePlayback(): boolean;
+  /** Show or leave the overview of all slides. The show waits while it is open. */
+  toggleOverview(): void;
   /** The previous step: the previous page, else the last page of the slide before. */
   previous(): boolean;
   first(): boolean;
@@ -112,7 +114,7 @@ export declare class PlayerSession extends EventTarget {
 /**
  * Start a slideshow over the page. `source` is an OPF document (object or JSON text), the URL of one, or an `<opf-deck>`
  * element. Keys: arrows, Page Up/Down, Space, Enter, N and P (next, previous), Home/End, a slide number then Enter, B and W
- * (black and white screen), S (speaker view), F (full screen), K (pause or play), V (next view), Escape to leave. Hidden slides are skipped. Call it from a
+ * (black and white screen), S (speaker view), F (full screen), K (pause or play), V (next view), O (all slides), L (laser pointer), D (pen), E (erase the drawing), Escape to leave. Hidden slides are skipped. Call it from a
  * click or key handler: full screen and the speaker view need a user gesture.
  */
 export declare function present(source: unknown, options?: PresentOptions): Promise<PlayerSession>;
