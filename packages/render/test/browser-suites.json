@@ -33,6 +33,10 @@
           "command": "pnpm run test:web-page-browser"
         },
         {
+          "id": "browser:video-browser",
+          "command": "pnpm run test:video-browser"
+        },
+        {
           "id": "browser:preview-a11y-browser",
           "command": "pnpm run test:preview-a11y-browser"
         },

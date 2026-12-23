@@ -8,7 +8,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { OPFApiError } from "../api-errors.js";
-import type { WebPageModule } from "./web-page.js";
+import type { VideoModule, WebPageModule } from "./web-page.js";
 
 export const RENDER_PACKAGE = "@openpresentation/opf-render";
 export const PPTX_PACKAGE = "@openpresentation/opf-pptx";
@@ -260,6 +260,13 @@ export async function loadWebPage(): Promise<WebPageModule> {
 	const page = await loadPeer<WebPageModule>(RENDER_PACKAGE, "/web-page");
 	requireFeature(page, ["toWebPage"]);
 	return page.module;
+}
+
+/** opf#1865: the video recorder, loaded only for `mp4`. */
+export async function loadVideo(): Promise<VideoModule> {
+	const video = await loadPeer<VideoModule>(RENDER_PACKAGE, "/video-node");
+	requireFeature(video, ["toVideo"]);
+	return video.module;
 }
 
 export async function loadRenderer(): Promise<Renderer> {

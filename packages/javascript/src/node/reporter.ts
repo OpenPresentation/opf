@@ -13,7 +13,7 @@ const rank: Record<FindingSeverity, number> = { error: 3, warning: 2, info: 1 };
 /** True when any finding is at or above the level (the `--fail-on` rule). */
 export const reaches = (findings: readonly { severity: FindingSeverity }[], level: FindingSeverity): boolean => findings.some((finding) => rank[finding.severity] >= rank[level]);
 
-export type Source = "render" | "pptx" | "pdf" | "html" | "fonts" | "import" | "cli";
+export type Source = "render" | "pptx" | "pdf" | "html" | "mp4" | "fonts" | "import" | "cli";
 
 /** Codes that only note a harmless substitution or a note about what was embedded; everything else a library reports is a warning. */
 const INFO = new Set([

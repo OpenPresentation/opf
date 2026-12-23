@@ -16,6 +16,9 @@ for (const name of ["deck-runtime.js","live-clips.js","slide-clock.js","slide-to
 // opf#1865: a deck as a web page that presents itself (`/web-page`), with the slideshow it carries.
 for (const name of ["web-page.js","web-page.d.ts","web-page-player.js","clip-sources.js"]) await copyFile(new URL(`src/${name}`,root),new URL(name,dist));
 await (await import("./build-web-page.mjs")).buildWebPage();
+// opf#1865: a deck as an MP4, recorded in a browser (`/video`) or, from Node, in one it starts (`/video-node`).
+for (const name of ["video.js","video.d.ts","video-plan.js","video-recorder.js","video-sound.js","mp4-writer.js","video-page.js","video-node.js","video-node.d.ts"]) await copyFile(new URL(`src/${name}`,root),new URL(name,dist));
+await (await import("./build-web-page.mjs")).buildVideoPage();
 
 // RR-63: the lazy converter loader and the PNG and PDF format entries (`/png`, `/pdf`).
 for (const name of ["converters.js","png.js","png.d.ts","pdf.js","pdf.d.ts"]) await copyFile(new URL(`src/${name}`,root),new URL(name,dist));

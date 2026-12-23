@@ -15,7 +15,7 @@ installed package versions give the same bytes on every operating system.
 | --- | --- |
 | `opf create [output] [--title <text> [--language <tag>] \| --example <slug>]` | The seven-slide starter deck (language `en-US` unless `--language`), or one of core's bundled examples with the image files it names copied into `assets/` (`opf catalog examples` lists them). |
 | `opf validate <file\|dir\|->...` | The one checker: format, references, policy, accessibility, layout, content. Several files, folders and stdin in one run; `--format json\|text\|github`. |
-| `opf convert <input> <output>` | Any change of format: `.json`, `.opf.yaml`, `.opf.md` (and a plain `.md` input), `.pptx`, `.pdf`, `.png`, `.svg`, `.html`, `.zip`, or stdin and stdout. |
+| `opf convert <input> <output>` | Any change of format: `.json`, `.opf.yaml`, `.opf.md` (and a plain `.md` input), `.pptx`, `.pdf`, `.png`, `.svg`, `.html`, `.mp4`, `.zip`, or stdin and stdout. |
 | `opf edit <file> [output] --patch <patch>` | A JSON Patch, applied whole or not at all, the result checked. |
 | `opf format <file>... [output]` | Canonical key order and layout, in the form the file has. |
 | `opf diff <a> <b>` | What changed between two decks (`--format text\|json\|patch`). |
@@ -152,6 +152,7 @@ opf convert outline.md deck.opf.yaml                                 # a plain .
 opf convert deck.opf.json deck.opf.yaml --schema-comment
 opf convert deck.opf.md deck.html
 opf convert deck.opf.md deck.zip --to html
+opf convert deck.opf.md deck.mp4 --click-seconds 8
 opf convert deck.opf.md - --to pdf > deck.pdf
 ```
 
@@ -159,6 +160,7 @@ opf convert deck.opf.md - --to pdf > deck.pdf
 | --- | --- |
 | `.pdf`, `.pptx` | one file |
 | `.html` | one web page that presents the deck from any disk, without a network: slides, fonts, clips and speaker notes are inside it |
+| `.mp4` | a video of the whole deck at the times it sets, with its clips, their sound and captions, and its transitions. A Chrome or Edge that is installed on the computer records it (`OPF_BROWSER` names another one). A slide that waits for a click gets `--click-seconds` (default 5); `--height` and `--fps` set the size and rate (1080 and 30) |
 | `.zip` with `--to html` | an offline package: that page as `index.html`, `deck.opf.json`, the pictures and clips in `media/`, and `inventory.json` with the size and SHA-256 of every file |
 | `.png`, `.svg` | one file per slide beside the output, named after it: `slides/deck.png` writes `slides/deck-1.png`, `-2`, ... (the deck's slide numbers). One selected slide, or a one-slide deck, is written to the output itself. The extension is the format: `deck.png` is always PNG. With `{n}` in the output (`"slides/slide-{n}.png"`) the files are always numbered, even for one slide or one selected slide, and `{n}` is the deck's slide number (2 and 5 with `--slides 2,5`). `{n}` is the only placeholder: any other `{key}`, and `{n}` in `.pdf`, `.pptx`, `.zip` or a deck form, is a usage error (exit 2, `invalid-option`). |
 

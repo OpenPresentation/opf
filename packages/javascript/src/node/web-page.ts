@@ -73,27 +73,56 @@ function withPaths(value: unknown, paths: ReadonlyMap<string, string>): unknown 
 	return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, WORDS.has(key) && typeof entry === "string" ? entry : withPaths(entry, paths)]));
 }
 
-export interface WebPageRun {
+/** What the page and the video take. */
+export interface PresentRun {
 	presentation: unknown;
 	stem: string;
-	zip: boolean;
-	module: WebPageModule;
 	fonts: unknown;
 	renderOptions: Record<string, unknown>;
 	catalogs: readonly Catalog[];
 	date?: string;
 	continuation: boolean;
-	/** The pictures the deck draws, by source, and how a picture and a clip are read. */
-	pictures: readonly string[];
-	picture(source: string): { bytes: Uint8Array; mediaType: string } | undefined;
 	clip(source: string): Promise<Uint8Array | null>;
 	report(diagnostic: Diagnostic): void;
+}
+export interface WebPageRun extends PresentRun {
+	zip: boolean;
+	module: WebPageModule;
+	/** The pictures the deck draws, by source, and how one is read. */
+	pictures: readonly string[];
+	picture(source: string): { bytes: Uint8Array; mediaType: string } | undefined;
+}
+
+export interface VideoModule {
+	toVideo(deck: unknown, options: Record<string, unknown>): Promise<{ bytes: Uint8Array; width: number; height: number; duration: number }>;
+}
+export interface VideoRun extends PresentRun {
+	module: VideoModule;
+	clickSeconds: number;
+	fps?: number;
+	height?: number;
+}
+
+const notA = (source: string, kind: "video" | "captions") => new Error(`The file "${shown(source)}" is not ${kind === "video" ? "an MP4 or WebM clip" : "a WebVTT captions file"}.`);
+const shown = (source: string) => (source.length > 80 ? `${source.slice(0, 77)}...` : source);
+
+/** opf#1865: the deck as a video, recorded by the renderer in a browser that is installed on this computer. */
+export async function writeVideo(run: VideoRun): Promise<ExportFile> {
+	const { bytes, width, height } = await run.module.toVideo(run.presentation, {
+		fonts: run.fonts, renderOptions: { ...run.renderOptions, catalogs: run.catalogs }, ...(run.date ? { date: run.date } : {}), continuation: run.continuation, onDiagnostic: run.report,
+		clickSeconds: run.clickSeconds, ...(run.fps === undefined ? {} : { fps: run.fps }), ...(run.height === undefined ? {} : { height: run.height }),
+		mediaResolver: async (source: string, { kind }: { kind: "video" | "captions" }) => {
+			const file = await run.clip(source);
+			if (file && !clipType(file, kind)) throw notA(source, kind);
+			return file;
+		},
+	});
+	return { name: `${run.stem}.mp4`, type: "video/mp4", bytes, width, height };
 }
 
 export async function writeWebPage(run: WebPageRun): Promise<ExportFile> {
 	const folder = run.zip ? mediaFolder() : undefined;
 	const missing: string[] = [];
-	const shown = (source: string) => (source.length > 80 ? `${source.slice(0, 77)}...` : source);
 	let carried = 0;
 	const mediaResolver = async (source: string, { kind }: { kind: "video" | "captions" }) => {
 		let clip: Clip | undefined;
@@ -101,7 +130,7 @@ export async function writeWebPage(run: WebPageRun): Promise<ExportFile> {
 			const bytes = await run.clip(source);
 			if (!bytes) { missing.push(source); return undefined; }
 			const type = clipType(bytes, kind);
-			if (!type) throw new Error(kind === "video" ? `The file "${shown(source)}" is not an MP4 or WebM clip.` : `The file "${shown(source)}" is not a WebVTT captions file.`);
+			if (!type) throw notA(source, kind);
 			if (!folder && kind === "video" && (carried += bytes.length) > PAGE_CLIPS) throw new Error(`The clips are over ${PAGE_CLIPS / MEGABYTE} MB together, too much for one page; export a package instead (a .zip output with format html).`);
 			clip = { bytes, ...type };
 		} catch (error) {

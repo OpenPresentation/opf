@@ -16,7 +16,7 @@ import type { Finding, Presentation, ValidationReport } from "../core.js";
 import { OPFValidationError, validate } from "../validator.js";
 import { defaultCatalogs } from "./catalogs.js";
 import { OPFApiError, OPFExportError, OPFImportError, asApiError } from "../api-errors.js";
-import { type ExportFile, type ExportFormat, type ExportOptions, checkDate, checkRenamedOptions, checkScale } from "./export.js";
+import { type ExportFile, type ExportFormat, type ExportOptions, checkDate, checkRenamedOptions, checkScale, videoOptions } from "./export.js";
 import { checkOutputPattern, deckStem, expandOutputPattern, padNumber, writeFiles } from "./files.js";
 import { type Peer, type PptxModule, loadPptx } from "./peers.js";
 import { type ExportResult, type ImportResult, type PreparedExport, checkOptions, firstError, importPresentation, prepareExport, runPreparedExport } from "./pipeline.js";
@@ -112,12 +112,12 @@ export interface ConversionPlan {
 	imported?: ImportResult;
 }
 
-const EXPORT_EXTENSIONS: Record<string, ExportFormat> = { ".pdf": "pdf", ".pptx": "pptx", ".png": "png", ".svg": "svg", ".html": "html", ".htm": "html" };
-const FORMATS: readonly ConvertFormat[] = ["pdf", "pptx", "png", "svg", "html", "json", "yaml", "markdown"];
+const EXPORT_EXTENSIONS: Record<string, ExportFormat> = { ".pdf": "pdf", ".pptx": "pptx", ".png": "png", ".svg": "svg", ".html": "html", ".htm": "html", ".mp4": "mp4" };
+const FORMATS: readonly ConvertFormat[] = ["pdf", "pptx", "png", "svg", "html", "mp4", "json", "yaml", "markdown"];
 const DECK_MEDIA: Record<DeckFormat, string> = { json: "application/json", yaml: "application/yaml", markdown: "text/markdown" };
 const ZIP_MEDIA = "application/zip";
 const INPUTS = ".pptx, .opf.md, .yaml, .yml or .json";
-const OUTPUTS = ".pdf, .pptx, .png, .svg, .html, .zip, .opf.md, .yaml, .yml or .json";
+const OUTPUTS = ".pdf, .pptx, .png, .svg, .html, .mp4, .zip, .opf.md, .yaml, .yml or .json";
 const DECKS = ".opf.md, .yaml, .yml or .json";
 
 const invalid = (message: string, details?: Record<string, unknown>) => new OPFApiError(message, "invalid-option", details ? { details } : {});
@@ -187,7 +187,7 @@ function targetOf(output: string | undefined, options: ConvertOptions, flags: bo
 }
 
 /** The options of an export output. A deck output takes none of them. */
-const EXPORT_ONLY = ["slides", "includeHidden", "paginate", "scale", "raster", "text", "charts", "diagrams", "provenance", "images", "bodyText", "smartArt", "slideNumbers", "typefaces", "reader", "embedFonts", "as", "date", "fonts", "assetDir", "offline"] as const;
+const EXPORT_ONLY = ["slides", "includeHidden", "paginate", "scale", "raster", "text", "charts", "diagrams", "provenance", "images", "bodyText", "smartArt", "slideNumbers", "typefaces", "reader", "embedFonts", "as", "date", "fonts", "assetDir", "offline", "clickSeconds", "fps", "height"] as const;
 const given = (value: unknown) => value !== undefined && value !== false && !(Array.isArray(value) && value.length === 0);
 
 /** Which option applies to which format (`opf convert`'s rule), with each option named as the command's flag when `flags` is set. */
@@ -201,7 +201,7 @@ function checkApplicable(source: Source, target: Target, options: ConvertOptions
 	if (given(options.signals) && source.kind !== "pptx") throw invalid(`${name("signals")} applies to a .pptx input.`);
 	if (target.kind === "deck") {
 		const extra = EXPORT_ONLY.filter((key) => given(options[key]));
-		if (extra.length) throw invalid(`${names(...extra)} ${extra.length === 1 ? "applies" : "apply"} to export outputs (pdf, pptx, png, svg, html), not to a deck written as ${target.format}.`);
+		if (extra.length) throw invalid(`${names(...extra)} ${extra.length === 1 ? "applies" : "apply"} to export outputs (pdf, pptx, png, svg, html, mp4), not to a deck written as ${target.format}.`);
 		return;
 	}
 	const format = target.format;
@@ -213,6 +213,9 @@ function checkApplicable(source: Source, target: Target, options: ConvertOptions
 	if (options.scale !== undefined && format !== "png" && format !== "pdf" && !(format === "pptx" && options.as === "images")) throw invalid(`${name("scale")} applies to png output (and raster pdf, and pptx ${flags ? "--as images" : 'with as: "images"'}).`);
 	if (given(options.includeHidden) && format === "pptx") throw invalid(`${name("includeHidden")} applies to per-slide image and PDF output; the PPTX keeps a hidden slide as a hidden slide.`);
 	if (options.slides !== undefined && format === "pptx") throw invalid(`${name("slides")} is not available for pptx output: the whole presentation is exported.`);
+	const video = videoOptions(options, name);
+	if (video && format !== "mp4") throw invalid(`${video} applies to mp4 output.`);
+	if ((given(options.includeHidden) || options.slides !== undefined) && format === "mp4") throw invalid(`${name(given(options.includeHidden) ? "includeHidden" : "slides")} is not available for mp4 output: the video has every slide that is not hidden.`);
 	if ((given(options.includeHidden) || options.slides !== undefined) && format === "html") throw invalid(`${names(...(["includeHidden", "slides"] as const).filter((key) => given(options[key])))} ${given(options.includeHidden) && options.slides !== undefined ? "are" : "is"} not available for html output: the page has the whole presentation, and a hidden slide opens only from a link to it.`);
 	if (options.text !== undefined && format !== "svg") throw invalid(`${name("text")} applies to svg output.`);
 	checkScale(options.scale, name("scale"));
@@ -339,7 +342,7 @@ export async function planConversion(input: ConvertInput, output: string | undef
 	if (output === undefined) return done(drawn.map((file) => ({ name: file.name, type: file.type, bytes: file.bytes, ...facts(file) })));
 
 	const single = (file: ExportFile) => done([{ name: path.basename(output), path: output, type: file.type, bytes: file.bytes, ...facts(file) }]);
-	if (target.format === "pdf" || target.format === "pptx" || target.format === "html") return single(drawn[0] as ExportFile);
+	if (target.format === "pdf" || target.format === "pptx" || target.format === "html" || target.format === "mp4") return single(drawn[0] as ExportFile);
 	// One file per slide, numbered to the width of the largest slide number written (`1` to `9`, `01` to `99`, `001`...).
 	const largest = Math.max(...drawn.map((file) => file.slide ?? 0));
 	const stem = path.basename(output, path.extname(output));

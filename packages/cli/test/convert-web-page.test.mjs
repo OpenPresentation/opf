@@ -102,3 +102,11 @@ test("a file that is no clip, or is not there, is reported and left out", async 
 test("slides and hidden-slide flags do not apply to a page", () => {
 	for (const flags of [["--slides", "1"], ["--include-hidden"], ["--scale", "2"], ["--reader", "keynote"]]) assert.equal(run("deck.opf.json", "flags.html", ...flags).status, 2, flags.join(" "));
 });
+
+test("deck.mp4 takes its own flags only, and says what to install without a browser", () => {
+	for (const flags of [["--slides", "1"], ["--include-hidden"], ["--fps", "0"], ["--height", "x"], ["--scale", "2"]]) assert.equal(run("deck.opf.json", "flags.mp4", ...flags).status, 2, flags.join(" "));
+	for (const output of ["flags.pdf", "flags.opf.yaml"]) assert.equal(run("deck.opf.json", output, "--click-seconds", "4").status, 2, output);
+	const result = spawnSync(process.execPath, [executable, "convert", "deck.opf.json", "none.mp4"], { cwd: temp, encoding: "utf8", env: { ...process.env, OPF_BROWSER: path.join(temp, "no-browser") } });
+	assert.notEqual(result.status, 0);
+	assert.match(result.stdout + result.stderr, /There is no browser at/);
+});
