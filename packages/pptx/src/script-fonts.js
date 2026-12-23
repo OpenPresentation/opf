@@ -7,7 +7,7 @@
 // When the resolver throws for a deck, the exporter writes what it wrote before FF-07 (lang="en-US", empty theme ea/cs, no
 // rtl) and reports `language-export-unavailable`.
 import {numberRanges, paragraphDirection, physicalAlignment, plainLanguageTag, resolveScriptFonts as coreResolveScriptFonts} from "@openpresentation/opf/composition";
-import {protectNativeLatinText} from "./native-language-provenance.js";
+import {markRightToLeftPhrases, protectNativeLatinText} from "./native-language-provenance.js";
 
 // OPF 0.15 (FA-23): core resolves the font-scheme references a deck or a language object names against the document's
 // catalogs and the host's registered `catalogs` (Catalog[]), the same option the slide context takes. `catalogs` is passed
@@ -439,6 +439,7 @@ export function partScriptFonts(path, xml, plan, slideIndex) {
     xml = xml.replace(/<p:(sp|graphicFrame)>[\s\S]*?<\/p:\1>/g, shape =>
       runScriptFonts(shape, resolved, /<p:cNvPr\b[^>]*\bname="OPF heading /.test(shape)));
     if (resolved.rtl) xml = protectNativeLatinText(tableRtl(paragraphRtl(xml, resolved.direction)), resolved.lang);
+    else xml = markRightToLeftPhrases(xml);
   } else if (/^ppt\/(?:charts\/chart(?:Ex)?|notesSlides\/notesSlide)\d+\.xml$/.test(path)) {
     xml = runScriptFonts(xml, resolved, false);
     if (resolved.rtl && path.startsWith("ppt/notesSlides/")) xml = paragraphRtl(xml, resolved.direction, {notes: true});

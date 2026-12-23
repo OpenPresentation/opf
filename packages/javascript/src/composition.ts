@@ -4568,7 +4568,7 @@ export interface RichTextFragment {
   kind?: 'tab' | 'marker';
   text: string; runIndex: number; start: number; end: number;
   x: number; width: number; fontSize: number; baselineShift: number;
-  /** A marker only: the size the exporter writes (the marked run's size); `fontSize` is the glyph PowerPoint draws for it (2/3). */
+  /** A marker, superscript or subscript: the size of the text it belongs to, which the exporter writes; PowerPoint itself draws a raised or lowered run at 2/3 of it. `fontSize` is the size drawn here. */
   nominalSize?: number;
   style: TextStyle; run: RichTextRun;
 }
@@ -4752,7 +4752,7 @@ function richTextLayouter(input: readonly (string | RichTextRun)[], box: LayoutB
         const a=Math.max(start,entry.start),b=Math.min(end,entry.end);if(b<=a)continue;
         const text=whole.slice(a,b),normalSize=entry.run.fontSize!==undefined?entry.run.fontSize*4/3*ratio:fontSize;
         const script=entry.run.superscript||entry.run.subscript;
-        const size=script?paint(normalSize*0.7):paint(normalSize),baselineShift=entry.run.superscript?-normalSize*.35:entry.run.subscript?normalSize*.2:0;
+        const size=script?paint(normalSize*0.7):paint(normalSize),nominal=script?{nominalSize:paint(normalSize)}:{},baselineShift=entry.run.superscript?-normalSize*.35:entry.run.subscript?normalSize*.2:0;
         const measure=textWidthMeasurer(entry.style,options.textMeasurement);
         let cursor=0;
         for(const [index,segment] of text.split('\t').entries()) {
@@ -4760,12 +4760,12 @@ function richTextLayouter(input: readonly (string | RichTextRun)[], box: LayoutB
             const tabStart=a+cursor,tabWidth=measure(' ',size)*4;
             if(!Number.isFinite(tabWidth)||tabWidth<=0)throw new RangeError('Rich text tabs require a positive finite measured space advance.');
             const next=(Math.floor(x/tabWidth+1e-9)+1)*tabWidth;
-            result.push({kind:'tab',text:'\t',runIndex:entry.runIndex,start:tabStart-entry.start,end:tabStart-entry.start+1,x,width:next-x,fontSize:size,baselineShift,style:entry.style,run:entry.run});
+            result.push({kind:'tab',text:'\t',runIndex:entry.runIndex,start:tabStart-entry.start,end:tabStart-entry.start+1,x,width:next-x,fontSize:size,...nominal,baselineShift,style:entry.style,run:entry.run});
             x=next;cursor++;
           }
           if(segment) {
             const width=measure(segment,size),segmentStart=a+cursor;
-            result.push({text:segment,runIndex:entry.runIndex,start:segmentStart-entry.start,end:segmentStart-entry.start+segment.length,x,width,fontSize:size,baselineShift,style:entry.style,run:entry.run});
+            result.push({text:segment,runIndex:entry.runIndex,start:segmentStart-entry.start,end:segmentStart-entry.start+segment.length,x,width,fontSize:size,...nominal,baselineShift,style:entry.style,run:entry.run});
             x+=width;cursor+=segment.length;
           }
         }

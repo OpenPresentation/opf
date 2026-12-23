@@ -76,9 +76,11 @@ export const HISTOGRAM_SELECTION=Object.freeze({slideIndex:2,seriesIndex:1,point
 // Previous: {bytes:244902,sha256:'729a6f345135d70222a40a1b109e58045b8546a39416ac975dd0451faf555cd6'}.
 // PNG engine (opf#1833, 2026-12-22; under the owner's standing yes of 2026-12-18 to refresh locked test files that an approved change moves): resvg-napi replaces resvg-js. Part-by-part comparison with an export of the old engine (which reproduces the previous pin): only the fallback pictures ppt/media/image-1-1.png, image-4-1.png, image-5-1.png and image-6-1.png differ, each only in how the PNG file is packed (decoded pixels identical); no slide, layout, chart, workbook, theme or document part differs.
 // Previous: {bytes:244963,sha256:'48bae71da45bc3142f14d76227a707b4258cbe361879f243d8d7d37d6545cf0c'}.
-// Chart and column defaults (2026-12-23, the owner's yes to the drawing changes with before and after pictures). Part-by-part comparison with the export of origin/main 2c6d2c097 (which reproduces the previous pin): only ppt/charts/chart7.xml (gapWidth 80, was 150, and the caption's edge) and the column gap of slideLayout20, 38, 41, 44 and 45 differ.
+// opf#1554 (2026-12-23), compared part by part with the export of origin/main 58d7386f3: only ppt/charts/chart7.xml differs, the inner plot of a bar chart with a value below zero.
 // Previous: {bytes:239947,sha256:'8fbb0079155ccbdd65641ac8c2b8f8dec1644eb5cd39255a645fe6a0892f8502'}.
-export const HISTOGRAM_SOURCE_ARCHIVE=Object.freeze({bytes:239948,sha256:'e37cf74a0b7afdf5ed59c337fbe69f8fe3c7f9d608189d6da51a369276dc9896'});
+// Chart and column defaults (2026-12-23, the owner's yes to the drawing changes with before and after pictures). Part-by-part comparison with the export of origin/main 2c6d2c097 (which reproduces the previous pin): only ppt/charts/chart7.xml (gapWidth 80, was 150, and the caption's edge) and the column gap of slideLayout20, 38, 41, 44 and 45 differ.
+// Previous: {bytes:239952,sha256:'8ea35505bdbff81e591519414d4de01d7ab50c63623d05c6b0d1669cf961a469'}.
+export const HISTOGRAM_SOURCE_ARCHIVE=Object.freeze({bytes:239945,sha256:'fd684bfdc14f7f4f97cf43d4c4b208854a180a2901ac31016d1a047449a152c1'});
 export const HISTOGRAM_SOURCE_ARCHIVE_BEFORE_RR105_PICTURE=Object.freeze({bytes:184592,sha256:'04c92723efe8485678dc087ab88506486542aee860ad7bc4db11005600ab55fb'});
 const keys=(value,names)=>assert.deepEqual(Object.keys(value).sort(),[...names].sort());
 const modelHash=value=>digest(Buffer.from(JSON.stringify(value)));

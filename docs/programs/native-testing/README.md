@@ -89,7 +89,7 @@ The layout as built, all under `scripts/native-acceptance/`. How a run is starte
 2. `pnpm native keynote --tier smoke` runs end to end on the Mac.
 3. The LibreOffice nightly job's artifact is in the shared result format.
 4. The PowerPoint driver on Windows writes the same files, as agreed on opf#1468.
-5. The Keynote table in `skills/opf-export/SKILL.md` is generated from the known-difference data, and a check fails when they drift.
+5. The Keynote table in `skills/opf-export/references/keynote.md` is generated from the known-difference data, and a check fails when they drift.
 6. `docs/release-process.md` says where a native run sits, who starts it and what blocks a release.
 
 ## Invariants

@@ -71,10 +71,13 @@ for (const expected of cases) {
   for (const [name, value] of Object.entries(xml)) assert.equal(XMLValidator.validate(value), true, `${expected.id} ${name} is well-formed XML`);
   assert.deepEqual(diagnostics.filter(diagnostic => diagnostic.code.startsWith('language')), [], `${expected.id} language resolves`);
 
-  // lang: the curated OOXML culture tag, on every run, end-of-paragraph and default run property; never altLang.
+  // lang: the curated OOXML culture tag, on every run, end-of-paragraph and default run property. In a right-to-left deck a left-to-right line
+  // of Latin text (the table's "x1" cell) is English beside that tag, or PowerPoint orders its words from right to left (opf#1873).
   assert.equal(resolved.lang, record.ooxmlLang, `${expected.id} curated OOXML tag`);
-  assert.deepEqual([...langs(xml)], [record.ooxmlLang], `${expected.id} lang`);
-  assert.ok(!Object.values(xml).some(value => /\saltLang="/.test(value)), `${expected.id} writes no altLang`);
+  const latinRuns = Object.values(xml).flatMap(value => value.match(/<a:rPr\b[^>]*\saltLang="[^>]*>/g) ?? []);
+  assert.deepEqual([...langs(xml)].filter(lang => !latinRuns.length || lang !== 'en-US'), [record.ooxmlLang], `${expected.id} lang`);
+  assert.equal(latinRuns.length > 0, !!expected.rtl, `${expected.id} writes altLang only for the Latin lines of a right-to-left deck`);
+  assert.ok(latinRuns.every(run => run.includes(` lang="en-US" altLang="${record.ooxmlLang}"`)), `${expected.id} Latin lines`);
 
   // Theme: latin is the chosen heading/body family. FF-49: a theme ea/cs is written only for the slot the language
   // (or the font scheme) supplies a script font for, exactly as Office leaves the others empty; a Japanese deck
@@ -285,7 +288,7 @@ for (const expected of cases) {
   assert.ok(diagnostics.includes('mixed-run-languages'));
   // Values that name no language are not counted.
   const noLanguage = Object.fromEntries(Object.entries(entries).map(([name, value]) => [name, /^ppt\/slides\/slide\d+\.xml$/.test(name)
-    ? new TextEncoder().encode(strFromU8(value).replace(/(<a:rPr\b[^>]*?\slang=")(?:ar-SA|fr-FR)"/g, '$1x-none"')) : value]));
+    ? new TextEncoder().encode(strFromU8(value).replace(/\slang="en-US" altLang="ar-SA"/g, ' lang="ar-SA"').replace(/(<a:rPr\b[^>]*?\slang=")(?:ar-SA|fr-FR)"/g, '$1x-none"')) : value]));
   const none = [];
   assert.equal((await fromPptx(zipSync(noLanguage), {onDiagnostic: diagnostic => none.push(diagnostic.code)})).language, undefined);
   assert.ok(none.includes('rtl-language-mismatch'));

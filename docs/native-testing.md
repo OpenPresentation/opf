@@ -143,7 +143,7 @@ Open its sheet and decide whose difference it is:
    `scripts/native-acceptance/known/<target>.json`, or add the slide to an existing record's `where`. A record has an `id`, the
    places (`where`: deck, variant, slide), what a user `sees`, `whose: application`, the `workaround` and `workaroundTried`, the
    `issue` if there is one, and `firstSeen` and `lastSeen`. Set `skill: true` only when an author can act on it; then run
-   `pnpm build:native-known`, which regenerates the Keynote table in `skills/opf-export/SKILL.md`.
+   `pnpm build:native-known`, which regenerates the Keynote table in `skills/opf-export/references/keynote.md`.
 3. **OPF's defect** (its file, its importer reading the application's copy, or its preview when the preview is wrong and the
    exported file is right): open an issue, add a record with `whose: opf-file`, `opf-importer` or `preview` and that issue,
    and fix it. A failed import is recorded with `importError`, the
