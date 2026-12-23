@@ -1135,7 +1135,7 @@ export interface ComposedImage {
   calloutFrame?: LayoutBox;
   /** Allocated region, equal to the item's box: the flow cell (after any card padding and caption band) or the placement band. */
   region: LayoutBox;
-  /** Picture frame inside the region: the band inside the slide padding for an inset placement, then the largest centered box with `aspectRatio` (a circle uses 1). */
+  /** Picture frame inside the region: the band inside the slide padding for an inset placement, then the largest box with `aspectRatio` (a circle uses 1), centered or at the anchor. */
   box: LayoutBox;
   /** The effective fit: the block's own fit, else the effective design.image.fit, else cover, with `auto` resolved for this frame (autoImageFit). */
   fit: ImageFit;
@@ -1712,7 +1712,7 @@ function diagramMeasure(memo: TextMeasurement | undefined, body: string, code: s
  * Picture geometry of one image block in its region (FA-22): the frame (the frame area, then the aspect ratio), the mask,
  * the line, opacity, recolor and overlay: the treatments 0.14 drew on the slide picture, applied to image blocks.
  */
-function composeImage(host: Record<string, any>, hostPath: string, region: LayoutBox, frameArea: LayoutBox, context: { fit?: ImageFitOption; scale: number; mirrorSide: (side: string) => string; diagnostics: LayoutDiagnostic[]; assets: unknown; placement?: ComposedPlacement; anchor?: RegionAnchor; callout?: (text: string, box: LayoutBox, path: string) => ComposedImageCallout; canvas?: { width: number; height: number }; ownFrame?: boolean; anchorX?: RegionAnchorX; rtl?: boolean }): ComposedImage {
+function composeImage(host: Record<string, any>, hostPath: string, region: LayoutBox, frameArea: LayoutBox, context: { fit?: ImageFitOption; scale: number; mirrorSide: (side: string) => string; diagnostics: LayoutDiagnostic[]; assets: unknown; placement?: ComposedPlacement; anchor?: RegionAnchor; beside?: boolean; callout?: (text: string, box: LayoutBox, path: string) => ComposedImageCallout; canvas?: { width: number; height: number }; ownFrame?: boolean; anchorX?: RegionAnchorX; rtl?: boolean }): ComposedImage {
   const kindName = isPresetShape(host.shape) ? host.shape : 'rect';
   const { scale } = context;
   const requested: ImageFitOption = (IMAGE_FITS as readonly unknown[]).includes(host.fit) ? host.fit : context.fit ?? 'cover';
@@ -1724,7 +1724,7 @@ function composeImage(host: Record<string, any>, hostPath: string, region: Layou
   const aspect = context.ownFrame ? undefined : kindName === 'ellipse' ? 1 : finite(host.aspectRatio, Number.MIN_VALUE, 10);
   if (aspect) {
     const frameWidth = Math.min(box.width, box.height * aspect), frameHeight = frameWidth / aspect;
-    box = { x: box.x + (box.width - frameWidth) / 2, y: box.y + (box.height - frameHeight) / 2, width: frameWidth, height: frameHeight };
+    box = { x: box.x + (box.width - frameWidth) / 2, y: box.y + (context.beside && context.anchor ? anchoredOffset(box.height - frameHeight, context.anchor) : (box.height - frameHeight) / 2), width: frameWidth, height: frameHeight };
   }
   // LH-104: `auto` is decided on the frame the picture would fill (the cell, or the frame the block shapes), before a contained
   // picture's frame takes the picture's own proportions; preview and export both draw the composed fit.
@@ -1736,7 +1736,7 @@ function composeImage(host: Record<string, any>, hostPath: string, region: Layou
     box = { x: box.x + anchoredOffsetX(box.width - frameWidth, context.anchorX, context.rtl), y: box.y, width: frameWidth, height: frameWidth / pictureAspect };
   }
   // ... and it sits at the region's anchor (top, middle or bottom of the cell) instead of always centered. A frame the block sets
-  // with aspectRatio or a circle shape stays centered, as the schema says.
+  // with aspectRatio or a circle shape takes the same place beside other blocks (`beside`, opf#1623), and stays centered on its own.
   if (context.anchor && fit === 'contain' && !aspect && box.height < frameArea.height) box.y = frameArea.y + anchoredOffset(frameArea.height - box.height, context.anchor);
   box = roundBox(box);
   const focus = authoredFocus(host.focus) ?? (pictureAspect ? defaultImageFocus(box, fit, pictureAspect) : imageFocus(undefined));
@@ -11748,7 +11748,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const context = { ...imageContext(undefined, anchor, settings), ...(coverPictures.has(node) ? { fit: 'cover' as const } : {}) };
       if (composeImage(host, node.hostPath ?? node.path, frameBox, frameBox, { ...context, diagnostics: [], callout: undefined }).fit === 'cover') { imageHost = host; box = frameBox; frameBox = undefined; }
     }
-    const image = node.field === 'image' ? composeImage(imageHost, node.hostPath ?? node.path, box, box, { ...imageContext(undefined, sizedDown, settings), ...(ownSize && sizesBothSides(ownSize) && imageHost.aspectRatio === undefined ? { ownFrame: true } : {}), ...(coverPictures.has(node) ? { fit: 'cover' as const } : {}) }) : undefined;
+    const image = node.field === 'image' ? composeImage(imageHost, node.hostPath ?? node.path, box, box, { ...imageContext(undefined, sizedDown, settings), beside: !node.lone && !node.fills, ...(ownSize && sizesBothSides(ownSize) && imageHost.aspectRatio === undefined ? { ownFrame: true } : {}), ...(coverPictures.has(node) ? { fit: 'cover' as const } : {}) }) : undefined;
     // IM1: the caption of a picture shown whole in a bled region's cell starts at the picture's edge, as wide as the picture.
     if (caption && image && wholePictures.has(node) && caption.position !== 'above' && image.box.width < captionArea.width - 1) caption = captionOf(node, { ...captionArea, x: image.box.x, width: image.box.width }) ?? caption;
     if (caption && ownSize && image) {
