@@ -205,12 +205,12 @@ test('nightly.yml: schedule, dispatch and call; never a pull request or push; ev
   const triggers = triggersOf(nightly);
   for (const trigger of ['schedule', 'workflow_dispatch', 'workflow_call']) assert.match(triggers, new RegExp(`^ {2}${trigger}:`, 'mu'), trigger);
   assert.doesNotMatch(triggers, /pull_request|push:|merge_group/u);
-  assert.match(nightly, /os: \[windows-latest, macos-latest\]/u);
+  assert.match(nightly, /os: \[windows-latest, macos-15-intel\]/u);
   assert.match(nightly, /node: \[22, 26\]/u);
   for (const id of ['cli-portability', 'installed', 'pptx-windows', 'editor-macos', 'editor-windows', 'editor-linux', 'node-range', 'packed-linux', 'registry', 'npm12-consumer', 'audit', 'platform-residual', 'libreoffice', 'output-comparison', 'flake', 'report']) assert.ok(jobsOf(nightly).some((entry) => entry.id === id), `nightly.yml has ${id}`);
   assert.match(nightly, /name: Installed candidates \(\$\{\{ matrix\.os \}\}\)/u, 'the old check name is kept');
   assert.match(job(nightly, 'pptx-windows').text, /native-tab-control-v2\.ps1 -PureRegression/u);
-  assert.match(job(nightly, 'editor-macos').text, /runs-on: macos-15/u);
+  assert.match(job(nightly, 'editor-macos').text, /runs-on: macos-15-intel/u);
   assert.match(job(nightly, 'editor-windows').text, /runs-on: windows-latest/u);
   // opf#1319: what left verify runs here: the perf suite on Linux and Windows, the playground suite on Linux (verify runs it only when
   // packages/editor changed).

@@ -116,15 +116,19 @@ test('a deck that writes none of the fields composes its furniture as before', (
   assert.equal(geometry.design.header, undefined);
 });
 
-test("a theme's and a layout record's design.footer take only the text fields, never zones", () => {
+test("a theme's and a layout record's design.footer take 'none' or text fields, never zones", () => {
   const theme = (footer) => ({ name: 'House', colorScheme: 'studio', fontScheme: 'figtree', design: { footer } });
   const withTheme = (footer) => ({ ...deck({ theme: 'house:footer-theme' }), catalogs: { house: { source: 'pkg:@example/house', themes: { 'footer-theme': theme(footer) } } } });
   const themeErrors = (footer) => validate(withTheme(footer)).findings.filter((finding) => finding.severity === 'error' && finding.path.startsWith('/catalogs/')).map((finding) => finding.path);
+  assert.deepEqual(themeErrors('none'), []);
+  assert.deepEqual(themeErrors(false), ['/catalogs/house/themes/footer-theme/design/footer']);
   assert.deepEqual(themeErrors({ fontWeight: 600, color: 'primary', caps: 'all' }), []);
   assert.deepEqual(themeErrors({ start: { text: 'Zone' } }), ['/catalogs/house/themes/footer-theme/design/footer/start']);
-  const layout = (footer) => ({ name: 'Plain', regions: [{ name: 'body', area: [1, 1] }], areas: ['body'], design: { footer } });
+  const layout = (footer) => ({ name: 'Plain', direction: 'column', regions: [{ name: 'body' }], design: { footer } });
   const withLayout = (footer) => ({ ...deck({}, [{ layout: 'house:plain', items: ['a'] }]), catalogs: { house: { source: 'pkg:@example/house', layouts: { plain: layout(footer) } } } });
   const layoutErrors = (footer) => validate(withLayout(footer)).findings.filter((finding) => finding.severity === 'error' && /\/design\/footer/.test(finding.path)).map((finding) => finding.path);
+  assert.deepEqual(layoutErrors('none'), []);
+  assert.deepEqual(layoutErrors('hidden'), ['/catalogs/house/layouts/plain/design/footer']);
   assert.deepEqual(layoutErrors({ fontSize: 14 }), []);
   assert.deepEqual(layoutErrors({ end: { text: 'Zone' } }), ['/catalogs/house/layouts/plain/design/footer/end']);
 });
@@ -139,4 +143,27 @@ test('a slide footer that names only text fields keeps the deck zones and restyl
   assert.ok(styled.some((text) => /harbor survey/i.test(text)), `deck zones kept: ${styled.join(' | ')}`);
   const replaced = footerParts(document, 1).filter((part) => part.type === 'text').map((part) => part.text);
   assert.deepEqual(replaced, ['Appendix']);
+});
+
+test('a layout can hide each inherited part independently, while slide zones win over a layout', () => {
+  for (const kind of ['header', 'footer']) {
+    const other = kind === 'header' ? 'footer' : 'header';
+    const inline = { name: 'Plain', direction: 'column', regions: [{name: 'body'}], design: { [kind]: 'none' } };
+    const theme = { name: 'House', colorScheme: 'studio', fontScheme: 'figtree', design: { [other]: 'none' } };
+    const catalogs = { house: { source: 'pkg:@example/house', layouts: { plain: inline }, themes: { quiet: theme } } };
+    const design = { theme: 'house:quiet', [kind]: { ...zones, fontSize: 8 }, [other]: { center: { text: 'Keep' } } };
+    const base = { layout: 'house:plain', blocks: [{ text: 'Example', region: 'body' }] };
+    const document = { ...deck(design, [base]), catalogs };
+    const invalid = errors(document).filter(path => path.includes('/catalogs/'));
+    assert.deepEqual(invalid, []);
+    const parts = (slide) => composeSlide(slide, { presentation: document, layout: inline, themeDesign: theme.design }).furniture.parts;
+    assert.deepEqual(parts(base).map(p => [p.kind, p.text]), [[other, 'Keep']]);
+    const styled = { ...base, design: { [kind]: { caps: 'all' } } };
+    assert.deepEqual(parts(styled).map(p => p.kind), [other]);
+    assert.deepEqual(validate(document).findings.filter(f => f.ruleId === 'opf/header-footer-size-raised'), []);
+    const own = { ...base, design: { [kind]: { center: { text: 'Local' } }, [other]: 'none' } };
+    assert.deepEqual(parts(own).map(p => [p.kind, p.text]), [[kind, 'Local']]);
+    const visible = { ...document, slides: [base, own] };
+    assert.deepEqual(validate(visible).findings.filter(f => f.ruleId === 'opf/header-footer-size-raised').map(f => f.path), ['/design/' + kind + '/fontSize']);
+  }
 });

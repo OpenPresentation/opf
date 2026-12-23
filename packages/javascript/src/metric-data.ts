@@ -5,10 +5,10 @@
 // before measuring, so layout measures the text that is drawn and every engine draws its result; no engine computes on its own.
 //
 // Browser-safe and synchronous: no file access, no network, no clock.
-import { chartNumber, datasetColumnDeclaration, formatDataNumber, numberFormatError, type DataDiagnostic } from './chart-data.js';
+import { chartNumber, datasetColumnDeclaration, type DataDiagnostic } from './chart-data.js';
 import { compareTimeKeys, timeOrderKey } from './chart-time-order.js';
+import { formatMetricNumber, metricFormatError, metricFormatText, unscaledLetter } from './metric-format.js';
 import { metricGaugeDiagnostics } from './metric-gauge.js';
-import { numberPatternSection, numberPatternSections, numberPatternText } from './variables.js';
 
 export type DataConditionOperator = '=' | '!=' | '<' | '<=' | '>' | '>=' | 'in';
 export type DataConditionValue = string | number | boolean | null;
@@ -213,14 +213,6 @@ function withSigns(format: string): string {
 const DEFAULT_DIFFERENCE_FORMAT = '+#,##0.##;-#,##0.##;0';
 const DEFAULT_PERCENT_FORMAT = '+0%;-0%;0%';
 
-/** The literal text printed before and after a pattern's numeric part (first section; quotes and escapes read). */
-function printedAround(format: string): string[] {
-  const section = numberPatternSection(numberPatternSections(format)?.[0] ?? '');
-  return section ? [numberPatternText(section.prefix), numberPatternText(section.suffix)].map(text => text.trim()).filter(Boolean) : [];
-}
-
-const textOf = (number: number, format: string | undefined, language: string | undefined): string => formatDataNumber(number, format, language);
-
 // ---------------------------------------------------------------------------------------------------------------
 // resolveMetric
 
@@ -250,7 +242,7 @@ function resolveMetricData(metric: unknown, datasets: unknown, options: ResolveM
   const better = metric.better === 'up' || metric.better === 'down' ? metric.better : undefined;
   let format = typeof metric.format === 'string' && metric.format !== '' ? metric.format : undefined;
   if (metric.format !== undefined) {
-    const error = numberFormatError(metric.format);
+    const error = metricFormatError(metric.format);
     if (error) { diagnostics.push({ code: 'number-format-invalid', severity: 'error', path: at(base, 'format'), message: error }); format = undefined; }
   }
   const link = asMetricData(metric.data);
@@ -285,7 +277,7 @@ function resolveMetricData(metric: unknown, datasets: unknown, options: ResolveM
       const baseline = delta && delta.compare !== undefined && delta.compare !== 'previous' && 'filter' in delta.compare ? delta.compare.filter : undefined;
       const baselineColumns = baseline ? checkFilter(baseline, at(base, 'data', 'delta', 'compare', 'filter')) : [];
       if (delta?.format !== undefined) {
-        const error = numberFormatError(delta.format);
+        const error = metricFormatError(delta.format);
         if (error) diagnostics.push({ code: 'number-format-invalid', severity: 'error', path: at(base, 'data', 'delta', 'format'), message: error });
       }
       if (field) valueFormat = format ?? field.format;
@@ -340,8 +332,8 @@ function resolveMetricData(metric: unknown, datasets: unknown, options: ResolveM
                 const own = delta.format;
                 const fromColumn = delta.field !== undefined && deltaField?.format !== undefined ? withSigns(deltaField.format) : undefined;
                 const fallback = as === 'percent' ? DEFAULT_PERCENT_FORMAT : field.format ? withSigns(field.format) : DEFAULT_DIFFERENCE_FORMAT;
-                const pattern = own && !numberFormatError(own) ? own : fromColumn ?? fallback;
-                computedDelta = { number, text: textOf(number, pattern, language), format: pattern };
+                const pattern = own && !metricFormatError(own) ? own : fromColumn ?? fallback;
+                computedDelta = { number, text: formatMetricNumber(number, pattern, language), format: pattern };
               }
             }
           }
@@ -353,7 +345,7 @@ function resolveMetricData(metric: unknown, datasets: unknown, options: ResolveM
   const valueNumber = computedValue?.kind === 'number' ? computedValue.value : undefined;
   const shown: ResolvedMetricValue = (() => {
     if (resolved && computedValue) {
-      if (computedValue.kind === 'number') return valueFormat ? { text: textOf(computedValue.value, valueFormat, language), number: computedValue.value, format: valueFormat, isNumber: true, computed: true } : { text: textOf(computedValue.value, undefined, language), number: computedValue.value, isNumber: true, computed: true };
+      if (computedValue.kind === 'number') return valueFormat ? { text: formatMetricNumber(computedValue.value, valueFormat, language), number: computedValue.value, format: valueFormat, isNumber: true, computed: true } : { text: formatMetricNumber(computedValue.value, undefined, language), number: computedValue.value, isNumber: true, computed: true };
       return { text: String('cell' in computedValue ? computedValue.cell : ''), isNumber: false, computed: true };
     }
     return shownValue(metric.value, false, format, language);
@@ -379,7 +371,7 @@ function resolveMetricData(metric: unknown, datasets: unknown, options: ResolveM
     derived.push('delta');
     deltaShown = { text: computedDelta.text, number: computedDelta.number, computed: true };
   } else if (typeof metric.delta === 'number' && Number.isFinite(metric.delta) && format !== undefined) {
-    const text = textOf(metric.delta, withSigns(format), language);
+    const text = formatMetricNumber(metric.delta, withSigns(format), language);
     drawn.delta = text;
     numbers.delta = metric.delta;
     deltaShown = { text, number: metric.delta, computed: false };
@@ -396,14 +388,19 @@ function resolveMetricData(metric: unknown, datasets: unknown, options: ResolveM
   }
 
   // The unit the number format already prints (or the linked column's).
-  if (typeof metric.unit === 'string' && metric.unit.trim() !== '' && valueFormat !== undefined && !numberFormatError(valueFormat)) {
+  if (typeof metric.unit === 'string' && metric.unit.trim() !== '' && valueFormat !== undefined && !metricFormatError(valueFormat)) {
     const unit = metric.unit.trim();
-    if (printedAround(valueFormat).includes(unit)) diagnostics.push({ code: 'metric-unit-repeated', severity: 'warning', path: at(base, 'unit'), message: `The metric's unit "${metric.unit}" is already printed by its number format "${valueFormat}", so it is drawn twice.` });
+    if (metricFormatText(valueFormat).includes(unit)) diagnostics.push({ code: 'metric-unit-repeated', severity: 'warning', path: at(base, 'unit'), message: `The metric's unit "${metric.unit}" is already printed by its number format "${valueFormat}", so it is drawn twice.` });
+  }
+  // A format that prints a K, M or B beside a number it does not scale.
+  if (shown.isNumber && shown.number !== undefined && shown.format !== undefined && !metricFormatError(shown.format)) {
+    const unscaled = unscaledLetter(shown.number, shown.format);
+    if (unscaled) diagnostics.push({ code: 'metric-format-unscaled', severity: 'warning', path: format !== undefined ? at(base, 'format') : at(base, 'value'), message: `The number format "${shown.format}" prints "${unscaled.letter}" without scaling the number, so ${shown.number} is drawn as ${shown.text}. The metric format "${unscaled.instead}" draws ${formatMetricNumber(shown.number, unscaled.instead, language)}.` });
   }
   // The written value or change that differs from the computed one (a reader that does not compute shows the written one).
   if (resolved && computedValue) {
-    const literalText = (literal: unknown, pattern: string | undefined): string | undefined => typeof literal === 'number' ? textOf(literal, pattern, language) : typeof literal === 'string' ? literal : undefined;
-    const computedText = (pattern: string | undefined, text: string, number: number | undefined): string => number === undefined ? text : textOf(number, pattern, language);
+    const literalText = (literal: unknown, pattern: string | undefined): string | undefined => typeof literal === 'number' ? formatMetricNumber(literal, pattern, language) : typeof literal === 'string' ? literal : undefined;
+    const computedText = (pattern: string | undefined, text: string, number: number | undefined): string => number === undefined ? text : formatMetricNumber(number, pattern, language);
     const writtenValue = literalText(metric.value, valueFormat);
     const wantedValue = computedText(valueFormat, shown.text, valueNumber);
     if (writtenValue !== wantedValue) {
@@ -415,8 +412,8 @@ function resolveMetricData(metric: unknown, datasets: unknown, options: ResolveM
       });
     }
     if (computedDelta) {
-      const writtenDelta = metric.delta === undefined ? undefined : typeof metric.delta === 'number' ? textOf(metric.delta, computedDelta.format, language) : typeof metric.delta === 'string' ? metric.delta : undefined;
-      if (writtenDelta !== textOf(computedDelta.number, computedDelta.format, language)) {
+      const writtenDelta = metric.delta === undefined ? undefined : typeof metric.delta === 'number' ? formatMetricNumber(metric.delta, computedDelta.format, language) : typeof metric.delta === 'string' ? metric.delta : undefined;
+      if (writtenDelta !== formatMetricNumber(computedDelta.number, computedDelta.format, language)) {
         diagnostics.push({
           code: 'metric-data-stale', severity: 'warning', path: at(base, 'delta'),
           message: `The metric shows ${computedDelta.text} from "${link!.dataset}", but its change is written as ${metric.delta === undefined ? 'missing' : String(metric.delta)}. Readers that do not compute show the written change.`,
@@ -435,6 +432,6 @@ function resolveMetricData(metric: unknown, datasets: unknown, options: ResolveM
 
 
 function shownValue(value: unknown, computed: boolean, format?: string, language?: string): ResolvedMetricValue {
-  if (typeof value === 'number' && Number.isFinite(value)) return format ? { text: textOf(value, format, language), number: value, format, isNumber: true, computed } : { text: String(value), number: value, isNumber: true, computed };
+  if (typeof value === 'number' && Number.isFinite(value)) return format ? { text: formatMetricNumber(value, format, language), number: value, format, isNumber: true, computed } : { text: String(value), number: value, isNumber: true, computed };
   return { text: typeof value === 'string' ? value : value === undefined || value === null ? '' : String(value), isNumber: false, computed };
 }

@@ -13,6 +13,7 @@ name: Slow checks
 # Its image fixture stays on the published core gitHead; installed packages remain the registry graph.
 # The published-matrix and installed-parity scripts install the registry's `latest` dist-tag of each package (scripts/registry-plan.mjs;
 # they test the registry, not this commit). OPF_REGISTRY_TAG selects another tag; the `overrides` input replaces single packages.
+# macOS runs on GitHub's Intel image (macos-15-intel) for now; nightly.yml says why and how to switch back.
 on:
   schedule:
     - cron: '23 5 * * 2'
@@ -84,7 +85,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-latest, macos-latest]
+        os: [ubuntu-24.04, windows-latest, macos-15-intel]
     defaults:
       run:
         shell: bash
@@ -207,7 +208,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-latest, macos-latest]
+        os: [ubuntu-24.04, windows-latest, macos-15-intel]
     defaults:
       run:
         shell: bash

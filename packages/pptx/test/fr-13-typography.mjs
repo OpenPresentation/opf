@@ -85,9 +85,13 @@ const xml = slideXml(bytes);
     {text: ' plain', options: {fontSize: 20}},
   ], {x: 1, y: 1, w: 8, h: 1});
   const back = await fromPptx(await pptx.write({outputType: 'uint8array'}));
-  // The only text box of the slide is read as its title.
-  const runs = [back.slides[0].title].flat().filter(run => typeof run === 'object');
-  assert.deepEqual(runs.map(({caps, letterSpacing}) => [caps, letterSpacing]), [['all', 0.15], ['small', undefined]]);
+  // The only text box of the slide is read as its title. The plain run at its end takes neither setting; all three are in the box's own font and size.
+  assert.deepEqual(back.slides[0].title, [
+    {text: 'Label', caps: 'all', letterSpacing: 0.15, fontFamily: 'Calibri'},
+    {text: ' small', caps: 'small', fontFamily: 'Calibri'},
+    {text: ' plain', fontFamily: 'Calibri'},
+  ]);
+  assert.equal(back.slides[0].design.title.fontSize, 20);
 }
 
 // 4. A run weight with no named face keeps its weight in body text through the export's style record; a title run without one is
