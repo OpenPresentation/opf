@@ -359,6 +359,26 @@ A strip with a thicker ring and a round add button:
 }
 ```
 
+## Composition and group controls
+
+The fields follow the measured columns of a row or grid and the measured rows of a column. A two-track arrangement also offers a percentage slider. The preview shows relative weights before **Apply weights** commits the edit. **Clear weights** removes the authored array. The grid, spacing and content stay in place.
+
+| Hook | Kind | What it is |
+| --- | --- | --- |
+| `.opf-track-weights` | root | Disclosure containing the current ratio and editable weights. |
+| `.opf-weight-preview` | class | Proportional bar, with one segment per track. |
+| `.opf-weight-actions` | class | Apply and clear buttons. |
+| `--opf-ui-accent` | token | Slider and odd-numbered segments. |
+| `--opf-ui-muted-fg` | token | Even-numbered segments. |
+
+To make the preview taller in a wide inspector, increase the bar height.
+
+```css
+.opf-track-weights .opf-weight-preview {
+  height: 16px;
+}
+```
+
 ## Studio finder
 
 When embedding an object Studio on a page that disallows compiling JavaScript from strings, import

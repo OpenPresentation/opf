@@ -18,6 +18,7 @@ import { sampleDeck } from "./layout-samples.js";
 import { drawingPicker, drawingStudios } from "./studio-drawing-controls.js";
 import { backgroundControls, proseStudios } from "./studio-prose-controls.js";
 import { structureStudios } from "./studio-structure-controls.js";
+import { mountTrackWeights } from "./studio-track-weights.js";
 import { brandStudios } from "./studio-brand-controls.js";
 import { iconStudios, iconDialog, portableIcons } from "./studio-icon-controls.js";
 import { addPictureAsset, mediaStudios, mediaSettings } from "./studio-media-controls.js";
@@ -697,6 +698,9 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
       button(controls, label, () => input.click());
     }
     adapter.controls?.(target, editor, select, fields, choosePart, upload);
+    if (adapter.kind === "composition" || adapter.kind === "group") {
+      mountTrackWeights(target, editor, { controls, add, run });
+    }
     if (adapter.kind === "chart" && !controls.querySelector('[data-studio-field="Chart type"]')) {
       add(controls, "small", "Only " + target.value.type + " fits these settings. Choose another example to try a different data layout.");
     }

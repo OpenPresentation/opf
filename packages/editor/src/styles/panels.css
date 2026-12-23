@@ -1824,6 +1824,59 @@
   padding-block: 12px;
 }
 
+.opf-track-weights {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.opf-track-weights summary {
+  cursor: pointer;
+}
+
+.opf-object-bar .opf-track-weights form {
+  display: grid;
+  width: min(100%, 32rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 10px;
+  padding-block: 10px;
+}
+
+.opf-track-weights :is(small, .opf-weight-preview, input[type=range], .opf-weight-actions) {
+  grid-column: 1 / -1;
+}
+
+.opf-weight-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.opf-track-weights input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  accent-color: var(--opf-ui-accent);
+}
+
+.opf-weight-preview:not([hidden]) {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+}
+
+.opf-weight-preview span {
+  flex-basis: 0;
+  border-radius: 3px;
+  background: var(--opf-ui-accent);
+}
+
+.opf-weight-preview span:nth-child(even) {
+  background: var(--opf-ui-muted-fg);
+}
+
 .opf-object-tools {
   min-width: 0;
   max-width: 100%;

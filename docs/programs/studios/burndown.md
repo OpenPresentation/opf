@@ -15,6 +15,10 @@
 
 ### 2026-12-23
 
+- **ST-06, ST-07.** Composition and Group Studios edit measured track weights. The embedded panel follows source edits, rejects stale form submissions and commits a ratio in one undo step. Offline Edge checks at 320 and 1360 pixels covered the harbor repair draft, a nested group and draft export. The archived slide `example-76e77d25a613-47` also opened with its original 3:2 split and exported an edited 1:1 split.
+- **ST-07.** Rehearsed edit, clear and undo for 39 targets in the 147 starters and 60 in the release archive. The other 104 archived targets had a single track or used a layout record. The offline 320-pixel Edge check found 484 visible toolbar controls with disclosures closed and 615 with them open. All 47 pages fit the viewport in both states.
+- **ST-03.** Rehearsed pending tour inputs from OPF `951acdc3a` with local development packages. All three additions, five of thirteen changes and three of eight fixes had verified demonstrations. The other thirteen notes still need examples. The new walkthroughs check a viewer overflow repair and compare the approved chart label measurements across six engines. The rehearsal left the published 0.38.0 archive unchanged.
+
 - **ST-05, ST-07.** Added shared draft import and export to the editor. A Studio can transfer an unsaved deck with its exact slide and object without an account. The receiving host reviews the copy and owns its undo and save behavior. Files keep the existing version 1 JSON format.
 - **ST-07.** All 147 starter drafts reopened at their selected targets. In Edge, the 14-slide Gazette file returned from the account site to the public site with a new, unsaved legend on slide six. The account URL and write count stayed fixed. The 47 local account-site checks used simulated private reads and confirmed that draft files retained notes without adding the account ID. Hosted verification remains open.
 

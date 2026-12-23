@@ -36,6 +36,6 @@ Dataset, Data Source, Variable and Template Studios share the source editor, pre
 
 Icon Studio edits marks and chips and searches registered sets. Icon Set Studio edits embedded glyph paths and drawing styles. Copying a deck from either Studio embeds the gallery glyphs it uses.
 
-Deck, slide, composition and group Studios edit metadata, speaker notes, spacing, grids and nested block order. Copy a whole presentation or select one slide, group or composition.
+Deck, slide, composition and group Studios edit metadata, speaker notes, spacing, grids and nested block order. Adjust row and column weights with a proportional preview and a slider for two tracks. Copy a whole presentation or select one slide, group or composition.
 
 The editor's `/object-studio` entry mounts a shared source and canvas workspace for charts, diagrams, tables, metrics, timelines, quotes, code, text, lists, backgrounds, surfaces, themes, font and color schemes, heading typography, layouts, shapes, connectors, fills, strokes and effects. Layouts open the region editor and include examples generated from the host's catalog. Shape Studio includes the searchable preset picker. Text and list controls edit individual runs and items. The `/studio-catalog` entry provides names and editable examples without loading the editor.

@@ -178,6 +178,43 @@ try {
     return studioKinds.length;
   });
   assert.equal(count, 47);
+  // One measured composition, one transaction, even after dragging the
+  // range through several ratios. An external source edit replaces the form.
+  await ev(async () => {
+    const document = window.catalog.studioExamples("composition")[0].document;
+    window.weights = window.opfWs.createOpfEditor(window.makeHost(), { ...window.base(), document });
+    await window.weights.ready;
+    window.ratio = window.panel(window.makeHost("ratio"), window.weights, "composition");
+    window.ratio.selectObject("slides.0.composition");
+  });
+  const ratio = page.locator("#ratio .opf-track-weights");
+  await ratio.locator("summary").click();
+  const slider = ratio.getByRole("slider");
+  assert.equal(await slider.inputValue(), "50");
+  await slider.press("ArrowRight");
+  await slider.press("ArrowLeft");
+  await slider.press("PageUp");
+  assert.equal(await slider.inputValue(), "60");
+  assert.equal(await ratio.getByLabel("Column 1 weight").inputValue(), "3");
+  assert.equal(await ratio.getByLabel("Column 2 weight").inputValue(), "2");
+  assert.equal(await ev(() => window.weights.session.canUndo), false);
+  await ratio.getByText("Apply weights").click();
+  assert.deepEqual(await ev(() => window.weights.getDocument().slides[0].composition.weights), [3, 2]);
+  await ev(() => window.weights.undo());
+  assert.equal(await ev(() => window.weights.session.canUndo), false);
+  await ratio.locator("summary").click();
+  assert.equal(await slider.inputValue(), "50");
+  await ev(() => {
+    const old = document.querySelector("#ratio form");
+    const doc = structuredClone(window.weights.getDocument());
+    doc.slides[0].composition.weights = [1, 3];
+    window.weights.setSourceText(JSON.stringify(doc), { rebase: false });
+    old.dispatchEvent(new Event("submit", { cancelable: true }));
+  });
+  await ratio.locator("summary").click();
+  assert.equal(await slider.inputValue(), "25");
+  assert.deepEqual(await ev(() => window.weights.getDocument().slides[0].composition.weights), [1, 3]);
+  await ev(() => { window.ratio.destroy(); window.weights.destroy(); });
   assert.deepEqual(errors, []);
   console.log("Studio panels share selection, drafts, inspection and undo without owning the host.");
 } finally { await app.close(); }
