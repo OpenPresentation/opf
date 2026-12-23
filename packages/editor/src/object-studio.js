@@ -24,7 +24,7 @@ import { addPictureAsset, mediaStudios, mediaSettings } from "./studio-media-con
 import { intentSettings, intentStudios, intentSummary } from "./studio-intent-controls.js";
 import { referencesSlideFor } from "./annotations.js";
 import { exportKey, exportPreferences } from "./studio-portability.js";
-import { embedDependencies, makeLocal, portabilitySettings, portabilityStudios, readBack, updateRecord, useRecord } from "./studio-portability-controls.js";
+import { compareRoundTrip, embedDependencies, makeLocal, portabilitySettings, portabilityStudios, readBack, updateRecord, useRecord } from "./studio-portability-controls.js";
 import { describeImage } from "./image-crop.js";
 import { IMAGE_ACCEPT } from "./assets.js";
 import { dataStudios, dataSettings, filledExample } from "./studio-data-controls.js";
@@ -493,10 +493,17 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
       // Names such as datasets.orders.2026 can contain literal dots. Match
       // the adapter's pointer, including map keys, after resolving stable IDs.
       const pointer = resolveStudioPointer(anchor.deck, deck, anchor.pointer);
-      if (pointer === undefined) return { deck, targets };
-      const matches = targets.filter(item => pointerOf(item) === pointer);
-      if (matches.length !== 1) return { deck, targets };
-      if (anchor.deck !== deck) anchor = { deck, pointer };
+      const matches = pointer === undefined ? [] : targets.filter(item => pointerOf(item) === pointer);
+      if (matches.length !== 1) {
+        // Undoing Make local removes the copy and brings back the exact deck
+        // it was made from. Return to the record that was selected there.
+        const original = anchor.madeFrom && !compareRoundTrip(anchor.madeFrom.deck, deck).changes &&
+          targets.find(item => pointerOf(item) === anchor.madeFrom.pointer);
+        if (!original) return { deck, targets };
+        remember(original);
+        return { deck, targets, target: original };
+      }
+      if (anchor.deck !== deck) anchor = { ...anchor, deck, pointer };
       return { deck, targets, target: matches[0] };
     }
     const target = targets.find(item => item.path === selected) ?? (host ? undefined : targets[0]);
@@ -753,7 +760,8 @@ function mount(root, adapter, { examples, actions = [], initialObject, ...option
         settings.uses.length + " uses · " + settings.missing.length + " unresolved");
       button(controls, "Use record", run(() => useRecord(editor, target)));
       if (target.group !== "custom") button(controls, "Make local", run(() => {
-        selectObject(makeLocal(editor, target));
+        const madeFrom = { deck: editor.getDocument(), pointer: pointerOf(target) };
+        if (selectObject(makeLocal(editor, target))) anchor.madeFrom = madeFrom;
       }));
       if (settings.updates.length) button(controls, "Review update", run(() => {
         active = "Settings";

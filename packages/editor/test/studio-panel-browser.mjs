@@ -306,6 +306,32 @@ try {
     return studioKinds.length;
   });
   assert.equal(count, 47);
+  // Make local moves the selection to the copy. Undo returns to the original
+  // record, while removing the copy in any other way asks for a new choice.
+  const record = "catalogs.market.colorSchemes.sea", local = "catalogs.custom.colorSchemes.sea";
+  await ev(async () => {
+    const { studioExamples } = window.catalog;
+    const document = studioExamples("catalog").map(item => item.document).find(doc => doc.catalogs.market);
+    window.records = window.opfWs.createOpfEditor(window.makeHost(), { ...window.base(), document });
+    await window.records.ready;
+    window.recordPanel = window.panel(window.makeHost("records"), window.records, "catalog");
+    window.recordPanel.selectObject("catalogs.market.colorSchemes.sea");
+  });
+  const makeCopy = page.locator("#records").getByRole("button", { name: "Make local" });
+  await makeCopy.click({ timeout: 5000 });
+  assert.equal(await ev(() => window.recordPanel.selectedObject), local);
+  await ev(() => window.records.undo());
+  assert.equal(await ev(() => window.recordPanel.selectedObject), record);
+  await makeCopy.click();
+  assert.equal(await ev(() => window.recordPanel.selectedObject), local);
+  await ev(() => {
+    const doc = structuredClone(window.records.getDocument());
+    const { sea, ...others } = doc.catalogs.custom.colorSchemes;
+    doc.catalogs.custom.colorSchemes = { ...others, renamed: sea };
+    window.records.setSourceText(JSON.stringify(doc).replaceAll("custom:sea", "custom:renamed"), { rebase: false });
+  });
+  assert.equal(await ev(() => window.recordPanel.selectedObject), undefined);
+  await ev(() => { window.recordPanel.destroy(); window.records.destroy(); });
   // One measured composition, one transaction, even after dragging the
   // range through several ratios. An external source edit replaces the form.
   await ev(async () => {
