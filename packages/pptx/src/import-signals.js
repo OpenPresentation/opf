@@ -124,6 +124,11 @@ function findPlaceholder(list, ph) {
   return list.find(entry => placeholderKey(entry.ph) === placeholderKey(ph));
 }
 
+/** A layout's placeholder follows the master's by type alone: their indexes are unrelated (the second content box of a layout is not the master's date). */
+function findMasterPlaceholder(list, ph) {
+  return ph ? list.find(entry => placeholderKey(entry.ph) === placeholderKey(ph)) : undefined;
+}
+
 function buildContext(slidePath, archive) {
   const theme = readSlideTheme(slidePath, archive);
   const related = (path, type) => [...archive.relationships(path).values()].find(rel => rel.type.endsWith('/' + type) && archive.bytes(rel.path))?.path;
@@ -210,6 +215,31 @@ function childTransform(parent, xfrm) {
 // ---------------------------------------------------------------------------
 // Text
 
+/** The list styles a shape inherits, farthest first: the presentation's, the master's for its kind of placeholder, then its master's and layout's placeholder. */
+function inheritedStyles(ph, context) {
+  const layoutPh = ph ? findPlaceholder(context.layoutPlaceholders, ph) : undefined;
+  const masterPh = ph ? findMasterPlaceholder(context.masterPlaceholders, layoutPh?.ph ?? ph) : undefined;
+  const styleKey = !ph ? undefined : ['title', 'ctrTitle'].includes(ph.type) ? 'p:titleStyle' : ['dt', 'ftr', 'sldNum'].includes(ph.type) ? 'p:otherStyle' : 'p:bodyStyle';
+  return [context.defaultTextStyle, styleKey ? context.txStyles?.[styleKey] : undefined, masterPh?.sp?.['p:txBody']?.['a:lstStyle'], layoutPh?.sp?.['p:txBody']?.['a:lstStyle']];
+}
+
+// What PowerPoint draws where no style says: 18 points in the body font and the text color.
+const POWERPOINT_TEXT = {sz: '1800', 'a:latin': {typeface: '+mn-lt'}, 'a:solidFill': {'a:schemeClr': {val: 'tx1'}}};
+
+/**
+ * The formatting a slide's text inherits: `(shape, level) => {run, align}` for a native text shape (a parsed `p:sp`) and a paragraph level (1 to 9),
+ * its run properties and alignment before anything the shape's own text body says.
+ */
+export function inheritedTextFormatting(slidePath, archive) {
+  let context;
+  return (shape, level) => {
+    context ??= buildContext(slidePath, archive);
+    const merged = mergeParagraphLevels(inheritedStyles(shape['p:nvSpPr']?.['p:nvPr']?.['p:ph'], context).flatMap(style => [style?.['a:defPPr'], style?.[`a:lvl${level}pPr`]]));
+    const {idx, ...color} = shape['p:style']?.['a:fontRef'] ?? {};
+    return {run: mergeNativeRunProperties(POWERPOINT_TEXT, merged.rpr, Object.keys(color).length ? {'a:solidFill': color} : undefined), align: merged.attrs.algn};
+  };
+}
+
 function mergeParagraphLevels(levels) {
   const out = {attrs: {}, rpr: {}};
   for (const level of levels) {
@@ -283,12 +313,8 @@ function readTextBody(txBody, shape, context, relationships, limits, budget, rep
   const paragraphNodes = filterKids(bodyKids, 'a:p');
   const ph = shape.ph;
   const layoutPh = ph ? findPlaceholder(context.layoutPlaceholders, ph) : undefined;
-  const masterPh = ph ? findPlaceholder(context.masterPlaceholders, layoutPh?.ph ?? ph) : undefined;
-  const styleKey = !ph ? undefined : ['title', 'ctrTitle'].includes(ph.type) ? 'p:titleStyle' : ['dt', 'ftr', 'sldNum'].includes(ph.type) ? 'p:otherStyle' : 'p:bodyStyle';
-  const sources = [
-    context.defaultTextStyle, styleKey ? context.txStyles?.[styleKey] : undefined,
-    masterPh?.sp?.['p:txBody']?.['a:lstStyle'], layoutPh?.sp?.['p:txBody']?.['a:lstStyle'], lstStyle
-  ];
+  const masterPh = ph ? findMasterPlaceholder(context.masterPlaceholders, layoutPh?.ph ?? ph) : undefined;
+  const sources = [...inheritedStyles(ph, context), lstStyle];
 
   const bodyPr = propsOf(findKid(bodyKids, 'a:bodyPr')) ?? {};
   // New cached-size recovery requires the same unambiguous Body/idx binding as
@@ -589,7 +615,7 @@ export function slideShapeBoxes(slidePath, archive) {
   const add = (key, node, tag, transform) => {
     const props = propsOf(node) ?? {}, {ph} = nvOf(node);
     const layoutPh = ph && findPlaceholder(context.layoutPlaceholders, ph)?.sp;
-    const masterPh = ph && findPlaceholder(context.masterPlaceholders, findPlaceholder(context.layoutPlaceholders, ph)?.ph ?? ph)?.sp;
+    const masterPh = ph && findMasterPlaceholder(context.masterPlaceholders, findPlaceholder(context.layoutPlaceholders, ph)?.ph ?? ph)?.sp;
     const own = readXfrm(tag === 'p:graphicFrame' ? props['p:xfrm'] : props['p:spPr']?.['a:xfrm']);
     const xfrm = own ?? readXfrm(layoutPh?.['p:spPr']?.['a:xfrm']) ?? readXfrm(masterPh?.['p:spPr']?.['a:xfrm']);
     if (!xfrm) return;
@@ -727,7 +753,7 @@ function extractSlide(slidePath, index, archive, limits, budget, links, record) 
     if (nv.ph) {
       shape.placeholder = {type: nv.ph.type ?? 'obj', ...(number(nv.ph.idx) !== undefined ? {idx: number(nv.ph.idx)} : {}), ...(nv.ph.sz ? {size: nv.ph.sz} : {}), ...(nv.ph.orient ? {orientation: nv.ph.orient} : {})};
       layoutPh = findPlaceholder(context.layoutPlaceholders, nv.ph);
-      masterPh = findPlaceholder(context.masterPlaceholders, layoutPh?.ph ?? nv.ph);
+      masterPh = findMasterPlaceholder(context.masterPlaceholders, layoutPh?.ph ?? nv.ph);
       if (!xfrm) {
         const fromLayout = readXfrm(layoutPh?.sp?.['p:spPr']?.['a:xfrm']);
         const fromMaster = readXfrm(masterPh?.sp?.['p:spPr']?.['a:xfrm']);

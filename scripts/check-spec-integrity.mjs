@@ -404,22 +404,27 @@ async function checkLayoutDesignHints(opfSchema) {
   // variant alone may add its own tone-relative values (LH-01: #/$defs/LayoutVariantRole), so a layout value is a superset there.
   const refs = (schema) => schema.oneOf?.map((entry) => entry.$ref?.replace('https://openpresentation.org/schema/opf/v1', ''));
   const layoutOnly = new Set(['#/$defs/LayoutVariantRole']);
-  // FR-18: a layout record's header and footer are only their text look (HeaderFooterStyle), the fields the deck's HeaderFooter repeats
-  // beside its zones; the zones stay the deck's and the slide's. Each field of the deck's object must point at the same definition.
-  const styleOnly = { header: 'HeaderFooterStyle', footer: 'HeaderFooterStyle' };
+  // Both catalogs can suppress repeated text or describe its style. Only the
+  // deck and slide supply zones. Keep their style field definitions in sync.
+  const theme = await readJson(path.join(schemasRoot, "theme.schema.json"));
+  const themeHints = theme.properties?.design?.properties;
+  const style = opfSchema.$defs?.HeaderFooterStyle?.properties;
+  const zones = opfSchema.$defs?.HeaderFooter?.properties;
+  const fieldsMatch = style && zones && Object.keys(style).every((field) => zones[field]?.$ref === `#/$defs/HeaderFooterStyle/properties/${field}`);
+  const forms = [{ const: 'none' }, { $ref: `${opfSchema.$id}#/$defs/HeaderFooterStyle` }];
+  for (const key of ['header', 'footer']) {
+    if (!same(hints[key]?.oneOf, forms) || !same(themeHints?.[key]?.oneOf, forms))
+      fail(`[i] Layout and theme design.${key} must accept only "none" or HeaderFooterStyle`);
+    if (!design[key]?.oneOf?.some((entry) => entry.const === 'none') || !refs(design[key])?.includes('#/$defs/HeaderFooter') || !fieldsMatch)
+      fail(`[i] Design.${key} must accept "none" or HeaderFooter and share the HeaderFooterStyle fields`);
+  }
   for (const [key, hint] of Object.entries(hints)) {
     const counterpart = design[key];
     if (!counterpart) {
       fail(`[i] layout.schema.json DesignHints.${key} has no counterpart in opf.schema.json Design`);
       continue;
     }
-    if (styleOnly[key]) {
-      const style = opfSchema.$defs?.[styleOnly[key]]?.properties, zones = opfSchema.$defs?.HeaderFooter?.properties;
-      const fieldsMatch = style && zones && Object.keys(style).every((field) => zones[field]?.$ref === `#/$defs/${styleOnly[key]}/properties/${field}`);
-      if (hint.$ref !== `https://openpresentation.org/schema/opf/v1#/$defs/${styleOnly[key]}` || !refs(counterpart)?.includes('#/$defs/HeaderFooter') || !fieldsMatch)
-        fail(`[i] DesignHints.${key} must be opf.schema.json's ${styleOnly[key]}, whose fields Design.${key}'s HeaderFooter repeats`);
-      continue;
-    }
+    if (key === 'header' || key === 'footer') continue;
     const hintRefs = refs(hint)?.filter((ref) => !layoutOnly.has(ref));
     // FR-19: a oneOf of plain schemas (design.titleSize) must match entry for entry, descriptions aside.
     const plain = (schema) => schema.oneOf?.every((entry) => entry.$ref === undefined) ? schema.oneOf.map(({ description, ...rest }) => rest) : undefined;

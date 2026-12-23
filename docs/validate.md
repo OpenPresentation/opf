@@ -359,6 +359,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/metric-data-empty`](#opfmetric-data-empty) | Content | warning | structure | A metric's data link gives no value. |
 | [`opf/metric-data-delta`](#opfmetric-data-delta) | Content | warning | structure | A metric's change cannot be computed. |
 | [`opf/metric-unit-repeated`](#opfmetric-unit-repeated) | Content | warning | structure | A metric's unit is already printed by its number format. |
+| [`opf/metric-format-unscaled`](#opfmetric-format-unscaled) | Content | warning | structure | A metric's number format prints K, M or B without scaling the number. |
 | [`opf/datasource-credentials`](#opfdatasource-credentials) | Content | warning | structure | A data source holds a credential. |
 | [`opf/dataset-stale`](#opfdataset-stale) | Content | warning | structure | A dataset is older than its data source says it should be. |
 | [`opf/chart-mapping-adapted`](#opfchart-mapping-adapted) | Content | warning | structure | A chart mapping entry is ignored. |
@@ -1461,6 +1462,14 @@ Default severity: **warning**. Cost: structure. A metric's change cannot be comp
 Default severity: **warning**. Cost: structure. A metric's unit is already printed by its number format.
 
 **Why.** The unit is printed after the value, so a format that already writes the same text as a prefix or suffix draws it twice.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/metric-format-unscaled`
+
+Default severity: **warning**. Cost: structure. A metric's number format prints K, M or B without scaling the number.
+
+**Why.** A letter in a number format is text, so $#,##0.0M draws 1250000 as $1,250,000.0M, a million times too much. Excel's scaling commas are not read either. The format `short` scales the number and writes the letter.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 

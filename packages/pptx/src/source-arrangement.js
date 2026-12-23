@@ -97,6 +97,9 @@ function partition(items, box, names) {
   };
 }
 
+/** The composition of an arrangement's record. The header and footer are measured with it too: their size, and so their bands, follow its text floor. */
+const layoutComposition = padding => ({gap: 0, padding, minFontSizePx: 8});
+
 function record(items, frame, step, type) {
   const snap = value => Math.round(value / step) * step;
   const cells = items.map((item, order) => {
@@ -116,7 +119,7 @@ function record(items, frame, step, type) {
   return {
     ...(type ? {type} : {}),
     design: {surface: 'none'},
-    composition: {gap: 0, padding: Object.fromEntries(Object.entries(frame.padding).map(([side, value]) => [side, round(value)])), minFontSizePx: 8},
+    composition: layoutComposition(Object.fromEntries(Object.entries(frame.padding).map(([side, value]) => [side, round(value)]))),
     direction, regions
   };
 }
@@ -126,9 +129,10 @@ function record(items, frame, step, type) {
  * `{record, regions, columns}` (the text columns of each block's shape), or `{reason}` when the slide cannot keep its arrangement.
  *
  * `sources` are the slide's recorded native sources, `boxes` the slide's `slideShapeBoxes`, `size` the slide in the same px, `core` the
- * slide's resolved core context (its header and footer), `type` the record's layout type and `rtl` whether the layout mirrors.
+ * slide's resolved core context (its header and footer), `type` the record's layout type, `rtl` whether the layout mirrors and `heights`
+ * the least height of a heading, by name: PowerPoint draws a title taller than its frame past the frame, away from the edge it stands on.
  */
-export function arrangeSlide(slide, {sources, boxes, size, core, type, rtl = false}) {
+export function arrangeSlide(slide, {sources, boxes, size, core, type, rtl = false, heights = {}}) {
   const objects = [
     ...['title', 'subtitle'].filter(name => slide[name] !== undefined).map(name => ({name, kind: name, keys: sources?.[name]})),
     // An empty text box draws nothing and needs no place.
@@ -139,7 +143,12 @@ export function arrangeSlide(slide, {sources, boxes, size, core, type, rtl = fal
   for (const {name, kind, keys} of objects) {
     const box = objectBox(keys, boxes, kind, size);
     if (!box) return {reason: 'an object has no position in the file or lies outside the slide'};
-    const heading = name === 'title' || name === 'subtitle';
+    const heading = name === 'title' || name === 'subtitle', more = (heights[name] ?? 0) - box.h;
+    if (more > 0) {
+      const foot = Math.min(size.height, bottom(box) + more * {top: 1, middle: 0.5, bottom: 0}[box.anchor]);
+      box.y = Math.max(0, foot - box.h - more);
+      box.h = foot - box.y;
+    }
     items.push({...box, ...(rtl ? {x: size.width - right(box)} : {}), kind, region: {name, anchor: {y: box.anchor}, ...(heading ? {} : {max: 1, empty: 'keep'})}});
   }
   if (!separate(items, size)) return {reason: 'objects overlap'};
@@ -153,7 +162,7 @@ export function arrangeSlide(slide, {sources, boxes, size, core, type, rtl = fal
     start: margin(Math.min(...items.map(item => item.x))), end: margin(size.width - Math.max(...items.map(right)))
   };
   const frameOf = padding => {
-    const furniture = layoutFurniture(core.slide, {...core.options, layout: {composition: {gap: 0, padding}}});
+    const furniture = layoutFurniture(core.slide, {...core.options, layout: {composition: layoutComposition(padding)}});
     const scale = size.height / core.options.height;
     const top = Math.max(padding.top * short, furniture.configured ? furniture.headerBottom * scale : 0);
     const foot = Math.min(size.height - padding.bottom * short, furniture.configured ? furniture.footerTop * scale : size.height);

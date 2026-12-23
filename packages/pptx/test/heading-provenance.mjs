@@ -114,6 +114,6 @@ native.addText('Ordinary title',{x:.4,y:.3,w:8,h:.4,fontSize:28});
 native.addText('Ordinary subtitle',{x:.4,y:.9,w:8,h:.3,fontSize:18});
 native.addText('Ordinary body',{x:.4,y:2,w:8,h:1,fontSize:16});
 const inferred=(await fromPptx(await ordinary.write({outputType:'nodebuffer'}))).slides[0];
-assert.equal(inferred.title,'Ordinary title');assert.equal(inferred.subtitle,'Ordinary subtitle');
+assert.deepEqual(inferred.title,[{text:'Ordinary title',fontFamily:'Calibri'}]);assert.deepEqual(inferred.subtitle,[{text:'Ordinary subtitle',fontFamily:'Calibri'}]);
 assert.deepEqual(inferred.blocks,[{type:'text',text:[{text:'Ordinary body',fontSize:16,color:'#000000'}],region:'block-1'}]);
 console.log(`Heading role isolation: ${roleCases} wide/portrait quote imports, explicit native placeholders and ordinary untagged title/subtitle inference pass.`);

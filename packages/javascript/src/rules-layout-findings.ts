@@ -373,7 +373,7 @@ const designPrecedence: ValidationRule = {
 		const list = (items: readonly string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
 		const deckDesign = rec(rec(context.document).design);
 		for (const group of groups.values()) {
-			const { key, value, from, theme, layout, record } = group[0]!, name = `design.${key}`, shown = JSON.stringify(value);
+			const { key, value, from, theme, layout, record } = group[0]!, name = `design.${key}`, shown = key === 'header' || key === 'footer' ? 'zones' : JSON.stringify(value);
 			const slides = group.map((entry) => entry.slide);
 			const where = slides.length === 1 ? `slide ${slides[0]! + 1}` : `slides ${list(slides.map((index) => String(index + 1)))}`;
 			const owner = from === 'deck' ? `the deck's ${name} ${shown}` : `theme \`${theme}\`'s ${name} ${shown}`;

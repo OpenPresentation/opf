@@ -751,6 +751,10 @@
         {
           "deck": "explicit-chart-reference-lines",
           "slide": 2
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 27
         }
       ],
       "firstSeen": {
@@ -759,7 +763,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.0"
       },
       "issue": "OpenPresentation/opf#1416",
       "finding": "QC-02",
@@ -808,12 +812,13 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.0"
       },
       "issue": "OpenPresentation/opf#1541",
       "skill": true,
       "status": "open",
-      "note": "OPF writes the ranges as a stacked bar (or area) group and the data on the secondary axes (plus a scatter series for bullet targets); Keynote keeps one group of a combination chart. No workaround tried. Same grade as kn-secondary-value-axis."
+      "note": "OPF writes the ranges as a stacked bar (or area) group and the data on the secondary axes (plus a scatter series for bullet targets); Keynote keeps one group of a combination chart. No workaround tried. Same grade as kn-secondary-value-axis.",
+      "warning": "Mixed-type chart has an unsupported sub-type. Chart was imported as a single type chart."
     },
     {
       "id": "kn-reference-line-label",
@@ -916,6 +921,10 @@
         {
           "deck": "m-charts",
           "slide": 4
+        },
+        {
+          "deck": "example-ee4edde43d98c040249748f9",
+          "slide": 3
         }
       ],
       "firstSeen": {
@@ -924,7 +933,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.0"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
@@ -1044,18 +1053,6 @@
       "grade": "wrong",
       "where": [
         {
-          "deck": "layout-harvest",
-          "slide": 10
-        },
-        {
-          "deck": "coverage-text",
-          "slide": 5
-        },
-        {
-          "deck": "full-feature-tour",
-          "slide": 5
-        },
-        {
           "deck": "layouts-lots",
           "slide": 8
         },
@@ -1134,11 +1131,12 @@
         },
         {
           "deck": "variable-translations",
-          "slide": 1
+          "slide": 3
         },
         {
-          "deck": "variable-translations",
-          "slide": 3
+          "deck": "full-feature-tour",
+          "slide": 2,
+          "variant": "reader-keynote"
         }
       ],
       "firstSeen": {
@@ -1147,7 +1145,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.0"
       },
       "issue": "OpenPresentation/opf#1416",
       "skill": true,
@@ -1406,6 +1404,151 @@
           "deck": "sweep-growth",
           "variant": "native",
           "slide": 11
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 22
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 23
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 39
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 40
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 41
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 48
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 62
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 22,
+          "variant": "native-body"
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 39,
+          "variant": "native-body"
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 40,
+          "variant": "native-body"
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 41,
+          "variant": "native-body"
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 48,
+          "variant": "native-body"
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 62,
+          "variant": "native-body"
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 22,
+          "variant": "reader-keynote"
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 23,
+          "variant": "reader-keynote"
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 39,
+          "variant": "reader-keynote"
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 40,
+          "variant": "reader-keynote"
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 41,
+          "variant": "reader-keynote"
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 48,
+          "variant": "reader-keynote"
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 62,
+          "variant": "reader-keynote"
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 26
+        },
+        {
+          "deck": "coverage-size-16x9",
+          "slide": 2
+        },
+        {
+          "deck": "coverage-size-4x3",
+          "slide": 2
+        },
+        {
+          "deck": "coverage-size-16x10",
+          "slide": 2
+        },
+        {
+          "deck": "coverage-size-1x1",
+          "slide": 2
+        },
+        {
+          "deck": "coverage-size-4x5",
+          "slide": 2
+        },
+        {
+          "deck": "coverage-size-9x16",
+          "slide": 2
+        },
+        {
+          "deck": "coverage-size-letter",
+          "slide": 2
+        },
+        {
+          "deck": "coverage-size-a4",
+          "slide": 2
+        },
+        {
+          "deck": "coverage-size-standard",
+          "slide": 2
+        },
+        {
+          "deck": "example-fa5dcfd704b0ed9b05fcb789",
+          "slide": 1
+        },
+        {
+          "deck": "example-fa5dcfd704b0ed9b05fcb789",
+          "slide": 2
+        },
+        {
+          "deck": "example-fa5dcfd704b0ed9b05fcb789",
+          "slide": 3
         }
       ],
       "firstSeen": {
@@ -1414,7 +1557,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.0"
       },
       "issue": null,
       "skill": true,
@@ -1669,6 +1812,117 @@
           "deck": "sweep-growth",
           "variant": "native",
           "slide": 11
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 62
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 22,
+          "variant": "native-body"
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 39,
+          "variant": "native-body"
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 40,
+          "variant": "native-body"
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 41,
+          "variant": "native-body"
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 48,
+          "variant": "native-body"
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 62,
+          "variant": "native-body"
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 22,
+          "variant": "reader-keynote"
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 23,
+          "variant": "reader-keynote"
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 39,
+          "variant": "reader-keynote"
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 40,
+          "variant": "reader-keynote"
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 41,
+          "variant": "reader-keynote"
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 48,
+          "variant": "reader-keynote"
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 62,
+          "variant": "reader-keynote"
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 28,
+          "variant": "native-body"
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 28,
+          "variant": "reader-keynote"
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 26
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 28
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 29
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 31
+        },
+        {
+          "deck": "example-59b3fbb0d8db21a4fe3cdd02",
+          "slide": 1
+        },
+        {
+          "deck": "example-59b3fbb0d8db21a4fe3cdd02",
+          "slide": 2
+        },
+        {
+          "deck": "example-9b1302dd06c11ab28cfd4823",
+          "slide": 4
+        },
+        {
+          "deck": "example-fa5dcfd704b0ed9b05fcb789",
+          "slide": 2
         }
       ],
       "firstSeen": {
@@ -1677,7 +1931,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.0"
       },
       "issue": null,
       "skill": true,
@@ -1709,6 +1963,10 @@
         {
           "deck": "coverage-overlays",
           "slide": 5
+        },
+        {
+          "deck": "shape-effects",
+          "slide": 4
         }
       ],
       "firstSeen": {
@@ -1717,7 +1975,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.0"
       },
       "issue": null,
       "skill": true,
@@ -1837,6 +2095,41 @@
           "deck": "sweep-records",
           "variant": "native",
           "slide": 11
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 26,
+          "variant": "native-body"
+        },
+        {
+          "deck": "layout-sampler",
+          "slide": 47,
+          "variant": "native-body"
+        },
+        {
+          "deck": "full-feature-tour",
+          "slide": 7,
+          "variant": "reader-keynote"
+        },
+        {
+          "deck": "coverage-text",
+          "slide": 7
+        },
+        {
+          "deck": "coverage-text",
+          "slide": 8
+        },
+        {
+          "deck": "example-1847d495136b5c0735843dd8",
+          "slide": 1
+        },
+        {
+          "deck": "example-1847d495136b5c0735843dd8",
+          "slide": 2
+        },
+        {
+          "deck": "example-1847d495136b5c0735843dd8",
+          "slide": 3
         }
       ],
       "firstSeen": {
@@ -1845,7 +2138,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.0"
       },
       "issue": null,
       "skill": true,
@@ -1862,20 +2155,12 @@
       "grade": "small",
       "where": [
         {
-          "deck": "shape-effects",
-          "slide": 4
-        },
-        {
           "deck": "shape-overlays",
           "slide": 2
         },
         {
           "deck": "coverage-overlays",
           "slide": 2
-        },
-        {
-          "deck": "coverage-overlays",
-          "slide": 3
         }
       ],
       "firstSeen": {
@@ -1902,8 +2187,27 @@
       "where": [],
       "scope": "default-theme",
       "warning": [
+        "The font Aptos Display is missing. Your text might look different.",
         "The font Aptos is missing. Your text might look different.",
-        "The font Aptos Display is missing. Your text might look different."
+        "The font Consolas is missing. Your text might look different.",
+        "The font Figtree Medium is missing. Your text might look different.",
+        "The font Figtree SemiBold is missing. Your text might look different.",
+        "The font Figtree is missing. Your text might look different.",
+        "The font Microsoft JhengHei is missing. Your text might look different.",
+        "The font Microsoft YaHei is missing. Your text might look different.",
+        "The font Montserrat is missing. Your text might look different.",
+        "The font Nirmala UI is missing. Your text might look different.",
+        "The font Noto Naskh Arabic is missing. Your text might look different.",
+        "The font Open Sans is missing. Your text might look different.",
+        "The font Red Hat Display is missing. Your text might look different.",
+        "The font Red Hat Text is missing. Your text might look different.",
+        "The font Roboto Medium is missing. Your text might look different.",
+        "The font Roboto Mono is missing. Your text might look different.",
+        "The font Roboto is missing. Your text might look different.",
+        "The font Segoe UI is missing. Your text might look different.",
+        "The font Source Sans 3 Medium is missing. Your text might look different.",
+        "The font Source Sans 3 Semibold is missing. Your text might look different.",
+        "The font Work Sans is missing. Your text might look different."
       ],
       "firstSeen": {
         "application": "15.1.1",
@@ -1911,12 +2215,12 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.0"
       },
       "issue": "OpenPresentation/opf#1298",
       "skill": true,
       "status": "open",
-      "note": "Aptos and Aptos Display are the default theme's fonts; on a Mac without Office Keynote draws Latin text in Helvetica and Helvetica Bold. Findings LY-01, LY-02, LG-01, SW-01, MX-07, MX-08, RT-06 and QT-01 are its effects (59 of the round's 100 wrong slides). A font the deck chose itself is named the same way (Roboto, Roboto Mono, Open Sans, Noto Naskh Arabic in the round). --typefaces safe removed the banner and the lines in the round's font test. The first round (Keynote 15.1.1, OPF 0.34.0) recorded the effect in the quote row."
+      "note": "Aptos and Aptos Display are the default theme's fonts; on a Mac without Office Keynote draws Latin text in Helvetica and Helvetica Bold. Findings LY-01, LY-02, LG-01, SW-01, MX-07, MX-08, RT-06 and QT-01 are its effects (59 of the round's 100 wrong slides). A font the deck chose itself is named the same way (Roboto, Roboto Mono, Open Sans, Noto Naskh Arabic in the round). --typefaces safe removed the banner and the lines in the round's font test. The first round (Keynote 15.1.1, OPF 0.34.0) recorded the effect in the quote row. The captured text for Nirmala UI and Segoe UI sometimes reads Ul. The two spellings refer to the same fonts in the warning pictures."
     },
     {
       "id": "kn-hidden-slide-numbering",
@@ -2053,6 +2357,10 @@
         {
           "deck": "coverage-charts",
           "slide": 3
+        },
+        {
+          "deck": "example-9b1302dd06c11ab28cfd4823",
+          "slide": 3
         }
       ],
       "firstSeen": {
@@ -2061,7 +2369,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.0"
       },
       "issue": null,
       "finding": "QC-05",
@@ -2499,15 +2807,6 @@
       "grade": "wrong",
       "where": [
         {
-          "deck": "layout-sampler",
-          "slide": 1
-        },
-        {
-          "deck": "layout-sampler",
-          "variant": "native",
-          "slide": 1
-        },
-        {
           "deck": "layouts-ordinary",
           "slide": 1
         },
@@ -2618,37 +2917,12 @@
       "grade": "wrong",
       "where": [
         {
-          "deck": "layout-sampler",
-          "slide": 27
-        },
-        {
-          "deck": "layout-sampler",
-          "slide": 36
-        },
-        {
-          "deck": "layout-sampler",
-          "variant": "native",
-          "slide": 27
-        },
-        {
-          "deck": "layout-harvest",
-          "slide": 5
-        },
-        {
-          "deck": "layout-harvest",
-          "slide": 13
-        },
-        {
           "deck": "coverage-design",
           "slide": 18
         },
         {
           "deck": "coverage-furniture",
           "slide": 9
-        },
-        {
-          "deck": "full-feature-tour",
-          "slide": 8
         },
         {
           "deck": "layouts-lots",
@@ -2701,18 +2975,6 @@
       "whose": "application",
       "grade": "wrong",
       "where": [
-        {
-          "deck": "columns",
-          "slide": 2
-        },
-        {
-          "deck": "coverage-text",
-          "slide": 10
-        },
-        {
-          "deck": "coverage-text",
-          "slide": 12
-        },
         {
           "deck": "lang-latin-1",
           "slide": 1
@@ -2807,6 +3069,10 @@
         {
           "deck": "lang-other",
           "slide": 1
+        },
+        {
+          "deck": "coverage-text",
+          "slide": 26
         }
       ],
       "firstSeen": {
@@ -2815,7 +3081,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.0"
       },
       "issue": null,
       "finding": "LG-01",
@@ -2832,24 +3098,6 @@
       "whose": "application",
       "grade": "wrong",
       "where": [
-        {
-          "deck": "layout-sampler",
-          "slide": 25
-        },
-        {
-          "deck": "layout-sampler",
-          "variant": "native",
-          "slide": 25
-        },
-        {
-          "deck": "layout-harvest",
-          "slide": 15
-        },
-        {
-          "deck": "layout-harvest",
-          "variant": "native",
-          "slide": 15
-        },
         {
           "deck": "sweep-tables",
           "slide": 7
@@ -3001,6 +3249,14 @@
         {
           "deck": "coverage-lists",
           "slide": 13
+        },
+        {
+          "deck": "coverage-lists",
+          "slide": 16
+        },
+        {
+          "deck": "example-4f7af1eadaeb5fc36908b02f",
+          "slide": 3
         }
       ],
       "firstSeen": {
@@ -3009,7 +3265,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.0"
       },
       "issue": null,
       "finding": "QT-01",
@@ -3052,10 +3308,6 @@
         },
         {
           "deck": "smartart",
-          "slide": 1
-        },
-        {
-          "deck": "smartart",
           "slide": 3
         },
         {
@@ -3069,10 +3321,6 @@
         {
           "deck": "smartart",
           "slide": 13
-        },
-        {
-          "deck": "smartart",
-          "slide": 14
         },
         {
           "deck": "smartart",
@@ -3807,6 +4055,132 @@
       "skill": false,
       "status": "open",
       "note": "Proved in the round's font test: a copy without the five layouts' empty picture placeholders (p:ph type=\"pic\") opens with \"There aren't any warnings for this presentation.\" Keynote's per-slide layout copies (\"Cover 0\", \"Cover 1\", \"Cover 2\", kn-layout-copies) inherit the placeholder and are named in the same line."
+    },
+    {
+      "id": "kn-svg-to-png",
+      "title": "SVG conversion on import",
+      "sees": "Keynote converts SVG images to PNG. The pictures remain visible and the resaved files contain no SVG images.",
+      "feature": "pictures",
+      "grade": "small",
+      "where": [],
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "issue": null,
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.38.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.38.0"
+      },
+      "skill": false,
+      "status": "open",
+      "located": false,
+      "warning": "SVG images were converted to PNG."
+    },
+    {
+      "id": "kn-stock-as-lines",
+      "title": "Stock chart imported as lines",
+      "sees": "Keynote changes the native stock chart into four line series. The high-low lines and candle bodies are lost.",
+      "feature": "charts",
+      "grade": "wrong",
+      "where": [
+        {
+          "deck": "coverage-charts",
+          "slide": 30
+        },
+        {
+          "deck": "example-884288c2b7be90baf8766e3d",
+          "slide": 1
+        },
+        {
+          "deck": "example-884288c2b7be90baf8766e3d",
+          "slide": 2
+        }
+      ],
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "issue": null,
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.38.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.38.0"
+      },
+      "skill": false,
+      "status": "open",
+      "warning": "Stock charts aren't supported and were converted to Line chart type."
+    },
+    {
+      "id": "kn-xy-point-labels",
+      "title": "Individual point labels on XY and bubble charts",
+      "sees": "Keynote omits individual point labels or substitutes numeric values for the category text. The original chart contains per-point labels.",
+      "feature": "charts",
+      "grade": "wrong",
+      "where": [
+        {
+          "deck": "coverage-charts",
+          "slide": 28
+        },
+        {
+          "deck": "coverage-charts",
+          "slide": 31
+        },
+        {
+          "deck": "example-59b3fbb0d8db21a4fe3cdd02",
+          "slide": 1
+        },
+        {
+          "deck": "example-59b3fbb0d8db21a4fe3cdd02",
+          "slide": 2
+        }
+      ],
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "issue": null,
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.38.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.38.0"
+      },
+      "skill": false,
+      "status": "open"
+    },
+    {
+      "id": "kn-legend-wrap",
+      "title": "Legend wraps below a line chart",
+      "sees": "Keynote arranges the two legend entries vertically below the plot. Both series and names remain visible.",
+      "feature": "charts",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "example-fa5dcfd704b0ed9b05fcb789",
+          "slide": 4
+        }
+      ],
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "application",
+      "issue": null,
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.38.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.38.0"
+      },
+      "skill": false,
+      "status": "open"
     }
   ]
 }

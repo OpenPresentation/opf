@@ -1,6 +1,6 @@
 import { blockSurfaceLayers, chartItemBackdrop, chartTextColor, slideChartBackdrop, colorTransform, readableSchemeColor, CHART_SERIES_MIN_LIGHTNESS_STEP, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, type EmphasisSurface, emphasisSurface, normalizeHexColor, resolveChartColors, resolveColorRoles, tableHeaderColor, CHART_HIGHLIGHT_MUTED_MIN_CONTRAST, chartColorsAsWritten, type ChartBackdrop, chartHighlightAuthored, chartHighlightColors } from './color.js';
 import { chartTextSize } from './chart-axis.js';
-import { dataLabelsForm } from './chart-options.js';
+import { chartLabelsAtFoot, chartOptionTarget, dataLabelsForm } from './chart-options.js';
 import { type ComposedOverlayShape, type LayoutBox, textInkBox } from './composition.js';
 import { metricValueColor } from './metric-trend.js';
 import type { ResolvedDesign } from './rule-design.js';
@@ -235,9 +235,10 @@ function chartTextSamples(context: RuleSlide, item: NonNullable<RuleSlide['compo
 	const labels = dataLabelsForm(chart.dataLabels);
 	const position = labels !== null && typeof labels === 'object' ? String(rec(labels).position ?? 'auto') : 'auto';
 	const type = String(chart.type ?? '').toLowerCase();
-	const outside = position === 'auto' ? !INSIDE_BY_DEFAULT.test(type) : !INSIDE_LABEL.has(position);
+	const foot = chartLabelsAtFoot(chart, chartOptionTarget(type));
+	const outside = position === 'auto' ? !foot && !INSIDE_BY_DEFAULT.test(type) : !INSIDE_LABEL.has(position);
 	// LH-03: a small chart's default value labels (core chartLayerDataLabels: above a line point, at the outer end of a column) are data labels.
-	const smallLabels = labels === undefined && item.chart?.layer?.small?.labels === true;
+	const smallLabels = labels === undefined && !foot && item.chart?.layer?.small?.labels === true;
 	if (((labels === true || (labels !== null && typeof labels === 'object')) && outside) || smallLabels)
 		samples.push({ path: `${path}/dataLabels`, color: labelText, sizePx, bold: false, backdrop, source: 'default', label: 'Chart data label', chart: true });
 	return samples;
