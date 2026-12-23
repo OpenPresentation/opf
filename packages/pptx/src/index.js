@@ -2687,6 +2687,15 @@ function firstLine(value) {
   return String(value ?? "").split(/\r?\n/).find((line) => line.trim())?.trim() ?? "";
 }
 
+function mediaTypeForPath(path) {
+  const ext = path.toLowerCase().split(".").pop();
+  if (ext === "jpg" || ext === "jpeg") return "image/jpeg";
+  if (ext === "gif") return "image/gif";
+  if (ext === "webp") return "image/webp";
+  if (ext === "svg") return "image/svg+xml";
+  return "image/png";
+}
+
 function isFullSlide(bounds, dimensions) {
   return bounds.x <= 0.02
     && bounds.y <= 0.02
