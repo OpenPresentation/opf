@@ -20,44 +20,44 @@ The agent writes Open Presentation Format (OPF): what each slide says, in YAML, 
   <tr>
     <td align="center" width="33%">
       <a href="https://www.openpresentation.org/examples/gallery/design-and-media/data-story-academy-corporate-programs">
-        <img src="docs/images/readme/data-story-academy-corporate-programs.png" alt="First slide of Data Story Academy: Corporate Programs 2027">
+        <img src="docs/images/readme/data-story-academy-corporate-programs.png" alt="Three cards: find, design and present">
       </a>
       <br>
       <a href="https://www.openpresentation.org/examples/gallery/design-and-media/data-story-academy-corporate-programs">Data Story Academy</a>
     </td>
     <td align="center" width="33%">
+      <a href="https://www.openpresentation.org/examples/gallery/presentation-types/monthly-board-update">
+        <img src="docs/images/readme/monthly-board-update.png" alt="Stacked column chart of planned and unplanned work beside one sentence">
+      </a>
+      <br>
+      <a href="https://www.openpresentation.org/examples/gallery/presentation-types/monthly-board-update">Board update</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://www.openpresentation.org/examples/gallery/presentation-types/customer-qbr-renewal-deck">
+        <img src="docs/images/readme/customer-qbr-renewal-deck.png" alt="Dark slide with a bar chart of four sites before and after">
+      </a>
+      <br>
+      <a href="https://www.openpresentation.org/examples/gallery/presentation-types/customer-qbr-renewal-deck">Customer QBR</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
       <a href="https://www.openpresentation.org/examples/gallery/presentation-types/seed-pitch-for-climate-risk-api">
-        <img src="docs/images/readme/seed-pitch-for-climate-risk-api.png" alt="First slide of Seed Pitch for Climate Risk API">
+        <img src="docs/images/readme/seed-pitch-for-climate-risk-api.png" alt="Three large numbers from the first phase">
       </a>
       <br>
       <a href="https://www.openpresentation.org/examples/gallery/presentation-types/seed-pitch-for-climate-risk-api">Seed pitch</a>
     </td>
     <td align="center" width="33%">
-      <a href="https://www.openpresentation.org/examples/gallery/presentation-types/monthly-board-update">
-        <img src="docs/images/readme/monthly-board-update.png" alt="First slide of Monthly Board Update">
-      </a>
-      <br>
-      <a href="https://www.openpresentation.org/examples/gallery/presentation-types/monthly-board-update">Board update</a>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="33%">
-      <a href="https://www.openpresentation.org/examples/gallery/presentation-types/customer-qbr-renewal-deck">
-        <img src="docs/images/readme/customer-qbr-renewal-deck.png" alt="First slide of Customer QBR Renewal Deck">
-      </a>
-      <br>
-      <a href="https://www.openpresentation.org/examples/gallery/presentation-types/customer-qbr-renewal-deck">Customer QBR</a>
-    </td>
-    <td align="center" width="33%">
       <a href="https://www.openpresentation.org/examples/gallery/presentation-types/product-launch-narrative">
-        <img src="docs/images/readme/product-launch-narrative.png" alt="First slide of Product Launch Narrative">
+        <img src="docs/images/readme/product-launch-narrative.png" alt="Timeline of the next four quarters">
       </a>
       <br>
       <a href="https://www.openpresentation.org/examples/gallery/presentation-types/product-launch-narrative">Product launch</a>
     </td>
     <td align="center" width="33%">
       <a href="https://www.openpresentation.org/examples/gallery/presentation-types/developer-conference-talk">
-        <img src="docs/images/readme/developer-conference-talk.png" alt="First slide of Developer Conference Talk">
+        <img src="docs/images/readme/developer-conference-talk.png" alt="Three-step process diagram">
       </a>
       <br>
       <a href="https://www.openpresentation.org/examples/gallery/presentation-types/developer-conference-talk">Conference talk</a>
@@ -65,25 +65,27 @@ The agent writes Open Presentation Format (OPF): what each slide says, in YAML, 
   </tr>
 </table>
 
-**Claude Code**
+One slide from each of six example decks. Click one to open the whole deck.
+
+**Claude Code:** add the plugin, then ask for a deck.
 
 ```
 /plugin install opf --marketplace OpenPresentation/opf
 ```
 
-**Cursor**
+**Cursor:** add the skills to your project, then ask for a deck.
 
 ```sh
 npx @openpresentation/cli@latest skills install --agent cursor
 ```
 
-> **Why I built this:** _TODO(Michael): one or two sentences in your own words._
+To save the PowerPoint file from a terminal, also install the [command-line tool](#make-a-deck-three-ways).
 
 This repository holds the Open Presentation Format (OPF), its JSON Schemas, the default design catalog, the MCP server and the seven MIT packages that validate, render, edit and export it. Website and docs: [openpresentation.org](https://www.openpresentation.org). News and releases: [@OpenPresFormat](https://x.com/OpenPresFormat) on X.
 
 ## Make a deck three ways
 
-**From your assistant.** Add the MCP server and ask for a deck. It writes it, validates it and shows it in the conversation. The hosted server needs no account or key:
+**From your assistant.** Add the MCP server and ask for a deck. It writes it, validates it and shows it in the conversation. The hosted server needs no account or key. The Claude Code plugin above already includes it; to add only the server:
 
 ```sh
 claude mcp add --transport http opf https://openpresentation.org/mcp
