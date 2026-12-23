@@ -52,7 +52,7 @@ assert.deepEqual(imported.design.footer, {start: {text: 'Keynote qualification'}
 const authored = sourceDeck('data:image/png;base64,AA==');
 assert.equal(imported.slides.length, 16);
 for (const [index, slide] of imported.slides.entries()) {
-  assert.equal(slide.title, authored.slides[index].title, 'Current ordered slide title remains intact');
+  assert.equal([slide.title].flat().map(run => run.text ?? run).join(''), authored.slides[index].title, 'Current ordered slide title remains intact');
   assert.equal(slide.notes, authored.slides[index].notes, 'Current authored notes survive independently of removed generated fields');
   const footer = slide.design?.footer ?? imported.design.footer;
   assert.equal(footer.start.text, 'Keynote qualification'); assert.equal(footer.end.text, '{{slide.number}}');

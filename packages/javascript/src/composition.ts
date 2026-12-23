@@ -8368,12 +8368,12 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // LH-155 with LH-158: a low stack over a measured picture, placed at the foot and scored after composing (STACK_PLACE).
   let stackPlace: { room: number; alignment: PictureTextAlignment; input: Omit<PictureTextInput, 'places' | 'panel'>; keyed: boolean; explicit?: PictureTextAnchor } | undefined;
   // FR-19: the size a heading requests (requestedRunSize, or design.title.fontSize, design.titleSlide.title.fontSize on a title slide, or
-  // design.subtitle.fontSize), in points, with the size its fit starts from: the role size for a heading whose runs carry their sizes (a run
-  // without one draws at the role size beside them), the requested size for a design size.
+  // design.subtitle.fontSize), in points, with the size its fit starts from: the design size, or without one the role size, for a heading
+  // whose runs carry their sizes (a run without one draws at it beside them, and no line is lower), the requested size for a design size.
   const requestedHeading = (field: string, value: unknown, fieldPath: string, role: number): { size: number; requested: number; path: string } | undefined => {
     if (field !== 'title' && field !== 'subtitle' && field !== 'tag') return undefined;
-    const run = requestedRunSize(value);
-    if (run) return { size: run.size, requested: role, path: `${fieldPath}.${run.index}` };
+    const run = requestedRunSize(value), look = field !== 'tag' && fieldPath.endsWith(`.${field}`) ? hints[field]?.fontSize : undefined;
+    if (run) return { size: run.size, requested: look === undefined || look === 'auto' ? role : look * 4 / 3 * scale, path: `${fieldPath}.${run.index}` };
     // The LH-76 qualifier (a subtitle item on the title's path) keeps the subtitle's role size.
     if (field === 'tag' || !fieldPath.endsWith(`.${field}`)) return undefined;
     const own = hints[field]?.fontSize;

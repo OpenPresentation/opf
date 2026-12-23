@@ -86,7 +86,7 @@ const xml = slideXml(bytes);
   ], {x: 1, y: 1, w: 8, h: 1});
   const back = await fromPptx(await pptx.write({outputType: 'uint8array'}));
   // The only text box of the slide is read as its title.
-  const runs = [back.slides[0].title].flat().filter(run => typeof run === 'object');
+  const runs = [back.slides[0].title].flat().filter(run => run.caps || run.letterSpacing);
   assert.deepEqual(runs.map(({caps, letterSpacing}) => [caps, letterSpacing]), [['all', 0.15], ['small', undefined]]);
 }
 
