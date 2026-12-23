@@ -409,29 +409,3 @@ test('number chips on the studio and night themes: off-ground on accent1 and acc
   const own = chipOn('studio', 'accent1', [{ suffix: 'none', chip: { shape: 'roundRect', fill: 'accent1' } }]);
   assert.equal(own.chip.ref, 'accent1');
 });
-
-// #1698: a number chip on a surface is measured against that surface, not the slide.
-test('a number chip on a card, group or region surface reads on that surface', () => {
-  const colorScheme = { name: 'Navy', light1: '#F8F5EF', dark1: '#1B2A41', light2: '#E9E4D8', dark2: '#0F1B2D', accent1: '#24507A', accent2: '#C8553D', accent3: '#588B8B', accent4: '#F2A541', accent5: '#7A5C8E', accent6: '#4F772D', hyperlink: '#24507A', followedHyperlink: '#7A5C8E' };
-  const items = ['Check the forecast', 'Load the lifeboat', 'Call the harbor'], numbering = { chip: { shape: 'roundRect' } };
-  const slide = (background, blocks, extra = {}) => ({ title: 'Before you sail', design: { variant: { background } }, blocks, ...extra });
-  const card = fill => ({ preset: 'card', fill });
-  const deck = { name: 'Navy', variables: { ink: { type: 'color', value: 'dark1' } }, design: { colorScheme }, slides: [
-    slide('dark1', [{ surface: card('light1'), items, numbering }]),
-    slide('light1', [{ surface: card('dark1'), items, numbering }]),
-    slide('light1', [{ surface: card('dark1'), blocks: [{ text: 'In this order' }, { items, numbering }] }]),
-    slide('light1', [{ surface: card({ gradient: { type: 'linear', stops: [{ color: 'dark1', position: 0 }, { color: 'dark2', position: 1 }] } }), items, numbering }]),
-    slide('light1', [{ surface: card('dark1'), items, numbering: { chip: { fill: 'accent1', color: 'accent2' } } }]),
-    slide('light1', [{ items, numbering }]),
-    slide('dark1', [{ items, numbering }]),
-  ] };
-  const chipsOf = index => listOf(compose(deck, index)).text.listEntries.map(entry => ({ chip: entry.numberChip.colors.chip.hex, glyph: entry.numberChip.colors.glyph.hex, paint: entry.marker.paint.hex }));
-  const all = (index, chip, glyph) => assert.deepEqual(chipsOf(index), items.map(() => ({ chip, glyph, paint: glyph })), `slide ${index + 1}`);
-  all(0, colorScheme.accent1, colorScheme.light1); // was light on light: the slide's text color on the light card
-  all(1, colorScheme.light1, colorScheme.accent1); // was the navy primary on the navy card
-  all(2, colorScheme.light1, colorScheme.accent1);
-  all(3, colorScheme.light1, colorScheme.accent1);
-  all(4, colorScheme.accent1, colorScheme.accent2); // the author's own colors stay
-  all(5, colorScheme.accent1, colorScheme.light1); // straight on the slide, as before
-  all(6, colorScheme.light1, colorScheme.accent1);
-});

@@ -434,8 +434,6 @@ const neutrals = bound.design.roles.neutrals;
   };
   const c = {
     item, box, bound, options, svg, rows, columns, formats, combo, hasX, target, size, offset, errorBars, levels, children, u, fontPx, surface, labelColor, chartTextColor, chartTextNeutral,
-    // #1735: the chart's own box, which `box` leaves as the header, legend and axis titles take their space from it.
-    frame: box,
     path: item.path,
     tracePath,
     pt: u * 4 / 3,
