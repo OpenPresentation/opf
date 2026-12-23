@@ -21,7 +21,7 @@ const bodyValue = deck => deck.slides[2].blocks[0].text;
 const at = (deck, text) => bodyValue(deck).find(run => run?.text === text);
 const expectedWords = 'Bold words and italic words and bold italic words\nA second rich paragraph.';
 async function read(parts = original) {
-  const diagnostics = [], deck = await fromPptx(parts === original ? bytes : zipSync(parts), {onDiagnostic: value => diagnostics.push(value)});
+  const diagnostics = [], deck = await fromPptx(parts === original ? bytes : zipSync(parts), {arrangement: 'restyle', onDiagnostic: value => diagnostics.push(value)});
   assert.equal(plain(bodyValue(deck)), expectedWords, 'Only current authored words and paragraph boundary are retained');
   return {deck, diagnostics};
 }

@@ -67,7 +67,8 @@ import {nameLayouts} from './layout-names.js';
 import {gallery} from '@openpresentation/gallery';
 import {applyTemplateLayouts, deckTemplates, foreignLayoutReference, layoutHasSubtitle, placeholderRegion, readLayoutTag, regularRunsStateWeight, slideTemplate, writeTemplateLayouts} from './template-layouts.js';
 import {importImageOrientation, pictureSource} from './image-import.js';
-import {extractSignals, normalizeSignalOptions, themeFactsFor} from './import-signals.js';
+import {extractSignals, normalizeSignalOptions, themeFactsFor, slideShapeBoxes} from './import-signals.js';
+import {arrangeSlide} from './source-arrangement.js';
 import {currentTags} from './legacy-tags.js';
 import {recordableImageSource, placeImages, pictureFrame, importImages, importImagePlaceholders, isImagePlaceholderGroup, samePictureAspect, imageName, imageOverlayName, imagePlaceholderGroupName, backgroundImageName, backgroundOverlayName, IMAGE_TREATMENT_KEYS, BACKGROUND_IMAGE_KEYS, IMAGE_PLACEHOLDER_TAG} from './image-provenance.js';
 import {dedupeMedia, mediaKey} from './media-dedupe.js';
@@ -561,6 +562,8 @@ export async function toPptx(input, options = {}) {
 export async function fromPptx(input, options = {}) {
   // Opt-in raw shape signals (import-signals.js). Validated first so a bad option fails before any work.
   const signalLimits = normalizeSignalOptions(options.signals, (code, message, details) => new OPFPptxError(code, message, details));
+  const arrangement = options.arrangement ?? 'keep';
+  if (!ARRANGEMENT_MODES.includes(arrangement)) throw new OPFPptxError('invalid-arrangement-option', `fromPptx: \`arrangement\` is ${ARRANGEMENT_MODES.map(mode => `'${mode}'`).join(' or ')}.`);
   // OPF 0.15 (FA-23): catalogs the host registered (core `Catalog[]`, never fetched). Theme and color-scheme recovery and
   // stored layout ids resolve against them; with none, a color scheme imports inline and no theme id is recovered.
   checkCatalogs('fromPptx', options.catalogs);
@@ -655,7 +658,7 @@ export async function fromPptx(input, options = {}) {
     if (!root) throw new OPFPptxError('invalid-pptx', `PPTX slide is not a PresentationML slide: ${slidePath}.`, {path: slidePath});
     const tree = root['p:cSld']?.['p:spTree'], relationships = slideLinks.attach(parseRelationships(entries, slidePath));
     const layoutPath = relatedPath(slidePath, 'slideLayout'), layoutTag = layoutTagOf(layoutPath, index);
-    return {root, relationships, shapes: nativeTextShapes(tree), pictures: nativePictures(tree), layoutTag, foreignLayout: layoutTag ? undefined : foreignLayoutReference(cachedPart(layoutPath)?.['p:sldLayout'], options.catalogs),
+    return {root, relationships, shapes: nativeTextShapes(tree), pictures: nativePictures(tree), layoutTag, nativeLayoutType: cachedPart(layoutPath)?.['p:sldLayout']?.type, foreignLayout: layoutTag ? undefined : foreignLayoutReference(cachedPart(layoutPath)?.['p:sldLayout'], options.catalogs),
       // RR-81: a region placeholder typed into in PowerPoint has no xfrm of its own; it sits where the template layout puts it.
       layoutBounds: layoutTag ? shape => {
         const ph = shape?.['p:nvSpPr']?.['p:nvPr']?.['p:ph'];
@@ -703,6 +706,7 @@ export async function fromPptx(input, options = {}) {
   for (let index = 0; index < slidePaths.length; index += 1) {
     furnitureContexts[index].mediaRegistry = mediaRegistry;
     const slideLanguage = observedLanguage.slides?.[index] ?? observedLanguage;
+    furnitureContexts[index].rtlSlide = observedRtl(slideLanguage) === true;
     imported.slides.push(importSlide(entries, slidePaths[index], index, dimensions, {...options, hasOpfTags, nativeScalars,nativeLanguages, rtlDeck: observedRtl(slideLanguage), deckLang: slideLanguage.lang, codeFamily: hasOpfTags ? importedCodeFamily(imported, options.catalogs) : undefined, dataProvenance: {datasets, datasources}}, furniture.slides[index], furnitureContexts[index]));
     if (slideLanguage.language !== undefined && slideLanguage.language !== observedLanguage.language) imported.slides[index].language = slideLanguage.language;
   }
@@ -760,6 +764,8 @@ export async function fromPptx(input, options = {}) {
     applyTemplateLayouts(imported, furnitureContexts.map((context, index) => ({tag: context.layoutTag, blockRegions: context.blockRegions, restored: restoredContent.has(index), preservedAutomatic: slideProvenance[index]?.structure !== 'untagged', storedLayout: slideProvenance[index]?.layout})),
       index => resolveCoreSlideContext(imported, index, options.catalogs !== undefined ? {catalogs: options.catalogs} : {}).resolved.layout, report, packageLayoutTags);
   }
+  // opf#1828: a slide PowerPoint made keeps its own arrangement, as an embedded layout with its blocks pinned to the regions.
+  if (arrangement === 'keep') keepArrangements(imported, {contexts: furnitureContexts, slideProvenance, entries, slidePaths, dimensions, options, report});
   for (const [index, context] of furnitureContexts.entries()) {
     // SH-09: an untagged slide whose content is a Basic Pyramid, Basic Matrix or (SH-18) Basic Cycle SmartArt takes the pyramid, matrix or cycle layout.
     if (!context.layoutTag && context.smartArtLayout !== undefined && imported.slides[index].layout === undefined) context.foreignLayout = context.smartArtLayout;
@@ -817,6 +823,49 @@ export async function fromPptx(input, options = {}) {
   const signals = extractSignals({archive, presentationRoot, slidePaths, themeFacts: themeFactsFor(slidePaths[0], archive), limits: signalLimits,
     recorded: furnitureContexts.map(context => context.signalSources), slideProvenance, contentPaths});
   return {presentation: imported, signals};
+}
+
+// opf#1828: 'keep' (the default) draws a slide PowerPoint made where its objects were; 'restyle' puts its content on a standard layout.
+const ARRANGEMENT_MODES = ['keep', 'restyle'];
+const LIST_ONE_COLUMN = 6; // the engine keeps a list of this many entries or fewer in one column
+
+function keepArrangements(imported, {contexts, slideProvenance, entries, slidePaths, dimensions, options, report}) {
+  const taken = new Set(Object.keys(imported.catalogs?.custom?.layouts ?? {})), layouts = {}, idOf = new Map();
+  if (imported.catalogs?.custom === false || imported.catalogs?.custom?.source !== undefined) return;
+  const archive = {part: (path, parser) => parseRequiredXml(entries, path, parser), relationships: path => parseRelationships(entries, path), bytes: path => entries[path]};
+  const size = {width: dimensions.widthInches * 96, height: dimensions.heightInches * 96};
+  for (const [index, context] of contexts.entries()) {
+    const slide = imported.slides[index];
+    // A slide with OPF's own tags, or on OPF's own PowerPoint layout, is read by them; a SmartArt that is a layout of its own keeps that layout.
+    if (context.layoutTag || context.smartArtLayout !== undefined || slideProvenance[index]?.structure !== 'untagged' || slide.layout !== undefined) continue;
+    // A slide OPF exported whose tags no longer read is still OPF's own, not one PowerPoint arranged.
+    if ([...archive.relationships(slidePaths[index]).values()].some(({path}) => /^ppt\/tags\/opf/i.test(path ?? ''))) continue;
+    if (slide.title === undefined && slide.subtitle === undefined && !slide.blocks?.length) continue;
+    const core = resolveCoreSlideContext(imported, index, options.catalogs !== undefined ? {catalogs: options.catalogs} : {});
+    const type = {title: 'title', secHead: 'section'}[context.nativeLayoutType];
+    const result = arrangeSlide(slide, {sources: context.signalSources, boxes: slideShapeBoxes(slidePaths[index], archive), size, core, type, rtl: context.rtlSlide});
+    if (!result.record) {
+      report({code: 'arrangement-not-kept', path: `slides.${index}.layout`, message: `The slide does not keep its PowerPoint arrangement because ${result.reason}; its content is on a standard layout instead.`});
+      continue;
+    }
+    const key = JSON.stringify(result.record);
+    if (!idOf.has(key)) {
+      let number = idOf.size + 1;
+      while (taken.has(`arrangement-${number}`)) number += 1;
+      const id = `arrangement-${number}`;
+      taken.add(id);
+      idOf.set(key, id);
+      layouts[id] = {name: `Arrangement ${number}`, ...result.record};
+    }
+    slide.layout = `custom:${idOf.get(key)}`;
+    slide.blocks?.forEach((block, position) => {
+      if (result.regions[position]) block.region = result.regions[position];
+      // A long list would flow into columns of its own accord; it keeps the columns its text box has.
+      const columns = Math.min(3, result.columns[position] ?? 1);
+      if (block.type === 'list' && block.columns === undefined && (columns > 1 || block.items?.length > LIST_ONE_COLUMN)) block.columns = columns;
+    });
+  }
+  if (idOf.size) imported.catalogs = {...imported.catalogs, custom: {...imported.catalogs?.custom, layouts: {...imported.catalogs?.custom?.layouts, ...layouts}}};
 }
 
 // RR-08: run colors named by a ColorRef (variable, scheme slot, role) come back as that name where the document's own
