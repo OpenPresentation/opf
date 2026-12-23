@@ -7432,6 +7432,10 @@ function composeVariant(input: unknown, options: ComposeSlideOptions, before: Tr
     return next && collect.has('metric-figure') && readsAsWellFigure(before, trackQuality(next, options), floor) ? next : current;
   };
   if (!fired.size || reads(ruled)) return figure(core, ruled);
+  // A figure that wraps only makes the arrangement read worse, whatever the rules do: with the figure on one line every rule may still read
+  // well, so that is tried before any rule is dropped (a row of numbers whose longest one wrapped lost the accent rule of its title).
+  const lined = figure(core, ruled);
+  if (lined !== undefined && lined !== ruled && portraitsRead(lined)) return lined;
   // As guardedCompose: without the rules, then each rule that fired added on its own while the arrangement still reads as well.
   let kept: ReadonlySet<GuardedRule> = NO_RULES, best = unruled();
   // FR-14 q6 (LH-50): an eyebrow takes no width from the text it labels, so in a growth step (growBody's `held`) it reads well when it reads
