@@ -136,7 +136,7 @@ class Slide {
 }
 
 export class PackageWriter {
-  /** `properties`: `{width, height}` in inches, `{title, subject, author, company, keywords, language}` and the theme's `{headingFont, bodyFont}`. */
+  /** `properties`: `{width, height}` in inches, `{title, subject, author, company, keywords, language, timestamp}`, the theme's `{headingFont, bodyFont}` and `workbookAuthor` of the charts' workbooks. */
   constructor(properties) {
     Object.assign(this, {properties, slides: [], charts: []});
   }
@@ -183,7 +183,7 @@ export class PackageWriter {
       for (const {target, data} of slide.media) output[target.replace('..', 'ppt')] ??= bytesOf(data);
     }
     charts.forEach((plan, index) => {
-      const number = index + 1, workbook = `Microsoft_Excel_Worksheet${number}.xlsx`, {chart, workbook: bytes} = chartParts(plan, {mtime});
+      const number = index + 1, workbook = `Microsoft_Excel_Worksheet${number}.xlsx`, {chart, workbook: bytes} = chartParts(plan, {mtime, author: properties.workbookAuthor, timestamp: properties.timestamp});
       output[`ppt/charts/chart${number}.xml`] = chart;
       output[`ppt/embeddings/${workbook}`] = bytes;
       write(`ppt/charts/_rels/chart${number}.xml.rels`, parts.chartRelationshipsXml(workbook));
