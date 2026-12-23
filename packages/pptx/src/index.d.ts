@@ -304,6 +304,7 @@ export interface ToPptxOptions {
    * placeholder with an `unresolved-asset` diagnostic (`reason: "svg-rasterizer-unavailable"`); a browser build has no default.
    */
   svgRasterizer?: (svg: string, size: { width: number; height: number; scale: number; text: boolean }) => Uint8Array | Promise<Uint8Array>;
+  /** Has no effect: the export uses no random values. */
   seed?: number;
   strictAssets?: boolean;
   /**

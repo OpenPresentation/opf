@@ -1,7 +1,7 @@
 // RR-20: the packed package bundles for the browser and exports there the same bytes as in Node.
 // opf-pptx 0.13.0 failed in browser bundlers whenever the consumer's tree held readable-stream (opf-editor#94: its
-// packed consumer installs jszip 3, which brings readable-stream 2): @node-projects/jszip's lib/support.js probes
-// require("readable-stream") inside try/catch, esbuild follows it and then cannot resolve "events" and "buffer".
+// packed consumer installs jszip 3, which brings readable-stream 2), through the ZIP library of PptxGenJS. The package has had
+// neither since 0.38.1; the bundle must still contain nothing of the kind.
 // This installs the packed tarball next to jszip 3.10.2 (so readable-stream 2 is resolvable, as in that consumer),
 // bundles it with esbuild for the browser, then exports the core examples in Chromium and in Node from the same
 // installed package and requires identical PPTX bytes.
@@ -51,9 +51,8 @@ document.title = 'READY';
 `);
   const result = await build({ absWorkingDir: consumer, entryPoints: ['entry.js'], bundle: true, platform: 'browser', format: 'esm', outfile: path.join(consumer, 'page/bundle.js'), metafile: true, logLevel: 'silent' });
   const inputs = Object.keys(result.metafile.inputs).map(input => input.replaceAll('\\', '/'));
-  for (const forbidden of ['node_modules/readable-stream/', 'node_modules/core-util-is/', 'node_modules/safe-buffer/', 'node_modules/@node-projects/jszip/lib/', 'node_modules/sharp/', 'image-fallback-node'])
+  for (const forbidden of ['node_modules/readable-stream/', 'node_modules/core-util-is/', 'node_modules/safe-buffer/', 'node_modules/@node-projects/jszip/', 'pptxgen', 'node_modules/sharp/', 'image-fallback-node'])
     assert.ok(!inputs.some(input => input.includes(forbidden)), `browser bundle must not contain ${forbidden}`);
-  assert.ok(inputs.some(input => input.endsWith('node_modules/@openpresentation/opf-pptx/vendor/jszip/index-min.js')), 'browser bundle uses the vendored JSZip bundle');
   await writeFile(path.join(consumer, 'page/index.html'), '<!doctype html><meta charset="utf-8"><title>loading</title><script type="module" src="./bundle.js"></script>');
 
   const consumerRequire = specifier => import(pathToFileURL(path.join(consumer, 'node_modules', specifier)).href);
@@ -99,7 +98,7 @@ document.title = 'READY';
   assert.deepEqual(errors, [], 'browser errors');
   const differing = items.map(item => item.name).filter(name => web[name] !== node[name]);
   assert.deepEqual(differing, [], 'browser and Node exports must be byte-identical');
-  console.log(`Packed browser bundle passed: esbuild platform browser with readable-stream in the tree, vendored JSZip bundle, no Node built-ins; ${items.length} core examples exported in ${browser.version()} byte-identical to Node.`);
+  console.log(`Packed browser bundle passed: esbuild platform browser with readable-stream in the tree, no Node built-ins; ${items.length} core examples exported in ${browser.version()} byte-identical to Node.`);
 } finally {
   await browser?.close();
   if (server) await new Promise(resolve => server.close(resolve));

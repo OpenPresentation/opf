@@ -1,5 +1,8 @@
 # PptxGenJS 4.0.1 to pptxgenjs-plus 4.3.4 (RR-17)
 
+> History: since 0.38.1 opf-pptx writes the package itself and no longer ships an engine ([dependency notes](../DEPENDENCY-NOTES.md#pptxgenjs)).
+> The corrections of rows 8 to 10 live in `scripts/pptxgenjs-package.mjs`, for the comparison with PptxGenJS.
+
 opf-pptx builds the PPTX package with PptxGenJS and then normalizes every part itself (`src/index.js`
 `normalizePptxZip`). Until 0.12.x the vendored engine was PptxGenJS 4.0.1 (gitbrent/PptxGenJS, unmaintained since
 2025-06). Its embedded chart workbooks carry `ref="A1:C7'"` (gitbrent/PptxGenJS#1531), and Keynote drops every chart

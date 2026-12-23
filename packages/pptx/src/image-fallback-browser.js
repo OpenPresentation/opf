@@ -44,7 +44,9 @@ export async function readLocalFile() {
   throw new Error('A browser cannot read a local file: pass the SVG as a data URI or through imageResolver.');
 }
 
-// A browser cannot check a local path; PptxGenJS loads it as before.
-export async function localFileReadable() {
-  return true;
+// A raster by path is a file of the page's own site.
+export async function readImageFile(path) {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error(`The image could not be loaded (${response.status}).`);
+  return new Uint8Array(await response.arrayBuffer());
 }

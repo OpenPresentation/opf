@@ -22,18 +22,14 @@ const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const npm = (args, cwd) => { const { command, args: argv, options } = spawnSpec(['npm', ...args]); return execFileSync(command, argv, { ...options, cwd, encoding: 'utf8', maxBuffer: 5 * 1024 * 1024 }); };
 try {
   const candidateManifest=JSON.parse(await readFile(path.join(root,'package.json'),'utf8'));
-  assert.equal(candidateManifest.dependencies['@rgrove/parse-xml'],'5.1.0','The shipped vendor requires the pinned production XML parser, not a dev dependency.');
+  assert.match(candidateManifest.dependencies['@rgrove/parse-xml'],/^\d+\.\d+\.\d+$/,'fromOdp requires the pinned production XML parser, not a dev dependency.');
   assert.equal(candidateManifest.devDependencies?.['@rgrove/parse-xml'],undefined,'No dev parser may disguise the runtime dependency.');
   const packed = packWorkspacePackage('@openpresentation/opf-pptx', temporary);
   const coreName = '@openpresentation/opf', galleryName = '@openpresentation/gallery', renderName = '@openpresentation/opf-render';
   const core = packWorkspacePackage(coreName, temporary), gallery = packWorkspacePackage(galleryName, temporary);
   assertLockstep(packed, core); assertLockstep(packed, gallery);
   const shipped = new Set(packed.files.map(file => file.path));
-  for (const name of ['pptxgen.es.js', 'LICENSE', 'UPSTREAM.json', 'package.json']) {
-    assert.ok(shipped.has(`vendor/pptxgenjs/${name}`), `Missing shipped vendor file: ${name}`);
-  }
-  // RR-20: the engine's browser ZIP bundle (vendor/jszip/UPSTREAM.json).
-  for (const name of ['index-min.js', 'LICENSE.md', 'UPSTREAM.json']) assert.ok(shipped.has(`vendor/jszip/${name}`), `Missing shipped vendor file: jszip/${name}`);
+  assert.ok(![...shipped].some(file => file.startsWith('vendor/')), 'No third-party code is shipped.');
   const consumer = path.join(temporary, 'consumer');
   await mkdir(consumer);
   // Core 0.17 declares this package as an optional peer of its /node entry. `npm audit signatures` follows that registry edge
@@ -74,26 +70,21 @@ import {createHash} from 'node:crypto';
 import {toPptx,fromPptx} from '@openpresentation/opf-pptx';
 import {validate} from '@openpresentation/opf';
 const require = createRequire(import.meta.url);
-for(const name of ['image-size','pptxgenjs','@openpresentation/opf-render']) assert.throws(()=>require.resolve(name),{code:'MODULE_NOT_FOUND'});
+for(const name of ['image-size','pptxgenjs','pptxgenjs-plus','@node-projects/jszip','@openpresentation/opf-render']) assert.throws(()=>require.resolve(name),{code:'MODULE_NOT_FOUND'});
 const pkg = new URL('./', import.meta.resolve('@openpresentation/opf-pptx/package.json'));
 const modules=await realpath(new URL('./node_modules/',import.meta.url));
 const installedRoot=await realpath(pkg);
 assert.equal(installedRoot,await realpath(new URL('./node_modules/@openpresentation/opf-pptx/',import.meta.url)),'Candidate imports from this isolated consumer');
 assert.ok(installedRoot.startsWith(modules+path.sep));
 const installedManifest=JSON.parse(await readFile(new URL('package.json',pkg),'utf8'));
-assert.equal(installedManifest.dependencies['@rgrove/parse-xml'],'5.1.0');
-const vendorRequire=createRequire(new URL('vendor/pptxgenjs/pptxgen.es.js',pkg));
-const parserFile=await realpath(vendorRequire.resolve('@rgrove/parse-xml'));
+const parserVersion=installedManifest.dependencies['@rgrove/parse-xml'];
+const packageRequire=createRequire(new URL('dist/index.js',pkg));
+const parserFile=await realpath(packageRequire.resolve('@rgrove/parse-xml'));
 const parserRoot=await realpath(new URL('./node_modules/@rgrove/parse-xml/',import.meta.url));
 assert.ok(parserRoot.startsWith(modules+path.sep));
-assert.ok(parserFile.startsWith(parserRoot+path.sep),'Shipped vendor parser cannot escape into source/ancestor modules');
+assert.ok(parserFile.startsWith(parserRoot+path.sep),'The parser cannot escape into source/ancestor modules');
 const parserManifest=JSON.parse(await readFile(path.join(parserRoot,'package.json'),'utf8'));
-assert.equal(parserManifest.version,'5.0.0');
-const manifest = JSON.parse(await readFile(new URL('vendor/pptxgenjs/UPSTREAM.json',pkg),'utf8'));
-for(const name of ['pptxgen.es.js','LICENSE']) {
- const bytes = await readFile(new URL('vendor/pptxgenjs/'+name,pkg));
- assert.equal(createHash('sha256').update(bytes).digest('hex'),manifest.files[name].sha256);
-}
+assert.equal(parserManifest.version,parserVersion);
 const input = {name:'Installed package',slides:[
  {title:'Editable output',table:{columns:['Item','Value'],rows:[['Quality',42]]}},
  {title:'Metric',metric:{value:'42%',label:'Measured outcome'}},
@@ -111,7 +102,7 @@ assert.ok(JSON.stringify(restored).includes('Quality'));
 assert.ok(JSON.stringify(restored.slides[2].quote ?? restored.slides[2].blocks).includes(JSON.stringify(input.slides[2].quote)),'Installed quote payload');
 for(const text of ['42%','approve(change)','Pilot','Rollout']) assert.ok(JSON.stringify(restored).includes(text), 'Installed payload text: '+text);
 await writeFile('production-identity.json',JSON.stringify({installedRoot,parserFile,parserVersion:parserManifest.version,sourceAliases:false,productionOnlyInstall:true,exportBytes:bytes.byteLength,slides:restored.slides.length}));
-console.log('Packed consumer: isolated production parser 5.0.0, vendored licenses/hashes, absent unused dependencies, table/metric/quote/code/timeline export/reimport and schema validation pass.');
+console.log('Packed consumer: isolated production parser, no shipped third-party code, absent unused dependencies, table/metric/quote/code/timeline export/reimport and schema validation pass.');
 `);
   process.stdout.write(execFileSync(process.execPath, ['verify.mjs'], { cwd: consumer, encoding: 'utf8' }));
   const productionIdentity=JSON.parse(await readFile(path.join(consumer,'production-identity.json'),'utf8'));
@@ -130,9 +121,10 @@ console.log('Packed consumer: isolated production parser 5.0.0, vendored license
   // RR-63: from opf-render 0.16 its PNG converter and the font packages of the base and office packs are optional peers, which npm
   // does not install. The copied tests load fonts and rasterize through render, so add them at the versions this package tests with
   // (render 0.15 lists the same versions as dependencies, so this adds nothing there).
-  const renderPeers=['resvg-napi','@expo-google-fonts/arimo','@expo-google-fonts/caladea','@expo-google-fonts/cousine','@expo-google-fonts/gelasio','@expo-google-fonts/noto-sans','@expo-google-fonts/roboto','@expo-google-fonts/roboto-mono','@expo-google-fonts/tinos'];
-  for(const name of renderPeers)assert.ok(manifest.devDependencies[name],`package.json devDependencies must pin ${name} for the packed consumer`);
-  npm(['install','--ignore-scripts','--no-fund','--no-audit',...renderPeers.map(name=>`${name}@${manifest.devDependencies[name]}`)],consumer);
+  // pptxgenjs-plus makes the foreign decks that the copied import tests read.
+  const testPackages=['pptxgenjs-plus','resvg-napi','@expo-google-fonts/arimo','@expo-google-fonts/caladea','@expo-google-fonts/cousine','@expo-google-fonts/gelasio','@expo-google-fonts/noto-sans','@expo-google-fonts/roboto','@expo-google-fonts/roboto-mono','@expo-google-fonts/tinos'];
+  for(const name of testPackages)assert.ok(manifest.devDependencies[name],`package.json devDependencies must pin ${name} for the packed consumer`);
+  npm(['install','--ignore-scripts','--no-fund','--no-audit',...testPackages.map(name=>`${name}@${manifest.devDependencies[name]}`)],consumer);
   const lock=JSON.parse(await readFile(path.join(consumer,'package-lock.json'),'utf8')),dependencies={};
   for(const item of [core,render]){
     const name=item.name,entry=lock.packages['node_modules/'+name];
@@ -151,8 +143,7 @@ console.log('Packed consumer: isolated production parser 5.0.0, vendored license
     const shared=(await readFile(path.join(root,'test',file),'utf8'))
       .replaceAll("'../dist/index.js'","'@openpresentation/opf-pptx'")
       .replaceAll("'../dist/code-provenance.js'","'./node_modules/@openpresentation/opf-pptx/dist/code-provenance.js'")
-      .replaceAll("'../dist/media-provenance.js'","'./node_modules/@openpresentation/opf-pptx/dist/media-provenance.js'")
-      .replaceAll("'../vendor/pptxgenjs/pptxgen.es.js'","'./node_modules/@openpresentation/opf-pptx/vendor/pptxgenjs/pptxgen.es.js'");
+      .replaceAll("'../dist/media-provenance.js'","'./node_modules/@openpresentation/opf-pptx/dist/media-provenance.js'");
     await writeFile(path.join(consumer,file),shared);
     process.stdout.write(execFileSync(process.execPath,[file],{cwd:consumer,encoding:'utf8',
       env:file==='zip-date.mjs'?{...process.env,OPF_ZIP_DATE_ARTIFACTS:path.join(root,'artifacts/zip-date/packed')}:file==='native-text-whitespace.mjs'?{...process.env,OPF_NATIVE_TEXT_ARTIFACTS:path.join(root,'artifacts/native-text-whitespace/packed')}:file==='native-body-rich-text.mjs'?{...process.env,OPF_NATIVE_BODY_ARTIFACTS:path.join(root,'artifacts/native-body-rich-text/packed')}:file==='native-underline.mjs'?{...process.env,OPF_NATIVE_UNDERLINE_ARTIFACTS:path.join(root,'artifacts/native-underline/packed')}:process.env}));
@@ -176,8 +167,7 @@ console.log('Packed consumer: isolated production parser 5.0.0, vendored license
     process.stdout.write(execFileSync(process.execPath,[path.join(tests,'native-quote.mjs'),'compare',evidence],{cwd:consumer,encoding:'utf8'}));
     nativeEvidence={report:path.relative(root,path.join(evidence,'comparison.json')).split(path.sep).join('/'),sha256:hash(await readFile(path.join(evidence,'comparison.json')))};
     const codeSource=await readFile(path.join(root,'test/native-code.mjs'),'utf8');
-    const codeHarness=codeSource.replaceAll("'../dist/index.js'","'@openpresentation/opf-pptx'")
-      .replaceAll("'vendor/pptxgenjs/pptxgen.es.js'","'node_modules/@openpresentation/opf-pptx/vendor/pptxgenjs/pptxgen.es.js'");
+    const codeHarness=codeSource.replaceAll("'../dist/index.js'","'@openpresentation/opf-pptx'");
     await writeFile(path.join(tests,'native-code.mjs'),codeHarness);
     await writeFile(path.join(tests,'native-code.ps1'),await readFile(path.join(root,'test/native-code.ps1')));
     const codeEvidence=path.join(root,`artifacts/native-code-packed-node${process.versions.node.split('.')[0]}`);

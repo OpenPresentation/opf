@@ -8,7 +8,7 @@
 // (`OPF shape <path>`), a picture, or a block's card (`OPF card <path>`). A text block without a card is drawn as one text box per line,
 // so its end is not glued (the connector still runs to the block's site).
 //
-// PptxGenJS cannot write a p:cxnSp: the exporter adds a placeholder line shape with the connector's name, and writeConnectors replaces it
+// The package writer cannot write a p:cxnSp: the exporter adds a placeholder line shape with the connector's name, and writeConnectors replaces it
 // in the finished slide part, where the ids of the shapes at its ends are known.
 import { lineXml } from './shape-blocks.js';
 import { writeFrameAlt } from './frame-alt.js';

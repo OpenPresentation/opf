@@ -231,6 +231,7 @@ const HELP: Record<string, string> = {
 	"odp-chart-skipped": "The ODP chart is of a kind OPF cannot draw (such as stock, bubble or surface) or holds no data table, so it was left out. Rebuild it in OPF from its data with a chart type OPF has.",
 	"odp-chart-combo-flattened": "The ODP chart mixes series types (such as columns and a line), and fromOdp imported it as one chart type. Review the chart; an OPF combo chart (chart type combo with lineSeries) draws columns and lines together.",
 	"table-header-in-body": "A merge crosses the first row, so the table imports without a repeated header row; the first row keeps its formatting as a body row.",
+	"unsupported-image-format": "Replace the placeholder with a PNG, JPEG, GIF, WebP or SVG version of the picture, or embed one of those formats in PowerPoint and import the deck again.",
 	"unsupported-image-orientation": "The picture was imported without its rotation or mirroring, which OPF cannot express; the original image bytes were kept. Rotate or mirror the image file itself if it matters.",
 	"unsupported-image-fit": "Review the imported image: PowerPoint's tiling or offset stretch has no form on an OPF image block, so it fills its frame by an OPF fit instead. Set fit (cover, contain, stretch or auto) if the result differs.",
 	"unsupported-image-crop": "The full image was imported without PowerPoint's crop, which OPF cannot express. Crop the image file itself if only part of it should show.",

@@ -4,7 +4,7 @@ import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-// The shipped upstream distribution does not use image-size. Require an actual
+// The exporter does not use image-size. Require an actual
 // installation without it, in addition to blocking accidental runtime loading.
 assert.throws(() => createRequire(import.meta.url).resolve('image-size'), { code: 'MODULE_NOT_FOUND' });
 const blocked = /(^|[/\\])image-size([/\\]|$)/;

@@ -1,9 +1,9 @@
 // LH-60: the PPTX side of core's chart fallbacks (`chartDrawPlan`) and LH-56's label colors inside chartex marks.
 //
 // Core decides how a chart whose data does not fit its type is drawn; the exporter writes that construct, so the preview and PowerPoint
-// show the same chart. Only the nested rings need a rewrite here: PptxGenJS writes the first series of a doughnut alone (it plots one
+// show the same chart. Only the nested rings need a rewrite here: the package writer writes the first series of a doughnut alone (it plots one
 // series per pie), so the other rings are added to the generated c:doughnutChart as further c:ser elements, each a copy of the first with
-// its own index, name, workbook column and values. The embedded workbook already holds every series (PptxGenJS writes one column each).
+// its own index, name, workbook column and values. The embedded workbook already holds every series (the package writer writes one column each).
 import {chartDrawPlan, markLabelColor, textColorForFill} from '@openpresentation/opf/composition';
 
 export {chartDrawPlan};
@@ -32,7 +32,7 @@ function columnLetters(number) {
 
 /**
  * Add rings 2 to n to a generated doughnut chart part. `series` is the exported series ({name, values}), the first already written by
- * PptxGenJS; PowerPoint draws the first series innermost, as the preview does. Each added c:ser repeats the first one's point fills and
+ * the package writer; PowerPoint draws the first series innermost, as the preview does. Each added c:ser repeats the first one's point fills and
  * labels (a ring is colored by category, like the first) with its own c:idx, c:order, name (column N+1, row 1) and values (column N+1).
  */
 export function applyDoughnutRings(xml, series) {

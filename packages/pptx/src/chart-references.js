@@ -102,7 +102,7 @@ export function referenceHelperNames(series, lines, reserved = []) {
   return names;
 }
 
-/** Add helpers through the ordinary vendor writer, including their editable workbook columns. */
+/** Add helpers through the ordinary package writer, including their editable workbook columns. */
 export function referenceChartTypes(base, series, lines, options) {
   assertReferenceExportBudget(series, lines, options);
   const types = [...base];
@@ -126,7 +126,7 @@ export function referenceChartTypes(base, series, lines, options) {
   }
   return types;
 }
-/** Patch only generated helper series after ordinary chart formatting; never modify the vendored writer. */
+/** Patch only generated helper series after ordinary chart formatting; never modify the package writer. */
 export function applyReferenceSeries(xml, info, binding) {
   const refs = info.lines.filter((l) => l.native),
     ordered = ['value', 'secondary'].flatMap((a) => refs.filter((l) => l.axis === a));

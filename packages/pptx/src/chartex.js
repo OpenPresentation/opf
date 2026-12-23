@@ -1,8 +1,8 @@
 // Native Office 2016 chartex export and import (FF-22b).
 //
-// PptxGenJS cannot write a `cx:chartSpace` part, so a chartex chart (treemap,
+// The package writer cannot write a `cx:chartSpace` part, so a chartex chart (treemap,
 // histogram, pareto, box & whisker, waterfall, funnel, map) is exported in two
-// steps. PptxGenJS first writes the classic clustered column chart of the same
+// steps. The package writer first writes the classic clustered column chart of the same
 // data, with its embedded workbook. The package is then post-processed here:
 // a `ppt/charts/chartExN.xml` part is added with `cx:chartData` (the workbook
 // ranges and their cached values) and one `cx:series` per plotted column,
@@ -248,7 +248,7 @@ function axes(spec, gridColor, text, titles = {}, run = {}, code, hiddenValue = 
  * The cx:chartSpace part for one chart. `series` is the exporter's plotted
  * series ({name, labels, values}); `hasCategories` says whether the first data
  * column held category labels (a lone value column has none). The workbook
- * layout is PptxGenJS's: Sheet1, headings in row 1, categories in column A and
+ * layout is the package writer's: Sheet1, headings in row 1, categories in column A and
  * one series per following column.
  */
 // LH-56: the labels of a treemap and a funnel sit inside their marks, so they take core's text color for the marks' fills (4.5:1, black or
@@ -470,7 +470,7 @@ export function chartColorStyleXml() {
 export const chartexFallbackName = name => `${name} fallback picture`;
 
 /**
- * Wrap the PptxGenJS chart frame: the mc:Choice references the chartex part,
+ * Wrap the package writer's chart frame: the mc:Choice references the chartex part,
  * the mc:Fallback holds `fallback` (RR-105: the chart's picture), else the
  * classic chart frame. The choice frame copies the name, id, description and
  * transform of the original.

@@ -1,14 +1,11 @@
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
 import {strFromU8, unzipSync} from 'fflate';
 import {toPptx} from '../src/index.js';
 
-// The vendored PptxGenJS master hard-codes Arial bullets on all nine bodyStyle
-// levels. Export rewrites them to the theme minor font reference; the vendor
-// bytes themselves stay unchanged (verified by scripts/verify-vendor.mjs).
-const VENDOR_ARIAL = '<a:buFont typeface="Arial" pitchFamily="34" charset="0"/>';
-const vendor = await readFile(new URL('../vendor/pptxgenjs/pptxgen.es.js', import.meta.url), 'utf8');
-assert.equal(vendor.split(VENDOR_ARIAL).length - 1, 9, 'Vendored master shape changed; review themeMasterBulletFonts');
+// The package writer's master has Arial bullets on all nine bodyStyle levels. Export rewrites them to the theme minor font reference.
+import {MASTER} from '../dist/package-parts.js';
+const MASTER_ARIAL = '<a:buFont typeface="Arial" pitchFamily="34" charset="0"/>';
+assert.equal(MASTER.split(MASTER_ARIAL).length - 1, 9, 'Master shape changed; review themeMasterBulletFonts');
 
 const master = 'ppt/slideMasters/slideMaster1.xml', theme = 'ppt/theme/theme1.xml';
 const parts = bytes => unzipSync(new Uint8Array(bytes));

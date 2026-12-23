@@ -38,14 +38,10 @@ export async function svgToPng(svg, {scale, text}) {
   }
 }
 
-// A local SVG file (a path source), read as bytes; PptxGenJS reads raster paths itself.
+// A local file (a path source), read as bytes.
 export async function readLocalFile(path) {
   const { readFile } = await import('node:fs/promises');
   return new Uint8Array(await readFile(path));
 }
 
-// Whether PptxGenJS will be able to read a local raster path (it reads the file itself, and fails the whole export when it cannot).
-export async function localFileReadable(path) {
-  const { stat } = await import('node:fs/promises');
-  try { return (await stat(path)).isFile(); } catch { return false; }
-}
+export const readImageFile = readLocalFile;

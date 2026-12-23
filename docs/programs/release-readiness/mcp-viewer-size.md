@@ -170,3 +170,7 @@ Cutting color fonts added code to the renderer's subsetter and took the frame to
 ## 2026-12-22: the startup font packed
 
 #1832 was measured on a `main` without the two cuts of 2026-12-22 above, which it took 482 bytes under the floor. Roboto Regular, listed above as measured and not taken, is now in the page as raw DEFLATE in base64 and inflated by `app/unpack.js` when the viewer starts; the build stops unless it unpacks to the same file. Frame -85,926 (9,486,242 to 9,400,316). With those cuts the viewer is 9,304,249 bytes, 1,181,511 of headroom. The floor stays at 1,000,000.
+
+## 2026-12-22: PptxGenJS removed
+
+With the shapes, pictures and file package written by OPF's own code too, the viewer had 1,009,959 bytes of headroom left. `packages/pptx` no longer ships PptxGenJS and its ZIP library: the headroom is 1,746,484 bytes, measured with the cuts above.
