@@ -3,7 +3,7 @@
   "$id": "https://openpresentation.org/schema/opf-color-scheme/v1",
   "$comment": "The v1 in the $id is the pre-1.0 line, not a frozen contract: this schema may change in any 0.x minor release. The release that produced this copy is the version of the @openpresentation/opf package it came from (opf --version; opf schemas lists it next to each id). See docs/schema-versioning.md.",
   "title": "Color Scheme",
-  "description": "Schema for color-scheme records. Each scheme is a named palette with the twelve PowerPoint color slots (six accents, two darks, two lights, plus hyperlink and followed-hyperlink), suitable for being mapped directly into OOXML theme XML, and five optional named colors beside them (positive, negative, neutral, highlight, muted) that say what a color means. A named color is a hex color or the slot or role it takes; one the record leaves out takes its default, described on each key (and on ColorScheme in opf.schema.json). Documents reference a scheme from design.colorScheme (or design.colorScheme.id) and from a theme's colorScheme; slot overrides on design.colorScheme take precedence over the resolved scheme.\n\nThe slot fields here mirror the inline-override fields on the in-document ColorScheme type (in opf.schema.json), so records and inline OPF overrides are interchangeable on those fields. The abstract roles of the in-document type (primary, secondary, accent, background, surface, text, textSecondary) are not record fields: they are inline overrides, written on design.colorScheme beside 'id'. A named color may still take a role name as its value.\n\nA document references a record as a bare id or 'name:id' and resolves it in its own catalogs groups first, then in the catalog the host registered for the group's source; engines never fetch a catalog. A published record file carries '$schema' and 'id'; the copy a document embeds under catalogs.<group>.<kind>.<id> carries neither (the key is the id) and no 'x-*' display metadata. Keys starting with 'x-' on a published record are a publisher's own display metadata and are ignored by the engines; any other key this schema does not list is refused.",
+  "description": "Schema for color-scheme records. Each scheme is a named palette with the twelve PowerPoint color slots (six accents, two darks, two lights, plus hyperlink and followed-hyperlink), suitable for being mapped directly into OOXML theme XML, and six optional named colors beside them (positive, negative, neutral, highlight, related, muted) that say what a color means. A named color is a hex color or the slot or role it takes; one the record leaves out takes its default, described on each key (and on ColorScheme in opf.schema.json). Documents reference a scheme from design.colorScheme (or design.colorScheme.id) and from a theme's colorScheme; slot overrides on design.colorScheme take precedence over the resolved scheme.\n\nThe slot fields here mirror the inline-override fields on the in-document ColorScheme type (in opf.schema.json), so records and inline OPF overrides are interchangeable on those fields. The abstract roles of the in-document type (primary, secondary, accent, background, surface, text, textSecondary) are not record fields: they are inline overrides, written on design.colorScheme beside 'id'. A named color may still take a role name as its value.\n\nA document references a record as a bare id or 'name:id' and resolves it in its own catalogs groups first, then in the catalog the host registered for the group's source; engines never fetch a catalog. A published record file carries '$schema' and 'id'; the copy a document embeds under catalogs.<group>.<kind>.<id> carries neither (the key is the id) and no 'x-*' display metadata. Keys starting with 'x-' on a published record are a publisher's own display metadata and are ignored by the engines; any other key this schema does not list is refused.",
   "type": "object",
   "patternProperties": {
     "^x-": {}
@@ -22,7 +22,7 @@
       "examples": ["#fff", "#2874A6", "#0F172AFF"]
     },
     "NamedColorValue": {
-      "description": "The value of a named color (positive, negative, neutral, highlight, muted): a hex color, or the name of a color-scheme slot or role it takes. The same definition as NamedColorValue in opf.schema.json.",
+      "description": "The value of a named color (positive, negative, neutral, highlight, related, muted): a hex color, or the name of a color-scheme slot or role it takes. The same definition as NamedColorValue in opf.schema.json.",
       "anyOf": [
         { "$ref": "#/$defs/HexColor" },
         { "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/SlotOrRoleName" }
@@ -187,6 +187,11 @@
       "$ref": "#/$defs/NamedColorValue",
       "description": "Named color for the one thing to look at (a callout, a word to stress): a hex color, or the slot or role it takes. Default: primary, the slide's primary color (accent1 unless the slide's variant reorders the accents). chart.highlight, diagram.highlight and a table's highlighted rows draw their emphasis in it unless they name a color of their own.",
       "examples": ["accent1", "#D97706"]
+    },
+    "related": {
+      "$ref": "#/$defs/NamedColorValue",
+      "description": "Named color for the things that belong with the highlight: a hex color, or the slot or role it takes. Default: derived, the highlight color mixed halfway towards the slide background; in a chart, the chart's own highlight color is the one mixed. A highlight color too pale to step down takes a neutral stronger than 'muted' instead.",
+      "examples": ["dark2", "#93B4E8"]
     },
     "muted": {
       "$ref": "#/$defs/NamedColorValue",

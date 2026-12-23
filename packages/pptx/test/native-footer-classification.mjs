@@ -32,7 +32,7 @@ assert.equal(integratedManifest.sourceRuntimeFiles.length, 69);
 
 const parser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', parseTagValue: false, trimValues: false});
 const options = {seed: 86, timestamp: '2026-10-15T12:00:00Z', zipDate: '2026-10-15T12:00:00Z'};
-const read = async bytes => {const issues = []; const document = await fromPptx(bytes, {onDiagnostic: issue => issues.push(issue)}); return {document, issues};};
+const read = async bytes => {const issues = []; const document = await fromPptx(bytes, {arrangement: 'restyle', onDiagnostic: issue => issues.push(issue)}); return {document, issues};};
 const footer = (document, index = 7) => document.slides[index].design?.footer ?? document.design?.footer;
 const composed = (document, index = 7) => resolvePresentation(document).slides[index].geometry.furniture?.parts.filter(part => part.kind === 'footer') ?? [];
 const bodyWords = slide => JSON.stringify({text: slide.text, blocks: slide.blocks, title: slide.title, subtitle: slide.subtitle, tag: slide.tag});

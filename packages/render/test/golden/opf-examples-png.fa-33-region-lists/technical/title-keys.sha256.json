@@ -2,28 +2,22 @@
   "deck": "technical/title-keys.opf.json",
   "entries": {
     "technical/title-keys.opf.json#0": {
-      "sha256": "60832cba8e2cc75a5a2979c4ecc88c38a9dcb1e7ae91ca49080a627729157845",
-      "bytes": 4020
+      "sha256": "d9e119f8a74aa175e3e1c5dc8c44f39caeb98441c5b3714223b11bc8f284a6a7"
     },
     "technical/title-keys.opf.json#1": {
-      "sha256": "c346bee14828620cd12a7b5bff55ba325345214353028b07f4099e34c3a7638f",
-      "bytes": 10340
+      "sha256": "26f06f953eb119341e0a5b14c45e9664cd2953e22637871f3521bccd3909dbe2"
     },
     "technical/title-keys.opf.json#2": {
-      "sha256": "d7a37646da912994c19fa06733b99408400972a4e79f7982fcfaab1e62c20b70",
-      "bytes": 3079
+      "sha256": "8db8b1f314385c4a24490f9438282622dbd6bbdd77fc960b973ad5b367165483"
     },
     "technical/title-keys.opf.json#3": {
-      "sha256": "3d2fe5c9340b043d40399afdbe3810de622a7bd0288fddf98d269e749dd63994",
-      "bytes": 9214
+      "sha256": "e4741dd7c4fda4c1ce0c94de15732200b25034229c4fd8900e0a569ce3702be7"
     },
     "technical/title-keys.opf.json#4": {
-      "sha256": "a627ac55cd077b9e919883c1d94c890a0a5162c3fde6df0242c488098203400a",
-      "bytes": 3627
+      "sha256": "02515ae5fd10aa9b37ec820d3a64ab3c227911d4d2bf3bef87fcf8577a5c951f"
     },
     "technical/title-keys.opf.json#5": {
-      "sha256": "c7c21d4a2eaea17b1eb74bb37c34ad7ede196b3d8a15bfec2ac07f74a110e932",
-      "bytes": 4053
+      "sha256": "6680106a29ae01db3d4b41869e069b5b10681b1e5c8d272ae6e7ee9e596a6d4e"
     }
   }
 }

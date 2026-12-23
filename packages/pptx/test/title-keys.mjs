@@ -30,6 +30,6 @@ for (const path of Object.keys(plain)) if (/\.(xml|rels)$/.test(path)) plain[pat
 const align = (path, algn) => { plain[path] = strToU8(strFromU8(plain[path]).replace(/(<p:sp>(?:(?!<\/p:sp>)[\s\S])*?<p:ph type="(?:ctrTitle|title)"[\s\S]*?<a:pPr[^>]*?)algn="l"/, `$1algn="${algn}"`)); };
 align('ppt/slides/slide1.xml', 'ctr');
 align('ppt/slides/slide2.xml', 'r');
-const foreignDeck = await fromPptx(zipSync(plain));
+const foreignDeck = await fromPptx(zipSync(plain), {arrangement: 'restyle'});
 assert.deepEqual(foreignDeck.slides.map(slide => slide.design), [{title: {align: 'center'}}, {title: {align: 'end'}}, undefined]);
 console.log('title-keys: ok');

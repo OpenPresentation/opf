@@ -117,6 +117,8 @@ export interface ChartDataAdaptedDiagnostic { code: "chart-data-adapted"; path: 
  * luminance under 0.45 and dark on any other, whatever color the file writes, and the preview draws the same; `path` is the stage's row.
  */
 export interface FunnelLabelContrastDiagnostic { code: "funnel-label-contrast"; path: string; message: string }
+/** By default (`chartex: "auto"`) a `world` chart whose labels are states or countries is written as one group of native shapes made from the preview of its slide. When that preview cannot be drawn or converted (no @openpresentation/opf-render, or a drawing the converter refuses), the chart is written as the clustered column chart instead and this says why. */
+export interface ChartMapShapesUnavailableDiagnostic { code: "chart-map-shapes-unavailable"; path: string; reason: string; message: string }
 export interface ChartMapGeodataDiagnostic { code: "chart-map-geodata"; path: string; message: string }
 /** RR-54: chart values that core `chartNumber` rejects (not a number or a plain decimal string) were exported as gaps; one per chart, with their count. */
 export interface ChartValueNotNumericDiagnostic { code: "chart-value-not-numeric"; path: string; message: string; count: number }
@@ -193,9 +195,10 @@ export interface ToPptxOptions {
    * "auto" (default) writes Office 2016 chartex parts (`cx:chartSpace`, style parts, an `mc:AlternateContent` frame whose fallback,
    * for apps without chartex support, is a picture of OPF's preview of the chart, or the clustered column chart with
    * `chartex-fallback-picture-unavailable` when the picture cannot be drawn) for the constructs desktop PowerPoint confirmed natively on 2026-09-30 (treemap,
-   * histogram, pareto, box-and-whisker, waterfall, funnel) and keeps `world` on the clustered column chart with
-   * `chart-data-adapted` (`chartex-fallback`) because the regionMap part, though accepted with `Requires="cx4"`, draws
-   * nothing until PowerPoint fetches map data online. Multi-series Pareto also uses editable clustered columns with all series and this diagnostic;
+   * histogram, pareto, box-and-whisker, waterfall, funnel). A `world` chart whose labels are US states or countries is written as one
+   * group of native shapes, the map as the preview draws it (0.38; `chart-map-shapes-unavailable` when it cannot be), and any other
+   * `world` chart stays the clustered column chart with `chart-data-adapted` (`chartex-fallback`), because the regionMap part,
+   * though accepted with `Requires="cx4"`, draws nothing until PowerPoint fetches map data online. Multi-series Pareto also uses editable clustered columns with all series and this diagnostic;
    * explicit native mode rejects it with unsupported-chart-data before returning bytes. Single-series Pareto stays native except signed
    * categorical data, which uses an editable classic combo (descending signed columns and an explicit positive-only cumulative-share
    * line on a secondary 0–1 axis). Its cumulative values are static after native edits; import returns the sorted/derived combo data.
@@ -284,7 +287,7 @@ export interface ToPptxOptions {
    */
   pictureLuminance?: (src: string) => PictureLuminance | undefined;
   /** Layout diagnostics, `media-provenance-omitted` when video data cannot be stored, and, from core's slide context, `unresolved-reference` (once per reference path) when a layout, theme, color-scheme or font-scheme reference resolves nowhere (not embedded in the document's `catalogs` and not in a registered catalog): core's engine defaults are drawn instead, and a slide whose layout resolves nowhere, like one with no layout, composes automatically. Also from core's slide context, `named-color-ignored` when a color scheme's named color holds a value it cannot take (another named color, a variable): it takes its default. None of them refuses the export unless `strictReferences` is set (`named-color-ignored` never does). */
-  onDiagnostic?: (diagnostic: LayoutDiagnostic | UnresolvedReferenceDiagnostic | MediaProvenanceDiagnostic | NativeBodyFallbackDiagnostic | NativeFragmentUnavailableDiagnostic | ChartDataUnplottableDiagnostic | ChartDataAdaptedDiagnostic | ChartMapGeodataDiagnostic | FunnelLabelContrastDiagnostic | ChartValueNotNumericDiagnostic | ChartMappingAdaptedDiagnostic | DataProvenanceOmittedDiagnostic | ContentPlaceholderDiagnostic | UnresolvedAssetDiagnostic | SvgSanitizedDiagnostic | ExportLossyDiagnostic | TypefaceReplacedDiagnostic | FontNotEmbeddedDiagnostic | VariableExampleUsedDiagnostic | DiagramShapesUnavailableDiagnostic) => void;
+  onDiagnostic?: (diagnostic: LayoutDiagnostic | UnresolvedReferenceDiagnostic | MediaProvenanceDiagnostic | NativeBodyFallbackDiagnostic | NativeFragmentUnavailableDiagnostic | ChartDataUnplottableDiagnostic | ChartDataAdaptedDiagnostic | ChartMapGeodataDiagnostic | ChartMapShapesUnavailableDiagnostic | FunnelLabelContrastDiagnostic | ChartValueNotNumericDiagnostic | ChartMappingAdaptedDiagnostic | DataProvenanceOmittedDiagnostic | ContentPlaceholderDiagnostic | UnresolvedAssetDiagnostic | SvgSanitizedDiagnostic | ExportLossyDiagnostic | TypefaceReplacedDiagnostic | FontNotEmbeddedDiagnostic | VariableExampleUsedDiagnostic | DiagramShapesUnavailableDiagnostic) => void;
   baseDir?: string;
   compressionLevel?: number;
   imageResolver?: (src: string, context: ImageResolverContext) => ImageResolverResult | Promise<ImageResolverResult | null | undefined> | null | undefined;
@@ -301,6 +304,7 @@ export interface ToPptxOptions {
    * placeholder with an `unresolved-asset` diagnostic (`reason: "svg-rasterizer-unavailable"`); a browser build has no default.
    */
   svgRasterizer?: (svg: string, size: { width: number; height: number; scale: number; text: boolean }) => Uint8Array | Promise<Uint8Array>;
+  /** Has no effect: the export uses no random values. */
   seed?: number;
   strictAssets?: boolean;
   /**
@@ -354,6 +358,12 @@ export interface FromPptxOptions {
    * to the presentation alone. The presentation is the same either way.
    */
   signals?: boolean | PptxSignalOptions | null;
+  /**
+   * What a slide made in PowerPoint (without OPF's own tags) composes as. `keep`, the default: where its objects were, as a layout record
+   * embedded in `catalogs.custom.layouts` with each block pinned to its region. A slide whose objects overlap has no such layout: it takes a standard
+   * one and `arrangement-not-kept` names it. `restyle`: every slide's content on a standard layout. Slides OPF exported import the same either way.
+   */
+  arrangement?: 'keep' | 'restyle';
 }
 
 export declare class OPFPptxError extends Error {

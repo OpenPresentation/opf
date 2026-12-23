@@ -2,16 +2,13 @@
   "deck": "kinds/agenda.opf.json",
   "entries": {
     "kinds/agenda.opf.json#0": {
-      "sha256": "f71dfb9e3d3203d794f38eafdbf033b6df5a255074a69f89f5227f90342fc4cb",
-      "bytes": 6179
+      "sha256": "f7edcb37087ad281a361c9f3cd8d0b3b96f003b673e9a1b601e47b2b969427cc"
     },
     "kinds/agenda.opf.json#1": {
-      "sha256": "71d3ad3b7c31662af15cab9b5dc2b18f69717f0a751728f0adf3df72164d8f87",
-      "bytes": 8061
+      "sha256": "d299881bf604820c9fb3d333d0984ded2af782bd4beee7ccb3532963fb30a82d"
     },
     "kinds/agenda.opf.json#2": {
-      "sha256": "6e04552e56896164e052e47c5a723f559a7e601b0ba9718dd19716eb38c16f47",
-      "bytes": 5407
+      "sha256": "c04030c58c66cd011cd1e6fc6cc4f175b30c60e2f1f80936e7b7e1c41a6cd6a6"
     }
   }
 }

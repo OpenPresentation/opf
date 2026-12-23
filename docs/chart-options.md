@@ -30,16 +30,20 @@ Four optional fields on the `Chart` object (the fourth, `highlight`, has [its ow
 | --- | --- | --- |
 | `axisTitles` | `{ category?: string, value?: string, secondary?: string }` (`secondary`: combo charts) | no axis titles (today) |
 | `legend` | `none`, `top`, `bottom`, `left`, `right` | a line chart of two to four series names its series at the [line ends](#defaults-follow-few) and a pie or one-series doughnut names its slices, with no legend (each falls back to its legend when the names do not fit); a column, bar, area or combo chart of two to four series shows its legend in the [header row](#chart-layer-small-charts-and-the-header-row) above the plot; other multi-series charts and pie and doughnut charts a legend at the right; none for a single-series chart |
-| `dataLabels` | `"none"`, `"all"`, `"highlighted"` or `{ content?, position?, separator?, marks? }` | no data labels, except on a [small chart](#chart-layer-small-charts-and-the-header-row), which labels its values, and the [direct labels](#defaults-follow-few) of line, pie and doughnut charts; the funnel and treemap constructs keep the labels they draw by default (values, category names) |
+| `dataLabels` | `"none"`, `"all"`, `"highlighted"`, `"related"` or `{ content?, position?, separator?, marks? }` | no data labels, except on a [small chart](#chart-layer-small-charts-and-the-header-row), which labels its values, and the [direct labels](#defaults-follow-few) of line, pie and doughnut charts; the funnel and treemap constructs keep the labels they draw by default (values, category names) |
 
 `axisTitles.category` titles the axis that carries the row labels: the horizontal axis of a column, line, area, histogram, pareto, waterfall and box-and-whisker chart, the **vertical** axis of a bar chart and the X axis of a scatter chart. `axisTitles.value` titles the other one. A named `legend` position shows the legend there even for a single-series chart; `none` hides it.
 
-`dataLabels: "all"` is `{ "content": ["value"], "position": "auto" }` (0.37 wrote `true`), `dataLabels: "highlighted"` is `{ "marks": "highlighted" }`. `dataLabels: "none"` (0.37: `false`) draws no labels: on a small chart it switches the default value labels off and brings the value axis back, and on the funnel and treemap constructs, which label their marks by default, it removes those labels (`resolveChartOptions` reports `dataLabelsOff`). In the object form:
+`dataLabels: "all"` is `{ "content": ["value"], "position": "auto" }` (0.37 wrote `true`), `dataLabels: "highlighted"` is `{ "marks": "highlighted" }` and `dataLabels: "related"` is `{ "marks": "related" }`. One content part can be a bare string: `"content": "category"` is `["category"]`. `dataLabels: "none"` (0.37: `false`) draws no labels: on a small chart it switches the default value labels off and brings the value axis back, and on the funnel and treemap constructs, which label their marks by default, it removes those labels (`resolveChartOptions` reports `dataLabelsOff`). In the object form:
 
 - `content`: any of `category`, `value`, `percent` (default `["value"]`). A label shows the selected parts in the fixed order category, value, percent, joined by `separator` (default `", "`). Values print in the General number format (twelve significant digits), `percent` as the integer share of the total (`0%`), `category` as the category name (the X value on a scatter chart).
 - `position`: `auto` (default), `center`, `inside-end`, `inside-base`, `outside-end`, `above`, `below`, `left`, `right`. `auto` is the type's default in the table below; the engines write that concrete position, so the preview and PowerPoint do not each pick their own.
 - `separator`: text between the parts.
-- `marks` (0.38, XY types only: `scatter`, `scatter-straight-lines`, `scatter-straight-lines-with-markers`, `bubble`): `all` (default) labels every mark; `highlighted` labels only the marks the chart's `highlight` names, with the same content, position and separator. Without a `highlight`, or on any other type, every mark is labeled and the engines report `chart-option-adapted` at `dataLabels.marks`. `dataLabels: true` labels every mark.
+- `marks` (0.38): which marks carry a label. A label never changes a mark's color: `highlight` says what the story is about, `marks` says which numbers the reader needs.
+  - `"all"` (default) labels every mark; `"highlighted"` only the marks the chart's `highlight` names; `"related"` those and the marks `highlight.related` names (the tiers are nested; without related names it is the same as `"highlighted"`).
+  - `{ "tier"?, "series"?, "categories"? }` labels the marks of the tier (`"highlighted"` or `"related"`) and the named marks together; with no `tier`, exactly the named marks. Names match as in `highlight`, and a name the chart does not have is a `chart-highlight-unknown-name` error. `{ "tier": "highlighted", "categories": ["Chairs"] }` labels the story mark and one context bar the reader needs for scale; `{ "categories": ["2024"] }` on a line chart labels the end of each line.
+  - Supported on column, bar, line, area, pie, doughnut, radar and the XY types (`scatter`, `scatter-straight-lines`, `scatter-straight-lines-with-markers`, `bubble`). On any other type every mark is labeled and the engines report `chart-option-adapted` at `dataLabels.marks`; so they do for a tier on a chart whose `highlight` names nothing (named marks are still labeled).
+  - A chart that labels only some marks keeps its value axis (a [small chart](#chart-layer-small-charts-and-the-header-row) drops it only when every mark shows its value). In PowerPoint the labels are the chart's own: the marks that are not chosen carry a deleted label (`c:dLbl` with `c:delete`), so a reader can bring one back in the Format Data Labels pane.
 
 ## Chart emphasis: `highlight`
 
@@ -73,6 +77,24 @@ FR-20: `highlight.color` and `highlight.mutedColor` (any `ColorRef`) name the tw
 { "highlight": { "categories": ["2026"], "color": "accent2", "mutedColor": "#C4C0BC" } }
 ```
 
+### The related tier: `highlight.related`
+
+A story often has three tiers: the one mark it is about, the marks that belong with it, and context. `highlight.related` names the second tier, by series name or category label alike:
+
+```json
+{ "highlight": { "categories": ["Tables"], "related": ["Bookcases", "Supplies"], "color": "negative" } }
+```
+
+| Tier | Named by | Color | Override |
+| --- | --- | --- | --- |
+| Story | `highlight.series`, `highlight.categories` | the primary color | `highlight.color` |
+| Related | `highlight.related` | the highlight color mixed halfway towards the background | `highlight.relatedColor`, or the scheme's `related` named color |
+| Context | every other mark | the muted neutral | `highlight.mutedColor` |
+
+The default related color is a step of the chart's own highlight color, so a chart whose story color is `negative` gets a lighter (on a dark slide, dimmer) step of that color, in any color scheme. A highlight color too pale to step down (the mix falls under 1.6:1 against the background) takes a neutral stronger than the muted color instead. A deck that wants one fixed related color sets it once in the scheme (`"colorScheme": { "related": "dark2" }`); one chart overrides it with `"relatedColor"`. A scheme or authored related color that names a slot is written to PowerPoint as a theme color; the derived default is a literal color.
+
+A name that is also highlighted stays highlighted. A related name that is neither a plotted series nor a row label is a `chart-highlight-unknown-name` error. `related` needs a highlighted series or category to be second to; without one it is dropped with a `chart-option-adapted` warning. It is drawn wherever the chart type takes a highlight, except the stock chart and the sunburst, which draw two colors only (same warning). On a line chart a related category draws a marker in the related color at that category, as a highlighted category does in the highlight color. The diagram highlight has no related tier yet.
+
 Data labels stay readable: a label inside a mark takes the text color that contrasts with that mark's own color (core `textColorForFill`), so a label on a muted bar contrasts with the muted fill, as one on an accent bar does with the accent. Labels outside marks keep the chart text color. The legend shows each series in the color its marks have: accent for a highlighted series, muted otherwise. (A multi-series chart that highlights only categories mutes every series alike, so its legend keys look the same; name the series too when the legend matters.)
 
 **Validation.** A name that matches no data column (`series`) or no row label (`categories`) is a `chart-highlight-unknown-name` **error**, found by `resolveChartData` like `chart-mapping-unknown-column`. A series name that is a column but not plotted as a series (the category or X column, or a column `mapping.series` leaves out) is a `chart-highlight-adapted` warning and highlights nothing. A part the chart type cannot highlight is dropped with a `chart-option-adapted` diagnostic (option `highlight.series` or `highlight.categories`). `highlight` must name at least one series or category, and each list has no duplicates.
@@ -92,7 +114,8 @@ Data labels stay readable: a label inside a mark takes the text color that contr
 | pie, doughnut | no | yes | the slice of each named category (a pie plots one series, so a series name is meaningless); **every other slice takes the one muted neutral**, so the unhighlighted slices look alike and a legend cannot tell them apart (name the slices with `dataLabels` `category`, or leave `highlight` out, or write `"highlight": { "categories": [] }`, which also turns off a highlight the title would derive, to keep every slice its own palette color) |
 | stock | no | no | none (0.38): PowerPoint's up and down bars have one color each, so neither engine mutes a period; the highlight is dropped with `chart-option-adapted` |
 | sunburst | no | yes | the named segments, at any level, and every segment inside them take the accent; every other segment is muted (0.38). A name that appears under several branches (a product sold in every region) marks each of its segments |
-| histogram, pareto, waterfall, funnel, treemap, box and whisker, world, combo | no | no | not supported: dropped with `chart-option-adapted` |
+| world | no | yes | on a [drawn map](#shaded-maps-world) (0.38) the named states or countries take the accent, `highlight.related` ones the related color and every other region with a value the muted neutral; the value scale is not drawn. A `world` chart drawn as columns or tiles highlights nothing (`chart-highlight-adapted`) |
+| histogram, pareto, waterfall, funnel, treemap, box and whisker, combo | no | no | not supported: dropped with `chart-option-adapted` |
 
 The Office 2016 (chartex) constructs are left out on purpose. Their marks take their colors from the construct's chart style, and a per-point color (`cx:dataPt`) would need native verification this change does not have; the waterfall also already colors its marks by increase, decrease and total. They draw and export as before.
 
@@ -314,6 +337,7 @@ Every reference participates in its own axis's automatic nice bounds, zero ancho
 - **Amount columns** are not plotted: a column an amount names is left out of the default series, as the size column of a bubble chart is. A row whose series value or amount is empty draws no bar on that side.
 - **Axes.** Core's composed axes (the value axis of a column, bar or line chart, both axes of an XY chart) hold every bar's ends, so no bar is cut at the plot's edge.
 - **Lollipop.** A scatter of values against positions with `{ "axis": "x", "plus": 0, "minus": { "percent": 100 }, "endCap": false }`: each point's stick runs back to x = 0.
+- **Dumbbell.** Two values per item joined by a stick: a `scatter` whose X column is the item's position (1, 2, 3, ...) and whose two series are the two values, with one set on the second series that reaches back to the first: `"mapping": { "x": "Position", "series": ["Before", "After"] }, "errorBars": [{ "series": "After", "plus": { "column": "Saved" }, "minus": 0, "endCap": false }]`, where `Saved` holds Before minus After (use `minus` with a column for the rows that rose). A `highlight` on one series colors its dots and the sticks. The limit: a scatter's X axis shows the positions, not the items' names, so name the items in the title, a caption or the legend order; a dumbbell on a category axis needs markers without a connecting line, which no 0.38 chart type has.
 - **Preview.** Each side is a line with round ends from the point's value, in the entry's stroke (width in reference pixels, preset dash; `"none"` draws nothing), with a tick across its end as wide as the point's marker (6 pt on a column or bar). On a line or XY chart the bars sit under the markers; on a column or bar chart over the bars (PowerPoint draws error bars over the series fill).
 - **PPTX.** A `c:errBars` in the series' `c:ser`, before its data. A column, bar or line series writes no `c:errDir` (one set, along the value axis); a scatter or bubble series writes `c:errDir` (`y` for `axis: "value"`, `x` for `axis: "x"`) and takes one set per axis. A fixed amount on both sides or one is `c:errValType fixedVal` with `c:errBarType both`, `plus` or `minus`; a percentage `percentage`; anything else (a column, two sides that differ) `cust` with each side's lengths in a `c:numLit`, the designer's form. The line is the stroke as a reference line writes it: `a:ln w` = width (reference pixels) x the slide's scale (short edge in pixels / 720) x 9525 EMU, `cap="rnd"`, its `a:prstDash`, round-joined (`"none"` is `a:ln` with `a:noFill`), in a theme color where the color is one (the designer gray as `tx1` with `lumMod`/`lumOff`). `c:noEndCap` is the inverse of `endCap`.
 - **Import.** In `full` provenance mode the data record restores the sets as authored (while the part still has error bars). Without a record each `c:errBars` is read back: a fixed or percentage amount as written, custom lengths as a data column named after the series (`"<series> error"`, or `"<series> error plus"` and `"<series> error minus"` when the sides differ), `c:noEndCap`, and the line as `stroke` (its width back in reference pixels, its dash, an sRGB or accent color). Both sides are read: a one-sided bar comes back with its other side an explicit `0`. A standard error or deviation amount (`stdErr`, `stdDev`), which PowerPoint computes from the data, has no OPF form: it is reported and not imported. Another theme color is reported and dropped.
@@ -378,7 +402,7 @@ Every reference participates in its own axis's automatic nice bounds, zero ancho
 | stock | category, value | yes (default none) | none: dropped with `chart-option-adapted` | none |
 | box and whisker | category, value | yes | none | none |
 | combo (`combo`) | category, value, secondary | yes | category, value | columns: center, inside-end, inside-base, outside-end (outside-end); lines: above, below, left, right, center (above) |
-| world (region map) | none | none | none | none |
+| world (region map) | none | none | category, value (on a [drawn map](#shaded-maps-world), at the region's label point where the text fits; `dataLabels.marks` chooses the regions) | none |
 
 A chart type outside the catalog is never adapted.
 
@@ -452,12 +476,38 @@ The preview and PPTX share the draw plan below. These are representation adaptat
 | Source and data | Shared drawing | Data treatment | Validation diagnostic |
 | --- | --- | --- | --- |
 | World map whose labels are mostly non-places, such as Q1–Q4 | Clustered columns (`map-as-columns`) | Every numeric series and data order retained | No dedicated adaptation warning |
+| World map whose labels are mostly US states, or mostly countries | The map itself, shaded by value ([shaded maps](#shaded-maps-world)) | First numeric series; a row that is not on the map is not drawn | `opf/chart-map-unknown-place` per row that is not on the map |
+| World map whose labels are places of no bundled map, such as Canadian provinces | One tile per row, in data order | First numeric series | `opf/chart-highlight-adapted` when it has a `highlight` |
 | Pareto with at least two numeric series | Clustered columns (`pareto-as-columns`), without a cumulative curve | Every series and category retained in data order | `opf/chart-mapping-adapted` |
 | Box-and-whisker with one value per unique category | One distribution per series (`box-per-series`) | All numeric observations retained; categories become a shared group named after the category column | No dedicated adaptation warning |
 | Pie or doughnut with at least two numeric series | One concentric doughnut ring per series (`nested-rings`), first series innermost | Every series/category/value retained | No dedicated adaptation warning |
 | Scatter with a nonnumeric X column | Numeric series against category positions 1, 2, … (`scatter-by-position`) | Numeric series retained; the unusable X column is omitted from the drawing | `opf/chart-series-dropped` names the omitted X column |
 
 Other one-series constructs can leave additional series out and report `opf/chart-series-dropped`; this differs from an all-series-preserving adaptation. A multi-series pie becoming nested rings is not a claim that its second series was lost.
+
+## Shaded maps (`world`)
+
+Since 0.38 a `world` chart draws a real map when its row labels name the regions of one of the two bundled maps:
+
+```json
+{ "type": "chart", "chart": { "type": "world", "highlight": { "categories": ["Texas"] },
+  "data": { "columns": ["State", "Sales"], "rows": [["Texas", 310], ["California", 280], ["NY", 190]] } } }
+```
+
+| Map | A row label matches | Projection |
+| --- | --- | --- |
+| US states (50 states, the District of Columbia) | the state's English name in any case, or its upper-case postal code (`TX`) | Albers USA, with Alaska and Hawaii as insets |
+| Countries (176 of them, without Antarctica) | the country's name in the deck language or one of 21 common languages (CLDR), its upper-case ISO 3166 two-letter code (`DE`), or a common short name (`USA`, `UK`, `Russia`) | Equal Earth |
+
+Core's `chartMapMatch(labels, language)` (on `@openpresentation/opf` and `/composition`) makes the choice and both engines follow it: a map is drawn when at least half of the labels with text are regions of that map, the US map when more labels are states than countries (so `Georgia` beside `Texas` is the state), and the countries win a tie. `chartMapPlan(labels, language)` and `chartMapRegionPath(region, scale, dx, dy)` on `/composition` add the outlines for a host that draws the map itself.
+
+**What is drawn.** Every region of the map. A region with a value is shaded from a 15% tint to the full color of the first series by its value, between the lowest and the highest value in the data, and a five-step scale with those two numbers sits under the map. A region without a row takes a quiet neutral. With an authored `highlight`, the named regions take the highlight color, `highlight.related` regions the related color, and every other region with a value the muted neutral; the scale is left out, because the color no longer encodes the value. `dataLabels` write the category, the value or both at each region's label point where the text fits inside the plot, and `dataLabels.marks` chooses the regions. A map plots one series: the first.
+
+**A row that is not on the map** (a misspelled name, a city, a territory the outline data leaves out) is not drawn and is the warning `opf/chart-map-unknown-place` at its label. A `world` chart with places of no bundled map (Canadian provinces, Australian states) keeps the tiles of earlier releases, in data order; those tiles take no `highlight` or `dataLabels`.
+
+**PowerPoint.** By default the map is one group of native freeform shapes named `OPF map chart N`: each region and each label can be selected, recolored and moved, and it opens the same offline and in every app. It is not a chart object, so PowerPoint's chart tools and data sheet do not apply; the data lives in the OPF source, and the group's tag carries the authored chart, so an unchanged file imports as the same `world` chart. An edited or untagged group imports as its shapes. Colors are written as literal RGB values of the deck's scheme at export. `toPptx(deck, { chartex: "native" })` writes PowerPoint's own map chart instead (it needs PowerPoint's online map service, see the opf-pptx README), and `"fallback"` the clustered column chart.
+
+**Outline data.** The outlines are built from [us-atlas](https://github.com/topojson/us-atlas) 3.0.1 (US Census Bureau cartographic boundaries, 1:10,000,000) and [world-atlas](https://github.com/topojson/world-atlas) 2.0.2 (Natural Earth, 1:110,000,000), both public-domain data in ISC-licensed packages, by `scripts/build-map-geometry.mjs`; they add about 27 KB (gzip) to `/composition` and the renderers. Borders follow Natural Earth's de facto boundaries and are no statement by OPF.
 
 ## Multi-series Pareto adaptation
 

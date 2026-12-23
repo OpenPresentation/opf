@@ -2,44 +2,34 @@
   "deck": "generated/presentation-types/seed-pitch-for-climate-risk-api.opf.json",
   "entries": {
     "generated/presentation-types/seed-pitch-for-climate-risk-api.opf.json#0": {
-      "sha256": "92aa821627ee27532b1d66f274a5a4abac81494072c44438fecd57a8e853bf36",
-      "bytes": 5437
+      "sha256": "79a5570ebdc775c29ead79db086b74f282936535a482b2cf108b40c2c14b2c57"
     },
     "generated/presentation-types/seed-pitch-for-climate-risk-api.opf.json#1": {
-      "sha256": "084ee8aacffb869f4c86c875cd9830e8eafc88011c6230bc1cdecb44dfc55aa8",
-      "bytes": 6442
+      "sha256": "db24bd8943cdecb446a6d25c940b91fa60b1d0b0ad425187f7b7d71809f4952c"
     },
     "generated/presentation-types/seed-pitch-for-climate-risk-api.opf.json#2": {
-      "sha256": "b673ba9b7827bc38744f078d90d4d095ffeed50a857c49049f3c91df3d780ec2",
-      "bytes": 5944
+      "sha256": "014fb40faf8d16b8fd46ff4994fbe58020c313522f2f6f277abfe7eb4a792e64"
     },
     "generated/presentation-types/seed-pitch-for-climate-risk-api.opf.json#3": {
-      "sha256": "f493320407af3ec49c53739c59ca54f0a0e6b3ff88836e85de262f2ecd78e59a",
-      "bytes": 8566
+      "sha256": "ce93286e24ad91f680c199e150656279ee71a81d4d939e2cd1ca559ae0d02ed9"
     },
     "generated/presentation-types/seed-pitch-for-climate-risk-api.opf.json#4": {
-      "sha256": "e4434e7c694bf04ba1a05dec56c3b67686c460f0205306e1ebc52a9e1575db2f",
-      "bytes": 8987
+      "sha256": "2fa64c87b142ca5556eebeb6c2ac2e68cfa16d20b4947ffabfef158569cd3c03"
     },
     "generated/presentation-types/seed-pitch-for-climate-risk-api.opf.json#5": {
-      "sha256": "94d47a83db10691fedb8e7353d1e2b933e15e227a8ec6dbfff684ed8e2561665",
-      "bytes": 3520
+      "sha256": "99df94d2266618aec87a346305dee882440de7be3fc71c41f75574339de367a6"
     },
     "generated/presentation-types/seed-pitch-for-climate-risk-api.opf.json#6": {
-      "sha256": "0703f3636af3b69695473bd0312844f0942d728c732e9ab28fbbaaae659a3353",
-      "bytes": 11675
+      "sha256": "602183dcc38f05bfad831ffedc1f20dae83c8069b820c3204a4adb242ec6eda6"
     },
     "generated/presentation-types/seed-pitch-for-climate-risk-api.opf.json#7": {
-      "sha256": "e137ee1f4c367407139e91b75c4a21ef59f72089701dc331ad5e5de31a246bc6",
-      "bytes": 7705
+      "sha256": "5969ea0edd5cfb4cab3203647023b37db1fb307d865f5fb6bf45b35f996713a2"
     },
     "generated/presentation-types/seed-pitch-for-climate-risk-api.opf.json#8": {
-      "sha256": "1828ecee925daeecde0dd9e88c5056c694d7be8792fad803643526d845a863cd",
-      "bytes": 10473
+      "sha256": "be7a0ff93d975d4ea506b91617d350ddac228ba5d0ed48bb70107e668eb591bd"
     },
     "generated/presentation-types/seed-pitch-for-climate-risk-api.opf.json#9": {
-      "sha256": "86c51e281a42bd28160d31ad72f5c4a548f680cc24aec2bd032c0b1746f7210b",
-      "bytes": 5534
+      "sha256": "ec3a6006cd7bdcbf9362b8d18495a657f55e8c9645b4040534a5b5f43a566878"
     }
   }
 }

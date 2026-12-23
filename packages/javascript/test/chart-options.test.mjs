@@ -47,7 +47,9 @@ describe("chart option support table", () => {
     assert.deepEqual(chartOptionSupport({ kind: "line" }).dataLabels.positions, ["above", "below", "left", "right", "center"]);
     assert.deepEqual(chartOptionSupport({ kind: "pie" }).dataLabels.positions, ["center", "inside-end", "outside-end"]);
     for (const kind of ["area", "doughnut", "radar", "treemap", "funnel"]) assert.deepEqual(chartOptionSupport({ kind }).dataLabels.positions, [], kind);
-    assert.equal(chartOptionSupport({ kind: "map" }).dataLabels.supported, false);
+    // 0.38: a map labels a region at its label point (no position choice).
+    assert.equal(chartOptionSupport({ kind: "map" }).dataLabels.supported, true);
+    assert.deepEqual(chartOptionSupport({ kind: "map" }).dataLabels.positions, []);
     assert.equal(chartOptionSupport({ kind: "box" }).dataLabels.supported, false);
   });
 
@@ -120,8 +122,8 @@ describe("resolveChartOptions", () => {
     assert.deepEqual(pie.diagnostics.map((d) => d.option), ["axisTitles.category", "axisTitles.value"]);
     assert.equal(pie.active, true, "the legend still applies");
     const map = resolveChartOptions({ dataLabels: "all", legend: "left" }, chartOptionTarget("world"));
-    assert.equal(map.active, false);
-    assert.deepEqual(map.diagnostics.map((d) => d.option), ["legend", "dataLabels"]);
+    assert.equal(map.active, true, "0.38: a map draws data labels");
+    assert.deepEqual(map.diagnostics.map((d) => d.option), ["legend"]);
     const funnel = resolveChartOptions({ axisTitles: { category: "Stage", value: "Count" } }, chartOptionTarget("funnel"));
     assert.deepEqual(funnel.axisTitles, { category: "Stage" });
     assert.deepEqual(funnel.diagnostics.map((d) => d.option), ["axisTitles.value"]);

@@ -273,7 +273,6 @@ a5877f9d3ccc6127c1c954d8b9eca1e6ce94b1442e13ec1995221c30d20521c7  packages/pptx/
 fee0d9c8c351053edf9aad36445a63549057416890833ae85317774b960ec977  packages/pptx/test/fixtures/reference-secondary-overlays/legacy-original.pptx
 80c53d0482cfd385f6745d4c7af6143d212d0b053bbb8e9a21236297f18be4da  packages/pptx/test/fixtures/registry033-schema/registry033.pptx
 fc1052ba346017356a5b1c9da86112e13a69bb3edb9b80655c6b99678b66f1fe  packages/pptx/test/fixtures/rr-105-chartex-choice.json
-266ecd320ba2195b939435dbfb83a5e60a86246c51c678902cac7b0bdc271b36  packages/pptx/test/fixtures/rr-54-unchanged.json
 e6b961eaebe0132faf83db3f9395f8c5d4dd2b710748a6320dc388f149e980e8  packages/pptx/test/fixtures/rr105-tag-ownership/07-input.pptx
 d58cd176ac43b599af05e1fb5ebc91c74bb266207ef92d556112ebb2c8b5e50a  packages/pptx/test/fixtures/rr105-tag-ownership/07-saved.pptx
 fcfdce33558fc8a2fd7351198d64c84020d496d960b7c1aa6bf7028d9ad62990  packages/pptx/test/fixtures/rr105-tag-ownership/11-input.pptx

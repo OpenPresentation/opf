@@ -73,7 +73,7 @@ describe("opf doctor", () => {
       assert.equal(report.formats[format].ready, false, format);
       assert.ok(report.formats[format].missing.includes(`@openpresentation/opf-render@${renderRange}`), format);
     }
-    assert.ok(report.formats.png.missing.includes("@resvg/resvg-js@^2.6.2"));
+    assert.ok(report.formats.png.missing.includes("resvg-napi@0.15.2"));
     assert.ok(report.formats["pdf-raster"].missing.includes("pdf-lib@^1.17.1"));
     assert.deepEqual(report.formats["pptx-import"].missing, [`@openpresentation/opf-pptx@${peerRanges['@openpresentation/opf-pptx']}`]);
     assert.deepEqual(report.formats.pdf.forPictures, ["sharp@^0.35.5"], "without a deck, what pictures would add");

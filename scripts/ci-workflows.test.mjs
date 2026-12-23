@@ -7,7 +7,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { JOB_SHAPE, LEG_PLAN, TARGET_GRAPH, scope } from './ci-scope.mjs';
+import { GATE_JOBS, JOB_SHAPE, LEG_PLAN, TARGET_GRAPH, scope } from './ci-scope.mjs';
 import { shardTests, suiteWeights } from './quarantine.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -65,7 +65,7 @@ test('every job has a timeout-minutes (a hung job must not hold a runner for six
 });
 
 // A change that runs everything (a tooling path): every key the scope can ever name.
-const everything = scope({ files: ['scripts/anything.mjs'], graph: TARGET_GRAPH });
+const everything = scope({ files: ['scripts/run-tests.mjs'], graph: TARGET_GRAPH });
 
 test('ci.yml: pull_request, push to main and workflow_dispatch only: no merge queue, no labeled type, a run per pull request', () => {
   const triggers = triggersOf(ci);
@@ -74,7 +74,7 @@ test('ci.yml: pull_request, push to main and workflow_dispatch only: no merge qu
   assert.match(triggers, /^ {2}workflow_dispatch:/mu);
   assert.doesNotMatch(triggers, /merge_group/u, 'there is no merge queue (D15)');
   assert.doesNotMatch(triggers, /labeled|types:/u, 'an unrelated label must not re-run, and so possibly replace, a required check');
-  assert.match(ci, /group: ci-\$\{\{ github\.event\.pull_request\.number \|\| github\.sha \}\}/u);
+  assert.match(ci, /group: ci-\$\{\{ github\.event\.pull_request\.number \|\| \(github\.event_name == 'push' && 'main'\) \|\| github\.sha \}\}/u, 'merges to main queue behind one run, and only the newest waits');
   assert.match(ci, /cancel-in-progress: \$\{\{ github\.event_name == 'pull_request' \}\}/u);
   assert.match(ci, /^permissions:\n {2}contents: read$/mu);
 });
@@ -126,8 +126,9 @@ test('every job and leg kind the scope can emit has a step that runs it, and eve
   const unguarded = steps.filter((step) => !/\bif: /u.test(step)).map((step) => step.split('\n')[0]);
   assert.deepEqual(unguarded, ['name: Checkout', 'uses: ./.github/actions/setup-workspace'], 'only the checkout and the setup are common to every leg');
   for (const key of Object.keys(everything.jobs)) {
-    assert.ok(check.includes(`matrix.job == '${key}'`), `the matrix job has steps for ${key}`);
-    assert.ok(everything.legs.some((leg) => leg.job === key) || key === 'audit', `a forced run has legs of ${key}`);
+    const guard = GATE_JOBS.includes(key) ? `if: \${{ !cancelled() && steps.build.outcome == 'success' && contains(matrix.jobs, '${key}') }}` : `matrix.job == '${key}'`;
+    assert.ok(check.includes(guard), `the matrix job has steps for ${key}`);
+    assert.ok(everything.legs.some((leg) => leg.jobs.includes(key)) || key === 'audit', `a forced run has legs of ${key}`);
   }
   assert.deepEqual(Object.keys(JOB_SHAPE).filter((key) => !check.includes(`matrix.job == '${key}'`)), [], 'every job of the plan has steps');
   // Each kind a plan names is handled by a step of its job (a step that names no kind runs for every leg of the job).
@@ -137,7 +138,7 @@ test('every job and leg kind the scope can emit has a step that runs it, and eve
       assert.ok(steps.some((step) => handles(step, id, kind)), `${id} has a step for its ${kind} leg`);
     }
   }
-  assert.match(check, /name: Audit the dependencies\n\s+if: \$\{\{ matrix\.job == 'audit' \}\}\n\s+run: pnpm audit/u);
+  assert.match(check, /name: Audit the dependencies\n\s+if: \$\{\{ !cancelled\(\) && steps\.build\.outcome == 'success' && contains\(matrix\.jobs, 'audit'\) \}\}\n\s+run: pnpm audit/u);
 });
 
 test('the legs of the browser jobs run in the Playwright image and the others do not', () => {
@@ -168,7 +169,7 @@ test('full-ci.yml: the label full-ci runs the slow set in a workflow of its own,
   assert.match(call.text, /issues: write/u, 'the called nightly report job asks for it, so the caller grants it');
   assert.match(fullCi, /^permissions:\n {2}contents: read$/mu);
   assert.match(nightly, /^ {2}workflow_call:/mu);
-  assert.match(read('scripts/ci-scope.mjs'), /label full-ci/u, 'the label still makes ci.yml run everything at full');
+  assert.doesNotMatch(ci, /--labels|issues\/\$NUMBER\/labels/u, 'the label does not widen ci.yml');
 });
 
 test('every third-party action is pinned to a commit and every composite run step names its shell', () => {
@@ -206,7 +207,7 @@ test('nightly.yml: schedule, dispatch and call; never a pull request or push; ev
   assert.doesNotMatch(triggers, /pull_request|push:|merge_group/u);
   assert.match(nightly, /os: \[windows-latest, macos-latest\]/u);
   assert.match(nightly, /node: \[22, 26\]/u);
-  for (const id of ['cli-portability', 'installed', 'pptx-windows', 'editor-macos', 'editor-windows', 'editor-linux', 'node-range', 'packed-linux', 'registry', 'npm12-consumer', 'audit', 'platform-residual', 'libreoffice', 'flake', 'report']) assert.ok(jobsOf(nightly).some((entry) => entry.id === id), `nightly.yml has ${id}`);
+  for (const id of ['cli-portability', 'installed', 'pptx-windows', 'editor-macos', 'editor-windows', 'editor-linux', 'node-range', 'packed-linux', 'registry', 'npm12-consumer', 'audit', 'platform-residual', 'libreoffice', 'output-comparison', 'flake', 'report']) assert.ok(jobsOf(nightly).some((entry) => entry.id === id), `nightly.yml has ${id}`);
   assert.match(nightly, /name: Installed candidates \(\$\{\{ matrix\.os \}\}\)/u, 'the old check name is kept');
   assert.match(job(nightly, 'pptx-windows').text, /native-tab-control-v2\.ps1 -PureRegression/u);
   assert.match(job(nightly, 'editor-macos').text, /runs-on: macos-15/u);
@@ -268,7 +269,7 @@ test('nightly.yml reports only a scheduled run or one that asked for it, ignores
   const report = job(nightly, 'report');
   assert.match(report.text, /if: \$\{\{ always\(\) && \(github\.event_name == 'schedule' \|\| inputs\.report == true\) \}\}/u);
   assert.match(report.text, /--label nightly-red/u);
-  assert.match(report.text, /--ignore platform-residual,libreoffice,flake$/mu, 'the advisory jobs, LibreOffice until its baseline is promoted (docs/libreoffice.md)');
+  assert.match(report.text, /--ignore platform-residual,libreoffice,output-comparison,flake$/mu, 'the advisory jobs, LibreOffice until its baseline is promoted (docs/libreoffice.md)');
   const legs = jobsOf(nightly).map((entry) => entry.id).filter((id) => !['plan', 'report'].includes(id));
   assert.deepEqual(needsOf(report).sort(), legs.sort(), 'the report waits for every leg');
   assert.match(nightly, /report:\n {8}description: [^\n]*\n {8}type: boolean\n {8}default: false/u, 'a call reports nothing by default (a release gate stops the release, it opens no issue)');
@@ -277,6 +278,16 @@ test('nightly.yml reports only a scheduled run or one that asked for it, ignores
   assert.match(job(nightly, 'libreoffice').text, /^ {4}if: \$\{\{ github\.event_name == 'schedule' \|\| inputs\.libreoffice == true \}\}$/mu);
   assert.match(job(nightly, 'libreoffice').text, /^ {4}continue-on-error: true$/mu);
   assert.equal([...nightly.matchAll(/libreoffice:\n {8}description: [^\n]*\n {8}type: boolean\n {8}default: true/gu)].length, 2, 'a dispatch and a call both run it by default');
+  // The full-resolution output comparison is report-only too (docs/output-comparison.md); a call, the release gate included, has to ask for it.
+  const comparison = job(nightly, 'output-comparison').text;
+  assert.match(comparison, /^ {4}if: \$\{\{ github\.event_name == 'schedule' \|\| inputs\.output-comparison == true \}\}$/mu);
+  assert.match(comparison, /^ {4}continue-on-error: true$/mu);
+  const homeStep = comparison.indexOf('home=$(mktemp -d "$RUNNER_TEMP/opf-compare.XXXXXXXX")');
+  const homeExport = comparison.indexOf('echo "HOME=$home" >> "$GITHUB_ENV"');
+  assert.ok(homeStep >= 0 && homeStep < homeExport && homeExport < comparison.indexOf('pnpm compare:output'), 'all comparison steps use the container user’s own home');
+  assert.ok(comparison.includes('if [ "$code" = 1 ] && [ -f artifacts/output-comparison/summary.md ]; then'), 'only a completed comparison can report differences');
+  for (const flag of ['--prove', '--repeat']) assert.ok(comparison.includes(`pnpm compare:output ${flag}`), `it runs ${flag}`);
+  assert.deepEqual([...nightly.matchAll(/output-comparison:\n {8}description: [^\n]*\n {8}type: boolean\n {8}default: (true|false)/gu)].map((match) => match[1]), ['true', 'false'], 'a dispatch runs it, a call does not');
 });
 
 test('slow-checks.yml: weekly, on demand, or by the label slow-checks; its jobs run for no other label', () => {
@@ -320,10 +331,10 @@ test('a pnpm filter that matches no package must fail: pnpm exits 0 on an empty 
   }
 });
 
-test('lint has a docs leg without a build, and audit is a leg that exists only when the scope selects it', () => {
+test('lint has a docs leg without a build, and audit runs only when the scope selects it', () => {
   const check = job(ci, 'check').text;
   assert.match(check, /matrix\.job == 'lint' && matrix\.kind == 'docs'[^\n]*\n\s+run: node scripts\/check-changed\.mjs --base "origin\/\$\{\{ github\.base_ref \}\}"/u);
-  assert.match(check, /name: Build every package\n\s+if: \$\{\{ \(matrix\.job == 'lint' && matrix\.kind != 'docs'\) \|\| matrix\.job == 'pack-shape' \}\}/u, 'the docs leg does not build');
+  assert.match(check, /name: Build every package\n\s+id: build\n\s+if: \$\{\{ \(matrix\.job == 'lint' && matrix\.kind != 'docs'\) \|\| matrix\.job == 'gates' \}\}/u, 'the docs leg does not build');
   assert.match(check, /pnpm audit/u);
   assert.match(job(nightly, 'audit').text, /pnpm audit/u, 'and the nightly audits every night');
   assert.match(nightly, /name: editor playground on macOS \(\$\{\{ matrix\.shard \}\}\/2\)/u, 'macOS legs: 1 + 1 + 2 + 1 = 5, the account limit');

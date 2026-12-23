@@ -1,6 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { packedExpression, UNPACK_MODULE } from "./app-packed.mjs";
 
+// (The third rule, dropWebFontFormats, removes two unused font readers and is described at its function.)
+//
 // Two data modules of the viewer's dependencies are written for fast loading as JSON text, which the viewer's frame (a
 // JSON-RPC string, where every `"` costs two bytes) pays for twice:
 //
@@ -38,9 +40,24 @@ export function packFontManifestModule(source) {
 	return UNPACK_IMPORT + source.replace(statement, () => `export const BUNDLED_FONT_MANIFEST=freeze(${expression});`);
 }
 
+const WEB_FONT_LINES = ["WOFFFont", "WOFF2Font"].flatMap((format) => [`import { ${format} } from "./formats/${format}.js";\n`, `registerFormat(${format});\n`]);
+
+/**
+ * fontkit's browser entry without its WOFF and WOFF2 readers, which bring a Brotli decoder of about 90 KB: every font file the viewer
+ * can ask opf-mcp for is TrueType (test/app-data.test.mjs checks them all). Throws unless each line is there exactly once.
+ */
+export function dropWebFontFormats(source) {
+	for (const line of WEB_FONT_LINES) {
+		if (source.split(line).length !== 2) throw new Error(`app-data: expected one ${line.trim()} in fontkit's browser entry; review the viewer's fontkit rewrite.`);
+		source = source.replace(line, () => "");
+	}
+	return source;
+}
+
 const RULES = [
 	{ name: "gallery", filter: /[\\/]gallery[\\/]dist[\\/]index\.js$/, rewrite: packGalleryModule },
 	{ name: "font manifest", filter: /[\\/]render[\\/]dist[\\/]font-manifest\.js$/, rewrite: packFontManifestModule },
+	{ name: "fontkit", filter: /[\\/]fontkit[\\/]dist[\\/]browser[\\/]index\.js$/, rewrite: dropWebFontFormats },
 ];
 
 /** The esbuild plugin; `counts` records how often each rule rewrote a module (the build expects each exactly once). */

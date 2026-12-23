@@ -24,12 +24,12 @@ const cliPacked = packedFor('@openpresentation/cli'), corePacked = packedFor('@o
 const rendererPacked = packedFor('@openpresentation/opf-render'), pptxPacked = packedFor('@openpresentation/opf-pptx');
 const peers = [rendererPacked, pptxPacked].map(item => item.tarball);
 for (const item of [corePacked, galleryPacked, rendererPacked, pptxPacked]) assert.equal(cliPacked.manifest.dependencies?.[item.name] ?? cliPacked.manifest.peerDependencies?.[item.name], `^${item.version}`, `the packed CLI asks for ${item.name} ^${item.version}`);
-// RR-63: the renderer's converters (pdf-lib, @resvg/resvg-js, sharp) and font packages are its optional peers; install the ones the CLI's outputs use beside it.
+// RR-63: the renderer's converters (pdf-lib, resvg-napi, sharp) and font packages are its optional peers; install the ones the CLI's outputs use beside it.
 // RR-59 (opf#476): and the Noto JP and SC script packages the installed-package regression draws Japanese and Chinese SVG with (opf-render pins them exactly as peers;
 // installed-regression.mjs checks the installed versions against the renderer's declared ones).
 const scriptFonts = rendererScriptFonts(rendererPacked.manifest, rendererPacked.version);
 const rendererPeers = rendererPacked.manifest.peerDependencies;
-const renderExtras = Object.keys(manifest.devDependencies).filter(name => name.startsWith('@expo-google-fonts/') || ['@resvg/resvg-js', 'sharp', 'pdf-lib'].includes(name)).map(name => `${name}@${rendererPeers?.[name]??manifest.devDependencies[name]}`).concat(scriptFonts);
+const renderExtras = Object.keys(manifest.devDependencies).filter(name => name.startsWith('@expo-google-fonts/') || ['resvg-napi', 'sharp', 'pdf-lib'].includes(name)).map(name => `${name}@${rendererPeers?.[name]??manifest.devDependencies[name]}`).concat(scriptFonts);
 
 for (const name of ['@openpresentation/opf-render', '@openpresentation/opf-pptx']) assert.equal(manifest.peerDependenciesMeta[name].optional, true, `${name} must stay an optional peer`);
 const expectedDependencies=Object.hasOwn(manifest.dependencies??{},'@openpresentation/gallery')?['@openpresentation/gallery','@openpresentation/opf']:['@openpresentation/opf'];

@@ -29,7 +29,8 @@ export function chartNumericAxes(chart: unknown, data: ResolvedChartData, geomet
   const pad = 10 * scale, lineHeight = fontPx * 1.5;
   const measure = (text: string) => geometry.measure(text, fontPx, 400);
   const options = resolveChartOptions(chart, target);
-  const first = target.kind === 'scatter' ? data.hasX ? 2 : 1 : data.columns.length > 1 ? 1 : 0;
+  // A lone column holds the values, of a scatter and a bubble chart too (they are plotted against the row numbers).
+  const first = target.kind === 'scatter' && data.hasX ? 2 : data.columns.length > 1 ? 1 : 0;
   const names = data.columns.slice(first).map(String);
   const widthOfLegend = () => Math.min(box.width * .45, fontPx * 1.5 + Math.max(0, ...names.map(measure))) + pad;
   let width = box.width, height = box.height, sideLegend = 0;

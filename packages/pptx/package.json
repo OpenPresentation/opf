@@ -22,7 +22,6 @@
   },
   "files": [
     "dist",
-    "vendor",
     "DEPENDENCY-NOTES.md",
     "README.md",
     "LICENSE"
@@ -65,13 +64,11 @@
     "test:determinism": "node test/determinism.mjs"
   },
   "dependencies": {
-    "@node-projects/jszip": "4.3.0",
     "@openpresentation/gallery": "workspace:^",
     "@openpresentation/opf": "workspace:^",
     "@rgrove/parse-xml": "5.2.0",
     "fast-xml-parser": "^5.12.0",
     "fflate": "^0.8.3",
-    "pako": "3.0.3",
     "sharp": "0.35.5"
   },
   "peerDependencies": {
@@ -100,9 +97,9 @@
     "@expo-google-fonts/roboto-mono": "0.4.2",
     "@expo-google-fonts/tinos": "0.4.2",
     "@openpresentation/opf-render": "workspace:*",
-    "@resvg/resvg-js": "2.6.2",
+    "resvg-napi": "0.15.2",
     "esbuild": "0.28.2",
-    "playwright": "1.65.0",
+    "playwright": "1.66.1",
     "pptxgenjs-plus": "4.3.4"
   },
   "imports": {

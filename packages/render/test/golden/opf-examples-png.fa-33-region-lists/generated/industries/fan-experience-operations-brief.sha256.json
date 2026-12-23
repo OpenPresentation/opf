@@ -2,52 +2,40 @@
   "deck": "generated/industries/fan-experience-operations-brief.opf.json",
   "entries": {
     "generated/industries/fan-experience-operations-brief.opf.json#0": {
-      "sha256": "e4a34be908100642ebc4a12654b3100d7eb93815544b76d9f58172b2eb232a94",
-      "bytes": 5632
+      "sha256": "d9ab77198c15506cd62b8291e4e4fb2a570d03619e9720d6c89c5e8bef7295a5"
     },
     "generated/industries/fan-experience-operations-brief.opf.json#1": {
-      "sha256": "27e9f558ad5155e9fe36f029d8f4df8b85e0833e05d7f13622389ae6168188aa",
-      "bytes": 6423
+      "sha256": "0ae46bf32ab2e0b2702bd17bd91dfb6cb81895a99f363a9e0439929785757b07"
     },
     "generated/industries/fan-experience-operations-brief.opf.json#2": {
-      "sha256": "501b4e5778d466def9df7f0802257907ea2f737de751cdeff3a1dc237a0827dd",
-      "bytes": 7695
+      "sha256": "835aa737d24247455d5f0a803d5d70f1fe906609dc2e9768e32ce32a7bac7a73"
     },
     "generated/industries/fan-experience-operations-brief.opf.json#3": {
-      "sha256": "533f8c51146710b5a8312ce657a6716a7a8330e0c2c163ada47b2b188cb5a72d",
-      "bytes": 8727
+      "sha256": "bef083c605a90c16a04b8aea94c4b37e34743adb169ac78e8051401933dfa9c7"
     },
     "generated/industries/fan-experience-operations-brief.opf.json#4": {
-      "sha256": "d8855a6ea0a1f94fd2b83278b3404ef16ebd90f66ce562a5afb5e18a69b51e77",
-      "bytes": 8961
+      "sha256": "8f42eade1b51f6355a748ea247e4a8bd42648b8560665d3f4dd9ccd5e4adfc37"
     },
     "generated/industries/fan-experience-operations-brief.opf.json#5": {
-      "sha256": "75aabb7f3134ec657504153e8d49b6b221bba52bdafae173b0bebaf5f33da044",
-      "bytes": 2830
+      "sha256": "349fe5c85b5d2948dbdcb0d35c4cbc2bf5bc70857e900f408b3f4db001b5c068"
     },
     "generated/industries/fan-experience-operations-brief.opf.json#6": {
-      "sha256": "700fa64b9c1d7796e469e5cace8eebdda1931f85f6de9e93d79644875fc957e2",
-      "bytes": 11752
+      "sha256": "3392f33a8f82b9da8fa3f7156bc58f1a7c836ee5a20a1934e1733267a3476808"
     },
     "generated/industries/fan-experience-operations-brief.opf.json#7": {
-      "sha256": "a24c427b990026e85cc365ba02b691dd4764a78f32e48c42e39cf3050a7f70e3",
-      "bytes": 7028
+      "sha256": "13d161099ea6dbde5eabaa83268f00344f1e8ef8faf9f0cae8bc2c6b3e5267ab"
     },
     "generated/industries/fan-experience-operations-brief.opf.json#8": {
-      "sha256": "e137ee1f4c367407139e91b75c4a21ef59f72089701dc331ad5e5de31a246bc6",
-      "bytes": 7705
+      "sha256": "5969ea0edd5cfb4cab3203647023b37db1fb307d865f5fb6bf45b35f996713a2"
     },
     "generated/industries/fan-experience-operations-brief.opf.json#9": {
-      "sha256": "fe18b59a88fe8e0c078ae40dfaab64850845bc66e7f6e7e90386cd217dd468a8",
-      "bytes": 5738
+      "sha256": "ae7cd8ab95e350d90ddecdc746e2d284473869b2d0ee172d41dc34e8d6336f54"
     },
     "generated/industries/fan-experience-operations-brief.opf.json#10": {
-      "sha256": "3a5fe35bb48ba829813ec15133615cfffa93db578e62828942199dbad5f1091e",
-      "bytes": 6773
+      "sha256": "e5e41187add982c170257d1dcc908248dccd2c63ffcf70f4cf79416291916ec2"
     },
     "generated/industries/fan-experience-operations-brief.opf.json#11": {
-      "sha256": "ba64eb9e7894d984d3a4d5e80071a5e207bdc4b93ce950059c14b6f619974001",
-      "bytes": 6162
+      "sha256": "f1f6b495fc1cdc75a68594d929ec8b82ea07320484ba9d97b28b87bb7856efcc"
     }
   }
 }

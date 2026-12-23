@@ -2,36 +2,28 @@
   "deck": "generated/industries/consulting-margin-recovery-plan.opf.json",
   "entries": {
     "generated/industries/consulting-margin-recovery-plan.opf.json#0": {
-      "sha256": "f18fb9e8cf1934b25f713de3125e20b36b511914ec10a733e63fa8bfff7cc828",
-      "bytes": 5955
+      "sha256": "5e17b55d07e5584407aa27602e7dce858032ec0b24e753d71bcbbe714a19b4d5"
     },
     "generated/industries/consulting-margin-recovery-plan.opf.json#1": {
-      "sha256": "7079041c61f565c80a23bcabc44f30010d49b8f39cc0e0a257f538feb5f1caba",
-      "bytes": 6101
+      "sha256": "e5f72a1a05214bfead59b8987292cb87c049a536ba1d0e24dbc23fa56b7bdff3"
     },
     "generated/industries/consulting-margin-recovery-plan.opf.json#2": {
-      "sha256": "98681e12a57f8f0183395185f5987f7bb98c56ccbb8e52089a1567f4c26f24c3",
-      "bytes": 6979
+      "sha256": "653b3be80a1e51652f85dd692190ab37d681d2d3e8b6649a0205b998733302a2"
     },
     "generated/industries/consulting-margin-recovery-plan.opf.json#3": {
-      "sha256": "14c52f7f4725316387823c523ec7410565985710d4a4ca28a38af24a44fcd404",
-      "bytes": 6787
+      "sha256": "32bd27d467a9e1386308482db1a30f847308ae9fb4f8fff61e0df2bda4a9af61"
     },
     "generated/industries/consulting-margin-recovery-plan.opf.json#4": {
-      "sha256": "94d47a83db10691fedb8e7353d1e2b933e15e227a8ec6dbfff684ed8e2561665",
-      "bytes": 3520
+      "sha256": "99df94d2266618aec87a346305dee882440de7be3fc71c41f75574339de367a6"
     },
     "generated/industries/consulting-margin-recovery-plan.opf.json#5": {
-      "sha256": "d722e7b12f3234746bc12ed7a2f62fcfda26b9367acdbd1a43beb7ffcb96c9f1",
-      "bytes": 9881
+      "sha256": "3fee4cbd5917767ba4408633ef779667e9a29c7f78d3eccd49e2a22944b9c72a"
     },
     "generated/industries/consulting-margin-recovery-plan.opf.json#6": {
-      "sha256": "b1da1dd7adc6cd52cf93ac8dc3ce0c54ca63a2f2c5fa9b53bed3cfe4968bcbf0",
-      "bytes": 9426
+      "sha256": "f6b59afad434f325c0a281b762cb1373df456f46f5929ab9533f730d220ae896"
     },
     "generated/industries/consulting-margin-recovery-plan.opf.json#7": {
-      "sha256": "0c3209f393e9826e0a33d02b3dd18a0170b5cc6f55530392d63731bb7407e11e",
-      "bytes": 6166
+      "sha256": "be6fbb078e4ba0e5221c0b4c69fdf54915f36779ac9e5445c0c6d9604ebffc9e"
     }
   }
 }

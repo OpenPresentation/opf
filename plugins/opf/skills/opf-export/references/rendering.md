@@ -1,25 +1,5 @@
 # Rendering and conversion APIs
 
-## CLI
-
-```sh
-npm install -g @openpresentation/cli @openpresentation/opf-render @openpresentation/opf-pptx @resvg/resvg-js sharp pdf-lib @expo-google-fonts/roboto@0.4.3 @expo-google-fonts/roboto-mono@0.4.2 @expo-google-fonts/caladea@0.4.2 @expo-google-fonts/arimo@0.4.3 @expo-google-fonts/tinos@0.4.2 @expo-google-fonts/cousine@0.4.3 @expo-google-fonts/gelasio@0.4.1 @expo-google-fonts/noto-sans@0.4.2
-opf doctor --format text                                  # what this install can write, and the one install command
-opf convert deck.opf.json slides/deck.png --slides 1,3-5 [--scale 2] [--include-hidden]   # slides/deck-1.png, ... (zero-padded to the largest number: deck-01.png from ten slides)
-opf convert deck.opf.json "slides/slide-{n}.png"   # {n} = the slide number; always numbered, even for one slide
-opf convert deck.opf.json deck.pptx [--charts auto|native|picture] [--diagrams shapes|picture] [--images compatible|preserve] [--provenance full|references-only|none] [--body-text measured|native] [--slide-numbers static|live] [--typefaces selected|safe] [--reader powerpoint|keynote]
-opf convert deck.opf.json deck.pptx --as images [--scale 2]   # each slide one PNG picture with notes and alt text: no fonts, no editable text
-opf convert deck.opf.json deck.pdf [--raster] [--paginate] [--date YYYY-MM-DD] [--fonts dir]
-opf convert deck.opf.json slides.zip [--to svg] [--text fonts|system|paths]
-opf convert deck.pptx deck.opf.json [--signals signals.json]
-opf convert deck.opf.md - --to pdf > deck.pdf               # stdout: one file, named by --to
-# formats from the names: .json .opf.yaml .opf.md .md .pptx -> .pdf .pptx .png .svg .zip .json .opf.yaml .opf.md; a flag outside its format exits 2
-```
-
-From opf-render 0.16 the converters (`@resvg/resvg-js` and `sharp` for PNG, `pdf-lib` for raster PDF, `sharp` for pictures in a PDF) and the font packages are optional peers: a missing one exits 2 with `code: "peer-not-installed"`, the package and one install command for the package manager and install in use (`install`; `opf doctor` prints the same), and `convert` of `@openpresentation/opf` throws the same code.
-
-The commands each print one JSON report (the `opf validate` shape: `ok`, `findings` with `ruleId`/`severity`/`category`/`path`/`help`, `counts`, plus `outputs` with SHA-256 digests) and exits 1 on errors, or on findings at or above `--fail-on` (nothing is written then). The CLI uses the same `loadFonts` office pack as the recipe below (visual substitution, `scripts: 'auto'`) plus `.ttf`/`.otf` files from `--fonts`, resolves relative images only inside the deck folder (`--asset-dir`), supplies opf-render as the PNG rasterizer for SVG pictures in a PPTX, and never reads a clock (`--date`). PDF is vector by default (`--raster` for one image per page). Per-slide images and PDF skip slides marked `hidden: true` unless `--include-hidden`, and output files are named by the deck's `filename`, else its slugified `name`, else the input file's name. Full reference: `docs/cli.md` in the core repository.
-
 Node `loadFonts({ pack: 'office', scripts: 'auto', presentation: deck, renderOptions: { catalogs, date } })` prepares only the verified faces that document draws. Omit `presentation` for deliberate complete-pack loading. Await `fonts.ensure(changedDeck, { renderOptions: { catalogs, date } })` after edits before synchronous rendering, using the same catalogs/date; `pending` includes new ordinary styles and script faces. Actual missing-face measurement still refuses, optional script absence keeps its diagnostics/fallback policy, and the loader never discovers system fonts. Core conversion/pagination and the async PPTX exporter prepare demand handles automatically; native selected typeface names remain unchanged.
 
 Node preparation checks selected bytes, styles and glyph coverage; it no longer shapes solely to discard widths. Shaping errors can therefore occur later during actual measurement or rendering even when preparation finished. Actual measurement/outline errors remain unchanged, and custom measurement/accessor/shaper overrides retain full coverage measurement. This is a preparation contract, not a shaping or native-visual qualification.
@@ -44,7 +24,7 @@ try { await opf.convert('deck.opf.md', 'deck.pdf'); } catch (error) {
 ```
 
 - `convert(input, output, options?)` writes; `convert(input, { format })` returns the files. Names without an output follow `name`, else the deck's `filename`, else its slugified `name`, else the input file's stem; per-slide files end `-1.png`, zero-padded to the width of the largest slide number written (`-01.png` from ten slides, `-001.png` from a hundred; with `slides: [3, 11]` they are `-03` and `-11`). With an output path, `{n}` in a `.png` or `.svg` path is the slide number (`"slides/slide-{n}.png"`, always numbered, even for one slide); any other `{key}`, and `{n}` in any other output, throws `invalid-option`. The options are `slides`, `includeHidden`, `paginate`, `scale`, `raster`, `text` (`fonts`, `system` or `paths`), `charts`, `diagrams`, `images`, `provenance`, `date`, `catalogs`, `fonts`, `assetDir`; the 0.17 names `pdfMode`, `svgFonts`, `chartex`, `imageFormat`, `fontDirs` and `filename` are refused with the new name.
-- `findings` are the `opf validate` shape (rule ids `import/`, `render/`, `pptx/`, `pdf/`, `fonts/`, `cli/` for the engines' diagnostics). The format and references check runs first: an invalid deck throws `invalid-presentation` and `error.findings` hold its errors, located in the file.
+- `findings` are the validation shape (rule ids `import/`, `render/`, `pptx/`, `pdf/`, `fonts/`, `cli/` for the engines' diagnostics). The format and references check runs first: an invalid deck throws `invalid-presentation` and `error.findings` hold its errors, located in the file.
 - Errors: `OPFApiError` (`invalid-option`, `input-not-found`, `output-exists`, ...), `OPFExportError` and `OPFImportError` (both extend it) with `code`: `peer-not-installed`, `peer-too-old`, `peer-load-failed`, `invalid-option`, `invalid-presentation`, `no-slides`, `all-slides-hidden`, `export-failed`, `import-failed`; `open` and `save` of an invalid deck throw `OPFValidationError`.
 - Fonts are the renderer's office pack (prepared once per process) plus the font folders in `fonts` (a folder, or a list of folders); pass `fonts` as the handle `loadFonts()` returns to use your own. Local images resolve next to the input file (`assetDir` overrides); URLs are never fetched.
 
@@ -94,7 +74,7 @@ A raster snapshot embedded into PPTX is not equivalent to editable native shapes
 
 ## Templates and variables
 
-A deck that declares content variables, uses a built-in (`{{speaker.name}}`, `var:speaker.photo`) or is a template (`"template": true`) is resolved by core `resolveVariables` before it is composed, so preview and PPTX agree. Pass the values as the `variables` option of `toSvg`, `resolvePresentation` and `toPptx`. A template previews and exports with each variable's `example` (PPTX reports `variable-example-used` through `onDiagnostic`); a normal deck with an unfilled required variable is refused with code `unfilled-variables`. The PPTX holds the resolved text, so re-import returns the filled deck, not the template. Fill a template into a concrete deck first (`opf fill`) when the deliverable is a finished deck. Organization logo references (`var:organization.logo.icon`) and `{{slide.number}}` are slide-scoped: core resolves them for each output slide (`resolveSlideContext`, `layoutFurniture`), the logo for that slide's background.
+A deck that declares content variables, uses a built-in (`{{speaker.name}}`, `var:speaker.photo`) or is a template (`"template": true`) is resolved by core `resolveVariables` before it is composed, so preview and PPTX agree. Pass the values as the `variables` option of `toSvg`, `resolvePresentation` and `toPptx`. A template previews and exports with each variable's `example` (PPTX reports `variable-example-used` through `onDiagnostic`); a normal deck with an unfilled required variable is refused with code `unfilled-variables`. The PPTX holds the resolved text, so re-import returns the filled deck, not the template. Fill a template into a concrete deck first when the deliverable is a finished deck. Organization logo references (`var:organization.logo.icon`) and `{{slide.number}}` are slide-scoped: core resolves them for each output slide (`resolveSlideContext`, `layoutFurniture`), the logo for that slide's background.
 
 ## Browser rendering
 

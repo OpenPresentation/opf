@@ -12,7 +12,7 @@ import {defaultExampleBaselinePath} from '../scripts/default-baseline.mjs';
 // snapshot as a host does, which changes nothing for a self-contained deck.
 import { gallery as defaultCatalog } from '@openpresentation/gallery';
 import {toPng, toSvg} from '../dist/index.js';
-import { compareCorpus, readBaseline } from './golden-store.mjs';
+import { compareCorpus, PIXEL_FORMAT, pixelHash, readBaseline } from './golden-store.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // RR-52: a baseline is a directory with one file per deck (test/golden/<name>/...). A legacy
@@ -37,7 +37,7 @@ const sourceDigest = sha256(JSON.stringify(corpus.map(({ file, deck }) => [file,
 const next = {
   version: 2,
   source: { repository: 'OpenPresentation/opf', path: 'examples', sha256: sourceDigest, decks: corpus.length },
-  format: 'png-sha256', scale, systemFonts: false, entries: {},
+  format: PIXEL_FORMAT, scale, systemFonts: false, entries: {},
 };
 mkdirSync(output, { recursive: true });
 // OPF_GOLDEN_ARTIFACTS=1 keeps every slide for review; OPF_GOLDEN_ARTIFACTS=changed keeps only the slides whose hash
@@ -51,7 +51,7 @@ for (const { file, deck } of corpus) {
   for (const [index, svg] of svgs.entries()) {
     const png = await toPng(svg, { scale });
     const key = `${file}#${index}`;
-    next.entries[key] = { sha256: sha256(png), bytes: png.byteLength };
+    next.entries[key] = { sha256: await pixelHash(png) };
     const keep = reference ? JSON.stringify(reference.entries[key]) !== JSON.stringify(next.entries[key]) : update || artifactMode === '1';
     if (keep) {
       const asset = `${String(slides.length).padStart(4, '0')}.png`;

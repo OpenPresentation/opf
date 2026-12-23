@@ -24,15 +24,14 @@ export const LEG_FIXED_SECONDS = 70;
 /**
  * Minutes of the legs the weights do not plan, as run 43550563504 (push to main at 280f07a76, every package at full) measured them.
  * `lint (docs)` is the estimate of docs/programs/monorepo/ci-design.md.
- * `photos` (DD-10: the package tests and check:picture-licenses, about 20 s locally) is an estimate until a run measures it.
+ * `gates` is an estimate: about a minute of setup and builds plus the work of every job it can carry (2026-12-22 job times).
  */
 export const UNSHARDED_MINUTES = Object.freeze({
   "lint (static)": 1.6,
   "lint (checks 1/2)": 5.8,
   "lint (checks 2/2)": 3.8,
   "lint (docs)": 2.3,
-  audit: 0.5,
-  gallery: 1.0,
+  gates: 4.0,
   core: 7.8,
   cli: 8.5,
   "mcp (tests)": 4.0,
@@ -42,10 +41,6 @@ export const UNSHARDED_MINUTES = Object.freeze({
   "pptx (browser)": 2.4,
   integration: 4.3,
   goldens: 1.7,
-  "gallery-gates": 1.2,
-  "pack-shape": 0.9,
-  "defaults-metrics": 1.0,
-  photos: 0.5,
 });
 
 const memo = new Map();
@@ -88,14 +83,12 @@ export function planDecision(decision) {
 function main(argv) {
   const files = [];
   let event = "pull_request";
-  const labels = [];
   for (let index = 0; index < argv.length; index++) {
     if (argv[index] === "--files") while (index + 1 < argv.length && !argv[index + 1].startsWith("--")) files.push(argv[++index]);
     else if (argv[index] === "--event") event = argv[++index];
-    else if (argv[index] === "--labels") labels.push(...argv[++index].split(","));
     else if (argv[index] !== "--json") throw new Error(`unknown argument ${argv[index]}`);
   }
-  const decision = scope({ files, graph: loadGraph(root).graph, event, labels });
+  const decision = scope({ files, graph: loadGraph(root).graph, event });
   const plan = planDecision(decision);
   if (argv.includes("--json")) {
     console.log(JSON.stringify({ tier: decision.tier, forced: decision.forced, ...plan }, null, 2));

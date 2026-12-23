@@ -4,8 +4,8 @@ name: CI
 #
 # `verify` is the only required check. `scope` (scripts/ci-scope.mjs, no install) decides from the changed paths and the package
 # graph which jobs run and at which tier: the packages a change touches run their whole suite (`full`), their dependents the
-# part that exercises the changed package (`test:contract`), everything else does not run. A tooling path, an unclassified path,
-# the label `full-ci`, a push to main and a manual run run everything at `full`. `verify` then fails unless the matrix job holds
+# part that exercises the changed package (`test:contract`), everything else does not run. A file that only some suites or only the
+# root checks read selects just those. A tooling path, an unclassified path, a push to main and a manual run run everything at `full`. `verify` then fails unless the matrix job holds
 # a leg for every job the scope selected and every leg succeeded (scripts/ci-verify.mjs).
 #
 # No "skipped" checks (the pull request shows only what ran). A job whose `if:` is false is listed as a skipped check, so there is
@@ -16,10 +16,10 @@ name: CI
 #
 # What this workflow does not run, on purpose (decision D15, no merge queue): Windows, macOS, Node 22 and 26, the packed-install,
 # registry and npm 12 consumers. They run in nightly.yml and before every release; the label `full-ci` runs them on a pull request
-# too (full-ci.yml).
+# too (full-ci.yml). The label does not change what this workflow runs.
 #
 # Triggers: no merge_group (there is no merge queue), no `labeled` type (an unrelated label must not re-run a required check, and a
-# skipped re-run would replace a red result with a green one; `scope` reads the labels when it runs, so add `full-ci` and re-run).
+# skipped re-run would replace a red result with a green one).
 on:
   pull_request:
   push:
@@ -29,10 +29,12 @@ on:
 permissions:
   contents: read
 
-# One run per pull request, the newest wins. A push to main has a group of its own (its sha) and is never cancelled, so a
-# red commit in a burst of merges is still reported.
+# One run per pull request, the newest wins. Pushes to main share one group: the run in progress always finishes, and of the merges
+# that land meanwhile only the newest waits (GitHub cancels an older pending run of a group). Every run on main tests the whole tree,
+# so the newest covers the ones it replaced; five merges in an hour used to queue five full runs. The head of main always gets its
+# own `verify`, which the release requires. When a run is red, look at every merge since the last green one.
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.sha }}
+  group: ci-${{ github.event.pull_request.number || (github.event_name == 'push' && 'main') || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -40,9 +42,6 @@ jobs:
     name: scope
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    permissions:
-      contents: read
-      pull-requests: read
     outputs:
       tier: ${{ steps.scope.outputs.tier }}
       jobs: ${{ steps.scope.outputs.jobs }}
@@ -62,33 +61,21 @@ jobs:
           sparse-checkout-cone-mode: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
 
-      # Labels are read when the job runs, not from the event payload, so "Re-run all jobs" after adding `full-ci` sees it.
-      - name: Read the labels of the pull request
-        id: labels
-        if: ${{ github.event_name == 'pull_request' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          NUMBER: ${{ github.event.pull_request.number }}
-          PAYLOAD: ${{ join(github.event.pull_request.labels.*.name, ',') }}
-        run: |
-          labels="$(gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/labels" --jq '[.[].name] | join(",")' 2>/dev/null)" || labels="$PAYLOAD"
-          echo "labels=$labels" >> "$GITHUB_OUTPUT"
-
       - name: Scope this change
         id: scope
-        env:
-          LABELS: ${{ steps.labels.outputs.labels }}
-        run: node scripts/ci-scope.mjs --event "$GITHUB_EVENT_NAME" --base HEAD^1 --head HEAD --labels "$LABELS" --github-output --summary --format text
+        run: node scripts/ci-scope.mjs --event "$GITHUB_EVENT_NAME" --base HEAD^1 --head HEAD --github-output --summary --format text
 
   # Every leg of every selected job (LEG_PLAN and JOB_SHAPE in scripts/ci-scope.mjs), one matrix entry each; the check names are the
   # old job names (`lint (static)`, `render (tests 1/4)`, `core`). The entry says how the leg runs: `browser` legs run in the pinned
   # Playwright image (check:playwright-pin keeps the string identical everywhere), `fetchDepth`/`filter` the checkout, `buildDeps`
   # and `buildAlso` the setup action's builds, `reuse` the one-build-per-leg token (scripts/reuse-build.mjs), `artifacts` what a
-  # failed leg keeps. The steps below are guarded by `matrix.job` (and `matrix.kind`, the leg within the job).
+  # failed leg keeps. The steps below are guarded by `matrix.job` (and `matrix.kind`, the leg within the job). The leg `gates` carries
+  # every selected short job (GATE_JOBS in scripts/ci-scope.mjs) in one runner: its steps are guarded by `contains(matrix.jobs, ...)`
+  # and run even when an earlier one failed, so one run shows every failure.
   #
   # Jobs: `lint` (`static` is Biome, typecheck, the examples and the breaking-change gate; `checks 1/2` and `checks 2/2` are the root
   # check:* suite split in two, scripts/run-checks.mjs --shard, four checks at a time; a docs-only change has the one `docs` leg
@@ -106,7 +93,7 @@ jobs:
     needs: scope
     runs-on: ubuntu-24.04
     # An empty string is no container: the host legs run on the runner, the browser legs in the pinned image.
-    container: ${{ matrix.browser && 'mcr.microsoft.com/playwright:v1.65.0-noble@sha256:6e3fb709361521eb27161606e6da6d2674e5e89fa16516cb37d6fdd91372273d' || '' }}
+    container: ${{ matrix.browser && 'mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199' || '' }}
     timeout-minutes: ${{ matrix.timeout }}
     strategy:
       fail-fast: false
@@ -148,7 +135,8 @@ jobs:
       # `pnpm build` is `pnpm -r --if-present run build`: core, the gallery, the renderer, PPTX, the editor, the CLI and the MCP server (the checks
       # read the renderer's and PPTX's dist, which are not tracked).
       - name: Build every package
-        if: ${{ (matrix.job == 'lint' && matrix.kind != 'docs') || matrix.job == 'pack-shape' }}
+        id: build
+        if: ${{ (matrix.job == 'lint' && matrix.kind != 'docs') || matrix.job == 'gates' }}
         run: pnpm build
 
       - name: Lint (Biome)
@@ -184,29 +172,29 @@ jobs:
       # --- audit --------------------------------------------------------------------------------------------------------------
 
       - name: Audit the dependencies
-        if: ${{ matrix.job == 'audit' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(matrix.jobs, 'audit') }}
         run: pnpm audit
 
       # --- gallery ------------------------------------------------------------------------------------------------------------
 
       - name: License (MIT)
-        if: ${{ matrix.job == 'gallery' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(matrix.jobs, 'gallery') }}
         run: pnpm --filter @openpresentation/gallery --fail-if-no-match run check:license
 
       - name: Records match their indexes and the manifest
-        if: ${{ matrix.job == 'gallery' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(matrix.jobs, 'gallery') }}
         run: pnpm --filter @openpresentation/gallery --fail-if-no-match run verify
 
       - name: Build and test (records valid against the workspace core and renderer)
-        if: ${{ matrix.job == 'gallery' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(matrix.jobs, 'gallery') }}
         run: pnpm --filter @openpresentation/gallery --fail-if-no-match run test
 
       - name: Declarations
-        if: ${{ matrix.job == 'gallery' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(matrix.jobs, 'gallery') }}
         run: pnpm --filter @openpresentation/gallery --fail-if-no-match run typecheck
 
       - name: Package contents
-        if: ${{ matrix.job == 'gallery' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(matrix.jobs, 'gallery') }}
         run: pnpm --filter @openpresentation/gallery --fail-if-no-match run pack:dry-run
 
       # --- core ---------------------------------------------------------------------------------------------------------------
@@ -385,7 +373,7 @@ jobs:
       # --- photos -------------------------------------------------------------------------------------------------------------
 
       - name: Photographs and their license manifest (DD-10)
-        if: ${{ matrix.job == 'photos' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(matrix.jobs, 'photos') }}
         run: |
           pnpm --filter @openpresentation/photos --fail-if-no-match run test
           pnpm run check:picture-licenses
@@ -401,26 +389,26 @@ jobs:
       # --- gallery-gates ------------------------------------------------------------------------------------------------------
 
       - name: Layout previews are what the workspace renderer draws
-        if: ${{ matrix.job == 'gallery-gates' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(matrix.jobs, 'gallery-gates') }}
         run: pnpm --filter @openpresentation/gallery --fail-if-no-match run check:previews
 
       # MR-35: the stability rule of the 0.x line is not written yet; the old rule fails every change on a 0.x version, so this
       # step reports and does not gate until MR-35 lands (then delete the continue-on-error).
       - name: Pixel stability against the previous published release
-        if: ${{ matrix.job == 'gallery-gates' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(matrix.jobs, 'gallery-gates') }}
         continue-on-error: true
         run: pnpm --filter @openpresentation/gallery --fail-if-no-match run check:stability
 
       # --- pack-shape ---------------------------------------------------------------------------------------------------------
 
       - name: Pack dry run of the seven published packages
-        if: ${{ matrix.job == 'pack-shape' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(matrix.jobs, 'pack-shape') }}
         run: pnpm --filter './packages/**' --filter '!@openpresentation/integration' exec npm pack --dry-run --ignore-scripts --cache "$RUNNER_TEMP/npm-cache"
 
       # --- defaults-metrics -----------------------------------------------------------------------------------------------------
 
       - name: Design-defaults metrics against their targets (DD-15)
-        if: ${{ matrix.job == 'defaults-metrics' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && contains(matrix.jobs, 'defaults-metrics') }}
         run: pnpm check:defaults-metrics
 
       # --- evidence of a failed leg --------------------------------------------------------------------------------------------
@@ -453,7 +441,7 @@ jobs:
           sparse-checkout-cone-mode: true
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
 

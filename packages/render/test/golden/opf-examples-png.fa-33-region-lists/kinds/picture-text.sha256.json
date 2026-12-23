@@ -2,16 +2,13 @@
   "deck": "kinds/picture-text.opf.json",
   "entries": {
     "kinds/picture-text.opf.json#0": {
-      "sha256": "bd51aaa23e9d5351fd109cac6e267e1843184df1ad3ce0e4fdd69d4f33b864bc",
-      "bytes": 10030
+      "sha256": "5c62a7545e9a813af802f58788e4138ac999c3e4e214ab2d4d780255d9fc8a33"
     },
     "kinds/picture-text.opf.json#1": {
-      "sha256": "9f4adf2b81bd63a09e9fafc26d2223e2643ecf627d65e262e0861e85ef6d5492",
-      "bytes": 9547
+      "sha256": "3ab6bd9c655e5a7cd111f8f243f5629121f01afd145e78b1f9f898f10ff25124"
     },
     "kinds/picture-text.opf.json#2": {
-      "sha256": "356ec94266fc1a819e38815ede6ce2aa53a51c2c299fb4b53ef8c36760a505cf",
-      "bytes": 7652
+      "sha256": "12212e5a68bc39420d8fda111ee632c234d9dcc35fdcfc495424668c19ab8669"
     }
   }
 }

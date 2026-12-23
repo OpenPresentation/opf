@@ -156,3 +156,21 @@ Load time: the viewer page of `main` and of the three steps together in Chromium
 
 - **Roboto Regular (the startup face) compressed**: its 159,108 bytes are 212,144 as base64; raw DEFLATE would take that to 126,816 (-85,328) and Brotli (fontkit's decoder is in the viewer) to 103,556 (-108,588). It changes `app/fonts.ts` and was not needed.
 - **Ajv's `inlineRefs: false`** for the precompiled validators: 82,224 bytes less generated source, but the errors would have to be proven equal to Ajv's with its default options again, and it was not needed.
+
+## 2026-12-22: fontkit without its web-font readers
+
+fontkit 3.1.1 took `main` at bafb34098 to 9,492,477 frame bytes (993,283 of headroom), 6,717 under the floor of 1,000,000. The viewer build now leaves out fontkit's WOFF and WOFF2 readers and with them its Brotli decoder (`dropWebFontFormats` in `packages/mcp/scripts/app-data.mjs`): frame -100,820, to 9,391,657 (1,094,103 of headroom). Leaving out WOFF2 alone saves 5,613, because the WOFF reader imports the same compression module.
+
+The viewer never reads those formats: every font file it can ask opf-mcp for is TrueType, which `test/app-data.test.mjs` checks. The build stops if fontkit's browser entry changes. Other users of the renderer keep every format. The Brotli form of Roboto Regular, listed above as not taken, would need the decoder back.
+
+## 2026-12-22: the font subsetter left out
+
+Cutting color fonts added code to the renderer's subsetter and took the frame to 9,492,123 bytes, 993,637 of headroom, under the floor. The subsetter runs only with HarfBuzz's WASM, which the viewer never loads because its sandbox forbids it. The viewer build now leaves `font-subset.js` (and the `color-subset.js` it imports) out and puts two functions that throw in its place: 9,481,636 frame bytes, 1,004,124 of headroom. `test/app-font-subset.test.mjs` fails if the viewer's own code starts to pass `subsetWasm`. With fontkit's web-font readers left out as well, the frame is 9,389,503 bytes, with 1,096,257 of headroom.
+
+## 2026-12-22: the startup font packed
+
+#1832 was measured on a `main` without the two cuts of 2026-12-22 above, which it took 482 bytes under the floor. Roboto Regular, listed above as measured and not taken, is now in the page as raw DEFLATE in base64 and inflated by `app/unpack.js` when the viewer starts; the build stops unless it unpacks to the same file. Frame -85,926 (9,486,242 to 9,400,316). With those cuts the viewer is 9,304,249 bytes, 1,181,511 of headroom. The floor stays at 1,000,000.
+
+## 2026-12-22: PptxGenJS removed
+
+With the shapes, pictures and file package written by OPF's own code too, the viewer had 1,009,959 bytes of headroom left. `packages/pptx` no longer ships PptxGenJS and its ZIP library: the headroom is 1,746,484 bytes, measured with the cuts above.

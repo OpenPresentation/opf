@@ -90,7 +90,7 @@ for (const text of [`<svg ${NS} viewBox="0 0 10 5"><rect width="10" height="5"/>
   checked++;
 }
 
-// The text of an SVG picture is drawn in PNG output, with the render's fonts (resvg gives a nested document none).
+// The text of an SVG picture is drawn in PNG output, with the render's fonts (raster-images.js prepares the nested document).
 {
   const label = `<svg ${NS} width="200" height="80"><text x="10" y="60" font-family="Roboto" font-size="64" font-weight="700" fill="#000000">Hi</text></svg>`;
   const deck = {design: {dimensions: {widthInches: 4, heightInches: 2}, background: {type: 'solid', color: '#FFFFFF'}}, slides: [{image: base64(label)}]};

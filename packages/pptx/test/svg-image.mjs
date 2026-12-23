@@ -298,7 +298,10 @@ for (const [name, svg, raster, aspect] of [['wide', wide, widePng, 2], ['tall', 
   const direct = await toPng(wideText, {scale: width / 120, background: 'rgba(0, 0, 0, 0)', fonts: {useBundledFonts: false, loadSystemFonts: false}});
   assert.equal(sha(png), sha(direct), 'the embedded fallback is the renderer raster');
   const pinned = await toPng(wideText, {scale: 4, background: 'rgba(0, 0, 0, 0)', fonts: {useBundledFonts: false, loadSystemFonts: false}});
-  assert.equal(sha(pinned), 'f5b5253e22d9587f0d87d4d08ab5acdb91d39dcdea3d4110499be346ff7442d2', 'pinned raster of an axis-aligned drawing');
+// The pixels, not the PNG file: another rasterizer version may pack the same pixels differently.
+  const {data, info} = await sharp(pinned).ensureAlpha().raw().toBuffer({resolveWithObject: true});
+  assert.deepEqual([info.width, info.height], [480, 240]);
+  assert.equal(sha(data), 'fc84b23e92b7e161416eda78c1fa10c5481bb7a83c6e1efb3d381c7493d6793b', 'pinned raster of an axis-aligned drawing');
   checked++;
 }
 

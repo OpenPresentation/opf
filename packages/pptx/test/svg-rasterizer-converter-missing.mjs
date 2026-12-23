@@ -1,10 +1,10 @@
-// RR-63: opf-render 0.16 makes its PNG converter (@resvg/resvg-js) an optional peer. An installed opf-render whose converter is
+// RR-63: opf-render 0.16 makes its PNG converter (resvg-napi) an optional peer. An installed opf-render whose converter is
 // missing rejects toPng with `converter-missing`; the exporter maps that to its existing `svg-rasterizer-unavailable`
 // path (placeholder plus an unresolved-asset diagnostic, or a throw under strictAssets) and keeps render's install command in
 // the message. Any other renderer failure stays `svg-render-failed`.
 //
 // The first block replaces opf-render with a stub that throws render's documented error, so it holds for any renderer version.
-// The second block runs the real renderer with `@resvg/resvg-js` blocked and runs only when the installed opf-render has the
+// The second block runs the real renderer with `resvg-napi` blocked and runs only when the installed opf-render has the
 // `/png` entry (0.16 and later).
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
@@ -13,7 +13,7 @@ import {fileURLToPath} from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = JSON.stringify(new URL('../dist/index.js', import.meta.url).href);
 const fallback = JSON.stringify(new URL('../dist/image-fallback-node.js', import.meta.url).href);
-const INSTALL = 'npm install @resvg/resvg-js@^2.6.2';
+const INSTALL = 'npm install resvg-napi@0.15.2';
 
 const preamble = hook => `
   import assert from 'node:assert/strict';
@@ -35,9 +35,9 @@ const run = (script, label) => {
 {
   const stubSource = `
     export async function toPng() {
-      throw Object.assign(new Error('@resvg/resvg-js is not installed. It is an optional peer dependency of @openpresentation/opf-render, used for PNG output: run \`${INSTALL}\`.'), {
+      throw Object.assign(new Error('resvg-napi is not installed. It is an optional peer dependency of @openpresentation/opf-render, used for PNG output: run \`${INSTALL}\`.'), {
         code: 'converter-missing',
-        details: {package: '@resvg/resvg-js', range: '^2.6.2', install: '${INSTALL}', purpose: 'PNG output', installed: false},
+        details: {package: 'resvg-napi', range: '0.15.2', install: '${INSTALL}', purpose: 'PNG output', installed: false},
       });
     }`;
   const hook = `export async function resolve(s,c,n){if(s==="@openpresentation/opf-render")return{url:"data:text/javascript,"+encodeURIComponent(${JSON.stringify(stubSource)}),shortCircuit:true};return n(s,c);}`;
@@ -76,17 +76,17 @@ const run = (script, label) => {
     console.log('ok');`, 'stubbed other renderer error');
 }
 
-// ---- 3. The real renderer with @resvg/resvg-js not installed (opf-render 0.16+).
+// ---- 3. The real renderer with resvg-napi not installed (opf-render 0.16+).
 let hasPngEntry = true;
 try { await import('@openpresentation/opf-render/png'); } catch { hasPngEntry = false; }
 if (hasPngEntry) {
-  const hook = `export async function resolve(s,c,n){if(s==="@resvg/resvg-js")throw Object.assign(new Error("Cannot find package '@resvg/resvg-js' imported from opf-render"),{code:"ERR_MODULE_NOT_FOUND"});return n(s,c);}`;
+  const hook = `export async function resolve(s,c,n){if(s==="resvg-napi")throw Object.assign(new Error("Cannot find package 'resvg-napi' imported from opf-render"),{code:"ERR_MODULE_NOT_FOUND"});return n(s,c);}`;
   run(`${preamble(hook)}
     const diagnostics=[];
     await toPptx(deck,{provenance:false,onDiagnostic:d=>diagnostics.push(d)});
     assert.deepEqual(diagnostics.map(d=>d.reason),['svg-rasterizer-unavailable']);
-    assert.ok(diagnostics[0].message.includes('npm install @resvg/resvg-js@'),diagnostics[0].message);
-    await assert.rejects(toPptx(deck,{strictAssets:true}),e=>e.code==='svg-rasterizer-unavailable'&&e.message.includes('npm install @resvg/resvg-js@'));
+    assert.ok(diagnostics[0].message.includes('npm install resvg-napi@'),diagnostics[0].message);
+    await assert.rejects(toPptx(deck,{strictAssets:true}),e=>e.code==='svg-rasterizer-unavailable'&&e.message.includes('npm install resvg-napi@'));
     console.log('ok');`, 'real renderer, converter blocked');
 } else {
   console.log('svg-rasterizer-converter-missing: installed opf-render has no /png entry (before 0.16); the real-renderer check is skipped.');

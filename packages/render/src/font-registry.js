@@ -282,6 +282,25 @@ export function createFontRegistry(entries, options = {}, {allowEmpty = false, c
   const policy = options.substitutionPolicy ?? "none";
   if (!["none","metric","visual"].includes(policy)) throw new OPFFontError("invalid-font-policy", "substitutionPolicy must be none, metric, or visual.");
   if (options.fallbackFamily) validFamily(options.fallbackFamily);
+  // Text fitting asks for the same few faces thousands of times, and a selection filters and sorts every held face. So each successful
+  // selection is kept until the faces or the aliases change. The key is all that pickFace reads of a style except its path, which only
+  // an error carries (errors are not kept); a value of an unexpected type is selected afresh, as pickFace compares it strictly.
+  const MAX_SELECTIONS = 1024, selections = new Map();
+  let selectionsOf;
+  const select = (family, style) => {
+    const pick = () => pickFace(faces, family, style, {policy, aliases, fallbackFamily:options.fallbackFamily});
+    const {requestedWeight, sourceFontFamily} = style;
+    if (requestedWeight !== undefined && typeof requestedWeight !== "number" || sourceFontFamily !== undefined && typeof sourceFontFamily !== "string") return pick();
+    if (selectionsOf?.generation !== generation || selectionsOf.aliases !== aliases) { selections.clear(); selectionsOf = {generation, aliases}; }
+    const id = `${style.fontWeight ?? 400}|${!!style.italic}|${requestedWeight}|${family}\u0000${sourceFontFamily ?? ""}`;
+    let picked = selections.get(id);
+    if (!picked) {
+      picked = pick();
+      if (selections.size >= MAX_SELECTIONS) selections.clear();
+      selections.set(id, picked);
+    }
+    return picked;
+  };
   const resolve = style => {
     const requested = validFamily(style?.fontFamily);
     const weight = style.fontWeight ?? 400;
@@ -292,7 +311,7 @@ export function createFontRegistry(entries, options = {}, {allowEmpty = false, c
     const family = themeKey ? options.themeFonts?.[themeKey] : requested;
     if (!family || family.startsWith("+")) throw new OPFFontError("unresolved-theme-font", `Supply a concrete theme family for '${requested}'.`, {path:style.path});
     validFamily(family);
-    const {face, compatibility, rule, styleFallback, via, encoding, weightFace, standIn} = pickFace(faces, family, style, {policy, aliases, fallbackFamily:options.fallbackFamily});
+    const {face, compatibility, rule, styleFallback, via, encoding, weightFace, standIn} = select(family, style);
     // FF-31: `substitute` is true whenever the face is not the chosen family itself (policy
     // replacement, alias, script replacement or fallback). Exporters keep writing sourceFamily.
     const substitute = via!=="family", policyRow = substitute ? fontPolicyFor(family) : undefined;

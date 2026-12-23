@@ -26,7 +26,9 @@ describe("support table", () => {
     // 0.38: a stock chart takes no highlight (PowerPoint's up and down bars have one color each); a sunburst highlights named segments, at any level.
     assert.deepEqual(support("stock"), { series: false, categories: false });
     assert.deepEqual(support("sunburst"), { series: false, categories: true });
-    for (const kind of ["histogram", "pareto", "waterfall", "funnel", "treemap", "box", "map"]) assert.deepEqual(support(kind), { series: false, categories: false }, kind);
+    for (const kind of ["histogram", "pareto", "waterfall", "funnel", "treemap", "box"]) assert.deepEqual(support(kind), { series: false, categories: false }, kind);
+    // 0.38: a map highlights its regions by category.
+    assert.deepEqual(support("map"), { series: false, categories: true });
   });
 });
 
@@ -195,7 +197,7 @@ describe("chartHighlightColors", () => {
   }
 
   test("a primary that already has 3:1 is the accent unchanged; the muted colour is the surface mixed 30% towards the text", () => {
-    assert.deepEqual(chartHighlightColors("#FFFFFF", "#2874A6", "#000000"), { accent: "#2874A6", muted: "#B3B3B3" });
+    assert.deepEqual(chartHighlightColors("#FFFFFF", "#2874A6", "#000000"), { accent: "#2874A6", muted: "#B3B3B3", related: "#94BAD3" });
   });
 
   test("close surface and text still give a visible muted colour; unresolved colours fall back deterministically", () => {
@@ -203,5 +205,54 @@ describe("chartHighlightColors", () => {
     assert.ok(muted === "#F0F0F0" || colorContrast(muted, "#FFFFFF") >= 1.6 - 1e-9);
     assert.deepEqual(chartHighlightColors("nope", "nope", "nope"), chartHighlightColors("#FFFFFF", "#000000", textColorForFill("#FFFFFF", "#000000")));
     assert.deepEqual(chartHighlightColors("#FFFFFF", "#2874A6", "#000000"), chartHighlightColors("#ffffff", "#2874a6", "#000"));
+  });
+});
+
+// 0.38: the related tier (highlight.related, highlight.relatedColor, the scheme's `related` named color).
+describe("related tier", () => {
+  const wide = { columns: ["Country", "A", "B", "C"], rows: [["DE", 1, 2, 3], ["FR", 2, 3, 4], ["IT", 3, 4, 5], ["ES", 4, 5, 6]] };
+  const resolved = (type, highlight) => resolveChartOptions({ type, data: wide, highlight }, chartOptionTarget(type));
+
+  test("related names series and categories alike; a highlighted name is never related", () => {
+    const { highlight } = resolved("column", { categories: ["DE"], related: ["FR", "IT", "DE", "B"] });
+    assert.deepEqual(highlight.related, ["FR", "IT", "DE", "B"]);
+    assert.deepEqual(chartHighlightMarks(highlight, wide), { series: [false, false, false], categories: [true, false, false, false], relatedSeries: [false, true, false], relatedCategories: [false, true, true, false] });
+  });
+
+  test("a highlight without related keeps the two-list marks", () => {
+    assert.deepEqual(chartHighlightMarks(resolved("column", { categories: ["DE"] }).highlight, wide), { series: [false, false, false], categories: [true, false, false, false] });
+  });
+
+  test("related needs a highlight; a stock chart and a sunburst drop it with a diagnostic", () => {
+    const alone = resolved("column", { categories: [], related: ["FR"] });
+    assert.equal(alone.highlight, undefined);
+    assert.ok(alone.diagnostics.some(entry => entry.option === "highlight.related" && entry.reason === "unsupported-content"));
+    const sunburst = resolved("sunburst", { categories: ["DE"], related: ["FR"] });
+    assert.equal(sunburst.highlight.related, undefined);
+    assert.ok(sunburst.diagnostics.some(entry => entry.option === "highlight.related" && entry.reason === "unsupported-type"));
+  });
+
+  test("the default related color is the accent mixed halfway to the surface; a pale accent takes a stronger neutral", () => {
+    assert.equal(chartHighlightColors("#FFFFFF", "#2874A6", "#000000").related, "#94BAD3");
+    const dark = chartHighlightColors("#14161A", "#FF8A3D", "#F2F2F2").related;
+    assert.ok(colorContrast(dark, "#14161A") >= 1.6 && colorContrast(dark, "#14161A") < colorContrast("#FF8A3D", "#14161A"));
+    const pale = chartHighlightColors("#FFFFFF", "#000000", "#000000", { color: "#F2B705" });
+    assert.equal(pale.related, composition.chartRelatedColor("#FFFFFF", "#F2B705", "#000000"));
+    assert.ok(colorContrast(pale.related, "#FFFFFF") > colorContrast(pale.muted, "#FFFFFF"));
+    assert.equal(chartHighlightColors("#FFFFFF", "#2874A6", "#000000", { relatedColor: "#6e6e73" }).related, "#6E6E73");
+  });
+
+  test("relatedColor, then the scheme's related color, then the derived default", () => {
+    const scheme = { accent1: "#0073E0", dark2: "#6E6E73", light1: "#FFFFFF", dark1: "#111111" };
+    const c = { type: "column", highlight: { categories: ["DE"], related: ["FR"] } };
+    assert.equal(composition.chartHighlightAuthored(c, scheme).relatedColor, undefined);
+    assert.equal(composition.chartHighlightAuthored(c, { ...scheme, related: "dark2" }).relatedColor, "#6E6E73");
+    assert.equal(composition.chartHighlightAuthored({ ...c, highlight: { ...c.highlight, relatedColor: "#123456" } }, { ...scheme, related: "dark2" }).relatedColor, "#123456");
+  });
+
+  test("validation: related is schema-valid, and an unknown related name is an error", () => {
+    assert.deepEqual(errorsOf(check(deck({ highlight: { categories: ["Q1"], related: ["Q2", "Costs"], relatedColor: "related" } }))), []);
+    const errors = errorsOf(check(deck({ highlight: { categories: ["Q1"], related: ["Nope"] } })));
+    assert.ok(errors.some(entry => JSON.stringify(entry).includes("chart-highlight-unknown-name")), JSON.stringify(errors));
   });
 });

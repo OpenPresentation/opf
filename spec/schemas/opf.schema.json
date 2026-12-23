@@ -920,7 +920,7 @@
     "ColorScheme": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Color palette used by the design system, in three groups that may be mixed:\n- OOXML slots (accent1-accent6, dark1, dark2, light1, light2, hyperlink, followedHyperlink) - the 12-slot PowerPoint theme model that round-trips directly to OOXML. Use these for full control over the palette as PowerPoint sees it. They mirror color-scheme.schema.json (https://openpresentation.org/schema/opf-color-scheme/v1), so library records and inline OPF overrides are interchangeable on those fields.\n- Abstract roles (primary, secondary, accent, background, surface, text, textSecondary) - OPF-specific semantic aliases the engine maps onto the slots. Convenient for inline overrides without thinking in slot numbers; not part of the catalog record schema.\n- Named colors (positive, negative, neutral, highlight, muted) - what a color means rather than where it sits; records carry them too. One the scheme leaves out takes its default, described on each key. PowerPoint has no named colors: PPTX export writes the color each one resolves to, a theme color where it names a slot.\n\nA slot or role is a hex color ('#RGB', '#RRGGBB' or '#RRGGBBAA'); a color-scheme name or a 'var:<id>' reference is not valid there, because those resolve through the scheme. A named color is a hex color or the name of a slot or role (NamedColorValue), never another named color, so it resolves in one step. Content names all three groups the same way, as a ColorRef ('accent2', 'primary', 'positive').\n\nIn design.colorScheme, 'id' resolves a colorSchemes record as the base; slot, role and named-color overrides on the same object take precedence over the resolved scheme. The string form of design.colorScheme is equivalent to setting only 'id'.",
+      "description": "Color palette used by the design system, in three groups that may be mixed:\n- OOXML slots (accent1-accent6, dark1, dark2, light1, light2, hyperlink, followedHyperlink) - the 12-slot PowerPoint theme model that round-trips directly to OOXML. Use these for full control over the palette as PowerPoint sees it. They mirror color-scheme.schema.json (https://openpresentation.org/schema/opf-color-scheme/v1), so library records and inline OPF overrides are interchangeable on those fields.\n- Abstract roles (primary, secondary, accent, background, surface, text, textSecondary) - OPF-specific semantic aliases the engine maps onto the slots. Convenient for inline overrides without thinking in slot numbers; not part of the catalog record schema.\n- Named colors (positive, negative, neutral, highlight, related, muted) - what a color means rather than where it sits; records carry them too. One the scheme leaves out takes its default, described on each key. PowerPoint has no named colors: PPTX export writes the color each one resolves to, a theme color where it names a slot.\n\nA slot or role is a hex color ('#RGB', '#RRGGBB' or '#RRGGBBAA'); a color-scheme name or a 'var:<id>' reference is not valid there, because those resolve through the scheme. A named color is a hex color or the name of a slot or role (NamedColorValue), never another named color, so it resolves in one step. Content names all three groups the same way, as a ColorRef ('accent2', 'primary', 'positive').\n\nIn design.colorScheme, 'id' resolves a colorSchemes record as the base; slot, role and named-color overrides on the same object take precedence over the resolved scheme. The string form of design.colorScheme is equivalent to setting only 'id'.",
       "properties": {
         "name": {
           "type": "string",
@@ -1048,6 +1048,11 @@
           "description": "Named color for the one thing to look at (a callout, a word to stress): a hex color, or the slot or role it takes. Default: primary, the slide's primary color (accent1 unless the slide's variant reorders the accents). chart.highlight, diagram.highlight and a table's highlighted rows draw their emphasis in it unless they name a color of their own.",
           "examples": ["accent1", "#D97706"]
         },
+        "related": {
+          "$ref": "#/$defs/NamedColorValue",
+          "description": "Named color for the things that belong with the highlight (the peers of a highlighted bar): a hex color, or the slot or role it takes. Default: derived, the highlight color mixed halfway towards the slide background, a lighter step of it on a light slide and a dimmer one on a dark slide; in a chart, the chart's own highlight color is the one mixed. A highlight color too pale to step down takes a neutral stronger than 'muted' instead.",
+          "examples": ["dark2", "#93B4E8"]
+        },
         "muted": {
           "$ref": "#/$defs/NamedColorValue",
           "description": "Named color for context that steps back, as a fill (the bars around a highlighted one, a quiet band): a hex color, or the slot or role it takes. Default: a gray made from the slide, light on a light slide and dim on a dark one: the slide background mixed 30% of the way towards the slide's text color, and further where needed to stand at least 1.6:1 against the background. That is a fill, too faint for text; secondary text is textSecondary. chart.highlight and diagram.highlight draw the marks they do not highlight in the scheme's own muted when it sets one (as written, like an authored mutedColor), else in this default made from what the chart or diagram stands on. A hex value is the same on every slide; name a role such as 'textSecondary' to keep it following the slide.",
@@ -1056,7 +1061,7 @@
       }
     },
     "NamedColorValue": {
-      "description": "The value of a named color (ColorScheme.positive, negative, neutral, highlight, muted): a hex color, or the name of a color-scheme slot or role it takes (SlotOrRoleName). A slot or role resolves through the same scheme and color map as a ColorRef that names it; another named color and a 'var:' reference are not allowed, so a named color resolves in one step.",
+      "description": "The value of a named color (ColorScheme.positive, negative, neutral, highlight, related, muted): a hex color, or the name of a color-scheme slot or role it takes (SlotOrRoleName). A slot or role resolves through the same scheme and color map as a ColorRef that names it; another named color and a 'var:' reference are not allowed, so a named color resolves in one step.",
       "anyOf": [
         { "$ref": "#/$defs/HexColor" },
         { "$ref": "#/$defs/SlotOrRoleName" }
@@ -1070,8 +1075,8 @@
     },
     "NamedColorName": {
       "type": "string",
-      "enum": ["positive", "negative", "neutral", "highlight", "muted"],
-      "description": "One of the color scheme's five named colors, which say what a color means (ColorScheme.positive, negative, neutral, highlight and muted). No named color is all hex digits, so none can be read as a hex color written without '#'; a name added later must keep that."
+      "enum": ["positive", "negative", "neutral", "highlight", "related", "muted"],
+      "description": "One of the color scheme's six named colors, which say what a color means (ColorScheme.positive, negative, neutral, highlight, related and muted). No named color is all hex digits, so none can be read as a hex color written without '#'; a name added later must keep that."
     },
     "FontScheme": {
       "type": "object",
@@ -1229,7 +1234,7 @@
           "$ref": "#/$defs/ColorTransform"
         }
       ],
-      "description": "A color value or reference, enforced on shape fills and strokes, image strokes, styled table cell fill and text colors, cell border colors, solid background colors, gradient stop colors and pattern foreground and background colors. Five forms:\n- Literal hex: '#RGB', '#RRGGBB', or '#RRGGBBAA'. A hex color always starts with '#'.\n- Slot or role name (SlotOrRoleName), resolved through the effective color scheme after design resolution: an OOXML slot ('accent1'-'accent6', 'dark1', 'dark2', 'light1', 'light2', 'hyperlink', 'followedHyperlink') or an abstract role ('primary', 'secondary', 'accent', 'background', 'surface', 'surfaceAlt', 'text', 'textSecondary'). Roles resolve through the same role-to-slot mapping engines already apply to color schemes. 'surfaceAlt' has no slot: it is the alternate surface of banded table rows, derived from 'surface' and 'text' (the surface mixed a tenth of the way towards the text color, further when needed, so it always differs visibly from 'surface' and keeps 4.5:1 text contrast; core surfaceAltColor).\n- Named color (NamedColorName): 'positive', 'negative', 'neutral', 'highlight' or 'muted', which say what a color means. Each resolves to the effective scheme's own value for it, else its default (described on ColorScheme.positive and the four keys after it).\n- Variable reference: 'var:<id>' into the top-level variables map.\n- Lighter or darker: { \"color\": <ColorRef>, \"lighten\": 0..1 } or { \"color\": <ColorRef>, \"darken\": 0..1 }, PowerPoint's \"Lighter 40%\" and \"Darker 25%\": the color's HSL luminance moved that share of the way to white (lighten) or to black (darken). Core resolves it (resolveColorRef); PPTX export writes the base color (a scheme color where it is one) with a:lumMod and a:lumOff.\n\nNames keep content theme-portable: re-theming the deck updates every named reference, where a literal hex stays frozen. Unknown 'var:' ids produce a validation warning, never an error, and engines fall back to their default text color. TextRun.color takes the same five forms but remains an open string so imported decks with unrecognized run colors stay valid; validators warn there instead of erroring.",
+      "description": "A color value or reference, enforced on shape fills and strokes, image strokes, styled table cell fill and text colors, cell border colors, solid background colors, gradient stop colors and pattern foreground and background colors. Five forms:\n- Literal hex: '#RGB', '#RRGGBB', or '#RRGGBBAA'. A hex color always starts with '#'.\n- Slot or role name (SlotOrRoleName), resolved through the effective color scheme after design resolution: an OOXML slot ('accent1'-'accent6', 'dark1', 'dark2', 'light1', 'light2', 'hyperlink', 'followedHyperlink') or an abstract role ('primary', 'secondary', 'accent', 'background', 'surface', 'surfaceAlt', 'text', 'textSecondary'). Roles resolve through the same role-to-slot mapping engines already apply to color schemes. 'surfaceAlt' has no slot: it is the alternate surface of banded table rows, derived from 'surface' and 'text' (the surface mixed a tenth of the way towards the text color, further when needed, so it always differs visibly from 'surface' and keeps 4.5:1 text contrast; core surfaceAltColor).\n- Named color (NamedColorName): 'positive', 'negative', 'neutral', 'highlight', 'related' or 'muted', which say what a color means. Each resolves to the effective scheme's own value for it, else its default (described on ColorScheme.positive and the four keys after it).\n- Variable reference: 'var:<id>' into the top-level variables map.\n- Lighter or darker: { \"color\": <ColorRef>, \"lighten\": 0..1 } or { \"color\": <ColorRef>, \"darken\": 0..1 }, PowerPoint's \"Lighter 40%\" and \"Darker 25%\": the color's HSL luminance moved that share of the way to white (lighten) or to black (darken). Core resolves it (resolveColorRef); PPTX export writes the base color (a scheme color where it is one) with a:lumMod and a:lumOff.\n\nNames keep content theme-portable: re-theming the deck updates every named reference, where a literal hex stays frozen. Unknown 'var:' ids produce a validation warning, never an error, and engines fall back to their default text color. TextRun.color takes the same five forms but remains an open string so imported decks with unrecognized run colors stay valid; validators warn there instead of erroring.",
       "examples": [
         "#0F4C81",
         "accent2",
@@ -5035,7 +5040,7 @@
                   "$ref": "#/$defs/ColorTransform"
                 }
               ],
-              "description": "Run text color, in any of the five ColorRef forms: a hex string ('#RGB', '#RRGGBB', '#RRGGBBAA'), a color-scheme slot or role name resolved through the effective color scheme ('accent2', 'text'), a named color ('positive', 'negative', 'neutral', 'highlight', 'muted'), a 'var:<id>' reference into the top-level variables map, or the lighter or darker object form ({ \"color\": \"accent1\", \"darken\": 0.25 }). Prefer names over hex so runs survive re-theming. A hex color always starts with '#'. Any other string stays schema-valid so imported decks keep validating: validators warn and renderers fall back to the theme text color.",
+              "description": "Run text color, in any of the five ColorRef forms: a hex string ('#RGB', '#RRGGBB', '#RRGGBBAA'), a color-scheme slot or role name resolved through the effective color scheme ('accent2', 'text'), a named color ('positive', 'negative', 'neutral', 'highlight', 'related', 'muted'), a 'var:<id>' reference into the top-level variables map, or the lighter or darker object form ({ \"color\": \"accent1\", \"darken\": 0.25 }). Prefer names over hex so runs survive re-theming. A hex color always starts with '#'. Any other string stays schema-valid so imported decks keep validating: validators warn and renderers fall back to the theme text color.",
               "examples": [
                 "#0F172A",
                 "accent2",
@@ -5626,10 +5631,10 @@
         },
         "dataLabels": {
           "oneOf": [
-            { "type": "string", "enum": ["none", "all", "highlighted"] },
+            { "type": "string", "enum": ["none", "all", "highlighted", "related"] },
             { "$ref": "#/$defs/ChartDataLabels" }
           ],
-          "description": "Optional data labels. \"all\" shows value labels on every mark at each type's default position (the same as { marks: \"all\" }), \"highlighted\" on the highlighted marks only (the same as { marks: \"highlighted\" }) and \"none\" shows none. Absent leaves it to the engines: no labels, except on a small chart, which labels its values in place of its value axis, the direct labels of line, pie and doughnut charts, and the labels the funnel, treemap and sunburst constructs draw by default. Use the object form for the label content, position and separator, and for labels on the highlighted marks only ('marks')."
+          "description": "Optional data labels. \"all\" shows value labels on every mark at each type's default position (the same as { marks: \"all\" }), \"highlighted\" on the highlighted marks only (the same as { marks: \"highlighted\" }), \"related\" on the highlighted and the related marks (the same as { marks: \"related\" }) and \"none\" shows none. Absent leaves it to the engines: no labels, except on a small chart, which labels its values in place of its value axis, the direct labels of line, pie and doughnut charts, and the labels the funnel, treemap and sunburst constructs draw by default. Use the object form for the label content, position and separator, and for labels on chosen marks ('marks')."
         },
         "alt": {
           "type": "string",
@@ -5779,9 +5784,21 @@
           "$ref": "#/$defs/ColorRef",
           "description": "The color of every mark that is not highlighted, drawn as written, alpha included; under 1.6:1 against what the chart stands on, the validator reports it as info (opf/chart-color-contrast). Absent, or a value that cannot be resolved (opf/chart-color-unresolved): the color scheme's own 'muted' named color when it sets one, drawn as written, else a neutral the engines mix from the background and the text color (at least 1.6:1 against what the chart stands on).",
           "examples": ["#C4C0BC", "light2"]
+        },
+        "related": {
+          "type": "array",
+          "items": { "type": "string" },
+          "uniqueItems": true,
+          "description": "Series and categories that belong with the highlight, the second tier of the story (the peers of the highlighted mark): their marks take the related color, between the highlight color and the muted color. A name is a plotted series or a row label; one that is neither is a 'chart-highlight-unknown-name' error, and a name that is also highlighted stays highlighted. It needs a highlighted series or category to be second to. A stock chart and a sunburst draw two colors only and ignore it with a 'chart-option-adapted' warning.",
+          "examples": [["France", "Italy"]]
+        },
+        "relatedColor": {
+          "$ref": "#/$defs/ColorRef",
+          "description": "The color of the marks 'related' names, drawn as written, alpha included. Absent, or a value that cannot be resolved (opf/chart-color-unresolved): the color scheme's own 'related' named color when it sets one, else the chart's highlight color mixed halfway towards what the chart stands on; when that mix has under 1.6:1 against it (a pale highlight color), a neutral stronger than the muted color.",
+          "examples": ["dark2", "#93B4E8"]
         }
       },
-      "examples": [{ "series": ["Revenue"] }, { "categories": ["Q3"] }, { "categories": ["2026"], "color": "accent2", "mutedColor": "#C4C0BC" }]
+      "examples": [{ "series": ["Revenue"] }, { "categories": ["Q3"] }, { "categories": ["2026"], "color": "accent2", "mutedColor": "#C4C0BC" }, { "categories": ["Germany"], "related": ["France", "Italy"], "color": "negative" }]
     },
     "ChartDataLabels": {
       "type": "object",
@@ -5790,11 +5807,17 @@
       "examples": [{ "content": ["category"], "marks": "highlighted" }],
       "properties": {
         "content": {
-          "type": "array",
-          "items": { "type": "string", "enum": ["value", "percent", "category"] },
-          "minItems": 1,
-          "uniqueItems": true,
-          "description": "Which parts a label shows. Defaults to ['value']. 'percent' is the share of the total and exists only on pie and doughnut charts. 'category' is the row's category: its name on most types; the X value on a plain scatter chart; the point's name (the category column) on bubble, scatter-straight-lines and scatter-straight-lines-with-markers charts. A part a chart type cannot show is dropped with a 'chart-option-adapted' warning."
+          "description": "Which parts a label shows. Defaults to ['value']. 'percent' is the share of the total and exists only on pie and doughnut charts. 'category' is the row's category: its name on most types; the X value on a plain scatter chart; the point's name (the category column) on bubble, scatter-straight-lines and scatter-straight-lines-with-markers charts. A part a chart type cannot show is dropped with a 'chart-option-adapted' warning. One part can be written as a bare string: \"content\": \"category\" is the same as [\"category\"].",
+          "oneOf": [
+            { "type": "string", "enum": ["value", "percent", "category"] },
+            {
+              "type": "array",
+              "items": { "type": "string", "enum": ["value", "percent", "category"] },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          ],
+          "examples": [["category", "value"], "category"]
         },
         "position": {
           "type": "string",
@@ -5807,11 +5830,42 @@
           "examples": [", ", "; "]
         },
         "marks": {
-          "type": "string",
-          "enum": ["all", "highlighted"],
+          "description": "Which marks carry a label: a tier of the chart's 'highlight', or the tier plus marks named here. A label never changes a mark's color: 'highlight' says what the story is about, 'marks' says which numbers the reader needs. Supported on column, bar, line, area, pie, doughnut, radar and the XY charts (scatter, scatter-straight-lines, scatter-straight-lines-with-markers, bubble); on any other chart type every mark is labeled, with a 'chart-option-adapted' warning. On bubble, scatter-straight-lines and scatter-straight-lines-with-markers charts a highlighted mark's label is drawn in the highlight color. dataLabels \"all\" is the same as { \"marks\": \"all\" }, and dataLabels \"none\" draws no labels.",
           "default": "all",
-          "description": "Which marks carry a label. 'all' (the default): every mark that has a value. 'highlighted': only the marks the chart's 'highlight' names (by series or by category), with this object's content, position and separator. The content default stays ['value']: to name the points instead, set 'content' to ['category']. On bubble, scatter-straight-lines and scatter-straight-lines-with-markers charts a highlighted mark's label is drawn in the highlight color. Supported on the XY charts (scatter, scatter-straight-lines, scatter-straight-lines-with-markers, bubble). On any other chart type, and on a chart whose 'highlight' is absent or names no series or category, every mark is labeled, with a 'chart-option-adapted' warning. dataLabels true is the same as { \"marks\": \"all\" }, and dataLabels false draws no labels.",
-          "examples": ["highlighted"]
+          "oneOf": [
+            {
+              "type": "string",
+              "enum": ["all", "highlighted", "related"],
+              "description": "'all' (the default): every mark that has a value. 'highlighted': only the marks the chart's 'highlight' names (by series or by category). 'related': those and the marks 'highlight.related' names (the tiers are nested; without related names it is the same as 'highlighted'). The content default stays ['value']: to name the points instead, set 'content' to ['category']. On a chart whose 'highlight' is absent or names no series or category, 'highlighted' and 'related' label every mark, with a 'chart-option-adapted' warning."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "anyOf": [{ "required": ["tier"] }, { "required": ["series"] }, { "required": ["categories"] }],
+              "description": "The marks of a tier and the marks named here, together. With no 'tier', exactly the named marks. Names match as in 'highlight': series by data column name, categories by row label, as text. A name the chart does not have is a 'chart-highlight-unknown-name' error.",
+              "properties": {
+                "tier": {
+                  "type": "string",
+                  "enum": ["highlighted", "related"],
+                  "description": "The highlight tier whose marks are labeled, as the string forms 'highlighted' and 'related'. Without a highlight on the chart it is dropped with a 'chart-option-adapted' warning and the named marks are still labeled."
+                },
+                "series": {
+                  "type": "array",
+                  "items": { "type": "string" },
+                  "uniqueItems": true,
+                  "description": "Series (value columns) whose marks are all labeled."
+                },
+                "categories": {
+                  "type": "array",
+                  "items": { "type": "string" },
+                  "uniqueItems": true,
+                  "description": "Categories (row labels) whose marks are labeled, in every series. On a line chart, the last row's label labels the end of each line."
+                }
+              },
+              "examples": [{ "tier": "highlighted", "categories": ["Chairs"] }, { "categories": ["2024"] }]
+            }
+          ],
+          "examples": ["highlighted", "related", { "tier": "highlighted", "categories": ["Chairs"] }]
         }
       }
     },
@@ -5895,6 +5949,20 @@
           "type": "string",
           "description": "Text alternative for the table: what it shows (the point and the key numbers), not 'a table'. The preview exposes it as the table's accessible name (role group with aria-label; the cells stay readable) and the PowerPoint export writes it as the table frame's alternative text (descr); import reads it back. An empty string hides a purely decorative table, with the same meaning as an empty Asset alt. The alt is a summary read before the cells, which stay readable, so it is most useful for a large or dense table; validate does not require one and does not report a missing one.",
           "examples": ["North America grew 46% to $18.1M in Q4, ahead of EMEA at 40%."]
+        },
+        "rowHeight": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Height of every row in reference pixels. A row whose text needs more is taller.",
+          "examples": [40]
+        },
+        "columnWidth": {
+          "oneOf": [
+            { "type": "number", "exclusiveMinimum": 0 },
+            { "type": "array", "minItems": 1, "items": { "oneOf": [{ "type": "number", "exclusiveMinimum": 0 }, { "type": "null" }] } }
+          ],
+          "description": "Column width in reference pixels: one number for every column, or one entry per column (null: sized from content). When every column has a width the table is as wide as their total.",
+          "examples": [40, [null, 120]]
         },
         "highlight": {
           "type": "object",

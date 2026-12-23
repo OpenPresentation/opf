@@ -5,13 +5,20 @@
 import { inflateSync, strFromU8 } from "fflate";
 
 /**
+ * The bytes whose raw DEFLATE form `base64` holds: a packed data table's text, or the startup font.
+ * @param {string} base64
+ * @returns {Uint8Array}
+ */
+export const unpackBytes = (base64) => {
+	const binary = atob(base64);
+	const bytes = new Uint8Array(binary.length);
+	for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
+	return inflateSync(bytes);
+};
+
+/**
  * The value whose JSON text, compressed with raw DEFLATE, `base64` holds.
  * @param {string} base64
  * @returns {unknown}
  */
-export const unpackJson = (base64) => {
-	const binary = atob(base64);
-	const bytes = new Uint8Array(binary.length);
-	for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
-	return JSON.parse(strFromU8(inflateSync(bytes)));
-};
+export const unpackJson = (base64) => JSON.parse(strFromU8(unpackBytes(base64)));

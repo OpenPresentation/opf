@@ -2,15 +2,15 @@
 // tones, keycaps, tag sequences and variation selectors stay one run and one glyph) and Cambria Math previews with STIX Two
 // Math (a math face planned per character, with Noto Sans Math and the glyph fallback chain for what it lacks). Both load as
 // optional script packs (pseudo-scripts Zsye and Zmth), resolve under every policy through the script aliases, keep the
-// chosen family for exporters, and never fail a preview. The raster path draws emoji with the monochrome Noto Emoji, because
-// resvg draws neither COLRv1 nor OT-SVG glyphs; that limit is pinned here. Offline and deterministic.
+// chosen family for exporters, and never fail a preview. The raster path draws emoji in colour too (color-glyphs.mjs), and with the
+// monochrome Noto Emoji where the colour face is not loaded. Offline and deterministic.
 import assert from 'node:assert/strict';
 import * as core from '@openpresentation/opf/composition';
 import sharp from 'sharp';
 import {toPng, toSvg} from '../dist/index.js';
 import {BUNDLED_FONT_MANIFEST, detectPresentationScripts, loadFonts, scriptFontPackages} from '../dist/fonts-node.js';
 import {COLOR_FONT_FACES, EMOJI_FONT_FAMILIES, FONT_COMPATIBILITY, createScriptFonts, createScriptTextMeasurement, designatedFamilies, fontPolicyFor, glyphFallbackFamilies, hasEmojiPresentation, hasMathNotation, scriptFontAliases} from '../dist/fonts.js';
-import {monochromeColorFonts, rasterFontFiles} from '../dist/color-fonts.js';
+import {addMonochromeFallback, outlineFontFiles} from '../dist/color-fonts.js';
 
 const EMOJI = {
   grinning: '\u{1F600}', family: '\u{1F468}\u200D\u{1F469}\u200D\u{1F467}\u200D\u{1F466}', flag: '\u{1F1E9}\u{1F1EA}', thumbsMedium: '\u{1F44D}\u{1F3FD}',
@@ -113,11 +113,10 @@ for (const family of ['Noto Color Emoji', 'Noto Emoji', 'STIX Two Math', 'Noto S
 // The math faces have one weight: bold and italic requests take the regular face and say so.
 assert.deepEqual([resolved('STIX Two Math').resolvedWeight, registry.resolveFont({fontFamily: 'Cambria Math', fontWeight: 700, italic: true}).resolvedWeight], [400, 400]);
 assert.equal(registry.resolveFont({fontFamily: 'Cambria Math', fontWeight: 700, italic: true}).compatibility, 'visual');
-// Raster font files: the registry lists the colour file (hosts serve it to browsers); the raster path leaves it out.
+// Raster font files: the registry lists the colour file; only the raster steps that read outlines leave it out.
 const colorFile = registry.fontFiles.find(file => /NotoColorEmoji_400Regular\.ttf$/.test(file));
 assert.ok(colorFile, 'the colour face is in fontFiles');
-assert.ok(!rasterFontFiles(registry.fontFiles).includes(colorFile) && rasterFontFiles(registry.fontFiles).length === registry.fontFiles.length - 1);
-assert.ok(rasterFontFiles(registry.fontFiles).some(file => /NotoEmoji_400Regular\.ttf$/.test(file)));
+assert.deepEqual(outlineFontFiles(registry.fontFiles), registry.fontFiles.filter(file => file !== colorFile));
 
 // 4. Shaping: every sequence is one glyph with one advance in the emoji faces; through the alias the Segoe UI Emoji request measures the same.
 for (const [name, text] of Object.entries(EMOJI)) {
@@ -223,8 +222,8 @@ for (const [character, stix, cambriaMath] of [['\u2211', 0.9360, 0.7085], ['\u22
 assert.equal(createScriptFonts(profile, raw).plan('\u{1D465}', {fontFamily: 'Roboto', fontWeight: 400})[0].family, 'Noto Sans Math');
 assert.equal(createScriptFonts({...profile, serif: true}, raw).plan('\u{1D465}', {fontFamily: 'Tinos', fontWeight: 400})[0].family, 'STIX Two Math');
 
-// 7. SVG and raster. The SVG names the emoji and math faces per run; the raster draws emoji as monochrome Noto Emoji (resvg draws no
-// COLRv1 or OT-SVG glyphs) and math as STIX outlines; both are deterministic.
+// 7. SVG and raster. The SVG names the emoji and math faces per run; the raster draws emoji in colour
+// and math as STIX outlines; both are deterministic.
 const title = `Launch ${EMOJI.rocket} ${EMOJI.family} ${EMOJI.flag}`;
 const emojiDeck = deck(title, `Keycap ${EMOJI.keycap} heart ${EMOJI.heartVS16}`);
 const svgOptions = document => ({ fonts: {...fonts, textMeasurement: createScriptTextMeasurement(raw, core.resolveScriptFonts(document))}});
@@ -236,23 +235,20 @@ assert.deepEqual(emojiRuns, [EMOJI.rocket, EMOJI.family, EMOJI.flag, EMOJI.keyca
 assert.ok(!svg.includes('Noto Emoji') && !svg.includes('Segoe UI Emoji'), 'the SVG names the colour face; exporters keep the chosen family elsewhere');
 assert.ok(diagnostics.some(item => item.code === 'font-glyph-fallback' && item.fallbackFamily === 'Noto Color Emoji'));
 assert.ok(!diagnostics.some(item => item.code === 'missing-glyph'));
-const rasterSvg = monochromeColorFonts(svg);
-assert.ok(!rasterSvg.includes('Noto Color Emoji') && (rasterSvg.match(/"Noto Emoji, sans-serif"/g) ?? []).length === emojiRuns.length, 'the raster pass renames every colour run');
-assert.equal(monochromeColorFonts('<svg><text font-family="Roboto, sans-serif">x</text></svg>'), '<svg><text font-family="Roboto, sans-serif">x</text></svg>');
+const rasterSvg = addMonochromeFallback(svg);
+assert.equal((rasterSvg.match(/"Noto Color Emoji, Noto Emoji, sans-serif"/g) ?? []).length, emojiRuns.length, 'the raster pass gives every colour run its monochrome stand-in as fallback');
+assert.equal(addMonochromeFallback('<svg><text font-family="Roboto, sans-serif">x</text></svg>'), '<svg><text font-family="Roboto, sans-serif">x</text></svg>');
 const png = await toPng(svg, {fonts: fonts});
 assert.deepEqual(await toPng(svg, {fonts: fonts}), png, 'deterministic raster');
-assert.deepEqual(await toPng(svg, { fonts: {...fonts, fontFiles: rasterFontFiles(fonts.fontFiles)}}), png, 'the colour file never reaches resvg');
-// A minimal emoji-only SVG on white: ink, monochrome; the same text in a face resvg cannot draw would be blank.
+// A minimal emoji-only SVG on white: coloured with the colour face, a black silhouette with the stand-in alone.
 const probe = text => `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="120" viewBox="0 0 400 120"><rect width="400" height="120" fill="#fff"/><text x="10" y="90" font-family="Noto Color Emoji, sans-serif" font-size="80" fill="#000">${text}</text></svg>`;
+const withoutColor = {...fonts, fontFiles: outlineFontFiles(fonts.fontFiles)};
 for (const [name, text] of Object.entries(EMOJI)) {
   const ink = await inkOf(await toPng(probe(text), {fonts: fonts}));
-  assert.ok(ink.ink > 500, `${name}: the raster draws a silhouette (${ink.ink} px)`);
-  assert.equal(ink.colour, 0, `${name}: the raster is monochrome (documented limit: resvg has no COLRv1 or OT-SVG support)`);
-}
-{
-  const {Resvg} = await import('@resvg/resvg-js');
-  const blank = new Resvg(probe(EMOJI.grinning), {font: {fontFiles: [colorFile], defaultFontFamily: 'Noto Color Emoji'}, logLevel: 'off'}).render().asPng();
-  assert.equal((await inkOf(blank)).ink, 0, 'resvg 2.6.2 paints nothing from the COLRv1 and SVG tables: the reason for the monochrome stand-in');
+  // Noto Color Emoji draws a family of four and a keycap in greys, in browsers too.
+  assert.ok(ink.ink > 500 && (ink.colour > 500 || ['family', 'keycap'].includes(name)), `${name}: the raster draws it in colour (${ink.colour} px)`);
+  const silhouette = await inkOf(await toPng(probe(text), {fonts: withoutColor}));
+  assert.ok(silhouette.ink > 500 && silhouette.colour === 0, `${name}: the monochrome stand-in draws without the colour face`);
 }
 const mathDeck = deck('\u2211 \u222B \u221A \u{1D44E} \u211D \u2264 \u221E', 'f(x) = \u222B g(t) dt', scheme('Cambria Math'));
 const mathSvg = toSvg(mathDeck, 1, svgOptions(mathDeck));
@@ -262,4 +258,4 @@ const mathInk = await inkOf(await toPng(`<svg xmlns="http://www.w3.org/2000/svg"
 assert.ok(mathInk.ink > 800, `math glyphs rasterize (${mathInk.ink} px)`);
 assert.ok((await toPng(mathSvg, {fonts: fonts})).length > 1000);
 
-console.log(JSON.stringify({test: 'emoji-math', sequences: Object.keys(EMOJI).length, emojiAdvanceEm: NOTO_COLOR_EMOJI_ADVANCE, segoeAdvanceEm: SEGOE_UI_EMOJI_ADVANCE, mathCorpus: MATH_CORPUS.length, stixMeanAbs: Number((meanAbs * 100).toFixed(2)), stixMaxAbs: Number((maxAbs * 100).toFixed(2)), raster: 'monochrome Noto Emoji'}));
+console.log(JSON.stringify({test: 'emoji-math', sequences: Object.keys(EMOJI).length, emojiAdvanceEm: NOTO_COLOR_EMOJI_ADVANCE, segoeAdvanceEm: SEGOE_UI_EMOJI_ADVANCE, mathCorpus: MATH_CORPUS.length, stixMeanAbs: Number((meanAbs * 100).toFixed(2)), stixMaxAbs: Number((maxAbs * 100).toFixed(2)), raster: 'colour'}));

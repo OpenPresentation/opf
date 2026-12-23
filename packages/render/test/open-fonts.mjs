@@ -205,7 +205,7 @@ assert.equal(embeddedFamilies(allFaces).filter(family => family === 'Open Sans')
 
 // Raster fidelity: for every vendored face, resvg (the Node raster engine) draws exactly that face for the family/weight/style the
 // registry writes into the SVG: same pixels with only that file loaded, different pixels without it.
-const svgFor = (family, weight, italic) => `<svg xmlns="http://www.w3.org/2000/svg" width="700" height="70"><rect width="700" height="70" fill="white"/><text x="8" y="48" font-family="${family}" font-weight="${weight}" font-style="${italic ? 'italic' : 'normal'}" font-size="36">Quarterly review 123 Hamburgefonstiv</text></svg>`;
+const svgFor = (family, weight, italic) => `<svg xmlns="http://www.w3.org/2000/svg" width="700" height="70"><rect width="700" height="70" fill="white"/><text x="8" y="48" font-family="'${family}'" font-weight="${weight}" font-style="${italic ? 'italic' : 'normal'}" font-size="36">Quarterly review 123 Hamburgefonstiv</text></svg>`;
 const rasterOptions = fontFiles => ({ fonts: {fontFiles, useBundledFonts: false}});
 const slash = file => file.split(String.fromCharCode(92)).join('/');
 for (const item of open) for (const entry of item.faces) {

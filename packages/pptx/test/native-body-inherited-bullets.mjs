@@ -22,7 +22,7 @@ const plain = value => typeof value === 'string' ? value : Array.isArray(value) 
 const entries = deck => deck.slides[16].blocks?.find(block => block.type === 'list');
 const currentText = deck => (deck.slides[16].blocks ?? []).map(block => plain(block.text ?? block.items)).join('\n');
 async function read(parts = original) {
-  const diagnostics = [], deck = await fromPptx(parts === original ? bytes : zipSync(parts), {onDiagnostic: value => diagnostics.push(value)});
+  const diagnostics = [], deck = await fromPptx(parts === original ? bytes : zipSync(parts), {arrangement: 'restyle', onDiagnostic: value => diagnostics.push(value)});
   return {deck, diagnostics};
 }
 const {deck, diagnostics} = await read();

@@ -100,7 +100,7 @@ function deck(c, colorScheme, named = c) {
 				},
 			},
 		},
-		{ covers: ["ChartHighlight.color", "ChartHighlight.mutedColor"], slide: { title: "Highlight", chart: { type: "column", data: { columns: ["Quarter", "Sales"], rows: [["Q1", 3], ["Q2", 4]] }, highlight: { categories: ["Q2"], color: c, mutedColor: c } } } },
+		{ covers: ["ChartHighlight.color", "ChartHighlight.mutedColor", "ChartHighlight.relatedColor"], slide: { title: "Highlight", chart: { type: "column", data: { columns: ["Quarter", "Sales"], rows: [["Q1", 3], ["Q2", 4]] }, highlight: { categories: ["Q2"], related: ["Q1"], color: c, mutedColor: c, relatedColor: c } } } },
 		{
 			covers: ["TableCellStyle.fill", "TableCellStyle.color", "Line.color", "TableColorScale.colors"],
 			slide: {
@@ -122,8 +122,8 @@ function deck(c, colorScheme, named = c) {
 }
 
 // The scheme's own value for each name: a hex (written as a literal in the export) and a slot (written as that theme slot).
-const HEX = { positive: "#1A7F37", negative: "#9A1B1B", neutral: "#4B5563", highlight: "#7A3E00", muted: "#D9D4CC" };
-const SLOT = { positive: "accent2", negative: "accent4", neutral: "accent5", highlight: "accent6", muted: "light2" };
+const HEX = { positive: "#1A7F37", negative: "#9A1B1B", neutral: "#4B5563", highlight: "#7A3E00", related: "#5B6C8F", muted: "#D9D4CC" };
+const SLOT = { positive: "accent2", negative: "accent4", neutral: "accent5", highlight: "accent6", related: "accent3", muted: "light2" };
 const EXPORT = { timestamp: "2026-01-01T00:00:00Z", seed: 1, date: "2026-12-18" };
 const text = new TextDecoder();
 
@@ -165,7 +165,7 @@ test("the deck covers every ColorRef position the schema has", () => {
 	assert.deepEqual([...positions].sort(), deck("negative", { id: "studio" }).covers.filter((position) => position !== "TextRun.color").sort());
 });
 
-for (const name of ["negative", "positive", "neutral", "highlight", "muted"]) {
+for (const name of ["negative", "positive", "neutral", "highlight", "related", "muted"]) {
 	for (const [form, values] of [["hex", HEX], ["slot", SLOT]]) {
 		test(`'${name}' in every position draws and exports as the scheme's ${name} (a ${form}), never as a hex shorthand`, async () => {
 			const colorScheme = { id: "studio", ...values };

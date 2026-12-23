@@ -2,28 +2,22 @@
   "deck": "gallery/international/german-works-council-update.opf.json",
   "entries": {
     "gallery/international/german-works-council-update.opf.json#0": {
-      "sha256": "140fe862ef09866584f3f58680944c24d04e2921a8e264e835a8517e0da1bd97",
-      "bytes": 15389
+      "sha256": "b1b18e7c44846dc4c30ba977a4e17a41d4c8dcdea326672e3f345d8be8ea4fbc"
     },
     "gallery/international/german-works-council-update.opf.json#1": {
-      "sha256": "4b9d81f8593bd7de2502f7f392c8d83f27775025a8ec50d51e3de5c92d956f4d",
-      "bytes": 15313
+      "sha256": "1e2dcb761e4be16aa5caf545f44bb5054d1455706234ab01cc75e2232fcbdaca"
     },
     "gallery/international/german-works-council-update.opf.json#2": {
-      "sha256": "f1d301ae4f32bf11846443cc6fed21f1cb818f869c4d8460abb8afec784dcc4c",
-      "bytes": 8115
+      "sha256": "39238bf00072357818ae2ed2229af187319a4eaf016cb0bc90b00804ca6bbf28"
     },
     "gallery/international/german-works-council-update.opf.json#3": {
-      "sha256": "010f649268e8af0208ba2a2783950a287c7ac309adbbb5089c8a7e2d730adcae",
-      "bytes": 11475
+      "sha256": "3cf6954f0ebc95a000027b129876dbafa9c81883acc5176fa7b9e79ba63daa6d"
     },
     "gallery/international/german-works-council-update.opf.json#4": {
-      "sha256": "46f275927acd7b1cd3811f31a498167a14e99deb7396b39989529555d52def1f",
-      "bytes": 14012
+      "sha256": "a1d54e1cf32d3552d189d7c4c4d5328072f29f211cd46e23e7699cc33ab3668f"
     },
     "gallery/international/german-works-council-update.opf.json#5": {
-      "sha256": "42385098e2ec44e64c7feac611163ec705638bc732c325eaf233d2989bea4ff5",
-      "bytes": 12489
+      "sha256": "c487532b79404d099ac34f8e6747b145dae6892630e2fe7c58babaf45e47541b"
     }
   }
 }
