@@ -5932,6 +5932,8 @@ const PULL_DROP = Symbol('opf.pullDrop');
 const PULL_GROWN_TARGET = .75;
 /** LH-68: each tile metric's fitted sizes as a stack, by item path and role: the floor of its tile's sizes. */
 const TILE_FLOORS = Symbol('opf.tileFloors');
+/** opf#1780: the difference in lines between the longest and the shortest heading of a row of cards at which the row stops sharing its lines. */
+const HEADING_HOLE_LINES = 3;
 /** LH-06: the longest last text that becomes a foot band, and the longest that becomes a pill beside a lone long text, in characters. */
 export const EMPHASIS_BAND_MAX_CHARACTERS = 60, EMPHASIS_PILL_MAX_CHARACTERS = 30;
 /** LH-06 (widened): a last text of up to this many characters is a foot band when it follows two or more charts or tables (a takeaway). */
@@ -10879,6 +10881,15 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     return lineCard(node) && (own?.mode === 'row' || own?.mode === 'grid' || own?.anchor !== undefined || own?.distribute !== undefined || !!own?.weights?.length);
   };
   const authorPlaced = (node: Pending): boolean => node.anchor !== undefined || sizeOf(node) !== undefined;
+  // opf#1780: the lines a card's heading (its first text block, when a block follows it) takes at the size the card gives it. A row of
+  // cards whose longest heading is HEADING_HOLE_LINES or more lines longer than its shortest stacks each card by itself.
+  const headingLines = (node: Pending, width: number, own: Composition): number | undefined => {
+    const head = node.children!.slice(0, -1).find(child => child.field === 'text');
+    // Under a label drawn as the card's eyebrow, only a text set in bold is a heading: a plain one is the text the label names.
+    if (!head || (node.eyebrow && !(Array.isArray(head.value) && head.value.every((run: unknown) => record(run).bold === true)))) return undefined;
+    const { size, width: measure } = proseMeasure(head, width), floor = Math.min(size, snapFontSizeUp((own.minFontSizePx ?? 16) * scale));
+    return fitContent('text', head.value, contentText('text', head.value) ?? '', { x: 0, y: 0, width: measure, height: 1e6 }, size, floor, head.path).lines.length;
+  };
   const shareTracks = (nodes: Pending[], boxes: LayoutBox[], settings: Composition, trackPath: string, automatic = false): void => {
     const rowsOf = new Map<number, number[]>();
     nodes.forEach((node, index) => {
@@ -10898,6 +10909,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         if (!members.every(index => lineCard(nodes[index]!))) continue;
         const kinds = members.map((index, member) => lineKinds(nodes[index]!, widths[member]!));
         if (kinds.some(kind => kind !== kinds[0])) continue;
+        const heads = members.map((index, member) => headingLines(nodes[index]!, widths[member]!, inheritedSettings(settings, nodes[index]!.composition))).filter(lines => lines !== undefined);
+        if (heads.length && Math.max(...heads) - Math.min(...heads) >= HEADING_HOLE_LINES) continue;
       }
       const needs = members.map((index, member) => { const node = nodes[index]!, own = inheritedSettings(settings, node.composition); return node.children!.map(child => trackNeed(child, widths[member]!, own)); });
       const tracks = Array.from({ length: Math.max(...needs.map(list => list.length)) }, (_, k) => Math.max(...needs.map(list => list[k] ?? 0)));
