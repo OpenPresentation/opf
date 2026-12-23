@@ -73,11 +73,13 @@ One slide from each of six example decks. Click one to open the whole deck.
 /plugin install opf --marketplace OpenPresentation/opf
 ```
 
-**Cursor:** add the skills to your project, then ask for a deck.
+**Grok Build:** install the same plugin, then ask for a deck.
 
 ```sh
-npx @openpresentation/cli@latest skills install --agent cursor
+grok plugin install OpenPresentation/opf#plugins/opf --trust
 ```
+
+`--trust` is Grok Build's confirmation. The plugin adds OPF's skills and its hosted MCP server; it has no hooks or scripts.
 
 To save the PowerPoint file from a terminal, also install the [command-line tool](#make-a-deck-three-ways).
 
@@ -85,7 +87,7 @@ This repository holds the Open Presentation Format (OPF), its JSON Schemas, the 
 
 ## Make a deck three ways
 
-**From your assistant.** Add the MCP server and ask for a deck. It writes it, validates it and shows it in the conversation. The hosted server needs no account or key. The Claude Code plugin above already includes it; to add only the server:
+**From your assistant.** Add the MCP server and ask for a deck. It writes it, validates it and shows it in the conversation. The hosted server needs no account or key. The plugin above already includes it; to add only the server:
 
 ```sh
 claude mcp add --transport http opf https://openpresentation.org/mcp
