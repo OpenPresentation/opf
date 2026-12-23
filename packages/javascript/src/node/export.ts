@@ -502,6 +502,7 @@ async function drawWith(presentation: unknown, handle: FontsHandle, options: Res
 			const bytes = await module.toPptx(deck, {
 				fonts: handle,
 				imageResolver: resolver.forPptx,
+				clipResolver: (source: string) => resolver.clip(source, { offline: options.offline }),
 				// The PNG fallback of an SVG picture is drawn by the same renderer the preview uses, with the same fonts handle,
 				// so SVG pictures export whichever way opf-pptx would find opf-render. A picture without text needs no faces.
 				svgRasterizer: async (svg: string, size: { scale: number; text: boolean }) => new Uint8Array(await renderer.render.module.toPng(svg, { scale: size.scale, background: "rgba(0, 0, 0, 0)", fonts: size.text ? handle : NO_FONTS })),
