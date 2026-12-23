@@ -13036,7 +13036,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     // three or more), so a line's end and the next column's start (a picture, a chart, another text) never read as one.
     const keptColumns = plan.columns.filter((_, column) => !vacated[column]).length, filledRegions = plan.regions.filter(region => unitsOf(region.name).length > 0);
     // The empty layout (composeLayoutAreas) has the columns its filled slide will have, so its placeholders sit where the slide's content does.
-    const drawnRegions = filledRegions.length ? filledRegions : plan.regions, carded = drawnRegions.some(regionCards);
+    const drawnRegions = filledRegions.length ? filledRegions : plan.regions;
+    // A region on a surface of its own is a card to its neighbor: its edge and padding already part the two texts.
+    const carded = drawnRegions.some(region => regionCards(region) || (!region.bleed && region.surface !== undefined && region.surface !== 'none'));
     // A diagram carries its own margins, and a narrower column would make its circles boxes.
     const diagram = drawnRegions.some(region => region.arrangement !== undefined);
     // A title in a column of its own (a cover, a title at the side) keeps the gap: it is short, and a narrower column would break it worse.
