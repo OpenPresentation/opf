@@ -295,6 +295,7 @@ jobs:
           sparse-checkout: |
             /scripts/
             /changes/
+            /docs/releases/
             /CHANGELOG.md
             /packages/*/CHANGELOG.md
           sparse-checkout-cone-mode: false

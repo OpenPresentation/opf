@@ -33,10 +33,13 @@ Or run it locally with `npx -y @openpresentation/mcp`. Other clients take the sa
 **As code.** Keep the deck as a text file: review it in a pull request, diff it, generate it from your data.
 
 ```sh
-npm install -g @openpresentation/cli
+npm install -g @openpresentation/cli @openpresentation/opf-render @openpresentation/opf-pptx
+opf create deck.opf.json
 opf validate deck.opf.json --fail-on warning
 opf convert deck.opf.json deck.pptx
 ```
+
+That install covers PowerPoint, PDF and SVG. For PNG, run `opf doctor`: it prints the one install line for whatever is missing.
 
 New to OPF? Run the [first deck](docs/first-deck/README.md) end to end, or start from the [developer quickstart](docs/quickstart.md).
 

@@ -19,11 +19,11 @@ Each slide names a layout and nothing else. The deck sets no colors, sizes, head
 You need Node 22 or later (Node 24 is recommended).
 
 ```sh
-npm install -g @openpresentation/cli
+npm install -g @openpresentation/cli @openpresentation/opf-render @openpresentation/opf-pptx
 opf --version
 ```
 
-PNG and PPTX output need extra packages. Ask the CLI which ones, and pass it the deck:
+That is enough for PPTX, PDF and SVG. PNG needs a few more packages. Ask the CLI which ones, and pass it the deck:
 
 ```sh
 opf doctor deck.opf.json --format text
