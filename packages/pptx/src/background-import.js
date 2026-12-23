@@ -1,4 +1,4 @@
-import {XMLParser} from 'fast-xml-parser';
+import {XMLParser} from './xml.js';
 import {readNativeBackground, readBackgroundColor, colorTransforms, nativeTileScale, nativeTileAlignment} from './background.js';
 import {rasterMetadata} from './image-geometry.js';
 

@@ -28,10 +28,12 @@ test('a root bundle must reach the build its target names, and a browser one no 
   assert.equal(reachedBuild({ 'packages/javascript/dist/index.js': {}, 'packages/javascript/dist/browser.js': {} }), 'both');
   assert.equal(reachedBuild({}), 'neither');
   const engine = { 'packages/javascript/dist/schema-engine-ajv.js': {} };
+  const reachNode = (name) => ({ 'packages/javascript/dist/index.js': {}, [`packages/javascript/dist/schema-engine-${name}.js`]: {} });
   assert.deepEqual(rootProblems(byName.browser, { imports: [], inputs: { 'packages/javascript/dist/browser.js': {}, ...engine } }), []);
   assert.match(rootProblems(byName.worker, { imports: [], inputs: { 'packages/javascript/dist/index.js': {} } })[0], /reaches the node build, not the browser build/);
   assert.match(rootProblems(byName.browser, { imports: [{ path: 'node:fs/promises' }], inputs: { 'packages/javascript/dist/browser.js': {}, ...engine } })[0], /Node builtins/);
-  assert.deepEqual(rootProblems(byName.node, { imports: [{ path: 'node:fs/promises' }], inputs: { 'packages/javascript/dist/index.js': {}, ...engine } }), []);
+  assert.deepEqual(rootProblems(byName.node, { imports: [{ path: 'node:fs/promises' }], inputs: reachNode('precompiled') }), []);
+  assert.match(rootProblems(byName.node, { imports: [], inputs: reachNode('ajv') })[0], /loads the ajv schema engine, not the precompiled one/);
 });
 
 test('a root bundle must load the schema engine its conditions name (CE-01)', () => {

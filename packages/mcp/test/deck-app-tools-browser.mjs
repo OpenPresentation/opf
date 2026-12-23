@@ -17,6 +17,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { chromium } from "playwright";
 import { createOpfServer } from "../dist/index.js";
 import { installedFontFiles } from "../dist/stdio.js";
+const DECK_WIDGET_DESCRIPTION = "The OPF viewer is showing the deck: slides (Preview), its OPF source, or both. The user can edit it here and export PowerPoint, PDF and PNG where the device saves files. Do not repeat the deck's content; say in a line or two what it covers.";
 
 const VIEW_CSP = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'self'";
 
@@ -29,7 +30,7 @@ const client = new Client({ name: "deck-app-tools-browser", version: "1.0.0" });
 }
 const viewUri = (await client.listTools()).tools.find((tool) => tool.name === "show_deck")._meta.ui.resourceUri;
 const resource = (await client.readResource({ uri: viewUri })).contents[0];
-assert.deepEqual(resource._meta, { ui: { prefersBorder: false, preferredDisplayMode: "fullscreen" } }, "the content item asks for the side panel");
+assert.deepEqual(resource._meta, { ui: { prefersBorder: false, preferredDisplayMode: "fullscreen", csp: { connectDomains: [], resourceDomains: [] } }, "openai/widgetDomain": "https://openpresentation.org", "openai/widgetDescription": DECK_WIDGET_DESCRIPTION }, "the content item asks for the side panel");
 
 // The host page: frames views by name and answers each. window.hosts[name] records what that view asked for.
 const HOST_PAGE = `<!doctype html><meta charset="utf-8"><title>host</title><style>body{margin:0}iframe{border:0;width:960px;height:640px;display:block;position:absolute;top:0;left:0;background:#fff}</style>

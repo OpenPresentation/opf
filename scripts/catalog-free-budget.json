@@ -22,7 +22,7 @@
     "schemas": 137000,
     "shape-catalog": 3784,
     "shape-engine-eager": 39068,
-    "shape-engine-lazy": 141,
+    "shape-engine-lazy": 156,
     "shape-geometry": 36545,
     "source": 287000,
     "spec-files": 625,

@@ -1,4 +1,4 @@
-import {XMLParser} from 'fast-xml-parser';
+import {XMLParser} from './xml.js';
 import {attachTextTags,decodeTextTag,groupUnchanged} from './code-provenance.js';
 import {sourceLineParagraphs} from './text-provenance.js';
 const TAG='OPF_IMAGE_CALLOUT_V1',REL='http://schemas.openxmlformats.org/officeDocument/2006/relationships/tags';

@@ -134,7 +134,7 @@ export async function leaseSharedFonts(renderer: Renderer, presentation: unknown
  * embeds none, and `"paths"` draws the text as outlines from the fonts handle itself, so it has no faces to list.
  */
 export function embeddedFor(handle: FontsHandle, text: "fonts" | "system" | "paths" = "fonts"): (EmbeddedFace & { embed?: "used" })[] {
-	return text === "fonts" ? handle.embeddedFonts.map((face) => ({ ...face, embed: "used" as const })) : [];
+	return text === "fonts" ? handle.embeddedFonts.map((face) => Object.defineProperties({}, { ...Object.getOwnPropertyDescriptors(face), embed: { value: "used", enumerable: true, configurable: true, writable: true } }) as EmbeddedFace & { embed: "used" }) : [];
 }
 
 /** The substitutions made while rendering, one row per requested family and the face that stood in for it. */

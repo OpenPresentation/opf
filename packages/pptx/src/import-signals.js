@@ -15,7 +15,7 @@
 // that no part of that chain states is omitted rather than defaulted, except
 // paragraph alignment (PowerPoint's own default, left).
 
-import {XMLParser} from 'fast-xml-parser';
+import {XMLParser} from './xml.js';
 import {drawingObject, readSlideTheme} from './background-import.js';
 import {readBackgroundColor} from './background.js';
 import {mergeNativeRunProperties} from './native-text-style.js';

@@ -12,7 +12,8 @@
 //      `workerd`, no `browser`) and for a bundler with no runtime condition (`default`). Each bundle must reach dist/browser.js
 //      and not the Node build, load the schema engine its conditions name (CE-01: the precompiled validators for `worker`, `workerd` and
 //      `edge-light`, Ajv otherwise), import no builtin and no peer, and, when run, export the Node build's names with `open`, `save`
-//      and `convert` rejecting with `OPFApiError` `node-only`. Under platform node the root must reach the Node build.
+//      and `convert` rejecting with `OPFApiError` `node-only`. Under platform node the root must reach the Node build
+//      and the precompiled validators.
 //
 //   node scripts/check-browser-safe.mjs
 import { spawnSync } from 'node:child_process';
@@ -55,7 +56,7 @@ export const ROOT_TARGETS = [
   { name: 'worker', options: { platform: 'neutral', mainFields: ['module', 'main'], conditions: ['worker', 'workerd'] }, build: 'browser', engine: 'precompiled' },
   { name: 'edge-light', options: { platform: 'neutral', mainFields: ['module', 'main'], conditions: ['edge-light', 'worker', 'browser'] }, build: 'browser', engine: 'precompiled' },
   { name: 'default', options: { platform: 'neutral', mainFields: ['module', 'main'] }, build: 'browser', engine: 'ajv' },
-  { name: 'node', options: { platform: 'node' }, build: 'node', engine: 'ajv' },
+  { name: 'node', options: { platform: 'node' }, build: 'node', engine: 'precompiled' },
 ];
 
 /** CE-01: which schema engine a bundle of the package reached, from its metafile inputs: `ajv`, `precompiled`, both or neither. */

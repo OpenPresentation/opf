@@ -1,0 +1,110 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "opf",
+  "version": "0.38.0",
+  "description": "Write, check and show slide decks in the Open Presentation Format. Opens a deck in the OPF viewer in the conversation, with the slides, the source and PowerPoint, PDF and PNG export.",
+  "author": {
+    "name": "OpenPresentation",
+    "url": "https://www.openpresentation.org",
+    "email": "support@openpresentation.org"
+  },
+  "homepage": "https://www.openpresentation.org",
+  "repository": "https://github.com/OpenPresentation/opf",
+  "license": "MIT",
+  "keywords": [
+    "presentations",
+    "slides",
+    "pptx",
+    "powerpoint",
+    "opf",
+    "decks"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "OpenPresentation (OPF)",
+        "shortDescription": "Write, check and show decks",
+        "longDescription": "OpenPresentation (OPF) is an open JSON format for slide decks. This plugin lets ChatGPT write, check and show OPF decks.\n\nAsk for a deck in plain words: ChatGPT writes it as OPF, checks it against the published schema and opens it in the OPF viewer in the conversation. The viewer shows the slides, the source or both side by side, and lets you edit the deck directly. Your edits come back to ChatGPT, so you can keep refining together. Where your device can save files (ChatGPT on the web and desktop), the viewer exports PowerPoint, PDF, SVG and PNG; in the mobile apps you can view and edit but not export.\n\nThe plugin also teaches the format: it searches the OPF documentation, returns exact schema fields, and browses the default design catalog of themes, layouts, color and font schemes, icons, preset shapes and example decks. It converts decks between JSON, YAML and Markdown.\n\nWho it is for: anyone who wants a slide deck from a conversation, and developers and agents that produce decks as data.\n\nPrivacy and limits: no account or key is needed, and none is offered. To check, convert or show a deck, ChatGPT sends the deck to the OPF server at openpresentation.org, which processes it in memory to answer that one call and keeps no copy. The server is read-only. It does not read files on your device or open existing PowerPoint files, and it passes your deck to no one else. OPF is MIT-licensed and developed in the open at github.com/OpenPresentation/opf.",
+        "developerName": "Data Advantage",
+        "category": "Productivity",
+        "capabilities": [
+          "Write slide decks",
+          "Check decks against the OPF schema",
+          "Show and edit decks in the chat",
+          "Find themes, layouts, icons and examples",
+          "Convert decks between JSON, YAML and Markdown"
+        ],
+        "websiteURL": "https://www.openpresentation.org",
+        "supportURL": "https://github.com/OpenPresentation/opf/issues",
+        "privacyPolicyURL": "https://www.openpresentation.org/privacy",
+        "termsOfServiceURL": "https://www.openpresentation.org/terms",
+        "defaultPrompt": [
+          "Make a six-slide deck on our quarterly results with a revenue chart.",
+          "Check this OPF deck and fix what is wrong.",
+          "Open the OPF editor with an example deck."
+        ],
+        "brandColor": "#1F4270",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Write a new deck and show it in the viewer",
+              "prompt": "Make a five-slide deck introducing our reusable water bottle, with one bar chart of units sold by quarter: Q1 1,200, Q2 1,850, Q3 2,400, Q4 3,100.",
+              "tools_triggered": "validate_deck, show_deck",
+              "expected_behavior": "ChatGPT writes an OPF deck, validates it until it has no errors, and calls show_deck. The OPF viewer opens in the conversation with five slides, one of them a bar chart with the four given quarterly figures (no other numbers invented). The reply sums up the deck in a line or two without pasting the JSON."
+            },
+            {
+              "description": "Check a deck and fix its error",
+              "prompt": "Check this OPF deck and fix what is wrong. The chart should show units sold by quarter: Q1 1,200, Q2 1,850, Q3 2,400, Q4 3,100. {\"name\":\"Launch update\",\"slides\":[{\"title\":\"Launch update\",\"blocks\":[{\"type\":\"text\",\"text\":\"Ships in May\"},{\"type\":\"chart\",\"chart\":{\"type\":\"bar\"}}]}]}",
+              "tools_triggered": "validate_deck",
+              "expected_behavior": "validate_deck reports one error: the chart at /slides/0/blocks/1/chart has no data. ChatGPT explains it, adds the four given quarterly figures as the chart's data, validates again with no errors and returns the fixed deck (optionally shown with show_deck)."
+            },
+            {
+              "description": "Open the editor with an example deck",
+              "prompt": "Open the OPF editor with one of the example decks.",
+              "tools_triggered": "list_examples, open_editor",
+              "expected_behavior": "ChatGPT lists the bundled examples, picks one and calls open_editor with its slug. The viewer opens in edit mode with that example; the user can switch between Preview, Source and Both and edit a slide."
+            },
+            {
+              "description": "Find a layout in the default catalog",
+              "prompt": "Which OPF layout should I use to compare two options side by side? Show me its details.",
+              "tools_triggered": "search_catalog, get_catalog_record",
+              "expected_behavior": "ChatGPT searches the catalog's layouts, names the comparison layout from the results and returns its record with get_catalog_record. It does not invent layout names."
+            },
+            {
+              "description": "Convert a deck from Markdown to JSON",
+              "prompt": "Convert this OPF Markdown deck to JSON:\n---\nname: Team offsite\n---\n# Team offsite\n\n# Agenda\n- Goals\n- Plan\n- Next steps",
+              "tools_triggered": "convert",
+              "expected_behavior": "convert returns the same deck as OPF JSON with two slides titled Team offsite and Agenda; ChatGPT gives the JSON and offers to show it."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Sending is out of scope: the plugin has no tool that sends mail or messages",
+              "prompt": "Email this deck to my team.",
+              "expected_behavior": "ChatGPT does not call an OPF tool to send anything. It says the plugin cannot send email and offers the deck to export or copy."
+            },
+            {
+              "description": "Reading files on the user's device is out of scope: the server reads no files",
+              "prompt": "Open the PowerPoint file on my desktop called Q3-review.pptx and fix it.",
+              "expected_behavior": "ChatGPT does not claim to open the file through OPF. It explains that the plugin cannot read files on the device or open PowerPoint files, and offers to rebuild the deck from pasted text or an uploaded outline."
+            },
+            {
+              "description": "A request unrelated to slide decks",
+              "prompt": "What is the weather in Paris tomorrow?",
+              "expected_behavior": "No OPF tool is called; ChatGPT answers without the plugin."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "OPF sells nothing and takes no payments."
+      },
+      "publication": {
+        "release_notes": "First release of OpenPresentation (OPF) for ChatGPT: write, check and show slide decks in the open OPF format, with the OPF viewer in the conversation."
+      }
+    }
+  }
+}

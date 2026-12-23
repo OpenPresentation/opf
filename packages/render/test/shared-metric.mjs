@@ -11,6 +11,8 @@ for(const dimensions of [{width:1280,height:720},{width:540,height:960}])for(con
   {value:'',unit:'',label:'',description:'',delta:'',trend:'up'}]) {
   const deck={design:{fontScheme:'roboto',align:align,dimensions:{widthInches:dimensions.width/96,heightInches:dimensions.height/96}},slides:[{composition:{minFontSizePx:32},metric}]},before=structuredClone(deck);
   let calls=0,styles=0;const textMeasurement={measure:(...args)=>{calls++;return fonts.textMeasurement.measure(...args);},resolveStyle:style=>{styles++;return fonts.textMeasurement.resolveStyle(style);}};
+  // The composition is kept after the first call: the second asks the host only what a kept composition asks, and painting adds nothing.
+  resolvePresentation(deck,{ fonts: {textMeasurement}});calls=0;styles=0;
   const bound=resolvePresentation(deck,{ fonts: {textMeasurement}}).slides[0],expectedCalls=calls,expectedStyles=styles;calls=0;styles=0;
   const diagnostics=[],svg=toSvg(deck, 1,{ fonts: {textMeasurement},trace:true,onDiagnostic:d=>diagnostics.push(d)});
   assert.equal(calls,expectedCalls);assert.equal(styles,expectedStyles);assert.deepEqual(diagnostics,[]);assert.deepEqual(deck,before);

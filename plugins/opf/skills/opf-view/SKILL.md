@@ -34,7 +34,7 @@ Exports happen in the viewer, on the user's device: PowerPoint (`.pptx`), PDF, S
 
 ## When something does not work
 
-- **The OPF tools are not available.** The connector is not connected. Say so in one line: the user connects it once on this plugin's page under Connectors, with no sign-in. Until then, write the deck and give it as a `.opf.json` file.
+- **The OPF tools are not available.** The connector is not connected. Say so in one line: the user connects it once from this plugin's page in their app's settings, with no sign-in. Until then, write the deck and give it as a `.opf.json` file.
 - **The viewer does not open** (the client does not draw apps, such as a terminal). `show_deck` still returns the slide titles and validation findings as text. Report them, give the deck as a `.opf.json` file, and mention that the viewer opens in a conversation on the web, desktop or mobile apps.
 - **`show_deck` reports findings for a valid-looking deck.** The hosted server checks against the OPF version it runs; a deck that uses a newer feature gets a finding there. Say which field it names and offer to remove that feature.
 - **An export fails or looks wrong.** Ask which format and what is wrong, check the deck with `validate_deck`, and use `opf-export` for fonts, images and PowerPoint fidelity.
