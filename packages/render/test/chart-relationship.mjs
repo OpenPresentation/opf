@@ -13,6 +13,28 @@ const texts = (svg) => [...svg.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/g)].map
 const deck = (chart) => ({ design: { fontScheme: 'roboto' }, slides: [{ title: 'Chart', chart }] });
 const render = (chart) => toSvg(deck(chart), 1, { trace: true });
 
+// A lone numeric column is the value series. Its row numbers supply X, even
+// across a gap, and every point still belongs to the original editable cell.
+for (const type of ['scatter', 'bubble', 'scatter-straight-lines-with-markers', 'scatter-straight-lines']) {
+  const rows = [[18], [26], [null], [32], [23]];
+  const data = { columns: ['Minutes'], rows };
+  const svg = render({ type, data });
+  const lines = elements(svg, 'polyline').filter(mark => mark['data-opf-path'] === 'slides.0.chart.data.columns.0');
+  assert.equal(lines.length, type.startsWith('scatter-straight') ? 2 : 0, type + ' leaves a gap at the missing row');
+  if (type === 'scatter-straight-lines') continue;
+  const points = rowMarks(svg, 'circle');
+  assert.deepEqual(points.map(p => p['data-opf-path']), [0, 1, 3, 4].map(i => 'slides.0.chart.data.rows.' + i + '.0'), type);
+  const [a, b, c, d] = points.map(p => Number(p.cx));
+  assert.ok(a < b && b < c && c < d && Math.abs(c - b - 2 * (b - a)) < 0.01, type + ' uses the original row numbers');
+  assert.ok(Number(points[2].cy) < Number(points[1].cy) && Number(points[1].cy) < Number(points[0].cy), type + ' uses Y values');
+  assert.ok(points.every(p => Number(p.r) > 0 && p.r === points[0].r), type + ' uses a uniform size');
+  const named = render({ type, data: { columns: ['Delivery', 'Minutes'], rows: rows.map(([v], i) => [String(i + 1), v]) } });
+  const geometry = source => rowMarks(source, 'circle').map(({ cx, cy, r }) => [cx, cy, r]);
+  assert.deepEqual(geometry(svg), geometry(named), type + ' matches explicit row names');
+  const labels = texts(render({ type, data, dataLabels: { content: ['category', 'value'], separator: ' | ' } }));
+  assert.deepEqual(labels.filter(label => label.includes(' | ')), ['1 | 18', '2 | 26', '4 | 32', '5 | 23'], type + ' labels the original row and value');
+}
+
 const bubbleData = { columns: ['Line', 'Markdown', 'Margin', 'Sales'], rows: [['Mugs', 0.06, 0.38, 30], ['Rugs', 0.12, 0.22, 18], ['Lamps', 0.18, 0.05, 120], ['Desks', 0.24, -0.04, 12]] };
 
 // 1. Bubble: one circle per row, area proportional to size, the size column is not plotted as a series.
