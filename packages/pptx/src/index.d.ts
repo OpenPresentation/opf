@@ -358,6 +358,12 @@ export interface FromPptxOptions {
    * to the presentation alone. The presentation is the same either way.
    */
   signals?: boolean | PptxSignalOptions | null;
+  /**
+   * What a slide made in PowerPoint (without OPF's own tags) composes as. `keep`, the default: where its objects were, as a layout record
+   * embedded in `catalogs.custom.layouts` with each block pinned to its region. A slide whose objects overlap has no such layout: it takes a standard
+   * one and `arrangement-not-kept` names it. `restyle`: every slide's content on a standard layout. Slides OPF exported import the same either way.
+   */
+  arrangement?: 'keep' | 'restyle';
 }
 
 export declare class OPFPptxError extends Error {
