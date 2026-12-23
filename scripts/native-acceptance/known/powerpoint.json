@@ -735,8 +735,8 @@
       },
       "issue": "OpenPresentation/opf#1874",
       "skill": false,
-      "status": "retired",
-      "note": "The exported file writes no legend position, so PowerPoint wraps the names and leaves one out. The same in 0.38.0. Fixed in 0.38.1: the legend and the plot are written with a box each. All five names show; line and area charts, which dropped a name too, have the same fix."
+      "status": "open",
+      "note": "The exported file writes no legend position, so PowerPoint wraps the names and leaves one out. The same in 0.38.0."
     }
   ]
 }
