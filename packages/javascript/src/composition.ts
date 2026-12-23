@@ -6824,8 +6824,29 @@ function tightened(input: unknown, options: ComposeSlideOptions, normal: SlideCo
   const fewer = normal.items.some(item => item.requestedSize && item.text && tight.items.some(other => other.path === item.path && other.field === item.field && other.requestedSize && other.text && fitLines(other.text) < fitLines(item.text!)));
   return fewer || [...after].some(([key, size]) => size > (before.get(key) ?? Infinity) + FONT_GRID_EPSILON) ? tight : normal;
 }
+/** opf#1660: the slide's title keeps its role size and wraps, instead of stepping down to one line (LH-51). */
+const TITLE_WHOLE = Symbol('opf.titleWhole');
+/**
+ * opf#1660: beside a picture placed at a side of the slide, a title that stepped down to stay on one line (LH-51) can end up smaller than
+ * the short list or text that grew under it (LH-48). The title then keeps its size and wraps, when nothing more overflows and the text under
+ * it keeps at least three quarters of its size, the most LH-51 takes from a title.
+ */
+function headingBesideBand(input: unknown, options: ComposeSlideOptions, result: SlideComposition): SlideComposition {
+  if ((options as Record<symbol, unknown>)[TITLE_WHOLE] === true || !result.items.some(item => item.image?.placement && !item.image.placement.automatic && (item.image.placement.edge === 'left' || item.image.placement.edge === 'right'))) return result;
+  const titleSize = (composed: SlideComposition) => { const title = composed.items.find(item => item.field === 'title'); return title?.requestedSize ? undefined : title?.text?.fontSize; };
+  const stepped = titleSize(result), full = 54 * Math.min(result.width, result.height) / 720;
+  if (stepped === undefined || stepped >= full - FONT_GRID_EPSILON) return result;
+  const bodySizes = (composed: SlideComposition) => [...drawnSizes(composed)].filter(([key]) => /:(?:text|items|bullets)$/.test(key));
+  if (!bodySizes(result).some(([, size]) => size > stepped + FONT_GRID_EPSILON)) return result;
+  const whole = composeSlideBody(input, { ...options, [TITLE_WHOLE]: true } as ComposeSlideOptions), before = new Map(bodySizes(result));
+  if ((titleSize(whole) ?? 0) <= stepped + FONT_GRID_EPSILON || overflowCount(whole) > overflowCount(result)) return result;
+  return bodySizes(whole).every(([key, size]) => size >= (before.get(key) ?? 0) * .75 - FONT_GRID_EPSILON) ? whole : result;
+}
 function composeSlideBody(input: unknown, options: ComposeSlideOptions): SlideComposition {
   if ((options as Record<symbol, unknown>)[RULES] !== undefined) return composeArranged(input, options);
+  return headingBesideBand(input, options, composeSlideSettled(input, options));
+}
+function composeSlideSettled(input: unknown, options: ComposeSlideOptions): SlideComposition {
   const result = settled(input, options);
   if (!result.steps) return withPictureScrim(input, options, result);
   // LH-07: step badges are drawing and never worth a size. Their band changes how much of the body a slide fills, and so whether LH-48
@@ -8562,7 +8583,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         if (requested > role && fit.fontSize < requested - FONT_GRID_EPSILON) headingOffScale = true;
         push(field, value, fieldPath, box, fit); continue;
       }
-      const fitted = fitTitle(value, text, box, requested, fieldPath);
+      const fitted = (options as Record<symbol, unknown>)[TITLE_WHOLE] === true ? { fit: fitPlacedText('title', value, text, box, requested, minSize, fieldPath), single: false } : fitTitle(value, text, box, requested, fieldPath);
       // LH-76: a "Topic: qualifier" title that still wraps sets the topic as the title on one line and the qualifier below it at
       // the subtitle size, when the slide has no subtitle and the topic fits one line. The document is unchanged: both items
       // carry the title's path and their range of it (`titleSplit`); the PPTX export tags them as the one title.

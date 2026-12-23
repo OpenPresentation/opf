@@ -1,0 +1,19 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { composeSlide } from '../dist/composition.js';
+
+const picture = `data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000"><rect width="1600" height="1000" fill="#3f8a55"/></svg>').toString('base64')}`;
+const canvas = { width: 1280, height: 720 };
+const list = ['Two more weekend crossings', 'First boat leaves at six', 'Tickets move to the app', 'Bikes ride free on Sundays'];
+const item = (slide, field) => composeSlide(slide, canvas).items.find((entry) => entry.field === field);
+
+test('opf#1660: a heading beside a side picture is not smaller than the list under it', () => {
+  const blocks = [{ image: picture, region: 'start', placement: { edge: 'start', size: 0.3 } }, { region: 'center+end', items: ['Check the tide table', 'Load the morning ferry', 'Close the harbor gate'] }];
+  const title = item({ title: 'Crews keep the harbor moving safely', blocks }, 'title');
+  assert.equal(title.text.fontSize, 54);
+  assert.equal(title.text.lines.length, 2);
+  // A title that fits one line at its size, and one over a full-width body, are as before.
+  assert.equal(item({ title: 'Crews keep moving', blocks }, 'title').text.lines.length, 1);
+  const longList = { region: 'center+end', items: Array.from({ length: 8 }, (_, index) => `Check that every deck on boat ${index + 1} is swept before the first crossing`) };
+  assert.ok(item({ title: 'Crews keep the harbor moving safely', blocks: [blocks[0], longList] }, 'title').text.fontSize < 54, 'a title larger than its body still steps down to one line');
+});
