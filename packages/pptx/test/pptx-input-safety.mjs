@@ -15,10 +15,16 @@ function changeSizes(bytes,size,which='both'){
  return copy;
 }
 rejects(()=>readInputZip(new Uint8Array(INPUT_LIMITS.compressedBytes+1)),'pptx-limit-exceeded','compressedBytes');
-const small=zip({'a.bin':text('Payload')});
-rejects(()=>readInputZip(changeSizes(small,INPUT_LIMITS.memberBytes+1)),'pptx-limit-exceeded','memberBytes');
-rejects(()=>readInputZip(changeSizes(zip({'a.xml':text('<a/>')}),INPUT_LIMITS.xmlBytes+1)),'pptx-limit-exceeded','xmlBytes');
-rejects(()=>readInputZip(changeSizes(zip(Object.fromEntries(Array.from({length:5},(_,i)=>[`${i}.bin`,text('x')]))),INPUT_LIMITS.memberBytes)),'pptx-limit-exceeded','expandedBytes');
+// Check resource limits with valid members. fflate 0.8.4 rejects impossible sizes before invoking the directory filter.
+const largeBinary=zipSync({'a.bin':new Uint8Array(INPUT_LIMITS.memberBytes+1)},{level:1});
+rejects(()=>readInputZip(largeBinary),'pptx-limit-exceeded','memberBytes');
+const xml=new Uint8Array(INPUT_LIMITS.xmlBytes+1).fill(32);
+xml.set(text('<p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"/>'));
+const largeXml=zipSync({'ppt/presentation.xml':xml},{level:1});
+rejects(()=>readInputZip(largeXml),'pptx-limit-exceeded','xmlBytes');
+const several=zip(Object.fromEntries(Array.from({length:5},(_,i)=>[`${i}.bin`,text('x')])));
+assert.equal(Object.keys(readInputZip(several,{budget:{members:0,expanded:INPUT_LIMITS.expandedBytes-5}})).length,5);
+rejects(()=>readInputZip(several,{budget:{members:0,expanded:INPUT_LIMITS.expandedBytes-4}}),'pptx-limit-exceeded','expandedBytes');
 const tooMany=zip(Object.fromEntries(Array.from({length:INPUT_LIMITS.members+1},(_,i)=>[`${i}`,new Uint8Array()])));
 rejects(()=>readInputZip(tooMany),'pptx-limit-exceeded','members');
 for(const method of [0,9]){
@@ -52,10 +58,11 @@ const withWorkbook=readInputZip(zip({'child.xlsx':inner}));const first=readNeste
 assert.strictEqual(readNestedInputZip(withWorkbook,'child.xlsx'),first,'a reused workbook consumes the shared budget once');
 withWorkbook['child.xlsx']=zip({'x.bin':text('replacement')});
 assert.equal(new TextDecoder().decode(readNestedInputZip(withWorkbook,'child.xlsx')['x.bin']),'replacement','a rewritten workbook invalidates its cached bytes');
+xml.fill(32);xml.set(text('<sst/>'));
 const headingEntries={
  'ppt/charts/chart1.xml':text('<c:chartSpace><c:externalData r:id="book"/></c:chartSpace>'),
  'ppt/charts/_rels/chart1.xml.rels':text('<Relationships><Relationship Id="book" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/package" Target="../embeddings/data.xlsx"/></Relationships>'),
- 'ppt/embeddings/data.xlsx':changeSizes(zip({'xl/sharedStrings.xml':text('<sst/>')}),INPUT_LIMITS.xmlBytes+1)
+ 'ppt/embeddings/data.xlsx':zipSync({'xl/sharedStrings.xml':xml},{level:1})
 };
 rejects(()=>readChartCategoryHeading(headingEntries,'ppt/charts/chart1.xml'),'pptx-limit-exceeded','xmlBytes');
 // Streaming fflate ZIP writes a real flag-8 data descriptor rather than zipSync's known sizes.
@@ -68,6 +75,6 @@ const doc={slides:[{title:'Ordinary package',text:'No font/network/native requir
 const before=unzipSync(bytes);const after=readInputZip(bytes);assert.deepEqual(Object.keys(after).sort(),Object.keys(before).sort());
 for(const name of Object.keys(before))assert.deepEqual(after[name],before[name],name);
 assert.equal((await fromPptx(bytes)).slides[0].title,doc.slides[0].title);
-const bad=changeSizes(zip({'ppt/presentation.xml':text('<p:presentation/>')}),INPUT_LIMITS.xmlBytes+1);
+const bad=largeXml;
 await assert.rejects(()=>fromPptx(bad),e=>e instanceof OPFPptxError&&e.code==='pptx-limit-exceeded');
 console.log('PPTX input safety passed: allocation policy, actual output, dishonest headers, duplicates/paths, XML bounds, shared nested budgets, unchanged ordinary bytes/import.');
