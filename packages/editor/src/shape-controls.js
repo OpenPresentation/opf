@@ -432,7 +432,9 @@ export function createShapeControls(ctx) {
   const layerField = selectField("shape-layer", "Layer", { empty: "In front of the content", help: "Behind the content (above the background) or in front of it", onChange: (value) => place2({ layer: value === "" ? null : value }, "Layer changed.") });
   layerField.setOptions([{ value: "back", label: "Behind the content" }]);
   const place2 = (fields, done) => run(() => setShapeProperties(editor, path, fields), done);
-  const placementGroup = group("Place on the slide", "shape-placement-group", fractionBox, chartTarget.wrap, pointFields, anchorBox, layerField.wrap);
+  const fitField = selectField("shape-picture-fit", "Picture fit", { empty: "Cover the frame", help: "How the picture fills its frame", onChange: (value) => place2({ fit: value === "" ? null : value }, "Picture fit changed.") });
+  fitField.setOptions([{ value: "contain", label: "Show the whole picture" }, { value: "stretch", label: "Stretch to the frame" }]);
+  const placementGroup = group("Place on the slide", "shape-placement-group", fractionBox, chartTarget.wrap, pointFields, anchorBox, layerField.wrap, fitField.wrap);
 
   const layer = (label, where, role) => {
     const control = button(label, () => run(() => { const change = moveOverlayLayer(editor, path, where); if (change.changed) reselect?.(change.path); return change; }, `${label}.`), { quiet: true });
@@ -464,17 +466,24 @@ export function createShapeControls(ctx) {
   const styleWrap = h("div", { class: "opf-sc-style" }, style.wrap);
   root.append(connectorGroup, placementGroup, shapeGroup, fillGroup, lineGroup, styleWrap, effectsGroup, positionGroup, textGroup, accessGroup, stackGroup);
 
-  /** Show the groups that belong to what is selected: a block's shape, an overlay shape (placed and stacked) or an overlay connector. */
+  // What a picture placed on the slide does not take (FR-24): a fill, a style, effects, a turn, text and a link.
+  const notForPictures = [fillGroup, styleWrap, effectsGroup, positionGroup, textGroup, link.wrap, linkSlide.wrap];
+
+  /** Show the groups that belong to what is selected: a block's shape, an overlay shape (placed and stacked), an overlay picture or an overlay connector. */
   function applyKind(kind) {
     const connector = kind === "connector";
-    const overlay = kind === "overlay" || connector;
+    const picture = kind === "picture";
+    const overlay = kind === "overlay" || picture || connector;
     for (const part of [...shapeOnly, styleWrap]) part.hidden = connector;
     connectorGroup.hidden = !connector;
-    placementGroup.hidden = kind !== "overlay";
+    placementGroup.hidden = !overlay || connector;
+    fitField.wrap.hidden = !picture;
     stackGroup.hidden = !overlay;
     aspect.wrap.hidden = overlay;
     link.wrap.hidden = connector;
+    linkSlide.wrap.hidden = false;
     decorative.wrap.hidden = false;
+    if (picture) for (const part of notForPictures) part.hidden = true;
   }
 
   syncFill();
@@ -577,13 +586,14 @@ export function createShapeControls(ctx) {
     const found = connector ? undefined : readShape(editor.presentation, blockPath);
     if (!found && !connector) return;
     path = connector ? overlay.path : found.path;
-    applyKind(connector ? "connector" : overlay ? "overlay" : "block");
+    applyKind(connector ? "connector" : found.picture ? "picture" : overlay ? "overlay" : "block");
     const block = connector ? overlay.entry : found.block;
     if (overlay) loadPlacement(overlay);
     if (connector) loadConnector(overlay);
     if (found) {
       // The preset and its thumbnail (once the geometry has loaded).
-      presetValue.textContent = found.preset ? `${shapeLabel(found.preset)} (${found.preset})` : "Custom outline";
+      if (found.picture) fitField.set(block.fit === "cover" ? "" : (block.fit ?? ""));
+      presetValue.textContent = found.picture && !found.preset ? "Picture" : found.preset ? `${shapeLabel(found.preset)} (${found.preset})` : "Custom outline";
       change.disabled = found.custom;
       const engine = shapeEngine();
       if (engine && found.preset) preview.replaceChildren(shapeThumbnailNode(doc, engine, found.preset, 30));

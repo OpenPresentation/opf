@@ -125,7 +125,7 @@ import {OPF_DIAGRAM_FAMILIES} from './diagram-family-names.js';
 import {shapeGeometry} from '#shape-engine';
 import {validAdjust,composeShape,composeStroke,edgeSquaredMask,isPresetShape,isShapeBlock,shapeTextAlignment,presetAspect,presetMask,shapeTextColor,sketchStroke,stackedText,PICTURE_STROKE_WIDTH,SHAPE_BLOCK_KEYS,type ComposedShape,type ComposedStroke} from './shape-block.js';
 import {chartPointGeometry} from './chart-point-anchors.js';
-import {composeOverlayShapes,hasOverlayShapes,outsideCanvas,representableBox,type ComposedOverlayEntry,type ComposedOverlayShape} from './overlay-shapes.js';
+import {composeOverlayShapes,hasOverlayShapes,isOverlayPicture,outsideCanvas,representableBox,type ComposedOverlayEntry,type ComposedOverlayShape} from './overlay-shapes.js';
 import {ICON_VIEWBOX,chipColors,documentIcons,groundChipColors,iconChipSpec,iconColors,iconLookSpec,iconName,markColor,mergeIconChips,numberBadgeColors,parseIconReference,placeIconCommands,resolveIcon,type IconChipSpec,type IconCommand,type IconPaint,type IconPart,type ResolvedIcon} from './icons.js';
 import { displayTracks, letterSpacingDropped } from './text-letter-spacing.js';
 export {CHIP_TEXT_MIN_CONTRAST,ICON_CHIP_TINT,ICON_MIN_CONTRAST,ICON_VIEWBOX,chipColors,documentIcons,embedIcons,ensureIcons,groundChipColors,iconChipSpec,iconColors,iconLookSpec,iconName,mergeIconChips,numberBadgeColors,iconFromSvg,iconPathCommands,iconPathData,iconsPending,nearIconNames,parseIconReference,placeIconCommands,resolveIcon,type IconChipSpec,type IconCommand,type IconOptions,type IconPaint,type IconPart,type IconReference,type IconResolution,type IconSetIcon,type IconSetLoader,type IconSetRecord,type ResolvedIcon} from './icons.js';
@@ -6964,7 +6964,7 @@ export function textInkBox(item: ComposedItem, measurement: TextMeasurement | un
 /** E7: an overlay shape behind the content that hides the picture under its whole frame: an unrotated, visible rectangle with an opaque solid fill. */
 function opaqueBackdrop(entry: ComposedOverlayShape): boolean {
   const shape = entry.shape, fill = shape.fill;
-  if (entry.layer !== 'back' || shape.preset !== 'rect' || shape.rotate || shape.hidden || shape.loading || shape.effects?.softEdge !== undefined || shape.effects?.blur !== undefined || fill.type !== 'solid' || (fill.opacity ?? 1) < 1) return false;
+  if (entry.picture || entry.layer !== 'back' || shape.preset !== 'rect' || shape.rotate || shape.hidden || shape.loading || shape.effects?.softEdge !== undefined || shape.effects?.blur !== undefined || fill.type !== 'solid' || (fill.opacity ?? 1) < 1) return false;
   return !(typeof fill.color === 'string' && /^#[0-9a-f]{8}$/i.test(fill.color) && !/ff$/i.test(fill.color));
 }
 /**
@@ -9094,6 +9094,12 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const language = quoteLanguage(options.presentation, options.slideIndex);
       return chartPointGeometry(item.value, item.chart!, reference, {box: item.box, scale, minFontSizePx: item.composition.minFontSizePx, measure, direction: rtl ? 'rtl' : 'ltr', ...(language !== undefined ? {language} : {})}, options.presentation);
     }, item: (host, shape, itemPath) => {
+      if (isOverlayPicture(host)) {
+        // FR-24: a picture is drawn as an image block is, in the placed frame, with the entry's `shape` as its mask.
+        const source = { ...host, fit: host.fit ?? 'cover' }, image = composeImage(source, itemPath, shape.box, shape.box, { scale, mirrorSide: side => side, diagnostics: overlayOnto.diagnostics, assets: record(options.presentation).assets, ownFrame: true });
+        const textStyle = styleFor('image', `${itemPath}.image`);
+        return { textStyle, composition, picture: { path: `${itemPath}.image`, field: 'image', type: 'image', value: host.image, payload: imagePayload(source), box: { ...image.region }, image, textStyle, composition, alignment: 'center' as const } };
+      }
       const shapeIcon = shapeIconOf(host, shape, itemPath, composition.minFontSizePx, overlayOnto.diagnostics);
       const textPath = `${itemPath}.text`, alignment = shapeTextAlignment(host), text = fitShapeText(shape, host.text, textPath, composition.minFontSizePx, overlayOnto.diagnostics, Infinity, alignment);
       shapeTexts.set(itemPath, { value: host.text, textPath, alignment });

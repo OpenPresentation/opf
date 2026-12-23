@@ -24,6 +24,17 @@ function tidy(runs) {
   return list.every(run => typeof run === 'string') ? list.join('') : list;
 }
 
+/**
+ * The size, in points, that the lists of a slide are set in: the middle one of their entries' sizes, or undefined without a size in every list.
+ * OPF scales the gaps, blank entries and bullets of a list, and the room it reserves for a line, with the size of the list and not of its runs.
+ */
+export function listSize(slide) {
+  const sizes = (slide.blocks ?? []).filter(block => block.type === 'list').map(block => block.items.map(item => (Array.isArray(item) ? item : item?.text)).filter(Array.isArray).map(runs => Math.max(...runs.map(run => run?.fontSize ?? 0))).filter(size => size > 0));
+  if (!sizes.length || sizes.some(list => !list.length)) return undefined;
+  const all = sizes.flat().sort((a, b) => a - b);
+  return all[Math.floor((all.length - 1) / 2)];
+}
+
 /** Where a block may hold runs, as paths into it. */
 function* textFields(block) {
   if (Array.isArray(block.text)) yield ['text'];

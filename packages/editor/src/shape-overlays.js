@@ -324,6 +324,7 @@ export function listConnectionEnds(presentation, slideIndex) {
     if (entry?.metric?.label) return String(entry.metric.label).slice(0, 32);
     if (typeof entry?.shape === "string") return entry.shape;
     if (typeof entry?.chart === "object") return "chart";
+    if (entry?.image !== undefined) return typeof entry.image?.alt === "string" && entry.image.alt.trim() ? entry.image.alt.trim().slice(0, 32) : "picture";
     return fallback;
   };
   const walk = (blocks, base) => {
@@ -359,7 +360,7 @@ function endId(presentation, ref, taken) {
   if (typeof entry.id === "string" && entry.id) return { id: entry.id, patches: [] };
   // From the thing's own words ("Review gate" is review-gate), else its preset (wedgeRectCallout is wedge-rect-callout).
   const words = typeof entry.text === "string" ? entry.text : Array.isArray(entry.text) ? entry.text.map((run) => (typeof run === "string" ? run : (run?.text ?? ""))).join("") : "";
-  const base = words.trim() ? words.trim().split(/\s+/).slice(0, 3).join(" ") : typeof entry.shape === "string" ? entry.shape.replace(/([a-z])([A-Z])/g, "$1-$2") : parts.at(-2) === "shapes" ? "shape" : "block";
+  const base = words.trim() ? words.trim().split(/\s+/).slice(0, 3).join(" ") : typeof entry.shape === "string" ? entry.shape.replace(/([a-z])([A-Z])/g, "$1-$2") : entry.image !== undefined ? "picture" : parts.at(-2) === "shapes" ? "shape" : "block";
   const id = freeId(presentation, base, taken);
   taken.add(id);
   return { id, patches: [{ op: "add", path: opfPathToJsonPointer([...parts, "id"]), value: id }] };

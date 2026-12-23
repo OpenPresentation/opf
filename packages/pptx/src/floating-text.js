@@ -1,20 +1,26 @@
 // opf#1828, part 3: a text box that has no place in a slide's layout grid (it lies over a chart, a picture or other text, or stands among
-// too many labels) is an overlay shape at its exact position, with its text and formatting. A block that is anything but plain text stays one.
+// too many labels) is an overlay shape at its exact position, with its text and formatting, and so is a picture that lies over another object
+// (FR-24). Any other block stays one.
 import {INHERITED} from './body-text-import.js';
 import {settleLayers, shapePadding, shapeText} from './shape-import.js';
 
 const EMU = 9525; // per px
 const FIELDS = new Set(['type', 'text', 'align']);
+const PICTURE_FIELDS = new Set(['type', 'image', 'fit']);
 const DIRECTIONS = {vert: 'vertical', eaVert: 'vertical', mongolianVert: 'vertical', vert270: 'vertical270', wordArtVert: 'stacked'};
 const right = box => box.x + box.w, bottom = box => box.y + box.h;
 const round = (value, digits = 6) => Math.round(value * 10 ** digits) / 10 ** digits;
 
-/** The indexes of a slide's blocks that can be overlay shapes: plain text from one text box whose formatting is known (`texts`, takeInherited). */
+/**
+ * The slide's blocks that can be overlay shapes, by index, with the order they are taken in: 0 plain text from one text box whose formatting is
+ * known (`texts`, takeInherited), 1 a plain upright picture.
+ */
 export function mayFloat(slide, {sources, boxes, texts}) {
   const known = new Set((texts ?? []).map(text => text.block));
-  return new Set((slide.blocks ?? []).flatMap((block, index) => {
+  return new Map((slide.blocks ?? []).flatMap((block, index) => {
     const keys = sources?.blocks[index]?.sources ?? [];
-    return block.type === 'text' && known.has(index) && Object.keys(block).every(key => FIELDS.has(key)) && keys.length === 1 && keys[0].startsWith('sp:') && boxes.has(keys[0]) ? [index] : [];
+    if (block.type === 'image') return Object.keys(block).every(key => PICTURE_FIELDS.has(key)) && keys.length === 1 && keys[0].startsWith('pic:') && boxes.has(keys[0]) && !boxes.get(keys[0]).rotation ? [[index, 1]] : [];
+    return block.type === 'text' && known.has(index) && Object.keys(block).every(key => FIELDS.has(key)) && keys.length === 1 && keys[0].startsWith('sp:') && boxes.has(keys[0]) ? [[index, 0]] : [];
   }));
 }
 
@@ -33,10 +39,18 @@ function roomFor(runs, width, {char: wide, line: tall}) {
   return {word, width: Math.max(...lines.map(line => line.width)), height: lines.reduce((sum, line) => sum + Math.max(1, Math.ceil(line.width / Math.max(1, width))) * (line.size || 24) * tall, 0)};
 }
 
-/** The least room of the words of the block at `index` at a width, by a closer estimate (`texts`: takeInherited's), or undefined when its formatting is not known. */
-export function textRoom(texts, index, width) {
-  const own = (texts ?? []).filter(text => text.block === index);
-  if (!own.length) return undefined;
+/** The least room of the words of the block at `index` of the slide at a width, by a closer estimate (`texts`: takeInherited's), or undefined when its formatting is not known. */
+export function textRoom(texts, slide, index, width) {
+  const taken = (texts ?? []).filter(text => text.block === index);
+  if (!taken.length) return undefined;
+  // A list's blank entries, and the ones with all their formatting of their own, are not among the texts; a blank one is as tall as the entry before it.
+  const own = [...taken];
+  let size;
+  for (const [at, item] of (slide.blocks[index].items ?? []).entries()) {
+    const runs = taken.find(({path}) => path[1] === at)?.runs ?? (Array.isArray(item) ? item : typeof item === 'string' ? [{text: item, fontSize: size}] : undefined);
+    if (runs && !taken.some(({path}) => path[1] === at)) own.push({runs});
+    size = runs?.map(run => run.fontSize ?? run[INHERITED]?.style.fontSize).findLast(Boolean) ?? size;
+  }
   const parts = own.map(({runs}) => roomFor(runs.map(run => ({text: run?.text ?? run, fontSize: run?.fontSize ?? run?.[INHERITED]?.style.fontSize})), width, CLOSE));
   return {width: Math.max(...parts.map(part => part.width)) + (own.length > 1 ? 48 : 0), height: parts.reduce((sum, part) => sum + part.height * (own.length > 1 ? 1.15 : 1), 0),
     start: own.every(({runs}) => runs.every(run => !run?.[INHERITED] || run[INHERITED].align === 'start'))};
@@ -67,6 +81,12 @@ function overlayEntry(block, box, {size, scale, rtl, back}) {
     ...(back ? {layer: 'back'} : {})
   };
 }
+
+/** The overlay entry of a picture block. */
+const pictureEntry = (block, box, {size, rtl, back}) => ({
+  x: round((rtl ? size.width - right(box) : box.x) / size.width), y: round(box.y / size.height), width: round(box.w / size.width), height: round(box.h / size.height),
+  image: block.image, ...(block.fit && block.fit !== 'cover' ? {fit: block.fit} : {}), ...(back ? {layer: 'back'} : {})
+});
 
 const covers = (a, b) => {
   const across = Math.min(right(a), right(b)) - Math.max(a.x, b.x), down = Math.min(bottom(a), bottom(b)) - Math.max(a.y, b.y);
@@ -119,7 +139,7 @@ export function floatText(slide, context, indexes, {boxes, size, rtl, behind}) {
     const [key] = sources.blocks[index].sources, box = boxes.get(key);
     const nativeId = [...state.keys].find(([, value]) => value === key)?.[0];
     const over = staying.some(other => other.z > box.z && covers(box, other)), under = staying.some(other => other.z < box.z && covers(box, other));
-    state.overlays.push({z: box.z, nativeId, name: state.names.get(nativeId) ?? 'text', entry: overlayEntry(slide.blocks[index], box, {size, scale, rtl, back: over && !under}), opaque: false});
+    state.overlays.push({z: box.z, nativeId, name: state.names.get(nativeId) ?? 'text', entry: (slide.blocks[index].type === 'image' ? pictureEntry : overlayEntry)(slide.blocks[index], box, {size, scale, rtl, back: over && !under}), opaque: slide.blocks[index].type === 'image'});
     sources.roles.set(key, 'overlay');
   }
   if (behind !== undefined) sources.roles.set(sources.blocks[behind].sources[0], 'background');

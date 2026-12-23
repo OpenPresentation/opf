@@ -11,6 +11,7 @@ let id = 100;
 const text = (words, box, {ph = '', body = NO_INSETS, turn = '', rtl = false} = {}) => `<p:sp><p:nvSpPr><p:cNvPr id="${++id}" name="Box ${id}"/><p:cNvSpPr${ph ? '' : ' txBox="1"'}/><p:nvPr>${ph}</p:nvPr></p:nvSpPr>
   <p:spPr>${box ? off(box, turn) : ''}${ph ? '' : '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/>'}</p:spPr>
   <p:txBody><a:bodyPr wrap="square" ${body}/><a:lstStyle/>${[words].flat().map(line => `<a:p>${rtl ? '<a:pPr rtl="1"/>' : ''}<a:r><a:rPr lang="${rtl ? 'ar-SA' : 'en-US'}" sz="1200"/><a:t>${line}</a:t></a:r></a:p>`).join('')}</p:txBody></p:sp>`;
+const list = (lines, box, size) => text(lines, box).replaceAll('<a:p>', '<a:p><a:pPr marL="285750" indent="-285750"><a:buChar char="•"/></a:pPr>').replaceAll('sz="1200"', `sz="${size}"`);
 const title = (words, box, options) => text(words, box, {...options, ph: '<p:ph type="title"/>'});
 const group = (box, child, inner) => `<p:grpSp><p:nvGrpSpPr><p:cNvPr id="${++id}" name="Group ${id}"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr>${off(box)
   .replace('</a:xfrm>', `<a:chOff x="${child[0] * EMU}" y="${child[1] * EMU}"/><a:chExt cx="${child[2] * EMU}" cy="${child[3] * EMU}"/></a:xfrm>`)}</p:grpSpPr>${inner}</p:grpSp>`;
@@ -97,16 +98,28 @@ const heading = title('Heading', [100, 40, 900, 80]);
   assert.deepEqual(slide.shapes.map(shape => shape.layer), ['back']);
 }
 
-// A picture in the empty part of a text frame leaves the text where it is; pictures that overlap each other still have no grid.
+// A picture in the empty part of a text frame leaves the text where it is; of two pictures that overlap, the smaller is an overlay shape.
 {
   const {deck, notKept} = await open(withPicture(await deckOf([
     heading + text('Short', [100, 200, 1000, 400]) + picture('Photo', [400, 450, 200, 100]),
-    heading + picture('A', [100, 200, 400, 300]) + picture('B', [300, 300, 400, 300])
+    heading + picture('A', [100, 200, 400, 300]) + picture('B', [300, 300, 300, 300])
   ])));
-  assert.deepEqual(notKept.map(item => item.path), ['slides.1.layout']);
-  assert.match(notKept[0].message, /objects overlap/);
+  assert.deepEqual(notKept, []);
   assert.equal(deck.slides[0].shapes, undefined);
   assert.deepEqual(deck.slides[0].blocks.map(block => block.type).sort(), ['image', 'text']);
+  const {blocks, shapes} = deck.slides[1], {image, ...frame} = shapes[0];
+  assert.deepEqual([blocks.length, blocks[0].image.alt, shapes.length, image.alt], [1, 'A', 1, 'B']);
+  assert.deepEqual(frame, {x: 0.234375, y: 0.416667, width: 0.234375, height: 0.416667});
+}
+
+// A long list keeps its size: it is not squeezed under a picture, and its gaps and blank entries follow the size of its entries.
+{
+  const entries = Array.from({length: 12}, (_, index) => (index % 4 === 3 ? '' : `Entry ${index + 1} with words that reach under the picture`));
+  const {deck, notKept} = await open(withPicture(await deckOf([list(entries, [100, 180, 1000, 480], 2000) + picture('Photo', [500, 60, 200, 240])])));
+  assert.deepEqual(notKept, []);
+  const [slide] = deck.slides;
+  assert.deepEqual([slide.blocks.length, slide.blocks[0].items.length, slide.shapes[0].image.alt], [1, 12, 'Photo']);
+  assert.equal(slide.composition.maxFontSizePx, 26.67);
 }
 
 // Raised and lowered text in a shape exports, and comes back.

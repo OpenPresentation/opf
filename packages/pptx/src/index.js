@@ -55,7 +55,7 @@ import {attachImageCalloutTags,importImageCallouts} from './image-callout-proven
 import {attachQuoteTags,quoteManifest,importQuoteGroups,quotePhotoName} from './quote-provenance.js';
 import {attachFurnitureTags, furnitureManifest, importFurniture, logoShape, staticDateFallback, stampFurnitureImageKeys} from './furniture-provenance.js';
 import {restoreRunColors} from './run-colors.js';
-import {importNativeShape, importNativeConnectors, loadShapeGeometry, nativeColorResolver, nativeShapeNames, readDrawnShapes, settleLayers, shapeAlign, shapeRole, shapeText} from './shape-import.js';
+import {exportedShape, importNativeShape, importNativeConnectors, importOverlayPicture, loadShapeGeometry, nativeColorResolver, nativeShapeNames, readDrawnShapes, settleLayers, shapeAlign, shapeRole, shapeText} from './shape-import.js';
 import {assembleOverlayShapes, restoreShapes} from './shape-restore.js';
 import {joinWrappedText, rejoinDetachedSpace} from './content-topology.js';
 import {restoreEntryIds, usedIdsOf} from './entry-ids.js';
@@ -71,9 +71,9 @@ import {importImageOrientation, pictureSource} from './image-import.js';
 import {extractSignals, inheritedTextFormatting, normalizeSignalOptions, themeFactsFor, slideShapeBoxes} from './import-signals.js';
 import {arrangeSlide} from './source-arrangement.js';
 import {floatText, keepShapeSizes, mayFloat, pictureBackground, sizedShapeText, textRoom} from './floating-text.js';
-import {applyInherited, takeInherited, withoutInherited} from './source-formatting.js';
+import {applyInherited, listSize, takeInherited, withoutInherited} from './source-formatting.js';
 import {currentTags} from './legacy-tags.js';
-import {recordableImageSource, placeImages, pictureFrame, importImages, importImagePlaceholders, isImagePlaceholderGroup, samePictureAspect, imageName, imageOverlayName, imagePlaceholderGroupName, backgroundImageName, backgroundOverlayName, IMAGE_TREATMENT_KEYS, BACKGROUND_IMAGE_KEYS, IMAGE_PLACEHOLDER_TAG} from './image-provenance.js';
+import {OVERLAY_PICTURE_KEYS, recordableImageSource, placeImages, pictureFrame, importImages, importImagePlaceholders, isImagePlaceholderGroup, samePictureAspect, imageName, imageOverlayName, imagePlaceholderGroupName, backgroundImageName, backgroundOverlayName, IMAGE_TREATMENT_KEYS, BACKGROUND_IMAGE_KEYS, IMAGE_PLACEHOLDER_TAG} from './image-provenance.js';
 import {dedupeMedia, mediaKey} from './media-dedupe.js';
 import {placeWatermarks, importWatermark, importTextWatermark, tagTextWatermarks, watermarkName, watermarkTextName, watermarkBox, watermarkOpacity} from './watermark-provenance.js';
 import {placeLogos, importLogo, importLogoPlaceholders, logoName, LOGO_TAG} from './logo-provenance.js';
@@ -845,6 +845,7 @@ async function readDeck(input, options) {
 const ARRANGEMENT_MODES = ['keep', 'restyle'];
 const SUPERSCRIPT = 600, SUBSCRIPT = -500; // a native baseline of 30% and -25%, in the writer's fiftieths
 const FILLS_ITS_BOX = /^(?:rect|ellipse|round\w*Rect|snip\w*Rect|flowChartProcess)$/;
+const LIST_SIZE_PX = 37; // the largest size the engine gives a list that names none
 const LIST_ONE_COLUMN = 6; // the engine keeps a list of this many entries or fewer in one column
 
 // Whether a heading with a size of its own could be taller than its frame, by a generous estimate, so that only such a slide is composed to know.
@@ -871,7 +872,7 @@ function keepArrangements(imported, {contexts, slideProvenance, entries, slidePa
   const size = {width: dimensions.widthInches * 96, height: dimensions.heightInches * 96}, scale = Math.min(size.width, size.height) / 720, kept = [];
   const contextOf = (index, deck = imported) => resolveCoreSlideContext(deck, index, options.catalogs !== undefined ? {catalogs: options.catalogs} : {});
   const boxesOf = index => (contexts[index].nativeBoxes ??= slideShapeBoxes(slidePaths[index], archive));
-  const arrange = (index, core, heights, floating) => arrangeSlide(imported.slides[index], {sources: contexts[index].signalSources, boxes: boxesOf(index), size, core, floating, behind: contexts[index].behind, room: (block, width) => textRoom(contexts[index].inheritedTexts, block, width),
+  const arrange = (index, core, heights, floating) => arrangeSlide(imported.slides[index], {sources: contexts[index].signalSources, boxes: boxesOf(index), size, core, floating, behind: contexts[index].behind, room: (block, width) => textRoom(contexts[index].inheritedTexts, imported.slides[index], block, width),
     mayFloat: contexts[index].keepFormatting && !floating ? mayFloat(imported.slides[index], {sources: contexts[index].signalSources, boxes: boxesOf(index), texts: contexts[index].inheritedTexts}) : undefined,
     type: {title: 'title', secHead: 'section'}[contexts[index].nativeLayoutType], rtl: contexts[index].rtlSlide, heights});
   // Slides with the same arrangement share one embedded record.
@@ -920,7 +921,7 @@ function keepArrangements(imported, {contexts, slideProvenance, entries, slidePa
     const slide = imported.slides[index];
     if (!context.keepFormatting || !kept.includes(index)) continue;
     const core = contextOf(index), boxes = boxesOf(index), sources = context.signalSources, overlays = context.shapeImport?.overlays ?? [];
-    const floating = new Set(context.floating), pictures = sources.blocks.flatMap((block, at) => (block.type !== 'text' && !floating.has(at) ? block.sources.map(key => boxes.get(key)).filter(Boolean) : []));
+    const floating = new Set(context.floating), pictures = sources.blocks.flatMap((block, at) => (block.type !== 'text' ? block.sources.map(key => boxes.get(key)).filter(Boolean) : []));
     const plain = {...slide, design: slide.design && {...slide.design}}; // the slide's colors before a title color is written
     const resolve = name => colorOf(plain, name);
     // The solid color a text stands on: the nearest filled shape drawn under its middle, else the slide's background.
@@ -936,6 +937,8 @@ function keepArrangements(imported, {contexts, slideProvenance, entries, slidePa
     };
     let lost = false;
     applyInherited(slide, {texts: context.inheritedTexts, headings: context.headingRuns, families: core.options.fontFamilies ?? {}, scale, resolve, backdrop, lost: () => { lost = true; }});
+    const largest = listSize(slide);
+    if (largest !== undefined && largest * 4 / 3 < LIST_SIZE_PX) slide.composition = {...slide.composition, maxFontSizePx: Math.max(8, Math.round(largest * 400 / 3) / 100)};
     // A title in its own size can be taller than its frame: PowerPoint draws it past the frame. It gets that room, or the size that fits.
     const sized = ['title', 'subtitle'].filter(field => mayOverflow(slide, field, boxes.get(sources[field]?.[0]), scale));
     const tall = (lines = 1) => {
@@ -1333,7 +1336,7 @@ function importSlide(entries, slidePath, slideIndex, presentationDimensions, opt
       if (diagnostic.code !== 'unsupported-image-crop') options.onDiagnostic?.({...diagnostic, path: `slides.${slideIndex}.design.background`});
     }),
     mediaKeyOf: picture => { const bytes = entries[relationships.get(picture?.['p:blipFill']?.['a:blip']?.['r:embed'])?.path]; return bytes ? mediaKey(bytes) : undefined; },
-    valid: (kind, value) => isValidFormat({slides: [kind === 'background' ? {design: {background: value}} : {blocks: [value]}]}),
+    valid: (kind, value) => isValidFormat({slides: [kind === 'overlay' ? {shapes: [value]} : kind === 'background' ? {design: {background: value}} : {blocks: [value]}]}),
     report: diagnostic => options.onDiagnostic?.(diagnostic)});
   const imageBackground = images.background ?? (background?.type === 'image' && images.backgroundOverlay ? {...background, overlay: images.backgroundOverlay} : background);
   if (images.backgroundOverlay && imageBackground === background) {
@@ -1378,6 +1381,7 @@ function importSlide(entries, slidePath, slideIndex, presentationDimensions, opt
   nativeContext.imageCallouts = callouts.values;
   nativeContext.imageBlocks = images.blocks;
   nativeContext.imageSources = images.sources;
+  nativeContext.overlayPictures = images.overlayPictures;
   nativeContext.imagePictures = images.consumed;
   // An overlay of a background that was not recovered stays an ordinary shape.
   nativeContext.imageShapes = images.consumedShapes;
@@ -1628,6 +1632,7 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
   // SH-05: the drawn shapes in z order, with their frames on the slide (groups flattened); shapes and connectors the importer keeps as OPF shapes.
   const drawnAll = readDrawnShapes(decodeText(entries[slidePath]));
   const drawnShapes = new Map(drawnAll.filter(entry => entry.tag === 'p:sp').map(entry => [entry.index, entry]));
+  const drawnPictures = new Map(drawnAll.filter(entry => entry.tag === 'p:pic').map(entry => [entry.nativeId, entry]));
 
   const shapeContext = {width: nativeContext.slideWidth, height: nativeContext.slideHeight, scale: Math.min(nativeContext.slideWidth, nativeContext.slideHeight) / 9525 / 720, rtl: options.rtlDeck === true,
     mapping: slideTheme.mapping, format: slideTheme.format, relationships, report: diagnostic => options.onDiagnostic?.(diagnostic), slideIndex, state: nativeContext.shapeImport = {overlays: [], connectors: [], resolve: nativeColorResolver(slideTheme), ...nativeShapeNames(shapes, nativeContext.pictures ?? [])}};
@@ -1707,11 +1712,13 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
   const drawnOutsideDiagrams = drawnAll.filter(entry => entry.group === undefined || !intactDiagramIndexes.has(entry.group));
   importNativeConnectors(drawnOutsideDiagrams, shapeContext);
   // SH-05: an overlay shape PowerPoint drew behind a text box or a picture is in the back layer.
-  settleLayers(drawnOutsideDiagrams.flatMap(entry => {
+  const drawnContent = drawnOutsideDiagrams.flatMap(entry => {
+    if (entry.tag === 'p:pic' && exportedShape(shapeContext.state.names.get(entry.nativeId))) return [];
     if (entry.tag === 'p:pic' || entry.tag === 'p:graphicFrame') return [{z: entry.z, frame: entry.frame, name: entry.tag === 'p:pic' ? 'picture' : 'table or chart'}];
     const index = entry.tag === 'p:sp' ? entry.index : undefined;
     return index !== undefined && (paragraphs[index] ?? []).some(paragraph => paragraph.text) && shapeRole(entry, {hasText: true}) === 'text' ? [{z: entry.z, frame: entry.frame, name: String(entry.props?.['p:nvSpPr']?.['p:cNvPr']?.name ?? 'text')}] : [];
-  }), shapeContext);
+  });
+  settleLayers(drawnContent, shapeContext);
   // opf-pptx#221, SH-05: an exported image placeholder group (identity transform) is not a reflow risk, and nor is a group of shapes and connectors, which are
   // imported with their transforms applied; grouped text and pictures keep their untransformed bounds.
   const groupAtRisk = group => !['p:sp', 'p:cxnSp', 'p:pic', 'p:graphicFrame', 'p:grpSp'].some(tag => asArray(group?.[tag]).length) || ['p:pic', 'p:graphicFrame'].some(tag => asArray(group?.[tag]).length) || asArray(group?.['p:sp']).some(member => {
@@ -1813,6 +1820,19 @@ function collectSlideItems(entries, slideRoot, slidePath, relationships, dimensi
     if (embeds.pictures.has(index)) {
       items.push({kind: 'embed', bounds: shapeBounds(picture['p:spPr']?.['a:xfrm']), visualBounds: visualBounds(picture['p:spPr']?.['a:xfrm']), payload: embeds.pictures.get(index), sources: [`pic:${index}`]});
       continue;
+    }
+    // FR-24: a picture the export wrote for the overlay is on the overlay again, with what it stated when it is unchanged.
+    const pictureName = scalarText(picture['p:nvPicPr']?.['p:cNvPr']?.name), drawnPicture = exportedShape(pictureName)?.kind === 'overlay' ? drawnPictures.get(Number(picture['p:nvPicPr']['p:cNvPr'].id)) : undefined;
+    if (drawnPicture?.frame) {
+      const treatment = nativeContext.overlayPictures?.get(index), read = importPicture(entries, picture, slidePath, relationships, diagnostic => { if (!(treatment && diagnostic.code === 'unsupported-image-crop')) options.onDiagnostic?.({...diagnostic, path: `slides.${slideIndex}.pictures.${index}`}); });
+      if (read?.payload) {
+        const {alt, ...image} = read.payload.image, source = nativeContext.imageSources?.get(index);
+        // An alt text on the entry names the native picture too; it is the entry's, not the image's.
+        const overlay = importOverlayPicture({drawn: drawnPicture, name: pictureName, image: {...image, ...(alt && treatment?.alt !== alt ? {alt} : {}), ...(source !== undefined ? {src: source} : {})}, treatment, stretch: !treatment && read.nativeStretch}, shapeContext);
+        settleLayers(drawnContent, {...shapeContext, state: {overlays: [overlay]}});
+        roles.set(`pic:${index}`, 'overlay');
+        continue;
+      }
     }
     // A tagged, unchanged image block brings back its own fields (fit, focus, treatment, placement); its crop is theirs.
     const treatment = nativeContext.imageBlocks?.get(index);
@@ -3458,6 +3478,8 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   await addWatermark(slide, presentation, opfSlide, slideIndex, slideContext, context, options, geometry.surface !== undefined);
   // Cover and section slides: the deck logo core composed at the top-left of the free area, after the watermark and before content.
   if (geometry.logo) await addLogo(slide, presentation, geometry.logo, slideIndex, slideContext, context, options);
+  // FR-24: a picture of the overlay.
+  const overlayPicture = entry => addOverlayPicture(slide, presentation, entry, slideIndex, slideContext, options);
   // LH-14: a multicolor icon is an SVG picture with its PNG fallback, contained in the chip's square at the SVG's own aspect, as an SVG image block is.
   const iconPicture = async (icon, box, name) => {
     const aspect = icon.picture.width / icon.picture.height, w = aspect >= 1 ? box.w : box.h * aspect, h = aspect >= 1 ? box.w / aspect : box.h;
@@ -3472,7 +3494,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   // object form { name, color, size, chip }, writtenIcon).
   const withChips = icon => { const looks = iconChipLevels(authoredSlide, slideIndex, icon.path), written = writtenIcon(authoredSlide, slideIndex, icon.path); return looks || written ? {...icon, ...(looks ? {looks} : {}), ...(written ? {written} : {})} : icon; };
   // SH-04: the back layer of the overlay, after the background, watermark and logo and before every content shape, as the preview draws it.
-  await addOverlayShapes(slide, geometry, slideIndex, slideContext, context, 'back', iconPicture);
+  await addOverlayShapes(slide, geometry, slideIndex, slideContext, context, 'back', iconPicture, overlayPicture);
   const emphasisContext = geometry.emphasis ? emphasisExportContext(slideContext, emphasisSurface(slideContext.colorScheme, slideContext.roles)) : undefined;
   let emphasisDrawn = false, previousFrame;
   // FR-14: the authored surfaces of blocks, groups and regions (core geometry.blockSurfaces, outer first), each drawn under the first item on
@@ -3744,7 +3766,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
   const furnitureSlide = Object.keys(hidden).length ? {...authoredSlide, design: {...authoredSlide.design, ...hidden}} : authoredSlide;
   await addFurniture(slide,presentation,furnitureSlide,geometry.furniture,slideContext,options,slideIndex);
   // SH-04: the slide's overlay (core geometry.overlayShapes) over everything else, in array order, as the preview draws it.
-  await addOverlayShapes(slide, geometry, slideIndex, slideContext, context, 'front', iconPicture);
+  await addOverlayShapes(slide, geometry, slideIndex, slideContext, context, 'front', iconPicture, overlayPicture);
   // RR-105: each chartex chart's fallback picture, cut from this slide's preview (drawn once, shared with the SmartArt fallbacks). It is
   // added after every other object, so no other object's id moves; attachChartexParts puts it in the chart's mc:Fallback.
   for (const [name, chart] of [...context.chartex].slice(chartexBefore))
@@ -4286,9 +4308,10 @@ async function addShapeItem(slide, item, slideIndex, context, deck, addPicture, 
 // SH-04: one layer of the slide's overlay. An overlay shape is a shape block item (core ComposedOverlayShape), written as one: `OPF shape slides.N.shapes.I`.
 // A connector (core ComposedConnector) is a placeholder line named `OPF connector slides.N.shapes.I` that writeConnectors replaces by its
 // p:cxnSp in the finished slide part, glued to the native shapes at its ends (src/connectors.js).
-async function addOverlayShapes(slide, geometry, slideIndex, context, deck, layer, addPicture) {
+async function addOverlayShapes(slide, geometry, slideIndex, context, deck, layer, addPicture, overlayPicture) {
   // The back layer (overlay shapes with layer back) goes before the content shapes in the shape tree; the front layer and every connector after.
   for (const entry of (geometry.overlayShapes ?? []).filter(entry => (entry.kind === 'shape' && entry.layer === 'back' ? 'back' : 'front') === layer)) {
+    if (entry.picture) { await overlayPicture(entry); continue; }
     if (entry.kind === 'shape') { await addShapeItem(slide, entry, slideIndex, context, deck, addPicture); continue; }
     if (!entry.paths?.length) continue;
     const name = connectorName(entry.path), paint = shapePaint(context), palette = shapePalette(context);
@@ -4372,6 +4395,19 @@ async function addImageItem(slide, presentation, item, slideIndex, context, opti
   const overlay = image.overlay && !image.picture && image.fit === 'contain' ? pictureOverlay(image, measured.aspect) : image.overlay;
   if (overlay) addImageOverlay(slide, overlay, structuredClone(block.overlay), imageOverlayName(name), name, { ...context, slidePath: `slides.${slideIndex}` }, effects);
   addImageCalloutItems(slide, item, name, context, options);
+  return name;
+}
+
+// FR-24: an overlay picture (core ComposedOverlayShape.picture): a native p:pic with the image block's treatment, named as an overlay shape is.
+async function addOverlayPicture(slide, presentation, entry, slideIndex, context, options) {
+  const {image, value, path} = entry.picture, authored = entry.payload, effects = imageEffects(image, context);
+  const box = {x: image.box.x / 96, y: image.box.y / 96, w: image.box.width / 96, h: image.box.height / 96};
+  const name = await addImagePicture(slide, presentation, value, box, entry.path, {...context, slidePath: `slides.${slideIndex}`}, options, {
+    fit: image.fit, focus: image.focus, effects: effects.strokeXml || effects.opacity !== null || effects.recolor || (effects.shape && effects.shape.preset !== 'rect') ? effects : null, shrink: false, role: 'overlay', objectName: `OPF shape ${entry.path}`,
+    treatment: Object.fromEntries(OVERLAY_PICTURE_KEYS.filter(key => authored[key] !== undefined).map(key => [key, structuredClone(authored[key])])), src: recordableImageSource(value), ...(authored.alt !== undefined ? {alt: authored.alt} : {})
+  });
+  if (!name) return addImagePlaceholder(slide, presentation, value, box, path, context, options);
+  Object.assign(context.images.get(name), {hidden: authored.hidden === true, decorative: authored.decorative === true});
   return name;
 }
 

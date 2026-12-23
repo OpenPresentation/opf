@@ -49,6 +49,8 @@ export type OverlayEdge = typeof OVERLAY_EDGES[number];
 
 /** Whether a `shapes` entry is a connector (it has `connector`); every other entry is an overlay shape. */
 export const isOverlayConnector = (entry: unknown): boolean => record(entry).connector !== undefined;
+/** True for a picture entry of a slide's `shapes` (`image`). */
+export const isOverlayPicture = (entry: unknown): boolean => record(entry).image !== undefined && !isOverlayConnector(entry);
 /**
  * The preset whose adjust values a connector's `adjust` names: `bentConnector3` for an elbow, `curvedConnector3` for a curve (their
  * `adj1`; the two-segment presets between perpendicular sites have none), `straightConnector1` (none) for a straight line.
@@ -295,6 +297,8 @@ export interface ComposedOverlayShape extends ComposedItem {
   attachedTo?: { id: string; ref: string; edge: 'top' | 'bottom' | 'left' | 'right' | 'center'; chartPoint?: Omit<ChartPointGeometry,'ok'> };
   /** `front` (the default): over the slide, after its content and furniture; `back`: behind it, after the background and watermark, before the content. */
   layer: OverlayLayer;
+  /** An entry with `image`: the picture engines draw in place of the shape, an image item (`field` image) in the shape's frame, masked by its preset. */
+  picture?: ComposedItem;
 }
 /** The layers of overlay shapes (`layer`). Connectors are always in front. */
 export const OVERLAY_LAYERS = ['front', 'back'] as const;
@@ -392,7 +396,7 @@ function blockTarget(composition: SlideComposition, blockPath: string): BlockTar
 }
 
 /** What composition gives an overlay shape item besides its geometry: the fitted text (in `shape.textBox`), its style and the composition settings. */
-export type OverlayShapeItemFields = Pick<ComposedItem, 'text' | 'textStyle' | 'composition' | 'shapeIcon'> & Partial<Pick<ComposedItem, 'alignment'>>;
+export type OverlayShapeItemFields = Pick<ComposedItem, 'text' | 'textStyle' | 'composition' | 'shapeIcon'> & Pick<ComposedOverlayShape, 'picture'> & Partial<Pick<ComposedItem, 'alignment'>>;
 
 /**
  * The overlay of a slide (`SlideComposition.overlayShapes`), placed on its final composition: overlay shapes by fractions of the slide or
@@ -580,7 +584,10 @@ export function representablePositionBox(box: LayoutBox, path: string): LayoutBo
 // --- validation -----------------------------------------------------------------------------------------------------
 
 /** The keys of the overlay vocabulary that only an overlay shape takes (a connector takes id, connector, adjust, stroke, alt, decorative, hidden and extensions). */
-const SHAPE_ONLY_KEYS: ReadonlySet<string> = new Set(['x', 'y', 'width', 'height', 'at', 'layer', 'shape', 'path', 'fill', 'opacity', 'style', 'shadow', 'innerShadow', 'glow', 'softEdge', 'reflection', 'blur', 'rotate', 'flip', 'text', 'align', 'verticalAlign', 'padding', 'textDirection', 'fontWeight', 'letterSpacing', 'caps', 'lineHeight', 'paragraphSpacing', 'link']);
+const SHAPE_ONLY_KEYS: ReadonlySet<string> = new Set(['x', 'y', 'width', 'height', 'at', 'layer', 'image', 'fit', 'focus', 'recolor', 'shape', 'path', 'fill', 'opacity', 'style', 'shadow', 'innerShadow', 'glow', 'softEdge', 'reflection', 'blur', 'rotate', 'flip', 'text', 'align', 'verticalAlign', 'padding', 'textDirection', 'fontWeight', 'letterSpacing', 'caps', 'lineHeight', 'paragraphSpacing', 'link']);
+/** What an overlay picture (`image`) takes; every other key says something a picture has no part for. */
+const PICTURE_KEYS: ReadonlySet<string> = new Set(['id', 'x', 'y', 'width', 'height', 'at', 'layer', 'image', 'shape', 'adjust', 'fit', 'focus', 'recolor', 'opacity', 'stroke', 'alt', 'decorative', 'hidden', 'extensions']);
+const PICTURE_ONLY_KEYS = ['fit', 'focus', 'recolor'] as const;
 /** A validation issue of a slide's `shapes` (schema-check reports them); `code` absent means an opf/schema error. */
 export interface OverlayIssue { path: string; message: string; code?: 'shape-anchor-missing' | 'connector-end-missing'; params: Record<string, unknown> }
 
@@ -647,6 +654,10 @@ export function overlayIssues(slide: unknown, slidePath: string, presentation?: 
       }
       return;
     }
+    if (isOverlayPicture(host)) {
+      for (const key of Object.keys(host)) if (!PICTURE_KEYS.has(key)) issues.push({ path: `${at}/${key}`, message: `${key} does not apply to a picture; an entry with image takes only ${[...PICTURE_KEYS].join(', ')}`, params: { field: key } });
+      if (record(host.image).callouts !== undefined) issues.push({ path: `${at}/image/callouts`, message: 'callouts are drawn on image blocks only; put the words in overlay shapes of their own', params: { field: 'callouts' } });
+    } else for (const key of PICTURE_ONLY_KEYS) if (host[key] !== undefined) issues.push({ path: `${at}/${key}`, message: `${key} applies to a picture; add image, or remove ${key}`, params: { field: key } });
     const fractions = ['x', 'y', 'width', 'height'].filter(key => host[key] !== undefined), anchored = host.at !== undefined;
     const missing = fractions.length ? ['x', 'y', 'width', 'height'].filter(key => host[key] === undefined) : [];
     for (const key of ['x', 'y']) if (typeof host[key] === 'number' && !Number.isFinite(host[key])) issues.push({ path: `${at}/${key}`, message: `an overlay shape's ${key} must be a finite fraction of the slide`, params: { key } });

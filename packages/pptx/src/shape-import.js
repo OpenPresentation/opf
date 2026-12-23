@@ -128,9 +128,9 @@ export function readDrawnShapes(xml) {
         const own = xfrmOf(props?.['p:spPr']?.['a:xfrm']);
         drawn.push({tag, z: z++, index: tag === 'p:sp' ? indexes.get(node) : undefined, props, grouped: groups.length > 0, ...(top !== undefined ? {group: top} : {}), frame: own ? frameOnSlide(own, groups) : undefined});
       } else if (tag === 'p:pic' || tag === 'p:graphicFrame') {
-        const properties = drawingObject(kidsOf(node).filter(kid => ['p:spPr', 'p:xfrm'].some(name => Object.hasOwn(kid, name))));
+        const properties = drawingObject(kidsOf(node).filter(kid => ['p:nvPicPr', 'p:spPr', 'p:xfrm'].some(name => Object.hasOwn(kid, name))));
         const own = xfrmOf(properties['p:spPr']?.['a:xfrm'] ?? properties['p:xfrm']);
-        drawn.push({tag, z: z++, ...(top !== undefined ? {group: top} : {}), frame: own ? frameOnSlide(own, groups) : undefined});
+        drawn.push({tag, z: z++, nativeId: number(properties['p:nvPicPr']?.['p:cNvPr']?.id), ...(top !== undefined ? {group: top} : {}), frame: own ? frameOnSlide(own, groups) : undefined});
       } else if (tag === 'mc:AlternateContent') z++;
     }
   };
@@ -759,6 +759,18 @@ export function importNativeShape(entry, role, context) {
   return undefined;
 }
 
+/**
+ * FR-24: keep a native picture as an overlay picture for assembleOverlayShapes. `picture`: its image payload (importPicture), `treatment` what an
+ * unchanged exported one stated (its fit, mask, line and exact place), `drawn` its place in the shape tree (readDrawnShapes).
+ */
+export function importOverlayPicture({drawn, name, image, treatment = {}, stretch = false, hidden = false}, context) {
+  const {alt, ...source} = image;
+  const entry = {...placement(drawn.frame, context, context.report, name, context.slideIndex), image: alt ? image : source, ...(stretch ? {fit: 'stretch'} : {}), ...(hidden ? {hidden: true} : {}), ...treatment};
+  const picture = {z: drawn.z, nativeId: drawn.nativeId, name, entry, index: exportedShape(name)?.index, frame: drawn.frame, opaque: true};
+  context.state.overlays.push(picture);
+  return picture;
+}
+
 /** Keep the slide's `p:cxnSp` connectors for assembleOverlayShapes (their ends resolve once the blocks are rebuilt). */
 export function importNativeConnectors(drawn, context) {
   for (const entry of drawn) {
@@ -824,20 +836,20 @@ export function nativeShapeNames(shapes, pictures) {
  * that lies below content in the slide's z order and overlaps it is in the `back` layer (behind the content, over the background); one that
  * lies over content, or over nothing, is in front. A shape between two pieces of content that both overlap it (over one, under the other)
  * cannot be either: it is placed in front and reported as `shape-covers-content` when it is opaque. A shape the export wrote takes its layer
- * from the stored record instead.
+ * from the stored record instead, and this one (`behind`) only when the slide's record no longer holds.
  */
 export function settleLayers(content, context) {
   for (const overlay of context.state.overlays) {
-    if (overlay.index !== undefined) continue;
     const frame = overlay.frame;
     const overlaps = item => {
       if (!item.frame || !(item.frame.cx > 0) || !(item.frame.cy > 0)) return false;
       const width = Math.min(frame.x + frame.cx, item.frame.x + item.frame.cx) - Math.max(frame.x, item.frame.x);
       const height = Math.min(frame.y + frame.cy, item.frame.y + item.frame.cy) - Math.max(frame.y, item.frame.y);
-      return width > 0 && height > 0 && (width * height) / (item.frame.cx * item.frame.cy) > 0.25;
+      return width > 0 && height > 0 && ((width * height) / (item.frame.cx * item.frame.cy) > 0.25 || (item.z > overlay.z && (width * height) / (frame.cx * frame.cy) > 0.5));
     };
     const over = content.filter(item => item.z > overlay.z && overlaps(item)), under = content.some(item => item.z < overlay.z && overlaps(item));
-    if (over.length && !under) overlay.entry.layer = 'back';
+    if (overlay.index !== undefined) { if (over.length && !under) overlay.behind = true; }
+    else if (over.length && !under) overlay.entry.layer = 'back';
     else if (over.length && overlay.opaque) context.report({code: 'shape-covers-content', path: `slides.${context.slideIndex}`, shape: overlay.name, covers: over[0].name, message: `The native shape ${JSON.stringify(overlay.name)} is drawn between pieces of content, behind ${JSON.stringify(over[0].name)} and over another; an overlay shape is either behind all content or over all of it, so it was placed over it and now covers ${JSON.stringify(over[0].name)}.`});
   }
 }

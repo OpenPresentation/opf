@@ -120,7 +120,8 @@ function colorAlpha(reference: unknown, design: ResolvedDesign): number {
  * DD-26: the colors a back-layer shape paints, each as [color, opacity]: a solid fill's color, a gradient's stops, a pattern's two colors.
  * `undefined` when the fill cannot be read (a picture, an unresolvable color): the backdrop is then unknown. `[]` for no fill.
  */
-function shapePaint(entry: { shape: ComposedShape }, design: ResolvedDesign): [string, number][] | undefined {
+function shapePaint(entry: { shape: ComposedShape; picture?: ComposedOverlayShape["picture"] }, design: ResolvedDesign): [string, number][] | undefined {
+	if (entry.picture) return undefined;
 	const fill = entry.shape.fill, opacity = (fill as { opacity?: number }).opacity ?? 1;
 	const paint = (reference: unknown): [string, number] | undefined => {
 		const color = resolveTextColor(reference, design, '');

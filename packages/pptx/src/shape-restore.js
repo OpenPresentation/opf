@@ -238,7 +238,7 @@ export function assembleOverlayShapes(imported, contexts, restored, records = []
       const row = overlay.index !== undefined ? rows.get(overlay.index) : undefined;
       const entry = overlay.entry;
       if (overlay.id !== undefined) entry.id = overlay.id;
-      if (row?.layer === 'back') entry.layer = 'back';
+      if (row?.layer === 'back' || !records[index] && overlay.behind) entry.layer = 'back';
       if (row?.sized !== undefined && entry.text !== undefined) entry.text = withKeys(overlay.sizedText?.() ?? entry.text, row.sized);
       if (row?.typo !== undefined) restoreTypography(entry, row.typo);
       // An anchor returns only where the block it names is there: the native frame is where composition put the shape.
