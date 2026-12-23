@@ -860,6 +860,8 @@ function planCategoryAxis(c, entries, geometry) {
 
 function drawBottomLabels(c, plan, plot, entries, drop = 0) {
   const y = plot.y + plot.height + drop, band = plot.width / Math.max(1, entries.length), lineH = c.textHeight;
+  // #1629: every name starts on the band's first line, as PowerPoint sets them: one with fewer lines than the tallest leaves its room below it.
+  const most = Math.max(1, ...plan.labels.map((label) => label.lines));
   for (const label of plan.labels) {
     const path = entries[label.i].path;
     if (plan.angle) {
@@ -870,10 +872,10 @@ function drawBottomLabels(c, plan, plot, entries, drop = 0) {
       if (text) c.children.push(c.svg.tag("g", { transform: `rotate(${-plan.angle} ${c.num(px)} ${c.num(py)})` }, text));
       continue;
     }
-    const centered = Math.abs(label.left - (label.cx - label.width / 2)) < 1e-6;
+    const centered = Math.abs(label.left - (label.cx - label.width / 2)) < 1e-6, height = plan.reserve - (most - label.lines) * lineH;
     const rect = plan.n === 1 && centered && label.width <= band
-      ? { x: plot.x + label.i * band, y, width: band, height: plan.reserve }
-      : { x: label.left - 1, y, width: label.width + 2, height: plan.reserve };
+      ? { x: plot.x + label.i * band, y, width: band, height }
+      : { x: label.left - 1, y, width: label.width + 2, height };
     c.text(label.text, rect, path);
   }
   reportTruncatedLabels(c, plan.labels.filter((label) => label.truncated).map((label) => entries[label.i].path));
