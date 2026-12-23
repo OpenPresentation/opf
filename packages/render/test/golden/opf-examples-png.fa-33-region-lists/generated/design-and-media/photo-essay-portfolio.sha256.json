@@ -2,40 +2,31 @@
   "deck": "generated/design-and-media/photo-essay-portfolio.opf.json",
   "entries": {
     "generated/design-and-media/photo-essay-portfolio.opf.json#0": {
-      "sha256": "3f96effcf68460cfb2517aafbcf4f01c583c96f65dc6cffda5145b4be842598d",
-      "bytes": 4615
+      "sha256": "346f0a357439a03f0f6dd7a499451db5453cf0b5902513c8bf2ae64f714104a0"
     },
     "generated/design-and-media/photo-essay-portfolio.opf.json#1": {
-      "sha256": "374072f6c55f8cfa18ec3fc0c9afec3394297fca27cf2b911cbccd6380e737e8",
-      "bytes": 7086
+      "sha256": "20095359a9c5b6072aa7e47d0298df6aa23851fc6189196e5473629a3940994f"
     },
     "generated/design-and-media/photo-essay-portfolio.opf.json#2": {
-      "sha256": "26793311d8c15754cd8aa04ef3b6ddb11673314bf52737930ceac7db873a1f8a",
-      "bytes": 8495
+      "sha256": "333d03057062e7657050c74826a3d021c45de992b26b179d7d7629b83cfad6ae"
     },
     "generated/design-and-media/photo-essay-portfolio.opf.json#3": {
-      "sha256": "f58b1eb4b006bd101f01d278e116efa118e5fa8f66034891b56c3f67c880c89b",
-      "bytes": 7069
+      "sha256": "6cffc9d1972c0ae0e90b55e95a329f442b92b9558a197754d6357a993e8f78ad"
     },
     "generated/design-and-media/photo-essay-portfolio.opf.json#4": {
-      "sha256": "e8bf451d8ea859de463ce0c60ed116e3dcb5566056e035b151ff3410ee659791",
-      "bytes": 3177
+      "sha256": "236d641edf750f4d8e14894862ab9f28ca68982a05487dc478504d32310337f1"
     },
     "generated/design-and-media/photo-essay-portfolio.opf.json#5": {
-      "sha256": "90d40b970178a367cb5d2e8fecbfb9be560844611a4c0830bc7e66bb79c05656",
-      "bytes": 10014
+      "sha256": "2f7f3b4cb35eb769b6fd67781d051d7096f0d877af711c4a4681e05549c77438"
     },
     "generated/design-and-media/photo-essay-portfolio.opf.json#6": {
-      "sha256": "dff3aef5a9ceb20b4379f6c1754c21741afd593291d2ee4e28a2a23cffcba177",
-      "bytes": 8275
+      "sha256": "e6c48a1a4b06e51c97ddaf912fd6c7b15d659bb776fe2e46f5157c1a73097f3f"
     },
     "generated/design-and-media/photo-essay-portfolio.opf.json#7": {
-      "sha256": "62957cdcbf13f4aff1b308cf40eb302a6120b85790ccdd91f5aba2eb72ab9a6e",
-      "bytes": 5716
+      "sha256": "898ab3578a65407a42e5dea4b4f808bcea03b5e2b4c10537949072e41624798c"
     },
     "generated/design-and-media/photo-essay-portfolio.opf.json#8": {
-      "sha256": "ef41e1892fdda35d72a1eeab2b022ed7649d72c18b442c21aef02aa8edc5969a",
-      "bytes": 6358
+      "sha256": "4a9f654466b4fb53e8404ab018e444cd8c030e3ba2faf4c2f27305fa219b86c3"
     }
   }
 }

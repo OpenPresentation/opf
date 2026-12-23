@@ -50,9 +50,9 @@ for(const fit of ['cover','contain','stretch']) {
 }
 const quantized=structuredClone(deck);quantized.slides[0].blocks[1].image.src=uri(await sharp({create:{width:1279,height:640,channels:3,background:'#996633'}}).png().toBuffer());
 assert.deepEqual(await fromPptx(await toPptx(quantized,options),options),quantized,'Serialized same-aspect EMU rounding does not invent stretch');
-const inherited=structuredClone(deck);inherited.design.imageFit='stretch';
+const inherited=structuredClone(deck);inherited.design.image={fit:'stretch'};
 assert.deepEqual(await fromPptx(await toPptx(inherited,options),options),inherited,'Unchanged inherited stretch does not acquire a redundant own fit');
-const scalar=structuredClone(deck);scalar.design.imageFit='contain';scalar.slides[0].text='Scalar native body';scalar.slides[0].image=scalar.slides[0].blocks[1].image;delete scalar.slides[0].blocks;
+const scalar=structuredClone(deck);scalar.design.image={fit:'contain'};scalar.slides[0].text='Scalar native body';scalar.slides[0].image=scalar.slides[0].blocks[1].image;delete scalar.slides[0].blocks;
 const scalarArchive=unzipSync(await toPptx(scalar,options));
 const scalarRels=decode(scalarArchive['ppt/slides/_rels/slide1.xml.rels']);
 const scalarTarget=scalarRels.match(/Type="[^"]*\/image" Target="([^\"]+)"/)[1];

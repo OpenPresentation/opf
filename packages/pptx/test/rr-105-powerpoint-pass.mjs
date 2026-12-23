@@ -61,7 +61,7 @@ const referenceIndex = ser => {
   assert.equal(combos, 1, 'the combo slide is checked');
   assert.equal(helpers, 6, 'every native helper is checked');
   const back = await fromPptx(bytes);
-  assert.deepEqual(back.slides[2].chart.referenceLines.map(line => [line.axis, line.value, line.label]), [['secondary', 0.25, 'Margin 25%'], ['value', 150, 'Revenue 150']]);
+  assert.deepEqual(back.slides[2].chart.referenceLines.map(line => [line.axis, line.value, line.label]), [['secondary', 0.25, 'Margin 25%'], ['value', 150, {text: 'Revenue 150', position: 'start'}]]); // FR-19 B4: a label with a position is `label: { text, position }`
   assert.deepEqual(back.slides[2].chart.data.columns, deck.slides[2].chart.data.columns, 'the authored series import in their order');
 }
 

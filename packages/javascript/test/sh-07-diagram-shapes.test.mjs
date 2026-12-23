@@ -11,7 +11,7 @@ const FLOW = 'flowchart LR\n  A[Request] --> B{Approved?}\n  B -->|yes| C[Build]
 test('DIAGRAM_SHAPE_FAMILIES names the 32 built-in families by their pele type and the 4 OPF lays out itself, frozen', () => {
   assert.equal(DIAGRAM_SHAPE_FAMILIES.length, 36);
   assert.ok(Object.isFrozen(DIAGRAM_SHAPE_FAMILIES));
-  for (const family of ['flowchart', 'sequence', 'class', 'state', 'er', 'gantt', 'pie', 'quadrantChart', 'mindmap', 'timeline', 'journey', 'xychart', 'sankey', 'gitGraph', 'c4', 'block', 'architecture', 'kanban', 'packet', 'radar', 'treemap', 'venn', 'ishikawa', 'requirement', 'wardley', 'treeView', 'eventmodeling', 'railroad', 'cynefin', 'usecase', 'swimlane', 'agentflow', 'chord', 'pack', 'arc', 'tilemap']) assert.ok(DIAGRAM_SHAPE_FAMILIES.includes(family), family);
+  for (const family of ['flowchart', 'sequence', 'class', 'state', 'er', 'gantt', 'pie', 'quadrantChart', 'mindmap', 'timeline', 'journey', 'xychart', 'sankey', 'gitGraph', 'c4', 'block', 'architecture', 'kanban', 'packet', 'radar', 'treemap', 'venn', 'ishikawa', 'requirement', 'wardley', 'treeView', 'eventmodeling', 'railroad', 'cynefin', 'usecase', 'swimlane', 'agentflow', 'chord', 'circlepack', 'arc', 'tilemap']) assert.ok(DIAGRAM_SHAPE_FAMILIES.includes(family), family);
   assert.ok(!DIAGRAM_SHAPE_FAMILIES.includes('info'));
 });
 

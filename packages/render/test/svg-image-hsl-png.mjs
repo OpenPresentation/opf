@@ -45,13 +45,13 @@ assert.equal(svgHslStopsToSrgb(picture([forms[1].written])), picture(['stop-colo
 const invalid = picture(['stop-color="hsl(120, 100% 50%)"', 'stop-color="hsl(120, 100, 50)"']);
 assert.equal(svgHslStopsToSrgb(invalid), invalid);
 
-// A hue unit (resvg: black) converts too; the plain comma form resvg reads keeps its bytes: its pixel is resvg's own reading of it
-// (90, 225, 90, truncated), not the rounded conversion (90, 226, 90), which is what keeps the template goldens where they are.
+// A hue unit (resvg: black) converts too; the plain comma form keeps its bytes, and resvg reads it as
+// the conversion does.
 {
   const unit = await pixels(page3(['stop-color="hsl(120deg 70% 62%)"']));
   assert.deepEqual(at(unit, 45, 15), [90, 226, 90], 'a hue unit converts');
   const plain = await pixels(page3(['stop-color="hsl(120,70%,62%)"']));
-  assert.deepEqual(at(plain, 45, 15), [90, 225, 90], 'the comma form resvg reads is left as written');
+  assert.deepEqual(at(plain, 45, 15), [90, 226, 90], 'the comma form resvg reads is left as written');
 }
 
 console.log('svg-image-hsl-png: hsla, slash-alpha, number-only and hue-unit stops match their converted colors in the PNG; forms resvg reads and invalid forms kept');

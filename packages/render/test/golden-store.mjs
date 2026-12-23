@@ -3,13 +3,22 @@
 //
 // Layout of one baseline directory, e.g. test/golden/opf-examples-png.cover-centering/:
 //   _baseline.json                           every manifest field except `entries` (version, source, format, scale, ...)
-//   gallery/business-functions/foo.sha256.json   { "deck": "gallery/business-functions/foo.opf.json", "entries": { "<deck>#<slide>": { sha256, bytes } } }
+//   gallery/business-functions/foo.sha256.json   { "deck": "gallery/business-functions/foo.opf.json", "entries": { "<deck>#<slide>": { sha256 } } }
 //
 // `readBaseline()` reassembles the exact manifest the single-file layout used to hold, so the comparison in
 // golden.mjs (and its tolerances: none, the hashes are exact) is unchanged. A legacy single-file manifest still
 // loads, which keeps older pins (and older OPF_GOLDEN_BASELINE values) working.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
+import sharp from 'sharp';
+
+/** How the current baselines hash a slide: its size and decoded RGBA pixels, so a PNG packed another way is the same slide. */
+export const PIXEL_FORMAT = 'pixels-sha256';
+export async function pixelHash(png) {
+  const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  return createHash('sha256').update(`${info.width}x${info.height}\n`).update(data).digest('hex');
+}
 
 export const META_FILE = '_baseline.json';
 const DECK_SUFFIX = '.sha256.json';

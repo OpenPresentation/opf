@@ -15,8 +15,7 @@
 // meet on a BroadcastChannel named by that key, and the older one grays out and stops publishing (context, messages, tool edits).
 // Views of other sessions never hear each other.
 //
-// The look is the openpresentation.org design system's playground bar (a 48px bar, a 28px status footer; view.css) in one
-// palette: the viewer's own chrome and the editor's parts read the same `--opf-ui-*` tokens, mapped onto the host's colors.
+// the viewer's own chrome and the editor's parts read the same `--opf-ui-*` tokens, mapped onto the host's colors.
 import { App, type McpUiDisplayMode, type McpUiHostContext, applyDocumentTheme, applyHostStyleVariables } from "@modelcontextprotocol/ext-apps";
 import { gallery } from "@openpresentation/gallery";
 import { resolveIdPatch } from "@openpresentation/opf/patch";
@@ -27,9 +26,10 @@ import { createOpfEditor, layoutOptionsFor, type OpfEditor } from "@openpresenta
 import { type BrowserFontsHandle, loadFonts } from "@openpresentation/opf-render/fonts-browser";
 import { z } from "zod";
 import { FONT_BASE, bytesOf, extraFaces, fontFetch, startupFaces } from "./fonts.js";
-import { exampleImages } from "./example-files.js";
+import { type ExampleImages, exampleImageHistory, exampleImages } from "./example-files.js";
 import { hostAbilities, hostProduct, hostReport } from "./hosts.js";
 import { type IconBatch, serverIconSets } from "./icons.js";
+import { mountNavigation } from "./navigation.js";
 
 declare const MCP_VERSION: string;
 
@@ -94,15 +94,19 @@ const catalogs = [gallery, serverIconSets(readIcons, () => offeredIconSets)];
  * The images the bundled example decks name (./assets/logo.svg), read through the app-only read_example_files: only the files the
  * examples ship, as data URIs, so the preview and every export draw them; any other path keeps the placeholder (./example-files.ts).
  */
-const examplePictures = exampleImages(async (names) => {
+const picturesFor = (example: string) => exampleImages(async (names) => {
 	if (!app.getHostCapabilities()?.serverTools) throw new Error("this host does not let the viewer ask its server for files.");
-	const result = await app.callServerTool({ name: "read_example_files", arguments: { names: [...names] } });
+	const result = await app.callServerTool({ name: "read_example_files", arguments: { example, names: [...names] } });
 	if (result.isError) throw new Error("read_example_files failed.");
 	return result.structuredContent as { files?: Record<string, unknown> } | undefined;
 });
+let exampleHistory = exampleImageHistory();
+let openingExample: { images?: ExampleImages } | undefined;
+let stopExampleHistory: (() => void) | undefined;
 /** Reads the example images the deck names that the view has not asked for yet, and redraws the slides when it got one. */
 const loadExamplePictures = async (deck: unknown): Promise<void> => {
-	if ((await examplePictures.load(deck)) && editor) await editor.refresh();
+	const images = exampleHistory.current();
+	if ((await images?.load(deck)) && images === exampleHistory.current() && editor) await editor.refresh({ images: true });
 };
 
 const root = document.documentElement;
@@ -129,6 +133,7 @@ const reviewClose = $<HTMLButtonElement>("deck-review-close");
 const sendButton = $<HTMLButtonElement>("deck-send");
 const requestForm = $("deck-request");
 const instruction = $<HTMLInputElement>("deck-instruction");
+const scope = $<HTMLSelectElement>("deck-scope");
 const submitRequest = $<HTMLButtonElement>("deck-request-send");
 const editUndo = $<HTMLButtonElement>("deck-edit-undo");
 const sendLabel = $("deck-send-label");
@@ -368,19 +373,20 @@ function setSync(state: SyncState): void {
 		unknown: "The message couldn't be confirmed",
 	};
 	sync.textContent = words[state];
-	// The footer says it too, while the composer is closed.
+	// Keep the sharing state available in More while the composer is closed.
 	$("deck-shared").hidden = state !== "shared" && state !== "pending";
 	$("deck-shared-text").textContent = state === "pending" ? words.pending : words.shared;
 }
 
-/** The request composer is available as soon as the deck opens, including before the first manual edit. */
+/** In expanded views the composer works even before the first manual edit. */
 function syncSend(): void {
 	// The compact button says "Ask"; its accessible name still identifies the host.
 	sendLabel.textContent = `Ask ${assistant()} to edit…`;
 	sendButton.setAttribute("aria-label", sendLabel.textContent);
-	sendButton.disabled = !mounted || sending || silent();
+	sendButton.disabled = Boolean(sendButton.hidden) || !mounted || sending || silent();
 	submitRequest.disabled = sending || !instruction.value.trim() || silent();
 	instruction.readOnly = sending;
+	scope.disabled = sending;
 	sendButton.dataset.unsent = String(unsent && !silent());
 	sendButton.title = sendLabel.textContent;
 	sendButton.setAttribute("aria-controls", requestForm.id);
@@ -397,7 +403,7 @@ const scheduleContext = () => {
 async function sendEditRequest(): Promise<void> {
 	const request = instruction.value.trim();
 	if (!editor || !request || sending || silent() || requestForm.hidden) return;
-	const slide = editor.slideIndex + 1;
+	const target = scope.value === "deck" ? "Across the entire open deck" : `In the open deck, on slide ${editor.slideIndex + 1}`;
 	sending = true;
 	syncSend();
 	try {
@@ -405,13 +411,14 @@ async function sendEditRequest(): Promise<void> {
 		await sendContext();
 		if (silent()) return;
 		const revision = editor.session.documentHash();
-		const result = await app.sendMessage({ role: "user", content: [{ type: "text", text: `In the open deck, on slide ${slide}: ${request}` }] });
+		const result = await app.sendMessage({ role: "user", content: [{ type: "text", text: `${target}: ${request}` }] });
 		if (silent()) return;
 		if (result?.isError) {
 			setSync("refused");
 		} else {
 			if (revision === editor.session.documentHash()) unsent = false;
 			instruction.value = "";
+			scope.value = "slide";
 			setSync("sent");
 			status(sync.textContent ?? "");
 			requestForm.hidden = true;
@@ -462,6 +469,8 @@ function supersede(): void {
 	setSync("none");
 	requestForm.hidden = true;
 	editUndo.hidden = true;
+	$("deck-done").click();
+	setMenu(false);
 	window.getSelection()?.removeAllRanges();
 	if (document.activeElement instanceof HTMLElement && shell.contains(document.activeElement)) document.activeElement.blur();
 	shell.dataset.superseded = "true";
@@ -697,6 +706,7 @@ const offered = (mode: McpUiDisplayMode) => (context.availableDisplayModes ?? []
 function setView(next: View, fromUser = false): void {
 	view = next;
 	shell.dataset.show = next;
+	updateLayout();
 	for (const [index, tab] of tabs.entries()) {
 		const selected = VIEWS[index] === next;
 		tab.setAttribute("aria-selected", String(selected));
@@ -766,18 +776,23 @@ function applyTheme(): void {
  * The layout follows the container the host gives the view (its width, and a fixed or a maximum height), not the display mode: a
  * side panel and full screen are both "fullscreen" and can be 320px or 1600px wide. The host's safe-area insets pad the view.
  */
+function updateLayout(): void {
+	const desktop = context.displayMode === "fullscreen" && root.dataset.size === "wide";
+	shell.toggleAttribute("data-sidebar", desktop && view === "preview");
+	shell.toggleAttribute("data-tools", desktop || !!openedWith || view !== "preview");
+}
+
 function layOut(): void {
 	const box = (context.containerDimensions ?? {}) as { width?: number; maxWidth?: number; height?: number; maxHeight?: number };
 	const width = Math.min(box.width ?? box.maxWidth ?? Number.POSITIVE_INFINITY, window.innerWidth || Number.POSITIVE_INFINITY);
-	// "tiny": 44px targets, under 400px. Under 300px (Cursor's IDE chat pane is about 215px) a mouse keeps the 32px controls, which is what
-	// lets the chrome stay two rows; a finger keeps 44px. "micro": under 300px Undo and Redo move into More, so the second row is the view
-	// switch and Design. Under MIN_WIDTH the view stops shrinking and the frame scrolls sideways (view.css).
+	// Keep touch targets even in the narrowest IDE pane.
 	const coarse = window.matchMedia?.("(pointer: coarse)").matches ?? false;
 	const tiny = width < 400 && (width >= 300 || coarse);
 	const size = width < 300 ? `compact narrow${tiny ? " tiny" : ""} micro` : width < 400 ? "compact narrow tiny" : width < 640 ? "compact narrow" : width < 860 ? "compact" : "wide";
 	// A resize that keeps the layout (a host growing the frame to the view's height) leaves an open More menu open.
 	const relaid = root.dataset.size !== size;
 	root.dataset.size = size;
+	updateLayout();
 	// Renaming opens over the row the name sits in: the whole bar while it is one row, the name's own row once the bar wraps.
 	const ownRow = width < 640;
 	$("deck-title-row").toggleAttribute("data-opf-title-row", ownRow);
@@ -814,7 +829,9 @@ function applyContext(update: Partial<McpUiHostContext>): void {
 	// capability says whether a host draws this control, so this one follows the product the host named.
 	root.dataset.hostExpand = String(isClaude());
 	const can = app.getHostCapabilities();
-	sendButton.hidden = !can?.message;
+	// Inline, the host's chat is already at hand. Keep the draft for the next expansion.
+	sendButton.hidden = !expanded || !can?.message;
+	if (sendButton.hidden) requestForm.hidden = true;
 	// What the host said it is and what it announced that the view acts on, where one look finds it: the More menu (each part wraps
 	// whole), and the footer version's title.
 	const report = hostReport(app.getHostVersion());
@@ -826,26 +843,35 @@ function applyContext(update: Partial<McpUiHostContext>): void {
 	syncSend();
 }
 
-/** The More menu of a phone's bar; it says what each control it stands for says now. */
+/** Keep the same editor commands and host permissions in both the toolbar and More. */
 function setMenu(open: boolean): void {
 	if (open) {
-		const [undo, redo, find, expand, exportItem] = [...menu.querySelectorAll<HTMLButtonElement>("[data-run]")];
-		// Undo and Redo are in More only where the bar has no room for them (view.css shows them under 300px).
-		(undo as HTMLButtonElement).disabled = undoButton.disabled;
-		(redo as HTMLButtonElement).disabled = redoButton.disabled;
-		(find as HTMLButtonElement).hidden = findButton.hidden;
-		(expand as HTMLButtonElement).hidden = expandButton.hidden;
-		(expand as HTMLButtonElement).textContent = expandButton.getAttribute("aria-label");
-		(exportItem as HTMLButtonElement).hidden = $("deck-export").hidden || !$("deck-export").querySelector(".opf-export-trigger");
+		const item = (action: string) => menu.querySelector<HTMLButtonElement>(`[data-run="${action}"]`) as HTMLButtonElement;
+		item("undo").disabled = undoButton.disabled;
+		item("redo").disabled = redoButton.disabled;
+		item("find").hidden = findButton.hidden;
+		item("expand").hidden = expandButton.hidden;
+		item("expand").textContent = expandButton.getAttribute("aria-label");
+		item("export").hidden = $("deck-export").hidden || !$("deck-export").querySelector(".opf-export-trigger");
+		item("open").hidden = openWrap.hidden;
+		item("strip").hidden = view === "source" || (view === "both" && root.dataset.size !== "wide");
+		item("review").hidden = !shell.querySelector(".opf-review-pill");
 	}
 	menu.hidden = !open;
 	moreButton.setAttribute("aria-expanded", String(open));
+	if (open) {
+		menu.scrollTop = 0;
+		[...menu.querySelectorAll<HTMLButtonElement>("button:enabled")].find(button => button.offsetWidth)?.focus({ preventScroll: true });
+	}
 }
 
 function setReviewOpen(open: boolean): void {
 	reviewDrawer.hidden = !open;
 	if (open) reviewClose.focus();
-	else (shell.querySelector(".opf-review-pill") as HTMLElement | null)?.focus();
+	else {
+		const pill = shell.querySelector<HTMLElement>(".opf-review-pill");
+		(pill?.offsetWidth ? pill : moreButton).focus();
+	}
 }
 
 /** A message for the person: under the placeholder slide until the deck is on screen, then in the footer (the editor's status line). */
@@ -962,7 +988,7 @@ async function saveFile(name: string, type: string, data: Blob | string): Promis
  * preview's fonts and catalogs so the file matches the slides. The exporter loads only when this runs. It makes no request: a
  * remote picture stays a labeled placeholder, and an SVG picture's PNG fallback is drawn by the renderer's browser rasterizer.
  */
-async function exportPptx(deck: unknown, request: { signal: AbortSignal; onProgress(progress: { stage?: string; done?: number; total?: number; message?: string }): void }): Promise<{ bytes: Uint8Array; warnings: string[] }> {
+async function exportPptx(deck: unknown, request: { signal: AbortSignal; imageResolver?: ExampleImages["resolve"]; onProgress(progress: { stage?: string; done?: number; total?: number; message?: string }): void }): Promise<{ bytes: Uint8Array; warnings: string[] }> {
 	const check = () => request.signal.throwIfAborted();
 	// An export is a saved copy: every record the deck references is embedded first, so the file is built from the document itself.
 	const whole = embed(structuredClone(deck) as never, { catalogs }).document as unknown as { slides?: unknown[] };
@@ -982,7 +1008,7 @@ async function exportPptx(deck: unknown, request: { signal: AbortSignal; onProgr
 		embedFonts: "open",
 		// The example images the preview draws (read_example_files). Any other file path is refused here, so the exporter does not try
 		// to read it (in a browser that is a request to the view's own origin): it exports the placeholder and notes why.
-		imageResolver: (src: string) => examplePictures.resolve(src) ?? refuseFilePath(src),
+		imageResolver: (src: string) => request.imageResolver?.(src) ?? refuseFilePath(src),
 		onDiagnostic: (item: { code: string; message: string }) => {
 			if (PPTX_NOTES.has(item.code)) notes.add(item.message);
 		},
@@ -1004,7 +1030,7 @@ function refuseFilePath(src: string): undefined {
 	throw new Error(`The viewer reads no file a deck names (${src.length > 80 ? `${src.slice(0, 79)}…` : src}); only images in the deck itself and the bundled examples' own images are exported`);
 }
 /** The exporter's notes worth showing to a person; the rest are layout bookkeeping. */
-const PPTX_NOTES = new Set(["unresolved-asset", "content-placeholder", "chart-data-unplottable", "chart-data-adapted", "chart-map-geodata", "svg-sanitized", "svg-image-rasterized", "watermark-not-exported", "unresolved-reference", "media-provenance-omitted", "variable-example-used"]);
+const PPTX_NOTES = new Set(["unresolved-asset", "content-placeholder", "chart-data-unplottable", "chart-data-adapted", "chart-map-geodata", "chart-map-shapes-unavailable", "svg-sanitized", "svg-image-rasterized", "watermark-not-exported", "unresolved-reference", "media-provenance-omitted", "variable-example-used"]);
 
 /** PNG and the raster parts of a PDF, with the slide handed to the image decoder as a data: URL (the sandbox allows no blob: image). */
 const converters = {
@@ -1051,11 +1077,14 @@ async function openDeck(source: File | string): Promise<void> {
 	const current = () => sequence === openSequence && !silent();
 	try {
 		let deck: unknown;
+		let images: ExampleImages | undefined;
 		let options: Parameters<OpfEditor["setDocument"]>[1];
 		if (typeof source === "string") {
 			const result = await app.callServerTool({ name: "get_catalog_record", arguments: { kind: "examples", id: source } });
 			deck = (result.structuredContent as { record?: unknown } | undefined)?.record;
 			if (result.isError || !deck) throw new Error("The example was unavailable.");
+			images = picturesFor(source);
+			await images.load(deck);
 		} else {
 			let text = "";
 			const read = await readDeckFile({
@@ -1073,7 +1102,12 @@ async function openDeck(source: File | string): Promise<void> {
 		}
 		if (!current()) return;
 		if (ed.session.documentHash() !== revision || paneText() !== initialText || userTyping()) throw new Error("The current deck changed. Open the file or example again.");
-		if (!ed.setDocument(deck, options)) throw new Error("The deck could not be opened.");
+		openingExample = { images };
+		try {
+			if (!ed.setDocument(deck, options)) throw new Error("The deck could not be opened.");
+		} finally {
+			openingExample = undefined;
+		}
 		ed.setSlide(0);
 		setView("preview");
 		status(typeof source === "string" ? `Opened the example ${source}` : `Opened ${source.name}`, true);
@@ -1088,20 +1122,17 @@ async function openDeck(source: File | string): Promise<void> {
 
 const isText = (value: unknown): value is string => typeof value === "string";
 
-async function start(args: ShowDeckArguments): Promise<void> {
+async function start(args: ShowDeckArguments, example?: string): Promise<void> {
 	if (started) return;
 	started = true;
+	shell.toggleAttribute("data-editor", !!openedWith);
+	updateLayout();
 	const format: Format = args.format ?? (isText(args.document) && !/^[\s﻿]*[[{]/.test(args.document) ? "yaml" : "json");
 	status("Drawing the slides…");
 	fonts = await fontsReady;
-	// A JSON deck's example images are read before the first draw, so its pictures do not start as placeholders.
-	if (!isText(args.document) || format === "json") {
-		try {
-			await loadExamplePictures(isText(args.document) ? JSON.parse(args.document) : args.document);
-		} catch {
-			// Text that is not JSON: the editor reports it; the images are read once it is a deck.
-		}
-	}
+	const initialImages = example ? picturesFor(example) : undefined;
+	exampleHistory = exampleImageHistory(initialImages);
+	await initialImages?.load(args.document);
 	const textForm = isText(args.document) && format !== "json";
 	// Export is offered where the host saves files (ui/download-file): the sandbox cannot, and a menu that makes a file nobody gets
 	// would be worse than none.
@@ -1110,18 +1141,31 @@ async function start(args: ShowDeckArguments): Promise<void> {
 	exportSlot.hidden = !canSave;
 	// Edits count from the moment the deck is on screen; the first load is not one.
 	let ready = false;
+	const initialDocument = textForm ? { name: "Untitled", slides: [{ title: " " }] } : args.document;
+	const session = createEditorSession(initialDocument, { nameFromOpeningTitle: args.nameFromOpeningTitle, catalogs, rejectInvalid: true });
+	let scopeChanged = false;
+	// Select the new scope before the canvas reacts to a patch and reads image paths.
+	stopExampleHistory = session.subscribe(change => {
+		if (change.type === "catalogs") return;
+		const previous = exampleHistory.current();
+		const replacedByTool = byTool && change.patches.some(patch => patch.path === "" && patch.op !== "test");
+		const replacement = change.meta?.replaceDocument ? openingExample ?? {}
+			: change.meta?.source === "source-pane" || replacedByTool ? {} : undefined;
+		exampleHistory.change(change.snapshot.undoDepth, change.type, replacement);
+		scopeChanged = exampleHistory.current() !== previous;
+	});
 	// The editor is given the whole view, so its theme covers the viewer's own bar and footer as well as its parts.
 	editor = createOpfEditor(shell, {
 		// JSON (an object or its text) opens as the document; YAML and Markdown open as source text once the editor is ready.
-		...(args.nameFromOpeningTitle ? { session: createEditorSession(args.document, { nameFromOpeningTitle: true, catalogs, rejectInvalid: true }) } : {}),
-		document: textForm ? { name: "Untitled", slides: [{ title: " " }] } : args.document,
+		session,
+		document: initialDocument,
 		fonts,
 		catalogs,
 		fit: "contain",
 		// A link in a slide: a slide link shows that slide; Ctrl or Cmd with a click (or a click once a newer viewer replaced this one) opens the others.
 		onOpenLink: openHostLink,
 		// The example images read through read_example_files, for the slides and the PNG, PDF and SVG exports.
-		imageResolver: (src) => examplePictures.resolve(src),
+		imageResolver: (src) => exampleHistory.current()?.resolve(src),
 		slideActions: "starters",
 		canvas: {
 			titleEnterCommits: true,
@@ -1140,7 +1184,7 @@ async function start(args: ShowDeckArguments): Promise<void> {
 		// Design, Find and Export open the editor's one panel under the bar, in the same place: one at a time, a bottom sheet on a phone.
 		panelAnchor: () => shell.querySelector<HTMLElement>(".deck-bar"),
 		exportMode: phoneQuery?.matches ? "sheet" : "menu",
-		// The footer opens Review and shows its issue count when the deck needs attention.
+		// The header opens Review and shows its issue count when the deck needs attention.
 		labels: { ready: "", reviewPill: { valid: "Review", name: ({ state, text, parts }) => state === "valid" ? "Review deck" : [text, ...parts].join(", ") } },
 		icons: { valid: "M20 6 9 17l-5-5" },
 		source: {
@@ -1148,7 +1192,7 @@ async function start(args: ShowDeckArguments): Promise<void> {
 			onDownload: (file) => saveFile(file.filename, file.mime, file.text),
 		},
 		// The agent handoff is left out of the menu: the deck is already in a conversation with one.
-		...(canSave ? { export: { exportPptx, onDownload: (file: { blob: Blob; fileName: string }) => saveFile(file.fileName, file.blob.type || "application/octet-stream", file.blob), convertOptions: { converters }, items: { agent: false } } as never } : {}),
+		...(canSave ? { export: { exportPptx, getImageResolver: () => exampleHistory.current()?.resolve ?? (() => undefined), onDownload: (file: { blob: Blob; fileName: string }) => saveFile(file.fileName, file.blob.type || "application/octet-stream", file.blob), convertOptions: { converters }, items: { agent: false } } as never } : {}),
 		// The editor's own parts, each in the viewer's element: the deck's name, the review pill (the footer's verdict) and the Review
 		// panel (in a drawer the verdict opens), the Design quick menu (theme, colors, fonts and this slide's layout) and Find and
 		// replace (Ctrl/Cmd F). Undo and Redo are the viewer's icon buttons over the editor's undo() and redo(). The slide navigator
@@ -1175,7 +1219,9 @@ async function start(args: ShowDeckArguments): Promise<void> {
 	editor.on("change", (event) => {
 		// The parts heard the change first: the source pane already shows the deck as it now is.
 		sourceBaseline = paneText();
-		depth = (event.event as { snapshot?: { undoDepth?: number } } | undefined)?.snapshot?.undoDepth ?? (event.canUndo ? openedAt + 1 : 0);
+		const change = event.event;
+		depth = change?.snapshot?.undoDepth ?? (event.canUndo ? openedAt + 1 : 0);
+		if (scopeChanged) void editor?.refresh({ images: true }).catch(() => {});
 		undoButton.disabled = !ready || superseded || depth <= openedAt;
 		redoButton.disabled = !ready || superseded || !event.canRedo;
 		if (!editUndo.hidden) status("");
@@ -1209,6 +1255,7 @@ async function start(args: ShowDeckArguments): Promise<void> {
 		if (message) statusTimer = setTimeout(() => editor?.status(""), STATUS_TIME);
 	});
 	await editor.ready;
+	mountNavigation(shell, editor, !!openedWith);
 	// The source pane calls OPF Markdown "md".
 	if (textForm) editor.setSourceText(args.document as string, { format: format === "markdown" ? "md" : "yaml" });
 	ready = true;
@@ -1230,7 +1277,7 @@ async function start(args: ShowDeckArguments): Promise<void> {
 	await sendContext();
 }
 
-const startOrFail = (args: ShowDeckArguments) => void start(args).catch((error: unknown) => fail(`The deck could not open: ${error instanceof Error ? error.message : String(error)}`));
+const startOrFail = (args: ShowDeckArguments, example?: string) => void start(args, example).catch((error: unknown) => fail(`The deck could not open: ${error instanceof Error ? error.message : String(error)}`));
 
 // -------------------------------------------------------------------------------------------------------------------
 // Wiring.
@@ -1239,9 +1286,11 @@ for (const [index, tab] of tabs.entries()) {
 	tab.addEventListener("click", () => setView(VIEWS[index] as View, true));
 	tab.addEventListener("keydown", (event) => {
 		if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-		const next = tabs[(index + (event.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length] as HTMLButtonElement;
-		next.focus();
-		next.click();
+		event.preventDefault();
+		const visible = tabs.filter(button => button.offsetWidth);
+		const next = visible[(visible.indexOf(tab) + (event.key === "ArrowRight" ? 1 : visible.length - 1)) % visible.length];
+		next?.click();
+		(next?.offsetWidth ? next : moreButton).focus();
 	});
 }
 undoButton.addEventListener("click", () => {
@@ -1269,7 +1318,7 @@ function closeRequest(): void {
 	sendButton.focus();
 }
 function updateQuestion(): void {
-	$("deck-question").textContent = `What should change on slide ${(editor?.slideIndex ?? 0) + 1}?`;
+	$("deck-question").textContent = scope.value === "deck" ? "What should change across the deck?" : `What should change on slide ${(editor?.slideIndex ?? 0) + 1}?`;
 }
 sendButton.addEventListener("click", () => {
 	if (!requestForm.hidden) return closeRequest();
@@ -1278,6 +1327,7 @@ sendButton.addEventListener("click", () => {
 	syncSend();
 	instruction.focus();
 });
+scope.addEventListener("change", updateQuestion);
 instruction.addEventListener("input", syncSend);
 submitRequest.addEventListener("click", () => void sendEditRequest());
 instruction.addEventListener("keydown", event => {
@@ -1298,7 +1348,7 @@ openWrap.addEventListener("keydown", (event) => {
 	if (event.key === "Escape" && !openMenu.hidden) {
 		event.preventDefault();
 		setOpenMenu(false);
-		openButton.focus();
+		(openButton.offsetWidth ? openButton : moreButton).focus();
 	}
 });
 openWrap.addEventListener("focusout", event => {
@@ -1309,7 +1359,7 @@ document.addEventListener("pointerdown", event => {
 }, true);
 deviceButton.addEventListener("click", () => {
 	setOpenMenu(false);
-	openButton.focus();
+	(openButton.offsetWidth ? openButton : moreButton).focus();
 	fileInput.click();
 });
 fileInput.addEventListener("change", () => {
@@ -1321,25 +1371,39 @@ exampleSelect.addEventListener("change", () => {
 	const slug = exampleSelect.value;
 	exampleSelect.value = "";
 	setOpenMenu(false);
-	openButton.focus();
+	(openButton.offsetWidth ? openButton : moreButton).focus();
 	if (slug) void openDeck(slug);
 });
 moreButton.addEventListener("click", () => setMenu(menu.hasAttribute("hidden")));
 // Each item presses the control it stands for, straight from the click (the host opens a larger view only right after a press).
-menu.addEventListener("click", (event) => {
-	const item = (event.target as HTMLElement).closest<HTMLButtonElement>("button");
-	if (!item) return;
-	setMenu(false);
-	const run = item.dataset.run;
-	if (run === "undo") undoButton.click();
+function runCommand(run: string | undefined) {
+	if (run === "strip") $("deck-strip").click();
+	else if (run === "open") setOpenMenu(true);
+	else if (run === "review") setReviewOpen(true);
+	else if (run === "source" || run === "both") setView(run, true);
+	else if (run === "design") $("deck-design").querySelector<HTMLButtonElement>(".opf-design-menu-trigger")?.click();
+	else if (run === "undo") undoButton.click();
 	else if (run === "redo") redoButton.click();
 	else if (run === "find") findButton.click();
 	else if (run === "expand") expandButton.click();
 	else if (run === "export") $("deck-export").querySelector<HTMLButtonElement>(".opf-export-trigger")?.click();
+}
+menu.addEventListener("click", (event) => {
+	const item = (event.target as HTMLElement).closest<HTMLButtonElement>("button");
+	if (!item) return;
+	setMenu(false);
+	moreButton.focus();
+	runCommand(item.dataset.run);
 });
+for (const button of shell.querySelectorAll<HTMLButtonElement>(".deck-quick")) {
+	button.addEventListener("click", () => runCommand(button.dataset.run));
+}
 document.addEventListener("pointerdown", (event) => {
 	if (!menu.hidden && !(event.target as HTMLElement).closest?.("#deck-menu, #deck-more")) setMenu(false);
 }, true);
+menu.addEventListener("focusout", event => {
+	if (event.relatedTarget && !menu.contains(event.relatedTarget as Node) && event.relatedTarget !== moreButton) setMenu(false);
+});
 menu.addEventListener("keydown", (event) => {
 	if (event.key !== "Escape") return;
 	setMenu(false);
@@ -1407,7 +1471,7 @@ app.addEventListener("toolresult", (result) => {
 		const editorEntry = data.editor === true;
 		if (editorEntry) openedWith = { example: textOf(data.example), name: textOf(data.name) };
 		if (editorEntry && Array.isArray(data.examples)) examples = (data.examples as ExampleEntry[]).filter((item) => typeof item?.slug === "string");
-		startOrFail({ document: data.document, nameFromOpeningTitle: editorEntry && data.nameFromOpeningTitle === true });
+		startOrFail({ document: data.document, nameFromOpeningTitle: editorEntry && data.nameFromOpeningTitle === true }, editorEntry ? textOf(data.example) ?? undefined : undefined);
 	} else if (inputWithoutDeck) fail(`${sentence(assistant())} sent no deck.`);
 	else resultWithoutDeck = true;
 });
@@ -1418,6 +1482,7 @@ app.addEventListener("hostcontextchanged", (update) => applyContext(update));
 app.onteardown = async () => {
 	if (contextTimer) await sendContext();
 	tornDown = true;
+	stopExampleHistory?.();
 	channel?.close();
 	syncSend();
 	return {};

@@ -22,7 +22,7 @@ const isGroup = block => object(block) && (block.type === 'group' || (block.type
 export const MAX_COLOR_SLOTS = 100000;
 
 // A reference name: the schema's ColorRef forms other than a hex literal.
-const REFERENCE = /^(?:var:[a-z][a-z0-9-]*|accent[1-6]|dark[12]|light[12]|hyperlink|followedHyperlink|primary|secondary|accent|background|surface|text|textSecondary|good|bad|neutral|highlight|muted)$/;
+const REFERENCE = /^(?:var:[a-z][a-z0-9-]*|accent[1-6]|dark[12]|light[12]|hyperlink|followedHyperlink|primary|secondary|accent|background|surface|text|textSecondary|positive|negative|neutral|highlight|related|muted)$/;
 export const isColorReference = value => typeof value === 'string' && REFERENCE.test(value);
 
 /**

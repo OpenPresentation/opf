@@ -5,7 +5,9 @@ import {autoNumScheme} from './numbered-list.js';
 import {exportHyperlink} from './slide-links.js';
 
 const FIELDS = new Set(['text', 'items', 'bullets']);
-const RUN_KEYS = new Set(['text', 'bold', 'italic', 'underline', 'strikethrough', 'color', 'fontFamily', 'fontSize', 'language', 'link']);
+// FR-13 B: a run's own weight, letterSpacing and capitals are written as the line boxes write them (nativeRunStyle).
+const RUN_KEYS = new Set(['text', 'bold', 'italic', 'underline', 'strikethrough', 'color', 'fontFamily', 'fontSize', 'language', 'link', 'fontWeight', 'letterSpacing', 'caps']);
+const OWN_TYPE = ['fontWeight', 'letterSpacing', 'caps'];
 const runsOf = value => typeof value === 'string' ? [{text: value}] : value;
 const ownText = value => Array.isArray(value) ? value.map(run => typeof run === 'string' ? run : run?.text ?? '').join('') : value;
 const richSupported = value => typeof value === 'string' || Array.isArray(value) && value.every(run => typeof run === 'string' || run && typeof run.text === 'string' && Object.keys(run).every(key => RUN_KEYS.has(key)) && (run.link === undefined || /^(https?:|mailto:|tel:)/i.test(run.link)));
@@ -19,14 +21,50 @@ export function nativeAlignment(item, list) {
   return physicalAlignment(item.alignment ?? 'left', item.text?.directions?.[0]);
 }
 /**
- * The runs core fitted for a text, by index into the value it fitted: the fragments' `run` objects, which carry what core decided about the
- * run's look (the emphasis color of a display message's bold words, a legible color on a message surface). The measured export draws these
- * (richFitLineRuns); a native body reads the same objects, so both write one color for one run (opf#1553).
+ * The runs core fitted for a text, by index into the value it fitted: each run's first fragment, whose `run` carries what core decided about
+ * the run's look (the emphasis color of a display message's bold words, a legible color on a message surface) and whose `style` is the
+ * run's composed style (FR-13: its weight face, capitals and letterSpacing). The measured export draws these (richFitLineRuns); a native
+ * body reads the same objects, so both write one color and one style for one run (opf#1553).
  */
 function fittedRuns(fit) {
   const runs = new Map();
-  for (const line of fit?.richLines ?? []) for (const fragment of line.fragments) if (!fragment.kind && !runs.has(fragment.runIndex)) runs.set(fragment.runIndex, fragment.run);
+  for (const line of fit?.richLines ?? []) for (const fragment of line.fragments) if (!fragment.kind && !runs.has(fragment.runIndex)) runs.set(fragment.runIndex, fragment);
   return runs;
+}
+/** The fitted fragment of `run` at `runIndex`, where core fitted this run (the same text at the same index). */
+const fittedFragment = (fitted, runIndex, run) => {
+  const fragment = fitted?.get(runIndex);
+  return fragment?.run?.text === run.text ? fragment : undefined;
+};
+/**
+ * FR-13 B: the style a native body's run is measured (nativeBodyLines) and written (addNativeBody) with, so the two agree. A run with a
+ * weight, letterSpacing or capitals of its own takes core's composed style of its fitted fragment, the style the line boxes write
+ * (richFitLineRuns: the weight's named face, cap, spc); any other run takes the block's style (its own weight, letterSpacing and capitals
+ * included) with the run's family, bold and italic, as before.
+ */
+export function nativeRunStyle(base, run, fragment, textMeasurement) {
+  if (fragment?.style && OWN_TYPE.some(key => run[key] !== undefined)) return fragment.style;
+  return resolveTextStyle({...base, fontFamily: run.fontFamily ?? base.fontFamily,
+    fontWeight: run.bold === undefined ? base.fontWeight : run.bold ? 700 : 400, italic: run.italic ?? base.italic}, textMeasurement);
+}
+/**
+ * FR-13 B: the space core put before each paragraph of a text (px, by paragraph; the first is 0): the gap between the line that ends a
+ * paragraph at a hard break and the next line, which is the block's paragraphSpacing. Undefined when core's lines are not the text's.
+ */
+export function paragraphGaps(fit, value) {
+  const whole = ownText(value), lines = fit?.lines ?? [], rich = fit?.richLines, gaps = [0];
+  if (typeof whole !== 'string' || !rich) return gaps;
+  if (rich.length !== lines.length) return undefined;
+  let cursor = 0;
+  for (const [index, line] of lines.entries()) {
+    if (!whole.startsWith(line, cursor)) return undefined;
+    cursor += line.length;
+    const hard = /^(?:\r\n|\r|\n)/.exec(whole.slice(cursor));
+    if (!hard || index === lines.length - 1) continue;
+    cursor += hard[0].length;
+    gaps.push(Math.max(0, rich[index + 1].y - (rich[index].y + rich[index].height)));
+  }
+  return gaps;
 }
 // An LTR deck does not ask core for paragraph directions. Conservatively reject
 // RTL letters anywhere (including an embedded phrase), using core's own script rule.
@@ -107,10 +145,13 @@ function planOne(item, geometry, automatic, reject, textMeasurement, collectMeas
     values = item.value.map(entry => entry && !Array.isArray(entry) && typeof entry === 'object' ? entry.text : entry);
     if (values.some(value => /[\r\n]/.test(ownText(value)))) { reject('unsupported-list'); return undefined; }
   } else values = [item.runs ?? item.value]; // LH-63: a run-in heading's bold first words are runs
-  // FR-13: a body PowerPoint would wrap itself cannot keep the author's paragraph spacing (core's rich lines of a plain text), small
-  // capitals, capitals or a weight of the block's own; it keeps its measured shapes.
-  const style = item.textStyle ?? {};
-  if ((!list && !item.runs && typeof item.value === 'string' && item.text?.richLines) || style.caps || style.smallCaps || style.requestedWeight !== undefined) {
+  // FR-13 B: the block's lineHeight (core's line pitch), paragraphSpacing (paragraphGaps, space before), weight, letterSpacing and
+  // capitals, and a run's own weight, letterSpacing and capitals, are written into the native paragraphs and runs and measured with them
+  // (nativeRunStyle). A text whose lines core's rich lines do not follow, or a run with its own type that core did not fit, cannot be.
+  const fits = list ? item.text?.listEntries?.map(entry => entry.text) : [item.text];
+  if (!list && !paragraphGaps(item.text, values[0])) { reject('unsupported-text'); return undefined; }
+  if (values.some((value, index) => Array.isArray(value) && value.some((run, runIndex) => run && typeof run === 'object' && run.text !== '' &&
+    OWN_TYPE.some(key => run[key] !== undefined) && !fittedFragment(fittedRuns(fits?.[index]), runIndex, run)?.style))) {
     reject('unsupported-text'); return undefined;
   }
   if (values.some(value => !richSupported(value))) {
@@ -125,7 +166,7 @@ function planOne(item, geometry, automatic, reject, textMeasurement, collectMeas
   // RR-105 (opf#1089): PowerPoint wraps the body itself, so its box must keep core's lines whole (see nativeWrapBox); a body whose lines
   // PowerPoint could break differently at any width keeps its measured shapes.
   const limits = item.frameBox ? {left: item.frameBox.x + CARD_BORDER, right: item.frameBox.x + item.frameBox.width - CARD_BORDER} : {left: 0, right: geometry.width ?? Infinity};
-  const wrap = nativeWrapBox(item, values, list, limits, textMeasurement, collectMeasurement);
+  const wrap = nativeWrapBox(item, values, list, limits, textMeasurement, collectMeasurement, fits);
   if (!wrap) { reject('tight-wrap'); return undefined; }
   if (item.frameBox) return {item, values, list, ...(numbering ? {numbering} : {}), region: region?.name ?? 'Body', box: {...item.box}, anchor: 'top', carded: true, wrap};
   // LH-48: core sets a lone block that fills too little of the body in the middle of its region; the placeholder anchors it there too.
@@ -141,14 +182,16 @@ function planOne(item, geometry, automatic, reject, textMeasurement, collectMeas
 }
 
 /**
- * The text's own height as PowerPoint stacks it (px): each line at its paragraph's exact spacing (a:lnSpc a:spcPts, which PptxGenJS
+ * The text's own height as PowerPoint stacks it (px): each line at its paragraph's exact spacing (a:lnSpc a:spcPts, which the package writer
  * writes in whole hundredths of a point) and each later list entry's space before (a:spcBef), with no space after and no insets
  * (addNativeBody and nativeBodyDefaults write both as 0). It is what PowerPoint centers in a box anchored in the middle, and what it
  * puts against the bottom of one anchored at the bottom.
  */
 export function nativeTextHeight(item, list) {
   const points = value => Math.round(value * 100) / 100;
-  if (!list) return (item.text.lines?.length ?? 1) * points(item.text.lineHeight * .75) / .75;
+  // FR-13 B: a text's paragraphs stand apart by core's paragraph gaps (paragraphSpacing), written as space before.
+  if (!list) return (item.text.lines?.length ?? 1) * points(item.text.lineHeight * .75) / .75 +
+    (paragraphGaps(item.text, item.runs ?? item.value) ?? []).reduce((total, gap) => total + (gap > 0 ? points(gap * .75) / .75 : 0), 0);
   const entries = item.text.listEntries;
   return entries.reduce((total, entry, index) => {
     const previous = entries[index - 1];
@@ -218,20 +261,23 @@ const HYPHEN = /[-‐‒–—]/u;
  * PowerPoint receives them (no-break spaces bound, each run in its own face and written size). Undefined when core's lines are not the
  * paragraphs' text (nothing can then be verified).
  */
-export function nativeBodyLines(item, values, list, textMeasurement) {
+export function nativeBodyLines(item, values, list, textMeasurement, fits) {
   const base = item.textStyle, measurers = new Map();
-  const measurer = run => {
-    const style = resolveTextStyle({...base, fontFamily: run.fontFamily ?? base.fontFamily,
-      fontWeight: run.bold === undefined ? base.fontWeight : run.bold ? 700 : 400, italic: run.italic ?? base.italic}, textMeasurement);
-    const key = `${style.fontFamily}|${style.fontWeight}|${style.italic ? 1 : 0}`;
+  // FR-13 B: each run is measured in the style it is written with (nativeRunStyle): its face, capitals (small capitals at their scale) and
+  // letterSpacing, which textWidthMeasurer adds. Without `fits` (a title) a run takes the block's style with its family, bold and italic.
+  const measurer = (run, fragment) => {
+    const style = nativeRunStyle(base, run, fragment, textMeasurement);
+    const key = JSON.stringify([style.fontFamily, style.fontFace?.family, style.fontWeight, style.requestedWeight, !!style.italic, !!style.caps, !!style.smallCaps, style.letterSpacing ?? 0]);
     if (!measurers.has(key)) measurers.set(key, textWidthMeasurer(style, textMeasurement));
     return measurers.get(key);
   };
   const paragraphs = [];
-  const source = (value, lines) => {
+  const source = (value, lines, fit) => {
     // One value: its runs (bound as written) and its lines; a text value's hard breaks start new paragraphs.
     const authored = runsOf(value).map(entry => typeof entry === 'string' ? {text: entry} : entry);
-    const runs = authored.map(run => ({text: bindNoBreak(run.text), size: run.fontSize !== undefined ? run.fontSize / .75 : item.text.fontSize, measure: measurer(run)}));
+    const fitted = fits ? fittedRuns(fit) : undefined;
+    const runs = authored.map((run, runIndex) => ({text: bindNoBreak(run.text), size: run.fontSize !== undefined ? run.fontSize / .75 : item.text.fontSize,
+      measure: measurer(run, fitted && fittedFragment(fitted, runIndex, run))}));
     // Core's lines are slices of the authored text; binding no-break spaces keeps every offset.
     const whole = authored.map(run => run.text).join('');
     let cursor = 0, current = {runs, lines: []};
@@ -246,8 +292,8 @@ export function nativeBodyLines(item, values, list, textMeasurement) {
     return cursor === whole.length;
   };
   if (list) {
-    if (!values.every((value, index) => source(value, item.text.listEntries[index]?.text?.lines ?? []))) return undefined;
-  } else if (!source(values[0], item.text.lines ?? [])) return undefined;
+    if (!values.every((value, index) => source(value, item.text.listEntries[index]?.text?.lines ?? [], fits?.[index]))) return undefined;
+  } else if (!source(values[0], item.text.lines ?? [], fits?.[0])) return undefined;
   const width = (runs, start, end) => {
     let total = 0, offset = 0;
     for (const run of runs) {
@@ -266,8 +312,8 @@ export function nativeBodyLines(item, values, list, textMeasurement) {
  * breakable space or through a hyphen, or its first character after a break inside a word. A box that wraps between the two keeps the
  * lines. Undefined when the lines cannot be verified.
  */
-export function nativeWrapWidths(item, values, list, textMeasurement) {
-  const text = nativeBodyLines(item, values, list, textMeasurement);
+export function nativeWrapWidths(item, values, list, textMeasurement, fits) {
+  const text = nativeBodyLines(item, values, list, textMeasurement, fits);
   if (!text) return undefined;
   let widest = 0, unbroken = Infinity;
   for (const {runs, lines} of text.paragraphs) {
@@ -297,9 +343,9 @@ export function nativeWrapWidths(item, values, list, textMeasurement) {
  * never past `limits` (a card's inner edge, else the slide) on the side the alignment grows (both sides for centered text, which keeps its
  * center). Undefined when no width keeps every line.
  */
-export function nativeWrapBox(item, values, list, limits, textMeasurement, collectMeasurement) {
+export function nativeWrapBox(item, values, list, limits, textMeasurement, collectMeasurement, fits) {
   const indent = list ? item.text.listEntries[0].marker.indent : 0, wrapWidth = item.box.width - indent;
-  const widths = wrapWidth > 0 ? nativeWrapWidths(item, values, list, textMeasurement) : undefined;
+  const widths = wrapWidth > 0 ? nativeWrapWidths(item, values, list, textMeasurement, fits) : undefined;
   if (!widths) return undefined;
   const margin = WRAP_MARGIN * wrapWidth;
   const style = resolveTextStyle(item.textStyle, textMeasurement);
@@ -367,6 +413,9 @@ function nativeNumbering(entries) {
 }
 
 /** Whole authored paragraphs, retaining hard breaks only. Styling uses selected native families. */
+/** FR-13: a letterSpacing in em as PowerPoint's spc in points at `fontSize` points (the package writer's charSpacing), on PowerPoint's 0.01 pt grid. */
+const letterSpacingPoints = (em, fontSize) => Math.round(em * fontSize * 100) / 100;
+
 export function addNativeBody(slide, plan, context, options, helpers) {
   const {item, values, list, box, anchor} = plan;
   const base = item.textStyle;
@@ -381,12 +430,18 @@ export function addNativeBody(slide, plan, context, options, helpers) {
       const authored = typeof source === 'string' ? {text: source} : source;
       // opf#1553: the color of a fitted run (core's emphasis) is the color of the native run.
       // It is read only where the fitted run is this run (the same text at the same index).
-      const run = fitted.get(runIndex)?.text === authored.text ? {...authored, color: fitted.get(runIndex).color} : authored;
-      const style = resolveTextStyle({...base, fontFamily: run.fontFamily ?? base.fontFamily,
-        fontWeight: run.bold === undefined ? base.fontWeight : run.bold ? 700 : 400, italic: run.italic ?? base.italic}, options.textMeasurement);
+      const fragment = fittedFragment(fitted, runIndex, authored);
+      const run = fragment ? {...authored, color: fragment.run.color} : authored;
+      // FR-13 B: the style nativeWrapBox measured this run with (nativeRunStyle).
+      const style = nativeRunStyle(base, authored, fragment, options.textMeasurement);
       const hex = helpers.exportColor(run.color, context, context.colors.text);
       const color = helpers.linkColor(run, helpers.nativeColor(run.color, hex, context, context.textColor), context);
-      const runOptions = {...helpers.nativeFontOptions(style), fontSize: run.fontSize ?? item.text.fontSize * .75,
+      const fontSize = run.fontSize ?? item.text.fontSize * .75;
+      // FR-13 B: the run's weight face (nativeFontOptions), capitals (cap="all" or "small"; an authored caps "none" under capitals is
+      // cap="none") and letterSpacing (spc in points at the run's size), as the measured shapes write them (eyebrowOptions). nativeWrapBox
+      // measured core's lines with them (textWidthMeasurer).
+      const runOptions = {...helpers.nativeFontOptions(style), fontSize, ...(authored.caps === 'none' ? {caps: 'none'} : {}),
+        ...helpers.eyebrowOptions(style, run.fontSize !== undefined ? run.fontSize / .75 : item.text.fontSize),
         color, transparency: hex.length === 8 ? (1 - parseInt(hex.slice(6), 16) / 255) * 100 : 0,
         underline: run.underline ? {style: 'sng', color} : {style: 'none'}, strike: run.strikethrough ? 'sngStrike' : undefined,
         hyperlink: exportHyperlink(run.link, context), ...helpers.langOptions(context, run.language)};
@@ -403,15 +458,18 @@ export function addNativeBody(slide, plan, context, options, helpers) {
     }
   }
   const indent = list ? item.text.listEntries[0].marker.indent * .75 : undefined;
-  const paragraphOptions = !list ? {bullet: false} : plan.numbering ? {bullet: {type: 'number', style: plan.numbering.style, startAt: plan.numbering.startAt, indent}, hanging: indent / 4, indentLevel: 0}
-    : {bullet: {characterCode: '2022', indent}, hanging: indent / 4, indentLevel: 0};
+  const paragraphOptions = !list ? {bullet: false} : plan.numbering ? {bullet: {type: 'number', style: plan.numbering.style, startAt: plan.numbering.startAt, indent}, indentLevel: 0}
+    : {bullet: {characterCode: '2022', indent}, indentLevel: 0};
   // LH-98: core's measured line pitch as exact spacing, as native titles write it, and core's gap between list entries as space before
   // each later entry, so the native body ends where core's body box ends. A multiple (122%) applies to the face's own line height
   // (its ascent plus descent), which draws lines about 20% taller than core measured. A list entry is one paragraph (an entry with a
   // hard break falls back to measured shapes), so paragraph `index` is entry `index`.
   const entries = list ? item.text.listEntries : undefined;
   const pitch = index => (entries?.[index]?.text ?? item.text).lineHeight * .75;
+  // FR-13 B: a text's paragraphSpacing is core's gap before each later paragraph (paragraphGaps), written as space before.
+  const textGaps = list ? undefined : paragraphGaps(item.text, values[0]) ?? [];
   const gapBefore = index => {
+    if (!list) return (textGaps[index] ?? 0) * .75;
     const entry = entries?.[index], previous = entries?.[index - 1];
     return entry && previous ? Math.max(0, entry.textBox.y - (previous.textBox.y + previous.textBox.height)) * .75 : 0;
   };
@@ -426,10 +484,13 @@ export function addNativeBody(slide, plan, context, options, helpers) {
   // RR-105: the box wraps where core wrapped (nativeWrapBox), at the item's columns (a region can be wider than core's measure).
   const {x, width} = plan.wrap;
   slide.addText(runs, {...helpers.textBoxOptions({x: x / 96, y: box.y / 96, w: width / 96, h: box.height / 96}, context, item.text.fontSize * .75),
-    ...baseFont, ...paragraphOptions, objectName, align: nativeAlignment(item, list), valign: {top: 'top', middle: 'mid', bottom: 'bottom'}[anchor],
+    ...baseFont, ...paragraphOptions, objectName, align: nativeAlignment(item, list), valign: {top: 'top', middle: 'middle', bottom: 'bottom'}[anchor],
     fit: 'none', wrap: true, lineSpacing: pitch(0), lineSpacingMultiple: undefined, bold: false, italic: false});
-  // Defaults for blank/appended paragraphs must name the selected family too.
-  const defaults = `<a:defRPr sz="${Math.round(item.text.fontSize * 75)}" b="${baseFont.bold ? 1 : 0}" i="${baseFont.italic ? 1 : 0}"><a:solidFill>${helpers.solidColorXml(context.textColor)}</a:solidFill><a:latin typeface="${escapeXml(baseFont.fontFace)}"/></a:defRPr>`;
+  // Defaults for blank/appended paragraphs must name the selected family too, and keep the block's letter spacing.
+  const spc = base.letterSpacing ? ` spc="${Math.round(letterSpacingPoints(base.letterSpacing, item.text.fontSize * .75) * 100)}"` : '';
+  // FR-13 B: and the block's capitals (ST_TextCharacterProperties order: sz, b, i, cap, spc).
+  const cap = base.caps ? ' cap="all"' : base.smallCaps ? ' cap="small"' : '';
+  const defaults = `<a:defRPr sz="${Math.round(item.text.fontSize * 75)}" b="${baseFont.bold ? 1 : 0}" i="${baseFont.italic ? 1 : 0}"${cap}${spc}><a:solidFill>${helpers.solidColorXml(context.textColor)}</a:solidFill><a:latin typeface="${escapeXml(baseFont.fontFace)}"/></a:defRPr>`;
   return {objectName, defaults};
 }
 
@@ -483,7 +544,7 @@ const zeroParagraphSpace = pPr => {
 };
 
 /**
- * opf#1552: the weight and slant of every run, written (`b="0"` and `i="0"` too). The vendored writer emits `b` and `i` only when set, so a
+ * opf#1552: the weight and slant of every run, written (`b="0"` and `i="0"` too). The package writer emits `b` and `i` only when set, so a
  * regular run carried neither and read them from a level-1 paragraph's chain: the shape's list style (`a:lvl1pPr`), then the layout's
  * placeholder, which is bold where the layout's sample text was (template-layouts.js writes `b="1"` into every level). The list style's
  * `a:defPPr` is not one of the level styles and never reached the runs. Every other run property the layout's placeholder can set (size,
@@ -497,6 +558,22 @@ const explicitStyle = attributes => {
   }
   return attributes;
 };
+
+/**
+ * FR-13 C: a subtitle bound to the Subtitle placeholder keeps the look of the free text box it was: no autofit (the placeholder's own
+ * cannot shrink or move it), no space before or after a paragraph (the master's body style, which a Subtitle placeholder follows, has
+ * space before), and every run's weight and slant written (a layout whose subtitle sample is bold makes its levels bold).
+ */
+export function nativeSubtitles(xml, names) {
+  if (!names?.size) return xml;
+  return xml.replace(/<p:sp>[\s\S]*?<\/p:sp>/g, shape => {
+    const name = shape.match(/<p:cNvPr\b[^>]*\bname="([^"]*)"/)?.[1];
+    if (!names.has(name)) return shape;
+    shape = shape.replace(/(<a:bodyPr\b[^>]*?)(?:\/>|>[\s\S]*?<\/a:bodyPr>)/, '$1><a:noAutofit/></a:bodyPr>');
+    shape = shape.replace(/<a:pPr\b([^>]*?)\/>|<a:pPr\b[^>]*>[\s\S]*?<\/a:pPr>/g, (pPr, empty) => empty !== undefined ? `<a:pPr${empty}>${NO_SPACE_BEFORE}${NO_SPACE_AFTER}</a:pPr>` : zeroParagraphSpace(pPr));
+    return shape.replace(/<a:rPr\b([^>]*?)(\/?)>/g, (rPr, attributes, empty) => `<a:rPr${explicitStyle(attributes)}${empty}>`);
+  });
+}
 
 /** Only prototype objects receive explicit no-autofit and paragraph typing defaults. */
 export function nativeBodyDefaults(xml, records) {

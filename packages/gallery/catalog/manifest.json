@@ -20,19 +20,19 @@
     "chart-types": {
       "mode": "mirror",
       "records": 33,
-      "contentSha256": "fdadc47bcb98bf37667cc8a21f34646a9338eee5acac4445b0b885e650568ae9",
+      "contentSha256": "7189dc0a0b51a203af47123b34d7cb848c7763e48bcbf050ce5e3a6e50295bcd",
       "gallery": {
         "records": 33,
-        "contentSha256": "fdadc47bcb98bf37667cc8a21f34646a9338eee5acac4445b0b885e650568ae9"
+        "contentSha256": "7189dc0a0b51a203af47123b34d7cb848c7763e48bcbf050ce5e3a6e50295bcd"
       }
     },
     "color-schemes": {
       "mode": "mirror",
       "records": 16,
-      "contentSha256": "563eb4b05013fb45dd240b1544edff0b40f2d5c1433c8ee8b7920a034d2f83c9",
+      "contentSha256": "e6995a5d9f3303b883ca56a3e4712bf8285d41149eefd1da489c7bd253f497e0",
       "gallery": {
         "records": 16,
-        "contentSha256": "563eb4b05013fb45dd240b1544edff0b40f2d5c1433c8ee8b7920a034d2f83c9"
+        "contentSha256": "e6995a5d9f3303b883ca56a3e4712bf8285d41149eefd1da489c7bd253f497e0"
       }
     },
     "font-schemes": {
@@ -65,10 +65,10 @@
     "layouts": {
       "mode": "mirror",
       "records": 48,
-      "contentSha256": "9c68cdfd6221e36f60bd6a283c256211edb0190cbaa242e011f0429468633928",
+      "contentSha256": "377ae3a96cee10563941baa9ae60ed1b4adad2d432ed2da9dc4201052258ae6d",
       "gallery": {
         "records": 48,
-        "contentSha256": "9c68cdfd6221e36f60bd6a283c256211edb0190cbaa242e011f0429468633928"
+        "contentSha256": "377ae3a96cee10563941baa9ae60ed1b4adad2d432ed2da9dc4201052258ae6d"
       }
     },
     "narratives": {
@@ -100,11 +100,11 @@
     },
     "themes": {
       "mode": "mirror",
-      "records": 3,
-      "contentSha256": "9f4ac99b8c378b4d7061afc1084b5a1cd27e645ee3bdc35e6ee2a0fd6a39476e",
+      "records": 6,
+      "contentSha256": "dc24c8d8d9570eaf24221d95192a01999f157d013a055f99466d28cebe632cfa",
       "gallery": {
-        "records": 3,
-        "contentSha256": "9f4ac99b8c378b4d7061afc1084b5a1cd27e645ee3bdc35e6ee2a0fd6a39476e"
+        "records": 6,
+        "contentSha256": "dc24c8d8d9570eaf24221d95192a01999f157d013a055f99466d28cebe632cfa"
       }
     },
     "tones": {

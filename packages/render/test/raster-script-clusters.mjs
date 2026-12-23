@@ -1,145 +1,99 @@
-// RR-17 (FF-44): the raster path draws complex scripts cluster by cluster (src/raster-text.js). Covers the cluster segmentation, the
-// rewrite of hand-written SVG text (outlines for Devanagari, pinned clusters for Thai, text-anchor middle and end, textLength, nested
-// and positioned tspans, whitespace collapsing, what is left alone), real toSvg output through toPng and toPdf with
-// loadFonts({pack: 'office', scripts: 'auto', presentation}) for Hindi, Thai, Myanmar, Korean and mixed Latin lines (ink width
-// equal to the measured advance, deterministic bytes), and that Latin output is byte-identical to resvg's own.
+// The raster path places Korean grapheme by grapheme (src/raster-text.js) and leaves every other script to resvg. Covers the rewrite of
+// hand-written SVG text (text-anchor middle and end, textLength, nested and positioned tspans, whitespace collapsing, what is left
+// alone), real toSvg output through toPng and toPdf with loadFonts({pack: 'office', scripts: 'auto', presentation}) for Hindi, Thai,
+// Myanmar, Korean, Khmer and mixed Latin lines (ink width equal to the measured advance, deterministic bytes), and that other text
+// reaches resvg unchanged.
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
 import {validate} from '@openpresentation/opf';
 import {toPng, toPdf, toSvg} from '../dist/index.js';
 import {loadFonts} from '../dist/fonts-node.js';
-import {clusterPieces, pinScriptClusters} from '../dist/raster-text.js';
+import {dropScriptTextLength, pinScriptClusters} from '../dist/raster-text.js';
 
-const pieces = text => clusterPieces(text).map(piece => text.slice(piece.start, piece.end));
-const affected = text => clusterPieces(text).map(piece => piece.affected);
+const KO = '분기 검토', FAMILY = 'Noto Sans KR';
+const korean = {$schema: 'https://openpresentation.org/schema/opf/v1', name: 'Korean hand-written SVG', language: 'ko', slides: [{title: KO, text: '2026년 Q3 보고서'}]};
+assert.equal(validate(korean, {only: ['format']}).valid, true);
+const {fontFiles, registry} = await loadFonts({pack: 'office', scripts: 'auto', presentation: korean});
+const measure = text => registry.textMeasurement.measure(text, 40, {fontFamily: FAMILY, fontWeight: 400, lang: 'ko'});
+const svgOf = (body, lang = 'ko') => `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="200" xml:lang="${lang}"><rect width="100%" height="100%" fill="#fff"/>${body}</svg>`;
+const line = (attrs = '', text = KO) => `<text x="40" y="100" font-family="${FAMILY}, sans-serif" font-size="40" xml:space="preserve"${attrs}>${text}</text>`;
+const starts = markup => [...markup.matchAll(/<text x="([-\d.]+)" y="([-\d.]+)"/g)].map(found => [Number(found[1]), Number(found[2])]);
+const near = (actual, expected, message) => assert.ok(Math.abs(actual - expected) < 0.5, `${message}: ${actual} vs ${expected}`);
 
-// Segmentation: HarfBuzz syllables (graphemes joined across a virama, coeng or Myanmar virama), runs of other text as one piece.
-assert.deepEqual(pieces('भाषा कामा'), ['भा', 'षा', ' ', 'का', 'मा']);
-assert.deepEqual(pieces('विज्ञान क्षत्रिय'), ['वि', 'ज्ञा', 'न', ' ', 'क्ष', 'त्रि', 'य']);
-assert.deepEqual(pieces('कार्य'), ['का', 'र्य'], 'reph stays with its syllable');
-assert.deepEqual(pieces('क्‌ष'), ['क्‌', 'ष'], 'ZWNJ after the halant ends the syllable');
-assert.deepEqual(pieces('ක්‍ෂ'), ['ක්‍ෂ'], 'Sinhala al-lakuna with ZWJ joins');
-assert.deepEqual(pieces('ក្រុម ស្រី'), ['ក្រុ', 'ម', ' ', 'ស្រី'], 'Khmer coeng joins');
-assert.deepEqual(pieces('မြန်မာ မင်္ဂလာ ကျေးဇူး'), ['မြ', 'န်', 'မာ', ' ', 'မ', 'င်္ဂ', 'လာ', ' ', 'ကျေး', 'ဇူး'], 'Myanmar vowel sign aa, visarga and kinzi join');
-assert.deepEqual(pieces('สำนักงาน คำสั่ง'), ['สำ', 'นั', 'ก', 'ง', 'า', 'น', ' ', 'คำ', 'สั่', 'ง'], 'Thai sara am and tone marks stay with the consonant, sara aa is its own cluster');
-assert.deepEqual(pieces('கொ கை'), ['கொ', ' ', 'கை'], 'Tamil split vowels stay with the consonant');
-assert.deepEqual(pieces('रिपोर्ट Q3 2026 और OPF'), ['रि', 'पो', 'र्ट', ' Q3 2026 ', 'औ', 'र', ' OPF']);
-assert.deepEqual(affected('रिपोर्ट Q3'), [true, true, true, false]);
-assert.deepEqual(pieces('Quarterly review 2026'), ['Quarterly review 2026'], 'text without an affected script is one piece');
-assert.deepEqual(clusterPieces('한글 한', true).map(piece => piece.affected), [true, true, true, true], 'KOR text pins every grapheme');
+// Only Korean in a Korean-language text is rewritten.
+for (const svg of [
+  svgOf('<text x="40" y="100" font-family="Roboto" font-size="40" textLength="300" lengthAdjust="spacingAndGlyphs" text-anchor="middle">Quarterly review</text>'),
+  svgOf(line(), 'en'),
+  svgOf('<text x="40" y="100" font-family="Noto Sans Devanagari" font-size="40">भाषा कामा</text>', 'hi'),
+  svgOf('<text x="40" y="100" font-family="Noto Sans Thai" font-size="40">สำนักงาน คำสั่ง</text>', 'th'),
+]) assert.equal(await pinScriptClusters(svg, {fontFiles}), svg);
 
-const hindi = {$schema: 'https://openpresentation.org/schema/opf/v1', name: 'Hindi', language: 'hi', slides: [{title: 'हिन्दी भाषा में तिमाही समीक्षा', text: 'रिपोर्ट Q3 2026 और OPF: विज्ञान क्षत्रिय श्रीमान द्वार'}]};
-// The hand-written positive SVG fixtures below draw these exact families at400normal.
-// Eligibility in an explicit script list does not request unrelated physical faces on a presentation-aware handle.
-const handSamples = [
-  ['Noto Sans Devanagari', `${hindi.slides[0].title} ${hindi.slides[0].text} भाषा कामा`],
-  ['Noto Sans Thai', 'สำนักงาน Q3 คำสั่ง'],
-  ['Roboto', 'Quarterly review'],
-  ['Intos', 'Q3 2026 '],
-];
-const manualPresentation = {...hindi, name: 'Actual hand-SVG font inputs', slides: handSamples.map(([fontFamily, text], index) => ({id: `manual-${index}`, text: [{text, fontFamily, bold: false, italic: false}]}))};
-assert.equal(validate(manualPresentation, {only: ['format']}).valid, true, 'manual font preparation is one valid OPF presentation');
-const prepared = await loadFonts({pack: 'office', scripts: ['Deva', 'Thai', 'Mymr', 'Kore'], presentation: manualPresentation}), {registry} = prepared;
-for (const [family, text] of handSamples) {
-  const face = registry.resolveFont({fontFamily: family, fontWeight: 400, italic: false});
-  assert.equal(face.resolvedFamily, family);
-  assert.equal(face.resolvedWeight, 400);
-  assert.ok(registry.textMeasurement.measure(text, 40, {fontFamily: family, fontWeight: 400, italic: false}) > 0, 'each actual hand-SVG family strictly covers its source text');
-}
-assert.ok(!registry.describeFaces().some((face) => ['Noto Sans Myanmar', 'Noto Sans KR'].includes(face.family)), 'unused eligible scripts do not load physical faces; the real exports below prepare their own needs');
-const fontFiles = prepared.fontFiles;
-const measure = (text, size, family, lang) => registry.textMeasurement.measure(text, size, {fontFamily: family, fontWeight: 400, lang});
-const svgOf = (body, attrs = '') => `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="200" xml:lang="hi"${attrs}><rect width="100%" height="100%" fill="#fff"/>${body}</svg>`;
-const firstX = markup => Number(/<path[^>]*transform="translate\(([-\d.]+) |<text x="([-\d.]+)"/.exec(markup).slice(1).find(Boolean));
-const pathStarts = markup => [...markup.matchAll(/<path[^>]*transform="translate\(([-\d.]+) ([-\d.]+)\)/g)].map(found => [Number(found[1]), Number(found[2])]);
-const textStarts = markup => [...markup.matchAll(/<text x="([-\d.]+)" y="([-\d.]+)"/g)].map(found => [Number(found[1]), Number(found[2])]);
-
-// Latin text is left byte-identical, affected scripts become a group of positioned pieces.
+// A group with the text's attributes minus its position, and one positioned text per grapheme.
 {
-  const latin = svgOf('<text x="40" y="100" font-family="Roboto" font-size="40" textLength="300" lengthAdjust="spacingAndGlyphs" text-anchor="middle">Quarterly review</text>');
-  assert.equal(await pinScriptClusters(latin, {fontFiles}), latin);
-  const devanagari = svgOf('<text x="40" y="100" font-family="Noto Sans Devanagari, sans-serif" font-size="40" fill="#123456" data-opf-path="slides.0.title" xml:space="preserve">भाषा कामा</text>');
-  const pinned = await pinScriptClusters(devanagari, {fontFiles});
-  assert.notEqual(pinned, devanagari);
-  assert.match(pinned, /<g font-family="Noto Sans Devanagari, sans-serif" font-size="40" fill="#123456" data-opf-path="slides.0.title" xml:space="preserve">/, 'the group keeps the text attributes minus its position');
-  assert.deepEqual(pinned.match(/<text [^>]*>[^<]*<\/text>/g), ['<text x="111.96" y="100" text-anchor="start" xml:space="preserve"> </text>'], 'Devanagari clusters are fontkit outlines; only the space is a text piece');
-  const starts = pathStarts(pinned);
-  assert.equal(starts.length, 8, `one path per glyph (भ ा ष ा क ा म ा): ${starts.length}`);
-  assert.equal(starts[0][0], 40);
-  assert.ok(starts.every(([, y]) => y === 100));
-  assert.ok(starts.every(([x], index) => index === 0 || x >= starts[index - 1][0]), 'glyphs advance left to right');
-  const last = starts.at(-2)[0], expected = 40 + measure('भाषा का', 40, 'Noto Sans Devanagari', 'hi');
-  assert.ok(Math.abs(last - expected) < 0.5, `the last syllable starts at the measured prefix: ${last} vs ${expected}`);
+  const pinned = await pinScriptClusters(svgOf(line(' fill="#123456" data-opf-path="slides.0.title"')), {fontFiles});
+  assert.match(pinned, /<g font-family="Noto Sans KR, sans-serif" font-size="40" xml:space="preserve" fill="#123456" data-opf-path="slides.0.title">/);
+  assert.deepEqual([...pinned.matchAll(/<text [^>]*>([^<]*)<\/text>/g)].map(found => found[1]), [...KO]);
+  assert.equal(starts(pinned)[0][0], 40);
+  assert.ok(starts(pinned).every(([, y]) => y === 100));
+  near(starts(pinned).at(-1)[0], 40 + measure(KO.slice(0, -1)), 'the last grapheme starts at the measured prefix');
   assert.match(pinned, /<\/g><\/svg>$/);
-}
-
-// Thai: resvg-shaped clusters, each its own <text> at the measured prefix, spaces and Latin runs pinned after a cluster.
-{
-  const thai = svgOf('<text x="40" y="100" font-family="Noto Sans Thai, sans-serif" font-size="40" xml:lang="th" xml:space="preserve">สำนักงาน Q3 คำสั่ง</text>');
-  const pinned = await pinScriptClusters(thai, {fontFiles});
-  assert.doesNotMatch(pinned, /<path/);
-  const starts = textStarts(pinned);
-  assert.equal(starts.length, pieces('สำนักงาน Q3 คำสั่ง').length);
-  assert.equal(starts[0][0], 40);
-  assert.ok(starts.every(([x], index) => index === 0 || x > starts[index - 1][0]));
-  assert.match(pinned, /<text x="[\d.]+" y="100" text-anchor="start" xml:space="preserve"> Q3 <\/text>/, 'the Latin run is one pinned piece');
-  const latinX = Number(/<text x="([\d.]+)" y="100" text-anchor="start" xml:space="preserve"> Q3 /.exec(pinned)[1]);
-  assert.ok(Math.abs(latinX - 40 - measure('สำนักงาน', 40, 'Noto Sans Thai', 'th')) < 0.5);
-  assert.doesNotMatch(pinned, /textLength|lengthAdjust/);
+  const plain = await pinScriptClusters(svgOf(line()), {fontFiles, shape: () => { throw new Error('no shaper'); }});
+  assert.equal(plain, await pinScriptClusters(svgOf(line()), {fontFiles}), 'a failing shaper leaves fontkit pens');
 }
 
 // text-anchor middle and end resolve into absolute starts; textLength scales the positions; nested and positioned tspans keep their place.
 {
-  const width = measure('भाषा कामा', 40, 'Noto Sans Devanagari', 'hi');
+  const width = measure(KO);
   for (const [anchor, offset] of [['start', 0], ['middle', width / 2], ['end', width]]) {
-    const pinned = await pinScriptClusters(svgOf(`<text x="600" y="100" font-family="Noto Sans Devanagari" font-size="40" text-anchor="${anchor}" xml:space="preserve">भाषा कामा</text>`), {fontFiles});
-    assert.ok(Math.abs(firstX(pinned) - (600 - offset)) < 0.5, `${anchor}: ${firstX(pinned)} vs ${600 - offset}`);
+    const pinned = await pinScriptClusters(svgOf(line(` text-anchor="${anchor}"`)), {fontFiles});
+    near(starts(pinned)[0][0], 40 - offset, anchor);
     assert.doesNotMatch(pinned, /text-anchor="(middle|end)"/);
   }
-  const inherited = await pinScriptClusters(svgOf('<g text-anchor="end"><text x="600" y="100" font-family="Noto Sans Devanagari" font-size="40" xml:space="preserve">भाषा कामा</text></g>'), {fontFiles});
-  assert.ok(Math.abs(firstX(inherited) - (600 - width)) < 0.5, 'an inherited anchor applies');
-  const natural = await pinScriptClusters(svgOf('<text x="40" y="100" font-family="Noto Sans Devanagari" font-size="40" xml:space="preserve">भाषा कामा</text>'), {fontFiles});
-  const stretched = await pinScriptClusters(svgOf(`<text x="40" y="100" font-family="Noto Sans Devanagari" font-size="40" textLength="${(width * 2).toFixed(3)}" lengthAdjust="spacingAndGlyphs" xml:space="preserve">भाषा कामा</text>`), {fontFiles});
-  const a = pathStarts(natural), b = pathStarts(stretched);
-  assert.equal(a.length, b.length);
-  assert.ok(a.every(([x], index) => Math.abs((b[index][0] - 40) - 2 * (x - 40)) < 0.01), 'a doubled textLength doubles every advance');
-  const nested = await pinScriptClusters(svgOf('<text x="58.6" y="172" fill="#FFFFFF" font-family="Intos, sans-serif" font-size="25" text-anchor="start" xml:space="preserve"><tspan font-family="Noto Sans Devanagari, sans-serif" lengthAdjust="spacingAndGlyphs" textLength="56.475" x="58.6">रिपोर्ट </tspan><tspan fill="#ff0000" lengthAdjust="spacingAndGlyphs" textLength="95.239" x="115.075">Q3 2026 </tspan><tspan font-family="Noto Sans Devanagari, sans-serif" textLength="42.3" x="210.314">और </tspan></text>'), {fontFiles});
-  assert.match(nested, /<text x="115.075" y="172" fill="#ff0000" text-anchor="start" xml:space="preserve">Q3 2026 <\/text>/, 'a positioned Latin tspan keeps its x and its own attributes');
-  assert.match(nested, /<\/text><path transform="translate\(210.314 172\)/, 'the next positioned run starts at its own x; its fill is the group\'s');
-  assert.equal(pathStarts(nested)[0][0], 58.6);
+  near(starts(await pinScriptClusters(svgOf(`<g text-anchor="end">${line()}</g>`), {fontFiles}))[0][0], 40 - width, 'an inherited anchor applies');
+  const natural = starts(await pinScriptClusters(svgOf(line()), {fontFiles}));
+  const stretched = await pinScriptClusters(svgOf(line(` textLength="${(width * 2).toFixed(3)}" lengthAdjust="spacingAndGlyphs"`)), {fontFiles});
+  assert.doesNotMatch(stretched, /textLength|lengthAdjust/);
+  assert.ok(natural.every(([x], index) => Math.abs((starts(stretched)[index][0] - 40) - 2 * (x - 40)) < 0.01), 'a doubled textLength doubles every advance');
+  const nested = await pinScriptClusters(svgOf(`<text x="58.6" y="172" fill="#FFFFFF" font-family="${FAMILY}" font-size="25" xml:space="preserve"><tspan textLength="56" x="58.6">검토 </tspan><tspan fill="#ff0000" textLength="40" x="115">Q3</tspan><tspan x="210">분기</tspan></text>`), {fontFiles});
+  assert.match(nested, /<text x="115" y="172" fill="#ff0000" text-anchor="start" xml:space="preserve">Q<\/text>/, 'a positioned tspan keeps its x and its own attributes');
+  assert.match(nested, /<text x="210" y="172" text-anchor="start" xml:space="preserve">분<\/text>/, 'the next positioned run starts at its own x; its fill is the group\'s');
   assert.doesNotMatch(nested, /textLength/);
-  const hindiSpanEnd = pathStarts(nested).filter(([x]) => x < 115)[1][0];
-  assert.ok(hindiSpanEnd > 58.6 && hindiSpanEnd < 115.075);
-  // A span that carries xml:space itself (the list items and mixed lines toSvg writes without a fonts handle): the piece writes the
-  // attribute once. Written twice, the SVG is not XML and resvg refused the slide ("attribute 'space' is already defined").
-  const spaced = await pinScriptClusters(svgOf('<text x="40" y="100" font-family="Noto Sans Devanagari, sans-serif" font-size="40"><tspan xml:space="preserve" style="white-space:pre">भाषा Q3 2026 </tspan><tspan xml:space="preserve">कामा</tspan></text>'), {fontFiles});
+  // A span that carries xml:space itself: the piece writes the attribute once. Written twice, the SVG is not XML and resvg refuses the slide.
+  const spaced = await pinScriptClusters(svgOf(`<text x="40" y="100" font-family="${FAMILY}" font-size="40"><tspan xml:space="preserve" style="white-space:pre">분기 Q3 </tspan><tspan xml:space="preserve">검토</tspan></text>`), {fontFiles});
   const doubled = [...spaced.matchAll(/<[a-zA-Z][^>]*>/g)].map(found => found[0]).filter(element => { const names = [...element.matchAll(/\s([a-zA-Z:-]+)="/g)].map(found => found[1]); return new Set(names).size !== names.length; });
   assert.deepEqual(doubled, [], 'no element repeats an attribute');
-  assert.match(spaced, /<text x="[\d.]+" y="100" style="white-space:pre" text-anchor="start" xml:space="preserve"> Q3 2026 <\/text>/, 'the Latin piece keeps the span\'s other attributes');
+  assert.match(spaced, /style="white-space:pre" text-anchor="start" xml:space="preserve">Q<\/text>/, 'a piece keeps the span\'s other attributes');
   assert.ok((await toPng(spaced)).length > 1000, 'the rewritten slide rasterizes');
 }
 
-// Whitespace without xml:space="preserve" collapses as resvg collapses it; baseline-shift moves the pieces; a span's fill paints its outlines.
+// Whitespace without xml:space="preserve" collapses as resvg collapses it; baseline-shift moves the pieces.
 {
-  const pinned = await pinScriptClusters(svgOf('<text x="40" y="100" font-family="Noto Sans Devanagari" font-size="40">  भाषा \n  कामा  </text>'), {fontFiles});
-  assert.equal(firstX(pinned), 40, 'leading spaces are trimmed');
-  assert.equal((pinned.match(/<text /g) ?? []).length, 1, 'one collapsed space between the words');
-  assert.match(pinned, /<text x="[\d.]+" y="100" text-anchor="start" xml:space="preserve"> <\/text>/);
-  const shifted = await pinScriptClusters(svgOf('<text x="40" y="100" font-family="Noto Sans Devanagari" font-size="40" xml:space="preserve">भाषा<tspan baseline-shift="-12" fill="#00ff00">कामा</tspan></text>'), {fontFiles});
-  assert.ok(pathStarts(shifted).some(([, y]) => y === 112) && pathStarts(shifted).some(([, y]) => y === 100));
-  assert.match(shifted, /<path fill="#00ff00" transform="translate\([\d.]+ 112\)/);
+  const pinned = await pinScriptClusters(svgOf(`<text x="40" y="100" font-family="${FAMILY}" font-size="40">  분기 \n  검토  </text>`), {fontFiles});
+  assert.equal(starts(pinned)[0][0], 40, 'leading spaces are trimmed');
+  assert.deepEqual([...pinned.matchAll(/<text [^>]*>([^<]*)<\/text>/g)].map(found => found[1]), [...KO], 'one collapsed space between the words');
+  const shifted = await pinScriptClusters(svgOf(line('', '분기<tspan baseline-shift="-12" fill="#00ff00">검토</tspan>')), {fontFiles});
+  assert.match(shifted, /<text x="[\d.]+" y="112" fill="#00ff00"/);
+}
+
+// A textLength is left out of the raster copy where the element holds a complex script, and stays on every other element.
+{
+  const mixed = '<text x="1" textLength="90"><tspan textLength="50" lengthAdjust="spacingAndGlyphs" x="1">भाषा </tspan><tspan textLength="40" x="51">Q3 2026</tspan></text><text textLength="30">Latin</text>';
+  assert.equal(dropScriptTextLength(mixed), '<text x="1"><tspan x="1">भाषा </tspan><tspan textLength="40" x="51">Q3 2026</tspan></text><text textLength="30">Latin</text>');
+  assert.equal(dropScriptTextLength('<text textLength="9">&#x0E2A;</text>'), '<text>&#x0E2A;</text>');
+  const latin = '<text textLength="30">Latin</text><desc>भाषा</desc>';
+  assert.equal(dropScriptTextLength(latin), latin);
 }
 
 // What the rewrite leaves to resvg: right-to-left content, letter-spacing, per-character x lists, dx/dy, textPath, relative units.
 for (const body of [
-  '<text x="40" y="100" font-family="Noto Sans Devanagari" font-size="40" direction="rtl">भाषा</text>',
-  '<text x="40" y="100" font-family="Noto Sans Devanagari" font-size="40">⁧עברית⁩ भाषा</text>',
-  '<text x="40" y="100" font-family="Noto Sans Devanagari" font-size="40" letter-spacing="2">भाषा</text>',
-  '<text x="40 80 120" y="100" font-family="Noto Sans Devanagari" font-size="40">भाषा</text>',
-  '<text x="40" y="100" dx="5" font-family="Noto Sans Devanagari" font-size="40">भाषा</text>',
-  '<text x="40" y="100" font-family="Noto Sans Devanagari" font-size="2em">भाषा</text>',
-  '<text x="40" y="100" font-family="Noto Sans Devanagari" font-size="40"><textPath href="#p">भाषा</textPath></text>',
-  '<text x="40" y="100" font-family="No Such Family" font-size="40">भाषा</text>',
+  '<text x="40" y="100" font-family="Noto Sans KR" font-size="40" direction="rtl">분기</text>',
+  '<text x="40" y="100" font-family="Noto Sans KR" font-size="40">⁧עברית⁩ 분기</text>',
+  '<text x="40" y="100" font-family="Noto Sans KR" font-size="40" letter-spacing="2">분기</text>',
+  '<text x="40 80 120" y="100" font-family="Noto Sans KR" font-size="40">분기</text>',
+  '<text x="40" y="100" dx="5" font-family="Noto Sans KR" font-size="40">분기</text>',
+  '<text x="40" y="100" font-family="Noto Sans KR" font-size="2em">분기</text>',
+  '<text x="40" y="100" font-family="Noto Sans KR" font-size="40"><textPath href="#p">분기</textPath></text>',
+  '<text x="40" y="100" font-family="No Such Family" font-size="40">분기</text>',
 ]) {
   const svg = svgOf(body);
   assert.equal(await pinScriptClusters(svg, {fontFiles}), svg, body);
@@ -175,7 +129,7 @@ for (const [language, title, text] of decks) {
     const own = /textLength="([\d.]+)"/.exec(line[0].slice(0, line[0].indexOf('>')));
     const measured = own ? Number(own[1]) : spans.at(-1).x + spans.at(-1).length - spans[0].x;
     const ink = await inkWidth(png, {left: Math.floor(x), top: Math.floor(y), width: Math.ceil(width), height: Math.ceil(height)});
-    // Ink and advance differ by the side bearings of the first and last glyph (a few px at 25 px); the resvg limit lost 15 to 40 percent.
+    // Ink and advance differ by the side bearings of the first and last glyph (a few px at 25 px); resvg before 0.50 lost 15 to 40 percent without the rewrite.
     assert.ok(Math.abs(ink - measured) / measured < 0.05, `${language} ${path}: ink ${ink} px against the measured advance ${measured} px`);
   }
   const pdf = await toPdf(svg, {fonts: prepared});
@@ -196,4 +150,4 @@ for (const slide of [{title: 'नतीजे', bullets: [{text: 'बिक्�
   const png = await toPng({name: 'No fonts handle', language: 'hi', slides: [slide]}, 1);
   assert.ok(png.length > 1000, 'a Hindi slide rasterizes without a fonts handle');
 }
-console.log('Raster script clusters: segmentation, rewrite, five languages through toSvg + toPng + toPdf, Latin untouched.');
+console.log('Raster script clusters: the Korean rewrite, five languages through toSvg + toPng + toPdf, other text untouched.');

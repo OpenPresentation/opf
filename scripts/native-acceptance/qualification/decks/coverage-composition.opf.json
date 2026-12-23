@@ -580,6 +580,63 @@
           ]
         }
       ]
+    },
+    {
+      "title": "Three cards that keep their own lines (tracks none)",
+      "composition": {
+        "mode": "row",
+        "tracks": "none"
+      },
+      "blocks": [
+        {
+          "surface": "card",
+          "blocks": [
+            {
+              "text": [
+                {
+                  "text": "Intake",
+                  "bold": true
+                }
+              ]
+            },
+            {
+              "text": "Requests arrive by form and are sorted by the duty lead each morning."
+            }
+          ]
+        },
+        {
+          "surface": "card",
+          "blocks": [
+            {
+              "text": [
+                {
+                  "text": "Review and sign-off by the two leads",
+                  "bold": true
+                }
+              ]
+            },
+            {
+              "text": "Twice a week."
+            }
+          ]
+        },
+        {
+          "surface": "card",
+          "blocks": [
+            {
+              "text": [
+                {
+                  "text": "Release",
+                  "bold": true
+                }
+              ]
+            },
+            {
+              "text": "Changes ship on Thursday after the checks pass."
+            }
+          ]
+        }
+      ]
     }
   ],
   "assets": {

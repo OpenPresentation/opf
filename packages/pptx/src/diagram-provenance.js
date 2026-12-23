@@ -25,6 +25,10 @@ export const DIAGRAM_TAG = 'OPF_DIAGRAM_V1';
 export const diagramName = number => `OPF diagram ${number}`;
 export const diagramPlaceholderName = number => `OPF diagram placeholder ${number}`;
 export const DIAGRAM_UNAVAILABLE = 'Diagram unavailable';
+// 0.38: a `world` chart drawn as a map is one group of native shapes too (`OPF map chart N`): its manifest holds the authored chart
+// (`chart`) in place of a diagram, and an unchanged group imports as that chart again, its description as the chart's alt text.
+export const mapChartName = number => `OPF map chart ${number}`;
+const MAP_CHART_NAME = /^OPF map chart \d+$/;
 const PICTURE_NAME = /^OPF diagram \d+$/, PLACEHOLDER_NAME = /^OPF diagram placeholder \d+$/;
 const BLOCK_PATH = /^slides\.\d+(?:\.[A-Za-z0-9_:+-]{1,64}){1,32}$/;
 const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/tags';
@@ -132,7 +136,7 @@ function withAlt(value, written, current) {
  * `valid(payload)` checks a recovered diagram block against the OPF format. Returns Map<index, payload> for `pictures` and `shapes`.
  */
 const manifestFor = slide => manifest => manifest?.v === 1 && manifest.slide === slide && typeof manifest.path === 'string' && BLOCK_PATH.test(manifest.path)
-  && manifest.path.startsWith(`${slide}.`) && authoredValue(manifest.diagram) && typeof manifest.alt === 'string';
+  && manifest.path.startsWith(`${slide}.`) && (authoredValue(manifest.diagram) || (object(manifest.chart) && manifest.diagram === undefined)) && typeof manifest.alt === 'string';
 
 /**
  * SH-07: recover the diagram blocks of one slide written as shapes: its top-level groups (`groups`, parsed p:grpSp) that carry an
@@ -147,8 +151,17 @@ export function importDiagramGroups({groups, relationships, entries, slideIndex,
     catch { invalid('A tagged OPF diagram group is ambiguous; it was imported as its shapes.'); continue; }
     if (manifest === null) continue;
     const properties = group?.['p:nvGrpSpPr']?.['p:cNvPr'];
-    if (!check(manifest) || manifest.shapes !== true || !PICTURE_NAME.test(scalar(properties?.name)) || diagramGroupSignature(group) !== manifest.signature) {
-      invalid('An edited or invalid tagged OPF diagram group was imported as its shapes; its diagram source is not reconstructed.');
+    const mapChart = object(manifest?.chart);
+    if (!check(manifest) || manifest.shapes !== true || !(mapChart ? MAP_CHART_NAME : PICTURE_NAME).test(scalar(properties?.name)) || diagramGroupSignature(group) !== manifest.signature) {
+      invalid(mapChart ? 'An edited or invalid tagged OPF map chart group was imported as its shapes; its chart is not reconstructed.' : 'An edited or invalid tagged OPF diagram group was imported as its shapes; its diagram source is not reconstructed.');
+      continue;
+    }
+    if (mapChart) {
+      const chart = structuredClone(manifest.chart), description = scalar(properties?.descr);
+      if (description !== manifest.alt) { if (description) chart.alt = description; else delete chart.alt; }
+      const payload = {type: 'chart', chart};
+      if (!valid(payload)) { invalid('A tagged OPF map chart group does not form a valid chart block; it was imported as its shapes.'); continue; }
+      found.push({group, payload});
       continue;
     }
     const payload = {type: 'diagram', diagram: withAlt(manifest.diagram, manifest.alt, scalar(properties?.descr))};
@@ -170,7 +183,7 @@ export function importDiagrams({pictures, shapes, paragraphs, relationships, ent
     if (manifest === null) continue;
     const name = scalar(picture?.['p:nvPicPr']?.['p:cNvPr']?.name);
     const svg = entries[relationships.get(svgBlipRelationship(picture?.['p:blipFill']?.['a:blip']))?.path];
-    if (!check(manifest) || manifest.placeholder || !PICTURE_NAME.test(name) || !svg || mediaKey(svg) !== manifest.svg
+    if (!check(manifest) || !authoredValue(manifest.diagram) || manifest.placeholder || !PICTURE_NAME.test(name) || !svg || mediaKey(svg) !== manifest.svg
       || canonical(picture['p:spPr']) !== canonical(manifest.properties)
       || canonical(blipFillIdentity(picture['p:blipFill'])) !== canonical(normalizeCrop(manifest.blipFill))) {
       invalid('An edited, replaced or invalid tagged OPF diagram picture was imported as an ordinary picture; its diagram source is not reconstructed.');
@@ -187,7 +200,7 @@ export function importDiagrams({pictures, shapes, paragraphs, relationships, ent
     if (manifest === null) continue;
     const name = scalar(shape?.['p:nvSpPr']?.['p:cNvPr']?.name);
     const text = (paragraphs[index] ?? []).map(paragraph => paragraph.text).join('\n');
-    if (!check(manifest) || manifest.placeholder !== true || !PLACEHOLDER_NAME.test(name) || text !== DIAGRAM_UNAVAILABLE) {
+    if (!check(manifest) || !authoredValue(manifest.diagram) || manifest.placeholder !== true || !PLACEHOLDER_NAME.test(name) || text !== DIAGRAM_UNAVAILABLE) {
       invalid('An edited or invalid tagged OPF diagram placeholder was imported as ordinary content; its diagram source is not reconstructed.');
       continue;
     }

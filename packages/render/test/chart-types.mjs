@@ -10,7 +10,7 @@ const AXIS=resolvePresentation({slides:[{chart:{type:'column',data:{columns:['A'
 // for such a value is reached only with validation off. The documents here name no gallery record, so no catalog is registered.
 // FA-15: combo (clustered columns with line series) is a classic construct too: one barChart and one lineChart per value axis.
 // FR-07: bullet (bands, a thin measure bar and a target tick per row) is its own construct (test/fr-07-bands-bullet.mjs).
-const CLASSIC=['bullet','combo','column','stacked-column','100pct-stacked-column','bar','stacked-bar','100pct-stacked-bar','line','line-with-markers','stacked-line','stacked-line-with-markers','area','stacked-area','100pct-stacked-area','pie','doughnut','scatter','scatter-lines','scatter-lines-with-markers','bubble','stock','radar','radar-with-markers','filled-radar'];
+const CLASSIC=['bullet','combo','column','stacked-column','100pct-stacked-column','bar','stacked-bar','100pct-stacked-bar','line','line-with-markers','stacked-line','stacked-line-with-markers','area','stacked-area','100pct-stacked-area','pie','doughnut','scatter','scatter-straight-lines','scatter-straight-lines-with-markers','bubble','stock','radar','radar-with-markers','filled-radar'];
 const CHARTEX=['treemap','sunburst','histogram','pareto','box-and-whisker','waterfall','funnel','world'];
 assert.deepEqual(Object.keys(CHART_TYPES).sort(),[...CLASSIC,...CHARTEX].sort(),'33 kept chart type ids');
 for(const id of Object.keys(CHART_TYPES))assert.equal(resolveChartType(id),id);
@@ -272,12 +272,13 @@ for(const id of CHARTEX){
   checks++;
 }
 {
-  // Region map: an honest non-geographic tile grid shaded by value, with region names and values.
-  const svg=render('world',{columns:['Country','Value'],rows:[['Brazil',10],['Chile',40],['Peru',25]]}),tiles=marks(svg,'rect',/rows\.\d+\.1$/);
+  // Region map over places of neither bundled map (provinces): a non-geographic tile grid shaded by value, with region names and values.
+  // Countries and US states are drawn as the map (test/chart-map.mjs).
+  const svg=render('world',{columns:['Region','Value'],rows:[['Ontario',10],['Quebec',40],['Alberta',25]]}),tiles=marks(svg,'rect',/rows\.\d+\.1$/);
   assert.equal(tiles.length,3,'one tile per region');
   assert.equal(tiles[1].fill,palette[0],'the largest value takes the series colour');
   assert.equal(new Set(tiles.map(t=>t.fill)).size,3,'shades differ by value');
-  assert.ok(['Brazil','Chile','Peru','10','40','25'].every(t=>texts(svg).includes(t)),'names and values');
+  assert.ok(['Ontario','Quebec','Alberta','10','40','25'].every(t=>texts(svg).includes(t)),'names and values');
   assert.doesNotMatch(svg,/<path/,'no geography is drawn');
   assert.equal(mixHex('#000000','#FFFFFF',0.5),'#808080');
   assert.equal(mixHex('#102030','#FFFFFF',0),'#102030');

@@ -3,7 +3,7 @@
 // stream and floating-bar slides).
 //
 // Asserts the chart designer's native forms: the lollipop's X-direction minus 100% percentage bars without end caps (c:errDir x, 1.5pt
-// round line in tx1 lumMod 33508 lumOff 66492) and the dots' custom plus and minus lengths (c:numLit, 2.5pt); the offset as the first
+// round line in tx1 lumMod 33508 lumOff 66492) and the dots' custom plus and minus lengths (c:numLit, a 3 reference-pixel stroke); the offset as the first
 // series of the stack with no fill, no line, no labels and a deleted legend entry; that the round trip restores the authored form from
 // the data record; and that a native-only file (no record) reads the error bars and the offset back from the chart part, an edited
 // part's fixed amounts included.
@@ -35,14 +35,14 @@ const designerGray = '<a:solidFill><a:schemeClr val="tx1"><a:lumMod val="33508"/
   assert.ok(ser.indexOf('<c:errBars>') < ser.indexOf('<c:xVal>'), 'c:errBars precedes the series data (CT_ScatterSer)');
 }
 
-// 2. Dots with error bars: both sides, custom lengths as literals, end caps, 2.5pt; no c:errDir on a line series.
+// 2. Dots with error bars: both sides, custom lengths as literals, end caps, a 3 reference-pixel stroke; no c:errDir on a line series.
 {
   const [bars] = errBars(xml[1]);
   assert.match(bars, /^<c:errBars><c:errBarType val="both"\/><c:errValType val="cust"\/><c:noEndCap val="0"\/><c:plus><c:numLit>/);
   const lengths = side => [...new RegExp(`<c:${side}>([\\s\\S]*?)</c:${side}>`).exec(bars)[1].matchAll(/<c:v>([^<]*)<\/c:v>/g)].map(match => Number(match[1]));
   assert.deepEqual(lengths('plus'), [2, 3.5, 1.5, 2.5, 1], 'plus lengths from the column');
   assert.deepEqual(lengths('minus'), [1.5, 2, 1, 2, 1], 'minus lengths from the column');
-  assert.match(bars, new RegExp(`<a:ln w="31750" cap="rnd">${designerGray.replace(/[/]/g, '\\/')}`), '2.5pt in the designer gray');
+  assert.match(bars, new RegExp(`<a:ln w="28575" cap="rnd">${designerGray.replace(/[/]/g, '\\/')}`), '3 reference pixels (x 9525 EMU at scale 1) in the designer gray');
   const ser = /<c:ser>[\s\S]*?<\/c:ser>/.exec(xml[1])[0];
   assert.ok(ser.indexOf('</c:marker>') < ser.indexOf('<c:errBars>') && ser.indexOf('<c:errBars>') < ser.indexOf('<c:cat>'), 'c:errBars between c:marker and c:cat (CT_LineSer)');
   assert.equal([...xml[1].matchAll(/<c:ser>/g)].length, 1, 'the amount columns are not series');
@@ -61,6 +61,18 @@ for (const [index, name] of [[2, 'Baseline'], [3, 'Starts in week']]) {
 }
 assert.match(/<c:ser>[\s\S]*?<\/c:ser>/.exec(xml[2])[0], /<c:dLbls><c:delete val="1"\/><\/c:dLbls>/, 'a labeled stack deletes the offset\'s labels');
 
+// A hidden offset does not turn a single visible series into a multi-series chart.
+{
+  const floating = structuredClone(deck.slides[3]);
+  const chart = floating.blocks[0].chart;
+  delete chart.legend;
+  const charts = await toPptx({...deck, slides: [floating]});
+  assert.doesNotMatch(decoder.decode(unzipSync(charts)['ppt/charts/chart1.xml']), /<c:legend>/, 'a single visible series needs no default legend');
+  chart.legend = 'right';
+  const explicit = decoder.decode(unzipSync(await toPptx({...deck, slides: [floating]}))['ppt/charts/chart1.xml']);
+  assert.match(explicit, /<c:legend><c:legendPos val="r"\/><c:legendEntry><c:idx val="0"\/><c:delete val="1"\/>/, 'an explicit legend retains only the visible series');
+}
+
 // 4. Round trip: the record restores each chart as authored.
 {
   const restored = chartsOf(await fromPptx(bytes));
@@ -75,8 +87,8 @@ assert.match(/<c:ser>[\s\S]*?<\/c:ser>/.exec(xml[2])[0], /<c:dLbls><c:delete val
 // 5. Native import (no record): the bars and the offset are read from the part.
 {
   const native = chartsOf(await fromPptx(await toPptx(deck, {provenance: false})));
-  assert.deepEqual(native[0].errorBars, [{direction: 'x', plus: 0, minus: {percent: 100}, endCap: false}], 'the lollipop reads back exactly');
-  assert.deepEqual(native[1].errorBars, [{plus: {column: 'Average wait (min) error plus'}, minus: {column: 'Average wait (min) error minus'}, width: 2.5}], 'custom lengths read back as columns');
+  assert.deepEqual(native[0].errorBars, [{axis: 'x', plus: 0, minus: {percent: 100}, endCap: false}], 'the lollipop reads back exactly');
+  assert.deepEqual(native[1].errorBars, [{plus: {column: 'Average wait (min) error plus'}, minus: {column: 'Average wait (min) error minus'}, stroke: {width: 3}}], 'custom lengths read back as columns, the stroke in reference pixels');
   assert.deepEqual(native[1].data.rows.map(row => row.slice(2)), deck.slides[1].blocks[0].chart.data.rows.map(row => row.slice(2)), 'with their lengths');
   assert.deepEqual(native[2].mapping, {offset: 'Baseline'});
   assert.deepEqual(native[3].mapping, {offset: 'Starts in week'});
@@ -94,9 +106,30 @@ assert.match(/<c:ser>[\s\S]*?<\/c:ser>/.exec(xml[2])[0], /<c:dLbls><c:delete val
   edited[name] = encoder.encode(part);
   const notes = [];
   const [chart] = chartsOf(await fromPptx(zipSync(edited), {onDiagnostic: note => notes.push(note)}));
-  assert.deepEqual(chart.errorBars, [{plus: 2, width: 1, color: '#C00000'}], 'a fixed amount, its width and color');
+  assert.deepEqual(chart.errorBars, [{plus: 2, stroke: {width: 1.33, color: '#C00000'}}], 'a fixed amount on both sides (minus takes plus), its width in reference pixels and color');
   assert.deepEqual(chart.data.columns, ['Quarter', 'Sales', 'Cost'], 'no amount columns for fixed amounts');
   assert.ok(notes.some(note => /standard error/.test(note.message ?? '')), 'a standard error amount is reported');
 }
 
-console.log('Chart error bars and offset passed: the designer lollipop and dots XML, the offset layer, the round trip and the native import.');
+// 7. The stroke at another slide size: the width is in reference pixels, so a 4:3 slide (7.5 in short edge) and a small one scale it;
+// a dash, 'none', a one-sided bar (an explicit 0 both ways) and a symmetric bar by omission round trip without the record.
+{
+  const data = {columns: ['Quarter', 'Sales'], rows: [['Q1', 10], ['Q2', 12]]};
+  const chartFor = errorBars => ({slides: [{title: 'Stroke', chart: {type: 'column', data, errorBars}}]});
+  const partOf = async (document, options) => { const files = unzipSync(await toPptx(document, options)); return decoder.decode(files[chartNames(files)[0]]); };
+  const dashed = await partOf(chartFor([{plus: 1, stroke: {width: 4, dash: 'dash', color: 'accent2'}}]));
+  assert.match(errBars(dashed)[0], /<a:ln w="38100" cap="rnd"><a:solidFill><a:schemeClr val="accent2"\/><\/a:solidFill><a:prstDash val="dash"\/><a:round\/><\/a:ln>/, '4 reference pixels, the dash, a theme color');
+  const smallDeck = {design: {dimensions: {widthInches: 5, heightInches: 3}}, ...chartFor([{plus: 1, stroke: {width: 5}}])};
+  assert.match(errBars(await partOf(smallDeck, {provenance: false}))[0], /<a:ln w="19050" cap="rnd">/, '5 reference pixels on a 3 in short edge: 5 x 0.4 x 9525 EMU');
+  const [smallBack] = chartsOf(await fromPptx(await toPptx(smallDeck, {provenance: false})));
+  assert.deepEqual(smallBack.errorBars, [{plus: 1, stroke: {width: 5}}], 'and back to 5 reference pixels at that scale');
+  const none = await partOf(chartFor([{plus: 1, stroke: 'none'}]));
+  assert.match(errBars(none)[0], /<c:spPr><a:noFill\/><a:ln><a:noFill\/><\/a:ln>/, "stroke 'none' is a line with no fill");
+  for (const errorBars of [[{plus: 2, minus: 0}], [{plus: 0, minus: 2}], [{minus: 2}], [{plus: 1, stroke: {width: 4, dash: 'dash', color: 'accent2'}}], [{plus: 1, stroke: 'none'}]]) {
+    const [chart] = chartsOf(await fromPptx(await toPptx(chartFor(errorBars), {provenance: false})));
+    const expected = errorBars[0].minus !== undefined && errorBars[0].plus === undefined ? [{plus: 2}] : errorBars;
+    assert.deepEqual(chart.errorBars, expected, `native round trip of ${JSON.stringify(errorBars)}`);
+  }
+}
+
+console.log('Chart error bars and offset passed: the designer lollipop and dots XML, the offset layer, the stroke in reference pixels, the round trip and the native import.');

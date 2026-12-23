@@ -2,36 +2,28 @@
   "deck": "generated/business-functions/demand-generation-campaign-brief.opf.json",
   "entries": {
     "generated/business-functions/demand-generation-campaign-brief.opf.json#0": {
-      "sha256": "ec081c63a45ffaf2df30d754e5ce76f318caa9a6258d7d7a03f83a7ffc630ca3",
-      "bytes": 6270
+      "sha256": "4983aa9f5af6014e7a2030a8ab58e19050c9dc26526889c4cecc34444d20f97e"
     },
     "generated/business-functions/demand-generation-campaign-brief.opf.json#1": {
-      "sha256": "084d647d8da9db6f1040ab8c77601605c1e5da494725dd6e0c98e2fffa89f7cd",
-      "bytes": 6242
+      "sha256": "662909acbaf6128c582907fb106f6839943327ba9c4146ff25a342ae485d57b0"
     },
     "generated/business-functions/demand-generation-campaign-brief.opf.json#2": {
-      "sha256": "2b2c39fcae2f35221b9fac518041cd32cc6a2d7026cf3495da8af9a44b6b6318",
-      "bytes": 7985
+      "sha256": "ac6f77b86c3afbf95d7a594b2454d36f8bb8a85e41f83e29abd30948e96fc800"
     },
     "generated/business-functions/demand-generation-campaign-brief.opf.json#3": {
-      "sha256": "14c52f7f4725316387823c523ec7410565985710d4a4ca28a38af24a44fcd404",
-      "bytes": 6787
+      "sha256": "32bd27d467a9e1386308482db1a30f847308ae9fb4f8fff61e0df2bda4a9af61"
     },
     "generated/business-functions/demand-generation-campaign-brief.opf.json#4": {
-      "sha256": "94d47a83db10691fedb8e7353d1e2b933e15e227a8ec6dbfff684ed8e2561665",
-      "bytes": 3520
+      "sha256": "99df94d2266618aec87a346305dee882440de7be3fc71c41f75574339de367a6"
     },
     "generated/business-functions/demand-generation-campaign-brief.opf.json#5": {
-      "sha256": "dc605d5f11aa7a2e3034c89e00500978544a4327707b804d09b65266819ccb53",
-      "bytes": 12423
+      "sha256": "25e19411180c237c4f86785063325bbe89e3f7e699099f7ade86d49301db5b76"
     },
     "generated/business-functions/demand-generation-campaign-brief.opf.json#6": {
-      "sha256": "62023a0ded78a8ca0d960b4dede8fe5db10caa781ebb01557becbcf0155a5187",
-      "bytes": 6883
+      "sha256": "e926025de31c97905b64b9680a5018cf795c72a0475bdee2a47a25bd3a332695"
     },
     "generated/business-functions/demand-generation-campaign-brief.opf.json#7": {
-      "sha256": "a371bd66fa2bf6cff6c833e9334852c782a6a5f824278034e26ab5ce05a7e41b",
-      "bytes": 6214
+      "sha256": "fde78577d3275d0e2855cf6fdbca0b088ff8de8bac525b6ff4350c5be78f3287"
     }
   }
 }

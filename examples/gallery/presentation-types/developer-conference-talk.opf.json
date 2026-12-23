@@ -543,7 +543,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           },
-          "opener": true
+          "type": "title"
         },
         "agenda": {
           "name": "Agenda",
@@ -722,7 +722,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
           },
-          "opener": true
+          "type": "section"
         },
         "pillars": {
           "name": "Pillars",
@@ -732,7 +732,9 @@
           ],
           "design": {
             "surface": "card",
-            "listBullet": "none"
+            "list": {
+              "bullet": "none"
+            }
           },
           "direction": "column",
           "anchor": {
@@ -898,7 +900,9 @@
               "rule": "above"
             },
             "align": "start",
-            "imageFit": "contain",
+            "image": {
+              "fit": "contain"
+            },
             "variant": "brand"
           },
           "direction": "column",
@@ -925,7 +929,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
           },
-          "opener": true
+          "type": "title"
         }
       },
       "colorSchemes": {
@@ -943,10 +947,10 @@
           "hyperlink": "#A04436",
           "light1": "#F6EFE2",
           "light2": "#EDE0C8",
-          "good": "#2E7D4F",
-          "bad": "accent1",
+          "positive": "#2E7D4F",
+          "negative": "#851A2E",
           "neutral": "accent3",
-          "highlight": "accent1",
+          "highlight": "primary",
           "summary": "Paper cream, brown-black text, deep moss and a muted brick accent for editorial decks.",
           "description": "An editorial scheme with a paper cream ground, a darker cream tint, brown-black text and a deep moss ground for covers and sections. A muted brick lead carries text and rules on cream; ochre is the accent on moss, and umber, sage, walnut and clay are the chart steps.",
           "tags": [

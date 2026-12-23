@@ -1,6 +1,6 @@
 // LH-02: core's automatic scrims under text on a picture background export as native rectangles in bg1 (a linear gradient whose stops
 // carry alpha, or one alpha fill for a band of one opacity) at core's geometry, directly above the picture and below the content, and
-// import back as no content. An overlay of the author's replaces them and `overlay: false` turns them off.
+// import back as no content. An overlay of the author's replaces them and `overlay: 'none'` turns them off.
 import assert from 'node:assert/strict';
 import {strFromU8, unzipSync} from 'fflate';
 import {resolveSlideContext} from '@openpresentation/opf';
@@ -36,8 +36,8 @@ const scrimShapes = xml => shapes(xml).filter(shape => /name="OPF background (sc
   assert.equal(imported.slides[0].blocks, undefined, 'no shape imports as a block');
 }
 
-// An overlay of the author's replaces the scrim, and overlay: false turns it off; both return as authored.
-for (const background of [{overlay: {color: 'dark1', opacity: 0.5}}, {overlay: false}]) {
+// An overlay of the author's replaces the scrim, and overlay: 'none' turns it off; both return as authored.
+for (const background of [{overlay: {color: 'dark1', opacity: 0.5}}, {overlay: 'none'}]) {
   const document = deck(background);
   const xml = strFromU8(unzipSync(await toPptx(document))['ppt/slides/slide1.xml']);
   assert.equal(scrimShapes(xml).length, 0, JSON.stringify(background));
@@ -45,4 +45,4 @@ for (const background of [{overlay: {color: 'dark1', opacity: 0.5}}, {overlay: f
   assert.deepEqual(imported.slides[0].design.background.overlay, background.overlay, JSON.stringify(background));
 }
 
-console.log('picture-scrim passed: native gradient scrims at core geometry for the body, header and footer, no content on import, an author overlay and overlay: false.');
+console.log('picture-scrim passed: native gradient scrims at core geometry for the body, header and footer, no content on import, an author overlay and overlay none.');

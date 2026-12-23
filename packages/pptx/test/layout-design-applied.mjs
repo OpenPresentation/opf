@@ -79,10 +79,10 @@ const fill = async deck => {
   return {preview: attr(preview, 'preserveAspectRatio'), cropped: /<a:srcRect\b/.test(decoder.decode(output['ppt/slides/slide1.xml']))};
 };
 const imageDeck = (design, slide = {}, deckDesign = {}) => ({design: {fontScheme: 'roboto', ...deckDesign}, catalogs: embedLayout({...layout(design), regions: [{name: 'title', size: 1}, {name: 'media', accepts: ['image'], max: 1}]}), slides: [{layout: 'design-layout', title: 'Image', image, ...slide}]});
-assert.deepEqual(await fill(imageDeck({imageFit: 'cover'})), {preview: 'xMidYMid slice', cropped: true}, 'layout cover');
-assert.deepEqual(await fill(imageDeck({imageFit: 'cover'}, {}, {imageFit: 'contain'})), {preview: 'xMidYMid slice', cropped: true}, 'layout cover over deck contain');
-assert.deepEqual(await fill(imageDeck({}, {}, {imageFit: 'contain'})), {preview: 'xMidYMid meet', cropped: false}, 'deck contain where the layout sets nothing');
-assert.deepEqual(await fill(imageDeck({imageFit: 'contain'}, {design: {imageFit: 'cover'}})), {preview: 'xMidYMid slice', cropped: true}, 'slide cover over layout contain');
+assert.deepEqual(await fill(imageDeck({image: { fit: 'cover' }})), {preview: 'xMidYMid slice', cropped: true}, 'layout cover');
+assert.deepEqual(await fill(imageDeck({image: { fit: 'cover' }}, {}, {image: { fit: 'contain' }})), {preview: 'xMidYMid slice', cropped: true}, 'layout cover over deck contain');
+assert.deepEqual(await fill(imageDeck({}, {}, {image: { fit: 'contain' }})), {preview: 'xMidYMid meet', cropped: false}, 'deck contain where the layout sets nothing');
+assert.deepEqual(await fill(imageDeck({image: { fit: 'contain' }}, {design: {image: { fit: 'cover' }}})), {preview: 'xMidYMid slice', cropped: true}, 'slide cover over layout contain');
 // 0.15: cover is the engine default fit.
 assert.deepEqual(await fill(imageDeck({})), {preview: 'xMidYMid slice', cropped: true}, 'engine default cover');
 

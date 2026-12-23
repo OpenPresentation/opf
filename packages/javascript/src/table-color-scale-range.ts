@@ -6,7 +6,7 @@
 import { tableRows } from './table.js';
 
 /** The color-scheme names a scale may use: the slots, roles and named colors of ColorRef, without the hyperlink colors (schema `SchemeColorName`). */
-export const SCHEME_COLOR_NAMES = ['accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'dark1', 'dark2', 'light1', 'light2', 'primary', 'secondary', 'accent', 'background', 'surface', 'surfaceAlt', 'text', 'textSecondary', 'good', 'bad', 'neutral', 'highlight', 'muted'] as const;
+export const SCHEME_COLOR_NAMES = ['accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'dark1', 'dark2', 'light1', 'light2', 'primary', 'secondary', 'accent', 'background', 'surface', 'surfaceAlt', 'text', 'textSecondary', 'positive', 'negative', 'neutral', 'highlight', 'related', 'muted'] as const;
 export type SchemeColorName = typeof SCHEME_COLOR_NAMES[number];
 
 /** The authored scale (schema `TableColorScale`). */
@@ -97,13 +97,13 @@ export function scaleNumbers(columns: Set<number>, rows: readonly (readonly unkn
 /** The effective range of a scale over `values`: the authored `min`, `max` and `center` where given, else the data's (see the schema). A diverging scale with neither `min` nor `max` is symmetric: `center - d` to `center + d`, `d` the largest distance of a value from the center. */
 export function effectiveRange(scale: TableColorScaleSpec, values: readonly number[]): TableColorScaleRange | undefined {
   if (!values.length) return undefined;
-  const min = finite(scale.min) ? scale.min : Math.min(...values), max = finite(scale.max) ? scale.max : Math.max(...values);
+  const min = finite(scale.min) ? scale.min : values.reduce((a, b) => Math.min(a, b)), max = finite(scale.max) ? scale.max : values.reduce((a, b) => Math.max(a, b));
   if (scale.colors?.length !== 3) return { min, max };
   const center = finite(scale.center) ? scale.center : min < 0 && max > 0 ? 0 : (min + max) / 2;
   // A diverging scale with no pinned end is symmetric around its center: equal distances from the center get equal strength, so a lone
   // small value on one side is pale, not the strongest color of the slide. A pinned `min` or `max` keeps that end exactly (each side on its own span).
   if (!finite(scale.min) && !finite(scale.max)) {
-    const distance = Math.max(...values.map(value => Math.abs(value - center)));
+    const distance = values.reduce((largest, value) => Math.max(largest, Math.abs(value - center)), 0);
     return { min: center - distance, max: center + distance, center };
   }
   return { min, max, center };

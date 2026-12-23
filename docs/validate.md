@@ -49,7 +49,7 @@ Every rule is listed, with its category, default severity, cost and the basis it
 
 `validate(input, options?)` takes a parsed presentation (an object) or **strict JSON text**. A string is read as JSON and nothing else: it is never sniffed for YAML or Markdown. When the text begins like YAML (`key: value`, `---`) or Markdown (`#`), the `help` of the syntax finding says to read it with `fromYaml` or `fromMarkdown` first, which return a presentation and call `validate` for you.
 
-With text, a syntax error or a duplicate key comes back with `location` (original-source UTF-16 offset and length, one-based line and column), and so does every finding about a value in the document; a finding about a missing field is located at the object that lacks it. Text that is not JSON reports its syntax errors (`opf/json-syntax`) whatever `only` says, because nothing else can run. A syntax finding names the root cause in plain words and not the token where a parser gave up: for `"design":` followed by the next key, one finding `` `design` needs a value. `` located at `"design":` (its `help` says what could come next), not four findings from the token after it. There is one finding per cause, in position order, at most five; the cascade of one mistake is not reported again. `analyzeJsonSyntax` (`@openpresentation/opf/source`, browser-safe) returns the same causes with the fixes that repair each one (`Insert comma`, `Add { }`, `Remove "design"`, ...) for editors; `locate` and `pathAt` in the same module turn a JSON Pointer into a range of the text and a caret into a path, in JSON, YAML and Markdown, and `scanMarkdown` lists the regions of a Markdown deck. A finding for an unknown property (`opf/schema`, keyword `additionalProperties`) carries up to three `suggestions` of the nearest property names of the same object (edit distance 2, or 1 for names of three characters or fewer; case-insensitive), so `slids` suggests `slides`. With no near name the key is not a typo, and the finding's `help` says which release this validator is: `... This validator is OPF <version>; a later OPF release may define "locked".` after the usual advice, where `<version>` is the release of the validator that ran The same version is in the finding's `validation.params.validatorVersion`, so a tool does not parse the sentence. A validator knows only its own release, so it cannot say which later release defines a key; see [Schema versioning](schema-versioning.md#a-key-the-validator-does-not-know).
+With text, a syntax error or a duplicate key comes back with `location` (original-source UTF-16 offset and length, one-based line and column), and so does every finding about a value in the document; a finding about a missing field is located at the object that lacks it. Text that is not JSON reports its syntax errors (`opf/json-syntax`) whatever `only` says, because nothing else can run. A syntax finding names the root cause in plain words and not the token where a parser gave up: for `"design":` followed by the next key, one finding `` `design` needs a value. `` located at `"design":` (its `help` says what could come next), not four findings from the token after it. There is one finding per cause, in position order, at most five; the cascade of one mistake is not reported again. `analyzeJsonSyntax` (`@openpresentation/opf/source`, browser-safe) returns the same causes with the fixes that repair each one (`Insert comma`, `Add { }`, `Remove "design"`, ...) for editors; `locate` and `pathAt` in the same module turn a JSON Pointer into a range of the text and a caret into a path, in JSON, YAML and Markdown, and `scanMarkdown` lists the regions of a Markdown deck. A finding for an unknown property (`opf/schema`, keyword `additionalProperties`) carries up to three `suggestions` of the nearest property names of the same object (edit distance 2, or 1 for names of three characters or fewer; case-insensitive), so `slids` suggests `slides`. A key that was never OPF but is a common guess says where its content goes, with a fix that moves it there: a slide's `list` is `items`, a metric block's `value` and `label` go inside `metric`, a layout region's name (`body`, `lead`) is the `region` of a block in `blocks`, and `background` or `theme` goes inside `design`. With no near name and no such guess the key is not a typo, and the finding's `help` says which release this validator is: `... This validator is OPF <version>; a later OPF release may define "locked".` after the usual advice, where `<version>` is the release of the validator that ran The same version is in the finding's `validation.params.validatorVersion`, so a tool does not parse the sentence. A validator knows only its own release, so it cannot say which later release defines a key; see [Schema versioning](schema-versioning.md#a-key-the-validator-does-not-know).
 
 ### Reading a deck in any form
 
@@ -243,7 +243,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/slide-link-unknown`](#opfslide-link-unknown) | Format | error | structure | A link names a slide the document does not have. |
 | [`opf/caption-unsupported-payload`](#opfcaption-unsupported-payload) | Format | error | structure | A caption is on a payload that cannot carry one. |
 | [`opf/image-option-unsupported-payload`](#opfimage-option-unsupported-payload) | Format | error | structure | An image option is on a payload that is not an image. |
-| [`opf/chip-unsupported-payload`](#opfchip-unsupported-payload) | Format | error | structure | An icon chip is on a block that draws no icon chips. |
+| [`opf/chip-unsupported-payload`](#opfchip-unsupported-payload) | Format | error | structure | An icon look with no icon is on a block that draws no icons. |
 | [`opf/text-option-unsupported-payload`](#opftext-option-unsupported-payload) | Format | error | structure | A typography option is on a payload that has no text. |
 | [`opf/align-unsupported-payload`](#opfalign-unsupported-payload) | Format | error | structure | An align option is on a block that has no text alignment. |
 | [`opf/shape-option-unsupported-payload`](#opfshape-option-unsupported-payload) | Format | error | structure | A shape option is on a payload that is not a shape block. |
@@ -271,6 +271,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/table-highlight-unknown-name`](#opftable-highlight-unknown-name) | Format | error | structure | A table highlight names a row the table does not have. |
 | [`opf/table-color-scale-unknown-column`](#opftable-color-scale-unknown-column) | Format | error | structure | A table color scale names a column the table does not have. |
 | [`opf/chart-highlight-unknown-name`](#opfchart-highlight-unknown-name) | Format | error | structure | A chart highlight names a series or category the chart does not have. |
+| [`opf/diagram-highlight-unknown-name`](#opfdiagram-highlight-unknown-name) | Format | error | structure | A diagram highlight names a node, set or link the diagram does not have. |
 | [`opf/variable-format`](#opfvariable-format) | Format | error | structure | A variable cannot be formatted. |
 | [`opf/variable-unfilled`](#opfvariable-unfilled) | Format | error | structure | A required template variable has no value. |
 | [`opf/run-color-unrecognized`](#opfrun-color-unrecognized) | Format | warning | structure | A text run color is none of the documented forms. |
@@ -290,7 +291,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/unresolved-reference`](#opfunresolved-reference) | References | warning | structure | A content reference resolves nowhere. |
 | [`opf/catalog-record-not-in-source`](#opfcatalog-record-not-in-source) | References | warning | structure | A record embedded under a catalog group is not in that catalog. |
 | [`opf/unused-reference`](#opfunused-reference) | References | warning | structure | A reference is never cited. |
-| [`opf/chip-unused`](#opfchip-unused) | References | warning | structure | A list's or group's chip has no icon under it. |
+| [`opf/chip-unused`](#opfchip-unused) | References | warning | structure | A list's or group's icon look has no icon under it. |
 | [`opf/unused-dataset`](#opfunused-dataset) | References | warning | structure | A dataset is never used. |
 | [`opf/icon-unknown`](#opficon-unknown) | References | warning | structure | An icon names a set or an icon that does not exist. |
 | [`opf/icon-invalid`](#opficon-invalid) | References | warning | structure | The SVG of an icon cannot be drawn as an icon. |
@@ -312,7 +313,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/reading-order`](#opfreading-order) | Accessibility | warning | composition | The order content is read differs from the order it appears on the slide. |
 | [`opf/link-text`](#opflink-text) | Accessibility | warning | structure | Link text does not say where the link goes. |
 | [`opf/chart-color-only`](#opfchart-color-only) | Accessibility | info | structure | Chart series may be indistinguishable without color vision. |
-| [`opf/chart-color-contrast`](#opfchart-color-contrast) | Accessibility | warning | composition | An authored chart color has little contrast against what the chart stands on. |
+| [`opf/chart-color-contrast`](#opfchart-color-contrast) | Accessibility | info | composition | An authored chart color has little contrast against what the chart stands on. |
 | [`opf/chart-text-alternative`](#opfchart-text-alternative) | Accessibility | info | structure | A chart has no text alternative, or is marked decorative. |
 | [`opf/missing-language`](#opfmissing-language) | Accessibility | info | structure | The presentation does not declare its language. |
 | [`opf/chart-option-adapted`](#opfchart-option-adapted) | Layout | warning | structure | A chart option cannot be shown by the chart type. |
@@ -338,7 +339,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/font-outside-scheme`](#opffont-outside-scheme) | Layout | warning | structure | Text uses a font family that is not in the deck's font scheme. |
 | [`opf/image-resolution`](#opfimage-resolution) | Layout | warning | composition | An image has too few pixels for the size it is shown at. |
 | [`opf/text-shrunk`](#opftext-shrunk) | Layout | info | composition | Text is fitted far below its role's starting size (under 70%). |
-| [`opf/opener-style-ignored`](#opfopener-style-ignored) | Layout | info | composition | A slide sets its own `design.opener` but is no opener, so its title and subtitle take `design.title` and `design.subtitle`. |
+| [`opf/title-slide-style-ignored`](#opftitle-slide-style-ignored) | Layout | info | composition | A slide sets its own `design.titleSlide` but is no title slide, so its title and subtitle take `design.title` and `design.subtitle`. |
 | [`opf/design-precedence`](#opfdesign-precedence) | Layout | info | structure | A deck's or theme's design value does not reach some slides, because their layout record sets the key itself. |
 | [`opf/centered-body`](#opfcentered-body) | Layout | info | composition | A paragraph or list of more than 2 lines or 120 characters is centered. |
 | [`opf/tight-spacing`](#opftight-spacing) | Layout | info | composition | Blocks are closer than 0.25 in to each other or 0.5 in to the slide edge. |
@@ -348,6 +349,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/embed-credentials`](#opfembed-credentials) | Content | warning | structure | An embed address carries what looks like a credential. |
 | [`opf/run-weight-bold`](#opfrun-weight-bold) | Content | warning | structure | A run's bold and fontWeight disagree. |
 | [`opf/text-option-ignored`](#opftext-option-ignored) | Content | warning | structure | A text option has nothing to act on. |
+| [`opf/header-footer-size-raised`](#opfheader-footer-size-raised) | Content | warning | structure | The header's or footer's size is under the readability floor. |
 | [`opf/tag-size-raised`](#opftag-size-raised) | Content | warning | structure | The tag's size is under the readability floor. |
 | [`opf/chart-value-not-numeric`](#opfchart-value-not-numeric) | Content | warning | structure | A chart value is text, not a number. |
 | [`opf/data-cell-type`](#opfdata-cell-type) | Content | warning | structure | A data cell does not match its column's declared type. |
@@ -366,6 +368,7 @@ The reference below is generated from the rule registry (`validationRules`); `no
 | [`opf/metric-gauge-range`](#opfmetric-gauge-range) | Content | warning | structure | A metric gauge has an empty range, or a value, target or band outside it. |
 | [`opf/metric-gauge-value`](#opfmetric-gauge-value) | Content | warning | structure | A metric with a gauge has no number to draw. |
 | [`opf/chart-bands-unsupported`](#opfchart-bands-unsupported) | Content | warning | structure | A chart has bands but its type does not draw them. |
+| [`opf/chart-map-unknown-place`](#opfchart-map-unknown-place) | Content | warning | structure | A map chart row names a place that is not on the map. |
 | [`opf/chart-series-dropped`](#opfchart-series-dropped) | Content | warning | structure | A chart series is not drawn by the chart type. |
 | [`opf/code-highlight-out-of-range`](#opfcode-highlight-out-of-range) | Content | warning | structure | A code highlight marks a line the code does not have. |
 | [`opf/code-highlight-range-reversed`](#opfcode-highlight-range-reversed) | Content | warning | structure | A code highlight range ends before it starts. |
@@ -465,9 +468,9 @@ Default severity: **error**. Cost: structure. An image option is on a payload th
 
 ### `opf/chip-unsupported-payload`
 
-Default severity: **error**. Cost: structure. An icon chip is on a block that draws no icon chips.
+Default severity: **error**. Cost: structure. An icon look with no icon is on a block that draws no icons.
 
-**Why.** Only a list, a metric or a group draws icon chips; a shape's icon has none (its color is `iconColor`).
+**Why.** An `icon` with no name sets the look (color, size, chip) of the icons of a list, a metric or a group; another block has none to style, and a shape's icon has no chip (its color is `icon.color`).
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -475,7 +478,7 @@ Default severity: **error**. Cost: structure. An icon chip is on a block that dr
 
 Default severity: **error**. Cost: structure. A typography option is on a payload that has no text.
 
-**Why.** `fontWeight`, `letterSpacing` and `caps` set the look of a block's text, its list entries or a shape's text, and `lineSpacing` and `paragraphSpacing` the spacing of its text; an image, chart, table or metric block, or a group, has no text for them to apply to.
+**Why.** `fontWeight`, `letterSpacing` and `caps` set the look of a block's text, its list entries or a shape's text, and `lineHeight` and `paragraphSpacing` the spacing of its text; an image, chart, table or metric block, or a group, has no text for them to apply to.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -691,6 +694,14 @@ Default severity: **error**. Cost: structure. A chart highlight names a series o
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
+### `opf/diagram-highlight-unknown-name`
+
+Default severity: **error**. Cost: structure. A diagram highlight names a node, set or link the diagram does not have.
+
+**Why.** `diagram.highlight` emphasizes parts by name, as `chart.highlight` does marks: a node or set by its id, else by its label as drawn (an id wins over a label), and a link by its two ends. A name that matches no part, or a link the diagram does not draw, highlights nothing, which is nearly always a typo or a renamed node; reported at its entry, as `opf/chart-highlight-unknown-name` is for a chart. The check reads the diagram's ids and labels as the engines draw them, without a slide layout. A highlight that names nothing the diagram has is drawn as if there were none.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
 ### `opf/variable-format`
 
 Default severity: **error**. Cost: structure. A variable cannot be formatted.
@@ -743,7 +754,7 @@ Default severity: **warning**. Cost: structure. A list entry sets `start` where 
 
 Default severity: **warning**. Cost: structure. A block sets `anchor` where it has no effect.
 
-**Why.** A picture with `placement` bleeds to a slide edge outside the cells, so the `anchor` that places a block in its cell has nothing to move. Composition also reports an `anchor` on a shape block whose box fills its cell (no size or aspectRatio smaller than the cell), which has no room to move: its text goes up and down by `verticalAlign`. It also reports an anchor it cannot honor: an `anchor.x` on a block that keeps the whole width of its cell (text, a list, a table, a chart, a group; the message names it), an `anchor.y` on a block that takes the whole height of its cell (a chart), and an anchor on a block that shares a layout region with others, which the anchor of the region places together. The document is valid; the key is reported so it is not left in by mistake.
+**Why.** A picture with `placement` bleeds to a slide edge outside the cells, so the `anchor` that places a block in its cell has nothing to move. A container that sets `distribute` places its blocks in that direction (up and down a column, side to side in a single row), and `distribute` wins: an `anchor` in the same direction, the container's or one of its blocks', is reported and changes nothing. Composition also reports an `anchor` on a shape block whose box fills its cell (no size or aspectRatio smaller than the cell), which has no room to move: its text goes up and down by `verticalAlign`. It also reports an anchor it cannot honor: an `anchor.x` on a block that keeps the whole width of its cell (text, a list, a table, a chart, a group; the message names it), an `anchor.y` on a block that takes the whole height of its cell (a chart), an anchor on a block that shares a layout region with others, which the anchor of the region places together, and a `stretch` on a picture or shape whose size or fixed proportions keep it smaller than its space, so it cannot fill it (the block is placed as if the stretch were not written). The document is valid; the key is reported so it is not left in by mistake.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -858,9 +869,9 @@ Default severity: **warning**. Cost: structure. A reference is never cited.
 
 ### `opf/chip-unused`
 
-Default severity: **warning**. Cost: structure. A list's or group's chip has no icon under it.
+Default severity: **warning**. Cost: structure. A list's or group's icon look has no icon under it.
 
-**Why.** With no `icon` under it, the `chip` of a list, metric block or group styles nothing.
+**Why.** With no named `icon` under it, the nameless `icon` (a look) of a list, metric block or group styles nothing.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 
@@ -986,13 +997,13 @@ Default severity: **warning**. Cost: composition. Text color has too little cont
 
 **Thresholds.** `contrastNormal` (default 4.5), `contrastLarge` (default 3)
 
-**Approximations.** Computed on sRGB colors with the WCAG relative-luminance formula, against the background the preview draws: a solid or theme color, the card surface, a table cell fill, every color a gradient takes under the text box (sampled on a 5x5 grid, angle respected), or both colors of a pattern. Anti-aliasing, text shadows and font weight are not modeled. Text color is the preview's (the scheme's text role or dark1 on a light background and light1 on a dark one, chosen from the background luminance, where a gradient or picture background uses the scheme's default background color), so a default can fail on a dark gradient. A link with no color of its own is measured in the scheme's hyperlink color.
+**Approximations.** Computed on sRGB colors with the WCAG relative-luminance formula, against the background the preview draws: a solid or theme color, the card surface, a table cell fill, every color a gradient takes under the text box (sampled on a 5x5 grid, angle respected), or both colors of a pattern. Anti-aliasing, text shadows and font weight are not modeled. Text color is the preview's (the scheme's text role or dark1 on a light background and light1 on a dark one, chosen from the background luminance, where a gradient or picture background uses the scheme's default background color), so a default can fail on a dark gradient. A link with no color of its own is measured in the scheme's hyperlink color. A chart's axis labels, axis titles and legend are measured in the chart text color the engines draw, and its data labels outside the marks (a small chart's default value labels included) in the text color, against every color under the chart box. The engines choose each against every color the chart stands on: the chart-text neutral, else the text color, else black or white, the first that reaches 4.5:1 on all of them (each stop of a gradient and the blends between, both colors of a pattern, a whole-frame overlay over white and over black), else the one whose weakest contrast is highest. Labels inside a mark are colored against the mark by the engines and not measured. A chart on a picture without a whole-frame overlay keeps the color chosen for its fill, and its text gets one note under opf/text-on-image that it cannot be checked (FR-20).
 
 ### `opf/text-on-image`
 
 Default severity: **info**. Cost: composition. Text sits on a background picture: a note when core draws its automatic scrim behind it, a warning when the text is too faint over every color the picture can show, otherwise its contrast cannot be guaranteed.
 
-**Why.** Contrast over a photograph depends on the photograph. Core draws an automatic scrim behind text on a picture background that has no overlay, at the lowest opacity that keeps it at 4.5:1 over any picture, and this note names it. With an edge-band overlay, or the scrim turned off (overlay: false), only a full-frame overlay that guarantees readability for every possible image certifies the result from the document. Text that stays below the threshold over every color the picture can show (a duotone in dark colors under dark text, for one) is a warning: it is low contrast whatever the picture.
+**Why.** Contrast over a photograph depends on the photograph. Core draws an automatic scrim behind text on a picture background that has no overlay, at the lowest opacity that keeps it at 4.5:1 over any picture, and this note names it. With an edge-band overlay, or the scrim turned off (overlay: "none"), only a full-frame overlay that guarantees readability for every possible image certifies the result from the document. Text that stays below the threshold over every color the picture can show (a duotone in dark colors under dark text, for one) is a warning: it is low contrast whatever the picture.
 
 **Basis.** WCAG 2.2 SC 1.4.3 Contrast (Minimum), level AA
 
@@ -1072,13 +1083,13 @@ Default severity: **info**. Cost: structure. Chart series may be indistinguishab
 
 ### `opf/chart-color-contrast`
 
-Default severity: **warning**. Cost: composition. An authored chart color has little contrast against what the chart stands on.
+Default severity: **info**. Cost: composition. An authored chart color has little contrast against what the chart stands on.
 
-**Why.** `chart.colors` sets the color of series 1, 2, 3 and so on, and `chart.highlight.color` the color of the highlighted marks. A color with under 3:1 contrast against what the chart stands on is drawn as written, so its marks may be hard to see; with `chart.colorContrast: "adjust"` it is kept for its hue but drawn lighter or darker to reach 3:1 against one color, so the chart does not show the color that was written. As written, the finding is always reported; under `adjust` only where the chart stands on more than one color (a gradient, or a back-layer shape under it), where that one shade may stay under 3:1 in places. `chart.highlight.mutedColor` is meant to be quiet, so it is held to the 1.6:1 the default muted color keeps, not to 3:1.
+**Why.** `chart.colors` sets the color of series 1, 2, 3 and so on, and `chart.highlight.color` the color of the highlighted marks. A color with under 3:1 contrast against what the chart stands on is drawn as written, so its marks may be hard to see; with `chart.colorContrast: "adjust"` it is kept for its hue but drawn lighter or darker to reach 3:1 against every color the chart stands on, on a surface or on the slide, so the chart does not show the color that was written. It stays as written where no shade reaches 3:1 on all of them, where the shades would draw two series closer together than they were written (so the series stay apart), and on a picture without a whole-frame overlay. As written, the finding is reported for the written color; under `adjust` for the color the engines draw, only where it is still under 3:1 somewhere (a backdrop that runs from light to dark, where no shade holds everywhere and the color is drawn as written). In both modes a chart on a picture without a whole-frame overlay gets one finding that its colors cannot be checked. `chart.highlight.mutedColor` is meant to be quiet, so it is held to the 1.6:1 the default muted color keeps, not to 3:1. The finding is information (owner, 2026-12-19): the author chose the color, and the engines draw it.
 
 **Basis.** WCAG 2.2 SC 1.4.11 Non-text Contrast, level AA
 
-**Approximations.** Resolves each entry like any color reference (hex, color-scheme slot or role, `var:` variable) against the slide's scheme and compares it by WCAG contrast with the backdrop of the chart box, as opf/text-contrast finds it: the card fill for a chart in a card, else the slide background under the chart (every color a gradient takes under the box, sampled on a 5x5 grid, the worst one counting) with the back-layer shapes over it. No chart has a panel. 3:1 is the threshold of a graphical object, which the engines enforce only with `colorContrast: "adjust"`; they shade against one color, the card or the slide background (on a gradient, the background of the slide's variant). Translucent colors, a picture background and an unreadable back-layer fill are not measured. Colors that look alike to color-vision deficiency are reported by opf/chart-color-only, which judges the authored colors.
+**Approximations.** Resolves each entry like any color reference (hex, color-scheme slot or role, `var:` variable) against the slide's scheme and compares it by WCAG contrast with the backdrop of the chart box, as opf/text-contrast finds it: the card fill for a chart in a card, else the slide background under the chart (every color a gradient takes under the box, sampled on a 5x5 grid, the worst one counting) with the back-layer shapes over it. No chart has a panel. 3:1 is the threshold of a graphical object, which the engines enforce only with `colorContrast: "adjust"`: they shade against every color the chart stands on, of its block, group or region surface, else of the slide background (each gradient stop, and on the slide the blends between them, both pattern colors, a translucent fill over what is behind it, a whole-frame overlay over white and over black), and leave the color as written where no shade reaches 3:1 on all of them, where the shades would bring two series closer together than they were written, and on a picture without a whole-frame overlay; in a card or on a solid background against that one color. Under adjust the shaded color is measured, on a slide picture with a whole-frame overlay against that overlay over white and over black. Translucent colors and an unreadable back-layer fill are not measured; a picture is reported once as not measurable. Colors that look alike to color-vision deficiency are reported by opf/chart-color-only, which judges the authored colors.
 
 ### `opf/chart-text-alternative`
 
@@ -1179,13 +1190,13 @@ Default severity: **warning**. Cost: composition. An icon is not drawn.
 
 Default severity: **info**. Cost: composition. A rule the slide asks for is not drawn.
 
-**Why.** A slide's own `design.title.rule` (or `design.opener.title.rule`) draws with its title, so on a slide without a title it draws nothing, and a rule above the title gives way to the slide's tag, which stands in its place. A block's `rule` draws beside the block, so a block that is not drawn on the slide takes its rule with it. A layout record's, the deck's or the theme's title rule is a default and is not reported on a slide that does not take it.
+**Why.** A slide's own `design.title.rule` (or `design.titleSlide.title.rule`) draws with its title, so on a slide without a title it draws nothing, and a rule above the title gives way to the slide's tag, which stands in its place. A block's `rule` draws beside the block, so a block that is not drawn on the slide takes its rule with it. A layout record's, the deck's or the theme's title rule is a default and is not reported on a slide that does not take it.
 
 ### `opf/icon-chip-adapted`
 
 Default severity: **info**. Cost: composition. An icon chip is drawn otherwise than written.
 
-**Why.** A chip's `size` shrinks where the slide has no room; a fill, glyph color or `iconColor` not in the deck is drawn in its default; a multicolor icon draws without a chip. The icon is drawn.
+**Why.** An icon's `size` shrinks where the slide has no room; a fill or glyph color not in the deck is drawn in its default; a multicolor icon draws without a chip. The icon is drawn.
 
 ### `opf/heading-gap-ignored`
 
@@ -1227,7 +1238,7 @@ Default severity: **warning**. Cost: composition. A block's size does not fit it
 
 Default severity: **warning**. Cost: composition. A diagram highlight is drawn other than written.
 
-**Why.** `diagram.highlight` draws the nodes, links and sets it names in the highlight color and the rest of the diagram muted. A diagram of a family that takes no highlight (anything but a Mermaid flowchart or graph, a DOT graph, a sankey, venn, chord, circle packing, arc or tile map diagram, and any PlantUML diagram) is drawn without it, reported at `highlight`; a node, set or link the diagram does not have highlights nothing, reported at its entry. Every engine draws it so.
+**Why.** `diagram.highlight` draws the nodes, links and sets it names in the highlight color and the rest of the diagram muted. A diagram of a family that takes no highlight (anything but a Mermaid flowchart or graph, a DOT graph, a sankey, venn, chord, circle packing, arc or tile map diagram, and any PlantUML diagram) is drawn without it, reported at `highlight`; a link in a family without links (a venn, a circle packing, a tile map) highlights nothing, reported at its entry. Every engine draws it so. A name the diagram does not have is the error `opf/diagram-highlight-unknown-name`.
 
 ### `opf/furniture-wraps`
 
@@ -1263,23 +1274,23 @@ Default severity: **info**. Cost: composition. Text is fitted far below its role
 
 **Basis.** The type roles of composition (docs/dynamic-composition.md); the fitted size composeSlide computed, compared with 0.7 of the role size.
 
-**Approximations.** Reads the fitted size of text and list blocks, the quote body, the code body and the smallest body cell of a table, on the 720 px reference slide. Metrics and timelines have their own scales and are not checked, nor are headings that request no size. A block whose runs set `fontSize` is the author's choice and is skipped; text that overflows is opf/text-overflow. The rule reports two shapes. Body text: one finding per slide, at the block shrunk the most, in reference pixels (`measured.sizePx`, `rolePx`, `ratio`, `minimumRatio`, and `blocks`, the count of shrunk blocks). Headings (FR-19): a title, subtitle or tag that requests a size (a run's `fontSize`, or `design.title.fontSize`, `design.opener.title.fontSize` or `design.subtitle.fontSize`) is honored, its box growing to hold it; one drawn smaller because the slide cannot hold it is one finding per heading, at the run or the design key that requested the size, in points (`measured.requestedPt`, `drawnPt`, `ratio`).
+**Approximations.** Reads the fitted size of text and list blocks, the quote body, the code body and the smallest body cell of a table, on the 720 px reference slide. Metrics and timelines have their own scales and are not checked, nor are headings that request no size. A block whose runs set `fontSize` is the author's choice and is skipped; text that overflows is opf/text-overflow. The rule reports two shapes. Body text: one finding per slide, at the block shrunk the most, in reference pixels (`measured.sizePx`, `rolePx`, `ratio`, `minimumRatio`, and `blocks`, the count of shrunk blocks). Headings (FR-19): a title, subtitle or tag that requests a size (a run's `fontSize`, or `design.title.fontSize`, `design.titleSlide.title.fontSize` or `design.subtitle.fontSize`) is honored, its box growing to hold it; one drawn smaller because the slide cannot hold it is one finding per heading, at the run or the design key that requested the size, in points (`measured.requestedPt`, `drawnPt`, `ratio`).
 
-### `opf/opener-style-ignored`
+### `opf/title-slide-style-ignored`
 
-Default severity: **info**. Cost: composition. A slide sets its own `design.opener` but is no opener, so its title and subtitle take `design.title` and `design.subtitle`.
+Default severity: **info**. Cost: composition. A slide sets its own `design.titleSlide` but is no title slide, so its title and subtitle take `design.title` and `design.subtitle`.
 
-**Why.** `design.opener` styles the title and subtitle of an opener: a slide whose layout record says `opener: true` (the gallery's cover, cover-split, section, section-picture, closing and statement). Set on any other slide, it changes nothing, even on a slide without body content; `design.title` and `design.subtitle` style that slide.
+**Why.** `design.titleSlide` styles the title and subtitle of a title slide: a slide whose layout record's `type` is `title` or `section` (the gallery's covers and closing, and its sections). Set on any other slide, it changes nothing, even on a `titleOnly` slide (the statement) or a slide without body content; `design.title` and `design.subtitle` style that slide.
 
-**Basis.** OPF 0.38 (docs/dynamic-composition.md): the slide's own `design.opener` is set and composeSlide resolved the slide as no opener (`SlideComposition.design.opener`).
+**Basis.** OPF 0.38 (docs/dynamic-composition.md): the slide's own `design.titleSlide` is set and composeSlide resolved the slide as no title slide (`SlideComposition.design.titleSlide`).
 
-**Approximations.** Reported only for the key on the slide itself. Set on the deck, a theme or a layout record, `opener` is meant to apply to only some slides, and it stays silent there.
+**Approximations.** Reported only for the key on the slide itself. Set on the deck, a theme or a layout record, `titleSlide` is meant to apply to only some slides, and it stays silent there.
 
 ### `opf/design-precedence`
 
 Default severity: **info**. Cost: structure. A deck's or theme's design value does not reach some slides, because their layout record sets the key itself.
 
-**Why.** Since OPF 0.38 every shared design key resolves slide, layout record, deck, theme, as PowerPoint reads a slide, its layout and its master: a layout record's value of any key a deck can also set beats the deck's and the theme's: `align`, `surface`, `imageFit`, `listBullet`, `listStyle`, `mirror`, `variant` and each field of `design.title`, `design.subtitle`, `design.opener.title`, `design.opener.subtitle` and `design.tag` (its chip by field). A deck-wide value that does nothing on some slides is otherwise silent, so this names the record, the key and the slides, with the fix (not marked safe) that writes the deck's value on those slides. Until 0.37 the deck and the theme beat the record for the flat keys, `design.title.align` and `design.title.position`: a deck written for OPF 0.37 or earlier keeps those with `opf fix --written-for 0.37`, and `opf fix` does it by itself when the deck carries a key only 0.37 wrote. A record's `variant` beat the deck's before 0.38 too (LH-01; openers keep their own ground, DD-05).
+**Why.** Since OPF 0.38 every shared design key resolves slide, layout record, deck, theme, as PowerPoint reads a slide, its layout and its master: a layout record's value of any key a deck can also set beats the deck's and the theme's: `align`, `surface`, `image.fit`, `list.bullet`, `list.style`, `mirror`, `variant` and each field of `design.title`, `design.subtitle`, `design.titleSlide.title`, `design.titleSlide.subtitle` and `design.tag` (its chip by field), except the title's and subtitle's `rule`: a record's rule is a default that the deck's and the theme's replace, so it is never reported. A deck-wide value that does nothing on some slides is otherwise silent, so this names the record, the key and the slides, with the fix (not marked safe) that writes the deck's value on those slides. Until 0.37 the deck and the theme beat the record for the flat keys, `design.title.align` and `design.title.position`: a deck written for OPF 0.37 or earlier keeps those with `opf fix --written-for 0.37`, and `opf fix` does it by itself when the deck carries a key only 0.37 wrote. A record's `variant` beat the deck's before 0.38 too (LH-01; title slides keep their own ground, DD-05).
 
 **Basis.** OPF 0.38 design order (docs/layout-templates.md#design-keys, docs/migrations/0.38.md): the value the slide's layout record gives against the deck's or theme's.
 
@@ -1362,9 +1373,19 @@ Default severity: **warning**. Cost: structure. A run's bold and fontWeight disa
 
 Default severity: **warning**. Cost: structure. A text option has nothing to act on.
 
-**Why.** An overlay shape's text keys (anchor, padding, textDirection, fontWeight, letterSpacing, caps, lineSpacing, paragraphSpacing) set its text, and a slide's design.tag sets its tag; without the text or the tag they do nothing. An author's letterSpacing is dropped on stacked text, which sets one letter a line, and on text of a script the engine's own letter spacing leaves alone (a joined script such as Arabic, whose joining it would break, or full-width text).
+**Why.** An overlay shape's text keys (anchor, padding, textDirection, fontWeight, letterSpacing, caps, lineHeight, paragraphSpacing) set its text, and a slide's design.tag sets its tag; without the text or the tag they do nothing. An author's letterSpacing is dropped on stacked text, which sets one letter a line, and on text of a script the engine's own letter spacing leaves alone (a joined script such as Arabic, whose joining it would break, or full-width text).
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/header-footer-size-raised`
+
+Default severity: **warning**. Cost: structure. The header's or footer's size is under the readability floor.
+
+**Why.** design.footer.fontSize and design.header.fontSize are in points; a size under the slide's readability floor (composition.minFontSizePx, 16 reference pixels or 12 points by default) is drawn at the floor, so the text is larger than written.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+**Approximations.** Checks the slide's and the deck's design.header and design.footer on the slides that draw them against the slide's own composition.minFontSizePx; a size a theme or layout record sets, and a floor they set, are not checked.
 
 ### `opf/tag-size-raised`
 
@@ -1509,6 +1530,14 @@ Default severity: **warning**. Cost: structure. A metric with a gauge has no num
 Default severity: **warning**. Cost: structure. A chart has bands but its type does not draw them.
 
 **Why.** Bands shade ranges of a value axis behind the data: bar, column, line and area charts (and their stacked forms) and the bullet chart draw them. On a pie, doughnut, scatter, radar, combo or Office 2016 construct they are ignored by every engine.
+
+**Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
+
+### `opf/chart-map-unknown-place`
+
+Default severity: **warning**. Cost: structure. A map chart row names a place that is not on the map.
+
+**Why.** A world chart whose labels are mostly US states draws the states map, and one whose labels are mostly countries the world map (chartMapPlan). A row whose label is not a region of that map (a city, a continent, a country too small for the 1:110m outlines, or a state on the world map) has no shape to shade, so every engine leaves it out and the warning names it.
 
 **Basis.** spec/schemas/opf.schema.json (JSON Schema 2020-12) and the semantic rules of OPF
 

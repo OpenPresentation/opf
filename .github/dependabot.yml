@@ -66,7 +66,7 @@ updates:
         patterns: ["@codemirror/*", "@lezer/*"]
       native-image-pdf:
         applies-to: version-updates
-        patterns: ["sharp", "@resvg/*", "pdf-lib", "pdfjs-dist"]
+        patterns: ["sharp", "resvg-napi*", "pdf-lib", "pdfjs-dist"]
       npm-minor-patch:
         applies-to: version-updates
         patterns: ["*"]

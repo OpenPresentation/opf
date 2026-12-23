@@ -210,30 +210,20 @@ function describeDifferences(baseline, other) {
 // ---------------------------------------------------------------------------
 // Each entry is a reviewed use. A new occurrence fails this test until a person
 // decides whether it can change exported bytes and updates docs/export-determinism.md.
-const VENDOR = 'vendor/pptxgenjs/pptxgen.es.js';
 const HOST_APIS = [
   // The importer's tie-breaks use code-unit comparison (see importTieBreaks in the fixtures).
   ['localeCompare', /\blocaleCompare\b/, {}],
   ['toLocale*', /\btoLocale\w*/, {}],
   ['Intl', /\bIntl\b/, {}],
-  // Vendored (pptxgenjs-plus 4.3.4): the font embedder's default TTF head date (addFont only; toPptx embeds no font through it).
-  ['Date.now', /\bDate\.now\b|performance\.now/, {[VENDOR]: 1}],
-  // Vendored, counted by line: docProps timestamps (2 PPTX-level lines, 1 workbook line with both), which
-  // normalizeCoreProperties overwrites; a throttle helper (2) and the font reader (1) that never reach the package;
-  // comment and revision-info dates (2), features toPptx does not use.
-  ['new Date()', /new Date\(\)/, {[VENDOR]: 8}],
-  // Vendored chart-colour fallback picks (3); src/index.js seeds Math.random for each export (3 lines in withDeterministicRandom).
-  ['Math.random', /\bMath\.random\b/, {'src/index.js': 3, [VENDOR]: 3}],
-  // Vendored debug switch (PPTXGENJS_DEBUG / NODE_DEBUG): console diagnostics only, never package bytes.
-  ['process env/platform', /\bprocess\.(?:env|platform|arch|cwd|hrtime)\b/, {[VENDOR]: 2}],
+  ['Date.now', /\bDate\.now\b|performance\.now/, {}],
+  ['new Date()', /new Date\(\)/, {}],
+  ['Math.random', /\bMath\.random\b/, {}],
+  ['process env/platform', /\bprocess\.(?:env|platform|arch|cwd|hrtime)\b/, {}],
   ['node builtins', /from\s+['"]node:|\brequire\(['"](?:node:)?(?:fs|os|child_process|worker_threads|net|http|https|dns)['"]/, {}],
-  // Vendored getUuid (crypto.getRandomValues; 4.0.1 used Math.random). Its callers are comments, web extensions,
-  // pptxgenjs sections and summary zoom, pptxgenjs chartex series and custom scatter label fields: toPptx uses none of
-  // them (it writes its own sections and chartex parts), so no UUID reaches an export. The grid would catch one.
-  ['random ids', /crypto\.(?:randomUUID|getRandomValues)/, {[VENDOR]: 1}]
+  ['random ids', /crypto\.(?:randomUUID|getRandomValues)/, {}]
 ];
 function staticGuard() {
-  const files = [...readdirSync(path.join(root, 'src')).filter(name => name.endsWith('.js')).map(name => 'src/' + name), VENDOR];
+  const files = [...readdirSync(path.join(root, 'src')).filter(name => name.endsWith('.js')).map(name => 'src/' + name)];
   const problems = [];
   for (const [label, pattern, allowed] of HOST_APIS) {
     for (const file of files) {

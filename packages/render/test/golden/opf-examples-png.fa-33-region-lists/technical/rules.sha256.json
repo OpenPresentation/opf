@@ -2,20 +2,16 @@
   "deck": "technical/rules.opf.json",
   "entries": {
     "technical/rules.opf.json#0": {
-      "sha256": "a0b07eec37b54b15cf5129d99239a9636032a49fe35ead0806048074e4ebf6a9",
-      "bytes": 10465
+      "sha256": "0f7d281c0abff645c16ca954587ecadd132ac0832df0a8d48e390b4c08e56d51"
     },
     "technical/rules.opf.json#1": {
-      "sha256": "ac927149fa94865b309ad9316e5375ad913a3395ea10cd35bd8e07d04954cafd",
-      "bytes": 7076
+      "sha256": "06182abc4df1bd0b2c6565c5c41c4687878c3c4fd304f9a0812a79b213c824e8"
     },
     "technical/rules.opf.json#2": {
-      "sha256": "91325475286d9a6eb528d43d944efafbdce5d11c156a37364283a29ccaa9fcbf",
-      "bytes": 3359
+      "sha256": "d859d5bab7070b1d2f3bb101cc6237d5e427f7c857032c01d8b89183fc251521"
     },
     "technical/rules.opf.json#3": {
-      "sha256": "43c709c0e4e317118e2d9a328b16ec695a14c1e318c5f12dc7cc8846e4514c3e",
-      "bytes": 2008
+      "sha256": "2cb49797fd715d718971336674830493a6fc9d2a2da2fa047486c6bf03ffa178"
     }
   }
 }

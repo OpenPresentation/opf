@@ -176,9 +176,9 @@
                 "verticalAlign": "top",
                 "padding": {
                   "top": 12,
-                  "right": 8,
+                  "end": 8,
                   "bottom": 4,
-                  "left": 16
+                  "start": 16
                 },
                 "borders": {
                   "top": {
@@ -199,12 +199,12 @@
               "style": {
                 "verticalAlign": "middle",
                 "borders": {
-                  "left": {
+                  "start": {
                     "color": "dark2",
                     "width": 1,
                     "dash": "dash"
                   },
-                  "right": {
+                  "end": {
                     "color": "dark2",
                     "width": 1,
                     "dash": "dot"
@@ -239,7 +239,7 @@
               "value": "Second region took over in 40 seconds",
               "style": {
                 "padding": {
-                  "left": 24
+                  "start": 24
                 }
               }
             }
@@ -375,13 +375,13 @@
                   "top": {
                     "width": 0
                   },
-                  "right": {
+                  "end": {
                     "width": 0
                   },
                   "bottom": {
                     "width": 0
                   },
-                  "left": {
+                  "start": {
                     "width": 0
                   }
                 }
@@ -400,13 +400,13 @@
                   "top": {
                     "width": 0
                   },
-                  "right": {
+                  "end": {
                     "width": 0
                   },
                   "bottom": {
                     "width": 0
                   },
-                  "left": {
+                  "start": {
                     "width": 0
                   }
                 }
@@ -425,13 +425,13 @@
                   "top": {
                     "width": 0
                   },
-                  "right": {
+                  "end": {
                     "width": 0
                   },
                   "bottom": {
                     "width": 0
                   },
-                  "left": {
+                  "start": {
                     "width": 0
                   }
                 }
@@ -450,13 +450,13 @@
                   "top": {
                     "width": 0
                   },
-                  "right": {
+                  "end": {
                     "width": 0
                   },
                   "bottom": {
                     "width": 0
                   },
-                  "left": {
+                  "start": {
                     "width": 0
                   }
                 }
@@ -475,13 +475,13 @@
                   "top": {
                     "width": 0
                   },
-                  "right": {
+                  "end": {
                     "width": 0
                   },
                   "bottom": {
                     "width": 0
                   },
-                  "left": {
+                  "start": {
                     "width": 0
                   }
                 }
@@ -500,13 +500,13 @@
                   "top": {
                     "width": 0
                   },
-                  "right": {
+                  "end": {
                     "width": 0
                   },
                   "bottom": {
                     "width": 0
                   },
-                  "left": {
+                  "start": {
                     "width": 0
                   }
                 }

@@ -1,5 +1,5 @@
 // LH-130 in the PPTX export and import: the rule core sets with a title (`SlideComposition.titleRule`, core composition.ts; OPF 0.38:
-// design.title.rule, or design.opener.title.rule on an opener, above or below it) or a subtitle (`subtitleRule`, design.subtitle.rule),
+// design.title.rule, or design.titleSlide.title.rule on a title slide, above or below it) or a subtitle (`subtitleRule`, design.subtitle.rule),
 // drawn as one native rectangle at core's box, as the preview draws it, in the rule's own color or the tag's color (the primary, or the
 // text color where the primary is under 4.5:1 on the slide). The shape carries an OPF_TITLE_RULE_V1 tag naming its heading's path, and
 // import consumes the tagged shape: it is the drawing of the heading, which a reflowed document gets back from its design (the style
@@ -15,7 +15,7 @@ const RULE_TAG = 'OPF_TITLE_RULE_V1', BLOCK_RULE_TAG = 'OPF_BLOCK_RULE_V1', REL 
 const parser = new XMLParser({ignoreAttributes: false, attributeNamePrefix: '', parseTagValue: false, trimValues: false});
 const decoder = new TextDecoder('utf-8', {fatal: true}), array = value => value === undefined ? [] : Array.isArray(value) ? value : [value];
 
-/** Draw a slide's title or subtitle rule (core `geometry.titleRule`, `subtitleRule`) in `color` (a PptxGenJS color); `tags` collects its name and record. */
+/** Draw a slide's title or subtitle rule (core `geometry.titleRule`, `subtitleRule`) in `color` (a package writer color); `tags` collects its name and record. */
 export function addTitleRule(slide, rule, color, tags) {
   if (!rule) return;
   const objectName = `OPF title rule ${rule.path}`;
@@ -25,7 +25,7 @@ export function addTitleRule(slide, rule, color, tags) {
 
 /**
  * OPF 0.38 (F5): draw the chip behind the slide tag (core `geometry.tagChip`, design.tag.chip) as its native preset at core's box, under the
- * tag's text box, in `fill` (a PptxGenJS color). It is the heading's drawing like a rule, so it carries the same tag with the tag's path
+ * tag's text box, in `fill` (a package writer color). It is the heading's drawing like a rule, so it carries the same tag with the tag's path
  * and import consumes it: a reflowed document gets it back from design.tag.chip.
  */
 export function addTagChip(slide, chip, fill, tags) {

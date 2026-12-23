@@ -8,7 +8,7 @@
 // - on a layout (a copy of the master's layout, with RR-11's placeholders), when it is shared by two or more slides
 //   but not by all of them: one layout per distinct set, so a logo with onLight/onDark variants gets one layout per
 //   background tone, and a section's header text one layout per section;
-// - a slide that shows none of the master's parts (its footer hidden, `design.footer: false`) uses a layout whose
+// - a slide that shows none of the master's parts (its footer hidden, `design.footer: "none"`) uses a layout whose
 //   `showMasterSp="0"` hides the master's furniture.
 //
 // A part stays an ordinary shape on its slide when it is drawn on that slide only (nothing repeats, a one-slide deck

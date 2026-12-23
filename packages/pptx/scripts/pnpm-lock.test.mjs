@@ -95,9 +95,9 @@ test('the evidence hash follows the package set, not the lockfile text', () => {
   assert.notEqual(lockEvidenceSha256(LOCK.replace('sha512-pako', 'sha512-other'), 'packages/pptx'), base);
 });
 
-test('this package resolves in the repository pnpm-lock.yaml and locks the vendored jszip', () => {
+test('this package resolves in the repository pnpm-lock.yaml and locks the XML parser', () => {
   const { text, importerDir } = readRepositoryLock(fileURLToPath(new URL('..', import.meta.url)));
   assert.equal(importerDir, 'packages/pptx');
-  assert.match(lockedIntegrity(text, '@node-projects/jszip', '4.3.0'), /^sha512-/);
+  assert.match(lockedIntegrity(text, '@rgrove/parse-xml', '5.2.0'), /^sha512-/);
   assert.ok(lockedPackageSet(text, importerDir).length > 50);
 });

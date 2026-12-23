@@ -12,7 +12,7 @@ const place=(c,opts={})=>{const d=resolveChartData(c);return placeReferences(cha
 test('schema: six types, optional empty array, finite values, labels, styles and located axis errors',()=>{
  for(const type of ['column','bar','line','line-with-markers','area','combo'])assert.deepEqual(errorsOf(check(deck(chart({type,referenceLines:[{value:25,label:'Target',stroke:{color:{color:'accent1',lighten:0.2},width:64,dash:'dot'}}]})))),[],type);
  for(const referenceLines of [undefined,[]])assert.deepEqual(errorsOf(check(deck(chart({type:'pie',referenceLines})))),[]);
- for(const referenceLines of [[{value:'25'}],[{value:NaN}],[{value:Infinity}],[{}],[{value:25,label:''}],[{value:25,label:'  '}],[{value:25,labelPosition:'start'}],[{value:25,stroke:{width:-1}}],[{value:25,stroke:{width:65}}],[{value:25,stroke:{dash:'dashed'}}],[{value:25,axis:'primary'}]])assert.ok(errorsOf(check(deck(chart({referenceLines})))).length,JSON.stringify(referenceLines));
+ for(const referenceLines of [[{value:'25'}],[{value:NaN}],[{value:Infinity}],[{}],[{value:25,label:''}],[{value:25,label:'  '}],[{value:25,labelPosition:'start'}],[{value:25,label:{position:'start'}}],[{value:25,label:{text:' ',position:'start'}}],[{value:25,label:{text:'A',position:'middle'}}],[{value:25,stroke:{width:-1}}],[{value:25,stroke:{width:65}}],[{value:25,stroke:{dash:'dashed'}}],[{value:25,axis:'primary'}]])assert.ok(errorsOf(check(deck(chart({referenceLines})))).length,JSON.stringify(referenceLines));
  // An unsupported type is one located error that names the property and the six types that can draw it, never a silent drop.
  // The stacked and 100% stacked types are among the unsupported ones.
  for(const type of ['pie','stacked-column','stacked-bar','stacked-line','stacked-line-with-markers','stacked-area','100pct-stacked-column','scatter','histogram','radar']){
@@ -49,7 +49,7 @@ test('null-only valid data still includes explicit bounds and combo zero anchori
  const defensive={...resolved,combo:resolved.combo.map(e=>({...e,axis:e.axis==='primary'?'secondary':'primary'}))};const defensiveAxes=chartComboAxes(combo,defensive,geometry);assert.equal(defensiveAxes.secondary.min,0);assert.ok(defensiveAxes.value.min>0);
 });
 test('native span matches category centers; horizontal and singleton references span full plot',()=>{
- const c=chart({referenceLines:[{value:20,label:'End'},{value:25,label:'Start',labelPosition:'start'}]});
+ const c=chart({referenceLines:[{value:20,label:'End'},{value:25,label:{text:'Start',position:'start'}}]});
  const result=place(c);const [end,start]=result.lines;assert.equal(end.x1,310);assert.equal(end.x2,830);assert.equal(end.native,true);assert.equal(end.endpoint,2);assert.equal(start.endpoint,0);
  assert.ok(end.labelBox.x>start.labelBox.x);
  const rtl=place(c,{direction:'rtl'});assert.ok(rtl.lines[0].labelBox.x<rtl.lines[1].labelBox.x);assert.equal(rtl.lines[0].endpoint,2);

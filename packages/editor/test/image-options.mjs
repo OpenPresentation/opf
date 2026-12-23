@@ -125,10 +125,10 @@ const deck = () => ({
 
 // --- removed design keys are refused; image destinations are the background and the watermark ----------------------
 {
-  assert.deepEqual(DESIGN_OPTIONS.find((option) => option.id === "imageFit").values, ["cover", "contain", "stretch", "auto"]);
+  assert.deepEqual(DESIGN_OPTIONS.find((option) => option.id === "image.fit").values, ["cover", "contain", "stretch", "auto"]);
   const editor = createEditorSession(deck(), { rejectInvalid: true });
-  setDesignOption(editor, "imageFit", "contain", { slideIndex: 0 });
-  assert.equal(editor.get("slides.0.design.imageFit"), "contain");
+  setDesignOption(editor, "image.fit", "contain", { slideIndex: 0 });
+  assert.equal(editor.get("slides.0.design.image.fit"), "contain");
   assert.throws(() => setDesignOption(editor, "slideImage", "asset:photo"), (error) => error.code === "unknown-design-option");
   assert.deepEqual(IMAGE_DESTINATIONS.map((entry) => entry.target), ["background", "watermark"]);
 }

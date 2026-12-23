@@ -57,14 +57,13 @@ const paginatedDocument = result.presentation;
 
 Pagination preserves characters and payload order; it does not summarize. Text offsets in mappings are half-open UTF-16 ranges. Tables repeat columns, headings repeat, and notes stay on the first page. Atomic content that cannot fit rejects the operation. Validate and inspect output; chart and timeline density models are not complete. The editor's `paginateSlide(index, options)` records one undoable change and returns both the change and pagination result.
 
-Core 0.8.0's coordinated quote integration uses `grid-score-v2` and `quote-flow-v1`: quote items carry accepted `quoteLayout.parts`, including body/source boxes, fits, styles and UTF-16 source mappings. The body's compatibility `item.text` includes generated quotation marks. The allocator adjusts footer space before reducing fonts; consumers must reject reported failures and must not re-fit accepted parts. Glyph outlines can differ from these advance-based boxes. Core 0.7.0 does not contain this integration; shared preview/export requires renderer/PPTX 0.6.0. Check the installed versions against the published set (`node scripts/registry-plan.mjs`).
+Core 0.8.0's coordinated quote integration uses `grid-score-v2` and `quote-flow-v1`: quote items carry accepted `quoteLayout.parts`, including body/source boxes, fits, styles and UTF-16 source mappings. The body's compatibility `item.text` includes generated quotation marks. The allocator adjusts footer space before reducing fonts; consumers must reject reported failures and must not re-fit accepted parts. Glyph outlines can differ from these advance-based boxes. Core 0.7.0 does not contain this integration; shared preview/export requires renderer/PPTX 0.6.0. Check the installed versions against the published set.
 
 In that coordinated release, pagination persists the evaluated minimum in returned slides even when no extra page is needed. Apply the returned document; a one-page policy change is undoable in the coordinated editor, while a second unchanged invocation is a no-op. Quote bodies may split, but each fragment retains its complete attribution, role, photo and source. A quote with a `photo` carries `quoteLayout.photo` (circle frame at the start edge of the footer, mirrored in a right-to-left deck, three footer font sizes across); `layoutQuote` reports `photo-fit` when it cannot fit at the readability floor. Irreducible footers reject all output.
 
 Core 0.9.0 adds `layoutCode(value, box, options)` and accepted `item.codeLayout.parts` for code filename, language and body. `grid-score-v3` includes every code part's requested-to-fitted font reduction and one overflow penalty per failing code leaf. Reuse the accepted boxes, styles and source/text-tab segments; do not trim source, replace tabs with spaces or fit the parts again. Each source line has half-open UTF-16 `start`, `end`, `nextStart` and a hard/soft/end boundary. Joining `part.text.slice(line.start, line.nextStart)` preserves original spaces and CR/LF/CRLF. Generated labels are not source fields.
 
 Code pagination preserves exact body fragments and repeats filename/language, retaining the evaluated floor. Irreducible metadata rejects the whole operation even with an empty body. Coordinated renderer/PPTX 0.7.0 and editor 0.6.0 reuse these measurements; inspect the installed versions and rollout plan before relying on them. SVG/PPTX reject XML-forbidden code characters with `invalid-code-text`, source path and UTF-16 offset; schema-valid JSON and font coverage are separate checks. Complete native code tags can recover source/metadata after edits, but native formatting, positions, font theme and readability policy are not reconstructed. Inspect native output and preserve the original PPTX; this is not pixel or arbitrary Office round-trip equivalence.
-
 
 ## Vertical budget
 
@@ -83,7 +82,7 @@ Reading it as an author:
 - A talk to a room wants the **full** column, which is a ceiling and not a target: about 6 list entries, 4 `items` with descriptions, 8 table rows and 3 paragraphs. Past the full column the slide still fits, but its text is smaller than the slide beside it and the audience reads less of it.
 - A list or table that sits in the shrunk column is a signal to split the slide (two ideas make two slides), move the detail to a handout or the speaker notes, or turn it into a structure that shows it (a table into a chart, entries into `pillars`).
 - A two-line title costs body space: 10 one-line entries stay at 32, but 12 fall from 29 to 25 and 14 from 24 to 21. Keep the title to one line (about 40 characters) before you count.
-- Nothing is dropped or cropped and no text is set smaller while an arrangement holds it larger: the floor is `composition.minFontSizePx` (16 by default), and under it the engine reports `opf/text-overflow` (`opf validate` shows it as a warning) instead of cutting text. Lowering `minFontSizePx` to make a slide pass is not a repair.
+- Nothing is dropped or cropped and no text is set smaller while an arrangement holds it larger: the floor is `composition.minFontSizePx` (16 by default), and under it the engine reports `opf/text-overflow` (validation shows it as a warning) instead of cutting text. Lowering `minFontSizePx` to make a slide pass is not a repair.
 
 To measure your own content, compose it and read the fitted size, or let the engine split what does not fit:
 
@@ -103,7 +102,7 @@ for (const item of geometry.items) {
 }
 ```
 
-A fitted size well under the "Starts at" column is the budget talking. When it is exceeded, split the slide yourself where the story breaks, or run `opf paginate deck.opf.json --check` to list the slides the engine would split and `opf paginate deck.opf.json -i` to split them into continuation slides. Pagination cuts at the point where the content stops fitting, not where the story breaks, so prefer your own split and use pagination as the backstop.
+A fitted size well under the "Starts at" column is the budget talking. When it is exceeded, split the slide yourself where the story breaks. Pagination cuts at the point where the content stops fitting, not where the story breaks, so prefer your own split and use pagination as the backstop.
 
 ## Resizing tracks
 
@@ -137,4 +136,4 @@ When it fits, that size is preserved; dense content can still shrink under the s
 
 ## Title and block rules
 
-`geometry.titleRule` and `geometry.subtitleRule` are `{ path, box, position, color? }`, the rule a slide draws with its title (`design.title.rule`, or `design.opener.title.rule` on an opener) or its subtitle (`design.subtitle.rule`). `geometry.blockRules` lists `{ path, box, position, color? }` for each block or group whose `rule` is `above` or `below`: a hairline as wide as the block's cell, centered in the gap toward its neighbor (half a gap at most); it moves no block. A box's height is the rule's thickness; draw it in `color` or, when absent, the tag's color (title and subtitle) or the scheme's border neutral (block).
+`geometry.titleRule` and `geometry.subtitleRule` are `{ path, box, position, color? }`, the rule a slide draws with its title (`design.title.rule`, or `design.titleSlide.title.rule` on a title slide) or its subtitle (`design.subtitle.rule`). `geometry.blockRules` lists `{ path, box, position, color? }` for each block or group whose `rule` is `above` or `below`: a hairline as wide as the block's cell, centered in the gap toward its neighbor (half a gap at most); it moves no block. A box's height is the rule's thickness; draw it in `color` or, when absent, the tag's color (title and subtitle) or the scheme's border neutral (block).

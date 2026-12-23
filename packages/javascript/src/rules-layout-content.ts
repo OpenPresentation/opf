@@ -19,7 +19,7 @@ const pointAnchorRule = ruleInfo('opf/shape-anchor-missing');
 // layout); geometry adds these during an enabled layout audit but must not trigger one, so they are not in the check's also list.
 const IGNORED_KEY_RULES = { 'anchor-ignored': ruleInfo('opf/anchor-ignored'), 'distribute-ignored': ruleInfo('opf/distribute-ignored'), 'tracks-ignored': ruleInfo('opf/tracks-ignored') } as const;
 const IGNORED_KEY_HELP = {
-	'anchor-ignored': "Remove the anchor, or give the block a cell of its own: side to side only a picture or shape of fixed proportions moves (text, a list, a table, a chart and a group keep the whole width; text's alignment lines up its lines), up and down a block that takes the whole height of its cell (a chart) has no room to move, a shape whose box fills its cell does not move (give it a size or an aspectRatio, or place its text with verticalAlign), and in a layout region with several blocks the region's anchor places them.",
+	'anchor-ignored': "Remove the anchor, or give the block a cell of its own (an anchor in the direction a container's distribute places its blocks is overridden by distribute: remove one of the two): side to side only a picture or shape of fixed proportions moves (text, a list, a table, a chart and a group keep the whole width; text's alignment lines up its lines), up and down a block that takes the whole height of its cell (a chart) has no room to move, a shape whose box fills its cell does not move (give it a size or an aspectRatio, or place its text with verticalAlign), in a layout region with several blocks the region's anchor places them, and stretch fills only a block that can fill its space (remove a picture's or shape's size, or place it with start, center or end).",
 	'distribute-ignored': "Give the column's blocks room (fewer or shorter blocks, no chart, video or covering picture in the column), or remove distribute.",
 	'tracks-ignored': 'Set mode row on the container and give each group two or more blocks, or remove tracks.',
 } as const;
@@ -85,9 +85,11 @@ const layoutRules: ValidationRule[] = [
 					// SH-09: a pyramid or matrix drawn as cards or as a list (SH-18: a cycle as a list).
 					else if (diagnostic.code === 'arrangement-adapted')
 						context.report(arrangementAdaptedRule, { path, slide, message: diagnostic.message, help: /four entries/.test(diagnostic.message) ? 'Write four entries for the quadrants, or choose another layout for this many.' : 'Shorten the entries, write one level without descriptions, or choose another layout.' });
-					// OPF 0.38: a diagram highlight on a family that takes none, or naming a part the diagram does not have.
+					// OPF 0.38: a diagram highlight on a family that takes none, or a link on a family without links.
 					else if (diagnostic.code === 'diagram-highlight-adapted')
-						context.report(diagramHighlightAdaptedRule, { path, slide, message: diagnostic.message, help: /takes no highlight/.test(diagnostic.message) ? 'Remove the highlight, or draw the diagram as a flowchart, graph, sankey or venn diagram.' : "Name a node or set by its id or label as the diagram draws it, and a link by its two ends ('A->B' or { from, to }), or remove the entry." });
+						context.report(diagramHighlightAdaptedRule, { path, slide, message: diagnostic.message, help: /takes no highlight/.test(diagnostic.message) ? 'Remove the highlight, or draw the diagram as a flowchart, graph, sankey, venn, chord, circle packing, arc or tile map diagram.' : 'Name the parts in highlight.nodes, or remove the entry.' });
+					// OPF 0.38: a highlight name the diagram does not have is the format check's error (diagram-highlight-unknown-name, schema-check.ts), not a layout finding.
+					else if (diagnostic.code === 'diagram-highlight-unknown-name') continue;
 					// An overlay shape or image callout with no part on the slide: advice, never an overflow.
 					else if (diagnostic.code === 'shape-off-slide')
 						context.report(shapeOffSlideRule, { path, slide, message: diagnostic.message, help: 'Write the position as fractions (0.2 for 20%), move the shape so part of it is on the slide, or remove it. A shape may hang over an edge; only one with nothing on the slide is reported.' });
@@ -96,7 +98,7 @@ const layoutRules: ValidationRule[] = [
 						context.report(blockSizeClampedRule, { path, slide, message: diagnostic.message, help: 'Lower the size (or write it as a fraction of the cell, up to 1), or give the block a larger cell: fewer blocks beside it, a larger share in `composition.weights`, a larger region.' });
 					// A reference label that meets another label, a data line or a mark on both sides at both ends of its line: drawn as asked, and reported as what it is.
 					else if (diagnostic.code === 'chart-label-collision')
-						context.report(chartLabelCollisionRule, { path, slide, message: diagnostic.message, help: "Put the label at the other end of its line (labelPosition 'start' or 'end'), shorten it, or give the chart more room. Its text and value are kept." });
+						context.report(chartLabelCollisionRule, { path, slide, message: diagnostic.message, help: "Put the label at the other end of its line (label.position 'start' or 'end'), shorten it, or give the chart more room. Its text and value are kept." });
 					// FR-07: band labels listed in the legend because they do not fit inside their bands: a composition diagnostic, not a finding.
 					else if (diagnostic.code === 'chart-band-labels-in-legend') continue;
 					// FR-14: a block's own surface in a layout region of surface emphasis, which only composition knows (the format rule

@@ -811,7 +811,9 @@
             "title": {
               "align": "center"
             },
-            "imageFit": "contain"
+            "image": {
+              "fit": "contain"
+            }
           }
         }
       }

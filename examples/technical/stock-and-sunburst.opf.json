@@ -113,7 +113,7 @@
       ]
     },
     {
-      "id": "stock-highlight",
+      "id": "stock-recall-weeks",
       "title": "The two worst weeks came right after the recall notice",
       "blocks": [
         {
@@ -234,13 +234,7 @@
                 "Close"
               ]
             },
-            "highlight": {
-              "categories": [
-                "Feb 3",
-                "Feb 10"
-              ]
-            },
-            "alt": "Weekly Kestrel Row share prices with the weeks of February 3 and February 10 highlighted: the price fell from $44.00 to $39.60 across those two weeks, on the heaviest trading of the quarter."
+            "alt": "Weekly Kestrel Row share prices: across the weeks of February 3 and February 10 the price fell from $44.00 to $39.60 across those two weeks, on the heaviest trading of the quarter."
           }
         }
       ]

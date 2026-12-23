@@ -45,12 +45,18 @@ export type RenderDiagnostic = LayoutDiagnostic | {
   fontFamily: string;
   message: string;
 } | {
-  /** FR-13: no loaded face of the family has the weight the author asked for; the preview draws the nearest one (once per deck, family and weight). */
+  /**
+   * FR-13: no loaded face of the family has the weight the author asked for; the preview draws the nearest one (once per deck, family and
+   * weight). Where the weight is a named face of its own that is not loaded (Arial 900 is Arial Black), the preview draws the font policy's
+   * stand-in for that face (Montserrat at 900): `weightFace` names the face and `standIn` the family drawn.
+   */
   code: "font-weight-substituted";
   path?: string;
   fontFamily: string;
   weight: number;
   drawnWeight: number;
+  weightFace?: string;
+  standIn?: string;
   message: string;
 } | {
   /** Faces omitted from the SVG because their OS/2 fsType restricts embedding. */
@@ -266,3 +272,16 @@ export type SvgSlide = string | Uint8Array;
 export declare function toSvg(input: unknown, options?: ToSvgOptions): string[];
 export declare function toSvg(input: unknown, slide: number, options?: ToSvgOptions): string;
 export declare function toSvg(input: unknown, slides: Exclude<SlideSelection, number>, options?: ToSvgOptions): string[];
+
+/** A slide as an editor needs it: its SVG and the geometry the SVG was drawn from. */
+export interface DrawnSlide {
+  /** The same string as `toSvg(input, slide, options)`. */
+  svg: string;
+  /** The same geometry as `resolvePresentation(input, options).slides[slide - 1].geometry`. */
+  geometry: SlideComposition;
+}
+/**
+ * Draw one slide (slides count from 1; out of range throws `slide-out-of-range`) and return its geometry with it. The deck is checked and
+ * the slide composed once, so an editor that places targets over its preview does not resolve the slide a second time.
+ */
+export declare function drawSlide(input: unknown, slide: number, options?: ToSvgOptions): DrawnSlide;

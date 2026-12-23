@@ -13,29 +13,29 @@ const dots = { columns: ['Team', 'Score', 'Spread', 'Low'], rows: [['North', 62,
 const findings = (chart) => validate({ slides: [{ title: 'Chart', chart }] }).findings;
 
 test('the supported chart types', () => {
-  for (const type of ['column', 'bar', 'line', 'line-with-markers', 'scatter', 'scatter-lines', 'scatter-lines-with-markers', 'bubble']) assert.equal(chartErrorBarsSupported(type), true, type);
+  for (const type of ['column', 'bar', 'line', 'line-with-markers', 'scatter', 'scatter-straight-lines', 'scatter-straight-lines-with-markers', 'bubble']) assert.equal(chartErrorBarsSupported(type), true, type);
   for (const type of ['pie', 'stacked-column', 'area', 'radar', 'combo']) assert.equal(chartErrorBarsSupported(type), false, type);
   for (const type of ['stacked-area', 'stacked-column', 'stacked-bar']) assert.equal(chartOffsetSupported(type), true, type);
   for (const type of ['100pct-stacked-column', 'column', 'area', 'line']) assert.equal(chartOffsetSupported(type), false, type);
 });
 
-test('amounts: a number, a percent of the value and a column; minus defaults to plus; a zero side draws nothing', () => {
+test('amounts: a number, a percent of the value and a column; an absent side takes the other; a zero side draws nothing', () => {
   const resolved = resolveChartData({ type: 'line-with-markers', data: dots, errorBars: [{ plus: { column: 'Spread' }, minus: { column: 'Low' } }] });
   assert.equal(resolved.ok, true);
   assert.deepEqual(resolved.columns, ['Team', 'Score'], 'amount columns are not plotted');
   const [bars] = resolved.errorBars;
   assert.equal(bars.series, 0);
   assert.equal(bars.column, 'Score');
-  assert.equal(bars.direction, 'y');
+  assert.equal(bars.axis, 'value');
   assert.equal(bars.endCap, true);
-  assert.equal(bars.width, CHART_ERROR_BAR_WIDTH);
+  assert.deepEqual(bars.stroke, { width: CHART_ERROR_BAR_WIDTH, dash: 'solid' });
   assert.deepEqual(bars.plusValues, [4, 6, null], 'no bar where the series has no value');
   assert.deepEqual(bars.minusValues, [3, null, null], 'no bar where the amount has no value');
   const percent = resolveChartData({ type: 'column', data: { columns: ['Q', 'Sales'], rows: [['Q1', 200], ['Q2', -50]] }, errorBars: [{ plus: { percent: 10 } }] }).errorBars[0];
   assert.deepEqual(percent.plusValues, [20, 5], 'a percent of the magnitude');
   assert.deepEqual(percent.minusValues, [20, 5], 'minus defaults to plus');
-  const lollipop = resolveChartData({ type: 'scatter', data: { columns: ['Item', 'Value', 'Rank'], rows: [['A', 40, 1], ['B', 25, 2]] }, mapping: { x: 'Value', series: ['Rank'] }, errorBars: [{ direction: 'x', plus: 0, minus: { percent: 100 }, endCap: false }] }).errorBars[0];
-  assert.equal(lollipop.direction, 'x');
+  const lollipop = resolveChartData({ type: 'scatter', data: { columns: ['Item', 'Value', 'Rank'], rows: [['A', 40, 1], ['B', 25, 2]] }, mapping: { x: 'Value', series: ['Rank'] }, errorBars: [{ axis: 'x', plus: 0, minus: { percent: 100 }, endCap: false }] }).errorBars[0];
+  assert.equal(lollipop.axis, 'x');
   assert.deepEqual(lollipop.plusValues, [null, null], 'a zero side draws nothing');
   assert.deepEqual(lollipop.minusValues, [40, 25], 'minus 100% of X reaches zero');
   assert.deepEqual(chartErrorBarLengths(3, [1, null, -2]), [3, null, 3]);
@@ -55,18 +55,18 @@ test('series names a plotted series; an unknown or unplotted one is reported', (
   assert.equal(unplotted.errorBars, undefined);
 });
 
-test('unsupported types and directions are adapted', () => {
+test('unsupported types and axes are adapted', () => {
   const pie = resolveChartOptions({ type: 'pie', data: dots, errorBars: [{ plus: 1 }] }, chartOptionTarget('pie'));
   assert.ok(pie.diagnostics.some((entry) => entry.code === 'chart-option-adapted' && entry.option === 'errorBars'));
-  const column = resolveChartOptions({ type: 'column', data: dots, errorBars: [{ direction: 'x', plus: 1 }] }, chartOptionTarget('column'));
-  assert.ok(column.diagnostics.some((entry) => entry.code === 'chart-option-adapted' && entry.option === 'errorBars.0.direction'));
-  assert.equal(resolveChartData({ type: 'column', data: dots, errorBars: [{ direction: 'x', plus: 1 }] }).errorBars[0].direction, 'y', 'drawn along the value axis');
+  const column = resolveChartOptions({ type: 'column', data: dots, errorBars: [{ axis: 'x', plus: 1 }] }, chartOptionTarget('column'));
+  assert.ok(column.diagnostics.some((entry) => entry.code === 'chart-option-adapted' && entry.option === 'errorBars.0.axis'));
+  assert.equal(resolveChartData({ type: 'column', data: dots, errorBars: [{ axis: 'x', plus: 1 }] }).errorBars[0].axis, 'value', 'drawn along the value axis');
   assert.ok(findings({ type: 'pie', data: dots, errorBars: [{ plus: 1 }] }).some((finding) => finding.path === '/slides/0/chart/errorBars'));
 });
 
 test('the schema: at least one amount, at most eight sets, the amount forms', () => {
   assert.equal(validate({ slides: [{ title: 'C', chart: { type: 'column', data: dots, errorBars: [{ plus: 1 }, { minus: { percent: 5 } }, { plus: { column: 'Spread' } }] } }] }).schemaValid, true);
-  for (const errorBars of [[], [{ series: 'Score' }], [{ plus: -1 }], [{ plus: { percent: 5, column: 'Spread' } }], [{ plus: 1, width: 0 }], Array.from({ length: 9 }, () => ({ plus: 1 }))]) {
+  for (const errorBars of [[], [{ series: 'Score' }], [{ plus: -1 }], [{ plus: { percent: 5, column: 'Spread' } }], [{ plus: 1, stroke: { width: 65 } }], [{ plus: 1, direction: 'x' }], [{ plus: 1, width: 2 }], [{ plus: 1, color: 'accent1' }], Array.from({ length: 9 }, () => ({ plus: 1 }))]) {
     assert.equal(validate({ slides: [{ title: 'C', chart: { type: 'column', data: dots, errorBars } }] }).schemaValid, false, JSON.stringify(errorBars).slice(0, 60));
   }
 });
@@ -78,7 +78,7 @@ test('the axis holds the error bar ends', () => {
   const withBars = chartValueAxis(chart, resolveChartData(chart), { width: 800, height: 450, scale: 1 });
   assert.ok(withBars.max >= 145 && withBars.max > plain.max, `the axis reaches 145 (${withBars.max})`);
   const resolved = resolveChartData(chart);
-  assert.deepEqual(chartErrorBarExtents(resolved.errorBars, (bar, row) => resolved.rows[row][bar.series + 1], 'y'), [145, 55, 125, 35]);
+  assert.deepEqual(chartErrorBarExtents(resolved.errorBars, (bar, row) => resolved.rows[row][bar.series + 1], 'value'), [145, 55, 125, 35]);
 });
 
 test('the default color: the designer gray on a light chart, the muted neutral on a dark one', () => {

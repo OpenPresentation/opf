@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // MR-10 (monorepo plan, section 1 and spike S1 finding 7): exact pins are literals, and they agree.
 //
-// Fonts (`@expo-google-fonts/*`) and the devDependencies that mirror an optional peer (`sharp`, `@resvg/resvg-js`, `pdf-lib`)
+// Fonts (`@expo-google-fonts/*`) and the devDependencies that mirror an optional peer (`sharp`, `resvg-napi`, `pdf-lib`)
 // are exact versions in package.json, not `catalog:` entries, because scripts and tests read them as literals. Two ways
 // they can go wrong once seven manifests share a lockfile, both caught here, for the root manifest and the workspace members:
 //   - the same package pinned to two different exact versions in two manifests (dependencies, devDependencies and

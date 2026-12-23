@@ -23,7 +23,7 @@ const deck = {
       {text: ['Plain then ', {text: 'Section label', caps: 'all', letterSpacing: 0.12}, ' and ', {text: 'Small Caps', caps: 'small'}, ' and ',
         {text: 'light', fontFamily: 'Segoe UI', fontWeight: 300}, ' and ', {text: 'black', fontFamily: 'Arial', fontWeight: 900}, ' and ',
         {text: 'semibold', fontWeight: 600}, ' and ', {text: 'thin', fontWeight: 300}]},
-      {text: 'Orders held steady.\nMargins rose.', lineSpacing: 1.3, paragraphSpacing: 0.6, fontWeight: 300, caps: 'small'},
+      {text: 'Orders held steady.\nMargins rose.', lineHeight: 1.3, paragraphSpacing: 0.6, fontWeight: 300, caps: 'small'},
       {items: ['North region', ['South ', {text: 'region', fontWeight: 600}]], caps: 'small', letterSpacing: 0.06},
     ],
     shapes: [{shape: 'rect', x: 0.1, y: 0.8, width: 0.3, height: 0.12, text: 'Draft one\nDraft two', fontWeight: 500, letterSpacing: 0.1, paragraphSpacing: 0.5}]},
@@ -76,7 +76,7 @@ const xml = slideXml(bytes);
 
 // 3. A native file: cap, spc and a policy weight face on a plain text box read as run caps, letterSpacing and family.
 {
-  const PptxGenJS = (await import('../vendor/pptxgenjs/pptxgen.es.js')).default;
+  const PptxGenJS = (await import('pptxgenjs-plus')).default;
   const pptx = new PptxGenJS();
   pptx.layout = 'LAYOUT_WIDE';
   pptx.addSlide().addText([

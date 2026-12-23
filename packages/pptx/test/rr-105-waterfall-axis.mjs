@@ -7,7 +7,7 @@ import {gallery} from '@openpresentation/gallery';
 import {toPptx} from '../dist/index.js';
 const freight=JSON.parse(fs.readFileSync(new URL('../../../scripts/native-acceptance/qualification/decks/layout-harvest.opf.json',import.meta.url),'utf8'));
 freight.slides=[freight.slides[18]];
-const charts=[{values:[8,null,-3,null,5]},{values:[-3,1,-1,-3]},{values:[3,-7,6,2]},{values:[null,null]},{values:[8,-3,5],options:{dataLabels:false,axisTitles:{category:'Stage',value:'Cost'}}}];
+const charts=[{values:[8,null,-3,null,5]},{values:[-3,1,-1,-3]},{values:[3,-7,6,2]},{values:[null,null]},{values:[8,-3,5],options:{dataLabels:'none',axisTitles:{category:'Stage',value:'Cost'}}}];
 const decks=[freight,...charts.map(({values,options})=>({slides:[{title:'Waterfall scalar control',chart:{type:'waterfall',data:{columns:['Stage','Cost'],rows:values.map((v,i)=>['Stage '+i,v])},...options}}]}))];
 for(const [index,deck]of decks.entries()){
  const context=resolveSlideContext(deck,0,{catalogs:[gallery]});

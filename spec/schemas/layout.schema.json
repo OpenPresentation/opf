@@ -52,16 +52,25 @@
         "Two equal-width columns under a left-aligned slide title. Use when comparing two ideas, before/after pairs, or paired text + image content."
       ]
     },
-    "opener": {
-      "type": "boolean",
-      "description": "OPF 0.38: true when the layout's slides are openers: slides whose title is their message, such as a cover, a section, a statement or a closing. Their title and subtitle take the deck's design.opener before design.title and design.subtitle, and design.title.fontSize does not reach them. Absent or false: a supporting layout, even for a slide without body content. The gallery's cover, cover-split, section, section-picture, closing and statement set it; a copy keeps it, and a deck's own record joins by setting it.",
+    "type": {
+      "type": "string",
+      "enum": [
+        "title",
+        "section",
+        "titleOnly",
+        "content"
+      ],
+      "default": "content",
+      "description": "OPF 0.38: the kind of slide the layout makes, in PowerPoint's words. 'title' (a cover, a closing) and 'section' (a divider) are title slides: on them each level's design.titleSlide comes before its design.title and design.subtitle, and the deck's and the theme's design.title and design.subtitle fontSize and color do not reach them (a slide's own and this record's do). 'titleOnly' is a heading that stands alone but is no title slide (a statement, a question to the room): it takes design.title, except the deck's and the theme's design.title.fontSize, so its title keeps the engine's grown size unless the slide or this record sets one; design.titleSlide never reaches it. 'content' (the default; leave it out) is every other layout. A slide without a layout and without body content is treated as 'titleOnly'. The PPTX export writes the matching slide layout type: title, secHead, titleOnly (for a record without a body region). A copy of a gallery record keeps its type, and a deck's own record says its own.",
       "examples": [
-        true
+        "title",
+        "section",
+        "titleOnly"
       ]
     },
     "design": {
       "$ref": "#/$defs/DesignHints",
-      "description": "The layout's design defaults, with the same keys and values as the deck's design and a slide's design (a slide overrides exactly what its layout sets, by the same name). An absent key means the layout has no opinion. Per key, and per field of a style object, the slide's design wins, then this record's design, then the deck's design, then the resolved theme's design, then the engine default (OPF 0.38: one order for every key, as PowerPoint's slide layout beats its master). Composition, the renderer and the PPTX exporter all read the one result."
+      "description": "The layout's design defaults, with the same keys and values as the deck's design and a slide's design (a slide overrides exactly what its layout sets, by the same name). An absent key means the layout has no opinion. Per key, and per field of a style object, the slide's design wins, then this record's design, then the deck's design, then the resolved theme's design, then the engine default (OPF 0.38: one order for every key, as PowerPoint's slide layout beats its master). One exception: this record's title and subtitle rule (design.title.rule, design.subtitle.rule and design.titleSlide's) ranks last, after the theme's: a rule the slide, the deck or the theme writes replaces it, and 'none' removes it. Composition, the renderer and the PPTX exporter all read the one result."
     },
     "direction": {
       "type": "string",
@@ -77,7 +86,7 @@
     },
     "anchor": {
       "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/Anchor",
-      "description": "Where the content of every body region sits when it is smaller than the region: y up and down (top, middle, bottom; stretch is top), x side to side (start, center, end; stretch is the automatic place), in the words of a block's anchor. y places the content when it is shorter than the region; x places a picture shown whole and a video, whose frames are narrower than the region, and text keeps the region's width (design.align lines up its lines). A split's 'anchor' replaces it for the regions under that split, and a region's own 'anchor' replaces both. Only 'anchor' is inherited, and only by body regions: the heading regions 'title' and 'subtitle' never take it (they set their own, HeadingRegion.anchor), and the other region rules stay per region. One exception places the whole slide: when the record is a column and every entry of its 'regions' list is sized 'auto' (heading regions included), the record has no numeric row to hold the leftover height, so its anchor's y places the whole stack, title and subtitle included, in the content box's leftover height: 'middle' centers it, 'bottom' sits it at the foot, 'top' (default) starts it at the top as before. A record with any numeric entry, a row record and an anchor on a split keep the rule above. Default { \"y\": \"top\" }; x has no default, the automatic place."
+      "description": "Where the content of every body region sits when it is smaller than the region: y up and down (top, middle, bottom; stretch fills the region: a lone body takes its whole height, a stack of blocks shares it), x side to side (start, center, end; stretch keeps the region's whole width), in the words of a block's anchor. y places the content when it is shorter than the region; x places a picture shown whole and a video, whose frames are narrower than the region, and text keeps the region's width (design.align lines up its lines). A split's 'anchor' replaces it for the regions under that split, and a region's own 'anchor' replaces both. Only 'anchor' is inherited, and only by body regions: the heading regions 'title' and 'subtitle' never take it (they set their own, HeadingRegion.anchor), and the other region rules stay per region. One exception places the whole slide: when the record is a column and every entry of its 'regions' list is sized 'auto' (heading regions included), the record has no numeric row to hold the leftover height, so its anchor's y places the whole stack, title and subtitle included, in the content box's leftover height: 'middle' centers it, 'bottom' sits it at the foot, 'top', or no y, starts it at the top. A record with any numeric entry, a row record and an anchor on a split keep the rule above. With no y written (on the record, a split or the region) the place is automatic: the top, and the middle for a body that fills under half of its region and grows. That body sits where a written y places it, 'top' included, so { \"y\": \"top\" } is not the same as no anchor. A region's only table stays in the middle either way. x has no default, the automatic place."
     },
     "regions": {
       "type": "array",
@@ -233,7 +242,7 @@
       "required": [
         "name"
       ],
-      "description": "A reserved heading region: 'title' holds the slide's heading group (tag, title and subtitle, stacked) and 'subtitle' takes the subtitle out of it. A heading region takes a size and an anchor; the content rules belong on body regions, and the title's rule is the record's design.title.rule (or design.opener.title.rule) (OPF 0.38; the region's boolean rule is gone). At most one of each; a 'subtitle' needs a 'title'.",
+      "description": "A reserved heading region: 'title' holds the slide's heading group (tag, title and subtitle, stacked) and 'subtitle' takes the subtitle out of it. A heading region takes a size and an anchor; the content rules belong on body regions, and the title's rule is the record's design.title.rule (or design.titleSlide.title.rule) (OPF 0.38; the region's boolean rule is gone). At most one of each; a 'subtitle' needs a 'title'.",
       "properties": {
         "name": {
           "type": "string",
@@ -415,7 +424,7 @@
         },
         "anchor": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/Anchor",
-          "description": "Where the region's content sits when it is smaller than the region: y up and down when it is shorter, x side to side for a picture shown whole (fit 'contain') and a video, whose 16:9 frame is the largest that fits the cell, and for an image or shape block smaller than its cell by its own 'size'. Text keeps the region's width. Each direction replaces the same direction of the record's and the splits' anchors. Default: the nearest of those that sets it, else y top and the automatic x (a picture or video in the middle of the cell). The only block of the region can place itself with its own anchor."
+          "description": "Where the region's content sits when it is smaller than the region: y up and down when it is shorter, x side to side for a picture shown whole (fit 'contain') and a video, whose 16:9 frame is the largest that fits the cell, and for an image or shape block smaller than its cell by its own 'size'. Text keeps the region's width. Each direction replaces the same direction of the record's and the splits' anchors. Default: the nearest of those that sets it. With no y written on any of them the place is automatic: the top, and the middle for a body that fills under half of the region and grows. That body sits where a written y places it, 'top' included. The region's only table stays in the middle either way. With no x written: the automatic x (a picture or video in the middle of the cell). The only block of the region can place itself with its own anchor."
         },
         "surface": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/Surface",
@@ -441,15 +450,15 @@
       "properties": {
         "title": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TitleStyle",
-          "description": "As design.title of a deck, for the slides that use this layout: the title's size, weight, color, letter spacing, capitals, alignment, position and rule, each field on its own. A layout record ranks after the slide and before the deck."
+          "description": "As design.title of a deck, for the slides that use this layout: the title's size, weight, color, letter spacing, capitals, alignment, position and rule, each field on its own. A layout record ranks after the slide and before the deck, except its rule, which ranks last: a rule of the slide, the deck or the theme replaces it."
         },
-        "opener": {
-          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/OpenerStyle",
-          "description": "As design.opener of a deck, for the slides that use this layout when the record says opener: true: the opener's title and subtitle, each field on its own. A layout record ranks after the slide and before the deck. On a record that is no opener it has no effect."
+        "titleSlide": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TitleSlideStyle",
+          "description": "As design.titleSlide of a deck, for the slides that use this layout when the record's type is title or section: the title slide's title and subtitle, each field on its own. A layout record ranks after the slide and before the deck, except its rule, which a rule of the slide, the deck or the theme replaces. On a record that is no title slide it has no effect."
         },
         "subtitle": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/SubtitleStyle",
-          "description": "As design.subtitle of a deck, for the slides that use this layout: the subtitle's size, weight, color, letter spacing, capitals, alignment and rule."
+          "description": "As design.subtitle of a deck, for the slides that use this layout: the subtitle's size, weight, color, letter spacing, capitals, alignment and rule. Its rule ranks last, as the title's does."
         },
         "align": {
           "type": "string",
@@ -468,31 +477,21 @@
           ],
           "description": "The surface of the body blocks, as design.surface of a deck: 'card' draws each body block on a card, 'none' on the slide. A region's own surface replaces it in that region."
         },
-        "imageFit": {
-          "type": "string",
-          "enum": [
-            "cover",
-            "contain",
-            "stretch",
-            "auto"
-          ],
-          "description": "Default fit of the slide's image blocks: 'cover' fills the frame and crops around focus, 'contain' shows the whole picture, 'stretch' scales it to the frame, 'auto' covers when the crop keeps at least 85% of the picture and contains otherwise."
+        "card": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/CardStyle",
+          "description": "As design.card of a deck: what a card looks like on the slides using this layout, each field on its own, below the slide's design.card and above the deck's and the theme's."
         },
-        "listBullet": {
-          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/ListBullet",
-          "description": "Marker style of lists, a type or the object form of opf.schema.json's ListBullet (character, color, size): 'character' draws the glyph, 'image' draws the deck's icon logo as a picture bullet, 'none' draws no marker and no hanging indent (label-and-description lists)."
+        "image": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/DesignImage",
+          "description": "As design.image of a deck: fit is the default fit of the slide's image blocks: 'cover' fills the frame and crops around focus, 'contain' shows the whole picture, 'stretch' scales it to the frame, 'auto' covers when the crop keeps at least 85% of the picture and contains otherwise."
         },
-        "chip": {
-          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/IconChip",
-          "description": "As design.chip of a deck: the default icon chip of the slides using this layout, field by field below the slide's design.chip and above the deck's and the theme's."
+        "list": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/DesignList",
+          "description": "As design.list of a deck: the lists of the slides using this layout. style is 'stack' or 'rows' (ruled rows); bullet is the marker, a type or the object form of opf.schema.json's ListBullet (character, color, size): 'character' draws the glyph, 'image' draws the deck's icon logo as a picture bullet, 'none' draws no marker and no hanging indent (label-and-description lists)."
         },
-        "listStyle": {
-          "type": "string",
-          "enum": [
-            "stack",
-            "rows"
-          ],
-          "description": "As design.listStyle of a deck: 'stack' or 'rows' (ruled rows) for the lists of slides using this layout."
+        "icon": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/DesignIcon",
+          "description": "As design.icon of a deck: the default color, size and chip of the icons of the slides using this layout, field by field below the slide's design.icon and above the deck's and the theme's."
         },
         "mirror": {
           "type": "boolean",
@@ -501,6 +500,14 @@
         "tag": {
           "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/TagStyle",
           "description": "As design.tag of a deck: the look of the slide tag on slides using this layout (fontSize, fontWeight, color, letterSpacing, caps, chip), each field on its own."
+        },
+        "header": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/HeaderFooterStyle",
+          "description": "The look of the header text on slides using this layout (fontSize, fontWeight, color, letterSpacing, caps), each field on its own, below the slide's design.header and above the deck's and the theme's. Only the text look: the zones are the deck's or the slide's."
+        },
+        "footer": {
+          "$ref": "https://openpresentation.org/schema/opf/v1#/$defs/HeaderFooterStyle",
+          "description": "The look of the footer text on slides using this layout (fontSize, fontWeight, color, letterSpacing, caps), each field on its own, below the slide's design.footer and above the deck's and the theme's. Only the text look: the zones are the deck's or the slide's."
         },
         "variant": {
           "oneOf": [

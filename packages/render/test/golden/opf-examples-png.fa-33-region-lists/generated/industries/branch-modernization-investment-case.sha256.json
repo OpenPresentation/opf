@@ -2,36 +2,28 @@
   "deck": "generated/industries/branch-modernization-investment-case.opf.json",
   "entries": {
     "generated/industries/branch-modernization-investment-case.opf.json#0": {
-      "sha256": "68f1393cd44038603b1d55fe884951bda2153322ca10d0ec5e535dcfe9340942",
-      "bytes": 6075
+      "sha256": "a44d2c966a7e2ff9a49a33fb15742cfe9d6d0f60620438fbdf3558077e8a6965"
     },
     "generated/industries/branch-modernization-investment-case.opf.json#1": {
-      "sha256": "62da17abca9a557ad8fca590f36978db4001774f336aa502461159626f64a207",
-      "bytes": 8349
+      "sha256": "7fa389bf04cd9b8cd7253f2b7e61353191368a3107290294e890b3bb43750651"
     },
     "generated/industries/branch-modernization-investment-case.opf.json#2": {
-      "sha256": "f58b1eb4b006bd101f01d278e116efa118e5fa8f66034891b56c3f67c880c89b",
-      "bytes": 7069
+      "sha256": "6cffc9d1972c0ae0e90b55e95a329f442b92b9558a197754d6357a993e8f78ad"
     },
     "generated/industries/branch-modernization-investment-case.opf.json#3": {
-      "sha256": "e8bf451d8ea859de463ce0c60ed116e3dcb5566056e035b151ff3410ee659791",
-      "bytes": 3177
+      "sha256": "236d641edf750f4d8e14894862ab9f28ca68982a05487dc478504d32310337f1"
     },
     "generated/industries/branch-modernization-investment-case.opf.json#4": {
-      "sha256": "24cf6bef44fc8a38b9541bec1112f7ad445f446760ff550efedd54207a9739b4",
-      "bytes": 12174
+      "sha256": "e606bb0b357062af1d73f513a5c8e8787ab22ee05293d9098ff5e007690ad56f"
     },
     "generated/industries/branch-modernization-investment-case.opf.json#5": {
-      "sha256": "dff3aef5a9ceb20b4379f6c1754c21741afd593291d2ee4e28a2a23cffcba177",
-      "bytes": 8275
+      "sha256": "e6c48a1a4b06e51c97ddaf912fd6c7b15d659bb776fe2e46f5157c1a73097f3f"
     },
     "generated/industries/branch-modernization-investment-case.opf.json#6": {
-      "sha256": "9879f3a34ae09fe0517f7e8fef0852e2bada297d8d821954723637a7ae2b14b3",
-      "bytes": 8412
+      "sha256": "e9e95f2a5159083f5069068bf659cd5f2b6be5a7ba88f45dc1204cefdfedfdc1"
     },
     "generated/industries/branch-modernization-investment-case.opf.json#7": {
-      "sha256": "b8d18c9133434a75b6e337a695964d6ccaa4da80d3319ea8e89371e83fd57993",
-      "bytes": 6136
+      "sha256": "40919f4a5d9eeb6b4b39092400a0683bf745c0717ddb9d4626059e20a2618617"
     }
   }
 }

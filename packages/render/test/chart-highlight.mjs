@@ -8,11 +8,12 @@ import { CHART_TYPES } from '../src/charts.js';
 
 const attributesOf = (text) => Object.fromEntries([...text.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
 const data = { columns: ['Quarter', 'North', 'South'], rows: [['Q1', 10, 5], ['Q2', 20, 8], ['Q3', 15, 12], ['Q4', 22, 9]] };
-// DD-01: a red bright enough for 3:1 on cool-horizon's dark2 slide, so the highlight accent is the primary itself.
-const scheme = { id: 'cool-horizon', primary: '#E5533D' };
-// LH-03: `dataLabels: false` keeps the panel, value axis and colours of a small chart (two series of four points), so the highlight is what
+// DD-01: a red bright enough for 3:1 on cool-horizon's dark2 slide, so the highlight accent is the scheme's highlight named color itself
+// (0.38: chart.highlight starts from the scheme's highlight, no longer from the primary role).
+const scheme = { id: 'cool-horizon', highlight: '#E5533D' };
+// LH-03: `dataLabels: 'none'` keeps the panel, value axis and colours of a small chart (two series of four points), so the highlight is what
 // is tested; a chart that asks for its own labels keeps them.
-const deck = (chart, design = { colorScheme: scheme }) => ({ design: { fontScheme: 'roboto', ...design }, slides: [{ title: 'Chart', chart: { type: 'column', data, dataLabels: false, ...chart } }] });
+const deck = (chart, design = { colorScheme: scheme }) => ({ design: { fontScheme: 'roboto', ...design }, slides: [{ title: 'Chart', chart: { type: 'column', data, dataLabels: 'none', ...chart } }] });
 const render = (chart, options = {}, design) => toSvg(deck(chart, design), 1, { trace: true, ...options });
 
 // Every drawn mark of the chart, by trace path: its element name and fill (or stroke for an unfilled line).
@@ -56,7 +57,7 @@ for (const id of Object.keys(CHART_TYPES)) {
   assert.deepEqual([...new Set(colorsOf(svg, /\.data\.rows\.\d\.2$/))], [expected.muted], 'South bars are muted');
   assert.equal(colorsOf(svg, /\.data\.columns\.1$/)[0], expected.accent, 'the North legend key is the accent');
   assert.equal(colorsOf(svg, /\.data\.columns\.2$/)[0], expected.muted, 'the South legend key is muted');
-  assert.equal(expected.accent, '#E5533D', 'the accent is the deck primary when it has the contrast');
+  assert.equal(expected.accent, '#E5533D', 'the accent is the scheme highlight when it has the contrast');
   assert.notEqual(svg, plainFor({}), 'a highlight changes the colours');
   // Geometry is untouched: strip every fill and the two renderings are the same.
   const geometry = (text) => text.replace(/fill="#[0-9A-Fa-f]{6}"/g, 'fill=""');
@@ -142,7 +143,7 @@ for (const type of ['pie', 'doughnut']) {
 
 // 9. A dark chart panel: the muted colour is a dim grey, the accent is lifted for contrast, and both match core.
 {
-  const dark = { background: '#0B1220', colorScheme: { id: 'cool-horizon', primary: '#1B4F72', dark2: '#1E293B', light2: '#1E293B', dark1: '#F8FAFC', light1: '#F8FAFC' } };
+  const dark = { background: '#0B1220', colorScheme: { id: 'cool-horizon', highlight: '#1B4F72', dark2: '#1E293B', light2: '#1E293B', dark1: '#F8FAFC', light1: '#F8FAFC' } };
   const svg = render({ highlight: { series: ['North'] } }, {}, dark);
   const panel = backdropOf(deck({}, dark));
   const colors = chartHighlightColors(panel, '#1B4F72', textColorForFill(panel, '#F8FAFC'));
@@ -153,10 +154,47 @@ for (const type of ['pie', 'doughnut']) {
 
 // 10. Deterministic bytes, and a highlight on a chart with explicit option fields still draws them.
 {
-  const first = render({ highlight: { series: ['North'] }, legend: 'bottom', axisTitles: { value: 'Revenue' }, dataLabels: true });
-  assert.equal(first, render({ highlight: { series: ['North'] }, legend: 'bottom', axisTitles: { value: 'Revenue' }, dataLabels: true }));
+  const first = render({ highlight: { series: ['North'] }, legend: 'bottom', axisTitles: { value: 'Revenue' }, dataLabels: 'all' });
+  assert.equal(first, render({ highlight: { series: ['North'] }, legend: 'bottom', axisTitles: { value: 'Revenue' }, dataLabels: 'all' }));
   assert.match(first, /Revenue/);
   assert.deepEqual([...new Set(colorsOf(first, /\.data\.rows\.\d\.1$/))], [expected.accent]);
 }
 
-console.log('Chart highlight passed: series and category marks, OR rule, legend keys, label contrast, line points, area/scatter/radar series, pie slices, dark surface, unsupported constructs unchanged.');
+// 11. 0.38: the related tier. A related category or series takes the related color; a highlighted name stays highlighted; relatedColor
+// and the scheme's `related` color replace the derived default; a chart without `related` is unchanged.
+{
+  const one = { columns: ['Quarter', 'North'], rows: data.rows.map((row) => row.slice(0, 2)) };
+  const svg = render({ data: one, highlight: { categories: ['Q1'], related: ['Q2', 'Q1'] } });
+  assert.match(expected.related, /^#[0-9A-F]{6}$/);
+  assert.notEqual(expected.related, expected.accent);
+  assert.notEqual(expected.related, expected.muted);
+  assert.deepEqual(colorsOf(svg, /\.data\.rows\.\d\.1$/), [expected.accent, expected.related, expected.muted, expected.muted]);
+  const bySeries = render({ highlight: { series: ['North'], related: ['South'] } });
+  assert.deepEqual([...new Set(colorsOf(bySeries, /\.data\.rows\.\d\.2$/))], [expected.related]);
+  const authored = render({ data: one, highlight: { categories: ['Q1'], related: ['Q2'], relatedColor: '#123456' } });
+  assert.equal(colorsOf(authored, /\.data\.rows\.1\.1$/)[0], '#123456');
+  const schemed = render({ data: one, highlight: { categories: ['Q1'], related: ['Q2'] } }, {}, { colorScheme: { ...scheme, related: '#654321' } });
+  assert.equal(colorsOf(schemed, /\.data\.rows\.1\.1$/)[0], '#654321');
+  const pie = render({ type: 'pie', data: one, highlight: { categories: ['Q1'], related: ['Q2'] } });
+  assert.deepEqual(colorsOf(pie, /\.data\.rows\.\d/).slice(0, 3), [expected.accent, expected.related, expected.muted]);
+}
+
+// 12. 0.38: dataLabels.marks. Labels by tier and by name on a column chart and a pie; the marks keep their colors; the value axis stays
+// when only some marks are labeled.
+{
+  const odd = { columns: ['Quarter', 'North'], rows: [['Q1', 11], ['Q2', 23], ['Q3', 17], ['Q4', 29]] };
+  const texts = (svg) => [...svg.matchAll(/<text\b[^>]*>([^<]*)</g)].map((match) => match[1]);
+  const labelsOf = (chart) => { const all = texts(render({ data: odd, ...chart })); return ['11', '23', '17', '29'].filter((value) => all.includes(value)); };
+  const highlight = { categories: ['Q1'], related: ['Q2'] };
+  assert.deepEqual(labelsOf({ highlight, dataLabels: 'all' }), ['11', '23', '17', '29']);
+  assert.deepEqual(labelsOf({ highlight, dataLabels: { marks: 'highlighted' } }), ['11']);
+  assert.deepEqual(labelsOf({ highlight, dataLabels: { marks: 'related' } }), ['11', '23']);
+  assert.deepEqual(labelsOf({ highlight, dataLabels: { marks: { tier: 'highlighted', categories: ['Q4'] } } }), ['11', '29']);
+  assert.deepEqual(labelsOf({ dataLabels: { marks: { categories: ['Q3'] } } }), ['17'], 'names need no highlight');
+  const named = render({ data: odd, highlight, dataLabels: { marks: { tier: 'highlighted', categories: ['Q4'] } } });
+  assert.deepEqual(colorsOf(named, /\.data\.rows\.\d\.1$/), [expected.accent, expected.related, expected.muted, expected.muted], 'a label does not change a color');
+  const pie = texts(render({ type: 'pie', data: odd, legend: 'none', highlight, dataLabels: { marks: 'highlighted', content: 'category' } }));
+  assert.ok(pie.includes('Q1') && !pie.includes('Q3'), 'only the highlighted slice is named');
+}
+
+console.log('Chart highlight passed: series and category marks, OR rule, legend keys, label contrast, line points, area/scatter/radar series, pie slices, dark surface, unsupported constructs unchanged, related tier, label marks.');

@@ -508,7 +508,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/cover.svg"
           },
-          "opener": true
+          "type": "title"
         },
         "agenda": {
           "name": "Agenda",
@@ -575,11 +575,11 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/statement.svg"
           },
-          "opener": true
+          "type": "titleOnly"
         },
         "numbers": {
           "name": "Numbers",
-          "summary": "Three or four bare numbers in one row under the heading and its rule.",
+          "summary": "Three or four bare numbers in one row, in the middle of the space under the heading and its rule.",
           "tags": [
             "Numbers"
           ],
@@ -603,10 +603,7 @@
               ],
               "role": "supporting",
               "flow": "row",
-              "max": 4,
-              "anchor": {
-                "y": "top"
-              }
+              "max": 4
             }
           ],
           "description": "Show a few numbers plainly: a short accent rule, the heading, and one row of numerals with their labels, with no cards. Use three or four numbers that are read together.",
@@ -702,7 +699,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/section.svg"
           },
-          "opener": true
+          "type": "section"
         },
         "pillars": {
           "name": "Pillars",
@@ -712,7 +709,9 @@
           ],
           "design": {
             "surface": "card",
-            "listBullet": "none"
+            "list": {
+              "bullet": "none"
+            }
           },
           "direction": "column",
           "anchor": {
@@ -777,7 +776,9 @@
           ],
           "design": {
             "align": "start",
-            "listStyle": "rows"
+            "list": {
+              "style": "rows"
+            }
           },
           "direction": "row",
           "regions": [
@@ -865,7 +866,9 @@
               "rule": "above"
             },
             "align": "start",
-            "imageFit": "contain",
+            "image": {
+              "fit": "contain"
+            },
             "variant": "brand"
           },
           "direction": "column",
@@ -892,7 +895,7 @@
           "preview": {
             "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
           },
-          "opener": true
+          "type": "title"
         }
       },
       "colorSchemes": {
@@ -910,10 +913,10 @@
           "hyperlink": "#046B56",
           "light1": "#F8F5EF",
           "light2": "#ECE6DA",
-          "good": "accent2",
-          "bad": "#B3261E",
+          "positive": "accent2",
+          "negative": "#B3261E",
           "neutral": "accent5",
-          "highlight": "accent1",
+          "highlight": "primary",
           "summary": "Warm off-white, ink text and one deep sea-green accent for everyday decks.",
           "description": "A quiet scheme with a warm off-white ground, a sand tint for statement slides, blue-black ink text and a deep ink ground for covers and closings. One sea-green lead carries text, rules and section grounds; a lighter green is the accent on the ink ground, and slate, warm neutral, gray and blue-gray tones fill out charts.",
           "tags": [

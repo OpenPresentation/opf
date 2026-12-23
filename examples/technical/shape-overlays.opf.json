@@ -216,11 +216,15 @@
         },
         {
           "connector": {
-            "from": "review",
-            "to": "plan",
-            "route": "curved",
-            "fromSite": 1,
-            "toSite": 2
+            "from": {
+              "id": "review",
+              "site": 1
+            },
+            "to": {
+              "id": "plan",
+              "site": 2
+            },
+            "route": "curved"
           },
           "stroke": {
             "width": 2,
@@ -296,11 +300,15 @@
         },
         {
           "connector": {
-            "from": "upper",
-            "to": "lower",
-            "route": "elbow",
-            "fromSite": 3,
-            "toSite": 3
+            "from": {
+              "id": "upper",
+              "site": 3
+            },
+            "to": {
+              "id": "lower",
+              "site": 3
+            },
+            "route": "elbow"
           },
           "stroke": {
             "width": 3,
@@ -337,11 +345,15 @@
         },
         {
           "connector": {
-            "from": "r0a",
-            "to": "r0b",
-            "route": "straight",
-            "fromSite": 3,
-            "toSite": 1
+            "from": {
+              "id": "r0a",
+              "site": 3
+            },
+            "to": {
+              "id": "r0b",
+              "site": 1
+            },
+            "route": "straight"
           },
           "stroke": {
             "width": 3,
@@ -405,11 +417,15 @@
         },
         {
           "connector": {
-            "from": "r2a",
-            "to": "r2b",
-            "route": "elbow",
-            "fromSite": 3,
-            "toSite": 1
+            "from": {
+              "id": "r2a",
+              "site": 3
+            },
+            "to": {
+              "id": "r2b",
+              "site": 1
+            },
+            "route": "elbow"
           },
           "stroke": {
             "width": 3,
@@ -440,11 +456,15 @@
         },
         {
           "connector": {
-            "from": "r3a",
-            "to": "r3b",
-            "route": "elbow",
-            "fromSite": 3,
-            "toSite": 3
+            "from": {
+              "id": "r3a",
+              "site": 3
+            },
+            "to": {
+              "id": "r3b",
+              "site": 3
+            },
+            "route": "elbow"
           },
           "stroke": {
             "width": 3,
@@ -475,11 +495,15 @@
         },
         {
           "connector": {
-            "from": "r4a",
-            "to": "r4b",
-            "route": "elbow",
-            "fromSite": 3,
-            "toSite": 0
+            "from": {
+              "id": "r4a",
+              "site": 3
+            },
+            "to": {
+              "id": "r4b",
+              "site": 0
+            },
+            "route": "elbow"
           },
           "stroke": {
             "width": 3,
@@ -510,11 +534,15 @@
         },
         {
           "connector": {
-            "from": "r5a",
-            "to": "r5b",
-            "route": "curved",
-            "fromSite": 3,
-            "toSite": 1
+            "from": {
+              "id": "r5a",
+              "site": 3
+            },
+            "to": {
+              "id": "r5b",
+              "site": 1
+            },
+            "route": "curved"
           },
           "stroke": {
             "width": 3,
@@ -545,11 +573,15 @@
         },
         {
           "connector": {
-            "from": "r6a",
-            "to": "r6b",
-            "route": "curved",
-            "fromSite": 3,
-            "toSite": 3
+            "from": {
+              "id": "r6a",
+              "site": 3
+            },
+            "to": {
+              "id": "r6b",
+              "site": 3
+            },
+            "route": "curved"
           },
           "stroke": {
             "width": 3,
@@ -580,11 +612,15 @@
         },
         {
           "connector": {
-            "from": "r7a",
-            "to": "r7b",
-            "route": "curved",
-            "fromSite": 3,
-            "toSite": 0
+            "from": {
+              "id": "r7a",
+              "site": 3
+            },
+            "to": {
+              "id": "r7b",
+              "site": 0
+            },
+            "route": "curved"
           },
           "stroke": {
             "width": 3,
@@ -615,11 +651,15 @@
         },
         {
           "connector": {
-            "from": "r8a",
-            "to": "r8b",
-            "route": "elbow",
-            "fromSite": 2,
-            "toSite": 0
+            "from": {
+              "id": "r8a",
+              "site": 2
+            },
+            "to": {
+              "id": "r8b",
+              "site": 0
+            },
+            "route": "elbow"
           },
           "stroke": {
             "width": 3,
@@ -650,11 +690,15 @@
         },
         {
           "connector": {
-            "from": "r9a",
-            "to": "r9b",
-            "route": "curved",
-            "fromSite": 0,
-            "toSite": 2
+            "from": {
+              "id": "r9a",
+              "site": 0
+            },
+            "to": {
+              "id": "r9b",
+              "site": 2
+            },
+            "route": "curved"
           },
           "stroke": {
             "width": 3,
@@ -667,11 +711,15 @@
         },
         {
           "connector": {
-            "from": "r2a",
-            "to": "r2b",
-            "route": "elbow",
-            "fromSite": 2,
-            "toSite": 0
+            "from": {
+              "id": "r2a",
+              "site": 2
+            },
+            "to": {
+              "id": "r2b",
+              "site": 0
+            },
+            "route": "elbow"
           },
           "adjust": {
             "adj1": 0.25

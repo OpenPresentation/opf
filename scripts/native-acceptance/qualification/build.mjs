@@ -2,7 +2,7 @@
 // Release qualification corpus: export every deck of manifest.json to PPTX (one file per variant) and to OPF's own preview PNGs,
 // with the hashes a native run records. Platform-neutral; run it from a built checkout (`pnpm build`) with the workspace CLI:
 //
-//   node scripts/native-acceptance/qualification/build.mjs --out <new-or-empty-dir> [--only <deck-id>[,<deck-id>...]]
+//   node scripts/native-acceptance/qualification/build.mjs --out <new-or-empty-dir> [--only <deck-id>[,<deck-id>...]] [--example <ref>]…
 //
 // Writes <out>/pptx/<deck>[~<variant>].pptx, <out>/preview/<deck>/slide-<n>.png (1280 x 720 reference size) and <out>/build.json
 // (checkout revision, package version, Node, per-deck source and PPTX hashes and every finding the export reported). The native
@@ -17,17 +17,23 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { resolveExample } from './examples.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../../..');
 const cli = path.join(root, 'packages/cli/dist/index.js');
 
 export function parseArgs(argv) {
-  const options = { only: undefined, out: undefined };
+  const options = { only: undefined, out: undefined, examples: [] };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === '--out') options.out = argv[++index];
     else if (arg === '--only') options.only = new Set(argv[++index].split(','));
+    else if (arg === '--example') {
+      const ref = argv[++index];
+      if (!ref) throw new Error('--example <ref> needs an example path');
+      options.examples.push(ref);
+    }
     else throw new Error(`Unknown argument ${arg}`);
   }
   if (!options.out) throw new Error('--out <dir> is required');
@@ -81,13 +87,17 @@ const findingsOf = (report) => (report.findings ?? []).map((finding) => ({ ruleI
 function main() {
   const options = parseArgs(process.argv.slice(2));
   const manifest = loadManifest();
+  const examples = options.examples.map((ref) => resolveExample(root, manifest, ref).deck);
+  const available = new Map([...manifest.decks, ...examples].map((deck) => [deck.id, deck]));
+  const only = options.only ?? (examples.length ? new Set(examples.map((deck) => deck.id)) : undefined);
+  for (const id of only ?? []) if (!available.has(id)) throw new Error(`no qualification deck "${id}"`);
   const out = path.resolve(options.out);
   for (const sub of ['pptx', 'preview']) mkdirSync(path.join(out, sub), { recursive: true });
   const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
   const version = JSON.parse(readFileSync(path.join(root, 'packages/javascript/package.json'), 'utf8')).version;
   const decks = [];
-  for (const deck of manifest.decks) {
-    if (options.only && !options.only.has(deck.id)) continue;
+  for (const deck of available.values()) {
+    if (only && !only.has(deck.id)) continue;
     const source = path.join(root, deck.source);
     const assetDir = path.dirname(source);
     const previewDir = path.join(out, 'preview', deck.id);
@@ -108,11 +118,11 @@ function main() {
   }
   // --only rebuilds those decks and keeps the others' records of an earlier build of the same revision.
   const previous = path.join(out, 'build.json');
-  if (options.only && existsSync(previous)) {
+  if (only && existsSync(previous)) {
     const earlier = JSON.parse(readFileSync(previous, 'utf8'));
     if (earlier.revision === revision) {
       const rebuilt = new Map(decks.map((deck) => [deck.id, deck]));
-      const order = manifest.decks.map((deck) => deck.id);
+      const order = [...available.keys()];
       const merged = [...earlier.decks.filter((deck) => !rebuilt.has(deck.id)), ...decks];
       decks.splice(0, decks.length, ...merged.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)));
     }

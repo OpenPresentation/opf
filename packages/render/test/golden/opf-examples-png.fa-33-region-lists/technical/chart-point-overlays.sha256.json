@@ -2,16 +2,13 @@
   "deck": "technical/chart-point-overlays.opf.json",
   "entries": {
     "technical/chart-point-overlays.opf.json#0": {
-      "sha256": "6804fe4407d9a9e2076d0a6840397811db1327300a3c2ad4abb307cd3f9c6efb",
-      "bytes": 5733
+      "sha256": "cc6d96cb02aff8c9bf8b1a6f6a8bf9e0c7126dd2f5ef2e2e889ddd778873e12b"
     },
     "technical/chart-point-overlays.opf.json#1": {
-      "sha256": "f6a4a068f9e232dff21d29f063e3bb901761dc33a4303f9a38303c26ba80f0a8",
-      "bytes": 4136
+      "sha256": "233c6d6fb3cf8ad9a43e86f4c91df5d5ca484edd1bf1d3a7ae4123feb45ec284"
     },
     "technical/chart-point-overlays.opf.json#2": {
-      "sha256": "1b53370ef15747096b50987e3b6ef8a7dfb49f8f43287ef4105bd80c14c4e387",
-      "bytes": 7921
+      "sha256": "e54546a7242d82b907985055574d19676f983b70cdd31279a0d3af32dd481d10"
     }
   }
 }

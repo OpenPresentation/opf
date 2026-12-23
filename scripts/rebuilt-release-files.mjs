@@ -61,6 +61,10 @@ export const isRebuilt = (repo, file, {tracked = false, sharedLine = false} = {}
   const config = REBUILT[repo];
   if (!config) return false;
   if (sharedLine && file === 'package.json') return true;
+  if (sharedLine && !tracked) {
+    if (repo === 'opf-render' && file.startsWith('fonts/') && file.endsWith('.ttf')) return true;
+    if (repo === 'opf-pptx' && file === 'vendor/pptxgenjs/pptxgen.es.js') return true;
+  }
   return file.startsWith(config.prefix) && !(config.whenUntracked && tracked);
 };
 
@@ -95,6 +99,10 @@ export async function rebuiltTree({repo, checkout, ref, cacheRoot, config = REBU
     if (!steps?.install) throw new Error(`${repo}@${ref.slice(0, 12)}: no recipe rebuilds this release (it is not a commit of the shared line)`);
     const label = (step) => `${repo}@${ref.slice(0, 12)}: ${step[0]} ${step[1].join(' ')}`;
     run(steps.install[0], steps.install[1], staging, label(steps.install));
+    if (workspace && existsSync(path.join(staging, 'scripts/fetch-assets.mjs'))) {
+      run('node', ['scripts/fetch-assets.mjs'], staging, 'Restore pinned inputs');
+      run('node', ['packages/gallery/scripts/build-icon-sets.mjs', '--restore'], staging, 'Restore icon sets');
+    }
     run(steps.build[0], steps.build[1], staging, label(steps.build));
     await writeFile(path.join(staging, '.rebuilt'), `${ref}\n`);
     await rename(staging, directory);

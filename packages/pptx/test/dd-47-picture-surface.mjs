@@ -30,8 +30,9 @@ const bled = (frame) => frame.y === 0 && frame.cy === SLIDE_HEIGHT && frame.x + 
 // Slide 1: no size and no surface, the picture takes the track: full height at the end edge.
 assert.ok(bled(pictureFrame(1)), JSON.stringify(pictureFrame(1)));
 
+// FR-14 (owner, 2026-12-19, surface q1): the word `card` is the card preset's object, so it draws the shape named surface, not the old plain card.
 // Slides 2, 3 and 5: the picture's card or surface shape is exported behind it, and the picture is inside it, off the slide edge.
-for (const [index, name] of [[2, 'OPF card slides.1.blocks.1.image'], [3, 'OPF shape slides.2.blocks.1.surface'], [5, 'OPF card slides.4.blocks.1.image']]) {
+for (const [index, name] of [[2, 'OPF shape slides.1.blocks.1.surface'], [3, 'OPF shape slides.2.blocks.1.surface'], [5, 'OPF shape slides.4.blocks.1.surface']]) {
   const all = frames(index), names = [...all.keys()], surface = all.get(name), image = pictureFrame(index);
   assert.ok(surface, `${name} in ${names.join(', ')}`);
   assert.ok(image && !bled(image) && inside(image, surface), JSON.stringify({image, surface}));
@@ -40,7 +41,7 @@ for (const [index, name] of [[2, 'OPF card slides.1.blocks.1.image'], [3, 'OPF s
 // Slides 2 and 3 keep the track's half: the surface is in the end half, hugs the picture (the same inset on both sides) and the text has
 // the width it has beside the bled picture of slide 1.
 const textWidth = (index) => [...frames(index)].find(([name]) => /^OPF text slides\.\d+\.blocks\.0\.text line 0$/.test(name))[1].cx;
-for (const [index, name] of [[2, 'OPF card slides.1.blocks.1.image'], [3, 'OPF shape slides.2.blocks.1.surface']]) {
+for (const [index, name] of [[2, 'OPF shape slides.1.blocks.1.surface'], [3, 'OPF shape slides.2.blocks.1.surface']]) {
   const surface = frames(index).get(name), image = pictureFrame(index);
   assert.ok(surface.x >= SLIDE_WIDTH / 2 && surface.x + surface.cx < SLIDE_WIDTH, JSON.stringify(surface));
   assert.ok(Math.abs(image.x - surface.x - (surface.x + surface.cx - image.x - image.cx)) <= 9525, JSON.stringify({image, surface}));

@@ -2,28 +2,22 @@
   "deck": "gallery/industries/cold-chain-waste-reduction-review.opf.json",
   "entries": {
     "gallery/industries/cold-chain-waste-reduction-review.opf.json#0": {
-      "sha256": "45f6e7f71851081f3d5ce8dcee6e4e305c9e3d37965065bd72b4ab69e7831824",
-      "bytes": 6837
+      "sha256": "76a8b45cdc7a13d337acb6f790f8a5fb280b59f7e9bdb82fb4bbd7aaee999951"
     },
     "gallery/industries/cold-chain-waste-reduction-review.opf.json#1": {
-      "sha256": "d8a3012a8b07fb2624c889ad3d058cba87173b3404cd5ebb1a3ff08c61f47ddb",
-      "bytes": 9986
+      "sha256": "8f5f78bd2ce968b982b3c8ea8f403ad20d0d0226d03d0a5012af2c43ac0d17d5"
     },
     "gallery/industries/cold-chain-waste-reduction-review.opf.json#2": {
-      "sha256": "3670ceca212a100199a8f557febfa130efaffbe30033d93f85bb865afb7171f0",
-      "bytes": 4676
+      "sha256": "c7cf5450712128a363e165ef61cee99b930ab6dda06b5491bb37cb2994eadcb4"
     },
     "gallery/industries/cold-chain-waste-reduction-review.opf.json#3": {
-      "sha256": "bb5ba1eaa5446128d14cb634a902789ef803898b1a2f5247e24e7ea4cab746f9",
-      "bytes": 8320
+      "sha256": "6a17c4bcf953040298b08cb923c678b32eba371f7a1fce1f2274588d73908ad4"
     },
     "gallery/industries/cold-chain-waste-reduction-review.opf.json#4": {
-      "sha256": "00e51f30fe47217259283fb6a132a6e2cf03472f8d1a310d5bcaa99a96a288a5",
-      "bytes": 12203
+      "sha256": "47e6cd0c2a30abd6634209280e4d8cf5cf0b6ce6dc33cb0c436c9f5103e54683"
     },
     "gallery/industries/cold-chain-waste-reduction-review.opf.json#5": {
-      "sha256": "c62508eb5ffa5abc90b533671e897ab3ed0963b01ad0222cf102a204d94d3e9a",
-      "bytes": 7420
+      "sha256": "dbe8aa1341847fd67ae58e564cf6ea72c6cf33839a80483cc9ffad0e61669e0b"
     }
   }
 }

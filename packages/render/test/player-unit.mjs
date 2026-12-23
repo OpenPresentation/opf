@@ -188,7 +188,7 @@ for (const entry of ['@openpresentation/opf-render/element', '@openpresentation/
   assert.ok(Object.keys(module).length >= 0, entry);
 }
 const manifest = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
-assert.deepEqual(manifest.sideEffects, ['./dist/element-define.js'], 'only the registration file has a side effect, so everything else tree-shakes');
+assert.deepEqual(manifest.sideEffects, ['./dist/element-define.js', './dist/opf-render.min.js'], 'only the registration file and the one-file build have a side effect, so everything else tree-shakes');
 for (const key of ['./player', './element', './element/define', './preview-fonts', './preview-fonts-node']) assert.ok(manifest.exports[key], `${key} is exported`);
 assert.equal(manifest.bin['opf-preview-fonts'], './dist/preview-fonts-cli.js');
 assert.ok((await readFile(path.join(root, 'dist/preview-fonts-cli.js'), 'utf8')).startsWith('#!/usr/bin/env node'));

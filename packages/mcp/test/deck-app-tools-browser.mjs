@@ -250,7 +250,8 @@ try {
 		assert.equal(after.outline[1].title, "Next quarter");
 		assert.equal(JSON.parse(after.source.text).slides[1].title, "Next quarter");
 		// The preview, the source pane and the model's context all follow.
-		await view("a").locator("#tab-both").click();
+		await view("a").locator("#deck-more").click();
+		await view("a").locator('[data-run="both"]').click();
 		await view("a").locator("#deck-source .cm-content", { hasText: "Next quarter" }).waitFor({ timeout: 15000 });
 		assert.equal(edit.selected.index, 1);
 		assert.equal(after.selected.id, "next");
@@ -391,13 +392,13 @@ try {
 		await remove("type");
 	});
 
-	await run("source text that is not a valid deck: the footer's review pill, the Review panel, read_deck and the model's context all count its error, and all clear once it is fixed", async () => {
+	await run("source text that is not a valid deck: the header's review pill, the Review panel, read_deck and the model's context all count its error, and all clear once it is fixed", async () => {
 		await open("draft", "show_deck", { document: deckNamed("Draft deck"), view: "both" });
 		const pill = view("draft").locator("#deck-verdict .opf-review-pill");
 		const before = await call("draft", "read_deck", { source: "json" });
 		assert.equal(before.checks.error, 0);
 		assert.equal(before.sourceChecks, undefined);
-		await view("draft").locator('#deck-verdict .opf-review-pill[data-state="valid"]').waitFor({ timeout: 30000 });
+		await view("draft").locator('#deck-verdict .opf-review-pill[data-state="valid"]').waitFor({ state: "attached", timeout: 30000 });
 		assert.equal(await pill.textContent(), "Review");
 		const valid = before.source.text;
 		const broken = valid.replace('"fontScheme": "roboto"', '"fontScheme": "roboto",\n    "align": "left"');
@@ -407,7 +408,7 @@ try {
 		await page.keyboard.press("ControlOrMeta+A");
 		await page.keyboard.insertText(broken);
 		await view("draft").locator('#deck-verdict .opf-review-pill[data-state="issues"]').waitFor({ timeout: 15000 });
-		assert.equal(await pill.textContent(), "1 issue", "the footer does not say Valid OPF while the source has an error");
+		assert.equal(await pill.textContent(), "1 issue", "the header does not say Valid OPF while the source has an error");
 		assert.equal(await pill.getAttribute("data-severity"), "error");
 		await pill.click();
 		const panel = view("draft").locator("#deck-review-panel");
@@ -428,7 +429,7 @@ try {
 		await view("draft").locator("#deck-source .cm-content").click();
 		await page.keyboard.press("ControlOrMeta+A");
 		await page.keyboard.insertText(valid);
-		await view("draft").locator('#deck-verdict .opf-review-pill[data-state="valid"]').waitFor({ timeout: 15000 });
+		await view("draft").locator('#deck-verdict .opf-review-pill[data-state="valid"]').waitFor({ state: "attached", timeout: 15000 });
 		assert.equal(await pill.textContent(), "Review");
 		assert.equal(await panel.locator(".opf-review-source").isHidden(), true);
 		assert.match(await panel.locator(".opf-review-counts").textContent(), /^No findings/);
@@ -440,6 +441,9 @@ try {
 	await run("a tool edit is not the user's: the edit request stays available in a view nobody edited", async () => {
 		await open("tool-only", "show_deck", { document: deckNamed("Tool only") });
 		const { revision } = await call("tool-only", "read_deck");
+		assert.equal(await view("tool-only").locator("#deck-send").isVisible(), false);
+		await view("tool-only").locator("#deck-expand").click();
+		await view("tool-only").locator("#deck-send").waitFor();
 		assert.equal(await view("tool-only").locator("#deck-send").isDisabled(), false);
 		assert.equal((await call("tool-only", "edit_deck", { expectedRevision: revision, operations: [{ op: "replace", path: "/slides/0/title", value: "Edited by the model" }] })).ok, true);
 		await page.waitForFunction(() => window.hosts["tool-only"].context.some((update) => update.structuredContent?.edited), null, { timeout: 15000 });
@@ -704,7 +708,7 @@ try {
 		await remove("noserver");
 	});
 
-	await run("the footer says the assistant can see the deck once a local file is shared, without opening the composer, and not before", async () => {
+	await run("More says the assistant can see the deck once a local file is shared, without opening the composer, and not before", async () => {
 		const line = (name) => view(name).locator("#deck-shared");
 		const sentence = (name) => view(name).locator("#deck-sync").textContent();
 		// A host that takes no model context never shares: the line is not there.
@@ -716,18 +720,20 @@ try {
 		await open("shared", "open_editor", { title: "Shared line" });
 		const frame = view("shared");
 		await frame.locator('#deck-sync[data-state="shared"]').waitFor({ state: "attached", timeout: 30000 });
+		await frame.locator("#deck-more").click();
 		await line("shared").waitFor({ state: "visible" });
+		await frame.locator("#deck-more").click();
 		const picker = page.waitForEvent("filechooser", { timeout: 10000 });
 		await frame.locator("#deck-open").click();
 		await frame.getByRole("button", { name: "Open from device…" }).click();
 		await (await picker).setFiles(path.join(import.meta.dirname, "../../editor/test/fixtures/deck-files", "quarterly.opf.json"));
 		await frame.locator("#deck-status", { hasText: "Opened quarterly.opf.json" }).waitFor({ timeout: 30000 });
-		// While the footer shows the "Opened …" note the line gives way to it.
+		// The sharing state is in More, outside the status line.
 		assert.equal(await line("shared").isVisible(), false);
 		await page.waitForFunction(() => window.hosts.shared.context.some((update) => update.structuredContent?.document?.name === "Quarterly review"), null, { timeout: 30000 });
 		await frame.locator('#deck-sync[data-state="shared"]').waitFor({ state: "attached", timeout: 30000 });
 		assert.equal(await line("shared").isVisible(), false, "still hidden while the note shows");
-		await frame.locator("#deck-status:empty").waitFor({ state: "attached", timeout: 20000 });
+		await frame.locator("#deck-more").click();
 		await line("shared").waitFor({ state: "visible" });
 		// It is the composer's sentence, from the same words, with the composer closed, and not a live region.
 		assert.equal(await frame.locator("#deck-request").isVisible(), false);
@@ -737,6 +743,7 @@ try {
 		// A frame as narrow as a phone: the line is whole and the page does not scroll sideways.
 		await page.evaluate(() => { document.querySelector('iframe[name="shared"]').style.width = "400px"; });
 		await page.waitForTimeout(300);
+		await frame.locator("#deck-more").click();
 		const fit = await frameOf("shared").evaluate(() => {
 			const box = document.getElementById("deck-shared").getBoundingClientRect();
 			return { scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth, left: box.left, right: box.right, width: box.width, cut: document.getElementById("deck-shared").scrollWidth > document.getElementById("deck-shared").clientWidth + 1, size: document.documentElement.dataset.size };
@@ -864,6 +871,8 @@ try {
 			await open(name, "show_deck", { document: deckNamed(`Message ${mode}`) }, { message: mode === "other-host" ? "accepted" : mode, hostName });
 			await rename(name, `Edited for ${mode}`);
 			const send = view(name).locator("#deck-send");
+			assert.equal(await send.isVisible(), false);
+			await page.evaluate(key => window.notifyView(key, "ui/notifications/host-context-changed", { displayMode: "fullscreen" }), name);
 			await send.click();
 			await view(name).locator("#deck-instruction").fill("Shorten the title");
 			await view(name).locator("#deck-instruction").press("Enter");

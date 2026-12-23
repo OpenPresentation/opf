@@ -79,7 +79,7 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// 1,373,175 gzip bytes locally (no MCP source changed). It carries FR-14's surface schema, presets and paint and FR-15's anchor
 	// placement, grid row packing, verticalAlign and context-aware fix. All three fit under the larger ceilings, FR-14's 8,278,000 and
 	// 5,291,000 and the shared 1,381,000, which stay; FR-15's 8,268,000 and 5,282,000 are dropped.
-	// The chord, pack, arc and tile map diagram families (#1721) with diagram.highlight, measured on 2026-12-17 (vetoable): the lean Worker
+	// The chord, circle packing, arc and tile map diagram families (#1721) with diagram.highlight, measured on 2026-12-17 (vetoable): the lean Worker
 	// measures 8,288,666 unminified / 5,304,182 minified / 1,402,508 gzip bytes on the branch, against 8,249,010 / 5,282,441 / 1,394,233 on
 	// origin/main 71d25e43d (no MCP source changed). The growth is the four families' layout code in core, which the Worker's validate and
 	// convert tools load with the diagram module. Both byte ceilings come back to 3% above the branch, rounded up to 1,000 bytes: 8,538,000
@@ -101,7 +101,10 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// 1,000 bytes: 8,856,000, 5,688,000 and 1,492,000. The gzip ceiling's +68,000 over 1,424,000 is the +65,688 of growth from 1,382,312
 	// to 1,448,000 listed above plus 3% of it, rounded up. The block rules (2026-12-17) fit under all three, which stay: the growth
 	// listed from 1,382,312 is +68,138 (to 1,450,450), 41,550 bytes under 1,492,000.
-	assert.ok(lean.bytes < 8_856_000, `${lean.bytes} unminified bytes`);
+	// 2026-12-22 (vetoable): the shaded map's state and country outlines (about 27 KB gzipped), the related tier, dataLabels.marks by tier
+	// and by name and the table's rowHeight and columnWidth measure 8,904,926 / 5,736,484 / 1,499,541 bytes (no MCP source changed). The
+	// unminified and gzip ceilings come back to 3% above, rounded up to 1,000 bytes: 9,173,000 and 1,545,000. The minified ceiling holds.
+	assert.ok(lean.bytes < 9_173_000, `${lean.bytes} unminified bytes`);
 	const production = await bundleWorker("mcp-worker-lean.mjs", { minify: true });
 	assert.deepEqual(retainedData(production), [], "production also excludes every data source");
 	const compressed = gzipSync(production.text, { level: 9 }).length;
@@ -114,7 +117,10 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// FR-10 (above) set it to 5,115,000 and FR-14 (above) to 5,291,000 (2026-12-16); FR-15's 5,282,000 is dropped in the merge with FR-14.
 	// The diagram families (#1721, above) set it to 5,464,000.
 	// The title keys (#1690) set it to 5,688,000 on 2026-12-17 (see the unminified ceiling above).
-	assert.ok(production.bytes < 5_688_000, `${production.bytes} minified bytes`);
+	// 0.38.0 batch 3 (2026-12-19, vetoable): the cleanup A and B key forms with their repairs and helpers, row alignment, the layout type and the
+	// header and footer style measure 5,689,385 exact bytes, over 5,688,000; back to 3% above, rounded up to 1,000 bytes: 5,861,000. The
+	// unminified (8,835,450 against 8,856,000) and gzip (1,486,784 against 1,492,000) ceilings still hold.
+	assert.ok(production.bytes < 5_861_000, `${production.bytes} minified bytes`);
 	// LH-194 to LH-199 (the layout-sweep fixes, opf#1425), measured on 2026-11-24: core's composition engine grew by the sweep's rules, and
 	// the lean Worker went from 7,489,056 / 4,765,387 / 1,253,969 bytes on origin/main af413076e to 7,533,524 / 4,787,568 / 1,261,424 on
 	// the branch (no MCP source changed). The gzip ceiling comes back to the 3% headroom policy, rounded up to 1,000 bytes: 1,300,000.
@@ -130,7 +136,7 @@ test("lean Worker preserves data exclusions and production size budgets", async 
 	// colors: ColorRef names in the schema and their resolution). No MCP source changed. The gzip ceiling comes back to the 3% headroom
 	// over the head's bytes, rounded up to 1,000 bytes: 1,424,000. The unminified and minified ceilings still hold.
 	// The title keys (#1690) set it to 1,492,000 on 2026-12-17 (see the unminified ceiling above).
-	assert.ok(compressed < 1_492_000, `${compressed} gzip bytes`);
+	assert.ok(compressed < 1_545_000, `${compressed} gzip bytes`);
 });
 
 describe("the MCP server in workerd", { skip: !available && "the workerd package has no binary for this platform" }, () => {
@@ -175,7 +181,7 @@ describe("the MCP server in workerd", { skip: !available && "the workerd package
 	});
 
 	test("serves the example decks' image files to the viewer from the bundle, as Node does", async () => {
-		const args = { names: ["./assets/logo.svg", "./assets/cover.png", "./assets/../../package.json", "https://example.com/logo.png"] };
+		const args = { example: "asset-source-forms", names: ["./assets/logo.svg", "./assets/cover.png", "./assets/../../package.json", "https://example.com/logo.png"] };
 		const got = await call("tools/call", { name: "read_example_files", arguments: args });
 		assert.deepEqual(got.structuredContent.missing, ["./assets/../../package.json", "https://example.com/logo.png"]);
 		assert.match(got.structuredContent.files["./assets/cover.png"], /^data:image\/png;base64,iVBORw0KGgo/);

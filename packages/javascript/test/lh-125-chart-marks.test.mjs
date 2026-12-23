@@ -44,7 +44,7 @@ describe("LH-125: horizontal stacked bars", () => {
     assert.equal(tight.stack.names, undefined, "no names row");
     assert.ok(tight.header?.legend, "the legend stays");
     assert.ok(tight.plot, "the plot is pinned either way");
-    for (const extra of [{ dataLabels: true }, { legend: "right" }]) assert.equal(layerOf({ title: "Channels", chart: bars("stacked-bar", extra) }).stack, undefined, JSON.stringify(extra));
+    for (const extra of [{ dataLabels: "all" }, { legend: "right" }]) assert.equal(layerOf({ title: "Channels", chart: bars("stacked-bar", extra) }).stack, undefined, JSON.stringify(extra));
   });
 });
 

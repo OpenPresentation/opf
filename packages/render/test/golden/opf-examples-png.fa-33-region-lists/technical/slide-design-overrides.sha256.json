@@ -2,24 +2,19 @@
   "deck": "technical/slide-design-overrides.opf.json",
   "entries": {
     "technical/slide-design-overrides.opf.json#0": {
-      "sha256": "15ba75c8d5ed3ba1703434fec3eafb6013431d95e83677a8e0db9168549b41fe",
-      "bytes": 6445
+      "sha256": "384e3641e9b6594d865763aca613e12119b5c54ceb7081f4b60f5fb2c11c8e90"
     },
     "technical/slide-design-overrides.opf.json#1": {
-      "sha256": "aef40bd4abb1012c70e15becbe8a8b4fc2af1411f7df6fc79645136bd3e07eb1",
-      "bytes": 7358
+      "sha256": "0136d251fd7d13c54b4b410ddd6d337d6bcc26ffdc8e3955d4ef31ee73eca9ff"
     },
     "technical/slide-design-overrides.opf.json#2": {
-      "sha256": "eab404ebd70b837f3a77b3b0812946195705727d541fb21713da292a6ebe17ad",
-      "bytes": 5111
+      "sha256": "7b1e38315061942c471b382ee948a4b0485da7d65dc80a1c6dd7c7f43806397d"
     },
     "technical/slide-design-overrides.opf.json#3": {
-      "sha256": "389e0347de18aebe788b5ddea4979e891585c77fb581134e79a63f4c47a62858",
-      "bytes": 4545
+      "sha256": "f7e286f5866b7aabff0bef14b6e2e73817eda84d0ba9b3e9ffa9a7a8d92102ff"
     },
     "technical/slide-design-overrides.opf.json#4": {
-      "sha256": "b6c0dbd098f43071722372a8887d4a16042ab1372b0979a612786f0a2a4b8d02",
-      "bytes": 9976
+      "sha256": "5107466a0f5134d99cee604554889d0cf816dc50571ceecfcec024815368cda7"
     }
   }
 }

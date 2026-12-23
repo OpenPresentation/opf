@@ -27,7 +27,7 @@
     "@openpresentation/opf": "workspace:*",
     "@openpresentation/opf-pptx": "workspace:*",
     "@openpresentation/opf-render": "workspace:*",
-    "@resvg/resvg-js": "2.6.2",
+    "resvg-napi": "0.15.2",
     "esbuild": "0.28.2",
     "pdf-lib": "1.17.1",
     "sharp": "0.35.5"

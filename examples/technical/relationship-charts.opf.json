@@ -130,15 +130,15 @@
                 "Linens",
                 "Chairs",
                 "Tables"
-              ],
-              "labels": true
+              ]
             },
             "alt": "Margin against average markdown for 14 product lines, bubble size is sales. Linens, chairs and tables lose money and are marked down well above average.",
             "dataLabels": {
               "content": [
                 "category"
               ],
-              "position": "right"
+              "position": "right",
+              "marks": "highlighted"
             }
           }
         },
@@ -257,15 +257,15 @@
                 "Linens",
                 "Chairs",
                 "Tables"
-              ],
-              "labels": true
+              ]
             },
             "alt": "Margin against sales for 14 product lines, bubble size is the average markdown.",
             "dataLabels": {
               "content": [
                 "category"
               ],
-              "position": "right"
+              "position": "right",
+              "marks": "highlighted"
             }
           }
         }
@@ -277,7 +277,7 @@
       "blocks": [
         {
           "chart": {
-            "type": "scatter-lines-with-markers",
+            "type": "scatter-straight-lines-with-markers",
             "data": {
               "columns": [
                 "Year",
@@ -333,7 +333,7 @@
         },
         {
           "chart": {
-            "type": "scatter-lines-with-markers",
+            "type": "scatter-straight-lines-with-markers",
             "data": {
               "columns": [
                 "Quarter",
@@ -436,8 +436,13 @@
             "highlight": {
               "categories": [
                 "Q4 2022"
+              ]
+            },
+            "dataLabels": {
+              "content": [
+                "category"
               ],
-              "labels": true
+              "marks": "highlighted"
             },
             "alt": "Profit against sales per quarter, joined in time order."
           }
@@ -451,7 +456,7 @@
         {
           "region": "body",
           "chart": {
-            "type": "scatter-lines",
+            "type": "scatter-straight-lines",
             "data": {
               "columns": [
                 "Point",

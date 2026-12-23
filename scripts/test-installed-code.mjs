@@ -83,7 +83,8 @@ for(const item of manifest.artifacts) {
   record={...item,installedVersion:pkg.version,integrity:entry.integrity};expectedDirectory=path.join(out,'staging',item.name.split('/').at(-1));
   }
   packages.push(record);
-  for(const directory of ['dist',...(item.name==='@openpresentation/opf-pptx'?['vendor']:[])]) {
+  // opf-pptx shipped third-party code in vendor/ up to 0.38.0.
+  for(const directory of ['dist',...(item.name==='@openpresentation/opf-pptx'&&(await readdir(installed)).includes('vendor')?['vendor']:[])]) {
     for(const file of (await readdir(path.join(installed,directory),{recursive:true})).filter(file=>/\.(?:js|mjs|cjs)$/.test(file)).sort()) {
       const actual=await realpath(path.join(installed,directory,file));assert.ok(within(installed,actual));
       const digest=hash(await readFile(actual));
@@ -107,8 +108,10 @@ async function harness(repo,sourceFile,destination,adapt,args=[]) {
 }
 const core=source=>source.replaceAll("'../dist/composition.js'","'@openpresentation/opf/composition'").replaceAll("'../dist/pagination.js'","'@openpresentation/opf/pagination'").replaceAll("'../dist/index.js'","'@openpresentation/opf'");
 for(const name of ['code-layout.test.mjs','code-composition.test.mjs'])await harness('opf','packages/javascript/test/'+name,name,core,['--test']);
+// The tests read decks that PptxGenJS writes: the copy opf-pptx shipped up to 0.38.0, a development dependency since.
 const vendor="'./node_modules/@openpresentation/opf-pptx/vendor/pptxgenjs/pptxgen.es.js'";
-for(const name of ['shared-code.mjs','code-provenance.mjs'])await harness('opf-pptx','test/'+name,'pptx-'+name,source=>source.replaceAll("'../dist/index.js'","'@openpresentation/opf-pptx'").replaceAll("'../vendor/pptxgenjs/pptxgen.es.js'",vendor));
+const pptxgenjs=`'${pathToFileURL(createRequire(path.resolve(root,'packages/pptx/package.json')).resolve('pptxgenjs-plus')).href}'`;
+for(const name of ['shared-code.mjs','code-provenance.mjs'])await harness('opf-pptx','test/'+name,'pptx-'+name,source=>source.replaceAll("'../dist/index.js'","'@openpresentation/opf-pptx'").replaceAll("'../vendor/pptxgenjs/pptxgen.es.js'",vendor).replaceAll("'pptxgenjs-plus'",pptxgenjs));
 await harness('opf-render','test/shared-code.mjs','renderer-code.mjs',source=>source.replaceAll("'../dist/svg.js'","'@openpresentation/opf-render/svg'").replaceAll("'../dist/fonts-node.js'","'@openpresentation/opf-render/fonts-node'"));
 const reportDirectory=path.join(root,'artifacts/editor');await mkdir(reportDirectory,{recursive:true});
 const browserReports=[];

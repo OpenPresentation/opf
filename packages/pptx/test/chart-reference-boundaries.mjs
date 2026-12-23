@@ -16,6 +16,12 @@ const ownedHelper = (s) => s.includes('opf:reference ');
 const series = (xml) => [...xml.matchAll(/<c:ser>[\s\S]*?<\/c:ser>/g)].map((m) => m[0]);
 async function exported(d) { const bytes = await toPptx(d), entries = unzipSync(bytes); return { bytes, entries, xml: strFromU8(entries['ppt/charts/chart1.xml']) }; }
 async function imported(bytes) { const diagnostics = [], document = await fromPptx(bytes, { onDiagnostic: (d) => diagnostics.push(d) }); return { document, chart: chart(document), diagnostics }; }
+// The theme of a slide's master (one master per script profile), as its relationships name it.
+const related = (entries, path, type) => {
+  const rels = strFromU8(entries[path.replace(/([^/]+)$/, '_rels/$1.rels')]), target = new RegExp('Type="[^"]*/' + type + '"[^>]*Target="([^"]*)"|Target="([^"]*)"[^>]*Type="[^"]*/' + type + '"').exec(rels);
+  return new URL(target[1] ?? target[2], 'file:///' + path).pathname.slice(1);
+};
+const slideTheme = (entries, slide) => strFromU8(entries[related(entries, related(entries, related(entries, slide, 'slideLayout'), 'slideMaster'), 'theme')]);
 const rewrite = (e, fn) => { const changed = fn(e.xml); assert.notEqual(changed, e.xml, 'control really edits current chart XML'); return zipSync({ ...e.entries, 'ppt/charts/chart1.xml': strToU8(changed) }); };
 for (const [name, points, count, limit, ordinaryCount = 1] of [['series-count', 2, 1, 100000, 100000], ['points', 100001, 1, 100000], ['cache-cells', 100000, 5, 1000000], ['ownership-count', 2, 100001, 100000], ['ownership-metadata', 2, 52000, 4 * 1024 * 1024]]) {
   test('export refuses ' + name + ' before helper label/value matrix allocation', () => {
@@ -49,7 +55,10 @@ for (const [language, text, slot] of [['ja', '目標利益', 'ea'], ['ar', 'ال
     const d = deck('line', [{ ...line(), label: text }], [['One', 10], ['Two', 20]]); d.language = language;
     const expected = planScriptFonts(d).slides[0], e = await exported(d), h = series(e.xml).find(ownedHelper), p = arr(parser.parse(h)['c:ser']['c:dLbls']['c:dLbl']['c:tx']['c:rich']['a:p'])[0], r = arr(p['a:r'])[0], properties = r['a:rPr'];
     assert.equal(properties.lang, expected.lang);
-    assert.equal(properties['a:' + slot].typeface, expected.body[slot === 'ea' ? 'eastAsian' : 'complexScript']);
+    // A chart run whose script face is its theme's names the theme slot (+mn-ea, +mn-cs), so a theme font change restyles it too.
+    const theme = slideTheme(e.entries, 'ppt/slides/slide1.xml'), face = properties['a:' + slot].typeface;
+    const resolved = face.startsWith('+mn-') ? new RegExp('<a:minorFont>[\\s\\S]*?<a:' + slot + ' typeface="([^"]*)"').exec(theme)?.[1] : face;
+    assert.equal(resolved, expected.body[slot === 'ea' ? 'eastAsian' : 'complexScript']);
     assert.notEqual(properties['a:' + slot].typeface, properties['a:latin'].typeface, 'script-specific slot really differs');
     assert.equal(r['a:t'], text);
     assert.ok(toSvg(d, { text: 'system' })[0].includes(text), 'actual SVG includes the authored label');

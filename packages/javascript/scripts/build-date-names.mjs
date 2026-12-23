@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // FR-10: writes src/date-name-data.ts, the month and weekday names and the long date pattern of each language the gallery lists, which the
-// date tokens of a date variable's `format` and of a header or footer `dateFormat` draw (src/date-names.ts).
+// date tokens of a date variable's `format` and of a header or footer date's `format` draw (src/date-names.ts).
 //
 // As build-number-locales.mjs does for numbers: the engines run on Node 22, 24 and 26, in browsers and on edge runtimes, whose ICU versions
 // disagree on some of this data, and exact golden hashes depend on the drawn text. So the engines never ask `Intl` while they draw: this

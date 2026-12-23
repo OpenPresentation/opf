@@ -63,7 +63,7 @@ const deck = () => ({
       caption: "Figure 1",
     },
     {
-      id: "s3", section: "Main", design: { fontScheme: "aptos", header: false, footer: { start: { text: "x" } }, background: "./s.jpg" },
+      id: "s3", section: "Main", design: { fontScheme: "aptos", header: "none", footer: { start: { text: "x" } }, background: "./s.jpg" },
       blocks: [
         { image: "asset:pic" },
         { image: { src: "./decor.png", alt: "" } },

@@ -66,7 +66,7 @@ const shownValues = xml => [...xml.matchAll(/<c:showVal val="1"\/>/g)].length;
 
 // 2. Explicit options win: dataLabels false keeps the axis and gridlines (LH-105: no chart has a panel); a value axis title keeps the axis.
 {
-  const off = await exported({type: 'column', data: two, dataLabels: false});
+  const off = await exported({type: 'column', data: two, dataLabels: 'none'});
   assert.ok(!valueAxisDeleted(off.xml) && /<c:majorGridlines/.test(off.xml), 'dataLabels false keeps the value axis');
   assert.equal(shownValues(off.xml), 0);
   assert.match(off.xml, /<\/c:chart>\s*<c:spPr>\s*<a:noFill\/>/, 'and no panel (LH-105)');

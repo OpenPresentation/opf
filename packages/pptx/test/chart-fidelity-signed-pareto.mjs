@@ -162,7 +162,7 @@ test('categorical histogram fallback uses broad bins and the composed histogram 
 // without labels, or drawn as the fallback chart, notes nothing.
 test('native funnel notes a stage whose label reads under 3:1 without altering its editable chart', async () => {
   const midTone = ['#40C0C0', '#0B3C5D'];
-  for (const [mode, labels, colors, expected] of [['native', undefined, midTone, 1], ['auto', true, midTone, 1], ['native', undefined, undefined, 0], ['native', false, midTone, 0], ['fallback', true, midTone, 0]]) {
+  for (const [mode, labels, colors, expected] of [['native', undefined, midTone, 1], ['auto', 'all', midTone, 1], ['native', undefined, undefined, 0], ['native', 'none', midTone, 0], ['fallback', 'all', midTone, 0]]) {
     const diagnostics = [];
     const source = {slides: [{chart: {type: 'funnel', data: {columns: ['Stage', 'Value'], rows: [['A', 42], ['B', 31]]}, ...(colors ? {colors} : {}), ...(labels === undefined ? {} : {dataLabels: labels})}}]};
     const bytes = await toPptx(source, {chartex: mode, onDiagnostic: issue => diagnostics.push(issue)});

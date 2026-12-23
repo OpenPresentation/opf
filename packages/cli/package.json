@@ -1,6 +1,6 @@
 {
   "name": "@openpresentation/cli",
-  "version": "0.37.1",
+  "version": "0.38.0",
   "description": "The opf command for agents and scripts: create, validate, edit, convert (PDF, PPTX, PNG, SVG, YAML, Markdown), paginate, embed, fill, ingest and inspect presentation files. Applications use @openpresentation/opf.",
   "license": "MIT",
   "type": "module",
@@ -35,7 +35,7 @@
     "@expo-google-fonts/tinos": "0.4.2",
     "@openpresentation/opf-pptx": "workspace:*",
     "@openpresentation/opf-render": "workspace:*",
-    "@resvg/resvg-js": "2.6.2",
+    "resvg-napi": "0.15.2",
     "@types/node": "^24.13.4",
     "pdf-lib": "1.17.1",
     "sharp": "0.35.5",

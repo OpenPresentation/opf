@@ -3,7 +3,7 @@
 // Core owns the normalization and the per-type support table (`resolveChartOptions`, `chartOptionSupport`); the preview
 // (opf-render) reads the same resolved options. This module writes them natively and reads them back:
 //
-//   classic charts   c:catAx/c:title and c:valAx/c:title (through PptxGenJS options), c:legend/c:legendPos (through PptxGenJS
+//   classic charts   c:catAx/c:title and c:valAx/c:title (through the package writer's options), c:legend/c:legendPos (through the package writer's
 //                    options), and a c:dLbls block per series and per chart group (post-processed XML, see `applyDataLabels`);
 //   chartex charts   cx:axis/cx:title, cx:legend pos and cx:dataLabels pos (see chartex.js, which calls the helpers here).
 //
@@ -26,7 +26,7 @@ export function reportChartOptionDiagnostics(resolved, path, onDiagnostic) {
 const LEGEND_POS = Object.freeze({top: 't', bottom: 'b', left: 'l', right: 'r'});
 const LEGEND_POS_BACK = Object.freeze({t: 'top', b: 'bottom', l: 'left', r: 'right'});
 
-/** PptxGenJS addChart options for the legend and the axis titles; `{}` for a chart that uses neither. */
+/** The package writer's addChart options for the legend and the axis titles; `{}` for a chart that uses neither. */
 export function classicChartOptions(resolved, {labelColor, font, textSize}) {
   const out = {};
   if (resolved.legend === 'none') out.showLegend = false;
@@ -68,7 +68,7 @@ const dLbl = (index, color, labels, {size, font}) =>
   `<c:dLbl><c:idx val="${index}"/><c:numFmt formatCode="General" sourceLinked="0"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>${labelText(color, size, font)}${labelFlags(labels, {leaderLines: false})}</c:dLbl>`;
 
 /**
- * Rewrite the c:dLbls of a generated classic chart for the resolved data labels. PptxGenJS writes labels per series and per
+ * Rewrite the c:dLbls of a generated classic chart for the resolved data labels. The package writer writes labels per series and per
  * chart group, with a "General" or "#,##0" number format that differs by type and, on pie and doughnut charts, per point
  * overrides that hide every label; this writes one consistent block everywhere:
  *
@@ -211,12 +211,14 @@ export function chartOptionsFromClassic(chartSpace, {chartNode, target, seriesCo
 
 function classicDataLabels(chartNode, target, notes, seriesFormats = [], combo) {
   const series = asArray(chartNode?.['c:ser']);
-  // The labels the chart shows: the first series' block when it has one (PptxGenJS writes pie and doughnut visibility as per
+  // The labels the chart shows: the first series' block when it has one (the package writer writes pie and doughnut visibility as per
   // point overrides), else the chart group's block.
   const serLabels = series.map(entry => entry?.['c:dLbls']).find(block => block !== undefined);
   const block = serLabels ?? chartNode?.['c:dLbls'];
   if (!block) return undefined;
-  const points = asArray(block['c:dLbl']);
+  // 0.38: on an XY chart a deleted point label (a plain scatter's dataLabels.marks 'highlighted') hides one point; it is not the labels'
+  // pattern.
+  const points = asArray(block['c:dLbl']).filter(point => target?.kind !== 'scatter' || !flag(point?.['c:delete']));
   // LH-92: a point that names its doughnut ring (the series name on one slice) is not the labels' pattern; read another point.
   const pattern = points.filter(point => !flag(point?.['c:showSerName']));
   const pool = pattern.length ? pattern : points;
@@ -252,7 +254,7 @@ function classicDataLabels(chartNode, target, notes, seriesFormats = [], combo) 
   if (content.length > 1 && separator && separator !== ', ') out.separator = separator;
   const nonDefaultContent = !(content.length === 1 && content[0] === 'value');
   if (nonDefaultContent) out.content = content;
-  return Object.keys(out).length ? out : true;
+  return Object.keys(out).length ? out : 'all';
 }
 
 /**
@@ -352,9 +354,9 @@ export function chartOptionsFromChartex(space, {type, seriesCount}) {
     if (position && position !== support?.dataLabels.defaultPosition && (support?.dataLabels.positions ?? [position]).includes(position)) result.position = position;
     if (content.length > 1 && separator && separator !== ', ') result.separator = separator;
     for (const key of Object.keys(result)) if (result[key] === undefined) delete result[key];
-    if (content.length && !(isDefault && !result.separator)) out.dataLabels = Object.keys(result).length ? result : true;
-    else if (!content.length && defaultContent) out.dataLabels = false;
-  // LH-107: a waterfall without labels was exported with `dataLabels: false` (or with labels too wide to fit, which draws the same).
-  } else if (!signed && (defaultContent || type === 'waterfall')) out.dataLabels = false;
+    if (content.length && !(isDefault && !result.separator)) out.dataLabels = Object.keys(result).length ? result : 'all';
+    else if (!content.length && defaultContent) out.dataLabels = 'none';
+  // LH-107: a waterfall without labels was exported with `dataLabels: "none"` (or with labels too wide to fit, which draws the same).
+  } else if (!signed && (defaultContent || type === 'waterfall')) out.dataLabels = 'none';
   return {options: out, notes};
 }

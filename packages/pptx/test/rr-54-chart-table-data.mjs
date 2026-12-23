@@ -74,7 +74,7 @@ let checks = 0;
 }
 
 // 2. Number formats in the chart part: series caches, data labels and the value axis; the category axis is untouched.
-const formatted = {slides: [{title: 'Formats', chart: {type: 'column', dataLabels: true, data: {
+const formatted = {slides: [{title: 'Formats', chart: {type: 'column', dataLabels: 'all', data: {
   columns: ['Quarter', {name: 'Revenue', format: '$#,##0.0'}, {name: 'Margin', format: '0%'}, {name: 'Units', format: '#,##0 units'}, 'Plain'],
   rows: [['Q1', 12.4, 0.31, 1200, 3], ['Q2', null, 0.34, 1800, 4]],
 }}}]};
@@ -113,8 +113,8 @@ const formatted = {slides: [{title: 'Formats', chart: {type: 'column', dataLabel
 // 3. Dataset charts, mapping and scatter X export exactly like their inline equivalents.
 {
   const datasets = {revenue: {title: 'Revenue', columns: ['Quarter', {name: 'Revenue', format: '$#,##0.0'}, 'Costs', 'Notes'], rows: [['Q1', 12, 8, 'a'], ['Q2', 18, 11, 'b'], ['Q3', 24, 15, 'c']], datasource: {src: './data/revenue.csv'}, retrieved: '2026-10-05'}};
-  const byReference = await exported({datasets, slides: [{title: 'Dataset', chart: {type: 'column', dataLabels: true, data: {dataset: 'revenue', fields: ['Quarter', 'Revenue', 'Costs']}}}]}, {provenance: false});
-  const inline = await exported({slides: [{title: 'Dataset', chart: {type: 'column', dataLabels: true, data: {columns: ['Quarter', {name: 'Revenue', format: '$#,##0.0'}, 'Costs'], rows: [['Q1', 12, 8], ['Q2', 18, 11], ['Q3', 24, 15]]}}}]}, {provenance: false});
+  const byReference = await exported({datasets, slides: [{title: 'Dataset', chart: {type: 'column', dataLabels: 'all', data: {dataset: 'revenue', fields: ['Quarter', 'Revenue', 'Costs']}}}]}, {provenance: false});
+  const inline = await exported({slides: [{title: 'Dataset', chart: {type: 'column', dataLabels: 'all', data: {columns: ['Quarter', {name: 'Revenue', format: '$#,##0.0'}, 'Costs'], rows: [['Q1', 12, 8], ['Q2', 18, 11], ['Q3', 24, 15]]}}}]}, {provenance: false});
   assert.equal(byReference.chart, inline.chart, 'a dataset chart writes the chart XML of its inline equivalent');
   assert.deepEqual(byReference.workbook(), inline.workbook(), 'and the same workbook');
   assert.equal(createHash('sha256').update(byReference.bytes).digest('hex'), createHash('sha256').update(inline.bytes).digest('hex'), 'without provenance the whole package is the same');

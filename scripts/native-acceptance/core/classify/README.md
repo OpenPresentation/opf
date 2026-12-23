@@ -61,7 +61,7 @@ Open its sheet and decide:
 - **An intended change** (the preview changed with it), or a fix (`direction: down`). Nothing needs recording for an intended change; for a fix, retire or narrow the record. The next baseline carries the slide as reviewed.
 - **A failed import.** Record it with `importError` set to the importer's code.
 
-Then classify again. A run is clean when it exits with 0.
+Then [record each review](../../../../docs/native-testing.md#record-a-review-for-one-run) and classify again with the review file. The raw classifier still flags named slides and score changes. The replay report applies the decisions, and the run is clean when it exits with 0.
 
 ## The next release's baseline
 

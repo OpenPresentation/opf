@@ -58,7 +58,7 @@ for (const [preset, cx, cy] of [['1:1', 6858000, 6858000], ['4:5', 6858000, 8572
 
 // --- code.highlight ----------------------------------------------------------------------------------------------------
 const source = ['const a = 1;', 'const b = 2;', 'const c = a + b;', '', 'console.log(c);', 'return c;'].join('\n');
-const codeDeck = highlight => ({design: {fontScheme: 'roboto'}, slides: [{title: 'Highlight', code: {source, language: 'ts', ...(highlight ? {highlight} : {})}}]});
+const codeDeck = highlight => ({design: {fontScheme: 'roboto'}, slides: [{title: 'Highlight', code: {source, language: 'ts', ...(highlight ? {highlight: {lines: highlight}} : {})}}]});
 // LH-79: the default deck is the dark2 variant, whose code panel is a step below the slide (core's codePanel neutral).
 const PANEL = resolveColorRoles(ENGINE_DEFAULT_COLOR_SCHEME, {variant: 'dark2'}).neutrals.codePanel.hex;
 const lineShapes = xml => named(xml, /^OPF code \d+ body line \d+$/);
@@ -94,7 +94,7 @@ const lineShapes = xml => named(xml, /^OPF code \d+ body line \d+$/);
   assert.notEqual(colors[0], colors[1], 'a marked line is not coloured like an unmarked one');
   // The band is not content and the highlight comes back with the source.
   const {document, diagnostics: importDiagnostics} = await importDeck(bytes);
-  assert.deepEqual(codeOf(document), {source, language: 'ts', highlight: [2, [3, 3], 5]});
+  assert.deepEqual(codeOf(document), {source, language: 'ts', highlight: { lines: [2, [3, 3], 5] }});
   assert.equal(importDiagnostics.filter(item => /watermark|provenance/.test(item.code) && /invalid/.test(item.code)).length, 0);
   assert.equal(JSON.stringify(document).includes('highlight 1'), false, 'no band shape imports as text');
 }
@@ -110,7 +110,7 @@ const lineShapes = xml => named(xml, /^OPF code \d+ body line \d+$/);
   const withoutBand = {...entries};
   withoutBand['ppt/slides/slide1.xml'] = new TextEncoder().encode(strFromU8(entries['ppt/slides/slide1.xml']).replace(/<p:sp>(?:(?!<p:sp>)[\s\S])*?name="OPF code \d+ highlight 1"[\s\S]*?<\/p:sp>/, ''));
   const {document, diagnostics} = await importDeck(zipSync(withoutBand));
-  assert.deepEqual(codeOf(document), {source, language: 'ts', highlight: [2]});
+  assert.deepEqual(codeOf(document), {source, language: 'ts', highlight: { lines: [2] }});
   assert.equal(diagnostics.some(item => item.code === 'invalid-code-provenance'), false);
 }
 {
@@ -153,7 +153,7 @@ const textDeck = (watermark, slideDesign) => ({design: {fontScheme: 'roboto', ..
   const {slide} = await exportDeck(textDeck({text: 'DRAFT', opacity: 0.1}, {watermark: {text: 'CONFIDENTIAL', opacity: 0.2}}));
   assert.match(named(slide(1), /^OPF watermark text$/)[0], /<a:t>CONFIDENTIAL<\/a:t>/);
   assert.match(named(slide(2), /^OPF watermark text$/)[0], /<a:t>DRAFT<\/a:t>/);
-  const suppressed = await exportDeck(textDeck({text: 'DRAFT', opacity: 0.1}, {watermark: false}));
+  const suppressed = await exportDeck(textDeck({text: 'DRAFT', opacity: 0.1}, {watermark: 'none'}));
   assert.equal(named(suppressed.slide(1), /^OPF watermark text$/).length, 0);
   assert.equal(named(suppressed.slide(2), /^OPF watermark text$/).length, 1);
 }

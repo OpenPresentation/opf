@@ -266,11 +266,15 @@
         },
         {
           "connector": {
-            "from": "review",
-            "to": "ship",
-            "route": "elbow",
-            "fromSite": 2,
-            "toSite": 0
+            "from": {
+              "id": "review",
+              "site": 2
+            },
+            "to": {
+              "id": "ship",
+              "site": 0
+            },
+            "route": "elbow"
           },
           "stroke": {
             "color": "dark2",
@@ -389,7 +393,7 @@
           "height": 0.14,
           "fill": "light2",
           "padding": {
-            "left": 20,
+            "start": 20,
             "top": 4
           },
           "verticalAlign": "top",
@@ -617,8 +621,7 @@
       "shapes": [
         {
           "shape": "ellipse",
-          "icon": "lucide:calendar",
-          "iconColor": "accent1",
+          "icon": { "name": "lucide:calendar", "color": "accent1" },
           "fill": "light2",
           "stroke": "none",
           "x": 0.08,
@@ -650,8 +653,7 @@
         {
           "shape": "roundRect",
           "text": "Book a slot",
-          "icon": "lucide:clock",
-          "iconColor": "accent2",
+          "icon": { "name": "lucide:clock", "color": "accent2" },
           "style": "subtle"
         }
       ]
@@ -690,7 +692,7 @@
           "fontWeight": 600,
           "caps": "all",
           "letterSpacing": 0.08,
-          "lineSpacing": 1.2,
+          "lineHeight": 1.2,
           "paragraphSpacing": 0.4
         }
       ]

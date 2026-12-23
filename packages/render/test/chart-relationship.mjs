@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { chartHighlightColors } from '@openpresentation/opf/composition';
 import { resolvePresentation, toSvg } from '../dist/svg.js';
 
-// 0.38: bubble, scatter-lines and scatter-lines-with-markers in the preview. Bubbles are circles whose area follows the size
+// 0.38: bubble, scatter-straight-lines and scatter-straight-lines-with-markers in the preview. Bubbles are circles whose area follows the size
 // column, drawn 80% opaque (muted context 55%); the connected types join the points in data order, 12pt markers with the line;
-// highlight.labels names the highlighted points only, in the accent.
+// dataLabels.marks 'highlighted' names the highlighted points only, in the accent; without a highlight every point is labeled.
 
 const attributesOf = (text) => Object.fromEntries([...text.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
 const elements = (svg, name) => [...svg.matchAll(new RegExp(`<${name}\\b([^>]*)/?>`, 'g'))].map(([, attrs]) => attributesOf(attrs));
@@ -30,9 +30,9 @@ const bubbleData = { columns: ['Line', 'Markdown', 'Margin', 'Sales'], rows: [['
   assert.deepEqual(rowMarks(mapped, 'circle').map((mark) => [mark['data-opf-path'], mark.r]).sort(), circles.map((mark) => [mark['data-opf-path'], mark.r]).sort(), 'mapping.size draws the same areas');
 }
 
-// 2. Bubble with a highlight and highlight.labels: the named bubble is the accent, the rest muted at 55%, and only it is labelled.
+// 2. Bubble with a highlight and dataLabels.marks 'highlighted': the named bubble is the accent, the rest muted at 55%, and only it is labelled.
 {
-  const document = deck({ type: 'bubble', data: bubbleData, highlight: { categories: ['Desks'], labels: true }, dataLabels: { content: ['category'] } });
+  const document = deck({ type: 'bubble', data: bubbleData, highlight: { categories: ['Desks'] }, dataLabels: { content: ['category'], marks: 'highlighted' } });
   const svg = toSvg(document, 1, { trace: true });
   const design = resolvePresentation(document).slides[0].design;
   const colors = chartHighlightColors(design.backgroundColor ?? design.colors.background, design.colors.primary, design.colors.text);
@@ -47,12 +47,20 @@ const bubbleData = { columns: ['Line', 'Markdown', 'Margin', 'Sales'], rows: [['
   const labels = texts(svg);
   assert.ok(labels.includes('Desks'), 'the highlighted bubble is labelled');
   for (const name of ['Mugs', 'Rugs', 'Lamps']) assert.ok(!labels.includes(name), `${name} is not labelled`);
+  // marks 'all' (the default) labels every bubble, the highlighted one in the accent.
+  const all = texts(render({ type: 'bubble', data: bubbleData, highlight: { categories: ['Desks'] }, dataLabels: { content: ['category'] } }));
+  for (const name of ['Mugs', 'Rugs', 'Lamps', 'Desks']) assert.ok(all.includes(name), `${name} is labelled with marks 'all'`);
+  // marks 'highlighted' without a highlight: every bubble is labelled, and the preview says so.
+  const diagnostics = [];
+  const alone = texts(toSvg(deck({ type: 'bubble', data: bubbleData, dataLabels: { content: ['category'], marks: 'highlighted' } }), 1, { trace: true, onDiagnostic: (entry) => diagnostics.push(entry) }));
+  for (const name of ['Mugs', 'Rugs', 'Lamps', 'Desks']) assert.ok(alone.includes(name), `${name} is labelled without a highlight`);
+  assert.deepEqual(diagnostics.filter((entry) => entry.code === 'chart-option-adapted').map((entry) => entry.option), ['dataLabels.marks']);
 }
 
-// 3. Connected scatter: one line through the points in data order, markers on it; scatter-lines draws no markers.
+// 3. Connected scatter: one line through the points in data order, markers on it; scatter-straight-lines draws no markers.
 {
   const data = { columns: ['Year', 'Sales', 'Profit'], rows: [['2021', 40, 4], ['2022', 52, 6], ['2023', 61, 9], ['2024', 58, 11]] };
-  const svg = render({ type: 'scatter-lines-with-markers', data });
+  const svg = render({ type: 'scatter-straight-lines-with-markers', data });
   const lines = elements(svg, 'polyline').filter((mark) => mark['data-opf-path'] === 'slides.0.chart.data.columns.2');
   assert.equal(lines.length, 1, 'one line for the series');
   const xs = lines[0].points.trim().split(/\s+/).map((pair) => Number(pair.split(',')[0]));
@@ -60,12 +68,17 @@ const bubbleData = { columns: ['Line', 'Markdown', 'Margin', 'Sales'], rows: [['
   const markers = rowMarks(svg, 'circle');
   assert.equal(markers.length, 4, 'a marker per point');
   assert.ok(markers.every((mark) => Number(mark.r) > 4), 'connected markers are larger than plain scatter markers');
-  const plain = render({ type: 'scatter-lines', data });
+  const plain = render({ type: 'scatter-straight-lines', data });
   assert.equal(elements(plain, 'polyline').filter((mark) => mark['data-opf-path'] === 'slides.0.chart.data.columns.2').length, 1);
-  assert.equal(rowMarks(plain, 'circle').length, 0, 'scatter-lines has no markers');
-  const highlighted = render({ type: 'scatter-lines-with-markers', data, highlight: { categories: ['2023'], labels: true }, dataLabels: { content: ['category'] } });
+  assert.equal(rowMarks(plain, 'circle').length, 0, 'scatter-straight-lines has no markers');
+  const highlighted = render({ type: 'scatter-straight-lines-with-markers', data, highlight: { categories: ['2023'] }, dataLabels: { content: ['category'], marks: 'highlighted' } });
   const labels = texts(highlighted);
-  assert.ok(labels.includes('2023') && !labels.includes('2021'), 'highlight.labels labels only the highlighted point');
+  assert.ok(labels.includes('2023') && !labels.includes('2021'), "marks 'highlighted' labels only the highlighted point");
+  // A plain scatter labels only its highlighted points too.
+  const scatter = render({ type: 'scatter', data, highlight: { categories: ['2023'] }, dataLabels: { content: ['value'], marks: 'highlighted' } });
+  const pointLabels = (svg) => [...svg.matchAll(/<text\b[^>]*data-opf-path="slides\.0\.chart\.data\.rows\.(\d+)\.2"/g)].map(([, row]) => Number(row));
+  assert.deepEqual(pointLabels(scatter), [2], 'a plain scatter labels only the highlighted point');
+  assert.deepEqual(pointLabels(render({ type: 'scatter', data, highlight: { categories: ['2023'] }, dataLabels: { content: ['value'] } })), [0, 1, 2, 3], "marks 'all' labels every point");
 }
 
-console.log('Chart relationship types passed: bubble areas and opacity, mapping.size, highlighted bubbles and labels, connected and step lines.');
+console.log('Chart relationship types passed: bubble areas and opacity, mapping.size, highlighted bubbles and labels (dataLabels.marks), connected and straight-line scatters.');

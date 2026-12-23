@@ -152,7 +152,8 @@ export async function createNodeDemand(
         { path: style.path },
       );
     // FR-13: an author's weight (`requestedWeight`) can resolve where the same weight without it cannot (pickFace).
-    const id = key({ family, weight, italic: !!style.italic }) + (style.requestedWeight !== undefined ? '*' : '');
+    // FR-13 (Q8): so can a family resolved for another (Arimo for Arial, sourceFontFamily), whose named weight face pickFace finds.
+    const id = key({ family, weight, italic: !!style.italic }) + (style.requestedWeight !== undefined ? '*' : '') + (style.sourceFontFamily ? '|' + style.sourceFontFamily.toLowerCase() : '');
     let selected = selections.get(id);
     if (!selected) {
       selected = pickFace(metadata.faces, family, style, {
@@ -353,7 +354,7 @@ export async function createNodeDemand(
       return {request, selected};
     });
     const wanted = new Set([...drawn, ...measured.map(({selected}) => selected)].map(key)), rasterRequired = new Set();
-    // A selected manifest color face also needs its effective monochrome raster face.
+    // A selected manifest color face also takes its monochrome raster face, for a conversion without the color file.
     // This is a dependency of the drawn face, not another script/pack or a caller-face substitution.
     for (const face of universe) {
       if (!wanted.has(key(face)) || callerFaceKeys.has(key(face)) || !face.pkg.color?.rasterFamily) continue;

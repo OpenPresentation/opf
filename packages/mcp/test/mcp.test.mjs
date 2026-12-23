@@ -9,12 +9,23 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { BIN, CLI, connect, failure } from "./helpers/mcp-client.mjs";
 
+// A skill file as the server serves it: the plugin for Claude's markers (scripts/claude-plugin.mjs) taken out, its omitted steps kept.
+const withoutPluginMarkers = (text) =>
+	text
+		.replace(/^<!-- plugin:text (?:(?!-->)[\s\S])*-->\n/gmu, "")
+		.replace(/<!-- plugin:text (?:(?!-->)[\s\S])*-->/gu, "")
+		.replace(/^<!-- \/?plugin:omit -->\n/gmu, "")
+		.replace(/<!-- \/?plugin:omit -->/gu, "");
+
 // `opf-mcp`: the local MCP server over stdio, driven by the official SDK client. The tools return what the CLI commands return
 // (validate, schema, catalog, convert); the resources and prompts teach the format; the process keeps no state and reads no file.
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../../..");
 const examples = path.join(root, "examples");
-const cli = (args, input) => spawnSync(process.execPath, [CLI, ...args], { encoding: "utf8", input, timeout: 120000, maxBuffer: 256 * 1024 * 1024 });
+const cli = (args, input, timeout = 120000) => spawnSync(process.execPath, [CLI, ...args], { encoding: "utf8", input, timeout, maxBuffer: 256 * 1024 * 1024 });
+// `opf validate examples/` checks every example deck in one process: about 45 s on a developer machine, and past 120 s on the
+// slowest leg (Node 22 in the nightly and release gate, run 50413249863), where a killed process left empty stdout behind.
+const VALIDATE_ALL_TIMEOUT = 360000;
 
 const deckFiles = (directory) =>
 	readdirSync(directory, { withFileTypes: true })
@@ -53,7 +64,9 @@ describe("opf-mcp", () => {
 		test("gives the findings of opf validate for every deck in examples/", async () => {
 			const files = deckFiles(examples);
 			assert.ok(files.length >= 100, `${files.length} example decks`);
-			const run = cli(["validate", examples, "--fail-on", "warning"]);
+			const run = cli(["validate", examples, "--fail-on", "warning"], undefined, VALIDATE_ALL_TIMEOUT);
+			assert.ifError(run.error);
+			assert.equal(run.signal, null, `opf validate ended by ${run.signal}`);
 			const reports = JSON.parse(run.stdout).files;
 			assert.equal(reports.length, files.length);
 			for (const report of reports) {
@@ -419,7 +432,13 @@ describe("opf-mcp", () => {
 			assert.ok(skills.some((resource) => resource.uri === "opf://skills/opf-author/references/content.md"));
 			assert.ok(!skills.some((resource) => /scripts|agents/.test(resource.uri)));
 			const author = (await client.readResource({ uri: "opf://skills/opf-author" })).contents[0].text;
-			assert.equal(author, readFileSync(path.join(root, "skills/opf-author/SKILL.md"), "utf8").replaceAll("\r\n", "\n"));
+			// The repository's text: the plugin for Claude's markers (scripts/claude-plugin.mjs) are taken out, its omitted steps kept.
+			const source = readFileSync(path.join(root, "skills/opf-author/SKILL.md"), "utf8").replaceAll("\r\n", "\n");
+			assert.match(source, /<!-- plugin:omit -->/, "the source skill carries plugin markers");
+			assert.doesNotMatch(author, /plugin:(omit|text)/);
+			assert.equal(author, withoutPluginMarkers(source));
+			assert.match(author, /## CLI workflow/, "a step the plugin leaves out is still served");
+			assert.doesNotMatch(author, /When the user asks to see the deck, call `show_deck`/, "the plugin's own wording is not served");
 		});
 	});
 
@@ -531,7 +550,7 @@ describe("opf-mcp", () => {
 			assert.ok(text.includes("design.theme (studio is the default; night for a dark deck, gazette for an editorial one)"));
 			assert.match(text, /15 to 36 words on a slide/);
 			assert.equal(author.messages.at(-1).content.resource.uri, "opf://skills/opf-author/references/design-standard.md");
-			assert.equal(author.messages.at(-1).content.resource.text, readFileSync(path.join(root, "skills/opf-author/references/design-standard.md"), "utf8").replaceAll("\r\n", "\n"));
+			assert.equal(author.messages.at(-1).content.resource.text, withoutPluginMarkers(readFileSync(path.join(root, "skills/opf-author/references/design-standard.md"), "utf8").replaceAll("\r\n", "\n")));
 			const fix = await client.getPrompt({ name: "fix_validation_findings", arguments: { document: '{"slides":[]}' } });
 			assert.match(fix.messages[0].content.text, /\{"slides":\[\]\}/);
 			const layout = await client.getPrompt({ name: "choose_layout", arguments: { content: "three metrics and a chart" } });
@@ -617,13 +636,15 @@ describe("the bundled sources", () => {
 		// skill +2,300), so the limit comes back to the 3% headroom over the head's bytes, rounded up to 1,000 bytes: 1,646,000.
 		// 2026-12-17 (vetoable): the icon chips (FR-12, #1626) measured 1,616,498 exact bytes after the merge with origin/main 5d9f9d15e (FR-15,
 		// #1711), under the limit; origin/main a1969ceeb (with FR-12 and LH-200 #1668) measures 1,644,393. The title keys (#1690), merged with
-		// it, document design.title, design.subtitle, design.opener and design.tag, the title rule, the one design order, opf/design-precedence
+		// it, document design.title, design.subtitle, design.titleSlide and design.tag, the title rule, the one design order, opf/design-precedence
 		// and opf fix's keep step, and take it to 1,683,393 exact bytes, over 1,646,000, so the limit comes back to the 3% headroom over the
 		// merged tree's bytes, rounded up to 1,000 bytes: 1,734,000.
 		// 2026-12-17: the block rules (FR-18, #1617), merged with origin/main 23e930a90 (1,683,393 exact bytes), document BlockRule, the
 		// block rule paragraph of layout-templates.md, opf/rule-not-drawn (validate.md) and the schema reference rows, and measure
 		// 1,686,303 (+2,910), under the limit, which stays.
-		assert.ok(bytes < 1_734_000, `${bytes} bytes of documentation`);
+		// 2026-12-19 (0.38.0 batch 3, vetoable): the documentation of the cleanup A and B key forms, the placement page, row alignment, the layout
+		// type and the header and footer style measure 1,740,637 exact bytes, over 1,734,000; back to 3% above, rounded up to 1,000 bytes: 1,793,000.
+		assert.ok(bytes < 1_793_000, `${bytes} bytes of documentation`);
 	});
 });
 

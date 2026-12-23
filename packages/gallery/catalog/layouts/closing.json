@@ -11,7 +11,9 @@
       "rule": "above"
     },
     "align": "start",
-    "imageFit": "contain",
+    "image": {
+      "fit": "contain"
+    },
     "variant": "brand"
   },
   "direction": "column",
@@ -38,5 +40,5 @@
   "preview": {
     "vectorSrc": "https://www.pptx.gallery/layout-previews/closing.svg"
   },
-  "opener": true
+  "type": "title"
 }

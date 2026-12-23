@@ -13,7 +13,7 @@ for (const type of ['column', 'bar', 'line', 'line-with-markers', 'area', 'combo
   test(`${type} preserves authored partial, absent and none reference strokes with canonical axis/label defaults`, async () => {
     for (const stroke of [undefined, {color: '#123456'}, {width: 2}, {dash: 'dash'}, 'none']) {
       const document = source(type, stroke), back = await fromPptx(await toPptx(document));
-      assert.deepEqual(chartOf(back).referenceLines, [{value: 15, axis: 'value', label: 'Target', labelPosition: 'end', ...(stroke !== undefined ? {stroke} : {})}]);
+      assert.deepEqual(chartOf(back).referenceLines, [{value: 15, axis: 'value', label: 'Target', ...(stroke !== undefined ? {stroke} : {})}]);
       assert.equal(back.slides[0].shapes?.length ?? 0, 0, 'owned lines and labels are consumed once');
     }
   });
@@ -37,7 +37,7 @@ for (const type of ['line', 'bar']) {
       const chart = chartOf(back), [reference] = chart.referenceLines;
       assert.deepEqual(chart.data, document.slides[0].chart.data);
       assert.equal(chart.referenceLines.length, 1);
-      assert.deepEqual(reference, {value: 15, axis: 'value', label: 'Target', labelPosition: 'end', stroke: {color: '#123456', width: 4 / 3, dash: 'dash'}});
+      assert.deepEqual(reference, {value: 15, axis: 'value', label: 'Target', stroke: {color: '#123456', width: 4 / 3, dash: 'dash'}});
       assert.equal(back.slides[0].shapes?.length ?? 0, 0);
       assert.equal(diagnostics.filter(issue => issue.code === 'chart-reference-style-uncertain').length, 1);
       assert.ok(!diagnostics.some(issue => issue.code === 'chart-reference-ownership-uncertain' || issue.code === 'chart-reference-overlay-uncertain'));
@@ -66,7 +66,7 @@ for (const type of ['line', 'bar']) {
     assert.equal(typeof reference.stroke.width, 'number');
     assert.equal(reference.stroke.dash, 'dash');
     assert.equal(reference.axis, 'value');
-    assert.equal(reference.labelPosition, 'end');
+    assert.equal(reference.label, 'Target', 'a label at the end imports as its text');
     assert.equal(back.slides[0].shapes?.length ?? 0, 0);
   });
 }

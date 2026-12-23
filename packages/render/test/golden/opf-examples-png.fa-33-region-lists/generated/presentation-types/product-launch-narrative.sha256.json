@@ -2,36 +2,28 @@
   "deck": "generated/presentation-types/product-launch-narrative.opf.json",
   "entries": {
     "generated/presentation-types/product-launch-narrative.opf.json#0": {
-      "sha256": "a40ee3ff91cd6af247ebbb40ed26042a035d477634e1d614d88cf15c8ceb9691",
-      "bytes": 4620
+      "sha256": "35fb576a1cabb417cb8014fbfaf46b7cc4f430256f6cfece586021846a1bbcbd"
     },
     "generated/presentation-types/product-launch-narrative.opf.json#1": {
-      "sha256": "e6f9133f0244c0ad7405327ef2b54865e621b284e8676d622fc1655b5fc9801b",
-      "bytes": 5843
+      "sha256": "6039f94fc5ccde58b7d6da7b1be1d54946640e9937a5f04965e0030eae1e6be4"
     },
     "generated/presentation-types/product-launch-narrative.opf.json#2": {
-      "sha256": "655005155f1919d71e8dd170ef2421b4ea4d0409eab6ffc88e8a8a83fce57005",
-      "bytes": 7333
+      "sha256": "2de7849bab3ba3a8e0bfeba401e606f2a87411d25f1ea7cf85ad5fa765f8c43a"
     },
     "generated/presentation-types/product-launch-narrative.opf.json#3": {
-      "sha256": "14c52f7f4725316387823c523ec7410565985710d4a4ca28a38af24a44fcd404",
-      "bytes": 6787
+      "sha256": "32bd27d467a9e1386308482db1a30f847308ae9fb4f8fff61e0df2bda4a9af61"
     },
     "generated/presentation-types/product-launch-narrative.opf.json#4": {
-      "sha256": "94d47a83db10691fedb8e7353d1e2b933e15e227a8ec6dbfff684ed8e2561665",
-      "bytes": 3520
+      "sha256": "99df94d2266618aec87a346305dee882440de7be3fc71c41f75574339de367a6"
     },
     "generated/presentation-types/product-launch-narrative.opf.json#5": {
-      "sha256": "dc605d5f11aa7a2e3034c89e00500978544a4327707b804d09b65266819ccb53",
-      "bytes": 12423
+      "sha256": "25e19411180c237c4f86785063325bbe89e3f7e699099f7ade86d49301db5b76"
     },
     "generated/presentation-types/product-launch-narrative.opf.json#6": {
-      "sha256": "e137ee1f4c367407139e91b75c4a21ef59f72089701dc331ad5e5de31a246bc6",
-      "bytes": 7705
+      "sha256": "5969ea0edd5cfb4cab3203647023b37db1fb307d865f5fb6bf45b35f996713a2"
     },
     "generated/presentation-types/product-launch-narrative.opf.json#7": {
-      "sha256": "48f11862f59234c54c086812466def586a225765a0013c97876cc21f5e0b7480",
-      "bytes": 5797
+      "sha256": "d67d51887d4fac43744c3485b79c4192d2dc4138bd53577aa7194ec5d2057b8e"
     }
   }
 }

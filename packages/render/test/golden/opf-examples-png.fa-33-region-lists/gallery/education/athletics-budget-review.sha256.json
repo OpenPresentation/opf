@@ -2,44 +2,34 @@
   "deck": "gallery/education/athletics-budget-review.opf.json",
   "entries": {
     "gallery/education/athletics-budget-review.opf.json#0": {
-      "sha256": "608f5520f51cf9666327a48da6767889f5b35e1c18fd25ed89d6524455b42adc",
-      "bytes": 6756
+      "sha256": "ebdf6c7a54413a0fc53cef4944464fde49a034ce2313298c81b6fc4a9570ca53"
     },
     "gallery/education/athletics-budget-review.opf.json#1": {
-      "sha256": "c4cfa288fd2d6fc6b9711855507622bb4cff7e8b0ee6406499662d37a7792b4d",
-      "bytes": 11461
+      "sha256": "f41314caaee26c86c22a8ea247cd7d9372ce084b69fea6f568db84455069215c"
     },
     "gallery/education/athletics-budget-review.opf.json#2": {
-      "sha256": "03222e29c4efcbd15c9894c714663500a44c2d867540b57c9c3a7f016304e9ae",
-      "bytes": 4357
+      "sha256": "842092ece24afa875cf835293909e39fc1b3c9ef25919875f5f151df0ecca6cf"
     },
     "gallery/education/athletics-budget-review.opf.json#3": {
-      "sha256": "232f8ad8364ec151422dd80c4c8c8444e96369b7de6e0fb8529bcebef37ffc37",
-      "bytes": 8478
+      "sha256": "9e3fc32b4d1d0d1160e9fb27803d891ae54bc4baa96c565ae3ce7f5eee5f4392"
     },
     "gallery/education/athletics-budget-review.opf.json#4": {
-      "sha256": "9b33b60a98f99f87599b19e574bbad5348fa6c2f6e622e212e43d7bec9106ed1",
-      "bytes": 14051
+      "sha256": "14ced32f4be9d645a607c93a3206036b35738622444fcfa7d314c30f8cb317ff"
     },
     "gallery/education/athletics-budget-review.opf.json#5": {
-      "sha256": "fe8c8e0563212dd80fbd4665c091f5262d8b2a7e218bd6873648750365011360",
-      "bytes": 17094
+      "sha256": "042e441b7dbfa612772807c0e655c56ce70124a0f99c52ac6a4e45e8fbe656e0"
     },
     "gallery/education/athletics-budget-review.opf.json#6": {
-      "sha256": "bb2aa54ba5e40bd62c8902b8cdf10582c38f764a2693b8221763810ae9362728",
-      "bytes": 11741
+      "sha256": "65f533d03bf8281734998eb756346b6db37c01f9f91ee383afbe00a9fdb61d89"
     },
     "gallery/education/athletics-budget-review.opf.json#7": {
-      "sha256": "dadcb6373bf4ea177038e61670dce93632803495a71271d96cd6253c385e92b6",
-      "bytes": 14875
+      "sha256": "b75f0e764699b3bc364b8e4b454b5e6fbe6cb1e29915b0e75f6fa54585c16af7"
     },
     "gallery/education/athletics-budget-review.opf.json#8": {
-      "sha256": "c83a350bb4e22d62218a90d556e93550c353889d68001c547a52087d3a66e139",
-      "bytes": 7006
+      "sha256": "9042024f20fe2a3a8f32cd0ed48368ada0acfb3af1b9782d2b61111fb691d9cf"
     },
     "gallery/education/athletics-budget-review.opf.json#9": {
-      "sha256": "82344a7c95dc2675e62039f6c04f85ef53302a0391c21ab169dc898a51db9d70",
-      "bytes": 12920
+      "sha256": "cac08600a0a6539cd98126330b97dcf1d1d5d6196de7f5cf7404fa3398dffa1e"
     }
   }
 }
