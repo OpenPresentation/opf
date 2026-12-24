@@ -1,0 +1,20 @@
+{
+  "deck": "technical/playback.opf.json",
+  "entries": {
+    "technical/playback.opf.json#0": {
+      "sha256": "788e5fc012cb041bddc1e035cca22c2d48b7b7fb60d6cdf3592cd783f4dc0139"
+    },
+    "technical/playback.opf.json#1": {
+      "sha256": "7381727d2fbe8a22f62e4543661e1a717f348b9e73f3f73002ba9915267b2f3c"
+    },
+    "technical/playback.opf.json#2": {
+      "sha256": "8ff58a662a65f1ff442429d46f1b6ac4091080352daf0f5e307eca5dfd5f5b1d"
+    },
+    "technical/playback.opf.json#3": {
+      "sha256": "a67eb04fa98a274ba35c6b26e977c057984ec5885d5dd4843641ef093e3db6f5"
+    },
+    "technical/playback.opf.json#4": {
+      "sha256": "67db12bdefa6e8420d2d576cc361ceae576de43d75efb71399abe0fe254df42e"
+    }
+  }
+}
