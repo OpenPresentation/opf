@@ -63,8 +63,13 @@ const AUDIENCE_CSS = `
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .msg { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; }
 @media (forced-colors: active) {
-  .hud button { border-color: ButtonText; }
-  .hud button:focus-visible { outline-color: Highlight; }
+  .hud { gap: 10px; padding: 8px; }
+  .hud .views { gap: 10px; padding: 6px; }
+  .hud button, .overview button.close, .overview .grid button { border: 1px solid ButtonText; }
+  .hud button:focus-visible, .overview button:focus-visible { outline-color: Highlight; outline-offset: 2px; }
+  .hud button[aria-pressed="true"], .overview .grid button[aria-current="true"] { background: Highlight; color: HighlightText; }
+  .hud .rule { background: ButtonText; }
+  .hud .time { background: Highlight; }
   .hud button[aria-disabled="true"] { opacity: 1; color: GrayText; border-color: GrayText; }
 }
 `;

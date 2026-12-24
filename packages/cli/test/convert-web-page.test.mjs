@@ -10,7 +10,7 @@ import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const executable = process.env.OPF_TEST_BIN ?? fileURLToPath(new URL("../dist/index.js", import.meta.url));
-const media = fileURLToPath(new URL("../../../scripts/native-acceptance/qualification/decks/assets/", import.meta.url));
+const media = fileURLToPath(new URL("../../../examples/technical/assets/", import.meta.url));
 const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
 let temp;
 const run = (...args) => {
@@ -33,9 +33,9 @@ const unzip = (bytes) => {
 before(async () => {
 	temp = await mkdtemp(path.join(tmpdir(), "opf-convert-web-page-"));
 	await mkdir(path.join(temp, "pictures"));
-	await cp(path.join(media, "arrival.mp4"), path.join(temp, "arrival.mp4"));
-	await cp(path.join(media, "arrival.mp4"), path.join(temp, "same clip.mp4"));
-	await cp(path.join(media, "arrival.vtt"), path.join(temp, "arrival.vtt"));
+	await cp(path.join(media, "orbit.mp4"), path.join(temp, "arrival.mp4"));
+	await cp(path.join(media, "orbit.mp4"), path.join(temp, "same clip.mp4"));
+	await cp(path.join(media, "orbit.vtt"), path.join(temp, "arrival.vtt"));
 	await writeFile(path.join(temp, "pictures/arrival.png"), PIXEL);
 	await writeFile(path.join(temp, "page.mp4"), "<!doctype html><title>Sign in</title>");
 	const slides = [
