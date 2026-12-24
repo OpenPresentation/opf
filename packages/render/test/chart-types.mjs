@@ -96,10 +96,10 @@ assert.deepEqual(niceScale(0,1,10,{percent:true}).ticks.length,11);
 assert.deepEqual(niceScale(-0.2,1,10,{percent:true}).min,-1);
 checks++;
 
-// Lines: markers only for the -with-markers ids; stacked lines plot cumulative totals.
+// Lines: markers only for the -with-markers ids, and on a value alone between blanks (#1306: the third series' first); stacked lines plot cumulative totals.
 for(const [id,markers] of [['line',false],['line-with-markers',true],['stacked-line',false],['stacked-line-with-markers',true]]){
   const svg=render(id);
-  assert.equal(marks(svg,'circle',point).length,markers?11:0,`${id}: markers`);
+  assert.equal(marks(svg,'circle',point).length,markers?11:1,`${id}: markers`);
   // LH-105: three series are named at their line ends instead of a legend: one line per series, no legend keys.
   assert.equal(marks(svg,'polyline',series).length,3,`${id}: one line per series`);
   checks++;

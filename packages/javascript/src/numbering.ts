@@ -31,7 +31,7 @@ export interface Numbering {
   style?: NumberingStyleName;
   /** First number of the level, an integer from 1 to 32767 (the native `startAt` range). Default 1. */
   start?: number;
-  /** Default `period`. */
+  /** Default `period`; `none` for arabic numbers on a chip, whose shape already sets the number apart. */
   suffix?: NumberingSuffix;
   /** FR-12: a ColorRef, the number's color. */
   color?: unknown;
@@ -73,6 +73,9 @@ const styleSet: ReadonlySet<string> = new Set(NUMBERING_STYLES);
 const suffixSet: ReadonlySet<string> = new Set(NUMBERING_SUFFIXES);
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 
+/** The suffix of a level that writes none: a period, or nothing for arabic numbers on a chip (PowerPoint has a plain scheme for arabic only). */
+export const defaultNumberingSuffix = (style: NumberingStyleName, chip?: unknown): NumberingSuffix => isObject(chip) && style === 'arabic' ? 'none' : 'period';
+
 function resolveEntry(entry: unknown, label: string, array = false): ResolvedNumbering {
   if (array && entry === NUMBERING_NONE) return { style: 'arabic', start: 1, suffix: 'period', none: true };
   if (typeof entry === 'string') {
@@ -80,8 +83,9 @@ function resolveEntry(entry: unknown, label: string, array = false): ResolvedNum
     return { style: entry as NumberingStyleName, start: 1, suffix: 'period' };
   }
   if (!isObject(entry)) throw new TypeError(`${label} must be a style name or a numbering object.`);
-  const { style = 'arabic', start = 1, suffix = 'period', color, chip } = entry;
+  const { style = 'arabic', start = 1, color, chip } = entry;
   if (typeof style !== 'string' || !styleSet.has(style)) throw new RangeError(`${label}.style must be one of ${NUMBERING_STYLES.join(', ')}.`);
+  const suffix = entry.suffix ?? defaultNumberingSuffix(style as NumberingStyleName, chip);
   if (typeof suffix !== 'string' || !suffixSet.has(suffix)) throw new RangeError(`${label}.suffix must be one of ${NUMBERING_SUFFIXES.join(', ')}.`);
   if (typeof start !== 'number' || !Number.isInteger(start) || start < 1 || start > MAX_NUMBERING_VALUE) throw new RangeError(`${label}.start must be an integer from 1 to ${MAX_NUMBERING_VALUE}.`);
   if (chip !== undefined && chip !== 'none' && !isObject(chip)) throw new TypeError(`${label}.chip must be an object or "none".`);

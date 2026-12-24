@@ -6,7 +6,7 @@
 // Browser-safe and synchronous: no file access, no network, no fonts or DOM.
 import { chartOptionTarget } from './chart-options.js';
 import { CHART_REFERENCE_TYPES } from './chart-reference-types.js';
-import { formatVariableNumber, numberPatternSection, numberPatternSections, numberPatternText, type NumberPatternLiteral } from './variables.js';
+import { formatVariableNumber, numberFormatScaleCommas, numberPatternSection, numberPatternSections, numberPatternText, type NumberPatternLiteral } from './variables.js';
 import { localizeNumberText } from './numerals.js';
 import { dataProvenance, unknownDataSourceDiagnostics, type DataGenerator, type DataProvenance, type DataSource } from './data-sources.js';
 import { tableRows } from './table.js';
@@ -73,6 +73,7 @@ export type DataDiagnosticCode =
   | 'table-color-scale-no-data'
   | 'table-color-scale-range'
   | 'number-format-invalid'
+  | 'number-format-scale'
   | 'metric-data-stale'
   | 'metric-data-aggregate'
   | 'metric-data-empty'
@@ -498,11 +499,17 @@ function duplicateColumns(names: string[], columnsPath: string, diagnostics: Dat
   });
 }
 
+/** A number format that cannot be read (error), or one whose trailing commas do not scale the number as they do in Excel (warning). */
+function checkNumberFormat(format: unknown, path: string, diagnostics: DataDiagnostic[]): void {
+  const error = numberFormatError(format), scale = error || typeof format !== 'string' ? undefined : numberFormatScaleCommas(format);
+  if (error) diagnostics.push({ code: 'number-format-invalid', severity: 'error', path, message: error });
+  else if (scale) diagnostics.push({ code: 'number-format-scale', severity: 'warning', path, message: scale });
+}
+
 function formatDiagnostics(columns: unknown[], columnsPath: string, diagnostics: DataDiagnostic[]): void {
   columns.forEach((column, index) => {
     if (!record(column) || column.format === undefined) return;
-    const error = numberFormatError(column.format);
-    if (error) diagnostics.push({ code: 'number-format-invalid', severity: 'error', path: at(columnsPath, index, 'format'), message: error });
+    checkNumberFormat(column.format, at(columnsPath, index, 'format'), diagnostics);
   });
 }
 
@@ -1369,8 +1376,7 @@ export function resolveTableData(table: unknown, document?: unknown, options: Da
   });
   const check = (cell: unknown, path: string) => {
     if (!record(cell) || cell.format === undefined) return;
-    const error = numberFormatError(cell.format);
-    if (error) diagnostics.push({ code: 'number-format-invalid', severity: 'error', path: at(path, 'format'), message: error });
+    checkNumberFormat(cell.format, at(path, 'format'), diagnostics);
   };
   columns?.forEach((header, index) => { check(header, at(base, 'columns', index)); });
   bodyRows.forEach((row, rowIndex) => {

@@ -62,7 +62,7 @@ assert.equal(levels[1].none, true);
 assert.equal(levels[0].suffix, 'none');
 assert.deepEqual(levels[0].chip, { shape: 'ellipse' });
 assert.equal(levels[0].color, 'accent1');
-assert.deepEqual(numberingValue(levels), baseline.slides[1].numbering, 'the levels write back as they were');
+assert.deepEqual(numberingValue(levels), [{ color: 'accent1', chip: { shape: 'ellipse' } }, 'none'], 'the levels write back in the shortest form: a chip\'s number has no suffix by default');
 assert.throws(() => numberingValue([{ none: true }]), 'a lone none is no numbering');
 assert.throws(() => numberingValue([{ none: true }, { none: true }]), 'nor is every level none');
 assert.deepEqual(state.markers.map((marker) => marker.text), ['1'], 'the unnumbered entry has no marker');

@@ -1595,6 +1595,12 @@ export function applyHslTransforms(hex: string, transforms: { satMod?: number; l
   return hexOfChannels(hslToRgb([h, clamp(s * (transforms.satMod ?? 100000) / 100000), clamp(l * (transforms.lumMod ?? 100000) / 100000 + (transforms.lumOff ?? 0) / 100000)]));
 }
 
+/** The HSL saturation (0 to 1) of an opaque color; undefined for a color it cannot read. */
+export function hexSaturation(hex: string): number | undefined {
+  const channels = opaqueChannels(hex);
+  return channels ? rgbToHsl(channels)[1] : undefined;
+}
+
 function softTransforms(fill: string, palette: readonly string[], options: { legible?: readonly boolean[]; floor?: (index: number) => number; lead?: boolean }): (ChartSoftColor | undefined)[] {
   const backdrop = opaqueChannels(fill);
   if (!backdrop) return palette.map(() => undefined);

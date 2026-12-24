@@ -87,7 +87,7 @@ assert.deepEqual(features.design.icon, deck.slides[0].design.icon);
 assert.deepEqual(features.items[1].icon, deck.slides[0].items[1].icon);
 assert.deepEqual(glyphs.blocks[0].icon, {size: 56, chip: 'none'});
 assert.deepEqual(accent.design.list?.bullet, {character: '▪', color: 'accent2', size: 1.5});
-assert.deepEqual(loan.numbering, [{suffix: 'none', chip: {shape: 'ellipse'}}, 'none']);
+assert.deepEqual(loan.numbering, [{chip: {shape: 'ellipse'}}, 'none']);
 assert.deepEqual(order.numbering, {color: 'accent2'});
 assert.deepEqual(open.shapes.map(shape => [shape.icon, shape.iconColor, shape.padding]), [[{name: 'lucide:calendar', color: 'accent1'}, undefined, undefined], ['lucide:sun', undefined, undefined]]);
 assert.doesNotMatch(JSON.stringify(presentation), /OPF (?:icon|number chip)/, 'no icon or number chip comes back as content');
@@ -95,23 +95,24 @@ const [found, join] = presentation.slides.slice(6);
 assert.deepEqual([found.icon, found.chip], [{name: 'lucide:map-pin', color: 'accent2', size: 56}, undefined], 'the chipless mark comes back with its own color and size (A2), without a chip');
 assert.deepEqual([join.icon, join.chip], [deck.slides[7].icon, undefined], 'the mark comes back with its chip');
 checks += 10;
-// #1626: a number chip's default fill on an accent ground (core groundChipColors) is the slide's text color as its scheme slot (tx1), the
-// digits the primary (accent1) or, where the primary does not read, the scheme's light (bg1 on that slide): never a literal. The import
-// gives the chip back as written, with no fill: the default is not written to the document.
-const grounds = {name: 'Grounds', language: 'en', design: {theme: 'studio'}, slides: ['accent1', 'accent2'].map(color => ({title: `On ${color}`, design: {background: {type: 'solid', color}}, items: ['Plan', 'Write'], numbering: {suffix: 'none', chip: {shape: 'roundRect'}}}))};
+// #1698: a number badge's soft default (core numberBadgeColors) is the primary's theme slot with its luminance and saturation transforms,
+// never a literal, and its number has no period. The import gives the chip back as written: no default color and no default suffix; a
+// period the author asked for stays.
+const grounds = {name: 'Grounds', language: 'en', design: {theme: 'studio'}, slides: ['accent1', 'accent2', 'light1', 'dark1'].map((color, index) => ({title: `On ${color}`, design: {background: {type: 'solid', color}}, items: ['Plan', 'Write'], numbering: {...(index === 3 ? {suffix: 'period'} : {}), chip: {shape: 'roundRect'}}}))};
 const groundBytes = await toPptx(grounds, {catalogs: [gallery]});
 const groundFiles = unzipSync(groundBytes), groundSlide = index => strFromU8(groundFiles[`ppt/slides/slide${index}.xml`]);
-for (const [index, digits] of [[1, 'accent1'], [2, 'bg1']]) {
+for (const index of [1, 2, 3, 4]) {
   const numberChips = named(groundSlide(index), /name="OPF number chip/);
   assert.equal(numberChips.length, 2);
   for (const chip of numberChips) {
-    assert.match(chip, /<a:solidFill><a:schemeClr val="tx1"\/><\/a:solidFill>/, `slide ${index}: the chip in the slide's text color, as tx1`);
+    assert.match(chip, /<a:solidFill><a:schemeClr val="accent1"><a:satMod val="\d+"\/>(?:<a:lumMod val="\d+"\/>)?(?:<a:lumOff val="\d+"\/>)?<\/a:schemeClr><\/a:solidFill>/, `slide ${index}: the chip a soft accent1`);
     assert.doesNotMatch(chip, /<a:srgbClr/, `slide ${index}: no literal color`);
   }
-  assert.equal([...groundSlide(index).matchAll(new RegExp(`<a:buClr><a:schemeClr val="${digits}"/></a:buClr>[^]*?<a:buAutoNum type="arabicPlain"`, 'g'))].length, 2, `slide ${index}: the digits in ${digits}`);
-  checks += 4;
+  assert.equal([...groundSlide(index).matchAll(new RegExp(`<a:buAutoNum type="${index === 4 ? 'arabicPeriod' : 'arabicPlain'}"`, 'g'))].length, 2, `slide ${index}: the numbers`);
+  assert.doesNotMatch(groundSlide(index), /<a:buClr><a:srgbClr/, `slide ${index}: the digits in a scheme color`);
+  checks += 5;
 }
 const groundImport = await fromPptx(groundBytes, {catalogs: [gallery]}), groundBack = groundImport.presentation ?? groundImport;
-for (const slide of groundBack.slides) assert.deepEqual(slide.numbering, {suffix: 'none', chip: {shape: 'roundRect'}}, 'the chip comes back as written, without its default fill');
-checks += 2;
+groundBack.slides.forEach((slide, index) => assert.deepEqual(slide.numbering, grounds.slides[index].numbering, 'the chip comes back as written, without its defaults'));
+checks += 4;
 console.log(`fr-12-chips passed: ${checks} checks (preset chips, no chip, styled bullets, numbering per level with number chips, grouped shape icons, slide marks with and without a chip, the round trip, and ground-aware number chips).`);
