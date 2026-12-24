@@ -5232,6 +5232,8 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     catAxisLabelFontFace: context.fonts.body,
     catAxisLabelFontSize: textSize / 100,
     ...(categoryNames ? {catAxisLabelAngle: categoryNames.angle, catAxisLabelEvery: categoryNames.every} : {}),
+    // PowerPoint's own gap (100) puts the names 7 to 9 px lower than the preview under a plot that is written as the preview draws it (measured).
+    ...(previewed && chartData.barDir !== 'bar' ? {catAxisLabelOffset: 33} : {}),
     catAxisLabelColor: labelColor,
     valAxisLabelFontFace: context.fonts.body,
     valAxisLabelFontSize: textSize / 100,

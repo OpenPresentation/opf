@@ -87,6 +87,16 @@ const near = (actual, expected, tolerance, message) => assert.ok(Math.abs(actual
   }
 }
 
+// The names under a plot written as the preview draws it stand a third of PowerPoint's own gap below it (7 to 9 px too low before, measured).
+{
+  const deck = {name: 'gap', slides: ['column', 'line', 'stacked-column', 'bar'].map(type => ({title: 'Orders', chart: {type, legend: 'right', data: {columns: ['Product', 'Orders', 'Returns'], rows: [['Cranes', 140, 70], ['Software', 220, 111]]}}}))};
+  const xml = await parts(deck);
+  for (const [index, type] of ['column', 'line', 'stacked-column', 'bar'].entries()) {
+    const gap = xml[`ppt/charts/chart${index + 1}.xml`].match(/<c:lblAlgn val="ctr"\/>\s*<c:lblOffset val="(\d+)"\/>/)?.[1];
+    assert.equal(gap, type === 'bar' ? undefined : '33', `${type}: the gap between the axis and its names`);
+  }
+}
+
 // opf#1558: PowerPoint draws a run with a baseline offset at two thirds of its written size (measured at 30%, 50%, -25% and -28.6%), and shifts
 // it by that share of the written size. So the run is written at the size of the text around it, and the preview's shift of that size.
 {

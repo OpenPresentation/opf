@@ -40,7 +40,7 @@ const OPTIONS = {
   valGridLine: value => same({style: 'none'})(value) || (value && Object.keys(value).every(key => ['color', 'size'].includes(key)) && hex(value.color) && size(value.size)),
   ...axisTitle('Cat'), ...axisTitle('Val'), ...axisStyle('cat'), ...axisStyle('val'),
   catAxisCrossesAt: oneOf('autoZero', 'min', 'max'),
-  catAxisHidden: flag, catAxisLabelAngle: oneOf(0, 45, 90), catAxisLabelEvery: size, valAxisHidden: flag, valAxisLabelFormatCode: text, valAxisMinVal: number, valAxisMaxVal: number, valAxisMajorUnit: size,
+  catAxisHidden: flag, catAxisLabelAngle: oneOf(0, 45, 90), catAxisLabelEvery: size, catAxisLabelOffset: size, valAxisHidden: flag, valAxisLabelFormatCode: text, valAxisMinVal: number, valAxisMaxVal: number, valAxisMajorUnit: size,
 };
 
 // The name of each chart type written here (the c:barChart, c:lineChart, ... element) with the options it adds.
@@ -283,7 +283,7 @@ function categoryAxisXml(options, pair, type) {
     `  <c:txPr>${options.catAxisLabelAngle === undefined ? '<a:bodyPr/>' : `<a:bodyPr rot="${options.catAxisLabelAngle * -60000}" vert="horz"/>`}    <a:lstStyle/>    <a:p>    <a:pPr>` +
     `      <a:defRPr sz="${hundredths(options.catAxisLabelFontSize ?? 12)}" b="0" i="0" u="none" strike="noStrike">      ${solid(options.catAxisLabelColor ?? '000000')}` +
     `      <a:latin typeface="${face}"/>      <a:ea typeface="${face}"/>   </a:defRPr>  </a:pPr>  <a:endParaRPr lang="en-US"/>  </a:p> </c:txPr>` +
-    ` <c:crossAx val="${VALUE_AXES[pair]}"/> <c:crosses val="autoZero"/> <c:auto val="1"/> <c:lblAlgn val="ctr"/> ${options.catAxisLabelEvery ? `<c:tickLblSkip val="${options.catAxisLabelEvery}"/> ` : ''}<c:noMultiLvlLbl val="1"/>${xy && options.catAxisMajorUnit !== undefined ? `<c:majorUnit val="${options.catAxisMajorUnit}"/>` : ''}</${element}>`;
+    ` <c:crossAx val="${VALUE_AXES[pair]}"/> <c:crosses val="autoZero"/> <c:auto val="1"/> <c:lblAlgn val="ctr"/> ${options.catAxisLabelOffset ? `<c:lblOffset val="${options.catAxisLabelOffset}"/> ` : ''}${options.catAxisLabelEvery ? `<c:tickLblSkip val="${options.catAxisLabelEvery}"/> ` : ''}<c:noMultiLvlLbl val="1"/>${xy && options.catAxisMajorUnit !== undefined ? `<c:majorUnit val="${options.catAxisMajorUnit}"/>` : ''}</${element}>`;
 }
 
 function valueAxisXml(options, pair, type) {
