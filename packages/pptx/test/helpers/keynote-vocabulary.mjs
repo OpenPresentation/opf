@@ -30,6 +30,12 @@ export function historicalKeynoteVocabulary(document) {
       cell.style = Object.fromEntries(Object.entries(style).flatMap(([key, value]) => key === 'align' ? [['align', 'left'], ['anchor', verticalAlign]] : [[key, value]]));
     }
   }
+  // opf#1479: Keynote wrote the two pictures' object names as their descriptions; the sealed fingerprints hold them as alt text.
+  for (const [slideIndex, alt] of [[7, 'OPF image 1'], [8, 'OPF image 2']]) {
+    const {image} = historical.slides[slideIndex].blocks.find(block => block.image);
+    assert.equal('alt' in image, false);
+    image.alt = alt;
+  }
   // OPF 0.38 (B10): a chart that shows no data labels says dataLabels "none"; the sealed fingerprints hold false.
   let charts = 0;
   const walk = value => {

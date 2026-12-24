@@ -106,7 +106,9 @@ const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex').sl
 // moves). Compared part by part with the export of origin/main a743b20b7: only slide6.xml and slide7.xml (that a:ext cy), and four tags differ,
 // opfHeading9 and opfHeading10 in their sig and opfSlide6 and opfSlide7 in their native structure hash; previous '8bd60313c7ce2af3',
 // '5e6a86dee9a9e6d6' and tags '34ef614681c71eb0'.
-const SLIDES = ['a693e6c7449602d8', 'b5b71851307fff7b', '9343fe0c17d806eb', 'f07327765bf50abf', 'ca9d3f67fe0739df', '54f415ef1054cb7c', '05dcca8e4e017450'];
+// opf#1873 re-pinned slides 1 to 5: their English lines (the headings, and one body line of slides 1, 2 and 5) are written lang="en-US" beside
+// the deck's language (altLang), because PowerPoint drew them from right to left. Nothing else differs, and the tags are the same bytes.
+const SLIDES = ['328cb7d4a68dbd1b', '07cbb282c1fabbda', '8197247f4ad50a7c', '5e25926ef702466f', '5d0a4ca277ac94b7', '54f415ef1054cb7c', '05dcca8e4e017450'];
 SLIDES.forEach((expected, index) => assert.equal(hash(rtlParts[`ppt/slides/slide${index + 1}.xml`]), expected, `slide ${index + 1} of the right-to-left deck is unchanged from 0.36.0 (as re-pinned in DD-07b)`));
 const tagNames = Object.keys(rtlParts).filter(name => name.startsWith('ppt/tags/')).sort();
 const all = crypto.createHash('sha256');

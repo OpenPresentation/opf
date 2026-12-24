@@ -200,7 +200,8 @@ let checks = 0;
   const BEFORE = {
     // Chart theme fonts: chart text names the theme's body font slots (+mn-lt, +mn-ea, +mn-cs) in place of the face, so a theme font
     // change reaches it; only typeface values in the chart parts moved (charts, breaks).
-    charts: 'f094f591d006be666611e33e674cb8b19c49a12f3c82da00e53e62acff8c30e3',
+    // opf#1847: a chart that states colors or shown data labels gets a data record; the slides and charts keep their content.
+    charts: 'e4be7a12ddb65ad3bc3a8c729babc6ce0f80fa1ddf9519c2e28962df957ff0f5',
     // FR-20 (E5): the categories' written line breaks start new lines, so the plot's manual layout leaves them two lines (c:h 0.8446 to
     // 0.7973); nothing else in the deck moves.
     breaks: 'c8dcae2841b08c4d960d237de1d933a5bde11c13385a22b0fdade2493dfd99f6',

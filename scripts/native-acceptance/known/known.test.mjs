@@ -68,7 +68,7 @@ test('the schema refuses a record without a place, scope or located: false', () 
   assert.notDeepEqual(validateKnown(broken), [], 'slide 0');
 });
 
-test('the table between the markers in skills/opf-export/SKILL.md is generated from the records', () => {
+test('the table between the markers in skills/opf-export/references/keynote.md is generated from the records', () => {
   const generated = renderSkillTable(records);
   assert.equal(markedText(readFileSync(SKILL_FILE, 'utf8'), 'keynote'), generated, 'run pnpm build:native-known');
   const rows = generated.split('\n').filter((line) => line.startsWith('| ') && !line.startsWith('| What') && !line.startsWith('| ---'));

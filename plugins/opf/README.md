@@ -19,13 +19,19 @@ Write, check and show slide decks in the [Open Presentation Format](https://www.
 2. On the plugin's page, connect **opf** under Connectors. There is no sign-in.
 3. Ask for a deck, for example: "Make a five-slide update on our Q3 results with a revenue chart." The deck opens in the viewer. Use its Export menu for a PowerPoint file.
 
+In Google Antigravity, install it from the command line; the app and the CLI share it, and there is no sign-in:
+
+```
+agy plugin install https://github.com/OpenPresentation/opf-plugin
+```
+
 In a terminal client the viewer is not drawn; the tools still check and convert decks and return text.
 
 The same folder is a plugin for Grok Build: it adds the same skills and connector. In Grok on the web, add the connector by its address (`https://openpresentation.org/mcp`, no sign-in) as a custom connector; where a client does not draw the viewer, `show_deck` still checks the deck and returns its text.
 
 ## What it sends, fetches and runs
 
-- The plugin runs no code on your device and installs nothing. It has no hooks and no commands, and its skills never ask Claude to install a package or run a command.
+- The plugin runs no code on your device and installs nothing. It has no hooks and no commands, and its skills never ask the assistant to install a package or run a command.
 - Claude opens the viewer only when you ask to see, edit or export a deck. After writing a deck it offers to show it and waits for your answer.
 - When a tool is called, the server at `openpresentation.org` receives that call's arguments; for the tools that check, convert or show a deck, that includes the deck's text. It reads it in memory to answer that one call and stores nothing. It keeps no user data and sets no cookies. The hosting provider (Cloudflare) records standard request metadata (time, path, status and IP address) for security and rate limiting.
 - The OPF viewer runs on your device inside the conversation. Editing, drawing and exporting happen there; the viewer loads only its own page, fonts and icons from the server.

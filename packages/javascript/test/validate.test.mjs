@@ -82,14 +82,18 @@ describe('validate is lazy: only what the rules you ask for need is built', () =
 
 	test("only: ['format'] costs about what the schema check costs: a fraction of the full run", () => {
 		const sample = examples.find((entry) => entry.slug === 'broadband-public-hearing-deck')?.deck ?? examples[0].deck;
-		const time = (options, runs) => {
-			for (let i = 0; i < 5; i++) validate(sample, options);
+		// The fastest of many runs, the two taken in turns: a busy machine slows some runs, never the fastest of all.
+		const time = (options) => {
 			const start = performance.now();
-			for (let i = 0; i < runs; i++) validate(sample, options);
-			return (performance.now() - start) / runs;
+			validate(sample, options);
+			return performance.now() - start;
 		};
-		const format = time({ only: ['format'] }, 40);
-		const full = time({}, 6);
+		let format = Infinity;
+		let full = Infinity;
+		for (let round = 0; round < 12; round++) {
+			for (let i = 0; i < 4; i++) format = Math.min(format, time({ only: ['format'] }));
+			full = Math.min(full, time({}));
+		}
 		assert.ok(format * 5 < full, `format ${format.toFixed(2)} ms against full ${full.toFixed(2)} ms`);
 	});
 });
