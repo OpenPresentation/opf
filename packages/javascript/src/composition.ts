@@ -16497,7 +16497,7 @@ export {chartLabelsAtFoot,chartOptionSupport,chartOptionTarget,resolveChartOptio
 export {groupNumber,groupsThousands,groupsAxisTicks,groupsDataRange,NUMBER_GROUPING_MIN,GROUPED_LABEL_CODE} from './number-grouping.js';
 export {formatNumber,formatPercentNumber,localizeDigits,localizeNumberText,localizeNumberParts,localizePatternNumber,numberLocale,numberingSystemOf,numberingSystemExtension,isSupportedNumberingSystem,supportedNumberingSystems,plainLanguageTag,languageInEffect,numeralScripts,asciiDigits,NUMERAL_SHAPES,numeralShapePrefix,type NumberLocale} from './numerals.js';
 export {NUMBER_LOCALES,NUMBER_SEPARATOR_OVERRIDES,NUMBERING_SYSTEMS,NUMBER_LOCALE_SOURCE} from './number-locale-data.js';
-export {chartPlotInset,shareSiblingPlots,categoryLabelLines,categoryLabelWidth} from './chart-plot.js';
+export {chartPlotInset,chartXyPlotInset,shareSiblingPlots,categoryLabelLines,categoryLabelWidth} from './chart-plot.js';
 export {chartCircleSquare,horizontalBarPlot} from './chart-marks.js';
 export {chartDoughnut,restackForRows,chartWaterfall,waterfallRoles,waterfallLabelText,waterfallSignedFormat,chartValueList,chartStack,placeStackNames,chartReferences,placeReferences,refreshChartMarks,CHART_VALUE_LIST_MAX_ROWS,CHART_VALUE_LIST_SMALL_SLICE} from './chart-marks.js';
 export type {ChartLayerDoughnut,WaterfallRole,ChartLayerWaterfall,ChartValueListRow,ChartValueListHole,ChartLayerValueList,ChartStackName,ChartStackEnd,ChartLayerStack,ChartReferenceLine,ChartLayerReferences} from './chart-marks.js';
@@ -16511,7 +16511,7 @@ export {placeBandLabels,placeBandLabelsBeside,bandLabelColor,BAND_LABEL_PADDING,
 export type {ChartBandLabel,ChartLayerBandLabels} from './chart-band-labels.js';
 export type {ChartPlotGeometry,SiblingPlotChart} from './chart-plot.js';
 export {chartNumericAxes} from './chart-numeric-axes.js';
-export {CHART_CONNECTED_MARKER_SIZE,chartBubbleRadii,CHART_BUBBLE_SCALE,CHART_BUBBLE_OPACITY,CHART_BUBBLE_MUTED_OPACITY,CHART_BUBBLE_MAX_SHARE} from './chart-bubble.js';
+export {CHART_CONNECTED_MARKER_SIZE,chartBubbleRadii,CHART_BUBBLE_SCALE,CHART_BUBBLE_OPACITY,CHART_BUBBLE_MUTED_OPACITY,CHART_BUBBLE_MAX_SHARE,chartBubbleExportScale} from './chart-bubble.js';
 export {CHART_ERROR_BAR_TYPES,CHART_OFFSET_TYPES,CHART_ERROR_BAR_WIDTH,CHART_ERROR_BAR_CAP,CHART_ERROR_BAR_MUTED_LUMINANCE,chartErrorBarsSupported,chartOffsetSupported,chartErrorAmount,chartErrorAmountColumn,chartErrorAmountIsZero,chartErrorBarLengths,chartErrorBarAxis,chartErrorBarStroke,chartErrorBarExtents,chartErrorBarColor} from './chart-error-bars.js';
 export {CHART_SUNBURST_HOLE,CHART_SUNBURST_TINT_STEP,CHART_SUNBURST_TINT_MAX,CHART_STOCK_GAP_WIDTH,CHART_STOCK_WICK_WIDTH,chartSunburstPlan,chartSunburstHighlight,chartSunburstTint,chartSunburstColors} from './chart-sunburst.js';
 export type {ChartSunburstNode,ChartSunburstPlan} from './chart-sunburst.js';
