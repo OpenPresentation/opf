@@ -153,12 +153,11 @@ test("a CATALOG_SCHEMA change is a new baseline: nothing fails, and the release 
   assert.equal(minimumBump({ stability: await compareReleases(baseline, release("0.26.1", () => {}, 3), engines) }).bump, "minor", "a lower schema is a change too");
 });
 
-test("gateVersion refuses a patch when the release needs a minor, and the first shared train is a minor over 0.25.0", async () => {
+test("gateVersion lets a declared drawing change ship in a patch, and the version must rise", async () => {
   const declared = [fragment("mr-99-two-column", 'drawing: ["layouts:two-column"]')];
   const gate = (previousVersion, version, fragments = []) => gateVersion({ previousVersion, version, fragments });
   assert.equal(gate("0.26.0", "0.26.1").ok, true, "nothing declared: a patch is fine");
-  assert.equal(gate("0.26.0", "0.26.1", declared).ok, false);
-  assert.match(gate("0.26.0", "0.26.1", declared).problem, /0\.26\.1 after 0\.26\.0 is not a minor bump, but the gallery release needs one: declared drawing change: layouts:two-column/);
+  assert.deepEqual(gate("0.26.0", "0.26.1", declared), { ok: true, bump: "patch", reasons: [], problem: null });
   assert.equal(gate("0.26.0", "0.27.0", declared).ok, true);
   assert.equal(gate("0.25.0", "0.26.0", declared).ok, true, "the previous version is the shared line's, not the gallery's 5.0.0 dist-tag");
   assert.equal(gate("0.26.0", "0.26.0").ok, false, "the version must rise");
@@ -172,6 +171,7 @@ test("gateVersion refuses a patch when the release needs a minor, and the first 
 test("the removed-id and schema reasons need no fragment: the release type reads the comparison", async () => {
   const removed = await compareReleases(baseline, release("0.26.1", (gallery) => { delete gallery.themes.night; }), engines);
   assert.equal(gateVersion({ previousVersion: "0.26.0", version: "0.26.1", stability: removed }).ok, false);
+  assert.match(gateVersion({ previousVersion: "0.26.0", version: "0.26.1", stability: removed }).problem, /0\.26\.1 after 0\.26\.0 is not a minor bump, but the gallery release needs one: removed record id: themes:night/);
   assert.equal(gateVersion({ previousVersion: "0.26.0", version: "0.27.0", stability: removed }).ok, true);
 });
 
@@ -300,8 +300,8 @@ test("the command: an undeclared change exits 1, a declared one 0, with the mini
 
   const declared = await runMain("cmd-declared", { edit: move, fragments: { "mr-99-two-column.md": gal('drawing: ["layouts:two-column"]') } });
   assert.equal(declared.code, 0, declared.output);
-  assert.equal(declared.json.bump.bump, "minor");
-  assert.match(declared.output, /minimum bump: minor \(declared drawing change: layouts:two-column\)\nOK: 1 change\(s\), all declared or a new baseline\./);
+  assert.equal(declared.json.bump.bump, "patch");
+  assert.match(declared.output, /minimum bump: patch\nOK: 1 change\(s\), all declared or a new baseline\./);
 
   const removed = await runMain("cmd-removed", { edit: (subset) => { delete subset.layouts.hero; } });
   assert.equal(removed.code, 1);

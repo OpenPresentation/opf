@@ -429,6 +429,14 @@ _No named properties._
 
 _No named properties._
 
+#### CompositionPadding
+
+- Type: `ref:CompositionPadding`
+- Required fields: none
+- Purpose: The definition of the presentation schema, kept under this name for schemas that refer to it here.
+
+_No named properties._
+
 #### Composition
 
 - Type: `object`
