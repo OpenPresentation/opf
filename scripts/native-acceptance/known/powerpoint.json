@@ -19,7 +19,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.2"
       },
       "issue": "OpenPresentation/opf#1556",
       "skill": false,
@@ -51,8 +51,8 @@
       },
       "issue": "OpenPresentation/opf#1306",
       "skill": false,
-      "status": "open",
-      "note": "By design today: the export reports pptx/chart-data-adapted (the world chartex part is not written by default; chartex: 'native' writes it). Also tracked by opf#924 (native map export, parked). Seen in PowerPoint before the driver existed (0.34 coverage decks)."
+      "status": "retired",
+      "note": "By design today: the export reports pptx/chart-data-adapted (the world chartex part is not written by default; chartex: 'native' writes it). Also tracked by opf#924 (native map export, parked). Seen in PowerPoint before the driver existed (0.34 coverage decks). The 0.38.2 release run no longer shows it: coverage-charts slide 7 draws the map as in the preview."
     },
     {
       "id": "kn-pp-chart-plot-area-unpinned",
@@ -79,10 +79,6 @@
         {
           "deck": "coverage-charts",
           "slide": 19
-        },
-        {
-          "deck": "chart-type-sampler",
-          "slide": 3
         }
       ],
       "firstSeen": {
@@ -91,12 +87,12 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.2"
       },
       "issue": "OpenPresentation/opf#1277",
       "skill": false,
       "status": "open",
-      "note": "The chart parts have an empty c:layout (scatter chart23, Pareto chart29, bar chart32 of coverage-charts; scatter chart3 of chart-type-sampler) or an outer manualLayout (radar chart9; combo chart7 of chart-type-sampler, which also has no c:min, c:max or c:majorUnit). Charts with an inner manualLayout and written scales match. opf#1277 named chart-type-sampler slide 3 in the 0.34.0 pass."
+      "note": "The chart parts have an empty c:layout (scatter chart23, Pareto chart29, bar chart32 of coverage-charts; scatter chart3 of chart-type-sampler) or an outer manualLayout (radar chart9; combo chart7 of chart-type-sampler, which also has no c:min, c:max or c:majorUnit). Charts with an inner manualLayout and written scales match. opf#1277 named chart-type-sampler slide 3 in the 0.34.0 pass. In 0.38.2 the plot of chart-type-sampler slide 3 matches the preview, so its place was removed."
     },
     {
       "id": "kn-pp-bar-negative-plot-larger",
@@ -206,7 +202,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.2"
       },
       "issue": null,
       "skill": false,
@@ -278,7 +274,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.2"
       },
       "issue": "OpenPresentation/opf#1400",
       "skill": false,
@@ -389,8 +385,8 @@
       },
       "issue": "OpenPresentation/opf#1555",
       "skill": false,
-      "status": "open",
-      "note": "The file writes lnL and lnR with noFill on every cell (slide 24), so PowerPoint is right; the lines are seams between adjacent cell fills in the preview, not at every column edge. Release round: the color-scale tables (0.37.0) show the same seams between colored cells; their cell colors match PowerPoint exactly. In the 0.38.0 and 0.38.1 previews the lines are gone from layout-sampler slide 24, so its native-body place was removed."
+      "status": "retired",
+      "note": "The file writes lnL and lnR with noFill on every cell (slide 24), so PowerPoint is right; the lines are seams between adjacent cell fills in the preview, not at every column edge. Release round: the color-scale tables (0.37.0) show the same seams between colored cells; their cell colors match PowerPoint exactly. In the 0.38.0 and 0.38.1 previews the lines are gone from layout-sampler slide 24, so its native-body place was removed. The 0.38.2 release run no longer shows it on any of these slides: the preview draws no lines at the column edges."
     },
     {
       "id": "kn-pp-chart-number-locale",
@@ -433,7 +429,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.2"
       },
       "issue": null,
       "skill": false,
@@ -489,7 +485,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.2"
       },
       "issue": "OpenPresentation/opf#1559",
       "skill": false,
@@ -517,7 +513,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.2"
       },
       "issue": "OpenPresentation/opf#1559",
       "skill": false,
@@ -545,7 +541,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.2"
       },
       "issue": null,
       "skill": false,
@@ -581,7 +577,7 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.0"
+        "opf": "0.38.2"
       },
       "issue": null,
       "skill": false,
@@ -655,12 +651,12 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.38.0"
+        "opf": "0.38.2"
       },
-      "issue": "OpenPresentation/opf#1672",
+      "issue": "OpenPresentation/opf#1916",
       "skill": false,
       "status": "open",
-      "note": "The first column heading split in the published 0.37.1 layout sampler with both measured and native body text in PowerPoint 16.0 build 20625.20232. In 0.38.0 the same wrap also occurs in the second heading on slide 45. See #1672 comment 7905725862."
+      "note": "The first column heading split in the published 0.37.1 layout sampler with both measured and native body text in PowerPoint 16.0 build 20625.20232. In 0.38.0 the same wrap also occurs in the second heading on slide 45. See #1672 comment 7905725862. In 0.38.2 slide 25 still splits \"Team\", and slide 45 splits \"Team\" and \"Participants\"."
     },
     {
       "id": "kn-pp-rtl-english-reversed",
@@ -735,8 +731,8 @@
       },
       "issue": "OpenPresentation/opf#1874",
       "skill": false,
-      "status": "open",
-      "note": "The exported file writes no legend position, so PowerPoint wraps the names and leaves one out. The same in 0.38.0."
+      "status": "retired",
+      "note": "The exported file writes no legend position, so PowerPoint wraps the names and leaves one out. The same in 0.38.0. Fixed in 0.38.2: PowerPoint shows all five names on layouts-lots slide 36."
     }
   ]
 }
