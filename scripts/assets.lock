@@ -1,4 +1,5 @@
 c705937b24cc3bfc5117cd671cfdc1606470b71e
+54714e1899d80234eb5aafb891ac38b49a905399fdf8eab365576b8b1850513a  docs/demos/partner-2026-09-14/offline-demo.html
 97211ecde247156a85dfebb0763e0ec6de02f835343e520486012a1a8b73d679  docs/programs/font-fidelity-everywhere/font-tracker.gallery-preview-fonts.json
 666101ede686c4198e512102ac53050a421ae90a29f2c6ede511c61b7fac08c6  docs/programs/font-fidelity-everywhere/font-tracker.render-manifest.json
 5a8804222177ea0e5ad77318d8f4d2680d3d40cb57017f352e891538b1e7726f  docs/programs/font-fidelity-everywhere/font-tracker.symbol-fonts.json
@@ -3254,8 +3255,6 @@ dcbaec0f1889997af5f21ea67ad5aa10d8865eb99eb5149ce624e316a50730c4  scripts/native
 9d68dd0820805d1462027091e33f94e21f516d329e91d95a0f6fe203944b2ecc  scripts/native-acceptance/fixtures/metrics-font-empty-frame/input.pptx
 2608d745f3d1dddc963dafe9b517bc7af9e983e7318bf59bd520415589c36905  scripts/native-acceptance/fixtures/wide.png
 d0878373b71b01930fb92d626faa484d157d9f5064a4d5d144f59f957e8aec82  scripts/native-acceptance/test-fixtures/reference-combo/reference-native-axes.pptx
-c4f71a7a23a792068cc0d8f7172b1a5925c0c117e41a30303c5e33c032940bdd  scripts/native-acceptance/test-fixtures/reference-name/measurement/report.json
-daa5ecba74df3cc6828cb66c930bf3278a4ac009e6322234b079053ef63fd1fe  scripts/native-acceptance/test-fixtures/reference-name/measurement/stages.jsonl
 229f3b9db61aabae4b1b52b8554d125f27649ef8e0a5f74f8b94698087848e08  scripts/native-acceptance/test-fixtures/reference-width/reference-native-lines.pptx
 d14f8a9489d4a4f3a99f0a6ff23cd0e5cc0d847d2389a0e96fb3886b5a05649b  scripts/native-acceptance/test-fixtures/seven-chart/chart-all-seven.pptx
 e21983be80f8fd2d53eb199454bd1ff6ec0fd6940f544fd80769d49e42f693f1  scripts/native-acceptance/test-fixtures/seven-chart/chart-mode-all-seven-auto.pptx

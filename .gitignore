@@ -24,6 +24,7 @@ packages/*/*.tgz
 packages/mcp/app-dist
 
 # Restored by scripts/fetch-assets.mjs or generated from pinned npm dependencies.
+/docs/demos/partner-2026-09-14/offline-demo.html
 /docs/programs/font-fidelity-everywhere/font-tracker.gallery-preview-fonts.json
 /docs/programs/font-fidelity-everywhere/font-tracker.json
 /docs/programs/font-fidelity-everywhere/font-tracker.render-manifest.json
@@ -183,8 +184,6 @@ packages/mcp/app-dist
 /scripts/native-acceptance/fixtures/metrics-font-empty-frame/input.pptx
 /scripts/native-acceptance/fixtures/wide.png
 /scripts/native-acceptance/test-fixtures/reference-combo/reference-native-axes.pptx
-/scripts/native-acceptance/test-fixtures/reference-name/measurement/report.json
-/scripts/native-acceptance/test-fixtures/reference-name/measurement/stages.jsonl
 /scripts/native-acceptance/test-fixtures/reference-width/reference-native-lines.pptx
 /scripts/native-acceptance/test-fixtures/seven-chart/chart-all-seven.pptx
 /scripts/native-acceptance/test-fixtures/seven-chart/chart-mode-all-seven-auto.pptx
