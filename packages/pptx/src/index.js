@@ -1495,8 +1495,7 @@ function importSlide(entries, slidePath, slideIndex, presentationDimensions, opt
       // PowerPoint draws no bullet on an empty paragraph, so empty ones alone make no list.
       if (item.paragraphs.every(paragraph => !paragraph.bullet || !paragraph.text.trim())) for (const paragraph of item.paragraphs) paragraph.bullet = false;
       item.text = current.map(paragraph => paragraph.text).join('\n');
-      if (item.paragraphs.some(paragraph => paragraph.bullet) && item.paragraphs.some(paragraph => !paragraph.bullet))
-        options.onDiagnostic?.({code: 'mixed-body-paragraphs', path: `slides.${slideIndex}`, message: 'A native body mixes bulleted and plain paragraphs; current text is retained as list entries because OPF has no mixed-paragraph body model.'});
+      item.plainLines = item.paragraphs.some(paragraph => paragraph.bullet) && item.paragraphs.some(paragraph => !paragraph.bullet && paragraph.text.trim());
     }
   }
   const listRecord = slideListRecord(entries, slidePath, slideRoot, relationships, diagnostic => options.onDiagnostic?.({...diagnostic,path:`slides.${slideIndex}`}));
@@ -2383,16 +2382,23 @@ function payloadFromSlideItem(item, report) {
   if (item.kind === "text") {
     if (item.paragraphs.some(p=>p.bullet)) {
       // RR-33: native auto-numbers come back as `numbering` and the entry `start` values that restore their numbers.
-      const {numbering, starts, diagnostics} = deriveListNumbering(item.paragraphs);
+      // A line without a bullet among bulleted ones is an entry without one. Empty lines between them keep their room; those at the ends go.
+      const written = item.paragraphs.map(paragraph => Boolean(paragraph.text?.trim()));
+      const entries = !item.plainLines ? item.paragraphs : item.paragraphs.slice(written.indexOf(true), written.lastIndexOf(true) + 1)
+        .map(paragraph => (paragraph.bullet && paragraph.text.trim() ? paragraph : {...paragraph, plain: true}));
+      const {numbering, starts, diagnostics} = deriveListNumbering(entries);
       for (const diagnostic of diagnostics) report?.(diagnostic);
       return {
         type: "list",
-        items: item.paragraphs.map((paragraph, index) => {
-          const start = starts.get(index) === undefined ? {} : {start: starts.get(index)};
-          return paragraph.level > 0
-            ? { text: paragraph.richText ?? paragraph.text, level: paragraph.level, ...(paragraph.description !== undefined ? {description: paragraph.description} : {}), ...start }
-            : paragraph.description !== undefined ? { text: paragraph.richText ?? paragraph.text, description: paragraph.description, ...start }
-            : start.start !== undefined ? { text: paragraph.richText ?? paragraph.text, ...start } : (paragraph.richText ?? paragraph.text);
+        items: entries.map((paragraph, index) => {
+          const text = paragraph.richText ?? paragraph.text, start = starts.get(index);
+          const fields = {
+            ...(paragraph.level > 0 ? {level: paragraph.level} : {}),
+            ...(paragraph.description !== undefined ? {description: paragraph.description} : {}),
+            ...(paragraph.plain ? {bullet: 'none'} : {}),
+            ...(start !== undefined ? {start} : {})
+          };
+          return Object.keys(fields).length ? {text, ...fields} : text;
         }),
         ...(numbering !== undefined ? {numbering} : {})
       };

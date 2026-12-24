@@ -4944,7 +4944,7 @@ function richTextLayouter(input: readonly (string | RichTextRun)[], box: LayoutB
 }
 
 export type ListText = string | readonly (string | RichTextRun)[];
-export type ListValue = ListText | {text:ListText; description?:ListText; level?:number; start?:number};
+export type ListValue = ListText | {text:ListText; description?:ListText; level?:number; start?:number; bullet?:'none'};
 export interface ListEntryLayout {
   index:number; level:number; textPath?:string; descriptionPath?:string;
   value:ListText; descriptionValue?:ListText;
@@ -5229,7 +5229,7 @@ function contentNominalSize(field:string):number { return field==='items'||field
 export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=contentNominalSize('items'),minFontSizePx=16,options:ListFitOptions={style:{fontFamily:'sans-serif',fontWeight:400}}):ListFit {
   if(!Array.isArray(input)||![box.width,box.height,requestedSize,minFontSizePx].every(value=>Number.isFinite(value)&&value>0))throw new RangeError('List content, dimensions and font sizes must be valid.');
   const source=input.map((value,index)=>{
-    const object=typeof value==='object'&&!Array.isArray(value)?value as {text:ListText;description?:ListText;level?:number}:undefined;
+    const object=typeof value==='object'&&!Array.isArray(value)?value as {text:ListText;description?:ListText;level?:number;bullet?:'none'}:undefined;
     const text=object?object.text:value as ListText,description=object?.description,level=object?.level??0;
     if(!Number.isInteger(level)||level<0)throw new RangeError('List levels must be nonnegative integers.');
     const runs=(value:ListText)=>typeof value==='string'?[value]:value;
@@ -5238,7 +5238,7 @@ export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=c
     const plain=(value:ListText)=>typeof value==='string'?value:value.map(run=>typeof run==='string'?run:run.text).join('');
     // A right-to-left deck mirrors the entries whose own paragraph is right-to-left (RR-05).
     const direction:TextDirection|undefined=options.direction==='rtl'?paragraphDirection(plain(text),'rtl'):undefined;
-    return {index,level,direction,value:text,descriptionValue:description,textPath:base?base+(object?'.text':''):undefined,descriptionPath:base?base+'.description':undefined,runs:runs(text),descriptionRuns:description===undefined?undefined:runs(description)};
+    return {index,level,direction,plain:object?.bullet==='none',value:text,descriptionValue:description,textPath:base?base+(object?'.text':''):undefined,descriptionPath:base?base+'.description':undefined,runs:runs(text),descriptionRuns:description===undefined?undefined:runs(description)};
   });
   const numbers=options.numbering===undefined?undefined:listNumbers(input,options.numbering);
   // FR-12: every entry numbered (no level left unnumbered, `none`): what step badges and numeral columns need.
@@ -5294,7 +5294,7 @@ export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=c
   // chip column: the marker starts half the room the bullet leaves in the chip in from the column's start edge, and its hanging indent is
   // that much shorter, so PowerPoint's native bullet (at the paragraph's indent) sits where the preview draws it.
   const chipBullet=(item:typeof source[number],chip:number,fontSize:number,style:TextStyle)=>{
-    if(!iconed||item.level>0||hasIcon(item.index)||options.bullet==='none')return undefined;
+    if(!iconed||item.level>0||item.plain||hasIcon(item.index)||options.bullet==='none')return undefined;
     const text=bulletText(item.level);
     return {text,shift:Math.max(0,(chip-textWidthMeasurer(resolveTextStyle(style,options.textMeasurement),options.textMeasurement)(text,bulletSize(fontSize)))/2)};
   };
@@ -5446,9 +5446,9 @@ export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=c
       if(over)y+=over*(1+ICON_CHIP_GAP);
       // RR-105: a nested entry of an icon list draws no chip: its bullet (unless the design asks for none) stands under its entry's text,
       // a nested list's hanging indent of 1.1 em, and each deeper level steps in by that much.
-      const nested=iconed&&item.level>0,nestedBullet=nested&&options.bullet!=='none',chipRow=chipped&&!nested;
+      const nested=iconed&&item.level>0,nestedBullet=nested&&options.bullet!=='none'&&!item.plain,chipRow=chipped&&!nested;
       // No marker: no hanging indent either; a nested level still steps in by one marker width.
-      const indent=nested?(nestedBullet?fontSize*1.1:0):none&&!chipped?0:levelHanging?levelHanging(item.level):hanging,offset=heading?0:Math.min(box.width,nested?hanging+(item.level-1)*fontSize*1.1:levelOffset(item.level)),x=rtl?box.x:box.x+offset+indent,width=Math.max(1,rtl?box.width-offset-indent:box.x+box.width-x);
+      const indent=nested?(nestedBullet?fontSize*1.1:0):(none&&!chipped)||(item.plain&&!chipped)?0:levelHanging?levelHanging(item.level):hanging,offset=heading?0:Math.min(box.width,nested?hanging+(item.level-1)*fontSize*1.1:levelOffset(item.level)),x=rtl?box.x:box.x+offset+indent,width=Math.max(1,rtl?box.width-offset-indent:box.x+box.width-x);
       if(offset+indent>=box.width)overflow=true;
       const textBox={x,y,width,height:over?Math.max(1,box.height-(y-box.y)):box.height};
       const style={...options.style,path:item.textPath};
@@ -5497,7 +5497,7 @@ export function fitList(input:readonly ListValue[],box:LayoutBox,requestedSize=c
       if(numberSide)y=Math.max(y,textBox.y+center+numberSide/2);
       // LH-174: an entry without an icon in a list with icons keeps its bullet in the chip column (chipBullet).
       // FR-12: in a numbered list, an entry of a level left unnumbered (`none`) draws the list's bullet, or nothing where the design asks for none.
-      const own=chipBullet(item,diameter,fontSize,style),unmarked=(none||(numbers!==undefined&&!number&&options.bullet==='none'))&&!own&&!nestedBullet;
+      const own=chipBullet(item,diameter,fontSize,style),unmarked=(none||item.plain||(numbers!==undefined&&!number&&options.bullet==='none'))&&!own&&!nestedBullet;
       const startEdge=rtl?box.x+box.width-offset:box.x+offset,numberChip=number&&!badged?numberChipAt(number,item.index,startEdge,rtl,textBox.y+center,fontSize,markerWidths[item.index]!):undefined;
       const shift=own?.shift??numberChip?.shift??0,bulleted=!number&&!unmarked,paint=number&&!badged?numberPaint(number):bulleted?bulletPaint:undefined;
       const marker={text:number&&!badged?number.text:own?own.text:unmarked?'':bulletText(item.level),x:rtl?startEdge-shift:startEdge+shift,y:textBox.y+(text.richLines[0]?.baseline??fontSize),fontSize:bulleted?bulletSize(fontSize):fontSize,style:number?markerStyles[item.index]!:resolveTextStyle(style,options.textMeasurement),indent:indent-shift,...(number?{number,width:markerWidths[item.index]!}:{}),...(unmarked?{none:true as const}:{}),...(rtl?{anchor:'end' as const}:{}),...(paint?{paint}:{})},side=fontSize*PICTURE_BULLET_SCALE;
