@@ -2,6 +2,29 @@
 
 ## Unreleased
 
+## 0.38.1 (2026-12-24)
+
+- The OPF plugin for ChatGPT: `plugins/opf/plugin.json` and `plugins/opf/mcp.json` (Agent Plugins 1.0.0) carry the listing, the five positive and three negative review cases and the release notes that OpenAI's plugin upload reads, beside the Claude manifests in the same folder; `node scripts/claude-plugin.mjs pack` writes the ZIP to upload, and `pnpm check:claude-plugin` checks OpenAI's field limits, URLs, icons and case counts. The viewer's resource now declares an empty `csp` (it loads nothing and connects nowhere), ChatGPT's `openai/widgetDomain` (`https://openpresentation.org`) and `openai/widgetDescription`, which ChatGPT's review asks for; Claude ignores the two `openai/` keys.
+
+- A key that sounds right but isn't OPF now gets an answer instead of "Review it against this object's schema". `opf/schema` says where the content goes and offers a fix that moves it with every value kept: `list` on a slide or block is `items`; `value`, `label` and a metric's other fields on a block go inside `metric`; `content` and region names such as `body` and `lead` on a slide go into `blocks`, the name as the block's `region`; `background` on a slide, and `theme`, `colorScheme`, `fontScheme` or `background` on the deck, go inside `design`; `speakerNotes` is `notes`. The fixes are not marked safe, so `opf fix` doesn't apply them on its own.
+
+- A metric can write a big number with K, M or B: `"format": "short"` draws 1250000 as 1.25M, and `"$short"` as $1.25M. It works in `metric.format` and in the format of a computed change. A new warning, `opf/metric-format-unscaled`, reports a format such as `$#,##0.0M` on a number it doesn't scale (it draws $1,250,000.0M).
+
+- fontkit 3.1.1 (was 3.0.0) measures text where HarfBuzz is not loaded. Text made only of digits and symbols in Inter (`$1,234.00`, `2026-12-22`) now measures as HarfBuzz and Chromium do; it was up to 1.3% narrow. Every bundled face then agrees with HarfBuzz on the probed samples, except across zero-width characters inside a Latin word. The deck viewer of the MCP server leaves out fontkit's WOFF and WOFF2 readers, which it never uses, and is about 100 KB smaller.
+
+- The MCP server now uses SDK 1.32.3. The embedded deck viewer uses the Apps SDK 2.2.0 and keeps its client libraries separate from the server.
+
+- The plugin for Claude (`plugins/opf`) carries no step that installs or runs code on the user's device. A source skill marks its command-line, npm and helper-script steps with `<!-- plugin:omit -->` (and gives the connector's way with `<!-- plugin:text ... -->`), `scripts/claude-plugin.mjs sync` leaves them out of the copies, and `check:claude-plugin` fails on an npx, npm or pnpm command, an `opf` CLI command, a `node` script or a shell block in a plugin skill. `opf-show` and `opf-author` open the viewer only when the user asks to see, edit or export a deck, and the plugin README says so.
+The MCP server serves its `opf://skills` resources and prompts without those markers: the repository's text, with every step kept.
+
+- The skills `opf-author`, `opf-export` and `opf-layout` keep their instructions and move long reference detail (templates, type and numbering, PPTX approximations, Keynote differences, sizes, overlays and surfaces, multilingual slides) into `references/`, so that an assistant that loads only the first 24,000 bytes of a skill reads all of it.
+
+- The "Enter to finish · Shift+Enter for a new line" note no longer shows over the slide while a title is edited with `titleEnterCommits`. Enter and Shift+Enter work as before, and screen readers still hear the note (`labels.titleEnterHint`).
+
+- The OPF viewer page is about 86 KB smaller: its startup font is compressed in the page and unpacked when the viewer opens.
+
+- `convert` given YAML or Markdown text without `from` now says to pass `from` (its own argument) instead of `format`, which only `validate_deck` and `show_deck` take; a model that followed the old message called `convert` again with an argument it ignores.
+
 ## 0.38.0 (2026-12-22)
 
 - The OPF plugin for Claude in `plugins/opf/`, listed by `.claude-plugin/marketplace.json` at the repository root: the hosted OPF connector, a new `opf-show` skill (show, edit and export a deck in the conversation) and copies of the six skills, kept equal to `skills/` by `pnpm check:claude-plugin` and versioned with the packages. The `opf-author`, `opf-presets`, `opf-inspect` and `opf-export` skills now say what to do in a conversation with the OPF connector (check with `validate_deck`, then `show_deck`; the catalog tools; the viewer's Export menu), and the `opf-presets` and `opf-inspect` descriptions name the situations they are for.
