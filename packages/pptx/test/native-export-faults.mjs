@@ -87,13 +87,13 @@ const near = (actual, expected, tolerance, message) => assert.ok(Math.abs(actual
   }
 }
 
-// The names under a plot written as the preview draws it stand a third of PowerPoint's own gap below it (7 to 9 px too low before, measured).
+// The names under a plot written as the preview draws it stand without PowerPoint's own gap below it (7 to 9 px too low before, measured).
 {
   const deck = {name: 'gap', slides: ['column', 'line', 'stacked-column', 'bar'].map(type => ({title: 'Orders', chart: {type, legend: 'right', data: {columns: ['Product', 'Orders', 'Returns'], rows: [['Cranes', 140, 70], ['Software', 220, 111]]}}}))};
   const xml = await parts(deck);
   for (const [index, type] of ['column', 'line', 'stacked-column', 'bar'].entries()) {
     const gap = xml[`ppt/charts/chart${index + 1}.xml`].match(/<c:lblAlgn val="ctr"\/>\s*<c:lblOffset val="(\d+)"\/>/)?.[1];
-    assert.equal(gap, type === 'bar' ? undefined : '33', `${type}: the gap between the axis and its names`);
+    assert.equal(gap, type === 'bar' ? undefined : '0', `${type}: the gap between the axis and its names`);
   }
 }
 

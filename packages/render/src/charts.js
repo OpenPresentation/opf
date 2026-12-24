@@ -602,12 +602,10 @@ function legendEntries(c, entries) {
   return width + c.pad;
 }
 
-// A legend beside a stacked column or area chart lists the series from the top of the stack down, as PowerPoint does, so its order is the one
-// the eye meets in the columns. A chart with bands keeps the written order: its bands come first.
-function stackOrder(spec, entries, c) {
-  const upright = (spec.kind === "bar" && spec.dir !== "bar") || spec.kind === "area";
-  return upright && (spec.grouping === "stacked" || spec.grouping === "percentStacked") && !c.colorBy && !bandLegendEntries(c).length ? [...entries].reverse() : entries;
-}
+// A legend beside a stacked column, line or area chart lists the series from the top of the stack down, as PowerPoint does, so its order is
+// the one the eye meets in the chart. So do its bands, which stand on each other whatever the chart's grouping.
+const stacksUpright = (spec) => (spec.kind === "line" || spec.kind === "area" || (spec.kind === "bar" && spec.dir !== "bar")) && (spec.grouping === "stacked" || spec.grouping === "percentStacked");
+const sideLegendOrder = (c, spec, bands, series) => [...(spec.kind === "bar" && spec.dir === "bar" ? bands : [...bands].reverse()), ...(stacksUpright(spec) && !c.colorBy ? [...series].reverse() : series)];
 
 // RR-35: the legend entries of a chart whatever the series count (an explicit legend position shows a single series too).
 function legendSource(c, spec) {
@@ -635,7 +633,9 @@ function legendSource(c, spec) {
 function placeLegend(c, spec, position) {
   c.legendManaged = true;
   if (position === "none") return;
-  const beside = position === "left" || position === "right", entries = beside ? stackOrder(spec, legendSource(c, spec), c) : legendSource(c, spec);
+  const beside = position === "left" || position === "right", listed = legendSource(c, spec);
+  const bandCount = beside && ["bar", "line", "area"].includes(spec.kind) && !spec.stock ? bandLegendEntries(c).length : 0;
+  const entries = beside ? sideLegendOrder(c, spec, listed.slice(0, bandCount), listed.slice(bandCount)) : listed;
   if (!entries.length) return;
   const metrics = legendMetrics(c, entries), outer = c.box;
   if (beside) {
@@ -673,10 +673,10 @@ function placeLegend(c, spec, position) {
   c.box = { x: outer.x, y: position === "top" ? outer.y + reserve : outer.y, width: outer.width, height: Math.max(1, outer.height - reserve) };
 }
 
-function seriesLegend(c, series, key, marker = false) {
-  return series.length > 1
-    ? legendEntries(c, [...bandLegendEntries(c), ...series.map((s) => ({ name: s.name, color: seriesColor(c, s.index), path: `${c.path}.data.columns.${s.column}`, key, marker }))])
-    : 0;
+function seriesLegend(c, series, key, marker = false, spec = undefined) {
+  if (series.length <= 1) return 0;
+  const bands = bandLegendEntries(c), entries = series.map((s) => ({ name: s.name, color: seriesColor(c, s.index), path: `${c.path}.data.columns.${s.column}`, key, marker }));
+  return legendEntries(c, spec ? sideLegendOrder(c, spec, bands, entries) : [...bands, ...entries]);
 }
 
 // FR-07: the chart's bands (core chartBands, sorted; empty for a type that draws none) over an axis, with their fills (core chartBandFill:
@@ -985,7 +985,7 @@ function renderCategoryChart(c, spec) {
     ...chartErrorBarExtents(c.errorBars, (bar, row) => series[bar.series]?.values[row] ?? null, "value")];
   const dataMin = extents.length ? Math.min(...extents, ...((spec.kind === "bar" || spec.kind === "area") ? [0] : [])) : 0, dataMax = extents.length ? Math.max(...extents, ...((spec.kind === "bar" || spec.kind === "area") ? [0] : [])) : 1;
   // 0.38: a stock chart draws no legend unless chart.legend asks for one (placeLegend).
-  const legendWidth = spec.stock ? 0 : seriesLegend(c, stackOrder(spec, series, c), spec.kind === "line" ? "line" : undefined, spec.markers);
+  const legendWidth = spec.stock ? 0 : seriesLegend(c, series, spec.kind === "line" ? "line" : undefined, spec.markers, spec);
   // LH-03: a small chart without its value axis draws no tick labels and no gridlines; its labels carry the values. The plot keeps a
   // line above the tallest column (or point) for its label, and a horizontal bar chart the widest label's room beyond the longest bar.
   const hidden = c.valueAxisHidden === true;

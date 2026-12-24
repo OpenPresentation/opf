@@ -5180,7 +5180,9 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   if (sideLegend && layerXml.layout.plot?.target === 'inner') {
     const frameW = region.w * 96, frameH = region.h * 96, fontPx = textSize / 75, pad = 10 * scale, k = fontPx / 20;
     const measure = textWidthMeasurer(resolveTextStyle({fontFamily: context.fonts.body, fontWeight: 400, italic: false}, options.textMeasurement), options.textMeasurement);
-    const names = chartData.series.map(entry => String(entry.name ?? ''));
+    // The labeled bands the legend lists take rows too: without them the last series found no room in the box.
+    const banded = chartLayout?.valueAxis && !(layer?.bandLabels && !layer.bandLabels.legend) ? chartBandRanges(chartBands(chart), chartLayout.valueAxis).filter(band => band.label !== undefined) : [];
+    const names = [...banded.map(band => String(band.label)), ...chartData.series.map(entry => String(entry.name ?? ''))];
     const longest = Math.max(0, ...names.map(name => measure(name, fontPx)));
     const nameWidth = Math.min(longest, frameW * 0.45 - fontPx * 1.5);
     const lineKey = chartData.type === 'line' ? fontPx * 0.8 : 0;
@@ -5215,6 +5217,10 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     }
     layerXml.layout.legend = {x: Number((left / frameW).toFixed(4)), y: Number(((frameH + top - height) / 2 / frameH).toFixed(4)), w: Number((width / frameW).toFixed(4)), h: Number((height / frameH).toFixed(4))};
   }
+  // PowerPoint's own gap (c:lblOffset 100) puts the names 7 to 9 px lower than the preview under a plot written as the preview draws it (measured).
+  // Names that stand upright keep it: closer, the "…" of a cut name touches the columns. So does a plot that only shares its height with its siblings' (previewed is false).
+  const flatNames = (previewed || layer?.endLabels) && ['bar', 'line', 'area'].includes(chartData.type) && chartData.barDir !== 'bar' && !chartData.combo && !circular && layerXml.layout.plot?.target === 'inner'
+    && !categoryNames && !categoryNamePlan(chartData, layerXml.layout.plot, layer, region, {fontPx: textSize / 75, pad: 10 * scale, context, options});
   if (Object.keys(layerXml.layout).length) context.chartHeadings.get(objectName).layerLayout = layerXml.layout;
   const chartOptionsXml = {
     objectName,
@@ -5232,8 +5238,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     catAxisLabelFontFace: context.fonts.body,
     catAxisLabelFontSize: textSize / 100,
     ...(categoryNames ? {catAxisLabelAngle: categoryNames.angle, catAxisLabelEvery: categoryNames.every} : {}),
-    // PowerPoint's own gap (100) puts the names 7 to 9 px lower than the preview under a plot that is written as the preview draws it (measured).
-    ...(previewed && chartData.barDir !== 'bar' ? {catAxisLabelOffset: 33} : {}),
+    ...(flatNames ? {catAxisLabelOffset: 0} : {}),
     catAxisLabelColor: labelColor,
     valAxisLabelFontFace: context.fonts.body,
     valAxisLabelFontSize: textSize / 100,
