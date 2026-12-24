@@ -3,16 +3,18 @@
 // boxes in the primary lightened 40% without an outline, and each entry centered on its node in the color that reads on the primary.
 import assert from 'node:assert/strict';
 import {gallery} from '@openpresentation/gallery';
-import {applyColorTransform, composeSlide} from '@openpresentation/opf/composition';
+import {composeSlide} from '@openpresentation/opf/composition';
 import {resolvePresentation, toSvg} from '../src/svg.js';
 
 const catalogs = [gallery];
+// A tint is the plain mix with white, so a dark saturated color does not turn neon.
+const mixedWithWhite = (hex, share) => `#${[1, 3, 5].map(at => Math.round(parseInt(hex.slice(at, at + 2), 16) * (1 - share) + 255 * share).toString(16).padStart(2, '0')).join('')}`;
 const deck = {design: {colorScheme: {id: 'test', dark1: '#111111', light1: '#FFFFFF', dark2: '#333333', light2: '#EEEEEE', accent1: '#1F6FB2', accent2: '#C0504D', accent3: '#9BBB59', accent4: '#8064A2', accent5: '#4BACC6', accent6: '#F79646', hyperlink: '#0563C1', followedHyperlink: '#954F72'}},
   slides: [{layout: 'chevrons', title: 'How we work', items: ['Plan', 'Build', 'Test', 'Ship']}, {layout: 'process', title: 'The pilot', items: ['Research', 'Design', 'Run']},
     {layout: 'vertical-process', title: 'Onboarding', items: ['Sign up', 'Set up', 'Launch']}]};
 const resolved = resolvePresentation(deck, {catalogs});
 const primary = resolved.slides[0].design.colors.primary, background = resolved.slides[0].design.roles.background;
-const arrowFill = applyColorTransform(primary, {lumMod: 60000, lumOff: 40000});
+const arrowFill = mixedWithWhite(primary, 0.4);
 
 {
   const svg = toSvg(deck, 1, {catalogs, trace: true});

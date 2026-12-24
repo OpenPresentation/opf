@@ -36,7 +36,7 @@
 // text and run properties, as a list in the `pyramid` or `matrix` layout (SH-19: OPF's own layouts by their uniqueId). Import never stores a
 // layout part. SH-08: any other SmartArt PowerPoint wrote imports through src/smart-art-import.js (an arrangement's or the list or process
 // layout's list, a Mermaid hierarchy, or its drawing as overlay shapes).
-import {SMART_ART_LAYOUTS, SMART_ART_NAMES, arrangementTree, plainLanguageTag, arrangementPaint, applyColorTransform, bindNoBreak, colorContrast, opfSmartArtUnavailable, smartArtScript, smartArtUnavailable} from '@openpresentation/opf/composition';
+import {SMART_ART_LAYOUTS, SMART_ART_NAMES, arrangementTree, plainLanguageTag, arrangementPaint, bindNoBreak, colorContrast, opfSmartArtUnavailable, smartArtScript, smartArtUnavailable} from '@openpresentation/opf/composition';
 import {layoutDefinitionXml, opfLayoutDefinition} from './smart-art-layouts.js';
 import {SMART_ART_LIMITS, drawingSlide, hierarchyDiagram, layoutStem, outlineItems, outlineText, plainText, readSmartArtModel, smartArtForm} from './smart-art-import.js';
 import {XMLParser} from './xml.js';
@@ -236,7 +236,7 @@ const taggedKind = kind => kind === 'flow' ? 'process' : kind === 'vertical-flow
 export function exportPaint(context) {
   const hex = value => `#${String(value).replace(/^#/, '').slice(0, 6).toUpperCase()}`;
   const roles = context.roles;
-  return arrangementPaint(hex(context.colors.accent), hex(roles?.background ?? context.colors.background), hex(roles?.text ?? context.colors.text), colorContrast, applyColorTransform);
+  return arrangementPaint(hex(context.colors.accent), hex(roles?.background ?? context.colors.background), hex(roles?.text ?? context.colors.text), colorContrast);
 }
 
 /**
@@ -343,7 +343,7 @@ export function attachArrangementTags(entries, tags, smartArtTags) {
 const modelId = (number, role, index = 0) => `{${String(number).padStart(8, '0')}-${String(role).padStart(4, '0')}-4${String(index).padStart(3, '0')}-8000-000000000000}`;
 const ROLE = Object.freeze({doc: 1, node: 2, parent: 3, sibling: 4, connection: 5, shape: 6});
 const srgb = '<a:scrgbClr r="0" g="0" b="0"/>';
-const schemeXml = color => color.lumMod !== undefined ? `<a:schemeClr val="${color.slot}"><a:lumMod val="${color.lumMod}"/><a:lumOff val="${color.lumOff}"/></a:schemeClr>` : `<a:schemeClr val="${color.slot}"/>`;
+const schemeXml = color => color.lumMod !== undefined ? `<a:schemeClr val="${color.slot}">${color.satMod !== undefined ? `<a:satMod val="${color.satMod}"/>` : ''}<a:lumMod val="${color.lumMod}"/><a:lumOff val="${color.lumOff}"/></a:schemeClr>` : `<a:schemeClr val="${color.slot}"/>`;
 
 /** The `a:pPr` and `a:r` elements of one node: core's size, the entry's runs with their typeface, weight, slant and language. */
 function nodeParagraph(record, index) {

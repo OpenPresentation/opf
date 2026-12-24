@@ -17,8 +17,8 @@ export const CHART_SUNBURST_TINT_MAX = 0.7;
 
 /** 0.38: the stock chart's up/down bars: c:upDownBars/c:gapWidth, the chart designer's candlestick bodies. */
 export const CHART_STOCK_GAP_WIDTH = 70;
-/** The width of the stock chart's high-low wick, in points (c:hiLowLines a:ln w 12700). */
-export const CHART_STOCK_WICK_WIDTH = 1;
+/** The width of the stock chart's high-low wick, in points (c:hiLowLines a:ln w 19050). */
+export const CHART_STOCK_WICK_WIDTH = 1.5;
 
 /** One segment of a sunburst. */
 export interface ChartSunburstNode {

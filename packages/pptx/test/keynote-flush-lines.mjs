@@ -3,8 +3,8 @@
 // counts a trailing space when it aligns a paragraph. Keynote does not count it, so right-aligned and centered lines overhang by a space
 // there. A left-to-right line is now written without the whitespace (it belongs to the line break, not to the line), in the unshifted box;
 // PowerPoint measured the same ink edges (2026-11-25). The tag of the line keeps the whitespace as its soft boundary's separator, so import
-// joins the lines as they were authored. Every right-to-left line, every line with any right-to-left run and every line of a right-to-left
-// deck is exported exactly as before (pinned below by hashes of the 0.36.0 export of the same deck).
+// joins the lines as they were authored. Every line of a right-to-left deck is exported exactly as before (pinned below by hashes of the
+// 0.36.0 export of the same deck); a line with Hebrew or Arabic phrases in a left-to-right deck is written like any other since opf#1672.
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -91,7 +91,7 @@ assert.deepEqual(imported.slides[10].blocks[0].text, deck.slides[10].blocks[0].t
 assert.ok(lines(7).length >= 3, 'the hyphenated paragraph wraps');
 assert.ok(lines(7).every(line => !/\s$/.test(line.text)));
 
-// 4. Right-to-left lines, lines with any right-to-left run and the lines of a mixed paragraph are exported exactly as 0.36.0 exported them
+// 4. Right-to-left lines are exported exactly as 0.36.0 exported them
 // (hashes of every slide part and of all the tag parts of the 0.36.0 export of this deck: Arabic and Hebrew paragraphs, headings and a
 // caption, start-aligned, centered and end-aligned, and a left-to-right paragraph that holds Hebrew and Arabic phrases).
 // DD-07b re-pinned every digest to the measured export: the deck names no theme, so it draws on the engine defaults, studio's now (Figtree
@@ -108,14 +108,18 @@ const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex').sl
 // '5e6a86dee9a9e6d6' and tags '34ef614681c71eb0'.
 // opf#1873 re-pinned slides 1 to 5: their English lines (the headings, and one body line of slides 1, 2 and 5) are written lang="en-US" beside
 // the deck's language (altLang), because PowerPoint drew them from right to left. Nothing else differs, and the tags are the same bytes.
-const SLIDES = ['328cb7d4a68dbd1b', '07cbb282c1fabbda', '8197247f4ad50a7c', '5e25926ef702466f', '5d0a4ca277ac94b7', '54f415ef1054cb7c', '05dcca8e4e017450'];
+// opf#1672 re-pinned slides 6 and 7, the mixed paragraphs of the left-to-right deck: each states rtl="0", each Hebrew or Arabic phrase is a run
+// of its own language, and the lines leave out the space at their soft wrap and stand in the unshifted box. In PowerPoint every line has the
+// preview's word order and lies within 3 px of it at 1920 wide (2026-12-23). Eight tags moved with them (the separators of six lines and the
+// two slide records); every other part is the same bytes. Previous '54f415ef1054cb7c', '05dcca8e4e017450' and tags '7d2629ab40e1645a'.
+const SLIDES = ['328cb7d4a68dbd1b', '07cbb282c1fabbda', '8197247f4ad50a7c', '5e25926ef702466f', '5d0a4ca277ac94b7', '2b8f144ec4cac3d0', '85501d959661ab0a'];
 SLIDES.forEach((expected, index) => assert.equal(hash(rtlParts[`ppt/slides/slide${index + 1}.xml`]), expected, `slide ${index + 1} of the right-to-left deck is unchanged from 0.36.0 (as re-pinned in DD-07b)`));
 const tagNames = Object.keys(rtlParts).filter(name => name.startsWith('ppt/tags/')).sort();
 const all = crypto.createHash('sha256');
 for (const name of tagNames) { all.update(name); all.update(rtlParts[name]); }
 assert.equal(tagNames.length, 40);
 // FR-17 re-pinned the tags (2026-12-16): the document and slide tags store the record's current key form, so opfSlide4 to opfSlide7 write design.align where they wrote design.contentAlignment (compared tag by tag with the export of origin/main bf894c8a7: 40 tags, only those four differ, each only in that key, 22 bytes shorter); previous '77327cc093adfb30'.
-assert.equal(all.digest('hex').slice(0, 16), '7d2629ab40e1645a', 'the tags of the right-to-left deck are unchanged from 0.36.0 (as re-pinned in DD-07b), except the key rename of FR-17 (contentAlignment to align) and the title boxes of FR-19 (slides 6 and 7)');
+assert.equal(all.digest('hex').slice(0, 16), '8dc70d0d8150de50', 'the tags of the right-to-left deck are unchanged from 0.36.0 (as re-pinned in DD-07b), except the key rename of FR-17 (contentAlignment to align) the title boxes of FR-19 and the mixed lines of opf#1672 (slides 6 and 7)');
 // Their import is unchanged as well: the lines rejoin with their whitespace in the runs.
 const rtlBack = await fromPptx(await toPptx(rtlDeck));
 rtlDeck.slides.forEach((authored, index) => { if (authored.blocks?.[0]?.text) assert.equal(textOf(rtlBack.slides[index].blocks[0].text), authored.blocks[0].text, `right-to-left slide ${index + 1} imports as authored`); });

@@ -143,24 +143,24 @@ describe("the header row (LH-81)", () => {
     const chart = { type: "column", data: quarters(["Current", "Baseline"]) };
     const header = chartHeader(chart, resolveChartData(chart), geometry);
     assert.equal(header.caption, undefined);
-    assert.equal(header.legend.box.x, box.x + 10);
+    assert.equal(header.legend.box.x, box.x, "at the chart box's edge, under the title");
   });
 
   test("the legend shares the caption's row when both fit, and takes the next row otherwise", () => {
     const chart = { type: "column", axisTitles: { value: "Signal" }, data: quarters(["Current", "Baseline"]) };
     const wide = chartHeader(chart, resolveChartData(chart), geometry);
     assert.equal(wide.legend.box.y, wide.caption.box.y);
-    assert.ok(wide.legend.box.x + wide.legend.box.width <= box.x + box.width - 10 + 1e-6, "the legend ends the row");
+    assert.ok(wide.legend.box.x + wide.legend.box.width <= box.x + box.width + 1e-6, "the legend ends the row");
     const narrow = chartHeader(chart, resolveChartData(chart), { ...geometry, box: { ...box, width: 420 } });
     assert.ok(narrow.legend.box.y > narrow.caption.box.y);
-    assert.equal(narrow.legend.box.x, box.x + 10);
+    assert.equal(narrow.legend.box.x, box.x);
     assert.ok(narrow.height > wide.height);
   });
 
   test("right to left, the caption starts at the right edge", () => {
     const chart = { type: "column", axisTitles: { value: "Signal" }, data: quarters(["Current", "Baseline"]) };
     const header = chartHeader(chart, resolveChartData(chart), { ...geometry, direction: "rtl" });
-    assert.ok(Math.abs(header.caption.box.x + header.caption.box.width - (box.x + box.width - 10)) < 1e-6);
+    assert.ok(Math.abs(header.caption.box.x + header.caption.box.width - (box.x + box.width)) < 1e-6);
     assert.ok(header.legend.box.x < header.caption.box.x);
   });
 

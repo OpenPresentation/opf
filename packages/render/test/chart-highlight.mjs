@@ -131,8 +131,12 @@ for (const id of Object.keys(CHART_TYPES)) {
 // 8. Pie and doughnut: categories are slices; the legend keys follow; a series name is dropped.
 for (const type of ['pie', 'doughnut']) {
   const svg = render({ type, data: { columns: ['Region', 'Share'], rows: [['EMEA', 40], ['APAC', 35], ['AMER', 25]] }, highlight: { categories: ['APAC'] } });
-  assert.deepEqual(colorsOf(svg, /\.data\.rows\.\d\.1$/), [expected.muted, expected.accent, expected.muted], `${type} slices`);
-  assert.deepEqual(colorsOf(svg, /\.data\.rows\.\d\.0$/), [expected.muted, expected.accent, expected.muted], `${type} legend keys`);
+  // Two muted slices take a gray each, so the legend still tells them apart.
+  const slices = colorsOf(svg, /\.data\.rows\.\d\.1$/);
+  assert.equal(slices[1], expected.accent, `${type} highlighted slice`);
+  assert.equal(new Set(slices).size, 3, `${type}: a gray per muted slice`);
+  for (const gray of [slices[0], slices[2]]) { const channels = [1, 3, 5].map((at) => parseInt(gray.slice(at, at + 2), 16)); assert.ok(Math.max(...channels) - Math.min(...channels) < 16, `${type}: ${gray} is a gray`); }
+  assert.deepEqual(colorsOf(svg, /\.data\.rows\.\d\.0$/), slices, `${type} legend keys`);
 }
 {
   const diagnostics = [];
@@ -176,7 +180,8 @@ for (const type of ['pie', 'doughnut']) {
   const schemed = render({ data: one, highlight: { categories: ['Q1'], related: ['Q2'] } }, {}, { colorScheme: { ...scheme, related: '#654321' } });
   assert.equal(colorsOf(schemed, /\.data\.rows\.1\.1$/)[0], '#654321');
   const pie = render({ type: 'pie', data: one, highlight: { categories: ['Q1'], related: ['Q2'] } });
-  assert.deepEqual(colorsOf(pie, /\.data\.rows\.\d/).slice(0, 3), [expected.accent, expected.related, expected.muted]);
+  assert.deepEqual(colorsOf(pie, /\.data\.rows\.\d/).slice(0, 2), [expected.accent, expected.related]);
+  assert.equal(new Set(colorsOf(pie, /\.data\.rows\.\d\.1$/)).size, one.rows.length, 'every other slice has a gray of its own');
 }
 
 // 12. 0.38: dataLabels.marks. Labels by tier and by name on a column chart and a pie; the marks keep their colors; the value axis stays

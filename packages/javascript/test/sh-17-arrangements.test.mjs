@@ -197,10 +197,10 @@ test('list blocks are the entries: each on a card of the design, arrows between,
   assert.equal(crowded.arrangements, undefined);
 });
 
-test('the arrows\' paint: the primary lightened 40%, a color SmartArt\'s colors part names exactly', () => {
-  const paint = arrangementPaint('#1F6FB2', '#FFFFFF', '#111111', colorContrast, applyColorTransform);
+test('the arrows\' paint: a soft tint of the primary, 40% lighter, a color SmartArt\'s colors part names exactly', () => {
+  const paint = arrangementPaint('#1F6FB2', '#FFFFFF', '#111111', colorContrast);
   assert.deepEqual([paint.arrow.slot, paint.arrow.lumMod, paint.arrow.lumOff], ['accent1', 60000, 40000]);
-  assert.equal(paint.arrow.hex, applyColorTransform('#1F6FB2', { lumMod: 60000, lumOff: 40000 }));
+  assert.equal(paint.arrow.hex, '#79A9D1', '40% of the way to white');
 });
 
 test('the SmartArt domain of the linear arrangements', () => {

@@ -78,7 +78,9 @@ export const HISTOGRAM_SELECTION=Object.freeze({slideIndex:2,seriesIndex:1,point
 // Previous: {bytes:244963,sha256:'48bae71da45bc3142f14d76227a707b4258cbe361879f243d8d7d37d6545cf0c'}.
 // opf#1554 (2026-12-23), compared part by part with the export of origin/main 58d7386f3: only ppt/charts/chart7.xml differs, the inner plot of a bar chart with a value below zero.
 // Previous: {bytes:239947,sha256:'8fbb0079155ccbdd65641ac8c2b8f8dec1644eb5cd39255a645fe6a0892f8502'}.
-export const HISTOGRAM_SOURCE_ARCHIVE=Object.freeze({bytes:239952,sha256:'8ea35505bdbff81e591519414d4de01d7ab50c63623d05c6b0d1669cf961a469'});
+// Chart and column defaults (2026-12-23, the owner's yes to the drawing changes with before and after pictures). Part-by-part comparison with the export of origin/main 2c6d2c097 (which reproduces the previous pin): only ppt/charts/chart7.xml (gapWidth 80, was 150, and the caption's edge) and the column gap of slideLayout20, 38, 41, 44 and 45 differ.
+// Previous: {bytes:239952,sha256:'8ea35505bdbff81e591519414d4de01d7ab50c63623d05c6b0d1669cf961a469'}.
+export const HISTOGRAM_SOURCE_ARCHIVE=Object.freeze({bytes:239945,sha256:'fd684bfdc14f7f4f97cf43d4c4b208854a180a2901ac31016d1a047449a152c1'});
 export const HISTOGRAM_SOURCE_ARCHIVE_BEFORE_RR105_PICTURE=Object.freeze({bytes:184592,sha256:'04c92723efe8485678dc087ab88506486542aee860ad7bc4db11005600ab55fb'});
 const keys=(value,names)=>assert.deepEqual(Object.keys(value).sort(),[...names].sort());
 const modelHash=value=>digest(Buffer.from(JSON.stringify(value)));
