@@ -1,0 +1,18 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "opf",
+  "displayName": "OpenPresentation (OPF)",
+  "version": "0.38.1",
+  "description": "Write, check and show slide decks in the Open Presentation Format, an open JSON format, and export them to PowerPoint, PDF and PNG.",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "Make a five-slide update on our Q3 results with a revenue chart, and show it in the OPF viewer",
+    "Turn these notes into a short decision deck in OPF and check it",
+    "Show me the OPF themes and layouts that suit a board update"
+  ],
+  "author": { "name": "OpenPresentation", "url": "https://www.openpresentation.org" },
+  "homepage": "https://www.openpresentation.org",
+  "repository": "https://github.com/OpenPresentation/opf",
+  "license": "MIT",
+  "keywords": ["presentations", "slides", "pptx", "powerpoint", "opf", "decks"]
+}

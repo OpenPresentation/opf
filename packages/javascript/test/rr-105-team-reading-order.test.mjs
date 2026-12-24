@@ -12,3 +12,12 @@ test('a team of three cards has no opf/reading-order', () => {
   const deck = { language: 'en-US', slides: [{ title: 'Top', blocks: [card('Alice Moreno', 'Operations'), card('Ben Okafor', 'Finance'), card('Chen Wei', 'Engineering')] }] };
   assert.ok(!rules(deck).includes('opf/reading-order'));
 });
+
+test('opf#1876: a row of groups reads group by group when one heading is much longer', () => {
+  const group = (name, text) => ({ surface: 'card', blocks: [{ text: [{ text: name, bold: true }] }, { text }] });
+  const long = 'The night crew that keeps the harbor lights, the pumps and the fuel barge running until the early morning boat leaves at six';
+  for (const direction of ['ltr', 'rtl']) {
+    const deck = { language: 'en-US', design: { direction }, slides: [{ title: 'Three crews', composition: { mode: 'row' }, blocks: [group('Dock crew', 'Ties up each boat.'), group(long, 'Logs every fault it finds.'), group('Ticket crew', 'Sells tickets.')] }] };
+    assert.ok(!rules(deck).includes('opf/reading-order'), direction);
+  }
+});

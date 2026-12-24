@@ -2,6 +2,29 @@
 
 ## Unreleased
 
+## 0.38.1 (2026-12-24)
+
+- A key that sounds right but isn't OPF now gets an answer instead of "Review it against this object's schema". `opf/schema` says where the content goes and offers a fix that moves it with every value kept: `list` on a slide or block is `items`; `value`, `label` and a metric's other fields on a block go inside `metric`; `content` and region names such as `body` and `lead` on a slide go into `blocks`, the name as the block's `region`; `background` on a slide, and `theme`, `colorScheme`, `fontScheme` or `background` on the deck, go inside `design`; `speakerNotes` is `notes`. The fixes are not marked safe, so `opf fix` doesn't apply them on its own.
+
+- A metric can write a big number with K, M or B: `"format": "short"` draws 1250000 as 1.25M, and `"$short"` as $1.25M. It works in `metric.format` and in the format of a computed change. A new warning, `opf/metric-format-unscaled`, reports a format such as `$#,##0.0M` on a number it doesn't scale (it draws $1,250,000.0M).
+
+- Output-changing: PNG files, raster PDFs and the pictures inside PowerPoint files draw emoji in color, as browsers do. They were
+black silhouettes. resvg paints a dark box over 294 of the glyphs of Noto Color Emoji (every flag, 📦, 💻, ⚠️), so the renderer
+has it draw those from the font's second set of drawings. Where only the monochrome Noto Emoji is loaded, it still draws, and
+so it does in the vector PDF.
+
+- Validation, drawing and export take less time, with the same output: every file made from the example decks is byte-identical. A slide that has not changed is laid out once and reused while its deck is validated, drawn and exported. Node uses the validators compiled at build time instead of compiling the schemas in every process. The renderer encodes a font file only when a slide embeds the whole face, and draws up to four PNG slides at a time. PowerPoint import and export parse each part of the file once. The `opf` command keeps its compiled code in Node's compile cache (`NODE_DISABLE_COMPILE_CACHE=1` turns it off).
+
+- PNG output, raster PDF and the picture fallbacks in PowerPoint files are drawn by `resvg-napi` 0.15.2 (resvg 0.50) in place of `@resvg/resvg-js` (resvg 0.34). Install `resvg-napi@0.15.2` where you installed `@resvg/resvg-js`; the old package is no longer used. Picture sizes stay the same and slides look the same: of 2,080 example slides, 82 differ at review scale, mostly in the edges of blurred shadows and scaled pictures. An SVG passed to `toPng` or `toPdf` no longer loads pictures from file paths, only from `data:` URLs. Text inside an SVG picture is drawn with the slide instead of being flattened to a bitmap first, so it is smoother.
+
+- sharp 0.35.6 (was 0.35.5), which decodes WebP and rotated JPEG pictures, fixes several memory leaks. The accepted range stays `^0.35.5`.
+
+- The skills `opf-author`, `opf-export` and `opf-layout` keep their instructions and move long reference detail (templates, type and numbering, PPTX approximations, Keynote differences, sizes, overlays and surfaces, multilingual slides) into `references/`, so that an assistant that loads only the first 24,000 bytes of a skill reads all of it.
+
+- The install line of the README, the CLI README and the first-deck guide now includes the renderer and the PowerPoint engine. It installed the CLI alone, so the next line, `opf convert deck.opf.json deck.pptx`, stopped with `peer-not-installed`.
+
+- Words inside an SVG picture, such as a logo set in Arial, and the labels of a diagram exported with `--diagrams picture` are drawn again in PNG files, raster PDFs and the picture fallbacks of PowerPoint files. When the deck's own fonts left out Roboto, the picture stayed and its words were missing.
+
 ## 0.38.0 (2026-12-22)
 
 - DD-30: PPTX exports can embed the deck's open fonts, so PowerPoint shows Figtree, Lora or Red Hat Display on a machine that does not have them. `toPptx(deck, {fonts, embedFonts: "open"})` writes each typeface the file names whose font-policy row is openly licensed (OFL-1.1, Apache-2.0, MIT, UFL-1.0) and whose OS/2 permissions allow an editable document, in every style link the fonts handle holds (regular, bold, italic, bold italic), as whole, unchanged TrueType faces inside EOT parts (`ppt/fonts/*.fntdata`, `p:embeddedFontLst`, `embedTrueTypeFonts`). A licensed font, or an open replacement drawn under a licensed font's name, is never embedded; an open typeface that could not be embedded is a `font-not-embedded` diagnostic (`pptx/font-not-embedded`, info, in core's report). The library default stays `"none"`, so existing exports keep their bytes; core's `convert` passes `embedFonts` through, `opf convert` embeds by default (`--embed-fonts none` opts out) and the MCP viewer's PPTX export embeds. Import reads an embedded file as the same file without fonts. The studio default deck of eight slides grows by about 140 KB.

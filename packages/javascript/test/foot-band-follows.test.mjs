@@ -47,3 +47,23 @@ test('DD-44: a verdict with a bold label keeps its band when the text is measure
   const note = result.items.find((item) => item.path.endsWith('blocks.2.text'));
   assert.ok(note.box.height >= note.text.placement.height - 0.01, 'the band holds the height its placed lines take');
 });
+
+test('a short text right after a sized badge or picture stays beside it, not in the foot band (opf#1747)', () => {
+  const short = { text: 'Forty-two sites passed the audit, eight more than last year.' }, badge = { shape: 'star5', size: { widthPx: 140 }, text: '42' };
+  const photo = { image: { src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAAAJRU5ErkJggg==', alt: 'A star' }, size: { widthPx: 140 } };
+  const drawn = (slide, options = {}) => {
+    const result = composeSlide(slide, { width: 1280, height: 720, ...options });
+    return { result, text: result.items.find((entry) => entry.path.endsWith('.text') && entry.text?.lines.join(' ').startsWith('Forty-two')), mark: result.items.find((entry) => entry.field === 'shape' || entry.field === 'image') };
+  };
+  for (const block of [badge, photo]) {
+    const { text, mark } = drawn({ title: 'Certified sites', blocks: [block, short] });
+    assert.ok(!text.emphasis, 'no band');
+    assert.ok(text.box.x >= mark.box.x + mark.box.width && text.box.y >= mark.box.y && text.box.y + text.box.height <= mark.box.y + mark.box.height, 'the text is beside the mark, level with it');
+  }
+  const layout = { name: 'Media', direction: 'column', regions: [{ name: 'title' }, { direction: 'row', regions: [{ name: 'media', accepts: ['shape', 'image'] }, { name: 'body', accepts: ['text'] }] }] };
+  const inRegion = drawn({ title: 'Certified sites', blocks: [badge, short] }, { layout });
+  assert.ok(!inRegion.text.emphasis && inRegion.text.box.x > inRegion.mark.box.x + inRegion.mark.box.width, 'the text keeps its body region');
+  // An unsized shape fills the body, and a block between the badge and the text parts them: the band stays.
+  assert.ok(drawn({ title: 'Certified sites', blocks: [{ shape: 'star5', text: '42' }, short] }).text.emphasis);
+  assert.ok(drawn({ title: 'Certified sites', blocks: [badge, { chart: { type: 'bar', data: { labels: ['A', 'B'], series: [{ name: 'Sites', values: [20, 22] }] } } }, short] }).text.emphasis);
+});

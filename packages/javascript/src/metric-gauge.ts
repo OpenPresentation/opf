@@ -10,9 +10,9 @@
 // Browser-safe and synchronous: no fonts, DOM or network.
 import { CHART_BAND_NEUTRAL_CONTRASTS, chartBandFill, chartBandRanges, chartBandOrderDiagnostic, neutralFill, readChartBands, type ChartBandColors, type ChartBandRange, type ChartBandSpec } from './chart-bands.js';
 import { colorContrast } from './color.js';
-import { formatDataNumber } from './chart-data.js';
 import type { LayoutBox, TextStyle } from './composition.js';
 import type { MetricDataDiagnostic, ResolvedMetric } from './metric-data.js';
+import { formatMetricNumber } from './metric-format.js';
 import { NUMBER_GROUPING_MIN } from './number-grouping.js';
 import { formatNumber } from './numerals.js';
 import { mixOklab, srgbToOklab } from './oklab.js';
@@ -66,7 +66,7 @@ export function metricGaugeSpec(metric: unknown): { min: number; max: number; ba
 
 /** A number written as a metric's value is: with the value's number format when it has one, else the metric's number rules (grouped by the deck language). */
 export function metricGaugeNumber(value: number, format: string | undefined, language: string | undefined): string {
-  return format !== undefined ? formatDataNumber(value, format, language) : formatNumber(value, language, { group: Math.abs(value) >= NUMBER_GROUPING_MIN });
+  return format !== undefined ? formatMetricNumber(value, format, language) : formatNumber(value, language, { group: Math.abs(value) >= NUMBER_GROUPING_MIN });
 }
 
 /**

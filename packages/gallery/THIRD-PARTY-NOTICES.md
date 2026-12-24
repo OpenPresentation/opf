@@ -57,7 +57,7 @@ SOFTWARE.
 
 ## Tabler outline (`tabler`)
 
-- Package: [@tabler/icons](https://www.npmjs.com/package/@tabler/icons) 3.51.0
+- Package: [@tabler/icons](https://www.npmjs.com/package/@tabler/icons) 3.60.0
 - Homepage: https://tabler.io/icons
 - License: MIT
 - Copyright (c) 2020-2026 Paweł Kuna

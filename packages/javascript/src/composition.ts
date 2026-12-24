@@ -34,7 +34,7 @@ import {chartNumericAxes} from './chart-numeric-axes.js';
 import {chartDrawPlan} from './chart-fallback.js';
 import {intrinsicImageAspect,intrinsicImageSize} from './image-aspect.js';
 import {embedAspect} from './embed.js';
-import {designIconLevels,isTitleSlideLayout,itemAlignment,layoutType,listBulletStyle,resolveDesignHints,type DesignAlignment,type DesignSurface,type ResolvedDesignHints,type TitleStyle} from './design-hints.js';
+import {designIconLevels,isTitleSlideLayout,itemAlignment,layoutType,listBulletStyle,resolveDesignHints,resolveFurnitureContent,type DesignAlignment,type DesignSurface,type ResolvedDesignHints,type TitleStyle} from './design-hints.js';
 import {normalizeBlockRule,normalizeTitleRule,type BlockRuleSpec,type RulePosition,type TitleRuleSpec} from './title-rule.js';
 import {visualReadingOrder} from './reading-order.js';
 import { distributeWins } from './block-place-checks.js';
@@ -1985,12 +1985,11 @@ export function layoutFurniture(input: unknown, options: ComposeSlideOptions = {
   const insets=compositionInsets(settings.padding,Math.min(width,height),.08,furnitureRtl);
   const edge=Math.min(insets.top,width*.25)/2,footEdge=Math.min(insets.bottom,width*.25)/2;
   const error=(path:string,message:string,code:LayoutDiagnostic['code']='text-overflow')=>diagnostics.push({code,path,message});
-  // FR-18: the text fields of design.header and design.footer, each resolved on its own (slide, layout record, deck, theme); the zones that
-  // draw are the slide's header or footer when it names a zone (start, center, end) or is "none", else the deck's, so a slide that only
-  // restyles its footer keeps the deck's zones.
+  // Resolve the text style independently of the zones and their visibility.
   const looks=resolveDesignHints({slide,layout:options.layout,theme:{design:options.themeDesign},presentation:options.presentation,slideIndex:options.slideIndex});
   for(const kind of ['header','footer'] as const){
-    const own=record(slide.design)[kind],local=own==='none'||(own!==null&&typeof own==='object'&&!Array.isArray(own)&&['start','center','end'].some(zone=>(own as Record<string,unknown>)[zone]!==undefined)),value=local?own:options.presentation?.design?.[kind];
+    const {source,value}=resolveFurnitureContent(record(slide.design)[kind],record(record(options.layout).design)[kind],options.presentation?.design?.[kind],record(options.themeDesign)[kind]);
+    const local=source==='slide';
     if(value===undefined||value==='none')continue;
     // FR-18: design.footer.fontSize (points, 4/3 reference pixels each) replaces the 13 px default; either is raised to the readability floor.
     const look=looks[kind],size=look?.fontSize!==undefined?gridFontSize(look.fontSize*4/3*scale,minimum):defaultSize;
@@ -4568,7 +4567,7 @@ export interface RichTextFragment {
   kind?: 'tab' | 'marker';
   text: string; runIndex: number; start: number; end: number;
   x: number; width: number; fontSize: number; baselineShift: number;
-  /** A marker only: the size the exporter writes (the marked run's size); `fontSize` is the glyph PowerPoint draws for it (2/3). */
+  /** A marker, superscript or subscript: the size of the text it belongs to, which the exporter writes; PowerPoint itself draws a raised or lowered run at 2/3 of it. `fontSize` is the size drawn here. */
   nominalSize?: number;
   style: TextStyle; run: RichTextRun;
 }
@@ -4752,7 +4751,7 @@ function richTextLayouter(input: readonly (string | RichTextRun)[], box: LayoutB
         const a=Math.max(start,entry.start),b=Math.min(end,entry.end);if(b<=a)continue;
         const text=whole.slice(a,b),normalSize=entry.run.fontSize!==undefined?entry.run.fontSize*4/3*ratio:fontSize;
         const script=entry.run.superscript||entry.run.subscript;
-        const size=script?paint(normalSize*0.7):paint(normalSize),baselineShift=entry.run.superscript?-normalSize*.35:entry.run.subscript?normalSize*.2:0;
+        const size=script?paint(normalSize*0.7):paint(normalSize),nominal=script?{nominalSize:paint(normalSize)}:{},baselineShift=entry.run.superscript?-normalSize*.35:entry.run.subscript?normalSize*.2:0;
         const measure=textWidthMeasurer(entry.style,options.textMeasurement);
         let cursor=0;
         for(const [index,segment] of text.split('\t').entries()) {
@@ -4760,12 +4759,12 @@ function richTextLayouter(input: readonly (string | RichTextRun)[], box: LayoutB
             const tabStart=a+cursor,tabWidth=measure(' ',size)*4;
             if(!Number.isFinite(tabWidth)||tabWidth<=0)throw new RangeError('Rich text tabs require a positive finite measured space advance.');
             const next=(Math.floor(x/tabWidth+1e-9)+1)*tabWidth;
-            result.push({kind:'tab',text:'\t',runIndex:entry.runIndex,start:tabStart-entry.start,end:tabStart-entry.start+1,x,width:next-x,fontSize:size,baselineShift,style:entry.style,run:entry.run});
+            result.push({kind:'tab',text:'\t',runIndex:entry.runIndex,start:tabStart-entry.start,end:tabStart-entry.start+1,x,width:next-x,fontSize:size,...nominal,baselineShift,style:entry.style,run:entry.run});
             x=next;cursor++;
           }
           if(segment) {
             const width=measure(segment,size),segmentStart=a+cursor;
-            result.push({text:segment,runIndex:entry.runIndex,start:segmentStart-entry.start,end:segmentStart-entry.start+segment.length,x,width,fontSize:size,baselineShift,style:entry.style,run:entry.run});
+            result.push({text:segment,runIndex:entry.runIndex,start:segmentStart-entry.start,end:segmentStart-entry.start+segment.length,x,width,fontSize:size,...nominal,baselineShift,style:entry.style,run:entry.run});
             x+=width;cursor+=segment.length;
           }
         }
@@ -5934,6 +5933,8 @@ const PULL_DROP = Symbol('opf.pullDrop');
 const PULL_GROWN_TARGET = .75;
 /** LH-68: each tile metric's fitted sizes as a stack, by item path and role: the floor of its tile's sizes. */
 const TILE_FLOORS = Symbol('opf.tileFloors');
+/** opf#1780: the difference in lines between the longest and the shortest heading of a row of cards at which the row stops sharing its lines. */
+const HEADING_HOLE_LINES = 3;
 /** LH-06: the longest last text that becomes a foot band, and the longest that becomes a pill beside a lone long text, in characters. */
 export const EMPHASIS_BAND_MAX_CHARACTERS = 60, EMPHASIS_PILL_MAX_CHARACTERS = 30;
 /** LH-06 (widened): a last text of up to this many characters is a foot band when it follows two or more charts or tables (a takeaway). */
@@ -7437,6 +7438,10 @@ function composeVariant(input: unknown, options: ComposeSlideOptions, before: Tr
     return next && collect.has('metric-figure') && readsAsWellFigure(before, trackQuality(next, options), floor) ? next : current;
   };
   if (!fired.size || reads(ruled)) return figure(core, ruled);
+  // A figure that wraps only makes the arrangement read worse, whatever the rules do: with the figure on one line every rule may still read
+  // well, so that is tried before any rule is dropped (a row of numbers whose longest one wrapped lost the accent rule of its title).
+  const lined = figure(core, ruled);
+  if (lined !== undefined && lined !== ruled && portraitsRead(lined)) return lined;
   // As guardedCompose: without the rules, then each rule that fired added on its own while the arrangement still reads as well.
   let kept: ReadonlySet<GuardedRule> = NO_RULES, best = unruled();
   // FR-14 q6 (LH-50): an eyebrow takes no width from the text it labels, so in a growth step (growBody's `held`) it reads well when it reads
@@ -7853,13 +7858,13 @@ function readsAsWell(before: TrackQuality, after: TrackQuality, floor: number): 
 }
 /**
  * LH-39: readsAsWell, or a figure set on one line at a smaller size. A figure split across lines ("$1." over "24M") reads as badly as an
- * overflow, so `after` may take a smaller size for a metric value that was split in `before` (and only for one), when it splits fewer
+ * overflow, so `after` may take a smaller size for metric values (the split one, and those beside it that share its size), when it splits fewer
  * words, nothing else reads worse and no size falls under the floor.
  */
 function readsAsWellFigure(before: TrackQuality, after: TrackQuality, floor: number): boolean {
   if (readsAsWell(before, after, floor)) return true;
   if (after.overflows > before.overflows || after.splitWords > before.splitWords || after.splitValues.size >= before.splitValues.size || after.narrow > before.narrow || after.measure < before.measure - .01 || after.shortPlots > before.shortPlots) return false;
-  for (const [path, size] of before.blocks) if ((after.blocks.get(path) ?? Infinity) < size - FONT_GRID_EPSILON && !before.splitValues.has(path)) return false;
+  for (const [path, size] of before.blocks) if ((after.blocks.get(path) ?? Infinity) < size - FONT_GRID_EPSILON && !before.splitValues.has(path) && !path.endsWith(':value')) return false;
   return after.size >= floor - FONT_GRID_EPSILON;
 }
 /**
@@ -8434,12 +8439,12 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   // LH-155 with LH-158: a low stack over a measured picture, placed at the foot and scored after composing (STACK_PLACE).
   let stackPlace: { room: number; alignment: PictureTextAlignment; input: Omit<PictureTextInput, 'places' | 'panel'>; keyed: boolean; explicit?: PictureTextAnchor } | undefined;
   // FR-19: the size a heading requests (requestedRunSize, or design.title.fontSize, design.titleSlide.title.fontSize on a title slide, or
-  // design.subtitle.fontSize), in points, with the size its fit starts from: the role size for a heading whose runs carry their sizes (a run
-  // without one draws at the role size beside them), the requested size for a design size.
+  // design.subtitle.fontSize), in points, with the size its fit starts from: the design size, or without one the role size, for a heading
+  // whose runs carry their sizes (a run without one draws at it beside them, and no line is lower), the requested size for a design size.
   const requestedHeading = (field: string, value: unknown, fieldPath: string, role: number): { size: number; requested: number; path: string } | undefined => {
     if (field !== 'title' && field !== 'subtitle' && field !== 'tag') return undefined;
-    const run = requestedRunSize(value);
-    if (run) return { size: run.size, requested: role, path: `${fieldPath}.${run.index}` };
+    const run = requestedRunSize(value), look = field !== 'tag' && fieldPath.endsWith(`.${field}`) ? hints[field]?.fontSize : undefined;
+    if (run) return { size: run.size, requested: look === undefined || look === 'auto' ? role : look * 4 / 3 * scale, path: `${fieldPath}.${run.index}` };
     // The LH-76 qualifier (a subtitle item on the title's path) keeps the subtitle's role size.
     if (field === 'tag' || !fieldPath.endsWith(`.${field}`)) return undefined;
     const own = hints[field]?.fontSize;
@@ -9387,6 +9392,9 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const note = (): { block: number; shape: 'band'; note: true } | undefined => ruleOn('note-band') && closingNote(flowed, last) ? { block: last.index, shape: 'band', note: true } : undefined;
     const text = ruleOn('emphasis-band') ? plainText(last.block) : undefined;
     if (text === undefined) return note();
+    // opf#1747: a picture or shape the author sized (a badge) and the short text right after it are one statement: the text stays beside it.
+    const previous = record(flowed[flowed.length - 2]!.block);
+    if ((previous.shape !== undefined || previous.image !== undefined) && !Array.isArray(previous.blocks) && blockSize(previous) !== undefined) return undefined;
     const length = [...text].length, before = flowed.slice(0, -1).map((entry: { block: unknown }) => plainText(entry.block));
     const long = (other: string | undefined) => other === undefined || [...other].length > EMPHASIS_BAND_MAX_CHARACTERS;
     if (before.length === 1 && before[0] !== undefined && long(before[0]) && length <= EMPHASIS_PILL_MAX_CHARACTERS) return { block: last.index, shape: 'pill', follows: flowed[0]!.index };
@@ -10881,6 +10889,15 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     return lineCard(node) && (own?.mode === 'row' || own?.mode === 'grid' || own?.anchor !== undefined || own?.distribute !== undefined || !!own?.weights?.length);
   };
   const authorPlaced = (node: Pending): boolean => node.anchor !== undefined || sizeOf(node) !== undefined;
+  // opf#1780: the lines a card's heading (its first text block, when a block follows it) takes at the size the card gives it. A row of
+  // cards whose longest heading is HEADING_HOLE_LINES or more lines longer than its shortest stacks each card by itself.
+  const headingLines = (node: Pending, width: number, own: Composition): number | undefined => {
+    const head = node.children!.slice(0, -1).find(child => child.field === 'text');
+    // Under a label drawn as the card's eyebrow, only a text set in bold is a heading: a plain one is the text the label names.
+    if (!head || (node.eyebrow && !(Array.isArray(head.value) && head.value.every((run: unknown) => record(run).bold === true)))) return undefined;
+    const { size, width: measure } = proseMeasure(head, width), floor = Math.min(size, snapFontSizeUp((own.minFontSizePx ?? 16) * scale));
+    return fitContent('text', head.value, contentText('text', head.value) ?? '', { x: 0, y: 0, width: measure, height: 1e6 }, size, floor, head.path).lines.length;
+  };
   const shareTracks = (nodes: Pending[], boxes: LayoutBox[], settings: Composition, trackPath: string, automatic = false): void => {
     const rowsOf = new Map<number, number[]>();
     nodes.forEach((node, index) => {
@@ -10900,6 +10917,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
         if (!members.every(index => lineCard(nodes[index]!))) continue;
         const kinds = members.map((index, member) => lineKinds(nodes[index]!, widths[member]!));
         if (kinds.some(kind => kind !== kinds[0])) continue;
+        const heads = members.map((index, member) => headingLines(nodes[index]!, widths[member]!, inheritedSettings(settings, nodes[index]!.composition))).filter(lines => lines !== undefined);
+        if (heads.length && Math.max(...heads) - Math.min(...heads) >= HEADING_HOLE_LINES) continue;
       }
       const needs = members.map((index, member) => { const node = nodes[index]!, own = inheritedSettings(settings, node.composition); return node.children!.map(child => trackNeed(child, widths[member]!, own)); });
       const tracks = Array.from({ length: Math.max(...needs.map(list => list.length)) }, (_, k) => Math.max(...needs.map(list => list[k] ?? 0)));
@@ -13614,6 +13633,13 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
             return {...box,y:box.y+(region.anchor==='middle'?spare/2:spare),height:cards?rowHeight:height};
           });
         }
+        const sharedHeight = middleHeights.get(region.name);
+        if (stacked && sharedHeight !== undefined && boxes.length) {
+          const top = cell.y + Math.max(0, cell.height - sharedHeight) / 2;
+          const shift = Math.min(0, top - boxes[0]!.y);
+          if (boxes.length === 1 && cards && !units[0]!.children) boxes = [{ ...cell, y: top, height: Math.min(cell.height, sharedHeight) }];
+          else if (shift) boxes = boxes.map(box => ({ ...box, y: box.y + shift }));
+        }
         // LH-64, LH-04: the rows of cards of a grid (a lone block's card was planned with its neighbors' regions, `lone`).
         const planned: (CardPlacement | undefined)[] = lone ? [lone] : [];
         if (!lone && cards && !bands && !lead && (arrangement === 'grid' || arrangement === 'row')) {
@@ -13653,7 +13679,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
           const drop = gap * CARD_FILL_SPACE;
           if (tile) { wordmarks.add(unit); placeNode(unit, tile, settings, true, undefined, undefined, 'middle', { ...tile, y: tile.y - drop, height: tile.height + drop }); }
           else placeNode(unit, boxes[index]!, settings, cards, listGrid ? 1 : listColumnsOf(region), region.anchor === 'top' || stacked || planned[index] ? undefined : referenceHeights[index], region.anchor, !cards || bands ? undefined : planned[index] ? frames[index] : !stacked ? cellBoxes[index] : units.length === 1 ? cell : undefined);
-          const shift = tile ? undefined : planned[index]?.shift;
+          const shift = tile || (lone && sharedHeight !== undefined) ? undefined : planned[index]?.shift;
           if (shift) for (const item of items.slice(first)) if (item.text && (item.field === 'text' || item.field === 'items' || item.field === 'bullets')) {
             item.box = { ...item.box, y: item.box.y + shift, height: Math.max(scale, item.box.height - shift) };
             item.text = 'listEntries' in item.text ? translateListFit(item.text as ListFit, shift) : translateTextFit(item.text, shift);
@@ -13688,6 +13714,23 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     const headingBelow = (rect: CellRect): boolean => [...rects].some(([name, other]) => (name === 'title' || name === 'subtitle') && other.row >= rect.row + rect.rowSpan
       && other.column < rect.column + rect.columnSpan && other.column + other.columnSpan > rect.column);
     // FR-15 (lone): a region under a written anchor takes its need at that end of its cell (writtenPlace).
+    // #1769: middle-aligned siblings center as one row. Their stacks start at the top
+    // of the tallest stack, including when the anchor came from the split or layout.
+    // A block with its own vertical anchor still places itself independently.
+    const middleRows = new Map<string, LayoutRegion[]>();
+    const middleHeights = new Map<string, number>();
+    for (const region of plan.regions) {
+      const rect = rects.get(region.name), units = unitsOf(region.name);
+      if (!rect || region.bleed || writtenPlace(region) !== 'middle' || (units.length === 1 && units[0]!.anchor?.y !== undefined)) continue;
+      // Elastic media occupy the cell. Tier groups already align their frames and prices.
+      if (!units.every(measuredNode) || units.some(unit => tierGroups.has(unit.path))) continue;
+      const key = rect.row + ':' + rect.rowSpan;
+      middleRows.set(key, [...middleRows.get(key) ?? [], region]);
+    }
+    for (const row of middleRows.values()) if (row.length > 1) {
+      const tallest = Math.max(...row.map(region => regionNeed(region.name, spanWidth(rects.get(region.name)!))));
+      for (const region of row) middleHeights.set(region.name, tallest);
+    }
     const regionCell = (rect: CellRect, region: LayoutRegion): LayoutBox => {
       const cell = physical(logical(rect)), need = centerNeeds.get(`${rect.row}:${rect.rowSpan}`), place = writtenPlace(region);
       return need !== undefined && need < cell.height - 1e-6 ? { ...cell, y: cell.y + (cell.height - need) * (place === 'top' ? 0 : place === 'bottom' ? 1 : .5), height: need } : cell;
@@ -13734,11 +13777,11 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const firstItem = items.length;
       try { arrangement = units.length && rect ? placeRegion(whole ? { ...region, anchor: 'middle' } : region, units, cell, loneCards.get(region.name)) : undefined; }
       finally { currentSurface = outerSurface; insideBare = outerBare; insideEmphasisRegion = outerEmphasisRegion; }
-      // FR-15 (lone), review F1: the blocks a written top or bottom moved up or down are a block placed in its cell (PLACED_CELLS, as a
+      // FR-15 (lone), #1769: mark content placed by a written vertical anchor as placed in its cell (PLACED_CELLS, as a
       // block's own anchor places one): growBody counts them with their height, not their place, and their top is not a row of the body
       // (shapeOf). Without it a region written top beside one that writes nothing read as two rows, and the growth they share stopped.
       const writtenAt = rect && !region.bleed && !whole ? writtenPlace(region) : undefined;
-      if ((writtenAt === 'top' || writtenAt === 'bottom') && !(units.length === 1 && units[0]!.anchor?.y !== undefined)) {
+      if (writtenAt !== undefined && !(units.length === 1 && units[0]!.anchor?.y !== undefined)) {
         const block = items.slice(firstItem), regionBox = physical(logical(rect!));
         for (const item of block) if (!PLACED_CELLS.has(item)) PLACED_CELLS.set(item, { cell: regionBox, block });
       }
@@ -13783,6 +13826,20 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       item.frameBox = acceptedBox({ ...frame, height: Math.min(frame.height, bottom - frame.y + (item.box.y - frame.y)) });
     }
   };
+  // The top and bottom of what a metric draws. Its icon chip is drawn over its visible parts at the end (placeIcons), in the band its cell
+  // reserved above them: the chip and ICON_CHIP_GAP of it. The band is part of the metric's content here, so a moved row never sets its chip
+  // on the row above.
+  const metricExtent = (item: ComposedItem, layout: MetricLayout): [number, number] => {
+    const chip = pendingIcons.find(pending => pending.metric && pending.members[0] === item), band = chip ? chip.diameter * (1 + ICON_CHIP_GAP) : 0;
+    const boxes = [layout.bounds, ...layout.parts.filter(part => part.visible).map(part => part.box), ...(layout.trendBox ? [layout.trendBox] : []), ...(layout.deltaPill ? [layout.deltaPill.box] : [])];
+    const top = Math.min(...boxes.map(box => box.y)), drawn = layout.parts.filter(part => part.visible && part.fit).map(part => part.box.y);
+    return [band ? Math.min(top, (drawn.length ? Math.min(...drawn) : item.box.y) - band) : top, Math.max(...boxes.map(box => box.y + box.height))];
+  };
+  /** Whether a metric laid out in a moved cell draws the same parts at the same sizes on the same lines. */
+  const sameMetricParts = (before: MetricLayout, after: MetricLayout): boolean => {
+    const sizes = (layout: MetricLayout) => layout.parts.map(part => `${part.role}:${part.visible}:${part.fit?.fontSize ?? 0}:${part.fit?.lines.length ?? 0}`).join('|');
+    return !after.overflow && after.diagnostics.length <= before.diagnostics.length && sizes(after) === sizes(before) && after.arrangement === before.arrangement;
+  };
   // RR-105 (coverage finding 03): a body of metrics alone in two or more rows of equal cells, drawn without cards, spaces its rows evenly: each
   // row's metrics are top-anchored in their cells, so a row of bare values left a wide gap under it and the row of values with labels and
   // deltas sat low. The rows' contents (the tallest metric of each) are set with one gap above, between and below them in the rows' area,
@@ -13793,16 +13850,8 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
     if (regions.length || body.length < 3 || !body.every(({ item, index }) => item.metricLayout && !item.metricLayout.overflow && !item.frameBox && !item.emphasis && metricMoves.has(index))) return;
     const rows = [...new Set(body.map(({ item }) => round(item.box.y)))].sort((a, b) => a - b);
     if (rows.length < 2 || new Set(body.map(({ item }) => round(item.box.height))).size !== 1) return;
-    // A metric's icon chip is drawn over its visible parts at the end (placeIcons), in the band its cell reserved above them: the chip and
-    // ICON_CHIP_GAP of it. The band is part of the metric's content here, so a moved row never sets its chip on the row above.
-    const chipBands = new Map(pendingIcons.filter(pending => pending.metric).map(pending => [pending.members[0]!, pending.diameter * (1 + ICON_CHIP_GAP)] as const));
-    const extent = (item: ComposedItem, layout: MetricLayout): [number, number] => {
-      const boxes = [layout.bounds, ...layout.parts.filter(part => part.visible).map(part => part.box), ...(layout.trendBox ? [layout.trendBox] : []), ...(layout.deltaPill ? [layout.deltaPill.box] : [])];
-      const top = Math.min(...boxes.map(box => box.y)), band = chipBands.get(item) ?? 0, drawn = layout.parts.filter(part => part.visible && part.fit).map(part => part.box.y);
-      return [band ? Math.min(top, (drawn.length ? Math.min(...drawn) : item.box.y) - band) : top, Math.max(...boxes.map(box => box.y + box.height))];
-    };
     const rowOf = (item: ComposedItem) => rows.indexOf(round(item.box.y));
-    const spans = rows.map((_, row) => body.filter(({ item }) => rowOf(item) === row).map(({ item }) => extent(item, item.metricLayout!)));
+    const spans = rows.map((_, row) => body.filter(({ item }) => rowOf(item) === row).map(({ item }) => metricExtent(item, item.metricLayout!)));
     const tops = spans.map(span => Math.min(...span.map(([top]) => top))), heights = spans.map((span, row) => Math.max(...span.map(([, bottom]) => bottom)) - tops[row]!);
     // The area starts at the first row's cells, their chip bands included.
     const areaTop = Math.min(rows[0]!, tops[0]!), areaBottom = Math.max(...body.map(({ item }) => item.box.y + item.box.height));
@@ -13819,8 +13868,29 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
       const roleSizes = Object.fromEntries(layout.parts.filter(part => part.fit).map(part => [part.role, part.fit!.fontSize]));
       return { item, layout: metricMoves.get(index)!(box, roleSizes, layout.deltaPill?.placement === 'above' ? 'above' : undefined), box };
     });
-    const sizes = (layout: MetricLayout) => layout.parts.map(part => `${part.role}:${part.visible}:${part.fit?.fontSize ?? 0}:${part.fit?.lines.length ?? 0}`).join('|');
-    if (moved.some(({ item, layout }) => layout.overflow || layout.diagnostics.length > item.metricLayout!.diagnostics.length || sizes(layout) !== sizes(item.metricLayout!) || layout.arrangement !== item.metricLayout!.arrangement)) return;
+    if (moved.some(({ item, layout }) => !sameMetricParts(item.metricLayout!, layout))) return;
+    for (const { item, layout, box } of moved) { item.box = box; item.metricLayout = layout; item.text = layout.parts.find(part => part.role === 'value')?.fit ?? item.text; }
+  };
+  // One row of bare metrics over or under other content (a dashboard's headline numbers above its chart) is top-anchored in its cells, so it
+  // stood close under the title with all the free height of its band below it. The row's contents (as tall as its tallest metric) sit in the
+  // middle of the band, every metric moved by the same distance so the values keep one line; a place the author wrote is kept.
+  const centerMetricRow = (): void => {
+    const body = items.map((item, index) => ({ item, index })).filter(({ item }) => !headings.has(item.field) && !item.eyebrow);
+    const row = body.filter(({ item, index }) => item.metricLayout && metricMoves.has(index)), first = row[0]?.item;
+    if (regions.length || !first || row.length < 2 || row.length === body.length) return;
+    const top = first.box.y, bottom = top + first.box.height;
+    if (row.some(({ item }) => item.metricLayout!.overflow || item.frameBox || item.emphasis || item.metricLayout!.gauge || PLACED_CELLS.has(item) || Math.abs(item.box.y - top) > .5 || Math.abs(item.box.height - first.box.height) > .5)) return;
+    if (body.some(({ item }) => !row.some(entry => entry.item === item) && item.box.y < bottom - .5 && item.box.y + item.box.height > top + .5)) return;
+    const extents = row.map(({ item }) => metricExtent(item, item.metricLayout!));
+    const dy = round((bottom - Math.max(...extents.map(([, end]) => end)) - (Math.min(...extents.map(([start]) => start)) - top)) / 2);
+    // A row already about in the middle (within half a gap) keeps its place.
+    if (dy < gap / 2) return;
+    const moved = row.map(({ item, index }) => {
+      const layout = item.metricLayout!, box = acceptedBox({ ...item.box, y: item.box.y + dy, height: item.box.height - dy });
+      const sizes = Object.fromEntries(layout.parts.filter(part => part.fit).map(part => [part.role, part.fit!.fontSize]));
+      return { item, box, layout: metricMoves.get(index)!(box, sizes, layout.deltaPill?.placement === 'above' ? 'above' : undefined) };
+    });
+    if (moved.some(({ item, layout }) => !sameMetricParts(item.metricLayout!, layout))) return;
     for (const { item, layout, box } of moved) { item.box = box; item.metricLayout = layout; item.text = layout.parts.find(part => part.role === 'value')?.fit ?? item.text; }
   };
   // A table and the one text under it (a table layout's note region at the foot, or a stack of the two) leave no empty band between them:
@@ -14212,6 +14282,7 @@ function composeLayout(input: unknown, options: ComposeSlideOptions = {}): Slide
   alignHeadingTracks();
   alignGroupTracks();
   spaceMetricRows();
+  centerMetricRow();
   closeTableNote();
   // LH-06: the automatic foot band or pill is the last block, so its text is the last body item (reading order).
   // LH-06: a pill follows its long text, one gap under the text's last line, at the start of the text's own box (its column and
@@ -16029,7 +16100,7 @@ export function resolveCanvasDimensions(input: unknown): { width: number; height
 // RR-92: the value axis (scale, intervals and the axis of a category chart), shared by the preview and the PPTX export.
 export {chartAxisFraction,chartAxisScale,niceScale,maxIntervalsFor,stackCategoryValues,waterfallSteps,CHART_AXIS_MAX_OVERSHOOT,CHART_LABELED_ZERO_SHARE,chartValueAxis,chartComboAxes,shareSiblingChartAxes,chartTextSize,chartIntervalsFor,CHART_TEXT_PX,CHART_TEXT_FLOOR_PX,CHART_MIN_TICK_SPACING_PX,CHART_MAX_INTERVALS} from './chart-axis.js';
 export type {ChartScale,ChartValueAxis,ChartAxisGeometry,WaterfallStep} from './chart-axis.js';
-export {chartOptionSupport,chartOptionTarget,resolveChartOptions,dataLabelsForm,chartHighlightMarks,chartLabelMarks,formatChartLabelNumber,formatChartLabelPercent,chartNumberLanguage,chartLabelText,DEFAULT_CHART_LABEL_SEPARATOR} from './chart-options.js';
+export {chartLabelsAtFoot,chartOptionSupport,chartOptionTarget,resolveChartOptions,dataLabelsForm,chartHighlightMarks,chartLabelMarks,formatChartLabelNumber,formatChartLabelPercent,chartNumberLanguage,chartLabelText,DEFAULT_CHART_LABEL_SEPARATOR} from './chart-options.js';
 export {groupNumber,groupsThousands,groupsAxisTicks,groupsDataRange,NUMBER_GROUPING_MIN,GROUPED_LABEL_CODE} from './number-grouping.js';
 export {formatNumber,formatPercentNumber,localizeDigits,localizeNumberText,localizeNumberParts,localizePatternNumber,numberLocale,numberingSystemOf,numberingSystemExtension,isSupportedNumberingSystem,supportedNumberingSystems,plainLanguageTag,languageInEffect,numeralScripts,asciiDigits,NUMERAL_SHAPES,numeralShapePrefix,type NumberLocale} from './numerals.js';
 export {NUMBER_LOCALES,NUMBER_SEPARATOR_OVERRIDES,NUMBERING_SYSTEMS,NUMBER_LOCALE_SOURCE} from './number-locale-data.js';
@@ -16081,6 +16152,6 @@ export { EYEBROW_LABEL_CHARS, EYEBROW_LABEL_WORDS, EYEBROW_TEXT_KIND, eyebrowLab
 export { bindRegions, blockKind, placedImageBlocks, regionAccepts, regionRoleRank, rootNodes, type BindRegionsOptions, type BoundBlock, type RegionBinding, type RegionBindingDiagnostic, type RegionBindingResult } from './bind-regions.js';
 export { cellBlocks, cellsInReadingOrder, gridCells, isGridCell, type CellBlock, type GridCell } from './grid-cells.js';
 export { allocateRows, gridFlowShape, LIST_WHOLE_ENTRIES, listColumnBreaks, listGridShape, shareHeights, type FlowShape, type RowDemand } from './template-geometry.js';
-export { THEME_DESIGN_KEYS } from './design-hints.js';
+export { THEME_DESIGN_KEYS, resolveFurnitureContent } from './design-hints.js';
 export { isTitleRule, normalizeBlockRule, normalizeTitleRule, RULE_BOUNDS, type BlockRuleSpec, type RulePosition, type TitleRuleSpec } from './title-rule.js';
 export { FEATURED_LABEL_MAX_CHARACTERS, FEATURED_LABEL_MAX_WORDS, FEATURED_MARK_MAX_CHARACTERS, FEATURED_MAX_CELLS, featuredCells, type FeaturedCells, type FeaturedKind } from './featured-cards.js';

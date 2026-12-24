@@ -1,6 +1,6 @@
 {
   "name": "@openpresentation/gallery",
-  "version": "0.38.0",
+  "version": "0.38.1",
   "description": "The pptx.gallery catalog for OPF: layouts, themes, color and font schemes, narratives, audiences, purposes and tones, and the Lucide and Tabler icon sets, registered with catalogs: [gallery].",
   "license": "MIT",
   "author": "Open Presentation",
@@ -85,7 +85,7 @@
   },
   "devDependencies": {
     "resvg-napi": "0.15.2",
-    "@tabler/icons": "3.51.0",
+    "@tabler/icons": "3.60.0",
     "lucide-static": "1.72.0",
     "typescript": "~5.9.3"
   }

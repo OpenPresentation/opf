@@ -65,11 +65,12 @@ test('Arabic and mixed-script content retain their native direction and Arabic r
   assert.equal(paragraph.runs.find(r=>r.text.includes('البند')).properties['@lang'],'ar-SA');
  }
 });
-test('unqualified non-ASCII digits and Latin text without digits retain their existing proofing route',async()=>{
- for(const text of ['Item ١: Arabic-Indic number','Item ۱: Persian number','Only Latin words remain']){
+test('unqualified non-ASCII digits retain their existing proofing route; Latin text without digits is English (opf#1873)',async()=>{
+ for(const [text,lang,altLang]of [['Item ١: Arabic-Indic number','ar-SA'],['Item ۱: Persian number','ar-SA'],['Only Latin words remain','en-US','ar-SA']]){
   const result=await native({language:'ar-SA',slides:[{text}]});
   const run=runsOf(result).find(r=>r.text.includes('Item')||r.text.includes('Only Latin'));
-  assert.ok(run);assert.equal(run.properties['@lang'],'ar-SA');assert.equal(run.properties['@altLang'],undefined);
+  assert.ok(run);assert.equal(run.properties['@lang'],lang);assert.equal(run.properties['@altLang'],altLang);
+  assert.deepEqual((await fromPptx(result.bytes,{catalogs:[gallery]})).slides[0].blocks?.[0]?.text??(await fromPptx(result.bytes,{catalogs:[gallery]})).slides[0].text,text,'the import adds no language');
  }
 });
 test('ordinary LTR source keeps its default native language without an automatic override',async()=>{

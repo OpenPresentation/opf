@@ -23,7 +23,7 @@ test("the icon-set records are what the pinned packages give", async () => {
   }
   const pkg = JSON.parse(read("package.json"));
   assert.equal(pkg.devDependencies["lucide-static"], "1.72.0");
-  assert.equal(pkg.devDependencies["@tabler/icons"], "3.51.0");
+  assert.equal(pkg.devDependencies["@tabler/icons"], "3.60.0");
   assert.ok(pkg.files.includes("THIRD-PARTY-NOTICES.md"));
 });
 

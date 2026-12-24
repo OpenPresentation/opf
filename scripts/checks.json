@@ -25,7 +25,7 @@
       {"match": ["scripts/test-registry-fidelity.mjs", "scripts/registry-fidelity-archive.mjs", "scripts/registry-fidelity-archive.test.mjs", "packages/render/test/suites.json", "packages/pptx/test/suites.json", "packages/render/package.json", "packages/pptx/package.json"], "run": ["check:registry-fidelity-archive"]},
       {"match": ["scripts/native-acceptance/"], "run": ["check:native-acceptance", "check:libreoffice"]},
       {"match": ["scripts/native-acceptance/check-native.mjs", "scripts/native-acceptance/native.mjs", "scripts/native-acceptance/native.test.mjs", "scripts/native-acceptance/core/", "scripts/native-acceptance/apps/", "scripts/native-acceptance/known/", "scripts/native-acceptance/runs/"], "run": ["check:native"]},
-      {"match": ["scripts/native-acceptance/known/", "skills/opf-export/SKILL.md"], "run": ["check:native-known"]},
+      {"match": ["scripts/native-acceptance/known/", "skills/opf-export/references/keynote.md"], "run": ["check:native-known"]},
       {"match": ["scripts/native-acceptance/qualification/", "scripts/native-acceptance/known/", "scripts/native-acceptance/core/", "scripts/check-format-coverage.mjs", "scripts/format-coverage-allowlist.json", "spec/schemas/opf.schema.json", "packages/gallery/catalog/layouts/", "examples/"], "run": ["check:native-coverage"]},
       {"match": ["spec/schemas/opf.schema.json", "scripts/native-acceptance/qualification/", "packages/gallery/catalog/layouts/", "examples/"], "run": ["check:format-coverage"]},
       {"match": ["scripts/output-compare/", "scripts/native-acceptance/core/compare/sheet.mjs", "scripts/native-acceptance/core/select/slide-parts.mjs"], "run": ["check:output-compare"]},

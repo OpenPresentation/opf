@@ -4794,7 +4794,7 @@
         },
         "format": {
           "$ref": "#/$defs/NumberFormat",
-          "description": "How a number 'value' is written, the same pattern language as a number variable, a dataset column and a table cell ('0.0%', '$#,##0.0M'). A string 'value' is drawn as written. Absent: a metric linked to data uses its column's format, and any other metric today's number rules (grouping by the slide's language). It applies to the value only; the change keeps its own format. 'unit' is still printed after the value ('metric-unit-repeated' warning when the format already prints it)."
+          "description": "How a number 'value' is written, the same pattern language as a number variable, a dataset column and a table cell ('0.0%', '$#,##0'), or 'short' in place of the digits to write a big number with K, M or B: 1250000 is 1.25M with 'short' and $1.25M with '$short'; a number under 1,000 has no letter. 'short' works only in a metric. A string 'value' is drawn as written. Absent: a metric linked to data uses its column's format, and any other metric today's number rules (grouping by the slide's language). It applies to the value only; the change keeps its own format. 'unit' is still printed after the value ('metric-unit-repeated' warning when the format already prints it)."
         },
         "data": {
           "$ref": "#/$defs/MetricData",
@@ -5980,7 +5980,7 @@
         "position": {
           "type": "string",
           "enum": ["auto", "center", "inside-end", "inside-base", "outside-end", "above", "below", "left", "right"],
-          "description": "Where a label sits relative to its mark. 'auto' (the default) is the type's default: outside-end for clustered columns and bars, pie slices and the histogram, pareto and waterfall constructs; center for stacked columns and bars; above for line points and the points of the XY charts (scatter, scatter-straight-lines, scatter-straight-lines-with-markers, bubble). Clustered columns and bars and the histogram, pareto and waterfall constructs take center, inside-end, inside-base and outside-end; stacked columns and bars take center, inside-end and inside-base; pie takes center, inside-end and outside-end; line and XY points take above, below, left, right and center. Area, doughnut and radar charts and the funnel, treemap and sunburst constructs take only 'auto' (stock charts and the box-and-whisker and world constructs have no data labels). A combo chart places the labels of its column series like clustered columns and those of its line series like line points; a position only one part takes applies to that part, and the other part keeps its default (outside-end, above). An unsupported position falls back to 'auto' with a 'chart-option-adapted' warning."
+          "description": "Where a label sits relative to its mark. 'auto' (the default) is the type's default: outside-end for clustered columns and bars (inside-base when the chart has 'errorBars', so the bars do not cross the labels), pie slices and the histogram, pareto and waterfall constructs; center for stacked columns and bars; above for line points and the points of the XY charts (scatter, scatter-straight-lines, scatter-straight-lines-with-markers, bubble). Clustered columns and bars and the histogram, pareto and waterfall constructs take center, inside-end, inside-base and outside-end; stacked columns and bars take center, inside-end and inside-base; pie takes center, inside-end and outside-end; line and XY points take above, below, left, right and center. Area, doughnut and radar charts and the funnel, treemap and sunburst constructs take only 'auto' (stock charts and the box-and-whisker and world constructs have no data labels). A combo chart places the labels of its column series like clustered columns and those of its line series like line points; a position only one part takes applies to that part, and the other part keeps its default (outside-end, above). An unsupported position falls back to 'auto' with a 'chart-option-adapted' warning."
         },
         "separator": {
           "type": "string",
@@ -6557,7 +6557,7 @@
         },
         "field": { "type": "string", "description": "A column that holds the change. The change is the metric's aggregate over the same rows of this column. An unknown name is a 'dataset-field-unknown' error." },
         "as": { "type": "string", "enum": ["difference", "percent"], "default": "difference", "description": "With 'compare': the change as a difference (value minus base) or as a ratio ((value minus base) over the absolute base; 0.12 is 12%). With 'field': what the column holds, which only picks the default format." },
-        "format": { "$ref": "#/$defs/NumberFormat", "description": "How the change is drawn, usually with sign sections ('+0.0;-0.0;0', '+0%;-0%;0%'). Absent: the value column's format with sign sections built from it ('+#,##0.##;-#,##0.##;0' without one), and '+0%;-0%;0%' for a percent." }
+        "format": { "$ref": "#/$defs/NumberFormat", "description": "How the change is drawn, usually with sign sections ('+0.0;-0.0;0', '+0%;-0%;0%'). Absent: the value column's format with sign sections built from it ('+#,##0.##;-#,##0.##;0' without one), and '+0%;-0%;0%' for a percent. 'short' works here too ('+$short;-$short;$0')." }
       }
     },
     "ChartMapping": {
@@ -7285,7 +7285,7 @@
         },
         "tracks": {
           "$ref": "#/$defs/BlockTracks",
-          "description": "How the groups of this container that sit side by side in one row line up their blocks. shared: each group's n-th block starts at the same height (the tallest n-th block sets the track); needs groups (blocks that hold blocks). none: each group stacks its blocks by itself. Omitted: groups that each sit on a card of their own and hold the same kinds of blocks in the same order line up as shared does, unless that would need smaller type; any other row stacks. A block with its own anchor or size is left out, and the rest still line up. Not inherited by nested groups. See docs/dynamic-composition.md."
+          "description": "How the groups of this container that sit side by side in one row line up their blocks. shared: each group's n-th block starts at the same height (the tallest n-th block sets the track); needs groups (blocks that hold blocks). none: each group stacks its blocks by itself. Omitted: groups that each sit on a card of their own and hold the same kinds of blocks in the same order line up as shared does, unless that would need smaller type or one heading is three or more lines longer than another; any other row stacks. A block with its own anchor or size is left out, and the rest still line up. Not inherited by nested groups. See docs/dynamic-composition.md."
         }
       }
     },

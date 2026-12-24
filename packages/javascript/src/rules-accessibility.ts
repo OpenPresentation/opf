@@ -1,6 +1,6 @@
 import { blockSurfaceLayers, chartItemBackdrop, chartTextColor, slideChartBackdrop, colorTransform, readableSchemeColor, CHART_SERIES_MIN_LIGHTNESS_STEP, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette, chartSlicePlan, colorContrast, type EmphasisSurface, emphasisSurface, normalizeHexColor, resolveChartColors, resolveColorRoles, tableHeaderColor, CHART_HIGHLIGHT_MUTED_MIN_CONTRAST, chartColorsAsWritten, type ChartBackdrop, chartHighlightAuthored, chartHighlightColors } from './color.js';
 import { chartTextSize } from './chart-axis.js';
-import { dataLabelsForm } from './chart-options.js';
+import { chartLabelsAtFoot, chartOptionTarget, dataLabelsForm } from './chart-options.js';
 import { type ComposedOverlayShape, type LayoutBox, textInkBox } from './composition.js';
 import { metricValueColor } from './metric-trend.js';
 import type { ResolvedDesign } from './rule-design.js';
@@ -235,9 +235,10 @@ function chartTextSamples(context: RuleSlide, item: NonNullable<RuleSlide['compo
 	const labels = dataLabelsForm(chart.dataLabels);
 	const position = labels !== null && typeof labels === 'object' ? String(rec(labels).position ?? 'auto') : 'auto';
 	const type = String(chart.type ?? '').toLowerCase();
-	const outside = position === 'auto' ? !INSIDE_BY_DEFAULT.test(type) : !INSIDE_LABEL.has(position);
+	const foot = chartLabelsAtFoot(chart, chartOptionTarget(type));
+	const outside = position === 'auto' ? !foot && !INSIDE_BY_DEFAULT.test(type) : !INSIDE_LABEL.has(position);
 	// LH-03: a small chart's default value labels (core chartLayerDataLabels: above a line point, at the outer end of a column) are data labels.
-	const smallLabels = labels === undefined && item.chart?.layer?.small?.labels === true;
+	const smallLabels = labels === undefined && !foot && item.chart?.layer?.small?.labels === true;
 	if (((labels === true || (labels !== null && typeof labels === 'object')) && outside) || smallLabels)
 		samples.push({ path: `${path}/dataLabels`, color: labelText, sizePx, bold: false, backdrop, source: 'default', label: 'Chart data label', chart: true });
 	return samples;
@@ -677,7 +678,8 @@ type CellOf = (blockPath: string, box: Placed['box']) => Placed['box'] | undefin
 /**
  * FR-14 (row alignment): a block the author places in its cell (its own `anchor` y: a card at the middle or the foot of its row), or a
  * group whose own `composition.anchor` y places its blocks lower in their card, is read where its cell is, not where the anchor moved it
- * inside the cell: the cell of its container's flow that holds the block's box.
+ * inside the cell: the cell of its container's flow that holds the block's box. So is any group: beside a card with a much longer heading,
+ * the texts of a short card end above the middle of the long card's, and the drawn texts alone would look like two rows.
  */
 function placedCells(slide: RuleSlide): CellOf | undefined {
 	const flows = slide.composition?.flows;
@@ -687,7 +689,7 @@ function placedCells(slide: RuleSlide): CellOf | undefined {
 		let block: unknown = slide.slide;
 		for (const part of blockPath.split('.').slice(2)) block = Array.isArray(block) ? block[Number(part)] : recordOf(block)?.[part];
 		const own = recordOf(block);
-		if (recordOf(own?.anchor)?.y === undefined && recordOf(recordOf(own?.composition)?.anchor)?.y === undefined) return undefined;
+		if (!Array.isArray(own?.blocks) && recordOf(own?.anchor)?.y === undefined && recordOf(recordOf(own?.composition)?.anchor)?.y === undefined) return undefined;
 		const flow = flows.find((entry) => entry.path === blockPath.slice(0, blockPath.lastIndexOf('.blocks.')));
 		if (!flow) return undefined;
 		const x = box.x + box.width / 2, y = box.y + box.height / 2;

@@ -25,7 +25,10 @@ async function read(parts = original) {
   const diagnostics = [], deck = await fromPptx(parts === original ? bytes : zipSync(parts), {arrangement: 'restyle', onDiagnostic: value => diagnostics.push(value)});
   return {deck, diagnostics};
 }
-const {deck, diagnostics} = await read();
+const {deck, diagnostics: reported} = await read();
+// opf#1479: the two pictures whose description is OPF's object name are reported; the sealed fingerprint predates that.
+const diagnostics = reported.filter(value => value.code !== 'generated-alt-dropped');
+assert.deepEqual(reported.filter(value => value.code === 'generated-alt-dropped').map(value => value.path), ['slides.7.pictures.0', 'slides.8.pictures.0']);
 const historical = historicalKeynoteVocabulary(deck);
 assert.equal(createHash('sha256').update(await readFile(new URL(manifest.file, directory))).digest('hex'), manifest.sha256, 'Sealed native bytes stay unchanged');
 assert.deepEqual(entries(deck).items.map(plain), ['KN_ORIGINAL_FLAT_LIST', 'Bold flat item', 'Final flat item.']);

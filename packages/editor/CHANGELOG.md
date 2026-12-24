@@ -2,6 +2,34 @@
 
 ## Unreleased
 
+## 0.38.1 (2026-12-24)
+
+- Layouts and themes can set `design.header` or `design.footer` to `"none"`. A layout can hide the deck footer on a title slide while leaving it on the other slides. A slide that supplies its own zones takes precedence.
+
+- A related tier in chart highlights: `highlight.related` names the series and categories that belong with the highlighted mark (the second tier of a story), and they are drawn in a related color between the highlight color and the muted color. The default is the chart's own highlight color mixed halfway towards the background (a neutral stronger than the muted color when the highlight color is too pale to step down), so it follows the story color in any color scheme. A sixth named color, `related`, sets one for the whole deck in the color scheme, and `highlight.relatedColor` sets it for one chart. The preview and the PPTX export draw it on every chart type that takes a highlight except the stock chart and the sunburst. Decks without `highlight.related` draw exactly as before.
+
+- A key that sounds right but isn't OPF now gets an answer instead of "Review it against this object's schema". `opf/schema` says where the content goes and offers a fix that moves it with every value kept: `list` on a slide or block is `items`; `value`, `label` and a metric's other fields on a block go inside `metric`; `content` and region names such as `body` and `lead` on a slide go into `blocks`, the name as the block's `region`; `background` on a slide, and `theme`, `colorScheme`, `fontScheme` or `background` on the deck, go inside `design`; `speakerNotes` is `notes`. The fixes are not marked safe, so `opf fix` doesn't apply them on its own.
+
+- A metric can write a big number with K, M or B: `"format": "short"` draws 1250000 as 1.25M, and `"$short"` as $1.25M. It works in `metric.format` and in the format of a computed change. A new warning, `opf/metric-format-unscaled`, reports a format such as `$#,##0.0M` on a number it doesn't scale (it draws $1,250,000.0M).
+
+- `dataLabels.marks` chooses which marks carry a label on column, bar, line, area, pie, doughnut and radar charts as well as the XY types: `"highlighted"`, the new `"related"` (the highlighted marks and the ones `highlight.related` names), or an object `{ "tier"?, "series"?, "categories"? }` that labels a tier and named marks together, such as the story mark and one context bar. A label never changes a mark's color. The PPTX export keeps PowerPoint's own labels and deletes the ones not chosen, and the choice survives a round trip. A chart that labels only some marks keeps its value axis. `dataLabels.content` also takes one part as a bare string (`"content": "category"`). Every 0.38.0 value of `marks` is still valid.
+
+- Typing on the canvas is faster: a redraw composes the slide once, where it composed it three times (the SVG, the selection geometry, and again to place the text input), a keystroke checks the whole deck twice instead of six times, and saving a text edit shows the drawing that checked it instead of drawing the slide again. Dense tables and long decks gain most; what is drawn does not change. The renderer has a new entry for this, `drawSlide(deck, slide, options)`, which returns `{ svg, geometry }`: the string `toSvg` gives and the geometry it was drawn from. `@openpresentation/opf-editor/canvas` needs an `@openpresentation/opf-render` that has it (the shared version).
+
+- Validation, drawing and export take less time, with the same output: every file made from the example decks is byte-identical. A slide that has not changed is laid out once and reused while its deck is validated, drawn and exported. Node uses the validators compiled at build time instead of compiling the schemas in every process. The renderer encodes a font file only when a slide embeds the whole face, and draws up to four PNG slides at a time. PowerPoint import and export parse each part of the file once. The `opf` command keeps its compiled code in Node's compile cache (`NODE_DISABLE_COMPILE_CACHE=1` turns it off).
+
+- PNG output, raster PDF and the picture fallbacks in PowerPoint files are drawn by `resvg-napi` 0.15.2 (resvg 0.50) in place of `@resvg/resvg-js` (resvg 0.34). Install `resvg-napi@0.15.2` where you installed `@resvg/resvg-js`; the old package is no longer used. Picture sizes stay the same and slides look the same: of 2,080 example slides, 82 differ at review scale, mostly in the edges of blurred shadows and scaled pictures. An SVG passed to `toPng` or `toPdf` no longer loads pictures from file paths, only from `data:` URLs. Text inside an SVG picture is drawn with the slide instead of being flattened to a bitmap first, so it is smoother.
+
+- The "Enter to finish · Shift+Enter for a new line" note no longer shows over the slide while a title is edited with `titleEnterCommits`. Enter and Shift+Enter work as before, and screen readers still hear the note (`labels.titleEnterHint`).
+
+- opf#1686: the Studio's Gap field for a group or slide allows 0 to 0.1, the range the schema accepts. It allowed up to 0.5, and a value above 0.1 was refused as invalid.
+
+- opf#1701: an edit, an undo or a redo that fails while a session with `idPaths` writes its id-addressed patches changes nothing. Before, the document had already changed while `snapshot()` still returned the previous version and no event was sent.
+
+- A browser `loadFonts` whose `shapeWasm` or `subsetWasm` cannot be fetched or compiled (offline, a missing file, a Content-Security-Policy without `'wasm-unsafe-eval'`) no longer rejects. As on Node, the handle loads without that engine and `onDiagnostic` receives `harfbuzz-unavailable`; fontkit then shapes the text, or SVG embeds whole faces. An aborted call or a source of the wrong type still rejects. The editor playground logs the diagnostic and opens.
+
+- A title opened for editing before its slide is drawn is now edited on the slide. Adding a slide whose fonts were still loading, or calling `beginEdit(path)` that early, opened the "Edit title" panel over the slide; the canvas now waits until the slide is drawn, then opens the text in place.
+
 ## 0.38.0 (2026-12-22)
 
 - FR-12: icon chips, number chips, icons on shapes, styled bullets and numbering per level.

@@ -100,9 +100,9 @@
     },
     {
       "id": "kn-pp-bar-negative-plot-larger",
-      "title": "Horizontal bar chart with negative values",
+      "title": "Bar or column chart with negative values",
       "feature": "charts",
-      "sees": "Bars about 5% longer and rows a little higher than in the preview; the value label of the longest bar touches the plot's right edge",
+      "sees": "Bars about 5% longer (columns about 10% taller) and rows a little higher than in the preview; on coverage-charts slide 15 the value label of the longest bar touches the plot's right edge",
       "workaround": null,
       "workaroundTried": null,
       "whose": "opf-file",
@@ -111,6 +111,30 @@
         {
           "deck": "coverage-charts",
           "slide": 15
+        },
+        {
+          "deck": "m-negative-bars",
+          "slide": 1
+        },
+        {
+          "deck": "m-negative-bars",
+          "slide": 2
+        },
+        {
+          "deck": "m-negative-bars",
+          "slide": 3
+        },
+        {
+          "deck": "m-negative-bars",
+          "slide": 4
+        },
+        {
+          "deck": "m-negative-bars",
+          "slide": 5
+        },
+        {
+          "deck": "m-negative-bars",
+          "slide": 6
         }
       ],
       "firstSeen": {
@@ -119,12 +143,12 @@
       },
       "lastSeen": {
         "application": "16.0",
-        "opf": "0.37.0"
+        "opf": "0.38.0"
       },
       "issue": "OpenPresentation/opf#1554",
       "skill": false,
-      "status": "open",
-      "note": "chart27 writes an inner manualLayout (x 0.0877, y 0.0777, w 0.9037, h 0.9029 of an 873.6 x 386.2 pt frame). PowerPoint draws exactly that box (axis -10 to 25 over 789.5 pt); the preview draws its plot about 5% narrower and lower, leaving room for the value labels. The written layout does not describe the preview's plot. Not seen again in the release round."
+      "status": "retired",
+      "note": "chart27 writes an inner manualLayout (x 0.0877, y 0.0777, w 0.9037, h 0.9029 of an 873.6 x 386.2 pt frame). PowerPoint draws exactly that box (axis -10 to 25 over 789.5 pt); the preview draws its plot about 5% narrower and lower, leaving room for the value labels. The written layout does not describe the preview's plot. Seen again in 0.38.0 on coverage-charts slide 15 and on m-negative-bars slides 1 to 6 (three bar charts, three column charts): on all six, PowerPoint's bars from the smallest to the largest value span the written plot's length within about 5 px of 1920, and the preview's are shorter. Fixed in 0.38.1: the plot is written as the preview's on every side. On m-negative-bars 1 to 6 the bars, which were up to 49 px too long at 1920 wide, end within 2 px of the preview's."
     },
     {
       "id": "kn-pp-chartex-plot-extents",
@@ -286,11 +310,6 @@
         {
           "deck": "layout-sampler",
           "variant": "native",
-          "slide": 24
-        },
-        {
-          "deck": "layout-sampler",
-          "variant": "native",
           "slide": 25
         },
         {
@@ -371,7 +390,7 @@
       "issue": "OpenPresentation/opf#1555",
       "skill": false,
       "status": "open",
-      "note": "The file writes lnL and lnR with noFill on every cell (slide 24), so PowerPoint is right; the lines are seams between adjacent cell fills in the preview, not at every column edge. Release round: the color-scale tables (0.37.0) show the same seams between colored cells; their cell colors match PowerPoint exactly."
+      "note": "The file writes lnL and lnR with noFill on every cell (slide 24), so PowerPoint is right; the lines are seams between adjacent cell fills in the preview, not at every column edge. Release round: the color-scale tables (0.37.0) show the same seams between colored cells; their cell colors match PowerPoint exactly. In the 0.38.0 and 0.38.1 previews the lines are gone from layout-sampler slide 24, so its native-body place was removed."
     },
     {
       "id": "kn-pp-chart-number-locale",
@@ -446,8 +465,8 @@
       },
       "issue": "OpenPresentation/opf#1558",
       "skill": false,
-      "status": "open",
-      "note": "The runs are written with sz 2940 (70% of the 4200 body size) and baseline 50000 or -28571; PowerPoint reduces a run with a baseline offset again, so the size is applied twice. Not new in 0.37.0 (RR-34)."
+      "status": "retired",
+      "note": "The runs are written with sz 2940 (70% of the 4200 body size) and baseline 50000 or -28571; PowerPoint reduces a run with a baseline offset again, so the size is applied twice. Not new in 0.37.0 (RR-34). Fixed in 0.38.1: the runs carry the size of the text around them, which PowerPoint draws at two thirds (measured at four offsets)."
     },
     {
       "id": "kn-pp-combo-legend-key",
@@ -642,6 +661,82 @@
       "skill": false,
       "status": "open",
       "note": "The first column heading split in the published 0.37.1 layout sampler with both measured and native body text in PowerPoint 16.0 build 20625.20232. In 0.38.0 the same wrap also occurs in the second heading on slide 45. See #1672 comment 7905725862."
+    },
+    {
+      "id": "kn-pp-rtl-english-reversed",
+      "title": "English line in a right-to-left deck",
+      "feature": "languages",
+      "sees": "PowerPoint draws some left-to-right English lines backwards. The text in the file is right.",
+      "grade": "wrong",
+      "where": [
+        {
+          "deck": "lang-rtl",
+          "slide": 1
+        },
+        {
+          "deck": "lang-rtl",
+          "slide": 2
+        },
+        {
+          "deck": "lang-rtl",
+          "slide": 3
+        },
+        {
+          "deck": "lang-rtl",
+          "slide": 4
+        },
+        {
+          "deck": "lang-rtl",
+          "slide": 5
+        },
+        {
+          "deck": "lang-rtl",
+          "slide": 6
+        }
+      ],
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "opf-file",
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.38.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.38.1"
+      },
+      "issue": "OpenPresentation/opf#1873",
+      "skill": false,
+      "status": "retired",
+      "note": "The paragraph is left to right, but its run carries the deck language (fa-IR). Tagging only those runs en-US in a diagnostic copy fixed all six slides. The same in 0.38.0. Fixed in 0.38.1: a left-to-right line of Latin text in a right-to-left deck is written en-US, with or without a digit, in every part. All six slides read right."
+    },
+    {
+      "id": "kn-pp-legend-name-dropped",
+      "title": "Legend of a crowded chart",
+      "feature": "charts",
+      "sees": "PowerPoint shows four of the five series names in the legend. The chart itself shows all five series.",
+      "grade": "small",
+      "where": [
+        {
+          "deck": "layouts-lots",
+          "slide": 36
+        }
+      ],
+      "workaround": null,
+      "workaroundTried": null,
+      "whose": "opf-file",
+      "firstSeen": {
+        "application": "16.0",
+        "opf": "0.38.0"
+      },
+      "lastSeen": {
+        "application": "16.0",
+        "opf": "0.38.1"
+      },
+      "issue": "OpenPresentation/opf#1874",
+      "skill": false,
+      "status": "open",
+      "note": "The exported file writes no legend position, so PowerPoint wraps the names and leaves one out. The same in 0.38.0."
     }
   ]
 }

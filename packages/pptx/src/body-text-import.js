@@ -130,12 +130,26 @@ function bodyRunStyle(properties, context, relationships, report, extras = {}) {
   return style;
 }
 
+/** On a run read with `formatting`: what its paragraph and text look like through inheritance, where the run itself does not say. */
+export const INHERITED = Symbol('opf.inheritedFormatting');
+const INHERITED_KEYS = ['bold', 'fontWeight', 'italic', 'underline', 'strikethrough', 'caps', 'letterSpacing', 'fontSize', 'fontFamily', 'color'];
+const NATIVE_ALIGNMENTS = {l: 'start', just: 'start', dist: 'start', ctr: 'center', r: 'end'};
+function inheritedFormatting(own, full, algn, rtl) {
+  const said = key => own[key] !== undefined || (key === 'bold' && own.fontWeight !== undefined) || (key === 'fontWeight' && own.bold !== undefined)
+    || (key === 'color' && own.link !== undefined) || (key === 'fontFamily' && own.code);
+  const style = Object.fromEntries(INHERITED_KEYS.filter(key => full[key] !== undefined && !said(key)).map(key => [key, full[key]]));
+  if (style.color !== undefined && full._opfScheme) style._opfScheme = full._opfScheme;
+  const align = NATIVE_ALIGNMENTS[algn] ?? 'start';
+  return {style, align: rtl && algn !== undefined && align !== 'center' ? (align === 'start' ? 'end' : 'start') : align};
+}
+
 export function nativeBodyReader(slidePath, archive, relationships, report, extras = {}) {
-  let bodies, context, inheritedStyles, shapeLinks;
+  let bodies, context, inheritedStyles, shapeLinks, shapeObjects;
   // opf#1415: `shapeLink` (default true): a text box's click link (one a:hlinkClick in its p:cNvPr, which the export writes for a box
   // whose whole text is one link, such as a footer social line) is the link of every run that has none of its own. A caller that reads
   // the shape's link itself (an OPF shape block) passes false.
-  return (index, {languageOnly = false, onlyScaled = false, shapeLink = true} = {}) => {
+  // opf#1828: `formatting` (with `extras.inherited`) adds to every run, under INHERITED, the formatting it takes from its layout, master and deck.
+  return (index, {languageOnly = false, onlyScaled = false, shapeLink = true, formatting = false} = {}) => {
     if (!bodies) {
       const tree = archive.part(slidePath, parser);
       const currentShapes = shapes(child(child(child(tree, 'p:sld'), 'p:cSld'), 'p:spTree'));
@@ -144,6 +158,7 @@ export function nativeBodyReader(slidePath, archive, relationships, report, extr
         const links = nodes(child(child(shape, 'p:nvSpPr'), 'p:cNvPr'), 'a:hlinkClick');
         return links.length === 1 ? {...links[0][':@']} : undefined;
       });
+      shapeObjects = currentShapes.map(drawingObject);
       context = readSlideTheme(slidePath, archive);
       inheritedStyles = currentShapes.map(shape => bodyInheritedStyles(shape, context, archive, slidePath));
     }
@@ -170,7 +185,9 @@ export function nativeBodyReader(slidePath, archive, relationships, report, extr
         .find(properties => properties && !Array.isArray(properties) && bulletKeys.some(key => Object.hasOwn(properties, key)));
       const membership = bulletProperties ? {bullet: !Object.hasOwn(bulletProperties, 'a:buNone'), level: level - 1,
         ...(bulletProperties['a:buAutoNum'] ? {autoNum: {type: bulletProperties['a:buAutoNum'].type, startAt: bulletProperties['a:buAutoNum'].startAt}} : {})} : {};
-      const runs = [];
+      const runs = [], direct = mergeNativeRunProperties(listStyle['a:defPPr']?.['a:defRPr'], listStyle[`a:lvl${level}pPr`]?.['a:defRPr'], pPr['a:defRPr']);
+      const base = formatting && level >= 1 && level <= 9 ? extras.inherited?.(shapeObjects[index], level) : undefined;
+      const said = nodes(content, 'a:pPr')[0]?.[':@'] ?? {}, paragraphAlign = said.algn ?? listStyle[`a:lvl${level}pPr`]?.algn ?? listStyle['a:defPPr']?.algn ?? base?.align;
       let runIndex = 0;
       // LH-118: a right-to-left deck's paragraph without a letter (a number such as "+16%") is exported left to right, its number an en-US run.
       const letterless = extras.rtlDeck === true && !/[\p{L}\p{Nl}]/u.test(nodes(content, 'a:r').map(node => text(child(node['a:r'], 'a:t'))).join(''));
@@ -193,7 +210,11 @@ export function nativeBodyReader(slidePath, archive, relationships, report, extr
         const resolvedFill = style.color !== undefined || style.link && properties['a:solidFill'] && readBackgroundColor(properties['a:solidFill'], context);
         if (!languageOnly && current && inheritedBody && (!(style.fontFamily || style.code) || style.fontSize === undefined || !resolvedFill)) report({code: 'unsupported-body-inherited-style', path,
           message: 'The current Body font family, point size or fill could not be fully resolved from its explicit styles and unambiguous layout/master cascade; current text was retained.'});
-        if (current) runs.push(Object.keys(style).length ? {text:current,...style} : current);
+        if (current && base && tag !== 'a:br') {
+          const drawn = mergeNativeRunProperties(base.run, direct, drawingObject(node[tag])['a:rPr']);
+          const full = bodyRunStyle(scaledNativeRun(drawn, fit, () => {}), context, relationships, () => {}, runExtras);
+          runs.push({text: current, ...style, [INHERITED]: inheritedFormatting(style, full, paragraphAlign, said.rtl === '1')});
+        } else if (current) runs.push(Object.keys(style).length ? {text:current,...style} : current);
       }
       // FR-17: the paragraph's own alignment (a:pPr algn) and direction, for a shape's `align` (shape-import.js shapeAlignments).
       const own = nodes(content, 'a:pPr')[0]?.[':@'], algn = typeof own?.algn === 'string' ? own.algn : undefined;

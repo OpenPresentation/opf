@@ -686,6 +686,11 @@ const metricUnitRepeated: RuleText = (finding) => ({
   next: "drop the unit, or take its text out of the number format.",
 });
 
+const metricFormatUnscaled: RuleText = (finding) => ({
+  message: keep(cap(finding.message)),
+  next: "write that format, or write the value in the unit the format prints.",
+});
+
 const chartMappingAdapted: RuleText = (finding) => ({
   message: keep(cap(finding.message)),
   next: "remove that mapping entry, or name a different column.",
@@ -948,6 +953,7 @@ export const AUDIT_TEXT: Readonly<Record<string, RuleText>> = {
   "opf/metric-data-empty": metricDataEmpty,
   "opf/metric-data-delta": metricDataDelta,
   "opf/metric-unit-repeated": metricUnitRepeated,
+  "opf/metric-format-unscaled": metricFormatUnscaled,
   "opf/chart-highlight-adapted": chartHighlightAdapted,
   "opf/table-color-scale-no-data": tableColorScaleNoData,
   "opf/table-color-scale-range": tableColorScaleRange,

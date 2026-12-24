@@ -1,5 +1,6 @@
 import { applyJsonPatch, createValuePatch, getValueAtPath } from "./index.js";
 import { ENGINE_DEFAULT_COLOR_SCHEME, ENGINE_DEFAULT_FONT_SCHEME, ENGINE_DEFAULT_THEME, copySlides, parseReference, resolveReference, rewriteSlideLinks } from "@openpresentation/opf";
+import { resolveFurnitureContent } from "@openpresentation/opf/composition";
 import { collectReservedPresentationIds, remapSlideTreeIds, slideIds } from "./presentation-ids.js";
 import { checkFormat, firstErrorMessage } from "./checks.js";
 import { mergeCatalogs, prepareSave } from "./catalogs.js";
@@ -148,8 +149,13 @@ function frozenSlides(incoming, current, catalogs) {
     freeze("colorScheme", ENGINE_DEFAULT_COLOR_SCHEME);
     freeze("fontScheme", ENGINE_DEFAULT_FONT_SCHEME);
     freeze("background", ENGINE_DEFAULT_THEME.background);
-    next.header = design.header ?? 'none';
-    next.footer = design.footer ?? 'none';
+    // The header and footer the slide draws: the deck's zones with the slide's own text fields over them, or none where the slide or its
+    // layout record hides them (the deck's zones written here would beat the record's "none").
+    const layout = typeof slide.layout === "string" ? resolveReference(incoming, "layouts", slide.layout, { catalogs })?.record : undefined;
+    for (const kind of ["header", "footer"]) {
+      const { value = "none" } = resolveFurnitureContent(slide.design?.[kind], layout?.design?.[kind], incoming.design?.[kind], undefined);
+      next[kind] = isObject(value) ? { ...clone(value), ...clone(slide.design?.[kind] ?? {}) } : value;
+    }
     return { ...slide, design: next };
   });
 }

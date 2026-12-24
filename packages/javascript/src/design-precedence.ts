@@ -13,7 +13,7 @@
  */
 import type { JsonPatchOperation } from "./generated/types/finding.js";
 import { isRecord, pointerOf } from "./finding-text-util.js";
-import { CARD_STYLE_KEYS, DESIGN_HINT_KEYS, designHintPath, FLAT_TITLE_KEYS, layoutType, MOVED_DESIGN_KEYS, resolveDesignHints, SUBTITLE_STYLE_KEYS, TAG_STYLE_KEYS, TITLE_STYLE_KEYS } from "./design-hints.js";
+import { CARD_STYLE_KEYS, DESIGN_HINT_KEYS, designHintPath, FLAT_TITLE_KEYS, layoutType, MOVED_DESIGN_KEYS, resolveDesignHints, resolveFurnitureContent, SUBTITLE_STYLE_KEYS, TAG_STYLE_KEYS, TITLE_STYLE_KEYS } from "./design-hints.js";
 import { layoutVariantApplies } from "./color.js";
 import { type CatalogOptions, resolveReference } from "./catalog-refs.js";
 import { layoutDefault, slideTheme } from "./title-keys.js";
@@ -27,12 +27,12 @@ const PLAYBACK_KEYS = { advance: "on", transition: "type" } as const;
 const precedenceKey = (key: string) => PRECEDENCE_KEYS.some((known) => key === known || key.startsWith(`${known}.`));
 /**
  * Every design key a layout record and a deck can both set (dotted down to a style field), which resolves slide, layout record, deck,
- * theme: the shared keys, the variant, FR-12's design.icon, and each field of design.title, design.subtitle, design.titleSlide.{title, subtitle}
+ * theme: the shared keys, the variant, header and footer visibility, FR-12's design.icon, and each field of design.title, design.subtitle, design.titleSlide.{title, subtitle}
  * design.tag (its chip one key, compared field by field) and FR-14's design.card. test/precedence-keys.test.mjs derives the same set from the two schemas. Validation reports a deck or theme value
  * a record beats for any of them (opf/design-precedence, info).
  */
 export const PRECEDENCE_KEYS: readonly string[] = Object.freeze([
-  ...DESIGN_HINT_KEYS.map(designHintPath), "variant", "icon.color", "icon.size", "icon.chip", ...styleKeys("title", TITLE_STYLE_KEYS), ...styleKeys("subtitle", SUBTITLE_STYLE_KEYS),
+  ...DESIGN_HINT_KEYS.map(designHintPath), "variant", "header", "footer", "icon.color", "icon.size", "icon.chip", ...styleKeys("title", TITLE_STYLE_KEYS), ...styleKeys("subtitle", SUBTITLE_STYLE_KEYS),
   ...styleKeys("titleSlide.title", TITLE_STYLE_KEYS.filter((key) => key !== "position")), ...styleKeys("titleSlide.subtitle", SUBTITLE_STYLE_KEYS), ...styleKeys("tag", TAG_STYLE_KEYS),
   ...styleKeys("card", CARD_STYLE_KEYS), "advance", "transition",
 ]);
@@ -172,6 +172,13 @@ export function slidePrecedence(document: unknown, index: number, options: Catal
     if (from === "deck" && !precedenceKey(key)) continue;
     const chipKey = key.slice(0, key.length - (field.length - chip.length));
     push(key, value, from, resolvedValue(recordOnly, field), chip === field ? { [key]: value } : { [chipKey]: resolvedValue(above, chip) });
+  }
+  // A layout can hide the deck's zones. Restore only the content so the slide keeps its own style.
+  for (const kind of ["header", "footer"] as const) {
+    const inherited = deckDesign[kind];
+    if (!isRecord(inherited) || resolveFurnitureContent(own[kind], record[kind], inherited, themeDesign[kind]).source !== "layout") continue;
+    const zones = Object.fromEntries(["start", "center", "end"].filter(zone => inherited[zone] !== undefined).map(zone => [zone, inherited[zone]]));
+    if (Object.keys(zones).length) push(kind, zones, "deck", "none");
   }
   // The variant (LH-01): a record's variant decides the slide's ground when the slide sets neither a variant nor a background and the deck's
   // background is not fixed; it already beat the deck's and the theme's variant before 0.38, so only validation tells of it.

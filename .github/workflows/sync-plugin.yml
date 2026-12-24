@@ -1,8 +1,8 @@
 name: Sync the plugin repository
 
-# The plugin for Claude and Cursor lives in plugins/opf. Claude's directory and the Cursor marketplace read a plugin from a GitHub
+# The plugin for Claude, Grok Build and Antigravity lives in plugins/opf. Claude's directory and the Grok Build marketplace read a plugin from a GitHub
 # repository and refuse one as large as this one (Claude: 50 MiB compressed), so OpenPresentation/opf-plugin holds a copy of that
-# folder at its root, and both directories follow its main branch. This workflow makes the copy: release.yml calls it after the
+# folder at its root, and the directories follow its main branch. This workflow makes the copy: release.yml calls it after the
 # release commit and tag are pushed, and it can be run by hand (Actions, Sync the plugin repository) for a ref of this repository.
 #
 # It uses the release App's installation token, scoped to opf-plugin (contents: write); the owner gives the App access to that

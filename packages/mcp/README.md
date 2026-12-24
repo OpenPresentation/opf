@@ -16,7 +16,7 @@ npx -y @openpresentation/mcp                                  # any MCP client: 
 ```
 
 Tools, resources (`opf://docs/format-card`, `opf://schema/presentation#Chart`, `opf://catalog/layouts/two-column`, ...), prompts, client
-setup (Claude Code, Cursor, Claude Desktop) and a typical session: [the MCP server](https://github.com/OpenPresentation/opf/blob/main/docs/mcp.md).
+setup (Claude Code, Grok Build, Antigravity, Claude Desktop) and a typical session: [the MCP server](https://github.com/OpenPresentation/opf/blob/main/docs/mcp.md).
 
 ## As a library
 
