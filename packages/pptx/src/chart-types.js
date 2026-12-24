@@ -186,11 +186,11 @@ function asArray(value) {
 
 // The package writer omits or cannot express parts of these constructs. Rewrite only
 // the generated chart-type element so the part states the exact grouping.
-export function applyChartConstruct(xml, spec) {
+export function applyChartConstruct(xml, spec, {bubbleScale} = {}) {
   if (spec?.family === 'combo') return applyComboConstruct(xml);
   // ScatterWithMarkers: the core catalog records scatterStyle "marker" (markers, no connecting line). The package writer writes lineMarker and relies on the series line being noFill.
   // 0.38: a connected scatter keeps lineMarker with its line, a bubble chart gets its scale (src/chart-xy.js).
-  if (spec?.family === 'xy') return applyXyConstruct(xml, spec);
+  if (spec?.family === 'xy') return applyXyConstruct(xml, spec, bubbleScale);
   if (!spec || spec.family !== 'category') return xml;
   const element = { bar: 'barChart', line: 'lineChart', area: 'areaChart', radar: 'radarChart' }[spec.pptx];
   if (!element || element === 'radarChart') return xml;

@@ -98,7 +98,7 @@ import { rasterMetadata, pictureTransform, normalizeImageOrientation } from './i
 import {
   CHART_BAR_GAP_WIDTH, catalogRecords, clrMapAttributes, DIAGRAM_SHAPE_FAMILIES, diagramPalette, ensureDiagrams, ensureIcons, ensureShapes, groupsAxisTicks, groupsDataRange, GROUPED_LABEL_CODE, paintDiagram, ENGINE_DEFAULT_COLOR_SCHEME, normalizeColorVariant, chartSchemeSeries, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, chartPaletteForFill, chartColorsAsWritten, funnelPointColorCount, funnelLabelContrastDiagnostic, funnelStepColors, chartHighlightAuthored, chartHighlightScheme, chartLabelMarks, chartSeriesLabelColor, chartSoftColors, chartSeriesPalette, chartLayerDataLabels, chartTextSize as coreChartTextSize, codeHighlightBands, codeHighlightColors, codeHighlightLines, codeSyntaxPaletteForRoles, readableSchemeColor, codeLineNumbers, codeLineRuns, codeSyntaxPaletteForScheme, composeSlide, resolveFurnitureContent, emphasisSurface, blockSurfaceLayers,
   ENGINE_DEFAULT_FONT_SCHEME, bindNoBreak, unbindNoBreak, defaultSlideBackground, fitImage, fitText, intrinsicImageAspect, itemAlignment, pictureOverlay, layoutTable, layoutWatermark, metricPillFill, metricSentimentColors, metricTrendMark, metricValueColor, metricGaugeDrawing, resolveCanvasDimensions, resolveColorRoles, resolveFontFamilies,
-  chartCircleSquare, chartNumberLanguage, chartPlotInset, horizontalBarPlot, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, languageInEffect, quoteLanguage, resolveChartColors, resolveReference, resolveScriptFonts, resolveTextStyle, shapeTextColor, textColorForFill, textWidthMeasurer, timelineMarkerShapes, timelineTextColor, tokenizeCode, tableHighlightColor, tableHeaderColor, TABLE_CELL_PADDING, chartWaterfallColors, hairlineColor, chartTextColor, chartItemBackdrop, chartTextBackdrop, slideChartBackdrop,
+  chartCircleSquare, chartNumberLanguage, chartPlotInset, chartXyPlotInset, chartBubbleExportScale, chartBubbleRadii, horizontalBarPlot, LIST_RULE_WIDTH, LIST_ACCENT_RULE_WIDTH, languageInEffect, quoteLanguage, resolveChartColors, resolveReference, resolveScriptFonts, resolveTextStyle, shapeTextColor, textColorForFill, textWidthMeasurer, timelineMarkerShapes, timelineTextColor, tokenizeCode, tableHighlightColor, tableHeaderColor, TABLE_CELL_PADDING, chartWaterfallColors, hairlineColor, chartTextColor, chartItemBackdrop, chartTextBackdrop, slideChartBackdrop,
 } from "@openpresentation/opf/composition";
 import { chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_GAP_WIDTH, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX } from "@openpresentation/opf/composition";
 import { chartErrorBarColor, chartErrorBarsSupported, chartMapPlan, chartOffsetSupported } from "@openpresentation/opf/composition";
@@ -4830,6 +4830,22 @@ function previewPlot(chart, chartData, layer, valueAxis, region, {scale, seconda
   return {x: fraction(left), y: fraction(top), w: fraction(right - left), h: fraction(bottom - top), target: 'inner'};
 }
 
+// opf#1734: the bubble scale with which PowerPoint draws the preview's bubbles. The preview sizes them by its plot, PowerPoint by the chart's
+// frame, which made them about 15% larger there.
+function bubbleScale(chart, chartData, layer, valueAxis, region, {scale, context, options, presentation}) {
+  const data = resolveChartData(isDatasetRef(chart?.data) ? inlineChartData(chart, presentation) : chart, presentation);
+  if (!data.ok) return undefined;
+  const box = {x: region.x * 96, y: region.y * 96, width: region.w * 96, height: region.h * 96};
+  const measure = textWidthMeasurer(resolveTextStyle({fontFamily: context.fonts.body, fontWeight: 400, italic: false}, options.textMeasurement), options.textMeasurement);
+  const deckLanguage = typeof presentation?.language === 'string' ? presentation.language : presentation?.language?.bcp47;
+  const language = chartNumberLanguage(chart, deckLanguage);
+  const names = chartData.series.slice(1).map(entry => String(entry.name ?? ''));
+  const inset = chartXyPlotInset(chart, data, names, {valueAxis, ...(layer ? {layer} : {})}, {box, scale, minFontSizePx: context.composition?.minFontSizePx, measure, direction: context.direction === 'rtl' ? 'rtl' : 'ltr', ...(language === undefined ? {} : {language})});
+  if (!inset) return undefined;
+  const [radius] = chartBubbleRadii(undefined, 1, box.width - inset.left - inset.right, box.height - inset.top - inset.bottom);
+  return chartBubbleExportScale(radius * 2, box.width, box.height);
+}
+
 // opf#1430: a pie's or doughnut's plot area is the square the preview draws it in (layoutTarget inner), as a doughnut's and a pie's beside
 // its value list already were (LH-182, LH-108). With an automatic plot area (or an outer one below a header row) PowerPoint drew the pie about
 // a tenth larger than the preview and higher. The square is core's (chartCircleSquare: the box less the padding, the header, the legend at
@@ -5051,7 +5067,7 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
   if (layer?.endLabels) {
     const fills = highlight ? highlight.seriesFills : strongPalette;
     context.chartHeadings.get(objectName).endLabels = {...layer.endLabels, region, rtl: context.direction === 'rtl',
-      colors: layer.endLabels.entries.map(entry => normalizeHex(chartSeriesLabelColor(panelFill, `#${fills[entry.series % fills.length]}`, context.chartTextBackdrop)))};
+      colors: layer.endLabels.entries.map(entry => normalizeHex(chartSeriesLabelColor(panelFill, `#${fills[entry.series % fills.length]}`)))};
   }
   if (chartData.chartex) {
     // The native chartex part is added when the package is normalized (attachChartexParts). RR-105: its mc:Fallback is a picture of
@@ -5150,11 +5166,16 @@ function addChartPayload(slide, chart, region, context, options = {}, path = "ch
     const key = chart.legend === 'left' ? pad : frameW - pad - drawn;
     // PowerPoint needs 25.7 px + 1.0115 x the name for an entry (measured), and wraps one that does not fit: so 6% of the name and 4 px of slack. The entries
     // are centered, so the slack moves the box left by half of it; the frame's edges cut it to what they hold.
-    const slack = Math.max(0, Math.min(0.06 * nameWidth + 4 * k, 2 * (key - 6.5 * k), 2 * (frameW - key - nameWidth - 19.5 * k)));
-    const width = nameWidth + 26 * k + slack, left = key - 6.5 * k - slack / 2;
+    // A combo chart's keys are as wide as its line's, 26 px at every text size, 5 px inside the entry and 4 px before the name: an entry needs
+    // 1.0115 x the name and 36 px (PowerPoint 16.0 build 20625). In the narrower box a name was broken and the next one left out.
+    const [before, room] = chartData.combo ? [5, 38] : [6.5 * k, 26 * k];
+    const slack = Math.max(0, Math.min(0.06 * nameWidth + 4 * k, 2 * (key - before), 2 * (frameW - key - nameWidth - room + before)));
+    // (The wider key moves the box in from the right edge where the preview's legend leaves no room for it.)
+    const width = Math.min(frameW, nameWidth * (chartData.combo ? 1.0115 : 1) + room + slack), left = Math.max(0, Math.min(key - before - slack / 2, frameW - width));
     layerXml.layout.legend = {x: Number((left / frameW).toFixed(4)), y: Number(((frameH - height) / 2 / frameH).toFixed(4)), w: Number((width / frameW).toFixed(4)), h: Number((height / frameH).toFixed(4))};
   }
   if (Object.keys(layerXml.layout).length) context.chartHeadings.get(objectName).layerLayout = layerXml.layout;
+  if (chartData.spec.bubble) context.chartHeadings.get(objectName).bubbleScale = bubbleScale(chart, chartData, layer, chartLayout?.valueAxis, region, {scale, context, options, presentation});
   // A scatter chart's X values and a stack's invisible offset are not legend entries.
   const plottedCount = chartData.series.length - (chartData.type === 'scatter' || chartData.offset ? 1 : 0);
   const chartOptionsXml = {
@@ -7474,7 +7495,7 @@ async function normalizePptxZip(entries, context) {
       else if(heading!==undefined)writeChartCategoryHeading(entries,chartPart,heading);
       // LH-81: the header caption, legend and plot area at the positions core gave them.
       if(layerLayout)entries[chartPart]=encodeText(applyChartLayerLayout(decodeText(entries[chartPart]),layerLayout));
-      entries[chartPart]=encodeText(omitEmptyNumberPoints(applyDoughnutRings(applyChartConstruct(decodeText(entries[chartPart]),spec),context.chartHeadings.get(name).rings)));
+      entries[chartPart]=encodeText(omitEmptyNumberPoints(applyDoughnutRings(applyChartConstruct(decodeText(entries[chartPart]),spec,context.chartHeadings.get(name)),context.chartHeadings.get(name).rings)));
       // 0.38: a stock chart's line group becomes its c:stockChart (src/chart-stock.js).
       const {stock}=context.chartHeadings.get(name);
       if(stock)entries[chartPart]=encodeText(applyStockConstruct(decodeText(entries[chartPart]),stock));

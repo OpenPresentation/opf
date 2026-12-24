@@ -4,8 +4,7 @@
 import assert from 'node:assert/strict';
 import {strFromU8, unzipSync} from 'fflate';
 import {resolveSlideContext} from '@openpresentation/opf';
-import {chartTextBackdrop, colorContrast, composeSlide, slideChartBackdrop} from '@openpresentation/opf/composition';
-import {toSvg} from '@openpresentation/opf-render';
+import {composeSlide} from '@openpresentation/opf/composition';
 import {fromPptx, toPptx} from '../dist/index.js';
 
 const src = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
@@ -61,23 +60,6 @@ for (const background of [{overlay: {color: 'dark1', opacity: 0.5}}, {overlay: '
   assert.equal(imported.slides[0].design.background.type, 'gradient');
   assert.equal(JSON.stringify(imported.slides[0]).includes('OPF background scrim'), false);
   assert.equal(imported.slides[0].blocks, undefined, 'no shape imports as a block');
-}
-
-// opf#1783: the names at the line ends read through that scrim, in the colors the preview draws.
-for (const variant of ['light1', 'dark1']) {
-  const document = {name: 'Riders', language: 'en-US', design: {fontScheme: 'roboto'}, slides: [{title: 'By season',
-    chart: {type: 'line', data: {columns: ['Season', 'Riders', 'Cyclists'], rows: [['Spring', 420, 180], ['Summer', 610, 340], ['Autumn', 380, 210], ['Winter', 300, 90]]}},
-    design: {variant, background: {type: 'gradient', gradient: {angle: 90, stops: [{color: '#FFFFFF', position: 0}, {color: '#0B1B33', position: 1}]}}}}]};
-  const context = resolveSlideContext(document, 0), scrims = composeSlide(context.slide, context.options).backgroundScrims;
-  const backdrop = chartTextBackdrop({}, slideChartBackdrop({kind: 'gradient', stops: [{color: '#FFFFFF', position: 0}, {color: '#0B1B33', position: 1}]}), scrims);
-  const files = unzipSync(await toPptx(document)), part = Object.keys(files).find(name => /^ppt\/charts\/chart[^/]*\.xml$/.test(name));
-  const names = [...strFromU8(files[part]).matchAll(/<a:r><a:rPr[^>]*><a:solidFill><a:srgbClr val="(\w{6})"\/>[\s\S]*?<a:t>([^<]*)<\/a:t>/g)].map(([, color, text]) => ({color: `#${color}`, text}));
-  assert.deepEqual(names.map(name => name.text), ['300 Riders', '90 Cyclists']);
-  const drawn = [...toSvg(document, 1).matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)].map(([, attributes, body]) => ({color: /fill="([^"]*)"/.exec(attributes)[1].toUpperCase(), text: body.replace(/<[^>]*>/g, '')}));
-  for (const name of names) {
-    for (const color of backdrop) assert.ok(colorContrast(name.color, color) >= 4.5, `${variant}: ${name.text} ${name.color} on ${color}`);
-    assert.equal(drawn.find(entry => entry.text === name.text)?.color, name.color, `${variant}: the preview draws the same`);
-  }
 }
 
 console.log('picture-scrim passed: native gradient scrims at core geometry for the body, header and footer, no content on import, an author overlay and overlay none.');

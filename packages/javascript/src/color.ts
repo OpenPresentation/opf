@@ -1673,28 +1673,13 @@ export function chartSoftColors(fill: string, palette: readonly string[], option
 
 /**
  * LH-105: the color of a series' direct label (its name at the end of its line): the series color at full strength, made legible as
- * text on `fill` (4.5:1, WCAG 1.4.3) by moving its lightness only, so the label keeps the hue of its line. On several colors (`backdrop`, the
- * chart's text backdrop: {@link chartTextBackdrop}) it reads on every one of them, as {@link chartTextColor} does: the shade that reaches
- * 4.5:1 on all, else the one whose weakest contrast is highest. On a backdrop that cannot be measured it is the shade for `fill`.
+ * text on `backdrop` (4.5:1, WCAG 1.4.3) by moving its lightness only, so the label keeps the hue of its line. On a gradient, a pattern or
+ * a picture it is still measured against this one color (owner, 2026-12-24): a name that matches its line matters more there.
  */
-export function chartSeriesLabelColor(fill: string, color: string, backdrop?: ChartBackdrop): string {
-  const one = normalizeHexColor(fill)?.slice(0, 7).toUpperCase(), base = normalizeHexColor(color)?.slice(0, 7).toUpperCase();
-  if (!one || !base) return base ?? color;
-  const own = legible(base, one, 4.5);
-  if (backdrop === undefined || backdrop === 'unmeasurable' || !chartBackdropVaries(fill, backdrop)) return own;
-  const colors = backdrop.flatMap(on => { const hex = normalizeHexColor(on); return hex && opaqueChannels(hex) ? [hex.toUpperCase()] : []; });
-  if (!colors.length) return own;
-  const weakest = (shade: string) => Math.min(...colors.map(on => colorContrast(shade, on) ?? 0));
-  let best = { shade: base, low: weakest(base) };
-  if (best.low >= 4.5) return base;
-  // The shade nearest to the series color that reads on all: the candidates are tried from the least shifted.
-  const shades = [...new Set([own, ...colors.map(on => legible(base, on, 4.5))])].sort((a, b) => (colorContrast(a, base) ?? 0) - (colorContrast(b, base) ?? 0));
-  for (const shade of shades) {
-    const low = weakest(shade);
-    if (low >= 4.5) return shade;
-    if (low > best.low) best = { shade, low };
-  }
-  return best.shade;
+export function chartSeriesLabelColor(backdrop: string, color: string): string {
+  const fill = normalizeHexColor(backdrop)?.slice(0, 7), base = normalizeHexColor(color)?.slice(0, 7);
+  if (!fill || !base) return base ?? color;
+  return legible(base.toUpperCase(), fill.toUpperCase(), 4.5);
 }
 
 // --------------------------------------------------------------- chart series palette (RR-89)
