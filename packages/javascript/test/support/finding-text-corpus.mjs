@@ -200,6 +200,7 @@ export const CASES = [
 	{ name: 'empty-slide', rule: 'opf/empty-slide', input: deck([{ title: 'T', text: 'x' }, { id: 'blank-one' }]) },
 	{ name: 'language-tag', rule: 'opf/language-tag', input: deck([{ title: 'T', text: 'x' }], { language: { bcp47: 'fr-UK' } }) },
 	{ name: 'text-shrunk', rule: 'opf/text-shrunk', input: deck([{ title: 'Findings', blocks: [{ items: longItems }, { items: longItems }, { items: longItems }] }]) },
+	{ name: 'word-split', rule: 'opf/word-split', input: deck([{ title: 'Themes', composition: { mode: 'row' }, blocks: ['Internationalization', 'Institutionalization', 'Telecommunications', 'Counterintelligence', 'Interoperability', 'Misunderstandings'].map((text) => ({ text })) }]) },
 	{ name: 'variable-overflow-length', rule: 'opf/variable-overflow', input: deck([{ title: '{{headline}}' }], { variables: { headline: { type: 'text', value: 'A headline that runs well past the room the template has for it', maxLength: 24 } } }) },
 	{ name: 'variable-overflow-items', rule: 'opf/variable-overflow', input: deck([{ title: 'Agenda', items: 'var:agenda' }], { variables: { agenda: { type: 'list', value: ['One', 'Two', 'Three', 'Four'], maxItems: 3 } } }) },
 	{ name: 'variable-overflow-lines', rule: 'opf/variable-overflow', input: deck([{ title: 'Intro' }, { title: '{{headline}}' }], { variables: { headline: { type: 'text', value: 'A headline that runs well past the room the template has for it, so it wraps onto a third line of the title', maxLines: 1 } } }) },

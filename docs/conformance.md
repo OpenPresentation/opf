@@ -68,7 +68,7 @@ keyword or the documented rule the expectation rests on, so an implementer can c
 the report counts how many do, but a different path never fails a case, because tools may point at a different node
 for the same mistake. A group in the manifest adds every technical example deck (`examples/technical/*.opf.json`) as a
 valid case, so the decks CI already validates are part of the suite. In December 2026 the suite has 257 cases: 57 valid
-core documents, 77 technical examples and 123 invalid documents.
+core documents, 78 technical examples and 123 invalid documents.
 
 ## Run it
 
