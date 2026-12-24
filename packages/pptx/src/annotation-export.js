@@ -95,13 +95,14 @@ export function glyphAnchor({placed, box, factor, direction}) {
 
 /**
  * Where a line's PowerPoint paragraph is anchored: its glyphs' anchor plus paragraphHangShift. `directions` is core's fit.directions (present
- * only in a right-to-left deck), `index` the line's.
+ * only in a right-to-left deck), `index` the line's. A fit that passes physical alignments (furniture, a metric) has no directions in such a
+ * deck either, so its caller states `rtlDeck`.
  */
-export function paragraphAnchor({placed, line, text, box, factor, directions, index, dropHang = false}) {
+export function paragraphAnchor({placed, line, text, box, factor, directions, index, dropHang = false, rtlDeck = !!directions}) {
   const hang = placed ? placed.hang : line?.hang;
   // opf#1493: a line written without its hanging whitespace (droppedHang) has none for PowerPoint to count: the paragraph is the glyphs.
-  const written = dropHang && droppedHang(text, {hang, rtlDeck: !!directions}) ? 0 : hang;
-  return glyphAnchor({placed, box, factor, direction: directions?.[index]}) + paragraphHangShift({text, hang: written, factor, rtlDeck: !!directions});
+  const written = dropHang && droppedHang(text, {hang, rtlDeck}) ? 0 : hang;
+  return glyphAnchor({placed, box, factor, direction: directions?.[index]}) + paragraphHangShift({text, hang: written, factor, rtlDeck});
 }
 
 export const CAPTION_TAG = 'OPF_CAPTION_V1';

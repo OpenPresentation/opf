@@ -3728,7 +3728,7 @@ async function addSlide(pptx, presentation, authoredSlide, slideIndex, context, 
     if (source === 'layout' && presentation.design?.[kind] !== undefined) hidden[kind] = 'none';
   }
   const furnitureSlide = Object.keys(hidden).length ? {...authoredSlide, design: {...authoredSlide.design, ...hidden}} : authoredSlide;
-  await addFurniture(slide,presentation,furnitureSlide,geometry.furniture,slideContext,options,slideIndex);
+  await addFurniture(slide,presentation,furnitureSlide,geometry.furniture,{...slideContext,direction:geometry.direction},options,slideIndex);
   // SH-04: the slide's overlay (core geometry.overlayShapes) over everything else, in array order, as the preview draws it.
   await addOverlayShapes(slide, geometry, slideIndex, slideContext, context, 'front', iconPicture);
   // RR-105: each chartex chart's fallback picture, cut from this slide's preview (drawn once, shared with the SmartArt fallbacks). It is
@@ -5853,10 +5853,11 @@ function addMeasuredPayloadText(slide, text, box, context, options, config) {
     // Logical alignment (RR-05): a right-to-left line starts at the right edge; furniture and metrics pass physical alignments and report no line directions.
     const placed=fit.placement?.lines[index],alignment=placed?.alignment??physicalAlignment(fit.alignments?.[index]??fit.placement?.alignment??config.align??context.contentAlignment??'left',fit.directions?.[index]),factor=alignment==='right'?1:alignment==='center'?.5:0;
     const sourceLine=fit.sourceLines?.[index],boundary=sourceLine?{boundary:sourceLine.boundary,separator:String(text).slice(sourceLine.end,sourceLine.nextStart)}:{};
+    const rtlDeck=!!fit.directions||context.direction==='rtl';
     const headingLine=(config.headingLines?.offset??0)+index,headingJoin=config.headingLines?.join&&index===fit.lines.length-1,headingBoundary=headingJoin?config.headingLines.join:boundary;
     // opf#1493: a left-to-right line of a text block or a heading is written without the whitespace that hangs at its soft wrap (droppedHang);
     // its tag keeps the whitespace as the soft boundary's separator, so import joins the lines as they were authored.
-    const dropped=(config.heading||config.sourceText)&&!headingJoin&&!link?.href&&!config.hyperlink&&sourceLine?.boundary==='soft'?droppedHang(line,{hang:placed?placed.hang:sourceLine.hang,rtlDeck:!!fit.directions}):'',written=dropped?line.slice(0,-dropped.length):line;
+    const dropped=(config.heading||config.sourceText)&&!headingJoin&&!link?.href&&!config.hyperlink&&sourceLine?.boundary==='soft'?droppedHang(line,{hang:placed?placed.hang:sourceLine.hang,rtlDeck:rtlDeck}):'',written=dropped?line.slice(0,-dropped.length):line;
     const droppedBoundary=value=>dropped?{...value,separator:dropped+(value.separator??'')}:value;
     const objectName=config.heading?`OPF heading ${config.path} line ${headingLine}`:config.timeline?`OPF timeline ${config.timeline.group} part ${config.timeline.part} line ${index}`:config.quote?`OPF quote ${config.quote.group} part ${config.quote.part} line ${index}`:config.sourceText?`OPF text ${config.path} line ${index}`:config.objectName?`${config.objectName} line ${index}`:undefined;
     if(config.imageCallout)context.imageCalloutTags.set(objectName,{v:1,...config.imageCallout,role:'text',line:index,count:fit.lines.length,...boundary});
@@ -5871,7 +5872,7 @@ function addMeasuredPayloadText(slide, text, box, context, options, config) {
     else if(config.sourceText)context.plainTextTags.set(objectName,{v:1,group:config.path,line:index,count:fit.lines.length,...droppedBoundary(boundary)});
     // PowerPoint counts the whitespace at the end of a paragraph in its alignment: a line whose whitespace hangs at a soft wrap is
     // anchored that much past its glyphs (core's placement does it for a placed line, TextLineSource.hang for one it did not place).
-    const anchor=paragraphAnchor({placed,line:sourceLine,text:line,box,factor,directions:fit.directions,index,dropHang:dropped!==''});
+    const anchor=paragraphAnchor({placed,line:sourceLine,text:line,box,factor,directions:fit.directions,index,dropHang:dropped!=='',rtlDeck});
     const area=placed?{x:(anchor-box.width*factor)/96,y:(placed.baseline-fit.fontSize)/96,w:box.width/96,h:placed.height/96}:{x:(anchor-box.width*factor)/96,y:(box.y+index*fit.lineHeight)/96,w:box.width/96,h:fit.lineHeight/96};
     // opf#1415: a linked line (a footer social account) is a text box whose whole text is the link, so the link is the shape's click link
     // (a:hlinkClick in its p:cNvPr, linkShapeBlocks): PowerPoint underlines every run that is a link, and the preview draws this line in
