@@ -136,7 +136,10 @@ export function placeReferences(refs:readonly ChartReference[],data:ResolvedChar
       };
       const otherEnd=ref.labelPosition==='start'?'end':'start';
       const candidates=[place(ref.labelPosition,false),place(ref.labelPosition,true),place(otherEnd,false),place(otherEnd,true)];
-      const onMark=(candidate:Box)=>marks.some(mark=>overlap(candidate,mark));
+      // opf#1862: beside a bar chart's line the letters count, not the space above and below them in their line: the gap between two bars holds
+      // a label whose line is a little taller than the gap.
+      const spare=horizontal?Math.max(0,lineHeight-font*1.25)/2:0;
+      const onMark=(candidate:Box)=>marks.some(mark=>overlap({...candidate,y:candidate.y+spare,height:candidate.height-2*spare},mark));
       const fits=(candidate:Box)=>inside(candidate,box)&&boxes.every(other=>!overlap(candidate,other))&&segments.every(segment=>!crosses(segment,candidate))&&!onMark(candidate);
       const chosen=candidates.find(candidate=>fits(candidate.box))??candidates[0]!,labelBox=chosen.box;
       line.labelBox=labelBox;line.labelSide=chosen.side;line.labelAlign=chosen.align;line.endpoint=endpointOf(chosen.end);boxes.push(labelBox);

@@ -32,24 +32,24 @@ export function countsSpaceAfterLeftToRightText(text) {
   return LEFT_TO_RIGHT_BEFORE_SPACE.test(String(text ?? ''));
 }
 
-// The whitespace core hangs at a soft wrap (composition's TRAILING_HANGING_SPACE: not a no-break or zero-width space), and the characters of a
-// right-to-left script, as core's direction detection lists them (a mark that starts a right-to-left run counts too).
+// The whitespace core hangs at a soft wrap (composition's TRAILING_HANGING_SPACE: not a no-break or zero-width space), and the characters of the
+// right-to-left scripts the export writes no language run for (markRightToLeftPhrases knows Hebrew and Arabic), and the marks that start such a run.
 const TRAILING_HANGING_SPACE = /[^\S\r\n\u00a0\u202f\ufeff]+$/u;
-const RIGHT_TO_LEFT_CHARACTER = /[\u200F\u061C\u202B\u202E\u2067]|(?=\p{L})[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}\p{Script=Adlam}\p{Script=Hanifi_Rohingya}\p{Script=Mandaic}\p{Script=Samaritan}\p{Script=Mende_Kikakui}]/u;
+const UNMARKED_RIGHT_TO_LEFT = /[\u200F\u061C\u202B\u202E\u2067]|(?=\p{L})[\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}\p{Script=Adlam}\p{Script=Hanifi_Rohingya}\p{Script=Mandaic}\p{Script=Samaritan}\p{Script=Mende_Kikakui}]/u;
 
 /**
- * opf#1493: the whitespace a line leaves out of its text box. A left-to-right line (no right-to-left character anywhere in it, in a
- * left-to-right deck) is written without the whitespace that hangs at its soft wrap: the whitespace belongs to the break, not to the line.
+ * opf#1493: the whitespace a line leaves out of its text box. A line of a left-to-right deck is written without the whitespace that hangs at its soft wrap: the whitespace belongs to the break, not to the line.
  * PowerPoint counts a trailing space when it aligns a paragraph and Keynote does not, so a right-aligned or centered line that kept its
  * space ended or centered a space off in one of them; without it both draw the glyphs where the preview does, from the unshifted box
- * (measured in PowerPoint 2026-11-25 and in Keynote 16.0). Returns '' for every other line, which is written as it was (a right-to-left
- * line, a line with any right-to-left run, any line of a right-to-left deck: those need their own measurement, opf#1458).
+ * (measured in PowerPoint 2026-11-25 and in Keynote 16.0). So is a line with Hebrew or Arabic phrases, which states its direction
+ * (opf#1672, measured in PowerPoint 2026-12-23). Returns '' for every other line, which is written as it was (a line with another right-to-left
+ * script, any line of a right-to-left deck: those need their own measurement, opf#1458).
  * `hang` is core's width of the hanging whitespace (0 for a line without one).
  */
 export function droppedHang(text, {hang, rtlDeck}) {
   if (!(hang > 0) || rtlDeck) return '';
   const line = String(text ?? '');
-  if (RIGHT_TO_LEFT_CHARACTER.test(line)) return '';
+  if (UNMARKED_RIGHT_TO_LEFT.test(line)) return '';
   const match = TRAILING_HANGING_SPACE.exec(line);
   return match && !match[0].includes('\t') && /\S/u.test(line.slice(0, match.index)) ? match[0] : '';
 }
@@ -68,16 +68,17 @@ export function withoutTrailingCharacters(runs, dropped) {
 
 /**
  * How far the anchor of a line's PowerPoint paragraph is from its glyphs' anchor, `factor` being 0, 0.5 or 1 (left, center, right):
- * - a line whose text is right to left (by its first strong character), in any deck: PowerPoint counts the whitespace at its left end
+ * - a line whose text is right to left (by its first strong character) and whose paragraph does not state otherwise: PowerPoint counts the whitespace at its left end
  *   (centered half a hang and left-aligned a whole hang to the left) and ignores it when the line is right-aligned (2026-10-02,
  *   2026-11-24 and 2026-11-25: Hebrew and Arabic in right-to-left and left-to-right decks);
- * - a left-to-right line of a left-to-right deck: counted at its right end (`hang * factor`);
+ * - any other line of a left-to-right deck, one with a Hebrew or Arabic phrase included (opf#1672, 2026-12-23): counted at its right end (`hang * factor`);
  * - a left-to-right line of a right-to-left deck (`rtlDeck`): as in a left-to-right deck when countsSpaceAfterLeftToRightText, else
  *   not at all.
  */
 export function paragraphHangShift({text, hang, factor, rtlDeck}) {
   if (!(hang > 0)) return 0;
-  if (paragraphDirection(String(text ?? ''), 'rtl') === 'rtl') return hang * (factor - 1);
+  // A line of a left-to-right deck with a Hebrew or Arabic phrase states its direction (opf#1672): its whitespace is counted on the right.
+  if ((rtlDeck || UNMARKED_RIGHT_TO_LEFT.test(String(text ?? ''))) && paragraphDirection(String(text ?? ''), 'rtl') === 'rtl') return hang * (factor - 1);
   if (rtlDeck && !countsSpaceAfterLeftToRightText(text)) return 0;
   return hang * factor;
 }
@@ -94,13 +95,14 @@ export function glyphAnchor({placed, box, factor, direction}) {
 
 /**
  * Where a line's PowerPoint paragraph is anchored: its glyphs' anchor plus paragraphHangShift. `directions` is core's fit.directions (present
- * only in a right-to-left deck), `index` the line's.
+ * only in a right-to-left deck), `index` the line's. A fit that passes physical alignments (furniture, a metric) has no directions in such a
+ * deck either, so its caller states `rtlDeck`.
  */
-export function paragraphAnchor({placed, line, text, box, factor, directions, index, dropHang = false}) {
+export function paragraphAnchor({placed, line, text, box, factor, directions, index, dropHang = false, rtlDeck = !!directions}) {
   const hang = placed ? placed.hang : line?.hang;
   // opf#1493: a line written without its hanging whitespace (droppedHang) has none for PowerPoint to count: the paragraph is the glyphs.
-  const written = dropHang && droppedHang(text, {hang, rtlDeck: !!directions}) ? 0 : hang;
-  return glyphAnchor({placed, box, factor, direction: directions?.[index]}) + paragraphHangShift({text, hang: written, factor, rtlDeck: !!directions});
+  const written = dropHang && droppedHang(text, {hang, rtlDeck}) ? 0 : hang;
+  return glyphAnchor({placed, box, factor, direction: directions?.[index]}) + paragraphHangShift({text, hang: written, factor, rtlDeck});
 }
 
 export const CAPTION_TAG = 'OPF_CAPTION_V1';

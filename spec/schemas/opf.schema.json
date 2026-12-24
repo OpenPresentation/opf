@@ -6494,7 +6494,7 @@
         },
         "x": {
           "type": "string",
-          "description": "The X column of an XY chart (scatter, scatter-straight-lines, scatter-straight-lines-with-markers, bubble). Default: the second column (the first, when the category is the second column), and only when there are three or more columns: with two, the second column is the one series, plotted against row numbers. An X that leaves no series is plotted as the series with a 'chart-mapping-adapted' warning; an X on a chart type without an X axis is ignored with the same warning.",
+          "description": "The X column of an XY chart (scatter, scatter-straight-lines, scatter-straight-lines-with-markers, bubble). Default: the second column (the first, when the category is the second column), and only when there are three or more columns. With two columns, a first column of numbers is the X column; a first column of labels leaves the second column as the one series, plotted against row numbers. An X that leaves no series is plotted as the series with a 'chart-mapping-adapted' warning; an X on a chart type without an X axis is ignored with the same warning.",
           "examples": ["Spend"]
         },
         "series": {

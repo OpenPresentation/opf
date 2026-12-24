@@ -189,7 +189,7 @@ Validation:
 
 `chart.mapping` is `{ "category"?: string, "x"?: string, "series"?: string[] }`, naming columns after any `fields` selection:
 - `category`: the label column. Default: the first column.
-- `x`: the X column of an XY (scatter) chart. Default, today's rule: the second column (the first when `category` names the second), and only when the chart has three or more columns. With two columns there is no X column: the second column is the one series, plotted against row numbers. An `x` that leaves no series (two columns, or every series dropped) is a `chart-mapping-adapted` warning and that column is plotted as the series. A chart is XY when its type resolves (deprecated ids through their replacement) to the scatter construct of `chartOptionTarget`. An `x` equal to the category is a `chart-mapping-adapted` warning and the default is used. On a chart type without an X axis it is dropped with a `chart-mapping-adapted` warning.
+- `x`: the X column of an XY (scatter) chart. Default, today's rule: the second column (the first when `category` names the second), when the chart has three or more columns. With two columns, a first column that holds only numbers is both the category and X (`["Floor area", "Waste"]`); when it holds names there is no X column and the second column is the one series, plotted against row numbers. An `x` that leaves no series (two columns, or every series dropped) is a `chart-mapping-adapted` warning and that column is plotted as the series. A chart is XY when its type resolves (deprecated ids through their replacement) to the scatter construct of `chartOptionTarget`. An `x` equal to the category is a `chart-mapping-adapted` warning and the default is used. On a chart type without an X axis it is dropped with a `chart-mapping-adapted` warning.
 - `series`: the plotted columns, in order. Default: every column that is not `category` or `x`.
 
 An unknown name is a `chart-mapping-unknown-column` error. A series that repeats the category or X column is a `chart-mapping-adapted` warning and is dropped. Mapping only reorders and selects columns; single-series constructs still plot one series (see [Chart fallbacks](#chart-fallbacks-lh-60)).
@@ -290,7 +290,8 @@ export function inlineTableData<T>(table: T, document?: unknown): T;
 export function inlineChartData<T>(chart: T, document?: unknown): T;
 /**
  * Resolve a chart's data to the canonical positional table: [category, (x,) ...series]. hasX is true when columns[1] is the X
- * column: an XY chart with three or more resolved columns (with two, the second column is the series against row numbers).
+ * column: an XY chart with three or more resolved columns, or with two whose first holds only numbers (that column is then the
+ * category and the X). With two columns and a first of names, the second column is the series against row numbers.
  * Category cells are kept as authored; X and series cells pass through chartNumber. Data with a single column has no
  * category: that column is the chart's values and passes through chartNumber too (with chart-value-not-numeric per cell).
  * Inline ChartData, a DatasetRef (needs the document) and mapping are resolved here.
