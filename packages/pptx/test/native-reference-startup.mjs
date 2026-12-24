@@ -9,7 +9,18 @@ import {scanPowerShellSource} from './powershell-scan.mjs';
 import {windowsPowerShellEnvironment} from '../../../scripts/native-acceptance/windows-powershell-env.mjs';
 const worker=new URL('./native-furniture-control.ps1',import.meta.url),checker=new URL('./native-reference-startup-check.ps1',import.meta.url),sha=b=>createHash('sha256').update(b).digest('hex');
 test('reference startup retains exact immutable stages with fixed hashes and no Git/history requirement',()=>{
- const source=readFileSync(worker);assert.equal(source.length,93931);assert.equal(sha(source),'79e20ab331efc28beca843b9dbfff83ca7d36e850e0ce96bd24fdb43ba7453fe');
+ const source=readFileSync(worker);assert.equal(source.length,93931);assert.equal(sha(source),'6f1f6f74cc2e1be05b78687d98fade07e204bf3bdc6f83a2c705fea865a0dcd7');
+ // Stage23 (the owner's standing approval of 2026-12-19 for sealed-file refreshes that an intended export change causes; opf#1862: wider bars and more space between columns)
+ // admits the visual-review reference export (146438 B, 51e6bb8f...), which differs from the stage-22 input in ppt/charts/chart3.xml only in c:gapWidth (150 to 80) and in the slideLayout parts of Comparison, Image beside, Chart beside, Table beside and Code only in the place and width of their two columns; its helper series names (Target 80, Floor -10) are unchanged. Its inverse is the exact stage-22 worker.
+ const columnGapInputEdits=[
+  [
+    "if($SourceBytes -ne 146441 -or $SourceHash -cne '301d3de5ca7034d73383b55030c64878b9cf08ff1082ca1b9a1254ee3950ab43'",
+    "if($SourceBytes -ne 146438 -or $SourceHash -cne '51e6bb8fa3577310b6e2c04cff857a6c2fe2b2acdd25534f3580c317f041758c'"
+  ]
+];
+ let columnGapInverse=source.toString('utf8');for(const [prior,next]of [...columnGapInputEdits].reverse()){assert.equal(columnGapInverse.split(next).length-1,1);columnGapInverse=columnGapInverse.replace(next,prior);}
+ const stage22=Buffer.from(columnGapInverse);assert.equal(stage22.length,93931);assert.equal(sha(stage22),'79e20ab331efc28beca843b9dbfff83ca7d36e850e0ce96bd24fdb43ba7453fe');
+ let columnGapForward=columnGapInverse;for(const [prior,next]of columnGapInputEdits){assert.equal(columnGapForward.split(prior).length-1,1);columnGapForward=columnGapForward.replace(prior,next);}assert.deepEqual(Buffer.from(columnGapForward),source,'Only the measured column-gap input extends the twenty-two prior immutable stages');
  // Stage22 (the owner's standing approval of 2026-12-19 for sealed-file refreshes that an intended export change causes, written down in opf#1773; the release operator's order on opf#1710, 2026-12-19: chart text follows theme fonts)
  // admits the 0.38.0 batch-3 reference export (146441 B, 301d3de5...), which differs from the stage-21 input in ppt/charts/chart1.xml, chart2.xml and chart3.xml, each only in typeface="Figtree" becoming the theme slots +mn-lt/+mn-ea/+mn-cs (opf#1710), in six slideLayout parts only in their type attribute (four cust to title, two cust to secHead: the layout record's type, opf#1796) and in 20 ppt/tags/opfLayout*.xml parts only in the stored record hash; its helper series names (Target 80, Floor -10) are unchanged. Its inverse is the exact stage-21 worker.
  const themeFontInputEdits=[
@@ -18,9 +29,9 @@ test('reference startup retains exact immutable stages with fixed hashes and no 
     "if($SourceBytes -ne 146441 -or $SourceHash -cne '301d3de5ca7034d73383b55030c64878b9cf08ff1082ca1b9a1254ee3950ab43'"
   ]
 ];
- let themeFontInverse=source.toString('utf8');for(const [prior,next]of [...themeFontInputEdits].reverse()){assert.equal(themeFontInverse.split(next).length-1,1);themeFontInverse=themeFontInverse.replace(next,prior);}
+ let themeFontInverse=stage22.toString('utf8');for(const [prior,next]of [...themeFontInputEdits].reverse()){assert.equal(themeFontInverse.split(next).length-1,1);themeFontInverse=themeFontInverse.replace(next,prior);}
  const stage21=Buffer.from(themeFontInverse);assert.equal(stage21.length,93931);assert.equal(sha(stage21),'371900f304a54a66eca58420d37c3dec1f67d645e20fa4c7cb33e7ccf698cd7f');
- let themeFontForward=themeFontInverse;for(const [prior,next]of themeFontInputEdits){assert.equal(themeFontForward.split(prior).length-1,1);themeFontForward=themeFontForward.replace(prior,next);}assert.deepEqual(Buffer.from(themeFontForward),source,'Only the measured theme-font input extends the twenty-one prior immutable stages');
+ let themeFontForward=themeFontInverse;for(const [prior,next]of themeFontInputEdits){assert.equal(themeFontForward.split(prior).length-1,1);themeFontForward=themeFontForward.replace(prior,next);}assert.deepEqual(Buffer.from(themeFontForward),stage22,'Only the measured theme-font input extends the twenty-one prior immutable stages');
  // Stage21 (the release operator's order for the title keys' reseal (opf#1690), 2026-12-17, under the standing 0.38.0 reseal yes (lead, 2026-12-16) and the owner's standing re-record yes of 2026-12-08 for re-records that move only because gallery layout records changed: reseal the pinned reference fixture for the title keys)
  // admits the title-keys reference export, which differs from the stage-20 input only in the 20 ppt/tags/opfLayout*.xml parts of agenda-beside, closing, comparison, cover, cover-middle, cover-split, cover-top, cycle, dashboard, faq, list-beside, matrix, metrics-beside, numbers, process, section, section-centered, section-picture, statement and vertical-process, each only in its OPF_LAYOUT_V1 record hash (their records carry the title keys: design.title (rule, position or align) replaces titleAlignment, titlePosition and the title region's rule, nine records gain the title slide flag, and design.surface (four records) and design.imageFit (two) are removed); compared part by part with the export of origin/main a1969ceeb, which reproduces the stage-20 input; its helper series names (Target 80, Floor -10) are unchanged. Its inverse is the exact stage-20 worker.
  const titleKeysInputEdits=[

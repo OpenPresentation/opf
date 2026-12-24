@@ -4,22 +4,36 @@ if($PSVersionTable.PSEdition -cne 'Desktop' -or $PSVersionTable.PSVersion.Major 
 if(Test-Path -LiteralPath $ReportPath){throw 'Preserve prior startup controls'}
 $root=$ReportPath+'.startup';if(Test-Path -LiteralPath $root){throw 'Preserve prior startup fixture'};[void](New-Item -ItemType Directory -Path $root)
 $before=(Get-FileHash -LiteralPath $ScriptPath -Algorithm SHA256).Hash.ToLowerInvariant()
-if((Get-Item -LiteralPath $ScriptPath).Length -ne 93931 -or $before -cne '79e20ab331efc28beca843b9dbfff83ca7d36e850e0ce96bd24fdb43ba7453fe'){throw 'Exact reviewed startup worker required'}
+if((Get-Item -LiteralPath $ScriptPath).Length -ne 93931 -or $before -cne '6f1f6f74cc2e1be05b78687d98fade07e204bf3bdc6f83a2c705fea865a0dcd7'){throw 'Exact reviewed startup worker required'}
 $source=[IO.File]::ReadAllText($ScriptPath)
+# Stage23 (the owner's standing approval of 2026-12-19 for sealed-file refreshes that an intended export change causes; opf#1862: wider bars and more space between columns)
+# admits the visual-review reference export (146438 B, 51e6bb8f...), which differs from the stage-22 input in ppt/charts/chart3.xml only in c:gapWidth (150 to 80) and in the slideLayout parts of Comparison, Image beside, Chart beside, Table beside and Code only in the place and width of their two columns; its helper series names (Target 80, Floor -10) are unchanged. Its inverse is the exact stage-22 worker.
+# It accepts only the current worker, then proves the exact stage-22 worker before the earlier derivations.
+$columnGapInputEdits=@(
+ ,@("if(`$SourceBytes -ne 146441 -or `$SourceHash -cne '301d3de5ca7034d73383b55030c64878b9cf08ff1082ca1b9a1254ee3950ab43'","if(`$SourceBytes -ne 146438 -or `$SourceHash -cne '51e6bb8fa3577310b6e2c04cff857a6c2fe2b2acdd25534f3580c317f041758c'")
+)
+$stage22Source=$source
+foreach($pair in $columnGapInputEdits){$at=$stage22Source.IndexOf($pair[1],[StringComparison]::Ordinal);if($at -lt 0 -or $stage22Source.LastIndexOf($pair[1],[StringComparison]::Ordinal) -ne $at){throw 'Unique twenty-third-stage column-gap input inverse required'};$stage22Source=$stage22Source.Replace($pair[1],$pair[0])}
+$stage22Bytes=[Text.Encoding]::UTF8.GetBytes($stage22Source)
+$sha=[Security.Cryptography.SHA256]::Create();try{$stage22Hash=([BitConverter]::ToString($sha.ComputeHash($stage22Bytes))).Replace('-','').ToLowerInvariant()}finally{$sha.Dispose()}
+if($stage22Bytes.Length -ne 93931 -or $stage22Hash -cne '79e20ab331efc28beca843b9dbfff83ca7d36e850e0ce96bd24fdb43ba7453fe'){throw 'Exact twenty-second-stage worker inverse required'}
+$columnGapInputForward=$stage22Source
+foreach($pair in $columnGapInputEdits){$at=$columnGapInputForward.IndexOf($pair[0],[StringComparison]::Ordinal);if($at -lt 0 -or $columnGapInputForward.LastIndexOf($pair[0],[StringComparison]::Ordinal) -ne $at){throw 'Unique twenty-third-stage column-gap input forward required'};$columnGapInputForward=$columnGapInputForward.Replace($pair[0],$pair[1])}
+if($columnGapInputForward -cne $source){throw 'Twenty-third-stage column-gap input forward differs'}
 # Stage22 (the owner's standing approval of 2026-12-19 for sealed-file refreshes that an intended export change causes, written down in opf#1773; the release operator's order on opf#1710, 2026-12-19: chart text follows theme fonts)
 # admits the 0.38.0 batch-3 reference export (146441 B, 301d3de5...), which differs from the stage-21 input in ppt/charts/chart1.xml, chart2.xml and chart3.xml, each only in typeface="Figtree" becoming the theme slots +mn-lt/+mn-ea/+mn-cs (opf#1710), in six slideLayout parts only in their type attribute (four cust to title, two cust to secHead: the layout record's type, opf#1796) and in 20 ppt/tags/opfLayout*.xml parts only in the stored record hash; its helper series names (Target 80, Floor -10) are unchanged. Its inverse is the exact stage-21 worker.
 # It accepts only the current worker, then proves the exact stage-21 worker before the earlier derivations.
 $themeFontInputEdits=@(
  ,@("if(`$SourceBytes -ne 146431 -or `$SourceHash -cne 'bafa90d0c7bc77246cdd3eb78580e2dec66ec8a0b1888602168aea97dc807d9a'","if(`$SourceBytes -ne 146441 -or `$SourceHash -cne '301d3de5ca7034d73383b55030c64878b9cf08ff1082ca1b9a1254ee3950ab43'")
 )
-$stage21Source=$source
+$stage21Source=$stage22Source
 foreach($pair in $themeFontInputEdits){$at=$stage21Source.IndexOf($pair[1],[StringComparison]::Ordinal);if($at -lt 0 -or $stage21Source.LastIndexOf($pair[1],[StringComparison]::Ordinal) -ne $at){throw 'Unique twenty-second-stage theme-font input inverse required'};$stage21Source=$stage21Source.Replace($pair[1],$pair[0])}
 $stage21Bytes=[Text.Encoding]::UTF8.GetBytes($stage21Source)
 $sha=[Security.Cryptography.SHA256]::Create();try{$stage21Hash=([BitConverter]::ToString($sha.ComputeHash($stage21Bytes))).Replace('-','').ToLowerInvariant()}finally{$sha.Dispose()}
 if($stage21Bytes.Length -ne 93931 -or $stage21Hash -cne '371900f304a54a66eca58420d37c3dec1f67d645e20fa4c7cb33e7ccf698cd7f'){throw 'Exact twenty-first-stage worker inverse required'}
 $themeFontInputForward=$stage21Source
 foreach($pair in $themeFontInputEdits){$at=$themeFontInputForward.IndexOf($pair[0],[StringComparison]::Ordinal);if($at -lt 0 -or $themeFontInputForward.LastIndexOf($pair[0],[StringComparison]::Ordinal) -ne $at){throw 'Unique twenty-second-stage theme-font input forward required'};$themeFontInputForward=$themeFontInputForward.Replace($pair[0],$pair[1])}
-if($themeFontInputForward -cne $source){throw 'Twenty-second-stage theme-font input forward differs'}
+if($themeFontInputForward -cne $stage22Source){throw 'Twenty-second-stage theme-font input forward differs'}
 # Stage21 (the release operator's order for the title keys' reseal (opf#1690), 2026-12-17, under the standing 0.38.0 reseal yes (lead, 2026-12-16) and the owner's standing re-record yes of 2026-12-08 for re-records that move only because gallery layout records changed: reseal the pinned reference fixture for the title keys)
 # admits the title-keys reference export, which differs from the stage-20 input only in the 20 ppt/tags/opfLayout*.xml parts of agenda-beside, closing, comparison, cover, cover-middle, cover-split, cover-top, cycle, dashboard, faq, list-beside, matrix, metrics-beside, numbers, process, section, section-centered, section-picture, statement and vertical-process, each only in its OPF_LAYOUT_V1 record hash (their records carry the title keys: design.title (rule, position or align) replaces titleAlignment, titlePosition and the title region's rule, nine records gain the title slide flag, and design.surface (four records) and design.imageFit (two) are removed); compared part by part with the export of origin/main a1969ceeb, which reproduces the stage-20 input; its helper series names (Target 80, Floor -10) are unchanged.
 # It accepts only the current worker, then proves the exact stage-20 worker before the earlier derivations.
@@ -256,8 +270,8 @@ $newPath=Join-Path $root 'actual-new-startup.ps1';$oldPath=Join-Path $root 'actu
 New-StartupScript $source 'referenceNameModeEnabled' $newPath;New-StartupScript $oldSource 'referenceNameEdit' $oldPath
 # This is a synthetic length fixture, NOT the genuine sealed PPTX. Earlier full
 # hash/bootstrap checks are deliberately not executed or claimed in this test.
-$inputPath=Join-Path $root 'synthetic-length-fixture.pptx';[IO.File]::WriteAllBytes($inputPath,[Array]::CreateInstance([byte],146441));$inputHash=(Get-FileHash -LiteralPath $inputPath -Algorithm SHA256).Hash.ToLowerInvariant()
-$sourceHash='301d3de5ca7034d73383b55030c64878b9cf08ff1082ca1b9a1254ee3950ab43';if($inputHash -ceq $sourceHash){throw 'Synthetic input must not impersonate the sealed archive'}
+$inputPath=Join-Path $root 'synthetic-length-fixture.pptx';[IO.File]::WriteAllBytes($inputPath,[Array]::CreateInstance([byte],146438));$inputHash=(Get-FileHash -LiteralPath $inputPath -Algorithm SHA256).Hash.ToLowerInvariant()
+$sourceHash='51e6bb8fa3577310b6e2c04cff857a6c2fe2b2acdd25534f3580c317f041758c';if($inputHash -ceq $sourceHash){throw 'Synthetic input must not impersonate the sealed archive'}
 $plan=@([pscustomobject]@{op='set-chart-series-name';slideIndex=1;chartName='OPF chart 1';seriesIndex=1;expectedName='Actual';newName='Actual edited'});ConvertTo-Json -InputObject $plan -Depth 8|Set-Content -LiteralPath (Join-Path $root 'plan.json') -Encoding UTF8
 $rows=@()
 foreach($mode in @('valid','old-collision','disabled','missing-switch','missing-request','false-request','nonboolean-request','wrong-source')){
