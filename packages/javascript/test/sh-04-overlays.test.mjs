@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { chooseConnectorSites, composeSlide, connectorRoute, frameToSlide, rectSites, shapeSites } from '../dist/composition.js';
-import { validate } from '../dist/index.js';
+import { resolveSlideContext, validate } from '../dist/index.js';
 import { presetGeometry } from '../dist/shape-geometry.js';
 
 const deck = (slide) => ({ name: 'Overlays', language: 'en-US', slides: [slide] });
@@ -291,4 +291,31 @@ test('a connector adjust replaces the automatic middle of a three-segment route 
     ['opf/shape-adjust-unknown', '/slides/0/shapes/0/adjust/adj1'],
     ['opf/shape-adjust-unknown', '/slides/0/shapes/1/adjust/adj2'],
   ]);
+});
+
+test('FR-24: a picture placed on a slide composes as an image item, needs alt text, and is no backdrop of its own fill', () => {
+  const src = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2220%22/%3E';
+  const deck = shape => ({name: 'Pictures', language: 'en-US', slides: [{id: 'a', title: 'Our partners', shapes: [{x: 0, y: 0, width: 1, height: 1, layer: 'back', image: {src}, ...shape}]}]});
+  const codes = shape => validate(deck(shape)).findings.map(item => `${item.ruleId} ${item.path}`);
+  assert.deepEqual(codes({}), ['opf/missing-alt-text /slides/0/shapes/0/image']);
+  assert.deepEqual(codes({decorative: true}), []);
+  assert.deepEqual(codes({alt: 'A harbor'}), []);
+  assert.equal(validate(deck({fill: 'accent1'})).valid, false);
+  const {slide, options} = resolveSlideContext(deck({fit: 'contain'}), 0), [entry] = composeSlide(slide, options).overlayShapes;
+  assert.deepEqual([entry.kind, entry.layer, entry.picture.field, entry.picture.path], ['shape', 'back', 'image', 'slides.0.shapes.0.image']);
+});
+
+test('FR-26: design.decoration applies whole from the slide, its layout, the deck or the theme, and takes only placed shapes and pictures', () => {
+  const band = {shape: 'rect', x: 0, y: 0.9, width: 1, height: 0.1, fill: 'accent1'}, rule = {shape: 'rect', x: 0, y: 0, width: 1, height: 0.01};
+  const deck = {
+    name: 'Bands', language: 'en-US', design: {decoration: [band]},
+    catalogs: {custom: {layouts: {ruled: {name: 'Ruled', design: {decoration: [rule, band]}, regions: [{name: 'body'}]}}}},
+    slides: [{title: 'Deck'}, {title: 'None', design: {decoration: []}}, {title: 'Layout', text: 'Words', layout: 'custom:ruled'}]
+  };
+  const paths = index => { const {slide, options} = resolveSlideContext(deck, index); return composeSlide(slide, options).decoration?.map(entry => entry.path) ?? []; };
+  assert.deepEqual([paths(0), paths(1), paths(2)], [['design.decoration.0'], [], ['layout.design.decoration.0', 'layout.design.decoration.1']]);
+  assert.equal(validate(deck).valid, true);
+  const wrong = entry => validate({...deck, design: {decoration: [entry]}}).findings.filter(item => item.severity === 'error').map(item => item.path);
+  assert.deepEqual(wrong({...band, layer: 'back'}), ['/design/decoration/0']);
+  assert.equal(wrong({shape: 'rect', x: 0, y: 0}).length, 1);
 });

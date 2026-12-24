@@ -145,3 +145,9 @@ test('an ellipse wraps its text in the preset text rectangle, the inscribed rect
   near(textBox.height, box.height * Math.SQRT1_2, 'height');
   sizesNear(runSizes(entry.text), [14 * PX], 'ellipse');
 });
+
+test('a raised or lowered run leaves the written size of the text around it as it is', () => {
+  const text = [{ text: 'x', fontSize: 14 }, { text: '2', fontSize: 14, superscript: true }, { text: ' H', fontSize: 14 }, { text: '2', fontSize: 14, subscript: true }];
+  const [entry] = overlays(composeSlide({ title: 'Fit', shapes: [pill(0.2, 14, { text })] }, options));
+  sizesNear(runSizes(entry.text), [14 * PX, 14 * PX * 0.7, 14 * PX, 14 * PX * 0.7], 'written sizes');
+});

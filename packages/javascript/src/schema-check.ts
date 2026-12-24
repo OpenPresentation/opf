@@ -15,7 +15,7 @@ import { annotationIssues } from "./annotation-validation.js";
 import { slideLinkIssues } from "./slide-links.js";
 import { isShapeBlock, shapeIssues, SHAPE_BLOCK_KEYS } from "./shape-block.js";
 import { BLOCK_SIZE_KEY } from "./block-size.js";
-import { PositionRangeError, connectorAdjustPreset, isOverlayConnector, overlayIssues, representablePositionBox } from "./overlay-shapes.js";
+import { PositionRangeError, connectorAdjustPreset, isOverlayConnector, overlayIssues, decorationIssues, representablePositionBox } from "./overlay-shapes.js";
 import { codeHighlightLines } from "./code-highlight.js";
 import { diagramHighlightNameIssues } from "./diagram.js";
 import { entryId, isRecord, pathFor, visitContentPayloads, visitPayloadItems } from "./content-walk.js";
@@ -224,13 +224,17 @@ function resolveValidator(schemaOrKind: SchemaOrKind): {
 // SlideDesign is Design plus `not: { required: ["dimensions"] }` (schemaPath "…/allOf/1/not" on a design object); Ajv says "must NOT be valid".
 const slideDimensionsSchemaPath = /\/allOf\/1\/not$/;
 const designInstancePath = /\/design$/;
+// FR-26: DecorationShape is OverlayShape plus a `not` of the keys that only mean something on one slide.
+const decorationInstancePath = /\/design\/decoration\/\d+$/;
 function toIssue(error: UnionError): ValidationIssue {
   const slideDimensions = error.keyword === "not" && slideDimensionsSchemaPath.test(error.schemaPath) && designInstancePath.test(error.instancePath);
   const issue: ValidationIssue = {
     path: error.instancePath || "/",
     message: slideDimensions
       ? "a slide's design cannot set 'dimensions': a PPTX has one slide size, so set design.dimensions on the deck (or its theme)"
-      : error.message ?? "failed validation",
+      : error.keyword === "not" && decorationInstancePath.test(error.instancePath)
+        ? "an entry of design.decoration takes no 'connector', 'at', 'layer' or 'id': its shapes are drawn behind every slide, so put such an entry in the 'shapes' of one slide"
+        : error.message ?? "failed validation",
     keyword: error.keyword,
     schemaPath: error.schemaPath,
     params: error.params as Record<string, unknown>,
@@ -600,6 +604,23 @@ function deckMetadataIssues(value: Record<string, unknown>): ValidationIssue[] {
   return issues;
 }
 
+// FR-26: the shapes of a design's `decoration`, checked as a slide's shapes are (shape adjusts and links, one placement, picture keys).
+function decorationSemanticIssues(design: unknown, path: string, canvas?: {width: number; height: number; rtl: boolean}): ValidationIssue[] {
+  if (!isRecord(design) || !Array.isArray(design.decoration)) return [];
+  const at = `${path}/decoration`;
+  return [
+    ...design.decoration.flatMap((entry, index) => isRecord(entry) ? shapeIssues(entry, (...keys) => keys.reduce((point, key) => pathFor(point, key), `${at}/${index}`)) : []),
+    ...decorationIssues(design.decoration, at, canvas),
+  ].map(issue => semanticIssue(issue.path, issue.message, { ...(issue.code ? { code: issue.code } : {}), ...issue.params }));
+}
+
+// The layout and theme records a document embeds, with the path of each record's design.
+function* embeddedDesigns(value: Record<string, unknown>): Generator<[unknown, string]> {
+  for (const [name, groups] of Object.entries(isRecord(value.catalogs) ? value.catalogs : {}))
+    for (const kind of ["layouts", "themes"]) for (const [id, entry] of Object.entries(isRecord(groups) && isRecord(groups[kind]) ? groups[kind] : {}))
+      if (isRecord(entry)) yield [entry.design, ["catalogs", name, kind, id, "design"].reduce(pathFor, "")];
+}
+
 function presentationSemanticIssues(value: unknown, catalogs?: readonly Catalog[], slideLinks?: false | readonly string[]): ValidationIssue[] {
   if (!isRecord(value) || !Array.isArray(value.slides)) {
     return [];
@@ -635,6 +656,12 @@ function presentationSemanticIssues(value: unknown, catalogs?: readonly Catalog[
     const canvas = deckCanvas();
     return canvas ? {...canvas, rtl: resolveSlideDirection(value, index) === 'rtl'} : undefined;
   };
+  const canvasForDecoration = (design: unknown, index?: number) => {
+    const canvas = isRecord(design) && Array.isArray(design.decoration) && design.decoration.length ? deckCanvas() : undefined;
+    return canvas ? {...canvas, rtl: index !== undefined && resolveSlideDirection(value, index) === 'rtl'} : undefined;
+  };
+  issues.push(...decorationSemanticIssues(value.design, "/design", canvasForDecoration(value.design)));
+  for (const [design, path] of embeddedDesigns(value)) issues.push(...decorationSemanticIssues(design, path, canvasForDecoration(design)));
   const hasCallouts = (node: unknown, depth = 0): boolean => isRecord(node) && depth <= 34 && Object.entries(node).some(([key, entry]) => key === 'callouts' ? Array.isArray(entry) && entry.length > 0 : key === 'image' || key === 'blocks' ? (Array.isArray(entry) ? entry.some(item => hasCallouts(item, depth + 1)) : hasCallouts(entry, depth + 1)) : false);
   value.slides.forEach((slide, index) => {
     if (isRecord(slide)) {
@@ -673,6 +700,7 @@ function presentationSemanticIssues(value: unknown, catalogs?: readonly Catalog[
         if (checked) for (const issue of shapeIssues(checked, (...keys) => keys.reduce((at, key) => pathFor(at, key), entryPath))) issues.push(semanticIssue(issue.path, issue.message, { code: issue.code, ...issue.params }));
       });
       for (const issue of overlayIssues(slide, slidePath, value, canvasForOverlays(slide, index))) issues.push(semanticIssue(issue.path, issue.message, { ...(issue.code ? { code: issue.code } : {}), ...issue.params }));
+      issues.push(...decorationSemanticIssues(slide.design, `${slidePath}/design`, canvasForDecoration(slide.design, index)));
       issues.push(...enUkIssues(slide.language, `${slidePath}/language`));
       issues.push(...validateSlideRoot(slide, slidePath, hasCallouts(slide) ? deckCanvas() : undefined), ...validateSlideCells(slide, slidePath));
       const payloadTableIssues = (payload: Record<string, unknown>, path: string): void => {
@@ -1378,6 +1406,7 @@ export function validateAgainstSchema(value: unknown, schemaOrKind: SchemaOrKind
     for (let index = errors.length - 1; index >= 0; index--) if ((errors[index]!.keyword === "oneOf" || errors[index]!.keyword === "anyOf") && covers(errors[index]!.path)) errors.splice(index, 1);
     for (const issue of template) errors.push(semanticIssue(issue.path, issue.message, { code: issue.code }));
   }
+  if (valid && isRecord(subject) && (resolved.schemaName === "layout" || resolved.schemaName === "theme")) errors.push(...decorationSemanticIssues(subject.design, "/design"));
   const warnings: ValidationIssue[] = [];
 
   if (resolved.schemaName === "presentation") {

@@ -309,6 +309,27 @@ export function removeOverlay(editor, path, meta = {}) {
   return applyPrepared(editor, prepareOverlayRemove(editor.presentation, path), meta, "overlay-remove");
 }
 
+/**
+ * Compute the patch that takes an overlay shape or picture off its slide and draws it behind every slide (`design.decoration`, FR-26). A decoration has
+ * no `id` and no `layer`; a shape attached to a block is refused (`overlay-anchored`): detach it first. Connectors on it are removed with it.
+ */
+export function prepareOverlayRepeat(presentation, path) {
+  const found = requireOverlay(presentation, path, "shape");
+  if (found.entry.at !== undefined) throw fail("overlay-anchored", "This shape is attached to a block of its slide. Detach it from the block first.", { path: found.path });
+  const { id, layer, ...entry } = structuredClone(found.entry);
+  const list = presentation.design?.decoration, removal = prepareOverlayRemove(presentation, path);
+  const add = !isObject(presentation.design) ? { op: "add", path: "/design", value: { decoration: [entry] } }
+    : Array.isArray(list) ? { op: "add", path: `/design/decoration/${list.length}`, value: entry }
+    : { op: "add", path: "/design/decoration", value: [entry] };
+  return { ...prepared(presentation, [...removal.patches, add], `slides.${found.slideIndex}`), removed: removal.removed };
+}
+
+/** Draw an overlay shape or picture behind every slide instead of on its one slide, as one undoable step. */
+export function repeatOverlay(editor, path, meta = {}) {
+  requireEditor(editor);
+  return applyPrepared(editor, prepareOverlayRepeat(editor.presentation, path), meta, "overlay-repeat");
+}
+
 // --- connectors ------------------------------------------------------------------------------------------------------------------
 
 /**
@@ -324,6 +345,7 @@ export function listConnectionEnds(presentation, slideIndex) {
     if (entry?.metric?.label) return String(entry.metric.label).slice(0, 32);
     if (typeof entry?.shape === "string") return entry.shape;
     if (typeof entry?.chart === "object") return "chart";
+    if (entry?.image !== undefined) return typeof entry.image?.alt === "string" && entry.image.alt.trim() ? entry.image.alt.trim().slice(0, 32) : "picture";
     return fallback;
   };
   const walk = (blocks, base) => {
@@ -359,7 +381,7 @@ function endId(presentation, ref, taken) {
   if (typeof entry.id === "string" && entry.id) return { id: entry.id, patches: [] };
   // From the thing's own words ("Review gate" is review-gate), else its preset (wedgeRectCallout is wedge-rect-callout).
   const words = typeof entry.text === "string" ? entry.text : Array.isArray(entry.text) ? entry.text.map((run) => (typeof run === "string" ? run : (run?.text ?? ""))).join("") : "";
-  const base = words.trim() ? words.trim().split(/\s+/).slice(0, 3).join(" ") : typeof entry.shape === "string" ? entry.shape.replace(/([a-z])([A-Z])/g, "$1-$2") : parts.at(-2) === "shapes" ? "shape" : "block";
+  const base = words.trim() ? words.trim().split(/\s+/).slice(0, 3).join(" ") : typeof entry.shape === "string" ? entry.shape.replace(/([a-z])([A-Z])/g, "$1-$2") : entry.image !== undefined ? "picture" : parts.at(-2) === "shapes" ? "shape" : "block";
   const id = freeId(presentation, base, taken);
   taken.add(id);
   return { id, patches: [{ op: "add", path: opfPathToJsonPointer([...parts, "id"]), value: id }] };

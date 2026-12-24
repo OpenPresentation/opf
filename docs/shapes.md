@@ -207,6 +207,22 @@ A picture's box is its frame; a block on a card is its card. A shape with both p
 
 The PPTX export writes an overlay shape as a shape block, a native `p:sp` named `OPF shape slides.N.shapes.I`.
 
+### Pictures placed on a slide
+
+An entry with `image` is a picture at an exact place: a logo in a corner, a cut-out over a chart, pictures that overlap. It takes `image` (a source or an `asset:` reference, with `alt`), a placement and a `layer` as an overlay shape does, and what a picture has: `fit` (`cover` by default, `contain` or `stretch`), `focus`, `recolor`, `opacity`, a `stroke`, and `shape` with `adjust`, or a `path`, as its mask. `alt`, `decorative` and `hidden` on the entry win over the image's own `alt`. A fill, a style, effects, a rotation, text and a link belong to shapes and are refused on a picture, as is `image.callouts`.
+
+```json
+{
+  "title": "Partners",
+  "shapes": [
+    { "x": 0.82, "y": 0.06, "width": 0.12, "height": 0.1, "fit": "contain", "image": { "src": "asset:logo", "alt": "Northwind logo" } },
+    { "x": 0.6, "y": 0.3, "width": 0.4, "height": 0.7, "layer": "back", "decorative": true, "image": "asset:skyline" }
+  ]
+}
+```
+
+A picture that belongs to the content is an image block, which composition places and sizes; use an entry of `shapes` only for one that must stand at its own coordinates. The PPTX export writes a native picture named `OPF shape slides.N.shapes.I`, which imports as the entry it was.
+
 ### Chart point anchors
 
 Add `point` to `at` to follow a chart mark instead of the whole block. For example:
@@ -235,6 +251,29 @@ The editor's `setOverlayAnchor(editor, path, at)` and `prepareOverlayAnchor(pres
 | `back` | Behind the slide: above the background, the watermark and the deck logo, below the content and the furniture (a panel or a band behind a block). | After the background, watermark and logo and before the content shapes in the shape tree. |
 
 Array order stacks the shapes within each layer. Connectors are always in front, also when an end is a back-layer shape: the connector is glued to it and drawn over the content between them. Mark a back panel `decorative` when it carries no meaning.
+
+### Shapes behind every slide
+
+`design.decoration` is a list of overlay shapes and pictures drawn behind the content of every slide: a band along an edge, a rule, a logo in a corner. It is written once, on the deck, a theme or a layout record, and a slide can have its own.
+
+```json
+{
+  "design": {
+    "decoration": [
+      { "shape": "rect", "x": 0, "y": 0, "width": 0.02, "height": 1, "fill": "accent1", "stroke": "none" },
+      { "image": "asset:logo", "x": 0.82, "y": 0.9, "width": 0.12, "height": 0.06, "fit": "contain" }
+    ]
+  },
+  "slides": [
+    { "title": "Shows both" },
+    { "title": "Shows neither", "design": { "decoration": [] } }
+  ]
+}
+```
+
+An entry is an [overlay shape](#overlay-shapes) or a [picture](#pictures-placed-on-a-slide) placed by `x`, `y`, `width` and `height`; it takes no `id`, `at`, `layer` or `connector`. The first list found applies whole: the slide's, then its layout record's, the deck's and the theme's. An empty list draws nothing. Decoration stands above the background and below the watermark, the logo and everything else, never moves content, and needs no alt text; colors follow each slide's own scheme and variant.
+
+The PPTX export writes the shapes once, on the slide master or the slide layout, named `OPF decoration N`, so in PowerPoint they are edited in View > Slide Master. Slides that show another list get a layout of their own.
 
 ### Connectors
 
@@ -274,7 +313,7 @@ When `paginate` splits a slide over pages, a shape placed by fractions is on eve
 
 ### In core
 
-`composeSlide` returns the overlay as `SlideComposition.overlayShapes`, in draw order: overlay shapes (`kind: "shape"`, a shape block item: `path` `slides.N.shapes.I`, `box`, `shape` (a `ComposedShape`), `text`, `textStyle`, `layer`, and `attachedTo` for an `at` shape) and connectors (`kind: "connector"`: `route`, `preset`, the frame `box`, `rotate`, `flipH`, `flipV`, `adjust` and `avLst`, `paths` (the route in slide coordinates, one open path with its ends for the arrowheads), `bounds`, `stroke`, and `from` and `to`, each with the `id`, the `ref` it attaches to (a composed item path, a group path or an overlay path), `target`, `site`, `point` and `angle`). `connectorRoute`, `chooseConnectorSites`, `shapeSites` and `rectSites` from `@openpresentation/opf/composition` give the same geometry to a host or an editor.
+`composeSlide` returns the overlay as `SlideComposition.overlayShapes`, in draw order: overlay shapes (`kind: "shape"`, a shape block item: `path` `slides.N.shapes.I`, `box`, `shape` (a `ComposedShape`), `text`, `textStyle`, `layer`, `picture` (a composed image item) for an entry with `image`, and `attachedTo` for an `at` shape) and connectors (`kind: "connector"`: `route`, `preset`, the frame `box`, `rotate`, `flipH`, `flipV`, `adjust` and `avLst`, `paths` (the route in slide coordinates, one open path with its ends for the arrowheads), `bounds`, `stroke`, and `from` and `to`, each with the `id`, the `ref` it attaches to (a composed item path, a group path or an overlay path), `target`, `site`, `point` and `angle`). `connectorRoute`, `chooseConnectorSites`, `shapeSites` and `rectSites` from `@openpresentation/opf/composition` give the same geometry to a host or an editor.
 
 ## Importing shapes from PowerPoint
 
@@ -298,7 +337,7 @@ The slide's title, text, pictures, tables and charts keep their places through a
 - A shape PowerPoint added with its default style (`p:style` with a theme line and fill) is OPF's default style, `moderate`, with nothing else stated. Another `p:style` is read as the fill and line its references give, with `style: "none"`.
 - A **connector** (`p:cxnSp`) whose two ends are connected to shapes OPF knows is a `connector` between their ids, with its route from the preset (`straightConnector1` straight, `bentConnector2` and `3` elbow, `curvedConnector2` and `3` curved), its sites from `a:stCxn` and `a:endCxn`, and, for a three-segment preset, the middle PowerPoint drew as `adjust.adj1` (a connector the export wrote states none, as it recomputes it). A longer route (`bentConnector4`, `bentConnector5`, `curvedConnector4`, `curvedConnector5`) is beyond OPF's connector: it stays a shape with its preset and `adjust` values, which draws it as it was, without the binding. A shape that is a connector's end gets an `id` made from its name (`box-a` for "Box A") where it has none. A connector with a free end is a line shape: the preset (`straightConnector1`, `bentConnector3` and so on) in its frame, with its arrowheads.
 - Shapes inside a **group** are flattened with the group's scale, flips and rotation applied.
-- A text box, a placeholder, and a rectangle with text that draws no fill, line or effect keep the text import (`text` blocks), as before.
+- A text box, a placeholder, and a rectangle with text that draws no fill, line or effect keep the text import (`text` blocks). On a slide that [keeps its arrangement](../packages/pptx/README.md#keep-or-restyle-the-arrangement), text that lies over other content or has no room in the grid becomes an overlay shape with `style: "none"` at its place, its sizes on its runs; there the text of every shape keeps its sizes.
 - A filled shape across the whole slide is a background, not an overlay (an overlay is drawn over the content): it is not imported and is reported as `shape-not-imported`.
 
 | DrawingML | OPF |
@@ -345,9 +384,10 @@ The editor edits shape blocks in the playground, the workspace and the Studio (`
 - **Shape picker.** **Insert shape** in the playground (and **Add content > Shape**) opens PowerPoint's gallery: Lines, Rectangles, Basic Shapes, Block Arrows, Equation Shapes, Flowchart, Stars and Banners, Callouts and Action Buttons, a tile drawn from each preset's own geometry. The search takes the DrawingML name (`rightArrow`) and common words (`arrow`, `callout`, `star`, `flowchart`, `speech bubble`, `cylinder`); every word must match and Enter picks the first match. **Change shape…** in the Selected shape section changes a block's preset and keeps the adjust values the new preset also has. The groups and the search are `@openpresentation/opf/shape-catalog`; the MCP's `search_shapes` serves the same search with each preset's adjust values and a drawing.
 - **Adjust handles.** A selected preset shape shows its yellow handles on the slide, where `presetGeometry(...).handles` puts them (turned and mirrored with the shape). Dragging one writes `adjust` as fractions and degrees (four and two places), pinned to the handle's range, as one undo step; Escape cancels a drag; the arrow keys nudge a focused handle (Shift for more). The Adjust fields in the section take the same values by typing. A few presets report a handle range that leaves their own default out (`star24`, `star32`, `mathDivide`'s `adj2`, `leftRightRibbon`'s `adj2`, as PowerPoint's definitions do); the editor widens that range to hold the default.
 - **Every property.** The Selected shape section edits `fill` (none, color, gradient with type, angle and stops, pattern) and `opacity`, `stroke` (color or gradient, width, dash as a preset or a custom array, cap, join, miter limit, compound, alignment, start and end arrowheads, sketch), `style`, the six effects with the shadow presets, `rotate` and `flip`, `text`, `align`, `verticalAlign`, `padding` and `textDirection`, and `alt`, `decorative`, `hidden` and `link`. Every color is a ColorRef with PowerPoint's Lighter and Darker tints (`{ color, lighten|darken }`).
-- **Overlay shapes and connectors.** **Insert shape** offers the gallery's pick **In the layout** (a block composition places) or **On the slide** (an overlay: `slide.shapes`, free `x`, `y`, `width` and `height`). A selected overlay shape shows a frame: drag its outline or the grip above it to move it, a handle to resize it (fractions of the slide, signed positions retained outside its edges, four places), arrow keys on the frame to move it (Shift resizes), Escape to cancel; **Place on the slide** takes the same numbers in percent. A shape attached to a block (`at`) keeps its anchor: dragging changes the `offset` from the block's edge, resizing `at.widthPx` and `at.heightPx` (reference pixels; the panel also sets `at.width` and `at.height`, fractions of the target), and **Free from block** turns it into fractions. **Stacking** (Bring to front, Bring forward, Send backward, Send to back) is the array order; **Delete** removes a shape and the connectors that end on it. **Connect** (the playground's toolbar on a screen wider than a phone, or `canvas.connect({ route, stroke })`; below 1,100 pixels the toolbar leaves out the route choice, which the connector's section holds) picks two blocks or overlay shapes on the slide (click the start, then the end; Esc cancels) and adds a connector on top, straight, elbow or curved, an arrow by default; an end with no `id` gets one in the same undo step. A selected connector's section has its route, start and end (a block or an overlay shape), connection sites and its line with arrowheads. Every one of these is one undoable change.
+- **Overlay shapes and connectors.** **Insert shape** offers the gallery's pick **In the layout** (a block composition places) or **On the slide** (an overlay: `slide.shapes`, free `x`, `y`, `width` and `height`). A selected overlay shape shows a frame: drag its outline or the grip above it to move it, a handle to resize it (fractions of the slide, signed positions retained outside its edges, four places), arrow keys on the frame to move it (Shift resizes), Escape to cancel; **Place on the slide** takes the same numbers in percent. A picture placed on the slide is moved, resized and stacked the same way, with **Picture fit** in place of a fill and text. A shape attached to a block (`at`) keeps its anchor: dragging changes the `offset` from the block's edge, resizing `at.widthPx` and `at.heightPx` (reference pixels; the panel also sets `at.width` and `at.height`, fractions of the target), and **Free from block** turns it into fractions. **Stacking** (Bring to front, Bring forward, Send backward, Send to back) is the array order; **Delete** removes a shape and the connectors that end on it. **Connect** (the playground's toolbar on a screen wider than a phone, or `canvas.connect({ route, stroke })`; below 1,100 pixels the toolbar leaves out the route choice, which the connector's section holds) picks two blocks or overlay shapes on the slide (click the start, then the end; Esc cancels) and adds a connector on top, straight, elbow or curved, an arrow by default; an end with no `id` gets one in the same undo step. A selected connector's section has its route, start and end (a block or an overlay shape), connection sites and its line with arrowheads. Every one of these is one undoable change.
+- **Behind every slide.** **Repeat on every slide** on a selected overlay shape or picture moves it into the deck's `design.decoration`; **Hide shapes behind every slide** in the Design section, with the scope on this slide, writes an empty list there.
 - **Diagrams.** A slide with a [diagram](#native-diagrams) takes overlay shapes and connectors like any other slide (a connector can end on the diagram block), and the Export menu's PowerPoint file writes the diagram as its native group beside them.
-- **From code.** `@openpresentation/opf-editor/shape-overlays`: `insertOverlayShape`, `setOverlayFrame`, `detachOverlay`, `moveOverlayLayer`, `removeOverlay`, `connectShapes`, `setConnector`, `listConnectionEnds`, `readOverlay` (each with a `prepare...` form). `@openpresentation/opf-editor/shape-options`: `insertShape`, `setShapePreset`, `setShapeAdjust` and `setShapeProperties` (each with a `prepare...` form), `searchShapes`, `shapeGroups`, `readShape`; `@openpresentation/opf-editor/shape-picker`: `createShapePicker`, `createShapeMenu`. See the [editor README](../packages/editor/README.md).
+- **From code.** `@openpresentation/opf-editor/shape-overlays`: `insertOverlayShape`, `setOverlayFrame`, `detachOverlay`, `moveOverlayLayer`, `removeOverlay`, `connectShapes`, `setConnector`, `listConnectionEnds`, `repeatOverlay`, `readOverlay` (each with a `prepare...` form). `@openpresentation/opf-editor/shape-options`: `insertShape`, `setShapePreset`, `setShapeAdjust` and `setShapeProperties` (each with a `prepare...` form), `searchShapes`, `shapeGroups`, `readShape`; `@openpresentation/opf-editor/shape-picker`: `createShapePicker`, `createShapeMenu`. See the [editor README](../packages/editor/README.md).
 
 ## Native diagrams
 
@@ -528,6 +568,7 @@ OPF names and the DrawingML that PowerPoint reads and writes.
 | Rotation | `rotate` | `a:xfrm rot` |
 | Flip | `flip` | `flipH`, `flipV` |
 | Overlay placement | slide-level `shapes: [...]` placed by `x`, `y`, `width`, `height` (fractions) or `at` a block | `a:xfrm a:off a:ext` |
+| Behind every slide | `design.decoration: [...]` | `p:sp` and `p:pic` of the slide master or a slide layout |
 | Overlay layer | `layer`: front (default) or back | shape tree order: after the background, watermark and logo, or after everything |
 | Stacking | array order (within a layer) | shape tree order |
 | Text | `text` | `p:txBody` |

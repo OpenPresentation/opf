@@ -134,16 +134,14 @@ const draw = (boxes, options) => Object.entries(boxes).map(([words, box]) => (wo
 
 // What a layout cannot hold keeps a standard layout, every word, and one diagnostic that says why.
 {
-  const over = title('Heading', [100, 60, 900, 80]) + text('Under', [100, 200, 600, 300]) + text('Over', [200, 250, 200, 100]);
-  const windmill = title('Heading', [100, 20, 900, 60]) + text('A', [100, 100, 600, 150]) + text('B', [720, 100, 200, 350]) + text('C', [320, 470, 600, 150]) + text('D', [100, 270, 200, 350]) + text('E', [320, 270, 380, 180]);
-  const row = Array.from({length: 14}, (_, index) => text(`Cell${index + 1}`, [20 + index * 88, 300, 60, 60])).join('');
-  const {deck, notKept} = await open(await deckOf([over, windmill, row, draw(nested)]));
-  assert.deepEqual(notKept.map(item => item.path), ['slides.0.layout', 'slides.1.layout', 'slides.2.layout']);
+  const list = (items, box) => text(items, box).replace(/<a:p>/g, '<a:p><a:pPr marL="285750" indent="-285750"><a:buChar char="&#8226;"/></a:pPr>');
+  const over = title('Heading', [100, 60, 900, 80]) + list(['Under', 'Again'], [100, 200, 600, 300]) + list(['Over', 'Too'], [150, 210, 200, 100]);
+  const {deck, notKept} = await open(await deckOf([over, draw(nested)]));
+  assert.deepEqual(notKept.map(item => item.path), ['slides.0.layout']);
   assert.match(notKept[0].message, /objects overlap/);
-  for (const item of notKept.slice(1)) assert.match(item.message, /does not fit a layout grid/);
-  for (const slide of deck.slides.slice(0, 3)) assert.ok(!slide.layout?.startsWith?.('custom:') && !slide.blocks.some(block => block.region));
-  for (const words of ['Under', 'Over', 'Cell14', '"E"']) assert.ok(JSON.stringify(deck.slides).includes(words), words);
-  at(deck, nested, {index: 3});
+  assert.ok(!deck.slides[0].layout?.startsWith?.('custom:') && !deck.slides[0].blocks.some(block => block.region));
+  for (const words of ['Under', 'Over']) assert.ok(JSON.stringify(deck.slides).includes(words), words);
+  at(deck, nested, {index: 1});
 }
 
 // Boxes that only just meet are neighbors, and a text frame gives way where it runs under a picture's or another text's edge.

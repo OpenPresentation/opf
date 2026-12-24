@@ -123,7 +123,8 @@ function colorAlpha(reference: unknown, design: ResolvedDesign): number {
  * DD-26: the colors a back-layer shape paints, each as [color, opacity]: a solid fill's color, a gradient's stops, a pattern's two colors.
  * `undefined` when the fill cannot be read (a picture, an unresolvable color): the backdrop is then unknown. `[]` for no fill.
  */
-function shapePaint(entry: { shape: ComposedShape }, design: ResolvedDesign): [string, number][] | undefined {
+function shapePaint(entry: { shape: ComposedShape; picture?: ComposedOverlayShape["picture"] }, design: ResolvedDesign): [string, number][] | undefined {
+	if (entry.picture) return undefined;
 	const fill = entry.shape.fill, opacity = (fill as { opacity?: number }).opacity ?? 1;
 	const paint = (reference: unknown): [string, number] | undefined => {
 		const color = resolveTextColor(reference, design, '');
@@ -149,7 +150,7 @@ const FILLS_ITS_FRAME = new Set(['rect', 'roundRect', 'round1Rect', 'round2SameR
  * gives both (the worst case, as an edge band does). A picture or unreadable fill makes the backdrop unmeasurable.
  */
 function backLayerSource(context: RuleSlide, under: BackdropSource): BackdropSource {
-	const shapes = (context.composition?.overlayShapes ?? []).filter((entry): entry is ComposedOverlayShape => entry.kind === 'shape' && entry.layer === 'back' && !entry.shape.hidden);
+	const shapes = [...context.composition?.decoration ?? [], ...context.composition?.overlayShapes ?? []].filter((entry): entry is ComposedOverlayShape => entry.kind === 'shape' && entry.layer === 'back' && !entry.shape.hidden);
 	return (box) => {
 		const base = under(box);
 		if (!shapes.length || !box || !base) return base;
