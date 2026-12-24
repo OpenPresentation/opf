@@ -236,7 +236,7 @@ export function inheritedTextFormatting(slidePath, archive) {
     context ??= buildContext(slidePath, archive);
     const merged = mergeParagraphLevels(inheritedStyles(shape['p:nvSpPr']?.['p:nvPr']?.['p:ph'], context).flatMap(style => [style?.['a:defPPr'], style?.[`a:lvl${level}pPr`]]));
     const {idx, ...color} = shape['p:style']?.['a:fontRef'] ?? {};
-    return {run: mergeNativeRunProperties(POWERPOINT_TEXT, merged.rpr, Object.keys(color).length ? {'a:solidFill': color} : undefined), align: merged.attrs.algn};
+    return {run: mergeNativeRunProperties(POWERPOINT_TEXT, merged.rpr, Object.keys(color).length ? {'a:solidFill': color} : undefined), align: merged.attrs.algn, ...(merged.bullet ? {bullet: {[merged.bullet.key]: merged.bullet.value}} : {})};
   };
 }
 
@@ -601,6 +601,18 @@ function indexByTag(nodes, tag) {
 
 const inset = (value, fallback) => (number(value) ?? fallback) / EMU_PER_PX;
 
+const FILL_TAGS = ['a:noFill', 'a:solidFill', 'a:gradFill', 'a:blipFill', 'a:pattFill', 'a:grpFill'];
+/** What a placeholder draws behind its text: its outline, fill, line and effects, each from the first of the shape, its layout's and its master's that states it. */
+function framePropsOf(chain) {
+  const states = chain.map(shape => shape?.['p:spPr'] ?? {}), merged = {};
+  for (const tags of [['a:prstGeom', 'a:custGeom'], FILL_TAGS, ['a:ln'], ['a:effectLst', 'a:effectDag']]) {
+    const from = states.find(spPr => tags.some(tag => spPr[tag] !== undefined)), tag = tags.find(name => from?.[name] !== undefined);
+    if (tag) merged[tag] = from[tag];
+  }
+  const style = chain.find(shape => shape?.['p:style'] !== undefined)?.['p:style'];
+  return {'p:spPr': merged, ...(style ? {'p:style': style} : {})};
+}
+
 /**
  * Where PowerPoint draws each native shape of a slide, in reference px, keyed as the importer's recorded sources (`sp:N`, `pic:N`,
  * `frame:N`, `alt:N`): group transforms applied, and a placeholder with no box of its own in its layout's or its master's. A text
@@ -611,34 +623,42 @@ export function slideShapeBoxes(slidePath, archive) {
   const slideNode = archive.part(slidePath, parser).find(node => Object.hasOwn(node, 'p:sld'));
   const treeKids = kidsOf(findKid(kidsOf(findKid(kidsOf(slideNode), 'p:cSld')), 'p:spTree'));
   const spIndex = indexByTag(treeKids, 'p:sp'), picIndex = indexByTag(treeKids, 'p:pic');
-  let frames = 0, alternates = 0;
-  const add = (key, node, tag, transform) => {
+  let frames = 0, alternates = 0, z = 0; // z counts as readDrawnShapes does (shape-import.js)
+  const add = (key, node, tag, transform, at) => {
     const props = propsOf(node) ?? {}, {ph} = nvOf(node);
     const layoutPh = ph && findPlaceholder(context.layoutPlaceholders, ph)?.sp;
     const masterPh = ph && findMasterPlaceholder(context.masterPlaceholders, findPlaceholder(context.layoutPlaceholders, ph)?.ph ?? ph)?.sp;
     const own = readXfrm(tag === 'p:graphicFrame' ? props['p:xfrm'] : props['p:spPr']?.['a:xfrm']);
     const xfrm = own ?? readXfrm(layoutPh?.['p:spPr']?.['a:xfrm']) ?? readXfrm(masterPh?.['p:spPr']?.['a:xfrm']);
     if (!xfrm) return;
-    const box = {...boxOf(xfrm, own ? transform : IDENTITY, 'own').px, rotation: xfrm.rot / 60000, approximate: own !== null && transform.approximate};
+    const box = {...boxOf(xfrm, own ? transform : IDENTITY, 'own').px, rotation: xfrm.rot / 60000, z: at, approximate: own !== null && transform.approximate};
     if (tag === 'p:sp') {
       const bodies = [props, layoutPh, masterPh].map(shape => shape?.['p:txBody']?.['a:bodyPr']);
       const value = key => bodies.map(body => body?.[key]).find(item => item !== undefined);
       box.anchor = {ctr: 'middle', b: 'bottom'}[value('anchor')] ?? 'top';
+      if (ph) box.frameProps = framePropsOf([props, layoutPh, masterPh]);
       box.columns = number(value('numCol')) ?? 1;
+      box.wrap = value('wrap') !== 'none';
+      box.vert = value('vert');
       box.insets = {left: inset(value('lIns'), 91440), top: inset(value('tIns'), 45720), right: inset(value('rIns'), 91440), bottom: inset(value('bIns'), 45720)};
+    }
+    if (tag === 'p:graphicFrame') {
+      // PowerPoint draws a table as tall as its rows, whatever its frame says (a file another program wrote can state less).
+      const data = findKid(kidsOf(findKid(kidsOf(node), 'a:graphic')), 'a:graphicData'), rows = filterKids(kidsOf(findKid(kidsOf(data), 'a:tbl')), 'a:tr');
+      box.h = Math.max(box.h, rows.reduce((sum, row) => sum + (number(attrsOf(row).h) ?? 0), 0) / EMU_PER_PX * Math.abs(transform.sy ?? 1));
     }
     boxes.set(key, box);
   };
   const walk = (nodes, transform, topLevel) => {
     for (const node of nodes) {
-      const tag = tagOf(node);
-      if (tag === 'p:sp') add(`sp:${spIndex.get(node)}`, node, tag, transform);
-      else if (tag === 'p:pic') add(`pic:${picIndex.get(node)}`, node, tag, transform);
-      else if (tag === 'p:graphicFrame' && topLevel) add(`frame:${frames++}`, node, tag, transform);
+      const tag = tagOf(node), at = ['p:sp', 'p:cxnSp', 'p:pic', 'p:graphicFrame', 'p:grpSp', 'mc:AlternateContent'].includes(tag) ? z++ : z;
+      if (tag === 'p:sp') add(`sp:${spIndex.get(node)}`, node, tag, transform, at);
+      else if (tag === 'p:pic') add(`pic:${picIndex.get(node)}`, node, tag, transform, at);
+      else if (tag === 'p:graphicFrame' && topLevel) add(`frame:${frames++}`, node, tag, transform, at);
       else if (tag === 'mc:AlternateContent' && topLevel) {
         const key = `alt:${alternates++}`;
         const inner = [findKid(kidsOf(node), 'mc:Choice'), findKid(kidsOf(node), 'mc:Fallback')].flatMap(branch => kidsOf(branch)).find(child => tagOf(child)?.startsWith('p:'));
-        if (inner) add(key, inner, tagOf(inner), transform);
+        if (inner) add(key, inner, tagOf(inner), transform, at);
       } else if (tag === 'p:grpSp') {
         const xfrm = readXfrm(propsOf(findKid(kidsOf(node), 'p:grpSpPr'))?.['a:xfrm']);
         walk(kidsOf(node), xfrm ? childTransform(transform, xfrm) : transform, false);

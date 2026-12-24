@@ -134,6 +134,8 @@ Node loaders verify the bundled manifest; browser hosts serve the package files 
 
 The registry tries an exact supplied family first, then an explicit alias, the permitted policy replacement and its alternates, and an explicit generic fallback if configured. Alternates are visual even when the preferred replacement is metric. Inspect `fonts.substitutions` for the actual route. `substitutionPolicy: 'visual'` permits approximate replacements; `'metric'` restricts them to metric replacements, with the policy's explicitly documented Cambria fallback; `'none'` disables policy substitutions but does not disable explicit aliases or an explicit fallback.
 
+`opf convert` and core's `convert`, `save` and `paginate` use the visual policy. They draw a family that has no policy row, such as the typeface of an imported PowerPoint file, with Arimo and report it as `fonts/font-substituted`; files of that family passed with `--fonts` come first, and a PPTX keeps the name.
+
 | Environment | Font resolution | What the viewer needs |
 | --- | --- | --- |
 | Node, cloud or serverless | Supplied exact faces or loaded open replacements, controlled by the registry policy | Pinned font files available to the process |

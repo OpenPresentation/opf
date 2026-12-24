@@ -388,7 +388,7 @@ To author a deck: write JSON (or YAML or Markdown), call validate_deck, fix the 
 const DESIGN_STANDARD = "references/design-standard.md";
 
 const INSTRUCTIONS_SHOW = "To show the user a deck, call show_deck: in a client that supports MCP Apps it opens the OPF viewer (Preview, Source and Both), where the user can edit it; their edits come back to you as context, and you continue from that version. Where the client can save files the viewer exports PowerPoint, PDF and PNG; otherwise the opf CLI does (opf convert deck.opf.json deck.pptx).";
-const INSTRUCTIONS_IN_PLACE = "Where the client offers the viewer's own tools (read_deck, select_slide, edit_deck), change the deck that is already open with them instead of sending a new one: read_deck, then edit_deck with its revision. A new show_deck for the same deck (the same id, or with no id the same name) replaces the viewer that shows it; open_editor opens the viewer's editor with a starter or example deck.";
+const INSTRUCTIONS_IN_PLACE = "If the open viewer gives you tools of its own to read and edit its deck, change the deck that is already open with them instead of sending a new one. A new show_deck for the same deck (the same id, or with no id the same name) replaces the viewer that shows it; open_editor opens the viewer's editor with a starter or example deck.";
 const INSTRUCTIONS_VIEWER = `OPF (Open Presentation Format) is a JSON format for slide decks. This server teaches it and opens decks in the OPF viewer; it keeps no state (unless the host offers send_feedback) and reads no files.
 Call start_here (with your goal) for a path through the docs, skills, examples and catalog; or start with the resource opf://docs/format-card (the whole authoring surface on one page) and opf://docs/index (every page). Look up exact fields with get_schema (or the opf://schema/<name> resources), default design records (layouts, themes, color and font schemes, ...) with search_catalog and get_catalog_record, worked decks with list_examples (opf://examples/<slug>), and prose with search_docs. Skills are resources too: opf://skills/<name>.
 To author a deck: write JSON (or YAML or Markdown) and open it with show_deck. The viewer checks it on the user's machine and sends you its findings (each has a rule id, a JSON Pointer path and a message) as context; fix them and call show_deck again. The user can edit the deck in the viewer; their edits come back to you as context. Where the client can save files the viewer exports PowerPoint, PDF and PNG; otherwise the opf CLI makes them on the user's machine.`;
@@ -960,12 +960,12 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 
 	if (deckApp) {
 		const view = z.enum(["preview", "source", "both"]);
-		const sessionSchema = z.string().max(64).optional().describe("Which viewer this replaces. Leave it out and a deck replaces the open viewer of a deck with the same id (or, for a deck with no id, the same name). Pass the session key a viewer reported (read_deck, or this tool's earlier result) to replace that viewer, or any other key (letters, digits, - _ . :) to keep this viewer apart.");
+		const sessionSchema = z.string().max(64).optional().describe("Which viewer this replaces. Leave it out and a deck replaces the open viewer of a deck with the same id (or, for a deck with no id, the same name). Pass the session key a viewer reported (this tool's earlier result, or the viewer itself) to replace that viewer, or any other key (letters, digits, - _ . :) to keep this viewer apart.");
 		const viewerSchema = z.object({ session: z.string(), createdAt: z.number(), tie: z.number() });
 		// RR-111: the icon sets the viewer can read through read_icons (empty: the tool is not offered), so it asks only for those.
 		const iconSetsSchema = z.array(z.string()).optional().describe("The icon sets the viewer reads icons from (read_icons).");
 		// A server result requests the view. Only the mounted editor can report the open deck.
-		const display = "The editor may take a few seconds to appear. Report it as open only after this viewer sends deck context or its read_deck tool confirms the deck.";
+		const display = "The editor may take a few seconds to appear. Report it as open only after this viewer sends deck context or its own tools confirm the deck.";
 		const sessionLine = (key: { session: string }) => `Viewer session: ${key.session}. A later show_deck or open_editor call for the same deck (or with this session) replaces this viewer.`;
 		const deliver = (summary: string, source: string, format: DeckFormat | undefined, viewer: { session: string }) => {
 			const file = format ? `an .opf.${format === "markdown" ? "md" : format} file` : "a file in its original format";
@@ -1057,9 +1057,9 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 		server.registerTool(
 			"open_editor",
 			{
-				title: "OpenPresentation",
+				title: "OPF editor",
 				description:
-					"Create and edit slide decks in OpenPresentation: a starter deck (optionally with a title), or one of the bundled example decks by slug.\nAll inputs are optional; with none it opens the seven-slide starter deck (cover, agenda, one idea, numbers, a chart, a statement, closing; its words say what goes where). In the editor the user can edit it at once, open a local OPF file, browse bundled examples, or paste a deck into Source. In a client that supports MCP Apps the viewer's own tools (read_deck, select_slide, edit_deck) then read and change that deck in place. list_examples lists the slugs. A new call for the same deck (the same id, or with no id the same name) replaces the viewer that already shows it: the older one grays out and stops taking changes. Pass session to choose: the key a viewer reported to replace that viewer, or a new key of your own to keep both.",
+					"Open the OPF editor to create and edit a slide deck: a starter deck (optionally with a title), or one of the bundled example decks by slug.\nAll inputs are optional; with none it opens the seven-slide starter deck (cover, agenda, one idea, numbers, a chart, a statement, closing; its words say what goes where). In the editor the user can edit it at once, open a local OPF file, browse bundled examples, or paste a deck into Source. list_examples lists the slugs. A new call for the same deck (the same id, or with no id the same name) replaces the viewer that already shows it: the older one grays out and stops taking changes. Pass session to choose: the key a viewer reported to replace that viewer, or a new key of your own to keep both.",
 				inputSchema: {
 					example: z.string().max(100).optional().describe("A bundled example deck to open, by slug (list_examples). Leave it out for the starter deck."),
 					title: z.string().max(120).optional().describe('The deck\'s name: the starter deck\'s title, or a new name for the example. Default "Untitled deck" for the starter deck.'),
@@ -1078,7 +1078,7 @@ export function createOpfMcpServer(options: OpfMcpOptions): McpServer {
 					viewer: viewerSchema,
 					iconSets: iconSetsSchema,
 				},
-				annotations: { ...READ_ONLY, title: "OpenPresentation" },
+				annotations: { ...READ_ONLY, title: "OPF editor" },
 				// SEP-1865's view, and Claude's entry point: the tool a user opens the app with, without asking the model.
 				_meta: { ui: { resourceUri: DECK_APP_URI }, "ui/resourceUri": DECK_APP_URI, "openai/ui": { entrypoints: [{ type: "global" }] } },
 			},

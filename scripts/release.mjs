@@ -7,8 +7,8 @@
 //       Sets the seven package versions, core's peer ranges and PEER_RANGES (src/node/peers.ts), assembles every changes/ fragment
 //       into its package changelog (a package without one gets "No package changes; released with the set."), deletes the
 //       consumed fragments (a prerelease touches neither: its notes are assembled from the fragments by `notes`), refreshes the lockfile and re-checks check:versions. Before it writes anything it applies the
-//       gallery stability gate (scripts/gallery-stability.mjs gateVersion: a declared drawing change, a removed record id or a
-//       CATALOG_SCHEMA change needs a minor, never a patch) and the version rules below. --dry-run writes nothing.
+//       gallery stability gate (scripts/gallery-stability.mjs gateVersion: a removed record id, an undeclared drawing change
+//       or a CATALOG_SCHEMA change needs a minor, never a patch) and the version rules below. --dry-run writes nothing.
 //   node scripts/release.mjs pack <version> --commit <sha> --out <dir>
 //       `pnpm pack` of the seven (the build already ran), gitHead stamped into each tarball (scripts/stamp-githead.mjs),
 //       <dir>/release-manifest.json with the name, file and sha512 of each.
@@ -258,7 +258,7 @@ async function prepare(argv, deps) {
   const registry = deps.registry;
   let stability;
   if (options.stability) stability = stabilityOf(JSON.parse(readFileSync(options.stability, 'utf8')));
-  else if (options['no-stability']) deps.log('warning: --no-stability: only the declared drawing changes count, a removed record id or a CATALOG_SCHEMA change is not looked for');
+  else if (options['no-stability']) deps.log('warning: --no-stability: a removed record id, an undeclared drawing change or a CATALOG_SCHEMA change is not looked for');
   else stability = stabilityOf(deps.runStability(root, options));
   const plan = await planPrepare({ root, input, previous: options.previous, stability, registry, date: options.date });
   deps.log(`${options['dry-run'] ? 'would prepare' : 'prepare'} ${plan.version} (previous ${plan.previous}, minimum bump ${plan.bump}${plan.reasons.length ? `: ${plan.reasons.join('; ')}` : ''}), dist-tag ${plan.distTag}`);

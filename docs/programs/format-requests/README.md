@@ -50,7 +50,7 @@ The 0.37.0 text on this page is kept as history.
 | 1 | 1, started together | FR-14 (F1), FR-13 (F5), FR-12 (F4) |
 | 2 | 1 | FR-18 (F6), FR-19 (F3): the design defaults program waits on F1, F3, F5 and F6 |
 | 3 | 1 | FR-15 (F11), FR-16 (F19), FR-17 (F2), FR-20 (F8), FR-21 (F25) |
-| 4 | 2 (0.39.0) | FR-22 (F9), FR-23 (F7), FR-24 (F10), FR-25 (F13), FR-26 (F20), FR-27 (F23), FR-28 (F22); spans and stagger of FR-15 |
+| 4 | 2 (0.39.0; FR-26 and the overlay pictures of FR-24 in 0.38.2) | FR-22 (F9), FR-23 (F7), FR-24 (F10), FR-25 (F13), FR-26 (F20), FR-27 (F23), FR-28 (F22); spans and stagger of FR-15 |
 | 5 | 3 | FR-29 (F14), FR-30 (F12), FR-31 (F16), FR-32 (F21) |
 
 ## Landing order

@@ -82,7 +82,7 @@ const TITLE_SIZE_MAX = 4000;
  * OPF 0.38: an option whose id has a dot (`title.align`, `titleSlide.title.fontSize`) is one field of a style object (design.title,
  * design.subtitle, design.titleSlide.title for the title of a slide whose layout record is a title slide); setting it writes only that field,
  * and removing the last field removes each object it empties.
- * "font", "logo" (`design.logo`: a logo reference or "none") or "watermark"; `scopes` says whether
+ * "font", "logo" (`design.logo`: a logo reference or "none"), "watermark" or "decoration" (the whole list; an empty one hides an inherited list); `scopes` says whether
  * the option applies to the deck, one slide, or both.
  */
 export const DESIGN_OPTIONS = Object.freeze([
@@ -100,6 +100,7 @@ export const DESIGN_OPTIONS = Object.freeze([
   { id: "accentFont", label: "Accent font", type: "font", scopes: ["deck", "slide"], path: "design.fontScheme.accent" },
   { id: "logo", label: "Logo", type: "logo", scopes: ["deck", "slide"], path: "design.logo" },
   { id: "watermark", label: "Watermark", type: "watermark", scopes: ["deck", "slide"], path: "design.watermark" },
+  { id: "decoration", label: "Shapes behind every slide", type: "decoration", scopes: ["deck", "slide"], path: "design.decoration" },
 ]);
 const BY_ID = Object.fromEntries(DESIGN_OPTIONS.map((option) => [option.id, option]));
 
@@ -375,6 +376,9 @@ export function prepareDesignOption(presentation, option, value, options = {}) {
     entries = { fontScheme: fontSchemeWithAccent(presentation, base, value) };
   } else if (descriptor.type === "logo") {
     entries = { logo: checkedLogoChoice(presentation, value) };
+  } else if (descriptor.type === "decoration") {
+    if (value !== null && !Array.isArray(value)) throw fail("invalid-design-value", `${descriptor.label} is a list of shapes; an empty list hides the inherited ones.`, { option, value });
+    entries = { decoration: value };
   } else {
     const existing = ownDesign(presentation, base).watermark;
     entries = { watermark: mergedWatermark(existing, value) };

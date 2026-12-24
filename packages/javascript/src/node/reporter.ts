@@ -74,7 +74,7 @@ const HELP: Record<string, string> = {
 	"duplicate-font-face": "A --fonts face repeats a bundled family, weight and style; remove it or rename the family.",
 	"shape-property-dropped": "OPF has no form for this property of a PowerPoint shape (3-D, preset shadows, autofit and the others in docs/shapes.md); it was dropped and the shape imported. Set it again in the PowerPoint file if it matters.",
 	"shape-covers-content": "An overlay shape is always drawn over the content, and OPF has no layer behind it: give the content a card, or the slide a background, instead of a shape behind it.",
-	"arrangement-not-kept": "The slide's words and objects are all there, on a standard layout: an OPF layout is a grid, and the reason in the finding says why the slide's arrangement is not one. Move the objects apart in PowerPoint and import again, or choose another layout for the slide.",
+	"arrangement-not-kept": "The slide's words and objects are all there, on a standard layout: an OPF layout is a grid, and the reason in the finding says why the slide's arrangement is not one (text may lie over other objects; pictures, charts, tables and lists may not overlap each other). Move the objects apart in PowerPoint and import again, or choose another layout for the slide.",
 	"inherited-color-not-kept": "The text is readable in the slide's own text color. The color its PowerPoint layout gives it was made for a picture or shape on that layout, which is not imported: add that picture or color as the slide's background and set the text color again if you want it.",
 	"shape-not-imported": "A filled shape across the whole slide is a background, and an overlay shape is drawn over the content; set the slide's background in OPF instead.",
 	// opf-pptx: export findings.

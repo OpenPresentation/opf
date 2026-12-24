@@ -203,6 +203,11 @@ export function assetRefs(document: Rec, slide: Rec, slidePath: string, includeD
 		for (const view of viewsOf(payload.node)) if (view.kind !== 'diagram' && !isLogoReference(view.value)) out.push({ path: at('views', String(view.index), view.kind), value: view.value, kind: view.kind });
 		if (rec(payload.node.quote).photo !== undefined) out.push({ path: at('quote', 'photo'), value: rec(payload.node.quote).photo, kind: 'quote-photo' });
 	}
+	// FR-24: a picture placed on the slide. Its own alt or decorative speaks for it, else its image's alt.
+	if (Array.isArray(slide.shapes)) slide.shapes.forEach((entry: unknown, index: number) => {
+		const { image, alt, decorative } = rec(entry);
+		if (image !== undefined && alt === undefined && decorative !== true && !isLogoReference(image)) out.push({ path: `${slidePath}/shapes/${index}/image`, value: image, kind: 'image' });
+	});
 	const designRefs = (design: Rec, base: string) => {
 		for (const kind of ['header', 'footer'])
 			for (const zone of ['start', 'center', 'end']) {

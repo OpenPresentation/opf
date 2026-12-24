@@ -327,6 +327,19 @@ try {
     await selection.locator('[data-role="overlay-back"]').click();
   }, current => current.slides[0].shapes[0].connector !== undefined);
   mark('a connector has its route, ends, sites, line and arrowheads in the section');
+
+  // --- a picture placed on the slide (FR-24): selected, dragged and fitted as a shape is, without the settings a picture does not take
+  await page.evaluate(() => globalThis.host.session.applyPatch([{ op: 'add', path: '/slides/1/shapes/-', value: { x: 0.6, y: 0.6, width: 0.2, height: 0.2, image: { src: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2220%22%3E%3Crect width=%2240%22 height=%2220%22 fill=%22red%22/%3E%3C/svg%3E', alt: 'Logo' } } }]));
+  await slide(1);
+  const picturePath = `slides.1.shapes.${(await shapes(1)).length - 1}`, last = current => current.slides[1].shapes.at(-1);
+  await select(picturePath);
+  await page.locator('[data-overlay-frame]').waitFor();
+  for (const [role, visible] of [['shape-placement-group', true], ['shape-stack-group', true], ['shape-fill-group', false], ['shape-text-group', false]])
+    assert.equal(await selection.locator(`.opf-shape-controls [data-role="${role}"]`).isVisible(), visible, `${role} of a picture`);
+  const pictureBox = await frameBox();
+  await step('dragging a picture moves it', async () => { await drag({ x: pictureBox.x + pictureBox.width / 2, y: pictureBox.y + pictureBox.height / 2 }, { x: pictureBox.x + pictureBox.width / 2 - 60, y: pictureBox.y + pictureBox.height / 2 }); }, current => last(current).x < 0.59 && last(current).width === 0.2, { single: true });
+  await step('a picture is shown whole', async () => { await field('Picture fit').selectOption('contain'); }, current => last(current).fit === 'contain', { single: true });
+  await shot('overlay-picture');
   await shot('connector-controls');
   // Deleting a shape removes the connectors on it.
   await page.evaluate(() => globalThis.host.session.applyPatch([{ op: 'add', path: '/slides/0/shapes/-', value: { id: 'bubble', shape: 'cloud', x: 0.4, y: 0.1, width: 0.2, height: 0.15 } }, { op: 'add', path: '/slides/0/shapes/-', value: { connector: { from: 'left', to: 'bubble' } } }]));

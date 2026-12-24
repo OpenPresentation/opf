@@ -841,6 +841,34 @@
           "description": "Optional decorative watermark applied across slides: an image or a text stamp, in the fixed frame and at the opacity described on Watermark. Use 'none' to suppress an inherited watermark in slide-level design; a string or Asset is the image at opacity 0.08.",
           "examples": ["none", "asset:watermark", { "src": "asset:watermark", "opacity": 0.08 }, { "text": "DRAFT", "opacity": 0.1 }]
         },
+        "decoration": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DecorationShape"
+          },
+          "description": "Shapes and pictures drawn behind every slide, on its background and below its content, in array order (later entries on top): a band along an edge, a line under the title, a mark in a corner. They never move content. The slide's list replaces its layout record's, that one the deck's, and that one the theme's; an empty list draws nothing. PPTX export writes them once, on the slide master or a slide layout. See docs/shapes.md.",
+          "examples": [
+            [
+              {
+                "shape": "rect",
+                "x": 0,
+                "y": 0.93,
+                "width": 1,
+                "height": 0.07,
+                "fill": "primary"
+              },
+              {
+                "image": "brand-mark",
+                "x": 0.88,
+                "y": 0.03,
+                "width": 0.09,
+                "height": 0.07,
+                "fit": "contain"
+              }
+            ],
+            []
+          ]
+        },
         "header": {
           "oneOf": [
             { "type": "string", "const": "none" },
@@ -3187,7 +3215,7 @@
     "OverlayShape": {
       "type": "object",
       "additionalProperties": false,
-      "description": "An entry of slide 'shapes', drawn over the composed slide above the content and the furniture, later entries on top; it never moves content. An entry with 'connector' is a connector between two blocks or overlay shapes: it takes only 'id', 'connector', 'adjust', 'stroke', 'alt', 'decorative', 'hidden' and 'extensions'; core routes it as PowerPoint's own connector presets and PPTX export writes a native p:cxnSp glued to the shapes at its ends, so it follows them when they are moved in PowerPoint. Any other entry is an overlay shape: the shape block vocabulary (geometry, paint, effects, transform, text, accessibility) and exactly one placement, 'x', 'y', 'width' and 'height' (fractions of the slide) or 'at' (against a block, so it follows the block wherever composition puts it); PPTX export writes a native p:sp.",
+      "description": "An entry of slide 'shapes', drawn over the composed slide above the content and the furniture, later entries on top; it never moves content. An entry with 'image' is a picture placed freely, such as a logo or a photo behind the text. An entry with 'connector' is a connector between two blocks or overlay shapes: it takes only 'id', 'connector', 'adjust', 'stroke', 'alt', 'decorative', 'hidden' and 'extensions'; core routes it as PowerPoint's own connector presets and PPTX export writes a native p:cxnSp glued to the shapes at its ends, so it follows them when they are moved in PowerPoint. Any other entry is an overlay shape: the shape block vocabulary (geometry, paint, effects, transform, text, accessibility) and exactly one placement, 'x', 'y', 'width' and 'height' (fractions of the slide) or 'at' (against a block, so it follows the block wherever composition puts it); PPTX export writes a native p:sp.",
       "properties": {
         "id": {
           "type": "string",
@@ -3227,6 +3255,24 @@
           "$ref": "#/$defs/Connector",
           "description": "Makes the entry a connector: what it joins and how it runs."
         },
+        "image": {
+          "$ref": "#/$defs/ImagePayload",
+          "description": "Makes the entry a picture: the image drawn in the placed frame, with 'shape' (default rect) or 'path' as its mask. A picture takes only 'id', the placement, 'layer', 'image', 'shape', 'adjust', 'path', 'fit', 'focus', 'recolor', 'opacity', 'stroke', 'alt', 'decorative', 'hidden' and 'extensions'. For a picture that belongs to the content use an image block. PPTX export writes a native p:pic.",
+          "examples": [{ "src": "asset:acme-logo", "alt": "Acme" }]
+        },
+        "fit": {
+          "type": "string",
+          "enum": ["cover", "contain", "stretch"],
+          "description": "Pictures only: how the image fills the frame. cover (the default) crops around 'focus', contain shows the whole picture, stretch ignores its proportions."
+        },
+        "focus": {
+          "$ref": "#/$defs/ImageFocus",
+          "description": "Pictures only: the point of the image that stays in view when fit crops, as fractions of the image. Default the center."
+        },
+        "recolor": {
+          "$ref": "#/$defs/ImageRecolor",
+          "description": "Pictures only: grayscale or a duotone on the image's pixels, as on an image block."
+        },
         "shape": {
           "$ref": "#/$defs/ShapePreset",
           "description": "The preset geometry, as on a shape block. Default rect."
@@ -3248,11 +3294,11 @@
           "type": "number",
           "minimum": 0,
           "maximum": 1,
-          "description": "The fill's opacity (a:alpha). Default 1."
+          "description": "The opacity of the fill, or of a picture's pixels (a:alpha). Default 1."
         },
         "stroke": {
           "$ref": "#/$defs/Stroke",
-          "description": "A shape's line along its outline (default the style's line), or a connector's line: color, width, dash, compound, sketch and arrowheads ('start' at 'from', 'end' at 'to'; default a 2-pixel line in the slide's text color with no arrowheads)."
+          "description": "A shape's or a picture's line along its outline (default the style's line), or a connector's line: color, width, dash, compound, sketch and arrowheads ('start' at 'from', 'end' at 'to'; default a 2-pixel line in the slide's text color with no arrowheads)."
         },
         "style": {
           "type": "string",
@@ -3373,6 +3419,40 @@
         { "shape": "wedgeRectCallout", "text": "New this quarter", "x": 0.62, "y": 0.12, "width": 0.25, "height": 0.12, "style": "subtle" },
         { "id": "badge", "shape": "ellipse", "text": "3", "at": { "block": "team-photo", "edge": "top", "offset": -12 } },
         { "connector": { "from": "plan", "to": "build", "route": "elbow" }, "stroke": { "width": 2, "end": { "type": "triangle" } } }
+      ]
+    },
+    "DecorationShape": {
+      "description": "An entry of design.decoration: an overlay shape or a picture placed by x, y, width and height, as in a slide's shapes. It takes no connector, at, layer or id, which only mean something on one slide.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/OverlayShape"
+        },
+        {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "connector"
+                ]
+              },
+              {
+                "required": [
+                  "at"
+                ]
+              },
+              {
+                "required": [
+                  "layer"
+                ]
+              },
+              {
+                "required": [
+                  "id"
+                ]
+              }
+            ]
+          }
+        }
       ]
     },
     "OverlayAnchor": {

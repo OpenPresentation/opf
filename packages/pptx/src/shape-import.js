@@ -21,11 +21,13 @@ import {readFrameAlt} from './frame-alt.js';
 // The exporter names a shape block `OPF shape slides.N.blocks.I.shape` and an overlay shape `OPF shape slides.N.shapes.I` (I is its entry in
 // `slide.shapes`), and a connector `OPF connector slides.N.shapes.I`: the name says which each is.
 const EXPORTED_SHAPE = /^OPF shape (slides\.\d+\.(.+))$/;
+const EXPORTED_DECORATION = /^design\.decoration\.\d+$/;
 const EXPORTED_CONNECTOR = /^OPF connector slides\.\d+\.shapes\.(\d+)$/;
-/** What an exported shape's name says: `{kind: 'block', path}` or `{kind: 'overlay', index}`; undefined for any other name. */
+/** What an exported shape's name says: `{kind: 'block', path}`, `{kind: 'overlay', index}` or `{kind: 'decoration'}` (master-decoration.js reads it); undefined for any other name. */
 export function exportedShape(name) {
   const match = EXPORTED_SHAPE.exec(String(name));
   if (!match) return undefined;
+  if (EXPORTED_DECORATION.test(match[2])) return {kind: 'decoration'};
   const overlay = /^shapes\.(\d+)$/.exec(match[2]);
   return overlay ? {kind: 'overlay', index: Number(overlay[1])} : {kind: 'block', path: match[1]};
 }
@@ -128,9 +130,9 @@ export function readDrawnShapes(xml) {
         const own = xfrmOf(props?.['p:spPr']?.['a:xfrm']);
         drawn.push({tag, z: z++, index: tag === 'p:sp' ? indexes.get(node) : undefined, props, grouped: groups.length > 0, ...(top !== undefined ? {group: top} : {}), frame: own ? frameOnSlide(own, groups) : undefined});
       } else if (tag === 'p:pic' || tag === 'p:graphicFrame') {
-        const properties = drawingObject(kidsOf(node).filter(kid => ['p:spPr', 'p:xfrm'].some(name => Object.hasOwn(kid, name))));
+        const properties = drawingObject(kidsOf(node).filter(kid => ['p:nvPicPr', 'p:spPr', 'p:xfrm'].some(name => Object.hasOwn(kid, name))));
         const own = xfrmOf(properties['p:spPr']?.['a:xfrm'] ?? properties['p:xfrm']);
-        drawn.push({tag, z: z++, ...(top !== undefined ? {group: top} : {}), frame: own ? frameOnSlide(own, groups) : undefined});
+        drawn.push({tag, z: z++, ...(tag === 'p:pic' ? {props: properties} : {}), nativeId: number(properties['p:nvPicPr']?.['p:cNvPr']?.id), ...(top !== undefined ? {group: top} : {}), frame: own ? frameOnSlide(own, groups) : undefined});
       } else if (tag === 'mc:AlternateContent') z++;
     }
   };
@@ -464,7 +466,11 @@ function customPathModes(fields, parts, drop) {
 function readStyle(style, context) {
   if (!object(style)) return {name: 'none'};
   const ref = name => { const node = style[name]; return object(node) ? {idx: number(node.idx), color: readColor(node, context)?.ref} : undefined; };
-  const ln = ref('a:lnRef'), fill = ref('a:fillRef'), effect = ref('a:effectRef');
+  const ln = ref('a:lnRef');
+  // readColor leaves out the shade of a slot, which is the outline's part of PowerPoint's default style (accent1, shade 50% or, since Office 2023, 15%).
+  const shade = number(style['a:lnRef']?.['a:schemeClr']?.['a:shade']?.val);
+  if (ln && typeof ln.color === 'string' && shade > 0 && shade < 100000) ln.color = {color: ln.color, darken: round(1 - shade / 100000)};
+  const fill = ref('a:fillRef'), effect = ref('a:effectRef');
   const key = `${ln?.idx}/${fill?.idx}/${effect?.idx}`;
   if (key === '2/1/0') return {name: object(fill.color) && fill.color.lighten !== undefined ? 'subtle' : 'moderate', ln, fill, effect};
   if (key === '0/1/2') return {name: 'intense', ln, fill, effect};
@@ -523,13 +529,17 @@ export function readShape(drawn, context) {
   // Style, fill and line.
   const style = readStyle(props['p:style'], context);
   const colors = {mapping: context.mapping};
-  const fill = readFill(spPr, colors, drop, frame);
+  const fill = /^(?:1|true)$/.test(props.useBgFill ?? '') ? {fill: backgroundFill(context, drop)} : readFill(spPr, colors, drop, frame);
   if (fill.fill !== undefined) { fields.fill = fill.fill; if (fill.opacity !== undefined) fields.opacity = fill.opacity; }
   else if (fill.opacity !== undefined) fields.opacity = fill.opacity;
   let stroke = readStroke(spPr['a:ln'], colors, drop, scale);
-  if (style.name === undefined) {
-    // A p:style OPF has no name for: its references give the fill and the line the shape does not state itself.
+  // A p:style OPF has no name for, or a named one in other colors than the style's own (PowerPoint's white box with an accent line has the
+  // indexes of the filled one): its references give the fill and the line the shape does not state itself.
+  const named = style.name !== undefined && style.name !== 'none', based = color => color === 'accent1' || color?.color === 'accent1';
+  if (style.name === undefined || (named && !based(style.fill?.color))) {
     if (fields.fill === undefined && style.fill?.idx > 0 && style.fill.color) fields.fill = style.fill.color;
+  }
+  if (style.name === undefined || (named && !(based(style.ln?.color) && (style.ln.color.darken !== undefined) === (style.name === 'moderate')))) {
     // The line a theme style reference gives (its color, and its width from the theme's line styles) joins what the shape states.
     if (stroke !== 'none' && style.ln?.idx > 0 && style.ln.color && (stroke === undefined || (!stroke.color && !stroke.gradient))) {
       const widths = array(context.format?.['a:lnStyleLst']?.['a:ln']);
@@ -618,10 +628,20 @@ export function readConnector(drawn, context) {
 
 const refIndex = (style, name) => number(style?.[name]?.idx) ?? 0;
 
+/** The slide's background as the fill of a shape that shows it through (`useBgFill`); a picture cannot be one. */
+function backgroundFill({background, mapping}, drop) {
+  if (background === undefined) return SCHEME_NAMES[mapping?.bg1 ?? 'lt1'] ?? 'light1';
+  if (background.type === 'theme') return background.slot;
+  if (background.type === 'solid') return background.color;
+  if (background.type === 'gradient') return {gradient: background.gradient};
+  drop('the slide background as its fill');
+  return 'none';
+}
+
 /** Whether a native shape draws a fill, a line or an effect (its own, or its p:style's). */
 export function drawsLook(props) {
   const spPr = props?.['p:spPr'] ?? {}, style = props?.['p:style'];
-  const filled = object(spPr['a:noFill']) ? false : ['a:solidFill', 'a:gradFill', 'a:pattFill', 'a:blipFill'].some(key => object(spPr[key])) || (refIndex(style, 'a:fillRef') > 0 && !object(spPr['a:grpFill']));
+  const filled = /^(?:1|true)$/.test(props?.useBgFill ?? '') ? true : object(spPr['a:noFill']) ? false : ['a:solidFill', 'a:gradFill', 'a:pattFill', 'a:blipFill'].some(key => object(spPr[key])) || (refIndex(style, 'a:fillRef') > 0 && !object(spPr['a:grpFill']));
   const ln = spPr['a:ln'];
   const lined = object(ln) && (object(ln['a:noFill']) || number(ln.w) === 0) ? false : object(ln) && ['a:solidFill', 'a:gradFill', 'a:pattFill'].some(key => object(ln[key])) ? true : refIndex(style, 'a:lnRef') > 0;
   const effects = object(spPr['a:effectLst']) && Object.keys(spPr['a:effectLst']).length > 0;
@@ -675,14 +695,18 @@ export function shapeAlign(paragraphs) {
   return first === undefined || first === 'center' ? undefined : first;
 }
 
-/** A shape's text from the native body reader's paragraphs: OPF text with the run emphasis, links and colors; sizes and faces are the composition's. */
-export function shapeText(paragraphs, report = () => {}) {
+/**
+ * A shape's text from the native body reader's paragraphs: OPF text with the run emphasis, links and colors; sizes and faces are the
+ * composition's, unless `keep` names them (`fontSize`, `fontFamily`).
+ */
+export function shapeText(paragraphs, report = () => {}, keep = []) {
   if (!paragraphs?.length) return undefined;
   if (paragraphs.some(paragraph => paragraph.nativeFontScale !== undefined)) report({code: 'scaled-shape-text-reflow', message: 'The native shape has saved fontScale. Shape text retains its words and supported emphasis, but uses OPF composition sizes instead of the saved effective native points; review the imported shape.'});
   const runs = paragraphs.flatMap((paragraph, index) => [...(index ? ['\n'] : []), ...(Array.isArray(paragraph.richText) ? paragraph.richText : [paragraph.richText ?? paragraph.text])]);
   const cleaned = runs.map(run => {
     if (typeof run === 'string') return run;
     const {fontSize: _size, fontFamily: _family, ...rest} = run;
+    for (const key of keep) if (run[key] !== undefined) rest[key] = run[key];
     return Object.keys(rest).length === 1 && typeof rest.text === 'string' ? rest.text : rest;
   });
   // FR-17: a paragraph whose alignment differs from the block's (the first paragraph's, or center) says so on its first run with text.
@@ -744,15 +768,33 @@ export function importNativeShape(entry, role, context) {
   // A known exported overlay can deliberately bleed across the slide and retain
   // its back layer. Apply the foreign-background heuristic only to unclaimed
   // native shapes, never to an explicit overlay identified by the existing reader.
-  if (!exportedShape(name) && frame.cx >= context.width * 0.98 && frame.cy >= context.height * 0.98 && drawsLook(entry.props).filled) {
+  // On a slide that keeps its arrangement it keeps its place too: settleLayers puts it behind the content. One filled with the slide's own
+  // background (useBgFill, as PowerPoint's Designer writes) only hides what the master draws, so the slide has no decoration instead.
+  if (context.keepsPlace && /^(?:1|true)$/.test(entry.props.useBgFill ?? '') && !read.fields.text && frame.cx >= context.width * 0.98 && frame.cy >= context.height * 0.98 && !context.state.overlays.length) {
+    context.state.coversMaster = true;
+    return undefined;
+  }
+  if (!context.keepsPlace && !exportedShape(name) && frame.cx >= context.width * 0.98 && frame.cy >= context.height * 0.98 && drawsLook(entry.props).filled) {
     context.report({code: 'shape-not-imported', path: `slides.${context.slideIndex}`, shape: name, message: `The native shape ${JSON.stringify(name)} fills the whole slide; an overlay shape is drawn over the content, so it was not imported (set the slide's background instead).`});
     return undefined;
   }
   const shape = {...placement(frame, context, context.report, name, context.slideIndex), ...fields};
   // Whether it hides what is under it: an opaque fill (its own, or its style's).
   const opaque = fields.fill !== 'none' && (fields.fill !== undefined || (fields.style ?? 'moderate') !== 'none') && (fields.opacity ?? 1) > 0.5;
-  context.state.overlays.push({z: entry.z, nativeId, name, entry: shape, index: exportedShape(name)?.index, frame, opaque});
+  context.state.overlays.push({z: entry.z, nativeId, name, entry: shape, index: exportedShape(name)?.index, frame, opaque, sizedText: context.sizedText});
   return undefined;
+}
+
+/**
+ * FR-24: keep a native picture as an overlay picture for assembleOverlayShapes. `picture`: its image payload (importPicture), `treatment` what an
+ * unchanged exported one stated (its fit, mask, line and exact place), `drawn` its place in the shape tree (readDrawnShapes).
+ */
+export function importOverlayPicture({drawn, name, image, treatment = {}, stretch = false, hidden = false}, context) {
+  const {alt, ...source} = image;
+  const entry = {...placement(drawn.frame, context, context.report, name, context.slideIndex), image: alt ? image : source, ...(stretch ? {fit: 'stretch'} : {}), ...(hidden ? {hidden: true} : {}), ...treatment};
+  const picture = {z: drawn.z, nativeId: drawn.nativeId, name, entry, index: exportedShape(name)?.index, frame: drawn.frame, opaque: true};
+  context.state.overlays.push(picture);
+  return picture;
 }
 
 /** Keep the slide's `p:cxnSp` connectors for assembleOverlayShapes (their ends resolve once the blocks are rebuilt). */
@@ -820,20 +862,20 @@ export function nativeShapeNames(shapes, pictures) {
  * that lies below content in the slide's z order and overlaps it is in the `back` layer (behind the content, over the background); one that
  * lies over content, or over nothing, is in front. A shape between two pieces of content that both overlap it (over one, under the other)
  * cannot be either: it is placed in front and reported as `shape-covers-content` when it is opaque. A shape the export wrote takes its layer
- * from the stored record instead.
+ * from the stored record instead, and this one (`behind`) only when the slide's record no longer holds.
  */
 export function settleLayers(content, context) {
   for (const overlay of context.state.overlays) {
-    if (overlay.index !== undefined) continue;
     const frame = overlay.frame;
     const overlaps = item => {
       if (!item.frame || !(item.frame.cx > 0) || !(item.frame.cy > 0)) return false;
       const width = Math.min(frame.x + frame.cx, item.frame.x + item.frame.cx) - Math.max(frame.x, item.frame.x);
       const height = Math.min(frame.y + frame.cy, item.frame.y + item.frame.cy) - Math.max(frame.y, item.frame.y);
-      return width > 0 && height > 0 && (width * height) / (item.frame.cx * item.frame.cy) > 0.25;
+      return width > 0 && height > 0 && ((width * height) / (item.frame.cx * item.frame.cy) > 0.25 || (item.z > overlay.z && (width * height) / (frame.cx * frame.cy) > 0.5));
     };
     const over = content.filter(item => item.z > overlay.z && overlaps(item)), under = content.some(item => item.z < overlay.z && overlaps(item));
-    if (over.length && !under) overlay.entry.layer = 'back';
+    if (overlay.index !== undefined) { if (over.length && !under) overlay.behind = true; }
+    else if (over.length && !under) overlay.entry.layer = 'back';
     else if (over.length && overlay.opaque) context.report({code: 'shape-covers-content', path: `slides.${context.slideIndex}`, shape: overlay.name, covers: over[0].name, message: `The native shape ${JSON.stringify(overlay.name)} is drawn between pieces of content, behind ${JSON.stringify(over[0].name)} and over another; an overlay shape is either behind all content or over all of it, so it was placed over it and now covers ${JSON.stringify(over[0].name)}.`});
   }
 }

@@ -241,15 +241,18 @@ test('prepare runs pnpm to refresh the lockfile and fails when pnpm fails', asyn
   }
 });
 
-test('prepare refuses a patch when a drawing change is declared, a record id was removed or CATALOG_SCHEMA changed; a minor passes', async () => {
+test('prepare ships a declared drawing change in a patch or a minor, and refuses a patch when a record id was removed or CATALOG_SCHEMA changed', async () => {
   const declared = { 'g-draw': fragment('changed', ['gallery'], 'Hero moved.', ['layouts:hero']) };
   const { root, cleanup } = fixture({ version: '0.26.0', fragments: declared });
   const registry = fakeRegistry({ latest: { [CORE]: '0.26.0', '@openpresentation/cli': '0.26.0', '@openpresentation/opf-render': '0.26.0', '@openpresentation/opf-pptx': '0.26.0', '@openpresentation/opf-editor': '0.26.0', [GALLERY]: '0.26.0' } });
   try {
-    await assert.rejects(planPrepare({ root, input: 'patch', stability: noStability, registry }), /0\.26\.1 after 0\.26\.0 is not a minor bump.*declared drawing change: layouts:hero/s);
+    const patch = await planPrepare({ root, input: 'patch', stability: noStability, registry });
+    assert.equal(patch.version, '0.26.1');
+    assert.match(patch.writes.find(({ file }) => file === path.join('packages', 'gallery', 'CHANGELOG.md')).text, /Drawing change.*`layouts:hero`/);
+    await assert.rejects(planPrepare({ root, input: 'patch', stability: removedLayout, registry }), /0\.26\.1 after 0\.26\.0 is not a minor bump.*removed record id: layouts:hero/s, 'declaring a removal does not make it a patch');
     const plan = await planPrepare({ root, input: 'minor', stability: noStability, registry });
     assert.equal(plan.version, '0.27.0');
-    assert.equal(plan.bump, 'minor');
+    assert.equal(plan.bump, 'patch', 'the least this release needs');
     const gallery = plan.writes.find(({ file }) => file === path.join('packages', 'gallery', 'CHANGELOG.md')).text;
     assert.match(gallery, /Drawing change.*`layouts:hero`/);
     // The release commit has no fragments, so check:stability reads the declarations from this record.

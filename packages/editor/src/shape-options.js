@@ -25,7 +25,7 @@ const bad = (message, details) => fail("invalid-shape", message, details);
 /** The keys of a shape block this module edits: the preset and its adjust values, the fill, the line, the theme style, the effects, the transform, the text and the accessibility keys. */
 export const SHAPE_PROPERTY_KEYS = Object.freeze([
   "shape", "adjust", "aspectRatio", BLOCK_SIZE_KEY, "fill", "opacity", "stroke", "style", "shadow", "innerShadow", "glow", "softEdge", "reflection", "blur",
-  "rotate", "flip", "text", "align", "verticalAlign", "anchor", "padding", "textDirection", "alt", "decorative", "hidden", "link", "layer",
+  "rotate", "flip", "text", "align", "verticalAlign", "anchor", "padding", "textDirection", "alt", "decorative", "hidden", "link", "layer", "fit",
 ]);
 
 // --- the catalog ------------------------------------------------------------------------------------------------------------------
@@ -87,7 +87,8 @@ export function shapeBlockPathForSelection(presentation, selectedPath) {
   for (let length = parts.length; length >= 2; length -= 1) {
     const at = parts.slice(0, length);
     const value = getValueAtPath(presentation, at);
-    if (!isObject(value) || !isShapeBlock(value)) continue;
+    const picture = isObject(value) && at.length === 4 && at.at(-2) === "shapes" && value.image !== undefined; // FR-24
+    if (!picture && (!isObject(value) || !isShapeBlock(value))) continue;
     // A block of the slide, or an overlay shape of its `shapes` (SH-04): both are shape blocks to the editor.
     const explicit = (at.at(-2) === "blocks" || at.at(-2) === "shapes") && INDEX.test(at.at(-1) ?? "");
     if (explicit || parts[length] === "shape" || parts[length] === "path") return at.join(".");
@@ -98,7 +99,7 @@ export function shapeBlockPathForSelection(presentation, selectedPath) {
 /**
  * The shape block at `path` (a selection inside it works): `{ path, explicit, overlay, preset, custom, block }`. `preset` is the DrawingML name (undefined for a
  * custom `path`), `custom` is true for an outline of the author's own, `explicit` is false for a slide or region that holds the shape inline, `overlay` is
- * true for an overlay shape of the slide's `shapes` (placed by `x`, `y`, `width`, `height` or by `at`).
+ * true for an overlay shape of the slide's `shapes` (placed by `x`, `y`, `width`, `height` or by `at`), `picture` for one that holds an `image`.
  * Undefined when the path is no shape block.
  */
 export function readShape(presentation, path) {
@@ -112,6 +113,7 @@ export function readShape(presentation, path) {
     overlay: parts.at(-2) === "shapes",
     preset: typeof block.shape === "string" ? block.shape : undefined,
     custom: block.shape === undefined && block.path !== undefined,
+    picture: parts.at(-2) === "shapes" && block.image !== undefined,
     block: structuredClone(block),
   };
 }
@@ -179,6 +181,9 @@ function normalize(key, value) {
     case "layer":
       // SH-04: front is the default, so it is not written.
       return value === "front" || value === "" ? null : value;
+    case "fit":
+      // FR-24: a picture covers its frame unless it says otherwise.
+      return value === "cover" || value === "" ? null : value;
     case "softEdge":
     case "blur": {
       const radius = Number(value);

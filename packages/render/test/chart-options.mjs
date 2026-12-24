@@ -191,4 +191,10 @@ for (const type of ['funnel', 'treemap', 'sunburst']) {
   assert.doesNotMatch(first, /NaN|Infinity|undefined/, 'finite output');
 }
 
+// A legend beside a stacked column, line or area chart runs from the top of the stack down, as PowerPoint's does; every other legend keeps the written order.
+for (const [type, legend, order] of [['stacked-column', 'left', 'South North'], ['100pct-stacked-column', 'right', 'South North'], ['stacked-area', 'right', 'South North'], ['stacked-line', 'right', 'South North'], ['column', 'right', 'North South'], ['stacked-bar', 'right', 'North South'], ['stacked-column', 'top', 'North South']]) {
+  const named = texts(render({ type, legend })).filter((entry) => ['North', 'South'].includes(entry.text)).sort((a, b) => a.y - b.y || a.x - b.x);
+  assert.equal(named.map((entry) => entry.text).join(' '), order, `${type}, legend ${legend}: the order of its legend`);
+}
+
 console.log('Chart options: inert options leave every chart type byte-identical; legend positions, axis titles and data labels draw where the support table says.');

@@ -55,7 +55,7 @@ const deck = (chart, extra = {}) => ({ design: { fontScheme: 'roboto' }, ...extr
   const svg = toSvg(input, 1, { trace: true }), all = marks(svg);
   assert.ok(!/bands\.\d+\.label/.test(svg), 'no label inside a band');
   const legend = all.filter((mark) => mark.tag === 'rect' && num(mark.width) < 30 && /\.(bands\.\d+|data\.columns\.\d+)$/.test(mark['data-opf-path'] ?? '')).map((mark) => mark['data-opf-path']);
-  assert.deepEqual(legend, ['slides.0.chart.bands.0', 'slides.0.chart.bands.1', 'slides.0.chart.bands.2', 'slides.0.chart.data.columns.1'], 'bands first, then the series');
+  assert.deepEqual(legend, ['slides.0.chart.bands.2', 'slides.0.chart.bands.1', 'slides.0.chart.bands.0', 'slides.0.chart.data.columns.1'], 'bands first, the highest at the top as PowerPoint lists them, then the series');
   checks += 2;
 }
 
