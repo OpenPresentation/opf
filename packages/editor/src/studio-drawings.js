@@ -31,6 +31,13 @@ export function drawingObjects(deck, index, kind) {
   const slide = deck?.slides?.[index];
   visit(slide, "slides." + index, false);
   if (Array.isArray(slide?.shapes)) slide.shapes.forEach((child, i) => visit(child, "slides." + index + ".shapes." + i, true));
+  for (const [owner, path] of [[slide, "slides." + index + ".design.decoration."], [deck, "design.decoration."]]) {
+    const list = owner?.design?.decoration;
+    if (!Array.isArray(list)) continue;
+    list.forEach((child, i) => visit(child, path + i, true));
+    // A slide's own list, even an empty one, replaces the deck's.
+    break;
+  }
   return targets;
 }
 

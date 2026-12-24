@@ -43,7 +43,7 @@ export const drawingStudios = {
     choice(select, "Shape style", ["none", "subtle", "moderate", "intense"], value.style ?? "Inherit", (style) => set({ style }));
     choice(select, "Rotation", angles, value.rotate ?? 0, (rotate) => set({ rotate }));
     choice(select, "Fill color", [...colors, "none"], value.fill ?? "Inherit", (fill) => set({ fill }));
-    if (path.includes(".blocks.") || path.includes(".shapes.")) {
+    if (path.includes(".blocks.") || path.includes(".shapes.") || path.includes(".decoration.")) {
       const entries = typeof value.text === "string" || value.text == null ? [["label", "Shape text", value.text]] : [];
       fields?.([...entries, ["alt", "Alternative text", value.alt]], ({ label, alt }) =>
         set({ ...(entries.length ? { text: label || null } : {}), alt: alt || null }));

@@ -463,6 +463,22 @@ const drawings = { slides: [{
 assert.deepEqual(drawingObjects(drawings, 0, "shape").map((item) => item.path), ["slides.0.blocks.0.blocks.0.shape", "slides.0.shapes.0.shape"]);
 assert.deepEqual(drawingObjects(drawings, 0, "stroke").map((item) => item.path), ["slides.0.blocks.1.stroke"]);
 assert.deepEqual(drawingObjects(drawings, 0, "effect").map((item) => item.value), [{ shadow: "soft" }, { glow: { radius: 8 } }]);
+{
+  const band = { shape: "rect", x: 0, y: 0.93, width: 1, height: 0.07, fill: "accent1" };
+  const decorated = { name: "Harbor plan", design: { decoration: [band] }, slides: [{ title: "Spring" }, { title: "Summer", design: { decoration: [] } }] };
+  const session = createEditorSession(decorated, { catalogs, rejectInvalid: true });
+  const [target] = drawingObjects(decorated, 0, "shape");
+  assert.equal(target.path, "design.decoration.0.shape");
+  assert.deepEqual(drawingObjects(decorated, 1, "shape"), [], "An empty list on a slide hides the deck's shapes");
+  setShapePreset(session, target.path, "hexagon");
+  contentStudios.shape.controls(target, { session }, (label, choices, initial, update) => {
+    if (label === "Rotation") update("45");
+    if (label === "Fill color") update("accent2");
+  }, (entries, apply) => apply({ label: "Pier 4", alt: "Pier sign" }));
+  assert.deepEqual(session.presentation.design.decoration[0], { ...band, shape: "hexagon", rotate: 45, fill: "accent2", text: "Pier 4", alt: "Pier sign" });
+  for (let i = 0; i < 4; i += 1) session.undo();
+  assert.deepEqual(session.presentation, decorated);
+}
 study.design.fontScheme = "figtree";
 study.slides[0].design = { theme: "gazette" };
 const designSession = createEditorSession(study, { catalogs, rejectInvalid: true });

@@ -1,6 +1,6 @@
 # Studio inventory
 
-The OPF 0.38.0 audit covers 17 schema files, 188 named definitions, 142 properties across four main objects and 12 gallery directories. Each of the 47 routes below serves a reusable object or a distinct preview. Nested settings share their parent’s editor.
+The latest audit covers 17 schema files, 189 named definitions, 143 properties across four main objects and 12 gallery directories. Each of the 47 routes below serves a reusable object or a distinct preview. Nested settings share their parent’s editor.
 
 | Family | Studios | Scope |
 | --- | --- | --- |
@@ -9,7 +9,7 @@ The OPF 0.38.0 audit covers 17 schema files, 188 named definitions, 142 properti
 | Structure | deck-studio, slide-studio, layout-studio, composition-studio, group-studio | Deck metadata and sections, slide types, notes, links, layout regions and previews, grids, placement, block sizes, distribution, tracks, rules and nested blocks |
 | Design | theme-studio, color-scheme-studio, font-scheme-studio, typography-studio | Themes and slide overrides, variants, named roles, contrast, font pairs, script fallback, title, subtitle, tag, caption, rich runs and paragraph spacing |
 | Decoration | surface-studio, background-studio, fill-studio, stroke-studio, effect-studio | Cards, radii, solid, gradient, image and pattern fills, borders, lines, arrowheads, shadow, reflection, glow, blur and opacity |
-| Drawing | shape-studio, connector-studio, icon-studio, icon-set-studio | Presets and custom paths, adjustments, overlay shapes, anchors, connectors, marks, chips and icon sets |
+| Drawing | shape-studio, connector-studio, icon-studio, icon-set-studio | Presets and custom paths, adjustments, overlay shapes, shapes behind every slide, anchors, connectors, marks, chips and icon sets |
 | Content | text-studio, list-studio, quote-studio, code-studio | Text and links, list levels, markers, numbering, quotations and code blocks |
 | Media | image-studio, video-studio, embed-studio, asset-studio | Fit, focus, crop, masks, placement, alt text, posters, supported embeds and portable asset bundles |
 | Branding | furniture-studio, logo-studio, watermark-studio | Header, footer, numbering, organization identity and repeated marks |
@@ -87,6 +87,7 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | layout-studio | `mirror` |
 | list-studio | `list` |
 | logo-studio | `logo` |
+| shape-studio | `decoration` |
 | surface-studio | `surface`, `card` |
 | theme-studio | `theme`, `variant` |
 | typography-studio | `title`, `titleSlide`, `subtitle`, `align`, `tag` |
@@ -151,7 +152,7 @@ The [inventory test](../../../packages/editor/test/studio-inventory.mjs) compare
 | purpose-studio | `Purpose` |
 | quote-studio | `Quote` |
 | reference-studio | `Reference` |
-| shape-studio | `ShapePreset`, `ShapePath`, `ShapeAdjust`, `OverlayShape`, `OverlayAnchor`, `ImageOrShapeBlockOption`, `ShapeBlockOption` |
+| shape-studio | `ShapePreset`, `ShapePath`, `ShapeAdjust`, `OverlayShape`, `DecorationShape`, `OverlayAnchor`, `ImageOrShapeBlockOption`, `ShapeBlockOption` |
 | slide-studio | `Slide` |
 | social-platform-studio | `Socials` |
 | stroke-studio | `Stroke`, `Arrowhead`, `Line` |
