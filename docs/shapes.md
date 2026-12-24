@@ -243,7 +243,7 @@ An entry with `connector` is a connector line between two blocks or overlay shap
 | Key | Meaning |
 | --- | --- |
 | `connector.from`, `connector.to` | The `id` of a block (a payload or a group) or an overlay shape, or `{ "id", "site" }` to attach to one connection site of it (the index at that end, instead of the automatic choice; an index the shape does not have is an `opf/schema` error). An id that names nothing on the slide, or names a connector, is `opf/connector-end-missing`, and the connector is not drawn. |
-| `connector.route` | `straight` (default), `elbow` or `curved`. |
+| `connector.route` | `straight` (default), `elbow` or `curved`. These are PowerPoint's own connector presets: they do not route around other shapes or text, so a line can cross what lies between its ends. Choose the `site` of each end, or the route, to keep it clear. |
 | `stroke` | The line, with every [stroke](#stroke) property: color, width, dash, compound, sketch and arrowheads (`start` at `from`, `end` at `to`). Default a 2-pixel line in the slide's text color with no arrowheads. |
 | `adjust` | The connector preset's adjust values in OPF units: `adj1` of an elbow or a curve between sites on one axis (`bentConnector3`, `curvedConnector3`), the middle line as a fraction of the frame's width (0.5 halfway; below 0 or above 1 runs past a site). It replaces the automatic middle, so a route drawn in PowerPoint is kept exactly; the sites are still chosen as below. The two-segment routes and a straight line have none. A name the route's preset does not have is `opf/shape-adjust-unknown`. |
 | `alt`, `decorative`, `hidden`, `id` | As on a shape. A connector takes no other key. |

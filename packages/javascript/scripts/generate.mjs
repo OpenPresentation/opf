@@ -184,12 +184,27 @@ async function bundledSchemaResolver() {
   };
 }
 
+// The type generator ignores `not`, so a definition that takes the names of others less a few (SchemeColorName) would be typed wider than the
+// schema (#1731). Its names are written out for the generator: the enums its `anyOf` points at, without the ones under `not`.
+function writeOutExcludedNames(schema) {
+  for (const definition of Object.values(schema.$defs ?? {})) {
+    if (!Array.isArray(definition.anyOf) || !Array.isArray(definition.not?.enum)) continue;
+    const names = definition.anyOf.map((entry) => (entry.$ref?.startsWith("#/$defs/") ? schema.$defs[entry.$ref.slice("#/$defs/".length)] : entry)?.enum);
+    if (!names.every(Array.isArray)) throw new Error("A definition with anyOf and not.enum must take its names from enums, so its type can leave the excluded ones out.");
+    const excluded = new Set(definition.not.enum);
+    definition.enum = [...new Set(names.flat())].filter((name) => !excluded.has(name));
+    delete definition.anyOf;
+    delete definition.not;
+  }
+  return schema;
+}
+
 async function generateTypes() {
   await fs.mkdir(generatedTypesRoot, { recursive: true });
   const bundled = await bundledSchemaResolver();
   for (const definition of schemaDefinitions) {
     const schema = await readJson(path.join(schemaRoot, definition.file));
-    const schemaForTypes = JSON.parse(JSON.stringify(schema));
+    const schemaForTypes = writeOutExcludedNames(JSON.parse(JSON.stringify(schema)));
     schemaForTypes.title = definition.typeName;
     const typeFile = definition.typeFile ?? definition.name;
     const source = await compile(schemaForTypes, definition.typeName, {

@@ -704,6 +704,45 @@ try {
     assert.equal(await depth(yaml), before);
     await yaml.close();
 
+    // opf#1274: a change made elsewhere (the slide, the design controls, a host's patch) is written into the YAML as the author wrote it.
+    const kept = await open('?format=yaml');
+    await load(kept, docA, { source: yamlA });
+    const patch = operations => kept.evaluate(operations => { demo.editor.applyPatch(operations, { source: 'canvas' }); }, operations);
+    const notes = () => kept.evaluate(() => [...document.querySelectorAll('.opf-source-finding')].map(item => item.textContent).filter(message => /comments? in the/.test(message)));
+    await patch([{ op: 'replace', path: '/slides/0/title', value: 'Changed on the slide' }]);
+    const changed = await text(kept), linesA = yamlA.split('\n');
+    assert.deepEqual(changed.split('\n').filter(line => !linesA.includes(line)).map(line => line.trim().replace(/^- /, '')), ['title: Changed on the slide'], 'one line changes');
+    assert.ok(changed.startsWith('# Conference talk: kept by the pane\n') && changed.includes('# the slides\nslides:'));
+    assert.deepEqual(await notes(), [], 'nothing is dropped, so nothing is said');
+    // A comment written now stays through Undo and Redo of the earlier change.
+    await kept.evaluate(value => { demo.pane.setSourceText(value); }, changed + '# later\n');
+    await settled(kept);
+    await kept.evaluate(() => demo.editor.undo());
+    assert.deepEqual(await deck(kept), docA);
+    assert.equal(await text(kept), yamlA + '# later\n', 'Undo brings the earlier text back, with the comment written since');
+    await kept.evaluate(() => demo.editor.redo());
+    assert.equal(await text(kept), changed + '# later\n');
+    // Through JSON and back the YAML is still the author's.
+    await chooseFormat(kept, 'JSON');
+    await patch([{ op: 'replace', path: '/slides/0/title', value: 'Changed again' }]);
+    await chooseFormat(kept, 'YAML');
+    assert.equal(await text(kept), (changed + '# later\n').replace('Changed on the slide', 'Changed again'));
+    // A comment that belongs to a removed slide goes with it, is counted, and comes back with Undo.
+    const beforeRemoval = (await text(kept)).replace(/^( *)- /m, '$1# about the first slide\n$1- ');
+    await kept.evaluate(value => { demo.pane.setSourceText(value); }, beforeRemoval);
+    await settled(kept);
+    await patch([{ op: 'remove', path: '/slides/0' }]);
+    assert.ok(!(await text(kept)).includes('about the first slide'));
+    assert.match((await notes()).join(), /1 comment in the YAML was dropped when the document changed outside the source\./);
+    await kept.evaluate(() => demo.editor.undo());
+    assert.equal(await text(kept), beforeRemoval, 'Undo restores the slide and its comment byte for byte');
+    // A document the host puts in place of this one is not written into this one's text.
+    await kept.evaluate(value => { demo.editor.replaceDocument(value); }, docB);
+    assert.equal(await text(kept), toYaml(docB).yaml);
+    await kept.evaluate(() => demo.editor.undo());
+    assert.equal(await text(kept), beforeRemoval);
+    await kept.close();
+
     // YAML text given in a JSON pane is kept for the YAML format.
     const json = await open();
     await load(json, docA, { source: yamlA });

@@ -58,6 +58,11 @@ export const CONTENT_EXPLAIN: Readonly<Record<string, ExplainDetail>> = {
     { title: "ARR", metric: { value: 1250000, format: "$#,##0.0M" } },
     { title: "ARR", metric: { value: 1250000, format: "$short" } },
   ),
+  "opf/number-format-scale": ex(
+    "Write the value in the unit you want to show, or show the number in a metric with the format `short`. OPF does not divide a number by the commas at the end of its format, as Excel does.",
+    { title: "ARR", table: { columns: ["Region", { name: "ARR", format: '$0.0,,"M"' }], rows: [["EMEA", 1284500]] } },
+    { title: "ARR", table: { columns: ["Region", { name: "ARR", format: '$0.0"M"' }], rows: [["EMEA", 1.2845]] } },
+  ),
   "opf/chart-mapping-adapted": ex(
     "Remove the mapping entry, or name a column the chart type can use. The entry is ignored.",
     { title: "Revenue", chart: { type: "column", alt: "Revenue", data: { columns: COLUMNS, rows: ROWS }, mapping: { x: "Costs" } } },

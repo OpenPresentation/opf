@@ -138,8 +138,8 @@ test('Windows PowerShell parses both scripts without an error', { skip }, () => 
 
 const LIMITS = { start: 5, open: 1.5, slide: 1.5, probe: 1.5, resave: 1.5, edit: 1.5, close: 1.5, quit: 1.5, exit: 1.5 };
 
-/** A plan and a scenario in a fresh folder: files = { name: spec }. */
-function selfTestFolder(files, extra = {}) {
+/** A plan and a scenario in a fresh folder: files = { name: spec }. `folders: false` leaves the output folders for the script to create. */
+function selfTestFolder(files, extra = {}, { folders = true } = {}) {
   const root = mkdtempSync(path.join(tmpdir(), 'nt16-ps-'));
   const runDir = path.join(root, 'run');
   const entries = Object.keys(files).map((name) => {
@@ -148,9 +148,10 @@ function selfTestFolder(files, extra = {}) {
     writeFileSync(input, `deck ${name}`);
     const id = `${name.replace(/\.pptx$/u, '')}~default`;
     const dir = path.join(runDir, 'files', id);
-    mkdirSync(dir, { recursive: true });
+    if (folders) mkdirSync(dir, { recursive: true });
     return { id, path: input, dir };
   });
+  mkdirSync(runDir, { recursive: true });
   const plan = path.join(runDir, 'powerpoint-plan.json');
   writeFileSync(plan, JSON.stringify({ runDir, width: 1920, timeouts: LIMITS, edits: [{ id: 'retype-cell', what: 'retype a table cell' }, { id: 'add-row', what: 'add a table row' }], files: entries }));
   const scenario = path.join(root, 'scenario.json');
@@ -167,6 +168,16 @@ function pngSize(file) {
 const callsOf = (scenario) => (existsSync(`${scenario}.calls`) ? readFileSync(`${scenario}.calls`, 'utf8').replace(/^﻿/u, '').trim().split(/\r?\n/u) : []);
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8').replace(/^﻿/u, ''));
 const slides = [{ layout: 'Title Only', notes: 'n', shapes: [{ name: 'Title 1', type: 14, placeholder: { type: 1 }, left: 1, top: 2, width: 3, height: 4, text: 'Hello' }] }, { hidden: true, layout: 'Blank', shapes: [] }];
+
+test('self-test: a plan whose output folders do not exist yet runs whole, resave included (opf#1760)', { skip }, () => {
+  const folder = selfTestFolder({ 'a.pptx': { slideSize: [960, 540], slides } }, {}, { folders: false });
+  assert.equal(existsSync(folder.entries[0].dir), false);
+  const answer = powershell(['-File', SCRIPT, '-Plan', folder.plan, '-SelfTest', '-Fake', folder.scenario]);
+  assert.equal(answer.status, 0, answer.stdout + answer.stderr);
+  const raw = readJson(path.join(folder.entries[0].dir, 'powerpoint-raw.json'));
+  assert.deepEqual([raw.open.status, raw.resave.status, raw.render.status, raw.probe.status, raw.close.status], ['done', 'done', 'done', 'done', 'done']);
+  assert.equal(existsSync(path.join(folder.entries[0].dir, 'resaved.pptx')), true);
+});
 
 test('self-test: a clean run quits PowerPoint only after every presentation closed', { skip }, () => {
   const folder = selfTestFolder({ 'a.pptx': { slideSize: [960, 540], slides } });
