@@ -21,6 +21,8 @@
  */
 
 /** SH-17's linear arrangements (linear-arrangements.ts has their geometry): PowerPoint's Basic Chevron Process, Basic Process and Vertical Process. */
+import { softTint } from './color.js';
+
 export const LINEAR_ARRANGEMENTS = ['chevrons', 'process', 'vertical-process'] as const;
 /** The diagrams a region's `arrangement` draws its lone list as (an inverted pyramid is the pyramid's geometry upside down). */
 export const ARRANGEMENTS = ['pyramid', 'inverted-pyramid', 'matrix', 'cycle', 'org-chart', 'hierarchy', 'venn', ...LINEAR_ARRANGEMENTS] as const;
@@ -229,21 +231,20 @@ export function nodeWidthAt(node: ArrangementNode, y: number): number {
 }
 
 /** A scheme color slot (as a PPTX theme names it) with the hex it resolves to on the slide and an optional luminance transform. */
-export interface ArrangementColor { slot: 'accent1' | 'bg1' | 'tx1'; hex: string; lumMod?: number; lumOff?: number }
+export interface ArrangementColor { slot: 'accent1' | 'bg1' | 'tx1'; hex: string; satMod?: number; lumMod?: number; lumOff?: number }
 /** What an arrangement is painted with: its nodes' fill and outline, their text, the matrix's diamond and a cycle's arrows. */
 export interface ArrangementPaint { fill: ArrangementColor; line: ArrangementColor; text: ArrangementColor; background: ArrangementColor; arrow: ArrangementColor }
 
 /**
  * The paint of an arrangement from the slide's resolved colors: the nodes in the primary color (`accent1`) outlined in the background
  * (`bg1`), their text in whichever of the background and the text color reads better on the primary, and the matrix's diamond the
- * primary lightened by MATRIX_BACKGROUND_LIGHTEN. `lighten(hex, lumMod, lumOff)` is DrawingML's luminance transform (core
- * applyColorTransform), so the preview and PowerPoint compute the same color.
+ * primary lightened by MATRIX_BACKGROUND_LIGHTEN (color.ts softTint), as DrawingML transforms, so the preview and PowerPoint compute the
+ * same color.
  */
-export function arrangementPaint(primary: string, background: string, text: string, contrast: (a: string, b: string) => number | undefined, lighten: (hex: string, transform: { lumMod: number; lumOff: number }) => string): ArrangementPaint {
+export function arrangementPaint(primary: string, background: string, text: string, contrast: (a: string, b: string) => number | undefined): ArrangementPaint {
   const onPrimary = (contrast(background, primary) ?? 0) >= (contrast(text, primary) ?? 0) ? { slot: 'bg1' as const, hex: background } : { slot: 'tx1' as const, hex: text };
-  const lumMod = Math.round((1 - MATRIX_BACKGROUND_LIGHTEN) * 100000), lumOff = Math.round(MATRIX_BACKGROUND_LIGHTEN * 100000);
-  return { fill: { slot: 'accent1', hex: primary }, line: { slot: 'bg1', hex: background }, text: onPrimary, background: { slot: 'accent1', hex: lighten(primary, { lumMod, lumOff }), lumMod, lumOff },
-    arrow: cycleArrowColor(primary, lighten) };
+  return { fill: { slot: 'accent1', hex: primary }, line: { slot: 'bg1', hex: background }, text: onPrimary, background: { slot: 'accent1', ...softTint(primary, MATRIX_BACKGROUND_LIGHTEN) },
+    arrow: cycleArrowColor(primary) };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------
@@ -293,9 +294,8 @@ export interface ArrangementArrow {
   points: [number, number][];
 }
 
-function cycleArrowColor(primary: string, lighten: (hex: string, transform: { lumMod: number; lumOff: number }) => string): ArrangementColor {
-  const lumMod = Math.round((1 - CYCLE_ARROW_LIGHTEN) * 100000), lumOff = Math.round(CYCLE_ARROW_LIGHTEN * 100000);
-  return { slot: 'accent1', hex: lighten(primary, { lumMod, lumOff }), lumMod, lumOff };
+function cycleArrowColor(primary: string): ArrangementColor {
+  return { slot: 'accent1', ...softTint(primary, CYCLE_ARROW_LIGHTEN) };
 }
 
 function ellipseWidthAt(box: Box, y: number): number {
@@ -428,7 +428,7 @@ function cycleTwoStacked(area: Box, gap: number, rtl: boolean): { nodes: Arrange
   return rtl ? mirrorCycle(area, nodes, arrows) : { nodes, arrows };
 }
 
-/** The arrows between consecutive nodes (the last to the first): one size, 60% of the least room on the line between two centers, at most a third of a node thick, each in the middle of its room. */
+/** The arrows between consecutive nodes (the last to the first): one size, 60% of the least room on the line between two centers (up to 85% between close nodes, so an arrow stays a seventh of a node long), at most a third of a node thick, each in the middle of its room. */
 function cycleLinks(nodes: ArrangementNode[]): ArrangementArrow[] {
   const n = nodes.length, center = (node: ArrangementNode): [number, number] => [node.box.x + node.box.width / 2, node.box.y + node.box.height / 2];
   const exit = (node: ArrangementNode, ux: number, uy: number) => Math.min(Math.abs(ux) > 1e-9 ? node.box.width / 2 / Math.abs(ux) : Infinity, Math.abs(uy) > 1e-9 ? node.box.height / 2 / Math.abs(uy) : Infinity);
@@ -437,15 +437,15 @@ function cycleLinks(nodes: ArrangementNode[]): ArrangementArrow[] {
     const start = exit(node, ux, uy), space = distance - start - exit(next, ux, uy);
     return { px, py, ux, uy, at: start + space / 2, space };
   });
-  const side = Math.min(...nodes.map(node => Math.min(node.box.width, node.box.height))), length = .6 * Math.min(...links.map(link => link.space)), thickness = Math.min(.8 * length, side / 3);
+  const side = Math.min(...nodes.map(node => Math.min(node.box.width, node.box.height))), least = Math.min(...links.map(link => link.space)), length = Math.max(.6 * least, Math.min(.85 * least, side / 7)), thickness = Math.min(.8 * length, side / 3);
   return links.map((link, k) => cycleArrow(k, link.px + link.ux * link.at, link.py + link.uy * link.at, length, thickness, Math.atan2(link.uy, link.ux) * 180 / Math.PI));
 }
 
 /**
  * OPF's second cycle design, a loop of `rows` rows (columns in an area taller than wide) with exactly one node on every place of its
  * edge, so no place is left empty: two rows hold ceil(n/2) nodes left to right on top and the rest right to left below; three rows hold a
- * node at each end of the middle row too, the rest shared between the top and the bottom. A row of fewer nodes widens them, so every row
- * spans the area; the rows are one height. Neighbors keep room for an arrow (2 `gap`), and an arrow goes from each node to the next
+ * node at each end of the middle row too, the rest shared between the top and the bottom. Every node is one size: a row of fewer nodes
+ * is centered; the rows are one height. Neighbors keep room for an arrow (2 `gap`), and an arrow goes from each node to the next
  * (cycleLinks). In a tall area the loop is turned a quarter clockwise. Composition keeps whichever of the ring and the loops holds the
  * entries larger.
  */
@@ -455,13 +455,14 @@ export function cycleLoop(area: Box, count: number, gap: number, rtl = false, ro
   if (n < 3 || bottom < 1 || (r === 3 && top < 2)) return undefined;
   const tall = area.height > area.width, long = tall ? area.height : area.width, short = tall ? area.width : area.height;
   const room = Math.min(2 * gap, .2 * short / (r - 1)), h = (short - (r - 1) * room) / r;
-  const width = (k: number) => (long - (k - 1) * room) / k, wTop = width(top), wBottom = width(bottom);
+  // Every node is one size: a row of fewer nodes is centered under the other, not stretched.
+  const wTop = (long - (top - 1) * room) / top, wBottom = wTop, indent = (long - bottom * wBottom - (bottom - 1) * room) / 2;
   if (h <= 0 || wTop <= 0 || wBottom <= 0) return undefined;
   // Clockwise from the top left, in the wide frame: [start along the long side, length, row].
   const cells: [number, number, number][] = [];
   for (let k = 0; k < top; k++) cells.push([k * (wTop + room), wTop, 0]);
   if (r === 3) cells.push([long - wTop, wTop, 1]);
-  for (let k = bottom - 1; k >= 0; k--) cells.push([k * (wBottom + room), wBottom, r - 1]);
+  for (let k = bottom - 1; k >= 0; k--) cells.push([indent + k * (wBottom + room), wBottom, r - 1]);
   if (r === 3) cells.push([0, wTop, 1]);
   const nodes = cells.map(([u, length, row], index) => {
     const v = row * (h + room);

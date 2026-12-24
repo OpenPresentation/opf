@@ -21,7 +21,7 @@ test('stock: the four value columns after the category, in order', () => {
   assert.deepEqual(resolved.columns, ['Week', 'Open', 'High', 'Low', 'Close']);
   assert.deepEqual(findings({ type: 'stock', data: prices }), []);
   assert.equal(CHART_STOCK_GAP_WIDTH, 70);
-  assert.equal(CHART_STOCK_WICK_WIDTH, 1);
+  assert.equal(CHART_STOCK_WICK_WIDTH, 1.5);
 });
 
 test('stock: mapping.series names open, high, low and close; other columns are not plotted', () => {

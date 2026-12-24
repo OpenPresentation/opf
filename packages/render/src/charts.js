@@ -4,9 +4,9 @@
 // The table below is carried here so the preview stays synchronous and self-contained; test/chart-catalog.mjs checks it
 // against core's CHART_TYPES. Each type renders the construct PowerPoint shows for the exported chart; any other value
 // returns null so the caller keeps its legacy single-series preview.
-import { chartMapPlan, chartMapRegionPath, CHART_ERROR_BAR_CAP, CHART_STOCK_GAP_WIDTH, CHART_STOCK_WICK_WIDTH, CHART_SUNBURST_HOLE, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartErrorBarColor, chartErrorBarExtents, resolveChartColors, CHART_CONNECTED_MARKER_SIZE, chartBubbleRadii, CHART_BUBBLE_OPACITY, CHART_BUBBLE_MUTED_OPACITY, chartAxisFraction as axisFraction, chartAxisScale as composedScale, chartBarGeometry, chartBarSeriesOffset, chartDrawPlan, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, histogramBins, paretoPlan, scottBinCount, chartWaterfallColors, waterfallLabelText, markLabelColor, funnelLabelColor, funnelLabelContrastDiagnostic, funnelStepColors, chartEmphasisColors, chartSeriesLabelColor, chartContextColors, chartFocusContextColors, chartSeriesStrokes, chartHighlightColors, chartHighlightAuthored, chartHighlightScheme, chartColorsAsWritten, funnelPointColorCount, categoryLabelLines, categoryLabelWidth, chartHighlightMarks, chartLabelMarks, chartLayerDataLabels, chartNumber, chartValueAxisHidden, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette as coreChartSeriesPalette, chartTextSize, CHART_MAX_INTERVALS, chartIntervalsFor, formatDataNumber, groupNumber, groupsAxisTicks, groupsDataRange, groupsThousands, maxIntervalsFor, niceScale, stackCategoryValues, waterfallSteps, numberFormatError, resolveChartData, resolveTextStyle, textColorForFill, textWidthMeasurer, formatNumber, formatPercentNumber, chartNumberLanguage, chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_BAR_SHARE, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX, hairlineColor, chartTextColor as coreChartTextColor} from "@openpresentation/opf/composition";
+import { CHART_FILLED_RADAR_OPACITY, chartHighlightContextColors, chartMapPlan, chartMapRegionPath, CHART_ERROR_BAR_CAP, CHART_STOCK_GAP_WIDTH, CHART_STOCK_WICK_WIDTH, CHART_SUNBURST_HOLE, chartSunburstPlan, chartSunburstHighlight, chartSunburstColors, chartErrorBarColor, chartErrorBarExtents, resolveChartColors, CHART_CONNECTED_MARKER_SIZE, chartBubbleRadii, CHART_BUBBLE_OPACITY, CHART_BUBBLE_MUTED_OPACITY, chartAxisFraction as axisFraction, chartAxisScale as composedScale, chartBarGeometry, chartBarSeriesOffset, chartDrawPlan, chartSlicePlan, CHART_SLICE_SEPARATOR_PX, histogramBins, paretoPlan, scottBinCount, chartWaterfallColors, waterfallLabelText, markLabelColor, funnelLabelColor, funnelLabelContrastDiagnostic, funnelStepColors, chartEmphasisColors, chartSeriesLabelColor, chartContextColors, chartFocusContextColors, chartSeriesStrokes, chartHighlightColors, chartHighlightAuthored, chartHighlightScheme, chartColorsAsWritten, funnelPointColorCount, categoryLabelLines, categoryLabelWidth, chartHighlightMarks, chartLabelMarks, chartLayerDataLabels, chartNumber, chartValueAxisHidden, chartPaletteForFill, chartSchemeSeries, chartSeriesPalette as coreChartSeriesPalette, chartTextSize, CHART_MAX_INTERVALS, chartIntervalsFor, formatDataNumber, groupNumber, groupsAxisTicks, groupsDataRange, groupsThousands, maxIntervalsFor, niceScale, stackCategoryValues, waterfallSteps, numberFormatError, resolveChartData, resolveTextStyle, textColorForFill, textWidthMeasurer, formatNumber, formatPercentNumber, chartNumberLanguage, chartBands, chartBandRanges, chartBandFill, chartBandMutedColor, bandLabelColor, BULLET_BAR_SHARE, BULLET_TARGET_SHARE, BULLET_TARGET_WIDTH_PX, hairlineColor, chartTextColor as coreChartTextColor} from "@openpresentation/opf/composition";
 import { PRESET_DASHES } from "./shapes.js";
-import { drawAxisTitles, drawBarLabel, drawCenteredLabel, drawPointLabel, drawSliceLabel, labelFill, labelString, outsideLabelReserve, reportOptionDiagnostics, reserveAxisTitles, resolveOptions } from "./chart-options.js";
+import { drawAxisTitles, drawBarLabel, drawCenteredLabel, drawCrossedLabels, drawPointLabel, drawSliceLabel, labelFill, labelString, outsideLabelReserve, reportOptionDiagnostics, reserveAxisTitles, resolveOptions } from "./chart-options.js";
 
 // The series colors for a chart panel: core's `chartSeriesPalette` (the deck color scheme's accents, RR-89, with the chart's own
 // `colors` entries replacing their positions) adjusted by core's `chartPaletteForFill` (contrast against the panel without letting
@@ -42,7 +42,10 @@ function highlightFor(c, resolved, spec, data) {
   const written = chartHighlightAuthored(c.item.value, c.bound.design.colorScheme, c.colorContext, c.bound.chartBackdrop);
   const scheme = chartHighlightScheme(c.bound.design.colorScheme, c.colorContext);
   const authored = { ...written, ...(!written.mutedColor && scheme.muted ? { mutedColor: scheme.muted } : {}) };
-  return { ...marks, ...chartHighlightColors(c.surface, scheme.highlight ?? c.bound.design.colors.primary, c.labelColor, authored), ...(authored.mutedColor ? { authoredMuted: true } : {}) };
+  const highlightColors = chartHighlightColors(c.surface, scheme.highlight ?? c.bound.design.colors.primary, c.labelColor, authored);
+  // Several muted series or slices keep apart by lightness, so the legend still reads (core chartHighlightContextColors).
+  const context = sunburst || authored.mutedColor ? undefined : chartHighlightContextColors(c.surface, c.labelColor, spec.kind, marks, highlightColors);
+  return { ...marks, ...highlightColors, ...context, ...(authored.mutedColor ? { authoredMuted: true } : {}) };
 }
 
 // FR-07 (supervisor, 2026-11-26): in a chart with bands, the muted marks of a highlight take the neutral at 1.5:1 from the chart's strongest
@@ -52,7 +55,7 @@ function bandHighlight(c, highlight) {
   if (!highlight || highlight.authoredMuted) return highlight;
   const fills = bandsOver(c, c.valueAxis ?? bandAxis(c)).map((band) => band.fill);
   const muted = chartBandMutedColor(fills, c.surface, c.bound.design.colors.text);
-  return muted ? { ...highlight, muted } : highlight;
+  return muted ? { ...highlight, muted, mutedSeries: undefined, sliceMuted: undefined } : highlight;
 }
 
 // LH-03, LH-95: a one-series small column or bar chart draws its emphasized point (core: the last one with a value) in a stronger shade of
@@ -319,8 +322,11 @@ export function renderCatalogChart(item, box, bound, options, svg) {
     c.waterfallSigned = true;
   }
   // Explicit reference lines are drawn over the data.
+  // Over value bands the labels keep no plate: it would be a box of the slide's color on the band.
+  c.referenceLines = chartBands(c.item.value).length ? undefined : layer?.references?.lines.filter((line) => line.native && line.strokeWidth > 0);
   render(c, spec);
   drawReferenceLines(c, layer?.references?.lines);
+  drawCrossedLabels(c);
   // FR-07: band labels on top of the data (PowerPoint draws data labels above every series), in the secondary text color.
   // DD-01: the secondary color judged is the chart-text neutral itself (c.chartTextNeutral); when it misses 4.5:1 on the surface, its black or
   // white stand-in is not offered to the band labels, which then take the primary text color.
@@ -1059,15 +1065,15 @@ function renderCategoryChart(c, spec) {
   }
 }
 
-// 0.38: a stock chart's colors: the up bars in the named color `positive`, the down bars in `negative`, the wicks in `muted` (each as the color scheme
+// 0.38: a stock chart's colors: the up bars in the named color `positive`, the down bars in `negative`, the wicks in `neutral` (each as the color scheme
 // sets it, as the PPTX export writes them: a:schemeClr where the name points at a slot).
 function stockColors(c) {
   const ref = (name, fallback) => String(c.resolveColorRef(name, fallback) ?? fallback).slice(0, 7).toUpperCase();
-  return { up: ref("positive", c.colors[0]), down: ref("negative", c.colors[1 % c.colors.length]), wick: ref("muted", c.chartTextColor) };
+  return { up: ref("positive", c.colors[0]), down: ref("negative", c.colors[1 % c.colors.length]), wick: ref("neutral", c.chartTextColor) };
 }
 
 // 0.38: the stock chart's candlesticks. Each period's wick runs from its low to its high (c:hiLowLines, CHART_STOCK_WICK_WIDTH pt in the
-// muted color) and its body from its open to its close (c:upDownBars at gap width CHART_STOCK_GAP_WIDTH): an up bar (close at or above
+// neutral color) and its body from its open to its close (c:upDownBars at gap width CHART_STOCK_GAP_WIDTH): an up bar (close at or above
 // open) in `positive`, a down bar in `negative`. A stock chart takes no highlight (PowerPoint's up and down bars have one color each), so every
 // period keeps its color.
 function drawCandles(c, series, { plot, band, at, categorySlot }) {
@@ -1767,7 +1773,7 @@ function renderRadarChart(c, spec) {
     const s = series[j], color = seriesColor(c, j), path = `${c.path}.data.columns.${s.column}`;
     if (spec.style === "filled") {
       const outline = s.values.map((v, i) => point(i, v ?? scale.min).map(n).join(" "));
-      c.mark("path", { d: `M ${outline.join(" L ")} Z`, fill: color }, path);
+      c.mark("path", { d: `M ${outline.join(" L ")} Z`, fill: color, "fill-opacity": CHART_FILLED_RADAR_OPACITY, stroke: color, "stroke-width": 2 * c.pt, "stroke-linejoin": "round" }, path);
       continue;
     }
     const at = (i) => point(i, s.values[i]).map(n).join(" ");

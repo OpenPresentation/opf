@@ -65,6 +65,16 @@ test('9:16: the steps of a process run down the slide in one column, in both dir
   }
 });
 
+test('steps keep their numbers on every tall slide: one column at 9:16, rows where six do not fit under one another', () => {
+  const step = text => ({ items: [{ text, description: 'What the team does in this step before the next one starts.' }] });
+  for (const count of [3, 4, 5, 6]) for (const size of [TALL, POST]) {
+    const slide = { layout: 'process', title: 'Steps', blocks: ['Survey', 'Order', 'Fit', 'Train', 'Start', 'Review'].slice(0, count).map(step) };
+    const result = compose(slide, size);
+    assert.deepEqual((result.steps ?? []).flatMap(row => row.badges.map(badge => badge.label)), Array.from({ length: count }, (_, i) => String(i + 1)), `${count} steps on ${size.width}x${size.height}`);
+    if (size === TALL) assert.equal(result.steps.length, 1);
+  }
+});
+
 test('9:16: figures stack, and a lone timeline and pyramid stand in the middle of the slide', () => {
   const figures = compose({ layout: 'metrics', title: 'Numbers', blocks: ['18', '26', '9'].map(value => ({ region: 'body', metric: { value, label: 'Label' } })) }, TALL).items.filter(item => item.field === 'metric');
   under(figures[0].box, figures[1].box); under(figures[1].box, figures[2].box);

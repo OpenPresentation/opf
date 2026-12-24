@@ -617,8 +617,8 @@
       },
       "issue": "OpenPresentation/opf#1672",
       "skill": false,
-      "status": "open",
-      "note": "Reproduced with the published 0.37.1 exporter on the original qualification fixture at be3c1c9a4, before contentAlignment became align. PowerPoint 16.0 build 20625.20232. Setting the paragraph direction explicitly in a diagnostic copy changed the order. See #1672 comment 7905725862."
+      "status": "retired",
+      "note": "Reproduced with the published 0.37.1 exporter on the original qualification fixture at be3c1c9a4, before contentAlignment became align. PowerPoint 16.0 build 20625.20232. Setting the paragraph direction explicitly in a diagnostic copy changed the order. See #1672 comment 7905725862. Fixed in 0.38.2: the paragraph states its direction and each phrase is a run of its own language."
     },
     {
       "id": "kn-pp-table-header-wrap",

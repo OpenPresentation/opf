@@ -104,8 +104,9 @@ export type ResolvedChartData =
       /** Column names in canonical order: category, then (scatter only) X, then every series. */
       columns: string[];
       /**
-       * True when `columns[1]` is the X column: an XY chart with three or more resolved columns. An XY chart with two
-       * columns has no X column; its second column is the one series, plotted against row numbers (the legacy rule).
+       * True when `columns[1]` is the X column: an XY chart with three or more resolved columns, or with two columns whose first holds
+       * only numbers (it is then both the category and the X column). An XY chart of a label column and one value column has no X
+       * column; its one series is plotted against row numbers.
        */
       hasX: boolean;
       /** The number format of each column (from its DataColumn), aligned with `columns`. */
@@ -801,7 +802,12 @@ export function resolveChartData(chart: unknown, document?: unknown, options: Da
   let x: number | undefined;
   if (xy) {
     let mapped = known(mapping?.x, at(mappingPath, 'x'));
-    if (mapped === category) {
+    // Two columns of numbers are the X and Y values of each point: the first column names the points and places them.
+    const pair = names.length === 2 && rows.length > 0 && rows.every(row => {
+      const cell = Array.isArray(row) ? row[selected ? selected[category]! : category] : undefined;
+      return typeof cell === 'number' && Number.isFinite(cell);
+    });
+    if (mapped === category && !pair) {
       diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path: at(mappingPath, 'x'), message: `the X column ${JSON.stringify(names[category])} is also the category column; the default X column is used` });
       mapped = undefined;
     }
@@ -809,6 +815,7 @@ export function resolveChartData(chart: unknown, document?: unknown, options: Da
     // is the one series, plotted against row numbers. An X that leaves no series is adapted below.
     x = mapped ?? (names.length > 2 ? (category === 1 ? 0 : 1) : undefined);
     if (x !== undefined && (x >= names.length || x === category)) x = undefined;
+    if (pair && x === undefined) x = category;
   } else if (mapping?.x !== undefined) {
     diagnostics.push({ code: 'chart-mapping-adapted', severity: 'warning', path: at(mappingPath, 'x'), message: `a '${String(record(chart) ? chart.type : '')}' chart has no X value axis; mapping.x is ignored` });
   }

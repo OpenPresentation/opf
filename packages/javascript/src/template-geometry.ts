@@ -207,7 +207,7 @@ export interface RowDemand {
   size: number | 'auto';
   /** The height the row's content needs at the starting size (0 for an empty row). */
   need: number;
-  /** The height it needs at the smallest size it may take (WI-1); 0 or absent: it can shrink to nothing. */
+  /** The height it needs at the smallest size it may take (WI-1); 0 or absent: it can shrink to nothing (a numeric row: no more than `need` is known). */
   floor?: number;
   /** `heading`: an auto row sized by a heading area; `below`: the implicit row of content no region took; `body`: anything else. */
   kind: 'heading' | 'body' | 'below';
@@ -218,7 +218,8 @@ export interface RowDemand {
 /**
  * Row heights of a slide's template grid, so that no row with content is squeezed to nothing (RR-79, RR-81 review):
  * 1. A heading `auto` row takes what its headings need, at most half the content box (all of it for a row marked `whole`, FR-19).
- * 2. The numeric rows keep at least what their content needs, up to half of the space under the headings.
+ * 2. The numeric rows keep at least what their content needs, up to half of the space under the headings, and what it needs at the
+ *    smallest size (their `floor`: a dense table) while the other rows keep theirs: a note under the table shrinks before the table spills over it.
  * 3. The other `auto` rows take what they need from what is left (WI-1: no fixed cap, so dense content in an `auto` row
  *    keeps its starting size while the space is there); when that is not enough they shrink together, each giving up the
  *    same fraction of what it can give up above its floor (shareHeights), so a one-line note keeps nearly its need beside
@@ -232,8 +233,10 @@ export function allocateRows(rows: readonly RowDemand[], total: number, gap: num
   const space = Math.max(0, total - headings - Math.max(0, visible - 1) * gap);
   const numeric = rows.reduce<number>((sum, row) => sum + (row.size === 'auto' ? 0 : row.size), 0);
   const numericNeed = rows.reduce((sum, row) => sum + (row.size === 'auto' ? 0 : Math.max(0, row.need)), 0);
-  const reserve = numeric > 0 ? Math.min(numericNeed, space / 2) : 0;
   const bodyRows = rows.flatMap((row, index) => row.size === 'auto' && row.kind !== 'heading' ? [index] : []);
+  const numericFloor = rows.reduce((sum, row) => sum + (row.size === 'auto' ? 0 : Math.min(Math.max(0, row.floor ?? 0), Math.max(0, row.need))), 0);
+  const autoFloor = bodyRows.reduce((sum, index) => sum + Math.min(auto[index]!, Math.max(0, rows[index]!.floor ?? 0)), 0);
+  const reserve = numeric > 0 ? Math.max(Math.min(numericNeed, space / 2), Math.min(numericFloor, space - autoFloor)) : 0;
   const fitted = shareHeights(bodyRows.map(index => auto[index]!), bodyRows.map(index => rows[index]!.floor ?? 0), Math.max(0, space - reserve));
   const heights = rows.map((row, index) => row.size === 'auto' ? (row.kind === 'heading' ? auto[index]! : fitted[bodyRows.indexOf(index)]!) : 0);
   const rest = Math.max(0, space - heights.reduce((sum, height, index) => sum + (rows[index]!.kind === 'heading' ? 0 : height), 0));

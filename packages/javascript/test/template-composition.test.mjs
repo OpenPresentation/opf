@@ -80,11 +80,11 @@ describe('the grid flow by count', () => {
 });
 
 describe('tracks', () => {
-  test('relative column sizes share the width; auto rows take what their content needs', () => {
+  test('relative column sizes share the width, two gaps apart; auto rows take what their content needs', () => {
     const result = compose({ title: 'Chart', blocks: [{ chart: { type: 'pie', data: { columns: ['k', 'v'], rows: [['a', 1]] } } }, text('Takeaway')] }, layouts['chart-beside']);
     const chart = region(result, 'body').box, notes = region(result, 'aside').box, gap = 720 / 30;
     assert.ok(near(chart.width / notes.width, 3 / 2, 1e-6));
-    assert.ok(near(chart.width + notes.width + gap, result.contentBox.width, 1e-6));
+    assert.ok(near(chart.width + notes.width + 2 * gap, result.contentBox.width, 1e-6), 'two columns without cards stand two gaps apart');
     const title = result.headingAreas[0].box;
     const heading = result.items.find((item) => item.field === 'title');
     assert.ok(near(title.height, heading.box.height, 1e-6), 'the auto title row is as tall as the title');

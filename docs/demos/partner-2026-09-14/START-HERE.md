@@ -28,3 +28,5 @@ September 14, 2026: all three public websites loaded. The five-slide document re
 The file chooser was unusually slow during this rehearsal; keep reimport preloaded instead of making it a required live step. Preview, editing and export required no sign-in. AI generation was not tested. Do not present PDF/PNG export in Author as available: its controls are disabled. Do not claim arbitrary PowerPoint imports are lossless or that font/native compatibility gates are complete.
 
 The broader ecosystem goal remains active. No package release, production code change, deployment or golden-baseline update was made for this demo.
+
+The decks, pictures and offline page above are restored by `pnpm install` (see [Working with a small checkout](../../checkout.md)).

@@ -16,7 +16,7 @@
 // edit in PowerPoint recolors it), the literal sRGB otherwise (a primary that needed a contrast adjustment against the chart panel).
 // The muted color is a mix of the panel and the text color, which no single scheme color with lumMod/lumOff reproduces, so it is
 // an sRGB literal. A chart without a highlight never reaches this module, so its parts are unchanged.
-import {chartHighlightColors, chartHighlightMarks} from '@openpresentation/opf/composition';
+import {chartHighlightContextColors, chartHighlightColors, chartHighlightMarks} from '@openpresentation/opf/composition';
 
 // FR-20: an authored highlight color with alpha (#RRGGBBAA) keeps it, as a chart.colors entry does (a:alpha in 1/1000 percent).
 const srgb = hex => {
@@ -49,14 +49,18 @@ export function chartHighlightPlan({options, data, kind, panelFill, labelColor, 
   const relatedHex = colors.related.replace(/^#/, '').toUpperCase();
   const relatedScheme = authored?.relatedColor && relatedHex.length === 6 ? relatedSchemeFor?.(colors.related) : undefined;
   const related = {hex: relatedHex.slice(0, 6), xml: relatedScheme ? `<a:schemeClr val="${relatedScheme}"/>` : srgb(relatedHex)};
-  const seriesColor = index => marks.series[index] ? accent : marks.relatedSeries?.[index] ? related : muted;
-  const markColor = (series, row) => marks.series[series] || marks.categories[row] ? accent : marks.relatedSeries?.[series] || marks.relatedCategories?.[row] ? related : muted;
-  const sliceColor = row => marks.categories[row] ? accent : marks.relatedCategories?.[row] ? related : muted;
+  // Two or more muted series or slices take one gray each, as the preview draws them (core chartHighlightContextColors).
+  const context = authored?.mutedColor || bandMuted ? undefined : chartHighlightContextColors(panelFill, `#${labelColor}`, kind, marks, colors);
+  const grays = (context?.mutedSeries ?? context?.sliceMuted)?.map(color => ({hex: color.replace(/^#/, '').toUpperCase().slice(0, 6), xml: srgb(color)}));
+  const mutedSeries = index => context?.mutedSeries ? grays[index] ?? muted : muted;
+  const seriesColor = index => marks.series[index] ? accent : marks.relatedSeries?.[index] ? related : mutedSeries(index);
+  const markColor = (series, row) => marks.series[series] || marks.categories[row] ? accent : marks.relatedSeries?.[series] || marks.relatedCategories?.[row] ? related : mutedSeries(series);
+  const sliceColor = row => marks.categories[row] ? accent : marks.relatedCategories?.[row] ? related : context?.sliceMuted ? grays[row] : muted;
   // The rows whose marks can differ from their series' color: highlighted and related categories.
   const pointRows = marks.categories.map((highlighted, row) => highlighted || Boolean(marks.relatedCategories?.[row]));
   const circular = kind === 'pie' || kind === 'doughnut';
   return {
-    kind, marks, accent, muted, related, seriesColor, markColor, pointRows, circular, ...(marks.relatedCategories ? {sliceColor} : {}),
+    kind, marks, accent, muted, related, seriesColor, markColor, pointRows, circular, ...(marks.relatedCategories || context?.sliceMuted ? {sliceColor} : {}),
     // The series colors (data label contrast of a series-level label) and, where marks differ within a series, the point colors.
     seriesFills: Array.from({length: marks.series.length}, (_, index) => seriesColor(index).hex),
     pointFills: series => circular ? marks.categories.map((_, row) => sliceColor(row).hex)

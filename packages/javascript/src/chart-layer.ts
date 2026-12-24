@@ -331,7 +331,8 @@ export function chartHeader(chart: unknown, data: ResolvedChartData, geometry: C
   if (![box.width, box.height, scale].every(Number.isFinite) || box.width <= 0 || box.height <= 0 || scale <= 0) return undefined;
   const fontPx = chartTextSize({width: box.width, height: box.height, scale, minFontSizePx: geometry.minFontSizePx}) * scale;
   const pad = 10 * scale, lineHeight = fontPx * 1.5, rtl = geometry.direction === 'rtl';
-  const left = box.x + pad, available = Math.max(1, box.width - 2 * pad);
+  // The caption and legend start on the chart box's own edge, the edge the title and the other blocks start on.
+  const left = box.x, available = Math.max(1, box.width - pad);
   const text = geometry.captioned ? undefined : chartHeaderCaption(chart, data.columns, geometry.language);
   const captionWidth = text ? Math.min(available, geometry.measure(text, fontPx, 700)) : 0;
   const names = data.columns.slice(1).map(label);
@@ -407,7 +408,7 @@ export function chartHeader(chart: unknown, data: ResolvedChartData, geometry: C
  * columns, 50 for stacked and 100% stacked ones. Their series overlap 0 (clustered: side by side) or 100 (stacked: on one another)
  * (`c:overlap`). The PPTX export writes these values and the preview draws its bars from {@link chartBarGeometry}, so both agree.
  */
-export const CHART_BAR_GAP_WIDTH = Object.freeze({clustered: 150, stacked: 50});
+export const CHART_BAR_GAP_WIDTH = Object.freeze({clustered: 80, stacked: 50});
 
 /** The bars of one category band: each bar's width, the bars together, the offset of the first bar, and whether series sit side by side. */
 export interface ChartBarGeometry {
@@ -420,10 +421,13 @@ export interface ChartBarGeometry {
   clustered: boolean;
 }
 
+/** The share of its color a filled radar series is filled with: every series, and the grid, stays visible through the ones drawn over it. */
+export const CHART_FILLED_RADAR_OPACITY = 0.35;
+
 /**
  * LH-176: where the bars of one category sit in its `band` (the plot length over the category count), as PowerPoint lays out
- * {@link CHART_BAR_GAP_WIDTH}: a clustered band holds `seriesCount` bars side by side and a gap of 1.5 bar widths
- * (`width = band / (seriesCount + 1.5)`), a stacked band one bar and a gap of half its width (`width = band / 1.5`). The gap is split
+ * {@link CHART_BAR_GAP_WIDTH}: a clustered band holds `seriesCount` bars side by side and a gap of 0.8 bar widths
+ * (`width = band / (seriesCount + 0.8)`), a stacked band one bar and a gap of half its width (`width = band / 1.5`). The gap is split
  * evenly before and after the bars.
  */
 export function chartBarGeometry(band: number, seriesCount: number, grouping: string | undefined): ChartBarGeometry {

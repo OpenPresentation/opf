@@ -50,7 +50,8 @@ layout sets side by side is stacked from top to bottom at the full width of the 
   block stays in its region.
 - A picture at the slide's edge beside the title (`cover`, `hero`) goes to the top, over the title.
 - Text, tables and figures take the height they need; a chart or a picture takes the rest.
-- The steps of a `process` read downwards, each number beside its step. A timeline runs downwards, a pyramid has taller steps, and
+- The steps of a `process` read downwards, each number beside its step; when they do not fit (six on a `4:5` slide), they wrap to
+  rows. A timeline runs downwards, a pyramid has taller steps, and
   a chart may be taller than it is wide.
 
 A slide without a `layout` stacks the same way. A block whose slide places it by hand (`composition.mode: "row"`, a grid `region`)

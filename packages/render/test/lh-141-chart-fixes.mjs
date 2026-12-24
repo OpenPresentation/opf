@@ -71,7 +71,7 @@ const check = (condition, message) => { assert.ok(condition, message); checks++;
     { table: { columns: ['Product line', 'Claims per 1,000', 'Average cost', 'Main cause'], rows: [['Controllers', 24, '$310', 'Firmware faults'], ['Pumps', 18, '$185', 'Seal wear'], ['Valves', 11, '$120', 'Corrosion'], ['Sensors', 7, '$95', 'Calibration drift']] } }] });
   const render = (columns) => toSvg(deck(slide(columns)), 1, { trace: true });
   const swatches = (svg) => tags(svg, 'rect').filter((rect) => /^slides\.0\.blocks\.0\.chart\.data\.columns\.\d$/.test(rect['data-opf-path'] ?? '') && Number(rect.width) < 20);
-  const wide = render(['Parts ($K per 1,000 units)', 'Labor ($K per 1,000 units)']);
+  const wide = render(['Parts and materials ($K per 1,000 units)', 'Field labor ($K per 1,000 units)']);
   const keys = swatches(wide);
   check(keys.length === 2, 'both legend keys are drawn');
   const bars = tags(wide, 'rect').filter((rect) => /^slides\.0\.blocks\.0\.chart\.data\.rows\.0\.\d$/.test(rect['data-opf-path'] ?? ''));
