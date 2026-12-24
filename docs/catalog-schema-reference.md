@@ -419,6 +419,7 @@ _No named properties._
 | `tag` | no | `ref:TagStyle` | As design.tag of a deck: the look of the slide tag on slides using this layout (fontSize, fontWeight, color, letterSpacing, caps, chip), each field on its own. |
 | `header` | no | `oneOf:const:"none" / ref:HeaderFooterStyle` | The look of the header text on slides using this layout (fontSize, fontWeight, color, letterSpacing, caps), each field on its own, below the slide's design.header and above the deck's and the theme's. Use 'none' to hi... |
 | `footer` | no | `oneOf:const:"none" / ref:HeaderFooterStyle` | The look of the footer text on slides using this layout (fontSize, fontWeight, color, letterSpacing, caps), each field on its own, below the slide's design.footer and above the deck's and the theme's. Use 'none' to hi... |
+| `decoration` | no | `array<ref:DecorationShape>` | As design.decoration of a deck, for the slides that use this layout: shapes and pictures drawn behind the slide's content. It replaces the deck's list; the slide's own replaces it. |
 | `variant` | no | `oneOf:ref:ColorVariantSlot / ref:ColorVariant / ref:LayoutVariantRole` | The color variant slides on this layout draw on: a background slot ('accent1', 'dark1', ...) or the ColorVariant object, as design.variant, or a value relative to the deck's own variant (LayoutVariantRole: 'surface',... |
 
 #### LayoutVariantRole
@@ -426,6 +427,14 @@ _No named properties._
 - Type: `enum:surface | brand`
 - Required fields: none
 - Purpose: A layout variant relative to the deck's own variant. 'surface' is the deck's secondary surface on its own side: light2 on a light deck and dark2 on a dark one (light1 or dark1 where the deck is already on light2 or dark2), so a statement stands off the deck without changing its tone. 'brand' is the scheme's brand dark, dark2 (dark1 where the deck is already on dark2), with light text: a closing slide's strong surf...
+
+_No named properties._
+
+#### CompositionPadding
+
+- Type: `ref:CompositionPadding`
+- Required fields: none
+- Purpose: The definition of the presentation schema, kept under this name for schemas that refer to it here.
 
 _No named properties._
 

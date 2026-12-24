@@ -1673,7 +1673,8 @@ export function chartSoftColors(fill: string, palette: readonly string[], option
 
 /**
  * LH-105: the color of a series' direct label (its name at the end of its line): the series color at full strength, made legible as
- * text on `backdrop` (4.5:1, WCAG 1.4.3) by moving its lightness only, so the label keeps the hue of its line.
+ * text on `backdrop` (4.5:1, WCAG 1.4.3) by moving its lightness only, so the label keeps the hue of its line. On a gradient, a pattern or
+ * a picture it is still measured against this one color (owner, 2026-12-24): a name that matches its line matters more there.
  */
 export function chartSeriesLabelColor(backdrop: string, color: string): string {
   const fill = normalizeHexColor(backdrop)?.slice(0, 7), base = normalizeHexColor(color)?.slice(0, 7);

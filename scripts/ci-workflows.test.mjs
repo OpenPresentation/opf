@@ -3,7 +3,8 @@
 // Text-level on purpose: the repository has no YAML parser dependency. actionlint covers the syntax.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -69,25 +70,55 @@ const everything = scope({ files: ['scripts/run-tests.mjs'], graph: TARGET_GRAPH
 
 test('ci.yml: pull_request, push to main and workflow_dispatch only: no merge queue, no labeled type, a run per pull request', () => {
   const triggers = triggersOf(ci);
-  assert.match(triggers, /^ {2}pull_request:\s*$/mu);
+  assert.match(triggers, /^ {2}pull_request:\n {4}types: \[opened, synchronize, reopened, ready_for_review\]$/mu, 'marking a draft ready starts the full run');
   assert.match(triggers, /^ {2}push:\s*\n {4}branches: \[main\]/mu);
   assert.match(triggers, /^ {2}workflow_dispatch:/mu);
   assert.doesNotMatch(triggers, /merge_group/u, 'there is no merge queue (D15)');
-  assert.doesNotMatch(triggers, /labeled|types:/u, 'an unrelated label must not re-run, and so possibly replace, a required check');
+  assert.doesNotMatch(triggers, /labeled/u, 'an unrelated label must not re-run, and so possibly replace, a required check');
   assert.match(ci, /group: ci-\$\{\{ github\.event\.pull_request\.number \|\| \(github\.event_name == 'push' && 'main'\) \|\| github\.sha \}\}/u, 'merges to main queue behind one run, and only the newest waits');
   assert.match(ci, /cancel-in-progress: \$\{\{ github\.event_name == 'pull_request' \}\}/u);
   assert.match(ci, /^permissions:\n {2}contents: read$/mu);
 });
 
 test('verify: the one required job, named verify, always runs and waits for the scope and the matrix job', () => {
-  assert.equal(jobsOf(ci).filter((entry) => /^ {4}name: verify$/mu.test(entry.text)).length, 1, 'exactly one job is named verify');
+  assert.deepEqual(jobsOf(ci).filter((entry) => /^ {4}name: .*verify/mu.test(entry.text)).map((entry) => entry.id), ['verify'], 'exactly one job can be named verify');
   const verify = job(ci, 'verify');
+  assert.match(verify.text, /^ {4}name: \$\{\{ needs\.scope\.outputs\.verdict \|\| 'verify' \}\}$/mu, 'a light run never reports as verify; a run without a scope result does, and is red');
   assert.match(verify.text, /^ {4}if: \$\{\{ always\(\) \}\}$/mu);
   assert.deepEqual(needsOf(verify).sort(), ['check', 'scope'], 'verify needs the matrix job that holds every leg, and the scope');
   assert.match(verify.text, /node scripts\/ci-verify\.mjs$/mu);
   assert.match(verify.text, /NEEDS: \$\{\{ toJSON\(needs\) \}\}/u);
   assert.match(verify.text, /JOBS: \$\{\{ needs\.scope\.outputs\.jobs \}\}/u);
   assert.match(verify.text, /LEGS: \$\{\{ needs\.scope\.outputs\.legs \}\}/u, 'verify checks the legs against the jobs the scope selected');
+});
+
+test('light runs: a draft, and a push to main that a newer one replaced within two minutes; anything unreadable is a full run', () => {
+  const text = job(ci, 'scope').text;
+  assert.match(text, /verdict: \$\{\{ steps\.scope\.outputs\.verdict \}\}/u);
+  assert.match(text, /DRAFT: \$\{\{ github\.event_name == 'pull_request' && github\.event\.pull_request\.draft \}\}/u);
+  assert.match(text, /--light "\$LIGHT"/u);
+  // The step itself, with git and sleep replaced: event, draft, attempt and what main's head is, against the mode it writes.
+  const script = /id: light\n[\s\S]*?run: \|\n((?: {10}.*\n)+)/u.exec(text)[1].replaceAll(/^ {10}/gmu, '');
+  const lightOf = ({ event, draft = 'false', attempt = '1', head = 'sha1' }) => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'opf-light-'));
+    try {
+      const output = path.join(dir, 'output');
+      const stubs = `sleep() { :; }; git() { ${head === null ? 'return 128' : `printf '%s\\trefs/heads/main\\n' '${head}'`}; };\n`;
+      const result = spawnSync('bash', ['--noprofile', '--norc', '-e', '-o', 'pipefail', '-c', `${stubs}${script}`], { encoding: 'utf8', env: { PATH: process.env.PATH, DRAFT: draft, GITHUB_EVENT_NAME: event, GITHUB_RUN_ATTEMPT: attempt, GITHUB_SHA: 'sha1', GITHUB_OUTPUT: output } });
+      assert.equal(result.status, 0, result.stderr);
+      return readFileSync(output, 'utf8').trim();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+  assert.equal(lightOf({ event: 'pull_request', draft: 'true' }), 'light=draft');
+  assert.equal(lightOf({ event: 'pull_request' }), 'light=');
+  assert.equal(lightOf({ event: 'push' }), 'light=', 'the newest push is a full run');
+  assert.equal(lightOf({ event: 'push', head: 'sha2' }), 'light=superseded');
+  assert.equal(lightOf({ event: 'push', head: 'sha2', attempt: '2' }), 'light=', 'a re-run is a full run');
+  assert.equal(lightOf({ event: 'push', head: null }), 'light=', 'main could not be read');
+  assert.equal(lightOf({ event: 'workflow_dispatch', head: 'sha2' }), 'light=');
+  assert.match(job(ci, 'verify').text, /github\.ref == 'refs\/heads\/main' && \(needs\.scope\.outputs\.verdict \|\| 'verify'\) == 'verify' \}\}/u, 'a light run neither opens nor closes the main-red issue');
 });
 
 test('no skipped checks: ci.yml is scope, one matrix job and verify; no job but verify has an `if:`, so none is ever listed as skipped', () => {
@@ -195,7 +226,7 @@ test('issues: write is granted only to the reporters and to the caller of the re
   assert.match(job(slow, 'report').text, /issues: write/u);
   // The red-main reporter is the last step of verify (a `report main` job would be listed as skipped on every pull request).
   const verify = job(ci, 'verify').text;
-  assert.match(verify, /name: Open, update or close the main-red issue\n\s+if: \$\{\{ always\(\) && github\.event_name == 'push' && github\.ref == 'refs\/heads\/main' \}\}\n\s+continue-on-error: true/u, 'only on a push to main, and it never fails verify');
+  assert.match(verify, /name: Open, update or close the main-red issue\n\s+if: \$\{\{ always\(\) && github\.event_name == 'push' && github\.ref == 'refs\/heads\/main' && \(needs\.scope\.outputs\.verdict \|\| 'verify'\) == 'verify' \}\}\n\s+continue-on-error: true/u, 'only on a push to main, and it never fails verify');
   assert.match(verify, /ci-report-issue\.mjs --label main-red/u);
   assert.match(verify, /format\('\{\{"verify":\{\{"result":"\{0\}"\}\}\}\}', job\.status\)/u, 'the reporter reads the status of the job, the verdict included');
   for (const text of [nightly, slow, ci, fullCi]) assert.doesNotMatch(text, /secrets\.|create-github-app-token/u, 'the reporters use the workflow token only');

@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { verdict } from './ci-verify.mjs';
 import { CORE_TEST_SCRIPTS, GATE_JOBS, JOB_ORDER, JOB_SHAPE, LEG_PLAN, PACKAGE_IDS, ROOT_ONLY_FILES, ROOT_ONLY_PREFIXES, SHARED_SCRIPTS, SINGLE_JOBS, PACKAGES, SUITE_RULES, TARGET_GRAPH, changedFiles, classifyPath, findCycle, isDependencyFile, isGoldenInput, legsFor, loadGraph, readManifestGraph, renderMarkdown, renderText, run, scope, withDependents } from './ci-scope.mjs';
 
 const byId = Object.fromEntries(PACKAGES.map((pkg) => [pkg.id, pkg]));
@@ -665,4 +666,20 @@ test('the command line prints JSON and exits 2 on a bad argument', () => {
   const bad = spawnSync(process.execPath, [script, '--nope'], { encoding: 'utf8' });
   assert.equal(bad.status, 2);
   assert.match(bad.stderr, /unknown argument/);
+});
+
+test('light runs: a draft runs only lint, a superseded push only its static leg, and neither is ever called verify', () => {
+  const files = ['packages/javascript/src/index.ts'];
+  const whole = targetScope(files);
+  assert.equal(whole.verdict, 'verify');
+  const draft = targetScope(files, { light: 'draft' });
+  assert.equal(draft.verdict, 'draft checks');
+  assert.deepEqual(draft.required, ['lint']);
+  assert.deepEqual(draft.legs, whole.legs.filter((leg) => leg.job === 'lint'));
+  assert.deepEqual(targetScope(['docs/programs/monorepo/README.md'], { light: 'draft' }).legs.map((leg) => leg.name), ['lint (docs)']);
+  const superseded = targetScope(files, { event: 'push', light: 'superseded' });
+  assert.equal(superseded.verdict, 'superseded by a newer merge');
+  assert.deepEqual(superseded.legs.map((leg) => leg.name), ['lint (static)']);
+  assert.throws(() => targetScope(files, { light: 'other' }), /light is draft or superseded/u);
+  for (const decision of [draft, superseded]) assert.ok(verdict({ needs: { scope: { result: 'success' }, check: { result: 'success' } }, jobs: decision.jobs, legs: decision.legs }).ok, 'the aggregator accepts exactly these legs');
 });

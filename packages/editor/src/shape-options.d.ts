@@ -8,7 +8,7 @@ export { loadShapeEngine, shapeEngine } from "./shape-engine.js";
 /** The keys of a shape block this module edits. */
 export declare const SHAPE_PROPERTY_KEYS: readonly [
   "shape", "adjust", "aspectRatio", "fill", "opacity", "stroke", "style", "shadow", "innerShadow", "glow", "softEdge", "reflection", "blur",
-  "rotate", "flip", "text", "align", "verticalAlign", "anchor", "padding", "textDirection", "alt", "decorative", "hidden", "link", "layer",
+  "rotate", "flip", "text", "align", "verticalAlign", "anchor", "padding", "textDirection", "alt", "decorative", "hidden", "link", "layer", "fit",
 ];
 /** The keys an overlay connector shares with a shape: its line and accessibility keys. */
 export declare const CONNECTOR_PROPERTY_KEYS: readonly ["stroke", "alt", "decorative", "hidden", "adjust"];
@@ -33,6 +33,8 @@ export interface ShapeBlockState {
   /** The DrawingML preset (undefined for a custom `path`). */
   preset?: string;
   custom: boolean;
+  /** An overlay entry of the slide's `shapes` that holds an `image`. */
+  picture: boolean;
   /** A copy of the block. */
   block: Record<string, unknown>;
 }

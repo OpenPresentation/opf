@@ -602,6 +602,11 @@ function legendEntries(c, entries) {
   return width + c.pad;
 }
 
+// A legend beside a stacked column, line or area chart lists the series from the top of the stack down, as PowerPoint does, so its order is
+// the one the eye meets in the chart. So do its bands, which stand on each other whatever the chart's grouping.
+const stacksUpright = (spec) => (spec.kind === "line" || spec.kind === "area" || (spec.kind === "bar" && spec.dir !== "bar")) && (spec.grouping === "stacked" || spec.grouping === "percentStacked");
+const sideLegendOrder = (c, spec, bands, series) => [...(spec.kind === "bar" && spec.dir === "bar" ? bands : [...bands].reverse()), ...(stacksUpright(spec) && !c.colorBy ? [...series].reverse() : series)];
+
 // RR-35: the legend entries of a chart whatever the series count (an explicit legend position shows a single series too).
 function legendSource(c, spec) {
   const fromSeries = (series, key, marker = false) => series.map((s) => ({ name: s.name, color: seriesColor(c, s.index), path: `${c.path}.data.columns.${s.column}`, key, marker }));
@@ -628,10 +633,12 @@ function legendSource(c, spec) {
 function placeLegend(c, spec, position) {
   c.legendManaged = true;
   if (position === "none") return;
-  const entries = legendSource(c, spec);
+  const beside = position === "left" || position === "right", listed = legendSource(c, spec);
+  const bandCount = beside && ["bar", "line", "area"].includes(spec.kind) && !spec.stock ? bandLegendEntries(c).length : 0;
+  const entries = beside ? sideLegendOrder(c, spec, listed.slice(0, bandCount), listed.slice(bandCount)) : listed;
   if (!entries.length) return;
   const metrics = legendMetrics(c, entries), outer = c.box;
-  if (position === "left" || position === "right") {
+  if (beside) {
     const width = Math.min(outer.width * 0.45, metrics.keyWidth + metrics.gap + metrics.textWidth + c.fontPx * 0.5);
     const rowHeight = Math.min(c.lineHeight, (outer.height - 2 * c.pad) / entries.length);
     const x = position === "right" ? outer.x + outer.width - c.pad - width : outer.x + c.pad;
@@ -666,10 +673,10 @@ function placeLegend(c, spec, position) {
   c.box = { x: outer.x, y: position === "top" ? outer.y + reserve : outer.y, width: outer.width, height: Math.max(1, outer.height - reserve) };
 }
 
-function seriesLegend(c, series, key, marker = false) {
-  return series.length > 1
-    ? legendEntries(c, [...bandLegendEntries(c), ...series.map((s) => ({ name: s.name, color: seriesColor(c, s.index), path: `${c.path}.data.columns.${s.column}`, key, marker }))])
-    : 0;
+function seriesLegend(c, series, key, marker = false, spec = undefined) {
+  if (series.length <= 1) return 0;
+  const bands = bandLegendEntries(c), entries = series.map((s) => ({ name: s.name, color: seriesColor(c, s.index), path: `${c.path}.data.columns.${s.column}`, key, marker }));
+  return legendEntries(c, spec ? sideLegendOrder(c, spec, bands, entries) : [...bands, ...entries]);
 }
 
 // FR-07: the chart's bands (core chartBands, sorted; empty for a type that draws none) over an axis, with their fills (core chartBandFill:
@@ -791,6 +798,11 @@ function reportTruncatedLabels(c, paths) {
   }, c.options);
 }
 
+// The least room, in text sizes, in which an upright category label is cut (about eight characters); with less, labels are skipped.
+const CUT_LABEL_ROOM = 4;
+// The least distance between such labels, in text sizes: their letters stay clear of each other.
+const CUT_LABEL_PITCH = 0.95;
+
 // A horizontal category axis (labels below the plot). Returns the arrangement
 // with the space it needs under the plot: { angle, n, reserve, labels }.
 function planBottomLabels(c, entries, plot, maxReserve, { minX, maxX, rotatedMinX }) {
@@ -841,8 +853,19 @@ function planBottomLabels(c, entries, plot, maxReserve, { minX, maxX, rotatedMin
     const reserve = Math.max(c.lineHeight, topGap + extent);
     return reserve > maxReserve + 1e-6 ? null : { angle, n, reserve, labels: placed, topGap };
   };
-  const options = [plain, rotated(45), rotated(90)].filter(Boolean);
-  return options.find((option) => option.n === 1) ?? options.reduce((best, option) => option.n < best.n ? option : best);
+  const upright = rotated(90), options = [plain, rotated(45), upright].filter(Boolean);
+  const whole = options.find((option) => option.n === 1) ?? options.reduce((best, option) => option.n < best.n ? option : best);
+  // opf#1874: names too long for all of these stand upright and are cut, which tells more than naming one column in twelve: unless the cut
+  // leaves two of them the same ("Category name num…").
+  const topGap = c.fontPx * 0.25, room = maxReserve - topGap, n = Math.max(1, Math.ceil(c.fontPx * CUT_LABEL_PITCH / band - 1e-9));
+  if (upright || whole.angle || whole.n <= n || room < c.fontPx * CUT_LABEL_ROOM || plot.x + band / 2 - lineH / 2 < rotatedMinX - 1e-6) return whole;
+  const placed = [];
+  for (let i = 0; i < count; i += n) {
+    const cut = labels[i].width > room, { text, width } = cut ? ellipsize(c, labels[i].text, room) : labels[i];
+    placed.push({ i, text, width, lines: 1, cx: plot.x + (i + 0.5) * band, truncated: cut });
+  }
+  if (new Set(placed.map((label) => label.text)).size < new Set(placed.map((label) => labels[label.i].text)).size) return whole;
+  return { angle: 90, n, reserve: Math.max(c.lineHeight, topGap + Math.max(...placed.map((label) => label.width))), labels: placed, topGap };
 }
 
 // Lay out the plot for a horizontal category axis. `geometry(reserve)` returns
@@ -962,7 +985,7 @@ function renderCategoryChart(c, spec) {
     ...chartErrorBarExtents(c.errorBars, (bar, row) => series[bar.series]?.values[row] ?? null, "value")];
   const dataMin = extents.length ? Math.min(...extents, ...((spec.kind === "bar" || spec.kind === "area") ? [0] : [])) : 0, dataMax = extents.length ? Math.max(...extents, ...((spec.kind === "bar" || spec.kind === "area") ? [0] : [])) : 1;
   // 0.38: a stock chart draws no legend unless chart.legend asks for one (placeLegend).
-  const legendWidth = spec.stock ? 0 : seriesLegend(c, series, spec.kind === "line" ? "line" : undefined, spec.markers);
+  const legendWidth = spec.stock ? 0 : seriesLegend(c, series, spec.kind === "line" ? "line" : undefined, spec.markers, spec);
   // LH-03: a small chart without its value axis draws no tick labels and no gridlines; its labels carry the values. The plot keeps a
   // line above the tallest column (or point) for its label, and a horizontal bar chart the widest label's room beyond the longest bar.
   const hidden = c.valueAxisHidden === true;

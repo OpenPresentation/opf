@@ -14,11 +14,12 @@ export type DesignOptionId =
   | "image.fit"
   | "accentFont"
   | "logo"
-  | "watermark";
+  | "watermark"
+  | "decoration";
 export interface DesignOptionDescriptor {
   id: DesignOptionId;
   label: string;
-  type: "enum" | "boolean" | "size" | "font" | "logo" | "watermark";
+  type: "enum" | "boolean" | "size" | "font" | "logo" | "watermark" | "decoration";
   /** Allowed values of an enum option, or the keywords of a size option (a style object's `fontSize`: "auto"). */
   values?: readonly string[];
   /** The largest number of points a size option takes. */

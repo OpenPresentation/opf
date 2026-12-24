@@ -34,12 +34,17 @@ Actions, **Release**, **Run workflow** on `main`:
 | `version` | `X.Y.Z`, `X.Y.Z-rc.N`, or `patch` / `minor` of the shared line (the highest `latest` of core, CLI, render, PPTX, editor and MCP) |
 | `dry-run` | Default **true**: rehearse everything up to `npm publish --dry-run`; nothing is committed, tagged or published. Set false for the real release |
 | `skip-gate` | A dry run only: skip the slow gate |
+| `fresh-gate` | Run the slow gate even when it already passed on this commit |
 
 Run it with `dry-run` true first. After the rehearsal succeeds, and after the native-app run on that commit (below) passes, run the same version on `main` with `dry-run` false for the real release. The jobs:
 
 1. **plan**: a real release runs on `main`, and the check `verify` is green for its head (one API call, no waiting).
 2. **gate** (parallel with prepare): `nightly.yml` called on that commit: Windows, macOS, Node 22 and 26, the packed-install,
-   registry and npm 12 consumers. A red leg stops the release before anything is committed or tagged.
+   registry and npm 12 consumers. A red leg stops the release before anything is committed or tagged. The gate runs **once per
+   commit**: when a Nightly or a Release run on exactly this commit, started by the schedule or by hand in the last 48 hours,
+   passed as a whole with every gate job in it, `plan` links that run and the gate is skipped (`scripts/release-gate.mjs`). So
+   the real run after a green dry run does not repeat it. A failed, partial, older or unreadable run is no evidence, and the gate
+   runs. A new job in `nightly.yml` must be added to `GATE_FAMILIES` in that script (a test fails until it is).
 3. **prepare** (parallel with gate): `node scripts/release.mjs prepare <version>` in the runner: sets the seven versions, core's
    peer ranges and `PEER_RANGES` (`packages/javascript/src/node/peers.ts`), assembles every `changes/` fragment into its package
    changelog (a package without a fragment gets "No package changes; released with the set."), applies the gallery stability gate
@@ -84,9 +89,9 @@ records in a small pull request. The rules, who does what and how to read a resu
 - `prepare` refuses a version that is not above the shared line's previous release, and one already on npm for any package
   (a published version is never reused; fix forward).
 - **The gallery stability rule** (`scripts/gallery-stability.mjs`, `pnpm check:stability`; see
-  [default-catalog.md](default-catalog.md)): a declared drawing change (a `drawing` entry in a gallery fragment), a removed record
-  id or a `CATALOG_SCHEMA` change needs a **minor** release; `prepare` refuses a patch. New records and unchanged drawings go in
-  any release. The baseline is the gallery's `latest` dist-tag, never its highest version.
+  [default-catalog.md](default-catalog.md)): a removed record id or a `CATALOG_SCHEMA` change needs a **minor** release; `prepare`
+  refuses a patch. New records and changed looks go in any release, as long as a gallery fragment declares the change (its
+  `drawing` entry), so the release notes name it. An undeclared one is refused. The baseline is the gallery's `latest` dist-tag, never its highest version.
 - **The publish gate** (`release.mjs check-publish`, run by `publish`): each package's version is above its own registry
   `latest`, except the gallery, which is compared with the shared line, because its `latest` was 5.0.0 before it joined the
   shared 0.x line (D16). A stable version needs `latest`, a prerelease must not take it. 5.0.0 and the older gallery versions

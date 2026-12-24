@@ -2,8 +2,8 @@
 // MR-35: the gallery's stability rule on the shared 0.x line (docs/programs/monorepo/README.md, "Gallery versioning and the
 // stability rule", D16). It replaces OpenPresentation/gallery's scripts/stability.mjs, which allowed a drawing change only
 // across a major version and so cannot work on a shared 0.x version (it would take 0.0.1 as the previous release and forbid
-// every change). The purpose is kept: a change to how an existing record draws, or a removed id, is deliberate, visible and
-// never hides in a patch release.
+// every change). The purpose is kept: a change to how an existing record draws, or a removed id, is deliberate and
+// visible: it is declared, and the release notes name it. A removed id never hides in a patch release.
 //
 //   node scripts/gallery-stability.mjs                        check the tracked packages/gallery against the baseline
 //   node scripts/gallery-stability.mjs --candidate-dir <dir>  ... a built gallery package directory (dist/index.js)
@@ -26,8 +26,9 @@
 //   3. Every id that draws differently or was removed (of any kind) must be declared in a changelog fragment for the gallery:
 //      `changes/<slug>.md` with `packages: [gallery]` and `drawing: ["layouts:hero", "themes:night"]`. An UNDECLARED change
 //      fails; a declared id that did not change warns. New ids always pass.
-//   4. A declared drawing change, a removed id or a CATALOG_SCHEMA change makes the release a MINOR train at least, never a
-//      patch (`minimumBump`, `gateVersion`: what scripts/release.mjs, MR-40, calls). A CATALOG_SCHEMA change is a new baseline
+//   4. A removed id or a CATALOG_SCHEMA change makes the release a MINOR train at least, never a patch (`minimumBump`,
+//      `gateVersion`: what scripts/release.mjs, MR-40, calls). A declared drawing change may ship in any release (since 0.38.2:
+//      a fix to the look of a record is a fix like any other), an undeclared one in none. A CATALOG_SCHEMA change is a new baseline
 //      (as the old rule's major was): the records are compared for the record only, nothing is failed for it, and the minor
 //      bump is what the release owes.
 //
@@ -335,18 +336,16 @@ export function judge(result, fragments = []) {
 }
 
 /**
- * The minimum bump of a release that ships these changes: "minor" when a gallery fragment declares a drawing change, an id was
- * removed or CATALOG_SCHEMA changed, else "patch" (new ids and unchanged drawings are allowed in any train). `fragments` are the
- * fragments being assembled; `stability` is the result of `compareReleases` (omit it when the comparison did not run: only the
- * declarations count then, and a removed id must be declared anyway). Returns { bump, reasons }.
+ * The minimum bump of a release that ships these changes: "minor" when an id was removed, declared or not, or CATALOG_SCHEMA
+ * changed, else "patch" (new ids and declared drawing changes are allowed in any train). An undeclared drawing change asks for a
+ * minor too, so it never slips into a patch. `fragments` are the fragments being assembled; `stability` is the result of
+ * `compareReleases`: without it nothing shows a removed id, and the answer is "patch". Returns { bump, reasons }.
  */
 export function minimumBump({ fragments = [], stability } = {}) {
   const reasons = [];
   const declared = [...declaredDrawing(fragments).keys()];
-  if (declared.length) reasons.push(`declared drawing change: ${declared.join(", ")}`);
   const removed = stability ? changesOf(stability).filter((change) => change.removed).map((change) => change.key) : [];
-  const unseen = removed.filter((key) => !declared.includes(key));
-  if (unseen.length) reasons.push(`removed record id: ${unseen.join(", ")}`);
+  if (removed.length) reasons.push(`removed record id: ${removed.join(", ")}`);
   if (stability?.schemaChanged) reasons.push(`CATALOG_SCHEMA ${stability.schema.previous} -> ${stability.schema.candidate}`);
   const undeclared = stability ? changesOf(stability).filter((change) => !change.removed && !declared.includes(change.key)).map((change) => change.key) : [];
   if (undeclared.length && !stability.schemaChanged) reasons.push(`undeclared drawing change (check:stability fails it): ${undeclared.join(", ")}`);
