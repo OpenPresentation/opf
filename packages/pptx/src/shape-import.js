@@ -467,7 +467,7 @@ function readStyle(style, context) {
   if (!object(style)) return {name: 'none'};
   const ref = name => { const node = style[name]; return object(node) ? {idx: number(node.idx), color: readColor(node, context)?.ref} : undefined; };
   const ln = ref('a:lnRef');
-  // readColor leaves out the shade of a slot, which is the outline's part of PowerPoint's default style (accent1, shade 50%).
+  // readColor leaves out the shade of a slot, which is the outline's part of PowerPoint's default style (accent1, shade 50% or, since Office 2023, 15%).
   const shade = number(style['a:lnRef']?.['a:schemeClr']?.['a:shade']?.val);
   if (ln && typeof ln.color === 'string' && shade > 0 && shade < 100000) ln.color = {color: ln.color, darken: round(1 - shade / 100000)};
   const fill = ref('a:fillRef'), effect = ref('a:effectRef');
@@ -539,7 +539,7 @@ export function readShape(drawn, context) {
   if (style.name === undefined || (named && !based(style.fill?.color))) {
     if (fields.fill === undefined && style.fill?.idx > 0 && style.fill.color) fields.fill = style.fill.color;
   }
-  if (style.name === undefined || (named && !(based(style.ln?.color) && style.ln.color.darken === (style.name === 'moderate' ? 0.5 : undefined)))) {
+  if (style.name === undefined || (named && !(based(style.ln?.color) && (style.ln.color.darken !== undefined) === (style.name === 'moderate')))) {
     // The line a theme style reference gives (its color, and its width from the theme's line styles) joins what the shape states.
     if (stroke !== 'none' && style.ln?.idx > 0 && style.ln.color && (stroke === undefined || (!stroke.color && !stroke.gradient))) {
       const widths = array(context.format?.['a:lnStyleLst']?.['a:ln']);

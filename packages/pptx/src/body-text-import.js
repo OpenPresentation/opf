@@ -50,14 +50,15 @@ function bodyInheritedStyles(shape, context, archive, slidePath) {
   const layoutShape = placeholder(layout, ph);
   if (!layoutShape) return null;
   const masterShape = placeholder(master, layoutShape['p:nvSpPr']['p:nvPr']['p:ph']);
-  if (!masterShape) return null;
+  // The master's body is found by its type (a layout numbers its own bodies from 10): enough for the bullets.
+  if (!masterShape) return {bulletStyles: [layoutShape['p:txBody']?.['a:lstStyle'], master['p:txStyles']?.['p:bodyStyle']]};
   return {styles: [layoutShape['p:txBody']?.['a:lstStyle'], masterShape?.['p:txBody']?.['a:lstStyle'], master['p:txStyles']?.['p:bodyStyle']],
     bodyProperties: [layoutShape['p:txBody']?.['a:bodyPr'], masterShape['p:txBody']?.['a:bodyPr']]};
 }
 
 const contentPlaceholder = shape => {
   const ph = shape?.['p:nvSpPr']?.['p:nvPr']?.['p:ph'];
-  return ph !== undefined && !Array.isArray(ph) && [undefined, 'obj', 'body'].includes(ph.type);
+  return ph !== undefined && !Array.isArray(ph) && [undefined, 'obj'].includes(ph.type);
 };
 
 function inheritedRunDefaults(styles, level) {
@@ -184,7 +185,7 @@ export function nativeBodyReader(slidePath, archive, relationships, report, extr
       // Membership alone follows native paragraph/shape/layout/master precedence.
       // A local buNone cancels all
       // inherited bullets; missing bindings never recover stored source words.
-      const inherited = Number.isInteger(level) && level >= 1 && level <= 9 ? inheritedStyles[index]?.styles ?? [] : [];
+      const inherited = Number.isInteger(level) && level >= 1 && level <= 9 ? inheritedStyles[index]?.styles ?? inheritedStyles[index]?.bulletStyles ?? [] : [];
       const bulletProperties = [pPr, listStyle[`a:lvl${level}pPr`], listStyle['a:defPPr'],
         ...inherited.flatMap(style => [style?.[`a:lvl${level}pPr`], style?.['a:defPPr']])]
         .find(properties => properties && !Array.isArray(properties) && bulletKeys.some(key => Object.hasOwn(properties, key)))
